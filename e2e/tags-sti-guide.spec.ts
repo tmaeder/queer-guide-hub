@@ -100,20 +100,22 @@ test.describe('@smoke STI guide', () => {
         const b = el.getBoundingClientRect();
         return b.width > 0 && b.height > 0;
       };
-      return [...document.querySelectorAll('main span')]
-        // The label is a text node beside an icon ("from week 4"), so match the
-        // element that OWNS the text, not only leaf spans.
-        .filter(
-          (e) =>
-            [...e.childNodes].some(
-              (n) => n.nodeType === 3 && /from week \d+|\d+w\+/.test(n.textContent ?? ''),
-            ) && visible(e),
-        )
-        .map((e) => ({
-          text: (e.textContent ?? '').trim(),
-          clipped: e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1,
-          color: getComputedStyle(e).color,
-        }));
+      return (
+        [...document.querySelectorAll('main span')]
+          // The label is a text node beside an icon ("from week 4"), so match the
+          // element that OWNS the text, not only leaf spans.
+          .filter(
+            (e) =>
+              [...e.childNodes].some(
+                (n) => n.nodeType === 3 && /from week \d+|\d+w\+/.test(n.textContent ?? ''),
+              ) && visible(e),
+          )
+          .map((e) => ({
+            text: (e.textContent ?? '').trim(),
+            clipped: e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1,
+            color: getComputedStyle(e).color,
+          }))
+      );
     });
 
     // Positive control. Filtering to VISIBLE elements is load-bearing: the
@@ -147,7 +149,9 @@ test.describe('@smoke STI guide', () => {
     const blood = page.getByText(/^with blood$/i).first();
     await expect(blood).toBeVisible(RENDER);
     const box = await blood.boundingBox();
-    const lineHeight = await blood.evaluate((el) => parseFloat(getComputedStyle(el).lineHeight) || 16);
+    const lineHeight = await blood.evaluate(
+      (el) => parseFloat(getComputedStyle(el).lineHeight) || 16,
+    );
     expect(box!.height, 'the "With blood" label wraps to more than one line').toBeLessThan(
       lineHeight * 1.6,
     );
@@ -162,5 +166,33 @@ test.describe('@smoke STI guide', () => {
       await expect(page.locator(`nav a[href="#${id}"]`)).toHaveCount(1, RENDER);
       await expect(page.locator(`#${id}`)).toHaveCount(1);
     }
+  });
+});
+
+test.describe('@smoke STI guide: what I do', () => {
+  test('on a phone, picking Rimming lists Hepatitis A with how to protect', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/tags/sti-guide');
+    await page.getByRole('button', { name: 'What I do' }).click();
+    await page.getByRole('button', { name: 'Rimming', exact: true }).click();
+    const result = page.getByTestId('practice-exposures');
+    await expect(result).toContainText('Hepatitis A', { timeout: 30_000 });
+    await expect(result).toContainText(/Protected by/i);
+    // Absence is listed, never silently dropped. Rimming has a route for every
+    // infection, so switch to Kissing, which does not (HIV, for one).
+    await page.getByRole('button', { name: 'Rimming', exact: true }).click();
+    await page.getByRole('button', { name: 'Kissing', exact: true }).click();
+    await expect(result).toContainText(/Not the same as zero risk/i);
+    const noSideScroll = await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    );
+    expect(noSideScroll).toBe(true);
+  });
+
+  test('an empty chart cell says what it means', async ({ page }) => {
+    await page.goto('/tags/sti-guide');
+    await expect(page.getByText('No documented route. Not proof of zero risk.')).toBeVisible({
+      timeout: 30_000,
+    });
   });
 });
