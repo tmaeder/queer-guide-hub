@@ -30,7 +30,10 @@ vi.mock('@/lib/searchFetch', () => ({
 }));
 
 vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (_k: string, d?: string) => d ?? _k }),
+  useTranslation: () => ({
+    t: (_k: string, d?: string, o?: Record<string, unknown>) =>
+      (d ?? _k).replace(/{{(\w+)}}/g, (m, k: string) => (o?.[k] != null ? String(o[k]) : m)),
+  }),
 }));
 
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: null }) }));
@@ -98,15 +101,17 @@ describe('NewsArchive page', () => {
   it('runs semantic search for a URL with a query and category', async () => {
     renderWithProviders(<NewsArchive />, { route: '/news/all?q=Berlin&category=politics' });
 
-    await waitFor(() => expect(newsSearchFetch).toHaveBeenCalledWith(
-      '/search',
-      expect.objectContaining({
-        query: 'Berlin',
-        filters: expect.objectContaining({ types: ['news'], categories: ['politics'] }),
-        page: 0,
-      }),
-      expect.objectContaining({ signal: expect.any(AbortSignal) }),
-    ));
+    await waitFor(() =>
+      expect(newsSearchFetch).toHaveBeenCalledWith(
+        '/search',
+        expect.objectContaining({
+          query: 'Berlin',
+          filters: expect.objectContaining({ types: ['news'], categories: ['politics'] }),
+          page: 0,
+        }),
+        expect.objectContaining({ signal: expect.any(AbortSignal) }),
+      ),
+    );
   });
 
   it('shows "The newsroom is quiet" empty state when no articles and no active filters', () => {
@@ -250,5 +255,25 @@ describe('NewsArchive page', () => {
     await userEvent.click(screen.getAllByRole('button', { name: /try again|retry/i })[0]);
     expect(refetch).toHaveBeenCalledTimes(1);
     expect(fetchArticles).not.toHaveBeenCalled();
+  });
+
+  // A byline opens /news/all?author=…; the page must name the author, not read
+  // "News archive", and offer one control back to the unfiltered archive.
+  it('names the author of an author-filtered archive and clears it back to all news', async () => {
+    const fetchArticles = vi.fn();
+    useNewsMock.mockReturnValue(makeNewsReturn({ fetchArticles }));
+    renderWithProviders(<NewsArchive />, {
+      route: '/news/all?author=Dr.%20Warren%20J.%20Blumenfeld',
+    });
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Articles by Dr. Warren J. Blumenfeld' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 1, name: 'News archive' })).toBeNull();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Show all news' }));
+    expect(fetchArticles).toHaveBeenLastCalledWith(
+      expect.objectContaining({ authorNames: undefined }),
+    );
+    expect(screen.getByRole('heading', { level: 1, name: 'News archive' })).toBeInTheDocument();
   });
 });

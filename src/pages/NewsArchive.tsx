@@ -17,6 +17,7 @@ import type { NewsCategory } from '@/hooks/useNews';
 import { useNewsSearch, type NewsSearchFilters } from '@/hooks/useNewsSearch';
 import { useEntityImageAssets } from '@/hooks/useEntityImageAssets';
 import { useMeta } from '@/hooks/useMeta';
+import { cleanAuthor } from '@/utils/htmlDecode';
 import { NewsCard } from '@/components/news/NewsCard';
 import { NewsFilters } from '@/components/news/NewsFilters';
 import { NewsSearchInput } from '@/components/news/NewsSearchInput';
@@ -268,11 +269,16 @@ export default function NewsArchive() {
     ? (categoriesMap[activeCategory]?.name ?? activeCategory)
     : null;
   const activeRightName = activeRight ? topicListLabel(activeRight, t) : null;
-  const metaTitle = activeRightName
-    ? `${activeRightName} news archive`
-    : activeCategoryName
-      ? `${activeCategoryName} news archive`
-      : 'News archive';
+  // A byline link narrows the archive to one author; the page then names them.
+  const authorNames = currentFilters.authorNames as string[] | undefined;
+  const authorFilter = authorNames?.length === 1 ? authorNames[0] : null;
+  const metaTitle = authorFilter
+    ? `Articles by ${cleanAuthor(authorFilter)}`
+    : activeRightName
+      ? `${activeRightName} news archive`
+      : activeCategoryName
+        ? `${activeCategoryName} news archive`
+        : 'News archive';
   const metaDescription = activeRightName
     ? `Browse current LGBTQ+ reporting about ${activeRightName.toLowerCase()} from around the world.`
     : activeCategoryName
@@ -640,14 +646,34 @@ export default function NewsArchive() {
       <PageContainer flush className="relative pb-8">
         <header className="py-4 md:py-8">
           <h1 className="font-display text-headline leading-tight md:text-display">
-            {t('pages.news.archiveTitle', 'News archive')}
+            {authorFilter
+              ? t('pages.news.articlesByAuthor', 'Articles by {{author}}', {
+                  author: cleanAuthor(authorFilter),
+                })
+              : t('pages.news.archiveTitle', 'News archive')}
           </h1>
-          <p className="mt-2 max-w-reading text-muted-foreground">
-            {t(
-              'pages.news.archiveLede',
-              'Read LGBTQ+ reporting from around the world or look up a story.',
-            )}
-          </p>
+          {authorFilter ? (
+            <p className="mt-2 max-w-reading text-muted-foreground">
+              {t(
+                'pages.news.authorArchiveLede',
+                'Reporting credited to this byline on Queer Guide.',
+              )}{' '}
+              <button
+                type="button"
+                onClick={() => applyFiltersAndFetch({ ...currentFilters, authorNames: undefined })}
+                className="inline-flex min-h-11 items-center font-medium text-foreground underline underline-offset-4"
+              >
+                {t('pages.news.showAllNews', 'Show all news')}
+              </button>
+            </p>
+          ) : (
+            <p className="mt-2 max-w-reading text-muted-foreground">
+              {t(
+                'pages.news.archiveLede',
+                'Read LGBTQ+ reporting from around the world or look up a story.',
+              )}
+            </p>
+          )}
         </header>
         {/* Featured Section — single hero on page 1 with no filters. Secondary featured articles already appear in the grid below. */}
         {showFeatured && featuredArticles[0] && (

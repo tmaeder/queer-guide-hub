@@ -7,9 +7,20 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 
 vi.mock('@/hooks/useLocalizedNavigate', () => ({ useLocalizedNavigate: () => vi.fn() }));
 vi.mock('@/hooks/useAuth', () => ({
-  useAuth: () => ({ user: null, session: null, loading: false, hasPasskey: false,
-    signUp: vi.fn(), signIn: vi.fn(), signInWithOAuth: vi.fn(), resendVerification: vi.fn(),
-    resetPassword: vi.fn(), signOut: vi.fn(), enrollPasskey: vi.fn(), signInWithPasskey: vi.fn() }),
+  useAuth: () => ({
+    user: null,
+    session: null,
+    loading: false,
+    hasPasskey: false,
+    signUp: vi.fn(),
+    signIn: vi.fn(),
+    signInWithOAuth: vi.fn(),
+    resendVerification: vi.fn(),
+    resetPassword: vi.fn(),
+    signOut: vi.fn(),
+    enrollPasskey: vi.fn(),
+    signInWithPasskey: vi.fn(),
+  }),
 }));
 vi.mock('@/hooks/usePageFetchers', () => ({
   fetchNewsArticleBySlugOrId: vi.fn().mockResolvedValue(null),
@@ -24,12 +35,18 @@ vi.mock('@/hooks/useUserNewsReads', () => ({
   useUserNewsReads: () => ({ markRead: vi.fn() }),
 }));
 
+vi.mock('@/hooks/useNewsSourceProfile', () => ({
+  useNewsSourceProfile: () => ({ data: undefined }),
+}));
+
 import NewsDetail from '../NewsDetail';
 
 function renderPage(slug = 'n1') {
   return render(
     <MemoryRouter initialEntries={[`/news/${slug}`]}>
-      <Routes><Route path="/news/:slug" element={<NewsDetail />} /></Routes>
+      <Routes>
+        <Route path="/news/:slug" element={<NewsDetail />} />
+      </Routes>
     </MemoryRouter>,
   );
 }

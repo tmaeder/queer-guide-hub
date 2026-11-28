@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { Rss, ExternalLink, Play, Pause } from '@/components/icons';
 import { useMeta } from '@/hooks/useMeta';
 import { usePodcastShow, usePodcastEpisodes } from '@/hooks/usePodcasts';
 import { PageContainer } from '@/components/layout/PageContainer';
@@ -13,8 +12,6 @@ import { EpisodeRow } from '@/components/podcasts/EpisodeRow';
 import { ShowArtwork } from '@/components/podcasts/ShowArtwork';
 import { ListenOnLinks } from '@/components/podcasts/ListenOnLinks';
 import { Input } from '@/components/ui/input';
-import { useAudioPlayer } from '@/hooks/audioPlayerContext';
-import { cleanTitle } from '@/utils/htmlDecode';
 
 /** Archive page size. "Show more" grows the query limit by this much. */
 const PAGE_SIZE = 30;
@@ -30,7 +27,6 @@ export default function PodcastShow() {
   const { slug } = useParams<{ slug: string }>();
   const { t } = useTranslation();
   const { data: show, isLoading, isError: showError, refetch: retryShow } = usePodcastShow(slug);
-  const { play, playing, isCurrent } = useAudioPlayer();
   const [search, setSearch] = useState('');
   const [order, setOrder] = useState<'newest' | 'oldest'>('newest');
   const [limit, setLimit] = useState(PAGE_SIZE);
@@ -122,8 +118,6 @@ export default function PodcastShow() {
   const archive =
     episodes?.filter((e) => searching || order === 'oldest' || e.id !== latestEpisode?.id) ?? [];
   const canLoadMore = (episodes?.length ?? 0) >= limit;
-  const latestTitle = latestEpisode ? cleanTitle(latestEpisode.title) : '';
-  const latestActive = latestEpisode ? isCurrent(latestEpisode.id) && playing : false;
 
   return (
     <PageContainer>
@@ -133,8 +127,9 @@ export default function PodcastShow() {
         </LocalizedLink>
       </nav>
 
-      {/* Identity, listening and following in one block. Only links present in
-          the data are shown: the show's site and its RSS feed. */}
+      {/* Identity and the Follow group. Listening lives in ONE place — the
+          latest-episode unit below — so the header carries no second play
+          control for the same episode. */}
       <header className="mb-8 border-b border-border-hairline pb-6">
         <div className="flex items-start gap-4 sm:gap-6">
           <div className="w-20 shrink-0 overflow-hidden rounded-container sm:w-32">
@@ -147,58 +142,6 @@ export default function PodcastShow() {
             <p className="mt-2 text-13 text-muted-foreground">
               {t('podcasts.episodeCount', '{{count}} episodes', { count: show.episode_count })}
             </p>
-            <div className="mt-4 flex flex-wrap items-center gap-2">
-              {latestEpisode?.audio_url && (
-                <Button
-                  onClick={() =>
-                    play({
-                      id: latestEpisode.id,
-                      title: latestTitle,
-                      audioUrl: latestEpisode.audio_url!,
-                      durationSeconds: latestEpisode.duration_seconds,
-                      showName: show.name,
-                      artwork: show.artwork_url ?? latestEpisode.image_url ?? null,
-                      href: `/news/${latestEpisode.slug}`,
-                    })
-                  }
-                  aria-label={
-                    latestActive
-                      ? t('audio.pauseEpisode', 'Pause {{title}}', { title: latestTitle })
-                      : t('podcasts.playLatestNamed', 'Play latest episode: {{title}}', {
-                          title: latestTitle,
-                        })
-                  }
-                >
-                  {latestActive ? (
-                    <Pause className="size-4" aria-hidden />
-                  ) : (
-                    <Play className="size-4" aria-hidden />
-                  )}
-                  {latestActive
-                    ? t('podcasts.pause', 'Pause')
-                    : t('podcasts.playLatest', 'Play latest episode')}
-                </Button>
-              )}
-              {show.url && (
-                <Button asChild variant="outline">
-                  <a href={show.url} rel="nofollow noopener" target="_blank">
-                    <Rss className="size-4" aria-hidden />
-                    {t('podcasts.followRss', 'Follow by RSS')}
-                  </a>
-                </Button>
-              )}
-              {show.website_url && (
-                <a
-                  href={show.website_url}
-                  rel="nofollow noopener"
-                  target="_blank"
-                  className="inline-flex min-h-11 items-center gap-1.5 px-2 text-13"
-                >
-                  <ExternalLink className="size-4" aria-hidden />
-                  {t('podcasts.website', 'Website')}
-                </a>
-              )}
-            </div>
             <ListenOnLinks show={show} />
           </div>
         </div>
