@@ -149,12 +149,12 @@ export function LinkHealthNote({
         {date
           ? t(
               'marketplace.detail.linkStaleOn',
-              'Link last verified {{date}} — the price or page may have changed.',
+              'Link last verified {{date}}. The price or page may have changed.',
               { date },
             )
           : t(
               'marketplace.detail.linkStale',
-              'Link not verified recently — the price or page may have changed.',
+              'Link not verified recently. The price or page may have changed.',
             )}
       </p>
     );
@@ -538,7 +538,7 @@ export function ProductTags({
     <div className="flex flex-col gap-4">
       {grouped.length > 0 && (
         <p className="text-13 text-muted-foreground">
-          Browse similar items — these links open marketplace search.
+          Browse similar items. These links open marketplace search.
         </p>
       )}
       {grouped.map((g) => (

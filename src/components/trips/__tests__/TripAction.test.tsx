@@ -105,7 +105,7 @@ describe('TripAction', () => {
 
     const action = screen.getByRole('button', { name: 'Add to a trip' });
     expect(action).toHaveAccessibleDescription(
-      'Your trip “Sydney 2027” is Mar 2027 in Sydney — this is Jan 2031 in Fort Lauderdale.',
+      'Your trip “Sydney 2027” is Mar 2027 in Sydney. This is Jan 2031 in Fort Lauderdale.',
     );
     fireEvent.click(action);
     expect(mocks.capture).toHaveBeenCalledWith(farIntent, {

@@ -104,7 +104,7 @@ export const newsArticleFields: FieldConfig[] = [
     type: 'datetime',
     group: 'basic',
     helpText:
-      'When the publisher released it. This is not Queer Guide publication — whether readers can see it here is the publication status in the editor header.',
+      'When the publisher released it. This is not Queer Guide publication. Whether readers can see it here is the publication status in the editor header.',
     sortable: true,
     filterable: true,
     listColumn: true,

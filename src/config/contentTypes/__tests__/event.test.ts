@@ -11,9 +11,9 @@ describe('event editor tasks', () => {
       'Where',
       'Entry',
       'About & audience',
-      'Media',
+      'Images',
       'Visibility & review',
-      'External Data',
+      'Data checks',
     ]);
   });
 

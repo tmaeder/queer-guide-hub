@@ -24,7 +24,7 @@ export const eventFields: FieldConfig[] = [
     group: 'relationships',
     colSpan: 2,
     helpText:
-      'What the event is. Put dates, prices and the address in their own fields too — the page summary reads those, not this text.',
+      'What the event is. Put dates, prices and the address in their own fields too. The page summary reads those, not this text.',
   },
   {
     name: 'edition',
@@ -78,7 +78,7 @@ export const eventFields: FieldConfig[] = [
     group: 'basic',
     filterable: true,
     helpText:
-      'Whether the event is going ahead (active, cancelled, postponed, completed). This is not publication — publishing is set in the editor header.',
+      'Whether the event is going ahead (active, cancelled, postponed, completed). This is not publication. Publishing is set in the editor header.',
     options: [
       { value: 'active', label: 'Active' },
       { value: 'cancelled', label: 'Cancelled' },
@@ -357,6 +357,8 @@ export const eventContentType: ContentTypeConfig = {
     'external',
   ],
   fieldGroupLabels: {
+    media: 'Images',
+    external: 'Data checks',
     basic: 'When & programme',
     location: 'Where',
     details: 'Entry',

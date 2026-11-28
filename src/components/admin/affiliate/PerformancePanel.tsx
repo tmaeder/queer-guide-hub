@@ -147,15 +147,15 @@ export function PerformancePanel({ days, vertical }: { days: string; vertical: s
             <ul className="m-0 flex list-disc flex-col gap-1 pl-6 text-13">
               <li>Widen the period or set the vertical to All verticals in the filters above.</li>
               <li>
-                <Link to="/admin/affiliate?tab=link-health">Link health</Link> — whether outbound
+                <Link to="/admin/affiliate?tab=link-health">Link health</Link>: whether outbound
                 links still resolve.
               </li>
               <li>
-                Shopping affiliate coverage above — how many active listings carry an affiliate link
+                Shopping affiliate coverage above: how many active listings carry an affiliate link
                 at all.
               </li>
               <li>
-                <Link to="/admin/content/organizations?tab=partners">Partner configuration</Link> —
+                <Link to="/admin/content/organizations?tab=partners">Partner configuration</Link>:
                 whether partners are active and have a Go key.
               </li>
             </ul>
