@@ -15,7 +15,13 @@
  *
  * Add a name by adding a line to the map below. Importing `lucide-react` is an ESLint error.
  */
-import { forwardRef, type CSSProperties, type ForwardRefExoticComponent, type RefAttributes, type SVGProps } from 'react';
+import {
+  forwardRef,
+  type CSSProperties,
+  type ForwardRefExoticComponent,
+  type RefAttributes,
+  type SVGProps,
+} from 'react';
 import { TransitIcon } from '@/components/transit/TransitIcon';
 import { displaySize } from '@/components/transit/iconKit';
 import { FILLABLE_ICONS, type TransitIconName } from '@/components/transit/transitIconPaths';
@@ -55,14 +61,29 @@ function classSize(className?: string): number | null | 'css' {
  * Lucide drew these as outlines and call sites filled them with a `fill-*` class
  * to mean "on" (liked, starred, saved). No fill class means the hollow "off" state.
  */
-const hasFillClass = (className?: string) => /(^|\s)(?:[a-z-]+:)*fill-(?!none\b)/.test(className ?? '');
+const hasFillClass = (className?: string) =>
+  /(^|\s)(?:[a-z-]+:)*fill-(?!none\b)/.test(className ?? '');
 
 export function iconFor(slug: TransitIconName, displayName: string): Icon {
   // `data-icon="chevron-right"`: a stable hook for tests and selectors, named after
   // the export so a test reads the same name the call site imports.
-  const kebab = displayName.replace(/([a-z0-9])([A-Z])/g, '$1-$2').replace(/([A-Za-z])(\d)/g, '$1-$2').toLowerCase();
+  const kebab = displayName
+    .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
+    .replace(/([A-Za-z])(\d)/g, '$1-$2')
+    .toLowerCase();
   const C = forwardRef<SVGSVGElement, IconProps>(function IconComponent(
-    { size, strokeWidth: _sw, absoluteStrokeWidth: _asw, hollow, fill, color, style, className, 'aria-label': ariaLabel, ...rest },
+    {
+      size,
+      strokeWidth: _sw,
+      absoluteStrokeWidth: _asw,
+      hollow,
+      fill,
+      color,
+      style,
+      className,
+      'aria-label': ariaLabel,
+      ...rest
+    },
     ref,
   ) {
     const fromClass = classSize(className);
@@ -72,14 +93,18 @@ export function iconFor(slug: TransitIconName, displayName: string): Icon {
       hollow ??
       (fill === 'none' ||
         style?.fill === 'none' ||
-        (FILLABLE_ICONS.has(slug) && !hasFillClass(className) && (fill == null || fill === 'none')));
+        (FILLABLE_ICONS.has(slug) &&
+          !hasFillClass(className) &&
+          (fill == null || fill === 'none')));
     const shown = displaySize(px);
     // lucide's `color` tinted the stroke. Here it tints the outline (via
     // currentColor) — passing it to TransitIcon would switch to the
     // single-colour map-pin rendition and skip the size bump.
     const tint = color ? { color } : null;
     const sized: CSSProperties | undefined =
-      fromClass === 'css' ? { ...style, ...tint } : { ...style, ...tint, width: shown, height: shown, flexShrink: 0 };
+      fromClass === 'css'
+        ? { ...style, ...tint }
+        : { ...style, ...tint, width: shown, height: shown, flexShrink: 0 };
     return (
       <TransitIcon
         ref={ref}
@@ -211,6 +236,7 @@ export const Columns2 = iconFor('grid', 'Columns2');
 export const Command = iconFor('keyboard', 'Command');
 export const Compass = iconFor('compass', 'Compass');
 export const ConciergeBell = iconFor('housing', 'ConciergeBell');
+export const Condom = iconFor('toy-condom', 'Condom');
 export const Cookie = iconFor('cookie', 'Cookie');
 export const Copy = iconFor('copy', 'Copy');
 export const CopyCheck = iconFor('check', 'CopyCheck');
