@@ -56,7 +56,7 @@ async function openFirstRecord(page: Page): Promise<void> {
     .getByRole('button', { name: /^edit$/i })
     .click();
 
-  const location = page.getByRole('tab', { name: /^Location\b/ });
+  const location = page.locator('[role="tab"][data-field-group="location"]');
   await expect(location).toBeVisible({ timeout: 20_000 });
   await location.click();
 }
