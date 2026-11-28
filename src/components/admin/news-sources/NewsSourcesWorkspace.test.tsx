@@ -130,20 +130,39 @@ describe('News source workspace', () => {
     mocks.rows = [{ ...source, fetch_frequency: 1 }];
     mount();
     fireEvent.click(screen.getByRole('button', { name: 'Edit Feed One' }));
-    const frequency = screen.getByLabelText('Fetch frequency (minutes)');
-    expect(frequency).toHaveAttribute('min', '1');
+    const frequency = screen.getByLabelText('Fetch frequency');
+    // Shown in human units, stored in minutes, legacy value kept selectable.
+    expect(frequency).toHaveValue('1');
+    expect(
+      screen.getByRole('option', { name: 'every 1 minute (current, outside the normal range)' }),
+    ).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText('Feed name'), { target: { value: 'Renamed feed' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save source' }));
     await waitFor(() => expect(mocks.save).toHaveBeenCalled());
     expect(mocks.save.mock.calls[0][0].form.fetch_frequency).toBe(1);
   });
-  it('requires the normal limits when deliberately changing a legacy cadence', () => {
+  it('offers only in-range cadences besides the stored legacy one', async () => {
     mocks.rows = [{ ...source, fetch_frequency: 1 }];
     mount();
     fireEvent.click(screen.getByRole('button', { name: 'Edit Feed One' }));
-    const frequency = screen.getByLabelText('Fetch frequency (minutes)');
-    fireEvent.change(frequency, { target: { value: '2' } });
-    expect(frequency).toHaveAttribute('min', '30');
+    const frequency = screen.getByLabelText('Fetch frequency');
+    const values = Array.from(frequency.querySelectorAll('option')).map((o) => Number(o.value));
+    expect(values.filter((v) => v !== 1).every((v) => v >= 30 && v <= 10080)).toBe(true);
+    fireEvent.change(frequency, { target: { value: '120' } });
+    expect(screen.getByRole('option', { name: 'every 2 hours' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Save source' }));
+    await waitFor(() => expect(mocks.save).toHaveBeenCalled());
+    expect(mocks.save.mock.calls[0][0].form.fetch_frequency).toBe(120);
+  });
+  it('separates ingestion from automatic publication in named groups', () => {
+    mount();
+    fireEvent.click(screen.getByRole('button', { name: 'Edit Feed One' }));
+    for (const name of ['Feed', 'Publisher', 'Automation']) {
+      expect(screen.getByRole('group', { name })).toBeInTheDocument();
+    }
+    expect(screen.getByRole('checkbox', { name: 'Ingestion enabled' })).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: 'Auto-publish' })).toBeInTheDocument();
+    expect(screen.getByText(/this alone\s+publishes nothing/)).toBeInTheDocument();
   });
   it('saves feed configuration separately from publisher identity and diagnostics', async () => {
     mount();
