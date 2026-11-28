@@ -4973,7 +4973,8 @@
       "place": "Place",
       "city": "City",
       "country": "Country",
-      "explore": "Then & now"
+      "explore": "Then & now",
+      "visit": "Visit this history"
     },
     "entityType": {
       "personality": "Person",
