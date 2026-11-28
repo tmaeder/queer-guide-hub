@@ -4,7 +4,7 @@
  * "low risk" pairing never reads as "this is safe".
  *
  * Every text says only what its source says; read the source before editing.
- * Checked 2026-11-28.
+ * Checked 2026-11-28; FRANK texts verified against talktofrank.com that day.
  */
 
 export interface StandaloneWarning {
@@ -51,6 +51,51 @@ export const STANDALONE_WARNINGS: Record<string, StandaloneWarning> = {
     text: 'Linked to a number of deaths, on their own or with other substances, and to many overdoses needing hospital care.',
     source: FRANK,
     url: 'https://www.talktofrank.com/drug/synthetic-cannabinoids',
+  },
+  alcohol: {
+    text: 'Too much in a single session can put you in a coma or kill you.',
+    source: FRANK,
+    url: 'https://www.talktofrank.com/drug/alcohol',
+  },
+  ketamine: {
+    text: 'Taking ketamine can be fatal, particularly when mixed with other drugs.',
+    source: FRANK,
+    url: 'https://www.talktofrank.com/drug/ketamine',
+  },
+  methamphetamine: {
+    text: 'An overdose can cause stroke and damage to the lungs, kidneys and gut; coma and death can occur.',
+    source: FRANK,
+    url: 'https://www.talktofrank.com/drug/methamphetamine',
+  },
+  mdma: {
+    text: 'High doses can be deadly, with or without other drugs.',
+    source: FRANK,
+    url: 'https://www.talktofrank.com/drug/ecstasy',
+  },
+  amphetamine: {
+    text: 'People have died from taking too much.',
+    source: FRANK,
+    url: 'https://www.talktofrank.com/drug/speed',
+  },
+  pcp: {
+    text: 'It can stop your lungs from working completely, which can kill.',
+    source: FRANK,
+    url: 'https://www.talktofrank.com/drug/pcp',
+  },
+  'nitrous-oxide': {
+    text: 'Too much can make you pass out or suffocate from lack of oxygen. People have died this way.',
+    source: FRANK,
+    url: 'https://www.talktofrank.com/drug/nitrous-oxide',
+  },
+  poppers: {
+    text: 'Swallowing poppers can be fatal, and fatal “sudden sniffing death syndrome” has been reported.',
+    source: FRANK,
+    url: 'https://www.talktofrank.com/drug/poppers',
+  },
+  mephedrone: {
+    text: 'It can cause overheating and dehydration, which in extreme cases can cause death.',
+    source: FRANK,
+    url: 'https://www.talktofrank.com/drug/cathinones',
   },
   nbomes: {
     text: 'Associated with many deaths and hospitalisations. Extremely potent: never snort it.',

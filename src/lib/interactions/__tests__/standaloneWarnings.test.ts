@@ -17,8 +17,8 @@ describe('standalone warnings', () => {
     }
   });
 
-  it('warns for GHB and not for MDMA', () => {
+  it('warns for GHB and not for LSD (FRANK states no standalone death risk for LSD)', () => {
     expect(standaloneWarning('ghb')?.text).toMatch(/overdose/i);
-    expect(standaloneWarning('mdma')).toBeUndefined();
+    expect(standaloneWarning('lsd')).toBeUndefined();
   });
 });
