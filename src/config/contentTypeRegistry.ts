@@ -12,4 +12,5 @@ export {
   getFieldsByGroup,
   getFieldGroups,
   fieldGroupLabels,
+  getFieldGroupLabel,
 } from './contentTypes';
