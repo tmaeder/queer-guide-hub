@@ -59,6 +59,7 @@ import { StationRing } from '@/components/transit/StationRing';
 import { NestedEntityCard } from '@/components/transit/NestedEntityCard';
 import { ErrorBoundary } from '@/components/error/ErrorBoundary';
 import { getEventLiveState } from '@/lib/event-countdown';
+import { descriptionMentionsPrice, sameLink } from '@/lib/eventPractical';
 import { eventTiming } from '@/lib/eventTiming';
 import { eventLinkKind } from '@/lib/eventLinkAction';
 import { eventAddressLine } from '@/lib/eventAddress';
@@ -311,7 +312,7 @@ function useMatchedNeeds(event: EventWithRelations): string[] {
 function LiveStateLine({ event }: { event: EventWithRelations }) {
   const reduced = useReducedMotion();
   const [now, setNow] = useState(() => Date.now());
-  const state = getEventLiveState(event.start_date, event.end_date, now);
+  const state = getEventLiveState(event.start_date, event.end_date, now, event.timezone);
   const soon = state.kind === 'upcoming' && state.soon;
 
   useEffect(() => {
@@ -392,11 +393,14 @@ export function EventActions({
   event,
   onExportToCalendar,
   primary,
+  primaryHref,
   more = [],
 }: {
   event: EventWithRelations;
   onExportToCalendar?: () => void;
   primary?: ReactNode;
+  /** Where the primary action links, so a Website item to the same page is dropped. */
+  primaryHref?: string | null;
   /** Extra overflow items, listed before the generic ones. */
   more?: ReactNode[];
 }) {
@@ -428,7 +432,9 @@ export function EventActions({
             {t('events.detail.calendar', 'Calendar')}
           </Button>
         ),
-        event.website && (
+        // The primary action already opens this page (ticket URL is the
+        // homepage): one action, not "Book tickets" and "Website" to one URL.
+        event.website && !sameLink(event.website, primaryHref) && (
           <a
             key="website"
             href={event.website}
@@ -727,7 +733,11 @@ export function EventFactStrip({
           ? price
           : isEventPast(event)
             ? null
-            : t('events.detail.entryUnknown', 'Check with the organiser'),
+            : // No structured price, but the imported description quotes one:
+              // point there rather than contradict it with "ask the organiser".
+              descriptionMentionsPrice(event.description)
+              ? t('events.detail.entryInDescription', 'See prices in About')
+              : t('events.detail.entryUnknown', 'Check with the organiser'),
     },
     {
       label: t('events.detail.address', 'Address'),
@@ -973,6 +983,7 @@ export function EventDecisionCard({
       <EventActions
         event={event}
         onExportToCalendar={onExportToCalendar}
+        primaryHref={ticketHref}
         primary={
           ticketHref ? (
             <Button asChild>
@@ -1383,5 +1394,8 @@ function eventTripEntity(event: EventWithRelations) {
     country_id: event.country_id,
     address: event.address ?? event.venues?.address ?? null,
     category: event.event_type,
+    start_date: event.start_date,
+    end_date: event.end_date,
+    place_label: event.cities?.name ?? event.city ?? null,
   };
 }

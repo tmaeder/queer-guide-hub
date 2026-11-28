@@ -201,6 +201,7 @@ export function HotelHero({
                 country_id: hotel.country_id,
                 address: hotel.address,
                 category: hotel.hotel_type,
+                place_label: cityName || countryName || null,
               },
             }}
             source="hotel-detail"

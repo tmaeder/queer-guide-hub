@@ -17,7 +17,15 @@ export const eventFields: FieldConfig[] = [
     maxLength: 255,
   },
   { name: 'slug', label: 'Slug', type: 'text', group: 'basic' },
-  { name: 'description', label: 'Description', type: 'richtext', group: 'basic', colSpan: 2 },
+  {
+    name: 'description',
+    label: 'Description',
+    type: 'richtext',
+    group: 'relationships',
+    colSpan: 2,
+    helpText:
+      'What the event is. Put dates, prices and the address in their own fields too — the page summary reads those, not this text.',
+  },
   {
     name: 'edition',
     label: 'Edition',
@@ -54,13 +62,23 @@ export const eventFields: FieldConfig[] = [
     group: 'basic',
     listColumn: true,
   },
-  { name: 'timezone', label: 'Timezone', type: 'text', group: 'basic' },
+  {
+    name: 'timezone',
+    label: 'Timezone',
+    type: 'text',
+    group: 'basic',
+    placeholder: 'e.g. Australia/Melbourne',
+    helpText:
+      'The city’s time zone name. Start and end times are shown to readers in this local time.',
+  },
   {
     name: 'status',
-    label: 'Status',
+    label: 'Event status',
     type: 'select',
     group: 'basic',
     filterable: true,
+    helpText:
+      'Whether the event is going ahead (active, cancelled, postponed, completed). This is not publication — publishing is set in the editor header.',
     options: [
       { value: 'active', label: 'Active' },
       { value: 'cancelled', label: 'Cancelled' },
@@ -151,9 +169,29 @@ export const eventFields: FieldConfig[] = [
     max: 180,
   },
   // Details
-  { name: 'website', label: 'Website', type: 'url', group: 'details' },
-  { name: 'ticket_url', label: 'Ticket URL', type: 'url', group: 'details' },
-  { name: 'price_min', label: 'Min Price', type: 'number', group: 'details', min: 0 },
+  {
+    name: 'ticket_url',
+    label: 'Ticket URL',
+    type: 'url',
+    group: 'details',
+    helpText: 'The page where people book or register. Becomes the main button on the event page.',
+  },
+  {
+    name: 'website',
+    label: 'Website',
+    type: 'url',
+    group: 'details',
+    helpText: 'Official event page. Leave empty if it is the same page as the ticket link.',
+  },
+  {
+    name: 'price_min',
+    label: 'Min Price',
+    type: 'number',
+    group: 'details',
+    min: 0,
+    helpText:
+      'If the description quotes prices, enter them here as well. Without a price the page says “Check with the organiser”.',
+  },
   { name: 'price_max', label: 'Max Price', type: 'number', group: 'details', min: 0 },
   {
     name: 'currency',
@@ -184,7 +222,7 @@ export const eventFields: FieldConfig[] = [
     name: 'organizer_name',
     label: 'Organizer',
     type: 'venue_autocomplete',
-    group: 'details',
+    group: 'relationships',
     placeholder: 'Search organizers/venues or enter a name…',
     // Selecting an existing venue links it as the event's organizer entity
     // (rendered on the event page); free text stays an unlinked label.
@@ -198,19 +236,38 @@ export const eventFields: FieldConfig[] = [
     group: 'external',
     hidden: true,
   },
-  { name: 'organizer_contact', label: 'Organizer Contact', type: 'text', group: 'details' },
-  { name: 'is_recurring', label: 'Recurring', type: 'boolean', group: 'details' },
-  { name: 'recurrence_pattern', label: 'Recurrence Pattern', type: 'text', group: 'details' },
-  { name: 'accessibility_attributes', label: 'Accessibility', type: 'tags', group: 'details' },
-  { name: 'target_groups', label: 'Target Groups', type: 'tags', group: 'details' },
-  { name: 'tags', label: 'Tags', type: 'unified_tag', group: 'details' },
+  {
+    name: 'organizer_contact',
+    label: 'Organizer Contact',
+    type: 'text',
+    group: 'relationships',
+  },
+  { name: 'is_recurring', label: 'Recurring', type: 'boolean', group: 'basic' },
+  {
+    name: 'recurrence_pattern',
+    label: 'Recurrence Pattern',
+    type: 'text',
+    group: 'basic',
+    placeholder: 'e.g. Every first Saturday',
+    helpText: 'How often it repeats. Each dated occurrence is still its own event.',
+    // Shown when recurring, or when a pattern is already stored.
+    visibleWhen: (v) => v.is_recurring === true || Boolean(v.recurrence_pattern),
+  },
+  {
+    name: 'accessibility_attributes',
+    label: 'Accessibility',
+    type: 'tags',
+    group: 'location',
+  },
   {
     name: 'accessibility_notes',
     label: 'Accessibility Notes',
     type: 'textarea',
-    group: 'details',
+    group: 'location',
     colSpan: 2,
   },
+  { name: 'target_groups', label: 'Target Groups', type: 'tags', group: 'relationships' },
+  { name: 'tags', label: 'Tags', type: 'unified_tag', group: 'relationships' },
   // Media
   { name: 'images', label: 'Images', type: 'images', group: 'media' },
   { name: 'logo_url', label: 'Event Logo', type: 'image', group: 'media' },
@@ -288,7 +345,24 @@ export const eventContentType: ContentTypeConfig = {
   },
   validate: validateEvent,
   defaultSort: { field: 'start_date', dir: 'desc' },
-  fieldGroupOrder: ['basic', 'location', 'details', 'media', 'settings', 'external'],
+  // Task order: what and when (with its programme), where, entry, then the
+  // longer editorial text. The generic "Basic Info" / "Details" hid all of it.
+  fieldGroupOrder: [
+    'basic',
+    'location',
+    'details',
+    'relationships',
+    'media',
+    'settings',
+    'external',
+  ],
+  fieldGroupLabels: {
+    basic: 'When & programme',
+    location: 'Where',
+    details: 'Entry',
+    relationships: 'About & audience',
+    settings: 'Visibility & review',
+  },
   translatableFields: ['title', 'description', 'accessibility_notes'],
   commentable: true,
   aiAssist: {
@@ -321,6 +395,9 @@ export const eventContentType: ContentTypeConfig = {
     {
       id: 'programme',
       label: 'Programme',
+      group: 'basic',
+      description:
+        'The day-by-day events of a festival or multi-part event. Attach existing events as parts of this one.',
       render: (contentId: string) => createElement(EventProgrammePanel, { eventId: contentId }),
     },
   ],

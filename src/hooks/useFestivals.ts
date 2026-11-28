@@ -16,6 +16,7 @@ export interface FestivalEdition {
   title: string;
   start_date: string;
   end_date: string | null;
+  timezone?: string | null;
   programme_size: number | null;
   venue_name: string | null;
   images?: string[] | null;
@@ -40,7 +41,8 @@ export interface Festival {
 }
 
 const BRAND = 'id, name, slug, festival_type, description, website, city, country';
-const EDITION = 'id, slug, title, start_date, end_date, programme_size, venue_name, images';
+const EDITION =
+  'id, slug, title, start_date, end_date, timezone, programme_size, venue_name, images';
 
 /** The hub needs dates and a photo per edition, not the prose. */
 const DIRECTORY_SELECT = `${BRAND}, editions:events!festival_id(${EDITION}, duplicate_of_id, status)`;
