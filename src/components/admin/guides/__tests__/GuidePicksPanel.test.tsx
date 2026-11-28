@@ -54,6 +54,8 @@ describe('source verification dates', () => {
   beforeEach(() => update.mockClear());
   it('does not write or reopen review when an unchanged calendar date loses focus', async () => {
     open();
+    // Picks are compact until opened; the details editor is per pick.
+    fireEvent.click(await screen.findByRole('button', { name: /^A venue/ }));
     const field = await screen.findByLabelText('Sources checked on');
     expect(field).toHaveValue('2026-10-30');
     fireEvent.blur(field);
@@ -61,9 +63,13 @@ describe('source verification dates', () => {
   });
   it('persists a deliberately changed verification date', async () => {
     open();
+    fireEvent.click(await screen.findByRole('button', { name: /^A venue/ }));
     const field = await screen.findByLabelText('Sources checked on');
     fireEvent.change(field, { target: { value: '2026-10-29' } });
     fireEvent.blur(field);
+    // Saving is explicit now, never a side effect of losing focus.
+    expect(update).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Save pick' }));
     await waitFor(() =>
       expect(update).toHaveBeenCalledWith({ verified_at: '2026-10-29T00:00:00.000Z' }),
     );
