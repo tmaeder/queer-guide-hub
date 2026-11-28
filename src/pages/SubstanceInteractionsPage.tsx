@@ -368,14 +368,30 @@ export default function SubstanceInteractionsPage() {
                       return (
                         <td
                           key={col.id}
-                          className="bg-muted rounded-element p-2 text-center"
+                          className="bg-muted rounded-element p-2 text-center cursor-pointer"
                           style={{ backgroundColor: `hsl(${v.tint})`, color: `hsl(${v.ink})` }}
+                          // Hover shows why; a click or tap loads the pair into
+                          // the checker above, which prints the same note — so
+                          // touch screens get it too. Keyboard users already have
+                          // the checker's selects, so the 1,400 cells stay out of
+                          // the tab order.
+                          title={[`${row.name} + ${col.name}: ${v.label}`, cell.note, cell.source]
+                            .filter(Boolean)
+                            .join('\n')}
+                          onClick={() => {
+                            setA(row.id);
+                            setB(col.id);
+                            document
+                              .getElementById('checker-h')
+                              ?.scrollIntoView({ block: 'start' });
+                          }}
                         >
                           {/* The status is text in the accessible name; the tint
                             and glyph are the visual layer on top of it. */}
                           <Icon className="mx-auto h-4 w-4" aria-hidden="true" />
                           <span className="sr-only">
                             {row.name}, {col.name}: {v.label}
+                            {cell.note ? `. ${cell.note}` : ''}
                           </span>
                         </td>
                       );

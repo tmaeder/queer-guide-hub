@@ -647,7 +647,17 @@ export default function StiGuidePage() {
                           );
                         }
                         return (
-                          <td key={p.slug} className="px-0.5 py-1.5 align-middle">
+                          <td
+                            key={p.slug}
+                            className="px-0.5 py-1.5 align-middle"
+                            title={[
+                              `${sti.name}, ${p.label}: ${transmissionRiskVisual(cell.risk).label}`,
+                              cell.blood ? t('stiGuide.bloodNote', 'risk with blood') : null,
+                              cell.source,
+                            ]
+                              .filter(Boolean)
+                              .join('\n')}
+                          >
                             <RiskMark
                               risk={cell.risk}
                               blood={cell.blood}

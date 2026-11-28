@@ -104,3 +104,23 @@ describe('/tags/interactions attribution', () => {
     expect(box).not.toHaveTextContent('TripSit');
   });
 });
+
+describe('/tags/interactions cell notes', () => {
+  beforeEach(() => mockMatrix.mockReset());
+
+  it('shows why on hover and hands the pair to the checker on click', async () => {
+    mockMatrix.mockReturnValue(matrix());
+    renderWithProviders(<SubstanceInteractionsPage />);
+
+    // Two cells per pair (row x col and col x row); both carry the note.
+    const cells = await screen.findAllByTitle(/Serotonin syndrome risk\./);
+    expect(cells).toHaveLength(2);
+    expect(cells[0].getAttribute('title')).toContain('eve&rave Substanzhandbuch');
+    // Screen readers get the note in the cell text, not only in the tooltip.
+    expect(cells[0]).toHaveTextContent('Serotonin syndrome risk.');
+
+    fireEvent.click(cells[0]);
+    const selects = screen.getAllByRole('combobox');
+    expect(selects.map((s) => (s as HTMLSelectElement).value).sort()).toEqual([MDMA, MAOIS].sort());
+  });
+});

@@ -43,6 +43,8 @@ export interface Cell {
   risk: string;
   severity: number;
   blood: boolean;
+  /** Who documents this route (Depistage.be unless the cell names another). */
+  source?: string;
 }
 
 export interface PracticeGroup {
