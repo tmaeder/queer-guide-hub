@@ -14,16 +14,16 @@ export function ListenOnLinks({
     Partial<Pick<PodcastShow, 'url' | 'website_url'>>;
 }) {
   const { t } = useTranslation();
-  const links = [
+  type Link = { url?: string | null; label: string; rss?: boolean; nofollow?: boolean };
+  const candidates: Link[] = [
     { url: show.apple_podcasts_url, label: t('podcasts.applePodcasts', 'Apple Podcasts') },
     { url: show.spotify_url, label: t('podcasts.spotify', 'Spotify') },
     { url: show.youtube_url, label: t('podcasts.youtube', 'YouTube') },
     // The feed and the show's own site are not editor-vetted platform links.
     { url: show.url, label: t('podcasts.rssFeed', 'RSS feed'), rss: true, nofollow: true },
     { url: show.website_url, label: t('podcasts.website', 'Website'), nofollow: true },
-  ].filter((l): l is { url: string; label: string; rss?: boolean; nofollow?: boolean } =>
-    Boolean(l.url),
-  );
+  ];
+  const links = candidates.filter((l): l is Link & { url: string } => Boolean(l.url));
   if (links.length === 0) return null;
   return (
     <div className="mt-4">

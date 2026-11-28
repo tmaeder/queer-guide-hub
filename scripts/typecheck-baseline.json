@@ -1,6 +1,6 @@
 {
   "project": "tsconfig.app.json",
-  "total": 593,
+  "total": 592,
   "files": {
     "src/assets/intimate/pictograms.tsx": {
       "TS2503": 2
@@ -134,9 +134,6 @@
     },
     "src/components/cms/editor/SaveButton.tsx": {
       "TS7030": 1
-    },
-    "src/components/cms/editor/__tests__/SEOPanel.test.tsx": {
-      "TS2740": 1
     },
     "src/components/cms/fields/LocationField.tsx": {
       "TS2322": 1

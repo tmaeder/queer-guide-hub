@@ -10,8 +10,16 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (_key: string, fallback: string, values?: Record<string, string>) =>
-      fallback.replace(/\{\{(\w+)\}\}/g, (_m: string, k: string) => values?.[k] ?? ''),
+    // Both i18next call shapes: t(key, fallback, values) and t(key, { defaultValue, ...values }).
+    t: (
+      _key: string,
+      fallback: string | Record<string, string>,
+      values?: Record<string, string>,
+    ) => {
+      const opts = typeof fallback === 'string' ? (values ?? {}) : fallback;
+      const text = typeof fallback === 'string' ? fallback : (fallback.defaultValue ?? '');
+      return text.replace(/\{\{(\w+)\}\}/g, (_m: string, k: string) => opts[k] ?? '');
+    },
     i18n: { language: 'en-GB' },
   }),
 }));

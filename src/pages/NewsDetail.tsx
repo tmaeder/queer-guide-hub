@@ -656,10 +656,18 @@ export default function NewsDetail() {
               }
             >
               {ending.lead && (
-                <>{t(ending.lead.key, ending.lead.defaultValue, ending.lead.values)} </>
+                <>
+                  {t(ending.lead.key, {
+                    defaultValue: ending.lead.defaultValue,
+                    ...(ending.lead.values ?? {}),
+                  })}{' '}
+                </>
               )}
               <a href={article.url} target="_blank" rel="noopener noreferrer">
-                {t(ending.link.key, ending.link.defaultValue, ending.link.values)}
+                {t(ending.link.key, {
+                  defaultValue: ending.link.defaultValue,
+                  ...(ending.link.values ?? {}),
+                })}
               </a>
             </p>
           </article>
