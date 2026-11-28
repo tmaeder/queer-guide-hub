@@ -212,7 +212,10 @@ export default function TripPlannerPage() {
     <PageContainer>
       <TripAtAGlance trip={trip} reservations={reservations ?? []} />
 
+      {/* role="group" is what makes the label reach assistive tech; on a bare
+          div aria-label is ignored. */}
       <div
+        role="group"
         className="mb-6 flex flex-wrap items-center justify-end gap-2"
         aria-label={t('trips.workspace.tripActions', 'Trip actions')}
       >
@@ -221,6 +224,13 @@ export default function TripPlannerPage() {
           size="sm"
           disabled={!reservations || savingOffline}
           onClick={() => void handleSaveOffline()}
+          // "Offline" alone does not say what pressing it does. The name keeps
+          // the visible word (WCAG 2.5.3) and states the action.
+          aria-label={
+            offlineSaved
+              ? t('trips.planner.savedOffline', 'Saved for offline use')
+              : t('trips.planner.saveOfflineAria', 'Save trip for offline use')
+          }
         >
           {offlineSaved ? (
             <Check size={16} className="mr-1.5" />
