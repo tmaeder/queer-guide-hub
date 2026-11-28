@@ -246,6 +246,31 @@ export const BATCH_G = {
     ],
   },
 
+  // A capped vial with liquid: the vaccine, not the needle. The syringe stays
+  // for needle exchange and safer injecting, so the two read apart.
+  vaccine: {
+    name: 'Vaccine',
+    group: 'Safety',
+    hex: G,
+    t: 'none',
+    use: 'Vaccines and vaccination.',
+    f: [
+      [
+        'M 34 40 C 33 55 33 70 34 82 C 44 83.5 56 83.5 66 82 C 67 70 67 55 66 40 C 56 38.5 44 38.5 34 40 Z',
+        'P',
+      ],
+      [
+        'M 34.5 60 C 44 58 56 62 65.5 60 C 67.5 68 67.5 75 66 82 C 56 83.5 44 83.5 34 82 C 32.5 75 32.5 68 34.5 60 Z',
+        'T',
+      ],
+      [
+        'M 38 17 C 46 15.5 54 15.5 62 17 C 63 21.5 63 25.5 62 30 C 54 31.5 46 31.5 38 30 C 37 25.5 37 21.5 38 17 Z',
+        'P',
+      ],
+    ],
+    l: ['M 43 31 C 41.5 34 41.5 37 43 39.5', 'M 57 31 C 58.5 34 58.5 37 57 39.5'],
+  },
+
   'test-tube': {
     name: 'Test Tube',
     group: 'Safety',
@@ -346,9 +371,7 @@ export const BATCH_G = {
     hex: C,
     t: 'none',
     use: 'Editor toolbar: format as a level-four heading.',
-    l: letter(
-      `${H} M 76 78 C 77.5 64 77.5 50 76 36 ${seg(76, 36, 56, 65)} ${seg(56, 65, 84, 65)}`,
-    ),
+    l: letter(`${H} M 76 78 C 77.5 64 77.5 50 76 36 ${seg(76, 36, 56, 65)} ${seg(56, 65, 84, 65)}`),
   },
 
   quote: {
