@@ -29,6 +29,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { livePath as resolveLivePath } from '@/lib/cmsLinks';
 import { useCurrentLocale } from '@/hooks/useLocalizedNavigate';
 import { DEFAULT_LOCALE } from '@/i18n/languages';
+import { publicationLabel, type PublicationResolution } from '@/lib/cms/publication';
 
 interface EditorHeaderProps {
   contentType: ContentTypeConfig;
@@ -47,6 +48,26 @@ interface EditorHeaderProps {
   onApprove?: () => void;
   onRequestChanges?: (reason: string) => void;
   isTransitioning?: boolean;
+  /** Authoritative publication state (lib/cms/publication). */
+  publication?: PublicationResolution;
+}
+
+function publicationText(p: PublicationResolution | undefined): string | null {
+  if (!p) return null;
+  switch (p.kind) {
+    case 'new':
+      return 'Not saved yet';
+    case 'loading':
+      return 'Checking status…';
+    case 'error':
+      return 'Status unavailable';
+    case 'unknown':
+      return null;
+    case 'resolved':
+      return p.inReview
+        ? `${publicationLabel[p.state]} · review requested`
+        : publicationLabel[p.state];
+  }
 }
 
 export function EditorHeader({
@@ -65,7 +86,9 @@ export function EditorHeader({
   onApprove,
   onRequestChanges,
   isTransitioning,
+  publication,
 }: EditorHeaderProps) {
+  const pubText = publicationText(publication);
   const Icon = contentType.icon;
   const titleValue = (state.data[contentType.titleField] as string) ?? '';
   const displayTitle =
@@ -115,6 +138,17 @@ export function EditorHeader({
         <div className="min-w-0 flex-1">
           <p className="text-xs text-muted-foreground leading-tight">
             {contentType.label.singular}
+            {pubText && (
+              <>
+                {' · '}
+                <span
+                  data-testid="header-publication"
+                  className={publication?.kind === 'error' ? 'text-destructive' : 'text-foreground'}
+                >
+                  {pubText}
+                </span>
+              </>
+            )}
           </p>
 
           <h1
@@ -163,6 +197,16 @@ export function EditorHeader({
             }}
           >
             Unsaved changes
+          </Badge>
+        )}
+
+        {!state.isDirty && !state.isSaving && state.errors?._save && (
+          <Badge
+            role="alert"
+            variant="destructive"
+            className="text-xs font-medium h-6 flex-shrink-0"
+          >
+            Not saved
           </Badge>
         )}
 
@@ -288,41 +332,45 @@ export function EditorHeader({
             <Button
               variant="outline"
               size="sm"
-              onClick={() => setPreviewOpen(true)}
-              className="inline-flex font-medium normal-case text-muted-foreground"
-            >
-              <Eye className="h-4 w-4 mr-1" />
-              Preview
-            </Button>
-
-            {/* The other half of the switcher. Preview iframes the page inside
-              the editor; this leaves for the real thing. Hidden rather than
-              disabled when there is no public page — a type with no page at
-              all (a vocabulary term) and an unsaved row are both "nothing to
-              go to", and a permanently greyed button explains neither. */}
-            {livePath && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => window.open(livePath, '_blank', 'noopener')}
-                className="inline-flex font-medium normal-case text-muted-foreground"
-              >
-                <SquareArrowOutUpRight className="h-4 w-4 mr-1" />
-                View live
-              </Button>
-            )}
-
-            <Button
-              variant="outline"
-              size="sm"
               disabled={!state.isDirty || state.isSaving}
               onClick={onReset}
               className="inline-flex font-medium normal-case"
             >
               <RotateCcw className="h-4 w-4 mr-1" />
-              Reset
+              Reset form
             </Button>
+            <p className="px-1 text-xs text-muted-foreground max-w-56">
+              Reset discards unsaved form edits. Panels that save on their own (picks, programme,
+              locations) are not affected.
+            </p>
           </AdminToolsPopover>
+
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setPreviewOpen(true)}
+            className="inline-flex font-medium normal-case text-muted-foreground"
+          >
+            <Eye className="h-4 w-4 mr-1" />
+            Preview
+          </Button>
+
+          {/* The other half of the switcher. Preview iframes the page inside
+              the editor; this leaves for the real thing. Hidden rather than
+              disabled when there is no public page — a type with no page at
+              all (a vocabulary term) and an unsaved row are both "nothing to
+              go to", and a permanently greyed button explains neither. */}
+          {livePath && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => window.open(livePath, '_blank', 'noopener')}
+              className="inline-flex font-medium normal-case text-muted-foreground"
+            >
+              <SquareArrowOutUpRight className="h-4 w-4 mr-1" />
+              View live
+            </Button>
+          )}
 
           <SaveButton
             isDirty={state.isDirty}

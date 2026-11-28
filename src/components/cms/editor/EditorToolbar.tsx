@@ -95,12 +95,7 @@ export function EditorToolbar({ editor }: EditorToolbarProps) {
       editor.chain().focus().extendMarkRange('link').unsetLink().run();
       return;
     }
-    editor
-      .chain()
-      .focus()
-      .extendMarkRange('link')
-      .setLink({ href: url })
-      .run();
+    editor.chain().focus().extendMarkRange('link').setLink({ href: url }).run();
   };
 
   const addImage = () => {
@@ -116,11 +111,7 @@ export function EditorToolbar({ editor }: EditorToolbarProps) {
   };
 
   const insertTable = () => {
-    editor
-      .chain()
-      .focus()
-      .insertTable({ rows: 3, cols: 3, withHeaderRow: true })
-      .run();
+    editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run();
   };
 
   /* ---- render ---- */
@@ -239,26 +230,14 @@ export function EditorToolbar({ editor }: EditorToolbarProps) {
         isActive={editor.isActive('link')}
         onClick={setLink}
       />
-      <ToolbarButton
-        icon={<Image />}
-        label="Insert Image"
-        onClick={addImage}
-      />
-      <ToolbarButton
-        icon={<TableIcon />}
-        label="Insert Table"
-        onClick={insertTable}
-      />
+      <ToolbarButton icon={<Image />} label="Insert Image" onClick={addImage} />
+      <ToolbarButton icon={<TableIcon />} label="Insert Table" onClick={insertTable} />
       <ToolbarButton
         icon={<Minus />}
         label="Horizontal Rule"
         onClick={() => editor.chain().focus().setHorizontalRule().run()}
       />
-      <ToolbarButton
-        icon={<Youtube />}
-        label="Embed YouTube"
-        onClick={addYoutube}
-      />
+      <ToolbarButton icon={<Youtube />} label="Embed YouTube" onClick={addYoutube} />
 
       <ToolbarDivider />
 
@@ -293,7 +272,7 @@ export function EditorToolbar({ editor }: EditorToolbarProps) {
         onClick={() => {
           const color = window.prompt(
             'Enter a CSS color (e.g. red, hsl(0 0% 50%), or a hex code)',
-            editor.getAttributes('textStyle').color as string | undefined ?? '',
+            (editor.getAttributes('textStyle').color as string | undefined) ?? '',
           );
           if (color === null) return;
           if (color === '') {

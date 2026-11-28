@@ -19,7 +19,12 @@ const state: EditorState = {
   errors: {},
 };
 
-function mount(onSave = vi.fn(), onReset = vi.fn(), onClose = vi.fn()) {
+function mount(
+  onSave = vi.fn(),
+  onReset = vi.fn(),
+  onClose = vi.fn(),
+  publication?: import('@/lib/cms/publication').PublicationResolution,
+) {
   render(
     <MemoryRouter>
       <TooltipProvider>
@@ -29,6 +34,7 @@ function mount(onSave = vi.fn(), onReset = vi.fn(), onClose = vi.fn()) {
           onSave={onSave}
           onReset={onReset}
           onClose={onClose}
+          publication={publication}
         />
       </TooltipProvider>
     </MemoryRouter>,
@@ -36,19 +42,36 @@ function mount(onSave = vi.fn(), onReset = vi.fn(), onClose = vi.fn()) {
 }
 
 describe('EditorHeader', () => {
-  it('keeps save visible while revealing supporting tools on demand', () => {
+  it('keeps Preview beside Save and Reset (with its scope) in the tools', () => {
     const save = vi.fn();
     const reset = vi.fn();
     mount(save, reset);
     expect(screen.getByRole('heading', { name: 'Zurich' })).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Edit title' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Preview' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Preview' })).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(save).toHaveBeenCalledOnce();
     fireEvent.click(screen.getByRole('button', { name: 'Editor tools' }));
-    expect(screen.getByRole('button', { name: 'Preview' })).toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(screen.getByText(/Panels that save on their own/)).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Reset form' }));
     expect(reset).toHaveBeenCalledOnce();
+  });
+
+  it('shows the authoritative publication state next to the type', () => {
+    mount(vi.fn(), vi.fn(), vi.fn(), {
+      kind: 'resolved',
+      state: 'published',
+      model: 'record',
+      source: 'record',
+      notes: [],
+      inReview: false,
+    });
+    expect(screen.getByTestId('header-publication').textContent).toBe('Published');
+  });
+
+  it('never shows Draft when the status could not be loaded', () => {
+    mount(vi.fn(), vi.fn(), vi.fn(), { kind: 'error', message: 'x' });
+    expect(screen.getByTestId('header-publication').textContent).toBe('Status unavailable');
   });
 
   it('preserves unsaved-change protection when closing', () => {

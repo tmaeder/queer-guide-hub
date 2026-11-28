@@ -39,6 +39,7 @@ import { useEditorQueue } from './hooks/useEditorQueue';
 import { useEditorShortcuts } from './hooks/useEditorShortcuts';
 import { toast } from 'sonner';
 import type { FieldGroup, WorkflowState } from '@/types/cms';
+import { resolvePublication } from '@/lib/cms/publication';
 import type { EditorQueue } from '@/components/admin/shell/AdminShell';
 import { brandColors } from '@/theme/brandColors';
 import { Button } from '@/components/ui/button';
@@ -162,7 +163,7 @@ function CMSEditorBody({
     refresh,
     setActiveGroup,
     metadata,
-    updateMetadata,
+    metadataStatus,
   } = useCMSEditor({
     contentType,
     itemId,
@@ -171,21 +172,24 @@ function CMSEditorBody({
     initialGroup: legacyLocationId ? 'location' : undefined,
   });
 
+  // One resolver for every publication surface: the header, the Workflow
+  // panel and ⌘Enter all read the record's own state (see lib/cms/publication).
+  const publication = resolvePublication({
+    contentTypeId: contentType,
+    itemId: state.itemId,
+    // The SAVED row: an unsaved edit to a status field is not yet publication.
+    row: state.originalData,
+    metadata,
+    metadataStatus,
+  });
   // Cockpit workflow transitions (approve / request changes). The queue feeds
-  // items that are in `review`; fall back to the record's own workflow_state.
-  const workflowState =
-    contentType === 'guides'
-      ? (state.data.status as WorkflowState)
-      : queue && legacyLocationId
-        ? 'review'
-        : ((metadata?.workflow_state as WorkflowState) ??
-          (contentType === 'organizations'
-            ? state.data.status === 'active'
-              ? 'published'
-              : state.data.status === 'archived'
-                ? 'archived'
-                : 'draft'
-            : 'review'));
+  // items that are in `review`.
+  const workflowState: WorkflowState | undefined =
+    queue && legacyLocationId
+      ? 'review'
+      : publication.kind === 'resolved'
+        ? publication.state
+        : undefined;
   const { transition, isTransitioning } = useCMSWorkflow(workflowState);
 
   const titleValue = (config ? (state.data[config.titleField] as string) : '') ?? '';
@@ -269,18 +273,27 @@ function CMSEditorBody({
   });
 
   // ── Global shortcuts: ⌘S save, ⌘Enter publish (queue mode owns ⌘Enter) ──
+  // Publishing must publish what the editor shows. Both the clicked Workflow
+  // action and ⌘Enter go through this: unsaved edits are saved (and
+  // validated) first, and a failed save stops the publish.
+  const ensureSaved = useCallback(async () => {
+    if (!state.isDirty) return true;
+    return save();
+  }, [state.isDirty, save]);
+
   const handlePublish = useCallback(async () => {
     if (!config || !state.itemId) return;
-    if (state.isDirty) {
-      const saved = await save();
-      if (!saved) return;
+    if (publication.kind !== 'resolved' || publication.model === 'record') {
+      toast.info('This record is live once saved — there is no separate publish step.');
+      return;
     }
+    if (!(await ensureSaved())) return;
     const ok = await transition(config.tableName, state.itemId, 'published');
     if (ok) {
       await refresh();
       toast.success('Published');
     } else toast.error('Could not publish — check workflow state / permissions');
-  }, [config, state.itemId, state.isDirty, save, transition, refresh]);
+  }, [config, state.itemId, publication, ensureSaved, transition, refresh]);
 
   useEditorShortcuts({
     publishEnabled: !inQueue,
@@ -374,6 +387,7 @@ function CMSEditorBody({
         <EditorHeader
           contentType={config}
           state={state}
+          publication={publication}
           onSave={handleSave}
           onReset={reset}
           onClose={onClose}
@@ -545,8 +559,11 @@ function CMSEditorBody({
             contentType={contentType}
             itemId={state.itemId ?? itemId}
             metadata={metadata}
-            onUpdateMetadata={updateMetadata}
-            onWorkflowChange={config.editorRpc || contentType === 'guides' ? refresh : undefined}
+            metadataStatus={metadataStatus}
+            savedRecord={state.originalData}
+            onJumpToGroup={setActiveGroup}
+            ensureSaved={ensureSaved}
+            onWorkflowChange={refresh}
             qualitySource={state.data}
             onApplyField={setField}
             onJumpToField={handleJumpToField}
@@ -586,8 +603,7 @@ function CMSEditorBody({
 }
 
 type ExtraPanel = NonNullable<ReturnType<typeof getContentType>>['extraPanels'] extends
-  | Array<infer P>
-  | undefined
+  Array<infer P> | undefined
   ? P
   : never;
 

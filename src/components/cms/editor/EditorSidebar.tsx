@@ -20,14 +20,20 @@ import { RevisionHistorySheet } from '@/components/admin/RevisionHistorySheet';
 import { PipelineInspector } from '@/components/admin/audit/PipelineInspector';
 import { useCMSMedia } from '@/hooks/useCMSMedia';
 import { getContentType } from '@/config/contentTypeRegistry';
-import type { CMSContentMetadata, CMSMediaAttachment } from '@/types/cms';
+import type { CMSContentMetadata, CMSMediaAttachment, FieldGroup } from '@/types/cms';
+import type { MetadataLoadStatus } from '@/lib/cms/publication';
 import { cn } from '@/lib/utils';
 
 interface EditorSidebarProps {
   contentType: string;
   itemId: string | null;
   metadata: CMSContentMetadata | null;
-  onUpdateMetadata: (updates: Partial<CMSContentMetadata>) => Promise<void>;
+  /** Whether the sidecar read succeeded — a failed read is not "no sidecar". */
+  metadataStatus: MetadataLoadStatus;
+  /** The record as last saved — the authority on publication. */
+  savedRecord?: Record<string, unknown>;
+  /** Switch the form to a field-group tab (SEO preview → SEO fields). */
+  onJumpToGroup?: (group: FieldGroup) => void;
   /** Current field values, for the proactive QualityPanel. */
   qualitySource?: Record<string, unknown>;
   /** Apply an AI-suggested field value to the editor. */
@@ -37,6 +43,8 @@ interface EditorSidebarProps {
   /** Auto-run quality review on open (cockpit mode). */
   autoRunQuality?: boolean;
   onWorkflowChange?: () => Promise<void>;
+  /** Save unsaved edits before a publish transition; false aborts it. */
+  ensureSaved?: () => Promise<boolean>;
 }
 
 interface PanelProps {
@@ -79,12 +87,15 @@ export function EditorSidebar({
   contentType,
   itemId,
   metadata,
-  onUpdateMetadata,
+  metadataStatus,
+  savedRecord,
+  onJumpToGroup,
   qualitySource,
   onApplyField,
   onJumpToField,
   autoRunQuality,
   onWorkflowChange,
+  ensureSaved,
 }: EditorSidebarProps) {
   const config = getContentType(contentType);
   const showQuality = Boolean(onApplyField && onJumpToField);
@@ -152,18 +163,11 @@ export function EditorSidebar({
         <WorkflowPanel
           contentType={contentType}
           itemId={itemId}
+          record={savedRecord ?? qualitySource}
+          metadata={metadata}
+          metadataStatus={metadataStatus}
           onWorkflowChange={onWorkflowChange}
-          initialState={
-            contentType === 'guides'
-              ? (qualitySource?.status as import('@/types/cms').WorkflowState)
-              : contentType === 'organizations'
-                ? qualitySource?.status === 'active'
-                  ? 'published'
-                  : qualitySource?.status === 'archived'
-                    ? 'archived'
-                    : 'draft'
-                : undefined
-          }
+          ensureSaved={ensureSaved}
         />
       </Panel>
 
@@ -188,29 +192,31 @@ export function EditorSidebar({
       )}
 
       {/* SEO Panel */}
-      <Panel title="SEO" open={expandedPanels.seo} onOpenChange={setPanel('seo')}>
-        <SEOPanel metadata={metadata} onUpdate={onUpdateMetadata} />
+      <Panel title="Search preview" open={expandedPanels.seo} onOpenChange={setPanel('seo')}>
+        {config && (
+          <SEOPanel config={config} data={qualitySource ?? {}} onJumpToGroup={onJumpToGroup} />
+        )}
       </Panel>
 
       {/* Media Panel */}
       <Panel
-        title="Media"
+        title="Attached files"
         open={expandedPanels.media}
         onOpenChange={setPanel('media')}
         badge={attachments.length}
       >
+        <p className="mb-2 text-xs text-muted-foreground">
+          Files linked to this record in the media library. Images shown on the page are set in the
+          form’s image fields.
+        </p>
         {!itemId ? (
-          <p className="text-sm text-muted-foreground">
-            Save the item first to manage media attachments.
-          </p>
+          <p className="text-sm text-muted-foreground">Save this record once to attach files.</p>
         ) : mediaLoading ? (
           <div className="flex items-center justify-center py-4">
             <TrackLoader size={24} label="Loading" />
           </div>
         ) : attachments.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            No media attached. Use the media fields in the editor to add images.
-          </p>
+          <p className="text-sm text-muted-foreground">No files attached.</p>
         ) : (
           <div className="flex flex-col gap-2">
             {attachments.map((att) => (
@@ -240,11 +246,14 @@ export function EditorSidebar({
 
       {/* Revisions Panel */}
       <Panel
-        title="Revisions"
+        title="Change history"
         open={expandedPanels.revisions}
         onOpenChange={setPanel('revisions')}
-        badge={revisions.length}
       >
+        <p className="mb-2 text-xs text-muted-foreground">
+          Every saved change to this record, by people and automated jobs. Revert single fields from
+          here.
+        </p>
         {!itemId ? (
           <p className="text-sm text-muted-foreground">
             Save the item first to see revision history.
@@ -282,10 +291,13 @@ export function EditorSidebar({
           a type with no registry row gets a loud error from the RPC rather
           than an empty panel that reads as "nothing ever happened". */}
       <Panel
-        title="Pipeline & audit"
+        title="Import & automation log"
         open={expandedPanels.pipeline}
         onOpenChange={setPanel('pipeline')}
       >
+        <p className="mb-2 text-xs text-muted-foreground">
+          Which sources and pipeline steps produced or checked this record, and why.
+        </p>
         {!itemId || !config ? (
           <p className="text-sm text-muted-foreground">
             Save this record first — there is no history until it exists.
