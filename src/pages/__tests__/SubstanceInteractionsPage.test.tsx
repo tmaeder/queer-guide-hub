@@ -137,4 +137,31 @@ describe('/tags/interactions lookup', () => {
     expect(dialog).toHaveTextContent('Serotonin syndrome risk.');
     expect(dialog).toHaveTextContent('eve&rave Substanzhandbuch');
   });
+
+  it("opens the standalone warning when the chart's warning mark is clicked", async () => {
+    const GHB = '33333333-3333-3333-3333-333333333333';
+    const base = matrix({ sources: undefined });
+    mockMatrix.mockReturnValue({
+      ...base,
+      axis: [...base.axis, { id: GHB, slug: 'ghb', name: 'GHB' }],
+      cells: [
+        ...base.cells,
+        {
+          a: MDMA,
+          b: GHB,
+          status: 'caution',
+          severity: 3,
+          note: null,
+          source: 'tripsit',
+          source_url: null,
+        },
+      ],
+    });
+    renderWithProviders(<SubstanceInteractionsPage />, { route: '/tags/interactions' });
+    fireEvent.click(await screen.findByRole('switch'));
+    const marks = await screen.findAllByRole('button', { name: /dangerous on its own/ });
+    fireEvent.click(marks[0]);
+    const note = await screen.findByTestId('standalone-warning');
+    expect(note).toHaveTextContent(/overdose/);
+  });
 });

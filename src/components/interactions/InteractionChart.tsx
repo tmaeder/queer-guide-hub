@@ -11,6 +11,8 @@ import {
 } from '@/lib/interactions/lookupModel';
 import { cn } from '@/lib/utils';
 import { standaloneWarning } from '@/lib/interactions/standaloneWarnings';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { StandaloneWarningNote } from './StandaloneWarningNote';
 
 interface Props {
   groups: readonly ChartGroup[];
@@ -88,7 +90,7 @@ export function InteractionChart({
                   colSpan={columns.length + 1}
                   className="sticky left-0 rounded-badge bg-foreground px-2 py-1.5 text-left text-2xs font-bold uppercase tracking-label text-background"
                 >
-                  {g.label}
+                  <span className="sticky left-2">{g.label}</span>
                 </th>
               </tr>,
               ...g.rows.map((row) => (
@@ -108,18 +110,29 @@ export function InteractionChart({
                       {row.substance.name}
                     </LocalizedLink>
                     {standaloneWarning(row.substance.slug) && (
-                      <span
-                        className="ml-1"
-                        title={standaloneWarning(row.substance.slug)!.text}
-                        aria-hidden="true"
-                      >
-                        ⚠
-                      </span>
-                    )}
-                    {standaloneWarning(row.substance.slug) && (
-                      <span className="sr-only">
-                        {t('interactions.aloneShort', 'Dangerous on its own.')}
-                      </span>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <button
+                            type="button"
+                            className="ml-1 min-h-6 rounded-badge px-1 font-bold hover:bg-background"
+                            aria-label={t(
+                              'interactions.aloneTitle',
+                              '{{name}} is dangerous on its own.',
+                              {
+                                name: row.substance.name,
+                              },
+                            )}
+                          >
+                            <span aria-hidden="true">⚠</span>
+                          </button>
+                        </PopoverTrigger>
+                        <PopoverContent align="start" className="w-80 p-0">
+                          <StandaloneWarningNote
+                            slug={row.substance.slug}
+                            name={row.substance.name}
+                          />
+                        </PopoverContent>
+                      </Popover>
                     )}
                     {row.memberCount > 0 && (
                       <button
