@@ -104,17 +104,17 @@ with fills(a, b, status, note, source, url) as (values
    'PsychonautWiki', 'https://psychonautwiki.org/wiki/Mephedrone')
 ),
 resolved as (
-  select least(ta.id, tb.id) a, greatest(ta.id, tb.id) b, f.*
+  select least(ta.id, tb.id) lo, greatest(ta.id, tb.id) hi, f.status, f.note, f.source, f.url
     from fills f
     join public.unified_tags ta on ta.slug = f.a
     join public.unified_tags tb on tb.slug = f.b
 )
 insert into public.substance_interactions
   (tag_a_id, tag_b_id, status, note, source, source_url, fetched_at, updated_at)
-select r.a, r.b, r.status, r.note, r.source, r.url, now(), now()
+select r.lo, r.hi, r.status, r.note, r.source, r.url, now(), now()
   from resolved r
  where not exists (select 1 from public.substance_interactions si
-                    where si.tag_a_id = r.a and si.tag_b_id = r.b);
+                    where si.tag_a_id = r.lo and si.tag_b_id = r.hi);
 
 do $verify$
 declare
