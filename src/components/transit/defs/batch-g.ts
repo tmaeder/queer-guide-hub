@@ -271,6 +271,39 @@ export const BATCH_G = {
     l: ['M 43 31 C 41.5 34 41.5 37 43 39.5', 'M 57 31 C 58.5 34 58.5 37 57 39.5'],
   },
 
+  // Lips: kissing. Drawn closed, with the parting line across.
+  lips: {
+    name: 'Lips',
+    group: 'Queer',
+    hex: M,
+    t: 'none',
+    use: 'Kissing and mouth contact.',
+    f: [
+      [
+        'M 16 50 C 24 38 34 32 42 34 C 46 34 48 36 50 38 C 52 36 54 34 58 34 C 66 32 76 38 84 50 C 74 64 62 70 50 70 C 38 70 26 64 16 50 Z',
+        'T',
+      ],
+    ],
+    l: ['M 18 50 C 30 53 40 54 50 52 C 60 54 70 53 82 50'],
+  },
+
+  // Lips with the tongue out: oral sex, kept as a mouth rather than anatomy.
+  oral: {
+    name: 'Oral',
+    group: 'Queer',
+    hex: M,
+    t: 'none',
+    use: 'Oral sex: fellatio, cunnilingus and rimming.',
+    f: [
+      [
+        'M 16 50 C 24 38 34 32 42 34 C 46 34 48 36 50 38 C 52 36 54 34 58 34 C 66 32 76 38 84 50 C 74 64 62 70 50 70 C 38 70 26 64 16 50 Z',
+        'T',
+      ],
+      ['M 40 60 C 40 72 44 80 50 80 C 56 80 60 72 60 60 C 53 61.5 47 61.5 40 60 Z', 'P'],
+    ],
+    l: ['M 18 50 C 30 53 40 54 50 52 C 60 54 70 53 82 50', 'M 50 64 C 51.5 68 51.5 71 50 74'],
+  },
+
   'test-tube': {
     name: 'Test Tube',
     group: 'Safety',

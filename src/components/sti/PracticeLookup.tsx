@@ -36,17 +36,17 @@ interface Props {
 const PRACTICE_ICONS: Record<string, TransitIconName> = {
   'anal-penetration': 'toy-plug',
   fisting: 'hand',
-  rimming: 'smile',
+  rimming: 'oral',
   'toy-sharing': 'toy-dildo',
   scat: 'microbe',
-  fellatio: 'smile',
-  kissing: 'saved',
+  fellatio: 'oral',
+  kissing: 'lips',
   'sexual-caress': 'care',
   'mutual-masturbation': 'toy-stroker',
   'syringe-sharing': 'syringe',
   'straw-sharing': 'harm-reduction',
   'vaginal-penetration': 'drop',
-  cunnilingus: 'smile',
+  cunnilingus: 'oral',
 };
 
 export function PracticeLookup({
