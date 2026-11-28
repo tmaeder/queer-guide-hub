@@ -207,6 +207,13 @@ export default function AdminEditButtonImpl({
                       solve, one layer down. */}
                   <DropdownMenuShortcut>Alt</DropdownMenuShortcut>
                 </DropdownMenuCheckboxItem>
+                {/* The save contract for this surface, stated where it is
+                    switched on: unlike the CMS editor there is no draft and no
+                    Reset — each confirmed field goes straight to the live row. */}
+                <p className="px-2 pb-2 pt-1 text-xs text-muted-foreground max-w-60">
+                  Each field you confirm saves to the live page at once. Use Edit all fields for
+                  drafting several changes.
+                </p>
               </DropdownMenuContent>
             </DropdownMenu>
           )}
