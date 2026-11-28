@@ -95,6 +95,8 @@ interface TransmissionMatrix {
   cells: MatrixCell[];
   source: string;
   source_url: string;
+  /** Every source that rated a visible cell, Depistage.be first. */
+  sources?: { name: string; url: string }[];
 }
 interface ProtectionLink {
   tag: string;
@@ -496,6 +498,7 @@ export default function StiGuidePage() {
   }
 
   const stis = matrix?.stis ?? [];
+  const extraSources = (matrix?.sources ?? []).filter((src) => src.name !== 'Depistage.be');
   const methods = protection?.methods ?? [];
   const pathogenLabel = (p: string) =>
     p === 'virus' ? t('stiGuide.virus', 'virus') : t('stiGuide.bacteria', 'bacteria');
@@ -1009,6 +1012,21 @@ export default function StiGuidePage() {
             Depistage.be
           </a>{' '}
           {t('stiGuide.creditVia', 'as presented by Kink Responsibly, Darklands.')}
+          {extraSources.length > 0 && (
+            <>
+              {' '}
+              {t('stiGuide.creditAlso', 'Additional routes from')}{' '}
+              {extraSources.map((src, i) => (
+                <span key={src.name}>
+                  {i > 0 && ', '}
+                  <a href={src.url} target="_blank" rel="noopener noreferrer">
+                    {src.name}
+                  </a>
+                </span>
+              ))}
+              .
+            </>
+          )}
         </p>
       </PageContainer>
     </>

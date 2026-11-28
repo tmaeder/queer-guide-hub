@@ -62,6 +62,126 @@ export const deployedRedirectManifest = [
     "updatedAt": null
   },
   {
+    "id": "static:%2Fp%2Fabout-hub:%2Fabout-hub:301:0",
+    "source": "/p/about-hub",
+    "target": "/about-hub",
+    "origin": "public/_redirects",
+    "kind": "Static",
+    "statusCode": 301,
+    "state": "Enabled",
+    "updatedAt": null
+  },
+  {
+    "id": "static:%2Fp%2Fvision:%2Fvision:301:0",
+    "source": "/p/vision",
+    "target": "/vision",
+    "origin": "public/_redirects",
+    "kind": "Static",
+    "statusCode": 301,
+    "state": "Enabled",
+    "updatedAt": null
+  },
+  {
+    "id": "static:%2Fp%2Fvalues:%2Fvalues:301:0",
+    "source": "/p/values",
+    "target": "/values",
+    "origin": "public/_redirects",
+    "kind": "Static",
+    "statusCode": 301,
+    "state": "Enabled",
+    "updatedAt": null
+  },
+  {
+    "id": "static:%2Fp%2Fpress:%2Fpress:301:0",
+    "source": "/p/press",
+    "target": "/press",
+    "origin": "public/_redirects",
+    "kind": "Static",
+    "statusCode": 301,
+    "state": "Enabled",
+    "updatedAt": null
+  },
+  {
+    "id": "static:%2Fp%2Fblog:%2Fblog:301:0",
+    "source": "/p/blog",
+    "target": "/blog",
+    "origin": "public/_redirects",
+    "kind": "Static",
+    "statusCode": 301,
+    "state": "Enabled",
+    "updatedAt": null
+  },
+  {
+    "id": "static:%2Fp%2Fsustainability:%2Fsustainability:301:0",
+    "source": "/p/sustainability",
+    "target": "/sustainability",
+    "origin": "public/_redirects",
+    "kind": "Static",
+    "statusCode": 301,
+    "state": "Enabled",
+    "updatedAt": null
+  },
+  {
+    "id": "static:%2Fp%2Flegal:%2Flegal:301:0",
+    "source": "/p/legal",
+    "target": "/legal",
+    "origin": "public/_redirects",
+    "kind": "Static",
+    "statusCode": 301,
+    "state": "Enabled",
+    "updatedAt": null
+  },
+  {
+    "id": "static:%2Fp%2Fterms:%2Fterms:301:0",
+    "source": "/p/terms",
+    "target": "/terms",
+    "origin": "public/_redirects",
+    "kind": "Static",
+    "statusCode": 301,
+    "state": "Enabled",
+    "updatedAt": null
+  },
+  {
+    "id": "static:%2Fp%2Fprivacy:%2Fprivacy:301:0",
+    "source": "/p/privacy",
+    "target": "/privacy",
+    "origin": "public/_redirects",
+    "kind": "Static",
+    "statusCode": 301,
+    "state": "Enabled",
+    "updatedAt": null
+  },
+  {
+    "id": "static:%2Fp%2Fcookies:%2Fcookies:301:0",
+    "source": "/p/cookies",
+    "target": "/cookies",
+    "origin": "public/_redirects",
+    "kind": "Static",
+    "statusCode": 301,
+    "state": "Enabled",
+    "updatedAt": null
+  },
+  {
+    "id": "static:%2Fp%2Fdmca:%2Fdmca:301:0",
+    "source": "/p/dmca",
+    "target": "/dmca",
+    "origin": "public/_redirects",
+    "kind": "Static",
+    "statusCode": 301,
+    "state": "Enabled",
+    "updatedAt": null
+  },
+  {
+    "id": "static:%2Fp%2Faccessibility:%2Faccessibility:301:0",
+    "source": "/p/accessibility",
+    "target": "/accessibility",
+    "origin": "public/_redirects",
+    "kind": "Static",
+    "statusCode": 301,
+    "state": "Enabled",
+    "updatedAt": null
+  },
+  {
     "id": "static:%2Frights:%2Ftags%2Frights-by-country:301:0",
     "source": "/rights",
     "target": "/tags/rights-by-country",
