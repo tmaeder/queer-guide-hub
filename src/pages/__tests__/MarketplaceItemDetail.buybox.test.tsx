@@ -88,6 +88,22 @@ describe('compact (phone) buy box', () => {
   });
 });
 
+describe('full buy box', () => {
+  it('only points to contact options that the box actually shows', () => {
+    const { unmount } = renderUi(
+      <MarketplaceBuyBox listing={{ ...base, link_health: 'broken', website: 'https://x.test' }} />,
+    );
+    expect(screen.getByRole('note')).not.toHaveTextContent(/contact options/);
+    unmount();
+    renderUi(
+      <MarketplaceBuyBox
+        listing={{ ...base, link_health: 'broken', contact_email: 'shop@x.test' }}
+      />,
+    );
+    expect(screen.getAllByRole('note')[0]).toHaveTextContent(/contact options/);
+  });
+});
+
 describe('offered variants vs discovery links', () => {
   it('does not restate colours the variants block already lists', () => {
     renderUi(<ProductFacts listing={base} colorsShownAsVariants />);

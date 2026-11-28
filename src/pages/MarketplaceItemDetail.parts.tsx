@@ -273,7 +273,9 @@ export function MarketplaceBuyBox({ listing, compact = false, curatedName }: Buy
           state={linkState}
           checkedAt={listing.link_checked_at}
           hasContact={Boolean(
-            contactEmail(listing.contact_email) || listing.contact_phone || listing.website,
+            contactEmail(listing.contact_email) ||
+            listing.contact_phone ||
+            (!outbound && listing.website),
           )}
         />
 
