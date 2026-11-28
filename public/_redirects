@@ -11,6 +11,23 @@
 /resources  /tags  301
 /resources/*  /tags/:splat  301
 
+# CMS pages with their own route are also reachable at /p/<slug>. The SPA
+# redirects people; crawlers get no JS, so the 301 has to happen here or the
+# two URLs stay indexed as duplicates. Kept in step with
+# src/lib/cms/fixedCmsRoutes.ts by fixedCmsRoutes.test.ts.
+/p/about-hub  /about-hub  301
+/p/vision  /vision  301
+/p/values  /values  301
+/p/press  /press  301
+/p/blog  /blog  301
+/p/sustainability  /sustainability  301
+/p/legal  /legal  301
+/p/terms  /terms  301
+/p/privacy  /privacy  301
+/p/cookies  /cookies  301
+/p/dmca  /dmca  301
+/p/accessibility  /accessibility  301
+
 # /rights folded into the Knowledge hub (2026-11-01). Not /tags/rights: that
 # slug is a glossary term. Fragments (#marriage) survive a 301 client-side.
 /rights  /tags/rights-by-country  301

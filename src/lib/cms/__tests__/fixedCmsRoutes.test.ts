@@ -17,3 +17,13 @@ describe('FIXED_CMS_ROUTE_SLUGS', () => {
     expect(isFixedCmsRouteSlug(undefined)).toBe(false);
   });
 });
+
+describe('edge redirects for /p/<slug>', () => {
+  it('301s every fixed-route slug for crawlers, which never run the SPA redirect', async () => {
+    const { readFileSync } = await import('node:fs');
+    const rules = readFileSync('public/_redirects', 'utf8');
+    for (const slug of FIXED_CMS_ROUTE_SLUGS) {
+      expect(rules).toMatch(new RegExp(`^/p/${slug}\\s+/${slug}\\s+301$`, 'm'));
+    }
+  });
+});
