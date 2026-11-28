@@ -116,4 +116,14 @@ describe('CMSEditorLayout', () => {
     fireEvent.change(editor, { target: { value: '<p>Updated page text</p>' } });
     expect(setField).toHaveBeenCalledWith('body_html', '<p>Updated page text</p>');
   });
+
+  it('names tabs by task and exposes the group key for tests', async () => {
+    render(<CMSEditorLayout contentType="cms_pages" itemId={null} onClose={vi.fn()} />);
+    const seo = await screen.findByRole('tab', { name: 'Search & sharing' });
+    expect(seo).toHaveAttribute('data-field-group', 'seo');
+    expect(screen.getByRole('tab', { name: 'Content' })).toHaveAttribute(
+      'data-field-group',
+      'basic',
+    );
+  });
 });

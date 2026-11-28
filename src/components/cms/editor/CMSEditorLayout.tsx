@@ -454,6 +454,9 @@ function CMSEditorBody({
                     <TabsTrigger
                       key={group}
                       value={group}
+                      // Stable hook for tests: tab labels are per-type task
+                      // names and change; the group key does not.
+                      data-field-group={group}
                       className="min-h-12 shrink-0 normal-case font-medium text-sm gap-1.5 px-4"
                     >
                       <GroupIcon

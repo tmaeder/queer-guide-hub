@@ -6,6 +6,7 @@ import { Root as Select, Group as SelectGroup, Value as SelectValue } from '@rad
 import * as SelectPrimitive from '@radix-ui/react-select';
 import { Check, ChevronDown, ChevronUp } from '@/components/icons';
 import { cn } from '@/lib/utils';
+import { getCspNonce } from '@/lib/cspNonce';
 
 const SelectTrigger = React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Trigger>,
@@ -77,7 +78,9 @@ const SelectContent = React.forwardRef<
       {...props}
     >
       <SelectScrollUpButton />
+      {/* Like ScrollArea, the viewport injects a <style>; it needs the nonce. */}
       <SelectPrimitive.Viewport
+        nonce={getCspNonce()}
         className={cn(
           'p-1',
           position === 'popper' &&
