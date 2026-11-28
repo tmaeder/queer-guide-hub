@@ -29,7 +29,11 @@ test.describe('user section — edge', () => {
   test.use({ storageState: { cookies: [], origins: [] } });
 
   test('a profile URL with no tab is served, not hard-404d', async ({ request }) => {
-    for (const path of [`/user/${OTHER_USER}`, `/user/${OTHER_USER}/`, `/user/${OTHER_USER}/travel`]) {
+    for (const path of [
+      `/user/${OTHER_USER}`,
+      `/user/${OTHER_USER}/`,
+      `/user/${OTHER_USER}/travel`,
+    ]) {
       const res = await request.get(path, { maxRedirects: 0 });
       expect(res.status(), path).toBe(200);
     }
@@ -39,7 +43,12 @@ test.describe('user section — edge', () => {
   });
 
   test('settings sections are known app routes', async ({ request }) => {
-    for (const path of ['/settings', '/settings/privacy', '/settings/notifications', '/settings/body']) {
+    for (const path of [
+      '/settings',
+      '/settings/privacy',
+      '/settings/notifications',
+      '/settings/body',
+    ]) {
       const res = await request.get(path, { maxRedirects: 0 });
       expect(res.status(), path).toBe(200);
     }
@@ -74,7 +83,14 @@ test.describe('user section — signed in', () => {
   test('own profile: identity tabs, one edit, settings shortcut', async ({ page }) => {
     await page.goto('/me/contributions');
     await expect(page).toHaveURL(/\/user\/[0-9a-f-]+\/activity$/, { timeout: 20_000 });
-    await expect(page.getByRole('tab')).toHaveText(['Overview', 'Posts', 'Travel', 'Activity']);
+    // Dating is a fifth tab only when the account has a dating profile, which
+    // the shared test account may or may not have; the four identity tabs are
+    // the contract.
+    const tabs = page.getByRole('tab');
+    await expect(tabs.first()).toBeVisible({ timeout: 20_000 });
+    const names = (await tabs.allInnerTexts()).map((n) => n.trim());
+    expect(names.slice(0, 4)).toEqual(['Overview', 'Posts', 'Travel', 'Activity']);
+    expect(names.slice(4).every((n) => n === 'Dating')).toBe(true);
     await expect(page.getByRole('link', { name: 'Edit profile' })).toHaveAttribute(
       'href',
       /\/settings\/profile$/,

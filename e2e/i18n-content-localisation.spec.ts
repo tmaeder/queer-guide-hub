@@ -130,7 +130,9 @@ test.describe('i18n content pipeline', () => {
     const [venue] = await rest<{ slug: string; description: string }>(
       request,
       'venues?select=slug,description&description_i18n=eq.{}&description=not.is.null' +
-        '&safety_gated=is.false&duplicate_of_id=is.null&limit=1',
+        '&safety_gated=is.false&duplicate_of_id=is.null' +
+        // An archived venue is correctly a 404; picking one tested nothing.
+        '&or=(review_status.is.null,review_status.neq.archived)&limit=1',
     );
     test.skip(!venue || !venue.description, 'no untranslated venue with a description');
 

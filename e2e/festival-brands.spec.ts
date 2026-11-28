@@ -59,6 +59,15 @@ test('a brand page leads with the next edition and its programme', async ({ page
   await expect(
     page.getByRole('link', { name: edition.title, exact: true }).first(),
   ).toHaveAttribute('href', new RegExp(`/events/${edition.slug}$`));
+  // The brand page links to the programme rather than repeating it: the
+  // edition page owns that year's programme.
+  const seeProgramme = page.getByRole('link', { name: 'See the full programme' });
+  await expect(seeProgramme).toHaveAttribute(
+    'href',
+    new RegExp(`/events/${edition.slug}#programme$`),
+  );
+  await seeProgramme.click();
+  await expect(page).toHaveURL(new RegExp(`/events/${edition.slug}#programme$`));
   // Programme rows are links to the children; the edition has >= 3.
   await expect
     .poll(async () => page.locator('main li a[href^="/events/"]').count(), { timeout: 30_000 })

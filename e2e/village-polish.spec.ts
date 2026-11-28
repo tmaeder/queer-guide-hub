@@ -75,7 +75,12 @@ for (const viewport of [
     });
 
     test('continues from a village to its parent city', async ({ page }) => {
-      await page.locator('#city a[href*="/city/"]').click();
+      // The parent city is the first stop in the single onward block
+      // ("Beyond <village>") that replaced the separate city section.
+      await page
+        .getByRole('region', { name: /^Beyond / })
+        .getByRole('link', { name: 'Madrid', exact: true })
+        .click();
       await expect(page).toHaveURL(/\/city\/madrid/);
       await expect(
         page.getByRole('heading', { level: 1, name: 'Madrid', exact: true }),
