@@ -44,7 +44,7 @@ export function TripAction({
     entity && activeTrip && !inActive ? tripContextMismatch(activeTrip, entity) : null;
   const mismatchNote =
     mismatch && entity && activeTrip
-      ? mismatchMessage(t, activeTrip, entity, mismatch, i18n.language)
+      ? mismatchMessage((k, f, v) => t(k, f, v), activeTrip, entity, mismatch, i18n.language)
       : null;
 
   const actionLabel =
