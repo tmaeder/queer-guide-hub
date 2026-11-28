@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
@@ -13,6 +13,9 @@ import { useMeta } from '@/hooks/useMeta';
 import { useGeoCountry } from '@/hooks/useGeoCountry';
 import { TestingSitesBand } from '@/components/health/TestingSitesBand';
 import { RiskMark } from '@/components/health/RiskMark';
+import { PracticeLookup } from '@/components/sti/PracticeLookup';
+import { StiCellPanel } from '@/components/sti/StiCellPanel';
+import { GROUP_LABELS, PRACTICE_DESCRIPTIONS } from '@/lib/stiGuide/practiceLookup';
 import { Clock, FlaskConical, Syringe } from '@/components/icons';
 import { protectionIcon } from '@/lib/stiProtectionIcons';
 import { untypedRpc } from '@/integrations/supabase/untyped';
@@ -140,13 +143,6 @@ function useProtectionMatrix() {
     },
   });
 }
-
-const GROUP_LABELS: Record<string, string> = {
-  anorectal: 'Anal sex & play',
-  oral_touching: 'Oral & touching',
-  chems: 'Chems',
-  vaginal: 'Vaginal sex',
-};
 
 /**
  * A numbered plate. The number and soft tonal surface establish the hierarchy
@@ -314,6 +310,15 @@ function Key() {
             )}
           </span>
         </li>
+        <li className="flex items-start gap-2">
+          <span
+            aria-hidden="true"
+            className="mt-0.5 block h-7 w-12 shrink-0 rounded-badge border border-dashed border-input"
+          />
+          <span className="text-13 leading-relaxed text-muted-foreground">
+            {t('stiGuide.noRouteKey', 'No documented route. Not proof of zero risk.')}
+          </span>
+        </li>
       </ul>
     </div>
   );
@@ -453,6 +458,14 @@ export default function StiGuidePage() {
     return m;
   }, [protection]);
 
+  const [mode, setMode] = useState<'practice' | 'infection'>('infection');
+  const [picked, setPicked] = useState<string[]>([]);
+  const [openCell, setOpenCell] = useState<{
+    sti: MatrixSti;
+    practice: MatrixPractice;
+    cell: MatrixCell | undefined;
+  } | null>(null);
+
   if (loadingMatrix || loadingProtection) {
     return (
       <>
@@ -558,202 +571,254 @@ export default function StiGuidePage() {
             { s: stis.length, p: practices.length },
           )}
         >
-          {/* Cross-reference view. Appears only where all 13 columns fit; below
+          <div
+            role="group"
+            aria-label={t('stiGuide.viewBy', 'Start from')}
+            className="mb-6 inline-flex rounded-element bg-surface-container p-1"
+          >
+            {(
+              [
+                ['practice', t('stiGuide.byPractice', 'What I do')],
+                ['infection', t('stiGuide.byInfection', 'An infection')],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={mode === key}
+                onClick={() => setMode(key)}
+                className={
+                  mode === key
+                    ? 'min-h-11 rounded-element bg-foreground px-4 text-13 font-bold text-background'
+                    : 'min-h-11 rounded-element px-4 text-13 font-bold'
+                }
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          {mode === 'practice' ? (
+            <PracticeLookup
+              stis={stis}
+              groups={groups}
+              cells={matrix?.cells ?? []}
+              methodsBySti={methodsBySti}
+              picked={picked}
+              onPickedChange={setPicked}
+            />
+          ) : (
+            <>
+              {/* Cross-reference view. Appears only where all 13 columns fit; below
             that the reader gets the per-infection blocks instead, which say the
             same thing without a drag gesture. */}
-          <div className="hidden overflow-x-auto lg:block">
-            <table className="w-full min-w-[60rem] border-collapse">
-              <caption className="sr-only">
-                {t(
-                  'stiGuide.matrixCaption',
-                  'STI transmission matrix. Each cell gives the transmission risk of the column practice for the row infection during unprotected sex.',
-                )}
-              </caption>
-              {/* Real <colgroup> elements. `scope="colgroup"` names the group a
+              <div className="hidden overflow-x-auto lg:block">
+                <table className="w-full min-w-[60rem] border-collapse">
+                  <caption className="sr-only">
+                    {t(
+                      'stiGuide.matrixCaption',
+                      'STI transmission matrix. Each cell gives the transmission risk of the column practice for the row infection during unprotected sex.',
+                    )}
+                  </caption>
+                  {/* Real <colgroup> elements. `scope="colgroup"` names the group a
                 header spans, and with no colgroups in the table there were no
                 groups for it to name — the attribute was decoration, and the
                 four practice bands existed only as a visual rule. Emitting them
                 makes the grouping a structure assistive tech can actually walk,
                 which on a 13-column risk chart is the difference between "which
                 band am I in" and counting columns. */}
-              <colgroup />
-              {groups.map((g) => (
-                <colgroup key={g.group} span={g.practices.length} />
-              ))}
-              <thead>
-                <tr>
-                  <td className="w-40" />
+                  <colgroup />
                   {groups.map((g) => (
-                    <th
-                      key={g.group}
-                      scope="colgroup"
-                      colSpan={g.practices.length}
-                      className="rounded-element bg-surface-container-high px-2 py-2 text-left text-2xs font-bold uppercase tracking-label"
-                    >
-                      {GROUP_LABELS[g.group] ?? g.group}
-                    </th>
+                    <colgroup key={g.group} span={g.practices.length} />
                   ))}
-                </tr>
-                <tr>
-                  <th scope="col" className="w-40 align-bottom">
-                    <span className="sr-only">{t('stiGuide.sti', 'Infection')}</span>
-                  </th>
-                  {groups.flatMap((g) =>
-                    g.practices.map((p) => (
-                      <th
-                        key={p.slug}
-                        scope="col"
-                        className="w-[7.5%] px-1.5 pb-2 pt-4 align-bottom text-2xs font-bold leading-tight"
-                      >
-                        {p.label}
+                  <thead>
+                    <tr>
+                      <td className="w-40" />
+                      {groups.map((g) => (
+                        <th
+                          key={g.group}
+                          scope="colgroup"
+                          colSpan={g.practices.length}
+                          className="rounded-element bg-surface-container-high px-2 py-2 text-left text-2xs font-bold uppercase tracking-label"
+                        >
+                          {GROUP_LABELS[g.group] ?? g.group}
+                        </th>
+                      ))}
+                    </tr>
+                    <tr>
+                      <th scope="col" className="w-40 align-bottom">
+                        <span className="sr-only">{t('stiGuide.sti', 'Infection')}</span>
                       </th>
-                    )),
-                  )}
-                </tr>
-              </thead>
-              <tbody>
-                {stis.map((sti) => (
-                  <tr key={sti.id}>
-                    <th
-                      scope="row"
-                      className="rounded-element bg-surface-container py-1.5 pl-4 pr-4 text-left align-middle"
-                    >
-                      <LocalizedLink
-                        to={`/tags/${encodeURIComponent(sti.slug)}`}
-                        className="text-13 font-bold text-foreground no-underline hover:underline"
-                      >
-                        {sti.name}
-                      </LocalizedLink>
-                      <span className="ml-2 text-3xs uppercase tracking-label text-muted-foreground">
-                        {pathogenLabel(sti.pathogen)}
-                      </span>
-                    </th>
-                    {groups.flatMap((g) =>
-                      g.practices.map((p) => {
-                        const cell = cellByKey.get(`${sti.id}|${p.slug}`);
-                        if (!cell) {
-                          return (
-                            <td key={p.slug} className="px-0.5 py-1.5 text-center align-middle">
-                              {/* A gap is a statement, not a void. Prints a mark
-                                so the reader can see the cell was considered. */}
-                              <span aria-hidden="true" className="text-13 text-muted-foreground/50">
-                                ·
-                              </span>
-                              <span className="sr-only">
-                                {sti.name}, {p.label}:{' '}
-                                {t('stiGuide.noEntry', 'no documented route')}
-                              </span>
-                            </td>
-                          );
-                        }
-                        return (
-                          <td
+                      {groups.flatMap((g) =>
+                        g.practices.map((p) => (
+                          <th
                             key={p.slug}
-                            className="px-0.5 py-1.5 align-middle"
-                            title={[
-                              `${sti.name}, ${p.label}: ${transmissionRiskVisual(cell.risk).label}`,
-                              cell.blood ? t('stiGuide.bloodNote', 'risk with blood') : null,
-                              cell.source,
-                            ]
-                              .filter(Boolean)
-                              .join('\n')}
+                            scope="col"
+                            className="w-[7.5%] px-1.5 pb-2 pt-4 align-bottom text-2xs font-bold leading-tight"
+                            title={PRACTICE_DESCRIPTIONS[p.slug]}
                           >
-                            <RiskMark
-                              risk={cell.risk}
-                              blood={cell.blood}
-                              fill
-                              srLabel={`${sti.name}, ${p.label}: ${transmissionRiskVisual(cell.risk).label}${
-                                cell.blood ? ` — ${t('stiGuide.bloodNote', 'risk with blood')}` : ''
-                              }`}
-                            />
-                          </td>
-                        );
-                      }),
-                    )}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                            {p.label}
+                          </th>
+                        )),
+                      )}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {stis.map((sti) => (
+                      <tr key={sti.id}>
+                        <th
+                          scope="row"
+                          className="rounded-element bg-surface-container py-1.5 pl-4 pr-4 text-left align-middle"
+                        >
+                          <LocalizedLink
+                            to={`/tags/${encodeURIComponent(sti.slug)}`}
+                            className="text-13 font-bold text-foreground no-underline hover:underline"
+                          >
+                            {sti.name}
+                          </LocalizedLink>
+                          <span className="ml-2 text-3xs uppercase tracking-label text-muted-foreground">
+                            {pathogenLabel(sti.pathogen)}
+                          </span>
+                        </th>
+                        {groups.flatMap((g) =>
+                          g.practices.map((p) => {
+                            const cell = cellByKey.get(`${sti.id}|${p.slug}`);
+                            if (!cell) {
+                              return (
+                                <td
+                                  key={p.slug}
+                                  className="cursor-pointer px-0.5 py-1.5 text-center align-middle"
+                                  onClick={() => setOpenCell({ sti, practice: p, cell: undefined })}
+                                >
+                                  {/* A gap is a statement, not a void: a dashed outline
+                                says "considered, no documented route" without
+                                reading as an empty — i.e. safe — square. */}
+                                  <span
+                                    aria-hidden="true"
+                                    className="mx-auto block h-7 w-full max-w-12 rounded-badge border border-dashed border-input"
+                                  />
+                                  <span className="sr-only">
+                                    {sti.name}, {p.label}:{' '}
+                                    {t('stiGuide.noEntry', 'no documented route')}
+                                  </span>
+                                </td>
+                              );
+                            }
+                            return (
+                              <td
+                                key={p.slug}
+                                className="cursor-pointer px-0.5 py-1.5 align-middle"
+                                onClick={() => setOpenCell({ sti, practice: p, cell })}
+                                title={[
+                                  `${sti.name}, ${p.label}: ${transmissionRiskVisual(cell.risk).label}`,
+                                  cell.blood ? t('stiGuide.bloodNote', 'risk with blood') : null,
+                                  cell.source,
+                                ]
+                                  .filter(Boolean)
+                                  .join('\n')}
+                              >
+                                <RiskMark
+                                  risk={cell.risk}
+                                  blood={cell.blood}
+                                  fill
+                                  srLabel={`${sti.name}, ${p.label}: ${transmissionRiskVisual(cell.risk).label}${
+                                    cell.blood
+                                      ? ` — ${t('stiGuide.bloodNote', 'risk with blood')}`
+                                      : ''
+                                  }`}
+                                />
+                              </td>
+                            );
+                          }),
+                        )}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
 
-          {/* Narrow view: one block per infection, worst route first. Not a
+              {/* Narrow view: one block per infection, worst route first. Not a
             degraded table — a different question, asked the way someone on a
             phone asks it. */}
-          <ul className="m-0 list-none space-y-4 p-0 lg:hidden">
-            {stis.map((sti) => {
-              const routes = routesFor(sti, practices, matrix?.cells ?? []);
-              const prevention = methodsBySti.get(sti.id) ?? [];
-              return (
-                <li key={sti.id} className="rounded-container bg-card p-6 shadow-soft">
-                  <h3 className="flex flex-wrap items-baseline gap-x-2">
-                    <LocalizedLink
-                      to={`/tags/${encodeURIComponent(sti.slug)}`}
-                      className="font-display text-headline text-foreground no-underline hover:underline"
-                    >
-                      {sti.name}
-                    </LocalizedLink>
-                    <span className="text-2xs uppercase tracking-label text-muted-foreground">
-                      {pathogenLabel(sti.pathogen)}
-                    </span>
-                  </h3>
-
-                  {routes.length > 0 ? (
-                    <ul className="m-0 mt-4 list-none p-0">
-                      {routes.map((r) => (
-                        <li
-                          key={r.practice.slug}
-                          className="flex items-center gap-2 rounded-element px-2 py-2 even:bg-muted"
+              <ul className="m-0 list-none space-y-4 p-0 lg:hidden">
+                {stis.map((sti) => {
+                  const routes = routesFor(sti, practices, matrix?.cells ?? []);
+                  const prevention = methodsBySti.get(sti.id) ?? [];
+                  return (
+                    <li key={sti.id} className="rounded-container bg-card p-6 shadow-soft">
+                      <h3 className="flex flex-wrap items-baseline gap-x-2">
+                        <LocalizedLink
+                          to={`/tags/${encodeURIComponent(sti.slug)}`}
+                          className="font-display text-headline text-foreground no-underline hover:underline"
                         >
-                          {/* Fixed slot so names line up when a blood route
-                            carries a second glyph. */}
-                          <span className="flex w-14 shrink-0">
-                            <RiskMark
-                              risk={r.risk}
-                              blood={r.blood}
-                              size="sm"
-                              srLabel={`${transmissionRiskVisual(r.risk).label}${
-                                r.blood ? ` — ${t('stiGuide.bloodNote', 'risk with blood')}` : ''
-                              }`}
-                            />
-                          </span>
-                          <span className="text-13 font-bold">{r.practice.label}</span>
-                          <span className="ml-auto text-3xs uppercase tracking-label text-muted-foreground">
-                            {GROUP_LABELS[r.practice.group] ?? r.practice.group}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="mt-2 text-13 text-muted-foreground">
-                      {t('stiGuide.noRoutes', 'No transmission route is documented here.')}
-                    </p>
-                  )}
+                          {sti.name}
+                        </LocalizedLink>
+                        <span className="text-2xs uppercase tracking-label text-muted-foreground">
+                          {pathogenLabel(sti.pathogen)}
+                        </span>
+                      </h3>
 
-                  {prevention.length > 0 && (
-                    <div className="mt-4">
-                      <p className="text-2xs font-bold uppercase tracking-label text-muted-foreground">
-                        {t('stiGuide.protectedBy', 'Protected by')}
-                      </p>
-                      <ul className="m-0 mt-2 flex list-none flex-wrap gap-2 p-0">
-                        {prevention.map((m) => {
-                          const Icon = protectionIcon(m.slug);
-                          return (
+                      {routes.length > 0 ? (
+                        <ul className="m-0 mt-4 list-none p-0">
+                          {routes.map((r) => (
                             <li
-                              key={m.slug}
-                              className="inline-flex items-center gap-1.5 rounded-badge bg-muted px-2.5 py-1 text-13 font-bold"
+                              key={r.practice.slug}
+                              className="flex items-center gap-2 rounded-element px-2 py-2 even:bg-muted"
                             >
-                              <Icon size={14} aria-hidden />
-                              {m.label}
+                              {/* Fixed slot so names line up when a blood route
+                            carries a second glyph. */}
+                              <span className="flex w-14 shrink-0">
+                                <RiskMark
+                                  risk={r.risk}
+                                  blood={r.blood}
+                                  size="sm"
+                                  srLabel={`${transmissionRiskVisual(r.risk).label}${
+                                    r.blood
+                                      ? ` — ${t('stiGuide.bloodNote', 'risk with blood')}`
+                                      : ''
+                                  }`}
+                                />
+                              </span>
+                              <span className="text-13 font-bold">{r.practice.label}</span>
+                              <span className="ml-auto text-3xs uppercase tracking-label text-muted-foreground">
+                                {GROUP_LABELS[r.practice.group] ?? r.practice.group}
+                              </span>
                             </li>
-                          );
-                        })}
-                      </ul>
-                    </div>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="mt-2 text-13 text-muted-foreground">
+                          {t('stiGuide.noRoutes', 'No transmission route is documented here.')}
+                        </p>
+                      )}
+
+                      {prevention.length > 0 && (
+                        <div className="mt-4">
+                          <p className="text-2xs font-bold uppercase tracking-label text-muted-foreground">
+                            {t('stiGuide.protectedBy', 'Protected by')}
+                          </p>
+                          <ul className="m-0 mt-2 flex list-none flex-wrap gap-2 p-0">
+                            {prevention.map((m) => {
+                              const Icon = protectionIcon(m.slug);
+                              return (
+                                <li
+                                  key={m.slug}
+                                  className="inline-flex items-center gap-1.5 rounded-badge bg-muted px-2.5 py-1 text-13 font-bold"
+                                >
+                                  <Icon size={14} aria-hidden />
+                                  {m.label}
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
+          )}
         </Plate>
 
         {/* ── 02 · What protects you ───────────────────────────────────────── */}
@@ -1038,6 +1103,12 @@ export default function StiGuidePage() {
             </>
           )}
         </p>
+        <StiCellPanel
+          open={openCell}
+          methods={openCell ? (methodsBySti.get(openCell.sti.id) ?? []) : []}
+          testing={openCell ? (testingByTag.get(openCell.sti.id) ?? []) : []}
+          onClose={() => setOpenCell(null)}
+        />
       </PageContainer>
     </>
   );
