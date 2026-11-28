@@ -44,7 +44,11 @@ import type { ListingTag, ListingVariantRow } from '@/hooks/usePageFetchers';
 import { FeaturedInGuides } from '@/components/guides/FeaturedInGuides';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { localizedField, type I18nMap } from '@/lib/localizeContent';
-import { hidesStockState, listingOfferKind } from '@/lib/marketplaceListingKind';
+import {
+  descriptionRemainder,
+  hidesStockState,
+  listingOfferKind,
+} from '@/lib/marketplaceListingKind';
 import { VariantOptionsList } from '@/components/marketplace/VariantOptionsList';
 
 interface ListingBundle {
@@ -294,7 +298,18 @@ export default function MarketplaceItemDetail() {
   const tags = data?.tags ?? [];
   const variants = data?.variants ?? [];
   const price = formatListingPrice(listing);
-  const opening = boundArticleBody(cleanExcerpt(listing.description ?? ''), 240).text;
+  // ONE home for the description. The masthead shows its opening only when the
+  // body can continue from where it stops (or when the opening IS the whole
+  // text). When the opening is a cut-down copy the body cannot continue from —
+  // an ellipsis, or `cleanExcerpt` reshaping the text — the body prints the full
+  // description and the lead stays empty; otherwise a phone reader met the
+  // first 240 characters twice.
+  const leadCandidate = boundArticleBody(cleanExcerpt(listing.description ?? ''), 240).text;
+  const opening =
+    listing.description &&
+    descriptionRemainder(listing.description, leadCandidate) === listing.description.trim()
+      ? ''
+      : leadCandidate;
   // DetailMasthead takes a scalar `title` prop, so localization happens here
   // where the row is still in scope. Gallery alt text uses the same string.
   const displayTitle = localizedField(listing.title, listing.title_i18n as I18nMap, i18n.language);
@@ -313,7 +328,13 @@ export default function MarketplaceItemDetail() {
   const body = (
     <>
       <MarketplaceGallery listingId={listing.id} images={listing.images} title={displayTitle} />
-      <ProductFacts listing={listing} curatedName={curatedName} />
+      <ProductFacts
+        listing={listing}
+        curatedName={curatedName}
+        colorsShownAsVariants={
+          new Set(variants.map((v) => v.option_color).filter(Boolean)).size > 1
+        }
+      />
       {variants.length > 0 && <VariantAvailability variants={variants} />}
       {variants.length > 1 && kind !== 'product' && (
         <VariantOptionsList variants={variants} currency={listing.currency} />
@@ -335,6 +356,15 @@ export default function MarketplaceItemDetail() {
           `#brand-story` h2, and nesting it would put two headings on one
           block — the second one silently outranking the first. */}
       <BrandStoryBlock listing={listing} />
+    </>
+  );
+
+  // Recommendations go in the footer slot, after the rail. On a phone the rail
+  // reflows under the body, so with these in the body a reader passed sixteen
+  // other products before the shipping, contact and full price block of the
+  // one they opened. Self-hiding: both return null when they have nothing.
+  const recommendations = (
+    <>
       <BrandMoreFrom listing={listing} curatedName={curatedName} />
       {/* A same-department rail suits goods. On a service, ticket or add-on
           it surfaced package protection and classified ads; the seller's own
@@ -423,6 +453,7 @@ export default function MarketplaceItemDetail() {
       }
       body={body}
       rail={rail}
+      footer={recommendations}
     />
   );
 }
