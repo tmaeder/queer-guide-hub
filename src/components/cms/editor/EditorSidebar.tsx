@@ -300,7 +300,7 @@ export function EditorSidebar({
         </p>
         {!itemId || !config ? (
           <p className="text-sm text-muted-foreground">
-            Save this record first — there is no history until it exists.
+            Save this record first. There is no history until it exists.
           </p>
         ) : expandedPanels.pipeline ? (
           <PipelineInspector entityType={config.tableName} entityId={itemId} limit={120} />

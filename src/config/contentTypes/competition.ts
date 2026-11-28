@@ -9,6 +9,11 @@ export const competitionContentType: ContentTypeConfig = {
   label: { singular: 'Competition', plural: 'Competitions' },
   color: 'hsl(var(--muted-foreground))',
   writeCreatedBy: false,
+  fieldGroupLabels: {
+    basic: 'Identity',
+    details: 'Organiser & country',
+    settings: 'Ordering',
+  },
   fields: [
     {
       name: 'name',

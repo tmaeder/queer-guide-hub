@@ -232,6 +232,8 @@ export function GuidePicksPanel({
           const filled = pickCompleteness(p);
           return (
             <li key={p.id} className="rounded-element bg-muted">
+              {/* The name gets at least 12rem; in a narrow editor column the controls
+                  wrap below it instead of squeezing it to a few letters. */}
               <div className="flex flex-wrap items-center gap-2 p-2">
                 <span className="w-6 text-center text-xs tabular-nums text-muted-foreground">
                   {idx + 1}
@@ -241,9 +243,9 @@ export function GuidePicksPanel({
                   aria-expanded={open}
                   aria-controls={`pick-details-${p.id}`}
                   onClick={() => setExpandedId(open ? null : p.id)}
-                  className="min-w-0 flex-1 text-left rounded-element px-1 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="min-w-48 flex-1 text-left rounded-element px-1 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <span className="block truncate text-sm font-medium">{name}</span>
+                  <span className="block line-clamp-2 text-sm font-medium">{name}</span>
                   <span className="block text-xs text-muted-foreground">
                     {ENTITY_LABELS[p.entity_type] ?? p.entity_type} ·{' '}
                     {TIERS.find((t) => t.value === (p.tier ?? 'none'))?.label} · {filled.done} of{' '}
