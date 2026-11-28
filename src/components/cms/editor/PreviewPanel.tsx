@@ -122,8 +122,8 @@ export function PreviewPanel({
           ) : (
             <div className="flex items-center justify-center h-full p-8 text-center">
               <p className="text-sm text-muted-foreground">
-                No public page yet — save this {contentType.label.singular.toLowerCase()} to
-                generate its URL, then preview.
+                No public page yet. Save this {contentType.label.singular.toLowerCase()} to generate
+                its URL, then preview.
               </p>
             </div>
           )}
