@@ -59,8 +59,8 @@ describe('AdminFullEditSheet', () => {
     );
     expect(screen.getByText(/Edit Venue/i)).toBeInTheDocument();
     expect(screen.getByText('Test Venue')).toBeInTheDocument();
-    // Venue registry has a "basic" group containing Name + Category
-    expect(screen.getByText(/Basic Info/i)).toBeInTheDocument();
+    // Venue's "basic" group (Name + Category) uses the type's task name.
+    expect(screen.getByText('Identity')).toBeInTheDocument();
   });
 
   it('returns null for unknown content type', () => {
