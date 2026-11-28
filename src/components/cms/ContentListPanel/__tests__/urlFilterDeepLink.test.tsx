@@ -130,13 +130,18 @@ describe('ContentListPanel ?<field>= filter deep link', () => {
     expect(search).toContain('view=v1');
   });
 
-  it('ignores a param that names no field of the type', async () => {
+  it('ignores a param that names no field and leaves it for the host page', async () => {
+    // `?tab=partners&partner=airalo` is the Link health repair link: the
+    // Partners tab opens that record from `partner`. Stripping it here made
+    // the link land on the list with nothing open (seen on prod).
     let search = '?';
-    renderAt('/admin/content/venues?not_a_field=1', 'venues', (s) => {
+    renderAt('/admin/content/venues?view=v1&not_a_field=1&city_id=c-1', 'venues', (s) => {
       search = s;
     });
-    await waitFor(() => expect(search).not.toContain('not_a_field'));
-    expect(setFilters).not.toHaveBeenCalled();
+    await waitFor(() => expect(setFilters).toHaveBeenCalled());
+    await waitFor(() => expect(search).not.toContain('city_id'));
+    expect(search).toContain('not_a_field=1');
+    expect(setFilters).toHaveBeenCalledWith([expect.objectContaining({ field: 'city_id' })]);
   });
 
   it('applies Organisation roles as membership filters and preserves workspace tabs', async () => {

@@ -172,8 +172,13 @@ function ContentListPanelBody(props: ContentListPanelProps) {
       const consumed: string[] = [];
       searchParams.forEach((value, key) => {
         if (RESERVED_PARAMS.has(key) || key.endsWith(FILTER_LABEL_SUFFIX) || !value) return;
-        const label = searchParams.get(`${key}${FILTER_LABEL_SUFFIX}`) || undefined;
         const field = c.config?.fields.find((f) => f.name === key);
+        // Only a param that names a field of this type is a filter. Anything
+        // else belongs to the page hosting the list (`?partner=` on the
+        // Partners tab opens a record) and must be left in the URL — it used
+        // to be consumed here and silently discarded.
+        if (!field) return;
+        const label = searchParams.get(`${key}${FILTER_LABEL_SUFFIX}`) || undefined;
         urlFilters.push({
           id: `url-${key}`,
           field: key,
