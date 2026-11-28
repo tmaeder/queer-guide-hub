@@ -59,6 +59,7 @@ test.describe('@smoke STI guide', () => {
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible(RENDER);
 
     const marks = page.locator('main span[style*="border-color"]');
+    await expect(marks.first()).toBeVisible(RENDER);
     const count = await marks.count();
     // Positive control: a passing "no bare fills" result on an empty chart
     // would be vacuous. The corpus renders ~180 marks.
