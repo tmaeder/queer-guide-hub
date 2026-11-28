@@ -1606,9 +1606,10 @@ const DEFS = {
     ],
   },
 
-  // A rolled condom in profile — reservoir tip over the ring. Drawn as a
-  // packet first, which rendered as a CAMERA: a rounded rectangle with a
-  // centred ring is a lens, and no amount of tear-edge detail beat that read.
+  // An unrolled condom, upright: reservoir tip, shaft, and the rolled rim
+  // across the open end. Drawn first as a rolled condom seen from above (a
+  // teardrop with a ring in it), which at chip size read as a drop or a pin,
+  // and before that as a packet, which read as a CAMERA.
   'toy-condom': {
     name: 'Condom',
     group: 'Market',
@@ -1617,10 +1618,10 @@ const DEFS = {
     use: 'Condoms and barrier protection.',
     f: [
       [
-        'M 50 20 C 46 20 44 24 44 28 C 44 32 42 35 38 37 C 30 41 26 49 26 57 C 26 70 36 80 50 80 C 64 80 74 70 74 57 C 74 49 70 41 62 37 C 58 35 56 32 56 28 C 56 24 54 20 50 20 Z',
+        'M 40 74 C 38.5 60 38.5 46 40 38 C 40.5 33 43 31 46.5 30.5 C 46 25 46 18 50 14 C 54 18 54 25 53.5 30.5 C 57 31 59.5 33 60 38 C 61.5 46 61.5 60 60 74 C 53.5 75.5 46.5 75.5 40 74 Z',
         'T',
       ],
-      [ring(50, 57, 12), 'P'],
+      ['M 26 78 C 26.5 71 73.5 71 74 78 C 73.5 85 26.5 85 26 78 Z', 'P'],
     ],
   },
 
@@ -1925,10 +1926,7 @@ const DEFS = {
     hex: Y,
     t: 'none',
     use: 'Ball sports, teams and participation.',
-    l: [
-      ring(50, 50, 33),
-      'M 27 27 C 32 54 46 68 72 75 M 76 30 C 51 34 35 50 27 74',
-    ],
+    l: [ring(50, 50, 33), 'M 27 27 C 32 54 46 68 72 75 M 76 30 C 51 34 35 50 27 74'],
   },
 
   'ballot-box': {
