@@ -18,6 +18,8 @@ export function NestedEntityCard({
   name,
   description,
   href,
+  external,
+  linkLabel,
   actionLabel,
   media,
   leading,
@@ -36,6 +38,11 @@ export function NestedEntityCard({
    *  overlay AND the lift: lifting something with no click target promises an
    *  interaction that does not exist. */
   href?: string;
+  /** `href` leaves Queer Guide (a publisher's article). The card then opens it
+   *  in a new tab and says so, instead of looking like an internal page. */
+  external?: boolean;
+  /** Accessible name for the card link; defaults to `name`. */
+  linkLabel?: string;
   actionLabel?: string;
   /** Optional graphic for the card's trailing edge. Kept as a slot rather than
    *  a type-specific branch so this primitive stays type-agnostic — a city
@@ -71,9 +78,22 @@ export function NestedEntityCard({
           </span>
         )}
       </div>
-      {href && (
-        <LocalizedLink to={href} aria-label={name} className="absolute inset-0 no-underline" />
-      )}
+      {href &&
+        (external ? (
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={linkLabel ?? name}
+            className="absolute inset-0 no-underline"
+          />
+        ) : (
+          <LocalizedLink
+            to={href}
+            aria-label={linkLabel ?? name}
+            className="absolute inset-0 no-underline"
+          />
+        ))}
     </div>
   );
 }

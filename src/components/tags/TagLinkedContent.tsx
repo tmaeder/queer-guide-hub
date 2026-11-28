@@ -226,16 +226,41 @@ export function TagLinkedContent({
           note={note(news.length, totals?.news)}
         >
           <div className={GRID}>
-            {news.slice(0, PREVIEW).map((n) => (
-              <NestedEntityCard
-                key={n.id}
-                type="news"
-                eyebrow={n.news_sources?.name ?? null}
-                name={n.title}
-                description={n.excerpt}
-                href={n.url ?? undefined}
-              />
-            ))}
+            {/* These rows link to the publisher's own article (the RPC carries
+                no internal slug), so each says where it goes and opens in a
+                new tab rather than passing for a Queer Guide story page. */}
+            {news.slice(0, PREVIEW).map((n) => {
+              const publisher = n.news_sources?.name ?? null;
+              return (
+                <NestedEntityCard
+                  key={n.id}
+                  type="news"
+                  eyebrow={
+                    publisher
+                      ? t('tags.detail.atPublisher', 'At {{publisher}} ↗', { publisher })
+                      : t('tags.detail.externalArticle', 'External article ↗')
+                  }
+                  name={n.title}
+                  description={n.excerpt}
+                  href={n.url ?? undefined}
+                  external
+                  linkLabel={
+                    publisher
+                      ? t(
+                          'tags.detail.readAtPublisher',
+                          '{{title}}, at {{publisher}} (opens in a new tab)',
+                          {
+                            title: n.title,
+                            publisher,
+                          },
+                        )
+                      : t('tags.detail.readExternal', '{{title}} (opens in a new tab)', {
+                          title: n.title,
+                        })
+                  }
+                />
+              );
+            })}
           </div>
           {tagSlug && <SectionSeeAll tagSlug={tagSlug} type="news" />}
         </SingleSection>
