@@ -4182,6 +4182,7 @@
   "country": {
     "loading": "Loading country…",
     "planTrip": "Plan a trip to {{country}}",
+    "moreCities": "More cities",
     "similar": "More destinations",
     "notFound": {
       "title": "Country not found",
