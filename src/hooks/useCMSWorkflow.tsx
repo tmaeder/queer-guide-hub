@@ -140,7 +140,6 @@ export function useCMSWorkflow(currentState?: WorkflowState): UseCMSWorkflowRetu
             source_table: sourceTable,
             source_id: sourceId,
             ...metaUpdates,
-            created_at: new Date().toISOString(),
           },
           {
             onConflict: 'source_table,source_id',
@@ -148,6 +147,21 @@ export function useCMSWorkflow(currentState?: WorkflowState): UseCMSWorkflowRetu
         );
 
         if (metaError) throw metaError;
+
+        // cms_pages is the one type whose public route filters on its OWN
+        // workflow_state column (useCMSPage: .eq('workflow_state','published')),
+        // and no trigger mirrors the sidecar onto it. Publishing used to write
+        // the sidecar only, so the editor said Published while the page stayed
+        // hidden (and the list, which reads the row, said the opposite).
+        if (sourceTable === 'cms_pages') {
+          const rowPatch: Record<string, unknown> = { workflow_state: toState };
+          if (toState === 'published') rowPatch.published_at = metaUpdates.published_at;
+          const { error: rowError } = await supabase
+            .from('cms_pages' as 'venues')
+            .update(rowPatch as never)
+            .eq('id', sourceId);
+          if (rowError) throw rowError;
+        }
 
         // The sidecar records the workflow decision. It does NOT hide anything:
         // no public query reads cms_content_metadata, and only cms_pages has a

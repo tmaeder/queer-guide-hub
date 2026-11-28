@@ -16,7 +16,7 @@ import { fetchSimilar, fetchTrending, type SearchHit } from '@/lib/searchClient'
 import { fetchRelatedByTagsClient } from '@/hooks/useRelatedByTags';
 import { isValidImageUrl } from '@/lib/images/resolveEntityImage';
 import { useEventDates } from '@/hooks/useEventDates';
-import { eventDateLine } from '@/lib/eventDateLine';
+import { eventDateLine, orderRelatedEvents } from '@/lib/eventDateLine';
 import { useTrackClick } from '@/hooks/useSearchActions';
 
 type Reason = 'Same city' | 'Similar vibe' | 'Shared tags';
@@ -108,7 +108,8 @@ async function fetchMergedEvents(
     });
   }
 
-  return out.slice(0, limit);
+  // A few spare: duplicates of the current event are dropped once dates load.
+  return out.slice(0, limit + 3);
 }
 
 interface Props {
@@ -117,9 +118,18 @@ interface Props {
   limit?: number;
   className?: string;
   compact?: boolean;
+  /** The page's own event, so a same-title same-date listing is not offered as an alternative. */
+  current?: { title: string; start_date: string | null; timezone?: string | null };
 }
 
-export function EventMoreEvents({ eventId, city, limit = 8, className, compact = false }: Props) {
+export function EventMoreEvents({
+  eventId,
+  city,
+  limit = 8,
+  className,
+  compact = false,
+  current,
+}: Props) {
   const { t, i18n } = useTranslation();
   const trackClick = useTrackClick();
   const { data, isLoading } = useQuery({
@@ -128,10 +138,13 @@ export function EventMoreEvents({ eventId, city, limit = 8, className, compact =
     staleTime: 5 * 60 * 1000,
     gcTime: 15 * 60 * 1000,
   });
-  const { data: dates } = useEventDates((data ?? []).map((e) => e.id));
+  const { data: dates, isLoading: datesLoading } = useEventDates((data ?? []).map((e) => e.id));
   const dateLine = (id: string) => eventDateLine(dates?.get(id), i18n.language, t);
+  const cards = data
+    ? (current ? orderRelatedEvents(data, dates, current) : data).slice(0, limit)
+    : data;
 
-  if (isLoading) {
+  if (isLoading || (current && datesLoading && (data?.length ?? 0) > 0)) {
     return (
       <section className={className} aria-label="More events">
         <h2 className="mb-4 text-title font-bold">More events</h2>
@@ -147,7 +160,7 @@ export function EventMoreEvents({ eventId, city, limit = 8, className, compact =
     );
   }
 
-  if (!data || data.length === 0) return null;
+  if (!cards || cards.length === 0) return null;
 
   if (compact) {
     return (
@@ -156,7 +169,7 @@ export function EventMoreEvents({ eventId, city, limit = 8, className, compact =
           {t('events.detail.moreStops', 'Where to next?')}
         </h2>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-          {data.map((event) => (
+          {cards.map((event) => (
             <LocalizedLink
               key={event.id}
               to={`/events/${event.slug}`}
@@ -192,7 +205,7 @@ export function EventMoreEvents({ eventId, city, limit = 8, className, compact =
     <section className={className} aria-label="More events">
       <h2 className="mb-4 text-title font-bold">More events</h2>
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-        {data.map((c) => {
+        {cards.map((c) => {
           const location = [c.city, c.country].filter(Boolean).join(', ');
           return (
             <LocalizedLink

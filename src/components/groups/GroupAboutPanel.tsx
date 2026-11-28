@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { LocalizedLink } from '@/components/routing/LocalizedLink';
 
 interface GroupAboutPanelProps {
   isPrivate: boolean;
@@ -7,6 +8,10 @@ interface GroupAboutPanelProps {
   createdAt: string;
   /** Organisers we could read; null when the visitor cannot see members. */
   organisers: { name: string; role: string }[] | null;
+  /** Members have already joined: the panel becomes reference, not a pitch. */
+  isMember?: boolean;
+  /** Organisers (group admin/moderator) get a setup task when rules are missing. */
+  canManage?: boolean;
 }
 
 const longDate = (iso: string) =>
@@ -18,6 +23,9 @@ const longDate = (iso: string) =>
  * restate the database policies (group_memberships / group_posts RLS):
  * a public group's member list is readable by anyone; a private group's only
  * by its organisers; posts by members only.
+ *
+ * For members the same facts are reference material, so the panel renders
+ * collapsed under "Rules and privacy" and the page leads with activity.
  */
 export function GroupAboutPanel({
   isPrivate,
@@ -25,18 +33,15 @@ export function GroupAboutPanel({
   lastActivityAt,
   createdAt,
   organisers,
+  isMember = false,
+  canManage = false,
 }: GroupAboutPanelProps) {
   const { t } = useTranslation();
   const activity = lastActivityAt || createdAt;
+  const trimmedRules = rules?.trim();
 
-  return (
-    <section
-      aria-labelledby="group-about"
-      className="grid max-w-reading gap-4 rounded-container bg-muted/55 p-4 sm:p-6"
-    >
-      <h2 id="group-about" className="font-sans text-title font-bold">
-        {t('pages.groupDetail.about.title', 'Before you join')}
-      </h2>
+  const body = (
+    <>
       <dl className="grid gap-2 text-sm">
         {organisers && (
           <div>
@@ -56,7 +61,9 @@ export function GroupAboutPanel({
         </div>
         <div>
           <dt className="font-bold">
-            {t('pages.groupDetail.about.visibility', 'What joining shows')}
+            {isMember
+              ? t('pages.groupDetail.about.visibilityMember', 'Who can see what')
+              : t('pages.groupDetail.about.visibility', 'What joining shows')}
           </dt>
           <dd className="text-muted-foreground">
             {isPrivate
@@ -73,11 +80,49 @@ export function GroupAboutPanel({
       </dl>
       <div>
         <h3 className="text-sm font-bold">{t('pages.groupDetail.about.rules', 'Group rules')}</h3>
-        <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">
-          {rules?.trim() ||
-            t('pages.groupDetail.about.noRules', 'This group has not set any rules.')}
-        </p>
+        {trimmedRules ? (
+          <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{trimmedRules}</p>
+        ) : canManage ? (
+          // Organisers cannot edit a group after creating it (community_groups
+          // has no UPDATE policy), so the setup task routes to the team.
+          <p className="mt-1 text-sm text-muted-foreground">
+            {t(
+              'pages.groupDetail.about.noRulesOrganiser',
+              'No rules yet. Rules tell people what to expect before they join.',
+            )}{' '}
+            <LocalizedLink to="/contact" className="font-semibold text-foreground">
+              {t('pages.groupDetail.about.addRules', 'Ask the team to add rules')}
+            </LocalizedLink>
+          </p>
+        ) : (
+          <p className="mt-1 text-sm text-muted-foreground">
+            {t('pages.groupDetail.about.noRules', 'This group has not set any rules.')}
+          </p>
+        )}
       </div>
+    </>
+  );
+
+  if (isMember) {
+    return (
+      <details className="max-w-reading rounded-container bg-muted/55 px-4 py-2 sm:px-6">
+        <summary className="cursor-pointer py-2.5 text-sm font-bold">
+          {t('pages.groupDetail.about.memberTitle', 'Rules and privacy')}
+        </summary>
+        <div className="grid gap-4 pb-4">{body}</div>
+      </details>
+    );
+  }
+
+  return (
+    <section
+      aria-labelledby="group-about"
+      className="grid max-w-reading gap-4 rounded-container bg-muted/55 p-4 sm:p-6"
+    >
+      <h2 id="group-about" className="font-sans text-title font-bold">
+        {t('pages.groupDetail.about.title', 'Before you join')}
+      </h2>
+      {body}
     </section>
   );
 }

@@ -201,7 +201,8 @@ describe('ContentListTable', () => {
     );
 
     expect(screen.getByRole('button', { name: /^Edit Title/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^Edit Status/ })).toBeInTheDocument();
+    // Events name it "Event status" — the event's lifecycle, not publication.
+    expect(screen.getByRole('button', { name: /^Edit Event status/ })).toBeInTheDocument();
   });
 
   it('renders computed properties without a false editing affordance', () => {

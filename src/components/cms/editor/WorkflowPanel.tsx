@@ -5,14 +5,26 @@
  * level selector. Uses the useCMSWorkflow hook for transition logic.
  */
 
-import React, { useState, useCallback } from 'react';
+import { useState } from 'react';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { Clock, Eye, EyeOff, Lock, Globe, CalendarClock } from '@/components/icons';
 import { useCMSWorkflow } from '@/hooks/useCMSWorkflow';
-import { loadCMSContentMetadata, upsertCMSContentMetadata } from '@/hooks/useCMSContentMetadata';
+import { upsertCMSContentMetadata, updateRowColumns } from '@/hooks/useCMSContentMetadata';
+import {
+  publicationLabel,
+  resolvePublication,
+  sidecarSeedFromRecord,
+  transitionAllowed,
+  type MetadataLoadStatus,
+} from '@/lib/cms/publication';
 import { getStateColor, getStateLabel } from '@/config/workflowConfig';
 import { getContentType } from '@/config/contentTypeRegistry';
-import type { WorkflowState, VisibilityLevel, WorkflowTransition } from '@/types/cms';
+import type {
+  CMSContentMetadata,
+  WorkflowState,
+  VisibilityLevel,
+  WorkflowTransition,
+} from '@/types/cms';
 import { cn } from '@/lib/utils';
 import { CommentThread } from '@/components/cms/CommentThread';
 import { Button } from '@/components/ui/button';
@@ -31,154 +43,223 @@ import {
 interface WorkflowPanelProps {
   contentType: string;
   itemId: string | null;
-  initialState?: WorkflowState;
+  /** The record as the editor loaded it — the authority on publication. */
+  record?: Record<string, unknown>;
+  /** The sidecar row (bookkeeping: review, schedule, comments), if any. */
+  metadata?: CMSContentMetadata | null;
+  metadataStatus?: MetadataLoadStatus;
   onWorkflowChange?: () => Promise<void>;
+  /**
+   * Save unsaved form edits first. Without this the clicked "Publish" put the
+   * LAST SAVED version live while ⌘Enter saved first — two results for one
+   * intent.
+   */
+  ensureSaved?: () => Promise<boolean>;
 }
 
 export function WorkflowPanel({
   contentType,
   itemId,
-  initialState,
+  record,
+  metadata: metadataProp = null,
+  metadataStatus = 'loaded',
   onWorkflowChange,
+  ensureSaved,
 }: WorkflowPanelProps) {
   const config = getContentType(contentType);
 
-  const [currentState, setCurrentState] = useState<WorkflowState>(initialState ?? 'draft');
-  const [publishedAt, setPublishedAt] = useState<string | undefined>(undefined);
-  const [scheduledPublishAt, setScheduledPublishAt] = useState<string | undefined>(undefined);
-  const [scheduleDraft, setScheduleDraft] = useState<string>('');
+  // Local copy so writes made here show immediately; reseeded whenever the
+  // editor reloads the sidecar.
+  const [metadata, setMetadata] = useState<Partial<CMSContentMetadata> | null>(metadataProp);
+  const [writeError, setWriteError] = useState<string | null>(null);
+  const [seenProp, setSeenProp] = useState(metadataProp);
+  if (seenProp !== metadataProp) {
+    setSeenProp(metadataProp);
+    setMetadata(metadataProp);
+  }
+
+  const resolution = resolvePublication({
+    contentTypeId: contentType,
+    itemId,
+    row: record,
+    metadata,
+    metadataStatus,
+  });
+  const resolved = resolution.kind === 'resolved' ? resolution : null;
+  const currentState: WorkflowState = resolved?.state ?? 'draft';
+  const model = resolved?.model ?? 'workflow';
+  const isRecordModel = model === 'record';
+
+  const publishedAt = metadata?.published_at ?? (record?.published_at as string | undefined);
+  const scheduledPublishAt = metadata?.scheduled_publish_at ?? undefined;
+  const [scheduleDraft, setScheduleDraft] = useState<string>(
+    scheduledPublishAt ? toLocalInputValue(scheduledPublishAt) : '',
+  );
+  const [seenSchedule, setSeenSchedule] = useState(scheduledPublishAt);
+  if (seenSchedule !== scheduledPublishAt) {
+    setSeenSchedule(scheduledPublishAt);
+    setScheduleDraft(scheduledPublishAt ? toLocalInputValue(scheduledPublishAt) : '');
+  }
   const [savingSchedule, setSavingSchedule] = useState(false);
-  const [visibility, setVisibility] = useState<VisibilityLevel>('public');
-  const [_metadataLoaded, setMetadataLoaded] = useState(false);
+  const visibility: VisibilityLevel =
+    (record?.visibility_level as VisibilityLevel | undefined) ??
+    (metadata?.visibility_level as VisibilityLevel | undefined) ??
+    'public';
 
   const {
-    availableTransitions,
+    availableTransitions: allTransitions,
     transition,
     isTransitioning,
     error: workflowError,
-  } = useCMSWorkflow(currentState);
+  } = useCMSWorkflow(resolved ? currentState : undefined);
+  const availableTransitions = allTransitions.filter((t) => transitionAllowed(model, t.from, t.to));
 
   const [commentTarget, setCommentTarget] = useState<WorkflowTransition | null>(null);
   const [commentText, setCommentText] = useState('');
 
-  React.useEffect(() => {
-    if (!itemId || !config) return;
-    // eslint-disable-next-line react-hooks/immutability -- loadMetadata declared below; effect fires after render so binding is initialized.
-    loadMetadata();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [itemId, config, initialState, contentType]);
+  /**
+   * Fields to add when this write would CREATE the sidecar. An upsert onto a
+   * missing row takes the column defaults (published/public) and the org and
+   * guide triggers copy those onto the entity, so a first write must restate
+   * the record's own state. When the sidecar read FAILED we cannot know
+   * whether a row exists, so we refuse to write at all.
+   */
+  const seedForWrite = (): Partial<CMSContentMetadata> | 'blocked' => {
+    if (metadataStatus === 'error') return 'blocked';
+    if (metadata) return {};
+    return sidecarSeedFromRecord(contentType, record) ?? {};
+  };
 
-  const loadMetadata = useCallback(async () => {
+  const handleTransition = async (trans: WorkflowTransition, comment?: string) => {
     if (!itemId || !config) return;
-    try {
-      const data = await loadCMSContentMetadata(config.tableName, itemId);
-      if (data) {
-        setCurrentState(
-          contentType === 'guides' && initialState
-            ? initialState
-            : (data.workflow_state as WorkflowState) || 'draft',
-        );
-        setVisibility((data.visibility_level as VisibilityLevel) || 'public');
-        setPublishedAt(data.published_at || undefined);
-        const sched = data.scheduled_publish_at;
-        setScheduledPublishAt(sched || undefined);
-        setScheduleDraft(sched ? toLocalInputValue(sched) : '');
-      }
-      if (!data && initialState) setCurrentState(initialState);
-      setMetadataLoaded(true);
-    } catch (err) {
-      console.error('WorkflowPanel: failed to load metadata', err);
-      setMetadataLoaded(true);
+    if (trans.to === 'published' && ensureSaved && !(await ensureSaved())) return;
+
+    const success = await transition(config.tableName, itemId, trans.to, comment);
+
+    if (success) {
+      setMetadata((prev) => ({
+        ...(prev ?? {}),
+        workflow_state: trans.to,
+        ...(trans.to === 'published' ? { published_at: new Date().toISOString() } : {}),
+      }));
+      setCommentTarget(null);
+      setCommentText('');
+      await onWorkflowChange?.();
     }
-  }, [itemId, config, initialState, contentType]);
+  };
 
-  const handleTransition = useCallback(
-    async (trans: WorkflowTransition, comment?: string) => {
-      if (!itemId || !config) return;
+  const handleTransitionClick = (trans: WorkflowTransition) => {
+    if (trans.requiresComment) {
+      setCommentTarget(trans);
+      setCommentText('');
+    } else {
+      handleTransition(trans);
+    }
+  };
 
-      const success = await transition(config.tableName, itemId, trans.to, comment);
+  const writeSidecar = async (patch: Partial<CMSContentMetadata>) => {
+    if (!itemId || !config) return false;
+    const seed = seedForWrite();
+    if (seed === 'blocked') {
+      setWriteError(
+        'Publication status could not be loaded, so nothing was changed. Reload and try again.',
+      );
+      return false;
+    }
+    const { error } = await upsertCMSContentMetadata(config.tableName, itemId, {
+      ...seed,
+      ...patch,
+    });
+    if (error) {
+      setWriteError(`Could not save: ${error.message}`);
+      return false;
+    }
+    setWriteError(null);
+    setMetadata((prev) => ({ ...(prev ?? {}), ...seed, ...patch }));
+    return true;
+  };
 
-      if (success) {
-        setCurrentState(trans.to);
-        if (trans.to === 'published') {
-          setPublishedAt(new Date().toISOString());
-        }
-        setCommentTarget(null);
-        setCommentText('');
-        await onWorkflowChange?.();
-      }
-    },
-    [itemId, config, transition, onWorkflowChange],
-  );
+  const handleSaveSchedule = async (next: string | null) => {
+    setSavingSchedule(true);
+    try {
+      // null must reach the DB to clear the schedule; the type models only the set case.
+      await writeSidecar({ scheduled_publish_at: next as string });
+    } finally {
+      setSavingSchedule(false);
+    }
+  };
 
-  const handleTransitionClick = useCallback(
-    (trans: WorkflowTransition) => {
-      if (trans.requiresComment) {
-        setCommentTarget(trans);
-        setCommentText('');
-      } else {
-        handleTransition(trans);
-      }
-    },
-    [handleTransition],
-  );
-
-  const handleSaveSchedule = useCallback(
-    async (next: string | null) => {
-      if (!itemId || !config) return;
-      setSavingSchedule(true);
-      try {
-        await upsertCMSContentMetadata(config.tableName, itemId, {
-          scheduled_publish_at: next,
-        });
-        setScheduledPublishAt(next || undefined);
-      } catch (err) {
-        console.error('Failed to save schedule:', err);
-      } finally {
-        setSavingSchedule(false);
-      }
-    },
-    [itemId, config],
-  );
-
-  const handleVisibilityChange = useCallback(
-    async (newVisibility: VisibilityLevel) => {
-      if (!itemId || !config) return;
-      setVisibility(newVisibility);
-
-      try {
-        await upsertCMSContentMetadata(config.tableName, itemId, {
-          visibility_level: newVisibility,
-        });
-        await onWorkflowChange?.();
-      } catch (err) {
-        console.error('Failed to update visibility:', err);
-      }
-    },
-    [itemId, config, onWorkflowChange],
-  );
+  const handleVisibilityChange = async (newVisibility: VisibilityLevel) => {
+    if (!itemId || !config) return;
+    const ok = await writeSidecar({ visibility_level: newVisibility });
+    if (ok && config.tableName === 'cms_pages') {
+      // Public CMS routes read the row, not the sidecar.
+      const { error } = await updateRowColumns('cms_pages', itemId, {
+        visibility_level: newVisibility,
+      });
+      if (error) setWriteError(`Could not update the page: ${error.message}`);
+    }
+    if (ok) await onWorkflowChange?.();
+  };
 
   const stateColor = getStateColor(currentState);
-  const stateLabel = getStateLabel(currentState);
   const isNewItem = !itemId;
+  const stateLabel =
+    resolution.kind === 'new'
+      ? 'Not saved yet'
+      : resolution.kind === 'loading'
+        ? 'Checking…'
+        : resolution.kind === 'error'
+          ? 'Status unavailable'
+          : resolution.kind === 'unknown'
+            ? 'No publication record'
+            : (publicationLabel[currentState] ?? getStateLabel(currentState));
 
   return (
     <div className="flex flex-col gap-4">
       {/* Current State */}
       <div className="flex items-center justify-between">
-        <p className="text-sm font-medium text-muted-foreground">Status</p>
+        <p className="text-sm font-medium text-muted-foreground">Publication</p>
         <Badge
           variant="outline"
+          role="status"
+          data-testid="publication-state"
           className="text-xs font-semibold gap-1.5"
-          style={{ borderColor: stateColor, color: stateColor }}
+          style={resolved ? { borderColor: stateColor, color: stateColor } : undefined}
         >
-          <span
-            className="inline-block rounded-full"
-            style={{ width: 8, height: 8, backgroundColor: stateColor }}
-          />
+          {resolved && (
+            <span
+              className="inline-block rounded-full"
+              style={{ width: 8, height: 8, backgroundColor: stateColor }}
+              aria-hidden
+            />
+          )}
           {stateLabel}
         </Badge>
       </div>
+      {resolution.kind === 'error' && (
+        <p className="text-xs text-destructive">
+          {resolution.message} Nothing has been changed; reload to retry.
+        </p>
+      )}
+      {resolution.kind === 'unknown' && (
+        <p className="text-xs text-muted-foreground">
+          This type has no publication column and no workflow record yet.
+        </p>
+      )}
+      {resolved && (resolved.inReview || resolved.notes.length > 0) && (
+        <ul className="flex flex-col gap-0.5 text-xs text-muted-foreground">
+          {resolved.inReview && <li>Review requested</li>}
+          {resolved.notes.map((n) => (
+            <li key={n}>{n}</li>
+          ))}
+        </ul>
+      )}
+      {resolved && isRecordModel && resolved.state !== 'archived' && (
+        <p className="text-xs text-muted-foreground">
+          Live as soon as it is saved. Use Archive to take it off the site.
+        </p>
+      )}
 
       {/* Transition Buttons */}
       {!isNewItem && availableTransitions.length > 0 && (
@@ -213,7 +294,7 @@ export function WorkflowPanel({
                         style={{ width: 8, height: 8, backgroundColor: targetColor }}
                       />
                     )}
-                    {trans.label}
+                    {isRecordModel && trans.from === 'archived' ? 'Restore' : trans.label}
                   </Button>
                 );
               })}
@@ -266,6 +347,11 @@ export function WorkflowPanel({
       )}
 
       {/* Error message */}
+      {writeError && (
+        <Alert variant="destructive" className="py-1">
+          <AlertDescription className="text-xs">{writeError}</AlertDescription>
+        </Alert>
+      )}
       {workflowError && (
         <Alert variant="destructive" className="py-1">
           <AlertDescription className="text-xs">{workflowError}</AlertDescription>
@@ -274,8 +360,8 @@ export function WorkflowPanel({
 
       <hr className="border-border" />
 
-      {/* Scheduled Publish */}
-      {!isNewItem && (
+      {/* Scheduled Publish — only where publication is a real switch */}
+      {!isNewItem && !isRecordModel && (
         <div>
           <p className="text-xs font-semibold flex items-center gap-1 mb-2 text-muted-foreground">
             <CalendarClock size={12} />
@@ -323,42 +409,44 @@ export function WorkflowPanel({
 
       <hr className="border-border" />
 
-      {/* Visibility Level */}
-      <div>
-        <p className="text-xs font-semibold flex items-center gap-1 mb-2 text-muted-foreground">
-          <Eye size={12} />
-          Visibility
-        </p>
-        <Select
-          value={visibility}
-          onValueChange={(v) => handleVisibilityChange(v as VisibilityLevel)}
-          disabled={isNewItem}
-        >
-          <SelectTrigger className="text-sm h-9">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="public">
-              <div className="flex items-center gap-2">
-                <Globe size={14} className="text-foreground" />
-                <span>Public</span>
-              </div>
-            </SelectItem>
-            <SelectItem value="private">
-              <div className="flex items-center gap-2">
-                <EyeOff size={14} style={{ color: 'hsl(var(--muted-foreground))' }} />
-                <span>Private</span>
-              </div>
-            </SelectItem>
-            <SelectItem value="restricted">
-              <div className="flex items-center gap-2">
-                <Lock size={14} className="text-destructive" />
-                <span>Restricted</span>
-              </div>
-            </SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+      {/* Visibility Level — only types whose public routes honour it */}
+      {!isRecordModel && (
+        <div>
+          <p className="text-xs font-semibold flex items-center gap-1 mb-2 text-muted-foreground">
+            <Eye size={12} />
+            Visibility
+          </p>
+          <Select
+            value={visibility}
+            onValueChange={(v) => handleVisibilityChange(v as VisibilityLevel)}
+            disabled={isNewItem}
+          >
+            <SelectTrigger className="text-sm h-9">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="public">
+                <div className="flex items-center gap-2">
+                  <Globe size={14} className="text-foreground" />
+                  <span>Public</span>
+                </div>
+              </SelectItem>
+              <SelectItem value="private">
+                <div className="flex items-center gap-2">
+                  <EyeOff size={14} style={{ color: 'hsl(var(--muted-foreground))' }} />
+                  <span>Private</span>
+                </div>
+              </SelectItem>
+              <SelectItem value="restricted">
+                <div className="flex items-center gap-2">
+                  <Lock size={14} className="text-destructive" />
+                  <span>Restricted</span>
+                </div>
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      )}
 
       {/* Published Timestamp */}
       {publishedAt && (
@@ -366,8 +454,8 @@ export function WorkflowPanel({
           <hr className="border-border" />
           <div className="flex items-center justify-between">
             <p className="text-xs text-muted-foreground flex items-center gap-1">
-              <Clock size={12} />
-              Published
+              <Clock size={12} aria-hidden />
+              Published on Queer Guide
             </p>
             <p className="text-xs font-medium">{formatDatetime(publishedAt)}</p>
           </div>
@@ -376,9 +464,7 @@ export function WorkflowPanel({
 
       {/* New item notice */}
       {isNewItem && (
-        <p className="text-xs text-muted-foreground">
-          Save the item first to manage workflow and visibility.
-        </p>
+        <p className="text-xs text-muted-foreground">Save once to manage publication.</p>
       )}
 
       {/* Threaded discussion */}

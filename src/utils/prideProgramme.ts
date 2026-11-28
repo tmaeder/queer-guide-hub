@@ -104,12 +104,18 @@ export function laneSpan(children: readonly ProgrammeChild[]): [Date, Date] | nu
 }
 
 /** Group children by calendar day, for the week lane's day headings. */
-export function byDay(children: readonly ProgrammeChild[]): Array<[string, ProgrammeChild[]]> {
+export function byDay(
+  children: readonly ProgrammeChild[],
+  timeZone?: string | null,
+): Array<[string, ProgrammeChild[]]> {
   const out = new Map<string, ProgrammeChild[]>();
   for (const c of children) {
     const d = new Date(c.start_date);
     if (Number.isNaN(d.getTime())) continue;
-    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    // Grouped by the event's own calendar day when its zone is known.
+    const key = timeZone
+      ? new Intl.DateTimeFormat('en-CA', { timeZone }).format(d)
+      : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     const bucket = out.get(key);
     if (bucket) bucket.push(c);
     else out.set(key, [c]);

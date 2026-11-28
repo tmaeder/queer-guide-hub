@@ -25,9 +25,16 @@ export const brandFields: FieldConfig[] = [
     required: true,
     group: 'basic',
     helpText:
-      'Normalized join key against listings (lowercase). Immutable once products link to it.',
+      'The lowercase name used to match this maker to its products, e.g. "nasty pig". Cannot change once products are linked.',
   },
-  { name: 'slug', label: 'Slug', type: 'text', group: 'basic' },
+  {
+    name: 'slug',
+    label: 'Web address',
+    type: 'text',
+    group: 'basic',
+    helpText:
+      'The last part of the maker page URL, e.g. "nasty-pig" → /marketplace/brands/nasty-pig.',
+  },
   { name: 'story', label: 'Story', type: 'textarea', group: 'basic', colSpan: 2 },
   { name: 'website', label: 'Website', type: 'url', group: 'details' },
   { name: 'logo_url', label: 'Logo URL', type: 'url', group: 'details' },
@@ -93,6 +100,11 @@ export const marketplaceBrandContentType: ContentTypeConfig = {
     status: 'pending',
     is_spotlight: false,
     detection_source: 'admin',
+  },
+  fieldGroupLabels: {
+    basic: 'Maker identity',
+    details: 'Website & logo',
+    settings: 'Review & catalogue',
   },
   fieldGroupOrder: ['basic', 'details', 'settings'],
   admin: {

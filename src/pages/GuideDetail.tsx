@@ -93,6 +93,7 @@ const GuideDetail = () => {
   const dateLabel = (iso: string) =>
     new Date(iso).toLocaleDateString(lang, { year: 'numeric', month: 'long', day: 'numeric' });
   const phase = questPhase(guide);
+  const showContents = !isQuest && picks.length >= 4;
   const formatLabel = isQuest
     ? t('guides.format.quest', 'Quest')
     : guide.format === 'list'
@@ -210,7 +211,36 @@ const GuideDetail = () => {
             exportable
           />
         </div>
+        {/* Longer guides get a compact index at the top so orientation arrives
+            before the narrative. Short guides go straight to their picks. */}
+        {showContents && (
+          <nav
+            aria-labelledby="guide-contents-heading"
+            className="mt-6 rounded-container bg-muted/40 p-4"
+          >
+            <h2 id="guide-contents-heading" className="text-15 font-bold">
+              {t('guides.detail.contents', 'Contents')}
+            </h2>
+            <ol className="mt-2 list-decimal space-y-1 ps-5 text-13 sm:columns-2 sm:gap-8">
+              {picks.map((pick, i) => (
+                <li key={pick.id} className="break-inside-avoid">
+                  <a href={`#pick-${i + 1}`} className="underline underline-offset-4">
+                    {pick.entity?.name}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )}
       </PageContainer>
+
+      {/* A quest leads with the challenge and its progress; the intro and
+          sections below are reference material. */}
+      {isQuest && (
+        <PageContainer flush className="max-w-4xl mb-16">
+          <QuestModule guide={guide} />
+        </PageContainer>
+      )}
 
       {hero && (
         <PageContainer flush className="max-w-5xl mb-12">
@@ -237,32 +267,11 @@ const GuideDetail = () => {
         </PageContainer>
       )}
 
-      {isQuest && (
-        <PageContainer flush className="max-w-4xl mb-16">
-          <QuestModule guide={guide} />
-        </PageContainer>
-      )}
-
       {sections.length > 0 && (
         <PageContainer as="section" flush size="reading" className="mb-16 space-y-10">
           {sections.map((s) => (
             <SectionBlock key={s.id} section={s} />
           ))}
-        </PageContainer>
-      )}
-
-      {picks.length >= 4 && (
-        <PageContainer as="nav" flush size="reading" className="mb-12">
-          <h2 className="text-title font-bold">{t('guides.detail.contents', 'Contents')}</h2>
-          <ol className="mt-2 space-y-1 text-15">
-            {picks.map((pick, i) => (
-              <li key={pick.id}>
-                <a href={`#pick-${i + 1}`} className="underline underline-offset-4">
-                  {pick.entity?.name}
-                </a>
-              </li>
-            ))}
-          </ol>
         </PageContainer>
       )}
 
@@ -292,12 +301,16 @@ const GuideDetail = () => {
           <GuideProse text={guide.selection_method} />
         </PageContainer>
       )}
-      <PageContainer as="footer" flush size="reading" className="my-16 pt-8">
-        <p className="inline-flex items-center gap-2 text-13 text-muted-foreground">
-          <Clock size={14} aria-hidden />
-          {t('guides.detail.lastUpdated', 'Last updated')} {dateLabel(guide.updated_at)}
-        </p>
-      </PageContainer>
+      {/* The header already states the update date when no source check is
+          recorded; repeat it here only when it is a second, different fact. */}
+      {guide.last_verified_at && (
+        <PageContainer as="footer" flush size="reading" className="my-16 pt-8">
+          <p className="inline-flex items-center gap-2 text-13 text-muted-foreground">
+            <Clock size={14} aria-hidden />
+            {t('guides.detail.lastUpdated', 'Last updated')} {dateLabel(guide.updated_at)}
+          </p>
+        </PageContainer>
+      )}
     </article>
   );
 };

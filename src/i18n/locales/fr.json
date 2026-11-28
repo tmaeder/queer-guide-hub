@@ -1789,7 +1789,13 @@
       "billingWeek": "Facturé chaque semaine",
       "billingMonth": "Facturé chaque mois",
       "billingYear": "Facturé chaque année",
-      "recipient": "Le don va à"
+      "recipient": "Le don va à",
+      "soldByCheckout": "Vendu par {{seller}}. Vous payez sur son site.",
+      "linkBrokenOn": "Ce lien de boutique a échoué lors de notre dernière vérification ({{date}}). La page n’existe peut-être plus.",
+      "linkBroken": "Ce lien de boutique a échoué lors de notre dernière vérification. La page n’existe peut-être plus.",
+      "linkBrokenContact": "Essayez les options de contact ci-dessous.",
+      "linkStaleOn": "Lien vérifié pour la dernière fois le {{date}}. Le prix ou la page a pu changer.",
+      "linkStale": "Lien non vérifié récemment. Le prix ou la page a pu changer."
     },
     "optionsHeading": "Options proposées",
     "optionsNote": "Choisissez une option sur le site du vendeur.",
@@ -3128,7 +3134,8 @@
         "noResults": "Aucun résultat",
         "loading": "Chargement…",
         "excerpt": "Extrait.",
-        "continueAtSource": "Continuer la lecture à la source"
+        "continueAtSource": "Continuer la lecture à la source",
+        "lifeFacts": "Repères biographiques"
       },
       "loadMoreCount": "Afficher plus ({{count}} restantes)",
       "lede": "{{count}} personnes liées à l’histoire, à la culture et aux communautés LGBTIQ.",
@@ -3199,7 +3206,11 @@
         "privateVisibility": "Seuls les organisateurs peuvent voir qui est membre. Les publications, rencontres et le chat sont réservés aux membres.",
         "publicVisibility": "Tout le monde peut voir que vous êtes membre. Les publications et le chat sont réservés aux membres.",
         "rules": "Règles du groupe",
-        "noRules": "Ce groupe n'a défini aucune règle."
+        "noRules": "Ce groupe n'a défini aucune règle.",
+        "noRulesOrganiser": "Pas encore de règles. Les règles indiquent à quoi s’attendre avant de rejoindre.",
+        "addRules": "Demander à l’équipe d’ajouter des règles",
+        "memberTitle": "Règles et confidentialité",
+        "visibilityMember": "Qui peut voir quoi"
       },
       "opening": {
         "allGroups": "Tous les groupes",
@@ -4114,7 +4125,8 @@
     "explorePeople": "Personnes et culture",
     "explorePeopleNote": "Vies queer liées à ce pays.",
     "exploreDestinations": "Plus de destinations",
-    "exploreDestinationsNote": "Comparez un autre pays quand vous serez prêt."
+    "exploreDestinationsNote": "Comparez un autre pays quand vous serez prêt.",
+    "moreCities": "Plus de villes"
   },
   "inbox": {
     "title": "Boîte de réception",
@@ -4908,7 +4920,8 @@
       "place": "Lieu",
       "city": "Ville",
       "country": "Pays",
-      "explore": "[FR] Then & now"
+      "explore": "[FR] Then & now",
+      "visit": "Visiter cette histoire"
     },
     "entityType": {
       "personality": "Personne",

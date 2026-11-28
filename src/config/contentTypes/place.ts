@@ -67,5 +67,6 @@ export const placeSubmissionContentType: ContentTypeConfig = {
   ],
   defaults: {},
   fieldGroupOrder: ['basic', 'location', 'details'],
+  fieldGroupLabels: { basic: 'Identity', location: 'City & map', details: 'Visitor content' },
   admin: { includeInAllContent: false },
 };

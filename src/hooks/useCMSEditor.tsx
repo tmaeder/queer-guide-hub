@@ -1,3 +1,4 @@
+import { sidecarSeedFromRecord, type MetadataLoadStatus } from '@/lib/cms/publication';
 import { invalidateManagedOptions } from '@/hooks/useManagedOptions';
 /**
  * useCMSEditor - Core CMS editing hook
@@ -62,6 +63,8 @@ interface UseCMSEditorReturn {
   setActiveGroup: (group: FieldGroup) => void;
   /** Metadata for CMS features */
   metadata: CMSContentMetadata | null;
+  /** Whether the sidecar read succeeded ('error' is not the same as "no sidecar"). */
+  metadataStatus: MetadataLoadStatus;
   /** Update CMS metadata (workflow, SEO, etc.) */
   updateMetadata: (updates: Partial<CMSContentMetadata>) => Promise<void>;
 }
@@ -97,6 +100,11 @@ export function useCMSEditor({
   });
 
   const [metadata, setMetadata] = useState<CMSContentMetadata | null>(null);
+  // A failed sidecar read must not look like "no sidecar": the first would
+  // make us create one over a row we could not see.
+  const [metadataStatus, setMetadataStatus] = useState<MetadataLoadStatus>(
+    itemId ? 'loading' : 'loaded',
+  );
 
   // ── Load content ───────────────────────────────────────────────
 
@@ -131,14 +139,16 @@ export function useCMSEditor({
       dirtyFieldsRef.current = new Set();
 
       // Fetch CMS metadata if exists
-      const { data: meta } = await supabase
+      setMetadataStatus('loading');
+      const { data: meta, error: metaError } = await supabase
         .from('cms_content_metadata' as 'venues')
         .select('*')
         .eq('source_table', config.tableName)
         .eq('source_id', itemId)
         .maybeSingle();
 
-      setMetadata(meta as CMSContentMetadata | null);
+      setMetadata(metaError ? null : (meta as CMSContentMetadata | null));
+      setMetadataStatus(metaError ? 'error' : 'loaded');
 
       setState((prev) => ({
         ...prev,
@@ -161,8 +171,7 @@ export function useCMSEditor({
 
   const refresh = useCallback(async () => {
     const id = state.itemId ?? itemId;
-    if (!config || (!config.editorRpc && !config.editorApi && contentType !== 'guides') || !id)
-      return;
+    if (!config || !id) return;
     const { data, error } = config.editorApi
       ? await config.editorApi.load(id).then(
           (data) => ({ data, error: null }),
@@ -475,31 +484,39 @@ export function useCMSEditor({
       // rather than the row the server stored. The trail is now written by a
       // database trigger, which also sees the ~5,400 machine writes a day this
       // path could never have known about.
-      if (savedId && !config.editorRpc) {
+      //
+      // The sidecar this creates used to say `workflow_state: 'draft'`
+      // unconditionally. DB triggers copy that onto organizations.status and
+      // guides.status, so saving a live record that had no sidecar yet
+      // unpublished it. It is now seeded from the row the server returned
+      // (the authority on publication), skipped when the row carries no
+      // signal or the sidecar read failed, and inserted with
+      // ignoreDuplicates so it can never overwrite a row it did not see.
+      if (savedId && !config.editorRpc && !metadata && metadataStatus === 'loaded') {
         const bookkeepingId = savedId;
-        void (async () => {
-          if (!metadata) {
+        const seed = sidecarSeedFromRecord(config.id, serverRow ?? saveData);
+        if (seed) {
+          void (async () => {
+            const now = new Date().toISOString();
             const { data: newMeta } = await supabase
               .from('cms_content_metadata' as 'venues')
               .upsert(
                 {
                   source_table: config.tableName,
                   source_id: bookkeepingId,
-                  workflow_state: 'draft',
-                  visibility_level: 'public',
+                  ...seed,
                   last_edited_by: user.id,
-                  last_edited_at: new Date().toISOString(),
-                  created_at: new Date().toISOString(),
-                  updated_at: new Date().toISOString(),
+                  last_edited_at: now,
+                  updated_at: now,
                 },
-                { onConflict: 'source_table,source_id' },
+                { onConflict: 'source_table,source_id', ignoreDuplicates: true },
               )
               .select()
               .maybeSingle();
 
             if (newMeta) setMetadata(newMeta as unknown as CMSContentMetadata);
-          }
-        })();
+          })();
+        }
       }
 
       // Update server timestamp from the row we got back, falling back
@@ -551,6 +568,7 @@ export function useCMSEditor({
     itemId,
     user,
     metadata,
+    metadataStatus,
     onSaved,
   ]);
 
@@ -600,10 +618,12 @@ export function useCMSEditor({
           if (error) throw error;
           setMetadata(data as unknown as CMSContentMetadata);
         } else {
-          // Insert new
+          // Insert new — seeded so creating the sidecar changes nothing.
+          if (metadataStatus !== 'loaded') throw new Error('Publication status not loaded');
           const { data, error } = await supabase
             .from('cms_content_metadata' as 'venues')
             .insert({
+              ...(sidecarSeedFromRecord(config.id, state.data) ?? {}),
               ...metaData,
               created_at: new Date().toISOString(),
             })
@@ -617,7 +637,7 @@ export function useCMSEditor({
         console.error('Error updating metadata:', error);
       }
     },
-    [itemId, config, metadata, user],
+    [itemId, config, metadata, metadataStatus, state.data, user],
   );
 
   // ── Auto-save ──────────────────────────────────────────────────
@@ -645,6 +665,7 @@ export function useCMSEditor({
     refresh,
     setActiveGroup,
     metadata,
+    metadataStatus,
     updateMetadata,
   };
 }

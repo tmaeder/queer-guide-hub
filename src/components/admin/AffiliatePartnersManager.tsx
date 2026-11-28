@@ -1,6 +1,7 @@
 import { ContentListPanel } from '@/components/cms/ContentListPanel';
 import { partnerListConfig } from '@/components/admin/business/organisationListConfigs';
 import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -53,16 +54,18 @@ export function AffiliatePartnersManager({
   const [editId, setEditId] = useState<string | null>(null);
   const [form, setForm] = useState(emptyForm);
   const [saving, setSaving] = useState(false);
+  const [showAdvanced, setShowAdvanced] = useState(false);
 
   const shell = embedded ? '' : 'p-6 max-w-[1000px] mx-auto';
 
   const openCreate = () => {
     setEditId(null);
     setForm(emptyForm);
+    setShowAdvanced(false);
     setDialogOpen(true);
   };
 
-  const openEdit = (p: (typeof allPartners)[0]) => {
+  const openEdit = (p: (typeof allPartners)[0], openAdvanced = false) => {
     setEditId(p.id);
     setForm({
       partner_name: p.partner_name,
@@ -75,8 +78,27 @@ export function AffiliatePartnersManager({
       go_key: ((p as unknown as Record<string, unknown>).go_key as string) ?? '',
       sub_field: ((p as unknown as Record<string, unknown>).sub_field as string) ?? 'sub_id',
     });
+    setShowAdvanced(openAdvanced);
     setDialogOpen(true);
   };
+
+  // `?partner=<go key>` opens that partner's record, so a warning elsewhere
+  // (the link-health registry card) can link straight to the repair. Routing
+  // is what such a warning is about, so the advanced section opens with it.
+  const [searchParams] = useSearchParams();
+  const deepLinkKey = searchParams.get('partner');
+  // Handled during render (React's "adjust state when an input changes"
+  // pattern) rather than in an effect: opens once per key, after the list loads.
+  const [deepLinked, setDeepLinked] = useState<string | null>(null);
+  if (deepLinkKey && !loading && deepLinked !== deepLinkKey) {
+    const match = allPartners.find(
+      (p) => (p as unknown as Record<string, unknown>).go_key === deepLinkKey,
+    );
+    if (match) {
+      setDeepLinked(deepLinkKey);
+      openEdit(match, true);
+    }
+  }
 
   const handleSave = async () => {
     if (!form.partner_name.trim()) {
@@ -178,11 +200,16 @@ export function AffiliatePartnersManager({
         ]}
       />
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-w-lg">
+        {/* Bounded: the body scrolls and the header and footer stay put, so
+            Save is reachable on a short screen even with Advanced routing open. */}
+        <DialogContent className="flex max-h-[90dvh] max-w-lg flex-col">
           <DialogHeader>
             <DialogTitle>{editId ? 'Edit Partner' : 'Add Affiliate Partner'}</DialogTitle>
           </DialogHeader>
-          <div className="flex flex-col gap-4 mt-2">
+          <div
+            data-testid="partner-dialog-body"
+            className="-mx-6 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-6 pb-1"
+          >
             <div className="flex flex-col gap-2">
               <Label htmlFor="partner_name">Partner Name *</Label>
               <Input
@@ -203,72 +230,6 @@ export function AffiliatePartnersManager({
               <p className="text-xs text-muted-foreground">Domains to match (without www)</p>
             </div>
             <div className="flex flex-col gap-2">
-              <Label htmlFor="url_patterns">URL Patterns (comma-separated, optional)</Label>
-              <Input
-                id="url_patterns"
-                value={form.url_patterns}
-                onChange={(e) => setForm((f) => ({ ...f, url_patterns: e.target.value }))}
-                placeholder="/flights/*, /hotels/*"
-              />
-            </div>
-            <div className="flex flex-col gap-2">
-              <Label>Parameters</Label>
-              <StructuredValueEditor
-                value={form.parameters}
-                onChange={(v) =>
-                  setForm((f) => ({
-                    ...f,
-                    parameters:
-                      v && typeof v === 'object' && !Array.isArray(v)
-                        ? (v as Record<string, unknown>)
-                        : {},
-                  }))
-                }
-                label="Parameters"
-              />
-              <p className="text-xs text-muted-foreground">
-                Key-value pairs appended to matching URLs
-              </p>
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="go_key">Go key</Label>
-                <Input
-                  id="go_key"
-                  value={form.go_key}
-                  onChange={(e) => setForm((f) => ({ ...f, go_key: e.target.value }))}
-                  placeholder="booking"
-                />
-                <p className="text-xs text-muted-foreground">
-                  /go?p= key. Enabled rows with a go key are served live to the redirect worker.
-                </p>
-              </div>
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="sub_field">Sub-id field</Label>
-                <select
-                  id="sub_field"
-                  className="h-9 rounded-element border border-input bg-background px-2 text-sm"
-                  value={form.sub_field}
-                  onChange={(e) => setForm((f) => ({ ...f, sub_field: e.target.value }))}
-                >
-                  {SUB_FIELDS.map((s) => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="redirect_template">Redirect Template (optional)</Label>
-              <Input
-                id="redirect_template"
-                value={form.redirect_template}
-                onChange={(e) => setForm((f) => ({ ...f, redirect_template: e.target.value }))}
-                placeholder="https://tp.media/r?..."
-              />
-            </div>
-            <div className="flex flex-col gap-2">
               <Label htmlFor="notes">Notes</Label>
               <Textarea
                 id="notes"
@@ -285,6 +246,85 @@ export function AffiliatePartnersManager({
               />
               <Label htmlFor="enabled">Enabled</Label>
             </div>
+            <details
+              open={showAdvanced}
+              onToggle={(e) => setShowAdvanced(e.currentTarget.open)}
+              className="rounded-element bg-muted p-4"
+            >
+              <summary className="cursor-pointer text-13 font-bold">Advanced routing</summary>
+              <p className="mt-1 text-xs text-muted-foreground">
+                How links to this partner are rewritten and redirected. Change these only when
+                setting up or repairing tracking.
+              </p>
+              <div className="mt-4 flex flex-col gap-4">
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="url_patterns">URL Patterns (comma-separated, optional)</Label>
+                  <Input
+                    id="url_patterns"
+                    value={form.url_patterns}
+                    onChange={(e) => setForm((f) => ({ ...f, url_patterns: e.target.value }))}
+                    placeholder="/flights/*, /hotels/*"
+                  />
+                </div>
+                <div className="flex flex-col gap-2">
+                  <Label>Parameters</Label>
+                  <StructuredValueEditor
+                    value={form.parameters}
+                    onChange={(v) =>
+                      setForm((f) => ({
+                        ...f,
+                        parameters:
+                          v && typeof v === 'object' && !Array.isArray(v)
+                            ? (v as Record<string, unknown>)
+                            : {},
+                      }))
+                    }
+                    label="Parameters"
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Key-value pairs appended to matching URLs
+                  </p>
+                </div>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="flex flex-col gap-2">
+                    <Label htmlFor="go_key">Go key</Label>
+                    <Input
+                      id="go_key"
+                      value={form.go_key}
+                      onChange={(e) => setForm((f) => ({ ...f, go_key: e.target.value }))}
+                      placeholder="booking"
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      /go?p= key. Enabled rows with a go key are served live to the redirect worker.
+                    </p>
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    <Label htmlFor="sub_field">Sub-id field</Label>
+                    <select
+                      id="sub_field"
+                      className="h-9 rounded-element border border-input bg-background px-2 text-sm"
+                      value={form.sub_field}
+                      onChange={(e) => setForm((f) => ({ ...f, sub_field: e.target.value }))}
+                    >
+                      {SUB_FIELDS.map((s) => (
+                        <option key={s} value={s}>
+                          {s}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="redirect_template">Redirect Template (optional)</Label>
+                  <Input
+                    id="redirect_template"
+                    value={form.redirect_template}
+                    onChange={(e) => setForm((f) => ({ ...f, redirect_template: e.target.value }))}
+                    placeholder="https://tp.media/r?..."
+                  />
+                </div>
+              </div>
+            </details>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogOpen(false)}>

@@ -212,3 +212,25 @@ describe('programmeDayOf', () => {
     ).toBeNull();
   });
 });
+
+describe('programme times state their time zone', () => {
+  it('shows times and days in the event zone and says so', () => {
+    render(
+      <MemoryRouter>
+        <EventProgramme
+          timeZone="Australia/Melbourne"
+          entries={[child({ title: 'Opening', start_date: '2027-01-17T09:30:00Z' })]}
+        />
+      </MemoryRouter>,
+    );
+    // 09:30 UTC is 20:30 the same day in Melbourne (AEDT, UTC+11).
+    expect(screen.getByText('20:30')).toBeInTheDocument();
+    expect(screen.getByText(/Sun, 17 Jan/)).toBeInTheDocument();
+    expect(screen.getByText(/Times are local to the event \(/)).toBeInTheDocument();
+  });
+
+  it('falls back to the reader’s zone, labelled as such', () => {
+    mount([child({ title: 'Opening' })]);
+    expect(screen.getByText(/Times are in your time zone/)).toBeInTheDocument();
+  });
+});

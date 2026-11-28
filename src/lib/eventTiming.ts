@@ -99,6 +99,37 @@ export function isLongRunning(event: TimedEvent, now: number = Date.now()): bool
   );
 }
 
+function dayNumber(at: number, zone?: string): number {
+  const parts = new Intl.DateTimeFormat('en', {
+    timeZone: zone,
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+  }).formatToParts(new Date(at));
+  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value);
+  return Date.UTC(get('year'), get('month') - 1, get('day')) / DAY;
+}
+
+/**
+ * Calendar days from `now` to an event's start, counted in the event's own
+ * timezone (the reader's when it has none). A date-only listing (start stored
+ * as 00:00 UTC) keeps its stored date. The event page and the festival page
+ * both count down with this one number, so they cannot say "49 days" and
+ * "50 days" about the same edition.
+ */
+export function calendarDaysUntil(
+  startDate: string,
+  now: number = Date.now(),
+  timezone?: string | null,
+): number {
+  const start = time(startDate);
+  if (Number.isNaN(start)) return Number.NaN;
+  const zone = validZone(timezone);
+  const s = new Date(start);
+  const dateOnly = s.getUTCHours() === 0 && s.getUTCMinutes() === 0 && s.getUTCSeconds() === 0;
+  return dayNumber(start, dateOnly ? 'UTC' : zone) - dayNumber(now, zone);
+}
+
 /** The ISO bound below which a start counts as long-running at `now`. */
 export function longRunningCutoff(now: number = Date.now()): string {
   return new Date(now - LONG_RUNNING_DAYS * DAY).toISOString();

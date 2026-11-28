@@ -60,10 +60,7 @@ export function PreviewPanel({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="right"
-        className="w-full sm:max-w-[600px] p-0 flex flex-col gap-0"
-      >
+      <SheetContent side="right" className="w-full sm:max-w-[600px] p-0 flex flex-col gap-0">
         <SheetHeader className="px-4 py-2 border-b border-border flex-row items-center justify-between gap-2 space-y-0">
           <SheetTitle className="text-sm font-semibold">Live preview</SheetTitle>
           <div className="flex items-center gap-1.5">
@@ -84,7 +81,9 @@ export function PreviewPanel({
               size="sm"
               onClick={() => setDevice((d) => (d === 'desktop' ? 'mobile' : 'desktop'))}
               className="h-7 w-7 p-0"
-              aria-label={device === 'desktop' ? 'Switch to mobile width' : 'Switch to desktop width'}
+              aria-label={
+                device === 'desktop' ? 'Switch to mobile width' : 'Switch to desktop width'
+              }
             >
               {device === 'desktop' ? <Smartphone size={15} /> : <Monitor size={15} />}
             </Button>

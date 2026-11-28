@@ -29,11 +29,27 @@ export const organizationFields: FieldConfig[] = [
     group: 'basic',
     filterable: true,
     listColumn: true,
+    helpText:
+      'What this organisation does here. Each role adds its own section to the public page.',
     options: Object.entries(ORG_ROLE_LABELS).map(([value, label]) => ({ value, label })),
   },
-  { name: 'slug', label: 'Slug', type: 'text', group: 'basic', searchable: true },
+  {
+    name: 'slug',
+    label: 'Web address',
+    type: 'text',
+    group: 'basic',
+    searchable: true,
+    helpText: 'The last part of the page URL, e.g. "centro-gis" → /organizations/centro-gis.',
+  },
   { name: 'description', label: 'Description', type: 'richtext', group: 'basic', colSpan: 2 },
-  { name: 'editorial_hook', label: 'Editorial hook', type: 'textarea', group: 'basic', colSpan: 2 },
+  {
+    name: 'editorial_hook',
+    label: 'Editorial hook',
+    type: 'textarea',
+    group: 'basic',
+    colSpan: 2,
+    helpText: 'Optional. One line on why a reader should care, shown on cards.',
+  },
   { name: 'website', label: 'Website', type: 'url', group: 'details' },
   { name: 'email', label: 'Email', type: 'email', group: 'details' },
   { name: 'phone', label: 'Phone', type: 'phone', group: 'details' },
@@ -75,6 +91,8 @@ export const organizationFields: FieldConfig[] = [
     type: 'text',
     group: 'details',
     searchable: true,
+    helpText:
+      'The bare domain, e.g. "example.org". Used to recognise venues, hotels and shops on the same website as this organisation.',
   },
   // List-only columns, fed by `listSelect`'s cities/countries embeds.
   {
@@ -217,6 +235,15 @@ export const organizationContentType: ContentTypeConfig = {
   label: { singular: 'Organisation', plural: 'Organisations' },
   color: 'hsl(var(--foreground))',
   fields: organizationFields,
+  fieldGroupLabels: {
+    basic: 'Identity & roles',
+    location: 'Locations',
+    relationships: 'Related organisations',
+    details: 'Contact & services',
+    media: 'Images',
+    settings: 'Status',
+    external: 'Quality & claim',
+  },
   fieldGroupOrder: [
     'basic',
     'location',

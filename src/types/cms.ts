@@ -423,7 +423,27 @@ export interface ContentTypeConfig {
     id: string;
     label: string;
     render: (contentId: string, onChanged?: () => void | Promise<void>) => ReactNode;
+    /**
+     * Render the panel inside this field-group tab instead of the accordion
+     * below the form, so a child relationship (a festival's programme, a
+     * guide's picks) sits in the task it belongs to.
+     */
+    group?: FieldGroup;
+    /**
+     * How the panel persists. Every extra panel writes its own rows
+     * immediately; the header Save and Reset do NOT include it. The editor
+     * prints this next to the panel so nobody assumes otherwise.
+     */
+    persistence?: 'independent';
+    /** One-line explanation of what the panel is for (shown under its title). */
+    description?: string;
   }>;
+  /**
+   * Per-type tab names. The generic "Basic Info" / "Details" labels hide the
+   * real task (an event's "When & entry", a tag's "Meaning"); a type names
+   * its groups here and the editor falls back to `fieldGroupLabels`.
+   */
+  fieldGroupLabels?: Partial<Record<FieldGroup, string>>;
   /**
    * Per-row actions in the list, beside Edit.
    *

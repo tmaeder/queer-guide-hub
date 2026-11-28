@@ -179,9 +179,15 @@ function ExploreGroup({
 export function LocationExploreMore({
   title,
   groups,
+  lead,
 }: {
   title?: string;
   groups: LocationExploreGroup[];
+  /**
+   * Always-visible onward link above the collapsible groups (e.g. a district's
+   * parent city), so a page has one onward block instead of several stacked.
+   */
+  lead?: React.ReactNode;
 }) {
   const { t } = useTranslation();
   const [emptyIds, setEmptyIds] = useState<ReadonlySet<string>>(() => new Set());
@@ -194,10 +200,10 @@ export function LocationExploreMore({
       return next;
     });
   }, []);
-  if (!groups.length) return null;
+  if (!groups.length && !lead) return null;
   // Every group came back empty: the "Explore more" heading would stand over
   // nothing. Hidden, not unmounted, so a late answer can still bring it back.
-  const allEmpty = groups.every((g) => emptyIds.has(g.id));
+  const allEmpty = !lead && groups.every((g) => emptyIds.has(g.id));
   return (
     <section aria-labelledby="location-explore-more" hidden={allEmpty}>
       <p className="text-2xs font-bold uppercase tracking-label text-muted-foreground">
@@ -206,6 +212,7 @@ export function LocationExploreMore({
       <h2 id="location-explore-more" className="mt-1 font-display text-headline leading-tight">
         {title ?? t('common.exploreMore', 'Explore more')}
       </h2>
+      {lead && <div className="mt-4">{lead}</div>}
       <div className="mt-4">
         {groups.map((group) => (
           <ExploreGroup key={group.id} group={group} onEmptyChange={onEmptyChange} />

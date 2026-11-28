@@ -10,6 +10,7 @@ import { useEventTypeOptions } from '@/lib/eventTypes';
 import { isProgrammeRole, PROGRAMME_ROLE_LABELS } from '@/lib/programmeRoles';
 import { buildProgrammeIcs, downloadIcs } from '@/utils/prideIcs';
 import { Button } from '@/components/ui/button';
+import { getTimezoneAbbr, isValidTimezone } from '@/utils/timezone';
 
 export interface ProgrammeCalendar {
   umbrella: {
@@ -49,18 +50,35 @@ export interface ProgrammeCalendar {
  * interactive element in another is invalid HTML (axe `nested-interactive`).
  */
 
-function fmtDay(iso: string): string {
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? '' : format(d, 'EEE, d MMM');
-}
-
-function fmtTime(iso: string): string {
+function fmtDay(iso: string, zone?: string | null): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
+  if (!zone) return format(d, 'EEE, d MMM');
+  return new Intl.DateTimeFormat('en-GB', {
+    timeZone: zone,
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  })
+    .format(d)
+    .replace(/^(\w+) /, '$1, ');
+}
+
+function fmtTime(iso: string, zone?: string | null): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const hm = zone
+    ? new Intl.DateTimeFormat('en-GB', {
+        timeZone: zone,
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23',
+      }).format(d)
+    : format(d, 'HH:mm');
   // Midnight is what an all-day import looks like after normalisation, not a real
   // start time — printing "00:00" would invent a precision the row has not got.
-  if (d.getHours() === 0 && d.getMinutes() === 0) return '';
-  return format(d, 'HH:mm');
+  if (hm === '00:00') return '';
+  return hm;
 }
 
 function fmtSpan(children: readonly ProgrammeChild[]): string {
@@ -73,16 +91,16 @@ function fmtSpan(children: readonly ProgrammeChild[]): string {
 
 /** Human label for an `event_type` slug, from the vocabulary the admin form uses. */
 
-function ProgrammeRow({ child }: { child: ProgrammeChild }) {
+function ProgrammeRow({ child, zone }: { child: ProgrammeChild; zone?: string | null }) {
   const { t } = useTranslation();
-  const time = fmtTime(child.start_date);
+  const time = fmtTime(child.start_date, zone);
   const place = child.venue_name || child.address || '';
 
   return (
     <li className="relative">
       <div className="flex items-baseline gap-4 border-b border-border-hairline py-2">
         <span className="w-14 shrink-0 text-13 tabular-nums text-muted-foreground">
-          {time || fmtDay(child.start_date).split(',')[0]}
+          {time || fmtDay(child.start_date, zone).split(',')[0]}
         </span>
         <span className="min-w-0 flex-1">
           <span className="block font-bold">{child.title}</span>
@@ -115,12 +133,14 @@ function Group({
   span,
   entries,
   isToday = false,
+  zone,
 }: {
   id: string;
   title: string;
   span?: string;
   entries: ProgrammeChild[];
   isToday?: boolean;
+  zone?: string | null;
 }) {
   const { t } = useTranslation();
   if (entries.length === 0) return null;
@@ -139,7 +159,7 @@ function Group({
       </div>
       <ul className="list-none p-0">
         {entries.map((c) => (
-          <ProgrammeRow key={c.id} child={c} />
+          <ProgrammeRow key={c.id} child={c} zone={zone} />
         ))}
       </ul>
     </section>
@@ -149,17 +169,23 @@ function Group({
 export function EventProgramme({
   entries,
   calendar,
+  timeZone,
 }: {
   entries: ProgrammeChild[];
   /** When set, offers the whole programme as one .ics download. */
   calendar?: ProgrammeCalendar;
+  /** The event's IANA zone. Times and days are shown in it and labelled. */
+  timeZone?: string | null;
 }) {
+  const zone = timeZone && isValidTimezone(timeZone) ? timeZone : null;
   const eventTypeOptions = useEventTypeOptions();
   const typeLabel = (slug: string) =>
     isProgrammeRole(slug)
       ? PROGRAMME_ROLE_LABELS[slug]
       : (eventTypeOptions.find((option) => option.value === slug)?.label ?? slug);
-  const todayKey = format(new Date(), 'yyyy-MM-dd');
+  const todayKey = zone
+    ? new Intl.DateTimeFormat('en-CA', { timeZone: zone }).format(new Date())
+    : format(new Date(), 'yyyy-MM-dd');
   const { t } = useTranslation();
   const [axis, setAxis] = useState<'day' | 'type'>('day');
 
@@ -168,15 +194,32 @@ export function EventProgramme({
   // showing it twice reads as two.
   const rest = useMemo(() => entries.filter((c) => !isParade(c)), [entries]);
 
-  const days = useMemo(() => byDay(rest), [rest]);
+  const days = useMemo(() => byDay(rest, zone), [rest, zone]);
   const types = useMemo(() => byType(rest), [rest]);
   const offerToggle = useMemo(() => shouldOfferTypeToggle(rest), [rest]);
   const view = offerToggle ? axis : 'day';
 
   if (entries.length === 0) return null;
 
+  // One stated convention for every time below: the event's local time when
+  // its zone is known, otherwise the reader's own.
+  const zoneAbbr = getTimezoneAbbr(
+    zone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
+    entries[0].start_date,
+  );
+  const tzNote = zone
+    ? t('events.programme.localTime', 'Times are local to the event ({{zone}}).', {
+        zone: zoneAbbr ?? zone,
+      })
+    : zoneAbbr
+      ? t('events.programme.yourTime', 'Times are in your time zone ({{zone}}).', {
+          zone: zoneAbbr,
+        })
+      : t('events.programme.yourTimeBare', 'Times are in your time zone.');
+
   return (
     <div>
+      <p className="mb-4 text-13 text-muted-foreground">{tzNote}</p>
       {parades.length > 0 && (
         <section aria-labelledby="programme-parade" className="mb-8">
           <div className="mb-4 flex items-center gap-4">
@@ -188,7 +231,7 @@ export function EventProgramme({
           </div>
           <ul className="list-none p-0">
             {parades.map((c) => (
-              <ProgrammeRow key={c.id} child={c} />
+              <ProgrammeRow key={c.id} child={c} zone={zone} />
             ))}
           </ul>
         </section>
@@ -222,9 +265,10 @@ export function EventProgramme({
             <Group
               key={day}
               id={day}
-              title={fmtDay(group[0].start_date)}
+              title={fmtDay(group[0].start_date, zone)}
               entries={group}
               isToday={day === todayKey}
+              zone={zone}
             />
           ))
         : types.map(([type, group]) => (
@@ -234,6 +278,7 @@ export function EventProgramme({
               title={typeLabel(type)}
               span={fmtSpan(group)}
               entries={group}
+              zone={zone}
             />
           ))}
       {calendar && (

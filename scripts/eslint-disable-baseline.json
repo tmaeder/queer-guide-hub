@@ -1,5 +1,5 @@
 {
-  "total": 409,
+  "total": 407,
   "files": {
     "src/components/admin/CloudflareDashboard.tsx": {
       "react-hooks/set-state-in-effect": 1
@@ -209,10 +209,6 @@
     },
     "src/components/cms/editor/PersonalityNotesPanel.tsx": {
       "react-hooks/set-state-in-effect": 1
-    },
-    "src/components/cms/editor/WorkflowPanel.tsx": {
-      "react-hooks/exhaustive-deps": 1,
-      "react-hooks/immutability": 1
     },
     "src/components/cms/fields/ImageField.tsx": {
       "react-hooks/set-state-in-effect": 1

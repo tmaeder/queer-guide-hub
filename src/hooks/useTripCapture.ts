@@ -14,6 +14,8 @@ import { getTripPhase } from '@/components/trips/tripPhase';
 interface CaptureOptions {
   source: string;
   alreadyInActiveTrip?: boolean;
+  /** The active trip does not fit this item: let the reader pick or create a trip. */
+  chooseTrip?: boolean;
 }
 
 export function useTripCapture() {
@@ -52,7 +54,7 @@ export function useTripCapture() {
         return;
       }
 
-      if (!activeTrip) {
+      if (!activeTrip || options.chooseTrip) {
         setDialogIntent(intent);
         return;
       }

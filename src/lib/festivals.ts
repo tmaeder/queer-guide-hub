@@ -1,4 +1,5 @@
 import { differenceInCalendarDays, format, type Locale } from 'date-fns';
+import { calendarDaysUntil } from '@/lib/eventTiming';
 
 /**
  * Pure helpers shared by /festivals and /festivals/:slug. Kept out of the
@@ -9,6 +10,7 @@ import { differenceInCalendarDays, format, type Locale } from 'date-fns';
 export interface DatedEdition {
   start_date: string;
   end_date: string | null;
+  timezone?: string | null;
 }
 
 // Local calendar day, matching how the span itself is formatted.
@@ -50,11 +52,11 @@ export type FestivalTiming =
 
 /** Where an edition sits relative to `now`. "soon" is the next 60 days. */
 export function festivalTiming(e: DatedEdition, now = new Date()): FestivalTiming {
-  const start = new Date(e.start_date);
-  const end = new Date(e.end_date ?? e.start_date);
-  const endsInDays = differenceInCalendarDays(end, now);
+  // Same day count as the event page's countdown (calendarDaysUntil).
+  const at = now.getTime();
+  const endsInDays = calendarDaysUntil(e.end_date ?? e.start_date, at, e.timezone);
   if (endsInDays < 0) return { kind: 'past' };
-  const inDays = differenceInCalendarDays(start, now);
+  const inDays = calendarDaysUntil(e.start_date, at, e.timezone);
   if (inDays <= 0) return { kind: 'now', endsInDays };
   if (inDays <= 60) return { kind: 'soon', inDays };
   return { kind: 'later' };

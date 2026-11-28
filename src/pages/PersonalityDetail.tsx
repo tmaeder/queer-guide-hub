@@ -163,12 +163,12 @@ export default function PersonalityDetail() {
   }
 
   const readingLinks: KnowledgeReadingLink[] = [];
-  if (personality?.bio || personality?.description) {
+  // The short description lives in the hero now, so the anchor exists only
+  // when there is a biography to jump to.
+  if (personality?.bio) {
     readingLinks.push({
       href: '#personality-biography',
-      label: personality.bio
-        ? t('pages.personalities.ui.biography', 'Biography')
-        : t('pages.personalities.ui.about', 'About'),
+      label: t('pages.personalities.ui.biography', 'Biography'),
     });
   }
   if (milestones?.length) {

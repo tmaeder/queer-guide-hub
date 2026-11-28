@@ -151,7 +151,46 @@ describe('GroupDetail', () => {
     expect(screen.getByText('No organisers are listed.')).toBeTruthy();
     expect(screen.queryByRole('heading', { name: 'Next meetup' })).toBeNull();
     const tabs = screen.getAllByRole('tab').map((tab) => tab.textContent);
-    expect(tabs).toEqual(['About', 'Members12']);
+    // No low-content About tab: everything it held now sits above the tabs.
+    expect(tabs).toEqual(['Members12']);
+    expect(screen.getByRole('tab', { name: /Members/ })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByText(/Created /)).toBeTruthy();
+  });
+
+  it('leads members with activity and keeps rules one click away', () => {
+    hooks.groups.mockReturnValue({
+      groups: [{ ...publicGroup, is_member: true, rules: 'Be kind.' }],
+      userGroups: [],
+      isLoading: false,
+    });
+    renderDetail();
+    expect(screen.getByRole('tab', { name: /Posts/ })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.queryByRole('heading', { name: 'Before you join' })).toBeNull();
+    const disclosure = screen.getByText('Rules and privacy').closest('details');
+    expect(disclosure).not.toBeNull();
+    expect(disclosure?.open).toBe(false);
+    expect(disclosure?.textContent).toContain('Be kind.');
+    expect(screen.getByRole('button', { name: 'Leave group' })).toBeTruthy();
+  });
+
+  it('turns missing rules into a task for organisers only', () => {
+    hooks.groups.mockReturnValue({
+      groups: [{ ...publicGroup, is_member: true, user_role: 'admin', rules: null }],
+      userGroups: [],
+      isLoading: false,
+    });
+    renderDetail();
+    expect(screen.getByRole('link', { name: 'Ask the team to add rules' })).toHaveAttribute(
+      'href',
+      '/contact',
+    );
+    expect(screen.getByRole('button', { name: 'Manage group' })).toBeTruthy();
+  });
+
+  it('gives visitors an honest note when a group has no rules', () => {
+    renderDetail();
+    expect(screen.getByText('This group has not set any rules.')).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'Ask the team to add rules' })).toBeNull();
   });
 
   it('leads with the upcoming meetup and keeps direct join available for a public group', () => {

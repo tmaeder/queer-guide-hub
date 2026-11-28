@@ -67,6 +67,15 @@ export function useMilestoneDescriptor(slug: string | undefined): EntityDescript
           when: milestone.sources.length > 0,
           render: () => <MilestoneSources milestone={milestone} />,
         },
+        // Continuation, in one order: the immediate earlier/later step first,
+        // then the rest of this country's timeline, then the same year
+        // elsewhere. Travel suggestions stay in the sidebar ("Visit this
+        // history") as a secondary next step.
+        {
+          id: 'prev-next',
+          when: Boolean(milestone.prev || milestone.next),
+          render: () => <MilestonePrevNext milestone={milestone} />,
+        },
         {
           id: 'related',
           when: Boolean(milestone.country_id),
@@ -74,13 +83,7 @@ export function useMilestoneDescriptor(slug: string | undefined): EntityDescript
         },
         { id: 'same-year', when: true, render: () => <MilestoneSameYear milestone={milestone} /> },
         // No `tags` section — MilestoneHero renders them at spine position S4
-        // (breadcrumb → bullet → title → TAGS → action). They used to sit sixth
-        // in the body, between "Elsewhere in {year}" and prev/next.
-        {
-          id: 'prev-next',
-          when: Boolean(milestone.prev || milestone.next),
-          render: () => <MilestonePrevNext milestone={milestone} />,
-        },
+        // (breadcrumb → bullet → title → TAGS → action).
       ],
       sidebar: <MilestoneSidebar milestone={milestone} />,
       // The shell's SimilarItems rail is venue/org-typed; milestone "related"

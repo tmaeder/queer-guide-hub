@@ -18,7 +18,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useInlineSave } from '@/hooks/useInlineSave';
 import { useAdminFullEditRow } from '@/hooks/useAdminFullEditRow';
-import { getContentType, fieldGroupLabels } from '@/config/contentTypes';
+import { getContentType, getFieldGroupLabel } from '@/config/contentTypes';
 import type { FieldConfig, FieldGroup } from '@/types/cms';
 import { getEditorForFieldType } from './editors';
 import { PipelineInspector } from '@/components/admin/audit/PipelineInspector';
@@ -104,7 +104,7 @@ export function AdminFullEditSheet({
               <AccordionItem key={group} value={group}>
                 <AccordionTrigger>
                   <span className="flex items-center gap-2">
-                    {fieldGroupLabels[group] ?? group}
+                    {getFieldGroupLabel(contentType, group)}
                     <Badge variant="outline">{fields.length}</Badge>
                   </span>
                 </AccordionTrigger>

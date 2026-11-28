@@ -24,6 +24,7 @@ import {
   sourceError,
   type SourceRecord,
 } from '@/hooks/useNewsSourcesAdmin';
+import { formatFetchFrequency } from '@/lib/fetchFrequency';
 
 export function SourcePager({
   page,
@@ -279,7 +280,7 @@ export function NewsSourcesWorkspace({
                       {s.name}
                     </Button>
                     <span className="block text-xs2 text-muted-foreground">
-                      {s.source_type} · {s.feed_type} · every {s.fetch_frequency} min
+                      {s.source_type} · {s.feed_type} · {formatFetchFrequency(s.fetch_frequency)}
                     </span>
                   </div>
                 ),

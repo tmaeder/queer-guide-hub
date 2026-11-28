@@ -19,6 +19,7 @@ import { monoChartPalette, monoChartAxis } from '@/lib/chartPalette';
 import { Stat } from './Stat';
 import { AdminTextSkeleton } from '@/components/admin/primitives/AdminLoading';
 import { AdminEmpty } from '@/components/admin/primitives/AdminEmpty';
+import { Link } from 'react-router';
 
 interface SummaryRow {
   surface: string;
@@ -77,6 +78,8 @@ export function PerformancePanel({ days, vertical }: { days: string; vertical: s
       .sort((a, b) => b.clicks - a.clicks);
   }, [rows]);
 
+  const noTotals = isLoading || Boolean(error);
+
   const palette = monoChartPalette(Math.max(bySurface.length, 1));
 
   return (
@@ -89,9 +92,14 @@ export function PerformancePanel({ days, vertical }: { days: string; vertical: s
 
       {/* Top-line totals */}
       <div className="mb-8 grid grid-cols-2 gap-4 md:grid-cols-4">
-        <Stat label="Clicks" value={totals.clicks.toLocaleString()} />
-        <Stat label="Impressions" value={totals.impressions.toLocaleString()} />
-        <Stat label="CTR" value={totals.ctr == null ? '—' : `${(totals.ctr * 100).toFixed(1)}%`} />
+        {/* While loading or after an error there are no totals, only an
+            unknown — printing 0 would read as "nobody clicked". */}
+        <Stat label="Clicks" value={noTotals ? '—' : totals.clicks.toLocaleString()} />
+        <Stat label="Impressions" value={noTotals ? '—' : totals.impressions.toLocaleString()} />
+        <Stat
+          label="CTR"
+          value={noTotals || totals.ctr == null ? '—' : `${(totals.ctr * 100).toFixed(1)}%`}
+        />
         <Stat
           label="Shopping affiliate coverage"
           value={
@@ -132,8 +140,26 @@ export function PerformancePanel({ days, vertical }: { days: string; vertical: s
         <h2 className="mb-4 text-15 font-semibold">Surface × partner × vertical</h2>
         {isLoading ? (
           <AdminTextSkeleton lines={2} />
-        ) : rows.length === 0 ? (
-          <AdminEmpty variant="inline" noun="affiliate clicks in this window" />
+        ) : error ? null : rows.length === 0 ? (
+          <div data-testid="performance-empty" className="flex flex-col gap-2">
+            <AdminEmpty variant="inline" noun="affiliate clicks in this window" />
+            <p className="text-13 text-muted-foreground">Where to look next:</p>
+            <ul className="m-0 flex list-disc flex-col gap-1 pl-6 text-13">
+              <li>Widen the period or set the vertical to All verticals in the filters above.</li>
+              <li>
+                <Link to="/admin/affiliate?tab=link-health">Link health</Link> — whether outbound
+                links still resolve.
+              </li>
+              <li>
+                Shopping affiliate coverage above — how many active listings carry an affiliate link
+                at all.
+              </li>
+              <li>
+                <Link to="/admin/content/organizations?tab=partners">Partner configuration</Link> —
+                whether partners are active and have a Go key.
+              </li>
+            </ul>
+          </div>
         ) : (
           <Table variant="admin">
             <TableHeader>

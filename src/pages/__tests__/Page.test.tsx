@@ -123,3 +123,49 @@ describe('Page SEO meta', () => {
     expect(document.title).toBe('Page Not Found | Queer Guide');
   });
 });
+
+describe('Page — one public address per page', () => {
+  function renderWithTargets(path: string) {
+    return render(
+      <MemoryRouter initialEntries={[path]}>
+        <Routes>
+          <Route path="/p/:slug" element={<Page />} />
+          <Route path="/:locale/p/:slug" element={<Page />} />
+          <Route path="/privacy" element={<div>FIXED_PRIVACY</div>} />
+          <Route path="/de/terms" element={<div>FIXED_DE_TERMS</div>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+  }
+
+  it('redirects a slug with a fixed route to that route without fetching it', () => {
+    useCMSPageMock.mockReturnValue({ data: undefined, isLoading: false });
+    renderWithTargets('/p/privacy');
+    expect(screen.getByText('FIXED_PRIVACY')).toBeInTheDocument();
+    expect(useCMSPageMock).toHaveBeenCalledWith(undefined);
+  });
+
+  it('keeps the locale prefix when redirecting', () => {
+    useCMSPageMock.mockReturnValue({ data: undefined, isLoading: false });
+    renderWithTargets('/de/p/terms');
+    expect(screen.getByText('FIXED_DE_TERMS')).toBeInTheDocument();
+  });
+
+  it('labels freshness with the last update, like the fixed routes', () => {
+    useCMSPageMock.mockReturnValue({
+      data: {
+        page: {
+          title: 'About',
+          body_html: '<p>x</p>',
+          published_at: '2025-01-01T00:00:00Z',
+          updated_at: '2026-05-15T00:00:00Z',
+        },
+        notFound: false,
+      },
+      isLoading: false,
+    });
+    renderAt('about');
+    expect(screen.queryByText(/Published/)).toBeNull();
+    expect(screen.getByText(/Updated/)).toBeInTheDocument();
+  });
+});

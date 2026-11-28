@@ -9,6 +9,8 @@ export type EventLiveState =
   | { kind: 'live'; label: string }
   | { kind: 'ended'; label: string };
 
+import { calendarDaysUntil } from '@/lib/eventTiming';
+
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
@@ -33,6 +35,7 @@ export function getEventLiveState(
   startDate: string,
   endDate: string | null | undefined,
   now: number = Date.now(),
+  timezone?: string | null,
 ): EventLiveState {
   const start = Date.parse(startDate);
   if (!Number.isFinite(start)) return { kind: 'upcoming', label: '', soon: false };
@@ -43,5 +46,10 @@ export function getEventLiveState(
   if (now > effectiveEnd) return { kind: 'ended', label: 'Ended' };
 
   const gap = start - now;
-  return { kind: 'upcoming', label: `Starts in ${humanizeGap(gap)}`, soon: gap < DAY };
+  // A day or more out, count calendar days (shared with the festival page)
+  // rather than rounding the millisecond gap, which drifts by one.
+  const days = gap >= DAY ? calendarDaysUntil(startDate, now, timezone) : NaN;
+  const label =
+    days >= 1 ? `Starts in ${days} day${days === 1 ? '' : 's'}` : `Starts in ${humanizeGap(gap)}`;
+  return { kind: 'upcoming', label, soon: gap < DAY };
 }

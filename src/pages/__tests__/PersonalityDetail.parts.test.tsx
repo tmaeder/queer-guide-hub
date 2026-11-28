@@ -31,9 +31,13 @@ import {
   transformPersonality,
   calculateAge,
   getInitials,
+  PersonalityHero,
   PersonalityOverview,
   PersonalitySidebar,
 } from '../PersonalityDetail.parts';
+vi.mock('@/components/admin/AdminEditButton', () => ({ AdminEditButton: () => null }));
+vi.mock('@/components/moderation/ReportButton', () => ({ ReportButton: () => null }));
+vi.mock('@/components/share/ShareMenu', () => ({ ShareMenu: () => null }));
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const makePersonality = (overrides: Record<string, unknown> = {}): any =>
@@ -75,14 +79,26 @@ describe('PersonalityDetail.parts', () => {
     expect(screen.getByText('Biography')).toBeTruthy();
   });
 
-  it('still shows the description card when there is no bio to supersede it', () => {
+  it('does not repeat the description in the overview when there is no bio', () => {
+    // The hero summary carries the short description; a second "About" card
+    // printed it again right below.
     render(
       <MemoryRouter>
         <PersonalityOverview personality={makePersonality({ bio: null })} />
       </MemoryRouter>,
     );
-    expect(screen.getByText('About')).toBeTruthy();
-    expect(screen.getByText('Canadian actor (born 1987)')).toBeTruthy();
+    expect(screen.queryByText('About')).toBeNull();
+    expect(screen.queryByText('Canadian actor (born 1987)')).toBeNull();
+  });
+
+  it('labels the sidebar as life facts', () => {
+    render(
+      <MemoryRouter>
+        <PersonalitySidebar personality={makePersonality()} />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText('Life facts')).toBeTruthy();
+    expect(screen.queryByText('Personal Information')).toBeNull();
   });
 
   it('sidebar omits the Nationality and Profession rows (shown in the hero instead)', () => {
@@ -119,5 +135,32 @@ describe('PersonalityDetail.parts', () => {
       </MemoryRouter>,
     );
     expect(screen.getByText(/Halifax,\s*Canada/)).toBeTruthy();
+  });
+
+  it('hero summary never borrows the biography opening the Biography card repeats', () => {
+    render(
+      <MemoryRouter>
+        <PersonalityHero
+          personality={makePersonality({ description: null, is_living: null })}
+          countryId={null}
+          onProfessionClick={() => {}}
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.queryByText(/Elliot Page is a Canadian actor/)).toBeNull();
+  });
+
+  it('states the birth year once in the hero', () => {
+    render(
+      <MemoryRouter>
+        <PersonalityHero
+          personality={makePersonality({ is_living: null })}
+          countryId={null}
+          onProfessionClick={() => {}}
+        />
+      </MemoryRouter>,
+    );
+    // Once on the lifespan line; no second "Born 1987" status chip.
+    expect(screen.getAllByText('Born 1987')).toHaveLength(1);
   });
 });

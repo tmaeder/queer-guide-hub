@@ -112,6 +112,68 @@ export interface NewsDetailData {
 
 // ── Pure helpers ─────────────────────────────────────────────────────────────
 
+interface CopyKey {
+  key: string;
+  defaultValue: string;
+  values?: Record<string, string>;
+}
+
+/**
+ * The single outbound link at the end of an article or episode, and the
+ * attribution sentence it carries. The header already offers the opening
+ * "Read at …" action; this is the ONE ending continuation, so the page never
+ * prints three differently-worded links to the same report.
+ */
+export function articleEnding({
+  isPodcast,
+  truncated,
+  sourceName,
+}: {
+  isPodcast: boolean;
+  truncated: boolean;
+  sourceName: string | null | undefined;
+}): { lead: CopyKey | null; link: CopyKey; prominent: boolean } {
+  const source = sourceName || '';
+  // "Continue reading this article at <source>" already names the publisher,
+  // so a cut excerpt needs no separate "Originally published by" sentence.
+  const lead: CopyKey | null =
+    source && !(truncated && !isPodcast)
+      ? {
+          key: 'newsDetail.originallyPublishedBy',
+          defaultValue: 'Originally published by {{source}}.',
+          values: { source },
+        }
+      : null;
+  if (isPodcast) {
+    return {
+      lead,
+      link: { key: 'podcasts.originalEpisode', defaultValue: 'View the original episode' },
+      prominent: false,
+    };
+  }
+  if (truncated) {
+    return {
+      lead,
+      link: source
+        ? {
+            key: 'newsDetail.continueAtSource',
+            defaultValue: 'Continue reading this article at {{source}}',
+            values: { source },
+          }
+        : {
+            key: 'newsDetail.continueAtSourceGeneric',
+            defaultValue: 'Continue reading at the source',
+          },
+      prominent: true,
+    };
+  }
+  return {
+    lead,
+    link: { key: 'newsDetail.viewOriginal', defaultValue: 'View the original report' },
+    prominent: false,
+  };
+}
+
 /** First sentence of an excerpt, capped at 180 chars — the magazine "dek". */
 export function extractDek(excerpt: string): string {
   if (!excerpt) return '';
@@ -451,15 +513,19 @@ export function SourceCard({
   sourceUrl,
   sourceId,
   lastVerifiedAt,
+  isPodcast = false,
 }: {
   sourceName: string;
   sourceUrl: string;
   /** The feed id; links "More from" to the archive's structured source filter. */
   sourceId?: string | null;
   lastVerifiedAt?: string | null;
+  /** An episode page: count episodes, and send "More from" to the show page. */
+  isPodcast?: boolean;
 }) {
   const { t } = useTranslation();
   const { data: profile } = useNewsSourceProfile(sourceName);
+  const showSlug = profile?.podcastShowSlug ?? null;
   if (!sourceName && !sourceUrl) return null;
 
   // The publisher's own site: the stored homepage, else the article's origin.
@@ -484,7 +550,9 @@ export function SourceCard({
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-13 font-bold uppercase tracking-label text-muted-foreground">
           <Newspaper size={14} aria-hidden="true" />
-          {t('newsDetail.aboutSource', 'About the source')}
+          {isPodcast
+            ? t('newsDetail.aboutShow', 'About the show')
+            : t('newsDetail.aboutSource', 'About the source')}
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
@@ -518,9 +586,13 @@ export function SourceCard({
           {!!profile?.articleCount && (
             <li className="flex items-center gap-2">
               <FileText size={14} aria-hidden="true" />
-              {t('newsDetail.sourceArticles', '{{count}} articles on Queer Guide', {
-                count: profile.articleCount,
-              })}
+              {isPodcast
+                ? t('newsDetail.sourceEpisodes', '{{count}} episodes on Queer Guide', {
+                    count: profile.articleCount,
+                  })
+                : t('newsDetail.sourceArticles', '{{count}} articles on Queer Guide', {
+                    count: profile.articleCount,
+                  })}
             </li>
           )}
           {lastVerifiedAt && (
@@ -539,7 +611,7 @@ export function SourceCard({
               href={site}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center gap-2 rounded-element bg-foreground px-4 text-13 font-bold text-background no-underline hover:opacity-90"
+              className="inline-flex min-h-11 items-center gap-2 rounded-element bg-muted px-4 text-13 font-bold text-foreground no-underline hover:bg-foreground hover:text-background"
             >
               <Globe size={16} aria-hidden="true" />
               {t('newsDetail.visitSource', 'Visit {{source}}', {
@@ -550,9 +622,11 @@ export function SourceCard({
           {sourceName && (
             <LocalizedLink
               to={
-                sourceId
-                  ? `/news/all?source=${encodeURIComponent(sourceId)}`
-                  : `/news/all?q=${encodeURIComponent(sourceName)}`
+                showSlug
+                  ? `/podcasts/${showSlug}`
+                  : sourceId
+                    ? `/news/all?source=${encodeURIComponent(sourceId)}`
+                    : `/news/all?q=${encodeURIComponent(sourceName)}`
               }
               className="inline-flex min-h-11 items-center gap-2 rounded-element bg-muted px-4 text-13 font-bold text-foreground no-underline hover:bg-foreground hover:text-background"
             >

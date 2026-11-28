@@ -268,9 +268,22 @@ export function getFieldsByGroup(contentTypeId: string, group?: FieldGroup): Fie
 export function getFieldGroups(contentTypeId: string): FieldGroup[] {
   const config = getContentType(contentTypeId);
   if (!config) return [];
-  if (config.fieldGroupOrder) return config.fieldGroupOrder;
-  const groups = new Set(config.fields.filter((f) => !f.hidden).map((f) => f.group));
+  const visible = config.fields.filter((f) => !f.hidden);
+  const panelGroups = new Set(
+    (config.extraPanels ?? []).map((p) => p.group).filter((g): g is FieldGroup => Boolean(g)),
+  );
+  // A tab with no fields and no panel is a destination with nothing in it
+  // ("External Data 0") — never offer one.
+  const hasContent = (g: FieldGroup) => panelGroups.has(g) || visible.some((f) => f.group === g);
+  if (config.fieldGroupOrder) return config.fieldGroupOrder.filter(hasContent);
+  const groups = new Set(visible.map((f) => f.group));
+  for (const g of panelGroups) groups.add(g);
   return Array.from(groups);
+}
+
+/** The tab name for a group, honouring the type's own task names. */
+export function getFieldGroupLabel(contentTypeId: string, group: FieldGroup): string {
+  return getContentType(contentTypeId)?.fieldGroupLabels?.[group] ?? fieldGroupLabels[group] ?? group;
 }
 
 /** Field group labels */

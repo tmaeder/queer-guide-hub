@@ -7,7 +7,7 @@ import { GuideQuestPanel } from '@/components/admin/guides/GuideQuestPanel';
 
 /**
  * Unified Guides content type — one family for editorial guides (tiered
- * picks), curated lists (/places rails) and community quests. Relational
+ * picks), short lists (/places rails) and community quests. Relational
  * structure (picks, sections, quest participation) lives in extraPanels;
  * quest lifecycle is derived from the publish window (starts_at/ends_at),
  * not a status value.
@@ -35,7 +35,13 @@ export const guideFields: FieldConfig[] = [
     listColumn: true,
     maxLength: 255,
   },
-  { name: 'slug', label: 'Slug', type: 'text', group: 'basic' },
+  {
+    name: 'slug',
+    label: 'Web address',
+    type: 'text',
+    group: 'basic',
+    helpText: 'The end of the page address, e.g. berlin-saunas for /guides/berlin-saunas.',
+  },
   {
     name: 'format',
     label: 'Format',
@@ -45,18 +51,18 @@ export const guideFields: FieldConfig[] = [
     filterable: true,
     listColumn: true,
     options: [
-      { value: 'guide', label: 'Guide (tiered picks)' },
-      { value: 'list', label: 'List (curated rail)' },
-      { value: 'quest', label: 'Quest (community challenge)' },
+      { value: 'guide', label: 'Guide: ranked recommendations with reasons' },
+      { value: 'list', label: 'List: a short selection of places or things' },
+      { value: 'quest', label: 'Quest: a community challenge with a time window' },
     ],
   },
   {
     name: 'dek',
-    label: 'Dek',
+    label: 'Promise',
     type: 'textarea',
     group: 'basic',
     colSpan: 2,
-    helpText: 'One-line editorial pull under the title.',
+    helpText: 'One line under the title saying who this is for and what they get.',
   },
   {
     name: 'category',
@@ -64,17 +70,18 @@ export const guideFields: FieldConfig[] = [
     type: 'text',
     group: 'basic',
     filterable: true,
-    helpText: 'Free slug: bar, pride, underwear… For quests this was the theme.',
+    helpText:
+      'A short topic word readers see above the title, e.g. bar, pride or underwear. For a quest, its theme.',
   },
   {
     name: 'primary_entity_type',
-    label: 'Primary entity type',
+    label: 'What the picks are',
     type: 'select',
     group: 'basic',
     filterable: true,
     options: ENTITY_TYPE_OPTIONS,
     helpText:
-      'What the picks are about. Drives the review cadence (events: 45d) and hub filters. Leave empty for mixed guides.',
+      'Used to file the guide on the guides page. Event guides are flagged for a re-check sooner because dates go stale. Leave empty when the picks are mixed.',
   },
   // Details
   {
@@ -83,28 +90,30 @@ export const guideFields: FieldConfig[] = [
     type: 'textarea',
     group: 'details',
     colSpan: 2,
-    helpText: 'Markdown paragraphs. For quests this is the brief.',
+    helpText:
+      'The opening text. Separate paragraphs with a blank line. For a quest, the challenge brief. Mention each limitation once, where it changes what a reader should do.',
   },
   {
     name: 'starts_at',
-    label: 'Window start',
+    label: 'Runs from',
     type: 'date',
     group: 'details',
     helpText:
-      'Quest window / list display window. Quest lifecycle (scheduled → live → completed) is derived from this window.',
+      'For a quest or a time-limited list. A quest shows as scheduled before this date, live until the end date, then completed.',
   },
-  { name: 'ends_at', label: 'Window end', type: 'date', group: 'details' },
+  { name: 'ends_at', label: 'Runs until', type: 'date', group: 'details' },
   { name: 'audience_tags', label: 'Audience tags', type: 'unified_tag', group: 'details' },
   {
     name: 'city_id',
-    label: 'City ID',
+    label: 'City',
     type: 'text',
     group: 'details',
-    helpText: 'Optional city UUID for city-scoped guides (drives safety gating + city rails).',
+    helpText:
+      "Only for a guide about one city: paste that city's ID from its admin page. The guide then appears on the city page, and needs sign-in when the city's country criminalises queer people.",
   },
   {
     name: 'selection_method',
-    label: 'Selection method',
+    label: 'How we selected these',
     type: 'textarea',
     group: 'details',
     colSpan: 2,
@@ -138,7 +147,7 @@ export const guideFields: FieldConfig[] = [
   { name: 'is_featured', label: 'Featured', type: 'boolean', group: 'settings', filterable: true },
   {
     name: 'reading_time_min',
-    label: 'Reading time (min)',
+    label: 'Reading time (minutes)',
     type: 'number',
     group: 'settings',
     min: 1,
@@ -155,14 +164,28 @@ export const guideFields: FieldConfig[] = [
   },
   {
     name: 'safety_gated',
-    label: 'Safety gated',
+    label: 'Sign-in required',
     type: 'boolean',
     group: 'external',
     readOnly: true,
-    helpText: 'Derived from the city’s country legal status — recomputed automatically.',
+    helpText:
+      'Set automatically when the guide’s city is in a country that criminalises queer people. Only signed-in readers can open it.',
   },
-  { name: 'review_due_at', label: 'Review due', type: 'date', group: 'external', readOnly: true },
-  { name: 'published_at', label: 'Published at', type: 'date', group: 'external', readOnly: true },
+  {
+    name: 'review_due_at',
+    label: 'Re-check due',
+    type: 'date',
+    group: 'external',
+    readOnly: true,
+    helpText: 'When the picks should next be checked. Set automatically.',
+  },
+  {
+    name: 'published_at',
+    label: 'First published',
+    type: 'date',
+    group: 'external',
+    readOnly: true,
+  },
 ];
 
 export const guideContentType: ContentTypeConfig = {
@@ -182,7 +205,17 @@ export const guideContentType: ContentTypeConfig = {
     audience_tags: [],
     is_featured: false,
   },
-  fieldGroupOrder: ['basic', 'details', 'media', 'settings', 'external'],
+  // Picks are the guide's main composition task, so they get a tab of their
+  // own next to the writing rather than an accordion below the form.
+  fieldGroupOrder: ['basic', 'details', 'relationships', 'media', 'settings', 'external'],
+  fieldGroupLabels: {
+    basic: 'Title & promise',
+    details: 'Writing',
+    relationships: 'Picks',
+    media: 'Image',
+    settings: 'Publishing',
+    external: 'Automatic',
+  },
   translatableFields: ['title', 'dek', 'intro_md'],
   aiAssist: {
     ops: ['quality_review', 'summarize'],
@@ -193,12 +226,16 @@ export const guideContentType: ContentTypeConfig = {
     {
       id: 'picks',
       label: 'Picks',
+      group: 'relationships',
+      description: 'The places, events or things this guide recommends, in reading order.',
       render: (contentId, onChanged) =>
         createElement(GuidePicksPanel, { guideId: contentId, onChanged }),
     },
     {
       id: 'sections',
       label: 'Sections',
+      group: 'details',
+      description: 'Extra passages and callout boxes shown after the introduction.',
       render: (contentId, onChanged) =>
         createElement(GuideSectionsPanel, { guideId: contentId, onChanged }),
     },

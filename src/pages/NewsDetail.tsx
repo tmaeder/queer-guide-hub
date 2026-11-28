@@ -42,6 +42,7 @@ import { ReadingProgressBar } from '@/components/news/editorial/ReadingProgressB
 import { useAdminEditMode } from '@/hooks/useAdminEditMode';
 import { EditorsPickToggle } from '@/components/admin/news/EditorsPickToggle';
 import { AdminEditButton } from '@/components/admin/AdminEditButton';
+import { useNewsSourceProfile } from '@/hooks/useNewsSourceProfile';
 
 import {
   loadNewsDetail,
@@ -56,6 +57,7 @@ import {
   LocationCard,
   SourceCard,
   RelatedNewsRail,
+  articleEnding,
   type NewsDetailData,
   type NewsArticleFull,
 } from './NewsDetail.parts';
@@ -85,6 +87,10 @@ export default function NewsDetail() {
   const loading = !slug || loaded?.slug !== slug;
   const data = loaded && loaded.slug === slug ? loaded.data : null;
   const article = data?.article ?? null;
+  // Shared (cached) with the SourceCard: an episode's show page, if it has one.
+  const { data: sourceProfile } = useNewsSourceProfile(
+    article?.media_type === 'podcast' ? data?.sourceName : null,
+  );
 
   // Patch a single article field in place after an inline admin edit.
   const patchArticle = (patch: Partial<NewsArticleFull>) =>
@@ -310,35 +316,26 @@ export default function NewsDetail() {
   const readMins = isPodcast ? null : estimateReadingTime(article.content, article.excerpt);
   const fresh = isFreshArticle(article.published_at);
   const categoryLabel = hasCategory ? getCategoryLabel(articleCategory) : null;
+  const showSlug = sourceProfile?.podcastShowSlug ?? null;
+  const ending = articleEnding({ isPodcast, truncated: bodyTruncated, sourceName });
 
   return (
     <PageContainer>
       <ReadingProgressBar />
 
-      {/* Hero image. No placeholder: when the image is missing or fails, the
-          slot (and its caption) disappears so the headline leads the page. */}
-      <figure className="group mb-6 not-has-[img]:hidden">
-        <Image
-          src={heroSrc}
-          alt={cleanTitle(article.title)}
-          heightPx={isMobile ? 220 : 360}
-          imageRole="hero"
-          rounded="container"
-          priority
-          collapseWhenMissing
-          fallbackEntityType="news"
-          fallbackKey={article.id}
-        />
-        {article.image_attribution && (
-          <figcaption className="mt-2 text-2xs text-muted-foreground">
-            {article.image_attribution}
-          </figcaption>
-        )}
-      </figure>
-
       {/* Editorial header */}
       <header className="mb-6 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
         <div className="min-w-0 flex-1">
+          {isPodcast && showSlug && sourceName && (
+            <LocalizedLink
+              to={`/podcasts/${showSlug}`}
+              className="mb-4 inline-flex min-h-11 items-center gap-1.5 text-13 font-medium text-foreground"
+            >
+              <ArrowLeft size={14} aria-hidden="true" />
+              {t('newsDetail.backToShow', 'Back to {{show}}', { show: sourceName })}
+            </LocalizedLink>
+          )}
+
           {/* Eyebrow: category · source · fresh · credibility */}
           <div className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-2">
             {categoryLabel && <Eyebrow>{categoryLabel}</Eyebrow>}
@@ -430,6 +427,21 @@ export default function NewsDetail() {
               </span>
             )}
           </div>
+
+          {/* Podcast episode: listening comes before any action that leaves. */}
+          {isPodcast && article.audio_url && (
+            <div className="mt-6 max-w-[68ch]">
+              <PodcastPlayer
+                articleId={article.id}
+                audioUrl={article.audio_url}
+                title={cleanTitle(article.title)}
+                durationSeconds={article.duration_seconds}
+                showName={sourceName ?? null}
+                artwork={article.image_url ?? null}
+                href={slug ? `/news/${slug}` : null}
+              />
+            </div>
+          )}
         </div>
 
         {/* Action row — the shared single action bar: one primary verb (the
@@ -444,18 +456,20 @@ export default function NewsDetail() {
           )}
           <DetailActionBar
             primary={
-              <Button asChild>
-                <a href={article.url} target="_blank" rel="noopener noreferrer">
-                  <ExternalLink size={16} aria-hidden="true" />
-                  {isPodcast
-                    ? t('podcasts.originalEpisode', 'View the original episode')
-                    : sourceName
+              /* An episode's primary verb is the player above; its original
+                 page is offered once, in the attribution at the end. */
+              isPodcast ? undefined : (
+                <Button asChild>
+                  <a href={article.url} target="_blank" rel="noopener noreferrer">
+                    <ExternalLink size={16} aria-hidden="true" />
+                    {sourceName
                       ? t('newsDetail.readAtNamedSource', 'Read at {{source}}', {
                           source: sourceName,
                         })
                       : t('newsDetail.readAtSource', 'Read at source')}
-                </a>
-              </Button>
+                  </a>
+                </Button>
+              )
             }
             save={<FavoriteButton itemId={article.id} type="news" size="tap" />}
             share={
@@ -499,6 +513,28 @@ export default function NewsDetail() {
           />
         </div>
       </header>
+
+      {/* Hero image, AFTER the headline: a reader scans headline, byline and
+          source first. No placeholder: when the image is missing or fails, the
+          slot (and its caption) disappears. */}
+      <figure className="group mb-6 not-has-[img]:hidden">
+        <Image
+          src={heroSrc}
+          alt={cleanTitle(article.title)}
+          heightPx={isMobile ? 220 : 360}
+          imageRole="hero"
+          rounded="container"
+          priority
+          collapseWhenMissing
+          fallbackEntityType="news"
+          fallbackKey={article.id}
+        />
+        {article.image_attribution && (
+          <figcaption className="mt-2 text-2xs text-muted-foreground">
+            {article.image_attribution}
+          </figcaption>
+        )}
+      </figure>
 
       <IntegrityNotice flags={article.integrity_flags} />
 
@@ -550,21 +586,6 @@ export default function NewsDetail() {
                 )}
               </Editable>
             </aside>
-          )}
-
-          {/* Podcast episode */}
-          {article.media_type === 'podcast' && article.audio_url && (
-            <div className="max-w-[68ch]">
-              <PodcastPlayer
-                articleId={article.id}
-                audioUrl={article.audio_url}
-                title={cleanTitle(article.title)}
-                durationSeconds={article.duration_seconds}
-                showName={sourceName ?? null}
-                artwork={article.image_url ?? null}
-                href={slug ? `/news/${slug}` : null}
-              />
-            </div>
           )}
 
           {/* Body */}
@@ -626,35 +647,28 @@ export default function NewsDetail() {
               </Editable>
             )}
 
-            {/* We bound the body to an excerpt, so the rest of the story is only
-                available at the publisher. Make that the prominent next step. */}
-            {!isPodcast && bodyTruncated && (
-              <p className="mt-6 text-body-lg">
-                <a href={article.url} target="_blank" rel="noopener noreferrer">
-                  {sourceName
-                    ? t(
-                        'newsDetail.continueAtSource',
-                        'Continue reading this article at {{source}}',
-                        { source: sourceName },
-                      )
-                    : t('newsDetail.continueAtSourceGeneric', 'Continue reading at the source')}
-                </a>
-              </p>
-            )}
-
-            {/* Quiet source attribution — one outbound link, no second button. */}
-            <p className="mt-8 pt-6 text-sm text-muted-foreground">
-              {sourceName
-                ? t('newsDetail.originallyPublishedBy', 'Originally published by {{source}}.', {
-                    source: sourceName,
-                  }) + ' '
-                : ''}
+            {/* ONE ending continuation, carrying the attribution. We bound the
+                body to an excerpt, so when it is cut this is the prominent next
+                step; otherwise it is a quiet credit. */}
+            <p
+              className={
+                ending.prominent ? 'mt-6 text-body-lg' : 'mt-8 text-sm text-muted-foreground'
+              }
+            >
+              {ending.lead && (
+                <>
+                  {t(ending.lead.key, {
+                    defaultValue: ending.lead.defaultValue,
+                    ...(ending.lead.values ?? {}),
+                  })}{' '}
+                </>
+              )}
               <a href={article.url} target="_blank" rel="noopener noreferrer">
-                {isPodcast
-                  ? t('podcasts.originalEpisode', 'View the original episode')
-                  : t('newsDetail.viewOriginal', 'View the original report')}
+                {t(ending.link.key, {
+                  defaultValue: ending.link.defaultValue,
+                  ...(ending.link.values ?? {}),
+                })}
               </a>
-              .
             </p>
           </article>
         </div>
@@ -674,6 +688,7 @@ export default function NewsDetail() {
             sourceUrl={sourceUrl}
             sourceId={article.source_id}
             lastVerifiedAt={article.last_verified_at}
+            isPodcast={isPodcast}
           />
         </div>
       </div>
