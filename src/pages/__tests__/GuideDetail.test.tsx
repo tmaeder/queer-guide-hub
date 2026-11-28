@@ -14,6 +14,13 @@ vi.mock('@/hooks/useGuides', async (orig) => {
 vi.mock('@/hooks/useGuideReadTracker', () => ({ useGuideReadTracker: () => {} }));
 vi.mock('@/hooks/useLocalizedNavigate', () => ({ useLocalizedNavigate: () => vi.fn() }));
 vi.mock('@/components/share/ShareMenu', () => ({ ShareMenu: () => null }));
+vi.mock('@/components/guides/QuestModule', () => ({
+  QuestModule: () => <section data-testid="quest-module" />,
+}));
+vi.mock('@/components/guides/GuidePickBlock', () => ({
+  GuidePickBlock: ({ index }: { index: number }) => <div id={`pick-${index + 1}`} />,
+  GuideComparisonTable: () => null,
+}));
 vi.mock('@/components/admin/AdminEditButton', () => ({
   AdminEditButton: (p: { contentType: string; contentId: string; exportable?: boolean }) => (
     <span
@@ -135,5 +142,79 @@ describe('GuideDetail — resolved recommendations', () => {
       'Recommendations are being reviewed',
     );
     expect(screen.queryByText(/4 picks/)).toBeNull();
+  });
+});
+
+function guideData(overrides: Record<string, unknown>, pickCount: number) {
+  return {
+    data: {
+      guide: {
+        id: 'g3',
+        title: 'Long guide',
+        slug: 'long',
+        format: 'guide',
+        status: 'published',
+        meta: {},
+        audience_tags: [],
+        category: null,
+        intro_md: 'Intro paragraph text.',
+        updated_at: '2026-10-30T00:00:00Z',
+        last_verified_at: null,
+        ...overrides,
+      },
+      picks: Array.from({ length: pickCount }, (_, i) => ({
+        id: `p${i}`,
+        entity: { name: `Place ${i + 1}`, href: `/venue/p${i}` },
+      })),
+      sections: [],
+    },
+    isLoading: false,
+    error: null,
+  };
+}
+
+function precedes(a: Element, b: Element) {
+  return Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+}
+
+describe('GuideDetail — orientation', () => {
+  it('puts the contents index of a long guide before the introduction', async () => {
+    useGuideMock.mockReturnValue(guideData({}, 5));
+    renderAt('long');
+    const nav = await screen.findByRole('navigation', { name: 'Contents' });
+    expect(nav.querySelectorAll('a[href^="#pick-"]')).toHaveLength(5);
+    expect(precedes(nav, screen.getByText('Intro paragraph text.'))).toBe(true);
+  });
+
+  it('gives a short guide no contents chrome', async () => {
+    useGuideMock.mockReturnValue(guideData({}, 1));
+    renderAt('long');
+    await screen.findByText('Intro paragraph text.');
+    expect(screen.queryByRole('navigation', { name: 'Contents' })).toBeNull();
+    expect(screen.getByRole('link', { name: /see the picks/i })).toHaveAttribute(
+      'href',
+      '#guide-picks',
+    );
+  });
+
+  it('leads a quest with the challenge module before the introduction', async () => {
+    useGuideMock.mockReturnValue(guideData({ format: 'quest' }, 0));
+    renderAt('long');
+    const quest = await screen.findByTestId('quest-module');
+    expect(precedes(quest, screen.getByText('Intro paragraph text.'))).toBe(true);
+  });
+
+  it('states the update date once when no source check is recorded', async () => {
+    useGuideMock.mockReturnValue(guideData({}, 1));
+    renderAt('long');
+    await screen.findByText(/Updated/);
+    expect(screen.queryByText(/Last updated/)).toBeNull();
+  });
+
+  it('keeps the update date in the footer when the header shows the source check', async () => {
+    useGuideMock.mockReturnValue(guideData({ last_verified_at: '2026-10-01T00:00:00Z' }, 1));
+    renderAt('long');
+    expect(await screen.findByText(/Sources checked/)).toBeInTheDocument();
+    expect(screen.getByText(/Last updated/)).toBeInTheDocument();
   });
 });
