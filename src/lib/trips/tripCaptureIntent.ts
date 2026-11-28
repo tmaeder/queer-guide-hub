@@ -20,6 +20,10 @@ export interface TripEntityRef {
   country_id?: string | null;
   address?: string | null;
   category?: string | null;
+  /** Optional context for "does this fit the active trip?" — never stored on the trip. */
+  start_date?: string | null;
+  end_date?: string | null;
+  place_label?: string | null;
 }
 
 export type TripCaptureIntent =

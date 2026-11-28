@@ -5,7 +5,6 @@ import { format } from 'date-fns';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { NotFoundMeta } from '@/components/seo/NotFoundMeta';
-import { EventProgramme } from '@/components/events/EventProgramme';
 import { FestivalCard } from '@/components/festivals/FestivalCard';
 import { useFestivalTypeLabel } from '@/components/festivals/useFestivalTypeLabel';
 import { ArrowRight, CalendarPlus, ExternalLink, Globe, Ticket } from '@/components/icons';
@@ -35,6 +34,7 @@ import {
   festivalTypeKey,
 } from '@/lib/festivals';
 import { buildProgrammeIcs, downloadIcs } from '@/utils/prideIcs';
+import { sameLink } from '@/lib/eventPractical';
 
 /**
  * /festivals/:slug — a festival brand ("Folsom Europe") and its editions.
@@ -165,13 +165,22 @@ export default function FestivalDetail() {
   const image = next ? resolveEntityImage('event', next).url : null;
   const days = next ? festivalLengthDays(next) : 0;
   const tickets = httpUrl(next?.ticket_url);
-  const website = httpUrl(festival.website) ?? httpUrl(next?.website);
+  const websiteUrl = httpUrl(festival.website) ?? httpUrl(next?.website);
+  // Tickets and Website to the same homepage are one action, not two.
+  const website = tickets && sameLink(websiteUrl, tickets) ? null : websiteUrl;
   const children = programme?.children ?? [];
+  // The series page explains the festival; the edition's own page owns that
+  // year's full story and programme. Prefer the brand's description; when there
+  // is none, show only the edition description's first paragraph and link on.
   // A description that only restates the name says nothing.
-  const about =
+  const editionAbout =
     next?.description && next.description.trim().toLowerCase() !== next.title.trim().toLowerCase()
       ? next.description.trim()
-      : festival.description;
+      : null;
+  const brandAbout = festival.description?.trim() || null;
+  const editionLead = editionAbout?.split(/\n\s*\n/)[0]?.trim() ?? null;
+  const about = brandAbout ?? editionLead;
+  const aboutContinues = !brandAbout && !!editionAbout && editionLead !== editionAbout;
 
   const lead = next ? (
     <>
@@ -288,6 +297,15 @@ export default function FestivalDetail() {
               <p className="max-w-reading whitespace-pre-line text-body-lg leading-relaxed">
                 {about}
               </p>
+              {aboutContinues && next && (
+                <p className="mt-2 text-13">
+                  <LocalizedLink to={`/events/${next.slug}`} className="font-bold text-foreground">
+                    {t('festivals.detail.readOn', 'Read more on the {{year}} edition page', {
+                      year: next.start_date.slice(0, 4),
+                    })}
+                  </LocalizedLink>
+                </p>
+              )}
             </SingleSection>
           )}
 
@@ -303,7 +321,14 @@ export default function FestivalDetail() {
                   ` · ${t('festivals.editionEvents', { count: children.length })}`}
               </p>
               {children.length > 0 ? (
-                <EventProgramme entries={children} />
+                // The edition page lists the full programme; repeating it here
+                // made the two pages the same page. Summary + one way through.
+                <Button asChild variant="outline" size="sm">
+                  <LocalizedLink to={`/events/${next.slug}#programme`}>
+                    {t('festivals.detail.seeProgramme', 'See the full programme')}
+                    <ArrowRight size={16} aria-hidden />
+                  </LocalizedLink>
+                </Button>
               ) : (
                 <div className="rounded-container bg-muted p-6">
                   <p className="font-bold">

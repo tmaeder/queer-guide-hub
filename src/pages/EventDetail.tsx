@@ -323,6 +323,7 @@ export default function EventDetail() {
       siblings.length > 0 ? (
         <EventProgramme
           entries={siblings}
+          timeZone={event?.timezone}
           calendar={
             programme?.umbrella
               ? {
@@ -556,7 +557,17 @@ export default function EventDetail() {
               correctHref="/contact"
             />
             <ErrorBoundary section="event-more-events" fallback={null}>
-              <EventMoreEvents eventId={event.id} city={cityName} limit={3} compact />
+              <EventMoreEvents
+                eventId={event.id}
+                city={cityName}
+                limit={3}
+                compact
+                current={{
+                  title: event.title,
+                  start_date: event.start_date,
+                  timezone: event.timezone,
+                }}
+              />
             </ErrorBoundary>
             <ErrorBoundary section="event-on-bluesky" fallback={null}>
               <OnBluesky
