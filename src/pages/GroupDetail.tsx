@@ -18,7 +18,6 @@ import {
   Calendar,
   MessageSquare,
   Folder,
-  Scale,
 } from '@/components/icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { useGroups } from '@/hooks/useGroups';
@@ -108,7 +107,9 @@ export default function GroupDetail() {
   // Notifications link here with ?post=<id>: open Posts and scroll to that post.
   const [searchParams] = useSearchParams();
   const linkedPostId = searchParams.get('post');
-  const [activeTab, setActiveTab] = useState(linkedPostId ? 'posts' : 'about');
+  // null until the visitor picks a tab: members then land on activity (Posts),
+  // everyone else on Members. Membership loads async, so it is derived below.
+  const [activeTab, setActiveTab] = useState<string | null>(linkedPostId ? 'posts' : null);
   const [openedAt] = useState(Date.now);
   const linkedPostLoaded = !!linkedPostId && posts.some((post) => post.id === linkedPostId);
   useEffect(() => {
@@ -238,7 +239,7 @@ export default function GroupDetail() {
                     {group.name}
                   </Editable>
                 </h1>
-                <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
                   <span className="inline-flex items-center gap-1">
                     {group.is_private ? (
                       <Lock size={14} aria-hidden="true" />
@@ -257,7 +258,26 @@ export default function GroupDetail() {
                     })}
                   </span>
                   {group.city && <span>{group.city}</span>}
-                </p>
+                  {role && <Badge variant="secondary">{role}</Badge>}
+                  <span>
+                    {t('pages.groupDetail.opening.created', 'Created {{date}}', {
+                      date: new Date(group.created_at).toLocaleDateString(),
+                    })}
+                  </span>
+                </div>
+                {group.tags && group.tags.length > 0 && (
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {group.tags.map((tag) => (
+                      <LocalizedLink
+                        key={tag}
+                        to={`/tags/${encodeURIComponent(tag)}`}
+                        className={badgeVariants({ variant: 'outline' })}
+                      >
+                        {tag}
+                      </LocalizedLink>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
 
@@ -280,6 +300,8 @@ export default function GroupDetail() {
             </Editable>
 
             <GroupAboutPanel
+              isMember={Boolean(group.is_member)}
+              canManage={canManage}
               isPrivate={group.is_private}
               rules={group.rules}
               lastActivityAt={group.last_activity_at}
@@ -319,6 +341,18 @@ export default function GroupDetail() {
                     </Button>
                   )}
                   <InviteFriendsDialog groupId={group.id} />
+                  {canManage && (
+                    <Button variant="soft" onClick={() => openSection('members')}>
+                      <Settings size={16} aria-hidden="true" />
+                      {t('pages.groupDetail.opening.manage', 'Manage group')}
+                    </Button>
+                  )}
+                  <Button onClick={() => leaveGroup(group.id)} disabled={isLeaving} variant="soft">
+                    <UserMinus size={16} aria-hidden="true" />
+                    {isLeaving
+                      ? t('pages.groupDetail.opening.leaving', 'Leaving…')
+                      : t('pages.groupDetail.opening.leave', 'Leave group')}
+                  </Button>
                 </>
               ) : group.is_private ? (
                 <Button
@@ -340,6 +374,14 @@ export default function GroupDetail() {
                     : t('pages.groupDetail.opening.join', 'Join group')}
                 </Button>
               )}
+              <AdminEditButton
+                contentType="community_groups"
+                contentId={group.id}
+                contentName={group.name}
+                currentData={group as unknown as Record<string, unknown>}
+                size="default"
+                exportable
+              />
             </div>
           </div>
 
@@ -392,7 +434,7 @@ export default function GroupDetail() {
           <Tabs
             id="group-detail-sections"
             tabIndex={-1}
-            value={activeTab}
+            value={activeTab ?? (group.is_member ? 'posts' : 'members')}
             onValueChange={setActiveTab}
             className="min-w-0 scroll-mt-28"
           >
@@ -400,10 +442,6 @@ export default function GroupDetail() {
               aria-label={t('pages.groupDetail.sections', 'Group sections')}
               className="w-full"
             >
-              <TabsTrigger value="about" className="gap-2">
-                <Scale size={16} aria-hidden="true" />
-                {t('pages.groupDetail.aboutTab', 'About')}
-              </TabsTrigger>
               <TabsTrigger value="members" className="gap-2">
                 <Users size={16} aria-hidden="true" />
                 {t('pages.groupDetail.members', 'Members')}
@@ -437,54 +475,6 @@ export default function GroupDetail() {
                 </TabsTrigger>
               )}
             </TabsList>
-
-            <TabsContent
-              value="about"
-              style={{ flexDirection: 'column', gap: '24px' }}
-              className="flex"
-            >
-              <div className="flex flex-wrap items-center gap-2">
-                {group.tags?.map((tag) => (
-                  <LocalizedLink
-                    key={tag}
-                    to={`/tags/${encodeURIComponent(tag)}`}
-                    className={badgeVariants({ variant: 'outline' })}
-                  >
-                    {tag}
-                  </LocalizedLink>
-                ))}
-                {role && <Badge variant="secondary">{role}</Badge>}
-                <span className="text-sm text-muted-foreground">
-                  {t('pages.groupDetail.opening.created', 'Created {{date}}', {
-                    date: new Date(group.created_at).toLocaleDateString(),
-                  })}
-                </span>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                {group.is_member && (
-                  <Button onClick={() => leaveGroup(group.id)} disabled={isLeaving} variant="soft">
-                    <UserMinus size={16} aria-hidden="true" />
-                    {isLeaving
-                      ? t('pages.groupDetail.opening.leaving', 'Leaving…')
-                      : t('pages.groupDetail.opening.leave', 'Leave group')}
-                  </Button>
-                )}
-                {canManage && (
-                  <Button variant="soft" onClick={() => openSection('members')}>
-                    <Settings size={16} aria-hidden="true" />
-                    {t('pages.groupDetail.opening.manage', 'Manage group')}
-                  </Button>
-                )}
-                <AdminEditButton
-                  contentType="community_groups"
-                  contentId={group.id}
-                  contentName={group.name}
-                  currentData={group as unknown as Record<string, unknown>}
-                  size="default"
-                  exportable
-                />
-              </div>
-            </TabsContent>
 
             <TabsContent
               value="members"

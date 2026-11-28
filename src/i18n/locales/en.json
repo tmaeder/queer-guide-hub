@@ -3437,7 +3437,11 @@
         "privateVisibility": "Only the organisers can see who is a member. Posts, meetups and chat are for members.",
         "publicVisibility": "Anyone can see that you are a member. Posts and chat are for members.",
         "rules": "Group rules",
-        "noRules": "This group has not set any rules."
+        "noRules": "This group has not set any rules.",
+        "noRulesOrganiser": "No rules yet. Rules tell people what to expect before they join.",
+        "addRules": "Ask the team to add rules",
+        "memberTitle": "Rules and privacy",
+        "visibilityMember": "Who can see what"
       },
       "opening": {
         "allGroups": "All groups",
