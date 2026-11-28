@@ -207,7 +207,11 @@ export function CategoryTreeRail({
                     <span
                       className={cn(
                         'shrink-0 tabular-nums',
-                        isActive ? 'text-background/70' : 'text-muted-foreground',
+                        // The hover ground is surface-container, where muted text drops to
+                        // 3.3:1; follow the label to full ink like the row does.
+                        isActive
+                          ? 'text-background/70'
+                          : 'text-muted-foreground group-hover:text-foreground',
                       )}
                     >
                       {counts?.[p.name] ?? (p.total_tag_count || p.tag_count)}
@@ -274,7 +278,9 @@ export function CategoryTreeRail({
                             <span
                               className={cn(
                                 'shrink-0 tabular-nums',
-                                childActive ? 'text-background/70' : 'text-muted-foreground',
+                                childActive
+                                  ? 'text-background/70'
+                                  : 'text-muted-foreground group-hover:text-foreground',
                               )}
                             >
                               {counts?.[child.name] ?? child.tag_count}

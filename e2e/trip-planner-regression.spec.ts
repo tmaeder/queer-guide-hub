@@ -25,8 +25,11 @@ async function saveOffline(page: Page, tripId: string, accountId: string) {
       timeout: 30_000,
     })
     .toBe(true);
-  await page.getByRole('button', { name: 'Trip actions' }).click();
-  await page.getByRole('menuitem', { name: 'Save trip for offline use' }).click();
+  // #5724 replaced the Trip actions menu with inline buttons in a labelled group.
+  await page
+    .getByRole('group', { name: 'Trip actions' })
+    .getByRole('button', { name: 'Save trip for offline use' })
+    .click();
   await expect.poll(() => snapshotExists(page, tripId, accountId), { timeout: 30_000 }).toBe(true);
 }
 
@@ -237,8 +240,11 @@ test('plans, shares, and reopens a trip with account-scoped offline access', asy
 
   await test.step('Print, follow a legacy packing link, and reopen after the trip ends', async () => {
     await nav.getByRole('link', { name: 'Itinerary' }).click();
-    await page.getByRole('button', { name: 'Trip actions' }).click();
-    await page.getByRole('menuitem', { name: /Print.*save as PDF/i }).click();
+    // Printing now lives on the booklet view, reached from the actions group.
+    await page
+      .getByRole('group', { name: 'Trip actions' })
+      .getByRole('link', { name: 'Booklet' })
+      .click();
     const print = page.getByRole('button', { name: /Print.*save as PDF/i });
     await expect(print).toBeEnabled();
     await page.evaluate(() => {
