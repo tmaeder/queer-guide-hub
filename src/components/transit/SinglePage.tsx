@@ -176,8 +176,13 @@ export function SinglePage({
       </div>
 
       {footer && (
+        // `empty:hidden`: a footer whose modules all self-hide (a product with
+        // no recommendations) must not leave a ruled, padded empty band.
         <div
-          className={cn('border-t border-border-hairline', density === 'dense' ? 'py-4' : 'py-8')}
+          className={cn(
+            'border-t border-border-hairline empty:hidden',
+            density === 'dense' ? 'py-4' : 'py-8',
+          )}
         >
           {footer}
         </div>

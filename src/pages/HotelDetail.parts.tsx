@@ -41,6 +41,7 @@ export function useHotelVisibleTags(tags: string[] | null | undefined) {
 }
 import { getHotelGallery, getHotelPhotosToShow } from './hotelPhotosUtil';
 import { AFFILIATE_REL, tagKnownAffiliateUrl } from '@/lib/affiliate/links';
+import { AffiliateDisclosure } from '@/components/marketplace/AffiliateDisclosure';
 import { formatPhoneDisplay, formatPhoneHref } from '@/lib/formatPhone';
 import type { Database } from '@/integrations/supabase/types';
 import { getFallbackImage } from '@/utils/fallbackImages';
@@ -258,6 +259,9 @@ export function HotelHero({
               )}
         </p>
       )}
+      {/* The booking button is a tracked affiliate link on known partners; the
+          disclosure sits beside it, not in a page footer. */}
+      {bookingLink?.isAffiliate && <AffiliateDisclosure compact className="-mt-2 mb-4" />}
       <div className="flex flex-wrap gap-2">
         {/* Star CLASS only on a hotel or resort. On a private host listing
             (bnb, apartment) the imported value is a guest score — "1.0" to
