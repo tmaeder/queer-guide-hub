@@ -29,7 +29,7 @@ test.describe('@smoke substance interactions', () => {
   }) => {
     await page.goto('/tags/interactions');
 
-    await expect(page.getByRole('heading', { level: 1 })).toContainText(/interaction chart/i, RENDER);
+    await expect(page.getByRole('heading', { level: 2, name: /interaction chart/i })).toBeVisible(RENDER);
 
     // The grid states its own dimensions: "N substances, C combinations".
     // Prod measured 51 / 476 on 2026-08-30. Parsing them rather than matching a

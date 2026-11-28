@@ -37,7 +37,7 @@ test.describe('@smoke STI guide', () => {
   test('practice bands are grouped once each, not once per run', async ({ page }) => {
     await page.setViewportSize(DESKTOP);
     await page.goto('/tags/sti-guide');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText(/STI guide/i, RENDER);
+    await expect(page.getByRole('heading', { level: 2, name: /STI guide/i })).toBeVisible(RENDER);
 
     const bands = page.locator('th[scope="colgroup"]');
     await expect(bands.first()).toBeVisible(RENDER);

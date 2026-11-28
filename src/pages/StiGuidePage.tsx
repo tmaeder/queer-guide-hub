@@ -3,6 +3,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { PageContainer } from '@/components/layout/PageContainer';
+import { KnowledgeHeader } from '@/components/knowledge/KnowledgeHeader';
+import { TagsSectionNav } from '@/components/tags/index/TagsSectionNav';
 import { Eyebrow } from '@/components/ui/Eyebrow';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { RouteStrip, type RouteStation } from '@/components/transit/RouteStrip';
@@ -451,9 +453,14 @@ export default function StiGuidePage() {
 
   if (loadingMatrix || loadingProtection) {
     return (
-      <PageContainer>
-        <TrackLoader />
-      </PageContainer>
+      <>
+        <KnowledgeHeader section="terms">
+          <TagsSectionNav active="sti-guide" />
+        </KnowledgeHeader>
+        <PageContainer>
+          <TrackLoader />
+        </PageContainer>
+      </>
     );
   }
 
@@ -465,21 +472,26 @@ export default function StiGuidePage() {
   // empty safety chart is worse than no safety chart.
   if (matrixError || protectionError) {
     return (
-      <PageContainer>
-        <Eyebrow>{t('stiGuide.eyebrow', 'Sexual health')}</Eyebrow>
-        <h1 className="mt-2 font-display text-display">{t('stiGuide.title', 'The STI guide')}</h1>
-        <p className="mt-6 max-w-reading text-body-lg leading-relaxed">
-          {t(
-            'stiGuide.loadError',
-            'This reference could not be loaded, so nothing below it can be trusted right now. Reload the page, and if it keeps failing, use the source directly rather than assuming an activity is safe.',
-          )}
-        </p>
-        <p className="mt-6">
-          <a href="https://depistage.be/" target="_blank" rel="noopener noreferrer">
-            Depistage.be
-          </a>
-        </p>
-      </PageContainer>
+      <>
+        <KnowledgeHeader section="terms">
+          <TagsSectionNav active="sti-guide" />
+        </KnowledgeHeader>
+        <PageContainer>
+          <Eyebrow>{t('stiGuide.eyebrow', 'Sexual health')}</Eyebrow>
+          <h2 className="mt-2 font-display text-display">{t('stiGuide.title', 'The STI guide')}</h2>
+          <p className="mt-6 max-w-reading text-body-lg leading-relaxed">
+            {t(
+              'stiGuide.loadError',
+              'This reference could not be loaded, so nothing below it can be trusted right now. Reload the page, and if it keeps failing, use the source directly rather than assuming an activity is safe.',
+            )}
+          </p>
+          <p className="mt-6">
+            <a href="https://depistage.be/" target="_blank" rel="noopener noreferrer">
+              Depistage.be
+            </a>
+          </p>
+        </PageContainer>
+      </>
     );
   }
 
@@ -489,321 +501,326 @@ export default function StiGuidePage() {
     p === 'virus' ? t('stiGuide.virus', 'virus') : t('stiGuide.bacteria', 'bacteria');
 
   return (
-    <PageContainer>
-      {/* ── Masthead ─────────────────────────────────────────────────────── */}
-      <Eyebrow>{t('stiGuide.eyebrow', 'Sexual health')}</Eyebrow>
-      <h1 className="mt-2 font-display text-headline md:text-display">
-        {t('stiGuide.title', 'The STI guide')}
-      </h1>
-      <p className="mt-6 max-w-reading text-body-lg leading-relaxed">
-        {t(
-          'stiGuide.intro',
-          'How infections spread during unprotected sex, when a test can detect them, and which prevention method covers which infection. A quick reference, not medical advice.',
-        )}
-      </p>
-      {/* Stated up here rather than as a footnote by the chart. A gap in the
+    <>
+      <KnowledgeHeader section="terms">
+        <TagsSectionNav active="sti-guide" />
+      </KnowledgeHeader>
+      <PageContainer>
+        {/* ── Masthead ─────────────────────────────────────────────────────── */}
+        <Eyebrow>{t('stiGuide.eyebrow', 'Sexual health')}</Eyebrow>
+        <h2 className="mt-2 font-display text-headline md:text-display">
+          {t('stiGuide.title', 'The STI guide')}
+        </h2>
+        <p className="mt-6 max-w-reading text-body-lg leading-relaxed">
+          {t(
+            'stiGuide.intro',
+            'How infections spread during unprotected sex, when a test can detect them, and which prevention method covers which infection. A quick reference, not medical advice.',
+          )}
+        </p>
+        {/* Stated up here rather than as a footnote by the chart. A gap in the
           grid is the single most misreadable thing on this page, and the
           sentence that disarms it has to arrive before the grid, not after. */}
-      <p className="mt-2 max-w-reading text-13 font-bold leading-relaxed">
-        {t(
-          'stiGuide.unmarked',
-          'A practice that is not marked is one this data says nothing about. That is not the same as no risk.',
-        )}
-      </p>
+        <p className="mt-2 max-w-reading text-13 font-bold leading-relaxed">
+          {t(
+            'stiGuide.unmarked',
+            'A practice that is not marked is one this data says nothing about. That is not the same as no risk.',
+          )}
+        </p>
 
-      {/* The four plates as stations. Earns its place on length alone: the
+        {/* The four plates as stations. Earns its place on length alone: the
           per-infection blocks put the narrow layout at ~12,600px, so "when do I
           test" is eleven infection blocks below the fold and a reader who came
           for it would otherwise scroll the whole transmission chart to reach
           it. Anchors, not buttons — see RouteStrip: a section of this page
           becomes linkable, which for a reference someone sends to a partner is
           the difference between "read the STI guide" and "read this bit". */}
-      <RouteStrip
-        stations={plates}
-        activeId={activeId}
-        onNavigate={goToStation}
-        orientation="horizontal"
-        label={t('stiGuide.sections', 'Sections')}
-        className="mt-4"
-      />
-      <Key />
+        <RouteStrip
+          stations={plates}
+          activeId={activeId}
+          onNavigate={goToStation}
+          orientation="horizontal"
+          label={t('stiGuide.sections', 'Sections')}
+          className="mt-4"
+        />
+        <Key />
 
-      {/* ── 01 · How it spreads ──────────────────────────────────────────── */}
-      <Plate
-        n="01"
-        id="transmission-h"
-        title={t('stiGuide.matrixTitle', 'How STIs are transmitted')}
-        lead={t(
-          'stiGuide.matrixLead',
-          'Every documented route, during sex without protection. {{s}} infections across {{p}} practices.',
-          { s: stis.length, p: practices.length },
-        )}
-      >
-        {/* Cross-reference view. Appears only where all 13 columns fit; below
+        {/* ── 01 · How it spreads ──────────────────────────────────────────── */}
+        <Plate
+          n="01"
+          id="transmission-h"
+          title={t('stiGuide.matrixTitle', 'How STIs are transmitted')}
+          lead={t(
+            'stiGuide.matrixLead',
+            'Every documented route, during sex without protection. {{s}} infections across {{p}} practices.',
+            { s: stis.length, p: practices.length },
+          )}
+        >
+          {/* Cross-reference view. Appears only where all 13 columns fit; below
             that the reader gets the per-infection blocks instead, which say the
             same thing without a drag gesture. */}
-        <div className="hidden overflow-x-auto lg:block">
-          <table className="w-full min-w-[60rem] border-collapse">
-            <caption className="sr-only">
-              {t(
-                'stiGuide.matrixCaption',
-                'STI transmission matrix. Each cell gives the transmission risk of the column practice for the row infection during unprotected sex.',
-              )}
-            </caption>
-            {/* Real <colgroup> elements. `scope="colgroup"` names the group a
+          <div className="hidden overflow-x-auto lg:block">
+            <table className="w-full min-w-[60rem] border-collapse">
+              <caption className="sr-only">
+                {t(
+                  'stiGuide.matrixCaption',
+                  'STI transmission matrix. Each cell gives the transmission risk of the column practice for the row infection during unprotected sex.',
+                )}
+              </caption>
+              {/* Real <colgroup> elements. `scope="colgroup"` names the group a
                 header spans, and with no colgroups in the table there were no
                 groups for it to name — the attribute was decoration, and the
                 four practice bands existed only as a visual rule. Emitting them
                 makes the grouping a structure assistive tech can actually walk,
                 which on a 13-column risk chart is the difference between "which
                 band am I in" and counting columns. */}
-            <colgroup />
-            {groups.map((g) => (
-              <colgroup key={g.group} span={g.practices.length} />
-            ))}
-            <thead>
-              <tr>
-                <td className="w-40" />
-                {groups.map((g) => (
-                  <th
-                    key={g.group}
-                    scope="colgroup"
-                    colSpan={g.practices.length}
-                    className="rounded-element bg-surface-container-high px-2 py-2 text-left text-2xs font-bold uppercase tracking-label"
-                  >
-                    {GROUP_LABELS[g.group] ?? g.group}
-                  </th>
-                ))}
-              </tr>
-              <tr>
-                <th scope="col" className="w-40 align-bottom">
-                  <span className="sr-only">{t('stiGuide.sti', 'Infection')}</span>
-                </th>
-                {groups.flatMap((g) =>
-                  g.practices.map((p) => (
+              <colgroup />
+              {groups.map((g) => (
+                <colgroup key={g.group} span={g.practices.length} />
+              ))}
+              <thead>
+                <tr>
+                  <td className="w-40" />
+                  {groups.map((g) => (
                     <th
-                      key={p.slug}
-                      scope="col"
-                      className="w-[7.5%] px-1.5 pb-2 pt-4 align-bottom text-2xs font-bold leading-tight"
+                      key={g.group}
+                      scope="colgroup"
+                      colSpan={g.practices.length}
+                      className="rounded-element bg-surface-container-high px-2 py-2 text-left text-2xs font-bold uppercase tracking-label"
                     >
-                      {p.label}
+                      {GROUP_LABELS[g.group] ?? g.group}
                     </th>
-                  )),
-                )}
-              </tr>
-            </thead>
-            <tbody>
-              {stis.map((sti) => (
-                <tr key={sti.id}>
-                  <th
-                    scope="row"
-                    className="rounded-element bg-surface-container py-1.5 pl-4 pr-4 text-left align-middle"
-                  >
+                  ))}
+                </tr>
+                <tr>
+                  <th scope="col" className="w-40 align-bottom">
+                    <span className="sr-only">{t('stiGuide.sti', 'Infection')}</span>
+                  </th>
+                  {groups.flatMap((g) =>
+                    g.practices.map((p) => (
+                      <th
+                        key={p.slug}
+                        scope="col"
+                        className="w-[7.5%] px-1.5 pb-2 pt-4 align-bottom text-2xs font-bold leading-tight"
+                      >
+                        {p.label}
+                      </th>
+                    )),
+                  )}
+                </tr>
+              </thead>
+              <tbody>
+                {stis.map((sti) => (
+                  <tr key={sti.id}>
+                    <th
+                      scope="row"
+                      className="rounded-element bg-surface-container py-1.5 pl-4 pr-4 text-left align-middle"
+                    >
+                      <LocalizedLink
+                        to={`/tags/${encodeURIComponent(sti.slug)}`}
+                        className="text-13 font-bold text-foreground no-underline hover:underline"
+                      >
+                        {sti.name}
+                      </LocalizedLink>
+                      <span className="ml-2 text-3xs uppercase tracking-label text-muted-foreground">
+                        {pathogenLabel(sti.pathogen)}
+                      </span>
+                    </th>
+                    {groups.flatMap((g) =>
+                      g.practices.map((p) => {
+                        const cell = cellByKey.get(`${sti.id}|${p.slug}`);
+                        if (!cell) {
+                          return (
+                            <td key={p.slug} className="px-0.5 py-1.5 text-center align-middle">
+                              {/* A gap is a statement, not a void. Prints a mark
+                                so the reader can see the cell was considered. */}
+                              <span aria-hidden="true" className="text-13 text-muted-foreground/50">
+                                ·
+                              </span>
+                              <span className="sr-only">
+                                {sti.name}, {p.label}:{' '}
+                                {t('stiGuide.noEntry', 'no documented route')}
+                              </span>
+                            </td>
+                          );
+                        }
+                        return (
+                          <td key={p.slug} className="px-0.5 py-1.5 align-middle">
+                            <RiskMark
+                              risk={cell.risk}
+                              blood={cell.blood}
+                              fill
+                              srLabel={`${sti.name}, ${p.label}: ${transmissionRiskVisual(cell.risk).label}${
+                                cell.blood ? ` — ${t('stiGuide.bloodNote', 'risk with blood')}` : ''
+                              }`}
+                            />
+                          </td>
+                        );
+                      }),
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Narrow view: one block per infection, worst route first. Not a
+            degraded table — a different question, asked the way someone on a
+            phone asks it. */}
+          <ul className="m-0 list-none space-y-4 p-0 lg:hidden">
+            {stis.map((sti) => {
+              const routes = routesFor(sti, practices, matrix?.cells ?? []);
+              const prevention = methodsBySti.get(sti.id) ?? [];
+              return (
+                <li key={sti.id} className="rounded-container bg-card p-6 shadow-soft">
+                  <h3 className="flex flex-wrap items-baseline gap-x-2">
                     <LocalizedLink
                       to={`/tags/${encodeURIComponent(sti.slug)}`}
-                      className="text-13 font-bold text-foreground no-underline hover:underline"
+                      className="font-display text-headline text-foreground no-underline hover:underline"
                     >
                       {sti.name}
                     </LocalizedLink>
-                    <span className="ml-2 text-3xs uppercase tracking-label text-muted-foreground">
+                    <span className="text-2xs uppercase tracking-label text-muted-foreground">
                       {pathogenLabel(sti.pathogen)}
                     </span>
-                  </th>
-                  {groups.flatMap((g) =>
-                    g.practices.map((p) => {
-                      const cell = cellByKey.get(`${sti.id}|${p.slug}`);
-                      if (!cell) {
-                        return (
-                          <td key={p.slug} className="px-0.5 py-1.5 text-center align-middle">
-                            {/* A gap is a statement, not a void. Prints a mark
-                                so the reader can see the cell was considered. */}
-                            <span aria-hidden="true" className="text-13 text-muted-foreground/50">
-                              ·
-                            </span>
-                            <span className="sr-only">
-                              {sti.name}, {p.label}: {t('stiGuide.noEntry', 'no documented route')}
-                            </span>
-                          </td>
-                        );
-                      }
-                      return (
-                        <td key={p.slug} className="px-0.5 py-1.5 align-middle">
-                          <RiskMark
-                            risk={cell.risk}
-                            blood={cell.blood}
-                            fill
-                            srLabel={`${sti.name}, ${p.label}: ${transmissionRiskVisual(cell.risk).label}${
-                              cell.blood ? ` — ${t('stiGuide.bloodNote', 'risk with blood')}` : ''
-                            }`}
-                          />
-                        </td>
-                      );
-                    }),
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                  </h3>
 
-        {/* Narrow view: one block per infection, worst route first. Not a
-            degraded table — a different question, asked the way someone on a
-            phone asks it. */}
-        <ul className="m-0 list-none space-y-4 p-0 lg:hidden">
-          {stis.map((sti) => {
-            const routes = routesFor(sti, practices, matrix?.cells ?? []);
-            const prevention = methodsBySti.get(sti.id) ?? [];
-            return (
-              <li key={sti.id} className="rounded-container bg-card p-6 shadow-soft">
-                <h3 className="flex flex-wrap items-baseline gap-x-2">
-                  <LocalizedLink
-                    to={`/tags/${encodeURIComponent(sti.slug)}`}
-                    className="font-display text-headline text-foreground no-underline hover:underline"
-                  >
-                    {sti.name}
-                  </LocalizedLink>
-                  <span className="text-2xs uppercase tracking-label text-muted-foreground">
-                    {pathogenLabel(sti.pathogen)}
-                  </span>
-                </h3>
-
-                {routes.length > 0 ? (
-                  <ul className="m-0 mt-4 list-none p-0">
-                    {routes.map((r) => (
-                      <li
-                        key={r.practice.slug}
-                        className="flex items-center gap-2 rounded-element px-2 py-2 even:bg-muted"
-                      >
-                        {/* Fixed slot so names line up when a blood route
-                            carries a second glyph. */}
-                        <span className="flex w-14 shrink-0">
-                          <RiskMark
-                            risk={r.risk}
-                            blood={r.blood}
-                            size="sm"
-                            srLabel={`${transmissionRiskVisual(r.risk).label}${
-                              r.blood ? ` — ${t('stiGuide.bloodNote', 'risk with blood')}` : ''
-                            }`}
-                          />
-                        </span>
-                        <span className="text-13 font-bold">{r.practice.label}</span>
-                        <span className="ml-auto text-3xs uppercase tracking-label text-muted-foreground">
-                          {GROUP_LABELS[r.practice.group] ?? r.practice.group}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="mt-2 text-13 text-muted-foreground">
-                    {t('stiGuide.noRoutes', 'No transmission route is documented here.')}
-                  </p>
-                )}
-
-                {prevention.length > 0 && (
-                  <div className="mt-4">
-                    <p className="text-2xs font-bold uppercase tracking-label text-muted-foreground">
-                      {t('stiGuide.protectedBy', 'Protected by')}
-                    </p>
-                    <ul className="m-0 mt-2 flex list-none flex-wrap gap-2 p-0">
-                      {prevention.map((m) => {
-                        const Icon = protectionIcon(m.slug);
-                        return (
-                          <li
-                            key={m.slug}
-                            className="inline-flex items-center gap-1.5 rounded-badge bg-muted px-2.5 py-1 text-13 font-bold"
-                          >
-                            <Icon size={14} aria-hidden />
-                            {m.label}
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      </Plate>
-
-      {/* ── 02 · What protects you ───────────────────────────────────────── */}
-      <Plate
-        n="02"
-        id="protect-h"
-        title={t('stiGuide.protectTitle', 'What protects you')}
-        lead={t(
-          'stiGuide.protectIntro',
-          'No single method covers everything — stacking them is what public health calls combination prevention.',
-        )}
-      >
-        <ul className="m-0 grid grid-cols-1 list-none gap-x-12 gap-y-8 p-0 md:grid-cols-2">
-          {methods.map((m) => {
-            const covered = stisByMethod.get(m.slug) ?? [];
-            return (
-              <li key={m.slug} className="rounded-container bg-surface-container p-6 shadow-soft">
-                <h3 className="text-title font-bold">{m.label}</h3>
-                <p className="mt-2 max-w-reading text-13 leading-relaxed text-muted-foreground">
-                  {m.description}
-                </p>
-                <p className="mt-2 text-2xs font-bold uppercase tracking-label text-muted-foreground">
-                  {covered.length > 0
-                    ? t('stiGuide.covers', 'Protects against')
-                    : t('stiGuide.coversNone', 'Not an infection-specific method')}
-                </p>
-                {covered.length > 0 && (
-                  <ul className="m-0 mt-2 flex list-none flex-wrap gap-2 p-0">
-                    {covered.map((s) => (
-                      <li key={s.id}>
-                        <LocalizedLink
-                          to={`/tags/${encodeURIComponent(s.slug)}`}
-                          className="inline-block rounded-badge bg-surface-container px-2 py-1.5 text-2xs font-bold text-foreground no-underline hover:bg-foreground hover:text-background"
+                  {routes.length > 0 ? (
+                    <ul className="m-0 mt-4 list-none p-0">
+                      {routes.map((r) => (
+                        <li
+                          key={r.practice.slug}
+                          className="flex items-center gap-2 rounded-element px-2 py-2 even:bg-muted"
                         >
-                          {s.name}
-                        </LocalizedLink>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      </Plate>
+                          {/* Fixed slot so names line up when a blood route
+                            carries a second glyph. */}
+                          <span className="flex w-14 shrink-0">
+                            <RiskMark
+                              risk={r.risk}
+                              blood={r.blood}
+                              size="sm"
+                              srLabel={`${transmissionRiskVisual(r.risk).label}${
+                                r.blood ? ` — ${t('stiGuide.bloodNote', 'risk with blood')}` : ''
+                              }`}
+                            />
+                          </span>
+                          <span className="text-13 font-bold">{r.practice.label}</span>
+                          <span className="ml-auto text-3xs uppercase tracking-label text-muted-foreground">
+                            {GROUP_LABELS[r.practice.group] ?? r.practice.group}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-2 text-13 text-muted-foreground">
+                      {t('stiGuide.noRoutes', 'No transmission route is documented here.')}
+                    </p>
+                  )}
 
-      {/* ── 03 · When to test ────────────────────────────────────────────── */}
-      <Plate
-        n="03"
-        id="testing-h"
-        title={t('stiGuide.testingTitle', 'When to test')}
-        lead={t(
-          'stiGuide.testingIntro',
-          // The bar spans `weeks → 16`, so its LENGTH encodes 16 minus the
-          // window, not the window: chlamydia at 2w draws the longest bar of
-          // all. The first draft said "the bar shows how many weeks…", which
-          // told a reader to read the exact inverse of the datum. The mark that
-          // carries the number is the bar's LEFT EDGE, and the copy now says so.
-          'Every infection needs an incubation period before a test can find it. Each bar starts at the point a test becomes reliable and runs to the end of the scale — testing before it starts can miss a real infection.',
-        )}
-      >
-        {/* Wide: one table, all four columns visible, no scroll. */}
-        <div className="hidden lg:block">
-          <table className="w-full border-collapse">
-            <caption className="sr-only">
-              {t(
-                'stiGuide.testingCaption',
-                'Testing windows per STI: earliest reliable test moment, test kind and sample.',
-              )}
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col" className="w-40 pb-2 text-left text-2xs uppercase tracking-label">
-                  {t('stiGuide.sti', 'Infection')}
-                </th>
-                <th scope="col" className="w-1/2 pb-2 pl-4 text-left">
-                  <span className="text-2xs uppercase tracking-label">
-                    {t('stiGuide.window', 'Weeks after the risk')}
-                  </span>
-                  {/* The axis. A bar length only means a quantity against a
+                  {prevention.length > 0 && (
+                    <div className="mt-4">
+                      <p className="text-2xs font-bold uppercase tracking-label text-muted-foreground">
+                        {t('stiGuide.protectedBy', 'Protected by')}
+                      </p>
+                      <ul className="m-0 mt-2 flex list-none flex-wrap gap-2 p-0">
+                        {prevention.map((m) => {
+                          const Icon = protectionIcon(m.slug);
+                          return (
+                            <li
+                              key={m.slug}
+                              className="inline-flex items-center gap-1.5 rounded-badge bg-muted px-2.5 py-1 text-13 font-bold"
+                            >
+                              <Icon size={14} aria-hidden />
+                              {m.label}
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </Plate>
+
+        {/* ── 02 · What protects you ───────────────────────────────────────── */}
+        <Plate
+          n="02"
+          id="protect-h"
+          title={t('stiGuide.protectTitle', 'What protects you')}
+          lead={t(
+            'stiGuide.protectIntro',
+            'No single method covers everything — stacking them is what public health calls combination prevention.',
+          )}
+        >
+          <ul className="m-0 grid grid-cols-1 list-none gap-x-12 gap-y-8 p-0 md:grid-cols-2">
+            {methods.map((m) => {
+              const covered = stisByMethod.get(m.slug) ?? [];
+              return (
+                <li key={m.slug} className="rounded-container bg-surface-container p-6 shadow-soft">
+                  <h3 className="text-title font-bold">{m.label}</h3>
+                  <p className="mt-2 max-w-reading text-13 leading-relaxed text-muted-foreground">
+                    {m.description}
+                  </p>
+                  <p className="mt-2 text-2xs font-bold uppercase tracking-label text-muted-foreground">
+                    {covered.length > 0
+                      ? t('stiGuide.covers', 'Protects against')
+                      : t('stiGuide.coversNone', 'Not an infection-specific method')}
+                  </p>
+                  {covered.length > 0 && (
+                    <ul className="m-0 mt-2 flex list-none flex-wrap gap-2 p-0">
+                      {covered.map((s) => (
+                        <li key={s.id}>
+                          <LocalizedLink
+                            to={`/tags/${encodeURIComponent(s.slug)}`}
+                            className="inline-block rounded-badge bg-surface-container px-2 py-1.5 text-2xs font-bold text-foreground no-underline hover:bg-foreground hover:text-background"
+                          >
+                            {s.name}
+                          </LocalizedLink>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </Plate>
+
+        {/* ── 03 · When to test ────────────────────────────────────────────── */}
+        <Plate
+          n="03"
+          id="testing-h"
+          title={t('stiGuide.testingTitle', 'When to test')}
+          lead={t(
+            'stiGuide.testingIntro',
+            // The bar spans `weeks → 16`, so its LENGTH encodes 16 minus the
+            // window, not the window: chlamydia at 2w draws the longest bar of
+            // all. The first draft said "the bar shows how many weeks…", which
+            // told a reader to read the exact inverse of the datum. The mark that
+            // carries the number is the bar's LEFT EDGE, and the copy now says so.
+            'Every infection needs an incubation period before a test can find it. Each bar starts at the point a test becomes reliable and runs to the end of the scale — testing before it starts can miss a real infection.',
+          )}
+        >
+          {/* Wide: one table, all four columns visible, no scroll. */}
+          <div className="hidden lg:block">
+            <table className="w-full border-collapse">
+              <caption className="sr-only">
+                {t(
+                  'stiGuide.testingCaption',
+                  'Testing windows per STI: earliest reliable test moment, test kind and sample.',
+                )}
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col" className="w-40 pb-2 text-left text-2xs uppercase tracking-label">
+                    {t('stiGuide.sti', 'Infection')}
+                  </th>
+                  <th scope="col" className="w-1/2 pb-2 pl-4 text-left">
+                    <span className="text-2xs uppercase tracking-label">
+                      {t('stiGuide.window', 'Weeks after the risk')}
+                    </span>
+                    {/* The axis. A bar length only means a quantity against a
                       scale; the ruler is what makes 6w and 12w comparable.
 
                       Each label is placed by `weekOffsetPercent` — the SAME
@@ -814,182 +831,186 @@ export default function StiGuidePage() {
                       numbers would silently stop naming the lines they sit
                       above. The end labels are anchored rather than centred so
                       the scale cannot overhang into the next column. */}
-                  <span
-                    aria-hidden="true"
-                    className="relative mt-1 block h-4 text-3xs font-bold text-muted-foreground"
-                  >
-                    {WEEK_TICKS.map((w, i) => (
-                      <span
-                        key={w}
-                        className="absolute top-0"
-                        style={{
-                          left: `${weekOffsetPercent(w)}%`,
-                          transform:
-                            i === 0
-                              ? undefined
-                              : i === WEEK_TICKS.length - 1
-                                ? 'translateX(-100%)'
-                                : 'translateX(-50%)',
-                        }}
-                      >
-                        {w}
-                      </span>
-                    ))}
-                  </span>
-                </th>
-                <th scope="col" className="pb-2 pl-4 text-left text-2xs uppercase tracking-label">
-                  {t('stiGuide.sample', 'Sample')}
-                </th>
-                <th scope="col" className="pb-2 pl-4 text-left text-2xs uppercase tracking-label">
-                  {t('stiGuide.vaccineCol', 'Vaccine?')}
-                </th>
-              </tr>
-            </thead>
-            {/* One <tbody> per infection so `scope="rowgroup"` on the name is
+                    <span
+                      aria-hidden="true"
+                      className="relative mt-1 block h-4 text-3xs font-bold text-muted-foreground"
+                    >
+                      {WEEK_TICKS.map((w, i) => (
+                        <span
+                          key={w}
+                          className="absolute top-0"
+                          style={{
+                            left: `${weekOffsetPercent(w)}%`,
+                            transform:
+                              i === 0
+                                ? undefined
+                                : i === WEEK_TICKS.length - 1
+                                  ? 'translateX(-100%)'
+                                  : 'translateX(-50%)',
+                          }}
+                        >
+                          {w}
+                        </span>
+                      ))}
+                    </span>
+                  </th>
+                  <th scope="col" className="pb-2 pl-4 text-left text-2xs uppercase tracking-label">
+                    {t('stiGuide.sample', 'Sample')}
+                  </th>
+                  <th scope="col" className="pb-2 pl-4 text-left text-2xs uppercase tracking-label">
+                    {t('stiGuide.vaccineCol', 'Vaccine?')}
+                  </th>
+                </tr>
+              </thead>
+              {/* One <tbody> per infection so `scope="rowgroup"` on the name is
                 true for every row it spans. A `scope="row"` header anchors to
                 its OWN row, so on the three infections with two test kinds
                 (syphilis, hep C, HIV) rows 2..n lost the association. */}
-            {(protection?.stis ?? []).map((sti) => {
-              const rows = testingByTag.get(sti.id) ?? [];
-              const nameCell = (
-                <th
-                  scope="rowgroup"
-                  rowSpan={Math.max(rows.length, 1)}
-                  className="py-2 pr-4 text-left align-top"
-                >
-                  <LocalizedLink
-                    to={`/tags/${encodeURIComponent(sti.slug)}`}
-                    className="text-13 font-bold text-foreground no-underline hover:underline"
+              {(protection?.stis ?? []).map((sti) => {
+                const rows = testingByTag.get(sti.id) ?? [];
+                const nameCell = (
+                  <th
+                    scope="rowgroup"
+                    rowSpan={Math.max(rows.length, 1)}
+                    className="py-2 pr-4 text-left align-top"
                   >
-                    {sti.name}
-                  </LocalizedLink>
-                </th>
-              );
-              const vaccineCell = (
-                <td rowSpan={Math.max(rows.length, 1)} className="py-2 pl-4 align-top text-13">
-                  {sti.vaccine_note ?? t('stiGuide.noVaccine', '—')}
-                </td>
-              );
+                    <LocalizedLink
+                      to={`/tags/${encodeURIComponent(sti.slug)}`}
+                      className="text-13 font-bold text-foreground no-underline hover:underline"
+                    >
+                      {sti.name}
+                    </LocalizedLink>
+                  </th>
+                );
+                const vaccineCell = (
+                  <td rowSpan={Math.max(rows.length, 1)} className="py-2 pl-4 align-top text-13">
+                    {sti.vaccine_note ?? t('stiGuide.noVaccine', '—')}
+                  </td>
+                );
 
-              // An infection with no window row used to vanish from this plate
-              // ENTIRELY — `rows.map` on an empty array emits nothing, and both
-              // the name and the vaccine note were gated on `i === 0`. Nothing
-              // requires a row in `sti_testing_windows`, so deleting one would
-              // silently delete an infection from "When to test" and a reader
-              // would conclude it cannot be tested. Same class as the `!cell`
-              // branch in plate 01, which states absence out loud.
-              if (rows.length === 0) {
+                // An infection with no window row used to vanish from this plate
+                // ENTIRELY — `rows.map` on an empty array emits nothing, and both
+                // the name and the vaccine note were gated on `i === 0`. Nothing
+                // requires a row in `sti_testing_windows`, so deleting one would
+                // silently delete an infection from "When to test" and a reader
+                // would conclude it cannot be tested. Same class as the `!cell`
+                // branch in plate 01, which states absence out loud.
+                if (rows.length === 0) {
+                  return (
+                    <tbody key={sti.id}>
+                      <tr>
+                        {nameCell}
+                        <td
+                          className="py-2 pl-4 align-top text-13 text-muted-foreground"
+                          colSpan={2}
+                        >
+                          {t('stiGuide.noWindow', 'No testing window recorded.')}
+                        </td>
+                        {vaccineCell}
+                      </tr>
+                    </tbody>
+                  );
+                }
+
                 return (
                   <tbody key={sti.id}>
-                    <tr>
-                      {nameCell}
-                      <td className="py-2 pl-4 align-top text-13 text-muted-foreground" colSpan={2}>
-                        {t('stiGuide.noWindow', 'No testing window recorded.')}
-                      </td>
-                      {vaccineCell}
-                    </tr>
+                    {rows.map((row, i) => (
+                      <tr key={`${sti.id}-${row.test_kind}-${row.sample}-${i}`}>
+                        {i === 0 && nameCell}
+                        <td className="py-2 pl-4 align-top">
+                          <TestingWindow row={row} />
+                          {row.note && (
+                            <p className="mt-2 text-2xs leading-relaxed text-muted-foreground">
+                              {row.note}
+                            </p>
+                          )}
+                        </td>
+                        <td className="py-2 pl-4 align-top text-13">{row.sample}</td>
+                        {i === 0 && vaccineCell}
+                      </tr>
+                    ))}
                   </tbody>
                 );
-              }
+              })}
+            </table>
+          </div>
 
-              return (
-                <tbody key={sti.id}>
-                  {rows.map((row, i) => (
-                    <tr key={`${sti.id}-${row.test_kind}-${row.sample}-${i}`}>
-                      {i === 0 && nameCell}
-                      <td className="py-2 pl-4 align-top">
-                        <TestingWindow row={row} />
-                        {row.note && (
-                          <p className="mt-2 text-2xs leading-relaxed text-muted-foreground">
-                            {row.note}
-                          </p>
-                        )}
-                      </td>
-                      <td className="py-2 pl-4 align-top text-13">{row.sample}</td>
-                      {i === 0 && vaccineCell}
-                    </tr>
-                  ))}
-                </tbody>
-              );
-            })}
-          </table>
-        </div>
-
-        {/* Narrow: blocks, not a 640px drag. The file header calls horizontal
+          {/* Narrow: blocks, not a 640px drag. The file header calls horizontal
             scroll unacceptable for this page and the first draft then shipped
             it one plate later — measured at 375px, this table needed 640px in a
             343px scroller and pushed "Sample" and "Vaccine?" off-screen. */}
-        <ul className="m-0 list-none space-y-4 p-0 lg:hidden">
-          {(protection?.stis ?? []).map((sti) => {
-            const rows = testingByTag.get(sti.id) ?? [];
-            return (
-              <li key={sti.id} className="rounded-container bg-card p-6 shadow-soft">
-                <h3>
-                  <LocalizedLink
-                    to={`/tags/${encodeURIComponent(sti.slug)}`}
-                    className="font-display text-headline text-foreground no-underline hover:underline"
-                  >
-                    {sti.name}
-                  </LocalizedLink>
-                </h3>
-                {rows.length === 0 ? (
-                  <p className="mt-2 text-13 text-muted-foreground">
-                    {t('stiGuide.noWindow', 'No testing window recorded.')}
-                  </p>
-                ) : (
-                  rows.map((row, i) => (
-                    <div
-                      key={`${sti.id}-${row.test_kind}-${row.sample}-${i}`}
-                      className="mt-4 rounded-element bg-muted p-4"
+          <ul className="m-0 list-none space-y-4 p-0 lg:hidden">
+            {(protection?.stis ?? []).map((sti) => {
+              const rows = testingByTag.get(sti.id) ?? [];
+              return (
+                <li key={sti.id} className="rounded-container bg-card p-6 shadow-soft">
+                  <h3>
+                    <LocalizedLink
+                      to={`/tags/${encodeURIComponent(sti.slug)}`}
+                      className="font-display text-headline text-foreground no-underline hover:underline"
                     >
-                      <TestingWindow row={row} axis />
-                      <p className="mt-4 flex items-center gap-1.5 text-13 text-muted-foreground">
-                        <FlaskConical size={14} aria-hidden className="shrink-0" />
-                        {t('stiGuide.sampleIs', 'Sample: {{sample}}', { sample: row.sample })}
-                      </p>
-                      {row.note && (
-                        <p className="mt-1.5 text-2xs leading-relaxed text-muted-foreground">
-                          {row.note}
+                      {sti.name}
+                    </LocalizedLink>
+                  </h3>
+                  {rows.length === 0 ? (
+                    <p className="mt-2 text-13 text-muted-foreground">
+                      {t('stiGuide.noWindow', 'No testing window recorded.')}
+                    </p>
+                  ) : (
+                    rows.map((row, i) => (
+                      <div
+                        key={`${sti.id}-${row.test_kind}-${row.sample}-${i}`}
+                        className="mt-4 rounded-element bg-muted p-4"
+                      >
+                        <TestingWindow row={row} axis />
+                        <p className="mt-4 flex items-center gap-1.5 text-13 text-muted-foreground">
+                          <FlaskConical size={14} aria-hidden className="shrink-0" />
+                          {t('stiGuide.sampleIs', 'Sample: {{sample}}', { sample: row.sample })}
                         </p>
-                      )}
-                    </div>
-                  ))
-                )}
-                <p className="mt-4 flex items-start gap-2 text-13 leading-relaxed text-muted-foreground">
-                  <Syringe size={14} aria-hidden className="mt-1 shrink-0" />
-                  <span>
-                    <span className="font-bold text-foreground">
-                      {t('stiGuide.vaccineLabel', 'Vaccine:')}
-                    </span>{' '}
-                    {sti.vaccine_note ?? t('stiGuide.noVaccineLong', 'None.')}
-                  </span>
-                </p>
-              </li>
-            );
-          })}
-        </ul>
+                        {row.note && (
+                          <p className="mt-1.5 text-2xs leading-relaxed text-muted-foreground">
+                            {row.note}
+                          </p>
+                        )}
+                      </div>
+                    ))
+                  )}
+                  <p className="mt-4 flex items-start gap-2 text-13 leading-relaxed text-muted-foreground">
+                    <Syringe size={14} aria-hidden className="mt-1 shrink-0" />
+                    <span>
+                      <span className="font-bold text-foreground">
+                        {t('stiGuide.vaccineLabel', 'Vaccine:')}
+                      </span>{' '}
+                      {sti.vaccine_note ?? t('stiGuide.noVaccineLong', 'None.')}
+                    </span>
+                  </p>
+                </li>
+              );
+            })}
+          </ul>
 
-        <p className="mt-8 text-13 text-muted-foreground">
-          {t('stiGuide.axisNote', 'Scale runs 0 to {{n}} weeks after the risk.', {
-            n: SCALE_WEEKS,
-          })}
+          <p className="mt-8 text-13 text-muted-foreground">
+            {t('stiGuide.axisNote', 'Scale runs 0 to {{n}} weeks after the risk.', {
+              n: SCALE_WEEKS,
+            })}
+          </p>
+        </Plate>
+
+        {/* ── 04 · Where to go ─────────────────────────────────────────────── */}
+        <TestingSitesBand countryCode={geo.country} limit={8} plate="04" />
+
+        <p className="mt-12 rounded-container bg-surface-container p-4 text-13 leading-relaxed text-muted-foreground">
+          {t('stiGuide.credit', 'Based on')}{' '}
+          <a
+            href={matrix?.source_url ?? 'https://depistage.be/'}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Depistage.be
+          </a>{' '}
+          {t('stiGuide.creditVia', 'as presented by Kink Responsibly, Darklands.')}
         </p>
-      </Plate>
-
-      {/* ── 04 · Where to go ─────────────────────────────────────────────── */}
-      <TestingSitesBand countryCode={geo.country} limit={8} plate="04" />
-
-      <p className="mt-12 rounded-container bg-surface-container p-4 text-13 leading-relaxed text-muted-foreground">
-        {t('stiGuide.credit', 'Based on')}{' '}
-        <a
-          href={matrix?.source_url ?? 'https://depistage.be/'}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Depistage.be
-        </a>{' '}
-        {t('stiGuide.creditVia', 'as presented by Kink Responsibly, Darklands.')}
-      </p>
-    </PageContainer>
+      </PageContainer>
+    </>
   );
 }
