@@ -136,5 +136,12 @@ export const landmarkContentType: ContentTypeConfig = {
   color: 'hsl(var(--foreground))',
   fields: landmarkFields,
   fieldGroupOrder: ['basic', 'location', 'details', 'media', 'settings'],
+  fieldGroupLabels: {
+    basic: 'Identity',
+    location: 'Address & map',
+    details: 'Visitor content',
+    media: 'Image',
+    settings: 'Review & publishing',
+  },
   publicPath: (row) => (row.slug ? `/place/${row.slug}` : null),
 };

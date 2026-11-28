@@ -418,9 +418,11 @@ function GeographyDetail({
         <div className="min-w-0">
           <p className="text-13 text-muted-foreground break-words">{record.path}</p>
           <h2 className="text-title font-semibold">{record.name}</h2>
+          {/* Publication only. Geographic identity has its own section below,
+              so "verified" is never read as "published" or vice versa. */}
           <p className="text-13 text-muted-foreground">
-            {geographyLabels[record.place_type]} ·{' '}
-            {record.workflow_state ?? (record.seo_indexable ? 'Indexable' : 'Not indexed')}
+            {geographyLabels[record.place_type]} · Page:{' '}
+            {record.workflow_state ?? (record.seo_indexable ? 'indexed' : 'not indexed')}
           </p>
         </div>
         <Button variant="ghost" size="icon" aria-label="Close record details" onClick={onClose}>
@@ -446,16 +448,6 @@ function GeographyDetail({
         )}
       </div>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-2 border-y py-4 text-13">
-        <dt>CMS table</dt>
-        <dd className="break-all">{record.source_table}</dd>
-        <dt>Parent field</dt>
-        <dd>
-          {record.place_type === 'city'
-            ? 'country_id'
-            : record.place_type === 'village'
-              ? 'city_id'
-              : 'continent_id / region_id'}
-        </dd>
         <dt>Country</dt>
         <dd>{record.country_name}</dd>
         {record.place_type === 'village' && (
@@ -482,7 +474,11 @@ function GeographyDetail({
         </dd>
       </dl>
       <div className="flex flex-col gap-2">
-        <h3 className="text-15 font-semibold">Geographic evidence</h3>
+        <h3 className="text-15 font-semibold">Geographic identity</h3>
+        <p className="text-13 text-muted-foreground">
+          Is this the right place, in the right parent? This check does not review visitor content,
+          legal or safety notes, or publication.
+        </p>
         <Badge variant="outline" className="self-start">
           {verificationLabels[record.verification_status]}
         </Badge>
@@ -545,12 +541,27 @@ function GeographyDetail({
             <ExternalLink size={14} />
           </a>
         )}
+      </div>
+      <details className="text-13">
+        <summary className="cursor-pointer text-muted-foreground">Diagnostics</summary>
+        <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2">
+          <dt>CMS table</dt>
+          <dd className="break-all">{record.source_table}</dd>
+          <dt>Parent field</dt>
+          <dd>
+            {record.place_type === 'city'
+              ? 'country_id'
+              : record.place_type === 'village'
+                ? 'city_id'
+                : 'continent_id / region_id'}
+          </dd>
+        </dl>
         {editHref && (
-          <a className="underline" href={editHref}>
+          <a className="mt-2 inline-block underline" href={editHref}>
             Direct CMS link
           </a>
         )}
-      </div>
+      </details>
       {record.place_type !== 'country' && <GeographyLandmarks record={record} />}
       {moving && <MoveGeography record={record} onClose={() => setMoving(false)} />}
     </section>
