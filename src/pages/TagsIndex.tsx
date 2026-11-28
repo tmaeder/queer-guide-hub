@@ -69,6 +69,7 @@ import { TagAlphabetRail } from '@/components/tags/index/TagAlphabetRail';
 import { TagResults } from '@/components/tags/index/TagResults';
 import { FlagWall } from '@/components/tags/FlagWall';
 import { KnowledgeHeader } from '@/components/knowledge/KnowledgeHeader';
+import { TagsSectionNav } from '@/components/tags/index/TagsSectionNav';
 
 /** One pass over the corpus. Every filter afterwards is a field read. */
 interface TagIndexEntry {
@@ -389,7 +390,9 @@ export default function TagsIndex() {
   if (loading) {
     return (
       <>
-        <KnowledgeHeader section="terms" />
+        <KnowledgeHeader section="terms">
+          <TagsSectionNav active="glossary" />
+        </KnowledgeHeader>
         <PageContainer>
           <TrackLoader label={t('tags.loading', 'Loading the glossary')} />
         </PageContainer>
@@ -400,7 +403,9 @@ export default function TagsIndex() {
   if (error) {
     return (
       <>
-        <KnowledgeHeader section="terms" />
+        <KnowledgeHeader section="terms">
+          <TagsSectionNav active="glossary" />
+        </KnowledgeHeader>
         <PageContainer>
           <div className="bg-muted rounded-container p-6" role="alert">
             <h2 className="font-display text-headline">
@@ -427,7 +432,8 @@ export default function TagsIndex() {
         {/* No glossary intro block: the Knowledge header above already says
             what this is, and the "N terms · N lines · N stops" legend only
             restated the rail. A category stop keeps its name as the heading. */}
-        {scope && <h2 className="text-title font-bold">{title}</h2>}
+        <TagsSectionNav active="glossary" />
+        {scope && <h2 className="mt-6 text-title font-bold">{title}</h2>}
       </KnowledgeHeader>
 
       <PageContainer as="section" flush className="pb-16 md:pb-24">

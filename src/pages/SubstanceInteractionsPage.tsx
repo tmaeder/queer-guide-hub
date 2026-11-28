@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { supabase } from '@/integrations/supabase/client';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { PageContainer } from '@/components/layout/PageContainer';
+import { KnowledgeHeader } from '@/components/knowledge/KnowledgeHeader';
+import { TagsSectionNav } from '@/components/tags/index/TagsSectionNav';
 import { Eyebrow } from '@/components/ui/Eyebrow';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { useMeta } from '@/hooks/useMeta';
@@ -151,221 +153,241 @@ export default function SubstanceInteractionsPage() {
 
   if (isLoading) {
     return (
-      <PageContainer>
-        <TrackLoader />
-      </PageContainer>
+      <>
+        <KnowledgeHeader section="terms">
+          <TagsSectionNav active="interactions" />
+        </KnowledgeHeader>
+        <PageContainer>
+          <TrackLoader />
+        </PageContainer>
+      </>
     );
   }
 
   return (
-    <PageContainer>
-      <Eyebrow>{t('interactions.eyebrow', 'Harm reduction')}</Eyebrow>
-      <h1 className="mt-2 font-display text-display">
-        {t('interactions.title', 'Drug interaction chart')}
-      </h1>
-      <p className="mt-4 max-w-[68ch] text-body-lg leading-relaxed text-muted-foreground">
-        {t(
-          'interactions.intro',
-          'What happens when two substances are combined. Check a pair, or read the whole grid. This is a quick reference and not medical advice — a combination that is not listed is one the chart says nothing about, which is not the same as safe.',
-        )}
-      </p>
-
-      <div className="mt-4">
-        <KnowledgeReadingLinks links={[
-          { href: '#checker-h', label: t('interactions.checkTitle', 'Check a combination') },
-          { href: '#grid-h', label: t('interactions.gridTitle', 'Every combination') },
-          ...(credits.length > 0 ? [{ href: '#interaction-sources', label: t('knowledge.sources', 'Sources and references') }] : []),
-        ]} />
-      </div>
-
-      {/* ── Pair checker ─────────────────────────────────────────────── */}
-      <section className="mt-8 bg-muted rounded-element p-4" aria-labelledby="checker-h">
-        <h2 id="checker-h" className="scroll-mt-24 text-title font-bold">
-          {t('interactions.checkTitle', 'Check a combination')}
+    <>
+      <KnowledgeHeader section="terms">
+        <TagsSectionNav active="interactions" />
+      </KnowledgeHeader>
+      <PageContainer>
+        <Eyebrow>{t('interactions.eyebrow', 'Harm reduction')}</Eyebrow>
+        <h2 className="mt-2 font-display text-display">
+          {t('interactions.title', 'Drug interaction chart')}
         </h2>
-        <div className="mt-4 flex flex-col gap-4 sm:flex-row">
-          {(
-            [
-              ['a', a, setA, t('interactions.first', 'First substance')],
-              ['b', b, setB, t('interactions.second', 'Second substance')],
-            ] as const
-          ).map(([key, value, set, label]) => (
-            <label key={key} className="flex flex-1 flex-col gap-2">
-              <span className="text-2xs font-bold uppercase tracking-label text-muted-foreground">
-                {label}
-              </span>
-              <select
-                value={value}
-                onChange={(e) => set(e.target.value)}
-                className="bg-card p-2 text-13 font-bold rounded-container shadow-soft"
-              >
-                <option value="">{t('interactions.choose', 'Choose…')}</option>
-                {axis.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ))}
+        <p className="mt-4 max-w-[68ch] text-body-lg leading-relaxed text-muted-foreground">
+          {t(
+            'interactions.intro',
+            'What happens when two substances are combined. Check a pair, or read the whole grid. This is a quick reference and not medical advice — a combination that is not listed is one the chart says nothing about, which is not the same as safe.',
+          )}
+        </p>
+
+        <div className="mt-4">
+          <KnowledgeReadingLinks
+            links={[
+              { href: '#checker-h', label: t('interactions.checkTitle', 'Check a combination') },
+              { href: '#grid-h', label: t('interactions.gridTitle', 'Every combination') },
+              ...(credits.length > 0
+                ? [
+                    {
+                      href: '#interaction-sources',
+                      label: t('knowledge.sources', 'Sources and references'),
+                    },
+                  ]
+                : []),
+            ]}
+          />
         </div>
 
-        <div aria-live="polite" className="mt-4">
-          {a && b && a === b && (
-            <p className="text-13 text-muted-foreground">
-              {t('interactions.same', 'Pick two different substances.')}
-            </p>
-          )}
-          {a && b && a !== b && !selected && (
-            // Not in the data is its own answer, and it is not "safe".
-            <p className="bg-muted rounded-element p-4 text-13 leading-relaxed">
-              {t(
-                'interactions.noData',
-                'This chart has no entry for that pair. That means no information, not a clean bill of health.',
-              )}
-            </p>
-          )}
-          {selected &&
-            selectedNames &&
-            (() => {
-              const v = interactionVisual(selected.status);
-              const Icon = v.Icon;
-              return (
-                <div
-                  data-testid="pair-verdict"
-                  className="bg-muted rounded-element p-4"
-                  style={{ backgroundColor: `hsl(${v.tint})`, color: `hsl(${v.ink})` }}
+        {/* ── Pair checker ─────────────────────────────────────────────── */}
+        <section className="mt-8 bg-muted rounded-element p-4" aria-labelledby="checker-h">
+          <h2 id="checker-h" className="scroll-mt-24 text-title font-bold">
+            {t('interactions.checkTitle', 'Check a combination')}
+          </h2>
+          <div className="mt-4 flex flex-col gap-4 sm:flex-row">
+            {(
+              [
+                ['a', a, setA, t('interactions.first', 'First substance')],
+                ['b', b, setB, t('interactions.second', 'Second substance')],
+              ] as const
+            ).map(([key, value, set, label]) => (
+              <label key={key} className="flex flex-1 flex-col gap-2">
+                <span className="text-2xs font-bold uppercase tracking-label text-muted-foreground">
+                  {label}
+                </span>
+                <select
+                  value={value}
+                  onChange={(e) => set(e.target.value)}
+                  className="bg-card p-2 text-13 font-bold rounded-container shadow-soft"
                 >
-                  <div className="flex items-center gap-2">
-                    <Icon className="h-6 w-6 shrink-0" aria-hidden="true" />
-                    <p className="text-title font-bold">
-                      {selectedNames.a} + {selectedNames.b}: {v.label}
-                    </p>
-                  </div>
-                  <p className="mt-2 text-13 leading-relaxed">{v.meaning}</p>
-                  {selected.note && <p className="mt-2 text-13 leading-relaxed">{selected.note}</p>}
-                  {/* WHOSE VERDICT THIS IS. The footer names every source in the
+                  <option value="">{t('interactions.choose', 'Choose…')}</option>
+                  {axis.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ))}
+          </div>
+
+          <div aria-live="polite" className="mt-4">
+            {a && b && a === b && (
+              <p className="text-13 text-muted-foreground">
+                {t('interactions.same', 'Pick two different substances.')}
+              </p>
+            )}
+            {a && b && a !== b && !selected && (
+              // Not in the data is its own answer, and it is not "safe".
+              <p className="bg-muted rounded-element p-4 text-13 leading-relaxed">
+                {t(
+                  'interactions.noData',
+                  'This chart has no entry for that pair. That means no information, not a clean bill of health.',
+                )}
+              </p>
+            )}
+            {selected &&
+              selectedNames &&
+              (() => {
+                const v = interactionVisual(selected.status);
+                const Icon = v.Icon;
+                return (
+                  <div
+                    data-testid="pair-verdict"
+                    className="bg-muted rounded-element p-4"
+                    style={{ backgroundColor: `hsl(${v.tint})`, color: `hsl(${v.ink})` }}
+                  >
+                    <div className="flex items-center gap-2">
+                      <Icon className="h-6 w-6 shrink-0" aria-hidden="true" />
+                      <p className="text-title font-bold">
+                        {selectedNames.a} + {selectedNames.b}: {v.label}
+                      </p>
+                    </div>
+                    <p className="mt-2 text-13 leading-relaxed">{v.meaning}</p>
+                    {selected.note && (
+                      <p className="mt-2 text-13 leading-relaxed">{selected.note}</p>
+                    )}
+                    {/* WHOSE VERDICT THIS IS. The footer names every source in the
                       grid, but this box answers ONE pair — and a reader acting
                       on "MDMA + MAOIs: Dangerous" is entitled to know which body
                       said so, the same way the per-tag band has always shown it.
                       Three sources disagree in scope and method; "researched by"
                       is not a footnote when the answer is this specific. */}
-                  {selected.source && (
-                    <p className="mt-2 text-2xs uppercase tracking-label opacity-80">
-                      {t('interactions.perPairCredit', 'Source')}:{' '}
-                      {selected.source_url ? (
-                        <a href={selected.source_url} target="_blank" rel="noopener noreferrer">
-                          {sourceLabel(selected.source)}
-                        </a>
-                      ) : (
-                        sourceLabel(selected.source)
-                      )}
-                    </p>
-                  )}
-                </div>
-              );
-            })()}
+                    {selected.source && (
+                      <p className="mt-2 text-2xs uppercase tracking-label opacity-80">
+                        {t('interactions.perPairCredit', 'Source')}:{' '}
+                        {selected.source_url ? (
+                          <a href={selected.source_url} target="_blank" rel="noopener noreferrer">
+                            {sourceLabel(selected.source)}
+                          </a>
+                        ) : (
+                          sourceLabel(selected.source)
+                        )}
+                      </p>
+                    )}
+                  </div>
+                );
+              })()}
+          </div>
+        </section>
+
+        <div className="mt-8">
+          <Legend />
         </div>
-      </section>
 
-      <div className="mt-8">
-        <Legend />
-      </div>
-
-      {/* ── Full grid ────────────────────────────────────────────────── */}
-      <section className="mt-8" aria-labelledby="grid-h">
-        <h2 id="grid-h" className="scroll-mt-24 text-title font-bold">
-          {t('interactions.gridTitle', 'Every combination')}
-        </h2>
-        <p className="mt-2 text-13 text-muted-foreground">
-          {t('interactions.gridHint', 'Scroll sideways. {{n}} substances, {{c}} combinations.', {
-            n: axis.length,
-            c: data?.cells.length ?? 0,
-          })}
-        </p>
-        <div className="mt-4 overflow-x-auto bg-muted rounded-element">
-          <table className="border-collapse text-2xs">
-            <caption className="sr-only">
-              {t(
-                'interactions.tableCaption',
-                'Drug interaction matrix. Each cell gives the risk of combining the row substance with the column substance.',
-              )}
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col" className="sticky left-0 z-10 bg-background p-2 text-left">
-                  <span className="sr-only">{t('interactions.substance', 'Substance')}</span>
-                </th>
-                {axis.map((c) => (
-                  <th
-                    key={c.id}
-                    scope="col"
-                    className="h-28 whitespace-nowrap border-b border-border-hairline p-1 align-bottom"
-                  >
-                    <span className="block origin-bottom-left translate-x-4 -rotate-45 text-left font-bold">
-                      {c.name}
-                    </span>
+        {/* ── Full grid ────────────────────────────────────────────────── */}
+        <section className="mt-8" aria-labelledby="grid-h">
+          <h2 id="grid-h" className="scroll-mt-24 text-title font-bold">
+            {t('interactions.gridTitle', 'Every combination')}
+          </h2>
+          <p className="mt-2 text-13 text-muted-foreground">
+            {t('interactions.gridHint', 'Scroll sideways. {{n}} substances, {{c}} combinations.', {
+              n: axis.length,
+              c: data?.cells.length ?? 0,
+            })}
+          </p>
+          <div className="mt-4 overflow-x-auto bg-muted rounded-element">
+            <table className="border-collapse text-2xs">
+              <caption className="sr-only">
+                {t(
+                  'interactions.tableCaption',
+                  'Drug interaction matrix. Each cell gives the risk of combining the row substance with the column substance.',
+                )}
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col" className="sticky left-0 z-10 bg-background p-2 text-left">
+                    <span className="sr-only">{t('interactions.substance', 'Substance')}</span>
                   </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {axis.map((row) => (
-                <tr key={row.id}>
-                  <th
-                    scope="row"
-                    className="sticky left-0 z-10 whitespace-nowrap border-r border-border-hairline bg-background p-2 text-left font-bold"
-                  >
-                    <LocalizedLink
-                      to={`/tags/${encodeURIComponent(row.slug)}`}
-                      className="text-foreground no-underline hover:underline"
+                  {axis.map((c) => (
+                    <th
+                      key={c.id}
+                      scope="col"
+                      className="h-28 whitespace-nowrap border-b border-border-hairline p-1 align-bottom"
                     >
-                      {row.name}
-                    </LocalizedLink>
-                  </th>
-                  {axis.map((col) => {
-                    if (row.id === col.id) {
+                      <span className="block origin-bottom-left translate-x-4 -rotate-45 text-left font-bold">
+                        {c.name}
+                      </span>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {axis.map((row) => (
+                  <tr key={row.id}>
+                    <th
+                      scope="row"
+                      className="sticky left-0 z-10 whitespace-nowrap border-r border-border-hairline bg-background p-2 text-left font-bold"
+                    >
+                      <LocalizedLink
+                        to={`/tags/${encodeURIComponent(row.slug)}`}
+                        className="text-foreground no-underline hover:underline"
+                      >
+                        {row.name}
+                      </LocalizedLink>
+                    </th>
+                    {axis.map((col) => {
+                      if (row.id === col.id) {
+                        return (
+                          <td key={col.id} className="border border-border bg-muted p-2">
+                            <span className="sr-only">{row.name}</span>
+                          </td>
+                        );
+                      }
+                      const cell = byPair.get(pairKey(row.id, col.id));
+                      if (!cell) {
+                        return (
+                          <td key={col.id} className="border border-border p-2">
+                            <span className="sr-only">
+                              {row.name}, {col.name}: {t('interactions.noEntry', 'no entry')}
+                            </span>
+                          </td>
+                        );
+                      }
+                      const v = interactionVisual(cell.status);
+                      const Icon = v.Icon;
                       return (
-                        <td key={col.id} className="border border-border bg-muted p-2">
-                          <span className="sr-only">{row.name}</span>
-                        </td>
-                      );
-                    }
-                    const cell = byPair.get(pairKey(row.id, col.id));
-                    if (!cell) {
-                      return (
-                        <td key={col.id} className="border border-border p-2">
+                        <td
+                          key={col.id}
+                          className="bg-muted rounded-element p-2 text-center"
+                          style={{ backgroundColor: `hsl(${v.tint})`, color: `hsl(${v.ink})` }}
+                        >
+                          {/* The status is text in the accessible name; the tint
+                            and glyph are the visual layer on top of it. */}
+                          <Icon className="mx-auto h-4 w-4" aria-hidden="true" />
                           <span className="sr-only">
-                            {row.name}, {col.name}: {t('interactions.noEntry', 'no entry')}
+                            {row.name}, {col.name}: {v.label}
                           </span>
                         </td>
                       );
-                    }
-                    const v = interactionVisual(cell.status);
-                    const Icon = v.Icon;
-                    return (
-                      <td
-                        key={col.id}
-                        className="bg-muted rounded-element p-2 text-center"
-                        style={{ backgroundColor: `hsl(${v.tint})`, color: `hsl(${v.ink})` }}
-                      >
-                        {/* The status is text in the accessible name; the tint
-                            and glyph are the visual layer on top of it. */}
-                        <Icon className="mx-auto h-4 w-4" aria-hidden="true" />
-                        <span className="sr-only">
-                          {row.name}, {col.name}: {v.label}
-                        </span>
-                      </td>
-                    );
-                  })}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
 
-      {/* THE CREDIT NAMES EVERY SOURCE IN THE GRID, NOT THE BIGGEST ONE.
+        {/* THE CREDIT NAMES EVERY SOURCE IN THE GRID, NOT THE BIGGEST ONE.
           This read "published by TripSit" over all 476 cells while 48 of them
           are eve&rave Substanzhandbuch and 7 are FDA labels — the RPC returned
           its `source`/`source_url` keys as LITERALS, so the footer could only
@@ -379,30 +401,31 @@ export default function SubstanceInteractionsPage() {
           correct — and each cell now carries its own source, so the grid can
           say which body rated a given pair rather than only which bodies
           contributed somewhere. */}
-      {credits.length > 0 && (
-        <p
-          id="interaction-sources"
-          data-testid="interaction-credit"
-          className="mt-8 scroll-mt-24 text-13 leading-relaxed text-muted-foreground"
-        >
-          {t('interactions.credit', 'Interaction data researched and published by')}{' '}
-          {credits.map((s, i) => (
-            <span key={s.name}>
-              {/* Comma-joined, matching the per-tag band — no "and" key, because
+        {credits.length > 0 && (
+          <p
+            id="interaction-sources"
+            data-testid="interaction-credit"
+            className="mt-8 scroll-mt-24 text-13 leading-relaxed text-muted-foreground"
+          >
+            {t('interactions.credit', 'Interaction data researched and published by')}{' '}
+            {credits.map((s, i) => (
+              <span key={s.name}>
+                {/* Comma-joined, matching the per-tag band — no "and" key, because
                   conjunction placement is not translatable by concatenation. */}
-              {i > 0 && ', '}
-              <a href={s.url} target="_blank" rel="noopener noreferrer">
-                {s.name}
-              </a>
-            </span>
-          ))}
-          .{' '}
-          {t(
-            'interactions.creditTail',
-            'Reproduced with attribution as a harm-reduction reference.',
-          )}
-        </p>
-      )}
-    </PageContainer>
+                {i > 0 && ', '}
+                <a href={s.url} target="_blank" rel="noopener noreferrer">
+                  {s.name}
+                </a>
+              </span>
+            ))}
+            .{' '}
+            {t(
+              'interactions.creditTail',
+              'Reproduced with attribution as a harm-reduction reference.',
+            )}
+          </p>
+        )}
+      </PageContainer>
+    </>
   );
 }
