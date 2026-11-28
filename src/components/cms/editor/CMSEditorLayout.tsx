@@ -184,12 +184,15 @@ function CMSEditorBody({
   });
   // Cockpit workflow transitions (approve / request changes). The queue feeds
   // items that are in `review`.
-  const workflowState: WorkflowState | undefined =
-    queue && legacyLocationId
+  // In the review cockpit the transition is a review decision, so it starts
+  // from the sidecar's review request, not from the record's live state.
+  const workflowState: WorkflowState | undefined = queue
+    ? legacyLocationId
       ? 'review'
-      : publication.kind === 'resolved'
-        ? publication.state
-        : undefined;
+      : ((metadata?.workflow_state as WorkflowState | undefined) ?? 'review')
+    : publication.kind === 'resolved'
+      ? publication.state
+      : undefined;
   const { transition, isTransitioning } = useCMSWorkflow(workflowState);
 
   const titleValue = (config ? (state.data[config.titleField] as string) : '') ?? '';
