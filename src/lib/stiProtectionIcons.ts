@@ -18,7 +18,7 @@ export const PROTECTION_ICONS: Record<string, typeof Shield> = {
   prep: Pill,
   'testing-treatment': FlaskConical,
   'u-equals-u': HeartPulse,
-  vaccination: Syringe,
+  vaccination: Shield,
 };
 
 export const protectionIcon = (slug: string) => PROTECTION_ICONS[slug] ?? Shield;
