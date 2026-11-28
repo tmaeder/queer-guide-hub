@@ -177,7 +177,7 @@ test.describe('@smoke STI guide: what I do', () => {
     await page.getByRole('button', { name: 'Rimming', exact: true }).click();
     const result = page.getByTestId('practice-exposures');
     await expect(result).toContainText('Hepatitis A', { timeout: 30_000 });
-    await expect(result).toContainText(/Protected by/i);
+    await expect(result.getByRole('list', { name: /Protected by/i }).first()).toBeVisible();
     // Absence is listed, never silently dropped. Rimming has a route for every
     // infection, so switch to Kissing, which does not (HIV, for one).
     await page.getByRole('button', { name: 'Rimming', exact: true }).click();
