@@ -27,7 +27,7 @@ import {
   getContentType,
   getFieldsByGroup,
   getFieldGroups,
-  fieldGroupLabels,
+  getFieldGroupLabel,
 } from '@/config/contentTypeRegistry';
 import { FieldRenderer } from '@/components/cms/fields/FieldRenderer';
 import { EditorHeader } from './EditorHeader';
@@ -210,15 +210,6 @@ function CMSEditorBody({
   // Field groups for tab navigation
   const fieldGroups = useMemo(() => getFieldGroups(contentType), [contentType]);
 
-  // Precompute field counts per group
-  const fieldCountsByGroup = useMemo(() => {
-    const counts: Record<string, number> = {};
-    for (const group of fieldGroups) {
-      counts[group] = getFieldsByGroup(contentType, group).length;
-    }
-    return counts;
-  }, [contentType, fieldGroups]);
-
   // Current group's fields
   const activeFields = useMemo(
     () => getFieldsByGroup(contentType, state.activeGroup),
@@ -370,6 +361,12 @@ function CMSEditorBody({
         ? 'hsl(var(--foreground) / 0.55)'
         : 'hsl(var(--destructive))';
 
+  const visiblePanels = (config.extraPanels ?? []).filter(
+    (p) => contentType !== 'guides' || p.id !== 'quest' || state.data.format === 'quest',
+  );
+  const tabPanels = visiblePanels.filter((p) => p.group === state.activeGroup);
+  const accordionPanels = visiblePanels.filter((p) => !p.group);
+
   return (
     <div className="flex min-w-0 flex-col h-full bg-background">
       {/* ── Sticky Header ──────────────────────────────────────── */}
@@ -426,13 +423,15 @@ function CMSEditorBody({
               <TabsList className="border-b border-border min-h-12 bg-card w-full justify-start flex-nowrap overflow-x-auto">
                 {fieldGroups.map((group) => {
                   const GroupIcon = fieldGroupIcons[group];
-                  const count =
-                    contentType === 'organizations' &&
-                    group === 'location' &&
-                    Array.isArray(state.data._locations)
-                      ? state.data._locations.length
-                      : (fieldCountsByGroup[group] ?? 0);
                   const dotColor = fieldGroupColors[group];
+                  // The badge used to count FIELDS, which reads like work to do
+                  // and is not. It now only appears when a field in this tab
+                  // failed validation, i.e. when it is actionable.
+                  const errorCount = Object.keys(state.errors).filter(
+                    (name) =>
+                      !name.startsWith('_') &&
+                      config.fields.some((f) => f.name === name && f.group === group),
+                  ).length;
 
                   return (
                     <TabsTrigger
@@ -443,15 +442,21 @@ function CMSEditorBody({
                       <GroupIcon
                         style={{ width: 15, height: 15, color: dotColor }}
                         className="shrink-0"
+                        aria-hidden
                       />
                       <span>
                         {contentType === 'organizations' && group === 'location'
                           ? 'Locations'
-                          : fieldGroupLabels[group] || group}
+                          : getFieldGroupLabel(contentType, group)}
                       </span>
-                      <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] rounded-full bg-muted text-muted-foreground text-2xs font-bold leading-[18px] px-1">
-                        {count}
-                      </span>
+                      {errorCount > 0 && (
+                        <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] rounded-full bg-destructive text-destructive-foreground text-2xs font-bold leading-[18px] px-1">
+                          {errorCount}
+                          <span className="sr-only">
+                            {errorCount === 1 ? ' field needs attention' : ' fields need attention'}
+                          </span>
+                        </span>
+                      )}
                     </TabsTrigger>
                   );
                 })}
@@ -494,27 +499,42 @@ function CMSEditorBody({
                   </div>
                 ))}
 
-                {activeFields.length === 0 && (
+                {activeFields.length === 0 && tabPanels.length === 0 && (
                   <div className="col-span-full py-12 text-center">
                     <p className="text-sm text-muted-foreground">No fields in this group.</p>
                   </div>
                 )}
               </div>
+              {tabPanels.map((panel) => (
+                <section
+                  key={panel.id}
+                  aria-labelledby={`extra-panel-${panel.id}`}
+                  className="mt-6 border-t border-border pt-6"
+                >
+                  <ExtraPanelHeading panel={panel} />
+                  {state.itemId ? (
+                    panel.render(state.itemId, refresh)
+                  ) : (
+                    <p className="text-sm text-muted-foreground">
+                      Save this {config.label.singular.toLowerCase()} once to add{' '}
+                      {panel.label.toLowerCase()}.
+                    </p>
+                  )}
+                </section>
+              ))}
             </div>
           </div>
-          {state.itemId && !!config.extraPanels?.length && (
+          {state.itemId && accordionPanels.length > 0 && (
             <Accordion type="multiple" className="mt-6 rounded-container bg-card p-4">
-              {config.extraPanels
-                .filter(
-                  (p) =>
-                    contentType !== 'guides' || p.id !== 'quest' || state.data.format === 'quest',
-                )
-                .map((panel) => (
-                  <AccordionItem key={panel.id} value={panel.id}>
-                    <AccordionTrigger>{panel.label}</AccordionTrigger>
-                    <AccordionContent>{panel.render(state.itemId!, refresh)}</AccordionContent>
-                  </AccordionItem>
-                ))}
+              {accordionPanels.map((panel) => (
+                <AccordionItem key={panel.id} value={panel.id}>
+                  <AccordionTrigger>{panel.label}</AccordionTrigger>
+                  <AccordionContent>
+                    <ExtraPanelNote panel={panel} />
+                    {panel.render(state.itemId!, refresh)}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
             </Accordion>
           )}
         </div>
@@ -561,6 +581,36 @@ function CMSEditorBody({
           )}
         </>
       )}
+    </div>
+  );
+}
+
+type ExtraPanel = NonNullable<ReturnType<typeof getContentType>>['extraPanels'] extends
+  | Array<infer P>
+  | undefined
+  ? P
+  : never;
+
+/**
+ * Every extra panel saves its own rows as you edit. Saying so beside the panel
+ * is the save contract: the header Save/Reset cover the form fields only.
+ */
+function ExtraPanelNote({ panel }: { panel: ExtraPanel }) {
+  return (
+    <p className="mb-4 text-xs text-muted-foreground">
+      {panel.description ? `${panel.description} ` : ''}
+      Changes here save on their own — the header Save and Reset do not include them.
+    </p>
+  );
+}
+
+function ExtraPanelHeading({ panel }: { panel: ExtraPanel }) {
+  return (
+    <div className="mb-4">
+      <h3 id={`extra-panel-${panel.id}`} className="text-title font-semibold">
+        {panel.label}
+      </h3>
+      <ExtraPanelNote panel={panel} />
     </div>
   );
 }
