@@ -78,10 +78,16 @@ test('homepage prioritizes listings and destinations', async ({ page }) => {
   // The map band mounts on first interaction (loadDestinations scrolled), so all
   // four heads are present here. Order is the contract: listings before destinations.
   await expect(page.getByRole('heading', { name: 'Map', exact: true })).toBeVisible();
-  expect((await page.locator('main h2').allTextContents()).map((text) => text.trim())).toEqual([
+  const heads = (await page.locator('main h2').allTextContents()).map((text) => text.trim());
+  // The awareness-day band (#5837) sits between Events and Map, and only exists when
+  // an observance within 14 days has linked events -- so it is optional by design.
+  // When present it is a named band in that one slot, never elsewhere.
+  const observance = heads.length === 5 ? [expect.stringMatching(/^\S/)] : [];
+  expect(heads).toEqual([
     // The featured city is region-dependent; only that it is NAMED is invariant.
     expect.stringMatching(/^\S/),
     'Events',
+    ...observance,
     'Map',
     DESTINATIONS_HEADING,
   ]);

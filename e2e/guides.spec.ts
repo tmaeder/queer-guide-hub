@@ -86,8 +86,13 @@ test.describe('Guides — unified hub', () => {
   test('/venues still renders a guides rail', async ({ page }) => {
     await page.goto('/venues');
     await page.waitForLoadState('domcontentloaded');
-    const guidesSection = page.getByRole('region', { name: /^guides$/i });
-    await expect(guidesSection).toBeVisible({ timeout: 30_000 });
+    // Retitled "Guides from everywhere" and deferred below the venue grid (mounts on
+    // approach), so scroll until it mounts rather than waiting at the top.
+    const guidesSection = page.getByRole('region', { name: /^guides( from everywhere)?$/i });
+    await expect(async () => {
+      await page.mouse.wheel(0, 2500);
+      await expect(guidesSection).toBeVisible({ timeout: 2_000 });
+    }).toPass({ timeout: 45_000 });
     await expect(guidesSection.getByRole('link', { name: /all guides/i })).toBeVisible();
   });
 });

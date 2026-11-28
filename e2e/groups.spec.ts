@@ -39,10 +39,12 @@ test.describe('Groups — QA fixtures', () => {
   // filters correctly and the empty state renders, so there was never a product
   // bug here.
   //
-  // Waiting for the real input and addressing it by its exact placeholder fixes
-  // both halves — no race, and no chance of matching the global box.
+  // Waiting for the real input and addressing it by its exact accessible name
+  // fixes both halves — no race, and no chance of matching the global box. The
+  // name, not the placeholder: #5670 dropped the placeholder's trailing "...",
+  // which turned every test here red while the search itself still worked.
   const groupSearch = (page: import('@playwright/test').Page) =>
-    page.getByPlaceholder('Search groups...');
+    page.getByRole('searchbox', { name: 'Search groups', exact: true });
 
   test.beforeEach(async ({ page }) => {
     await page.goto('/groups', { waitUntil: 'domcontentloaded' });
@@ -72,7 +74,9 @@ test.describe('Groups — QA fixtures', () => {
     await expect(page.getByText(/no groups here yet/i)).not.toBeVisible();
     // Clear-filters CTA resets results.
     await page.getByRole('button', { name: /clear filters/i }).click();
-    await expect(page.locator('#group-directory').getByText('LGBTQ+ Book Club').first()).toBeVisible();
+    await expect(
+      page.locator('#group-directory').getByText('LGBTQ+ Book Club').first(),
+    ).toBeVisible();
   });
 
   test('public group shows Join CTA; private group shows Request to Join', async ({ page }) => {

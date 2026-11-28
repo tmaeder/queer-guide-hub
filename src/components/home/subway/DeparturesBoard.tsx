@@ -89,22 +89,25 @@ export function DeparturesBoard({ showRegionPicker = false }: { showRegionPicker
           </>
         )}
       </div>
-      {loading ? (
-        // Skeletons at the real shapes, so nothing jumps on load.
-        <BoardRowsSkeleton />
-      ) : isError && rows.length === 0 ? (
-        <HomeSectionError retrying={isFetching} onRetry={() => void refetch()} />
-      ) : rows.length === 0 ? (
-        <p className="rounded-container bg-card px-4 py-8 text-15 text-muted-foreground md:px-6">
-          {region.cityName
-            ? t('home.discovery.noCityEvents', 'No upcoming events in {{city}} yet.', {
-                city: region.cityName,
-              })
-            : t('home.discovery.pickCityForEvents', 'Choose a city to see its events.')}
-        </p>
-      ) : (
-        <BoardRows rows={rows} locale={i18n.language} />
-      )}
+      {/* One wrapper reports loading -> loaded (true, then false), not just while loading. */}
+      <div aria-busy={loading}>
+        {loading ? (
+          // Skeletons at the real shapes, so nothing jumps on load.
+          <BoardRowsSkeleton />
+        ) : isError && rows.length === 0 ? (
+          <HomeSectionError retrying={isFetching} onRetry={() => void refetch()} />
+        ) : rows.length === 0 ? (
+          <p className="rounded-container bg-card px-4 py-8 text-15 text-muted-foreground md:px-6">
+            {region.cityName
+              ? t('home.discovery.noCityEvents', 'No upcoming events in {{city}} yet.', {
+                  city: region.cityName,
+                })
+              : t('home.discovery.pickCityForEvents', 'Choose a city to see its events.')}
+          </p>
+        ) : (
+          <BoardRows rows={rows} locale={i18n.language} />
+        )}
+      </div>
       {isError && rows.length > 0 && (
         <HomeSectionError stale retrying={isFetching} onRetry={() => void refetch()} />
       )}

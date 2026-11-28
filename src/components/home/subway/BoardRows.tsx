@@ -123,10 +123,10 @@ export function BoardRows({ rows, locale }: { rows: NearYouRow[]; locale: string
   );
 }
 
-/** Loading state at the real shapes, so nothing jumps. */
+/** Loading state at the real shapes, so nothing jumps. The caller's wrapper carries aria-busy. */
 export function BoardRowsSkeleton() {
   return (
-    <div aria-busy>
+    <div>
       <div className="divide-y divide-border overflow-hidden rounded-container bg-card sm:hidden">
         {Array.from({ length: SKELETONS }).map((_, i) => (
           <div key={i} aria-hidden="true" className="flex items-center gap-4 p-2">
