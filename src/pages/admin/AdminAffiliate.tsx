@@ -10,7 +10,6 @@
  * this page keeps only what is network-level. Both old tab URLs redirect.
  */
 
-import { useState } from 'react';
 import { Navigate, useSearchParams } from 'react-router';
 import { AdminArchetypeHeader } from '@/components/admin/frames/AdminArchetypeHeader';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -58,12 +57,28 @@ const HEADERS: Record<Tab, { title: string; subtitle: string }> = {
 export default function AdminAffiliate() {
   const [searchParams, setSearchParams] = useSearchParams();
   const rawTab = searchParams.get('tab');
-  const [days, setDays] = useState('30');
-  const [vertical, setVertical] = useState('all');
+  // Period and vertical live in the URL beside the tab, so a filtered view can
+  // be shared, bookmarked and restored on reload. Defaults stay out of the URL.
+  const days = PERIODS.some((p) => p.value === searchParams.get('days'))
+    ? (searchParams.get('days') as string)
+    : '30';
+  const vertical = VERTICALS.some((v) => v.value === searchParams.get('vertical'))
+    ? (searchParams.get('vertical') as string)
+    : 'all';
+  const setParam = (key: 'tab' | 'days' | 'vertical', value: string, fallback: string) => {
+    const next = new URLSearchParams(searchParams);
+    if (value === fallback) next.delete(key);
+    else next.set(key, value);
+    setSearchParams(next, { replace: true });
+  };
+  const setDays = (v: string) => setParam('days', v, '30');
+  const setVertical = (v: string) => setParam('vertical', v, 'all');
 
   // Absorbed by the Business console — keep the old deep links working.
-  if (rawTab === 'merchants') return <Navigate to="/admin/content/organizations?tab=merchants" replace />;
-  if (rawTab === 'partners') return <Navigate to="/admin/content/organizations?tab=partners" replace />;
+  if (rawTab === 'merchants')
+    return <Navigate to="/admin/content/organizations?tab=merchants" replace />;
+  if (rawTab === 'partners')
+    return <Navigate to="/admin/content/organizations?tab=partners" replace />;
 
   const tab: Tab = TABS.includes(rawTab as Tab) ? (rawTab as Tab) : 'performance';
 
@@ -75,7 +90,7 @@ export default function AdminAffiliate() {
           <div className="flex gap-2">
             {tab === 'performance' && (
               <Select value={vertical} onValueChange={setVertical}>
-                <SelectTrigger className="w-40">
+                <SelectTrigger className="w-40" aria-label="Vertical">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -88,7 +103,7 @@ export default function AdminAffiliate() {
               </Select>
             )}
             <Select value={days} onValueChange={setDays}>
-              <SelectTrigger className="w-44">
+              <SelectTrigger className="w-44" aria-label="Period">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -112,13 +127,7 @@ export default function AdminAffiliate() {
         {HEADERS[tab].subtitle}
       </p>
 
-      <Tabs
-        value={tab}
-        onValueChange={(v) =>
-          setSearchParams(v === 'performance' ? {} : { tab: v }, { replace: true })
-        }
-        className="mb-6"
-      >
+      <Tabs value={tab} onValueChange={(v) => setParam('tab', v, 'performance')} className="mb-6">
         <TabsList>
           <TabsTrigger value="performance">Performance</TabsTrigger>
           <TabsTrigger value="revenue">Revenue</TabsTrigger>

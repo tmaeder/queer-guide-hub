@@ -9,6 +9,26 @@ import { AlertCircle, CheckCircle2 } from '@/components/icons';
 import { untypedSupabase } from '@/integrations/supabase/untyped';
 import { Badge } from '@/components/ui/badge';
 import { PARTNERS as FRONTEND_PARTNERS } from '@/lib/affiliate/config';
+import { Link } from 'react-router';
+
+/** Each key links to its partner record, opened for editing. */
+function KeyLinks({ keys }: { keys: string[] }) {
+  return (
+    <>
+      {keys.map((k, i) => (
+        <span key={k}>
+          {i > 0 && ', '}
+          <Link
+            to={`/admin/content/organizations?tab=partners&partner=${encodeURIComponent(k)}`}
+            aria-label={`Open partner ${k}`}
+          >
+            {k}
+          </Link>
+        </span>
+      ))}
+    </>
+  );
+}
 
 const SEARCH_PROXY_URL = import.meta.env.VITE_SEARCH_PROXY_URL || 'https://search.queer.guide';
 
@@ -75,7 +95,8 @@ export function RegistryDriftCard() {
       )}
       {dbNotServed.length > 0 && worker.source === 'db' && (
         <p className="mt-2 text-13 text-destructive">
-          Enabled go_key rows not served by the worker (cache lag ≤1h): {dbNotServed.join(', ')}
+          Enabled go_key rows not served by the worker (cache lag ≤1h):{' '}
+          <KeyLinks keys={dbNotServed} />
         </p>
       )}
       {clean && (
