@@ -1064,8 +1064,8 @@
       "linkBrokenOn": "This shop link failed our last check ({{date}}). The page may be gone.",
       "linkBroken": "This shop link failed our last check. The page may be gone.",
       "linkBrokenContact": "Try the contact options below.",
-      "linkStaleOn": "Link last verified {{date}} — the price or page may have changed.",
-      "linkStale": "Link not verified recently — the price or page may have changed."
+      "linkStaleOn": "Link last verified {{date}}. The price or page may have changed.",
+      "linkStale": "Link not verified recently. The price or page may have changed."
     },
     "optionsHeading": "Options offered",
     "optionsNote": "Choose an option on the seller site.",

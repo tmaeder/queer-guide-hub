@@ -1968,7 +1968,13 @@
       "billingWeek": "Wöchentliche Abrechnung",
       "billingMonth": "Monatliche Abrechnung",
       "billingYear": "Jährliche Abrechnung",
-      "recipient": "Spende geht an"
+      "recipient": "Spende geht an",
+      "soldByCheckout": "Verkauft von {{seller}}. Du bezahlst auf deren Website.",
+      "linkBrokenOn": "Dieser Shop-Link ist bei unserer letzten Prüfung fehlgeschlagen ({{date}}). Die Seite existiert möglicherweise nicht mehr.",
+      "linkBroken": "Dieser Shop-Link ist bei unserer letzten Prüfung fehlgeschlagen. Die Seite existiert möglicherweise nicht mehr.",
+      "linkBrokenContact": "Versuche es über die Kontaktmöglichkeiten unten.",
+      "linkStaleOn": "Link zuletzt geprüft am {{date}}. Preis oder Seite können sich geändert haben.",
+      "linkStale": "Link länger nicht geprüft. Preis oder Seite können sich geändert haben."
     },
     "optionsHeading": "Angebotene Optionen",
     "optionsNote": "Wähle eine Option auf der Website des Verkäufers.",
@@ -3124,7 +3130,8 @@
         "noResults": "Keine Ergebnisse",
         "loading": "Wird geladen…",
         "excerpt": "Auszug.",
-        "continueAtSource": "Bei der Quelle weiterlesen"
+        "continueAtSource": "Bei der Quelle weiterlesen",
+        "lifeFacts": "Lebensdaten"
       },
       "loadMoreCount": "Mehr laden ({{count}} weitere)",
       "lede": "{{count}} Menschen aus LGBTIQ-Geschichte, Kultur und Communitys.",
@@ -3195,7 +3202,11 @@
         "privateVisibility": "Nur die Organisator*innen sehen, wer Mitglied ist. Beiträge, Treffen und Chat sind für Mitglieder.",
         "publicVisibility": "Alle sehen, dass du Mitglied bist. Beiträge und Chat sind für Mitglieder.",
         "rules": "Gruppenregeln",
-        "noRules": "Diese Gruppe hat keine Regeln festgelegt."
+        "noRules": "Diese Gruppe hat keine Regeln festgelegt.",
+        "noRulesOrganiser": "Noch keine Regeln. Regeln zeigen, was Leute vor dem Beitritt erwartet.",
+        "addRules": "Bitte das Team, Regeln hinzuzufügen",
+        "memberTitle": "Regeln und Privatsphäre",
+        "visibilityMember": "Wer was sehen kann"
       },
       "opening": {
         "allGroups": "Alle Gruppen",
@@ -4110,7 +4121,8 @@
     "explorePeople": "Menschen und Kultur",
     "explorePeopleNote": "Queere Leben mit Bezug zu diesem Land.",
     "exploreDestinations": "Weitere Reiseziele",
-    "exploreDestinationsNote": "Vergleiche ein anderes Land, wenn du so weit bist."
+    "exploreDestinationsNote": "Vergleiche ein anderes Land, wenn du so weit bist.",
+    "moreCities": "Weitere Städte"
   },
   "inbox": {
     "title": "Posteingang",
@@ -4904,7 +4916,8 @@
       "place": "Ort",
       "city": "Stadt",
       "country": "Land",
-      "explore": "Damals & heute"
+      "explore": "Damals & heute",
+      "visit": "Diese Geschichte besuchen"
     },
     "entityType": {
       "personality": "Person",

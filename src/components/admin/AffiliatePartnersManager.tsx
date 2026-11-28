@@ -1,6 +1,6 @@
 import { ContentListPanel } from '@/components/cms/ContentListPanel';
 import { partnerListConfig } from '@/components/admin/business/organisationListConfigs';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { Button } from '@/components/ui/button';
 import {
@@ -87,18 +87,18 @@ export function AffiliatePartnersManager({
   // is what such a warning is about, so the advanced section opens with it.
   const [searchParams] = useSearchParams();
   const deepLinkKey = searchParams.get('partner');
-  const deepLinked = useRef<string | null>(null);
-  useEffect(() => {
-    if (!deepLinkKey || loading || deepLinked.current === deepLinkKey) return;
+  // Handled during render (React's "adjust state when an input changes"
+  // pattern) rather than in an effect: opens once per key, after the list loads.
+  const [deepLinked, setDeepLinked] = useState<string | null>(null);
+  if (deepLinkKey && !loading && deepLinked !== deepLinkKey) {
     const match = allPartners.find(
       (p) => (p as unknown as Record<string, unknown>).go_key === deepLinkKey,
     );
-    if (!match) return;
-    deepLinked.current = deepLinkKey;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-shot sync from the URL (an external input) once the partner list has loaded.
-    openEdit(match, true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- open once per key
-  }, [deepLinkKey, loading, allPartners]);
+    if (match) {
+      setDeepLinked(deepLinkKey);
+      openEdit(match, true);
+    }
+  }
 
   const handleSave = async () => {
     if (!form.partner_name.trim()) {

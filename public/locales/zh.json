@@ -1785,7 +1785,13 @@
       "billingWeek": "按周计费",
       "billingMonth": "按月计费",
       "billingYear": "按年计费",
-      "recipient": "捐款给"
+      "recipient": "捐款给",
+      "soldByCheckout": "由 {{seller}} 销售。在其网站付款。",
+      "linkBrokenOn": "此商店链接在我们上次检查时失败({{date}})。页面可能已不存在。",
+      "linkBroken": "此商店链接在我们上次检查时失败。页面可能已不存在。",
+      "linkBrokenContact": "请尝试下方的联系方式。",
+      "linkStaleOn": "链接最后验证于 {{date}}。价格或页面可能已变化。",
+      "linkStale": "链接近期未验证。价格或页面可能已变化。"
     },
     "optionsHeading": "可选项",
     "optionsNote": "请在卖家网站上选择选项。",
@@ -3124,7 +3130,8 @@
         "noResults": "没有结果",
         "loading": "加载中…",
         "excerpt": "节选。",
-        "continueAtSource": "前往来源继续阅读"
+        "continueAtSource": "前往来源继续阅读",
+        "lifeFacts": "生平资料"
       },
       "loadMoreCount": "加载更多（剩余{{count}}位）",
       "lede": "{{count}}位与 LGBTIQ 历史、文化和社群相关的人物。",
@@ -3195,7 +3202,11 @@
         "privateVisibility": "只有组织者能看到谁是成员。帖子、聚会和聊天仅限成员。",
         "publicVisibility": "任何人都能看到你是成员。帖子和聊天仅限成员。",
         "rules": "小组规则",
-        "noRules": "该小组尚未设置规则。"
+        "noRules": "该小组尚未设置规则。",
+        "noRulesOrganiser": "尚无规则。规则让人们在加入前知道会遇到什么。",
+        "addRules": "请团队添加规则",
+        "memberTitle": "规则与隐私",
+        "visibilityMember": "谁能看到什么"
       },
       "opening": {
         "allGroups": "所有小组",
@@ -4110,7 +4121,8 @@
     "explorePeople": "人物与文化",
     "explorePeopleNote": "与这个国家相关的酷儿生活。",
     "exploreDestinations": "更多目的地",
-    "exploreDestinationsNote": "准备好后，可以对比另一个国家。"
+    "exploreDestinationsNote": "准备好后，可以对比另一个国家。",
+    "moreCities": "更多城市"
   },
   "inbox": {
     "title": "收件箱",
@@ -4904,7 +4916,8 @@
       "place": "地点",
       "city": "城市",
       "country": "国家",
-      "explore": "[ZH] Then & now"
+      "explore": "[ZH] Then & now",
+      "visit": "探访这段历史"
     },
     "entityType": {
       "personality": "人物",

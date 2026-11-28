@@ -1785,7 +1785,13 @@
       "billingWeek": "Facturación semanal",
       "billingMonth": "Facturación mensual",
       "billingYear": "Facturación anual",
-      "recipient": "La donación va a"
+      "recipient": "La donación va a",
+      "soldByCheckout": "Vendido por {{seller}}. Pagas en su web.",
+      "linkBrokenOn": "Este enlace de la tienda falló en nuestra última comprobación ({{date}}). Puede que la página ya no exista.",
+      "linkBroken": "Este enlace de la tienda falló en nuestra última comprobación. Puede que la página ya no exista.",
+      "linkBrokenContact": "Prueba las opciones de contacto de abajo.",
+      "linkStaleOn": "Enlace verificado por última vez el {{date}}. El precio o la página pueden haber cambiado.",
+      "linkStale": "Enlace sin verificar recientemente. El precio o la página pueden haber cambiado."
     },
     "optionsHeading": "Opciones disponibles",
     "optionsNote": "Elige una opción en el sitio del vendedor.",
@@ -3124,7 +3130,8 @@
         "noResults": "Sin resultados",
         "loading": "Cargando…",
         "excerpt": "Extracto.",
-        "continueAtSource": "Seguir leyendo en la fuente"
+        "continueAtSource": "Seguir leyendo en la fuente",
+        "lifeFacts": "Datos biográficos"
       },
       "loadMoreCount": "Cargar más ({{count}} restantes)",
       "lede": "{{count}} personas vinculadas a la historia, la cultura y las comunidades LGBTIQ.",
@@ -3195,7 +3202,11 @@
         "privateVisibility": "Solo la organización puede ver quién es miembro. Las publicaciones, los encuentros y el chat son para miembros.",
         "publicVisibility": "Cualquiera puede ver que eres miembro. Las publicaciones y el chat son para miembros.",
         "rules": "Normas del grupo",
-        "noRules": "Este grupo no ha definido normas."
+        "noRules": "Este grupo no ha definido normas.",
+        "noRulesOrganiser": "Aún no hay normas. Las normas explican qué esperar antes de unirse.",
+        "addRules": "Pide al equipo que añada normas",
+        "memberTitle": "Normas y privacidad",
+        "visibilityMember": "Quién puede ver qué"
       },
       "opening": {
         "allGroups": "Todos los grupos",
@@ -4110,7 +4121,8 @@
     "explorePeople": "Personas y cultura",
     "explorePeopleNote": "Vidas queer ligadas a este país.",
     "exploreDestinations": "Más destinos",
-    "exploreDestinationsNote": "Compara con otro país cuando quieras."
+    "exploreDestinationsNote": "Compara con otro país cuando quieras.",
+    "moreCities": "Más ciudades"
   },
   "inbox": {
     "title": "Bandeja de entrada",
@@ -4904,7 +4916,8 @@
       "place": "Lugar",
       "city": "Ciudad",
       "country": "País",
-      "explore": "[ES] Then & now"
+      "explore": "[ES] Then & now",
+      "visit": "Visita esta historia"
     },
     "entityType": {
       "personality": "Persona",
