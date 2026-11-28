@@ -122,13 +122,16 @@ test.describe('event programme roles — admin panel', () => {
     const data = await programme(request, child.id);
 
     await page.goto(`/admin/content/events?edit=${child.parent_event_id}`);
-    // extraPanels render as accordion sections in CMSEditorLayout.
-    await page.getByRole('button', { name: 'Programme', exact: true }).click();
+    // The programme panel lives inside the editor's first tab ("When &
+    // programme") as a labelled section, not in the accordion below the form.
+    await page.locator('[role="tab"][data-field-group="basic"]').click();
+    const panel = page.getByRole('region', { name: 'Programme', exact: true });
+    await expect(panel).toBeVisible({ timeout: 20_000 });
 
-    const selects = page.getByRole('combobox', { name: /^Role of / });
+    const selects = panel.getByRole('combobox', { name: /^Role of / });
     await expect(selects.first()).toBeVisible({ timeout: 20_000 });
     await expect(selects).toHaveCount(data.children.length);
-    const switches = page.getByRole('switch', { name: 'Official' });
+    const switches = panel.getByRole('switch', { name: 'Official' });
     await expect(switches).toHaveCount(data.children.length);
 
     // The panel orders children exactly as the RPC returns them.
