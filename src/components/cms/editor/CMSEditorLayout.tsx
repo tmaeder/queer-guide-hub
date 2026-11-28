@@ -27,7 +27,7 @@ import {
   getContentType,
   getFieldsByGroup,
   getFieldGroups,
-  fieldGroupLabels,
+  getFieldGroupLabel,
 } from '@/config/contentTypeRegistry';
 import { FieldRenderer } from '@/components/cms/fields/FieldRenderer';
 import { EditorHeader } from './EditorHeader';
@@ -39,6 +39,7 @@ import { useEditorQueue } from './hooks/useEditorQueue';
 import { useEditorShortcuts } from './hooks/useEditorShortcuts';
 import { toast } from 'sonner';
 import type { FieldGroup, WorkflowState } from '@/types/cms';
+import { resolvePublication } from '@/lib/cms/publication';
 import type { EditorQueue } from '@/components/admin/shell/AdminShell';
 import { brandColors } from '@/theme/brandColors';
 import { Button } from '@/components/ui/button';
@@ -162,7 +163,7 @@ function CMSEditorBody({
     refresh,
     setActiveGroup,
     metadata,
-    updateMetadata,
+    metadataStatus,
   } = useCMSEditor({
     contentType,
     itemId,
@@ -171,21 +172,27 @@ function CMSEditorBody({
     initialGroup: legacyLocationId ? 'location' : undefined,
   });
 
+  // One resolver for every publication surface: the header, the Workflow
+  // panel and ⌘Enter all read the record's own state (see lib/cms/publication).
+  const publication = resolvePublication({
+    contentTypeId: contentType,
+    itemId: state.itemId,
+    // The SAVED row: an unsaved edit to a status field is not yet publication.
+    row: state.originalData,
+    metadata,
+    metadataStatus,
+  });
   // Cockpit workflow transitions (approve / request changes). The queue feeds
-  // items that are in `review`; fall back to the record's own workflow_state.
-  const workflowState =
-    contentType === 'guides'
-      ? (state.data.status as WorkflowState)
-      : queue && legacyLocationId
-        ? 'review'
-        : ((metadata?.workflow_state as WorkflowState) ??
-          (contentType === 'organizations'
-            ? state.data.status === 'active'
-              ? 'published'
-              : state.data.status === 'archived'
-                ? 'archived'
-                : 'draft'
-            : 'review'));
+  // items that are in `review`.
+  // In the review cockpit the transition is a review decision, so it starts
+  // from the sidecar's review request, not from the record's live state.
+  const workflowState: WorkflowState | undefined = queue
+    ? legacyLocationId
+      ? 'review'
+      : ((metadata?.workflow_state as WorkflowState | undefined) ?? 'review')
+    : publication.kind === 'resolved'
+      ? publication.state
+      : undefined;
   const { transition, isTransitioning } = useCMSWorkflow(workflowState);
 
   const titleValue = (config ? (state.data[config.titleField] as string) : '') ?? '';
@@ -209,15 +216,6 @@ function CMSEditorBody({
 
   // Field groups for tab navigation
   const fieldGroups = useMemo(() => getFieldGroups(contentType), [contentType]);
-
-  // Precompute field counts per group
-  const fieldCountsByGroup = useMemo(() => {
-    const counts: Record<string, number> = {};
-    for (const group of fieldGroups) {
-      counts[group] = getFieldsByGroup(contentType, group).length;
-    }
-    return counts;
-  }, [contentType, fieldGroups]);
 
   // Current group's fields
   const activeFields = useMemo(
@@ -278,18 +276,27 @@ function CMSEditorBody({
   });
 
   // ── Global shortcuts: ⌘S save, ⌘Enter publish (queue mode owns ⌘Enter) ──
+  // Publishing must publish what the editor shows. Both the clicked Workflow
+  // action and ⌘Enter go through this: unsaved edits are saved (and
+  // validated) first, and a failed save stops the publish.
+  const ensureSaved = useCallback(async () => {
+    if (!state.isDirty) return true;
+    return save();
+  }, [state.isDirty, save]);
+
   const handlePublish = useCallback(async () => {
     if (!config || !state.itemId) return;
-    if (state.isDirty) {
-      const saved = await save();
-      if (!saved) return;
+    if (publication.kind !== 'resolved' || publication.model === 'record') {
+      toast.info('This record is live once saved — there is no separate publish step.');
+      return;
     }
+    if (!(await ensureSaved())) return;
     const ok = await transition(config.tableName, state.itemId, 'published');
     if (ok) {
       await refresh();
       toast.success('Published');
     } else toast.error('Could not publish — check workflow state / permissions');
-  }, [config, state.itemId, state.isDirty, save, transition, refresh]);
+  }, [config, state.itemId, publication, ensureSaved, transition, refresh]);
 
   useEditorShortcuts({
     publishEnabled: !inQueue,
@@ -370,6 +377,12 @@ function CMSEditorBody({
         ? 'hsl(var(--foreground) / 0.55)'
         : 'hsl(var(--destructive))';
 
+  const visiblePanels = (config.extraPanels ?? []).filter(
+    (p) => contentType !== 'guides' || p.id !== 'quest' || state.data.format === 'quest',
+  );
+  const tabPanels = visiblePanels.filter((p) => p.group === state.activeGroup);
+  const accordionPanels = visiblePanels.filter((p) => !p.group);
+
   return (
     <div className="flex min-w-0 flex-col h-full bg-background">
       {/* ── Sticky Header ──────────────────────────────────────── */}
@@ -377,6 +390,7 @@ function CMSEditorBody({
         <EditorHeader
           contentType={config}
           state={state}
+          publication={publication}
           onSave={handleSave}
           onReset={reset}
           onClose={onClose}
@@ -426,13 +440,15 @@ function CMSEditorBody({
               <TabsList className="border-b border-border min-h-12 bg-card w-full justify-start flex-nowrap overflow-x-auto">
                 {fieldGroups.map((group) => {
                   const GroupIcon = fieldGroupIcons[group];
-                  const count =
-                    contentType === 'organizations' &&
-                    group === 'location' &&
-                    Array.isArray(state.data._locations)
-                      ? state.data._locations.length
-                      : (fieldCountsByGroup[group] ?? 0);
                   const dotColor = fieldGroupColors[group];
+                  // The badge used to count FIELDS, which reads like work to do
+                  // and is not. It now only appears when a field in this tab
+                  // failed validation, i.e. when it is actionable.
+                  const errorCount = Object.keys(state.errors).filter(
+                    (name) =>
+                      !name.startsWith('_') &&
+                      config.fields.some((f) => f.name === name && f.group === group),
+                  ).length;
 
                   return (
                     <TabsTrigger
@@ -443,15 +459,21 @@ function CMSEditorBody({
                       <GroupIcon
                         style={{ width: 15, height: 15, color: dotColor }}
                         className="shrink-0"
+                        aria-hidden
                       />
                       <span>
                         {contentType === 'organizations' && group === 'location'
                           ? 'Locations'
-                          : fieldGroupLabels[group] || group}
+                          : getFieldGroupLabel(contentType, group)}
                       </span>
-                      <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] rounded-full bg-muted text-muted-foreground text-2xs font-bold leading-[18px] px-1">
-                        {count}
-                      </span>
+                      {errorCount > 0 && (
+                        <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] rounded-full bg-destructive text-destructive-foreground text-2xs font-bold leading-[18px] px-1">
+                          {errorCount}
+                          <span className="sr-only">
+                            {errorCount === 1 ? ' field needs attention' : ' fields need attention'}
+                          </span>
+                        </span>
+                      )}
                     </TabsTrigger>
                   );
                 })}
@@ -494,27 +516,42 @@ function CMSEditorBody({
                   </div>
                 ))}
 
-                {activeFields.length === 0 && (
+                {activeFields.length === 0 && tabPanels.length === 0 && (
                   <div className="col-span-full py-12 text-center">
                     <p className="text-sm text-muted-foreground">No fields in this group.</p>
                   </div>
                 )}
               </div>
+              {tabPanels.map((panel) => (
+                <section
+                  key={panel.id}
+                  aria-labelledby={`extra-panel-${panel.id}`}
+                  className="mt-6 border-t border-border pt-6"
+                >
+                  <ExtraPanelHeading panel={panel} />
+                  {state.itemId ? (
+                    panel.render(state.itemId, refresh)
+                  ) : (
+                    <p className="text-sm text-muted-foreground">
+                      Save this {config.label.singular.toLowerCase()} once to add{' '}
+                      {panel.label.toLowerCase()}.
+                    </p>
+                  )}
+                </section>
+              ))}
             </div>
           </div>
-          {state.itemId && !!config.extraPanels?.length && (
+          {state.itemId && accordionPanels.length > 0 && (
             <Accordion type="multiple" className="mt-6 rounded-container bg-card p-4">
-              {config.extraPanels
-                .filter(
-                  (p) =>
-                    contentType !== 'guides' || p.id !== 'quest' || state.data.format === 'quest',
-                )
-                .map((panel) => (
-                  <AccordionItem key={panel.id} value={panel.id}>
-                    <AccordionTrigger>{panel.label}</AccordionTrigger>
-                    <AccordionContent>{panel.render(state.itemId!, refresh)}</AccordionContent>
-                  </AccordionItem>
-                ))}
+              {accordionPanels.map((panel) => (
+                <AccordionItem key={panel.id} value={panel.id}>
+                  <AccordionTrigger>{panel.label}</AccordionTrigger>
+                  <AccordionContent>
+                    <ExtraPanelNote panel={panel} />
+                    {panel.render(state.itemId!, refresh)}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
             </Accordion>
           )}
         </div>
@@ -525,8 +562,11 @@ function CMSEditorBody({
             contentType={contentType}
             itemId={state.itemId ?? itemId}
             metadata={metadata}
-            onUpdateMetadata={updateMetadata}
-            onWorkflowChange={config.editorRpc || contentType === 'guides' ? refresh : undefined}
+            metadataStatus={metadataStatus}
+            savedRecord={state.originalData}
+            onJumpToGroup={setActiveGroup}
+            ensureSaved={ensureSaved}
+            onWorkflowChange={refresh}
             qualitySource={state.data}
             onApplyField={setField}
             onJumpToField={handleJumpToField}
@@ -561,6 +601,35 @@ function CMSEditorBody({
           )}
         </>
       )}
+    </div>
+  );
+}
+
+type ExtraPanel = NonNullable<ReturnType<typeof getContentType>>['extraPanels'] extends
+  Array<infer P> | undefined
+  ? P
+  : never;
+
+/**
+ * Every extra panel saves its own rows as you edit. Saying so beside the panel
+ * is the save contract: the header Save/Reset cover the form fields only.
+ */
+function ExtraPanelNote({ panel }: { panel: ExtraPanel }) {
+  return (
+    <p className="mb-4 text-xs text-muted-foreground">
+      {panel.description ? `${panel.description} ` : ''}
+      Changes here save on their own — the header Save and Reset do not include them.
+    </p>
+  );
+}
+
+function ExtraPanelHeading({ panel }: { panel: ExtraPanel }) {
+  return (
+    <div className="mb-4">
+      <h3 id={`extra-panel-${panel.id}`} className="text-title font-semibold">
+        {panel.label}
+      </h3>
+      <ExtraPanelNote panel={panel} />
     </div>
   );
 }

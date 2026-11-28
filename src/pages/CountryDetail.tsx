@@ -235,15 +235,24 @@ export default function CountryDetail() {
       .slice(0, 6);
   }, [country, cities, editorial?.name]);
 
+  // The overview previews the first three cities; the Cities section lists
+  // the rest so Sydney/Melbourne/Brisbane are not shown twice in a row. A
+  // criminalising country has no preview, so its section keeps everything.
+  const discoveryCities =
+    country && !hasAnyCriminalizationSignal(country.lgbti_criminalization)
+      ? cities.slice(0, 3)
+      : [];
+  const remainingCities = cities.slice(discoveryCities.length);
+
   const sections: GeoSection[] = country
     ? geoSections([
         {
           id: 'cities',
           title: t('country.section.cities', 'Cities'),
           content:
-            cities.length > 0 ? (
+            remainingCities.length > 0 ? (
               <div>
-                <CountryCitiesTab cities={cities} />
+                <CountryCitiesTab cities={remainingCities} />
                 <div className="mt-4">{seeAll('/cities')}</div>
               </div>
             ) : null,
@@ -443,10 +452,6 @@ export default function CountryDetail() {
       }
     : null;
 
-  const discoveryCities = hasAnyCriminalizationSignal(country.lgbti_criminalization)
-    ? []
-    : cities.slice(0, 3);
-
   const eyebrowParts = [t('country.eyebrow', 'Country')];
   if (country.continents?.name) eyebrowParts.push(country.continents.name);
 
@@ -521,13 +526,19 @@ export default function CountryDetail() {
                     <h2 className="font-display text-headline leading-tight">
                       {t('country.section.cities', 'Cities')}
                     </h2>
-                    <a
-                      href="#cities"
-                      className="inline-flex min-h-11 items-center gap-2 text-13 font-bold underline-offset-4 hover:underline"
-                    >
-                      {t('cities.detail.seeAll', 'See all')}
-                      <TransitIcon name="arrow-right" size={16} className="rtl:rotate-180" />
-                    </a>
+                    {/* Leads into the fuller list below, or straight to the
+                        directory when the preview already is the whole list. */}
+                    {remainingCities.length > 0 ? (
+                      <a
+                        href="#cities"
+                        className="inline-flex min-h-11 items-center gap-2 text-13 font-bold underline-offset-4 hover:underline"
+                      >
+                        {t('country.moreCities', 'More cities')}
+                        <TransitIcon name="arrow-down" size={16} />
+                      </a>
+                    ) : (
+                      <SeeAllLink to="/cities" label={t('cities.detail.seeAll', 'See all')} />
+                    )}
                   </div>
                   <ul className="mt-4 divide-y divide-border-hairline lg:grid lg:grid-cols-3 lg:gap-4 lg:divide-y-0">
                     {discoveryCities.map((city) => {

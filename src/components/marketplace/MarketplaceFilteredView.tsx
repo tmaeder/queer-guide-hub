@@ -8,6 +8,7 @@ import {
 } from '@/hooks/useMarketplace';
 import { useEntityImageAssets } from '@/hooks/useEntityImageAssets';
 import { MarketplaceCard } from './MarketplaceCard';
+import { groupVariantFamilies } from '@/lib/marketplaceVariantFamily';
 import { AffiliateDisclosure } from './AffiliateDisclosure';
 import { Button } from '@/components/ui/button';
 import { ErrorState, LoadingTimeout } from '@/components/ui/EmptyState';
@@ -25,6 +26,13 @@ interface MarketplaceFilteredViewProps {
   emptyAction?: { label: string; to: string };
   /** Attribution surface passed through to the cards' outbound /go links. */
   surface?: MarketplaceSurface;
+  /**
+   * Show one card per product family (Shopify size/colour variants of one
+   * product) instead of one per variant. Maker and merchant pages only: a
+   * category page mixes shops, where the same grouping would still be correct
+   * but has not been reviewed.
+   */
+  groupVariants?: boolean;
 }
 
 const GRID_CLASSES =
@@ -46,6 +54,7 @@ export function MarketplaceFilteredView({
   emptyTitle,
   emptyAction,
   surface = 'marketplace_grid',
+  groupVariants = false,
 }: MarketplaceFilteredViewProps) {
   const { t } = useTranslation();
   const { listings, total, pageSize, loading, loadingTimedOut, error, fetchListings } =
@@ -96,6 +105,14 @@ export function MarketplaceFilteredView({
   }, [listings, page]);
 
   const listingIds = useMemo(() => accumulated.map((l) => l.id), [accumulated]);
+  const families = useMemo(
+    () =>
+      groupVariants
+        ? groupVariantFamilies(accumulated)
+        : accumulated.map((listing) => ({ listing, count: 1 })),
+    [accumulated, groupVariants],
+  );
+  const grouped = families.length < accumulated.length;
   const { assets } = useEntityImageAssets('marketplace_listing', listingIds, accumulated);
 
   const totalPages = Math.ceil(total / pageSize);
@@ -175,8 +192,16 @@ export function MarketplaceFilteredView({
 
       {!error && accumulated.length > 0 && (
         <>
+          {grouped && (
+            <p className="mb-4 text-13 text-muted-foreground">
+              {t(
+                'marketplace.variantsGrouped',
+                'Variants of one product, such as sizes and colours, share one card.',
+              )}
+            </p>
+          )}
           <StaggerGrid className={GRID_CLASSES}>
-            {accumulated.map((listing, index) => (
+            {families.map(({ listing, count }, index) => (
               <div key={listing.id}>
                 <MarketplaceCard
                   listing={listing}
@@ -184,6 +209,11 @@ export function MarketplaceFilteredView({
                   priority={index < 8}
                   surface={surface}
                 />
+                {count > 1 && (
+                  <p className="mt-2 text-13 text-muted-foreground tabular-nums">
+                    {t('marketplace.variantCount', '{{n}} variants', { n: count })}
+                  </p>
+                )}
               </div>
             ))}
           </StaggerGrid>

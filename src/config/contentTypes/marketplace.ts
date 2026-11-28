@@ -1,6 +1,13 @@
 import { ShoppingBag } from '@/components/icons';
 import type { ContentTypeConfig, FieldConfig } from '@/types/cms';
 
+const hasValue = (v: unknown) => v != null && String(v).trim() !== '';
+/** Book facts apply to the Books & art department. A value already set stays
+ *  visible whatever the department, so no stored data is hidden. */
+const isBook = (v: Record<string, unknown>) => v.department === 'books_art';
+/** Ticket, membership and donation facts live under Services. */
+const isService = (v: Record<string, unknown>) => v.department === 'services';
+
 export const marketplaceFields: FieldConfig[] = [
   {
     name: 'title',
@@ -12,33 +19,57 @@ export const marketplaceFields: FieldConfig[] = [
     sortable: true,
   },
   { name: 'description', label: 'Description', type: 'richtext', group: 'basic', colSpan: 2 },
+  // Brand and seller are different parties: the brand MAKES the product, the
+  // seller is the shop the buy button opens (a book's brand is its authors; a
+  // retailer sells many brands). The public page names both when they differ.
   {
-    name: 'category',
-    label: 'Category',
+    name: 'brand',
+    label: 'Brand (maker)',
+    type: 'text',
+    group: 'basic',
+    helpText: 'Who makes it, e.g. "TomboyX". For a book, the author.',
+  },
+  {
+    name: 'business_name',
+    label: 'Seller',
     type: 'text',
     required: true,
     group: 'basic',
-    filterable: true,
+    helpText: 'The shop the buy button opens, e.g. "Otherwild". Can be the same as the brand.',
   },
-  { name: 'subcategory', label: 'Subcategory', type: 'text', group: 'basic' },
+  { name: 'business_type', label: 'Seller type', type: 'text', group: 'basic' },
   {
-    name: 'category_id',
-    label: 'Editorial category',
-    type: 'select',
+    name: 'book_format',
+    label: 'Book format',
+    type: 'text',
     group: 'basic',
-    dynamicOptions: {
-      table: 'marketplace_categories',
-      valueColumn: 'id',
-      labelColumn: 'name',
-      orderBy: 'sort_order',
-      activeColumn: 'is_active',
-    },
+    visibleWhen: (v) => isBook(v) || hasValue(v.book_format),
+    helpText: 'Optional. e.g. "Paperback", "Hardcover", "Ebook".',
   },
+  {
+    name: 'book_language',
+    label: 'Book language',
+    type: 'text',
+    group: 'basic',
+    visibleWhen: (v) => isBook(v) || hasValue(v.book_language),
+    helpText: 'Optional. Two-letter language code, e.g. "en" for English, "de" for German.',
+  },
+  {
+    name: 'publisher',
+    label: 'Publisher',
+    type: 'text',
+    group: 'basic',
+    visibleWhen: (v) => isBook(v) || hasValue(v.publisher),
+    helpText: 'Optional.',
+  },
+  // Classification: the two pickers readers browse by. Browse group is the
+  // shelf on /marketplace (e.g. "Tops"); product type narrows it ("T-shirts").
   {
     name: 'subcategory_group',
     label: 'Browse group',
     type: 'select',
-    group: 'basic',
+    group: 'relationships',
+    helpText: 'The shelf this appears on when readers browse the marketplace, e.g. "Tops".',
     dynamicOptions: {
       table: 'taxonomy_terms',
       valueColumn: 'value',
@@ -54,8 +85,9 @@ export const marketplaceFields: FieldConfig[] = [
     name: 'subcategory_fine',
     label: 'Product type',
     type: 'select',
-    group: 'basic',
-    helpText: 'Choose a browse group first.',
+    group: 'relationships',
+    helpText:
+      'A narrower type inside the browse group, e.g. "T-shirts". Choose a browse group first.',
     dynamicOptions: {
       table: 'taxonomy_terms',
       valueColumn: 'value',
@@ -67,30 +99,39 @@ export const marketplaceFields: FieldConfig[] = [
       extraColumns: ['id', 'parent_id'],
     },
   },
-  { name: 'brand', label: 'Brand', type: 'text', group: 'basic' },
+  // Imported data: what the merchant feed sent. Kept editable because the feed
+  // category still drives the page breadcrumb and the "Category" fact.
   {
-    name: 'book_format',
-    label: 'Book format',
+    name: 'category',
+    label: 'Feed category',
     type: 'text',
-    group: 'basic',
-    helpText: 'Optional, books only. e.g. "Paperback", "Hardcover", "Ebook".',
+    required: true,
+    group: 'external',
+    filterable: true,
+    helpText: 'As the merchant feed names it. Shown as the breadcrumb on the listing page.',
   },
   {
-    name: 'book_language',
-    label: 'Book language',
+    name: 'subcategory',
+    label: 'Feed subcategory',
     type: 'text',
-    group: 'basic',
-    helpText: 'Optional, books only. Lowercase 2-letter ISO 639-1 code (en, de).',
+    group: 'external',
+    helpText: 'As the merchant feed names it. Shown as "Category" on the listing page.',
   },
   {
-    name: 'publisher',
-    label: 'Publisher',
-    type: 'text',
-    group: 'basic',
-    helpText: 'Optional, books only.',
+    name: 'category_id',
+    label: 'Legacy editorial category',
+    type: 'select',
+    group: 'external',
+    helpText:
+      'An older category list the public site does not read. Use Browse group and Product type instead.',
+    dynamicOptions: {
+      table: 'marketplace_categories',
+      valueColumn: 'id',
+      labelColumn: 'name',
+      orderBy: 'sort_order',
+      activeColumn: 'is_active',
+    },
   },
-  { name: 'business_name', label: 'Business Name', type: 'text', required: true, group: 'basic' },
-  { name: 'business_type', label: 'Business Type', type: 'text', group: 'basic' },
   { name: 'price', label: 'Price', type: 'number', group: 'details', min: 0 },
   {
     name: 'price_type',
@@ -110,6 +151,7 @@ export const marketplaceFields: FieldConfig[] = [
     label: 'Event date',
     type: 'datetime',
     group: 'details',
+    visibleWhen: (v) => isService(v) || hasValue(v.event_date),
     helpText: 'Optional, tickets only. Date of the event the ticket is for.',
   },
   {
@@ -117,6 +159,7 @@ export const marketplaceFields: FieldConfig[] = [
     label: 'Billing interval',
     type: 'select',
     group: 'details',
+    visibleWhen: (v) => isService(v) || hasValue(v.billing_interval),
     helpText: 'Optional, memberships and services only. How often it is billed.',
     options: [
       { value: 'one_time', label: 'One-time' },
@@ -130,12 +173,19 @@ export const marketplaceFields: FieldConfig[] = [
     label: 'Donation recipient',
     type: 'text',
     group: 'details',
+    visibleWhen: (v) => isService(v) || hasValue(v.recipient),
     helpText: 'Optional, donations only. Who the money goes to.',
   },
   { name: 'contact_email', label: 'Contact Email', type: 'email', group: 'details' },
   { name: 'contact_phone', label: 'Contact Phone', type: 'phone', group: 'details' },
   { name: 'website', label: 'Website', type: 'url', group: 'details' },
-  { name: 'location', label: 'Location', type: 'text', group: 'location' },
+  {
+    name: 'location',
+    label: 'Ships from',
+    type: 'text',
+    group: 'location',
+    helpText: 'Where the seller ships from, e.g. "Berlin, Germany".',
+  },
   {
     name: 'social_media',
     label: 'Social Media',
@@ -204,7 +254,24 @@ export const marketplaceContentType: ContentTypeConfig = {
     currency: 'USD',
     price_type: 'fixed',
   },
-  fieldGroupOrder: ['basic', 'details', 'location', 'media', 'settings'],
+  fieldGroupOrder: [
+    'basic',
+    'details',
+    'relationships',
+    'location',
+    'media',
+    'external',
+    'settings',
+  ],
+  fieldGroupLabels: {
+    basic: 'Product',
+    details: 'Price & contact',
+    relationships: 'Classification',
+    location: 'Ships from',
+    media: 'Photos',
+    external: 'Imported data',
+    settings: 'Status',
+  },
   admin: {
     qualityRoute: '/admin/quality',
     duplicatesRoute: '/admin/duplicates',

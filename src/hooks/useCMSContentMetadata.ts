@@ -66,9 +66,21 @@ export async function upsertCMSContentMetadata(
       source_id: sourceId,
       ...patch,
       updated_at: now,
-      created_at: now,
     },
     { onConflict: 'source_table,source_id' },
   );
+  return { error: error ? { message: error.message } : null };
+}
+
+/** Write row columns of a content table (used where public routes read the row). */
+export async function updateRowColumns(
+  table: string,
+  id: string,
+  patch: Record<string, unknown>,
+): Promise<{ error: { message: string } | null }> {
+  const { error } = await supabase
+    .from(table as 'events')
+    .update(patch as never)
+    .eq('id', id);
   return { error: error ? { message: error.message } : null };
 }

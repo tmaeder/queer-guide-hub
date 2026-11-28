@@ -60,9 +60,6 @@ import { LocationActionMenu, LocationExploreMore } from '@/components/geo/Locati
 const JOIN_SPEC =
   '*, cities:city_id(id, slug, name), countries:country_id(id, slug, name, code, flag_emoji, equality_score, lgbti_criminalization)';
 
-const OUTLINE_ON_INK =
-  'inline-flex items-center gap-2 rounded-element bg-background/15 px-4 py-2 text-13 font-bold text-background no-underline transition-colors hover:bg-background hover:text-foreground';
-
 /** Rows fetched for the stop list and the departures; masthead counts are capped at these. */
 const VILLAGE_VENUE_LIMIT = 24;
 const VILLAGE_EVENT_LIMIT = 12;
@@ -246,11 +243,6 @@ export default function QueerVillageDetail() {
           content: villageHasVisitFacts(village) ? (
             <VillageVisitFacts village={village} t={t} />
           ) : null,
-        },
-        {
-          id: 'city',
-          title: t('village.section.city', 'The city'),
-          content: village.cities ? <VillageParentCity village={village} t={t} /> : null,
         },
         {
           id: 'photos',
@@ -490,8 +482,13 @@ export default function QueerVillageDetail() {
           {/* Rails live in the footer, not in `sections`: each self-hides when
               empty from inside its own body, which the section filter cannot
               see, so a station would point at nothing. */}
+          {/* One onward block: the parent city leads (it used to be a body
+              section, plus a "More in {city}" button in an end-of-line promo),
+              then the optional rails, with the directory link inside Related
+              districts. */}
           <LocationExploreMore
             title={t('village.exploreMore', 'Beyond {{name}}', { name: village.name })}
+            lead={village.cities ? <VillageParentCity village={village} t={t} /> : undefined}
             groups={[
               {
                 id: 'village-people',
@@ -531,7 +528,17 @@ export default function QueerVillageDetail() {
                   'village.exploreRelatedNote',
                   'Continue with another queer neighbourhood.',
                 ),
-                content: <SimilarItems entity={{ type: 'queer_village', id: village.id }} />,
+                content: (
+                  <div className="flex flex-col gap-4">
+                    <SimilarItems entity={{ type: 'queer_village', id: village.id }} />
+                    <LocalizedLink
+                      to="/villages"
+                      className="inline-flex min-h-11 w-fit items-center gap-2 text-13 font-bold underline-offset-4 hover:underline"
+                    >
+                      {t('village.notFound.cta', 'All queer villages')}
+                    </LocalizedLink>
+                  </div>
+                ),
               },
             ]}
           />
@@ -540,36 +547,6 @@ export default function QueerVillageDetail() {
             checkedAt={village.last_verified_at ?? null}
             correctHref="/contact"
           />
-          <section
-            aria-labelledby="village-end-of-line"
-            className="overflow-hidden rounded-container bg-foreground p-6 text-background md:p-8"
-          >
-            <p className="text-2xs font-bold uppercase tracking-label text-background/70">
-              {t('village.endOfLine.eyebrow', 'End of line')}
-            </p>
-            <h2 id="village-end-of-line" className="mt-1 font-display text-headline leading-tight">
-              {t('village.endOfLine.title', 'Looking for another district?')}
-            </h2>
-            <p className="mt-2 max-w-reading text-13 leading-relaxed text-background/80">
-              {t(
-                'village.endOfLine.body',
-                'Queer villages are walkable clusters of bars, cafés and community spaces. There are more of them.',
-              )}
-            </p>
-            <div className="mt-6 flex flex-wrap gap-2">
-              <LocalizedLink to="/villages" className={OUTLINE_ON_INK}>
-                {t('village.notFound.cta', 'All queer villages')}
-              </LocalizedLink>
-              {village.cities && (
-                <LocalizedLink
-                  to={`/city/${village.cities.slug || village.cities.id}`}
-                  className={OUTLINE_ON_INK}
-                >
-                  {t('village.endOfLine.city', 'More in {{city}}', { city: village.cities.name })}
-                </LocalizedLink>
-              )}
-            </div>
-          </section>
         </div>
       }
     />

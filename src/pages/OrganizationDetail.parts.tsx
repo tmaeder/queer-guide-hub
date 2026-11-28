@@ -547,7 +547,7 @@ export function OrgLocationContact({ org }: { org: Organization }) {
               type="venue"
               eyebrow={t('pages.entityDetail.kindVenue', 'Venue')}
               name={v.name}
-              description={v.city}
+              description={orgVenueCardDescription(v.city, org.venues.length, t)}
               href={`/venues/${v.slug}`}
             />
           ))}
@@ -555,6 +555,21 @@ export function OrgLocationContact({ org }: { org: Organization }) {
       )}
     </div>
   );
+}
+
+/**
+ * A sole location is usually the same place seen as a business: say what the
+ * venue page has that this one does not, so crossing has a reason. With
+ * several locations the city alone tells them apart.
+ */
+export function orgVenueCardDescription(
+  city: string | null | undefined,
+  venueCount: number,
+  t: TFunction,
+): string | undefined {
+  if (venueCount !== 1) return city ?? undefined;
+  const reason = t('pages.entityDetail.soleVenueReason', 'Address, visiting details and reviews');
+  return [city, reason].filter(Boolean).join(' · ');
 }
 
 export function OrgArticles({ orgId }: { orgId: string }) {

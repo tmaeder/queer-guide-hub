@@ -103,6 +103,65 @@ function TrustChip({ label, title }: { label: string; title: string }) {
   );
 }
 
+/**
+ * What our last link check said, worded for the buyer. `ok` and `unknown`
+ * render nothing: an unchecked link is not a warning, and saying "verified"
+ * for one we never checked would be a claim we cannot back.
+ */
+export function LinkHealthNote({
+  state,
+  checkedAt,
+  hasContact = false,
+}: {
+  state: ReturnType<typeof linkHealthState>;
+  checkedAt?: string | null;
+  hasContact?: boolean;
+}) {
+  const { t } = useTranslation();
+  const date = checkedAt
+    ? new Date(checkedAt).toLocaleDateString(undefined, {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+      })
+    : null;
+  if (state === 'broken') {
+    return (
+      <p role="note" className="bg-muted rounded-element p-2 text-13">
+        {date
+          ? t(
+              'marketplace.detail.linkBrokenOn',
+              'This shop link failed our last check ({{date}}). The page may be gone.',
+              { date },
+            )
+          : t(
+              'marketplace.detail.linkBroken',
+              'This shop link failed our last check. The page may be gone.',
+            )}
+        {hasContact &&
+          ` ${t('marketplace.detail.linkBrokenContact', 'Try the contact options below.')}`}
+      </p>
+    );
+  }
+  if (state === 'stale') {
+    return (
+      <p role="note" className="text-13 text-muted-foreground">
+        {date
+          ? t(
+              'marketplace.detail.linkStaleOn',
+              'Link last verified {{date}} — the price or page may have changed.',
+              { date },
+            )
+          : t(
+              'marketplace.detail.linkStale',
+              'Link not verified recently — the price or page may have changed.',
+            )}
+      </p>
+    );
+  }
+  return null;
+}
+
 interface BuyBoxProps {
   listing: MarketplaceListing;
   compact?: boolean;
@@ -161,7 +220,27 @@ export function MarketplaceBuyBox({ listing, compact = false, curatedName }: Buy
     </Button>
   ) : null;
 
-  if (compact) return cta;
+  // The phone copy of the buy box. It sits above the gallery, so it carries the
+  // context a buyer needs AT the button — who sells it, whether the link still
+  // works, and that it is an affiliate link — instead of leaving all three to
+  // the full rail, which reflows under the description and recommendations.
+  if (compact) {
+    if (!cta) return null;
+    return (
+      <div data-testid="buybox-compact" className="flex flex-col gap-2">
+        {cta}
+        {seller && (
+          <p className="text-13 text-muted-foreground">
+            {t('marketplace.detail.soldByCheckout', 'Sold by {{seller}}. You pay on their site.', {
+              seller,
+            })}
+          </p>
+        )}
+        <LinkHealthNote state={linkState} checkedAt={listing.link_checked_at} />
+        {outbound?.isAffiliate && <AffiliateDisclosure compact />}
+      </div>
+    );
+  }
 
   return (
     <SidebarCard eyebrow={kind === 'product' ? 'Buy' : (offerKindLabel(kind) ?? 'Buy')}>
@@ -190,16 +269,15 @@ export function MarketplaceBuyBox({ listing, compact = false, curatedName }: Buy
           </div>
         )}
 
-        {linkState === 'broken' && (
-          <p className="bg-muted rounded-element p-2 text-13">
-            This merchant link appears to be broken. Try the contact options below.
-          </p>
-        )}
-        {linkState === 'stale' && (
-          <p className="text-13 text-muted-foreground">
-            Last verified some time ago — the link may have changed.
-          </p>
-        )}
+        <LinkHealthNote
+          state={linkState}
+          checkedAt={listing.link_checked_at}
+          hasContact={Boolean(
+            contactEmail(listing.contact_email) ||
+            listing.contact_phone ||
+            (!outbound && listing.website),
+          )}
+        />
 
         {note && <p className="text-13 text-muted-foreground">{note}</p>}
 
@@ -290,9 +368,13 @@ export function billingIntervalLabel(
 export function ProductFacts({
   listing,
   curatedName,
+  colorsShownAsVariants = false,
 }: {
   listing: MarketplaceListing;
   curatedName?: string | null;
+  /** The offered-variants block already lists the colours, so the fact strip
+   *  does not state them a second time. */
+  colorsShownAsVariants?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const kind = listingOfferKind(listing);
@@ -338,7 +420,7 @@ export function ProductFacts({
   // backfill maintains; absent keys simply render no row.
   const attrs = (listing.attributes ?? {}) as { color?: string[]; material?: string[] };
   const colorFact =
-    Array.isArray(attrs.color) && attrs.color.length > 0
+    !colorsShownAsVariants && Array.isArray(attrs.color) && attrs.color.length > 0
       ? attrs.color.map((c) => humanize(c)).join(', ')
       : null;
   const materialFact =
@@ -448,12 +530,24 @@ export function ProductTags({
   const filterHref = (slug: string) =>
     `/marketplace?tags=${encodeURIComponent(slug)}${department ? `&dept=${encodeURIComponent(department)}` : ''}`;
 
+  // Attribute chips are DISCOVERY links into filtered browse, not options of
+  // this listing — the offered sizes and colours are stated above, as plain
+  // facts. Read as two lists of sizes, a "M" chip here looked like a size you
+  // could pick and opened a search instead. So the group says where it goes.
   return (
     <div className="flex flex-col gap-4">
+      {grouped.length > 0 && (
+        <p className="text-13 text-muted-foreground">
+          Browse similar items — these links open marketplace search.
+        </p>
+      )}
       {grouped.map((g) => (
-        <div key={g.kind}>
-          <p className="mb-2 text-2xs font-bold uppercase tracking-label text-muted-foreground">
-            {g.label}
+        <div key={g.kind} role="group" aria-labelledby={`browse-${g.kind}`}>
+          <p
+            id={`browse-${g.kind}`}
+            className="mb-2 text-2xs font-bold uppercase tracking-label text-muted-foreground"
+          >
+            {`Other items by ${g.label.toLowerCase()}`}
           </p>
           <TagChipRow
             tags={g.items.map((t) => ({ tag: t.slug, name: t.name, to: filterHref(t.slug) }))}

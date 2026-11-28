@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowDown, ArrowUp, Plus, Sparkles, Trash2 } from '@/components/icons';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -26,6 +25,16 @@ const ENTITY_TABLES: Record<string, { table: string; nameCol: string }> = {
   city: { table: 'cities', nameCol: 'name' },
   country: { table: 'countries', nameCol: 'name' },
   queer_village: { table: 'queer_villages', nameCol: 'name' },
+};
+
+const ENTITY_LABELS: Record<string, string> = {
+  venue: 'Venue',
+  organization: 'Organisation',
+  event: 'Event',
+  marketplace: 'Product',
+  city: 'City',
+  country: 'Country',
+  queer_village: 'Neighbourhood',
 };
 
 const TIERS: Array<{ value: PickTier | 'none'; label: string }> = [
@@ -69,6 +78,7 @@ export function GuidePicksPanel({
   const [search, setSearch] = useState('');
   const [tier, setTier] = useState<PickTier | 'none'>('top');
   const [drafting, setDrafting] = useState(false);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
 
   const invalidate = async () => {
     await qc.invalidateQueries({ queryKey: ['admin-guide-picks', guideId] });
@@ -133,15 +143,27 @@ export function GuidePicksPanel({
       toast({ title: 'Add pick failed', description: e.message, variant: 'destructive' }),
   });
 
-  const updatePick = useMutation({
-    mutationFn: async ({ id, ...patch }: Partial<PickRow> & { id: string }) => {
-      const { error } = await untypedFrom('guide_picks').update(patch).eq('id', id);
-      if (error) throw error;
-    },
-    onSuccess: invalidate,
-    onError: (e: Error) =>
-      toast({ title: 'Update failed', description: e.message, variant: 'destructive' }),
-  });
+  // Per-pick save status. Picks are their own rows and save as you act on
+  // them — the editor's header Save/Reset do not cover them — so each pick
+  // says whether its last change is Saving, Saved or Failed, with Retry.
+  const [saveState, setSaveState] = useState<Record<string, PickSaveState>>({});
+  const persist = async (id: string, patch: Partial<PickRow>): Promise<boolean> => {
+    setSaveState((s) => ({ ...s, [id]: { status: 'saving' } }));
+    const { error } = await untypedFrom('guide_picks').update(patch).eq('id', id);
+    if (error) {
+      setSaveState((s) => ({
+        ...s,
+        [id]: { status: 'error', message: error.message, retry: () => void persist(id, patch) },
+      }));
+      return false;
+    }
+    setSaveState((s) => ({ ...s, [id]: { status: 'saved' } }));
+    return true;
+  };
+
+  const updatePick = async ({ id, ...patch }: Partial<PickRow> & { id: string }) => {
+    if (await persist(id, patch)) await invalidate();
+  };
 
   const removePick = useMutation({
     mutationFn: async (id: string) => {
@@ -153,12 +175,19 @@ export function GuidePicksPanel({
       toast({ title: 'Remove failed', description: e.message, variant: 'destructive' }),
   });
 
-  const move = (idx: number, dir: -1 | 1) => {
+  // Sequential, not two concurrent writes: a failed second write used to
+  // leave two picks sharing a position.
+  const move = async (idx: number, dir: -1 | 1) => {
     if (!picks) return;
     const other = idx + dir;
     if (other < 0 || other >= picks.length) return;
-    updatePick.mutate({ id: picks[idx].id, position: picks[other].position });
-    updatePick.mutate({ id: picks[other].id, position: picks[idx].position });
+    const a = picks[idx];
+    const b = picks[other];
+    if (!(await persist(a.id, { position: b.position }))) return;
+    if (!(await persist(b.id, { position: a.position }))) {
+      await persist(a.id, { position: a.position });
+    }
+    await invalidate();
   };
 
   const draftWithAi = async () => {
@@ -193,137 +222,99 @@ export function GuidePicksPanel({
         </Button>
       </div>
 
-      <ul className="flex flex-col gap-4">
-        {(picks ?? []).map((p, idx) => (
-          <li key={p.id} className="rounded-element bg-muted p-4 flex flex-col gap-2">
-            <div className="flex items-center gap-2">
-              <Badge variant="outline">{p.entity_type}</Badge>
-              {p.is_orphaned && <Badge variant="destructive">orphaned</Badge>}
-              <span className="min-w-0 flex-1 truncate text-sm font-medium">
-                {p.resolved_name ?? p.entity_id}
-              </span>
-              <Select
-                value={p.tier ?? 'none'}
-                onValueChange={(v) =>
-                  updatePick.mutate({ id: p.id, tier: v === 'none' ? null : (v as PickTier) })
-                }
-              >
-                <SelectTrigger className="w-44">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {TIERS.map((t) => (
-                    <SelectItem key={t.value} value={t.value}>
-                      {t.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Button variant="ghost" size="sm" onClick={() => move(idx, -1)} aria-label="Move up">
-                <ArrowUp size={14} />
-              </Button>
-              <Button variant="ghost" size="sm" onClick={() => move(idx, 1)} aria-label="Move down">
-                <ArrowDown size={14} />
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => removePick.mutate(p.id)}
-                aria-label={`Remove ${p.resolved_name ?? p.entity_id}`}
-              >
-                <Trash2 size={14} />
-              </Button>
-            </div>
-            <label htmlFor={`sources-${p.id}`} className="text-sm">
-              Primary source URLs (one per line)
-              <Textarea
-                id={`sources-${p.id}`}
-                defaultValue={(p.source_urls ?? []).join('\n')}
-                onBlur={(e) => {
-                  const urls = e.target.value
-                    .split('\n')
-                    .map((v) => v.trim())
-                    .filter(Boolean);
-                  if (JSON.stringify(urls) !== JSON.stringify(p.source_urls ?? []))
-                    updatePick.mutate({ id: p.id, source_urls: urls });
-                }}
-              />
-            </label>
-            <label htmlFor={`verified-${p.id}`} className="text-sm">
-              Sources checked on
-              <Input
-                type="date"
-                id={`verified-${p.id}`}
-                defaultValue={p.verified_at?.slice(0, 10) ?? ''}
-                onBlur={(e) => {
-                  if (e.target.value === (p.verified_at?.slice(0, 10) ?? '')) return;
-                  const date = e.target.value ? new Date(e.target.value).toISOString() : null;
-                  if (date !== p.verified_at) updatePick.mutate({ id: p.id, verified_at: date });
-                }}
-              />
-            </label>
-            <Textarea
-              defaultValue={p.rationale_md ?? ''}
-              placeholder="Why this pick? (markdown)"
-              rows={2}
-              onBlur={(e) => {
-                const v = e.target.value;
-                if (v !== (p.rationale_md ?? '')) {
-                  updatePick.mutate({ id: p.id, rationale_md: v || null });
-                }
-              }}
-            />
-            <div className="grid grid-cols-2 gap-2">
-              <Input
-                defaultValue={p.pros.join('; ')}
-                placeholder="Pros (separate with ;)"
-                aria-label="Pros"
-                onBlur={(e) => {
-                  const pros = e.target.value
-                    .split(';')
-                    .map((s) => s.trim())
-                    .filter(Boolean);
-                  if (pros.join(';') !== p.pros.join(';')) updatePick.mutate({ id: p.id, pros });
-                }}
-              />
-              <Input
-                defaultValue={p.cons.join('; ')}
-                placeholder="Cons (separate with ;)"
-                aria-label="Cons"
-                onBlur={(e) => {
-                  const cons = e.target.value
-                    .split(';')
-                    .map((s) => s.trim())
-                    .filter(Boolean);
-                  if (cons.join(';') !== p.cons.join(';')) updatePick.mutate({ id: p.id, cons });
-                }}
-              />
-            </div>
-          </li>
-        ))}
+      <p className="text-xs text-muted-foreground">
+        Open one pick at a time to edit its reasons and sources. Each change saves on its own.
+      </p>
+      <ol className="flex flex-col gap-2">
+        {(picks ?? []).map((p, idx) => {
+          const name = p.resolved_name ?? p.entity_id;
+          const open = expandedId === p.id;
+          const filled = pickCompleteness(p);
+          return (
+            <li key={p.id} className="rounded-element bg-muted">
+              <div className="flex flex-wrap items-center gap-2 p-2">
+                <span className="w-6 text-center text-xs tabular-nums text-muted-foreground">
+                  {idx + 1}
+                </span>
+                <button
+                  type="button"
+                  aria-expanded={open}
+                  aria-controls={`pick-details-${p.id}`}
+                  onClick={() => setExpandedId(open ? null : p.id)}
+                  className="min-w-0 flex-1 text-left rounded-element px-1 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <span className="block truncate text-sm font-medium">{name}</span>
+                  <span className="block text-xs text-muted-foreground">
+                    {ENTITY_LABELS[p.entity_type] ?? p.entity_type} ·{' '}
+                    {TIERS.find((t) => t.value === (p.tier ?? 'none'))?.label} · {filled.done} of{' '}
+                    {filled.total} details
+                    {p.is_orphaned ? ' · the linked record no longer exists' : ''}
+                  </span>
+                </button>
+                <PickSaveStatus state={saveState[p.id]} />
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={idx === 0}
+                  onClick={() => void move(idx, -1)}
+                  aria-label={`Move ${name} up`}
+                >
+                  <ArrowUp size={14} aria-hidden />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={idx === (picks?.length ?? 0) - 1}
+                  onClick={() => void move(idx, 1)}
+                  aria-label={`Move ${name} down`}
+                >
+                  <ArrowDown size={14} aria-hidden />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    if (window.confirm(`Remove ${name} from this guide?`)) removePick.mutate(p.id);
+                  }}
+                  aria-label={`Remove ${name}`}
+                >
+                  <Trash2 size={14} aria-hidden />
+                </Button>
+              </div>
+              {open && (
+                <PickDetails
+                  key={p.id}
+                  pick={p}
+                  saving={saveState[p.id]?.status === 'saving'}
+                  onSave={(patch) => updatePick({ id: p.id, ...patch })}
+                />
+              )}
+            </li>
+          );
+        })}
         {!picks?.length && (
           <li>
             <AdminEmpty variant="inline" noun="picks" className="italic" />
           </li>
         )}
-      </ul>
+      </ol>
 
       <div className="flex flex-col gap-2 rounded-element bg-muted p-2">
         <div className="flex items-center gap-2">
           <Select value={type} onValueChange={(v) => setType(v as GuideEntityType)}>
-            <SelectTrigger className="w-40">
+            <SelectTrigger className="w-40" aria-label="Kind of pick to add">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               {Object.keys(ENTITY_TABLES).map((t) => (
                 <SelectItem key={t} value={t}>
-                  {t}
+                  {ENTITY_LABELS[t] ?? t}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
           <Select value={tier} onValueChange={(v) => setTier(v as PickTier | 'none')}>
-            <SelectTrigger className="w-44">
+            <SelectTrigger className="w-44" aria-label="Tier for the new pick">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -337,8 +328,8 @@ export function GuidePicksPanel({
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search entity…"
-            aria-label="Search entity to add as pick"
+            placeholder="Search by name…"
+            aria-label="Search for a place, event or product to add"
             className="flex-1"
           />
         </div>
@@ -358,6 +349,166 @@ export function GuidePicksPanel({
               </li>
             ))}
           </ul>
+        )}
+      </div>
+    </div>
+  );
+}
+
+type PickSaveState =
+  | { status: 'saving' }
+  | { status: 'saved' }
+  | { status: 'error'; message: string; retry: () => void };
+
+function PickSaveStatus({ state }: { state?: PickSaveState }) {
+  if (!state) return null;
+  if (state.status === 'saving')
+    return (
+      <span role="status" className="text-xs text-muted-foreground">
+        Saving…
+      </span>
+    );
+  if (state.status === 'saved')
+    return (
+      <span role="status" className="text-xs text-muted-foreground">
+        Saved
+      </span>
+    );
+  return (
+    <span role="alert" className="flex items-center gap-1 text-xs text-destructive">
+      Not saved
+      <Button variant="outline" size="sm" className="h-7 normal-case" onClick={state.retry}>
+        Retry
+      </Button>
+    </span>
+  );
+}
+
+/** Rationale, sources and checked-on date — the details a reader relies on. */
+function pickCompleteness(p: Pick<PickRow, 'rationale_md' | 'source_urls' | 'verified_at'>) {
+  const checks = [
+    Boolean(p.rationale_md?.trim()),
+    (p.source_urls ?? []).length > 0,
+    Boolean(p.verified_at),
+  ];
+  return { done: checks.filter(Boolean).length, total: checks.length };
+}
+
+const splitList = (v: string, sep: string | RegExp) =>
+  v
+    .split(sep)
+    .map((x) => x.trim())
+    .filter(Boolean);
+
+/**
+ * The expanded editor for one pick. It keeps a local draft and saves on an
+ * explicit "Save pick" (or tier change), replacing the old save-on-blur that
+ * persisted silently while the header said "Unsaved changes" about something
+ * else entirely.
+ */
+function PickDetails({
+  pick,
+  saving,
+  onSave,
+}: {
+  pick: PickRow;
+  saving: boolean;
+  onSave: (patch: Partial<PickRow>) => Promise<void>;
+}) {
+  const [rationale, setRationale] = useState(pick.rationale_md ?? '');
+  const [sources, setSources] = useState((pick.source_urls ?? []).join('\n'));
+  const [verified, setVerified] = useState(pick.verified_at?.slice(0, 10) ?? '');
+  const [pros, setPros] = useState(pick.pros.join('; '));
+  const [cons, setCons] = useState(pick.cons.join('; '));
+
+  const patch: Partial<PickRow> = {};
+  if (rationale !== (pick.rationale_md ?? '')) patch.rationale_md = rationale || null;
+  const urls = splitList(sources, '\n');
+  if (JSON.stringify(urls) !== JSON.stringify(pick.source_urls ?? [])) patch.source_urls = urls;
+  if (verified !== (pick.verified_at?.slice(0, 10) ?? ''))
+    patch.verified_at = verified ? new Date(verified).toISOString() : null;
+  const prosList = splitList(pros, ';');
+  if (prosList.join(';') !== pick.pros.join(';')) patch.pros = prosList;
+  const consList = splitList(cons, ';');
+  if (consList.join(';') !== pick.cons.join(';')) patch.cons = consList;
+  const dirty = Object.keys(patch).length > 0;
+
+  const discard = () => {
+    setRationale(pick.rationale_md ?? '');
+    setSources((pick.source_urls ?? []).join('\n'));
+    setVerified(pick.verified_at?.slice(0, 10) ?? '');
+    setPros(pick.pros.join('; '));
+    setCons(pick.cons.join('; '));
+  };
+
+  return (
+    <div id={`pick-details-${pick.id}`} className="flex flex-col gap-4 border-t border-border p-4">
+      <div className="flex flex-col gap-1 text-sm">
+        <span>Tier</span>
+        <Select
+          value={pick.tier ?? 'none'}
+          onValueChange={(v) => void onSave({ tier: v === 'none' ? null : (v as PickTier) })}
+        >
+          <SelectTrigger className="w-56" aria-label="Tier">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {TIERS.map((t) => (
+              <SelectItem key={t.value} value={t.value}>
+                {t.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+      <label htmlFor={`rationale-${pick.id}`} className="flex flex-col gap-1 text-sm">
+        Why this pick
+        <Textarea
+          id={`rationale-${pick.id}`}
+          value={rationale}
+          onChange={(e) => setRationale(e.target.value)}
+          placeholder="What makes it worth choosing, for whom."
+          rows={3}
+        />
+      </label>
+      <div className="grid gap-2 sm:grid-cols-2">
+        <label htmlFor={`pros-${pick.id}`} className="flex flex-col gap-1 text-sm">
+          Good for (separate with ;)
+          <Input id={`pros-${pick.id}`} value={pros} onChange={(e) => setPros(e.target.value)} />
+        </label>
+        <label htmlFor={`cons-${pick.id}`} className="flex flex-col gap-1 text-sm">
+          Watch out for (separate with ;)
+          <Input id={`cons-${pick.id}`} value={cons} onChange={(e) => setCons(e.target.value)} />
+        </label>
+      </div>
+      <label htmlFor={`sources-${pick.id}`} className="flex flex-col gap-1 text-sm">
+        Sources (one link per line)
+        <Textarea
+          id={`sources-${pick.id}`}
+          value={sources}
+          onChange={(e) => setSources(e.target.value)}
+          rows={2}
+        />
+      </label>
+      <label htmlFor={`verified-${pick.id}`} className="flex flex-col gap-1 text-sm">
+        Sources checked on
+        <Input
+          type="date"
+          id={`verified-${pick.id}`}
+          value={verified}
+          onChange={(e) => setVerified(e.target.value)}
+          className="w-48"
+        />
+      </label>
+      <div className="flex items-center gap-2">
+        <Button size="sm" disabled={!dirty || saving} onClick={() => void onSave(patch)}>
+          {saving ? 'Saving…' : 'Save pick'}
+        </Button>
+        <Button size="sm" variant="ghost" disabled={!dirty || saving} onClick={discard}>
+          Discard changes
+        </Button>
+        {dirty && (
+          <span className="text-xs text-muted-foreground">Unsaved changes to this pick</span>
         )}
       </div>
     </div>

@@ -1,7 +1,8 @@
 /**
  * Public page renderer for cms_pages.
  * Route: /p/:slug
- * Fetches published page by slug and renders HTML body.
+ * Fetches published page by slug and renders HTML body. A slug that has its
+ * own fixed route (/privacy, /terms, …) redirects there instead.
  *
  * SEO: every cms_pages row carries authored `meta_title`/`meta_description`,
  * which this renderer previously dropped on the floor — /p/* inherited whatever
@@ -11,7 +12,7 @@
  * instead of minting a separate one per locale.
  */
 
-import { useParams } from 'react-router';
+import { Navigate, useLocation, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 
@@ -21,11 +22,17 @@ import { useCMSPage } from '@/hooks/useCMSPage';
 import { useDetailMeta } from '@/hooks/useDetailMeta';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { CmsArticle, CmsPageUnavailable } from '@/components/cms/CmsArticle';
+import { isFixedCmsRouteSlug } from '@/lib/cms/fixedCmsRoutes';
+import { DEFAULT_LOCALE, isSupportedLocale } from '@/i18n/languages';
 
 export default function Page() {
   const { t } = useTranslation();
-  const { slug } = useParams<{ slug: string }>();
-  const { data, isLoading: loading, isError, refetch } = useCMSPage(slug);
+  const { slug, locale } = useParams<{ slug: string; locale?: string }>();
+  const location = useLocation();
+  // /p/privacy and /privacy render the same row; the fixed route is the one
+  // with the page's task actions, so it is the only address we serve.
+  const fixed = isFixedCmsRouteSlug(slug);
+  const { data, isLoading: loading, isError, refetch } = useCMSPage(fixed ? undefined : slug);
   const page = data?.page ?? null;
   const notFound = !!data && data.notFound;
 
@@ -37,6 +44,14 @@ export default function Page() {
     ogImage: page?.og_image_url || page?.cover_image_url,
     canonicalPath: slug ? `/p/${slug}` : undefined,
   });
+
+  if (fixed) {
+    const prefix =
+      locale && isSupportedLocale(locale) && locale !== DEFAULT_LOCALE ? `/${locale}` : '';
+    return (
+      <Navigate to={`${prefix}/${slug.toLowerCase()}${location.search}${location.hash}`} replace />
+    );
+  }
 
   if (loading) {
     return (
@@ -59,8 +74,10 @@ export default function Page() {
       subtitle={page.subtitle}
       html={sanitizedHtml}
       eyebrow={page.category}
-      dateLabel={t('cms.published', 'Published')}
-      date={page.published_at}
+      // Same freshness fact the fixed CMS routes print: when the text last
+      // changed, not when it first went live.
+      dateLabel={t('cms.updated', 'Updated')}
+      date={page.updated_at}
       cover={
         page.cover_image_url
           ? { url: page.cover_image_url, alt: page.cover_image_alt || page.title }

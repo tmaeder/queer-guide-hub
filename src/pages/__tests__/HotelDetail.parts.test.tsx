@@ -166,3 +166,31 @@ describe('Hotel amenities', () => {
     ).toEqual(['clothing-optional-accepted', 'dedicated-workspace', 'wi-fi']);
   });
 });
+
+describe('HotelHero booking summary', () => {
+  const hero = (o: Record<string, unknown>) =>
+    render(
+      <MemoryRouter>
+        <HotelHero
+          hotel={{ ...(hotel as object), ...o } as never}
+          cityName="Miami"
+          countryName="United States"
+        />
+      </MemoryRouter>,
+    );
+
+  it('keeps the booking action, its provider and the rates caveat in one block', () => {
+    const { getByRole } = hero({ booking_url: 'https://www.booking.com/hotel/us/agustin.html' });
+    const book = getByRole('link', { name: /Book on/ });
+    const block = book.parentElement as HTMLElement;
+    expect(block.textContent).toContain('Live rates and availability are shown on');
+    expect(block.textContent).toContain('affiliate link');
+  });
+
+  it('does not claim an affiliate link for an untagged booking host', () => {
+    const { getByRole } = hero({ booking_url: 'https://hotel-own-site.example/book' });
+    const block = getByRole('link', { name: /Book/ }).parentElement as HTMLElement;
+    expect(block.textContent).toContain('Live rates and availability');
+    expect(block.textContent).not.toContain('affiliate');
+  });
+});

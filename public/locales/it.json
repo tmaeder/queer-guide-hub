@@ -1785,7 +1785,13 @@
       "billingWeek": "Fatturato settimanalmente",
       "billingMonth": "Fatturato mensilmente",
       "billingYear": "Fatturato annualmente",
-      "recipient": "La donazione va a"
+      "recipient": "La donazione va a",
+      "soldByCheckout": "Venduto da {{seller}}. Paghi sul loro sito.",
+      "linkBrokenOn": "Questo link del negozio non ha superato il nostro ultimo controllo ({{date}}). La pagina potrebbe non esistere più.",
+      "linkBroken": "Questo link del negozio non ha superato il nostro ultimo controllo. La pagina potrebbe non esistere più.",
+      "linkBrokenContact": "Prova le opzioni di contatto qui sotto.",
+      "linkStaleOn": "Link verificato l’ultima volta il {{date}}. Il prezzo o la pagina potrebbero essere cambiati.",
+      "linkStale": "Link non verificato di recente. Il prezzo o la pagina potrebbero essere cambiati."
     },
     "optionsHeading": "Opzioni disponibili",
     "optionsNote": "Scegli un'opzione sul sito del venditore.",
@@ -3124,7 +3130,8 @@
         "noResults": "Nessun risultato",
         "loading": "Caricamento…",
         "excerpt": "Estratto.",
-        "continueAtSource": "Continua a leggere alla fonte"
+        "continueAtSource": "Continua a leggere alla fonte",
+        "lifeFacts": "Dati biografici"
       },
       "loadMoreCount": "Carica altro ({{count}} rimanenti)",
       "lede": "{{count}} persone legate alla storia, alla cultura e alle comunità LGBTIQ.",
@@ -3195,7 +3202,11 @@
         "privateVisibility": "Solo gli organizzatori possono vedere chi è membro. Post, incontri e chat sono riservati ai membri.",
         "publicVisibility": "Chiunque può vedere che sei membro. Post e chat sono riservati ai membri.",
         "rules": "Regole del gruppo",
-        "noRules": "Questo gruppo non ha definito regole."
+        "noRules": "Questo gruppo non ha definito regole.",
+        "noRulesOrganiser": "Ancora nessuna regola. Le regole spiegano cosa aspettarsi prima di unirsi.",
+        "addRules": "Chiedi al team di aggiungere regole",
+        "memberTitle": "Regole e privacy",
+        "visibilityMember": "Chi può vedere cosa"
       },
       "opening": {
         "allGroups": "Tutti i gruppi",
@@ -4110,7 +4121,8 @@
     "explorePeople": "Persone e cultura",
     "explorePeopleNote": "Vite queer legate a questo paese.",
     "exploreDestinations": "Altre destinazioni",
-    "exploreDestinationsNote": "Confronta un altro paese quando vuoi."
+    "exploreDestinationsNote": "Confronta un altro paese quando vuoi.",
+    "moreCities": "Altre città"
   },
   "inbox": {
     "title": "Posta in arrivo",
@@ -4904,7 +4916,8 @@
       "place": "Luogo",
       "city": "Città",
       "country": "Paese",
-      "explore": "[IT] Then & now"
+      "explore": "[IT] Then & now",
+      "visit": "Visita questa storia"
     },
     "entityType": {
       "personality": "Persona",

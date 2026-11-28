@@ -220,9 +220,8 @@ export function PersonalityHero({
       ? t('pages.personalities.ui.living', 'Living')
       : personality.is_living === false || personality.death_date
         ? t('pages.personalities.ui.historical', 'Historical')
-        : personality.birth_date
-          ? `${t('pages.personalities.ui.born', 'Born')} ${personality.birth_date.slice(0, 4)}`
-          : null;
+        : // No "Born 1987" chip: the lifespan line under the name already says it.
+          null;
   const nationalityLabel = localizedCountryName(
     personality.nationality,
     i18n.resolvedLanguage || i18n.language,
@@ -277,10 +276,10 @@ export function PersonalityHero({
                 <span className="font-bold tabular-nums text-foreground">
                   {lifespan.death
                     ? `${lifespan.birth}–${lifespan.death}`
-                    : t('pages.personalities.ui.bornYear', {
-                        defaultValue: 'Born {{year}}',
-                        year: lifespan.birth,
-                      })}
+                    : // `born` is translated in every locale; the former
+                      // `bornYear` key existed in none, so German pages read
+                      // "Born 1947".
+                      `${t('pages.personalities.ui.born', 'Born')} ${lifespan.birth}`}
                 </span>
               )}
               {lifespan.birth && personality.pronouns && <span aria-hidden="true"> · </span>}
@@ -341,14 +340,29 @@ export function PersonalityHero({
             )}
           </div>
 
-          {(personality.description || personality.bio) && (
-            <PersonalityText
-              value={personality.description || personality.bio?.trim().split('\n')[0]}
-              field={personality.description ? 'description' : 'bio'}
-              descriptionI18n={(personality as unknown as Record<string, unknown>).description_i18n}
-              editorial={editorial}
-              className="mt-4 max-w-reading text-15 leading-relaxed text-muted-foreground [&>p]:line-clamp-3"
-            />
+          {/* The summary is for recognition only: the short description.
+              It used to fall back to the biography's first paragraph, which
+              the Biography card then printed again directly below. */}
+          {personality.description && (
+            <Editable
+              contentType="personalities"
+              recordId={personality.id}
+              field="description"
+              value={personality.description}
+              onSaved={onContentUpdated}
+              fieldOverride={{ type: 'textarea' }}
+              as="div"
+            >
+              <PersonalityText
+                value={personality.description}
+                field="description"
+                descriptionI18n={
+                  (personality as unknown as Record<string, unknown>).description_i18n
+                }
+                editorial={editorial}
+                className="mt-4 max-w-reading text-15 leading-relaxed text-muted-foreground [&>p]:line-clamp-3"
+              />
+            </Editable>
           )}
 
           {fieldBadges.length > 0 && (
@@ -519,10 +533,10 @@ function RelatedContent({ personality }: { personality: Personality }) {
 export function PersonalityOverview({
   personality,
   editorial,
-  onContentUpdated,
 }: {
   personality: Personality;
   editorial?: PersonalityEditorial;
+  /** Kept for callers; the inline-editable description moved to the hero. */
   onContentUpdated?: () => void;
 }) {
   const { t } = useTranslation();
@@ -530,40 +544,8 @@ export function PersonalityOverview({
   return (
     <ScrollReveal direction="up">
       <div className="flex flex-col gap-6 mt-4">
-        {/* The short `description` is a Wikidata-style one-liner (e.g. "Canadian actor
-            (born 1987)") that duplicates the profession, nationality and birth year already
-            shown in the hero and sidebar. Only surface it as a standalone card when there is
-            no richer `bio` to supersede it. */}
-        {personality.description && !personality.bio && (
-          <Card>
-            <CardHeader>
-              <CardTitle as="h2" id="personality-biography" className="scroll-mt-24">
-                {t('pages.personalities.ui.about', 'About')}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Editable
-                contentType="personalities"
-                recordId={personality.id}
-                field="description"
-                value={personality.description}
-                onSaved={onContentUpdated}
-                fieldOverride={{ type: 'textarea' }}
-                as="div"
-              >
-                <div className="text-muted-foreground">
-                  <PersonalityText
-                    value={personality.description}
-                    field="description"
-                    editorial={editorial}
-                    descriptionI18n={personality.description_i18n}
-                  />
-                </div>
-              </Editable>
-            </CardContent>
-          </Card>
-        )}
-
+        {/* No "About" card: the short description is the hero summary, and
+            printing it again here repeated it. */}
         {personality.bio && (
           <Card>
             <CardHeader>
@@ -604,14 +586,15 @@ export function PersonalityOverview({
                     )}
                   </p>
                 )}
-              {connection.details && (
-                <PersonalityText
-                  value={connection.details}
-                  field="lgbti_details"
-                  editorial={editorial}
-                  className="text-muted-foreground"
-                />
-              )}
+              {connection.details &&
+                connection.details.trim() !== personality.description?.trim() && (
+                  <PersonalityText
+                    value={connection.details}
+                    field="lgbti_details"
+                    editorial={editorial}
+                    className="text-muted-foreground"
+                  />
+                )}
               <ul className="flex flex-col gap-1">
                 {connection.sources.map((url) => (
                   <li key={url}>
@@ -671,9 +654,7 @@ export function PersonalitySidebar({ personality }: { personality: Personality }
       <div className="flex flex-col gap-6">
         <Card>
           <CardHeader>
-            <CardTitle as="h2">
-              {t('pages.personalities.ui.personalInformation', 'Personal Information')}
-            </CardTitle>
+            <CardTitle as="h2">{t('pages.personalities.ui.lifeFacts', 'Life facts')}</CardTitle>
           </CardHeader>
           <CardContent style={{ flexDirection: 'column', gap: '0.75rem' }} className="flex">
             {(() => {
@@ -691,7 +672,7 @@ export function PersonalitySidebar({ personality }: { personality: Personality }
                         <p className="text-sm text-muted-foreground">
                           {t('pages.personalities.ui.born', 'Born')}
                         </p>
-                        <p className="font-medium">
+                        <p className="text-15">
                           <time dateTime={isoDateAttr(personality.birth_date) ?? undefined}>
                             {range.birth ?? personality.birth_date}
                           </time>
@@ -706,7 +687,7 @@ export function PersonalitySidebar({ personality }: { personality: Personality }
                         <p className="text-sm text-muted-foreground">
                           {t('pages.personalities.ui.died', 'Died')}
                         </p>
-                        <p className="font-medium">
+                        <p className="text-15">
                           <time dateTime={isoDateAttr(personality.death_date) ?? undefined}>
                             {range.death ?? personality.death_date}
                           </time>

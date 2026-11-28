@@ -157,6 +157,21 @@ describe('Unified geography workspace', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Check geography' }));
     expect(mocks.verify).toHaveBeenCalledWith('country-1');
   });
+  it('keeps CMS internals behind Diagnostics and separates identity from publication', () => {
+    mocks.selected = country;
+    view('/admin/geography?selected=country-1');
+    const region = screen.getByRole('region', { name: 'Selected geography' });
+    const detail = within(region);
+    const tableTerm = detail.getByText('CMS table');
+    expect(tableTerm.closest('details')).not.toBeNull();
+    expect(detail.getByText('Parent field').closest('details')).not.toBeNull();
+    expect(detail.getByText('Diagnostics').tagName).toBe('SUMMARY');
+    expect(detail.getByRole('heading', { name: 'Geographic identity' })).toBeInTheDocument();
+    expect(
+      detail.getByText(/does not review visitor content, legal or safety notes/),
+    ).toBeInTheDocument();
+    expect(detail.getByText(/Page:/)).toBeInTheDocument();
+  });
 
   it('links each linked-content count to the CMS list filtered to this place', () => {
     mocks.selected = {

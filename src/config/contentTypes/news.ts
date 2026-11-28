@@ -13,12 +13,50 @@ export const newsArticleFields: FieldConfig[] = [
     sortable: true,
     maxLength: 255,
   },
-  { name: 'excerpt', label: 'Excerpt', type: 'textarea', group: 'basic' },
-  { name: 'content', label: 'Content', type: 'richtext', group: 'basic', colSpan: 2 },
-  { name: 'url', label: 'Source URL', type: 'url', required: true, group: 'basic' },
+  {
+    name: 'excerpt',
+    label: 'Excerpt',
+    type: 'textarea',
+    group: 'basic',
+    helpText:
+      'A short summary in the publisher’s words. Articles: shown on news cards and as the line under the headline. Podcast episodes: the teaser shown in the show’s episode list.',
+  },
+  {
+    name: 'content',
+    label: 'Full text',
+    type: 'richtext',
+    group: 'basic',
+    colSpan: 2,
+    helpText:
+      'The publisher’s full text as imported. Articles: the public page shows only an opening excerpt of it, then links to the publisher for the rest. Podcast episodes: the episode description from the feed; the public overview and show notes are derived from it.',
+  },
+  {
+    name: 'url',
+    label: 'Original URL',
+    type: 'url',
+    required: true,
+    group: 'basic',
+    helpText: 'The report or episode on the publisher’s own site. Readers leave to this page.',
+  },
+  {
+    // Read-only: set by the feed. Named "Format" so it is not confused with
+    // the publisher, which this screen used to label "Medium".
+    name: 'media_type',
+    label: 'Format',
+    type: 'select',
+    group: 'basic',
+    readOnly: true,
+    filterable: true,
+    options: [
+      { value: 'article', label: 'Article' },
+      { value: 'podcast', label: 'Podcast episode' },
+    ],
+    helpText: 'Set by the feed this item came from.',
+  },
   {
     name: 'publisher_name',
-    label: 'Medium',
+    label: 'Publisher',
+    helpText: 'The outlet or show credited on the public page, e.g. “LGBTQ Nation”.',
     type: 'text',
     group: 'basic',
     filterable: true,
@@ -62,18 +100,21 @@ export const newsArticleFields: FieldConfig[] = [
   },
   {
     name: 'published_at',
-    label: 'Published',
+    label: 'Source published on',
     type: 'datetime',
     group: 'basic',
+    helpText:
+      'When the publisher released it. This is not Queer Guide publication — whether readers can see it here is the publication status in the editor header.',
     sortable: true,
     filterable: true,
     listColumn: true,
   },
   {
     name: 'first_seen_at',
-    label: 'First seen',
+    label: 'First imported',
     type: 'datetime',
     group: 'details',
+    helpText: 'When the news pipeline first picked this item up from the feed.',
     sortable: true,
     filterable: true,
   },
@@ -114,7 +155,8 @@ export const newsArticleFields: FieldConfig[] = [
   { name: 'tags', label: 'Tags', type: 'unified_tag', group: 'details' },
   {
     name: 'source_id',
-    label: 'News Source',
+    label: 'Source feed',
+    helpText: 'The feed this item was imported from. Edit feeds under News Sources.',
     type: 'select',
     group: 'details',
     filterable: true,
@@ -183,6 +225,13 @@ export const newsArticleContentType: ContentTypeConfig = {
   validate: validateNewsArticle,
   defaultSort: { field: 'published_at', dir: 'desc' },
   fieldGroupOrder: ['basic', 'details', 'media', 'settings', 'external'],
+  fieldGroupLabels: {
+    basic: 'Story & attribution',
+    details: 'Classification',
+    media: 'Image',
+    settings: 'Placement',
+    external: 'Statistics',
+  },
   translatableFields: ['title', 'excerpt', 'content'],
   commentable: true,
   aiAssist: {

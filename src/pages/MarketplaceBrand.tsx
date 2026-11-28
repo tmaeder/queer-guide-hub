@@ -274,6 +274,7 @@ export default function MarketplaceBrand() {
         <MarketplaceFilteredView
           filters={{ brandKey: brand.brand_key, includeAdult: acknowledged }}
           surface="brand_page"
+          groupVariants
           emptyTitle={t(
             'marketplace.noBrandListings',
             'No listings are visible with your current settings.',

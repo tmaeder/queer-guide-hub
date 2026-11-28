@@ -3,6 +3,7 @@ import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 import { AdminSimpleTable } from '@/components/admin/primitives/AdminSimpleTable';
 import { Button } from '@/components/ui/button';
 import { AUTHOR_PAGE_SIZE, useNewsAuthorArticles } from '@/hooks/useNewsAuthorsAdmin';
+import { newsArticleStateLabel } from '@/lib/newsArticleState';
 
 export default function AdminNewsAuthorArticles() {
   const [params, setParams] = useSearchParams();
@@ -78,24 +79,19 @@ export default function AdminNewsAuthorArticles() {
                   </Link>
                 ),
               },
-              { key: 'publisher', header: 'Medium', render: (row) => row.publisher_name || '—' },
+              { key: 'publisher', header: 'Publisher', render: (row) => row.publisher_name || '—' },
               {
                 key: 'published',
-                header: 'Published',
+                header: 'Source published on',
                 render: (row) =>
                   row.published_at
                     ? new Date(row.published_at).toLocaleDateString()
-                    : 'Unpublished',
+                    : 'No source date',
               },
               {
                 key: 'status',
-                header: 'Status',
-                render: (row) =>
-                  row.duplicate_of_id
-                    ? 'Merged'
-                    : row.archived_at
-                      ? 'Archived'
-                      : row.quality_status || 'Unreviewed',
+                header: 'State',
+                render: (row) => newsArticleStateLabel(row),
               },
             ]}
           />

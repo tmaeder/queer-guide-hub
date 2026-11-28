@@ -58,7 +58,11 @@ describe('Dedicated author article page', () => {
     expect(screen.getByRole('heading', { name: 'Articles by Alex & Léa' })).toBeVisible();
     expect(screen.getByRole('table', { name: 'Articles by Alex & Léa' })).toBeVisible();
     expect(mocks.query).toHaveBeenLastCalledWith('Alex & Léa', 0);
-    expect(screen.getByText('Unpublished')).toBeVisible();
+    // A missing source date is not "unpublished"; the state column names its axis.
+    expect(screen.getByText('No source date')).toBeVisible();
+    expect(screen.getByText('Quality check: Pending')).toBeVisible();
+    expect(screen.getByRole('columnheader', { name: 'Publisher' })).toBeVisible();
+    expect(screen.queryByText('Medium')).toBeNull();
     expect(screen.getByRole('link', { name: 'An unpublished article' })).toHaveAttribute(
       'href',
       '/admin/content/news_articles?edit=article-1',

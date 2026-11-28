@@ -1785,7 +1785,13 @@
       "billingWeek": "毎週請求",
       "billingMonth": "毎月請求",
       "billingYear": "毎年請求",
-      "recipient": "寄付先"
+      "recipient": "寄付先",
+      "soldByCheckout": "販売者: {{seller}}。お支払いは販売者のサイトで行います。",
+      "linkBrokenOn": "このショップのリンクは前回の確認({{date}})で失敗しました。ページが存在しない可能性があります。",
+      "linkBroken": "このショップのリンクは前回の確認で失敗しました。ページが存在しない可能性があります。",
+      "linkBrokenContact": "下の連絡方法をお試しください。",
+      "linkStaleOn": "リンクの最終確認日: {{date}}。価格やページが変わっている可能性があります。",
+      "linkStale": "リンクは最近確認されていません。価格やページが変わっている可能性があります。"
     },
     "optionsHeading": "選べるオプション",
     "optionsNote": "オプションは販売元のサイトで選んでください。",
@@ -3124,7 +3130,8 @@
         "noResults": "結果なし",
         "loading": "読み込み中…",
         "excerpt": "抜粋。",
-        "continueAtSource": "出典元で続きを読む"
+        "continueAtSource": "出典元で続きを読む",
+        "lifeFacts": "略歴"
       },
       "loadMoreCount": "さらに読み込む（残り{{count}}人）",
       "lede": "LGBTIQ の歴史、文化、コミュニティに関わる{{count}}人。",
@@ -3195,7 +3202,11 @@
         "privateVisibility": "メンバーを見られるのは運営メンバーだけです。投稿、ミートアップ、チャットはメンバー向けです。",
         "publicVisibility": "あなたがメンバーであることは誰でも見られます。投稿とチャットはメンバー向けです。",
         "rules": "グループのルール",
-        "noRules": "このグループにはルールが設定されていません。"
+        "noRules": "このグループにはルールが設定されていません。",
+        "noRulesOrganiser": "まだルールがありません。ルールがあると、参加前に何を期待できるかがわかります。",
+        "addRules": "チームにルールの追加を依頼",
+        "memberTitle": "ルールとプライバシー",
+        "visibilityMember": "誰が何を見られるか"
       },
       "opening": {
         "allGroups": "すべてのグループ",
@@ -4110,7 +4121,8 @@
     "explorePeople": "人物と文化",
     "explorePeopleNote": "この国に関わるクィアの人々。",
     "exploreDestinations": "他の目的地",
-    "exploreDestinationsNote": "準備ができたら、別の国と比べてみましょう。"
+    "exploreDestinationsNote": "準備ができたら、別の国と比べてみましょう。",
+    "moreCities": "その他の都市"
   },
   "inbox": {
     "title": "受信箱",
@@ -4904,7 +4916,8 @@
       "place": "場所",
       "city": "都市",
       "country": "国",
-      "explore": "[JA] Then & now"
+      "explore": "[JA] Then & now",
+      "visit": "この歴史を訪ねる"
     },
     "entityType": {
       "personality": "人物",

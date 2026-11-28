@@ -27,6 +27,7 @@ vi.mock('@/hooks/useCMSWorkflow', () => ({
 }));
 vi.mock('@/hooks/useCMSContentMetadata', () => ({
   fetchCMSContentMetadata: vi.fn().mockResolvedValue(null),
+  updateRowColumns: vi.fn().mockResolvedValue({ error: null }),
   upsertCMSContentMetadata: vi.fn().mockResolvedValue({}),
   insertContentActions: vi.fn().mockResolvedValue({}),
 }));
@@ -41,7 +42,7 @@ describe('EditorSidebar', () => {
         contentType="venues"
         itemId="v1"
         metadata={null as never}
-        onUpdateMetadata={vi.fn()}
+        metadataStatus="loaded"
       />,
     );
     expect(container).toBeTruthy();

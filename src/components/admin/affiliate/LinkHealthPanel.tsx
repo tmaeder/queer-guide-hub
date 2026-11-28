@@ -21,6 +21,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Stat } from './Stat';
+import { AdminTextSkeleton } from '@/components/admin/primitives/AdminLoading';
 import type { MerchantOverviewRow } from './merchantTypes';
 
 interface BrokenListing {
@@ -31,6 +32,7 @@ interface BrokenListing {
   link_checked_at: string | null;
   external_url: string | null;
   affiliate_url: string | null;
+  status: string | null;
 }
 
 const HEALTH_STATES = ['ok', 'redirect', 'broken', 'timeout', 'unchecked'] as const;
@@ -39,18 +41,27 @@ export function LinkHealthPanel({ days }: { days: string }) {
   const queryClient = useQueryClient();
   const [running, setRunning] = useState(false);
 
-  const { data: rollup } = useQuery({
+  // A failed or timed-out count used to read as `count ?? 0`, so the cards
+  // printed 0 broken while the table below listed broken rows. A count we did
+  // not get is now an error, and the cards say "unavailable" instead of zero.
+  const {
+    data: rollup,
+    isLoading: rollupLoading,
+    error: rollupError,
+  } = useQuery({
     queryKey: ['link-health-rollup'],
     queryFn: async () => {
       const counts: Record<string, number> = {};
       await Promise.all(
         HEALTH_STATES.map(async (state) => {
-          const { count } = await untypedSupabase
+          const { count, error } = await untypedSupabase
             .from('marketplace_listings')
             .select('id', { count: 'exact', head: true })
             .eq('status', 'active')
             .eq('link_health', state);
-          counts[state] = count ?? 0;
+          if (error) throw error;
+          if (count == null) throw new Error(`No count returned for "${state}"`);
+          counts[state] = count;
         }),
       );
       return counts;
@@ -68,13 +79,17 @@ export function LinkHealthPanel({ days }: { days: string }) {
     },
   });
 
-  const { data: broken } = useQuery({
+  const {
+    data: broken,
+    isLoading: brokenLoading,
+    error: brokenError,
+  } = useQuery({
     queryKey: ['broken-listings'],
     queryFn: async (): Promise<BrokenListing[]> => {
       const { data, error } = await untypedSupabase
         .from('marketplace_listings')
         .select(
-          'id, title, merchant_domain, link_health, link_checked_at, external_url, affiliate_url',
+          'id, title, merchant_domain, link_health, link_checked_at, external_url, affiliate_url, status',
         )
         .in('link_health', ['broken', 'timeout'])
         .order('link_checked_at', { ascending: false, nullsFirst: false })
@@ -114,9 +129,29 @@ export function LinkHealthPanel({ days }: { days: string }) {
         </Button>
       </div>
 
+      <p className="mb-4 text-13 text-muted-foreground">
+        Counts cover active listings only. The checker deactivates listings whose link stays broken,
+        so those appear in the table below but not in these counts.
+      </p>
+      {rollupError && (
+        <p role="alert" className="mb-4 text-13 text-destructive">
+          Link-health counts are unavailable: {(rollupError as Error).message}
+        </p>
+      )}
       <div className="mb-8 grid grid-cols-2 gap-4 md:grid-cols-5">
         {HEALTH_STATES.map((state) => (
-          <Stat key={state} label={state} value={(rollup?.[state] ?? 0).toLocaleString()} />
+          <Stat
+            key={state}
+            label={state}
+            value={
+              rollupLoading
+                ? '…'
+                : rollupError || rollup?.[state] == null
+                  ? '—'
+                  : rollup[state].toLocaleString()
+            }
+            hint={rollupError ? 'Unavailable' : undefined}
+          />
         ))}
       </div>
 
@@ -165,9 +200,18 @@ export function LinkHealthPanel({ days }: { days: string }) {
       )}
 
       <section>
-        <h2 className="mb-4 text-15 font-semibold">Recently broken listings</h2>
-        {!broken?.length ? (
-          <p className="text-13 text-muted-foreground">No broken links. Nice.</p>
+        <h2 className="mb-1 text-15 font-semibold">Recently broken listings</h2>
+        <p className="mb-4 text-13 text-muted-foreground">
+          The 50 most recently checked listings that are broken or timed out, active or deactivated.
+        </p>
+        {brokenLoading ? (
+          <AdminTextSkeleton lines={2} />
+        ) : brokenError ? (
+          <p role="alert" className="text-13 text-destructive">
+            Broken listings are unavailable: {(brokenError as Error).message}
+          </p>
+        ) : !broken?.length ? (
+          <p className="text-13 text-muted-foreground">No broken or timed-out links.</p>
         ) : (
           <Table variant="admin">
             <TableHeader>
@@ -175,6 +219,7 @@ export function LinkHealthPanel({ days }: { days: string }) {
                 <TableHead>Listing</TableHead>
                 <TableHead>Merchant</TableHead>
                 <TableHead>State</TableHead>
+                <TableHead>Listing status</TableHead>
                 <TableHead>Checked</TableHead>
                 <TableHead className="text-right">Link</TableHead>
               </TableRow>
@@ -189,6 +234,7 @@ export function LinkHealthPanel({ days }: { days: string }) {
                   <TableCell>
                     <Badge variant="outline">{l.link_health}</Badge>
                   </TableCell>
+                  <TableCell className="text-muted-foreground">{l.status ?? '—'}</TableCell>
                   <TableCell className="text-xs text-muted-foreground">
                     {l.link_checked_at ? new Date(l.link_checked_at).toLocaleDateString() : '—'}
                   </TableCell>

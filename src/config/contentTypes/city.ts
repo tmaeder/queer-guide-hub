@@ -253,6 +253,14 @@ export const cityContentType: ContentTypeConfig = {
     { embed: 'events', type: eventContentType },
   ],
   fieldGroupOrder: ['basic', 'location', 'details', 'lgbtq', 'media', 'external'],
+  fieldGroupLabels: {
+    basic: 'Identity & country',
+    location: 'Map & coordinates',
+    details: 'Visitor facts',
+    lgbtq: 'Queer context',
+    media: 'Images',
+    external: 'Data checks',
+  },
   translatableFields: ['name', 'description'],
   commentable: true,
   admin: {

@@ -6,7 +6,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { TrackLoader } from '@/components/transit/TrackLoader';
-import { Save, Check} from '@/components/icons';
+import { Save, Check } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
@@ -19,7 +19,13 @@ interface SaveButtonProps {
   shortcutLabel: string;
 }
 
-export function SaveButton({ isDirty, isSaving, hasError, onSave, shortcutLabel }: SaveButtonProps) {
+export function SaveButton({
+  isDirty,
+  isSaving,
+  hasError,
+  onSave,
+  shortcutLabel,
+}: SaveButtonProps) {
   const [justSaved, setJustSaved] = useState(false);
   const prevSaving = useRef(isSaving);
 
