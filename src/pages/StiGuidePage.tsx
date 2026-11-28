@@ -834,9 +834,15 @@ export default function StiGuidePage() {
           <ul className="m-0 grid grid-cols-1 list-none gap-x-12 gap-y-8 p-0 md:grid-cols-2">
             {methods.map((m) => {
               const covered = stisByMethod.get(m.slug) ?? [];
+              const MIcon = protectionIcon(m.slug);
               return (
                 <li key={m.slug} className="rounded-container bg-surface-container p-6 shadow-soft">
-                  <h3 className="text-title font-bold">{m.label}</h3>
+                  <h3 className="flex items-center gap-2.5 text-title font-bold">
+                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-background">
+                      <MIcon size={20} aria-hidden />
+                    </span>
+                    {m.label}
+                  </h3>
                   <p className="mt-2 max-w-reading text-13 leading-relaxed text-muted-foreground">
                     {m.description}
                   </p>
@@ -851,7 +857,7 @@ export default function StiGuidePage() {
                         <li key={s.id}>
                           <LocalizedLink
                             to={`/tags/${encodeURIComponent(s.slug)}`}
-                            className="inline-block rounded-badge bg-surface-container px-2 py-1.5 text-2xs font-bold text-foreground no-underline hover:bg-foreground hover:text-background"
+                            className="inline-block rounded-badge bg-background px-2 py-1.5 text-2xs font-bold text-foreground no-underline hover:bg-foreground hover:text-background"
                           >
                             {s.name}
                           </LocalizedLink>
