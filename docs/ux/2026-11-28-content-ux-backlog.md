@@ -50,9 +50,19 @@ See commit messages on the branch for full detail; each row names the variant.
 | 13 | Affiliate | changed: disclosure on hotel booking; no public single (n/a by design) | changed: URL-backed named filters, zero vs unavailable, scope note, repair links, bounded partner dialog with Advanced routing |
 | 14 | Tags: glossary, legal/clinical | changed: one topic path, one Explore region, labelled external news handoffs | changed: where Description/Short/Long appear, references tab |
 
+## Follow-ups landed
+
+- `/p/<slug>` 301s at the edge for crawlers (#5888); Radix ScrollArea/Select styles carry the CSP nonce (#5890).
+- Editor tabs carry `data-field-group`; e2e selects tabs by group, not label (#5890).
+- Prose em dashes removed from backlog copy; picks list keeps names readable in narrow columns;
+  events, venues and competitions got task-named tabs (this follow-up).
+- Verified on prod after deploy: 13 public samples at 1280/390 px, 12 admin editors read-only
+  (publication state, tabs, toolbar, picks) with `updated_at` unchanged before/after.
+
 ## Known limitations
 
-- Admin surfaces were verified by unit tests and source, not rendered: they need a signed-in admin
-  session, and no production record was saved or published.
+- Admin surfaces were rendered on prod read-only; no production record was saved or published.
 - Size-chart tables need structured source data that does not exist.
-- New strings were added to `en.json` only; other locales fall back to English.
+- The 13 new strings were translated into all 10 locales by the implementer; native review pending.
+- Publishing and trip-mismatch flows are unit-tested; they were not exercised on prod because that
+  needs real writes or a user's trip.

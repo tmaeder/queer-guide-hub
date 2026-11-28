@@ -287,7 +287,7 @@ function CMSEditorBody({
   const handlePublish = useCallback(async () => {
     if (!config || !state.itemId) return;
     if (publication.kind !== 'resolved' || publication.model === 'record') {
-      toast.info('This record is live once saved — there is no separate publish step.');
+      toast.info('This record is live once saved. There is no separate publish step.');
       return;
     }
     if (!(await ensureSaved())) return;
@@ -295,7 +295,7 @@ function CMSEditorBody({
     if (ok) {
       await refresh();
       toast.success('Published');
-    } else toast.error('Could not publish — check workflow state / permissions');
+    } else toast.error('Could not publish. Check the workflow state and your permissions.');
   }, [config, state.itemId, publication, ensureSaved, transition, refresh]);
 
   useEditorShortcuts({
@@ -621,7 +621,7 @@ function ExtraPanelNote({ panel }: { panel: ExtraPanel }) {
   return (
     <p className="mb-4 text-xs text-muted-foreground">
       {panel.description ? `${panel.description} ` : ''}
-      Changes here save on their own — the header Save and Reset do not include them.
+      Changes here save on their own. The header Save and Reset do not include them.
     </p>
   );
 }

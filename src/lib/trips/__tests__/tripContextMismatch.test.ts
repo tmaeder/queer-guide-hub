@@ -25,7 +25,7 @@ describe('tripContextMismatch', () => {
     const m = tripContextMismatch(trip, entity);
     expect(m).toEqual({ place: true, dates: true });
     expect(mismatchMessage(t, trip, entity, m!, 'en-GB')).toBe(
-      'Your trip “Sydney 2027” is Mar 2027 in Sydney — this is Jan 2031 in Fort Lauderdale.',
+      'Your trip “Sydney 2027” is Mar 2027 in Sydney. This is Jan 2031 in Fort Lauderdale.',
     );
   });
 
@@ -40,7 +40,7 @@ describe('tripContextMismatch', () => {
     const m = tripContextMismatch(trip, hotel);
     expect(m).toEqual({ place: true, dates: false });
     expect(mismatchMessage(t, trip, hotel, m!, 'en-GB')).toBe(
-      'Your trip “Sydney 2027” is in Sydney — this is in Miami.',
+      'Your trip “Sydney 2027” is in Sydney. This is in Miami.',
     );
   });
 

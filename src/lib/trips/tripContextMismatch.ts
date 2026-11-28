@@ -80,19 +80,19 @@ export function mismatchMessage(
   if (mismatch.dates && named)
     return t(
       'trips.capture.mismatchBoth',
-      'Your trip “{{trip}}” is {{tripDates}} in {{tripPlace}} — this is {{entityDates}} in {{entityPlace}}.',
+      'Your trip “{{trip}}” is {{tripDates}} in {{tripPlace}}. This is {{entityDates}} in {{entityPlace}}.',
       values,
     );
   if (mismatch.dates)
     return t(
       'trips.capture.mismatchDates',
-      'Your trip “{{trip}}” is {{tripDates}} — this is {{entityDates}}.',
+      'Your trip “{{trip}}” is {{tripDates}}. This is {{entityDates}}.',
       values,
     );
   if (named)
     return t(
       'trips.capture.mismatchPlace',
-      'Your trip “{{trip}}” is in {{tripPlace}} — this is in {{entityPlace}}.',
+      'Your trip “{{trip}}” is in {{tripPlace}}. This is in {{entityPlace}}.',
       values,
     );
   return t(

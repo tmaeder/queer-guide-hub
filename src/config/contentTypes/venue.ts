@@ -293,6 +293,14 @@ export const venueContentType: ContentTypeConfig = {
   icon: Building,
   label: { singular: 'Venue', plural: 'Venues' },
   color: 'hsl(var(--foreground))',
+  fieldGroupLabels: {
+    basic: 'Identity',
+    location: 'Address & map',
+    details: 'Contact & hours',
+    media: 'Images',
+    settings: 'Status & verification',
+    external: 'Imported data',
+  },
   fields: venueFields,
   // Has to follow the field above to `is_featured` — `defaults` goes into every
   // CREATE payload, so the name dropped in PR #312 400'd the whole insert.
