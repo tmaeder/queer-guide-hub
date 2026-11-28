@@ -23,6 +23,7 @@ import {
   VenueFacts,
   VenueAbout,
   VenueRunBy,
+  venueOrgAddsInfo,
   VenueAmenities,
   VenueWhatsOn,
   VenuePhotos,
@@ -225,7 +226,7 @@ export function useVenueDescriptor(slug: string | undefined): EntityDescriptorRe
         {
           id: 'runby',
           title: t('venues.detail.runBy', 'Run by'),
-          when: Boolean(venue.organizations),
+          when: venueOrgAddsInfo(venue),
           render: () => <VenueRunBy venue={venue} t={t} />,
         },
         {
@@ -299,7 +300,10 @@ export function useVenueDescriptor(slug: string | undefined): EntityDescriptorRe
                   ? [
                       {
                         kind: 'organization' as const,
-                        href: `/organizations/${venue.organizations.slug}`,
+                        // Describes only when the organisation page adds nothing.
+                        href: venueOrgAddsInfo(venue)
+                          ? `/organizations/${venue.organizations.slug}`
+                          : undefined,
                       },
                     ]
                   : []),

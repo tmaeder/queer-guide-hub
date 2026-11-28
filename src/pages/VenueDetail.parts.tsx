@@ -71,7 +71,17 @@ export type VenueWithRelations = Venue & {
   // Set when the venue is the physical presence of a brand that also publishes
   // and/or sells online. Added with the organizations spine (joined below).
   organization_id?: string | null;
-  organizations?: { slug: string; name: string; roles: string[] } | null;
+  organizations?: {
+    slug: string;
+    name: string;
+    roles: string[];
+    website?: string | null;
+    email?: string | null;
+    phone?: string | null;
+    social?: Record<string, string> | null;
+    /** PostgREST embedded count of the organisation's venues (RLS-visible). */
+    venues?: { count: number }[] | null;
+  } | null;
 };
 
 export type SocialSignals = ReturnType<typeof useVenueSocialSignals>['data'];
@@ -79,7 +89,7 @@ export type SocialSignals = ReturnType<typeof useVenueSocialSignals>['data'];
 // Geo embeds are BARE (no :city_id column hints): after the P2 FK re-point they
 // resolve via PostgREST computed relationships, which column hints bypass.
 export const VENUE_SELECT_FIELDS =
-  '*, cities(id, slug, name, region_code, timezone), countries(id, slug, name, equality_score, lgbti_criminalization), organizations:organization_id(slug, name, roles)';
+  '*, cities(id, slug, name, region_code, timezone), countries(id, slug, name, equality_score, lgbti_criminalization), organizations:organization_id(slug, name, roles, website, email, phone, social, venues!venues_organization_id_fkey(count))';
 
 export interface FetchVenueResult {
   venue: VenueWithRelations | null;
@@ -891,8 +901,36 @@ export function VenueAbout({
 }
 
 /** Spec module 08 — leads with the ORGANISATION's bullet, not the venue's. */
+const hasText = (v: string | null | undefined) => Boolean(v && v.trim());
+const hasLinks = (v: Record<string, string> | null | undefined) =>
+  Boolean(v && Object.values(v).some(hasText));
+
+/**
+ * Whether the organisation page tells a visitor anything this venue page does
+ * not. Most organisations are the identity the spine minted for exactly one
+ * venue (roles `{venue}`, one location, the same website), and linking to that
+ * page only sends the reader to a sparse copy that links straight back here.
+ * Cross when it adds something: another role (publisher, seller, support…),
+ * other locations, or a contact route the venue lacks. A missing count (old
+ * cache, embed failure) counts as "adds", so the link fails open.
+ */
+export function venueOrgAddsInfo(
+  venue: Pick<VenueWithRelations, 'organizations' | 'website' | 'email' | 'phone' | 'social_links'>,
+): boolean {
+  const org = venue.organizations;
+  if (!org) return false;
+  if ((org.roles ?? []).some((r) => r !== 'venue')) return true;
+  const count = org.venues?.[0]?.count;
+  if (typeof count !== 'number' || count > 1) return true;
+  if (hasText(org.website) && !hasText(venue.website)) return true;
+  if (hasText(org.email) && !hasText(venue.email)) return true;
+  if (hasText(org.phone) && !hasText(venue.phone)) return true;
+  if (hasLinks(org.social) && !hasLinks(venue.social_links)) return true;
+  return false;
+}
+
 export function VenueRunBy({ venue, t }: { venue: VenueWithRelations; t: TFunction }) {
-  if (!venue.organizations) return null;
+  if (!venue.organizations || !venueOrgAddsInfo(venue)) return null;
   return (
     <NestedEntityCard
       type="organization"

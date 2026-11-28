@@ -100,6 +100,7 @@ export default function MarketplaceMerchant() {
       <PageContainer id="merchant-listings">
         <MarketplaceFilteredView
           filters={{ merchantDomain: cleanDomain }}
+          groupVariants
           emptyTitle="No listings from this merchant yet."
           emptyAction={{ label: 'Browse the marketplace', to: '/marketplace' }}
         />

@@ -82,6 +82,7 @@ export function useOrganizationDescriptor(slug: string | undefined): EntityDescr
       // by the legacy scroll shell, which organisations no longer use.
       hero: null,
       sections: (() => {
+        const shopLeads = !isService && fromShop && orgShowsShopGrid(org);
         const about = {
           id: 'about',
           title: t('pages.entityDetail.about', 'About'),
@@ -112,10 +113,23 @@ export function useOrganizationDescriptor(slug: string | undefined): EntityDescr
           title: t('pages.entityDetail.shop', 'Shop'),
           when: orgShowsShopGrid(org),
           render: () => (
-            <MarketplaceFilteredView
-              filters={{ merchantDomain: org.website_domain! }}
-              emptyTitle={t('pages.entityDetail.shopEmpty', 'No products listed yet.')}
-            />
+            <>
+              {/* Arriving to shop, the catalogue leads — and on a large one the
+                  seller's contact sat hundreds of cards below. One line keeps
+                  who you are buying from one tap away. */}
+              {shopLeads && orgHasLocationOrContact(org) && (
+                <p className="mb-6 text-13">
+                  <a href="#location" className="underline underline-offset-4">
+                    {t('pages.entityDetail.sellerContactLink', 'Seller contact and details')}
+                  </a>
+                </p>
+              )}
+              <MarketplaceFilteredView
+                filters={{ merchantDomain: org.website_domain! }}
+                groupVariants
+                emptyTitle={t('pages.entityDetail.shopEmpty', 'No products listed yet.')}
+              />
+            </>
           ),
         };
         const rest = [
@@ -153,7 +167,7 @@ export function useOrganizationDescriptor(slug: string | undefined): EntityDescr
         // Support: contact, then what they offer, then the story. Arriving from
         // the marketplace: the shop first. Otherwise the story leads.
         if (isService) return [location, services, about, ...rest, shop];
-        if (fromShop && orgShowsShopGrid(org)) return [shop, about, location, ...rest];
+        if (shopLeads) return [shop, about, location, ...rest];
         return [about, location, ...rest, shop];
       })(),
       single: {
