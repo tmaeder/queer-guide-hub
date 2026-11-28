@@ -33,6 +33,17 @@ const RENDER = { timeout: 20_000 };
 const DESKTOP = { width: 1440, height: 1000 };
 const MOBILE = { width: 390, height: 844 };
 
+// The heading renders before the two matrix RPCs answer (measured on prod:
+// marks appear 15-90ms after the h1). A test that reads the DOM straight after
+// the h1 sometimes sees an empty chart, so wait for the chart itself.
+const MARKS = 'main span[style*="border-color"]';
+async function waitForChart(page: import('@playwright/test').Page) {
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible(RENDER);
+  await expect
+    .poll(() => page.locator(MARKS).count(), { ...RENDER, message: 'chart never rendered' })
+    .toBeGreaterThan(50);
+}
+
 test.describe('@smoke STI guide', () => {
   test('practice bands are grouped once each, not once per run', async ({ page }) => {
     await page.setViewportSize(DESKTOP);
@@ -56,9 +67,9 @@ test.describe('@smoke STI guide', () => {
   test('every filled risk mark carries its ink border', async ({ page }) => {
     await page.setViewportSize(DESKTOP);
     await page.goto('/tags/sti-guide');
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible(RENDER);
+    await waitForChart(page);
 
-    const marks = page.locator('main span[style*="border-color"]');
+    const marks = page.locator(MARKS);
     const count = await marks.count();
     // Positive control: a passing "no bare fills" result on an empty chart
     // would be vacuous. The corpus renders ~180 marks.
@@ -78,7 +89,7 @@ test.describe('@smoke STI guide', () => {
   test('nothing forces a horizontal drag at phone width', async ({ page }) => {
     await page.setViewportSize(MOBILE);
     await page.goto('/tags/sti-guide');
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible(RENDER);
+    await waitForChart(page);
 
     const overflow = await page.evaluate(() => ({
       body: document.documentElement.scrollWidth > document.documentElement.clientWidth,
@@ -93,7 +104,7 @@ test.describe('@smoke STI guide', () => {
   test('every testing window prints its number in full, in ink', async ({ page }) => {
     await page.setViewportSize(MOBILE);
     await page.goto('/tags/sti-guide');
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible(RENDER);
+    await waitForChart(page);
 
     const labels = await page.evaluate(() => {
       const visible = (el: Element) => {
