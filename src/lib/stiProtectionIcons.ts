@@ -7,6 +7,7 @@ import {
   Pill,
   Shield,
   Syringe,
+  Vaccine,
 } from '@/components/icons';
 
 /** One mark per protection method (slugs from `sti_protection_methods`). */
@@ -18,7 +19,7 @@ export const PROTECTION_ICONS: Record<string, typeof Shield> = {
   prep: Pill,
   'testing-treatment': FlaskConical,
   'u-equals-u': HeartPulse,
-  vaccination: Shield,
+  vaccination: Vaccine,
 };
 
 export const protectionIcon = (slug: string) => PROTECTION_ICONS[slug] ?? Shield;

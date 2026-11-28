@@ -6,6 +6,8 @@ import { protectionIcon } from '@/lib/stiProtectionIcons';
 import { exposuresFor, GROUP_LABELS, PRACTICE_DESCRIPTIONS } from '@/lib/stiGuide/practiceLookup';
 import type { Cell, PracticeGroup, Sti } from '@/lib/stiGuideModel';
 import { cn } from '@/lib/utils';
+import { TransitIcon } from '@/components/transit/TransitIcon';
+import type { TransitIconName } from '@/components/transit/transitIconPaths';
 
 /** One mark per practice group, so the chip wall scans by section. */
 const GROUP_ICONS: Record<string, typeof Heart> = {
@@ -30,6 +32,23 @@ interface Props {
  * protects against it. Protection is per infection — the data does not say
  * which method guards which practice, so this does not claim to.
  */
+/** One mark per practice, from the shared icon set. Meaning, not anatomy. */
+const PRACTICE_ICONS: Record<string, TransitIconName> = {
+  'anal-penetration': 'toy-plug',
+  fisting: 'hand',
+  rimming: 'oral',
+  'toy-sharing': 'toy-dildo',
+  scat: 'microbe',
+  fellatio: 'oral',
+  kissing: 'lips',
+  'sexual-caress': 'care',
+  'mutual-masturbation': 'toy-stroker',
+  'syringe-sharing': 'syringe',
+  'straw-sharing': 'harm-reduction',
+  'vaginal-penetration': 'drop',
+  cunnilingus: 'oral',
+};
+
 export function PracticeLookup({
   stis,
   groups,
@@ -73,7 +92,15 @@ export function PracticeLookup({
                             : 'bg-card shadow-soft hover:bg-foreground hover:text-background',
                         )}
                       >
-                        {on && <Check size={14} aria-hidden />}
+                        {on ? (
+                          <Check size={14} aria-hidden />
+                        ) : (
+                          <TransitIcon
+                            name={PRACTICE_ICONS[p.slug] ?? 'dot'}
+                            size={14}
+                            aria-hidden
+                          />
+                        )}
                         {p.label}
                       </button>
                     </li>

@@ -511,6 +511,7 @@ export const UsersRound = iconFor('community', 'UsersRound');
 export const Utensils = iconFor('restaurant', 'Utensils');
 export const UtensilsCrossed = iconFor('restaurant', 'UtensilsCrossed');
 export const Verified = iconFor('success', 'Verified');
+export const Vaccine = iconFor('vaccine', 'Vaccine');
 export const Video = iconFor('video', 'Video');
 export const Volume2 = iconFor('volume', 'Volume2');
 export const VolumeX = iconFor('mute', 'VolumeX');

@@ -7,7 +7,15 @@ import { BATCH_E } from '../defs/batch-e';
 import { BATCH_F } from '../defs/batch-f';
 import { BATCH_G } from '../defs/batch-g';
 
-const BATCHES: Record<string, object> = { a: BATCH_A, b: BATCH_B, c: BATCH_C, d: BATCH_D, e: BATCH_E, f: BATCH_F, g: BATCH_G };
+const BATCHES: Record<string, object> = {
+  a: BATCH_A,
+  b: BATCH_B,
+  c: BATCH_C,
+  d: BATCH_D,
+  e: BATCH_E,
+  f: BATCH_F,
+  g: BATCH_G,
+};
 import {
   ICON_DEFS,
   TICKS,
@@ -87,7 +95,7 @@ describe('Icon System v2 — spec compliance', () => {
   // category art, and 28 marketplace category glyphs so a category tile's
   // icon names its own title rather than its department's.
   it('covers the whole set', () => {
-    if (!BATCH) expect(entries).toHaveLength(288);
+    if (!BATCH) expect(entries).toHaveLength(291);
     expect(entries.length).toBeGreaterThan(0);
   });
 

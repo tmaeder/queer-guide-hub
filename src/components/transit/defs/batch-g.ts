@@ -246,6 +246,64 @@ export const BATCH_G = {
     ],
   },
 
+  // A capped vial with liquid: the vaccine, not the needle. The syringe stays
+  // for needle exchange and safer injecting, so the two read apart.
+  vaccine: {
+    name: 'Vaccine',
+    group: 'Safety',
+    hex: G,
+    t: 'none',
+    use: 'Vaccines and vaccination.',
+    f: [
+      [
+        'M 34 40 C 33 55 33 70 34 82 C 44 83.5 56 83.5 66 82 C 67 70 67 55 66 40 C 56 38.5 44 38.5 34 40 Z',
+        'P',
+      ],
+      [
+        'M 34.5 60 C 44 58 56 62 65.5 60 C 67.5 68 67.5 75 66 82 C 56 83.5 44 83.5 34 82 C 32.5 75 32.5 68 34.5 60 Z',
+        'T',
+      ],
+      [
+        'M 38 17 C 46 15.5 54 15.5 62 17 C 63 21.5 63 25.5 62 30 C 54 31.5 46 31.5 38 30 C 37 25.5 37 21.5 38 17 Z',
+        'P',
+      ],
+    ],
+    l: ['M 43 31 C 41.5 34 41.5 37 43 39.5', 'M 57 31 C 58.5 34 58.5 37 57 39.5'],
+  },
+
+  // Lips: kissing. Drawn closed, with the parting line across.
+  lips: {
+    name: 'Lips',
+    group: 'Queer',
+    hex: M,
+    t: 'none',
+    use: 'Kissing and mouth contact.',
+    f: [
+      [
+        'M 16 50 C 24 38 34 32 42 34 C 46 34 48 36 50 38 C 52 36 54 34 58 34 C 66 32 76 38 84 50 C 74 64 62 70 50 70 C 38 70 26 64 16 50 Z',
+        'T',
+      ],
+    ],
+    l: ['M 18 50 C 30 53 40 54 50 52 C 60 54 70 53 82 50'],
+  },
+
+  // Lips with the tongue out: oral sex, kept as a mouth rather than anatomy.
+  oral: {
+    name: 'Oral',
+    group: 'Queer',
+    hex: M,
+    t: 'none',
+    use: 'Oral sex: fellatio, cunnilingus and rimming.',
+    f: [
+      [
+        'M 16 50 C 24 38 34 32 42 34 C 46 34 48 36 50 38 C 52 36 54 34 58 34 C 66 32 76 38 84 50 C 74 64 62 70 50 70 C 38 70 26 64 16 50 Z',
+        'T',
+      ],
+      ['M 40 60 C 40 72 44 80 50 80 C 56 80 60 72 60 60 C 53 61.5 47 61.5 40 60 Z', 'P'],
+    ],
+    l: ['M 18 50 C 30 53 40 54 50 52 C 60 54 70 53 82 50', 'M 50 64 C 51.5 68 51.5 71 50 74'],
+  },
+
   'test-tube': {
     name: 'Test Tube',
     group: 'Safety',
@@ -346,9 +404,7 @@ export const BATCH_G = {
     hex: C,
     t: 'none',
     use: 'Editor toolbar: format as a level-four heading.',
-    l: letter(
-      `${H} M 76 78 C 77.5 64 77.5 50 76 36 ${seg(76, 36, 56, 65)} ${seg(56, 65, 84, 65)}`,
-    ),
+    l: letter(`${H} M 76 78 C 77.5 64 77.5 50 76 36 ${seg(76, 36, 56, 65)} ${seg(56, 65, 84, 65)}`),
   },
 
   quote: {
