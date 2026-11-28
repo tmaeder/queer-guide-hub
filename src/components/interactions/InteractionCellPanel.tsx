@@ -34,7 +34,9 @@ export function InteractionCellPanel({ pair, onClose, onCheck }: Props) {
               <SheetTitle>
                 {pair.a.name} + {pair.b.name}
               </SheetTitle>
-              <SheetDescription>
+              {/* The pill below shows the rating; this keeps it in the dialog's
+                  accessible description without printing it twice. */}
+              <SheetDescription className="sr-only">
                 {v ? v.label : t('interactions.noEntry', 'no entry')}
               </SheetDescription>
             </SheetHeader>

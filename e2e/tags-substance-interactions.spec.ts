@@ -29,7 +29,9 @@ test.describe('@smoke substance interactions', () => {
   }) => {
     await page.goto('/tags/interactions');
 
-    await expect(page.getByRole('heading', { level: 2, name: /interaction chart/i })).toBeVisible(RENDER);
+    await expect(page.getByRole('heading', { level: 2, name: /interaction chart/i })).toBeVisible(
+      RENDER,
+    );
 
     // The grid states its own dimensions: "N substances, C combinations".
     // Prod measured 51 / 476 on 2026-08-30. Parsing them rather than matching a
@@ -47,37 +49,31 @@ test.describe('@smoke substance interactions', () => {
     await expect(page.getByRole('table')).toBeVisible(RENDER);
     await expect(page.getByRole('rowheader').first()).toBeVisible();
 
-    // The checker is the part people actually use. MDMA + MAOIs is the pair the
+    // The lookup is the part people actually use. MDMA + MAOIs is the pair the
     // schema migration itself uses as a fixture and it is a genuine
-    // contraindication — serotonin syndrome / hypertensive crisis.
-    const selects = page.locator('select');
-    await expect(selects).toHaveCount(2, RENDER);
-    await selects.nth(0).selectOption({ label: 'MDMA' });
-    await selects.nth(1).selectOption({ label: 'MAOIs' });
-    await expect(page.getByText(/MDMA \+ MAOIs: Dangerous/i)).toBeVisible(RENDER);
+    // contraindication — serotonin syndrome / hypertensive crisis. Picks travel
+    // in ?with=, so this is also the shareable-link path.
+    await page.goto('/tags/interactions?with=mdma,maois');
+    const verdict = page.getByTestId('pair-verdict');
+    await expect(verdict).toContainText(/MDMA \+ MAOIs: Dangerous/i, RENDER);
 
     // ...and it must DISCRIMINATE. Asserting only the dangerous pair would pass
     // just as well against a page that rendered "Dangerous" unconditionally,
     // which on this page would be a safety defect of its own kind — a chart
     // that cries wolf is a chart people stop reading.
-    await selects.nth(0).selectOption({ label: 'Cannabis' });
-    await selects.nth(1).selectOption({ label: 'LSD' });
-    await expect(page.getByText(/Cannabis \+ LSD: Dangerous/i)).toHaveCount(0);
-    await expect(page.getByText(/Cannabis \+ LSD: /i)).toBeVisible(RENDER);
+    await page.goto('/tags/interactions?with=cannabis,lsd');
+    await expect(verdict).toContainText(/Cannabis \+ LSD: /i, RENDER);
+    await expect(verdict).not.toContainText(/Dangerous/i);
 
     // Absence is its own answer and must never read as "safe".
-    await expect(page.getByText(/no entry for that pair|no information, not a clean bill/i)).toHaveCount(
-      0,
-      { timeout: 1000 },
-    );
+    await expect(
+      page.getByText(/no entry for that pair|no information, not a clean bill/i),
+    ).toHaveCount(0, { timeout: 1000 });
 
     // Attribution is a column on every row, not a footnote.
     const credit = page.getByTestId('interaction-credit');
     await expect(credit).toBeVisible(RENDER);
-    await expect(credit.locator('a', { hasText: /^TripSit$/ })).toHaveAttribute(
-      'href',
-      /tripsit/i,
-    );
+    await expect(credit.locator('a', { hasText: /^TripSit$/ })).toHaveAttribute('href', /tripsit/i);
   });
 
   // THE ATTRIBUTION GUARD FOR THE FULL GRID.
@@ -151,9 +147,10 @@ test.describe('@smoke substance interactions', () => {
     // Guards every assertion below from passing on an empty envelope: without
     // this, a response carrying no provenance at all would make "0 links == 0
     // sources" trivially true.
-    expect(expected.length, 'the response must expose at least one credited source').toBeGreaterThan(
-      0,
-    );
+    expect(
+      expected.length,
+      'the response must expose at least one credited source',
+    ).toBeGreaterThan(0);
     expect(matrix.cells.length, 'and it must actually hold cells').toBeGreaterThanOrEqual(460);
 
     const credit = page.getByTestId('interaction-credit');
@@ -210,5 +207,34 @@ test.describe('@smoke substance interactions', () => {
     // this ever reads "TripSit", a refresh has taken the rows over.
     await expect(combos).toContainText(/eve&rave/i);
     await expect(combos.locator('a', { hasText: /^TripSit$/ })).toHaveCount(0);
+  });
+});
+
+test.describe('@smoke interaction lookup', () => {
+  test('one substance lists its dangers worst first; GHB carries a standalone warning', async ({
+    page,
+  }) => {
+    await page.goto('/tags/interactions?with=ghb');
+    // Positive control: the lookup rendered a ratings list at all.
+    const list = page.getByTestId('substance-ratings');
+    await expect(list).toBeVisible(RENDER);
+    await expect(list).toContainText(/Dangerous/i);
+    // GHB can kill on its own; the warning must not depend on a pairing.
+    const warning = page.getByTestId('standalone-warning');
+    await expect(warning).toContainText(/dangerous on its own/i);
+    await expect(warning.getByRole('link', { name: 'FRANK' })).toHaveAttribute(
+      'href',
+      'https://www.talktofrank.com/drug/ghb',
+    );
+  });
+
+  test('the chart is grouped by class and a cell opens its reason', async ({ page }) => {
+    await page.goto('/tags/interactions');
+    await expect(page.getByRole('rowheader', { name: 'Depressants' })).toBeVisible(RENDER);
+    await expect(page.getByRole('rowheader', { name: 'Stimulants' })).toBeVisible();
+    await page.locator('td[title*="MDMA + MAOIs"], td[title*="MAOIs + MDMA"]').first().click();
+    const panel = page.getByRole('dialog');
+    await expect(panel).toContainText(/Dangerous/i, RENDER);
+    await expect(panel).toContainText(/Source/i);
   });
 });

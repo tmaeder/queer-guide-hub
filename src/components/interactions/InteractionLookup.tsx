@@ -81,7 +81,7 @@ export function InteractionLookup({ axis, byPair, aliases, picks, onPicksChange 
         {picks.map((slug) => (
           <span
             key={slug}
-            className="inline-flex min-h-11 items-center gap-1 rounded-element bg-foreground py-1 pl-4 pr-1 text-13 font-bold text-background"
+            className="inline-flex h-11 items-center gap-1 rounded-element bg-foreground pl-4 pr-1 text-13 font-bold text-background"
           >
             {bySlug.get(slug)?.name ?? slug}
             <button
@@ -90,7 +90,7 @@ export function InteractionLookup({ axis, byPair, aliases, picks, onPicksChange 
               aria-label={t('interactions.remove', 'Remove {{name}}', {
                 name: bySlug.get(slug)?.name ?? slug,
               })}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-element hover:bg-background/20"
+              className="inline-flex h-9 min-h-9 w-9 items-center justify-center rounded-element hover:bg-background/20"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>

@@ -61,7 +61,7 @@ export function InteractionChart({
           </caption>
           <thead>
             <tr>
-              <th scope="col" className="sticky left-0 top-0 z-20 bg-background p-2 text-left">
+              <th scope="col" className="sticky left-0 top-0 z-20 bg-muted p-2 text-left">
                 <span className="sr-only">{t('interactions.substance', 'Substance')}</span>
               </th>
               {columns.map((c) => (
@@ -69,11 +69,11 @@ export function InteractionChart({
                   key={c.id}
                   scope="col"
                   className={cn(
-                    'sticky top-0 z-10 h-28 whitespace-nowrap bg-background p-1 align-bottom',
-                    hover?.c === c.id && 'bg-surface-container',
+                    'sticky top-0 z-10 h-40 w-9 min-w-9 whitespace-nowrap bg-muted p-1 align-bottom font-normal',
+                    hover?.c === c.id && 'bg-background',
                   )}
                 >
-                  <span className="block origin-bottom-left translate-x-4 -rotate-45 text-left font-bold">
+                  <span className="mx-auto block rotate-180 text-left text-2xs font-bold [writing-mode:vertical-rl]">
                     {c.name}
                   </span>
                 </th>
@@ -86,7 +86,7 @@ export function InteractionChart({
                 <th
                   scope="rowgroup"
                   colSpan={columns.length + 1}
-                  className="sticky left-0 rounded-badge bg-foreground px-2 py-1 text-left text-2xs font-bold uppercase tracking-label text-background"
+                  className="sticky left-0 rounded-badge bg-foreground px-2 py-1.5 text-left text-2xs font-bold uppercase tracking-label text-background"
                 >
                   {g.label}
                 </th>
@@ -96,9 +96,9 @@ export function InteractionChart({
                   <th
                     scope="row"
                     className={cn(
-                      'sticky left-0 z-10 whitespace-nowrap bg-background p-2 text-left font-bold',
-                      row.isMember && 'pl-6 font-normal',
-                      hover?.r === row.substance.id && 'bg-surface-container',
+                      'sticky left-0 z-10 whitespace-nowrap bg-muted px-2 py-1 text-left text-13 font-bold',
+                      row.isMember && 'pl-6 font-normal text-muted-foreground',
+                      hover?.r === row.substance.id && 'bg-background',
                     )}
                   >
                     <LocalizedLink
@@ -138,7 +138,7 @@ export function InteractionChart({
                               })
                         }
                         title={row.members.map((m) => m.name).join(', ') || undefined}
-                        className="ml-2 rounded-badge bg-muted px-1.5 text-2xs font-bold"
+                        className="ml-2 min-h-6 rounded-badge bg-background px-1.5 text-2xs font-bold hover:bg-foreground hover:text-background"
                       >
                         {row.expanded ? '−' : `+${row.memberCount}`}
                       </button>
@@ -187,7 +187,7 @@ function Cell({
   const ring = selected && 'outline outline-2 -outline-offset-2 outline-foreground';
   if (row.id === col.id) {
     return (
-      <td className="rounded-badge bg-surface-container p-2" onPointerEnter={onEnter}>
+      <td className="h-9 w-9 rounded-badge bg-background/60" onPointerEnter={onEnter}>
         <span className="sr-only">{row.name}</span>
       </td>
     );
@@ -195,7 +195,7 @@ function Cell({
   if (!rating) {
     return (
       <td
-        className={cn('rounded-badge p-2', highlighted && 'bg-surface-container', ring)}
+        className={cn('h-9 w-9 rounded-badge', highlighted && 'bg-background/60', ring)}
         onPointerEnter={onEnter}
       >
         <span className="sr-only">
@@ -208,7 +208,7 @@ function Cell({
   const Icon = v.Icon;
   return (
     <td
-      className={cn('cursor-pointer rounded-badge p-2 text-center', ring)}
+      className={cn('h-9 w-9 cursor-pointer rounded-badge text-center', ring)}
       style={{
         backgroundColor: `hsl(${v.tint})`,
         color: `hsl(${v.ink})`,
