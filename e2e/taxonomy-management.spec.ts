@@ -101,6 +101,14 @@ async function save(page: Page, family: TaxonomyFamily, method: 'POST' | 'PATCH'
   return row as Record<string, unknown>;
 }
 
+/**
+ * Editor tabs are named per content type ("Meaning", "When & programme"),
+ * so tests address them by field group rather than by visible label.
+ */
+function editorTab(page: Page, group: 'basic' | 'details' | 'settings') {
+  return page.locator(`[role="tab"][data-field-group="${group}"]`);
+}
+
 async function reopenAfterReload(page: Page, family: TaxonomyFamily, name: string, id: string) {
   await page.reload({ waitUntil: 'domcontentloaded' });
   const search = page
@@ -170,7 +178,7 @@ for (const family of taxonomyFamilies) {
           .selectOption(parentId!);
       const metadata = referenceMetadata(target.taxonomy);
       if (metadata) {
-        await page.getByRole('tab', { name: /^Details / }).press('Enter');
+        await editorTab(page, 'details').press('Enter');
         await fillObject(
           page,
           page.getByRole('group', { name: 'Reference details', exact: true }),
@@ -179,7 +187,7 @@ for (const family of taxonomyFamilies) {
         );
       }
       if (target.id !== 'unified_tags') {
-        await page.getByRole('tab', { name: /^Settings / }).press('Enter');
+        await editorTab(page, 'settings').press('Enter');
         await page.getByRole('switch', { name: 'Active', exact: true }).setChecked(active);
       }
       return save(page, target, 'POST');
@@ -220,7 +228,7 @@ for (const family of taxonomyFamilies) {
         ).toBeDisabled();
       }
       if (family.id === 'unified_tags') {
-        await page.getByRole('tab', { name: /^Details / }).press('Enter');
+        await editorTab(page, 'details').press('Enter');
         // This is the original production failure: existing unverified tags
         // appeared blank, then unrelated edits failed registry validation.
         await expect(page.getByRole('combobox', { name: 'Verification', exact: true })).toHaveValue(
@@ -232,12 +240,12 @@ for (const family of taxonomyFamilies) {
             .locator('option')
             .evaluateAll((options) => options.map((option) => option.getAttribute('value'))),
         ).toEqual(['', 'unverified', 'auto', 'reviewed', 'locked']);
-        await page.getByRole('tab', { name: /^Basic Info / }).press('Enter');
+        await editorTab(page, 'basic').press('Enter');
       }
     });
     await page.getByRole('textbox', { name: family.titleInput, exact: true }).fill(editedName);
     if (family.id !== 'unified_tags') {
-      await page.getByRole('tab', { name: /^Settings / }).press('Enter');
+      await editorTab(page, 'settings').press('Enter');
       await page.getByRole('spinbutton', { name: /^Sort order$/i }).fill('9876');
     }
     const edited = await test.step('save the edit', () => save(page, family, 'PATCH'));
@@ -251,11 +259,11 @@ for (const family of taxonomyFamilies) {
           'venue_type',
         );
       if (family.id !== 'unified_tags') {
-        await page.getByRole('tab', { name: /^Settings / }).press('Enter');
+        await editorTab(page, 'settings').press('Enter');
         await expect(page.getByRole('spinbutton', { name: /^Sort order$/i })).toHaveValue('9876');
         await expect(page.getByRole('switch', { name: 'Active', exact: true })).not.toBeChecked();
       } else {
-        await page.getByRole('tab', { name: /^Details / }).press('Enter');
+        await editorTab(page, 'details').press('Enter');
         await expect(page.getByRole('combobox', { name: 'Verification', exact: true })).toHaveValue(
           'unverified',
         );
