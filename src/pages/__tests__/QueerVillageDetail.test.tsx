@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  */
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, within, fireEvent } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
@@ -117,6 +117,25 @@ describe('QueerVillageDetail', () => {
     // Spain", not "0 stops · 0 departures · Madrid".
     expect(document.body.textContent).toMatch(/Madrid · Spain/);
     expect(document.body.textContent).not.toMatch(/stops ·|departures ·/);
+  });
+
+  it('gathers onward navigation into one block led by the parent city', () => {
+    village.data = {
+      id: 'v1',
+      name: 'Chueca',
+      slug: 'chueca',
+      created_at: '2024-01-01',
+      cities: { id: 'c1', slug: 'madrid', name: 'Madrid' },
+      countries: { id: 'co1', slug: 'spain', name: 'Spain', equality_score: 85 },
+    };
+    const { container } = renderPage();
+    expect(container.querySelector('#city')).toBeNull();
+    expect(container.querySelector('#village-end-of-line')).toBeNull();
+    expect(screen.queryByText('Looking for another district?')).toBeNull();
+    const onward = container.querySelector('#location-explore-more')!.closest('section')!;
+    expect(onward.hidden).toBe(false);
+    expect(within(onward).getByText('Madrid')).toBeInTheDocument();
+    expect(screen.queryByText('More in Madrid')).toBeNull();
   });
 
   it('carries the safety layer the village page never had', () => {

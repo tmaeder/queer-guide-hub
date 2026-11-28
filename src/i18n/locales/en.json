@@ -3344,6 +3344,7 @@
         "biography": "Biography",
         "achievements": "Notable achievements",
         "personalInformation": "Personal information",
+        "lifeFacts": "Life facts",
         "birthPlace": "Birthplace",
         "deathPlace": "Place of death",
         "socialLinks": "Social links",
@@ -3443,7 +3444,11 @@
         "privateVisibility": "Only the organisers can see who is a member. Posts, meetups and chat are for members.",
         "publicVisibility": "Anyone can see that you are a member. Posts and chat are for members.",
         "rules": "Group rules",
-        "noRules": "This group has not set any rules."
+        "noRules": "This group has not set any rules.",
+        "noRulesOrganiser": "No rules yet. Rules tell people what to expect before they join.",
+        "addRules": "Ask the team to add rules",
+        "memberTitle": "Rules and privacy",
+        "visibilityMember": "Who can see what"
       },
       "opening": {
         "allGroups": "All groups",
@@ -4183,6 +4188,7 @@
   "country": {
     "loading": "Loading country…",
     "planTrip": "Plan a trip to {{country}}",
+    "moreCities": "More cities",
     "similar": "More destinations",
     "notFound": {
       "title": "Country not found",
@@ -4975,7 +4981,8 @@
       "place": "Place",
       "city": "City",
       "country": "Country",
-      "explore": "Then & now"
+      "explore": "Then & now",
+      "visit": "Visit this history"
     },
     "entityType": {
       "personality": "Person",

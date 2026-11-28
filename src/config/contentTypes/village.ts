@@ -216,6 +216,14 @@ export const queerVillageContentType: ContentTypeConfig = {
   listEmbedScopes: [{ embed: 'venues', type: venueContentType }],
   defaults: { featured: false },
   fieldGroupOrder: ['basic', 'details', 'location', 'media', 'settings'],
+  fieldGroupLabels: {
+    basic: 'Identity',
+    details: 'Visitor content',
+    location: 'City & map',
+    media: 'Images',
+    settings: 'Publishing & tags',
+    external: 'Data checks',
+  },
   admin: {
     qualityRoute: '/admin/quality',
     duplicatesRoute: '/admin/duplicates',

@@ -206,12 +206,44 @@ describe('restrained framing', () => {
   });
 });
 
+describe('hero fact strip', () => {
+  it('leaves out a neutral impact and the catch-all category', () => {
+    render(<MilestoneHero milestone={milestone({ impact: 'neutral', category: 'other' })} />);
+    expect(screen.queryByText('Impact')).not.toBeInTheDocument();
+    expect(screen.queryByText('Category')).not.toBeInTheDocument();
+    expect(screen.getByText('Era')).toBeInTheDocument();
+  });
+
+  it('keeps impact and category when they say something', () => {
+    render(<MilestoneHero milestone={milestone()} />);
+    expect(screen.getByText('Impact')).toBeInTheDocument();
+    expect(screen.getByText('Category')).toBeInTheDocument();
+  });
+});
+
 describe('MilestoneSidebar', () => {
   it('drops the Date row but keeps place facts', () => {
     render(<MilestoneSidebar milestone={milestone()} />);
     expect(screen.queryByText('Date')).not.toBeInTheDocument();
     expect(screen.getByText('Place')).toBeInTheDocument();
     expect(screen.getByText('Stonewall Inn')).toBeInTheDocument();
+  });
+
+  it('offers present-day travel once, under "Visit this history"', () => {
+    render(
+      <MilestoneSidebar
+        milestone={milestone({
+          city: { slug: 'new-york', name: 'New York' },
+          country: { slug: 'united-states', name: 'United States' },
+        } as never)}
+      />,
+    );
+    expect(screen.getByText('Visit this history')).toBeInTheDocument();
+    expect(screen.queryByText('Then & now')).not.toBeInTheDocument();
+    // The city and country guides are linked once, from the Facts rows.
+    expect(screen.getAllByRole('link', { name: 'New York' })).toHaveLength(1);
+    expect(screen.queryByText(/Travel guide/)).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Events in New York today' })).toBeInTheDocument();
   });
 
   it('renders nothing at all when there is no place data', () => {

@@ -102,11 +102,22 @@ describe('CountryDetail', () => {
 
   it('shows cities before travel and rights, with facts visible while options are collapsed', async () => {
     state.country = { ...germany, government_type: 'A lengthy government description' };
-    state.cities = [{ id: 'berlin', name: 'Berlin', slug: 'berlin' }];
+    state.cities = [
+      { id: 'berlin', name: 'Berlin', slug: 'berlin' },
+      { id: 'hamburg', name: 'Hamburg', slug: 'hamburg' },
+      { id: 'munich', name: 'Munich', slug: 'munich' },
+      { id: 'cologne', name: 'Cologne', slug: 'cologne' },
+    ];
     const { container } = renderPage();
     expect(
       [...container.querySelectorAll('article section[id]')].map((el) => el.id).slice(0, 3),
     ).toEqual(['cities', 'travel', 'rights']);
+    // The overview previews three cities; the section lists only the rest.
+    expect(screen.getAllByRole('link', { name: /Berlin/ })).toHaveLength(1);
+    const rest = container.querySelector('#cities')!;
+    expect(within(rest as HTMLElement).queryByText('Berlin')).toBeNull();
+    expect(within(rest as HTMLElement).getByText('Cologne')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /More cities/ })).toHaveAttribute('href', '#cities');
     const ideas = screen.getByRole('region', { name: 'Cities' });
     expect(
       within(ideas)
@@ -156,6 +167,7 @@ describe('CountryDetail', () => {
         image_url: 'https://img.queer.guide/flagged.jpg',
         image_flagged: true,
       },
+      { id: 'c4', name: 'Leipzig', slug: 'leipzig' },
     ];
     const { container } = renderPage();
     const album = container.querySelector('#photos')!;
@@ -292,5 +304,17 @@ describe('CountryDetail', () => {
     expect(screen.getAllByText('Capital')).toHaveLength(1);
     expect(screen.getByText('Berlin')).toBeInTheDocument();
     expect(screen.getByText('84.0M')).toBeInTheDocument();
+  });
+
+  it('does not repeat a three-city preview in a Cities section', () => {
+    state.country = germany;
+    state.cities = [
+      { id: 'berlin', name: 'Berlin', slug: 'berlin' },
+      { id: 'hamburg', name: 'Hamburg', slug: 'hamburg' },
+    ];
+    const { container } = renderPage();
+    expect(container.querySelector('#cities')).toBeNull();
+    expect(screen.getAllByRole('link', { name: /Berlin/ })).toHaveLength(1);
+    expect(screen.queryByRole('link', { name: /More cities/ })).toBeNull();
   });
 });

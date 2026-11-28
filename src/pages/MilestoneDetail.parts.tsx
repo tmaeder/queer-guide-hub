@@ -27,6 +27,51 @@ import {
 } from '@/components/knowledge/KnowledgeReadingLinks';
 import { GlossaryLinkedText } from '@/components/tags/GlossaryLinkedText';
 
+type Translate = ReturnType<typeof useTranslation>['t'];
+
+/**
+ * The hero fact strip. Era leads because it places the event in time; impact
+ * and category follow only when they say something. "Neutral" impact and the
+ * catch-all "Other" category told a reader nothing while sitting at the same
+ * rank as the era, so they are left out rather than shown as filler.
+ */
+function milestoneFacts(
+  milestone: Milestone,
+  era: ReturnType<typeof eraForYear>,
+  t: Translate,
+): Array<{ label: string; value: React.ReactNode }> {
+  const facts: Array<{ label: string; value: React.ReactNode }> = [
+    {
+      label: t('milestones.facts.era', 'Era'),
+      // `milestones.partOf` gives the link an accessible name that says what
+      // it does; e2e/history-timeline.spec.ts asserts the "Part of:" link.
+      value: (
+        <LocalizedLink to={`/history#era-${era.slug}`}>
+          {t('milestones.partOf', 'Part of: {{era}}', { era: t(era.titleKey) })}
+        </LocalizedLink>
+      ),
+    },
+  ];
+  if (milestone.impact && milestone.impact !== 'neutral') {
+    facts.push({
+      label: t('milestones.facts.impact', 'Impact'),
+      value: (
+        <span className="inline-flex items-center gap-2">
+          <MilestoneImpactMarker impact={milestone.impact} />
+          {t(`milestones.impact.${milestone.impact}`)}
+        </span>
+      ),
+    });
+  }
+  if (milestone.category && milestone.category !== 'other') {
+    facts.push({
+      label: t('milestones.facts.category', 'Category'),
+      value: <MilestoneCategoryBadge category={milestone.category} />,
+    });
+  }
+  return facts;
+}
+
 export function MilestoneHero({ milestone }: { milestone: Milestone }) {
   const { t, i18n } = useTranslation();
   const [imageFailed, setImageFailed] = useState(false);
@@ -84,37 +129,7 @@ export function MilestoneHero({ milestone }: { milestone: Milestone }) {
           and Country as LINKS, and the spine's rule is that a headline fact
           lives once. A flat "Zurich, Switzerland" string in the strip would
           both duplicate the sidebar and be the worse of the two copies. */}
-      <FactGrid
-        className="mt-6"
-        facts={[
-          {
-            label: t('milestones.facts.impact', 'Impact'),
-            value: (
-              <span className="inline-flex items-center gap-2">
-                <MilestoneImpactMarker impact={milestone.impact} />
-                {t(`milestones.impact.${milestone.impact}`)}
-              </span>
-            ),
-          },
-          {
-            label: t('milestones.facts.category', 'Category'),
-            value: <MilestoneCategoryBadge category={milestone.category} />,
-          },
-          {
-            label: t('milestones.facts.era', 'Era'),
-            // `milestones.partOf` shipped in all 12 locales but had no caller —
-            // #2678 replaced the era chip with a bare link, which left
-            // e2e/history-timeline.spec.ts asserting a "Part of:" link that no
-            // longer existed. Restoring the phrasing turns that test green and
-            // gives the link an accessible name that says what it does.
-            value: (
-              <LocalizedLink to={`/history#era-${era.slug}`}>
-                {t('milestones.partOf', 'Part of: {{era}}', { era: t(era.titleKey) })}
-              </LocalizedLink>
-            ),
-          },
-        ]}
-      />
+      <FactGrid className="mt-6" facts={milestoneFacts(milestone, era, t)} />
       <div className="mt-4">
         <KnowledgeReadingLinks links={readingLinks} />
       </div>
@@ -473,21 +488,10 @@ export function MilestoneSidebar({ milestone }: { milestone: Milestone }) {
       ),
     });
   }
+  // Travel suggestions are a secondary next step for a reader following
+  // history. The city and country guides are already linked from the Facts
+  // rows above, so only the present-day events link is added here.
   const exploreLinks: Array<{ label: string; to: string }> = [];
-  if (milestone.country?.slug) {
-    exploreLinks.push({
-      label: t('milestones.explore.country', 'Travel guide: {{name}}', {
-        name: milestone.country.name,
-      }),
-      to: `/country/${milestone.country.slug}`,
-    });
-  }
-  if (milestone.city?.slug) {
-    exploreLinks.push({
-      label: t('milestones.explore.city', 'City guide: {{name}}', { name: milestone.city.name }),
-      to: `/city/${milestone.city.slug}`,
-    });
-  }
   const cityLabel = milestone.city?.name ?? milestone.city_name;
   if (cityLabel) {
     // /events supports a city name filter (legacy ?city= param) — country-level
@@ -509,7 +513,7 @@ export function MilestoneSidebar({ milestone }: { milestone: Milestone }) {
         </SidebarCard>
       )}
       {exploreLinks.length > 0 && (
-        <SidebarCard eyebrow={t('milestones.sidebar.explore', 'Then & now')}>
+        <SidebarCard eyebrow={t('milestones.sidebar.visit', 'Visit this history')}>
           <ul className="m-0 flex list-none flex-col gap-2 p-0">
             {exploreLinks.map((l) => (
               <li key={l.to}>

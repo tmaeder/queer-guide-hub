@@ -3,10 +3,12 @@ import { Milestone } from '@/components/icons';
 import type { ContentTypeConfig, FieldConfig } from '@/types/cms';
 import { MilestoneLinksPanel } from '@/components/admin/milestones/MilestoneLinksPanel';
 
+// The label says what the reader sees, so nobody has to guess what a stored
+// 1007-01-01 turns into on the page (formatMilestoneDate).
 const PRECISION_OPTIONS = [
-  { value: 'day', label: 'Day' },
-  { value: 'month', label: 'Month' },
-  { value: 'year', label: 'Year' },
+  { value: 'day', label: 'Exact day (shows 14 June 1007)' },
+  { value: 'month', label: 'Month (shows June 1007)' },
+  { value: 'year', label: 'Year only (shows 1007)' },
 ];
 
 export const milestoneFields: FieldConfig[] = [
@@ -22,7 +24,6 @@ export const milestoneFields: FieldConfig[] = [
     maxLength: 255,
   },
   { name: 'slug', label: 'Slug', type: 'text', group: 'basic' },
-  { name: 'description', label: 'Description', type: 'textarea', group: 'basic', colSpan: 2 },
   {
     name: 'what_changed',
     label: 'What changed',
@@ -30,7 +31,15 @@ export const milestoneFields: FieldConfig[] = [
     group: 'basic',
     colSpan: 2,
     helpText:
-      'One or two sentences on what this milestone changed for people. Leave empty if unknown.',
+      'One or two sentences on what this milestone changed for people. Readers see this first. Leave empty if unknown.',
+  },
+  {
+    name: 'description',
+    label: 'Story',
+    type: 'textarea',
+    group: 'basic',
+    colSpan: 2,
+    helpText: 'What happened, in plain language. Sources go in the Sources & links tab.',
   },
   {
     name: 'date',
@@ -40,28 +49,40 @@ export const milestoneFields: FieldConfig[] = [
     group: 'basic',
     sortable: true,
     listColumn: true,
+    helpText:
+      'If only the year is known, pick 1 January of that year and set "How precise" to Year only.',
   },
   {
     name: 'date_precision',
-    label: 'Date precision',
+    label: 'How precise is the date?',
     type: 'select',
     group: 'basic',
     options: PRECISION_OPTIONS,
-    helpText: "Year-precision dates store Jan 1 — the precision controls how they're rendered.",
+    helpText:
+      'Controls what readers see. With "Year only" a date of 1 January 1007 displays as 1007.',
   },
-  { name: 'date_end', label: 'End date', type: 'date', group: 'basic' },
+  {
+    name: 'date_end',
+    label: 'End date (optional)',
+    type: 'date',
+    group: 'basic',
+    helpText:
+      'Only for something that lasted, e.g. a law in force 1933–1945. Leave empty for a single event.',
+  },
   {
     name: 'date_end_precision',
-    label: 'End date precision',
+    label: 'How precise is the end date?',
     type: 'select',
     group: 'basic',
     options: PRECISION_OPTIONS,
+    helpText: 'Year-only ranges display as 1933–1945.',
+    visibleWhen: (values) => Boolean(values.date_end),
   },
   {
     name: 'category',
     label: 'Category',
     type: 'select',
-    group: 'basic',
+    group: 'details',
     filterable: true,
     listColumn: true,
     options: [
@@ -78,7 +99,7 @@ export const milestoneFields: FieldConfig[] = [
     name: 'impact',
     label: 'Impact',
     type: 'select',
-    group: 'basic',
+    group: 'details',
     filterable: true,
     options: [
       { value: 'positive', label: 'Positive / progress' },
@@ -90,10 +111,12 @@ export const milestoneFields: FieldConfig[] = [
     name: 'significance',
     label: 'Significance (1–5)',
     type: 'number',
-    group: 'basic',
+    group: 'details',
     min: 1,
     max: 5,
     sortable: true,
+    helpText:
+      'Ranks milestones on timelines; 5 is a turning point. Not shown to readers as a score.',
   },
   // Location
   {
@@ -136,10 +159,11 @@ export const milestoneFields: FieldConfig[] = [
   // Settings
   {
     name: 'status',
-    label: 'Status',
+    label: 'Publication',
     type: 'select',
     group: 'settings',
     filterable: true,
+    helpText: 'Whether readers can see the milestone. Separate from the fact review below.',
     options: [
       { value: 'draft', label: 'Draft' },
       { value: 'published', label: 'Published' },
@@ -148,11 +172,12 @@ export const milestoneFields: FieldConfig[] = [
   },
   {
     name: 'review_status',
-    label: 'Review status',
+    label: 'Fact review',
     type: 'select',
     group: 'settings',
     filterable: true,
     listColumn: true,
+    helpText: 'Whether an editor has checked the date and sources. Approving does not publish.',
     options: [
       { value: 'pending', label: 'Pending' },
       { value: 'approved', label: 'Approved' },
@@ -211,7 +236,15 @@ export const milestoneContentType: ContentTypeConfig = {
     sources: [],
     tags: [],
   },
-  fieldGroupOrder: ['basic', 'location', 'details', 'media', 'settings', 'external'],
+  fieldGroupOrder: ['basic', 'details', 'location', 'media', 'settings', 'external'],
+  fieldGroupLabels: {
+    basic: 'What happened & when',
+    details: 'Sources & links',
+    location: 'Place',
+    media: 'Image',
+    settings: 'Review & publication',
+    external: 'Data checks',
+  },
   translatableFields: ['title', 'description'],
   aiAssist: {
     ops: ['quality_review', 'summarize', 'auto_tag'],
@@ -221,7 +254,9 @@ export const milestoneContentType: ContentTypeConfig = {
   extraPanels: [
     {
       id: 'links',
-      label: 'Linked entities',
+      label: 'Linked people, places and events',
+      group: 'details',
+      description: 'The people, places and events this milestone is about.',
       render: (contentId) => createElement(MilestoneLinksPanel, { milestoneId: contentId }),
     },
   ],
