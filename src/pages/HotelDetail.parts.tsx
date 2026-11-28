@@ -222,20 +222,6 @@ export function HotelHero({
             onSaved={() => window.location.reload()}
             exportable
           />
-          {bookingLink && (
-            <Button size="sm" asChild>
-              <a
-                href={bookingLink.href}
-                target="_blank"
-                rel={bookingLink.isAffiliate ? AFFILIATE_REL : 'noopener noreferrer'}
-              >
-                <ExternalLink className="w-4 h-4 mr-1.5" aria-hidden="true" />
-                {provider
-                  ? t('pages.hotelDetail.bookOn', 'Book on {{provider}}', { provider })
-                  : t('pages.hotelDetail.book', 'Book')}
-              </a>
-            </Button>
-          )}
           {showWebsite && (
             <Button variant="outline" size="sm" asChild>
               <a href={hotel.website!} target="_blank" rel="noopener noreferrer">
@@ -246,19 +232,46 @@ export function HotelHero({
           )}
         </div>
       </div>
+      {/* The booking decision in one place: the action, who takes the
+          booking, and the caveat about rates — the order product pages use
+          (seller + outbound action + disclosure together). The caveat used to
+          sit under the whole action row, apart from the button it qualifies. */}
       {bookingLink && (
-        <p className="mb-4 text-13 text-muted-foreground">
-          {provider
-            ? t(
-                'pages.hotelDetail.ratesCheckedAt',
-                'Live rates and availability are shown on {{provider}}.',
-                { provider },
-              )
-            : t(
-                'pages.hotelDetail.ratesChecked',
-                'Live rates and availability are shown on the booking site.',
-              )}
-        </p>
+        <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+          <Button size="sm" asChild className="self-start sm:self-auto">
+            <a
+              href={bookingLink.href}
+              target="_blank"
+              rel={bookingLink.isAffiliate ? AFFILIATE_REL : 'noopener noreferrer'}
+            >
+              <ExternalLink className="w-4 h-4 mr-1.5" aria-hidden="true" />
+              {provider
+                ? t('pages.hotelDetail.bookOn', 'Book on {{provider}}', { provider })
+                : t('pages.hotelDetail.book', 'Book')}
+            </a>
+          </Button>
+          <p className="text-13 text-muted-foreground">
+            {provider
+              ? t(
+                  'pages.hotelDetail.ratesCheckedAt',
+                  'Live rates and availability are shown on {{provider}}.',
+                  { provider },
+                )
+              : t(
+                  'pages.hotelDetail.ratesChecked',
+                  'Live rates and availability are shown on the booking site.',
+                )}
+            {bookingLink.isAffiliate && (
+              <>
+                {' '}
+                {t(
+                  'pages.hotelDetail.affiliateBooking',
+                  'This is an affiliate link; we may earn a commission at no extra cost to you.',
+                )}
+              </>
+            )}
+          </p>
+        </div>
       )}
       {/* The booking button is a tracked affiliate link on known partners; the
           disclosure sits beside it, not in a page footer. */}

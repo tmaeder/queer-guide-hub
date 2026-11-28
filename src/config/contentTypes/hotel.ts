@@ -189,6 +189,15 @@ export const hotelContentType: ContentTypeConfig = {
   color: 'hsl(var(--foreground))',
   fields: hotelFields,
   defaults: { featured: false, verified: false, lgbtq_friendly: false },
+  fieldGroupLabels: {
+    basic: 'Property',
+    location: 'Location',
+    details: 'Booking & contact',
+    lgbtq: 'Queer safety',
+    media: 'Photos',
+    settings: 'Visibility',
+    external: 'Source data',
+  },
   fieldGroupOrder: ['basic', 'location', 'details', 'lgbtq', 'media', 'settings', 'external'],
   translatableFields: ['name', 'description', 'accessibility_notes'],
   admin: {

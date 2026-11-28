@@ -272,7 +272,7 @@ export function MerchantsManager({
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>{editId ? 'Edit merchant' : 'Add merchant'}</DialogTitle>
+            <DialogTitle>{editId ? 'Edit merchant' : 'New merchant'}</DialogTitle>
           </DialogHeader>
           <div className="flex flex-col gap-4 mt-2">
             <div className="grid grid-cols-2 gap-4">
@@ -419,7 +419,7 @@ export function MerchantsManager({
               Cancel
             </Button>
             <Button onClick={handleSave} disabled={saving}>
-              {saving ? 'Saving…' : editId ? 'Update' : 'Create'}
+              {saving ? 'Saving…' : 'Save'}
             </Button>
           </DialogFooter>
         </DialogContent>
