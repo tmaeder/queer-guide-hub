@@ -93,26 +93,44 @@ function useInteractionMatrix() {
 function Legend() {
   const { t } = useTranslation();
   return (
-    <div className="bg-muted rounded-element p-4">
-      <Eyebrow>{t('interactions.legend', 'What the colours mean')}</Eyebrow>
-      <ul className="mt-4 flex list-none flex-col gap-2 p-0">
+    <div>
+      {/* One row of chips is the key; the sentences behind each rating are one
+          click away instead of a wall of text between the lookup and the chart. */}
+      <ul
+        className="m-0 flex list-none flex-wrap gap-2 p-0"
+        aria-label={t('interactions.legend', 'What the colours mean')}
+      >
         {INTERACTION_ORDER.map((s) => {
           const v = interactionVisual(s);
           const Icon = v.Icon;
           return (
-            <li key={s} className="flex items-start gap-2">
-              <span
-                className="mt-0.5 inline-flex shrink-0 items-center gap-2 bg-muted rounded-element px-2 py-1.5"
-                style={{ backgroundColor: `hsl(${v.tint})`, color: `hsl(${v.ink})` }}
-              >
-                <Icon className="h-4 w-4" aria-hidden="true" />
-                <span className="text-2xs font-bold uppercase tracking-label">{v.label}</span>
-              </span>
-              <span className="text-13 leading-relaxed text-muted-foreground">{v.meaning}</span>
+            <li
+              key={s}
+              className="inline-flex items-center gap-1.5 rounded-badge px-2 py-1 text-2xs font-bold"
+              style={{ backgroundColor: `hsl(${v.tint})`, color: `hsl(${v.ink})` }}
+            >
+              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+              {v.label}
             </li>
           );
         })}
       </ul>
+      <details className="mt-2">
+        <summary className="cursor-pointer text-13 font-bold">
+          {t('interactions.legendMore', 'What each rating means')}
+        </summary>
+        <dl className="m-0 mt-2 grid grid-cols-1 gap-x-4 gap-y-2 text-13 sm:grid-cols-[12rem_minmax(0,1fr)]">
+          {INTERACTION_ORDER.map((s) => {
+            const v = interactionVisual(s);
+            return (
+              <div key={s} className="contents">
+                <dt className="font-bold">{v.label}</dt>
+                <dd className="m-0 leading-relaxed text-muted-foreground">{v.meaning}</dd>
+              </div>
+            );
+          })}
+        </dl>
+      </details>
     </div>
   );
 }
@@ -253,10 +271,6 @@ export default function SubstanceInteractionsPage() {
           </div>
         </section>
 
-        <div className="mt-8">
-          <Legend />
-        </div>
-
         {/* ── Full grid ────────────────────────────────────────────────── */}
         <section className="mt-8" aria-labelledby="grid-h">
           <h2 id="grid-h" className="scroll-mt-24 text-title font-bold">
@@ -268,6 +282,9 @@ export default function SubstanceInteractionsPage() {
               c: data?.cells.length ?? 0,
             })}
           </p>
+          <div className="mt-4">
+            <Legend />
+          </div>
           <div className="mt-4">
             <InteractionChart
               groups={groups}
