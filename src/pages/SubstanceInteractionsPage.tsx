@@ -1,21 +1,28 @@
 import { KnowledgeReadingLinks } from '@/components/knowledge/KnowledgeReadingLinks';
 import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/integrations/supabase/client';
-import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { KnowledgeHeader } from '@/components/knowledge/KnowledgeHeader';
 import { TagsSectionNav } from '@/components/tags/index/TagsSectionNav';
 import { Eyebrow } from '@/components/ui/Eyebrow';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { useMeta } from '@/hooks/useMeta';
+import { interactionVisual, creditSources, INTERACTION_ORDER } from '@/lib/substanceRisk';
+import { useSubstanceAliases } from '@/hooks/useSubstanceAliases';
+import { InteractionLookup, MAX_PICKS } from '@/components/interactions/InteractionLookup';
+import { InteractionChart } from '@/components/interactions/InteractionChart';
+import { InteractionCellPanel } from '@/components/interactions/InteractionCellPanel';
 import {
-  interactionVisual,
-  creditSources,
-  sourceLabel,
-  INTERACTION_ORDER,
-} from '@/lib/substanceRisk';
+  buildChartGroups,
+  indexRatings,
+  pairKey,
+  type Rating,
+  type Substance,
+} from '@/lib/interactions/lookupModel';
+import { FOLDS_INTO } from '@/lib/interactions/substanceClasses';
 
 /**
  * /tags/interactions — the whole grid, plus a two-substance checker.
@@ -83,9 +90,6 @@ function useInteractionMatrix() {
   });
 }
 
-/** Undirected lookup key. The RPC returns one row per pair, in uuid order. */
-const pairKey = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`);
-
 function Legend() {
   const { t } = useTranslation();
   return (
@@ -116,8 +120,10 @@ function Legend() {
 export default function SubstanceInteractionsPage() {
   const { t } = useTranslation();
   const { data, isLoading } = useInteractionMatrix();
-  const [a, setA] = useState('');
-  const [b, setB] = useState('');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
+  const [hideSparse, setHideSparse] = useState(true);
+  const [opened, setOpened] = useState<{ a: Substance; b: Substance } | null>(null);
 
   useMeta({
     title: 'Drug interaction chart',
@@ -129,11 +135,47 @@ export default function SubstanceInteractionsPage() {
   });
 
   const axis = useMemo(() => data?.axis ?? [], [data]);
-  const byPair = useMemo(() => {
-    const m = new Map<string, MatrixCell>();
-    for (const c of data?.cells ?? []) m.set(pairKey(c.a, c.b), c);
-    return m;
-  }, [data]);
+  const byPair = useMemo(() => indexRatings((data?.cells ?? []) as Rating[]), [data]);
+  const { data: aliases } = useSubstanceAliases(axis.map((x) => x.id));
+
+  // Picks live in the URL (?with=ssris,mdma) so a result can be shared.
+  // Unknown slugs and duplicates are dropped rather than shown as errors.
+  const picks = useMemo(() => {
+    const known = new Set(axis.map((x) => x.slug));
+    const raw = (searchParams.get('with') ?? '').split(',').filter((x) => known.has(x));
+    return [...new Set(raw)].slice(0, MAX_PICKS);
+  }, [searchParams, axis]);
+  const setPicks = (slugs: string[]) =>
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (slugs.length) next.set('with', slugs.join(','));
+        else next.delete('with');
+        return next;
+      },
+      { replace: true },
+    );
+
+  const groups = useMemo(
+    () => buildChartGroups(axis, byPair, { expanded, minRatings: hideSparse ? 5 : 0 }),
+    [axis, byPair, expanded, hideSparse],
+  );
+  const toggleGroup = (slug: string) =>
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (next.has(slug)) next.delete(slug);
+      else next.add(slug);
+      return next;
+    });
+  const openedPair = opened
+    ? {
+        ...opened,
+        rating: byPair.get(pairKey(opened.a.id, opened.b.id)),
+        covers: axis.filter(
+          (x) => FOLDS_INTO[x.slug] === opened.a.slug || FOLDS_INTO[x.slug] === opened.b.slug,
+        ),
+      }
+    : null;
 
   // No scalar fallback. It used to read the deprecated top-level `source`,
   // which `20261207100000` deleted because it always answered 'tripsit' — so
@@ -141,15 +183,6 @@ export default function SubstanceInteractionsPage() {
   // exists to correct. If `sources` is absent the credit renders nothing, which
   // is the honest failure: silence rather than a wrong name.
   const credits = useMemo(() => creditSources(data?.sources ?? []), [data]);
-
-  const selected = a && b && a !== b ? byPair.get(pairKey(a, b)) : undefined;
-  const selectedNames =
-    a && b
-      ? {
-          a: axis.find((x) => x.id === a)?.name ?? '',
-          b: axis.find((x) => x.id === b)?.name ?? '',
-        }
-      : null;
 
   if (isLoading) {
     return (
@@ -198,95 +231,25 @@ export default function SubstanceInteractionsPage() {
           />
         </div>
 
-        {/* ── Pair checker ─────────────────────────────────────────────── */}
+        {/* ── Lookup ───────────────────────────────────────────────────── */}
         <section className="mt-8 bg-muted rounded-element p-4" aria-labelledby="checker-h">
           <h2 id="checker-h" className="scroll-mt-24 text-title font-bold">
             {t('interactions.checkTitle', 'Check a combination')}
           </h2>
-          <div className="mt-4 flex flex-col gap-4 sm:flex-row">
-            {(
-              [
-                ['a', a, setA, t('interactions.first', 'First substance')],
-                ['b', b, setB, t('interactions.second', 'Second substance')],
-              ] as const
-            ).map(([key, value, set, label]) => (
-              <label key={key} className="flex flex-1 flex-col gap-2">
-                <span className="text-2xs font-bold uppercase tracking-label text-muted-foreground">
-                  {label}
-                </span>
-                <select
-                  value={value}
-                  onChange={(e) => set(e.target.value)}
-                  className="bg-card p-2 text-13 font-bold rounded-container shadow-soft"
-                >
-                  <option value="">{t('interactions.choose', 'Choose…')}</option>
-                  {axis.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            ))}
-          </div>
-
-          <div aria-live="polite" className="mt-4">
-            {a && b && a === b && (
-              <p className="text-13 text-muted-foreground">
-                {t('interactions.same', 'Pick two different substances.')}
-              </p>
+          <p className="mt-1 text-13 text-muted-foreground">
+            {t(
+              'interactions.lookupHint',
+              'Pick one substance to see everything it is rated against, or two for one answer.',
             )}
-            {a && b && a !== b && !selected && (
-              // Not in the data is its own answer, and it is not "safe".
-              <p className="bg-muted rounded-element p-4 text-13 leading-relaxed">
-                {t(
-                  'interactions.noData',
-                  'This chart has no entry for that pair. That means no information, not a clean bill of health.',
-                )}
-              </p>
-            )}
-            {selected &&
-              selectedNames &&
-              (() => {
-                const v = interactionVisual(selected.status);
-                const Icon = v.Icon;
-                return (
-                  <div
-                    data-testid="pair-verdict"
-                    className="bg-muted rounded-element p-4"
-                    style={{ backgroundColor: `hsl(${v.tint})`, color: `hsl(${v.ink})` }}
-                  >
-                    <div className="flex items-center gap-2">
-                      <Icon className="h-6 w-6 shrink-0" aria-hidden="true" />
-                      <p className="text-title font-bold">
-                        {selectedNames.a} + {selectedNames.b}: {v.label}
-                      </p>
-                    </div>
-                    <p className="mt-2 text-13 leading-relaxed">{v.meaning}</p>
-                    {selected.note && (
-                      <p className="mt-2 text-13 leading-relaxed">{selected.note}</p>
-                    )}
-                    {/* WHOSE VERDICT THIS IS. The footer names every source in the
-                      grid, but this box answers ONE pair — and a reader acting
-                      on "MDMA + MAOIs: Dangerous" is entitled to know which body
-                      said so, the same way the per-tag band has always shown it.
-                      Three sources disagree in scope and method; "researched by"
-                      is not a footnote when the answer is this specific. */}
-                    {selected.source && (
-                      <p className="mt-2 text-2xs uppercase tracking-label opacity-80">
-                        {t('interactions.perPairCredit', 'Source')}:{' '}
-                        {selected.source_url ? (
-                          <a href={selected.source_url} target="_blank" rel="noopener noreferrer">
-                            {sourceLabel(selected.source)}
-                          </a>
-                        ) : (
-                          sourceLabel(selected.source)
-                        )}
-                      </p>
-                    )}
-                  </div>
-                );
-              })()}
+          </p>
+          <div className="mt-4">
+            <InteractionLookup
+              axis={axis}
+              byPair={byPair}
+              aliases={aliases}
+              picks={picks}
+              onPicksChange={setPicks}
+            />
           </div>
         </section>
 
@@ -305,87 +268,28 @@ export default function SubstanceInteractionsPage() {
               c: data?.cells.length ?? 0,
             })}
           </p>
-          <div className="mt-4 overflow-x-auto bg-muted rounded-element">
-            <table className="border-collapse text-2xs">
-              <caption className="sr-only">
-                {t(
-                  'interactions.tableCaption',
-                  'Drug interaction matrix. Each cell gives the risk of combining the row substance with the column substance.',
-                )}
-              </caption>
-              <thead>
-                <tr>
-                  <th scope="col" className="sticky left-0 z-10 bg-background p-2 text-left">
-                    <span className="sr-only">{t('interactions.substance', 'Substance')}</span>
-                  </th>
-                  {axis.map((c) => (
-                    <th
-                      key={c.id}
-                      scope="col"
-                      className="h-28 whitespace-nowrap border-b border-border-hairline p-1 align-bottom"
-                    >
-                      <span className="block origin-bottom-left translate-x-4 -rotate-45 text-left font-bold">
-                        {c.name}
-                      </span>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {axis.map((row) => (
-                  <tr key={row.id}>
-                    <th
-                      scope="row"
-                      className="sticky left-0 z-10 whitespace-nowrap border-r border-border-hairline bg-background p-2 text-left font-bold"
-                    >
-                      <LocalizedLink
-                        to={`/tags/${encodeURIComponent(row.slug)}`}
-                        className="text-foreground no-underline hover:underline"
-                      >
-                        {row.name}
-                      </LocalizedLink>
-                    </th>
-                    {axis.map((col) => {
-                      if (row.id === col.id) {
-                        return (
-                          <td key={col.id} className="border border-border bg-muted p-2">
-                            <span className="sr-only">{row.name}</span>
-                          </td>
-                        );
-                      }
-                      const cell = byPair.get(pairKey(row.id, col.id));
-                      if (!cell) {
-                        return (
-                          <td key={col.id} className="border border-border p-2">
-                            <span className="sr-only">
-                              {row.name}, {col.name}: {t('interactions.noEntry', 'no entry')}
-                            </span>
-                          </td>
-                        );
-                      }
-                      const v = interactionVisual(cell.status);
-                      const Icon = v.Icon;
-                      return (
-                        <td
-                          key={col.id}
-                          className="bg-muted rounded-element p-2 text-center"
-                          style={{ backgroundColor: `hsl(${v.tint})`, color: `hsl(${v.ink})` }}
-                        >
-                          {/* The status is text in the accessible name; the tint
-                            and glyph are the visual layer on top of it. */}
-                          <Icon className="mx-auto h-4 w-4" aria-hidden="true" />
-                          <span className="sr-only">
-                            {row.name}, {col.name}: {v.label}
-                          </span>
-                        </td>
-                      );
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="mt-4">
+            <InteractionChart
+              groups={groups}
+              byPair={byPair}
+              hideSparse={hideSparse}
+              onHideSparseChange={setHideSparse}
+              onToggleGroup={toggleGroup}
+              selectedKey={opened ? pairKey(opened.a.id, opened.b.id) : null}
+              onSelect={(a, b) => setOpened({ a, b })}
+            />
           </div>
         </section>
+
+        <InteractionCellPanel
+          pair={openedPair}
+          onClose={() => setOpened(null)}
+          onCheck={(a, b) => {
+            setOpened(null);
+            setPicks([a.slug, b.slug]);
+            document.getElementById('checker-h')?.scrollIntoView({ block: 'start' });
+          }}
+        />
 
         {/* THE CREDIT NAMES EVERY SOURCE IN THE GRID, NOT THE BIGGEST ONE.
           This read "published by TripSit" over all 476 cells while 48 of them
