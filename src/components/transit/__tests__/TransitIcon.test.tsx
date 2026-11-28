@@ -15,7 +15,7 @@ describe('TransitIcon', () => {
   });
 
   it('draws every map glyph as a single outline using the shared geometry', () => {
-    expect(TRANSIT_ICON_NAMES).toHaveLength(288);
+    expect(TRANSIT_ICON_NAMES).toHaveLength(291);
     for (const name of TRANSIT_ICON_NAMES) {
       const { container, unmount } = render(<TransitIcon name={name} color={ink} />);
       const paths = container.querySelectorAll('path');
@@ -55,7 +55,12 @@ describe('TransitIcon', () => {
   it('keeps the four colors in the Pride flag', () => {
     const { container } = render(<TransitIcon name="pride" />);
     const bands = [...container.querySelectorAll('path')].slice(1);
-    expect(bands.map((band) => band.getAttribute('fill'))).toEqual(['#FF1F8F', '#00B4E6', '#2BE05A', '#FFD500']);
+    expect(bands.map((band) => band.getAttribute('fill'))).toEqual([
+      '#FF1F8F',
+      '#00B4E6',
+      '#2BE05A',
+      '#FFD500',
+    ]);
   });
 
   it('is aria-hidden by default, labelled when told', () => {
