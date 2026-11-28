@@ -89,12 +89,10 @@ describe('/tags/interactions attribution', () => {
     // here a pair that is NOT TripSit's, so a page-level assumption would show
     // the wrong attributor.
     mockMatrix.mockReturnValue(matrix());
-    renderWithProviders(<SubstanceInteractionsPage />);
-
-    await screen.findByTestId('interaction-credit');
-    const [first, second] = screen.getAllByRole('combobox');
-    fireEvent.change(first, { target: { value: MDMA } });
-    fireEvent.change(second, { target: { value: MAOIS } });
+    // Picks travel in the URL, so a shared link opens on the same answer.
+    renderWithProviders(<SubstanceInteractionsPage />, {
+      route: '/tags/interactions?with=mdma,maois',
+    });
 
     const box = await screen.findByTestId('pair-verdict');
     expect(box).toHaveTextContent(/MDMA \+ MAOIs|MAOIs \+ MDMA/);
@@ -105,22 +103,38 @@ describe('/tags/interactions attribution', () => {
   });
 });
 
-describe('/tags/interactions cell notes', () => {
+describe('/tags/interactions lookup', () => {
   beforeEach(() => mockMatrix.mockReset());
 
-  it('shows why on hover and hands the pair to the checker on click', async () => {
+  it('lists everything one substance is rated against, and says what is unrated', async () => {
     mockMatrix.mockReturnValue(matrix());
-    renderWithProviders(<SubstanceInteractionsPage />);
+    renderWithProviders(<SubstanceInteractionsPage />, { route: '/tags/interactions?with=mdma' });
+    const list = await screen.findByTestId('substance-ratings');
+    expect(list).toHaveTextContent('MAOIs');
+    expect(list).toHaveTextContent('Serotonin syndrome risk.');
+  });
 
-    // Two cells per pair (row x col and col x row); both carry the note.
+  it('warns that GHB is dangerous on its own, whatever it is paired with', async () => {
+    const GHB = '33333333-3333-3333-3333-333333333333';
+    mockMatrix.mockReturnValue(
+      matrix({ axis: [...matrix().axis, { id: GHB, slug: 'ghb', name: 'GHB' }] }),
+    );
+    renderWithProviders(<SubstanceInteractionsPage />, { route: '/tags/interactions?with=ghb' });
+    const note = await screen.findByTestId('standalone-warning');
+    expect(note).toHaveTextContent(/dangerous on its own/);
+    expect(note).toHaveTextContent(/overdose/);
+    expect(note).toHaveTextContent('FRANK');
+  });
+
+  it('opens a panel with the reason when a chart cell is clicked', async () => {
+    mockMatrix.mockReturnValue(matrix({ sources: undefined }));
+    renderWithProviders(<SubstanceInteractionsPage />, { route: '/tags/interactions' });
+    // The toggle hides rows with under 5 ratings; this fixture has one each.
+    fireEvent.click(await screen.findByRole('switch'));
     const cells = await screen.findAllByTitle(/Serotonin syndrome risk\./);
-    expect(cells).toHaveLength(2);
-    expect(cells[0].getAttribute('title')).toContain('eve&rave Substanzhandbuch');
-    // Screen readers get the note in the cell text, not only in the tooltip.
-    expect(cells[0]).toHaveTextContent('Serotonin syndrome risk.');
-
     fireEvent.click(cells[0]);
-    const selects = screen.getAllByRole('combobox');
-    expect(selects.map((s) => (s as HTMLSelectElement).value).sort()).toEqual([MDMA, MAOIS].sort());
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog).toHaveTextContent('Serotonin syndrome risk.');
+    expect(dialog).toHaveTextContent('eve&rave Substanzhandbuch');
   });
 });
