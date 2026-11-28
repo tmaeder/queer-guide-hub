@@ -319,6 +319,19 @@ export default function TagDetail() {
   // scanning each parent's children), so the sub-category crumb is a real
   // destination — it just never carried the href.
   const childSlug = primary?.level === 1 ? primary.slug : undefined;
+  // One topic path for every surface that names it — breadcrumbs, the hero
+  // eyebrow, the Topic fact and "More terms in this topic" — so the page never
+  // calls a topic one thing in one place and links somewhere else in another.
+  // A term filed directly under a top-level topic used to get no path at all
+  // while still being offered "More terms in this topic".
+  const topicPath: { name: string; slug?: string }[] = useMemo(() => {
+    if (!primary) return [];
+    if (primary.level === 0) return [{ name: primary.name, slug: primary.slug }];
+    return [
+      ...(parentName ? [{ name: parentName, slug: parentSlug ?? undefined }] : []),
+      ...(childName ? [{ name: childName, slug: childSlug }] : []),
+    ];
+  }, [primary, parentName, parentSlug, childName, childSlug]);
 
   const { data: usage } = useTagUsageBreakdown(tag?.id);
   // Same query (and cache entry) TagInterchange reads, so the strip can tell
@@ -511,20 +524,13 @@ export default function TagDetail() {
     if (!tag) return null;
     return [
       { label: t('tags.hero.eyebrow', 'Glossary'), href: '/tags' },
-      ...(parentName && parentSlug
-        ? [{ label: getCategoryShortName(parentName), href: `/tags/c/${parentSlug}` }]
-        : []),
-      ...(childName
-        ? [
-            {
-              label: getCategoryShortName(childName),
-              href: childSlug ? `/tags/c/${childSlug}` : undefined,
-            },
-          ]
-        : []),
+      ...topicPath.map((seg) => ({
+        label: getCategoryShortName(seg.name),
+        href: seg.slug ? `/tags/c/${seg.slug}` : undefined,
+      })),
       { label: tag.name },
     ];
-  }, [tag, parentName, parentSlug, childName, childSlug, t]);
+  }, [tag, topicPath, t]);
   useBreadcrumbs(breadcrumbs);
 
   // ── Meta ────────────────────────────────────────────────────────────────
@@ -674,29 +680,32 @@ export default function TagDetail() {
     return <GatedDetailFallback entityType="tag" slug={slug} notFound={tagNotFound} />;
   }
 
-  const taxonomyPath = [parentName, childName]
-    .filter(Boolean)
-    .map((n) => getCategoryShortName(n as string))
-    .join(' › ');
+  const taxonomyPath = topicPath.map((seg) => getCategoryShortName(seg.name)).join(' › ');
 
+  // The tagged-items total is not repeated here: "Where it appears" in the
+  // rail breaks it down and the closing Explore panel states it once more as
+  // the reason to follow the search link.
   const facts: Fact[] = [
-    ...(taxonomyPath
+    ...(topicPath.length
       ? [
           {
             label: t('tags.detail.factTopic', 'Topic'),
-            value: parentSlug ? (
-              <LocalizedLink to={`/tags/c/${parentSlug}`}>{taxonomyPath}</LocalizedLink>
-            ) : (
-              taxonomyPath
+            value: (
+              <>
+                {topicPath.map((seg, i) => (
+                  <span key={seg.slug ?? seg.name}>
+                    {i > 0 && ' › '}
+                    {seg.slug ? (
+                      <LocalizedLink to={`/tags/c/${encodeURIComponent(seg.slug)}`}>
+                        {getCategoryShortName(seg.name)}
+                      </LocalizedLink>
+                    ) : (
+                      getCategoryShortName(seg.name)
+                    )}
+                  </span>
+                ))}
+              </>
             ),
-          },
-        ]
-      : []),
-    ...(totalUses(usage) > 0
-      ? [
-          {
-            label: t('tags.detail.factTaggedItems', 'Tagged items'),
-            value: formatCount(totalUses(usage), i18n.resolvedLanguage || i18n.language),
           },
         ]
       : []),
@@ -715,6 +724,7 @@ export default function TagDetail() {
     },
   ].filter((s) => s.value > 0);
 
+  const showExplore = hasOntology || totalUses(usage) > 0;
   const rightTopic = rightTopicForTag(tag.slug);
   const hasLegalSource = legalSources.some((source) => source.official_title && source.source_url);
   const hasSources = Boolean(
@@ -752,8 +762,7 @@ export default function TagDetail() {
     readingLinks.push({ href: '#about', label: t('knowledge.fullEntry', 'Read the full entry') });
   }
   if (readingLinks.length < 3) {
-    const categorySlug =
-      childSlug ?? parentSlug ?? (primary?.level === 0 ? primary.slug : undefined);
+    const categorySlug = topicPath[topicPath.length - 1]?.slug;
     readingLinks.push({
       href: categorySlug ? `/tags/c/${encodeURIComponent(categorySlug)}` : '/tags',
       label: categorySlug
@@ -853,18 +862,36 @@ export default function TagDetail() {
           desynchronises the route strip from the page. */}
       <TagInfographics slug={tag.slug} pageAlreadyGated={isAdult} />
 
-      <TagInterchange tagId={tag.id} tagName={tag.name} />
+      {/* Everything after the definition and its evidence is onward
+          exploration: related terms first, then what in the guide carries the
+          tag. One labelled, deliberately quieter region instead of several
+          competing navigation layers. Wrapping does not change document order,
+          so the route strip's station order still matches. */}
+      <section
+        aria-labelledby={showExplore ? 'tag-explore' : undefined}
+        className={showExplore ? 'mt-4 grid gap-8 border-t border-border pt-8' : 'contents'}
+      >
+        {showExplore && (
+          <p
+            id="tag-explore"
+            className="text-2xs font-bold uppercase tracking-label text-muted-foreground"
+          >
+            {t('tags.detail.explore', 'Explore from here')}
+          </p>
+        )}
+        <TagInterchange tagId={tag.id} tagName={tag.name} />
 
-      <TagLinkedContent
-        tagId={tag.id}
-        tagName={tag.name}
-        tagSlug={tag.slug}
-        totals={
-          usage
-            ? { venues: usage.venue_count, events: usage.event_count, news: usage.news_count }
-            : undefined
-        }
-      />
+        <TagLinkedContent
+          tagId={tag.id}
+          tagName={tag.name}
+          tagSlug={tag.slug}
+          totals={
+            usage
+              ? { venues: usage.venue_count, events: usage.event_count, news: usage.news_count }
+              : undefined
+          }
+        />
+      </section>
     </>
   );
 

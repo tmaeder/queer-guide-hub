@@ -483,3 +483,66 @@ describe('TagDetail — breadcrumbs', () => {
     expect(publishedTrail?.[2].href).toBeUndefined();
   });
 });
+
+describe('TagDetail — topic path and navigation layers', () => {
+  it('names a top-level topic everywhere it links to it', async () => {
+    tagRow = {
+      ...BASE,
+      categories: [
+        {
+          id: 'c0',
+          name: 'Community & Culture',
+          slug: 'community-culture',
+          is_primary: true,
+          level: 0,
+        },
+      ],
+    };
+    renderWithTrail();
+    await screen.findByRole('heading', { level: 1, name: 'Bear' });
+    await waitFor(() => expect(publishedTrail?.length).toBe(3));
+    expect(publishedTrail?.[1].href).toBe('/tags/c/community-culture');
+    expect(
+      screen.getByRole('link', { name: 'More terms in this topic' }).getAttribute('href'),
+    ).toBe('/tags/c/community-culture');
+  });
+
+  it('links each segment of the Topic fact to its own topic page', async () => {
+    renderPage();
+    await screen.findByRole('heading', { level: 1, name: 'Bear' });
+    const hrefs = screen
+      .getAllByRole('link')
+      .map((a) => a.getAttribute('href'))
+      .filter((h) => h?.startsWith('/tags/c/'));
+    expect(hrefs).toContain('/tags/c/community-culture');
+    expect(hrefs).toContain('/tags/c/slang-terminology');
+  });
+
+  it('does not repeat the tagged-items total as a fact', async () => {
+    renderPage();
+    await screen.findByRole('heading', { level: 1, name: 'Bear' });
+    expect(screen.queryByText('Tagged items')).toBeNull();
+  });
+
+  it('groups onward exploration under one labelled region', async () => {
+    renderPage();
+    await screen.findByRole('heading', { level: 1, name: 'Bear' });
+    expect(screen.getByRole('region', { name: 'Explore from here' })).toBeInTheDocument();
+  });
+
+  it('adds no Explore region when nothing carries the tag', async () => {
+    usage = {
+      venue_count: 0,
+      event_count: 0,
+      news_count: 0,
+      post_count: 0,
+      group_count: 0,
+      marketplace_count: 0,
+      content_count: 0,
+      usage_count: 0,
+    };
+    renderPage();
+    await screen.findByRole('heading', { level: 1, name: 'Bear' });
+    expect(screen.queryByRole('region', { name: 'Explore from here' })).toBeNull();
+  });
+});
