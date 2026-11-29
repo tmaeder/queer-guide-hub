@@ -121,7 +121,7 @@ describe('CMSEditorLayout', () => {
         'aria-selected',
         'true',
       );
-      expect(screen.queryByRole('button', { name: 'Save', exact: true })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /^Save$/ })).not.toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Close editor' })).toBeVisible();
     },
   );
