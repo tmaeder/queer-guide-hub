@@ -9,39 +9,8 @@ import type {
   PublicKnowledgeEditorial,
 } from '@/lib/knowledge/editorial';
 
-export function useKnowledgeEditorial() {
+export function useKnowledgeEditorialActions() {
   const client = useQueryClient();
-  const query = useQuery({
-    queryKey: ['knowledge-editorial'],
-    queryFn: async () => {
-      const [entries, proposals, batches, events] = await Promise.all([
-        untypedFrom('knowledge_editorial_entries').select('*').order('pilot_group'),
-        untypedFrom('knowledge_editorial_proposals')
-          .select('*')
-          .order('created_at', { ascending: false }),
-        untypedFrom('knowledge_editorial_batches')
-          .select('*')
-          .order('created_at', { ascending: false }),
-        untypedFrom('knowledge_editorial_events')
-          .select('proposal_id,detail,created_at')
-          .eq('action', 'worker_error')
-          .order('created_at', { ascending: false })
-          .limit(100),
-      ]);
-      for (const response of [entries, proposals, batches, events])
-        if (response.error) throw new Error(response.error.message);
-      return {
-        entries: entries.data as unknown as KnowledgeEntry[],
-        proposals: proposals.data as unknown as KnowledgeProposal[],
-        batches: batches.data as unknown as KnowledgeBatch[],
-        events: events.data as unknown as {
-          proposal_id: string;
-          detail: { reason: string };
-          created_at: string;
-        }[],
-      };
-    },
-  });
   const action = useMutation({
     mutationFn: async ({
       action,
@@ -60,7 +29,7 @@ export function useKnowledgeEditorial() {
         throw new Error(error?.message ?? data?.error ?? 'Publication failed');
       return data;
     },
-    onSuccess: () => client.invalidateQueries({ queryKey: ['knowledge-editorial'] }),
+    onSettled: () => client.invalidateQueries({ queryKey: ['knowledge-editorial'] }),
   });
   const worker = useMutation({
     mutationFn: async ({
@@ -76,9 +45,52 @@ export function useKnowledgeEditorial() {
       if (error || data?.error) throw new Error(data?.error ?? error?.message);
       return data;
     },
-    onSuccess: () => client.invalidateQueries({ queryKey: ['knowledge-editorial'] }),
+    onSettled: () => client.invalidateQueries({ queryKey: ['knowledge-editorial'] }),
   });
-  return { ...query, action, worker };
+  return { action, worker };
+}
+
+export function useKnowledgeEditorial(scope: { kind: KnowledgeKind; entityId: string }) {
+  const mutations = useKnowledgeEditorialActions();
+  const query = useQuery({
+    queryKey: ['knowledge-editorial', 'record', scope.kind, scope.entityId],
+    enabled: Boolean(scope.entityId),
+    queryFn: async () => {
+      const entries = await untypedFrom('knowledge_editorial_entries')
+        .select('*')
+        .eq('entity_type', scope.kind)
+        .eq('entity_id', scope.entityId);
+      if (entries.error) throw new Error(entries.error.message);
+      const entry = entries.data?.[0] as unknown as KnowledgeEntry | undefined;
+      if (!entry) return { entries: [], proposals: [], batches: [], events: [] };
+      const [proposals, batches, events] = await Promise.all([
+        untypedFrom('knowledge_editorial_proposals')
+          .select('*')
+          .eq('entry_id', entry.id)
+          .order('created_at', { ascending: false }),
+        untypedFrom('knowledge_editorial_batches').select('*').eq('id', entry.batch_id),
+        untypedFrom('knowledge_editorial_events')
+          .select('proposal_id,detail,created_at')
+          .eq('batch_id', entry.batch_id)
+          .eq('action', 'worker_error')
+          .order('created_at', { ascending: false })
+          .limit(100),
+      ]);
+      for (const response of [proposals, batches, events])
+        if (response.error) throw new Error(response.error.message);
+      return {
+        entries: [entry],
+        proposals: proposals.data as unknown as KnowledgeProposal[],
+        batches: batches.data as unknown as KnowledgeBatch[],
+        events: events.data as unknown as {
+          proposal_id: string;
+          detail: { reason: string };
+          created_at: string;
+        }[],
+      };
+    },
+  });
+  return { ...query, ...mutations };
 }
 export function usePublicKnowledgeEditorial(kind: KnowledgeKind, ids: string[]) {
   const stableIds = [...new Set(ids)].sort();

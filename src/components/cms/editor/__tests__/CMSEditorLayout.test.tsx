@@ -1,10 +1,14 @@
 /**
  * @vitest-environment jsdom
  */
-import { describe, it, expect, vi } from 'vitest';
+import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { fireEvent, render as rtlRender, screen } from '@testing-library/react';
 
-const { setField } = vi.hoisted(() => ({ setField: vi.fn() }));
+const { setField, transition, roles } = vi.hoisted(() => ({
+  setField: vi.fn(),
+  transition: vi.fn(),
+  roles: { isAdmin: true, isModerator: false, loading: false },
+}));
 
 vi.mock('../RichTextEditor', () => ({
   RichTextEditor: ({
@@ -28,24 +32,34 @@ vi.mock('../RichTextEditor', () => ({
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router';
 import { TooltipProvider } from '@/components/ui/tooltip';
-const render = (ui: React.ReactNode) =>
+const render = (ui: React.ReactNode, path = '/admin/content/cms_pages') =>
   rtlRender(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
-      <MemoryRouter>
+      <MemoryRouter initialEntries={[path]}>
         <TooltipProvider>{ui}</TooltipProvider>
       </MemoryRouter>
     </QueryClientProvider>,
   );
 
+vi.mock('@/hooks/useAdminRoles', () => ({
+  useAdminRoles: () => roles,
+}));
+vi.mock('../KnowledgeEditorialPanel', () => ({
+  KnowledgeEditorialPanel: ({ kind, entityId }: { kind: string; entityId: string }) => (
+    <p>
+      Review {kind}:{entityId}
+    </p>
+  ),
+}));
 vi.mock('@/hooks/useVenueOrganisation', () => ({ useVenueOrganisation: () => ({ data: null }) }));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'u1' } }) }));
 vi.mock('@/hooks/useCMSWorkflow', () => ({
   useCMSWorkflow: () => ({
     metadata: null,
     loading: false,
-    transition: vi.fn(),
+    transition,
     setReviewLevel: vi.fn(),
   }),
 }));
@@ -68,12 +82,12 @@ vi.mock('@/hooks/useContentRevisions', () => ({
 vi.mock('@/components/cms/media/MediaPickerDialog', () => ({ default: () => null }));
 vi.mock('../EditorSidebar', () => ({ EditorSidebar: () => null }));
 vi.mock('@/hooks/useCMSEditor', () => ({
-  useCMSEditor: () => ({
+  useCMSEditor: ({ itemId }: { itemId: string | null }) => ({
     state: {
       data: { body_html: '<p>Existing page text</p>' },
       originalData: {},
       isDirty: false,
-      itemId: null,
+      itemId,
       errors: {},
       isSaving: false,
       isLoading: false,
@@ -99,6 +113,56 @@ vi.mock('@/hooks/useCMSEditor', () => ({
 import { CMSEditorLayout } from '../CMSEditorLayout';
 
 describe('CMSEditorLayout', () => {
+  beforeEach(() => {
+    Object.assign(roles, { isAdmin: true, isModerator: false, loading: false });
+    transition.mockClear();
+  });
+  it('keeps live actions unavailable while private review permissions are loading', async () => {
+    Object.assign(roles, { isAdmin: false, loading: true });
+    render(
+      <CMSEditorLayout contentType="unified_tags" itemId="record-id" onClose={vi.fn()} />,
+      '/admin/content/unified_tags?editorTab=editorial',
+    );
+    expect(
+      await screen.findByRole('status', { name: 'Loading review permissions' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Review unified_tags:record-id')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Save$/ })).not.toBeInTheDocument();
+    fireEvent.keyDown(window, { key: 'Enter', ctrlKey: true });
+    expect(transition).not.toHaveBeenCalled();
+  });
+
+  it.each(['unified_tags', 'personalities'])(
+    'opens private review for the saved %s record without live-save controls',
+    async (kind) => {
+      render(
+        <CMSEditorLayout contentType={kind} itemId="record-id" onClose={vi.fn()} />,
+        `/admin/content/${kind}?editorTab=editorial`,
+      );
+      expect(await screen.findByText(`Review ${kind}:record-id`)).toBeInTheDocument();
+      expect(screen.getByRole('tab', { name: 'Editorial review' })).toHaveAttribute(
+        'aria-selected',
+        'true',
+      );
+      expect(screen.queryByRole('button', { name: /^Save$/ })).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Close editor' })).toBeVisible();
+    },
+  );
+
+  it('disables the live publish shortcut when reviewing a private draft from a CMS queue', async () => {
+    render(
+      <CMSEditorLayout
+        contentType="unified_tags"
+        itemId="record-id"
+        queue={{ items: [{ contentType: 'unified_tags', itemId: 'record-id' }], index: 0 }}
+        onClose={vi.fn()}
+      />,
+      '/admin/content/unified_tags?editorTab=editorial',
+    );
+    await screen.findByText('Review unified_tags:record-id');
+    fireEvent.keyDown(window, { key: 'Enter', ctrlKey: true });
+    expect(transition).not.toHaveBeenCalled();
+  });
   it('renders', () => {
     const { container } = render(
       <CMSEditorLayout contentType="venues" itemId={null} onClose={vi.fn()} onSaved={vi.fn()} />,

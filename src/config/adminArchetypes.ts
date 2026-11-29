@@ -247,10 +247,10 @@ export const ADMIN_ARCHETYPES: AdminArchetypeEntry[] = [
   {
     path: 'knowledge-editorial',
     archetype: 'F',
-    title: 'Knowledge editorial',
-    subFrames: ['B', 'C', 'H'],
+    title: 'Knowledge reviews',
+    adopted: true,
     caveat:
-      'Review queue with a draft editor, before/after comparison, and pilot automation controls.',
+      'Legacy entry links redirect to the canonical CMS editorial tab; the collection redirects to the central review queue.',
   },
   // The three old paths stay registered because they still RESOLVE (as
   // search-preserving redirects), and both e2e/a11y-admin.spec.ts and
