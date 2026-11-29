@@ -33,16 +33,16 @@ export function ContentListGallery({
 }: ContentListGalleryProps) {
   if (loading) {
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-4">
         {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
-          <Skeleton key={i} className="h-[220px] w-full rounded-container" />
+          <Skeleton key={i} className="h-24 w-full rounded-container sm:h-[220px]" />
         ))}
       </div>
     );
   }
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-4">
       {items.map((item) => {
         const key = `${item.contentType}:${item.id}`;
         const isSelected = selected.has(key);
@@ -57,7 +57,9 @@ export function ContentListGallery({
         return (
           <div
             key={key}
-            className={`relative border rounded-container overflow-hidden transition-colors hover:bg-muted/40 ${
+            // Phones: a compact thumbnail-left row. One full-width 140px image
+            // per record made a 50-row page a long photo scroll.
+            className={`relative flex border rounded-container overflow-hidden transition-colors hover:bg-muted/40 sm:block ${
               isSelected ? 'border-primary' : 'border-border'
             }`}
           >
@@ -81,22 +83,33 @@ export function ContentListGallery({
               />
             </div>
 
-            {imageUrl ? (
-              <Image
-                src={imageUrl}
-                alt=""
-                imageRole="thumb"
-                className="w-full h-[140px] object-cover"
-              />
-            ) : (
-              <div className="w-full h-[140px] bg-muted flex items-center justify-center">
-                {config?.icon ? (
-                  <config.icon size={28} className="text-muted-foreground/50" />
-                ) : null}
-              </div>
-            )}
+            <div
+              className={`h-24 w-24 shrink-0 overflow-hidden bg-muted sm:block sm:h-[140px] sm:w-full ${
+                imageUrl ? '' : 'hidden'
+              }`}
+            >
+              {imageUrl ? (
+                <Image
+                  src={imageUrl}
+                  alt=""
+                  imageRole="thumb"
+                  frameClassName="h-full aspect-auto"
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center">
+                  {config?.icon ? (
+                    <config.icon size={28} className="text-muted-foreground/50" />
+                  ) : null}
+                </div>
+              )}
+            </div>
 
-            <div className="p-4 relative z-10 pointer-events-none">
+            <div
+              className={`min-w-0 flex-1 p-4 relative z-10 pointer-events-none ${
+                imageUrl ? '' : 'ps-12 sm:ps-4'
+              }`}
+            >
               <p className="text-sm font-semibold leading-tight line-clamp-2">{item.title}</p>
               {item.description && (
                 <p className="text-xs text-muted-foreground mt-1 line-clamp-2">

@@ -345,7 +345,7 @@ export function AdminShell() {
               className={
                 reviewWorkspace
                   ? 'flex min-h-0 flex-1 flex-col overflow-hidden'
-                  : `flex-1 overflow-auto ${PAGE_GUTTER} ${PAGE_VERTICAL}`
+                  : `flex-1 overflow-auto ${PAGE_GUTTER} ${isMobile ? 'py-4' : PAGE_VERTICAL}`
               }
             >
               <div

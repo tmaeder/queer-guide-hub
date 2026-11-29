@@ -128,9 +128,9 @@ export function EditorHeader({
   const saveShortcut = isMac ? '⌘S' : 'Ctrl+S';
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4 rounded-t-container px-4 py-4 bg-card flex-shrink-0">
+    <div className="relative flex flex-wrap items-center justify-between gap-4 rounded-t-container px-4 py-4 bg-card flex-shrink-0">
       {/* Left side */}
-      <div className="flex flex-wrap items-center gap-4 min-w-0 basis-full lg:basis-auto flex-1">
+      <div className="flex flex-wrap items-center gap-4 min-w-0 basis-full lg:basis-auto flex-1 pe-12 sm:pe-0">
         <div
           className="flex items-center justify-center flex-shrink-0 rounded-element w-10 h-10"
           style={{ backgroundColor: contentType.color + '18', color: contentType.color }}
@@ -358,8 +358,8 @@ export function EditorHeader({
                 onClick={() => setPreviewOpen(true)}
                 className="inline-flex font-medium normal-case text-muted-foreground"
               >
-                <Eye className="h-4 w-4 mr-1" />
-                Preview
+                <Eye className="h-4 w-4 sm:mr-1" aria-hidden />
+                <span className="sr-only sm:not-sr-only">Preview</span>
               </Button>
 
               {/* The other half of the switcher. Preview iframes the page inside
@@ -374,8 +374,8 @@ export function EditorHeader({
                   onClick={() => window.open(livePath, '_blank', 'noopener')}
                   className="inline-flex font-medium normal-case text-muted-foreground"
                 >
-                  <SquareArrowOutUpRight className="h-4 w-4 mr-1" />
-                  View live
+                  <SquareArrowOutUpRight className="h-4 w-4 sm:mr-1" aria-hidden />
+                  <span className="sr-only sm:not-sr-only">View live</span>
                 </Button>
               )}
 
@@ -397,7 +397,9 @@ export function EditorHeader({
                 variant="ghost"
                 size="sm"
                 onClick={handleClose}
-                className="h-10 w-10 p-0 text-muted-foreground hover:text-foreground"
+                // Phones: pinned into the title row's corner, where every sheet
+                // puts its close — otherwise it wraps onto a line of its own.
+                className="absolute end-2 top-4 h-10 w-10 p-0 text-muted-foreground hover:text-foreground sm:static"
               >
                 <X size={20} />
               </Button>
