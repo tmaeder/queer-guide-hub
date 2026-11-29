@@ -79,7 +79,13 @@ function CountBadge({ count, overdue }: { count: number | undefined; overdue?: n
   );
 }
 
-export function AdminSidebar() {
+/**
+ * `inDrawer`: rendered inside the mobile Sheet. The icon rail makes no sense
+ * there (the drawer is dismissed instead), the Sheet's close button sits over
+ * the header's top-right corner, and the brand link is what the Sheet focuses
+ * on open — so its hover tooltip would pop up uninvited on every open.
+ */
+export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) {
   const location = useLocation();
   const navigationRef = useRef<HTMLDivElement>(null);
   const { user } = useAuth();
@@ -97,13 +103,14 @@ export function AdminSidebar() {
   const { pins, togglePin, isPinned } = useAdminNavPins();
 
   const [search, setSearch] = useState('');
-  const [collapsed, setCollapsed] = useState(() => {
+  const [collapsedPref, setCollapsed] = useState(() => {
     try {
       return localStorage.getItem(COLLAPSE_KEY) === '1';
     } catch {
       return false;
     }
   });
+  const collapsed = collapsedPref && !inDrawer;
   const toggleCollapsed = () => {
     setCollapsed((c) => {
       const next = !c;
@@ -330,31 +337,46 @@ export function AdminSidebar() {
     .map((id) => visibleItems.find((v) => v.item.id === id))
     .filter((v): v is { item: AdminNavItem; section: AdminNavSection } => Boolean(v));
 
+  const brandLink = (
+    <Link
+      to="/"
+      aria-label="Back to queer.guide"
+      className="w-8 h-8 flex items-center justify-center flex-shrink-0 bg-foreground text-background no-underline hover:opacity-80"
+    >
+      <Layers size={16} />
+    </Link>
+  );
+
   return (
     <TooltipProvider>
       <div
         className={cn(
-          'sticky top-0 h-dvh border-r border-border bg-background flex flex-col overflow-hidden transition-[width]',
-          collapsed ? 'w-[64px]' : 'w-[260px]',
+          'flex flex-col overflow-hidden bg-background',
+          inDrawer
+            ? 'h-full w-full'
+            : 'sticky top-0 h-dvh border-r border-border transition-[width]',
+          !inDrawer && (collapsed ? 'w-[64px]' : 'w-[260px]'),
         )}
       >
         {/* Header — the brand block is the way back to the public site. The
             admin console no longer renders the public header, so this is the
             only exit and it must survive the collapsed icon rail. */}
-        <div className={cn('border-b border-border', collapsed ? 'px-2 py-4' : 'px-6 py-6')}>
+        <div
+          className={cn(
+            'border-b border-border',
+            collapsed ? 'px-2 py-4' : 'px-6 py-6',
+            inDrawer && 'pe-16',
+          )}
+        >
           <div className="flex items-center gap-4">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Link
-                  to="/"
-                  aria-label="Back to queer.guide"
-                  className="w-8 h-8 flex items-center justify-center flex-shrink-0 bg-foreground text-background no-underline hover:opacity-80"
-                >
-                  <Layers size={16} />
-                </Link>
-              </TooltipTrigger>
-              <TooltipContent side="right">Back to queer.guide</TooltipContent>
-            </Tooltip>
+            {inDrawer ? (
+              brandLink
+            ) : (
+              <Tooltip>
+                <TooltipTrigger asChild>{brandLink}</TooltipTrigger>
+                <TooltipContent side="right">Back to queer.guide</TooltipContent>
+              </Tooltip>
+            )}
             {!collapsed && (
               <div className="min-w-0">
                 <p className="text-sm font-bold tracking-tight leading-tight">Admin Console</p>
@@ -501,15 +523,17 @@ export function AdminSidebar() {
         </div>
 
         {/* Collapse toggle */}
-        <button
-          type="button"
-          onClick={toggleCollapsed}
-          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          className="border-t border-border px-4 py-2 inline-flex items-center gap-2 text-muted-foreground hover:text-muted-foreground hover:bg-muted/40"
-        >
-          {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
-          {!collapsed && <span className="text-2xs font-medium">Collapse</span>}
-        </button>
+        {!inDrawer && (
+          <button
+            type="button"
+            onClick={toggleCollapsed}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            className="border-t border-border px-4 py-2 inline-flex items-center gap-2 text-muted-foreground hover:text-muted-foreground hover:bg-muted/40"
+          >
+            {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
+            {!collapsed && <span className="text-2xs font-medium">Collapse</span>}
+          </button>
+        )}
 
         {/* User info footer. Theme toggle and sign-out live OUTSIDE the
             !collapsed guard: with the public header gone they are the only
@@ -542,7 +566,10 @@ export function AdminSidebar() {
                 type="button"
                 onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
                 aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-                className="p-1 rounded-element text-muted-foreground hover:bg-muted hover:text-muted-foreground transition-colors flex items-center justify-center flex-shrink-0"
+                className={cn(
+                  'rounded-element text-muted-foreground hover:bg-muted hover:text-muted-foreground transition-colors flex items-center justify-center flex-shrink-0',
+                  inDrawer ? 'h-11 w-11' : 'p-1',
+                )}
               >
                 {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
               </button>
@@ -557,7 +584,10 @@ export function AdminSidebar() {
                 type="button"
                 onClick={() => supabase.auth.signOut()}
                 aria-label="Sign out"
-                className="p-1 rounded-element text-muted-foreground hover:bg-muted hover:text-muted-foreground transition-colors flex items-center justify-center flex-shrink-0"
+                className={cn(
+                  'rounded-element text-muted-foreground hover:bg-muted hover:text-muted-foreground transition-colors flex items-center justify-center flex-shrink-0',
+                  inDrawer ? 'h-11 w-11' : 'p-1',
+                )}
               >
                 <LogOut size={14} />
               </button>
