@@ -63,7 +63,10 @@ export function InteractionChart({
           </caption>
           <thead>
             <tr>
-              <th scope="col" className="sticky left-0 top-0 z-20 bg-muted p-2 text-left">
+              <th
+                scope="col"
+                className="sticky left-0 top-0 z-20 bg-muted after:absolute after:inset-y-0 after:-right-0.5 after:w-0.5 after:bg-foreground/20 p-2 text-left"
+              >
                 <span className="sr-only">{t('interactions.substance', 'Substance')}</span>
               </th>
               {columns.map((c) => (
@@ -98,7 +101,7 @@ export function InteractionChart({
                   <th
                     scope="row"
                     className={cn(
-                      'sticky left-0 z-10 whitespace-nowrap bg-muted px-2 py-1 text-left text-13 font-bold',
+                      'sticky left-0 z-10 whitespace-nowrap bg-muted after:absolute after:inset-y-0 after:-right-0.5 after:w-0.5 after:bg-foreground/20 px-2 py-1 text-left text-13 font-bold',
                       row.isMember && 'pl-6 font-normal text-muted-foreground',
                       hover?.r === row.substance.id && 'bg-background',
                     )}

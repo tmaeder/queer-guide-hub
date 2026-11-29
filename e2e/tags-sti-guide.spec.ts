@@ -206,4 +206,12 @@ test.describe('@smoke STI guide: what I do', () => {
       timeout: 30_000,
     });
   });
+
+  test('picks live in the link, so a result can be shared', async ({ page }) => {
+    await page.goto('/tags/sti-guide?do=kissing');
+    const result = page.getByTestId('practice-exposures');
+    await expect(result).toContainText(/Not the same as zero risk/i, { timeout: 30_000 });
+    await page.getByRole('button', { name: 'Rimming', exact: true }).click();
+    await expect(page).toHaveURL(/do=kissing%2Crimming|do=kissing,rimming/);
+  });
 });
