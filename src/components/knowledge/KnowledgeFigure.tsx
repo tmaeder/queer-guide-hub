@@ -4,17 +4,21 @@ import { pilotFigure } from '@/components/tags/infographics/registry';
 import type { PilotFigure } from '@/lib/knowledge/pilotFigures';
 import { usePublicKnowledgeEditorial } from '@/hooks/knowledge/useKnowledgeEditorial';
 import type { KnowledgeKind } from '@/lib/knowledge/editorial';
+import { reviewedDiagramRights, type DiagramRights } from '@/lib/knowledge/diagramRights';
 
 /** Crisp vector geometry. The same rows drive the drawing and its text equivalent. */
 export function KnowledgeFigure({
   figure,
   draft = false,
+  rights: suppliedRights,
 }: {
   figure: PilotFigure;
   draft?: boolean;
+  rights?: DiagramRights;
 }) {
   const id = useId();
   const [tableOpen, setTableOpen] = useState(false);
+  const rights = reviewedDiagramRights(figure, suppliedRights ? [suppliedRights] : []);
   return (
     <figure
       className="my-8 border border-border-hairline bg-background"
@@ -26,7 +30,13 @@ export function KnowledgeFigure({
           {figure.title}
         </h3>
         <p className="mt-4 max-w-reading text-13 leading-relaxed">{figure.caption}</p>
-        {draft && <p className="mt-2 text-13 font-bold">Draft figure · editorial review pending</p>}
+        {draft && (
+          <p className="mt-2 text-13 font-bold">
+            {rights
+              ? 'Approved for draft · unpublished'
+              : 'Draft figure · editorial review pending'}
+          </p>
+        )}
       </div>
       <div
         className="hidden px-4 py-6 sm:block md:px-6"
@@ -55,6 +65,31 @@ export function KnowledgeFigure({
           ))}
         </dl>
         <figcaption className="mt-4 text-13 leading-relaxed">
+          {rights && (
+            <div className="mb-4 space-y-2">
+              <p>{rights.attribution}</p>
+              <p>
+                <a
+                  href={rights.licence_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline underline-offset-4"
+                >
+                  {rights.licence}
+                </a>
+                {' · '}
+                <a
+                  href={rights.source_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline underline-offset-4"
+                >
+                  Diagram source
+                </a>
+              </p>
+              <p>{rights.licence_scope}</p>
+            </div>
+          )}
           Sources:{' '}
           {figure.sources.map((source, index) => (
             <span key={source.url}>
