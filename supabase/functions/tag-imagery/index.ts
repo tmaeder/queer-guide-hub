@@ -61,6 +61,7 @@ import {
   tagImageVerdict,
   type TagImageCandidate,
   type TagImageSource,
+  type TagImageVerdict,
 } from '../_shared/tag-image-guard.ts'
 
 type Tier = 'p18' | 'commons' | 'stock'
@@ -169,6 +170,79 @@ async function p18File(qid: string): Promise<string | null> {
   return typeof file === 'string' && file.length > 0 ? `File:${file}` : null
 }
 
+const STOCK_PER_SOURCE = 4
+
+/**
+ * Does this Commons file depict a specific, named human? Reads the file's
+ * structured data (P180 "depicts") and asks Wikidata whether any depicted
+ * entity is itself an instance of human (P31=Q5). `P180=Q5` alone -- "a human",
+ * a crowd -- is not a person and does not count.
+ *
+ * `ref` is either `File:Title.jpg` (P18) or a Commons page id (keyword search).
+ * Returns null when either lookup fails: absence of evidence is not evidence,
+ * and the row still goes to a human reviewer.
+ */
+async function depictsNamedPerson(ref: string): Promise<boolean | null> {
+  try {
+    const q = /^\d+$/.test(ref)
+      ? `ids=M${ref}`
+      : `sites=commonswiki&titles=${encodeURIComponent(ref)}`
+    const r1 = await fetch(
+      `https://commons.wikimedia.org/w/api.php?action=wbgetentities&${q}&props=claims&format=json`,
+      { headers: { 'User-Agent': WP_UA, Accept: 'application/json' } },
+    )
+    if (!r1.ok) return null
+    const ent = Object.values((await r1.json())?.entities ?? {})[0] as
+      | { statements?: Record<string, Array<{ mainsnak?: { datavalue?: { value?: { id?: string } } } }>> }
+      | undefined
+    const depicted = (ent?.statements?.P180 ?? [])
+      .map((c) => c.mainsnak?.datavalue?.value?.id)
+      .filter((id): id is string => !!id && id !== 'Q5')
+      .slice(0, 20)
+    if (depicted.length === 0) return false
+
+    const r2 = await fetch(
+      `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${depicted.join('|')}&props=claims&format=json`,
+      { headers: { 'User-Agent': WP_UA, Accept: 'application/json' } },
+    )
+    if (!r2.ok) return null
+    const ents = Object.values((await r2.json())?.entities ?? {}) as Array<{
+      claims?: Record<string, Array<{ mainsnak?: { datavalue?: { value?: { id?: string } } } }>>
+    }>
+    return ents.some((e) =>
+      (e.claims?.P31 ?? []).some((c) => c.mainsnak?.datavalue?.value?.id === 'Q5'),
+    )
+  } catch {
+    return null
+  }
+}
+
+/**
+ * First candidate in the pool the guard sends to review; otherwise the first
+ * candidate with its refusal, so the reported reason is the top hit's.
+ * The person lookup runs only on a candidate that already passed everything
+ * else, so it costs two requests per QUEUED tag, not per hit.
+ */
+async function pickCandidate(
+  tag: TagRow,
+  pool: TagImageCandidate[],
+  aliases: string[],
+): Promise<{ candidate: TagImageCandidate; verdict: TagImageVerdict }> {
+  let firstRefusal: { candidate: TagImageCandidate; verdict: TagImageVerdict } | null = null
+  for (const c of pool) {
+    let v = tagImageVerdict(tag, c, aliases)
+    if (v.decision === 'review' && (c.source === 'wikidata:p18' || c.source === 'wikimedia')) {
+      if ((await depictsNamedPerson(c.sourceRef)) === true) {
+        c.depictsNamedPerson = true
+        v = tagImageVerdict(tag, c, aliases)
+      }
+    }
+    if (v.decision === 'review') return { candidate: c, verdict: v }
+    firstRefusal ??= { candidate: c, verdict: v }
+  }
+  return firstRefusal!
+}
+
 /** Register the asset, returning its id. It NEVER links — see below. */
 async function registerAsset(
   supabase: SupabaseClient,
@@ -260,6 +334,11 @@ Deno.serve(async (req) => {
   const dryRun = body.dry_run === true
   const requestedTier: Tier = TIERS.includes(body.tier) ? body.tier : 'p18'
   const onlySlug: string | null = typeof body.slug === 'string' ? body.slug : null
+  // Page within one operator run. Neither a queued nor a refused tag leaves the
+  // `image_url is null` list, so without an offset every batch re-offered the
+  // same head: queued tags were re-mirrored, and a refused tag took a miss per
+  // batch until the third stamped it `data_unavailable` for every tier.
+  const offset = Math.max(Number(body.offset ?? 0) || 0, 0)
 
   if (!dryRun && !logoMirrorConfigured()) {
     return errorResponse(
@@ -282,7 +361,8 @@ Deno.serve(async (req) => {
     .eq('seo_indexable', true)
     .is('image_url', null)
     .order('usage_count', { ascending: false, nullsFirst: false })
-    .limit(batchSize)
+    .order('id', { ascending: true })
+    .range(offset, offset + batchSize - 1)
   if (onlySlug) q = q.eq('slug', onlySlug)
   if (requestedTier === 'p18') q = q.not('wikidata_id', 'is', null)
 
@@ -292,10 +372,27 @@ Deno.serve(async (req) => {
   }
 
   const candidates = (rows ?? []) as TagRow[]
+
+  // A tag with an open proposal is waiting for a human. Searching it again
+  // mirrors a second copy to R2 only for the insert to hit uq_erq_open.
+  const openReview = new Set<string>()
+  if (candidates.length > 0) {
+    const { data: open, error: openErr } = await supabase
+      .from('entity_review_queue')
+      .select('entity_id')
+      .eq('entity_type', 'tag')
+      .eq('field', 'image_url')
+      .eq('status', 'open')
+      .in('entity_id', candidates.map((t) => t.id))
+    if (openErr) return errorResponse(openErr.message, 500, req)
+    for (const o of open ?? []) openReview.add((o as { entity_id: string }).entity_id)
+  }
+
   const eligible = candidates.filter(
     (t) =>
+      !openReview.has(t.id) &&
       (t.enrichment_status as Record<string, { state?: string }> | null)?.tag_image?.state !==
-      'data_unavailable',
+        'data_unavailable',
   )
 
   // Disowned Wikidata identifiers, read once. A QID in here has already been
@@ -339,7 +436,12 @@ Deno.serve(async (req) => {
 
   for (const tag of eligible) {
     try {
-      let candidate: TagImageCandidate | null = null
+      // Every tier yields a POOL, and the first candidate that passes the guard
+      // wins. Judging only hits[0] refused 19 of 30 stock tags on 2026-11-29
+      // (`food`, `dance`) because the top photo's alt text lacked the word
+      // while the next one had it -- and each refusal counts toward the
+      // terminal `data_unavailable` stamp, so top-1 wrote tags off.
+      let pool: TagImageCandidate[] = []
 
       if (requestedTier === 'p18') {
         if (!tag.wikidata_id) {
@@ -363,7 +465,7 @@ Deno.serve(async (req) => {
           errors++
           continue
         }
-        candidate = {
+        pool = [{
           url: info.url,
           source: 'wikidata:p18',
           sourceRef: file,
@@ -372,52 +474,48 @@ Deno.serve(async (req) => {
           attribution: info.attribution,
           width: info.width,
           height: info.height,
-        }
+        }]
       } else if (requestedTier === 'commons') {
         const hits = await fetchFromWikimedia(tag.name, 600, 400)
-        const first = hits[0]
-        if (!first) {
-          results.push({ slug: tag.slug, tier: 'commons', decision: 'refused', why: 'no_hits' })
-          refused++
-          await bumpMiss(supabase, tag, 'no_hits', dryRun)
-          continue
-        }
-        candidate = {
-          url: first.url,
-          source: 'wikimedia',
-          sourceRef: first.source_id || first.alt,
-          text: `${first.alt} ${first.source_id}`,
-          license: first.license ?? null,
-          attribution: first.photographer || null,
-          width: first.width,
-          height: first.height,
-        }
+        pool = hits.map((h) => ({
+          url: h.url,
+          source: 'wikimedia' as const,
+          sourceRef: h.source_id || h.alt,
+          text: `${h.alt} ${h.source_id}`,
+          license: h.license ?? null,
+          attribution: h.photographer || null,
+          width: h.width,
+          height: h.height,
+        }))
       } else {
         const pexelsKey = Deno.env.get('PEXELS_API_KEY')
         const unsplashKey = Deno.env.get('UNSPLASH_ACCESS_KEY')
         const hits = [
-          ...(pexelsKey ? await fetchFromPexels(pexelsKey, tag.name, 3) : []),
-          ...(unsplashKey ? await fetchFromUnsplash(unsplashKey, tag.name, 3) : []),
+          ...(pexelsKey ? await fetchFromPexels(pexelsKey, tag.name, STOCK_PER_SOURCE) : []),
+          ...(unsplashKey ? await fetchFromUnsplash(unsplashKey, tag.name, STOCK_PER_SOURCE) : []),
         ]
-        const first = hits[0]
-        if (!first) {
-          results.push({ slug: tag.slug, tier: 'stock', decision: 'refused', why: 'no_hits' })
-          refused++
-          continue
-        }
-        candidate = {
-          url: first.url,
-          source: first.source === 'unsplash' ? 'unsplash' : 'pexels',
-          sourceRef: `${first.source}:${first.source_id}`,
-          text: first.alt,
-          license: first.license ?? (first.source === 'unsplash' ? 'Unsplash License' : 'Pexels License'),
-          attribution: first.photographer || null,
-          width: first.width,
-          height: first.height,
-        }
+        pool = hits.map((h) => ({
+          url: h.url,
+          source: h.source === 'unsplash' ? ('unsplash' as const) : ('pexels' as const),
+          sourceRef: `${h.source}:${h.source_id}`,
+          text: h.alt,
+          license: h.license ?? (h.source === 'unsplash' ? 'Unsplash License' : 'Pexels License'),
+          attribution: h.photographer || null,
+          width: h.width,
+          height: h.height,
+        }))
       }
 
-      const verdict = tagImageVerdict(tag, candidate, aliasesByTag.get(tag.id) ?? [])
+      if (pool.length === 0) {
+        results.push({ slug: tag.slug, tier: requestedTier, decision: 'refused', why: 'no_hits' })
+        refused++
+        // A stock search with no hits says nothing about the tag, so only the
+        // Commons tier counts it (unchanged behaviour).
+        if (requestedTier === 'commons') await bumpMiss(supabase, tag, 'no_hits', dryRun)
+        continue
+      }
+
+      const { candidate, verdict } = await pickCandidate(tag, pool, aliasesByTag.get(tag.id) ?? [])
 
       if (verdict.decision === 'refuse') {
         results.push({
