@@ -74,7 +74,7 @@ export function InteractionChart({
                   key={c.id}
                   scope="col"
                   className={cn(
-                    'sticky top-0 z-10 h-40 w-9 min-w-9 whitespace-nowrap bg-muted p-1 align-bottom font-normal',
+                    'sticky top-0 z-10 h-28 w-9 min-w-9 whitespace-nowrap bg-muted p-1 align-bottom font-normal',
                     hover?.c === c.id && 'bg-background',
                   )}
                 >
