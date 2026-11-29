@@ -7344,6 +7344,16 @@
         "label": "Dépistage & traitement réguliers",
         "description": "Le dépistage est le seul moyen d'être sûr·e, car beaucoup d'infections ne donnent aucun symptôme. Te faire traiter protège aussi directement tes partenaires sexuel·les."
       }
+    },
+    "testKind": {
+      "blood-test": "Prise de sang",
+      "lab-blood-test": "Analyse de sang en laboratoire",
+      "rapid-test": "Test rapide",
+      "rapid-test-self-test": "Test rapide / autotest",
+      "stool-sample": "Échantillon de selles",
+      "swab-urine-test": "Prélèvement / test urinaire",
+      "swab-of-a-lesion": "Prélèvement d’une lésion",
+      "visual-check-swab": "Examen visuel / prélèvement"
     }
   },
   "interactions": {

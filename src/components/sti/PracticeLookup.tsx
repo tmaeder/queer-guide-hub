@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Check, Droplet, Heart, Smile, Syringe } from '@/components/icons';
 import { RiskMark } from '@/components/health/RiskMark';
-import { transmissionRiskVisual } from '@/lib/stiRisk';
 import { protectionIcon } from '@/lib/stiProtectionIcons';
 import { exposuresFor, groupLabel, practiceDescription } from '@/lib/stiGuide/practiceLookup';
 import type { Cell, PracticeGroup, Sti } from '@/lib/stiGuideModel';
@@ -134,9 +133,8 @@ export function PracticeLookup({
                       risk={r.risk}
                       blood={r.blood}
                       label
-                      srLabel={`${transmissionRiskVisual(r.risk).label}${
-                        r.blood ? ` — ${t('stiGuide.bloodNote', 'risk with blood')}` : ''
-                      }`}
+                      // The level is already visible text; only the blood note is extra.
+                      srLabel={r.blood ? t('stiGuide.bloodNote', 'risk with blood') : undefined}
                     />
                     <span className="text-15 font-bold">{r.sti.name}</span>
                   </div>

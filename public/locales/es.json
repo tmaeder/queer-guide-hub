@@ -7340,6 +7340,16 @@
         "label": "Pruebas y tratamiento regulares",
         "description": "Hacerte pruebas es la única forma de saberlo con certeza, ya que muchas infecciones no dan síntomas. Tratarte también protege directamente a tus parejas sexuales."
       }
+    },
+    "testKind": {
+      "blood-test": "Análisis de sangre",
+      "lab-blood-test": "Análisis de sangre en laboratorio",
+      "rapid-test": "Prueba rápida",
+      "rapid-test-self-test": "Prueba rápida / autotest",
+      "stool-sample": "Muestra de heces",
+      "swab-urine-test": "Hisopado / prueba de orina",
+      "swab-of-a-lesion": "Hisopado de una lesión",
+      "visual-check-swab": "Revisión visual / hisopado"
     }
   },
   "interactions": {
