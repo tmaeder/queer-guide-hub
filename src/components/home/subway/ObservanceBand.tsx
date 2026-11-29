@@ -80,7 +80,13 @@ export function ObservanceBand() {
         count: shown.linked_count,
       })}
     >
-      {rows.length === 0 ? <BoardRowsSkeleton /> : <BoardRows rows={rows} locale={i18n.language} />}
+      <div aria-busy={rows.length === 0}>
+        {rows.length === 0 ? (
+          <BoardRowsSkeleton />
+        ) : (
+          <BoardRows rows={rows} locale={i18n.language} />
+        )}
+      </div>
     </Band>
   );
 }

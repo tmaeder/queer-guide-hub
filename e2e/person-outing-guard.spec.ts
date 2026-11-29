@@ -60,6 +60,11 @@ import { anonHeaders } from './support/anonKey';
  * writing: 1,074 such rows, **0** without one. If that ever goes non-zero
  * legitimately, it is a decision to publish an identity claim whose evidence the
  * reader cannot follow — which is worth a human look, not a loosened assertion.
+ *
+ * UPDATED 2026-11-28. It went non-zero (300) and the human look found the evidence
+ * IS reachable: profiles print the verified claim sources, served to anon by
+ * `personality_public_editorial`. The invariant is now "a QID or a verified source
+ * a reader can open", and the test reads that RPC rather than trusting it.
  */
 
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL ?? 'https://xqeacpakadqfxjxjcewc.supabase.co';
@@ -103,26 +108,51 @@ apiTest('the cohort the guard protects is non-empty and reachable by anon', asyn
 // --- the invariant -----------------------------------------------------------
 
 apiTest(
-  'no anon-visible living person asserts a queer identity without an identifier',
+  'no anon-visible living person asserts a queer identity a reader cannot trace',
   async ({ request }) => {
-    const missing = await anon<{ slug: string; name: string; lgbti_connection: string }>(
+    // Two ways a reader can follow a published identity claim: a Wikidata QID,
+    // or a verified source link printed under "LGBTIQ community connection" on
+    // the profile. The second is served to anon by personality_public_editorial
+    // (20261125180346), which returns only claim sources at `verified`.
+    //
+    // This used to demand a QID on every row. Since November 2026 profiles are
+    // published from reviewed claim evidence (#5792), and a QID says "this is a
+    // real person", not "this identity is sourced". Measured 2026-11-28: 300
+    // public rows without a QID, every one carrying a verified source.
+    const noQid = await anon<{ id: string; slug: string }>(
       request,
-      `${COHORT}&wikidata_qid=is.null&select=slug,name,lgbti_connection&limit=50`,
+      `${COHORT}&or=(wikidata_qid.is.null,wikidata_qid.not.like.Q*)&select=id,slug&limit=5000`,
     );
-    expect(
-      missing.map((r) => r.slug),
-      'published identity claim with no identifier a reader can follow',
-    ).toEqual([]);
 
-    // A malformed identifier is the same exposure as a missing one: the gate tests
-    // `~ '^Q[0-9]+$'`, so a `SKIP_<uuid>` sentinel does NOT satisfy it.
-    const malformed = await anon<{ slug: string; wikidata_qid: string }>(
-      request,
-      `${COHORT}&wikidata_qid=not.like.Q*&select=slug,wikidata_qid&limit=50`,
-    );
+    const traced = new Set<string>();
+    for (let i = 0; i < noQid.length; i += 100) {
+      const ids = noQid.slice(i, i + 100).map((r) => r.id);
+      const res = await request.post(`${SUPABASE_URL}/rest/v1/rpc/personality_public_editorial`, {
+        headers: { ...(await anonHeaders(request)), 'Content-Type': 'application/json' },
+        data: { p_ids: ids, p_lang: 'en' },
+      });
+      expect(res.ok(), `personality_public_editorial -> HTTP ${res.status()}`).toBeTruthy();
+      const rows: {
+        personality_id: string;
+        connection: string | null;
+        sources: { url: string }[];
+      }[] = await res.json();
+      for (const r of rows) {
+        if (r.connection && r.sources.some((s) => /^https?:\/\//.test(s.url))) {
+          traced.add(r.personality_id);
+        }
+      }
+    }
+
+    // Positive control: if the RPC answered nothing, every row below would fail
+    // for a reason unrelated to provenance. Require it to trace most of them.
+    if (noQid.length > 0) {
+      expect(traced.size, 'the editorial RPC traced none of the rows').toBeGreaterThan(0);
+    }
+
     expect(
-      malformed.map((r) => `${r.slug}=${r.wikidata_qid}`),
-      'published identity claim whose identifier is not a Wikidata QID',
+      noQid.filter((r) => !traced.has(r.id)).map((r) => r.slug),
+      'published identity claim with neither a Wikidata QID nor a verified source a reader can open',
     ).toEqual([]);
   },
 );
