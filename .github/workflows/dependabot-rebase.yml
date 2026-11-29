@@ -1,0 +1,58 @@
+# Strict branch protection makes every Dependabot PR fall behind as soon as
+# another one merges, and auto-merge never updates a branch on its own.
+# After each push to main, ask Dependabot to rebase the OLDEST behind PR —
+# one at a time, so N open PRs don't each re-run the full check suite on
+# every merge. Its merge is the next push to main, which advances the queue.
+# Dependabot pushes the rebase itself, so required checks do run (a
+# GITHUB_TOKEN push via update-branch would not trigger them).
+# The comment must come from a user with push access: Dependabot answers
+# github-actions[bot] with "only users with push access can use that command".
+# DEPENDABOT_REBASE_TOKEN = fine-grained PAT of a repo writer, this repo only,
+# permissions Pull requests: read + Issues: write.
+name: Dependabot rebase
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  pull-requests: write
+
+concurrency:
+  group: dependabot-rebase
+
+jobs:
+  rebase:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ secrets.DEPENDABOT_REBASE_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::DEPENDABOT_REBASE_TOKEN secret is not set; Dependabot ignores rebase requests from github-actions[bot]"
+            exit 1
+          fi
+          for n in $(gh pr list --author app/dependabot --state open --limit 100 \
+                       --json number,createdAt --jq 'sort_by(.createdAt)[].number'); do
+            head=$(gh pr view "$n" --json headRefOid --jq .headRefOid)
+            behind=$(gh api "repos/$GH_REPO/compare/main...$head" --jq .behind_by)
+            if [ "$behind" -gt 0 ]; then
+              # A rebase requested <30 min ago is probably still in flight.
+              # One Dependabot has already answered (e.g. a refusal) doesn't count.
+              recent=$(gh pr view "$n" --json comments --jq '.comments as $c
+                | [$c | to_entries[]
+                   | select(.value.body == "@dependabot rebase")
+                   | select((now - (.value.createdAt | fromdateiso8601)) < 1800)
+                   | select([$c[(.key + 1):][] | select(.author.login == "dependabot")] | length == 0)]
+                | length')
+              [ "$recent" -gt 0 ] && { echo "#$n rebase already requested"; exit 0; }
+              gh pr comment "$n" --body "@dependabot rebase"
+              echo "requested rebase of #$n ($behind behind)"
+              exit 0
+            fi
+          done
+          echo "no Dependabot PR is behind main"
