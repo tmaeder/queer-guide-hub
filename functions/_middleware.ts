@@ -1,4 +1,4 @@
-import { translatedRouteHead } from './_lib/translatedRoutes';
+import { translatedDetailHead, translatedRouteHead } from './_lib/translatedRoutes';
 import { publicDocumentDelivery } from './_lib/publicDocumentDelivery';
 import { proxyAppAssociation } from '../supabase/functions/_shared/redirect-app-association-proxy';
 /**
@@ -575,7 +575,9 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   // Detail routes look up the row in Supabase and override meta/body/JSON-LD.
   // Returns null if the path isn't a detail route OR the row isn't found.
   const detail =
-    handleRoute?.status === 200 ? handleRoute.detail : await resolveDetailRoute(env, basePath);
+    handleRoute?.status === 200
+      ? handleRoute.detail
+      : await resolveDetailRoute(env, basePath, locale);
 
   // Published branding overrides (site_branding, /admin/design). Memoized
   // 60s per isolate; null (fetch failure or kill-switch) = stock site.
@@ -622,7 +624,11 @@ export const onRequest: PagesFunction<Env> = async (context) => {
     return notFound;
   }
 
-  const translated = detail || reportPage ? null : translatedRouteHead(cleanPath, locale);
+  const translated = reportPage
+    ? null
+    : detail
+      ? translatedDetailHead(detail.canonicalPath ?? basePath, locale, detail.translatedLocales)
+      : translatedRouteHead(cleanPath, locale);
   const baseMeta = reportPage?.meta ?? detail?.meta ?? resolveMeta(basePath, bMeta);
   const meta = translated?.meta ? { ...baseMeta, ...translated.meta } : baseMeta;
   // Locale-prefixed URLs canonicalise to the English page. Entity content

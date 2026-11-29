@@ -151,6 +151,12 @@ export function adminSeedSql() {
     // The legacy admin venues URL resolves to the organisations directory.
     'insert into public.organizations(id,name,slug,status)',
     "values ('00000000-0000-4000-a000-000000004579','CI archived organization','ci-archived-organization','archived') on conflict(id) do nothing;",
+    // community_submissions is not anon-readable, so the snapshot holds no
+    // feedback. /feedback's surface test waits for a vote button on a card.
+    'insert into public.community_submissions(id,content_type,data)',
+    "values ('00000000-0000-4000-a000-000000004580','feedback',",
+    "'{\"title\":\"CI synthetic feedback\",\"description\":\"Synthetic CI board item.\",\"category\":\"idea\"}')",
+    'on conflict(id) do nothing;',
     'insert into public.review_queue(id,entity_type,entity_id,review_type,details,status,created_at)',
     "values ('00000000-0000-4000-a000-000000004576','venue','00000000-0000-4000-a000-000000004575',",
     "'CI_MANUAL_REVIEW','{\"title\":\"CI synthetic review decision\"}','pending',now()-interval '8 days'),",
@@ -178,6 +184,7 @@ export function adminSeedSql() {
     "if (select count(*) from public.unified_tags where slug in ('lesbian','bipoc','transgender'))<>3 then raise exception 'CI glossary route fixtures are missing'; end if;",
     "if not exists(select 1 from public.organizations where slug='supergayunderwear') then raise exception 'CI merchant organization fixture is missing'; end if;",
     "if not exists(select 1 from public.organizations where slug='ci-archived-organization' and status='archived') then raise exception 'CI archived organization fixture is missing'; end if;",
+    "if not exists(select 1 from public.feedback_board_v) then raise exception 'CI feedback board is empty'; end if;",
     "if exists(select 1 from public.sti_profiles p left join public.unified_tags t on t.id=p.tag_id where t.id is null) or exists(select 1 from (select tag_a_id id from public.substance_interactions union select tag_b_id from public.substance_interactions) i left join public.unified_tags t on t.id=i.id where t.id is null) then raise exception 'CI safety charts lost referenced tags'; end if;",
     "if (select count(distinct subcategory_group) from public.marketplace_listings where status='active' and overview_eligible and content_rating in ('sfw','suggestive') and subcategory_group is not null and subcategory_group<>'other')<=20 then raise exception 'CI marketplace sample lacks group coverage'; end if;",
     "if not exists(select 1 from public.events where (event_type ilike '%pride%' or event_type ilike '%festival%') and start_date between now() and now()+interval '120 days' and duplicate_of_id is null) then raise exception 'CI upcoming Pride sample is empty'; end if;",

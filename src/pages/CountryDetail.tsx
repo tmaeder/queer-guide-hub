@@ -5,6 +5,7 @@ import { Image } from '@/components/ui/Image';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { contentLocaleKey } from '@/lib/localizeContent';
 import { useTrackView } from '@/hooks/useTrackView';
 import { resolveEntityImage } from '@/lib/images/resolveEntityImage';
 import { useTrackEvent } from '@/hooks/useTrackEvent';
@@ -169,10 +170,19 @@ export default function CountryDetail() {
 
   // Placeholder / non-indexable countries stay reachable but never enter search.
   const isNoindex = !!country && country.seo_indexable === false;
+  // A locale whose description is translated is its own page: keep the
+  // per-locale canonical the edge served (functions/_lib/translatedRoutes.ts).
+  const localeKey = contentLocaleKey(i18n.resolvedLanguage);
+  const descriptionMap = (country?.description_i18n ?? null) as Record<string, unknown> | null;
+  const translatedHere =
+    localeKey !== 'en' &&
+    typeof descriptionMap?.[localeKey] === 'string' &&
+    (descriptionMap[localeKey] as string).trim() !== '';
   useMeta({
     title: editorial?.name ?? country?.name,
     description: editorial?.description ?? undefined,
     canonicalPath: country?.slug ? `/country/${country.slug}` : undefined,
+    selfCanonical: translatedHere,
     ogImage: country ? (resolveEntityImage('country', country).url ?? undefined) : undefined,
     noIndex: isNoindex,
   });

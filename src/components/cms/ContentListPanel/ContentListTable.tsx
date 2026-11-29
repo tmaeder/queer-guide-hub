@@ -587,10 +587,15 @@ function ContentListTableBody({
                             <Link
                               to={knowledgeEditorPath(review.entry)}
                               onClick={(event) => event.stopPropagation()}
-                              className="mt-2 block max-w-prose text-xs underline underline-offset-4"
+                              // no-underline opts out of the unlayered `td a` rule in
+                              // index.css, which forces display:inline and drops the
+                              // 24px min-height (axe target-size).
+                              className="no-underline mt-2 block min-h-6 max-w-prose text-xs"
                               title={status.detail || undefined}
                             >
-                              Editorial: {status.label}
+                              <span className="underline underline-offset-4">
+                                Editorial: {status.label}
+                              </span>
                               {status.detail && (
                                 <span className="mt-1 block truncate text-muted-foreground">
                                   {status.detail}

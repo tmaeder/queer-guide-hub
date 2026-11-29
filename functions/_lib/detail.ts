@@ -50,7 +50,27 @@ export type DetailResult = {
    * the spots redirect switch, so the new URL adds no duplicate for search engines.
    */
   canonicalPath?: string;
+  /**
+   * Locales whose description is actually translated on this row. A non-empty
+   * list opts the page into per-locale canonicals and hreflang (the middleware
+   * otherwise canonicalises every locale URL to the English page).
+   */
+  translatedLocales?: string[];
 };
+
+/** Translated description for `locale`, plus every locale the row carries. */
+function descriptionTranslation(
+  row: Record<string, unknown>,
+  locale: string | null | undefined,
+): { text: string | null; locales: string[] } {
+  const map = row.description_i18n;
+  if (!map || typeof map !== 'object' || Array.isArray(map)) return { text: null, locales: [] };
+  const entries = Object.entries(map as Record<string, unknown>).filter(
+    ([l, v]) => l !== 'en' && typeof v === 'string' && v.trim() !== '',
+  ) as Array<[string, string]>;
+  const own = entries.find(([l]) => l === locale);
+  return { text: own ? own[1].trim() : null, locales: entries.map(([l]) => l) };
+}
 
 const TITLE_SUFFIX = ' | Queer Guide';
 const MAX_TITLE = 60;
@@ -1433,7 +1453,12 @@ export function cityTitleLabel(
 
 // City — programmatic SEO surface for /city/:slug
 
-async function cityDetail(env: Env, slug: string, pathname: string): Promise<DetailResult | null> {
+async function cityDetail(
+  env: Env,
+  slug: string,
+  pathname: string,
+  locale?: string | null,
+): Promise<DetailResult | null> {
   // shell_status + seo_indexable were absent from this select entirely, so the
   // crawler response was unconditionally indexable regardless of what either
   // column said — the same hole villageDetail and personalityDetail had. This
@@ -1443,7 +1468,7 @@ async function cityDetail(env: Env, slug: string, pathname: string): Promise<Det
     'cities',
     'slug',
     slug,
-    'id,name,slug,description,image_url,curated_image_url,image_flagged,latitude,longitude,country_id,is_capital,is_major_city,population,lgbt_friendly_rating,shell_status,seo_indexable,updated_at,region_name,region_code',
+    'id,name,slug,description,description_i18n,image_url,curated_image_url,image_flagged,latitude,longitude,country_id,is_capital,is_major_city,population,lgbt_friendly_rating,shell_status,seo_indexable,updated_at,region_name,region_code',
   );
   if (!cityRow) return null;
 
@@ -1467,7 +1492,8 @@ async function cityDetail(env: Env, slug: string, pathname: string): Promise<Det
   if (shell === 'ghost' || shell === 'merged') return null;
 
   const name = stringField(cityRow, 'name') ?? slug;
-  const description = stringField(cityRow, 'description') ?? '';
+  const cityTranslation = descriptionTranslation(cityRow, locale);
+  const description = cityTranslation.text ?? stringField(cityRow, 'description') ?? '';
   const image = stringField(cityRow, 'image_url');
   const cityId = stringField(cityRow, 'id');
 
@@ -1644,6 +1670,7 @@ async function cityDetail(env: Env, slug: string, pathname: string): Promise<Det
     jsonLd,
     indexable: cityRow.seo_indexable !== false,
     preloads: heroPreload ? [heroPreload] : undefined,
+    translatedLocales: cityTranslation.locales,
   };
 }
 
@@ -1653,12 +1680,13 @@ async function countryDetail(
   env: Env,
   slug: string,
   pathname: string,
+  locale?: string | null,
 ): Promise<DetailResult | null> {
   // duplicate_of_id=is.null — see the identical comment in venueDetail.
   const rows = await fetchRows(
     env,
     'countries',
-    'id,name,slug,code,description,editorial_hook,editorial_long,image_url,curated_image_url,image_flagged,capital,latitude,longitude,equality_score,lgbti_same_sex_unions,population,seo_indexable,updated_at',
+    'id,name,slug,code,description,description_i18n,editorial_hook,editorial_long,image_url,curated_image_url,image_flagged,capital,latitude,longitude,equality_score,lgbti_same_sex_unions,population,seo_indexable,updated_at',
     `slug=eq.${encodeURIComponent(slug)}&duplicate_of_id=is.null`,
     1,
   );
@@ -1666,9 +1694,13 @@ async function countryDetail(
   if (!row) return null;
 
   const name = stringField(row, 'name') ?? slug;
-  // Prefer the editorial long-form (richer, queer-specific) over the bare description.
-  const description = stringField(row, 'editorial_long') ?? stringField(row, 'description') ?? '';
-  const hook = stringField(row, 'editorial_hook');
+  // Prefer the editorial long-form (richer, queer-specific) over the bare
+  // description, except when the reader's locale has a translated description:
+  // the long-form and hook are English-only.
+  const translation = descriptionTranslation(row, locale);
+  const description =
+    translation.text ?? stringField(row, 'editorial_long') ?? stringField(row, 'description') ?? '';
+  const hook = translation.text ? null : stringField(row, 'editorial_hook');
   const image = stringField(row, 'image_url');
   const unions = stringField(row, 'lgbti_same_sex_unions');
   const capital = stringField(row, 'capital');
@@ -1720,6 +1752,7 @@ async function countryDetail(
     jsonLd: renderLd(prune(countryLd)),
     indexable: row.seo_indexable !== false,
     preloads: heroPreload ? [heroPreload] : undefined,
+    translatedLocales: translation.locales,
   };
 }
 
@@ -3267,7 +3300,11 @@ async function spotDetail(env: Env, slug: string, rawSlug: string): Promise<Deta
   return null;
 }
 
-export async function resolveDetailRoute(env: Env, pathname: string): Promise<DetailResult | null> {
+export async function resolveDetailRoute(
+  env: Env,
+  pathname: string,
+  locale?: string | null,
+): Promise<DetailResult | null> {
   if (!env.SUPABASE_URL || (!env.SUPABASE_ANON_KEY && !env.SUPABASE_SERVICE_ROLE_KEY)) {
     return null;
   }
@@ -3288,8 +3325,8 @@ export async function resolveDetailRoute(env: Env, pathname: string): Promise<De
     if (kindRaw === 'news') return await newsDetail(env, slug, pathname);
     if (kindRaw === 'podcasts') return await podcastShowDetail(env, slug, pathname);
     if (kindRaw.startsWith('personalit')) return await personalityDetail(env, slug, pathname);
-    if (kindRaw === 'city') return await cityDetail(env, slug, pathname);
-    if (kindRaw === 'country') return await countryDetail(env, slug, pathname);
+    if (kindRaw === 'city') return await cityDetail(env, slug, pathname, locale);
+    if (kindRaw === 'country') return await countryDetail(env, slug, pathname, locale);
     if (kindRaw.startsWith('hotel')) return await hotelDetail(env, slug, pathname);
     if (kindRaw.startsWith('village')) return await villageDetail(env, slug, pathname);
     if (kindRaw.startsWith('tag')) return await tagDetail(env, slug, pathname);

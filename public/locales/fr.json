@@ -1399,7 +1399,7 @@
       "pronouns": "Choisis tes pronoms",
       "country": "Facultatif",
       "language": "Choisis une langue",
-      "passwordMin8": "At least 8 characters"
+      "passwordMin8": "Au moins 8 caractères"
     },
     "errors": {
       "emailRequired": "L'email est requis",
@@ -1453,8 +1453,8 @@
         "profile": "Profil",
         "interests": "Centres d'intérêt"
       },
-      "blurb": "Free, takes a minute.",
-      "haveAccountQ": "Already have an account? Sign in",
+      "blurb": "Gratuit, en une minute.",
+      "haveAccountQ": "Déjà un compte ? Se connecter",
       "passwordTitle": "Choisis un mot de passe",
       "confirmTitle": "Une dernière chose",
       "passwordBlurb": "Au moins 8 caractères. Plus long, plus sûr.",
@@ -1512,34 +1512,34 @@
       "resendIn": "Renvoyer dans {{seconds}}s",
       "resent": "Email de vérification envoyé. Vérifie ta boîte de réception.",
       "backToLogin": "Retour à la connexion",
-      "continue": "Continue to Queer Guide",
+      "continue": "Continuer vers Queer Guide",
       "banner": "Verify your email to unlock contributions and messaging.",
-      "bannerSent": "Verification email sent. Check your inbox.",
+      "bannerSent": "Email de vérification envoyé. Consulte ta boîte de réception.",
       "resendShort": "Resend",
-      "gateTitle": "Verify your email first",
-      "gateDescription": "Confirm your email to contribute or message other members."
+      "gateTitle": "Vérifie d’abord ton adresse email",
+      "gateDescription": "Confirme ton adresse email pour contribuer ou écrire à d’autres membres."
     },
     "required": {
-      "title": "Sign in required",
-      "description": "Please sign in to continue."
+      "title": "Connexion requise",
+      "description": "Connecte-toi pour continuer."
     },
     "reset": {
-      "title": "[FR] Set a new password",
-      "blurb": "[FR] Choose a new password for your account.",
-      "newPassword": "[FR] New password",
-      "confirmPassword": "[FR] Confirm new password",
-      "submit": "[FR] Update password",
-      "success": "[FR] Password updated.",
-      "expiredTitle": "[FR] This reset link has expired",
-      "expiredBody": "[FR] Reset links work once and only in the browser that requested them. Request a new one to continue.",
-      "requestNew": "[FR] Request a new link",
+      "title": "Définir un nouveau mot de passe",
+      "blurb": "Choisis un nouveau mot de passe pour ton compte.",
+      "newPassword": "Nouveau mot de passe",
+      "confirmPassword": "Confirmer le nouveau mot de passe",
+      "submit": "Mettre à jour le mot de passe",
+      "success": "Mot de passe mis à jour.",
+      "expiredTitle": "Ce lien de réinitialisation a expiré",
+      "expiredBody": "Les liens de réinitialisation ne fonctionnent qu’une fois et uniquement dans le navigateur qui les a demandés. Demandes-en un nouveau pour continuer.",
+      "requestNew": "Demander un nouveau lien",
       "errors": {
-        "mismatch": "[FR] Both passwords must match."
+        "mismatch": "Les deux mots de passe doivent être identiques."
       }
     },
     "profileSetup": {
-      "usernameBlurb": "[FR] We picked one for you. Change it if you like, or change it again later.",
-      "avatarBlurb": "[FR] Pick an avatar. Nothing here is public yet."
+      "usernameBlurb": "Nous en avons choisi un pour toi. Change-le si tu veux, maintenant ou plus tard.",
+      "avatarBlurb": "Choisis un avatar. Rien n’est encore public ici."
     }
   },
   "onboarding": {
@@ -2131,40 +2131,40 @@
     "hidden_hint": "Page masquée. Cliquez n’importe où pour la réafficher.",
     "hero_label": "Recommandé maintenant",
     "expect_title": "Ce qui se passe quand vous appelez",
-    "expect_short": "What to expect",
-    "expect_1": "You'll hear a short greeting. You don't have to give your name.",
-    "expect_2": "You can hang up at any time. You can call back as often as you need.",
-    "expect_3": "Free hotlines in DE/AT/CH don't appear on itemized phone bills.",
+    "expect_short": "À quoi s’attendre",
+    "expect_1": "Tu entendras un court message d’accueil. Tu n’as pas à donner ton nom.",
+    "expect_2": "Tu peux raccrocher à tout moment. Tu peux rappeler aussi souvent que nécessaire.",
+    "expect_3": "En Allemagne, Autriche et Suisse, les lignes gratuites n’apparaissent pas sur les factures détaillées.",
     "expect_4": "If you can't speak, ask for text or chat — most hotlines offer it.",
     "self_help_trigger": "Pas prêt·e à parler ?",
     "self_help_title": "Steady yourself",
-    "self_help_desc": "Short techniques you can use while you wait, or instead of a call if you're not ready.",
+    "self_help_desc": "De courtes techniques à utiliser en attendant, ou à la place d’un appel si tu n’es pas prêt·e.",
     "breathing_title": "4-7-8 breathing",
-    "breathing_1": "Breathe in through your nose for 4 seconds.",
-    "breathing_2": "Hold your breath for 7 seconds.",
-    "breathing_3": "Breathe out through your mouth for 8 seconds.",
-    "breathing_4": "Repeat 4 times.",
+    "breathing_1": "Inspire par le nez pendant 4 secondes.",
+    "breathing_2": "Retiens ta respiration pendant 7 secondes.",
+    "breathing_3": "Expire par la bouche pendant 8 secondes.",
+    "breathing_4": "Répète 4 fois.",
     "grounding_title": "5-4-3-2-1 grounding",
-    "grounding_intro": "Name, out loud or in your head:",
-    "grounding_5": "5 things you can see",
-    "grounding_4": "4 things you can touch",
-    "grounding_3": "3 things you can hear",
-    "grounding_2": "2 things you can smell",
-    "grounding_1": "1 thing you can taste",
+    "grounding_intro": "Nomme, à voix haute ou dans ta tête :",
+    "grounding_5": "5 choses que tu peux voir",
+    "grounding_4": "4 choses que tu peux toucher",
+    "grounding_3": "3 choses que tu peux entendre",
+    "grounding_2": "2 choses que tu peux sentir",
+    "grounding_1": "1 chose que tu peux goûter",
     "safety_plan_title": "Safety plan",
     "safety_plan_desc": "A short written plan you can pull up when things get bad — your warning signs, coping steps, people to call, and reasons to live.",
-    "safety_plan_link": "Open template (Stanley-Brown)",
+    "safety_plan_link": "Ouvrir le modèle (Stanley-Brown)",
     "report": "Signaler",
-    "report_aria": "Report a problem with this hotline",
-    "report_title": "Report this hotline",
-    "report_desc": "Thanks for helping keep this list accurate. Reports are reviewed by our team.",
+    "report_aria": "Signaler un problème avec cette ligne d’écoute",
+    "report_title": "Signaler cette ligne d’écoute",
+    "report_desc": "Merci d’aider à garder cette liste exacte. Les signalements sont examinés par notre équipe.",
     "report_reason": "Reason",
     "report_detail": "Details (optional)",
     "report_submit": "Submit report",
-    "report_thanks": "Thank you. We'll review it.",
+    "report_thanks": "Merci. Nous allons l’examiner.",
     "filter_intersection": "Population",
     "filter_intersection_all": "All",
-    "badge_reports_police": "May report to police",
+    "badge_reports_police": "Peut signaler à la police",
     "operator": "Operated by",
     "verified_on": "Verified",
     "affiliation": {
@@ -2186,13 +2186,13 @@
       "sex-work": "Sex workers",
       "hiv": "HIV+",
       "elders": "Elders",
-      "deaf": "Deaf / HoH"
+      "deaf": "Sourd·e / malentendant·e"
     },
     "report_options": {
-      "disconnected": "Number disconnected / no answer",
+      "disconnected": "Numéro hors service / pas de réponse",
       "wrong_number": "Wrong number",
-      "closed": "Service has shut down",
-      "unsafe": "Unsafe / harmful experience",
+      "closed": "Le service a fermé",
+      "unsafe": "Expérience dangereuse ou nuisible",
       "other": "Other"
     },
     "browse_support_orgs": "Voir toutes les associations",
@@ -4959,7 +4959,7 @@
   },
   "safety": {
     "gated": {
-      "privacy": "[FR] An account is free and private: your profile is never shown to other visitors unless you choose, and we never share what you view.",
+      "privacy": "Un compte est gratuit et privé : ton profil n’est jamais montré aux autres visiteurs sauf si tu le choisis, et nous ne partageons jamais ce que tu consultes.",
       "perkFree": "Gratuit",
       "perkPrivate": "Profil privé",
       "perkNeverShared": "Ce que vous consultez n’est jamais partagé"

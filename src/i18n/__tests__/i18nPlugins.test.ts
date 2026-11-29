@@ -52,6 +52,12 @@ describe('localeBackend', () => {
     expect(fetchMock).toHaveBeenCalledWith('/locales/fr.json');
   });
 
+  it('drops "[XX] English" placeholders so the English fallback renders', async () => {
+    const body = '{"a":"[JA] Reset filters","b":"リセット","n":{"c":"[JA] Tags","d":"タグ"}}';
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(body, { status: 200 })));
+    expect(await read('ja')).toEqual([null, { b: 'リセット', n: { d: 'タグ' } }]);
+  });
+
   it('does not request unsupported locales', async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
