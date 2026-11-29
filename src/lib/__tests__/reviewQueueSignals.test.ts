@@ -79,7 +79,16 @@ const sectionLines = (out: string) => out.split('\n').filter((l) => MARKERS.test
 const failures = (out: string) => sectionLines(out).filter((l) => l.includes('✗'));
 const warnings = (out: string) => sectionLines(out).filter((l) => l.includes('⚠'));
 
-describe('check-pipeline-health §16 behaviour', () => {
+/**
+ * Each `it` here spawns the WHOLE health script, once or twice, so the global
+ * 15 s `testTimeout` is not enough. That it ever was is an artifact of the bug
+ * this timeout was raised alongside: until the `${SUPABASE_URL}` references at
+ * §23 were corrected to `${BASE}`, the script threw a ReferenceError partway
+ * through and every spawn died early (~1.0 s instead of ~4.2 s). The limit was
+ * therefore calibrated against a crashing script, and a two-spawn test landed
+ * right on it the moment the script ran to completion.
+ */
+describe('check-pipeline-health §16 behaviour', { timeout: 60_000 }, () => {
   it('reports no failure on a worked queue, and names the largest cohorts', () => {
     const out = runWith(healthy);
     expect(failures(out)).toHaveLength(0);
