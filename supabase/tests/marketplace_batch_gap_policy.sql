@@ -43,6 +43,13 @@ BEGIN
  (gen_random_uuid(),'marketplace_listings','pending','approved','approved','duplicate',existing_id,run_id,'test','unclassified',NULL,'{"name":"Blocked"}'),
  (gen_random_uuid(),'marketplace_listings','pending','approved','approved','merge_candidate',NULL,run_id,'test','unmatched','{"lgbti_relevant":true}','{"name":"Blocked"}');
  IF pg_get_functiondef('public.commit_marketplace_staging_batch(integer,uuid)'::regprocedure) LIKE '%FOR v_row IN EXECUTE%' THEN
+   INSERT INTO ingestion_staging(id,target_table,disposition,ai_validation_status,review_status,dedup_status,
+     dedup_match_id,pipeline_run_id,source_name,source_entity_id,classification_result,normalized_data)
+   VALUES
+     (gen_random_uuid(),'marketplace_listings','pending','approved','approved','duplicate',existing_id,run_id,
+      'test','negative','{"lgbti_relevant":false}','{"name":"Blocked"}'),
+     (gen_random_uuid(),'marketplace_listings','pending','approved','approved','duplicate',existing_id,run_id,
+      'test','string-true','{"lgbti_relevant":"true"}','{"name":"Blocked"}');
    PERFORM set_config('app.ingestion_staging_ids',ARRAY[gen_random_uuid()]::text,true);
    ASSERT (SELECT count(*) FROM commit_marketplace_staging_batch(10,run_id))=0,
      'scoped commit must not touch other eligible rows';
@@ -53,8 +60,18 @@ BEGIN
      (SELECT array_agg(id)::text FROM ingestion_staging WHERE pipeline_run_id=run_id),true);
    ASSERT (SELECT count(*) FROM commit_marketplace_staging_batch(10,gen_random_uuid()))=0,
      'cohort and pipeline run constraints must both apply';
+   SELECT jsonb_agg(to_jsonb(r)) INTO results FROM commit_marketplace_staging_batch(1,run_id) r;
+   ASSERT jsonb_array_length(results)=1,'scoped selector must respect batch limit';
+   -- Absence of a cohort preserves the legacy run-scoped caller.
+   PERFORM set_config('app.ingestion_staging_ids','',true);
+   SELECT jsonb_agg(to_jsonb(r)) INTO results FROM commit_marketplace_staging_batch(10,run_id) r;
+   ASSERT jsonb_array_length(results)=2,'unscoped caller must drain remaining eligible rows';
+   SELECT jsonb_agg(to_jsonb(e.payload)) INTO results FROM ingestion_events e JOIN ingestion_staging s ON s.id=e.staging_id
+     WHERE s.pipeline_run_id=run_id AND e.stage='commit';
+ ELSE
+   SELECT jsonb_agg(to_jsonb(r)) INTO results FROM commit_marketplace_staging_batch(10,run_id) r;
  END IF;
- SELECT jsonb_agg(to_jsonb(r)) INTO results FROM commit_marketplace_staging_batch(10,run_id) r;
+ -- Both entry paths must commit exactly the same three eligible rows.
  ASSERT NOT EXISTS(SELECT 1 FROM jsonb_array_elements(results) r WHERE r->>'action'='error'), 'marketplace fixture commit must not error';
  SELECT * INTO row FROM marketplace_listings WHERE id=existing_id;
  ASSERT row.description='Editor description' AND row.website='https://editor.example/website' AND row.images=ARRAY['https://editor.example/image.png'],
