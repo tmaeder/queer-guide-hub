@@ -1786,8 +1786,24 @@ async function tagDetail(env: Env, slug: string, pathname: string): Promise<Deta
     .filter((c): c is typeof c & { title: string; url: string } =>
       Boolean(c.title && c.url),
     );
-  const citations = allCitations.filter((c) => c.type !== 'clinical_guideline');
-  const clinicalCitations = allCitations.filter((c) => c.type === 'clinical_guideline');
+  // ALLOWLISTS, not "everything that is not clinical". The legal set was a denylist
+  // (`!== 'clinical_guideline'`), so adding a third publishable type put it under the
+  // "Source of law" heading below with no code change at all — which for the
+  // Yogyakarta Principles would tell a crawler that a document adopted by an experts'
+  // meeting is state-adopted law. Naming each set means a NEW type renders in no
+  // section until someone gives it one, which is the safe direction to fail in.
+  //
+  // These three arrays mirror LEGAL_SOURCE_TYPES / CLINICAL_SOURCE_TYPES /
+  // SOFT_LAW_SOURCE_TYPES in src/hooks/useTagSources.ts. They are duplicated rather
+  // than imported because tsconfig.functions.json is `"include": ["functions"]` and
+  // cannot see src/; the two copies are pinned together by
+  // src/hooks/__tests__/tagSourceVocabulary.test.ts, which reads this file.
+  const LEGAL_TYPES = ['statute', 'treaty', 'case_law', 'constitution', 'resolution'];
+  const CLINICAL_TYPES = ['clinical_guideline'];
+  const SOFT_LAW_TYPES = ['soft_law'];
+  const citations = allCitations.filter((c) => c.type && LEGAL_TYPES.includes(c.type));
+  const clinicalCitations = allCitations.filter((c) => c.type && CLINICAL_TYPES.includes(c.type));
+  const softLawCitations = allCitations.filter((c) => c.type && SOFT_LAW_TYPES.includes(c.type));
 
   const name = stringField(row, 'name') ?? slug;
   // TWO FIELDS, NOT ONE — they had been the same variable, with
@@ -1865,6 +1881,20 @@ async function tagDetail(env: Env, slug: string, pathname: string): Promise<Deta
                   }</li>`,
               )
               .join('')}</ul></section>`
+          : ''
+      }
+      ${
+        softLawCitations.length
+          ? `<section><h2>Guiding principles</h2><ul>${softLawCitations
+              .map(
+                (c) =>
+                  `<li><a href="${escape(c.url)}" rel="noopener">${escape(c.title)}</a>${
+                    c.year ? ` (adopted ${c.year})` : ''
+                  }</li>`,
+              )
+              .join(
+                '',
+              )}</ul><p>Adopted by legal experts rather than by states: widely cited, not directly enforceable.</p></section>`
           : ''
       }
       ${linkedContent}
