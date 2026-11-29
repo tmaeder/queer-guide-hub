@@ -82,21 +82,21 @@ import type { TransportMode } from '@/components/trips/tripLegs';
 
 type Mood = 'nightlife' | 'slow' | 'pride' | 'kinky' | 'nudist' | 'culture' | 'outdoors';
 
-// Hand-picked from image_assets so each card shows the mood, not a random trip cover.
+// Hand-picked mood photos, mirrored to R2 (content-addressed).
 const MOOD_IMAGES: Record<Mood, string> = {
   nightlife:
-    'https://img.queer.guide/event-images/c9182ef09b5dc457803920330ae50d766902fa6810318da987f2eadbd3e28cae.jpg',
-  slow: 'https://img.queer.guide/city-images/f3d8c9642e5a9a396ccc89ec2c04e3effe09286d494f421e2ecca69e2fcf2e48.jpg',
+    'https://img.queer.guide/upload/travel-mood/c8a67262354b421b1169144af1353673647493b5a2460d0e2ebf33358c258155.jpg',
+  slow: 'https://img.queer.guide/upload/travel-mood/b7b2d65718624e0735670382031fa3ac14cbab8a1bd5c90ee863ce7607c63a8b.jpg',
   pride:
-    'https://img.queer.guide/event-images/891d71c676779cbe5a8462af0f17a2482147fc799da240bb6b2bad721458fdb3.jpg',
+    'https://img.queer.guide/upload/travel-mood/ad6d6f0f5ca48b0a0b0d741be6684e969c4a4c955b974500633c27e66bd2aead.jpg',
   kinky:
-    'https://img.queer.guide/event-images/94e56ee4df9475627a708dee6e3558b4d02c670205a17172291429a5055efe88.jpg',
+    'https://img.queer.guide/upload/travel-mood/a8874086910b349b30bfb635e4913952b6c221f9a0d1e8c193a7d19a76875400.jpg',
   nudist:
-    'https://images.pexels.com/photos/14354909/pexels-photo-14354909.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    'https://img.queer.guide/upload/travel-mood/d866d376b7d7beb596906dc99f4a8b7f984d247c66b0782772b6ef9edfcef268.jpg',
   culture:
-    'https://img.queer.guide/event-images/3d036de30bc7e9cfdbefa3384c86c38f13d49638a54a9de5fb5d9b36b0d1b989.jpg',
+    'https://img.queer.guide/upload/travel-mood/ccb61e4020a786516d6ba208a3d553c661bcb1ed84b20c1d1b4917c7316f26e3.jpg',
   outdoors:
-    'https://img.queer.guide/city-images/b4ca6e0818c5f639ad22c3d5e598fada07bafc945595aa2706e1cbf1ee7c64dc.jpg',
+    'https://img.queer.guide/upload/travel-mood/7527b832e5544512405c2eb32b3eb0ad52290f497941523e0b02c63e243430b1.jpg',
 };
 
 /** Themed templates surface only for their own mood. */
