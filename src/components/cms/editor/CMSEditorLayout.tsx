@@ -50,6 +50,9 @@ import {
   AccordionTrigger,
   AccordionContent,
 } from '@/components/ui/accordion';
+import { useSearchParams } from 'react-router';
+import { useAdminRoles } from '@/hooks/useAdminRoles';
+import { KnowledgeEditorialPanel } from './KnowledgeEditorialPanel';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 /** Map field groups to Lucide icons for tab labels */
@@ -153,6 +156,24 @@ function CMSEditorBody({
   legacyLocationId,
 }: CMSEditorLayoutProps) {
   const config = getContentType(contentType);
+  const [params, setParams] = useSearchParams();
+  const { isAdmin, isModerator } = useAdminRoles();
+  const supportsEditorial =
+    (contentType === 'unified_tags' || contentType === 'personalities') && (isAdmin || isModerator);
+  const editorialActive =
+    supportsEditorial && Boolean(itemId) && params.get('editorTab') === 'editorial';
+  const selectEditorTab = (value: string) => {
+    if (value !== 'editorial') setActiveGroup(value as FieldGroup);
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        if (value === 'editorial') next.set('editorTab', 'editorial');
+        else if (next.get('editorTab') === 'editorial') next.delete('editorTab');
+        return next;
+      },
+      { replace: true },
+    );
+  };
 
   const {
     state,
@@ -264,7 +285,8 @@ function CMSEditorBody({
     handleApprove,
     handleRequestChanges,
   } = useEditorQueue({
-    queue,
+    // A private proposal must never inherit the live-record publish shortcut.
+    queue: editorialActive ? undefined : queue,
     onNavigate,
     onClose,
     // Legacy review queues still publish the location they queued.
@@ -299,10 +321,10 @@ function CMSEditorBody({
   }, [config, state.itemId, publication, ensureSaved, transition, refresh]);
 
   useEditorShortcuts({
-    publishEnabled: !inQueue,
-    isDirty: state.isDirty,
+    publishEnabled: !inQueue && !editorialActive,
+    isDirty: state.isDirty && !editorialActive,
     isSaving: state.isSaving,
-    onSave: handleSave,
+    onSave: editorialActive ? () => {} : handleSave,
     onPublish: handlePublish,
   });
 
@@ -388,6 +410,7 @@ function CMSEditorBody({
       {/* ── Sticky Header ──────────────────────────────────────── */}
       <div className="sticky top-0 z-20 flex-shrink-0">
         <EditorHeader
+          reviewMode={editorialActive}
           contentType={config}
           state={state}
           publication={publication}
@@ -431,12 +454,17 @@ function CMSEditorBody({
       )}
 
       {/* ── Body (main + sidebar) ───────────────────────────── */}
-      <div className="flex-1 min-w-0 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]">
+      <div
+        className={`flex-1 min-w-0 grid grid-cols-1 items-start gap-6 ${editorialActive ? '' : 'lg:grid-cols-[minmax(0,1fr)_19rem]'}`}
+      >
         {/* ── Main Column ─────────────────────────────────── */}
         <div className="min-w-0">
           <div className="rounded-container bg-card mt-4 overflow-hidden shadow-soft">
             {/* Group tabs */}
-            <Tabs value={state.activeGroup} onValueChange={(v) => setActiveGroup(v as FieldGroup)}>
+            <Tabs
+              value={editorialActive ? 'editorial' : state.activeGroup}
+              onValueChange={selectEditorTab}
+            >
               <TabsList className="border-b border-border min-h-12 bg-card w-full justify-start flex-nowrap overflow-x-auto">
                 {fieldGroups.map((group) => {
                   const GroupIcon = fieldGroupIcons[group];
@@ -480,71 +508,101 @@ function CMSEditorBody({
                     </TabsTrigger>
                   );
                 })}
+                {supportsEditorial && state.itemId && (
+                  <TabsTrigger
+                    value="editorial"
+                    className="min-h-12 shrink-0 px-4 text-sm font-medium"
+                  >
+                    Editorial review
+                  </TabsTrigger>
+                )}
               </TabsList>
             </Tabs>
 
             {/* Field grid */}
             <div className="p-4 sm:p-6">
-              <div className="grid gap-4 sm:gap-6 grid-cols-1 sm:grid-cols-2">
-                {activeFields.map((field) => (
-                  <div
-                    key={field.name}
-                    style={{
-                      gridColumn: field.colSpan === 2 ? '1 / -1' : undefined,
-                    }}
-                  >
-                    <div className="min-w-0">
-                      <FieldRenderer
-                        key={field.type === 'redirect_domain' ? (state.itemId ?? 'new') : undefined}
-                        field={field}
-                        value={state.data[field.name]}
-                        onChange={handleFieldChange(field.name)}
-                        error={state.errors[field.name]}
-                        disabled={state.isSaving}
-                        setFields={setFields}
-                        onPersistedChange={refresh}
-                        originalValues={state.originalData}
-                        allValues={
-                          legacyLocationId
-                            ? {
-                                ...state.data,
-                                id: state.itemId,
-                                _editor_is_dirty: state.isDirty,
-                                _focused_location_id: legacyLocationId,
-                              }
-                            : { ...state.data, id: state.itemId, _editor_is_dirty: state.isDirty }
-                        }
-                      />
-                    </div>
-                  </div>
-                ))}
-
-                {activeFields.length === 0 && tabPanels.length === 0 && (
-                  <div className="col-span-full py-12 text-center">
-                    <p className="text-sm text-muted-foreground">No fields in this group.</p>
-                  </div>
-                )}
-              </div>
-              {tabPanels.map((panel) => (
-                <section
-                  key={panel.id}
-                  aria-labelledby={`extra-panel-${panel.id}`}
-                  className="mt-6 border-t border-border pt-6"
-                >
-                  <ExtraPanelHeading panel={panel} />
-                  {state.itemId ? (
-                    panel.render(state.itemId, refresh)
-                  ) : (
-                    <p className="text-sm text-muted-foreground">
-                      Save this {config.label.singular.toLowerCase()} once to add{' '}
-                      {panel.label.toLowerCase()}.
+              {editorialActive ? (
+                <>
+                  {state.isDirty && (
+                    <p className="mb-4 text-sm">
+                      You have unsaved live-content changes in another tab.
                     </p>
                   )}
-                </section>
-              ))}
+                  <KnowledgeEditorialPanel
+                    kind={contentType as 'unified_tags' | 'personalities'}
+                    entityId={state.itemId!}
+                  />
+                </>
+              ) : (
+                <>
+                  <div className="grid gap-4 sm:gap-6 grid-cols-1 sm:grid-cols-2">
+                    {activeFields.map((field) => (
+                      <div
+                        key={field.name}
+                        style={{
+                          gridColumn: field.colSpan === 2 ? '1 / -1' : undefined,
+                        }}
+                      >
+                        <div className="min-w-0">
+                          <FieldRenderer
+                            key={
+                              field.type === 'redirect_domain' ? (state.itemId ?? 'new') : undefined
+                            }
+                            field={field}
+                            value={state.data[field.name]}
+                            onChange={handleFieldChange(field.name)}
+                            error={state.errors[field.name]}
+                            disabled={state.isSaving}
+                            setFields={setFields}
+                            onPersistedChange={refresh}
+                            originalValues={state.originalData}
+                            allValues={
+                              legacyLocationId
+                                ? {
+                                    ...state.data,
+                                    id: state.itemId,
+                                    _editor_is_dirty: state.isDirty,
+                                    _focused_location_id: legacyLocationId,
+                                  }
+                                : {
+                                    ...state.data,
+                                    id: state.itemId,
+                                    _editor_is_dirty: state.isDirty,
+                                  }
+                            }
+                          />
+                        </div>
+                      </div>
+                    ))}
+
+                    {activeFields.length === 0 && tabPanels.length === 0 && (
+                      <div className="col-span-full py-12 text-center">
+                        <p className="text-sm text-muted-foreground">No fields in this group.</p>
+                      </div>
+                    )}
+                  </div>
+                  {tabPanels.map((panel) => (
+                    <section
+                      key={panel.id}
+                      aria-labelledby={`extra-panel-${panel.id}`}
+                      className="mt-6 border-t border-border pt-6"
+                    >
+                      <ExtraPanelHeading panel={panel} />
+                      {state.itemId ? (
+                        panel.render(state.itemId, refresh)
+                      ) : (
+                        <p className="text-sm text-muted-foreground">
+                          Save this {config.label.singular.toLowerCase()} once to add{' '}
+                          {panel.label.toLowerCase()}.
+                        </p>
+                      )}
+                    </section>
+                  ))}
+                </>
+              )}
             </div>
           </div>
-          {state.itemId && accordionPanels.length > 0 && (
+          {!editorialActive && state.itemId && accordionPanels.length > 0 && (
             <Accordion type="multiple" className="mt-6 rounded-container bg-card p-4">
               {accordionPanels.map((panel) => (
                 <AccordionItem key={panel.id} value={panel.id}>
@@ -560,30 +618,32 @@ function CMSEditorBody({
         </div>
 
         {/* ── Sidebar ─────────────────────────────────────── */}
-        <div className="min-w-0 mt-4">
-          <EditorSidebar
-            contentType={contentType}
-            itemId={state.itemId ?? itemId}
-            metadata={metadata}
-            metadataStatus={metadataStatus}
-            savedRecord={state.originalData}
-            onJumpToGroup={setActiveGroup}
-            ensureSaved={ensureSaved}
-            onWorkflowChange={refresh}
-            qualitySource={state.data}
-            onApplyField={setField}
-            onJumpToField={handleJumpToField}
-            autoRunQuality={inQueue}
-          />
-          {config && state.itemId && (
-            <div className="p-4 pt-0">
-              <EntityAuditHistory sourceTable={config.tableName} sourceId={state.itemId} />
-            </div>
-          )}
-        </div>
+        {!editorialActive && (
+          <div className="min-w-0 mt-4">
+            <EditorSidebar
+              contentType={contentType}
+              itemId={state.itemId ?? itemId}
+              metadata={metadata}
+              metadataStatus={metadataStatus}
+              savedRecord={state.originalData}
+              onJumpToGroup={setActiveGroup}
+              ensureSaved={ensureSaved}
+              onWorkflowChange={refresh}
+              qualitySource={state.data}
+              onApplyField={setField}
+              onJumpToField={handleJumpToField}
+              autoRunQuality={inQueue}
+            />
+            {config && state.itemId && (
+              <div className="p-4 pt-0">
+                <EntityAuditHistory sourceTable={config.tableName} sourceId={state.itemId} />
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
-      {aiEnabled && (
+      {aiEnabled && !editorialActive && (
         <>
           <Button
             onClick={() => setAiOpen(true)}

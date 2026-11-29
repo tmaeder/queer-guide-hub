@@ -8,9 +8,9 @@
  * which is where this handling used to live.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render as rtlRender, waitFor } from '@testing-library/react';
+import { fireEvent, screen, render as rtlRender, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter, useLocation } from 'react-router';
+import { MemoryRouter, useLocation, useNavigate } from 'react-router';
 import { TooltipProvider } from '@/components/ui/tooltip';
 
 const onEdit = vi.fn();
@@ -60,8 +60,13 @@ import { ContentListPanel } from '../index';
 
 function LocationProbe({ onLoc }: { onLoc: (s: string) => void }) {
   const loc = useLocation();
+  const navigate = useNavigate();
   onLoc(loc.search);
-  return null;
+  return (
+    <button onClick={() => navigate('/admin/content/venues?edit=rec-2&editorTab=editorial')}>
+      Next review link
+    </button>
+  );
 }
 
 const renderAt = (entry: string, contentTypeId?: string, onLoc: (s: string) => void = () => {}) =>
@@ -81,6 +86,17 @@ const renderAt = (entry: string, contentTypeId?: string, onLoc: (s: string) => v
 describe('ContentListPanel ?edit= deep link', () => {
   beforeEach(() => onEdit.mockClear());
 
+  it('opens a subsequent review link on the same mounted list and preserves the editorial tab', async () => {
+    let search = '';
+    renderAt('/admin/content/venues?edit=rec-1', 'venues', (s) => {
+      search = s;
+    });
+    await waitFor(() => expect(onEdit).toHaveBeenCalledWith('venues', 'rec-1'));
+    fireEvent.click(screen.getByRole('button', { name: 'Next review link' }));
+    await waitFor(() => expect(onEdit).toHaveBeenCalledWith('venues', 'rec-2'));
+    expect(search).toContain('editorTab=editorial');
+    expect(search).not.toContain('edit=');
+  });
   it('opens the editor for the id in the param', async () => {
     renderAt('/admin/content/venues?edit=rec-1', 'venues');
     await waitFor(() => expect(onEdit).toHaveBeenCalledWith('venues', 'rec-1'));

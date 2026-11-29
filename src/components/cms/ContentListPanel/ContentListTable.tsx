@@ -1,3 +1,7 @@
+import { Link } from 'react-router';
+import { useAdminRoles } from '@/hooks/useAdminRoles';
+import { useKnowledgeReviewIndex } from '@/hooks/knowledge/useKnowledgeReviewIndex';
+import { knowledgeEditorPath, knowledgeReviewState } from '@/lib/knowledge/reviewIntegration';
 /**
  * ContentListTable — table rendering for ContentListPanel including
  * sortable headers, skeleton rows, empty state, and per-row cells.
@@ -330,7 +334,24 @@ export interface ContentListTableProps extends WorkspaceListOptions {
   onRefresh?: () => void;
 }
 
-export function ContentListTable({
+export function ContentListTable(props: ContentListTableProps) {
+  if (props.contentTypeId === 'unified_tags' || props.contentTypeId === 'personalities')
+    return <KnowledgeContentListTable {...props} />;
+  return <ContentListTableBody {...props} />;
+}
+function KnowledgeContentListTable(props: ContentListTableProps) {
+  const { isAdmin, isModerator } = useAdminRoles();
+  return isAdmin || isModerator ? (
+    <KnowledgeContentListWithIndex {...props} />
+  ) : (
+    <ContentListTableBody {...props} />
+  );
+}
+function KnowledgeContentListWithIndex(props: ContentListTableProps) {
+  const editorial = useKnowledgeReviewIndex();
+  return <ContentListTableBody {...props} editorial={editorial} showEditorial />;
+}
+function ContentListTableBody({
   contentTypeId,
   config,
   items,
@@ -359,7 +380,17 @@ export function ContentListTable({
   operational,
   onEditRow,
   rowActions,
-}: ContentListTableProps) {
+  editorial,
+  showEditorial = false,
+}: ContentListTableProps & {
+  editorial?: ReturnType<typeof useKnowledgeReviewIndex>;
+  showEditorial?: boolean;
+}) {
+  const editorialByEntity = new Map(
+    (editorial?.data?.items ?? [])
+      .filter((item) => item.entry.entity_type === contentTypeId)
+      .map((item) => [item.entry.entity_id, item]),
+  );
   const open = (item: ListItem) =>
     onEditRow ? onEditRow(item.raw ?? {}) : onEdit(item.contentType, item.id);
   const colCount = (contentTypeId ? 5 : 6) + extraColumns.length;
@@ -369,6 +400,14 @@ export function ContentListTable({
       data-testid="content-data-surface"
       className="overflow-hidden rounded-container bg-card shadow-soft"
     >
+      {showEditorial && editorial?.error && (
+        <p role="alert" className="p-4 text-sm">
+          Editorial statuses are unavailable.{' '}
+          <button className="underline" onClick={() => void editorial?.refetch()}>
+            Retry
+          </button>
+        </p>
+      )}
       <div className="overflow-x-auto">
         <Table variant="admin" aria-label={config?.label?.plural ?? 'All content'}>
           <TableHeader className="bg-card">
@@ -539,6 +578,27 @@ export function ContentListTable({
                           </span>
                         )}
                       </div>
+                      {showEditorial &&
+                        editorialByEntity.has(item.id) &&
+                        (() => {
+                          const review = editorialByEntity.get(item.id)!;
+                          const status = knowledgeReviewState(review);
+                          return (
+                            <Link
+                              to={knowledgeEditorPath(review.entry)}
+                              onClick={(event) => event.stopPropagation()}
+                              className="mt-2 block max-w-prose text-xs underline underline-offset-4"
+                              title={status.detail || undefined}
+                            >
+                              Editorial: {status.label}
+                              {status.detail && (
+                                <span className="mt-1 block truncate text-muted-foreground">
+                                  {status.detail}
+                                </span>
+                              )}
+                            </Link>
+                          );
+                        })()}
                       {item.description && (
                         <span className="mt-1 block max-w-[360px] truncate text-13 leading-relaxed text-muted-foreground">
                           {workspace
