@@ -334,6 +334,11 @@ Deno.serve(async (req) => {
   const dryRun = body.dry_run === true
   const requestedTier: Tier = TIERS.includes(body.tier) ? body.tier : 'p18'
   const onlySlug: string | null = typeof body.slug === 'string' ? body.slug : null
+  // Page within one operator run. Neither a queued nor a refused tag leaves the
+  // `image_url is null` list, so without an offset every batch re-offered the
+  // same head: queued tags were re-mirrored, and a refused tag took a miss per
+  // batch until the third stamped it `data_unavailable` for every tier.
+  const offset = Math.max(Number(body.offset ?? 0) || 0, 0)
 
   if (!dryRun && !logoMirrorConfigured()) {
     return errorResponse(
@@ -356,7 +361,8 @@ Deno.serve(async (req) => {
     .eq('seo_indexable', true)
     .is('image_url', null)
     .order('usage_count', { ascending: false, nullsFirst: false })
-    .limit(batchSize)
+    .order('id', { ascending: true })
+    .range(offset, offset + batchSize - 1)
   if (onlySlug) q = q.eq('slug', onlySlug)
   if (requestedTier === 'p18') q = q.not('wikidata_id', 'is', null)
 
@@ -366,10 +372,27 @@ Deno.serve(async (req) => {
   }
 
   const candidates = (rows ?? []) as TagRow[]
+
+  // A tag with an open proposal is waiting for a human. Searching it again
+  // mirrors a second copy to R2 only for the insert to hit uq_erq_open.
+  const openReview = new Set<string>()
+  if (candidates.length > 0) {
+    const { data: open, error: openErr } = await supabase
+      .from('entity_review_queue')
+      .select('entity_id')
+      .eq('entity_type', 'tag')
+      .eq('field', 'image_url')
+      .eq('status', 'open')
+      .in('entity_id', candidates.map((t) => t.id))
+    if (openErr) return errorResponse(openErr.message, 500, req)
+    for (const o of open ?? []) openReview.add((o as { entity_id: string }).entity_id)
+  }
+
   const eligible = candidates.filter(
     (t) =>
+      !openReview.has(t.id) &&
       (t.enrichment_status as Record<string, { state?: string }> | null)?.tag_image?.state !==
-      'data_unavailable',
+        'data_unavailable',
   )
 
   // Disowned Wikidata identifiers, read once. A QID in here has already been
