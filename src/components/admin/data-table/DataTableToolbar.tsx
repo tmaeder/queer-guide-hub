@@ -131,7 +131,8 @@ export function DataTableToolbar({
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button ref={viewsTrigger} variant="outline" size="sm">
-                <BookmarkCheck size={16} aria-hidden="true" /> Views
+                <BookmarkCheck size={16} aria-hidden="true" />
+                <span className="sr-only sm:not-sr-only">Views</span>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-56 max-w-[calc(100vw-2rem)]">
@@ -184,7 +185,8 @@ export function DataTableToolbar({
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" size="sm">
-                <Settings2 size={16} aria-hidden="true" /> Display
+                <Settings2 size={16} aria-hidden="true" />
+                <span className="sr-only sm:not-sr-only">Display</span>
                 {grouping.length > 0 && <Badge variant="secondary">Grouped</Badge>}
               </Button>
             </DropdownMenuTrigger>
