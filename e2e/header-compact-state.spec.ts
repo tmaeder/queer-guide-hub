@@ -106,6 +106,9 @@ async function enterCompact(page: import('@playwright/test').Page) {
         node &&
         node
           .getAnimations({ subtree: true })
+          // Scroll-driven animations (the nav's edge fade, #5788) run on a
+          // ScrollTimeline and never "finish"; only time-based ones settle.
+          .filter((animation) => animation.timeline === document.timeline)
           .filter((animation) => animation.effect?.getComputedTiming().iterations !== Infinity)
           .every((animation) => !animation.pending && animation.playState !== 'running')
       );

@@ -57,7 +57,13 @@ function overlaps(a: Box, b: Box): boolean {
 }
 
 test.describe('@smoke consent bar clearance', () => {
-  test.use({ viewport: MOBILE });
+  // Signed OUT, asked for rather than assumed: the chromium project attaches
+  // the admin storageState when E2E_ADMIN_* resolve, and `clearCookies()`
+  // leaves the localStorage session in place. Signed-in members get no
+  // floating Contribute button (LayoutShell mounts it for `!user` only, since
+  // #5783 moved their Contribute into the Hub menu), so the FAB case found 0
+  // in CI. The consent bar is a first-visit surface anyway.
+  test.use({ viewport: MOBILE, storageState: { cookies: [], origins: [] } });
 
   test('the consent bar does not cover the playing audio bar', async ({ page, context }) => {
     // A fresh context is the whole point: the bar only ever shows before a
