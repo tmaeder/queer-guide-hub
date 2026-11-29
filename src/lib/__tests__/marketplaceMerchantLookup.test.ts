@@ -46,8 +46,9 @@ describe('marketplace commit resolves merchants, not affiliate partners', () => 
       const { sql } = latestMigrationContaining(decl);
       const body = stripComments(sql);
       const start = body.indexOf(decl);
-      // Each definition ends at its own `$function$;` terminator.
-      const end = body.indexOf('$function$;', start);
+      // PostgreSQL permits omitting the last statement's semicolon.
+      const bodyStart = body.indexOf('$function$', start) + '$function$'.length;
+      const end = body.indexOf('$function$', bodyStart);
       expect(end).toBeGreaterThan(start);
       const fnBody = body.slice(start, end);
 
