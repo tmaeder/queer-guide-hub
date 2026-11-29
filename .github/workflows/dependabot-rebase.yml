@@ -33,9 +33,11 @@ jobs:
             head=$(gh pr view "$n" --json headRefOid --jq .headRefOid)
             behind=$(gh api "repos/$GH_REPO/compare/main...$head" --jq .behind_by)
             if [ "$behind" -gt 0 ]; then
-              # Skip if a rebase was already requested and is still pending.
-              last=$(gh pr view "$n" --json comments --jq '.comments[-1].body // ""')
-              [ "$last" = "@dependabot rebase" ] && { echo "#$n rebase already requested"; exit 0; }
+              # A rebase requested <30 min ago is probably still in flight.
+              recent=$(gh pr view "$n" --json comments --jq '[.comments[]
+                | select(.body == "@dependabot rebase")
+                | select((now - (.createdAt | fromdateiso8601)) < 1800)] | length')
+              [ "$recent" -gt 0 ] && { echo "#$n rebase already requested"; exit 0; }
               gh pr comment "$n" --body "@dependabot rebase"
               echo "requested rebase of #$n ($behind behind)"
               exit 0
