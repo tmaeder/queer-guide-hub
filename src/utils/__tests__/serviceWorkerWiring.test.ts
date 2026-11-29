@@ -41,4 +41,16 @@ describe('service worker wiring', () => {
     expect(blocks.length, '/sw.js header block').toBeGreaterThan(0);
     for (const b of blocks) expect(b).not.toMatch(/immutable/);
   });
+
+  it('sw.js fetches locale files network-first, so new translations reach returning visitors', () => {
+    const src = stripComments(read('public/sw.js'));
+    const start = src.indexOf('/^\\/locales\\/[a-z-]+\\.json$/i.test(url.pathname)');
+    expect(start).toBeGreaterThan(-1);
+    const branch = src.slice(start, src.indexOf('return;', start));
+    // The network fetch comes before any cache read in this branch.
+    expect(branch.indexOf('await fetch(request)')).toBeGreaterThan(-1);
+    expect(branch.indexOf('await fetch(request)')).toBeLessThan(branch.indexOf('caches.match'));
+    // And the cache-first static branch no longer claims locale files.
+    expect(src).not.toMatch(/CACHE_STRATEGIES\.static\.test\(url\.pathname\) \|\| \/\^\\\/locales/);
+  });
 });

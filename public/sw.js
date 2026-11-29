@@ -248,13 +248,43 @@ self.addEventListener('fetch', event => {
     return;
   }
 
+  // Locale files — Network First. Their URLs carry no hash, so cache-first
+  // served the first copy a browser ever saw for good: translations shipped
+  // after that never reached returning visitors (measured 2026-11-29: a
+  // cached de.json with none of the knowledge-page strings, while the server
+  // had them all). The HTTP cache (max-age 300) still spares a fetch per page;
+  // the stored copy is only the offline fallback.
+  if (/^\/locales\/[a-z-]+\.json$/i.test(url.pathname)) {
+    event.respondWith(
+      (async () => {
+        try {
+          const fresh = await fetch(request);
+          if (fresh.status === 200 && isResponseValidForUrl(fresh, url.pathname)) {
+            const cache = await caches.open(STATIC_CACHE);
+            await cache.put(request, fresh.clone()).catch(() => {});
+            return fresh;
+          }
+          const cached = await caches.match(request);
+          return cached || fresh;
+        } catch {
+          const cached = await caches.match(request);
+          if (cached) return cached;
+          const offlineShell = await caches.open(TRIP_SHELL_CACHE);
+          const packed = await offlineShell.match(request, { ignoreVary: true });
+          return packed || new Response('Offline', { status: 503 });
+        }
+      })(),
+    );
+    return;
+  }
+
   // Static assets (JS, CSS, fonts, images) — Cache First, but only cache
   // and serve responses whose Content-Type matches the requested file's
   // extension. This guards against the failure mode where a stale
   // index.html requests a hashed chunk that no longer exists; CF Pages
   // SPA-fallback serves index.html (200 text/html), and a naive cache
   // would store that and serve it forever, blanking the entire app.
-  if (CACHE_STRATEGIES.static.test(url.pathname) || /^\/locales\/[a-z-]+\.json$/i.test(url.pathname)) {
+  if (CACHE_STRATEGIES.static.test(url.pathname)) {
     event.respondWith(
       (async () => {
         let cached = await caches.match(request);
