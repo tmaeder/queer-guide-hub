@@ -3,6 +3,8 @@
 # After each push to main, ask Dependabot to rebase the OLDEST behind PR —
 # one at a time, so N open PRs don't each re-run the full check suite on
 # every merge. Its merge is the next push to main, which advances the queue.
+# "recreate", not "rebase": rebase is refused once anyone has pushed to the
+# branch (e.g. the "Update branch" button); recreate rebuilds it regardless.
 # Dependabot pushes the rebase itself, so required checks do run (a
 # GITHUB_TOKEN push via update-branch would not trigger them).
 # The comment must come from a user with push access: Dependabot answers
@@ -45,12 +47,12 @@ jobs:
               # One Dependabot has already answered (e.g. a refusal) doesn't count.
               recent=$(gh pr view "$n" --json comments --jq '.comments as $c
                 | [$c | to_entries[]
-                   | select(.value.body == "@dependabot rebase")
+                   | select(.value.body == "@dependabot recreate")
                    | select((now - (.value.createdAt | fromdateiso8601)) < 1800)
                    | select([$c[(.key + 1):][] | select(.author.login == "dependabot")] | length == 0)]
                 | length')
               [ "$recent" -gt 0 ] && { echo "#$n rebase already requested"; exit 0; }
-              gh pr comment "$n" --body "@dependabot rebase"
+              gh pr comment "$n" --body "@dependabot recreate"
               echo "requested rebase of #$n ($behind behind)"
               exit 0
             fi
