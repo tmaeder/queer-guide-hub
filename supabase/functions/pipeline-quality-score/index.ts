@@ -1,3 +1,4 @@
+import { parseIngestionCohort } from '../_shared/ingestion-cohort.ts'
 import { getServiceClient, jsonResponse, errorResponse, corsResponse, requireInternalOrAdmin } from '../_shared/supabase-client.ts'
 import { scoreMarketplaceQuality } from '../_shared/marketplace-pipeline-utils.ts'
 import { withErrorReporting } from '../_shared/report-api-error.ts'
@@ -23,6 +24,8 @@ Deno.serve(withErrorReporting('pipeline-quality-score', async (req) => {
 
   try {
     const body = await req.json().catch(() => ({}))
+    let cohort: ReturnType<typeof parseIngestionCohort>
+    try { cohort = parseIngestionCohort(body) } catch { return errorResponse('invalid_ingestion_cohort', 400, req) }
     const entityType = body.entityType as string
     const minScore = body.minScore ?? 40
     const batchSize = body.batch_size || 50
@@ -43,6 +46,8 @@ Deno.serve(withErrorReporting('pipeline-quality-score', async (req) => {
     // Optional scoping (mirrors pipeline-validate / pipeline-deduplicate) so a
     // domain-specific drain (e.g. marketplace) doesn't advance other domains' rows.
     if (entityType) query = query.eq('entity_type', entityType)
+
+    if (cohort) query = query.in('id', cohort.ids).eq('target_table', cohort.targetTable).in('disposition', ['pending', 'approved'])
 
     const { data: items, error } = await query
     if (error) return errorResponse(`Failed to load items: ${error.message}`, 500, req)

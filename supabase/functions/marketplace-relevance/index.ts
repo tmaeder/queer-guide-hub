@@ -1,6 +1,7 @@
+import { parseIngestionCohort } from '../_shared/ingestion-cohort.ts'
 import { getServiceClient, jsonResponse, errorResponse, corsResponse, requireInternalOrAdmin } from '../_shared/supabase-client.ts'
 import { consumeLlmBudget } from '../_shared/llm-budget.ts'
-import { readRelevanceResult, relevanceDisposition, type RelevanceResult } from './decision.ts'
+import { readRelevanceResult, relevanceDisposition, buildLegacyRelevanceUserPrompt, type RelevanceResult } from './decision.ts'
 import { classifyPublicProduct, JEV_RELEVANCE_PILOT_SOURCES } from './jev.ts'
 import { projectPublicSource } from '../_shared/jev-pipeline-judgments.ts'
 import { JevBudgetDeferred, JevBudgetError, JevProviderError } from '../_shared/jev-client.ts'
@@ -36,7 +37,7 @@ async function validateRelevance(item: { title: string; description: string; bra
   // Relevance is a classification task → the cheap 8B is ample and ~9x cheaper
   // per token than the 70B this used to default to (cost control, invoice IN-72568830).
   const model = Deno.env.get('CF_AI_MODEL') || '@cf/meta/llama-3.1-8b-instruct-fast'
-  const userPrompt = `Product: ${item.title}\nBrand: ${item.brand || 'N/A'}\nCategory: ${item.category || 'N/A'}\nTags: ${(item.tags || []).join(', ')}\nDescription: ${(item.description || '').slice(0, 800)}\n\nReturn ONLY minified JSON: {"queer_relevant":boolean,"confidence":0-1,"reasoning":"brief","suggested_tags":["..."],"sensitivity_flags":[{"category":"legal|medical|nsfw","confidence":0-1,"severity":"low|medium|high","indicators":["terms"]}]}`
+  const userPrompt = buildLegacyRelevanceUserPrompt(item)
   const ctrl = new AbortController()
   const timer = setTimeout(() => ctrl.abort(), 45000)
   let data: unknown
@@ -70,6 +71,8 @@ Deno.serve(async (req) => {
   try {
     const body = await req.json().catch(() => null)
     if (!body || typeof body !== 'object' || Array.isArray(body)) return errorResponse('Invalid relevance request', 400, req)
+    let cohort: ReturnType<typeof parseIngestionCohort>
+    try { cohort = parseIngestionCohort(body) } catch { return errorResponse('invalid_ingestion_cohort', 400, req) }
     if (body.dry_run !== undefined && typeof body.dry_run !== 'boolean') return errorResponse('dry_run must be boolean', 400, req)
     const pipelineRunId = body.pipeline_run_id as string | undefined
     const batchSize = Math.min(100, Math.max(1, Math.trunc(Number(body.batch_size)) || 25))
@@ -139,7 +142,8 @@ Deno.serve(async (req) => {
     // the staging table carries source_name, so filter in SQL rather than in the loop.
     // Protection and actionable source filtering happen before LIMIT. The apply
     // RPC repeats the protection check against a decision arriving in flight.
-    const { data: candidates, error } = await supabase.rpc('marketplace_relevance_candidates', {
+    const { data: candidates, error } = await supabase.rpc(cohort ? 'marketplace_relevance_candidates_cohort' : 'marketplace_relevance_candidates', {
+      ...(cohort ? { p_staging_ids: cohort.ids } : {}),
       p_limit: effectiveBatch, p_pipeline_run_id: pipelineRunId ?? null, p_source_names: sourceNames,
       p_jev_only: llmBudget <= 0 && trustSources.length === 0 && jevEnabled, p_newest: !ascending,
     })
@@ -150,6 +154,7 @@ Deno.serve(async (req) => {
     let jevAttempts = 0, jevUsed = 0, evidenceDeferred = 0, jevBudgetDeferred = 0, workerDeferred = 0, examined = 0
     let providerFailure: string | null = null
     const previews: unknown[] = []
+    const legacyPreviews: unknown[] = []
     for (const item of items) {
       if (Date.now() - workerStarted > 100000) { workerDeferred = items.length - examined; break }
       examined++
@@ -239,7 +244,7 @@ Deno.serve(async (req) => {
           review_priority: r.sensitivity_flags.some(f => f.severity === 'high') ? 'high' : r.sensitivity_flags.length > 0 ? 'medium' : 'normal',
           suggested_tags: r.suggested_tags, classified_at: new Date().toISOString(),
         }
-        if (dryRun) continue
+        if (dryRun) { legacyPreviews.push({ staging_id: item.id, judgment: r, decision: disposition }); continue }
         const saved = await supabase.rpc('record_marketplace_relevance', {
           p_staging_id: item.id, p_expected_updated_at: item.updated_at,
           p_classification: classification, p_decision: disposition,
@@ -263,7 +268,7 @@ Deno.serve(async (req) => {
       items_succeeded: handled, items_failed: failed,
       approved, rejected, review, failed, stale, trusted, llm_used: llmUsed, cap_skipped: capSkipped,
       jev_attempts: jevAttempts, jev_used: jevUsed, evidence_deferred: evidenceDeferred, jev_budget_deferred: jevBudgetDeferred, worker_deferred: workerDeferred,
-      ...(dryRun ? { jev_previews: previews } : {}),
+      ...(dryRun ? { jev_previews: previews, legacy_previews: legacyPreviews } : {}),
       ...(providerFailure ? { error: providerFailure } : {}),
       daily_cap: dailyCap, dry_run: dryRun,
     }, providerFailure ? 503 : 200, req)

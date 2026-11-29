@@ -1,3 +1,4 @@
+import { parseIngestionCohort } from '../_shared/ingestion-cohort.ts'
 import { findGayOutOrganizationCandidates } from './gayout-organizations.ts'
 import { requireGayOutCandidateSearch } from './gayout.ts'
 import { getServiceClient, jsonResponse, errorResponse, corsResponse, requireInternalOrAdmin } from '../_shared/supabase-client.ts'
@@ -276,6 +277,8 @@ Deno.serve(withErrorReporting('pipeline-deduplicate', async (req) => {
 
   try {
     const body = await req.json().catch(() => ({}))
+    let cohort: ReturnType<typeof parseIngestionCohort>
+    try { cohort = parseIngestionCohort(body) } catch { return errorResponse('invalid_ingestion_cohort', 400, req) }
     const pipelineRunId = body.pipeline_run_id as string
     const batchSize = body.batch_size || 50
     const dryRun = body.dry_run || false
@@ -300,6 +303,8 @@ Deno.serve(withErrorReporting('pipeline-deduplicate', async (req) => {
     // item.target_table anyway (`const table = item.target_table`) — only the
     // selector was blind.
     if (filterTargetTable) query = query.eq('target_table', filterTargetTable)
+
+    if (cohort) query = query.in('id', cohort.ids).eq('target_table', cohort.targetTable).in('disposition', ['pending', 'approved'])
 
     const { data: items, error } = await query
     if (error) return errorResponse(`load: ${error.message}`, 500, req)

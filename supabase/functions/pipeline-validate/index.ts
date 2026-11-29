@@ -1,3 +1,4 @@
+import { parseIngestionCohort } from '../_shared/ingestion-cohort.ts'
 import { getServiceClient, jsonResponse, errorResponse, corsResponse, requireInternalOrAdmin } from '../_shared/supabase-client.ts'
 import {
   validateVenueNormalized,
@@ -35,6 +36,8 @@ Deno.serve(withErrorReporting('pipeline-validate', async (req) => {
 
   try {
     const body = await req.json().catch(() => ({}))
+    let cohort: ReturnType<typeof parseIngestionCohort>
+    try { cohort = parseIngestionCohort(body) } catch { return errorResponse('invalid_ingestion_cohort', 400, req) }
     const pipelineRunId = body.pipeline_run_id as string | undefined
     const entityType    = body.entityType as string
     const targetTable   = body.targetTable as string | undefined
@@ -82,6 +85,8 @@ Deno.serve(withErrorReporting('pipeline-validate', async (req) => {
     // pipeline-commit already takes this same param — only the two selectors
     // were blind.
     if (targetTable)   query = query.eq('target_table', targetTable)
+
+    if (cohort) query = query.in('id', cohort.ids).eq('target_table', cohort.targetTable).in('disposition', ['pending', 'approved'])
 
     const { data: items, error } = await query
     if (error) return errorResponse(`load: ${error.message}`, 500, req)
