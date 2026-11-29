@@ -104,15 +104,21 @@ test.describe('Zürich late-night mobility', () => {
 
   test('Zürich venue shows nearby shared bikes; a Berlin venue shows none', async ({ page }) => {
     await page.goto(ZURICH_VENUE);
-    const fact = page.locator('dt', { hasText: 'Bikes & e-scooters now' }).locator('..');
+    // Since b9d382b1b the fact sits in the location card as a label span, not a <dt>.
+    // It renders only for a snapshot younger than 20 min, so a red here can mean the
+    // shared_mobility_refresh cron stopped -- check it before touching this spec.
+    const label = (p: typeof page) => p.getByText('Bikes & e-scooters now', { exact: true });
+    const fact = label(page).locator('..');
     await expect(fact).toBeVisible({ timeout: 20_000 });
     await expect(fact).toContainText(/About \d+ within 300 m/);
     await expect(fact).toContainText(/min ago · Shared mobility: sharedmobility\.ch/);
 
     await page.goto(BERLIN_VENUE);
-    // Positive control: the fact grid rendered at all.
-    await expect(page.locator('dt', { hasText: 'Category' })).toBeVisible({ timeout: 20_000 });
-    await expect(page.locator('dt', { hasText: 'Bikes & e-scooters now' })).toHaveCount(0);
+    // Positive control: the location card (where the fact would sit) rendered at all.
+    await expect(
+      page.getByTestId('venue-location-card').getByRole('link', { name: 'Directions' }),
+    ).toBeVisible({ timeout: 20_000 });
+    await expect(label(page)).toHaveCount(0);
   });
 
   test('map overlay reads our snapshot and never calls the upstream feed', async ({ page }) => {

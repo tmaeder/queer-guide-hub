@@ -42,13 +42,11 @@ test.describe('/trips/inbox (signed out)', () => {
     await page.goto('/trips/inbox');
     await page.waitForLoadState('domcontentloaded');
 
-    // Signed-out users get the same TripsSignedOutHero as /trips. We assert
-    // the page rendered something interactive — not a blank or error screen.
+    // Signed-out users get the same hub auth gate as /trips: a "Sign In" LINK
+    // to /auth (the header's "Sign in" is a separate button, so a link match
+    // can only be the gate's CTA). Not a blank or error screen.
     await expect(
-      page
-        .getByRole('button')
-        .filter({ hasText: /sign in|anmelden|connexion|iniciar/i })
-        .first(),
+      page.getByRole('link', { name: /^(sign in|anmelden|connexion|iniciar)/i }).first(),
     ).toBeVisible({ timeout: 15000 });
   });
 

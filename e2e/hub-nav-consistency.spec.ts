@@ -5,8 +5,6 @@ import { test, expect, type Page } from '@playwright/test';
  *  guard that imports the thing it guards passes when both move together.
  *  One flat row of the member's own pages; public discovery lives in Meet. */
 const PILLS = ['Today', 'Plans', 'Saved', 'Friends', 'Feed', 'Progress'] as const;
-/** The mobile sheet has no Today tile (the dock's Hub button links to /hub). */
-const SHEET_PILLS = PILLS.slice(1);
 
 /** Every Hub page. Signed out, each renders the bar above its sign-in gate. */
 const ROUTES: ReadonlyArray<{ path: string; active: string; shell: string }> = [
@@ -112,7 +110,7 @@ test.describe('hub nav', () => {
     await expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
     await trigger.click();
     await expect(page).toHaveURL(/\/going-out$/);
-    await expect(hubNav.getByRole('link')).toHaveText(SHEET_PILLS);
+    await expect(hubNav.getByRole('link')).toHaveText([...PILLS]); // Today included since #5770
     await expect(hubNav.locator('[aria-current]')).toHaveCount(0);
     expect(await sheet.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
     await hubNav.getByRole('link', { name: 'Feed' }).click();

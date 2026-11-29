@@ -201,7 +201,11 @@ test.describe('glossary reader surface', () => {
     await page.goto('/tags/autonomy');
     const about = page.locator('#about');
     await expect(about).toBeVisible({ timeout: 20_000 });
-    await expect(about).toContainText(/decisions about their own|own decisions about their body/i);
+    // Match the subject (decisions about one's own body), not one phrasing: the
+    // prose was rewritten into the second person in November 2026.
+    await expect(about).toContainText(
+      /decisions about (their|your) (own )?body|own decisions about their body/i,
+    );
     await expect(about).not.toContainText(/Autonomy Corporation/i);
     await expect(about).not.toContainText(/software company/i);
   });
