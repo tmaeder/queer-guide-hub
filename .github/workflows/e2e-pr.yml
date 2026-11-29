@@ -246,6 +246,8 @@ jobs:
           psql "$DB_URL" -X -v ON_ERROR_STOP=1 -c "insert into public.user_roles (user_id, role) values ('$uid', 'admin')"
           # Synthetic review/archived fixtures (loopback DB only), then prove the
           # real admin and public RPCs answer before Playwright starts.
+          DB_URL="$DB_URL" node scripts/ci/seed-feedback-board.mjs > /tmp/ci-feedback-fixtures.sql
+          psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f /tmp/ci-feedback-fixtures.sql
           DB_URL="$DB_URL" node scripts/ci/snapshot-fixtures.mjs seed-admin > /tmp/ci-review-fixtures.sql
           psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f /tmp/ci-review-fixtures.sql
           DB_URL="$DB_URL" API_URL="$API_URL" ANON_KEY="$ANON_KEY" \
