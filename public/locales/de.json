@@ -14,7 +14,60 @@
     "sources": "Quellen und Verweise",
     "fullEntry": "Den ganzen Eintrag lesen",
     "moreTerms": "Weitere Begriffe zu diesem Thema",
-    "glossary": "Glossar durchsuchen"
+    "glossary": "Glossar durchsuchen",
+    "interaction": {
+      "dangerous": {
+        "label": "Gefährlich",
+        "meaning": "Ganz vermeiden. Diese Kombinationen können tödlich sein, und ihre Wirkung ist unvorhersehbar."
+      },
+      "unsafe": {
+        "label": "Unsicher",
+        "meaning": "Erhebliches Risiko körperlicher Schäden. Wenn möglich vermeiden."
+      },
+      "caution": {
+        "label": "Vorsicht",
+        "meaning": "Meist nicht körperlich schädlich, kann aber unangenehm oder überstimulierend sein, und das Zusammenwirken ist schwer vorherzusagen."
+      },
+      "unknown": {
+        "label": "Unbekannt",
+        "meaning": "Keine verlässlichen Informationen. Dass keine Warnung vorliegt, heißt nicht, dass es sicher ist."
+      },
+      "low_risk_decrease": {
+        "label": "Geringes Risiko, abgeschwächt",
+        "meaning": "Die Wirkungen heben sich teilweise auf: Die eine Substanz dämpft die andere."
+      },
+      "low_risk_no_synergy": {
+        "label": "Geringes Risiko, keine Synergie",
+        "meaning": "Die Wirkungen addieren sich, ohne Unerwartetes über die Wirkung jeder einzelnen Substanz hinaus."
+      },
+      "low_risk_synergy": {
+        "label": "Geringes Risiko, Synergie",
+        "meaning": "Die beiden verstärken sich gegenseitig. Bei vorsichtigem Konsum geringes Risiko, aber stärker als erwartet."
+      }
+    },
+    "stiRisk": {
+      "high": {
+        "label": "Hohes Risiko",
+        "meaning": "Ein Hauptübertragungsweg dieser Infektion beim Sex ohne Schutz."
+      },
+      "medium": {
+        "label": "Mittleres Risiko",
+        "meaning": "Eine Übertragung auf diesem Weg kommt vor, aber weniger leicht als über die Hauptwege."
+      },
+      "low": {
+        "label": "Geringes Risiko",
+        "meaning": "Eine Übertragung auf diesem Weg ist belegt, aber selten."
+      }
+    },
+    "class": {
+      "depressants": "Dämpfende Substanzen",
+      "stimulants": "Stimulanzien",
+      "empathogens": "Empathogene",
+      "psychedelics": "Psychedelika",
+      "cannabinoids": "Cannabinoide",
+      "dissociatives": "Dissoziativa",
+      "medications": "Medikamente & Sonstiges"
+    }
   },
   "eventTypes": {
     "party": "Party",
@@ -7148,7 +7201,90 @@
     "axisNote": "Die Skala reicht von 0 bis {{n}} Wochen nach dem Risiko.",
     "credit": "Basierend auf",
     "creditVia": "in der Aufbereitung von Kink Responsibly, Darklands.",
-    "creditAlso": "Weitere Übertragungswege aus"
+    "creditAlso": "Weitere Übertragungswege aus",
+    "group": {
+      "anorectal": "Analsex & Analspiele",
+      "oral_touching": "Oral & Berührung",
+      "chems": "Chems",
+      "vaginal": "Vaginalsex"
+    },
+    "practiceDesc": {
+      "anal-penetration": "Ein Penis, Finger oder Toy im Anus",
+      "fisting": "Eine Hand im Anus oder in der Vagina",
+      "rimming": "Mund oder Zunge am Anus",
+      "toy-sharing": "Dasselbe Sextoy benutzen, ohne es zu waschen oder das Kondom zu wechseln",
+      "fellatio": "Mund am Penis",
+      "kissing": "Küssen auf den Mund",
+      "sexual-caress": "Genitalien oder Haut aneinanderreiben, Fingern, Berühren",
+      "syringe-sharing": "Nadeln oder Spritzen teilen, auch beim Slamming",
+      "straw-sharing": "Röhrchen oder Geldscheine zum Sniefen von Drogen teilen",
+      "vaginal-penetration": "Ein Penis, Finger oder Toy in der Vagina",
+      "cunnilingus": "Mund an Vulva oder Vagina",
+      "mutual-masturbation": "Gegenseitig die Genitalien mit der Hand berühren",
+      "scat": "Kontakt mit Kot beim Sex"
+    },
+    "practices": {
+      "scat": "Kontakt mit Kot (Scat)",
+      "fisting": "Fisting",
+      "kissing": "Küssen",
+      "rimming": "Rimming",
+      "fellatio": "Blasen",
+      "cunnilingus": "Lecken",
+      "toy-sharing": "Sextoys teilen",
+      "sexual-caress": "Haut-an-Haut-Kontakt",
+      "straw-sharing": "Sniefröhrchen teilen",
+      "syringe-sharing": "Spritzen teilen (Slamming)",
+      "anal-penetration": "Anale Penetration",
+      "mutual-masturbation": "Gegenseitige Masturbation",
+      "vaginal-penetration": "Vaginale Penetration"
+    },
+    "infections": {
+      "hiv": "HIV",
+      "mpox": "Mpox",
+      "shigella": "Shigellen",
+      "syphilis": "Syphilis",
+      "chlamydia": "Chlamydien",
+      "gonorrhea": "Gonorrhö (Tripper)",
+      "hepatitis-a": "Hepatitis A",
+      "hepatitis-b": "Hepatitis B",
+      "hepatitis-c": "Hepatitis C",
+      "genital-warts": "Feigwarzen",
+      "genital-herpes": "Genitalherpes"
+    },
+    "methods": {
+      "pep": {
+        "label": "PEP",
+        "description": "Notfallbehandlung gegen HIV über einen Monat, begonnen innerhalb von 72 Stunden nach Sex ohne Kondom oder PrEP. Erhältlich in der Notaufnahme eines Krankenhauses oder in einem HIV-Schwerpunktzentrum."
+      },
+      "prep": {
+        "label": "PrEP",
+        "description": "Eine vorbeugend eingenommene Tablette, damit sich eine HIV-Infektion nicht festsetzen kann, wenn Kondome nicht immer möglich sind. Schützt nur vor HIV. Kombiniere sie für den Rest mit Kondomen."
+      },
+      "condom-use": {
+        "label": "Kondome",
+        "description": "Die bekannteste Schutzmethode, wirksam gegen die meisten STIs. Nimm die richtige Größe und ein Gleitmittel auf Wasser- oder Silikonbasis, damit nichts reißt."
+      },
+      "u-equals-u": {
+        "label": "N=N",
+        "description": "Nicht nachweisbar = nicht übertragbar: Wer mit HIV lebt, die Medikamente richtig einnimmt und eine nicht nachweisbare Viruslast hat, überträgt HIV nicht mehr."
+      },
+      "vaccination": {
+        "label": "Impfung",
+        "description": "Langfristiger Schutz vor einigen viralen STIs: Hepatitis A und B, HPV und Mpox. Halte deine Impfungen aktuell und sprich mit deiner Ärztin oder deinem Arzt darüber."
+      },
+      "gloves-hygiene": {
+        "label": "Handschuhe & Händewaschen",
+        "description": "Unverzichtbar beim Fisting und anderen Spielen mit der Hand, um die Übertragung viraler und bakterieller STIs zu verhindern. Hygiene ist ein Zeichen von Respekt vor dem Körper der anderen."
+      },
+      "no-needle-sharing": {
+        "label": "Keine Nadeln teilen",
+        "description": "Unerlässlich beim intravenösen Drogenkonsum (Slamming), um Übertragungen über das Blut zu verhindern. Benutze immer dein eigenes steriles Set."
+      },
+      "testing-treatment": {
+        "label": "Regelmäßig testen & behandeln",
+        "description": "Ein Test ist der einzige Weg zur Gewissheit, da viele Infektionen keine Symptome verursachen. Wenn du dich behandeln lässt, schützt du auch direkt deine Sexpartner*innen."
+      }
+    }
   },
   "interactions": {
     "title": "Wechselwirkungstabelle für Drogen",

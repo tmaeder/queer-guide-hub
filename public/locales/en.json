@@ -14,7 +14,60 @@
     "sources": "Sources and references",
     "fullEntry": "Read the full entry",
     "moreTerms": "More terms in this topic",
-    "glossary": "Browse the glossary"
+    "glossary": "Browse the glossary",
+    "interaction": {
+      "dangerous": {
+        "label": "Dangerous",
+        "meaning": "Avoid entirely. These combinations can kill and their effects are unpredictable."
+      },
+      "unsafe": {
+        "label": "Unsafe",
+        "meaning": "Considerable risk of physical harm. Avoid where possible."
+      },
+      "caution": {
+        "label": "Caution",
+        "meaning": "Not usually physically harmful, but can be unpleasant or overstimulating and the synergy is hard to predict."
+      },
+      "unknown": {
+        "label": "Unknown",
+        "meaning": "No reliable information. Absence of a warning is not evidence of safety."
+      },
+      "low_risk_decrease": {
+        "label": "Low risk, decreased",
+        "meaning": "Effects are subtractive: one blunts the other."
+      },
+      "low_risk_no_synergy": {
+        "label": "Low risk, no synergy",
+        "meaning": "Effects are additive, with nothing unexpected beyond each drug on its own."
+      },
+      "low_risk_synergy": {
+        "label": "Low risk, synergy",
+        "meaning": "The two amplify each other. Low risk taken carefully, but stronger than expected."
+      }
+    },
+    "stiRisk": {
+      "high": {
+        "label": "High risk",
+        "meaning": "A main transmission route for this infection during unprotected sex."
+      },
+      "medium": {
+        "label": "Medium risk",
+        "meaning": "Transmission happens this way, but less efficiently than the main routes."
+      },
+      "low": {
+        "label": "Low risk",
+        "meaning": "Transmission this way is documented but uncommon."
+      }
+    },
+    "class": {
+      "depressants": "Depressants",
+      "stimulants": "Stimulants",
+      "empathogens": "Empathogens",
+      "psychedelics": "Psychedelics",
+      "cannabinoids": "Cannabinoids",
+      "dissociatives": "Dissociatives",
+      "medications": "Medications & other"
+    }
   },
   "breadcrumb": {
     "home": "Home",
@@ -7114,7 +7167,90 @@
     "axisNote": "Scale runs 0 to {{n}} weeks after the risk.",
     "credit": "Based on",
     "creditVia": "as presented by Kink Responsibly, Darklands.",
-    "creditAlso": "Additional routes from"
+    "creditAlso": "Additional routes from",
+    "group": {
+      "anorectal": "Anal sex & play",
+      "oral_touching": "Oral & touching",
+      "chems": "Chems",
+      "vaginal": "Vaginal sex"
+    },
+    "practiceDesc": {
+      "anal-penetration": "A penis, finger or toy inside the anus",
+      "fisting": "A hand inside the anus or vagina",
+      "rimming": "Mouth or tongue on the anus",
+      "toy-sharing": "Using the same sex toy without washing it or changing the condom",
+      "fellatio": "Mouth on a penis",
+      "kissing": "Kissing on the mouth",
+      "sexual-caress": "Genitals or skin rubbing together, fingering, touching",
+      "syringe-sharing": "Sharing needles or syringes, including for slamming",
+      "straw-sharing": "Sharing straws or notes to snort drugs",
+      "vaginal-penetration": "A penis, finger or toy inside the vagina",
+      "cunnilingus": "Mouth on a vulva or vagina",
+      "mutual-masturbation": "Touching each other’s genitals by hand",
+      "scat": "Contact with faeces during sex"
+    },
+    "practices": {
+      "scat": "Faecal contact (scat)",
+      "fisting": "Fisting",
+      "kissing": "Kissing",
+      "rimming": "Rimming",
+      "fellatio": "Fellatio",
+      "cunnilingus": "Cunnilingus",
+      "toy-sharing": "Sharing sex toys",
+      "sexual-caress": "Skin-to-skin contact",
+      "straw-sharing": "Sharing sniffing straws",
+      "syringe-sharing": "Sharing syringes (slamming)",
+      "anal-penetration": "Anal penetration",
+      "mutual-masturbation": "Mutual masturbation",
+      "vaginal-penetration": "Vaginal penetration"
+    },
+    "infections": {
+      "hiv": "HIV",
+      "mpox": "Mpox",
+      "shigella": "Shigella",
+      "syphilis": "Syphilis",
+      "chlamydia": "Chlamydia",
+      "gonorrhea": "Gonorrhea",
+      "hepatitis-a": "Hepatitis A",
+      "hepatitis-b": "Hepatitis B",
+      "hepatitis-c": "Hepatitis C",
+      "genital-warts": "Genital Warts",
+      "genital-herpes": "Genital Herpes"
+    },
+    "methods": {
+      "pep": {
+        "label": "PEP",
+        "description": "Emergency HIV treatment for one month, started within 72 hours after sexual contact without a condom or PrEP. Available via a hospital emergency room or an HIV reference centre."
+      },
+      "prep": {
+        "label": "PrEP",
+        "description": "A pill taken preventively so an HIV infection cannot establish itself, for when condom use is not always possible. Protects only against HIV. Combine it with condoms for the rest."
+      },
+      "condom-use": {
+        "label": "Condom use",
+        "description": "The best-known prevention method, effective against most STIs. Use the right size and a water- or silicone-based lubricant to prevent tearing."
+      },
+      "u-equals-u": {
+        "label": "U=U",
+        "description": "Undetectable = Untransmittable: someone with HIV who takes their medication correctly and keeps their viral load undetectable no longer transmits HIV."
+      },
+      "vaccination": {
+        "label": "Vaccination",
+        "description": "Long-term protection against some viral STIs: hepatitis A and B, HPV and mpox. Keep vaccinations up to date and discuss them with your doctor."
+      },
+      "gloves-hygiene": {
+        "label": "Gloves & hand washing",
+        "description": "Indispensable for fisting and other manual play to prevent transmission of viral and bacterial STIs. Hygiene is a sign of respect for each other's bodies."
+      },
+      "no-needle-sharing": {
+        "label": "No needle sharing",
+        "description": "Essential during injecting drug use (slamming) to prevent blood-borne transmission. Always use your own sterile set."
+      },
+      "testing-treatment": {
+        "label": "Regular testing & treatment",
+        "description": "Testing is the only way to be certain, since many infections cause no symptoms. Treating yourself also directly protects your sexual partners."
+      }
+    }
   },
   "interactions": {
     "title": "Drug interaction chart",

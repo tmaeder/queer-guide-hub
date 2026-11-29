@@ -9,7 +9,7 @@ import {
 } from '@/components/ui/sheet';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { transmissionRiskVisual } from '@/lib/stiRisk';
-import { PRACTICE_DESCRIPTIONS } from '@/lib/stiGuide/practiceLookup';
+import { practiceDescription } from '@/lib/stiGuide/practiceLookup';
 import type { Cell, Practice, Sti } from '@/lib/stiGuideModel';
 
 export interface StiTestingRow {
@@ -41,7 +41,7 @@ export function StiCellPanel({ open, methods, testing, onClose }: Props) {
               <SheetTitle>
                 {open.sti.name} · {open.practice.label}
               </SheetTitle>
-              <SheetDescription>{PRACTICE_DESCRIPTIONS[open.practice.slug]}</SheetDescription>
+              <SheetDescription>{practiceDescription(open.practice.slug)}</SheetDescription>
             </SheetHeader>
             <div className="mt-4 flex flex-col gap-4 text-13 leading-relaxed">
               {cell && v ? (

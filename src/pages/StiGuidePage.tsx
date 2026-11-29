@@ -11,12 +11,13 @@ import { TrackLoader } from '@/components/transit/TrackLoader';
 import { RouteStrip, type RouteStation } from '@/components/transit/RouteStrip';
 import { useActiveStation } from '@/hooks/useActiveStation';
 import { useMeta } from '@/hooks/useMeta';
+import { tr } from '@/lib/knowledgeI18n';
 import { useGeoCountry } from '@/hooks/useGeoCountry';
 import { TestingSitesBand } from '@/components/health/TestingSitesBand';
 import { RiskMark } from '@/components/health/RiskMark';
 import { PracticeLookup } from '@/components/sti/PracticeLookup';
 import { StiCellPanel } from '@/components/sti/StiCellPanel';
-import { GROUP_LABELS, PRACTICE_DESCRIPTIONS } from '@/lib/stiGuide/practiceLookup';
+import { groupLabel, practiceDescription } from '@/lib/stiGuide/practiceLookup';
 import { Clock, FlaskConical, Syringe } from '@/components/icons';
 import { protectionIcon } from '@/lib/stiProtectionIcons';
 import { untypedRpc } from '@/integrations/supabase/untyped';
@@ -121,26 +122,52 @@ interface ProtectionMatrix {
   testing: TestingRow[];
 }
 
+// Names from the RPCs are English; they are translated here, keyed by slug, so
+// the cache is per language.
+const trInfection = <T extends { slug: string; name: string }>(s: T): T => ({
+  ...s,
+  name: tr(`stiGuide.infections.${s.slug}`, s.name),
+});
+
 function useTransmissionMatrix() {
+  const { i18n } = useTranslation();
   return useQuery({
-    queryKey: ['sti-transmission-matrix'],
+    queryKey: ['sti-transmission-matrix', i18n.language],
     staleTime: 60 * 60 * 1000,
     queryFn: async (): Promise<TransmissionMatrix> => {
       const { data, error } = await untypedRpc<TransmissionMatrix>('sti_transmission_matrix');
       if (error) throw new Error(error.message);
-      return data as unknown as TransmissionMatrix;
+      const m = data as unknown as TransmissionMatrix;
+      return {
+        ...m,
+        stis: m.stis.map(trInfection),
+        practices: m.practices.map((p) => ({
+          ...p,
+          label: tr(`stiGuide.practices.${p.slug}`, p.label),
+        })),
+      };
     },
   });
 }
 
 function useProtectionMatrix() {
+  const { i18n } = useTranslation();
   return useQuery({
-    queryKey: ['sti-protection-matrix'],
+    queryKey: ['sti-protection-matrix', i18n.language],
     staleTime: 60 * 60 * 1000,
     queryFn: async (): Promise<ProtectionMatrix> => {
       const { data, error } = await untypedRpc<ProtectionMatrix>('sti_protection_matrix');
       if (error) throw new Error(error.message);
-      return data as unknown as ProtectionMatrix;
+      const m = data as unknown as ProtectionMatrix;
+      return {
+        ...m,
+        stis: m.stis.map(trInfection),
+        methods: m.methods.map((x) => ({
+          ...x,
+          label: tr(`stiGuide.methods.${x.slug}.label`, x.label),
+          description: tr(`stiGuide.methods.${x.slug}.description`, x.description),
+        })),
+      };
     },
   });
 }
@@ -660,7 +687,7 @@ export default function StiGuidePage() {
                           colSpan={g.practices.length}
                           className="rounded-element bg-surface-container-high px-2 py-2 text-left text-2xs font-bold uppercase tracking-label"
                         >
-                          {GROUP_LABELS[g.group] ?? g.group}
+                          {groupLabel(g.group)}
                         </th>
                       ))}
                     </tr>
@@ -674,7 +701,7 @@ export default function StiGuidePage() {
                             key={p.slug}
                             scope="col"
                             className="w-[7.5%] px-1.5 pb-2 pt-4 align-bottom text-2xs font-bold leading-tight"
-                            title={PRACTICE_DESCRIPTIONS[p.slug]}
+                            title={practiceDescription(p.slug)}
                           >
                             {p.label}
                           </th>
@@ -800,7 +827,7 @@ export default function StiGuidePage() {
                               </span>
                               <span className="text-13 font-bold">{r.practice.label}</span>
                               <span className="ml-auto text-3xs uppercase tracking-label text-muted-foreground">
-                                {GROUP_LABELS[r.practice.group] ?? r.practice.group}
+                                {groupLabel(r.practice.group)}
                               </span>
                             </li>
                           ))}

@@ -14,7 +14,60 @@
     "sources": "Fontes e referências",
     "fullEntry": "Ler o verbete completo",
     "moreTerms": "Mais termos neste tema",
-    "glossary": "Ver o glossário"
+    "glossary": "Ver o glossário",
+    "interaction": {
+      "dangerous": {
+        "label": "Perigosa",
+        "meaning": "Evite por completo. Essas combinações podem matar e os efeitos são imprevisíveis."
+      },
+      "unsafe": {
+        "label": "Insegura",
+        "meaning": "Risco considerável de dano físico. Evite sempre que possível."
+      },
+      "caution": {
+        "label": "Cuidado",
+        "meaning": "Em geral não causa dano físico, mas pode ser desagradável ou estimular demais, e a sinergia é difícil de prever."
+      },
+      "unknown": {
+        "label": "Desconhecida",
+        "meaning": "Não há informação confiável. A ausência de alerta não é prova de segurança."
+      },
+      "low_risk_decrease": {
+        "label": "Risco baixo, efeito reduzido",
+        "meaning": "Os efeitos se subtraem: uma substância atenua a outra."
+      },
+      "low_risk_no_synergy": {
+        "label": "Risco baixo, sem sinergia",
+        "meaning": "Os efeitos se somam, sem nada inesperado além do que cada substância faz sozinha."
+      },
+      "low_risk_synergy": {
+        "label": "Risco baixo, com sinergia",
+        "meaning": "As duas se potencializam. Risco baixo se usadas com cuidado, mas o efeito é mais forte do que o esperado."
+      }
+    },
+    "stiRisk": {
+      "high": {
+        "label": "Risco alto",
+        "meaning": "Uma das principais vias de transmissão desta infecção no sexo sem proteção."
+      },
+      "medium": {
+        "label": "Risco médio",
+        "meaning": "A transmissão acontece por esta via, mas com menos eficiência do que pelas vias principais."
+      },
+      "low": {
+        "label": "Risco baixo",
+        "meaning": "A transmissão por esta via está documentada, mas é pouco comum."
+      }
+    },
+    "class": {
+      "depressants": "Depressores",
+      "stimulants": "Estimulantes",
+      "empathogens": "Empatógenos",
+      "psychedelics": "Psicodélicos",
+      "cannabinoids": "Canabinoides",
+      "dissociatives": "Dissociativos",
+      "medications": "Medicamentos e outros"
+    }
   },
   "eventTypes": {
     "party": "Festa",
@@ -7148,7 +7201,90 @@
     "axisNote": "A escala vai de 0 a {{n}} semanas depois do risco.",
     "credit": "Baseado em",
     "creditVia": "conforme apresentado por Kink Responsibly, Darklands.",
-    "creditAlso": "Vias adicionais de"
+    "creditAlso": "Vias adicionais de",
+    "group": {
+      "anorectal": "Sexo e brincadeiras anais",
+      "oral_touching": "Sexo oral e toques",
+      "chems": "Chems",
+      "vaginal": "Sexo vaginal"
+    },
+    "practiceDesc": {
+      "anal-penetration": "Um pênis, dedo ou brinquedo dentro do ânus",
+      "fisting": "Uma mão dentro do ânus ou da vagina",
+      "rimming": "Boca ou língua no ânus",
+      "toy-sharing": "Usar o mesmo brinquedo sexual sem lavar nem trocar a camisinha",
+      "fellatio": "Boca no pênis",
+      "kissing": "Beijo na boca",
+      "sexual-caress": "Esfregar genitais ou pele, dedada, toques",
+      "syringe-sharing": "Compartilhar agulhas ou seringas, inclusive no slamming",
+      "straw-sharing": "Compartilhar canudos ou notas para cheirar drogas",
+      "vaginal-penetration": "Um pênis, dedo ou brinquedo dentro da vagina",
+      "cunnilingus": "Boca na vulva ou na vagina",
+      "mutual-masturbation": "Tocar os genitais um do outro com a mão",
+      "scat": "Contato com fezes durante o sexo"
+    },
+    "practices": {
+      "scat": "Contato com fezes (scat)",
+      "fisting": "Fisting",
+      "kissing": "Beijo",
+      "rimming": "Rimming",
+      "fellatio": "Felação",
+      "cunnilingus": "Cunnilingus",
+      "toy-sharing": "Compartilhar brinquedos sexuais",
+      "sexual-caress": "Contato pele com pele",
+      "straw-sharing": "Compartilhar canudos para cheirar",
+      "syringe-sharing": "Compartilhar seringas (slamming)",
+      "anal-penetration": "Penetração anal",
+      "mutual-masturbation": "Masturbação mútua",
+      "vaginal-penetration": "Penetração vaginal"
+    },
+    "infections": {
+      "hiv": "HIV",
+      "mpox": "Mpox",
+      "shigella": "Shigella",
+      "syphilis": "Sífilis",
+      "chlamydia": "Clamídia",
+      "gonorrhea": "Gonorreia",
+      "hepatitis-a": "Hepatite A",
+      "hepatitis-b": "Hepatite B",
+      "hepatitis-c": "Hepatite C",
+      "genital-warts": "Verrugas genitais",
+      "genital-herpes": "Herpes genital"
+    },
+    "methods": {
+      "pep": {
+        "label": "PEP",
+        "description": "Tratamento de emergência contra o HIV por um mês, iniciado em até 72 horas após uma relação sexual sem camisinha ou PrEP. Disponível no pronto-socorro de um hospital ou em um serviço de referência em HIV."
+      },
+      "prep": {
+        "label": "PrEP",
+        "description": "Um comprimido tomado de forma preventiva para que uma infecção pelo HIV não consiga se estabelecer, para quando nem sempre é possível usar camisinha. Protege só contra o HIV. Combine com camisinha para o resto."
+      },
+      "condom-use": {
+        "label": "Uso de camisinha",
+        "description": "O método de prevenção mais conhecido, eficaz contra a maioria das ISTs. Use o tamanho certo e um lubrificante à base de água ou silicone para evitar que rompa."
+      },
+      "u-equals-u": {
+        "label": "U=U",
+        "description": "Indetectável = Intransmissível: uma pessoa com HIV que toma a medicação corretamente e mantém a carga viral indetectável não transmite mais o HIV."
+      },
+      "vaccination": {
+        "label": "Vacinação",
+        "description": "Proteção de longo prazo contra algumas ISTs virais: hepatites A e B, HPV e mpox. Mantenha as vacinas em dia e converse com seu serviço de saúde."
+      },
+      "gloves-hygiene": {
+        "label": "Luvas e lavagem das mãos",
+        "description": "Indispensáveis no fisting e em outras práticas com as mãos para prevenir a transmissão de ISTs virais e bacterianas. Higiene é uma forma de respeito pelo corpo da outra pessoa."
+      },
+      "no-needle-sharing": {
+        "label": "Não compartilhar agulhas",
+        "description": "Essencial no uso de drogas injetáveis (slamming) para prevenir a transmissão pelo sangue. Use sempre o seu próprio kit estéril."
+      },
+      "testing-treatment": {
+        "label": "Testagem e tratamento regulares",
+        "description": "Testar é a única forma de ter certeza, já que muitas infecções não causam sintomas. Tratar-se também protege diretamente suas parcerias sexuais."
+      }
+    }
   },
   "interactions": {
     "title": "Tabela de interações entre drogas",

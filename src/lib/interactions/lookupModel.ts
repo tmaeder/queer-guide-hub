@@ -2,6 +2,7 @@
  * Pure functions behind the interaction lookup and the grouped chart. No React,
  * no fetching: the page hands in the matrix it already loaded.
  */
+import { tr } from '@/lib/knowledgeI18n';
 import {
   INTERACTION_ORDER,
   type InteractionStatus,
@@ -166,6 +167,6 @@ export function buildChartGroups(
       }
     }
     const kept = rows.filter((row) => row.ratedCount >= opts.minRatings);
-    return { cls, label: CLASS_LABELS[cls], rows: kept };
+    return { cls, label: tr(`knowledge.class.${cls}`, CLASS_LABELS[cls]), rows: kept };
   }).filter((g) => g.rows.length > 0);
 }

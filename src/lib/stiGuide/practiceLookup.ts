@@ -1,3 +1,4 @@
+import { tr } from '@/lib/knowledgeI18n';
 /**
  * "What I do" → what I'm exposed to. Pure functions over the transmission and
  * protection data the STI guide already loads.
@@ -11,6 +12,16 @@ export const GROUP_LABELS: Record<string, string> = {
   chems: 'Chems',
   vaginal: 'Vaginal sex',
 };
+
+/** A group's heading in the reader's language; unknown groups show their key. */
+export const groupLabel = (group: string): string =>
+  GROUP_LABELS[group] ? tr(`stiGuide.group.${group}`, GROUP_LABELS[group]) : group;
+
+/** A practice's plain-language meaning in the reader's language, if there is one. */
+export const practiceDescription = (slug: string): string | undefined =>
+  PRACTICE_DESCRIPTIONS[slug]
+    ? tr(`stiGuide.practiceDesc.${slug}`, PRACTICE_DESCRIPTIONS[slug])
+    : undefined;
 
 /** Plain-language meaning of each practice, for hover/tap on column names. */
 export const PRACTICE_DESCRIPTIONS: Record<string, string> = {

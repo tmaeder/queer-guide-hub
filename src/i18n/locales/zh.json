@@ -14,7 +14,60 @@
     "sources": "来源和参考资料",
     "fullEntry": "阅读完整词条",
     "moreTerms": "本主题的更多术语",
-    "glossary": "浏览词汇表"
+    "glossary": "浏览词汇表",
+    "interaction": {
+      "dangerous": {
+        "label": "危险",
+        "meaning": "完全避免。这些组合可能致命，且效果无法预测。"
+      },
+      "unsafe": {
+        "label": "不安全",
+        "meaning": "有相当大的身体伤害风险。尽可能避免。"
+      },
+      "caution": {
+        "label": "谨慎",
+        "meaning": "通常不会造成身体伤害，但可能令人不适或刺激过度，且协同作用难以预测。"
+      },
+      "unknown": {
+        "label": "未知",
+        "meaning": "没有可靠信息。没有警告并不代表安全。"
+      },
+      "low_risk_decrease": {
+        "label": "低风险，效果减弱",
+        "meaning": "效果相互削减：一种会减弱另一种。"
+      },
+      "low_risk_no_synergy": {
+        "label": "低风险，无协同作用",
+        "meaning": "效果相加，除每种药物单独的作用外，没有意外效应。"
+      },
+      "low_risk_synergy": {
+        "label": "低风险，有协同作用",
+        "meaning": "两者相互增强。谨慎使用时风险较低，但效果比预期更强。"
+      }
+    },
+    "stiRisk": {
+      "high": {
+        "label": "高风险",
+        "meaning": "无保护性行为中该感染的主要传播途径。"
+      },
+      "medium": {
+        "label": "中等风险",
+        "meaning": "会通过这种方式传播，但效率低于主要途径。"
+      },
+      "low": {
+        "label": "低风险",
+        "meaning": "有通过这种方式传播的记录，但并不常见。"
+      }
+    },
+    "class": {
+      "depressants": "抑制剂",
+      "stimulants": "兴奋剂",
+      "empathogens": "共情剂",
+      "psychedelics": "致幻剂",
+      "cannabinoids": "大麻素类",
+      "dissociatives": "解离剂",
+      "medications": "药物及其他"
+    }
   },
   "eventTypes": {
     "party": "派对",
@@ -7148,7 +7201,90 @@
     "axisNote": "刻度为发生风险后 0 至 {{n}} 周。",
     "credit": "依据",
     "creditVia": "由 Kink Responsibly、Darklands 整理呈现。",
-    "creditAlso": "其他传播途径来自"
+    "creditAlso": "其他传播途径来自",
+    "group": {
+      "anorectal": "肛交与肛门玩法",
+      "oral_touching": "口交与抚摸",
+      "chems": "Chems（助兴药物）",
+      "vaginal": "阴道性交"
+    },
+    "practiceDesc": {
+      "anal-penetration": "阴茎、手指或性玩具进入肛门",
+      "fisting": "整只手进入肛门或阴道",
+      "rimming": "用嘴或舌头接触肛门",
+      "toy-sharing": "共用同一个性玩具，中间不清洗或不更换安全套",
+      "fellatio": "用嘴接触阴茎",
+      "kissing": "嘴对嘴接吻",
+      "sexual-caress": "生殖器或皮肤相互摩擦、指交、抚摸",
+      "syringe-sharing": "共用针头或注射器，包括用于 slamming（注射用药）",
+      "straw-sharing": "共用吸管或纸币鼻吸药物",
+      "vaginal-penetration": "阴茎、手指或性玩具进入阴道",
+      "cunnilingus": "用嘴接触外阴或阴道",
+      "mutual-masturbation": "用手互相抚摸对方的生殖器",
+      "scat": "性行为中接触粪便"
+    },
+    "practices": {
+      "scat": "接触粪便（scat）",
+      "fisting": "拳交",
+      "kissing": "接吻",
+      "rimming": "舔肛",
+      "fellatio": "口交（阴茎）",
+      "cunnilingus": "口交（外阴）",
+      "toy-sharing": "共用性玩具",
+      "sexual-caress": "肌肤接触",
+      "straw-sharing": "共用鼻吸管",
+      "syringe-sharing": "共用注射器（slamming）",
+      "anal-penetration": "肛交插入",
+      "mutual-masturbation": "互相自慰",
+      "vaginal-penetration": "阴道插入"
+    },
+    "infections": {
+      "hiv": "艾滋病病毒（HIV）",
+      "mpox": "猴痘（mpox）",
+      "shigella": "志贺菌病",
+      "syphilis": "梅毒",
+      "chlamydia": "衣原体感染",
+      "gonorrhea": "淋病",
+      "hepatitis-a": "甲型肝炎",
+      "hepatitis-b": "乙型肝炎",
+      "hepatitis-c": "丙型肝炎",
+      "genital-warts": "尖锐湿疣",
+      "genital-herpes": "生殖器疱疹"
+    },
+    "methods": {
+      "pep": {
+        "label": "PEP",
+        "description": "为期一个月的 HIV 紧急治疗，须在无安全套或未使用 PrEP 的性接触后 72 小时内开始。可在医院急诊科或 HIV 定点诊疗中心获得。"
+      },
+      "prep": {
+        "label": "PrEP",
+        "description": "预防性服用的药片，使 HIV 感染无法建立，适用于无法始终使用安全套的情况。仅预防 HIV。其他感染请配合使用安全套。"
+      },
+      "condom-use": {
+        "label": "使用安全套",
+        "description": "最广为人知的预防方法，对大多数性传播感染有效。请使用合适的尺寸，并配合水基或硅基润滑剂，防止破裂。"
+      },
+      "u-equals-u": {
+        "label": "U=U",
+        "description": "检测不到 = 不具传染性：正确服药并保持病毒载量检测不到的 HIV 感染者不会再传播 HIV。"
+      },
+      "vaccination": {
+        "label": "疫苗接种",
+        "description": "长期预防部分病毒性性传播感染：甲型和乙型肝炎、HPV 和猴痘。请及时更新疫苗接种，并与医生讨论。"
+      },
+      "gloves-hygiene": {
+        "label": "手套与洗手",
+        "description": "拳交及其他手部玩法中必不可少，可防止病毒性和细菌性性传播感染的传播。注意卫生是对彼此身体的尊重。"
+      },
+      "no-needle-sharing": {
+        "label": "不共用针具",
+        "description": "注射用药（slamming）时至关重要，可防止经血液传播。始终使用自己的无菌注射用具。"
+      },
+      "testing-treatment": {
+        "label": "定期检测与治疗",
+        "description": "检测是唯一能确定的方法，因为许多感染没有症状。接受治疗也能直接保护你的性伴侣。"
+      }
+    }
   },
   "interactions": {
     "title": "药物相互作用表",
