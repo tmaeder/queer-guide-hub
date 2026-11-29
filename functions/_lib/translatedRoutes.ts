@@ -129,6 +129,37 @@ export interface TranslatedHead {
   alternates: string[];
 }
 
+function alternateLinks(basePath: string, locales: readonly string[]): string[] {
+  return [
+    ...locales.map(
+      (l) => `<link rel="alternate" hreflang="${l}" href="${localizedUrl(l, basePath)}">`,
+    ),
+    `<link rel="alternate" hreflang="x-default" href="${localizedUrl(DEFAULT_LOCALE, basePath)}">`,
+  ];
+}
+
+/**
+ * Head overrides for a detail page whose row carries translations in
+ * `translatedLocales`. English plus those locales are each their own page; a
+ * locale the row lacks keeps the English canonical, since it is a duplicate.
+ */
+export function translatedDetailHead(
+  basePath: string,
+  locale: string | null | undefined,
+  translatedLocales: readonly string[] | undefined,
+): TranslatedHead | null {
+  const available = SUPPORTED_LOCALES.filter(
+    (l) => l === DEFAULT_LOCALE || (translatedLocales ?? []).includes(l),
+  );
+  if (available.length < 2) return null;
+  const lang = locale ?? DEFAULT_LOCALE;
+  if (!(available as readonly string[]).includes(lang)) return null;
+  return {
+    canonical: localizedUrl(lang, basePath),
+    alternates: alternateLinks(basePath, available),
+  };
+}
+
 /** Head overrides for a translated route, or null when the route is not one. */
 export function translatedRouteHead(
   basePath: string,
@@ -137,11 +168,9 @@ export function translatedRouteHead(
   const route = TRANSLATED_ROUTES[basePath];
   if (!route) return null;
   const lang = (locale ?? DEFAULT_LOCALE) as Locale;
-  const alternates = [
-    ...SUPPORTED_LOCALES.map(
-      (l) => `<link rel="alternate" hreflang="${l}" href="${localizedUrl(l, basePath)}">`,
-    ),
-    `<link rel="alternate" hreflang="x-default" href="${localizedUrl(DEFAULT_LOCALE, basePath)}">`,
-  ];
-  return { canonical: localizedUrl(lang, basePath), meta: route[lang], alternates };
+  return {
+    canonical: localizedUrl(lang, basePath),
+    meta: route[lang],
+    alternates: alternateLinks(basePath, SUPPORTED_LOCALES),
+  };
 }

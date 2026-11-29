@@ -1398,7 +1398,7 @@
       "pronouns": "Scegli i tuoi pronomi",
       "country": "Opzionale",
       "language": "Scegli la lingua",
-      "passwordMin8": "At least 8 characters"
+      "passwordMin8": "Almeno 8 caratteri"
     },
     "errors": {
       "emailRequired": "L'email è obbligatoria",
@@ -1452,8 +1452,8 @@
         "profile": "Profilo",
         "interests": "Interessi"
       },
-      "blurb": "Free, takes a minute.",
-      "haveAccountQ": "Already have an account? Sign in",
+      "blurb": "Gratuito, richiede un minuto.",
+      "haveAccountQ": "Hai già un account? Accedi",
       "passwordTitle": "Scegli una password",
       "confirmTitle": "Un’ultima cosa",
       "passwordBlurb": "Almeno 8 caratteri. Più lunga, più sicura.",
@@ -1511,34 +1511,34 @@
       "resendIn": "Reinvia tra {{seconds}}s",
       "resent": "Email di verifica inviata. Controlla la posta in arrivo.",
       "backToLogin": "Torna all'accesso",
-      "continue": "Continue to Queer Guide",
+      "continue": "Continua su Queer Guide",
       "banner": "Verify your email to unlock contributions and messaging.",
-      "bannerSent": "Verification email sent. Check your inbox.",
+      "bannerSent": "Email di verifica inviata. Controlla la posta in arrivo.",
       "resendShort": "Resend",
-      "gateTitle": "Verify your email first",
-      "gateDescription": "Confirm your email to contribute or message other members."
+      "gateTitle": "Verifica prima la tua email",
+      "gateDescription": "Conferma la tua email per contribuire o scrivere ad altri membri."
     },
     "required": {
-      "title": "Sign in required",
-      "description": "Please sign in to continue."
+      "title": "Accesso richiesto",
+      "description": "Accedi per continuare."
     },
     "reset": {
-      "title": "[IT] Set a new password",
-      "blurb": "[IT] Choose a new password for your account.",
-      "newPassword": "[IT] New password",
-      "confirmPassword": "[IT] Confirm new password",
-      "submit": "[IT] Update password",
-      "success": "[IT] Password updated.",
-      "expiredTitle": "[IT] This reset link has expired",
-      "expiredBody": "[IT] Reset links work once and only in the browser that requested them. Request a new one to continue.",
-      "requestNew": "[IT] Request a new link",
+      "title": "Imposta una nuova password",
+      "blurb": "Scegli una nuova password per il tuo account.",
+      "newPassword": "Nuova password",
+      "confirmPassword": "Conferma la nuova password",
+      "submit": "Aggiorna password",
+      "success": "Password aggiornata.",
+      "expiredTitle": "Questo link di reimpostazione è scaduto",
+      "expiredBody": "I link di reimpostazione funzionano una sola volta e solo nel browser che li ha richiesti. Richiedine uno nuovo per continuare.",
+      "requestNew": "Richiedi un nuovo link",
       "errors": {
-        "mismatch": "[IT] Both passwords must match."
+        "mismatch": "Le due password devono coincidere."
       }
     },
     "profileSetup": {
-      "usernameBlurb": "[IT] We picked one for you. Change it if you like, or change it again later.",
-      "avatarBlurb": "[IT] Pick an avatar. Nothing here is public yet."
+      "usernameBlurb": "Ne abbiamo scelto uno per te. Cambialo se vuoi, ora o più avanti.",
+      "avatarBlurb": "Scegli un avatar. Qui non c’è ancora nulla di pubblico."
     }
   },
   "onboarding": {
@@ -2130,40 +2130,40 @@
     "hidden_hint": "Pagina nascosta. Clicca ovunque per rivederla.",
     "hero_label": "Consigliato ora",
     "expect_title": "Cosa succede quando chiami",
-    "expect_short": "What to expect",
-    "expect_1": "You'll hear a short greeting. You don't have to give your name.",
-    "expect_2": "You can hang up at any time. You can call back as often as you need.",
-    "expect_3": "Free hotlines in DE/AT/CH don't appear on itemized phone bills.",
+    "expect_short": "Cosa aspettarsi",
+    "expect_1": "Sentirai un breve saluto. Non devi dire il tuo nome.",
+    "expect_2": "Puoi riagganciare in qualsiasi momento. Puoi richiamare tutte le volte che ti serve.",
+    "expect_3": "In Germania, Austria e Svizzera le linee gratuite non compaiono nelle bollette dettagliate.",
     "expect_4": "If you can't speak, ask for text or chat — most hotlines offer it.",
     "self_help_trigger": "Non te la senti di parlare?",
     "self_help_title": "Steady yourself",
-    "self_help_desc": "Short techniques you can use while you wait, or instead of a call if you're not ready.",
+    "self_help_desc": "Brevi tecniche da usare mentre aspetti, o al posto di una chiamata se non te la senti.",
     "breathing_title": "4-7-8 breathing",
-    "breathing_1": "Breathe in through your nose for 4 seconds.",
-    "breathing_2": "Hold your breath for 7 seconds.",
-    "breathing_3": "Breathe out through your mouth for 8 seconds.",
-    "breathing_4": "Repeat 4 times.",
+    "breathing_1": "Inspira dal naso per 4 secondi.",
+    "breathing_2": "Trattieni il respiro per 7 secondi.",
+    "breathing_3": "Espira dalla bocca per 8 secondi.",
+    "breathing_4": "Ripeti 4 volte.",
     "grounding_title": "5-4-3-2-1 grounding",
-    "grounding_intro": "Name, out loud or in your head:",
-    "grounding_5": "5 things you can see",
-    "grounding_4": "4 things you can touch",
-    "grounding_3": "3 things you can hear",
-    "grounding_2": "2 things you can smell",
-    "grounding_1": "1 thing you can taste",
+    "grounding_intro": "Nomina, ad alta voce o mentalmente:",
+    "grounding_5": "5 cose che puoi vedere",
+    "grounding_4": "4 cose che puoi toccare",
+    "grounding_3": "3 cose che puoi sentire",
+    "grounding_2": "2 cose che puoi annusare",
+    "grounding_1": "1 cosa che puoi assaporare",
     "safety_plan_title": "Safety plan",
     "safety_plan_desc": "A short written plan you can pull up when things get bad — your warning signs, coping steps, people to call, and reasons to live.",
-    "safety_plan_link": "Open template (Stanley-Brown)",
+    "safety_plan_link": "Apri il modello (Stanley-Brown)",
     "report": "Segnala",
-    "report_aria": "Report a problem with this hotline",
-    "report_title": "Report this hotline",
-    "report_desc": "Thanks for helping keep this list accurate. Reports are reviewed by our team.",
+    "report_aria": "Segnala un problema con questa linea",
+    "report_title": "Segnala questa linea",
+    "report_desc": "Grazie per aiutarci a tenere questo elenco accurato. Il nostro team esamina ogni segnalazione.",
     "report_reason": "Reason",
     "report_detail": "Details (optional)",
     "report_submit": "Submit report",
-    "report_thanks": "Thank you. We'll review it.",
+    "report_thanks": "Grazie. Lo esamineremo.",
     "filter_intersection": "Population",
     "filter_intersection_all": "All",
-    "badge_reports_police": "May report to police",
+    "badge_reports_police": "Può segnalare alla polizia",
     "operator": "Operated by",
     "verified_on": "Verified",
     "affiliation": {
@@ -2185,13 +2185,13 @@
       "sex-work": "Sex workers",
       "hiv": "HIV+",
       "elders": "Elders",
-      "deaf": "Deaf / HoH"
+      "deaf": "Sordi / ipoudenti"
     },
     "report_options": {
-      "disconnected": "Number disconnected / no answer",
+      "disconnected": "Numero non attivo / nessuna risposta",
       "wrong_number": "Wrong number",
-      "closed": "Service has shut down",
-      "unsafe": "Unsafe / harmful experience",
+      "closed": "Il servizio ha chiuso",
+      "unsafe": "Esperienza non sicura o dannosa",
       "other": "Other"
     },
     "browse_support_orgs": "Vedi tutte le organizzazioni",
@@ -4958,7 +4958,7 @@
   },
   "safety": {
     "gated": {
-      "privacy": "[IT] An account is free and private: your profile is never shown to other visitors unless you choose, and we never share what you view.",
+      "privacy": "Un account è gratuito e privato: il tuo profilo non viene mai mostrato agli altri visitatori se non lo scegli tu, e non condividiamo mai ciò che guardi.",
       "perkFree": "Gratuito",
       "perkPrivate": "Profilo privato",
       "perkNeverShared": "Ciò che guardi non viene mai condiviso"

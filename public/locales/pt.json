@@ -1398,7 +1398,7 @@
       "pronouns": "Selecione seus pronomes",
       "country": "Opcional",
       "language": "Selecione o idioma",
-      "passwordMin8": "At least 8 characters"
+      "passwordMin8": "Pelo menos 8 caracteres"
     },
     "errors": {
       "emailRequired": "O e-mail é obrigatório",
@@ -1452,8 +1452,8 @@
         "profile": "Perfil",
         "interests": "Interesses"
       },
-      "blurb": "Free, takes a minute.",
-      "haveAccountQ": "Already have an account? Sign in",
+      "blurb": "Grátis, demora um minuto.",
+      "haveAccountQ": "Já tem uma conta? Entrar",
       "passwordTitle": "Escolhe uma palavra-passe",
       "confirmTitle": "Só mais uma coisa",
       "passwordBlurb": "Pelo menos 8 caracteres. Mais longa é mais segura.",
@@ -1511,34 +1511,34 @@
       "resendIn": "Reenviar em {{seconds}}s",
       "resent": "E-mail de verificação enviado. Confira sua caixa de entrada.",
       "backToLogin": "Voltar para login",
-      "continue": "Continue to Queer Guide",
+      "continue": "Continuar para o Queer Guide",
       "banner": "Verify your email to unlock contributions and messaging.",
-      "bannerSent": "Verification email sent. Check your inbox.",
+      "bannerSent": "E-mail de verificação enviado. Confira sua caixa de entrada.",
       "resendShort": "Resend",
-      "gateTitle": "Verify your email first",
-      "gateDescription": "Confirm your email to contribute or message other members."
+      "gateTitle": "Verifique seu e-mail primeiro",
+      "gateDescription": "Confirme seu e-mail para contribuir ou enviar mensagens a outros membros."
     },
     "required": {
-      "title": "Sign in required",
-      "description": "Please sign in to continue."
+      "title": "É preciso entrar",
+      "description": "Entre para continuar."
     },
     "reset": {
-      "title": "[PT] Set a new password",
-      "blurb": "[PT] Choose a new password for your account.",
-      "newPassword": "[PT] New password",
-      "confirmPassword": "[PT] Confirm new password",
-      "submit": "[PT] Update password",
-      "success": "[PT] Password updated.",
-      "expiredTitle": "[PT] This reset link has expired",
-      "expiredBody": "[PT] Reset links work once and only in the browser that requested them. Request a new one to continue.",
-      "requestNew": "[PT] Request a new link",
+      "title": "Defina uma nova senha",
+      "blurb": "Escolha uma nova senha para sua conta.",
+      "newPassword": "Nova senha",
+      "confirmPassword": "Confirmar nova senha",
+      "submit": "Atualizar senha",
+      "success": "Senha atualizada.",
+      "expiredTitle": "Este link de redefinição expirou",
+      "expiredBody": "Links de redefinição funcionam uma única vez e só no navegador que os solicitou. Peça um novo para continuar.",
+      "requestNew": "Pedir um novo link",
       "errors": {
-        "mismatch": "[PT] Both passwords must match."
+        "mismatch": "As duas senhas precisam ser iguais."
       }
     },
     "profileSetup": {
-      "usernameBlurb": "[PT] We picked one for you. Change it if you like, or change it again later.",
-      "avatarBlurb": "[PT] Pick an avatar. Nothing here is public yet."
+      "usernameBlurb": "Escolhemos um para você. Mude se quiser, agora ou depois.",
+      "avatarBlurb": "Escolha um avatar. Nada aqui é público ainda."
     }
   },
   "onboarding": {
@@ -2130,40 +2130,40 @@
     "hidden_hint": "Página oculta. Clica em qualquer sítio para a mostrar.",
     "hero_label": "Recomendado agora",
     "expect_title": "O que acontece quando ligas",
-    "expect_short": "What to expect",
-    "expect_1": "You'll hear a short greeting. You don't have to give your name.",
-    "expect_2": "You can hang up at any time. You can call back as often as you need.",
-    "expect_3": "Free hotlines in DE/AT/CH don't appear on itemized phone bills.",
+    "expect_short": "O que esperar",
+    "expect_1": "Você vai ouvir uma saudação curta. Não precisa dizer seu nome.",
+    "expect_2": "Você pode desligar quando quiser. Pode ligar de novo quantas vezes precisar.",
+    "expect_3": "Na Alemanha, Áustria e Suíça, as linhas gratuitas não aparecem na conta telefônica detalhada.",
     "expect_4": "If you can't speak, ask for text or chat — most hotlines offer it.",
     "self_help_trigger": "Ainda não consegues falar?",
     "self_help_title": "Steady yourself",
-    "self_help_desc": "Short techniques you can use while you wait, or instead of a call if you're not ready.",
+    "self_help_desc": "Técnicas curtas para usar enquanto espera, ou no lugar de uma ligação se você ainda não quiser ligar.",
     "breathing_title": "4-7-8 breathing",
-    "breathing_1": "Breathe in through your nose for 4 seconds.",
-    "breathing_2": "Hold your breath for 7 seconds.",
-    "breathing_3": "Breathe out through your mouth for 8 seconds.",
-    "breathing_4": "Repeat 4 times.",
+    "breathing_1": "Inspire pelo nariz por 4 segundos.",
+    "breathing_2": "Prenda a respiração por 7 segundos.",
+    "breathing_3": "Expire pela boca por 8 segundos.",
+    "breathing_4": "Repita 4 vezes.",
     "grounding_title": "5-4-3-2-1 grounding",
-    "grounding_intro": "Name, out loud or in your head:",
-    "grounding_5": "5 things you can see",
-    "grounding_4": "4 things you can touch",
-    "grounding_3": "3 things you can hear",
-    "grounding_2": "2 things you can smell",
-    "grounding_1": "1 thing you can taste",
+    "grounding_intro": "Diga, em voz alta ou mentalmente:",
+    "grounding_5": "5 coisas que você pode ver",
+    "grounding_4": "4 coisas que você pode tocar",
+    "grounding_3": "3 coisas que você pode ouvir",
+    "grounding_2": "2 coisas que você pode cheirar",
+    "grounding_1": "1 coisa que você pode saborear",
     "safety_plan_title": "Safety plan",
     "safety_plan_desc": "A short written plan you can pull up when things get bad — your warning signs, coping steps, people to call, and reasons to live.",
-    "safety_plan_link": "Open template (Stanley-Brown)",
+    "safety_plan_link": "Abrir modelo (Stanley-Brown)",
     "report": "Reportar",
-    "report_aria": "Report a problem with this hotline",
-    "report_title": "Report this hotline",
-    "report_desc": "Thanks for helping keep this list accurate. Reports are reviewed by our team.",
+    "report_aria": "Informar um problema com esta linha",
+    "report_title": "Informar sobre esta linha",
+    "report_desc": "Obrigado por ajudar a manter esta lista correta. Nossa equipe analisa cada aviso.",
     "report_reason": "Reason",
     "report_detail": "Details (optional)",
     "report_submit": "Submit report",
-    "report_thanks": "Thank you. We'll review it.",
+    "report_thanks": "Obrigado. Vamos analisar.",
     "filter_intersection": "Population",
     "filter_intersection_all": "All",
-    "badge_reports_police": "May report to police",
+    "badge_reports_police": "Pode acionar a polícia",
     "operator": "Operated by",
     "verified_on": "Verified",
     "affiliation": {
@@ -2185,13 +2185,13 @@
       "sex-work": "Sex workers",
       "hiv": "HIV+",
       "elders": "Elders",
-      "deaf": "Deaf / HoH"
+      "deaf": "Surdez / deficiência auditiva"
     },
     "report_options": {
-      "disconnected": "Number disconnected / no answer",
+      "disconnected": "Número fora de serviço / ninguém atende",
       "wrong_number": "Wrong number",
-      "closed": "Service has shut down",
-      "unsafe": "Unsafe / harmful experience",
+      "closed": "O serviço foi encerrado",
+      "unsafe": "Experiência insegura ou prejudicial",
       "other": "Other"
     },
     "browse_support_orgs": "Ver todas as organizações",
@@ -4958,7 +4958,7 @@
   },
   "safety": {
     "gated": {
-      "privacy": "[PT] An account is free and private: your profile is never shown to other visitors unless you choose, and we never share what you view.",
+      "privacy": "Uma conta é gratuita e privada: seu perfil nunca é mostrado a outros visitantes, a menos que você escolha, e nunca compartilhamos o que você vê.",
       "perkFree": "Grátis",
       "perkPrivate": "Perfil privado",
       "perkNeverShared": "O que você vê nunca é compartilhado"

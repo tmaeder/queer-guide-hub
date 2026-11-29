@@ -1567,7 +1567,7 @@
       "pronouns": "Pronomen wählen",
       "country": "Optional",
       "language": "Sprache wählen",
-      "passwordMin8": "At least 8 characters"
+      "passwordMin8": "Mindestens 8 Zeichen"
     },
     "errors": {
       "emailRequired": "E-Mail ist erforderlich",
@@ -1621,8 +1621,8 @@
         "profile": "Profil",
         "interests": "Interessen"
       },
-      "blurb": "Free, takes a minute.",
-      "haveAccountQ": "Already have an account? Sign in",
+      "blurb": "Kostenlos, dauert eine Minute.",
+      "haveAccountQ": "Schon ein Konto? Anmelden",
       "passwordTitle": "Passwort wählen",
       "confirmTitle": "Noch eine Sache",
       "passwordBlurb": "Mindestens 8 Zeichen. Länger ist sicherer.",
@@ -1680,34 +1680,34 @@
       "resendIn": "Erneut senden in {{seconds}}s",
       "resent": "Bestätigungsmail gesendet. Prüfe deinen Posteingang.",
       "backToLogin": "Zurück zur Anmeldung",
-      "continue": "Continue to Queer Guide",
+      "continue": "Weiter zu Queer Guide",
       "banner": "Verify your email to unlock contributions and messaging.",
-      "bannerSent": "Verification email sent. Check your inbox.",
+      "bannerSent": "Bestätigungs-E-Mail gesendet. Sieh in deinem Posteingang nach.",
       "resendShort": "Resend",
-      "gateTitle": "Verify your email first",
-      "gateDescription": "Confirm your email to contribute or message other members."
+      "gateTitle": "Bestätige zuerst deine E-Mail-Adresse",
+      "gateDescription": "Bestätige deine E-Mail-Adresse, um Inhalte beizutragen oder anderen Mitgliedern zu schreiben."
     },
     "required": {
-      "title": "Sign in required",
-      "description": "Please sign in to continue."
+      "title": "Anmeldung erforderlich",
+      "description": "Bitte melde dich an, um fortzufahren."
     },
     "reset": {
-      "title": "[DE] Set a new password",
-      "blurb": "[DE] Choose a new password for your account.",
-      "newPassword": "[DE] New password",
-      "confirmPassword": "[DE] Confirm new password",
-      "submit": "[DE] Update password",
-      "success": "[DE] Password updated.",
-      "expiredTitle": "[DE] This reset link has expired",
-      "expiredBody": "[DE] Reset links work once and only in the browser that requested them. Request a new one to continue.",
-      "requestNew": "[DE] Request a new link",
+      "title": "Neues Passwort festlegen",
+      "blurb": "Wähle ein neues Passwort für dein Konto.",
+      "newPassword": "Neues Passwort",
+      "confirmPassword": "Neues Passwort bestätigen",
+      "submit": "Passwort aktualisieren",
+      "success": "Passwort aktualisiert.",
+      "expiredTitle": "Dieser Link zum Zurücksetzen ist abgelaufen",
+      "expiredBody": "Links zum Zurücksetzen funktionieren nur einmal und nur in dem Browser, in dem sie angefordert wurden. Fordere einen neuen an, um fortzufahren.",
+      "requestNew": "Neuen Link anfordern",
       "errors": {
-        "mismatch": "[DE] Both passwords must match."
+        "mismatch": "Beide Passwörter müssen übereinstimmen."
       }
     },
     "profileSetup": {
-      "usernameBlurb": "[DE] We picked one for you. Change it if you like, or change it again later.",
-      "avatarBlurb": "[DE] Pick an avatar. Nothing here is public yet."
+      "usernameBlurb": "Wir haben einen für dich ausgesucht. Ändere ihn, wenn du magst, auch später noch.",
+      "avatarBlurb": "Wähle einen Avatar. Hier ist noch nichts öffentlich."
     }
   },
   "onboarding": {
@@ -4958,7 +4958,7 @@
   },
   "safety": {
     "gated": {
-      "privacy": "[DE] An account is free and private: your profile is never shown to other visitors unless you choose, and we never share what you view.",
+      "privacy": "Ein Konto ist kostenlos und privat: Dein Profil wird anderen Besucher*innen nur gezeigt, wenn du es willst, und wir geben nie weiter, was du dir ansiehst.",
       "perkFree": "Kostenlos",
       "perkPrivate": "Privates Profil",
       "perkNeverShared": "Was du ansiehst, wird nie geteilt"

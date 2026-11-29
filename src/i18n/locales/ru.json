@@ -1430,7 +1430,7 @@
       "pronouns": "Выберите местоимения",
       "country": "Необязательно",
       "language": "Выберите язык",
-      "passwordMin8": "At least 8 characters"
+      "passwordMin8": "Не менее 8 символов"
     },
     "errors": {
       "emailRequired": "Укажите email",
@@ -1484,8 +1484,8 @@
         "profile": "Профиль",
         "interests": "Интересы"
       },
-      "blurb": "Free, takes a minute.",
-      "haveAccountQ": "Already have an account? Sign in",
+      "blurb": "Бесплатно, займёт минуту.",
+      "haveAccountQ": "Уже есть аккаунт? Войти",
       "passwordTitle": "Придумайте пароль",
       "confirmTitle": "Последний шаг",
       "passwordBlurb": "Не меньше 8 символов. Чем длиннее, тем надёжнее.",
@@ -1543,34 +1543,34 @@
       "resendIn": "Повторная отправка через {{seconds}} с",
       "resent": "Письмо отправлено. Проверьте входящие.",
       "backToLogin": "Назад ко входу",
-      "continue": "Continue to Queer Guide",
+      "continue": "Перейти в Queer Guide",
       "banner": "Verify your email to unlock contributions and messaging.",
-      "bannerSent": "Verification email sent. Check your inbox.",
+      "bannerSent": "Письмо для подтверждения отправлено. Проверьте почту.",
       "resendShort": "Resend",
-      "gateTitle": "Verify your email first",
-      "gateDescription": "Confirm your email to contribute or message other members."
+      "gateTitle": "Сначала подтвердите email",
+      "gateDescription": "Подтвердите email, чтобы публиковать материалы или писать другим участникам."
     },
     "required": {
-      "title": "Sign in required",
-      "description": "Please sign in to continue."
+      "title": "Требуется вход",
+      "description": "Войдите, чтобы продолжить."
     },
     "reset": {
-      "title": "[RU] Set a new password",
-      "blurb": "[RU] Choose a new password for your account.",
-      "newPassword": "[RU] New password",
-      "confirmPassword": "[RU] Confirm new password",
-      "submit": "[RU] Update password",
-      "success": "[RU] Password updated.",
-      "expiredTitle": "[RU] This reset link has expired",
-      "expiredBody": "[RU] Reset links work once and only in the browser that requested them. Request a new one to continue.",
-      "requestNew": "[RU] Request a new link",
+      "title": "Задайте новый пароль",
+      "blurb": "Выберите новый пароль для аккаунта.",
+      "newPassword": "Новый пароль",
+      "confirmPassword": "Повторите новый пароль",
+      "submit": "Обновить пароль",
+      "success": "Пароль обновлён.",
+      "expiredTitle": "Срок действия ссылки истёк",
+      "expiredBody": "Ссылка для сброса работает один раз и только в том браузере, где её запросили. Запросите новую, чтобы продолжить.",
+      "requestNew": "Запросить новую ссылку",
       "errors": {
-        "mismatch": "[RU] Both passwords must match."
+        "mismatch": "Пароли должны совпадать."
       }
     },
     "profileSetup": {
-      "usernameBlurb": "[RU] We picked one for you. Change it if you like, or change it again later.",
-      "avatarBlurb": "[RU] Pick an avatar. Nothing here is public yet."
+      "usernameBlurb": "Мы подобрали его за вас. Можно изменить сейчас или позже.",
+      "avatarBlurb": "Выберите аватар. Здесь пока ничего не публикуется."
     }
   },
   "onboarding": {
@@ -2162,40 +2162,40 @@
     "hidden_hint": "Страница скрыта. Нажмите в любом месте, чтобы показать её.",
     "hero_label": "Рекомендуем сейчас",
     "expect_title": "Что происходит, когда вы звоните",
-    "expect_short": "What to expect",
-    "expect_1": "You'll hear a short greeting. You don't have to give your name.",
-    "expect_2": "You can hang up at any time. You can call back as often as you need.",
-    "expect_3": "Free hotlines in DE/AT/CH don't appear on itemized phone bills.",
+    "expect_short": "Чего ожидать",
+    "expect_1": "Вы услышите короткое приветствие. Называть своё имя не нужно.",
+    "expect_2": "Можно положить трубку в любой момент и перезвонить столько раз, сколько нужно.",
+    "expect_3": "В Германии, Австрии и Швейцарии бесплатные линии не отображаются в детализации счёта.",
     "expect_4": "If you can't speak, ask for text or chat — most hotlines offer it.",
     "self_help_trigger": "Пока не готовы говорить?",
     "self_help_title": "Steady yourself",
-    "self_help_desc": "Short techniques you can use while you wait, or instead of a call if you're not ready.",
+    "self_help_desc": "Короткие техники, которыми можно воспользоваться, пока ждёте, или вместо звонка, если вы не готовы.",
     "breathing_title": "4-7-8 breathing",
-    "breathing_1": "Breathe in through your nose for 4 seconds.",
-    "breathing_2": "Hold your breath for 7 seconds.",
-    "breathing_3": "Breathe out through your mouth for 8 seconds.",
-    "breathing_4": "Repeat 4 times.",
+    "breathing_1": "Вдохните носом на 4 секунды.",
+    "breathing_2": "Задержите дыхание на 7 секунд.",
+    "breathing_3": "Выдохните ртом за 8 секунд.",
+    "breathing_4": "Повторите 4 раза.",
     "grounding_title": "5-4-3-2-1 grounding",
-    "grounding_intro": "Name, out loud or in your head:",
-    "grounding_5": "5 things you can see",
-    "grounding_4": "4 things you can touch",
-    "grounding_3": "3 things you can hear",
-    "grounding_2": "2 things you can smell",
-    "grounding_1": "1 thing you can taste",
+    "grounding_intro": "Назовите вслух или про себя:",
+    "grounding_5": "5 предметов, которые вы видите",
+    "grounding_4": "4 предмета, которых можно коснуться",
+    "grounding_3": "3 звука, которые вы слышите",
+    "grounding_2": "2 запаха, которые вы чувствуете",
+    "grounding_1": "1 вкус, который вы чувствуете",
     "safety_plan_title": "Safety plan",
     "safety_plan_desc": "A short written plan you can pull up when things get bad — your warning signs, coping steps, people to call, and reasons to live.",
-    "safety_plan_link": "Open template (Stanley-Brown)",
+    "safety_plan_link": "Открыть шаблон (Stanley-Brown)",
     "report": "Сообщить",
-    "report_aria": "Report a problem with this hotline",
-    "report_title": "Report this hotline",
-    "report_desc": "Thanks for helping keep this list accurate. Reports are reviewed by our team.",
+    "report_aria": "Сообщить о проблеме с этой линией",
+    "report_title": "Сообщить об этой линии",
+    "report_desc": "Спасибо, что помогаете поддерживать список точным. Наша команда проверяет каждое сообщение.",
     "report_reason": "Reason",
     "report_detail": "Details (optional)",
     "report_submit": "Submit report",
-    "report_thanks": "Thank you. We'll review it.",
+    "report_thanks": "Спасибо. Мы проверим.",
     "filter_intersection": "Population",
     "filter_intersection_all": "All",
-    "badge_reports_police": "May report to police",
+    "badge_reports_police": "Может сообщить в полицию",
     "operator": "Operated by",
     "verified_on": "Verified",
     "affiliation": {
@@ -2217,13 +2217,13 @@
       "sex-work": "Sex workers",
       "hiv": "HIV+",
       "elders": "Elders",
-      "deaf": "Deaf / HoH"
+      "deaf": "Глухие и слабослышащие"
     },
     "report_options": {
-      "disconnected": "Number disconnected / no answer",
+      "disconnected": "Номер не обслуживается / нет ответа",
       "wrong_number": "Wrong number",
-      "closed": "Service has shut down",
-      "unsafe": "Unsafe / harmful experience",
+      "closed": "Служба закрылась",
+      "unsafe": "Небезопасный или вредный опыт",
       "other": "Other"
     },
     "browse_support_orgs": "Все организации поддержки",
@@ -4996,7 +4996,7 @@
   },
   "safety": {
     "gated": {
-      "privacy": "[RU] An account is free and private: your profile is never shown to other visitors unless you choose, and we never share what you view.",
+      "privacy": "Аккаунт бесплатный и приватный: ваш профиль не показывается другим посетителям, пока вы сами этого не захотите, и мы никогда не передаём, что вы просматриваете.",
       "perkFree": "Бесплатно",
       "perkPrivate": "Закрытый профиль",
       "perkNeverShared": "То, что вы просматриваете, никогда не передаётся"
