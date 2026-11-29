@@ -56,20 +56,22 @@ export function UserStatsCards() {
           </Button>
         </div>
       )}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-4">
         {cards.map((card) => (
           <Card key={card.key}>
-            <CardHeader>
+            <CardHeader className="p-4 pb-2 md:p-6">
               <div className="flex items-center justify-between">
-                <CardTitle>{card.label}</CardTitle>
+                <CardTitle className="text-13 md:text-base">{card.label}</CardTitle>
                 <card.icon style={{ height: 16, width: 16, color: card.color }} />
               </div>
             </CardHeader>
-            <CardContent>
+            <CardContent className="px-4 pb-4 md:px-6 md:pb-6">
               {isLoading ? (
                 <Skeleton className="w-16 h-9" />
               ) : (
-                <p className="text-3xl font-bold">{data?.[card.key]?.toLocaleString() ?? '—'}</p>
+                <p className="text-2xl font-bold md:text-3xl">
+                  {data?.[card.key]?.toLocaleString() ?? '—'}
+                </p>
               )}
             </CardContent>
           </Card>
