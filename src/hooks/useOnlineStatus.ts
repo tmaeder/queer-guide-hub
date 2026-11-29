@@ -1,4 +1,27 @@
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
+
+const listeners = new Set<() => void>();
+
+function notify() {
+  for (const listener of [...listeners]) listener();
+}
+
+function subscribe(onChange: () => void) {
+  const listener = () => onChange();
+  listeners.add(listener);
+  if (listeners.size === 1) {
+    window.addEventListener('online', notify);
+    window.addEventListener('offline', notify);
+  }
+  return () => {
+    if (!listeners.delete(listener) || listeners.size !== 0) return;
+    window.removeEventListener('online', notify);
+    window.removeEventListener('offline', notify);
+  };
+}
+
+const getSnapshot = () => (typeof navigator === 'undefined' ? true : navigator.onLine);
+const getServerSnapshot = () => true;
 
 /**
  * Tracks the browser's online/offline state. Mirrors `navigator.onLine`
@@ -6,20 +29,5 @@ import { useEffect, useState } from 'react';
  * a banner when we're serving cached data.
  */
 export function useOnlineStatus(): boolean {
-  const [online, setOnline] = useState<boolean>(() =>
-    typeof navigator === 'undefined' ? true : navigator.onLine,
-  );
-
-  useEffect(() => {
-    const on = () => setOnline(true);
-    const off = () => setOnline(false);
-    window.addEventListener('online', on);
-    window.addEventListener('offline', off);
-    return () => {
-      window.removeEventListener('online', on);
-      window.removeEventListener('offline', off);
-    };
-  }, []);
-
-  return online;
+  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }
