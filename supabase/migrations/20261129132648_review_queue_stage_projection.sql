@@ -1,17 +1,3 @@
--- RECOVERED FROM PROD BY scripts/recover-migration-drift.mjs.
---
--- Applied to prod as version 20261129132648 with no repo file — the signature of
--- MCP `apply_migration`, which stamps a version and commits nothing. An applied
--- version with no file fails migration-versions on every PR in the repo and
--- makes `db push` refuse to run.
---
--- Reconstructed from `schema_migrations.statements`, which holds the PARSED
--- statements: trailing semicolons are stripped (re-added here) and any original
--- comment header is NOT recorded, so the reasoning that accompanied this
--- migration is lost. Verified by md5 against a server-computed digest.
---
--- Never re-run: `db push` matches on version and skips an applied one. The file
--- exists so history is complete and a rebuild from zero works.
 SET LOCAL lock_timeout='15s';
 SET LOCAL search_path=public,pg_temp;
 CREATE OR REPLACE VIEW public.admin_review_case_worklist WITH(security_invoker=true) AS
@@ -49,5 +35,3 @@ SELECT c.id,
   WHERE c.active AND (c.review_queue_type IS DISTINCT FROM 'staging'::text OR (EXISTS ( SELECT 1
            FROM triage_src_staging s
           WHERE s.id = c.review_staging_id)));
-
-;

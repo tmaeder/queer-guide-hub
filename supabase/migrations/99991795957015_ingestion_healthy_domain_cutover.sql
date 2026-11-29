@@ -1,17 +1,3 @@
--- RECOVERED FROM PROD BY scripts/recover-migration-drift.mjs.
---
--- Applied to prod as version 99991795957015 with no repo file — the signature of
--- MCP `apply_migration`, which stamps a version and commits nothing. An applied
--- version with no file fails migration-versions on every PR in the repo and
--- makes `db push` refuse to run.
---
--- Reconstructed from `schema_migrations.statements`, which holds the PARSED
--- statements: trailing semicolons are stripped (re-added here) and any original
--- comment header is NOT recorded, so the reasoning that accompanied this
--- migration is lost. Verified by md5 against a server-computed digest.
---
--- Never re-run: `db push` matches on version and skips an applied one. The file
--- exists so history is complete and a rebuild from zero works.
 -- Evidence-gated expansion. Event canaries exposed a pre-existing geographic
 -- resolver conflict, so events retain the guarded original hourly schedules.
 UPDATE public.admin_automations SET enabled=false,lifecycle_state='paused',updated_at=now()
@@ -56,4 +42,3 @@ WHERE s.target_table='marketplace_listings' AND s.disposition='committed'
  AND l.lgbti_relevance_score IS NULL AND NOT api_private.ingestion_run_is_live(s.pipeline_run_id)
 ORDER BY s.created_at,s.id LIMIT 500 ON CONFLICT DO NOTHING;
 SELECT public.dispatch_ingestion_domain_queue();
-;

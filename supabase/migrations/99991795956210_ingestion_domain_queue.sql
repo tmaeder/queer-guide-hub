@@ -1,17 +1,3 @@
--- RECOVERED FROM PROD BY scripts/recover-migration-drift.mjs.
---
--- Applied to prod as version 99991795956210 with no repo file — the signature of
--- MCP `apply_migration`, which stamps a version and commits nothing. An applied
--- version with no file fails migration-versions on every PR in the repo and
--- makes `db push` refuse to run.
---
--- Reconstructed from `schema_migrations.statements`, which holds the PARSED
--- statements: trailing semicolons are stripped (re-added here) and any original
--- comment header is NOT recorded, so the reasoning that accompanied this
--- migration is lost. Verified by md5 against a server-computed digest.
---
--- Never re-run: `db push` matches on version and skips an applied one. The file
--- exists so history is complete and a rebuild from zero works.
 -- Durable bounded cohorts for the five remaining staging domains. Parent flags
 -- remain off until their live canaries are observed. No source fetcher is retired.
 CREATE TABLE api_private.ingestion_domain_controls (
@@ -288,4 +274,3 @@ INSERT INTO public.admin_automations(slug,name,description,managed_by,enabled,tr
 VALUES('ingestion_queue_reconcile','Recover orphaned ingestion rows','Bounded recovery of unfinished rows after their DAG has ended; held rows remain held.',
  'system',true,'{"type":"schedule"}','[]',jsonb_build_object('type','cron','jobname','ingestion_queue_reconcile','command','select public.reconcile_ingestion_domain_queue(500);'),'13,43 * * * *','active') ON CONFLICT(slug) DO NOTHING;
 SELECT public.sync_automations_to_cron(true);
-;

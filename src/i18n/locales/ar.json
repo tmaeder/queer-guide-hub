@@ -123,7 +123,10 @@
       "methamphetamine": "ميثامفيتامين",
       "dextromethorphan": "ديكستروميثورفان",
       "synthetic-cannabinoids": "القنبينات الاصطناعية"
-    }
+    },
+    "translatedFrom": "مترجم من {{source}} · عرض الأصل",
+    "translatedShowOriginal": "مترجم · عرض الأصل",
+    "showTranslation": "عرض الترجمة"
   },
   "eventTypes": {
     "party": "حفلة",

@@ -16,6 +16,54 @@ begin
   review_confidence is distinct from (item->>'confidence_score')::numeric or
   review_staging_id is distinct from case when item->>'queue_type'='staging' then (item->>'id')::uuid end
  ) then raise exception 'Generated read keys differ from case payload'; end if;
+ if exists(select 1 from public.admin_review_research_jobs
+  where review_decision_ready is distinct from ((outcome->>'decision_ready')='true'))
+ or exists(select 1 from public.admin_review_automation_jobs
+  where review_block_reason is distinct from outcome->>'reason') then
+  raise exception 'Generated research flags differ from evidence payloads';
+ end if;
+ if exists(
+  with expected as materialized (select id,work_stage from (SELECT c.id,
+    c.case_key,
+    c.family,
+    c.stage,
+    c.required_role,
+    c.item,
+    c.members,
+    c.fingerprint,
+    c.active,
+    c.created_at,
+    c.updated_at,
+    COALESCE(a.status, j.status) AS research_status,
+    COALESCE(a.attempts, j.attempts) AS attempts,
+    COALESCE(a.updated_at, j.last_attempt_at) AS last_attempt_at,
+    COALESCE(a.next_attempt_at, j.next_attempt_at) AS next_attempt_at,
+    COALESCE(a.outcome, j.outcome) AS outcome,
+        CASE
+            WHEN c.stage = 'ready'::text AND a.status = 'blocked'::text AND ((a.outcome ->> 'reason'::text) = ANY (ARRAY['visual_evidence_requires_human_review'::text, 'mandatory_human_publication_review'::text, 'protected_review'::text])) THEN 'ready'::text
+            WHEN a.status = 'blocked'::text THEN 'blocked'::text
+            WHEN a.status = ANY (ARRAY['queued'::text, 'running'::text, 'retry'::text]) THEN 'research'::text
+            WHEN c.stage = 'ready'::text OR j.fingerprint = c.fingerprint AND (j.outcome ->> 'decision_ready'::text) = 'true'::text THEN 'ready'::text
+            WHEN j.fingerprint = c.fingerprint AND j.status = 'blocked'::text THEN 'blocked'::text
+            ELSE 'research'::text
+        END AS work_stage,
+    c.source_keys,
+    c.review_member_count AS member_count,
+    c.review_risk AS read_risk,
+    c.review_confidence AS read_confidence
+   FROM admin_review_cases c
+     LEFT JOIN admin_review_research_jobs j ON j.case_id = c.id
+     LEFT JOIN admin_review_automation_jobs a ON a.case_id = c.id AND a.fingerprint = c.fingerprint AND a.policy_version = 'jev-review-v1'::text
+  WHERE c.active AND (c.review_queue_type IS DISTINCT FROM 'staging'::text OR (EXISTS ( SELECT 1
+           FROM triage_src_staging s
+          WHERE s.id = c.review_staging_id)))) original),
+  actual as materialized (select id,work_stage from public.admin_review_case_worklist)
+  select 1 from (
+   (select * from expected except all select * from actual)
+   union all
+   (select * from actual except all select * from expected)
+  ) mismatches
+ ) then raise exception 'Live eligibility or stage classification changed'; end if;
  foreach v_role in array array['admin','moderator','editor'] loop
   perform set_config('request.jwt.claims',jsonb_build_object('role','authenticated','user_role',v_role)::text,true);
   for cfg in select * from (values ('ready','priority',1,null::text[],null::text),('ready','age',2,null,null),('ready','confidence',1,null,null),('research','priority',1,null,null),('blocked','priority',1,null,null),('ready','priority',1,array['staging'],null),('ready','priority',1,null,'Cartier'),('ready','priority',1,array['missing-source'],null)) c(scope,sort,page,queues,search) loop

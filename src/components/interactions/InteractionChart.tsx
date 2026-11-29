@@ -10,6 +10,7 @@ import {
   type Substance,
 } from '@/lib/interactions/lookupModel';
 import { cn } from '@/lib/utils';
+import { useMedicalText } from '@/hooks/useMedicalText';
 import { standaloneWarning } from '@/lib/interactions/standaloneWarnings';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { StandaloneWarningNote } from './StandaloneWarningNote';
@@ -40,6 +41,7 @@ export function InteractionChart({
   onSelect,
 }: Props) {
   const { t } = useTranslation();
+  const translateNote = useMedicalText();
   const [hover, setHover] = useState<{ r: string; c: string } | null>(null);
   const columns = groups.flatMap((g) => g.rows.map((row) => row.substance));
 
@@ -170,6 +172,10 @@ export function InteractionChart({
                       selected={selectedKey === pairKey(row.substance.id, col.id)}
                       onEnter={() => setHover({ r: row.substance.id, c: col.id })}
                       onSelect={() => onSelect(row.substance, col)}
+                      note={(() => {
+                        const n = byPair.get(pairKey(row.substance.id, col.id))?.note;
+                        return translateNote(n) ?? n;
+                      })()}
                     />
                   ))}
                 </tr>
@@ -190,7 +196,10 @@ function Cell({
   selected,
   onEnter,
   onSelect,
+  note,
 }: {
+  /** The rating note in the reader's language (or English). */
+  note: string | null | undefined;
   row: Substance;
   col: Substance;
   rating: Rating | undefined;
@@ -232,7 +241,7 @@ function Cell({
         // status stays readable under the pointer.
         filter: highlighted ? 'brightness(0.94)' : undefined,
       }}
-      title={[`${row.name} + ${col.name}: ${v.label}`, rating.note, sourceLabel(rating.source)]
+      title={[`${row.name} + ${col.name}: ${v.label}`, note, sourceLabel(rating.source)]
         .filter(Boolean)
         .join('\n')}
       onPointerEnter={onEnter}
@@ -241,7 +250,7 @@ function Cell({
       <Icon className="mx-auto h-4 w-4" aria-hidden="true" />
       <span className="sr-only">
         {row.name}, {col.name}: {v.label}
-        {rating.note ? `. ${rating.note}` : ''}
+        {note ? `. ${note}` : ''}
       </span>
     </td>
   );

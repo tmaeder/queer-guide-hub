@@ -42,35 +42,84 @@ async function fetchHtml(
   maxBytes: number,
   timeoutMs: number,
   raw = false,
+  allowedHosts?: string[],
 ): Promise<{ html: string; finalUrl: string }> {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort('timeout'), timeoutMs);
   try {
-    const res = await fetch(u.toString(), {
-      signal: ctrl.signal,
-      redirect: 'follow',
-      headers: {
-        'user-agent': UA,
-        accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-        'accept-language': 'en;q=0.9,de;q=0.8',
-        ...(raw && u.hostname === 'r.jina.ai' ? { 'X-Return-Format': 'html' } : {}),
-      },
-    });
-    if (!res.ok) throw new Error(`upstream ${res.status}`);
-    const ct = res.headers.get('content-type') ?? '';
-    if (!/text\/html|application\/xhtml|application\/(?:xml|rss\+xml|atom\+xml)|text\/plain/i.test(ct)) {
-      throw new Error(`unsupported content-type: ${ct}`);
+    let current = u;
+    for (let hop = 0; hop < 4; hop++) {
+      assertAllowedHost(current, allowedHosts);
+      const res = await fetch(current.toString(), {
+        signal: ctrl.signal,
+        redirect: allowedHosts ? 'manual' : 'follow',
+        headers: {
+          'user-agent': UA,
+          accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+          'accept-language': 'en;q=0.9,de;q=0.8',
+          ...(raw && u.hostname === 'r.jina.ai' ? { 'X-Return-Format': 'html' } : {}),
+        },
+      });
+      if (res.status >= 300 && res.status < 400) {
+        const location = res.headers.get('location');
+        await res.body?.cancel();
+        if (!location) throw new Error('redirect has no destination');
+        current = assertPublicHttpUrl(new URL(location, current).href);
+        continue;
+      }
+      if (!res.ok) throw new Error(`upstream ${res.status}`);
+      const ct = res.headers.get('content-type') ?? '';
+      if (
+        !/text\/html|application\/xhtml|application\/(?:xml|rss\+xml|atom\+xml)|text\/plain/i.test(
+          ct,
+        )
+      ) {
+        throw new Error(`unsupported content-type: ${ct}`);
+      }
+      // Re-validate the post-redirect host against the SSRF guard.
+      const finalUrl = res.url || current.toString();
+      assertPublicHttpUrl(finalUrl);
+      assertAllowedHost(new URL(finalUrl), allowedHosts);
+      const reader = res.body?.getReader();
+      if (!reader) throw new Error('empty source response');
+      const chunks: Uint8Array[] = [];
+      let bytes = 0;
+      try {
+        for (;;) {
+          const part = await reader.read();
+          if (part.done) break;
+          bytes += part.value.byteLength;
+          if (bytes > maxBytes) throw new Error(`html too large: ${bytes}`);
+          chunks.push(part.value);
+        }
+      } finally {
+        await reader.cancel().catch(() => undefined);
+      }
+      const buf = new Uint8Array(bytes);
+      let offset = 0;
+      for (const chunk of chunks) {
+        buf.set(chunk, offset);
+        offset += chunk.byteLength;
+      }
+      // Honour the declared charset — Latin-1 pages (queer.de) otherwise become U+FFFD.
+      return { html: decodeBytes(new Uint8Array(buf), ct).text, finalUrl };
     }
-    // Re-validate the post-redirect host against the SSRF guard.
-    const finalUrl = res.url || u.toString();
-    assertPublicHttpUrl(finalUrl);
-    const buf = await res.arrayBuffer();
-    if (buf.byteLength > maxBytes) throw new Error(`html too large: ${buf.byteLength}`);
-    // Honour the declared charset — Latin-1 pages (queer.de) otherwise become U+FFFD.
-    return { html: decodeBytes(new Uint8Array(buf), ct).text, finalUrl };
+    throw new Error('too many source redirects');
   } finally {
     clearTimeout(t);
   }
+}
+
+function assertAllowedHost(url: URL, allowedHosts?: string[]) {
+  if (
+    allowedHosts &&
+    (url.protocol !== 'https:' ||
+      url.username ||
+      url.password ||
+      url.port ||
+      !allowedHosts.includes(url.hostname))
+  )
+    throw new UnsafeUrlError('source host is outside the reviewed boundary');
 }
 
 export default {
@@ -89,7 +138,13 @@ export default {
       return json({ error: 'unauthorized' }, 401);
     }
 
-    let body: { url?: string; render?: boolean; crawl?: boolean; raw?: boolean };
+    let body: {
+      url?: string;
+      render?: boolean;
+      crawl?: boolean;
+      raw?: boolean;
+      allowedHosts?: string[];
+    };
     try {
       body = await req.json();
     } catch {
@@ -102,6 +157,15 @@ export default {
     let target: URL;
     try {
       target = assertPublicHttpUrl(body.url);
+      if (
+        body.allowedHosts !== undefined &&
+        (!Array.isArray(body.allowedHosts) ||
+          !body.allowedHosts.length ||
+          body.allowedHosts.length > 100 ||
+          body.allowedHosts.some((host) => typeof host !== 'string' || !/^[a-z0-9.-]+$/.test(host)))
+      )
+        return json({ error: 'invalid reviewed host list' }, 400);
+      assertAllowedHost(target, body.allowedHosts);
     } catch (e) {
       if (e instanceof UnsafeUrlError) return json({ error: e.message }, 400);
       throw e;
@@ -119,14 +183,16 @@ export default {
 
     try {
       const { html, finalUrl } = wantRender
-        ? await renderHtml(env.BROWSER!, target.toString())
-        : await fetchHtml(target, maxBytes, timeoutMs, body.raw === true);
+        ? await renderHtml(env.BROWSER!, target.toString(), body.allowedHosts)
+        : await fetchHtml(target, maxBytes, timeoutMs, body.raw === true, body.allowedHosts);
       // Re-validate the post-redirect/navigation host against the SSRF guard.
       assertPublicHttpUrl(finalUrl);
+      assertAllowedHost(new URL(finalUrl), body.allowedHosts);
       // Internal feed consumers need the original XML, including publication
       // dates and enclosures. Converting it to markdown destroys that contract.
       if (body.raw === true) {
-        if (new TextEncoder().encode(html).byteLength > maxBytes) throw new Error('raw document exceeds byte budget');
+        if (new TextEncoder().encode(html).byteLength > maxBytes)
+          throw new Error('raw document exceeds byte budget');
         return json({ url: body.url, finalUrl, rawHtml: html, method });
       }
       const result = cleanHtml(html, finalUrl, { crawl: body.crawl === true });
