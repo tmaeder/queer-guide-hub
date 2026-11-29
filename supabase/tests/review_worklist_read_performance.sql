@@ -4,6 +4,30 @@
 begin isolation level repeatable read;
 set local statement_timeout='110s';
 set local plan_cache_mode=force_custom_plan;
+-- Synthetic inputs only: index prefilter must preserve literal substring matching.
+do $search_literals$
+declare members jsonb := jsonb_build_array(
+ jsonb_build_object('title',E'A_%\\B','subtitle','MÜNCHEN'),
+ jsonb_build_object('title','alpha','subtitle','omega'),
+ jsonb_build_object('title','Cartier','subtitle',null));
+ cfg record; exact_match boolean; indexed_match boolean; pattern text;
+begin
+ for cfg in select * from (values
+  (E'a_%\\b',true),('münchen',true),('ha om',true),
+  (E'_%\\',true),(E'omega\ncartier',false),
+  ('not-present',false),('cartier',true),('A_%',true)
+ ) cases(term,expected) loop
+  select exists(select 1 from jsonb_array_elements(members) m
+   where strpos(lower(coalesce(m->>'title','')||' '||coalesce(m->>'subtitle','')),lower(cfg.term))>0)
+   into exact_match;
+  pattern:='%'||replace(replace(replace(lower(cfg.term),E'\\',E'\\\\'),'%',E'\\%'),'_',E'\\_')||'%';
+  indexed_match:=api_private.review_member_search_text(members) like pattern escape E'\\';
+  if exact_match is distinct from cfg.expected
+   or (indexed_match and exact_match) is distinct from cfg.expected then
+   raise exception 'Indexed search literal mismatch: %',cfg.term;
+  end if;
+ end loop;
+end $search_literals$;
 do $test$
 declare
  v_role text; cfg record; v_before jsonb; v_after jsonb; v_checked integer:=0;
@@ -66,7 +90,18 @@ begin
  ) then raise exception 'Live eligibility or stage classification changed'; end if;
  foreach v_role in array array['admin','moderator','editor'] loop
   perform set_config('request.jwt.claims',jsonb_build_object('role','authenticated','user_role',v_role)::text,true);
-  for cfg in select * from (values ('ready','priority',1,null::text[],null::text),('ready','age',2,null,null),('ready','confidence',1,null,null),('research','priority',1,null,null),('blocked','priority',1,null,null),('ready','priority',1,array['staging'],null),('ready','priority',1,null,'Cartier'),('ready','priority',1,array['missing-source'],null)) c(scope,sort,page,queues,search) loop
+  for cfg in select * from (values
+   ('ready','priority',1,null::text[],null::text),
+   ('ready','age',2,null,null),('ready','confidence',1,null,null),
+   ('research','priority',1,null,null),('blocked','priority',1,null,null),
+   ('ready','priority',1,array['staging'],null),
+   ('ready','priority',1,null,'Cartier'),('ready','priority',1,array['missing-source'],null),
+   ('ready','priority',1,null,'  cArTiEr  '),('ready','age',2,null,'a'),
+   ('ready','confidence',1,null,'the'),('ready','priority',1,null,'qg-no-match-20261129'),
+   ('ready','priority',1,null,'%'),('ready','priority',1,null,'_'),
+   ('ready','priority',1,null,'München'),('ready','priority',1,null,'Swiss photographer'),
+   ('research','priority',1,null,'place'),('blocked','age',2,null,'a')
+  ) c(scope,sort,page,queues,search) loop
    p_queue_types:=cfg.queues; p_search:=cfg.search; p_scope:=cfg.scope; p_sort:=cfg.sort; p_page:=cfg.page;
    declare v_summary jsonb:=public.get_admin_review_work_summary(); v_sources text[]:=public.admin_review_authorized_source_keys(); v_items jsonb; v_total bigint;
  v_size integer:=greatest(1,least(100,coalesce(p_per_page,50))); v_page integer:=greatest(1,least(21474836,coalesce(p_page,1)));
