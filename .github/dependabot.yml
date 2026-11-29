@@ -1,12 +1,17 @@
 # Dependabot scans every directory listed here on the schedule below.
 # Group all npm bumps so we don't get N separate PRs per CVE — one weekly
 # PR per directory, security-grouped patches still open immediately.
+# Runs Monday 01:00 Zurich: the auto-merge + rebase workflows then merge the
+# PRs one by one overnight (each needs the full ~16 min check suite).
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
+      day: monday
+      time: "01:00"
+      timezone: Europe/Zurich
     open-pull-requests-limit: 5
     groups:
       npm:
@@ -42,6 +47,9 @@ updates:
     directory: /scraper
     schedule:
       interval: weekly
+      day: monday
+      time: "01:00"
+      timezone: Europe/Zurich
     groups:
       npm:
         patterns: ['*']
@@ -55,6 +63,9 @@ updates:
     directory: /extension
     schedule:
       interval: weekly
+      day: monday
+      time: "01:00"
+      timezone: Europe/Zurich
     groups:
       npm:
         patterns: ['*']
@@ -68,49 +79,49 @@ updates:
 
   - package-ecosystem: npm
     directory: /workers/image-cdn
-    schedule: { interval: weekly }
+    schedule: { interval: weekly, day: monday, time: "01:00", timezone: Europe/Zurich }
     groups: { npm: { patterns: ['*'], update-types: [minor, patch] } }
     # typescript majors break typescript-eslint; see the root entry.
     ignore: [{ dependency-name: 'typescript', update-types: ['version-update:semver-major'] }]
 
   - package-ecosystem: npm
     directory: /workers/image-ingest
-    schedule: { interval: weekly }
+    schedule: { interval: weekly, day: monday, time: "01:00", timezone: Europe/Zurich }
     groups: { npm: { patterns: ['*'], update-types: [minor, patch] } }
     # typescript majors break typescript-eslint; see the root entry.
     ignore: [{ dependency-name: 'typescript', update-types: ['version-update:semver-major'] }]
 
   - package-ecosystem: npm
     directory: /workers/ingest
-    schedule: { interval: weekly }
+    schedule: { interval: weekly, day: monday, time: "01:00", timezone: Europe/Zurich }
     groups: { npm: { patterns: ['*'], update-types: [minor, patch] } }
     # typescript majors break typescript-eslint; see the root entry.
     ignore: [{ dependency-name: 'typescript', update-types: ['version-update:semver-major'] }]
 
   - package-ecosystem: npm
     directory: /workers/search-proxy
-    schedule: { interval: weekly }
+    schedule: { interval: weekly, day: monday, time: "01:00", timezone: Europe/Zurich }
     groups: { npm: { patterns: ['*'], update-types: [minor, patch] } }
     # typescript majors break typescript-eslint; see the root entry.
     ignore: [{ dependency-name: 'typescript', update-types: ['version-update:semver-major'] }]
 
   - package-ecosystem: npm
     directory: /workers/snapshot-archiver
-    schedule: { interval: weekly }
+    schedule: { interval: weekly, day: monday, time: "01:00", timezone: Europe/Zurich }
     groups: { npm: { patterns: ['*'], update-types: [minor, patch] } }
     # typescript majors break typescript-eslint; see the root entry.
     ignore: [{ dependency-name: 'typescript', update-types: ['version-update:semver-major'] }]
 
   - package-ecosystem: npm
     directory: /workers/submit
-    schedule: { interval: weekly }
+    schedule: { interval: weekly, day: monday, time: "01:00", timezone: Europe/Zurich }
     groups: { npm: { patterns: ['*'], update-types: [minor, patch] } }
     # typescript majors break typescript-eslint; see the root entry.
     ignore: [{ dependency-name: 'typescript', update-types: ['version-update:semver-major'] }]
 
   - package-ecosystem: npm
     directory: /workers/trip-inbox
-    schedule: { interval: weekly }
+    schedule: { interval: weekly, day: monday, time: "01:00", timezone: Europe/Zurich }
     groups: { npm: { patterns: ['*'], update-types: [minor, patch] } }
     # typescript majors break typescript-eslint; see the root entry.
     ignore: [{ dependency-name: 'typescript', update-types: ['version-update:semver-major'] }]
@@ -123,7 +134,7 @@ updates:
   # updates.
   - package-ecosystem: npm
     directory: /mobile
-    schedule: { interval: weekly }
+    schedule: { interval: weekly, day: monday, time: "01:00", timezone: Europe/Zurich }
     groups: { npm: { patterns: ['*'], update-types: [minor, patch] } }
     ignore:
       # Expo SDK pins; upgraded together with the SDK via `npx expo install`.
@@ -148,49 +159,49 @@ updates:
   # Cover standalone tools, infrastructure, SDKs, and every worker package.
   - package-ecosystem: npm
     directory: /infra/mail/smtp-relay
-    schedule: { interval: weekly }
+    schedule: { interval: weekly, day: monday, time: "01:00", timezone: Europe/Zurich }
     groups: { npm: { patterns: ['*'], update-types: [minor, patch] } }
     # typescript majors break typescript-eslint; see the root entry.
     ignore: [{ dependency-name: 'typescript', update-types: ['version-update:semver-major'] }]
 
   - package-ecosystem: npm
     directory: /sdk/redirects/typescript
-    schedule: { interval: weekly }
+    schedule: { interval: weekly, day: monday, time: "01:00", timezone: Europe/Zurich }
     groups: { npm: { patterns: ['*'], update-types: [minor, patch] } }
     # typescript majors break typescript-eslint; see the root entry.
     ignore: [{ dependency-name: 'typescript', update-types: ['version-update:semver-major'] }]
 
   - package-ecosystem: npm
     directory: /workers/assistant
-    schedule: { interval: weekly }
+    schedule: { interval: weekly, day: monday, time: "01:00", timezone: Europe/Zurich }
     groups: { npm: { patterns: ['*'], update-types: [minor, patch] } }
     # typescript majors break typescript-eslint; see the root entry.
     ignore: [{ dependency-name: 'typescript', update-types: ['version-update:semver-major'] }]
 
   - package-ecosystem: npm
     directory: /workers/email-delivery
-    schedule: { interval: weekly }
+    schedule: { interval: weekly, day: monday, time: "01:00", timezone: Europe/Zurich }
     groups: { npm: { patterns: ['*'], update-types: [minor, patch] } }
     # typescript majors break typescript-eslint; see the root entry.
     ignore: [{ dependency-name: 'typescript', update-types: ['version-update:semver-major'] }]
 
   - package-ecosystem: npm
     directory: /workers/extract
-    schedule: { interval: weekly }
+    schedule: { interval: weekly, day: monday, time: "01:00", timezone: Europe/Zurich }
     groups: { npm: { patterns: ['*'], update-types: [minor, patch] } }
     # typescript majors break typescript-eslint; see the root entry.
     ignore: [{ dependency-name: 'typescript', update-types: ['version-update:semver-major'] }]
 
   - package-ecosystem: npm
     directory: /workers/team-inbox
-    schedule: { interval: weekly }
+    schedule: { interval: weekly, day: monday, time: "01:00", timezone: Europe/Zurich }
     groups: { npm: { patterns: ['*'], update-types: [minor, patch] } }
     # typescript majors break typescript-eslint; see the root entry.
     ignore: [{ dependency-name: 'typescript', update-types: ['version-update:semver-major'] }]
 
   - package-ecosystem: npm
     directory: /workers/travel-inbox
-    schedule: { interval: weekly }
+    schedule: { interval: weekly, day: monday, time: "01:00", timezone: Europe/Zurich }
     groups: { npm: { patterns: ['*'], update-types: [minor, patch] } }
     # typescript majors break typescript-eslint; see the root entry.
     ignore: [{ dependency-name: 'typescript', update-types: ['version-update:semver-major'] }]
@@ -199,6 +210,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+      day: monday
+      time: "01:00"
+      timezone: Europe/Zurich
     groups:
       actions:
         patterns: ['*']
