@@ -429,7 +429,10 @@ Deno.serve(async (req: Request) => {
         p_error: String(error).slice(0, 1000),
       });
     }
-    return errorResponse(error instanceof Error ? error.message : "Out x Out run failed", 500, req);
+    // The run row and the retry RPC above keep the full message; the response gets a code.
+    // (`jsonResponse` would already replace free text on a 500 — this states the intent.)
+    console.error("outxout source failed:", String(error));
+    return errorResponse("outxout_source_failed", 500, req);
   } finally {
     if (run && token && !failed) {
       await db.rpc("outxout_release", { p_run: run, p_token: token });
