@@ -55,7 +55,6 @@ import {
   Palette,
   SpellCheck,
   Award,
-  NotebookPen,
   Waypoints,
   Network,
   Trash2,
@@ -243,14 +242,6 @@ export const adminNavSections: AdminNavSection[] = [
         icon: BookOpen,
         route: '/admin/content/guides',
         countTable: 'guides',
-        group: 'Editorial',
-      },
-      {
-        id: 'knowledge-editorial',
-        label: 'Knowledge editorial',
-        icon: NotebookPen,
-        route: '/admin/knowledge-editorial',
-        minRole: 'moderator',
         group: 'Editorial',
       },
       {
@@ -506,6 +497,7 @@ export function resolveItemMinRole(item: AdminNavItem, section?: AdminNavSection
  * deliberately.
  */
 export const ADMIN_ROUTE_ROLE_OVERRIDES: Record<string, AdminRole> = {
+  '/admin/knowledge-editorial': 'moderator',
   '/admin/email-templates': 'admin',
   '/admin/diagnostics': 'moderator',
   '/admin/governance': 'moderator',

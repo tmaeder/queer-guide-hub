@@ -24,6 +24,11 @@ describe('adminNavSections shape', () => {
     expect(getRouteMinRole('/admin/governance')).toBe('moderator');
   });
 
+  it('keeps knowledge review in the canonical CMS and protects legacy redirects', () => {
+    expect(getNavItemByRoute('/admin/knowledge-editorial')).toBeUndefined();
+    expect(getRouteMinRole('/admin/knowledge-editorial')).toBe('moderator');
+  });
+
   it('places editorial is reached through Governance rather than a separate sidebar destination', () => {
     const items = adminNavSections.flatMap((section) => section.items);
     expect(items.filter((item) => item.route === '/admin')).toHaveLength(1);

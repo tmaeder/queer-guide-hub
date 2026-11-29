@@ -155,7 +155,12 @@ export function AdminShell() {
 
   const closeEditor = useCallback(() => {
     setEditor(null);
-  }, []);
+    const params = new URLSearchParams(location.search);
+    if (params.get('editorTab') === 'editorial') {
+      params.delete('editorTab');
+      navigate({ pathname: location.pathname, search: params.toString() }, { replace: true });
+    }
+  }, [location.pathname, location.search, navigate]);
 
   // Move to a different position in the queue (cockpit prev/next + auto-advance).
   const navigateQueue = useCallback((index: number) => {

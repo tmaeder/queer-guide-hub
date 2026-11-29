@@ -79,7 +79,7 @@ function filterValueLabel(value: unknown): string {
 }
 
 /** Query params that are not field filters. */
-const RESERVED_PARAMS = new Set(['view', 'edit', 'tab', 'location', 'section']);
+const RESERVED_PARAMS = new Set(['view', 'edit', 'tab', 'location', 'section', 'editorTab']);
 
 function activeFilterLabel(filter: Filter, fields: FieldConfig[]): string {
   const field = fields.find((candidate) => candidate.name === filter.field);
@@ -213,14 +213,18 @@ function ContentListPanelBody(props: ContentListPanelProps) {
   //
   // Guarded on a resolved type: on the "All content" list there is no type to
   // open the editor against, and a bare id would be meaningless.
-  const editHandledRef = useRef(false);
+  const editHandledRef = useRef<string | null>(null);
   const editTypeId = props.configOverride?.id ?? props.contentTypeId ?? type;
   useEffect(() => {
-    if (editHandledRef.current) return;
     const locationId = searchParams.get('location');
     const id = locationId ?? searchParams.get('edit');
-    if (!id || !editTypeId) return;
-    editHandledRef.current = true;
+    if (!id || !editTypeId) {
+      editHandledRef.current = null;
+      return;
+    }
+    const key = `${editTypeId}:${id}`;
+    if (editHandledRef.current === key) return;
+    editHandledRef.current = key;
     c.onEdit(locationId ? 'venues' : editTypeId, id);
     setSearchParams(
       (p) => {
