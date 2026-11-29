@@ -1932,7 +1932,9 @@
     "unkeep": "取消收藏",
     "visit_site": "打开其网站",
     "website": "网站",
-    "see_all_lines": "查看所有热线"
+    "see_all_lines": "查看所有热线",
+    "title_country": "{{country}}的 LGBTQ+ 求助与危机热线",
+    "title_international": "国际 LGBTQ+ 求助热线"
   },
   "sos": {
     "button": "SOS",

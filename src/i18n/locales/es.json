@@ -1932,7 +1932,9 @@
     "unkeep": "Dejar de guardar",
     "visit_site": "Abrir su web",
     "website": "Sitio web",
-    "see_all_lines": "Ver todas las líneas"
+    "see_all_lines": "Ver todas las líneas",
+    "title_country": "Líneas de ayuda y crisis LGBTQ+ en {{country}}",
+    "title_international": "Líneas de ayuda LGBTQ+ internacionales"
   },
   "sos": {
     "button": "SOS",

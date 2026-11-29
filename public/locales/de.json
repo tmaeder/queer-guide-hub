@@ -1378,7 +1378,9 @@
     "unkeep": "Nicht mehr merken",
     "visit_site": "Website öffnen",
     "website": "Website",
-    "see_all_lines": "Alle Leitungen anzeigen"
+    "see_all_lines": "Alle Leitungen anzeigen",
+    "title_country": "LGBTQ+-Hilfe- und Krisentelefone in {{country}}",
+    "title_international": "Internationale LGBTQ+-Hilfetelefone"
   },
   "auth": {
     "welcome": "Willkommen!",

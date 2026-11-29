@@ -73,6 +73,14 @@ function buildEmergencyJsonLd(country: string, hero: Hotline | null): Record<str
   return base;
 }
 
+function regionName(code: string, language: string): string {
+  try {
+    return new Intl.DisplayNames([language, 'en'], { type: 'region' }).of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
+
 export default function HelpHotlines() {
   const { t, i18n } = useTranslation();
   const { user } = useAuth();
@@ -203,8 +211,20 @@ export default function HelpHotlines() {
     limit: 24,
   });
 
+  // A country URL gets a country title, matching what the edge serves crawlers
+  // (functions/_lib/helpCountry.ts), so a JS-rendering crawler indexes the same.
+  const urlCountry = params.country?.toUpperCase();
+  const countryTitle = !urlCountry
+    ? null
+    : urlCountry === 'INT'
+      ? t('help.title_international', 'International LGBTQ+ help lines')
+      : t('help.title_country', {
+          defaultValue: 'LGBTQ+ help and crisis lines in {{country}}',
+          country: regionName(urlCountry, i18n.language),
+        });
+
   useMeta({
-    title: t('help.title', 'Help & Crisis Hotlines'),
+    title: countryTitle ?? t('help.title', 'Help & Crisis Hotlines'),
     description: t(
       'help.meta_description',
       'Free, anonymous LGBTQIA+ crisis hotlines and counselling services worldwide. You are not alone.',

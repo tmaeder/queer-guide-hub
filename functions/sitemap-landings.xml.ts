@@ -12,6 +12,7 @@ import {
   type SitemapEntry,
 } from './_lib/sitemap';
 import { IDENTITY_SLUGS, prideYears, PRIDE_REGION_SLUGS } from './_lib/landing';
+import { fetchHelpLines, helpCountryCodes } from './_lib/helpCountry';
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -26,6 +27,11 @@ export const onRequest: PagesFunction<Env> = async ({ env }) => {
       changefreq: 'weekly',
       priority: 0.7,
     });
+  }
+
+  // Per-country crisis lines: only codes that currently have lines.
+  for (const code of helpCountryCodes((await fetchHelpLines(env)) ?? [])) {
+    entries.push({ loc: `${ORIGIN}/help/${code}`, lastmod, changefreq: 'weekly', priority: 0.6 });
   }
 
   const years = prideYears();

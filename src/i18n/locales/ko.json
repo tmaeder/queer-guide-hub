@@ -1932,7 +1932,9 @@
     "unkeep": "저장 해제",
     "visit_site": "웹사이트 열기",
     "website": "웹사이트",
-    "see_all_lines": "모든 상담선 보기"
+    "see_all_lines": "모든 상담선 보기",
+    "title_country": "{{country}}의 LGBTQ+ 상담 및 위기 지원 전화",
+    "title_international": "국제 LGBTQ+ 상담 전화"
   },
   "sos": {
     "button": "SOS",

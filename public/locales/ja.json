@@ -1932,7 +1932,9 @@
     "unkeep": "保存を解除",
     "visit_site": "公式サイトを開く",
     "website": "ウェブサイト",
-    "see_all_lines": "すべての窓口を見る"
+    "see_all_lines": "すべての窓口を見る",
+    "title_country": "{{country}}のLGBTQ+相談・危機対応ライン",
+    "title_international": "国際的なLGBTQ+相談ライン"
   },
   "sos": {
     "button": "SOS",

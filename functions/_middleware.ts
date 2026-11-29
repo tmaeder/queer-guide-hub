@@ -58,6 +58,7 @@ import { isLocaleLocalised, LOCALISED_LOCALES } from './_lib/localisedLocales';
 import { resolveDetailRoute, isDetailPath, resolveSlugRedirect } from './_lib/detail';
 import { resolveLandingRoute, isOwnedLandingShape } from './_lib/landing';
 import { resolveHandleRoute } from './_lib/openWeb';
+import { resolveHelpCountryRoute } from './_lib/helpCountry';
 import { bootGuardTag } from './_lib/boot-guard';
 import { placeTagEdgeLocation } from './_lib/placeTagRedirect';
 import { applySecurityHeaders, generateCspNonce } from './_lib/securityHeaders';
@@ -435,7 +436,9 @@ export const onRequest: PagesFunction<Env> = async (context) => {
 
   // Bluesky-style /@handle profile links. Unknown handles hard-404 (the SPA
   // would otherwise render its catch-all at 200); renamed handles 301.
-  const handleRoute = await resolveHandleRoute(env, basePath);
+  // /@handle and /help/:country share the 404 / 301 / detail handling below.
+  const handleRoute =
+    (await resolveHandleRoute(env, basePath)) ?? (await resolveHelpCountryRoute(env, basePath));
   if (handleRoute?.status === 404) {
     const handleNotFound = new Response(notFoundHtml(basePath, cspNonce), {
       status: 404,

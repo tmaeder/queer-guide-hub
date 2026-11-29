@@ -2128,7 +2128,9 @@
     "verified_on": "Verified",
     "visit_site": "Open their website",
     "website": "Website",
-    "see_all_lines": "See every line we have"
+    "see_all_lines": "See every line we have",
+    "title_country": "LGBTQ+ help and crisis lines in {{country}}",
+    "title_international": "International LGBTQ+ help lines"
   },
   "sos": {
     "button": "SOS",

@@ -1942,7 +1942,9 @@
     "result_count_two": "خطّان",
     "result_count_few": "{{count}} خطوط",
     "result_count_many": "{{count}} خطًا",
-    "see_all_lines": "عرض كل الخطوط"
+    "see_all_lines": "عرض كل الخطوط",
+    "title_country": "خطوط المساعدة والأزمات لمجتمع الميم في {{country}}",
+    "title_international": "خطوط مساعدة دولية لمجتمع الميم"
   },
   "sos": {
     "button": "طوارئ",
