@@ -223,6 +223,32 @@ describe('CityDetail', () => {
     expect(screen.getAllByText('Capital of Germany.')).toHaveLength(1);
   });
 
+  it('shows the translated description in the reader locale', async () => {
+    const { default: i18n } = await import('@/i18n');
+    await i18n.changeLanguage('de');
+    try {
+      state.city = {
+        id: 'c1',
+        name: 'Berlin',
+        slug: 'berlin',
+        description: 'Capital of Germany.',
+        description_i18n: { de: 'Hauptstadt Deutschlands.' },
+        editorial_hook: 'Where the queer century keeps starting over.',
+        created_at: '2024-01-01',
+        countries: { id: 'co1', slug: 'germany', name: 'Germany', equality_score: 83 },
+      };
+      renderPage();
+      expect(screen.getAllByText('Hauptstadt Deutschlands.')).toHaveLength(1);
+      expect(screen.queryByText('Capital of Germany.')).not.toBeInTheDocument();
+      // The English hook must not lead a German page.
+      expect(
+        screen.queryByText('Where the queer century keeps starting over.'),
+      ).not.toBeInTheDocument();
+    } finally {
+      await i18n.changeLanguage('en');
+    }
+  });
+
   it('carries the save action in the masthead, not at the end of the footer', () => {
     state.city = {
       id: 'c1',
