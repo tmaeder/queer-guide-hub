@@ -32,6 +32,8 @@ import { DEFAULT_LOCALE } from '@/i18n/languages';
 import { publicationLabel, type PublicationResolution } from '@/lib/cms/publication';
 
 interface EditorHeaderProps {
+  /** The private draft owns save/approval controls; do not expose live actions beside it. */
+  reviewMode?: boolean;
   contentType: ContentTypeConfig;
   state: EditorState;
   onSave: () => void;
@@ -87,6 +89,7 @@ export function EditorHeader({
   onRequestChanges,
   isTransitioning,
   publication,
+  reviewMode = false,
 }: EditorHeaderProps) {
   const pubText = publicationText(publication);
   const Icon = contentType.icon;
@@ -145,7 +148,7 @@ export function EditorHeader({
                   data-testid="header-publication"
                   className={publication?.kind === 'error' ? 'text-destructive' : 'text-foreground'}
                 >
-                  {pubText}
+                  {reviewMode ? `Live record: ${pubText}` : pubText}
                 </span>
               </>
             )}
@@ -221,167 +224,172 @@ export function EditorHeader({
       {/* Right side */}
       <div className="flex flex-wrap items-center gap-2 min-w-0">
         <TooltipProvider>
-          {queueInfo && onApprove && (
+          {!reviewMode && (
             <>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    size="sm"
-                    disabled={isTransitioning || state.isSaving}
-                    onClick={onApprove}
-                    className="font-semibold normal-case bg-foreground hover:bg-foreground text-background"
-                  >
-                    {isTransitioning ? (
-                      <TrackLoader size={16} className="mr-1" />
-                    ) : (
-                      <ThumbsUp className="h-4 w-4 mr-1" />
-                    )}
-                    Approve
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>Publish &amp; advance ({isMac ? '⌘↵' : 'Ctrl+↵'})</TooltipContent>
-              </Tooltip>
+              {queueInfo && onApprove && (
+                <>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        size="sm"
+                        disabled={isTransitioning || state.isSaving}
+                        onClick={onApprove}
+                        className="font-semibold normal-case bg-foreground hover:bg-foreground text-background"
+                      >
+                        {isTransitioning ? (
+                          <TrackLoader size={16} className="mr-1" />
+                        ) : (
+                          <ThumbsUp className="h-4 w-4 mr-1" />
+                        )}
+                        Approve
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      Publish &amp; advance ({isMac ? '⌘↵' : 'Ctrl+↵'})
+                    </TooltipContent>
+                  </Tooltip>
 
-              <Popover open={reasonOpen} onOpenChange={setReasonOpen}>
-                <PopoverTrigger asChild>
+                  <Popover open={reasonOpen} onOpenChange={setReasonOpen}>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={isTransitioning || state.isSaving}
+                        className="border font-medium normal-case border-destructive text-destructive hover:bg-destructive/10"
+                      >
+                        <ThumbsDown className="h-4 w-4 mr-1" />
+                        Request changes
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent align="end" className="w-80 p-4 flex flex-col gap-2">
+                      <p className="text-sm font-semibold">Send back to draft</p>
+                      <CannedResponsePicker
+                        value=""
+                        onSelect={(_slug, template) => setReason(template)}
+                      />
+                      <Textarea
+                        value={reason}
+                        onChange={(e) => setReason(e.target.value)}
+                        placeholder="Reason for requesting changes…"
+                        rows={3}
+                        className="text-sm"
+                      />
+                      <div className="flex justify-end gap-2">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setReasonOpen(false)}
+                          className="font-medium normal-case"
+                        >
+                          Cancel
+                        </Button>
+                        <Button
+                          size="sm"
+                          disabled={!reason.trim() || isTransitioning}
+                          onClick={submitRequestChanges}
+                          className="font-semibold normal-case"
+                        >
+                          Send back
+                        </Button>
+                      </div>
+                    </PopoverContent>
+                  </Popover>
+
+                  <div className="hidden sm:block w-px h-6 bg-border mx-1" />
+                </>
+              )}
+
+              <AdminToolsPopover label="Editor tools">
+                {onEnrich && state.itemId && (
                   <Button
                     variant="outline"
                     size="sm"
-                    disabled={isTransitioning || state.isSaving}
-                    className="border font-medium normal-case border-destructive text-destructive hover:bg-destructive/10"
+                    disabled={isEnriching || state.isSaving}
+                    onClick={onEnrich}
+                    className="inline-flex font-medium normal-case text-foreground"
+                    style={{ borderColor: 'hsl(var(--foreground))' }}
                   >
-                    <ThumbsDown className="h-4 w-4 mr-1" />
-                    Request changes
+                    {isEnriching ? (
+                      <TrackLoader size={16} className="mr-1" />
+                    ) : (
+                      <Sparkles className="h-4 w-4 mr-1" />
+                    )}
+                    {isEnriching ? 'Enriching...' : 'Enrich'}
                   </Button>
-                </PopoverTrigger>
-                <PopoverContent align="end" className="w-80 p-4 flex flex-col gap-2">
-                  <p className="text-sm font-semibold">Send back to draft</p>
-                  <CannedResponsePicker
-                    value=""
-                    onSelect={(_slug, template) => setReason(template)}
-                  />
-                  <Textarea
-                    value={reason}
-                    onChange={(e) => setReason(e.target.value)}
-                    placeholder="Reason for requesting changes…"
-                    rows={3}
-                    className="text-sm"
-                  />
-                  <div className="flex justify-end gap-2">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setReasonOpen(false)}
-                      className="font-medium normal-case"
-                    >
-                      Cancel
-                    </Button>
-                    <Button
-                      size="sm"
-                      disabled={!reason.trim() || isTransitioning}
-                      onClick={submitRequestChanges}
-                      className="font-semibold normal-case"
-                    >
-                      Send back
-                    </Button>
-                  </div>
-                </PopoverContent>
-              </Popover>
-
-              <div className="hidden sm:block w-px h-6 bg-border mx-1" />
-            </>
-          )}
-
-          <AdminToolsPopover label="Editor tools">
-            {onEnrich && state.itemId && (
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={isEnriching || state.isSaving}
-                onClick={onEnrich}
-                className="inline-flex font-medium normal-case text-foreground"
-                style={{ borderColor: 'hsl(var(--foreground))' }}
-              >
-                {isEnriching ? (
-                  <TrackLoader size={16} className="mr-1" />
-                ) : (
-                  <Sparkles className="h-4 w-4 mr-1" />
                 )}
-                {isEnriching ? 'Enriching...' : 'Enrich'}
-              </Button>
-            )}
 
-            {contentType.id === 'personalities' && state.itemId && (
+                {contentType.id === 'personalities' && state.itemId && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() =>
+                      window.open(
+                        `/admin/content/personalities/${state.itemId}/datasheet?print=1`,
+                        '_blank',
+                        'noopener',
+                      )
+                    }
+                    className="inline-flex font-medium normal-case text-muted-foreground"
+                  >
+                    <FileText className="h-4 w-4 mr-1" />
+                    Datenblatt
+                  </Button>
+                )}
+
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={!state.isDirty || state.isSaving}
+                  onClick={onReset}
+                  className="inline-flex font-medium normal-case"
+                >
+                  <RotateCcw className="h-4 w-4 mr-1" />
+                  Reset form
+                </Button>
+                <p className="px-1 text-xs text-muted-foreground max-w-56">
+                  Reset discards unsaved form edits. Panels that save on their own (picks,
+                  programme, locations) are not affected.
+                </p>
+              </AdminToolsPopover>
+
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() =>
-                  window.open(
-                    `/admin/content/personalities/${state.itemId}/datasheet?print=1`,
-                    '_blank',
-                    'noopener',
-                  )
-                }
+                onClick={() => setPreviewOpen(true)}
                 className="inline-flex font-medium normal-case text-muted-foreground"
               >
-                <FileText className="h-4 w-4 mr-1" />
-                Datenblatt
+                <Eye className="h-4 w-4 mr-1" />
+                Preview
               </Button>
-            )}
 
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={!state.isDirty || state.isSaving}
-              onClick={onReset}
-              className="inline-flex font-medium normal-case"
-            >
-              <RotateCcw className="h-4 w-4 mr-1" />
-              Reset form
-            </Button>
-            <p className="px-1 text-xs text-muted-foreground max-w-56">
-              Reset discards unsaved form edits. Panels that save on their own (picks, programme,
-              locations) are not affected.
-            </p>
-          </AdminToolsPopover>
-
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setPreviewOpen(true)}
-            className="inline-flex font-medium normal-case text-muted-foreground"
-          >
-            <Eye className="h-4 w-4 mr-1" />
-            Preview
-          </Button>
-
-          {/* The other half of the switcher. Preview iframes the page inside
+              {/* The other half of the switcher. Preview iframes the page inside
               the editor; this leaves for the real thing. Hidden rather than
               disabled when there is no public page — a type with no page at
               all (a vocabulary term) and an unsaved row are both "nothing to
               go to", and a permanently greyed button explains neither. */}
-          {livePath && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => window.open(livePath, '_blank', 'noopener')}
-              className="inline-flex font-medium normal-case text-muted-foreground"
-            >
-              <SquareArrowOutUpRight className="h-4 w-4 mr-1" />
-              View live
-            </Button>
+              {livePath && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => window.open(livePath, '_blank', 'noopener')}
+                  className="inline-flex font-medium normal-case text-muted-foreground"
+                >
+                  <SquareArrowOutUpRight className="h-4 w-4 mr-1" />
+                  View live
+                </Button>
+              )}
+
+              <SaveButton
+                isDirty={state.isDirty}
+                isSaving={state.isSaving}
+                hasError={Boolean(state.errors?._save || state.errors?._conflict)}
+                onSave={onSave}
+                shortcutLabel={saveShortcut}
+              />
+
+              <div className="hidden sm:block w-px h-6 bg-border mx-1" />
+            </>
           )}
-
-          <SaveButton
-            isDirty={state.isDirty}
-            isSaving={state.isSaving}
-            hasError={Boolean(state.errors?._save || state.errors?._conflict)}
-            onSave={onSave}
-            shortcutLabel={saveShortcut}
-          />
-
-          <div className="hidden sm:block w-px h-6 bg-border mx-1" />
-
           <Tooltip>
             <TooltipTrigger asChild>
               <Button

@@ -1,6 +1,12 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { describe, it, expect, vi } from 'vitest';
+vi.mock('@/hooks/useAdminRoles', () => ({
+  useAdminRoles: () => ({ isAdmin: true, isModerator: false, loading: false }),
+}));
+vi.mock('@/hooks/knowledge/useKnowledgeReviewIndex', () => ({
+  useKnowledgeReviewIndex: () => ({ data: { items: [], batches: [] } }),
+}));
 const state = vi.hoisted(() => ({
   filters: vi.fn(),
   data: {
@@ -79,6 +85,10 @@ describe('admin landing review workspace', () => {
     expect(screen.getByText(/14 cases from 18 source tasks/)).toBeInTheDocument();
     expect(screen.queryByText('Needs you')).not.toBeInTheDocument();
     expect(screen.getByText('Automatic cleanup runs every 5 minutes.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Knowledge drafts (0 pending)' })).toHaveAttribute(
+      'href',
+      '/admin?queue=knowledge-editorial',
+    );
   });
   it('passes item-level overdue scope rather than choosing queues with overdue rows', () => {
     render(

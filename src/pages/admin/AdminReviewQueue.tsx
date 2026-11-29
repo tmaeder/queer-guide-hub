@@ -1,3 +1,7 @@
+import {
+  KnowledgeReviewQueue,
+  KnowledgeReviewQueueLink,
+} from '@/components/admin/review-workspace/KnowledgeReviewQueue';
 import { JevReviewStatus } from '@/components/admin/review-workspace/JevReviewStatus';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
@@ -90,6 +94,15 @@ const selectClass =
 const EMPTY_ITEMS: ReviewItem[] = [];
 
 export default function AdminReviewQueue() {
+  const [params] = useSearchParams();
+  return params.get('queue') === 'knowledge-editorial' ? (
+    <KnowledgeReviewQueue />
+  ) : (
+    <StandardReviewQueue />
+  );
+}
+
+function StandardReviewQueue() {
   const [params, setParams] = useSearchParams();
   const mobile = useIsMobile();
   const [help, setHelp] = useState(false);
@@ -348,6 +361,7 @@ export default function AdminReviewQueue() {
                 ` · Updated ${new Date(summary.worklist_as_of).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`}
             </p>
           )}
+          <KnowledgeReviewQueueLink />
           <JevReviewStatus />
         </div>
         <div className="flex items-center gap-2">
@@ -462,6 +476,7 @@ export default function AdminReviewQueue() {
             }}
           >
             <option value="all">All review types</option>
+            <option value="knowledge-editorial">Knowledge drafts</option>
             <option value="family:tags">Tags & glossary</option>
             <option value="family:merge">Duplicates & merges</option>
             <option value="family:enrichment">AI & enrichment</option>
