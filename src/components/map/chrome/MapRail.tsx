@@ -13,13 +13,6 @@ export interface MapRailProps {
   loading?: boolean;
   onHover: (id: string | null) => void;
   onSelect: (id: string) => void;
-  /**
-   * The set already arrives in the order it means — a relevance-ranked search
-   * result, or an itinerary in `position` order. Re-ranking it
-   * featured-then-live-then-nearest is wrong by construction there: it would
-   * put stop 4 above stop 1 because stop 4 happens to be featured.
-   */
-  ordered?: boolean;
 }
 
 /** Rank: featured first, then live/open-now, then nearest, then alphabetical. */
@@ -61,28 +54,15 @@ function useRailClearance(state: 'hidden' | 'collapsed' | 'expanded') {
  * (the trip map, and `/venues`, which mounts ExploreMap directly with no
  * shell). They have never both been on screen at once.
  */
-export function MapRail({ points, selectedId, loading, onHover, onSelect, ordered }: MapRailProps) {
+export function MapRail({ points, selectedId, loading, onHover, onSelect }: MapRailProps) {
   const { t } = useTranslation();
   const reducedMotion = useReducedMotion();
   const [collapsed, setCollapsed] = useState(false);
   const scrollRef = useRef<HTMLDivElement | null>(null);
-  /**
-   * Roving tabindex keyed on the station ID, not on an index.
-   *
-   * This is a LIVE a11y bug independent of the line work. The feed refetches
-   * on every pan, so index 3 is a different place a moment later: a keyboard
-   * user's focus silently re-points at whatever moved into that slot, and
-   * `tabIndex` lands on an unrelated card. An id survives a refetch, and
-   * resolving it back to an index at render time is what keeps the roving
-   * tabindex honest.
-   */
-  const [focusId, setFocusId] = useState<string | null>(null);
+  const [focusIndex, setFocusIndex] = useState(0);
   // Cap the rendered set — the in-view feed can be large; the ranking surfaces
   // the most relevant first and the count line is honest about the remainder.
-  const ranked = useMemo(
-    () => (ordered ? points.slice(0, 30) : rankPoints(points).slice(0, 30)),
-    [points, ordered],
-  );
+  const ranked = useMemo(() => rankPoints(points).slice(0, 30), [points]);
   const total = points.length;
 
   const visible = total > 0 || !!loading;
@@ -100,29 +80,14 @@ export function MapRail({ points, selectedId, loading, onHover, onSelect, ordere
     });
   }, [selectedId, reducedMotion]);
 
-  /** Where the roving tabindex currently sits, resolved fresh each render. A
-   *  focused station that has panned out of view falls back to the first card
-   *  rather than leaving the rail unreachable by keyboard. */
-  const focusIndex = useMemo(() => {
-    if (!focusId) return 0;
-    const i = ranked.findIndex((p) => p.id === focusId);
-    return i >= 0 ? i : 0;
-  }, [focusId, ranked]);
-
-  const focusCard = useCallback(
-    (index: number) => {
-      const target = ranked[index];
-      if (!target) return;
-      const el = scrollRef.current?.querySelector<HTMLElement>(
-        `[data-point-id="${CSS.escape(target.id)}"]`,
-      );
-      if (el) {
-        setFocusId(target.id);
-        el.focus();
-      }
-    },
-    [ranked],
-  );
+  const focusCard = useCallback((index: number) => {
+    const cards = scrollRef.current?.querySelectorAll<HTMLElement>('[data-point-id]');
+    const el = cards?.[index];
+    if (el) {
+      setFocusIndex(index);
+      el.focus();
+    }
+  }, []);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     let next: number | null = null;
@@ -143,8 +108,8 @@ export function MapRail({ points, selectedId, loading, onHover, onSelect, ordere
     return (
       <div className="pointer-events-none absolute inset-x-0 bottom-4 z-20 flex justify-center px-4">
         <div className={shell}>
-          <div className="rounded-container bg-logo-plate-ink px-4 py-1.5">
-            <span className="inline-block h-3 w-28 animate-pulse bg-logo-plate/40" />
+          <div className="bg-foreground px-4 py-1.5">
+            <span className="inline-block h-3 w-28 animate-pulse bg-background/40" />
           </div>
           <div className="flex gap-2 overflow-hidden p-2">
             {Array.from({ length: 6 }).map((_, i) => (
@@ -167,12 +132,9 @@ export function MapRail({ points, selectedId, loading, onHover, onSelect, ordere
     <div className="pointer-events-none absolute inset-x-0 bottom-4 z-20 flex justify-center px-4">
       <div className={shell}>
         {/* Board header — reversed plate, the way a station board names itself. */}
-        {/* This is a physical ink plate, so its polarity must not invert with
-            the page theme. The fixed logo-plate tokens keep the label at
-            18.1:1 in both modes and avoid a mixed-theme hydration frame. */}
-        <div className="flex items-center justify-between gap-2 rounded-container bg-logo-plate-ink px-4 py-1.5">
+        <div className="flex items-center justify-between gap-2 bg-foreground px-4 py-1.5">
           <span
-            className="truncate text-2xs uppercase tracking-wider text-logo-plate"
+            className="truncate text-2xs uppercase tracking-wider text-background"
             role="status"
             aria-live="polite"
           >
@@ -187,7 +149,7 @@ export function MapRail({ points, selectedId, loading, onHover, onSelect, ordere
                 ? t('map.rail.show', { defaultValue: 'Show nearby places' })
                 : t('map.rail.hide', { defaultValue: 'Hide nearby places' })
             }
-            className="shrink-0 text-logo-plate hover:opacity-70 focus:outline-none focus-visible:ring-2 focus-visible:ring-logo-plate focus-visible:ring-inset"
+            className="shrink-0 text-background hover:opacity-70 focus:outline-none focus-visible:ring-2 focus-visible:ring-background focus-visible:ring-inset"
           >
             {collapsed ? (
               <ChevronUp className="h-4 w-4" aria-hidden />
@@ -229,7 +191,7 @@ export function MapRail({ points, selectedId, loading, onHover, onSelect, ordere
                 onMouseEnter={() => onHover(point.id)}
                 onMouseLeave={() => onHover(null)}
                 onFocus={() => {
-                  setFocusId(point.id);
+                  setFocusIndex(i);
                   onHover(point.id);
                 }}
                 onBlur={() => onHover(null)}

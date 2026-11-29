@@ -9,83 +9,76 @@ vi.mock('../CannedResponsePicker', () => ({
 }));
 
 import { ActionBar } from '../ActionBar';
-import type { TriageDecisionGuidance } from '../triageDecisionGuidance';
 
-const guidance: TriageDecisionGuidance = {
-  approveLabel: 'Approve & queue',
-  rejectLabel: 'Reject',
-  approve: 'Marks the record approved and queues it for commit.',
-  reject: 'Marks the source record rejected.',
-  defer: 'Skip leaves it pending.',
+/**
+ * ActionBar is CONTROLLED since the decision resolver landed.
+ *
+ * It used to hold `notes` and `cannedSlug` in local `useState` while being rendered
+ * with no `key`, so a typed note survived the queue advancing and attached itself to
+ * the NEXT item — and the keyboard path never reached that state at all, so `r` sent
+ * a rejection with no note while leaving the text in the box. The answers live in
+ * `TriageView` now, keyed by item id.
+ *
+ * So these assert the CONTRACT: the bar reports edits up and asks for an action.
+ * What an action then carries is `resolveDecision`'s job, tested there.
+ */
+const props = {
+  notes: '',
+  cannedSlug: '',
+  onAnswersChange: vi.fn(),
+  isLoading: false,
 };
 
 describe('ActionBar', () => {
-  const baseProps = {
-    notes: '',
-    cannedSlug: '',
-    onAnswersChange: vi.fn(),
-    onAction: vi.fn(),
-    isLoading: false,
-  };
-
-  it('renders the three real action buttons', () => {
-    render(<ActionBar {...baseProps} />);
-    ['Approve', 'Reject', 'Skip'].forEach((l) => {
+  it('renders all four action buttons', () => {
+    render(<ActionBar {...props} onAction={vi.fn()} />);
+    ['Approve', 'Reject', 'Skip', 'Flag'].forEach((l) => {
       expect(screen.getByRole('button', { name: new RegExp(l) })).toBeInTheDocument();
     });
   });
 
-  it('does NOT render Flag — it wrote nothing on any queue', () => {
-    // `triage_action` accepted 'flag' in its allowed-action list and implemented
-    // it in none of its 17 queue branches, so it fell through to that
-    // function's unconditional success object: the button wrote nothing,
-    // anywhere, and the inbox toasted success and advanced to the next row.
-    // 99991791361273 makes the RPC refuse the string. Asserted as an ABSENCE so
-    // re-adding the button without a handler fails here.
-    render(<ActionBar {...baseProps} />);
-    expect(screen.queryByRole('button', { name: /Flag/ })).not.toBeInTheDocument();
-  });
-
   it('disables all buttons when loading', () => {
-    render(<ActionBar {...baseProps} isLoading />);
+    render(<ActionBar {...props} onAction={vi.fn()} isLoading />);
     expect(screen.getByRole('button', { name: /Approve/ })).toBeDisabled();
     expect(screen.getByRole('button', { name: /Reject/ })).toBeDisabled();
   });
 
-  it('fires onAction with approve + notes', () => {
-    const onAction = vi.fn();
+  it('reports a typed note up rather than keeping it', () => {
     const onAnswersChange = vi.fn();
-    render(<ActionBar {...baseProps} onAction={onAction} onAnswersChange={onAnswersChange} />);
+    render(<ActionBar {...props} onAnswersChange={onAnswersChange} onAction={vi.fn()} />);
     fireEvent.change(screen.getByPlaceholderText(/Review notes/), { target: { value: 'ok' } });
-    fireEvent.click(screen.getByRole('button', { name: /Approve/ }));
+    // The slug clears alongside: the note is no longer the template, so recording
+    // which template was used would misattribute it.
     expect(onAnswersChange).toHaveBeenCalledWith({ notes: 'ok', cannedSlug: '' });
+  });
+
+  it('renders the note it is given', () => {
+    render(<ActionBar {...props} notes="from the parent" onAction={vi.fn()} />);
+    expect(screen.getByPlaceholderText(/Review notes/)).toHaveValue('from the parent');
+  });
+
+  it('fires onAction with approve', () => {
+    const onAction = vi.fn();
+    render(<ActionBar {...props} onAction={onAction} />);
+    fireEvent.click(screen.getByRole('button', { name: /Approve/ }));
     expect(onAction).toHaveBeenCalledWith('approve');
   });
 
   it('fires onAction with reject', () => {
     const onAction = vi.fn();
-    render(<ActionBar {...baseProps} onAction={onAction} />);
+    render(<ActionBar {...props} onAction={onAction} />);
     fireEvent.click(screen.getByRole('button', { name: /Reject/ }));
     expect(onAction).toHaveBeenCalledWith('reject');
   });
 
-  it('shows both outcomes before the reviewer acts', () => {
-    render(<ActionBar {...baseProps} guidance={guidance} />);
-    expect(screen.getByRole('heading', { name: 'What happens next' })).toBeInTheDocument();
-    expect(screen.getByText(/If you approve:/)).toBeInTheDocument();
-    expect(screen.getByText(/If you don’t:/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Approve & queue' })).toBeInTheDocument();
-  });
-
-  it('shows why approval is blocked when edits are unsaved', () => {
+  it('does not clear the note on acting', () => {
+    // The old bar wiped its own state here, which is why Skip — the "come back to
+    // this" action — silently discarded the reasoning you typed for coming back.
+    const onAnswersChange = vi.fn();
     render(
-      <ActionBar
-        {...baseProps}
-        guidance={{ ...guidance, unsavedWarning: '2 unsaved corrections will not be included.' }}
-        disabledActions={['approve']}
-      />,
+      <ActionBar {...props} notes="keep me" onAnswersChange={onAnswersChange} onAction={vi.fn()} />,
     );
-    expect(screen.getByRole('alert')).toHaveTextContent('2 unsaved corrections');
-    expect(screen.getByRole('button', { name: 'Approve & queue' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: /Skip/ }));
+    expect(onAnswersChange).not.toHaveBeenCalled();
   });
 });

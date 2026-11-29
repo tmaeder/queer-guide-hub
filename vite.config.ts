@@ -91,39 +91,6 @@ export default defineConfig(({ mode }) => ({
     // concurrent local suites); headroom above asyncUtilTimeout (5s)
     // set in src/test/setup.ts.
     testTimeout: 15000,
-    // Console interception is OFF because it races with worker teardown and
-    // fails the whole run: `EnvironmentTeardownError: Closing rpc while
-    // "onUserConsoleLog" was pending`, with 1569/1569 files and 14326/14326
-    // tests PASSED and an exit code of 1. Seen intermittently on `main` itself
-    // (runs 37121870320, 37120790029 on 2026-10-03) and on a PR re-run whose
-    // first run of identical code was green — so it blocks merges and silently
-    // disarms auto-merge, and retrying the 17-minute job only hides it.
-    //
-    // The race is in vitest's own intercept layer, not in a test. Writes are
-    // buffered and flushed from a QUEUED MICROTASK (`schedule()` →
-    // `sendLog()` → `rpc.onUserConsoleLog` in vitest/dist/chunks/console.*.js),
-    // so the RPC is issued strictly AFTER the console call returns. Any write
-    // near the end of a file can therefore still be in flight when the
-    // environment is torn down. The file vitest names is wherever the worker's
-    // state pointer happened to be, NOT proof that file logged —
-    // `editDeepLink.test.tsx` produces no console output at all when run alone.
-    //
-    // Nor is there one stray write to silence. `src/components/cms` alone —
-    // 59 of 1569 files — emits 8 late writes from 5 distinct sources, every
-    // one from a useEffect/async path that resolves after its test ended:
-    // React act warnings (CityAutocompleteField, TestComponent), a PostgREST
-    // 42501 on admin_content_views, and two `vi.mock` partial-mock errors.
-    // That is ~200 racing writes across a full run; chasing them one at a
-    // time leaves the next one free to re-break `main`.
-    //
-    // This removes the RPC rather than ignoring the error: with the flag,
-    // `setupConsoleLogSpy()` is never installed and console goes straight to
-    // the process streams. The alternative, `dangerouslyIgnoreUnhandledErrors`,
-    // would swallow every unhandled rejection including real ones.
-    // Cost is only presentation: logs lose their `stdout | file > test` header
-    // and the `silent` option stops applying. CI does not pass `--silent`, so
-    // the same lines were already being printed.
-    disableConsoleIntercept: true,
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html', 'lcov', 'json-summary'],
@@ -268,7 +235,7 @@ export default defineConfig(({ mode }) => ({
             // React core MUST be in its own chunk to avoid circular deps
             { name: 'vendor', test: /node_modules\/react(-dom)?\// },
             { name: 'router', test: /node_modules\/react-router\// },
-            // Styling micro-deps (clsx + tailwind-merge + cva) → shared-utils-v2, which
+            // Styling micro-deps (clsx + tailwind-merge + cva) → utils, which
             // is already on every page's preload list. Without this rolldown
             // homes the canonical clsx inside the RECHARTS chunk (its biggest
             // sharer), so the entry statically imports recharts — which chains
@@ -277,17 +244,10 @@ export default defineConfig(({ mode }) => ({
             // ordered-group variant, NOT the priority-100 group that failed in
             // #1122 — measured entry sizes below before merging.
             {
-              // The v2 suffix deliberately rotates the public asset URL. A
-              // Cloudflare edge cached the prior chunk as HTML, and Pages
-              // deployments cannot purge that response without a zone token.
-              name: 'shared-utils-v2',
+              name: 'utils',
               test: /node_modules\/(clsx|tailwind-merge|class-variance-authority|use-sync-external-store)\//,
             },
-            { name: 'shared-utils-v2', test: /node_modules\/date-fns\// },
-            // React Email/Tiptap and Radix both use Floating UI. Give those
-            // shared primitives their own home so public popovers never pull
-            // in the lazy email editor's entire Tiptap chunk.
-            { name: 'floating-ui', test: /node_modules\/@floating-ui\// },
+            { name: 'utils', test: /node_modules\/date-fns\// },
             { name: 'graph', test: /node_modules\/(react-force-graph|force-graph|d3-)/ },
             { name: 'exceljs', test: /node_modules\/exceljs\// },
             { name: 'maplibre', test: /node_modules\/(maplibre-gl|@protomaps)\// },

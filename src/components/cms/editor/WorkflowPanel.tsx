@@ -31,19 +31,12 @@ import {
 interface WorkflowPanelProps {
   contentType: string;
   itemId: string | null;
-  initialState?: WorkflowState;
-  onWorkflowChange?: () => Promise<void>;
 }
 
-export function WorkflowPanel({
-  contentType,
-  itemId,
-  initialState,
-  onWorkflowChange,
-}: WorkflowPanelProps) {
+export function WorkflowPanel({ contentType, itemId }: WorkflowPanelProps) {
   const config = getContentType(contentType);
 
-  const [currentState, setCurrentState] = useState<WorkflowState>(initialState ?? 'draft');
+  const [currentState, setCurrentState] = useState<WorkflowState>('draft');
   const [publishedAt, setPublishedAt] = useState<string | undefined>(undefined);
   const [scheduledPublishAt, setScheduledPublishAt] = useState<string | undefined>(undefined);
   const [scheduleDraft, setScheduleDraft] = useState<string>('');
@@ -66,7 +59,7 @@ export function WorkflowPanel({
     // eslint-disable-next-line react-hooks/immutability -- loadMetadata declared below; effect fires after render so binding is initialized.
     loadMetadata();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [itemId, config, initialState]);
+  }, [itemId, config]);
 
   const loadMetadata = useCallback(async () => {
     if (!itemId || !config) return;
@@ -80,13 +73,12 @@ export function WorkflowPanel({
         setScheduledPublishAt(sched || undefined);
         setScheduleDraft(sched ? toLocalInputValue(sched) : '');
       }
-      if (!data && initialState) setCurrentState(initialState);
       setMetadataLoaded(true);
     } catch (err) {
       console.error('WorkflowPanel: failed to load metadata', err);
       setMetadataLoaded(true);
     }
-  }, [itemId, config, initialState]);
+  }, [itemId, config]);
 
   const handleTransition = useCallback(
     async (trans: WorkflowTransition, comment?: string) => {
@@ -101,10 +93,9 @@ export function WorkflowPanel({
         }
         setCommentTarget(null);
         setCommentText('');
-        await onWorkflowChange?.();
       }
     },
-    [itemId, config, transition, onWorkflowChange],
+    [itemId, config, transition],
   );
 
   const handleTransitionClick = useCallback(
@@ -146,12 +137,11 @@ export function WorkflowPanel({
         await upsertCMSContentMetadata(config.tableName, itemId, {
           visibility_level: newVisibility,
         });
-        await onWorkflowChange?.();
       } catch (err) {
         console.error('Failed to update visibility:', err);
       }
     },
-    [itemId, config, onWorkflowChange],
+    [itemId, config],
   );
 
   const stateColor = getStateColor(currentState);
@@ -282,7 +272,7 @@ export function WorkflowPanel({
               type="datetime-local"
               value={scheduleDraft}
               onChange={(e) => setScheduleDraft(e.target.value)}
-              className="min-w-0 flex-1 text-sm h-10"
+              className="text-sm h-9"
               aria-label="Scheduled publish at"
             />
             <Button

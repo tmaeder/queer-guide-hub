@@ -10,6 +10,8 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { Skeleton } from '@/components/ui/skeleton';
 import { GatedDetailFallback } from '@/components/safety/GatedDetailFallback';
+import { AddToTripDialog } from '@/components/trips/AddToTripDialog';
+import { ShareEntityDialog } from '@/components/messaging/ShareEntityDialog';
 import { EventMoreEvents } from '@/components/events/EventMoreEvents';
 import { useBreadcrumbs } from '@/contexts/BreadcrumbContext';
 import { useAuth } from '@/hooks/useAuth';
@@ -22,30 +24,33 @@ import { socialSameAs } from '@/lib/social/registry';
 import { toast } from '@/hooks/use-toast';
 import { upsertEventAttendance } from '@/hooks/usePageFetchers';
 import { resolveEntityImage } from '@/lib/images/resolveEntityImage';
+import { MarketplaceForEvent } from '@/components/marketplace/MarketplaceForEvent';
+import { MilestonesForEntity } from '@/components/discovery/MilestonesForEntity';
 import {
   type EventWithRelations,
   EventMasthead,
+  EventActions,
   eventStatusLabel,
   EventFactStrip,
   EventForYou,
-  EventPlanHint,
   EventDecisionCard,
   EventAbout,
-  hasEventAboutContent,
-  hasEventWhereContent,
   EventWhoIsGoing,
   hasWhoIsGoingContent,
+  EventPeopleRail,
   isEventPast,
   EventWhere,
+  EventMobileBar,
   fetchEvent,
   exportEventToCalendar,
-  resolveEventCountry,
+  formatEventDate,
 } from './EventDetail.parts';
 import { PageContainer } from '@/components/layout/PageContainer';
-import { SinglePage } from '@/components/transit/SinglePage';
+import { SinglePage, StickyRailGroup } from '@/components/transit/SinglePage';
 import { EventProgramme } from '@/components/events/EventProgramme';
 import { useEventProgramme } from '@/hooks/useEventProgramme';
 import { programmeLd } from '@/lib/eventProgrammeLd';
+import { PhotoInset } from '@/components/transit/PhotoInset';
 import { ProvenanceLine } from '@/components/transit/ProvenanceLine';
 import { SingleSectionList, SingleRouteRail } from '@/components/transit/SingleSections';
 import {
@@ -54,7 +59,7 @@ import {
   type SingleSectionDef,
 } from '@/components/transit/singleSectionModel';
 import { TagChipRow } from '@/components/tags/TagChipRow';
-import { DestinationSafetyCard } from '@/components/safety/DestinationSafetyCard';
+import { FromTheGlossary } from '@/components/tags/FromTheGlossary';
 import SafetyAlertBanner from '@/components/country/SafetyAlertBanner';
 import { localizedField, type I18nMap } from '@/lib/localizeContent';
 
@@ -65,6 +70,8 @@ export default function EventDetail() {
   const { user } = useAuth();
   const [userAttendance, setUserAttendance] = useState<string | null>(null);
   const [showEventTz, setShowEventTz] = useState(true);
+  const [addToTripOpen, setAddToTripOpen] = useState(false);
+  const [sendEventOpen, setSendEventOpen] = useState(false);
   const venueRef = useRef<HTMLDivElement>(null);
 
   const { track } = useTrackEvent();
@@ -194,9 +201,15 @@ export default function EventDetail() {
   }, [error, t]);
 
   const cityName = event?.cities?.name ?? event?.city ?? null;
-  // Use the event's explicit country. A namesake city can be thousands of
-  // kilometres away; its country must not silently replace the event's location.
-  const effectiveCountry = resolveEventCountry(event);
+  // D10: prefer the city's country when it disagrees with the event's
+  // denormalised country (cities are coordinate-anchored, so they win).
+  const effectiveCountry =
+    event?.cities?.country_id &&
+    event?.countries?.id &&
+    event.cities.country_id !== event.countries.id &&
+    event.cities.countries
+      ? event.cities.countries
+      : (event?.countries ?? null);
   const countryName = effectiveCountry?.name ?? event?.country ?? null;
   const cityLink = event?.cities?.id ? `/city/${event.cities.slug || event.cities.id}` : null;
   const countryLink = effectiveCountry?.id
@@ -278,6 +291,7 @@ export default function EventDetail() {
 
   // ---- render states -------------------------------------------------
 
+  const heroImage = event ? resolveEntityImage('event', event).url : undefined;
   // One definition, shared with the masthead's "Ended" chip — two copies of
   // "has it happened yet" is how a page says Ended in one place and offers
   // tickets in another.
@@ -300,10 +314,8 @@ export default function EventDetail() {
     ? singleSections([
         {
           id: 'about',
-          title: t('events.detail.section.about', 'The lowdown'),
-          content: hasEventAboutContent(event) ? (
-            <EventAbout event={event} onContentUpdated={refetch} />
-          ) : null,
+          title: t('events.detail.section.about', 'About this event'),
+          content: <EventAbout event={event} onContentUpdated={refetch} />,
         },
         {
           // Renders only when the umbrella actually has children (or the child
@@ -317,16 +329,17 @@ export default function EventDetail() {
         },
         {
           id: 'where',
-          title: t('events.detail.section.where', 'Find your way'),
-          content: hasEventWhereContent(event) ? (
+          title: t('events.detail.section.where', 'Getting there'),
+          content: (
             <EventWhere
               event={event}
               venueRef={venueRef}
+              countryId={effectiveCountry?.id ?? event.country_id}
               onOrganizerClick={(organizer) =>
                 navigate(`/events?organizer=${encodeURIComponent(organizer)}`)
               }
             />
-          ) : null,
+          ),
         },
         {
           // Guarded, like every other section on every other single. Without
@@ -336,7 +349,7 @@ export default function EventDetail() {
           // rendered its own "Who's going" h2 and that guard strips only the
           // first heading before checking for a body; both halves are fixed.
           id: 'going',
-          title: t('events.detail.section.going', 'Riding with you'),
+          title: t('events.detail.section.going', "Who's going"),
           content: hasWhoIsGoingContent(event, isPast) ? (
             <EventWhoIsGoing event={event} user={user} isPast={isPast} />
           ) : null,
@@ -397,7 +410,9 @@ export default function EventDetail() {
       isPast={isPast}
       userAttendance={userAttendance}
       onAttendanceUpdate={handleAttendanceUpdate}
+      onAddToTrip={() => setAddToTripOpen(true)}
       onExportToCalendar={handleExportToCalendar}
+      onSendEvent={() => setSendEventOpen(true)}
     />
   );
 
@@ -405,23 +420,14 @@ export default function EventDetail() {
     <>
       <SinglePage
         type="event"
-        density="dense"
-        eyebrow={[
-          t('events.detail.eyebrow', 'Event'),
-          event.event_type && event.event_type !== 'other'
-            ? t(`eventTypes.${event.event_type}`, event.event_type.replace(/_/g, ' '))
-            : null,
-          cityName,
-        ]
-          .filter(Boolean)
-          .join(' · ')}
+        eyebrow={[t('events.detail.eyebrow', 'Event'), cityName].filter(Boolean).join(' · ')}
         title={localizedField(event.title, event.title_i18n as I18nMap, i18n.language)}
         status={eventStatusLabel(event)}
         // No lead: the standfirst below carries where-and-whether-it-is-on,
         // and `events.description` is long-form (98.8% populated) — it belongs
         // in the About section, not squeezed under the title.
         tags={
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-4">
             <EventMasthead
               event={event}
               cityName={cityName}
@@ -433,35 +439,40 @@ export default function EventDetail() {
                 39,899) and was rendered NOWHERE — the single biggest piece of
                 already-collected data missing from this page. */}
             {event.tags && event.tags.length > 0 && (
-              <TagChipRow tags={event.tags} max={6} more="expand" />
+              <TagChipRow tags={event.tags} max={16} more="expand" />
             )}
           </div>
         }
+        action={<EventActions event={event} onShare={() => setSendEventOpen(true)} />}
         body={
           <>
-            {/* Country links and safety information use the same resolved country. */}
+            {/* The city-resolved country, not `event.countries`. The page has
+                always computed `effectiveCountry` because cities are
+                coordinate-anchored and win when the two disagree — but the
+                banner read the denormalised FK, so a disagreement would have
+                stated the wrong country's law. 0 events disagree today; the
+                fix is for the next time a relink moves one. */}
             {effectiveCountry?.lgbti_criminalization && (
               <SafetyAlertBanner
                 criminalization={effectiveCountry.lgbti_criminalization as Record<string, unknown>}
                 countryName={effectiveCountry.name}
               />
             )}
-            <DestinationSafetyCard countryIds={[effectiveCountry?.id ?? event.country_id]} />
-            <div className="flex flex-wrap items-start gap-x-8 gap-y-4 border-b border-border-hairline pb-4">
-              <div className="min-w-0 flex-[1_1_36rem]">
-                <ErrorBoundary section="event-fact-strip" fallback={null}>
-                  <EventFactStrip
-                    event={event}
-                    showEventTz={showEventTz}
-                    setShowEventTz={setShowEventTz}
-                  />
-                </ErrorBoundary>
-              </div>
-              <ErrorBoundary section="event-decision-card" fallback={null}>
-                {decisionCard}
-              </ErrorBoundary>
-            </div>
-            <EventPlanHint event={event} isPast={isPast} />
+            <ErrorBoundary section="event-fact-strip" fallback={null}>
+              <EventFactStrip
+                event={event}
+                showEventTz={showEventTz}
+                setShowEventTz={setShowEventTz}
+              />
+            </ErrorBoundary>
+            <PhotoInset
+              src={heroImage}
+              alt={event.title}
+              fallbackEntityType="event"
+              fallbackKey={event.id}
+              priority
+              caption={cityName}
+            />
             <ErrorBoundary section="event-for-you" fallback={null}>
               <EventForYou
                 event={event}
@@ -474,30 +485,103 @@ export default function EventDetail() {
               activeId={activeId}
               onNavigate={select}
               orientation="horizontal"
-              appearance="stations"
               track="blue"
               label={t('events.detail.sections', 'Sections')}
+              className="lg:hidden"
             />
-            <div
-              className={`grid items-start gap-6 ${sections.length > 1 ? 'lg:grid-cols-2' : ''} [&>#programme]:lg:col-span-2`}
-            >
-              <SingleSectionList sections={sections} />
-            </div>
+            <SingleSectionList sections={sections} />
+          </>
+        }
+        rail={
+          <>
+            {/* ONE copy. This was `hidden md:block` in the rail with a
+                duplicate `md:hidden` copy inside the body — so a phone got the
+                inline one and the rail's contents were dropped outright.
+                `SinglePage`'s rail is a sibling that reflows under the body,
+                which is the whole reason the duplication existed. */}
+            <ErrorBoundary section="event-decision-card" fallback={null}>
+              {decisionCard}
+            </ErrorBoundary>
+            <StickyRailGroup>
+              <SingleRouteRail
+                sections={sections}
+                activeId={activeId}
+                onNavigate={select}
+                orientation="vertical"
+                track="blue"
+                label={t('events.detail.sections', 'Sections')}
+                className="hidden lg:block"
+              />
+              <ProvenanceLine
+                addedAt={event.created_at}
+                checkedAt={event.last_verified_at ?? null}
+                correctHref="/contact"
+              />
+            </StickyRailGroup>
           </>
         }
         footer={
-          <div className="flex flex-col gap-6 pb-4">
-            <ProvenanceLine
-              compact
-              addedAt={event.created_at}
-              checkedAt={event.last_verified_at ?? null}
-              correctHref="/contact"
-            />
+          <div className="flex flex-col gap-12 pb-28 md:pb-12">
+            {/* Self-hiding composite rail: it belongs here, not in the
+                "Who's going" section, where its internal decision to render
+                nothing was invisible to the section filter. */}
+            <ErrorBoundary section="event-glossary" fallback={null}>
+              <FromTheGlossary tags={event.tags} />
+            </ErrorBoundary>
+            <ErrorBoundary section="event-people" fallback={null}>
+              <EventPeopleRail event={event} />
+            </ErrorBoundary>
+            <ErrorBoundary section="event-milestones" fallback={null}>
+              <MilestonesForEntity entityType="event" entityId={event.id} />
+            </ErrorBoundary>
+            <ErrorBoundary section="event-marketplace" fallback={null}>
+              <MarketplaceForEvent eventType={event.event_type} eventTitle={event.title} />
+            </ErrorBoundary>
             <ErrorBoundary section="event-more-events" fallback={null}>
-              <EventMoreEvents eventId={event.id} city={cityName} limit={3} compact />
+              <EventMoreEvents eventId={event.id} city={cityName} />
             </ErrorBoundary>
           </div>
         }
+      />
+
+      <AddToTripDialog
+        open={addToTripOpen}
+        onClose={() => setAddToTripOpen(false)}
+        entity={{
+          type: 'event',
+          id: event.id,
+          name: event.title,
+          latitude: event.latitude,
+          longitude: event.longitude,
+          city_id: event.city_id,
+          country_id: event.country_id,
+          category: event.event_type,
+        }}
+      />
+
+      <ShareEntityDialog
+        open={sendEventOpen}
+        onOpenChange={setSendEventOpen}
+        entity={{
+          entity_table: 'events',
+          entity_id: event.id,
+          title: event.title,
+          subtitle: [formatEventDate(event.start_date, event.end_date), event.venues?.name]
+            .filter(Boolean)
+            .join(' · '),
+          image_url: resolveEntityImage('event', event).url ?? null,
+          path: `/events/${event.slug || event.id}`,
+          gated: Boolean((event as { safety_gated?: boolean }).safety_gated),
+        }}
+      />
+
+      <EventMobileBar
+        event={event}
+        isPast={isPast}
+        user={user}
+        userAttendance={userAttendance}
+        onAddToTrip={() => setAddToTripOpen(true)}
+        onAttendanceUpdate={handleAttendanceUpdate}
       />
     </>
   );

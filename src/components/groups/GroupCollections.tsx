@@ -1,10 +1,10 @@
 import { useState } from 'react';
+import { TrackLoader } from '@/components/transit/TrackLoader';
 import { FolderPlus, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Skeleton } from '@/components/ui/skeleton';
 import {
   Dialog,
   DialogContent,
@@ -45,16 +45,7 @@ export function GroupCollections({ groupId, isMember, className }: GroupCollecti
     : (collections[0] ?? null);
 
   if (isLoading) {
-    return (
-      <div
-        className={cn('flex flex-col gap-4', className)}
-        role="status"
-        aria-label="Loading collections"
-      >
-        <Skeleton className="h-6 w-32" />
-        <Skeleton className="h-40 w-full rounded-container" />
-      </div>
-    );
+    return <div className={cn('h-40 rounded-container bg-card animate-pulse', className)} />;
   }
 
   return (
@@ -65,7 +56,7 @@ export function GroupCollections({ groupId, isMember, className }: GroupCollecti
       </div>
 
       {collections.length === 0 ? (
-        <div className="rounded-container bg-surface-container p-6 text-center text-sm text-muted-foreground">
+        <div className="rounded-container border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
           No collections yet.
           {isMember && ' Create one to start saving venues, events, listings, and trips together.'}
         </div>
@@ -158,7 +149,8 @@ function NewCollectionDialog({ groupId }: { groupId: string }) {
             <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" loading={createMutation.isPending} disabled={!name.trim()}>
+            <Button type="submit" disabled={createMutation.isPending || !name.trim()}>
+              {createMutation.isPending && <TrackLoader size={16} className="mr-1" />}
               Create
             </Button>
           </DialogFooter>
@@ -188,10 +180,7 @@ function CollectionItemsPanel({
       </header>
 
       {isLoading ? (
-        <div className="flex flex-col gap-2" role="status" aria-label="Loading collection items">
-          <Skeleton className="h-12 w-full rounded-element" />
-          <Skeleton className="h-12 w-full rounded-element" />
-        </div>
+        <p className="text-13 text-muted-foreground">Loading…</p>
       ) : items.length === 0 ? (
         <p className="text-13 text-muted-foreground">
           No items yet.

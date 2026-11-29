@@ -8,6 +8,7 @@ import {
   Database,
   Search,
   Clock,
+  Loader2,
   SkipForward,
   TrendingUp,
 } from 'lucide-react';
@@ -38,8 +39,6 @@ import {
   AdminSimpleTable,
   type AdminSimpleColumn,
 } from '@/components/admin/primitives/AdminSimpleTable';
-import { TrackLoader } from '@/components/transit/TrackLoader';
-import { StructuredValueView } from '@/components/cms/fields/structured/StructuredValueView';
 
 type StatusFilter = 'all' | 'running' | 'completed' | 'failed';
 type TypeFilter = 'all' | 'pipeline' | 'workflow';
@@ -54,6 +53,7 @@ const statusClass: Record<string, string> = {
 };
 
 const statusIcon: Record<string, React.ComponentType<{ className?: string }>> = {
+  running: Loader2,
   completed: CheckCircle,
   failed: XCircle,
   dead_letter: XCircle,
@@ -151,11 +151,7 @@ const runColumns: AdminSimpleColumn<UnifiedRun>[] = [
         <span
           className={`inline-flex items-center gap-1 text-2xs px-2 py-0.5 rounded-full ${statusClass[run.status] || 'bg-muted'}`}
         >
-          {run.status === 'running' ? (
-            <TrackLoader size={10} delayMs={0} label="Run in progress" />
-          ) : (
-            <Icon className="h-2.5 w-2.5" />
-          )}
+          <Icon className={`h-2.5 w-2.5 ${run.status === 'running' ? 'animate-spin' : ''}`} />
           {run.status}
         </span>
       );
@@ -646,11 +642,9 @@ export default function MonitorTab() {
                             <span
                               className={`inline-flex items-center gap-1 text-2xs px-1.5 py-0 rounded-badge ${statusClass[state.status as string] || 'bg-muted'}`}
                             >
-                              {state.status === 'running' ? (
-                                <TrackLoader size={10} delayMs={0} label="Node in progress" />
-                              ) : (
-                                <NodeIcon className="h-2.5 w-2.5" />
-                              )}
+                              <NodeIcon
+                                className={`h-2.5 w-2.5 ${state.status === 'running' ? 'animate-spin' : ''}`}
+                              />
                               {state.status as string}
                             </span>
                           </div>
@@ -680,11 +674,11 @@ export default function MonitorTab() {
                   {selectedRun.output_result && (
                     <details className="text-xs">
                       <summary className="cursor-pointer text-muted-foreground hover:text-foreground py-1">
-                        Full output
+                        Raw output
                       </summary>
-                      <div className="bg-muted/40 p-2 rounded-element overflow-auto max-h-56 mt-1">
-                        <StructuredValueView value={selectedRun.output_result} className="text-2xs" />
-                      </div>
+                      <pre className="text-2xs bg-muted/40 p-2 rounded-element overflow-auto max-h-56 mt-1">
+                        {JSON.stringify(selectedRun.output_result, null, 2)}
+                      </pre>
                     </details>
                   )}
                 </div>

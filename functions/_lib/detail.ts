@@ -19,7 +19,6 @@ import { getGlossaryVocabulary } from './glossaryVocabulary';
 import { SITE_ORIGIN, DEFAULT_OG_IMAGE, type RouteMeta } from './routeMeta';
 import { safeOgImage } from './safeOgImage';
 import { categoryLabel, categoryLabelTitle } from './categoryLabels';
-import { buildProfileUrl, normalizeHandle, socialSameAs } from '../../src/lib/social/registry';
 
 export type DetailResult = {
   meta: RouteMeta;
@@ -523,7 +522,7 @@ async function venueDetail(env: Env, slug: string, pathname: string): Promise<De
     // every venue in Victoria, BC pointed at Victoria, SEYCHELLES, and Grad Hvar
     // (Croatia) at a French commune. That is the same-name-city collision class
     // recorded in CLAUDE.md, reached through a link rather than a resolver.
-    'name,slug,description,address,city,state,country,postal_code,latitude,longitude,phone,website,social_links,instagram,images,category,venue_subtype,foursquare_rating,tripadvisor_rating,tomtom_rating,hours,updated_at,safety_gated,review_status,seo_indexable,cities(slug,seo_indexable,duplicate_of_id,shell_status)',
+    'name,slug,description,address,city,state,country,postal_code,latitude,longitude,phone,website,images,category,venue_subtype,foursquare_rating,tripadvisor_rating,tomtom_rating,hours,updated_at,safety_gated,review_status,seo_indexable,cities(slug,seo_indexable,duplicate_of_id,shell_status)',
     // review_status=neq.archived: fetchRows runs with the service role, so the
     // SPA's own archived filter (usePageFetchers → notFound) never applies here;
     // without it every soft-archived venue kept serving full meta + JSON-LD to
@@ -639,7 +638,7 @@ async function venueDetail(env: Env, slug: string, pathname: string): Promise<De
         : undefined,
     telephone: stringField(row, 'phone'),
     image: arrayField(row, 'images')?.[0],
-    sameAs: venueSameAs(row),
+    sameAs: stringField(row, 'website') ? [stringField(row, 'website')] : undefined,
     aggregateRating: aggregate
       ? {
           '@type': 'AggregateRating',
@@ -650,34 +649,6 @@ async function venueDetail(env: Env, slug: string, pathname: string): Promise<De
   };
 
   return { meta, body, jsonLd: renderLd(prune(localBusiness)), indexable: row.seo_indexable !== false };
-}
-
-/**
- * schema.org `sameAs` for a venue: its website plus its social profiles.
- *
- * Until 2026-10-04 this was `[website]` alone and the select list did not even
- * fetch `social_links`/`instagram`, so a venue's Facebook, Instagram and X
- * profiles never reached the crawler markup — which is the markup crawlers
- * actually see (the client builder in `VenueDetail.meta.ts` only renders when
- * this middleware did not inject). Same normalisation as the client:
- * `socialSameAs` from the shared registry, then the bare `instagram` handle
- * when no Instagram URL is already present.
- */
-export function venueSameAs(row: Record<string, unknown>): string[] | undefined {
-  const out: string[] = [];
-  const website = stringField(row, 'website');
-  if (website) out.push(website);
-  const links = row.social_links;
-  if (links && typeof links === 'object' && !Array.isArray(links)) {
-    out.push(...socialSameAs(links as Record<string, unknown>));
-  }
-  // `instagram` usually holds a full URL rather than a handle (the
-  // sync_venue_instagram_from_social trigger copies social_links.instagram
-  // verbatim), so it is normalised rather than appended to a profile prefix.
-  const ig = normalizeHandle('instagram', stringField(row, 'instagram') ?? '');
-  if (ig && !out.some((u) => /instagram\.com/i.test(u))) out.push(buildProfileUrl('instagram', ig));
-  const unique = [...new Set(out)];
-  return unique.length ? unique : undefined;
 }
 
 function mapVenueType(subtype: string): string {
@@ -1254,25 +1225,6 @@ async function personalityDetail(
   };
 }
 
-/**
- * "Portland, Maine" when the city has a same-name sibling in its country,
- * otherwise just "Portland". Prefers the region's name; falls back to the
- * ISO 3166-2 suffix ("US-ME" -> "ME") when region_name is empty or numeric.
- */
-export function cityTitleLabel(
-  name: string,
-  regionName: string | undefined | null,
-  regionCode: string | undefined | null,
-  hasSameNameSibling: boolean,
-): string {
-  if (!hasSameNameSibling) return name;
-  const rn = regionName?.trim();
-  if (rn && !/^[0-9]+$/.test(rn) && rn.toLowerCase() !== name.toLowerCase()) return `${name}, ${rn}`;
-  const m = /^[A-Z]{2}-([A-Z0-9]{1,3})$/.exec(regionCode?.trim() ?? '');
-  if (m && !/^[0-9]+$/.test(m[1])) return `${name}, ${m[1]}`;
-  return name;
-}
-
 // City — programmatic SEO surface for /city/:slug
 
 async function cityDetail(env: Env, slug: string, pathname: string): Promise<DetailResult | null> {
@@ -1285,7 +1237,7 @@ async function cityDetail(env: Env, slug: string, pathname: string): Promise<Det
     'cities',
     'slug',
     slug,
-    'id,name,slug,description,image_url,latitude,longitude,country_id,is_capital,is_major_city,population,lgbt_friendly_rating,shell_status,seo_indexable,updated_at,region_name,region_code',
+    'id,name,slug,description,image_url,latitude,longitude,country_id,is_capital,is_major_city,population,lgbt_friendly_rating,shell_status,seo_indexable,updated_at',
   );
   if (!cityRow) return null;
 
@@ -1313,28 +1265,6 @@ async function cityDetail(env: Env, slug: string, pathname: string): Promise<Det
   const image = stringField(cityRow, 'image_url');
   const cityId = stringField(cityRow, 'id');
 
-  // Since 99991791233840 one country may hold two cities of the same name
-  // (Portland, Maine and Portland, Oregon). Their pages must not share a
-  // title, so the region is added exactly when a live same-name sibling
-  // exists — never otherwise, so the other ~5,600 titles do not move.
-  const countryId = stringField(cityRow, 'country_id');
-  const siblings =
-    cityId && countryId
-      ? await fetchRows(
-          env,
-          'cities',
-          'id',
-          `country_id=eq.${countryId}&name=eq.${encodeURIComponent(name)}&duplicate_of_id=is.null&id=neq.${cityId}`,
-          1,
-        ).catch(() => [])
-      : [];
-  const label = cityTitleLabel(
-    name,
-    stringField(cityRow, 'region_name'),
-    stringField(cityRow, 'region_code'),
-    siblings.length > 0,
-  );
-
   // Aggregate venues + events for this city. Best-effort — if either fails the
   // page still renders with whatever we have.
   const [venues, events] = await Promise.all([
@@ -1361,10 +1291,10 @@ async function cityDetail(env: Env, slug: string, pathname: string): Promise<Det
   ]);
 
   const meta: RouteMeta = {
-    title: truncate(`LGBTQ+ guide to ${label}${TITLE_SUFFIX}`, MAX_TITLE),
+    title: truncate(`LGBTQ+ guide to ${name}${TITLE_SUFFIX}`, MAX_TITLE),
     description: truncate(
       description ||
-        `Queer venues, events, hotels and travel tips for ${label}. ${venues.length} venues, ${events.length} upcoming events on Queer Guide.`,
+        `Queer venues, events, hotels and travel tips for ${name}. ${venues.length} venues, ${events.length} upcoming events on Queer Guide.`,
       MAX_DESC,
     ),
     ogImage: safeOgImage(image ?? DEFAULT_OG_IMAGE),
@@ -1393,10 +1323,10 @@ async function cityDetail(env: Env, slug: string, pathname: string): Promise<Det
   const glossary = await getGlossaryVocabulary(env);
   const body = `<main data-prerendered="bot-ua">
     <article>
-      <h1>LGBTQ+ guide to ${escape(label)}</h1>
+      <h1>LGBTQ+ guide to ${escape(name)}</h1>
       ${description ? paragraphsHtmlLinked(description, glossary) : `<p>${escape(name)} is part of the global queer life Queer Guide tracks. Below are the venues, events and travel tips we have on file for ${escape(name)}.</p>`}
-      ${venues.length ? `<section><h2>Top LGBTQ+ venues in ${escape(label)}</h2><ul>\n        ${venuesList}\n      </ul></section>` : ''}
-      ${events.length ? `<section><h2>Upcoming LGBTQ+ events in ${escape(label)}</h2><ul>\n        ${eventsList}\n      </ul></section>` : ''}
+      ${venues.length ? `<section><h2>Top LGBTQ+ venues in ${escape(name)}</h2><ul>\n        ${venuesList}\n      </ul></section>` : ''}
+      ${events.length ? `<section><h2>Upcoming LGBTQ+ events in ${escape(name)}</h2><ul>\n        ${eventsList}\n      </ul></section>` : ''}
       <section><h2>Plan your trip</h2><p>Check the <a href="/travel">country safety guide</a> before you go, and browse <a href="/hotels">queer-friendly hotels</a> and <a href="/villages">queer villages</a> for a place to stay.</p></section>
     </article>
     <nav aria-label="Site sections">
@@ -1413,7 +1343,7 @@ async function cityDetail(env: Env, slug: string, pathname: string): Promise<Det
     '@context': 'https://schema.org',
     '@type': 'Place',
     name,
-    description: description || `LGBTQ+ guide to ${label} on Queer Guide.`,
+    description: description || `LGBTQ+ guide to ${name} on Queer Guide.`,
     url: `${SITE_ORIGIN}${pathname}`,
     image,
     geo:
@@ -2225,65 +2155,43 @@ const DETAIL_ROUTE_RE =
 // nothing canonicalises.
 
 // Static SPA sub-routes that share a segment with detail routes
-// (/venues/guides, /news/all, /city/compare, …). These are never entity slugs
-// — treating one as an entity slug made the middleware return a hard 404 for
-// the whole page before React ever ran. /news/all (the "Open archive" CTA),
-// /news/me and /venues/guides were all dead in production that way.
-//
-// Keyed BY NAMESPACE, deliberately. This was a FLAT set, so a slug reserved
-// for one route was reserved under every detail kind: `/news/all` is a real
-// page, and reserving `all` globally made `/tags/all`, `/city/all`,
-// `/venues/all` and `/personalities/all` answer 200 at URLs with no row —
-// four soft-404s to protect one page. Measured on prod 2026-10-10 with a
-// Googlebot UA: /tags/all 200 for a DEPRECATED tag, while /tags/us (an
-// equally deprecated tag that happened not to be reserved) correctly 404'd.
-// The flat set also carried three entries no route ever needed — `share`,
-// `marketplace` and `milestones` all resolve under a first segment that is
-// not a detail kind at all (/marketplace/share, /admin/personalities/
-// milestones), so they only ever widened the hole.
-//
-// Every entry must correspond to a real static route in src/routes.tsx under
-// THAT first segment. `reservedDetailSlugs.test.ts` resolves the route table's
-// JSX nesting and checks both directions: a listed route must not be a detail
-// path, and the same slug under a namespace that does not own it must be.
-const RESERVED_DETAIL_SLUGS: Record<string, ReadonlySet<string>> = {
-  venues: new Set([
-    'events',
-    'groups',
-    'guides',
-    'hotels',
-    'leaderboard',
-    'marketplace',
-    'news',
-    'passport',
-    'resources',
-    'travel',
-  ]),
-  events: new Set(['guides']),
-  news: new Set(['all', 'me']),
+// (/venues/guides, /events/guides, legacy /venues/leaderboard redirect, …).
+// These are never entity slugs — treating them as one made the middleware
+// return a hard 404 for the whole page.
+const RESERVED_DETAIL_SLUGS = new Set([
+  'guides',
+  'leaderboard',
+  'passport',
+  'share',
+  'hotels',
+  'events',
+  'news',
+  'marketplace',
+  'travel',
+  'groups',
+  'resources',
+  // Missing entries here are invisible until someone loads the page: the route
+  // exists in the SPA, but the edge hard-404s it before React ever runs.
+  // /news/all (the "Open archive" CTA), /news/me and /personalities/milestones
+  // were all dead in production this way. `reservedDetailSlugs.test.ts` parses
+  // src/routes.tsx and fails if a static sub-route is missing from this set.
+  'all',
+  'me',
+  'milestones',
   // /city/compare — the two-city comparison tool, not a city slug.
-  city: new Set(['compare']),
-  // /tags/interactions (drug interaction chart) and /tags/sti-guide. The SPA
-  // routes also reserve the names so no tag can ever claim them.
-  tags: new Set(['interactions', 'sti-guide']),
-};
-
-// `tag/:slug` and `personality/:slug` are SlugAliasRedirect routes onto the
-// plural namespace, so they must inherit its reservations — otherwise
-// /tag/interactions hard-404s at the edge before the redirect can run.
-// The singular forms with no SPA route at all (`venue`, `event`, `hotel`,
-// `village`) are deliberately absent: a hard 404 there is honest.
-const DETAIL_KIND_ALIASES: Record<string, string> = {
-  tag: 'tags',
-  personality: 'personalities',
-};
+  'compare',
+  // /tags/interactions — the drug interaction chart. Not a tag slug; the SPA
+  // route also reserves the name so no tag can ever claim it.
+  'interactions',
+  // /tags/sti-guide — the STI transmission/testing/protection guide. Same
+  // shape as interactions: a static page under the tag namespace.
+  'sti-guide',
+]);
 
 function matchDetailPath(pathname: string): RegExpMatchArray | null {
   const m = pathname.match(DETAIL_ROUTE_RE);
   if (!m) return null;
-  const kindRaw = m[1].toLowerCase();
-  const kind = DETAIL_KIND_ALIASES[kindRaw] ?? kindRaw;
-  if (RESERVED_DETAIL_SLUGS[kind]?.has(decodeURIComponent(m[2]).toLowerCase())) return null;
+  if (RESERVED_DETAIL_SLUGS.has(decodeURIComponent(m[2]).toLowerCase())) return null;
   return m;
 }
 

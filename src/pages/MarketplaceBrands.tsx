@@ -279,7 +279,7 @@ export default function MarketplaceBrands() {
       {showHighlight && (
         <section
           aria-labelledby="makers-counter"
-          className="overflow-hidden rounded-container border-b border-border-hairline bg-surface-container-low"
+          className="border-b border-border-hairline bg-surface-container-low"
         >
           <PageContainer flush className="py-8 md:py-12">
             <SectionHeader
@@ -310,7 +310,7 @@ export default function MarketplaceBrands() {
       <section className="border-b border-border-hairline">
         <PageContainer flush className="flex flex-col gap-4 py-4 md:py-6">
           <label className="flex h-12 items-center gap-2 bg-card px-4 shadow-soft rounded-container">
-            <TransitIcon name="search" size={24} />
+            <TransitIcon name="search" size={20} />
             <span className="sr-only">{t('marketplace.searchMakers', 'Search makers')}</span>
             <input
               value={search}
@@ -454,7 +454,7 @@ export default function MarketplaceBrands() {
                     <li key={b.slug}>
                       {showHeading && (
                         <h3
-                          className="mt-8 inline-flex rounded-element bg-surface-container-high px-4 py-2 font-display text-headline leading-none first:mt-0"
+                          className="mt-8 border-b-2 border-foreground pb-1 font-display text-headline leading-none first:mt-0"
                           aria-label={
                             bucket === '#'
                               ? t(
@@ -506,7 +506,7 @@ export default function MarketplaceBrands() {
         <PageContainer flush className="py-12 md:py-16">
           <section
             aria-labelledby="makers-end-of-line"
-            className="overflow-hidden rounded-container bg-foreground p-6 text-background md:p-8"
+            className="bg-foreground p-6 text-background md:p-8"
           >
             <p className="text-2xs font-bold uppercase tracking-label text-background/70">
               {t('marketplace.endOfLine', 'End of line')}
@@ -516,7 +516,7 @@ export default function MarketplaceBrands() {
             </h2>
             <LocalizedLink
               to="/marketplace"
-              className="mt-4 inline-flex items-center gap-2 rounded-element bg-background/15 px-4 py-2 text-13 font-bold text-background no-underline transition-colors hover:bg-background hover:text-foreground"
+              className="border mt-4 inline-flex items-center gap-2 border-background px-4 py-2 text-13 font-bold text-background no-underline transition-colors hover:bg-background hover:text-foreground"
             >
               {t('marketplace.browseAll', 'Browse the marketplace')} →
             </LocalizedLink>

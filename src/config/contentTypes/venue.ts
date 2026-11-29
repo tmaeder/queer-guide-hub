@@ -26,8 +26,7 @@ export const venueFields: FieldConfig[] = [
     filterable: true,
     // Was a hand-maintained list offering beach / cruise_club / bookstore, none of which
     // venues_category_check allows — picking one failed the save outright — while
-    // omitting event-venue, which is legal and in use. Organisation is a role
-    // on the parent identity, rather than a physical-location category.
+    // omitting organization and event-venue, which are legal and in use.
     options: VENUE_CATEGORY_OPTIONS,
   },
   {
@@ -42,8 +41,7 @@ export const venueFields: FieldConfig[] = [
       { value: 'apartment', label: 'Apartment' },
       { value: 'resort', label: 'Resort' },
       { value: 'guesthouse', label: 'Guesthouse' },
-      { value: 'villa', label: 'Villa' },
-      { value: 'campground', label: 'Campground' },
+      { value: 'other', label: 'Other' },
     ],
   },
   // Location
@@ -93,7 +91,6 @@ export const venueFields: FieldConfig[] = [
     },
   },
   { name: 'postal_code', label: 'Postal Code', type: 'text', group: 'location' },
-  { name: 'timezone', label: 'Timezone', type: 'text', group: 'location', readOnly: true },
   {
     name: 'latitude',
     label: 'Latitude',
@@ -113,14 +110,7 @@ export const venueFields: FieldConfig[] = [
     max: 180,
   },
   // Details
-  {
-    name: 'phone',
-    label: 'Phone',
-    type: 'phone',
-    group: 'details',
-    helpText:
-      'Saved as +<country code><number> without spaces, e.g. +493012345678. A national number is converted using the country.',
-  },
+  { name: 'phone', label: 'Phone', type: 'phone', group: 'details' },
   { name: 'email', label: 'Email', type: 'email', group: 'details' },
   { name: 'website', label: 'Website', type: 'url', group: 'details' },
   { name: 'instagram', label: 'Instagram', type: 'text', group: 'details', placeholder: '@handle' },
@@ -143,7 +133,7 @@ export const venueFields: FieldConfig[] = [
     label: 'Opening Hours',
     type: 'json',
     group: 'details',
-    helpText: 'Opening and closing time per day',
+    helpText: 'JSON with day names as keys',
   },
   { name: 'amenities', label: 'Amenities', type: 'tags', group: 'details' },
   { name: 'services', label: 'Services', type: 'tags', group: 'details' },
@@ -248,7 +238,7 @@ export const venueFields: FieldConfig[] = [
     filterable: true,
     listColumn: true,
   },
-  { name: 'city_id', label: 'City', type: 'text', group: 'external', hidden: true },
+  { name: 'city_id', label: 'City Reference', type: 'text', group: 'external', hidden: true },
   { name: 'country_id', label: 'Country Reference', type: 'text', group: 'external', hidden: true },
   {
     name: 'queer_village_id',

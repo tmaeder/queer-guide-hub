@@ -7,7 +7,7 @@ import { SelfHelpDrawer } from '../SelfHelpDrawer';
 
 describe('SelfHelpDrawer', () => {
   it('renders', () => {
-    const { container } = render(<SelfHelpDrawer country="CH" />);
+    const { container } = render(<SelfHelpDrawer />);
     expect(container).toBeTruthy();
   });
 });

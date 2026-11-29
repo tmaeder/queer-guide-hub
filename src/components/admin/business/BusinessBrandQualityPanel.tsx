@@ -27,7 +27,6 @@ import {
   type BusinessBrandEntityType,
   type QualityFindingState,
 } from '@/hooks/useBusinessSpine';
-import { summarizeStructured } from '@/components/cms/fields/structured/structuredValue';
 
 const DIMENSIONS = [
   'identity',
@@ -220,7 +219,7 @@ export function BusinessBrandQualityPanel() {
         </div>
       )}
 
-      <Table variant="admin">
+      <Table>
         <TableHeader>
           <TableRow>
             <TableHead className="w-10">
@@ -265,9 +264,9 @@ export function BusinessBrandQualityPanel() {
               </TableCell>
               <TableCell
                 className="max-w-sm truncate text-12 text-muted-foreground"
-                title={summarizeStructured(finding.evidence, 20)}
+                title={JSON.stringify(finding.evidence)}
               >
-                {summarizeStructured(finding.evidence)}
+                {JSON.stringify(finding.evidence)}
               </TableCell>
             </TableRow>
           ))}

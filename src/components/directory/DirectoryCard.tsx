@@ -228,7 +228,7 @@ export const DirectoryCard = ({ type, name, data, onClick }: DirectoryCardProps)
     return null;
   };
   const cardContent = (
-    <Card className="group cursor-pointer overflow-hidden transition-all duration-normal hover:-translate-y-0.5 hover:shadow-soft-hover">
+    <Card className="border group overflow-hidden transition-colors duration-normal hover:border-foreground/40 cursor-pointer">
       {/* Country Image */}
       {type === 'country' && (
         <div
@@ -245,7 +245,14 @@ export const DirectoryCard = ({ type, name, data, onClick }: DirectoryCardProps)
               }}
               className="flex"
             >
-              <div className="shimmer h-full w-full bg-muted-foreground/20" />
+              <div
+                style={{
+                  animation: 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                  backgroundColor: 'hsl(var(--muted-foreground) / 0.2)',
+                  width: '100%',
+                  height: '100%',
+                }}
+              ></div>
             </div>
           ) : (
             <img

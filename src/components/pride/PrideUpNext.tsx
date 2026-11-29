@@ -79,10 +79,10 @@ export function PrideUpNext({ events, selectedId, onSelect, limit = 8 }: PrideUp
               onClick={() => onSelect?.(isSelected ? null : e.id)}
               aria-pressed={isSelected}
               className={cn(
-                'snap-start min-h-11 shrink-0 w-[240px] p-4 text-left rounded-container bg-background shadow-soft transition-all',
+                'snap-start shrink-0 w-[240px] min-h-0 p-4 text-left rounded-container bg-background transition-colors',
                 isSelected
-                  ? 'bg-surface-container'
-                  : 'hover:-translate-y-0.5 hover:shadow-soft-hover',
+                  ? 'border border-border-hairline'
+                  : 'border border-foreground/15 hover:border-border-hairline',
               )}
             >
               <div className="flex items-center justify-between text-xs2 uppercase tracking-label text-muted-foreground mb-2">

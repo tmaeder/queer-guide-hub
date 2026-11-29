@@ -3,14 +3,13 @@ import * as maplibregl from 'maplibre-gl';
 import { type GeoJSONSource } from 'maplibre-gl';
 import { FOCUS_RING_LAYER, FOCUS_SOURCE } from '@/config/mapLayers';
 import { ink } from '@/lib/mapTokens';
-import { durationMs, imperativeDurationMs } from '@/lib/animation';
 
 interface UseFocusRingParams {
   mapRef: MutableRefObject<maplibregl.Map | null>;
   mapReady: boolean;
   selectedId?: string | null;
   highlightedId?: string | null;
-  pointsGeoJSON: GeoJSON.FeatureCollection<GeoJSON.Point, { id: string }>;
+  pointsGeoJSON: GeoJSON.FeatureCollection;
 }
 
 /**
@@ -59,10 +58,7 @@ export function useFocusRing({
           'circle-stroke-width': 3.5,
           'circle-stroke-color': ink(),
           'circle-stroke-opacity': 1,
-          'circle-radius-transition': {
-            duration: imperativeDurationMs(durationMs.fast),
-            delay: 0,
-          },
+          'circle-radius-transition': { duration: 180, delay: 0 },
         },
       });
     }

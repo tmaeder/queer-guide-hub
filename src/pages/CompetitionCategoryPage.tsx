@@ -1,4 +1,3 @@
-import { useReferenceTaxonomy } from '@/hooks/useReferenceTaxonomy';
 import { Suspense, lazy, useMemo } from 'react';
 import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -68,8 +67,6 @@ const VIEWS: { id: View; labelKey: string; fallback: string }[] = [
 ];
 
 export default function CompetitionCategoryPage({ category }: { category: CompetitionCategory }) {
-  useReferenceTaxonomy('competition_category');
-
   const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
 
@@ -224,11 +221,7 @@ export default function CompetitionCategoryPage({ category }: { category: Compet
           {view === 'charts' && (
             <>
               <CompetitionCharts competitions={competitions} entries={entries} />
-              <Suspense
-                fallback={
-                  <div className="mt-8 h-[600px] w-full animate-pulse rounded-container bg-muted" />
-                }
-              >
+              <Suspense fallback={<div className="mt-8 h-[600px] w-full animate-pulse bg-muted" />}>
                 <CompetitionMap entries={entries} />
               </Suspense>
             </>
@@ -352,7 +345,7 @@ function GridView({
       </label>
       <select
         id="competition-edition"
-        className="mt-2 w-full max-w-form rounded-element bg-surface-container-high px-4 py-2 text-15 shadow-soft focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+        className="mt-2 w-full max-w-form rounded-element border border-input bg-card px-4 py-2 text-15"
         value={editionSlug ?? ''}
         onChange={(e) => onSelect(e.target.value)}
       >

@@ -6,7 +6,7 @@ type MarketplaceListing = Database['public']['Tables']['marketplace_listings']['
   venues?: { name: string; address: string; city: string } | null;
 };
 
-export function useMarketplaceListingsByIds(ids: string[], overviewOnly = false) {
+export function useMarketplaceListingsByIds(ids: string[]) {
   const [data, setData] = useState<MarketplaceListing[]>([]);
   const [loading, setLoading] = useState(true);
   const key = ids.join(',');
@@ -21,13 +21,11 @@ export function useMarketplaceListingsByIds(ids: string[], overviewOnly = false)
     }
     setLoading(true);
     (async () => {
-      let query = supabase
+      const { data: rows, error } = await supabase
         .from('marketplace_listings')
         .select('*, venues(name, address, city)')
         .in('id', ids)
         .eq('status', 'active');
-      if (overviewOnly) query = query.eq('overview_eligible', true);
-      const { data: rows, error } = await query;
       if (cancelled) return;
       if (error || !rows) setData([]);
       else {
@@ -41,7 +39,7 @@ export function useMarketplaceListingsByIds(ids: string[], overviewOnly = false)
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, overviewOnly]);
+  }, [key]);
 
   return { data, loading };
 }

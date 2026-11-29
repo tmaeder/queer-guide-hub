@@ -3,13 +3,7 @@ project_id = "xqeacpakadqfxjxjcewc"
 [api]
 enabled = true
 port = 54321
-# Mirrors the linked project's PostgREST `db_schema` exactly (verified
-# 2026-10-16: "public, pgmq_public"). `graphql_public` was REMOVED on 2026-10-16
-# to close the pg_graphql introspection exposure — /graphql/v1 is unused by this
-# product and now answers PGRST106. Nothing in CI runs `supabase config push`,
-# but a hand-run one with the old value would both re-expose GraphQL and drop
-# pgmq_public, so keep this line in step with the remote setting.
-schemas = ["public", "pgmq_public"]
+schemas = ["public", "graphql_public"]
 extra_search_path = ["public", "extensions"]
 max_rows = 1000
 
@@ -141,17 +135,6 @@ verify_jwt = false
 [functions.tag-enrichment-sweep]
 verify_jwt = false
 
-[functions.tag-imagery]
-# Same posture, same measured reason as categorize-tags above. The driver
-# (scripts/data-quality/backfill-tag-images.mjs) posts through pg_net with
-# ONLY x-internal-secret and no Authorization header, so the secret never
-# leaves the database — with verify_jwt on, the gateway answers
-# UNAUTHORIZED_NO_AUTH_HEADER and hasInternalSecret() is never reached, i.e.
-# the function is unreachable by its only caller. The function self-gates
-# with requireInternalOrAdmin, which accepts the secret, a service-role
-# bearer or an admin JWT.
-verify_jwt = false
-
 [functions.calendar-feed]
 verify_jwt = false
 
@@ -171,14 +154,6 @@ verify_jwt = false
 verify_jwt = false
 
 [functions.import-ilga-data]
-verify_jwt = false
-
-# verify_jwt only proves a JWT is VALID, never what role it carries — so with
-# it on, the publishable anon key (public, it ships in the client bundle) was
-# enough to invoke this and write api_error rows. Measured on prod 2026-10-16.
-# The real gate is now requireInternalOrAdmin in the function body, reached by
-# cron with X-Internal-Secret from Vault.
-[functions.sync-supabase-advisors]
 verify_jwt = false
 
 # Same shape as import-ilga-data: invoked by pg_cron through net.http_post, and
@@ -652,42 +627,4 @@ verify_jwt = false
 verify_jwt = false
 
 [functions.source-gaytravel4u]
-verify_jwt = false
-
-# Public feedback/correction intake. The function validates the only two
-# accepted content types, rate-limits by IP and owns its narrow screenshot
-# namespace; it never accepts directory entities or arbitrary upload prefixes.
-[functions.submit-community-report]
-verify_jwt = false
-
-# Cloudflare admin UI uses user JWTs; the handler also validates the admin role.
-[functions.cloudflare-api]
-verify_jwt = true
-
-[functions.complete-entity-location]
-verify_jwt = false
-
-# Accepts scoped Redirects credentials or verified user JWTs. The handler owns
-# both checks; scoped tokens are not Supabase JWTs and must reach that check.
-[functions.redirect-api]
-verify_jwt = false
-
-# Scheduled notification consumer validates internal secret or an admin session.
-[functions.redirect-access-notifications]
-verify_jwt = false
-
-# Dedicated hostname lifecycle consumer; validates internal secret or admin session.
-[functions.redirect-domain-provisioner]
-verify_jwt = false
-
-# Durable orphan/replaced-logo cleanup validates internal secret or admin session.
-[functions.redirect-qr-assets-cleanup]
-verify_jwt = false
-
-# Signed outgoing webhook queue validates an internal secret or owner account.
-[functions.redirect-webhooks-dispatch]
-verify_jwt = false
-
-# Durable DNS instruction outbox; the handler checks the internal secret/current admin.
-[functions.redirect-domain-instruction-mail]
 verify_jwt = false

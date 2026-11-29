@@ -25,6 +25,5 @@
     "noFallthroughCasesInSwitch": true,
     "noImplicitReturns": true
   },
-  "include": ["functions"],
-  "exclude": ["functions/**/*.test.ts", "functions/**/*.test.tsx"]
+  "include": ["functions"]
 }

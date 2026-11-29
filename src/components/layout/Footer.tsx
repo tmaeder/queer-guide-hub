@@ -8,7 +8,6 @@ import { INTENT_NAV, INTENT_TRACK, isIntentActive } from '@/config/navigation';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { OPEN_COOKIE_PREFERENCES_EVENT } from '@/lib/analyticsConsent';
 import { Wordmark } from '@/components/brand/Wordmark';
-import { useSiteBranding } from '@/hooks/useSiteBranding';
 import { TrackSwatch } from '@/components/transit/TrackSwatch';
 import { PAGE_GUTTER } from '@/components/layout/PageContainer';
 import { FooterTracks } from './FooterTracks';
@@ -20,10 +19,7 @@ import { FooterTracks } from './FooterTracks';
  * Structure is load-bearing and specified, not stylistic:
  *   1. two crossing track lines, so the page ends on the metaphor it opened on
  *   2. columns are TRACKS, not a sitemap dump — one per intent, each led by its
- *      own line swatch, so the footer teaches the same SEVEN jobs the topbar
- *      does (INTENT_NAV holds seven; "six" was stale here, in FooterTracks and
- *      in the design-system README while the grid below already said
- *      `xl:grid-cols-7`)
+ *      own line swatch, so the footer teaches the same six jobs the topbar does
  *   3. the anti-discrimination policy and the crisis lines sit ABOVE the legal
  *      row, "because that is the order of importance, not the order of
  *      convention"
@@ -53,7 +49,7 @@ const legalLinks = [
  *  target entity), so there is nothing target-less to open from here; the real
  *  target-less surface is the contact form's Safety & Moderation lane, which
  *  now accepts `?category=` so the link arrives with that lane already picked. */
-const REPORT_HREF = '/submit/feedback?category=safety';
+const REPORT_HREF = '/contact?category=safety';
 
 export interface FooterProps {
   /**
@@ -75,12 +71,6 @@ export function Footer({ variant = 'full' }: FooterProps = {}) {
   const { pathname } = useLocation();
   const currentYear = new Date().getFullYear();
   const localePath = pathname.replace(/^\/(?:[a-z]{2}\/)?/, '/');
-  // The compact footer's home link used a hardcoded "Queer Guide" as its
-  // accessible name while the Header reads the same value from published
-  // branding, so a rebranded /admin/design deployment still announced the
-  // stock name here.
-  const branding = useSiteBranding();
-  const siteName = branding.siteName ?? 'Queer Guide';
 
   if (variant === 'compact') {
     // No data-attribution row here, deliberately. The obligation attaches to
@@ -97,11 +87,7 @@ export function Footer({ variant = 'full' }: FooterProps = {}) {
               separated by its shadow and the gap around it" (panel 11). */}
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 rounded-panel bg-card px-6 py-6 shadow-soft">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-              <LocalizedLink
-                to="/"
-                className="inline-flex min-h-11 items-center no-underline"
-                aria-label={siteName}
-              >
+              <LocalizedLink to="/" className="no-underline" aria-label="Queer Guide">
                 <Wordmark className="text-title text-foreground" />
               </LocalizedLink>
               <p className="text-13 text-muted-foreground">
@@ -113,28 +99,16 @@ export function Footer({ variant = 'full' }: FooterProps = {}) {
               className="flex flex-wrap items-center gap-x-6 gap-y-2 text-13 font-bold"
             >
               {/* Order is the priority order, not the conventional one. */}
-              <LocalizedLink
-                to={REPORT_HREF}
-                className="inline-flex min-h-11 items-center no-underline hover:underline"
-              >
+              <LocalizedLink to={REPORT_HREF} className="no-underline hover:underline">
                 {t('footer.report', 'Report')}
               </LocalizedLink>
-              <LocalizedLink
-                to="/help"
-                className="inline-flex min-h-11 items-center no-underline hover:underline"
-              >
+              <LocalizedLink to="/help" className="no-underline hover:underline">
                 {t('footer.hotlines', 'Hotlines')}
               </LocalizedLink>
-              <LocalizedLink
-                to="/privacy"
-                className="inline-flex min-h-11 items-center no-underline hover:underline"
-              >
+              <LocalizedLink to="/privacy" className="no-underline hover:underline">
                 {t('footer.privacy', 'Privacy')}
               </LocalizedLink>
-              <LocalizedLink
-                to="/terms"
-                className="inline-flex min-h-11 items-center no-underline hover:underline"
-              >
+              <LocalizedLink to="/terms" className="no-underline hover:underline">
                 {t('footer.terms', 'Terms')}
               </LocalizedLink>
             </nav>
@@ -180,9 +154,7 @@ export function Footer({ variant = 'full' }: FooterProps = {}) {
             chrome. The columns LINK rather than describe: a subtitle paragraph
             under a heading is the one thing in a footer nobody clicks. */}
         <nav
-          // Translated: this was the one nav landmark name in the whole chrome
-          // still hardcoded in English, in an 11-locale product.
-          aria-label={t('footer.navigation', 'Footer navigation')}
+          aria-label="Footer navigation"
           className="mt-8 grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7"
         >
           {INTENT_NAV.map((intent) => {
@@ -195,7 +167,7 @@ export function Footer({ variant = 'full' }: FooterProps = {}) {
                   <LocalizedLink
                     to={intent.to}
                     aria-current={active ? 'page' : undefined}
-                    className="inline-flex min-h-11 items-center text-15 font-bold text-background no-underline underline-offset-4 hover:underline"
+                    className="text-15 font-bold text-background no-underline underline-offset-4 hover:underline"
                   >
                     {t(intent.labelKey, intent.fallback)}
                   </LocalizedLink>
@@ -206,7 +178,7 @@ export function Footer({ variant = 'full' }: FooterProps = {}) {
                       <LocalizedLink
                         to={child.to}
                         aria-current={localePath === child.to ? 'page' : undefined}
-                        className="flex min-h-11 items-center text-13 text-background/70 no-underline underline-offset-4 hover:text-background hover:underline"
+                        className="block py-1 text-13 text-background/70 no-underline underline-offset-4 hover:text-background hover:underline"
                       >
                         {t(child.labelKey, child.fallback)}
                       </LocalizedLink>
@@ -228,7 +200,7 @@ export function Footer({ variant = 'full' }: FooterProps = {}) {
            as cluttered. The policy is the quiet half now and the crisis card
            is the loud one, because only one of them is something a reader
            might need in the next thirty seconds. ────────────────────────── */}
-      <div className="mt-12">
+      <div className="mt-10 border-t border-background">
         <div
           className={cn(
             'mx-auto grid w-full max-w-page items-start gap-8 py-8 md:grid-cols-2',
@@ -236,16 +208,10 @@ export function Footer({ variant = 'full' }: FooterProps = {}) {
           )}
         >
           <div>
-            {/* Rank 4 is Space Grotesk 700, never Anton.
-                `font-sans` is REQUIRED here and is not decoration: index.css
-                puts the display face on the bare `h2` ELEMENT, unlayered, so
-                this heading rendered in Anton 400 — with `font-bold` a no-op,
-                since Anton ships one weight and `font-synthesis-weight: none`
-                suppresses the fake. The old comment here claimed the opposite
-                ("dropping font-display with it"), and the guard it cited was
-                blind to a face inherited from the tag. The opt-out had to be
-                added to that selector before this class could do anything. */}
-            <h2 className="max-w-md font-sans text-title font-bold leading-tight">
+            {/* Rank 4 is Space Grotesk 700, never Anton — dropping this from
+                text-headline to text-title means dropping font-display with
+                it (rankFourFace.test.ts). */}
+            <h2 className="max-w-md text-title font-bold leading-tight">
               {t('footer.antiDiscrimination.title', "We don't do bigotry here.")}
             </h2>
             <p className="mt-4 max-w-md text-13 leading-relaxed text-background/70">
@@ -256,7 +222,7 @@ export function Footer({ variant = 'full' }: FooterProps = {}) {
             </p>
             <LocalizedLink
               to={REPORT_HREF}
-              className="mt-4 inline-flex min-h-11 items-center rounded-element bg-background/15 px-4 py-2 text-xs2 font-bold text-background no-underline transition-colors hover:bg-background hover:text-foreground"
+              className="border mt-4 inline-block border-background px-4 py-2 text-xs2 font-bold text-background no-underline transition-colors hover:bg-background hover:text-foreground"
             >
               {t('footer.reportSomething', 'Report something')}
             </LocalizedLink>
@@ -268,7 +234,7 @@ export function Footer({ variant = 'full' }: FooterProps = {}) {
               that sat above it was a third heading saying the same thing. */}
           <LocalizedLink
             to="/help"
-            className="block rounded-container bg-background/10 p-6 text-background no-underline transition-colors hover:bg-background hover:text-foreground"
+            className="border block border-background p-6 text-background no-underline transition-colors hover:bg-background hover:text-foreground"
           >
             <span className="block font-display text-headline leading-tight">
               {t('footer.emergency.title', 'Crisis lines, 24 hours')}
@@ -283,12 +249,15 @@ export function Footer({ variant = 'full' }: FooterProps = {}) {
         </div>
       </div>
 
-      {/* ── Legal. Spacing, not another rule, keeps this a footnote.
+      {/* ── Legal. A light hairline, not another heavy rule: by here the plate
+           has been divided twice and a third 3px band reads as a fourth
+           section rather than a footnote.
+
            Two tiers on purpose. Navigation and locale sit on the first line;
            the copyright drops to a quieter second line. Inline, it competed
            with the legal links at the same size and turned the last line into
            a paragraph. ────────── */}
-      <div>
+      <div className="border-t border-background/25">
         <div
           className={cn(
             'mx-auto flex w-full max-w-page flex-wrap items-center gap-x-6 gap-y-2 pt-6',
@@ -300,7 +269,7 @@ export function Footer({ variant = 'full' }: FooterProps = {}) {
               key={link.href}
               to={link.href}
               aria-current={localePath === link.href ? 'page' : undefined}
-              className="inline-flex min-h-11 items-center text-13 text-background/70 no-underline underline-offset-4 hover:text-background hover:underline"
+              className="text-13 text-background/70 no-underline underline-offset-4 hover:text-background hover:underline"
             >
               {t(link.labelKey, link.fallback)}
             </LocalizedLink>
@@ -313,7 +282,7 @@ export function Footer({ variant = 'full' }: FooterProps = {}) {
           <button
             type="button"
             onClick={() => window.dispatchEvent(new CustomEvent(OPEN_COOKIE_PREFERENCES_EVENT))}
-            className="inline-flex min-h-11 items-center text-13 text-background/70 underline-offset-4 hover:text-background hover:underline"
+            className="text-13 text-background/70 underline-offset-4 hover:text-background hover:underline"
           >
             {t('footer.cookiePreferences', 'Cookie preferences')}
           </button>

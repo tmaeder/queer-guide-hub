@@ -18,7 +18,7 @@ import { useTranslation } from 'react-i18next';
 import { VirtualizedGrid } from '@/components/ui/VirtualizedGrid';
 import { PageContainer } from '@/components/layout/PageContainer';
 
-export default function Feed({ embedded = false }: { embedded?: boolean }) {
+export default function Feed() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const [searchTerm, setSearchTerm] = useState('');
@@ -56,24 +56,18 @@ export default function Feed({ embedded = false }: { embedded?: boolean }) {
     return filteredPosts;
   }, [filteredPosts, activeTab]);
 
-  const title = t('pages.nav.feed', 'Feed');
-  const description = t(
-    'pages.feed.subtitle',
-    "Posts, stories, and conversations from the LGBTQ+ community. Share your thoughts and see what's happening around you.",
-  );
+  return (
+    <PageContainer>
+      <PageHeader
+        title={t('pages.nav.feed', 'Feed')}
+        subtitle={t(
+          'pages.feed.subtitle',
+          "Posts, stories, and conversations from the LGBTQ+ community. Share your thoughts and see what's happening around you.",
+        )}
+        center
+      />
 
-  const content = (
-    <>
-      {embedded ? (
-        <header className="pb-4">
-          <h1 className="text-headline font-display text-balance">{title}</h1>
-          <p className="mt-1 max-w-[65ch] text-sm text-muted-foreground text-pretty">
-            {description}
-          </p>
-        </header>
-      ) : (
-        <PageHeader title={title} subtitle={description} />
-      )}
+      <FollowedTagsFeed className="mb-8" />
 
       {isLoading ? (
         <PageLoadingState count={3} variant="list" />
@@ -91,7 +85,7 @@ export default function Feed({ embedded = false }: { embedded?: boolean }) {
               )}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button variant="soft" onClick={() => refetch()} className="inline-flex gap-2">
+              <Button variant="outline" onClick={() => refetch()} className="inline-flex gap-2">
                 <RefreshCw className="h-4 w-4" aria-hidden="true" />
                 {t('common.tryAgain', 'Try Again')}
               </Button>
@@ -111,7 +105,7 @@ export default function Feed({ embedded = false }: { embedded?: boolean }) {
             <CardContent className="p-4">
               {user ? (
                 <CreatePostDialog>
-                  <Button variant="soft" className="w-full justify-start h-14 text-left">
+                  <Button variant="outline" className="w-full justify-start h-14 text-left">
                     <PenSquare className="h-5 w-5 mr-4 text-muted-foreground" />
                     <span className="text-muted-foreground">
                       {t(
@@ -137,11 +131,9 @@ export default function Feed({ embedded = false }: { embedded?: boolean }) {
             </CardContent>
           </Card>
 
-          <FollowedTagsFeed className="mb-6" />
-
           {/* Search & Tabs */}
-          <div className="mb-6 bg-surface-container p-4">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+          <div className="p-4 mb-6 bg-surface-container rounded-element">
+            <div className="flex flex-col sm:flex-row gap-4 mb-4">
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
@@ -152,16 +144,14 @@ export default function Feed({ embedded = false }: { embedded?: boolean }) {
                   aria-label={t('pages.feed.searchPlaceholder', 'Search posts or users...')}
                 />
               </div>
-              <Tabs
-                value={activeTab}
-                onValueChange={(v) => setActiveTab(v as 'recent' | 'popular')}
-              >
-                <TabsList className="w-full sm:w-auto">
-                  <TabsTrigger value="recent">{t('pages.feed.recent', 'Recent')}</TabsTrigger>
-                  <TabsTrigger value="popular">{t('pages.feed.popular', 'Popular')}</TabsTrigger>
-                </TabsList>
-              </Tabs>
             </div>
+
+            <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'recent' | 'popular')}>
+              <TabsList>
+                <TabsTrigger value="recent">{t('pages.feed.recent', 'Recent')}</TabsTrigger>
+                <TabsTrigger value="popular">{t('pages.feed.popular', 'Popular')}</TabsTrigger>
+              </TabsList>
+            </Tabs>
           </div>
 
           {/* Posts */}
@@ -233,12 +223,14 @@ export default function Feed({ embedded = false }: { embedded?: boolean }) {
                 {hasNextPage && !searchTerm.trim() && (
                   <div className="flex justify-center pt-2">
                     <Button
-                      variant="soft"
+                      variant="outline"
                       onClick={() => fetchNextPage()}
                       disabled={isFetchingNextPage}
                       className="inline-flex gap-2"
                     >
-                      {isFetchingNextPage && <TrackLoader size={16} />}
+                      {isFetchingNextPage && (
+                        <TrackLoader size={16} />
+                      )}
                       {t('pages.feed.loadMore', 'Load more')}
                     </Button>
                   </div>
@@ -248,14 +240,6 @@ export default function Feed({ embedded = false }: { embedded?: boolean }) {
           </div>
         </>
       )}
-    </>
-  );
-
-  return embedded ? (
-    <div className="flex flex-col gap-6" data-feed-layout="embedded">
-      {content}
-    </div>
-  ) : (
-    <PageContainer data-feed-layout="standalone">{content}</PageContainer>
+    </PageContainer>
   );
 }

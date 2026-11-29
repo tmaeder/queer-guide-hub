@@ -1,4 +1,3 @@
-import { useMarketplaceTaxonomy } from '@/hooks/useMarketplaceTaxonomy';
 import { useMemo } from 'react';
 import { useParams, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -8,7 +7,6 @@ import { MarketplaceMasthead } from '@/components/marketplace/MarketplaceMasthea
 import { FilterChip } from '@/components/transit/FilterChip';
 import { DeadEndTrack } from '@/components/transit/DeadEndTrack';
 import { MarketplaceFilteredView } from '@/components/marketplace/MarketplaceFilteredView';
-import { AttributeFacetGroups } from '@/components/marketplace/AttributeFacetGroups';
 import { GuidesRail } from '@/components/guides/GuidesRail';
 import { AdultContentGate } from '@/components/marketplace/AdultContentGate';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
@@ -49,8 +47,6 @@ function chipLabel(text: string, count: number, active: boolean) {
 }
 
 export default function MarketplaceCategory() {
-  const taxonomyRevision = useMarketplaceTaxonomy();
-
   const { t } = useTranslation();
   const { slug } = useParams<{ slug: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -103,29 +99,23 @@ export default function MarketplaceCategory() {
   // in the canonical display order; NULL-fine listings simply stay under the
   // group tile, so "All" is always present.
   const fineTiles = useMemo(() => {
-    // Imported vocabulary bindings change with this external-store revision.
-    void taxonomyRevision;
-
     if (!isDepartment || !activeGroup) return [];
     const counts = new Map(fineCounts.map((f) => [f.slug, f.count]));
     const order = GROUP_FINE[activeGroup] ?? [];
     return order
       .filter((f) => (counts.get(f) ?? 0) > 0)
       .map((f) => ({ slug: f, count: counts.get(f) ?? 0 }));
-  }, [fineCounts, isDepartment, activeGroup, taxonomyRevision]);
+  }, [fineCounts, isDepartment, activeGroup]);
 
   // Order groups by the department's canonical display order; keep only non-empty.
   const groupTiles = useMemo(() => {
-    // Imported vocabulary bindings change with this external-store revision.
-    void taxonomyRevision;
-
     if (!isDepartment) return [];
     const counts = new Map(groups.map((g) => [g.slug, g.count]));
     const order = DEPARTMENT_GROUPS[subcategory] ?? [];
     const ordered = order.filter((g) => (counts.get(g) ?? 0) > 0);
     const extras = groups.map((g) => g.slug).filter((g) => !order.includes(g));
     return [...ordered, ...extras].map((g) => ({ slug: g, count: counts.get(g) ?? 0 }));
-  }, [groups, isDepartment, subcategory, taxonomyRevision]);
+  }, [groups, isDepartment, subcategory]);
 
   const setGroup = (g: string) => {
     setSearchParams(
@@ -242,7 +232,7 @@ export default function MarketplaceCategory() {
 
       <PageContainer>
         {isDepartment && groupTiles.length > 1 && (
-          <div className="mb-2 flex flex-wrap gap-1.5" aria-label="Filter by subcategory">
+          <div className="mb-6 flex flex-wrap gap-2" aria-label="Filter by subcategory">
             <FilterChip active={!activeGroup} label="All" onClick={() => setGroup('')} />
             {groupTiles.map((g) => (
               <FilterChip
@@ -256,7 +246,7 @@ export default function MarketplaceCategory() {
         )}
 
         {isDepartment && activeGroup && fineTiles.length > 1 && (
-          <div className="mb-2 flex flex-wrap gap-1.5" aria-label="Filter by fine category">
+          <div className="mb-6 flex flex-wrap gap-2" aria-label="Filter by fine category">
             <FilterChip active={!activeFine} label="All" onClick={() => setFine('')} />
             {fineTiles.map((f) => (
               <FilterChip
@@ -270,13 +260,16 @@ export default function MarketplaceCategory() {
         )}
 
         {isDepartment && tagFacets.length > 0 && (
-          <AttributeFacetGroups
-            className="mb-4"
-            department={subcategory}
-            facets={tagFacets}
-            selected={selectedTags}
-            onToggle={toggleTag}
-          />
+          <div className="mb-8 flex flex-wrap gap-2" aria-label="Refine by tag">
+            {tagFacets.map((tag) => (
+              <FilterChip
+                key={tag.slug}
+                active={selectedTags.includes(tag.slug)}
+                label={chipLabel(tag.name, tag.count, selectedTags.includes(tag.slug))}
+                onClick={() => toggleTag(tag.slug)}
+              />
+            ))}
+          </div>
         )}
 
         <MarketplaceFilteredView

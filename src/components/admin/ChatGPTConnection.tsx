@@ -3,7 +3,6 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useChatGPTConnection } from '@/hooks/useChatGPTConnection';
 import { CheckCircle, XCircle, RefreshCw, Plug, Unplug, Zap, AlertTriangle } from 'lucide-react';
-import { TrackLoader } from '@/components/transit/TrackLoader';
 
 export const ChatGPTConnection = () => {
   const { status, loading, testing, connect, disconnect, testConnection, refresh } =
@@ -29,9 +28,9 @@ export const ChatGPTConnection = () => {
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center justify-between">
+        <div style={{ alignItems: 'center', justifyContent: 'space-between' }} className="flex">
           <div>
-            <CardTitle className="flex items-center gap-2">
+            <CardTitle style={{ alignItems: 'center', gap: '8px' }} className="flex">
               <Zap size={20} />
               ChatGPT / OpenAI Connection
             </CardTitle>
@@ -46,22 +45,24 @@ export const ChatGPTConnection = () => {
             aria-label="Refresh connection status"
             onClick={refresh}
             disabled={loading}
-            loading={loading}
           >
-            <RefreshCw size={16} />
+            <RefreshCw
+              size={16}
+              style={{ animation: loading ? 'spin 1s linear infinite' : 'none' }}
+            />
           </Button>
         </div>
       </CardHeader>
       <CardContent>
         {loading ? (
-          <div className="flex items-center gap-2 text-muted-foreground">
-            <TrackLoader size={16} label="Loading connection status" />
-            <span className="sr-only">Loading connection status</span>
+          <div style={{ alignItems: 'center', gap: '8px' }} className="flex text-muted-foreground">
+            <RefreshCw size={16} style={{ animation: 'spin 1s linear infinite' }} />
+            Loading connection status...
           </div>
         ) : (
-          <div className="flex flex-col gap-4">
+          <div style={{ flexDirection: 'column', gap: '16px' }} className="flex">
             {/* Status display */}
-            <div className="flex items-center gap-4">
+            <div style={{ alignItems: 'center', gap: '12px' }} className="flex">
               {isConnected ? (
                 <>
                   <CheckCircle size={20} className="text-foreground" />
@@ -75,8 +76,10 @@ export const ChatGPTConnection = () => {
                 </>
               ) : usingFallback ? (
                 <>
-                  <AlertTriangle size={20} className="text-muted-foreground" />
-                  <span className="font-medium text-muted-foreground">Using API Key Fallback</span>
+                  <AlertTriangle size={20} style={{ color: 'hsl(var(--muted-foreground))' }} />
+                  <span style={{ color: 'hsl(var(--muted-foreground))' }} className="font-medium">
+                    Using API Key Fallback
+                  </span>
                   <Badge variant="secondary">ENV: OPENAI_API_KEY</Badge>
                 </>
               ) : (
@@ -96,25 +99,27 @@ export const ChatGPTConnection = () => {
             )}
 
             {/* Description of what AI enrichment does */}
-            <div className="text-13 leading-relaxed text-muted-foreground">
+            <div style={{ lineHeight: '1.5' }} className="text-13 text-muted-foreground">
               When connected, ChatGPT automatically enriches imported venues with LGBTQ+ contextual
               descriptions, classifies events, generates personality bios, and adds relevant tags
               during imports and scraping.
             </div>
 
             {/* Actions */}
-            <div className="flex flex-wrap gap-2">
+            <div style={{ gap: '8px', flexWrap: 'wrap' }} className="flex">
               {isConnected ? (
                 <>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={testConnection}
-                    disabled={testing}
-                    loading={testing}
-                  >
-                    <Zap size={14} className="mr-1.5" />
-                    Test connection
+                  <Button variant="outline" size="sm" onClick={testConnection} disabled={testing}>
+                    {testing ? (
+                      <RefreshCw
+                        size={14}
+                        style={{ animation: 'spin 1s linear infinite' }}
+                        className="mr-1.5"
+                      />
+                    ) : (
+                      <Zap size={14} className="mr-1.5" />
+                    )}
+                    {testing ? 'Testing...' : 'Test Connection'}
                   </Button>
                   <Button variant="destructive" size="sm" onClick={disconnect}>
                     <Unplug size={14} className="mr-1.5" />
@@ -128,15 +133,17 @@ export const ChatGPTConnection = () => {
                     Connect ChatGPT
                   </Button>
                   {usingFallback && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={testConnection}
-                      disabled={testing}
-                      loading={testing}
-                    >
-                      <Zap size={14} className="mr-1.5" />
-                      Test API key
+                    <Button variant="outline" size="sm" onClick={testConnection} disabled={testing}>
+                      {testing ? (
+                        <RefreshCw
+                          size={14}
+                          style={{ animation: 'spin 1s linear infinite' }}
+                          className="mr-1.5"
+                        />
+                      ) : (
+                        <Zap size={14} className="mr-1.5" />
+                      )}
+                      {testing ? 'Testing...' : 'Test API Key'}
                     </Button>
                   )}
                 </>

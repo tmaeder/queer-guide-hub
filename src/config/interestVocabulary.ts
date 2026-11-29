@@ -31,10 +31,9 @@
  * thing people actively seek out rather than something inferred about them.
  *
  * EVERY SLUG HERE EXISTS IN `unified_tags` and was verified non-sensitive at
- * the time of writing. Candidates without an active term are excluded:
- * cooking, crafts, cycling, outdoors, running, volunteering and board games.
- * Cinema resolves to Film, already in Culture; Museums and Sports use their
- * active Museum and Sport terms. The picker resolves active slugs and drops any
+ * the time of writing. Six obvious candidates were dropped for not existing
+ * rather than invented: cooking, crafts, cycling, outdoors, running,
+ * volunteering. The picker resolves slugs at runtime and silently drops any
  * that no longer resolve, so a rename degrades to a shorter list, never a chip
  * that cannot be followed.
  */
@@ -53,15 +52,15 @@ export const INTEREST_GROUPS: readonly InterestGroup[] = [
   },
   {
     label: 'Quieter',
-    slugs: ['coffee', 'brunch', 'dining', 'books', 'sober'],
+    slugs: ['coffee', 'brunch', 'dining', 'books', 'board-games', 'sober'],
   },
   {
     label: 'Culture',
-    slugs: ['art', 'film', 'theatre', 'music', 'museum', 'photography'],
+    slugs: ['art', 'film', 'cinema', 'theatre', 'music', 'museums', 'photography'],
   },
   {
     label: 'Active',
-    slugs: ['hiking', 'swimming', 'yoga', 'fitness', 'sport'],
+    slugs: ['hiking', 'swimming', 'yoga', 'fitness', 'sports'],
   },
   {
     label: 'Out in the world',

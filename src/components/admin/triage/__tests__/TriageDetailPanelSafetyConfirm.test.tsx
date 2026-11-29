@@ -17,18 +17,14 @@ import { useState } from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import type { TriageAction } from '../resolveDecision';
 
-const { useEntityDataMock, useStagingDataMock, useUpdateStagingReviewFieldsMock } = vi.hoisted(
-  () => ({
-    useEntityDataMock: vi.fn(),
-    useStagingDataMock: vi.fn(),
-    useUpdateStagingReviewFieldsMock: vi.fn(() => ({ mutateAsync: vi.fn(), isPending: false })),
-  }),
-);
+const { useEntityDataMock, useStagingDataMock } = vi.hoisted(() => ({
+  useEntityDataMock: vi.fn(),
+  useStagingDataMock: vi.fn(),
+}));
 
 vi.mock('@/hooks/useTriageDetail', () => ({
   useEntityData: useEntityDataMock,
   useStagingData: useStagingDataMock,
-  useUpdateStagingReviewFields: useUpdateStagingReviewFieldsMock,
 }));
 vi.mock('../EntityPreviewCard', () => ({
   EntityPreviewCard: () => <div data-testid="entity-preview" />,
@@ -45,7 +41,7 @@ vi.mock('../ActionBar', () => ({
     onAction,
     disabledActions = [],
   }: {
-    onAction: (a: 'approve' | 'reject' | 'skip') => void;
+    onAction: (a: 'approve' | 'reject' | 'skip' | 'flag') => void;
     disabledActions?: ReadonlyArray<string>;
   }) => (
     <div>
@@ -66,6 +62,7 @@ vi.mock('../ActionBar', () => ({
     </div>
   ),
 }));
+
 
 // The registry read and the audit timeline both use TanStack Query, which needs
 // a provider these tests deliberately do not mount. Mocked at the module

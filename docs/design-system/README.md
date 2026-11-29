@@ -30,17 +30,17 @@ document is prose; where the two disagree, the catalog is right.
   fields, 12 chips and controls, 9 count marks — plus `rounded-full` for true
   circles: rings, bullets, avatars, dots.
 - **Surfaces without cages.** A container never carries a frame. It separates
-  from what surrounds it by sitting a tonal rung above (page → card → wash),
-  generous spacing, and one soft shadow. Dense lists use grouping and tonal
-  rows rather than hairline rules.
+  from what surrounds it by sitting a tonal rung above (page → card → wash)
+  plus one soft shadow. The only line permitted _between_ surfaces is a
+  hairline at 7–13% ink, dividing rows in a dense list.
 - **One elevation.** `--shadow-soft` at rest, `--shadow-soft-hover` on lift.
   No hard offset shadows, no stacked depth — and Tailwind's own
   `shadow-md/lg/xl/2xl` ramp stays ESLint-banned as a _competing_ ladder.
 - A card fills ink on hover or lifts — never both.
-- The exceptions to "no frame" are information-bearing geometry: form-control
-  boundaries and focus rings, subway tracks and station rings, charts/maps,
-  and explicit validation or destructive states. Form controls combine a
-  tonal well with `border-input`, which clears WCAG 1.4.11 on page and card.
+- The exceptions to "no frame" are the boundaries a user has to be able to
+  find: form controls (`border-input`) and the ink ring on a track-coloured
+  mark (`border-track-ring`). Both are WCAG 1.4.11 obligations, not styling,
+  and neither is negotiable.
 
 ## Tokens (src/index.css)
 
@@ -56,9 +56,9 @@ both.
 | `--muted` / `--accent`                   | `60 22.2% 92.9%` (#F1F1E9 wash)                           | Insets, chips, card hover tint                 |
 | `--surface-container-high`               | `60 13.2% 89.6%` (#E8E8E1)                                | Image wells                                    |
 | `--foreground`                           | `0 0% 6.7%` (#111 ink)                                    | Type, marks, station rings                     |
-| `--border`                               | `60 7.4% 81.4%`                                           | Legacy/data channel; UI utility is transparent |
-| `--border-hairline`                      | ink channels @ `--hairline-alpha` (0%)                    | Compatibility token; visually retired          |
-| `--input`                                | `60 4.8% 44.9%`                                           | Form-control boundary — 3:1 on page and card   |
+| `--border`                               | `60 7.4% 81.4%`                                           | Row **dividers**, never a container frame      |
+| `--border-hairline`                      | ink channels @ `--hairline-alpha` (12%)                   | The one line allowed between surfaces          |
+| `--input`                                | `60 4.8% 44.9%`                                           | Form-control boundary — 3:1 on page _and_ card |
 | `--track-ring`                           | `0 0% 6.7%`                                               | The ink ring a track-coloured mark wears       |
 | `--muted-foreground`                     | `0 0% 33%`                                                | Secondary text                                 |
 | `--destructive`                          | `0 70% 38%`                                               | **Danger. The only non-track semantic hue.**   |
@@ -93,9 +93,9 @@ Rules (gated by `tokenContrast.test.ts`):
 - **Fill-only.** A track color is never body text.
 - **Ring-gated.** Blue/green/yellow measure under 3:1 against any light
   surface, so every track-coloured _mark_ carries a 1px `--track-ring` — WCAG
-  1.4.11 is satisfied by fill-vs-ring. A station mark keeps that edge because
-  its ring is part of the diagram; a labelled track-filled button or badge does
-  not need a decorative frame. The ring is anchored to `--track-ring` rather than to
+  1.4.11 is satisfied by fill-vs-ring. This is why a badge and a track-filled
+  button keep an edge when cards lost theirs: a card frame is decoration, a
+  track fill's ring is not. It is anchored to `--track-ring` rather than to
   `--foreground` so it stays ink in both modes and cannot invert.
   A track-coloured _line_ on a diagram is a different case — it is far past
   the size at which 1.4.11 applies and reads as illustration, which is why
@@ -140,24 +140,6 @@ A card title may never use the same token as the section heading above it.
 Anton is never letterspaced apart (tracking ≥ -0.02em, tight); the eyebrow
 convention (`text-2xs uppercase tracking-wide`) stays the one wide-tracking
 exception. Micro-scale (`--text-15/13/xs2/2xs/3xs`) unchanged.
-
-**A rank-4 heading on an `<h1>`/`<h2>` element needs `font-sans`, explicitly.**
-`index.css` puts the display face on the bare `h1, h2` ELEMENT selector, so
-`<h2 class="text-title font-bold">` renders in **Anton 400** — the wrong face
-for rank 4, with `font-bold` silently neutralised, since Anton ships one weight
-and `font-synthesis-weight: none` suppresses the synthetic bold. That selector
-is also **unlayered**, and Tailwind v4 emits `font-sans` inside
-`@layer utilities`, so a bare `font-sans` at the call site lost to it and did
-nothing; the selector carries `:not(.font-sans)` now, which is what makes the
-opt-out real. `rankFourFace.test.ts` could not see this class of defect either
-— it matched the literal class pair `font-display text-title`, and a face
-inherited from the tag carries no class. It checks `h1`/`h2` + `text-title`
-too now.
-
-Raw Tailwind sizes are **off the ladder**: `text-sm` (14px) and `text-xs`
-(12px) land between `--text-13` and `--text-15`/`--text-xs2`, which is the
-drift the micro-scale exists to prevent, and nothing lints them. 13 such sites
-were in the chrome as of 2026-10-10, 8 of them in `MobileNavSheet` alone.
 
 **Changing a size token is still a multi-layer change**: `src/index.css`
 (`@theme` + `@source` safelist) → `tokenCatalog.ts` → `functions/_lib/
@@ -301,169 +283,10 @@ a second sanctioned treatment.
 
 ## Core patterns (`src/components/transit/`)
 
-- **`TransitIcon`** — the icon set, now **Icon System v2**: filled shapes with
-  an ink outline and **one track colour inside**, open strokes over the top, and
-  motion ticks in the margin. The data is `src/components/transit/iconDefs.ts`;
-  you do not write SVG markup, you add one object to `ICON_DEFS`. Never mix with
-  lucide in the same surface — lucide remains the default for UI chrome until a
-  surface is migrated. **The count is not restated here**: this line said "42"
-  through three later waves that took it to 76, so read it off
-  `TransitIcon.test.tsx`'s exact-length assertion, which is the one place that
-  cannot go stale. Full authoring law in **§Icon System v2** below.
-- **v1 → v2, for anyone reading older code.** v1 was one ink stroke per icon and
-  nothing else, and this bullet used to say _"stroke-only, currentColor … never
-  takes track colors"_. That is now **false of the default rendition and still
-  true of one mode**: `TransitIcon` takes a `color` prop that renders the icon
-  monochrome in that colour, and two callers depend on it — the map's pin
-  rasteriser (an ink glyph inside a pin that is already the layer's track
-  colour, a measured contrast fix) and `public/favicon.svg`.
-  `TRANSIT_ICON_PATHS` still exists and still yields one flat ink path per icon,
-  but it is **derived** from `ICON_DEFS` rather than authored, so the favicon
-  cannot drift from the icon set.
-
-## Icon System v2
-
-The lines come from a subway map (curves only, round caps, station rings, track
-colours). The attitude comes from simplified subway chalk drawing (one thick ink
-outline, flat colour inside, faceless round-headed figures, short motion ticks
-outside the shape).
-
-**You do not write SVG.** You add one object to `ICON_DEFS` in
-`src/components/transit/iconDefs.ts`:
-
-```ts
-'sober-space': {
-  name: 'Sober space',        // Title case, 1-3 words, unique
-  group: 'Places',            // one of ICON_GROUPS
-  hex: G,                     // M / C / G / Y, chosen by meaning
-  t: 'crown',                 // motion-tick set
-  use: 'Alcohol-free venues and nights.',   // ≤12 words, one sentence
-  f: [[pathD, 'T'], [ring(50, 50, 8), 'P']], // fills, back to front
-  l: ['M …', ...tinted('M …')],              // strokes, over the fills
-}
-```
-
-`f` entries are closed shapes, each drawn with an ink outline, filled with the
-icon's own track colour (`'T'`) or paper (`'P'`). `l` entries are open strokes:
-a bare string is ink at the base weight, `[d, 'T', k]` is the track colour at
-`base × k`, `[d, null, k]` is ink at `base × k`, `[d, 'P', k]` is paper.
-`ring(cx, cy, r)` is the one helper.
-
-**The record key is the slug, `name` is the display string.** 55 call sites, the
-map rasteriser and `brandAssetSync` all address icons by slug.
-
-### The grid
-
-- viewBox `0 0 100 100`, rendered with an 8-unit bleed (`-8 -8 116 116`).
-- **The body lives between 12 and 88** on both axes.
-- **Motion ticks live in the margin.** Nothing else goes there; thin tails may
-  reach 92.
-- Minimum gap between two separate outlined shapes: **6 units**, or the outlines
-  merge at 24px.
-
-### Curves only
-
-Use only `M`, `C`, `Q`, `Z` and the `a` arcs `ring()` emits. **Never `L`, `H`,
-`V`.** A "straight" line is a cubic whose control points sit ~2 units off the
-chord. Corners are soft — four cubics with control points pulled 2–4 units in.
-
-**Counting `L H V` is not enough, and assuming it is under-measures by about
-20×.** A cubic whose control points lie on its own chord is a straight line
-wearing a curve's command letter. v1 had four glyphs using `L H V` and **70 more
-flat cubics**; `flatCubics()` in `__tests__/iconSpecRules.ts` is what finds them.
-
-### Colour
-
-| Track   | Const | Use it for                                         |
-| ------- | ----- | -------------------------------------------------- |
-| Magenta | `M`   | nightlife, love, alerts, destructive, kink gear    |
-| Cyan    | `C`   | care, info, trans, travel logistics, UI navigation |
-| Green   | `G`   | community, safety, success, outdoors               |
-| Yellow  | `Y`   | culture, events, money, warnings, highlights       |
-
-**One track colour per icon.** `pride` is the only exception and nothing else
-may join it — the spec test asserts the exemption as an exact set. The outline
-is always ink; colour sits **inside** it, never as it. The one exception is a
-coloured stroke that has an ink stroke underneath on the same path.
-
-**That pair comes in two weights and picking the wrong one changes the
-picture.** `colored()` is the spec's 2.2 ink / 1.1 colour and is right for a
-glyph drawn as a STRAP (a lens ring, two wide-set arcs). `tinted()` is 1.0 / 0.45
-and preserves v1's single-weight line art. Widening fine line art to 2.2 does not
-make it bolder — the flogger's four falls merged into one pink moth, and every
-glyph with internal spacing under ~20 units closed up solid. Which applies is a
-fact about the drawing, not about the category: check the contact sheet.
-
-### Two floors the spec's own numbers do not survive
-
-An outline straddles its path, taking half the stroke width off each side. At
-the widest the renderer draws (`11 × 1.16 ≈ 12.8` units), that means:
-
-- **Counter radius ≥ 7, not the stated 5.** A radius-5 hole is 10 units across
-  against a 12.8 stroke — a _negative_ opening, rendering as solid ink. Measured:
-  r=8 is clean (`near-you`), r=7 is tight but legible (`events`). Below the
-  floor, use an ink dot in `l` instead.
-- **A band in a stack of fills needs ~16 units of pitch.** `pride`'s first draft
-  used 9-unit bands and rendered a **solid black blob** at every size. This one
-  is _not_ mechanically enforced and cannot be: a thin band's bounding box is
-  wide, so no bbox test sees it. It is on the human checklist below.
-
-### Motion ticks
-
-`crown` (radiates) · `sides` (moves sideways) · `top` (upright) · `corners`
-(round/symmetric) · `burst` (high energy) · `wave` (greeting) · `none`.
-
-`none` is a choice, not an omission: it is required for **calm or sensitive
-content** (aftercare, rope play, safeword) and for anything that draws its own
-motion. Ticks vanish below 32px. A tick set may not collide with the icon's own
-projections — the calendar's hangers plus `crown` read as a robot with antennae,
-which is why `events` is `sides`.
-
-### Content rules
-
-1. **Figures have no faces.** A round head and soft limbs. No eyes, mouths,
-   hair, gendered clothing or skin tone. Two neutral figures, not a skirt and
-   trousers. (Filled discs side by side will _become_ eyes — `community` drew a
-   face by accident until its heads were re-opened.)
-2. **Kink and sex icons show gear, symbols and safety — never bodies or acts.**
-3. **Safety, health and legal icons are literal.** Clear before fun.
-4. Original drawings only. Take the way of drawing, not any artist's figures.
-5. No text, letters or numbers — except a single `?` or `i` drawn as strokes.
-6. `use:` is written for designers: when to use it, 12 words or fewer.
-
-### Checking it
-
-```
-npx vitest run src/components/transit/__tests__/iconSpec.test.ts
-npx tsx --tsconfig tsconfig.app.json scripts/render-icon-sheet.mjs sheet.html
-```
-
-The `--tsconfig` flag is load-bearing: tsx reads the solution-style root
-`tsconfig.json`, which carries no `jsx` setting, so the component dies with
-`ReferenceError: React is not defined`.
-
-**A green test suite is not a legible icon set, and the two halves catch
-different things.** `iconSpec.test.ts` decides what a parser can — commands,
-bounds, counter radius, one-colour, metadata. It caught a flag drawn outside the
-body box. The contact sheet caught the _same flag_ rendering as a solid black
-blob, which no predicate would ever have seen.
-
-So the sheet is mandatory, and these are the failures it has actually caught:
-
-- **Concentric shapes read as a target** — and a small offset does not fix it.
-  `rope-play` kept reading as a bullseye at a 2.8-unit offset and only stopped
-  when it became a spiral.
-- **A blob with a stick reads as nothing**, and three of them read as _each
-  other_: `search`, `rope-play` and `paddle` all converged on a disc-on-a-stick.
-- **Two icons separated only by hue is a failure**, not a near miss. `health`
-  and `add-station` were both a circle with a plus; colour is never the only cue.
-- **Strokes that merge**: two bands closer than the stroke width become one mass
-  (`rope-play`'s loops), and an asterisk of three strokes becomes a four-leaf
-  clover (`safeword`).
-- **Check what the mark says, not just what it depicts.** `harm-reduction` drawn
-  as one thick ink diagonal is a _prohibition slash_, which inverts the politics
-  of the content it labels.
-
+- **`TransitIcon`** — 42-icon wayfinding set (stroke-only, currentColor, round
+  terminals, one station ring per icon; stroke weight bumps below 32px).
+  Never takes track colors. Never mix with lucide in the same surface —
+  lucide remains the default for UI chrome until a surface is migrated.
 - **`StationRing`** — open ring = place · filled track = typed entity ·
   filled ink = done/past.
 - **`RouteBullet`** — letter = content type, color = its line; the mapping
@@ -842,9 +665,7 @@ header welded to `top: 0`. Once the header floats, its underside is
 SectionNav, StickyLetterBar, the `/events` and `/cities` filter bars — pinned
 _inside_ the header: 10px behind it at 390px, 18px at 1440px, measured on prod.
 It now reads `--header-pinned-bottom` (`--island-inset` + the bar's pinned
-height: **52px** on phones where it never collapses, 60px from `md` where it
-does — this table said 56px, as did two comments in `index.css`, while the
-token and the markup both said 52),
+height: 56px on phones where it never collapses, 60px from `md` where it does),
 and so does `html { scroll-padding-top }`, which had drifted the same way and
 for the same reason. **Never re-inline a pixel value in either place** — a
 height derived from the variable the header positions itself with cannot
@@ -858,56 +679,18 @@ variant). A second permanently-pinned bottom bar on desktop would duplicate it
 and occlude content on every route. The phone dock is the one the spec argues
 for by name.
 
-- **Header** — brand · search · actions on one row, with the **seven** intent
-  tabs as TRACK TABS beside them. (This read "six" here and in two comments
-  while `INTENT_NAV` has held seven and the footer grid has said
-  `xl:grid-cols-7`.) Each tab is `TransitIcon` + label; the icon draws in
-  `currentColor`, so it inverts with the active tab's ink fill for free.
-  Colour appears once, as the **4px** (`h-1`) rule under the active tab —
-  inactive rules are transparent, never a muted tint. (This bullet previously
-  said both "a 3px rule" and "the 6px rule" in consecutive sentences; the code
-  has always been `h-1`.) `nav[aria-label="Primary"]` is unique
+- **Header** — brand · search · actions on one row, then the six intent tabs as
+  TRACK TABS under a 3px rule. Each tab is `TransitIcon` + label; the icon draws
+  in `currentColor`, so it inverts with the active tab's ink fill for free.
+  Colour appears once, as the 6px rule under the active tab — inactive rules are
+  transparent, never a muted tint. `nav[aria-label="Primary"]` is unique
   (`MobileBottomNav` owns `"Navigation"`) and stays `md:`-gated, because
   `useIsMobile` flips at 768 and `lg:` would leave 768–1023px with no nav.
   `z-index` stays **40**: every portal renders at 50, and the 1100 this once
   carried painted the bar over its own menus.
 
-  Each tab carries an explicit **`aria-label`**, and that is load-bearing
-  rather than belt-and-braces: the label span is `hidden xl:inline`, so from
-  768 to 1279 it is `display: none` and contributes nothing to the accessible
-  name. Measured on prod 2026-10-10, every tab's `innerText` was `""` and the
-  only name source was `title` — last-resort in accname, not surfaced to
-  touch, suppressed by some AT. The tabs were also **40px wide** there
-  (`w-10`), because the 44px `min-width` arm of the base rule only matches
-  `button[aria-label]`; they are `w-11` now. Both fixes also bring them into
-  the 44×44 sweep in `e2e/ux-accessibility-remediation.spec.ts`, which selects
-  `header a[aria-label]` and so could not see them at all before.
-
-- **The compact state keeps the nav.** Panel 02 says "nothing else survives
-  the collapse", and that is deliberately overridden: `useCompactHeader` used
-  to LATCH, so a reader 40px down a page had the collapsed bar as their only
-  chrome — and it carried no `<nav>`. Measured, `navLinks` was **0** at 1100px
-  and 1440px and stayed 0 back at `scrollY: 0`, because the latch's reset arm
-  only ran inside a scroll event the browser does not reliably deliver at
-  rest. That is the same outcome `routes.tsx` records as a fixed production
-  bug. The collapse is still one ink line at the same height; what it drops is
-  the active-intent chip, whose two signals the active tab's own rule already
-  carries. The latch is now a **hysteresis band** (collapse above 80px, expand
-  below 20px), which is strictly more flicker-resistant than the single 40px
-  threshold it replaces and self-corrects after a dropped event.
-
-  A control on that ink plate takes the **`reversed` / `ghostReversed`** button
-  variants. `ghost` is `text-foreground`, so the Sign-in button measured a
-  contrast ratio of **1.00** — ink on ink, invisible — and `default` is
-  `bg-foreground`, an ink plate on an ink bar with no silhouette. Those
-  variants exist because this was the fourth surface to hit it: the footer
-  patched it with `[&_button]:text-background`, `About.tsx` hand-rolled
-  `bg-background text-foreground`, and the compact header had nothing.
-
 - **Search is a command plate**, not a dropdown: centred, `max-w-[680px]`, top
-  `8vh`, `shadow-soft-lg`. (This said `shadow-hard-lg` and a 4px ink border;
-  `--shadow-hard*` no longer exists and the soft re-skin removed the cage —
-  the code is right.) Mobile keeps a full-screen sheet.
+  `8vh`, 4px ink border, `shadow-hard-lg`. Mobile keeps a full-screen sheet.
 
   **There is exactly ONE `role="combobox"` at any moment.** The field is _moved_
   between the bar and the overlay, never duplicated — two inputs claiming one

@@ -26,9 +26,6 @@ import {
   History,
   BookOpen,
   Crown,
-  ShieldCheck,
-  FileText,
-  HeartHandshake,
 } from 'lucide-react';
 import type { ComponentType } from 'react';
 import { transitIcon } from '@/components/transit/navTransitIcon';
@@ -93,7 +90,7 @@ export const DESTINATIONS: NavDestination[] = [
     cluster: 'places',
     searchType: 'venue',
   },
-  { to: '/hub/people', icon: UserCheck, labelKey: 'header.nav.people', cluster: 'community' },
+  { to: '/people', icon: UserCheck, labelKey: 'header.nav.people', cluster: 'community' },
   {
     to: '/events',
     icon: Calendar,
@@ -126,15 +123,15 @@ export const DESTINATIONS: NavDestination[] = [
     searchType: 'news',
   },
   { to: '/map', icon: Map, labelKey: 'header.nav.map', cluster: 'places' },
-  { to: '/hub/feed', icon: Rss, labelKey: 'header.nav.feed', cluster: 'community' },
+  { to: '/community/feed', icon: Rss, labelKey: 'header.nav.feed', cluster: 'community' },
   {
-    to: '/hub/groups',
+    to: '/community/groups',
     icon: UsersRound,
     labelKey: 'header.nav.groups',
     cluster: 'community',
   },
   {
-    to: '/hub/members',
+    to: '/community/members',
     icon: UserCheck,
     labelKey: 'header.nav.members',
     cluster: 'community',
@@ -196,17 +193,7 @@ export interface IntentDestination {
   id: IntentId;
   to: string;
   icon: NavIcon;
-  /**
-   * Desktop row label.
-   *
-   * Keep it short — ELEVEN locales share one flex row, not six, and the row is
-   * `overflow-hidden` (Header.tsx), so an over-long set does not wrap, scroll
-   * or show an indicator: it silently amputates the trailing tabs. Measured
-   * 2026-10-10, `ar` "تعرّف على أشخاص" (15 chars), `de` "Leute treffen" (13)
-   * and `es` "Conocer gente" (13) already exceed the old ≤11 budget, so treat
-   * 11 as a target rather than a guarantee and check the row at `xl` in
-   * de/es/ar when adding or renaming an intent.
-   */
+  /** Desktop row label. Keep ≤11 chars — six locales share one flex row. */
   labelKey: string;
   fallback: string;
   /** Fuller job phrasing for the mobile sheet and search popover. */
@@ -269,34 +256,26 @@ export const INTENT_NAV: IntentDestination[] = [
     ],
   },
   {
-    // Meet people remains a primary intent, while its community and connection
-    // destinations now share the Hub shell and canonical route family.
+    // The one job the Intent Router shipped without. /people, /community and
+    // /groups are roughly half the product and had NO desktop nav entry at
+    // all — reachable only from the mobile sheet's browse grid. Rebuilt in
+    // place at /people (as /travel was) rather than minting a competing path.
+    // Deliberately NOT a merge of /people and /community: both are already
+    // thin tab shells over two genuinely different jobs — find a person vs
+    // join a group — and folding them yields a seven-tab row. /people is the
+    // intent's home and links across to the community surfaces.
     id: 'meet',
-    to: '/hub/people',
+    to: '/people',
     icon: transitIcon('community'),
     labelKey: 'header.intents.meet.label',
     fallback: 'Meet people',
     subtitleKey: 'header.intents.meet.subtitle',
     subtitleFallback: 'Friends, dates, travel buddies and groups',
-    activePrefixes: [
-      '/hub/people',
-      '/hub/members',
-      '/hub/friends',
-      '/hub/groups',
-      '/hub/dating',
-      '/hub/travel',
-      '/hub/nearby',
-      '/people',
-      '/community',
-      '/groups',
-      '/friends',
-      '/dating',
-      '/cruising',
-    ],
+    activePrefixes: ['/people', '/community', '/groups', '/friends', '/dating'],
     children: [
-      { to: '/hub/people', labelKey: 'header.nav.people', fallback: 'People' },
-      { to: '/hub/groups', labelKey: 'header.nav.groups', fallback: 'Groups' },
-      { to: '/hub/feed', labelKey: 'header.nav.feed', fallback: 'Feed' },
+      { to: '/people', labelKey: 'header.nav.people', fallback: 'People' },
+      { to: '/community/groups', labelKey: 'header.nav.groups', fallback: 'Groups' },
+      { to: '/community/feed', labelKey: 'header.nav.feed', fallback: 'Feed' },
     ],
   },
   {
@@ -323,19 +302,21 @@ export const INTENT_NAV: IntentDestination[] = [
     ],
   },
   {
-    // Knowledge combines glossary terms and notable people. Retain the
-    // stable glossary intent id for saved preferences and track geometry.
+    // The tags wiki, promoted to a top-level job ("what does this word/flag/
+    // code mean"). `to` is the real hub page — /tags carries the glossary
+    // index, category tree and graph view; no wrapper path is minted. Rides
+    // the pink line because glossary↔tag is 1:1 and ROUTE_BULLET_MAP.tag is
+    // the pink `#` bullet (asserted via ONE_TO_ONE in navigation.test.ts).
     id: 'glossary',
     to: '/tags',
     icon: transitIcon('documents'),
-    labelKey: 'header.intents.knowledge.label',
-    fallback: 'Knowledge',
-    subtitleKey: 'header.intents.knowledge.subtitle',
-    subtitleFallback: 'Queer language and the people who shaped us',
-    activePrefixes: ['/tags', '/personalities', '/personality'],
+    labelKey: 'header.intents.glossary.label',
+    fallback: 'Glossary',
+    subtitleKey: 'header.intents.glossary.subtitle',
+    subtitleFallback: 'What every term, flag and code means',
+    activePrefixes: ['/tags'],
     children: [
       { to: '/tags', labelKey: 'header.nav.tagsAll', fallback: 'All terms' },
-      { to: '/personalities', labelKey: 'header.nav.personalities', fallback: 'Personalities' },
       {
         to: '/tags/interactions',
         labelKey: 'header.nav.tagsInteractions',
@@ -422,7 +403,7 @@ export const INTENT_SCOPE_BIAS: Record<IntentId, string[]> = {
   // index in search, so this deliberately does not pretend to surface people.
   meet: ['group', 'event'],
   rights: ['country', 'news'],
-  glossary: ['tag', 'personality'],
+  glossary: ['tag'],
   support: ['organization', 'news'],
   shop: ['marketplace', 'guide'],
 };
@@ -485,27 +466,11 @@ export const BOTTOM_NAV_TABS: BottomNavTab[] = [
       '/guides',
       '/news',
       '/map',
-      '/hub/people',
       '/people',
       '/hotels',
       '/travel',
       '/resources',
       '/personalities',
-      // Added 2026-10-10. These are DESTINATIONS entries — browse surfaces
-      // like every other route in this list — and their absence meant the
-      // Explore tab went dark while the reader was standing in the catalogue.
-      // All four were invisible to `navigation.test.ts`, which asserted this
-      // list covers every INTENT route but never the plain destinations.
-      //
-      // Worth recording: the audit found `/competitions` by hand and assumed
-      // it was the only one. Widening the assertion found THREE MORE on its
-      // first run — the `/hub/*` community routes, which the existing
-      // `/hub/people` entry made look covered. A hand-found instance is not a
-      // measurement of the class.
-      '/competitions',
-      '/hub/feed',
-      '/hub/groups',
-      '/hub/members',
       '/history',
       '/community',
       '/feed',
@@ -549,7 +514,7 @@ export interface NavItem {
 // "View public profile", Admin and Sign out are rendered inline in the Header
 // because they need user.id / role gating.
 export const USER_MENU_ITEMS: NavItem[] = [
-  { to: '/me/account', icon: Settings, labelKey: 'header.userMenu.account' },
+  { to: '/settings', icon: Settings, labelKey: 'header.userMenu.settings' },
   { to: '/extension', icon: Puzzle, labelKey: 'header.userMenu.extension' },
 ];
 
@@ -573,46 +538,12 @@ export const USER_MODES: { value: UserMode; icon: NavIcon; labelKey: string }[] 
   { value: 'community', icon: Home, labelKey: 'header.modes.community' },
 ];
 
-/**
- * The canonical legal / meta route set.
- *
- * It exists because TWO lists described this and had drifted: `LEGAL_ITEMS`
- * below (the mobile nav sheet) held about · help · accessibility · legal ·
- * contact, while the footer's own local `legalLinks` array held privacy ·
- * terms · legal · accessibility · about · contact · donate. So `/privacy` and
- * `/terms` — the two links a product is obliged to carry — were absent from
- * the mobile sheet, and `/donate` was unreachable from it at all.
- *
- * That is the same drift class the DESTINATIONS comment above says was made
- * "structurally impossible", one list over. The footer's array stays LOCAL on
- * purpose (it is a legal row, not a third nav source — see Footer.tsx), so the
- * fix is not to merge them: it is to declare the set once and assert in
- * `navigation.test.ts` that both are subsets of it. A list may legitimately
- * omit a route; neither may invent one.
- */
-export const LEGAL_META_ROUTES = [
-  '/about',
-  '/accessibility',
-  '/contact',
-  '/donate',
-  '/help',
-  '/legal',
-  '/privacy',
-  '/terms',
-] as const;
-
 export const LEGAL_ITEMS: NavItem[] = [
   { to: '/about', icon: Info, labelKey: 'header.legal.about' },
   { to: '/help', icon: LifeBuoy, labelKey: 'header.legal.help' },
   { to: '/accessibility', icon: Accessibility, labelKey: 'header.legal.accessibility' },
   { to: '/legal', icon: Scale, labelKey: 'header.legal.legal' },
-  // Added 2026-10-10. Privacy and Terms were reachable on a phone only by
-  // scrolling the whole page to the footer; the sheet is where every other
-  // meta row lives, so their absence was the drift, not a decision.
-  { to: '/privacy', icon: ShieldCheck, labelKey: 'header.legal.privacy' },
-  { to: '/terms', icon: FileText, labelKey: 'header.legal.terms' },
   { to: '/contact', icon: Mail, labelKey: 'header.legal.contact' },
-  { to: '/donate', icon: HeartHandshake, labelKey: 'header.legal.donate' },
 ];
 
 /**
@@ -651,7 +582,8 @@ export const INTENT_TRACK: Record<string, 'pink' | 'blue' | 'green' | 'yellow'> 
   travelling: 'blue',
   meet: 'green',
   rights: 'yellow',
-  // Knowledge retains the glossary's established pink line.
+  // Forced, not chosen: glossary↔tag is 1:1 and ROUTE_BULLET_MAP.tag rides
+  // pink (`#` bullet) — the nav tab and every tag chip must agree.
   glossary: 'pink',
   support: 'pink',
   shop: 'yellow',

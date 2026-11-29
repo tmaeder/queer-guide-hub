@@ -2,17 +2,17 @@
  * @vitest-environment jsdom
  */
 import { describe, it, expect, beforeEach } from 'vitest';
-import { fireEvent, render, waitFor } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 
 import { AdultContentGate } from '../AdultContentGate';
 import { isAdultListing, isAdultCategorySlug } from '@/hooks/useAdultContent';
 
-const KEY = 'qg_age_affirmation';
+const KEY = 'qg.marketplace.ageAck';
 
 describe('AdultContentGate', () => {
   beforeEach(() => {
-    localStorage.clear();
+    localStorage.removeItem(KEY);
   });
 
   it('renders nothing when not active', () => {
@@ -24,30 +24,29 @@ describe('AdultContentGate', () => {
     expect(queryByRole('alertdialog')).toBeNull();
   });
 
-  it('opens when active and unacknowledged', async () => {
+  it('opens when active and unacknowledged', () => {
     const { getByRole } = render(
       <MemoryRouter>
         <AdultContentGate active />
       </MemoryRouter>,
     );
-    await waitFor(() => expect(getByRole('alertdialog')).toBeTruthy());
+    expect(getByRole('alertdialog')).toBeTruthy();
     expect(getByRole('button', { name: /I am 18 or older/i })).toBeTruthy();
   });
 
-  it('persists acknowledgement in localStorage', async () => {
+  it('persists acknowledgement in localStorage', () => {
     const { getByText, queryByRole } = render(
       <MemoryRouter>
         <AdultContentGate active />
       </MemoryRouter>,
     );
-    await waitFor(() => expect(getByText(/I am 18 or older/i)).toBeTruthy());
     fireEvent.click(getByText(/I am 18 or older/i));
     expect(localStorage.getItem(KEY)).toBeTruthy();
     expect(queryByRole('alertdialog')).toBeNull();
   });
 
   it('stays closed across remount once acknowledged', () => {
-    localStorage.setItem(KEY, JSON.stringify({ affirmedAt: Date.now() }));
+    localStorage.setItem(KEY, new Date().toISOString());
     const { queryByRole } = render(
       <MemoryRouter>
         <AdultContentGate active />

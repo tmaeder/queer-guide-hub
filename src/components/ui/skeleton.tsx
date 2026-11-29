@@ -21,14 +21,13 @@ function Skeleton({
     variant === 'circular'
       ? 'rounded-full'
       : variant === 'rectangular'
-        ? 'rounded-container'
+        ? 'rounded-none'
         : variant === 'text'
           ? 'rounded-badge h-4'
           : 'rounded-element';
-  const animClass = animation === false ? '' : 'motion-safe:animate-pulse';
+  const animClass = animation === false ? '' : 'animate-pulse';
   return (
     <div
-      data-slot="skeleton"
       className={cn('bg-muted', variantClass, animClass, className)}
       style={{ width, height, ...style }}
       {...props}
@@ -44,7 +43,7 @@ function Skeleton({
 function SkeletonCard({ className }: { className?: string }) {
   return (
     <div className={cn('overflow-hidden rounded-container bg-surface-container', className)}>
-      <Skeleton variant="rectangular" className="aspect-[4/5] w-full rounded-container" />
+      <Skeleton variant="rectangular" className="aspect-[4/5] w-full rounded-none" />
       <div className="flex flex-col gap-2 p-4">
         <Skeleton variant="text" className="h-3 w-1/3" />
         <Skeleton variant="text" className="h-5 w-3/4" />

@@ -1,21 +1,16 @@
-import { fetchManagedOptions } from '@/hooks/useManagedOptions';
 /**
  * useContentListController — encapsulates state, persistence, dynamic option
  * loading, debouncing, data fetching, sort, and selection logic for the
  * ContentList shell. Keeps Rules-of-Hooks order stable.
  */
 
-import type { WorkspaceListOptions } from './workspaceTypes';
-import { queryLocalRows } from './localRows';
 import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import {
   applyFilters,
-  applyContentSearch,
   applySorts,
   applyArchivedView,
   applyMergedView,
-  applyEmbeddedLiveScope,
   type ArchivedView,
   type MergedView,
 } from './filterOps';
@@ -27,6 +22,7 @@ import { AdminShellContext } from '@/components/admin/shell/AdminShell';
 import type { ContentView } from './types';
 import type { ContentTypeConfig, FieldConfig, SelectOption } from '@/types/cms';
 import {
+  extractStatus,
   toListItem,
   loadPersistedState,
   persistState,
@@ -41,7 +37,7 @@ function useAdminShellSafe() {
   return ctx ?? { openEditor: () => {}, closeEditor: () => {} };
 }
 
-export interface UseContentListControllerArgs extends WorkspaceListOptions {
+export interface UseContentListControllerArgs {
   contentTypeId?: string;
   onEdit?: (contentType: string, itemId: string) => void;
   onCreate?: (contentType: string) => void;
@@ -51,19 +47,15 @@ export function useContentListController({
   contentTypeId: propTypeId,
   onEdit: propOnEdit,
   onCreate: propOnCreate,
-  configOverride,
-  source,
-  refreshKey,
-  operational,
 }: UseContentListControllerArgs) {
   const { type: routeType } = useParams<{ type?: string }>();
   const { openEditor } = useAdminShellSafe();
 
-  const contentTypeId = configOverride?.id ?? propTypeId ?? routeType;
+  const contentTypeId = propTypeId ?? routeType;
   const onEdit = propOnEdit ?? ((ct: string, id: string) => openEditor(ct, id));
   const onCreate = propOnCreate ?? ((ct: string) => openEditor(ct, null));
 
-  const config = configOverride ?? (contentTypeId ? getContentType(contentTypeId) : null);
+  const config = contentTypeId ? getContentType(contentTypeId) : null;
 
   const persistKey = contentTypeId ? `cms-list:${contentTypeId}` : null;
   const persisted = useMemo(
@@ -78,7 +70,6 @@ export function useContentListController({
   const [items, setItems] = useState<ListItem[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [page, setPage] = useState(0);
@@ -106,18 +97,10 @@ export function useContentListController({
   );
   // View + board grouping persist per content type, so a chosen layout survives
   // navigating away and back.
-  const [view, setView] = useState<ContentView>(
-    operational ? 'table' : (persisted?.view ?? 'table'),
-  );
+  const [view, setView] = useState<ContentView>(persisted?.view ?? 'table');
   const [groupBy, setGroupBy] = useState<string | null>(persisted?.groupBy ?? null);
   const [dateField, setDateField] = useState<string | null>(persisted?.dateField ?? null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [optionsVersion, setOptionsVersion] = useState(0);
-  useEffect(() => {
-    const refresh = () => setOptionsVersion((v) => v + 1);
-    window.addEventListener('taxonomy-options-changed', refresh);
-    return () => window.removeEventListener('taxonomy-options-changed', refresh);
-  }, []);
   const [dynamicOptions, setDynamicOptions] = useState<Record<string, SelectOption[]>>({});
   /**
    * Which slice of the list to show. Deliberately NOT persisted alongside the
@@ -167,12 +150,19 @@ export function useContentListController({
 
     Promise.all(
       dynFields.map(async (f) => {
-        let opts: SelectOption[] = [];
-        try {
-          opts = await fetchManagedOptions(f.dynamicOptions!);
-        } catch (error) {
+        const cfg = f.dynamicOptions!;
+        const { data, error } = await supabase
+          .from(cfg.table as 'cities')
+          .select(`${cfg.valueColumn},${cfg.labelColumn}`)
+          .order(cfg.orderBy ?? cfg.labelColumn);
+        if (error) {
           console.error(`Failed to load options for ${f.name}:`, error);
+          return [f.name, [] as SelectOption[]] as const;
         }
+        const opts: SelectOption[] = (data ?? []).map((row: Record<string, unknown>) => ({
+          value: String(row[cfg.valueColumn]),
+          label: String(row[cfg.labelColumn] ?? row[cfg.valueColumn]),
+        }));
         return [f.name, opts] as const;
       }),
     ).then((entries) => {
@@ -187,7 +177,7 @@ export function useContentListController({
     return () => {
       cancelled = true;
     };
-  }, [filterFields, optionsVersion, refreshKey]);
+  }, [filterFields]);
 
   // Debounced search
   useEffect(() => {
@@ -203,22 +193,8 @@ export function useContentListController({
   // Data loading
   const loadItems = useCallback(async () => {
     setLoading(true);
-    setLoadError(null);
     try {
-      if (source?.error) throw new Error(source.error);
-      if (source && config) {
-        const result = queryLocalRows(
-          source.rows,
-          config,
-          debouncedSearch,
-          filters,
-          sorts,
-          page,
-          rowsPerPage,
-        );
-        setItems(result.rows.map((row) => toListItem(row, config)));
-        setTotalCount(result.total);
-      } else if (contentTypeId && config) {
+      if (contentTypeId && config) {
         // eslint-disable-next-line react-hooks/immutability -- function declared below; effect/callback fires after render so the binding is initialized when called.
         await loadSingleType(config);
       } else {
@@ -227,7 +203,6 @@ export function useContentListController({
       }
     } catch (err) {
       console.error('Error loading content:', err);
-      setLoadError(err instanceof Error ? err.message : 'Could not load records.');
     } finally {
       setLoading(false);
     }
@@ -236,10 +211,6 @@ export function useContentListController({
   }, [
     contentTypeId,
     config,
-    refreshKey,
-    source?.rows,
-    source?.loading,
-    source?.error,
     page,
     rowsPerPage,
     debouncedSearch,
@@ -260,22 +231,14 @@ export function useContentListController({
       return ct.fields.find((f) => f.name === name)?.virtual ? 'updated_at' : name;
     };
 
-    const pageCounts = ct.listCountsAfterPagination ? (ct.listEmbedScopes ?? []) : [];
-    // Embedded aggregate counts can make PostgREST aggregate the entire city
-    // list before applying its range. Load those counts for page IDs instead.
-    const select = pageCounts.reduce(
-      (columns, { embed }) =>
-        columns.replace(`${embed}(count),`, '').replace(`,${embed}(count)`, ''),
-      ct.listSelect ?? '*',
-    );
     let query = supabase
       .from(ct.tableName as 'events')
-      .select(select, { count: 'exact' })
+      .select(ct.listSelect ?? '*', { count: 'exact' })
       .range(from, to);
     query = applySorts(query as never, sorts, resolveSortField) as typeof query;
 
     if (debouncedSearch) {
-      query = applyContentSearch(query as never, ct, debouncedSearch) as typeof query;
+      query = query.ilike(ct.titleField, `%${debouncedSearch}%`);
     }
 
     // Every filter goes through the shared translator. The previous inline
@@ -288,42 +251,11 @@ export function useContentListController({
     // Orthogonal to the archive slice, so it composes rather than replaces:
     // a row can be archived AND merged away.
     query = applyMergedView(query as never, ct.merge, mergedView) as typeof query;
-    // Scope count embeds (e.g. a city's `venues(count)`) to the embedded
-    // type's default slice, so the number matches the list it links to.
-    for (const { embed, type } of ct.listCountsAfterPagination ? [] : (ct.listEmbedScopes ?? [])) {
-      query = applyEmbeddedLiveScope(query as never, embed, type) as typeof query;
-    }
 
     const { data, error, count } = await query;
     if (error) throw error;
 
-    const rows = (data ?? []) as unknown as Record<string, unknown>[];
-    if (rows.length && pageCounts.length) {
-      const ids = rows.map((row) => row[ct.primaryKey]);
-      const counts = await Promise.all(
-        pageCounts.map(async ({ embed, type }) => {
-          let countsQuery = supabase
-            .from(ct.tableName as 'events')
-            .select(`${ct.primaryKey},${embed}(count)`)
-            .in(ct.primaryKey, ids);
-          countsQuery = applyEmbeddedLiveScope(
-            countsQuery as never,
-            embed,
-            type,
-          ) as typeof countsQuery;
-          const result = await countsQuery;
-          if (result.error) throw result.error;
-          const countRows = (result.data ?? []) as unknown as Record<string, unknown>[];
-          return {
-            embed,
-            byId: new Map(countRows.map((row) => [row[ct.primaryKey], row[embed]])),
-          };
-        }),
-      );
-      for (const row of rows)
-        for (const { embed, byId } of counts) row[embed] = byId.get(row[ct.primaryKey]);
-    }
-    const mapped = rows.map((row) => toListItem(row, ct));
+    const mapped = (data || []).map((row: Record<string, unknown>) => toListItem(row, ct));
 
     setItems(mapped);
     setTotalCount(count ?? 0);
@@ -343,7 +275,7 @@ export function useContentListController({
         .limit(100);
 
       if (debouncedSearch) {
-        query = applyContentSearch(query as never, ct, debouncedSearch) as typeof query;
+        query = query.ilike(ct.titleField, `%${debouncedSearch}%`);
       }
 
       // Threaded rather than hardcoded to 'unmerged'. There is no toggle in
@@ -360,11 +292,16 @@ export function useContentListController({
       const { data, error } = await query;
       if (error) console.error(`All content: ${ct.id} failed`, error);
 
-      // Keep the source row in the aggregate list too. Inline editors resolve
-      // their current value and writable status field from `raw`; dropping it
-      // here made a displayed fallback title open as an empty input and made
-      // aggregate-row status cells falsely read-only.
-      const mapped = (data || []).map((row: Record<string, unknown>) => toListItem(row, ct));
+      const mapped = (data || []).map((row: Record<string, unknown>) => ({
+        id: row[ct.primaryKey],
+        title: row[ct.titleField] || '(Untitled)',
+        description: ct.descriptionField ? row[ct.descriptionField] : undefined,
+        updatedAt: row.updated_at,
+        contentType: ct.id,
+        contentTypeLabel: ct.label.singular,
+        contentTypeColor: ct.color,
+        status: extractStatus(row, ct),
+      }));
 
       allItems.push(...mapped);
     }
@@ -388,14 +325,6 @@ export function useContentListController({
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- effect synchronizes state with external props/data; React Compiler can't infer the sync direction. Documented exemption from the eslint.config.js staged-ratchet plan.
     loadItems();
-  }, [loadItems]);
-
-  useEffect(() => {
-    const saved = () => {
-      void loadItems();
-    };
-    window.addEventListener('cms:record-saved', saved);
-    return () => window.removeEventListener('cms:record-saved', saved);
   }, [loadItems]);
 
   // Reset page on search/filter change
@@ -465,7 +394,7 @@ export function useContentListController({
   const applySpec = useCallback(
     (next: ViewSpec) => {
       const safe = normalizeSpec(next, config ?? null);
-      setView(operational ? 'table' : safe.kind);
+      setView(safe.kind);
       setColumns(safe.columns);
       setFilters(safe.filters);
       setSorts(safe.sorts.length ? safe.sorts : [{ field: initialSortField, dir: initialSortDir }]);
@@ -475,7 +404,7 @@ export function useContentListController({
       setDebouncedSearch(safe.search);
       setPage(0);
     },
-    [config, initialSortField, initialSortDir, operational],
+    [config, initialSortField, initialSortDir],
   );
 
   const allVisibleIds = useMemo(() => items.map((it) => `${it.contentType}-${it.id}`), [items]);
@@ -513,8 +442,7 @@ export function useContentListController({
     onCreate,
     items,
     totalCount,
-    loading: loading || Boolean(source?.loading),
-    loadError,
+    loading,
     search,
     setSearch,
     debouncedSearch,

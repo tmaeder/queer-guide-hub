@@ -1,5 +1,4 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
-import { Pencil } from 'lucide-react';
 import { useAdminEditMode } from '@/hooks/useAdminEditMode';
 import { useInlineSave } from '@/hooks/useInlineSave';
 import { getContentType } from '@/config/contentTypes';
@@ -46,7 +45,6 @@ export function Editable({
 }: EditableProps) {
   const { isAdmin, editMode } = useAdminEditMode();
   const [editing, setEditing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const { save, saving } = useInlineSave(contentType, recordId);
 
   const fieldConfig = useMemo<FieldConfig | null>(() => {
@@ -67,8 +65,8 @@ export function Editable({
   }, [contentType, field, fieldOverride]);
 
   const Editor = useMemo(
-    () => (fieldConfig ? getEditorForFieldType(fieldConfig.type, value) : null),
-    [fieldConfig, value],
+    () => (fieldConfig ? getEditorForFieldType(fieldConfig.type) : null),
+    [fieldConfig],
   );
 
   // `virtual` fields are joined/computed and have no column to write — the list
@@ -92,19 +90,6 @@ export function Editable({
       if (requireAltClick && !e.altKey && !editMode) return;
       e.preventDefault();
       e.stopPropagation();
-      setError(null);
-      setEditing(true);
-    },
-    [adminActive, requireAltClick, editMode],
-  );
-
-  const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent) => {
-      if (!adminActive || (requireAltClick && !editMode)) return;
-      if (e.key !== 'Enter' && e.key !== ' ') return;
-      e.preventDefault();
-      e.stopPropagation();
-      setError(null);
       setEditing(true);
     },
     [adminActive, requireAltClick, editMode],
@@ -116,10 +101,7 @@ export function Editable({
       const res = await save({ field: fieldConfig, value: next });
       if (res.success) {
         setEditing(false);
-        setError(null);
         onSaved?.(next);
-      } else {
-        setError(res.error ?? `Could not save ${fieldConfig.label}`);
       }
     },
     [fieldConfig, save, onSaved],
@@ -129,7 +111,7 @@ export function Editable({
     return children as React.ReactElement;
   }
 
-  const Wrapper = as === 'div' ? 'div' : 'span';
+  const Wrapper = (as === 'div' ? 'div' : 'span') as 'span';
 
   if (editing && Editor && fieldConfig) {
     return (
@@ -142,27 +124,18 @@ export function Editable({
           onCancel={() => setEditing(false)}
           saving={saving}
         />
-        {error && (
-          <span role="alert" className="mt-1 block text-xs font-medium text-destructive">
-            {error}
-          </span>
-        )}
       </Wrapper>
     );
   }
 
   const showAffordance = requireAltClick ? editMode : adminActive;
   const affordanceClass = showAffordance
-    ? `${as === 'div' ? 'flex' : 'inline-flex'} group/editable min-h-11 items-center gap-1 rounded-element -mx-2 px-2 cursor-pointer transition-colors hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 sm:min-h-8`
+    ? 'outline outline-1 outline-dashed outline-foreground/40 cursor-pointer rounded-element'
     : '';
 
   return (
     <Wrapper
       onClick={handleClick}
-      onKeyDown={handleKeyDown}
-      role={showAffordance ? 'button' : undefined}
-      tabIndex={showAffordance ? 0 : undefined}
-      aria-label={showAffordance ? `Edit ${fieldConfig.label}` : undefined}
       title={
         showAffordance
           ? `${requireAltClick && !editMode ? 'Alt-click' : 'Click'} to edit · ${fieldConfig.label}`
@@ -172,13 +145,6 @@ export function Editable({
       data-editable-field={field}
     >
       {children}
-      {showAffordance && (
-        <Pencil
-          size={13}
-          aria-hidden="true"
-          className="shrink-0 opacity-50 transition-opacity motion-reduce:transition-none sm:opacity-0 sm:group-hover/editable:opacity-60 sm:group-focus-visible/editable:opacity-60"
-        />
-      )}
     </Wrapper>
   );
 }

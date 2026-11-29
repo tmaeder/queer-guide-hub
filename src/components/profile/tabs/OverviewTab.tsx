@@ -1,7 +1,3 @@
-import type { ReactNode } from 'react';
-import type { ProfileEditorSection } from '@/lib/profileEditing';
-import { Button } from '@/components/ui/button';
-import { profileEditPath } from '@/lib/profileEditing';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { SecureProfileViewer } from '@/components/profile/SecureProfileViewer';
 import { SocialSummaryRow } from '@/components/profile/SocialSummaryRow';
@@ -17,9 +13,6 @@ interface OverviewTabProps {
   lens?: ProfileLens;
   completionPct?: number;
   onPostsClick?: () => void;
-  onEdit?: (section: ProfileEditorSection, privacyField?: string) => void;
-  editor?: ReactNode;
-  editingSection?: ProfileEditorSection | null;
 }
 
 export function OverviewTab({
@@ -28,9 +21,6 @@ export function OverviewTab({
   lens = 'you',
   completionPct,
   onPostsClick,
-  onEdit,
-  editor,
-  editingSection,
 }: OverviewTabProps) {
   const ownView = isOwnProfile && lens === 'you';
   // One completion surface only: the actionable gap prompt when there's a
@@ -43,29 +33,14 @@ export function OverviewTab({
     'community',
   );
 
-  // Other profiles rely on the activity RPC's server gate. The owner's
-  // audience preview must not use the owner's privileged activity response.
-  const activityVisible =
-    !isOwnProfile ||
-    sectionVisible(privacy.activity_visibility as string | undefined, lens, 'private');
-
   return (
     <div className="flex flex-col gap-6">
-      {ownView && (
-        <div className="flex flex-wrap gap-2">
-          <Button variant="ghost" onClick={() => onEdit?.('privacy')}>
-            Privacy & visibility
-          </Button>
-        </div>
+      {hasGap ? (
+        <GapPromptCard profile={profile} />
+      ) : (
+        ownView &&
+        typeof completionPct === 'number' && <CompletionNudge percent={completionPct} />
       )}
-      {ownView && editor}
-      {!editor &&
-        (hasGap ? (
-          <GapPromptCard profile={profile} />
-        ) : (
-          ownView &&
-          typeof completionPct === 'number' && <CompletionNudge percent={completionPct} />
-        ))}
 
       {socialVisible ? (
         <SocialSummaryRow
@@ -77,10 +52,7 @@ export function OverviewTab({
         isOwnProfile && (
           <p className="text-13 text-muted-foreground">
             Community summary hidden at this visibility.{' '}
-            <LocalizedLink
-              to={profileEditPath(profile.user_id as string, 'privacy')}
-              className="underline"
-            >
+            <LocalizedLink to="/settings?section=privacy" className="underline">
               Privacy settings
             </LocalizedLink>
           </p>
@@ -90,15 +62,11 @@ export function OverviewTab({
       {/* Own activity always (incl. empty state); another user's only when they've
           opted in — RLS returns rows only then, and hideWhenEmpty suppresses the
           card otherwise so absence reads as "not shared", not "no activity". */}
-      {activityVisible && (
-        <ActivityStrip userId={profile.user_id as string} hideWhenEmpty={!ownView} />
-      )}
+      <ActivityStrip userId={profile.user_id as string} hideWhenEmpty={!ownView} />
 
       <SecureProfileViewer
         profile={isOwnProfile ? previewFilterProfile(profile, lens) : profile}
         isOwnProfile={ownView}
-        onEdit={ownView ? onEdit : undefined}
-        editingSection={editingSection}
       />
     </div>
   );

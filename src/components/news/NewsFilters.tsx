@@ -733,7 +733,8 @@ export const NewsFilters = ({
                   <Badge
                     key={tag}
                     variant={selectedTags.includes(tag) ? 'default' : 'outline'}
-                    className="cursor-pointer text-xs2 transition-all duration-fast"
+                    style={{ transition: 'all 0.2s' }}
+                    className="text-xs2 cursor-pointer"
                     onClick={() => handleTagToggle(tag)}
                   >
                     {formatNewsTag(tag)}

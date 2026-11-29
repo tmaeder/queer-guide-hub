@@ -27,11 +27,12 @@ import {
   Download,
   Link as LinkIcon,
   CalendarDays,
+  Luggage,
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { fetchAllUserFavorites } from '@/hooks/usePageFetchers';
 import { FavoriteButton } from '@/components/ui/favorite-button';
-import { TripAction } from '@/components/trips/TripAction';
+import { AddToTripDialog } from '@/components/trips/AddToTripDialog';
 import { SavedToTripCard } from '@/components/trips/SavedToTripCard';
 import { useCalendarFeed } from '@/hooks/useCalendarFeed';
 import { PageLoadingState } from '@/components/layout/PageLoadingState';
@@ -57,21 +58,28 @@ interface FavoriteItem {
  * self-guards and renders nothing for them.
  */
 function AddSavedToTripButton({ item }: { item: FavoriteItem }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
   if (item.type !== 'venue' && item.type !== 'event') return null;
   return (
-    <TripAction
-      intent={{
-        kind: 'add_entity',
-        entity: {
-          type: item.type,
-          id: item.id,
-          name: item.title,
-          category: item.category ?? null,
-        },
-      }}
-      source="saved-item"
-      variant="card"
-    />
+    <>
+      <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
+        <Luggage size={12} className="mr-1" />
+        {t('trips.quietAdd.add', 'Add to a trip')}
+      </Button>
+      {open && (
+        <AddToTripDialog
+          open={open}
+          onClose={() => setOpen(false)}
+          entity={{
+            type: item.type,
+            id: item.id,
+            name: item.title,
+            category: item.category ?? null,
+          }}
+        />
+      )}
+    </>
   );
 }
 
@@ -540,10 +548,10 @@ export function SavedTab() {
         />
       ) : (
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="h-auto w-full justify-start gap-1 overflow-x-auto rounded-element bg-surface-container p-1 backdrop-blur-none">
+          <TabsList className="h-auto gap-0 rounded-none border-0 bg-transparent p-0 backdrop-blur-none w-full justify-start overflow-x-auto">
             {(() => {
               const lineTab =
-                'flex h-10 items-center gap-2 rounded-badge bg-transparent px-4 shadow-none data-[state=active]:bg-foreground data-[state=active]:text-background data-[state=active]:shadow-none';
+                'h-10 rounded-none border-b border-transparent bg-transparent px-4 shadow-none data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:border-border-hairline data-[state=active]:shadow-none flex items-center gap-2';
               return (
                 <>
                   <TabsTrigger value="all" className={lineTab}>

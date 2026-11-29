@@ -4,15 +4,7 @@ import { useTranslation } from 'react-i18next';
 import DOMPurify from 'dompurify';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import {
-  ImagePlus,
-  ScanLine,
-  Send,
-  Smile,
-  Sparkles,
-  Sticker as StickerIcon,
-  X,
-} from 'lucide-react';
+import { ImagePlus, ScanLine, Send, Smile, Sparkles, Sticker as StickerIcon, X } from 'lucide-react';
 import { EmojiPicker } from '@/components/messaging/EmojiPicker';
 import { StickerPicker } from '@/components/messaging/StickerPicker';
 import { pickIcebreaker } from '@/lib/icebreakers';
@@ -103,17 +95,9 @@ export const MessageInput = ({
     e.target.value = ''; // allow re-picking the same file
   };
 
-  // NEVER sanitize on change. `sanitizeMessage` ends in `.trim()` and this input
-  // is CONTROLLED, so a space typed at the end of the value was stripped before
-  // it could ever render — and every space is trailing at the moment you type it,
-  // which makes a space impossible ANYWHERE in a message, not just at the edges.
-  // Reported from /hub/messages on 2026-10-06: "wenn ich versuche eine Nachricht
-  // zu schreiben, kann ich kein Leerzeichen eingeben". DOMPurify-per-keystroke ate
-  // a mid-typing `<` for the same reason. Sanitizing in handleSubmit alone is
-  // sufficient: that is the only path to onSend, and the composer's own value is
-  // React-escaped text inside an <input>, never interpreted as markup.
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setMessage(e.target.value);
+    const value = sanitizeMessage(e.target.value);
+    setMessage(value);
 
     // Send typing indicator
     onTyping();
@@ -171,7 +155,7 @@ export const MessageInput = ({
                 type="button"
                 onClick={onClearImage}
                 aria-label={t('chat.image.remove', { defaultValue: 'Remove image' })}
-                className="absolute right-0.5 top-0.5 flex h-5 w-5 min-h-11 min-w-11 items-center justify-center rounded-full bg-foreground text-background"
+                className="absolute right-0.5 top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-foreground text-background"
               >
                 <X size={12} />
               </button>
@@ -193,7 +177,8 @@ export const MessageInput = ({
           onKeyDown={handleKeyDown}
           placeholder={t('chat.composer.placeholder', { defaultValue: 'Type a message…' })}
           disabled={disabled}
-          className="h-11 flex-1 rounded-element transition-colors duration-fast"
+          className="rounded-element"
+          style={{ flex: 1, height: 44, transition: 'border-color 0.2s' }}
           maxLength={2000}
         />
 
@@ -299,7 +284,8 @@ export const MessageInput = ({
         <Button
           type="submit"
           disabled={disabled || uploadingImage || (!message.trim() && !canSendEmpty)}
-          className="h-11 w-11 rounded-element p-0"
+          className="rounded-element p-0"
+          style={{ height: 44, width: 44, transition: 'all 0.2s' }}
           size="sm"
         >
           <Send size={20} />

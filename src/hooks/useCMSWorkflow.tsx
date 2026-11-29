@@ -29,40 +29,13 @@ interface UseCMSWorkflowReturn {
 
 // Import transitions inline to avoid circular deps
 const workflowTransitions: WorkflowTransition[] = [
-  {
-    from: 'draft',
-    to: 'review',
-    label: 'Submit for Review',
-    requiredRoles: ['admin', 'moderator', 'editor'],
-  },
-  {
-    from: 'draft',
-    to: 'published',
-    label: 'Publish Now',
-    description: 'Skip review and publish directly',
-    requiredRoles: ['admin'],
-  },
-  {
-    from: 'review',
-    to: 'published',
-    label: 'Approve & Publish',
-    requiredRoles: ['admin', 'moderator'],
-  },
-  {
-    from: 'review',
-    to: 'draft',
-    label: 'Request Changes',
-    requiredRoles: ['admin', 'moderator'],
-    requiresComment: true,
-  },
+  { from: 'draft', to: 'review', label: 'Submit for Review', requiredRoles: ['admin', 'moderator', 'editor'] },
+  { from: 'draft', to: 'published', label: 'Publish Now', description: 'Skip review and publish directly', requiredRoles: ['admin'] },
+  { from: 'review', to: 'published', label: 'Approve & Publish', requiredRoles: ['admin', 'moderator'] },
+  { from: 'review', to: 'draft', label: 'Request Changes', requiredRoles: ['admin', 'moderator'], requiresComment: true },
   { from: 'published', to: 'archived', label: 'Archive', requiredRoles: ['admin', 'moderator'] },
   { from: 'published', to: 'draft', label: 'Unpublish', requiredRoles: ['admin'] },
-  {
-    from: 'archived',
-    to: 'draft',
-    label: 'Restore to Draft',
-    requiredRoles: ['admin', 'moderator'],
-  },
+  { from: 'archived', to: 'draft', label: 'Restore to Draft', requiredRoles: ['admin', 'moderator'] },
 ];
 
 export function useCMSWorkflow(currentState?: WorkflowState): UseCMSWorkflowReturn {
@@ -82,123 +55,120 @@ export function useCMSWorkflow(currentState?: WorkflowState): UseCMSWorkflowRetu
 
   // Get available transitions
   const availableTransitions = currentState
-    ? workflowTransitions.filter(
-        (t) => t.from === currentState && t.requiredRoles.some((role) => userRoles.includes(role)),
+    ? workflowTransitions.filter(t =>
+        t.from === currentState &&
+        t.requiredRoles.some(role => userRoles.includes(role))
       )
     : [];
 
-  const transition = useCallback(
-    async (
-      sourceTable: string,
-      sourceId: string,
-      toState: WorkflowState,
-      comment?: string,
-    ): Promise<boolean> => {
-      if (!user || !currentState) return false;
+  const transition = useCallback(async (
+    sourceTable: string,
+    sourceId: string,
+    toState: WorkflowState,
+    comment?: string,
+  ): Promise<boolean> => {
+    if (!user || !currentState) return false;
 
-      // Validate transition exists
-      const trans = workflowTransitions.find((t) => t.from === currentState && t.to === toState);
-      if (!trans) {
-        setError(`Invalid transition from ${currentState} to ${toState}`);
-        return false;
+    // Validate transition exists
+    const trans = workflowTransitions.find(
+      t => t.from === currentState && t.to === toState
+    );
+    if (!trans) {
+      setError(`Invalid transition from ${currentState} to ${toState}`);
+      return false;
+    }
+
+    // Check role permission
+    if (!trans.requiredRoles.some(role => userRoles.includes(role))) {
+      setError(`You don't have permission for this action`);
+      return false;
+    }
+
+    // Check comment requirement
+    if (trans.requiresComment && !comment?.trim()) {
+      setError('A comment is required for this action');
+      return false;
+    }
+
+    setIsTransitioning(true);
+    setError(null);
+
+    try {
+      // Build metadata updates
+      const metaUpdates: Partial<CMSContentMetadata> = {
+        workflow_state: toState,
+        last_edited_by: user.id,
+        last_edited_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      };
+
+      // Side effects
+      if (toState === 'published') {
+        metaUpdates.published_at = new Date().toISOString();
+        metaUpdates.published_by = user.id;
+        metaUpdates.scheduled_publish_at = undefined;
       }
 
-      // Check role permission
-      if (!trans.requiredRoles.some((role) => userRoles.includes(role))) {
-        setError(`You don't have permission for this action`);
-        return false;
-      }
+      // Upsert cms_content_metadata
+      const { error: metaError } = await supabase
+        .from('cms_content_metadata' as 'venues')
+        .upsert({
+          source_table: sourceTable,
+          source_id: sourceId,
+          ...metaUpdates,
+          created_at: new Date().toISOString(),
+        }, {
+          onConflict: 'source_table,source_id',
+        });
 
-      // Check comment requirement
-      if (trans.requiresComment && !comment?.trim()) {
-        setError('A comment is required for this action');
-        return false;
-      }
+      if (metaError) throw metaError;
 
-      setIsTransitioning(true);
-      setError(null);
-
-      try {
-        // Build metadata updates
-        const metaUpdates: Partial<CMSContentMetadata> = {
-          workflow_state: toState,
-          last_edited_by: user.id,
-          last_edited_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        };
-
-        // Side effects
-        if (toState === 'published') {
-          metaUpdates.published_at = new Date().toISOString();
-          metaUpdates.published_by = user.id;
-          metaUpdates.scheduled_publish_at = undefined;
+      // The sidecar records the workflow decision. It does NOT hide anything:
+      // no public query reads cms_content_metadata, and only cms_pages has a
+      // real workflow_state column — so before this, "Archive" on a venue
+      // changed nothing at all. The entity's own archive state lives in a
+      // different column per type (review_status / shell_status / status), and
+      // archive_entity holds those semantics plus the prior-state snapshot its
+      // restore counterpart reads.
+      //
+      // Best-effort by design: a type with no archived state (hotels, news,
+      // countries, groups have no column that can express one) raises
+      // unsupported_type, and that must not fail the workflow transition the
+      // admin actually asked for. The sidecar stays the record either way.
+      const lifecycle = getContentType(sourceTable)?.lifecycle;
+      if (lifecycle?.archive && (toState === 'archived' || currentState === 'archived')) {
+        const fn = toState === 'archived' ? 'archive_entity' : 'restore_entity';
+        const args =
+          fn === 'archive_entity'
+            ? { p_type: lifecycle.type, p_id: sourceId, p_reason: comment?.trim() || null }
+            : { p_type: lifecycle.type, p_id: sourceId };
+        const { error: lifecycleError } = await untypedRpc(fn, args);
+        if (lifecycleError) {
+          console.error(`${fn} failed for ${sourceTable}/${sourceId}`, lifecycleError);
         }
+      }
 
-        // Upsert cms_content_metadata
-        const { error: metaError } = await supabase.from('cms_content_metadata' as 'venues').upsert(
-          {
-            source_table: sourceTable,
-            source_id: sourceId,
-            ...metaUpdates,
-            created_at: new Date().toISOString(),
-          },
-          {
-            onConflict: 'source_table,source_id',
-          },
-        );
+      // Write review comment if provided
+      if (comment?.trim()) {
+        const commentType = toState === 'published' ? 'approval'
+          : toState === 'draft' && currentState === 'review' ? 'change_request'
+          : 'comment';
 
-        if (metaError) throw metaError;
-
-        // The sidecar records the workflow decision. It does NOT hide anything:
-        // no public query reads cms_content_metadata, and only cms_pages has a
-        // real workflow_state column — so before this, "Archive" on a venue
-        // changed nothing at all. The entity's own archive state lives in a
-        // different column per type (review_status / shell_status / status), and
-        // archive_entity holds those semantics plus the prior-state snapshot its
-        // restore counterpart reads.
-        //
-        // Best-effort by design: a type with no archived state (hotels, news,
-        // countries, groups have no column that can express one) raises
-        // unsupported_type, and that must not fail the workflow transition the
-        // admin actually asked for. The sidecar stays the record either way.
-        const lifecycle = getContentType(sourceTable)?.lifecycle;
-        // Unified organisations synchronize public status inside the metadata transaction.
-        if (
-          sourceTable !== 'organizations' &&
-          lifecycle?.archive &&
-          (toState === 'archived' || currentState === 'archived')
-        ) {
-          const fn = toState === 'archived' ? 'archive_entity' : 'restore_entity';
-          const args =
-            fn === 'archive_entity'
-              ? { p_type: lifecycle.type, p_id: sourceId, p_reason: comment?.trim() || null }
-              : { p_type: lifecycle.type, p_id: sourceId };
-          const { error: lifecycleError } = await untypedRpc(fn, args);
-          if (lifecycleError) {
-            console.error(`${fn} failed for ${sourceTable}/${sourceId}`, lifecycleError);
-          }
-        }
-
-        // Write review comment if provided
-        if (comment?.trim()) {
-          const commentType =
-            toState === 'published'
-              ? 'approval'
-              : toState === 'draft' && currentState === 'review'
-                ? 'change_request'
-                : 'comment';
-
-          await supabase.from('cms_review_comments' as 'venues').insert({
+        await supabase
+          .from('cms_review_comments' as 'venues')
+          .insert({
             source_table: sourceTable,
             source_id: sourceId,
             body: comment.trim(),
             comment_type: commentType,
             created_by: user.id,
           });
-        }
+      }
 
-        // Write audit log
-        await supabase.from('cms_audit_log' as 'venues').insert({
+      // Write audit log
+      await supabase
+        .from('cms_audit_log' as 'venues')
+        .insert({
           source_table: sourceTable,
           source_id: sourceId,
           action: `workflow_${currentState}_to_${toState}`,
@@ -208,17 +178,15 @@ export function useCMSWorkflow(currentState?: WorkflowState): UseCMSWorkflowRetu
           timestamp: new Date().toISOString(),
         });
 
-        return true;
-      } catch (err) {
-        console.error('Workflow transition error:', err);
-        setError((err as Error).message);
-        return false;
-      } finally {
-        setIsTransitioning(false);
-      }
-    },
-    [user, currentState, userRoles],
-  );
+      return true;
+    } catch (err) {
+      console.error('Workflow transition error:', err);
+      setError((err as Error).message);
+      return false;
+    } finally {
+      setIsTransitioning(false);
+    }
+  }, [user, currentState, userRoles]);
 
   return {
     availableTransitions,

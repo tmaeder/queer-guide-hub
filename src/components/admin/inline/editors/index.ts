@@ -1,4 +1,3 @@
-import { contentKind } from '@/components/cms/fields/structured/structuredValue';
 import type { ComponentType } from 'react';
 import type { FieldType } from '@/types/cms';
 import { TextEditor } from './TextEditor';
@@ -6,7 +5,7 @@ import { TextareaEditor } from './TextareaEditor';
 import { SelectEditor } from './SelectEditor';
 import { BooleanEditor } from './BooleanEditor';
 import { TagsEditor } from './TagsEditor';
-import { StructuredEditor } from './StructuredEditor';
+import { HoursEditor } from './HoursEditor';
 import { ImageEditor } from './ImageEditor';
 import { ImageArrayEditor } from './ImageArrayEditor';
 import { RichTextInlineEditor } from './RichTextInlineEditor';
@@ -25,22 +24,14 @@ const REGISTRY: Partial<Record<FieldType, ComponentType<EditorProps>>> = {
   select: SelectEditor,
   boolean: BooleanEditor,
   tags: TagsEditor,
-  json: StructuredEditor,
+  json: HoursEditor,
   image: ImageEditor,
   images: ImageArrayEditor,
   richtext: RichTextInlineEditor,
   link_list: LinkListEditor,
 };
 
-export function getEditorForFieldType(
-  type: FieldType,
-  value?: unknown,
-): ComponentType<EditorProps> | null {
-  if (['text', 'textarea', 'richtext', 'json'].includes(type)) {
-    const kind = contentKind(value);
-    if (kind === 'structured' || kind === 'unreadable') return StructuredEditor;
-    if (kind === 'richtext') return RichTextInlineEditor;
-  }
+export function getEditorForFieldType(type: FieldType): ComponentType<EditorProps> | null {
   return REGISTRY[type] ?? null;
 }
 

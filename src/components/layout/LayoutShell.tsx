@@ -1,18 +1,16 @@
 import React, { Suspense } from 'react';
 import { useLocation } from 'react-router';
-import { useTranslation } from 'react-i18next';
 import { LucideProvider } from 'lucide-react';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { MobileBottomNav } from '@/components/layout/MobileBottomNav';
 import { TripContextBar } from '@/components/trips/TripContextBar';
-import { TripIntentResume } from '@/components/trips/TripIntentResume';
 import { RecoveryRedirect } from '@/components/auth/RecoveryRedirect';
 import { BreadcrumbBar } from '@/components/breadcrumbs/BreadcrumbBar';
 import { useGlobalPresence } from '@/hooks/useConversationPresence';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { lazyOptional } from '@/utils/lazyRetry';
-import { isMapRoute, isAdminRoute, isCompactFooterRoute, stripLocale } from '@/lib/locale';
+import { isMapRoute, isAdminRoute, isCompactFooterRoute } from '@/lib/locale';
 
 // Peripheral chrome — banners and the feedback FAB. None of these are
 // above-the-fold or interaction-critical on first paint, so defer their
@@ -36,7 +34,7 @@ const InstallBanner = lazyOptional(() =>
  * Visual chrome around the route content: header, footer, banners, skip-link, background.
  * Children are the route table (`<AppRoutes />`).
  *
- * Several routes opt out of parts of it.
+ * Two routes opt out of parts of it.
  *
  * /map is rendered full-bleed: footer is hidden on this route so the map
  * can fill the viewport below the header without forcing a scroll past
@@ -52,18 +50,6 @@ const InstallBanner = lazyOptional(() =>
  * React reconciles the route subtree instead of remounting it as the pathname
  * flips. CookieConsentBanner stays mounted on admin deliberately: a first-time
  * visitor landing straight on /admin must still get the consent prompt.
- *
- * /help and /help/:country used to opt out of this chrome too (#4062): no
- * header, no rail, no footer, no bottom nav, no cookie banner. The reasoning
- * was that a visitor in distress should not have to filter navigation before
- * finding the action. In practice it made the one page a frightened visitor is
- * most likely to land on cold the one page that does not look like the site —
- * no way back to anything, and a layout whose unfamiliarity is its own small
- * tax. The crisis affordances did not need the chrome removed to work: the
- * emergency numbers live in CrisisBar, the life-safety strip at the top of the
- * page, and Hide screen / Quick exit sit directly beneath it, above the fold
- * and inside the content column rather than floating over it. So /help is an
- * ordinary page again and `isHelpRoute` is gone from this file.
  *
  * There is no page-view tracker component here any more, and there must not be
  * one again. `AnalyticsTracker` used to be mounted at this level and was
@@ -85,11 +71,9 @@ const InstallBanner = lazyOptional(() =>
  */
 export const LayoutShell = ({ children }: { children: React.ReactNode }) => {
   const { pathname } = useLocation();
-  const { t } = useTranslation();
   // Match /map and /:locale/map (locale prefix is optional in the router).
   const isFullBleedMap = isMapRoute(pathname);
   const isAdmin = isAdminRoute(pathname);
-  const isHome = stripLocale(pathname) === '/';
   // Panel 09: single-purpose flows and account screens get the one-line paper
   // footer instead of the full ink plate. See isCompactFooterRoute.
   const footerVariant = isCompactFooterRoute(pathname) ? 'compact' : 'full';
@@ -116,19 +100,9 @@ export const LayoutShell = ({ children }: { children: React.ReactNode }) => {
       {!isAdmin && (
         <a
           href="#main-content"
-          // `focus:start-2`, not `focus:left-2`: a physical offset puts the
-          // skip link in the wrong corner under `dir="rtl"` (ar), which is the
-          // one corner a keyboard user's first Tab is looking at.
-          //
-          // `focus:text-15`, not `focus:text-sm` — 14px is raw Tailwind and
-          // off the micro-scale ladder.
-          //
-          // No hand-rolled outline here any more: `*:focus-visible` in
-          // index.css is a 2px `!important` ring, so the `outline-[3px]` this
-          // carried was a second, losing ring definition.
-          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:start-2 focus:z-[9999] focus:bg-card focus:text-foreground focus:px-4 focus:py-2 focus:rounded-element focus:font-semibold focus:text-15 focus:no-underline"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[9999] focus:bg-card focus:text-foreground focus:px-4 focus:py-2 focus:rounded-element focus:font-semibold focus:text-sm focus:no-underline focus:outline focus:outline-[3px] focus:outline-primary focus:outline-offset-2"
         >
-          {t('a11y.skipToContent', 'Skip to main content')}
+          Skip to main content
         </a>
       )}
 
@@ -167,11 +141,10 @@ export const LayoutShell = ({ children }: { children: React.ReactNode }) => {
             <Header />
           </ErrorBoundary>
           <div className="relative z-10">
-            <TripIntentResume />
             <ErrorBoundary section="banners" fallback={null}>
               <TripContextBar />
             </ErrorBoundary>
-            {!isFullBleedMap && !isHome && (
+            {!isFullBleedMap && (
               <ErrorBoundary section="breadcrumbs" fallback={null}>
                 <BreadcrumbBar />
               </ErrorBoundary>

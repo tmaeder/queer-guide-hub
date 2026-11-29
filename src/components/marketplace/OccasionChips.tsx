@@ -1,4 +1,3 @@
-import { useMarketplaceTaxonomy } from '@/hooks/useMarketplaceTaxonomy';
 import { useSearchParams } from 'react-router';
 import { useMarketplaceCollections } from '@/hooks/useMarketplaceCollections';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
@@ -20,8 +19,6 @@ export function OccasionChips({
   /** Which chip kinds to render — the control bar owns occasion toggles now. */
   kinds?: Array<'occasion' | 'collection'>;
 }) {
-  useMarketplaceTaxonomy('occasions');
-
   const { collections: chipCollections } = useMarketplaceCollections('chip');
   // The hero collections are fetched only to be SUBTRACTED. `marketplace_
   // collections` holds two published rows titled "Pride essentials" —
@@ -77,7 +74,7 @@ export function OccasionChips({
                   className={`inline-flex items-center gap-2 rounded-element border px-4 py-2 text-sm transition-colors ${
                     active
                       ? 'bg-foreground text-background'
-                      : 'bg-surface-container hover:bg-surface-container-high'
+                      : 'border border-border hover:border-foreground/40'
                   }`}
                 >
                   <span className="font-medium">{c.label}</span>

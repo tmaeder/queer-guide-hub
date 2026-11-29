@@ -1,16 +1,17 @@
 /* eslint-disable react-refresh/only-export-components -- intentionally co-locates helpers/constants with the primary component */
 
 import { useSearchParams } from 'react-router';
-import { Map, Clock, BookOpen } from 'lucide-react';
+import { Map, Clock, BookOpen, Share2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 
-export type TripView = 'plan' | 'today' | 'booklet';
+export type TripView = 'plan' | 'today' | 'booklet' | 'share';
 
 const VIEWS: { key: TripView; icon: typeof Map; labelKey: string; fallback: string }[] = [
   { key: 'plan', icon: Map, labelKey: 'trips.view.plan', fallback: 'Plan' },
   { key: 'today', icon: Clock, labelKey: 'trips.view.today', fallback: 'Today' },
   { key: 'booklet', icon: BookOpen, labelKey: 'trips.view.booklet', fallback: 'Booklet' },
+  { key: 'share', icon: Share2, labelKey: 'trips.view.share', fallback: 'Share' },
 ];
 
 interface Props {
@@ -23,10 +24,11 @@ export function TripViewSwitcher({ current, className }: Props) {
   const [, setSearchParams] = useSearchParams();
 
   return (
-    <nav
+    <div
+      role="tablist"
       aria-label={t('trips.view.switcher', 'Trip view')}
       className={cn(
-        'inline-flex items-center gap-1 rounded-container bg-surface-container p-1 shadow-soft',
+        'inline-flex items-center gap-1 rounded-element border border-input bg-muted p-1',
         className,
       )}
     >
@@ -35,18 +37,20 @@ export function TripViewSwitcher({ current, className }: Props) {
         return (
           <button
             key={key}
-            aria-current={active ? 'page' : undefined}
+            role="tab"
+            aria-selected={active}
             onClick={() => {
               setSearchParams(
                 (prev) => {
-                  prev.set('view', key);
+                  if (key === 'plan') prev.delete('view');
+                  else prev.set('view', key);
                   return prev;
                 },
                 { replace: true },
               );
             }}
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-element px-4 py-1.5 text-sm transition-colors',
+              'inline-flex items-center gap-1.5 px-4 py-1.5 text-sm transition-colors',
               active
                 ? 'bg-foreground text-background'
                 : 'text-muted-foreground hover:text-foreground',
@@ -57,15 +61,12 @@ export function TripViewSwitcher({ current, className }: Props) {
           </button>
         );
       })}
-    </nav>
+    </div>
   );
 }
 
-export function getTripViewFromSearch(
-  search: URLSearchParams,
-  fallback: TripView = 'plan',
-): TripView {
+export function getTripViewFromSearch(search: URLSearchParams): TripView {
   const v = search.get('view');
-  if (v === 'plan' || v === 'today' || v === 'booklet') return v;
-  return fallback;
+  if (v === 'today' || v === 'booklet' || v === 'share') return v;
+  return 'plan';
 }

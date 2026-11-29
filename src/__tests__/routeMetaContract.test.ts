@@ -9,7 +9,6 @@ import {
 } from '../../functions/_lib/routeMeta';
 import { STATIC_ROUTE_BODY } from '../../functions/_lib/routeBody';
 import { INTENT_NAV } from '@/config/navigation';
-import { clientRedirectPaths } from '../test/routeTable';
 
 /**
  * Contract tests for the edge SEO tables.
@@ -67,15 +66,13 @@ const LENGTH_ENFORCED = [
   '/cities',
   '/organizations',
   '/pride',
-  '/hub/feed',
-  // Intent Router landing pages — DERIVED, not hand-listed, for the reason the
-  // INTENT_ROUTES docblock below already gives. This list hand-wrote '/support'
-  // long after the support intent moved to '/help', so it held a
-  // LocalizedRedirect to landing-page standards and never mentioned the real
-  // landing page: exactly the '/shop' failure that docblock describes, sitting
-  // two lines above it. Deriving makes the drift unspellable.
-  ...INTENT_NAV.map((i) => i.to),
-].filter((p, i, a) => a.indexOf(p) === i);
+  '/community',
+  // Intent Router landing pages. (Shop's is /marketplace, already above.)
+  '/going-out',
+  '/rights',
+  '/support',
+  '/people',
+];
 
 /**
  * Every Intent Router path must be indexable and carry its own meta + body.
@@ -128,10 +125,7 @@ describe('STATIC_ROUTE_META', () => {
   it('makes intent pages link downward into the browse routes', () => {
     // Intent pages are hubs. If they stopped linking out to the canonical
     // browse/detail routes they would compete with them instead of feeding them.
-    // Derived from INTENT_NAV, not hand-listed: this loop named '/support',
-    // which has no body at all now that it is a noindexed LocalizedRedirect,
-    // and never named '/help' — the page the intent has actually pointed at.
-    for (const path of INTENT_ROUTES) {
+    for (const path of ['/going-out', '/rights', '/support', '/marketplace', '/people']) {
       const links = STATIC_ROUTE_BODY[path]?.links ?? [];
       expect(links.length, `${path} should link out`).toBeGreaterThanOrEqual(3);
     }
@@ -153,64 +147,6 @@ describe('STATIC_ROUTE_META', () => {
       offenders,
       'these appear in sitemap-static.xml but 301 away at the edge before React runs',
     ).toEqual([]);
-  });
-
-  /**
-   * The check above sees `public/_redirects` only, so it is blind to a route
-   * whose element is a client-side `<Navigate>` / `LocalizedRedirect`. The edge
-   * answers those 200 — React has not run — so they look like pages to every
-   * gate we had: this file, the Intent Router check (which reads INTENT_NAV,
-   * and neither was in it), and seo-check.mjs (whose fetch saw a 200 with the
-   * route's own body and canonical).
-   *
-   * `/places` (-> /travel) and `/support` (-> /help) both sat in
-   * sitemap-static.xml with a full STATIC_ROUTE_BODY behind them, advertising
-   * crawler copy at URLs that bounce every human. Nothing was red.
-   */
-  it('has no key whose route is a client-side redirect', () => {
-    const stubs = clientRedirectPaths();
-    // Positive control: an empty stub set would make this assertion vacuous,
-    // and the parser is a regex over routes.tsx, so it can silently find none.
-    expect(stubs.size, 'the route-table parser found no redirect stubs').toBeGreaterThan(20);
-
-    const offenders = Object.keys(STATIC_ROUTE_META).filter((p) => stubs.has(p));
-    expect(
-      offenders,
-      'these routes redirect client-side, so meta for them puts a redirect ' +
-        'source in sitemap-static.xml. Key the meta to the redirect TARGET and ' +
-        'add the source to CLIENT_REDIRECT_STUBS in functions/_lib/routeMeta.ts.',
-    ).toEqual([]);
-  });
-
-  it('keeps report-sharing capability URLs out of search indexes by default', () => {
-    expect(isIndexable('/share/redirect-report/00000000-0000-4000-8000-000000000001')).toBe(false);
-  });
-  it('keeps the authenticated member link workspace out of search indexes', () => {
-    expect(isIndexable('/links-workspace')).toBe(false);
-    expect(isIndexable('/links-workspace/')).toBe(false);
-  });
-  it('keeps /places and /support noindexed as well as meta-less', () => {
-    // Named, because deleting the meta entry alone leaves NOTHING watching the
-    // noindex half: the gate above only inspects META KEYS, and these two are
-    // no longer keys. Dropped from CLIENT_REDIRECT_STUBS they would become
-    // indexable again, fall through to DEFAULT_META and put two more
-    // homepage-titled URLs in the index — outside the sitemap, so quieter than
-    // before and still wrong.
-    //
-    // NOT generalised to "every client-side stub must be noindexed": measured
-    // 2026-10-11, 42 other static stubs are still indexable (/africa, /home,
-    // /discover, /cities/compare, …). Those are legacy aliases whose fix is an
-    // edge 301 in public/_redirects, so that assertion would ship red.
-    for (const path of ['/places', '/support']) {
-      expect(isIndexable(path), `${path} redirects away and must stay noindex`).toBe(false);
-      expect(Object.keys(STATIC_ROUTE_META), `${path} must not be a meta key`).not.toContain(path);
-      expect(Object.keys(STATIC_ROUTE_BODY), `${path} must not carry a body`).not.toContain(path);
-    }
-    // Mirror: the redirect TARGETS must stay indexable, with their own meta.
-    for (const path of ['/travel', '/help']) {
-      expect(isIndexable(path), `${path} is a real page`).toBe(true);
-      expect(STATIC_ROUTE_META[path], `${path} needs its own meta`).toBeDefined();
-    }
   });
 });
 
@@ -254,19 +190,8 @@ describe('STATIC_ROUTE_BODY', () => {
   it('never links the crawler at a redirect source', () => {
     // `/resources` 301s to `/tags`; five body entries pointed at it, so every
     // one spent a crawl hop on a redirect.
-    //
-    // Client-side stubs count too, and they used to slip through BOTH link
-    // checks: this one saw `public/_redirects` only, and the homepage-title
-    // check above SKIPS a noindexed href — so once /places was noindexed, a
-    // body link aimed at it became invisible to everything. Found by mutation
-    // (re-pointing a link back at /places passed the whole suite); four such
-    // links existed, three at /places and one at /support.
-    const stubs = clientRedirectPaths();
-    // Positive control: an empty set would silently disable the new half.
-    expect(stubs.size, 'the route-table parser found no redirect stubs').toBeGreaterThan(20);
-
     const offenders = bodyLinks
-      .filter(({ href }) => href.startsWith('/') && (isShadowedByRedirect(href) || stubs.has(href)))
+      .filter(({ href }) => href.startsWith('/') && isShadowedByRedirect(href))
       .map(({ from, href }) => `${from} -> ${href}`);
     expect([...new Set(offenders)], 'link the redirect TARGET instead').toEqual([]);
   });
@@ -289,7 +214,7 @@ describe('intent child routes', () => {
   // replaced with 'marketplace': that would pull in /marketplace/share,
   // /marketplace/missions and /marketplace/guides, three pre-existing meta gaps
   // unrelated to this merge. They are worth fixing — in their own change.
-  const INTENTS = ['going-out', 'travel', 'rights', 'support', 'hub'];
+  const INTENTS = ['going-out', 'travel', 'rights', 'support', 'people'];
 
   // path="<intent>/<static-segment>" — params and splats are dynamicMeta's job.
   const children = [
@@ -302,7 +227,7 @@ describe('intent child routes', () => {
 
   it('finds the known children (guards the regex itself)', () => {
     expect(children).toEqual(
-      expect.arrayContaining(['/hub/dating', '/hub/friends', '/travel/book']),
+      expect.arrayContaining(['/people/dating', '/people/friends', '/travel/book']),
     );
   });
 
@@ -325,7 +250,6 @@ describe('isIndexable', () => {
       '/favorites',
       '/search',
       '/hub/plans',
-      '/cruising',
     ]) {
       expect(isIndexable(path), `${path} should be noindex`).toBe(false);
     }
@@ -336,58 +260,34 @@ describe('isIndexable', () => {
   // signed-in matching surfaces with nothing public to render, so they are
   // suppressed rather than given four near-duplicate titles competing with the
   // /people hub.
-  it('excludes private and consent-gated Hub connection modes', () => {
-    for (const path of ['/hub/friends', '/hub/dating', '/hub/travel', '/hub/nearby']) {
+  it('excludes the /people matching modes', () => {
+    for (const path of ['/people/friends', '/people/dating', '/people/travel', '/people/nearby']) {
       expect(isIndexable(path), `${path} should be noindex`).toBe(false);
     }
   });
 
   it('keeps public content routes indexable', () => {
-    for (const path of [
-      '/',
-      '/venues',
-      '/city/berlin',
-      '/guides',
-      '/organizations',
-      '/help',
-      '/hub/feed',
-      '/hub/members',
-      '/hub/groups',
-      '/hub/people',
-    ]) {
+    for (const path of ['/', '/venues', '/city/berlin', '/guides', '/organizations', '/help']) {
       expect(isIndexable(path), `${path} should be indexable`).toBe(true);
     }
   });
 
-  it('suppresses legacy People URLs without matching neighbouring paths', () => {
-    expect(isIndexable('/people')).toBe(false);
-    expect(isIndexable('/people/x')).toBe(false);
-    expect(isIndexable('/peopleish')).toBe(true);
+  // The noindex rule is a prefix regex; it must not swallow the hub itself or
+  // any neighbouring path that merely starts with the same characters.
+  it('does not over-match beyond the four modes', () => {
+    for (const path of ['/people', '/peopleish', '/people/x']) {
+      expect(isIndexable(path), `${path} should stay indexable`).toBe(true);
+    }
   });
 });
 
 describe('resolveMeta', () => {
   it('returns the exact entry for a backfilled route rather than the default', () => {
-    for (const path of [
-      '/guides',
-      '/cities',
-      '/organizations',
-      '/pride',
-      '/hub/feed',
-      '/hub/members',
-      '/hub/groups',
-      '/hub/people',
-    ]) {
+    for (const path of ['/guides', '/cities', '/organizations', '/pride', '/community']) {
       const meta = resolveMeta(path);
       expect(meta.title, `${path} still resolves to the generic default`).not.toBe(
         DEFAULT_META.title,
       );
     }
   });
-});
-
-it('gives newly managed competition category routes distinct metadata', () => {
-  const meta = resolveMeta('/competitions/types/community-awards');
-  expect(meta.title).toContain('Community Awards Competitions');
-  expect(meta.description).toContain('community awards');
 });

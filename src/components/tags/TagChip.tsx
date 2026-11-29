@@ -1,9 +1,7 @@
 import { useState } from 'react';
-import { X } from 'lucide-react';
+import { Tag as TagIcon, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
-import { TransitIcon } from '@/components/transit/TransitIcon';
-import { tagGlyphOverride } from '@/lib/tags/tagIconography';
 import { normalizeTagName } from '@/utils/tagNormalization';
 import { HoverCard, HoverCardTrigger } from '@/components/ui/hover-card';
 import { TagChipHoverContent } from './TagChipHover';
@@ -16,14 +14,7 @@ export interface TagChipProps {
   /** Optional usage / overlap count shown after the label. */
   count?: number;
   size?: 'sm' | 'default';
-  /**
-   * Show the term's own leading glyph, when it has one
-   * (`tagGlyphOverride`). This used to render a generic lucide `Tag` on every
-   * chip; it is a `TransitIcon` now, because the tag system is a TransitIcon
-   * surface and a surface never mixes the two sets. A term with no glyph of its
-   * own renders no icon rather than a generic one — a chip with no mark is
-   * already the default look, so nothing regresses.
-   */
+  /** Show a leading Tag icon. */
   icon?: boolean;
   /** Filter mode — renders a removable button instead of a link. */
   removable?: boolean;
@@ -91,14 +82,10 @@ export function TagChip({
     className,
   );
 
-  // 14/16, not the old 10/12: `TransitIcon`'s stroke ramp puts an 11-unit
-  // stroke on a 100-unit grid below 24px, and at 10px that fuses into a blob.
-  // These are drawn marks, not a hinted icon font.
-  const iconSize = size === 'sm' ? 18 : 16;
-  const glyph = icon ? tagGlyphOverride(tag) : undefined;
+  const iconSize = size === 'sm' ? 10 : 12;
   const content = (
     <>
-      {glyph && <TransitIcon name={glyph} size={iconSize} className="shrink-0 opacity-70" />}
+      {icon && <TagIcon size={iconSize} className="opacity-55 shrink-0" />}
       <span className="truncate">{label}</span>
       {typeof count === 'number' && count > 0 && (
         <span className="text-muted-foreground tabular-nums">{count}</span>

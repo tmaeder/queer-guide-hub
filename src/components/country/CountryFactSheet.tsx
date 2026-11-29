@@ -7,7 +7,6 @@ type CountryRow = any;
 interface FactRow {
   label: string;
   value: React.ReactNode;
-  secondary?: boolean;
 }
 
 /**
@@ -23,11 +22,9 @@ interface FactRow {
 export function CountryFactSheet({
   country,
   weatherNow,
-  scope = 'all',
 }: {
   country: CountryRow;
   weatherNow?: number | string | null;
-  scope?: 'all' | 'essentials' | 'reference';
 }) {
   const { t } = useTranslation();
 
@@ -71,18 +68,10 @@ export function CountryFactSheet({
       ? { label: t('country.practical.currency', 'Currency'), value: country.currency }
       : null,
     country.calling_code
-      ? {
-          label: t('country.practical.callingCode', 'Calling code'),
-          value: country.calling_code,
-          secondary: true,
-        }
+      ? { label: t('country.practical.callingCode', 'Calling code'), value: country.calling_code }
       : null,
     country.internet_tld
-      ? {
-          label: t('country.practical.tld', 'Internet domain'),
-          value: country.internet_tld,
-          secondary: true,
-        }
+      ? { label: t('country.practical.tld', 'Internet domain'), value: country.internet_tld }
       : null,
     drivingSide ? { label: t('country.practical.driving', 'Driving'), value: drivingSide } : null,
     airports.length
@@ -95,15 +84,10 @@ export function CountryFactSheet({
       ? {
           label: t('country.practical.government', 'Government'),
           value: country.government_type,
-          secondary: true,
         }
       : null,
     nationalDay
-      ? {
-          label: t('country.practical.nationalDay', 'National day'),
-          value: nationalDay,
-          secondary: true,
-        }
+      ? { label: t('country.practical.nationalDay', 'National day'), value: nationalDay }
       : null,
     weatherNow != null
       ? {
@@ -114,18 +98,16 @@ export function CountryFactSheet({
         }
       : null,
   ];
-  const items = (rows.filter(Boolean) as FactRow[]).filter(
-    (item) => scope === 'all' || (scope === 'reference' ? item.secondary : !item.secondary),
-  );
+  const items = rows.filter(Boolean) as FactRow[];
 
   if (items.length === 0) return null;
 
   return (
-    <dl className="grid grid-cols-2 gap-x-6 gap-y-4 rounded-container bg-surface-container p-4 sm:grid-cols-3 xl:grid-cols-4">
+    <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-container bg-border">
       {items.map((item) => (
-        <div key={item.label} className="min-w-0">
-          <dt className="text-13 text-muted-foreground">{item.label}</dt>
-          <dd className="mt-1 break-words text-13 font-semibold text-foreground">{item.value}</dd>
+        <div key={item.label} className="min-w-0 bg-background p-2.5">
+          <dt className="text-2xs uppercase tracking-label text-muted-foreground">{item.label}</dt>
+          <dd className="mt-0.5 break-words text-13 font-semibold text-foreground">{item.value}</dd>
         </div>
       ))}
     </dl>

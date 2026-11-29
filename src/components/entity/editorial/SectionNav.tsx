@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import { PAGE_BLEED, PAGE_GUTTER, STICKY_UNDER_HEADER } from '@/components/layout/PageContainer';
+import { PAGE_BLEED, STICKY_UNDER_HEADER } from '@/components/layout/PageContainer';
 import { cn } from '@/lib/utils';
 
 export interface SectionNavItem {
@@ -12,16 +12,9 @@ export interface SectionNavProps {
   activeId: string;
   onSelect: (id: string) => void;
   className?: string;
-  variant?: 'default' | 'subway';
 }
 
-export function SectionNav({
-  items,
-  activeId,
-  onSelect,
-  className,
-  variant = 'default',
-}: SectionNavProps) {
+export function SectionNav({ items, activeId, onSelect, className }: SectionNavProps) {
   const listRef = useRef<HTMLUListElement | null>(null);
 
   useEffect(() => {
@@ -49,12 +42,15 @@ export function SectionNav({
   return (
     <nav
       aria-label="Sections"
-      /* A rounded route selector. The rail is tonal rather than ruled, and it
-         stays inside the page gutter so its soft silhouette remains visible. */
+      /* A route strip, not a frosted iOS tab bar: solid paper with an ink rule
+         that IS the band's edge. `PAGE_BLEED` cancels the gutter so the rule
+         reaches the viewport edge at every breakpoint — at a flat `-mx-4` it
+         stopped 16px short from `sm` up. Imported rather than restated: this
+         carried its own `-mx-4 sm:-mx-6 md:-mx-8` copy, which is how it drifts
+         from the ladder it is supposed to track. */
       className={cn(
-        'sticky z-30 mb-8 bg-background py-2',
+        'sticky z-30 mb-8 border-b border-border-hairline bg-background',
         PAGE_BLEED,
-        PAGE_GUTTER,
         STICKY_UNDER_HEADER,
         className,
       )}
@@ -70,10 +66,7 @@ export function SectionNav({
           one the frame uses, or it is a second frame fighting the first. */}
       <ul
         ref={listRef}
-        className={cn(
-          'mx-auto flex max-w-page items-center overflow-x-auto rounded-container bg-surface-container [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
-          variant === 'subway' ? 'min-h-16 gap-4 md:gap-8' : 'min-h-12 gap-1',
-        )}
+        className="mx-auto flex h-12 max-w-page items-center gap-6 overflow-x-auto px-4 sm:px-6 md:px-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {items.map((item) => {
           const isActive = item.id === activeId;
@@ -92,20 +85,13 @@ export function SectionNav({
                   }
                 }}
                 className={cn(
-                  'relative inline-flex items-center whitespace-nowrap text-13 font-bold transition-colors no-underline',
-                  variant === 'subway'
-                    ? cn(
-                        'h-10 gap-2 rounded-element px-4 before:block before:h-4 before:w-4 before:shrink-0 before:rounded-full before:border-[4px] before:border-foreground before:transition-colors',
-                        isActive
-                          ? 'bg-foreground text-background before:bg-track-blue'
-                          : 'text-muted-foreground before:bg-background hover:bg-surface-container hover:text-foreground hover:before:bg-track-blue',
-                      )
-                    : cn(
-                        'h-10 rounded-element px-4',
-                        isActive
-                          ? 'bg-foreground text-background'
-                          : 'text-muted-foreground hover:bg-surface-container-high hover:text-foreground',
-                      ),
+                  'relative inline-flex h-12 items-center whitespace-nowrap text-13 font-bold transition-colors no-underline',
+                  isActive
+                    ? // Sits ON the nav's own rule and is thicker than it, so the
+                      // active station reads as a stop on the line rather than a
+                      // tint difference.
+                      'text-foreground after:absolute after:inset-x-0 after:-bottom-0.5 after:h-1 after:bg-foreground'
+                    : 'text-muted-foreground hover:text-foreground',
                 )}
               >
                 {item.label}

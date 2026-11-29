@@ -1,7 +1,7 @@
-import type { ReactNode } from 'react';
 import { CalendarDays, Columns, GanttChart, LayoutGrid, Settings2, Table2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import {
   Select,
   SelectContent,
@@ -36,8 +36,6 @@ const LAYOUTS = [
 const NONE = '__none__';
 
 interface Props {
-  tableOnly?: boolean;
-  lifecycleControls?: ReactNode;
   config: ContentTypeConfig;
   view: ContentView;
   columns: string[];
@@ -50,8 +48,6 @@ interface Props {
 }
 
 export function ViewSettings({
-  tableOnly,
-  lifecycleControls,
   config,
   view,
   columns,
@@ -65,52 +61,36 @@ export function ViewSettings({
   const groupable = groupableFields(config);
   const dateable = dateFields(config);
   const isDateView = view === 'timeline' || view === 'calendar';
-  const currentLayout = LAYOUTS.find((layout) => layout.id === view) ?? LAYOUTS[0];
-  const CurrentLayoutIcon = currentLayout.Icon;
 
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button
-          size="sm"
-          variant="outline"
-          className="h-8"
-          aria-label={`View settings, current layout: ${currentLayout.label}`}
-        >
-          <CurrentLayoutIcon size={14} className="mr-1" />
-          {currentLayout.label}
-          <Settings2 size={13} className="ml-1 opacity-50" />
+        <Button size="sm" variant="outline" className="h-8">
+          <Settings2 size={14} className="mr-1" />
+          Customise
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[380px] max-w-[calc(100vw-2rem)] p-4" align="end">
-        <div className="max-h-[min(70vh,calc(var(--radix-popover-content-available-height)_-_2rem))] overflow-y-auto overscroll-contain pr-2">
-          {lifecycleControls && (
-            <section className="mb-4">
-              <p className="mb-2 text-sm font-semibold">Record visibility</p>
-              {lifecycleControls}
-            </section>
-          )}
+      <PopoverContent className="w-[380px] p-4" align="end">
+        <ScrollArea className="max-h-[70vh] pr-2">
           <section className="mb-4">
             <h6 className="text-2xs uppercase tracking-wide text-muted-foreground font-semibold mb-2">
               Layout
             </h6>
             <div role="radiogroup" aria-label="Layout" className="grid grid-cols-2 gap-1">
-              {LAYOUTS.filter((layout) => !tableOnly || layout.id === 'table').map(
-                ({ id, label, Icon }) => (
-                  <Button
-                    key={id}
-                    role="radio"
-                    aria-checked={view === id}
-                    size="sm"
-                    variant={view === id ? 'secondary' : 'ghost'}
-                    className="h-8 justify-start"
-                    onClick={() => onViewChange(id)}
-                  >
-                    <Icon size={14} className="mr-1.5" />
-                    {label}
-                  </Button>
-                ),
-              )}
+              {LAYOUTS.map(({ id, label, Icon }) => (
+                <Button
+                  key={id}
+                  role="radio"
+                  aria-checked={view === id}
+                  size="sm"
+                  variant={view === id ? 'secondary' : 'ghost'}
+                  className="h-8 justify-start"
+                  onClick={() => onViewChange(id)}
+                >
+                  <Icon size={14} className="mr-1.5" />
+                  {label}
+                </Button>
+              ))}
             </div>
           </section>
 
@@ -182,7 +162,7 @@ export function ViewSettings({
               </Select>
             </section>
           )}
-        </div>
+        </ScrollArea>
       </PopoverContent>
     </Popover>
   );

@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { AdminArchetypeHeader } from '@/components/admin/frames/AdminArchetypeHeader';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -19,7 +20,6 @@ import {
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { AdminTextSkeleton } from '@/components/admin/primitives/AdminLoading';
 import { AdminEmpty } from '@/components/admin/primitives/AdminEmpty';
-import { StructuredValueView } from '@/components/cms/fields/structured/StructuredValueView';
 
 interface EmailIngestion {
   id: string;
@@ -89,7 +89,6 @@ function relativeTime(dateStr: string): string {
 export function EmailIngestionsManager() {
   const [ingestions, setIngestions] = useState<EmailIngestion[]>([]);
   const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState(false);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set());
@@ -98,7 +97,6 @@ export function EmailIngestionsManager() {
   const fetchIngestions = useCallback(async () => {
     try {
       setLoading(true);
-      setLoadError(false);
       const data = await listFrom<EmailIngestion>(
         'email_ingestions',
         '*',
@@ -107,7 +105,6 @@ export function EmailIngestionsManager() {
       );
       setIngestions(data);
     } catch (_error) {
-      setLoadError(true);
       toast.error('Error: Failed to fetch email ingestions');
     } finally {
       setLoading(false);
@@ -151,49 +148,35 @@ export function EmailIngestionsManager() {
   const failedCount = ingestions.filter((i) => i.status === 'failed').length;
   const processingCount = ingestions.filter((i) => i.status === 'processing').length;
 
-  const header = (
-    <div className="flex flex-wrap items-center justify-between gap-4">
-      <div>
-        <h2 className="flex items-center gap-2 text-title font-semibold">
-          <Mail size={20} aria-hidden /> Email history
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          Recent inbound emails and extraction results. Review submitted content in the inbox.
-        </p>
-      </div>
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={fetchIngestions}
-        disabled={loading}
-        loading={loading}
-      >
-        <RefreshCw size={14} className="mr-1.5" aria-hidden /> Refresh
-      </Button>
-    </div>
-  );
-
-  if (loading || loadError) {
+  if (loading) {
     return (
-      <div className="flex flex-col gap-6">
-        {header}
-        {loading ? (
-          <AdminTextSkeleton lines={2} />
-        ) : (
-          <div role="alert" className="flex flex-wrap items-center gap-4">
-            <p className="text-sm text-destructive">Could not load email history. Try again.</p>
-            <Button variant="outline" size="sm" onClick={fetchIngestions}>
-              Retry
-            </Button>
-          </div>
-        )}
+      <div className="text-center p-8">
+        <AdminTextSkeleton lines={2} />
       </div>
     );
   }
 
   return (
     <div className="flex flex-col gap-6">
-      {header}
+      {/* Archetype A. The page title was an <h6> — the LOWEST heading level in
+        HTML used for the most important text on the route. Across this console
+        the audit turned up <h4>, <h5>, <h6> and a bare <p> all serving as page
+        titles; a screen-reader user got either nothing or a bottom-of-hierarchy
+        entry on each. That is the concrete case for a fixed header grammar. */}
+      <AdminArchetypeHeader
+        title={
+          <span className="flex items-center gap-4">
+            <Mail size={24} className="text-foreground" aria-hidden />
+            Email Ingestions
+          </span>
+        }
+        actions={
+          <Button variant="outline" size="sm" onClick={fetchIngestions}>
+            <RefreshCw size={14} className="mr-1.5" />
+            Refresh
+          </Button>
+        }
+      />
 
       {/* Stats grid */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -238,7 +221,6 @@ export function EmailIngestionsManager() {
           <Input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            aria-label="Search email history"
             placeholder="Search by subject or sender..."
             style={{ paddingLeft: 32 }}
           />
@@ -282,9 +264,9 @@ export function EmailIngestionsManager() {
           {filtered.map((ing) => (
             <Collapsible key={ing.id}>
               <Card
-                className="transition-colors duration-fast"
                 style={{
                   border: `1px solid ${STATUS_BORDER_COLOR[ing.status] || 'hsl(var(--border))'}`,
+                  transition: 'border-color 0.2s',
                 }}
               >
                 <CardContent className="p-4.5">
@@ -476,7 +458,7 @@ export function EmailIngestionsManager() {
                             onClick={() => toggleJson(ing.id)}
                             style={{ padding: '4px 8px' }}
                           >
-                            {expandedJson.has(ing.id) ? 'Hide' : 'Show'} AI extraction details
+                            {expandedJson.has(ing.id) ? 'Hide' : 'Show'} Raw AI Response
                             {expandedJson.has(ing.id) ? (
                               <ChevronUp size={12} className="ml-1" />
                             ) : (
@@ -484,9 +466,16 @@ export function EmailIngestionsManager() {
                             )}
                           </Button>
                           {expandedJson.has(ing.id) && (
-                            <div className="mt-2 max-h-96 overflow-auto rounded-element bg-muted p-4">
-                              <StructuredValueView value={ing.ai_extraction} className="text-xs" />
-                            </div>
+                            <pre
+                              className="mt-2 p-4 rounded-element overflow-auto text-xs"
+                              style={{
+                                backgroundColor: 'hsl(var(--foreground) / 0.05)',
+                                maxHeight: 400,
+                                lineHeight: 1.4,
+                              }}
+                            >
+                              {JSON.stringify(ing.ai_extraction, null, 2)}
+                            </pre>
                           )}
                         </div>
                       )}

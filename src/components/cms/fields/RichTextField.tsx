@@ -1,14 +1,12 @@
-import { useCallback, lazy, Suspense } from 'react';
+import { useCallback, useMemo, lazy, Suspense } from 'react';
 import { FieldWrapper } from './FieldWrapper';
-import { RenderedContent } from './RenderedContent';
-import { normalizeStructured, isRichTextDocument } from './structured/structuredValue';
 import type { FieldProps } from './FieldRenderer';
 
 /**
  * Rich text editor field for the 'richtext' type.
  * Lazy-loads the RichTextEditor from the CMS editor module.
  * Value can be stored as HTML string or JSON (TipTap/ProseMirror doc).
- * Shows a formatted preview while the editor loads.
+ * Falls back to a textarea if the editor is not yet available.
  */
 
 const RichTextEditor = lazy(() =>
@@ -17,36 +15,73 @@ const RichTextEditor = lazy(() =>
   // below from tsc.
   import('@/components/cms/editor/RichTextEditor').then((mod) => ({
     default: mod.RichTextEditor,
-  })),
+  }))
 );
 
-export function RichTextField({ field, value, onChange, error, disabled }: FieldProps) {
-  const normalized = normalizeStructured(value);
-  const editorValue =
-    typeof normalized === 'string' || isRichTextDocument(normalized) ? normalized : '';
+function RichTextFallback({
+  value,
+  onChange,
+  disabled,
+  placeholder,
+}: {
+  value: string;
+  onChange: (val: string) => void;
+  disabled?: boolean;
+  placeholder?: string;
+}) {
+  return (
+    <textarea
+      className="w-full min-h-[200px] rounded-element border border-input bg-background px-4 py-2 text-sm resize-y focus:outline-none focus:ring-2 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      disabled={disabled}
+      placeholder={placeholder || 'Enter rich text content...'}
+    />
+  );
+}
 
-  // Text columns store HTML; JSON columns keep the rich-text document object.
+export function RichTextField({ field, value, onChange, error, disabled }: FieldProps) {
+  // Normalize value to string for the editor
+  const htmlValue = useMemo(() => {
+    if (value === null || value === undefined) return '';
+    if (typeof value === 'string') return value;
+    // If stored as JSON (TipTap doc), try to serialize it
+    if (typeof value === 'object') {
+      try {
+        return JSON.stringify(value);
+      } catch {
+        return '';
+      }
+    }
+    return String(value);
+  }, [value]);
+
+  // The editor emits (json, html). Every column bound to this field is a plain
+  // `text` column, so persist the HTML and discard the JSON — passing the first
+  // argument through writes a ProseMirror object into a text column.
   const handleEditorChange = useCallback(
     (_json: Record<string, unknown>, html: string) => {
-      onChange(field.type === 'json' ? _json : html);
+      onChange(html);
     },
-    [onChange, field.type],
+    [onChange]
   );
+
+  const handleTextChange = useCallback((next: string) => onChange(next), [onChange]);
 
   return (
     <FieldWrapper field={field} error={error}>
       <Suspense
         fallback={
-          <div aria-busy="true" className="min-h-48 rounded-element bg-card p-4">
-            <RenderedContent value={editorValue} />
-            <p role="status" className="mt-4 text-13 text-muted-foreground">
-              Loading editor…
-            </p>
-          </div>
+          <RichTextFallback
+            value={htmlValue}
+            onChange={handleTextChange}
+            disabled={disabled}
+            placeholder={field.placeholder}
+          />
         }
       >
         <RichTextEditor
-          value={editorValue}
+          value={htmlValue}
           onChange={handleEditorChange}
           editable={!disabled}
           placeholder={field.placeholder}

@@ -10,24 +10,20 @@ import { MapSearchField } from './MapSearchField';
 import { MapControls } from './MapControls';
 import { LineKey } from './LineKey';
 import type { LayerType } from '@/hooks/useExploreMapData';
-import type { MapLine, MapView } from '../mapDomain';
-import type { MapFilterKey, MapShellFilters } from '../MapShell.types';
+import type { MapFilterKey, MapLens, MapShellFilters } from '../MapShell.types';
 
 export interface MapBarProps {
   showSearch?: boolean;
-  availableLines: MapLine[];
-  lines: MapLine[];
-  onLinesChange: (next: MapLine[]) => void;
-  lineCounts?: Partial<Record<MapLine, number>>;
-  /** Area layers the current view draws, for the areas LEGEND. Empty unless
-   *  the `areas` view is active — geography is a view, not a line. */
-  areaLayers?: LayerType[];
+  availableLayers: LayerType[];
+  enabledLayers: LayerType[];
+  onLayersChange: (next: LayerType[]) => void;
+  layerCounts?: Partial<Record<LayerType, number>>;
   availableFilters: MapFilterKey[];
   filters: MapShellFilters;
   onFiltersChange: (next: MapShellFilters) => void;
-  views: MapView[];
-  view: MapView;
-  onViewChange: (view: MapView) => void;
+  lenses: MapLens[];
+  lens: MapLens;
+  onLensChange: (lens: MapLens) => void;
   canSave: boolean;
   savedOnly: boolean;
   onToggleSaved: () => void;
@@ -76,17 +72,16 @@ const trigger =
  */
 export function MapBar({
   showSearch = true,
-  availableLines,
-  lines,
-  onLinesChange,
-  lineCounts,
-  areaLayers,
+  availableLayers,
+  enabledLayers,
+  onLayersChange,
+  layerCounts,
   availableFilters,
   filters,
   onFiltersChange,
-  views,
-  view,
-  onViewChange,
+  lenses,
+  lens,
+  onLensChange,
   canSave,
   savedOnly,
   onToggleSaved,
@@ -102,7 +97,7 @@ export function MapBar({
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const count = activeCount(filters, savedOnly);
-  const onCount = lines.length;
+  const onCount = enabledLayers.length;
 
   const filtersLabel = t('map.bar.filters', { defaultValue: 'Filters' });
   const linesLabel = t('map.bar.lines', { defaultValue: 'Lines' });
@@ -112,9 +107,9 @@ export function MapBar({
       availableFilters={availableFilters}
       filters={filters}
       onFiltersChange={onFiltersChange}
-      views={views}
-      view={view}
-      onViewChange={onViewChange}
+      lenses={lenses}
+      lens={lens}
+      onLensChange={onLensChange}
       canSave={canSave}
       savedOnly={savedOnly}
       onToggleSaved={onToggleSaved}
@@ -140,12 +135,11 @@ export function MapBar({
 
   const lineKey = (
     <LineKey
-      availableLines={availableLines}
-      lines={lines}
-      onLinesChange={onLinesChange}
-      counts={lineCounts}
-      areaLayers={areaLayers}
-      view={view}
+      availableLayers={availableLayers}
+      enabledLayers={enabledLayers}
+      onLayersChange={onLayersChange}
+      counts={layerCounts}
+      lens={lens}
     />
   );
 
@@ -180,7 +174,7 @@ export function MapBar({
               }}
               className={cn(trigger, 'w-10 justify-center px-0')}
             >
-              <TransitIcon name="search" size={20} />
+              <TransitIcon name="search" size={16} />
             </button>
           ))}
 
@@ -195,7 +189,7 @@ export function MapBar({
             }}
             className={trigger}
           >
-            <TransitIcon name="tune" size={20} />
+            <TransitIcon name="tune" size={16} />
             {filtersLabel}
             {count > 0 && badge(count)}
           </button>
@@ -205,7 +199,7 @@ export function MapBar({
               className={trigger}
               aria-label={`${filtersLabel}${count > 0 ? `, ${count} active` : ''}`}
             >
-              <TransitIcon name="tune" size={20} />
+              <TransitIcon name="tune" size={16} />
               {filtersLabel}
               {count > 0 && badge(count)}
             </PopoverTrigger>
@@ -233,13 +227,13 @@ export function MapBar({
             }}
             className={trigger}
           >
-            <TransitIcon name="map" size={20} />
+            <TransitIcon name="map" size={16} />
             {linesLabel}
           </button>
         ) : (
           <Popover open={linesOpen} onOpenChange={setLinesOpen}>
             <PopoverTrigger className={trigger} aria-label={`${linesLabel}, ${onCount} on`}>
-              <TransitIcon name="map" size={20} />
+              <TransitIcon name="map" size={16} />
               {linesLabel}
             </PopoverTrigger>
             <PopoverContent

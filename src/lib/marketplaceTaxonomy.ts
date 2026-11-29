@@ -1,4 +1,3 @@
-import { observeReferenceTaxonomies } from '@/lib/referenceTaxonomyStore';
 // Marketplace browse taxonomy — client mirror of the SQL umbrellas.
 // Department umbrellas mirror public.marketplace_department() (migration
 // 20260609000000); fine buckets mirror public.marketplace_subcategory_group()
@@ -6,7 +5,7 @@ import { observeReferenceTaxonomies } from '@/lib/referenceTaxonomyStore';
 // 20260926100000); attribute namespaces mirror _shared/marketplace-normalize.ts.
 // Keep the three in sync.
 
-export let DEPARTMENT_LABELS: Record<string, string> = {
+export const DEPARTMENT_LABELS: Record<string, string> = {
   apparel: 'Apparel',
   underwear: 'Underwear',
   swimwear: 'Swimwear',
@@ -21,7 +20,7 @@ export let DEPARTMENT_LABELS: Record<string, string> = {
 };
 
 /** Browse order: SFW-friendly departments first, adult umbrellas last. */
-export let DEPARTMENT_ORDER: readonly string[] = [
+export const DEPARTMENT_ORDER = [
   'apparel',
   'underwear',
   'swimwear',
@@ -38,7 +37,7 @@ export let DEPARTMENT_ORDER: readonly string[] = [
 /** Departments entirely made of adult/explicit fine buckets (hidden in default-SFW browse). */
 export const ADULT_DEPARTMENTS = new Set(['intimacy', 'bdsm_fetish']);
 
-export let SUBCAT_TO_DEPARTMENT: Record<string, string> = {
+const SUBCAT_TO_DEPARTMENT: Record<string, string> = {
   sex_toys: 'intimacy',
   anal_toys: 'intimacy',
   cock_rings_and_stretchers: 'intimacy',
@@ -79,7 +78,7 @@ export function departmentLabel(slug: string | null | undefined): string {
 // ── Fine buckets (subcategory_group) — mirror public.marketplace_subcategory_group()
 // (migration 20260704120000). Each department's canonical groups, in display order,
 // drive the finer sub-tiles on a department page. Keep in sync with the SQL classifier.
-export let DEPARTMENT_GROUPS: Record<string, string[]> = {
+export const DEPARTMENT_GROUPS: Record<string, string[]> = {
   apparel: [
     'tops',
     'bottoms',
@@ -128,7 +127,7 @@ export let DEPARTMENT_GROUPS: Record<string, string[]> = {
   services: ['services'],
 };
 
-export let GROUP_LABELS: Record<string, string> = {
+export const GROUP_LABELS: Record<string, string> = {
   tops: 'Tops',
   bottoms: 'Bottoms',
   outerwear: 'Outerwear',
@@ -184,7 +183,7 @@ export function groupLabel(slug: string | null | undefined): string {
 // (migration 20260926100000). Nullable third level under a group: a group
 // absent here has no fine tier, and a listing may resolve to none (NULL) —
 // the UI must always fall back to the group tile. Keep in sync with the SQL.
-export let GROUP_FINE: Record<string, string[]> = {
+export const GROUP_FINE: Record<string, string[]> = {
   tops: ['t_shirts', 'tanks', 'crop_tops', 'jerseys_polos', 'shirts_blouses'],
   bottoms: ['jeans', 'shorts', 'leggings_joggers', 'skirts'],
   outerwear: ['hoodies', 'sweaters', 'jackets'],
@@ -205,7 +204,7 @@ export let GROUP_FINE: Record<string, string[]> = {
   underwear: ['briefs', 'boxers_trunks', 'binders', 'packing_underwear', 'bras'],
   books: ['fiction', 'memoir', 'poetry', 'comics', 'zines_magazines', 'kids_ya', 'nonfiction'],
   art: ['prints_posters', 'cards_stationery', 'photography'],
-  grooming: ['fragrance', 'soap_bath', 'shave_beard', 'skincare', 'aphrodisiacs', 'edible_massage'],
+  grooming: ['fragrance', 'soap_bath', 'shave_beard', 'skincare'],
   sex_toys: [
     'strap_ons',
     'packers_stp',
@@ -215,36 +214,15 @@ export let GROUP_FINE: Record<string, string[]> = {
     'kegel',
     'sex_machines',
     'dolls',
-    'tongue_oral',
-    'couples_dp',
   ],
-  anal_toys: ['butt_plugs', 'anal_beads', 'prostate', 'dilators', 'anal_hooks'],
+  anal_toys: ['butt_plugs', 'anal_beads', 'prostate'],
   dildos: ['fantasy_dildos', 'realistic_dildos', 'double_dildos'],
-  // Ten fine buckets is the most of any group, and the corpus asks for it:
-  // 1,837 active vibrators resolved to NO fine bucket before these six were
-  // added. Form factor first (wands/rabbits/eggs/bullets), then mechanism
-  // (air-pulse, thrusting), then target (G-spot, clitoral), then wear, and
-  // app/remote LAST — see the ordering note on the SQL ladder.
-  vibrators: [
-    'wands',
-    'rabbits',
-    'egg_vibrators',
-    'bullets',
-    'air_pulse',
-    'thrusting',
-    'g_spot',
-    'clit_stimulators',
-    'wearable_vibes',
-    'app_controlled',
-  ],
-  cock_rings: ['penis_sleeves'],
-  impact_play: ['cbt'],
-  safer_sex: ['douching_enemas'],
+  vibrators: ['wands', 'rabbits', 'egg_vibrators', 'bullets'],
   bondage: ['rope', 'cuffs_restraints', 'spreader_bars', 'slings_furniture'],
   fetish_gear: ['latex', 'leather', 'rubber_neoprene', 'uniforms'],
 };
 
-export let FINE_LABELS: Record<string, string> = {
+export const FINE_LABELS: Record<string, string> = {
   t_shirts: 'T-shirts',
   tanks: 'Tanks & camis',
   crop_tops: 'Crop tops',
@@ -320,27 +298,6 @@ export let FINE_LABELS: Record<string, string> = {
   leather: 'Leather',
   rubber_neoprene: 'Rubber & neoprene',
   uniforms: 'Uniforms',
-  // ── Toy buckets added from the 2026-10-03 glossary pass. Every one was
-  // measured against the live corpus before it was added (counts in the PR):
-  // g_spot 257, app_controlled 165, clit_stimulators 109, aphrodisiacs 99,
-  // wearable_vibes 86, thrusting 77, penis_sleeves 76, tongue_oral 67,
-  // douching_enemas 65, air_pulse 53, edible_massage 45, dilators 39,
-  // anal_hooks 17, couples_dp 8, cbt 7.
-  air_pulse: 'Air-pulse & suction',
-  thrusting: 'Thrusting',
-  g_spot: 'G-spot',
-  clit_stimulators: 'Clitoral',
-  wearable_vibes: 'Wearable & panty',
-  app_controlled: 'App & remote',
-  dilators: 'Dilators & training',
-  anal_hooks: 'Anal hooks',
-  penis_sleeves: 'Sleeves & sheaths',
-  tongue_oral: 'Tongue & oral',
-  couples_dp: 'Couples & double',
-  cbt: 'CBT',
-  douching_enemas: 'Douching & enemas',
-  aphrodisiacs: 'Aphrodisiacs & libido',
-  edible_massage: 'Edible & massage',
 };
 
 export function fineLabel(slug: string | null | undefined): string {
@@ -398,7 +355,7 @@ export function attributeKindOfSlug(slug: string): MarketplaceAttributeKind | nu
 
 /** Canonical size display order — never alphabetical. Mirrors SIZE_LADDER in
  *  supabase/functions/_shared/marketplace-attributes.ts. */
-export let SIZE_ORDER: readonly string[] = [
+export const SIZE_ORDER = [
   'xxs',
   'xs',
   's',
@@ -450,56 +407,9 @@ export function attributeFacetsForDepartment(
  * vocabulary is `occ-*` and there has never been a `gift` tag. Sourcing from
  * here makes a taxonomy rename a build error instead of an empty tile.
  */
-export let OCCASION_CHIPS: Array<{ slug: string; label: string }> = [
+export const OCCASION_CHIPS: Array<{ slug: string; label: string }> = [
   { slug: 'occ-pride', label: 'Pride' },
   { slug: 'occ-drag', label: 'Drag' },
   { slug: 'occ-wedding', label: 'Wedding' },
   { slug: 'occ-everyday', label: 'Everyday' },
 ];
-
-const originalSourceDepartments = { ...SUBCAT_TO_DEPARTMENT };
-observeReferenceTaxonomies((taxonomy, terms) => {
-  if (taxonomy === 'marketplace_size') {
-    SIZE_ORDER = terms.filter((term) => term.is_active).map((term) => term.value);
-    return;
-  }
-  if (taxonomy === 'marketplace_occasion') {
-    OCCASION_CHIPS = terms
-      .filter((term) => term.is_active)
-      .map((term) => ({ slug: term.value, label: term.name }));
-    return;
-  }
-  if (taxonomy !== 'marketplace_browse') return;
-  const byId = new Map(terms.map((term) => [term.id, term]));
-  const slug = (value: string) => value.slice(value.indexOf(':') + 1);
-  const departments = terms.filter((term) => term.value.startsWith('department:'));
-  const groups = terms.filter((term) => term.value.startsWith('group:'));
-  const fine = terms.filter((term) => term.value.startsWith('fine:'));
-  DEPARTMENT_LABELS = Object.fromEntries(departments.map((term) => [slug(term.value), term.name]));
-  GROUP_LABELS = Object.fromEntries(groups.map((term) => [slug(term.value), term.name]));
-  FINE_LABELS = Object.fromEntries(fine.map((term) => [slug(term.value), term.name]));
-  DEPARTMENT_ORDER = departments.filter((term) => term.is_active).map((term) => slug(term.value));
-  DEPARTMENT_GROUPS = Object.fromEntries(
-    departments.map((department) => [
-      slug(department.value),
-      groups
-        .filter((group) => group.parent_id === department.id && group.is_active)
-        .map((group) => slug(group.value)),
-    ]),
-  );
-  GROUP_FINE = Object.fromEntries(
-    groups.map((group) => [
-      slug(group.value),
-      fine
-        .filter((term) => term.parent_id === group.id && term.is_active)
-        .map((term) => slug(term.value)),
-    ]),
-  );
-  SUBCAT_TO_DEPARTMENT = { ...originalSourceDepartments };
-  for (const term of terms) {
-    if (!term.value.startsWith('source:')) continue;
-    const parent = byId.get(term.parent_id ?? '');
-    if (parent?.value.startsWith('department:'))
-      SUBCAT_TO_DEPARTMENT[slug(term.value)] = slug(parent.value);
-  }
-});

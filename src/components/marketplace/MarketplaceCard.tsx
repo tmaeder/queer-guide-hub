@@ -1,4 +1,3 @@
-import { useMarketplaceTaxonomy } from '@/hooks/useMarketplaceTaxonomy';
 import { memo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 // `Card`, NOT `MotionCard`. MotionCard is a borderless tinted plate that
@@ -119,8 +118,6 @@ function MarketplaceCardImpl({
   surface = 'marketplace_grid',
   variant = 'grid',
 }: MarketplaceCardProps) {
-  useMarketplaceTaxonomy();
-
   const { t, i18n } = useTranslation();
   const { currency } = useCurrency();
   const { data: rates } = useFxRates();
@@ -136,8 +133,8 @@ function MarketplaceCardImpl({
     // A bordered pulse plate in the real card's shape, not a generic skeleton:
     // the grid should not change its geometry when the data lands.
     return (
-      <div className="overflow-hidden rounded-container bg-card" aria-hidden="true">
-        <div className="aspect-[3/4] animate-pulse rounded-container border-b border-border-hairline bg-muted" />
+      <div className="bg-card" aria-hidden="true">
+        <div className="aspect-[3/4] animate-pulse border-b border-border-hairline bg-muted" />
         <div className="flex flex-col gap-2 p-4">
           <div className="h-2.5 w-1/3 animate-pulse bg-muted" />
           <div className="h-4 w-5/6 animate-pulse bg-muted" />
@@ -151,27 +148,12 @@ function MarketplaceCardImpl({
   // Hand <Image> the raw sources instead of pre-resolving to one URL: it walks
   // optimized → thumbnail → original on error, so a mirror-host outage falls
   // back to the merchant's own image rather than to a texture.
-  const governedOverviewImage =
-    listing.overview_eligible && listing.overview_image_asset_id
-      ? imageAsset?.id === listing.overview_image_asset_id
-        ? imageAsset
-        : undefined
-      : undefined;
-  const listingSources = listing.overview_eligible
-    ? {
-        imageUrl: governedOverviewImage?.url ?? null,
-        optimizedUrl: governedOverviewImage?.optimized_url ?? null,
-        thumbnailUrl: governedOverviewImage?.thumbnail_url ?? null,
-      }
-    : {
-        imageUrl: listing.images?.[0] ?? null,
-        optimizedUrl: imageAsset?.optimized_url ?? null,
-        thumbnailUrl: imageAsset?.thumbnail_url ?? null,
-      };
-  // Secondary merchant images have not passed the overview gate. Governed
-  // cards therefore stay on the exact approved asset instead of revealing an
-  // unreviewed hover image.
-  const secondImage = listing.overview_eligible ? null : (listing.images?.[1] ?? null);
+  const listingSources = {
+    imageUrl: listing.images?.[0] ?? null,
+    optimizedUrl: imageAsset?.optimized_url ?? null,
+    thumbnailUrl: imageAsset?.thumbnail_url ?? null,
+  };
+  const secondImage = listing.images?.[1] ?? null;
   const outbound = getOutboundLink(listing, surface);
   const isAffiliate = outbound?.isAffiliate ?? false;
   const isAdult = isAdultListing(listing);

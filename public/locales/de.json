@@ -1,11 +1,4 @@
 {
-  "knowledge": {
-    "title": "Wissen",
-    "terms": "Begriffe",
-    "personalities": "Persönlichkeiten",
-    "lede": "Die Begriffe, die wir verwenden, und die Menschen, die queeres Leben geprägt haben.",
-    "navigation": "Wissensbereiche"
-  },
   "eventTypes": {
     "party": "Party",
     "festival": "Festival",
@@ -154,8 +147,7 @@
     "noStation": "Noch keine Station mit diesem Namen",
     "addToMap": "Zur Karte hinzufügen",
     "seeOnMap": "{{count}} Ergebnisse auf der Karte",
-    "keyHints": "↑↓ navigieren · ↵ öffnen",
-    "open": "Suchen"
+    "keyHints": "↑↓ navigieren · ↵ öffnen"
   },
   "common": {
     "contentInLanguage": "Auf {{lang}}",
@@ -207,13 +199,7 @@
     "contact": "Kontakt",
     "login": "Anmelden",
     "logout": "Abmelden",
-    "profile": "Profil",
-    "external": {
-      "title": "Andere Website öffnen?",
-      "description": "Du verlässt queer.guide. Die Zielseite hat eigene Inhalte und Datenschutzregeln.",
-      "cancel": "Hier bleiben",
-      "continue": "Website öffnen"
-    }
+    "profile": "Profil"
   },
   "footer": {
     "madeWith": "Gemacht mit",
@@ -245,11 +231,7 @@
     "antiDiscrimination": {
       "title": "Für Bigotterie ist hier kein Platz.",
       "body": "Rassismus, Transfeindlichkeit und Diskriminierung führen automatisch zum Ausschluss von der Plattform. Punkt."
-    },
-    "essentials": "Wichtige Links",
-    "report": "Melden",
-    "cookiePreferences": "Cookie-Einstellungen",
-    "navigation": "Fußzeilen-Navigation"
+    }
   },
   "trips": {
     "title": "Meine Reisen",
@@ -719,32 +701,7 @@
     "contextBar": {
       "openTrip": "Reise öffnen",
       "ariaLabel": "Aktive Reise",
-      "dismissAria": "Banner der aktiven Reise schließen",
-      "readiness": "Reisebereitschaft",
-      "nextUp": "Aufmerksamkeit nötig",
-      "loadError": "Reisedetails konnten nicht geladen werden"
-    },
-    "capture": {
-      "planDestination": "Reise nach {{city}} planen",
-      "inTrip": "In {{trip}}",
-      "addToActive": "Zu {{trip}} hinzufügen",
-      "offlineTitle": "Zum Hinzufügen verbinden",
-      "offlineDescription": "Deine Reise ist offline verfügbar, neue Orte benötigen jedoch eine Verbindung.",
-      "addedTitle": "Zu {{trip}} hinzugefügt",
-      "addedDescription": "{{name}} wartet unter Nicht eingeplant.",
-      "unscheduled": "Wartet auf Einplanung",
-      "undoFailed": "Hinzufügen konnte nicht rückgängig gemacht werden"
-    },
-    "workspace": {
-      "sections": "Reise-Arbeitsbereich",
-      "plan": "Planen",
-      "prepare": "Vorbereiten",
-      "together": "Gemeinsam",
-      "planTools": "Reiseplan gestalten",
-      "prepareTools": "Abreise vorbereiten",
-      "togetherTools": "Gemeinsam planen",
-      "keepPlanning": "Weiterplanen",
-      "memories": "Erinnerungen hinzufügen"
+      "dismissAria": "Banner der aktiven Reise schließen"
     },
     "phase": {
       "label": {
@@ -759,12 +716,9 @@
         "inDays": "In {{count}} Tagen",
         "tomorrow": "Morgen",
         "soon": "Bald",
-        "dayOf": "Tag {{day}} von {{total}}",
+        "dayOf": "Heute",
         "daysAgo": "Vor {{count}} Tagen",
-        "yesterday": "Gestern",
-        "day": "Tag {{day}}",
-        "pastTrip": "Vergangene Reise",
-        "justEnded": "Gerade beendet"
+        "yesterday": "Gestern"
       }
     },
     "discover": {
@@ -1198,7 +1152,7 @@
     "error_title": "Hilfe-Seite nicht verfügbar",
     "error_body": "Bei akuter Gefahr wähle den Notruf: 112 (EU) oder 911 (US/CA).",
     "quick_exit": "Sofort verlassen",
-    "quick_exit_aria": "Diese Seite sofort verlassen",
+    "quick_exit_aria": "Diese Seite sofort verlassen (ESC)",
     "hide_screen": "Bildschirm verbergen",
     "reveal_aria": "Klicke irgendwo, um die Seite wieder anzuzeigen",
     "hidden_hint": "Seite verborgen. Klicke irgendwo zum Anzeigen.",
@@ -1548,43 +1502,11 @@
       "eyebrow": "[DE] Event",
       "sections": "[DE] Sections",
       "section": {
-        "about": "Gut zu wissen",
-        "where": "Finde deinen Weg",
-        "going": "Mit dir unterwegs"
-      },
-      "calendar": "Kalender",
-      "moreOptions": "Weitere Optionen",
-      "send": "An jemanden senden",
-      "getTickets": "Tickets kaufen",
-      "going": "Dabei",
-      "viewImage": "Bild ansehen",
-      "board": "Abfahrtstafel",
-      "date": "Datum",
-      "time": "Zeit",
-      "price": "Eintritt",
-      "ages": "Alter",
-      "capacity": "Kapazität",
-      "schedule": "Rhythmus",
-      "eventTime": "Event-Zeit",
-      "yourTime": "Deine Zeit",
-      "showMyTime": "Meine Zeit anzeigen",
-      "showEventTime": "Event-Zeit anzeigen",
-      "notListed": "Nicht angegeben",
-      "archiveHint": "Dieser Halt liegt hinter uns.",
-      "nextOuting": "Finde dein nächstes Event",
-      "venueMissing": "Angaben zum Veranstaltungsort fehlen hier.",
-      "checkDetails": "Event-Details prüfen",
-      "freeBooking": "Eintritt frei. Infos zur Buchung findest du unter dem Ticket-Link.",
-      "noBookingLink": "Hier ist kein Buchungslink angegeben.",
-      "reportHint": "Etwas läuft neben der Spur? Melde es unter Weitere Optionen.",
-      "moreStops": "Wohin als Nächstes?",
-      "relatedReason": {
-        "city": "Gleiche Stadt",
-        "similar": "Ähnlicher Vibe",
-        "tags": "Gemeinsame Tags"
+        "about": "[DE] About this event",
+        "where": "[DE] Getting there",
+        "going": "[DE] Who's going"
       }
-    },
-    "typeLegend": "Event-Symbole & Arten"
+    }
   },
   "venues": {
     "title": "Orte",
@@ -1723,18 +1645,7 @@
         "signals": "[DE] Visitor signals",
         "reviews": "[DE] Reviews",
         "photos": "[DE] Photos"
-      },
-      "nearby": "Weitere Orte in dieser Stadt"
-    },
-    "rating": {
-      "hint": "Wie war dein Besuch? Gib diesem Ort 0–5 Regenbögen. Deine Bewertung ist öffentlich.",
-      "label": "Deine Bewertung",
-      "error": "Deine Bewertung konnte nicht gespeichert werden. Versuche es erneut.",
-      "loadError": "Deine bisherige Bewertung konnte nicht geladen werden. Lade die Seite neu.",
-      "signIn": "Melde dich an, um diesen Ort zu bewerten",
-      "saving": "Wird gespeichert…",
-      "save": "Bewertung speichern",
-      "saved": "Deine Bewertung ist gespeichert."
+      }
     }
   },
   "marketplace": {
@@ -1755,23 +1666,6 @@
     "queerOwnedBadge": "[DE] Queer-owned"
   },
   "profile": {
-    "username": {
-      "autoAssignedBadge": "automatisch vergeben",
-      "policyAutoAssigned": "Wir haben ihn für dich vergeben. Deine erste Änderung zählt nicht.",
-      "policyStandard": "Einmal pro Jahr änderbar, danach 30 Tage Zeit für eine Korrektur. Dein alter Name bleibt reserviert und leitet 90 Tage weiter.",
-      "safetyNote": "Du brauchst eine Änderung aus Sicherheitsgründen (z. B. ein Deadname)? Melde dich beim Support, ohne Rückfragen.",
-      "change": "Benutzernamen ändern",
-      "changingFrom": "Änderung von @{{username}}. Das zählt als deine Änderung für die nächsten 12 Monate, du hast aber 30 Tage für eine Korrektur; der alte Name leitet 90 Tage weiter.",
-      "confirmChange": "Änderung bestätigen",
-      "claim": "Benutzernamen wählen",
-      "notChangedTitle": "Benutzername nicht geändert",
-      "errorGeneric": "Benutzername konnte nicht geändert werden. Versuch es erneut.",
-      "errorUnavailable": "Dieser Benutzername ist belegt oder reserviert.",
-      "errorRateLimited": "Du kannst deinen Benutzernamen einmal pro Jahr ändern. Nächste Änderung: {{date}}.",
-      "rateLimitedFallbackDate": "später",
-      "updatedTitle": "Benutzername aktualisiert",
-      "updatedBody": "Du bist jetzt @{{username}}."
-    },
     "editProfile": "Profil bearbeiten",
     "pronouns": "Pronomen",
     "location": "Standort",
@@ -1784,8 +1678,7 @@
     "notifications": "Benachrichtigungen",
     "blockedUsers": "Blockierte Nutzer*innen",
     "reportUser": "Nutzer*in melden",
-    "sendMessage": "Nachricht senden",
-    "favoritesShortcut": "Favoriten"
+    "sendMessage": "Nachricht senden"
   },
   "groups": {
     "title": "Gruppen",
@@ -2067,10 +1960,6 @@
       "competitions": "[DE] Drag Race"
     },
     "intents": {
-      "knowledge": {
-        "label": "Wissen",
-        "subtitle": "Queere Sprache und prägende Persönlichkeiten"
-      },
       "goingOut": {
         "label": "Ausgehen",
         "subtitle": "Bars, Clubs und was heute Abend läuft"
@@ -2105,11 +1994,9 @@
     "userMenu": {
       "myTrips": "Meine Reisen",
       "favorites": "Favoriten",
-      "account": "Konto",
       "settings": "Einstellungen",
       "inbox": "Posteingang",
       "friends": "Freund*innen",
-      "friendsOnline": "{{count}} online",
       "myGroups": "Meine Gruppen",
       "accessibility": "Barrierefreiheit",
       "bookings": "Buchungen",
@@ -2120,8 +2007,7 @@
       "mailbox": "Postfach",
       "you": "Profil",
       "community": "Community",
-      "viewProfile": "Öffentliches Profil ansehen",
-      "yourAccount": "Dein Konto"
+      "viewProfile": "Öffentliches Profil ansehen"
     },
     "modes": {
       "dating": "Auf der Suche nach Liebe",
@@ -2136,10 +2022,7 @@
       "help": "Krisenhilfe",
       "accessibility": "Barrierefreiheit",
       "legal": "Rechtliches",
-      "contact": "Kontakt",
-      "privacy": "Datenschutz",
-      "terms": "AGB",
-      "donate": "Unterstütze uns"
+      "contact": "Kontakt"
     },
     "signUp": "Sign up",
     "navigation": "Navigation",
@@ -2401,7 +2284,6 @@
     },
     "travel": {
       "title": "Reise",
-      "activeTitle": "Planung für {{city}}",
       "subtitle": "Finde Flüge, Hotels und Aktivitäten für LGBTQ+-freundliche Reiseziele",
       "activitiesComingSoon": "Aktivitäten folgen bald.",
       "browseDestinations": "Reiseziele entdecken",
@@ -2472,7 +2354,6 @@
         "switchTrip": "Aktive Reise wechseln"
       },
       "lede": "[DE] Pick a place, build the trip, book the pieces — with the legal picture built in.",
-      "activeLede": "Entdecke weiter in {{city}} und füge Orte und Events direkt zu deiner aktiven Reise hinzu.",
       "sections": {
         "plan": "[DE] Plan your trip",
         "planKicker": "[DE] The planner",
@@ -2747,21 +2628,7 @@
       "subtitle": "Verwalte deine Kontakte",
       "gate": "Bitte melde dich an, um deine Freunde zu sehen.",
       "requests": "Anfragen",
-      "sentRequest": "Hat dir eine Freundschaftsanfrage geschickt",
-      "loadError": "Deine Freund*innen konnten nicht geladen werden.",
-      "empty": {
-        "title": "Noch keine Freund*innen.",
-        "description": "Finde Leute, mit denen du dich verbinden kannst.",
-        "cta": "Leute finden",
-        "pendingSent_one": "Du hast {{count}} gesendete Anfrage, die noch offen ist. Siehe Tab „Anfragen“.",
-        "pendingSent_other": "Du hast {{count}} gesendete Anfragen, die noch offen sind. Siehe Tab „Anfragen“."
-      },
-      "requestsEmpty": "Keine offenen Freundschaftsanfragen.",
-      "received": "Erhalten",
-      "sent": "Gesendet",
-      "waitingForAnswer": "Wartet auf Antwort",
-      "pendingBadge": "Offen",
-      "cancelRequest": "Zurückziehen"
+      "sentRequest": "Hat dir eine Freundschaftsanfrage geschickt"
     },
     "entityDetail": {
       "milestoneNotFoundTitle": "Meilenstein nicht gefunden",
@@ -2849,6 +2716,14 @@
       "thisMonth": "Diesen Monat",
       "saved": "Gespeichert"
     },
+    "lens": {
+      "groupLabel": "Kartenansicht",
+      "pins": "Pins",
+      "density": "Dichte",
+      "routes": "Routen",
+      "boundary": "Grenzen",
+      "combined": "Kombiniert"
+    },
     "sheet": {
       "title": "Kartenoptionen",
       "view": "Ansicht",
@@ -2935,24 +2810,6 @@
       "queerOwned": "Queer-geführt",
       "tags_one": "{{count}} Tag",
       "tags_other": "{{count}} Tags"
-    },
-    "view": {
-      "stations": "Stationen",
-      "heat": "Dichte",
-      "areas": "Gebiete",
-      "routes": "Routen"
-    },
-    "lines": {
-      "M": "Orte",
-      "E": "Events",
-      "C": "Community & Hilfe",
-      "T": "Reise & Übernachtung"
-    },
-    "key": {
-      "saved": "Abzeichen = von dir gespeichert"
-    },
-    "notice": {
-      "noRoute": "Hier gibt es noch keine Route."
     }
   },
   "cities": {
@@ -3004,7 +2861,8 @@
         "language": "Sprache",
         "currency": "Währung",
         "bestTime": "Beste Reisezeit",
-        "airport": "Flughafen"
+        "airport": "Flughafen",
+        "nearestAirport": "Nächster Flughafen"
       },
       "eyebrow": "[DE] City",
       "sections": "[DE] Sections",
@@ -3045,21 +2903,25 @@
         "majorCity": "[DE] Major city",
         "region": "[DE] Region",
         "timezone": "[DE] Timezone",
+        "founded": "[DE] Founded",
         "area": "[DE] Area",
         "elevation": "[DE] Elevation",
+        "mayor": "[DE] Mayor",
         "postalCodes": "[DE] Postal codes",
         "costOfLiving": "[DE] Cost of living",
         "universities": "[DE] Universities",
         "sisterCities": "[DE] Sister cities"
       },
       "travel": {
+        "majorAirport": "[DE] Major airport",
+        "nearestAirport": "[DE] Nearest airport",
+        "otherNearby": "Weitere Flughäfen in der Nähe",
+        "allCodes": "[DE] All airport codes",
         "lines": "[DE] Lines",
         "networkCaption": "[DE] Rapid-transit lines, drawn from OpenStreetMap. Schematic, not to scale.",
         "gettingAround": "[DE] Getting around",
         "noDealsTitle": "[DE] We don't promote travel deals for destinations where LGBTQ+ people face criminal penalties.",
-        "noDealsBody": "[DE] If you need to travel to {{city}}, read the safety and rights section first and use the trip planner — it includes a safety briefing for high-risk destinations.",
-        "noAirport": "Nein",
-        "nearestAirports": "Nächste Flughäfen"
+        "noDealsBody": "[DE] If you need to travel to {{city}}, read the safety and rights section first and use the trip planner — it includes a safety briefing for high-risk destinations."
       },
       "endOfLine": {
         "eyebrow": "[DE] End of line",
@@ -3091,28 +2953,7 @@
     "venueCount_one": "[DE] {{count}} place",
     "venueCount_other": "[DE] {{count}} places",
     "villageCount_one": "[DE] {{count}} district",
-    "villageCount_other": "[DE] {{count}} districts",
-    "discovery": {
-      "noMatches": "Keine Treffer. Versuche einen anderen Filter.",
-      "showing": "{{shown}} von {{count}} angezeigt",
-      "reset": "Filter zurücksetzen",
-      "searchPlaces": "Orte suchen",
-      "placeType": "Art des Ortes",
-      "allPlaces": "Alle Orte",
-      "morePlaces": "Mehr Orte",
-      "district": "Queeres Viertel",
-      "when": "Wann",
-      "upcoming": "Demnächst",
-      "today": "Heute",
-      "weekend": "Dieses Wochenende",
-      "week": "Nächste 7 Tage",
-      "eventType": "Veranstaltungsart",
-      "allTypes": "Alle Arten",
-      "freeOnly": "Nur kostenlos",
-      "moreEvents": "Weitere Abfahrten",
-      "moreTypes": "Weitere Veranstaltungsarten",
-      "until": "Bis"
-    }
+    "villageCount_other": "[DE] {{count}} districts"
   },
   "pride": {
     "eyebrow": "Pride Calendar",
@@ -3250,8 +3091,7 @@
       "news": "News",
       "map": "Karte",
       "history": "[DE] Legal record",
-      "historyNote": "[DE] What changed and when. Safety information without a date is not safety information.",
-      "about": "Über {{country}}"
+      "historyNote": "[DE] What changed and when. Safety information without a date is not safety information."
     },
     "practical": {
       "languages": "Sprachen",
@@ -3355,18 +3195,6 @@
       "title": "[DE] Compare the law elsewhere",
       "body": "[DE] Every country page carries the same legal breakdown, from the same sources, with the date it was checked.",
       "rights": "[DE] Rights across the world"
-    },
-    "overview": "Überblick",
-    "gallery": {
-      "allTypes": "Alle Kategorien",
-      "verifiedOnly": "Nur verifizierte Orte",
-      "freeOnly": "Nur kostenlose Events",
-      "invalidDates": "Wähle ein Enddatum nach dem Startdatum.",
-      "error": "Diese Sammlung konnte nicht geladen werden.",
-      "results_one": "{{count}} Ergebnis",
-      "results_other": "{{count}} Ergebnisse",
-      "empty": "Keine Treffer. Probiere eine andere Stadt oder setze die Filter zurück.",
-      "pagination": "Galerieseiten"
     }
   },
   "inbox": {
@@ -3793,9 +3621,6 @@
       "blurb": "[DE] Pick a few. They shape what we suggest, and they are how other members find people with something in common.",
       "blurbSignedOut": "[DE] Sign in to pick a few. They shape what we suggest, and they are how other members find people with something in common.",
       "count": "[DE] {{count}} selected"
-    },
-    "friends": {
-      "discover": "Leute finden"
     }
   },
   "hub": {
@@ -4662,19 +4487,7 @@
       "seeAllRights": "Alle 18 Rechte nach Land ansehen",
       "seeAllInSearch": "[DE] See all in search",
       "shopAll": "Alle ansehen",
-      "figure": "[DE] Diagram",
-      "workbooks": {
-        "eyebrow": "Zum Durcharbeiten",
-        "title": "Übungen",
-        "steps": "{{count}} Schritte",
-        "days": "{{count}} Tage",
-        "withPartner": "Mit Partner",
-        "onYourOwn": "Alleine",
-        "start": "Starten",
-        "startLabel": "{{title}} starten",
-        "locked": "Melde dich an und aktiviere dein Intim-Profil, um das durchzuarbeiten.",
-        "privacy": "Alles, was du schreibst, bleibt privat. Nichts wird mit einem Partner geteilt, solange du die jeweilige Antwort nicht zum Teilen markierst und die andere Person dasselbe getan hat."
-      }
+      "figure": "[DE] Diagram"
     },
     "flagWall": {
       "eyebrow": "Symbole",
@@ -5083,262 +4896,5 @@
     "pauseEpisode": "{{title}} pausieren",
     "error": "Diese Folge konnte nicht abgespielt werden. Der Server der Sendung ist womöglich nicht erreichbar.",
     "retry": "Erneut versuchen"
-  },
-  "cruising": {
-    "layers": {
-      "both": "Beide",
-      "label": "Kartenebenen",
-      "people": "Menschen",
-      "spots": "Flecken"
-    },
-    "title": "Queere Cruising-Karte",
-    "meta": {
-      "title": "Cruising-Karte",
-      "description": "Eine private Karte mit Cruising-Spots und aktivierten Dating-Profilen für Erwachsene."
-    },
-    "loading": "Öffnen des privaten Cruising-Leitfadens",
-    "eyebrow": "Privat · Angemeldete Erwachsene",
-    "intro": "Finden Sie alle aufgelisteten Cruising-Orte und angemeldeten Dating-Profile in einer Ansicht. Menschen erscheinen nur als ungefähre Stadtgebiete; Spots verwenden ihre aufgelisteten Koordinaten.",
-    "safety": {
-      "body": "Es ist eine gegenseitige Zustimmung erforderlich. Geteilte Plätze gehören weiterhin Nichtteilnehmern. Informieren Sie sich über die örtlichen Gesetze, schützen Sie Ihre Privatsphäre und erstellen Sie einen Ausstiegsplan.",
-      "guide": "Lesen Sie den Cruising-Leitfaden",
-      "health": "Leitfaden zur sexuellen Gesundheit",
-      "healthLead": "oder überprüfen Sie die"
-    },
-    "tabs": {
-      "spots": "Alle Spots",
-      "label": "Cruising Ergebnisse",
-      "people": "Menschen in der Nähe"
-    },
-    "count": {
-      "spots_other": "{{count}}-Spots",
-      "spots_one": "{{count}}-Spot",
-      "map": "Karte: {{count}} in der aktuellen Suche"
-    },
-    "results": {
-      "loading": "Laden von Cruising-Spots",
-      "error": "Der Leitfaden Cruising konnte nicht geladen werden. Bitte versuchen Sie es erneut.",
-      "empty": "Zu dieser Suche passen keine Spots."
-    },
-    "search": {
-      "label": "Durchsuchen Sie alle Cruising-Spots",
-      "placeholder": "Suchen Sie nach Orten, Städten oder Ländern"
-    },
-    "pagination": {
-      "previous": "Vorherige",
-      "next": "Nächste",
-      "page": "Seite {{page}} von {{totalPages}}"
-    },
-    "selectedArea_one": "Es werden Dating-Profile rund um {{city}} angezeigt. Die Blase stellt die aktive Person {{count}} dar, ohne genaue Positionen preiszugeben.",
-    "selectedArea_other": "Es werden Dating-Profile rund um {{city}} angezeigt. Die Blase repräsentiert {{count}} aktive Personen, ohne genaue Positionen preiszugeben.",
-    "spot": {
-      "showOnMap": "Auf der Karte anzeigen",
-      "verified": "Verifiziert",
-      "details": "Ortsangaben",
-      "locationIncomplete": "Standortangaben unvollständig",
-      "noCoordinates": "Ohne Koordinaten aufgeführt"
-    },
-    "map": {
-      "nearMe": "In meiner Nähe",
-      "ariaLabel": "Interaktive Cruising-Karte",
-      "unavailable": "Die interaktive Karte ist in diesem Browser nicht verfügbar. Jeder Cruising-Spot ist weiterhin gelistet.",
-      "searchArea": "Durchsuchen Sie diesen Bereich",
-      "legend": "Rosa: Flecken · Blau: ungefähre aktive Bereiche"
-    },
-    "presence": {
-      "toastDisabled": "Sie sind auf der Cruising-Karte nicht mehr sichtbar",
-      "peopleOffBody": "Erstellen Sie ein intimes Profil, um Dating-Profile anzuzeigen und optional in einem ungefähren Stadtgebiet aufzutreten.",
-      "peopleOffTitle": "Die Personenebene ist deaktiviert",
-      "createProfile": "Erstellen Sie ein intimes Profil",
-      "toastEnabled": "Eine Stunde lang sichtbar",
-      "turnOff": "Ausschalten",
-      "toastEnabledBody": "Es wird nur eine ungefähre Stadtblase dargestellt.",
-      "expires": "Wird bei {{time}} automatisch ausgeschaltet.",
-      "toastError": "Die Sichtbarkeit konnte nicht aktualisiert werden",
-      "visibleTitle": "Sichtbar in einem ungefähren Bereich",
-      "preciseNeverPublished": "Ihre genaue Position wird niemals veröffentlicht.",
-      "goVisible": "Werden Sie sichtbar",
-      "hiddenTitle": "Auf der Karte nicht sichtbar",
-      "cityPlaceholder": "Städte suchen",
-      "dialogTitle": "Bleiben Sie eine Stunde lang sichtbar",
-      "cityLoading": "Städte finden…",
-      "acknowledgement": "Mir ist bewusst, dass die Sichtbarkeit ungefähr ist, nach einer Stunde abläuft und keine Überprüfung der Einwilligung, der Umgebung oder der örtlichen Gesetze ersetzt.",
-      "enable": "Eine Stunde lang sichtbar",
-      "cancel": "Stornieren",
-      "cityLabel": "Stadt oder Gegend",
-      "dialogDescription": "Andere angemeldete Erwachsene sehen nur eine Blase auf Stadtebene und zählen. Sie erhalten niemals den Standort Ihres Geräts.",
-      "enabling": "Aktivieren…"
-    }
-  },
-  "workbooks": {
-    "answerPlaceholder": "Deine Antwort, wird beim Tippen gespeichert",
-    "answer": "Deine Antwort",
-    "privateNote": "Privat, bis du sie teilen willst",
-    "notFound": "Workbook nicht gefunden",
-    "backToGlossary": "Zurück zum Glossar",
-    "signInGate": "Eine private Übung für einvernehmlich handelnde Erwachsene. Melde dich an, um sie durchzuarbeiten.",
-    "signIn": "Anmelden",
-    "optInGate": "Das gehört zur Intim-Ebene: 18+, Opt-in, bestätigte E-Mail. Alles, was du schreibst, ist standardmässig privat, und nichts erreicht einen Partner, solange du es nicht teilst und die andere Person ebenfalls teilt.",
-    "enableIntimate": "Intim-Profil aktivieren",
-    "stepN": "Schritt {{n}}",
-    "back": "Zurück",
-    "next": "Weiter",
-    "finish": "Fertig",
-    "sharing": "Teilen",
-    "noStepsYet": "Noch nichts verfügbar. Komm morgen wieder.",
-    "lockedCount": "Noch {{count}} offen",
-    "inOneDay": "morgen",
-    "inNDays": "in {{count}} Tagen",
-    "backToSteps": "Zurück zu den Fragen",
-    "discussFirst": "Vorher besprechen",
-    "menuUnavailable": "Diese Liste ist gerade nicht verfügbar.",
-    "menuSharedWithChecklist": "Diese Bewertungen sind deine Interessen- und Grenzen-Liste. Sie erscheinen auch unter /tools/checklist",
-    "menuVetoNote": "Dein Nein und dein Hard Limit werden niemandem gezeigt. Sie entfernen den Punkt still aus jedem Vergleich.",
-    "share": {
-      "title": "Was du teilst",
-      "intro": "Wähle die Antworten, die du zeigen willst. Nichts wird sichtbar, bevor dein Partner seine ebenfalls mit dir geteilt hat, und du kannst jede davon jederzeit wieder abschalten.",
-      "yourAnswers": "Deine Antworten",
-      "nOfM": "{{shared}} von {{total}} geteilt",
-      "nothingWritten": "Du hast noch nichts geschrieben. Es gibt nichts zu teilen.",
-      "toggleLabel": "„{{prompt}}“ teilen",
-      "partner": "Dein Partner",
-      "noPartnerYet": "Öffne dieses Workbook aus einem Gespräch, um mit jemandem zu vergleichen. Deine Auswahl oben wird so oder so gespeichert.",
-      "statusActive": "Ihr habt beide geteilt. Der Vergleich ist aktiv.",
-      "statusWaiting": "Du hast geteilt. Warten darauf, dass die andere Person teilt.",
-      "statusTheirs": "Die andere Person hat mit dir geteilt. Teile zurück, um den Vergleich zu sehen.",
-      "statusNone": "Noch nicht gegenseitig geteilt.",
-      "revoke": "Teilen beenden",
-      "grant": "Mit ihnen teilen"
-    },
-    "compare": {
-      "empty": "Noch nichts zu vergleichen.",
-      "title": "Nebeneinander",
-      "menuRow": "Bewertete Liste",
-      "menuNote": "Übereinstimmungen bei bewerteten Listen stehen in deinem Interessen- und Grenzen-Vergleich, der separat geteilt wird.",
-      "openChecklist": "Checkliste öffnen",
-      "you": "Du",
-      "them": "Die andere Person"
-    }
-  },
-  "contributeForm": {
-    "unknownType": "Unbekannte Einreichungsart",
-    "unknownBody": "Die Einreichungsart „{{type}}“ wird nicht unterstützt.",
-    "backHub": "Zurück zu den Beiträgen",
-    "signInRequired": "Anmeldung erforderlich",
-    "authBody": "Melde dich an, bevor du Verzeichnisinhalte hinzufügst. Das Formular ist für Gäste nicht verfügbar.",
-    "submittedBody": "Dein Beitrag „{{type}}“ wurde gesendet und wird vor der Veröffentlichung geprüft.",
-    "submitMore": "Weitere Beiträge",
-    "submitAnother": "Weitere Einreichung: {{type}}",
-    "allSubmissions": "Alle Einreichungen",
-    "submitType": "{{type}} einreichen",
-    "returnStep": "Zurück zu Schritt {{step}}",
-    "step": "Schritt {{step}}: {{label}}",
-    "fixErrors": "Bitte korrigiere Folgendes:",
-    "cancel": "Abbrechen",
-    "next": "Weiter",
-    "types": {
-      "venue": "Ort",
-      "event": "Veranstaltung",
-      "product": "Produkt",
-      "personality": "Person",
-      "hotel": "Hotel / BnB",
-      "tag": "Tag",
-      "news": "Nachrichtenartikel",
-      "place": "Örtlichkeit"
-    },
-    "steps": {
-      "basics": "Grundlagen",
-      "location": "Standort",
-      "contact": "Kontakt",
-      "when-where": "Wann und wo",
-      "details": "Details",
-      "suggest": "Vorschlag"
-    }
-  },
-  "contribute": {
-    "trigger": "Zu Queer Guide beitragen",
-    "title": "Zu Queer Guide beitragen",
-    "subtitle": "Teile uns mit, was dir aufgefallen ist, korrigiere einen Eintrag oder hilf dem Guide zu wachsen.",
-    "eyebrow": "Mitmachen",
-    "common": {
-      "failed": "Einreichung fehlgeschlagen",
-      "tryAgain": "Bitte versuche es erneut.",
-      "done": "Fertig",
-      "emailOptional": "E-Mail (optional)",
-      "emailPlaceholder": "Damit wir nachfragen können",
-      "back": "Zurück",
-      "submitting": "Wird gesendet…",
-      "submit": "Senden"
-    },
-    "chooser": {
-      "feedbackTitle": "Problem oder Idee melden",
-      "feedbackBody": "Teile Feedback zur Website oder zu deiner Erfahrung.",
-      "correctionTitle": "Etwas auf dieser Seite korrigieren",
-      "correctionBody": "Sag uns, was veraltet, geschlossen oder falsch ist.",
-      "addTitle": "Etwas Neues hinzufügen",
-      "addBody": "Reiche einen Ort, ein Event, ein Produkt, eine Person oder einen Artikel ein.",
-      "scanTitle": "Flyer oder Link scannen",
-      "scanBody": "Extrahiere mehrere Einreichungen aus Dateien oder einer Webseite.",
-      "contactTitle": "Team kontaktieren",
-      "contactBody": "Kontohilfe, Partnerschaften, Presse oder eine andere private Nachricht."
-    },
-    "feedback": {
-      "heading": "Problem melden oder Idee teilen",
-      "successToast": "Feedback gesendet. Danke!",
-      "thanks": "Danke!",
-      "successBody": "Dein Feedback hilft, Queer Guide zu verbessern.",
-      "category": "Welche Art von Feedback?",
-      "categories": {
-        "safety": "Sicherheit und Moderation",
-        "bug": "Fehlerberichte",
-        "idea": "Idee",
-        "improvement": "Verbesserung",
-        "content-idea": "Inhaltsidee"
-      },
-      "title": "Titel",
-      "titlePlaceholder": "Kurze Zusammenfassung",
-      "description": "Beschreibung",
-      "descriptionPlaceholder": "Erzähl uns mehr…",
-      "includeScreenshot": "Screenshot dieser Seite mitsenden",
-      "screenshotPreview": "Screenshot-Vorschau",
-      "contextNote": "Automatisch enthalten: aktuelle Seiten-URL, Browserinformationen, letzte Fehler und Netzwerkfehler."
-    },
-    "correction": {
-      "heading": "Etwas auf dieser Seite korrigieren",
-      "successToast": "Korrektur gesendet. Danke!",
-      "thanks": "Danke!",
-      "successBody": "Unsere Redaktion prüft deine Korrektur.",
-      "thisPage": "Diese Seite",
-      "wrong": "Was ist falsch?",
-      "replacement": "Was sollte stattdessen dort stehen?"
-    },
-    "auth": {
-      "title": "Zum Mitmachen anmelden",
-      "body": "Zum Hinzufügen von Verzeichnisinhalten ist ein Konto erforderlich.",
-      "scanBody": "Zum Scannen und Einreichen ist ein Konto erforderlich.",
-      "cta": "Anmelden oder Konto erstellen"
-    },
-    "add": {
-      "heading": "Etwas Neues hinzufügen"
-    },
-    "scan": {
-      "heading": "Flyer oder Link scannen",
-      "submitted": "{{count}} Eintrag gesendet",
-      "linked": "{{count}} mit einem bestehenden Eintrag verknüpft",
-      "reviewNote": "Einreichungen werden vor der Veröffentlichung geprüft."
-    }
-  },
-  "a11y": {
-    "skipToContent": "Zum Hauptinhalt springen"
-  },
-  "theme": {
-    "toggle": "Design wechseln",
-    "light": "Hell",
-    "dark": "Dunkel",
-    "system": "System"
-  },
-  "i18n": {
-    "selectLanguage": "Sprache wählen",
-    "selectCurrency": "Währung wählen"
   }
 }

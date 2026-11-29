@@ -37,17 +37,17 @@ describe('PlansModule (unified calendar)', () => {
     expect(screen.getByText('Nothing on this day.')).toBeTruthy();
   });
 
-  it('keeps the trip portfolio visible when a /travel city seed is present', () => {
+  it('auto-opens the trips drawer when a /travel ?cityId seed is present', () => {
     renderAt('/hub/plans?cityId=c1&cityName=Berlin&countryId=x&countryName=Germany');
     expect(screen.getByTestId('trips-strip')).toBeTruthy();
   });
 
-  it('keeps the trip portfolio visible without a seed', () => {
+  it('does not open the trips drawer without a seed', () => {
     renderAt('/hub/plans');
-    expect(screen.getByTestId('trips-strip')).toBeTruthy();
+    expect(screen.queryByTestId('trips-strip')).toBeNull();
   });
 
-  it('keeps trips reachable from the calendar toolbar', () => {
+  it('opens the trips drawer from the toolbar button', () => {
     renderAt('/hub/plans');
     fireEvent.click(screen.getByRole('button', { name: 'Trips' }));
     expect(screen.getByTestId('trips-strip')).toBeTruthy();

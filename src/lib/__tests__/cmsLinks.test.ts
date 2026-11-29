@@ -14,7 +14,6 @@ import { describe, it, expect } from 'vitest';
 import {
   cmsEditPath,
   cmsListPath,
-  cmsFilteredListPath,
   livePath,
   hasPublicPage,
   typesWithPublicPath,
@@ -36,23 +35,6 @@ const PAGELESS = [
   'professions',
   'redirects',
   'feedback',
-  // The managed taxonomies. Each is a vocabulary edited in the CMS and read as
-  // a FACET or a label elsewhere — none has a detail route of its own, checked
-  // against src/routes.tsx rather than assumed.
-  'amenities',
-  'event_categories',
-  'kink_categories',
-  'kink_items',
-  'marketplace_categories',
-  'news_categories',
-  'tag_categories',
-  'taxonomy_terms',
-  // `competitions` is the one that looks like it should have a page and does
-  // not. The public surface is the `/competitions` hub plus the per-category
-  // pages (`/competitions/types/:categorySlug` and six hardcoded ones); there
-  // is NO `/competitions/:slug`, so a single competition row has nowhere to
-  // link to and `livePath` must return null rather than fabricate one.
-  'competitions',
 ];
 
 describe('cmsEditPath', () => {
@@ -115,31 +97,12 @@ describe('livePath', () => {
     // Tags are slug-keyed despite the route param being named `tagName`, and
     // the lookup lowercases; groups are id-keyed, not slug-keyed.
     expect(livePath('unified_tags', { slug: 'Bear-Bar', status: 'active' })).toBe('/tags/bear-bar');
-    expect(livePath('community_groups', { id: 'g-1', slug: 'ignored' })).toBe('/hub/groups/g-1');
+    expect(livePath('community_groups', { id: 'g-1', slug: 'ignored' })).toBe('/groups/g-1');
   });
 
   it('typesWithPublicPath and PAGELESS partition the registry', () => {
     const all = getContentTypeIds().sort();
     const partitioned = [...typesWithPublicPath(), ...PAGELESS].sort();
     expect(partitioned).toEqual(all);
-  });
-});
-
-describe('cmsFilteredListPath', () => {
-  it('builds a filtered list path with an encoded display label', () => {
-    expect(cmsFilteredListPath('venues', 'city_id', 'c-1', 'São Paulo')).toBe(
-      '/admin/content/venues?city_id=c-1&city_id_label=S%C3%A3o+Paulo',
-    );
-  });
-
-  it('omits the label when none is given', () => {
-    expect(cmsFilteredListPath('venues', 'city_id', 'c-1')).toBe(
-      '/admin/content/venues?city_id=c-1',
-    );
-  });
-
-  it('returns null for an unknown type or an empty value', () => {
-    expect(cmsFilteredListPath('nope', 'city_id', 'c-1')).toBeNull();
-    expect(cmsFilteredListPath('venues', 'city_id', '')).toBeNull();
   });
 });

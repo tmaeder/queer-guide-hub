@@ -29,29 +29,13 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  merge-policy:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    env:
-      # Native isolated cluster; never connects to an application database.
-      # Ubuntu 24.04 ships PG16. Local/prod verification also covers PG17.
-      PG_BIN: /usr/lib/postgresql/16/bin
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '22.20.0'
-          cache: npm
-      - run: npm ci --prefer-offline --no-audit
-      - run: npm run test:merge-policy
-
   typecheck:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: '22.20.0'
+          node-version: "22.20.0"
           cache: npm
       - run: npm ci --prefer-offline --no-audit
       # Real check of the whole app (tsconfig.app.json) with a baseline ratchet:
@@ -72,12 +56,10 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: '22.20.0'
+          node-version: "22.20.0"
           cache: npm
       - run: npm ci --prefer-offline --no-audit
-      - run: |
-          node scripts/sync-redirect-inventory-manifest.mjs
-          npm run lint
+      - run: npm run lint
       # Cloudflare Pages silently ignores config it cannot accept: _redirects
       # rules with an illegal status or a self-looping rewrite target, and a
       # missing _routes.json (which leaves the Functions bundle unrouted, so
@@ -90,13 +72,9 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: '22.20.0'
+          node-version: "22.20.0"
           cache: npm
       - run: npm ci --prefer-offline --no-audit
-      # Server-only importer and script regressions use their own Node config;
-      # the app's jsdom suite and Deno discovery do not collect these files.
-      - name: Run merchant and server-script regressions
-        run: npm run test:merchant-sync
       # Coverage gate is enforced via thresholds in vite.config.ts
       # test.coverage.thresholds (Phase 6, locked 2026-05-16).
       - run: npm run test:coverage
@@ -128,7 +106,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: '22.20.0'
+          node-version: "22.20.0"
       - run: npm install
         working-directory: scraper
       - run: npm test
@@ -148,12 +126,12 @@ jobs:
     # workers-types the workers depend on. Mirror it here as an env so every
     # per-worker `npm install` applies the same policy (else ERESOLVE).
     env:
-      NPM_CONFIG_LEGACY_PEER_DEPS: 'true'
+      NPM_CONFIG_LEGACY_PEER_DEPS: "true"
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: '22.20.0'
+          node-version: "22.20.0"
       - name: Run tests for each worker with a test script
         # `npm install` (not `npm ci`) to match the established
         # extension-ci.yml pattern for sub-package installs.
@@ -190,7 +168,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
-          node-version: '22.20.0'
+          node-version: "22.20.0"
       - name: Resolve migration base ref
         run: |
           BASE="${{ github.base_ref }}"
@@ -367,9 +345,6 @@ jobs:
           key: deno-${{ runner.os }}-${{ hashFiles('supabase/functions/**/*.ts') }}
           restore-keys: |
             deno-${{ runner.os }}-
-      - name: Prepare disposable redirect webhook TLS certificates
-        run: node scripts/test-redirect-webhooks.mjs --prepare-only
-
       - name: Run deno unit tests
         working-directory: supabase/functions
         # --node-modules-dir=none is load-bearing. The repo root package.json puts

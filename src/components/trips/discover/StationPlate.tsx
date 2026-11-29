@@ -132,14 +132,14 @@ export function StationPlate({
                 city: station.name,
               })}
               className={cn(
-                'relative z-10 -mt-1 inline-flex h-8 w-8 min-h-11 min-w-11 shrink-0 items-center justify-center',
+                'relative z-10 -mt-1 inline-flex h-8 w-8 shrink-0 items-center justify-center',
                 'border border-border-hairline transition-colors duration-fast',
                 'hover:bg-foreground hover:text-background',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                 'focus-visible:ring-offset-2 focus-visible:ring-offset-background',
               )}
             >
-              <TransitIcon name="tune" size={22} />
+              <TransitIcon name="tune" size={14} />
             </button>
           )}
         </div>
@@ -163,7 +163,7 @@ export function StationPlate({
 
         {badge && (
           <p className="mt-1 flex items-center gap-1 text-xs2 text-muted-foreground">
-            <TransitIcon name={badge.level === 'protected' ? 'info-point' : 'alerts'} size={20} />
+            <TransitIcon name={badge.level === 'protected' ? 'info-point' : 'alerts'} size={12} />
             <span>{badge.label}</span>
           </p>
         )}

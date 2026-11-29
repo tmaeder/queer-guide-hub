@@ -1,4 +1,3 @@
-import { useMarketplaceTaxonomy } from '@/hooks/useMarketplaceTaxonomy';
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 // TransitIcon only in this band, never lucide alongside it — "never mix the
@@ -7,7 +6,7 @@ import { useSearchParams } from 'react-router';
 // icons and the reason no icon gap had to be filled.
 import { TransitIcon } from '@/components/transit/TransitIcon';
 import { FilterChip } from '@/components/transit/FilterChip';
-import { PickerRow } from '@/components/transit/PickerRow';
+import { StationRing } from '@/components/transit/StationRing';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -64,6 +63,35 @@ interface MarketplaceControlBarProps {
 // did not forward refs or rest props, so `<PopoverTrigger asChild>` could not
 // use it; FilterChip now does both.
 
+/** One row of a popover list — shared by the department and price pickers. */
+function PickerRow({
+  selected,
+  onClick,
+  children,
+}: {
+  selected: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      className="group flex w-full items-center justify-between gap-2 px-2 py-1.5 text-left text-sm hover:bg-foreground hover:text-background"
+      onClick={onClick}
+    >
+      {children}
+      {/* The row fills ink on hover, so a `done` ring (which is also ink) would
+          vanish into it — it flips to paper for the hovered row. */}
+      {selected && (
+        <StationRing
+          state="done"
+          className="border shrink-0 group-hover:border-background group-hover:bg-background"
+        />
+      )}
+    </button>
+  );
+}
+
 /**
  * The single sticky control row for /marketplace: dominant search field,
  * the four highest-value facets as one-tap chips, and the long-tail
@@ -82,8 +110,6 @@ export function MarketplaceControlBar({
   resultCount,
   onClearAll,
 }: MarketplaceControlBarProps) {
-  useMarketplaceTaxonomy();
-
   const [sheetOpen, setSheetOpen] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -205,10 +231,6 @@ export function MarketplaceControlBar({
     filters.department,
     filters.subcategoryGroup,
     includeAdult,
-    // This surface DOES expose the in-stock toggle (MarketplaceFilterSheet
-    // writes `availability`), so the facets must follow it rather than take
-    // the default — the same spelling useMarketplace gives the browse RPC.
-    filters.availability !== 'any',
   );
   const facetChips = tagFacetData
     .filter((f) => f.kind === 'occasion' || f.kind === 'vibe')
@@ -255,7 +277,7 @@ export function MarketplaceControlBar({
         <div className="relative flex-1">
           <TransitIcon
             name="search"
-            size={22}
+            size={18}
             className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground"
           />
           <Input
@@ -292,7 +314,7 @@ export function MarketplaceControlBar({
           onClick={() => setSheetOpen(true)}
           aria-label="All filters"
         >
-          <TransitIcon name="filter" size={22} />
+          <TransitIcon name="filter" size={18} />
           <span className="hidden sm:inline">All filters</span>
           {activeCount > 0 && (
             <span className="ml-1 inline-flex h-5 min-w-5 items-center justify-center bg-foreground px-1.5 text-2xs font-bold text-background">

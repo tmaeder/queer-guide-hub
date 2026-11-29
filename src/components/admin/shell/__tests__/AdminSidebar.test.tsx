@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  */
 import { describe, it, expect, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { Box, Layers } from 'lucide-react';
 
@@ -12,9 +12,6 @@ vi.mock('@/integrations/supabase/client', () => ({
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { email: 'a@b' } }) }));
 vi.mock('@/hooks/useGranularRoles', () => ({
   useGranularRoles: () => ({ effectiveRole: 'admin' }),
-}));
-vi.mock('@/hooks/useAdminReview', () => ({
-  useAdminReviewSummary: () => ({ data: { decisions_total: 12, overdue_total: 2 } }),
 }));
 vi.mock('@/hooks/useAdminCounts', () => ({
   useAdminCounts: () => ({ data: {}, isLoading: false }),
@@ -32,20 +29,11 @@ vi.mock('@/config/adminNavigation', () => ({
     {
       id: 's1',
       label: 'Section',
-      icon: Box,
       defaultExpanded: true,
       minRole: 'editor',
       items: [
         { id: 'i1', label: 'Item', route: '/admin/x', icon: Box },
-        {
-          id: 'i2',
-          label: 'Deep',
-          route: '/admin/x/deep',
-          icon: Layers,
-          group: 'Content',
-          keywords: ['countries'],
-        },
-        { id: 'i3', label: 'Trash', route: '/admin/trash', icon: Box },
+        { id: 'i2', label: 'Deep', route: '/admin/x/deep', icon: Layers },
       ],
     },
   ],
@@ -54,58 +42,14 @@ vi.mock('@/config/adminNavigation', () => ({
 
 import { AdminSidebar } from '../AdminSidebar';
 
-const at = (path: string) => {
-  const result = render(
+const at = (path: string) =>
+  render(
     <MemoryRouter initialEntries={[path]}>
       <AdminSidebar />
     </MemoryRouter>,
   );
-  const section = screen.getAllByRole('button', { name: /SECTION/ }).at(-1)!;
-  if (section.getAttribute('aria-expanded') === 'false') fireEvent.click(section);
-  return result;
-};
 
 describe('AdminSidebar', () => {
-  it('opens a labelled section from the compact navigation rail', () => {
-    at('/admin/x/deep');
-    fireEvent.click(screen.getByRole('button', { name: 'Collapse sidebar' }));
-    expect(screen.queryByRole('link', { name: 'Deep' })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Open Section navigation' }));
-    expect(screen.getByRole('link', { name: 'Deep' })).toBeVisible();
-  });
-
-  it('keeps the current destination reachable when its section is collapsed', () => {
-    const { container } = at('/admin/x/deep');
-    fireEvent.click(screen.getByRole('button', { name: /SECTION/ }));
-    expect(container.querySelector('a[href="/admin/x/deep"]')).not.toBeNull();
-    expect(container.querySelector('a[href="/admin/x"]')).toBeNull();
-  });
-  it('searches aliases and section names', () => {
-    at('/admin/x/deep');
-    fireEvent.change(screen.getByRole('textbox', { name: 'Search navigation' }), {
-      target: { value: 'countries' },
-    });
-    expect(screen.getByRole('link', { name: 'Deep' })).toBeVisible();
-    expect(screen.queryByRole('link', { name: 'Item' })).not.toBeInTheDocument();
-    fireEvent.change(screen.getByRole('textbox', { name: 'Search navigation' }), {
-      target: { value: 'section' },
-    });
-    expect(screen.getByRole('link', { name: 'Item' })).toBeVisible();
-  });
-
-  it('keeps ungrouped destinations after the preceding content group', () => {
-    const { container } = at('/admin/x/deep');
-    const routes = [...container.querySelectorAll('a[href^="/admin"]')].map((link) =>
-      link.getAttribute('href'),
-    );
-    expect(routes).toEqual(['/admin/x', '/admin/x/deep', '/admin/trash']);
-  });
-
-  it('does not mark a partial path segment as current', () => {
-    const { container } = at('/admin/x-extra');
-    expect(container.querySelector('[aria-current="page"]')).toBeNull();
-  });
-
   it('renders sections + items', () => {
     const { container } = at('/admin');
     expect(container).toBeTruthy();

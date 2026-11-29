@@ -1,5 +1,5 @@
-import { Loading } from '@/components/ui/loading';
-import { LoadingRegion } from '@/components/ui/loading-region';
+import React from 'react';
+import { TrackLoader } from '@/components/transit/TrackLoader';
 
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -13,11 +13,11 @@ interface OptimizedLoaderProps {
 export const OptimizedLoader = ({
   type = 'card',
   count = 1,
-  showTitle = true,
+  showTitle = true
 }: OptimizedLoaderProps) => {
   if (type === 'profile') {
     return (
-      <LoadingRegion className="w-full p-6 flex flex-col gap-6">
+      <div className="w-full p-6 flex flex-col gap-6">
         {showTitle && (
           <div className="flex flex-col gap-2">
             <Skeleton />
@@ -54,13 +54,13 @@ export const OptimizedLoader = ({
             </Card>
           ))}
         </div>
-      </LoadingRegion>
+      </div>
     );
   }
 
   if (type === 'dashboard') {
     return (
-      <LoadingRegion className="flex flex-col gap-6">
+      <div className="flex flex-col gap-6">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {Array.from({ length: 3 }).map((_, i) => (
             <Card key={i}>
@@ -94,13 +94,13 @@ export const OptimizedLoader = ({
             </div>
           </CardContent>
         </Card>
-      </LoadingRegion>
+      </div>
     );
   }
 
   if (type === 'list') {
     return (
-      <LoadingRegion className="flex flex-col gap-4">
+      <div className="flex flex-col gap-4">
         {Array.from({ length: count }).map((_, i) => (
           <div key={i} className="flex items-center gap-4 p-4">
             <Skeleton />
@@ -111,21 +111,24 @@ export const OptimizedLoader = ({
             <Skeleton />
           </div>
         ))}
-      </LoadingRegion>
+      </div>
     );
   }
 
   if (type === 'full') {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loading size="lg" />
+        <div className="text-center flex flex-col gap-4 items-center">
+          <TrackLoader size={48} label="Loading" />
+          <p className="text-sm text-muted-foreground">Loading your data...</p>
+        </div>
       </div>
     );
   }
 
   // Default card type
   return (
-    <LoadingRegion className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       {Array.from({ length: count }).map((_, i) => (
         <Card key={i}>
           <CardHeader>
@@ -141,6 +144,6 @@ export const OptimizedLoader = ({
           </CardContent>
         </Card>
       ))}
-    </LoadingRegion>
+    </div>
   );
 };

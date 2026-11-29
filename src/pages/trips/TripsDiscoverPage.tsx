@@ -28,7 +28,6 @@ import {
   type VibeId,
 } from '@/lib/lines/generateLine';
 import { seasonWindows, type SeasonId } from '@/lib/lines/seasons';
-import { useOptionalActiveTrip } from '@/hooks/useActiveTrip';
 
 /**
  * /trips/discover — the line generator.
@@ -63,7 +62,6 @@ export default function TripsDiscoverPage() {
   const { toast } = useToast();
   const navigate = useLocalizedNavigate();
   const { createTrip, addPlacesBulk } = useTripMutations();
-  const activeTripContext = useOptionalActiveTrip();
 
   useMeta({
     title: t('trips.discover.meta.title', 'Build a route | Queer Guide'),
@@ -221,7 +219,6 @@ export default function TripsDiscoverPage() {
           arrive_mode: null,
         })),
       });
-      activeTripContext?.setActiveTripId(trip.id);
       navigate(`/trips/${trip.id}`);
     } catch (err) {
       toast({
@@ -243,7 +240,6 @@ export default function TripsDiscoverPage() {
     now,
     createTrip,
     addPlacesBulk,
-    activeTripContext,
     t,
     toast,
   ]);
@@ -297,7 +293,6 @@ export default function TripsDiscoverPage() {
               <div className="flex items-center gap-4 py-8">
                 {loaderVisible && (
                   <TrackLoader
-                    delayMs={0}
                     size={22}
                     track="pink"
                     label={t('trips.discover.loading.pool', 'Loading the station list')}
@@ -354,9 +349,9 @@ export default function TripsDiscoverPage() {
                 // static aria-controls would point at nothing (axe
                 // aria-valid-attr-value, critical). Reroll still works there.
                 aria-controls={drawable ? 'route-stations' : undefined}
-                className="inline-flex h-10 min-h-11 items-center gap-2 px-4 text-15 font-bold transition-colors duration-fast hover:bg-foreground hover:text-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                className="inline-flex h-10 items-center gap-2 px-4 text-15 font-bold transition-colors duration-fast hover:bg-foreground hover:text-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
-                <TransitIcon name="route" size={22} />
+                <TransitIcon name="route" size={18} />
                 {t('trips.discover.route.reroll', 'Draw another')}
               </button>
             )}
@@ -493,7 +488,7 @@ export default function TripsDiscoverPage() {
 
       {/* 4 — CTA */}
       {drawable && (
-        <section className="overflow-hidden rounded-container border-b border-border-hairline bg-foreground text-background">
+        <section className="border-b border-border-hairline bg-foreground text-background">
           <PageContainer flush className="py-8 md:py-12">
             <h2 className="font-display text-headline md:text-display">
               {t('trips.discover.cta.heading', 'Ride this line.')}
@@ -520,7 +515,7 @@ export default function TripsDiscoverPage() {
                 // variant carries `bg-background`, so paper fill plus the paper
                 // text this override sets rendered a white box with white text —
                 // measured 1:1 contrast, completely invisible.
-                className="bg-background/15 text-background hover:bg-background hover:text-foreground"
+                className="border border-background bg-transparent text-background hover:bg-background hover:text-foreground"
                 onClick={bump}
               >
                 {t('trips.discover.cta.secondary', 'Draw another')}

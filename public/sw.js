@@ -22,11 +22,8 @@
 // and a cache-busting query reaches the correct build (proven: bare /venues
 // served the dead chunk while /venues?cb=… served the current one). So when we
 // detect the stale-chunk condition we re-navigate the client once.
-// v15: activate upgrades immediately. Requiring a toast click left existing
-// clients on an old React Router indefinitely, so newly shipped routes could
-// render the old app's 404 even while the origin already served the new page.
-const STATIC_CACHE = 'static-v15';
-const DYNAMIC_CACHE = 'dynamic-v15';
+const STATIC_CACHE = 'static-v14';
+const DYNAMIC_CACHE = 'dynamic-v14';
 const DYNAMIC_CACHE_LIMIT = 50;
 
 // Clients we have already re-navigated. Loop safety is layered: this Set, the
@@ -112,23 +109,6 @@ const CACHE_STRATEGIES = {
   images: /\.(png|jpg|jpeg|webp|avif|gif|svg)$/
 };
 
-// Shared reports and authenticated APIs must never survive in an offline cache.
-function isPrivateRedirectPath(pathname) {
-  return pathname.startsWith('/api/redirects/') ||
-    pathname.startsWith('/share/redirect-report/');
-}
-
-async function purgePrivateRedirectCaches() {
-  for (const name of [STATIC_CACHE, DYNAMIC_CACHE]) {
-    const cache = await caches.open(name);
-    const keys = await cache.keys();
-    await Promise.all(keys.filter(key => {
-      const url = new URL(key.url);
-      return url.origin === location.origin && isPrivateRedirectPath(url.pathname);
-    }).map(key => cache.delete(key)));
-  }
-}
-
 // Enable navigation preload if supported
 async function enableNavigationPreload() {
   if (self.registration.navigationPreload) {
@@ -151,7 +131,7 @@ self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(STATIC_CACHE)
       .then(cache => cache.addAll(PRECACHE_ASSETS))
-      .then(() => self.skipWaiting())
+    // Do NOT call skipWaiting() — let the app control activation via message
   );
 });
 
@@ -172,8 +152,6 @@ self.addEventListener('activate', event => {
             .map(name => caches.delete(name))
         )
       ),
-      // Remove entries stored by earlier workers before the network-only rule.
-      purgePrivateRedirectCaches(),
       // Enable navigation preload
       enableNavigationPreload(),
       // Take control of all clients
@@ -203,9 +181,6 @@ self.addEventListener('fetch', event => {
     }
     return;
   }
-
-  // Let the browser honor no-store and live authorization/revocation checks.
-  if (isPrivateRedirectPath(url.pathname)) return;
 
   // Navigation requests (HTML pages) — Network First with offline fallback
   if (request.mode === 'navigate') {

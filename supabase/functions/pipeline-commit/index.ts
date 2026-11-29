@@ -3,8 +3,6 @@ import { logPipelineError } from '../_shared/pipeline-error-log.ts'
 import { reportApiError } from '../_shared/report-api-error.ts'
 import { rpcWithBreaker } from '../_shared/circuit-breaker.ts'
 import { buildRecord } from './build-record.ts'
-import { mergeSocialLinks } from './social-merge.ts'
-import { combineStagingSources, type CombinationRpcClient } from './combine-sources.ts'
 import {
   commitConfigForTable,
   socialColumnForTable,
@@ -29,8 +27,7 @@ type SimpleCommitRow = { staging_id: string; action: string } & Record<string, s
  * rows (the batch RPCs don't write the social column). Only touches rows that
  * actually carry social links — usually a handful — so the per-row search
  * trigger fires a bounded number of times, never a storm. Merges with any
- * existing value (existing non-empty links win per key, see social-merge.ts)
- * so re-ingests neither drop nor overwrite previously known links.
+ * existing value so re-ingests don't drop previously known links.
  */
 async function persistSocialLinks(
   supabase: ReturnType<typeof getServiceClient>,
@@ -40,11 +37,10 @@ async function persistSocialLinks(
 ): Promise<void> {
   const col = socialColumnForTable(target)
   if (!col || !rows.length) return
-  const { data: sRows, error: stagingError } = await supabase
+  const { data: sRows } = await supabase
     .from('ingestion_staging')
     .select('id, normalized_data')
     .in('id', rows.map((r) => r.staging_id))
-  if (stagingError) throw new Error(`social source read: ${stagingError.message}`)
   const byId = new Map<string, Record<string, unknown>>()
   for (const s of sRows ?? []) byId.set(s.id, (s.normalized_data ?? {}) as Record<string, unknown>)
   for (const r of rows) {
@@ -53,13 +49,11 @@ async function persistSocialLinks(
     if (!links || Object.keys(links).length === 0) continue
     const entityId = r[idColumn]
     if (!entityId) continue
-    const { data: cur, error: currentError } = await supabase.from(target).select(col).eq('id', entityId).maybeSingle()
-    if (currentError) throw new Error(`social entity read: ${currentError.message}`)
-    const existing = ((cur as unknown as Record<string, unknown> | null)?.[col] as Record<string, unknown>) ?? {}
-    const merged = mergeSocialLinks(existing, links)
-    if (!merged) continue // no change
-    const { error: updateError } = await supabase.from(target).update({ [col]: merged }).eq('id', entityId)
-    if (updateError) throw new Error(`social persist: ${updateError.message}`)
+    const { data: cur } = await supabase.from(target).select(col).eq('id', entityId).maybeSingle()
+    const existing = (cur?.[col as keyof typeof cur] as Record<string, unknown>) ?? {}
+    const merged = { ...existing, ...links }
+    if (Object.keys(merged).length === Object.keys(existing).length) continue // no change
+    await supabase.from(target).update({ [col]: merged }).eq('id', entityId)
   }
 }
 
@@ -122,10 +116,6 @@ Deno.serve(async (req) => {
     if (!resolvedTarget) {
       return jsonResponse({ success: true, items: 0, message: 'nothing to commit' }, 200, req)
     }
-
-    // Combine corroborating sources for already-matched records before any
-    // commit path. Conflicts gate every contributing row in one transaction.
-    if (!dryRun) await combineStagingSources(supabase as unknown as CombinationRpcClient, resolvedTarget, pipelineRunId, batchSize)
 
     // Registry commit config for the resolved target table (exact-table match —
     // unknown tables fall through to the legacy path below, unchanged).
@@ -273,11 +263,9 @@ Deno.serve(async (req) => {
     // and to the pipeline run when one is given.
     let query = supabase
       .from('ingestion_staging')
-      .select('id, normalized_data, enriched_data, target_table, entity_type, source_type, raw_data, target_record_id, idempotency_key, source_name, dedup_match_id')
-      .in('disposition', ['pending', 'approved'])
-      .in('dedup_status', ['unique', 'pending', 'duplicate', 'merge_candidate'])
-      .eq('ai_validation_status', 'approved')
-      .or('review_status.is.null,review_status.in.(auto,approved)')
+      .select('id, normalized_data, enriched_data, target_table, entity_type, source_type, raw_data, target_record_id, idempotency_key, source_name')
+      .in('disposition', ['pending'])
+      .in('dedup_status', ['unique', 'pending'])
       .eq('target_table', resolvedTarget)
       .order('created_at', { ascending: true })
       .limit(batchSize)
@@ -328,16 +316,6 @@ Deno.serve(async (req) => {
             skipped++
             continue
           }
-        }
-
-        if (item.dedup_match_id) {
-          if (dryRun) { committed++; continue }
-          const rpc = supabase as unknown as { rpc(name: string, args: Record<string, unknown>): Promise<{ data: unknown; error: { message: string } | null }> }
-          const result = await rpc.rpc('commit_matched_source_gaps', { p_staging_id: item.id })
-          if (result.error) throw new Error(`matched gap commit: ${result.error.message}`)
-          if ((result.data as { action?: string })?.action === 'skipped') skipped++
-          else committed++
-          continue
         }
 
         const normalized = (item.normalized_data ?? {}) as Record<string, unknown>

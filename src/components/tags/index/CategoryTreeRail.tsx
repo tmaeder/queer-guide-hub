@@ -32,8 +32,6 @@ interface CategoryTreeRailProps {
   activeSlug: string | null;
   /** Serialized non-category params, already prefixed with `?` when non-empty. */
   paramsSuffix: string;
-  /** Counts of readable entries under the current kind and safe-mode settings. */
-  counts?: Record<string, number>;
   orientation?: 'vertical' | 'horizontal';
   className?: string;
 }
@@ -49,7 +47,6 @@ export function CategoryTreeRail({
   tree,
   activeSlug,
   paramsSuffix,
-  counts,
   orientation = 'vertical',
   className,
 }: CategoryTreeRailProps) {
@@ -94,30 +91,12 @@ export function CategoryTreeRail({
                   isActive ? CHIP_ON : CHIP_OFF,
                 )}
               >
-                <TransitIcon name={line?.icon ?? DEFAULT_CATEGORY_ICON} size={18} />
+                <TransitIcon name={line?.icon ?? DEFAULT_CATEGORY_ICON} size={14} />
                 {getCategoryShortName(p.name)}
               </LocalizedLink>
             );
           })}
         </div>
-        {activeParent && activeParent.children?.length > 0 && (
-          <div className="flex items-center gap-2 overflow-x-auto px-4 pb-4 sm:px-6 md:px-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {activeParent.children.map((child) => (
-              <LocalizedLink
-                key={child.id}
-                to={href(child.slug)}
-                aria-current={child.slug === activeSlug ? 'page' : undefined}
-                className={cn(
-                  CHIP,
-                  'whitespace-nowrap no-underline',
-                  child.slug === activeSlug ? CHIP_ON : CHIP_OFF,
-                )}
-              >
-                {getCategoryShortName(child.name)}
-              </LocalizedLink>
-            ))}
-          </div>
-        )}
       </nav>
     );
   }
@@ -136,7 +115,7 @@ export function CategoryTreeRail({
           <LocalizedLink
             to={href(null)}
             aria-current={!activeSlug ? 'page' : undefined}
-            className="group flex min-h-11 items-center gap-2 rounded-element no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="group flex items-start gap-2 no-underline"
           >
             <span className="flex w-4 shrink-0 justify-center pt-1.5">
               <StationRing
@@ -146,7 +125,7 @@ export function CategoryTreeRail({
             </span>
             <span
               className={cn(
-                'min-w-0 flex-1 rounded-element px-2 py-1 text-left text-13 leading-snug transition-colors',
+                'min-w-0 flex-1 px-2 py-1 text-left text-13 leading-snug transition-colors',
                 !activeSlug
                   ? 'bg-foreground font-bold text-background'
                   : 'text-muted-foreground group-hover:bg-surface-container group-hover:text-foreground',
@@ -164,11 +143,11 @@ export function CategoryTreeRail({
           const onLine = isActive || activeParent?.slug === p.slug;
           return (
             <li key={p.id}>
-              <div className="flex items-center gap-2">
+              <div className="flex items-start gap-2">
                 <LocalizedLink
                   to={href(p.slug)}
                   aria-current={isActive ? 'page' : undefined}
-                  className="group flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-element no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  className="group flex min-w-0 flex-1 items-start gap-2 no-underline"
                 >
                   <span className="flex w-4 shrink-0 justify-center pt-1.5">
                     <StationRing
@@ -178,7 +157,7 @@ export function CategoryTreeRail({
                   </span>
                   <span
                     className={cn(
-                      'flex min-w-0 flex-1 items-center gap-2 rounded-element px-2 py-1 text-left text-13 leading-snug transition-colors',
+                      'flex min-w-0 flex-1 items-center gap-2 px-2 py-1 text-left text-13 leading-snug transition-colors',
                       isActive
                         ? 'bg-foreground font-bold text-background'
                         : 'text-muted-foreground group-hover:bg-surface-container group-hover:text-foreground',
@@ -186,7 +165,7 @@ export function CategoryTreeRail({
                   >
                     <TransitIcon
                       name={line?.icon ?? DEFAULT_CATEGORY_ICON}
-                      size={20}
+                      size={16}
                       className="shrink-0"
                     />
                     <span className="min-w-0 flex-1 truncate">{getCategoryShortName(p.name)}</span>
@@ -196,7 +175,7 @@ export function CategoryTreeRail({
                         isActive ? 'text-background/70' : 'text-muted-foreground',
                       )}
                     >
-                      {counts?.[p.name] ?? (p.total_tag_count || p.tag_count)}
+                      {p.total_tag_count || p.tag_count}
                     </span>
                   </span>
                 </LocalizedLink>
@@ -214,7 +193,7 @@ export function CategoryTreeRail({
                             line: getCategoryShortName(p.name),
                           })
                     }
-                    className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-element text-title font-medium transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    className="mt-0.5 shrink-0 px-1.5 py-0.5 text-2xs font-bold leading-none transition-colors hover:bg-foreground hover:text-background"
                   >
                     {isOpen ? '–' : '+'}
                   </button>
@@ -245,7 +224,7 @@ export function CategoryTreeRail({
                           </span>
                           <span
                             className={cn(
-                              'ml-4 flex min-w-0 flex-1 items-center gap-2 rounded-element px-2 py-1 text-left text-2xs leading-snug transition-colors',
+                              'ml-4 flex min-w-0 flex-1 items-center gap-2 px-2 py-1 text-left text-2xs leading-snug transition-colors',
                               childActive
                                 ? 'bg-foreground font-bold text-background'
                                 : 'text-muted-foreground group-hover:bg-surface-container group-hover:text-foreground',
@@ -260,7 +239,7 @@ export function CategoryTreeRail({
                                 childActive ? 'text-background/70' : 'text-muted-foreground',
                               )}
                             >
-                              {counts?.[child.name] ?? child.tag_count}
+                              {child.tag_count}
                             </span>
                           </span>
                         </LocalizedLink>

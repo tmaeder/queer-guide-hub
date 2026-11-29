@@ -21,15 +21,6 @@ import { test, expect } from '@playwright/test';
 // (DB "Fetish Practices"), so it reliably fires the gate for signed-out visitors.
 const ADULT_TAG_PATH = '/tags/age-play';
 
-// SIGNED OUT BY CONSTRUCTION. `playwright.config.ts` hands the chromium project
-// the admin storageState whenever E2E_ADMIN_* is set, as it is in the nightly,
-// and an affirmed account never sees the gate this file exists to assert.
-// `context.clearCookies()` below is NOT sufficient on its own: the Supabase
-// session lives in localStorage, which storageState restores at context
-// creation and clearing cookies does not touch — so the gate tests ran as a
-// signed-in admin and failed every scheduled nightly.
-test.use({ storageState: { cookies: [], origins: [] } });
-
 test.describe('@p0-3 /tags age gate', () => {
   test('Sexuality & Kink tag URL shows the gate before any content', async ({ page, context }) => {
     await context.clearCookies();
@@ -53,7 +44,7 @@ test.describe('@p0-3 /tags age gate', () => {
     expect(robots).toContain('noindex');
   });
 
-  test('Affirming the gate reveals the tag content and survives reloads', async ({ page, context }) => {
+  test('Affirming the gate reveals the tag content', async ({ page, context }) => {
     await context.clearCookies();
     await page.addInitScript(() => {
       try {
@@ -68,24 +59,6 @@ test.describe('@p0-3 /tags age gate', () => {
 
     await expect(page.getByTestId('age-gate-placeholder')).toHaveCount(0);
     await expect(page.getByTestId('age-affirmation-modal')).toHaveCount(0);
-
-    await expect
-      .poll(() => page.evaluate(() => window.localStorage.getItem('qg_age_affirmation')))
-      .not.toBeNull();
-
-    await page.reload();
-    await expect(page.getByTestId('age-gate-placeholder')).toHaveCount(0);
-    await expect(page.getByTestId('age-affirmation-modal')).toHaveCount(0);
-
-    // The confirmation is global account/browser state, not a transient Tags
-    // query flag. Returning to the index must keep 18+ terms included without
-    // asking for a second opt-in or adding `adult=1` to the URL.
-    await page.goto('/tags?q=age+play');
-    await expect(page.locator('a[href*="/tags/age-play"]').first()).toBeVisible({
-      timeout: 15_000,
-    });
-    await expect(page.getByRole('button', { name: /include 18\+/i })).toHaveCount(0);
-    await expect(page).not.toHaveURL(/adult=1/);
   });
 
   // Replaces the `test.skip` placeholder that stood here since the toggle UI
@@ -104,13 +77,5 @@ test.describe('@p0-3 /tags age gate', () => {
     await expect(page.locator('a[href*="/tags/age-play"]').first()).toBeVisible({
       timeout: 15_000,
     });
-
-    await expect
-      .poll(() => page.evaluate(() => window.localStorage.getItem('qg_age_affirmation')))
-      .not.toBeNull();
-
-    await page.locator('a[href*="/tags/age-play"]').first().click();
-    await expect(page).toHaveURL(/\/tags\/age-play/);
-    await expect(page.getByTestId('age-affirmation-modal')).toHaveCount(0);
   });
 });

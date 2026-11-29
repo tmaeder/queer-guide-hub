@@ -1,7 +1,3 @@
-import {
-  normalizeStructured,
-  isRichTextDocument,
-} from '@/components/cms/fields/structured/structuredValue';
 import { useEffect, useRef, useState } from 'react';
 import { RichTextEditor } from '@/components/cms/editor/RichTextEditor';
 import { EditorActions } from './EditorActions';
@@ -15,12 +11,10 @@ export function RichTextInlineEditor({
   onCancel,
   saving,
 }: EditorProps) {
-  const normalized = normalizeStructured(initialValue);
-  const initialHtml = typeof normalized === 'string' ? normalized : '';
-  const documentRef = useRef(normalized);
-  const htmlRef = useRef<string>(typeof initialValue === 'string' ? initialValue : initialHtml);
+  const initialHtml = typeof initialValue === 'string' ? initialValue : '';
+  const htmlRef = useRef<string>(initialHtml);
   // Pass HTML through `value`: Tiptap accepts an HTML string as `content`.
-  const [seed] = useState(() => (isRichTextDocument(normalized) ? normalized : initialHtml));
+  const [seed] = useState<string>(initialHtml);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -33,9 +27,8 @@ export function RichTextInlineEditor({
   return (
     <div className="block">
       <RichTextEditor
-        value={seed}
-        onChange={(json, html) => {
-          documentRef.current = json;
+        value={seed as unknown as Record<string, unknown>}
+        onChange={(_json, html) => {
           htmlRef.current = html;
         }}
         placeholder={field.placeholder ?? `Edit ${field.label}…`}
@@ -44,13 +37,7 @@ export function RichTextInlineEditor({
       <div className="flex items-center justify-between mt-2">
         <span className="text-xs text-muted-foreground">Esc to cancel</span>
         <EditorActions
-          onConfirm={() =>
-            onSave(
-              field.type === 'json' && isRichTextDocument(normalized)
-                ? documentRef.current
-                : htmlRef.current,
-            )
-          }
+          onConfirm={() => onSave(htmlRef.current)}
           onCancel={onCancel}
           saving={saving}
         />

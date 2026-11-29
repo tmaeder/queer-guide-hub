@@ -48,112 +48,47 @@ function publishesDefinedTerm(html: string): boolean {
   return html.includes('DefinedTerm');
 }
 
-/**
- * THE COHORT IS A MOVING SET, AND PINNING FOUR OF IT HAS NOW FAILED TWICE.
- *
- * Round one: `footjob` was removed on 2026-09-04 because 20270107114500
- * published it, and `bagpiping` took its place. Round two: measured on prod
- * 2026-10-16, ALL FOUR of `bagpiping`/`anal-whore`/`gag-slut`/`spit-slut` are
- * now `verification_status='reviewed'` and therefore readable — they serve their
- * own `DefinedTerm` page, so every case failed every scheduled nightly. The
- * header above already predicted this and said to check the flag first; the flag
- * says *published*, so this is a sample that rotted and not a regression.
- *
- * The cohort itself collapsed: **101 rows when this spec was written, 8 now.**
- * A fifth hand-picked sample would rot the same way and faster, because four of
- * the eight are `auto`/`unverified` rows that the glossary passes keep reviewing.
- *
- * So the list is the WHOLE live cohort rather than a sample of it, and each case
- * asserts the invariant for whichever state the row is in. That invariant is the
- * one thing that must never be true again — a gated term answering 404, which is
- * what 101 rows did to signed-out visitors before this file existed — and it is
- * asserted for a published row too, because a 404 is wrong in both states.
- * Membership is not the invariant, so a review no longer breaks the suite.
- *
- * Re-select with:
- *   select slug from unified_tags
- *    where status='active' and is_sensitive
- *      and coalesce(verification_status,'') not in ('reviewed','locked')
- *    order by slug;
- *
- * Measured 2026-10-16, all eight: HTTP 200, `noindex,nofollow`, no DefinedTerm,
- * title "Sign in to view". The four published ones: 200, `noindex,nofollow`,
- * DefinedTerm present, own title — so publishing a sensitive row made it
- * readable on the site WITHOUT making it indexable, which is why `noindex` is
- * asserted unconditionally below and the shape check is what branches.
- */
-const CANDIDATES = [
-  'antiretroviral',
-  'credibility-assessment',
-  'intersex-genital-mutilation',
-  'labia',
-  'puberty',
-  'rainbow-kiss',
-  'sex-worker',
-  'sexual-arousal',
-];
-
-/** Is this the gated document rather than the term's own page? */
-function isGatedDocument(html: string): boolean {
-  return /sign in to view/i.test(titleOf(html));
-}
+// Four of the cohort, spread across both creating migrations.
+//
+// `footjob` was here and was REMOVED on 2026-09-04, not because the assertion
+// was wrong but because it stopped being true: 20270107114500 published it
+// (verification_status='reviewed' + seo_indexable), so it is no longer gated and
+// this spec failed on it. `bagpiping` replaces it — same creating migration
+// (20261211100000) and the same Practices & Play category, so the sample keeps
+// its shape.
+//
+// The cohort is a MOVING SET. It was 101 when this spec was written and is 100
+// now, and any of these four can be published the same way. When one starts
+// failing here, check `verification_status` before "fixing" the assertion: a
+// deliberate publish and a regression look identical from the HTTP response, and
+// only the flag tells them apart. The invariant this spec defends is "a gated
+// term answers sign-in rather than 404" — not the membership of the list.
+const GATED = ['bagpiping', 'anal-whore', 'gag-slut', 'spit-slut'];
 
 test.describe('@safety gated glossary terms', () => {
-  for (const slug of CANDIDATES) {
-    test(`/tags/${slug} answers a gate or its own page, never a 404`, async ({ request }) => {
+  for (const slug of GATED) {
+    test(`/tags/${slug} answers a sign-in gate, not a 404`, async ({ request }) => {
       const res = await request.get(`/tags/${slug}`, { headers: { 'User-Agent': BOT_UA } });
-      // THE INVARIANT, and it holds in both states. 404 here means the edge
-      // conceded the term does not exist and the SPA never mounted, so no gate
-      // can render — which is exactly what 101 rows did before this file.
+      // The status is the whole finding. 404 here means the edge conceded the
+      // term does not exist and the SPA never mounted, so no gate can render.
       expect(res.status(), `${slug} must not 404 for a signed-out visitor`).toBe(200);
 
       const html = await res.text();
-      // Withheld from the index either way — a sign-in wall is not a page to
-      // rank, and a published sensitive row is still seo_indexable=false.
-      // Measured 2026-10-16 on all twelve rows across both states.
+      // Still withheld from the index — a sign-in wall is not a page to rank,
+      // and these rows are seo_indexable=false deliberately.
       expect(robotsOf(html), `${slug} must stay noindex`).toContain('noindex');
-
-      if (isGatedDocument(html)) {
-        // Still gated. The term must not travel as content: the row is
-        // unreviewed machine-written material, and `seo_indexable=false`
-        // suppresses indexing, not the bytes we hand over.
-        expect(publishesDefinedTerm(html), `${slug} must publish no DefinedTerm`).toBe(false);
-      } else {
-        // Published since this list was taken, which is a legitimate editorial
-        // move and not a failure — but it must be a REAL page and not a husk.
-        // Without this branch a blank 200 would read as "published" and the
-        // case would pass having checked nothing.
-        expect(
-          publishesDefinedTerm(html),
-          `${slug} is neither gated nor readable — it serves a 200 with no gate and no DefinedTerm`,
-        ).toBe(true);
-      }
+      // Positive control FIRST, so the absence below is not vacuous: this is
+      // the gated document and not an empty body, an error page or a 404.
+      expect(titleOf(html), `${slug} must serve the gated document`).toMatch(/sign in to view/i);
+      // And the term itself must not travel as content. The row is unreviewed
+      // machine-written material about an explicit act; `seo_indexable=false`
+      // suppresses indexing, not the bytes we hand over.
+      expect(publishesDefinedTerm(html), `${slug} must publish no DefinedTerm`).toBe(false);
       // The slug is deliberately NOT asserted absent: it is echoed in
       // `<link rel="canonical">` and `og:url`, which is the URL the crawler
       // asked for, not a disclosure of the definition.
     });
   }
-
-  // ANTI-VACUITY CONTROL. The loop above tolerates a published row, so if the
-  // whole cohort were reviewed it would pass while asserting nothing about the
-  // gate. This fails instead, and names the query to re-select with.
-  //
-  // It re-fetches rather than sharing a tally with the loop: `fullyParallel` is
-  // true in playwright.config.ts, so tests in this file can land in different
-  // workers and cross-test state is not reliable.
-  test('at least one candidate is still gated', async ({ request }) => {
-    const gated: string[] = [];
-    for (const slug of CANDIDATES) {
-      const res = await request.get(`/tags/${slug}`, { headers: { 'User-Agent': BOT_UA } });
-      if (res.status() === 200 && isGatedDocument(await res.text())) gated.push(slug);
-    }
-    expect(
-      gated.length,
-      `every candidate has been published, so the gate is no longer under test. Re-select:\n` +
-        `  select slug from unified_tags where status='active' and is_sensitive\n` +
-        `    and coalesce(verification_status,'') not in ('reviewed','locked') order by slug;`,
-    ).toBeGreaterThan(0);
-  });
 
   // NO BROWSER-RENDERED CASE HERE, AND THAT IS A DELIBERATE OMISSION.
   //

@@ -114,12 +114,7 @@ export function PrideTimeline({
   return (
     <div className="w-full">
       {/* Month chips — quick scroll */}
-      <div
-        className="flex gap-2 overflow-x-auto pb-2 mb-2 scrollbar-thin"
-        role="region"
-        aria-label="Timeline months"
-        tabIndex={0}
-      >
+      <div className="flex gap-2 overflow-x-auto pb-2 mb-2 scrollbar-thin">
         {MONTHS.map((m, i) => {
           const count = placed.filter((p) => p.monthIndex === i).length;
           if (count === 0) {
@@ -140,7 +135,7 @@ export function PrideTimeline({
                 const el = scrollRef.current?.querySelector<HTMLDivElement>(`[data-month="${i}"]`);
                 el?.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' });
               }}
-              className="min-h-11 px-2 py-1 text-xs2 rounded-badge hover:bg-muted transition-colors"
+              className="px-2 py-1 text-xs2 rounded-badge hover:bg-muted transition-colors min-h-0"
             >
               {m} <span className="text-muted-foreground">{count}</span>
             </button>
@@ -170,7 +165,7 @@ export function PrideTimeline({
                   i % 2 === 1 && 'bg-muted/30',
                 )}
               >
-                <div className="sticky top-0 z-10 rounded-element border-b border-border-hairline bg-background px-2 py-1 text-xs2 font-medium tracking-wide text-foreground/70">
+                <div className="sticky top-0 z-10 px-2 py-1 text-xs2 font-medium tracking-wide text-foreground/70 bg-background border-b border-border-hairline">
                   {m}
                 </div>
               </div>

@@ -1,9 +1,4 @@
-import { DynamicChoiceField } from './DynamicChoiceField';
-import { RedirectDomainField } from './RedirectDomainField';
-import { OrganisationRelationshipsField } from './OrganisationRelationshipsField';
 import React from 'react';
-import { contentKind, preserveStructuredStorage } from './structured/structuredValue';
-import { OrganisationLocationsField } from './OrganisationLocationsField';
 import type { FieldConfig } from '@/types/cms';
 import { TextField } from './TextField';
 import { TextAreaField } from './TextAreaField';
@@ -37,14 +32,9 @@ export interface FieldProps {
   setFields?: (fields: Record<string, unknown>) => void;
   /** All current form values (used by fields that depend on sibling field values) */
   allValues?: Record<string, unknown>;
-  originalValues?: Record<string, unknown>;
-  onPersistedChange?: () => Promise<void>;
 }
 
 const FIELD_COMPONENTS: Record<string, React.ComponentType<FieldProps>> = {
-  redirect_domain: RedirectDomainField,
-  organisation_locations: OrganisationLocationsField,
-  organisation_relationships: OrganisationRelationshipsField,
   text: TextField,
   url: TextField,
   email: TextField,
@@ -84,8 +74,6 @@ export function FieldRenderer({
   disabled,
   setFields,
   allValues,
-  originalValues,
-  onPersistedChange,
 }: FieldRendererProps) {
   if (field.hidden) {
     return null;
@@ -98,18 +86,7 @@ export function FieldRenderer({
     return null;
   }
 
-  const adaptive = ['text', 'textarea', 'richtext', 'json'].includes(field.type);
-  const kind = adaptive ? contentKind(value) : 'text';
-  const effectiveType =
-    kind === 'structured' || kind === 'unreadable'
-      ? 'json'
-      : kind === 'richtext'
-        ? 'richtext'
-        : field.type;
-  const Component =
-    field.dynamicOptions && ['select', 'multiselect'].includes(field.type)
-      ? DynamicChoiceField
-      : FIELD_COMPONENTS[effectiveType];
+  const Component = FIELD_COMPONENTS[field.type];
 
   if (!Component) {
     return (
@@ -119,26 +96,17 @@ export function FieldRenderer({
     );
   }
 
-  const isDisabled =
-    disabled ||
-    field.readOnly ||
-    (field.immutable && !!originalValues?.id && !!originalValues[field.name]);
+  const isDisabled = disabled || field.readOnly;
 
   return (
     <Component
       field={field}
       value={value}
-      onChange={
-        kind === 'structured' && field.type !== 'json'
-          ? (next) => onChange(preserveStructuredStorage(value, next))
-          : onChange
-      }
+      onChange={onChange}
       error={error}
       disabled={isDisabled}
       setFields={setFields}
       allValues={allValues}
-      originalValues={originalValues}
-      onPersistedChange={onPersistedChange}
     />
   );
 }

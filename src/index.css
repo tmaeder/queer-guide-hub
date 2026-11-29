@@ -38,9 +38,6 @@
 @utility duration-slow {
   transition-duration: var(--motion-slow);
 }
-@utility duration-journey {
-  transition-duration: var(--motion-journey);
-}
 
 /* Force-generate the semantic 3-tier radius + text-hierarchy utilities even
    before they appear in source files — they're the public API of the design
@@ -75,38 +72,10 @@
      `duration-300` is the motion equivalent of an arbitrary text-[19px].
      Tailwind v4 has no --transition-duration-* namespace, so the matching
      utilities are declared with @utility below. */
-  --motion-instant: 140ms;
+  --motion-instant: 100ms;
   --motion-fast: 200ms;
   --motion-normal: 300ms;
   --motion-slow: 500ms;
-  --motion-journey: 620ms;
-  --motion-reveal: 700ms;
-  --motion-loader-loop: 1.4s;
-  --motion-shimmer: 1.5s;
-  --motion-marquee: 40s;
-  --motion-news-ticker: 60s;
-  --motion-route-leg-delay: 90ms;
-  --motion-route-line: 280ms;
-  --motion-route-line-delay: 100ms;
-  --motion-route-rider: 200ms;
-  --motion-route-rider-delay: 220ms;
-  --motion-route-arrival: 200ms;
-  --motion-route-arrival-delay: 380ms;
-  --motion-route-content: 240ms;
-  --motion-reveal-step: 80ms;
-  --motion-tier-overlay: 400ms;
-  --motion-tier-card-delay: 150ms;
-  --motion-tier-badge: 600ms;
-  --motion-tier-badge-delay: 350ms;
-  --motion-tier-sparkle: 1.8s;
-  --motion-tier-sparkle-delay-base: 300ms;
-  --motion-tier-sparkle-stagger: 40ms;
-  --motion-tier-complete-delay: 900ms;
-  --motion-beam-glint: 1.6s;
-  --motion-header-line-delay: 50ms;
-  --motion-header-copy-delay: 120ms;
-  --motion-station-stagger: 150ms;
-  --motion-network-draw: 1.2s;
 
   /* ── Custom font sizes ─────────────────────────────────────────── */
   --text-3xs: 0.5625rem;
@@ -200,10 +169,7 @@
      branding_validate's 150-key cap, which a full override is already
      within 5 keys of. If it is ever made operator-tunable, raise that cap
      in the same migration. */
-  /* Legacy `rounded-none` call sites may still arrive from third-party or
-     infrequently visited screens. Keep the name as a compatibility alias,
-     but never let it reintroduce a sharp product surface. */
-  --radius-none: var(--radius-element);
+  --radius-none: 0;
   --radius-panel: 1.625rem; /* 26px — dialogs, sheets, page-level shells */
   --radius-container: 1.125rem; /* 18px — cards, panels, fields */
   --radius-element: 0.75rem; /* 12px — buttons, inputs, rows, chips */
@@ -216,12 +182,7 @@
   --radius-island-sm: 1.25rem; /* 20px — the same bars under 768px */
 
   /* ── Colors — CSS-variable-based monochrome ────────────────────── */
-  /* Decorative utility borders are deliberately invisible. Hierarchy comes
-     from the tonal surface ladder and spacing; meaningful diagram geometry
-     uses its explicit track/ink colour instead. */
-  --color-border: transparent;
-  /* Kept as a fill token for legacy controls (for example switch tracks).
-     Product boundaries are carried by tone, shape and elevation below. */
+  --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
   --color-background: hsl(var(--background));
@@ -318,12 +279,16 @@
   --color-secondary: hsl(var(--secondary));
   --color-secondary-foreground: hsl(var(--secondary-foreground));
 
-  /* ── Semantic text hierarchy + retired hairline compatibility ─── */
+  /* ── Semantic text hierarchy + hairline border ─────────────────── */
   --color-text-primary: hsl(var(--text-primary));
   --color-text-secondary: hsl(var(--text-secondary));
   --color-text-muted: hsl(var(--text-muted));
-  /* Kept so legacy `border-border-hairline` classes remain valid while the
-     zero alpha makes them visual no-ops. */
+  /* The one line allowed between surfaces (Brand Guidelines §02b: "Dense
+     tables may divide rows at 7-13% ink. That is the only line allowed
+     between surfaces."). The token keeps HSL *channels* — ink in light,
+     paper in dark — and the alpha lives in a separate scalar, because
+     branding_validate's HSL_RE forbids an alpha component in a token
+     value, so 12%-ink cannot be expressed as a channel triple. */
   --color-border-hairline: hsl(var(--border-hairline) / var(--hairline-alpha));
 
   /* ── Surface elevation ladder (monochrome depth, no shadows) ─────
@@ -343,7 +308,7 @@
   --color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
   --color-sidebar-accent: hsl(var(--sidebar-accent));
   --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
-  --color-sidebar-border: transparent;
+  --color-sidebar-border: hsl(var(--sidebar-border));
   --color-sidebar-ring: hsl(var(--sidebar-ring));
 
   /* ── Box shadow — ONE soft elevation (soft re-skin 2026-08-17) ────────
@@ -362,7 +327,7 @@
      into a white glow. Shadows are black in both modes; the .dark block
      only deepens the alpha. */
   --shadow-none: none;
-  --shadow-hairline: none;
+  --shadow-hairline: 0 1px 0 hsl(var(--border));
   --shadow-soft: 0 16px 40px rgba(17, 17, 17, 0.06);
   --shadow-soft-hover: 0 12px 30px rgba(17, 17, 17, 0.13);
   /* Dialogs, sheets and the search command plate: they float over a scrim
@@ -521,16 +486,20 @@
   --track-yellow: 50.1 100% 50%;
   --track-ring: 0 0% 6.7%;
 
-  /* HSL channel values stay override-compatible for charts and data graphics.
-     UI utilities no longer expose them as visible keylines: cards, lists and
-     controls separate with tonal fills, spacing and focus rings. */
+  /* --border is a DIVIDER, not a component boundary (soft re-skin). Cards
+     and panels have no frame; they separate by surface tint + shadow. What
+     is left for this token is row rules inside dense lists, so it drops
+     from ink to a 12%-ink composite over the page. It has to stay a solid
+     colour: @layer base sets `border-color: hsl(var(--border))` globally
+     and that reset cannot carry an alpha channel.
+     --input is different and stays high-contrast: a form control's
+     boundary IS required to clear 3:1 (WCAG 1.4.11), against both the page
+     and the card it may sit on. */
   --border: 60 7.4% 81.4%;
   --input: 60 4.8% 44.9%;
   --input-bg: 60 33% 97%;
   --ring: 330 100% 56%;
-  /* Legacy divider call sites are intentionally transparent. The supplied
-     templates separate content with spacing and tonal surfaces, not rules. */
-  --hairline-alpha: 0;
+  --hairline-alpha: 0.12;
   /* Island inset. §10 rule 1, "Islands float, they never span": "Inset 14 to
      22px from every edge, so page colour shows on all four sides. The gap is
      fixed; it does not tighten on scroll." The spec draws the top of that
@@ -553,14 +522,9 @@
      the island within its stated 14-22px range can no longer desynchronise
      the two.
 
-     `--header-pinned-h` is the bar's own height in its PINNED state: 52px on
-     mobile, where it never collapses, and 60px from md, where it does.
-
-     (This comment said 56px, and the override at md said "the mobile row's
-     56px", while the token and the markup both said 52. Header.tsx reads the
-     token directly now rather than restating either number as a literal, so
-     there is one source again.) */
-  --header-pinned-h: 52px;
+     `--header-pinned-h` is the bar's own height in its PINNED state: 56px on
+     mobile, where it never collapses, and 60px from md, where it does. */
+  --header-pinned-h: 56px;
   --header-pinned-bottom: calc(var(--island-inset) + var(--header-pinned-h));
 
   --sidebar-background: 60 33% 97%;
@@ -606,9 +570,8 @@
   /* The admin console owns the whole viewport — LayoutShell no longer renders
      the public header + breadcrumb bar above it (that pair was the 100px this
      used to subtract). dvh so the mobile URL bar collapsing doesn't leave a
-     gap. Ordinary admin pages use this as a min-height for document scrolling;
-     the Review queue uses a definite height so its list and evidence scroll
-     independently while pagination and decision controls stay visible. */
+     gap. Keep this a min-height: AdminShell relies on the document scrolling,
+     not on an inner overflow container. */
   --admin-content-min-h: 100dvh;
 }
 
@@ -679,9 +642,10 @@
   --track-yellow: 50.1 100% 50%;
   --track-ring: 0 0% 6.7%;
 
-  /* Retained HSL channels for explicit data geometry; UI borders are hidden. */
+  /* Derived: 12% paper over the page — the mirror of light's 12% ink. */
   --border: 60 1.1% 17.5%;
-  /* Retained for branded overrides and explicit data geometry. */
+  /* Derived: a control boundary clears 3:1 against BOTH the page (5.2:1) and
+     a card (4.4:1), which is a tighter constraint than the light value's. */
   --input: 60 3.6% 51.2%;
   --input-bg: 60 5.7% 10.4%;
   --ring: 330 100% 56%;
@@ -698,7 +662,7 @@
   --text-primary: 60 33% 97%;
   --text-secondary: 60 8% 72%; /* derived: 10.0:1 on the page */
   --text-muted: 60 6% 62%; /* derived: 7.5:1 on the page */
-  /* Channels flip to paper; the compatibility alpha remains zero. */
+  /* Channels flip to paper; the 12% alpha lives in --hairline-alpha. */
   --border-hairline: 60 33% 97%;
 
   --surface: 60 6.1% 12.9%;
@@ -721,9 +685,8 @@
 .maplibregl-popup-content {
   background: hsl(var(--popover)) !important;
   color: hsl(var(--popover-foreground)) !important;
-  border: 0 !important;
+  border: 1px solid hsl(var(--border)) !important;
   border-radius: var(--radius-container) !important;
-  box-shadow: var(--shadow-soft) !important;
 }
 .maplibregl-popup-anchor-top .maplibregl-popup-tip,
 .maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
@@ -792,18 +755,16 @@
    PersonalitiesMap and the other legacy maps that keep NavigationControl). */
 .maplibregl-ctrl-group {
   background: hsl(var(--background));
-  border: 0;
+  border: 1px solid hsl(var(--border));
   border-radius: var(--radius-element);
-  box-shadow: var(--shadow-soft) !important;
+  box-shadow: none !important;
   overflow: hidden;
 }
 .maplibregl-ctrl-group button {
   background: transparent;
-  border-radius: var(--radius-element);
 }
 .maplibregl-ctrl-group button + button {
-  border-top: 0 !important;
-  background: hsl(var(--surface-container));
+  border-top: 1px solid hsl(var(--border));
 }
 .maplibregl-ctrl-group button:focus-visible {
   outline: 2px solid hsl(var(--ring));
@@ -823,7 +784,7 @@
     box-sizing: border-box;
     border-width: 0;
     border-style: solid;
-    border-color: transparent;
+    border-color: hsl(var(--border));
   }
 }
 
@@ -911,7 +872,7 @@ body {
   :where(a, a:link, a:visited) {
     color: inherit;
     text-decoration: none;
-    transition: opacity var(--motion-fast) ease;
+    transition: opacity 0.15s ease;
   }
 
   :where(a):hover {
@@ -939,13 +900,6 @@ body {
   outline: none;
 }
 
-/* Route navigation and the skip link focus this non-interactive landmark.
-   Its viewport-wide outline looks like a pink divider below the breadcrumb.
-   Keep focus transfer, while leaving control focus indicators intact. */
-#main-content:focus {
-  outline: none !important;
-}
-
 /* The search plate's field is the full height of the plate's first row and sits
    flush against its top edge, so a 2px-OUTSET ring lands outside the plate's
    `overflow-hidden` clip: it renders as two severed pink arcs, cut level with
@@ -970,15 +924,6 @@ body {
     min-height: 44px;
   }
 
-  /* Icon-only controls normally expose their name through aria-label. Keep
-     their horizontal target equal to the vertical baseline even when the
-     visible glyph is only 12–20px wide. Shared Button instances also enforce
-     this in the utilities layer; this rule catches native icon buttons. */
-  button[aria-label],
-  [role='button'][aria-label] {
-    min-width: 44px;
-  }
-
   /* Compact controls (Checkbox 16px, Switch 20px) opt out with min-h-0 —
      min-height beats the h-* utility at the box-model level, so the 44px
      rule was stretching them into vertical pills. The wrapping label keeps
@@ -990,10 +935,15 @@ body {
     align-items: center;
   }
 
-  /* Inline tag links remain compact and meet WCAG 2.5.8 (AA, 24px). Buttons
-     do not take this exception: even when styled as chips they retain the
-     44px interaction baseline required by the product UX contract. */
-  a.rounded-badge {
+  /* Chips, tags and status pills (rounded-badge) are compact by design. As
+     links/buttons they inherited the 44px minimum above, which stretched a
+     ~20px pill into a tall empty-looking box (venue tags, filter chips, tag
+     pages, etc.). They meet WCAG 2.5.8 (AA, 24px) rather than 2.5.5 (AAA,
+     44px) — axe target-size passes at 24px. `min-h-0` on a specific chip
+     still wins (utilities layer beats base). */
+  a.rounded-badge,
+  button.rounded-badge,
+  [role='button'].rounded-badge {
     min-height: 24px;
   }
 }
@@ -1027,7 +977,7 @@ label a:not(.no-underline)::after {
   background: currentColor;
   transform: scaleX(1);
   transform-origin: center;
-  transition: transform var(--motion-normal) cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 p a:not(.no-underline):hover::after,
 li a:not(.no-underline):hover::after,
@@ -1069,26 +1019,9 @@ h6 {
    variable Space Grotesk). Without this the browser fakes the bold by
    smearing each glyph outward, which on a 96px Anton hero is plainly visible
    as mush. One declaration neutralises every one of those call sites and any
-   future one, which is why they were NOT edited file by file.
-
-   `:not(.font-sans)` is the OPT-OUT, and it has to live in the selector rather
-   than at the call site. This rule is UNLAYERED — like the border reset above
-   it — and Tailwind v4 emits `font-sans` inside `@layer utilities`, so an
-   unlayered element selector beats the utility and a bare `font-sans` on an
-   `h2` does nothing at all. That is not hypothetical: the footer's
-   anti-discrimination heading is `<h2 class="text-title font-bold">`, i.e.
-   rank 4, which the rank table says is Space Grotesk 700 — and it rendered in
-   Anton 400 through this very selector, with `font-bold` silently neutralised
-   by the `font-synthesis-weight` line below.
-   `src/test/__tests__/rankFourFace.test.ts` could not see it either, because
-   it matches the literal class pair `font-display text-title` and an inherited
-   face carries no class.
-
-   `.font-display` stays unconditional on purpose: an element carrying BOTH
-   classes has explicitly opted IN, and an explicit opt-in outranks a generic
-   opt-out. */
-h1:not(.font-sans),
-h2:not(.font-sans),
+   future one, which is why they were NOT edited file by file. */
+h1,
+h2,
 .font-display {
   font-family: var(--font-display);
   letter-spacing: -0.03em;
@@ -1130,11 +1063,30 @@ h2:not(.font-sans),
    and fades in. No fill-mode — if the animation never runs, content is
    simply visible. */
 .route-fade {
-  animation: fade-in var(--motion-fast) cubic-bezier(0.22, 1, 0.36, 1);
+  animation: fade-in 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 @media (prefers-reduced-motion: reduce) {
   .route-fade {
     animation: none;
+  }
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
   }
 }
 
@@ -1163,13 +1115,16 @@ h2:not(.font-sans),
 /* ── Animation Utilities ───────────────────────────────────────────── */
 
 .animate-fade-in {
-  animation: fade-in var(--motion-fast) ease-out;
+  animation: fade-in 0.2s ease-out;
+}
+.pulse {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 .scale-in {
-  animation: scale-in var(--motion-fast) cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: scale-in 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .content-enter {
-  animation: content-enter var(--motion-normal) cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: content-enter 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* ── Track loader ──────────────────────────────────────────────────────
@@ -1194,14 +1149,7 @@ h2:not(.font-sans),
 }
 .track-loader path {
   stroke-dasharray: 30 90;
-  animation: track-loop var(--motion-loader-loop) linear infinite;
-}
-.track-loader--slow path {
-  animation: none;
-  stroke-dasharray: none;
-}
-.track-loader--pending {
-  visibility: hidden;
+  animation: track-loop 1.4s linear infinite;
 }
 @media (prefers-reduced-motion: reduce) {
   .track-loader path {
@@ -1239,7 +1187,7 @@ h2:not(.font-sans),
 .route-draw path {
   stroke-dasharray: 100;
   animation: route-draw var(--motion-slow) cubic-bezier(0, 0, 0.2, 1) both;
-  animation-delay: calc(var(--leg, 0) * var(--motion-route-leg-delay));
+  animation-delay: calc(var(--leg, 0) * 90ms);
 }
 @media (prefers-reduced-motion: reduce) {
   .route-draw path {
@@ -1252,8 +1200,11 @@ h2:not(.font-sans),
    Spec: 500ms, overshoot to 1.28x, settles. Fires when a line reaches a
    stop — arrival confirmation, not decoration.
 
-   The station settles with the shared deceleration curve. No overshoot: the
-   motion should clarify arrival, not make the interface bounce. */
+   NOTE: this is the ONE sanctioned overshoot outside the joy zone. The
+   repo's standing rule removed spring easing (the old 1.56 overshoot)
+   because bounce read as decorative; the design system reintroduces a
+   smaller one for exactly this semantic — a train seating at a platform.
+   1.28x, not 1.56x, and only on arrival. */
 @keyframes station-pop {
   0% {
     transform: scale(0);
@@ -1268,7 +1219,7 @@ h2:not(.font-sans),
 .station-pop {
   transform-box: fill-box;
   transform-origin: center;
-  animation: station-pop var(--motion-slow) cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation: station-pop 500ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 @media (prefers-reduced-motion: reduce) {
   .station-pop {
@@ -1289,7 +1240,7 @@ h2:not(.font-sans),
   }
 }
 .text-rise {
-  animation: text-rise var(--motion-reveal) cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: text-rise 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 @media (prefers-reduced-motion: reduce) {
   .text-rise {
@@ -1301,7 +1252,7 @@ h2:not(.font-sans),
 .shimmer {
   background: linear-gradient(90deg, transparent 0%, hsl(var(--muted) / 0.6) 50%, transparent 100%);
   background-size: 200% 100%;
-  animation: shimmer var(--motion-shimmer) ease-in-out infinite;
+  animation: shimmer 1.5s ease-in-out infinite;
 }
 
 @keyframes shimmer {
@@ -1334,7 +1285,7 @@ h2:not(.font-sans),
   }
 }
 .step-enter {
-  animation: step-enter var(--motion-normal) cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: step-enter 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 @media (prefers-reduced-motion: reduce) {
   .step-enter {
@@ -1345,8 +1296,8 @@ h2:not(.font-sans),
 /* Beam connector (AnimatedBeamConnector): fill draws in, glint pulses. */
 .beam-fill {
   transition:
-    width var(--motion-journey) cubic-bezier(0.22, 1, 0.36, 1),
-    height var(--motion-journey) cubic-bezier(0.22, 1, 0.36, 1);
+    width 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 @keyframes beam-glint {
   0%,
@@ -1358,7 +1309,7 @@ h2:not(.font-sans),
   }
 }
 .beam-glint {
-  animation: beam-glint var(--motion-beam-glint) ease-in-out infinite;
+  animation: beam-glint 1.6s ease-in-out infinite;
 }
 @media (prefers-reduced-motion: reduce) {
   .beam-fill {
@@ -1383,7 +1334,7 @@ h2:not(.font-sans),
 }
 .tier-overlay {
   backdrop-filter: blur(12px);
-  animation: tier-overlay-in var(--motion-tier-overlay) ease-out both;
+  animation: tier-overlay-in 0.4s ease-out both;
 }
 @keyframes tier-card-in {
   from {
@@ -1400,8 +1351,7 @@ h2:not(.font-sans),
   }
 }
 .tier-card {
-  animation: tier-card-in var(--motion-slow) cubic-bezier(0.22, 1, 0.36, 1)
-    var(--motion-tier-card-delay) both;
+  animation: tier-card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
 }
 @keyframes tier-badge-in {
   0% {
@@ -1418,8 +1368,7 @@ h2:not(.font-sans),
   }
 }
 .tier-badge {
-  animation: tier-badge-in var(--motion-tier-badge) cubic-bezier(0.22, 1, 0.36, 1)
-    var(--motion-tier-badge-delay) both;
+  animation: tier-badge-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both;
 }
 @keyframes tier-ring-ripple {
   from {
@@ -1433,7 +1382,7 @@ h2:not(.font-sans),
 }
 .tier-ring {
   opacity: 0;
-  animation: tier-ring-ripple var(--motion-loader-loop) ease-out var(--motion-slow) 3;
+  animation: tier-ring-ripple 1.4s ease-out 0.5s 3;
 }
 @keyframes tier-rise {
   from {
@@ -1446,7 +1395,7 @@ h2:not(.font-sans),
   }
 }
 .tier-rise {
-  animation: tier-rise var(--motion-normal) ease-out both;
+  animation: tier-rise 0.3s ease-out both;
 }
 @keyframes tier-sparkle-out {
   0% {
@@ -1463,7 +1412,7 @@ h2:not(.font-sans),
   }
 }
 .tier-sparkle {
-  animation: tier-sparkle-out var(--motion-tier-sparkle) cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: tier-sparkle-out 1.8s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 @media (prefers-reduced-motion: reduce) {
   .tier-overlay,
@@ -1482,37 +1431,37 @@ h2:not(.font-sans),
 /* ── Hover Utilities ───────────────────────────────────────────────── */
 
 .hover-minimal {
-  transition: background-color var(--motion-fast) ease;
+  transition: background-color 0.15s ease;
 }
 .hover-minimal:hover {
   background-color: hsl(var(--accent));
 }
 
 .story-link {
-  transition: opacity var(--motion-fast) ease;
+  transition: opacity 0.15s ease;
 }
 .story-link:hover {
   opacity: 0.7;
 }
 
 .reveal-delay-1 {
-  animation-delay: var(--motion-reveal-step);
+  animation-delay: 0.08s;
 }
 .reveal-delay-2 {
-  animation-delay: calc(var(--motion-reveal-step) * 2);
+  animation-delay: 0.16s;
 }
 .reveal-delay-3 {
-  animation-delay: calc(var(--motion-reveal-step) * 3);
+  animation-delay: 0.24s;
 }
 .reveal-delay-4 {
-  animation-delay: calc(var(--motion-reveal-step) * 4);
+  animation-delay: 0.32s;
 }
 .reveal-delay-5 {
-  animation-delay: calc(var(--motion-reveal-step) * 5);
+  animation-delay: 0.4s;
 }
 
 .content-crossfade-enter {
-  animation: fade-in var(--motion-normal) cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fade-in 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* ── Utility helpers ───────────────────────────────────────────────── */
@@ -1556,9 +1505,7 @@ h2:not(.font-sans),
         against a card's 6% precisely because there is no keyline under it —
         adding one back makes the depth read as a mistake.
      4. The dock owns the bottom on phones: `.island-dock` never translates
-        away, so scroll direction cannot hide it. That class is a real rule
-        below now — for months this was the only place it existed, and the dock
-        silently ran on bare `.island` instead.
+        away, so scroll direction cannot hide it.
 
    The class carries geometry only. Surface (paper vs ink) stays with the
    component, because the top bar swaps to ink when it collapses and the
@@ -1593,34 +1540,11 @@ h2:not(.font-sans),
   margin-inline: auto;
 }
 
-/* The phone dock. This class was referenced TWICE in the comments above — rule
-   4 of the island spec, and the `.island-capped` note — and defined NOWHERE,
-   so the dock rendered on bare `.island` and inherited its `overflow: hidden`.
-   That clip is correct for the top bar (the compact ink flood has to stop at
-   the rounded corners) and wrong here, because the raised contribute button is
-   pulled 16px above the row with `-mt-4`: a 48px button in a 56px box whose
-   top third sat outside the clip. The target was never affected — the box
-   model is intact and the tap area is 48×48 — but the only brand CTA on a
-   phone was visually cropped.
-
-   `overflow: visible` is the whole rule. The dock needs no corner clipping of
-   its own: it has no edge-to-edge fill, its ink surface comes from the
-   component, and the radius still rounds the plate itself. */
-.island-dock {
-  overflow: visible;
-}
-
-/* The global header is a quiet navigation plane, not a second hero. It keeps
-   the island geometry but uses the product's single soft elevation token. */
-.site-header {
-  box-shadow: var(--shadow-soft);
-}
-
 @media (min-width: 768px) {
   :root {
     --island-inset: 22px;
     /* The bar collapses to one ink line from md, so its pinned height is the
-       compact state's 60px rather than the mobile row's 52px. */
+       compact state's 60px rather than the mobile row's 56px. */
     --header-pinned-h: 60px;
   }
 
@@ -1631,11 +1555,6 @@ h2:not(.font-sans),
 
   .island-ink {
     box-shadow: var(--shadow-island-ink);
-  }
-
-  .site-header,
-  .site-header.island-ink {
-    box-shadow: var(--shadow-soft);
   }
 }
 
@@ -1707,34 +1626,9 @@ h2:not(.font-sans),
 .card-lift-accent:active {
   box-shadow: var(--shadow-soft);
 }
-
-/* Station identity responds as a station, not as a generic icon. Route
-   bullets, rings and maker marks rise by the 4px used throughout the source
-   templates. The parent `group` branch covers card-wide overlay links, whose
-   focus lands on a sibling rather than on the marker itself. */
-.transit-marker {
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: transform var(--motion-instant) cubic-bezier(0.22, 1, 0.36, 1);
-}
-.transit-marker:hover,
-.transit-marker:focus-visible,
-.group:hover .transit-marker,
-.group:focus-within .transit-marker {
-  transform: translateY(-4px) scale(1.04);
-}
 @media (prefers-reduced-motion: reduce) {
   .card-lift,
   .card-lift-sm {
-    transform: none !important;
-    transition: box-shadow var(--motion-fast) ease-out;
-  }
-  .transit-marker,
-  .transit-marker:hover,
-  .transit-marker:focus-visible,
-  .group:hover .transit-marker,
-  .group:focus-within .transit-marker {
-    transform: none;
     transition: none;
   }
 }
@@ -1790,27 +1684,6 @@ h2:not(.font-sans),
 .intent-map [class^='intent-track-'] {
   transition: stroke-width var(--motion-fast) ease-out;
 }
-.intent-track-draw {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
-  animation: network-draw var(--motion-network-draw) cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(var(--line-index, 0) * var(--motion-route-leg-delay));
-}
-.intent-station-ring {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: station-pop var(--motion-slow) cubic-bezier(0.34, 1.56, 0.64, 1) both;
-  animation-delay: calc(
-    var(--motion-route-rider-delay) + var(--station-index, 0) * var(--motion-reveal-step)
-  );
-  transition:
-    background-color var(--motion-fast) ease-out,
-    transform var(--motion-instant) cubic-bezier(0.22, 1, 0.36, 1);
-}
-.group:hover .intent-station-ring,
-.group:focus-within .intent-station-ring {
-  transform: scale(1.18);
-}
 .intent-map:has(li[data-track='pink']:hover) .intent-track-pink,
 .intent-map:has(li[data-track='pink']:focus-within) .intent-track-pink,
 .intent-map:has(li[data-track='blue']:hover) .intent-track-blue,
@@ -1824,14 +1697,6 @@ h2:not(.font-sans),
 @media (prefers-reduced-motion: reduce) {
   .intent-map [class^='intent-track-'] {
     transition: none;
-  }
-  .intent-track-draw,
-  .intent-station-ring {
-    animation: none;
-  }
-  .group:hover .intent-station-ring,
-  .group:focus-within .intent-station-ring {
-    transform: none;
   }
 }
 
@@ -1854,185 +1719,6 @@ h2:not(.font-sans),
 
    Animates only FROM a displaced state, so if animations never run (reduced
    motion, headless, print) content renders at its natural resting position. */
-
-/* ── Route travel ─────────────────────────────────────────────────────
-   Lines draw only when they communicate a route or an interaction. Ambient
-   full-page tracks were removed: they competed with content and turned the
-   system into wallpaper instead of navigation. */
-@keyframes network-draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-/* One compact line between shared chrome and each page family. The family
-   colour gives route context without stacking a second navigation bar above
-   the page title. */
-.route-context-shell {
-  background: hsl(var(--background));
-}
-.route-network-rail {
-  position: relative;
-  height: 52px;
-  overflow: hidden;
-  background: hsl(var(--background));
-}
-.route-network-rail--breadcrumbs {
-  height: 72px;
-}
-.route-network-rail__inner {
-  display: flex;
-  align-items: center;
-  width: min(100%, var(--container-page));
-  height: 100%;
-  margin-inline: auto;
-  gap: 18px;
-}
-.route-network-rail__inner--breadcrumbs {
-  display: block;
-}
-.route-network-rail__canvas {
-  position: relative;
-  width: 100%;
-  height: 100%;
-}
-.route-network-rail__breadcrumb-map {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 52px;
-}
-.route-network-rail__breadcrumb-map .route-network-rail__track {
-  /* The breadcrumb endpoints must stay physically connected to the route.
-     The normalized dash animation can finish short when this SVG is stretched
-     non-uniformly, so reserve that effect for the decorative family rail. */
-  stroke-dasharray: none;
-  animation: none;
-}
-.route-network-rail__breadcrumb {
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-}
-.route-network-rail__crumb-list {
-  height: 100%;
-}
-.route-network-rail__crumb-stop {
-  transform: translateY(calc(var(--route-stop-y) - 8px));
-}
-.route-network-rail svg {
-  flex: 1 1 auto;
-  min-width: 0;
-  height: 100%;
-}
-.route-network-rail__track {
-  fill: none;
-  stroke-width: 9;
-  stroke-linecap: round;
-  stroke-dasharray: 1;
-  opacity: 1;
-  animation: network-draw var(--motion-network-draw) cubic-bezier(0.22, 1, 0.36, 1) both;
-  vector-effect: non-scaling-stroke;
-}
-.route-network-rail__track--pink {
-  stroke: hsl(var(--track-pink));
-}
-.route-network-rail__track--blue {
-  stroke: hsl(var(--track-blue));
-}
-.route-network-rail__track--green {
-  stroke: hsl(var(--track-green));
-}
-.route-network-rail__track--yellow {
-  stroke: hsl(var(--track-yellow));
-}
-.route-network-rail__identity {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 9px;
-  max-width: 210px;
-}
-.route-network-rail__identity-station {
-  width: 15px;
-  height: 15px;
-  border: 4px solid hsl(var(--track-ring));
-  border-radius: 999px;
-  background: hsl(var(--background));
-}
-.route-network-rail__identity-label {
-  overflow: hidden;
-  color: hsl(var(--foreground));
-  font-size: var(--text-13);
-  font-weight: 700;
-  line-height: 1;
-  text-overflow: ellipsis;
-  text-transform: capitalize;
-  white-space: nowrap;
-}
-.route-network-rail__station,
-.route-network-rail__interchange {
-  fill: hsl(var(--background));
-  stroke: hsl(var(--track-ring));
-  stroke-width: 4;
-  vector-effect: non-scaling-stroke;
-}
-.route-network-rail__interchange {
-  stroke-width: 5;
-}
-
-.intent-map-section {
-  background: hsl(var(--surface-container) / 0.7);
-}
-.intent-station-link {
-  transition:
-    color var(--motion-fast) ease-out,
-    background-color var(--motion-fast) ease-out,
-    transform var(--motion-fast) ease-out;
-}
-.intent-station-link:hover,
-.intent-station-link:focus-visible {
-  transform: translateY(-2px);
-  background: hsl(var(--foreground));
-  color: hsl(var(--background));
-}
-.intent-station-link:hover > span,
-.intent-station-link:focus-visible > span {
-  color: inherit;
-}
-
-@media (max-width: 767px) {
-  .route-network-rail {
-    height: 46px;
-  }
-  .route-network-rail--breadcrumbs {
-    height: 66px;
-  }
-  .route-network-rail__inner {
-    gap: 10px;
-  }
-  .route-network-rail__identity {
-    max-width: 112px;
-  }
-  .route-network-rail__track {
-    stroke-width: 7;
-  }
-  .route-network-rail__crumb-stop {
-    transform: translateY(calc(var(--route-stop-y) - 8px));
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .route-network-rail__track {
-    animation: none;
-  }
-  .intent-station-link {
-    transition: none;
-  }
-}
-
 @keyframes station-arrive {
   from {
     opacity: 0;
@@ -2070,6 +1756,12 @@ h2:not(.font-sans),
 /* Subtle SVG noise — turbulence-based, neutral, transparency-modulated. */
 .bg-noise {
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.06 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* Aceternity-style dotted grid background (monochrome). */
+.bg-grid-dots {
+  background-image: radial-gradient(hsl(var(--foreground) / 0.1) 1px, transparent 1px);
+  background-size: 24px 24px;
 }
 
 /* `.bg-grid-lines`, `.spotlight-radial` and `.scrim-bottom` were removed 2026-08-04 — both had
@@ -2118,14 +1810,9 @@ h2:not(.font-sans),
     transform: translateX(0);
   }
 }
-.archive-marquee {
-  animation: marquee-fwd var(--motion-marquee) linear infinite;
-}
-.archive-marquee--rtl {
-  animation-name: marquee-rev;
-}
 @media (prefers-reduced-motion: reduce) {
-  .archive-marquee {
+  [style*='marquee-fwd'],
+  [style*='marquee-rev'] {
     animation: none !important;
   }
 }
@@ -2134,7 +1821,7 @@ h2:not(.font-sans),
 
 .img-lazy-fade {
   opacity: 0;
-  transition: opacity var(--motion-normal) cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .img-lazy-fade.loaded {
   opacity: 1;
@@ -2263,7 +1950,7 @@ label a:hover {
   }
 }
 .news-ticker-marquee {
-  animation: news-ticker-scroll var(--motion-news-ticker) linear infinite;
+  animation: news-ticker-scroll 60s linear infinite;
   will-change: transform;
 }
 .news-ticker-track:hover .news-ticker-marquee {
@@ -2287,10 +1974,10 @@ label a:hover {
   margin-top: 0.05em;
 }
 
-/* Legacy editorial hook. The subway templates use whitespace and type scale
-   for masthead hierarchy, so the former photocopy rule is intentionally gone. */
+/* PHOTOCOPY rebrand — the 2px black rule. Rationed signature: masthead
+   tops, the homepage CTA band, the footer. Never full card outlines. */
 .rule-heavy {
-  border-top: 0;
+  border-top: 2px solid hsl(var(--foreground));
 }
 
 /* Mobile search overlay: Radix renders PopoverContent inside a translated
@@ -2401,9 +2088,7 @@ label a:hover {
 /* An ink-framed block, not a side stripe — the design rules ban the
    border-left idiom outright. */
 .qg-cms-body blockquote {
-  border: 0;
-  border-radius: var(--radius-container);
-  background: hsl(var(--muted));
+  border: 3px solid hsl(var(--foreground));
   padding: 1rem;
   margin: 2rem 0;
   font-style: italic;
@@ -2416,13 +2101,10 @@ label a:hover {
   max-width: 100%;
   height: auto;
   margin: 2rem 0;
-  border: 0;
-  border-radius: var(--radius-container);
+  border: 3px solid hsl(var(--foreground));
 }
 .qg-cms-body pre {
-  border: 0;
-  border-radius: var(--radius-container);
-  background: hsl(var(--muted));
+  border: 2px solid hsl(var(--foreground));
   color: hsl(var(--foreground));
   padding: 1rem;
   overflow: auto;
@@ -2430,9 +2112,7 @@ label a:hover {
   font-size: var(--text-13);
 }
 .qg-cms-body code {
-  border: 0;
-  border-radius: var(--radius-badge);
-  background: hsl(var(--muted));
+  border: 1px solid hsl(var(--foreground));
   padding: 0 0.25rem;
   font-size: 0.875em;
 }
@@ -2442,26 +2122,16 @@ label a:hover {
 }
 
 .qg-cms-body table {
-  border-collapse: separate;
-  border-spacing: 0 0.25rem;
+  border-collapse: collapse;
   width: 100%;
   margin: 2rem 0;
   font-size: var(--text-15);
 }
 .qg-cms-body th,
 .qg-cms-body td {
-  border: 0;
+  border: 2px solid hsl(var(--foreground));
   padding: 0.5rem 0.75rem;
   text-align: left;
-}
-.qg-cms-body td {
-  background: hsl(var(--muted));
-}
-.qg-cms-body tr > :first-child {
-  border-radius: var(--radius-element) 0 0 var(--radius-element);
-}
-.qg-cms-body tr > :last-child {
-  border-radius: 0 var(--radius-element) var(--radius-element) 0;
 }
 .qg-cms-body th {
   background-color: hsl(var(--foreground));
@@ -2471,8 +2141,8 @@ label a:hover {
 
 .qg-cms-body hr {
   border: none;
-  height: 0;
-  margin: 2.5rem 0;
+  border-top: 2px solid hsl(var(--foreground));
+  margin: 2rem 0;
 }
 
 .qg-cms-body .legal-intro {
@@ -2485,9 +2155,7 @@ label a:hover {
 /* "In short —" plain-language summary. Deliberately framed and labelled so it
    can never be mistaken for the binding text it sits above. */
 .qg-cms-body .station-note {
-  border: 0;
-  border-radius: var(--radius-container);
-  background: hsl(var(--muted));
+  border: 2px solid hsl(var(--foreground));
   padding: 0.75rem 1rem;
   margin: 0 0 1.5rem;
   font-size: var(--text-15);
@@ -2551,163 +2219,3 @@ label a:hover {
 .qg-cms-body--legal h1 {
   display: none;
 }
-
-/* ── Rendered-surface radius contract ────────────────────────────────
-   A component audit that only checks buttons misses most of the square UI a
-   person actually sees: full-width bands, link-cards, media wells, alerts and
-   loading plates. The supplied design templates use 26 / 18 / 12px radii for
-   those surfaces, so this is the shared fallback for legacy call sites that
-   declare a fill or elevation but forgot the corresponding shape utility.
-
-   This does not round pure layout wrappers, scrims, progress bars, track
-   geometry, maps or charts. A straight line may still encode data or focus;
-   it may not frame a product surface. Explicit semantic radius utilities can
-   still choose a larger rank.
-
-   @layer components — load-bearing, and the sentence above was FALSE without
-   it. Unlayered, these :where() rules (specificity 0,0,0) still outranked
-   every rounded-* utility, because Tailwind v4 emits utilities inside @layer
-   utilities and unlayered beats layered regardless of specificity — the same
-   mechanism the border reset at the top of this file records. Measured on
-   prod 2026-10-13: the dialog panel carries `rounded-panel` and computed
-   18px, so EVERY dialog, sheet and alert-dialog rendered one rank too tight
-   and no component change could have fixed it.
-
-   It must be `components`, NOT `base`, and `base` was tried first and broke
-   three pages. Tailwind's preflight lives in base and contains
-   `button, input, select, optgroup, textarea { border-radius: 0 }` at
-   specificity 0,0,1 — which beats a :where() selector once both are in the
-   same layer, so the /personalities segmented control went to 0px and the
-   rounded-surface contract went red. The built bundle declares
-   `properties, theme, base, components, utilities`, so `components` is the
-   one rung that is above preflight and below the utilities. Keep it there:
-   moving it down re-breaks bare buttons, removing the layer re-breaks every
-   dialog. */
-@layer components {
-  :where(
-    button,
-    input,
-    textarea,
-    select,
-    article,
-    aside,
-    section,
-    nav,
-    form,
-    fieldset,
-    [role='button'],
-    [role='tab'],
-    [role='dialog'],
-    [role='alert'],
-    [role='menu'],
-    [data-slot='card']
-  ):where([class*='bg-'], [class*='shadow-']) {
-    border-radius: var(--radius-container);
-  }
-
-  :where(a, button, input, textarea, select, [role='button'], [role='tab']):where(
-    [class*='bg-'],
-    [class*='shadow-'],
-    [class*='card-lift']
-  ) {
-    border-radius: var(--radius-element);
-  }
-
-  :where(div, li):where(
-    [class*='aspect-'][class*='bg-'],
-    [class*='card-lift'],
-    [class*='shadow-soft']
-  ) {
-    border-radius: var(--radius-container);
-  }
-
-  :where(div, li, header, footer):where(
-      [class*='bg-card'],
-      [class*='bg-muted'],
-      [class*='bg-surface-container'],
-      [class*='bg-popover'],
-      [class*='bg-destructive']
-    ):not(.fixed):not(.absolute) {
-    border-radius: var(--radius-container);
-  }
-
-  :where(div, li):where([class*='bg-foreground']):not(.fixed):not(.absolute) {
-    border-radius: var(--radius-container);
-  }
-
-  footer.bg-foreground {
-    border-radius: var(--radius-panel);
-    overflow: clip;
-  }
-
-  /* Data-cell plates and compact labels must share the same soft silhouette.
-     Explicit endpoint radii still join composite table rows correctly. */
-  :where(th, td) {
-    border-radius: var(--radius-badge);
-  }
-
-  :where(span):where([class*='bg-foreground'], [class*='bg-track-']) {
-    border-radius: var(--radius-badge);
-  }
-}
-
-/* ── Borderless-surface contract ────────────────────────────────────
-   Hairline rules were a legacy default for cards, rows and sticky rails. The
-   subway templates separate those regions with space, tone and shape instead.
-   Keep the utility in markup for backwards-compatible layout sizing, but make
-   its stroke fully non-rendering. Strong semantic outlines, focus rings and
-   actual route geometry use different tokens and remain untouched. */
-:where([class~='border-border-hairline']) {
-  border-color: transparent !important;
-}
-
-:where([class~='divide-border-hairline']) > :not([hidden]) ~ :not([hidden]) {
-  border-color: transparent !important;
-}
-
-/* Default-width and 2px utility borders are never allowed to become product
-   chrome. This catches old, authenticated and data-dependent screens that do
-   not pass through the shared primitives. Real information geometry opts out
-   explicitly; 3px+ station rings and focus rings remain unchanged. */
-:where(
-  [class~='border'],
-  [class~='border-2'],
-  [class~='border-x'],
-  [class~='border-y'],
-  [class~='border-t'],
-  [class~='border-r'],
-  [class~='border-b'],
-  [class~='border-l'],
-  [class~='border-x-2'],
-  [class~='border-y-2'],
-  [class~='border-t-2'],
-  [class~='border-r-2'],
-  [class~='border-b-2'],
-  [class~='border-l-2']
-):not(
-  :where(.transit-marker, [data-information-geometry='true'], [data-information-geometry='true'] *)
-) {
-  border-color: transparent !important;
-}
-
-/* Supporting record actions recede for a mouse, and remain visible for touch and keyboard. */
-@media (hover: hover) and (pointer: fine) {
-  .admin-row-secondary {
-    opacity: 0;
-  }
-  [data-admin-row]:hover .admin-row-secondary,
-  [data-admin-row]:focus-within .admin-row-secondary {
-    opacity: 1;
-  }
-}
-
-/* User-assigned tag colors are data markers, separate from workspace chrome. */
-.redirect-tag-swatch { background: hsl(var(--muted-foreground)); }
-.redirect-tag-swatch[data-color="gray"] { background: var(--color-slate-500); }
-.redirect-tag-swatch[data-color="red"] { background: var(--color-red-500); }
-.redirect-tag-swatch[data-color="orange"] { background: var(--color-orange-500); }
-.redirect-tag-swatch[data-color="yellow"] { background: var(--color-yellow-500); }
-.redirect-tag-swatch[data-color="green"] { background: var(--color-green-500); }
-.redirect-tag-swatch[data-color="blue"] { background: var(--color-blue-500); }
-.redirect-tag-swatch[data-color="purple"] { background: var(--color-purple-500); }
-.redirect-tag-swatch[data-color="pink"] { background: var(--color-pink-500); }

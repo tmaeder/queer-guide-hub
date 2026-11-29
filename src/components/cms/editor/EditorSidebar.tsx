@@ -36,7 +36,6 @@ interface EditorSidebarProps {
   onJumpToField?: (field: string) => void;
   /** Auto-run quality review on open (cockpit mode). */
   autoRunQuality?: boolean;
-  onWorkflowChange?: () => Promise<void>;
 }
 
 interface PanelProps {
@@ -50,11 +49,11 @@ interface PanelProps {
 function Panel({ title, open, onOpenChange, badge, children }: PanelProps) {
   return (
     <Collapsible open={open} onOpenChange={onOpenChange}>
-      <div className="border-b border-border-hairline overflow-hidden">
+      <div className="rounded-element bg-muted overflow-hidden">
         <CollapsibleTrigger asChild>
           <button
             type="button"
-            className="w-full min-h-11 flex items-center justify-between px-4 py-2 hover:bg-muted text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+            className="w-full min-h-11 flex items-center justify-between px-4 py-2 hover:bg-muted text-left"
           >
             <div className="flex items-center gap-2">
               <span className="text-sm font-semibold">{title}</span>
@@ -84,7 +83,6 @@ export function EditorSidebar({
   onApplyField,
   onJumpToField,
   autoRunQuality,
-  onWorkflowChange,
 }: EditorSidebarProps) {
   const config = getContentType(contentType);
   const showQuality = Boolean(onApplyField && onJumpToField);
@@ -132,7 +130,7 @@ export function EditorSidebar({
   };
 
   return (
-    <div className="rounded-container bg-card p-4 flex flex-col gap-1 shadow-soft">
+    <div className="p-4 flex flex-col gap-4">
       {/* Quality Panel (AI review) */}
       {showQuality && (
         <Panel title="Quality" open={expandedPanels.quality} onOpenChange={setPanel('quality')}>
@@ -149,20 +147,7 @@ export function EditorSidebar({
 
       {/* Workflow Panel */}
       <Panel title="Workflow" open={expandedPanels.workflow} onOpenChange={setPanel('workflow')}>
-        <WorkflowPanel
-          contentType={contentType}
-          itemId={itemId}
-          onWorkflowChange={onWorkflowChange}
-          initialState={
-            contentType === 'organizations'
-              ? qualitySource?.status === 'active'
-                ? 'published'
-                : qualitySource?.status === 'archived'
-                  ? 'archived'
-                  : 'draft'
-              : undefined
-          }
-        />
+        <WorkflowPanel contentType={contentType} itemId={itemId} />
       </Panel>
 
       {/* Internal notes + evidence attachments (personalities only) */}

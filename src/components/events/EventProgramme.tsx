@@ -6,7 +6,7 @@ import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { TransitIcon } from '@/components/transit/TransitIcon';
 import { byDay, laneSpan, type ProgrammeChild } from '@/utils/prideProgramme';
 import { byType, isParade, shouldOfferTypeToggle } from '@/utils/eventProgrammeView';
-import { useEventTypeOptions } from '@/lib/eventTypes';
+import { EVENT_TYPE_OPTIONS } from '@/lib/eventTypes';
 
 /**
  * The programme of a multi-day event, as a timetable.
@@ -56,6 +56,9 @@ function fmtSpan(children: readonly ProgrammeChild[]): string {
 }
 
 /** Human label for an `event_type` slug, from the vocabulary the admin form uses. */
+function typeLabel(slug: string): string {
+  return EVENT_TYPE_OPTIONS.find((o) => o.value === slug)?.label ?? slug;
+}
 
 function ProgrammeRow({ child }: { child: ProgrammeChild }) {
   const { t } = useTranslation();
@@ -121,9 +124,6 @@ function Group({
 }
 
 export function EventProgramme({ entries }: { entries: ProgrammeChild[] }) {
-  const eventTypeOptions = useEventTypeOptions();
-  const typeLabel = (slug: string) =>
-    eventTypeOptions.find((option) => option.value === slug)?.label ?? slug;
   const { t } = useTranslation();
   const [axis, setAxis] = useState<'day' | 'type'>('day');
 
@@ -144,7 +144,7 @@ export function EventProgramme({ entries }: { entries: ProgrammeChild[] }) {
       {parades.length > 0 && (
         <section aria-labelledby="programme-parade" className="mb-8">
           <div className="mb-4 flex items-center gap-4">
-            <TransitIcon name="march" size={24} className="shrink-0 text-foreground" />
+            <TransitIcon name="march" size={20} className="shrink-0 text-foreground" />
             <h3 id="programme-parade" className="text-title font-bold">
               {t('events.programme.parade', 'Parade')}
             </h3>
@@ -160,7 +160,7 @@ export function EventProgramme({ entries }: { entries: ProgrammeChild[] }) {
 
       {offerToggle && (
         <div className="mb-6 flex items-center gap-2">
-          <TransitIcon name="hours" size={20} className="shrink-0 text-muted-foreground" />
+          <TransitIcon name="hours" size={16} className="shrink-0 text-muted-foreground" />
           {(['day', 'type'] as const).map((option) => (
             <button
               key={option}
@@ -169,7 +169,7 @@ export function EventProgramme({ entries }: { entries: ProgrammeChild[] }) {
               aria-pressed={axis === option}
               className={
                 axis === option
-                  ? 'rounded-badge bg-track-pink px-2 py-0.5 text-2xs font-bold uppercase tracking-wider text-foreground'
+                  ? 'rounded-badge border border-track-ring bg-track-pink px-2 py-0.5 text-2xs font-bold uppercase tracking-wider text-foreground'
                   : 'rounded-badge px-2 py-0.5 text-2xs uppercase tracking-wider text-muted-foreground'
               }
             >

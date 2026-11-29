@@ -30,7 +30,7 @@ const SUGGESTIONS: ReadonlyArray<{
   { to: '/venues', icon: 'near-you', labelKey: 'nav.venues', fallback: 'Venues' },
   { to: '/events', icon: 'events', labelKey: 'nav.events', fallback: 'Events' },
   { to: '/map', icon: 'map', labelKey: 'nav.map', fallback: 'Map' },
-  { to: '/hub/people', icon: 'community', labelKey: 'nav.community', fallback: 'Community' },
+  { to: '/community', icon: 'community', labelKey: 'nav.community', fallback: 'Community' },
 ];
 
 /** First path segment → entity type + i18n key for type-aware copy. Mirrors
@@ -117,7 +117,7 @@ function StopRow({
 const SECTION_LABEL = 'text-13 font-bold uppercase tracking-label text-muted-foreground';
 
 const END_OF_LINE_LINK =
-  'inline-flex items-center gap-2 rounded-element bg-background/15 px-4 py-2 text-15 font-bold text-background no-underline transition-colors hover:bg-background hover:text-foreground';
+  'border inline-flex items-center gap-2 border-background px-4 py-2 text-15 font-bold text-background no-underline transition-colors hover:bg-background hover:text-foreground';
 
 const NotFound = () => {
   const location = useLocation();
@@ -235,7 +235,7 @@ const NotFound = () => {
           </Button>
           <Button asChild className="gap-2">
             <LocalizedLink to="/">
-              <TransitIcon name="home-base" size={22} />
+              <TransitIcon name="home-base" size={18} />
               {t('pages.notFound.returnHome', 'Return Home')}
             </LocalizedLink>
           </Button>
@@ -264,7 +264,7 @@ const NotFound = () => {
             className="h-12"
           />
           <Button type="submit" className="h-12 shrink-0 gap-2 px-6">
-            <TransitIcon name="search" size={22} />
+            <TransitIcon name="search" size={18} />
             {t('pages.notFound.searchSubmit', 'Search')}
           </Button>
         </form>
@@ -324,7 +324,7 @@ const NotFound = () => {
       {/* Terminus: the lines you can pick up instead. */}
       <section
         aria-labelledby="notfound-end-of-line"
-        className="mt-12 overflow-hidden rounded-container bg-foreground p-6 text-background md:p-8"
+        className="mt-12 bg-foreground p-6 text-background md:p-8"
       >
         <p className="text-13 font-bold uppercase tracking-label text-background/70">
           {t('pages.notFound.suggestionsLabel', 'End of line')}
@@ -335,7 +335,7 @@ const NotFound = () => {
         <div className="mt-8 flex flex-wrap gap-2">
           {SUGGESTIONS.map(({ to, icon, labelKey, fallback }) => (
             <LocalizedLink key={to} to={to} className={END_OF_LINE_LINK}>
-              <TransitIcon name={icon} size={22} />
+              <TransitIcon name={icon} size={18} />
               {t(labelKey, fallback)}
             </LocalizedLink>
           ))}

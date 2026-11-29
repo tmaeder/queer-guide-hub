@@ -59,7 +59,7 @@ export function Band({
     <section
       aria-labelledby={headingId}
       className={cn(
-        'overflow-hidden rounded-panel border-b border-border-hairline',
+        'border-b border-border-hairline',
         surface === 'tint' && 'bg-surface-container',
       )}
     >
@@ -89,10 +89,7 @@ export function Band({
             <div className="flex flex-wrap items-center gap-4">
               {action}
               {seeAllHref && (
-                <LocalizedLink
-                  to={seeAllHref}
-                  className="inline-flex min-h-11 items-center text-15 font-bold no-underline"
-                >
+                <LocalizedLink to={seeAllHref} className="text-15 font-bold no-underline">
                   {seeAllLabel} →
                 </LocalizedLink>
               )}

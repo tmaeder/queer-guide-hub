@@ -1,4 +1,3 @@
-import { personAuthorCandidate } from '../_shared/news-author.ts'
 import { getServiceClient, jsonResponse, errorResponse, corsResponse, requireInternalOrAdmin } from '../_shared/supabase-client.ts'
 import { withCircuitBreaker } from '../_shared/circuit-breaker.ts'
 import type { SourceAdapter, RawItem, NormalizedItem, AdapterConfig } from '../_shared/source-adapter.ts'
@@ -112,12 +111,6 @@ const rssNewsAdapter: SourceAdapter = {
     // 83 items. 500 sits well inside that gap and bounds the staging payload.
     const RUN_ITEM_BUDGET = 500
     let skippedForItems = 0
-
-    // Counter-write failures are COUNTED, never swallowed. A per-fetch
-    // bookkeeping write must not lose a successful fetch, but a silent
-    // catch is how articles_fetched came to read 0 on 376 of 397 sources
-    // with nothing anywhere saying so.
-    let counterErrors = 0
 
     // A feed that KILLS the worker never reaches the catch below, so it never
     // increments consecutive_failures and can never auto-pause. That is how one
@@ -248,31 +241,6 @@ const rssNewsAdapter: SourceAdapter = {
           if (channelMeta?.link) ok.website_url = channelMeta.link
           await supabase.from('news_sources').update(ok).eq('id', source.id)
         }
-
-        // articles_fetched / avg_articles_per_fetch, in the ORIGINAL sense:
-        // items SEEN in this fetch, accumulated. Not rows committed -- dedup
-        // drops most of them, which is why the historical values run far
-        // above news_articles (pink-news 9,910 counted vs 1,777 articles).
-        //
-        // Placed AFTER the if/else and fed `articles.length`, the same
-        // quantity that chose the branch, so the counter and the
-        // empty-fetch streak can never disagree about what this fetch saw.
-        // The empty leg therefore records 0: a no-op on the total, and the
-        // EWMA decays rather than going stale.
-        //
-        // += is not expressible in a PostgREST update body, so this is an
-        // RPC that computes both columns from the stored value -- one
-        // statement, so two concurrent runs cannot lose a fetch.
-        const { error: counterError } = await supabase.rpc('news_source_record_items_seen', {
-          p_source_id: source.id,
-          p_items_seen: articles.length,
-        })
-        if (counterError) {
-          counterErrors++
-          console.warn(
-            `source-rss-news: could not record ${articles.length} item(s) seen for ${source.name}: ${counterError.message}`,
-          )
-        }
       } catch (e) {
         // Failure: exponential backoff (5min * 2^n, capped at 24h),
         // auto-pause after 8 consecutive failures.
@@ -311,12 +279,6 @@ const rssNewsAdapter: SourceAdapter = {
       console.log(`source-rss-news: hit ${RUN_ITEM_BUDGET} item budget at ${allItems.length}, skipped ${skippedForItems} feed(s) — they rotate to next run`)
     }
 
-    if (counterErrors > 0) {
-      console.warn(
-        `source-rss-news: ${counterErrors} source(s) fetched but their items-seen counters were not recorded`,
-      )
-    }
-
     return allItems
   },
 
@@ -333,11 +295,9 @@ const rssNewsAdapter: SourceAdapter = {
       dates: { start: normalizeDate(d.published_at || d.publishedAt || d.pubDate) },
       tags: extractTags(d.title as string || '', d.content as string || ''),
       metadata: {
-        author: personAuthorCandidate(typeof d.author === 'string' ? stripLoneSurrogates(d.author) : d.author, [d.source_name as string]),
-        original_author: d.original_author ?? d.author,
+        author: typeof d.author === 'string' ? stripLoneSurrogates(d.author) : d.author,
         source_id: d.source_id,
         source_name: d.source_name,
-        publisher_name: d.publisher_name,
         excerpt: excerptOf(cleanText(d.excerpt as string || d.description as string || '')),
         published_at: normalizeDate(d.published_at || d.publishedAt || d.pubDate),
         url: d.url,
@@ -448,7 +408,7 @@ async function fetchGNews(baseUrl: string): Promise<Record<string, unknown>[]> {
   const json = await res.json()
   return (json.articles || []).map((a: Record<string, unknown>) => ({
     title: a.title, content: a.content || a.description, url: a.url,
-    image_url: a.image, author: null, publisher_name: (a.source as Record<string, unknown>)?.name,
+    image_url: a.image, author: (a.source as Record<string, unknown>)?.name,
     published_at: a.publishedAt, excerpt: a.description,
   }))
 }
@@ -463,7 +423,7 @@ async function fetchTheNewsApi(baseUrl: string): Promise<Record<string, unknown>
   const json = await res.json()
   return (json.data || []).map((a: Record<string, unknown>) => ({
     title: a.title, content: a.description || a.snippet, url: a.url,
-    image_url: a.image_url, author: null, publisher_name: a.source,
+    image_url: a.image_url, author: a.source,
     published_at: a.published_at, excerpt: a.snippet || a.description,
   }))
 }

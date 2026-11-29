@@ -25,16 +25,7 @@ vi.mock('@/config/adminNavigation', () => ({
       id: 's2',
       label: 'Content',
       icon: Box,
-      items: [
-        {
-          id: 'venues',
-          label: 'Venues',
-          icon: Box,
-          route: '/admin/content/venues',
-          group: 'Places',
-          keywords: ['locations'],
-        },
-      ],
+      items: [{ id: 'venues', label: 'Venues', icon: Box, route: '/admin/content/venues' }],
     },
   ],
   resolveItemMinRole: () => 'editor',
@@ -69,7 +60,7 @@ describe('AdminCommandPalette', () => {
     expect(navigateMock).toHaveBeenCalledWith('/admin/content/venues');
   });
 
-  it.each(['venues', 'locations', 'places'])('filters by navigation search term %s', (query) => {
+  it('filters by search input', () => {
     render(
       <QueryClientProvider client={makeQc()}>
         <MemoryRouter>
@@ -80,7 +71,7 @@ describe('AdminCommandPalette', () => {
       </QueryClientProvider>,
     );
     const input = screen.getByPlaceholderText(/jump to page/i);
-    fireEvent.change(input, { target: { value: query } });
+    fireEvent.change(input, { target: { value: 'venues' } });
     expect(screen.getByText('Venues')).toBeTruthy();
     expect(screen.queryByText('Overview')).toBeNull();
   });

@@ -1,9 +1,10 @@
 /* eslint-disable react-hooks/refs -- "latest value" ref idiom: state values are mirrored into refs so callbacks defined here read the freshest value without re-creating identity. */
 import { useCallback, useMemo, useRef } from 'react';
 import { useSearchParams } from 'react-router';
-import type { MapLine, MapView } from '@/components/map/mapDomain';
-import { migrateLegacy, migratePrefs, readLines, readView } from '@/components/map/mapLegacyUrl';
+import type { LayerType } from '@/hooks/useExploreMapData';
+import { LAYER_DEFS } from '@/config/mapLayers';
 import type {
+  MapLens,
   MapShellConfig,
   MapShellFilters,
   MapShellState,
@@ -12,18 +13,23 @@ import type {
 const PREFS_KEY = 'map_shell_prefs';
 
 /**
- * Prefs are MIGRATED on read, never on write: a blob saved under the old
- * `{lens, enabledLayers}` vocabulary still answers "what did this reader
- * last choose", and rewriting it at mount would be a second writer racing
- * the one below. `migratePrefs` is pure and unit-tested.
+ * Layers enabled on first load: the surface's available layers narrowed to
+ * those flagged `defaultOn` (and not coming-soon). Keeps external/best-effort
+ * layers like `restrooms` (Refuge API) available in the picker but OFF until
+ * the user opts in, so we don't hit the external API on every pan/zoom.
  */
+function seedEnabledLayers(available: LayerType[]): LayerType[] {
+  const defaultOn = new Set(
+    LAYER_DEFS.filter((d) => d.defaultOn && !d.comingSoon).map((d) => d.type),
+  );
+  const seeded = available.filter((l) => defaultOn.has(l));
+  return seeded.length > 0 ? seeded : available;
+}
+
 function readPrefs(): Partial<MapShellState> | null {
   try {
     const raw = localStorage.getItem(PREFS_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    const migrated = migratePrefs(parsed);
-    return { ...parsed, ...migrated } as Partial<MapShellState>;
+    return raw ? JSON.parse(raw) : null;
   } catch {
     return null;
   }
@@ -45,10 +51,25 @@ function parseNum(raw: string | null, min: number, max: number): number | undefi
   return n;
 }
 
+function parseLens(raw: string | null, allowed: MapLens[]): MapLens | undefined {
+  if (!raw) return undefined;
+  const candidate = raw as MapLens;
+  return allowed.includes(candidate) ? candidate : undefined;
+}
+
+function parseLayers(raw: string | null, allowed: LayerType[]): LayerType[] | undefined {
+  if (!raw) return undefined;
+  const parsed = raw
+    .split(',')
+    .map((s) => s.trim())
+    .filter((s): s is LayerType => (allowed as string[]).includes(s));
+  return parsed.length > 0 ? parsed : undefined;
+}
+
 export interface UseMapShellStateResult {
   state: MapShellState;
-  setView: (view: MapView) => void;
-  setLines: (lines: MapLine[]) => void;
+  setLens: (lens: MapLens) => void;
+  setLayers: (layers: LayerType[]) => void;
   setFilters: (filters: MapShellFilters) => void;
   setViewport: (vp: { center: [number, number]; zoom: number }) => void;
 }
@@ -87,35 +108,21 @@ export function useMapShellState(config: MapShellConfig): UseMapShellStateResult
   const writeParams = useCallback(
     (mutate: (sp: URLSearchParams) => void) => {
       const sp = new URLSearchParams(paramsRef.current);
-      // Rule 3 of mapLegacyUrl: the legacy keys die HERE, on a write that was
-      // going to happen anyway — never in a mount-time effect, which would be
-      // a URL write outside this function and would race the 250 ms viewport
-      // timer.
-      //
-      // BEFORE `mutate`, deliberately. Run it after and a user who has just
-      // picked the surface default — which deletes the param, to keep URLs
-      // clean — would have the legacy view resurrected over their choice.
-      migrateLegacy(sp, {
-        views: config.views,
-        defaultView: config.defaultView,
-        lines: config.lines,
-        defaultLines: config.defaultLines ?? config.lines,
-      });
       mutate(sp);
       paramsRef.current = sp;
       setSearchParams(sp, { replace: true });
     },
-    [setSearchParams, config.views, config.defaultView, config.lines, config.defaultLines],
+    [setSearchParams],
   );
 
   /**
    * Saved prefs are the fallback for "no param in the URL", and this hook is
    * also what writes them — so a mount-time snapshot goes stale the moment the
    * user changes anything, and choosing the SURFACE DEFAULT became impossible:
-   * `setView` deletes the param for the default (URLs stay clean), the read
-   * path then fell through to the snapshot, and the previous view reinstated
-   * itself. With `heat` saved, clicking Stations removed `?view=heat` and left
-   * the map on Heat — no error, no way out except clearing localStorage.
+   * `setLens` deletes the param for the default (URLs stay clean), the read
+   * path then fell through to the snapshot, and the previous lens reinstated
+   * itself. With `pins` saved, clicking Combined removed `?lens=pins` and left
+   * the map on Pins — no error, no way out except clearing localStorage.
    * The ref tracks what we have actually written.
    */
   const initialPrefs = useMemo(() => readPrefs(), []);
@@ -126,35 +133,31 @@ export function useMapShellState(config: MapShellConfig): UseMapShellStateResult
     writePrefs(partial);
   }, []);
 
-  const defaultLines = useMemo<MapLine[]>(
-    () => config.defaultLines ?? config.lines,
-    [config.defaultLines, config.lines],
+  const defaultLayers = useMemo(
+    () => config.defaultEnabledLayers ?? seedEnabledLayers(config.layers),
+    [config.defaultEnabledLayers, config.layers],
   );
 
   const inMemoryRef = useRef<MapShellState>({
-    view: config.defaultView,
-    lines: defaultLines,
+    lens: config.defaultLens,
+    enabledLayers: defaultLayers,
     filters: {},
   });
 
-  // An empty saved set must fall back to the surface defaults, NOT persist as
-  // "nothing". `[] ?? config.lines` does not fall back (an empty array isn't
-  // nullish), so a once-saved `lines: []` would render a blank map on every
-  // bare /map visit. `readLines` guards on length for the same reason.
-  const savedLines = prefs?.lines?.filter((l) => config.lines.includes(l));
-  const prefLines = savedLines && savedLines.length > 0 ? savedLines : defaultLines;
-  const prefView =
-    prefs?.view && config.views.includes(prefs.view) ? prefs.view : config.defaultView;
+  const lens: MapLens = useUrl
+    ? (parseLens(searchParams.get('lens'), config.lenses) ??
+      (prefs?.lens && config.lenses.includes(prefs.lens) ? prefs.lens : config.defaultLens))
+    : inMemoryRef.current.lens;
 
-  const getParam = useCallback((key: string) => searchParams.get(key), [searchParams]);
-
-  const view: MapView = useUrl
-    ? readView(getParam, config.views, prefView)
-    : inMemoryRef.current.view;
-
-  const lines: MapLine[] = useUrl
-    ? readLines(getParam, config.lines, prefLines)
-    : inMemoryRef.current.lines;
+  // An empty saved layer set must fall back to the surface defaults, NOT
+  // persist as "no layers". `[] ?? config.layers` does not fall back (an empty
+  // array isn't nullish), so a once-saved `enabledLayers: []` would render zero
+  // layers — a blank map — on every bare /map visit. Guard on length.
+  const savedLayers = prefs?.enabledLayers?.filter((l) => config.layers.includes(l));
+  const enabledLayers: LayerType[] = useUrl
+    ? (parseLayers(searchParams.get('layers'), config.layers) ??
+      (savedLayers && savedLayers.length > 0 ? savedLayers : defaultLayers))
+    : inMemoryRef.current.enabledLayers;
 
   const filters: MapShellFilters = useMemo(() => {
     if (!useUrl) return inMemoryRef.current.filters;
@@ -198,32 +201,32 @@ export function useMapShellState(config: MapShellConfig): UseMapShellStateResult
     return undefined;
   }, [searchParams, useUrl]);
 
-  const setView = useCallback(
-    (next: MapView) => {
+  const setLens = useCallback(
+    (next: MapLens) => {
       if (useUrl) {
         writeParams((sp) => {
-          if (next === config.defaultView) sp.delete('view');
-          else sp.set('view', next);
+          if (next === config.defaultLens) sp.delete('lens');
+          else sp.set('lens', next);
         });
       } else {
-        inMemoryRef.current.view = next;
+        inMemoryRef.current.lens = next;
       }
-      savePrefs({ view: next });
+      savePrefs({ lens: next });
     },
-    [useUrl, writeParams, savePrefs, config.defaultView],
+    [useUrl, writeParams, savePrefs, config.defaultLens],
   );
 
-  const setLines = useCallback(
-    (next: MapLine[]) => {
+  const setLayers = useCallback(
+    (next: LayerType[]) => {
       if (useUrl) {
         writeParams((sp) => {
-          if (next.length === 0) sp.delete('lines');
-          else sp.set('lines', next.join(','));
+          if (next.length === 0) sp.delete('layers');
+          else sp.set('layers', next.join(','));
         });
       } else {
-        inMemoryRef.current.lines = next;
+        inMemoryRef.current.enabledLayers = next;
       }
-      savePrefs({ lines: next });
+      savePrefs({ enabledLayers: next });
     },
     [useUrl, writeParams, savePrefs],
   );
@@ -289,9 +292,9 @@ export function useMapShellState(config: MapShellConfig): UseMapShellStateResult
   );
 
   return {
-    state: { view, lines, filters, viewport },
-    setView,
-    setLines,
+    state: { lens, enabledLayers, filters, viewport },
+    setLens,
+    setLayers,
     setFilters,
     setViewport,
   };

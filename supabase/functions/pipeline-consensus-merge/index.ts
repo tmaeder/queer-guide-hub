@@ -1,4 +1,3 @@
-import { providerKey } from '../_shared/source-identity.ts'
 import { getServiceClient, jsonResponse, errorResponse, corsResponse, requireInternalOrAdmin } from '../_shared/supabase-client.ts'
 import { withErrorReporting } from '../_shared/report-api-error.ts'
 import {
@@ -137,7 +136,7 @@ Deno.serve(withErrorReporting('pipeline-consensus-merge', async (req) => {
 
       // Build source records: each staging row + the venue's current value.
       const sources: SourceRecord[] = members.map((m) => ({
-        source: providerKey(m.source_name || 'unknown'),
+        source: m.source_name || 'unknown',
         data: (m.normalized_data || {}) as Json,
       }))
       if (venue) {
@@ -289,11 +288,11 @@ Deno.serve(withErrorReporting('pipeline-consensus-merge', async (req) => {
         // Sibling rows are superseded by the primary merge — archive them.
         const siblingIds = members.filter((m) => m.id !== primary.id).map((m) => m.id)
         if (siblingIds.length > 0) {
-          const rpc = supabase as unknown as { rpc(name: string, args: Json): Promise<{ error: { message: string } | null }> }
-          const { error: archiveError } = await rpc.rpc('archive_venue_consensus_sources', {
-            p_ids: siblingIds, p_primary: primary.id, p_venue: venueId,
-          })
-          if (archiveError) throw new Error(`archive venue sources: ${archiveError.message}`)
+          await supabase.from('ingestion_staging').update({
+            disposition: 'archived',
+            enriched_data: { consensus_done: true, merged_into: primary.id },
+            updated_at: nowIso,
+          }).in('id', siblingIds)
         }
       }
       merged++

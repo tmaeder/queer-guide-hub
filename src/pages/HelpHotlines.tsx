@@ -11,12 +11,7 @@
  *   - CrisisBar and CrisisTriage render OUTSIDE the loading/error branch,
  *     so first paint always carries life-safety info even before i18n resolves
  *     or the CMS returns.
- *   - QuickExit and HideScreen sit in the content column directly beneath
- *     CrisisBar, above the fold at every breakpoint, and never float over the
- *     crisis content. They were briefly housed in a bespoke `HelpSafetyHeader`
- *     that replaced the site header; that made /help the only page in the
- *     product with no way back to anything, which is its own cost to a visitor
- *     who arrived cold. The page now carries the ordinary chrome.
+ *   - QuickExit (ESC) and HideScreen are the first things in the container.
  *   - Call-now lines and referral directories are rendered in different shapes,
  *     not just different sections (audit H-1).
  *   - The page is animation-free: no PageHeader (`.content-enter`), no
@@ -40,16 +35,14 @@ import { useHotlineBookmarks } from '@/hooks/useHotlineBookmarks';
 import { useGeoCountry } from '@/hooks/useGeoCountry';
 import { useOrganizationsList } from '@/hooks/useOrganization';
 import { PageContainer } from '@/components/layout/PageContainer';
+import { QuickExit } from '@/components/safety/QuickExit';
 import { CrisisBar } from '@/components/help/CrisisBar';
 import { CrisisTriage } from '@/components/help/CrisisTriage';
 import { HelpFilterSpine } from '@/components/help/HelpFilterSpine';
 import { HotlineRow } from '@/components/help/HotlineRow';
 import { DirectoryList } from '@/components/help/DirectoryList';
 import { MoreSupportBand } from '@/components/help/MoreSupportBand';
-import { HideScreen } from '@/components/safety/HideScreen';
-import { QuickExit } from '@/components/safety/QuickExit';
 import {
-  channelHref,
   COUNTRY_NAMES,
   countryLabel,
   isDirectory,
@@ -78,7 +71,7 @@ function buildEmergencyJsonLd(country: string, hero: Hotline | null): Record<str
 }
 
 export default function HelpHotlines() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { bookmarkedIds, isBookmarked, toggle: toggleBookmark } = useHotlineBookmarks();
   const params = useParams<{ country?: string }>();
@@ -163,14 +156,7 @@ export default function HelpHotlines() {
 
   // The ONE ranking, over the unfiltered list. Feeds both the CTA and the
   // JSON-LD, so a search keystroke can never rewrite the structured data.
-  const hero = useMemo(
-    () => selectPrimaryLine(hotlines, countryFilter, new Date(), i18n.resolvedLanguage),
-    [hotlines, countryFilter, i18n.resolvedLanguage],
-  );
-
-  const heroPhone = hero
-    ? (hero.channels?.find((channel) => channel.kind === 'phone')?.value ?? hero.phone)
-    : null;
+  const hero = useMemo(() => selectPrimaryLine(hotlines, countryFilter), [hotlines, countryFilter]);
 
   const savedLines = useMemo(
     () => (bookmarkedIds.size === 0 ? [] : hotlines.filter((h) => bookmarkedIds.has(h.id))),
@@ -200,20 +186,11 @@ export default function HelpHotlines() {
 
   return (
     <PageContainer>
-      {/* Synchronous life-safety strip — no CMS or locale request can leave a
-          dead row above the acute-danger action. */}
-      <CrisisBar country={countryFilter} />
+      <QuickExit />
 
-      {/* Privacy and exit actions, in the content column directly under the
-          strip. They are deliberately NOT a fixed overlay: a floating control
-          is the one thing that can cover crisis content, and it is also the
-          thing that would make this page stop looking like the rest of the
-          site. Immediately after CrisisBar they are above the fold at every
-          breakpoint without pinning anything. */}
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        <HideScreen />
-        <QuickExit />
-      </div>
+      {/* First in the DOM, synchronous, carries HideScreen — no dead rows above
+          the life-safety strip. */}
+      <CrisisBar />
 
       <div className="mt-6">
         <CrisisTriage
@@ -228,14 +205,8 @@ export default function HelpHotlines() {
 
       {/* The seam. Everything above answers "what do I do now"; everything
           below is for browsing, and the rule says so out loud. */}
-      <section
-        className="mt-8 border-t border-border-hairline pt-10 md:mt-12 md:pt-12"
-        aria-labelledby="help-browse"
-      >
-        <h2
-          id="help-browse"
-          className="text-balance font-display text-headline leading-tight md:text-display"
-        >
+      <section className="mt-12 border-t border-border-hairline pt-8" aria-labelledby="help-browse">
+        <h2 id="help-browse" className="font-display text-headline leading-tight">
           {t('help.browse_title', 'Browse every line')}
         </h2>
 
@@ -276,7 +247,7 @@ export default function HelpHotlines() {
         ) : (
           <>
             {callNow.length > 0 && (
-              <ul className="m-0 mt-6 list-none border-y border-border-hairline p-0">
+              <ul className="m-0 mt-6 list-none bg-card p-0 rounded-container shadow-soft">
                 {callNow.map((h) => (
                   <li key={h.id} className="border-b border-border-hairline last:border-b-0">
                     <HotlineRow
@@ -310,28 +281,9 @@ export default function HelpHotlines() {
 
       <MoreSupportBand orgs={supportOrgs} />
 
-      <div className="mt-14 border-t border-border-hairline py-10 text-left md:flex md:items-center md:justify-between md:gap-8">
-        <div>
-          <p className="text-title font-bold leading-tight">
-            {t('help.subtitle', 'You are not alone. Help is available right now.')}
-          </p>
-          <p className="mt-2 max-w-prose text-13 leading-relaxed text-muted-foreground">
-            {t('help.disclaimer', 'Queer Guide does not replace professional help.')}
-          </p>
-        </div>
-        {heroPhone && hero && (
-          <a
-            href={channelHref({ kind: 'phone', value: heroPhone })}
-            className="mt-6 inline-flex min-h-12 items-center justify-center rounded-element bg-foreground px-6 text-15 font-bold text-background no-underline transition-opacity hover:opacity-90 active:opacity-80 md:mt-0"
-            aria-label={t('help.call_aria', 'Call {{name}} {{phone}}', {
-              name: hero.name,
-              phone: heroPhone,
-            })}
-          >
-            {t('help.call_now', 'Call now')} · {heroPhone}
-          </a>
-        )}
-      </div>
+      <p className="mt-12 border-t border-border-hairline pt-6 text-13 text-muted-foreground">
+        {t('help.disclaimer', 'Queer Guide does not replace professional help.')}
+      </p>
     </PageContainer>
   );
 }

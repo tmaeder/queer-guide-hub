@@ -12,8 +12,6 @@ export interface Redirect {
   id: string;
   type: RedirectType;
   slug: string | null;
-  domain_id?: string | null;
-  domain_hostname?: string | null;
   source_path: string | null;
   match_kind: MatchKind;
   target: string;

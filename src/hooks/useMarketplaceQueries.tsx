@@ -141,30 +141,19 @@ export interface MarketplaceTagFacet {
   count: number;
 }
 
-/**
- * Namespaced attribute-tag counts scoped to a department / group, content-rating gated.
- *
- * `inStock` defaults TRUE to match `marketplace_browse_page`'s own `in_stock`
- * default — the count printed on a chip must come from the same gates as the
- * grid that clicking it produces, or the chip advertises listings it cannot
- * deliver. Measured before the fix: `color-black` on apparel read 1,156 while
- * the grid returned 1,119, the difference being exactly the 37 out-of-stock
- * rows. Pass the caller's real availability wherever that is user-toggleable.
- */
+/** Namespaced attribute-tag counts scoped to a department / group, content-rating gated. */
 export function useMarketplaceTagFacets(
   department: string | null | undefined,
   group: string | null | undefined,
   includeAdult = false,
-  inStock = true,
 ) {
   return useAsync<MarketplaceTagFacet[]>(
-    [department, group, includeAdult, inStock],
+    [department, group, includeAdult],
     async () => {
       const { data, error } = await supabase.rpc('get_marketplace_tag_facets', {
         p_department: department ?? null,
         p_subcategory_group: group ?? null,
         p_include_adult: includeAdult,
-        p_in_stock: inStock,
       });
       if (error || !data) return [];
       type Row = {
@@ -312,7 +301,6 @@ export function useMarketplaceListingsRelated(limit = 4) {
         .from('marketplace_listings')
         .select('*, venues(name, address, city)')
         .eq('status', 'active')
-        .eq('overview_eligible', true)
         .in('content_rating', SFW_RATINGS)
         .order('featured', { ascending: false })
         .order('lgbti_relevance_score', { ascending: false, nullsFirst: false })
@@ -347,9 +335,9 @@ export function useMarketplaceListingsForOccasion(occasionSlug: string | undefin
         .from('marketplace_listings')
         .select('*')
         .eq('status', 'active')
-        .eq('overview_eligible', true)
         .in('id', ids)
         .in('content_rating', ['sfw', 'suggestive'])
+        .not('images', 'is', null)
         .order('boutique_score', { ascending: false, nullsFirst: false })
         .limit(limit);
       if (error || !data) return [];
@@ -400,7 +388,6 @@ export function useMarketplaceSimilarListings(listing: MarketplaceListing | null
         .from('marketplace_listings')
         .select('*, venues(name, address, city)')
         .eq('status', 'active')
-        .eq('overview_eligible', true)
         .in('content_rating', SFW_RATINGS)
         .neq('id', listing.id)
         .limit(limit);

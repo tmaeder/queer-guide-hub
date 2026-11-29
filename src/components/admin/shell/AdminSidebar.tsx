@@ -1,11 +1,10 @@
-import { useAdminReviewSummary } from '@/hooks/useAdminReview';
 /**
  * AdminSidebar -- Unified left navigation for the admin console.
  * Search-to-filter, pinned favourites, grouped Content subheaders, live counts
  * (shared useAdminCounts), berry active indicator, and a collapse-to-icon-rail.
  */
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useLocation, Link } from 'react-router';
 import {
   ChevronDown,
@@ -27,7 +26,6 @@ import { Input } from '@/components/ui/input';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 import { adminNavSections, resolveItemMinRole } from '@/config/adminNavigation';
-import { matchesAdminNavSearch } from '@/config/adminNavSearch';
 import type { AdminNavItem, AdminNavSection } from '@/config/adminNavigation';
 import { supabase } from '@/integrations/supabase/client';
 import { useTheme } from '@/components/theme/ThemeProvider';
@@ -84,19 +82,12 @@ function CountBadge({ count, overdue }: { count: number | undefined; overdue?: n
 
 export function AdminSidebar() {
   const location = useLocation();
-  const navigationRef = useRef<HTMLDivElement>(null);
   const { user } = useAuth();
   const { theme, setTheme } = useTheme();
   const { effectiveRole } = useGranularRoles();
   const isAdmin = effectiveRole === 'admin';
 
   const { data: counts, isLoading: countsLoading } = useAdminCounts();
-  // The queue workspace supplies these exact totals through its own request.
-  const review = useAdminReviewSummary(
-    !['/admin', '/admin/governance', '/admin/inbox', '/admin/review'].includes(
-      location.pathname.replace(/\/$/, ''),
-    ),
-  );
   const { pins, togglePin, isPinned } = useAdminNavPins();
 
   const [search, setSearch] = useState('');
@@ -121,9 +112,10 @@ export function AdminSidebar() {
 
   const [sectionOpen, setSectionOpen] = useState<Record<string, boolean>>(() => {
     const initial: Record<string, boolean> = {};
-    initial.cockpit = true;
+    for (const section of adminNavSections) initial[section.id] = section.defaultExpanded ?? true;
     return initial;
   });
+  const toggleSection = (id: string) => setSectionOpen((p) => ({ ...p, [id]: !p[id] }));
 
   const canSee = (item: AdminNavItem, section: AdminNavSection) =>
     isAdmin || roleAtLeast(effectiveRole, resolveItemMinRole(item, section));
@@ -139,14 +131,6 @@ export function AdminSidebar() {
   }, [effectiveRole, isAdmin]);
 
   const itemCount = (item: AdminNavItem) => {
-    if (item.id === 'overview')
-      return {
-        // decisions_total, not all_total: the latter also counts machine detector findings
-        // ("this field is empty"), which would badge the nav with 335k instead of 54k.
-        count: review.data?.decisions_total,
-        overdue: review.data?.overdue_total ?? 0,
-        hasCount: true,
-      };
     const key = item.countTable ?? item.reviewCountKey;
     const { count, overdue } = readCount(counts, key);
     return { count, overdue, hasCount: Boolean(item.countTable || item.reviewCountKey) };
@@ -155,7 +139,7 @@ export function AdminSidebar() {
   const isItemActive = (item: AdminNavItem) =>
     item.route === '/admin'
       ? location.pathname === '/admin'
-      : location.pathname === item.route || location.pathname.startsWith(item.route + '/');
+      : location.pathname.startsWith(item.route);
 
   /**
    * The ONE row that may announce itself as the current page.
@@ -178,17 +162,6 @@ export function AdminSidebar() {
     // isItemActive closes over location.pathname, which is the real dependency.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visibleItems, location.pathname]);
-
-  // Keep the current destination in view without moving the page itself.
-  useEffect(() => {
-    const navigation = navigationRef.current;
-    const current = navigation?.querySelector<HTMLElement>('[aria-current="page"]');
-    if (!navigation || !current) return;
-    const viewport = navigation.getBoundingClientRect();
-    const row = current.getBoundingClientRect();
-    if (row.top < viewport.top) navigation.scrollTop += row.top - viewport.top;
-    else if (row.bottom > viewport.bottom) navigation.scrollTop += row.bottom - viewport.bottom;
-  }, [currentRoute, collapsed, sectionOpen]);
 
   const userEmail = user?.email ?? '';
   const userDisplayName =
@@ -213,7 +186,7 @@ export function AdminSidebar() {
   // every `location.pathname` change, which a Link triggers exactly as
   // navigate() did.
   function NavRow({ item }: { item: AdminNavItem }) {
-    const active = item.route === currentRoute;
+    const active = isItemActive(item);
     const { count, overdue, hasCount } = itemCount(item);
     const pinned = isPinned(item.id);
 
@@ -226,7 +199,7 @@ export function AdminSidebar() {
         // ancestor row and would claim the page three times over.
         aria-current={item.route === currentRoute ? 'page' : undefined}
         className={cn(
-          'rounded-element mx-1.5 mb-px py-1.5 inline-flex items-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring w-[calc(100%-12px)] no-underline text-foreground',
+          'rounded-element mx-1.5 mb-px py-1.5 inline-flex items-center gap-2 transition-all hover:translate-x-0.5 w-[calc(100%-12px)] no-underline text-foreground',
           active
             ? 'bg-muted font-semibold border-l border-border-hairline pl-4'
             : 'pl-4.5 border-l border-transparent',
@@ -305,19 +278,27 @@ export function AdminSidebar() {
 
   // ── Render a section's items, with optional group subheaders ─────
   function SectionItems({ items }: { items: AdminNavItem[] }) {
+    const ungrouped = items.filter((i) => !i.group);
+    const groups: string[] = [];
+    for (const i of items) if (i.group && !groups.includes(i.group)) groups.push(i.group);
+
     return (
       <div className="flex flex-col">
-        {items.map((item, index) => (
-          <div key={item.id}>
-            {!collapsed && item.group && item.group !== items[index - 1]?.group && (
+        {ungrouped.map((item) => (
+          <NavRow key={item.id} item={item} />
+        ))}
+        {groups.map((g) => (
+          <div key={g}>
+            {!collapsed && (
               <div className="mx-4 mt-2 mb-0.5 text-3xs font-semibold uppercase tracking-label text-muted-foreground">
-                {item.group}
+                {g}
               </div>
             )}
-            {!item.group && index > 0 && items[index - 1]?.group && (
-              <div className="my-1.5 mx-4 border-t border-border" />
-            )}
-            <NavRow item={item} />
+            {items
+              .filter((i) => i.group === g)
+              .map((item) => (
+                <NavRow key={item.id} item={item} />
+              ))}
           </div>
         ))}
       </div>
@@ -326,7 +307,9 @@ export function AdminSidebar() {
 
   const searching = search.trim().length > 0;
   const searchResults = searching
-    ? visibleItems.filter(({ item, section }) => matchesAdminNavSearch(item, section, search))
+    ? visibleItems.filter(({ item }) =>
+        item.label.toLowerCase().includes(search.trim().toLowerCase()),
+      )
     : [];
 
   const pinnedItems = pins
@@ -337,7 +320,7 @@ export function AdminSidebar() {
     <TooltipProvider>
       <div
         className={cn(
-          'sticky top-0 h-dvh border-r border-border bg-background flex flex-col overflow-hidden transition-[width]',
+          'min-h-full border-r border-border bg-background flex flex-col overflow-hidden transition-[width]',
           collapsed ? 'w-[64px]' : 'w-[260px]',
         )}
       >
@@ -361,7 +344,7 @@ export function AdminSidebar() {
             {!collapsed && (
               <div className="min-w-0">
                 <p className="text-sm font-bold tracking-tight leading-tight">Admin Console</p>
-                <p className="text-xs2 text-muted-foreground">Editorial workspace</p>
+                <p className="text-xs2 text-muted-foreground">Manage everything</p>
               </div>
             )}
             {!collapsed && isAdmin && (
@@ -389,8 +372,8 @@ export function AdminSidebar() {
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Find a page…"
-                className="h-10 pl-8 text-13 rounded-element"
+                placeholder="Search nav — or ⌘K for everything"
+                className="h-8 pl-8 text-13 rounded-element"
                 aria-label="Search navigation"
               />
             </div>
@@ -398,7 +381,7 @@ export function AdminSidebar() {
         )}
 
         {/* Scrollable nav area */}
-        <div ref={navigationRef} className="min-h-0 flex-1 overflow-auto py-1">
+        <div className="flex-1 overflow-auto py-1">
           {searching ? (
             <div className="flex flex-col">
               {searchResults.length === 0 ? (
@@ -428,47 +411,22 @@ export function AdminSidebar() {
               {adminNavSections.map((section, sectionIdx) => {
                 const items = section.items.filter((i) => canSee(i, section));
                 if (items.length === 0) return null;
-                const isCurrentSection = items.some((item) => item.route === currentRoute);
-                const isOpen = sectionOpen[section.id] ?? isCurrentSection;
+                const isOpen = sectionOpen[section.id] ?? section.defaultExpanded ?? true;
 
                 if (collapsed) {
-                  return (
-                    <Tooltip key={section.id}>
-                      <TooltipTrigger asChild>
-                        <button
-                          type="button"
-                          aria-label={`Open ${section.label} navigation`}
-                          onClick={() => {
-                            toggleCollapsed();
-                            setSectionOpen((prev) => ({ ...prev, [section.id]: true }));
-                          }}
-                          className={cn(
-                            'mx-2 mb-2 flex h-12 w-12 items-center justify-center rounded-element hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                            isCurrentSection && 'bg-muted',
-                          )}
-                        >
-                          <section.icon size={18} aria-hidden="true" />
-                        </button>
-                      </TooltipTrigger>
-                      <TooltipContent side="right">{section.label}</TooltipContent>
-                    </Tooltip>
-                  );
+                  // Icon rail: flat icons, no section chrome.
+                  return <SectionItems key={section.id} items={items} />;
                 }
 
                 return (
                   <div key={section.id}>
                     {sectionIdx > 0 && <div className="my-1.5 mx-4 border-t border-border" />}
-                    <Collapsible
-                      open={isOpen}
-                      onOpenChange={() =>
-                        setSectionOpen((prev) => ({ ...prev, [section.id]: !isOpen }))
-                      }
-                    >
+                    <Collapsible open={isOpen} onOpenChange={() => toggleSection(section.id)}>
                       <CollapsibleTrigger asChild>
                         <button
                           type="button"
                           aria-expanded={isOpen}
-                          className="w-[calc(100%-12px)] rounded-element mx-1.5 mb-px py-1 px-2 inline-flex items-center gap-2 min-h-10 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          className="w-[calc(100%-12px)] rounded-element mx-1.5 mb-px py-1 px-2 inline-flex items-center gap-2 hover:translate-x-0.5 transition-transform"
                           style={{ marginTop: sectionIdx === 0 ? 4 : 0 }}
                         >
                           <span
@@ -491,11 +449,6 @@ export function AdminSidebar() {
                         <SectionItems items={items} />
                       </CollapsibleContent>
                     </Collapsible>
-                    {!isOpen &&
-                      isCurrentSection &&
-                      items
-                        .filter((item) => item.route === currentRoute)
-                        .map((item) => <NavRow key={item.id} item={item} />)}
                   </div>
                 );
               })}

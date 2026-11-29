@@ -26,7 +26,6 @@ import { SaveTripButton } from '@/components/trips/SaveTripButton';
 import { supabase } from '@/integrations/supabase/client';
 import { cn } from '@/lib/utils';
 import { qk } from '@/lib/queryKeys';
-import { useActiveTrip } from '@/hooks/useActiveTrip';
 
 interface Props {
   trip: DiscoverableTrip;
@@ -55,7 +54,6 @@ export function PublicTripCard({ trip }: Props) {
   const navigate = useLocalizedNavigate();
   const { user } = useAuth();
   const { createTrip } = useTripMutations();
-  const { setActiveTripId } = useActiveTrip();
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const [forking, setForking] = useState(false);
@@ -107,7 +105,6 @@ export function PublicTripCard({ trip }: Props) {
         });
         queryClient.invalidateQueries({ queryKey: qk.trip.lists() });
         queryClient.invalidateQueries({ queryKey: ['discoverable-trips'] });
-        setActiveTripId(rpcData);
         navigate(`/trips/${rpcData}`);
         return;
       }
@@ -132,7 +129,6 @@ export function PublicTripCard({ trip }: Props) {
         primary_country_id: trip.primary_country_id,
         primary_city_name: trip.cities[0],
       });
-      setActiveTripId(created.id);
       toast({
         title: t('trips.discover.forked', 'Trip created'),
         description: t(
@@ -154,7 +150,6 @@ export function PublicTripCard({ trip }: Props) {
 
   return (
     <Card
-      hoverable
       onClick={onOpen}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -164,7 +159,7 @@ export function PublicTripCard({ trip }: Props) {
       }}
       role="button"
       tabIndex={0}
-      className="overflow-hidden cursor-pointer focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2"
+      className="overflow-hidden cursor-pointer transition-[transform,opacity] duration-fast hover:opacity-90 focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2"
     >
       {trip.cover_image_url && (
         <CardImage src={trip.cover_image_url} alt={title} height={160}>

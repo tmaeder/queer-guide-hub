@@ -66,8 +66,8 @@ export const EmptyState = ({
             className="text-foreground"
           />
         </div>
-        <h2 className="mb-2 text-title font-bold">{title}</h2>
-        <p className="mx-auto mb-6 max-w-md text-15 text-muted-foreground">{description}</p>
+        <h2 className="text-lg font-semibold mb-2">{title}</h2>
+        <p className="text-sm text-muted-foreground mb-6 max-w-md mx-auto">{description}</p>
         {variant === 'filtered' && activeFilters && activeFilters.length > 0 && (
           <div
             className="flex flex-wrap gap-2 justify-center mb-6"
@@ -80,7 +80,7 @@ export const EmptyState = ({
                   type="button"
                   onClick={chip.onRemove}
                   aria-label={`${t('common.remove', 'Remove')} ${chip.label}`}
-                  className="inline-flex h-4 w-4 min-h-11 min-w-11 items-center justify-center rounded-full hover:bg-muted"
+                  className="inline-flex h-4 w-4 items-center justify-center rounded-full hover:bg-muted"
                 >
                   <X className="h-3 w-3" />
                 </button>
@@ -139,7 +139,7 @@ export const LoadingTimeout = ({ message, onRetry }: LoadingTimeoutProps) => {
   return (
     <Card>
       <CardContent>
-        <p className="mb-4 text-15 text-muted-foreground">{text}</p>
+        <p className="text-base text-muted-foreground mb-4">{text}</p>
         <Button variant="outline" onClick={onRetry}>
           {t('common.tryAgain', 'Try Again')}
         </Button>
@@ -185,11 +185,11 @@ export const ErrorState = ({
     <Card>
       <CardContent>
         <div role="alert" aria-live="polite">
-          <h2 className={`text-title font-bold text-destructive ${description ? 'mb-2' : 'mb-4'}`}>
+          <h2 className={`text-lg font-semibold text-destructive ${description ? 'mb-2' : 'mb-4'}`}>
             {headline}
           </h2>
           {description && (
-            <p className="mb-4 max-w-md text-15 text-muted-foreground">{description}</p>
+            <p className="text-sm text-muted-foreground mb-4 max-w-md">{description}</p>
           )}
           <div className="flex flex-wrap gap-4">
             {primaryAction && (

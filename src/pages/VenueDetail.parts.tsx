@@ -1,7 +1,7 @@
-import { Star, MapPin, Phone, Globe, Mail, Navigation2, Sparkles } from 'lucide-react';
+import { Star, MapPin, Phone, Globe, Mail, Luggage, Navigation2, Sparkles } from 'lucide-react';
+import { Instagram } from '@/components/icons/brand';
 import { Card, CardContent } from '@/components/ui/card';
 import { EntitySocialLinks } from '@/components/entity/EntitySocialLinks';
-import { buildProfileUrl, normalizeHandle, normalizeSocialLinks } from '@/lib/social/registry';
 import { ShareMenu } from '@/components/share/ShareMenu';
 import { TagChipRow } from '@/components/tags/TagChipRow';
 import { Button } from '@/components/ui/button';
@@ -11,7 +11,6 @@ import { HoursTable, type HoursRow } from '@/components/transit/HoursTable';
 import { NestedEntityCard } from '@/components/transit/NestedEntityCard';
 import { MapInset } from '@/components/transit/MapInset';
 import { PhotoInset } from '@/components/transit/PhotoInset';
-import { TripAction } from '@/components/trips/TripAction';
 import { FavoriteButton } from '@/components/ui/favorite-button';
 import { ReportButton } from '@/components/moderation/ReportButton';
 import { AdminEditButton } from '@/components/admin/AdminEditButton';
@@ -36,8 +35,6 @@ import { fetchVenueWithReviews } from '@/hooks/usePageFetchers';
 import { useTranslation } from 'react-i18next';
 import { GlossaryLinkedText } from '@/components/tags/GlossaryLinkedText';
 import { localizedField, type I18nMap } from '@/lib/localizeContent';
-import { useVisitedPlaceLookup } from '@/hooks/useVisitedPlaceLookup';
-import { formatPlaceLabel } from '@/lib/formatPlaceLabel';
 
 type Venue = Database['public']['Tables']['venues']['Row'];
 export type VenueReview = Database['public']['Tables']['venue_reviews']['Row'] & {
@@ -46,7 +43,7 @@ export type VenueReview = Database['public']['Tables']['venue_reviews']['Row'] &
 
 export type VenueWithRelations = Venue & {
   social_links?: Record<string, string> | null;
-  cities?: { id: string; slug?: string; name: string; region_code?: string | null } | null;
+  cities?: { id: string; slug?: string; name: string } | null;
   countries?: {
     id: string;
     slug?: string;
@@ -65,7 +62,7 @@ export type SocialSignals = ReturnType<typeof useVenueSocialSignals>['data'];
 // Geo embeds are BARE (no :city_id column hints): after the P2 FK re-point they
 // resolve via PostgREST computed relationships, which column hints bypass.
 export const VENUE_SELECT_FIELDS =
-  '*, cities(id, slug, name, region_code), countries(id, slug, name, equality_score, lgbti_criminalization), organizations:organization_id(slug, name, roles)';
+  '*, cities(id, slug, name), countries(id, slug, name, equality_score, lgbti_criminalization), organizations:organization_id(slug, name, roles)';
 
 export interface FetchVenueResult {
   venue: VenueWithRelations | null;
@@ -106,30 +103,6 @@ export function buildVenueBreadcrumbs(
     }).map((c) => ({ label: c.label as string, href: c.href })),
     { label: venue.name },
   ];
-}
-
-/**
- * True when `social_links` holds at least one usable profile URL. Exported so
- * the descriptor's section guard and `VenueLocationContact`'s own null-return
- * agree: a venue whose only contact data is Facebook/Instagram/X used to get no
- * "Location & contact" section at all, because neither check read this column.
- */
-export function hasSocialLinks(links: unknown): boolean {
-  if (!links || typeof links !== 'object' || Array.isArray(links)) return false;
-  return Object.keys(normalizeSocialLinks(links as Record<string, unknown>)).length > 0;
-}
-
-/**
- * The bare Instagram handle behind `venues.instagram`, or null.
- *
- * The column is NOT a handle in practice: `sync_venue_instagram_from_social`
- * copies `social_links.instagram` into it verbatim, and that is a URL. Measured
- * 2026-10-04, all 110 non-empty values were full URLs, so the page linked
- * `https://instagram.com/https://www.instagram.com/x` and printed "@https://…".
- * `normalizeHandle` accepts a URL, an "@handle" or a bare handle.
- */
-export function instagramHandle(raw: string | null | undefined): string | null {
-  return normalizeHandle('instagram', raw ?? '');
 }
 
 // venue.tags is uncontrolled scraper data — some rows carry 40+ noisy terms.
@@ -186,51 +159,11 @@ export function getOpenNow(hours: unknown): boolean | null {
   return null;
 }
 
-// Google-sourced `regular` arrays split an overnight shift at midnight: a bar
-// open Tue 22:00–04:00 arrives as {day:2, 2200, +0000} plus {day:3, 0000, 0400}.
-// Rendered verbatim that reads "Wed 00:00–04:00, 22:00–00:00 (next day)", which
-// misattributes Tuesday night to Wednesday. Rejoin each pair into one window
-// on the day the shift STARTS; the after-midnight half is dropped from the
-// following day. Only an exact midnight seam is joined, so a real early-morning
-// opening (e.g. 00:30) is never swallowed.
-const endsAtMidnight = (close: unknown) =>
-  close === '+0000' || close === '2400' || close === '+2400';
-const isoDay = (day: number) => (day >= 1 && day <= 7 ? day : ((day + 6) % 7) + 1);
-
-function mergeMidnightSplits(regular: HoursPeriod[]): HoursPeriod[] {
-  const periods = regular.map((p) => ({ ...p, day: isoDay(p.day) }));
-  // Pass 1: pair every midnight-ending window with the next day's 00:00 one.
-  const partnerOf = new Map<number, number>();
-  const consumed = new Set<number>();
-  periods.forEach((p, i) => {
-    if (!endsAtMidnight(p.close)) return;
-    const nextDay = (p.day % 7) + 1;
-    const j = periods.findIndex(
-      (q, k) =>
-        k !== i &&
-        !consumed.has(k) &&
-        q.day === nextDay &&
-        q.open === '0000' &&
-        // A 24h day (00:00–+0000) is its own window, not a continuation.
-        !endsAtMidnight(q.close),
-    );
-    if (j === -1) return;
-    partnerOf.set(i, j);
-    consumed.add(j);
-  });
-  // Pass 2: emit merged windows; drop the after-midnight halves.
-  return periods.flatMap((p, i) => {
-    if (consumed.has(i)) return [];
-    const j = partnerOf.get(i);
-    return j === undefined ? [p] : [{ day: p.day, open: p.open, close: periods[j].close }];
-  });
-}
-
 // Collapse the `regular` array into a record keyed by day-name. Multiple
 // open windows per day (e.g. lunch + dinner) are joined with ", ".
 function regularToDayMap(regular: HoursPeriod[]): Record<string, string> {
   const out: Record<string, string> = {};
-  for (const p of mergeMidnightSplits(regular)) {
+  for (const p of regular) {
     // day 1..7 = Mon..Sun (ISO). Some sources use 0..6 = Sun..Sat;
     // accept both gracefully.
     const idx = p.day >= 1 && p.day <= 7 ? p.day - 1 : (p.day + 6) % 7;
@@ -262,9 +195,18 @@ export function formatHours(hours: unknown) {
   const shape = asHoursShape(hours);
   if (!shape) return <p className="text-sm text-muted-foreground">Hours not available</p>;
 
-  // Structured hours win over the scraper's `display` string: the table puts
-  // one day per line, and `display` is not reliable — for Eagle NYC it listed
-  // Wed–Sun as 00:00–04:00 only, dropping the 22:00 opening `regular` carries.
+  // Prefer the human-readable display string when the scraper produced
+  // one — it's already localised and handles split shifts naturally.
+  if (typeof shape.display === 'string' && shape.display.trim()) {
+    return (
+      <p className="text-sm text-muted-foreground" style={{ lineHeight: 1.6 }}>
+        {shape.display}
+      </p>
+    );
+  }
+
+  // Build day rows from `regular` if present, else fall back to the
+  // legacy {monday: …} shape.
   const dayMap: Record<string, string> = Array.isArray(shape.regular)
     ? regularToDayMap(shape.regular)
     : HOURS_DAYS.reduce<Record<string, string>>((acc, day) => {
@@ -273,51 +215,20 @@ export function formatHours(hours: unknown) {
         return acc;
       }, {});
 
-  if (Object.keys(dayMap).length > 0) {
-    const rows: HoursRow[] = HOURS_DAYS.map((day, index) => ({
-      day: HOURS_DAY_NAMES[index],
-      open: dayMap[day] ?? 'Closed',
-    }));
-    // `todayIndex` is deliberately NOT passed. HOURS_DAYS is Monday-first, and
-    // the reader's weekday is not the venue's — a bar in Auckland is already on
-    // tomorrow. Highlighting the wrong row is worse than highlighting none, so
-    // the table stays neutral until the venue's local day is available (it
-    // needs `venue.timezone`, which this helper does not receive).
-    return <HoursTable rows={rows} />;
-  }
+  if (Object.keys(dayMap).length === 0)
+    return <p className="text-sm text-muted-foreground">Hours not available</p>;
 
-  if (typeof shape.display === 'string' && shape.display.trim()) {
-    const displayRows = displayToRows(shape.display);
-    if (displayRows) return <HoursTable rows={displayRows} />;
-    return (
-      <p className="text-sm text-muted-foreground" style={{ lineHeight: 1.6 }}>
-        {shape.display}
-      </p>
-    );
-  }
+  const rows: HoursRow[] = HOURS_DAYS.map((day, index) => ({
+    day: HOURS_DAY_NAMES[index],
+    open: dayMap[day] ?? 'Closed',
+  }));
 
-  return <p className="text-sm text-muted-foreground">Hours not available</p>;
-}
-
-// "Mon 12:00 AM-4:00 AM; Wed-Sun 10 PM-4 AM" → one table row per segment.
-// Only split when EVERY segment opens with a day or day span, so free text
-// such as Spartacus's "22-4, Sun 16-4h" stays a paragraph rather than being
-// cut into rows with nonsense day labels.
-const DISPLAY_SEGMENT =
-  /^((?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*\.?(?:\s*[-–]\s*(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*\.?)?)\s+(.+)$/i;
-function displayToRows(display: string): HoursRow[] | null {
-  const segments = display
-    .split(';')
-    .map((s) => s.trim())
-    .filter(Boolean);
-  if (segments.length < 2) return null;
-  const rows: HoursRow[] = [];
-  for (const seg of segments) {
-    const m = seg.match(DISPLAY_SEGMENT);
-    if (!m) return null;
-    rows.push({ day: m[1], open: m[2] });
-  }
-  return rows;
+  // `todayIndex` is deliberately NOT passed. HOURS_DAYS is Monday-first, and
+  // the reader's weekday is not the venue's — a bar in Auckland is already on
+  // tomorrow. Highlighting the wrong row is worse than highlighting none, so
+  // the table stays neutral until the venue's local day is available (it needs
+  // `venue.timezone`, which this helper does not receive).
+  return <HoursTable rows={rows} />;
 }
 
 /* ───────────────────────────── Hero ───────────────────────────── */
@@ -332,10 +243,12 @@ function displayToRows(display: string): HoursRow[] | null {
  */
 export function VenueActions({
   venue,
+  onAddToTrip,
   onShare,
   t,
 }: {
   venue: VenueWithRelations;
+  onAddToTrip: () => void;
   onShare: () => void;
   t: TFunction;
 }) {
@@ -343,23 +256,10 @@ export function VenueActions({
   return (
     <>
       {!isClosed && (
-        <TripAction
-          intent={{
-            kind: 'add_entity',
-            entity: {
-              type: 'venue',
-              id: venue.id,
-              name: venue.name,
-              latitude: venue.latitude,
-              longitude: venue.longitude,
-              city_id: venue.city_id,
-              country_id: venue.country_id,
-              address: venue.address,
-              category: venue.category,
-            },
-          }}
-          source="venue-detail"
-        />
+        <Button onClick={onAddToTrip}>
+          <Luggage size={16} className="mr-2" />
+          {t('pages.venueDetail.addToTrip', 'Add to trip')}
+        </Button>
       )}
       <FavoriteButton itemId={venue.id} type="venue" size="md" />
       {!isClosed && (
@@ -390,15 +290,6 @@ export function VenueActions({
             : `https://queer.guide/venues/${venue.slug ?? venue.id}`
         }
         title={venue.name}
-        entity={{
-          entity_table: 'venues',
-          entity_id: venue.id,
-          title: venue.name,
-          subtitle: [venue.cities?.name, venue.countries?.name].filter(Boolean).join(', ') || null,
-          image_url: venue.images?.[0] ?? venue.logo_url ?? null,
-          path: `/venues/${venue.slug ?? venue.id}`,
-          gated: Boolean(venue.safety_gated),
-        }}
       />
       <button type="button" onClick={onShare} className="sr-only">
         {t('pages.venueDetail.share', 'Share')}
@@ -473,13 +364,7 @@ export function VenueBodyLead({ venue }: { venue: VenueWithRelations }) {
  * was mis-mapped — the grid was re-flowing.
  */
 export function VenueFacts({ venue, t }: { venue: VenueWithRelations; t: TFunction }) {
-  // Region in the label since same-name cities can coexist in one country
-  // (Portland, ME vs Portland, OR — 99991791233840).
-  const cityLabel = formatPlaceLabel({
-    city: venue.cities?.name,
-    regionCode: venue.cities?.region_code,
-    country: venue.countries?.name,
-  });
+  const cityLabel = [venue.cities?.name, venue.countries?.name].filter(Boolean).join(', ');
   return (
     <FactGrid
       facts={[
@@ -691,7 +576,7 @@ export function VenueReviews({
     <section>
       <div className="mb-4 flex items-baseline justify-between gap-4">
         <Eyebrow as="div">Reviews{reviews.length > 0 ? ` (${reviews.length})` : ''}</Eyebrow>
-        {reviews.length > 0 && (
+        {averageRating > 0 && (
           <span className="inline-flex items-center gap-1 text-15 font-medium">
             <Star size={14} style={{ fill: 'currentColor' }} aria-hidden="true" />
             {averageRating.toFixed(1)}
@@ -779,22 +664,9 @@ export function VenueLocationContact({
   onContentUpdated,
   nearbyPoints = [],
 }: VenueSidebarProps) {
-  const visitedLookup = useVisitedPlaceLookup();
   const hasMap = typeof venue.latitude === 'number' && typeof venue.longitude === 'number';
-  const igHandle = instagramHandle(venue.instagram);
-  // social_links is jsonb (Json on the generated row type), so narrow it to a
-  // plain object before merging the dedicated `instagram` column into it.
-  const storedLinks =
-    venue.social_links &&
-    typeof venue.social_links === 'object' &&
-    !Array.isArray(venue.social_links)
-      ? (venue.social_links as Record<string, unknown>)
-      : {};
-  const socialLinks = igHandle
-    ? { ...storedLinks, instagram: buildProfileUrl('instagram', igHandle) }
-    : storedLinks;
   const hasContact = Boolean(
-    venue.address || venue.phone || venue.email || venue.website || hasSocialLinks(socialLinks),
+    venue.address || venue.phone || venue.email || venue.website || venue.instagram,
   );
 
   if (!hasMap && !hasContact) return null;
@@ -818,7 +690,6 @@ export function VenueLocationContact({
         <MapInset className="border-0 p-0">
           <EntityMap
             center={[Number(venue.longitude), Number(venue.latitude)]}
-            visitedLookup={visitedLookup}
             zoom={15}
             height={nearbyPoints.length > 0 ? 220 : 180}
             markers={[
@@ -829,8 +700,6 @@ export function VenueLocationContact({
                 name: venue.name ?? 'Venue',
                 type: 'venues',
                 primary: true,
-                entityType: 'venue' as const,
-                entityId: venue.id,
               },
               ...nearbyPoints,
             ]}
@@ -953,12 +822,31 @@ export function VenueLocationContact({
           </div>
         )}
 
-        {/* Instagram used to render as a separate text row (`@handle`) while
-            every other platform was an icon. The `instagram` column is merged
-            into the icon row instead, so all platforms share one presentation
-            and one order (SOCIAL_DISPLAY_ORDER). The column wins over a
-            `social_links.instagram` entry, as before. */}
-        <EntitySocialLinks links={socialLinks} size="sm" />
+        {venue.instagram && (
+          <div className="flex items-center gap-2">
+            <Instagram size={16} className="shrink-0 text-muted-foreground" />
+            <span className="text-sm">
+              <Editable
+                contentType="venues"
+                recordId={venue.id}
+                field="instagram"
+                value={venue.instagram}
+                onSaved={onContentUpdated}
+              >
+                <a
+                  href={`https://instagram.com/${venue.instagram}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary hover:underline"
+                >
+                  @{venue.instagram}
+                </a>
+              </Editable>
+            </span>
+          </div>
+        )}
+
+        <EntitySocialLinks links={venue.social_links} exclude={['instagram']} size="sm" />
 
         {hasMap && (
           <Button variant="outline" size="sm" asChild className="self-start">

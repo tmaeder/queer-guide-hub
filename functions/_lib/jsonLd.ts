@@ -16,7 +16,7 @@ export type OrgOverrides = {
   org_sameas?: string[];
 };
 
-function organizationLd(overrides?: OrgOverrides) {
+export function organizationLd(overrides?: OrgOverrides) {
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
@@ -30,7 +30,7 @@ function organizationLd(overrides?: OrgOverrides) {
   };
 }
 
-function websiteLd(overrides?: OrgOverrides) {
+export function websiteLd(overrides?: OrgOverrides) {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',

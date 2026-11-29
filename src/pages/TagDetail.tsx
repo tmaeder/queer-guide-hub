@@ -1,4 +1,3 @@
-import { useReferenceTaxonomy } from '@/hooks/useReferenceTaxonomy';
 /**
  * /tags/:tagName — a glossary entry.
  *
@@ -52,7 +51,6 @@ import { useSafeMode } from '@/providers/SafeModeProvider';
 import { useAgeAffirmation } from '@/hooks/useAgeAffirmation';
 import { extractSections } from '@/lib/htmlSections';
 import { getCategoryShortName } from '@/components/resources/categoryMeta';
-import { resolveTagGlyph } from '@/lib/tags/tagIconography';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { SinglePage, SingleSection } from '@/components/transit/SinglePage';
 import { RouteStrip, type RouteStation } from '@/components/transit/RouteStrip';
@@ -67,7 +65,6 @@ import { GatedDetailFallback } from '@/components/safety/GatedDetailFallback';
 import { useGatedEntityExists } from '@/hooks/useGatedEntityExists';
 import { FollowTagButton } from '@/components/tags/FollowTagButton';
 import { AdminEditButton } from '@/components/admin/AdminEditButton';
-import { ShareMenu } from '@/components/share/ShareMenu';
 import { TagAliasesDisplay } from '@/components/tags/TagAliasesDisplay';
 import { TagSafetyCallout } from '@/components/tags/TagSafetyCallout';
 import { TagWikiContent } from '@/components/tags/TagWikiContent';
@@ -76,20 +73,16 @@ import { TagInterchange } from '@/components/tags/TagInterchange';
 import { SubstanceInteractions } from '@/components/tags/SubstanceInteractions';
 import { TagDiagnosticCodes } from '@/components/tags/TagDiagnosticCodes';
 import { TagFlagBand } from '@/components/tags/TagFlagBand';
-import { TagFigure } from '@/components/tags/TagFigure';
-import { shouldShowTagFigure } from '@/lib/tags/tagFigureVisibility';
 import { TagFlagRailCard } from '@/components/tags/TagFlagRailCard';
 import { TagHankyCodeBand } from '@/components/tags/TagHankyCodeBand';
 import { flagByTagSlug, HANKY_CODE_TAG_SLUG } from '@/lib/flags';
 import { TagLinkedContent } from '@/components/tags/TagLinkedContent';
 import { StiProfile } from '@/components/tags/StiProfile';
 import { TagMythFacts } from '@/components/tags/TagMythFacts';
-import { TagWorkbooks } from '@/components/tags/TagWorkbooks';
 import { TAG_DIAGRAMS } from '@/components/tags/tagDiagrams';
 import { TagInfographics } from '@/components/tags/TagInfographics';
 import { figuresForSlug } from '@/components/tags/infographics/registry';
 import { useTagMedicalCodes, countMedicalCodes } from '@/hooks/useTagMedicalCodes';
-import { useTagWorkbooks, countWorkbooks } from '@/hooks/useTagWorkbooks';
 import { useStiProfile, useTagMythFacts } from '@/hooks/useStiProfile';
 import { localizedField, type I18nMap } from '@/lib/localizeContent';
 
@@ -145,8 +138,6 @@ function extractFacts(data: Record<string, unknown> | null | undefined): Fact[] 
 }
 
 export default function TagDetail() {
-  const taxonomyRevision = useReferenceTaxonomy('pride_flag');
-
   const { t, i18n } = useTranslation();
   const { tagName } = useParams<{ tagName: string }>();
   const navigate = useLocalizedNavigate();
@@ -283,10 +274,6 @@ export default function TagDetail() {
   const hasStiProfile = !!stiProfile;
   const { data: mythFacts } = useTagMythFacts(tag?.id ?? null);
   const mythFactCount = mythFacts?.length ?? 0;
-  // Count-fetch again, same reason: the strip and the rail need to know whether
-  // this term carries an exercise before the band has rendered.
-  const { data: tagWorkbooks } = useTagWorkbooks(tag?.id ?? null);
-  const workbookCount = countWorkbooks(tagWorkbooks);
   const diagrams = useMemo(
     () => (tag ? (TAG_DIAGRAMS[tag.slug] ?? EMPTY_DIAGRAMS) : EMPTY_DIAGRAMS),
     [tag],
@@ -311,54 +298,17 @@ export default function TagDetail() {
    *  resolves points at nothing in the meantime. */
   const figures = useMemo(() => figuresForSlug(tag?.slug), [tag?.slug]);
 
-  // Declared HERE rather than beside `meta` below, where it used to live,
-  // because `stations` needs it and that memo runs first. Nothing between the
-  // two positions reads it.
-  const isAdult = useMemo(() => {
-    const names = [
-      ...(tag?.categories?.map((c) => c.name) ?? []),
-      ...(tag?.categories?.map((c) => c.parent_name ?? null) ?? []),
-    ];
-    return names.some((n) => safeMode.isAdultCategory(n));
-  }, [tag, safeMode]);
-
-  /** Whether the photograph band renders, asked of the band's OWN predicate so
-   *  the route-strip stop and the band cannot disagree. */
-  const showPhoto = useMemo(
-    () =>
-      Boolean(tag) &&
-      shouldShowTagFigure({
-        imageUrl: tag!.image_url,
-        imageExplicit: tag!.image_explicit,
-        pageAlreadyGated: isAdult,
-        safeMode: safeMode.enabled,
-        // Reuses the memo this page already keeps for its `figure` station.
-        hasFigure: figures.length > 0,
-      }),
-    [tag, isAdult, safeMode.enabled, figures],
-  );
-
   /** The stations are the page's BANDS, with the wiki's own `<h2>`s as
    *  sub-stations under "About". A prose-only table of contents renders nothing
    *  on most terms — only a minority carry a `long_description` with headings —
    *  which is why the component this replaces bailed out below three headings
    *  and showed an empty sidebar the rest of the time. */
   const stations = useMemo<RouteStation[]>(() => {
-    // Imported vocabulary bindings change with this external-store revision.
-    void taxonomyRevision;
-
     if (!tag) return [];
     const s: RouteStation[] = [];
     if (tag.description || tag.long_description) {
       s.push({ id: 'about', title: t('tags.detail.about', 'About') });
       s.push(...(wiki?.sections ?? []).map((x) => ({ ...x, depth: 2 as const })));
-    }
-    // Right after About, matching where the band renders below. The condition
-    // is `shouldShowTagFigure` rather than a re-derivation here, so the stop
-    // cannot appear for a band that stands down (explicit under safe mode, or a
-    // term that already carries a diagram).
-    if (showPhoto) {
-      s.push({ id: 'photo', title: t('tags.photo.eyebrow', 'Photograph') });
     }
     // Both flag presence and the hanky slug are synchronous TS data, so unlike
     // the async counts below they need no extra memo deps beyond `tag`.
@@ -384,12 +334,6 @@ export default function TagDetail() {
     }
     if (mythFactCount > 0) {
       s.push({ id: 'myths', title: t('tags.myths.eyebrow', 'Check the facts') });
-    }
-    // Pushed HERE because the band renders here. useActiveStation derives the
-    // active stop from document geometry, so this array's order must match the
-    // JSX order below or the strip highlights the wrong stop while scrolling.
-    if (workbookCount > 0) {
-      s.push({ id: 'workbooks', title: t('tags.detail.workbooks.title', 'Exercises') });
     }
     // Immediately above the taxonomy, for the same reason as `combinations`:
     // a reader who can see the thing drawn does not need the ontology first.
@@ -417,8 +361,8 @@ export default function TagDetail() {
     return s;
     // medicalCodeCount belongs here: the codes RPC resolves AFTER the first
     // render, so omitting it would pin the strip to the pre-fetch value of 0
-    // and the stop would never appear. interactionCount, hasStiProfile,
-    // mythFactCount and workbookCount are the same shape.
+    // and the stop would never appear. interactionCount, hasStiProfile and
+    // mythFactCount are the same shape.
   }, [
     tag,
     wiki,
@@ -427,12 +371,9 @@ export default function TagDetail() {
     interactionCount,
     hasStiProfile,
     mythFactCount,
-    workbookCount,
     diagrams,
     figures,
-    showPhoto,
     t,
-    taxonomyRevision,
   ]);
 
   const { activeId, goToStation } = useActiveStation(stations);
@@ -462,8 +403,13 @@ export default function TagDetail() {
   useBreadcrumbs(breadcrumbs);
 
   // ── Meta ────────────────────────────────────────────────────────────────
-  // `isAdult` is declared above, next to `showPhoto`, because `stations` needs
-  // both and that memo runs before this point.
+  const isAdult = useMemo(() => {
+    const names = [
+      ...(tag?.categories?.map((c) => c.name) ?? []),
+      ...(tag?.categories?.map((c) => c.parent_name ?? null) ?? []),
+    ];
+    return names.some((n) => safeMode.isAdultCategory(n));
+  }, [tag, safeMode]);
 
   const meta = useMemo(() => {
     // Mirror the render's three branches below. A single `!tag` test conflated
@@ -671,23 +617,6 @@ export default function TagDetail() {
         </section>
       )}
 
-      {/* Immediately after the definition, which still leads: someone arriving
-          from search needs the sentence before the picture. Its station is
-          pushed in the same position in `stations` above, and useActiveStation
-          derives the active stop from document geometry. */}
-      <TagFigure
-        slug={tag.slug}
-        name={tag.name}
-        imageUrl={tag.image_url}
-        imageAlt={tag.image_alt}
-        imageSource={tag.image_source}
-        imageLicense={tag.image_license}
-        imageAttribution={tag.image_attribution}
-        imageExplicit={tag.image_explicit}
-        pageAlreadyGated={isAdult}
-        safeMode={safeMode.enabled}
-      />
-
       <TagFlagBand tagSlug={tag.slug} />
 
       <TagHankyCodeBand tagSlug={tag.slug} />
@@ -717,11 +646,6 @@ export default function TagDetail() {
           <TagMythFacts tagId={tag.id} tagName={tag.name} />
         </div>
       )}
-
-      {/* Owns its own `#workbooks` id, like TagDiagnosticCodes, and renders
-          null when the term carries no exercise. Its position here must match
-          the `workbooks` push in `stations` above. */}
-      <TagWorkbooks tagId={tag.id} />
 
       {/* Directly above <TagInterchange>, which IS the #taxonomy section. This
           pairing is load-bearing: the `figure` station is pushed immediately
@@ -775,11 +699,7 @@ export default function TagDetail() {
           flag gets the full band in the body instead — never both. */}
       <TagFlagRailCard tagSlug={tag.slug} />
 
-      {(tag.wikipedia_url ||
-        tag.wikidata_id ||
-        medicalCodeCount > 0 ||
-        workbookCount > 0 ||
-        references.length > 0) && (
+      {(tag.wikipedia_url || tag.wikidata_id || medicalCodeCount > 0 || references.length > 0) && (
         <SidebarCard eyebrow={t('tags.detail.elsewhere', 'Elsewhere')}>
           {/* An in-page anchor rather than the codes themselves: the rail is
               240px and the band has four groups. This row is a pointer, not a
@@ -788,14 +708,6 @@ export default function TagDetail() {
             <SidebarRow
               label={t('tags.detail.codes.title', 'Diagnostic codes')}
               value={<a href="#codes">{medicalCodeCount}</a>}
-            />
-          )}
-          {/* Same pointer convention — the band is in the body, this is a
-              count that jumps to it. */}
-          {workbookCount > 0 && (
-            <SidebarRow
-              label={t('tags.detail.workbooks.title', 'Exercises')}
-              value={<a href="#workbooks">{workbookCount}</a>}
             />
           )}
           {tag.wikipedia_url && (
@@ -860,10 +772,7 @@ export default function TagDetail() {
   );
 
   const footer = (
-    <section
-      aria-labelledby="tag-end-of-line"
-      className="overflow-hidden rounded-container bg-foreground p-6 text-background md:p-8"
-    >
+    <section aria-labelledby="tag-end-of-line" className="bg-foreground p-6 text-background md:p-8">
       <p className="text-2xs font-bold uppercase tracking-label text-background/70">
         {t('tags.endOfLine.eyebrow', 'End of line')}
       </p>
@@ -877,9 +786,9 @@ export default function TagDetail() {
       </p>
       <LocalizedLink
         to={`/search?tags=${encodeURIComponent(tag.slug)}`}
-        className="mt-4 inline-flex items-center gap-2 rounded-element bg-background/15 px-4 py-2 text-13 font-bold text-background no-underline transition-colors hover:bg-background hover:text-foreground"
+        className="border mt-4 inline-flex items-center gap-2 border-background px-4 py-2 text-13 font-bold text-background no-underline transition-colors hover:bg-background hover:text-foreground"
       >
-        <TransitIcon name="search" size={22} />
+        <TransitIcon name="search" size={18} />
         {t('tags.detail.searchTagged', 'Search everything tagged {{name}}', { name: tag.name })}
       </LocalizedLink>
 
@@ -900,12 +809,6 @@ export default function TagDetail() {
       <SinglePage
         type="tag"
         eyebrow={taxonomyPath || t('tags.hero.eyebrow', 'Glossary')}
-        glyph={resolveTagGlyph({
-          slug: tag.slug,
-          stopSlug: primary?.slug,
-          parentName,
-          entityKind: (tag as { entity_kind?: string }).entity_kind,
-        })}
         title={tag.name}
         status={
           ENTITY_KIND_LABELS[(tag as { entity_kind?: string }).entity_kind ?? ''] ?? undefined
@@ -915,20 +818,6 @@ export default function TagDetail() {
         action={
           <div className="flex items-center gap-2">
             <FollowTagButton tagId={tag.id} tagName={tag.name} tagSlug={tag.slug} />
-            <ShareMenu
-              url={window.location.href}
-              title={tag.name}
-              entity={{
-                entity_table: 'unified_tags',
-                entity_id: tag.id,
-                title: tag.name,
-                subtitle: t('tags.hero.eyebrow', 'Glossary'),
-                path: `/tags/${tag.slug}`,
-                // Adult or sensitive glossary terms travel as a title-only
-                // card; the tag page enforces its own age/sign-in gate.
-                gated: isAdult || Boolean(tag.is_sensitive),
-              }}
-            />
             <AdminEditButton
               contentType="unified_tags"
               contentId={tag.id}

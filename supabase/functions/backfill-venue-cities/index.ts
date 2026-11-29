@@ -1,6 +1,5 @@
 import { getServiceClient, requireAdmin, jsonResponse, errorResponse, corsResponse } from '../_shared/supabase-client.ts'
 import { hasValidWebhookSecret } from '../_shared/webhook-auth.ts'
-import { classifyGeocodedCityName } from '../_shared/admin-unit-name.ts'
 import {
   buildForwardQuery,
   countryContradicts,
@@ -11,14 +10,8 @@ import {
   normPostal,
   postalContradicts,
   postalJobOutcome,
-  canStartPostalRequest,
-  postalQueueAction,
   stampGeocode,
-  houseNumberContradicts,
-  photonToNominatim,
-  placeContradicts,
   type CountryRef,
-  type PhotonFeature,
   type GeoVenue,
 } from './geocode-guard.ts'
 
@@ -86,10 +79,9 @@ function nominatimHeaders(): Record<string, string> {
 // This function used to own its own probe ladder — name+country ilike, then
 // city_aliases, then a plain insert with a re-fetch on failure. It was the best
 // of the five insert paths and still the wrong place for the logic: it is also
-// the ONLY live creator of cities on this platform (re-measured 2026-10-13:
-// 13,125 rows in 30 days, 1,400/day, against 93 from geonames and 76 from
-// venue-city-match), and 128 of the 249 sub-2 km duplicate pairs on production
-// involve a row it minted. Every probe it had keyed on the string,
+// the ONLY live creator (1,139 rows carrying data_source='nominatim-geocode',
+// 572 of them in the last 90 days), and 128 of the 249 sub-2 km duplicate pairs
+// on production involve a row it minted. Every probe it had keyed on the string,
 // so an exonym or a qualified variant read as a brand-new city.
 //
 // It now delegates to `city_resolve_or_create`, which probes the QID, both TOTAL
@@ -101,43 +93,18 @@ function nominatimHeaders(): Record<string, string> {
 // Coordinates are passed through and matter twice: they clear the RPC's
 // evidence bar for a create, and they are what a later duplicate sweep would
 // need to reunite the row if this one ever is a duplicate after all.
-//
-// The geocoder's label is cleaned first (_shared/admin-unit-name.ts): wrapper
-// words like "Municipal Unit" are stripped so "Heraklion Municipal Unit" can
-// match Heraklion instead of minting a second one, and a city SUBDIVISION
-// ("Botanica Sector") or a local-script name may only link to an existing city
-// — p_allow_create=false makes the resolver refuse, and the refusal is queued.
-//
-// `sourceSlug` NAMES THE PROVIDER AND THE CALLER MUST PASS IT. It used to be the
-// hardcoded literal 'nominatim-geocode' for all four call sites, including the
-// two that call PHOTON — and that mislabel cost a full diagnosis on 2026-10-13.
-// `cities.data_source` said every one of 13,125 rows came from Nominatim, so the
-// obvious fix for those rows having no identifier was "stop discarding the
-// `extratags.wikidata` Nominatim returns". Nominatim does return one (probed
-// live: 13 of 14 reachable rows carried a usable identifier) and it is not the
-// producer — public Nominatim has 403'd this egress since 2026-09-24, which is
-// why photonSearch and photonReverseCity exist, and Photon's response carries
-// NO identifier of any kind: its properties are osm_type / osm_id / osm_key /
-// osm_value / name / city / county / country / postcode, where osm_id belongs to
-// the matched FEATURE (a street, a nature reserve) and `city` is a bare label.
-// There was nothing being thrown away. READ THE PRODUCER, NEVER THE data_source
-// STRING — and the rows already written keep their old label, because it is the
-// honest record of what this code claimed at the time.
 async function matchCity(
   supabase: ReturnType<typeof getServiceClient>,
-  rawCityName: string,
+  cityName: string,
   countryCode: string | null,
   coords?: { lat: number; lon: number } | null,
-  sourceSlug: 'photon-geocode' | 'nominatim-geocode' = 'nominatim-geocode',
 ): Promise<{ id: string; country_id: string } | null> {
-  const { name: cityName, allowCreate, reason: createBlock } = classifyGeocodedCityName(rawCityName)
   const { data, error } = await supabase.rpc('city_resolve_or_create', {
     p_name: cityName,
     p_country_code: countryCode,
     p_lat: coords?.lat ?? null,
     p_lng: coords?.lon ?? null,
-    p_source_slug: sourceSlug,
-    p_allow_create: allowCreate,
+    p_source_slug: 'nominatim-geocode',
     p_actor: 'venue-geocode',
   })
 
@@ -163,8 +130,7 @@ async function matchCity(
         p_name: cityName,
         p_lat: coords?.lat ?? null,
         p_lng: coords?.lon ?? null,
-        // A create we blocked reads better in the queue under its real cause.
-        p_reason: createBlock && !allowCreate ? `${row.reason}:${createBlock}` : row.reason,
+        p_reason: row.reason,
         p_requester: 'venue-geocode',
       })
       if (qErr) console.warn(`matchCity: enqueue failed for "${cityName}": ${qErr.message}`)
@@ -266,30 +232,6 @@ interface ForwardOutcome {
   country?: CountryRef | null
 }
 
-// A geocoder that could not be reached has not answered. These rows are retried,
-// never stamped as refused — burning a venue on a 403 or a timeout is how the
-// forward cron spent 13 days "succeeding" against a blocked Nominatim.
-function isTransportFailure(reason?: string | null): reason is string {
-  return !!reason && (reason.startsWith('nominatim_error') || reason.startsWith('photon_error'))
-}
-
-async function photonSearch(q: string): Promise<PhotonFeature[]> {
-  const url = `${PHOTON_SEARCH}?q=${encodeURIComponent(q)}&limit=10`
-  const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), 8000)
-  try {
-    const res = await fetch(url, {
-      signal: controller.signal,
-      headers: { 'User-Agent': 'QueerGuide/1.0 (https://queer.guide)' },
-    })
-    if (!res.ok) throw new Error(`photon_error_${res.status}`)
-    const j = await res.json() as { features?: PhotonFeature[] }
-    return j.features ?? []
-  } finally {
-    clearTimeout(timer)
-  }
-}
-
 async function forwardGeocode(
   supabase: ReturnType<typeof getServiceClient>,
   v: GeoVenue,
@@ -311,22 +253,18 @@ async function forwardGeocode(
   for (const q of queries) {
     if (sent > 0) await sleep(SLEEP_MS)
     sent++
-    // Photon, not Nominatim: public Nominatim has answered 403 to the edge
-    // egress since 2026-09-24. Photon has no country filter, so limit=10 and
-    // the country guard below does the filtering. The top hit is not
-    // privileged, it is the first CANDIDATE. No `lang`: local names, because
-    // the row's own address is written in the local language.
-    let features: PhotonFeature[]
-    try {
-      features = await photonSearch(q)
-    } catch (e) {
-      const msg = (e as Error).message
-      return { ok: false, reason: msg.startsWith('photon_error') ? msg : `photon_error_${msg}`, query: q, country }
-    }
-    if (!features.length) continue
+    // limit=5 + countrycodes: the top hit is not privileged, it is the first
+    // CANDIDATE. A lower-ranked hit whose postcode matches the row is better
+    // evidence than a higher-ranked one that contradicts it.
+    const url = `${NOMINATIM_BASE}/search?format=json&q=${encodeURIComponent(q)}&limit=5&addressdetails=1`
+      + (country?.code ? `&countrycodes=${country.code.toLowerCase()}` : '')
+    const res = await fetch(url, { headers: nominatimHeaders() })
+    if (!res.ok) return { ok: false, reason: `nominatim_error_${res.status}`, query: q, country }
 
-    for (const f of features) {
-      const hit = photonToNominatim(f)
+    const arr = (await res.json()) as NominatimResult[]
+    if (!arr?.length) continue
+
+    for (const hit of arr) {
       const lat = hit.lat ? parseFloat(hit.lat) : NaN
       const lon = hit.lon ? parseFloat(hit.lon) : NaN
       if (!Number.isFinite(lat) || !Number.isFinite(lon) || (lat === 0 && lon === 0)) continue
@@ -345,17 +283,7 @@ async function forwardGeocode(
         lastReason = `locality_fallback:${hit.addresstype || hit.class || '?'}`
         continue
       }
-      // Photon is fuzzy where Nominatim was exact: these two refuse the
-      // "nearest-looking neighbour" answers (2525 for 2496; Stege for Vordingborg).
-      if (houseNumberContradicts(v.address, hit.housenumber)) {
-        lastReason = `housenumber_mismatch:${hit.housenumber || 'none'}`
-        continue
-      }
-      if (placeContradicts(v, hit.place_names)) {
-        lastReason = `place_mismatch:${hit.place_names[0] || '?'}`
-        continue
-      }
-      return { ok: true, hit: hit as NominatimResult, lat, lon, query: q, country }
+      return { ok: true, hit, lat, lon, query: q, country }
     }
   }
 
@@ -541,103 +469,80 @@ async function processForwardRepair(
 }
 
 // ── Reverse geocode: coords → city ──────────────────────────────────────────
-//
-// The work list and the write both live in SQL (99991791394382):
-//   venues_due_for_reverse_city — visit-once: a venue leaves the list only when
-//     it carries enrichment_status.reverse_city, written on a DEFINITIVE outcome.
-//   venue_apply_reverse_city    — links the city only if it is live, within
-//     100 km of the venue and in the venue's own country; records why otherwise.
-// A transport error (429, 5xx, network) writes nothing and ends the batch, so
-// "the geocoder was unreachable" is never stamped as "the geocoder had no city".
-// The old loop selected `city_id is null order by id` with no visit record and
-// re-asked every unplaceable venue on every run, and linked whatever city the
-// resolver returned without comparing it to the coordinates that asked.
-//
-// It asks PHOTON, not Nominatim. Measured 2026-10-07: public Nominatim answers
-// 403 to every request from the edge-function egress (since 2026-09-24 — the
-// forward cron has been 100% 403 for 13 days while booking `success`), while the
-// same request from the database egress answers 200. Photon (OSM data, same
-// place hierarchy) is reachable from the edge and already serves the postal
-// queue. A 403/429/5xx is still a transport error: it ends the batch unstamped.
-
-interface PhotonPlace { city: string | null; countryCode: string | null }
-
-// Photon names the municipality in `city`; for a feature that IS a settlement
-// it is `name` with type city/town/village. `district`/`locality` are parts of a
-// city and are never used — they are what turns a Recoleta venue into "Balvanera".
-async function photonReverseCity(lat: number, lon: number): Promise<PhotonPlace> {
-  const url = `${PHOTON_REVERSE}?lat=${lat}&lon=${lon}&lang=en`
-  const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), 8000)
-  try {
-    const res = await fetch(url, {
-      signal: controller.signal,
-      headers: { 'User-Agent': 'QueerGuide/1.0 (https://queer.guide)' },
-    })
-    if (!res.ok) throw new Error(`photon_${res.status}`)
-    const j = await res.json() as { features?: Array<{ properties?: Record<string, string> }> }
-    const p = j.features?.[0]?.properties ?? {}
-    const settlement = ['city', 'town', 'village'].includes(p.type ?? '') ? p.name : undefined
-    const label = (p.city || settlement || '').trim()
-    return {
-      // Wrapper-free, so the venue's text `city` reads "Heraklion", not
-      // "Heraklion Municipal Unit". matchCity classifies again; that is idempotent.
-      city: label ? classifyGeocodedCityName(label).name : null,
-      countryCode: p.countrycode ? p.countrycode.toUpperCase() : null,
-    }
-  } finally {
-    clearTimeout(timer)
-  }
-}
 
 async function processReverse(
   supabase: ReturnType<typeof getServiceClient>,
   batchSize: number,
 ): Promise<{ results: VenueResult[]; remaining: number }> {
-  const startedAt = Date.now()
-  const { data: venues, error } = await supabase.rpc('venues_due_for_reverse_city', { p_limit: batchSize })
+  const { data: venues, error } = await supabase
+    .from('venues')
+    .select('id, latitude, longitude, city, country, country_id')
+    .is('city_id', null)
+    .is('duplicate_of_id', null)
+    .not('latitude', 'is', null)
+    .not('longitude', 'is', null)
+    .order('id')
+    .limit(batchSize)
+
   if (error) throw error
-  const rows = (venues ?? []) as Array<{ id: string; latitude: number; longitude: number }>
-  if (!rows.length) return { results: [], remaining: 0 }
-
-  const results: VenueResult[] = []
-
-  for (const venue of rows) {
-    if (Date.now() - startedAt > MAX_RUN_MS) break
-    let transportError: string | null = null
-    try {
-      const { city: cityName, countryCode } = await photonReverseCity(Number(venue.latitude), Number(venue.longitude))
-      const cityMatch = cityName
-        ? await matchCity(supabase, cityName, countryCode, { lat: Number(venue.latitude), lon: Number(venue.longitude) }, 'photon-geocode')
-        : null
-      const { data: status, error: applyErr } = await supabase.rpc('venue_apply_reverse_city', {
-        p_venue_id: venue.id,
-        p_city_name: cityName,
-        p_city_id: cityMatch?.id ?? null,
-        p_country_code: countryCode,
-      })
-      if (applyErr) throw applyErr
-      results.push({ id: venue.id, status: String(status), city_name: cityName || undefined, city_id: cityMatch?.id })
-    } catch (err) {
-      transportError = `error: ${(err as Error).message}`
-    }
-    if (transportError) {
-      results.push({ id: venue.id, status: transportError })
-      break
-    }
-    await sleep(PHOTON_INTERVAL_MS)
-  }
+  if (!venues?.length) return { results: [], remaining: 0 }
 
   const { count } = await supabase
     .from('venues')
     .select('id', { count: 'exact', head: true })
     .is('city_id', null)
     .is('duplicate_of_id', null)
-    .is('closed_at', null)
     .not('latitude', 'is', null)
-    .is('enrichment_status->reverse_city', null)
+    .not('longitude', 'is', null)
 
-  return { results, remaining: count ?? 0 }
+  const results: VenueResult[] = []
+
+  for (const venue of venues) {
+    try {
+      const url = `${NOMINATIM_BASE}/reverse?format=json&lat=${venue.latitude}&lon=${venue.longitude}&zoom=10&addressdetails=1`
+      const res = await fetch(url, { headers: nominatimHeaders() })
+      if (!res.ok) {
+        results.push({ id: venue.id, status: `nominatim_error_${res.status}` })
+        await sleep(SLEEP_MS)
+        continue
+      }
+
+      const data = await res.json() as NominatimResult
+      if (!data.address) {
+        results.push({ id: venue.id, status: 'no_address' })
+        await sleep(SLEEP_MS)
+        continue
+      }
+
+      const cityName = extractCity(data.address)
+      const countryCode = data.address.country_code?.toUpperCase() || null
+
+      const update: Record<string, unknown> = { updated_at: new Date().toISOString() }
+
+      if (cityName) {
+        if (!venue.city) update.city = cityName
+        const cityMatch = await matchCity(supabase, cityName, countryCode, { lat: Number(venue.latitude), lon: Number(venue.longitude) })
+        if (cityMatch) {
+          update.city_id = cityMatch.id
+          if (!venue.country_id) update.country_id = cityMatch.country_id
+        }
+      }
+
+      if (!venue.country_id && countryCode) {
+        const cid = await resolveCountryId(supabase, countryCode)
+        if (cid) update.country_id = cid
+      }
+      if (!venue.country && countryCode) update.country = countryCode
+
+      await supabase.from('venues').update(update).eq('id', venue.id)
+      results.push({ id: venue.id, status: update.city_id ? 'matched' : cityName ? 'city_text_only' : 'no_city_in_response', city_name: cityName || undefined })
+    } catch (err) {
+      results.push({ id: venue.id, status: `error: ${(err as Error).message}` })
+    }
+    await sleep(SLEEP_MS)
+  }
+
+  return { results, remaining: (count || 0) - results.length }
 }
 
 // ── Forward geocode: address → coords + city ────────────────────────────────
@@ -725,7 +630,7 @@ async function processForward(
     try {
       const outcome = await forwardGeocode(supabase, venue as GeoVenue)
 
-      if (!outcome.ok && isTransportFailure(outcome.reason)) {
+      if (!outcome.ok && outcome.reason?.startsWith('nominatim_error')) {
         // Transport failure, not an answer. Leave geocode_attempted alone so
         // the row is retried — marking it would burn a venue on a 503.
         results.push({ id: venue.id, status: outcome.reason })
@@ -782,7 +687,7 @@ async function processForward(
       if (cityName) {
         if (!venue.city) update.city = cityName
         const fwdCoords = (lat && lon) ? { lat, lon } : null
-        const cityMatch = await matchCity(supabase, cityName, countryCode, fwdCoords, 'photon-geocode')
+        const cityMatch = await matchCity(supabase, cityName, countryCode, fwdCoords)
         if (cityMatch) {
           // Only ever FILL a missing city — never re-link one that exists.
           // This pass now also sees venues that already have a city_id (their
@@ -960,7 +865,7 @@ async function processSingleVenue(
       const outcome = await forwardGeocode(supabase, venue as GeoVenue)
       if (outcome.ok) {
         nominatimData = outcome.hit!
-      } else if (isTransportFailure(outcome.reason)) {
+      } else if (outcome.reason?.startsWith('nominatim_error')) {
         return { venue_id: venueId, status: outcome.reason }
       } else {
         await supabase.from('venues').update({
@@ -994,8 +899,7 @@ async function processSingleVenue(
       const venueCoords = hasCoords
         ? { lat: Number(venue.latitude), lon: Number(venue.longitude) }
         : (nominatimData.lat && nominatimData.lon ? { lat: parseFloat(nominatimData.lat), lon: parseFloat(nominatimData.lon) } : null)
-      const cityMatch = await matchCity(supabase, cityName, countryCode, venueCoords,
-        hasCoords ? 'nominatim-geocode' : 'photon-geocode')
+      const cityMatch = await matchCity(supabase, cityName, countryCode, venueCoords)
       if (cityMatch) {
         update.city_id = cityMatch.id
         if (!venue.country_id) update.country_id = cityMatch.country_id
@@ -1074,7 +978,7 @@ async function processSingleEvent(
 
     if (cityName) {
       const eventCoords = { lat: Number(event.latitude), lon: Number(event.longitude) }
-      const cityMatch = await matchCity(supabase, cityName, countryCode, eventCoords, 'nominatim-geocode')
+      const cityMatch = await matchCity(supabase, cityName, countryCode, eventCoords)
       if (cityMatch) {
         update.city_id = cityMatch.id
         if (!event.country_id) update.country_id = cityMatch.country_id
@@ -1119,12 +1023,7 @@ async function processSingleEvent(
 // residue: rows whose city has no region, or which have no city link at all.
 
 const PHOTON_REVERSE = Deno.env.get('PHOTON_REVERSE_URL') || 'https://photon.komoot.io/reverse'
-const PHOTON_SEARCH = Deno.env.get('PHOTON_SEARCH_URL') || 'https://photon.komoot.io/api'
 const PHOTON_INTERVAL_MS = Number(Deno.env.get('PHOTON_INTERVAL_MS') || 1100)
-// pg_net stops waiting after 120 seconds. Leave room for database writes and
-// lease release even when Photon has a slow tail; unstarted rows stay queued.
-const POSTAL_REVERSE_TIMEOUT_MS = 15_000
-const POSTAL_RUN_BUDGET_MS = 90_000
 
 // The attempt ceiling at which a row is "parked": the drain stops selecting it
 // and run_geo_address_enqueue_backlog stops counting it towards queue depth.
@@ -1146,7 +1045,7 @@ async function photonReverse(lat: number, lon: number): Promise<PhotonReverse | 
   // for some rows and "Bavaria" for others and the values will not group.
   const url = `${PHOTON_REVERSE}?lat=${lat}&lon=${lon}&lang=en`
   const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), POSTAL_REVERSE_TIMEOUT_MS)
+  const timer = setTimeout(() => controller.abort(), 8000)
   try {
     const res = await fetch(url, {
       signal: controller.signal,
@@ -1171,8 +1070,7 @@ async function photonReverse(lat: number, lon: number): Promise<PhotonReverse | 
 async function processPostalQueue(
   supabase: ReturnType<typeof getServiceClient>,
   batchSize: number,
-): Promise<{ processed: number; filled: number; extras: number; parked: number; failed: number; skipped: number; remaining: number }> {
-  const startedAt = Date.now()
+): Promise<{ processed: number; filled: number; extras: number; parked: number; failed: number; remaining: number }> {
   const { data: jobs, error } = await supabase
     .from('geo_address_queue')
     .select('entity_type, entity_id, latitude, longitude, attempts')
@@ -1182,66 +1080,20 @@ async function processPostalQueue(
     .limit(batchSize)
 
   if (error) throw error
-  if (!jobs?.length) return { processed: 0, filled: 0, extras: 0, parked: 0, failed: 0, skipped: 0, remaining: 0 }
+  if (!jobs?.length) return { processed: 0, filled: 0, extras: 0, parked: 0, failed: 0, remaining: 0 }
 
   // `filled` counts postal codes ACTUALLY written — the one thing this queue
   // exists to do. `extras` counts opportunistic state/country_id fills taken
   // from the same response. `parked` counts rows Photon has no postcode for.
-  let processed = 0, filled = 0, extras = 0, parked = 0, failed = 0, skipped = 0
+  let filled = 0, extras = 0, parked = 0, failed = 0
 
   for (const job of jobs) {
-    if (!canStartPostalRequest(
-      Date.now() - startedAt,
-      POSTAL_REVERSE_TIMEOUT_MS,
-      PHOTON_INTERVAL_MS,
-      POSTAL_RUN_BUDGET_MS,
-    )) break
-    processed++
     const table = QUEUE_TABLES[job.entity_type]
     if (!table) continue
 
     try {
-      const readCurrent = async () => {
-        const { data, error: readError } = await supabase.from(table)
-          .select('postal_code, latitude, longitude, safety_gated, duplicate_of_id, country_id')
-          .eq('id', job.entity_id).maybeSingle()
-        if (readError) throw readError
-        return data
-      }
-      const reconcileQueue = async (current: Awaited<ReturnType<typeof readCurrent>>) => {
-        const action = postalQueueAction(job, current)
-        if (action === 'geocode') return false
-        skipped++
-        if (action === 'drop') {
-          const { error: queueError } = await supabase.from('geo_address_queue').delete()
-            .eq('entity_type', job.entity_type).eq('entity_id', job.entity_id)
-          if (queueError) throw queueError
-        } else if (action === 'refresh' && current) {
-          const { error: queueError } = await supabase.from('geo_address_queue').update({
-            latitude: current.latitude,
-            longitude: current.longitude,
-            next_attempt_at: new Date().toISOString(),
-            last_error: null,
-          }).eq('entity_type', job.entity_type).eq('entity_id', job.entity_id)
-          if (queueError) throw queueError
-        } else {
-          // A review hold or removed coordinates must not consume a Photon call.
-          // Recheck daily so a source-backed correction can resume automatically.
-          const { error: queueError } = await supabase.from('geo_address_queue').update({
-            next_attempt_at: new Date(Date.now() + 24 * 3600_000).toISOString(),
-            last_error: 'geography_review_hold',
-          }).eq('entity_type', job.entity_type).eq('entity_id', job.entity_id)
-          if (queueError) throw queueError
-        }
-        return true
-      }
-
-      if (await reconcileQueue(await readCurrent())) continue
+      if (job.latitude == null || job.longitude == null) throw new Error('no_coords')
       const geo = await photonReverse(Number(job.latitude), Number(job.longitude))
-      // The entity may have changed during the external request. Recheck before
-      // writing a postcode or parking a no-postcode result for old coordinates.
-      const currentAfterReverse = await readCurrent()
-      if (await reconcileQueue(currentAfterReverse)) continue
 
       // country_id from Photon's countrycode. This is a DIFFERENT kind of answer
       // from the free-text `country` column, which needs resolve_country_from_text's
@@ -1260,18 +1112,6 @@ async function processPostalQueue(
           .maybeSingle()
         geoCountryId = co?.id ?? null
       }
-      if (geoCountryId && currentAfterReverse?.country_id &&
-        geoCountryId !== currentAfterReverse.country_id) {
-        // A coordinate/country contradiction needs review, not a postal code
-        // copied from the other side of a border or an incorrect old pin.
-        const { error: queueError } = await supabase.from('geo_address_queue').update({
-          next_attempt_at: new Date(Date.now() + 24 * 3600_000).toISOString(),
-          last_error: 'reverse_country_conflict',
-        }).eq('entity_type', job.entity_type).eq('entity_id', job.entity_id)
-        if (queueError) throw queueError
-        skipped++
-        continue
-      }
 
       // EVERY write gets its own statement with its own `is null` guard, and
       // every one is measured by `.select('id')` rather than assumed.
@@ -1289,22 +1129,12 @@ async function processPostalQueue(
           .update({ [col]: value })
           .eq('id', job.entity_id)
           .is(col, null)
-          .eq('latitude', job.latitude)
-          .eq('longitude', job.longitude)
-          .eq('safety_gated', false)
-          .is('duplicate_of_id', null)
           .select('id')
         if (wErr) throw new Error(wErr.message)
         return (data?.length ?? 0) > 0
       }
 
       const wrotePostal = geo?.postcode ? await wrote('postal_code', geo.postcode) : false
-      if (geo?.postcode && !wrotePostal) {
-        if (await reconcileQueue(await readCurrent())) continue
-        // The guarded write did not land even though the row still appears
-        // eligible. Keep the job with normal backoff rather than dropping it.
-        throw new Error('postal_write_not_applied')
-      }
       if (geo?.state) { if (await wrote('state', geo.state)) extras++ }
       if (geoCountryId) { if (await wrote('country_id', geoCountryId)) extras++ }
 
@@ -1320,7 +1150,6 @@ async function processPostalQueue(
           .eq('entity_type', job.entity_type)
           .eq('entity_id', job.entity_id)
       } else {
-        if (await reconcileQueue(await readCurrent())) continue
         // Photon answered and has NO postcode for this location (city-states,
         // micro-states, unaddressed coordinates). PARK the row — do not delete
         // it.
@@ -1373,25 +1202,7 @@ async function processPostalQueue(
     .select('entity_id', { count: 'exact', head: true })
     .lt('attempts', PARK_ATTEMPTS)
 
-  return { processed, filled, extras, parked, failed, skipped, remaining: count ?? 0 }
-}
-
-async function processPostalQueueWithLease(
-  supabase: ReturnType<typeof getServiceClient>,
-  batchSize: number,
-) {
-  const { data: claimedAt, error } = await supabase.rpc('claim_postal_geocoder_lease')
-  if (error) throw error
-  if (!claimedAt) return { processed: 0, filled: 0, extras: 0, parked: 0, failed: 0, skipped: 0, remaining: null, lease_busy: true }
-
-  try {
-    return await processPostalQueue(supabase, batchSize)
-  } finally {
-    const { error: releaseError } = await supabase.rpc('release_entity_location_lease', { p_claimed_at: claimedAt })
-    // The lease has a 150-second expiry if the release fails. Keep the batch's
-    // actual result and let the next scheduled run observe the busy lease.
-    if (releaseError) console.error('postal geocoder lease release failed', releaseError)
-  }
+  return { processed: jobs.length, filled, extras, parked, failed, remaining: count ?? 0 }
 }
 
 Deno.serve(async (req) => {
@@ -1427,7 +1238,7 @@ Deno.serve(async (req) => {
     // modes below because it speaks Photon, not Nominatim, and returns its own
     // shape — see processPostalQueue.
     if (mode === 'postal') {
-      const postal = await processPostalQueueWithLease(supabase, batchSize)
+      const postal = await processPostalQueue(supabase, batchSize)
       return jsonResponse({ success: true, mode: 'postal', ...postal }, 200, req)
     }
 
@@ -1462,14 +1273,13 @@ Deno.serve(async (req) => {
 
     switch (mode) {
       case 'reverse':
-      case 'reverse_city':
         result = await processReverse(supabase, batchSize)
         break
       case 'forward':
         result = await processForward(supabase, batchSize)
         break
       default:
-        return errorResponse(`Unknown mode: ${mode}. Use "reverse", "reverse_city", "forward", "forward_audit", "forward_repair" or "postal".`, 400, req)
+        return errorResponse(`Unknown mode: ${mode}. Use "reverse", "forward", "forward_audit", "forward_repair" or "postal".`, 400, req)
     }
 
     if (!result.results.length) {
@@ -1484,8 +1294,8 @@ Deno.serve(async (req) => {
     // first live run: processed 25, matched 0, geocoded 0, skipped 12, which
     // leaves 13 rows unaccounted for and reads as "this job does nothing".
     const geocoded = result.results.filter(r => ['geocoded_no_city_match', 'coords_only', 'city_text_only', 'coords_filled'].includes(r.status)).length
-    const skipped = result.results.filter(r => ['no_results', 'no_address', 'no_city_in_response', 'no_city_match', 'already_linked'].includes(r.status)).length
-    const errors = result.results.filter(r => r.status.startsWith('error') || isTransportFailure(r.status)).length
+    const skipped = result.results.filter(r => ['no_results', 'no_address', 'no_city_in_response'].includes(r.status)).length
+    const errors = result.results.filter(r => r.status.startsWith('error') || r.status.startsWith('nominatim_error')).length
     // Refusals are their OWN number, never folded into `skipped`. A row the
     // geocoder contradicted and a row the geocoder never heard of are different
     // findings: the first says our data disagrees with the world, and a rising

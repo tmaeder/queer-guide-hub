@@ -1,4 +1,3 @@
-import { useQueryClient } from '@tanstack/react-query';
 /**
  * AdminShell -- Main layout wrapper for the unified admin console.
  * Replaces CMSShell with route-based navigation via react-router-dom Outlet.
@@ -23,7 +22,6 @@ import {
 } from 'react';
 import { Outlet, useLocation, useNavigate, Link } from 'react-router';
 import { Skeleton } from '@/components/ui/skeleton';
-import { LoadingRegion } from '@/components/ui/loading-region';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import {
@@ -44,6 +42,7 @@ import { hasAdoptedFrame } from '@/config/adminArchetypes';
 import { roleAtLeast } from '@/config/adminRoles';
 import { useGranularRoles } from '@/hooks/useGranularRoles';
 import { Lock } from 'lucide-react';
+import { AdminAreaHint } from '@/components/admin/AdminAreaHint';
 import { AdminCommandPaletteHost } from '@/components/admin/command-palette/AdminCommandPalette';
 import { AdminCommandActionsProvider } from '@/components/admin/command-palette/useAdminCommandActions';
 import { GlobalAdminActions } from '@/components/admin/command-palette/useGlobalAdminActions';
@@ -100,31 +99,30 @@ const CMSEditorLayout = lazy(() =>
 /** Skeleton loading placeholder that mimics the sidebar + content layout */
 function ShellSkeleton() {
   return (
-    <div style={{ minHeight: 'var(--admin-content-min-h)' }}>
-      <LoadingRegion className="flex w-full">
-        {/* Skeleton sidebar */}
-        <div className="hidden md:block w-[260px] flex-shrink-0 border-r border-border bg-background p-4">
-          <Skeleton className="w-40 h-6 mb-2" />
-          <Skeleton className="w-24 h-4 mb-6" />
-          {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="flex items-center gap-4 mb-2">
-              <Skeleton className="h-7 w-7 rounded-element" />
-              <Skeleton className="h-5" style={{ width: 80 + (i % 3) * 20 }} />
-            </div>
+    <div className="flex w-full" style={{ minHeight: 'var(--admin-content-min-h)' }}>
+      {/* Skeleton sidebar */}
+      <div className="hidden md:block w-[260px] flex-shrink-0 border-r border-border bg-background p-4">
+        <Skeleton className="w-40 h-6 mb-2" />
+        <Skeleton className="w-24 h-4 mb-6" />
+        {Array.from({ length: 8 }).map((_, i) => (
+          <div key={i} className="flex items-center gap-4 mb-2">
+            <Skeleton className="rounded-none w-7 h-7" />
+            {/* eslint-disable-next-line react-hooks/purity -- time-relative value (Date.now / Math.random) used to compute a label or filter cutoff; sub-second precision irrelevant for this UI. */}
+            <Skeleton className="h-5" style={{ width: 80 + Math.random() * 60 }} />
+          </div>
+        ))}
+      </div>
+
+      {/* Skeleton main content */}
+      <div className="flex-1 p-6">
+        <Skeleton className="w-[200px] h-8 mb-2" />
+        <Skeleton className="w-[300px] h-5 mb-6" />
+        <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Skeleton key={i} className="h-[120px] rounded-none" />
           ))}
         </div>
-
-        {/* Skeleton main content */}
-        <div className="flex-1 p-6">
-          <Skeleton className="w-[200px] h-8 mb-2" />
-          <Skeleton className="w-[300px] h-5 mb-6" />
-          <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <Skeleton key={i} className="h-[120px] rounded-container" />
-            ))}
-          </div>
-        </div>
-      </LoadingRegion>
+      </div>
     </div>
   );
 }
@@ -172,14 +170,9 @@ export function AdminShell() {
     });
   }, []);
 
-  const queryClient = useQueryClient();
-  const handleEditorSaved = useCallback(
-    (_id: string) => {
-      void queryClient.invalidateQueries();
-      window.dispatchEvent(new Event('cms:record-saved'));
-    },
-    [queryClient],
-  );
+  const handleEditorSaved = useCallback((_id: string) => {
+    // Stay on editor after save -- child can navigate if desired
+  }, []);
 
   // Per-route role enforcement. AdminRouteGuard already gated console entry at
   // 'editor'; here each route's minRole (system → admin, automation → moderator,
@@ -211,8 +204,7 @@ export function AdminShell() {
    * from a child's effect: `react-hooks/set-state-in-effect` is an ERROR
    * across the admin tree, and a render-phase read has no ordering hazard.
    */
-  const reviewWorkspace = location.pathname === '/admin' && !editor;
-  const onArchetypeFrame = reviewWorkspace || hasAdoptedFrame(location.pathname);
+  const onArchetypeFrame = hasAdoptedFrame(location.pathname);
 
   // Sidebar component
   const sidebar = <AdminSidebar />;
@@ -230,10 +222,7 @@ export function AdminShell() {
         </a>
         <div
           className="flex w-full bg-surface-container-low"
-          style={{
-            minHeight: 'var(--admin-content-min-h)',
-            height: reviewWorkspace ? 'var(--admin-content-min-h)' : undefined,
-          }}
+          style={{ minHeight: 'var(--admin-content-min-h)' }}
         >
           {/* Sidebar -- drawer on mobile, persistent on desktop */}
           {isMobile ? (
@@ -315,6 +304,11 @@ export function AdminShell() {
               </div>
             )}
 
+            {/* Area hint — one-line "what is this area" under the breadcrumb.
+              Retired per-route by the archetype header, which carries the same
+              context in its route line. */}
+            {!editor && !onArchetypeFrame && <AdminAreaHint />}
+
             {/* Content area */}
             {/* The ONE owner of admin page spacing. Pages render bare content —
               they must not add their own px/py/max-w on top, which is what
@@ -329,17 +323,9 @@ export function AdminShell() {
               // marker it would reset a window that never moves and admin
               // would keep landing at the previous page's offset.
               data-scroll-container=""
-              className={
-                reviewWorkspace
-                  ? 'flex min-h-0 flex-1 flex-col overflow-hidden'
-                  : `flex-1 overflow-auto ${PAGE_GUTTER} ${PAGE_VERTICAL}`
-              }
+              className={`flex-1 overflow-auto ${PAGE_GUTTER} ${PAGE_VERTICAL}`}
             >
-              <div
-                className={
-                  reviewWorkspace ? 'flex min-h-0 flex-1 flex-col' : 'mx-auto w-full max-w-page'
-                }
-              >
+              <div className="mx-auto w-full max-w-page">
                 {/* Editor overlay takes priority when open */}
                 {editor ? (
                   <Suspense fallback={<ShellSkeleton />}>
@@ -354,10 +340,7 @@ export function AdminShell() {
                   </Suspense>
                 ) : (
                   <ErrorBoundary>
-                    <div
-                      key={location.pathname}
-                      className={reviewWorkspace ? 'min-h-0 flex-1' : 'content-enter'}
-                    >
+                    <div key={location.pathname} className="content-enter">
                       {routeDenied ? (
                         <div
                           className="flex flex-col items-center gap-2 rounded-container bg-muted/30 p-8 text-center"
@@ -369,7 +352,7 @@ export function AdminShell() {
                             Requires {requiredRole} role. Ask an admin if you need it.
                           </p>
                           <Button variant="outline" size="sm" onClick={() => navigate('/admin')}>
-                            Back to Review queue
+                            Back to Cockpit
                           </Button>
                         </div>
                       ) : routeGatingPending ? (

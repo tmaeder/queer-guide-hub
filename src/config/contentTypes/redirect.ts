@@ -1,8 +1,3 @@
-import {
-  loadManualRedirect,
-  saveManualRedirect,
-  manualRedirectValues,
-} from '@/lib/redirects/manualRecords';
 import { createElement } from 'react';
 import { Copy, ExternalLink, Link2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -12,42 +7,32 @@ import { RedirectToolbarActions } from '@/components/admin/redirects/RedirectToo
 import type { ContentTypeConfig, FieldConfig } from '@/types/cms';
 import type { ValidationError } from '@/utils/contentValidation';
 
-/** Manual record editor used by the all-source Redirects inventory.
- * Conditional SHORT/PATH fields preserve the original rule controls. Domain
- * selection and transactional owner API saves keep hostname/type edits atomic.
+/**
+ * Redirects on the CMS registry.
+ *
+ * Replaces the standalone `AdminRedirects` page. Everything it did has a home
+ * here: row actions for copy/test, a per-record analytics panel, conditional
+ * fields for the two redirect shapes, and the slug + loop validation it ran
+ * before saving.
+ *
+ * The two shapes are the reason `FieldConfig.visibleWhen` exists:
+ *   SHORT — a /go/<slug> short link
+ *   PATH  — an old path that should forward somewhere
+ * Showing both `slug` and `source_path` on every record would be a worse editor
+ * than the bespoke dialog this replaces.
  */
 
-const domainIdPattern = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
 
 const isShort = (v: Record<string, unknown>) => v.type === 'SHORT';
 const isPath = (v: Record<string, unknown>) => v.type === 'PATH';
 
 /** `/go/<slug>` for a SHORT link, the source path for a PATH redirect. */
 function requestPathOf(row: Record<string, unknown>): string {
-  return row.type === 'SHORT'
-    ? row.domain_id && row.domain_hostname
-      ? `https://${row.domain_hostname}/${row.is_domain_root ? '' : String(row.slug ?? '')}`
-      : `/go/${String(row.slug ?? '')}`
-    : String(row.source_path ?? '');
+  return row.type === 'SHORT' ? `/go/${String(row.slug ?? '')}` : String(row.source_path ?? '');
 }
 
 export const redirectFields: FieldConfig[] = [
-  {
-    name: 'domain_id',
-    label: 'Short-link domain',
-    type: 'redirect_domain',
-    group: 'basic',
-    visibleWhen: isShort,
-  },
-  {
-    name: 'domain_hostname',
-    label: 'Domain',
-    type: 'text',
-    group: 'basic',
-    readOnly: true,
-    hidden: true,
-    listColumn: true,
-  },
   {
     name: 'type',
     label: 'Type',
@@ -61,16 +46,7 @@ export const redirectFields: FieldConfig[] = [
       { value: 'SHORT', label: 'Short Link' },
       { value: 'PATH', label: 'Path Redirect' },
     ],
-    helpText: 'SHORT serves a short link on the selected domain. PATH forwards an existing URL.',
-  },
-  {
-    name: 'is_domain_root',
-    label: 'Use domain homepage',
-    type: 'boolean',
-    group: 'basic',
-    visibleWhen: isShort,
-    helpText:
-      'Serve this managed link at the custom domain’s / URL. Only one homepage link is allowed per domain. All link policies and tracking apply.',
+    helpText: 'SHORT serves /go/<slug>. PATH forwards an existing URL.',
   },
   {
     name: 'slug',
@@ -80,8 +56,8 @@ export const redirectFields: FieldConfig[] = [
     group: 'basic',
     searchable: true,
     listColumn: true,
-    visibleWhen: (data) => isShort(data) && !data.is_domain_root,
-    helpText: 'Lowercase, at least 3 characters. The domain above controls the public URL.',
+    visibleWhen: isShort,
+    helpText: 'Served at /go/<slug>. Lowercase, at least 3 characters.',
   },
   {
     name: 'source_path',
@@ -181,11 +157,6 @@ export const redirectFields: FieldConfig[] = [
 export const redirectContentType: ContentTypeConfig = {
   id: 'redirects',
   tableName: 'redirects',
-  editorApi: {
-    load: loadManualRedirect,
-    save: saveManualRedirect,
-    prepareSave: manualRedirectValues,
-  },
   primaryKey: 'id',
   titleField: 'target',
   descriptionField: 'notes',
@@ -193,12 +164,9 @@ export const redirectContentType: ContentTypeConfig = {
   label: { singular: 'Redirect', plural: 'Redirects' },
   color: 'hsl(var(--muted-foreground))',
   fields: redirectFields,
-  listSelect:
-    'id,type,slug,domain_id,domain_hostname,is_domain_root,source_path,target,status_code,is_enabled,click_count,notes,updated_at',
+  listSelect: 'id,type,slug,source_path,target,status_code,is_enabled,click_count,notes,updated_at',
   defaults: {
     type: 'SHORT',
-    domain_id: 'pending',
-    is_domain_root: false,
     status_code: 301,
     is_enabled: true,
     match_kind: 'EXACT',
@@ -216,23 +184,7 @@ export const redirectContentType: ContentTypeConfig = {
   validate: (data) => {
     const errors: ValidationError[] = [];
 
-    if (
-      data.type === 'SHORT' &&
-      data.domain_id != null &&
-      !domainIdPattern.test(String(data.domain_id))
-    )
-      errors.push({
-        field: 'domain_id',
-        message: 'Choose an available short-link domain.',
-        severity: 'error',
-      });
-    if (data.type === 'SHORT' && data.is_domain_root && !data.domain_id)
-      errors.push({
-        field: 'domain_id',
-        message: 'A domain homepage requires a custom domain.',
-        severity: 'error',
-      });
-    if (data.type === 'SHORT' && !data.is_domain_root) {
+    if (data.type === 'SHORT') {
       const slug = validateSlug(String(data.slug ?? ''));
       if (!slug.valid) {
         errors.push({ field: 'slug', message: slug.error ?? 'Invalid slug', severity: 'error' });
@@ -262,7 +214,7 @@ export const redirectContentType: ContentTypeConfig = {
       visible: (row) => row.type === 'SHORT' && !!row.slug,
       onSelect: (row) => {
         void navigator.clipboard
-          .writeText(new URL(requestPathOf(row), 'https://queer.guide').href)
+          .writeText(`${window.location.origin}/go/${String(row.slug)}`)
           .then(() => toast.success('Short URL copied'))
           .catch(() => toast.error('Could not copy'));
       },
@@ -273,7 +225,11 @@ export const redirectContentType: ContentTypeConfig = {
       icon: ExternalLink,
       visible: (row) => row.type === 'SHORT' && !!row.slug,
       onSelect: (row) => {
-        window.open(new URL(requestPathOf(row), 'https://queer.guide').href, '_blank', 'noopener');
+        window.open(
+          `${SUPABASE_URL}/functions/v1/redirect-handler?slug=${String(row.slug)}`,
+          '_blank',
+          'noopener',
+        );
       },
     },
   ],

@@ -8,8 +8,12 @@ import type { TransitIconName } from '@/components/transit/transitIconPaths';
 import { MapFiltersPanel } from '../MapFiltersPanel';
 import { TimeRangePicker } from '../FilterPopovers';
 import { isPresetActive, presetRange, type PresetKey } from '../mapTime';
-import type { MapView } from '../mapDomain';
-import { VIEW_LABELS, type MapFilterKey, type MapShellFilters } from '../MapShell.types';
+import {
+  LENS_LABELS,
+  type MapFilterKey,
+  type MapLens,
+  type MapShellFilters,
+} from '../MapShell.types';
 
 const PRESETS: { key: PresetKey; label: string; icon: TransitIconName }[] = [
   { key: 'tonight', label: 'Tonight', icon: 'hours' },
@@ -17,11 +21,12 @@ const PRESETS: { key: PresetKey; label: string; icon: TransitIconName }[] = [
   { key: 'month', label: 'This month', icon: 'events' },
 ];
 
-const VIEW_ICONS: Record<MapView, TransitIconName> = {
-  stations: 'near-you',
-  heat: 'after-dark',
-  areas: 'map',
+const LENS_ICONS: Record<MapLens, TransitIconName> = {
+  pins: 'near-you',
+  density: 'after-dark',
   routes: 'route',
+  boundary: 'map',
+  combined: 'compass',
 };
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -42,9 +47,9 @@ export interface MapControlsProps {
   availableFilters: MapFilterKey[];
   filters: MapShellFilters;
   onFiltersChange: (next: MapShellFilters) => void;
-  views: MapView[];
-  view: MapView;
-  onViewChange: (view: MapView) => void;
+  lenses: MapLens[];
+  lens: MapLens;
+  onLensChange: (lens: MapLens) => void;
   canSave: boolean;
   savedOnly: boolean;
   onToggleSaved: () => void;
@@ -63,18 +68,18 @@ export interface MapControlsProps {
  * mobile sheet that reimplemented all of it. One concept ("narrow what the map
  * shows") had four homes, and time in particular lived in two of them at once.
  *
- * The view picker moved in here too. Stations / Heat / Areas / Routes are
- * rendering modes, not intents: they were undecodable icon buttons occupying
- * prime space in the bar, next to search. They are a setting, so they live
- * with the settings, under a name that says what they do.
+ * The lens picker moved in here too. Pins / Density / Boundary / Combined are
+ * rendering modes, not intents: they were four undecodable icon buttons
+ * occupying prime space in the bar, next to search. They are a setting, so
+ * they live with the settings, under a name that says what they do.
  */
 export function MapControls({
   availableFilters,
   filters,
   onFiltersChange,
-  views,
-  view,
-  onViewChange,
+  lenses,
+  lens,
+  onLensChange,
   canSave,
   savedOnly,
   onToggleSaved,
@@ -143,7 +148,7 @@ export function MapControls({
                 onClick={() => setPreset(key)}
                 className={cn(chip, activePreset(key) ? chipOn : chipOff)}
               >
-                <TransitIcon name={icon} size={18} />
+                <TransitIcon name={icon} size={14} />
                 {t(`map.filters.${key}`, { defaultValue: label })}
               </button>
             ))}
@@ -156,7 +161,7 @@ export function MapControls({
         {showTime && (
           <details className="group">
             <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 text-xs2 font-semibold text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
-              <TransitIcon name="events" size={16} />
+              <TransitIcon name="events" size={12} />
               {t('map.filters.customDates', { defaultValue: 'Pick exact dates' })}
             </summary>
             <div className="pt-2">
@@ -181,7 +186,7 @@ export function MapControls({
             }}
             className={cn(chip, 'self-start', savedOnly ? chipOn : chipOff)}
           >
-            <TransitIcon name="saved" size={18} />
+            <TransitIcon name="saved" size={14} />
             {t('map.filters.saved', { defaultValue: 'Saved only' })}
           </button>
         </Section>
@@ -197,27 +202,27 @@ export function MapControls({
         </Section>
       )}
 
-      {views.length > 1 && (
+      {lenses.length > 1 && (
         <Section title={t('map.controls.view', { defaultValue: 'View' })}>
           <div
             role="radiogroup"
             aria-label={t('map.controls.view', { defaultValue: 'View' })}
             className="flex flex-wrap gap-1.5"
           >
-            {views.map((v) => (
+            {lenses.map((l) => (
               <button
-                key={v}
+                key={l}
                 type="button"
                 role="radio"
-                aria-checked={v === view}
+                aria-checked={l === lens}
                 onClick={() => {
                   hapticTrigger('nudge');
-                  onViewChange(v);
+                  onLensChange(l);
                 }}
-                className={cn(chip, v === view ? chipOn : chipOff)}
+                className={cn(chip, l === lens ? chipOn : chipOff)}
               >
-                <TransitIcon name={VIEW_ICONS[v]} size={18} />
-                {t(`map.view.${v}`, { defaultValue: VIEW_LABELS[v] })}
+                <TransitIcon name={LENS_ICONS[l]} size={14} />
+                {t(`map.lens.${l}`, { defaultValue: LENS_LABELS[l] })}
               </button>
             ))}
           </div>
@@ -227,7 +232,7 @@ export function MapControls({
       <Section title={t('map.controls.actions', { defaultValue: 'This map' })}>
         <div className="flex flex-col gap-1.5">
           <Button variant="outline" size="sm" className="justify-start gap-2" onClick={onGeolocate}>
-            <TransitIcon name="near-you" size={20} />
+            <TransitIcon name="near-you" size={16} />
             {t('map.actions.locate', { defaultValue: 'My location' })}
           </Button>
           {onFitBounds && (
@@ -237,12 +242,12 @@ export function MapControls({
               className="justify-start gap-2"
               onClick={onFitBounds}
             >
-              <TransitIcon name="map" size={20} />
+              <TransitIcon name="map" size={16} />
               {t('map.actions.fit', { defaultValue: 'Fit to results' })}
             </Button>
           )}
           <Button variant="outline" size="sm" className="justify-start gap-2" onClick={onShare}>
-            <TransitIcon name="share" size={20} />
+            <TransitIcon name="share" size={16} />
             {t('map.actions.share', { defaultValue: 'Share this view' })}
           </Button>
         </div>

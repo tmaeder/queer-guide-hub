@@ -64,6 +64,11 @@ export function CityOverviewTab({ city, showDescription = true }: CityOverviewTa
     facts.push({ label: t('cities.detail.about.region', 'Region'), value: city.region_name });
   // Timezone is NOT repeated here — the head fact strip (`CityAtAGlance`)
   // already carries it, and a headline fact lives once.
+  if (city.founded_year)
+    facts.push({
+      label: t('cities.detail.about.founded', 'Founded'),
+      value: String(city.founded_year),
+    });
   if (city.area_km2)
     facts.push({ label: t('cities.detail.about.area', 'Area'), value: `${city.area_km2} km²` });
   if (city.elevation_m)
@@ -71,6 +76,7 @@ export function CityOverviewTab({ city, showDescription = true }: CityOverviewTa
       label: t('cities.detail.about.elevation', 'Elevation'),
       value: `${city.elevation_m} m`,
     });
+  if (city.mayor) facts.push({ label: t('cities.detail.about.mayor', 'Mayor'), value: city.mayor });
   if (city.postal_codes?.length)
     facts.push({
       label: t('cities.detail.about.postalCodes', 'Postal codes'),
@@ -80,6 +86,7 @@ export function CityOverviewTab({ city, showDescription = true }: CityOverviewTa
   const costOfLiving: [string, unknown][] = city.cost_of_living
     ? Object.entries(city.cost_of_living)
     : [];
+  const universities: string[] = city.universities ?? [];
   const sisterCities: string[] = city.sister_cities ?? [];
 
   return (
@@ -93,7 +100,7 @@ export function CityOverviewTab({ city, showDescription = true }: CityOverviewTa
         </p>
       )}
 
-      <FactGrid facts={facts} variant="strip" />
+      <FactGrid facts={facts} />
 
       {costOfLiving.length > 0 && (
         <div>
@@ -116,6 +123,10 @@ export function CityOverviewTab({ city, showDescription = true }: CityOverviewTa
         </div>
       )}
 
+      <ChipList
+        heading={t('cities.detail.about.universities', 'Universities')}
+        items={universities}
+      />
       <ChipList
         heading={t('cities.detail.about.sisterCities', 'Sister cities')}
         items={sisterCities}

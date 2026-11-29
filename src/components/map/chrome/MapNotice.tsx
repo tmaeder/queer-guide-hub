@@ -21,23 +21,7 @@ export interface MapNoticeProps {
   settled: boolean;
   /** Any point layer switched on. All-off is a different situation from empty
    *  and needs different advice — panning will not help. */
-  /**
-   * Why no station is drawn, when none is — a THREE-state discriminator, not
-   * a boolean. `hasPointLayers: false` used to mean "every line is off", and
-   * passing `plan.stations` into it would make the Areas view (which draws no
-   * stations by design) claim the user had switched their lines off, and make
-   * the empty state fire on a view that has no points to count.
-   *
-   *  - `lines-off`: stations ARE this view's job and the user turned them all
-   *    off. Actionable, so it says what to do.
-   *  - `no-route`: the Routes view with nothing to draw. Routes must never
-   *    degrade into Stations, so the honest answer is to say there is no route.
-   *  - `by-design`: Heat / Areas. The view is working; say nothing, and
-   *    suppress the empty state, which would otherwise read "No spots here
-   *    yet" about a view that never looks for spots.
-   *  - `null`: stations are drawn. Normal operation.
-   */
-  stationsBlocked?: 'lines-off' | 'no-route' | 'by-design' | null;
+  hasPointLayers: boolean;
   filters: ExploreMapFilters;
   /** Ambient "you are here" string, when the map has just located the user. */
   locationHint?: string | null;
@@ -46,8 +30,7 @@ export interface MapNoticeProps {
 /**
  * The map's one ephemeral message slot.
  *
- * Precedence, highest first: no lines on > no route > empty > first run >
- * location. The
+ * Precedence, highest first: no lines on > empty > first run > location. The
  * empty state is the fussiest of these to get right — it is the only one that
  * makes a CLAIM about the data ("there is nothing here"), so it has to wait
  * until the map has actually looked.
@@ -69,7 +52,7 @@ export function MapNotice({
   count,
   ready,
   settled,
-  stationsBlocked,
+  hasPointLayers,
   filters,
   locationHint,
 }: MapNoticeProps) {
@@ -96,11 +79,8 @@ export function MapNotice({
     };
   }, [ready, count]);
 
-  const noLines = stationsBlocked === 'lines-off';
-  const noRoute = stationsBlocked === 'no-route';
-  // `by-design` suppresses the empty state too: a view with no points to count
-  // must not report zero of them as a finding.
-  const empty = stationsBlocked == null && ready && settled && count === 0;
+  const noLines = hasPointLayers === false;
+  const empty = !noLines && ready && settled && count === 0;
 
   const emptyMessage = filters.openNow
     ? t('map.canvas.emptyOpenNow', {
@@ -130,18 +110,12 @@ export function MapNotice({
         })}
       </span>
     );
-  } else if (noRoute) {
-    body = (
-      <span className="max-w-xs text-center">
-        {t('map.notice.noRoute', { defaultValue: 'No route to draw here yet.' })}
-      </span>
-    );
   } else if (empty) {
     body = <span className="max-w-xs text-center">{emptyMessage}</span>;
   } else if (firstRun) {
     body = (
       <>
-        <TransitIcon name="info-point" size={18} />
+        <TransitIcon name="info-point" size={14} />
         <span>
           {t('map.firstRun.spotsInView', {
             defaultValue: '{{count}} queer spots in view',
@@ -154,7 +128,7 @@ export function MapNotice({
   } else if (locationHint) {
     body = (
       <>
-        <TransitIcon name="near-you" size={18} />
+        <TransitIcon name="near-you" size={14} />
         <span>{locationHint}</span>
       </>
     );
@@ -174,7 +148,7 @@ export function MapNotice({
             type="button"
             aria-label={t('map.firstRun.dismiss', { defaultValue: 'Dismiss' })}
             onClick={dismiss}
-            className="inline-flex h-6 w-6 min-h-11 min-w-11 items-center justify-center text-muted-foreground hover:bg-muted hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+            className="inline-flex h-6 w-6 items-center justify-center text-muted-foreground hover:bg-muted hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
           >
             <X className="h-3.5 w-3.5" aria-hidden />
           </button>

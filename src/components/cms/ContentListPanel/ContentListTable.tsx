@@ -3,9 +3,6 @@
  * sortable headers, skeleton rows, empty state, and per-row cells.
  */
 
-import { stripHtmlTags, decodeHtmlEntities } from '@/utils/htmlDecode';
-import { WorkspaceRowMenu } from './WorkspaceRowMenu';
-import type { WorkspaceListOptions } from './workspaceTypes';
 import {
   Plus,
   Edit,
@@ -18,7 +15,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { AdminSelectionCheckbox as Checkbox } from '@/components/admin/primitives/AdminSelectionCheckbox';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
 import {
   Table,
@@ -31,14 +28,12 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 import { Editable } from '@/components/admin/inline/Editable';
-import { getContentType } from '@/config/contentTypes';
 import type { ContentTypeConfig, FieldConfig } from '@/types/cms';
 import { ListPagination } from './ListPagination';
 import {
   getStatusColor,
   getStatusLabel,
   relativeTime,
-  resolveStatusField,
   tintOf,
   type ListItem,
   type SortDir,
@@ -145,11 +140,6 @@ function EmptyState({
   );
 }
 
-/** Derived counts and scores are virtual text fields in the registry. */
-function numericColumn(field: FieldConfig) {
-  return field.type === 'number' || (field.virtual && /(?:_count|_score)$/.test(field.name));
-}
-
 // ── Sort header cell ────────────────────────────────────────────────
 
 function SortableHeader({
@@ -159,7 +149,6 @@ function SortableHeader({
   currentDir,
   onSort,
   sorts,
-  align = 'left',
 }: {
   label: string;
   field: SortField;
@@ -167,7 +156,6 @@ function SortableHeader({
   currentDir: SortDir;
   onSort: (field: SortField, append?: boolean) => void;
   sorts?: { field: string; dir: 'asc' | 'desc' }[];
-  align?: 'left' | 'right';
 }) {
   // With a multi-sort active, "is this the primary sort" is not the same
   // question as "is this sorted at all".
@@ -179,15 +167,11 @@ function SortableHeader({
   return (
     <TableHead
       className="font-semibold cursor-pointer select-none transition-colors hover:text-primary"
-      style={{ textAlign: align }}
-      aria-sort={isActive ? (dir === 'asc' ? 'ascending' : 'descending') : 'none'}
+      // Shift-click appends to the sort list instead of replacing it.
+      onClick={(e) => onSort(field, e.shiftKey)}
+      title="Click to sort. Shift-click to add to the sort."
     >
-      <button
-        type="button"
-        className={`flex min-h-10 items-center gap-1 rounded-element text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${align === 'right' ? 'ml-auto' : ''}`}
-        onClick={(event) => onSort(field, event.shiftKey)}
-        title="Click to sort. Shift-click to add to the sort."
-      >
+      <div className="flex items-center gap-1">
         {label}
         {isActive ? (
           dir === 'asc' ? (
@@ -199,7 +183,7 @@ function SortableHeader({
           <ArrowUpDown size={14} style={{ opacity: 0.3 }} />
         )}
         {showRank && <span className="text-2xs text-muted-foreground">{rank + 1}</span>}
-      </button>
+      </div>
     </TableHead>
   );
 }
@@ -257,7 +241,7 @@ function renderColumnValue(
     if (Number.isNaN(n)) {
       return <span className="text-xs text-muted-foreground/60">--</span>;
     }
-    const formatted = !Number.isInteger(n) && n >= 0 && n <= 1 ? n.toFixed(2) : n.toLocaleString();
+    const formatted = n >= 0 && n <= 1 ? n.toFixed(2) : n.toLocaleString();
     return (
       <span className="text-13" style={{ fontVariantNumeric: 'tabular-nums' }}>
         {formatted}
@@ -281,14 +265,6 @@ function renderColumnValue(
       </div>
     );
   }
-  if (typeof v === 'object' || field.type === 'json') {
-    const summary = summarizeStructured(v);
-    return (
-      <span className="text-13 truncate block" title={summary}>
-        {summary}
-      </span>
-    );
-  }
   return <span className="text-13 truncate block">{String(v)}</span>;
 }
 
@@ -297,9 +273,8 @@ function renderColumnValue(
 import { RowLifecycleActions } from './RowLifecycleActions';
 import { livePath } from '@/lib/cmsLinks';
 import { isArchived } from '@/hooks/useEntityLifecycle';
-import { summarizeStructured } from '@/components/cms/fields/structured/structuredValue';
 
-export interface ContentListTableProps extends WorkspaceListOptions {
+export interface ContentListTableProps {
   contentTypeId?: string;
   config: ContentTypeConfig | null;
   items: ListItem[];
@@ -353,25 +328,16 @@ export function ContentListTable({
   onEdit,
   onCreate,
   onRefresh,
-  workspace,
-  operational,
-  onEditRow,
-  rowActions,
 }: ContentListTableProps) {
-  const open = (item: ListItem) =>
-    onEditRow ? onEditRow(item.raw ?? {}) : onEdit(item.contentType, item.id);
   const colCount = (contentTypeId ? 5 : 6) + extraColumns.length;
 
   return (
-    <div
-      data-testid="content-data-surface"
-      className="overflow-hidden rounded-container bg-card shadow-soft"
-    >
+    <div className="overflow-hidden rounded-element bg-muted">
       <div className="overflow-x-auto">
-        <Table variant="admin" aria-label={config?.label?.plural ?? 'All content'}>
-          <TableHeader className="bg-card">
+        <Table>
+          <TableHeader>
             <TableRow>
-              <TableHead style={{ width: 60, padding: '0 8px' }}>
+              <TableHead style={{ width: 42 }} className="pl-4">
                 <Checkbox
                   aria-label="Select all rows"
                   checked={someSelected && !allSelected ? 'indeterminate' : allSelected}
@@ -380,7 +346,7 @@ export function ContentListTable({
               </TableHead>
 
               <SortableHeader
-                label={workspace ? 'Name' : 'Title'}
+                label="Title"
                 field="title"
                 currentField={sortField}
                 currentDir={sortDir}
@@ -398,13 +364,9 @@ export function ContentListTable({
                     currentDir={sortDir}
                     onSort={handleSort}
                     sorts={sorts}
-                    align={numericColumn(f) ? 'right' : 'left'}
                   />
                 ) : (
-                  <TableHead
-                    key={f.name}
-                    style={{ textAlign: numericColumn(f) ? 'right' : 'left' }}
-                  >
+                  <TableHead key={f.name} className="font-semibold">
                     {f.label}
                   </TableHead>
                 ),
@@ -425,10 +387,7 @@ export function ContentListTable({
                 sorts={sorts}
               />
 
-              <TableHead
-                className={workspace ? 'sticky right-0 bg-card' : undefined}
-                style={{ width: workspace ? 72 : 200, textAlign: 'right' }}
-              >
+              <TableHead className="text-right font-semibold" style={{ width: 60 }}>
                 Actions
               </TableHead>
             </TableRow>
@@ -450,12 +409,6 @@ export function ContentListTable({
             ) : (
               items.map((item) => {
                 const itemKey = `${item.contentType}-${item.id}`;
-                // A type-specific list already receives its effective config,
-                // including any page-level row actions. Only the mixed "All
-                // Content" view needs to resolve configuration per row.
-                const rowConfig = contentTypeId
-                  ? config
-                  : (getContentType(item.contentType) ?? config);
                 const isSelected = selected.has(itemKey);
                 const rowColor = item.contentTypeColor;
                 const statusColor = getStatusColor(item.status);
@@ -471,18 +424,22 @@ export function ContentListTable({
                 // row is off the site entirely. Until this badge existed the
                 // only signal was the row action flipping Archive→Restore,
                 // which is invisible unless you go looking for it.
-                const archived = isArchived(item.raw ?? {}, rowConfig?.lifecycle);
-                const titleField = rowConfig?.titleField;
-                const statusField = resolveStatusField(item.raw, rowConfig);
+                const archived = isArchived(item.raw ?? {}, config?.lifecycle);
 
                 return (
                   <TableRow
                     key={itemKey}
                     data-state={isSelected ? 'selected' : undefined}
-                    data-admin-row=""
-                    className={`focus-within:bg-muted/60 ${isHidden ? 'bg-muted/40' : ''}`}
+                    className={`cursor-pointer transition-colors hover:bg-muted/50 ${isHidden ? 'bg-muted/40' : ''}`}
+                    style={{
+                      borderLeft: isHidden
+                        ? '3px solid hsl(var(--muted-foreground))'
+                        : '3px solid transparent',
+                      ...(isSelected ? { backgroundColor: `${rowColor}0A` } : {}),
+                    }}
+                    onClick={() => onEdit(item.contentType, item.id)}
                   >
-                    <TableCell style={{ width: 60, padding: '0 8px' }}>
+                    <TableCell className="pl-4" onClick={(e) => e.stopPropagation()}>
                       <Checkbox
                         aria-label={`Select ${item.title}`}
                         checked={isSelected}
@@ -490,32 +447,13 @@ export function ContentListTable({
                       />
                     </TableCell>
 
-                    <TableCell className="min-w-[240px]">
-                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold leading-snug text-pretty text-foreground">
-                        {workspace ? (
-                          <button
-                            type="button"
-                            className="text-left font-semibold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-element"
-                            onClick={() => open(item)}
-                          >
-                            {item.title}
-                          </button>
-                        ) : (
-                          <Editable
-                            contentType={item.contentType}
-                            recordId={item.id}
-                            field={titleField ?? '__title'}
-                            value={titleField ? item.raw?.[titleField] : item.title}
-                            requireAltClick={false}
-                            as="div"
-                            className={isHidden ? 'text-muted-foreground' : undefined}
-                            onSaved={onRefresh}
-                          >
-                            <span>{item.title}</span>
-                          </Editable>
-                        )}
+                    <TableCell>
+                      <p
+                        className={`text-sm font-medium leading-tight ${isHidden ? 'text-muted-foreground' : ''}`}
+                      >
+                        {item.title}
                         {isHidden && (
-                          <span className="inline-block rounded-badge bg-muted px-1.5 align-middle text-2xs uppercase tracking-wide text-muted-foreground">
+                          <span className="ml-2 inline-block rounded-badge bg-muted px-1.5 align-middle text-2xs uppercase tracking-wide text-muted-foreground">
                             {rawVisibility && rawVisibility !== 'public' ? rawVisibility : 'hidden'}
                           </span>
                         )}
@@ -531,45 +469,35 @@ export function ContentListTable({
                             // the word too, so a text count can pass with zero
                             // badges actually on screen.
                             data-testid="archived-badge"
-                            className="inline-block rounded-badge border border-border-hairline bg-background px-1.5 align-middle text-2xs uppercase tracking-wide text-foreground"
+                            className="ml-2 inline-block rounded-badge border border-border-hairline bg-background px-1.5 align-middle text-2xs uppercase tracking-wide text-foreground"
                           >
-                            {rowConfig?.lifecycle?.archive?.label ?? 'Archived'}
+                            {config?.lifecycle?.archive?.label ?? 'Archived'}
                           </span>
                         )}
-                      </div>
+                      </p>
                       {item.description && (
-                        <span className="mt-1 block max-w-[360px] truncate text-13 leading-relaxed text-muted-foreground">
-                          {workspace
-                            ? decodeHtmlEntities(stripHtmlTags(item.description))
-                            : item.description}
+                        <span className="text-xs text-muted-foreground truncate block max-w-[360px] mt-0.5">
+                          {item.description}
                         </span>
                       )}
                     </TableCell>
 
                     {extraColumns.map((f) => (
-                      <TableCell
-                        key={f.name}
-                        className="tabular-nums"
-                        style={{ textAlign: numericColumn(f) ? 'right' : 'left' }}
-                      >
+                      <TableCell key={f.name} onClick={(e) => e.stopPropagation()}>
                         {/* Editable resolves the field config from the registry and
                             owns the save. readOnly/unsupported types fall through to
                             plain display, so this is safe for every column. */}
-                        {workspace ? (
-                          renderColumnValue(f, item.raw, rowConfig)
-                        ) : (
-                          <Editable
-                            contentType={item.contentType}
-                            recordId={item.id}
-                            field={f.name}
-                            value={(item.raw as Record<string, unknown> | undefined)?.[f.name]}
-                            requireAltClick={false}
-                            as="div"
-                            onSaved={onRefresh}
-                          >
-                            {renderColumnValue(f, item.raw, rowConfig)}
-                          </Editable>
-                        )}
+                        <Editable
+                          contentType={item.contentType}
+                          recordId={item.id}
+                          field={f.name}
+                          value={(item.raw as Record<string, unknown> | undefined)?.[f.name]}
+                          requireAltClick={false}
+                          as="div"
+                          onSaved={onRefresh}
+                        >
+                          {renderColumnValue(f, item.raw, config)}
+                        </Editable>
                       </TableCell>
                     ))}
 
@@ -588,30 +516,19 @@ export function ContentListTable({
                     )}
 
                     <TableCell>
-                      <Editable
-                        disabled={workspace}
-                        contentType={item.contentType}
-                        recordId={item.id}
-                        field={statusField ?? '__status'}
-                        value={statusField ? item.raw?.[statusField] : item.status}
-                        requireAltClick={false}
-                        as="div"
-                        onSaved={onRefresh}
-                      >
-                        {item.status ? (
-                          <div className="flex items-center gap-1.5">
-                            <div
-                              className="rounded-full flex-shrink-0"
-                              style={{ width: 8, height: 8, backgroundColor: statusColor }}
-                            />
-                            <span className="text-xs font-medium" style={{ color: statusColor }}>
-                              {getStatusLabel(item.status)}
-                            </span>
-                          </div>
-                        ) : (
-                          <span className="text-xs text-muted-foreground/60">--</span>
-                        )}
-                      </Editable>
+                      {item.status ? (
+                        <div className="flex items-center gap-1.5">
+                          <div
+                            className="rounded-full flex-shrink-0"
+                            style={{ width: 8, height: 8, backgroundColor: statusColor }}
+                          />
+                          <span className="text-xs font-medium" style={{ color: statusColor }}>
+                            {getStatusLabel(item.status)}
+                          </span>
+                        </div>
+                      ) : (
+                        <span className="text-xs text-muted-foreground/60">--</span>
+                      )}
                     </TableCell>
 
                     <TableCell>
@@ -631,99 +548,93 @@ export function ContentListTable({
                       )}
                     </TableCell>
 
-                    <TableCell
-                      className={workspace ? 'sticky right-0 bg-card text-right' : 'text-right'}
-                    >
-                      {workspace ? (
-                        <WorkspaceRowMenu
-                          item={item}
-                          config={rowConfig}
-                          operational={operational}
-                          onEdit={() => open(item)}
-                          refresh={() => onRefresh?.()}
-                          actions={rowActions?.(item.raw ?? {}, () => onRefresh?.()) ?? []}
-                        />
-                      ) : (
-                        <div className="flex items-center justify-end gap-2">
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                className="h-10 gap-2 px-2"
-                                aria-label="Edit"
-                                onClick={() => onEdit(item.contentType, item.id)}
-                                style={{ ['--tw-color' as never]: rowColor } as never}
-                              >
-                                <Edit size={15} aria-hidden="true" /> Edit
-                              </Button>
-                            </TooltipTrigger>
-                            <TooltipContent>Edit</TooltipContent>
-                          </Tooltip>
-                          <div className="admin-row-secondary flex items-center gap-1 transition-opacity">
-                            {(rowConfig?.rowActions ?? [])
-                              .filter((a) => !a.visible || a.visible(item.raw ?? {}))
-                              .map((action) => {
-                                const ActionIcon = action.icon;
-                                return (
-                                  <Tooltip key={action.id}>
-                                    <TooltipTrigger asChild>
-                                      <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        className="h-10 w-10 p-0"
-                                        aria-label={action.label}
-                                        onClick={(event) => {
-                                          event.stopPropagation();
-                                          action.onSelect(item.raw ?? {});
-                                        }}
-                                      >
-                                        <ActionIcon size={15} />
-                                      </Button>
-                                    </TooltipTrigger>
-                                    <TooltipContent>{action.label}</TooltipContent>
-                                  </Tooltip>
-                                );
-                              })}
+                    <TableCell className="text-right">
+                      <div className="flex items-center justify-end gap-0.5">
+                        {(config?.rowActions ?? [])
+                          .filter((a) => !a.visible || a.visible(item.raw ?? {}))
+                          .map((action) => {
+                            const ActionIcon = action.icon;
+                            return (
+                              <Tooltip key={action.id}>
+                                <TooltipTrigger asChild>
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    className="h-7 w-7 p-0"
+                                    aria-label={action.label}
+                                    onClick={(e) => {
+                                      // The row itself opens the editor, so without
+                                      // this every action would also navigate away.
+                                      e.stopPropagation();
+                                      action.onSelect(item.raw ?? {});
+                                    }}
+                                  >
+                                    <ActionIcon size={15} />
+                                  </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>{action.label}</TooltipContent>
+                              </Tooltip>
+                            );
+                          })}
 
-                            {rowConfig?.lifecycle && (
-                              <RowLifecycleActions
-                                lifecycle={rowConfig.lifecycle}
-                                row={item.raw ?? {}}
-                                id={item.id}
-                                title={item.title || item.id}
-                                onDone={() => onRefresh?.()}
-                              />
-                            )}
+                        {config?.lifecycle && (
+                          <RowLifecycleActions
+                            lifecycle={config.lifecycle}
+                            row={item.raw ?? {}}
+                            id={item.id}
+                            title={item.title || item.id}
+                            onDone={() => onRefresh?.()}
+                          />
+                        )}
 
-                            {/* The list is where an editor decides what to work
+                        {/* The list is where an editor decides what to work
                             on, so it is where "what does this look like on the
                             site" belongs. Rendered only when the row actually
                             has a public page — an unsaved/unpublishable row and
                             a type with no page at all both resolve to null. */}
-                            {(() => {
-                              const href = livePath(item.contentType, item.raw ?? {});
-                              if (!href) return null;
-                              return (
-                                <Tooltip>
-                                  <TooltipTrigger asChild>
-                                    <Button
-                                      variant="ghost"
-                                      size="sm"
-                                      className="h-10 w-10 p-0"
-                                      aria-label="View live"
-                                      onClick={() => window.open(href, '_blank', 'noopener')}
-                                    >
-                                      <SquareArrowOutUpRight size={15} />
-                                    </Button>
-                                  </TooltipTrigger>
-                                  <TooltipContent>View live</TooltipContent>
-                                </Tooltip>
-                              );
-                            })()}
-                          </div>
-                        </div>
-                      )}
+                        {(() => {
+                          const href = livePath(item.contentType, item.raw ?? {});
+                          if (!href) return null;
+                          return (
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  className="h-7 w-7 p-0"
+                                  aria-label="View live"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    window.open(href, '_blank', 'noopener');
+                                  }}
+                                >
+                                  <SquareArrowOutUpRight size={15} />
+                                </Button>
+                              </TooltipTrigger>
+                              <TooltipContent>View live</TooltipContent>
+                            </Tooltip>
+                          );
+                        })()}
+
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="h-7 w-7 p-0"
+                              aria-label="Edit"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onEdit(item.contentType, item.id);
+                              }}
+                              style={{ ['--tw-color' as never]: rowColor } as never}
+                            >
+                              <Edit size={15} />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>Edit</TooltipContent>
+                        </Tooltip>
+                      </div>
                     </TableCell>
                   </TableRow>
                 );

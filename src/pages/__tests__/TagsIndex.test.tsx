@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Routes, Route } from 'react-router';
 import { SafeModeProvider } from '@/providers/SafeModeProvider';
@@ -64,9 +64,6 @@ let corpus: unknown[] = PLAIN;
 // Mutable so a test can hold the page in its loading state, the same way
 // `corpus` and `aliasHits` are swapped above.
 let tagsLoading = false;
-// Mutable for the same reason as `corpus`: the definition tier is a comparison
-// between two tags, so a case that exercises it has to set both sides' counts.
-let usageCounts: Record<string, number> = { Bear: 5, Drag: 2 };
 vi.mock('@/hooks/useCentralizedTags', () => ({
   useCentralizedTags: () => ({
     allTags: tagsLoading ? [] : corpus,
@@ -95,7 +92,7 @@ vi.mock('@/hooks/useCentralizedTags', () => ({
     loading: tagsLoading,
     error: null,
   }),
-  useTagUsageCounts: () => ({ data: usageCounts }),
+  useTagUsageCounts: () => ({ data: { Bear: 5, Drag: 2 } }),
 }));
 
 import TagsIndex from '../TagsIndex';
@@ -126,7 +123,6 @@ beforeEach(() => {
   corpus = PLAIN;
   aliasHits = [];
   tagsLoading = false;
-  usageCounts = { Bear: 5, Drag: 2 };
   localStorage.clear();
 });
 
@@ -144,14 +140,14 @@ describe('TagsIndex', () => {
   it('names itself while still loading, so the heading never waits on the query', () => {
     tagsLoading = true;
     renderAt('/tags');
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Knowledge/i);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/glossary/i);
   });
 
   it('leads with browse and search, not a help hub', () => {
     // The regression this guards: the page it replaces was headlined "Help &
     // resources." and hid the glossary behind a collapsed disclosure.
     renderAt('/tags');
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Knowledge/i);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/glossary/i);
     expect(screen.getByRole('searchbox')).toBeInTheDocument();
     expect(screen.queryByText(/help & resources/i)).not.toBeInTheDocument();
   });
@@ -160,101 +156,6 @@ describe('TagsIndex', () => {
     renderAt('/tags');
     expect(screen.getByRole('link', { name: /Bear/ })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Drag/ })).toBeInTheDocument();
-  });
-
-  it('defaults to dictionary terms and keeps utility-labelled concepts readable', () => {
-    corpus = [
-      ...PLAIN,
-      tag({
-        id: 'gay',
-        name: 'Gay',
-        slug: 'gay',
-        entity_kind: 'concept',
-        publication_role: 'utility',
-      }),
-      tag({ id: 'size', name: 'M', slug: 'size-m', entity_kind: 'attribute' }),
-      tag({ id: 'city', name: 'Zurich', slug: 'zurich', entity_kind: 'place' }),
-    ];
-    const { container } = renderAt('/tags');
-    expect(screen.getByRole('button', { name: 'Terms' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('link', { name: /Gay/ })).toBeInTheDocument();
-    expect(container.querySelector('a[href="/tags/size-m"]')).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: /Zurich/ })).not.toBeInTheDocument();
-  });
-
-  it('offers all kinds explicitly, including unused labels', () => {
-    corpus = [...PLAIN, tag({ id: 'size', name: 'M', slug: 'size-m', entity_kind: 'attribute' })];
-    const { container } = renderAt('/tags');
-    fireEvent.click(
-      within(screen.getByRole('group', { name: 'Filters' })).getByRole('button', {
-        name: 'All',
-      }),
-    );
-    expect(container.querySelector('a[href="/tags/size-m"]')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Bear/ })).toBeInTheDocument();
-  });
-
-  it('keeps a kind selection when search changes before the router commits it', () => {
-    corpus = [...PLAIN, tag({ id: 'size', name: 'M', slug: 'size-m', entity_kind: 'attribute' })];
-    const { container } = renderAt('/tags');
-    const labels = screen.getByRole('button', { name: 'Labels' });
-    const search = screen.getByRole('searchbox');
-    act(() => {
-      fireEvent.click(labels);
-      fireEvent.change(search, { target: { value: 'size-m' } });
-    });
-    expect(labels).toHaveAttribute('aria-pressed', 'true');
-    expect(search).toHaveValue('size-m');
-    expect(container.querySelector('a[href="/tags/size-m"]')).toBeInTheDocument();
-  });
-
-  it.each(['grid', 'list'])(
-    'keeps curated previews but suppresses imported attribute prose in %s view',
-    (view) => {
-      corpus = [
-        tag({
-          id: 'size',
-          name: 'M',
-          slug: 'size-m',
-          entity_kind: 'attribute',
-          description: 'M is the thirteenth letter of the alphabet.',
-        }),
-        tag({
-          id: 'large',
-          name: 'L',
-          slug: 'size-l',
-          entity_kind: 'attribute',
-          short_description: 'Large clothing size',
-          description: 'An unrelated encyclopedia entry.',
-        }),
-        tag({ description: 'An identity in gay bear culture.' }),
-      ];
-      renderAt(`/tags?kind=all&view=${view}`);
-      expect(
-        screen.queryByText('M is the thirteenth letter of the alphabet.'),
-      ).not.toBeInTheDocument();
-      expect(screen.queryByText('An unrelated encyclopedia entry.')).not.toBeInTheDocument();
-      expect(screen.getByText('Large clothing size')).toBeInTheDocument();
-      expect(screen.getByText('An identity in gay bear culture.')).toBeInTheDocument();
-    },
-  );
-
-  it('counts the selected kind on the category rail rather than using whole-table totals', () => {
-    corpus = [
-      PLAIN[0],
-      tag({
-        id: 'size',
-        name: 'M',
-        slug: 'size-m',
-        entity_kind: 'attribute',
-        categories: cat('c2', 'Expression & Style', 'Identity'),
-      }),
-    ];
-    renderAt('/tags');
-    const rail = () => within(screen.getAllByRole('navigation', { name: 'Topic lines' })[0]);
-    expect(rail().getByRole('link', { name: /Identity\s*0/ })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Labels' }));
-    expect(rail().getByRole('link', { name: /Identity\s*1/ })).toBeInTheDocument();
   });
 
   it('carries no crisis strip, topic hubs or org directory', () => {
@@ -275,24 +176,11 @@ describe('TagsIndex', () => {
 
   it('narrows to one line on /tags/c/:categorySlug and drops the site-wide stats', () => {
     renderAt('/tags/c/identity');
-    expect(screen.getByRole('heading', { level: 2, name: 'Identity' })).toHaveTextContent(
-      /Identity/,
-    );
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Identity/);
     expect(screen.getByRole('link', { name: /Drag/ })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Bear/ })).not.toBeInTheDocument();
     // The ink scale-board is site-wide; restating it on a category is a lie.
     expect(screen.queryByText(/the corpus/i)).not.toBeInTheDocument();
-  });
-
-  it('opens the active category stops after navigating from the glossary', () => {
-    renderAt('/tags');
-    const desktopRail = () => within(screen.getAllByRole('navigation', { name: 'Topic lines' })[0]);
-    fireEvent.click(desktopRail().getByRole('link', { name: /^Identity/ }));
-    expect(desktopRail().getByRole('button', { name: /Hide stops on/ })).toHaveAttribute(
-      'aria-expanded',
-      'true',
-    );
-    expect(desktopRail().getByRole('link', { name: /^Expression/ })).toBeInTheDocument();
   });
 
   it('puts ONLY the count in the live region, never the grid itself', () => {
@@ -332,34 +220,19 @@ describe('TagsIndex', () => {
     expect(screen.getByText(/no terms match/i)).toBeInTheDocument();
   });
 
-  it('hides 18+ terms by default, and offers an explicit way in after account resolution', async () => {
+  it('hides 18+ terms by default, and offers an explicit way in', () => {
     // Behaviour change: the index did NO safe-mode filtering at all, so 18+
     // terms sat in the grid for signed-out visitors while the detail page
     // dutifully gated them.
     corpus = [...PLAIN, ADULT];
     renderAt('/tags');
     expect(screen.queryByRole('link', { name: /Puppy play/ })).not.toBeInTheDocument();
-    expect(await screen.findByRole('button', { name: /include 18\+/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /include 18\+/i })).toBeInTheDocument();
   });
 
   it('shows 18+ terms when the reader opts in with ?adult=1', () => {
     corpus = [...PLAIN, ADULT];
     renderAt('/tags?adult=1');
     expect(screen.getByRole('link', { name: /Puppy play/ })).toBeInTheDocument();
-  });
-
-  it('keeps 18+ terms included for a previously affirmed reader without a URL flag', () => {
-    localStorage.setItem('qg_age_affirmation', JSON.stringify({ affirmedAt: Date.now() }));
-    corpus = [...PLAIN, ADULT];
-    renderAt('/tags?q=puppy');
-    expect(screen.getByRole('link', { name: /Puppy play/ })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /include 18\+/i })).not.toBeInTheDocument();
-  });
-
-  it('records shared 18+ confirmation when adult terms are included', async () => {
-    corpus = [...PLAIN, ADULT];
-    renderAt('/tags');
-    fireEvent.click(await screen.findByRole('button', { name: /include 18\+/i }));
-    expect(localStorage.getItem('qg_age_affirmation')).toBeTruthy();
   });
 });

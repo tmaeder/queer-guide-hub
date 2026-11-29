@@ -1,11 +1,4 @@
 {
-  "knowledge": {
-    "title": "Знания",
-    "terms": "Термины",
-    "personalities": "Личности",
-    "lede": "Слова, которые мы используем, и люди, повлиявшие на квир-жизнь.",
-    "navigation": "Разделы знаний"
-  },
   "eventTypes": {
     "party": "Вечеринка",
     "festival": "Фестиваль",
@@ -154,8 +147,7 @@
     "noStation": "Станции с таким названием пока нет",
     "addToMap": "Добавить её на карту",
     "seeOnMap": "Показать {{count}} результатов на карте",
-    "keyHints": "↑↓ навигация · ↵ открыть",
-    "open": "Поиск"
+    "keyHints": "↑↓ навигация · ↵ открыть"
   },
   "common": {
     "contentInLanguage": "На языке: {{lang}}",
@@ -207,13 +199,7 @@
     "contact": "Контакты",
     "login": "Войти",
     "logout": "Выйти",
-    "profile": "Профиль",
-    "external": {
-      "title": "Открыть другой сайт?",
-      "description": "Вы покидаете queer.guide. У сайта назначения свой контент и политика конфиденциальности.",
-      "cancel": "Остаться здесь",
-      "continue": "Открыть сайт"
-    }
+    "profile": "Профиль"
   },
   "footer": {
     "madeWith": "Сделано с",
@@ -245,11 +231,7 @@
     "antiDiscrimination": {
       "title": "Здесь нет места нетерпимости.",
       "body": "Расизм, трансфобия и дискриминация — безусловное основание для блокировки на платформе. Точка."
-    },
-    "essentials": "Основные ссылки",
-    "report": "Сообщить",
-    "cookiePreferences": "Настройки файлов cookie",
-    "navigation": "Навигация в нижнем колонтитуле"
+    }
   },
   "trips": {
     "title": "Мои поездки",
@@ -747,32 +729,7 @@
     "contextBar": {
       "openTrip": "Открыть поездку",
       "ariaLabel": "Активная поездка",
-      "dismissAria": "Закрыть баннер активной поездки",
-      "readiness": "Готовность к поездке",
-      "nextUp": "Требует внимания",
-      "loadError": "Не удалось загрузить детали поездки"
-    },
-    "capture": {
-      "planDestination": "Спланировать поездку в {{city}}",
-      "inTrip": "В {{trip}}",
-      "addToActive": "Добавить в {{trip}}",
-      "offlineTitle": "Подключитесь, чтобы добавить",
-      "offlineDescription": "Поездка доступна офлайн, но для добавления мест нужно подключение.",
-      "addedTitle": "Добавлено в {{trip}}",
-      "addedDescription": "{{name}} ожидает в разделе «Без расписания».",
-      "unscheduled": "Ожидает планирования",
-      "undoFailed": "Не удалось отменить добавление"
-    },
-    "workspace": {
-      "sections": "Рабочее пространство поездки",
-      "plan": "План",
-      "prepare": "Подготовка",
-      "together": "Вместе",
-      "planTools": "Составить маршрут",
-      "prepareTools": "Подготовиться к поездке",
-      "togetherTools": "Планировать вместе",
-      "keepPlanning": "Продолжить планирование",
-      "memories": "Добавить воспоминания"
+      "dismissAria": "Закрыть баннер активной поездки"
     },
     "phase": {
       "label": {
@@ -787,12 +744,9 @@
         "inDays": "Через {{count}} дн.",
         "tomorrow": "Завтра",
         "soon": "Скоро",
-        "dayOf": "День {{day}} из {{total}}",
+        "dayOf": "Сегодня",
         "daysAgo": "{{count}} дн. назад",
-        "yesterday": "Вчера",
-        "day": "День {{day}}",
-        "pastTrip": "Прошлая поездка",
-        "justEnded": "Только что завершилась"
+        "yesterday": "Вчера"
       }
     },
     "discover": {
@@ -1397,43 +1351,11 @@
       "eyebrow": "[RU] Event",
       "sections": "[RU] Sections",
       "section": {
-        "about": "Главное",
-        "where": "Как добраться",
-        "going": "Кто с вами"
-      },
-      "calendar": "Календарь",
-      "moreOptions": "Другие действия",
-      "send": "Отправить кому-нибудь",
-      "getTickets": "Купить билеты",
-      "going": "Пойду",
-      "viewImage": "Посмотреть изображение",
-      "board": "Табло отправлений",
-      "date": "Дата",
-      "time": "Время",
-      "price": "Вход",
-      "ages": "Возраст",
-      "capacity": "Вместимость",
-      "schedule": "Расписание",
-      "eventTime": "Время события",
-      "yourTime": "Ваше время",
-      "showMyTime": "Показать моё время",
-      "showEventTime": "Показать время события",
-      "notListed": "Не указано",
-      "archiveHint": "Эта остановка уже позади.",
-      "nextOuting": "Найдите следующее событие",
-      "venueMissing": "Место проведения здесь не указано.",
-      "checkDetails": "Проверить подробности",
-      "freeBooking": "Вход бесплатный. Условия бронирования — по ссылке на билеты.",
-      "noBookingLink": "Ссылка для бронирования здесь не указана.",
-      "reportHint": "Что-то пошло не так? Сообщите через Другие действия.",
-      "moreStops": "Куда дальше?",
-      "relatedReason": {
-        "city": "Тот же город",
-        "similar": "Похожая атмосфера",
-        "tags": "Общие теги"
+        "about": "[RU] About this event",
+        "where": "[RU] Getting there",
+        "going": "[RU] Who's going"
       }
-    },
-    "typeLegend": "Значки и типы событий"
+    }
   },
   "venues": {
     "title": "Места",
@@ -1572,18 +1494,7 @@
         "signals": "[RU] Visitor signals",
         "reviews": "[RU] Reviews",
         "photos": "[RU] Photos"
-      },
-      "nearby": "Другие места в этом городе"
-    },
-    "rating": {
-      "hint": "Как прошёл ваш визит? Оцените место от 0 до 5 радуг. Ваша оценка публична.",
-      "label": "Ваша оценка",
-      "error": "Не удалось сохранить оценку. Попробуйте снова.",
-      "loadError": "Не удалось загрузить предыдущую оценку. Обновите страницу.",
-      "signIn": "Войдите, чтобы оценить это место",
-      "saving": "Сохранение…",
-      "save": "Сохранить оценку",
-      "saved": "Ваша оценка сохранена."
+      }
     }
   },
   "marketplace": {
@@ -1604,23 +1515,6 @@
     "queerOwnedBadge": "[RU] Queer-owned"
   },
   "profile": {
-    "username": {
-      "autoAssignedBadge": "назначено автоматически",
-      "policyAutoAssigned": "Мы подобрали его за вас. Первое изменение не считается.",
-      "policyStandard": "Можно менять раз в год, после чего есть 30 дней на исправление. Прежнее имя остаётся закреплённым и перенаправляет 90 дней.",
-      "safetyNote": "Нужно изменение по причинам безопасности (например, дэднейм)? Напишите в поддержку, без лишних вопросов.",
-      "change": "Изменить имя пользователя",
-      "changingFrom": "Изменение с @{{username}}. Это считается вашим изменением на следующие 12 месяцев, но у вас есть 30 дней на исправление; прежнее имя перенаправляет 90 дней.",
-      "confirmChange": "Подтвердить изменение",
-      "claim": "Выбрать имя пользователя",
-      "notChangedTitle": "Имя пользователя не изменено",
-      "errorGeneric": "Не удалось изменить имя пользователя. Попробуйте снова.",
-      "errorUnavailable": "Это имя пользователя занято или зарезервировано.",
-      "errorRateLimited": "Вы можете менять имя пользователя раз в год. Следующее изменение: {{date}}.",
-      "rateLimitedFallbackDate": "позже",
-      "updatedTitle": "Имя пользователя обновлено",
-      "updatedBody": "Теперь вы @{{username}}."
-    },
     "editProfile": "Редактировать профиль",
     "pronouns": "Местоимения",
     "location": "Местоположение",
@@ -1633,8 +1527,7 @@
     "notifications": "Уведомления",
     "blockedUsers": "Заблокированные",
     "reportUser": "Пожаловаться",
-    "sendMessage": "Написать сообщение",
-    "favoritesShortcut": "Избранное"
+    "sendMessage": "Написать сообщение"
   },
   "groups": {
     "title": "Группы",
@@ -2099,10 +1992,6 @@
       "competitions": "[RU] Drag Race"
     },
     "intents": {
-      "knowledge": {
-        "label": "Знания",
-        "subtitle": "Квир-язык и люди, повлиявшие на нас"
-      },
       "goingOut": {
         "label": "Куда пойти",
         "subtitle": "Бары, клубы и что сегодня вечером"
@@ -2137,11 +2026,9 @@
     "userMenu": {
       "myTrips": "Мои поездки",
       "favorites": "Избранное",
-      "account": "Аккаунт",
       "settings": "Настройки",
       "inbox": "Входящие",
       "friends": "Друзья",
-      "friendsOnline": "{{count}} в сети",
       "myGroups": "Мои группы",
       "accessibility": "Доступность",
       "bookings": "Бронирования",
@@ -2152,8 +2039,7 @@
       "mailbox": "Почта",
       "you": "Профиль",
       "community": "Сообщество",
-      "viewProfile": "Посмотреть публичный профиль",
-      "yourAccount": "Ваш аккаунт"
+      "viewProfile": "Посмотреть публичный профиль"
     },
     "modes": {
       "dating": "Ищу отношения",
@@ -2168,10 +2054,7 @@
       "help": "Помощь",
       "accessibility": "Доступность",
       "legal": "Правовая информация",
-      "contact": "Контакты",
-      "privacy": "Конфиденциальность",
-      "terms": "Условия",
-      "donate": "Поддержать нас"
+      "contact": "Контакты"
     },
     "signUp": "Sign up",
     "navigation": "Navigation",
@@ -2437,7 +2320,6 @@
     },
     "travel": {
       "title": "Путешествия",
-      "activeTitle": "Планируем поездку в {{city}}",
       "subtitle": "Находи авиабилеты, отели и активности в ЛГБТК+-дружественных направлениях",
       "activitiesComingSoon": "Активности скоро.",
       "browseDestinations": "Смотреть направления",
@@ -2506,7 +2388,6 @@
         "switchTrip": "Переключить активное путешествие"
       },
       "lede": "[RU] Pick a place, build the trip, book the pieces — with the legal picture built in.",
-      "activeLede": "Продолжайте открывать {{city}} и добавляйте места и события прямо в активную поездку.",
       "sections": {
         "plan": "[RU] Plan your trip",
         "planKicker": "[RU] The planner",
@@ -2781,21 +2662,7 @@
       "subtitle": "Управляйте своими связями",
       "gate": "Войдите, чтобы увидеть своих друзей.",
       "requests": "Запросы",
-      "sentRequest": "Отправил(а) вам запрос в друзья",
-      "loadError": "Не удалось загрузить список друзей.",
-      "empty": {
-        "title": "Пока нет друзей.",
-        "description": "Найди людей, с которыми можно познакомиться.",
-        "cta": "Найти людей",
-        "pendingSent_one": "У тебя {{count}} отправленный запрос ждёт ответа. Смотри вкладку «Запросы».",
-        "pendingSent_other": "У тебя {{count}} отправленных запросов ждут ответа. Смотри вкладку «Запросы»."
-      },
-      "requestsEmpty": "Нет открытых запросов в друзья.",
-      "received": "Полученные",
-      "sent": "Отправленные",
-      "waitingForAnswer": "Ждёт ответа",
-      "pendingBadge": "Ожидает",
-      "cancelRequest": "Отозвать"
+      "sentRequest": "Отправил(а) вам запрос в друзья"
     },
     "entityDetail": {
       "milestoneNotFoundTitle": "Веха не найдена",
@@ -2883,6 +2750,14 @@
       "thisMonth": "[RU] This month",
       "saved": "[RU] Saved"
     },
+    "lens": {
+      "groupLabel": "[RU] Map view",
+      "pins": "[RU] Pins",
+      "density": "[RU] Density",
+      "routes": "[RU] Routes",
+      "boundary": "[RU] Boundary",
+      "combined": "[RU] Combined"
+    },
     "sheet": {
       "title": "[RU] Map options",
       "view": "[RU] View",
@@ -2969,24 +2844,6 @@
       "queerOwned": "[RU] Queer-owned",
       "tags_one": "[RU] {{count}} tag",
       "tags_other": "[RU] {{count}} tags"
-    },
-    "view": {
-      "stations": "Станции",
-      "heat": "Плотность",
-      "areas": "Районы",
-      "routes": "Маршруты"
-    },
-    "lines": {
-      "M": "Места",
-      "E": "События",
-      "C": "Сообщество и помощь",
-      "T": "Поездки и жильё"
-    },
-    "key": {
-      "saved": "Значок = сохранено вами"
-    },
-    "notice": {
-      "noRoute": "Здесь пока нет маршрута."
     }
   },
   "cities": {
@@ -3038,7 +2895,8 @@
         "language": "Язык",
         "currency": "Валюта",
         "bestTime": "Лучшее время",
-        "airport": "Аэропорт"
+        "airport": "Аэропорт",
+        "nearestAirport": "[RU] Nearest airport"
       },
       "eyebrow": "[RU] City",
       "sections": "[RU] Sections",
@@ -3079,21 +2937,25 @@
         "majorCity": "[RU] Major city",
         "region": "[RU] Region",
         "timezone": "[RU] Timezone",
+        "founded": "[RU] Founded",
         "area": "[RU] Area",
         "elevation": "[RU] Elevation",
+        "mayor": "[RU] Mayor",
         "postalCodes": "[RU] Postal codes",
         "costOfLiving": "[RU] Cost of living",
         "universities": "[RU] Universities",
         "sisterCities": "[RU] Sister cities"
       },
       "travel": {
+        "majorAirport": "[RU] Major airport",
+        "nearestAirport": "[RU] Nearest airport",
+        "allCodes": "[RU] All airport codes",
         "lines": "[RU] Lines",
         "networkCaption": "[RU] Rapid-transit lines, drawn from OpenStreetMap. Schematic, not to scale.",
         "gettingAround": "[RU] Getting around",
         "noDealsTitle": "[RU] We don't promote travel deals for destinations where LGBTQ+ people face criminal penalties.",
         "noDealsBody": "[RU] If you need to travel to {{city}}, read the safety and rights section first and use the trip planner — it includes a safety briefing for high-risk destinations.",
-        "noAirport": "Нет",
-        "nearestAirports": "Ближайшие аэропорты"
+        "otherNearby": "[RU] Other airports nearby"
       },
       "endOfLine": {
         "eyebrow": "[RU] End of line",
@@ -3125,28 +2987,7 @@
     "venueCount_one": "[RU] {{count}} place",
     "venueCount_other": "[RU] {{count}} places",
     "villageCount_one": "[RU] {{count}} district",
-    "villageCount_other": "[RU] {{count}} districts",
-    "discovery": {
-      "noMatches": "Нет результатов. Попробуйте другой фильтр.",
-      "showing": "Показано {{shown}} из {{count}}",
-      "reset": "Сбросить фильтры",
-      "searchPlaces": "Поиск мест",
-      "placeType": "Тип места",
-      "allPlaces": "Все места",
-      "morePlaces": "Больше мест",
-      "district": "Квир-район",
-      "when": "Когда",
-      "upcoming": "Предстоящие",
-      "today": "Сегодня",
-      "weekend": "В эти выходные",
-      "week": "Следующие 7 дней",
-      "eventType": "Тип события",
-      "allTypes": "Все типы",
-      "freeOnly": "Только бесплатные",
-      "moreEvents": "Больше отправлений",
-      "moreTypes": "Больше типов событий",
-      "until": "До"
-    }
+    "villageCount_other": "[RU] {{count}} districts"
   },
   "pride": {
     "eyebrow": "Pride Calendar",
@@ -3284,8 +3125,7 @@
       "news": "Новости",
       "map": "Карта",
       "history": "[RU] Legal record",
-      "historyNote": "[RU] What changed and when. Safety information without a date is not safety information.",
-      "about": "О стране {{country}}"
+      "historyNote": "[RU] What changed and when. Safety information without a date is not safety information."
     },
     "practical": {
       "languages": "Языки",
@@ -3389,18 +3229,6 @@
       "title": "[RU] Compare the law elsewhere",
       "body": "[RU] Every country page carries the same legal breakdown, from the same sources, with the date it was checked.",
       "rights": "[RU] Rights across the world"
-    },
-    "overview": "Обзор",
-    "gallery": {
-      "allTypes": "Все категории",
-      "verifiedOnly": "Только проверенные места",
-      "freeOnly": "Только бесплатные события",
-      "invalidDates": "Выберите дату окончания после даты начала.",
-      "error": "Не удалось загрузить эту подборку.",
-      "results_one": "{{count}} результат",
-      "results_other": "{{count}} результатов",
-      "empty": "Ничего не найдено. Попробуйте другой город или сбросьте фильтры.",
-      "pagination": "Страницы галереи"
     }
   },
   "inbox": {
@@ -3827,9 +3655,6 @@
       "blurb": "[RU] Pick a few. They shape what we suggest, and they are how other members find people with something in common.",
       "blurbSignedOut": "[RU] Sign in to pick a few. They shape what we suggest, and they are how other members find people with something in common.",
       "count": "[RU] {{count}} selected"
-    },
-    "friends": {
-      "discover": "Найти людей"
     }
   },
   "hub": {
@@ -4696,19 +4521,7 @@
       "seeAllRights": "Посмотреть все 18 прав по странам",
       "seeAllInSearch": "[RU] See all in search",
       "shopAll": "Смотреть все",
-      "figure": "[RU] Diagram",
-      "workbooks": {
-        "eyebrow": "Проработать",
-        "title": "Упражнения",
-        "steps": "Шагов: {{count}}",
-        "days": "Дней: {{count}}",
-        "withPartner": "С партнёром",
-        "onYourOwn": "Самостоятельно",
-        "start": "Начать",
-        "startLabel": "Начать «{{title}}»",
-        "locked": "Войдите и включите интимный профиль, чтобы пройти это упражнение.",
-        "privacy": "Всё, что вы пишете, остаётся только у вас. Ничего не передаётся партнёру, пока вы не отметите конкретный ответ как доступный и пока партнёр не сделает то же самое."
-      }
+      "figure": "[RU] Diagram"
     },
     "flagWall": {
       "eyebrow": "Символы",
@@ -5117,262 +4930,5 @@
     "pauseEpisode": "Приостановить «{{title}}»",
     "error": "Не удалось воспроизвести этот выпуск. Возможно, сервер шоу недоступен.",
     "retry": "Повторить"
-  },
-  "cruising": {
-    "layers": {
-      "both": "Оба",
-      "people": "Люди",
-      "label": "Слои карты",
-      "spots": "Пятна"
-    },
-    "eyebrow": "Частное · взрослые, вошедшие в систему",
-    "loading": "Открытие частного руководства круизинг",
-    "meta": {
-      "description": "Частная карта мест круизинг и зарегистрированных профилей знакомств для взрослых.",
-      "title": "Карта круизинг"
-    },
-    "intro": "Найдите все перечисленные на круизинг места и зарегистрированные профили знакомств в одном представлении. Люди появляются только как приблизительные районы города; точки используют свои указанные координаты.",
-    "title": "Карта квир-круизинга",
-    "safety": {
-      "health": "руководство по сексуальному здоровью",
-      "healthLead": "или просмотреть",
-      "guide": "Прочтите руководство по круизинг.",
-      "body": "Требуется взаимное согласие. Общие места по-прежнему принадлежат неучастникам. Ознакомьтесь с местным законодательством, защитите свою конфиденциальность и соблюдайте план выхода."
-    },
-    "tabs": {
-      "spots": "Все места",
-      "label": "круизинг результаты",
-      "people": "Люди рядом"
-    },
-    "count": {
-      "spots_one": "Место {{count}}",
-      "spots_other": "Споты {{count}}",
-      "map": "Карта: {{count}} в текущем поиске"
-    },
-    "search": {
-      "placeholder": "Поиск мест, городов или стран",
-      "label": "Искать все места круизинг"
-    },
-    "selectedArea_other": "Показаны профили знакомств вокруг {{city}}. Пузырь представляет активных людей {{count}} без указания точных позиций.",
-    "selectedArea_one": "Показаны профили знакомств вокруг {{city}}. Пузырь представляет активного человека {{count}} без указания точных должностей.",
-    "pagination": {
-      "next": "Следующий",
-      "previous": "Предыдущий",
-      "page": "Страница {{page}} из {{totalPages}}"
-    },
-    "spot": {
-      "verified": "Проверено",
-      "showOnMap": "Показать на карте",
-      "locationIncomplete": "Сведения о местоположении неполные.",
-      "noCoordinates": "Указан без координат",
-      "details": "Детали места"
-    },
-    "results": {
-      "loading": "Загрузка роликов круизинг",
-      "error": "Не удалось загрузить руководство круизинг. Пожалуйста, попробуйте еще раз.",
-      "empty": "Нет мест, соответствующих этому запросу."
-    },
-    "map": {
-      "ariaLabel": "Интерактивная карта круизинг",
-      "unavailable": "Интерактивная карта недоступна в этом браузере. Все места круизинг все еще указаны в списке.",
-      "searchArea": "Искать в этой области",
-      "nearMe": "Рядом со мной",
-      "legend": "Розовый: пятна · Синий: приблизительные активные области"
-    },
-    "presence": {
-      "peopleOffTitle": "Слой «Люди» отключен.",
-      "createProfile": "Создать интимный профиль",
-      "toastEnabled": "Виден в течение часа",
-      "hiddenTitle": "Не видно на карте",
-      "toastDisabled": "Вас больше не видно на карте круизинг.",
-      "expires": "Автоматически выключается по адресу {{time}}.",
-      "toastEnabledBody": "Показан только приблизительный городской пузырь.",
-      "toastError": "Не удалось обновить видимость",
-      "visibleTitle": "Виден в приблизительной области",
-      "peopleOffBody": "Создайте личный профиль, чтобы видеть профили знакомств и, при необходимости, появляться в примерном районе города.",
-      "turnOff": "Выключать",
-      "preciseNeverPublished": "Ваша точная позиция никогда не публикуется.",
-      "dialogDescription": "Другие взрослые, согласившиеся на участие, видят только пузырь на уровне города и учитывают его. Они никогда не узнают местоположение вашего устройства.",
-      "cancel": "Отмена",
-      "enable": "Виден в течение часа",
-      "enabling": "Включение…",
-      "acknowledgement": "Я понимаю, что доступность является приблизительной, истекает через час и не заменяет проверку согласия, окружения или местного законодательства.",
-      "dialogTitle": "Стать видимым на один час",
-      "cityLoading": "Поиск городов…",
-      "cityLabel": "Город или район",
-      "cityPlaceholder": "Поиск городов",
-      "goVisible": "Стать видимым"
-    }
-  },
-  "workbooks": {
-    "answerPlaceholder": "Ваш ответ, сохраняется по мере ввода",
-    "answer": "Ваш ответ",
-    "privateNote": "Только для вас, пока вы не решите поделиться",
-    "notFound": "Упражнение не найдено",
-    "backToGlossary": "Назад к глоссарию",
-    "signInGate": "Частное упражнение для совершеннолетних по взаимному согласию. Войдите, чтобы пройти его.",
-    "signIn": "Войти",
-    "optInGate": "Это часть интимного слоя: 18+, по согласию, с подтверждённой почтой. Всё, что вы пишете, по умолчанию приватно, и ничего не попадёт к партнёру, пока вы этим не поделитесь и партнёр не поделится в ответ.",
-    "enableIntimate": "Включить интимный профиль",
-    "stepN": "Шаг {{n}}",
-    "back": "Назад",
-    "next": "Далее",
-    "finish": "Завершить",
-    "sharing": "Доступ",
-    "noStepsYet": "Пока ничего не доступно. Возвращайтесь завтра.",
-    "lockedCount": "Ещё впереди: {{count}}",
-    "inOneDay": "завтра",
-    "inNDays": "через {{count}} дн.",
-    "backToSteps": "Назад к вопросам",
-    "discussFirst": "Сначала обсудить",
-    "menuUnavailable": "Этот список сейчас недоступен.",
-    "menuSharedWithChecklist": "Эти оценки составляют ваш список интересов и границ. Они также есть в /tools/checklist",
-    "menuVetoNote": "Ваше «нет» и ваш жёсткий лимит никому не показываются. Они просто молча убирают пункт из любого сравнения.",
-    "share": {
-      "title": "Чем вы делитесь",
-      "intro": "Выберите ответы, которые готовы показать. Ничего не откроется, пока партнёр не поделится своими с вами, и вы можете отключить любой из них в любой момент.",
-      "yourAnswers": "Ваши ответы",
-      "nOfM": "Открыто {{shared}} из {{total}}",
-      "nothingWritten": "Вы пока ничего не написали. Делиться нечем.",
-      "toggleLabel": "Поделиться «{{prompt}}»",
-      "partner": "Ваш партнёр",
-      "noPartnerYet": "Откройте это упражнение из переписки, чтобы сравнить с кем-то. Ваш выбор выше сохраняется в любом случае.",
-      "statusActive": "Вы оба поделились. Сравнение доступно.",
-      "statusWaiting": "Вы поделились. Ждём, когда поделится партнёр.",
-      "statusTheirs": "Партнёр поделился с вами. Поделитесь в ответ, чтобы увидеть сравнение.",
-      "statusNone": "Вы пока не поделились друг с другом.",
-      "revoke": "Прекратить доступ",
-      "grant": "Поделиться с партнёром"
-    },
-    "compare": {
-      "empty": "Пока нечего сравнивать.",
-      "title": "Рядом",
-      "menuRow": "Оценённый список",
-      "menuNote": "Совпадения по оценённым спискам находятся в сравнении интересов и границ, доступ к которому открывается отдельно.",
-      "openChecklist": "Открыть чек-лист",
-      "you": "Вы",
-      "them": "Партнёр"
-    }
-  },
-  "contributeForm": {
-    "unknownType": "Неизвестный тип заявки",
-    "unknownBody": "Тип заявки «{{type}}» не поддерживается.",
-    "backHub": "Назад к предложениям",
-    "signInRequired": "Требуется вход",
-    "authBody": "Войдите, прежде чем добавлять материалы в каталог. Форма недоступна гостям.",
-    "submittedBody": "Заявка «{{type}}» отправлена и будет проверена перед публикацией.",
-    "submitMore": "Отправить ещё",
-    "submitAnother": "Отправить ещё: {{type}}",
-    "allSubmissions": "Все типы заявок",
-    "submitType": "Добавить: {{type}}",
-    "returnStep": "Вернуться к шагу {{step}}",
-    "step": "Шаг {{step}}: {{label}}",
-    "fixErrors": "Исправьте следующее, чтобы продолжить:",
-    "cancel": "Отмена",
-    "next": "Далее",
-    "types": {
-      "venue": "Место",
-      "event": "Событие",
-      "product": "Товар",
-      "personality": "Персона",
-      "hotel": "Отель / BnB",
-      "tag": "Тег",
-      "news": "Новостная статья",
-      "place": "Локация"
-    },
-    "steps": {
-      "basics": "Основное",
-      "location": "Расположение",
-      "contact": "Контакты",
-      "when-where": "Когда и где",
-      "details": "Подробности",
-      "suggest": "Предложение"
-    }
-  },
-  "contribute": {
-    "trigger": "Внести вклад в Queer Guide",
-    "title": "Внести вклад в Queer Guide",
-    "subtitle": "Расскажите, что вы заметили, исправьте карточку или помогите путеводителю стать лучше.",
-    "eyebrow": "Внести вклад",
-    "common": {
-      "failed": "Не удалось отправить",
-      "tryAgain": "Попробуйте ещё раз.",
-      "done": "Готово",
-      "emailOptional": "Эл. почта (необязательно)",
-      "emailPlaceholder": "Чтобы мы могли связаться с вами",
-      "back": "Назад",
-      "submitting": "Отправка…",
-      "submit": "Отправить"
-    },
-    "chooser": {
-      "feedbackTitle": "Сообщить о проблеме или идее",
-      "feedbackBody": "Поделитесь отзывом о сайте или своём опыте.",
-      "correctionTitle": "Исправить что-то на этой странице",
-      "correctionBody": "Расскажите, что устарело, закрылось или указано неверно.",
-      "addTitle": "Добавить что-то новое",
-      "addBody": "Предложите место, событие, товар, человека или статью.",
-      "scanTitle": "Сканировать флаер или ссылку",
-      "scanBody": "Извлеките несколько заявок из файлов или веб-страницы.",
-      "contactTitle": "Связаться с командой",
-      "contactBody": "Помощь с аккаунтом, партнёрства, пресса или другое личное сообщение."
-    },
-    "feedback": {
-      "heading": "Сообщить о проблеме или поделиться идеей",
-      "successToast": "Отзыв отправлен. Спасибо!",
-      "thanks": "Спасибо!",
-      "successBody": "Ваш отзыв помогает улучшать Queer Guide.",
-      "category": "Какой это отзыв?",
-      "categories": {
-        "safety": "Безопасность и модерация",
-        "bug": "Сообщения об ошибках",
-        "idea": "Идея",
-        "improvement": "Улучшение",
-        "content-idea": "Идея для контента"
-      },
-      "title": "Заголовок",
-      "titlePlaceholder": "Краткое описание",
-      "description": "Описание",
-      "descriptionPlaceholder": "Расскажите подробнее…",
-      "includeScreenshot": "Добавить снимок этой страницы",
-      "screenshotPreview": "Предпросмотр снимка",
-      "contextNote": "Автоматически добавляются: текущий URL, сведения о браузере, недавние ошибки и сетевые сбои."
-    },
-    "correction": {
-      "heading": "Исправить что-то на этой странице",
-      "successToast": "Исправление отправлено. Спасибо!",
-      "thanks": "Спасибо!",
-      "successBody": "Редакция проверит ваше исправление.",
-      "thisPage": "Эта страница",
-      "wrong": "Что неверно?",
-      "replacement": "Что должно быть указано вместо этого?"
-    },
-    "auth": {
-      "title": "Войдите, чтобы внести вклад",
-      "body": "Для добавления материалов в каталог нужна учётная запись.",
-      "scanBody": "Для сканирования и отправки материалов нужна учётная запись.",
-      "cta": "Войти или создать учётную запись"
-    },
-    "add": {
-      "heading": "Добавить что-то новое"
-    },
-    "scan": {
-      "heading": "Сканировать флаер или ссылку",
-      "submitted": "Отправлено: {{count}}",
-      "linked": "Связано с существующей записью: {{count}}",
-      "reviewNote": "Заявки проверяются перед публикацией."
-    }
-  },
-  "a11y": {
-    "skipToContent": "Перейти к основному содержанию"
-  },
-  "theme": {
-    "toggle": "Переключить тему",
-    "light": "Светлая",
-    "dark": "Тёмная",
-    "system": "Системная"
-  },
-  "i18n": {
-    "selectLanguage": "Выбрать язык",
-    "selectCurrency": "Выбрать валюту"
   }
 }

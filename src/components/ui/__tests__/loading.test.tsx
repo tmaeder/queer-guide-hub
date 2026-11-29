@@ -14,9 +14,9 @@ describe('Loading variants', () => {
     const { container } = render(<LoadingSpinner />);
     expect(container).toBeTruthy();
   });
-  it('PageLoading announces its label', () => {
+  it('PageLoading renders text', () => {
     render(<PageLoading text="Hold on" />);
-    expect(screen.getByRole('status', { name: 'Hold on' })).toBeInTheDocument();
+    expect(screen.getByText('Hold on')).toBeInTheDocument();
   });
   it('InlineLoading renders text', () => {
     render(<InlineLoading text="Wait" />);

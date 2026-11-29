@@ -28,8 +28,9 @@ interface SupportOrg {
   website_domain?: string | null;
 }
 
+const COLUMN = 'flex min-w-0 flex-col p-6';
 const ACTION =
-  'mt-4 inline-flex min-h-11 items-center gap-1 self-start px-4 py-2 text-13 font-bold no-underline hover:bg-foreground hover:text-background';
+  'mt-4 inline-flex items-center gap-1 self-start px-4 py-2 text-13 font-bold no-underline transition-colors hover:bg-foreground hover:text-background';
 
 export function MoreSupportBand({ orgs }: { orgs: SupportOrg[] }) {
   const { t } = useTranslation();
@@ -40,43 +41,39 @@ export function MoreSupportBand({ orgs }: { orgs: SupportOrg[] }) {
         {t('help.more_support', 'More support')}
       </h2>
 
-      <div className="mt-8 grid border-y border-border-hairline md:grid-cols-3 md:divide-x md:divide-border-hairline">
-        <div className="py-8 md:pr-8">
-          <h3 className="text-title font-bold leading-tight">
+      {/* One card, three columns split by hairlines — three floating cards was
+          three shadows and three radii for one band of equal-weight content. */}
+      <div className="mt-6 grid divide-y divide-border-hairline bg-card rounded-container shadow-soft lg:grid-cols-3 lg:divide-x lg:divide-y-0">
+        <div className={COLUMN}>
+          <p className="text-2xs font-bold uppercase tracking-label text-muted-foreground">
             {t('help.support_orgs', 'Support organizations')}
-          </h3>
-          <p className="mt-4 max-w-prose text-13 leading-relaxed text-muted-foreground">
+          </p>
+          <p className="mt-2 text-13 leading-relaxed text-muted-foreground">
             {t(
               'help.support_orgs_body',
               'Community centres and advocacy groups that offer in-person support.',
             )}
           </p>
           {orgs.length > 0 && (
-            <ul className="m-0 mt-6 list-none border-t border-border-hairline p-0">
-              {orgs.slice(0, 3).map((org) => (
+            <ul className="m-0 mt-4 list-none border-t border-border-hairline p-0">
+              {orgs.slice(0, 4).map((org) => (
                 <li key={org.id} className="border-b border-border-hairline last:border-b-0">
                   <LocalizedLink
                     to={`/organizations/${org.slug}`}
-                    className="flex min-h-12 items-center gap-4 py-2 text-inherit no-underline hover:underline"
+                    className="card-lift-sm flex items-center gap-2 py-2 text-inherit no-underline"
                   >
                     {org.logo_url ? (
-                      <span className="relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-badge bg-muted">
-                        <Building2 size={14} aria-hidden />
-                        <img
-                          src={org.logo_url}
-                          alt=""
-                          className="absolute inset-0 h-full w-full rounded-badge bg-background object-contain"
-                          onError={(event) => {
-                            event.currentTarget.hidden = true;
-                          }}
-                        />
-                      </span>
+                      <img
+                        src={org.logo_url}
+                        alt=""
+                        className="h-8 w-8 shrink-0 border border-border-hairline object-contain"
+                      />
                     ) : (
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-badge bg-muted">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center border border-border-hairline">
                         <Building2 size={14} aria-hidden />
                       </span>
                     )}
-                    <span className="min-w-0 text-13 font-bold">{org.name}</span>
+                    <span className="min-w-0 truncate text-13 font-bold">{org.name}</span>
                   </LocalizedLink>
                 </li>
               ))}
@@ -88,11 +85,11 @@ export function MoreSupportBand({ orgs }: { orgs: SupportOrg[] }) {
           </LocalizedLink>
         </div>
 
-        <div className="border-t border-border-hairline py-8 md:border-t-0 md:px-8">
-          <h3 className="text-title font-bold leading-tight">
+        <div className={COLUMN}>
+          <p className="text-2xs font-bold uppercase tracking-label text-muted-foreground">
             {t('help.know_the_law', 'Know the law')}
-          </h3>
-          <p className="mt-4 max-w-prose text-13 leading-relaxed text-muted-foreground">
+          </p>
+          <p className="mt-2 text-13 leading-relaxed text-muted-foreground">
             {t(
               'help.know_the_law_body',
               'Whether it is safe to be out, to seek healthcare, or to report a crime depends on where you are. Check the legal position before you act on it.',
@@ -104,11 +101,11 @@ export function MoreSupportBand({ orgs }: { orgs: SupportOrg[] }) {
           </LocalizedLink>
         </div>
 
-        <div className="border-t border-border-hairline py-8 md:border-t-0 md:pl-8">
-          <h3 className="text-title font-bold leading-tight">
+        <div className={COLUMN}>
+          <p className="text-2xs font-bold uppercase tracking-label text-muted-foreground">
             {t('help.helping_title', 'Helping someone else')}
-          </h3>
-          <p className="mt-4 max-w-prose text-13 leading-relaxed text-muted-foreground">
+          </p>
+          <p className="mt-2 text-13 leading-relaxed text-muted-foreground">
             {t(
               'help.helping_body',
               'If you are listening to someone in crisis: stay with them, take what they say seriously, and do not leave them alone. You do not have to have the answers. Call a line together, or call one yourself to ask what to do next.',

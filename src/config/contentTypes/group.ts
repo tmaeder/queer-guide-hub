@@ -40,7 +40,7 @@ export const communityGroupsContentType: ContentTypeConfig = {
   defaults: { is_private: false },
   fieldGroupOrder: ['basic', 'details', 'media', 'settings'],
   admin: {
-    requestsRoute: '/admin/content/community_groups/requests',
+    requestsRoute: '/admin/content/group-requests',
     duplicatesRoute: '/admin/duplicates',
     dedup: {
       searchType: 'group',
@@ -57,5 +57,5 @@ export const communityGroupsContentType: ContentTypeConfig = {
   },
   // `/groups/:groupId` is id-keyed, not slug-keyed. An archived group still
   // resolves, so only the id is required.
-  publicPath: (row) => (row.id ? `/hub/groups/${row.id}` : null),
+  publicPath: (row) => (row.id ? `/groups/${row.id}` : null),
 };

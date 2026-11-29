@@ -114,10 +114,9 @@ const DefaultErrorFallback = ({
   );
 };
 
-export const DataErrorFallback = ({ resetErrorBoundary, errors = [] }: {
-  error?: Error | null;
-  resetErrorBoundary?: () => void;
-  errors?: Array<{ message?: string } | null>;
+export const DataErrorFallback = ({
+  resetErrorBoundary,
+  errors = [],
 }) => {
   return (
     <Alert variant="destructive">

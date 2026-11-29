@@ -7,7 +7,6 @@
 
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.50.5'
 import { extractJsonCandidates } from './json-extract.ts'
-import { filterAccessibilityByEvidence } from './accessibility-evidence.ts'
 import { chatCompletion, isOpenAIAvailable } from './openai-client.ts'
 import { withVoice, type VoiceProfile } from './voice-style.ts'
 
@@ -439,8 +438,6 @@ export interface EventMoatEnrichment {
   lgbtq_relevance_score?: number
   clean_title?: string                  // cleaned human-readable title from flyer-style raw title
   extracted_date?: string               // ISO YYYY-MM-DD start date as stated on the page
-  extracted_end_date?: string           // explicit final date, never inferred from a weekday
-  field_evidence?: Record<string, string> // exact source quotes supporting extracted fields
   extracted_venue_name?: string         // venue name as stated on the page
   extracted_address?: string            // street address as stated on the page
   confidence?: number                   // 0.0-1.0 — how well the page supported the extraction
@@ -448,7 +445,7 @@ export interface EventMoatEnrichment {
 
 const MOAT_KEYS = ['description', 'accessibility_attributes', 'accessibility_notes', 'target_groups',
   'age_restriction', 'dress_code', 'safety_notes', 'lineup', 'lgbtq_relevance_score',
-  'clean_title', 'extracted_date', 'extracted_end_date', 'field_evidence', 'extracted_venue_name', 'extracted_address', 'confidence']
+  'clean_title', 'extracted_date', 'extracted_venue_name', 'extracted_address', 'confidence']
 
 const MOAT_SYSTEM_PROMPT = `${BASE_CONTEXT}
 
@@ -456,7 +453,7 @@ You extract structured, high-value fields for an LGBTQ+ events platform from an 
 
 Hard rules:
 - Use ONLY facts present in the provided page text. If a field is not stated, set it to null or omit it. NEVER invent details, performers, prices, or policies.
-- description: a factual 2-3 sentence summary of what the event offers, built only from page facts. Omit dates, clock times and recurrence schedules from this prose; those belong in structured date fields and must never be translated or guessed in a summary.
+- description: a factual 2-3 sentence summary built only from page facts.
 - accessibility_attributes: pick ONLY from this closed list, and only if the page actually says so:
   wheelchair-accessible, step-free-entrance, ramp-access, elevator-access, accessible-restroom,
   gender-neutral-restroom, accessible-parking, accessible-seating, wide-doorways, quiet-space,
@@ -480,8 +477,6 @@ Hard rules:
 - lgbtq_relevance_score: 0.0-1.0 how clearly LGBTQ+ this event is.
 - clean_title: a cleaned, human-readable version of the given event title (titles often arrive as flyer text: emoji spam, ALL CAPS, embedded dates/prices/venue tags, decorative symbols). Keep the actual event name, normal casing, no dates/prices/venues/emoji. null if the given title is already clean.
 - extracted_date: the event START date exactly as stated on the page, ISO format YYYY-MM-DD. null unless clearly stated.
-- extracted_end_date: the explicit final/end date, ISO YYYY-MM-DD. Omit if no year is stated; never infer a year or recurrence interval.
-- field_evidence: an object mapping each extracted field name to a short EXACT quote copied from PAGE TEXT that supports it. Include description, accessibility_attributes, target_groups, age_restriction, extracted_venue_name, extracted_address, safety_notes, dress_code and lineup when populated. Do not supply a field without a supporting page quote. Destination context does not prove venue policies.
 - extracted_venue_name: the venue name exactly as stated on the page. null if not stated.
 - extracted_address: the street address exactly as stated on the page. null if not stated.
 - confidence: 0.0-1.0 how well the page text supported this extraction (low if the page was thin/irrelevant).
@@ -509,7 +504,7 @@ PAGE TEXT:
 ${ud(page)}
 
 Respond with JSON using these keys (null where unknown):
-{"description":"...","accessibility_attributes":[...],"accessibility_notes":"...","target_groups":[...],"age_restriction":"...","dress_code":"...","safety_notes":"...","lineup":[...],"lgbtq_relevance_score":0.0,"clean_title":"...","extracted_date":"YYYY-MM-DD","extracted_end_date":"YYYY-MM-DD","field_evidence":{"description":"exact supporting page quote"},"extracted_venue_name":"...","extracted_address":"...","confidence":0.0}`
+{"description":"...","accessibility_attributes":[...],"accessibility_notes":"...","target_groups":[...],"age_restriction":"...","dress_code":"...","safety_notes":"...","lineup":[...],"lgbtq_relevance_score":0.0,"clean_title":"...","extracted_date":"YYYY-MM-DD","extracted_venue_name":"...","extracted_address":"...","confidence":0.0}`
 
   try {
     const result = await chatCompletion(supabase, {
@@ -735,30 +730,10 @@ Respond with JSON using these keys (null where unknown):
 
 export interface VenueAmenityExtraction {
   amenities?: string[]                // MUST be slugs from the supplied canonical list
-  /**
-   * Slugs from the supplied list  [REVIEW-GATED]
-   *
-   * Only slugs whose own citation survives `filterAccessibilityByEvidence` reach
-   * this array — see `accessibility_refused` for what was dropped, and
-   * `_shared/accessibility-evidence.ts` for why. Measured on the live review
-   * queue 2026-10-01, 23 of 30 proposals were not supported by the quote cited
-   * for them ("especially among Chinese men" -> `wheelchair-accessible`).
-   */
-  accessibility_attributes?: string[]
+  accessibility_attributes?: string[] // MUST be slugs from the supplied list  [REVIEW-GATED]
   accessibility_notes?: string        // free text  [REVIEW-GATED]
   citations?: { field: string; quote: string }[]
   confidence?: number                 // 0.0-1.0 how well the text supported the extraction
-  /**
-   * Accessibility slugs the model proposed that the evidence guard refused, each
-   * with its reason and the quotes it was cited on.
-   *
-   * REPORTED, NEVER SILENTLY DROPPED. A refusal that leaves no trace is
-   * indistinguishable from a model that returned nothing, which is the shape
-   * that hides a gap in the evidence vocabulary — so callers surface these in
-   * their run summary, and a rising count of `no_evidence` on a term the corpus
-   * plainly uses is the signal to widen it rather than to loosen the gate.
-   */
-  accessibility_refused?: Array<{ slug: string; reason: string; detail: string }>
 }
 
 const VENUE_AMENITY_KEYS = ['amenities', 'accessibility_attributes', 'accessibility_notes', 'citations', 'confidence']
@@ -820,44 +795,12 @@ Respond with JSON (empty arrays / null where unknown):
     // Defense-in-depth: clamp model output to the allowed vocabulary even if it strays.
     const amSet = new Set(input.canonicalAmenities)
     const acSet = new Set(input.canonicalAccessibility)
-    const citations = Array.isArray(parsed.citations) ? parsed.citations : []
-
-    // A slug in the vocabulary is not the same as a slug the text supports. The
-    // clamp above only proves the model did not invent a term; the guard below
-    // asks whether the quote it cited says anything about the term it chose.
-    //
-    // Grounded against the same text the prompt carried: the NAME (its first
-    // line is `Venue: <name> | Category: …`), the description, and the tag line.
-    // The name matters — measured on the live corpus, a room listed as
-    // "… in Montmartre - 3rd f.+lift" cited "3rd f.+lift" for `elevator-access`,
-    // which is sound evidence and read as fabricated while only the description
-    // and tags were searched.
-    //
-    // The prompt's ALLOWED AMENITIES / ALLOWED ACCESSIBILITY lines are
-    // deliberately EXCLUDED. They enumerate every slug, so including them would
-    // let every slug grounded-match itself and silently disable this whole arm —
-    // which is precisely the failure mode it exists to catch (93% of the
-    // retracted backlog cited a bare slug string as its own quote).
-    const shown = [input.name, text, tagLine].filter(Boolean).join('\n')
-    const evidence = filterAccessibilityByEvidence(
-      (parsed.accessibility_attributes ?? []).filter((s) => acSet.has(s)),
-      citations,
-      shown,
-    )
-    if (evidence.refused.length) {
-      console.warn(
-        `[amenity-extract] accessibility refused for ${input.name}: ` +
-          evidence.refused.map((r) => `${r.slug}=${r.reason}`).join(', '),
-      )
-    }
-
     return {
       amenities: (parsed.amenities ?? []).filter((s) => amSet.has(s)),
-      accessibility_attributes: evidence.kept,
+      accessibility_attributes: (parsed.accessibility_attributes ?? []).filter((s) => acSet.has(s)),
       accessibility_notes: parsed.accessibility_notes,
-      citations,
+      citations: Array.isArray(parsed.citations) ? parsed.citations : [],
       confidence: typeof parsed.confidence === 'number' ? parsed.confidence : 0.5,
-      accessibility_refused: evidence.refused,
     }
   } catch (err) {
     console.error('Venue amenity extraction failed:', (err as Error).message)
@@ -1062,39 +1005,4 @@ Return ONLY the JSON object described in the system prompt.`
     console.error('proposeMilestones failed:', (err as Error).message)
     return []
   }
-}
-
-export interface HotelMoatEnrichment {
-  description?: string
-  amenities?: string[]
-  queer_safety_notes?: string
-  star_rating?: number
-  price_range?: number
-  lgbtq_relevance_score?: number
-  confidence?: number
-}
-
-/** Extract only facts supported by the supplied accommodation source. */
-export async function researchEnrichHotelFromPage(
-  supabase: SupabaseClient,
-  hotel: {
-    name: string; city?: string | null; country?: string | null; hotel_type?: string | null;
-    existingDescription?: string | null; sourceText: string; safetyContext?: string;
-  },
-): Promise<HotelMoatEnrichment | null> {
-  if (!(await isOpenAIAvailable(supabase))) return null
-  const result = await chatCompletion(supabase, {
-    callerFn: 'hotel-agentic-enrich',
-    messages: [
-      { role: 'system', content: `${BASE_CONTEXT}\nExtract accommodation facts exclusively from the supplied source. Omit unsupported fields. Do not infer LGBTQ+ friendliness from location or booking-platform membership. Star rating must explicitly describe official hotel stars, never guest-review scores. Do not infer safety from an equality score. Return JSON with description, amenities, queer_safety_notes, star_rating (1-5), price_range (1-4), lgbtq_relevance_score (0-1), confidence (0-1).` },
-      { role: 'user', content: `Name: ${ud(hotel.name)}\nCity: ${ud(hotel.city || '')}\nCountry: ${ud(hotel.country || '')}\nType: ${ud(hotel.hotel_type || '')}\nSource: ${ud(hotel.sourceText.slice(0, 10000))}\nCountry context: ${ud(hotel.safetyContext || '')}` },
-    ],
-    temperature: 0.1,
-    max_tokens: 700,
-    response_format: { type: 'json_object' },
-  })
-  return parseAIResponse<HotelMoatEnrichment>(result.content, [
-    'description', 'amenities', 'queer_safety_notes', 'star_rating', 'price_range',
-    'lgbtq_relevance_score', 'confidence',
-  ])
 }

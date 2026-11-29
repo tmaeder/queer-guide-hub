@@ -45,7 +45,7 @@ export function IntentMap() {
   return (
     <section
       aria-labelledby="intent-map-heading"
-      className="intent-map-section overflow-hidden rounded-panel px-4 pb-14 pt-10 sm:px-6 md:px-8 lg:px-0 lg:pb-20 lg:pt-14"
+      className="px-4 py-12 sm:px-6 md:px-8 md:py-16 lg:px-0 lg:py-20"
     >
       {/* The key is named for the mobile sheet it was written for; the string
           is exactly right here and is already translated in all 11 locales. */}
@@ -54,7 +54,7 @@ export function IntentMap() {
         // `max-w-page`, not `max-w-7xl`: the heading is page copy and lines up
         // with the nav above it. The map STAGE below deliberately does not —
         // it is a full-bleed illustration and takes the whole window.
-        className="mx-auto mb-8 max-w-page font-display text-headline lg:mb-10 lg:px-8"
+        className="mx-auto mb-8 max-w-page font-display text-headline lg:mb-24 lg:px-8"
       >
         {t('header.intents.sheetHeading', 'What are you here for?')}
       </h2>
@@ -85,14 +85,12 @@ export function IntentMap() {
             strokeLinejoin="round"
             transform={rtl ? `translate(${VIEWBOX.w},0) scale(-1,1)` : undefined}
           >
-            {(Object.keys(TRACK_PATHS) as Track[]).map((track, index) => (
+            {(Object.keys(TRACK_PATHS) as Track[]).map((track) => (
               <path
                 key={track}
                 d={TRACK_PATHS[track]}
                 stroke={`hsl(var(--track-${track}))`}
-                pathLength="1"
-                style={{ '--line-index': index } as CSSProperties}
-                className={`intent-track-${track} intent-track-draw`}
+                className={`intent-track-${track}`}
               />
             ))}
           </g>
@@ -109,8 +107,8 @@ export function IntentMap() {
         />
 
         <ul className="m-0 flex list-none flex-col gap-4 p-0 lg:absolute lg:inset-0 lg:block lg:gap-0">
-          {STATIONS.map((station, index) => (
-            <StationNode key={station.id} station={station} path={path} rtl={rtl} index={index} />
+          {STATIONS.map((station) => (
+            <StationNode key={station.id} station={station} path={path} rtl={rtl} />
           ))}
         </ul>
       </div>
@@ -118,17 +116,7 @@ export function IntentMap() {
   );
 }
 
-function StationNode({
-  station,
-  path,
-  rtl,
-  index,
-}: {
-  station: Station;
-  path: string;
-  rtl: boolean;
-  index: number;
-}) {
+function StationNode({ station, path, rtl }: { station: Station; path: string; rtl: boolean }) {
   const { t } = useTranslation();
   const interchange = station.id === 'interchange';
   // `findActiveIntent('/')` is undefined, so nothing is ever current on the
@@ -143,7 +131,6 @@ function StationNode({
         {
           '--sx': pct(rtl ? VIEWBOX.w - station.x : station.x, 'x'),
           '--sy': pct(station.y, 'y'),
-          '--station-index': index,
         } as CSSProperties
       }
       className={cn(
@@ -170,7 +157,7 @@ function StationNode({
       >
         <span
           className={cn(
-            'intent-station-ring block rounded-full border border-border-hairline',
+            'block rounded-full border border-border-hairline',
             'transition-colors group-hover:bg-foreground group-focus-within:bg-foreground',
             interchange
               ? 'intersection-gradient h-11 w-11 lg:h-12 lg:w-12'
@@ -187,13 +174,13 @@ function StationNode({
           // `li a:not(.no-underline)` rule in index.css sets `display: inline`,
           // which collapses the plate and silently kills every `lg:` position
           // below it. Asserted in the unit test.
-          'intent-station-link flex min-w-0 flex-1 flex-col gap-1 bg-background/95 p-4 no-underline rounded-container',
-          'lg:absolute lg:left-1/2 lg:w-36 lg:flex-none lg:-translate-x-1/2 xl:w-44',
+          'card-lift flex min-w-0 flex-1 flex-col gap-1 bg-card p-4 no-underline rounded-container shadow-soft',
+          'lg:absolute lg:left-1/2 lg:w-40 lg:flex-none lg:-translate-x-1/2 xl:w-48',
           station.lane === 'above' ? 'lg:bottom-full lg:mb-4' : 'lg:top-full lg:mt-4',
         )}
       >
         {interchange && (
-          <span className="text-2xs font-bold text-muted-foreground">
+          <span className="text-2xs uppercase tracking-wider text-muted-foreground">
             {t('home.map.interchangeEyebrow', 'Interchange')}
           </span>
         )}
@@ -203,7 +190,7 @@ function StationNode({
         {/* `line-clamp-2` holds the plate at the height the overflow budget
             assumes. Without it the German subtitles run to four lines and
             collide with the heading — which looks fine in English review. */}
-        <span className="line-clamp-2 text-13 text-muted-foreground lg:hidden xl:block">
+        <span className="line-clamp-2 text-13 text-muted-foreground">
           {t(station.subtitleKey, station.subtitleFallback)}
         </span>
       </LocalizedLink>

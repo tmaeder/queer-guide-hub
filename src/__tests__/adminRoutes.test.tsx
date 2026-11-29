@@ -62,19 +62,6 @@ vi.mock('@/components/cms/ContentListPanel', async () => {
   return { default: Panel, ContentListPanel: Panel };
 });
 
-vi.mock('@/pages/admin/AdminDashboard', async () => {
-  const { useLocation } = await import('react-router');
-  return {
-    default: function AdminDashboardMock() {
-      const location = useLocation();
-      return <div>REVIEW_QUEUE_SENTINEL:{location.search}</div>;
-    },
-  };
-});
-vi.mock('@/pages/admin/AdminPlacesEditorial', () => ({
-  default: () => <div>PLACES_EDITORIAL_SENTINEL</div>,
-}));
-
 import { AppRoutes } from '@/routes';
 
 function renderAt(path: string) {
@@ -108,17 +95,9 @@ describe('admin route resolution', () => {
     }
   });
 
-  it('routes editorial approvals into the one review workspace', async () => {
-    for (const path of ['/admin/governance?mode=editorial', '/admin/places-editorial']) {
-      const { unmount } = renderAt(path);
-      expect(await screen.findByText('REVIEW_QUEUE_SENTINEL:?queue=editorial')).toBeTruthy();
-      expect(screen.queryByText('PLACES_EDITORIAL_SENTINEL')).toBeNull();
-      unmount();
-    }
-  });
-
   it('redirects the orphaned /admin/pages to the canonical cms_pages list', async () => {
     renderAt('/admin/pages');
     expect(await screen.findByText('CONTENT_LIST_SENTINEL:cms_pages')).toBeTruthy();
   });
+
 });

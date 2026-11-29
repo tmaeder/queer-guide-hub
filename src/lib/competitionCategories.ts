@@ -1,5 +1,3 @@
-import { observeReferenceTaxonomies } from '@/lib/referenceTaxonomyStore';
-import { competitionDefinition } from '@/lib/referenceTaxonomyDefinitions';
 /**
  * The six comparable types, and the ONE place their routes, labels and blurbs
  * are defined.
@@ -40,13 +38,7 @@ import type { Track } from '@/components/transit/routeBulletMap';
 import type { TransitIconName } from '@/components/transit/transitIconPaths';
 
 export type CompetitionCategory =
-  | (string & {})
-  | 'drag_series'
-  | 'drag_pageant'
-  | 'trans_pageant'
-  | 'gay_title'
-  | 'leather_title'
-  | 'drag_king';
+  'drag_series' | 'drag_pageant' | 'trans_pageant' | 'gay_title' | 'leather_title' | 'drag_king';
 
 export interface CategoryDef {
   id: CompetitionCategory;
@@ -71,7 +63,7 @@ export interface CategoryDef {
   icon: TransitIconName;
 }
 
-export let COMPETITION_CATEGORIES: readonly CategoryDef[] = [
+export const COMPETITION_CATEGORIES: readonly CategoryDef[] = [
   {
     id: 'drag_series',
     slug: 'drag-series',
@@ -165,30 +157,14 @@ export let COMPETITION_CATEGORIES: readonly CategoryDef[] = [
 ];
 
 export function categoryBySlug(slug: string): CategoryDef | undefined {
-  return allCategories.find((c) => c.slug === slug);
+  return COMPETITION_CATEGORIES.find((c) => c.slug === slug);
 }
 
 export function categoryById(id: string): CategoryDef | undefined {
-  return allCategories.find((c) => c.id === id);
+  return COMPETITION_CATEGORIES.find((c) => c.id === id);
 }
 
 /** Path for a category page. Kept here so no caller hand-builds one. */
 export function categoryPath(c: CategoryDef): string {
-  return legacyCategoryIds.has(c.id)
-    ? `/competitions/${encodeURIComponent(c.slug)}`
-    : `/competitions/types/${encodeURIComponent(c.slug)}`;
+  return `/competitions/${c.slug}`;
 }
-
-let allCategories = COMPETITION_CATEGORIES;
-const originalCategories = new Map(
-  COMPETITION_CATEGORIES.map((category) => [category.id, category]),
-);
-const legacyCategoryIds = new Set(originalCategories.keys());
-observeReferenceTaxonomies((taxonomy, terms) => {
-  if (taxonomy !== 'competition_category') return;
-  allCategories = terms
-    .map((term) => competitionDefinition(term, originalCategories.get(term.value)))
-    .filter((category): category is CategoryDef => category !== null);
-  const active = new Set(terms.filter((term) => term.is_active).map((term) => term.value));
-  COMPETITION_CATEGORIES = allCategories.filter((category) => active.has(category.id));
-});

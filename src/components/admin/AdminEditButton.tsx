@@ -19,9 +19,8 @@ import { useAdminEditMode } from '@/hooks/useAdminEditMode';
 import { useAuth } from '@/hooks/useAuth';
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { cmsEditPath } from '@/lib/cmsLinks';
-import { usePageEntity } from '@/contexts/PageEntityContext';
 
-export interface AdminEditButtonProps {
+interface AdminEditButtonProps {
   contentType: string;
   contentId: string;
   contentName?: string;
@@ -46,14 +45,25 @@ export interface AdminEditButtonProps {
  * already on eight pages. Everything else hangs off the adjacent chevron so no
  * action row grows by four buttons.
  *
- * SHAPE. The actions are related but remain visually distinct without a seam:
- * each uses the shared rounded, tonal control surface and the small group gap
- * makes the two hit areas legible. This follows the subway system's rule that
- * controls are grouped by proximity and fill, not boxed together by hairlines.
+ * SHAPE. This is the repo's only split button, and the first cut built it by
+ * deleting the pencil's right border (`border-r-0`) so the two halves would
+ * not show a double line. That removed the only thing saying it IS two
+ * controls: at rest it read as one outlined pill, and the split only became
+ * visible mid-hover, when one half filled ink on its own. The halves now keep
+ * both borders and the chevron is pulled one pixel left, so the two collapse
+ * into a single shared seam that survives either hover state.
+ *
+ * The seam is `border-input`, NOT the 12%-ink divider hairline the design
+ * system uses between surfaces — `button.tsx`'s own comment on the `outline`
+ * variant settles that: "an outline button has no fill, so its edge IS the
+ * control boundary and WCAG 1.4.11 requires it — hence `border-input` ...
+ * rather than the 12%-ink divider hairline." A seam between two halves of one
+ * control is a control boundary, so it takes the same token as the outside.
  *
  * `focus-visible:relative focus-visible:z-10` is load-bearing on both halves:
- * the base button style is `ring-2 ring-offset-2`; lifting the focused control
- * keeps that indicator clear even when this compact group sits in a dense row.
+ * the base button style is `ring-2 ring-offset-2`, and on adjoined controls
+ * that ring is drawn under the neighbour, clipping the focus indicator on
+ * whichever half is not last in the DOM.
  */
 export function AdminEditButton({
   contentType,
@@ -64,11 +74,6 @@ export function AdminEditButton({
   size = 'sm',
   onSaved,
 }: AdminEditButtonProps) {
-  // Detail pages already pass their canonical identity here. Publishing it
-  // before the permission guard makes the same identity available to the
-  // global correction form for every visitor, without duplicating plumbing in
-  // each detail page.
-  usePageEntity({ contentType, contentId, contentName });
   const { canManageContent, loading } = useAdminRoles();
   const { pinned, setPinned } = useAdminEditMode();
   const { user } = useAuth();
@@ -85,7 +90,7 @@ export function AdminEditButton({
   return (
     <>
       <TooltipProvider>
-        <div className="inline-flex items-center gap-1">
+        <div className="inline-flex items-center">
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
@@ -98,7 +103,7 @@ export function AdminEditButton({
                 // the one piece a screen reader never got.
                 aria-label="Edit all fields (Admin)"
                 className={
-                  isStaff ? 'rounded-element focus-visible:relative focus-visible:z-10' : undefined
+                  isStaff ? 'rounded-r-none focus-visible:relative focus-visible:z-10' : undefined
                 }
               >
                 <Pencil size={16} />
@@ -119,7 +124,7 @@ export function AdminEditButton({
                       variant="outline"
                       size={size}
                       aria-label="More admin actions"
-                      className="rounded-element px-2 focus-visible:relative focus-visible:z-10"
+                      className="-ml-px rounded-l-none px-2 focus-visible:relative focus-visible:z-10"
                     >
                       <ChevronDown size={16} />
                     </Button>

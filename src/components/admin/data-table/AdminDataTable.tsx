@@ -1,4 +1,3 @@
-import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useMemo } from 'react';
 import {
   useTable,
@@ -8,7 +7,7 @@ import {
   type GroupingState,
 } from '@tanstack/react-table';
 import { adminTableFeatures } from './features';
-import { AdminSelectionCheckbox as Checkbox } from '@/components/admin/primitives/AdminSelectionCheckbox';
+import { Checkbox } from '@/components/ui/checkbox';
 import { MoreVertical } from 'lucide-react';
 import {
   DropdownMenu,
@@ -119,7 +118,7 @@ export function AdminDataTable<TData extends { id: string }>({
     defaultFilters: initialView ? initialView.filters : defaultFilters,
   });
 
-  const { data, totalCount, isLoading, isFetching, error, refetch } = useAdminTableQuery<TData>({
+  const { data, totalCount, isLoading, isFetching, refetch } = useAdminTableQuery<TData>({
     tableName,
     select,
     searchColumns,
@@ -241,7 +240,7 @@ export function AdminDataTable<TData extends { id: string }>({
     onBulkEditSuccess?.();
   };
   return (
-    <div className="rounded-container overflow-hidden bg-card shadow-soft">
+    <div className="rounded-element overflow-hidden bg-muted">
       <DataTableToolbar
         search={state.search}
         onSearchChange={setSearch}
@@ -290,36 +289,20 @@ export function AdminDataTable<TData extends { id: string }>({
         />
       )}
 
-      {error && data.length > 0 && (
-        <Alert variant="destructive" className="mx-4 w-auto">
-          <AlertDescription className="flex flex-wrap items-center justify-between gap-4">
-            <span>Could not refresh this list. Previously loaded records are still shown.</span>
-            <Button variant="outline" size="sm" loading={isFetching} onClick={() => void refetch()}>
-              Retry
-            </Button>
-          </AlertDescription>
-        </Alert>
-      )}
-
       {/* Table */}
       {isLoading || data.length === 0 ? (
         <DataTableEmptyState
           isLoading={isLoading}
           hasFilters={activeFilterCount > 0}
           columnCount={columns.length}
-          selection={enableSelection}
-          error={error}
-          onRetry={() => void refetch()}
-          isRetrying={isFetching}
-          onResetFilters={clearFilters}
           noun={emptyNoun ?? tableName.replace(/_/g, ' ')}
         />
       ) : (
-        <Table variant="admin" aria-label={emptyNoun ?? tableName.replace(/_/g, ' ')}>
+        <Table>
           <TableHeader>
-            <TableRow>
+            <TableRow className="bg-muted">
               {enableSelection && (
-                <th style={{ width: 60, padding: '0 8px' }}>
+                <th style={{ width: 44, padding: '0 8px' }}>
                   <Checkbox
                     aria-label="Select all rows"
                     checked={someSelected ? 'indeterminate' : allSelected}
@@ -331,14 +314,7 @@ export function AdminDataTable<TData extends { id: string }>({
                 </th>
               )}
               {table.getHeaderGroups()[0]?.headers.map((header) => (
-                <DataTableHeaderCell
-                  key={header.id}
-                  header={header}
-                  onSort={toggleSort}
-                  sort={
-                    state.sorting?.column === header.column.id ? state.sorting.direction : false
-                  }
-                />
+                <DataTableHeaderCell key={header.id} header={header} onSort={toggleSort} />
               ))}
               {rowActions && rowActions.length > 0 && (
                 <th style={{ width: 48, padding: '0 8px' }} />
@@ -353,15 +329,16 @@ export function AdminDataTable<TData extends { id: string }>({
               return (
                 <TableRow
                   key={row.id}
-                  className={`content-enter transition-colors duration-fast ${isSelected ? 'bg-muted' : ''} ${isFocused ? 'ring-1 ring-inset ring-foreground/40' : ''} ${customRowClass ?? ''}`}
+                  className={`content-enter ${isSelected ? 'bg-muted' : ''} ${isFocused ? 'ring-1 ring-inset ring-foreground/40' : ''} ${customRowClass ?? ''}`}
                   style={{
+                    transition: 'background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1)',
                     cursor: onRowClick ? 'pointer' : undefined,
                   }}
                   onClick={onRowClick ? () => onRowClick(row.original) : undefined}
                 >
                   {enableSelection && (
                     <TableCell
-                      style={{ width: 60, padding: '0 8px' }}
+                      style={{ width: 44, padding: '0 8px' }}
                       onClick={(e) => e.stopPropagation()}
                     >
                       <Checkbox
@@ -372,17 +349,7 @@ export function AdminDataTable<TData extends { id: string }>({
                     </TableCell>
                   )}
                   {row.getVisibleCells().map((cell) => (
-                    <TableCell
-                      key={cell.id}
-                      className="tabular-nums"
-                      style={{
-                        textAlign:
-                          typeof cell.getValue() === 'number' ||
-                          /(?:_count|_score)$/.test(cell.column.id)
-                            ? 'right'
-                            : 'left',
-                      }}
-                    >
+                    <TableCell key={cell.id}>
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </TableCell>
                   ))}

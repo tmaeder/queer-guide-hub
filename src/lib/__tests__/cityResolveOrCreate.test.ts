@@ -74,12 +74,7 @@ describe('city_resolve_or_create', () => {
     // to its survivor — and must never add `duplicate_of_id IS NULL`, which
     // would match the partial index and go blind to the two total ones.
     expect(probeLadder).toContain('coalesce(c.duplicate_of_id, c.id)');
-    // Municipality evidence checks are separate from the unique-key identity probes.
-    const probes = probeLadder.replace(/--[^\n]*/g, '').match(/SELECT\b[^;]*INTO\s+v_hit\b[^;]*;/gi) ?? [];
-    expect(probes.length).toBeGreaterThanOrEqual(6);
-    for (const probe of probes) {
-      expect(probe).not.toMatch(/duplicate_of_id\s+IS\s+NULL/i);
-    }
+    expect(probeLadder).not.toMatch(/duplicate_of_id\s+IS\s+NULL/i);
   });
 
   it('probes canonical_key, lower(name) and city_aliases', () => {
@@ -140,13 +135,7 @@ describe('city_resolve_or_create', () => {
   });
 
   it('is not callable by anon', () => {
-    // CREATE OR REPLACE preserves ACLs; inspect the most recent explicit ACL change.
-    const aclSql = readdirSync(MIGRATIONS).filter((f) => f.endsWith('.sql')).sort().reverse()
-      .map((f) => readFileSync(join(MIGRATIONS, f), 'utf8').replace(/--[^\n]*/g, ''))
-      .find((s) => /(?:REVOKE|GRANT)[^;]*ON\s+FUNCTION\s+public\.city_resolve_or_create\s*\(/i.test(s));
-    expect(aclSql).toBeDefined();
-    expect(aclSql).not.toMatch(/GRANT[^;]*ON\s+FUNCTION\s+public\.city_resolve_or_create[^;]*TO[^;]*\b(?:PUBLIC|anon)\b/i);
-    expect(aclSql).toMatch(
+    expect(sql).toMatch(
       /REVOKE\s+ALL\s+ON\s+FUNCTION\s+public\.city_resolve_or_create[\s\S]*?FROM\s+PUBLIC,\s*anon/i,
     );
   });

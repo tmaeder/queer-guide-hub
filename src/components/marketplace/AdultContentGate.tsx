@@ -24,10 +24,10 @@ interface AdultContentGateProps {
  * navigation. Declining navigates away from the gated route.
  */
 export function AdultContentGate({ active, fallbackPath = '/' }: AdultContentGateProps) {
-  const { acknowledged, checking, acknowledge } = useAdultAcknowledgement();
+  const { acknowledged, acknowledge } = useAdultAcknowledgement();
   const navigate = useNavigate();
 
-  const open = active && !checking && !acknowledged;
+  const open = active && !acknowledged;
 
   return (
     <AlertDialog open={open}>
@@ -41,7 +41,7 @@ export function AdultContentGate({ active, fallbackPath = '/' }: AdultContentGat
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel onClick={() => navigate(fallbackPath)}>Take me back</AlertDialogCancel>
-          <AlertDialogAction onClick={() => void acknowledge()}>I am 18 or older</AlertDialogAction>
+          <AlertDialogAction onClick={() => acknowledge()}>I am 18 or older</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

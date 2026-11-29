@@ -73,8 +73,6 @@ interface ImageProps {
   objectPosition?: string;
   scrim?: ScrimVariant;
   priority?: boolean;
-  /** Optional policy for albums served from local previews as well as production. */
-  referrerPolicy?: React.HTMLAttributeReferrerPolicy;
   rounded?: RoundedToken;
 
   // ── Responsive overrides ────────────────────────────────────────────
@@ -139,7 +137,6 @@ export const Image = ({
   objectPosition,
   scrim = 'none',
   priority = false,
-  referrerPolicy: referrerPolicyOverride,
   rounded = 'top',
   sizes,
   widths,
@@ -261,8 +258,7 @@ export const Image = ({
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- setState updaters are stable; re-arm on source/priority change and on the CF→raw retry (cfFailedRung) so the raw attempt gets its own 8s window
   }, [resolved, priority, error, cfFailedRung]);
-  const referrerPolicy =
-    referrerPolicyOverride ?? (effectiveSrc ? imageReferrerPolicy(effectiveSrc) : undefined);
+  const referrerPolicy = effectiveSrc ? imageReferrerPolicy(effectiveSrc) : undefined;
 
   // Person photos are framed head-and-shoulders; the face sits in the upper
   // third. Default to a face-safe crop so `object-cover` keeps the face:
@@ -296,7 +292,7 @@ export const Image = ({
       onError={onImgError}
       style={effectiveObjectPosition ? { objectPosition: effectiveObjectPosition } : undefined}
       className={cn(
-        'img-lazy-fade h-full w-full transition-transform duration-slow ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transform-none motion-reduce:transition-none',
+        'img-lazy-fade h-full w-full transition-transform duration-slow ease-[cubic-bezier(0.22,1,0.36,1)]',
         useContain ? 'object-contain p-4' : 'object-cover group-hover:scale-[1.04]',
         loaded && 'loaded',
         className,

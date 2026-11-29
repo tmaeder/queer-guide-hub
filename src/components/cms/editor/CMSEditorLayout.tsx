@@ -20,7 +20,6 @@ import {
   ExternalLink,
   Sparkles,
 } from 'lucide-react';
-import { useVenueOrganisation } from '@/hooks/useVenueOrganisation';
 import { useCMSEditor } from '@/hooks/useCMSEditor';
 import { useCMSWorkflow } from '@/hooks/useCMSWorkflow';
 import {
@@ -55,7 +54,6 @@ const fieldGroupIcons: Record<FieldGroup, React.ElementType> = {
   settings: Settings,
   lgbtq: Heart,
   external: ExternalLink,
-  relationships: List,
 };
 
 /** Map field groups to dot colors */
@@ -68,7 +66,6 @@ const fieldGroupColors: Record<FieldGroup, string> = {
   settings: 'hsl(var(--muted-foreground))',
   lgbtq: 'hsl(var(--foreground))',
   external: 'hsl(var(--muted-foreground))',
-  relationships: 'hsl(var(--muted-foreground))',
 };
 
 interface CMSEditorLayoutProps {
@@ -76,108 +73,28 @@ interface CMSEditorLayoutProps {
   itemId: string | null;
   /** When present, the editor runs in cockpit mode: N/M nav + approve/advance. */
   queue?: EditorQueue;
-  initialValues?: Record<string, unknown>;
-  legacyLocationId?: string;
   /** Jump to a position in the queue (cockpit prev/next + auto-advance). */
   onNavigate?: (index: number) => void;
   onClose: () => void;
   onSaved?: (id: string) => void;
 }
 
-export function CMSEditorLayout(props: CMSEditorLayoutProps) {
-  const legacy = props.contentType === 'venues';
-  const resolved = useVenueOrganisation(legacy ? props.itemId : null);
-  if (legacy && props.itemId && !resolved.data) {
-    return (
-      <div className="p-8" role="status">
-        {resolved.isError ? (
-          <Alert variant="destructive">
-            <AlertDescription>
-              Could not open the organisation for this location.{' '}
-              <Button variant="outline" onClick={() => void resolved.refetch()}>
-                Try again
-              </Button>
-            </AlertDescription>
-          </Alert>
-        ) : (
-          <TrackLoader label="Opening organisation" />
-        )}
-      </div>
-    );
-  }
-  return (
-    <CMSEditorBody
-      {...props}
-      key={`${legacy ? 'organizations' : props.contentType}:${resolved.data ?? props.itemId ?? 'new'}:${legacy ? (props.itemId ?? 'new') : ''}`}
-      contentType={legacy ? 'organizations' : props.contentType}
-      itemId={legacy ? (resolved.data ?? null) : props.itemId}
-      legacyLocationId={legacy ? (props.itemId ?? undefined) : undefined}
-      initialValues={
-        legacy && !props.itemId
-          ? {
-              roles: ['venue'],
-              _locations: [
-                {
-                  name: '',
-                  slug: '',
-                  address: '',
-                  city: '',
-                  country: '',
-                  category: 'other',
-                  verified: false,
-                  is_featured: false,
-                },
-              ],
-            }
-          : props.initialValues
-      }
-    />
-  );
-}
-
-function CMSEditorBody({
+export function CMSEditorLayout({
   contentType,
   itemId,
   queue,
   onNavigate,
   onClose,
   onSaved,
-  initialValues,
-  legacyLocationId,
 }: CMSEditorLayoutProps) {
   const config = getContentType(contentType);
 
-  const {
-    state,
-    setField,
-    setFields,
-    save,
-    reset,
-    refresh,
-    setActiveGroup,
-    metadata,
-    updateMetadata,
-  } = useCMSEditor({
-    contentType,
-    itemId,
-    initialValues,
-    onSaved,
-    initialGroup: legacyLocationId ? 'location' : undefined,
-  });
+  const { state, setField, setFields, save, reset, setActiveGroup, metadata, updateMetadata } =
+    useCMSEditor({ contentType, itemId });
 
   // Cockpit workflow transitions (approve / request changes). The queue feeds
   // items that are in `review`; fall back to the record's own workflow_state.
-  const workflowState =
-    queue && legacyLocationId
-      ? 'review'
-      : ((metadata?.workflow_state as WorkflowState) ??
-        (contentType === 'organizations'
-          ? state.data.status === 'active'
-            ? 'published'
-            : state.data.status === 'archived'
-              ? 'archived'
-              : 'draft'
-          : 'review'));
+  const workflowState = (metadata?.workflow_state as WorkflowState) ?? 'review';
   const { transition, isTransitioning } = useCMSWorkflow(workflowState);
 
   const titleValue = (config ? (state.data[config.titleField] as string) : '') ?? '';
@@ -243,8 +160,11 @@ function CMSEditorBody({
 
   // Handle save
   const handleSave = useCallback(async () => {
-    await save();
-  }, [save]);
+    const success = await save();
+    if (success && onSaved && state.itemId) {
+      onSaved(state.itemId);
+    }
+  }, [save, onSaved, state.itemId]);
 
   // ── Queue (cockpit) navigation + actions + [/]/⌘Enter loop ───────
   const {
@@ -261,9 +181,8 @@ function CMSEditorBody({
     queue,
     onNavigate,
     onClose,
-    // Legacy review queues still publish the location they queued.
-    state: queue && legacyLocationId ? { ...state, itemId: legacyLocationId } : state,
-    config: queue && legacyLocationId ? getContentType('venues') : config,
+    state,
+    config,
     save,
     transition,
     isTransitioning,
@@ -277,11 +196,9 @@ function CMSEditorBody({
       if (!saved) return;
     }
     const ok = await transition(config.tableName, state.itemId, 'published');
-    if (ok) {
-      await refresh();
-      toast.success('Published');
-    } else toast.error('Could not publish — check workflow state / permissions');
-  }, [config, state.itemId, state.isDirty, save, transition, refresh]);
+    if (ok) toast.success('Published');
+    else toast.error('Could not publish — check workflow state / permissions');
+  }, [config, state.itemId, state.isDirty, save, transition]);
 
   useEditorShortcuts({
     publishEnabled: !inQueue,
@@ -363,7 +280,7 @@ function CMSEditorBody({
         : 'hsl(var(--destructive))';
 
   return (
-    <div className="flex min-w-0 flex-col h-full bg-background">
+    <div className="scale-in flex flex-col h-full bg-background">
       {/* ── Sticky Header ──────────────────────────────────────── */}
       <div className="sticky top-0 z-20 flex-shrink-0">
         <EditorHeader
@@ -409,38 +326,29 @@ function CMSEditorBody({
       )}
 
       {/* ── Body (main + sidebar) ───────────────────────────── */}
-      <div className="flex-1 min-w-0 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]">
+      <div className="flex-1 overflow-hidden flex flex-col lg:flex-row">
         {/* ── Main Column ─────────────────────────────────── */}
-        <div className="min-w-0">
-          <div className="rounded-container bg-card mt-4 overflow-hidden shadow-soft">
+        <div className="flex-1 overflow-auto lg:w-[70%] lg:max-w-[70%]">
+          <div className="rounded-element bg-muted m-4 mb-1 lg:mb-4 overflow-hidden">
             {/* Group tabs */}
             <Tabs value={state.activeGroup} onValueChange={(v) => setActiveGroup(v as FieldGroup)}>
-              <TabsList className="border-b border-border min-h-12 bg-card w-full justify-start flex-nowrap overflow-x-auto">
+              <TabsList className="border-b border-border min-h-12 bg-background w-full justify-start overflow-x-auto">
                 {fieldGroups.map((group) => {
                   const GroupIcon = fieldGroupIcons[group];
-                  const count =
-                    contentType === 'organizations' &&
-                    group === 'location' &&
-                    Array.isArray(state.data._locations)
-                      ? state.data._locations.length
-                      : (fieldCountsByGroup[group] ?? 0);
+                  const count = fieldCountsByGroup[group] ?? 0;
                   const dotColor = fieldGroupColors[group];
 
                   return (
                     <TabsTrigger
                       key={group}
                       value={group}
-                      className="min-h-12 shrink-0 normal-case font-medium text-sm gap-1.5 px-4"
+                      className="min-h-12 normal-case font-medium text-sm gap-1.5 px-4"
                     >
                       <GroupIcon
                         style={{ width: 15, height: 15, color: dotColor }}
                         className="shrink-0"
                       />
-                      <span>
-                        {contentType === 'organizations' && group === 'location'
-                          ? 'Locations'
-                          : fieldGroupLabels[group] || group}
-                      </span>
+                      <span>{fieldGroupLabels[group] || group}</span>
                       <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] rounded-full bg-muted text-muted-foreground text-2xs font-bold leading-[18px] px-1">
                         {count}
                       </span>
@@ -460,27 +368,19 @@ function CMSEditorBody({
                       gridColumn: field.colSpan === 2 ? '1 / -1' : undefined,
                     }}
                   >
-                    <div className="min-w-0">
+                    <div
+                      className={`p-4 rounded-element border bg-background transition-colors focus-within:border-primary focus-within:shadow-[0_0_0_2px_hsl(var(--primary)/0.2)] ${
+                        state.errors[field.name] ? 'border border-destructive' : 'border-border'
+                      }`}
+                    >
                       <FieldRenderer
-                        key={field.type === 'redirect_domain' ? (state.itemId ?? 'new') : undefined}
                         field={field}
                         value={state.data[field.name]}
                         onChange={handleFieldChange(field.name)}
                         error={state.errors[field.name]}
                         disabled={state.isSaving}
                         setFields={setFields}
-                        onPersistedChange={refresh}
-                        originalValues={state.originalData}
-                        allValues={
-                          legacyLocationId
-                            ? {
-                                ...state.data,
-                                id: state.itemId,
-                                _editor_is_dirty: state.isDirty,
-                                _focused_location_id: legacyLocationId,
-                              }
-                            : { ...state.data, id: state.itemId, _editor_is_dirty: state.isDirty }
-                        }
+                        allValues={state.data}
                       />
                     </div>
                   </div>
@@ -497,13 +397,12 @@ function CMSEditorBody({
         </div>
 
         {/* ── Sidebar ─────────────────────────────────────── */}
-        <div className="min-w-0 mt-4">
+        <div className="overflow-auto lg:w-[30%] lg:min-w-[300px] lg:max-w-[400px] border-t lg:border-t-0 lg:border-l border-border">
           <EditorSidebar
             contentType={contentType}
             itemId={state.itemId ?? itemId}
             metadata={metadata}
             onUpdateMetadata={updateMetadata}
-            onWorkflowChange={config.editorRpc ? refresh : undefined}
             qualitySource={state.data}
             onApplyField={setField}
             onJumpToField={handleJumpToField}

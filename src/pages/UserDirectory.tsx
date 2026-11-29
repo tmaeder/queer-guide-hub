@@ -14,7 +14,6 @@ import {
 import { UserDirectoryFilters } from '@/components/user-directory/UserDirectoryFilters';
 import { UserDirectoryGrid } from '@/components/user-directory/UserDirectoryGrid';
 import { PageContainer } from '@/components/layout/PageContainer';
-import { PageHeader } from '@/components/layout/PageHeader';
 
 const UserDirectory = () => {
   const { t } = useTranslation();
@@ -114,16 +113,19 @@ const UserDirectory = () => {
 
   return (
     <PageContainer className="flex flex-col gap-8">
-      <PageHeader
-        title={t('pages.members.title', 'Members')}
-        subtitle={t(
-          'pages.members.subtitle',
-          'Find people by place, interests, identity, and the communities you share.',
-        )}
-      >
+      <header className="rounded-container p-8 text-center flex flex-col gap-4 bg-surface-container">
+        <h1 className="text-display font-bold text-foreground">
+          {t('pages.members.title', 'Members')}
+        </h1>
+        <p className="text-body-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+          {t(
+            'pages.members.subtitle',
+            'People, connections, and networks within the inclusive LGBTQ+ community.',
+          )}
+        </p>
         {!isLoading && !isError && (
-          <div className="flex flex-wrap gap-2 text-13">
-            <span className="inline-flex items-center gap-2 rounded-full bg-muted px-4 py-2 font-medium">
+          <div className="flex flex-wrap justify-center gap-2 text-13">
+            <span className="inline-flex items-center gap-2 px-4 py-2 bg-muted rounded-badge font-medium">
               <Users className="h-4 w-4" />
               {memberCount}{' '}
               {memberCount === 1
@@ -133,7 +135,7 @@ const UserDirectory = () => {
             </span>
           </div>
         )}
-      </PageHeader>
+      </header>
 
       {!user && (
         <Card>
@@ -179,7 +181,7 @@ const UserDirectory = () => {
             <p className="text-sm text-muted-foreground max-w-md">
               Something went wrong while fetching the directory. Try again in a moment.
             </p>
-            <Button variant="soft" onClick={() => refetch()}>
+            <Button variant="outline" onClick={() => refetch()}>
               Retry
             </Button>
           </CardContent>

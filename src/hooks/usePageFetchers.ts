@@ -413,17 +413,11 @@ export async function upsertEmailTemplate(
   editingId: string | null,
 ) {
   if (editingId) {
-    const { data, error } = await supabase
+    const { error } = await supabase
       .from('email_templates')
       .update(template as never)
-      .eq('id', editingId)
-      .select('id')
-      .single();
-    return {
-      error:
-        error ??
-        (!data ? new Error('No email template was updated. Refresh and try again.') : null),
-    };
+      .eq('id', editingId);
+    return { error };
   }
   const { error } = await supabase.from('email_templates').insert([template] as never);
   return { error };
@@ -821,36 +815,14 @@ export async function toggleMarketplaceFavorite(
   return { error };
 }
 
-/**
- * FeedbackBoard.tsx — list publishable feedback for the public board.
- *
- * Reads `feedback_board_v`, NOT `community_submissions`. Two reasons, and the
- * second is why a column allowlist could not do this job:
- *
- *  1. `anon` has no SELECT on the base table (`anon=a/postgres`, INSERT only),
- *     so this used to 42501 for every anonymous visitor and the board rendered
- *     five empty columns. The view carries its own SELECT grant.
- *  2. The payload lives in ONE `data` jsonb column that mixes publishable fields
- *     (title/description/category) with `contact_email`, the captured `context`
- *     (url, user agent, viewport, console errors, network failures) and the
- *     staff-only `handoffs` / `replies` / `review_notes`. A column grant cannot
- *     split a jsonb, so the view rebuilds `data` from a three-key ALLOWLIST.
- *
- * `content_type` / `is_spam` / `duplicate_of` are no longer filtered here: they
- * are in the view's own WHERE, which is load-bearing because the view bypasses
- * RLS. Do not re-add them here and do not remove them there.
- *
- * `vote_count` is aggregated by the view so anon gets real counts without being
- * granted SELECT on `feedback_votes`, which carries `user_id` (who voted for
- * what). Migration 99991791735864_feedback_board_projection.sql.
- */
+/** FeedbackBoard.tsx — list non-spam feedback submissions. */
 export async function fetchFeedbackBoardItems<T = unknown>(): Promise<T[]> {
   const { data, error } = await supabase
-    // `as 'venues'`: the view is not in the generated types (same escape hatch
-    // this file already uses for `feedback_votes`). The row shape is asserted by
-    // the caller's FeedbackItem, and by the migration's column postcondition.
-    .from('feedback_board_v' as 'venues')
-    .select('id,data,submitted_at,feedback_status,vote_count')
+    .from('community_submissions' as const)
+    .select('id,data,submitted_at,feedback_status')
+    .eq('content_type', 'feedback')
+    .or('is_spam.is.null,is_spam.eq.false')
+    .is('duplicate_of', null)
     .order('submitted_at', { ascending: false });
   if (error) throw error;
   return (data ?? []) as T[];
@@ -1200,26 +1172,14 @@ export async function fetchAllUserFavorites(userId: string) {
     venueIds.length
       ? supabase
           .from('venues')
-          // `latitude, longitude` are what make a saved collection MAPPABLE.
-          // MapShell's `savedOnly` filter is a narrowing of pins already
-          // fetched by viewport, so it structurally cannot show a saved venue
-          // outside the current bbox — and this fetcher selected id columns
-          // only, so there were no coordinates to map either way.
-          .select(
-            'id, slug, name, description, image_url, location, rating, category, latitude, longitude',
-          )
+          .select('id, slug, name, description, image_url, location, rating, category')
           .in('id', venueIds)
       : Promise.resolve({ data: [] as unknown[] }),
     eventIds.length
       ? supabase
           .from('events')
           .select(
-            // The venue embed is the EVENT TRAP, same as in guidePickAdapters:
-            // an event's coordinates live on the row OR on its joined venue,
-            // which is why `useViewportPoints` has no server-side bbox filter.
-            // Without the fallback, a saved event anchored to a venue has no
-            // location at all.
-            'id, slug, title, description, images, city, state, country, start_date, price_min, event_type, latitude, longitude, venues(latitude, longitude)',
+            'id, slug, title, description, images, city, state, country, start_date, price_min, event_type',
           )
           .in('id', eventIds)
       : Promise.resolve({ data: [] as unknown[] }),

@@ -2,11 +2,7 @@ import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { untypedFrom, untypedRpc } from '@/integrations/supabase/untyped';
-import {
-  contentTypeRegistry,
-  internalContentTypeRegistry,
-  getContentType,
-} from '@/config/contentTypes';
+import { contentTypeRegistry, getContentType } from '@/config/contentTypes';
 import type { DedupCapability } from '@/types/cms';
 
 /**
@@ -33,10 +29,6 @@ export interface ClusterMember {
   slug: string | null;
   city: string | null;
   country: string | null;
-  /** Cities only: the row's region/state, so same-name places can be told apart. */
-  region?: string | null;
-  /** Cities only: false when the finder could not check distance for this row. */
-  has_coords?: boolean | null;
 }
 export interface Cluster {
   city: string | null;
@@ -62,17 +54,13 @@ export interface DedupType {
   cfg: DedupCapability;
 }
 
-/** Canonical content and internal location records with dedup capabilities. */
+/** Every content type whose registry `admin.dedup` block is set, in registry order. */
 export function useDedupTypes(): DedupType[] {
   return useMemo(
     () =>
-      Object.entries({ ...internalContentTypeRegistry, ...contentTypeRegistry })
+      Object.entries(contentTypeRegistry)
         .filter(([, c]) => c.admin?.dedup)
-        .map(([key, c]) => ({
-          key,
-          label: key === 'venues' ? 'Locations' : c.label.plural,
-          cfg: c.admin!.dedup!,
-        })),
+        .map(([key, c]) => ({ key, label: c.label.plural, cfg: c.admin!.dedup! })),
     [],
   );
 }

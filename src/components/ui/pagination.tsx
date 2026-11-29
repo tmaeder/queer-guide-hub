@@ -60,7 +60,7 @@ const PaginationLink = ({
       display: 'inline-flex',
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: 'var(--radius-element)',
+      borderRadius: 'var(--radius-none)',
       fontWeight: 500,
       cursor: 'pointer',
       textDecoration: 'none',

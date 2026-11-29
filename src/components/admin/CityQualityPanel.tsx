@@ -1,8 +1,7 @@
-import { cityCodesText } from '@/lib/cityCodes';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { AlertTriangle, MapPin, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, MapPin, RefreshCw, ShieldCheck } from 'lucide-react';
 import { useCityQualitySummary } from '@/hooks/useCityQualitySummary';
 import { AdminStat } from '@/components/admin/primitives/AdminStat';
 
@@ -38,13 +37,8 @@ export function CityQualityPanel() {
               unavailable; this is not a zero-finding result.
             </p>
           </div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => void refetch()}
-            disabled={isFetching}
-            loading={isFetching}
-          >
+          <Button variant="outline" size="sm" onClick={() => void refetch()} disabled={isFetching}>
+            <RefreshCw size={14} className={isFetching ? 'animate-spin' : undefined} aria-hidden />
             Retry probe
           </Button>
         </CardContent>
@@ -172,11 +166,7 @@ export function CityQualityPanel() {
                   className="font-normal"
                   title={(g.missing_fields ?? []).join(', ')}
                 >
-                  {g.city_name ?? 'Unknown'}
-                  <span className="ml-1 font-mono text-muted-foreground">
-                    {cityCodesText({ countryCode: g.country_code, regionCode: g.region_code })}
-                  </span>
-                  &nbsp;· {g.gap_score}
+                  {g.city_name ?? 'Unknown'} · {g.gap_score}
                 </Badge>
               ))}
             </div>

@@ -59,8 +59,7 @@ function latestMigrationMatching(pattern: RegExp): string {
     .sort();
   for (const f of [...files].reverse()) {
     const sql = readFileSync(join(MIGRATIONS, f), 'utf8');
-    const body = stripSqlComments(sql);
-    if (pattern.test(body)) return body;
+    if (pattern.test(sql)) return stripSqlComments(sql);
   }
   throw new Error(`no migration matches ${pattern}`);
 }
@@ -231,22 +230,10 @@ describe('run_event_programme_link', () => {
   });
 
   it('is not callable by anon or authenticated', () => {
-    // CREATE OR REPLACE retains the established ACL. Check the most recent
-    // explicit permission change, rather than demanding duplicated grants in
-    // every function-body repair.
     const migration = latestMigrationMatching(
-      /(?:revoke|grant)\s+(?:all|execute)\s+on\s+function\s+public\.run_event_programme_link\s*\(/i,
+      /create\s+or\s+replace\s+function\s+public\.run_event_programme_link/i,
     ).toLowerCase();
-    expect(migration).toMatch(
-      /revoke\s+all\s+on\s+function\s+public\.run_event_programme_link\([^)]*\)\s+from\s+public,\s*anon,\s*authenticated/,
-    );
-    expect(migration).toMatch(
-      /grant\s+execute\s+on\s+function\s+public\.run_event_programme_link\([^)]*\)\s+to\s+service_role/,
-    );
-    expect(migration).not.toMatch(
-      /grant\s+(?:execute|all)\s+on\s+function\s+public\.run_event_programme_link\([^)]*\)\s+to\s+[^;]*\b(?:public|anon|authenticated)\b/,
-    );
-    expect(sql).toMatch(/create\s+or\s+replace\s+function\s+public\.run_event_programme_link\s*\(/);
+    expect(migration).toMatch(/revoke\s+all\s+on\s+function\s+public\.run_event_programme_link/);
   });
 
   it('names the NOT NULL trigger column when registering its cron', () => {
@@ -254,14 +241,14 @@ describe('run_event_programme_link', () => {
     // migration including its ALTER TABLE, and prod served a frontend against a
     // column that did not exist.
     const migration = latestMigrationMatching(
-      /insert\s+into\s+public\.admin_automations[\s\S]*'event_programme_link'/i,
+      /create\s+or\s+replace\s+function\s+public\.run_event_programme_link/i,
     ).toLowerCase();
     expect(migration).toMatch(/insert\s+into\s+public\.admin_automations[\s\S]{0,200}trigger/);
   });
 
   it('asserts the reported lila case specifically', () => {
     const migration = latestMigrationMatching(
-      /insert\s+into\s+public\.admin_automations[\s\S]*'event_programme_link'/i,
+      /create\s+or\s+replace\s+function\s+public\.run_event_programme_link/i,
     ).toLowerCase();
     expect(migration).toMatch(/lila-queer-festival/);
     expect(migration).toMatch(/v_lila\s*<>\s*3/);

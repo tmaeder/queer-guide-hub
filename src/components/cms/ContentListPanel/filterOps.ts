@@ -1,4 +1,3 @@
-import type { ContentTypeConfig } from '@/types/cms';
 import type { FilterOperator } from './fieldCapabilities';
 import type { Filter, SortSpec } from './viewSpec';
 
@@ -31,26 +30,13 @@ export interface QueryBuilderLike<T = unknown> {
   contains(col: string, v: readonly unknown[]): T;
   overlaps(col: string, v: readonly unknown[]): T;
   order(col: string, opts: { ascending: boolean }): T;
-  /** Needed for NULL-safe negation — see applyArchivedView. `referencedTable`
-   *  scopes the OR to an embedded resource — see applyEmbeddedLiveScope. */
-  or(filters: string, opts?: { referencedTable?: string }): T;
+  /** Needed for NULL-safe negation — see applyArchivedView. */
+  or(filters: string): T;
 }
 
 /** PostgREST treats `%` and `_` as wildcards; a user typing them means them literally. */
 function escapeLike(raw: string): string {
   return raw.replace(/[\\%_]/g, (m) => `\\${m}`);
-}
-
-/** Quote each OR value so names/domains containing PostgREST syntax stay literal. */
-export function applyContentSearch<T extends QueryBuilderLike<T>>(
-  query: T,
-  config: ContentTypeConfig,
-  search: string,
-): T {
-  if (!search) return query;
-  if (!config.listSearchFields?.length) return query.ilike(config.titleField, `%${search}%`);
-  const pattern = `%${escapeLike(search)}%`.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
-  return query.or(config.listSearchFields.map((field) => `${field}.ilike."${pattern}"`).join(','));
 }
 
 function asArray(value: unknown): unknown[] {
@@ -209,9 +195,7 @@ export function applyArchivedView<T extends QueryBuilderLike<T>>(
   if (!archive || view === 'all') return query;
 
   if (archive.predicate === 'present') {
-    return view === 'archived'
-      ? query.not(archive.column, 'is', null)
-      : query.is(archive.column, null);
+    return view === 'archived' ? query.not(archive.column, 'is', null) : query.is(archive.column, null);
   }
 
   // An `equals` archive with no value cannot be expressed; leave the list alone
@@ -263,48 +247,7 @@ export function applyMergedView<T extends QueryBuilderLike<T>>(
 ): T {
   if (!merge || view === 'all') return query;
 
-  return view === 'merged' ? query.not(merge.column, 'is', null) : query.is(merge.column, null);
-}
-
-// ── Embedded live scope ────────────────────────────────────────────
-
-/**
- * Scope an embedded resource in a list select (e.g. the `venues(count)` on the
- * Cities list) to the rows the embedded type's OWN list shows by default:
- * not archived, not merged away.
- *
- * Without it the count and the list it links to disagree — measured on prod,
- * Berlin read 1,242 venues while the Venues list filtered to Berlin showed 869,
- * because the raw embed counts every merged duplicate and archived row.
- *
- * The predicates are DERIVED from the embedded type's `merge` and
- * `lifecycle.archive` config rather than restated here, so the count follows
- * the list if either definition changes. Same NULL-safety as
- * `applyArchivedView`: the `equals` arm is `col.is.null,col.neq.v`, scoped to
- * the embed through `referencedTable`, because a top-level `.or()` cannot see
- * an embedded column.
- */
-export function applyEmbeddedLiveScope<T extends QueryBuilderLike<T>>(
-  query: T,
-  embed: string,
-  type: {
-    merge?: { column: string };
-    lifecycle?: {
-      archive?: { column: string; value?: string; predicate?: 'equals' | 'present' };
-    };
-  },
-): T {
-  let q = query;
-  if (type.merge) q = q.is(`${embed}.${type.merge.column}`, null);
-  const archive = type.lifecycle?.archive;
-  if (archive) {
-    if (archive.predicate === 'present') {
-      q = q.is(`${embed}.${archive.column}`, null);
-    } else if (archive.value) {
-      q = q.or(`${archive.column}.is.null,${archive.column}.neq.${archive.value}`, {
-        referencedTable: embed,
-      });
-    }
-  }
-  return q;
+  return view === 'merged'
+    ? query.not(merge.column, 'is', null)
+    : query.is(merge.column, null);
 }

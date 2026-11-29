@@ -87,7 +87,7 @@ export function AudioMiniBar() {
             <button
               type="button"
               onClick={() => current && player.play(current)}
-              className="shrink-0 rounded-element bg-surface-container-high px-4 py-2 text-13 font-bold shadow-soft"
+              className="shrink-0 rounded-element border border-input px-4 py-2 text-13 font-bold"
             >
               {t('audio.retry', 'Retry')}
             </button>
@@ -119,7 +119,7 @@ export function AudioMiniBar() {
               type="button"
               onClick={() => skip(-SKIP_SECONDS)}
               aria-label={t('audio.back15', 'Back {{n}} seconds', { n: SKIP_SECONDS })}
-              className="hidden size-9 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full hover:bg-muted sm:flex"
+              className="hidden size-9 shrink-0 items-center justify-center rounded-full hover:bg-muted sm:flex"
             >
               <RotateCcw className="size-4" aria-hidden />
             </button>
@@ -127,7 +127,7 @@ export function AudioMiniBar() {
               type="button"
               onClick={() => skip(SKIP_SECONDS)}
               aria-label={t('audio.forward15', 'Forward {{n}} seconds', { n: SKIP_SECONDS })}
-              className="hidden size-9 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full hover:bg-muted sm:flex"
+              className="hidden size-9 shrink-0 items-center justify-center rounded-full hover:bg-muted sm:flex"
             >
               <RotateCw className="size-4" aria-hidden />
             </button>

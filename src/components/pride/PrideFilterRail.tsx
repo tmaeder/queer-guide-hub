@@ -164,8 +164,8 @@ export function PrideFilterRail({ filters, setFilters, events }: PrideFilterRail
 
   const chip = (active: boolean) =>
     cn(
-      'min-h-11 px-2 py-1 text-xs rounded-badge transition-colors bg-surface-container',
-      active ? 'bg-foreground text-background' : 'hover:bg-muted',
+      'px-2 py-1 text-xs rounded-badge transition-colors min-h-0 bg-surface-container',
+      active ? 'bg-foreground text-background' : 'border border-foreground/20 hover:bg-muted',
     );
 
   return (
@@ -220,7 +220,7 @@ export function PrideFilterRail({ filters, setFilters, events }: PrideFilterRail
                 query: '',
               })
             }
-            className="ml-auto"
+            className="ml-auto min-h-0"
           >
             <X className="size-3.5 mr-1" />
             {t('pride.filters.clearAll')}
@@ -285,8 +285,10 @@ export function PrideFilterRail({ filters, setFilters, events }: PrideFilterRail
                     onClick={() => toggleCountry(cc)}
                     aria-pressed={on}
                     className={cn(
-                      'min-h-11 px-1.5 py-0.5 text-2xs rounded-badge transition-colors bg-surface-container',
-                      on ? 'bg-foreground text-background' : 'hover:bg-muted',
+                      'px-1.5 py-0.5 text-2xs rounded-badge transition-colors min-h-0 bg-surface-container',
+                      on
+                        ? 'bg-foreground text-background'
+                        : 'border border-foreground/20 hover:bg-muted',
                     )}
                   >
                     {cc}

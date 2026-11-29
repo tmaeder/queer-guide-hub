@@ -1,4 +1,3 @@
-import { EventTypeLegend } from '@/components/events/EventTypeMark';
 import { lazy, Suspense, useState } from 'react';
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { EventsHeroSpotlight } from '@/components/events/EventsHeroSpotlight';
@@ -126,7 +125,7 @@ const Events = () => {
        *  during a refetch and the page jumped by the bar's height each time. */}
       <div
         className={cn(
-          'sticky z-20 overflow-hidden rounded-container border-b border-border-hairline bg-background',
+          'sticky z-20 border-b border-border-hairline bg-background',
           STICKY_UNDER_HEADER,
         )}
       >
@@ -216,8 +215,6 @@ const Events = () => {
             />
           </div>
         )}
-
-        <EventTypeLegend />
 
         {/* Editor-curated spotlight — only when browsing unfiltered */}
         {!f.hasActiveFilters && (

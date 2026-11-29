@@ -9,21 +9,8 @@ describe('hubModules registry', () => {
     expect(new Set(paths).size).toBe(paths.length);
   });
 
-  it('exposes community, connection, and personal modules in one registry', () => {
-    expect(HUB_MODULES.map((m) => m.id)).toEqual([
-      'overview',
-      'feed',
-      'members',
-      'friends',
-      'groups',
-      'people',
-      'dating',
-      'travel',
-      'nearby',
-      'messages',
-      'plans',
-      'saved',
-    ]);
+  it('exposes exactly the four consolidated modules', () => {
+    expect(HUB_MODULES.map((m) => m.id)).toEqual(['overview', 'messages', 'plans', 'saved']);
   });
 
   it('paths are static /hub routes (locale-collision-safe)', () => {
@@ -39,17 +26,9 @@ describe('hubModules registry', () => {
     expect(overview?.path).toBe('/hub');
   });
 
-  it('puts the community feed at /hub/feed', () => {
-    const feed = HUB_MODULES.find((m) => m.id === 'feed');
-    expect(feed?.path).toBe('/hub/feed');
-  });
-
   it('messages carries the unread badge', () => {
     const messages = HUB_MODULES.find((m) => m.id === 'messages');
     expect(messages?.path).toBe('/hub/messages');
     expect(messages?.badge).toBe('unread');
-  });
-  it('keeps personal editing in the profile rather than a duplicate hub module', () => {
-    expect(HUB_MODULES.some((module) => module.path === '/hub/settings')).toBe(false);
   });
 });

@@ -935,8 +935,6 @@ export type Database = {
       }
       amenities: {
         Row: {
-          contradicts: string | null
-          is_negative_assertion: boolean
           category_scope: string[]
           icon_name: string | null
           id: string
@@ -948,8 +946,6 @@ export type Database = {
           updated_at: string
         }
         Insert: {
-          contradicts?: string | null
-          is_negative_assertion?: boolean
           category_scope?: string[]
           icon_name?: string | null
           id?: string
@@ -961,8 +957,6 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          contradicts?: string | null
-          is_negative_assertion?: boolean
           category_scope?: string[]
           icon_name?: string | null
           id?: string
@@ -1619,6 +1613,7 @@ export type Database = {
           elevation_m: number | null
           enrichment_status: Json
           field_provenance: Json
+          founded_year: number | null
           historical_names: Json
           id: string
           image_flagged: boolean
@@ -1637,6 +1632,7 @@ export type Database = {
           local_language: string | null
           longitude: number | null
           major_airport_code: string | null
+          mayor: string | null
           name: string
           name_de: string | null
           name_en: string | null
@@ -1650,7 +1646,6 @@ export type Database = {
           population: number | null
           postal_codes: string[] | null
           region_name: string | null
-          region_code: string | null
           safety_notes: string | null
           seo_indexable: boolean
           shell_status: string
@@ -1689,6 +1684,7 @@ export type Database = {
           elevation_m?: number | null
           enrichment_status?: Json
           field_provenance?: Json
+          founded_year?: number | null
           historical_names?: Json
           id?: string
           image_flagged?: boolean
@@ -1707,6 +1703,7 @@ export type Database = {
           local_language?: string | null
           longitude?: number | null
           major_airport_code?: string | null
+          mayor?: string | null
           name: string
           name_de?: string | null
           name_en?: string | null
@@ -1720,7 +1717,6 @@ export type Database = {
           population?: number | null
           postal_codes?: string[] | null
           region_name?: string | null
-          region_code?: string | null
           safety_notes?: string | null
           seo_indexable?: boolean
           shell_status?: string
@@ -1759,6 +1755,7 @@ export type Database = {
           elevation_m?: number | null
           enrichment_status?: Json
           field_provenance?: Json
+          founded_year?: number | null
           historical_names?: Json
           id?: string
           image_flagged?: boolean
@@ -1777,6 +1774,7 @@ export type Database = {
           local_language?: string | null
           longitude?: number | null
           major_airport_code?: string | null
+          mayor?: string | null
           name?: string
           name_de?: string | null
           name_en?: string | null
@@ -1790,7 +1788,6 @@ export type Database = {
           population?: number | null
           postal_codes?: string[] | null
           region_name?: string | null
-          region_code?: string | null
           safety_notes?: string | null
           seo_indexable?: boolean
           shell_status?: string
@@ -3316,54 +3313,6 @@ export type Database = {
             referencedColumns: ["user_id"]
           },
         ]
-      }
-      competitions: {
-        Row: {
-          id: string
-          name: string
-          slug: string
-          kind: string
-          category: string
-          country_id: string | null
-          network: string | null
-          organizer: string | null
-          parent_competition_id: string | null
-          sort_order: number
-          created_at: string
-          updated_at: string
-          format: string | null
-        }
-        Insert: {
-          id?: string
-          name: string
-          slug: string
-          kind: string
-          category: string
-          country_id?: string | null
-          network?: string | null
-          organizer?: string | null
-          parent_competition_id?: string | null
-          sort_order?: number
-          created_at?: string
-          updated_at?: string
-          format?: string | null
-        }
-        Update: {
-          id?: string
-          name?: string
-          slug?: string
-          kind?: string
-          category?: string
-          country_id?: string | null
-          network?: string | null
-          organizer?: string | null
-          parent_competition_id?: string | null
-          sort_order?: number
-          created_at?: string
-          updated_at?: string
-          format?: string | null
-        }
-        Relationships: []
       }
       community_groups: {
         Row: {
@@ -5842,23 +5791,14 @@ export type Database = {
       }
       event_categories: {
         Row: {
-          sort_order: number
-          is_active: boolean
-          updated_at: string
           id: string
           name: string
         }
         Insert: {
-          sort_order?: number
-          is_active?: boolean
-          updated_at?: string
           id?: string
           name: string
         }
         Update: {
-          sort_order?: number
-          is_active?: boolean
-          updated_at?: string
           id?: string
           name?: string
         }
@@ -6165,7 +6105,6 @@ export type Database = {
       }
       event_types: {
         Row: {
-          slug: string | null
           aliases: string[]
           color: string | null
           created_at: string
@@ -6178,7 +6117,6 @@ export type Database = {
           updated_at: string
         }
         Insert: {
-          slug?: string | null
           aliases?: string[]
           color?: string | null
           created_at?: string
@@ -6191,7 +6129,6 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          slug?: string | null
           aliases?: string[]
           color?: string | null
           created_at?: string
@@ -7408,6 +7345,7 @@ export type Database = {
           elevation_m: number | null
           enrichment_status: Json
           field_provenance: Json
+          founded_year: number | null
           historical_names: Json
           is_capital: boolean | null
           is_major_city: boolean | null
@@ -7418,6 +7356,7 @@ export type Database = {
           local_customs: string | null
           local_language: string | null
           major_airport_code: string | null
+          mayor: string | null
           needs_attention: boolean
           notable_landmarks: string[] | null
           official_website: string | null
@@ -7453,6 +7392,7 @@ export type Database = {
           elevation_m?: number | null
           enrichment_status?: Json
           field_provenance?: Json
+          founded_year?: number | null
           historical_names?: Json
           is_capital?: boolean | null
           is_major_city?: boolean | null
@@ -7463,6 +7403,7 @@ export type Database = {
           local_customs?: string | null
           local_language?: string | null
           major_airport_code?: string | null
+          mayor?: string | null
           needs_attention?: boolean
           notable_landmarks?: string[] | null
           official_website?: string | null
@@ -7498,6 +7439,7 @@ export type Database = {
           elevation_m?: number | null
           enrichment_status?: Json
           field_provenance?: Json
+          founded_year?: number | null
           historical_names?: Json
           is_capital?: boolean | null
           is_major_city?: boolean | null
@@ -7508,6 +7450,7 @@ export type Database = {
           local_customs?: string | null
           local_language?: string | null
           major_airport_code?: string | null
+          mayor?: string | null
           needs_attention?: boolean
           notable_landmarks?: string[] | null
           official_website?: string | null
@@ -9285,7 +9228,6 @@ export type Database = {
           star_rating: number | null
           state: string | null
           tags: string[] | null
-          timezone: string | null
           updated_at: string
           updated_by: string | null
           verified: boolean | null
@@ -9347,7 +9289,6 @@ export type Database = {
           star_rating?: number | null
           state?: string | null
           tags?: string[] | null
-          timezone?: string | null
           updated_at?: string
           updated_by?: string | null
           verified?: boolean | null
@@ -9409,7 +9350,6 @@ export type Database = {
           star_rating?: number | null
           state?: string | null
           tags?: string[] | null
-          timezone?: string | null
           updated_at?: string
           updated_by?: string | null
           verified?: boolean | null
@@ -10745,7 +10685,6 @@ export type Database = {
       }
       kink_categories: {
         Row: {
-          updated_at: string
           added_in_version: number
           axis: string
           description: string | null
@@ -10758,7 +10697,6 @@ export type Database = {
           sort_order: number
         }
         Insert: {
-          updated_at?: string
           added_in_version?: number
           axis: string
           description?: string | null
@@ -10771,7 +10709,6 @@ export type Database = {
           sort_order?: number
         }
         Update: {
-          updated_at?: string
           added_in_version?: number
           axis?: string
           description?: string | null
@@ -10944,7 +10881,6 @@ export type Database = {
       }
       kink_items: {
         Row: {
-          updated_at: string
           added_in_version: number
           axis_override: string | null
           category_id: string
@@ -10962,7 +10898,6 @@ export type Database = {
           unified_tag_slug: string | null
         }
         Insert: {
-          updated_at?: string
           added_in_version?: number
           axis_override?: string | null
           category_id: string
@@ -10980,7 +10915,6 @@ export type Database = {
           unified_tag_slug?: string | null
         }
         Update: {
-          updated_at?: string
           added_in_version?: number
           axis_override?: string | null
           category_id?: string
@@ -11963,10 +11897,6 @@ export type Database = {
           merchant_domain: string | null
           merchant_id: string | null
           media_quality_score: number | null
-          overview_eligibility_checked_at: string | null
-          overview_eligible: boolean
-          overview_exclusion_reasons: string[]
-          overview_image_asset_id: string | null
           payload_hash: string | null
           price: number | null
           price_type: string | null
@@ -12053,10 +11983,6 @@ export type Database = {
           merchant_domain?: string | null
           merchant_id?: string | null
           media_quality_score?: number | null
-          overview_eligibility_checked_at?: string | null
-          overview_eligible?: boolean
-          overview_exclusion_reasons?: string[]
-          overview_image_asset_id?: string | null
           payload_hash?: string | null
           price?: number | null
           price_type?: string | null
@@ -12143,10 +12069,6 @@ export type Database = {
           merchant_domain?: string | null
           merchant_id?: string | null
           media_quality_score?: number | null
-          overview_eligibility_checked_at?: string | null
-          overview_eligible?: boolean
-          overview_exclusion_reasons?: string[]
-          overview_image_asset_id?: string | null
           payload_hash?: string | null
           price?: number | null
           price_type?: string | null
@@ -12234,13 +12156,6 @@ export type Database = {
             columns: ["merchant_id"]
             isOneToOne: false
             referencedRelation: "affiliate_partners"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "marketplace_listings_overview_image_asset_id_fkey"
-            columns: ["overview_image_asset_id"]
-            isOneToOne: false
-            referencedRelation: "image_assets"
             referencedColumns: ["id"]
           },
           {
@@ -14858,13 +14773,9 @@ export type Database = {
           tags: string[]
           target_groups: string[]
           trust_score: number | null
-          timezone: string | null
           updated_at: string
           website: string | null
           website_domain: string | null
-          founded_at: string | null
-          dissolved_at: string | null
-          is_defunct: boolean
         }
         Insert: {
           address?: string | null
@@ -14902,13 +14813,9 @@ export type Database = {
           tags?: string[]
           target_groups?: string[]
           trust_score?: number | null
-          timezone?: string | null
           updated_at?: string
           website?: string | null
           website_domain?: string | null
-          founded_at?: string | null
-          dissolved_at?: string | null
-          is_defunct?: boolean
         }
         Update: {
           address?: string | null
@@ -14946,13 +14853,9 @@ export type Database = {
           tags?: string[]
           target_groups?: string[]
           trust_score?: number | null
-          timezone?: string | null
           updated_at?: string
           website?: string | null
           website_domain?: string | null
-          founded_at?: string | null
-          dissolved_at?: string | null
-          is_defunct?: boolean
         }
         Relationships: [
           {
@@ -17552,9 +17455,6 @@ export type Database = {
           click_limit: number | null
           created_at: string
           created_by: string | null
-          domain_id: string | null
-          domain_hostname: string | null
-          is_domain_root: boolean
           end_at: string | null
           id: string
           is_enabled: boolean
@@ -17577,9 +17477,6 @@ export type Database = {
           click_limit?: number | null
           created_at?: string
           created_by?: string | null
-          domain_id?: string | null
-          domain_hostname?: string | null
-          is_domain_root?: boolean
           end_at?: string | null
           id?: string
           is_enabled?: boolean
@@ -17602,9 +17499,6 @@ export type Database = {
           click_limit?: number | null
           created_at?: string
           created_by?: string | null
-          domain_id?: string | null
-          domain_hostname?: string | null
-          is_domain_root?: boolean
           end_at?: string | null
           id?: string
           is_enabled?: boolean
@@ -17622,9 +17516,7 @@ export type Database = {
           updated_at?: string
           utm_defaults?: Json | null
         }
-        Relationships: [
-          { foreignKeyName: "redirects_domain_id_fkey", columns: ["domain_id"], isOneToOne: false, referencedRelation: "redirect_domains", referencedColumns: ["id"] },
-        ]
+        Relationships: []
       }
       regions: {
         Row: {
@@ -20208,7 +20100,6 @@ export type Database = {
       }
       tag_categories: {
         Row: {
-          is_active: boolean
           color: string | null
           created_at: string
           description: string | null
@@ -20221,7 +20112,6 @@ export type Database = {
           updated_at: string
         }
         Insert: {
-          is_active?: boolean
           color?: string | null
           created_at?: string
           description?: string | null
@@ -20234,7 +20124,6 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          is_active?: boolean
           color?: string | null
           created_at?: string
           description?: string | null
@@ -21442,45 +21331,6 @@ export type Database = {
             referencedColumns: ["tag_id"]
           },
         ]
-      }
-      taxonomy_terms: {
-        Row: {
-          metadata: Json
-          id: string
-          taxonomy: string
-          value: string
-          name: string
-          description: string | null
-          parent_id: string | null
-          sort_order: number
-          is_active: boolean
-          updated_at: string
-        }
-        Insert: {
-          metadata?: Json
-          id?: string
-          taxonomy: string
-          value: string
-          name: string
-          description?: string | null
-          parent_id?: string | null
-          sort_order?: number
-          is_active?: boolean
-          updated_at?: string
-        }
-        Update: {
-          metadata?: Json
-          id?: string
-          taxonomy?: string
-          value?: string
-          name?: string
-          description?: string | null
-          parent_id?: string | null
-          sort_order?: number
-          is_active?: boolean
-          updated_at?: string
-        }
-        Relationships: []
       }
       target_groups: {
         Row: {
@@ -25991,7 +25841,6 @@ export type Database = {
           tripadvisor_id: string | null
           tripadvisor_rating: number | null
           tripadvisor_review_count: number | null
-          timezone: string | null
           updated_at: string
           url_checked_at: string | null
           url_status: string | null
@@ -26084,7 +25933,6 @@ export type Database = {
           tripadvisor_id?: string | null
           tripadvisor_rating?: number | null
           tripadvisor_review_count?: number | null
-          timezone?: string | null
           updated_at?: string
           url_checked_at?: string | null
           url_status?: string | null
@@ -26177,7 +26025,6 @@ export type Database = {
           tripadvisor_id?: string | null
           tripadvisor_rating?: number | null
           tripadvisor_review_count?: number | null
-          timezone?: string | null
           updated_at?: string
           url_checked_at?: string | null
           url_status?: string | null
@@ -30680,6 +30527,7 @@ export type Database = {
           elevation_m: number | null
           enrichment_status: Json
           field_provenance: Json
+          founded_year: number | null
           historical_names: Json
           id: string
           image_flagged: boolean
@@ -30698,6 +30546,7 @@ export type Database = {
           local_language: string | null
           longitude: number | null
           major_airport_code: string | null
+          mayor: string | null
           name: string
           name_de: string | null
           name_en: string | null
@@ -30911,6 +30760,7 @@ export type Database = {
               elevation_m: number | null
               enrichment_status: Json
               field_provenance: Json
+              founded_year: number | null
               historical_names: Json
               id: string
               image_flagged: boolean
@@ -30929,6 +30779,7 @@ export type Database = {
               local_language: string | null
               longitude: number | null
               major_airport_code: string | null
+              mayor: string | null
               name: string
               name_de: string | null
               name_en: string | null
@@ -30989,6 +30840,7 @@ export type Database = {
               elevation_m: number | null
               enrichment_status: Json
               field_provenance: Json
+              founded_year: number | null
               historical_names: Json
               id: string
               image_flagged: boolean
@@ -31007,6 +30859,7 @@ export type Database = {
               local_language: string | null
               longitude: number | null
               major_airport_code: string | null
+              mayor: string | null
               name: string
               name_de: string | null
               name_en: string | null
@@ -31067,6 +30920,7 @@ export type Database = {
               elevation_m: number | null
               enrichment_status: Json
               field_provenance: Json
+              founded_year: number | null
               historical_names: Json
               id: string
               image_flagged: boolean
@@ -31085,6 +30939,7 @@ export type Database = {
               local_language: string | null
               longitude: number | null
               major_airport_code: string | null
+              mayor: string | null
               name: string
               name_de: string | null
               name_en: string | null
@@ -31145,6 +31000,7 @@ export type Database = {
               elevation_m: number | null
               enrichment_status: Json
               field_provenance: Json
+              founded_year: number | null
               historical_names: Json
               id: string
               image_flagged: boolean
@@ -31163,6 +31019,7 @@ export type Database = {
               local_language: string | null
               longitude: number | null
               major_airport_code: string | null
+              mayor: string | null
               name: string
               name_de: string | null
               name_en: string | null
@@ -31223,6 +31080,7 @@ export type Database = {
               elevation_m: number | null
               enrichment_status: Json
               field_provenance: Json
+              founded_year: number | null
               historical_names: Json
               id: string
               image_flagged: boolean
@@ -31241,6 +31099,7 @@ export type Database = {
               local_language: string | null
               longitude: number | null
               major_airport_code: string | null
+              mayor: string | null
               name: string
               name_de: string | null
               name_en: string | null
@@ -31303,6 +31162,7 @@ export type Database = {
               elevation_m: number | null
               enrichment_status: Json
               field_provenance: Json
+              founded_year: number | null
               historical_names: Json
               id: string
               image_flagged: boolean
@@ -31321,6 +31181,7 @@ export type Database = {
               local_language: string | null
               longitude: number | null
               major_airport_code: string | null
+              mayor: string | null
               name: string
               name_de: string | null
               name_en: string | null
@@ -31381,6 +31242,7 @@ export type Database = {
               elevation_m: number | null
               enrichment_status: Json
               field_provenance: Json
+              founded_year: number | null
               historical_names: Json
               id: string
               image_flagged: boolean
@@ -31399,6 +31261,7 @@ export type Database = {
               local_language: string | null
               longitude: number | null
               major_airport_code: string | null
+              mayor: string | null
               name: string
               name_de: string | null
               name_en: string | null
@@ -31459,6 +31322,7 @@ export type Database = {
               elevation_m: number | null
               enrichment_status: Json
               field_provenance: Json
+              founded_year: number | null
               historical_names: Json
               id: string
               image_flagged: boolean
@@ -31477,6 +31341,7 @@ export type Database = {
               local_language: string | null
               longitude: number | null
               major_airport_code: string | null
+              mayor: string | null
               name: string
               name_de: string | null
               name_en: string | null
@@ -33894,7 +33759,6 @@ export type Database = {
       get_marketplace_tag_facets: {
         Args: {
           p_department?: string
-          p_in_stock?: boolean
           p_include_adult?: boolean
           p_subcategory_group?: string
         }
@@ -36260,6 +36124,7 @@ export type Database = {
           elevation_m: number | null
           enrichment_status: Json
           field_provenance: Json
+          founded_year: number | null
           historical_names: Json
           id: string
           image_flagged: boolean
@@ -36278,6 +36143,7 @@ export type Database = {
           local_language: string | null
           longitude: number | null
           major_airport_code: string | null
+          mayor: string | null
           name: string
           name_de: string | null
           name_en: string | null

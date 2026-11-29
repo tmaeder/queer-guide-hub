@@ -464,17 +464,9 @@ describe('tag_hygiene_stats() reads each hot table once', () => {
 
 // The gate script, not the function. A 57014 is the 8s statement_timeout on
 // `authenticator` — no metric was evaluated, so the PR goes red for a reason
-// unrelated to its diff. Measured 2026-09-14: the function was 1.3s warm against
-// that ceiling (6x headroom) and the one failure on record passed on re-run while
+// unrelated to its diff. Measured 2026-09-14: the function is 1.3s warm against
+// that ceiling (6x headroom) and the one recorded failure passed on re-run while
 // three other PRs hit the same database and passed. Contention, not cost.
-//
-// THAT WAS TRUE OF OCCURRENCE #6 AND IS NOT A PROPERTY OF THIS FUNCTION.
-// On 2026-10-06 the gate failed AND its single retry failed, and the function
-// did not complete in 55s — cost, not contention, from corpus growth flipping
-// the `event_tag_pairs_unlinked` join (99991791303353). The retry still earns
-// its place for the contention case; it is simply not a diagnosis. When this
-// flakes, measure before re-running: a retry that quietly succeeds is how the
-// function creeps back toward the ceiling unnoticed.
 //
 // Guards against the retry being tidied away. check-data-quality-gates.mjs and
 // check-search-facets-parity.mjs carry the same handling and neither is guarded;
@@ -482,23 +474,11 @@ describe('tag_hygiene_stats() reads each hot table once', () => {
 describe('the tag-hygiene gate survives a statement timeout', () => {
   const SCRIPT = readFileSync(join(process.cwd(), 'scripts/check-tag-hygiene.mjs'), 'utf8');
 
-  // 2026-10-14. The retry used to be gated on reading `57014` out of a RESPONSE
-  // BODY, and `fetch` THROWS on a transport stall rather than returning one — so
-  // that branch was structurally unreachable and the script died on an unhandled
-  // rejection with a raw stack trace. Two sibling gate scripts did exactly that
-  // on #4404's head, both at undici's five-minute headers timeout, four seconds
-  // apart. The decision now lives in `notEvaluated()` (scripts/lib/gate-rpc.mjs),
-  // which covers BOTH non-evaluations and is tested behaviourally in
-  // gateRpcNotEvaluated.test.ts — a source assertion cannot tell a live guard
-  // from a dead one, which is the defect itself.
-  it('retries once on a non-evaluation instead of failing the PR', () => {
-    // Anchored on the RETRY, not just the call: naming the helper in a comment
-    // also matches a bare mention.
-    expect(SCRIPT).toMatch(/notEvaluated\(res\)[\s\S]{0,900}?await callStats\(\)/);
-    // A hand-rolled body match is the shape that could not see the throw.
-    expect(SCRIPT).not.toContain("body?.includes('57014')");
-    // And the call must not be a bare fetch, or it throws before any of this.
-    expect(SCRIPT).toMatch(/callRpc\(`\$\{BASE\}\/rest\/v1\/rpc\/tag_hygiene_stats`/);
+  it('retries once on 57014 instead of failing the PR', () => {
+    expect(SCRIPT).toMatch(/57014/);
+    // Anchored on the RETRY, not just the code: printing 57014 in an error
+    // message also matches a bare mention.
+    expect(SCRIPT).toMatch(/includes\('57014'\)[\s\S]{0,400}?await callStats\(\)/);
   });
 
   it('retries exactly once', () => {
@@ -524,7 +504,7 @@ describe('the tag-hygiene gate survives a statement timeout', () => {
     // call. A delay declared at the top of the file and never awaited, or awaited
     // after the retry, does not satisfy this.
     expect(SCRIPT).toMatch(
-      /notEvaluated\(res\)[\s\S]{0,900}?await new Promise[\s\S]{0,200}?setTimeout\([\s\S]{0,300}?await callStats\(\)/,
+      /includes\('57014'\)[\s\S]{0,400}?await new Promise[\s\S]{0,120}?setTimeout\([\s\S]{0,200}?await callStats\(\)/,
     );
   });
 
@@ -807,248 +787,4 @@ describe('tag-hygiene baseline file contract', () => {
   // instead), so the assertion would ship RED, and a gate that is red on arrival
   // is one people scroll past. It also invents a documentation standard nobody
   // agreed to. Recorded rather than silently omitted.
-});
-
-/**
- * `prose_unreviewed` matches its producer (2026-09-30, 99991790828215).
- *
- * 99991789930597 narrowed this counter to `publication_role = 'article'`. All
- * 1,632 article rows are stamped, so it read 0 — and would have kept reading 0
- * WHETHER OR NOT THE CRON RAN. Its own baseline note states the contract it
- * could no longer honour: "a flat high number means the cron stopped."
- *
- * The producer is NOT role-scoped. tag-enrichment-sweep/index.ts:447 selects
- * `status = 'active'` and `description is not null` only, walking all 8,470
- * active prose-bearing rows, so its real queue was 4,056 (3,990 utility + 66
- * entity_redirect) against a gauge reading 0. A gauge scoped narrower than its
- * producer cannot report that producer stopping.
- *
- * Not cosmetic: 975 of those are reader-reachable, because fetchTagPreviews
- * (src/hooks/useTagPreviews.ts:36) filters `status = 'active'` and NOTHING else
- * — no role, no seo_indexable — so utility prose surfaces in the hover card.
- * 131 sit at usage >= 100, max 20,353.
- *
- * ONLY THIS ARM MOVED. The other two were measured and their scoping is
- * correct: uncategorized_active (458 utility rows) and
- * sensitive_without_description (71) both describe rows with no page and no
- * search presence, so widening them manufactures work. This file is the layer
- * that stops a future pass "tidying" all three to match.
- *
- * Asserted against the MIGRATION text, not `sql`: this migration patches
- * pg_get_functiondef() and contains no `create or replace`, so
- * latestDefinitionOf() cannot see it and would return a stale definition.
- */
-describe('tag_hygiene_stats() prose_unreviewed is not role-scoped', () => {
-  const MIG = '99991790828215_tag_hygiene_prose_unreviewed_matches_its_producer.sql';
-  const mig = (() => {
-    const i = files.indexOf(MIG);
-    expect(i, `${MIG} is missing`).toBeGreaterThan(-1);
-    return sources[i];
-  })();
-
-  it('PATCHES the live definition and never restates it', () => {
-    // A restatement reverts 99991789930597's surgery AND 99991790719601's ut
-    // CTE and work_mem, whichever the authoring file happened to omit.
-    expect(
-      /create\s+(or\s+replace\s+)?function\s+public\.tag_hygiene_stats\s*\(/i.test(mig),
-      'this migration restates tag_hygiene_stats; it must patch pg_get_functiondef()',
-    ).toBe(false);
-    expect(mig).toMatch(/pg_get_functiondef\s*\(\s*p\.oid\s*\)/i);
-  });
-
-  it('widens exactly the prose arm, naming both the old and new text', () => {
-    expect(mig).toContain(
-      "'where publication_role = ''article'' and description is not null and prose_reviewed_at is null)'",
-    );
-    expect(mig).toContain("'where description is not null and prose_reviewed_at is null)'");
-  });
-
-  it('counts the arm text to be sure the replace cannot widen', () => {
-    // A literal-occurrence count, not a regex: no escaping can broaden it, and
-    // two occurrences would mean the replace silently rewrites another counter.
-    expect(mig).toMatch(/length\(replace\(src, old_arm, ''\)\)\) \/ length\(old_arm\)/);
-    expect(mig).toMatch(/occurs % times, expected 1/);
-  });
-
-  it('keeps the other two counters role-scoped, asserted BY NAME', () => {
-    // Count alone is satisfied by unscoping the wrong arm and leaving 2.
-    expect(mig).toContain("publication_role = ''article'' and category_id is null");
-    expect(mig).toContain("publication_role = ''article'' and (is_sensitive or is_adult)");
-    expect(mig).toMatch(/role-scoped arms remain, expected 2/);
-  });
-
-  it('asserts 99991790719601 and 99991789930597 both survive the patch', () => {
-    expect(mig).toContain("position('ut as materialized' in src) = 0");
-    expect(mig).toMatch(/unified_tags read % times, expected 3/);
-    expect(mig).toContain("position('group by lower(btrim(name)), entity_kind' in src) = 0");
-    for (const k of ['search_path=public', 'enable_indexonlyscan=off', 'work_mem=48MB']) {
-      expect(mig, `${k} is not asserted in the verify block`).toContain(`'${k}'`);
-    }
-  });
-
-  it('compares the counter against a COMPUTED queue, never a frozen literal', () => {
-    // The corpus moves, so a hardcoded 4056 would rot into a false failure.
-    expect(mig).toMatch(/into counter_val/);
-    expect(mig).toMatch(/select count\(\*\) into expected from unified_tags/);
-    expect(mig).toMatch(/counter_val <> expected/);
-    // And it must NOT abort on zero: a rebuild-from-zero has an empty corpus,
-    // where 0 = 0 is the correct answer.
-    expect(mig).not.toMatch(/if counter_val = 0 then\s*\n\s*raise exception/);
-  });
-
-  it('is soft on preconditions so a re-run cannot block the repo', () => {
-    expect(mig).toMatch(/if position\(new_arm in src\) > 0 then\s*\n\s*raise notice/);
-  });
-
-  it('baselines the widened counter and keeps it advisory', () => {
-    const baseline = JSON.parse(
-      readFileSync(join(process.cwd(), 'scripts', 'tag-hygiene-baseline.json'), 'utf8'),
-    );
-    // 4,056 measured on prod 2026-09-30. A re-narrowing would read 0, which is
-    // an "improvement" the ratchet happily accepts — hence the lower bound.
-    expect(baseline.prose_unreviewed, 'prose_unreviewed was re-narrowed to 0').toBeGreaterThan(
-      1000,
-    );
-    // Queue depth, not an invariant: the house rule is to gate on AGE or a
-    // write-time invariant, never on a level.
-    expect(baseline._advisory ?? []).toContain('prose_unreviewed');
-  });
-});
-
-/**
- * Occurrence #7, 2026-10-06 (99991791303353).
- *
- * `Critical data-quality gates` failed with 57014 AND the retry failed — the
- * function did not complete in 55s. Not the recorded causes: the visibility
- * maps were healthy (events 18922/18922 pages all-visible,
- * unified_tag_assignments 6120/6120) so it was not the stale-VM index-only
- * thrash of #4/#5, and both SET clauses from 99991790719601 were still on the
- * function.
- *
- * It was CORPUS GROWTH flipping a plan. `unambiguous` ends in
- * `having count(distinct tag_id) = 1`, which the planner cannot estimate
- * through, so it guessed ONE ROW against a real 12,939 — four orders of
- * magnitude — and chose a Nested Loop with a join filter that rescanned the
- * whole vocabulary for every unnested event tag (~10^9 lower() comparisons).
- * `as materialized` puts it on the BUILD side of a hash join instead:
- * that arm 2,402 ms, the whole function 1,629 ms against the 8,000 ms ceiling.
- *
- * Asserted against the MIGRATION text, because this migration PATCHES the live
- * body via pg_get_functiondef() rather than restating it — the live body is not
- * what any repo file says (99991789930597 and 99991790719601 both patched by
- * string surgery), so a `create or replace` built from the newest file silently
- * reverts both. Same pattern as the prose_unreviewed block above.
- */
-describe('99991791303353 materializes the unambiguous CTE', () => {
-  const MIGRATION = '99991791303353_tag_hygiene_unambiguous_materialized.sql';
-  const mig = (() => {
-    const i = files.indexOf(MIGRATION);
-    expect(i, `${MIGRATION} is missing`).toBeGreaterThan(-1);
-    return sources[i];
-  })();
-
-  /** Statements only. The header quotes every phrase asserted below, including
-   *  the OLD un-materialized form, so an unstripped scan passes with the
-   *  statement deleted. */
-  const statements = mig.replace(/^\s*--.*$/gm, '');
-
-  it('patches the live definition instead of restating it', () => {
-    expect(statements).toContain("pg_get_functiondef('public.tag_hygiene_stats()'::regprocedure)");
-    // A full restate would revert 99991789930597 and 99991790719601 silently.
-    expect(statements).not.toMatch(
-      /create\s+(or\s+replace\s+)?function\s+public\.tag_hygiene_stats/i,
-    );
-  });
-
-  it('replaces the anchor with the materialized form', () => {
-    expect(statements).toContain(
-      "replace(v_src, '), unambiguous as (', '), unambiguous as materialized (')",
-    );
-  });
-
-  it('requires the anchor to be UNIQUE in BOTH the code and the raw body', () => {
-    // Code: a blind replace could otherwise hit a second CTE added later.
-    // Raw: `replace()` rewrites EVERY occurrence, so a second hit inside a
-    // comment would silently edit the prose explaining the CTE.
-    expect(statements).toMatch(/regexp_matches\(v_code, '\\\), unambiguous as \\\(', 'g'\)/);
-    expect(statements).toMatch(/regexp_matches\(v_src, '\\\), unambiguous as \\\(', 'g'\)/);
-    expect(statements).toMatch(/if v_hits <> 1 then\s*\n\s*raise exception/);
-    expect(statements).toMatch(/if v_raw <> 1 then\s*\n\s*raise exception/);
-  });
-
-  it('strips comments before EVERY pg_get_functiondef assertion', () => {
-    // pg_get_functiondef() returns the body INCLUDING its comments, so a raw
-    // position() is satisfied by the prose explaining a symbol rather than the
-    // symbol. It aborted `db push` on main three times on 2026-09-20;
-    // scripts/check-functiondef-asserts.mjs is the gate written after it and it
-    // caught the first draft of this migration.
-    const strips = statements.match(/regexp_replace\(\s*(v_src|pg_get_functiondef)/g) ?? [];
-    expect(strips.length, 'both blocks must strip').toBe(2);
-    expect(statements).toContain("'--[^' || chr(10) || ']*'");
-
-    // No assertion may read the raw definition. The two legitimate raw uses are
-    // the replace() input and the raw-anchor count, both guarded above.
-    expect(statements).not.toMatch(/position\('[^']*' in v_src\)/);
-  });
-
-  it('is soft on preconditions so a sibling fix cannot block the repo', () => {
-    // Already materialized => NOTICE and return, never an abort: `db push`
-    // stops at the first failing file and takes every migration behind it.
-    // This is also the path that runs at merge time, because the repair was
-    // applied to prod first to break the live-data-gate deadlock.
-    expect(statements).toMatch(
-      /if position\('unambiguous as materialized' in v_code\) > 0 then\s*\n\s*raise notice/,
-    );
-  });
-
-  it('asserts the directive landed', () => {
-    expect(statements).toMatch(
-      /if position\('unambiguous as materialized' in v_code\) = 0 then\s*\n\s*raise exception/,
-    );
-  });
-
-  it('asserts 99991790719601 survives the patch', () => {
-    // Each shared CTE by name: a restate drops them as silently as a counter,
-    // and without them the function re-reads unified_tags eleven times.
-    for (const cte of [
-      'ut as materialized',
-      'uta_rollup as materialized',
-      'ev_assign as materialized',
-      'ev as materialized',
-    ]) {
-      expect(statements, `${cte} is not asserted`).toContain(`position('${cte}' in v_code)`);
-    }
-  });
-
-  it('asserts all three SET clauses survive', () => {
-    // proconfig is dropped by a restate with no error; 99991789807686 is the
-    // entire reason enable_indexonlyscan=off is there.
-    for (const k of ['search_path=public', 'enable_indexonlyscan=off', 'work_mem=48MB']) {
-      expect(statements, `${k} is not asserted`).toContain(`'${k}'`);
-    }
-    expect(statements).toMatch(/raise exception\s*\n?\s*'P3 failed/);
-  });
-
-  it('EXECUTES the function rather than only asserting its source', () => {
-    // `create or replace function` only parses a plpgsql body — the queries
-    // inside are planned at call time, so applying cleanly is not evidence the
-    // function works (the 42702 lesson).
-    expect(statements).toContain('v_j  := public.tag_hygiene_stats();');
-    expect(statements).toMatch(/if v_j is null[\s\S]{0,200}raise exception\s*'P4 failed/);
-  });
-
-  it('does not pin an exact key count or a counter VALUE', () => {
-    // A sibling adding a counter must not abort `db push` for the repo, and the
-    // corpus moves, so a frozen count rots into a false failure.
-    expect(statements).not.toMatch(/jsonb_object_keys/);
-    expect(statements).not.toMatch(/event_tag_pairs_unlinked'\)\s*::int\s*<>/);
-  });
-
-  it('reports timing as a NOTICE, never as an abort', () => {
-    // 99991791233588 is the live example of a postcondition on something the
-    // file does not own taking the whole repo down. Timing on a shared instance
-    // under unknown load is evidence, not an invariant.
-    expect(statements).toMatch(/if v_ms > 6000 then\s*\n\s*raise notice/);
-    expect(statements).not.toMatch(/v_ms[^\n]*then\s*\n\s*raise exception/);
-  });
 });

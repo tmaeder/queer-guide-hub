@@ -57,7 +57,6 @@ import {
   PAGE_BLEED_MOBILE,
   STICKY_UNDER_HEADER,
 } from '@/components/layout/PageContainer';
-import { useMotionTokens } from '@/lib/motion';
 
 type Venue = Database['public']['Tables']['venues']['Row'];
 
@@ -73,7 +72,6 @@ const VALID_SORTS = new Set([
 const VALID_VIEWS = new Set(['grid', 'map']);
 
 const Venues = () => {
-  const { tweens } = useMotionTokens();
   const { t } = useTranslation();
   const navigate = useLocalizedNavigate();
   const { user } = useAuth();
@@ -446,7 +444,7 @@ const Venues = () => {
         {/* Toolbar */}
         <div
           className={cn(
-            `sticky ${STICKY_UNDER_HEADER} z-20 mb-4 overflow-hidden rounded-container border-b border-border-hairline bg-background py-2`,
+            `sticky ${STICKY_UNDER_HEADER} z-20 py-2 mb-4 border-b border-border-hairline bg-background`,
             PAGE_BLEED_MOBILE,
             'flex flex-wrap items-center justify-between gap-4',
           )}
@@ -536,7 +534,7 @@ const Venues = () => {
               initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.98 }}
-              transition={tweens.fast}
+              transition={{ duration: 0.2 }}
             >
               {error && !loading && <ErrorState message={error} onRetry={() => fetchVenues()} />}
 
@@ -669,7 +667,7 @@ const Venues = () => {
               initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.98 }}
-              transition={tweens.fast}
+              transition={{ duration: 0.2 }}
             >
               <MapShell surface="venues" height={700} filtersOverride={mapFilters} />
               {!loading && filteredTotal === 0 && Object.keys(currentFilters).length > 0 && (

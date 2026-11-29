@@ -38,13 +38,13 @@ const cmdkStyles = {
     padding: '6px 8px',
     fontSize: '0.875rem',
     outline: 'none',
-    borderRadius: 'var(--radius-element)',
+    borderRadius: 'var(--radius-none)',
   },
   separator: {
     marginLeft: -4,
     marginRight: -4,
     height: 1,
-    backgroundColor: 'transparent',
+    backgroundColor: 'hsl(var(--border))',
   },
   shortcut: {
     marginLeft: 'auto',
@@ -55,9 +55,7 @@ const cmdkStyles = {
   inputWrapper: {
     display: 'flex',
     alignItems: 'center',
-    margin: 4,
-    borderRadius: 'var(--radius-element)',
-    background: 'hsl(var(--surface-container))',
+    borderBottom: '1px solid hsl(var(--border))',
     padding: '0 12px',
   },
   inputIcon: {

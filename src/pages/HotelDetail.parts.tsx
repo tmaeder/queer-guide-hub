@@ -1,6 +1,16 @@
 import { ScrollReveal } from '@/components/animation/ScrollReveal';
 import { ParallaxHero } from '@/components/effects/ParallaxHero';
-import { Star, MapPin, Phone, Globe, Mail, DollarSign, ExternalLink, Shield } from 'lucide-react';
+import {
+  Star,
+  MapPin,
+  Phone,
+  Globe,
+  Mail,
+  DollarSign,
+  ExternalLink,
+  Shield,
+  Luggage,
+} from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -31,7 +41,6 @@ export function useHotelVisibleTags(tags: string[] | null | undefined) {
 }
 import { getHotelPhotosToShow } from './hotelPhotosUtil';
 import { AFFILIATE_REL, tagKnownAffiliateUrl } from '@/lib/affiliate/links';
-import { formatPhoneDisplay, formatPhoneHref } from '@/lib/formatPhone';
 import type { Database } from '@/integrations/supabase/types';
 import { getFallbackImage } from '@/utils/fallbackImages';
 import { isValidImageUrl } from '@/lib/images/resolveEntityImage';
@@ -39,7 +48,6 @@ import { buildPlaceChain } from '@/config/breadcrumbs';
 import type { TFunction } from 'i18next';
 import type { ReactNode } from 'react';
 import { GlossaryLinkedText } from '@/components/tags/GlossaryLinkedText';
-import { TripAction } from '@/components/trips/TripAction';
 
 type Hotel = Database['public']['Tables']['hotels']['Row'];
 export type HotelWithRelations = Hotel & {
@@ -91,6 +99,7 @@ interface HeroProps {
   countryName: string;
   tripCount?: number;
   isInTrip?: boolean;
+  onAddToTrip: () => void;
   onContentUpdated?: () => void;
 }
 
@@ -100,6 +109,7 @@ export function HotelHero({
   countryName,
   tripCount,
   isInTrip,
+  onAddToTrip,
   onContentUpdated,
 }: HeroProps) {
   const heroImage = hotel.images && hotel.images.length > 0 ? hotel.images[0] : null;
@@ -147,24 +157,10 @@ export function HotelHero({
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <TripAction
-            intent={{
-              kind: 'add_entity',
-              entity: {
-                type: 'hotel',
-                id: hotel.id,
-                name: hotel.name,
-                latitude: hotel.latitude,
-                longitude: hotel.longitude,
-                city_id: hotel.city_id,
-                country_id: hotel.country_id,
-                address: hotel.address,
-                category: hotel.hotel_type,
-              },
-            }}
-            source="hotel-detail"
-            variant="card"
-          />
+          <Button variant="outline" size="sm" onClick={onAddToTrip}>
+            <Luggage className="w-3.5 h-3.5 mr-1.5" />
+            Add to Trip
+          </Button>
           {isInTrip && (
             <Badge variant="secondary">
               In {tripCount} trip{tripCount !== 1 ? 's' : ''}
@@ -310,12 +306,6 @@ export function HotelOverview({
                     name: hotel.name,
                     type: 'venues',
                     primary: true,
-                    // NO visited state here, and not from oversight.
-                    // `PlaceMarkEntity` is venue|event|village|country|city —
-                    // `user_place_marks` has no 'hotel', so a hotel cannot
-                    // carry a visited mark without widening that CHECK, which
-                    // is a migration and its own decision. Same for
-                    // OrganizationDetail.
                   },
                   ...nearby,
                 ]}
@@ -361,11 +351,11 @@ export function HotelSidebar({
                   <p className="text-sm">{hotel.address}</p>
                 </div>
               )}
-              {formatPhoneHref(hotel.phone) && (
+              {hotel.phone && (
                 <div className="flex items-center gap-2">
                   <Phone className="w-4 h-4 shrink-0" />
-                  <a href={formatPhoneHref(hotel.phone) as string} className="text-sm">
-                    {formatPhoneDisplay(hotel.phone)}
+                  <a href={`tel:${hotel.phone}`} className="text-sm">
+                    {hotel.phone}
                   </a>
                 </div>
               )}

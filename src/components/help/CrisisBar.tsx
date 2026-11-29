@@ -17,11 +17,10 @@
 
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle } from 'lucide-react';
-import { emergencyContactsForCountry } from './helpData';
+import { HideScreen } from '@/components/safety/HideScreen';
 
-export function CrisisBar({ country }: { country: string }) {
+export function CrisisBar() {
   const { t } = useTranslation();
-  const contacts = emergencyContactsForCountry(country);
 
   return (
     <aside
@@ -29,28 +28,28 @@ export function CrisisBar({ country }: { country: string }) {
       // so it cancels the page gutter and re-applies it to its content row. It
       // must stay a descendant of the container — a sibling would break the
       // header-alignment contract in e2e/page-layout.spec.ts.
-      className="-mx-4 overflow-hidden rounded-container border-y border-border-hairline bg-destructive text-destructive-foreground sm:-mx-6 md:-mx-8"
+      className="-mx-4 border-y border-border-hairline bg-destructive text-destructive-foreground sm:-mx-6 md:-mx-8"
     >
-      <div className="mx-auto grid max-w-page gap-2 px-4 py-4 sm:px-6 md:grid-cols-[auto_1fr] md:items-center md:gap-6 md:px-8">
-        <h2 className="flex items-center gap-2 font-sans text-15 font-bold leading-tight tracking-normal">
+      <div className="mx-auto flex max-w-page flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2 sm:px-6 md:px-8">
+        <h2 className="flex items-center gap-2 text-15 font-bold leading-tight">
           <AlertTriangle size={18} aria-hidden className="shrink-0" />
           {t('help.emergency_title', 'In acute danger?')}
         </h2>
-        <p className="flex flex-wrap items-center gap-x-2 text-15 leading-tight md:justify-end">
+        <p className="flex flex-wrap items-center gap-x-2 text-15 leading-tight">
           {t('help.emergency_call', 'Call now:')}{' '}
-          {contacts.map((contact, index) => (
-            <span key={`${contact.number}-${contact.region}`} className="inline-flex gap-1">
-              {index > 0 && <span aria-hidden>·</span>}
-              <a
-                href={`tel:${contact.number}`}
-                className="inline-flex min-h-11 items-center font-bold tabular-nums underline underline-offset-4"
-              >
-                {contact.number}
-              </a>{' '}
-              <span className="self-center">({contact.region})</span>
-            </span>
-          ))}
+          <a href="tel:112" className="font-bold tabular-nums underline underline-offset-4">
+            112
+          </a>{' '}
+          (EU)
+          <span aria-hidden>·</span>
+          <a href="tel:911" className="font-bold tabular-nums underline underline-offset-4">
+            911
+          </a>{' '}
+          (US/CA)
         </p>
+        <div className="ml-auto">
+          <HideScreen />
+        </div>
       </div>
     </aside>
   );

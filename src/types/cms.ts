@@ -16,7 +16,6 @@ export type MediaRole = 'cover' | 'gallery' | 'attachment' | 'avatar' | 'thumbna
 // ── Field Types ────────────────────────────────────────────────────
 
 export type FieldType =
-  | 'redirect_domain'
   | 'text'
   | 'textarea'
   | 'richtext'
@@ -41,20 +40,10 @@ export type FieldType =
   | 'venue_autocomplete'
   | 'profession_autocomplete'
   | 'roles_autocomplete'
-  | 'link_list'
-  | 'organisation_locations'
-  | 'organisation_relationships';
+  | 'link_list';
 
 export type FieldGroup =
-  | 'basic'
-  | 'details'
-  | 'location'
-  | 'media'
-  | 'seo'
-  | 'settings'
-  | 'lgbtq'
-  | 'external'
-  | 'relationships';
+  'basic' | 'details' | 'location' | 'media' | 'seo' | 'settings' | 'lgbtq' | 'external';
 
 export interface SelectOption {
   value: string;
@@ -82,8 +71,6 @@ export interface FieldConfig {
   defaultValue?: unknown;
   /** Read-only (computed or system field) */
   readOnly?: boolean;
-  /** Stable taxonomy identifiers can be assigned once, then only labels change. */
-  immutable?: boolean;
   /** Hidden from editor UI */
   hidden?: boolean;
   /**
@@ -135,11 +122,6 @@ export interface FieldConfig {
     valueColumn: string;
     labelColumn: string;
     orderBy?: string;
-    filters?: Record<string, string>;
-    activeColumn?: string;
-    extraColumns?: string[];
-    /** A structured vocabulary may share one table; strip a stable kind prefix for stored content values. */
-    valuePrefix?: string;
   };
   /** Max length for text fields */
   maxLength?: number;
@@ -285,8 +267,6 @@ export interface MergeCapability {
 }
 
 export interface ContentTypeConfig {
-  /** Omit actor columns on vocabularies without created_by. */
-  writeCreatedBy?: boolean;
   /** Unique ID matching the source table (e.g., 'venues', 'events') */
   id: string;
   /** Database table name */
@@ -314,18 +294,6 @@ export interface ContentTypeConfig {
     /** Maps the editor's form values to the RPC's arguments. */
     args: (saveData: Record<string, unknown>) => Record<string, unknown>;
   };
-  /** Transactional editor IO for identity plus internal location records. */
-  editorRpc?: { load: string; save: string };
-  /** Authenticated transactional IO for types managed by an Edge API. */
-  editorApi?: {
-    prepareSave?: (data: Record<string, unknown>) => Record<string, unknown>;
-    load: (id: string) => Promise<Record<string, unknown>>;
-    save: (
-      id: string | null,
-      data: Record<string, unknown>,
-      expectedUpdatedAt: string | null,
-    ) => Promise<Record<string, unknown>>;
-  };
   /** Primary key column (usually 'id') */
   primaryKey: string;
   /** Column used as title in lists */
@@ -349,21 +317,6 @@ export interface ContentTypeConfig {
    * `'*,countries(name,equality_score),venues(count)'`.
    */
   listSelect?: string;
-  /** Stored text columns searched together; defaults to titleField. */
-  listSearchFields?: string[];
-  listStatus?: (row: Record<string, unknown>) => string | undefined;
-  /**
-   * Embedded resources in `listSelect` to scope to the embedded type's default
-   * list slice (unmerged, unarchived), so a count column agrees with the list
-   * it links to. `type` is the embedded type's config, passed directly rather
-   * than looked up by key — configs cannot import the registry (cycle).
-   */
-  /** Fetch embedded counts only for the loaded page, after pagination. */
-  listCountsAfterPagination?: boolean;
-  listEmbedScopes?: Array<{
-    embed: string;
-    type: Pick<ContentTypeConfig, 'merge' | 'lifecycle'>;
-  }>;
   /** Default values for new items */
   defaults?: Record<string, unknown>;
   /** Custom validator function */

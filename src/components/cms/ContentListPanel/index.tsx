@@ -5,14 +5,13 @@
  */
 
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { Link, Navigate, useParams, useSearchParams } from 'react-router';
+import { useParams, useSearchParams } from 'react-router';
 import { Plus, Search, RefreshCw, X } from 'lucide-react';
-import { contentTypeRouteAliases } from '@/config/contentTypes';
-import { AdminToolsPopover } from '@/components/admin/primitives/AdminToolsPopover';
 import { ContentEntityTabs } from '@/components/admin/ContentEntityTabs';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 
 import { tintOf } from './types';
 import { ContentListTable } from './ContentListTable';
@@ -34,19 +33,13 @@ import { normalizeSpec, specEquals } from './viewSpec';
 import { toListItem } from './types';
 import { useContentListController } from './useContentListController';
 import { ExportExcelButton } from '@/components/admin/ExportExcelButton';
-import { exportToExcel, generateFilename } from '@/utils/excelExport';
 import { exportContentType } from './exportContentList';
-import { OPERATOR_LABELS } from './filterOps';
-import { FILTER_LABEL_SUFFIX } from '@/lib/cmsFilterHref';
-import type { Filter } from './viewSpec';
-import type { WorkspaceListOptions } from './workspaceTypes';
-import type { FieldConfig } from '@/types/cms';
 
 const BulkActionsBar = lazy(() =>
   import('../BulkActionsBar').then((m) => ({ default: m.BulkActionsBar })),
 );
 
-interface ContentListPanelProps extends WorkspaceListOptions {
+interface ContentListPanelProps {
   /**
    * Suppress this panel's own archetype header.
    *
@@ -59,33 +52,8 @@ interface ContentListPanelProps extends WorkspaceListOptions {
   hideHeader?: boolean;
 
   contentTypeId?: string;
-  legacyLocationIds?: boolean;
   onEdit?: (contentType: string, itemId: string) => void;
   onCreate?: (contentType: string) => void;
-}
-
-function filterValueLabel(value: unknown): string {
-  if (value === undefined || value === null || value === '') return '';
-  if (Array.isArray(value)) return value.map(String).join(', ');
-  if (typeof value === 'object') {
-    return Object.values(value as Record<string, unknown>)
-      .filter((part) => part !== undefined && part !== null && part !== '')
-      .map(String)
-      .join(' – ');
-  }
-  if (typeof value === 'boolean') return value ? 'yes' : 'no';
-  return String(value);
-}
-
-/** Query params that are not field filters. */
-const RESERVED_PARAMS = new Set(['view', 'edit', 'tab', 'location', 'section']);
-
-function activeFilterLabel(filter: Filter, fields: FieldConfig[]): string {
-  const field = fields.find((candidate) => candidate.name === filter.field);
-  const value = filter.label || filterValueLabel(filter.value);
-  return [field?.label ?? filter.field, OPERATOR_LABELS[filter.op], value]
-    .filter(Boolean)
-    .join(' ');
 }
 
 /**
@@ -99,36 +67,14 @@ function activeFilterLabel(filter: Filter, fields: FieldConfig[]): string {
  */
 export function ContentListPanel(props: ContentListPanelProps) {
   const { type } = useParams();
-  const typeId = props.configOverride?.id ?? props.contentTypeId ?? type;
-  const [params] = useSearchParams();
-  if (typeId === 'venues' && !props.contentTypeId) {
-    const next = new URLSearchParams(params);
-    if (next.has('edit')) next.set('location', next.get('edit')!);
-    next.delete('edit');
-    next.delete('view');
-    return (
-      <Navigate
-        replace
-        to={`/admin/content/${contentTypeRouteAliases.venues}${next.size ? `?${next}` : ''}`}
-      />
-    );
-  }
-  if (typeId === 'venues')
-    return (
-      <ContentListPanelBody
-        key="organizations"
-        {...props}
-        contentTypeId="organizations"
-        legacyLocationIds
-      />
-    );
+  const typeId = props.contentTypeId ?? type;
   return <ContentListPanelBody key={typeId ?? '__all__'} {...props} contentTypeId={typeId} />;
 }
 
 function ContentListPanelBody(props: ContentListPanelProps) {
   const c = useContentListController(props);
   const { type } = useParams();
-  const v = useContentViews(props.configOverride?.id ?? props.contentTypeId);
+  const v = useContentViews(props.contentTypeId);
   const [activeViewId, setActiveViewId] = useState<string | null>(null);
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -146,7 +92,7 @@ function ContentListPanelBody(props: ContentListPanelProps) {
     search: c.debouncedSearch,
     archivedView: c.archivedView,
     mergedView: c.mergedView,
-    enabled: !props.operational && c.view === 'board',
+    enabled: c.view === 'board',
   });
 
   const selectView = (view: SavedView) => {
@@ -169,7 +115,7 @@ function ContentListPanelBody(props: ContentListPanelProps) {
   // A stale or foreign id falls through silently rather than erroring.
   const resolvedRef = useRef<string | null>(null);
   useEffect(() => {
-    const scope = props.configOverride?.id ?? props.contentTypeId ?? '';
+    const scope = props.contentTypeId ?? '';
     if (v.loading || resolvedRef.current === scope) return;
     resolvedRef.current = scope;
     const wanted = searchParams.get('view');
@@ -181,41 +127,6 @@ function ContentListPanelBody(props: ContentListPanelProps) {
     // the server, and the ref above makes this strictly one-shot per type.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (target) selectView(target);
-    // Deep link: any query param naming a field of this type becomes an `eq`
-    // filter (e.g. `?city_id=<uuid>` from the Cities list's venue count — see
-    // `cmsFilteredListPath`). Applied AFTER the view so a default view cannot
-    // overwrite it, and REPLACING the filters restored from sessionStorage:
-    // the link's intent is "exactly these rows". `normalizeSpec` drops unknown
-    // fields and disallowed operators, so a stray param is ignored rather than
-    // queried. The params are stripped so refresh/back does not re-apply them.
-    if (c.config) {
-      const urlFilters: Filter[] = [];
-      const consumed: string[] = [];
-      searchParams.forEach((value, key) => {
-        if (RESERVED_PARAMS.has(key) || key.endsWith(FILTER_LABEL_SUFFIX) || !value) return;
-        const label = searchParams.get(`${key}${FILTER_LABEL_SUFFIX}`) || undefined;
-        const field = c.config?.fields.find((f) => f.name === key);
-        urlFilters.push({
-          id: `url-${key}`,
-          field: key,
-          op: field?.type === 'multiselect' ? 'has_all' : field?.type === 'select' ? 'in' : 'eq',
-          value: field?.type === 'multiselect' || field?.type === 'select' ? [value] : value,
-          label,
-        });
-        consumed.push(key, `${key}${FILTER_LABEL_SUFFIX}`);
-      });
-      const valid = normalizeSpec({ filters: urlFilters }, c.config).filters;
-      if (valid.length) c.setFilters(valid);
-      if (consumed.length) {
-        setSearchParams(
-          (p) => {
-            consumed.forEach((k) => p.delete(k));
-            return p;
-          },
-          { replace: true },
-        );
-      }
-    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [v.loading, v.views, props.contentTypeId]);
 
@@ -230,18 +141,16 @@ function ContentListPanelBody(props: ContentListPanelProps) {
   // Guarded on a resolved type: on the "All content" list there is no type to
   // open the editor against, and a bare id would be meaningless.
   const editHandledRef = useRef(false);
-  const editTypeId = props.configOverride?.id ?? props.contentTypeId ?? type;
+  const editTypeId = props.contentTypeId ?? type;
   useEffect(() => {
     if (editHandledRef.current) return;
-    const locationId = searchParams.get('location');
-    const id = locationId ?? searchParams.get('edit');
+    const id = searchParams.get('edit');
     if (!id || !editTypeId) return;
     editHandledRef.current = true;
-    c.onEdit(locationId || props.legacyLocationIds ? 'venues' : editTypeId, id);
+    c.onEdit(editTypeId, id);
     setSearchParams(
       (p) => {
         p.delete('edit');
-        p.delete('location');
         return p;
       },
       { replace: true },
@@ -255,31 +164,9 @@ function ContentListPanelBody(props: ContentListPanelProps) {
   // "no config" as null, so normalize once here rather than at each call site.
   const config = c.config ?? null;
 
-  const viewBar = c.contentTypeId ? (
-    <ViewBar
-      compact={v.views.length === 0}
-      views={v.views}
-      activeId={activeViewId}
-      dirty={dirty}
-      onSelect={selectView}
-      onCreate={async (name) => {
-        const created = await v.createView(name, c.spec);
-        if (created) setActiveViewId(created.id);
-      }}
-      onRename={(id, name) => void v.updateView(id, { name })}
-      onDelete={async (id) => {
-        await v.deleteView(id);
-        if (id === activeViewId) setActiveViewId(null);
-      }}
-      onSetDefault={(id) => void v.setDefaultView(id)}
-      onSave={() => activeViewId && void v.updateView(activeViewId, { spec: c.spec })}
-      onReset={() => activeView && c.applySpec(normalizeSpec(activeView.spec, c.config ?? null))}
-    />
-  ) : null;
-
   return (
     <div>
-      {!props.workspace && <ContentEntityTabs type={type ?? props.contentTypeId} />}
+      <ContentEntityTabs type={type ?? props.contentTypeId} />
       {/* Archetype A — the fixed header grammar. This route family is 24 of the
         40 admin routes, so it is the one the eight-frame claim actually rests
         on.
@@ -294,57 +181,6 @@ function ContentListPanelBody(props: ContentListPanelProps) {
         wired through useContentList; restructuring that in the same change as
         the header would put a behavioural rewrite inside a layout diff. The
         count rides with the title. */}
-      {props.workspace && config && (
-        <div className="mb-4 flex flex-col items-stretch justify-between gap-4 sm:flex-row sm:items-center">
-          <p className="text-sm text-muted-foreground tabular-nums">
-            {c.loading
-              ? 'Loading records…'
-              : `${c.totalCount.toLocaleString()} ${(c.totalCount === 1 ? config.label.singular : config.label.plural).toLowerCase()}`}
-          </p>
-          <div className="flex items-center justify-end gap-2">
-            <AdminToolsPopover label="List tools">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  props.source?.refresh();
-                  void c.loadItems();
-                }}
-              >
-                Refresh records
-              </Button>
-              {config.admin?.duplicatesRoute && (
-                <Button variant="ghost" size="sm" asChild>
-                  <Link to={config.admin.duplicatesRoute}>Review duplicates</Link>
-                </Button>
-              )}
-              {props.tools}
-              {config.toolbarActions?.()}
-            </AdminToolsPopover>
-            <Button size="sm" onClick={() => c.onCreate(config.id)}>
-              <Plus size={16} className="mr-1.5" />
-              Add {config.label.singular}
-            </Button>
-          </div>
-        </div>
-      )}
-      {c.loadError && (
-        <div
-          role="alert"
-          className="mb-4 flex items-center justify-between gap-4 bg-muted p-4 rounded-element"
-        >
-          <p>Could not load records. {c.loadError}</p>
-          <Button
-            variant="outline"
-            onClick={() => {
-              props.source?.refresh();
-              void c.loadItems();
-            }}
-          >
-            Retry
-          </Button>
-        </div>
-      )}
       {!props.hideHeader && (
         <AdminArchetypeHeader
           title={
@@ -375,27 +211,29 @@ function ContentListPanelBody(props: ContentListPanelProps) {
           }
           actions={
             <>
-              <AdminToolsPopover label="Content tools">
-                <Button
-                  // A Tooltip is NOT an accessible name: its content lives in
-                  // a portal and is never referenced by the trigger, so an
-                  // icon-only button reads as unlabelled (axe button-name).
-                  aria-label="Refresh"
-                  variant="ghost"
-                  size="sm"
-                  className="min-h-10 justify-start gap-2"
-                  onClick={() => c.loadItems()}
-                >
-                  <RefreshCw size={16} aria-hidden="true" /> Refresh records
-                </Button>
-
-                {c.config?.toolbarActions?.()}
-                {c.config && c.allListColumns.length > 0 && (
-                  <ExportExcelButton
-                    onExport={() => exportContentType(c.config!, c.allListColumns)}
-                  />
-                )}
-              </AdminToolsPopover>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    // A Tooltip is NOT an accessible name: its content lives in
+                    // a portal and is never referenced by the trigger, so an
+                    // icon-only button reads as unlabelled (axe button-name).
+                    aria-label="Refresh"
+                    variant="ghost"
+                    size="sm"
+                    className="h-7 w-7 p-0"
+                    onClick={() => c.loadItems()}
+                  >
+                    <RefreshCw size={16} />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>Refresh</TooltipContent>
+              </Tooltip>
+              {c.config?.toolbarActions?.()}
+              {c.config && c.allListColumns.length > 0 && (
+                <ExportExcelButton
+                  onExport={() => exportContentType(c.config!, c.allListColumns)}
+                />
+              )}
               {c.config && (
                 <Button size="sm" onClick={() => c.onCreate(c.config!.id)}>
                   <Plus size={16} className="mr-1" />
@@ -407,147 +245,105 @@ function ContentListPanelBody(props: ContentListPanelProps) {
         />
       )}
 
-      {((config?.lifecycle?.archive && c.archivedView && c.archivedView !== 'live') ||
-        (config?.merge && c.mergedView && c.mergedView !== 'unmerged')) && (
-        <p role="status" className="mb-2 text-xs text-muted-foreground">
-          Showing{' '}
-          {c.archivedView === 'archived'
-            ? (config?.lifecycle?.archive?.label?.toLowerCase() ?? 'archived')
-            : c.archivedView === 'all'
-              ? 'live and archived'
-              : 'live'}{' '}
-          records
-          {config?.merge && c.mergedView === 'merged'
-            ? ' · merged only'
-            : config?.merge && c.mergedView === 'all'
-              ? ' · including merged'
-              : ''}
-          . Change record visibility in view settings.
-        </p>
+      {c.contentTypeId && (
+        <ViewBar
+          views={v.views}
+          activeId={activeViewId}
+          dirty={dirty}
+          onSelect={selectView}
+          onCreate={async (name) => {
+            const created = await v.createView(name, c.spec);
+            if (created) setActiveViewId(created.id);
+          }}
+          onRename={(id, name) => void v.updateView(id, { name })}
+          onDelete={async (id) => {
+            await v.deleteView(id);
+            if (id === activeViewId) setActiveViewId(null);
+          }}
+          onSetDefault={(id) => void v.setDefaultView(id)}
+          onSave={() => activeViewId && void v.updateView(activeViewId, { spec: c.spec })}
+          onReset={() =>
+            activeView && c.applySpec(normalizeSpec(activeView.spec, c.config ?? null))
+          }
+        />
       )}
 
-      <section
-        aria-label="Content workspace controls"
-        className="mb-4 rounded-container bg-card p-2 shadow-soft"
-      >
-        {v.views.length > 0 && viewBar}
-
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative min-w-0 basis-full flex-1 lg:basis-64">
-            <Search
-              size={16}
-              aria-hidden="true"
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground"
-            />
-            <Input
-              placeholder={
-                c.config
-                  ? `Search ${c.config.label.plural.toLowerCase()}...`
-                  : 'Search all content...'
-              }
-              aria-label={
-                c.config ? `Search ${c.config.label.plural.toLowerCase()}` : 'Search all content'
-              }
-              value={c.search}
-              onChange={(e) => c.setSearch(e.target.value)}
-              className="h-10 bg-background pl-10 pr-10"
-            />
-            {c.search && (
-              <Button
-                aria-label="Clear search"
-                variant="ghost"
-                size="sm"
-                className="absolute right-2 top-1/2 h-8 w-8 -translate-y-1/2 p-0"
-                onClick={() => c.setSearch('')}
-              >
-                <X size={14} />
-              </Button>
-            )}
-          </div>
-
-          {c.contentTypeId && config && (
-            <div className="flex flex-wrap items-center gap-2 lg:ml-auto">
-              <FilterBuilder
-                fields={config.fields}
-                filters={c.filters}
-                optionsFor={(f) => c.dynamicOptions[f.name] ?? f.options ?? []}
-                onChange={c.setFilters}
-              />
-
-              <SortBuilder fields={config.fields} sorts={c.sorts} onChange={c.setSorts} />
-
-              {v.views.length === 0 && viewBar}
-
-              <ViewSettings
-                tableOnly={props.operational}
-                config={config}
-                view={c.view}
-                columns={c.columns}
-                groupBy={c.groupBy}
-                dateField={c.dateField}
-                onViewChange={c.setView}
-                onColumnsChange={c.setColumns}
-                onGroupByChange={c.setGroupBy}
-                onDateFieldChange={c.setDateField}
-                lifecycleControls={
-                  <div className="flex flex-wrap gap-2">
-                    <ArchivedViewToggle
-                      lifecycle={config.lifecycle}
-                      value={c.archivedView}
-                      onChange={c.setArchivedView}
-                    />
-
-                    <MergedViewToggle
-                      merge={config.merge}
-                      value={c.mergedView}
-                      onChange={c.setMergedView}
-                    />
-                  </div>
-                }
-              />
-            </div>
-          )}
-
-          {c.selected.size > 0 && (
-            <p
-              role="status"
-              className="whitespace-nowrap rounded-badge bg-foreground px-2 py-1 text-xs font-bold tabular-nums text-background"
+      <div className="flex items-center gap-4 mb-4">
+        <div className="relative w-full sm:w-[320px]">
+          <Search
+            size={16}
+            className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground"
+          />
+          <Input
+            placeholder={
+              c.config
+                ? `Search ${c.config.label.plural.toLowerCase()}...`
+                : 'Search all content...'
+            }
+            value={c.search}
+            onChange={(e) => c.setSearch(e.target.value)}
+            className="pl-8 pr-8 h-9"
+          />
+          {c.search && (
+            <Button
+              aria-label="Clear search"
+              variant="ghost"
+              size="sm"
+              className="absolute right-1 top-1/2 -translate-y-1/2 h-6 w-6 p-0"
+              onClick={() => c.setSearch('')}
             >
-              {c.selected.size} selected
-            </p>
+              <X size={14} />
+            </Button>
           )}
         </div>
+        {c.selected.size > 0 && (
+          <p className="text-sm text-muted-foreground whitespace-nowrap">
+            {c.selected.size} selected
+          </p>
+        )}
+        {c.contentTypeId && config && (
+          <FilterBuilder
+            fields={config.fields}
+            filters={c.filters}
+            optionsFor={(f) => c.dynamicOptions[f.name] ?? f.options ?? []}
+            onChange={c.setFilters}
+          />
+        )}
 
-        {c.contentTypeId && config && c.filters.length > 0 && (
-          <div className="mt-2 flex flex-wrap items-center gap-2 border-t border-border-hairline pt-2">
-            <span className="px-2 text-2xs font-bold uppercase tracking-wide text-muted-foreground">
-              Applied
-            </span>
-            {c.filters.map((filter) => (
-              <Button
-                key={filter.id}
-                variant="soft"
-                size="sm"
-                className="h-8 max-w-full justify-start px-2 font-medium"
-                aria-label={`Remove filter: ${activeFilterLabel(filter, config.fields)}`}
-                onClick={() =>
-                  c.setFilters(c.filters.filter((candidate) => candidate.id !== filter.id))
-                }
-              >
-                <span className="truncate">{activeFilterLabel(filter, config.fields)}</span>
-                <X size={14} aria-hidden="true" />
-              </Button>
-            ))}
-            {c.filters.length > 1 && (
-              <Button variant="ghost" size="sm" className="h-8" onClick={() => c.setFilters([])}>
-                Clear all
-              </Button>
-            )}
+        {c.contentTypeId && config && (
+          <SortBuilder fields={config.fields} sorts={c.sorts} onChange={c.setSorts} />
+        )}
+
+        {c.contentTypeId && config && (
+          <ArchivedViewToggle
+            lifecycle={config.lifecycle}
+            value={c.archivedView}
+            onChange={c.setArchivedView}
+          />
+        )}
+
+        {c.contentTypeId && config && (
+          <MergedViewToggle merge={config.merge} value={c.mergedView} onChange={c.setMergedView} />
+        )}
+
+        {c.contentTypeId && config && (
+          <div className="ml-auto">
+            <ViewSettings
+              config={config}
+              view={c.view}
+              columns={c.columns}
+              groupBy={c.groupBy}
+              dateField={c.dateField}
+              onViewChange={c.setView}
+              onColumnsChange={c.setColumns}
+              onGroupByChange={c.setGroupBy}
+              onDateFieldChange={c.setDateField}
+            />
           </div>
         )}
-      </section>
+      </div>
 
-      {!props.operational && c.view === 'gallery' ? (
+      {c.view === 'gallery' ? (
         <ContentListGallery
           items={c.items}
           loading={c.loading}
@@ -556,21 +352,21 @@ function ContentListPanelBody(props: ContentListPanelProps) {
           toggleSelect={c.toggleSelect}
           onEdit={c.onEdit}
         />
-      ) : !props.operational && c.view === 'timeline' ? (
+      ) : c.view === 'timeline' ? (
         <ContentListTimeline
           items={c.items}
           loading={c.loading}
           dateField={c.dateField}
           onEdit={c.onEdit}
         />
-      ) : !props.operational && c.view === 'calendar' ? (
+      ) : c.view === 'calendar' ? (
         <ContentListCalendar
           items={c.items}
           loading={c.loading}
           dateField={c.dateField}
           onEdit={c.onEdit}
         />
-      ) : !props.operational && c.view === 'board' ? (
+      ) : c.view === 'board' ? (
         <ContentListBoard
           items={c.items}
           loading={c.loading || grouped.loading}
@@ -614,56 +410,13 @@ function ContentListPanelBody(props: ContentListPanelProps) {
           onEdit={c.onEdit}
           onCreate={c.onCreate}
           onRefresh={c.loadItems}
-          workspace={props.workspace}
-          operational={props.operational}
-          onEditRow={props.onEditRow}
-          rowActions={props.rowActions}
         />
       )}
 
-      {props.operational && c.selected.size > 0 && config && (
-        <div className="mt-4 flex items-center justify-between gap-4 rounded-element bg-muted p-4">
-          <p className="text-sm tabular-nums">{c.selected.size} selected</p>
-          {props.selectionTools?.(
-            c.items
-              .filter((item) => c.selected.has(`${item.contentType}-${item.id}`))
-              .map((item) => item.raw ?? {}),
-            () => void c.loadItems(),
-          )}
-          <ExportExcelButton
-            onExport={() =>
-              exportToExcel(
-                c.items
-                  .filter((item) => c.selected.has(`${item.contentType}-${item.id}`))
-                  .map((item) => item.raw ?? {}),
-                [
-                  {
-                    header: config.label.singular,
-                    accessor: (row: Record<string, unknown>) =>
-                      String(row[config.titleField] ?? ''),
-                  },
-                  ...c.extraColumns.map((field) => ({
-                    header: field.label,
-                    accessor: (row: Record<string, unknown>) => {
-                      const value = row[field.name];
-                      return value == null
-                        ? ''
-                        : typeof value === 'object'
-                          ? JSON.stringify(value)
-                          : String(value);
-                    },
-                  })),
-                ],
-                generateFilename(config.id),
-              )
-            }
-          />
-        </div>
-      )}
       {/* Every non-table view needs this too — they shipped able to show only
           the first page, which is meaningless on a 40k-row type. The table
           renders its own inside the bordered container. */}
-      {!props.operational && c.contentTypeId && c.view !== 'table' && (
+      {c.contentTypeId && c.view !== 'table' && (
         <ListPagination
           page={c.page}
           rowsPerPage={c.rowsPerPage}
@@ -674,7 +427,7 @@ function ContentListPanelBody(props: ContentListPanelProps) {
         />
       )}
 
-      {!props.operational && c.selected.size > 0 && c.config && (
+      {c.selected.size > 0 && c.config && (
         <Suspense fallback={null}>
           <BulkActionsBar
             bulkEditFields={c.config.bulkEditFields}

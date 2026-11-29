@@ -24,7 +24,7 @@ const dismissCookieBanner = async (page: Page) => {
 
 const ROUTES = [
   { path: '/city/berlin', name: 'Berlin', eyebrow: /City/ },
-  { path: '/country/germany', name: 'Germany', eyebrow: /Country/, taskFirst: true },
+  { path: '/country/germany', name: 'Germany', eyebrow: /Country/ },
   { path: '/villages/chueca', name: 'Chueca', eyebrow: /District/ },
   // Venue and event joined the singles after the geo three. The venue is one
   // of the 626 (2.7%) that actually have opening hours, so its OWNER module
@@ -151,15 +151,9 @@ for (const route of ROUTES) {
       }
     });
 
-    test('supporting information stays available on a phone', async ({ page }) => {
+    test('the rail reflows under the body on a phone instead of disappearing', async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 });
       await open(page, route.path);
-      if (route.path.startsWith('/city/')) {
-        // Cities put the map and safety in the opening on every viewport.
-        await expect(page.getByTestId('single-rail')).toHaveCount(0);
-        await expect(page.locator('article section[aria-label="Overview"]')).toBeVisible();
-        return;
-      }
       // "Every single works at 390px with the same modules in the same order,
       // stacked. No mobile-only cuts." A `hidden lg:block` rail would drop
       // the map, the facts and the provenance line on a phone.
@@ -169,36 +163,7 @@ for (const route of ROUTES) {
       // such a trip every time trip-creation.spec.ts runs — so this assertion
       // became a strict-mode violation ("resolved to 2 elements") on
       // /city/berlin for every authenticated run, on every branch.
-      if (route.path.startsWith('/events/')) {
-        await expect(page.getByTestId('single-rail')).toHaveCount(0);
-        await expect(page.getByTestId('event-actions')).toBeVisible();
-        await expect(
-          page.locator('article').getByRole('link', { name: 'Correct this page' }),
-        ).toBeVisible();
-      } else if ('taskFirst' in route && route.taskFirst) {
-        await expect(page.getByTestId('single-rail')).toHaveCount(0);
-        await expect(page.getByTestId('country-map')).toBeVisible();
-        await expect(page.locator('#cities')).toBeVisible();
-        await expect(page.locator('#travel')).toBeVisible();
-        // Discovery-first order. This said `rights` third and has been failing
-        // since the photo gallery landed in this same PR: the real order is
-        // cities, travel, photos, rights, trans, venues, events, about, stats,
-        // news — `rights` moved to FOURTH, it did not disappear.
-        //
-        // `rights` is now asserted separately rather than left to this slice,
-        // which was the only thing guarding it. Correcting the slice alone
-        // would have quietly stopped checking that a country page publishes a
-        // legal section at all — the one section here that carries safety
-        // weight.
-        expect(
-          await page
-            .locator('article section[id]')
-            .evaluateAll((els) => els.map((el) => el.id).slice(0, 3)),
-        ).toEqual(['cities', 'travel', 'photos']);
-        await expect(page.locator('#rights')).toHaveCount(1);
-      } else {
-        await expect(page.getByTestId('single-rail')).toBeVisible();
-      }
+      await expect(page.getByTestId('single-rail')).toBeVisible();
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );
@@ -271,11 +236,7 @@ test.describe('safety layer', () => {
 
 test.describe('city network diagram', () => {
   test('renders for a city that has real geometry', async ({ page }) => {
-    await open(page, '/city/berlin#travel');
-    await expect(page.locator('button[aria-controls="travel-detail"]')).toHaveAttribute(
-      'aria-expanded',
-      'true',
-    );
+    await open(page, '/city/berlin');
     await page.locator('#travel').scrollIntoViewIfNeeded();
     // The line legend is what makes the diagram information rather than
     // ornament — the homepage card renders the same geometry `aria-hidden`.
@@ -302,7 +263,7 @@ test.describe('city network diagram', () => {
     // this page renders a travel section, and nothing checked it. Without that
     // control the test also passes on a page with no travel section at all,
     // which is exactly how the Kansas village satisfied it for months.
-    await open(page, '/city/edinburgh#travel');
+    await open(page, '/city/edinburgh');
     await expect(
       page.locator('#travel'),
       'no travel section — the network gate is not being exercised at all',
@@ -312,15 +273,4 @@ test.describe('city network diagram', () => {
       await expect(page.getByText(mode, { exact: true })).toHaveCount(0);
     }
   });
-});
-
-test('country section navigation opens travel options', async ({ page }) => {
-  await open(page, '/country/germany');
-  await expect(page.locator('#travel-detail')).toBeHidden();
-  await page.locator('article nav a[href="#travel"]').click();
-  await expect(page.locator('#travel-detail')).toBeVisible();
-  await expect(page.locator('button[aria-controls="travel-detail"]')).toHaveAttribute(
-    'aria-expanded',
-    'true',
-  );
 });

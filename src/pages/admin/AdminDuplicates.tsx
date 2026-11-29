@@ -37,6 +37,7 @@ import { AdminArchetypeHeader } from '@/components/admin/frames/AdminArchetypeHe
  * Taxonomies: unified_tags uses its own propose/approve cockpit (TagMergeReviewQueue).
  */
 
+type Family = 'content' | 'taxonomy';
 type DupView = 'exact' | 'fuzzy';
 
 const clusterKey = (c: Cluster) => `${c.normalized_title}|${c.city ?? ''}`;
@@ -84,16 +85,11 @@ function suggestKeep(members: ClusterMember[], meta: Map<string, VenueMeta>): st
 }
 
 export default function AdminDuplicates() {
+  const [family, setFamily] = useState<Family>('content');
   const types = useDedupTypes();
   // Deep links: ?type=<registry key or merge type>&view=exact|fuzzy
   // (?view=suggested is legacy — the nightly-sweep queue moved to the inbox).
-  const [searchParams, setSearchParams] = useSearchParams();
-  const family = searchParams.get('family') === 'taxonomy' ? 'taxonomy' : 'content';
-  const setFamily = (nextFamily: 'content' | 'taxonomy') => {
-    const next = new URLSearchParams(searchParams);
-    next.set('family', nextFamily);
-    setSearchParams(next);
-  };
+  const [searchParams] = useSearchParams();
   const paramType = searchParams.get('type');
   const paramView = searchParams.get('view');
   const initialKey = types.find((t) => t.key === paramType || t.cfg.searchType === paramType)?.key;
@@ -333,16 +329,6 @@ function ContentDuplicates({
                           <span className="font-medium">{m.title}</span>
                           {isKeep && <Badge variant="default">canonical</Badge>}
                           <code className="text-muted-foreground text-13">{m.slug}</code>
-                          {/* Same-name cities in different states looked identical
-                              here, and 17 of them were merged on 2026-10-10. */}
-                          {(m.region || m.country) && (
-                            <span className="text-muted-foreground text-13">
-                              {[m.region, m.country].filter(Boolean).join(', ')}
-                            </span>
-                          )}
-                          {m.has_coords === false && (
-                            <Badge variant="outline">no coordinates</Badge>
-                          )}
                           {typeof vm?.quality_score === 'number' && (
                             <Badge variant="outline">q {Math.round(vm.quality_score)}</Badge>
                           )}
