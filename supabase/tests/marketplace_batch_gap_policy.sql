@@ -33,15 +33,27 @@ BEGIN
  INSERT INTO ingestion_staging(id,target_table,disposition,ai_validation_status,review_status,dedup_status,dedup_match_id,
  pipeline_run_id,source_name,source_entity_id,classification_result,normalized_data)
  VALUES
- (gen_random_uuid(),'marketplace_listings','pending','approved','approved','duplicate',existing_id,run_id,'test','existing','{}',
+ (gen_random_uuid(),'marketplace_listings','pending','approved','approved','duplicate',existing_id,run_id,'test','existing','{"lgbti_relevant":true}',
  '{"name":"Existing","description":"Incoming description","images":["https://incoming.example/image.png"],"contacts":{"website":"https://incoming.example/","email":"contact@example.org"}}'),
- (gen_random_uuid(),'marketplace_listings','pending','approved','approved','merge_candidate',gap_id,run_id,'test','gap','{}',
+ (gen_random_uuid(),'marketplace_listings','pending','approved','approved','merge_candidate',gap_id,run_id,'test','gap','{"lgbti_relevant":true}',
  '{"name":"Missing","description":"Filled description","images":["https://incoming.example/image.png"],"contacts":{"website":"https://incoming.example/"}}'),
- (gen_random_uuid(),'marketplace_listings','pending','approved','approved','duplicate',invalid_id,run_id,'test','invalid','{}',
+ (gen_random_uuid(),'marketplace_listings','pending','approved','approved','duplicate',invalid_id,run_id,'test','invalid','{"lgbti_relevant":true}',
  '{"name":"Invalid","images":["javascript:bad"],"contacts":{"website":"javascript:bad"}}'),
- (gen_random_uuid(),'marketplace_listings','pending','approved','pending_review','duplicate',existing_id,run_id,'test','review','{}','{"name":"Blocked"}'),
+ (gen_random_uuid(),'marketplace_listings','pending','approved','pending_review','duplicate',existing_id,run_id,'test','review','{"lgbti_relevant":true}','{"name":"Blocked"}'),
  (gen_random_uuid(),'marketplace_listings','pending','approved','approved','duplicate',existing_id,run_id,'test','unclassified',NULL,'{"name":"Blocked"}'),
- (gen_random_uuid(),'marketplace_listings','pending','approved','approved','merge_candidate',NULL,run_id,'test','unmatched','{}','{"name":"Blocked"}');
+ (gen_random_uuid(),'marketplace_listings','pending','approved','approved','merge_candidate',NULL,run_id,'test','unmatched','{"lgbti_relevant":true}','{"name":"Blocked"}');
+ IF pg_get_functiondef('public.commit_marketplace_staging_batch(integer,uuid)'::regprocedure) LIKE '%FOR v_row IN EXECUTE%' THEN
+   PERFORM set_config('app.ingestion_staging_ids',ARRAY[gen_random_uuid()]::text,true);
+   ASSERT (SELECT count(*) FROM commit_marketplace_staging_batch(10,run_id))=0,
+     'scoped commit must not touch other eligible rows';
+   PERFORM set_config('app.ingestion_staging_ids','{}',true);
+   ASSERT (SELECT count(*) FROM commit_marketplace_staging_batch(10,run_id))=0,
+     'empty cohort must not fall back to global work';
+   PERFORM set_config('app.ingestion_staging_ids',
+     (SELECT array_agg(id)::text FROM ingestion_staging WHERE pipeline_run_id=run_id),true);
+   ASSERT (SELECT count(*) FROM commit_marketplace_staging_batch(10,gen_random_uuid()))=0,
+     'cohort and pipeline run constraints must both apply';
+ END IF;
  SELECT jsonb_agg(to_jsonb(r)) INTO results FROM commit_marketplace_staging_batch(10,run_id) r;
  ASSERT NOT EXISTS(SELECT 1 FROM jsonb_array_elements(results) r WHERE r->>'action'='error'), 'marketplace fixture commit must not error';
  SELECT * INTO row FROM marketplace_listings WHERE id=existing_id;
