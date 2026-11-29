@@ -77,7 +77,12 @@ test.describe('trip finder wizard', () => {
     await page.getByRole('button', { name: /How to get there/ }).click();
     await expect(page.getByText('How you get there')).toBeVisible();
     await page.getByRole('button', { name: /^Make it a trip/ }).click();
-    await expect(page.getByRole('button', { name: /Build this escape/ })).toBeVisible();
+    // Book step (#5748): booking links first, saving the trip second.
+    await expect(page.getByRole('heading', { name: 'Book it', exact: true })).toBeVisible();
+    await expect(
+      page.getByRole('list', { name: 'Book it' }).getByRole('link').first(),
+    ).toBeVisible();
+    await expect(page.getByRole('button', { name: /Save as trip/ })).toBeVisible();
   });
 
   test('kinky leads with a real kink weekend', async ({ page }) => {
@@ -111,9 +116,9 @@ test('sti profile marks fit their badge', async ({ page }) => {
   const band = page.locator('#sexual-health');
   await expect(band).toBeVisible({ timeout: 30_000 });
   // A blood route carries two glyphs; both must sit inside the mark.
-  const overflow = await band.locator('[data-information-geometry="true"]').evaluateAll((els) =>
-    els.filter((el) => el.scrollWidth > el.clientWidth + 1).length,
-  );
+  const overflow = await band
+    .locator('[data-information-geometry="true"]')
+    .evaluateAll((els) => els.filter((el) => el.scrollWidth > el.clientWidth + 1).length);
   expect(overflow).toBe(0);
 });
 

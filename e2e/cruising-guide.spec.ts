@@ -70,7 +70,9 @@ test.describe('cruising guide', () => {
     expect(mapBox?.height ?? 0, 'Cruising map container collapsed to zero height').toBeGreaterThan(
       200,
     );
-    await expect(page.getByRole('region', { name: 'Map' })).toBeVisible();
+    // exact: the MapLibre canvas region is "Map"; a substring match also hits the
+    // page's "Live map" section and fails strict mode.
+    await expect(page.getByRole('region', { name: 'Map', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Zoom in' })).toBeVisible();
     await expect(interactiveMap).toHaveAttribute('data-map-state', 'ready', { timeout: 20_000 });
     await expect

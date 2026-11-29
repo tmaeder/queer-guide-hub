@@ -54,9 +54,11 @@ test.describe('Mobile dock a11y', () => {
     expect(blocking, JSON.stringify(blocking, null, 2)).toEqual([]);
   });
 
-  test('the contribute button is not clipped by the island', async ({ page }) => {
-    // The old raised control was cropped by 4px despite an intact hit target.
-    // Verify the clip relationship for both raised and in-row arrangements.
+  test('no dock tab is clipped by the island', async ({ page }) => {
+    // This used to measure the raised contribute (+) control, which the island
+    // once cropped by 4px. #5783 removed that control from the dock (Contribute
+    // now lives only in the Hub menu), so the same clip relationship is checked
+    // for every tab the dock still renders.
     await page.setViewportSize(PHONE);
     await page.goto('/');
     await waitForAppReady(page);
@@ -65,38 +67,36 @@ test.describe('Mobile dock a11y', () => {
     const probe = await page.evaluate(() => {
       const ul = document.querySelector('nav.fixed ul');
       if (!ul) return null;
-      const btn = ul.querySelector('button[aria-label]');
-      if (!btn) return null;
       const u = ul.getBoundingClientRect();
-      const b = btn.getBoundingClientRect();
+      const clips = ['hidden', 'clip', 'auto', 'scroll'].includes(getComputedStyle(ul).overflowY);
+      const tabs = Array.from(ul.querySelectorAll('a')).map((a) => {
+        const r = a.getBoundingClientRect();
+        return {
+          href: a.getAttribute('href'),
+          h: Math.round(r.height),
+          clipped: clips ? Math.max(0, u.top - r.top) + Math.max(0, r.bottom - u.bottom) : 0,
+        };
+      });
       return {
         overflow: getComputedStyle(ul).overflow,
         hasDockClass: ul.classList.contains('island-dock'),
-        clipped: ['hidden', 'clip', 'auto', 'scroll'].includes(getComputedStyle(ul).overflowY)
-          ? Math.max(0, u.top - b.top) + Math.max(0, b.bottom - u.bottom)
-          : 0,
-        btnH: Math.round(b.height),
-        // Positive control for the SELECTOR, not the geometry. The probe above
-        // takes the FIRST `button[aria-label]` in the dock, which is the
-        // contribute control only because every NavTab renders a LocalizedLink
-        // with a visible label and no aria-label. If a sibling button ever
-        // lands ahead of it, the height and clip checks would silently start
-        // measuring that one and keep passing.
+        tabs,
         labelledButtons: ul.querySelectorAll('button[aria-label]').length,
       };
     });
 
-    expect(probe, 'could not find the dock or its contribute button').not.toBeNull();
-    // Visible overflow permits an overhanging control; clipped overflow must
-    // contain it. Both arrangements retain the accessible interactive target.
+    expect(probe, 'could not find the dock').not.toBeNull();
     expect(probe!.hasDockClass).toBe(true);
+    // Positive control: an empty dock would pass every per-tab check below.
+    expect(probe!.tabs.length, 'the dock rendered no tabs').toBeGreaterThan(3);
     expect(
       probe!.labelledButtons,
-      'expected exactly one aria-labelled button in the dock (the contribute control); ' +
-        'a sibling button would make the height/clip probe measure the wrong element',
-    ).toBe(1);
-    expect(probe!.btnH).toBeGreaterThanOrEqual(44);
-    expect(probe!.clipped, `contribute control clipped by ${probe!.overflow} overflow`).toBe(0);
+      'the dock grew an icon-only button again; #5783 moved Contribute into the Hub menu',
+    ).toBe(0);
+    for (const tab of probe!.tabs) {
+      expect(tab.h, `dock tab ${tab.href} is under the 44px target`).toBeGreaterThanOrEqual(44);
+      expect(tab.clipped, `dock tab ${tab.href} clipped by ${probe!.overflow} overflow`).toBe(0);
+    }
   });
 });
 
@@ -229,28 +229,26 @@ test.describe('Mobile nav sheet a11y', () => {
   });
 
   test('heading levels nest rather than flatten', async ({ page }) => {
-    // The sheet's title is an h2 (from SheetTitle), then "What are you here
-    // for?", "Browse everything" and EVERY cluster heading were all h3 — so
-    // the clusters, which are subsections of "Browse everything", shared its
-    // level. Axe's `heading-order` cannot see this: it only fires on a SKIPPED
-    // level, and h3 → h3 skips nothing.
-    await openSheet(page);
+    // Originally the cluster headings were h3 siblings of "Browse everything".
+    // Since #5677 the sheet is one list in intent order: each intent is a LINK
+    // row, not a heading, so the title (h2, from SheetTitle) is usually the
+    // only heading. The invariant that survives: every other heading in the
+    // sheet nests BELOW the title rather than sharing or outranking it.
+    const sheet = await openSheet(page);
+    expect(await sheet.locator('a').count(), 'the sheet rendered no links').toBeGreaterThan(10);
     const levels = await page.evaluate(() => {
       const d = document.querySelector('[role="dialog"]')!;
       return Array.from(d.querySelectorAll('h1,h2,h3,h4,h5,h6')).map((h) => ({
-        tag: h.tagName,
+        level: Number(h.tagName[1]),
         text: (h.textContent || '').trim().slice(0, 32),
       }));
     });
-    expect(levels.length, 'the sheet rendered no headings').toBeGreaterThan(3);
-    // The cluster headings are h4. Asserting "some h4 exists" is enough to
-    // catch a regression to a flat h3 list without pinning the exact cluster
-    // set, which is config-driven and may legitimately change.
+    // Positive control: the sheet title is its first heading, at h2.
+    expect(levels[0]?.level, `the sheet has no h2 title.\n\n${JSON.stringify(levels)}`).toBe(2);
+    const flat = levels.slice(1).filter((h) => h.level <= levels[0].level);
     expect(
-      levels.some((h) => h.tag === 'H4'),
-      `every heading in the sheet is at the same level — the cluster headings ` +
-        `nest under "Browse everything" and should be h4.\n\n` +
-        JSON.stringify(levels, null, 2),
-    ).toBe(true);
+      flat,
+      `headings at or above the sheet title's level.\n\n${JSON.stringify(levels, null, 2)}`,
+    ).toEqual([]);
   });
 });

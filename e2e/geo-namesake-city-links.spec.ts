@@ -472,7 +472,9 @@ test('blocking an event never emptied the city it was taken off', async ({ reque
     'portland',
     'lakewood',
     'arlington-us-imfac',
-    'tmp-4f3d2206-b747-4617-9a0d-37be27aee945',
+    // Salisbury, North Carolina. Its placeholder slug was tidied to a real one in
+    // November 2026; the row and its id survived, which is what this test checks.
+    'salisbury-north-carolina',
     'sanford-us-5ibkl',
     'milton',
     'birmingham',
@@ -514,6 +516,10 @@ test('blocking an event never emptied the city it was taken off', async ({ reque
  * hidden from anon), so the superset check already implies it. What is NOT redundant is
  * the venue-derived slice below, which is ~1,670 rows and is the class this guard
  * changed.
+ *
+ * That slice grew with venue-backed ingestion: 14,227 anon-visible rows on
+ * 2026-11-28 (7,996 created in the previous 30 days). The ceiling is 25,000,
+ * about 15 requests; raise it again only after re-measuring.
  */
 async function restAll<T>(request: APIRequestContext, path: string, maxRows: number): Promise<T[]> {
   const out: T[] = [];
@@ -582,7 +588,7 @@ test('no venue-backed event is presented on a city its venue put 250 km away', a
     request,
     'events?select=id,title,city_id,latitude,longitude&venue_id=not.is.null' +
       '&city_id=not.is.null&latitude=not.is.null&duplicate_of_id=is.null',
-    6000,
+    25_000,
   );
   // Positive control. "None of them is far away" is equally true of an empty read,
   // a broken filter, and a role that can see nothing — and it was ~1,670 rows when
@@ -651,7 +657,7 @@ test('no anon-visible event is attached to a venue over 100 km away', async ({ r
     request,
     'events?select=id,title,venue_id,latitude,longitude&venue_id=not.is.null' +
       '&latitude=not.is.null&duplicate_of_id=is.null',
-    6000,
+    25_000,
   );
   // positive control: an empty or truncated read makes the assertion below vacuous
   expect(events.length, 'anon can read almost no venue-backed events').toBeGreaterThan(500);

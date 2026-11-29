@@ -11,7 +11,12 @@ const openGoingOut = async (page: Page, theme: 'light' | 'dark' = 'light') => {
   await waitForAppReady(page);
   await expect(page.locator('html')).toHaveClass(theme === 'dark' ? /dark/ : /light/);
   await page.locator('.going-out-hero').waitFor({ state: 'visible', timeout: 30_000 });
-  await page.locator('.going-out-city').first().waitFor({ state: 'visible', timeout: 30_000 });
+  // The hero's highlight cards (an event and/or a venue) are the populated-page control;
+  // the city list this used to wait for was removed in #5691.
+  await page
+    .locator('.going-out-hero a[href^="/events/"], .going-out-hero a[href^="/venues/"]')
+    .first()
+    .waitFor({ state: 'visible', timeout: 30_000 });
   const necessaryOnly = page.getByRole('button', { name: 'Necessary Only', exact: true });
   if (await necessaryOnly.isVisible()) await necessaryOnly.click();
 };
@@ -26,17 +31,17 @@ test.describe('Going out — shared subway system', () => {
     await expect(shell).toBeVisible();
     await expect(shell.getByRole('heading', { level: 1, name: /Going out/ })).toBeVisible();
 
-    await expect(shell.getByRole('link', { name: 'Find your next stop' })).toHaveAttribute(
-      'href',
-      '#plan',
-    );
-    await expect(shell.getByRole('link', { name: 'See what’s on' })).toHaveAttribute(
-      'href',
-      '#whats-on',
-    );
-
-    for (const name of ['Where to go', "What's on", 'Before you go', 'Elsewhere']) {
-      await expect(shell.getByRole('heading', { level: 2, name })).toBeVisible();
+    // Sections hide when their answer is empty (#5691), so the nav is the contract:
+    // every anchor it offers must land on a visible section heading of the same name.
+    // "What's on" falls back to "soonest anywhere", so it is always offered.
+    const nav = shell.locator('a[href^="#"]');
+    await expect(nav.filter({ hasText: "What's on" })).toHaveAttribute('href', '#whats-on');
+    for (const anchor of await nav.all()) {
+      const id = (await anchor.getAttribute('href'))!.slice(1);
+      const name = (await anchor.textContent())!.trim();
+      await expect(
+        page.locator(`[id="${id}"]`).getByRole('heading', { level: 2, name, exact: true }),
+      ).toBeVisible();
     }
     await page.screenshot({ path: testInfo.outputPath('desktop.png'), fullPage: true });
     await page.screenshot({ path: testInfo.outputPath('desktop-viewport.png') });

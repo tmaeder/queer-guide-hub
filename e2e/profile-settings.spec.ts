@@ -31,7 +31,9 @@ test.describe('settings page', () => {
     await page.goto('/settings');
     await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
     const nav = page.getByRole('navigation', { name: 'Settings sections' });
-    await expect(nav.getByRole('link')).toHaveCount(9);
+    // One link per SETTINGS_SECTIONS entry (src/lib/profileEditing.ts); #5690
+    // split Identity / Dating & 18+, making it 10.
+    await expect(nav.getByRole('link')).toHaveCount(10);
     await expect(page.getByRole('region', { name: 'Profile', exact: true })).toBeVisible({
       timeout: 20_000,
     });
