@@ -82,4 +82,29 @@ describe('translate-i18n-batch description risk gate', () => {
       }
     }
   });
+
+  it('does not re-translate a rejection unless the source changed', () => {
+    expect(src).toMatch(/\.in\('status', \['pending', 'approved', 'rejected'\]\)/);
+    expect(src).toMatch(/e\.status !== 'rejected' \|\|/);
+  });
+
+  it('the review queue shows held translations with a comparison and a confirm step', () => {
+    const sql = readFileSync(
+      resolve(
+        __dirname,
+        '../../../supabase/migrations/99991795978021_review_held_translations.sql',
+      ),
+      'utf8',
+    );
+    const view = sql.slice(sql.indexOf('create or replace view'), sql.indexOf('do $verify$'));
+    expect(view).toContain("'field', s.proposed_value ->> 'field'");
+    expect(view).toContain("'proposed_value', s.proposed_value ->> 'value'");
+    expect(view).toMatch(
+      /s\.review_notes like 'high-risk destination%'\s*then jsonb_build_object\('requires_confirm', true/,
+    );
+    expect(view).toContain('with (security_invoker = true)');
+    expect(sql).toContain(
+      'revoke all on public.admin_review_src_ai_suggestions from public, anon, authenticated',
+    );
+  });
 });
