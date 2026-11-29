@@ -44,6 +44,77 @@ describe('knowledge evidence retrieval', () => {
       '500 KB',
     );
   });
+  it('uses extracted main content after a publisher blocks direct retrieval', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('Blocked', { status: 403 })));
+    const extract = vi
+      .fn()
+      .mockResolvedValue({
+        text: 'Actual publisher evidence. '.repeat(30),
+        url: 'https://glaad.org/reference/terms/',
+      });
+    const result = await fetchKnowledgeSource('https://glaad.org/reference/terms/', { extract });
+    expect(result.method).toBe('Internal main-content extraction');
+    expect(result.hash).toMatch(/^[a-f0-9]{64}$/);
+    expect(extract).toHaveBeenCalledTimes(1);
+  });
+  it('does not retry an unreviewed redirect through extraction', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValue(
+          new Response(null, { status: 302, headers: { location: 'https://unreviewed.example/' } }),
+        ),
+    );
+    const extract = vi.fn();
+    await expect(
+      fetchKnowledgeSource('https://glaad.org/reference/terms/', { extract }),
+    ).rejects.toThrow('host needs review');
+    expect(extract).not.toHaveBeenCalled();
+  });
+  it.each([
+    {
+      text: 'Just a moment. Verify you are human. '.repeat(30),
+      url: 'https://glaad.org/reference/terms/',
+    },
+    { text: 'Publisher text. '.repeat(30), url: 'https://unreviewed.example/' },
+    { text: 'a'.repeat(500001), url: 'https://glaad.org/reference/terms/' },
+  ])('refuses unusable fallback evidence', async (value) => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('Blocked', { status: 403 })));
+    await expect(
+      fetchKnowledgeSource('https://glaad.org/reference/terms/', { extract: async () => value }),
+    ).rejects.toThrow();
+  });
+  it('retrieves a reviewed section beyond the initial excerpt without increasing limits', async () => {
+    const text =
+      'Earlier material. '.repeat(2000) +
+      'Awkwardness & Camp ' +
+      'Relevant evidence. '.repeat(2000);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(new Response(text, { headers: { 'content-type': 'text/plain' } })),
+    );
+    const result = await fetchKnowledgeSource('https://glaad.org/reference/terms/', {
+      section: 'Awkwardness & Camp',
+    });
+    expect(result.text).toContain('Awkwardness & Camp');
+    expect(result.text.length).toBeLessThanOrEqual(22000);
+  });
+  it('fails closed when a reviewed section is missing', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValue(
+          new Response('Other evidence. '.repeat(100), {
+            headers: { 'content-type': 'text/plain' },
+          }),
+        ),
+    );
+    await expect(
+      fetchKnowledgeSource('https://glaad.org/reference/terms/', { section: 'Missing heading' }),
+    ).rejects.toThrow('section was not found');
+  });
   it.each(['</script>', '</script >', '</SCRIPT\n>'])(
     'removes source scripts with closing tag %s',
     async (closingTag) => {

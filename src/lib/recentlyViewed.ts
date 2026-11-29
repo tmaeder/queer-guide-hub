@@ -31,7 +31,7 @@ export interface RecentlyViewedItem {
   ts: number;
 }
 
-const STORAGE_KEY = 'qg_recently_viewed';
+export const RECENTLY_VIEWED_STORAGE_KEY = 'qg_recently_viewed';
 const MAX_ITEMS = 12;
 /** Same-tab change notification (the native `storage` event only fires cross-tab). */
 export const RECENTLY_VIEWED_EVENT = 'qg:recently-viewed';
@@ -64,27 +64,30 @@ function hasStorage(): boolean {
 export function getRecentlyViewed(): RecentlyViewedItem[] {
   if (!hasStorage()) return [];
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = window.localStorage.getItem(RECENTLY_VIEWED_STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed
-      .filter(
-        (it): it is RecentlyViewedItem =>
-          it &&
-          typeof it.slug === 'string' &&
-          typeof it.title === 'string' &&
-          typeof it.type === 'string' &&
-          it.type in TYPE_PATH,
-      )
-      // Drop a present-but-invalid stored image (legacy non-https/corrupt/empty
-      // entries written before image guards existed) so the rail renders its
-      // deterministic fallback instead of a broken-image icon.
-      .map((it) =>
-        typeof it.image === 'string' && !isValidImageUrl(it.image)
-          ? { ...it, image: undefined }
-          : it,
-      );
+    return (
+      parsed
+        .filter(
+          (it): it is RecentlyViewedItem =>
+            it &&
+            typeof it.slug === 'string' &&
+            typeof it.title === 'string' &&
+            typeof it.type === 'string' &&
+            Object.hasOwn(TYPE_PATH, it.type),
+        )
+        .slice(0, MAX_ITEMS)
+        // Drop a present-but-invalid stored image (legacy non-https/corrupt/empty
+        // entries written before image guards existed) so the rail renders its
+        // deterministic fallback instead of a broken-image icon.
+        .map((it) =>
+          typeof it.image === 'string' && !isValidImageUrl(it.image)
+            ? { ...it, image: undefined }
+            : it,
+        )
+    );
   } catch {
     return [];
   }
@@ -94,11 +97,9 @@ export function getRecentlyViewed(): RecentlyViewedItem[] {
  * Record a viewed entity. Most-recent-first, deduped by `${type}:${slug}`,
  * capped at MAX_ITEMS. Silently no-ops without slug/title or storage.
  */
-export function trackRecentlyViewed(
-  item: Omit<RecentlyViewedItem, 'ts'> & { ts?: number },
-): void {
+export function trackRecentlyViewed(item: Omit<RecentlyViewedItem, 'ts'> & { ts?: number }): void {
   if (!hasStorage()) return;
-  if (!item.slug || !item.title || !(item.type in TYPE_PATH)) return;
+  if (!item.slug || !item.title || !Object.hasOwn(TYPE_PATH, item.type)) return;
   const entry: RecentlyViewedItem = {
     type: item.type,
     slug: item.slug,
@@ -114,7 +115,7 @@ export function trackRecentlyViewed(
       entry,
       ...getRecentlyViewed().filter((it) => `${it.type}:${it.slug}` !== key),
     ].slice(0, MAX_ITEMS);
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    window.localStorage.setItem(RECENTLY_VIEWED_STORAGE_KEY, JSON.stringify(next));
     window.dispatchEvent(new CustomEvent(RECENTLY_VIEWED_EVENT));
   } catch {
     /* quota / serialization failure — viewing history is non-critical */
@@ -124,7 +125,7 @@ export function trackRecentlyViewed(
 export function clearRecentlyViewed(): void {
   if (!hasStorage()) return;
   try {
-    window.localStorage.removeItem(STORAGE_KEY);
+    window.localStorage.removeItem(RECENTLY_VIEWED_STORAGE_KEY);
     window.dispatchEvent(new CustomEvent(RECENTLY_VIEWED_EVENT));
   } catch {
     /* ignore */
