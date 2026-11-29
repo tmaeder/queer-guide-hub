@@ -37,6 +37,8 @@ const TIER = flag('tier', 'p18')
 const BATCH = Number(flag('batch', 20))
 const MAX_BATCHES = Number(flag('max-batches', 40))
 const SLEEP_MS = Number(flag('sleep', 3000))
+// Resume a run without re-processing (and re-counting misses on) its head.
+const FROM = Number(flag('from', 0))
 const SLUG = flag('slug', null)
 
 if (!['p18', 'commons', 'stock'].includes(TIER)) {
@@ -124,7 +126,7 @@ const whyCounts = new Map()
 for (let b = 0; b < MAX_BATCHES; b++) {
   // Offset paging: a queued or refused tag stays in the work list, so asking
   // for "the top N" again would re-process the same head every batch.
-  const body = { tier: TIER, batch_size: BATCH, dry_run: DRY_RUN, offset: b * BATCH }
+  const body = { tier: TIER, batch_size: BATCH, dry_run: DRY_RUN, offset: FROM + b * BATCH }
   if (SLUG) body.slug = SLUG
 
   let out
