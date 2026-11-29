@@ -82,8 +82,8 @@ export function KnowledgeReviewQueue() {
             {all.filter((item) => item.proposal?.status === 'approved').length} approved · Approval
             and publication are separate actions.
           </p>
-          <div className="flex flex-wrap items-end gap-4">
-            <label htmlFor="knowledge-review-search" className="min-w-0 flex-1 space-y-2">
+          <div className="grid grid-cols-1 items-end gap-4 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
+            <label htmlFor="knowledge-review-search" className="min-w-0 space-y-2">
               Search knowledge reviews
               <Input
                 id="knowledge-review-search"
@@ -102,7 +102,7 @@ export function KnowledgeReviewQueue() {
             <label className="space-y-2">
               Show drafts
               <select
-                className="block min-h-11 rounded-element border border-input bg-background px-4"
+                className="block min-h-11 w-full rounded-element border border-input bg-background px-4"
                 value={filter}
                 onChange={(event) =>
                   setParams((p) => {
