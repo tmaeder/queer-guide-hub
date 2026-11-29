@@ -53,12 +53,12 @@ export function FeedbackCard({ item, voteCount, hasVoted, onVote, onClick }: Fee
       {/* The whole card opens the detail through an overlay button that is a
           SIBLING of the vote button, never its parent: a vote control inside a
           role="button" card is nested-interactive (WCAG 4.1.2). */}
-      <div className="relative p-4 bg-background flex gap-4 transition-all">
+      <div className="relative flex gap-4 rounded-container bg-background p-4 transition-all">
         <button
           type="button"
           onClick={onClick}
           aria-label={item.data.title}
-          className="absolute inset-0 min-h-0 cursor-pointer rounded-element focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="absolute inset-0 min-h-0 cursor-pointer rounded-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
         <Tooltip>
           <TooltipTrigger asChild>

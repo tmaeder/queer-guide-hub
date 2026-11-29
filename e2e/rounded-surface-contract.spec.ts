@@ -265,11 +265,20 @@ const auditThinBorders = (page: Page) =>
       .slice(0, 30);
   });
 
+// Pages whose surfaces arrive after the first paint. Without waiting, the audit
+// sees an empty board most of the time and only fails when the data is quick:
+// /feedback's cards were square for exactly that reason and read as a flake.
+const CONTENT_READY: Partial<Record<(typeof PUBLIC_SURFACES)[number], string>> = {
+  '/feedback': 'main button[aria-label$="Upvote"], main button[aria-label$="Remove vote"]',
+};
+
 for (const path of PUBLIC_SURFACES) {
   test(`${path} has no sharp surfaces or thin UI borders`, async ({ page }) => {
     test.setTimeout(60_000);
     await setViewportAndSettle(page, 1280, 900);
     await gotoReady(page, path);
+    const ready = CONTENT_READY[path];
+    if (ready) await page.locator(ready).first().waitFor({ timeout: 20_000 });
     expect(await auditRoundedSurfaces(page), `sharp desktop surfaces on ${path}`).toEqual([]);
     expect(await auditThinBorders(page), `thin desktop UI borders on ${path}`).toEqual([]);
 
