@@ -367,7 +367,8 @@ function StandardReviewQueue() {
           <div className="hidden md:block">
             <KnowledgeReviewQueueLink />
           </div>
-          <JevReviewStatus />
+          {/* Phones: an open case needs the screen for its evidence and actions. */}
+          {(!mobile || !selected) && <JevReviewStatus />}
         </div>
         {/* Phones: pinned into the title row so the status block below gets
             the full width instead of a squeezed column beside one icon. */}
