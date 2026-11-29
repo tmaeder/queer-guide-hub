@@ -137,11 +137,9 @@ describe('the promoted column is the one the stages actually read', () => {
     expect(src).toMatch(/\.eq\('ai_validation_status',\s*'approved'\)/);
   });
 
-  it('the review gate reads only validator-approved candidates through its selector RPC', () => {
-    const src = readFileSync(join(ROOT, 'supabase/functions/pipeline-review-gate/index.ts'), 'utf8');
-    expect(src).toMatch(/\.rpc\('pipeline_review_gate_candidates',/);
-    const selector = latestDefinitionOf('pipeline_review_gate_candidates');
-    expect(selector).toMatch(/where\s+s\.ai_validation_status\s*=\s*'approved'\s+and\s+s\.disposition\s*=\s*'pending'/i);
+  it.each(['pipeline_review_gate_candidates', 'pipeline_review_gate_candidates_cohort'])('%s only selects validator-approved pending rows', (name) => {
+    const selector = latestDefinitionOf(name);
+    expect(selector).toMatch(/s\.ai_validation_status\s*=\s*'approved'\s+and\s+s\.disposition\s*=\s*'pending'/i);
   });
 
   it('commit accepts the human verdict on review_status, so only the validator column blocked', () => {

@@ -1,3 +1,4 @@
+import { parseIngestionCohort } from '../_shared/ingestion-cohort.ts'
 import { getServiceClient, jsonResponse, errorResponse, corsResponse, requireInternalOrAdmin } from '../_shared/supabase-client.ts'
 import {
   normalizePhone, normalizeEmail, extractDomain, normalizeName, sha256Hex, normalizeCoordinate,
@@ -34,6 +35,8 @@ Deno.serve(withErrorReporting('pipeline-normalize', async (req) => {
 
   try {
     const body = await req.json().catch(() => ({}))
+    let cohort: ReturnType<typeof parseIngestionCohort>
+    try { cohort = parseIngestionCohort(body) } catch { return errorResponse('invalid_ingestion_cohort', 400, req) }
     const pipelineRunId = body.pipeline_run_id as string | undefined
     const entityType    = body.entityType as string
     const batchSize     = body.batch_size || 50
@@ -50,6 +53,8 @@ Deno.serve(withErrorReporting('pipeline-normalize', async (req) => {
     // don't get starved behind legacy backlog.
     if (pipelineRunId) query = query.eq('pipeline_run_id', pipelineRunId)
     if (entityType)    query = query.eq('entity_type', entityType)
+
+    if (cohort) query = query.in('id', cohort.ids).eq('target_table', cohort.targetTable).in('disposition', ['pending', 'approved'])
 
     const { data: items, error } = await query
     if (error) return errorResponse(`load staging: ${error.message}`, 500, req)

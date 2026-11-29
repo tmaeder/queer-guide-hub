@@ -1,3 +1,4 @@
+import { parseIngestionCohort } from '../_shared/ingestion-cohort.ts'
 import { getServiceClient, jsonResponse, errorResponse, corsResponse, requireInternalOrAdmin } from '../_shared/supabase-client.ts'
 import { withErrorReporting } from '../_shared/report-api-error.ts'
 import { runPipelineShadow, type JevPipelineDb } from '../_shared/jev-pipeline-shadow.ts'
@@ -23,6 +24,8 @@ Deno.serve(withErrorReporting('pipeline-review-gate', async (req) => {
 
   try {
     const body = await req.json().catch(() => ({}))
+    let cohort: ReturnType<typeof parseIngestionCohort>
+    try { cohort = parseIngestionCohort(body) } catch { return errorResponse('invalid_ingestion_cohort', 400, req) }
     const pipelineRunId = body.pipeline_run_id as string | undefined
     const entityType = body.entityType as string | undefined
     const minConfidence = body.minConfidence ?? 0.7
@@ -41,7 +44,7 @@ Deno.serve(withErrorReporting('pipeline-review-gate', async (req) => {
     const forceReview = body.force_review === true
 
     let staleReviewsReconciled = 0
-    if (!dryRun && !shadowOnly) {
+    if (!dryRun && !shadowOnly && !cohort) {
       const { data: reconciliation, error: reconciliationError } = await supabase.rpc('reconcile_staging_gate_reviews', {
         p_staging_id: null, p_batch: 500, p_dry_run: false,
       })
@@ -49,9 +52,18 @@ Deno.serve(withErrorReporting('pipeline-review-gate', async (req) => {
       staleReviewsReconciled = reconciliation?.reviews_reconciled ?? 0
     }
 
+    if (cohort && !dryRun && !shadowOnly) {
+      for (const id of cohort.ids) {
+        const { data: reconciliation, error: reconciliationError } = await supabase.rpc('reconcile_staging_gate_reviews', { p_staging_id: id, p_batch: 1, p_dry_run: false })
+        if (reconciliationError) return errorResponse('cohort_reconciliation_failed', 500, req)
+        staleReviewsReconciled += reconciliation?.reviews_reconciled ?? 0
+      }
+    }
+
     // Filter actionable verdicts before limiting. Unchanged manual-review news
     // otherwise occupies every old-first batch and starves newer ready verdicts.
-    const { data, error } = await supabase.rpc('pipeline_review_gate_candidates', {
+    const { data, error } = await supabase.rpc(cohort ? 'pipeline_review_gate_candidates_cohort' : 'pipeline_review_gate_candidates', {
+      ...(cohort ? { p_target_table: cohort.targetTable, p_staging_ids: cohort.ids } : {}),
       p_batch_size: batchSize, p_entity_type: entityType ?? null,
       p_pipeline_run_id: pipelineRunId ?? null, p_sweep: sweep, p_force_review: forceReview,
     })
