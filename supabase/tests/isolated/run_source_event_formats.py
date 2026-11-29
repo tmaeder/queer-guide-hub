@@ -214,7 +214,7 @@ outxout_formats = (ROOT/'supabase/migrations/99991795984917_review_outxout_sourc
 outxout_checks = """
 insert into events(id,title,start_date,end_date,external_id,data_source)
  select md5(n::text)::uuid,'Weekly Drag Show','2026-12-20T06:00:00Z','2026-12-20T07:45:00Z','event/occurrence-'||n,'outxout'
- from generate_series(1001,1024)n;
+ from generate_series(1001,1025)n;
 update events set title='Board Game Night' where id=md5('1002')::uuid;
 insert into event_sources
  select e.id,e.id,'outxout',e.external_id,'https://outxout.com/'||e.external_id,repeat('b',64),
@@ -248,8 +248,15 @@ update event_sources set payload=jsonb_set(jsonb_set(payload,'{raw,event_display
 update event_quality_issues set reviewed_by=md5('human')::uuid where id=md5('1022')::uuid;
 update events set duplicate_of_id=md5('1001')::uuid where id=md5('1023')::uuid;
 insert into event_sources select md5('outxout-duplicate-source')::uuid,event_id,source_slug,source_entity_id,source_url,payload_hash,payload from event_sources where id=md5('1024')::uuid;
+update events set title='Happy Hour + Musical Mondays' where id=md5('1025')::uuid;
+update event_sources set payload=jsonb_set(jsonb_set(payload,'{raw,event_display_name}','"Happy Hour + Musical Mondays"'),'{normalized,title}','"Happy Hour + Musical Mondays"') where id=md5('1025')::uuid;
 create temporary table outxout_before as select id,to_jsonb(e) snapshot from events e where data_source='outxout';
 do $test$ declare result jsonb;begin
+ if api_private.source_explicit_event_format('Happy Hour + Musical Mondays') is not null
+  or api_private.source_explicit_event_format('Happy Hour & Cabaret') is not null
+  or api_private.source_explicit_event_format('Happy Hour and Cabaret') is not null
+  or api_private.source_explicit_event_format('Monday Happy Hour') is distinct from 'social'
+ then raise exception 'Compound happy-hour format was guessed';end if;
  result:=api_private.reconcile_source_event_formats(100,true);
  if (result->>'corrected_events')::int<>2 then raise exception 'Outxout eligibility guards failed %',result;end if;
  if exists(select 1 from events e join outxout_before b using(id) where to_jsonb(e) is distinct from b.snapshot) then raise exception 'Dry run mutated events';end if;
@@ -259,7 +266,7 @@ do $test$ declare result jsonb;begin
  if (result->>'corrected_events')::int<>1 then raise exception 'Remaining eligible occurrence failed %',result;end if;
  if (select event_type from events where id=md5('1001')::uuid)<>'drag'
   or (select event_type from events where id=md5('1002')::uuid)<>'social'
-  or exists(select 1 from events where id in(select md5(n::text)::uuid from generate_series(1003,1024)n) and event_type<>'other')
+  or exists(select 1 from events where id in(select md5(n::text)::uuid from generate_series(1003,1025)n) and event_type<>'other')
  then raise exception 'Outxout category/hold contract failed';end if;
  if exists(select 1 from events e join outxout_before b using(id) where
   to_jsonb(e)-array['event_type','field_provenance','updated_at'] is distinct from b.snapshot-array['event_type','field_provenance','updated_at'])
@@ -295,4 +302,4 @@ with tempfile.TemporaryDirectory(prefix='qg-source-format-')as tmp:
   if result.returncode:raise RuntimeError(result.stderr)
  finally:
   subprocess.run([str(PG/'pg_ctl'),'-D',str(data),'-m','fast','-w','stop'],check=True,stdout=subprocess.DEVNULL)
-print('PASS: 61 source/ownership cases, ambiguous formats, dry/bounds/pause/grants, native hook composition, protected content, audit and idempotency')
+print('PASS: 62 source/ownership cases, ambiguous formats, dry/bounds/pause/grants, native hook composition, protected content, audit and idempotency')

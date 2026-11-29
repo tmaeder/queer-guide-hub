@@ -29,3 +29,16 @@ BEGIN
  definition:=replace(definition,sources_anchor,$sources$s.source_slug in('qcal','ticketmaster','lgbtnetwork','outxout')$sources$);
  EXECUTE replace(definition,branch_anchor,outxout_branch);
 END $patch$;
+
+-- Happy-hour mentions before another programme do not establish its category.
+DO $patch$
+DECLARE
+ definition text:=pg_get_functiondef('api_private.source_explicit_event_format(text)'::regprocedure);
+ anchor constant text:=$old$p_title ~* '\mhappy[ -]+hours?\M.*\mand\M'$old$;
+ replacement constant text:=$new$p_title ~* '\mhappy[ -]+hours?\M.*(\mand\M|[+&])'$new$;
+BEGIN
+ IF (length(definition)-length(replace(definition,anchor,'')))/length(anchor)<>1 THEN
+  RAISE EXCEPTION 'Compound publisher format guard changed';
+ END IF;
+ EXECUTE replace(definition,anchor,replacement);
+END $patch$;
