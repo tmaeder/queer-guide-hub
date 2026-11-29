@@ -22,11 +22,38 @@
  *
  * ANON-READABILITY WAS MEASURED, NOT ASSUMED
  *
- * All four host terms carry `is_sensitive = false` and `verification_status`
+ * All five host terms carry `is_sensitive = false` and `verification_status`
  * in ('reviewed','auto'), so `tag_is_anon_gated` is false for each and the
  * crawler gets a real page rather than the sign-in fallback. Measured on prod
  * before this file was written — a sensitive term would serve
  * `gatedDetailResult()` and every assertion below would pass vacuously.
+ *
+ * THE FIRST VERSION OF THIS FILE USED THE WRONG CONTROL, AND ITS CONTROL IS
+ * WHAT CAUGHT THAT.
+ *
+ * It asserted `data-prerendered="bot-ua"` and an `<article>`, and failed on all
+ * five hosts after the merge. The reason is one line in the middleware:
+ *
+ *     const isBot = indexable && isBotUserAgent(...)
+ *
+ * The bot branch — the whole prerendered-article path — fires only for an
+ * INDEXABLE page. Measured on prod, all five hosts are deindexed: four are
+ * `publication_role='utility'`, which a trigger forces to
+ * `seo_indexable=false`, and `consensual-non-consent-cnc` is deindexed for an
+ * unrelated earlier reason (`kinktionary-verbatim-overlap-deindex`). A
+ * deindexed tag therefore gets NO article at all, and the control could never
+ * pass. The same was true of `/tags/hiv`, which is what proved it was not
+ * about these tags.
+ *
+ * That is a STRONGER result than the file originally claimed — a crawler
+ * receives no article body for these pages, so a prompt cannot leak into one —
+ * but it has to be asserted with a control that can actually pass. So the
+ * control is now the META DESCRIPTION carrying the tag's OWN prose, which
+ * proves the Function ran AND resolved this specific tag.
+ *
+ * The article assertion is kept CONDITIONALLY, because a host term may be
+ * re-indexed later: if `data-prerendered` is present, the no-prompt assertion
+ * is additionally applied inside the article, where it stops being vacuous.
  */
 
 import { test, expect } from '@playwright/test';
@@ -34,13 +61,26 @@ import { test, expect } from '@playwright/test';
 const BASE = process.env.E2E_BASE_URL ?? 'https://queer.guide';
 const CRAWLER = 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)';
 
-/** The five host terms and the workbook each carries. */
+/**
+ * The five host terms, the workbook each carries, and a fragment of that tag's
+ * OWN description — the positive control. Taken from `unified_tags.description`
+ * on prod, so a match proves the Function resolved this specific tag rather
+ * than serving a generic shell.
+ */
 const HOSTS = [
-  { tag: 'negotiation', workbook: 'contract-preparation' },
-  { tag: 'consensual-non-consent-cnc', workbook: 'cnc-negotiation-menu' },
-  { tag: 'scene', workbook: 'scene-plan' },
-  { tag: 'chastity', workbook: 'chastity-first-four-days' },
-  { tag: 'kink-burnout', workbook: 'burnout-reset' },
+  {
+    tag: 'negotiation',
+    workbook: 'contract-preparation',
+    ownProse: 'discussing and establishing boundaries',
+  },
+  {
+    tag: 'consensual-non-consent-cnc',
+    workbook: 'cnc-negotiation-menu',
+    ownProse: 'agrees in advance',
+  },
+  { tag: 'scene', workbook: 'scene-plan', ownProse: 'kink activity' },
+  { tag: 'chastity', workbook: 'chastity-first-four-days', ownProse: 'sexual release' },
+  { tag: 'kink-burnout', workbook: 'burnout-reset', ownProse: 'set of chores' },
 ] as const;
 
 /**
@@ -65,19 +105,17 @@ async function crawl(path: string) {
 }
 
 test.describe('workbook prompts never reach a crawler', () => {
-  for (const { tag } of HOSTS) {
+  for (const { tag, ownProse } of HOSTS) {
     test(`/tags/${tag} serves its own prose and no workbook prompt`, async () => {
       const { status, html } = await crawl(`/tags/${tag}`);
       expect(status, `/tags/${tag} did not render`).toBe(200);
 
       // ── POSITIVE CONTROL ──────────────────────────────────────────────────
-      // Without this, "no prompt text" is also true of a 404 or a gate.
-      expect(html, 'the crawler page carries no prerendered article').toContain(
-        'data-prerendered="bot-ua"',
-      );
-      expect(html).toContain('<article');
-      // And it is this term's page, not a generic shell.
-      expect(html.toLowerCase()).toContain(tag.split('-')[0]);
+      // "No prompt text" is equally true of a 404, a sign-in gate or an
+      // outage. This proves the Function ran AND resolved THIS tag: the meta
+      // description carries the term's own definition out of the database.
+      expect(html, `/tags/${tag} did not serve its own description`).toContain(ownProse);
+      expect(html).toContain('<title>');
 
       // ── THE ASSERTION ─────────────────────────────────────────────────────
       for (const fragment of PROMPT_FRAGMENTS) {
@@ -86,8 +124,33 @@ test.describe('workbook prompts never reach a crawler', () => {
       // Nor any trace of the tables themselves.
       expect(html).not.toContain('tag_workbook');
       expect(html).not.toContain('get_tag_workbooks');
+
+      // ── AND IF THIS TERM IS EVER RE-INDEXED ───────────────────────────────
+      // All five are deindexed today, so the bot branch does not fire and
+      // there is no article to search. Should one be re-indexed the article
+      // appears and this stops being vacuous, which is why it is conditional
+      // rather than deleted.
+      if (html.includes('data-prerendered="bot-ua"')) {
+        const article = html.slice(html.indexOf('<article'), html.indexOf('</article>'));
+        expect(article.length, 'prerendered but the article is empty').toBeGreaterThan(50);
+        for (const fragment of PROMPT_FRAGMENTS) {
+          expect(
+            article,
+            `prompt leaked into the prerendered article: "${fragment}"`,
+          ).not.toContain(fragment);
+        }
+      }
     });
   }
+
+  test('a deindexed host term is served noindex, which is WHY it has no article', async () => {
+    // Pins the mechanism the controls above depend on, so a future reader does
+    // not re-add a `data-prerendered` assertion and conclude the page is
+    // broken. The middleware reads: isBot = indexable && isBotUserAgent(...).
+    const { html } = await crawl('/tags/negotiation');
+    expect(html).toContain('noindex');
+    expect(html).not.toContain('data-prerendered="bot-ua"');
+  });
 });
 
 test.describe('the runner is gated and unlisted', () => {
