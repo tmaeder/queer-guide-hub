@@ -290,7 +290,7 @@ export default function AdminUsers() {
         },
       ],
       toolbarActions: (
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {isAdmin && (
             <Button
               size="sm"
@@ -301,8 +301,11 @@ export default function AdminUsers() {
               Create User
             </Button>
           )}
-          <ExportExcelButton onExport={() => exportAdminUsers('Excel')} />
-          <ExportExcelButton format="CSV" onExport={() => exportAdminUsers('CSV')} />
+          {/* Spreadsheet export is a desktop task; on phones it took two rows. */}
+          <span className="hidden gap-2 sm:contents">
+            <ExportExcelButton onExport={() => exportAdminUsers('Excel')} />
+            <ExportExcelButton format="CSV" onExport={() => exportAdminUsers('CSV')} />
+          </span>
         </div>
       ),
     }),

@@ -69,6 +69,9 @@ try {
   const batchMigration = migrationFiles.find((file) => file.endsWith('_marketplace_batch_gap_policy.sql'));
   sql('real_definitions', readFileSync(join('supabase/migrations', batchMigration), 'utf8'));
   run('psql', [...pgArgs, '-d', 'real_definitions', '-f', 'supabase/tests/marketplace_batch_gap_policy.sql']);
+  const cohortMigration = migrationFiles.find((file) => file.endsWith('_marketplace_commit_bounded_cohorts.sql'));
+  sql('real_definitions', readFileSync(join('supabase/migrations', cohortMigration), 'utf8'));
+  run('psql', [...pgArgs, '-d', 'real_definitions', '-f', 'supabase/tests/marketplace_batch_gap_policy.sql']);
   const compiled = JSON.parse(sql('real_definitions', `SELECT json_agg(proname) FROM pg_proc WHERE proname LIKE 'commit_%_staging_item' AND pg_get_functiondef(oid) LIKE '%merge_gap_patch%';`));
   assert.equal(compiled.length, 6, 'every real item function receives the policy');
   console.log('PostgreSQL: gap fills, typed arrays/JSON, merge/undo, source evidence, CAS, review gates and nine real commit definitions passed (including the inline marketplace batch).');
