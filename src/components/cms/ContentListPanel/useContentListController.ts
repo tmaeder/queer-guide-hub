@@ -108,8 +108,13 @@ export function useContentListController({
   );
   // View + board grouping persist per content type, so a chosen layout survives
   // navigating away and back.
+  // Phones default to cards: a many-column table at 390px is a sideways
+  // scroll with a clipped title column. A layout the user chose still wins.
   const [view, setView] = useState<ContentView>(
-    operational ? 'table' : (persisted?.view ?? 'table'),
+    operational
+      ? 'table'
+      : (persisted?.view ??
+          (typeof window !== 'undefined' && window.innerWidth < 768 ? 'gallery' : 'table')),
   );
   const [groupBy, setGroupBy] = useState<string | null>(persisted?.groupBy ?? null);
   const [dateField, setDateField] = useState<string | null>(persisted?.dateField ?? null);
