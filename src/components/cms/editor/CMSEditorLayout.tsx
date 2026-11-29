@@ -157,11 +157,14 @@ function CMSEditorBody({
 }: CMSEditorLayoutProps) {
   const config = getContentType(contentType);
   const [params, setParams] = useSearchParams();
-  const { isAdmin, isModerator } = useAdminRoles();
-  const supportsEditorial =
-    (contentType === 'unified_tags' || contentType === 'personalities') && (isAdmin || isModerator);
+  const { isAdmin, isModerator, loading: reviewRolesLoading } = useAdminRoles();
+  const editorialType = contentType === 'unified_tags' || contentType === 'personalities';
+  const supportsEditorial = editorialType && (isAdmin || isModerator);
   const editorialActive =
-    supportsEditorial && Boolean(itemId) && params.get('editorTab') === 'editorial';
+    editorialType &&
+    (supportsEditorial || reviewRolesLoading) &&
+    Boolean(itemId) &&
+    params.get('editorTab') === 'editorial';
   const selectEditorTab = (value: string) => {
     if (value !== 'editorial') setActiveGroup(value as FieldGroup);
     setParams(
@@ -528,10 +531,14 @@ function CMSEditorBody({
                       You have unsaved live-content changes in another tab.
                     </p>
                   )}
-                  <KnowledgeEditorialPanel
-                    kind={contentType as 'unified_tags' | 'personalities'}
-                    entityId={state.itemId!}
-                  />
+                  {reviewRolesLoading ? (
+                    <TrackLoader size={22} label="Loading review permissions" />
+                  ) : (
+                    <KnowledgeEditorialPanel
+                      kind={contentType as 'unified_tags' | 'personalities'}
+                      entityId={state.itemId!}
+                    />
+                  )}
                 </>
               ) : (
                 <>

@@ -1,10 +1,14 @@
 /**
  * @vitest-environment jsdom
  */
-import { describe, it, expect, vi } from 'vitest';
+import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { fireEvent, render as rtlRender, screen } from '@testing-library/react';
 
-const { setField, transition } = vi.hoisted(() => ({ setField: vi.fn(), transition: vi.fn() }));
+const { setField, transition, roles } = vi.hoisted(() => ({
+  setField: vi.fn(),
+  transition: vi.fn(),
+  roles: { isAdmin: true, isModerator: false, loading: false },
+}));
 
 vi.mock('../RichTextEditor', () => ({
   RichTextEditor: ({
@@ -40,7 +44,7 @@ const render = (ui: React.ReactNode, path = '/admin/content/cms_pages') =>
   );
 
 vi.mock('@/hooks/useAdminRoles', () => ({
-  useAdminRoles: () => ({ isAdmin: true, isModerator: false, loading: false }),
+  useAdminRoles: () => roles,
 }));
 vi.mock('../KnowledgeEditorialPanel', () => ({
   KnowledgeEditorialPanel: ({ kind, entityId }: { kind: string; entityId: string }) => (
@@ -109,6 +113,25 @@ vi.mock('@/hooks/useCMSEditor', () => ({
 import { CMSEditorLayout } from '../CMSEditorLayout';
 
 describe('CMSEditorLayout', () => {
+  beforeEach(() => {
+    Object.assign(roles, { isAdmin: true, isModerator: false, loading: false });
+    transition.mockClear();
+  });
+  it('keeps live actions unavailable while private review permissions are loading', async () => {
+    Object.assign(roles, { isAdmin: false, loading: true });
+    render(
+      <CMSEditorLayout contentType="unified_tags" itemId="record-id" onClose={vi.fn()} />,
+      '/admin/content/unified_tags?editorTab=editorial',
+    );
+    expect(
+      await screen.findByRole('status', { name: 'Loading review permissions' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Review unified_tags:record-id')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Save$/ })).not.toBeInTheDocument();
+    fireEvent.keyDown(window, { key: 'Enter', ctrlKey: true });
+    expect(transition).not.toHaveBeenCalled();
+  });
+
   it.each(['unified_tags', 'personalities'])(
     'opens private review for the saved %s record without live-save controls',
     async (kind) => {
