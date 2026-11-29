@@ -105,6 +105,9 @@ test('sticky bars are transparent at rest and frosted once pinned', async ({ pag
 
   await page.mouse.wheel(0, 1600);
   await expect(bar).toHaveAttribute('data-stuck', '', { timeout: 5000 });
-  const bg = await bar.evaluate((e) => getComputedStyle(e).backgroundColor);
-  expect(bg).not.toBe('rgba(0, 0, 0, 0)');
+  // The attribute changes before the background transition paints its first
+  // frame. Wait for the visible fill instead of sampling that initial frame.
+  await expect
+    .poll(() => bar.evaluate((e) => getComputedStyle(e).backgroundColor))
+    .not.toBe('rgba(0, 0, 0, 0)');
 });
