@@ -307,7 +307,7 @@ function Key() {
           <span className="text-13 leading-relaxed text-muted-foreground">
             {t(
               'stiGuide.bloodMeaning',
-              'Risk exists — or rises sharply — when blood is involved (fisting, menstruation, lesions, slamming).',
+              'Risk exists, or rises sharply, when blood is involved (fisting, menstruation, lesions, slamming).',
             )}
           </span>
         </li>
@@ -847,7 +847,7 @@ export default function StiGuidePage() {
           title={t('stiGuide.protectTitle', 'What protects you')}
           lead={t(
             'stiGuide.protectIntro',
-            'No single method covers everything — stacking them is what public health calls combination prevention.',
+            'No single method covers everything. Stacking them is what public health calls combination prevention.',
           )}
         >
           <ul className="m-0 grid grid-cols-1 list-none gap-x-12 gap-y-8 p-0 md:grid-cols-2">
@@ -902,7 +902,7 @@ export default function StiGuidePage() {
             // all. The first draft said "the bar shows how many weeks…", which
             // told a reader to read the exact inverse of the datum. The mark that
             // carries the number is the bar's LEFT EDGE, and the copy now says so.
-            'Every infection needs an incubation period before a test can find it. Each bar starts at the point a test becomes reliable and runs to the end of the scale — testing before it starts can miss a real infection.',
+            'Every infection needs an incubation period before a test can find it. Each bar starts at the point a test becomes reliable and runs to the end of the scale. Testing before it starts can miss a real infection.',
           )}
         >
           {/* Wide: one table, all four columns visible, no scroll. */}
@@ -987,7 +987,7 @@ export default function StiGuidePage() {
                 );
                 const vaccineCell = (
                   <td rowSpan={Math.max(rows.length, 1)} className="py-2 pl-4 align-top text-13">
-                    {sti.vaccine_note ?? t('stiGuide.noVaccine', '—')}
+                    {sti.vaccine_note ?? t('stiGuide.noVaccine', 'None')}
                   </td>
                 );
 

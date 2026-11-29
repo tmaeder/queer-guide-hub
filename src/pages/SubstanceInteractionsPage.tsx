@@ -228,7 +228,7 @@ export default function SubstanceInteractionsPage() {
         <p className="mt-4 max-w-[68ch] text-body-lg leading-relaxed text-muted-foreground">
           {t(
             'interactions.intro',
-            'What happens when two substances are combined. Check a pair, or read the whole grid. This is a quick reference and not medical advice — a combination that is not listed is one the chart says nothing about, which is not the same as safe.',
+            'What happens when two substances are combined. Check a pair, or read the whole grid. This is a quick reference and not medical advice. A combination that is not listed is one the chart says nothing about, which is not the same as safe.',
           )}
         </p>
 

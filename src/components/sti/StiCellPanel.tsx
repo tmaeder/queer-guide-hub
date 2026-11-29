@@ -54,7 +54,7 @@ export function StiCellPanel({ open, methods, testing, onClose }: Props) {
                     <p>
                       {t(
                         'stiGuide.bloodMeaning',
-                        'Risk exists — or rises sharply — when blood is involved (fisting, menstruation, lesions, slamming).',
+                        'Risk exists, or rises sharply, when blood is involved (fisting, menstruation, lesions, slamming).',
                       )}
                     </p>
                   )}
