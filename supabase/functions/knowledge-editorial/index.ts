@@ -6,6 +6,7 @@ import {
 } from "../_shared/supabase-client.ts";
 import { chatCompletion } from "../_shared/openai-client.ts";
 import { consumeLlmBudget } from "../_shared/llm-budget.ts";
+import { parseKnowledgeModelOutput } from "../_shared/knowledge-model-output.ts";
 import {
   independentSources,
   KNOWLEDGE_DRAFT_PROMPT,
@@ -254,7 +255,7 @@ Deno.serve(async (req) => {
         }),
       }],
     });
-    const output = JSON.parse(result.content);
+    const output = parseKnowledgeModelOutput(result.content);
     if (action === "generate") {
       if (
         validateKnowledgePatch(entry.entity_type, output.patch ?? {}).length
