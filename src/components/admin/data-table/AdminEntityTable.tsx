@@ -90,7 +90,7 @@ export function AdminEntityTable<TData extends { id: string }>({
           {backTo && (
             <Link
               to={backTo}
-              className="inline-flex items-center gap-1 text-13 font-bold no-underline hover:underline"
+              className="hidden items-center gap-1 text-13 font-bold no-underline hover:underline md:inline-flex"
             >
               <ArrowLeft size={14} aria-hidden />
               {/* "Back to X". AdminPageHeader used to add the prefix, so

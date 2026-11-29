@@ -63,7 +63,7 @@ jobs:
       - name: Compile Android client Java8 API and run isolated TLS contracts
         run: node scripts/test-redirect-android.mjs
       - name: Initialize native CodeQL
-        uses: github/codeql-action/init@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           languages: java-kotlin
           build-mode: manual
@@ -72,6 +72,6 @@ jobs:
           mvn -B -ntp -f sdk/redirects/android/pom.xml clean compile dependency:build-classpath -Dmdep.outputFile=target/contract-classpath.txt
           node scripts/lib/redirect-android-platform-build.mjs
       - name: Analyze native client
-        uses: github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           category: /language:java-kotlin/native-redirects
