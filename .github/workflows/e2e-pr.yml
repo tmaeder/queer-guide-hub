@@ -219,6 +219,14 @@ jobs:
             psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f /tmp/ci-territory-verifier-fixtures.sql
           fi
 
+          # Safety-gated milestones are intentionally absent from the anonymous
+          # snapshot. Seed missing local dependencies, then let the historical
+          # data migration fill and validate its own text and source links.
+          if [ -f /tmp/migrations/99991795947806_milestone_what_changed_batch5_laws.sql ] && ! grep -qx '99991795947806' snapshot/versions.txt; then
+            DB_URL="$DB_URL" node scripts/ci/seed-milestone-laws-migration.mjs > /tmp/ci-milestone-laws-fixtures.sql
+            psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f /tmp/ci-milestone-laws-fixtures.sql
+          fi
+
           # Only the PR's NEW migrations: versions production has not applied.
           for f in $(ls /tmp/migrations/*.sql | sort); do
             v=$(basename "$f" | cut -d_ -f1)
