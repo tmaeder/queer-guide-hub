@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
+import { useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
@@ -458,8 +459,26 @@ export default function StiGuidePage() {
     return m;
   }, [protection]);
 
-  const [mode, setMode] = useState<'practice' | 'infection'>('infection');
-  const [picked, setPicked] = useState<string[]>([]);
+  // "What I do" picks live in the URL (?do=rimming,kissing) so a result can
+  // be shared; unknown slugs are dropped. A link with picks opens that view.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [mode, setMode] = useState<'practice' | 'infection'>(() =>
+    searchParams.get('do') ? 'practice' : 'infection',
+  );
+  const picked = useMemo(() => {
+    const known = new Set(practices.map((p) => p.slug));
+    return [...new Set((searchParams.get('do') ?? '').split(',').filter((x) => known.has(x)))];
+  }, [searchParams, practices]);
+  const setPicked = (slugs: string[]) =>
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (slugs.length) next.set('do', slugs.join(','));
+        else next.delete('do');
+        return next;
+      },
+      { replace: true },
+    );
   const [openCell, setOpenCell] = useState<{
     sti: MatrixSti;
     practice: MatrixPractice;
