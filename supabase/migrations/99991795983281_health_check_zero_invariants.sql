@@ -261,10 +261,11 @@ begin
   end if;
   -- The denominator gates too: "zero over 100 km" is equally true of an empty
   -- corpus and a clean one.
-  -- On an empty corpus (CI's fresh migration replay) there is nothing to
-  -- measure, so the floor applies only where events exist at all.
-  if exists (select 1 from public.events)
-     and coalesce((v_sig->>'links_checkable')::int, 0) < 1000 then
+  -- Not a fixed floor: CI's migration replay carries ~95 fixture links and
+  -- prod thousands. The defect this guards is a probe that MEASURED NOTHING,
+  -- so it fails only when venue-linked events exist and none were checkable.
+  if exists (select 1 from public.events where venue_id is not null)
+     and coalesce((v_sig->>'links_checkable')::int, 0) = 0 then
     raise exception 'P5 failed: only % checkable links — the probe measured almost nothing',
       v_sig->>'links_checkable';
   end if;

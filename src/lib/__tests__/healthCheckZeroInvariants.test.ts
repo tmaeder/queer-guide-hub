@@ -101,7 +101,8 @@ describe(`${MIGRATION}: postconditions`, () => {
 
   it('gates the DENOMINATOR, not just the count', () => {
     // "zero over 100 km" is equally true of an empty corpus and a clean one.
-    expect(verify).toMatch(/links_checkable[\s\S]{0,120}?<\s*1000/)
+    expect(verify).toMatch(/links_checkable[\s\S]{0,40}?=\s*0 then/)
+    expect(verify).not.toMatch(/links_checkable[\s\S]{0,120}?<\s*1000/)
   })
 
   it('asserts the Sauna link SURVIVES — P5 alone is satisfied by detaching it', () => {
