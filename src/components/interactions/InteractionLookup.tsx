@@ -23,6 +23,20 @@ import {
 
 export const MAX_PICKS = 2;
 
+/** One-tap pairs people ask about most, chemsex first. Slugs from the chart axis. */
+const COMMON_PAIRS: ReadonlyArray<readonly [string, string]> = [
+  ['ghb', 'alcohol'],
+  ['poppers', 'viagra'],
+  ['mdma', 'ssris'],
+  ['methamphetamine', 'alcohol'],
+];
+
+/** The name the reader typed: the brand when the pick is one, not its generic. */
+const pickLabel = (slug: string, axis: Props['axis']) => {
+  const r = resolvePick(slug, axis)!;
+  return (r.brand ?? r.substance).name;
+};
+
 interface Props {
   axis: readonly Substance[];
   byPair: ReadonlyMap<string, Rating>;
@@ -144,6 +158,29 @@ export function InteractionLookup({ axis, byPair, aliases, picks, onPicksChange 
           </Popover>
         )}
       </div>
+
+      {picks.length === 0 && (
+        <div className="mt-4">
+          <p className="text-2xs font-bold uppercase tracking-label text-muted-foreground">
+            {t('interactions.commonPairs', 'Common combinations')}
+          </p>
+          <ul className="m-0 mt-2 flex list-none flex-wrap gap-2 p-0">
+            {COMMON_PAIRS.filter(([a, b]) => resolvePick(a, axis) && resolvePick(b, axis)).map(
+              ([a, b]) => (
+                <li key={`${a}+${b}`}>
+                  <button
+                    type="button"
+                    onClick={() => onPicksChange([a, b])}
+                    className="min-h-9 rounded-badge bg-card px-2.5 py-1.5 text-13 font-bold shadow-soft hover:bg-foreground hover:text-background"
+                  >
+                    {pickLabel(a, axis)} + {pickLabel(b, axis)}
+                  </button>
+                </li>
+              ),
+            )}
+          </ul>
+        </div>
+      )}
 
       <div aria-live="polite" className="mt-4">
         {resolved
