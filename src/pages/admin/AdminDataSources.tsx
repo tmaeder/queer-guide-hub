@@ -490,7 +490,7 @@ export default function AdminDataSources() {
               onChange={(e) => changeFilter('search', e.target.value)}
             />
           </div>
-          <div className="grid grid-cols-1 items-end gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 items-end gap-2 sm:gap-4 lg:grid-cols-4">
             <FilterSelect
               label="Registry"
               value={filters.registry}
