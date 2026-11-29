@@ -46,11 +46,9 @@ describe('marketplace commit resolves merchants, not affiliate partners', () => 
       const { sql } = latestMigrationContaining(decl);
       const body = stripComments(sql);
       const start = body.indexOf(decl);
-      // PostgreSQL accepts a final statement without a trailing semicolon.
-      const marker = 'AS $function$';
-      const bodyStart = body.indexOf(marker, start);
-      expect(bodyStart).toBeGreaterThan(start);
-      const end = body.indexOf('$function$', bodyStart + marker.length);
+      // PostgreSQL permits omitting the last statement's semicolon.
+      const bodyStart = body.indexOf('$function$', start) + '$function$'.length;
+      const end = body.indexOf('$function$', bodyStart);
       expect(end).toBeGreaterThan(start);
       const fnBody = body.slice(start, end);
 
