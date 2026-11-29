@@ -19,8 +19,25 @@ const ROUTES = ['/', '/venues', '/events', '/news', '/marketplace', '/cities'];
 // would keep fullPage via STATIC_ROUTES.
 const STATIC_ROUTES = new Set<string>();
 
+// Pages that pick a city from the visitor's IP (/api/geo) would otherwise show
+// wherever the CI runner resolves to. It resolved to Cheyenne, which has no
+// listings, so /events was baselined as an empty "no events" page. Pin Berlin.
+const PINNED_GEO = {
+  latitude: 52.52,
+  longitude: 13.405,
+  city: 'Berlin',
+  country: 'DE',
+  region: 'Berlin',
+};
+
 test.describe('Mobile visual regression', () => {
   test.setTimeout(60_000);
+
+  test.beforeEach(async ({ page }) => {
+    await page.route('**/api/geo', (route) =>
+      route.fulfill({ json: PINNED_GEO, headers: { 'cache-control': 'no-store' } }),
+    );
+  });
 
   for (const route of ROUTES) {
     test(`${route} mobile screenshot`, async ({ page }) => {
