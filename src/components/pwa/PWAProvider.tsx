@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { toast } from 'sonner';
 import i18n from '@/i18n';
 import { WifiOff } from '@/components/icons';
+import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 
 /** The persistent offline toast, so coming back online can dismiss it. */
 const NETWORK_TOAST_ID = 'network-status';
@@ -35,9 +36,8 @@ export const usePWA = () => useContext(PWAContext);
 
 export function PWAProvider({ children }: { children: ReactNode }) {
   const [canInstall, setCanInstall] = useState(false);
-  const [isOnline, setIsOnline] = useState(() =>
-    typeof navigator !== 'undefined' ? navigator.onLine : true,
-  );
+  const isOnline = useOnlineStatus();
+  const previousOnline = useRef<boolean | undefined>(undefined);
   const deferredPrompt = useRef<BeforeInstallPromptEvent | null>(null);
 
   const isInstalled =
@@ -72,32 +72,23 @@ export function PWAProvider({ children }: { children: ReactNode }) {
   // connection is gone (a 5s toast left people offline with no sign of it),
   // and "Back online" takes its place.
   useEffect(() => {
-    const onOnline = () => {
-      setIsOnline(true);
+    const previous = previousOnline.current;
+    previousOnline.current = isOnline;
+    if (previous === isOnline) return;
+    if (isOnline && previous === false) {
       // Dismiss, then a fresh toast: reusing the id would keep the offline
       // description, because Sonner merges fields into an existing toast.
       toast.dismiss(NETWORK_TOAST_ID);
       toast.success(i18n.t('pwa.backOnline'), { duration: 3000 });
-    };
-    const onOffline = () => {
-      setIsOnline(false);
+    } else if (!isOnline) {
       toast.warning(i18n.t('pwa.offline.title'), {
         id: NETWORK_TOAST_ID,
         description: i18n.t('pwa.offline.description'),
         icon: <WifiOff size={20} aria-hidden />,
         duration: Infinity,
       });
-    };
-    // Opened while already offline: no 'offline' event will fire.
-    if (!navigator.onLine) onOffline();
-
-    window.addEventListener('online', onOnline);
-    window.addEventListener('offline', onOffline);
-    return () => {
-      window.removeEventListener('online', onOnline);
-      window.removeEventListener('offline', onOffline);
-    };
-  }, []);
+    }
+  }, [isOnline]);
 
   // Service worker registration + update flow
   useEffect(() => {

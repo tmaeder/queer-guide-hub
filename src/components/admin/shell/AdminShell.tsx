@@ -251,8 +251,12 @@ export function AdminShell() {
                   nav, and a visible heading above it would be chrome the desktop
                   sidebar does not have. Without a name this is a role="dialog"
                   with nothing to announce. */}
-              <SheetContent side="left" className="w-[260px] p-0" aria-label="Admin navigation">
-                {sidebar}
+              <SheetContent
+                side="left"
+                className="w-[min(300px,85vw)] p-0"
+                aria-label="Admin navigation"
+              >
+                <AdminSidebar inDrawer />
               </SheetContent>
             </Sheet>
           ) : (
@@ -264,12 +268,12 @@ export function AdminShell() {
             {/* Mobile top bar: menu + current page + ⌘K */}
             {isMobile && (
               <div
-                className={`sticky top-0 z-[1200] flex items-center gap-2 border-b border-border bg-background py-2 ${PAGE_GUTTER}`}
+                className={`sticky top-0 z-[1200] flex items-center gap-2 border-b border-border bg-background py-1 ${PAGE_GUTTER}`}
               >
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="h-8 w-8 p-0"
+                  className="h-11 w-11 p-0"
                   aria-label="Open admin navigation"
                   onClick={() => setMobileOpen(true)}
                 >
@@ -281,7 +285,7 @@ export function AdminShell() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="h-8 w-8 p-0"
+                  className="h-11 w-11 p-0"
                   aria-label="Open command palette"
                   onClick={() => window.dispatchEvent(new Event(OPEN_COMMAND_PALETTE_EVENT))}
                 >
