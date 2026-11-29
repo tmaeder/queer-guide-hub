@@ -1,3 +1,6 @@
+vi.mock('@/hooks/knowledge/useKnowledgeDiagramApproval', () => ({
+  useKnowledgeDiagramApproval: () => ({ data: [], isError: false }),
+}));
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, it, expect, vi } from 'vitest';
