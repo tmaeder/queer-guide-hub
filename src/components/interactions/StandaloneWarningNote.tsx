@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { interactionVisual } from '@/lib/substanceRisk';
 import { standaloneWarning } from '@/lib/interactions/standaloneWarnings';
+import { SourcedText } from './SourcedText';
 
 /**
  * "Dangerous on its own" — rendered above any answer about the substance, so
@@ -25,7 +26,7 @@ export function StandaloneWarningNote({ slug, name }: { slug: string; name: stri
         <strong>
           {t('interactions.aloneTitle', '{{name}} is dangerous on its own.', { name })}
         </strong>{' '}
-        {w.text}{' '}
+        <SourcedText text={w.text} from={w.source} />{' '}
         <a href={w.url} target="_blank" rel="noopener noreferrer" className="whitespace-nowrap">
           {w.source}
         </a>

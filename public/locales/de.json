@@ -123,7 +123,10 @@
       "methamphetamine": "Methamphetamin",
       "dextromethorphan": "Dextromethorphan",
       "synthetic-cannabinoids": "Synthetische Cannabinoide"
-    }
+    },
+    "translatedFrom": "Übersetzt aus {{source}} · Original zeigen",
+    "translatedShowOriginal": "Übersetzt · Original zeigen",
+    "showTranslation": "Übersetzung zeigen"
   },
   "eventTypes": {
     "party": "Party",

@@ -123,7 +123,10 @@
       "methamphetamine": "메스암페타민",
       "dextromethorphan": "덱스트로메토르판",
       "synthetic-cannabinoids": "합성 카나비노이드"
-    }
+    },
+    "translatedFrom": "{{source}} 번역 · 원문 보기",
+    "translatedShowOriginal": "번역 · 원문 보기",
+    "showTranslation": "번역 보기"
   },
   "eventTypes": {
     "party": "파티",

@@ -12,6 +12,7 @@ import { RouteStrip, type RouteStation } from '@/components/transit/RouteStrip';
 import { useActiveStation } from '@/hooks/useActiveStation';
 import { useMeta } from '@/hooks/useMeta';
 import { tr } from '@/lib/knowledgeI18n';
+import { SourcedText } from '@/components/interactions/SourcedText';
 import { useGeoCountry } from '@/hooks/useGeoCountry';
 import { TestingSitesBand } from '@/components/health/TestingSitesBand';
 import { RiskMark } from '@/components/health/RiskMark';
@@ -1066,7 +1067,7 @@ export default function StiGuidePage() {
                           <TestingWindow row={row} />
                           {row.note && (
                             <p className="mt-2 text-2xs leading-relaxed text-muted-foreground">
-                              {row.note}
+                              <SourcedText text={row.note} />
                             </p>
                           )}
                         </td>
@@ -1114,7 +1115,7 @@ export default function StiGuidePage() {
                         </p>
                         {row.note && (
                           <p className="mt-1.5 text-2xs leading-relaxed text-muted-foreground">
-                            {row.note}
+                            <SourcedText text={row.note} />
                           </p>
                         )}
                       </div>

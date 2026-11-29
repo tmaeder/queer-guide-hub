@@ -123,7 +123,10 @@
       "methamphetamine": "甲基苯丙胺",
       "dextromethorphan": "右美沙芬",
       "synthetic-cannabinoids": "合成大麻素"
-    }
+    },
+    "translatedFrom": "译自 {{source}} · 查看原文",
+    "translatedShowOriginal": "译文 · 查看原文",
+    "showTranslation": "查看译文"
   },
   "eventTypes": {
     "party": "派对",
