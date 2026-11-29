@@ -145,7 +145,11 @@ export function InteractionLookup({ axis, byPair, aliases, picks, onPicksChange 
                         <CommandItem
                           key={x.id}
                           value={x.slug}
-                          keywords={[x.name, ...(aliases?.get(x.id) ?? [])]}
+                          keywords={[
+                            x.name,
+                            ...(x.nameEn ? [x.nameEn] : []),
+                            ...(aliases?.get(x.id) ?? []),
+                          ]}
                           onSelect={() => add(x.slug)}
                         >
                           {x.name}
