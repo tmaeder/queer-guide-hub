@@ -59,7 +59,7 @@ export function PracticeLookup({
 }: Props) {
   const { t, i18n } = useTranslation();
   // German capitalises nouns, so a practice keeps its case mid-sentence there.
-  const inline = (label: string) => (i18n.language.startsWith('de') ? label : label.toLowerCase());
+  const inline = (label: string) => (i18n.language?.startsWith('de') ? label : label.toLowerCase());
   const practices = groups.flatMap((g) => g.practices);
   const { rows, none } = exposuresFor(picked, stis, practices, cells, methodsBySti);
   const toggle = (slug: string) =>
