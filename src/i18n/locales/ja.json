@@ -14,7 +14,60 @@
     "sources": "出典と参考文献",
     "fullEntry": "項目全体を読む",
     "moreTerms": "このトピックの他の用語",
-    "glossary": "用語集を見る"
+    "glossary": "用語集を見る",
+    "interaction": {
+      "dangerous": {
+        "label": "危険",
+        "meaning": "絶対に避けてください。死亡につながるおそれがあり、作用は予測できません。"
+      },
+      "unsafe": {
+        "label": "安全でない",
+        "meaning": "身体に害が及ぶリスクがかなりあります。できる限り避けてください。"
+      },
+      "caution": {
+        "label": "注意",
+        "meaning": "通常は身体に害はありませんが、不快になったり刺激が強すぎたりすることがあり、相乗作用は予測しにくいです。"
+      },
+      "unknown": {
+        "label": "不明",
+        "meaning": "信頼できる情報がありません。警告がないことは安全の証拠ではありません。"
+      },
+      "low_risk_decrease": {
+        "label": "低リスク、作用減弱",
+        "meaning": "作用は打ち消し合います。一方がもう一方の作用を弱めます。"
+      },
+      "low_risk_no_synergy": {
+        "label": "低リスク、相乗作用なし",
+        "meaning": "作用は足し合わされますが、それぞれの薬物単独の作用を超える予想外のことは起きません。"
+      },
+      "low_risk_synergy": {
+        "label": "低リスク、相乗作用あり",
+        "meaning": "互いの作用を強め合います。慎重に使えば低リスクですが、予想より強く効きます。"
+      }
+    },
+    "stiRisk": {
+      "high": {
+        "label": "高リスク",
+        "meaning": "コンドームなどで防護しないセックスでの、この感染症の主な感染経路です。"
+      },
+      "medium": {
+        "label": "中リスク",
+        "meaning": "この経路でも感染しますが、主な経路ほど効率的ではありません。"
+      },
+      "low": {
+        "label": "低リスク",
+        "meaning": "この経路での感染は報告されていますが、まれです。"
+      }
+    },
+    "class": {
+      "depressants": "抑制剤",
+      "stimulants": "興奮剤",
+      "empathogens": "エンパソーゲン",
+      "psychedelics": "幻覚剤",
+      "cannabinoids": "カンナビノイド",
+      "dissociatives": "解離性薬物",
+      "medications": "医薬品・その他"
+    }
   },
   "eventTypes": {
     "party": "パーティー",
@@ -7148,7 +7201,90 @@
     "axisNote": "目盛りはリスクから0〜{{n}}週間です。",
     "credit": "出典",
     "creditVia": "Kink Responsibly（Darklands）による紹介に基づく。",
-    "creditAlso": "追加の感染経路の出典"
+    "creditAlso": "追加の感染経路の出典",
+    "group": {
+      "anorectal": "アナルセックス・アナルプレイ",
+      "oral_touching": "オーラル・タッチ",
+      "chems": "ケムセックス",
+      "vaginal": "ワギナルセックス"
+    },
+    "practiceDesc": {
+      "anal-penetration": "ペニス、指、トイを肛門に挿入すること",
+      "fisting": "手を肛門または膣に入れること",
+      "rimming": "口や舌で肛門に触れること",
+      "toy-sharing": "洗わずに、またはコンドームを替えずに同じセックストイを使うこと",
+      "fellatio": "口でペニスに触れること",
+      "kissing": "口と口でのキス",
+      "sexual-caress": "性器や肌をこすり合わせること、指での愛撫、触れ合い",
+      "syringe-sharing": "注射針や注射器を共用すること（スラミングを含む）",
+      "straw-sharing": "薬物を鼻から吸うためのストローや紙幣を共用すること",
+      "vaginal-penetration": "ペニス、指、トイを膣に挿入すること",
+      "cunnilingus": "口で外陰部や膣に触れること",
+      "mutual-masturbation": "互いの性器を手で触れ合うこと",
+      "scat": "セックス中に便に触れること"
+    },
+    "practices": {
+      "scat": "便との接触（スカトロ）",
+      "fisting": "フィスティング",
+      "kissing": "キス",
+      "rimming": "リミング",
+      "fellatio": "フェラチオ",
+      "cunnilingus": "クンニリングス",
+      "toy-sharing": "セックストイの共用",
+      "sexual-caress": "肌と肌の接触",
+      "straw-sharing": "吸引用ストローの共用",
+      "syringe-sharing": "注射器の共用（スラミング）",
+      "anal-penetration": "アナル挿入",
+      "mutual-masturbation": "相互マスターベーション",
+      "vaginal-penetration": "膣への挿入"
+    },
+    "infections": {
+      "hiv": "HIV",
+      "mpox": "エムポックス",
+      "shigella": "細菌性赤痢（シゲラ）",
+      "syphilis": "梅毒",
+      "chlamydia": "クラミジア",
+      "gonorrhea": "淋菌感染症",
+      "hepatitis-a": "A型肝炎",
+      "hepatitis-b": "B型肝炎",
+      "hepatitis-c": "C型肝炎",
+      "genital-warts": "尖圭コンジローマ",
+      "genital-herpes": "性器ヘルペス"
+    },
+    "methods": {
+      "pep": {
+        "label": "PEP",
+        "description": "コンドームやPrEPなしで性的接触をした後、72時間以内に開始する1か月間の緊急HIV治療です。病院の救急外来やHIV拠点病院で受けられます。"
+      },
+      "prep": {
+        "label": "PrEP",
+        "description": "HIVの感染が成立しないよう予防的に飲む薬で、コンドームをいつも使えるとは限らない場合のためのものです。予防できるのはHIVだけです。その他の感染症にはコンドームを併用してください。"
+      },
+      "condom-use": {
+        "label": "コンドームの使用",
+        "description": "最もよく知られた予防方法で、ほとんどの性感染症に有効です。破れを防ぐため、合ったサイズと水性またはシリコン系の潤滑剤を使ってください。"
+      },
+      "u-equals-u": {
+        "label": "U=U",
+        "description": "Undetectable = Untransmittable（検出限界未満なら感染しない）：HIVとともに生きる人が薬を正しく服用し、ウイルス量を検出限界未満に保っていれば、HIVを感染させることはありません。"
+      },
+      "vaccination": {
+        "label": "ワクチン接種",
+        "description": "一部のウイルス性性感染症（A型肝炎、B型肝炎、HPV、エムポックス）を長期的に予防します。ワクチン接種を最新の状態に保ち、医師に相談してください。"
+      },
+      "gloves-hygiene": {
+        "label": "手袋・手洗い",
+        "description": "フィスティングなど手を使うプレイでは、ウイルス性・細菌性の性感染症の感染を防ぐために欠かせません。衛生は互いの身体への敬意の表れです。"
+      },
+      "no-needle-sharing": {
+        "label": "注射針を共用しない",
+        "description": "注射による薬物使用（スラミング）の際、血液を介した感染を防ぐために不可欠です。必ず自分専用の滅菌済みセットを使ってください。"
+      },
+      "testing-treatment": {
+        "label": "定期的な検査と治療",
+        "description": "多くの感染症は症状が出ないため、確実に知る方法は検査だけです。自分が治療を受けることは、セックスのパートナーを直接守ることにもなります。"
+      }
+    }
   },
   "interactions": {
     "title": "薬物の相互作用チャート",

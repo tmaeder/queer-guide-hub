@@ -7,6 +7,7 @@ import {
   ArrowRight,
   ArrowUpRight,
 } from '@/components/icons';
+import { tr } from './knowledgeI18n';
 
 /**
  * The locked palette for drug-interaction risk.
@@ -106,7 +107,7 @@ const VISUALS: Record<InteractionStatus, InteractionVisual> = {
     tint: '204 94% 94%',
     ink: '201 90% 27%',
     label: 'Low risk, decreased',
-    meaning: 'Effects are subtractive — one blunts the other.',
+    meaning: 'Effects are subtractive: one blunts the other.',
     Icon: ArrowDownRight,
     severity: 5,
   },
@@ -149,7 +150,13 @@ export function isInteractionStatus(v: string): v is InteractionStatus {
  * honest render is "we don't know", never a blank cell that reads as safe.
  */
 export function interactionVisual(status: string): InteractionVisual {
-  return isInteractionStatus(status) ? VISUALS[status] : VISUALS.unknown;
+  const key = isInteractionStatus(status) ? status : 'unknown';
+  const v = VISUALS[key];
+  return {
+    ...v,
+    label: tr(`knowledge.interaction.${key}.label`, v.label),
+    meaning: tr(`knowledge.interaction.${key}.meaning`, v.meaning),
+  };
 }
 
 /**

@@ -3,7 +3,7 @@ import { Check, Droplet, Heart, Smile, Syringe } from '@/components/icons';
 import { RiskMark } from '@/components/health/RiskMark';
 import { transmissionRiskVisual } from '@/lib/stiRisk';
 import { protectionIcon } from '@/lib/stiProtectionIcons';
-import { exposuresFor, GROUP_LABELS, PRACTICE_DESCRIPTIONS } from '@/lib/stiGuide/practiceLookup';
+import { exposuresFor, groupLabel, practiceDescription } from '@/lib/stiGuide/practiceLookup';
 import type { Cell, PracticeGroup, Sti } from '@/lib/stiGuideModel';
 import { cn } from '@/lib/utils';
 import { TransitIcon } from '@/components/transit/TransitIcon';
@@ -57,7 +57,9 @@ export function PracticeLookup({
   picked,
   onPickedChange,
 }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  // German capitalises nouns, so a practice keeps its case mid-sentence there.
+  const inline = (label: string) => (i18n.language.startsWith('de') ? label : label.toLowerCase());
   const practices = groups.flatMap((g) => g.practices);
   const { rows, none } = exposuresFor(picked, stis, practices, cells, methodsBySti);
   const toggle = (slug: string) =>
@@ -68,7 +70,7 @@ export function PracticeLookup({
       <div className="grid gap-4 sm:grid-cols-2">
         {groups.map((g) => {
           const Icon = GROUP_ICONS[g.group] ?? Heart;
-          const label = GROUP_LABELS[g.group] ?? g.group;
+          const label = groupLabel(g.group);
           return (
             <fieldset key={g.group} className="m-0 min-w-0 border-0 p-0">
               <legend className="mb-2 flex items-center gap-1.5 text-2xs font-bold uppercase tracking-label text-muted-foreground">
@@ -83,7 +85,7 @@ export function PracticeLookup({
                       <button
                         type="button"
                         aria-pressed={on}
-                        title={PRACTICE_DESCRIPTIONS[p.slug]}
+                        title={practiceDescription(p.slug)}
                         onClick={() => toggle(p.slug)}
                         className={cn(
                           'inline-flex min-h-9 items-center gap-1.5 rounded-badge px-2.5 py-1.5 text-13 font-bold',
@@ -140,7 +142,7 @@ export function PracticeLookup({
                   </div>
                   <p className="mt-1 text-13 text-muted-foreground">
                     {t('stiGuide.via', 'via {{list}}', {
-                      list: r.practices.map((p) => p.label.toLowerCase()).join(', '),
+                      list: r.practices.map((p) => inline(p.label)).join(', '),
                     })}
                   </p>
                   {r.methods.length > 0 && (

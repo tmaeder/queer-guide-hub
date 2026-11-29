@@ -1,4 +1,5 @@
 import { AlertOctagon, AlertTriangle, Circle, Droplet } from '@/components/icons';
+import { tr } from './knowledgeI18n';
 
 /**
  * The locked palette for STI transmission risk.
@@ -100,5 +101,11 @@ export function isTransmissionRisk(v: string): v is TransmissionRisk {
  * on a safety chart.
  */
 export function transmissionRiskVisual(risk: string): TransmissionRiskVisual {
-  return isTransmissionRisk(risk) ? VISUALS[risk] : VISUALS.high;
+  const key = isTransmissionRisk(risk) ? risk : 'high';
+  const v = VISUALS[key];
+  return {
+    ...v,
+    label: tr(`knowledge.stiRisk.${key}.label`, v.label),
+    meaning: tr(`knowledge.stiRisk.${key}.meaning`, v.meaning),
+  };
 }
