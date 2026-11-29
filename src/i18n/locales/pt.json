@@ -7340,6 +7340,16 @@
         "label": "Testagem e tratamento regulares",
         "description": "Testar é a única forma de ter certeza, já que muitas infecções não causam sintomas. Tratar-se também protege diretamente suas parcerias sexuais."
       }
+    },
+    "testKind": {
+      "blood-test": "Exame de sangue",
+      "lab-blood-test": "Exame de sangue laboratorial",
+      "rapid-test": "Teste rápido",
+      "rapid-test-self-test": "Teste rápido / autoteste",
+      "stool-sample": "Amostra de fezes",
+      "swab-urine-test": "Coleta com swab / exame de urina",
+      "swab-of-a-lesion": "Swab de uma lesão",
+      "visual-check-swab": "Inspeção visual / swab"
     }
   },
   "interactions": {

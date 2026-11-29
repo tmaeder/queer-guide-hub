@@ -7306,6 +7306,16 @@
         "label": "Regular testing & treatment",
         "description": "Testing is the only way to be certain, since many infections cause no symptoms. Treating yourself also directly protects your sexual partners."
       }
+    },
+    "testKind": {
+      "blood-test": "Blood test",
+      "lab-blood-test": "Lab blood test",
+      "rapid-test": "Rapid test",
+      "rapid-test-self-test": "Rapid test / self-test",
+      "stool-sample": "Stool sample",
+      "swab-urine-test": "Swab / urine test",
+      "swab-of-a-lesion": "Swab of a lesion",
+      "visual-check-swab": "Visual check / swab"
     }
   },
   "interactions": {

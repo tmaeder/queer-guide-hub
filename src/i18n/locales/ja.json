@@ -7340,6 +7340,16 @@
         "label": "定期的な検査と治療",
         "description": "多くの感染症は症状が出ないため、確実に知る方法は検査だけです。自分が治療を受けることは、セックスのパートナーを直接守ることにもなります。"
       }
+    },
+    "testKind": {
+      "blood-test": "血液検査",
+      "lab-blood-test": "検査機関での血液検査",
+      "rapid-test": "迅速検査",
+      "rapid-test-self-test": "迅速検査／セルフ検査",
+      "stool-sample": "便検査",
+      "swab-urine-test": "スワブ／尿検査",
+      "swab-of-a-lesion": "病変部のスワブ",
+      "visual-check-swab": "目視確認／スワブ"
     }
   },
   "interactions": {

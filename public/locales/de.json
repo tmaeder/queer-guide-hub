@@ -7340,6 +7340,16 @@
         "label": "Regelmäßig testen & behandeln",
         "description": "Ein Test ist der einzige Weg zur Gewissheit, da viele Infektionen keine Symptome verursachen. Wenn du dich behandeln lässt, schützt du auch direkt deine Sexpartner*innen."
       }
+    },
+    "testKind": {
+      "blood-test": "Bluttest",
+      "lab-blood-test": "Labor-Bluttest",
+      "rapid-test": "Schnelltest",
+      "rapid-test-self-test": "Schnelltest / Selbsttest",
+      "stool-sample": "Stuhlprobe",
+      "swab-urine-test": "Abstrich / Urintest",
+      "swab-of-a-lesion": "Abstrich einer Läsion",
+      "visual-check-swab": "Sichtkontrolle / Abstrich"
     }
   },
   "interactions": {
