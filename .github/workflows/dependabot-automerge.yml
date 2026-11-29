@@ -1,0 +1,21 @@
+# Arms GitHub auto-merge on every Dependabot PR, majors included.
+# The merge still waits for every required check on main; anything that must
+# not move (e.g. typescript, zxcvbn majors) is held back by the ignore list in
+# .github/dependabot.yml, not here.
+name: Dependabot auto-merge
+
+on: pull_request_target
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  automerge:
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh pr merge --auto --squash "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
