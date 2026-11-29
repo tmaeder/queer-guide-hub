@@ -241,14 +241,26 @@ Deno.serve(async (req) => {
       const ids = candidates.map((r: Row) => r[cfg.id_field] as string)
       const { data: existing } = await supabase
         .from('ai_suggestions')
-        .select('entity_id')
+        .select('entity_id, status, current_value')
         .eq('suggestion_type', 'translation')
         .eq('entity_type', body.table)
         .eq('locale', body.locale)
         .eq('proposed_value->>field', field)
         .in('entity_id', ids)
-        .in('status', ['pending', 'approved'])
-      const skipIds = new Set((existing ?? []).map(r => r.entity_id))
+        .in('status', ['pending', 'approved', 'rejected'])
+      // A reviewer's rejection holds for the source text it was made against:
+      // the same English is not re-translated and re-queued forever, but an
+      // edited source gets a fresh translation.
+      const sourceOf = new Map(candidates.map((r: Row) => [r[cfg.id_field] as string, String(r[field])]))
+      const skipIds = new Set(
+        (existing ?? [])
+          .filter((e) =>
+            e.status !== 'rejected' ||
+            (e.current_value as { value?: string } | null)?.value ===
+              decodeHtmlEntities(sourceOf.get(e.entity_id as string) ?? ''),
+          )
+          .map((e) => e.entity_id),
+      )
       pending = candidates.filter((r: Row) => !skipIds.has(r[cfg.id_field] as string)).slice(0, batchLimit)
     }
 
