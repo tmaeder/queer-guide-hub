@@ -11,7 +11,70 @@ export function knowledgeSourceUrl(raw: string) {
 }
 export async function fetchKnowledgeSource(
   raw: string,
-): Promise<{ text: string; url: string; hash: string }> {
+  options: {
+    section?: string;
+    extract?: (
+      url: string,
+    ) => Promise<{ text: string; url: string; method?: string }>;
+  } = {},
+): Promise<{ text: string; url: string; hash: string; method: string }> {
+  // Validate before entering the fallback: a refused URL must never reach it.
+  knowledgeSourceUrl(raw);
+  if (
+    options.section !== undefined &&
+    (typeof options.section !== "string" || !options.section.trim() ||
+      options.section.length > 200)
+  ) {
+    throw new Error("Evidence section must contain 1–200 characters");
+  }
+  try {
+    return await fetchDirectKnowledgeSource(raw, options.section);
+  } catch (error) {
+    // Redirect-boundary failures must not be retried through another transport.
+    if (
+      !options.extract ||
+      (error instanceof Error && /Source host needs review/.test(error.message))
+    ) throw error;
+    const source = await options.extract(raw);
+    knowledgeSourceUrl(source.url);
+    const text = source.text.replace(/\s+/g, " ").trim();
+    if (new TextEncoder().encode(text).byteLength > 500000) {
+      throw new Error("Extracted source exceeds 500 KB limit");
+    }
+    if (
+      text.length < 200 ||
+      /access denied|just a moment|security check|attention required|verify you are human/i
+        .test(text.slice(0, 500))
+    ) {
+      throw new Error("Source has insufficient readable evidence");
+    }
+    return evidence(
+      selectEvidence(text, options.section),
+      source.url,
+      source.method ?? "Internal main-content extraction",
+    );
+  }
+}
+async function evidence(text: string, url: string, method: string) {
+  const hash = [
+    ...new Uint8Array(
+      await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)),
+    ),
+  ].map((n) => n.toString(16).padStart(2, "0")).join("");
+  return { text, url, hash, method };
+}
+function selectEvidence(text: string, section?: string) {
+  let start = 0;
+  if (section !== undefined) {
+    const index = text.toLowerCase().indexOf(
+      section.trim().replace(/\s+/g, " ").toLowerCase(),
+    );
+    if (index < 0) throw new Error("Reviewed evidence section was not found");
+    start = Math.max(0, index - 1000);
+  }
+  return text.slice(start, start + 22000);
+}
+async function fetchDirectKnowledgeSource(raw: string, section?: string) {
   let url = knowledgeSourceUrl(raw);
   for (let hop = 0; hop < 4; hop++) {
     const response = await fetch(url, {
@@ -55,19 +118,21 @@ export async function fetchKnowledgeSource(
       offset += chunk.length;
     }
     const html = new TextDecoder().decode(buffer);
-    const text = stripRawTextElements(html).replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&")
-      .replace(/\s+/g, " ").trim().slice(0, 22000);
+    const text = stripRawTextElements(html).replace(/<[^>]+>/g, " ").replace(
+      /&nbsp;/g,
+      " ",
+    ).replace(/&amp;/g, "&")
+      .replace(/\s+/g, " ").trim();
     if (
       text.length < 200 ||
       /<title[^>]*>[^<]*(access denied|just a moment|security check|attention required|verify you are human)/i
         .test(html)
     ) throw new Error("Source has insufficient readable evidence");
-    const hash = [
-      ...new Uint8Array(
-        await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)),
-      ),
-    ].map((n) => n.toString(16).padStart(2, "0")).join("");
-    return { text, url: url.href, hash };
+    return evidence(
+      selectEvidence(text, section),
+      url.href,
+      "Direct publisher fetch",
+    );
   }
   throw new Error("Too many source redirects");
 }

@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
+  knowledgeSourceClaims,
   validateKnowledgePatch,
   independentSources,
   normalizeEvaluation,
@@ -47,6 +48,31 @@ describe('knowledge publishing policy', () => {
         long_description: '<h2>Everyday use</h2><p>A concrete explanation.</p>',
       }),
     ).toEqual([]));
+  it('keeps claim scope and source relationships without recycling historical evidence', () => {
+    const source = {
+      id: 'record',
+      url: 'https://glaad.org/reference/terms/',
+      title: 'Terms',
+      publisher: 'GLAAD',
+      kind: 'authoritative',
+      supports: 'Definitions',
+      independence_note: 'A separate authored work',
+      access_scope: 'Main text',
+      excerpt: 'Stale earlier source text',
+      content_hash: 'old-hash',
+      retrieved_at: '2020-01-01',
+    };
+    const claims = JSON.parse(JSON.stringify(knowledgeSourceClaims([source])));
+    expect(claims[0]).toMatchObject({
+      id: 'record',
+      supports: 'Definitions',
+      independence_note: 'A separate authored work',
+      access_scope: 'Main text',
+    });
+    expect(claims[0]).not.toHaveProperty('excerpt');
+    expect(claims[0]).not.toHaveProperty('content_hash');
+    expect(claims[0]).not.toHaveProperty('retrieved_at');
+  });
   it('does not treat two pages from one publisher as independent evidence', () => {
     const source = {
       id: 'a',
