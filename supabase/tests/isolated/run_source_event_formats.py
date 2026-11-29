@@ -210,7 +210,7 @@ do $test$ declare result jsonb;begin
  then raise exception 'Publisher identity guards failed %',result; end if;
 end $test$;
 """
-outxout_formats = (ROOT/'supabase/migrations/20261129203414_review_outxout_source_formats.sql').read_text()
+outxout_formats = (ROOT/'supabase/migrations/99991795984917_review_outxout_source_formats.sql').read_text()
 outxout_checks = """
 insert into events(id,title,start_date,end_date,external_id,data_source)
  select md5(n::text)::uuid,'Weekly Drag Show','2026-12-20T06:00:00Z','2026-12-20T07:45:00Z','event/occurrence-'||n,'outxout'
