@@ -14,9 +14,12 @@ const sql = (database, input) => run('psql', [...pgArgs, '-d', database], input)
 const migrationFiles = readdirSync('supabase/migrations').filter((f) => f.endsWith('.sql')).sort();
 const migration = migrationFiles.find((file) => file.endsWith('_merge_gap_policy.sql'));
 const cache = new Map();
-function latestDefinition(name) {
+function latestDefinition(name, before) {
   for (const file of [...migrationFiles].reverse()) {
     if (file === migration) continue;
+    // This fixture exercises the one-time policy transformation. Later full
+    // definitions already contain it and cannot be transformed a second time.
+    if (before && file >= before) continue;
     if (!cache.has(file)) cache.set(file, readFileSync(join('supabase/migrations', file), 'utf8'));
     const source = cache.get(file);
     const match = new RegExp(`^\\s*CREATE OR REPLACE FUNCTION (?:"?public"?\\.)?"?${name}"?\\(`, 'im').exec(source);
@@ -27,19 +30,23 @@ function latestDefinition(name) {
     const bodyStart = start + header.index + header[0].length;
     const end = source.indexOf(header[1], bodyStart);
     if (end < 0) throw new Error('Unclosed function ' + name);
-    return source.slice(start, source.indexOf(';', end + header[1].length) + 1);
+    // PostgreSQL accepts a final statement without a trailing semicolon.
+    // Recovered pg_get_functiondef output can have that shape; terminate it
+    // before concatenating definitions rather than returning an empty slice.
+    const terminator = source.indexOf(';', end + header[1].length);
+    return terminator < 0 ? source.slice(start).trimEnd() + ';' : source.slice(start, terminator + 1);
   }
   throw new Error('Missing function ' + name);
 }
 function bootstrap(database, actualItems) {
   run('createdb', ['-h', root, '-p', '5432', database]);
   run('psql', [...pgArgs, '-d', database, '-f', 'supabase/tests/fixtures/merge-gap-policy.sql']);
-  const batchDefinitions = ['news_commit_staging_batch', 'commit_village_staging_batch', 'commit_marketplace_staging_batch'].map(latestDefinition).join('\n');
+  const batchDefinitions = ['news_commit_staging_batch', 'commit_village_staging_batch', 'commit_marketplace_staging_batch'].map((name) => latestDefinition(name, migration)).join('\n');
   sql(database, batchDefinitions);
   if (actualItems) {
     const names = ['venue', 'event', 'city', 'country', 'marketplace', 'personality'].map((kind) => `commit_${kind}_staging_item`);
     sql(database, names.map((name) => `DROP FUNCTION ${name}(uuid,text);`).join('\n'));
-    sql(database, names.map(latestDefinition).join('\n'));
+    sql(database, names.map((name) => latestDefinition(name, migration)).join('\n'));
   }
   sql(database, readFileSync(join('supabase/migrations', migration), 'utf8'));
 }

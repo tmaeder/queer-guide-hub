@@ -123,7 +123,10 @@
       "methamphetamine": "Metanfetamina",
       "dextromethorphan": "Dextrometorfano",
       "synthetic-cannabinoids": "Cannabinoides sintéticos"
-    }
+    },
+    "translatedFrom": "Traducido de {{source}} · ver original",
+    "translatedShowOriginal": "Traducido · ver original",
+    "showTranslation": "Ver traducción"
   },
   "eventTypes": {
     "party": "Fiesta",

@@ -11,6 +11,7 @@ import {
   independentSources,
   KNOWLEDGE_DRAFT_PROMPT,
   KNOWLEDGE_EVALUATION_PROMPT,
+  knowledgeSourceClaims,
   normalizeEvaluation,
   type SourceEvidence,
   validateKnowledgePatch,
@@ -19,6 +20,7 @@ import {
 // Explicit source hosts prevent arbitrary server-side URL fetching. New publishers
 // require a reviewed code change; redirects are checked at every hop.
 import { fetchKnowledgeSource } from "../_shared/knowledge-source-fetch.ts";
+import { extractKnowledgeSource } from "../_shared/knowledge-source-extract.ts";
 
 Deno.serve(async (req) => {
   const headers = {
@@ -212,7 +214,25 @@ Deno.serve(async (req) => {
     if (urls.length < 2 || urls.length > 6) {
       throw new Error("Provide two to six reviewed source URLs");
     }
-    const evidence = await Promise.all(urls.map(fetchKnowledgeSource));
+    const evidence = await Promise.all(urls.map(async (url, index) => {
+      try {
+        return await fetchKnowledgeSource(url, {
+          section: action === "validate"
+            ? proposal.sources[index].evidence_section
+            : undefined,
+          extract: (raw) =>
+            extractKnowledgeSource(raw, (name) => Deno.env.get(name)),
+        });
+      } catch (error) {
+        const source = new URL(url);
+        throw new Error(
+          `${source.hostname}${source.pathname}: ${
+            error instanceof Error ? error.message : "Source retrieval failed"
+          }`,
+          { cause: error },
+        );
+      }
+    }));
     // Reuse the existing caller allocation; never fail open or create a budget.
     const budgetKey = Deno.env.get("KNOWLEDGE_LLM_BUDGET_CALLER") ??
       "knowledge-editorial";
@@ -250,15 +270,21 @@ Deno.serve(async (req) => {
             format: entry.format,
           },
           candidate: action === "validate" ? proposal.patch : undefined,
-          source_claims: action === "validate" ? proposal.sources : undefined,
+          source_claims: action === "validate"
+            ? knowledgeSourceClaims(proposal.sources)
+            : undefined,
           evidence,
         }),
       }],
     });
     const output = parseKnowledgeModelOutput(result.content);
     if (action === "generate") {
+      const generatedPatch = output.patch && typeof output.patch === "object" &&
+          !Array.isArray(output.patch)
+        ? output.patch as Record<string, unknown>
+        : {};
       if (
-        validateKnowledgePatch(entry.entity_type, output.patch ?? {}).length
+        validateKnowledgePatch(entry.entity_type, generatedPatch).length
       ) throw new Error("Draft failed structural checks");
       if (
         !Array.isArray(output.sources) || !independentSources(output.sources) ||
@@ -270,7 +296,7 @@ Deno.serve(async (req) => {
       ) throw new Error("Draft returned unverified or incomplete sources");
       await rpc("save", id, {
         expected_updated_at: proposal.updated_at,
-        patch: output.patch,
+        patch: generatedPatch,
         sources: output.sources,
         provenance: {
           model: result.model,
@@ -302,6 +328,8 @@ Deno.serve(async (req) => {
         excerpt: evidence[index].text,
         retrieved_at: new Date().toISOString(),
         content_hash: evidence[index].hash,
+        retrieval_method: evidence[index].method,
+        final_url: evidence[index].url,
       }));
       const saved = await rpc("save", id, {
         expected_updated_at: proposal.updated_at,
@@ -312,7 +340,27 @@ Deno.serve(async (req) => {
       await rpc("checks", id, {
         content_hash: saved.validation_hash,
         ...evaluation,
-        evaluator: { model: result.model, policy: "knowledge-v1", evaluated_at: new Date().toISOString() },
+        evaluator: {
+          model: result.model,
+          policy: "knowledge-v1",
+          evaluated_at: new Date().toISOString(),
+          independence_reason: typeof output.independence_reason === "string"
+            ? output.independence_reason.slice(0, 1200)
+            : null,
+          independence_type: Array.isArray(output.independent_sources)
+            ? "array"
+            : typeof output.independent_sources,
+          independence_value: ["boolean", "number", "string"].includes(
+              typeof output.independent_sources,
+            )
+            ? String(output.independent_sources).slice(0, 300)
+            : null,
+          unsupported_claims: Array.isArray(output.unsupported_claims)
+            ? output.unsupported_claims.filter((claim): claim is string =>
+              typeof claim === "string"
+            ).slice(0, 10).map((claim) => claim.slice(0, 500))
+            : [],
+        },
       }, true);
     }
     return new Response(JSON.stringify({ ok: true }), { headers });

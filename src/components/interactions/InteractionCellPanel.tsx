@@ -8,6 +8,7 @@ import {
 } from '@/components/ui/sheet';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { interactionVisual, sourceLabel } from '@/lib/substanceRisk';
+import { SourcedText } from './SourcedText';
 import type { Rating, Substance } from '@/lib/interactions/lookupModel';
 import { StandaloneWarningNote } from './StandaloneWarningNote';
 
@@ -53,7 +54,11 @@ export function InteractionCellPanel({ pair, onClose, onCheck }: Props) {
                     {v.label}
                   </p>
                   <p>{v.meaning}</p>
-                  {pair.rating.note && <p>{pair.rating.note}</p>}
+                  {pair.rating.note && (
+                    <p>
+                      <SourcedText text={pair.rating.note} from={sourceLabel(pair.rating.source)} />
+                    </p>
+                  )}
                   <p className="text-2xs uppercase tracking-label text-muted-foreground">
                     {t('interactions.perPairCredit', 'Source')}:{' '}
                     {pair.rating.source_url ? (

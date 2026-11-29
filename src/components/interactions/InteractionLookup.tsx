@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { interactionVisual, sourceLabel } from '@/lib/substanceRisk';
+import { SourcedText } from './SourcedText';
 import { StandaloneWarningNote } from './StandaloneWarningNote';
 import {
   answerFor,
@@ -271,7 +272,11 @@ function PairAnswer({
                 </p>
               </div>
               <p className="mt-2 text-13 leading-relaxed">{v.meaning}</p>
-              {rating.note && <p className="mt-2 text-13 leading-relaxed">{rating.note}</p>}
+              {rating.note && (
+                <p className="mt-2 text-13 leading-relaxed">
+                  <SourcedText text={rating.note} from={sourceLabel(rating.source)} />
+                </p>
+              )}
               <p className="mt-2 text-2xs uppercase tracking-label opacity-80">
                 {t('interactions.perPairCredit', 'Source')}: <Source rating={rating} />
               </p>
@@ -345,7 +350,11 @@ function OneSubstance({
               >
                 <span className="text-13 font-bold">{partner.name}</span>
                 <span className="text-13 leading-relaxed">
-                  {rating.note ?? v.meaning}{' '}
+                  {rating.note ? (
+                    <SourcedText text={rating.note} from={sourceLabel(rating.source)} />
+                  ) : (
+                    v.meaning
+                  )}{' '}
                   <span className="text-2xs text-muted-foreground">
                     · <Source rating={rating} />
                   </span>

@@ -1,0 +1,295 @@
+{
+  "measuredAtUtc": "2026-11-29T13:31:00Z–2026-11-29T13:37:00Z",
+  "method": "Authenticated admin RPC; DISCARD PLANS before each request; database elapsed milliseconds; shared buffers not evicted",
+  "stats": {
+    "n": 30,
+    "min": 169,
+    "median": 252.15,
+    "p95": 588.2,
+    "max": 1507.4
+  },
+  "results": [
+    {
+      "batch": 1,
+      "scope": "ready",
+      "page": 1,
+      "sort": "priority",
+      "ms": 262,
+      "items": 50,
+      "total": 573
+    },
+    {
+      "batch": 1,
+      "scope": "ready",
+      "page": 2,
+      "sort": "priority",
+      "ms": 193.2,
+      "items": 50,
+      "total": 573
+    },
+    {
+      "batch": 1,
+      "scope": "research",
+      "page": 1,
+      "sort": "priority",
+      "ms": 169.3,
+      "items": 50,
+      "total": 8193
+    },
+    {
+      "batch": 1,
+      "scope": "blocked",
+      "page": 1,
+      "sort": "priority",
+      "ms": 251,
+      "items": 50,
+      "total": 8654
+    },
+    {
+      "batch": 1,
+      "scope": "ready",
+      "page": 1,
+      "sort": "age",
+      "ms": 223.6,
+      "items": 50,
+      "total": 573
+    },
+    {
+      "batch": 1,
+      "scope": "ready",
+      "page": 1,
+      "sort": "confidence",
+      "ms": 250.3,
+      "items": 50,
+      "total": 573
+    },
+    {
+      "batch": 1,
+      "scope": "ready",
+      "page": 1,
+      "sort": "priority",
+      "search": "Cartier",
+      "ms": 588,
+      "items": 1,
+      "total": 1
+    },
+    {
+      "batch": 1,
+      "scope": "ready",
+      "page": 1,
+      "sort": "priority",
+      "queues": [
+        "staging"
+      ],
+      "ms": 277.4,
+      "items": 4,
+      "total": 4
+    },
+    {
+      "batch": 1,
+      "scope": "research",
+      "page": 2,
+      "sort": "age",
+      "ms": 252.8,
+      "items": 50,
+      "total": 8193
+    },
+    {
+      "batch": 1,
+      "scope": "blocked",
+      "page": 2,
+      "sort": "confidence",
+      "ms": 204.2,
+      "items": 50,
+      "total": 8654
+    },
+    {
+      "batch": 2,
+      "scope": "ready",
+      "page": 1,
+      "sort": "priority",
+      "ms": 239.2,
+      "items": 50,
+      "total": 573
+    },
+    {
+      "batch": 2,
+      "scope": "ready",
+      "page": 2,
+      "sort": "priority",
+      "ms": 201.3,
+      "items": 50,
+      "total": 573
+    },
+    {
+      "batch": 2,
+      "scope": "research",
+      "page": 1,
+      "sort": "priority",
+      "ms": 251.5,
+      "items": 50,
+      "total": 8193
+    },
+    {
+      "batch": 2,
+      "scope": "blocked",
+      "page": 1,
+      "sort": "priority",
+      "ms": 321.2,
+      "items": 50,
+      "total": 8654
+    },
+    {
+      "batch": 2,
+      "scope": "ready",
+      "page": 1,
+      "sort": "age",
+      "ms": 244.8,
+      "items": 50,
+      "total": 573
+    },
+    {
+      "batch": 2,
+      "scope": "ready",
+      "page": 1,
+      "sort": "confidence",
+      "ms": 169,
+      "items": 50,
+      "total": 573
+    },
+    {
+      "batch": 2,
+      "scope": "ready",
+      "page": 1,
+      "sort": "priority",
+      "search": "Cartier",
+      "ms": 588.2,
+      "items": 1,
+      "total": 1
+    },
+    {
+      "batch": 2,
+      "scope": "ready",
+      "page": 1,
+      "sort": "priority",
+      "queues": [
+        "staging"
+      ],
+      "ms": 187.5,
+      "items": 4,
+      "total": 4
+    },
+    {
+      "batch": 2,
+      "scope": "research",
+      "page": 2,
+      "sort": "age",
+      "ms": 170.9,
+      "items": 50,
+      "total": 8193
+    },
+    {
+      "batch": 2,
+      "scope": "blocked",
+      "page": 2,
+      "sort": "confidence",
+      "ms": 204.5,
+      "items": 50,
+      "total": 8654
+    },
+    {
+      "batch": 3,
+      "scope": "ready",
+      "page": 1,
+      "sort": "priority",
+      "ms": 323.8,
+      "items": 50,
+      "total": 545
+    },
+    {
+      "batch": 3,
+      "scope": "ready",
+      "page": 2,
+      "sort": "priority",
+      "ms": 292.5,
+      "items": 50,
+      "total": 545
+    },
+    {
+      "batch": 3,
+      "scope": "research",
+      "page": 1,
+      "sort": "priority",
+      "ms": 281.9,
+      "items": 50,
+      "total": 8223
+    },
+    {
+      "batch": 3,
+      "scope": "blocked",
+      "page": 1,
+      "sort": "priority",
+      "ms": 277.3,
+      "items": 50,
+      "total": 8659
+    },
+    {
+      "batch": 3,
+      "scope": "ready",
+      "page": 1,
+      "sort": "age",
+      "ms": 261.9,
+      "items": 50,
+      "total": 545
+    },
+    {
+      "batch": 3,
+      "scope": "ready",
+      "page": 1,
+      "sort": "confidence",
+      "ms": 274.4,
+      "items": 50,
+      "total": 545
+    },
+    {
+      "batch": 3,
+      "scope": "ready",
+      "page": 1,
+      "sort": "priority",
+      "search": "Cartier",
+      "ms": 1507.4,
+      "items": 1,
+      "total": 1
+    },
+    {
+      "batch": 3,
+      "scope": "ready",
+      "page": 1,
+      "sort": "priority",
+      "queues": [
+        "staging"
+      ],
+      "ms": 319.1,
+      "items": 1,
+      "total": 1
+    },
+    {
+      "batch": 3,
+      "scope": "research",
+      "page": 2,
+      "sort": "age",
+      "ms": 287.3,
+      "items": 50,
+      "total": 8223
+    },
+    {
+      "batch": 3,
+      "scope": "blocked",
+      "page": 2,
+      "sort": "confidence",
+      "ms": 231.1,
+      "items": 50,
+      "total": 8659
+    }
+  ]
+}

@@ -123,7 +123,10 @@
       "methamphetamine": "メタンフェタミン",
       "dextromethorphan": "デキストロメトルファン",
       "synthetic-cannabinoids": "合成カンナビノイド"
-    }
+    },
+    "translatedFrom": "{{source}} からの翻訳 · 原文を表示",
+    "translatedShowOriginal": "翻訳 · 原文を表示",
+    "showTranslation": "翻訳を表示"
   },
   "eventTypes": {
     "party": "パーティー",

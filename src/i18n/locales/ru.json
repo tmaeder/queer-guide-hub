@@ -123,7 +123,10 @@
       "methamphetamine": "Метамфетамин",
       "dextromethorphan": "Декстрометорфан",
       "synthetic-cannabinoids": "Синтетические каннабиноиды"
-    }
+    },
+    "translatedFrom": "Перевод с {{source}} · показать оригинал",
+    "translatedShowOriginal": "Перевод · показать оригинал",
+    "showTranslation": "Показать перевод"
   },
   "eventTypes": {
     "party": "Вечеринка",
