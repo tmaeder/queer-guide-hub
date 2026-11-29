@@ -3,6 +3,7 @@ import { TableImportDialog } from '@/components/cms/import/TableImportDialog';
 import { writableFields } from '@/lib/tableImport/plan';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useMemo } from 'react';
+import { useIsMobile } from '@/hooks/use-mobile';
 import {
   useTable,
   flexRender,
@@ -41,6 +42,8 @@ interface AdminDataTableProps<TData extends { id: string }> {
 export function AdminDataTable<TData extends { id: string }>({
   config,
 }: AdminDataTableProps<TData>) {
+  // Phones: rows render as stacked cards (`.admin-table-cards` in index.css).
+  const isMobile = useIsMobile();
   const {
     tableName,
     mutationTable,
@@ -332,7 +335,11 @@ export function AdminDataTable<TData extends { id: string }>({
           noun={emptyNoun ?? tableName.replace(/_/g, ' ')}
         />
       ) : (
-        <Table variant="admin" aria-label={emptyNoun ?? tableName.replace(/_/g, ' ')}>
+        <Table
+          variant="admin"
+          aria-label={emptyNoun ?? tableName.replace(/_/g, ' ')}
+          className={isMobile ? 'admin-table-cards' : undefined}
+        >
           <TableHeader>
             <TableRow>
               {enableSelection && (
@@ -378,6 +385,7 @@ export function AdminDataTable<TData extends { id: string }>({
                 >
                   {enableSelection && (
                     <TableCell
+                      data-slot="select"
                       style={{ width: 60, padding: '0 8px' }}
                       onClick={(e) => e.stopPropagation()}
                     >
@@ -388,9 +396,15 @@ export function AdminDataTable<TData extends { id: string }>({
                       />
                     </TableCell>
                   )}
-                  {row.getVisibleCells().map((cell) => (
+                  {row.getVisibleCells().map((cell, index) => (
                     <TableCell
                       key={cell.id}
+                      data-primary={index === 0 || undefined}
+                      data-label={
+                        typeof cell.column.columnDef.header === 'string'
+                          ? cell.column.columnDef.header
+                          : undefined
+                      }
                       className="tabular-nums"
                       style={{
                         textAlign:
@@ -405,6 +419,7 @@ export function AdminDataTable<TData extends { id: string }>({
                   ))}
                   {rowActions && rowActions.length > 0 && (
                     <TableCell
+                      data-slot="actions"
                       style={{ width: 48, padding: '0 8px' }}
                       onClick={(e) => e.stopPropagation()}
                     >
