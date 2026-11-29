@@ -22,10 +22,11 @@ set local lock_timeout = '5s';
 do $$
 declare
   v_src text := pg_get_functiondef('public.run_review_queue_close_unactionable(integer)'::regprocedure);
+  v_code text := regexp_replace(pg_get_functiondef('public.run_review_queue_close_unactionable(integer)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g');
   v_new text := v_src;
   v_from text;
 begin
-  if position('''tag'' THEN' in v_src) > 0 then
+  if position('''tag'' THEN' in v_code) > 0 then
     raise notice 'closer already knows tags; skipping';
   else
     v_from := E'        WHEN ''village'' THEN NULL\n';
@@ -90,9 +91,10 @@ on conflict (queue_key) do nothing;
 do $$
 declare
   v_src text := pg_get_functiondef('api_private.triage_action(uuid,text,text,uuid,text,text,boolean,boolean,jsonb)'::regprocedure);
+  v_code text := regexp_replace(pg_get_functiondef('api_private.triage_action(uuid,text,text,uuid,text,text,boolean,boolean,jsonb)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g');
   v_from text := E'    WHEN ''quality-personality'' THEN\n';
 begin
-  if position('WHEN ''quality-tag'' THEN' in v_src) > 0 then
+  if position('WHEN ''quality-tag'' THEN' in v_code) > 0 then
     raise notice 'triage_action already handles quality-tag; skipping';
     return;
   end if;
@@ -127,10 +129,10 @@ begin
      and reviewer_note like 'auto-unactionable: entity_missing%';
   if v_bad <> 0 then raise exception 'P1: % tag proposals still closed as entity_missing', v_bad; end if;
 
-  if position('''tag'' AND t.id=q.entity_id' in pg_get_functiondef('public.run_review_queue_close_unactionable(integer)'::regprocedure)) = 0 then
+  if position('''tag'' AND t.id=q.entity_id' in regexp_replace(pg_get_functiondef('public.run_review_queue_close_unactionable(integer)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     raise exception 'P3: closer does not recognise tags';
   end if;
-  if position('WHEN ''quality-tag'' THEN' in pg_get_functiondef('api_private.triage_action(uuid,text,text,uuid,text,text,boolean,boolean,jsonb)'::regprocedure)) = 0 then
+  if position('WHEN ''quality-tag'' THEN' in regexp_replace(pg_get_functiondef('api_private.triage_action(uuid,text,text,uuid,text,text,boolean,boolean,jsonb)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     raise exception 'P4: triage_action has no quality-tag branch';
   end if;
   if exists (select 1 from aclexplode((select relacl from pg_class where oid = 'public.triage_src_quality_tag'::regclass)) a
