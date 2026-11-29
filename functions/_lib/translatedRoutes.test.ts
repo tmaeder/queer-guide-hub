@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { translatedRouteHead } from './translatedRoutes';
+import { translatedDetailHead, translatedRouteHead } from './translatedRoutes';
 import { SUPPORTED_LOCALES } from './routeMeta';
 
 describe('translatedRouteHead', () => {
@@ -34,5 +34,36 @@ describe('translatedRouteHead', () => {
   it('leaves every other route to the English canonical', () => {
     expect(translatedRouteHead('/tags', 'de')).toBeNull();
     expect(translatedRouteHead('/venues/some-bar', 'fr')).toBeNull();
+  });
+});
+
+describe('translatedDetailHead', () => {
+  const path = '/country/germany';
+
+  it('returns nothing for a row with no translations', () => {
+    expect(translatedDetailHead(path, 'de', [])).toBeNull();
+    expect(translatedDetailHead(path, null, undefined)).toBeNull();
+  });
+
+  it('self-canonicalises a translated locale and lists only translated siblings', () => {
+    const head = translatedDetailHead(path, 'de', ['de', 'ja'])!;
+    expect(head.canonical).toBe('https://queer.guide/de/country/germany');
+    const langs = head.alternates.map((a) => a.match(/hreflang="([^"]+)"/)![1]);
+    expect(langs).toEqual(['en', 'de', 'ja', 'x-default']);
+    expect(head.meta).toBeUndefined();
+  });
+
+  it('gives the English page the alternates too', () => {
+    expect(translatedDetailHead(path, null, ['fr'])!.canonical).toBe(
+      'https://queer.guide/country/germany',
+    );
+  });
+
+  it('keeps the English canonical for a locale the row lacks', () => {
+    expect(translatedDetailHead(path, 'ko', ['de'])).toBeNull();
+  });
+
+  it('ignores locales the site does not serve', () => {
+    expect(translatedDetailHead(path, 'nl', ['nl'])).toBeNull();
   });
 });

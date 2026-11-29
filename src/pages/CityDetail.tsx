@@ -223,7 +223,13 @@ export default function CityDetail() {
   const seeAll = (href: string) => (
     <SeeAllLink to={href} label={t('cities.detail.seeAll', 'See all')} />
   );
-  const introduction = cityIntroduction(city?.description, city?.editorial_hook, i18n.language);
+  // A translated description replaces the English one. The editorial hook has
+  // no translations, so it steps aside rather than leading in English.
+  const description = city
+    ? localizedField(city.description, city.description_i18n as I18nMap, i18n.language)
+    : null;
+  const hook = city && description === city.description ? city.editorial_hook : null;
+  const introduction = cityIntroduction(description, hook, i18n.language);
 
   // Spec module order for `city`: 01 fact strip, 03 occurrences, 05 stop list,
   // 15 stat line, 16 map inset (the OWNER module). Sections are built
@@ -280,14 +286,15 @@ export default function CityDetail() {
           }),
           content: (
             <div className="flex flex-col gap-6">
-              {city.editorial_hook &&
-                introduction.lead !== city.editorial_hook.trim() &&
-                city.editorial_hook !== city.description && (
-                  <p className="max-w-reading text-body-lg leading-relaxed">
-                    <GlossaryLinkedText text={city.editorial_hook} />
-                  </p>
-                )}
-              <CityOverviewTab city={city} showDescription={introduction.showDescription} />
+              {hook && introduction.lead !== hook.trim() && hook !== description && (
+                <p className="max-w-reading text-body-lg leading-relaxed">
+                  <GlossaryLinkedText text={hook} />
+                </p>
+              )}
+              <CityOverviewTab
+                city={{ ...city, description }}
+                showDescription={introduction.showDescription}
+              />
             </div>
           ),
         },
