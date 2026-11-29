@@ -44,4 +44,13 @@ describe('translate-i18n-batch description risk gate', () => {
       /\.not\(field, 'is', null\)\s*\.is\(`\$\{i18nCol\}->>\$\{body\.locale\}`, null\)/,
     );
   });
+
+  it('translates only reachable venues and upcoming events', () => {
+    expect(src).toMatch(
+      /body\.table === 'venues'\) query = query\.eq\('seo_indexable', true\)\.is\('closed_at', null\)/,
+    );
+    expect(src).toMatch(
+      /body\.table === 'events'\) query = query\.gte\('start_date', new Date\(\)\.toISOString\(\)\)/,
+    );
+  });
 });

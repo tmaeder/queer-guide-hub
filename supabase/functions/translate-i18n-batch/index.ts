@@ -210,8 +210,11 @@ Deno.serve(async (req) => {
       .select(selectCols)
       .not(field, 'is', null)
       .is(`${i18nCol}->>${body.locale}`, null)
-    // Deindexed city shells are not worth translating.
+    // Translate only pages a reader can reach: deindexed city shells, closed
+    // or deindexed venues and past events (99% of the events table) are skipped.
     if (body.table === 'cities') query = query.eq('seo_indexable', true)
+    if (body.table === 'venues') query = query.eq('seo_indexable', true).is('closed_at', null)
+    if (body.table === 'events') query = query.gte('start_date', new Date().toISOString())
     query = qualityGated
       ? query.order('quality_score', { ascending: false, nullsFirst: false })
       : query.order('updated_at', { ascending: true, nullsFirst: false })
