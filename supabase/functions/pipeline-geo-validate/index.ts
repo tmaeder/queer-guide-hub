@@ -2,6 +2,7 @@ import { workBudget, boundedBatch } from '../_shared/work-budget.ts'
 import { getServiceClient, jsonResponse, errorResponse, corsResponse, requireInternalOrAdmin } from '../_shared/supabase-client.ts'
 import { withErrorReporting } from '../_shared/report-api-error.ts'
 import { buildCountryCanon, canonCountry } from '../_shared/geo-normalize.ts'
+import { geocoderRefusal, refusalReason } from '../_shared/geocoder-refusal.ts'
 
 // Geo-validation worker. Reverse-geocodes a small batch of venues via
 // Nominatim and writes to geo_validations. Country mismatch is the primary
@@ -123,7 +124,14 @@ Deno.serve(withErrorReporting('pipeline-geo-validate', async (req) => {
       .not('longitude', 'is', null)
       .is('closed_at', null)
       .gte('updated_at', cutoff)
-      .limit(batchSize) as { data: VenueRow[] | null, error: { message: string } | null }
+      // Ordered, and over-fetched. Unordered + `.limit(batchSize)` grabbed an
+      // arbitrary 5 and only THEN dropped the ones already validated within
+      // 30 days, so a run could validate 0 while real work sat behind it —
+      // and with no ORDER BY it could grab the same already-fresh 5 every
+      // day forever. only_new looks at the last 24h, so newest-first is the
+      // work that matters there; the backlog mode wants oldest-first.
+      .order('updated_at', { ascending: !onlyNew })
+      .limit(batchSize * 10) as { data: VenueRow[] | null, error: { message: string } | null }
     if (loadErr) return errorResponse(`load: ${loadErr.message}`, 500, req)
     if (!venues || venues.length === 0) {
       return jsonResponse({ success: true, validated: 0, message: 'no venues to validate' }, 200, req)
@@ -138,10 +146,11 @@ Deno.serve(withErrorReporting('pipeline-geo-validate', async (req) => {
       .in('content_id', venueIds)
       .gte('last_validated_at', new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString())
     const skipSet = new Set((existingValidations ?? []).map((r: { content_id: string }) => r.content_id))
-    const toValidate = venues.filter((v) => !skipSet.has(v.id))
+    const toValidate = venues.filter((v) => !skipSet.has(v.id)).slice(0, batchSize)
 
     let validated = 0, mismatches = 0, errors = 0
     let firstError: string | null = null
+    let endpointRefusal: string | null = null
 
     for (const v of toValidate) {
       if (!budget.canStart(10000)) break
@@ -156,7 +165,18 @@ Deno.serve(withErrorReporting('pipeline-geo-validate', async (req) => {
           headers['Authorization'] = `Basic ${btoa(NOMINATIM_AUTH)}`
         }
         const resp = await fetch(url, { headers, signal: budget.signal(8000) })
-        if (!resp.ok) throw new Error(`Reverse geocoding HTTP ${resp.status}`)
+        if (!resp.ok) {
+          // Endpoint-level refusal (403/429/5xx/auth): every remaining row
+          // gets the same answer, so stop knocking rather than spending the
+          // batch — and name it, so a block is never reported as N unrelated
+          // per-row failures. See _shared/geocoder-refusal.ts.
+          if (geocoderRefusal(resp.status) === 'endpoint') {
+            endpointRefusal = refusalReason(resp.status)
+            firstError ??= endpointRefusal
+            break
+          }
+          throw new Error(`Reverse geocoding HTTP ${resp.status}`)
+        }
         const json = await resp.json() as NominatimResult
         const addr = json.address || {}
         const geocodedCountry = addr.country || null
@@ -212,8 +232,12 @@ Deno.serve(withErrorReporting('pipeline-geo-validate', async (req) => {
     }
 
     return jsonResponse({
-      success: errors === 0,
+      success: errors === 0 && !endpointRefusal,
       validated, mismatches, errors,
+      // Reported separately from `errors` on purpose: "the geocoder refused
+      // us" and "this venue could not be resolved" need different responses,
+      // and collapsing them into one count is what hid the block.
+      endpoint_refusal: endpointRefusal,
       error: firstError,
       deferred: Math.max(0, toValidate.length - validated - errors),
       candidates: venues.length,
