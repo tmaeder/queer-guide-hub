@@ -53,4 +53,33 @@ describe('translate-i18n-batch description risk gate', () => {
       /body\.table === 'events'\) query = query\.gte\('start_date', new Date\(\)\.toISOString\(\)\)/,
     );
   });
+
+  it('every table/field the batch translates is one the apply helper accepts', () => {
+    const helper = readFileSync(
+      resolve(__dirname, '../../../supabase/functions/_shared/ai-suggestions.ts'),
+      'utf8',
+    );
+    const allowed = new Map<string, string[]>();
+    const block = helper.slice(helper.indexOf('const TRANSLATION_FIELDS'));
+    for (const m of block
+      .slice(0, block.indexOf('}'))
+      .matchAll(/(\w+): new Set\(\[([^\]]*)\]\)/g)) {
+      allowed.set(
+        m[1],
+        [...m[2].matchAll(/'(\w+)'/g)].map((x) => x[1]),
+      );
+    }
+    const batch = src.slice(src.indexOf('const TABLE_FIELDS'));
+    const pairs = [
+      ...batch
+        .slice(0, batch.indexOf('\n}\n'))
+        .matchAll(/(\w+): \{\s*id_field: '\w+',\s*sources: \[([^\]]*)\]/g),
+    ];
+    expect(pairs.length).toBeGreaterThanOrEqual(10);
+    for (const [, table, list] of pairs) {
+      for (const [, field] of list.matchAll(/'(\w+)'/g)) {
+        expect(allowed.get(table) ?? [], `${table}.${field}`).toContain(field);
+      }
+    }
+  });
 });
