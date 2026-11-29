@@ -21,6 +21,8 @@ export interface Substance {
   id: string;
   slug: string;
   name: string;
+  /** The English name, kept searchable when `name` is translated. */
+  nameEn?: string;
 }
 
 export interface Rating {

@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { tr } from '@/lib/knowledgeI18n';
 import { supabase } from '@/integrations/supabase/client';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { KnowledgeHeader } from '@/components/knowledge/KnowledgeHeader';
@@ -47,6 +48,7 @@ interface MatrixAxis {
   id: string;
   slug: string;
   name: string;
+  nameEn?: string;
 }
 interface MatrixCell {
   a: string;
@@ -79,13 +81,23 @@ interface Matrix {
 }
 
 function useInteractionMatrix() {
+  const { i18n } = useTranslation();
   return useQuery({
-    queryKey: ['substance-interaction-matrix'],
+    // Substance names are translated here, keyed by slug, so the cache is per language.
+    queryKey: ['substance-interaction-matrix', i18n.language],
     staleTime: 60 * 60 * 1000,
     queryFn: async (): Promise<Matrix> => {
       const { data, error } = await supabase.rpc('substance_interaction_matrix');
       if (error) throw error;
-      return data as unknown as Matrix;
+      const m = data as unknown as Matrix;
+      return {
+        ...m,
+        axis: m.axis.map((s) => ({
+          ...s,
+          name: tr(`knowledge.substance.${s.slug}`, s.name),
+          nameEn: s.name,
+        })),
+      };
     },
   });
 }
