@@ -318,8 +318,8 @@ function StandardReviewQueue() {
   }, [query.data, filters.page, pages, changeParams]);
   return (
     <div className="flex h-full min-h-0 flex-col overflow-y-auto bg-background md:overflow-hidden">
-      <header className="flex shrink-0 flex-wrap items-center justify-between gap-4 border-b border-border px-4 py-4 md:px-6">
-        <div>
+      <header className="relative flex shrink-0 flex-wrap items-center justify-between gap-4 border-b border-border px-4 py-4 md:px-6">
+        <div className="min-w-0 flex-1">
           {/* eslint-disable-next-line queerguide/admin-ui-primitives -- compact title inside the full-height review workspace */}
           <h1 className="font-sans text-title font-bold tracking-tight">Review queue</h1>
           <div
@@ -347,7 +347,7 @@ function StandardReviewQueue() {
             )}
           </div>
           {summary && (!mobile || !selected) && (
-            <p className="mt-2 text-xs text-muted-foreground">
+            <p className="mt-2 hidden text-xs text-muted-foreground md:block">
               {fmtCount(summary.case_total)} cases from {fmtCount(summary.decisions_total)} source
               tasks ·{' '}
               <button
@@ -361,13 +361,20 @@ function StandardReviewQueue() {
                 ` · Updated ${new Date(summary.worklist_as_of).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`}
             </p>
           )}
-          <KnowledgeReviewQueueLink />
+          {/* Phones: knowledge drafts stay reachable via the review-type select,
+              and the cleanup band below is status only — both pushed the list
+              itself below the fold. */}
+          <div className="hidden md:block">
+            <KnowledgeReviewQueueLink />
+          </div>
           <JevReviewStatus />
         </div>
-        <div className="flex items-center gap-2">
+        {/* Phones: pinned into the title row so the status block below gets
+            the full width instead of a squeezed column beside one icon. */}
+        <div className="absolute end-2 top-2.5 flex items-center gap-2 md:static">
           {lastActed && (
             <Button variant="outline" size="sm" onClick={undo} disabled={mutation.isPending}>
-              Undo last decision
+              Undo<span className="sr-only md:not-sr-only">&nbsp;last decision</span>
             </Button>
           )}
           <Button
@@ -375,6 +382,7 @@ function StandardReviewQueue() {
             size="sm"
             onClick={() => setHelp(true)}
             aria-label="Keyboard shortcuts"
+            className="hidden md:inline-flex"
           >
             <Keyboard size={17} />
           </Button>
@@ -397,7 +405,7 @@ function StandardReviewQueue() {
           </Button>
         </div>
       </header>
-      {(!mobile || !selected) && <ReviewCleanupStatus />}
+      {!mobile && <ReviewCleanupStatus />}
       <div
         className={`${mobile && selected ? 'hidden' : 'flex'} shrink-0 flex-col gap-4 border-b border-border px-4 py-4 md:px-6`}
       >
@@ -462,11 +470,11 @@ function StandardReviewQueue() {
             <option value="public">Public-impact source rows</option>
           </select>
         </div>
-        <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_minmax(0,12rem)_minmax(0,12rem)]">
+        <div className="grid min-w-0 grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_minmax(0,12rem)_minmax(0,12rem)]">
           <select
             aria-label="Review type"
             value={queue ?? (family ? `family:${family}` : 'all')}
-            className={`${selectClass} w-full`}
+            className={`${selectClass} col-span-2 w-full lg:col-span-1`}
             onChange={(e) => {
               const value = e.target.value;
               changeParams({
@@ -488,7 +496,7 @@ function StandardReviewQueue() {
                 </option>
               ))}
           </select>
-          <div className="relative min-w-0 flex-1">
+          <div className="relative col-span-2 min-w-0 flex-1 lg:col-span-1">
             <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               aria-label="Search review queue"
@@ -500,7 +508,7 @@ function StandardReviewQueue() {
           </div>
           <select
             aria-label="Group review queue"
-            className={selectClass}
+            className={`${selectClass} min-w-0`}
             value={groupBy ?? ''}
             onChange={(e) => changeParams({ group: e.target.value || null }, false)}
           >
@@ -510,7 +518,7 @@ function StandardReviewQueue() {
           </select>
           <select
             aria-label="Sort review queue"
-            className={selectClass}
+            className={`${selectClass} min-w-0`}
             value={filters.sort}
             onChange={(e) =>
               changeParams({ sort: e.target.value === 'priority' ? null : e.target.value })

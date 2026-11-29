@@ -65,7 +65,7 @@ export function AdminArchetypeHeader({
         {line && (
           // Not an <Eyebrow>: this is a machine-derived locator, not editorial
           // copy, and it is deliberately the dimmest thing in the header.
-          <p className="m-0 truncate text-xs2 font-bold uppercase tracking-label text-muted-foreground">
+          <p className="m-0 hidden truncate text-xs2 font-bold uppercase tracking-label text-muted-foreground sm:block">
             {line}
           </p>
         )}
