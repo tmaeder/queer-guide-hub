@@ -142,6 +142,34 @@ export function corroborates(
   })
 }
 
+/**
+ * Categories whose tags name an identity a person holds. A photograph of a
+ * person on one of these pages asserts that the person in it IS that identity:
+ * the Pexels and Unsplash licences both bar implying an identifiable model's
+ * association with sensitive subject matter, and a single model also narrows
+ * the term to one body -- `woman` -> one young woman, the gendering defect
+ * the prose rounds spent months removing. Crowds are not refused (`people`,
+ * `crowd`, `march` are absent from PERSON_WORDS on purpose): a Pride march says
+ * "this community", not "this person is bisexual".
+ */
+export const IDENTITY_CATEGORIES = new Set([
+  'Orientation',
+  'Gender',
+  'Relationship Structures',
+  'Trans Health & Gender-Affirming Care',
+])
+
+const PERSON_WORDS = new Set([
+  'woman', 'women', 'man', 'men', 'girl', 'girls', 'boy', 'boys', 'person',
+  'portrait', 'couple', 'lady', 'ladies', 'guy', 'guys', 'model', 'face',
+  'selfie', 'female', 'females', 'male', 'males', 'headshot',
+])
+
+/** True when the candidate's own words describe one or a few people. */
+export function showsPeople(candidateText: string): boolean {
+  return tokenize(candidateText).some((t) => PERSON_WORDS.has(t))
+}
+
 /** True when the candidate's text reads as explicit sexual activity. */
 export function classifyExplicit(candidateText: string): boolean {
   const hay = candidateText.toLowerCase()
@@ -175,11 +203,18 @@ export interface TagImageCandidate {
   attribution: string | null
   width?: number
   height?: number
+  /**
+   * The Commons file's structured data says it depicts a specific human (a
+   * P180 target that is itself P31=Q5). Set by the caller, which does the
+   * lookup; the guard stays pure. Generic `human` (P180=Q5) is not a person.
+   */
+  depictsNamedPerson?: boolean
 }
 
 export interface TagRow {
   slug: string
   name: string
+  category?: string | null
   is_adult?: boolean | null
   is_sensitive?: boolean | null
 }
@@ -240,7 +275,20 @@ export function tagImageVerdict(
     return { decision: 'refuse', why: `too_small:${candidate.width ?? 0}x${candidate.height}` }
   }
 
+  // A real, named person on a glossary entry. `milf` -> a photo of Jennifer
+  // Coolidge was the P18 candidate on 2026-11-29: a Wikidata editor's choice
+  // for the ENTITY, and on this page a claim about a living person. Refused on
+  // every tag, adult or not -- review would only ask a human to say no.
+  if (candidate.depictsNamedPerson) {
+    return { decision: 'refuse', why: 'depicts_named_person' }
+  }
+
   const text = `${candidate.sourceRef} ${candidate.text}`
+
+  if (IDENTITY_CATEGORIES.has(tag.category ?? '') && showsPeople(text)) {
+    return { decision: 'refuse', why: 'person_on_identity_tag' }
+  }
+
   const lexiconHit = classifyExplicit(text)
 
   // On a tag that carries no adult flag, an explicit candidate is refused
