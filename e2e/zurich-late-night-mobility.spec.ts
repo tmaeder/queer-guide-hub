@@ -115,7 +115,9 @@ test.describe('Zürich late-night mobility', () => {
 
     await page.goto(BERLIN_VENUE);
     // Positive control: the location card (where the fact would sit) rendered at all.
-    await expect(page.getByRole('link', { name: 'Directions' })).toBeVisible({ timeout: 20_000 });
+    await expect(
+      page.getByTestId('venue-location-card').getByRole('link', { name: 'Directions' }),
+    ).toBeVisible({ timeout: 20_000 });
     await expect(label(page)).toHaveCount(0);
   });
 
