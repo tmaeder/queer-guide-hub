@@ -75,21 +75,24 @@ export default function AdminAnalytics() {
         <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="platform" className="flex gap-2 items-center">
             <BarChart3 size={16} />
-            Platform Analytics
+            <span className="sm:hidden">Platform</span>
+            <span className="hidden sm:inline">Platform Analytics</span>
           </TabsTrigger>
           <TabsTrigger value="growth" className="flex gap-2 items-center">
             <Filter size={16} />
-            Growth &amp; Conversion
+            <span className="sm:hidden">Growth</span>
+            <span className="hidden sm:inline">Growth &amp; Conversion</span>
           </TabsTrigger>
           <TabsTrigger value="umami" className="flex gap-2 items-center">
             <TrendingUp size={16} />
-            Website Analytics
+            <span className="sm:hidden">Website</span>
+            <span className="hidden sm:inline">Website Analytics</span>
           </TabsTrigger>
         </TabsList>
 
         <TabsContent value="platform" className="flex flex-col gap-6">
           {loading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 md:gap-6">
               {[...Array(4)].map((_, i) => (
                 <Card key={i}>
                   <CardHeader>
@@ -101,7 +104,7 @@ export default function AdminAnalytics() {
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 md:gap-6">
                 <Card>
                   <CardHeader className="flex flex-row items-center justify-between pb-2">
                     <CardTitle className="text-sm font-medium">Total Users</CardTitle>

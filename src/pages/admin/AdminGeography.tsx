@@ -655,17 +655,17 @@ export default function AdminGeography() {
         Countries → Cities → Queer Villages. Browse the hierarchy and edit the linked CMS records
         here.
       </p>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
         <Input
           aria-label="Search geography"
-          className="w-full sm:w-72"
+          className="col-span-2 w-full sm:w-72"
           placeholder="Search countries, cities or villages…"
           value={search}
           onChange={(event) => change('q', event.target.value)}
         />
         <select
           aria-label="Geography type"
-          className="h-11 rounded-element border bg-background px-4 text-13"
+          className="h-11 w-full min-w-0 rounded-element border bg-background px-4 text-13 sm:w-auto"
           value={type ?? ''}
           onChange={(event) => change('type', event.target.value)}
         >
@@ -676,7 +676,7 @@ export default function AdminGeography() {
         </select>
         <select
           aria-label="Continent"
-          className="h-11 rounded-element border bg-background px-4 text-13"
+          className="h-11 w-full min-w-0 rounded-element border bg-background px-4 text-13 sm:w-auto"
           value={filters.continent ?? ''}
           onChange={(event) =>
             setParams(
@@ -700,7 +700,7 @@ export default function AdminGeography() {
         </select>
         <select
           aria-label="Region"
-          className="h-11 rounded-element border bg-background px-4 text-13"
+          className="h-11 w-full min-w-0 rounded-element border bg-background px-4 text-13 sm:w-auto"
           value={filters.region ?? ''}
           onChange={(event) => change('region', event.target.value)}
         >
@@ -715,7 +715,7 @@ export default function AdminGeography() {
         </select>
         <select
           aria-label="Verification status"
-          className="h-11 rounded-element border bg-background px-4 text-13"
+          className="h-11 w-full min-w-0 rounded-element border bg-background px-4 text-13 sm:w-auto"
           value={status ?? ''}
           onChange={(event) => change('status', event.target.value)}
         >
