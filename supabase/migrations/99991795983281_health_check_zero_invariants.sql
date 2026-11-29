@@ -73,6 +73,19 @@ update public.unified_tags l
 --
 -- Only [ \t]{2,} is collapsed, never \n: paragraphsHtml() splits crawler prose
 -- on real newlines, so collapsing those would weld paragraphs together.
+-- Snapshot what P3 is about to touch, so P3b can prove the trim kept every
+-- interior newline (paragraph breaks) rather than asserting a prod-specific length.
+drop table if exists _p3_before;
+create temp table _p3_before as
+select id,
+       length(btrim(description, E' \t\n\r'))
+         - length(replace(btrim(description, E' \t\n\r'), E'\n', '')) as inner_newlines
+  from public.unified_tags
+ where status = 'active'
+   and description is not null
+   and (description <> btrim(description, E' \t\n\r') or description ~ '[ \t]{2,}')
+   and slug <> 'sensation-stimulation-devices';
+
 update public.unified_tags
    set description = regexp_replace(btrim(description, E' \t\n\r'), '[ \t]{2,}', ' ', 'g')
  where status = 'active'
@@ -214,17 +227,18 @@ begin
     raise exception 'P3 failed: % active description(s) still carry stray whitespace', v_bad;
   end if;
 
-  -- P3b — the trim must not have eaten real newlines. These four rows are
-  -- Wikipedia-derived prose; if paragraph breaks were collapsed, crawler
-  -- output welds into one block and nothing else here would notice.
+  -- P3b — the trim must not have eaten real newlines: paragraphsHtml() splits
+  -- crawler prose on them, so a collapse welds paragraphs together and nothing
+  -- else here would notice. Compared against the pre-update snapshot, so it
+  -- holds on any corpus (a fresh CI replay as well as prod).
   select count(*) into v_bad
-    from public.unified_tags
-   where slug in ('drug-policy-reform','gender-spectrum','michael-kirby','werk')
-     and description is not null
-     and length(description) < 300;
+    from _p3_before b
+    join public.unified_tags t on t.id = b.id
+   where length(t.description) - length(replace(t.description, E'\n', '')) <> b.inner_newlines;
   if v_bad <> 0 then
-    raise exception 'P3b failed: % row(s) lost body text to the trim', v_bad;
+    raise exception 'P3b failed: % row(s) lost a paragraph break to the trim', v_bad;
   end if;
+  drop table _p3_before;
 
   -- P4
   select count(*) into v_bad
@@ -247,7 +261,10 @@ begin
   end if;
   -- The denominator gates too: "zero over 100 km" is equally true of an empty
   -- corpus and a clean one.
-  if coalesce((v_sig->>'links_checkable')::int, 0) < 1000 then
+  -- On an empty corpus (CI's fresh migration replay) there is nothing to
+  -- measure, so the floor applies only where events exist at all.
+  if exists (select 1 from public.events)
+     and coalesce((v_sig->>'links_checkable')::int, 0) < 1000 then
     raise exception 'P5 failed: only % checkable links — the probe measured almost nothing',
       v_sig->>'links_checkable';
   end if;
@@ -258,7 +275,9 @@ begin
     from public.events
    where id = 'cfb842c3-350d-4405-90a5-75f9586afd3e'
      and venue_id = 'e1922d3b-dd42-4e8c-8c95-02633bffe0d4';
-  if v_bad <> 1 then
+  -- Only where the row exists: a fresh replay has no such event, and the
+  -- check is about this one prod link surviving, not about it being present.
+  if v_bad <> 1 and exists (select 1 from public.events where id = 'cfb842c3-350d-4405-90a5-75f9586afd3e') then
     raise exception 'P5c failed: the Soiree 3eme sexe link was detached instead of the venue coordinates being corrected';
   end if;
 

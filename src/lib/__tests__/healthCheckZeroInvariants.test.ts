@@ -113,7 +113,8 @@ describe(`${MIGRATION}: postconditions`, () => {
 
   it('asserts the trim did not eat body text', () => {
     expect(verify).toMatch(/P3b failed/)
-    expect(verify).toMatch(/length\(description\) < 300/)
+    expect(verify).toMatch(/from _p3_before b/)
+    expect(verify).not.toMatch(/length\(description\) < 300/)
   })
 
   it('every postcondition RAISES, not merely holds a condition', () => {
