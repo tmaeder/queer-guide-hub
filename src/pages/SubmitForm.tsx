@@ -5,7 +5,7 @@
 
 import { useParams, useLocation } from 'react-router';
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
-import { useMemo, useState, useEffect, useRef, useCallback } from 'react';
+import { useMemo, useEffect, useRef, useCallback } from 'react';
 import { Controller } from 'react-hook-form';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -23,12 +23,30 @@ import { SeriesCarryover } from '@/components/submission/SeriesCarryover';
 import { useEventSeries, cloneFieldsFromEdition } from '@/hooks/submission/useEventSeries';
 import { EventSeriesFields } from '@/components/submission/EventSeriesFields';
 import { ArrowLeft, ArrowRight, CheckCircle, Send } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
 import { useEventTypeOptions } from '@/lib/eventTypes';
 import { PageContainer } from '@/components/layout/PageContainer';
 
-const SubmitForm = ({ contentType: contentTypeProp }: { contentType?: string } = {}) => {
-  const { _t } = useTranslation();
+/**
+ * Stand-in for PageContainer when the form is rendered inside the contribute
+ * dialog, which already supplies the frame. Deliberately a bare fragment
+ * rather than `PageContainer` with the padding turned off: you cannot opt out
+ * of that gutter with `px-0`, because tailwind-merge drops the base `px-4` and
+ * leaves `sm:px-6 md:px-8` standing, so the gutter silently returns above
+ * 640px.
+ */
+function EmbeddedShell({ children }: { children: React.ReactNode }) {
+  return <>{children}</>;
+}
+
+const SubmitForm = ({
+  contentType: contentTypeProp,
+  embedded = false,
+}: { contentType?: string; embedded?: boolean } = {}) => {
+  // `embedded` means "rendered inside the contribute dialog, which already
+  // supplies a frame and a title". It drops the page container, the back
+  // button and the big heading, and nothing else — the form, its validation
+  // and its write path are identical in both mounts, which is the whole point
+  // of there being one implementation.
   const { contentType: paramContentType } = useParams<{ contentType: string }>();
   const location = useLocation();
   const navigate = useLocalizedNavigate();
@@ -56,18 +74,18 @@ const SubmitForm = ({ contentType: contentTypeProp }: { contentType?: string } =
     );
   }
 
-  return <SubmitFormInner config={config} />;
+  return <SubmitFormInner config={config} embedded={embedded} />;
 };
 
 // ── Inner form component (only renders when config is valid) ──────
 
 interface SubmitFormInnerProps {
   config: NonNullable<(typeof submissionRegistry)[string]>;
+  embedded?: boolean;
 }
 
-function SubmitFormInner({ config }: SubmitFormInnerProps) {
+function SubmitFormInner({ config, embedded = false }: SubmitFormInnerProps) {
   const navigate = useLocalizedNavigate();
-  const location = useLocation();
   const { user } = useAuth();
   const contentConfig = contentTypeRegistry[config.contentType];
 
@@ -90,21 +108,14 @@ function SubmitFormInner({ config }: SubmitFormInnerProps) {
     control,
   } = useSubmission(config);
 
-  // Arriving with prefill (e.g. from a hub scan) → render a single review screen instead
-  // of walking the multi-step wizard. Captured once on mount before the state is cleared.
-  const [reviewMode] = useState(
-    () => !!(location.state as { prefill?: Record<string, unknown> } | null)?.prefill,
-  );
-
-  // Apply prefill data from navigation state (scan results from the hub)
-  useEffect(() => {
-    const state = location.state as { prefill?: Record<string, unknown> } | null;
-    if (state?.prefill) {
-      setFields(state.prefill);
-      // Clear the state so it doesn't re-apply on re-renders
-      window.history.replaceState({}, '');
-    }
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // REVIEW MODE REMOVED. This component used to carry a second, single-screen
+  // render path (~100 lines) chosen when `location.state.prefill` was set, for
+  // a flow where the hub navigated here with scanned fields. Nothing has
+  // produced that state since the hub switched to batch-inserting scan results
+  // directly — grep found no caller — so the branch, the `prefill` effect and
+  // the `reviewMode` flag were all unreachable. The scanner's review step is
+  // `FlyerScanResults`, which reviews every detected item at once; this form
+  // is the manual wizard only.
 
   // Auto-detect city from title — when title contains a known city name, pre-fill city field
   const titleField = config.titleField; // 'title' for events, 'name' for venues
@@ -174,23 +185,24 @@ function SubmitFormInner({ config }: SubmitFormInnerProps) {
     [contentConfig, eventTypeOptions],
   );
 
-  // Current step's fields (wizard mode)
+  // Current step's fields
   const stepFields = useMemo(
     () => (currentStepConfig ? resolveFields(currentStepConfig.fields) : []),
     [currentStepConfig, resolveFields],
   );
 
-  // All fields grouped by step (review mode)
-  const reviewSections = useMemo(
-    () => config.steps.map((step) => ({ label: step.label, fields: resolveFields(step.fields) })),
-    [config.steps, resolveFields],
-  );
+  // (`reviewSections` — every field grouped by step — went with the review
+  // mode above. It was the only consumer.)
+
+  // In the dialog the surrounding chrome is the dialog itself, so the page
+  // container's gutter and vertical rhythm would double up on it.
+  const Shell = embedded ? EmbeddedShell : PageContainer;
 
   // ── Success screen ─────────────────────────────────────────────
 
   if (isSubmitted) {
     return (
-      <PageContainer>
+      <Shell>
         <Card>
           <CardContent>
             <CheckCircle size={48} style={{ margin: '0 auto 16px' }} className="text-foreground" />
@@ -207,31 +219,37 @@ function SubmitFormInner({ config }: SubmitFormInnerProps) {
             </div>
           </CardContent>
         </Card>
-      </PageContainer>
+      </Shell>
     );
   }
 
   const Icon = config.icon;
 
   return (
-    <PageContainer>
-      {/* Back button */}
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={() => navigate('/submit')}
-        className="mb-4 flex items-center gap-2"
-      >
-        <ArrowLeft className="w-4 h-4" />
-        All Submissions
-      </Button>
+    <Shell>
+      {/* Back button + header. Suppressed in the dialog, which owns both: it
+          renders its own "All options" back link and puts the type name in the
+          DialogTitle, so repeating them here would show two headings and two
+          ways back inside one modal. */}
+      {!embedded && (
+        <>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => navigate('/submit')}
+            className="mb-4 flex items-center gap-2"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            All Submissions
+          </Button>
 
-      {/* Header */}
-      <div className="flex items-center gap-4 mb-2">
-        <Icon className="text-foreground" style={{ width: 28, height: 28 }} />
-        <h4 className="text-3xl font-bold">Submit {config.label}</h4>
-      </div>
-      <p className="text-muted-foreground mb-6">{config.description}</p>
+          <div className="flex items-center gap-4 mb-2">
+            <Icon className="text-foreground" style={{ width: 28, height: 28 }} />
+            <h4 className="text-3xl font-bold">Submit {config.label}</h4>
+          </div>
+          <p className="text-muted-foreground mb-6">{config.description}</p>
+        </>
+      )}
 
       {/* Auth gate */}
       {!user && (
@@ -249,7 +267,7 @@ function SubmitFormInner({ config }: SubmitFormInnerProps) {
       )}
 
       {/* Series carry-over (events) + non-blocking duplicate warning on the first step */}
-      {!reviewMode && currentStep === 0 && (
+      {currentStep === 0 && (
         <>
           <SeriesCarryover
             editions={previousEditions}
@@ -264,7 +282,7 @@ function SubmitFormInner({ config }: SubmitFormInnerProps) {
       )}
 
       {/* Step indicator (only for multi-step forms, hidden in review mode) */}
-      {!reviewMode && totalSteps > 1 && (
+      {totalSteps > 1 && (
         <div className="flex items-center gap-2 mb-6">
           {config.steps.map((step, i) => (
             <div
@@ -345,267 +363,160 @@ function SubmitFormInner({ config }: SubmitFormInnerProps) {
         {stepAnnouncement}
       </div>
 
-      {/* Review mode — single screen, all sections, one Submit (arrives prefilled from scan) */}
-      {reviewMode && (
-        <>
-          <DuplicateWarning
-            submissionTypeId={config.id}
-            typeLabel={config.label}
-            matches={duplicateMatches}
-          />
-          <Card>
-            <CardContent>
-              <p className="text-sm text-muted-foreground mb-6">
-                We pre-filled this from your scan. Check the details, fix anything that looks off,
-                then submit.
+      {/* Form card */}
+      <Card>
+        <CardContent>
+          <form
+            noValidate
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (isLastStep) {
+                submit();
+                return;
+              }
+              const result = await nextStep();
+              if (!result.ok && result.firstInvalid) {
+                requestAnimationFrame(() => {
+                  const el = document.getElementById(result.firstInvalid as string);
+                  if (el) {
+                    (el as HTMLElement).focus();
+                    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+                  }
+                });
+              }
+            }}
+          >
+            {/* Honeypot — hidden from real users */}
+            <div className="absolute -left-[9999px] opacity-0 h-0 overflow-hidden">
+              <Input
+                tabIndex={-1}
+                autoComplete="off"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+              />
+            </div>
+
+            {/* Step label */}
+            {totalSteps > 1 && (
+              <p className="text-sm font-semibold mb-4 text-foreground">
+                Step {currentStep + 1}: {currentStepConfig?.label}
               </p>
-              <form
-                noValidate
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  submit();
-                }}
-              >
-                {/* Honeypot — hidden from real users */}
-                <div className="absolute -left-[9999px] opacity-0 h-0 overflow-hidden">
-                  <Input
-                    tabIndex={-1}
-                    autoComplete="off"
-                    value={honeypot}
-                    onChange={(e) => setHoneypot(e.target.value)}
+            )}
+
+            {/* Error summary — lists fields that need fixing on this step */}
+            {(() => {
+              const stepErrors = stepFields
+                .map((f) => ({ name: f.name, label: f.label, message: errors[f.name] }))
+                .filter((e) => !!e.message);
+              if (stepErrors.length === 0) return null;
+              return (
+                <div
+                  role="alert"
+                  aria-live="polite"
+                  className="mb-4 rounded-container p-4 shadow-soft"
+                  style={{
+                    backgroundColor: 'hsl(var(--destructive) / 0.08)',
+                  }}
+                >
+                  <p className="text-sm font-semibold mb-1 text-destructive">
+                    Please fix the following to continue:
+                  </p>
+                  <ul className="m-0 pl-4">
+                    {stepErrors.map((e) => (
+                      <li key={e.name}>
+                        <a
+                          href={`#${e.name}`}
+                          onClick={(ev: React.MouseEvent) => {
+                            ev.preventDefault();
+                            const el = document.getElementById(e.name);
+                            if (el) {
+                              (el as HTMLElement).focus();
+                              el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+                            }
+                          }}
+                          className="text-destructive underline cursor-pointer"
+                        >
+                          {e.label}: {e.message}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })()}
+
+            {/* Live region for step announcements (a11y) */}
+            <div role="status" aria-live="polite" className="sr-only">
+              {stepAnnouncement}
+            </div>
+
+            {/* Fields */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              {stepFields.map((fieldConfig) => (
+                <div
+                  key={fieldConfig.name}
+                  style={{ gridColumn: fieldConfig.colSpan === 2 ? '1 / -1' : undefined }}
+                >
+                  <Controller
+                    control={control}
+                    name={fieldConfig.name}
+                    render={({ field, fieldState }) => (
+                      <FieldRenderer
+                        field={fieldConfig}
+                        value={field.value ?? ''}
+                        onChange={(val) => field.onChange(val)}
+                        error={fieldState.error?.message ?? errors[fieldConfig.name]}
+                        setFields={setFields}
+                        allValues={data}
+                      />
+                    )}
                   />
                 </div>
+              ))}
+            </div>
 
-                {reviewSections.map((section) =>
-                  section.fields.length === 0 ? null : (
-                    <fieldset key={section.label} className="mb-8 border-0 p-0 m-0">
-                      <legend className="text-sm font-semibold mb-4 text-foreground">
-                        {section.label}
-                      </legend>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                        {section.fields.map((fieldConfig) => (
-                          <div
-                            key={fieldConfig.name}
-                            style={{ gridColumn: fieldConfig.colSpan === 2 ? '1 / -1' : undefined }}
-                          >
-                            <Controller
-                              control={control}
-                              name={fieldConfig.name}
-                              render={({ field, fieldState }) => (
-                                <FieldRenderer
-                                  field={fieldConfig}
-                                  value={field.value ?? ''}
-                                  onChange={(val) => field.onChange(val)}
-                                  error={fieldState.error?.message ?? errors[fieldConfig.name]}
-                                  setFields={setFields}
-                                  allValues={data}
-                                />
-                              )}
-                            />
-                          </div>
-                        ))}
-                      </div>
-                    </fieldset>
-                  ),
+            {/* Event recurrence + festival grouping (on the When & Where step) */}
+            {config.id === 'event' && currentStepConfig?.id === 'when-where' && (
+              <div className="mt-8 pt-6">
+                <EventSeriesFields data={data} setFields={setFields} />
+              </div>
+            )}
+
+            {/* Navigation buttons */}
+            <div className="flex justify-between mt-6 gap-4">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={currentStep === 0 ? () => navigate('/submit') : prevStep}
+                className="flex items-center gap-1.5"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                {currentStep === 0 ? 'Cancel' : 'Back'}
+              </Button>
+
+              <Button
+                type="submit"
+                disabled={isSubmitting}
+                aria-describedby={!user && isLastStep ? 'submit-auth-hint' : undefined}
+                className="flex items-center gap-1.5"
+              >
+                {isSubmitting ? (
+                  'Submitting...'
+                ) : isLastStep ? (
+                  <>
+                    Submit <Send className="w-3.5 h-3.5" />
+                  </>
+                ) : (
+                  <>
+                    Next <ArrowRight className="w-3.5 h-3.5" />
+                  </>
                 )}
-
-                {/* Event recurrence + festival grouping */}
-                {config.id === 'event' && (
-                  <fieldset className="mb-8 border-0 p-0 m-0">
-                    <legend className="text-sm font-semibold mb-4 text-foreground">
-                      Series & recurrence
-                    </legend>
-                    <EventSeriesFields data={data} setFields={setFields} />
-                  </fieldset>
-                )}
-
-                <div className="flex justify-between mt-6 gap-4">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => navigate('/submit')}
-                    className="flex items-center gap-1.5"
-                  >
-                    <ArrowLeft className="w-4 h-4" />
-                    Cancel
-                  </Button>
-                  <Button
-                    type="submit"
-                    disabled={isSubmitting}
-                    aria-describedby={!user ? 'submit-auth-hint' : undefined}
-                    className="flex items-center gap-1.5"
-                  >
-                    {isSubmitting ? (
-                      'Submitting...'
-                    ) : (
-                      <>
-                        Submit <Send className="w-3.5 h-3.5" />
-                      </>
-                    )}
-                  </Button>
-                </div>
-              </form>
-            </CardContent>
-          </Card>
-        </>
-      )}
-
-      {/* Form card (wizard mode) */}
-      {!reviewMode && (
-        <Card>
-          <CardContent>
-            <form
-              noValidate
-              onSubmit={async (e) => {
-                e.preventDefault();
-                if (isLastStep) {
-                  submit();
-                  return;
-                }
-                const result = await nextStep();
-                if (!result.ok && result.firstInvalid) {
-                  requestAnimationFrame(() => {
-                    const el = document.getElementById(result.firstInvalid as string);
-                    if (el) {
-                      (el as HTMLElement).focus();
-                      el.scrollIntoView({ block: 'center', behavior: 'smooth' });
-                    }
-                  });
-                }
-              }}
-            >
-              {/* Honeypot — hidden from real users */}
-              <div className="absolute -left-[9999px] opacity-0 h-0 overflow-hidden">
-                <Input
-                  tabIndex={-1}
-                  autoComplete="off"
-                  value={honeypot}
-                  onChange={(e) => setHoneypot(e.target.value)}
-                />
-              </div>
-
-              {/* Step label */}
-              {totalSteps > 1 && (
-                <p className="text-sm font-semibold mb-4 text-foreground">
-                  Step {currentStep + 1}: {currentStepConfig?.label}
-                </p>
-              )}
-
-              {/* Error summary — lists fields that need fixing on this step */}
-              {(() => {
-                const stepErrors = stepFields
-                  .map((f) => ({ name: f.name, label: f.label, message: errors[f.name] }))
-                  .filter((e) => !!e.message);
-                if (stepErrors.length === 0) return null;
-                return (
-                  <div
-                    role="alert"
-                    aria-live="polite"
-                    className="mb-4 rounded-container p-4 shadow-soft"
-                    style={{
-                      backgroundColor: 'hsl(var(--destructive) / 0.08)',
-                    }}
-                  >
-                    <p className="text-sm font-semibold mb-1 text-destructive">
-                      Please fix the following to continue:
-                    </p>
-                    <ul className="m-0 pl-4">
-                      {stepErrors.map((e) => (
-                        <li key={e.name}>
-                          <a
-                            href={`#${e.name}`}
-                            onClick={(ev: React.MouseEvent) => {
-                              ev.preventDefault();
-                              const el = document.getElementById(e.name);
-                              if (el) {
-                                (el as HTMLElement).focus();
-                                el.scrollIntoView({ block: 'center', behavior: 'smooth' });
-                              }
-                            }}
-                            className="text-destructive underline cursor-pointer"
-                          >
-                            {e.label}: {e.message}
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                );
-              })()}
-
-              {/* Live region for step announcements (a11y) */}
-              <div role="status" aria-live="polite" className="sr-only">
-                {stepAnnouncement}
-              </div>
-
-              {/* Fields */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                {stepFields.map((fieldConfig) => (
-                  <div
-                    key={fieldConfig.name}
-                    style={{ gridColumn: fieldConfig.colSpan === 2 ? '1 / -1' : undefined }}
-                  >
-                    <Controller
-                      control={control}
-                      name={fieldConfig.name}
-                      render={({ field, fieldState }) => (
-                        <FieldRenderer
-                          field={fieldConfig}
-                          value={field.value ?? ''}
-                          onChange={(val) => field.onChange(val)}
-                          error={fieldState.error?.message ?? errors[fieldConfig.name]}
-                          setFields={setFields}
-                          allValues={data}
-                        />
-                      )}
-                    />
-                  </div>
-                ))}
-              </div>
-
-              {/* Event recurrence + festival grouping (on the When & Where step) */}
-              {config.id === 'event' && currentStepConfig?.id === 'when-where' && (
-                <div className="mt-8 pt-6">
-                  <EventSeriesFields data={data} setFields={setFields} />
-                </div>
-              )}
-
-              {/* Navigation buttons */}
-              <div className="flex justify-between mt-6 gap-4">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={currentStep === 0 ? () => navigate('/submit') : prevStep}
-                  className="flex items-center gap-1.5"
-                >
-                  <ArrowLeft className="w-4 h-4" />
-                  {currentStep === 0 ? 'Cancel' : 'Back'}
-                </Button>
-
-                <Button
-                  type="submit"
-                  disabled={isSubmitting}
-                  aria-describedby={!user && isLastStep ? 'submit-auth-hint' : undefined}
-                  className="flex items-center gap-1.5"
-                >
-                  {isSubmitting ? (
-                    'Submitting...'
-                  ) : isLastStep ? (
-                    <>
-                      Submit <Send className="w-3.5 h-3.5" />
-                    </>
-                  ) : (
-                    <>
-                      Next <ArrowRight className="w-3.5 h-3.5" />
-                    </>
-                  )}
-                </Button>
-              </div>
-            </form>
-          </CardContent>
-        </Card>
-      )}
-    </PageContainer>
+              </Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+    </Shell>
   );
 }
 

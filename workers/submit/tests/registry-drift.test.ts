@@ -4,26 +4,42 @@ import { resolve } from "node:path";
 import { ALLOWED, buildSubmissionRow } from "../src/supabase";
 
 /**
- * Drift checks. The worker keeps two manual mirrors of values the database
- * (or the hub) owns:
+ * Drift checks. The worker keeps manual mirrors of values something else owns:
  *   1) `ALLOWED` — CHECK-constraint values on community_submissions
- *   2) `HUB_REGISTRY` (hardcoded in `tests/supabase.test.ts`) — keys of
- *       `src/config/submissionRegistry.ts` in the hub
+ *   2) the `content_type` vocabulary the ingestion bridge understands
  *
  * Both are easy to forget to update. These tests parse the source-of-truth
  * files on disk and fail if the mirrors fall out of sync. They run with
  * the rest of the suite (no DB connection needed) so drift is caught in
  * CI on every PR.
+ *
+ * WHAT CHANGED AND WHY. These tests used to assert that every `content_type`
+ * the worker emits is a key in the HUB's `src/config/submissionRegistry.ts`.
+ * That was never the real contract and it broke the moment the hub dropped a
+ * form type: `submissionRegistry` is the configuration for the hub's own
+ * multi-step FORMS — which fields to render in which step — and this worker
+ * never renders a form. It POSTs straight to `community_submissions` over
+ * PostgREST. A hub form type and a worker content type are independent
+ * vocabularies that happened to overlap.
+ *
+ * The contract that actually matters downstream is the BRIDGE:
+ * `source-community-submissions` maps `content_type` -> `target_table` and
+ * stages the row into `ingestion_staging`. A `content_type` absent from that
+ * map is silently never ingested. So that is what is asserted here, and it is
+ * strictly stronger than the old check — it proves the row reaches a real
+ * pipeline target rather than merely that some form exists for it.
  */
 
-const HUB_REGISTRY_FILE = resolve(__dirname, "../../../src/config/submissionRegistry.ts");
+const BRIDGE_FILE = resolve(
+  __dirname,
+  "../../../supabase/functions/source-community-submissions/index.ts",
+);
 
-function readHubRegistryKeys(): string[] {
-  const src = readFileSync(HUB_REGISTRY_FILE, "utf8");
-  // Match the `export const submissionRegistry: Record<string, …> = { … }`
-  // block and pull keys before the colon.
-  const block = src.match(/export const submissionRegistry[^=]*=\s*{([\s\S]*?)};/);
-  if (!block) throw new Error("submissionRegistry block not found in hub source");
+/** Keys of `TARGET_TABLE` in the ingestion bridge — the content types that stage. */
+function readBridgeContentTypes(): string[] {
+  const src = readFileSync(BRIDGE_FILE, "utf8");
+  const block = src.match(/const TARGET_TABLE[^=]*=\s*{([\s\S]*?)}/);
+  if (!block) throw new Error("TARGET_TABLE block not found in bridge source");
   const body = block[1] ?? "";
   const keys: string[] = [];
   for (const line of body.split("\n")) {
@@ -33,16 +49,18 @@ function readHubRegistryKeys(): string[] {
   return keys.sort();
 }
 
-describe("hub registry drift", () => {
-  it("HUB_REGISTRY in supabase.test.ts matches the hub's submissionRegistry keys", () => {
-    const fromHub = readHubRegistryKeys();
-    // The list duplicated inside supabase.test.ts. Update both if you change one.
-    const HUB_REGISTRY_DUPLICATE = ["venue", "event", "product", "personality", "hotel", "tag", "feedback", "news", "place"].sort();
-    expect(HUB_REGISTRY_DUPLICATE).toEqual(fromHub);
+describe("ingestion bridge drift", () => {
+  it("parses a non-empty TARGET_TABLE from the bridge", () => {
+    // Positive control. The regex below returning [] would make every
+    // `toContain` assertion below fail loudly, but a future refactor that
+    // makes it match an EMPTY block would make them pass vacuously.
+    const types = readBridgeContentTypes();
+    expect(types.length).toBeGreaterThanOrEqual(5);
+    expect(types).toContain("venue");
   });
 
-  it("every entity_type the worker emits maps to a hub registry key", () => {
-    const fromHub = readHubRegistryKeys();
+  it("every content_type the worker emits is stageable by the bridge", () => {
+    const stageable = readBridgeContentTypes();
     const entityTypes = ["venue", "event", "stay", "marketplace_item", "news_article", "organization", "place"] as const;
     for (const e of entityTypes) {
       const row = buildSubmissionRow({
@@ -53,8 +71,29 @@ describe("hub registry drift", () => {
           source_url: "https://example.com/x",
         },
       });
-      expect(fromHub).toContain(row.content_type);
+      expect(stageable, `entity_type "${e}" -> content_type "${row.content_type}"`).toContain(
+        row.content_type,
+      );
     }
+  });
+
+  it("the unknown-entity fallback is deliberately NOT stageable", () => {
+    // `mapEntityToContentType` returns "feedback" for an entity type it does
+    // not recognise. That is intentional triage, not ingestion: such a row
+    // lands on the feedback board for a human instead of being guessed into a
+    // content table. It must therefore stay absent from TARGET_TABLE — if it
+    // ever appears there, unrecognised scrapes start silently becoming
+    // directory entities.
+    const row = buildSubmissionRow({
+      userId: "u-1",
+      body: {
+        entity_type: "something_the_worker_has_never_heard_of",
+        raw_data: { name: "x" },
+        source_url: "https://example.com/x",
+      },
+    });
+    expect(row.content_type).toBe("feedback");
+    expect(readBridgeContentTypes()).not.toContain("feedback");
   });
 });
 

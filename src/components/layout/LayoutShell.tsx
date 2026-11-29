@@ -14,14 +14,22 @@ import { lazyOptional } from '@/utils/lazyRetry';
 import { isMapRoute, isAdminRoute, isCompactFooterRoute, stripLocale } from '@/lib/locale';
 import { RouteNetworkRail } from '@/components/layout/RouteNetworkRail';
 
-// Peripheral chrome — banners and the feedback FAB. None of these are
+// Peripheral chrome — banners and the contribute FAB. None of these are
 // above-the-fold or interaction-critical on first paint, so defer their
 // modules to a lazy chunk and mount them via Suspense with a null
 // fallback. lazyOptional() makes a permanent chunk-load failure render
 // nothing (instead of throwing into the parent boundary) — losing the
 // cookie banner is always strictly better than blanking the entire app.
-const FeedbackButton = lazyOptional(() =>
-  import('@/components/feedback/FeedbackButton').then((m) => ({ default: m.FeedbackButton })),
+//
+// Note what `lazyOptional` means for THIS one now that it is the entry point
+// to every contribution path: a permanent chunk-load failure makes the button
+// silently absent. That is survivable only because the `/submit*` routes
+// render the same surface, so contribution stays reachable by URL. It is the
+// main reason those routes were kept rather than retired.
+const ContributeDialog = lazyOptional(() =>
+  import('@/components/contribute/ContributeDialog').then((m) => ({
+    default: m.ContributeDialog,
+  })),
 );
 const CookieConsentBanner = lazyOptional(() =>
   import('@/components/privacy/CookieConsentBanner').then((m) => ({
@@ -196,7 +204,7 @@ export const LayoutShell = ({ children }: { children: React.ReactNode }) => {
       <ErrorBoundary section="peripheral-chrome" fallback={null}>
         <Suspense fallback={null}>
           <CookieConsentBanner />
-          {!isAdmin && <FeedbackButton />}
+          {!isAdmin && <ContributeDialog />}
           {!isAdmin && <InstallBanner />}
         </Suspense>
       </ErrorBoundary>

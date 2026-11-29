@@ -616,7 +616,7 @@ test.describe('design system: visual snapshots', () => {
     await expect(page).toHaveScreenshot('home-desktop.png', {
       mask: [
         page.locator('[aria-label="Cookie settings"]'),
-        page.locator('[aria-label="Share feedback"]'),
+        page.locator('[aria-label="Contribute"]'),
         page.locator('main section:first-of-type'),
         page.locator('main section:nth-of-type(2)'),
         page.locator('main section:nth-of-type(3)'),

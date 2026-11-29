@@ -383,7 +383,11 @@ test.describe('/messages — unified inbox (signed in)', () => {
     const item = await requireRailItem(page, SEED.notification);
     await item.click();
     // Detail pane shows the notification + a mobile Back control.
-    // Exact match avoids colliding with the "Share feedback" FAB (…back).
+    // Exact match, so this cannot bind to another button whose name merely
+    // CONTAINS "back". The original collision was the FAB, then labelled
+    // "Share feedback" (…back); it is "Contribute" since the contribute merge,
+    // so that particular clash is gone — but the exact match stays, because
+    // this guarantee should not depend on another component's wording.
     const back = page.getByRole('button', { name: 'Back', exact: true });
     await expect(back).toBeVisible({ timeout: 15_000 });
     await back.click();

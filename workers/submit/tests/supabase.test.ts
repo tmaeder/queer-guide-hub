@@ -46,7 +46,7 @@ describe("buildSubmissionRow", () => {
     });
   });
 
-  it("maps entity_type onto the hub's submissionRegistry keys", () => {
+  it("maps each entity_type onto its content_type", () => {
     for (const [entity, content] of [
       ["venue", "venue"],
       ["event", "event"],
@@ -69,14 +69,11 @@ describe("buildSubmissionRow", () => {
     expect(row.submitted_by).toBe("abc-123");
   });
 
-  it("emits content_type values that the hub's submissionRegistry knows about", () => {
-    // Mirrors keys in src/config/submissionRegistry.ts. Kept manually in sync;
-    // if a key is added/removed in the hub, update both.
-    const HUB_REGISTRY = ["venue", "event", "product", "personality", "hotel", "tag", "feedback", "news", "place"];
-    const entityTypes = ["venue", "event", "stay", "marketplace_item", "news_article", "organization", "place"] as const;
-    for (const e of entityTypes) {
-      const row = buildSubmissionRow({ userId: "u-1", body: { ...venueBody, entity_type: e } });
-      expect(HUB_REGISTRY).toContain(row.content_type);
-    }
-  });
+  // The "emitted content types are all known downstream" assertion used to
+  // live here against a hardcoded copy of the hub's submissionRegistry keys.
+  // That literal was a THIRD mirror of a vocabulary this worker does not use,
+  // and because it was only ever compared against itself it stayed green while
+  // drifting. The contract that matters — every emitted content_type is
+  // stageable by the ingestion bridge — is now asserted once, in
+  // `registry-drift.test.ts`, by parsing the bridge's own `TARGET_TABLE`.
 });

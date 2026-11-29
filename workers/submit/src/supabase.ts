@@ -195,7 +195,18 @@ export async function findSimilar(opts: {
 }
 
 const CONTENT_TYPE_BY_ENTITY: Record<string, string> = {
-  // Keys must exist in the hub's submissionRegistry (src/config/submissionRegistry.ts).
+  // VALUES must be keys of `TARGET_TABLE` in the ingestion bridge
+  // (supabase/functions/source-community-submissions/index.ts) — that map is
+  // what stages a submission into `ingestion_staging`, so a content_type
+  // missing from it is silently never ingested. Asserted by
+  // `tests/registry-drift.test.ts`.
+  //
+  // This comment used to say "Keys must exist in the hub's submissionRegistry".
+  // That was the wrong contract: `submissionRegistry` configures the hub's own
+  // multi-step FORMS, which this worker does not render — it POSTs straight to
+  // `community_submissions`. The two vocabularies are independent and merely
+  // overlapped, so the hub dropping a form type broke a test about this file
+  // for no real reason.
   venue: "venue",
   event: "event",
   stay: "hotel",

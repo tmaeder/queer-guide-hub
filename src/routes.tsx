@@ -1087,6 +1087,20 @@ export const AppRoutes = () => {
                       element={<SubmitForm contentType={slug} />}
                     />
                   ))}
+                  {/* `feedback` was a registry type and is now the contribute
+                  dialog's own branch, so it no longer gets a generated route
+                  above — and it is one of exactly two slugs that NEEDED one.
+                  Without this line `/submit/feedback` does not fall through to
+                  "Unknown submission type": it ties with `feedback` ->
+                  FeedbackBoard on the line above (static+dynamic each way),
+                  the earlier sibling wins, LocaleRouter reads "submit" as an
+                  unknown locale and renders NotFound. That is the #1444 bug
+                  verbatim. A fully-static two-segment path outranks the locale
+                  branch, which is what makes this a redirect and not a 404. */}
+                  <Route
+                    path="submit/feedback"
+                    element={<LocalizedRedirect to="/submit?intent=feedback" />}
+                  />
                   <Route path="submit/:contentType" element={<SubmitForm />} />
                   {/* `p/:slug` moved to the top of this list — see note there. */}
                   <Route path="share-target" element={<ShareTarget />} />

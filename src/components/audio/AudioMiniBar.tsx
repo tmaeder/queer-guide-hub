@@ -13,8 +13,8 @@ import { cn } from '@/lib/utils';
  * The docked transport bar. Rendered by AudioPlayerProvider, never by a page.
  *
  * COLLISION WITH THE MOBILE NAV is already a solved problem in this codebase:
- * MapRail publishes `--map-rail-clearance` on documentElement and FeedbackButton
- * / BackToTopButton consume it in their `bottom` calc. This bar does the same
+ * MapRail publishes `--map-rail-clearance` on documentElement and
+ * ContributeDialog's FAB / BackToTopButton consume it in their `bottom` calc. This bar does the same
  * with `--audio-bar-clearance`, so those two FABs ride above it without either
  * knowing the bar exists. Published while mounted, removed on unmount.
  *

@@ -7,17 +7,23 @@ import { useIsMobile } from '@/hooks/use-mobile';
 const SHOW_AFTER_PX = 600;
 
 /**
- * Where the feedback FAB sits, so this button can stack ON TOP of it instead
- * of underneath it. Kept as one expression per breakpoint, mirroring
- * `FeedbackButton`: desktop `bottom: 1.5rem`, mobile the bottom-nav clearance
+ * Where the contribute FAB sits, so this button can stack ON TOP of it
+ * instead of underneath it. Kept as one expression per breakpoint, mirroring
+ * `ContributeDialog`: desktop `bottom: 1.5rem`, mobile the bottom-nav clearance
  * `calc(max(6rem, --map-rail-clearance + 1rem) + safe-area)`.
  *
  * This is not cosmetic. Both buttons are `position: fixed` in the
- * bottom-right; the FAB is 48px at `right-6`/`bottom:1.5rem` with `z-1200`,
+ * bottom-right; the FAB is 48px at `right-6`/`bottom:1.5rem` with `z-[45]`,
  * this one is 40px at right/bottom 16 with `z-40`. Their boxes overlap and the
  * FAB wins, so this button's CENTRE was covered — a click on "Back to top"
- * opened the feedback dialog instead. e2e caught it only intermittently
+ * opened the contribute dialog instead. e2e caught it only intermittently
  * because the FAB is lazy-mounted: the test passed whenever it clicked first.
+ *
+ * The FAB's z-index reads `z-[45]` and not the `z-1200` this comment carried
+ * until now: #2814 lowered it precisely because 1200 painted over every z-50
+ * Radix portal, including the mobile search sheet. The stacking argument above
+ * is unchanged — 45 still beats this button's 40 — but a stale z-index in a
+ * comment about z-index ordering is worse than none.
  */
 // `--consent-bar-clearance`: the consent bar is z-100 and bottom-0, so it
 // covers this FAB too until a choice is stored. Published by CookieConsentBanner.

@@ -3,6 +3,7 @@ import './i18n';
 import { ActiveTripProvider } from '@/hooks/useActiveTrip';
 import { AppProviders } from '@/providers/AppProviders';
 import { BreadcrumbProvider } from '@/contexts/BreadcrumbContext';
+import { PageEntityProvider } from '@/contexts/PageEntityContext';
 import { LayoutShell } from '@/components/layout/LayoutShell';
 import { AudioPlayerProvider } from '@/hooks/useAudioPlayer';
 import { ScrollManager } from '@/components/routing/ScrollManager';
@@ -19,14 +20,20 @@ const App = () => (
         <ScrollManager />
         <ActiveTripProvider>
           <BreadcrumbProvider>
-            {/* Inside the router: the mini-bar links to the episode page, so
-                it needs a routing context. AppProviders sits OUTSIDE the
-                router, which is why the audio provider cannot live there. */}
-            <AudioPlayerProvider>
-              <LayoutShell>
-                <AppRoutes />
-              </LayoutShell>
-            </AudioPlayerProvider>
+            {/* Wraps LayoutShell, not AppRoutes: the contribute dialog is
+                global chrome rendered BY the shell, and it is the reader of
+                this context. A provider inside AppRoutes would leave the
+                dialog outside it, reading null forever. */}
+            <PageEntityProvider>
+              {/* Inside the router: the mini-bar links to the episode page, so
+                  it needs a routing context. AppProviders sits OUTSIDE the
+                  router, which is why the audio provider cannot live there. */}
+              <AudioPlayerProvider>
+                <LayoutShell>
+                  <AppRoutes />
+                </LayoutShell>
+              </AudioPlayerProvider>
+            </PageEntityProvider>
           </BreadcrumbProvider>
         </ActiveTripProvider>
       </BrowserRouter>

@@ -4,7 +4,7 @@
  * Fields reference names from contentTypeRegistry — looked up at render time.
  */
 
-import { Building, Calendar, ShoppingBag, Tag, Users, Hotel, MessageSquarePlus, Newspaper, MapPin } from 'lucide-react';
+import { Building, Calendar, ShoppingBag, Tag, Users, Hotel, Newspaper } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 // ── Types ────────────────────────────────────────────────────────
@@ -182,27 +182,34 @@ const tagSubmission: SubmissionTypeConfig = {
   ],
 };
 
-// ── Feedback (1 step — lightweight form) ────────────────────────
-
-const feedbackSubmission: SubmissionTypeConfig = {
-  id: 'feedback',
-  contentType: 'feedback',
-  targetTable: 'community_submissions',
-  label: 'Feedback',
-  description: 'Report a bug, suggest a feature, or share an idea.',
-  icon: MessageSquarePlus,
-  color: '#DB2777',
-  group: 'more',
-  titleField: 'title',
-  defaults: {},
-  steps: [
-    {
-      id: 'feedback',
-      label: 'Share Feedback',
-      fields: ['title', 'description', 'category', 'contact_email'],
-    },
-  ],
-};
+// ── Feedback: deliberately absent ────────────────────────────────
+//
+// Feedback lives in the contribute dialog, which is the canonical and only
+// implementation. The registry entry that used to sit here was a DUPLICATE of
+// it, and a broken one.
+//
+// It named `fields: ['title','description','category','contact_email']` — and
+// `contentTypes/feedback.ts` had already been corrected away from exactly
+// those four, its own comment explaining why: "`community_submissions` keeps
+// the submitted payload in a `data` jsonb — it has no title / description /
+// category / contact_email columns. All four were declared here as required
+// writable fields, so this config could not read or write a single one of
+// them." That fix never reached this file, so `/submit/feedback` resolved
+// ZERO of its four named fields and submitted `data: {}` — the same defect as
+// the removed `place` type, from a different direction.
+//
+// Measured: 156 `content_type='feedback'` rows exist and ALL 156 carry a title
+// and description, i.e. none came from here. Every one came through the FAB
+// dialog, which builds its payload by hand instead of through the registry.
+// So this path was broken and unused simultaneously, and deleting it loses
+// nothing.
+//
+// `/submit/feedback` keeps working: `routes.tsx` carries an explicit
+// `submit/feedback` -> `/submit?intent=feedback` redirect. That route is NOT
+// optional bookkeeping — dropping a slug from this registry drops its
+// generated static route, and `feedback` is one of exactly two slugs that
+// needed one to beat the `/:locale?` tie. Without it the URL 404s rather than
+// degrading to "Unknown submission type".
 
 // ── News article (1 step — title + lead, full body never copied) ─
 
@@ -226,27 +233,30 @@ const newsSubmission: SubmissionTypeConfig = {
   ],
 };
 
-// ── Place (1 step — neighbourhood / city ) ───────────────────────
-
-const placeSubmission: SubmissionTypeConfig = {
-  id: 'place',
-  contentType: 'places',
-  targetTable: 'places',
-  label: 'Place',
-  description: 'Add a neighbourhood, queer village, or other locality.',
-  icon: MapPin,
-  color: '#7c3aed',
-  group: 'more',
-  titleField: 'name',
-  defaults: {},
-  steps: [
-    {
-      id: 'basics',
-      label: 'Basics',
-      fields: ['name', 'description', 'city', 'country', 'latitude', 'longitude', 'url'],
-    },
-  ],
-};
+// ── Place: deliberately absent ───────────────────────────────────
+//
+// There was a `place` type here and it could never work. It declared
+// `contentType: 'places'` and `targetTable: 'places'`, and NEITHER exists:
+// `places` is not a key in `contentTypeRegistry`, and `public.places` is not a
+// table (measured — `to_regclass` returns null; the real spine is
+// `geo_places`, and `queer_villages` is the only district entity).
+//
+// The consequence was a silent empty write, not an error. `resolveFields`
+// (SubmitForm) and `fieldsFor` (buildSubmissionSchema) both return `[]` for an
+// unknown content type, so the form rendered ZERO fields over an empty
+// passthrough schema and submitted `data: {}`. `e2e/submit-routes.spec.ts`
+// asserted only the page heading, so it passed throughout.
+//
+// Latent, never fired: 0 rows of `content_type='place'` have ever been
+// submitted. Removed rather than repaired, because repairing it is a feature,
+// not a fix — the honest target is `queer_villages`, and routing there needs
+// its own `pipeline-validate` / `pipeline-commit` / dedup branches. The bridge
+// in `source-community-submissions` keeps its `place: 'venues'` mapping for
+// the Chrome-extension path (`workers/submit` still emits `place`), which is
+// untouched by this.
+//
+// `/submit/place` now falls through to the `:contentType` route and shows
+// "Unknown submission type" — honest, where a fieldless form was not.
 
 // ── Registry ─────────────────────────────────────────────────────
 
@@ -257,9 +267,7 @@ export const submissionRegistry: Record<string, SubmissionTypeConfig> = {
   personality: personalitySubmission,
   hotel: hotelSubmission,
   tag: tagSubmission,
-  feedback: feedbackSubmission,
   news: newsSubmission,
-  place: placeSubmission,
 };
 
 /**
@@ -272,10 +280,8 @@ export const submissionTypes: SubmissionTypeConfig[] = [
   venueSubmission,
   productSubmission,
   personalitySubmission,
-  placeSubmission,
   newsSubmission,
   tagSubmission,
-  feedbackSubmission,
 ];
 
 /** Front-and-centre cards on the hub. */
