@@ -7350,6 +7350,10 @@
       "swab-urine-test": "Hisopado / prueba de orina",
       "swab-of-a-lesion": "Hisopado de una lesión",
       "visual-check-swab": "Revisión visual / hisopado"
+    },
+    "meta": {
+      "title": "Guía de ITS: transmisión, pruebas, protección | Queer Guide",
+      "description": "Cómo se transmiten las ITS, cuándo una prueba puede detectarlas y qué método de prevención protege contra cada infección. Una referencia de reducción de daños."
     }
   },
   "interactions": {
@@ -7387,7 +7391,11 @@
     "lookupHint": "Elige una sustancia para ver todo con lo que está valorada, o dos para obtener una sola respuesta.",
     "gridHint": "Desplázate de lado. {{n}} sustancias, {{c}} combinaciones.",
     "credit": "Datos de interacciones investigados y publicados por",
-    "creditTail": "Reproducido con atribución como referencia de reducción de riesgos."
+    "creditTail": "Reproducido con atribución como referencia de reducción de riesgos.",
+    "meta": {
+      "title": "Tabla de interacciones entre drogas | Queer Guide",
+      "description": "Qué sustancias son peligrosas de combinar: una valoración del riesgo para cada par, con la fuente de reducción de daños o reguladora que la evaluó."
+    }
   },
   "wishlists": {
     "loadFailed": "Esta lista de deseos no se cargó",

@@ -155,13 +155,15 @@ export default function SubstanceInteractionsPage() {
   const [hideSparse, setHideSparse] = useState(true);
   const [opened, setOpened] = useState<{ a: Substance; b: Substance } | null>(null);
 
+  // Translated per locale and self-canonical: the edge serves the same strings
+  // (functions/_lib/translatedRoutes.ts), checked by translatedRouteMeta.test.ts.
   useMeta({
-    title: 'Drug interaction chart',
-    description:
-      // Deliberately names no source: this string is a literal, the chart is
-      // multi-source, and naming them here is the defect the footer just fixed.
-      'Which substances are dangerous to combine. A harm-reduction reference covering hundreds of combinations, each credited to the source that published it.',
-    canonicalPath: '/tags/interactions',
+    title: t('interactions.meta.title', 'Drug Interaction Chart | Queer Guide'),
+    description: t(
+      'interactions.meta.description',
+      'Which substances are dangerous to combine: a risk rating for each pair, credited to the harm-reduction or regulatory source that assessed it.',
+    ),
+    selfCanonical: true,
   });
 
   const axis = useMemo(() => data?.axis ?? [], [data]);

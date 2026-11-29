@@ -131,9 +131,9 @@ export const STATIC_ROUTE_META: Record<string, RouteMeta> = {
   // Same reason as /tags/interactions above: without an exact entry the
   // generic tag matcher would title this "Sti-guide — Tag".
   '/tags/sti-guide': {
-    title: 'STI Guide — Transmission, Testing, Protection | Queer Guide',
+    title: 'STI Guide: Transmission, Testing, Protection | Queer Guide',
     description:
-      'How STIs spread, when a test can detect them, and which prevention method protects against which infection — a harm-reduction reference.',
+      'How STIs spread, when a test can detect them, and which prevention method protects against which infection. A harm-reduction reference.',
   },
   // This table also drives sitemap-static.xml (it enumerates the indexable keys
   // here), so an entry is what makes the page reachable by search at all — not

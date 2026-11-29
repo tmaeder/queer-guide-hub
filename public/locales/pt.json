@@ -7350,6 +7350,10 @@
       "swab-urine-test": "Coleta com swab / exame de urina",
       "swab-of-a-lesion": "Swab de uma lesão",
       "visual-check-swab": "Inspeção visual / swab"
+    },
+    "meta": {
+      "title": "Guia de ISTs: transmissão, testagem, proteção | Queer Guide",
+      "description": "Como as ISTs são transmitidas, quando um teste pode detectá-las e qual método de prevenção protege contra cada infecção. Uma referência de redução de danos."
     }
   },
   "interactions": {
@@ -7387,7 +7391,11 @@
     "lookupHint": "Escolha uma substância para ver tudo com que ela é avaliada, ou duas para uma única resposta.",
     "gridHint": "Role para o lado. {{n}} substâncias, {{c}} combinações.",
     "credit": "Dados de interações pesquisados e publicados por",
-    "creditTail": "Reproduzido com atribuição como referência de redução de danos."
+    "creditTail": "Reproduzido com atribuição como referência de redução de danos.",
+    "meta": {
+      "title": "Tabela de interações entre drogas | Queer Guide",
+      "description": "Quais substâncias são perigosas de combinar: uma avaliação de risco para cada par, com a fonte de redução de danos ou reguladora que a avaliou."
+    }
   },
   "wishlists": {
     "loadFailed": "Esta lista de desejos não carregou",

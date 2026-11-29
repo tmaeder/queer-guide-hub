@@ -412,11 +412,15 @@ export default function StiGuidePage() {
 
   const { activeId, goToStation } = useActiveStation(ready ? plates : NO_PLATES);
 
+  // Translated per locale and self-canonical: the edge serves the same strings
+  // (functions/_lib/translatedRoutes.ts), checked by translatedRouteMeta.test.ts.
   useMeta({
-    title: 'STI guide — transmission, testing, protection',
-    description:
-      'How sexually transmitted infections spread, when a test can detect them, and which prevention method protects against which STI. A harm-reduction reference.',
-    canonicalPath: '/tags/sti-guide',
+    title: t('stiGuide.meta.title', 'STI Guide: Transmission, Testing, Protection | Queer Guide'),
+    description: t(
+      'stiGuide.meta.description',
+      'How STIs spread, when a test can detect them, and which prevention method protects against which infection. A harm-reduction reference.',
+    ),
+    selfCanonical: true,
   });
 
   /** Grouped by KEY, ordered by the declared vocabulary — never run-length

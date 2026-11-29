@@ -11,6 +11,11 @@ export interface MetaOptions {
   ogImage?: string;
   ogType?: string;
   canonicalPath?: string;
+  /**
+   * Keep the locale prefix in the canonical. Only for pages translated end to
+   * end, which the edge lists in functions/_lib/translatedRoutes.ts.
+   */
+  selfCanonical?: boolean;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   /** When true, sets `<meta name="robots" content="noindex,nofollow">`. Cleared on unmount. */
   noIndex?: boolean;
@@ -155,6 +160,7 @@ export function useMeta(options: MetaOptions = {}): void {
       ogImage,
       ogType = 'website',
       canonicalPath,
+      selfCanonical,
       jsonLd,
       noIndex,
     } = options;
@@ -167,7 +173,7 @@ export function useMeta(options: MetaOptions = {}): void {
         ? title
         : `${title} | ${DEFAULT_TITLE}`;
     const desc = description || DEFAULT_DESCRIPTION;
-    const canonical = `${BASE_URL}${canonicalPath ?? canonicalPathFor(pathname)}`;
+    const canonical = `${BASE_URL}${selfCanonical ? pathname : (canonicalPath ?? canonicalPathFor(pathname))}`;
 
     document.title = fullTitle;
 
@@ -219,6 +225,7 @@ export function useMeta(options: MetaOptions = {}): void {
     options.title,
     options.description,
     options.canonicalPath,
+    options.selfCanonical,
     options.noIndex,
     jsonLdKey,
   ]);

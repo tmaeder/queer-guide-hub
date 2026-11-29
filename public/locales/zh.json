@@ -7350,6 +7350,10 @@
       "swab-urine-test": "拭子 / 尿液检测",
       "swab-of-a-lesion": "病灶拭子",
       "visual-check-swab": "目视检查 / 拭子"
+    },
+    "meta": {
+      "title": "性传播感染指南：传播、检测、防护 | Queer Guide",
+      "description": "性传播感染如何传播、检测何时能发现，以及哪种预防方法能防护哪种感染。一份减害参考资料。"
     }
   },
   "interactions": {
@@ -7387,7 +7391,11 @@
     "lookupHint": "选择一种物质，查看它的所有已评级组合；选择两种，查看单个结果。",
     "gridHint": "可左右滑动。{{n}} 种物质，{{c}} 个组合。",
     "credit": "相互作用数据的研究与发布者：",
-    "creditTail": "经署名转载，作为减害参考。"
+    "creditTail": "经署名转载，作为减害参考。",
+    "meta": {
+      "title": "药物相互作用表 | Queer Guide",
+      "description": "哪些物质一起使用很危险：每种组合的风险评级，并注明作出评估的减害或监管机构来源。"
+    }
   },
   "wishlists": {
     "loadFailed": "此心愿单无法加载",

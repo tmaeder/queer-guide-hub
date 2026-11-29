@@ -1,3 +1,4 @@
+import { translatedRouteHead } from './_lib/translatedRoutes';
 import { publicDocumentDelivery } from './_lib/publicDocumentDelivery';
 import { proxyAppAssociation } from '../supabase/functions/_shared/redirect-app-association-proxy';
 /**
@@ -621,14 +622,18 @@ export const onRequest: PagesFunction<Env> = async (context) => {
     return notFound;
   }
 
-  const meta = reportPage?.meta ?? detail?.meta ?? resolveMeta(basePath, bMeta);
+  const translated = detail || reportPage ? null : translatedRouteHead(cleanPath, locale);
+  const baseMeta = reportPage?.meta ?? detail?.meta ?? resolveMeta(basePath, bMeta);
+  const meta = translated?.meta ? { ...baseMeta, ...translated.meta } : baseMeta;
   // Locale-prefixed URLs canonicalise to the English page. Entity content
   // (descriptions, edge meta, bot body) is English-only — measured 2026-11-22,
   // 0 of 10.9k indexable cities and 1k of 103k venues carry a translated
   // description — so /de/venues/x was a self-canonical duplicate of
   // /venues/x, ×10 locales. Re-introduce per-locale canonicals + hreflang
   // only for rows whose content is actually translated.
-  const canonical = canonicalUrl(detail?.canonicalPath ?? basePath);
+  // Translated routes (translatedRoutes.ts) are the exception: each locale URL
+  // is its own page, so it self-canonicalises and lists its siblings.
+  const canonical = translated?.canonical ?? canonicalUrl(detail?.canonicalPath ?? basePath);
   const ogImage = toR2ImageUrl(meta.ogImage ?? bMeta.og_image_url ?? DEFAULT_OG_IMAGE);
   // og:type defaults to 'website'; a detail builder opts in to article /
   // profile / product for the types where that is true (news, guides,
@@ -663,6 +668,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
     `<meta name="twitter:image" content="${escapeAttr(ogImage)}">`,
   ];
 
+  if (translated && indexable) headInjections.push(...translated.alternates);
   if (!indexable) {
     headInjections.push('<meta name="robots" content="noindex,nofollow">');
   } else if (reportPage) {

@@ -7350,6 +7350,10 @@
       "swab-urine-test": "Abstrich / Urintest",
       "swab-of-a-lesion": "Abstrich einer Läsion",
       "visual-check-swab": "Sichtkontrolle / Abstrich"
+    },
+    "meta": {
+      "title": "STI-Leitfaden: Übertragung, Tests, Schutz | Queer Guide",
+      "description": "Wie sich STIs übertragen, wann ein Test sie nachweisen kann und welche Schutzmethode vor welcher Infektion schützt. Ein Harm-Reduction-Nachschlagewerk."
     }
   },
   "interactions": {
@@ -7387,7 +7391,11 @@
     "lookupHint": "Wähle eine Substanz, um alle Bewertungen mit ihr zu sehen, oder zwei für eine einzelne Antwort.",
     "gridHint": "Seitlich scrollen. {{n}} Substanzen, {{c}} Kombinationen.",
     "credit": "Daten zu Wechselwirkungen recherchiert und veröffentlicht von",
-    "creditTail": "Mit Quellenangabe als Harm-Reduction-Referenz wiedergegeben."
+    "creditTail": "Mit Quellenangabe als Harm-Reduction-Referenz wiedergegeben.",
+    "meta": {
+      "title": "Wechselwirkungen von Drogen | Queer Guide",
+      "description": "Welche Substanzen zusammen gefährlich sind: eine Risikobewertung für jedes Paar, mit der Harm-Reduction- oder Behördenquelle, die sie bewertet hat."
+    }
   },
   "wishlists": {
     "loadFailed": "Diese Wunschliste wurde nicht geladen",
