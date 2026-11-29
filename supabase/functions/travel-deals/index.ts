@@ -1,4 +1,4 @@
-import { getCorsHeaders, corsResponse, errorResponse } from "../_shared/supabase-client.ts";
+import { getCorsHeaders, corsResponse, errorResponse, boundedInt } from "../_shared/supabase-client.ts";
 
 /**
  * Aviasales affiliate URL builder — params query format.
@@ -66,6 +66,8 @@ Deno.serve(async (req) => {
       currency = body.currency || 'eur';
       limit = body.limit || 10;
     }
+    // Anonymous proxy to a partner API: bound what a caller can make us fetch.
+    limit = boundedInt(limit, 10, 50);
 
     if (!origin || !IATA_RE.test(origin.toUpperCase().trim())) {
       return errorResponse('Valid origin IATA code is required (e.g. "ZRH")', 400, req);
