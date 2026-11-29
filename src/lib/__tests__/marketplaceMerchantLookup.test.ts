@@ -46,8 +46,11 @@ describe('marketplace commit resolves merchants, not affiliate partners', () => 
       const { sql } = latestMigrationContaining(decl);
       const body = stripComments(sql);
       const start = body.indexOf(decl);
-      // Each definition ends at its own `$function$;` terminator.
-      const end = body.indexOf('$function$;', start);
+      // Each definition ends at the `$function$` that closes its opening tag.
+      // The `;` is not part of it: a migration whose definition is the last
+      // statement may omit it (99991795982163 does).
+      const open = body.indexOf('$function$', start);
+      const end = body.indexOf('$function$', open + '$function$'.length);
       expect(end).toBeGreaterThan(start);
       const fnBody = body.slice(start, end);
 
