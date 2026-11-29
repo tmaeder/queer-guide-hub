@@ -164,4 +164,35 @@ describe('/tags/interactions lookup', () => {
     const note = await screen.findByTestId('standalone-warning');
     expect(note).toHaveTextContent(/overdose/);
   });
+
+  it('offers common pairs before anything is picked, and one tap answers it', async () => {
+    const GHB = '33333333-3333-3333-3333-333333333333';
+    const ALC = '44444444-4444-4444-4444-444444444444';
+    const base = matrix({ sources: undefined });
+    mockMatrix.mockReturnValue({
+      ...base,
+      axis: [
+        ...base.axis,
+        { id: GHB, slug: 'ghb', name: 'GHB' },
+        { id: ALC, slug: 'alcohol', name: 'Alcohol' },
+      ],
+      cells: [
+        ...base.cells,
+        {
+          a: GHB,
+          b: ALC,
+          status: 'dangerous',
+          severity: 1,
+          note: 'Breathing stops.',
+          source: 'tripsit',
+          source_url: null,
+        },
+      ],
+    });
+    renderWithProviders(<SubstanceInteractionsPage />, { route: '/tags/interactions' });
+    fireEvent.click(await screen.findByRole('button', { name: 'GHB + Alcohol' }));
+    expect(await screen.findByTestId('pair-verdict')).toHaveTextContent('Breathing stops.');
+    // A pair whose substances are not on the chart is not offered.
+    expect(screen.queryByRole('button', { name: /Poppers/ })).toBeNull();
+  });
 });
