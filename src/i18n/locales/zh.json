@@ -7340,6 +7340,16 @@
         "label": "定期检测与治疗",
         "description": "检测是唯一能确定的方法，因为许多感染没有症状。接受治疗也能直接保护你的性伴侣。"
       }
+    },
+    "testKind": {
+      "blood-test": "血液检测",
+      "lab-blood-test": "实验室血液检测",
+      "rapid-test": "快速检测",
+      "rapid-test-self-test": "快速检测 / 自检",
+      "stool-sample": "粪便样本",
+      "swab-urine-test": "拭子 / 尿液检测",
+      "swab-of-a-lesion": "病灶拭子",
+      "visual-check-swab": "目视检查 / 拭子"
     }
   },
   "interactions": {

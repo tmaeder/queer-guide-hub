@@ -7340,6 +7340,16 @@
         "label": "정기 검사 및 치료",
         "description": "많은 감염병은 증상이 없기 때문에 확실히 알 수 있는 방법은 검사뿐이에요. 내가 치료를 받으면 성관계 파트너도 직접 보호할 수 있어요."
       }
+    },
+    "testKind": {
+      "blood-test": "혈액 검사",
+      "lab-blood-test": "실험실 혈액 검사",
+      "rapid-test": "신속 검사",
+      "rapid-test-self-test": "신속 검사 / 자가 검사",
+      "stool-sample": "대변 검사",
+      "swab-urine-test": "면봉 채취 / 소변 검사",
+      "swab-of-a-lesion": "병변 면봉 채취",
+      "visual-check-swab": "육안 확인 / 면봉 채취"
     }
   },
   "interactions": {

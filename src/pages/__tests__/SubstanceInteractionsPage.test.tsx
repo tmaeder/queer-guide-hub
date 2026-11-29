@@ -195,4 +195,36 @@ describe('/tags/interactions lookup', () => {
     // A pair whose substances are not on the chart is not offered.
     expect(screen.queryByRole('button', { name: /Poppers/ })).toBeNull();
   });
+
+  it('keeps the brand the reader picked in the pair heading', async () => {
+    const POP = '55555555-5555-5555-5555-555555555555';
+    const SIL = '66666666-6666-6666-6666-666666666666';
+    const VIA = '77777777-7777-7777-7777-777777777777';
+    const base = matrix({ sources: undefined });
+    mockMatrix.mockReturnValue({
+      ...base,
+      axis: [
+        ...base.axis,
+        { id: POP, slug: 'poppers', name: 'Poppers' },
+        { id: SIL, slug: 'sildenafil', name: 'Sildenafil' },
+        { id: VIA, slug: 'viagra', name: 'Viagra' },
+      ],
+      cells: [
+        ...base.cells,
+        {
+          a: POP,
+          b: SIL,
+          status: 'dangerous',
+          severity: 1,
+          note: 'Blood pressure crash.',
+          source: 'tripsit',
+          source_url: null,
+        },
+      ],
+    });
+    renderWithProviders(<SubstanceInteractionsPage />, {
+      route: '/tags/interactions?with=poppers,viagra',
+    });
+    expect(await screen.findByTestId('pair-verdict')).toHaveTextContent(/Poppers \+ Viagra/);
+  });
 });

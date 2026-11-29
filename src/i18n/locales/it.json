@@ -7340,6 +7340,16 @@
         "label": "Test e cure regolari",
         "description": "Il test è l'unico modo per esserne certi, perché molte infezioni non danno sintomi. Curarti protegge anche direttamente le persone con cui fai sesso."
       }
+    },
+    "testKind": {
+      "blood-test": "Esame del sangue",
+      "lab-blood-test": "Esame del sangue in laboratorio",
+      "rapid-test": "Test rapido",
+      "rapid-test-self-test": "Test rapido / autotest",
+      "stool-sample": "Campione di feci",
+      "swab-urine-test": "Tampone / esame delle urine",
+      "swab-of-a-lesion": "Tampone di una lesione",
+      "visual-check-swab": "Controllo visivo / tampone"
     }
   },
   "interactions": {

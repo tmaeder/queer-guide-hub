@@ -124,6 +124,12 @@ interface ProtectionMatrix {
 
 // Names from the RPCs are English; they are translated here, keyed by slug, so
 // the cache is per language.
+const slugKey = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+
 const trInfection = <T extends { slug: string; name: string }>(s: T): T => ({
   ...s,
   name: tr(`stiGuide.infections.${s.slug}`, s.name),
@@ -162,6 +168,11 @@ function useProtectionMatrix() {
       return {
         ...m,
         stis: m.stis.map(trInfection),
+        // Test types have no slug; the key is the English label, slugified.
+        testing: m.testing.map((x) => ({
+          ...x,
+          test_kind: tr(`stiGuide.testKind.${slugKey(x.test_kind)}`, x.test_kind),
+        })),
         methods: m.methods.map((x) => ({
           ...x,
           label: tr(`stiGuide.methods.${x.slug}.label`, x.label),

@@ -223,6 +223,8 @@ export function InteractionLookup({ axis, byPair, aliases, picks, onPicksChange 
             <PairAnswer
               a={resolved[0].substance}
               b={resolved[1].substance}
+              aName={(resolved[0].brand ?? resolved[0].substance).name}
+              bName={(resolved[1].brand ?? resolved[1].substance).name}
               byPair={byPair}
               onOnly={(slug) => onPicksChange([slug])}
             />
@@ -235,11 +237,16 @@ export function InteractionLookup({ axis, byPair, aliases, picks, onPicksChange 
 function PairAnswer({
   a,
   b,
+  aName,
+  bName,
   byPair,
   onOnly,
 }: {
   a: Substance;
   b: Substance;
+  /** What the reader picked: a brand stays a brand in the heading. */
+  aName: string;
+  bName: string;
   byPair: ReadonlyMap<string, Rating>;
   onOnly: (slug: string) => void;
 }) {
@@ -260,7 +267,7 @@ function PairAnswer({
               <div className="flex items-center gap-2">
                 <Icon className="h-6 w-6 shrink-0" aria-hidden="true" />
                 <p className="text-title font-bold">
-                  {a.name} + {b.name}: {v.label}
+                  {aName} + {bName}: {v.label}
                 </p>
               </div>
               <p className="mt-2 text-13 leading-relaxed">{v.meaning}</p>
