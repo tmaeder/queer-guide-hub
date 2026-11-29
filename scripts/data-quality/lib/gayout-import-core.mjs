@@ -89,12 +89,14 @@ export function parseSitemap(text) {
 }
 
 function decodeXml(value) {
+  // `&amp;` is unescaped LAST: doing it first turns an escaped `&amp;lt;` into a
+  // real `<`, so literal escaped markup in scraped HTML would decode to live tags.
   return value
-    .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
-    .replace(/&apos;/g, "'");
+    .replace(/&apos;/g, "'")
+    .replace(/&amp;/g, '&');
 }
 
 function flattenJsonLd(value, out = []) {

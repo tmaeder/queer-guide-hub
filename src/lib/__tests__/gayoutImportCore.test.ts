@@ -37,6 +37,20 @@ describe('GayOut venue import', () => {
     expect(parseSitemap(xml)[0].lastmod).toBe('2026-09-28');
   });
 
+  // Regression: decodeXml must unescape `&amp;` LAST. Unescaping it first turns an
+  // escaped `&amp;lt;` into a real `<`, so escaped markup in a GayOut sitemap would
+  // decode into live tags inside a venue name (CodeQL js/double-escaping).
+  it('does not double-unescape escaped markup in sitemap locations', () => {
+    const xml = `<?xml version="1.0"?><urlset>
+      <url><loc>https://www.gayout.com/europe/hungary/budapest/bars/tom-&amp;lt;b&amp;gt;-jerry-900</loc></url>
+    </urlset>`;
+    const row = parseSitemap(xml)[0];
+    expect(row.source_id).toBe('/europe/hungary/budapest/bars/tom-&lt;b&gt;-jerry-900');
+    expect(row.name_fallback).toBe('Tom &lt;b&gt; Jerry');
+    // The buggy order produced a live tag here, so assert the absence explicitly.
+    expect(row.name_fallback).not.toContain('<b>');
+  });
+
   it('extracts factual JSON-LD fields and ignores editorial descriptions', () => {
     const seed = parseVenueUrl(
       'https://www.gayout.com/europe/hungary/budapest/bars/why-not-cafe-budapest',

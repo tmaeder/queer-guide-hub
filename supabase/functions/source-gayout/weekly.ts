@@ -103,8 +103,12 @@ export async function handleGayOutWeeklySource(req: Request, body: Record<string
       staged, has_more: summary.pending > 0, retry_after_seconds: delay, summary }, 200, req)
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
+    // The lease and the cycle summary keep the full message: that is the operator's only
+    // diagnostic. The HTTP body gets a code, because `jsonResponse` sanitises 500 only and
+    // deliberately passes 502-504 through, so a raw exception message would reach the caller.
+    console.error('gayout weekly source failed:', message)
     for (const q of claimed) await finish(q, 'retry', message, 300).catch(() => undefined)
     if (run) await rpc('gayout_cycle_summary', { p_run: run, p_inventory: inventory, p_error: message }).catch(() => undefined)
-    return jsonResponse({ success: false, error: message }, 503, req)
+    return jsonResponse({ success: false, error: 'gayout_weekly_source_failed' }, 503, req)
   }
 }
