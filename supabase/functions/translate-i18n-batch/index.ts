@@ -75,13 +75,13 @@ const TABLE_FIELDS: Record<
   },
   cities: {
     id_field: 'id',
-    sources: ['name'],
-    i18n_map: { name: 'name_i18n' },
+    sources: ['name', 'description'],
+    i18n_map: { name: 'name_i18n', description: 'description_i18n' },
   },
   countries: {
     id_field: 'id',
-    sources: ['name'],
-    i18n_map: { name: 'name_i18n' },
+    sources: ['name', 'description'],
+    i18n_map: { name: 'name_i18n', description: 'description_i18n' },
   },
   hotels: {
     id_field: 'id',
@@ -182,18 +182,36 @@ Deno.serve(async (req) => {
     // translation, and description_i18n has real readers. It is the bare term
     // that has no reliable target in another language.
     const senseGated = body.table === 'unified_tags' && field === 'name'
+
+    // A city or country description carries the destination's legal and
+    // safety picture. In a criminalizing or death-penalty country an
+    // unreviewed machine translation is not published: it is stored as a
+    // pending suggestion and the reader keeps the reviewed English.
+    const riskGated =
+      field === 'description' && (body.table === 'cities' || body.table === 'countries')
     const selectCols = [
       cfg.id_field,
       field,
       i18nCol,
       qualityGated ? 'quality_score' : null,
       senseGated ? 'category' : null,
+      riskGated && body.table === 'cities' ? 'country_id' : null,
     ]
       .filter(Boolean)
       .join(', ')
 
-    // Fetch rows missing this locale. When quality-gated, prefer the best tags.
-    let query = supabase.from(body.table).select(selectCols)
+    // Fetch rows missing this locale, filtered in the DATABASE. Filtering only
+    // in JS after `limit(batch * 4)` starved sparse fields: the oldest rows
+    // with no source text, or already translated, filled the overscan on every
+    // run and the same window was re-read forever. The JS filter below stays
+    // as a second check.
+    let query = supabase
+      .from(body.table)
+      .select(selectCols)
+      .not(field, 'is', null)
+      .is(`${i18nCol}->>${body.locale}`, null)
+    // Deindexed city shells are not worth translating.
+    if (body.table === 'cities') query = query.eq('seo_indexable', true)
     query = qualityGated
       ? query.order('quality_score', { ascending: false, nullsFirst: false })
       : query.order('updated_at', { ascending: true, nullsFirst: false })
@@ -201,7 +219,8 @@ Deno.serve(async (req) => {
     if (fetchErr) return errorResponse(fetchErr.message, 500, req)
 
     type Row = Record<string, unknown>
-    const candidates = (rows ?? []).filter((r: Row) => {
+    // The select list is built at runtime, so supabase-js cannot infer a row type.
+    const candidates = ((rows ?? []) as unknown as Row[]).filter((r: Row) => {
       const source = r[field]
       if (!source || typeof source !== 'string' || source.trim() === '') return false
       if (qualityGated && Number(r['quality_score'] ?? 0) < (body.min_quality as number)) return false
@@ -241,7 +260,8 @@ Deno.serve(async (req) => {
     // Build the JSON-array prompt. Decode HTML entities in the source first so the
     // LLM never sees (and never echoes) raw `&#038;`/`&#8217;` into translations.
     const sources = pending.map((r: Row) => decodeHtmlEntities(String(r[field])))
-    const userMsg = `Locale target: ${body.locale}\n\nTranslate each of the following ${cfg.sources.includes('title') ? 'titles' : 'names'} (one per line, deduplicated):\n\n${JSON.stringify(sources)}`
+    const noun = field === 'description' ? 'descriptions' : field === 'title' ? 'titles' : 'names'
+    const userMsg = `Locale target: ${body.locale}\n\nTranslate each of the following ${noun} (deduplicated):\n\n${JSON.stringify(sources)}`
 
     let translated: Record<string, string> = {}
     let llmError: string | null = null
@@ -272,7 +292,23 @@ Deno.serve(async (req) => {
       return errorResponse(`translate failed: ${llmError}`, 502, req)
     }
 
+    // Resolve the risk gate per row: location_is_high_risk is the one
+    // definition of "criminalizing or death penalty" (same as safety_gated).
+    const heldForReview = new Set<string>()
+    if (riskGated && !dryRun) {
+      for (const row of pending as Row[]) {
+        const id = row[cfg.id_field] as string
+        const { data: risky, error: riskErr } = await supabase.rpc('location_is_high_risk', {
+          p_country_id: body.table === 'countries' ? id : (row['country_id'] as string | null),
+          p_city_id: body.table === 'cities' ? id : null,
+        })
+        // Fail closed: an unknown risk is treated as high risk.
+        if (riskErr || risky !== false) heldForReview.add(id)
+      }
+    }
+
     let written = 0
+    let held = 0
     const errors: Array<{ id: string; error: string }> = []
     const sourceRunId = crypto.randomUUID()
     for (const row of pending as Row[]) {
@@ -306,8 +342,9 @@ Deno.serve(async (req) => {
           source_model: 'claude-sonnet-4-6',
           source_run_id: sourceRunId,
           confidence: 0.9,
-          status: 'approved',
-          approved_at: new Date().toISOString(),
+          ...(heldForReview.has(id)
+            ? { status: 'pending', review_notes: 'high-risk destination: human review before publishing' }
+            : { status: 'approved', approved_at: new Date().toISOString() }),
         })
       } catch (e) {
         // 23505 from the partial unique index = a concurrent run already
@@ -318,8 +355,13 @@ Deno.serve(async (req) => {
         continue
       }
 
+      if (heldForReview.has(id)) {
+        held++
+        continue
+      }
+
       try {
-        const ok = await applySuggestion(supabase, inserted)
+        const ok = await applySuggestion(supabase, { ...inserted, locale: inserted.locale ?? null })
         if (ok) {
           await supabase
             .from('ai_suggestions')
@@ -346,7 +388,8 @@ Deno.serve(async (req) => {
         locale: body.locale,
         field,
         translated: written,
-        skipped: pending.length - written,
+        held_for_review: held,
+        skipped: pending.length - written - held,
         errors,
         dry_run: dryRun,
         sample: dryRun ? pending.slice(0, 3).map((r: Row) => ({
