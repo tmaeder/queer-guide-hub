@@ -44,6 +44,22 @@ export const languageDetector: LanguageDetectorModule = {
   },
 };
 
+// `sync-translations.ts --fill` writes "[ES] English text" for a key nobody
+// translated. Shipped as-is, the reader sees the language tag (883 strings per
+// locale on prod, 2026-11-29). Dropping the value lets i18next fall back to the
+// English bundle, which is what an untranslated string should look like.
+const PLACEHOLDER_RE = /^\[[A-Z]{2}\]\s/;
+
+export function dropPlaceholders<T>(node: T): T {
+  if (!node || typeof node !== 'object' || Array.isArray(node)) return node;
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(node)) {
+    if (typeof value === 'string' && PLACEHOLDER_RE.test(value)) continue;
+    out[key] = dropPlaceholders(value);
+  }
+  return out as T;
+}
+
 // CF Pages serves /locales/*.json from /public at long-cache TTLs.
 // The second callback arg tells i18next whether a retry is worthwhile.
 export const localeBackend: BackendModule = {
@@ -64,7 +80,7 @@ export const localeBackend: BackendModule = {
           return;
         }
         return res.json().then(
-          (data) => callback(null, data),
+          (data) => callback(null, dropPlaceholders(data)),
           (error) => callback(error, false),
         );
       },

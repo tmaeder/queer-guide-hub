@@ -50,6 +50,13 @@ const BASELINE = resolve(ROOT, 'scripts/i18n-placeholder-baseline.json');
 const PLACEHOLDER_RE = /^\[[A-Z]{2}\]\s/;
 
 const write = process.argv.includes('--write');
+const METRICS = ['placeholders', 'extra', 'english'];
+
+/** Three or more words of Latin-script prose, ignoring interpolations. */
+function isSentence(v) {
+  const words = v.replace(/\{\{[^}]*\}\}/g, ' ').match(/[A-Za-z]{2,}/g);
+  return !!words && words.length >= 3;
+}
 
 function flatten(obj, prefix = '') {
   const out = {};
@@ -77,6 +84,12 @@ if (localeFiles.length === 0) {
   process.exit(1);
 }
 
+function totals(byLocale) {
+  const out = Object.fromEntries(METRICS.map((m) => [m, 0]));
+  for (const c of Object.values(byLocale)) for (const m of METRICS) out[m] += c[m];
+  return out;
+}
+
 const current = {};
 const samples = {};
 for (const file of localeFiles) {
@@ -88,19 +101,31 @@ for (const file of localeFiles) {
     (k) => typeof data[k] === 'string' && PLACEHOLDER_RE.test(data[k]),
   );
   const extraKeys = keys.filter((k) => !enKeys.has(k));
+  // A value byte-identical to English with 3+ words is English shipped under
+  // another locale: no "[XX]" tag, so the placeholder counter cannot see it.
+  // Measured 2026-11-29: 207 (de) to 326 (ja, zh) per locale, 76 of them on
+  // the crisis and sign-in pages in ja/zh/ar.
+  const englishKeys = keys.filter(
+    (k) => typeof data[k] === 'string' && data[k] === en[k] && isSentence(en[k]),
+  );
 
-  current[lang] = { placeholders: placeholderKeys.length, extra: extraKeys.length };
-  samples[lang] = { placeholders: placeholderKeys.slice(0, 3), extra: extraKeys.slice(0, 3) };
+  current[lang] = {
+    placeholders: placeholderKeys.length,
+    extra: extraKeys.length,
+    english: englishKeys.length,
+  };
+  samples[lang] = {
+    placeholders: placeholderKeys.slice(0, 3),
+    extra: extraKeys.slice(0, 3),
+    english: englishKeys.slice(0, 3),
+  };
 }
 
 if (write) {
   writeFileSync(BASELINE, JSON.stringify({ locales: current }, null, 2) + '\n');
   console.log(`Wrote baseline for ${Object.keys(current).length} locales → ${BASELINE}`);
-  const tot = Object.values(current).reduce(
-    (a, c) => ({ placeholders: a.placeholders + c.placeholders, extra: a.extra + c.extra }),
-    { placeholders: 0, extra: 0 },
-  );
-  console.log(`  ${tot.placeholders} placeholders, ${tot.extra} dead keys`);
+  const tot = totals(current);
+  console.log(`  ${tot.placeholders} placeholders, ${tot.english} English sentences, ${tot.extra} dead keys`);
   process.exit(0);
 }
 
@@ -119,14 +144,15 @@ for (const lang of Object.keys(current).sort()) {
   const cur = current[lang];
   // A locale absent from the baseline is NEW. Hold it to zero rather than to
   // an implicit allowance — a new language should not arrive pre-broken.
-  const base = baseline[lang] ?? { placeholders: 0, extra: 0 };
+  const base = baseline[lang] ?? {};
 
-  for (const metric of ['placeholders', 'extra']) {
-    const delta = cur[metric] - base[metric];
+  for (const metric of METRICS) {
+    // A metric absent from an older baseline is held to zero, like a new locale.
+    const delta = cur[metric] - (base[metric] ?? 0);
     if (delta > 0) {
       const eg = samples[lang][metric].join(', ');
       console.error(
-        `✗ ${lang}: ${metric} ${base[metric]} → ${cur[metric]} (+${delta})` +
+        `✗ ${lang}: ${metric} ${base[metric] ?? 0} → ${cur[metric]} (+${delta})` +
           (eg ? `  e.g. ${eg}` : ''),
       );
       failed = true;
@@ -137,16 +163,14 @@ for (const lang of Object.keys(current).sort()) {
   }
 }
 
-const tot = Object.values(current).reduce(
-  (a, c) => ({ placeholders: a.placeholders + c.placeholders, extra: a.extra + c.extra }),
-  { placeholders: 0, extra: 0 },
-);
+const tot = totals(current);
 
 if (failed) {
   console.error('');
   console.error('✗ Untranslated UI strings grew.');
-  console.error('  A "[XX] English text" value is NOT a translation — it renders the language');
-  console.error('  tag to a human. `sync-translations.ts --fill` writes these, so filling a');
+  console.error('  A "[XX] English text" value, or a value identical to English, is NOT a');
+  console.error('  translation. The placeholder one renders the language tag to a human.');
+  console.error('  `sync-translations.ts --fill` writes placeholders, so filling a');
   console.error('  missing key satisfies every key-set check while making the page worse.');
   console.error('  Translate the new keys, or re-baseline deliberately: npm run i18n:baseline');
   process.exit(1);
@@ -154,7 +178,7 @@ if (failed) {
 
 console.log('');
 console.log(
-  `✓ no growth — ${tot.placeholders} placeholders, ${tot.extra} dead keys across ${localeFiles.length} locales`,
+  `✓ no growth — ${tot.placeholders} placeholders, ${tot.english} English sentences, ${tot.extra} dead keys across ${localeFiles.length} locales`,
 );
 if (improved) {
   console.log('  Some counts fell. Lock it in: npm run i18n:baseline');
