@@ -24,13 +24,14 @@ update public.i18n_translation_targets
 do $verify$
 declare v int;
 begin
+  -- End state, not a count: a fresh replay (CI) has no target rows at all,
+  -- and asserting 30 there aborted every migration after this one.
   select count(*) into v
   from public.i18n_translation_targets
-  where enabled
+  where not enabled
     and (table_name, field) in (('venues', 'description'), ('events', 'title'), ('events', 'description'));
-  if v <> 3 * cardinality(public.translation_locales()) then
-    raise exception 'P1 failed: % enabled venue/event targets, expected %',
-      v, 3 * cardinality(public.translation_locales());
+  if v <> 0 then
+    raise exception 'P1 failed: % venue/event targets still disabled', v;
   end if;
 end
 $verify$;
