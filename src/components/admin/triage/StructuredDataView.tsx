@@ -43,6 +43,53 @@ const TECHNICAL_FIELDS = new Set([
   'metadata',
 ]);
 
+/**
+ * Entity types that have geography, so a missing `location` is a GAP rather
+ * than an absence. Singular, matching `fieldControlKind`'s own normalisation.
+ */
+const GEO_BEARING_ENTITIES = new Set(['venue', 'event', 'stay', 'hotel', 'organization']);
+
+/**
+ * Entries for the editor, with an empty `location` synthesized when a
+ * geo-bearing row has none.
+ *
+ * WHY. The filter below drops every null/undefined/empty entry, so a field a
+ * row does NOT have is not rendered as missing — it is simply absent, and there
+ * is no "missing field" affordance anywhere in the panel. For geography that
+ * compounded: `GovernanceLocationField` already has Postal code, Timezone,
+ * Latitude and Longitude inputs and a map, but it renders only when a non-empty
+ * `location` object survives the filter. So the rows a reviewer most needed to
+ * complete — the ones queued BECAUSE their location is empty — were the exact
+ * rows that offered no location control at all, and the reviewer had no way to
+ * add one.
+ *
+ * An empty object is enough: `{}` is truthy and non-array, which is what the
+ * render gate tests, and `update_staging_review_fields` merges with `||` so a
+ * brand-new key is already accepted by the write path. The gap was purely
+ * client-side.
+ */
+function withExpectedLocation(
+  data: Record<string, unknown>,
+  entityType: string | undefined,
+): [string, unknown][] {
+  const entries = Object.entries(data);
+  const normalized = entityType?.replace(/s$/, '').toLowerCase();
+  if (!normalized || !GEO_BEARING_ENTITIES.has(normalized)) return entries;
+
+  const existing = data.location;
+  const hasUsableLocation =
+    existing !== null &&
+    existing !== undefined &&
+    typeof existing === 'object' &&
+    !Array.isArray(existing) &&
+    Object.keys(existing as Record<string, unknown>).length > 0;
+  if (hasUsableLocation) return entries;
+
+  // Replace rather than append, so a row carrying `location: null` or
+  // `location: {}` does not end up with the key twice.
+  return [...entries.filter(([key]) => key !== 'location'), ['location', {}]];
+}
+
 function humanizeField(key: string): string {
   return key
     .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
@@ -182,7 +229,7 @@ export function StructuredFieldEditor({
 
   const entries = useMemo(
     () =>
-      Object.entries(data)
+      withExpectedLocation(data, entityType)
         .filter(
           ([key, value]) =>
             !TECHNICAL_FIELDS.has(key.toLowerCase()) &&
@@ -198,7 +245,7 @@ export function StructuredFieldEditor({
           if (bi === -1) return -1;
           return ai - bi;
         }),
-    [data],
+    [data, entityType],
   );
   const dirtyCount = Object.keys(drafts).length;
 

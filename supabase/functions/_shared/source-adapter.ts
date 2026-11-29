@@ -90,6 +90,37 @@ export interface NormalizedItem {
     city?: string
     country?: string
     countryCode?: string
+    /**
+     * Postal code, administrative region and IANA timezone.
+     *
+     * Added 2026-10-04. Until then this block stopped at `countryCode`, so a
+     * source that KNEW the postcode had nowhere on the contract to put it — the
+     * third instance of the gap the two fields below already record, and the
+     * same resolution.
+     *
+     * It was not latent. ~13 adapters had the data and smuggled it through an
+     * `as NormalizedItem` cast (`source-gaybasel`, `source-osm-venue` under the
+     * `postcode` spelling, `source-qcal`, `source-queer-kalender`,
+     * `source-milchjugend`, `source-haz-ch`, `source-eventfrog`, …), which type-
+     * checks and reads as deliberate. Every adapter without that cast simply
+     * dropped the value. Meanwhile both commit RPCs have read
+     * `location.postal_code` / `location.state` / `location.timezone` since
+     * `20260807100100` — the readers were waiting on a contract that could not
+     * express the fields.
+     *
+     * `state` carries the alias set `pipeline-normalize` already canonicalises
+     * (`state|region|province|administrative_area`); `postal_code` likewise
+     * absorbs `postcode|zip`. Emit the canonical spelling here and let the
+     * aliases die at the adapter boundary.
+     *
+     * `timezone` is IANA (`Europe/Amsterdam`), never a UTC offset — `events`
+     * stores IANA and `20260801180253` records that Wikidata's P421 ("UTC+02:00")
+     * must never be written to it. Only `events` has the column today; a venue
+     * may emit it and commit will ignore it rather than fail.
+     */
+    postal_code?: string
+    state?: string
+    timezone?: string
   }
   dates?: {
     start?: string

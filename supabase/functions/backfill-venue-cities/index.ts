@@ -1,5 +1,6 @@
 import { getServiceClient, requireAdmin, jsonResponse, errorResponse, corsResponse } from '../_shared/supabase-client.ts'
 import { hasValidWebhookSecret } from '../_shared/webhook-auth.ts'
+import { photonReverse } from '../_shared/photon.ts'
 import {
   buildForwardQuery,
   countryContradicts,
@@ -1022,7 +1023,6 @@ async function processSingleEvent(
 // derive_entity_geo_address trigger and never reaches here. This fills the
 // residue: rows whose city has no region, or which have no city link at all.
 
-const PHOTON_REVERSE = Deno.env.get('PHOTON_REVERSE_URL') || 'https://photon.komoot.io/reverse'
 const PHOTON_INTERVAL_MS = Number(Deno.env.get('PHOTON_INTERVAL_MS') || 1100)
 
 // The attempt ceiling at which a row is "parked": the drain stops selecting it
@@ -1038,34 +1038,11 @@ const QUEUE_TABLES: Record<string, string> = {
   organization: 'organizations',
 }
 
-interface PhotonReverse { state: string | null; postcode: string | null; countrycode: string | null }
-
-async function photonReverse(lat: number, lon: number): Promise<PhotonReverse | null> {
-  // &lang=en is REQUIRED — without it the same region comes back as "Bayern"
-  // for some rows and "Bavaria" for others and the values will not group.
-  const url = `${PHOTON_REVERSE}?lat=${lat}&lon=${lon}&lang=en`
-  const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), 8000)
-  try {
-    const res = await fetch(url, {
-      signal: controller.signal,
-      headers: { 'User-Agent': 'QueerGuide/1.0 (https://queer.guide)' },
-    })
-    if (res.status === 429) throw new Error('photon_rate_limited')
-    if (!res.ok) throw new Error(`photon_${res.status}`)
-    const j = await res.json() as { features?: Array<{ properties?: Record<string, string> }> }
-    const p = j.features?.[0]?.properties ?? {}
-    // `state` only. Photon's `county` for Los Angeles is "Los Angeles", which is
-    // not a state — never fall back to it.
-    return {
-      state: p.state?.trim() || null,
-      postcode: p.postcode?.trim() || null,
-      countrycode: p.countrycode?.trim().toUpperCase().slice(0, 2) || null,
-    }
-  } finally {
-    clearTimeout(timer)
-  }
-}
+// `photonReverse` moved to _shared/photon.ts on 2026-10-04 so pipeline-geocode
+// could stop keeping a second, lossier Photon client. Same contract: throws on
+// 429 and on any non-200, because the postal queue must retry a rate limit with
+// backoff rather than park the row on absence of evidence. The `&lang=en` rule
+// and the `state`-never-`county` rule travelled with it.
 
 async function processPostalQueue(
   supabase: ReturnType<typeof getServiceClient>,
