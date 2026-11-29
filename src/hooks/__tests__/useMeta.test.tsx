@@ -35,6 +35,17 @@ describe('useMeta', () => {
       'https://queer.guide/city/berlin',
     );
   });
+
+  it('keeps the locale prefix for a page translated end to end (selfCanonical)', () => {
+    renderHook(() => useMeta({ title: 'STI-Leitfaden', selfCanonical: true }), {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <MemoryRouter initialEntries={['/de/tags/sti-guide']}>{children}</MemoryRouter>
+      ),
+    });
+    expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
+      'https://queer.guide/de/tags/sti-guide',
+    );
+  });
 });
 
 describe('canonicalPathFor', () => {

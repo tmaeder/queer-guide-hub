@@ -7316,6 +7316,10 @@
       "swab-urine-test": "Swab / urine test",
       "swab-of-a-lesion": "Swab of a lesion",
       "visual-check-swab": "Visual check / swab"
+    },
+    "meta": {
+      "title": "STI Guide: Transmission, Testing, Protection | Queer Guide",
+      "description": "How STIs spread, when a test can detect them, and which prevention method protects against which infection. A harm-reduction reference."
     }
   },
   "interactions": {
@@ -7353,7 +7357,11 @@
     "lookupHint": "Pick one substance to see everything it is rated against, or two for one answer.",
     "gridHint": "Scroll sideways. {{n}} substances, {{c}} combinations.",
     "credit": "Interaction data researched and published by",
-    "creditTail": "Reproduced with attribution as a harm-reduction reference."
+    "creditTail": "Reproduced with attribution as a harm-reduction reference.",
+    "meta": {
+      "title": "Drug Interaction Chart | Queer Guide",
+      "description": "Which substances are dangerous to combine: a risk rating for each pair, credited to the harm-reduction or regulatory source that assessed it."
+    }
   },
   "wishlists": {
     "loadFailed": "This wishlist did not load",

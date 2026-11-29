@@ -1,0 +1,147 @@
+/**
+ * Routes whose content is translated end to end, and so earn their own
+ * per-locale canonical and hreflang alternates.
+ *
+ * Everything else canonicalises to the English page (see the middleware):
+ * entity content is English-only, so /de/venues/x would be a duplicate. These
+ * two pages are interface plus data labels, all translated into every site
+ * locale (2026-11-29), so /de/tags/sti-guide is a German page, not a copy.
+ * Add a route here only when that is true for it too.
+ */
+import { DEFAULT_LOCALE, SUPPORTED_LOCALES, localizedUrl } from './routeMeta';
+
+type Meta = { title: string; description: string };
+type Locale = (typeof SUPPORTED_LOCALES)[number];
+
+export const TRANSLATED_ROUTES: Record<string, Partial<Record<Locale, Meta>>> = {
+  '/tags/interactions': {
+    de: {
+      title: 'Wechselwirkungen von Drogen | Queer Guide',
+      description:
+        'Welche Substanzen zusammen gefährlich sind: eine Risikobewertung für jedes Paar, mit der Harm-Reduction- oder Behördenquelle, die sie bewertet hat.',
+    },
+    fr: {
+      title: 'Tableau des interactions entre drogues | Queer Guide',
+      description:
+        'Quelles substances sont dangereuses à combiner : une évaluation du risque pour chaque paire, avec la source de réduction des risques ou réglementaire qui l’a évaluée.',
+    },
+    es: {
+      title: 'Tabla de interacciones entre drogas | Queer Guide',
+      description:
+        'Qué sustancias son peligrosas de combinar: una valoración del riesgo para cada par, con la fuente de reducción de daños o reguladora que la evaluó.',
+    },
+    pt: {
+      title: 'Tabela de interações entre drogas | Queer Guide',
+      description:
+        'Quais substâncias são perigosas de combinar: uma avaliação de risco para cada par, com a fonte de redução de danos ou reguladora que a avaliou.',
+    },
+    it: {
+      title: 'Tabella delle interazioni tra droghe | Queer Guide',
+      description:
+        'Quali sostanze sono pericolose da combinare: una valutazione del rischio per ogni coppia, con la fonte di riduzione del danno o regolatoria che l’ha valutata.',
+    },
+    ru: {
+      title: 'Таблица взаимодействия веществ | Queer Guide',
+      description:
+        'Какие вещества опасно сочетать: оценка риска для каждой пары со ссылкой на источник снижения вреда или регулятора, который её дал.',
+    },
+    ja: {
+      title: '薬物相互作用チャート | Queer Guide',
+      description:
+        '組み合わせると危険な物質は何か。組み合わせごとのリスク評価と、それを評価したハームリダクションまたは規制機関の出典。',
+    },
+    ko: {
+      title: '약물 상호작용 차트 | Queer Guide',
+      description:
+        '함께 쓰면 위험한 물질은 무엇일까요? 조합마다의 위험 평가와 이를 평가한 위해감소 또는 규제 기관 출처.',
+    },
+    zh: {
+      title: '药物相互作用表 | Queer Guide',
+      description:
+        '哪些物质一起使用很危险：每种组合的风险评级，并注明作出评估的减害或监管机构来源。',
+    },
+    ar: {
+      title: 'جدول تداخلات المواد | Queer Guide',
+      description:
+        'ما المواد التي يكون الجمع بينها خطيرًا: تقييم للمخاطر لكل زوج، مع ذكر مصدر الحد من الضرر أو الجهة التنظيمية التي قيّمته.',
+    },
+  },
+  '/tags/sti-guide': {
+    de: {
+      title: 'STI-Leitfaden: Übertragung, Tests, Schutz | Queer Guide',
+      description:
+        'Wie sich STIs übertragen, wann ein Test sie nachweisen kann und welche Schutzmethode vor welcher Infektion schützt. Ein Harm-Reduction-Nachschlagewerk.',
+    },
+    fr: {
+      title: 'Guide des IST : transmission, dépistage, protection | Queer Guide',
+      description:
+        'Comment les IST se transmettent, quand un test peut les détecter et quelle méthode de prévention protège contre quelle infection. Une référence de réduction des risques.',
+    },
+    es: {
+      title: 'Guía de ITS: transmisión, pruebas, protección | Queer Guide',
+      description:
+        'Cómo se transmiten las ITS, cuándo una prueba puede detectarlas y qué método de prevención protege contra cada infección. Una referencia de reducción de daños.',
+    },
+    pt: {
+      title: 'Guia de ISTs: transmissão, testagem, proteção | Queer Guide',
+      description:
+        'Como as ISTs são transmitidas, quando um teste pode detectá-las e qual método de prevenção protege contra cada infecção. Uma referência de redução de danos.',
+    },
+    it: {
+      title: 'Guida alle IST: trasmissione, test, protezione | Queer Guide',
+      description:
+        'Come si trasmettono le IST, quando un test può rilevarle e quale metodo di prevenzione protegge da quale infezione. Un riferimento di riduzione del danno.',
+    },
+    ru: {
+      title: 'Гид по ИППП: передача, тестирование, защита | Queer Guide',
+      description:
+        'Как передаются ИППП, когда тест может их выявить и какой метод профилактики защищает от какой инфекции. Справочник по снижению вреда.',
+    },
+    ja: {
+      title: '性感染症ガイド：感染経路・検査・予防 | Queer Guide',
+      description:
+        '性感染症がどのように広がるか、いつ検査で検出できるか、どの予防法がどの感染症を防ぐか。ハームリダクションのための参考資料。',
+    },
+    ko: {
+      title: '성병 가이드: 전파, 검사, 예방 | Queer Guide',
+      description:
+        '성병이 어떻게 전파되는지, 언제 검사로 확인할 수 있는지, 어떤 예방법이 어떤 감염을 막는지. 위해감소 참고 자료.',
+    },
+    zh: {
+      title: '性传播感染指南：传播、检测、防护 | Queer Guide',
+      description:
+        '性传播感染如何传播、检测何时能发现，以及哪种预防方法能防护哪种感染。一份减害参考资料。',
+    },
+    ar: {
+      title: 'دليل العدوى المنقولة جنسيًا: الانتقال والفحص والوقاية | Queer Guide',
+      description:
+        'كيف تنتقل العدوى المنقولة جنسيًا، ومتى يمكن للفحص كشفها، وأي وسيلة وقاية تحمي من أي عدوى. مرجع للحد من الضرر.',
+    },
+  },
+};
+
+export interface TranslatedHead {
+  /** Self-canonical for this locale's URL. */
+  canonical: string;
+  /** Localised title/description, or undefined for the default locale. */
+  meta?: Meta;
+  /** One <link rel="alternate" hreflang> per locale, plus x-default. */
+  alternates: string[];
+}
+
+/** Head overrides for a translated route, or null when the route is not one. */
+export function translatedRouteHead(
+  basePath: string,
+  locale: string | null | undefined,
+): TranslatedHead | null {
+  const route = TRANSLATED_ROUTES[basePath];
+  if (!route) return null;
+  const lang = (locale ?? DEFAULT_LOCALE) as Locale;
+  const alternates = [
+    ...SUPPORTED_LOCALES.map(
+      (l) => `<link rel="alternate" hreflang="${l}" href="${localizedUrl(l, basePath)}">`,
+    ),
+    `<link rel="alternate" hreflang="x-default" href="${localizedUrl(DEFAULT_LOCALE, basePath)}">`,
+  ];
+  return { canonical: localizedUrl(lang, basePath), meta: route[lang], alternates };
+}
