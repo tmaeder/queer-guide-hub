@@ -13,6 +13,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
+import { useKnowledgeDiagramApproval } from '@/hooks/knowledge/useKnowledgeDiagramApproval';
+import { reviewedDiagramRights } from '@/lib/knowledge/diagramRights';
 
 export function KnowledgeProposalEditor({
   entry,
@@ -27,6 +29,7 @@ export function KnowledgeProposalEditor({
   run: (action: string, id: string, payload?: Record<string, unknown>) => Promise<void>;
   worker: (action: 'generate' | 'validate') => Promise<void>;
 }) {
+  const diagramApproval = useKnowledgeDiagramApproval(entry.batch_id);
   const bodyField = entry.entity_type === 'unified_tags' ? 'long_description' : 'bio';
   const [summary, setSummary] = useState(
     proposal.patch.description ?? proposal.base_snapshot.description ?? '',
@@ -64,6 +67,14 @@ export function KnowledgeProposalEditor({
   }
   return (
     <div className="space-y-6">
+      {diagramApproval.isError && entry.visual_ids.length > 0 && (
+        <p role="alert" className="text-sm">
+          Diagram approval and credits could not be loaded.{' '}
+          <button className="underline" onClick={() => void diagramApproval.refetch()}>
+            Retry diagram credits
+          </button>
+        </p>
+      )}
       <div className="flex flex-wrap gap-2">
         <Button
           variant="outline"
@@ -145,7 +156,14 @@ export function KnowledgeProposalEditor({
             )}
             {entry.visual_ids.map((id) => {
               const figure = pilotFigure(id);
-              return figure ? <KnowledgeFigure key={id} figure={figure} draft /> : null;
+              return figure ? (
+                <KnowledgeFigure
+                  key={id}
+                  figure={figure}
+                  draft
+                  rights={reviewedDiagramRights(figure, diagramApproval.data)}
+                />
+              ) : null;
             })}
           </section>
         </div>
@@ -330,6 +348,7 @@ export function KnowledgeBatchReview({
   busy: boolean;
   run: (action: string, id: string, payload?: Record<string, unknown>) => Promise<void>;
 }) {
+  const diagramApproval = useKnowledgeDiagramApproval(batch.id);
   const [readers, setReaders] = useState('');
   const [accuracy, setAccuracy] = useState('');
   const [figures, setFigures] = useState(false);
@@ -477,9 +496,22 @@ export function KnowledgeBatchReview({
       </div>
       <details className="mt-8">
         <summary className="cursor-pointer py-4 font-bold">Review all six draft figures</summary>
+        {diagramApproval.isError && (
+          <p role="alert" className="text-sm">
+            Diagram approval and credits could not be loaded.{' '}
+            <button className="underline" onClick={() => void diagramApproval.refetch()}>
+              Retry diagram credits
+            </button>
+          </p>
+        )}
         <div className="grid gap-8 xl:grid-cols-2">
           {PILOT_FIGURES.map((figure) => (
-            <KnowledgeFigure key={figure.id} figure={figure} draft />
+            <KnowledgeFigure
+              key={figure.id}
+              figure={figure}
+              draft
+              rights={reviewedDiagramRights(figure, diagramApproval.data)}
+            />
           ))}
         </div>
       </details>

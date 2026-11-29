@@ -35,6 +35,7 @@ vi.mock('@/integrations/supabase/untyped', () => ({
 }));
 import { useKnowledgeEditorial } from '../useKnowledgeEditorial';
 import { useKnowledgeReviewIndex } from '../useKnowledgeReviewIndex';
+import { useKnowledgeDiagramApproval } from '../useKnowledgeDiagramApproval';
 function wrapper({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider
@@ -67,6 +68,22 @@ beforeEach(() => {
   ];
 });
 describe('private knowledge review queries', () => {
+  it('reads diagram rights only from the matching batch approval event', async () => {
+    rows.knowledge_editorial_events.push({
+      batch_id: 'batch',
+      action: 'approve_diagrams',
+      detail: {
+        approved_manifest: { diagrams: [{ id: 'recorded-figure', licence: 'CC BY 4.0' }] },
+      },
+    });
+    const { result } = renderHook(() => useKnowledgeDiagramApproval('batch'), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.data).toEqual([{ id: 'recorded-figure', licence: 'CC BY 4.0' }]);
+    const request = requests.find((x) => x.table === 'knowledge_editorial_events');
+    expect(request?.filters).toContainEqual(['batch_id', 'batch']);
+    expect(request?.filters).toContainEqual(['action', 'approve_diagrams']);
+  });
+
   it('loads only the requested entity’s drafts and matching batch', async () => {
     const { result } = renderHook(
       () => useKnowledgeEditorial({ kind: 'unified_tags', entityId: 'a' }),
