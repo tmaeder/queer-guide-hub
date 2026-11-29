@@ -16,7 +16,8 @@ const migration = migrationFiles.find((file) => file.endsWith('_merge_gap_policy
 const cache = new Map();
 function latestDefinition(name) {
   for (const file of [...migrationFiles].reverse()) {
-    if (file === migration) continue;
+    // Rebuild the definitions this historical policy migrated, before later rewrites.
+    if (file >= migration) continue;
     if (!cache.has(file)) cache.set(file, readFileSync(join('supabase/migrations', file), 'utf8'));
     const source = cache.get(file);
     const match = new RegExp(`^\\s*CREATE OR REPLACE FUNCTION (?:"?public"?\\.)?"?${name}"?\\(`, 'im').exec(source);
