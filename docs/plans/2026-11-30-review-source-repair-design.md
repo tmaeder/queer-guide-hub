@@ -21,3 +21,7 @@ Start with a 50-case production canary. Compare closures, reopens and fresh arri
 Reuse exact OutxOut occurrence captures for existing Jev category decisions. Bind publisher URL, native ID, unchanged title/start/end, country and SHA-256; refuse conflicting peer captures and any human category hold. Supply only original publisher prose, explicitly scoped to archived activity classification. Include proof in native context hash and lock capture at application so changed evidence makes decision stale. Existing model thresholds, taxonomy, native writer, audit, budgets and batch limits stay in force.
 
 Start with at most 50 qualified blocked category cases. Count native findings and active cases closed, track fresh arrivals and reopened cases, and expand only after verified repairs. This evidence cannot approve liveness, dates, publication, consent, ownership or safety changes.
+
+## City source transport recovery
+
+Malformed successful HTTP responses from Wikidata remain invalid evidence. Retry them within the existing three-attempt bound, retain Retry-After, and defer the source job after persistent transport failure. Genuine API contract/shape errors remain permanent failures. Verify the paused city linker with a dry run, then restore only its existing native schedule after successful canaries; preserve identity, coordinate, country, lifecycle and human gates.

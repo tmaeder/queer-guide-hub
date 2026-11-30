@@ -23,8 +23,8 @@ Deno.test('long numeric or dated Retry-After defers without an early retry', asy
     equal(calls, 1); equal(waits, 0)
   }
 })
-Deno.test('permanent API errors, malformed JSON and missing entity keys fail closed', async () => {
-  for (const [make, code] of [[() => response({ error: { code: 'badvalue', info: 'DO_NOT_EXPORT' } }), 'badvalue'], [() => new Response('<html>not JSON</html>'), 'json_invalid'], [() => response({ entities: {} }), 'entity_keys_missing'], [() => response(null), 'payload_invalid']] as const) {
+Deno.test('permanent API errors and missing entity keys fail closed', async () => {
+  for (const [make, code] of [[() => response({ error: { code: 'badvalue', info: 'DO_NOT_EXPORT' } }), 'badvalue'], [() => response({ entities: {} }), 'entity_keys_missing'], [() => response(null), 'payload_invalid']] as const) {
     let calls = 0
     await rejects(() => readWikidataJson(url, 'fixture', { sleep: () => { throw new Error('must not retry') }, fetcher: () => { calls++; return Promise.resolve(make()) } }), (e: unknown) => e instanceof WikidataReadError && e.code === code && !e.message.includes('DO_NOT_EXPORT'))
     equal(calls, 1)
@@ -63,4 +63,19 @@ Deno.test('a permanent CirrusSearch syntax error is never retried as overload', 
     calls++; return Promise.resolve(response({ error: { code: 'cirrussearch-query-too-complex-error' } }))
   } }), (e: unknown) => e instanceof WikidataReadError && !e.retryable)
   equal(calls, 1)
+})
+
+Deno.test('temporary malformed upstream JSON retries without accepting HTML or losing source failure', async () => {
+  let calls = 0; const delays: number[] = []
+  equal(await readWikidataJson(url, 'fixture', { sleep: ms => { delays.push(ms); return Promise.resolve() },
+    fetcher: () => Promise.resolve(++calls === 1 ? new Response('<html>temporary upstream error</html>') : response(valid)),
+  }), valid)
+  equal(calls, 2); equal(delays, [5000])
+  for (const wait of [5, 90]) {
+    calls = 0; delays.length = 0
+    await rejects(() => readWikidataJson(url, 'fixture', { sleep: ms => { delays.push(ms); return Promise.resolve() },
+      fetcher: () => { calls++; return Promise.resolve(new Response('<html>not JSON</html>', { headers: { 'Retry-After': String(wait) } })) },
+    }), (error: unknown) => error instanceof WikidataReadError && error.code === 'json_invalid' && error.retryable && error.retryAfterSeconds === wait)
+    equal(calls, wait === 5 ? 3 : 1); equal(delays, wait === 5 ? [5000, 5000] : [])
+  }
 })
