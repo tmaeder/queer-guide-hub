@@ -324,6 +324,8 @@ export const HUMAN_REASON_LABEL: Record<HumanReason, string> = {
   personality_publication: 'Publishing a person’s profile.',
   conflict: 'The machine found conflicting evidence it cannot resolve.',
   machine_failed: 'Automatic resolution failed three times.',
+  geography_country:
+    'The assigned country may be wrong. Safety gating follows the country, so a wrong one can expose places.',
   safety: 'Safety-gated. A machine may not decide this.',
 };
 
