@@ -99,3 +99,37 @@ test('retains at most two pages and rejects unsafe redirects without visiting th
   })
   assert.equal(calls, 3); assert.equal(result.evidence.length, 2); assert.equal(result.errors.length, 1)
 })
+
+test('verified category captures avoid live fetches and cannot authorize other review decisions', async () => {
+  const record = { id: '00000000-0000-4000-8000-000000000001', title: 'Game evening', event_type: 'other',
+    start_date: '2026-12-20T06:00:00Z', end_date: '2026-12-20T07:00:00Z', external_id: 'event/game-evening', data_source: 'outxout' }
+  const capture = { version: 1, event_id: record.id, title: record.title, start_date: record.start_date, end_date: record.end_date, country: 'US',
+    source_url: 'https://outxout.com/event/game-evening', retrieved_at: '2026-11-28T10:00:00Z',
+    payload_hash: 'a'.repeat(64), description: 'Join the board game evening for tabletop games and conversation.' }
+  const c: Context = { ...context, item: { queue_type: 'event-quality', title: record.title, meta: { issue_code: 'CATEGORY_UNRESOLVED' } },
+    record, candidates: [{ id: 'category_social', action: 'approve', payload: { event_type: 'social' }, explanation: 'Social gathering' }],
+    related: { category_source: capture } }
+  const found = await recoverSources(c, async () => { throw new Error('No live fetch for verified archive') })
+  assert.equal(found.attempted, 0)
+  assert.equal(found.evidence[0].kind, 'captured_publisher')
+  assert.equal(JSON.parse(found.evidence[0].text).capture_sha256, capture.payload_hash)
+  assert.match(found.evidence[0].text, /Archived publisher occurrence/)
+  assert.match(found.evidence[0].text, /Does not verify current operation/)
+  for (const patch of [
+    { item: { ...c.item, queue_type: 'liveness' } },
+    { item: { ...c.item, meta: { issue_code: 'CURRENT_URL_MISSING' } } },
+    { related: { category_source: { ...capture, event_id: 'wrong' } } },
+    { related: { category_source: { ...capture, start_date: '2027-12-20T06:00:00Z' } } },
+    { related: { category_source: { ...capture, end_date: '2027-12-20T07:00:00Z' } } },
+    { related: { category_source: { ...capture, country: { private: 'DO_NOT_EXPORT' } } } },
+    { related: { category_source: { ...capture, source_url: 'https://outxout.com/event/wrong' } } },
+    { related: { category_source: { ...capture, source_url: 'https://untrusted.example/event/game-evening' } } },
+    { related: { category_source: { ...capture, description: 'x'.repeat(18001) } } },
+    { record: { ...record, event_type: 'social' } },
+    { blocker: 'protected_review_context' },
+    { candidates: [{ id: 'approve', action: 'approve' as const, payload: {}, explanation: 'Unsafe broad action' }] },
+  ]) {
+    const rejected = await recoverSources({ ...c, ...patch }, async () => { throw new Error('Unavailable live source') })
+    assert.equal(rejected.evidence.length, 0)
+  }
+})

@@ -72,7 +72,7 @@ export async function readWikidataJson(rawUrl: string, userAgent: string, option
         throw new WikidataReadError(apiCode(response.headers.get('mediawiki-api-error') ?? `http_${response.status}`), response.status === 429 || response.status >= 500, wait)
       }
       let data: unknown
-      try { data = await response.json() } catch { throw new WikidataReadError('json_invalid') }
+      try { data = await response.json() } catch { throw new WikidataReadError('json_invalid', true, wait) }
       return validate(data, url, wait)
     } catch (error) {
       failure = error instanceof WikidataReadError ? error : new WikidataReadError('network_unavailable', true)
