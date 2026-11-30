@@ -23,19 +23,45 @@ function Inner() {
   return <span>{ctx?.canInstall ? 'yes' : 'no'}</span>;
 }
 
+function makeWorker(state: ServiceWorkerState = 'installing') {
+  return Object.assign(new EventTarget(), { state, postMessage: vi.fn() });
+}
+
+function makeRegistration(installing: ReturnType<typeof makeWorker> | null = null) {
+  return Object.assign(new EventTarget(), {
+    installing,
+    waiting: null as ReturnType<typeof makeWorker> | null,
+    update: vi.fn().mockResolvedValue(undefined),
+  });
+}
+
+function installServiceWorkerMock(register: () => Promise<ReturnType<typeof makeRegistration>>) {
+  const serviceWorker = Object.assign(new EventTarget(), {
+    controller: {},
+    register: vi.fn(register),
+  });
+  Object.defineProperty(navigator, 'serviceWorker', { configurable: true, value: serviceWorker });
+  return serviceWorker;
+}
+
 describe('PWAProvider', () => {
   let online = true;
   let originalDescriptor: PropertyDescriptor | undefined;
+  let originalServiceWorker: PropertyDescriptor | undefined;
   beforeEach(() => {
     vi.clearAllMocks();
     online = true;
     originalDescriptor = Object.getOwnPropertyDescriptor(navigator, 'onLine');
+    originalServiceWorker = Object.getOwnPropertyDescriptor(navigator, 'serviceWorker');
     Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => online });
   });
   afterEach(() => {
     cleanup();
     if (originalDescriptor) Object.defineProperty(navigator, 'onLine', originalDescriptor);
     else Reflect.deleteProperty(navigator, 'onLine');
+    if (originalServiceWorker)
+      Object.defineProperty(navigator, 'serviceWorker', originalServiceWorker);
+    else Reflect.deleteProperty(navigator, 'serviceWorker');
     vi.restoreAllMocks();
     vi.clearAllMocks();
     vi.unstubAllEnvs();
@@ -155,6 +181,164 @@ describe('PWAProvider', () => {
       expect(serviceWorker.register).toHaveBeenCalledWith('/sw.js', { scope: '/' });
       expect(postMessage).toHaveBeenCalledWith('SKIP_WAITING');
       expect(registration.update).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe('service-worker lifecycle', () => {
+    const HOUR = 60 * 60 * 1000;
+
+    beforeEach(() => {
+      vi.stubEnv('PROD', true);
+      vi.useFakeTimers();
+      vi.spyOn(document, 'readyState', 'get').mockReturnValue('complete');
+    });
+
+    afterEach(() => {
+      cleanup();
+      vi.clearAllTimers();
+      vi.useRealTimers();
+    });
+
+    it('ignores registration that resolves after unmount', async () => {
+      const registration = makeRegistration();
+      registration.waiting = makeWorker('installed');
+      let resolve!: (value: typeof registration) => void;
+      const pending = new Promise<typeof registration>((finish) => {
+        resolve = finish;
+      });
+      const serviceWorker = installServiceWorkerMock(() => pending);
+      const schedule = vi.spyOn(globalThis, 'setInterval');
+      const listen = vi.spyOn(registration, 'addEventListener');
+      const { unmount } = render(
+        <PWAProvider>
+          <Inner />
+        </PWAProvider>,
+      );
+      expect(serviceWorker.register).toHaveBeenCalledOnce();
+      unmount();
+      await act(async () => {
+        resolve(registration);
+      });
+      expect(registration.waiting.postMessage).not.toHaveBeenCalled();
+      expect(registration.update).not.toHaveBeenCalled();
+      expect(listen).not.toHaveBeenCalled();
+      expect(schedule).not.toHaveBeenCalled();
+    });
+
+    it('observes a worker already installing when registration resolves', async () => {
+      const worker = makeWorker();
+      const registration = makeRegistration(worker);
+      installServiceWorkerMock(async () => registration);
+      render(
+        <PWAProvider>
+          <Inner />
+        </PWAProvider>,
+      );
+      await act(async () => {});
+      act(() => {
+        worker.state = 'installed';
+        worker.dispatchEvent(new Event('statechange'));
+      });
+      expect(worker.postMessage).toHaveBeenCalledExactlyOnceWith('SKIP_WAITING');
+    });
+
+    it('releases registration and worker listeners, and stops polling on unmount', async () => {
+      const worker = makeWorker();
+      const registration = makeRegistration(worker);
+      const serviceWorker = installServiceWorkerMock(async () => registration);
+      const unlistenRegistration = vi.spyOn(registration, 'removeEventListener');
+      const unlistenWorker = vi.spyOn(worker, 'removeEventListener');
+      const unlistenController = vi.spyOn(serviceWorker, 'removeEventListener');
+      const { unmount } = render(
+        <PWAProvider>
+          <Inner />
+        </PWAProvider>,
+      );
+      await act(async () => {});
+      act(() => registration.dispatchEvent(new Event('updatefound')));
+      expect(registration.update).toHaveBeenCalledOnce();
+      act(() => vi.advanceTimersByTime(HOUR));
+      expect(registration.update).toHaveBeenCalledTimes(2);
+      unmount();
+      expect(unlistenRegistration).toHaveBeenCalledWith('updatefound', expect.any(Function));
+      expect(unlistenWorker).toHaveBeenCalledWith('statechange', expect.any(Function));
+      expect(unlistenController).toHaveBeenCalledWith('controllerchange', expect.any(Function));
+      const laterWorker = makeWorker('installed');
+      act(() => {
+        worker.state = 'installed';
+        worker.dispatchEvent(new Event('statechange'));
+        registration.installing = laterWorker;
+        registration.dispatchEvent(new Event('updatefound'));
+        laterWorker.dispatchEvent(new Event('statechange'));
+        vi.advanceTimersByTime(HOUR);
+      });
+      expect(worker.postMessage).not.toHaveBeenCalled();
+      expect(laterWorker.postMessage).not.toHaveBeenCalled();
+      expect(registration.update).toHaveBeenCalledTimes(2);
+    });
+
+    it('keeps one observer per installing worker and detaches replaced workers', async () => {
+      const first = makeWorker();
+      const second = makeWorker();
+      const registration = makeRegistration(first);
+      installServiceWorkerMock(async () => registration);
+      const listen = vi.spyOn(first, 'addEventListener');
+      const unlisten = vi.spyOn(first, 'removeEventListener');
+      render(
+        <PWAProvider>
+          <Inner />
+        </PWAProvider>,
+      );
+      await act(async () => {});
+      act(() => {
+        registration.dispatchEvent(new Event('updatefound'));
+        registration.dispatchEvent(new Event('updatefound'));
+      });
+      expect(listen).toHaveBeenCalledExactlyOnceWith('statechange', expect.any(Function));
+      act(() => {
+        registration.installing = second;
+        registration.dispatchEvent(new Event('updatefound'));
+        first.state = 'installed';
+        first.dispatchEvent(new Event('statechange'));
+        second.state = 'installed';
+        second.dispatchEvent(new Event('statechange'));
+      });
+      expect(unlisten).toHaveBeenCalledWith('statechange', expect.any(Function));
+      expect(first.postMessage).not.toHaveBeenCalled();
+      expect(second.postMessage).toHaveBeenCalledExactlyOnceWith('SKIP_WAITING');
+    });
+
+    it('only lets the mounted StrictMode instance own an update timer', async () => {
+      const registration = makeRegistration();
+      installServiceWorkerMock(async () => registration);
+      const schedule = vi.spyOn(globalThis, 'setInterval');
+      const { unmount } = render(
+        <StrictMode>
+          <PWAProvider>
+            <Inner />
+          </PWAProvider>
+        </StrictMode>,
+      );
+      await act(async () => {});
+      expect(registration.update).toHaveBeenCalledOnce();
+      expect(schedule).toHaveBeenCalledOnce();
+      expect(schedule).toHaveBeenCalledWith(expect.any(Function), HOUR);
+      unmount();
+      expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it('does not register after unmount while the page is still loading', () => {
+      vi.spyOn(document, 'readyState', 'get').mockReturnValue('loading');
+      const registration = makeRegistration();
+      const serviceWorker = installServiceWorkerMock(async () => registration);
+      const { unmount } = render(
+        <PWAProvider>
+          <Inner />
+        </PWAProvider>,
+      );
+      unmount();
+      act(() => window.dispatchEvent(new Event('load')));
+      expect(serviceWorker.register).not.toHaveBeenCalled();
     });
   });
 });
