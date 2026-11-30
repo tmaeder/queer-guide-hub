@@ -2,14 +2,14 @@ import { assertEquals } from 'jsr:@std/assert'
 import { parseRssItems, parseItunesDuration, rssBatchLimits, rssRemainingItems } from '../source-rss-news/rss-parse.ts'
 
 Deno.test('RSS invocation limits bound legacy requests and remaining parse work', () => {
-  assertEquals(rssBatchLimits(undefined, undefined), { maxFeeds: 3, maxArticles: 20 })
-  assertEquals(rssBatchLimits(15, 100), { maxFeeds: 3, maxArticles: 20 })
-  assertEquals(rssBatchLimits(Infinity, 'invalid'), { maxFeeds: 3, maxArticles: 20 })
+  assertEquals(rssBatchLimits(undefined, undefined), { maxFeeds: 1, maxArticles: 20 })
+  assertEquals(rssBatchLimits(15, 100), { maxFeeds: 1, maxArticles: 20 })
+  assertEquals(rssBatchLimits(Infinity, 'invalid'), { maxFeeds: 1, maxArticles: 20 })
   assertEquals(rssBatchLimits(-1, 0), { maxFeeds: 1, maxArticles: 1 })
-  assertEquals(rssBatchLimits('2.9', '10'), { maxFeeds: 2, maxArticles: 10 })
-  assertEquals(rssRemainingItems(20, 55), 5)
-  assertEquals(rssRemainingItems(20, 60), 0)
-  assertEquals(rssRemainingItems(20, 65), 0)
+  assertEquals(rssBatchLimits('2.9', '10'), { maxFeeds: 1, maxArticles: 10 })
+  assertEquals(rssRemainingItems(20, 15), 5)
+  assertEquals(rssRemainingItems(20, 20), 0)
+  assertEquals(rssRemainingItems(20, 25), 0)
 })
 
 const PODCAST_ITEM = `<rss><channel>
@@ -35,7 +35,7 @@ const NEWS_ITEM = `<rss><channel>
 </item>
 </channel></rss>`
 
-Deno.test('RSS remaining budget stops actual parsing at sixty items across feeds', () => {
+Deno.test('RSS invocation budget stops actual parsing at twenty items', () => {
   const item = NEWS_ITEM.match(/<item>[\s\S]*?<\/item>/)![0]
   const feed = `<rss><channel>${item.repeat(100)}</channel></rss>`
   let accumulated = 0
@@ -45,8 +45,8 @@ Deno.test('RSS remaining budget stops actual parsing at sixty items across feeds
     counts.push(items.length)
     accumulated += items.length
   }
-  assertEquals(counts, [20, 20, 20, 0])
-  assertEquals(accumulated, 60)
+  assertEquals(counts, [20, 0, 0, 0])
+  assertEquals(accumulated, 20)
 })
 
 Deno.test('parseRssItems — podcast mode extracts audio + duration + media_type', () => {

@@ -38,8 +38,9 @@ interface NewsSource {
 const LGBTQ_KEYWORDS = ['lgbtq', 'lgbt', 'gay', 'lesbian', 'trans', 'transgender', 'bisexual', 'queer', 'pride', 'nonbinary', 'rainbow', 'drag', 'same-sex']
 
 // Legacy requests for fifteen feeds and one hundred articles still exhausted
-// edge resources. Clamp feed/article work before parsing and staging, including
-// requests from older cron and DAG configurations.
+// edge resources. Three-feed requests also exhausted the per-invocation CPU
+// budget. Own one feed per invocation; minute cadence preserves sixty feeds/hour
+// without making a healthy feed inherit CPU spent on earlier feeds.
 // Capped runs lose nothing: last_fetched_at is stamped at claim time and
 // news_sources_eligible orders by it ASC, so the next run picks up the feeds
 // this one didn't touch.
@@ -107,8 +108,8 @@ const rssNewsAdapter: SourceAdapter = {
     // AFTER all 30 sources had been fetched successfully in 30s. The cost is
     // downstream of the loop (normalize + writeToStaging over allItems), so it
     // scales with item count. The run that completed the same morning carried
-    // 83 items. A sixty-item cap also bounds downstream normalization/writes.
-    const RUN_ITEM_BUDGET = 60
+    // 83 items. A twenty-item cap also bounds downstream normalization/writes.
+    const RUN_ITEM_BUDGET = 20
     let skippedForItems = 0
 
     // Counter-write failures are COUNTED, never swallowed. A per-fetch
@@ -700,8 +701,8 @@ Deno.serve(withErrorReporting('source-rss-news', async (req) => {
     const body = await req.json().catch(() => ({}))
     const config: AdapterConfig = {
       batchSize: body.batch_size || 100,
-      // Requests are clamped to three feeds, twenty items per feed and sixty
-      // items per invocation before normalization and staging.
+      // One feed and twenty items per invocation, including legacy requests
+      // for larger batches. The regular collector runs once per minute.
       filters: {
         maxArticles: body.maxArticles || 20,
         sinceHours: body.sinceHours || 24,
