@@ -35,6 +35,15 @@ const NEWS_ITEM = `<rss><channel>
 </item>
 </channel></rss>`
 
+Deno.test('RSS text budget admits complete entries before expensive cleanup', () => {
+  const article = '<item><title>Headline</title><link>https://example.com/story</link><description><![CDATA[<p>Complete article body.</p>]]></description></item>'
+  const xml = `<rss><channel>${article.repeat(20)}</channel></rss>`
+  const items = parseRssItems(xml, false, 20, 60)
+  assertEquals(items.length, 2)
+  assertEquals(items.map(item => item.content), ['Complete article body.', 'Complete article body.'])
+  assertEquals(parseRssItems(xml, false, 20, 1).length, 1)
+})
+
 Deno.test('RSS invocation budget stops actual parsing at twenty items', () => {
   const item = NEWS_ITEM.match(/<item>[\s\S]*?<\/item>/)![0]
   const feed = `<rss><channel>${item.repeat(100)}</channel></rss>`
