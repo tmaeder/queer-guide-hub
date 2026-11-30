@@ -34,7 +34,9 @@ export function SecurityMonitoringDashboard() {
     queryFn: () =>
       listFrom<unknown>(
         'user_role_audit_log',
-        'id, admin_user_id, target_user_id, action, role_name, timestamp',
+        // The table's columns are action_type / role_changed; aliased to the names
+        // the render below uses. Selecting `action` was a 42703 on every load.
+        'id, admin_user_id, target_user_id, action:action_type, role_name:role_changed, timestamp',
         { col: 'timestamp', ascending: false },
         20,
       ),
