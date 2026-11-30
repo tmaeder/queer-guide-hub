@@ -117,3 +117,21 @@ describe('99991796074133: classification is never a review issue, content or not
     expect(m).toContain("raise exception 'p4 failed");
   });
 });
+
+describe('99991796080349: the backlog also re-verifies never-checked countries', () => {
+  const m = readFileSync(
+    join(process.cwd(), 'supabase/migrations/99991796080349_geo_reverify_unchecked_country.sql'),
+    'utf8',
+  )
+    .replace(/^\s*--.*$/gm, '')
+    .toLowerCase();
+  it('selects country_match true or null, never false', () => {
+    expect(m).toContain("coalesce(v.checks->>'country_match','true') = 'true'");
+    expect(m).not.toContain("coalesce(v.checks->>'country_match','') = 'true'");
+  });
+  it('keeps the verifier guard, the repair log and the comment-stripped self-check', () => {
+    expect(m).toContain('public.geo_cms_classification_issue(g.id) is null');
+    expect(m).toContain("'autonomy_geo_unresolved_reverified'");
+    expect(m).toContain('regexp_replace(pg_get_functiondef(');
+  });
+});
