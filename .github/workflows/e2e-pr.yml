@@ -283,9 +283,9 @@ jobs:
         run: |
           npm run test:e2e:taxonomies:contracts
           npx tsc -p tsconfig.taxonomy-e2e.json
-          npx vite preview --host 127.0.0.1 --port 4174 --strictPort &
+          node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4174 --strictPort &
           taxonomy_preview_pid=$!
-          trap 'kill "$taxonomy_preview_pid"' EXIT
+          trap 'kill "$taxonomy_preview_pid" 2>/dev/null || true; wait "$taxonomy_preview_pid" 2>/dev/null || true' EXIT
           for i in $(seq 30); do
             curl -fsS "$E2E_BASE_URL/" -o /dev/null && break
             sleep 1
@@ -313,7 +313,9 @@ jobs:
           if [ "$MODE" = prod ]; then
             export E2E_ADMIN_EMAIL="$PROD_ADMIN_EMAIL" E2E_ADMIN_PASSWORD="$PROD_ADMIN_PASSWORD"
           fi
-          npx vite preview --port 4173 &
+          node node_modules/vite/bin/vite.js preview --port 4173 --strictPort &
+          critical_preview_pid=$!
+          trap 'kill "$critical_preview_pid" 2>/dev/null || true; wait "$critical_preview_pid" 2>/dev/null || true' EXIT
           sleep 5
           npx playwright test \
             e2e/auth.setup.ts \
