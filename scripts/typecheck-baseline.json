@@ -1,6 +1,6 @@
 {
   "project": "tsconfig.app.json",
-  "total": 592,
+  "total": 578,
   "files": {
     "src/assets/intimate/pictograms.tsx": {
       "TS2503": 2
@@ -372,10 +372,6 @@
     },
     "src/hooks/__tests__/useCityImages.test.tsx": {
       "TS2339": 1
-    },
-    "src/hooks/__tests__/useFilterPresets.test.ts": {
-      "TS2322": 7,
-      "TS2739": 7
     },
     "src/hooks/__tests__/useListKeyboard.test.tsx": {
       "TS2322": 5

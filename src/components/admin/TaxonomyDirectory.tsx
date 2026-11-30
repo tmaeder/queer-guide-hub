@@ -33,7 +33,8 @@ export function TaxonomyDirectory() {
             placeholder="Search by name or area"
           />
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        {/* Bulk spreadsheet export is a desktop task; four stacked buttons on a phone. */}
+        <div className="hidden flex-wrap items-center gap-2 sm:flex">
           <ExportExcelButton
             size="sm"
             label="Export all taxonomies (Excel)"

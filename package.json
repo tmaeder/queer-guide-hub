@@ -99,7 +99,7 @@
     "@radix-ui/react-switch": "^1.4.1",
     "@radix-ui/react-tabs": "^1.2.1",
     "@radix-ui/react-tooltip": "^1.4.1",
-    "@react-email/editor": "1.8.11",
+    "@react-email/editor": "1.8.12",
     "@resvg/resvg-wasm": "2.6.2",
     "@sentry/react": "^11.19.0",
     "@sentry/vite-plugin": "^11.19.0",

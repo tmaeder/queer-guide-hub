@@ -122,7 +122,9 @@ let errors = 0
 const whyCounts = new Map()
 
 for (let b = 0; b < MAX_BATCHES; b++) {
-  const body = { tier: TIER, batch_size: BATCH, dry_run: DRY_RUN }
+  // Offset paging: a queued or refused tag stays in the work list, so asking
+  // for "the top N" again would re-process the same head every batch.
+  const body = { tier: TIER, batch_size: BATCH, dry_run: DRY_RUN, offset: b * BATCH }
   if (SLUG) body.slug = SLUG
 
   let out
@@ -161,8 +163,8 @@ for (let b = 0; b < MAX_BATCHES; b++) {
     console.log('(dry run — stopping after one batch, since nothing was written)')
     break
   }
-  if ((out.eligible ?? 0) === 0) {
-    console.log('(no eligible tags left)')
+  if ((out.considered ?? 0) < BATCH) {
+    console.log('(reached the end of the work list)')
     break
   }
   if (SLUG) break
