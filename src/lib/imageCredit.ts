@@ -30,6 +30,8 @@ const SOURCE_LABELS: Record<string, string> = {
   wikimedia: 'via Wikimedia Commons',
   pexels: 'via Pexels',
   unsplash: 'via Unsplash',
+  // The licence line already says it: "Photo from the venue's website".
+  venue_website: '',
 };
 
 /**
@@ -113,7 +115,8 @@ export function formatImageCredit(parts: ImageCreditParts): string | null {
   if (attribution) bits.push(attribution);
   if (license) bits.push(license);
   if (source && !(license && license.toLowerCase().includes(source.toLowerCase()))) {
-    bits.push(SOURCE_LABELS[source] ?? source);
+    const label = SOURCE_LABELS[source] ?? source;
+    if (label) bits.push(label);
   }
   return bits.length > 0 ? bits.join(' · ') : null;
 }

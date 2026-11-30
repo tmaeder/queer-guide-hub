@@ -156,6 +156,11 @@ verify_jwt = false
 # bearer or an admin JWT.
 verify_jwt = false
 
+[functions.venue-imagery]
+# Same posture as tag-imagery: called through pg_net with only
+# x-internal-secret, self-gated by requireInternalOrAdmin.
+verify_jwt = false
+
 [functions.calendar-feed]
 verify_jwt = false
 
