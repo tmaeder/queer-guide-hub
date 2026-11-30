@@ -9,7 +9,11 @@ export function sourceCandidates(context: Context): string[] {
   const add = (value: unknown) => {
     if (typeof value !== 'string' || value.length > 2048) return
     try {
-      const url = sourceUrl(value)
+      const candidate = new URL(value)
+      // Legacy public records often store HTTP. Attempt the same destination
+      // over TLS; never send an HTTP request or follow a downgrade redirect.
+      if (candidate.protocol === 'http:' && !candidate.port) candidate.protocol = 'https:'
+      const url = sourceUrl(candidate.href)
       url.hash = ''
       urls.add(url.href)
     } catch { /* Invalid/private/HTTP URLs are not destinations. */ }
