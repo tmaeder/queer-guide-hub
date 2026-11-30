@@ -24,7 +24,11 @@ export interface ReviewContext {
   signals: Record<string, unknown>[];
   candidate?: Record<string, unknown> | null;
 }
-export function useReviewContext(item: ReviewItem, candidateOrganizationId?: string | null) {
+export function useReviewContext(
+  item: ReviewItem,
+  candidateOrganizationId?: string | null,
+  enabled = true,
+) {
   const { user } = useAuth();
   const table = item.entity_table === 'tag' ? 'unified_tags' : item.entity_table;
   const proposed = item.meta?.org as { id?: string } | undefined;
@@ -43,7 +47,7 @@ export function useReviewContext(item: ReviewItem, candidateOrganizationId?: str
       item.entity_id,
       ...(candidateId ? [candidateId] : []),
     ],
-    enabled: !!user?.id && !!item.entity_id && !!table && TABLES.has(table),
+    enabled: enabled && !!user?.id && !!item.entity_id && !!table && TABLES.has(table),
     queryFn: async ({ signal }): Promise<ReviewContext> => {
       const { data, error } = await untypedFrom(table!)
         .select('*')
