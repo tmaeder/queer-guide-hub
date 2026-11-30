@@ -3,6 +3,7 @@ import type { SourceAdapter, RawItem, NormalizedItem, AdapterConfig } from '../_
 import { writeToStaging } from '../_shared/source-adapter.ts'
 import { withErrorReporting } from '../_shared/report-api-error.ts'
 import { normalizeVenueCategory } from '../_shared/venue-category.ts'
+import { cityLookupCandidates } from '../_shared/city-name-normalize.ts'
 import {
   parseEvent, parseLocation, urlsFromSitemap,
   type GbEvent, type GbVenue,
@@ -85,13 +86,30 @@ async function resolveCountriesByCity(
   cities: string[],
 ): Promise<Map<string, string>> {
   const out = new Map<string, string>()
-  const wanted = [...new Set(cities.map((c) => c.trim()).filter(Boolean))]
-  if (!wanted.length) return out
+  const given = [...new Set(cities.map((c) => c.trim()).filter(Boolean))]
+  if (!given.length) return out
+
+  // Each given name expands to its district-stripped candidates, most-specific
+  // first. Added 2026-10-04: the exact-name lookup alone resolved 0 of the 27
+  // `W_NO_COUNTRY` rows then sitting in the governance queue, because the feed
+  // spells the tail of its distribution as a compound — "Basel-Stadt" (a
+  // canton), "Zürich-Altstetten", "Lörrach-Stetten", "Stuttgart Feuerbach".
+  // Four of those resolve off their head and all four are correct, incl. the
+  // two German ones. See cityLookupCandidates for why the hyphen and the space
+  // are not treated alike.
+  const candidatesByCity = new Map<string, string[]>()
+  const wanted = new Set<string>()
+  for (const name of given) {
+    const candidates = cityLookupCandidates(name)
+    candidatesByCity.set(name.toLowerCase(), candidates)
+    for (const c of candidates) wanted.add(c)
+  }
+  if (!wanted.size) return out
 
   const { data, error } = await supabase
     .from('cities')
     .select('name, countries!inner(code)')
-    .in('name', wanted)
+    .in('name', [...wanted])
     .in('countries.code', ['CH', 'DE', 'FR'])
   if (error || !data) return out
 
@@ -103,8 +121,18 @@ async function resolveCountriesByCity(
     for (const c of codes) if (c?.code) set.add(c.code)
     byCity.set(key, set)
   }
-  // Exactly one country, or nothing.
-  for (const [city, codes] of byCity) if (codes.size === 1) out.set(city, [...codes][0])
+
+  // Walk each given name's candidates in order and take the FIRST that resolves
+  // to exactly one country. The uniqueness requirement is load-bearing and is
+  // what bounds the cost of a wrong head: a candidate matching two of the three
+  // countries yields nothing rather than a coin flip, which is the same rule the
+  // rest of this codebase applies to same-name places.
+  for (const [original, candidates] of candidatesByCity) {
+    for (const candidate of candidates) {
+      const codes = byCity.get(candidate.toLowerCase())
+      if (codes?.size === 1) { out.set(original, [...codes][0]); break }
+    }
+  }
   return out
 }
 
