@@ -55,6 +55,7 @@ jobs:
         run: |
           set -euo pipefail
           for fixture in \
+            run_ingestion_commit_recovery.py \
             run_publisher_occurrence_copy.py \
             run_news_source_recovery.py \
             run_source_venue_recovery.py \
