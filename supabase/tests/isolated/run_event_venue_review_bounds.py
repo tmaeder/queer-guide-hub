@@ -3,6 +3,7 @@
 import json
 import os
 from pathlib import Path
+import re
 import socket
 import subprocess
 import tempfile
@@ -10,8 +11,11 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[3]
 PG = Path(os.environ.get('PG_BIN', '/opt/homebrew/opt/postgresql@17/bin'))
 MIGRATION = next((ROOT / 'supabase/migrations').glob('*_automation_backlog_blockers.sql'))
+# Queue ordering runs against the complete actual queue schema in its own suite.
+migration = re.sub(r'DO \$claim_order\$[\s\S]*?\$claim_order\$;', '', MIGRATION.read_text())
 schema = r"""
-create schema api_private;create schema cron;
+create schema api_private;create schema cron;create schema extensions;
+create extension pg_trgm with schema extensions;
 create table admin_automations(id uuid default gen_random_uuid(),slug text primary key,action jsonb default '{}',enabled boolean default false,last_run_at timestamptz,last_run_status text,
  lifecycle_state text default 'auto_paused',consecutive_failures int default 3,consecutive_partials int default 0,updated_at timestamptz,schedule text default '0 * * * *');
 insert into admin_automations(slug,action) values('event_venue_link','{"type":"cron","command":"preserve original job"}');
@@ -29,7 +33,11 @@ create table event_quality_issues(id uuid primary key,event_id uuid,detected_at 
 create table event_quality_current(event_id uuid primary key,open_issue_codes text[]);
 create table detector_calls(event_id uuid);
 create table current_findings(event_id uuid primary key);
-create table events(id uuid primary key,is_public boolean default true,duplicate_of_id uuid,start_date timestamptz default now()+interval '1 day',venue_id uuid,venue_name text default 'Source venue',field_provenance jsonb default '{}',data_source text default 'publisher',external_id text default '',address text);
+create table events(id uuid primary key,is_public boolean default true,duplicate_of_id uuid,start_date timestamptz default now()+interval '1 day',venue_id uuid,venue_name text default 'Source venue',field_provenance jsonb default '{}',data_source text default 'publisher',external_id text default '',address text,city_id uuid,country_id uuid,latitude numeric,longitude numeric,status text default 'active');
+create table venues(id uuid primary key,city_id uuid,country_id uuid,name text,name_normalized text,latitude numeric,longitude numeric,duplicate_of_id uuid,closed_at timestamptz);
+create table cities(id uuid primary key,name text,duplicate_of_id uuid);
+create table queer_villages(name text);
+create function normalize_name(text) returns text language sql immutable as $$select lower(btrim($1))$$;
 create table review_queue(id uuid default gen_random_uuid(),entity_type text,entity_id uuid,review_type text,status text,details jsonb default '{}',resolved_by uuid,resolved_at timestamptz);
 create unique index review_pending on review_queue(entity_type,entity_id,review_type) where status='pending';
 create table source_calls(event_id uuid);
@@ -75,7 +83,7 @@ with tempfile.TemporaryDirectory(prefix='qg-venue-review-') as tmp:
 
     try:
         sql(schema)
-        sql('begin;\n' + MIGRATION.read_text() + '\ncommit;')
+        sql('begin;\n' + migration + '\ncommit;')
         assert value("select jsonb_agg((regexp_match(action->>'command','batch_size\":([0-9]+)'))[1]::int order by slug) from admin_automations where enabled and slug<>'news_fill_rss'") == [4, 5, 3, 10]
         assert sql('select count(*) from cron.job') == '5'
         assert sql("select action->>'jobname' from admin_automations where slug='news_fill_rss'") == 'news_fill_rss'
@@ -106,7 +114,7 @@ with tempfile.TemporaryDirectory(prefix='qg-venue-review-') as tmp:
         assert sql('select count(*) from detector_calls') == '25'
         assert sql('select items_examined from admin_automation_runs order by id desc limit 1') == '25'
         sql("update admin_automations set enabled=false,lifecycle_state='paused' where slug='marketplace_link_checker'")
-        sql('begin;\n' + MIGRATION.read_text() + '\ncommit;')
+        sql('begin;\n' + migration + '\ncommit;')
         assert sql("select enabled from admin_automations where slug='marketplace_link_checker'") == 'f'
         assert sql("select action->>'command' from admin_automations where slug='event_venue_link'") == 'preserve original job'
         sql("insert into events(id,data_source) select md5('venue:'||n)::uuid,case when n<=5 then 'exempt' else 'publisher' end from generate_series(1,60)n")
@@ -121,6 +129,19 @@ with tempfile.TemporaryDirectory(prefix='qg-venue-review-') as tmp:
         assert sql("select status from review_queue where entity_id=md5('held')::uuid") == 'pending'
         assert sql("select status from review_queue where entity_id=md5('linked')::uuid") == 'resolved'
         assert value('select reconcile_event_venue_link_reviews()')['examined'] == 5
+        first, second = '00000000-0000-0000-0000-000000000011', '00000000-0000-0000-0000-000000000012'
+        sql(f"insert into events(id,city_id,country_id) values('{first}',md5('city')::uuid,md5('country')::uuid),('{second}',md5('city')::uuid,md5('country')::uuid)")
+        sql("insert into venues(id,city_id,country_id,name,name_normalized) select md5('venue:'||n)::uuid,md5('city')::uuid,case when n=3 then md5('other country')::uuid else md5('country')::uuid end,'Source venue','source venue' from generate_series(1,3)n")
+        sql('truncate source_calls')
+        assert sql("select count(*) from find_event_venue_candidates(1,true)") == '2'
+        assert sql('select count(*) from source_calls') == '1'
+        assert sql(f"select set_config('app.event_venue_link_event_ids','{{{second}}}',false);select bool_and(event_id='{second}') from find_event_venue_candidates(25,true)").splitlines()[-1] == 't'
+        sql('truncate source_calls')
+        assert sql("select set_config('app.event_venue_link_event_ids','{}',false);select count(*) from find_event_venue_candidates(25,true)").splitlines()[-1] == '0'
+        assert sql('select count(*) from source_calls') == '0'
+        sql("select set_config('app.event_venue_link_event_ids','',false)")
+        assert value('select run_event_venue_link()')['venue_match_examined'] == 2
+        assert sql("select coalesce(current_setting('app.event_venue_link_event_ids',true),'')") == ''
         print('PASS: bounded detector calls, late-item recovery, wraparound, dry-run/zero limits, manual holds/pauses, actual runner metrics, bounded review creation/source exemptions and exact cron registration without RSS alias duplication')
     finally:
         subprocess.run([str(PG / 'pg_ctl'), '-D', tmp + '/data', '-m', 'immediate', '-w', 'stop'], stdout=subprocess.DEVNULL)

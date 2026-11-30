@@ -4,6 +4,22 @@
 
 SET LOCAL lock_timeout='5s';
 
+-- Retain enqueue order when the model-work guard trims a mixed cohort.
+-- Reordering by source age repeatedly excluded the oldest unclassified row.
+DO $claim_order$
+DECLARE v_definition text:=pg_get_functiondef('public.claim_ingestion_domain_queue()'::regprocedure);
+ v_old_order text:='array_agg(id ORDER BY created_at,id)';
+ v_new_order text:='array_agg(id ORDER BY enqueued_at,id)';
+ v_old_select text:='SELECT q.staging_id id,s.created_at FROM';
+ v_new_select text:='SELECT q.staging_id id,s.created_at,q.enqueued_at FROM';
+BEGIN
+ IF position(v_new_order IN v_definition)>0 AND position(v_new_select IN v_definition)>0 THEN RETURN;END IF;
+ IF position(v_old_order IN v_definition)=0 OR position(v_old_select IN v_definition)=0 THEN
+  RAISE EXCEPTION 'Unexpected ingestion claim definition; preserve concurrent changes';
+ END IF;
+ EXECUTE replace(replace(v_definition,v_old_order,v_new_order),v_old_select,v_new_select);
+END; $claim_order$;
+
 -- Bound examined issues before running source-sensitive detectors. The cursor
 -- rotates through still-valid findings instead of starving later repairs.
 CREATE OR REPLACE FUNCTION public.reconcile_event_venue_quality_reviews(p_batch integer DEFAULT 500,p_dry_run boolean DEFAULT true)
@@ -56,6 +72,54 @@ BEGIN
  RETURN jsonb_build_object('dry_run',p_dry_run,'examined',v_examined,'resolved_venue_findings',v_resolved);
 END; $function$;
 
+CREATE OR REPLACE FUNCTION public.find_event_venue_candidates(p_limit integer DEFAULT 500,p_active_only boolean DEFAULT true)
+RETURNS TABLE(event_id uuid,venue_id uuid,event_venue_name text,venue_name text,name_exact boolean,distance_m numeric)
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path TO 'public','extensions','pg_temp'
+AS $function$
+DECLARE v_ids uuid[]:=nullif(current_setting('app.event_venue_link_event_ids',true),'')::uuid[];
+ v_selector text:=$selector$
+ WITH pool AS MATERIALIZED (
+ SELECT e.id,e.venue_name,e.city_id,e.country_id,e.latitude,e.longitude,e.start_date,e.data_source,e.external_id,e.address,e.field_provenance,e.status,e.duplicate_of_id,e.is_public,e.venue_id FROM public.events e
+ WHERE e.venue_id IS NULL AND nullif(btrim(e.venue_name),'') IS NOT NULL AND e.city_id IS NOT NULL
+  AND e.duplicate_of_id IS NULL AND e.is_public AND coalesce(e.status,'active') NOT IN('archived','cancelled')
+  AND (NOT $3 OR e.start_date IS NULL OR e.start_date>=now()-interval '1 year')
+  /* cohort */ ORDER BY e.id LIMIT $1
+), eligible AS MATERIALIZED (
+ select e.id,e.venue_name,e.city_id,e.country_id,e.latitude,e.longitude,e.start_date,
+  public.normalize_name(e.venue_name) venue_norm
+ from pool e where e.venue_id is null and nullif(btrim(e.venue_name),'') is not null
+  and e.city_id is not null and e.duplicate_of_id is null and e.is_public
+  and not api_private.event_source_lists_multiple_venues(e.id,e.data_source,e.external_id,e.venue_name,e.address) and not api_private.event_has_verified_nonfixed_location(e.id,e.field_provenance) and not api_private.event_source_confirms_park_location(e.id,e.data_source,e.external_id,e.venue_name,e.address)
+  and coalesce(e.status,'active') not in ('archived','cancelled')
+  and (not $3 or e.start_date is null or e.start_date>=now()-interval '1 year')
+  and not exists(select 1 from public.cities c where c.duplicate_of_id is null and lower(btrim(c.name))=lower(btrim(e.venue_name)))
+  and not exists(select 1 from public.queer_villages q where lower(btrim(q.name))=lower(btrim(e.venue_name)))
+ ), candidates as materialized (
+ select e.id event_id,v.id venue_id,e.venue_name event_venue_name,v.name venue_name,
+  coalesce(v.name_normalized,public.normalize_name(v.name))=e.venue_norm name_exact,e.start_date,
+  case when e.latitude is not null and e.longitude is not null and v.latitude is not null and v.longitude is not null
+   then round((2*6371000*asin(least(1.0::float8,sqrt(
+    power(sin(radians((v.latitude-e.latitude)::float8)/2),2)+cos(radians(e.latitude::float8))*cos(radians(v.latitude::float8))*
+    power(sin(radians((v.longitude-e.longitude)::float8)/2),2)))))::numeric,1) end distance_m
+ from eligible e join public.venues v on v.city_id=e.city_id
+  and v.duplicate_of_id is null and v.closed_at is null
+  and (e.country_id is null or v.country_id=e.country_id)
+ where e.venue_norm<>'' and (coalesce(v.name_normalized,public.normalize_name(v.name))=e.venue_norm
+   or extensions.similarity(coalesce(v.name_normalized,public.normalize_name(v.name)),e.venue_norm)>=0.80)
+ ), batch as (
+  select c.event_id from candidates c group by c.event_id
+  order by (count(*) filter(where name_exact)=1) desc,max(start_date) desc nulls last,c.event_id
+  limit $1
+ )
+ select c.event_id,c.venue_id,c.event_venue_name,c.venue_name,c.name_exact,c.distance_m
+ from candidates c join batch b using(event_id)
+ order by c.event_id,c.name_exact desc,c.distance_m nulls last,c.venue_id
+$selector$;
+BEGIN
+ v_selector:=replace(v_selector,'/* cohort */',CASE WHEN v_ids IS NULL THEN '' ELSE 'AND e.id=ANY($2)' END);
+ RETURN QUERY EXECUTE v_selector USING greatest(0,least(coalesce(p_limit,500),100)),v_ids,p_active_only;
+END; $function$;
+
 CREATE OR REPLACE FUNCTION public.run_event_venue_link()
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -68,6 +132,8 @@ DECLARE
   v_enabled       boolean;
   v_started_at    timestamptz := now();
   v_result        jsonb; v_source_result jsonb; v_reference_result jsonb;
+  v_match_cursor jsonb;v_match_after uuid;v_match_ids uuid[];
+  v_saved_match_scope text:=current_setting('app.event_venue_link_event_ids',true);
 BEGIN
   SELECT id, enabled INTO v_automation_id, v_enabled
   FROM public.admin_automations WHERE slug = 'event_venue_link';
@@ -86,7 +152,28 @@ BEGIN
 
   v_source_result := public.reconcile_agendaq_event_venues(100,false);
  v_reference_result := api_private.reconcile_source_referenced_event_venues(100,false);
-  v_result := public.link_event_venues(500, true, false);
+  SELECT action->'venue_match_cursor' INTO v_match_cursor FROM public.admin_automations WHERE slug='event_venue_link';
+  IF pg_input_is_valid(v_match_cursor->>'event_id','uuid') THEN v_match_after:=(v_match_cursor->>'event_id')::uuid;END IF;
+  IF v_match_after IS NOT NULL AND NOT EXISTS(SELECT 1 FROM public.events e WHERE e.id>v_match_after
+   AND e.venue_id IS NULL AND e.city_id IS NOT NULL AND e.duplicate_of_id IS NULL AND e.is_public
+   AND nullif(btrim(e.venue_name),'') IS NOT NULL AND coalesce(e.status,'active') NOT IN('archived','cancelled')
+   AND (e.start_date IS NULL OR e.start_date>=now()-interval '1 year')) THEN v_match_after:=NULL;END IF;
+  SELECT coalesce(array_agg(id ORDER BY id),'{}'::uuid[]) INTO v_match_ids FROM(
+   SELECT e.id FROM public.events e WHERE (v_match_after IS NULL OR e.id>v_match_after)
+    AND e.venue_id IS NULL AND e.city_id IS NOT NULL AND e.duplicate_of_id IS NULL AND e.is_public
+    AND nullif(btrim(e.venue_name),'') IS NOT NULL AND coalesce(e.status,'active') NOT IN('archived','cancelled')
+    AND (e.start_date IS NULL OR e.start_date>=now()-interval '1 year')
+   ORDER BY e.id LIMIT 25
+  ) eligible;
+  PERFORM set_config('app.event_venue_link_event_ids',v_match_ids::text,true);
+  v_result := public.link_event_venues(25, true, false);
+  PERFORM set_config('app.event_venue_link_event_ids',coalesce(v_saved_match_scope,''),true);
+  v_result:=v_result||jsonb_build_object('venue_match_examined',cardinality(v_match_ids));
+  IF cardinality(v_match_ids)>0 THEN
+   UPDATE public.admin_automations SET action=jsonb_set(coalesce(action,'{}'),'{venue_match_cursor}',
+    jsonb_build_object('event_id',v_match_ids[cardinality(v_match_ids)],'checked_at',clock_timestamp()),true)
+   WHERE slug='event_venue_link';
+  END IF;
   v_result := v_result || jsonb_build_object('source_location_labels',
     api_private.reconcile_agendaq_location_labels(100,false));
   v_result := v_result || jsonb_build_object(
@@ -100,7 +187,7 @@ BEGIN
 
   UPDATE public.admin_automation_runs
     SET finished_at=now(),
-        items_examined=coalesce((v_result->>'candidates')::int, 0)+coalesce((v_result->>'examined')::int,0),
+        items_examined=greatest(coalesce((v_result->>'candidates')::int,0),coalesce((v_result->>'venue_match_examined')::int,0))+coalesce((v_result->>'examined')::int,0),
         items_changed=coalesce((v_result->>'linked')::int, 0)+coalesce((v_result->>'resolved_venue_findings')::int,0),
         summary=v_result
     WHERE id=v_run_id;
