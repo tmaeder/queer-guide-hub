@@ -4,6 +4,9 @@ import os
 import re
 import subprocess
 import tempfile
+import time
+import hashlib
+import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -224,7 +227,7 @@ do $$begin
  if exists(select 1 from cron.job where command not like '%''source_repair'',true%')then raise exception 'Schedule routing missing';end if;
 end$$;
 """
-patch = next(M.glob('*_review_source_repair_flow.sql')).read_text()
+patch = next(M.glob('*_review_source_repair_flow.sql')).read_text() + next(M.glob('*_review_recovery_claim_bounds.sql')).read_text()
 with tempfile.TemporaryDirectory(prefix='qg-source-repairs-') as tmp:
     data = str(Path(tmp) / 'data')
     subprocess.run([str(PG / 'initdb'), '-D', data, '-A', 'trust', '--no-locale', '--encoding=UTF8'], check=True, stdout=subprocess.DEVNULL)
@@ -233,6 +236,30 @@ with tempfile.TemporaryDirectory(prefix='qg-source-repairs-') as tmp:
         result = subprocess.run([str(PG / 'psql'), '-X', '-h', tmp, '-p', '55496', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1'], input=schema + baseline + 'begin;' + patch + seeds + 'commit;', text=True, capture_output=True)
         if result.returncode:
             raise RuntimeError(result.stderr)
+        psql = [str(PG / 'psql'), '-XqAt', '-h', tmp, '-p', '55496', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1']
+        def query(sql):
+            answer = subprocess.run(psql, input=sql, text=True, capture_output=True, check=True)
+            return answer.stdout.strip()
+        labels = ['catalog-lock-a', 'catalog-lock-b', 'catalog-lock-c', 'catalog-lock-d']
+        labels.sort(key=lambda label: hashlib.md5(str(uuid.UUID(hashlib.md5(label.encode()).hexdigest())).encode()).hexdigest())
+        query("update admin_review_cases set active=false; update admin_automations set action=jsonb_set(action,'{source_repair_limit}','100')where slug='logo_quality_repair';" + ''.join("select test_logo('" + label + "');" for label in labels))
+        locked = ','.join("md5('" + label + "')::uuid" for label in labels[:3])
+        holder = subprocess.Popen(psql + ['-c', 'begin;select id from venues where id in(' + locked + ')for update;select pg_sleep(15);rollback;'],
+                                  env={**os.environ, 'PGAPPNAME': 'review-repair-lock-fixture'}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            for _ in range(100):
+                if query("select exists(select 1 from pg_stat_activity where application_name='review-repair-lock-fixture'and wait_event='PgSleep');") == 't':
+                    break
+                time.sleep(0.02)
+            else:
+                raise RuntimeError('Concurrent catalog lock fixture did not start')
+            if query("set statement_timeout='2s';select count(*)from logo_quality_claim_recovery('all',1);") != '1':
+                raise RuntimeError('Busy catalog rows blocked the bounded claim')
+            if query("select count(*)from logo_quality_jobs where entity_id in(" + locked + ")and(source_repair_attempted_at is not null or reason<>'official_source_unverified: no_wordpress_media_declaration');") != '0':
+                raise RuntimeError('Skipped catalog rows were changed')
+        finally:
+            holder.terminate()
+            holder.wait(timeout=5)
     finally:
         subprocess.run([str(PG / 'pg_ctl'), '-D', data, '-m', 'fast', '-w', 'stop'], check=True, stdout=subprocess.DEVNULL)
 print('PASS: bounded recovery, source identity/date checks, human holds, native closures, backups, leases, grants and writer security')
