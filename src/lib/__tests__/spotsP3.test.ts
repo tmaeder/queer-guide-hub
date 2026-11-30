@@ -7,8 +7,8 @@ const read = (f: string) =>
   readFileSync(`supabase/migrations/${f}`, 'utf8')
     .replace(/--[^\n]*/g, '')
     .toLowerCase();
-const slugs = read('99991796026683_spots_p3_unique_slugs.sql');
-const list = read('99991796026686_spots_p3_list.sql');
+const slugs = read('99991796031346_spots_p3_unique_slugs.sql');
+const list = read('99991796031347_spots_p3_list.sql');
 const verifyOf = (sql: string) => sql.slice(sql.indexOf('do $verify$'));
 
 describe('spots P3 slug uniqueness', () => {
