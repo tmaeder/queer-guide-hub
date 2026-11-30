@@ -1,5 +1,5 @@
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
-import { getCorsHeaders } from '../_shared/supabase-client.ts'
+import { getCorsHeaders, boundedInt } from '../_shared/supabase-client.ts'
 import { checkIpRateLimit } from '../_shared/ip-rate-limit.ts'
 
 Deno.serve(async (req) => {
@@ -19,7 +19,11 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { query, type, page = 1 } = await req.json();
+    const { query: rawQuery, type, page: rawPage } = await req.json();
+    // page went unencoded into the Pexels/Unsplash URLs (which carry our keys):
+    // `1&per_page=80` added its own params. Integers only, bounded.
+    const page = boundedInt(rawPage, 1, 50);
+    const query = rawQuery == null ? rawQuery : String(rawQuery).slice(0, 120);
     
     if (!query) {
       return new Response(
