@@ -332,12 +332,14 @@ end $test$;
 """
 venue_checks = """
 alter table ingestion_staging add column entity_type text;
+alter table ingestion_staging add column pipeline_run_id uuid;
+create function api_private.ingestion_run_is_live(uuid) returns boolean language sql stable as 'select coalesce($1=md5(''live-run'')::uuid,false)';
 create table venues(id uuid primary key,name text,duplicate_of_id uuid,closed_at timestamptz,
  description text default 'Preserve reviewed canonical prose',visibility text default 'private',updated_at timestamptz default now());
 create table venue_sources(id uuid primary key,venue_id uuid,source_slug text,source_entity_id text,source_url text,payload jsonb,payload_hash text);
 create table api_private.ingestion_domain_queue(staging_id uuid,lease_expires_at timestamptz);
 create table api_private.review_source_verification_leases(case_id uuid,lease_expires_at timestamptz);
-insert into venues(id,name) select md5('venue-'||n)::uuid,'Example '||n from generate_series(1,42)n;
+insert into venues(id,name) select md5('venue-'||n)::uuid,'Example '||n from generate_series(1,43)n;
 insert into ingestion_staging(id,target_table,source_name,source_type,entity_type,source_entity_id,dedup_status,dedup_match_table,raw_data,normalized_data)
 select md5('venue-stage-'||n)::uuid,'venues','spartacus','spartacus','venue',(1000+n)::text,'pending',null,
  jsonb_build_object('id',(1000+n)::text,'name','Example '||n,'lat',51.2,'lng',3.2,
@@ -348,7 +350,7 @@ select md5('venue-stage-'||n)::uuid,'venues','spartacus','spartacus','venue',(10
  'sourceId',(1000+n)::text,'sourceName','spartacus','entityType','venue','urls',jsonb_build_array(url),
  'metadata',jsonb_build_object('id',(1000+n)::text,'url',url,'marker','restaurants','vertical','goingout',
  'city_slug','brugge','data_source','spartacus','region_slug',null,'country_slug','belgium'))
-from generate_series(1,42)n cross join lateral(select 'https://spartacus.gayguide.travel/goingout/belgium/brugge/'||(1000+n)||'_Example' url) u;
+from generate_series(1,43)n cross join lateral(select 'https://spartacus.gayguide.travel/goingout/belgium/brugge/'||(1000+n)||'_Example' url) u;
 insert into venue_sources
 select md5('venue-source-'||n)::uuid,md5('venue-'||n)::uuid,'spartacus',s.source_entity_id,s.raw_data->>'url',
  jsonb_build_object('raw',jsonb_build_object('url',s.raw_data->>'url','source','spartacus'),
@@ -356,7 +358,7 @@ select md5('venue-source-'||n)::uuid,md5('venue-'||n)::uuid,'spartacus',s.source
  'contacts',jsonb_build_object('website','https://venue.example/'),
  'location',(s.normalized_data->'location')||'{"city":"Brugge","country":"BE","address":"Keep canonical address"}')),
  repeat('a',64)
-from generate_series(1,42)n join ingestion_staging s on s.id=md5('venue-stage-'||n)::uuid;
+from generate_series(1,43)n join ingestion_staging s on s.id=md5('venue-stage-'||n)::uuid;
 update ingestion_staging set reviewed_by=md5('human')::uuid where id=md5('venue-stage-3')::uuid;
 update ingestion_staging set reviewed_at=now() where id=md5('venue-stage-4')::uuid;
 update ingestion_staging set review_notes='Retain for review' where id=md5('venue-stage-5')::uuid;
@@ -378,6 +380,7 @@ update ingestion_staging set normalized_data=normalized_data||'{"description":"N
 update ingestion_staging set raw_data=raw_data||'{"description":"New substantive content"}' where id=md5('venue-stage-21')::uuid;
 update ingestion_staging set normalized_data=jsonb_set(normalized_data,'{location,address}','"New address"') where id=md5('venue-stage-22')::uuid;
 update ingestion_staging set normalized_data=jsonb_set(normalized_data,'{metadata,manual_hold}','true') where id=md5('venue-stage-23')::uuid;
+update venue_sources set payload=jsonb_set(payload,'{normalized,metadata,manual_hold}','true') where id=md5('venue-source-23')::uuid;
 update ingestion_staging set source_entity_id='1025' where id=md5('venue-stage-24')::uuid;
 update ingestion_staging set source_type='user-submission' where id=md5('venue-stage-25')::uuid;
 update ingestion_staging set entity_type='event' where id=md5('venue-stage-26')::uuid;
@@ -399,6 +402,8 @@ update ingestion_staging set normalized_data=jsonb_set(normalized_data,'{sourceI
 update ingestion_staging set normalized_data=jsonb_set(normalized_data,'{location,city}','"Other city"') where id=md5('venue-stage-40')::uuid;
 update ingestion_staging set normalized_data=jsonb_set(normalized_data,'{tags}','["new-claim"]') where id=md5('venue-stage-41')::uuid;
 update ingestion_staging set raw_data=jsonb_set(raw_data,'{url}','"https://evil.example/"') where id=md5('venue-stage-42')::uuid;
+update ingestion_staging set pipeline_run_id=md5('live-run')::uuid where id=md5('venue-stage-43')::uuid;
+insert into api_private.ingestion_domain_queue values(md5('venue-stage-2')::uuid,now()-interval '1 minute');
 create table venue_before as select id,to_jsonb(v) value from venues v;
 create table venue_source_before as select id,to_jsonb(v) value from venue_sources v;
 create table venue_stage_before as select id,to_jsonb(s) value from ingestion_staging s where source_name='spartacus';
@@ -451,4 +456,4 @@ with tempfile.TemporaryDirectory(prefix='qg-news-source-dedup-')as tmp:
   result=subprocess.run([str(PG/'psql'),'-h',tmp,'-p','55499','-d','postgres','-v','ON_ERROR_STOP=1'],input=schema+policy+paths[0].read_text()+checks+repeat_migration.read_text()+repeat_checks+podcast_migration.read_text()+podcast_checks+technical_migration.read_text()+technical_checks+original_capture_migration.read_text()+original_capture_checks+covered_migration.read_text()+covered_checks+venue_migration.read_text()+venue_checks,text=True,capture_output=True)
   if result.returncode:raise RuntimeError(result.stderr)
  finally:subprocess.run([str(PG/'pg_ctl'),'-D',str(data),'-m','fast','-w','stop'],check=True,stdout=subprocess.DEVNULL)
-print('PASS: source/editorial protections, 42 covered venue cases, scheduled cleanup/bounds/pause/leases, audit and unchanged catalogue/captures')
+print('PASS: source/editorial protections, 43 covered venue cases, scheduled cleanup/bounds/pause/leases/live DAGs, audit and unchanged catalogue/captures')

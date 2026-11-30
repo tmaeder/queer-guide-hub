@@ -49,6 +49,7 @@ and (vs.payload#>'{normalized,metadata}') @> (s.raw_data-array['lat','lng','name
 and vs.payload#>'{normalized,location,lat}'=s.normalized_data#>'{location,lat}'
 and vs.payload#>'{normalized,location,lng}'=s.normalized_data#>'{location,lng}'
 and v.duplicate_of_id is null and v.closed_at is null
+and not api_private.ingestion_run_is_live(s.pipeline_run_id)
 and not exists(select 1 from public.venue_sources peer where peer.source_slug=vs.source_slug and peer.source_entity_id=vs.source_entity_id and peer.id<>vs.id)
 and not exists(select 1 from public.content_revisions h where h.source_table='ingestion_staging' and h.source_id=s.id and h.actor_kind='human')
 and not exists(select 1 from api_private.ingestion_domain_queue q where q.staging_id=s.id and q.lease_expires_at>now())
