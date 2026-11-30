@@ -51,6 +51,8 @@ jobs:
         run: node --test scripts/ci/snapshot-fixtures.test.mjs scripts/ci/seed-territory-verifier-migration.test.mjs scripts/ci/seed-milestone-laws-migration.test.mjs scripts/ci/seed-feedback-board.test.mjs
       - name: Source staging time, country and booking contracts
         run: node --test scripts/data-quality/import-patroc.test.mjs scripts/data-quality/import-swiss-events.test.mjs
+      - name: Logo source recovery and event description integrity
+        run: node --import tsx --test scripts/data-quality/logo-quality.test.mjs scripts/data-quality/logo-source-worker.test.mjs scripts/data-quality/event-description-repair.test.mjs
       - name: Review resolution source, ownership and composition fixtures
         run: |
           set -euo pipefail
@@ -62,6 +64,7 @@ jobs:
             run_source_venue_recovery.py \
             run_source_event_formats.py \
             run_exact_news_source_duplicates.py \
+            run_review_source_repairs.py \
             run_review_city_context.py \
             run_event_calendar_recovery.py \
             run_publisher_venue_websites.py \
