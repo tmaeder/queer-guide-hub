@@ -1,4 +1,4 @@
-import { getCorsHeaders, corsResponse, errorResponse } from "../_shared/supabase-client.ts";
+import { getCorsHeaders, corsResponse, errorResponse, boundedInt } from "../_shared/supabase-client.ts";
 
 /**
  * Activity Search via GetYourGuide Partner API
@@ -39,6 +39,10 @@ Deno.serve(async (req) => {
       latitude = body.latitude;
       longitude = body.longitude;
     }
+    // Anonymous proxy to a partner API: bound what a caller can make us fetch.
+    limit = boundedInt(limit, 12, 50);
+    city = String(city ?? '').slice(0, 120);
+    category = category == null ? undefined : String(category).slice(0, 60);
 
     if (!city && !latitude) {
       return errorResponse('City name or coordinates required', 400, req);
@@ -145,7 +149,7 @@ function buildFallbackResults(
   currency: string,
 ): unknown[] {
   // Return a single "search" card that links to GYG search
-  const searchUrl = `https://www.getyourguide.com/s/?q=${encodeURIComponent(city)}${category ? `&category=${category}` : ''}&partner_id=${PARTNER_ID}`;
+  const searchUrl = `https://www.getyourguide.com/s/?q=${encodeURIComponent(city)}${category ? `&category=${encodeURIComponent(category)}` : ''}&partner_id=${PARTNER_ID}`;
 
   return [{
     activityId: `search-${city}`,

@@ -68,7 +68,8 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { query, isReverseGeocode = false } = await req.json();
+    const { query: rawQuery, isReverseGeocode = false } = await req.json();
+    const query = rawQuery == null ? rawQuery : String(rawQuery).slice(0, 200);
 
     if (!query) {
       return new Response(

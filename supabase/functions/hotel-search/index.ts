@@ -1,4 +1,4 @@
-import { getCorsHeaders, corsResponse, errorResponse, getServiceClient } from "../_shared/supabase-client.ts";
+import { getCorsHeaders, corsResponse, errorResponse, getServiceClient, boundedInt } from "../_shared/supabase-client.ts";
 
 /**
  * Hotel Search Edge Function
@@ -40,6 +40,10 @@ Deno.serve(async (req) => {
       currency = body.currency || 'eur';
       limit = body.limit || 12;
     }
+    // Anonymous proxy to a partner API: bound what a caller can make us fetch.
+    limit = boundedInt(limit, 12, 50);
+    guests = boundedInt(guests, 2, 20);
+    city = String(city ?? '').slice(0, 120);
 
     if (!city) {
       return errorResponse('City name is required', 400, req);

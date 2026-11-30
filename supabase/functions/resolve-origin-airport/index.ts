@@ -16,7 +16,11 @@ Deno.serve(async (req) => {
       longitude = body.longitude;
     }
 
-    if (latitude == null || longitude == null || isNaN(latitude) || isNaN(longitude)) {
+    // Missing must stay missing: Number(null) and Number('') are 0, i.e. a real coordinate.
+    const num = (v: unknown) => (v == null || v === '' ? NaN : Number(v));
+    latitude = num(latitude);
+    longitude = num(longitude);
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) {
       return errorResponse('latitude and longitude are required', 400, req);
     }
 
