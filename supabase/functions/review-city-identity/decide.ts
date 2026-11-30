@@ -2,10 +2,15 @@
 // class beside a settlement class is the conflict itself, not evidence against it.
 const SUBDIVISION_LABEL = /\b(district|area of|neighbou?rhood|quarter|borough|ward|suburb|section|barrio|bairro|colonia)\b/i
 
+const FORMER_LABEL = /^(former|historical|defunct|dissolved)\b/i
+
 export function decideIdentity(e: { classVerdict: string; labels: string[]; coordinatesVerified: boolean; countryMatch: boolean; nameMatch: boolean; auditStatus: string }): 'settlement' | 'refused' | 'undetermined' {
   if (e.classVerdict === 'undetermined') return 'undetermined'
   const subdivisionConflict = e.auditStatus === 'review' && e.labels.some((l) => SUBDIVISION_LABEL.test(l))
-  return e.classVerdict === 'settlement' && e.coordinatesVerified && e.countryMatch && e.nameMatch && !subdivisionConflict ? 'settlement' : 'refused'
+  // "former municipality" passes the shared guard on the word municipality; a dissolved
+  // unit is not a current city (Sainte-Luce-sur-Mer, 2026-11-30).
+  const dissolved = e.labels.some((l) => FORMER_LABEL.test(l))
+  return e.classVerdict === 'settlement' && e.coordinatesVerified && e.countryMatch && e.nameMatch && !subdivisionConflict && !dissolved ? 'settlement' : 'refused'
 }
 
 // Stored names often carry a qualifier Wikidata labels do not: "Ciudad Guayana (Puerto

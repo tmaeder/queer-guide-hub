@@ -21,3 +21,8 @@ Deno.test('name variants strip a trailing qualifier', () => {
   assertEquals(nameVariants('Whittier, Kalifornien, USA'), ['Whittier, Kalifornien, USA', 'Whittier'])
   assertEquals(nameVariants('Bad Birnbach'), ['Bad Birnbach'])
 })
+
+Deno.test('a former or historical unit never settles', () => {
+  assertEquals(decideIdentity({ ...base, labels: ['administrative sector', 'former municipality'] }), 'refused')
+  assertEquals(decideIdentity({ ...base, labels: ['historical county'] }), 'refused')
+})
