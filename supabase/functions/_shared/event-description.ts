@@ -114,7 +114,7 @@ export function cleanEventDescription(raw: string): string {
 // Conservative signals route editorial work, never delete foreign-language copy.
 const FOREIGN =
   /\b(?:herzlich|willkommen|öffnungszeiten|zugänglichkeit|veranstaltung|gemeinsam|bibliothek|entr(?:ée|adas)|bienvenid[oa]s|bienvenue|retrouvez|rejoignez|notre|avec|pour|della|delle|degli|benvenut[io]|questa|nosso|nossa|você|vocês)\b/giu;
-export function eventDescriptionIssues(text: string, title = ''): string[] {
+export function eventDescriptionIssues(text: string, title = '', contentLanguage?: string | null): string[] {
   const issues: string[] = [];
   if (
     /english (?:below|version)|(?:deutsch|german|français|español)\s*(?:below|version)|-{2,}\s*en\s*-{2,}/i.test(
@@ -142,6 +142,8 @@ export function eventDescriptionIssues(text: string, title = ''): string[] {
   const foreignScore = tokens.filter((t) => foreignWords.has(t)).length;
   const englishScore = tokens.filter((t) => englishWords.has(t)).length;
   if (foreignScore >= 4 && foreignScore > englishScore && !issues.includes('needs_english'))
+    issues.push('needs_english');
+  if (contentLanguage !== undefined && contentLanguage !== 'en' && !issues.includes('needs_english'))
     issues.push('needs_english');
   if (text.length > 1600) issues.push('verbose_description');
   if (/^(?:travel tips|pro tip|where to stay|getting there)\s*:/im.test(text))
