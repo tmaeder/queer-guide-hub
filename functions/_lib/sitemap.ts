@@ -23,6 +23,8 @@ export type Env = {
    *  /build-id.txt — see getBuildKey() in _middleware.ts. Do not add a new
    *  reader of this without first proving it is populated. */
   CF_PAGES_COMMIT_SHA?: string;
+  /** The spots URL switch, off unless '1'. See functions/_lib/spots.ts. */
+  SPOTS_CANONICAL?: string;
 };
 
 export type SitemapEntry = {

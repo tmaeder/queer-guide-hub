@@ -1,5 +1,6 @@
 import type { EntityMeta } from '@/components/entity/entityDescriptor';
 import { socialSameAs } from '@/lib/social/registry';
+import { spotPath } from '@/lib/spotsUrl';
 import type { Organization } from '@/hooks/useOrganization';
 
 /**
@@ -12,7 +13,7 @@ export function buildOrgMeta(org: Organization): EntityMeta {
   return {
     title: `${org.name} — Queer Guide`,
     description: org.editorial_hook || org.description || `${org.name} on Queer Guide.`,
-    canonicalPath: `/organizations/${org.slug}`,
+    canonicalPath: spotPath('organization', org.slug),
     ogImage: org.cover_image_url || org.logo_url || org.images?.[0] || undefined,
     jsonLd: {
       '@context': 'https://schema.org',

@@ -1,5 +1,6 @@
 import type { VenueWithRelations } from './VenueDetail.parts';
 import { buildProfileUrl, normalizeHandle, socialSameAs } from '@/lib/social/registry';
+import { spotPath } from '@/lib/spotsUrl';
 
 const MAX_DESC = 155;
 const PLACE_CATEGORIES = new Set(['park', 'beach', 'monument', 'landmark', 'museum']);
@@ -23,7 +24,7 @@ export function buildVenueMeta(venue: VenueWithRelations): VenueMeta {
   }.`;
   const description = truncate(venue.description?.trim() || fallbackDesc, MAX_DESC);
   const ogImage = venue.images?.[0] ?? '/images/og-image.png';
-  const canonicalPath = `/venues/${venue.slug ?? venue.id}`;
+  const canonicalPath = spotPath('place', venue.slug ?? venue.id);
 
   return {
     title: cityName ? `${venue.name} — ${cityName}` : venue.name,
