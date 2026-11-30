@@ -3026,6 +3026,9 @@ label a:hover {
     flex-shrink: 0;
     min-width: 5.5rem;
     color: hsl(var(--muted-foreground));
+    /* Labels stay in the UI face even on a font-mono column. */
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
   }
   .admin-table-cards td[data-primary]::before {
     content: none;

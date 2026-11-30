@@ -106,7 +106,7 @@ Deno.serve(async req => {
           if (!integrityOnly) {
             const sources = await recoverSources(context)
             evidence = sources.evidence; errors = sources.errors; attempted = sources.attempted
-            const sourceBlocker = ['missing_source', 'missing_source_url', 'source_unavailable', 'conflicting_identity', 'insufficient_confidence'].includes(job.outcome?.reason ?? '')
+            const sourceBlocker = !evidence.some(page => page.kind === 'captured_publisher') && ['missing_source', 'missing_source_url', 'source_unavailable', 'conflicting_identity', 'insufficient_confidence'].includes(job.outcome?.reason ?? '')
             const city = (!evidence.length || sourceBlocker) && cityDiscovery.attempted < 2
               ? cityDiscoveryInput(context) : null
             if (city) {
