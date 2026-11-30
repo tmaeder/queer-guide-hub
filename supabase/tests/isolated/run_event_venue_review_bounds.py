@@ -11,17 +11,32 @@ ROOT = Path(__file__).resolve().parents[3]
 PG = Path(os.environ.get('PG_BIN', '/opt/homebrew/opt/postgresql@17/bin'))
 MIGRATION = next((ROOT / 'supabase/migrations').glob('*_automation_backlog_blockers.sql'))
 schema = r"""
-create schema api_private;
+create schema api_private;create schema cron;
 create table admin_automations(id uuid default gen_random_uuid(),slug text primary key,action jsonb default '{}',enabled boolean default false,last_run_at timestamptz,last_run_status text,
- lifecycle_state text default 'auto_paused',consecutive_failures int default 3,consecutive_partials int default 0,updated_at timestamptz);
+ lifecycle_state text default 'auto_paused',consecutive_failures int default 3,consecutive_partials int default 0,updated_at timestamptz,schedule text default '0 * * * *');
 insert into admin_automations(slug,action) values('event_venue_link','{"type":"cron","command":"preserve original job"}');
 insert into admin_automations(slug,action) select slug,jsonb_build_object('type','cron','command','body {"batch_size":'||n||'}')
  from(values('event_image_backfill',12),('event_image_quality',25),('marketplace_link_checker',75),('marketplace_description_enhance',50))v(slug,n);
+create table cron.job(jobid bigserial primary key,jobname text unique,schedule text,command text,active boolean default true);
+create function cron.schedule(p_name text,p_schedule text,p_command text) returns bigint language sql as $$
+ insert into cron.job(jobname,schedule,command) values(p_name,p_schedule,p_command)
+ on conflict(jobname) do update set schedule=excluded.schedule,command=excluded.command returning jobid$$;
+create function admin_automation_effective_command(text,p_command text) returns text language sql as $$select p_command$$;
+insert into admin_automations(slug,enabled,lifecycle_state,action)values('news_fill_rss',true,'active','{"type":"cron","jobname":"news-fill-rss","command":"/source-rss-news {\"max_feeds_per_run\":15,\"maxArticles\":100}"}');
+insert into cron.job(jobname,command)values('news_fill_rss','/source-rss-news');
 create table event_quality_issues(id uuid primary key,event_id uuid,detected_at timestamptz,status text default 'open',issue_code text default 'NAMED_VENUE_UNLINKED',
  evidence jsonb default '{}',reviewed_by uuid,reviewed_at timestamptz,resolved_at timestamptz,resolution text);
 create table event_quality_current(event_id uuid primary key,open_issue_codes text[]);
 create table detector_calls(event_id uuid);
 create table current_findings(event_id uuid primary key);
+create table events(id uuid primary key,is_public boolean default true,duplicate_of_id uuid,start_date timestamptz default now()+interval '1 day',venue_id uuid,venue_name text default 'Source venue',field_provenance jsonb default '{}',data_source text default 'publisher',external_id text default '',address text);
+create table review_queue(id uuid default gen_random_uuid(),entity_type text,entity_id uuid,review_type text,status text,details jsonb default '{}',resolved_by uuid,resolved_at timestamptz);
+create unique index review_pending on review_queue(entity_type,entity_id,review_type) where status='pending';
+create table source_calls(event_id uuid);
+create function api_private.event_source_lists_multiple_venues(p uuid,p_source text,text,text,text) returns boolean language plpgsql as $$begin insert into source_calls values(p);return p_source='exempt';end$$;
+create function api_private.event_has_verified_nonfixed_location(uuid,jsonb) returns boolean language sql as $$select false$$;
+create function api_private.event_source_confirms_park_location(uuid,text,text,text,text) returns boolean language sql as $$select false$$;
+create function api_private.event_source_confirms_ticketmaster_location(uuid,text,text,text,text) returns boolean language sql as $$select false$$;
 create table admin_automation_runs(id bigserial primary key,automation_id uuid,automation_slug text,started_at timestamptz,finished_at timestamptz,status text,items_examined int,items_changed int,summary jsonb,error text);
 create function reconcile_agendaq_event_venues(int,boolean) returns jsonb language sql as $$select '{}'::jsonb$$;
 create function api_private.reconcile_source_referenced_event_venues(int,boolean) returns jsonb language sql as $$select '{}'::jsonb$$;
@@ -61,7 +76,11 @@ with tempfile.TemporaryDirectory(prefix='qg-venue-review-') as tmp:
     try:
         sql(schema)
         sql('begin;\n' + MIGRATION.read_text() + '\ncommit;')
-        assert value("select jsonb_agg((regexp_match(action->>'command','batch_size\":([0-9]+)'))[1]::int order by slug) from admin_automations where enabled") == [4, 5, 3, 10]
+        assert value("select jsonb_agg((regexp_match(action->>'command','batch_size\":([0-9]+)'))[1]::int order by slug) from admin_automations where enabled and slug<>'news_fill_rss'") == [4, 5, 3, 10]
+        assert sql('select count(*) from cron.job') == '5'
+        assert sql("select action->>'jobname' from admin_automations where slug='news_fill_rss'") == 'news_fill_rss'
+        assert sql("select command like '%\"max_feeds_per_run\":3%' and command like '%\"maxArticles\":20%' from cron.job where jobname='news_fill_rss'") == 't'
+        assert sql("select count(*) from cron.job where jobname='news-fill-rss'") == '0'
         assert sql("select enabled from admin_automations where slug='event_venue_link'") == 'f'
         result = value('select reconcile_event_venue_quality_reviews(1,true)')
         assert result == {'dry_run': True, 'examined': 1, 'resolved_venue_findings': 0}, result
@@ -90,6 +109,18 @@ with tempfile.TemporaryDirectory(prefix='qg-venue-review-') as tmp:
         sql('begin;\n' + MIGRATION.read_text() + '\ncommit;')
         assert sql("select enabled from admin_automations where slug='marketplace_link_checker'") == 'f'
         assert sql("select action->>'command' from admin_automations where slug='event_venue_link'") == 'preserve original job'
-        print('PASS: bounded detector calls, late-item recovery, wraparound, dry-run/zero limits, manual holds, invalid cursor, real runner budget/metrics and manual pause preservation')
+        sql("insert into events(id,data_source) select md5('venue:'||n)::uuid,case when n<=5 then 'exempt' else 'publisher' end from generate_series(1,60)n")
+        sql("insert into events(id,venue_id)values(md5('held')::uuid,md5('venue')::uuid),(md5('linked')::uuid,md5('venue')::uuid)")
+        sql("insert into review_queue(entity_type,entity_id,review_type,status,details) values('event',md5('held')::uuid,'venue_link_candidate','pending','{\"manual_hold\":true}'),('event',md5('linked')::uuid,'venue_link_candidate','pending','{}')")
+        for _ in range(3):
+            result = value('select reconcile_event_venue_link_reviews()')
+            assert result['examined'] <= 25
+        assert result['converged'] and result['unaccounted'] == 0, result
+        assert sql('select count(*) from source_calls') == '60'
+        assert sql("select count(*) from review_queue where status='pending' and details->>'source'='venue_quality_v2'") == '55'
+        assert sql("select status from review_queue where entity_id=md5('held')::uuid") == 'pending'
+        assert sql("select status from review_queue where entity_id=md5('linked')::uuid") == 'resolved'
+        assert value('select reconcile_event_venue_link_reviews()')['examined'] == 5
+        print('PASS: bounded detector calls, late-item recovery, wraparound, dry-run/zero limits, manual holds/pauses, actual runner metrics, bounded review creation/source exemptions and exact cron registration without RSS alias duplication')
     finally:
         subprocess.run([str(PG / 'pg_ctl'), '-D', tmp + '/data', '-m', 'immediate', '-w', 'stop'], stdout=subprocess.DEVNULL)

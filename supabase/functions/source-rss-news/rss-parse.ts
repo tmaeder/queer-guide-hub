@@ -9,6 +9,18 @@ import { podcastText } from '../_shared/podcast-text.ts'
 import { feedTranscriptLinks, podcastTranscriptLinks } from '../_shared/podcast-transcripts.ts'
 import { trimTrailingSlashes } from '../_shared/trim-trailing-slashes.ts'
 
+export function rssBatchLimits(feeds: unknown, articles: unknown) {
+  const bounded = (value: unknown, fallback: number, ceiling: number) => {
+    const numeric = Number(value ?? fallback)
+    return Number.isFinite(numeric) ? Math.max(1, Math.min(ceiling, Math.floor(numeric))) : fallback
+  }
+  return { maxFeeds: bounded(feeds, 3, 3), maxArticles: bounded(articles, 20, 20) }
+}
+
+export function rssRemainingItems(maxArticles: number, accumulated: number) {
+  return Math.max(0, Math.min(maxArticles, 60 - accumulated))
+}
+
 // `maxItems` bounds how many items are PARSED, not just how many are returned.
 // The caller only ever keeps `maxArticles` of these, but this function used to
 // build every item in the feed first — and each one runs cleanText, a 4-pass
