@@ -225,7 +225,7 @@ Deno.serve(
               p_id: item.id,
               p_issue: (error as Error).message.slice(0, 200),
             });
-            if (retry.error) throw new Error(retry.error.message);
+            if (retry.error) throw new Error(retry.error.message, { cause: error });
             failed++;
             continue;
           }

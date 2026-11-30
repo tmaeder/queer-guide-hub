@@ -153,7 +153,7 @@ export function eventDescriptionIssues(text: string, title = ''): string[] {
 
 export function hasEventEditionConflict(text: string, title: string): boolean {
   const years = new Set<string>();
-  for (const match of title.matchAll(/\b(20\d{2})(?:[–—\/-](20\d{2}|\d{2}))?\b/g)) {
+  for (const match of title.matchAll(/\b(20\d{2})(?:[–—/-](20\d{2}|\d{2}))?\b/g)) {
     years.add(match[1]);
     if (match[2]) years.add(match[2].length === 2 ? match[1].slice(0, 2) + match[2] : match[2]);
   }
