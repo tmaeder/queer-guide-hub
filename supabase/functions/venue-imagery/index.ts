@@ -29,6 +29,7 @@ import {
   requireInternalOrAdmin,
 } from '../_shared/supabase-client.ts'
 import { WP_UA } from '../_shared/image-search.ts'
+import { decodeEntities } from '../_shared/html-entities.ts'
 import { canonicaliseUrl, sha256Hex } from '../_shared/image-assets.ts'
 import { logoMirrorConfigured, mirrorImageToR2 } from '../_shared/logo-mirror.ts'
 import { imageSize } from '../_shared/site-icon.ts'
@@ -129,16 +130,12 @@ async function commonsPool(v: Venue): Promise<VenueImageCandidate[]> {
 
 function metaContent(html: string, property: string): string | null {
   const re = new RegExp(
-    `<meta[^>]+(?:property|name)=["']${property.replace(/[.:]/g, '\\$&')}["'][^>]*>`,
+    `<meta[^>]+(?:property|name)=["']${property.replace(/[.*+?^${}()|[\]\\:]/g, '\\$&')}["'][^>]*>`,
     'i',
   )
   const tag = html.match(re)?.[0]
   if (!tag) return null
   return tag.match(/content=["']([^"']+)["']/i)?.[1]?.trim() ?? null
-}
-
-function decodeEntities(s: string): string {
-  return s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'")
 }
 
 /** The og:image the venue's own homepage declares, as one candidate. */
