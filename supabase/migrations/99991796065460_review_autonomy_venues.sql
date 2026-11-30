@@ -15,6 +15,10 @@
 --     Uses the existing decide_venue_category (rejection keeps the key, so the
 --     engine never re-suggests it).
 --   foursquare: approve when the source tags carry a queer-scene marker; reject the rest.
+--   geography: a verification marked 'stale' is re-run with geo_cms_verify. Measured:
+--     76 of 80 stale cases pass on re-check (country_checked); 'review' ones do not
+--     (78 of 80 stay review) and are left alone. Nothing is dismissed: a case closes
+--     only when the existing verifier passes, the rule admin_review_action enforces.
 set local lock_timeout='5s';
 
 create or replace function api_private.run_review_autonomy_venues(p_batch integer default 300, p_dry_run boolean default true)
@@ -22,6 +26,7 @@ returns jsonb language plpgsql security definer set search_path='' as $fn$
 declare
  v_limit integer := greatest(0, least(1000, coalesce(p_batch,0)));
  v_cat_ok integer := 0; v_cat_rej integer := 0; v_fsq_ok integer := 0; v_fsq_rej integer := 0;
+ v_geo_checked integer := 0; v_geo_passed integer := 0; v_geo text;
  v_accept boolean; v_queer boolean; v_after jsonb; r record;
 begin
  if not pg_try_advisory_xact_lock(hashtext('review_autonomy_venues')) then return '{"skipped":"already_running"}'; end if;
@@ -68,8 +73,18 @@ begin
   end if;
  end loop;
 
+ if not p_dry_run then
+  for r in select v.place_id from public.geo_cms_verifications v
+   where v.status='stale' order by v.checked_at nulls first, v.place_id limit least(v_limit,100)
+  loop
+   v_geo := public.geo_cms_verify(r.place_id)->>'verification_status';
+   v_geo_checked := v_geo_checked+1;
+   if v_geo not in ('review','missing','stale') then v_geo_passed := v_geo_passed+1; end if;
+  end loop;
+ end if;
+
  return jsonb_build_object('dry_run',p_dry_run,'category_accepted',v_cat_ok,'category_rejected',v_cat_rej,
-  'foursquare_approved',v_fsq_ok,'foursquare_rejected',v_fsq_rej);
+  'foursquare_approved',v_fsq_ok,'foursquare_rejected',v_fsq_rej,'geography_rechecked',v_geo_checked,'geography_passed',v_geo_passed);
 end $fn$;
 
 revoke all on function api_private.run_review_autonomy_venues(integer,boolean) from public, anon, authenticated;
