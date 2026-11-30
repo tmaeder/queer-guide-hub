@@ -2032,9 +2032,7 @@ async function tagDetail(env: Env, slug: string, pathname: string): Promise<Deta
       status: stringField(r, 'instrument_status'),
       year: numField(r, 'adopted_year'),
     }))
-    .filter((c): c is typeof c & { title: string; url: string } =>
-      Boolean(c.title && c.url),
-    );
+    .filter((c): c is typeof c & { title: string; url: string } => Boolean(c.title && c.url));
   // ALLOWLISTS, not "everything that is not clinical". The legal set was a denylist
   // (`!== 'clinical_guideline'`), so adding a third publishable type put it under the
   // "Source of law" heading below with no code change at all — which for the
