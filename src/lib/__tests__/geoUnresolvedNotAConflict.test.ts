@@ -1,0 +1,46 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+const sql = readFileSync(
+  join(
+    process.cwd(),
+    'supabase/migrations/99991796072315_geo_unresolved_classification_not_a_conflict.sql',
+  ),
+  'utf8',
+)
+  .replace(/^\s*--.*$/gm, '')
+  .toLowerCase();
+const issue = sql.slice(
+  sql.indexOf('create or replace function public.geo_cms_classification_issue'),
+  sql.indexOf('create or replace function api_private.run_geo_reverify_review_backlog'),
+);
+const runner = sql.slice(
+  sql.indexOf('create or replace function api_private.run_geo_reverify_review_backlog'),
+  sql.indexOf('do $verify$'),
+);
+
+describe('99991796072315: unresolved place class is missing evidence, not a conflict', () => {
+  it('keeps non_city and review as conflicts and drops unresolved', () => {
+    expect(issue).toContain("->>'status' in ('non_city','review')");
+    expect(issue).not.toContain("'unresolved'");
+  });
+  it('re-verifies only cities whose country agrees and whose audit is not a conflict', () => {
+    expect(runner).toContain("coalesce(v.checks->>'country_match','') = 'true'");
+    expect(runner).toContain('::numeric <= 50000');
+    expect(runner).toContain("not in ('non_city','review')");
+    expect(runner).toContain("v.status in ('review','stale')");
+  });
+  it('writes nothing to the city itself and never calls the staff-only reconcile', () => {
+    expect(runner).not.toMatch(/update\s+public\.cities/);
+    expect(runner).not.toContain('reconcile_admin_review_cases');
+    expect(runner).toContain('perform api_private.geo_cms_verify(v_id)');
+  });
+  it('is bounded and server-only', () => {
+    expect(runner).toContain('least(coalesce(p_limit, 120), 500)');
+    expect(sql).toMatch(
+      /revoke all on function api_private\.run_geo_reverify_review_backlog\(integer\) from public, anon, authenticated/,
+    );
+    expect(sql).toContain("statement_timeout=''110s''");
+  });
+});
