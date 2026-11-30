@@ -1,5 +1,6 @@
 import type { KeyboardEvent, MouseEvent, ReactNode } from 'react';
 import { cn } from '@/lib/utils';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { AdminEmpty } from './AdminEmpty';
 import { AdminTableRowSkeleton } from './AdminLoading';
 
@@ -110,6 +111,12 @@ export interface AdminSimpleTableProps<Row> {
    * eleven is not.
    */
   stickyHeader?: boolean;
+  /**
+   * Phones: render rows as stacked cards (`.admin-table-cards` in index.css) —
+   * first column as the title, the rest labelled from their header. Opt-in so
+   * tables inside narrow panels keep their layout.
+   */
+  stackOnMobile?: boolean;
   /** Wrapper classes. The default supplies the container chrome. */
   className?: string;
 }
@@ -130,8 +137,11 @@ export function AdminSimpleTable<Row>({
   onRowClick,
   emptyContent,
   stickyHeader = false,
+  stackOnMobile = false,
   className,
 }: AdminSimpleTableProps<Row>) {
+  const isMobile = useIsMobile();
+  const stacked = stackOnMobile && isMobile;
   return (
     // overflow-x-auto, not overflow-hidden: a dense table must be able to scroll
     // inside its own container rather than push the page sideways, which
@@ -145,7 +155,10 @@ export function AdminSimpleTable<Row>({
         className,
       )}
     >
-      <table className="w-full text-13" style={{ borderCollapse: 'collapse' }}>
+      <table
+        className={cn('w-full text-13', stacked && 'admin-table-cards')}
+        style={{ borderCollapse: 'collapse' }}
+      >
         <caption className={captionVisible ? 'p-4 text-left text-13' : 'sr-only'}>
           {caption}
         </caption>
@@ -220,9 +233,15 @@ export function AdminSimpleTable<Row>({
                     }
                   : {})}
               >
-                {columns.map((col) => (
+                {columns.map((col, colIndex) => (
                   <td
                     key={col.key}
+                    data-primary={(stacked && colIndex === 0) || undefined}
+                    data-label={
+                      stacked && colIndex > 0 && typeof col.header === 'string'
+                        ? col.header
+                        : undefined
+                    }
                     className={cn(
                       'px-4 py-4 tabular-nums',
                       ALIGN[col.align ?? 'left'],

@@ -335,6 +335,7 @@ export default function AdminAutomation() {
         <h2 className="text-title font-semibold mb-2">Registered automations</h2>
         <AdminSimpleTable
           caption="Automation registry"
+          stackOnMobile
           rows={automationsQ.data ?? []}
           rowKey={(a) => a.id}
           isLoading={automationsQ.isLoading}
