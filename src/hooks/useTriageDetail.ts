@@ -37,9 +37,16 @@ export function useStagingData(item: TriageItem) {
     queryKey: ['staging-detail', item.id],
     queryFn: async () => {
       if (item.queue_type !== 'staging') return null;
+      // `ai_validation_result` / `ai_validation_status` added 2026-10-04. The
+      // panel could not say WHY a row was queued: the validator's warning codes
+      // are the only record of that, `triage_src_staging` does not project them
+      // and `get_unified_triage_queue`'s fixed 15-key projection has no slot for
+      // them, so this select was the only place they could come from. A grep for
+      // `ai_validation_result` across src/ previously matched zero triage
+      // components.
       const { data, error } = await untypedFrom('ingestion_staging')
         .select(
-          'raw_data, normalized_data, enriched_data, dedup_match_id, dedup_match_table, dedup_match_score, ai_confidence_score, source_type, target_table',
+          'raw_data, normalized_data, enriched_data, dedup_match_id, dedup_match_table, dedup_match_score, ai_confidence_score, source_type, target_table, ai_validation_result, ai_validation_status',
         )
         .eq('id', item.id)
         .maybeSingle();

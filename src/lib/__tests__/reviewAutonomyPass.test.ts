@@ -74,3 +74,24 @@ describe('review autonomy pass', () => {
     );
   });
 });
+
+describe('review autonomy news-quality arm', () => {
+  const news = readFileSync(join(DIR, '99991796065075_review_autonomy_news_quality.sql'), 'utf8')
+    .split('\n')
+    .filter((l) => !l.trimStart().startsWith('--'))
+    .join('\n');
+
+  it('skips articles a human already edited and leaves heavy cuts to a human', () => {
+    expect(news).toContain('f.actor_id is not null');
+    expect(news).toMatch(/length\(coalesce\(v_content,''\)\) < 0\.85\*length/);
+  });
+
+  it('rejects on the gate reasons, never on hygiene alone', () => {
+    expect(news).toContain(
+      "array_remove(coalesce(r.auto_publish_blocked_reasons,'{}'::text[]), 'text_hygiene')",
+    );
+    expect(news).toContain(
+      "array['low_relevance','satire','advertorial','low_quality','empty_extraction']",
+    );
+  });
+});
