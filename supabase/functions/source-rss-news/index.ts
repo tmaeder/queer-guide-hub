@@ -9,7 +9,7 @@ import type { SourceAdapter, RawItem, NormalizedItem, AdapterConfig } from '../_
 import { writeToStaging } from '../_shared/source-adapter.ts'
 import { withErrorReporting } from '../_shared/report-api-error.ts'
 import { assertPublicHttpUrl } from '../_shared/ssrf-guard.ts'
-import { parseRssItems, extractChannelMeta, cleanText, excerptOf, stripLoneSurrogates } from './rss-parse.ts'
+import { parseRssItems, extractChannelMeta, cleanText, excerptOf, stripLoneSurrogates, rssBatchLimits, rssRemainingItems } from './rss-parse.ts'
 import { decodeBytes } from '../_shared/decode-charset.ts'
 import { publicSourceProxyAllowed, fetchPublicSourceThroughProxy } from '../_shared/public-source-proxy.ts'
 import {
@@ -37,11 +37,9 @@ interface NewsSource {
 
 const LGBTQ_KEYWORDS = ['lgbtq', 'lgbt', 'gay', 'lesbian', 'trans', 'transgender', 'bisexual', 'queer', 'pride', 'nonbinary', 'rainbow', 'drag', 'same-sex']
 
-// Feeds per invocation. 30 was the previous ceiling and per-invocation work
-// still tripped the edge CPU limit (HTTP 546 — top news-DAG failure cause,
-// ×102/14d); the wall-clock/byte/item budgets below bound the tail but the
-// feed count is the primary work knob, so halve the default. Configurable via
-// body.max_feeds_per_run (DAG node config), clamped to the known-safe ceiling.
+// Legacy requests for fifteen feeds and one hundred articles still exhausted
+// edge resources. Clamp feed/article work before parsing and staging, including
+// requests from older cron and DAG configurations.
 // Capped runs lose nothing: last_fetched_at is stamped at claim time and
 // news_sources_eligible orders by it ASC, so the next run picks up the feeds
 // this one didn't touch.
@@ -54,16 +52,13 @@ const LGBTQ_KEYWORDS = ['lgbtq', 'lgbt', 'gay', 'lesbian', 'trans', 'transgender
 // Staleness is the primary key now and reliability scales the re-fetch interval
 // instead, so the sentence above holds as written. Sentinel:
 // news_source_starvation_stats(), checked by scripts/check-pipeline-health.mjs.
-const MAX_FEEDS_HARD_CAP = 30
-const DEFAULT_MAX_FEEDS_PER_RUN = 15
-
 const rssNewsAdapter: SourceAdapter = {
   name: 'rss-news',
   entityType: 'news_article',
 
   async fetch(config: AdapterConfig): Promise<RawItem[]> {
     const supabase = getServiceClient()
-    const maxArticles = (config.filters?.maxArticles as number) || 100
+    const { maxFeeds, maxArticles } = rssBatchLimits(config.filters?.maxFeedsPerRun, config.filters?.maxArticles)
     const sinceHours = (config.filters?.sinceHours as number) || 24
 
     // Only pull sources eligible to run right now (respects auto_paused,
@@ -74,11 +69,6 @@ const rssNewsAdapter: SourceAdapter = {
     // (2026-07). Cumulative feed-parse cost is the constraint, so keep the
     // per-run set small; last_fetched_at ASC ordering rotates the remainder
     // into the next run so coverage isn't lost.
-    const maxFeedsRaw = Number(config.filters?.maxFeedsPerRun ?? DEFAULT_MAX_FEEDS_PER_RUN)
-    const maxFeeds = Math.min(
-      MAX_FEEDS_HARD_CAP,
-      Math.max(1, Number.isFinite(maxFeedsRaw) ? Math.floor(maxFeedsRaw) : DEFAULT_MAX_FEEDS_PER_RUN),
-    )
     const requestedIds = manualFeedSourceIds(config.filters?.sourceIds)
     const { data: sources, error } = requestedIds
       ? await supabase.from('news_sources').select('*').in('id', requestedIds).eq('is_active', true).eq('auto_paused', false).limit(maxFeeds)
@@ -95,9 +85,9 @@ const rssNewsAdapter: SourceAdapter = {
     // Hard wall-clock budget. Feeds are fetched sequentially and each may take
     // up to 20s (fetchFromRss timeout), so a run of many slow feeds can blow
     // past the 150s edge-function limit → HTTP 546 (WORKER_LIMIT), failing the
-    // whole pipeline. Stop admitting new feeds at 120s; unprocessed sources
+    // whole pipeline. Stop admitting new feeds at 60s; unprocessed sources
     // keep their old last_fetched_at and are prioritised next run (ASC order).
-    const deadlineAt = Date.now() + 120_000
+    const deadlineAt = Date.now() + 60_000
     let skippedForTime = 0
 
     // Cumulative parse budget. Wall-clock alone does NOT bound the worker:
@@ -105,7 +95,7 @@ const rssNewsAdapter: SourceAdapter = {
     // batch of them exhausts the memory/CPU limit well inside 120s. This is the
     // constraint that actually produced HTTP 546 (2026-08-03: the 30 oldest
     // sources drifted into an all-podcast cohort and every hourly run died).
-    const RUN_BYTE_BUDGET = 12 * 1024 * 1024
+    const RUN_BYTE_BUDGET = 4 * 1024 * 1024
     let bytesParsed = 0
     let skippedForBytes = 0
 
@@ -117,8 +107,8 @@ const rssNewsAdapter: SourceAdapter = {
     // AFTER all 30 sources had been fetched successfully in 30s. The cost is
     // downstream of the loop (normalize + writeToStaging over allItems), so it
     // scales with item count. The run that completed the same morning carried
-    // 83 items. 500 sits well inside that gap and bounds the staging payload.
-    const RUN_ITEM_BUDGET = 500
+    // 83 items. A sixty-item cap also bounds downstream normalization/writes.
+    const RUN_ITEM_BUDGET = 60
     let skippedForItems = 0
 
     // Counter-write failures are COUNTED, never swallowed. A per-fetch
@@ -150,7 +140,7 @@ const rssNewsAdapter: SourceAdapter = {
 
     for (const source of sources as NewsSource[]) {
       if (Date.now() > deadlineAt) { skippedForTime++; continue }
-      if (bytesParsed > RUN_BYTE_BUDGET) { skippedForBytes++; continue }
+      if (bytesParsed >= RUN_BYTE_BUDGET) { skippedForBytes++; continue }
       if (allItems.length >= RUN_ITEM_BUDGET) { skippedForItems++; continue }
       try {
         // Claim the source: advance last_fetched_at NOW, not on completion.
@@ -199,13 +189,13 @@ const rssNewsAdapter: SourceAdapter = {
           // Pass maxArticles down so the parser STOPS there. The slice below
           // used to be the only limit, which meant a 652-episode podcast
           // archive was fully parsed and cleaned just to keep 100.
-          const rss = await fetchFromRss(source.url, source.feed_type === 'podcast', maxArticles)
+          const rss = await fetchFromRss(source.url, source.feed_type === 'podcast', rssRemainingItems(maxArticles, allItems.length))
           articles = rss.items
           bytesParsed += rss.bytes
           channelMeta = rss.channelMeta
         }
 
-        for (let i = 0; i < Math.min(articles.length, maxArticles); i++) {
+        for (let i = 0, limit = Math.min(articles.length, rssRemainingItems(maxArticles, allItems.length)); i < limit; i++) {
           const article = articles[i]
           allItems.push({
             sourceId: (article.url as string) || `${source.id}-${Date.now()}-${i}`,
@@ -710,14 +700,10 @@ Deno.serve(withErrorReporting('source-rss-news', async (req) => {
     const body = await req.json().catch(() => ({}))
     const config: AdapterConfig = {
       batchSize: body.batch_size || 100,
-      // 40/source (was 100): with up to 50 feeds, 100 kept ~5000 article bodies
-      // in memory at once, contributing to the intermittent HTTP 546
-      // (WORKER_LIMIT) that killed runs at ~64s. Recent items are what matter
-      // for an hourly feed; older ones are already captured by prior runs.
-      // max_feeds_per_run: per-invocation feed cap (default 15, clamped ≤30) —
-      // see DEFAULT_MAX_FEEDS_PER_RUN above.
+      // Requests are clamped to three feeds, twenty items per feed and sixty
+      // items per invocation before normalization and staging.
       filters: {
-        maxArticles: body.maxArticles || 40,
+        maxArticles: body.maxArticles || 20,
         sinceHours: body.sinceHours || 24,
         maxFeedsPerRun: body.max_feeds_per_run,
         sourceIds: manualFeedSourceIds(body.source_ids),

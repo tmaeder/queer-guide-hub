@@ -105,7 +105,9 @@ with tempfile.TemporaryDirectory(prefix='qg-commit-recovery-') as tmp:
             stages=json.dumps([{'name':str(i)} for i in range(9 if domain=='marketplace' else 6)])
             sql(f"insert into admin_automations(slug)values('{domain}_ingestion_queue');insert into api_private.ingestion_domain_controls(domain,parent_slug,target_table,stages)values('{domain}','{domain}_ingestion_queue','{table}','{stages}');")
         sql("insert into admin_automations(slug,action)values('ingestion_queue_dispatch','{\"max_wake_requests\":2}');")
-        migration=MIGRATION.read_text()
+        ordering_migration=next((ROOT/'supabase/migrations').glob('*_automation_backlog_blockers.sql')).read_text()
+        ordering_patch=re.search(r'DO \$claim_order\$[\s\S]*?\$claim_order\$;',ordering_migration).group()
+        migration=MIGRATION.read_text()+ordering_patch
         sql('begin;'+migration+'commit;')
         names="'commit_event_staging_batch','news_commit_staging_batch','run_ingestion_domain_sql_stage','finish_ingestion_domain_queue','claim_ingestion_domain_queue','dispatch_ingestion_domain_queue'"
         sql(f"revoke all on function news_commit_staging_batch(uuid,uuid,integer)from public;grant execute on function news_commit_staging_batch(uuid,uuid,integer)to service_role;create table acl_before as select oid,proowner,proacl,prosecdef,proconfig from pg_proc where proname in({names});")
@@ -170,5 +172,15 @@ with tempfile.TemporaryDirectory(prefix='qg-commit-recovery-') as tmp:
         sql("update api_private.ingestion_domain_queue set lease_token=null,lease_expires_at=null;update api_private.ingestion_domain_dispatch_state set last_dispatched_at=null;")
         r=value('select dispatch_ingestion_domain_queue();');assert r['requests_dispatched']==3,r
         print('PASS: default two workers, opt-in third worker, one per domain, unclassified two-record clamp, three bounded wakes',flush=True)
+        sql('truncate api_private.ingestion_domain_queue;update api_private.ingestion_domain_controls set claimed_in_hour=0,last_claimed_at=null;')
+        oldest,older,newer=uid(),uid(),uid()
+        for key,created,queued,classification in [(oldest,0,3,'null'),(older,90,2,"'{}'::jsonb"),(newer,120,1,"'{}'::jsonb")]:
+            sql(f"insert into ingestion_staging(id,target_table,disposition,created_at,classification_result)values('{key}','marketplace_listings','pending',now()-interval '{created} days',{classification});insert into api_private.ingestion_domain_queue(staging_id,domain,enqueued_at)values('{key}','marketplace',now()-interval '{queued} hours');")
+        mixed=value("select to_jsonb(c)from claim_ingestion_domain_queue()c;")
+        assert mixed['staging_ids']==[oldest,older],mixed
+        sql(f"update ingestion_staging set classification_result='{{}}'where id='{oldest}';update api_private.ingestion_domain_queue set lease_token=null,lease_expires_at=null;")
+        classified=value("select to_jsonb(c)from claim_ingestion_domain_queue()c;")
+        assert classified['staging_ids']==[oldest,older,newer],classified
+        print('PASS: mixed-cohort FIFO prevents oldest-item starvation while preserving model cap two and classified batch three',flush=True)
     finally:
         subprocess.run([str(PG/'pg_ctl'),'-D',tmp+'/data','-m','immediate','-w','stop'],check=True,stdout=subprocess.DEVNULL)
