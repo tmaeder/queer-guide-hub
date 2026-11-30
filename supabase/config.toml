@@ -790,6 +790,10 @@ verify_jwt = false
 [functions.logo-quality-repair]
 verify_jwt = false
 
+# Existing cron endpoint; recovered handler retains internal-secret/admin checks.
+[functions.event-description-cleanup]
+verify_jwt = false
+
 # Verified admins/internal callers or a short-lived hashed repair session.
 [functions.logo-review-ops]
 verify_jwt = false

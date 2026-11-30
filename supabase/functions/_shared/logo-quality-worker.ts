@@ -11,7 +11,7 @@ interface LogoJob {
 }
 
 export async function processQualityLogoJobs(
-  db: ReturnType<typeof getServiceClient>, table: string, batchSize: number, dryRun = false,
+  db: ReturnType<typeof getServiceClient>, table: string, batchSize: number, dryRun = false, sourceRepair = false,
 ) {
   if (!['all', 'venues', 'events', 'organizations', 'marketplace_brands'].includes(table)) throw new Error('invalid_logo_table')
   const [rules, denied] = await Promise.all([loadPlatformRules(db), loadDeniedMarks(db)])
@@ -21,11 +21,19 @@ export async function processQualityLogoJobs(
   if (selected.error) throw new Error(`logo worklist: ${selected.error.message}`)
   const jobs = ((selected.data ?? []) as LogoJob[]).filter(j => table === 'all' || j.entity_table === table)
   const tally: Record<string, number> = {}
+  if (sourceRepair && !dryRun && jobs.length < batchSize) {
+    const recovery = await db.rpc('logo_quality_claim_recovery', { p_table: table, p_limit: batchSize - jobs.length })
+    if (recovery.error) {
+      console.error('Logo recovery claim failed', recovery.error.message)
+      tally.source_repair_error = 1
+    } else jobs.push(...((recovery.data ?? []) as LogoJob[]))
+  }
   const resolutions = new Map<string, ReturnType<typeof resolveQualityLogo>>()
   let cursor = 0
   async function run() {
     while (cursor < jobs.length) {
       const job = jobs[cursor++]
+      const repair = job.evidence?.source_repair as { case_id?: string } | undefined
       let outcome: string = 'retry'
       try {
         let locality: string | null = null
@@ -51,7 +59,7 @@ export async function processQualityLogoJobs(
             .gte('checked_at', new Date(Date.now() - 24 * 3600_000).toISOString()).limit(1).maybeSingle()
           if (cached.error) throw new Error(`cache: ${cached.error.message}`)
           const row = cached.data
-          if (row && row.evidence?.version === LOGO_QUALITY_VERSION && row.evidence?.verified_locality===locality && row.candidate_url &&
+          if (row && (!repair || row.evidence?.automatic === true) && row.evidence?.version === LOGO_QUALITY_VERSION && row.evidence?.verified_locality===locality && row.candidate_url &&
               !genericLogoAsset(String(row.evidence?.source_url ?? '')) && !denied.has(logoMarkSha256(row.candidate_url) ?? '')) {
             const automatic = row.evidence?.automatic === true &&
               (row.evidence?.on_ink !== true || ['venues', 'marketplace_brands'].includes(job.entity_table))
@@ -59,7 +67,7 @@ export async function processQualityLogoJobs(
               p_table: job.entity_table, p_id: job.entity_id, p_lease: job.lease,
               p_outcome: automatic ? (job.expected_url === row.candidate_url ? 'verified' : 'repaired') : 'review',
               p_url: row.candidate_url, p_reason: row.reason,
-              p_evidence: { ...row.evidence, automatic, reused_check: true }, p_on_ink: row.evidence?.on_ink === true,
+              p_evidence: { ...row.evidence, ...(repair ? { source_repair: repair } : {}), automatic, reused_check: true }, p_on_ink: row.evidence?.on_ink === true,
             })
             if (saved?.error) throw new Error(`finish: ${saved.error.message}`)
             outcome = saved?.data ?? (automatic ? 'repaired' : 'review')
@@ -71,7 +79,20 @@ export async function processQualityLogoJobs(
         const website = typeof job.evidence?.discovered_website === 'string' ? job.evidence.discovered_website : job.expected_website
         const key = `${canonicalLogoWebsite(website)}|${job.entity_name.toLowerCase()}|${locality??''}`
         if (!resolutions.has(key)) resolutions.set(key, resolveQualityLogo(job.entity_name, website, rules, denied, probeRealLogo, locality))
-        const resolution = await resolutions.get(key)!
+        let resolution = await resolutions.get(key)!
+        let recoveredFrom: Record<string, unknown> | undefined
+        if (repair && !resolution.candidate?.automatic) {
+          const sources = await db.rpc('logo_quality_repair_sources', { p_table: job.entity_table, p_id: job.entity_id, p_lease: job.lease })
+          if (sources.error) throw new Error(`logo source discovery: ${sources.error.message}`)
+          for (const source of (sources.data ?? []).slice(0, 2)) {
+            const nextWebsite = canonicalLogoWebsite(source.website)
+            if (!nextWebsite || nextWebsite === canonicalLogoWebsite(website)) continue
+            const nextKey = `${nextWebsite}|${job.entity_name.toLowerCase()}|${locality ?? ''}`
+            if (!resolutions.has(nextKey)) resolutions.set(nextKey, resolveQualityLogo(job.entity_name, nextWebsite, rules, denied, probeRealLogo, locality))
+            const next = await resolutions.get(nextKey)!
+            if (next.candidate?.automatic) { resolution = next; recoveredFrom = source; break }
+          }
+        }
         const candidate = resolution.candidate
         let candidateUrl: string | null = null
         let reason = resolution.reason
@@ -83,6 +104,8 @@ export async function processQualityLogoJobs(
           automatic: candidate?.automatic ?? false,
           on_ink: candidate?.onInk ?? false,
           verified_locality: locality,
+          ...(repair ? { source_repair: repair } : {}),
+          ...(recoveredFrom ? { recovered_from: recoveredFrom } : {}),
         }
         if (candidate && !dryRun) {
           candidateUrl = await mirrorLogoToR2(candidate.bytes, candidate.contentType)
@@ -129,9 +152,14 @@ export async function processQualityLogoJobs(
           const saved = await db.rpc('logo_quality_finish', {
             p_table: job.entity_table, p_id: job.entity_id, p_lease: job.lease,
             p_outcome: 'retry', p_url: null, p_reason: 'temporary_processing_failure',
-            p_evidence: { version: LOGO_QUALITY_VERSION }, p_on_ink: false,
+            p_evidence: { version: LOGO_QUALITY_VERSION, ...(repair ? { source_repair: repair } : {}) }, p_on_ink: false,
           })
           outcome = saved.error ? 'error' : saved.data as string
+        }
+      } finally {
+        if (repair?.case_id && !dryRun) {
+          const released = await db.rpc('release_review_source_verification', { p_case_id: repair.case_id, p_lease_token: job.lease })
+          if (released.error) console.error('Logo source lease release failed', job.entity_id, released.error.message)
         }
       }
       tally[outcome] = (tally[outcome] ?? 0) + 1
