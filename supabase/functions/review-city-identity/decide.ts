@@ -7,3 +7,15 @@ export function decideIdentity(e: { classVerdict: string; labels: string[]; coor
   const subdivisionConflict = e.auditStatus === 'review' && e.labels.some((l) => SUBDIVISION_LABEL.test(l))
   return e.classVerdict === 'settlement' && e.coordinatesVerified && e.countryMatch && e.nameMatch && !subdivisionConflict ? 'settlement' : 'refused'
 }
+
+// Stored names often carry a qualifier Wikidata labels do not: "Ciudad Guayana (Puerto
+// Ordaz)", "Whittier, Kalifornien, USA". The head is tried as well; coordinates within
+// 10 km and the country must still agree, which is what rules out a namesake.
+export function nameVariants(name: string): string[] {
+  const out = new Set([name.trim()])
+  const noParen = name.replace(/\s*\([^)]*\)\s*$/, '').trim()
+  if (noParen) out.add(noParen)
+  const head = name.split(',')[0].trim()
+  if (head) out.add(head)
+  return [...out]
+}
