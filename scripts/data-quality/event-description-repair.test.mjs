@@ -48,11 +48,11 @@ test('real worker verifies unknown English metadata before native completion and
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   }).outputText;
   for (const scenario of [
-    { stage: 'editorial', language: null, expectedState: 'done', expectedModels: 2, applied: 1 },
+    { stage: 'editorial', language: null, expectedState: 'done', expectedModels: 1, applied: 1 },
     { stage: 'pending', language: null, expectedState: 'editorial', expectedModels: 0, applied: 0 },
     { stage: 'editorial', language: 'en', expectedState: 'done', expectedModels: 0, applied: 1 },
   ]) {
-    const description = 'Line-up: Alex B2B Morgan. Doors open at 19:30. Tickets cost 12.50.';
+    const description = 'Line-up: Alex B2B Morgan. Doors open at 19:30. Tickets cost 12.50.\nhttps://one.example.com/a\nhttps://two.example.com/b\nhttps://three.example.com/c\nhttps://four.example.com/d';
     const item = { id: '00000000-0000-4000-8000-000000000001', title: 'Club night', description,
       content_language: scenario.language, start_date: null,
       ...(scenario.stage === 'editorial' ? { source_repair_evidence: { case_id: 'case', lease_token: 'lease' } } : {}),
@@ -106,8 +106,17 @@ test('real worker verifies unknown English metadata before native completion and
     assert.equal(patch.state, scenario.expectedState);
     assert.equal(patch.description, description);
     assert.equal(models.length, scenario.expectedModels);
-    assert.deepEqual(budgets, scenario.expectedModels ? [2] : []);
+    assert.deepEqual(budgets, scenario.expectedModels ? [1] : []);
     if (scenario.expectedModels) assert.equal(patch.language, 'en');
     assert.equal(calls.filter(c => c.name === 'release_review_source_verification').length, scenario.stage === 'editorial' ? 1 : 0);
   }
+});
+
+test('language detection ignores contact URLs and emails while retaining real foreign prose', () => {
+  const contacts = 'https://one.example.com/a https://two.example.com/b https://three.example.com/c https://four.example.com/d';
+  assert.deepEqual(eventDescriptionIssues('Line-up: Alex B2B Morgan. ' + contacts), []);
+  assert.deepEqual(eventDescriptionIssues('Tickets: a@example.com b@example.com c@example.com d@example.com'), []);
+  assert.deepEqual(eventDescriptionIssues('Book here https://example.org/東京大阪京都横浜札幌名古屋'), []);
+  assert.ok(eventDescriptionIssues('Bienvenue avec notre équipe pour notre communauté. ' + contacts).includes('needs_english'));
+  assert.ok(eventDescriptionIssues('東京大阪京都横浜札幌名古屋').includes('needs_english'));
 });

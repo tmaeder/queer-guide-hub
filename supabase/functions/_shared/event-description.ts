@@ -116,21 +116,23 @@ const FOREIGN =
   /\b(?:herzlich|willkommen|öffnungszeiten|zugänglichkeit|veranstaltung|gemeinsam|bibliothek|entr(?:ée|adas)|bienvenid[oa]s|bienvenue|retrouvez|rejoignez|notre|avec|pour|della|delle|degli|benvenut[io]|questa|nosso|nossa|você|vocês)\b/giu;
 export function eventDescriptionIssues(text: string, title = '', contentLanguage?: string | null): string[] {
   const issues: string[] = [];
+  // Contact identifiers are preserved separately; their domains and paths are not prose.
+  const prose = text.replace(/https?:\/\/[^\s<>]+|[\w.+-]+@[\w.-]+\.[a-z]{2,}/gi, ' ');
   if (
     /english (?:below|version)|(?:deutsch|german|français|español)\s*(?:below|version)|-{2,}\s*en\s*-{2,}/i.test(
-      text,
+      prose,
     )
   )
     issues.push('mixed_language');
   if (
-    (text.match(FOREIGN)?.length ?? 0) >= 3 ||
-    (text.match(/[\u0400-\u04ff\u0600-\u06ff\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]/g)?.length ??
+    (prose.match(FOREIGN)?.length ?? 0) >= 3 ||
+    (prose.match(/[\u0400-\u04ff\u0600-\u06ff\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]/g)?.length ??
       0) >= 12
   )
     issues.push('needs_english');
   // Common-word evidence catches ordinary imported prose without matching a
   // single foreign venue/performer name. This only queues model review.
-  const tokens = text.toLowerCase().match(/\p{L}+/gu) ?? [];
+  const tokens = prose.toLowerCase().match(/\p{L}+/gu) ?? [];
   const foreignWords = new Set(
     'der die das und für von im auf eine einen zum zur des den dem wir euch unser unsere mit nicht ein am vous nous les une des dans avec pour notre cette est sont el los las una con para por del que gli della delle degli nella per con che uma com para dos das não'.split(
       ' ',
