@@ -170,14 +170,18 @@ export default function AdminNewsAuthors() {
                 header: 'Actions',
                 render: (row) => (
                   <div className="flex flex-wrap gap-1">
-                    <Button variant="ghost" size="sm" asChild>
-                      <Link
-                        aria-label={`Articles by ${row.author}`}
-                        to={authorArticlesPath(row.author)}
-                      >
-                        Articles
-                      </Link>
-                    </Button>
+                    {/* Phones: the article count is already this link. A span, because the
+                        unlayered `td a` rule overrides `hidden` on the link itself. */}
+                    <span className="hidden sm:contents">
+                      <Button variant="ghost" size="sm" asChild>
+                        <Link
+                          aria-label={`Articles by ${row.author}`}
+                          to={authorArticlesPath(row.author)}
+                        >
+                          Articles
+                        </Link>
+                      </Button>
+                    </span>
                     <Button
                       variant="ghost"
                       size="sm"
