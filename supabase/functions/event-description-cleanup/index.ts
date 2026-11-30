@@ -85,7 +85,7 @@ Deno.serve(
         modelEdits = 0;
       for (const item of items) {
         let description = cleanEventDescription(item.description ?? '');
-        let issues = eventDescriptionIssues(description, item.title);
+        let issues = eventDescriptionIssues(description, item.title, item.content_language);
         let state =
           issues.includes('edition_conflict') || issues.includes('markup_residue')
             ? 'review'
