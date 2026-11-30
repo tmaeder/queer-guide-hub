@@ -110,6 +110,27 @@ Deno.test('logos and square images from a website are refused', () => {
   assertEquals(venueImageVerdict(stonewall, site({ width: 600, height: 315 })).why, 'too_small:600x315')
 })
 
+Deno.test('a platform listing is not the venue\'s own site', () => {
+  const bnb = { ...stonewall, website: 'https://www.misterbandb.com/en/lodging/elegant-house-96831' }
+  assertEquals(
+    venueImageVerdict(bnb, site({ url: 'https://www.misterbandb.com/get_image/hosting/x.jpg', sourceRef: bnb.website! })).why,
+    'platform_site',
+  )
+  assertEquals(venueImageVerdict({ ...stonewall, website: 'https://www.facebook.com/stonewallinn' }, site()).why, 'platform_site')
+})
+
+Deno.test('a page whose title does not name the venue is refused (hijacked domain)', () => {
+  assertEquals(venueImageVerdict(stonewall, site({ text: 'Best No GamStop UK Casinos 2026' })).why, 'page_does_not_name_venue')
+})
+
+Deno.test("a site builder's stock photo is not the venue", () => {
+  const godaddy = { ...stonewall, name: "Gil's Taste of Taos", website: 'https://gilstasteoftaos.com' }
+  assertEquals(
+    venueImageVerdict(godaddy, site({ url: 'https://img1.wsimg.com/isteam/stock/20404', text: "Gil's Taste of Taos" })).why,
+    'stock_image',
+  )
+})
+
 Deno.test('licence, credit and https are required', () => {
   assertEquals(venueImageVerdict(stonewall, site({ url: 'http://thestonewallinnnyc.com/a.jpg' })).why, 'not_https')
   assertEquals(venueImageVerdict(stonewall, site({ license: null })).why, 'no_license')

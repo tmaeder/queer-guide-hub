@@ -32,6 +32,29 @@ export const VENUE_IMAGE_EXCLUDED_CATEGORIES = new Set(['cruising', 'toilet'])
 /** Commons candidates must be geotagged this close to the venue. */
 export const VENUE_COMMONS_MAX_M = 150
 
+/**
+ * Platforms whose page is not the venue's own site. Found by the first dry run
+ * (2026-11-30): 13 of 15 website candidates were misterbandb.com listings, i.e.
+ * a third party's photo of a private home.
+ */
+const PLATFORM_HOSTS = [
+  'misterbandb.com', 'airbnb.', 'booking.com', 'tripadvisor.', 'facebook.com',
+  'fb.com', 'instagram.com', 'yelp.', 'google.', 'goo.gl', 'linktr.ee',
+  'linkin.bio', 'foursquare.com', 'gayout.', 'spartacus.', 'patroc.',
+  'squarespace.com', 'wixsite.com', 'eventbrite.', 'tiktok.com', 'x.com',
+  'twitter.com', 'youtube.com', 'hotels.com', 'expedia.', 'agoda.',
+]
+
+/** True when the "website" is a platform page rather than the venue's own domain. */
+export function isPlatformSite(website: string): boolean {
+  try {
+    const host = new URL(website).hostname.toLowerCase().replace(/^www\./, '')
+    return PLATFORM_HOSTS.some((h) => (h.endsWith('.') ? host.startsWith(h) || host.includes(`.${h}`) : host === h || host.endsWith(`.${h}`)))
+  } catch {
+    return true
+  }
+}
+
 const MIN_W = 800
 const MIN_H = 450
 
@@ -50,6 +73,9 @@ const PEOPLE_WORDS = new Set([
 
 /** Filenames and paths that mark a logo or site chrome, not a photograph. */
 const NOT_A_PHOTO = /(?<![a-z])(logo|logos|icon|favicon|sprite|badge|placeholder|default[-_]?og|share[-_]?image|wordmark)(?![a-z])/i
+
+/** Site builders' bundled stock libraries: a photo of somewhere else. */
+const STOCK_PATH = /\/(?:isteam\/)?stock\/|unsplash\.com|pexels\.com|shutterstock|istockphoto|gettyimages|adobestock/i
 
 function tokens(value: string): string[] {
   return value
@@ -126,6 +152,9 @@ export function venueImageVerdict(v: VenueRow, c: VenueImageCandidate): VenueIma
   if (TAG_IMAGE_REJECT.test(c.sourceRef) || TAG_IMAGE_REJECT.test(path)) {
     return { decision: 'refuse', why: 'not_photographic' }
   }
+  if (c.source === 'venue_website' && STOCK_PATH.test(c.url)) {
+    return { decision: 'refuse', why: 'stock_image' }
+  }
   if (NOT_A_PHOTO.test(path) || (c.source === 'wikimedia' && NOT_A_PHOTO.test(c.sourceRef))) {
     return { decision: 'refuse', why: 'looks_like_logo' }
   }
@@ -154,6 +183,11 @@ export function venueImageVerdict(v: VenueRow, c: VenueImageCandidate): VenueIma
     return { decision: 'review', why: `commons:${Math.round(km * 1000)}m` }
   }
 
-  if (!v.website || !sameSiteOrCdn(c.url, v.website)) return { decision: 'refuse', why: 'off_site' }
+  if (!v.website || isPlatformSite(v.website)) return { decision: 'refuse', why: 'platform_site' }
+  if (!sameSiteOrCdn(c.url, v.website)) return { decision: 'refuse', why: 'off_site' }
+  // An expired domain re-registered by someone else still serves an og:image.
+  // The page's own title must name the venue (Tropicana Beach Club's domain
+  // now serves a casino site).
+  if (!corroborates(v.name, [], c.text)) return { decision: 'refuse', why: 'page_does_not_name_venue' }
   return { decision: 'review', why: 'venue_website' }
 }
