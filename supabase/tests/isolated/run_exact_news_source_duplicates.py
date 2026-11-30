@@ -330,6 +330,117 @@ begin
  then raise exception 'Covered replay cleanup is not idempotent';end if;
 end $test$;
 """
+venue_checks = """
+alter table ingestion_staging add column entity_type text;
+alter table ingestion_staging add column pipeline_run_id uuid;
+create function api_private.ingestion_run_is_live(uuid) returns boolean language sql stable as 'select coalesce($1=md5(''live-run'')::uuid,false)';
+create table venues(id uuid primary key,name text,duplicate_of_id uuid,closed_at timestamptz,
+ description text default 'Preserve reviewed canonical prose',visibility text default 'private',updated_at timestamptz default now());
+create table venue_sources(id uuid primary key,venue_id uuid,source_slug text,source_entity_id text,source_url text,payload jsonb,payload_hash text);
+create table api_private.ingestion_domain_queue(staging_id uuid,lease_expires_at timestamptz);
+create table api_private.review_source_verification_leases(case_id uuid,lease_expires_at timestamptz);
+insert into venues(id,name) select md5('venue-'||n)::uuid,'Example '||n from generate_series(1,43)n;
+insert into ingestion_staging(id,target_table,source_name,source_type,entity_type,source_entity_id,dedup_status,dedup_match_table,raw_data,normalized_data)
+select md5('venue-stage-'||n)::uuid,'venues','spartacus','spartacus','venue',(1000+n)::text,'pending',null,
+ jsonb_build_object('id',(1000+n)::text,'name','Example '||n,'lat',51.2,'lng',3.2,
+ 'url',url,'marker','restaurants','vertical','goingout','city_slug','brugge','region_slug',null,
+ 'country_name','Belgium','country_slug','belgium'),
+ jsonb_build_object('name','Example '||n,'tags',jsonb_build_array('queer-friendly'),'category','restaurant',
+ 'location',jsonb_build_object('lat',51.2,'lng',3.2,'city','brugge','country','Belgium'),
+ 'sourceId',(1000+n)::text,'sourceName','spartacus','entityType','venue','urls',jsonb_build_array(url),
+ 'metadata',jsonb_build_object('id',(1000+n)::text,'url',url,'marker','restaurants','vertical','goingout',
+ 'city_slug','brugge','data_source','spartacus','region_slug',null,'country_slug','belgium'))
+from generate_series(1,43)n cross join lateral(select 'https://spartacus.gayguide.travel/goingout/belgium/brugge/'||(1000+n)||'_Example' url) u;
+insert into venue_sources
+select md5('venue-source-'||n)::uuid,md5('venue-'||n)::uuid,'spartacus',s.source_entity_id,s.raw_data->>'url',
+ jsonb_build_object('raw',jsonb_build_object('url',s.raw_data->>'url','source','spartacus'),
+ 'normalized',s.normalized_data||jsonb_build_object('description','Already captured detail text',
+ 'contacts',jsonb_build_object('website','https://venue.example/'),
+ 'location',(s.normalized_data->'location')||'{"city":"Brugge","country":"BE","address":"Keep canonical address"}')),
+ repeat('a',64)
+from generate_series(1,43)n join ingestion_staging s on s.id=md5('venue-stage-'||n)::uuid;
+update ingestion_staging set reviewed_by=md5('human')::uuid where id=md5('venue-stage-3')::uuid;
+update ingestion_staging set reviewed_at=now() where id=md5('venue-stage-4')::uuid;
+update ingestion_staging set review_notes='Retain for review' where id=md5('venue-stage-5')::uuid;
+insert into content_revisions values('ingestion_staging',md5('venue-stage-6')::uuid,'human');
+update ingestion_staging set enriched_data='{"manual_hold":true}' where id=md5('venue-stage-7')::uuid;
+update ingestion_staging set dedup_details='{"manual_hold":true}' where id=md5('venue-stage-8')::uuid;
+update ingestion_staging set dedup_match_id=md5('other')::uuid where id=md5('venue-stage-9')::uuid;
+update ingestion_staging set target_record_id=md5('other')::uuid where id=md5('venue-stage-10')::uuid;
+update ingestion_staging set normalized_data=jsonb_set(normalized_data,'{name}','"Changed name"') where id=md5('venue-stage-11')::uuid;
+update venue_sources set payload=jsonb_set(payload,'{normalized,category}','"bar"') where id=md5('venue-source-12')::uuid;
+update venue_sources set payload=jsonb_set(payload,'{normalized,location,lat}','52') where id=md5('venue-source-13')::uuid;
+update ingestion_staging set raw_data=jsonb_set(raw_data,'{lng}','4') where id=md5('venue-stage-14')::uuid;
+update ingestion_staging set normalized_data=jsonb_set(normalized_data,'{urls}','["https://evil.example/"]') where id=md5('venue-stage-15')::uuid;
+update venue_sources set source_url='https://evil.example/1016_Example' where id=md5('venue-source-16')::uuid;
+update venue_sources set payload_hash='unverified' where id=md5('venue-source-17')::uuid;
+update venue_sources set payload=jsonb_set(payload,'{raw,source}','"other"') where id=md5('venue-source-18')::uuid;
+update venue_sources set payload=jsonb_set(payload,'{normalized,metadata,id}','"other"') where id=md5('venue-source-19')::uuid;
+update ingestion_staging set normalized_data=normalized_data||'{"description":"New substantive content"}' where id=md5('venue-stage-20')::uuid;
+update ingestion_staging set raw_data=raw_data||'{"description":"New substantive content"}' where id=md5('venue-stage-21')::uuid;
+update ingestion_staging set normalized_data=jsonb_set(normalized_data,'{location,address}','"New address"') where id=md5('venue-stage-22')::uuid;
+update ingestion_staging set normalized_data=jsonb_set(normalized_data,'{metadata,manual_hold}','true') where id=md5('venue-stage-23')::uuid;
+update venue_sources set payload=jsonb_set(payload,'{normalized,metadata,manual_hold}','true') where id=md5('venue-source-23')::uuid;
+update ingestion_staging set source_entity_id='1025' where id=md5('venue-stage-24')::uuid;
+update ingestion_staging set source_type='user-submission' where id=md5('venue-stage-25')::uuid;
+update ingestion_staging set entity_type='event' where id=md5('venue-stage-26')::uuid;
+update venues set closed_at=now() where id=md5('venue-27')::uuid;
+update venues set duplicate_of_id=md5('venue-1')::uuid where id=md5('venue-28')::uuid;
+insert into venue_sources select md5('ambiguous-source')::uuid,md5('venue-1')::uuid,source_slug,source_entity_id,source_url,payload,payload_hash from venue_sources where id=md5('venue-source-29')::uuid;
+insert into api_private.ingestion_domain_queue values(md5('venue-stage-30')::uuid,now()+interval '5 minutes');
+insert into admin_review_cases values(md5('venue-case-31')::uuid,true,jsonb_build_object('queue_type','staging','id',md5('venue-stage-31')::uuid));
+insert into admin_review_automation_jobs values(md5('venue-case-31')::uuid,'running',now()+interval '5 minutes');
+insert into admin_review_cases values(md5('venue-case-32')::uuid,true,jsonb_build_object('queue_type','staging','id',md5('venue-stage-32')::uuid));
+insert into api_private.review_source_verification_leases values(md5('venue-case-32')::uuid,now()+interval '5 minutes');
+update ingestion_staging set dedup_status='merge_candidate' where id=md5('venue-stage-33')::uuid;
+update ingestion_staging set dedup_match_score=0.5 where id=md5('venue-stage-34')::uuid;
+update ingestion_staging set dedup_match_table='events' where id=md5('venue-stage-35')::uuid;
+update ingestion_staging set review_status='approved' where id=md5('venue-stage-36')::uuid;
+update ingestion_staging set disposition='rejected' where id=md5('venue-stage-37')::uuid;
+update ingestion_staging set raw_data=jsonb_set(raw_data,'{lat}','"invalid"') where id=md5('venue-stage-38')::uuid;
+update ingestion_staging set normalized_data=jsonb_set(normalized_data,'{sourceId}','"wrong"') where id=md5('venue-stage-39')::uuid;
+update ingestion_staging set normalized_data=jsonb_set(normalized_data,'{location,city}','"Other city"') where id=md5('venue-stage-40')::uuid;
+update ingestion_staging set normalized_data=jsonb_set(normalized_data,'{tags}','["new-claim"]') where id=md5('venue-stage-41')::uuid;
+update ingestion_staging set raw_data=jsonb_set(raw_data,'{url}','"https://evil.example/"') where id=md5('venue-stage-42')::uuid;
+update ingestion_staging set pipeline_run_id=md5('live-run')::uuid where id=md5('venue-stage-43')::uuid;
+insert into api_private.ingestion_domain_queue values(md5('venue-stage-2')::uuid,now()-interval '1 minute');
+create table venue_before as select id,to_jsonb(v) value from venues v;
+create table venue_source_before as select id,to_jsonb(v) value from venue_sources v;
+create table venue_stage_before as select id,to_jsonb(s) value from ingestion_staging s where source_name='spartacus';
+do $test$ declare result jsonb;begin
+ if has_function_privilege('authenticated','api_private.reconcile_covered_venue_source_duplicates(integer,boolean)','execute')
+ or has_function_privilege('anon','api_private.reconcile_covered_venue_source_duplicates(integer,boolean)','execute')
+ then raise exception 'Browser source deduplication access';end if;
+ result:=api_private.reconcile_covered_venue_source_duplicates(100,true);
+ if (result->>'duplicate_sources')::int<>2 then raise exception 'Covered venue eligibility %',result;end if;
+ if exists(select 1 from venue_stage_before b join ingestion_staging s using(id) where b.value is distinct from to_jsonb(s))
+ then raise exception 'Covered venue dry run wrote';end if;
+ result:=api_private.reconcile_covered_venue_source_duplicates(0,false);
+ if (result->>'duplicate_sources')::int<>0 then raise exception 'Covered venue zero batch';end if;
+ update admin_automations set enabled=false;
+ result:=api_private.reconcile_covered_venue_source_duplicates(100,false);
+ if result->>'skipped'<>'paused' then raise exception 'Covered venue pause';end if;
+ update admin_automations set enabled=true;
+ result:=api_private.run_review_automatic_resolution(1,false);
+ if (result#>>'{covered_venue_source_duplicates,duplicate_sources}')::int<>1 then raise exception 'Covered venue scheduled bound %',result;end if;
+ result:=api_private.run_review_automatic_resolution(100,false);
+ if (result#>>'{covered_venue_source_duplicates,duplicate_sources}')::int<>1 then raise exception 'Covered venue scheduled remainder %',result;end if;
+ if (select count(*) from admin_review_repairs where reason='covered_venue_source_duplicate:v1')<>2 then raise exception 'Missing covered venue audit';end if;
+ if exists(select 1 from venue_before b join venues v using(id) where b.value is distinct from to_jsonb(v))
+ or exists(select 1 from venue_source_before b join venue_sources v using(id) where b.value is distinct from to_jsonb(v))
+ then raise exception 'Canonical venue or saved publisher evidence changed';end if;
+ if exists(select 1 from venue_stage_before b join ingestion_staging s using(id)
+ where (s.id not in(md5('venue-stage-1')::uuid,md5('venue-stage-2')::uuid) and b.value is distinct from to_jsonb(s))
+ or (s.id in(md5('venue-stage-1')::uuid,md5('venue-stage-2')::uuid) and (
+  s.disposition<>'skipped' or s.target_record_id is null or s.dedup_status<>'duplicate'
+  or s.review_status is distinct from b.value->>'review_status' or s.reviewed_by is not null or s.reviewed_at is not null
+  or s.normalized_data is distinct from b.value->'normalized_data' or s.raw_data is distinct from b.value->'raw_data'
+  or to_jsonb(s)->'enriched_data' is distinct from b.value->'enriched_data')))
+ then raise exception 'Protected stage or unsupported candidate changed';end if;
+ result:=api_private.reconcile_covered_venue_source_duplicates(100,false);
+ if (result->>'duplicate_sources')::int<>0 then raise exception 'Covered venue replay not idempotent';end if;
+end $test$;
+"""
 policy=(ROOT/'supabase/migrations/20261022180826_review_automatic_resolution.sql').read_text()
 policy=re.search(r'create function api_private.review_news_machine_outcome[\s\S]*?end \$\$;',policy).group(0)
 paths=list((ROOT/'supabase/migrations').glob('*_review_exact_news_source_duplicates.sql'));assert len(paths)==1
@@ -337,11 +448,12 @@ podcast_migration=ROOT/'supabase/migrations/99991793933580_review_exact_podcast_
 technical_migration=ROOT/'supabase/migrations/99991794050184_review_podcast_technical_replays.sql'
 original_capture_migration=next((ROOT/'supabase/migrations').glob('*_review_original_podcast_capture_replays.sql'))
 covered_migration=ROOT/'supabase/migrations/99991794062518_review_covered_podcast_replays.sql'
+venue_migration=next((ROOT/'supabase/migrations').glob('*_review_covered_venue_source_duplicates.sql'))
 with tempfile.TemporaryDirectory(prefix='qg-news-source-dedup-')as tmp:
  data=Path(tmp)/'data';subprocess.run([str(PG/'initdb'),'-D',str(data),'-A','trust','--no-locale'],check=True,stdout=subprocess.DEVNULL)
  subprocess.run([str(PG/'pg_ctl'),'-D',str(data),'-l',str(Path(tmp)/'postgres.log'),'-o',f'-k {tmp} -p 55499 -c listen_addresses=','-w','start'],check=True,stdout=subprocess.DEVNULL)
  try:
-  result=subprocess.run([str(PG/'psql'),'-h',tmp,'-p','55499','-d','postgres','-v','ON_ERROR_STOP=1'],input=schema+policy+paths[0].read_text()+checks+repeat_migration.read_text()+repeat_checks+podcast_migration.read_text()+podcast_checks+technical_migration.read_text()+technical_checks+original_capture_migration.read_text()+original_capture_checks+covered_migration.read_text()+covered_checks,text=True,capture_output=True)
+  result=subprocess.run([str(PG/'psql'),'-h',tmp,'-p','55499','-d','postgres','-v','ON_ERROR_STOP=1'],input=schema+policy+paths[0].read_text()+checks+repeat_migration.read_text()+repeat_checks+podcast_migration.read_text()+podcast_checks+technical_migration.read_text()+technical_checks+original_capture_migration.read_text()+original_capture_checks+covered_migration.read_text()+covered_checks+venue_migration.read_text()+venue_checks,text=True,capture_output=True)
   if result.returncode:raise RuntimeError(result.stderr)
  finally:subprocess.run([str(PG/'pg_ctl'),'-D',str(data),'-m','fast','-w','stop'],check=True,stdout=subprocess.DEVNULL)
-print('PASS: source and editorial protections, scheduled duplicate cleanup, audit history and unchanged catalogue')
+print('PASS: source/editorial protections, 43 covered venue cases, scheduled cleanup/bounds/pause/leases/live DAGs, audit and unchanged catalogue/captures')
