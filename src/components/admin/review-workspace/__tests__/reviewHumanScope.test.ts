@@ -65,9 +65,9 @@ describe('machine recommendation uses the auto-approve bar', () => {
   });
 });
 
-describe('migration 99991796064622: the human scope', () => {
+describe('migration 99991796066282: the human scope', () => {
   const sql = readFileSync(
-    join(process.cwd(), 'supabase/migrations/99991796064622_admin_review_human_scope.sql'),
+    join(process.cwd(), 'supabase/migrations/99991796066282_admin_review_human_scope.sql'),
     'utf8',
   )
     .replace(/^\s*--.*$/gm, '')

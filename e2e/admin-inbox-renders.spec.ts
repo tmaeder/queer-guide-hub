@@ -20,7 +20,7 @@ test.describe('unified admin review queue', () => {
   // on the grounds that this test still passes -- it passes either way, which is precisely why
   // the protection had to be relocated rather than left implied. The lever for putting the union
   // back into a user request is admin_review_queue_top_depth(), not this spec.
-  // The landing list is the 'human' scope (99991796064622): only cases a person must decide.
+  // The landing list is the 'human' scope (99991796066282): only cases a person must decide.
   test('the landing queue renders the full registered source contract', async ({ page }) => {
     const responsePromise = page.waitForResponse(
       (r) =>

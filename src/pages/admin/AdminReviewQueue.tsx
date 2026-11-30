@@ -86,7 +86,7 @@ const SCOPE_LABEL: Record<ReviewFilters['scope'], string> = {
 /**
  * Renders a count that may be absent, WITHOUT substituting a different one.
  *
- * `human_total` arrives only from a backend carrying 99991796064622, so between the Pages deploy
+ * `human_total` arrives only from a backend carrying 99991796066282, so between the Pages deploy
  * and `db push` it is undefined -- and `undefined.toLocaleString()` throws, taking the whole admin
  * page down. Falling back to another total would print a different population under this label.
  * An em dash degrades visibly instead.
