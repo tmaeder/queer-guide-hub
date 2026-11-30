@@ -841,8 +841,7 @@
       "jsx-a11y/no-noninteractive-element-interactions": 1
     },
     "src/pages/admin/AdminReviewQueue.tsx": {
-      "queerguide/admin-ui-primitives": 1,
-      "react-hooks/set-state-in-effect": 1
+      "queerguide/admin-ui-primitives": 1
     },
     "src/pages/admin/AdminUsers.tsx": {
       "react-hooks/purity": 1

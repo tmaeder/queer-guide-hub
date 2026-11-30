@@ -224,15 +224,19 @@ describe('the sentinel', () => {
 
 describe('the reader surfaces', () => {
   const page = readFileSync(join(process.cwd(), 'src/pages/admin/AdminReviewQueue.tsx'), 'utf8');
+  const automation = readFileSync(
+    join(process.cwd(), 'src/components/admin/review-workspace/ReviewAutomationPanel.tsx'),
+    'utf8',
+  );
   const sidebar = readFileSync(
     join(process.cwd(), 'src/components/admin/shell/AdminSidebar.tsx'),
     'utf8',
   );
 
-  it('headlines ready cases and separately labels raw decisions, never all_total', () => {
-    expect(page).toContain("['ready', summary!.ready_total]");
-    expect(page).toContain('Raw decisions ({fmtCount(summary?.decisions_total)})');
-    expect(page).not.toContain('fmtCount(summary!.all_total)} decisions');
+  it('headlines the cases that need a person, and labels raw decisions separately', () => {
+    expect(page).toContain('fmtCount(humanTotal)');
+    expect(automation).toContain('Raw decisions ({fmt(summary?.decisions_total)})');
+    expect(page).not.toContain('all_total)} decisions');
   });
 
   it('degrades to an em dash rather than substituting a different count', () => {
@@ -244,34 +248,36 @@ describe('the reader surfaces', () => {
     expect(page).not.toMatch(/decisions_total \?\?|decisions_total \|\|/);
   });
 
-  it('keys "All caught up" on decisions_total', () => {
-    // all_total also counts the 281k findings, so that message could never display.
-    // Whitespace-tolerant: prettier splits this ternary across lines, and an assertion pinned to
-    // one layout fails on correct code the next time the file is formatted.
-    expect(page).toMatch(/query\.data\?\.decisions_total === 0\s*\n?\s*\? 'All caught up'/);
-    expect(page).not.toMatch(/query\.data\?\.all_total === 0\s*\n?\s*\? 'All caught up'/);
+  it('says "Nothing needs you" only for the unfiltered human scope', () => {
+    // all_total also counts the 281k findings, so an empty state keyed on it could never display.
+    expect(page).toMatch(
+      /filters\.scope === 'human'[\s\S]{0,120}query\.data\?\.total === 0[\s\S]{0,40}'Nothing needs you'/,
+    );
+    expect(page).not.toMatch(/all_total === 0/);
   });
 
-  it('defaults the scope to ready cases, via the shared constant', () => {
+  it('defaults the scope to the human cases, via the shared constant', () => {
     // Asserts the CONSTANT rather than a scope literal. Pinning the literal here is what
     // made this test fail on the fix that removed the duplicate request: both call sites must name
     // one value, so the page and the sidebar summary cannot drift into two separate RPCs.
     expect(page).toMatch(
       /\? \(scopeRaw as ReviewFilters\['scope'\]\)\s*\n?\s*: DEFAULT_REVIEW_SCOPE,/,
     );
-    expect(page).toContain('scope: key === DEFAULT_REVIEW_SCOPE ? null : key');
+    expect(page).toContain('filters.scope !== DEFAULT_REVIEW_SCOPE');
     expect(page).toMatch(
       /import \{[\s\S]*?DEFAULT_REVIEW_SCOPE[\s\S]*?\} from '@\/hooks\/useAdminReview'/,
     );
   });
 
   it('still offers an all-inclusive view, so nothing is hidden', () => {
-    expect(page).toContain('<option value="all">All source rows & findings');
-    expect(page).toContain('fmtCount(summary?.all_total)');
+    expect(automation).toContain('<option value="all">All source rows & findings');
+    expect(automation).toContain('fmt(summary?.all_total)');
   });
 
-  it('badges the nav with ready cases, retaining the legacy decisions fallback', () => {
-    expect(sidebar).toContain('count: review.data?.ready_total ?? review.data?.decisions_total');
+  it('badges the nav with the cases that need a person, retaining the legacy fallbacks', () => {
+    expect(sidebar).toContain(
+      'count: review.data?.human_total ?? review.data?.ready_total ?? review.data?.decisions_total',
+    );
     expect(sidebar).not.toContain('count: review.data?.all_total');
   });
 });
@@ -288,7 +294,7 @@ describe('the admin review summary avoids a duplicate queue request', () => {
   const page = readFileSync(join(process.cwd(), 'src/pages/admin/AdminReviewQueue.tsx'), 'utf8');
 
   it('keeps the page default shared and uses the summary RPC for badges', () => {
-    expect(hook).toMatch(/export const DEFAULT_REVIEW_SCOPE[^=]*=\s*'ready'/);
+    expect(hook).toMatch(/export const DEFAULT_REVIEW_SCOPE[^=]*=\s*'human'/);
     const fetchSummary = hook.slice(
       hook.indexOf('async function fetchReviewSummary'),
       hook.indexOf('export function useAdminReviewSummary'),
