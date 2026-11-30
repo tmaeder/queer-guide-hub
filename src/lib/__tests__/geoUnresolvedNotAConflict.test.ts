@@ -94,3 +94,26 @@ describe('99991796073730: classification on a content-bearing place is not a rev
     expect(runner).not.toMatch(/update\s+public\.cities/);
   });
 });
+
+describe('99991796074133: classification is never a review issue, content or not', () => {
+  const m = readFileSync(
+    join(
+      process.cwd(),
+      'supabase/migrations/99991796074133_geo_classification_never_a_review_issue.sql',
+    ),
+    'utf8',
+  )
+    .replace(/^\s*--.*$/gm, '')
+    .toLowerCase();
+  const issue = m.slice(m.indexOf('create or replace function'), m.indexOf('do $verify$'));
+  it('exempts the four classification reasons without a content condition', () => {
+    expect(issue).toContain(
+      "coalesce(c.field_provenance->'city_place_audit'->>'reason', '') <> all (array[",
+    );
+    expect(issue).not.toContain('public.venues');
+  });
+  it('still flags non-settlement identifiers and keeps a live positive control', () => {
+    expect(issue).not.toContain('identifier describes a non-settlement');
+    expect(m).toContain("raise exception 'p4 failed");
+  });
+});
