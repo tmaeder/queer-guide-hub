@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Run the real Jev migrations and transaction refusal/rollback tests in isolated PostgreSQL."""
-import os, subprocess, tempfile
+import os, subprocess, tempfile, time
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[3]
 PG=Path(os.environ.get('PG_BIN','/opt/homebrew/opt/postgresql@17/bin'))
@@ -279,6 +279,107 @@ do $$begin
   where row(p.proowner,p.proacl,p.prosecdef,p.proconfig)is distinct from row(b.proowner,b.proacl,b.prosecdef,b.proconfig))then raise exception 'Function privilege/configuration changed';end if;
 end $$;
 """
+captured_schema="""
+create or replace function public.decide_event_quality_issue(uuid,text,text)returns void language sql as $$update public.event_quality_issues set status=$2 where id=$1$$;
+create schema extensions;create extension pgcrypto with schema extensions;
+alter table events add column start_date timestamptz,add column end_date timestamptz,add column data_source text,
+ add column external_id text,add column duplicate_of_id uuid;
+alter table countries add column code text;
+alter table event_sources add column source_slug text,add column source_entity_id text,add column payload_hash text,
+ add column last_seen_at timestamptz default now();
+alter table event_quality_issues add column reviewed_by uuid,add column reviewed_at timestamptz,
+ add column resolution text,add column evidence jsonb default '{}';
+create table content_revisions(source_table text,source_id uuid,actor_kind text,changed_fields text[]);
+insert into countries values('20000000-0000-4000-8000-000000000001','United States','US');
+insert into events(id,title,description,event_type,country_id,start_date,end_date,data_source,external_id)
+ select ('10000000-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid,'Game evening','Generated summary is not source evidence','other',
+ '20000000-0000-4000-8000-000000000001','2026-12-20T06:00:00Z','2026-12-20T07:00:00Z','outxout','event/captured-'||n from generate_series(1,24)n;
+insert into event_quality_issues(id,event_id,issue_code)select id,id,'CATEGORY_UNRESOLVED'from events where data_source='outxout';
+insert into event_sources(id,event_id,source_url,source_slug,source_entity_id,payload)
+ select id,id,'https://outxout.com/'||external_id,'outxout',external_id,
+ jsonb_build_object('raw',jsonb_build_object('event_id',id,'event_slug',split_part(external_id,'/',2),'event_display_name',title,
+ 'description','Join the board game evening for tabletop games and conversation.','start_date',start_date,'end_date',end_date),
+ 'normalized',jsonb_build_object('sourceId',external_id,'title',title,'start_date',start_date,'end_date',end_date,
+ 'location',jsonb_build_object('country','US'),'metadata',jsonb_build_object('url','https://outxout.com/'||external_id,'source','outxout','source_native_id',id)))
+ from events where data_source='outxout';
+create temp table capture_valid_before as select * from event_sources where source_slug='outxout';
+update event_sources set payload=jsonb_set(payload,'{raw,event_display_name}','"Wrong"')where id='10000000-0000-4000-8000-000000000002';
+update event_sources set payload=jsonb_set(payload,'{normalized,title}','"Wrong"')where id='10000000-0000-4000-8000-000000000003';
+update event_sources set source_entity_id='event/wrong'where id='10000000-0000-4000-8000-000000000004';
+update event_sources set source_url='https://untrusted.example/event/captured-5'where id='10000000-0000-4000-8000-000000000005';
+update event_sources set payload=jsonb_set(payload,'{normalized,metadata,source_native_id}','"wrong"')where id='10000000-0000-4000-8000-000000000007';
+update event_sources set payload=jsonb_set(payload,'{raw,start_date}','"2027-12-20T06:00:00Z"')where id='10000000-0000-4000-8000-000000000008';
+update event_sources set payload=jsonb_set(payload,'{normalized,start_date}','"invalid"')where id='10000000-0000-4000-8000-000000000009';
+update event_sources set payload=jsonb_set(payload,'{raw,end_date}','"2027-12-20T07:00:00Z"')where id='10000000-0000-4000-8000-000000000010';
+update event_sources set payload=jsonb_set(payload,'{normalized,location,country}','"CA"')where id='10000000-0000-4000-8000-000000000011';
+update events set field_provenance='{"event_type":{"source":"human"}}'where id='10000000-0000-4000-8000-000000000012';
+insert into content_revisions values('events','10000000-0000-4000-8000-000000000013','human',array['title']);
+update event_quality_issues set evidence='{"manual_hold":true}'where id='10000000-0000-4000-8000-000000000014';
+update event_quality_issues set reviewed_by='20000000-0000-4000-8000-000000000001'where id='10000000-0000-4000-8000-000000000015';
+update event_quality_issues set resolution='Retain other'where id='10000000-0000-4000-8000-000000000016';
+update events set duplicate_of_id='10000000-0000-4000-8000-000000000001'where id='10000000-0000-4000-8000-000000000017';
+insert into event_sources(id,event_id,source_slug)values('30000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000018','qcal');
+update event_sources set payload=jsonb_set(payload,'{raw,description}',to_jsonb(repeat('x',18001)))where id='10000000-0000-4000-8000-000000000019';
+update event_sources set payload=jsonb_set(payload,'{raw,description}','"Short"')where id='10000000-0000-4000-8000-000000000020';
+update events set start_date=null where id='10000000-0000-4000-8000-000000000021';
+update event_sources set payload=jsonb_set(payload,'{normalized,metadata,url}','"https://outxout.com/event/wrong"')where id='10000000-0000-4000-8000-000000000022';
+update event_sources set payload=jsonb_set(payload,'{raw,event_id}','"invalid"')where id='10000000-0000-4000-8000-000000000023';
+update event_sources set payload=jsonb_set(payload,'{normalized,sourceId}','"wrong"')where id='10000000-0000-4000-8000-000000000024';
+update event_sources set payload_hash=encode(extensions.digest(payload::text,'sha256'),'hex')where source_slug='outxout';
+update event_sources set payload_hash=repeat('a',64)where id='10000000-0000-4000-8000-000000000006';
+"""
+captured_checks="""
+do $$begin
+ if (select count(*)from events where api_private.jev_captured_category_source(id)is not null)<>1
+ then raise exception 'Invalid captured identity, date, hash or protected review accepted';end if;
+ if has_function_privilege('anon','api_private.jev_captured_category_source(uuid,boolean)','EXECUTE')
+  or has_function_privilege('authenticated','api_private.jev_captured_category_source(uuid,boolean)','EXECUTE')
+ then raise exception 'Private capture helper exposed';end if;
+end$$;
+insert into admin_review_cases(id,fingerprint,active,item,members,family)
+ values('10000000-0000-4000-8000-000000000001','captured-category',true,
+ jsonb_build_object('id','10000000-0000-4000-8000-000000000001','queue_type','event-quality','title','Game evening',
+ 'entity_id','10000000-0000-4000-8000-000000000001','entity_table','events','meta',jsonb_build_object('issue_code','CATEGORY_UNRESOLVED')),'[]','record');
+update event_types set is_active=true where slug='social';
+create temp table captured_ctx as select api_private.jev_context('10000000-0000-4000-8000-000000000001')c;
+do $$begin
+ if (select c#>>'{related,category_source,description}'from captured_ctx)not like 'Join the board game%'
+ then raise exception 'Native context lost qualified source prose';end if;
+end$$;
+update event_sources set payload=jsonb_set(payload,'{raw,description}','"Changed source programme with different activities and sufficient publisher text."')where id='10000000-0000-4000-8000-000000000001';
+update event_sources set payload_hash=encode(extensions.digest(payload::text,'sha256'),'hex')where id='10000000-0000-4000-8000-000000000001';
+do $$begin
+ if api_private.jev_context('10000000-0000-4000-8000-000000000001')->>'input_hash'=(select c->>'input_hash'from captured_ctx)
+ then raise exception 'Source content changed without changing native input hash';end if;
+end$$;
+update event_sources s set payload=b.payload,payload_hash=encode(extensions.digest(b.payload::text,'sha256'),'hex')from capture_valid_before b where s.id=b.id and s.id='10000000-0000-4000-8000-000000000001';
+create temp table captured_claim as select public.claim_jev_review_job('10000000-0000-4000-8000-000000000001')j;
+update captured_ctx set c=public.get_jev_review_context('10000000-0000-4000-8000-000000000001',(select(j->0->>'lease_token')::uuid from captured_claim));
+update event_sources set payload=jsonb_set(payload,'{raw,description}','"Changed programme after model review with different activities in publisher text."')where id='10000000-0000-4000-8000-000000000001';
+update event_sources set payload_hash=encode(extensions.digest(payload::text,'sha256'),'hex')where id='10000000-0000-4000-8000-000000000001';
+do $$declare r jsonb;begin
+ r:=public.finish_jev_review_job('10000000-0000-4000-8000-000000000001',(select(j->0->>'lease_token')::uuid from captured_claim),
+ (select c->>'input_hash'from captured_ctx),(select result.r from result),(select e from evidence),false);
+ if r->>'status'<>'stale' or (select event_type from events where id='10000000-0000-4000-8000-000000000001')<>'other'
+ then raise exception 'Stale captured source applied %',r;end if;
+end$$;
+update event_sources s set payload=b.payload,payload_hash=encode(extensions.digest(b.payload::text,'sha256'),'hex')from capture_valid_before b where s.id=b.id and s.id='10000000-0000-4000-8000-000000000001';
+update admin_review_automation_jobs set next_attempt_at=now()where case_id='10000000-0000-4000-8000-000000000001';
+update captured_claim set j=public.claim_jev_review_job('10000000-0000-4000-8000-000000000001');
+update captured_ctx set c=public.get_jev_review_context('10000000-0000-4000-8000-000000000001',(select(j->0->>'lease_token')::uuid from captured_claim));
+do $$declare r jsonb;begin
+ r:=public.finish_jev_review_job('10000000-0000-4000-8000-000000000001',(select(j->0->>'lease_token')::uuid from captured_claim),
+ (select c->>'input_hash'from captured_ctx),(select result.r from result),(select e from evidence),false);
+ if r->>'status'<>'applied' or (select event_type from events where id='10000000-0000-4000-8000-000000000001')<>'social'
+ then raise exception 'Qualified category failed native apply %',r;end if;
+ if not exists(select 1 from admin_review_automation_audit where case_id='10000000-0000-4000-8000-000000000001')
+ then raise exception 'Missing native machine audit';end if;
+ if exists(select 1 from category_function_before b join pg_proc p on p.oid=b.oid
+  where row(p.proowner,p.proacl,p.prosecdef,p.proconfig)is distinct from row(b.proowner,b.proacl,b.prosecdef,b.proconfig))
+ then raise exception 'Capture integration changed native security configuration';end if;
+end$$;
+"""
+
 with tempfile.TemporaryDirectory(prefix='jev-review-pg-')as tmp:
  data=Path(tmp)/'data';sock=Path(tmp)/'sock';sock.mkdir()
  subprocess.run([str(PG/'initdb'),'-D',str(data),'-A','trust','--no-locale'],check=True,stdout=subprocess.DEVNULL)
@@ -295,6 +396,19 @@ with tempfile.TemporaryDirectory(prefix='jev-review-pg-')as tmp:
   category_fix=(ROOT/'supabase/migrations/20261118142359_use_active_review_event_categories.sql').read_text()
   sql+="create temp table category_function_before as select oid,proowner,proacl,prosecdef,proconfig from pg_proc where oid='api_private.jev_context(uuid,boolean)'::regprocedure;"
   sql+=category_fix+category_fix+category_catalog_checks
-  subprocess.run([str(PG/'psql'),'-X','-v','ON_ERROR_STOP=1','-h',str(sock),'-p','55439','postgres'],input=sql,text=True,check=True,stdout=subprocess.DEVNULL)
+  sql+=captured_schema+(ROOT/'supabase/migrations/99991796062706_review_captured_category_sources.sql').read_text()+captured_checks
+  command=[str(PG/'psql'),'-X','-v','ON_ERROR_STOP=1','-h',str(sock),'-p','55439','postgres']
+  subprocess.run(command,input=sql,text=True,check=True,stdout=subprocess.DEVNULL)
+  subprocess.run(command,input="update events set event_type='other',field_provenance='{}'where id='10000000-0000-4000-8000-000000000001';update event_quality_issues set status='open'where id='10000000-0000-4000-8000-000000000001';",text=True,check=True,stdout=subprocess.DEVNULL)
+  holder=subprocess.Popen(command+['-c',"set application_name='qg-capture-lock-test';begin;select api_private.jev_captured_category_source('10000000-0000-4000-8000-000000000001',true);select pg_sleep(3);rollback;"],text=True,stdout=subprocess.DEVNULL)
+  try:
+   for _ in range(40):
+    locked=subprocess.check_output(command+['-Atc',"select exists(select 1 from pg_locks l join pg_stat_activity a on a.pid=l.pid where a.application_name='qg-capture-lock-test'and l.relation='event_sources'::regclass and l.mode='RowShareLock'and l.granted)"],text=True).strip()
+    if locked=='t':break
+    time.sleep(.05)
+   else:raise AssertionError('Native captured-source lock not acquired')
+   writer=subprocess.run(command+['-c',"set lock_timeout='300ms';update event_sources set payload_hash=payload_hash where id='10000000-0000-4000-8000-000000000001';"],text=True,capture_output=True)
+   assert writer.returncode!=0 and 'lock timeout'in writer.stderr,'Concurrent source writer bypassed native capture lock'
+  finally:holder.wait(timeout=10)
  finally:subprocess.run([str(PG/'pg_ctl'),'-D',str(data),'-m','fast','-w','stop'],check=True,stdout=subprocess.DEVNULL)
-print('PASS: migration, source-backed apply, dry run, stale source refusal, duplicate refusal, atomic rollback, pause, machine audit, service permissions, JSON shape/privacy projection, nullable staging context, public adapter/entity authorization, active category catalogue, taxonomy-change refusal and stale-input hash refusal')
+print('PASS: migration, source-backed apply, dry run, stale source refusal, duplicate refusal, atomic rollback, pause, machine audit, service permissions, JSON shape/privacy projection, nullable staging context, public adapter/entity authorization, active category catalogue, taxonomy-change refusal, identity-bound category captures, protected holds and stale-input hash refusal')
