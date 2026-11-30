@@ -86,6 +86,8 @@ Deno.serve(
       for (const item of items) {
         let description = cleanEventDescription(item.description ?? '');
         let issues = eventDescriptionIssues(description, item.title, item.content_language);
+        const metadataOnly = item.content_language !== 'en' && description === item.description &&
+          eventDescriptionIssues(description, item.title).length === 0;
         let state =
           issues.includes('edition_conflict') || issues.includes('markup_residue')
             ? 'review'
@@ -108,7 +110,7 @@ Deno.serve(
             });
             if (cached.error) throw new Error(cached.error.message);
             if (
-              typeof cached.data === 'string' &&
+              typeof cached.data === 'string' && (!metadataOnly || cached.data === description) &&
               !validateEventDescriptionEdit(
                 sourceDescription,
                 {
@@ -137,33 +139,37 @@ Deno.serve(
               state = 'review';
             } else {
               modelEdits++;
-              const budget = await consumeLlmBudget(db, 'event-description-cleanup', 2);
+              const budget = await consumeLlmBudget(db, 'event-description-cleanup', metadataOnly ? 1 : 2);
               if (budget.degraded) throw new Error('budget_unavailable');
               if (!budget.allowed) throw new Error('budget_exhausted');
-              const result = await chatCompletion(db, {
-                model: CF_MODEL_STRONG,
-                callerFn: 'event-description-cleanup',
-                contextKey: item.id,
-                messages: [
-                  { role: 'system', content: EVENT_DESCRIPTION_PROMPT },
-                  { role: 'user', content: JSON.stringify({ title: item.title, description,
-                    required_numeric_tokens: [...new Set(description.match(/\d+(?:[.,:]\d+)*/g) ?? [])],
-                    required_contacts: description.match(/https?:\/\/[^\s<>]+|[\w.+-]+@[\w.-]+\.[a-z]{2,}/gi) ?? [],
-                  }) },
-                ],
-                temperature: 0,
-                max_tokens: 3000,
-                response_format: { type: 'json_object' },
-                waitMs: 0,
-                deadlineAt: Date.now() + 25000,
-              });
               let parsed: unknown;
-              for (const candidate of extractJsonCandidates(result.content)) {
-                try {
-                  parsed = JSON.parse(candidate);
-                  break;
-                } catch {
-                  /* try next JSON candidate */
+              if (metadataOnly) {
+                parsed = { description, language: 'en', review: false };
+              } else {
+                const result = await chatCompletion(db, {
+                  model: CF_MODEL_STRONG,
+                  callerFn: 'event-description-cleanup',
+                  contextKey: item.id,
+                  messages: [
+                    { role: 'system', content: EVENT_DESCRIPTION_PROMPT },
+                    { role: 'user', content: JSON.stringify({ title: item.title, description,
+                      required_numeric_tokens: [...new Set(description.match(/\d+(?:[.,:]\d+)*/g) ?? [])],
+                      required_contacts: description.match(/https?:\/\/[^\s<>]+|[\w.+-]+@[\w.-]+\.[a-z]{2,}/gi) ?? [],
+                    }) },
+                  ],
+                  temperature: 0,
+                  max_tokens: 3000,
+                  response_format: { type: 'json_object' },
+                  waitMs: 0,
+                  deadlineAt: Date.now() + 25000,
+                });
+                for (const candidate of extractJsonCandidates(result.content)) {
+                  try {
+                    parsed = JSON.parse(candidate);
+                    break;
+                  } catch {
+                    /* try next JSON candidate */
+                  }
                 }
               }
               issues = validateEventDescriptionEdit(description, parsed, item.title);
