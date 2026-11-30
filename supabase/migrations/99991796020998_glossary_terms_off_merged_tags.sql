@@ -15,7 +15,7 @@
 -- Guarded on the defect, so a concurrent fix turns this into a no-op instead
 -- of aborting `db push`; the postcondition asserts the reached state over the
 -- whole table, not this file's own writes.
-select set_config('app.actor', 'migration:99991795983281_glossary_terms_off_merged_tags', true);
+select set_config('app.actor', 'migration:99991796020998_glossary_terms_off_merged_tags', true);
 
 update public.glossary_link_terms t
    set tag_id = term.terminal_id
