@@ -102,8 +102,11 @@ export default function AdminNewsAuthors() {
         subtitle="Manage article bylines. Counts include archived and duplicate articles."
         actions={
           <div className="flex flex-wrap gap-2">
-            <ExportExcelButton onExport={() => exportNewsAuthors(search, 'Excel')} />
-            <ExportExcelButton format="CSV" onExport={() => exportNewsAuthors(search, 'CSV')} />
+            {/* Spreadsheet export is a desktop task. */}
+            <span className="hidden gap-2 sm:contents">
+              <ExportExcelButton onExport={() => exportNewsAuthors(search, 'Excel')} />
+              <ExportExcelButton format="CSV" onExport={() => exportNewsAuthors(search, 'CSV')} />
+            </span>
             <Button variant="outline" asChild>
               <Link to="/admin/content/news_articles">News Articles</Link>
             </Button>
