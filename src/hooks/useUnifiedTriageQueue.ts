@@ -1,7 +1,7 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { untypedRpc } from '@/integrations/supabase/untyped';
-import { useAuth } from '@/hooks/useAuth';
-
+/**
+ * Shared triage item shape. The `get_unified_triage_queue` hook that used to live here had no
+ * caller left after /admin moved to `get_admin_review_worklist`, so only the types remain.
+ */
 export interface TriageItem {
   id: string;
   queue_type: string;
@@ -19,42 +19,6 @@ export interface TriageItem {
   meta: Record<string, unknown>;
   /** Per-item safety gating from the queue view, e.g. {requires_confirm, risk_tier}. */
   risk_flags?: Record<string, unknown>;
-}
-
-export interface TriageFilters {
-  queueTypes: string[] | null;
-  contentTypes: string[] | null;
-  search: string;
-  sort: 'priority' | 'age' | 'confidence';
-  page: number;
-  perPage: number;
-}
-
-interface TriageResult {
-  items: TriageItem[];
-  total: number;
-  page: number;
-  per_page: number;
-}
-
-export function useUnifiedTriageQueue(filters: TriageFilters) {
-  return useQuery({
-    queryKey: ['triage-queue', filters],
-    queryFn: async (): Promise<TriageResult> => {
-      const { data, error } = await untypedRpc<TriageResult>('get_unified_triage_queue', {
-        p_queue_types: filters.queueTypes,
-        p_content_types: filters.contentTypes,
-        p_search: filters.search || null,
-        p_sort: filters.sort,
-        p_page: filters.page,
-        p_per_page: filters.perPage,
-      });
-      if (error) throw error;
-      return data as TriageResult;
-    },
-    staleTime: 30_000,
-    refetchInterval: 60_000,
-  });
 }
 
 /**
@@ -77,43 +41,3 @@ export function useUnifiedTriageQueue(filters: TriageFilters) {
 export const AUTO_DECISION_MIN_CONFIDENCE = 0.8;
 
 export type TriageActionType = 'approve' | 'reject' | 'skip' | 'reopen';
-
-export function useTriageAction() {
-  const qc = useQueryClient();
-  const { user } = useAuth();
-
-  return useMutation({
-    mutationFn: async (params: {
-      itemId: string;
-      queueType: string;
-      action: TriageActionType;
-      notes?: string;
-      cannedSlug?: string;
-      notify?: boolean;
-      /** Explicit high-risk confirmation (items with risk_flags.requires_confirm). */
-      confirm?: boolean;
-      /** Queue-specific extras (e.g. chosen merge target). */
-      payload?: Record<string, unknown>;
-    }) => {
-      // p_notes / p_canned_slug are passed as `string | null`, but the generated
-      // optional args reject null — route through untypedRpc to keep the null args.
-      const { data, error } = await untypedRpc('triage_action', {
-        p_item_id: params.itemId,
-        p_queue_type: params.queueType,
-        p_action: params.action,
-        p_user_id: user?.id,
-        p_notes: params.notes || null,
-        p_canned_slug: params.cannedSlug || null,
-        p_notify: params.notify ?? true,
-        p_confirm: params.confirm ?? false,
-        p_payload: params.payload ?? null,
-      });
-      if (error) throw error;
-      return data;
-    },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['triage-queue'] });
-      qc.invalidateQueries({ queryKey: ['admin-counts'] });
-    },
-  });
-}

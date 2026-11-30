@@ -20,11 +20,12 @@ test.describe('unified admin review queue', () => {
   // on the grounds that this test still passes -- it passes either way, which is precisely why
   // the protection had to be relocated rather than left implied. The lever for putting the union
   // back into a user request is admin_review_queue_top_depth(), not this spec.
+  // The landing list is the 'human' scope (99991796066282): only cases a person must decide.
   test('the landing queue renders the full registered source contract', async ({ page }) => {
     const responsePromise = page.waitForResponse(
       (r) =>
         r.url().includes('/rpc/get_admin_review_worklist') &&
-        r.request().postDataJSON()?.p_scope === 'ready',
+        r.request().postDataJSON()?.p_scope === 'human',
     );
     await page.goto('/admin');
     await expect(page.getByRole('heading', { name: 'Review queue', exact: true })).toBeVisible();
@@ -37,7 +38,10 @@ test.describe('unified admin review queue', () => {
     );
     // The two populations must partition the queue, or rows are counted twice or not at all.
     expect(data.decisions_total + data.findings_total).toBe(data.all_total);
-    expect(data.total).toBe(data.ready_total);
+    expect(data.total).toBe(data.human_total);
+    // Non-vacuous and narrower than the whole worklist: a human scope equal to case_total means
+    // the predicate matched everything, i.e. machines were given nothing.
+    expect(data.human_total).toBeLessThan(data.case_total);
     expect(data.ready_total + data.research_total + data.blocked_total).toBe(data.case_total);
     expect(data.worklist_available).toBe(true);
     // Non-degenerate in both directions: 0 findings means the registry matched nothing, 0
@@ -58,7 +62,7 @@ test.describe('unified admin review queue', () => {
         await page.evaluate(() => document.documentElement.scrollHeight - innerHeight),
         'The queue scrolls its panes instead of stretching the page below the decision controls',
       ).toBeLessThanOrEqual(1);
-    } else await expect(page.getByText('No decisions ready')).toBeVisible();
+    } else await expect(page.getByText('Nothing needs you')).toBeVisible();
   });
   test('the all-inclusive scope still reaches every row, so nothing is hidden', async ({
     page,
@@ -69,7 +73,7 @@ test.describe('unified admin review queue', () => {
     const initialResponse = page.waitForResponse(
       (r) =>
         r.url().includes('/rpc/get_admin_review_worklist') &&
-        r.request().postDataJSON()?.p_scope === 'ready',
+        r.request().postDataJSON()?.p_scope === 'human',
     );
     await page.goto('/admin');
     await expect(page.getByRole('heading', { name: 'Review queue', exact: true })).toBeVisible();
@@ -83,6 +87,7 @@ test.describe('unified admin review queue', () => {
         r.url().includes('/rpc/get_admin_review_queue') &&
         r.request().postDataJSON()?.p_scope === 'decisions',
     );
+    await page.getByRole('button', { name: 'Automation', exact: true }).click();
     await page.getByRole('combobox', { name: 'Source task scope' }).selectOption('decisions');
     const rawResponse = await rawResponsePromise;
     expect(rawResponse.ok()).toBe(true);
@@ -95,6 +100,7 @@ test.describe('unified admin review queue', () => {
         r.url().includes('/rpc/get_admin_review_queue') &&
         r.request().postDataJSON()?.p_scope === 'all',
     );
+    await page.getByRole('button', { name: 'Automation', exact: true }).click();
     await page.getByRole('combobox', { name: 'Source task scope' }).selectOption('all');
     const response = await responsePromise;
     expect(
@@ -110,7 +116,7 @@ test.describe('unified admin review queue', () => {
     const initialResponse = page.waitForResponse(
       (r) =>
         r.url().includes('/rpc/get_admin_review_worklist') &&
-        r.request().postDataJSON()?.p_scope === 'ready',
+        r.request().postDataJSON()?.p_scope === 'human',
     );
     await page.goto('/admin');
     await expect(page.getByRole('heading', { name: 'Review queue', exact: true })).toBeVisible();
@@ -124,6 +130,7 @@ test.describe('unified admin review queue', () => {
         r.url().includes('/rpc/get_admin_review_queue') &&
         r.request().postDataJSON()?.p_scope === 'overdue',
     );
+    await page.getByRole('button', { name: 'Automation', exact: true }).click();
     await page.getByRole('combobox', { name: 'Source task scope' }).selectOption('overdue');
     const response = await responsePromise;
     expect(
