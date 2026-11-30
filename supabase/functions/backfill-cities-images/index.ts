@@ -13,8 +13,8 @@ import { wikipediaCandidate } from './wiki-candidate.ts'
 // Multiple candidates are ranked by city/country/landmark evidence. Ambiguous
 // results enter review; they are never guessed into a public city record.
 //
-// Idempotent. Cron-scheduled (daily 04:45 UTC). Ordered by population DESC
-// so the most-visited cities get pictures first.
+// Idempotent. Cron-scheduled (daily 04:45 UTC). Flagged covers first, then cities
+// least recently tried (enrichment_status.city_image_backfill.at), then population.
 //
 // Body params (all optional):
 //   - batch_size  : 1..100 (default 50)
@@ -127,6 +127,7 @@ interface CityRow {
   notable_landmarks: string[] | null
   field_provenance: Record<string, unknown> | null
   wikidata_qid: string | null
+  enrichment_status: Record<string, unknown> | null
   countries: { name: string | null } | null
 }
 
@@ -288,11 +289,15 @@ Deno.serve(
 
     let q = supabase
       .from('cities')
-      .select('id, name, notable_landmarks, field_provenance, wikidata_qid, countries:country_id(name)')
+      .select('id, name, notable_landmarks, field_provenance, wikidata_qid, enrichment_status, countries:country_id(name)')
       .is('duplicate_of_id', null)
       .not('shell_status', 'in', '(ghost,merged,placeholder)')
       .eq('seo_indexable', true)
       .or('and(image_url.is.null,curated_image_url.is.null),image_flagged.eq.true')
+      // A wrong public cover first, then least-recently tried. Ordering by population alone
+      // re-selected the same ambiguous head every run and never reached the rest.
+      .order('image_flagged', { ascending: false })
+      .order('enrichment_status->city_image_backfill->>at', { ascending: true, nullsFirst: true })
       .order('population', { ascending: false })
       .limit(batchSize)
 
@@ -322,6 +327,11 @@ Deno.serve(
     let failed = 0
 
     for (const city of candidates) {
+      if (!dryRun) {
+        await supabase.from('cities').update({
+          enrichment_status: { ...(city.enrichment_status ?? {}), city_image_backfill: { at: new Date().toISOString() } },
+        }).eq('id', city.id)
+      }
       const country = city.countries?.name
       const query = country
         ? `${city.name} ${country} city skyline architecture`
