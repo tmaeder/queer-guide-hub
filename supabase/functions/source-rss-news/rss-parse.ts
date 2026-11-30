@@ -14,11 +14,11 @@ export function rssBatchLimits(feeds: unknown, articles: unknown) {
     const numeric = Number(value ?? fallback)
     return Number.isFinite(numeric) ? Math.max(1, Math.min(ceiling, Math.floor(numeric))) : fallback
   }
-  return { maxFeeds: bounded(feeds, 3, 3), maxArticles: bounded(articles, 20, 20) }
+  return { maxFeeds: bounded(feeds, 1, 1), maxArticles: bounded(articles, 20, 20) }
 }
 
 export function rssRemainingItems(maxArticles: number, accumulated: number) {
-  return Math.max(0, Math.min(maxArticles, 60 - accumulated))
+  return Math.max(0, Math.min(maxArticles, 20 - accumulated))
 }
 
 // `maxItems` bounds how many items are PARSED, not just how many are returned.
