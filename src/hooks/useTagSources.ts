@@ -53,7 +53,7 @@ export type ClinicalSourceType = (typeof CLINICAL_SOURCE_TYPES)[number];
  * there are two Yogyakarta documents eleven years apart and which one a definition
  * rests on changes what it covers. Enforced by
  * `tag_sources_public_requires_citation` — see
- * `supabase/migrations/99991796064042_tag_sources_soft_law_yogyakarta.sql`.
+ * `supabase/migrations/99991796066118_tag_sources_soft_law_yogyakarta.sql`.
  */
 export const SOFT_LAW_SOURCE_TYPES = ['soft_law'] as const;
 export type SoftLawSourceType = (typeof SOFT_LAW_SOURCE_TYPES)[number];

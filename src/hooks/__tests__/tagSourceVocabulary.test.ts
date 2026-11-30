@@ -37,7 +37,7 @@ const migration = (file: string) =>
  * load-bearing half of that change: left alone, every assertion below would keep
  * passing against SQL that no longer runs.
  */
-const CLINICAL_MIGRATION = '99991796064042_tag_sources_soft_law_yogyakarta.sql';
+const CLINICAL_MIGRATION = '99991796066118_tag_sources_soft_law_yogyakarta.sql';
 /** Still defined where it was introduced. */
 const LEGAL_MIGRATION = '20260906100000_tag_sources_legal_citations.sql';
 /**

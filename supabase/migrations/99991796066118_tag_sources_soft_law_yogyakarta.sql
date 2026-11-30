@@ -132,7 +132,7 @@
 
 set local statement_timeout = '600s';
 
-select set_config('app.actor', 'migration:99991796064042_tag_sources_soft_law_yogyakarta', true);
+select set_config('app.actor', 'migration:99991796066118_tag_sources_soft_law_yogyakarta', true);
 
 -- ── Vocabulary ─────────────────────────────────────────────────────────────
 ALTER TABLE public.tag_sources DROP CONSTRAINT IF EXISTS tag_sources_source_type_check;

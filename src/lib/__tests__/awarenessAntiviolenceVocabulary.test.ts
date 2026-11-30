@@ -21,9 +21,9 @@ import { resolve } from 'node:path';
  */
 
 const MIG_DIR = resolve(__dirname, '../../../supabase/migrations');
-const ROUND_1 = '99991796064043_awareness_antiviolence_vocabulary.sql';
-const ROUND_2 = '99991796064045_antiracism_gender_contested_vocabulary.sql';
-const ALIASES = '99991796064046_awareness_vocabulary_aliases.sql';
+const ROUND_1 = '99991796066121_awareness_antiviolence_vocabulary.sql';
+const ROUND_2 = '99991796066123_antiracism_gender_contested_vocabulary.sql';
+const ALIASES = '99991796066126_awareness_vocabulary_aliases.sql';
 
 const raw = (f: string) => readFileSync(resolve(MIG_DIR, f), 'utf8');
 
@@ -131,9 +131,7 @@ describe('awareness / anti-violence vocabulary: the created rows', () => {
       const inserts = code(f).match(/insert into public\.unified_tags \(/g) ?? [];
       expect(inserts.length, `${f} insert count`).toBeGreaterThan(0);
       const roles = code(f).match(/'utility'/g) ?? [];
-      expect(roles.length, `${f} explicit publication_role`).toBe(
-        f === ROUND_1 ? 29 : 17,
-      );
+      expect(roles.length, `${f} explicit publication_role`).toBe(f === ROUND_1 ? 29 : 17);
     }
   });
 
@@ -233,13 +231,17 @@ describe('awareness / anti-violence vocabulary: the created rows', () => {
         if (!list.some((s) => created.has(s))) continue;
         // no stray or typo'd slug may appear in a cohort postcondition
         for (const s of list) {
-          expect(created, `${f}: postcondition names ${s}, which the file does not create`)
-            .toContain(s);
+          expect(
+            created,
+            `${f}: postcondition names ${s}, which the file does not create`,
+          ).toContain(s);
         }
         if (n === created.size) {
           sawCohortWide++;
-          expect(new Set(list), `${f}: a postcondition comparing against ${n} covers ${list.length} slugs`)
-            .toEqual(created);
+          expect(
+            new Set(list),
+            `${f}: a postcondition comparing against ${n} covers ${list.length} slugs`,
+          ).toEqual(created);
         }
       }
       expect(sawCohortWide, `${f}: must assert the whole cohort at least once`).toBeGreaterThan(0);
