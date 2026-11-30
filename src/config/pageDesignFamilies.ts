@@ -88,6 +88,9 @@ const DIRECTORY_PAGES = new Set([
   'Organizations',
   'Personalities',
   'Podcasts',
+  // /spots is the combined Places + Organizations directory; both of its
+  // halves already sit in this family.
+  'Spots',
   'TagsIndex',
   'UserDirectory',
   'Venues',
