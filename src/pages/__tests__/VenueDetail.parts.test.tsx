@@ -1,7 +1,10 @@
 /**
  * @vitest-environment jsdom
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+
+const coverCredit = vi.hoisted(() => ({ data: null as null | Record<string, string> }));
+vi.mock('@/hooks/useVenueCoverCredit', () => ({ useVenueCoverCredit: () => coverCredit }));
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { ReactElement } from 'react';
 
@@ -307,6 +310,24 @@ describe('VenueBodyLead', () => {
     );
     expect(html).toContain('<figure');
     expect(html).toContain('room.jpg');
+  });
+
+  it('credits the cover photo it belongs to, and no other', () => {
+    coverCredit.data = {
+      url: 'https://img.queer.guide/venue-images/a.jpg',
+      attribution: 'Jane Doe',
+      license: 'CC BY-SA 4.0',
+      source: 'wikimedia',
+    };
+    const own = renderToStaticMarkup(
+      <VenueBodyLead venue={{ ...base, images: ['https://img.queer.guide/venue-images/a.jpg'] }} />,
+    );
+    expect(own).toContain('Jane Doe · CC BY-SA 4.0 · via Wikimedia Commons');
+    const other = renderToStaticMarkup(
+      <VenueBodyLead venue={{ ...base, images: ['https://img.example/room.jpg'] }} />,
+    );
+    expect(other).not.toContain('Jane Doe');
+    coverCredit.data = null;
   });
 });
 

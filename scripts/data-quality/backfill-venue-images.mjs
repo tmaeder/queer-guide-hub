@@ -23,7 +23,7 @@ function flag(name, fallback) {
 const DRY_RUN = args.includes('--dry-run')
 const VERBOSE = args.includes('--verbose') || DRY_RUN
 const TIER = flag('tier', 'commons')
-const BATCH = Number(flag('batch', 20))
+const BATCH = Number(flag('batch', 10))
 const MAX_BATCHES = Number(flag('max-batches', 40))
 const SLEEP_MS = Number(flag('sleep', 3000))
 // Resume a run without re-processing (and re-counting misses on) its head.

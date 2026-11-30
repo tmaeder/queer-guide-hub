@@ -178,7 +178,7 @@ async function websitePool(v: Venue): Promise<{ pool: VenueImageCandidate[]; byt
       source: 'venue_website',
       sourceRef: page.url || v.website!,
       text: [metaContent(html, 'og:title'), metaContent(html, 'og:image:alt')].filter(Boolean).map((x) => decodeEntities(x!)).join(' '),
-      license: 'Venue website',
+      license: "Photo from the venue's website",
       attribution: host,
       width: size?.width,
       height: size?.height,
@@ -186,9 +186,15 @@ async function websitePool(v: Venue): Promise<{ pool: VenueImageCandidate[]; byt
   }
 }
 
-async function pick(v: Venue, pool: VenueImageCandidate[]): Promise<{ c: VenueImageCandidate; verdict: VenueImageVerdict } | null> {
-  let first: { c: VenueImageCandidate; verdict: VenueImageVerdict } | null = null
+/** Candidates the guard would send to review, in pool order, plus the first refusal. */
+async function reviewable(
+  v: Venue,
+  pool: VenueImageCandidate[],
+): Promise<{ ok: Array<{ c: VenueImageCandidate; verdict: VenueImageVerdict }>; firstRefusal: { c: VenueImageCandidate; verdict: VenueImageVerdict } | null }> {
+  const ok: Array<{ c: VenueImageCandidate; verdict: VenueImageVerdict }> = []
+  let firstRefusal: { c: VenueImageCandidate; verdict: VenueImageVerdict } | null = null
   for (const c of pool) {
+    if (ok.length >= MAX_PIXEL_CHECKS) break
     let verdict = venueImageVerdict(v, c)
     if (verdict.decision === 'review' && c.source === 'wikimedia') {
       if ((await depictsNamedPerson(c.sourceRef)) === true) {
@@ -196,10 +202,10 @@ async function pick(v: Venue, pool: VenueImageCandidate[]): Promise<{ c: VenueIm
         verdict = venueImageVerdict(v, c)
       }
     }
-    if (verdict.decision === 'review') return { c, verdict }
-    first ??= { c, verdict }
+    if (verdict.decision === 'review') ok.push({ c, verdict })
+    else firstRefusal ??= { c, verdict }
   }
-  return first
+  return { ok, firstRefusal }
 }
 
 const CF_ACCOUNT_ID = Deno.env.get('CF_ACCOUNT_ID') || Deno.env.get('CLOUDFLARE_ACCOUNT_ID') || ''
@@ -207,6 +213,8 @@ const CF_AI_TOKEN = Deno.env.get('CF_AI_API_TOKEN') || Deno.env.get('CLOUDFLARE_
 const DETECT_MODEL = '@cf/facebook/detr-resnet-50'
 /** Any person box at or above this score refuses the photo. */
 const PERSON_MIN_SCORE = 0.5
+/** Most reviewable candidates per venue whose pixels are checked. */
+const MAX_PIXEL_CHECKS = 4
 
 /**
  * Highest "person" score an object detector finds in the image, or null when
@@ -368,34 +376,49 @@ Deno.serve(async (req) => {
         refused++
         continue
       }
-      const picked = await pick(v, pool)
-      if (!picked || picked.verdict.decision === 'refuse') {
-        results.push({ slug: v.slug, tier, decision: 'refused', why: picked?.verdict.why ?? 'no_hits', url: picked?.c.url })
+      const { ok, firstRefusal } = await reviewable(v, pool)
+      if (ok.length === 0) {
+        results.push({ slug: v.slug, tier, decision: 'refused', why: firstRefusal?.verdict.why ?? 'no_hits', url: firstRefusal?.c.url })
         refused++
         continue
       }
-      const { c, verdict } = picked
 
-      // Look at the pixels before anyone is asked to: no people, ever.
-      const img = siteBytes.bytes && siteBytes.type
-        ? { bytes: siteBytes.bytes, type: siteBytes.type }
-        : await fetchBytes(c.url)
-      if (!img) {
-        results.push({ slug: v.slug, tier, decision: 'error', why: 'image_fetch_failed', url: c.url })
+      // Look at the pixels before anyone is asked to: no people, ever. Try the
+      // next reviewable candidate when one shows people.
+      let chosen: { c: VenueImageCandidate; verdict: VenueImageVerdict; img: { bytes: Uint8Array; type: string } } | null = null
+      let lastWhy = ''
+      let unavailable = false
+      for (const cand of ok) {
+        const img = cand.c.source === 'venue_website' && siteBytes.bytes && siteBytes.type
+          ? { bytes: siteBytes.bytes, type: siteBytes.type }
+          : await fetchBytes(cand.c.url)
+        if (!img) {
+          lastWhy = 'image_fetch_failed'
+          continue
+        }
+        const persons = await personScore(img.bytes)
+        if (persons === null) {
+          unavailable = true
+          break
+        }
+        if (persons >= PERSON_MIN_SCORE) {
+          lastWhy = `people_detected:${persons.toFixed(2)}`
+          continue
+        }
+        chosen = { ...cand, img }
+        break
+      }
+      if (unavailable) {
+        results.push({ slug: v.slug, tier, decision: 'error', why: 'people_check_unavailable' })
         errors++
         continue
       }
-      const persons = await personScore(img.bytes)
-      if (persons === null) {
-        results.push({ slug: v.slug, tier, decision: 'error', why: 'people_check_unavailable', url: c.url })
-        errors++
-        continue
-      }
-      if (persons >= PERSON_MIN_SCORE) {
-        results.push({ slug: v.slug, tier, decision: 'refused', why: `people_detected:${persons.toFixed(2)}`, url: c.url })
+      if (!chosen) {
+        results.push({ slug: v.slug, tier, decision: 'refused', why: lastWhy || 'no_hits', url: ok[0].c.url })
         refused++
         continue
       }
+      const { c, verdict, img } = chosen
 
       if (dryRun) {
         results.push({ slug: v.slug, tier, decision: 'queued', why: `dry_run:${verdict.why}`, url: c.url })
