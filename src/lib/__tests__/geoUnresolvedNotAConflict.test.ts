@@ -44,3 +44,18 @@ describe('99991796072315: unresolved place class is missing evidence, not a conf
     expect(sql).toContain("statement_timeout=''110s''");
   });
 });
+
+describe('99991796072559: the backlog runner logs its repairs', () => {
+  const log = readFileSync(
+    join(process.cwd(), 'supabase/migrations/99991796072559_geo_reverify_log_repairs.sql'),
+    'utf8',
+  )
+    .replace(/^\s*--.*$/gm, '')
+    .toLowerCase();
+  it('writes an autonomy_ repair per place and still never touches the audit status', () => {
+    expect(log).toContain("'autonomy_geo_unresolved_reverified'");
+    expect(log).toContain('insert into public.admin_review_repairs');
+    expect(log).not.toMatch(/update\s+public\.cities/);
+    expect(log).toContain("not in ('non_city','review')");
+  });
+});
