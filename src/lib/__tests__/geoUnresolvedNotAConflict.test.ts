@@ -59,3 +59,38 @@ describe('99991796072559: the backlog runner logs its repairs', () => {
     expect(log).toContain("not in ('non_city','review')");
   });
 });
+
+describe('99991796073730: classification on a content-bearing place is not a review issue', () => {
+  const m = readFileSync(
+    join(process.cwd(), 'supabase/migrations/99991796073730_geo_classification_content_places.sql'),
+    'utf8',
+  )
+    .replace(/^\s*--.*$/gm, '')
+    .toLowerCase();
+  const issue = m.slice(
+    m.indexOf('create or replace function public.geo_cms_classification_issue'),
+    m.indexOf('create or replace function api_private.run_geo_reverify_review_backlog'),
+  );
+  const runner = m.slice(
+    m.indexOf('create or replace function api_private.run_geo_reverify_review_backlog'),
+    m.indexOf('do $verify$'),
+  );
+  it('exempts only the four classification reasons, and only with live content', () => {
+    for (const r of [
+      "'administrative area; settlement identity needs corroboration'",
+      "'geonames section of populated place; independent municipal status needs corroboration'",
+      "'settlement and subdivision classifications conflict'",
+      "'explicit subdivision classification; not an independent city'",
+    ])
+      expect(issue, r).toContain(r);
+    expect(issue).toContain('from public.venues v where v.city_id = c.id');
+    expect(issue).not.toContain('identifier describes a non-settlement');
+    expect(issue).not.toContain("'unresolved'");
+  });
+  it('selects by the verifier itself, keeps the country guards and the repair log', () => {
+    expect(runner).toContain('public.geo_cms_classification_issue(g.id) is null');
+    expect(runner).toContain("coalesce(v.checks->>'country_match','') = 'true'");
+    expect(runner).toContain("'autonomy_geo_unresolved_reverified'");
+    expect(runner).not.toMatch(/update\s+public\.cities/);
+  });
+});
