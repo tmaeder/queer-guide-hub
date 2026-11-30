@@ -51,7 +51,7 @@ function archive(url: string): boolean {
     || /\/transcripts\/the-magnus-(?:archives|protocol)\/?$/i.test(u.pathname)
 }
 
-export function transcriptMatchesEpisode(url: string, ...episodeUrls: (string | undefined)[]): boolean {
+function transcriptMatchesEpisode(url: string, ...episodeUrls: (string | undefined)[]): boolean {
   const buzzsproutId = (raw?: string) => {
     if (!raw) return null
     try {

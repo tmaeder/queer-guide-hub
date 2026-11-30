@@ -23,7 +23,7 @@ function extractDDMM(dateStr?: string | null): string {
   return `${dd.padStart(2, "0")}${mm.padStart(2, "0")}`;
 }
 
-export function buildAffiliateUrl(
+function buildAffiliateUrl(
   origin: string,
   destination: string,
   departDate?: string | null,

@@ -92,7 +92,7 @@ export function cleanTitle(raw: string): string {
 // without junk-phrase removal: runs decode→strip→decode until stable so
 // entity-encoded tags (&lt;p&gt;) and double-encoded entities (&amp;#39;) resolve,
 // then collapses whitespace. Single-line by default so bylines stay one line.
-export function cleanShortText(raw: string, singleLine = false): string {
+function cleanShortText(raw: string, singleLine = false): string {
   if (!raw) return ''
   const text = cleanNewsText(raw)
   return singleLine ? text.replace(/\s+/g, ' ').trim() : text
@@ -102,7 +102,7 @@ export function cleanExcerpt(raw: string): string {
   return cleanNewsText(raw || '', { field: 'excerpt' }).slice(0, 600)
 }
 
-export function cleanAuthorField(raw: string): string {
+function cleanAuthorField(raw: string): string {
   return personAuthorCandidate(cleanShortText(raw || '', true).slice(0, 200)) ?? ''
 }
 
