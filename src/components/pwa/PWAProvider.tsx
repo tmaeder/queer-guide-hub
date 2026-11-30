@@ -94,6 +94,9 @@ export function PWAProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!('serviceWorker' in navigator) || !import.meta.env.PROD) return;
 
+    let disposed = false;
+    let registration: ServiceWorkerRegistration | undefined;
+    let installingWorker: ServiceWorker | null = null;
     let updateInterval: ReturnType<typeof setInterval> | undefined;
     let hadController = Boolean(navigator.serviceWorker.controller);
     let refreshing = false;
@@ -103,6 +106,7 @@ export function PWAProvider({ children }: { children: ReactNode }) {
     // A new worker taking over an existing client gets exactly one reload; the
     // first-ever controller on a fresh visit does not interrupt the session.
     const onControllerChange = () => {
+      if (disposed) return;
       if (!hadController) {
         hadController = true;
         return;
@@ -113,39 +117,53 @@ export function PWAProvider({ children }: { children: ReactNode }) {
     };
     navigator.serviceWorker.addEventListener('controllerchange', onControllerChange);
 
+    const onInstallingStateChange = () => {
+      if (
+        !disposed &&
+        installingWorker?.state === 'installed' &&
+        navigator.serviceWorker.controller
+      ) {
+        installingWorker.postMessage('SKIP_WAITING');
+      }
+    };
+
+    const onUpdateFound = () => {
+      const nextWorker = registration?.installing ?? null;
+      if (disposed || nextWorker === installingWorker) return;
+      installingWorker?.removeEventListener('statechange', onInstallingStateChange);
+      installingWorker = nextWorker;
+      installingWorker?.addEventListener('statechange', onInstallingStateChange);
+      onInstallingStateChange();
+    };
+
     const registerSW = async () => {
       try {
-        const registration = await navigator.serviceWorker.register('/sw.js', {
+        const currentRegistration = await navigator.serviceWorker.register('/sw.js', {
           scope: '/',
         });
+        if (disposed) return;
+        registration = currentRegistration;
 
         // Router changes must not remain behind a manual toast indefinitely:
         // an old controlled client would otherwise render its own 404 for a
         // route that already exists at the origin. Activate both workers that
         // were already waiting and updates discovered during this session.
-        if (registration.waiting) {
-          registration.waiting.postMessage('SKIP_WAITING');
+        if (currentRegistration.waiting) {
+          currentRegistration.waiting.postMessage('SKIP_WAITING');
         }
 
-        registration.addEventListener('updatefound', () => {
-          const newWorker = registration.installing;
-          if (!newWorker) return;
-
-          newWorker.addEventListener('statechange', () => {
-            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-              newWorker.postMessage('SKIP_WAITING');
-            }
-          });
-        });
+        currentRegistration.addEventListener('updatefound', onUpdateFound);
+        // updatefound may have fired before register() resolved.
+        onUpdateFound();
 
         // Do not wait for the browser's implementation-defined update check.
         // This is especially important for installed PWAs and long-lived tabs.
-        registration.update().catch(() => {});
+        currentRegistration.update().catch(() => {});
 
         // Periodically check for SW updates (every 60 min) for long-lived tabs
         updateInterval = setInterval(
           () => {
-            registration.update().catch(() => {});
+            currentRegistration.update().catch(() => {});
           },
           60 * 60 * 1000,
         );
@@ -162,8 +180,11 @@ export function PWAProvider({ children }: { children: ReactNode }) {
     }
 
     return () => {
+      disposed = true;
       window.removeEventListener('load', registerSW);
       navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange);
+      registration?.removeEventListener('updatefound', onUpdateFound);
+      installingWorker?.removeEventListener('statechange', onInstallingStateChange);
       if (updateInterval !== undefined) clearInterval(updateInterval);
     };
   }, []);
