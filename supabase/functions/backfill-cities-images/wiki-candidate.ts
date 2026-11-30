@@ -15,6 +15,8 @@ export function wikipediaCandidate(city: {
       if (c.source !== 'wikipedia' || identity.split(':', 1)[0] !== city.wikidata_qid) continue
       const value = String(c.value ?? '')
       if (!/\/thumb\/.+\/\d+px-/.test(value)) continue
+      // An .svg on a city article is a locator map or a coat of arms, not a photo of the place.
+      if (/\.svg(\.png)?(\?|$)/i.test(value)) continue
       return {
         url: value.replace(/\?.*$/, '').replace(/\/\d+px-([^/]+)$/, '/1280px-$1'),
         source: 'wikipedia' as const,
