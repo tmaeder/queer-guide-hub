@@ -61,6 +61,12 @@ import { placeTagRedirect } from '@/lib/placeTagRedirects';
 import { TagLegalSource } from '@/components/tags/TagLegalSource';
 import { TagClinicalSource } from '@/components/tags/TagClinicalSource';
 import { isUmbrellaRightsTag, rightTopicForTag, rightTopicHref } from '@/lib/rights/tagRightTopics';
+import { TagSoftLawSource } from '@/components/tags/TagSoftLawSource';
+import {
+  LEGAL_SOURCE_TYPES,
+  CLINICAL_SOURCE_TYPES,
+  SOFT_LAW_SOURCE_TYPES,
+} from '@/hooks/useTagSources';
 import { buildTagJsonLd } from '@/lib/tags/tagJsonLd';
 import type { CentralizedTag } from '@/hooks/useCentralizedTags';
 import { useTagUsageBreakdown, totalUses } from '@/hooks/useTagUsageBreakdown';
@@ -285,12 +291,32 @@ export default function TagDetail() {
     () => (tag as { legal_sources?: TagLegalSourceRow[] } | null)?.legal_sources ?? [],
     [tag],
   );
+  // ALLOWLISTS, not "everything that is not clinical". The legal set was a denylist
+  // (`!== 'clinical_guideline'`), so adding `soft_law` to the publishable types would
+  // have rendered the Yogyakarta Principles under "Source of law" — telling a reader
+  // a state had bound itself to a document adopted by an experts' meeting, which is
+  // the precise mislabel that type exists to prevent. Naming each set means the NEXT
+  // type added cannot silently land on the legal card; it renders nowhere until
+  // someone gives it a home, which is the safe direction to fail in.
   const legalSources = useMemo(
-    () => publishedSources.filter((s) => s.source_type !== 'clinical_guideline'),
+    () =>
+      publishedSources.filter((s) =>
+        (LEGAL_SOURCE_TYPES as readonly string[]).includes(s.source_type),
+      ),
     [publishedSources],
   );
   const clinicalSources = useMemo(
-    () => publishedSources.filter((s) => s.source_type === 'clinical_guideline'),
+    () =>
+      publishedSources.filter((s) =>
+        (CLINICAL_SOURCE_TYPES as readonly string[]).includes(s.source_type),
+      ),
+    [publishedSources],
+  );
+  const softLawSources = useMemo(
+    () =>
+      publishedSources.filter((s) =>
+        (SOFT_LAW_SOURCE_TYPES as readonly string[]).includes(s.source_type),
+      ),
     [publishedSources],
   );
 
@@ -923,6 +949,7 @@ export default function TagDetail() {
             so in practice only one of the two ever renders. */}
         <TagLegalSource sources={legalSources} tagSlug={tag.slug} />
         <TagClinicalSource sources={clinicalSources} />
+        <TagSoftLawSource sources={softLawSources} />
 
         {/* The flag an identity HAS (lesbian → lesbian flag). The tag that IS a
             flag gets the full band in the body instead — never both. */}
