@@ -20,7 +20,7 @@ test('recovers explicit publisher, staging, canonical and prior-research URLs wi
 
 test('normalized source URL arrays retain existing attempt bounds and reject nested metadata', async () => {
   const urls = sourceCandidates({ ...context, proposal: { source_content: { normalized: {
-    urls: ['http://example.org/unsafe', 'https://localhost', { url: 'https://example.org/DO_NOT_FETCH' }, 'https://example.org/canonical', 'https://example.org/over-array-limit'],
+    urls: ['http://example.org/unsafe?token=private', 'https://localhost', { url: 'https://example.org/DO_NOT_FETCH' }, 'https://example.org/canonical', 'https://example.org/over-array-limit'],
     arbitrary_metadata: 'DO_NOT_EXPORT',
   } } } })
   assert.deepEqual(urls, ['https://example.org/canonical'])
@@ -36,7 +36,7 @@ test('recovers a projected official city website with the same destination and r
   assert.deepEqual(calls, ['https://municipality.example/contact'])
   assert.equal(result.attempted, 1)
   assert.equal(result.evidence[0].url, 'https://municipality.example/contact')
-  for (const official_website of ['http://municipality.example', 'https://localhost', 'https://municipality.example/?token=private']) {
+  for (const official_website of ['http://municipality.example:8080', 'https://localhost', 'https://municipality.example/?token=private']) {
     assert.deepEqual(sourceCandidates({ ...context, record: { official_website } }), [])
   }
   assert.deepEqual(sourceCandidates({ ...context, record: { official_website: 'https://municipality.example/' },
@@ -56,11 +56,28 @@ test('exact normalized source URL precedes stale detector alternatives without e
 
 test('deduplicates fragments, validates destinations before fetch and bounds attempts', async () => {
   const calls: string[] = []
-  const result = await recoverSources({ ...context, urls: ['http://example.org', 'https://localhost', 'https://reader@example.org', 'https://example.org:8443', 'https://example.org/a#one', 'https://example.org/a#two', ...['b','c','d','e'].map(x => `https://example.org/${x}`)] }, async url => {
+  const result = await recoverSources({ ...context, urls: ['http://example.org:8080', 'https://localhost', 'https://reader@example.org', 'https://example.org:8443', 'https://example.org/a#one', 'https://example.org/a#two', ...['b','c','d','e'].map(x => `https://example.org/${x}`)] }, async url => {
     calls.push(String(url)); return new Response(null, { status: 404 })
   })
   assert.deepEqual(calls, ['a','b','c','d'].map(x => `https://example.org/${x}`))
   assert.equal(result.attempted, 4); assert.equal(result.errors.length, 4); assert.deepEqual(result.evidence, [])
+})
+
+test('recovers legacy HTTP sources over HTTPS without weakening destination checks', async () => {
+  const calls: string[] = []
+  const result = await recoverSources({ ...context, related: { duplicate: { website: 'http://example.org/venue#contact' } } }, async url => {
+    calls.push(String(url)); return page()
+  })
+  assert.deepEqual(calls, ['https://example.org/venue'])
+  assert.equal(result.evidence[0].url, 'https://example.org/venue')
+  for (const website of ['http://127.0.0.1', 'http://169.254.169.254/latest', 'http://localhost', 'http://user:secret@example.org', 'http://example.org/?token=private', 'http://example.org/#access_token=private', 'http://example.org:8080']) {
+    assert.deepEqual(sourceCandidates({ ...context, record: { website } }), [])
+  }
+  let visited = 0
+  const downgrade = await recoverSources({ ...context, record: { website: 'http://example.org/' } }, async () => {
+    visited++; return new Response(null, { status: 302, headers: { location: 'http://example.org/' } })
+  })
+  assert.equal(visited, 1); assert.equal(downgrade.errors.length, 1); assert.deepEqual(downgrade.evidence, [])
 })
 
 test('bad publisher source falls back to canonical live source; captured text is never evidence', async () => {

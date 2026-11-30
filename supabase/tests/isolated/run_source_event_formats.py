@@ -12,7 +12,7 @@ create role anon;create role authenticated;create role service_role;
 create schema api_private;create schema auth;
 create function auth.uid()returns uuid language sql as 'select null::uuid';
 create function assert_admin_or_internal()returns void language sql as 'select';
-create table events(id uuid primary key,title text,start_date timestamptz,event_type text default 'other',
+create table events(id uuid primary key,title text,start_date timestamptz,end_date timestamptz,event_type text default 'other',
  duplicate_of_id uuid,data_source text default 'qcal',external_id text,field_provenance jsonb default '{}',
  updated_at timestamptz default now(),description text default 'Keep description',is_public boolean default false,
  latitude numeric default 47,longitude numeric default 8,venue_id uuid);
@@ -210,9 +210,78 @@ do $test$ declare result jsonb;begin
  then raise exception 'Publisher identity guards failed %',result; end if;
 end $test$;
 """
+outxout_formats = (ROOT/'supabase/migrations/99991795984917_review_outxout_source_formats.sql').read_text()
+outxout_checks = """
+insert into events(id,title,start_date,end_date,external_id,data_source)
+ select md5(n::text)::uuid,'Weekly Drag Show','2026-12-20T06:00:00Z','2026-12-20T07:45:00Z','event/occurrence-'||n,'outxout'
+ from generate_series(1001,1025)n;
+update events set title='Board Game Night' where id=md5('1002')::uuid;
+insert into event_sources
+ select e.id,e.id,'outxout',e.external_id,'https://outxout.com/'||e.external_id,repeat('b',64),
+ jsonb_build_object('raw',jsonb_build_object('event_id',e.id,'event_slug',split_part(e.external_id,'/',2),
+  'event_display_name',e.title,'start_date',e.start_date,'end_date',e.end_date,'event_type','weekly'),
+ 'normalized',jsonb_build_object('sourceId',e.external_id,'title',e.title,'start_date',e.start_date,'event_type','other',
+  'metadata',jsonb_build_object('source','outxout','source_native_id',e.id,'url','https://outxout.com/'||e.external_id)))
+ from events e where e.data_source='outxout';
+insert into event_quality_issues(id,event_id,issue_code) select id,id,'CATEGORY_UNRESOLVED' from events where data_source='outxout';
+insert into event_quality_current select id,array['CATEGORY_UNRESOLVED','IMAGE_MISSING'],array['CATEGORY_UNRESOLVED','IMAGE_MISSING'],61 from events where data_source='outxout';
+update event_sources set payload=jsonb_set(payload,'{raw,event_slug}','"wrong"') where id=md5('1003')::uuid;
+update event_sources set source_url='https://untrusted.example/event/occurrence-1004' where id=md5('1004')::uuid;
+update event_sources set payload=jsonb_set(payload,'{normalized,metadata,source_native_id}',to_jsonb(md5('other')::uuid)) where id=md5('1005')::uuid;
+update event_sources set payload=jsonb_set(payload,'{raw,event_id}','"invalid"') where id=md5('1006')::uuid;
+update event_sources set payload=jsonb_set(payload,'{raw,event_display_name}','"Wrong"') where id=md5('1007')::uuid;
+update event_sources set payload=jsonb_set(payload,'{raw,start_date}','"invalid"') where id=md5('1008')::uuid;
+update event_sources set payload=jsonb_set(payload,'{raw,start_date}','"2026-12-21T06:00:00Z"') where id=md5('1009')::uuid;
+update event_sources set payload=jsonb_set(payload,'{raw,end_date}','"2026-12-21T07:45:00Z"') where id=md5('1010')::uuid;
+update event_sources set payload=jsonb_set(payload,'{raw,end_date}','"invalid"') where id=md5('1011')::uuid;
+update event_sources set payload=jsonb_set(payload,'{normalized,metadata,url}','"https://outxout.com/event/wrong"') where id=md5('1012')::uuid;
+update event_sources set payload=jsonb_set(payload,'{normalized,metadata,source}','"unknown"') where id=md5('1013')::uuid;
+update events set field_provenance='{"event_type":{"human_reviewed":true}}' where id=md5('1014')::uuid;
+insert into content_revisions values('events',md5('1015')::uuid,'human',array['event_type']);
+update event_quality_issues set evidence='{"manual_hold":true}' where id=md5('1016')::uuid;
+insert into event_sources select md5('outxout-peer')::uuid,event_id,'qcal','peer','https://qcal.app/event/peer',payload_hash,payload from event_sources where id=md5('1017')::uuid;
+update event_sources set payload_hash='invalid' where id=md5('1018')::uuid;
+update event_sources set payload=jsonb_set(payload,'{normalized,sourceId}','"wrong"') where id=md5('1019')::uuid;
+update event_sources set payload=jsonb_set(payload,'{normalized,title}','"Wrong"') where id=md5('1020')::uuid;
+update events set title='Drag Show and Board Game Night' where id=md5('1021')::uuid;
+update event_sources set payload=jsonb_set(jsonb_set(payload,'{raw,event_display_name}','"Drag Show and Board Game Night"'),'{normalized,title}','"Drag Show and Board Game Night"') where id=md5('1021')::uuid;
+update event_quality_issues set reviewed_by=md5('human')::uuid where id=md5('1022')::uuid;
+update events set duplicate_of_id=md5('1001')::uuid where id=md5('1023')::uuid;
+insert into event_sources select md5('outxout-duplicate-source')::uuid,event_id,source_slug,source_entity_id,source_url,payload_hash,payload from event_sources where id=md5('1024')::uuid;
+update events set title='Happy Hour + Musical Mondays' where id=md5('1025')::uuid;
+update event_sources set payload=jsonb_set(jsonb_set(payload,'{raw,event_display_name}','"Happy Hour + Musical Mondays"'),'{normalized,title}','"Happy Hour + Musical Mondays"') where id=md5('1025')::uuid;
+create temporary table outxout_before as select id,to_jsonb(e) snapshot from events e where data_source='outxout';
+do $test$ declare result jsonb;begin
+ if api_private.source_explicit_event_format('Happy Hour + Musical Mondays') is not null
+  or api_private.source_explicit_event_format('Happy Hour & Cabaret') is not null
+  or api_private.source_explicit_event_format('Happy Hour and Cabaret') is not null
+  or api_private.source_explicit_event_format('Monday Happy Hour') is distinct from 'social'
+ then raise exception 'Compound happy-hour format was guessed';end if;
+ result:=api_private.reconcile_source_event_formats(100,true);
+ if (result->>'corrected_events')::int<>2 then raise exception 'Outxout eligibility guards failed %',result;end if;
+ if exists(select 1 from events e join outxout_before b using(id) where to_jsonb(e) is distinct from b.snapshot) then raise exception 'Dry run mutated events';end if;
+ result:=api_private.reconcile_source_event_formats(1,false);
+ if (result->>'corrected_events')::int<>1 then raise exception 'Batch limit failed %',result;end if;
+ result:=api_private.reconcile_source_event_formats(100,false);
+ if (result->>'corrected_events')::int<>1 then raise exception 'Remaining eligible occurrence failed %',result;end if;
+ if (select event_type from events where id=md5('1001')::uuid)<>'drag'
+  or (select event_type from events where id=md5('1002')::uuid)<>'social'
+  or exists(select 1 from events where id in(select md5(n::text)::uuid from generate_series(1003,1025)n) and event_type<>'other')
+ then raise exception 'Outxout category/hold contract failed';end if;
+ if exists(select 1 from events e join outxout_before b using(id) where
+  to_jsonb(e)-array['event_type','field_provenance','updated_at'] is distinct from b.snapshot-array['event_type','field_provenance','updated_at'])
+ then raise exception 'Unrelated event fields changed';end if;
+ if exists(select 1 from event_quality_current where event_id in(md5('1001')::uuid,md5('1002')::uuid)
+  and (quality_score<>61 or open_issue_codes<>array['IMAGE_MISSING'])) then raise exception 'Independent finding or score changed';end if;
+ if (select count(*) from admin_review_repairs where entity_id in(md5('1001')::uuid,md5('1002')::uuid))<>4 then raise exception 'Missing durable repairs';end if;
+ result:=api_private.reconcile_source_event_formats(100,false);
+ if (result->>'corrected_events')::int<>0 then raise exception 'Repair not idempotent %',result;end if;
+end $test$;
+"""
 fixture_sql = (schema + paths[0].read_text() + checks + title_formats + title_checks + additional_formats
                + title_checks + additional_checks + recurring_formats + title_checks + additional_checks + recurring_checks
-               + publisher_formats + title_checks + additional_checks + recurring_checks + publisher_checks)
+               + publisher_formats + title_checks + additional_checks + recurring_checks + publisher_checks
+               + outxout_formats + outxout_checks)
 if '--temporary-sql' in sys.argv:
  # Hosted fallback when local disk cannot fit initdb. Every fixture and function
  # lives in this transaction's pg_temp namespace; no public DDL or data writes.
@@ -233,4 +302,4 @@ with tempfile.TemporaryDirectory(prefix='qg-source-format-')as tmp:
   if result.returncode:raise RuntimeError(result.stderr)
  finally:
   subprocess.run([str(PG/'pg_ctl'),'-D',str(data),'-m','fast','-w','stop'],check=True,stdout=subprocess.DEVNULL)
-print('PASS: 37 source/ownership cases, ambiguous formats, dry/bounds/pause/grants, native hook composition, protected content, audit and idempotency')
+print('PASS: 62 source/ownership cases, ambiguous formats, dry/bounds/pause/grants, native hook composition, protected content, audit and idempotency')
