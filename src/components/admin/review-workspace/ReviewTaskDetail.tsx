@@ -24,6 +24,7 @@ import {
 import { VenueMatchPanel, type VenueMatchSelection } from './VenueMatchPanel';
 import { isVenueMatchReview, reviewContract } from './reviewContracts';
 import { ReviewEvidencePanel } from './ReviewEvidencePanel';
+import { useReviewContext } from '@/hooks/useReviewContext';
 
 function Lookup({
   table,
@@ -119,6 +120,30 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip, onBack
   const [keepDistinct, setKeepDistinct] = useState(false);
   const [validation, setValidation] = useState('');
   const workflow = item.queue_type;
+  const personalityPublication = workflow === 'personality-publication';
+  const publicationContext = useReviewContext(item, undefined, personalityPublication);
+  const publicationRecord = publicationContext.data?.record;
+  const publicationTextLength = (field: string) =>
+    Array.from(String(publicationRecord?.[field] ?? '').trim()).length;
+  const publicationMissing = [
+    ...(publicationTextLength('description') < 120 || publicationTextLength('description') > 240
+      ? ['Summary: 120–240 characters.']
+      : []),
+    ...(publicationTextLength('lgbti_details') < 80
+      ? ['Community explanation: at least 80 characters.']
+      : []),
+    ...(!['community_member', 'activist', 'ally', 'representation'].includes(
+      String(publicationRecord?.lgbti_connection ?? ''),
+    )
+      ? ['Connection category: community member, activist, ally, or representation.']
+      : []),
+  ];
+  const publicationBlocked =
+    personalityPublication &&
+    (!publicationRecord ||
+      publicationContext.isError ||
+      publicationContext.isFetching ||
+      publicationMissing.length > 0);
   const issue = String(meta.issue_code ?? '');
   const needsDescription =
     workflow === 'editorial' ||
@@ -170,6 +195,7 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip, onBack
 
   function decide(action: 'approve' | 'reject') {
     if (busy) return;
+    if (action === 'approve' && publicationBlocked) return;
     let problem = '';
     if (
       (contract.noteRequired ||
@@ -301,6 +327,44 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip, onBack
             </p>
           )}
         </div>
+        {personalityPublication && (
+          <section aria-label="Publication requirements" className="mt-6 space-y-4">
+            <h3 className="text-sm font-semibold">Before publishing</h3>
+            {publicationContext.isError ||
+            (!publicationContext.isFetching && !publicationRecord) ? (
+              <p role="alert" className="text-sm">
+                Reload current record to check publication requirements.
+              </p>
+            ) : !publicationRecord ? (
+              <p role="status" className="text-sm">
+                Checking current profile…
+              </p>
+            ) : publicationMissing.length > 0 ? (
+              <ul className="list-disc space-y-2 pl-6 text-sm">
+                {publicationMissing.map((requirement) => (
+                  <li key={requirement}>{requirement}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm">Required profile fields are complete.</p>
+            )}
+            <p className="max-w-prose text-sm text-muted-foreground">
+              Summary, community explanation, and connection category each need current verified
+              source evidence. Publication still requires consent and a human decision. After
+              saving changes, reload current record here.
+            </p>
+            {editable && (
+              <Button
+                variant="outline"
+                disabled={busy}
+                onClick={() => openEditor('personalities', item.entity_id)}
+              >
+                <Pencil size={14} className="mr-2" />
+                Edit publication fields
+              </Button>
+            )}
+          </section>
+        )}
         <div className="mt-6 flex flex-col gap-6">
           <details className="border-y border-border py-4">
             <summary className="cursor-pointer text-sm font-semibold">
@@ -502,7 +566,12 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip, onBack
           <Button
             data-review-action="approve"
             onClick={() => decide('approve')}
-            disabled={busy || contract.approveDisabled || (venueMatch && !venueSelection)}
+            disabled={
+              busy ||
+              contract.approveDisabled ||
+              publicationBlocked ||
+              (venueMatch && !venueSelection)
+            }
             className="min-h-10"
           >
             <Check size={16} className="mr-1.5" />
