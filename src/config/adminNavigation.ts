@@ -70,6 +70,9 @@ export interface AdminNavItem {
   label: string;
   icon: LucideIcon;
   route: string;
+  /** Other pages this item names in breadcrumbs and the mobile top bar, for
+   *  an item whose `route` is a filtered view (e.g. Feedback → the queue). */
+  alsoMatches?: string[];
   /** Supabase table name for count badge (optional) */
   countTable?: string;
   /** Direct key from get_admin_counts RPC for review-queue-style counts */
@@ -138,6 +141,7 @@ export const adminNavSections: AdminNavSection[] = [
         label: 'Feedback',
         icon: MessageSquarePlus,
         route: '/admin?queue=feedback',
+        alsoMatches: ['/admin/feedback'],
       },
       {
         id: 'postfach',
@@ -593,7 +597,8 @@ export function getBreadcrumbsForRoute(pathname: string): Array<{ label: string;
     for (const item of section.items) {
       const matches =
         pathname === item.route ||
-        (item.route !== '/admin' && pathname.startsWith(item.route + '/'));
+        (item.route !== '/admin' && pathname.startsWith(item.route + '/')) ||
+        !!item.alsoMatches?.some((r) => pathname === r || pathname.startsWith(r + '/'));
       if (matches && (!best || item.route.length > best.item.route.length)) {
         best = { item, section };
       }
