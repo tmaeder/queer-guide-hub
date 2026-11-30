@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-const MIGRATION = '99991795983281_glossary_terms_off_merged_tags'
+const MIGRATION = '99991796020932_glossary_terms_off_merged_tags'
 const raw = readFileSync(join(process.cwd(), 'supabase/migrations', `${MIGRATION}.sql`), 'utf8')
 
 // Comment-stripped: the header names every slug and the defect, so an
