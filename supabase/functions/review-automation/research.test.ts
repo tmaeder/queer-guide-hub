@@ -112,6 +112,7 @@ test('verified category captures avoid live fetches and cannot authorize other r
   const found = await recoverSources(c, async () => { throw new Error('No live fetch for verified archive') })
   assert.equal(found.attempted, 0)
   assert.equal(found.evidence[0].kind, 'captured_publisher')
+  assert.equal(JSON.parse(found.evidence[0].text).capture_sha256, capture.payload_hash)
   assert.match(found.evidence[0].text, /Archived publisher occurrence/)
   assert.match(found.evidence[0].text, /Does not verify current operation/)
   for (const patch of [

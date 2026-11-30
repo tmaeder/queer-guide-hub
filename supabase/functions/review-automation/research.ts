@@ -71,7 +71,7 @@ export function capturedCategoryEvidence(context: Context): Evidence | null {
       context.record.data_source !== 'outxout') return null
   return { url: url.href, retrieved_at: source.retrieved_at, kind: 'captured_publisher',
     text: JSON.stringify({ scope: 'Archived publisher occurrence. Evidence only for the activity category explicitly described here. Does not verify current operation, publication, consent, dates, ownership, safety or accessibility.',
-      title: source.title, start_date: source.start_date, end_date: source.end_date, country: source.country,
+      capture_sha256: source.payload_hash, title: source.title, start_date: source.start_date, end_date: source.end_date, country: source.country,
       description: source.description }) }
 }
 
