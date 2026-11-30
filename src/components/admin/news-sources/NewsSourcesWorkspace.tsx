@@ -151,7 +151,7 @@ export function NewsSourcesWorkspace({
     <section aria-label="News sources" className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-end gap-4">
-          <div className="space-y-2">
+          <div className="grid w-full gap-2 sm:w-auto">
             <Label htmlFor={`source-search-${organizationId ?? 'all'}`}>Search sources</Label>
             <Input
               id={`source-search-${organizationId ?? 'all'}`}
@@ -163,7 +163,7 @@ export function NewsSourcesWorkspace({
               }}
             />
           </div>
-          <div className="space-y-2">
+          <div className="grid w-full gap-2 sm:w-auto">
             <Label htmlFor={`source-state-${organizationId ?? 'all'}`}>Status</Label>
             <select
               id={`source-state-${organizationId ?? 'all'}`}
@@ -216,13 +216,17 @@ export function NewsSourcesWorkspace({
           >
             Refresh
           </Button>
-          <ExportExcelButton
-            onExport={() => exportNewsSources({ search, state, unlinked, organizationId }, 'Excel')}
-          />
-          <ExportExcelButton
-            format="CSV"
-            onExport={() => exportNewsSources({ search, state, unlinked, organizationId }, 'CSV')}
-          />
+          <span className="hidden gap-2 sm:contents">
+            <ExportExcelButton
+              onExport={() =>
+                exportNewsSources({ search, state, unlinked, organizationId }, 'Excel')
+              }
+            />
+            <ExportExcelButton
+              format="CSV"
+              onExport={() => exportNewsSources({ search, state, unlinked, organizationId }, 'CSV')}
+            />
+          </span>
           {organizationId && canManagePublishers && (
             <Button
               type="button"
