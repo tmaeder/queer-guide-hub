@@ -210,11 +210,17 @@ grant execute on function public.claim_event_description_review_repairs(integer)
 -- Revalidate mutable human holds and captured provenance in the native writers.
 do $$ declare definition text;anchor text;begin
  definition:=pg_get_functiondef('public.logo_quality_finish(text,uuid,uuid,text,text,text,jsonb,boolean)'::regprocedure);
+ definition:=replace(definition,'duplicate_id text;','duplicate_id text; repair_record jsonb;');
  anchor:='get diagnostics matched = row_count;';
  if (length(definition)-length(replace(definition,anchor,'')))/length(anchor)<>1 then raise exception 'Logo stale-input guard changed';end if;
  definition:=replace(definition,anchor,anchor||$guard$
+ if j.evidence#>>'{source_repair,version}'='1' then
+  execute format('select to_jsonb(r) from public.%I r where r.id=$1',j.entity_table) into repair_record using p_id;
+ end if;
  if j.evidence#>>'{source_repair,version}'='1' and (matched=0 or duplicate_id is not null
-  or current_url is distinct from j.expected_url or current_website is distinct from j.expected_website) then
+  or current_url is distinct from j.expected_url or current_website is distinct from j.expected_website
+  or repair_record->>'closed_at' is not null
+  or coalesce(repair_record->>'name',repair_record->>'title',repair_record->>'display_name','') is distinct from j.entity_name) then
   update public.logo_quality_jobs set status='review',reason='record_changed_during_repair',updated_at=now() where entity_table=p_table and entity_id=p_id;
   return 'stale_input';
  end if;

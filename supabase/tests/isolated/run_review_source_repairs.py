@@ -148,6 +148,19 @@ do $$declare r text;begin
  'https://img.queer.guide/logos/'||repeat('b',64)||'.png','verified_official_logo','{"automatic":true}');
  if r<>'stale_input' or not exists(select 1 from review_queue where entity_id=md5('stale-recovery')::uuid and status='pending')then raise exception 'Stale repair falsely closed case';end if;
 end$$;
+select test_logo(x)from unnest(array['renamed-recovery','closed-recovery'])x;
+update admin_automations set action=jsonb_set(action,'{source_repair_limit}','6')where slug='logo_quality_repair';
+truncate claimed;insert into claimed select * from logo_quality_claim_recovery('all',4);
+update venues set name='Changed name'where id=md5('renamed-recovery')::uuid;
+update venues set closed_at=now()where id=md5('closed-recovery')::uuid;
+do $$declare j record;r text;begin
+ if(select count(*)from claimed)<>2 then raise exception 'Changed identity fixtures not claimed';end if;
+ for j in select * from claimed loop
+  r:=logo_quality_finish('venues',j.entity_id,j.lease,'repaired',
+   'https://img.queer.guide/logos/'||repeat('b',64)||'.png','verified_official_logo','{"automatic":true}');
+  if r<>'stale_input' or not exists(select 1 from review_queue where entity_id=j.entity_id and status='pending')then raise exception 'Changed identity falsely closed case';end if;
+ end loop;
+end$$;
 create function test_event(label text)returns uuid language plpgsql as $$declare id uuid:=md5(label)::uuid;body text:=repeat('Public source event description 12 with contact https://example.org/entry. ',3);url text:='https://example.gaycities.com/events/123-'||label;begin
  insert into events values(id,label,body,'de','2026-11-30T12:00:00Z',null,'gaycities',label,md5('US')::uuid,'active');
  insert into event_sources values(id,id,'gaycities',label,url,repeat('c',64),jsonb_build_object('raw',jsonb_build_object('url',url,'jsonLd',jsonb_build_object('@type','Event','name',label,'description',body,'startDate','2026-11-30T12:00:00Z')),
@@ -199,6 +212,10 @@ update api_private.event_description_jobs set state='editorial',available_at=now
 update admin_automations set action=jsonb_set(action,'{source_repair_limit}',to_jsonb(((select count(*)from api_private.event_description_jobs where source_repair_attempted_at is not null)+(select count(*)from public.logo_quality_jobs where source_repair_attempted_at is not null))))where slug='event_description_editorial';
 do $$begin
  if not exists(select 1 from claim_event_description_review_repairs(1)where id=md5('event-budget-retry')::uuid)then raise exception 'Canary cap starved an already reserved retry';end if;
+end$$;
+select test_event('event-beyond-shared-canary');
+do $$begin
+ if exists(select 1 from claim_event_description_review_repairs(1))then raise exception 'Shared logo/event canary limit exceeded';end if;
 end$$;
 do $$begin
  if exists(select 1 from security_before b join pg_proc p on p.oid=b.oid where row(b.proowner,b.proacl,b.proconfig,b.prosecdef)is distinct from row(p.proowner,p.proacl,p.proconfig,p.prosecdef))then raise exception 'Existing writer security changed';end if;
