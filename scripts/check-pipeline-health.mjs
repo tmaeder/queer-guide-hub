@@ -6431,6 +6431,47 @@ const DISOWNED_PROSE_CEILING = 380
   }
 }
 
+// § Review autonomy (99991796064704 + follow-ups). The machine decides most review
+// cases. It can die silently: an unscheduled cron, a disabled row, or a function
+// that errors every run all read like "nothing left to decide". Fail when the
+// machine is off or broken; warn when it wrote nothing in 24h while cases remain.
+{
+  const res = await fetch(`${BASE}/rest/v1/rpc/review_autonomy_signals`, {
+    method: 'POST',
+    headers: { ...headers, 'Content-Type': 'application/json' },
+    body: '{}',
+  })
+  if (res.status === 404) {
+    console.warn('⚠ review_autonomy_signals not deployed yet (migration 99991796065845)')
+  } else if (!res.ok) {
+    console.error(`✗ review_autonomy_signals → HTTP ${res.status} ${(await res.text()).slice(0, 200)}`)
+    FAILED = true
+  } else {
+    const ra = (await res.json()) ?? {}
+    const jobs = ra.jobs ?? {}
+    const expected = ['review_autonomy', 'review_autonomy_venues', 'review_autonomy_event_description']
+    const dead = expected.filter((j) => jobs[j] !== true)
+    const failed = Object.entries(ra.failed_runs_24h ?? {}).filter(([, n]) => Number(n) >= 3)
+    if (ra.probe_ok !== true) {
+      console.error('✗ review_autonomy_signals did not report probe_ok')
+      FAILED = true
+    } else if (ra.enabled !== true) {
+      console.error('✗ Review autonomy is disabled (admin_automations.review_autonomy) — every case falls to a human')
+      FAILED = true
+    } else if (dead.length) {
+      console.error(`✗ Review autonomy cron missing or inactive: ${dead.join(', ')}`)
+      FAILED = true
+    } else if (failed.length) {
+      console.error(`✗ Review autonomy runs failing (≥3 in 24h): ${failed.map(([j, n]) => `${j}=${n}`).join(', ')}`)
+      FAILED = true
+    } else if (Number(ra.machine_writes_24h ?? 0) === 0 && Number(ra.active_cases ?? 0) > 1000) {
+      console.warn(`⚠ Review autonomy wrote nothing in 24h while ${ra.active_cases} cases are active — check the arms still match their sources`)
+    } else {
+      console.log(`✓ Review autonomy: ${ra.machine_writes_24h} machine decisions in 24h, ${ra.active_cases} active cases ${JSON.stringify(ra.machine_writes_by_arm_24h ?? {})}`)
+    }
+  }
+}
+
 if (FAILED) {
   console.error('')
   console.error('✗ Pipeline health check FAILED — every section above ran; each ✗ line is a separate problem')

@@ -1,0 +1,101 @@
+import { Link } from 'react-router';
+import { Button } from '@/components/ui/button';
+import { JevReviewStatus } from './JevReviewStatus';
+import { ReviewCleanupStatus } from './ReviewCleanupStatus';
+import { KnowledgeReviewQueueLink } from './KnowledgeReviewQueue';
+import { useReviewMachineActivity, type ReviewPage } from '@/hooks/useAdminReview';
+
+const fmt = (n: number | undefined | null) =>
+  typeof n === 'number' && Number.isFinite(n) ? n.toLocaleString() : '—';
+const selectClass =
+  'h-10 w-full min-w-0 rounded-element border border-input bg-background px-4 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:max-w-sm';
+
+/**
+ * Everything machines do, kept off the decision list. Mobile first: one column of sections;
+ * nothing here needs a person unless it says so.
+ */
+export function ReviewAutomationPanel({
+  summary,
+  onInspect,
+}: {
+  summary: Partial<ReviewPage> | undefined;
+  onInspect: (scope: string) => void;
+}) {
+  const machine = useReviewMachineActivity();
+  return (
+    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+      <section aria-label="Machine decisions" className="border-b border-border px-4 py-4 md:px-6">
+        <h2 className="font-sans text-title font-bold">
+          {fmt(machine.data?.decided24h)} machine decisions in 24 hours
+        </h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Closed without a person: auto-approvals, duplicate merges, repairs and resolved findings.
+        </p>
+        {machine.isError && (
+          <p role="alert" className="mt-2 text-sm text-destructive">
+            {machine.error.message}
+          </p>
+        )}
+        {!!machine.data?.recent.length && (
+          <ul className="mt-4 divide-y divide-border border-y border-border">
+            {machine.data.recent.slice(0, 20).map((row, index) => (
+              <li key={`${row.at}-${index}`} className="py-2 text-sm">
+                <p className="flex flex-wrap items-baseline justify-between gap-x-4">
+                  <span className="min-w-0 break-words font-medium">{row.source}</span>
+                  <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                    {row.outcome} · {new Date(row.at).toLocaleString()}
+                  </span>
+                </p>
+                {row.note && (
+                  <p className="mt-1 break-words text-xs text-muted-foreground">{row.note}</p>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      <ReviewCleanupStatus />
+      <section aria-label="Automatic research" className="border-b border-border px-4 py-4 md:px-6">
+        <h2 className="font-sans text-sm font-semibold">Automatic research</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {summary?.research_enabled === false
+            ? 'Paused. '
+            : 'Runs on a schedule and decides when evidence is clear. '}
+          {fmt(summary?.research_total)} researching · {fmt(summary?.blocked_total)} blocked ·{' '}
+          {fmt(summary?.ready_total)} ready
+        </p>
+        <JevReviewStatus />
+      </section>
+      <section aria-label="Inspect source rows" className="space-y-2 px-4 py-4 md:px-6">
+        <h2 className="font-sans text-sm font-semibold">Inspect source rows</h2>
+        <p className="text-sm text-muted-foreground">
+          Raw tasks and detector findings, including those machines are handling.
+        </p>
+        <select
+          aria-label="Source task scope"
+          className={selectClass}
+          value=""
+          onChange={(event) => onInspect(event.target.value)}
+        >
+          <option value="" disabled>
+            Choose a view
+          </option>
+          <option value="ready">Cases ready ({fmt(summary?.ready_total)})</option>
+          <option value="research">Cases in research ({fmt(summary?.research_total)})</option>
+          <option value="blocked">Blocked cases ({fmt(summary?.blocked_total)})</option>
+          <option value="decisions">Raw decisions ({fmt(summary?.decisions_total)})</option>
+          <option value="safety">High-risk source rows ({fmt(summary?.safety_total)})</option>
+          <option value="overdue">Overdue source rows ({fmt(summary?.overdue_total)})</option>
+          <option value="all">All source rows & findings ({fmt(summary?.all_total)})</option>
+          <option value="public">Public-impact source rows</option>
+        </select>
+        <div className="flex flex-wrap gap-2 pt-2">
+          <KnowledgeReviewQueueLink />
+          <Button asChild variant="outline" size="sm" className="min-h-10">
+            <Link to="/admin/diagnostics">Diagnostics</Link>
+          </Button>
+        </div>
+      </section>
+    </div>
+  );
+}
