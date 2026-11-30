@@ -107,3 +107,42 @@ describe('migration 99991796066282: the human scope', () => {
     );
   });
 });
+
+describe('migration 99991796070061: geography reaches a person only on a country or identity conflict', () => {
+  const sql = readFileSync(
+    join(
+      process.cwd(),
+      'supabase/migrations/99991796070061_admin_review_human_scope_geography.sql',
+    ),
+    'utf8',
+  )
+    .replace(/^\s*--.*$/gm, '')
+    .toLowerCase();
+  const fn = sql.slice(sql.indexOf('create or replace function'), sql.indexOf('do $verify$'));
+  it('keeps a failed country check human', () => {
+    expect(fn).toMatch(/'country_match', ''\) <> 'true' then 'geography_country'/);
+    expect(fn).toContain("'distance_to_city_m')::numeric > 50000 then 'geography_country'");
+  });
+  it('decides geography before the generic source-wide safety arm', () => {
+    expect(fn.indexOf("'geography' = any")).toBeGreaterThan(-1);
+    expect(fn.indexOf("'geography' = any")).toBeLessThan(
+      fn.indexOf("when coalesce(p_read_risk, '') = 'safety' then 'safety'"),
+    );
+  });
+  it('leaves the kept-human classes and escalation ahead of the geography arm', () => {
+    for (const needle of [
+      "then 'personality_duplicate'",
+      "then 'accessibility'",
+      "then 'machine_failed'",
+    ])
+      expect(fn.indexOf(needle), needle).toBeLessThan(fn.indexOf("'geography' = any"));
+  });
+  it('asserts both directions in its own postconditions', () => {
+    expect(sql).toContain("raise exception 'p1 failed");
+    expect(sql).toContain("raise exception 'p2 failed");
+    expect(sql).toContain("raise exception 'p3 failed");
+  });
+  it('stays inlinable', () => {
+    expect(fn).not.toMatch(/\bset search_path\b/);
+  });
+});

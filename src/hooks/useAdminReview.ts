@@ -28,6 +28,7 @@ export type HumanReason =
   | 'personality_publication'
   | 'conflict'
   | 'machine_failed'
+  | 'geography_country'
   | 'safety';
 export interface MachineDecision {
   at: string;
