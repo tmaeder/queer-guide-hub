@@ -14,6 +14,7 @@ import {
   classifyExplicit,
   corroborates,
   despace,
+  showsPeople,
   significantTokens,
   sourceAllowedForTag,
   tagImageVerdict,
@@ -326,6 +327,53 @@ Deno.test('`play` is a stopword, so "Pup Play" corroborates on "pup" alone', () 
   // relevant file. A pup hood IS evidence for pup play.
   assertEquals(significantTokens('Pup Play'), ['pup'])
   assertEquals(corroborates('Pup Play', [], 'File:Pup_hood_and_mitts.jpg'), true)
+})
+
+// ── People (2026-11-29 dry runs, real candidate strings) ─────────────────────
+
+Deno.test('a named real person is refused on any tag', () => {
+  // `milf` P18 was File:Jennifer_Coolidge_-_Cropped.jpg, whose Commons
+  // structured data depicts Q230278 (P31=Q5). The caller sets the flag.
+  const v = tagImageVerdict(
+    { slug: 'milf', name: 'MILF', category: 'Slang & Language', is_adult: false },
+    licensed({ source: 'wikidata:p18', sourceRef: 'File:Jennifer_Coolidge_-_Cropped.jpg', text: '', depictsNamedPerson: true }),
+  )
+  assertEquals(v, { decision: 'refuse', why: 'depicts_named_person' })
+})
+
+Deno.test('a person photo on an identity tag is refused', () => {
+  // `woman` stock candidate: Pexels 33793304, a single young woman.
+  const v = tagImageVerdict(
+    { slug: 'woman', name: 'Woman', category: 'Gender' },
+    licensed({ source: 'pexels', sourceRef: 'pexels:33793304', text: 'Smiling young woman in a plaid shirt outdoors' }),
+  )
+  assertEquals(v, { decision: 'refuse', why: 'person_on_identity_tag' })
+})
+
+Deno.test('the same person photo is fine off an identity category', () => {
+  const v = tagImageVerdict(
+    { slug: 'woman', name: 'Woman', category: 'Audiences' },
+    licensed({ source: 'pexels', sourceRef: 'pexels:33793304', text: 'Smiling young woman in a plaid shirt outdoors' }),
+  )
+  assertEquals(v.decision, 'review')
+})
+
+Deno.test('a crowd is not a person: Pride march on an identity tag still reviews', () => {
+  const v = tagImageVerdict(
+    { slug: 'genderqueer', name: 'Genderqueer', category: 'Gender' },
+    licensed({
+      source: 'wikimedia',
+      sourceRef: 'File:Genderqueer_bloc_at_Pride_march.jpg',
+      text: 'Genderqueer bloc and crowd at a Pride march',
+    }),
+  )
+  assertEquals(v.decision, 'review')
+})
+
+Deno.test('showsPeople is whole-token: "Manchester" is not "man"', () => {
+  assertEquals(showsPeople('Manchester Pride parade crowd'), false)
+  assertEquals(showsPeople('Two women holding protest signs'), true)
+  assertEquals(showsPeople('Chocolates on crumpled paper'), false)
 })
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
