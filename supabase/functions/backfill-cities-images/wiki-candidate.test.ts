@@ -15,3 +15,9 @@ Deno.test('reads the candidate kept under a quarantined previous image', () => {
   const fp = { image_url: { previous_provenance: prov('Q2:Heide').image_url } }
   assertEquals(wikipediaCandidate({ wikidata_qid: 'Q2', field_provenance: fp })?.source, 'wikipedia')
 })
+
+Deno.test('skips an SVG locator map', () => {
+  const svg = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Colombia_-_Casanare_-_Man%C3%AD.svg/330px-Colombia_-_Casanare_-_Man%C3%AD.svg.png'
+  const fp = { image_url: { candidates: [{ value: svg, source: 'wikipedia', source_identity: 'Q3' }] } }
+  assertEquals(wikipediaCandidate({ wikidata_qid: 'Q3', field_provenance: fp }), null)
+})
