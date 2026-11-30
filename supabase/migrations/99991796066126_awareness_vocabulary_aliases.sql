@@ -70,7 +70,7 @@ declare
   v_missing text[] := '{}';
   v_post    int;
 begin
-  perform set_config('app.actor', 'migration:99991796064046_awareness_vocabulary_aliases', true);
+  perform set_config('app.actor', 'migration:99991796066126_awareness_vocabulary_aliases', true);
 
   for rec in
     select * from (values

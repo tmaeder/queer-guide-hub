@@ -103,7 +103,7 @@ declare
   v_pre           int;
   v_post          int;
 begin
-  perform set_config('app.actor', 'migration:99991796064043_awareness_antiviolence_vocabulary', true);
+  perform set_config('app.actor', 'migration:99991796066121_awareness_antiviolence_vocabulary', true);
 
   -- Category slugs are resolved rather than guessed: a plausible slug taken from a
   -- display name is wrong here (the canonical glossary pass found `gender` and
