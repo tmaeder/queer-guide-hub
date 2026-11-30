@@ -1,5 +1,7 @@
-import type { ReviewItem } from '@/hooks/useAdminReview';
+import type { HumanReason, ReviewItem } from '@/hooks/useAdminReview';
+import { AUTO_DECISION_MIN_CONFIDENCE } from '@/hooks/useUnifiedTriageQueue';
 import { getTriageDecisionGuidance } from '@/components/admin/triage/triageDecisionGuidance';
+import { isUnbatchablePerson } from '@/components/admin/triage/resolveDecision';
 
 export function isVenueMatchReview(item: ReviewItem) {
   return (
@@ -275,4 +277,67 @@ export function hasSpecialReview(item: ReviewItem) {
     SPECIAL_REVIEW_SOURCES.has(item.queue_type) ||
     (item.queue_type === 'tags' && Boolean(item.risk_flags?.approve_unsupported))
   );
+}
+
+const UNSAFE_REASONS = new Set([
+  'personality_duplicate',
+  'namesake',
+  'safety_notes',
+  'accessibility',
+  'safety',
+]);
+
+/**
+ * May a row be decided as part of a cohort? Outing and safety rows never are: they need the
+ * per-row confirmations a bulk action cannot show. Rows whose decision needs a chosen target
+ * (venue link, grouped case) are excluded too, because a bulk action has no target to pass.
+ */
+export function isBulkSafe(item: ReviewItem) {
+  const flags = item.risk_flags ?? {};
+  return (
+    item.risk !== 'safety' &&
+    !UNSAFE_REASONS.has(item.human_reason ?? '') &&
+    !flags.requires_confirm &&
+    !flags.namesake &&
+    !flags.accessibility &&
+    !isUnbatchablePerson(item) &&
+    !isVenueMatchReview(item) &&
+    item.queue_type !== 'review-case'
+  );
+}
+/** Rows "like this": same source, same kind of record, same reason the detector raised. */
+export const cohortKey = (item: ReviewItem) =>
+  [
+    item.queue_type,
+    item.content_type,
+    String(item.meta?.issue_code ?? item.meta?.review_type ?? item.meta?.field ?? ''),
+  ].join('|');
+
+/** Plain-language reason a person is asked. Keys come from api_private.admin_review_human_reason. */
+export const HUMAN_REASON_LABEL: Record<HumanReason, string> = {
+  personality_duplicate: 'Possible duplicate person. Merging the wrong person can out someone.',
+  namesake: 'Two people share a name. Confirm they are the same person.',
+  safety_notes: 'Safety note for a destination where queer people are at risk.',
+  accessibility: 'Accessibility claim. A wrong claim strands a disabled visitor.',
+  moderation: 'Report or submission from a member.',
+  brand_ownership: 'Ownership claim about a brand.',
+  personality_publication: 'Publishing a person’s profile.',
+  conflict: 'The machine found conflicting evidence it cannot resolve.',
+  machine_failed: 'Automatic resolution failed three times.',
+  safety: 'Safety-gated. A machine may not decide this.',
+};
+
+export type MachineRecommendation = 'approve' | 'reject' | null;
+
+/**
+ * The machine's recommendation, from the same confidence bar the auto-approve crons use. Below
+ * 0.5 the proposal is more likely wrong than right, so the recommendation is to reject it; in
+ * between there is no recommendation. A recommendation is a pre-selection, never a decision.
+ */
+export function machineRecommendation(item: ReviewItem): MachineRecommendation {
+  const score = item.confidence_score;
+  if (typeof score !== 'number' || !Number.isFinite(score)) return null;
+  if (score >= AUTO_DECISION_MIN_CONFIDENCE) return 'approve';
+  if (score < 0.5) return 'reject';
+  return null;
 }

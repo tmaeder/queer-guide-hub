@@ -342,8 +342,9 @@ describe('the e2e spec no longer claims the landing request executes every view'
     expect(spec).toContain('admin_review_top_signals');
   });
 
-  it('asserts ready-case, raw-decision and all-source total contracts', () => {
-    expect(spec).toContain('expect(data.total).toBe(data.ready_total)');
+  it('asserts human-case, raw-decision and all-source total contracts', () => {
+    expect(spec).toContain('expect(data.total).toBe(data.human_total)');
+    expect(spec).toContain('expect(data.human_total).toBeLessThan(data.case_total)');
     expect(spec).toContain(
       'expect(data.ready_total + data.research_total + data.blocked_total).toBe(data.case_total)',
     );
