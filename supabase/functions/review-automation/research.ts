@@ -59,6 +59,10 @@ export function capturedCategoryEvidence(context: Context): Evidence | null {
       typeof source.source_url !== 'string' || typeof source.start_date !== 'string' ||
       typeof context.record.start_date !== 'string' || !Number.isFinite(Date.parse(source.start_date)) ||
       Date.parse(source.start_date) !== Date.parse(context.record.start_date)) return null
+  if (typeof source.country !== 'string' || !/^[A-Z]{2}$/.test(source.country) ||
+      (source.end_date === null ? context.record.end_date !== null :
+        typeof source.end_date !== 'string' || typeof context.record.end_date !== 'string' ||
+        !Number.isFinite(Date.parse(source.end_date)) || Date.parse(source.end_date) !== Date.parse(context.record.end_date))) return null
   let url: URL
   try { url = sourceUrl(source.source_url) } catch { return null }
   if (url.hostname !== 'outxout.com' || url.search || url.hash ||

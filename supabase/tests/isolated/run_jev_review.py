@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Run the real Jev migrations and transaction refusal/rollback tests in isolated PostgreSQL."""
-import os, subprocess, tempfile
+import os, subprocess, tempfile, time
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[3]
 PG=Path(os.environ.get('PG_BIN','/opt/homebrew/opt/postgresql@17/bin'))
@@ -397,6 +397,18 @@ with tempfile.TemporaryDirectory(prefix='jev-review-pg-')as tmp:
   sql+="create temp table category_function_before as select oid,proowner,proacl,prosecdef,proconfig from pg_proc where oid='api_private.jev_context(uuid,boolean)'::regprocedure;"
   sql+=category_fix+category_fix+category_catalog_checks
   sql+=captured_schema+(ROOT/'supabase/migrations/99991796062706_review_captured_category_sources.sql').read_text()+captured_checks
-  subprocess.run([str(PG/'psql'),'-X','-v','ON_ERROR_STOP=1','-h',str(sock),'-p','55439','postgres'],input=sql,text=True,check=True,stdout=subprocess.DEVNULL)
+  command=[str(PG/'psql'),'-X','-v','ON_ERROR_STOP=1','-h',str(sock),'-p','55439','postgres']
+  subprocess.run(command,input=sql,text=True,check=True,stdout=subprocess.DEVNULL)
+  subprocess.run(command,input="update events set event_type='other',field_provenance='{}'where id='10000000-0000-4000-8000-000000000001';update event_quality_issues set status='open'where id='10000000-0000-4000-8000-000000000001';",text=True,check=True,stdout=subprocess.DEVNULL)
+  holder=subprocess.Popen(command+['-c',"set application_name='qg-capture-lock-test';begin;select api_private.jev_captured_category_source('10000000-0000-4000-8000-000000000001',true);select pg_sleep(3);rollback;"],text=True,stdout=subprocess.DEVNULL)
+  try:
+   for _ in range(40):
+    locked=subprocess.check_output(command+['-Atc',"select exists(select 1 from pg_locks l join pg_stat_activity a on a.pid=l.pid where a.application_name='qg-capture-lock-test'and l.relation='event_sources'::regclass and l.mode='RowShareLock'and l.granted)"],text=True).strip()
+    if locked=='t':break
+    time.sleep(.05)
+   else:raise AssertionError('Native captured-source lock not acquired')
+   writer=subprocess.run(command+['-c',"set lock_timeout='300ms';update event_sources set payload_hash=payload_hash where id='10000000-0000-4000-8000-000000000001';"],text=True,capture_output=True)
+   assert writer.returncode!=0 and 'lock timeout'in writer.stderr,'Concurrent source writer bypassed native capture lock'
+  finally:holder.wait(timeout=10)
  finally:subprocess.run([str(PG/'pg_ctl'),'-D',str(data),'-m','fast','-w','stop'],check=True,stdout=subprocess.DEVNULL)
 print('PASS: migration, source-backed apply, dry run, stale source refusal, duplicate refusal, atomic rollback, pause, machine audit, service permissions, JSON shape/privacy projection, nullable staging context, public adapter/entity authorization, active category catalogue, taxonomy-change refusal, identity-bound category captures, protected holds and stale-input hash refusal')

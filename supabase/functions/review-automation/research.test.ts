@@ -102,8 +102,8 @@ test('retains at most two pages and rejects unsafe redirects without visiting th
 
 test('verified category captures avoid live fetches and cannot authorize other review decisions', async () => {
   const record = { id: '00000000-0000-4000-8000-000000000001', title: 'Game evening', event_type: 'other',
-    start_date: '2026-12-20T06:00:00Z', external_id: 'event/game-evening', data_source: 'outxout' }
-  const capture = { version: 1, event_id: record.id, title: record.title, start_date: record.start_date,
+    start_date: '2026-12-20T06:00:00Z', end_date: '2026-12-20T07:00:00Z', external_id: 'event/game-evening', data_source: 'outxout' }
+  const capture = { version: 1, event_id: record.id, title: record.title, start_date: record.start_date, end_date: record.end_date, country: 'US',
     source_url: 'https://outxout.com/event/game-evening', retrieved_at: '2026-11-28T10:00:00Z',
     payload_hash: 'a'.repeat(64), description: 'Join the board game evening for tabletop games and conversation.' }
   const c: Context = { ...context, item: { queue_type: 'event-quality', title: record.title, meta: { issue_code: 'CATEGORY_UNRESOLVED' } },
@@ -119,6 +119,8 @@ test('verified category captures avoid live fetches and cannot authorize other r
     { item: { ...c.item, meta: { issue_code: 'CURRENT_URL_MISSING' } } },
     { related: { category_source: { ...capture, event_id: 'wrong' } } },
     { related: { category_source: { ...capture, start_date: '2027-12-20T06:00:00Z' } } },
+    { related: { category_source: { ...capture, end_date: '2027-12-20T07:00:00Z' } } },
+    { related: { category_source: { ...capture, country: { private: 'DO_NOT_EXPORT' } } } },
     { related: { category_source: { ...capture, source_url: 'https://outxout.com/event/wrong' } } },
     { related: { category_source: { ...capture, source_url: 'https://untrusted.example/event/game-evening' } } },
     { related: { category_source: { ...capture, description: 'x'.repeat(18001) } } },

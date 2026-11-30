@@ -255,11 +255,11 @@ test('any other claim failure still fails the run', async () => {
 
 test('real worker uses qualified occurrence capture for category without extra network discovery or weaker model gates', async () => {
   const record = { id: '00000000-0000-4000-8000-000000000001', title: 'Game evening', event_type: 'other',
-    start_date: '2026-12-20T06:00:00Z', external_id: 'event/game-evening', data_source: 'outxout' }
+    start_date: '2026-12-20T06:00:00Z', end_date: '2026-12-20T07:00:00Z', external_id: 'event/game-evening', data_source: 'outxout' }
   const evidenceUrl = 'https://outxout.com/event/game-evening'
   const category = { ...context, item: { queue_type: 'event-quality', title: record.title, meta: { issue_code: 'CATEGORY_UNRESOLVED' } }, record,
     candidates: [{ id: 'category_social', action: 'approve', payload: { event_type: 'social' }, explanation: 'Social gathering' }],
-    related: { category_source: { version: 1, event_id: record.id, title: record.title, start_date: record.start_date,
+    related: { category_source: { version: 1, event_id: record.id, title: record.title, start_date: record.start_date, end_date: record.end_date, country: 'US',
       source_url: evidenceUrl, retrieved_at: '2026-11-28T10:00:00Z', payload_hash: 'a'.repeat(64),
       description: 'Join the board game evening for tabletop games and conversation.' } } }
   for (const conflicting of [false, true]) {
