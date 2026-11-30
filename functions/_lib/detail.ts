@@ -9,6 +9,7 @@
  * middleware falls back to the slug-derived static fallback in routeMeta.ts.
  */
 import { fetchRows, type Env } from './sitemap';
+import { spotsCanonical } from './spots';
 import { HELP_COUNTRY_RE, helpCountryDetail } from './helpCountry';
 import {
   glossaryHref,
@@ -3098,7 +3099,19 @@ const SLUG_REDIRECT_KINDS: Array<{
   entityFilter?: string;
 }> = [
   {
-    test: (k) => k.startsWith('venue'),
+    // Renamed organisations (incl. the spots P3 slug-collision rename).
+    test: (k) => k === 'organizations' || k === 'spots',
+    redirectTable: 'org_slug_redirects',
+    redirectIdColumn: 'organization_id',
+    entityTable: 'organizations',
+    routePrefix: '/organizations',
+    entityFilter: 'status=eq.active&duplicate_of_id=is.null',
+  },
+  {
+    // A shadow organisation folded into its venue (spots P2) left its slug in
+    // venue_slug_redirects. Without this entry /organizations/<folded-slug> hard-404'd at
+    // the edge before the SPA's own fallback could run (measured on prod 2026-11-30).
+    test: (k) => k.startsWith('venue') || k === 'organizations' || k === 'spots',
     redirectTable: 'venue_slug_redirects',
     redirectIdColumn: 'venue_id',
     entityTable: 'venues',
@@ -3242,8 +3255,20 @@ export async function resolveSlugRedirect(env: Env, pathname: string): Promise<s
   if (!m) return null;
   const [, kindRaw, rawSlug] = m;
   const slug = decodeURIComponent(rawSlug);
-  const kind = SLUG_REDIRECT_KINDS.find((k) => k.test(kindRaw));
-  if (!kind) return null;
+  // Several tables can answer one prefix (an organisation slug may be a rename OR a fold),
+  // so try each matching kind in list order. /spots/:slug answers with a /spots path.
+  for (const kind of SLUG_REDIRECT_KINDS.filter((k) => k.test(kindRaw))) {
+    const target = await resolveViaKind(env, kind, slug);
+    if (target) return kindRaw === 'spots' ? target.replace(/^\/[^/]+/, '/spots') : target;
+  }
+  return null;
+}
+
+async function resolveViaKind(
+  env: Env,
+  kind: (typeof SLUG_REDIRECT_KINDS)[number],
+  slug: string,
+): Promise<string | null> {
   try {
     const redirectRows = await fetchRows(
       env,
@@ -3290,12 +3315,14 @@ export async function resolveSlugRedirect(env: Env, pathname: string): Promise<s
 /** /spots/:slug: the venue page when the slug is a venue, else the organisation page. Each is
  *  rendered for its own canonical path, so meta, JSON-LD and canonical all name that URL. */
 async function spotDetail(env: Env, slug: string, rawSlug: string): Promise<DetailResult | null> {
+  // With the spots switch on, /spots/:slug is the canonical URL itself.
+  const own = spotsCanonical(env) ? `/spots/${rawSlug}` : null;
   for (const [render, path] of [
     [venueDetail, `/venues/${rawSlug}`],
     [organizationDetail, `/organizations/${rawSlug}`],
   ] as const) {
-    const r = await render(env, slug, path);
-    if (r) return { ...r, canonicalPath: path };
+    const r = await render(env, slug, own ?? path);
+    if (r) return own ? r : { ...r, canonicalPath: path };
   }
   return null;
 }
