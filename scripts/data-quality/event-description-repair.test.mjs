@@ -49,6 +49,7 @@ test('real worker verifies unknown English metadata before native completion and
   }).outputText;
   for (const scenario of [
     { stage: 'editorial', language: null, expectedState: 'done', expectedModels: 1, applied: 1 },
+    { stage: 'editorial', language: null, expectedState: 'review', expectedModels: 1, applied: 0, verified: false },
     { stage: 'pending', language: null, expectedState: 'editorial', expectedModels: 0, applied: 0 },
     { stage: 'editorial', language: 'en', expectedState: 'done', expectedModels: 0, applied: 1 },
   ]) {
@@ -81,7 +82,7 @@ test('real worker verifies unknown English metadata before native completion and
       '../_shared/openai-client.ts': { chatCompletion: async (_db, args) => {
         models.push(args);
         return { content: JSON.stringify(args.callerFn.endsWith(':verify')
-          ? { faithful: true, english: true, practical_details_preserved: true }
+          ? { faithful: true, english: scenario.verified !== false, practical_details_preserved: true }
           : { description, language: 'en', review: false }) };
       } },
       '../_shared/cf-model-map.ts': { CF_MODEL_STRONG: 'synthetic-model' },
@@ -107,7 +108,8 @@ test('real worker verifies unknown English metadata before native completion and
     assert.equal(patch.description, description);
     assert.equal(models.length, scenario.expectedModels);
     assert.deepEqual(budgets, scenario.expectedModels ? [1] : []);
-    if (scenario.expectedModels) assert.equal(patch.language, 'en');
+    if (scenario.expectedModels && scenario.expectedState === 'done') assert.equal(patch.language, 'en');
+    if (scenario.verified === false) assert.ok(patch.issues.includes('faithfulness_review'));
     assert.equal(calls.filter(c => c.name === 'release_review_source_verification').length, scenario.stage === 'editorial' ? 1 : 0);
   }
 });
@@ -115,6 +117,7 @@ test('real worker verifies unknown English metadata before native completion and
 test('language detection ignores contact URLs and emails while retaining real foreign prose', () => {
   const contacts = 'https://one.example.com/a https://two.example.com/b https://three.example.com/c https://four.example.com/d';
   assert.deepEqual(eventDescriptionIssues('Line-up: Alex B2B Morgan. ' + contacts), []);
+  assert.deepEqual(eventDescriptionIssues('Line-up: Alex. soundcloud.com/alex soundcloud.com/morgan soundcloud.com/chris soundcloud.com/sam'), []);
   assert.deepEqual(eventDescriptionIssues('Tickets: a@example.com b@example.com c@example.com d@example.com'), []);
   assert.deepEqual(eventDescriptionIssues('Book here https://example.org/東京大阪京都横浜札幌名古屋'), []);
   assert.ok(eventDescriptionIssues('Bienvenue avec notre équipe pour notre communauté. ' + contacts).includes('needs_english'));

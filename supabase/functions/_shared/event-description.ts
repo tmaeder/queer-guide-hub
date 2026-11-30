@@ -117,7 +117,7 @@ const FOREIGN =
 export function eventDescriptionIssues(text: string, title = '', contentLanguage?: string | null): string[] {
   const issues: string[] = [];
   // Contact identifiers are preserved separately; their domains and paths are not prose.
-  const prose = text.replace(/https?:\/\/[^\s<>]+|[\w.+-]+@[\w.-]+\.[a-z]{2,}/gi, ' ');
+  const prose = text.replace(/https?:\/\/[^\s<>]+|[\w.+-]+@[\w.-]+\.[a-z]{2,}|\b(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/[^\s<>]*)?/gi, ' ');
   if (
     /english (?:below|version)|(?:deutsch|german|français|español)\s*(?:below|version)|-{2,}\s*en\s*-{2,}/i.test(
       prose,
