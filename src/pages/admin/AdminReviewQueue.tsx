@@ -15,6 +15,7 @@ import {
   Search,
   FlaskConical,
   CircleAlert,
+  SlidersHorizontal,
 } from '@/components/icons';
 import { toast } from 'sonner';
 import { TrackLoader } from '@/components/transit/TrackLoader';
@@ -106,6 +107,8 @@ function StandardReviewQueue() {
   const [params, setParams] = useSearchParams();
   const mobile = useIsMobile();
   const [help, setHelp] = useState(false);
+  // Phones fold the four secondary selects behind one button; desktop shows them inline.
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const search = params.get('q') ?? '';
   const debouncedSearch = useDebounce(search, 300);
   const [lastActed, setLastActed] = useState<ReviewItem | null>(null);
@@ -145,6 +148,12 @@ function StandardReviewQueue() {
   const items = query.data?.items ?? EMPTY_ITEMS;
   const groupBy = (['reason', 'publication'] as const).find((g) => g === params.get('group')) as
     NewsGroupBy | undefined;
+  const activeFilterCount =
+    (['all', 'decisions', 'safety', 'overdue', 'public'].includes(filters.scope) ? 1 : 0) +
+    (queue || family ? 1 : 0) +
+    (groupBy ? 1 : 0) +
+    (filters.sort !== 'priority' ? 1 : 0);
+  const foldFilters = mobile && !filtersOpen;
   const [confirmReject, setConfirmReject] = useState(false);
   const { newsOf, reasonTitleFor, reasonTitles, groups } = useNewsReviewList(items, groupBy);
   const bulkAvailable =
@@ -449,7 +458,7 @@ function StandardReviewQueue() {
           </div>
           <select
             aria-label="Source task scope"
-            className={`${selectClass} w-full sm:max-w-64`}
+            className={`${selectClass} w-full sm:max-w-64 ${foldFilters ? 'hidden' : ''}`}
             value={
               ['all', 'decisions', 'safety', 'overdue', 'public'].includes(filters.scope)
                 ? filters.scope
@@ -475,7 +484,7 @@ function StandardReviewQueue() {
           <select
             aria-label="Review type"
             value={queue ?? (family ? `family:${family}` : 'all')}
-            className={`${selectClass} col-span-2 w-full lg:col-span-1`}
+            className={`${selectClass} col-span-2 w-full lg:col-span-1 ${foldFilters ? 'hidden' : ''}`}
             onChange={(e) => {
               const value = e.target.value;
               changeParams({
@@ -497,19 +506,35 @@ function StandardReviewQueue() {
                 </option>
               ))}
           </select>
-          <div className="relative col-span-2 min-w-0 flex-1 lg:col-span-1">
-            <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              aria-label="Search review queue"
-              placeholder="Search names or review reasons"
-              className="h-10 pl-10"
-              value={search}
-              onChange={(e) => changeParams({ q: e.target.value || null })}
-            />
+          <div className="col-span-2 flex min-w-0 flex-1 gap-2 lg:col-span-1">
+            <div className="relative min-w-0 flex-1">
+              <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                aria-label="Search review queue"
+                placeholder={mobile ? 'Search' : 'Search names or review reasons'}
+                className="h-10 pl-10"
+                value={search}
+                onChange={(e) => changeParams({ q: e.target.value || null })}
+              />
+            </div>
+            {mobile && (
+              <Button
+                variant={filtersOpen ? 'default' : 'outline'}
+                className="h-10 shrink-0 gap-1.5"
+                aria-expanded={filtersOpen}
+                onClick={() => setFiltersOpen((open) => !open)}
+              >
+                <SlidersHorizontal size={16} aria-hidden="true" />
+                Filters
+                {activeFilterCount > 0 && (
+                  <span className="tabular-nums">({activeFilterCount})</span>
+                )}
+              </Button>
+            )}
           </div>
           <select
             aria-label="Group review queue"
-            className={`${selectClass} min-w-0`}
+            className={`${selectClass} min-w-0 ${foldFilters ? 'hidden' : ''}`}
             value={groupBy ?? ''}
             onChange={(e) => changeParams({ group: e.target.value || null }, false)}
           >
@@ -519,7 +544,7 @@ function StandardReviewQueue() {
           </select>
           <select
             aria-label="Sort review queue"
-            className={`${selectClass} min-w-0`}
+            className={`${selectClass} min-w-0 ${foldFilters ? 'hidden' : ''}`}
             value={filters.sort}
             onChange={(e) =>
               changeParams({ sort: e.target.value === 'priority' ? null : e.target.value })
