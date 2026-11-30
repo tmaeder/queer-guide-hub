@@ -58,4 +58,16 @@ do $patch$ declare definition text; old_text text; new_text text;begin
  if (length(definition)-length(replace(definition,old_text,'')))/length(old_text)<>1 then raise exception 'Recovery claim anchor changed: public.claim_event_description_review_repairs(integer), 0';end if;
  definition:=replace(definition,old_text,new_text);
  execute definition;
+ definition:=pg_get_functiondef('public.review_captured_event_source(uuid)'::regprocedure);
+ old_text:=$old$and s.payload#>>'{normalized,sourceId}'=s.source_entity_id$old$;
+ new_text:=$new$and case when s.source_slug='agendaq' and s.payload#>>'{normalized,sourceId}' is null
+   then s.payload#>>'{normalized,metadata,source_id}'=s.source_entity_id
+    and s.payload#>>'{raw,slug}'=s.source_entity_id
+   else s.payload#>>'{normalized,sourceId}'=s.source_entity_id end$new$;
+ if (length(definition)-length(replace(definition,old_text,'')))/length(old_text)<>1 then raise exception 'Captured event identity guard changed';end if;
+ definition:=replace(definition,old_text,new_text);
+ old_text:=$old$when 'agendaq' then s.source_url~'^https://www[.]agendaq[.]fr/'$old$;
+ new_text:=$new$when 'agendaq' then s.source_url='https://www.agendaq.fr/fr/agenda/'||s.source_entity_id$new$;
+ if (length(definition)-length(replace(definition,old_text,'')))/length(old_text)<>1 then raise exception 'AgendaQ source URL guard changed';end if;
+ execute replace(definition,old_text,new_text);
 end $patch$;

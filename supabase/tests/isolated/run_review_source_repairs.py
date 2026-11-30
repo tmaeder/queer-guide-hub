@@ -220,6 +220,19 @@ select test_event('event-beyond-shared-canary');
 do $$begin
  if exists(select 1 from claim_event_description_review_repairs(1))then raise exception 'Shared logo/event canary limit exceeded';end if;
 end$$;
+select test_event('legacy-agendaq');
+update events set data_source='agendaq'where id=md5('legacy-agendaq')::uuid;
+update event_sources set source_slug='agendaq',source_url='https://www.agendaq.fr/fr/agenda/legacy-agendaq',
+ payload=jsonb_build_object('raw',jsonb_build_object('name','legacy-agendaq','slug','legacy-agendaq','start','2026-11-30T12:00:00Z','description',payload#>>'{normalized,description}'),
+ 'normalized',((payload->'normalized')-'sourceId')||jsonb_build_object('metadata',jsonb_build_object('source_id','legacy-agendaq','url','https://www.agendaq.fr/fr/agenda/legacy-agendaq')))
+ where event_id=md5('legacy-agendaq')::uuid;
+do $$begin
+ if review_captured_event_source(md5('legacy-agendaq')::uuid)is null then raise exception 'Legacy AgendaQ source missing';end if;
+ update event_sources set payload=jsonb_set(payload,'{raw,slug}','"wrong-edition"')where event_id=md5('legacy-agendaq')::uuid;
+ if review_captured_event_source(md5('legacy-agendaq')::uuid)is not null then raise exception 'Legacy source ID mismatch accepted';end if;
+ update event_sources set payload=jsonb_set(jsonb_set(payload,'{raw,slug}','"legacy-agendaq"'),'{normalized,metadata,url}','"https://www.agendaq.fr/fr/agenda/other-event"'),source_url='https://www.agendaq.fr/fr/agenda/other-event'where event_id=md5('legacy-agendaq')::uuid;
+ if review_captured_event_source(md5('legacy-agendaq')::uuid)is not null then raise exception 'Legacy source URL mismatch accepted';end if;
+end$$;
 do $$begin
  if exists(select 1 from security_before b join pg_proc p on p.oid=b.oid where row(b.proowner,b.proacl,b.proconfig,b.prosecdef)is distinct from row(p.proowner,p.proacl,p.proconfig,p.prosecdef))then raise exception 'Existing writer security changed';end if;
  if has_function_privilege('anon','public.logo_quality_claim_recovery(text,integer)','execute')or has_function_privilege('authenticated','public.claim_event_description_review_repairs(integer)','execute')then raise exception 'Public recovery access';end if;
