@@ -276,8 +276,8 @@ describe('the unified review e2e spec stays coupled to what it asserts about', (
   });
 
   it('matches the empty state, which is a different DOM state from the error', () => {
-    expect(view).toContain('No decisions ready');
-    expect(spec).toContain("getByText('No decisions ready')");
+    expect(view).toContain('Nothing needs you');
+    expect(spec).toContain("getByText('Nothing needs you')");
     expect(spec).toContain('data.total > 0');
   });
 
