@@ -88,7 +88,7 @@ declare
   v_pre           int;
   v_post          int;
 begin
-  perform set_config('app.actor', 'migration:99991796064045_antiracism_gender_contested_vocabulary', true);
+  perform set_config('app.actor', 'migration:99991796066123_antiracism_gender_contested_vocabulary', true);
 
   select id into v_cat_theory   from public.tag_categories where slug = 'theory-scholarship';
   select id into v_cat_violence from public.tag_categories where slug = 'violence-hate';

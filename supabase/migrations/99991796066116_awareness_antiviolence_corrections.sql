@@ -22,7 +22,7 @@
 --   3. Two `related` edges, approved (related displays approved-only).
 
 set local statement_timeout = '600s';
-select set_config('app.actor', 'migration:99991796064040_awareness_antiviolence_corrections', true);
+select set_config('app.actor', 'migration:99991796066116_awareness_antiviolence_corrections', true);
 
 do $mig$
 begin
