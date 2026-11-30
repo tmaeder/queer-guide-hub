@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -20,6 +21,7 @@ import {
   ArrowDown,
   Tag as TagIcon,
   X,
+  SlidersHorizontal,
 } from '@/components/icons';
 import type {
   ViewMode,
@@ -92,6 +94,10 @@ export function MediaToolbar(props: MediaToolbarProps) {
   } = props;
 
   const [tagDraft, setTagDraft] = useState('');
+  // Phones fold the seven filter/sort controls and the tag row behind one button.
+  const isMobile = useIsMobile();
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const foldFilters = isMobile && !filtersOpen;
 
   const addTag = () => {
     const slug = tagDraft.trim().toLowerCase();
@@ -115,18 +121,36 @@ export function MediaToolbar(props: MediaToolbarProps) {
     <div className="flex flex-col gap-4 p-4 bg-muted">
       {/* Row 1: Search + view controls */}
       <div className="flex flex-col sm:flex-row gap-4">
-        <div className="relative flex-1">
-          <Search
-            style={{ left: 10, top: '50%', transform: 'translateY(-50%)', height: 14, width: 14 }}
-            className="absolute text-muted-foreground"
-          />
-          <Input
-            placeholder="Search name, alt text, URL... (alt: format: size:>1mb dim:>1920)"
-            value={search}
-            onChange={(e) => onSearchChange(e.target.value)}
-            className="text-sm"
-            style={{ paddingLeft: 32 }}
-          />
+        <div className="flex gap-2 flex-1">
+          <div className="relative flex-1">
+            <Search
+              style={{ left: 10, top: '50%', transform: 'translateY(-50%)', height: 14, width: 14 }}
+              className="absolute text-muted-foreground"
+            />
+            <Input
+              placeholder={
+                isMobile
+                  ? 'Search media'
+                  : 'Search name, alt text, URL... (alt: format: size:>1mb dim:>1920)'
+              }
+              value={search}
+              onChange={(e) => onSearchChange(e.target.value)}
+              className="text-sm"
+              style={{ paddingLeft: 32 }}
+            />
+          </div>
+          {isMobile && (
+            <Button
+              variant={filtersOpen ? 'default' : 'outline'}
+              className="shrink-0 gap-1.5"
+              aria-expanded={filtersOpen}
+              onClick={() => setFiltersOpen((open) => !open)}
+            >
+              <SlidersHorizontal size={16} aria-hidden="true" />
+              Filters
+              {activeFilterCount > 0 && <span className="tabular-nums">({activeFilterCount})</span>}
+            </Button>
+          )}
         </div>
 
         <div className="flex gap-1 items-center">
@@ -164,7 +188,7 @@ export function MediaToolbar(props: MediaToolbarProps) {
       </div>
 
       {/* Row 2: Filters + Sort */}
-      <div className="flex gap-2 items-center flex-wrap">
+      <div className={`${foldFilters ? 'hidden' : 'flex'} gap-2 items-center flex-wrap`}>
         {activeFilterCount > 0 && (
           <span className="text-xs text-muted-foreground font-medium">
             {activeFilterCount} filter{activeFilterCount > 1 ? 's' : ''}
@@ -319,7 +343,7 @@ export function MediaToolbar(props: MediaToolbarProps) {
       </div>
 
       {/* Row 3: Tag filter chips */}
-      <div className="flex gap-2 items-center flex-wrap">
+      <div className={`${foldFilters ? 'hidden' : 'flex'} gap-2 items-center flex-wrap`}>
         <TagIcon size={13} className="text-muted-foreground shrink-0" />
         {tagFilter.map((t) => (
           <Badge key={t} variant="secondary" className="gap-1">
