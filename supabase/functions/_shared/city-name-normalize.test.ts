@@ -1,5 +1,5 @@
 import { assertEquals } from 'https://deno.land/std@0.168.0/testing/asserts.ts'
-import { cityNameCandidates } from './city-name-normalize.ts'
+import { cityNameCandidates, cityLookupCandidates } from './city-name-normalize.ts'
 
 // The real starved cohort: comma-qualified, German-localized import residue.
 Deno.test('strips a country suffix and keeps the bare toponym', () => {
@@ -87,4 +87,54 @@ Deno.test('a real city that shares a country name is NOT flagged when unknown', 
 
 Deno.test('collapses whitespace and normalizes unicode', () => {
   assertEquals(cityNameCandidates('  São   Paulo  ').base, 'São Paulo'.normalize('NFC'))
+})
+
+// ---------------------------------------------------------------------------
+// cityLookupCandidates — district-qualified names against the `cities` table.
+// Every name below is a real `location.city` value from the governance review
+// queue, 2026-10-04. Paired throughout: the four recoverable compounds must
+// yield a head, and the nine field-mapping defects must NOT.
+// ---------------------------------------------------------------------------
+
+Deno.test('a hyphenated compound yields its head', () => {
+  assertEquals(cityLookupCandidates('Basel-Stadt'), ['Basel-Stadt', 'Basel'])
+  assertEquals(cityLookupCandidates('Zürich-Altstetten'), ['Zürich-Altstetten', 'Zürich'])
+  assertEquals(cityLookupCandidates('Lörrach-Stetten'), ['Lörrach-Stetten', 'Lörrach'])
+})
+
+Deno.test('a space-separated compound yields its head', () => {
+  assertEquals(cityLookupCandidates('Stuttgart Feuerbach'), ['Stuttgart Feuerbach', 'Stuttgart'])
+})
+
+Deno.test('a guarded prefix is NOT split — the asymmetry is the point', () => {
+  // "Bad Säckingen" is a real German town; splitting on the space loses it.
+  assertEquals(cityLookupCandidates('Bad Säckingen'), ['Bad Säckingen'])
+  // Preposition-article compounds: a street and a farmstead the scraper put in
+  // the `city` column. Yielding "Auf" or "im" would be noise.
+  assertEquals(cityLookupCandidates('Auf dem Wolf'), ['Auf dem Wolf'])
+  assertEquals(cityLookupCandidates('im Burgfelderhof'), ['im Burgfelderhof'])
+  assertEquals(cityLookupCandidates('St. Jakobshalle'), ['St. Jakobshalle'])
+})
+
+Deno.test('a single word yields only itself', () => {
+  assertEquals(cityLookupCandidates('Muttenz'), ['Muttenz'])
+  assertEquals(cityLookupCandidates('Postfach'), ['Postfach'])
+  assertEquals(cityLookupCandidates('Erlenstraße'), ['Erlenstraße'])
+})
+
+Deno.test('a head under the length floor is refused', () => {
+  // "Ulm-Mitte" would give "Ulm" (3 chars) — below the floor, so coincidence.
+  assertEquals(cityLookupCandidates('Ulm-Mitte'), ['Ulm-Mitte'])
+})
+
+Deno.test('empty input yields no candidates, never a bare empty string', () => {
+  assertEquals(cityLookupCandidates(''), [])
+  assertEquals(cityLookupCandidates(null), [])
+  assertEquals(cityLookupCandidates(undefined), [])
+  assertEquals(cityLookupCandidates('   '), [])
+})
+
+Deno.test('a hyphenated name is not ALSO space-split', () => {
+  // Two bites compound the guess; no measured row needs it.
+  assertEquals(cityLookupCandidates('Bad Homburg-Kirdorf'), ['Bad Homburg-Kirdorf', 'Bad Homburg'])
 })
