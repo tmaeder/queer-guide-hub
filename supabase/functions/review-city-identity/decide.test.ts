@@ -1,5 +1,5 @@
 import { assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts'
-import { decideIdentity } from './decide.ts'
+import { decideIdentity, nameVariants } from './decide.ts'
 
 const base = { classVerdict: 'settlement', labels: ['town'], coordinatesVerified: true, countryMatch: true, nameMatch: true, auditStatus: 'unresolved' }
 
@@ -14,4 +14,10 @@ Deno.test('district label refuses only when the audit already reported a conflic
   const london = { ...base, labels: ['town', 'area of London'] }
   assertEquals(decideIdentity({ ...london, auditStatus: 'review' }), 'refused')
   assertEquals(decideIdentity({ ...london, auditStatus: 'unresolved' }), 'settlement')
+})
+
+Deno.test('name variants strip a trailing qualifier', () => {
+  assertEquals(nameVariants('Ciudad Guayana (Puerto Ordaz)'), ['Ciudad Guayana (Puerto Ordaz)', 'Ciudad Guayana'])
+  assertEquals(nameVariants('Whittier, Kalifornien, USA'), ['Whittier, Kalifornien, USA', 'Whittier'])
+  assertEquals(nameVariants('Bad Birnbach'), ['Bad Birnbach'])
 })

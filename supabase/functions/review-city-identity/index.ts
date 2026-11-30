@@ -4,7 +4,7 @@
 import { corsResponse, errorResponse, getServiceClient, jsonResponse, requireInternalOrAdmin } from '../_shared/supabase-client.ts'
 import { cityClassVerdict, CITY_COORD_MAX_KM } from '../_shared/city-class-guard.ts'
 import { coordinateEvidence, ids, matchesName, values, type WikiEntity } from '../geography-verify/evidence.ts'
-import { decideIdentity } from './decide.ts'
+import { decideIdentity, nameVariants } from './decide.ts'
 
 type Candidate = { id: string; name: string; wikidata_qid: string | null; country_code: string | null; latitude: number; longitude: number; audit_status: string }
 const UA = { 'User-Agent': 'QueerGuide-ReviewCityIdentity/1.0 (https://queer.guide)' }
@@ -74,7 +74,7 @@ Deno.serve(async (req) => {
       const countryCodes = Object.values(countryEntities).flatMap((e) => values(e, 'P297').map(String))
       const coord = coordinateEvidence(entity, c.latitude, c.longitude, CITY_COORD_MAX_KM * 1000)
       const countryMatch = !!c.country_code && countryCodes.includes(c.country_code)
-      const nameMatch = matchesName(entity, c.name)
+      const nameMatch = nameVariants(c.name).some((n) => matchesName(entity, n))
       evidence = {
         qid, class_ids: classIds, class_labels: labels, class_verdict: cls.verdict, class_reason: cls.reason,
         distance_m: coord.distance === null ? null : Math.round(coord.distance), coordinates_verified: coord.verified,
