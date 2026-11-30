@@ -72,8 +72,9 @@ begin
   raise exception 'P1 failed: an archived city still has a pending lifecycle finding';
  end if;
  -- The rule is narrow: unarchived placeholders keep their findings.
- if position('''ghost'', ''merged''' in pg_get_functiondef(
-     'api_private.resolve_city_lifecycle_findings_for_archived(integer)'::regprocedure)) = 0 then
+ if position('''ghost'', ''merged''' in regexp_replace(pg_get_functiondef(
+     'api_private.resolve_city_lifecycle_findings_for_archived(integer)'::regprocedure),
+     '--[^' || chr(10) || ']*', '', 'g')) = 0 then
   raise exception 'P2 failed: the archived-city predicate changed';
  end if;
  if has_function_privilege('authenticated', 'api_private.resolve_city_lifecycle_findings_for_archived(integer)', 'EXECUTE')
