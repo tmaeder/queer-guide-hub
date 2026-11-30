@@ -23,16 +23,16 @@ const compiled = build({
 }).then(result => result.outputFiles[0].text)
 
 const context = { item: { queue_type: 'event-quality', title: 'Synthetic', risk: 'integrity' }, record: null, proposal: null, related: { venue_candidates: [{ website: 'https://example.org/source' }] }, research: null, candidates: [{ id: 'approve', action: 'approve', payload: {}, explanation: 'Synthetic' }], urls: [], input_hash: 'synthetic' }
-function evaluation(conflicting = false) {
+function evaluation(conflicting = false, candidate = 'approve') {
   const choice = (selected: string, options: string[]) => ({ type: 'choice', choice: selected, confidence: 0.999, probabilities: Object.fromEntries(options.map(x => [x, x === selected ? 1 : 0])) })
   return { model: 'jev-1.14.0', usage: { input_tokens: 100, output_tokens: 50 }, answers: {
-    decision: choice('approve', ['approve', 'abstain']), support: choice(conflicting ? 'conflicting' : 'supported', ['supported', 'missing', 'conflicting']),
-    support_approve: choice('supported', ['supported', 'missing', 'conflicting']), risk: choice('routine', ['routine', 'human', 'sensitive']),
+    decision: choice(candidate, [candidate, 'abstain']), support: choice(conflicting ? 'conflicting' : 'supported', ['supported', 'missing', 'conflicting']),
+    ['support_' + candidate]: choice('supported', ['supported', 'missing', 'conflicting']), risk: choice('routine', ['routine', 'human', 'sensitive']),
     reason: choice(conflicting ? 'conflicting_identity' : 'verified', ['verified', 'missing_source', 'conflicting_identity', 'protected_review', 'insufficient_confidence', 'invalid_proposal']),
   } }
 }
-async function run(options: { status?: number; context?: unknown; queue?: string; noJobs?: boolean; conflicting?: boolean; body?: unknown; rawBody?: string; denied?: boolean; sourceStatus?: number; sourceRedirect?: string; budgetDenied?: boolean; budgetUnavailable?: boolean; settlementUnavailable?: boolean; claimError?: string } = {}) {
-  const jobs = options.noJobs ? [] : [1, 2].map(n => ({ case_id: `case-${n}`, lease_token: 'lease', queue_type: options.queue ?? 'event-quality' }))
+async function run(options: { status?: number; context?: unknown; queue?: string; noJobs?: boolean; conflicting?: boolean; body?: unknown; rawBody?: string; denied?: boolean; sourceStatus?: number; sourceRedirect?: string; budgetDenied?: boolean; budgetUnavailable?: boolean; settlementUnavailable?: boolean; claimError?: string; decisionId?: string; evidenceUrl?: string; priorReason?: string } = {}) {
+  const jobs = options.noJobs ? [] : [1, 2].map(n => ({ case_id: `case-${n}`, lease_token: 'lease', queue_type: options.queue ?? 'event-quality', outcome: { reason: options.priorReason } }))
   const updates: Array<{ table: string; value: Record<string, unknown> }> = []
   const finished: Array<Record<string, unknown>> = []
   const fetched: string[] = [], env: string[] = [], rpcCalls: string[] = []
@@ -76,8 +76,8 @@ async function run(options: { status?: number; context?: unknown; queue?: string
       }
       assert.equal(target, 'https://api.typesafe.ai/v1/systemone')
       const state = JSON.parse(String(init?.body)).state
-      assert.equal(state.fetched_sources[0].url, 'https://example.org/source')
-      return options.status ? new Response(null, { status: options.status }) : new Response(JSON.stringify(evaluation(options.conflicting)))
+      assert.equal(state.fetched_sources[0].url, options.evidenceUrl ?? 'https://example.org/source')
+      return options.status ? new Response(null, { status: options.status }) : new Response(JSON.stringify(evaluation(options.conflicting, options.decisionId)))
     },
     Response, URL, AbortSignal, TextDecoder, TextEncoder, crypto, console,
   })
@@ -250,4 +250,26 @@ test('any other claim failure still fails the run', async () => {
   const { response, updates } = await run({ claimError: 'permission denied for function claim_jev_review_jobs' })
   assert.equal(response.status, 500)
   assert.equal(updates.find(update => update.table === 'admin_automation_runs')?.value.status, 'error')
+})
+
+
+test('real worker uses qualified occurrence capture for category without extra network discovery or weaker model gates', async () => {
+  const record = { id: '00000000-0000-4000-8000-000000000001', title: 'Game evening', event_type: 'other',
+    start_date: '2026-12-20T06:00:00Z', external_id: 'event/game-evening', data_source: 'outxout' }
+  const evidenceUrl = 'https://outxout.com/event/game-evening'
+  const category = { ...context, item: { queue_type: 'event-quality', title: record.title, meta: { issue_code: 'CATEGORY_UNRESOLVED' } }, record,
+    candidates: [{ id: 'category_social', action: 'approve', payload: { event_type: 'social' }, explanation: 'Social gathering' }],
+    related: { category_source: { version: 1, event_id: record.id, title: record.title, start_date: record.start_date,
+      source_url: evidenceUrl, retrieved_at: '2026-11-28T10:00:00Z', payload_hash: 'a'.repeat(64),
+      description: 'Join the board game evening for tabletop games and conversation.' } } }
+  for (const conflicting of [false, true]) {
+    const result = await run({ context: category, evidenceUrl, decisionId: 'category_social', priorReason: 'missing_source', conflicting })
+    assert.equal(result.body.applied, conflicting ? 0 : 2)
+    assert.equal(result.body.blocked, conflicting ? 2 : 0)
+    assert.equal(result.body.publisher_discovery.looked_up, 0)
+    assert.equal(result.body.city_discovery.attempted, 0)
+    assert.equal(result.fetched.length, 2)
+    assert.ok(result.fetched.every(url => url === 'https://api.typesafe.ai/v1/systemone'))
+    assert.equal((result.finished[0].p_evidence as Array<{kind: string}>)[0].kind, 'captured_publisher')
+  }
 })
