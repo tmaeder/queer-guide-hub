@@ -278,10 +278,53 @@ do $test$ declare result jsonb;begin
  if (result->>'corrected_events')::int<>0 then raise exception 'Repair not idempotent %',result;end if;
 end $test$;
 """
+drag_programmes = next((ROOT/'supabase/migrations').glob('*_review_explicit_drag_programmes.sql')).read_text()
+drag_programme_checks = """
+do $test$ begin
+ if exists(select 1 from (values
+  ('Weekly Drag Dinner Show','drag'), ('Kingz Drag King Show','drag'),
+  ('Diva Royale Drag Queen Brunch','drag'), ('Drag Queen Bingo Brunch','drag'),
+  ('Drag Queen Charity Bingo','drag'), ('Drag Queen Game Show at The Highball','drag'),
+  ('Dragged Out Drag Competition','drag'), ('Tree House Show & Drag Competitions','drag'),
+  ('Draglicious Drag Revue','drag'), ('Saturday Drag Lunch','drag'),
+  ('Drag-Queen-Bingo','drag'), ('Drag Queen Show','drag'),
+  ('Drag Racing Competition',null), ('Drag Competition and Film Screening',null),
+  ('Drag Revue and Book Club',null), ('Happy Hour + Drag Dinner Show',null),
+  ('Drag Queen Charity Bingo and Fundraiser Dinner',null), ('Drag Lunchroom',null),
+  ('Drag Queen Biography',null), ('Dinner Show',null), ('Queen Brunch',null),
+  ('Drag Workshop',null), ('Drag King Showcase',null)
+ ) examples(title,expected) where api_private.source_explicit_event_format(title) is distinct from expected)
+ then raise exception 'Explicit drag programme or ambiguity boundary changed';end if;
+end $test$;
+-- Run the same identity, provenance, peer, human-hold and audit fixtures against
+-- a newly supported title, including a mixed format that must remain pending.
+update events set event_type='other',field_provenance='{}' where id=md5('1001')::uuid;
+update event_quality_issues set status='open',resolution=null,resolved_at=null where id=md5('1001')::uuid;
+update events set title='Weekly Drag Dinner Show' where id=md5('1001')::uuid;
+update event_sources set payload=jsonb_set(jsonb_set(payload,'{raw,event_display_name}','"Weekly Drag Dinner Show"'),'{normalized,title}','"Weekly Drag Dinner Show"') where id=md5('1001')::uuid;
+update events set title='Drag King Show and Book Club' where id=md5('1021')::uuid;
+update event_sources set payload=jsonb_set(jsonb_set(payload,'{raw,event_display_name}','"Drag King Show and Book Club"'),'{normalized,title}','"Drag King Show and Book Club"') where id=md5('1021')::uuid;
+do $test$ declare result jsonb;begin
+ result:=api_private.run_review_automatic_resolution(100,true);
+ if (result#>>'{source_event_formats,corrected_events}')::int<>1 then raise exception 'New format dry run failed %',result;end if;
+ result:=api_private.run_review_automatic_resolution(100,false);
+ if (result#>>'{source_event_formats,corrected_events}')::int<>1
+  or (select event_type from events where id=md5('1001')::uuid)<>'drag'
+  or (select status from event_quality_issues where id=md5('1001')::uuid)<>'resolved'
+  or exists(select 1 from events where id in(select md5(n::text)::uuid from generate_series(1003,1025)n) and event_type<>'other')
+ then raise exception 'New format repair or refusals failed %',result;end if;
+ if exists(select 1 from admin_review_repairs where reason='source_explicit_event_format:v1'
+  and previous_value-array['event_type','field_provenance','updated_at'] is distinct from next_value-array['event_type','field_provenance','updated_at'])
+ then raise exception 'Protected content changed';end if;
+ result:=api_private.run_review_automatic_resolution(100,false);
+ if (result#>>'{source_event_formats,corrected_events}')::int<>0 then raise exception 'New formats not idempotent';end if;
+end $test$;
+"""
 fixture_sql = (schema + paths[0].read_text() + checks + title_formats + title_checks + additional_formats
                + title_checks + additional_checks + recurring_formats + title_checks + additional_checks + recurring_checks
                + publisher_formats + title_checks + additional_checks + recurring_checks + publisher_checks
-               + outxout_formats + outxout_checks)
+               + outxout_formats + outxout_checks + drag_programmes + title_checks + additional_checks
+               + recurring_checks + drag_programme_checks)
 if '--temporary-sql' in sys.argv:
  # Hosted fallback when local disk cannot fit initdb. Every fixture and function
  # lives in this transaction's pg_temp namespace; no public DDL or data writes.
@@ -302,4 +345,4 @@ with tempfile.TemporaryDirectory(prefix='qg-source-format-')as tmp:
   if result.returncode:raise RuntimeError(result.stderr)
  finally:
   subprocess.run([str(PG/'pg_ctl'),'-D',str(data),'-m','fast','-w','stop'],check=True,stdout=subprocess.DEVNULL)
-print('PASS: 62 source/ownership cases, ambiguous formats, dry/bounds/pause/grants, native hook composition, protected content, audit and idempotency')
+print('PASS: 62 source/ownership cases, 23 drag programme boundaries, dry/bounds/pause/grants, native hook composition, protected content, audit and idempotency')

@@ -35,7 +35,7 @@ export const personalityFields: FieldConfig[] = [
     group: 'basic',
     colSpan: 2,
     helpText:
-      'One or two sentences for recognition: who this is, shown under the name and on cards. Leave the story to the biography.',
+      'English summary, 120–240 characters for publication. Explain who this is; keep biography separate. Verify field-specific source evidence before publishing.',
   },
   {
     name: 'bio',
@@ -135,10 +135,17 @@ export const personalityFields: FieldConfig[] = [
   {
     name: 'lgbti_connection',
     label: 'LGBTQ+ connection',
-    type: 'textarea',
+    type: 'select',
     group: 'lgbtq',
     colSpan: 2,
-    helpText: 'Short public summary of why this person belongs in the guide.',
+    options: [
+      { value: 'community_member', label: 'Community member' },
+      { value: 'activist', label: 'Activist' },
+      { value: 'ally', label: 'Ally' },
+      { value: 'representation', label: 'Representation' },
+    ],
+    helpText:
+      'Choose the documented connection category. Explain it below; do not infer sexuality or gender.',
   },
   {
     name: 'lgbti_details',
@@ -147,7 +154,7 @@ export const personalityFields: FieldConfig[] = [
     group: 'lgbtq',
     colSpan: 2,
     helpText:
-      'Explain the documented community connection in English. Add field-specific verified source evidence before publication; do not infer sexuality or gender. Translations belong in the translation editor.',
+      'At least 80 characters in English explaining the documented community connection. Add field-specific verified source evidence before publication; do not infer sexuality or gender. Translations belong in the translation editor.',
   },
   // Media
   { name: 'image_url', label: 'Portrait', type: 'image', group: 'media' },

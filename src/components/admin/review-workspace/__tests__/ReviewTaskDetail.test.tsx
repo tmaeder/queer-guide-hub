@@ -1,7 +1,13 @@
 import { render, screen, fireEvent } from '@testing-library/react';
-import { describe, it, expect, vi } from 'vitest';
+import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { ReviewTaskDetail } from '../ReviewTaskDetail';
 import type { ReviewItem } from '@/hooks/useAdminReview';
+const mocks = vi.hoisted(() => ({ context: vi.fn(), openEditor: vi.fn() }));
+vi.mock('@/hooks/useReviewContext', () => ({ useReviewContext: mocks.context }));
+beforeEach(() => {
+  mocks.context.mockReturnValue({ data: undefined, isError: false, isFetching: false });
+  mocks.openEditor.mockClear();
+});
 vi.mock('../VenueMatchPanel', () => ({
   VenueMatchPanel: ({ onSelect }: { onSelect: (value: unknown) => void }) => (
     <button onClick={() => onSelect({ venue_id: 'venue', expected_updated_at: 'timestamp' })}>
@@ -11,7 +17,7 @@ vi.mock('../VenueMatchPanel', () => ({
 }));
 vi.mock('../ReviewEvidencePanel', () => ({ ReviewEvidencePanel: () => <div>Evidence panel</div> }));
 vi.mock('@/components/admin/shell/AdminShell', () => ({
-  useAdminShell: () => ({ openEditor: vi.fn() }),
+  useAdminShell: () => ({ openEditor: mocks.openEditor }),
 }));
 vi.mock('@/hooks/useAdminReview', () => ({
   useReviewLookup: () => ({ data: [], isFetching: false, isError: false }),
@@ -40,6 +46,64 @@ function renderTask(queue_type: string, overrides: Partial<ReviewItem> = {}) {
   return onDecision;
 }
 describe('inline decisions', () => {
+  it('shows missing publication fields before any publish attempt and opens their editor', () => {
+    mocks.context.mockReturnValue({
+      data: { record: { description: 'American composer' } },
+      isFetching: false,
+    });
+    const decide = renderTask('personality-publication', {
+      entity_table: 'personalities',
+      entity_id: 'person',
+    });
+    expect(screen.getByText('Summary: 120–240 characters.')).toBeVisible();
+    expect(screen.getByText('Community explanation: at least 80 characters.')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Publish personality' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Publish personality' }));
+    expect(decide).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Edit publication fields' }));
+    expect(mocks.openEditor).toHaveBeenCalledWith('personalities', 'person');
+  });
+  it.each([120, 240])(
+    'allows human publication review after valid %i-character summary loads',
+    (length) => {
+      mocks.context.mockReturnValue({
+        data: {
+          record: {
+            description: '😀'.repeat(length),
+            lgbti_details: 'x'.repeat(80),
+            lgbti_connection: 'ally',
+          },
+        },
+        isFetching: false,
+      });
+      const decide = renderTask('personality-publication');
+      expect(screen.getByText('Required profile fields are complete.')).toBeVisible();
+      fireEvent.click(screen.getByRole('button', { name: 'Publish personality' }));
+      expect(decide).toHaveBeenCalledWith(expect.objectContaining({ action: 'approve' }));
+    },
+  );
+  it.each([
+    { description: 'x'.repeat(119), lgbti_details: 'x'.repeat(80), lgbti_connection: 'ally' },
+    { description: 'x'.repeat(241), lgbti_details: 'x'.repeat(80), lgbti_connection: 'ally' },
+    { description: 'x'.repeat(120), lgbti_details: 'x'.repeat(79), lgbti_connection: 'ally' },
+    {
+      description: 'x'.repeat(120),
+      lgbti_details: 'x'.repeat(80),
+      lgbti_connection: 'free-text guess',
+    },
+  ])('withholds publish when current record violates publication constraints', (record) => {
+    mocks.context.mockReturnValue({ data: { record }, isFetching: false });
+    renderTask('personality-publication');
+    expect(screen.getByRole('button', { name: 'Publish personality' })).toBeDisabled();
+  });
+  it.each([{ isFetching: true }, { isError: true }, { isFetching: false }])(
+    'withholds publication without a loaded current record',
+    (state) => {
+      mocks.context.mockReturnValue(state);
+      renderTask('personality-publication');
+      expect(screen.getByRole('button', { name: 'Publish personality' })).toBeDisabled();
+    },
+  );
   it('applies venue matching through a selected live candidate, never a generic resolved flag', () => {
     const decide = renderTask('general-review', {
       entity_table: 'events',
