@@ -2979,3 +2979,55 @@ label a:hover {
 .redirect-tag-swatch[data-color='pink'] {
   background: var(--color-pink-500);
 }
+
+/* Admin data table → stacked cards on phones (AdminDataTable adds the class
+   below md). Primary column first, other fields labelled from their header,
+   checkbox left, row menu right. Layered so utilities still win; the
+   !importants only beat the inline widths/padding/text-align the table sets. */
+@layer components {
+  .admin-table-cards,
+  .admin-table-cards tbody {
+    display: block;
+  }
+  .admin-table-cards thead {
+    display: none;
+  }
+  .admin-table-cards tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 0.75rem;
+    row-gap: 0.25rem;
+    padding: 0.75rem 0.5rem;
+    border-bottom: 1px solid hsl(var(--border));
+  }
+  .admin-table-cards td {
+    grid-column: 2;
+    display: flex;
+    gap: 0.5rem;
+    min-width: 0;
+    width: auto !important;
+    padding: 0 !important;
+    text-align: left !important;
+  }
+  /* Row 1 only: spanning rows would mint empty implicit tracks (+ gaps). */
+  .admin-table-cards td[data-slot='select'] {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .admin-table-cards td[data-slot='actions'] {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .admin-table-cards td[data-label]:empty {
+    display: none;
+  }
+  .admin-table-cards td[data-label]::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    min-width: 5.5rem;
+    color: hsl(var(--muted-foreground));
+  }
+  .admin-table-cards td[data-primary]::before {
+    content: none;
+  }
+}
