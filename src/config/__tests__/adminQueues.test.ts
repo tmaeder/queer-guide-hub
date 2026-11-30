@@ -20,7 +20,7 @@ import {
 import type { AdminCounts } from '@/hooks/useAdminCounts';
 
 const EXPECTED_COUNT_KEYS = [
-  // 19 active triage_sources rows
+  // 20 active triage_sources rows
   'review_moderation',
   'review_submissions',
   'review_staging',
@@ -33,6 +33,7 @@ const EXPECTED_COUNT_KEYS = [
   'quality_editorial',
   'review_news_quality',
   'quality_village',
+  'quality_tag',
   'review_tags',
   'quality_marketplace',
   'review_duplicates',
