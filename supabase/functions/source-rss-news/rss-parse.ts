@@ -86,6 +86,9 @@ export function parseRssItems(
     // Prefer rich show notes for podcasts so the episode satisfies the
     // non-empty-content guard downstream (get_news_front / useNews).
     const desc = extractTag(block, 'content:encoded') || extractTag(block, 'itunes:summary') || extractTag(block, 'description') || extractTag(block, 'content') || extractTag(block, 'summary')
+    // Keep complete articles. One large entry may use the budget alone; do
+    // not admit another entry that would exceed it before cleaning its HTML.
+    if (items.length && textBytes + (desc || '').length > maxTextBytes) break
     const pubDate = extractTag(block, 'pubDate') || extractTag(block, 'published') || extractTag(block, 'updated')
     // Sanitized like the other text fields — `author` never went through
     // cleanText, so it was the one raw string in the payload. Kept null-preserving:

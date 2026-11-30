@@ -555,9 +555,11 @@ export async function fetchFromRss(
     // the incomplete trailing block. (Hard-failing here auto-paused four
     // legitimate podcast feeds whose full archives exceed 4 MB.)
     const xml = proxiedXml ?? await readCapped(res, MAX_FEED_BYTES)
+    // Real Prism requests pass with five items but exhaust CPU with ten.
+    // Bound rich-text work too; small feed entries retain the twenty-item cap.
     const items = isIlgaMonitorFeed(feedUrl)
       ? parseIlgaMonitorItems(JSON.parse(xml), maxItems)
-      : parseRssItems(xml, isPodcast, maxItems)
+      : parseRssItems(xml, isPodcast, maxItems, 64 * 1024)
     if (!isPodcast && items.length === 0 && isHuffPostQueerFeed(feedUrl)) {
       const fallback = await fetchHuffPostQueerSection(maxItems, async url => {
         const page = await fetch(url, { headers: { 'User-Agent': 'QueerGuide/1.0 NewsBot' }, signal: controller.signal })
