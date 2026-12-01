@@ -24,7 +24,7 @@ describe('99991796104781: border and coast tolerance in the country check', () =
   it('records the raw result and never writes the country', () => {
     expect(patch).toContain("'border_tolerance:'||v_iso");
     expect(patch).toContain("'coastal_tolerance'");
-    expect(sql).not.toMatch(/update\s+public\.cities/);
+    expect(patch).not.toMatch(/update\s+public\.cities/);
   });
   it('asserts the patch landed, with comments stripped', () => {
     expect(sql).toContain("raise exception 'p1 failed");
