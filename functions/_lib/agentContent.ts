@@ -14,6 +14,8 @@ The read-only REST endpoints below are free to access without an account, API ke
 
 ## REST endpoints
 
+The same public content endpoints are available at https://queer.guide and https://api.queer.guide. The API hostname root returns discovery links; /openapi.json describes the content contract. The API hostname also accepts the existing POST /search search contract. Each path on the API hostname uses the search service’s existing per-IP fixed-minute quota (60 by default, 120 for autocomplete), with RateLimit fields and Retry-After on 429. The main website’s introductory REST endpoints retain their existing access policy.
+
 - GET /api/v1/pages — lists the introductory public pages available through this API.
 - GET /api/v1/pages?prefix=travel — filters the catalog by a slug prefix (at most 128 characters).
 - GET /api/v1/pages/{slug} — returns a page title, paragraphs, canonical URL and related links. Use home for the homepage.

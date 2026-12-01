@@ -13,6 +13,10 @@
     {
       "url": "https://queer.guide",
       "description": "Production public read-only service."
+    },
+    {
+      "url": "https://api.queer.guide",
+      "description": "Production API hostname; same public read-only content endpoints."
     }
   ],
   "externalDocs": {

@@ -38,3 +38,8 @@ enabled = true
 [[routes]]
 pattern = "search.queer.guide"
 custom_domain = true
+
+# Existing proxied API hostname: Worker handles requests before its retired origin.
+[[routes]]
+pattern = "api.queer.guide/*"
+zone_name = "queer.guide"
