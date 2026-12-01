@@ -315,18 +315,17 @@ export const cohortKey = (item: ReviewItem) =>
 
 /** Plain-language reason a person is asked. Keys come from api_private.admin_review_human_reason. */
 export const HUMAN_REASON_LABEL: Record<HumanReason, string> = {
-  personality_duplicate: 'Possible duplicate person. Merging the wrong person can out someone.',
-  namesake: 'Two people share a name. Confirm they are the same person.',
-  safety_notes: 'Safety note for a destination where queer people are at risk.',
-  accessibility: 'Accessibility claim. A wrong claim strands a disabled visitor.',
-  moderation: 'Report or submission from a member.',
-  brand_ownership: 'Ownership claim about a brand.',
-  personality_publication: 'Publishing a person’s profile.',
-  conflict: 'The machine found conflicting evidence it cannot resolve.',
-  machine_failed: 'Automatic resolution failed three times.',
-  geography_country:
-    'The assigned country may be wrong. Safety gating follows the country, so a wrong one can expose places.',
-  safety: 'Safety-gated. A machine may not decide this.',
+  personality_duplicate: 'A wrong merge can out someone.',
+  namesake: 'Two people share this name.',
+  safety_notes: 'Destination is risky for queer people.',
+  accessibility: 'A wrong claim strands disabled visitors.',
+  moderation: 'Report from a member.',
+  brand_ownership: 'Public ownership claim.',
+  personality_publication: 'The profile becomes public.',
+  conflict: 'Sources disagree.',
+  machine_failed: 'Automation failed three times.',
+  geography_country: 'A wrong country can expose places.',
+  safety: 'Safety-gated: a person decides.',
 };
 
 export type MachineRecommendation = 'approve' | 'reject' | null;

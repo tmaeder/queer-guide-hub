@@ -69,21 +69,21 @@ describe('review evidence', () => {
         }}
       />,
     );
+    // The live record sits in a collapsed section; opening it shows identity and facts.
+    fireEvent.click(screen.getByText('Current record'));
     expect(screen.getByText('Community centre · Zürich, Switzerland')).toBeVisible();
     expect(screen.getByText('42 Main Street')).toBeVisible();
     expect(screen.getByText(/We have moved/)).toBeVisible();
-    expect(screen.getByRole('region', { name: 'Recent existence signals' })).toHaveTextContent(
-      '404',
-    );
-    expect(screen.getByText(/broken website or a past event/)).toBeVisible();
-    expect(screen.getByText(/not verification/)).toBeVisible();
+    fireEvent.click(screen.getByText(/Existence signals/));
+    expect(screen.getByText(/404/)).toBeVisible();
+    expect(screen.getByText(/does not prove closure/)).toBeVisible();
   });
   it('makes unavailable evidence explicit and supports retrying a failed live read', () => {
     state.context = { isError: true };
     render(<ReviewEvidencePanel item={item} />);
     expect(screen.getByRole('alert')).toHaveTextContent('could not be loaded');
-    expect(screen.getByText(/No source link or supporting quotation/)).toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: 'Reload current record' }));
+    expect(screen.getByText(/No source cited/)).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Reload' }));
     expect(state.reload).toHaveBeenCalledOnce();
   });
   it('distinguishes live values from the proposal snapshot', () => {
@@ -97,8 +97,8 @@ describe('review evidence', () => {
         }}
       />,
     );
-    expect(screen.getByText('Current category').parentElement).toHaveTextContent('bar');
-    expect(screen.getByText('Proposed category').parentElement).toHaveTextContent('cafe');
+    expect(screen.getByText('Now').parentElement).toHaveTextContent('bar');
+    expect(screen.getByText('After').parentElement).toHaveTextContent('cafe');
   });
   it('does not treat arbitrary metadata or unsafe links as sources', () => {
     expect(reviewHttpUrl('javascript:alert(1)')).toBeNull();
