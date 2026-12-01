@@ -52,20 +52,7 @@ export function ActionBar({
     >
       <div className="flex items-start gap-2">
         {guidance ? (
-          <section aria-labelledby="decision-outcome-heading" className="min-w-0 flex-1">
-            <h3 id="decision-outcome-heading" className="sr-only">
-              What happens next
-            </h3>
-            <dl className="space-y-0.5 text-xs text-muted-foreground">
-              <div className="line-clamp-2">
-                <dt className="inline font-semibold text-foreground">If you approve: </dt>
-                <dd className="inline">{guidance.approve.split(/(?<=\.)\s/)[0]}</dd>
-              </div>
-              <div className="line-clamp-2">
-                <dt className="inline font-semibold text-foreground">If you don’t: </dt>
-                <dd className="inline">{guidance.reject.split(/(?<=\.)\s/)[0]}</dd>
-              </div>
-            </dl>
+          <section className="min-w-0 flex-1">
             {guidance.unsavedWarning && (
               <p role="alert" className="mt-1 text-xs font-medium text-destructive">
                 {guidance.unsavedWarning}

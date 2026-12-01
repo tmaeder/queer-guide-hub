@@ -1,3 +1,4 @@
+import { HUB_META } from '@/lib/seoMeta';
 import { TransitIcon } from '@/components/transit/TransitIcon';
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
@@ -167,9 +168,7 @@ const Marketplace = () => {
   const { toast } = useToast();
 
   useMeta({
-    title: 'Marketplace',
-    description:
-      'Browse queer-friendly businesses, services, and products in the LGBTQ+ marketplace.',
+    ...HUB_META['/marketplace'],
     canonicalPath: '/marketplace',
     jsonLd: {
       '@context': 'https://schema.org',

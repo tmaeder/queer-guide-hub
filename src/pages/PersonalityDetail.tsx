@@ -22,7 +22,7 @@ import { MoreLikeThisByTag } from '@/components/tags/MoreLikeThisByTag';
 import { EntityDetailLayout } from '@/components/entity/EntityDetailLayout';
 import { usePersonalities, type Personality } from '@/hooks/usePersonalities';
 import { toast } from '@/hooks/use-toast';
-import { useCountryIdByName } from '@/hooks/usePageFetchers';
+import { useCountrySlugByName } from '@/hooks/usePageFetchers';
 import { useTranslation } from 'react-i18next';
 import {
   PersonalityHero,
@@ -36,7 +36,6 @@ export default function PersonalityDetail() {
   const { t, i18n } = useTranslation();
   const { slug } = useParams<{ slug: string }>();
   const navigate = useLocalizedNavigate();
-  const [countryId, setCountryId] = useState<string | null>(null);
   const [similarKeys, setSimilarKeys] = useState<string[]>([]);
   const { incrementViews } = usePersonalities(false);
 
@@ -127,12 +126,7 @@ export default function PersonalityDetail() {
     ogImage: personality?.image_url ?? undefined,
   });
 
-  // DUP-4: useCountryIdByName replaces the inline supabase.from('countries').
-  const { data: resolvedCountryId } = useCountryIdByName(personality?.nationality ?? null);
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- effect synchronizes state with external props/data; React Compiler can't infer the sync direction. Documented exemption from the eslint.config.js staged-ratchet plan.
-    if (resolvedCountryId) setCountryId(resolvedCountryId);
-  }, [resolvedCountryId]);
+  const { data: countrySlug } = useCountrySlugByName(personality?.nationality ?? null);
 
   useEffect(() => {
     if (personality?.id) {
@@ -215,7 +209,7 @@ export default function PersonalityDetail() {
               <PersonalityHero
                 editorial={editorial}
                 personality={personality}
-                countryId={countryId}
+                countrySlug={countrySlug ?? null}
                 onProfessionClick={(profession) =>
                   navigate(`/personalities?profession=${encodeURIComponent(profession)}`)
                 }

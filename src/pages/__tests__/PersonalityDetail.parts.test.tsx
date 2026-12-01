@@ -8,7 +8,9 @@ import { MemoryRouter } from 'react-router';
 
 // Light mocks so the parts render in isolation without async data / i18n / admin plumbing.
 vi.mock('@/components/routing/LocalizedLink', () => ({
-  LocalizedLink: ({ children }: { children: React.ReactNode }) => <span>{children}</span>,
+  LocalizedLink: ({ to, children }: { to: string; children: React.ReactNode }) => (
+    <a href={to}>{children}</a>
+  ),
 }));
 vi.mock('@/components/admin/inline/Editable', () => ({
   Editable: ({ children }: { children: React.ReactNode }) => <>{children}</>,
@@ -22,7 +24,8 @@ vi.mock('@/hooks/usePersonalityRelated', () => ({
 // assertion — which reads as a component bug instead of an incomplete mock.
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (_k: string, d?: string) => d ?? _k,
+    t: (_k: string, d?: string | { defaultValue?: string }) =>
+      typeof d === 'object' ? (d.defaultValue ?? _k) : (d ?? _k),
     i18n: { language: 'en' },
   }),
 }));
@@ -57,6 +60,23 @@ const makePersonality = (overrides: Record<string, unknown> = {}): any =>
   });
 
 describe('PersonalityDetail.parts', () => {
+  it('links nationality to its canonical slug and profession to the working directory filter', () => {
+    render(
+      <MemoryRouter>
+        <PersonalityHero
+          personality={makePersonality()}
+          countrySlug="canada"
+          onProfessionClick={() => {}}
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('link', { name: 'Canada' })).toHaveAttribute('href', '/country/canada');
+    expect(screen.getByRole('link', { name: /film actor/i })).toHaveAttribute(
+      'href',
+      '/personalities?profession=film%20actor',
+    );
+  });
+
   it('transformPersonality returns object', () => {
     expect(typeof transformPersonality({ id: 'p1', name: 'Test' })).toBe('object');
   });
@@ -142,7 +162,7 @@ describe('PersonalityDetail.parts', () => {
       <MemoryRouter>
         <PersonalityHero
           personality={makePersonality({ description: null, is_living: null })}
-          countryId={null}
+          countrySlug={null}
           onProfessionClick={() => {}}
         />
       </MemoryRouter>,
@@ -155,7 +175,7 @@ describe('PersonalityDetail.parts', () => {
       <MemoryRouter>
         <PersonalityHero
           personality={makePersonality({ is_living: null })}
-          countryId={null}
+          countrySlug={null}
           onProfessionClick={() => {}}
         />
       </MemoryRouter>,

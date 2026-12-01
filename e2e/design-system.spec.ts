@@ -7,7 +7,7 @@ import { neutralizeVisitorGeo } from './support/visitorGeo';
  *
  * Verify the semantic radius ladder (26/18/12/9 — "nothing square"), the
  * elevation rule (one soft shadow at rest, a deeper one on .card-lift hover,
- * and NO container border), fonts (Anton + Space Grotesk, no Inter), and that
+ * and NO container border), fonts (Anton + DM Sans, no Inter), and that
  * public pages only ever paint sanctioned color (ink/paper/frame + the four
  * track colors + destructive).
  *
@@ -233,7 +233,9 @@ test.describe('design system: panel rank', () => {
         return out;
       });
       for (const m of measured) {
-        expect(m.radius, `rounded-panel on ${route} resolved to ${m.radius} (${m.cls})`).toBe(panel);
+        expect(m.radius, `rounded-panel on ${route} resolved to ${m.radius} (${m.cls})`).toBe(
+          panel,
+        );
         checked += 1;
       }
     }
@@ -297,7 +299,7 @@ test.describe('design system: dialog', () => {
 });
 
 test.describe('design system: typography', () => {
-  test('Anton display + Space Grotesk body, no Inter', async ({ page }) => {
+  test('Anton display + DM Sans body, no Inter', async ({ page }) => {
     await page.goto('/');
     await page.waitForSelector('#root *', { state: 'attached', timeout: 15_000 });
     await dismissCookieBanner(page);
@@ -321,8 +323,19 @@ test.describe('design system: typography', () => {
       body: getComputedStyle(document.body).fontFamily,
       display: getComputedStyle(document.documentElement).getPropertyValue('--font-display').trim(),
     }));
-    expect(fonts.body.toLowerCase()).toContain('space grotesk');
+    expect(fonts.body.toLowerCase()).toContain('dm sans');
     expect(fonts.display.toLowerCase()).toContain('anton');
+    const loadedFonts = await page.evaluate(async () => {
+      const faces = ['400 16px "DM Sans"', '700 16px "DM Sans"', '400 32px "Anton"'];
+      await Promise.all(faces.map((face) => document.fonts.load(face, 'Zürich Łódź')));
+      return faces.map((face) => document.fonts.check(face, 'Zürich Łódź'));
+    });
+    expect(loadedFonts).toEqual([true, true, true]);
+    await expect(
+      page.locator(
+        'link[rel="preload"][as="font"][href="/fonts/dm-sans/dm-sans-latin-wght-normal.woff2"]',
+      ),
+    ).toHaveCount(1);
     const hasInter = await page.evaluate(() => {
       for (const sheet of Array.from(document.styleSheets)) {
         try {
