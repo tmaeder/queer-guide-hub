@@ -43,6 +43,8 @@ describe('data invariants migration', () => {
     );
     expect(body).toMatch(/<\s*25000/);
     expect(body).toMatch(/c2\.country_id\s*=\s*v\.country_id/);
+    // re-link only when the address names the new city and not the current one
+    expect(body.match(/city_name_key\(/g)?.length ?? 0).toBeGreaterThanOrEqual(2);
   });
 
   it('event check uses the end date, not only the start date', () => {

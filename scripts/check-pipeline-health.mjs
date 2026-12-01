@@ -6488,7 +6488,7 @@ const DISOWNED_PROSE_CEILING = 380
       console.error(`✗ data invariants have not run since ${s.last_run_at}`); FAILED = true
     } else {
       for (const [slug, r] of Object.entries(s.results ?? {})) {
-        if (r.examined === 0) { console.error(`✗ invariant ${slug} examined 0 rows`); FAILED = true }
+        if (r.examined == null || r.examined === 0) { console.error(`✗ invariant ${slug} examined ${r.examined ?? 'no'} rows (no live run)`); FAILED = true }
         else if (r.violations > r.baseline) { console.error(`✗ invariant ${slug}: ${r.violations} > baseline ${r.baseline}`); FAILED = true }
         else console.log(`✓ invariant ${slug}: ${r.violations} (baseline ${r.baseline}, repaired ${r.repaired})`)
       }

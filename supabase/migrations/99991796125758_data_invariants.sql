@@ -40,11 +40,15 @@ returns jsonb language plpgsql security definer set search_path = '' as $fn$
 declare
   out jsonb := '{}'; v_ex int; v_vi int; v_rep int; v_sample jsonb;
 begin
-  -- venue_far_from_city
+  -- venue_far_from_city: a live venue more than 50 km from its own city. Coordinates alone do
+  -- not prove the link is wrong: in the prod dry run 319 of 543 candidates had an address naming
+  -- their CURRENT city ("Manantiales, Guadalajara"), i.e. the city's pin is wrong, not the venue's
+  -- link. So the repair re-links only when the address names the nearest same-country city
+  -- (< 25 km) AND does not name the current city. Everything else is report-only (still counted).
   perform 'check:venue_far_from_city';
   drop table if exists _far;
   create temp table _far on commit drop as
-    select v.id, v.city_id, v.country_id, v.latitude, v.longitude
+    select v.id, v.city_id, v.country_id, v.latitude, v.longitude, v.address
     from public.venues v join public.cities c on c.id = v.city_id
     where v.duplicate_of_id is null and v.closed_at is null
       and v.latitude is not null and c.latitude is not null
@@ -55,15 +59,20 @@ begin
   v_rep := 0;
   if not p_dry_run then
     with best as (
-      select v.id, v.city_id old_city, (
-        select c2.id from public.cities c2
+      select v.id, v.city_id old_city, nc.id new_city
+      from _far v
+      join public.cities oc on oc.id = v.city_id
+      cross join lateral (
+        select c2.id, c2.name from public.cities c2
         where c2.country_id = v.country_id and c2.duplicate_of_id is null
           and coalesce(c2.shell_status::text, 'real') not in ('ghost','merged')
           and c2.latitude between v.latitude - 0.25 and v.latitude + 0.25
           and c2.longitude between v.longitude - 0.35 and v.longitude + 0.35
           and public.haversine_m(v.latitude, v.longitude, c2.latitude, c2.longitude) < 25000
-        order by public.haversine_m(v.latitude, v.longitude, c2.latitude, c2.longitude) limit 1) new_city
-      from _far v limit 300),
+        order by public.haversine_m(v.latitude, v.longitude, c2.latitude, c2.longitude) limit 1) nc
+      where public.city_name_key(coalesce(v.address, '')) like '%' || public.city_name_key(nc.name) || '%'
+        and not (public.city_name_key(coalesce(v.address, '')) like '%' || public.city_name_key(oc.name) || '%')
+      limit 300),
     upd as (
       update public.venues v set city_id = b.new_city, updated_at = now()
       from best b where v.id = b.id and b.new_city is not null and v.city_id = b.old_city
