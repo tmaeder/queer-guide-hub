@@ -384,24 +384,41 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
           )}
           {workflow === 'brand-ownership' && (
             <fieldset>
-              <legend className="mb-2 text-sm font-semibold">Ownership claims to publish</legend>
-              <div className="grid gap-2 sm:grid-cols-2">
-                {OWNERSHIP_VOCAB.map((tag) => (
-                  <label
-                    key={tag}
-                    htmlFor={`ownership-${tag}`}
-                    className="flex min-h-10 items-center gap-2 text-sm"
-                  >
-                    <Checkbox
-                      id={`ownership-${tag}`}
-                      checked={tags.includes(tag)}
-                      onCheckedChange={(checked) =>
-                        setTags((old) => (checked ? [...old, tag] : old.filter((t) => t !== tag)))
+              <legend className="mb-1 text-xs font-semibold text-muted-foreground">
+                Claims to publish
+              </legend>
+              <div className="flex flex-wrap gap-2">
+                {OWNERSHIP_VOCAB.map((tag) => {
+                  const on = tags.includes(tag);
+                  const label = tagLabel(tag);
+                  return (
+                    <button
+                      key={tag}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() =>
+                        setTags((old) => (on ? old.filter((t) => t !== tag) : [...old, tag]))
                       }
-                    />
-                    {tagLabel(tag)}
-                  </label>
-                ))}
+                      className={
+                        on
+                          ? 'inline-flex min-h-10 items-center gap-1 rounded-badge border border-foreground bg-foreground px-2 text-xs text-background'
+                          : 'inline-flex min-h-10 items-center gap-1 rounded-badge border border-input px-2 text-xs'
+                      }
+                    >
+                      {on && <Check size={12} />}
+                      {label
+                        .split(' ')
+                        .map((word, index) =>
+                          word.toLowerCase() === 'bipoc'
+                            ? 'BIPOC'
+                            : index === 0 || /^[A-Z]{2,}$/.test(word)
+                              ? word
+                              : word.toLowerCase(),
+                        )
+                        .join(' ')}
+                    </button>
+                  );
+                })}
               </div>
             </fieldset>
           )}
@@ -516,19 +533,42 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
             {error || validation}
           </p>
         )}
-        <dl className="mb-2 space-y-0.5 text-xs text-muted-foreground">
-          <div className="line-clamp-2">
-            <dt className="inline font-semibold text-foreground">{contract.approve}: </dt>
-            <dd className="inline">{firstSentence(contract.consequence)}</dd>
-          </div>
-          {!contract.rejectDisabled && contract.rejectConsequence && (
+        <div className="mb-2 flex items-start gap-2">
+          <dl className="min-w-0 flex-1 space-y-0.5 text-xs text-muted-foreground">
             <div className="line-clamp-2">
-              <dt className="inline font-semibold text-foreground">{contract.reject}: </dt>
-              <dd className="inline">{firstSentence(contract.rejectConsequence)}</dd>
+              <dt className="inline font-semibold text-foreground">{contract.approve}: </dt>
+              <dd className="inline">{firstSentence(contract.consequence)}</dd>
             </div>
+            {!contract.rejectDisabled && contract.rejectConsequence && (
+              <div className="line-clamp-2">
+                <dt className="inline font-semibold text-foreground">{contract.reject}: </dt>
+                <dd className="inline">{firstSentence(contract.rejectConsequence)}</dd>
+              </div>
+            )}
+          </dl>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onSkip}
+            disabled={busy}
+            className="min-h-10 shrink-0"
+          >
+            <SkipForward size={14} className="mr-1" />
+            Skip
+          </Button>
+        </div>
+        <div className={contract.rejectDisabled ? 'grid gap-2' : 'grid grid-cols-2 gap-2'}>
+          {!contract.rejectDisabled && (
+            <Button
+              variant="outline"
+              data-review-action="reject"
+              onClick={() => decide('reject')}
+              disabled={busy}
+              className="min-h-10 min-w-0 px-2"
+            >
+              <span className="truncate">{contract.reject}</span>
+            </Button>
           )}
-        </dl>
-        <div className="flex flex-wrap items-center gap-2">
           <Button
             data-review-action="approve"
             onClick={() => decide('approve')}
@@ -538,25 +578,10 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
               publicationBlocked ||
               (venueMatch && !venueSelection)
             }
-            className="min-h-10"
+            className="min-h-10 min-w-0 px-2"
           >
-            <Check size={16} className="mr-1.5" />
-            {busy ? 'Saving…' : contract.approve}
-          </Button>
-          {!contract.rejectDisabled && (
-            <Button
-              variant="outline"
-              data-review-action="reject"
-              onClick={() => decide('reject')}
-              disabled={busy}
-              className="min-h-10"
-            >
-              {contract.reject}
-            </Button>
-          )}
-          <Button variant="ghost" onClick={onSkip} disabled={busy} className="ml-auto min-h-10">
-            <SkipForward size={15} className="mr-1.5" />
-            Skip
+            <Check size={16} className="mr-1.5 hidden shrink-0 sm:inline" />
+            <span className="truncate">{busy ? 'Saving…' : contract.approve}</span>
           </Button>
         </div>
       </footer>

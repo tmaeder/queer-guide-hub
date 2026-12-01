@@ -41,75 +41,46 @@ export function ActionBar({
   }
 
   return (
-    <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-border bg-background px-4 py-2 shadow-soft">
-      {guidance && (
-        <section aria-labelledby="decision-outcome-heading" className="w-full pb-2">
-          <h3 id="decision-outcome-heading" className="sr-only">
-            What happens next
-          </h3>
-          <dl className="space-y-0.5 text-xs text-muted-foreground">
-            <div className="line-clamp-2">
-              <dt className="inline font-semibold text-foreground">If you approve: </dt>
-              <dd className="inline">{guidance.approve.split(/(?<=\.)\s/)[0]}</dd>
-            </div>
-            <div className="line-clamp-2">
-              <dt className="inline font-semibold text-foreground">If you don’t: </dt>
-              <dd className="inline">{guidance.reject.split(/(?<=\.)\s/)[0]}</dd>
-            </div>
-          </dl>
-          {guidance.unsavedWarning && (
-            <p role="alert" className="mt-2 text-2xs font-medium text-destructive">
-              {guidance.unsavedWarning}
-            </p>
-          )}
-        </section>
-      )}
-      <div className="flex shrink-0 items-center gap-1.5">
+    <div className="flex shrink-0 flex-col gap-2 border-t border-border bg-background px-4 py-2">
+      <div className="flex items-start gap-2">
+        {guidance ? (
+          <section aria-labelledby="decision-outcome-heading" className="min-w-0 flex-1">
+            <h3 id="decision-outcome-heading" className="sr-only">
+              What happens next
+            </h3>
+            <dl className="space-y-0.5 text-xs text-muted-foreground">
+              <div className="line-clamp-2">
+                <dt className="inline font-semibold text-foreground">If you approve: </dt>
+                <dd className="inline">{guidance.approve.split(/(?<=\.)\s/)[0]}</dd>
+              </div>
+              <div className="line-clamp-2">
+                <dt className="inline font-semibold text-foreground">If you don’t: </dt>
+                <dd className="inline">{guidance.reject.split(/(?<=\.)\s/)[0]}</dd>
+              </div>
+            </dl>
+            {guidance.unsavedWarning && (
+              <p role="alert" className="mt-1 text-xs font-medium text-destructive">
+                {guidance.unsavedWarning}
+              </p>
+            )}
+          </section>
+        ) : (
+          <span className="flex-1" />
+        )}
         <Button
-          size="sm"
-          data-triage-action="approve"
-          data-review-action="approve"
-          onClick={() => handleAction('approve')}
-          disabled={isLoading || blocked('approve')}
-          className="h-9 min-h-9 text-xs"
-        >
-          <Check className="mr-1 size-3.5" />
-          {guidance?.approveLabel ?? 'Approve'}
-        </Button>
-        {/* Destructive visual treatment (inline — no modal confirm, keyboard 'r' shortcut). */}
-        <Button
-          size="sm"
-          data-triage-action="reject"
-          variant="outline"
-          data-review-action="reject"
-          onClick={() => handleAction('reject')}
-          disabled={isLoading || blocked('reject')}
-          className="h-9 min-h-9 rounded-element bg-card text-xs text-foreground shadow-soft hover:bg-foreground hover:text-background"
-        >
-          <X className="mr-1 size-3.5" />
-          {guidance?.rejectLabel ?? 'Reject'}
-        </Button>
-        <Button
+          variant="ghost"
           size="sm"
           data-triage-action="skip"
-          variant="outline"
           onClick={() => handleAction('skip')}
           disabled={isLoading || blocked('skip')}
-          className="h-9 min-h-9 text-xs"
+          className="min-h-10 shrink-0"
         >
           <SkipForward className="mr-1 size-3.5" />
           Skip
         </Button>
-        {/* No Flag button. `triage_action` accepted 'flag' in its allowed-action
-          list and implemented it in none of its 17 queue branches, so it fell
-          through to that function's unconditional success object: the button
-          wrote nothing, anywhere, and the inbox toasted success and advanced.
-          No backing table has a column for a flag, so a handler is a feature
-          rather than a fix. 99991791361273 makes the RPC refuse the string. */}
       </div>
-
-      <div className="flex min-w-64 flex-1 items-center gap-2">
-        <div className="w-40 shrink-0">
+      <div className="flex items-center gap-2">
+        <div className="shrink-0">
           <CannedResponsePicker value={cannedSlug} onSelect={handleCannedSelect} />
         </div>
         <Textarea
@@ -117,10 +88,36 @@ export function ActionBar({
           onChange={(e) => {
             onAnswersChange({ notes: e.target.value, cannedSlug: '' });
           }}
-          placeholder="Review notes (optional)"
+          placeholder="Note (optional)"
           aria-label="Review notes"
-          className="h-9 min-h-9 resize-none py-2 text-xs focus:h-20"
+          className="h-10 min-h-10 resize-none py-2 text-sm focus:h-20"
         />
+      </div>
+      {/* Reject, then the primary action last: the thumb-side slot on a phone.
+        No Flag button: triage_action implemented 'flag' in none of its queue branches
+        (99991791361273 makes the RPC refuse the string). */}
+      <div className="grid grid-cols-2 gap-2">
+        <Button
+          variant="outline"
+          data-triage-action="reject"
+          data-review-action="reject"
+          onClick={() => handleAction('reject')}
+          disabled={isLoading || blocked('reject')}
+          className="min-h-10 min-w-0 px-2"
+        >
+          <X className="mr-1 size-4" />
+          {guidance?.rejectLabel ?? 'Reject'}
+        </Button>
+        <Button
+          data-triage-action="approve"
+          data-review-action="approve"
+          onClick={() => handleAction('approve')}
+          disabled={isLoading || blocked('approve')}
+          className="min-h-10 min-w-0 px-2"
+        >
+          <Check className="mr-1 hidden size-4 sm:inline" />
+          {guidance?.approveLabel ?? 'Approve'}
+        </Button>
       </div>
     </div>
   );
