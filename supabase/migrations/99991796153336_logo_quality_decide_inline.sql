@@ -36,16 +36,16 @@ declare
    elsif not exists(select 1 from public.review_queue where entity_type=et and entity_id=p_id and review_type='logo_quality' and status in ('pending','open','pending_review','review')) then$b$;
  v_hits int;
 begin
- if position('decide_inline:v1' in v_src) > 0 then return; end if; -- already applied
+ if position('elsif not exists(select 1 from public.review_queue' in v_src) > 0 then return; end if; -- already applied
  v_hits := (length(v_src) - length(replace(v_src, v_from, ''))) / length(v_from);
  if v_hits <> 1 then raise exception 'logo_quality_finish anchor found % times, expected 1', v_hits; end if;
  execute replace(v_src, v_from, v_to);
 end $patch$;
 
 do $verify$
-declare v_src text := pg_get_functiondef('public.logo_quality_finish(text,uuid,uuid,text,text,text,jsonb,boolean)'::regprocedure);
+declare v_src text := regexp_replace(pg_get_functiondef('public.logo_quality_finish(text,uuid,uuid,text,text,text,jsonb,boolean)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g');
 begin
- if position('decide_inline:v1' in v_src) = 0 then raise exception 'logo_quality_finish not patched'; end if;
+ if position('elsif not exists(select 1 from public.review_queue' in v_src) = 0 then raise exception 'logo_quality_finish not patched'; end if;
  if position('reason=''auto_kept_current''' in v_src) = 0 then raise exception 'inline decision missing'; end if;
  if position('insert into public.review_queue' in v_src) = 0 then raise exception 'review row path for undecidable jobs lost'; end if;
  if position('j.source_repair_attempted_at is not null and j.attempts<3' in v_src) = 0 then raise exception 'source-repair exemption lost'; end if;

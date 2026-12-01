@@ -50,7 +50,7 @@ describe('logo quality decides inline', () => {
 
   it('patches exactly once and is idempotent', () => {
     expect(sql).toMatch(/if v_hits <> 1 then raise exception/);
-    expect(sql).toMatch(/if position\('decide_inline:v1' in v_src\) > 0 then return; end if;/);
+    expect(sql).toMatch(/if position\('elsif not exists\(select 1 from public\.review_queue' in v_src\) > 0 then return; end if;/);
     // the marker is a comment inside the function body, so read the unstripped file
     expect(raw).toContain('-- decide_inline:v1 same outcome');
   });
