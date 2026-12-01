@@ -45,6 +45,9 @@ describe('rule accuracy migration', () => {
   it('unverifiable verdicts are excluded from precision', () => {
     expect(sql).toMatch(/verdict\s+in\s+\('agree',\s*'disagree'\)/i);
   });
+  it('spot checks get their own human reason', () => {
+    expect(sql).toContain("'AUTOMATION_SPOT_CHECK' then 'spot_check'");
+  });
   it('signals are service_role only', () => {
     expect(sql).toMatch(
       /revoke all on function public\.rule_accuracy_signals\(\) from public, anon, authenticated/i,
