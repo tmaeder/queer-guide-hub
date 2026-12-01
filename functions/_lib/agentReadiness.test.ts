@@ -143,6 +143,16 @@ describe('public content and discovery', () => {
 });
 
 describe('public REST API', () => {
+  it('documents the recovered API hostname alongside the original content origin', () => {
+    const spec = JSON.parse(readFileSync('public/openapi.json', 'utf8'));
+    expect(spec.servers.map((server: { url: string }) => server.url)).toEqual([
+      'https://queer.guide',
+      'https://api.queer.guide',
+    ]);
+    expect(DOCS_MARKDOWN).toContain('https://api.queer.guide');
+    expect(DOCS_MARKDOWN).toContain('Each path on the API hostname');
+  });
+
   it('filters catalog slugs without changing the unfiltered response', async () => {
     const all = (await publicPages(request('/api/v1/pages')).json()) as {
       pages: { slug: string }[];
