@@ -1,3 +1,4 @@
+import { HUB_META } from '@/lib/seoMeta';
 // Cache-poisoning rotation (2026-08-06). During a deploy-propagation window
 // Cloudflare cached the SPA shell HTML under this chunk's URL, keyed to the
 // CORS variant that `<link rel="modulepreload" crossorigin>` requests — so
@@ -81,9 +82,7 @@ const Venues = () => {
   const { user } = useAuth();
 
   useMeta({
-    title: 'Venues',
-    description:
-      'Find queer-friendly venues, businesses, and organizations worldwide, and safe spaces near you.',
+    ...HUB_META['/venues'],
     canonicalPath: '/venues',
     jsonLd: {
       '@context': 'https://schema.org',

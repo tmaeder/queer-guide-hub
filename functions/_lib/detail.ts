@@ -1,3 +1,4 @@
+import { marketplaceBrandDescription } from '../../src/lib/seoMeta';
 /**
  * Detail-route SSR for crawlers. Pattern-matches the pathname to a content
  * type, fetches the matching row from Supabase, and produces:
@@ -2735,11 +2736,7 @@ async function brandDetail(env: Env, slug: string, pathname: string): Promise<De
   // one, because "Products from X" says nothing a crawler can rank on.
   const meta: RouteMeta = {
     title: truncate(`${name} — Marketplace${TITLE_SUFFIX}`, MAX_TITLE),
-    description: truncate(
-      story ||
-        `${count > 0 ? `${count} products` : 'Products'} from ${name} in the Queer Guide marketplace.`,
-      MAX_DESC,
-    ),
+    description: marketplaceBrandDescription(name, story, count),
     // The maker's own logo, not a product shot. safeOgImage rejects anything
     // that is not a usable absolute image URL, so a null logo falls through.
     ogImage: safeOgImage(logo ?? DEFAULT_OG_IMAGE),

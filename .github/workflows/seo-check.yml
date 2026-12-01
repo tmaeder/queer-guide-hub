@@ -49,3 +49,20 @@ jobs:
         run: |
           BASE="${INPUT_BASE:-https://queer.guide}"
           node scripts/seo-hub-links.mjs "$BASE"
+
+  rendered-discovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - uses: ./.github/actions/setup-playwright
+      - name: Check rendered metadata and internal destinations
+        env:
+          E2E_BASE_URL: ${{ github.event.inputs.base_url || 'https://queer.guide' }}
+        run: npx --no-install playwright test e2e/seo-first-release.spec.ts --project=chromium --no-deps --workers=2 --retries=0 --reporter=list

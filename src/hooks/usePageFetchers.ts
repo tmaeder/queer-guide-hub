@@ -36,19 +36,23 @@ export function useHotelByIdFallback<T = unknown>(
   });
 }
 
-/** PersonalityDetail.tsx — fetch country id by name. */
-export function useCountryIdByName(name: string | null | undefined) {
+/** PersonalityDetail.tsx — fetch a published country slug by name. */
+export function useCountrySlugByName(name: string | null | undefined) {
   return useQuery({
-    queryKey: ['country-id-by-name', name],
+    queryKey: ['country-slug-by-name', name],
     enabled: !!name,
     staleTime: STALE_LONG,
     queryFn: async () => {
       const { data } = await supabase
         .from('countries')
-        .select('id')
+        .select('slug')
         .eq('name', name as string)
+        .eq('seo_indexable', true)
+        .is('duplicate_of_id', null)
+        .not('shell_status', 'in', '(ghost,merged)')
+        .not('slug', 'is', null)
         .maybeSingle();
-      return (data?.id as string | undefined) ?? null;
+      return data?.slug ?? null;
     },
   });
 }

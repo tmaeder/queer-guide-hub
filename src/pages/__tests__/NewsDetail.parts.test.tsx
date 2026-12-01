@@ -1,15 +1,42 @@
 /**
  * @vitest-environment jsdom
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
+
+vi.mock('@/hooks/useTagPreviews', () => ({
+  useTagPreviews: () => ({
+    data: [
+      { slug: 'lgbt', name: 'LGBT+' },
+      { slug: 'lgbtq', name: 'LGBTQ' },
+      { slug: 'awards', name: 'Awards' },
+    ],
+  }),
+}));
+vi.mock('@/components/routing/LocalizedLink', () => ({
+  LocalizedLink: ({ to, children }: { to: string; children: React.ReactNode }) => (
+    <a href={to}>{children}</a>
+  ),
+}));
 import {
   bodyRepeatsDek,
   extractDek,
   isFreshArticle,
   IntegrityNotice,
   newsArticleNoIndex,
+  TagsCard,
 } from '../NewsDetail.parts';
+
+describe('news topic links', () => {
+  it('uses resolved glossary slugs for imported labels and leaves unknown topics unlinked', () => {
+    render(<TagsCard tags={['LGBT+', 'LGBTQ', 'Awards', 'Unknown topic']} />);
+    expect(screen.getByRole('link', { name: 'LGBT+' })).toHaveAttribute('href', '/tags/lgbt');
+    expect(screen.getByRole('link', { name: 'LGBTQ' })).toHaveAttribute('href', '/tags/lgbtq');
+    expect(screen.getByRole('link', { name: 'Awards' })).toHaveAttribute('href', '/tags/awards');
+    expect(screen.getByText('Unknown topic')).toBeInTheDocument();
+    expect(screen.getAllByRole('link')).toHaveLength(3);
+  });
+});
 
 describe('newsArticleNoIndex', () => {
   // The edge injects noindex for seo_indexable=false rows, but useMeta strips

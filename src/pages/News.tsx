@@ -1,3 +1,4 @@
+import { HUB_META } from '@/lib/seoMeta';
 import { useMemo } from 'react';
 import { useNewsArticles, useNewsCategories, useNewsSources } from '@/hooks/useNews';
 import type { NewsCategory } from '@/hooks/useNews';
@@ -62,9 +63,7 @@ export default function News() {
   const editorsPick = useEditorsPick();
 
   useMeta({
-    title: 'News',
-    description:
-      'LGBTQ+ news from around the world. Editorial-led front page with live updates, sections, and story collections.',
+    ...HUB_META['/news'],
     canonicalPath: '/news',
   });
 
