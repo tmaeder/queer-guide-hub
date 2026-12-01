@@ -412,6 +412,37 @@ export function useReviewMachineActivity() {
   });
 }
 
+export interface RegionRecord {
+  case_id: string;
+  city_id: string;
+  name: string;
+  country_code: string | null;
+  kind: 'region' | 'non_city';
+  venues: number;
+  events: number;
+  people: number;
+}
+/**
+ * Geography cases blocked on relinking: a state or county used as a city, or a record that is not
+ * a city but still has venues, events or birthplaces. Read-only; they leave the queue once their
+ * links are moved.
+ */
+export function useReviewRegionRecords() {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ['admin-review-region-records', user?.id],
+    enabled: !!user?.id,
+    queryFn: async ({ signal }) => {
+      const { data, error } = await untypedSupabase
+        .rpc('get_admin_review_region_records')
+        .abortSignal(signal);
+      if (error) throw new Error(error.message);
+      return (data ?? []) as RegionRecord[];
+    },
+    staleTime: 5 * 60_000,
+  });
+}
+
 export interface CohortResult {
   done: number;
   skipped: number;

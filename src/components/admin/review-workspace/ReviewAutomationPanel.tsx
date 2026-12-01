@@ -3,7 +3,13 @@ import { Button } from '@/components/ui/button';
 import { JevReviewStatus } from './JevReviewStatus';
 import { ReviewCleanupStatus } from './ReviewCleanupStatus';
 import { KnowledgeReviewQueueLink } from './KnowledgeReviewQueue';
-import { useReviewMachineActivity, type ReviewPage } from '@/hooks/useAdminReview';
+import {
+  useReviewMachineActivity,
+  useReviewRegionRecords,
+  type RegionRecord,
+  type ReviewPage,
+} from '@/hooks/useAdminReview';
+import { cmsEditPath } from '@/lib/cmsLinks';
 
 const fmt = (n: number | undefined | null) =>
   typeof n === 'number' && Number.isFinite(n) ? n.toLocaleString() : '—';
@@ -54,6 +60,7 @@ export function ReviewAutomationPanel({
           </ul>
         )}
       </section>
+      <RegionRecords />
       <ReviewCleanupStatus />
       <section aria-label="Automatic research" className="border-b border-border px-4 py-4 md:px-6">
         <h2 className="font-sans text-sm font-semibold">Automatic research</h2>
@@ -97,5 +104,64 @@ export function ReviewAutomationPanel({
         </div>
       </section>
     </div>
+  );
+}
+
+const REGION_REASON: Record<RegionRecord['kind'], string> = {
+  region: 'Region or county used as a city. Move its content to real towns.',
+  non_city: 'Not a city but still linked. Move its links before archiving.',
+};
+
+/** Geography cases that wait on relinking content, not on research or a decision. */
+function RegionRecords() {
+  const records = useReviewRegionRecords();
+  const rows = records.data ?? [];
+  if (!records.isError && rows.length === 0) return null;
+  return (
+    <section aria-label="Region records" className="border-b border-border px-4 py-4 md:px-6">
+      <h2 className="font-sans text-sm font-semibold">
+        Region records: need relinking ({rows.length.toLocaleString()})
+      </h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        These geography cases stay open until their venues, events and birthplaces point at real
+        towns. Machines leave them alone because the content often has no precise location.
+      </p>
+      {records.isError && (
+        <p role="alert" className="mt-2 text-sm text-destructive">
+          {records.error.message}
+        </p>
+      )}
+      <ul className="mt-4 divide-y divide-border border-y border-border">
+        {rows.map((r) => {
+          const href = cmsEditPath('cities', r.city_id);
+          const counts = [
+            r.venues ? `${r.venues} venues` : null,
+            r.events ? `${r.events} events` : null,
+            r.people ? `${r.people} people` : null,
+          ]
+            .filter(Boolean)
+            .join(' · ');
+          return (
+            <li key={r.case_id} className="py-2 text-sm">
+              <p className="flex flex-wrap items-baseline justify-between gap-x-4">
+                {href ? (
+                  <Link to={href} className="min-w-0 break-words font-medium">
+                    {r.name}
+                  </Link>
+                ) : (
+                  <span className="min-w-0 break-words font-medium">{r.name}</span>
+                )}
+                <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                  {[r.country_code, counts].filter(Boolean).join(' · ')}
+                </span>
+              </p>
+              <p className="mt-1 break-words text-xs text-muted-foreground">
+                {REGION_REASON[r.kind]}
+              </p>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
