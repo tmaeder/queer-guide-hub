@@ -23,6 +23,8 @@ export interface ReviewContext {
   location: string | null;
   signals: Record<string, unknown>[];
   candidate?: Record<string, unknown> | null;
+  /** personality_claim_sources rows, for person publication only. */
+  claims?: Record<string, unknown>[];
 }
 export function useReviewContext(
   item: ReviewItem,
@@ -91,7 +93,24 @@ export function useReviewContext(
         if (result.error) throw new Error(result.error.message);
         candidate = result.data as Record<string, unknown> | null;
       }
-      return { record, location: names.filter(Boolean).join(', ') || null, signals, candidate };
+      let claims: Record<string, unknown>[] | undefined;
+      if (item.queue_type === 'personality-publication') {
+        const result = await untypedFrom('personality_claim_sources')
+          .select(
+            'field_name,verification_status,verified_value,verified_source_url,verified_language,reviewed_by',
+          )
+          .eq('personality_id', item.entity_id!)
+          .abortSignal(signal);
+        if (result.error) throw new Error(result.error.message);
+        claims = (result.data ?? []) as Record<string, unknown>[];
+      }
+      return {
+        record,
+        location: names.filter(Boolean).join(', ') || null,
+        signals,
+        candidate,
+        claims,
+      };
     },
     staleTime: 0,
   });
