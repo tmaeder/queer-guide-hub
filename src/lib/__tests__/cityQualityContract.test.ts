@@ -133,7 +133,7 @@ describe('city quality contract migration', () => {
     expect(IMAGE_PRODUCER).toContain("startsWith('image/')".toLowerCase());
     expect(IMAGE_PRODUCER).toContain('city_image_ambiguous');
     expect(IMAGE_PRODUCER).toContain(
-      ".or('and(image_url.is.null,curated_image_url.is.null),image_flagged.eq.true')",
+      ".or('and(image_url.is.null,curated_image_url.is.null),image_flagged.eq.true,enrichment_status->city_image_backfill->>shared_cover.eq.true')",
     );
   });
 });
