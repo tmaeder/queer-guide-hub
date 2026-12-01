@@ -290,6 +290,6 @@ describe('the unified review e2e spec stays coupled to what it asserts about', (
 
   it('proves it reached the review queue before asserting the absence of an error', () => {
     expect(spec).toMatch(/getByRole\('heading', \{ name: 'Review queue', exact: true \}\)/);
-    expect(view).toMatch(/<h1[^>]*>Review queue<\/h1>/);
+    expect(view).toMatch(/<h1[^>]*>\s*Review queue\s*<\/h1>/);
   });
 });
