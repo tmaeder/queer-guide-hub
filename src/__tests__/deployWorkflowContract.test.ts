@@ -38,3 +38,21 @@ describe('deploy-pages workflow', () => {
     expect(workflow).toContain('scripts/smoke-pages.sh');
   });
 });
+
+describe('public API Worker release dependencies', () => {
+  it('redeploys when shared public content or its metadata changes', () => {
+    const workerWorkflow = readFileSync(join(REPO, '.github/workflows/deploy.yml'), 'utf8');
+    for (const path of [
+      'functions/api/v1/**',
+      'functions/_lib/**',
+      'public/openapi.json',
+      'src/lib/seoMeta.ts',
+      'src/lib/marketplaceTaxonomy.ts',
+      'src/lib/trimTrailingSlashes.ts',
+      'src/lib/rights/equalityScoreMethod.ts',
+      'src/config/technicalPages.ts',
+      'src/utils/equalityScore.ts',
+    ])
+      expect(workerWorkflow).toContain('"' + path + '"');
+  });
+});
