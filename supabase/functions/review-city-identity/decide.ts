@@ -2,7 +2,7 @@
 // class beside a settlement class is the conflict itself, not evidence against it.
 const SUBDIVISION_LABEL = /\b(district|area of|neighbou?rhood|quarter|borough|ward|suburb|section|barrio|bairro|colonia)\b/i
 
-const FORMER_LABEL = /^(former|historical|defunct|dissolved)\b/i
+const FORMER_LABEL = /^(former|historical|defunct|dissolved)\b|\bghost town\b|\babandoned\b/i
 
 export function decideIdentity(e: { classVerdict: string; labels: string[]; coordinatesVerified: boolean; countryMatch: boolean; nameMatch: boolean; auditStatus: string }): 'settlement' | 'refused' | 'undetermined' {
   if (e.classVerdict === 'undetermined') return 'undetermined'
