@@ -64,45 +64,36 @@ export function ReviewDecisionHeader({
           <p className="truncate text-sm font-semibold">{item.title}</p>
           <p className="line-clamp-2 break-words text-xs text-muted-foreground">{meta}</p>
         </div>
+        {item.entity_id && item.entity_table && (
+          <Button
+            size="sm"
+            variant="ghost"
+            className="min-h-10 shrink-0"
+            data-review-action="edit"
+            onClick={() => openEditor(item.entity_table!, item.entity_id!)}
+          >
+            Edit
+          </Button>
+        )}
       </div>
-      <div className="flex flex-wrap items-center gap-2 text-xs">
-        <span className="text-muted-foreground">
-          Machine:{' '}
-          <span className="font-semibold text-foreground">
-            {recommendation === 'approve'
-              ? 'approve'
-              : recommendation === 'reject'
-                ? 'reject'
-                : 'no recommendation'}
+      {recommendation && (
+        <div className="flex items-center gap-2 text-xs">
+          <span className="text-muted-foreground">
+            Machine suggests <span className="font-semibold text-foreground">{recommendation}</span>
+            {typeof score === 'number' &&
+              Number.isFinite(score) &&
+              ` · ${Math.round(score * 100)}%`}
           </span>
-          {typeof score === 'number' &&
-            Number.isFinite(score) &&
-            ` · ${Math.round(score * 100)}% confident`}
-        </span>
-        <span className="ml-auto flex gap-1">
-          {recommendation && (
-            <Button
-              size="sm"
-              variant="outline"
-              className="min-h-10"
-              onClick={() => onUseRecommendation(recommendation)}
-            >
-              Use recommendation
-            </Button>
-          )}
-          {item.entity_id && item.entity_table && (
-            <Button
-              size="sm"
-              variant="ghost"
-              className="min-h-10"
-              data-review-action="edit"
-              onClick={() => openEditor(item.entity_table!, item.entity_id!)}
-            >
-              Edit
-            </Button>
-          )}
-        </span>
-      </div>
+          <Button
+            size="sm"
+            variant="outline"
+            className="ml-auto min-h-10"
+            onClick={() => onUseRecommendation(recommendation)}
+          >
+            Use it
+          </Button>
+        </div>
+      )}
     </section>
   );
 }

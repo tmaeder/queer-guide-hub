@@ -60,7 +60,7 @@ describe('inline decisions', () => {
     expect(screen.getByRole('button', { name: 'Publish personality' })).toBeDisabled();
     fireEvent.click(screen.getByRole('button', { name: 'Publish personality' }));
     expect(decide).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: 'Edit publication fields' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Fill in missing fields' }));
     expect(mocks.openEditor).toHaveBeenCalledWith('personalities', 'person');
   });
   it.each([120, 240])(
@@ -77,7 +77,7 @@ describe('inline decisions', () => {
         isFetching: false,
       });
       const decide = renderTask('personality-publication');
-      expect(screen.getByText('Required profile fields are complete.')).toBeVisible();
+      expect(screen.getByText('Nothing missing.')).toBeVisible();
       fireEvent.click(screen.getByRole('button', { name: 'Publish personality' }));
       expect(decide).toHaveBeenCalledWith(expect.objectContaining({ action: 'approve' }));
     },
@@ -152,7 +152,7 @@ describe('inline decisions', () => {
     const decide = renderTask('brand-ownership', { meta: { suggested_tags: ['queer_owned'] } });
     fireEvent.click(screen.getByRole('button', { name: 'Verify & publish' }));
     expect(decide).not.toHaveBeenCalled();
-    fireEvent.change(screen.getByLabelText('Evidence or review note'), {
+    fireEvent.change(screen.getByLabelText('Note'), {
       target: { value: 'Verified public ownership source' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Verify & publish' }));
@@ -179,7 +179,7 @@ describe('inline decisions', () => {
     const decide = renderTask('event-quality', { meta: { severity: 'high' } });
     fireEvent.click(screen.getByRole('button', { name: 'Accept exception' }));
     expect(decide).not.toHaveBeenCalled();
-    fireEvent.change(screen.getByLabelText('Evidence or review note'), {
+    fireEvent.change(screen.getByLabelText('Note'), {
       target: { value: 'Documented exception' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Accept exception' }));
