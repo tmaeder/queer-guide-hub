@@ -1,7 +1,6 @@
-import { ExternalLink, RefreshCw } from '@/components/icons';
+import { ExternalLink } from '@/components/icons';
 import { RecordPreview, type ReviewFlag } from './RecordPreview';
 import { AdminInlineSpinner } from '@/components/admin/primitives/AdminLoading';
-import { Button } from '@/components/ui/button';
 import { StructuredValue } from '@/components/admin/triage/StructuredDataView';
 import { useReviewContext } from '@/hooks/useReviewContext';
 import type { ReviewItem } from '@/hooks/useAdminReview';
@@ -155,17 +154,12 @@ export function ReviewEvidencePanel({
             location={context.data?.location}
             image={image}
             flags={allFlags}
+            hide={
+              meta.checks && typeof meta.checks === 'object' && 'country_match' in meta.checks
+                ? ['latitude', 'longitude']
+                : []
+            }
           />
-          <Button
-            size="sm"
-            variant="ghost"
-            className="-ml-2 min-h-10 text-xs text-muted-foreground"
-            disabled={context.isFetching}
-            onClick={() => void context.refetch()}
-          >
-            <RefreshCw size={12} className="mr-1" />
-            Reload record
-          </Button>
         </>
       ) : (
         change

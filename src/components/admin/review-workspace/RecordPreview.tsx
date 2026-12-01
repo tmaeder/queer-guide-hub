@@ -35,7 +35,6 @@ const FIELDS = [
   'email',
   'accessibility_attributes',
   'tags',
-  'status',
 ];
 
 const LABELS: Record<string, string> = {
@@ -68,7 +67,10 @@ export function RecordPreview({
   location,
   image,
   flags,
+  hide = [],
 }: {
+  /** Fields already shown elsewhere on the case (e.g. coordinates behind a map link). */
+  hide?: string[];
   record: Record<string, unknown>;
   title: string;
   location?: string | null;
@@ -76,7 +78,9 @@ export function RecordPreview({
   flags: ReviewFlag[];
 }) {
   const flagged = new Set(flags.map((flag) => flag.field));
-  const rest = FIELDS.filter((key) => !flagged.has(key) && !empty(record[key]));
+  const rest = FIELDS.filter(
+    (key) => !flagged.has(key) && !hide.includes(key) && !empty(record[key]),
+  );
   return (
     <section aria-label="Record preview" className="space-y-2">
       {flags.length > 0 && <h3 className="text-xs font-semibold">Up for review</h3>}

@@ -271,7 +271,9 @@ function StandardReviewQueue() {
   }, [lastActed, mutation]);
   const openKey = selected ? reviewKey(selected) : null;
   useEffect(() => {
-    detailRef.current?.scrollTo?.({ top: 0 });
+    // On phones the page itself scrolls (this column is not a scroll container, or the decision
+    // bar's sticky bottom would bind to a box that never scrolls and ride below the fold).
+    detailRef.current?.scrollIntoView?.({ block: 'start' });
   }, [openKey]);
   // Every shortcut clicks the detail body's own button, so it passes the same gates as a click.
   const press = useCallback((action: 'approve' | 'reject' | 'edit') => {
@@ -431,7 +433,7 @@ function StandardReviewQueue() {
                 });
               }}
             >
-              <option value="all">All review types</option>
+              <option value="all">All types</option>
               <option value="knowledge-editorial">Knowledge drafts</option>
               <option value="family:tags">Tags & glossary</option>
               <option value="family:merge">Duplicates & merges</option>
@@ -576,10 +578,7 @@ function StandardReviewQueue() {
                 footer (sticky in each panel) stays pinned. md+ keeps the
                 fixed header + scrolling body. */}
               {(!mobile || selected) && (
-                <div
-                  ref={detailRef}
-                  className="flex min-h-0 min-w-0 flex-1 flex-col max-md:overflow-y-auto"
-                >
+                <div ref={detailRef} className="flex min-h-0 min-w-0 flex-1 flex-col">
                   {selected ? (
                     <>
                       <ReviewDecisionHeader
