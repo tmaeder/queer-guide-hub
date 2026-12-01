@@ -1,3 +1,4 @@
+import { boundArticleBody, cleanContent, cleanExcerpt } from '../../src/utils/htmlDecode';
 import { marketplaceBrandDescription } from '../../src/lib/seoMeta';
 /**
  * Detail-route SSR for crawlers. Pattern-matches the pathname to a content
@@ -1056,7 +1057,7 @@ async function newsDetail(env: Env, slug: string, pathname: string): Promise<Det
   const rows = await fetchRows(
     env,
     'news_articles',
-    'title,slug,excerpt,author,image_url,published_at,url,publisher_name,updated_at,seo_indexable,media_type,audio_url,duration_seconds,source_id',
+    'title,slug,excerpt,content,content_language,author,image_url,published_at,url,publisher_name,updated_at,seo_indexable,media_type,audio_url,duration_seconds,source_id',
     // archived_at — fetchRows reads with the service role, so the RLS policy
     // that hides archived articles from every other reader does not apply here
     // and the filter has to be repeated.
@@ -1070,7 +1071,12 @@ async function newsDetail(env: Env, slug: string, pathname: string): Promise<Det
   // P2.4 — excerpt occasionally contains inline HTML (anchors, em). The
   // meta description tag must be plain text or social previews render
   // raw tags. Strip + collapse whitespace before truncating.
-  const excerpt = collapseWs(stripHtml(stringField(row, 'excerpt') ?? ''));
+  const excerpt = cleanExcerpt(stringField(row, 'excerpt') ?? '');
+  const content = stringField(row, 'content');
+  const bodyExcerpt = content
+    ? boundArticleBody(cleanContent(content, stringField(row, 'excerpt') ?? '', title)).text
+    : excerpt;
+  const publishedAt = stringField(row, 'published_at');
   // Same cleaning as the SPA byline and its NewsArticle block (src/pages/NewsDetail.tsx).
   const author = cleanAuthor(stringField(row, 'author') ?? '') || undefined;
   const publisher = stringField(row, 'publisher_name');
@@ -1088,7 +1094,8 @@ async function newsDetail(env: Env, slug: string, pathname: string): Promise<Det
     <article>
       <h1>${escape(title)}</h1>
       <p>${author ? `<em>By ${escape(author)}</em>` : ''}${author && publisher ? ' · ' : ''}${publisher ? `Published on ${escape(publisher)}` : ''}</p>
-      ${excerpt ? paragraphsHtmlLinked(excerpt, glossary) : ''}
+      ${publishedAt && Number.isFinite(Date.parse(publishedAt)) ? `<p>Published <time datetime="${escape(publishedAt)}">${escape(publishedAt.slice(0, 10))}</time></p>` : ''}
+      ${bodyExcerpt ? `<h2>Excerpt${publisher ? ` from ${escape(publisher)}` : ''}</h2>${paragraphsHtmlLinked(bodyExcerpt, glossary)}` : ''}
       ${sourceLink ? `<p><a href="${escape(sourceLink)}" rel="nofollow noopener">Read the full article at ${escape(publisher ?? 'the source')}</a></p>` : ''}
     </article>
     <nav aria-label="Site sections">
@@ -1104,6 +1111,7 @@ async function newsDetail(env: Env, slug: string, pathname: string): Promise<Det
     '@context': 'https://schema.org',
     '@type': 'NewsArticle',
     headline: title,
+    inLanguage: stringField(row, 'content_language') ?? undefined,
     description: excerpt || undefined,
     datePublished: stringField(row, 'published_at'),
     dateModified: stringField(row, 'updated_at') ?? stringField(row, 'published_at'),
@@ -1355,7 +1363,7 @@ async function personalityDetail(
   const rows = await fetchRows(
     env,
     'personality_public_profiles',
-    'name,slug,bio,description,image_url,resolved_image_url,profession,lgbti_connection,lgbti_details,birth_date,death_date,birth_place,nationality,pronouns,website_url,updated_at,is_living,seo_indexable',
+    'name,slug,bio,description,image_url,resolved_image_url,profession,lgbti_connection,lgbti_details,birth_date,death_date,birth_place,nationality,pronouns,website_url,updated_at,is_living,seo_indexable,canonical_tags',
     `slug=eq.${encodeURIComponent(slug)}`,
     1,
   );
@@ -1380,6 +1388,12 @@ async function personalityDetail(
   };
 
   const glossary = await getGlossaryVocabulary(env);
+  const tagSlugs = new Set(arrayField(row, 'canonical_tags') ?? []);
+  const topics = [
+    ...new Map(
+      glossary.filter((term) => tagSlugs.has(term.slug)).map((term) => [term.slug, term]),
+    ).values(),
+  ];
   const body = `<main data-prerendered="bot-ua">
     <article>
       <h1>${escape(name)}</h1>
@@ -1387,6 +1401,7 @@ async function personalityDetail(
       ${birthDate || deathDate ? `<p>${birthDate ? escape(birthDate.slice(0, 10)) : '?'} – ${deathDate ? escape(deathDate.slice(0, 10)) : row.is_living === true ? 'present' : '?'}</p>` : ''}
       ${description ? paragraphsHtmlLinked(description, glossary) : ''}
       ${bio && bio !== description ? paragraphsHtmlLinked(bio, glossary) : ''}
+      ${topics.length ? `<section><h2>Related topics</h2><ul>${topics.map((term) => `<li><a href="${escape(glossaryHref(term.slug))}">${escape(term.surfaceForm)}</a></li>`).join('')}</ul></section>` : ''}
     </article>
     <nav aria-label="Site sections">
       <ul>

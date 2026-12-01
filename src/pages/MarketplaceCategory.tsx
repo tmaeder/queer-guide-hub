@@ -1,3 +1,4 @@
+import { MARKETPLACE_DEPARTMENT_META } from '@/lib/seoMeta';
 import { useMarketplaceTaxonomy } from '@/hooks/useMarketplaceTaxonomy';
 import { useMemo } from 'react';
 import { useParams, useSearchParams } from 'react-router';
@@ -223,9 +224,16 @@ export default function MarketplaceCategory() {
     ...(selectedTags.length ? { tags: selectedTags } : {}),
   };
 
+  const departmentMeta = MARKETPLACE_DEPARTMENT_META[`/marketplace/category/${subcategory}`];
   useMeta({
-    title: heading ? `${heading} — Marketplace` : 'Marketplace category',
-    description: `Browse ${name || 'this category'} on Queer Guide.`,
+    title:
+      !activeGroup && !activeFine && departmentMeta
+        ? departmentMeta.title
+        : heading
+          ? `${heading} — Marketplace`
+          : 'Marketplace category',
+    description: departmentMeta?.description ?? `Browse ${name || 'this category'} on Queer Guide.`,
+    noIndex: !departmentMeta,
     canonicalPath: subcategory ? `/marketplace/category/${subcategory}` : undefined,
   });
 

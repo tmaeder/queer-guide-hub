@@ -1,3 +1,4 @@
+import { MARKETPLACE_DEPARTMENT_META } from '../../src/lib/seoMeta';
 /**
  * Data-driven content links for the crawler body of the hub pages.
  *
@@ -97,6 +98,45 @@ type RpcHubSpec = {
 };
 
 const HUBS: Record<string, HubSpec[]> = {
+  ...Object.fromEntries(
+    Object.entries(MARKETPLACE_DEPARTMENT_META).map(([path, meta]) => [
+      path,
+      [
+        {
+          table: 'marketplace_listings',
+          labelColumn: 'title',
+          prefix: '/marketplace/',
+          filter: `slug=not.is.null&or=(status.is.null,status.eq.active)&duplicate_of_id=is.null&content_rating=in.(sfw,suggestive)&images=not.is.null&images=neq.{}&price=not.is.null&department=eq.${path.split('/').pop()}`,
+          order: 'id.asc,slug.asc',
+          limit: 60,
+          heading: meta.title.split(' — ')[0],
+        },
+      ],
+    ]),
+  ),
+  '/travel': [
+    {
+      table: 'cities',
+      labelColumn: 'name',
+      prefix: '/city/',
+      filter:
+        'slug=not.is.null&seo_indexable=eq.true&duplicate_of_id=is.null&shell_status=not.in.(ghost,merged)',
+      order: 'completeness_score.desc.nullslast,slug.asc',
+      limit: 24,
+      heading: 'Explore LGBTQ+ destinations',
+    },
+    {
+      table: 'queer_villages',
+      labelColumn: 'name',
+      prefix: '/villages/',
+      filter:
+        'slug=not.is.null&seo_indexable=eq.true&duplicate_of_id=is.null&shell_status=not.in.(ghost,merged)',
+      order: 'slug.asc',
+      limit: 12,
+      heading: 'Queer neighborhoods',
+    },
+  ],
+
   '/venues': [
     {
       table: 'venues',
@@ -233,7 +273,7 @@ const HUBS: Record<string, HubSpec[]> = {
   ],
   '/personalities': [
     {
-      table: 'personalities',
+      table: 'personality_public_profiles',
       labelColumn: 'name',
       prefix: '/personalities/',
       filter: 'slug=not.is.null&seo_indexable=eq.true&visibility=eq.public&duplicate_of_id=is.null',
