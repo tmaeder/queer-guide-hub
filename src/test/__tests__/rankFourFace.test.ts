@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 /**
- * Rank 4 (`--text-title`) is Space Grotesk 700 — never Anton.
+ * Rank 4 (`--text-title`) is DM Sans 700 — never Anton.
  *
  * This is a SOURCE SCAN rather than an ESLint rule on purpose. The design
  * rules in eslint.config.js live in `no-restricted-syntax` blocks that flat
@@ -57,7 +57,7 @@ const ANTON_AT_RANK_4 = /font-display\s+text-title\b|text-title\s+font-display\b
 const RANK_4_ON_DISPLAY_ELEMENT = /<h[12]\b[^>]*\btext-title\b[^>]*>/;
 const HAS_SANS_OPT_OUT = /\bfont-sans\b/;
 
-describe('rank 4 is Space Grotesk, never Anton', () => {
+describe('rank 4 is DM Sans, never Anton', () => {
   const files = walk(SRC);
 
   it('scans a plausible number of components (guards against an empty sweep)', () => {
@@ -154,7 +154,7 @@ describe('rank 4 is Space Grotesk, never Anton', () => {
     }
     expect(
       offenders,
-      `Rank 4 (text-title) is Space Grotesk 700 per docs/design-system/README.md.\n` +
+      `Rank 4 (text-title) is DM Sans 700 per docs/design-system/README.md.\n` +
         `Use \`text-title font-bold\`. Anton carries hero / display / headline only.\n\n` +
         offenders.join('\n'),
     ).toEqual([]);
