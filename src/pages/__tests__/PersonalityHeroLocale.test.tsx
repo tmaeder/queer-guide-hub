@@ -37,7 +37,7 @@ it('renders the reviewed profession while keeping the canonical profession in it
             profession: 'Composer',
             visibility: 'public',
           })}
-          countryId={null}
+          countrySlug={null}
           onProfessionClick={onProfessionClick}
           editorial={{
             personality_id: 'composer',
@@ -51,8 +51,8 @@ it('renders the reviewed profession while keeping the canonical profession in it
     </I18nextProvider>,
   );
   const link = screen.getByRole('link', { name: 'Komponist' });
-  // One destination for a profession chip: the profession page (UX review 2026-11-27).
-  expect(link).toHaveAttribute('href', '/professions/Composer');
+  // The crawlable URL matches the directory filter used by the click handler.
+  expect(link).toHaveAttribute('href', '/personalities?profession=Composer');
   expect(screen.queryByText('Composer')).toBeNull();
   fireEvent.click(link);
   expect(onProfessionClick).toHaveBeenCalledWith('Composer');
@@ -80,7 +80,7 @@ it('uses the published German summary in the hero and share text and translates 
       <MemoryRouter>
         <PersonalityHero
           personality={person}
-          countryId={null}
+          countrySlug={null}
           onProfessionClick={vi.fn()}
           editorial={{
             personality_id: 'p1',
@@ -121,7 +121,7 @@ it('keeps an unknown living status neutral and localizes the country chip', asyn
             nationality: 'United States',
             visibility: 'public',
           })}
-          countryId={null}
+          countrySlug={null}
           onProfessionClick={vi.fn()}
         />
       </MemoryRouter>
@@ -145,7 +145,7 @@ it('omits a life-status label when both status and dates are unknown', async () 
             is_living: null,
             visibility: 'public',
           })}
-          countryId={null}
+          countrySlug={null}
           onProfessionClick={vi.fn()}
         />
       </MemoryRouter>
