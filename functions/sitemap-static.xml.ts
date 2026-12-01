@@ -20,4 +20,4 @@ export const onRequest: PagesFunction<Env> = withEdgeCache(async ({ env }) => {
   // Per-country crisis-line pages (/help/de, …): one per country with lines.
   const help = helpSitemapEntries(await fetchHelpHotlines(env).catch(() => []), lastmod);
   return xmlResponse(urlsetXml([...entries, ...help]), 3600);
-});
+}, 'agent-tools-20261201');

@@ -235,6 +235,23 @@ describe('withEdgeCache', () => {
     expect(handler).toHaveBeenCalledTimes(1);
   });
 
+  it('isolates versioned sitemaps from stale entries while retaining cache hits', async () => {
+    const store = new Map<string, Response>([
+      ['https://queer.guide/sitemap-venues.xml?part=1', new Response('stale')],
+    ]);
+    const handler = vi.fn(async () => new Response('new tool pages'));
+    const wrapped = withEdgeCache(handler, 'new-tools');
+    const first = ctx(store);
+    expect(await (await wrapped(first.c)).text()).toBe('new tool pages');
+    await Promise.all(first.pending);
+    const second = ctx(store);
+    expect(await (await wrapped(second.c)).text()).toBe('new tool pages');
+    expect(handler).toHaveBeenCalledTimes(1);
+    expect([...store.keys()]).toContain(
+      'https://queer.guide/sitemap-venues.xml?part=1&__sitemap_version=new-tools',
+    );
+  });
+
   it('never caches an error', async () => {
     const store = new Map<string, Response>();
     const wrapped = withEdgeCache(async () => new Response('boom', { status: 500 }));
