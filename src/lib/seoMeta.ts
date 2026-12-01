@@ -1,3 +1,4 @@
+import { ADULT_DEPARTMENTS, DEPARTMENT_LABELS } from './marketplaceTaxonomy';
 import { cleanTitle } from '../utils/htmlDecode';
 
 // Shared by the edge and the app so JavaScript rendering keeps the search metadata.
@@ -50,3 +51,17 @@ export function marketplaceBrandDescription(
       .trimEnd() + '…'
   );
 }
+
+// Same public departments as the signed-out marketplace; adult sections stay opt-in.
+export const MARKETPLACE_DEPARTMENT_META: Record<string, { title: string; description: string }> =
+  Object.fromEntries(
+    Object.entries(DEPARTMENT_LABELS)
+      .filter(([slug]) => slug !== 'other' && !ADULT_DEPARTMENTS.has(slug))
+      .map(([slug, label]) => [
+        `/marketplace/category/${slug}`,
+        {
+          title: `${label} — LGBTQ+ Marketplace | Queer Guide`,
+          description: `Browse ${label.toLowerCase()} for the LGBTQ+ community. Compare products and visit the original sellers on Queer Guide.`,
+        },
+      ]),
+  );

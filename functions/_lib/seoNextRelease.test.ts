@@ -1,0 +1,120 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { resolveDetailRoute } from './detail';
+import { buildHubLinksHtml } from './hubLinks';
+import { isIndexable, resolveMeta } from './routeMeta';
+import { buildBodyHtml } from './routeBody';
+import { MARKETPLACE_DEPARTMENT_META } from '../../src/lib/seoMeta';
+import { boundArticleBody, cleanContent } from '../../src/utils/htmlDecode';
+
+const { fetchRows, getGlossaryVocabulary } = vi.hoisted(() => ({
+  fetchRows: vi.fn(),
+  getGlossaryVocabulary: vi.fn(async () => []),
+}));
+vi.mock('./sitemap', () => ({ fetchRows }));
+vi.mock('./glossaryVocabulary', () => ({ getGlossaryVocabulary }));
+const env = { SUPABASE_URL: 'https://example.supabase.co', SUPABASE_ANON_KEY: 'anon' } as never;
+afterEach(() => {
+  vi.clearAllMocks();
+  getGlossaryVocabulary.mockResolvedValue([]);
+});
+
+describe('next SEO discovery release', () => {
+  it('travel links indexable destinations and neighborhoods using publication gates', async () => {
+    fetchRows.mockImplementation(async (_env, table) =>
+      table === 'cities'
+        ? [{ slug: 'berlin', name: 'Berlin' }]
+        : [{ slug: 'castro', name: 'Castro District' }],
+    );
+    const html = await buildHubLinksHtml(env, '/travel');
+    expect(html).toContain('href="/city/berlin"');
+    expect(html).toContain('href="/villages/castro"');
+    expect(
+      fetchRows.mock.calls.every(
+        (call) =>
+          call[3].includes('seo_indexable=eq.true') &&
+          call[3].includes('shell_status=not.in.(ghost,merged)'),
+      ),
+    ).toBe(true);
+  });
+
+  it('all public departments have distinct metadata, category links and gated product discovery', async () => {
+    fetchRows.mockResolvedValue([{ slug: 'rainbow-shirt', title: 'Rainbow <shirt>' }]);
+    const titles = new Set();
+    for (const [path, meta] of Object.entries(MARKETPLACE_DEPARTMENT_META)) {
+      expect(resolveMeta(path)).toMatchObject(meta);
+      expect(isIndexable(path)).toBe(true);
+      expect(isIndexable(`${path}/`)).toBe(true);
+      expect(
+        buildBodyHtml('/marketplace/categories', resolveMeta('/marketplace/categories')),
+      ).toContain(`href="${path}"`);
+      expect(await buildHubLinksHtml(env, path)).toContain(
+        'href="/marketplace/rainbow-shirt">Rainbow &lt;shirt&gt;</a>',
+      );
+      const filter = fetchRows.mock.lastCall![3];
+      expect(filter).toContain(`department=eq.${path.split('/').pop()}`);
+      expect(filter).toContain('content_rating=in.(sfw,suggestive)');
+      expect(filter).toContain('duplicate_of_id=is.null');
+      expect(filter).toContain('price=not.is.null');
+      titles.add(meta.title);
+    }
+    expect(titles.size).toBe(Object.keys(MARKETPLACE_DEPARTMENT_META).length);
+    expect(isIndexable('/marketplace/category/intimacy')).toBe(false);
+    expect(isIndexable('/marketplace/category/not-a-department')).toBe(false);
+  });
+
+  it('people hub reads the public-profile view which excludes rejected and archived rows', async () => {
+    fetchRows.mockResolvedValue([{ slug: 'aaron-copland', name: 'Aaron Copland' }]);
+    expect(await buildHubLinksHtml(env, '/personalities')).toContain(
+      '/personalities/aaron-copland',
+    );
+    expect(fetchRows.mock.lastCall![1]).toBe('personality_public_profiles');
+    expect(fetchRows.mock.lastCall![3]).toContain('visibility=eq.public');
+  });
+
+  it('news crawler text matches bounded visible excerpt and carries source date and language', async () => {
+    const content = 'One complete sentence about queer culture.\n\n'.repeat(100);
+    fetchRows.mockResolvedValue([
+      {
+        title: 'Culture report',
+        slug: 'culture',
+        excerpt: 'Short summary.',
+        content,
+        publisher_name: 'Example outlet',
+        published_at: '2026-11-30T12:00:00Z',
+        content_language: 'de',
+        url: 'https://example.org/story',
+      },
+    ]);
+    const result = await resolveDetailRoute(env, '/news/culture');
+    expect(result!.body).toContain('<time datetime="2026-11-30T12:00:00Z">2026-11-30</time>');
+    expect(result!.body).toContain('Excerpt from Example outlet');
+    const excerpt = boundArticleBody(
+      cleanContent(content, 'Short summary.', 'Culture report'),
+    ).text;
+    expect(result!.body).toContain(excerpt.split('\n\n')[0]);
+    expect(result!.body!.length).toBeLessThan(content.length);
+    expect(result!.body).toContain('https://example.org/story');
+    expect(result!.jsonLd).toContain('"inLanguage":"de"');
+  });
+
+  it('person topic links use resolved public topics, deduplicated and escaped', async () => {
+    fetchRows.mockResolvedValue([
+      {
+        name: 'Test Person',
+        slug: 'test',
+        bio: 'A musician.',
+        canonical_tags: ['music', 'unapproved'],
+      },
+    ]);
+    getGlossaryVocabulary.mockResolvedValue([
+      { slug: 'music', surfaceForm: 'Music & arts' },
+      { slug: 'music', surfaceForm: 'Music' },
+      { slug: 'other', surfaceForm: 'Other' },
+    ] as never);
+    const result = await resolveDetailRoute(env, '/personalities/test');
+    expect(result!.body).toContain('<h2>Related topics</h2>');
+    expect(result!.body!.match(/href="\/tags\/music"/g)).toHaveLength(1);
+    expect(result!.body).not.toContain('/tags/unapproved');
+    expect(result!.body).not.toContain('/tags/other');
+  });
+});

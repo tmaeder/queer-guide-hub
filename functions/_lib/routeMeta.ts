@@ -1,4 +1,4 @@
-import { HUB_META } from '../../src/lib/seoMeta';
+import { HUB_META, MARKETPLACE_DEPARTMENT_META } from '../../src/lib/seoMeta';
 
 /**
  * Per-route SEO metadata. Source of truth consumed by the Pages middleware.
@@ -26,6 +26,7 @@ export const DEFAULT_META: RouteMeta = {
 };
 
 export const STATIC_ROUTE_META: Record<string, RouteMeta> = {
+  ...MARKETPLACE_DEPARTMENT_META,
   '/pricing': {
     title: 'Queer Guide pricing and free public access',
     description:
@@ -572,6 +573,8 @@ export function isIndexable(pathname: string): boolean {
   // The public Meet pages have useful anonymous content. Every /hub module,
   // Feed included, is a signed-in workspace and stays noindex.
   const clean = trimTrailingSlashes(pathname) || '/';
+  if (clean.startsWith('/marketplace/category/') && !MARKETPLACE_DEPARTMENT_META[clean])
+    return false;
   if (new Set(['/meet/members', '/meet/groups', '/meet']).has(clean)) {
     return true;
   }

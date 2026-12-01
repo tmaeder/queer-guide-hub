@@ -28,6 +28,11 @@ const HUMAN_UA =
 // Floors are well below the configured limits (60-80) so ordinary content
 // churn never trips them, but a collapse to zero — or to a handful — does.
 const HUBS = [
+  { path: '/travel', prefix: '/city/', min: 12 },
+  { path: '/marketplace/category/apparel', prefix: '/marketplace/', min: 20 },
+  { path: '/marketplace/category/books_art', prefix: '/marketplace/', min: 10 },
+  { path: '/news', prefix: '/news/', min: 20 },
+  { path: '/personalities', prefix: '/personalities/', min: 20 },
   { path: '/venues', prefix: '/venues/', min: 20 },
   { path: '/cities', prefix: '/city/', min: 20 },
   // The public country index is /rights; /countries is a genuine 404.
