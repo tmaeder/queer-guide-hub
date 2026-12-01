@@ -79,9 +79,7 @@ export function RecordPreview({
   const rest = FIELDS.filter((key) => !flagged.has(key) && !empty(record[key]));
   return (
     <section aria-label="Record preview" className="space-y-2">
-      <h3 className="text-xs font-semibold text-muted-foreground">
-        Record{location ? ` · ${location}` : ''}
-      </h3>
+      {flags.length > 0 && <h3 className="text-xs font-semibold">Up for review</h3>}
       {flags.map((flag) => (
         <div
           key={flag.field}
@@ -90,7 +88,7 @@ export function RecordPreview({
         >
           <p className="flex items-center gap-1 text-xs font-semibold">
             <AlertTriangle size={12} aria-hidden="true" />
-            Review · {label(flag.field)}
+            {label(flag.field)}
           </p>
           <p className="text-xs text-muted-foreground">{flag.reason}</p>
           {'proposed' in flag ? (
@@ -119,6 +117,9 @@ export function RecordPreview({
           )}
         </div>
       ))}
+      {(image || rest.length > 0) && (
+        <h3 className="pt-2 text-xs font-semibold">Preview{location ? ` · ${location}` : ''}</h3>
+      )}
       {image && <ReviewImage src={image} label={`Image of ${title}`} />}
       {rest.length > 0 && (
         <dl className="space-y-1">

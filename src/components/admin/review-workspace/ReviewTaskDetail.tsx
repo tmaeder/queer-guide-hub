@@ -274,6 +274,46 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
             onSelect={setVenueSelection}
           />
         )}
+        {workflow === 'brand-ownership' && (
+          <fieldset className="mb-4">
+            <legend className="mb-1 text-xs font-semibold">
+              Up for review: which claims are true?
+            </legend>
+            <div className="flex flex-wrap gap-2">
+              {OWNERSHIP_VOCAB.map((tag) => {
+                const on = tags.includes(tag);
+                const label = tagLabel(tag);
+                return (
+                  <button
+                    key={tag}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() =>
+                      setTags((old) => (on ? old.filter((t) => t !== tag) : [...old, tag]))
+                    }
+                    className={
+                      on
+                        ? 'inline-flex min-h-10 items-center gap-1 rounded-badge border border-foreground bg-foreground px-2 text-xs text-background'
+                        : 'inline-flex min-h-10 items-center gap-1 rounded-badge border border-input px-2 text-xs'
+                    }
+                  >
+                    {on && <Check size={12} />}
+                    {label
+                      .split(' ')
+                      .map((word, index) =>
+                        word.toLowerCase() === 'bipoc'
+                          ? 'BIPOC'
+                          : index === 0 || /^[A-Z]{2,}$/.test(word)
+                            ? word
+                            : word.toLowerCase(),
+                      )
+                      .join(' ')}
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+        )}
         {personalityPublication ? (
           publicationRecord ? (
             <PublicationReview
@@ -367,46 +407,6 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
                 ...(GOVERNANCE_SELECT_OPTIONS['venue-category'] ?? []),
               ]}
             />
-          )}
-          {workflow === 'brand-ownership' && (
-            <fieldset>
-              <legend className="mb-1 text-xs font-semibold text-muted-foreground">
-                Claims to publish
-              </legend>
-              <div className="flex flex-wrap gap-2">
-                {OWNERSHIP_VOCAB.map((tag) => {
-                  const on = tags.includes(tag);
-                  const label = tagLabel(tag);
-                  return (
-                    <button
-                      key={tag}
-                      type="button"
-                      aria-pressed={on}
-                      onClick={() =>
-                        setTags((old) => (on ? old.filter((t) => t !== tag) : [...old, tag]))
-                      }
-                      className={
-                        on
-                          ? 'inline-flex min-h-10 items-center gap-1 rounded-badge border border-foreground bg-foreground px-2 text-xs text-background'
-                          : 'inline-flex min-h-10 items-center gap-1 rounded-badge border border-input px-2 text-xs'
-                      }
-                    >
-                      {on && <Check size={12} />}
-                      {label
-                        .split(' ')
-                        .map((word, index) =>
-                          word.toLowerCase() === 'bipoc'
-                            ? 'BIPOC'
-                            : index === 0 || /^[A-Z]{2,}$/.test(word)
-                              ? word
-                              : word.toLowerCase(),
-                        )
-                        .join(' ')}
-                    </button>
-                  );
-                })}
-              </div>
-            </fieldset>
           )}
           {workflow === 'tag-restoration' && (
             <GovernanceSelectField
