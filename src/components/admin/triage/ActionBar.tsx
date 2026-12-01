@@ -44,18 +44,19 @@ export function ActionBar({
     <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-border bg-background px-4 py-2 shadow-soft">
       {guidance && (
         <section aria-labelledby="decision-outcome-heading" className="w-full pb-2">
-          <div className="flex flex-col gap-2 rounded-element bg-muted/40 px-4 py-2 lg:grid lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-4">
-            <h3 id="decision-outcome-heading" className="text-2xs font-semibold">
-              What happens next
-            </h3>
-            <p className="text-2xs leading-relaxed">
-              <span className="font-semibold">If you approve:</span> {guidance.approve}
-            </p>
-            <p className="text-2xs leading-relaxed">
-              <span className="font-semibold">If you don&rsquo;t:</span> {guidance.reject}{' '}
-              {guidance.defer}
-            </p>
-          </div>
+          <h3 id="decision-outcome-heading" className="sr-only">
+            What happens next
+          </h3>
+          <dl className="space-y-0.5 text-xs text-muted-foreground">
+            <div className="line-clamp-2">
+              <dt className="inline font-semibold text-foreground">If you approve: </dt>
+              <dd className="inline">{guidance.approve.split(/(?<=\.)\s/)[0]}</dd>
+            </div>
+            <div className="line-clamp-2">
+              <dt className="inline font-semibold text-foreground">If you don’t: </dt>
+              <dd className="inline">{guidance.reject.split(/(?<=\.)\s/)[0]}</dd>
+            </div>
+          </dl>
           {guidance.unsavedWarning && (
             <p role="alert" className="mt-2 text-2xs font-medium text-destructive">
               {guidance.unsavedWarning}

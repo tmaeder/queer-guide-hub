@@ -92,6 +92,9 @@ interface Props {
   onSkip: () => void;
   onBack: () => void;
 }
+/** The first sentence of a consequence: enough to say what the button does. */
+const firstSentence = (text: string) => text.split(/(?<=\.)\s/)[0] ?? text;
+
 export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Props) {
   const { openEditor } = useAdminShell();
   const contract = reviewContract(item);
@@ -278,22 +281,15 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
               : undefined
           }
         />
-        <div className="mt-4 border-y border-border py-2">
-          <h3 className="text-sm font-semibold">Decision</h3>
-          <p className="mt-1 max-w-prose text-sm leading-relaxed">{contract.consequence}</p>
-          {contract.rejectConsequence && (
-            <p className="mt-2 text-sm text-muted-foreground">
-              {contract.reject}: {contract.rejectConsequence}
-            </p>
-          )}
-        </div>
         {personalityPublication && (
           <section aria-label="Publication requirements" className="mt-4 space-y-2">
-            <h3 className="text-sm font-semibold">Before publishing</h3>
+            <h3 className="text-xs font-semibold text-muted-foreground">
+              Missing before publishing
+            </h3>
             {publicationContext.isError ||
             (!publicationContext.isFetching && !publicationRecord) ? (
               <p role="alert" className="text-sm">
-                Reload current record to check publication requirements.
+                Couldn't check the profile. Reload the current record.
               </p>
             ) : !publicationRecord ? (
               <p role="status" className="text-sm">
@@ -306,13 +302,8 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
                 ))}
               </ul>
             ) : (
-              <p className="text-sm">Required profile fields are complete.</p>
+              <p className="text-sm">Nothing missing.</p>
             )}
-            <p className="max-w-prose text-sm text-muted-foreground">
-              Summary, community explanation, and connection category each need current verified
-              source evidence. Publication still requires consent and a human decision. After saving
-              changes, reload current record here.
-            </p>
             {editable && (
               <Button
                 variant="outline"
@@ -320,15 +311,15 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
                 onClick={() => openEditor('personalities', item.entity_id)}
               >
                 <Pencil size={14} className="mr-2" />
-                Edit publication fields
+                Fill in missing fields
               </Button>
             )}
           </section>
         )}
         <div className="mt-4 flex flex-col gap-4">
-          <details className="border-y border-border py-2">
-            <summary className="cursor-pointer text-sm font-semibold">
-              Full proposal and detector details
+          <details className="order-last">
+            <summary className="cursor-pointer text-xs font-semibold text-muted-foreground">
+              Technical details
             </summary>
             <div className="mt-2 space-y-4">
               {evidenceEntries.map(([key, value]) => (
@@ -491,14 +482,17 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
               When keeping separate, exclude this pair from future merge suggestions
             </label>
           )}
-          <label htmlFor="review-note" className="flex flex-col gap-2 text-sm font-medium">
-            Evidence or review note
+          <label
+            htmlFor="review-note"
+            className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground"
+          >
+            Note
             <Textarea
               id="review-note"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Explain your decision or cite the source you checked"
-              className="min-h-24 font-normal"
+              placeholder="Which source did you check?"
+              className="min-h-16 text-sm font-normal text-foreground"
             />
           </label>
           {typeof meta.sample_url === 'string' &&
@@ -522,6 +516,18 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
             {error || validation}
           </p>
         )}
+        <dl className="mb-2 space-y-0.5 text-xs text-muted-foreground">
+          <div className="line-clamp-2">
+            <dt className="inline font-semibold text-foreground">{contract.approve}: </dt>
+            <dd className="inline">{firstSentence(contract.consequence)}</dd>
+          </div>
+          {!contract.rejectDisabled && contract.rejectConsequence && (
+            <div className="line-clamp-2">
+              <dt className="inline font-semibold text-foreground">{contract.reject}: </dt>
+              <dd className="inline">{firstSentence(contract.rejectConsequence)}</dd>
+            </div>
+          )}
+        </dl>
         <div className="flex flex-wrap items-center gap-2">
           <Button
             data-review-action="approve"
