@@ -17,7 +17,10 @@ import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { AdminTableSkeleton } from '@/components/admin/primitives/AdminLoading';
 import { TriageDetailPanel } from '@/components/admin/triage/TriageDetailPanel';
-import { TriageItemRow } from '@/components/admin/triage/TriageItemRow';
+import {
+  ReviewGroupHeader,
+  ReviewListRow,
+} from '@/components/admin/review-workspace/ReviewListRow';
 import {
   resolveDecision,
   type TriageAction,
@@ -31,9 +34,11 @@ import {
   MERGE_REVIEW_SOURCES,
   TAG_REVIEW_SOURCES,
   cohortKey,
+  groupByQuestion,
   hasSpecialReview,
   isBulkSafe,
   reviewKey,
+  reviewQuestion,
 } from '@/components/admin/review-workspace/reviewContracts';
 import {
   useAdminReview,
@@ -144,7 +149,11 @@ function StandardReviewQueue() {
   };
   const query = useAdminReview(filters);
   const summary = query.summary ?? query.data;
-  const items = query.data?.items ?? EMPTY_ITEMS;
+  const rawItems = query.data?.items ?? EMPTY_ITEMS;
+  const groups = useMemo(() => groupByQuestion(rawItems), [rawItems]);
+  // Navigation (j/k, next after a decision) follows the grouped order the list shows.
+  const items = useMemo(() => groups.flatMap((group) => group.items), [groups]);
+  const [groupOpen, setGroupOpen] = useState<Map<string, boolean>>(() => new Map());
   const { newsOf, reasonTitleFor } = useNewsReviewList(items, undefined);
   const selectedKey = params.get('selected');
   const onPage = items.find((item) => reviewKey(item) === selectedKey || item.id === selectedKey);
@@ -318,11 +327,13 @@ function StandardReviewQueue() {
   return (
     <div className="flex h-full min-h-0 flex-col overflow-y-auto bg-background md:overflow-hidden">
       <header
-        className={`${detailOpen ? 'hidden' : 'flex'} shrink-0 flex-col gap-2 border-b border-border px-4 py-4 md:px-6`}
+        className={`${detailOpen ? 'hidden' : 'flex'} shrink-0 flex-col gap-2 border-b border-border px-4 py-2 md:px-6`}
       >
         <div className="flex items-start justify-between gap-2">
           {/* eslint-disable-next-line queerguide/admin-ui-primitives -- compact title inside the full-height review workspace */}
-          <h1 className="font-sans text-title font-bold tracking-tight">Review queue</h1>
+          <h1 className="font-sans text-base font-bold tracking-tight md:text-title">
+            Review queue
+          </h1>
           <div className="flex shrink-0 items-center gap-1">
             {lastActed && (
               <Button variant="outline" size="sm" onClick={undo} disabled={mutation.isPending}>
@@ -354,18 +365,7 @@ function StandardReviewQueue() {
             </Button>
           </div>
         </div>
-        <p className="text-sm text-muted-foreground" aria-live="polite">
-          <span className="font-semibold tabular-nums text-foreground">{fmtCount(humanTotal)}</span>{' '}
-          need you ·{' '}
-          <button
-            type="button"
-            className="underline underline-offset-4 hover:text-foreground"
-            onClick={() => changeParams({ view: 'automation' })}
-          >
-            Machines handled {fmtCount(machine.data?.decided24h)} in 24h
-          </button>
-        </p>
-        <nav aria-label="Review views" className="flex gap-1">
+        <nav aria-label="Review views" className="flex flex-wrap items-center gap-1">
           {(
             [
               ['review', `Needs you (${fmtCount(humanTotal)})`],
@@ -385,6 +385,14 @@ function StandardReviewQueue() {
               {label}
             </Button>
           ))}
+          <button
+            type="button"
+            aria-live="polite"
+            className="ml-auto hidden min-h-10 text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground sm:block"
+            onClick={() => changeParams({ view: 'automation' })}
+          >
+            Machines handled {fmtCount(machine.data?.decided24h)} in 24h
+          </button>
         </nav>
       </header>
       {view === 'automation' ? (
@@ -395,13 +403,13 @@ function StandardReviewQueue() {
       ) : (
         <>
           <div
-            className={`${detailOpen ? 'hidden' : 'flex'} shrink-0 flex-col gap-2 border-b border-border px-4 py-4 sm:flex-row md:px-6`}
+            className={`${detailOpen ? 'hidden' : 'flex'} shrink-0 flex-row gap-2 border-b border-border px-4 py-2 md:px-6`}
           >
             <div className="relative min-w-0 flex-1">
               <Search className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 aria-label="Search review queue"
-                placeholder="Search names or reasons"
+                placeholder="Search"
                 className="h-10 pl-10"
                 value={search}
                 onChange={(e) => changeParams({ q: e.target.value || null })}
@@ -410,7 +418,7 @@ function StandardReviewQueue() {
             <select
               aria-label="Review type"
               value={queue ?? (family ? `family:${family}` : 'all')}
-              className={`${selectClass} sm:max-w-64`}
+              className={`${selectClass.replace('w-full ', '')} w-32 shrink-0 sm:w-64`}
               onChange={(e) => {
                 const value = e.target.value;
                 changeParams({
@@ -494,22 +502,35 @@ function StandardReviewQueue() {
                         )}
                       </div>
                     ) : (
-                      items.map((item) => (
-                        <TriageItemRow
-                          key={reviewKey(item)}
-                          hideSelection
-                          sourceLabel={item.source_label}
-                          riskLevel={item.risk}
-                          slaHours={item.sla_hours ?? undefined}
-                          item={item}
-                          news={newsOf(item)}
-                          newsReasonTitle={reasonTitleFor(item)}
-                          isActive={!!selected && reviewKey(selected) === reviewKey(item)}
-                          isSelected={false}
-                          onSelect={() => choose(item)}
-                          onToggleCheck={() => undefined}
-                        />
-                      ))
+                      groups.map((group, index) => {
+                        // The selected case's group is always open (j/k land in view); others
+                        // start open only for the first group, and a click overrides that.
+                        const open =
+                          (!!selected && reviewQuestion(selected) === group.question) ||
+                          (groupOpen.get(group.question) ?? index === 0);
+                        return (
+                          <div key={group.question} role="group" aria-label={group.question}>
+                            <ReviewGroupHeader
+                              question={group.question}
+                              count={group.items.length}
+                              open={open}
+                              onToggle={() =>
+                                setGroupOpen((old) => new Map(old).set(group.question, !open))
+                              }
+                            />
+                            {open &&
+                              group.items.map((item) => (
+                                <ReviewListRow
+                                  key={reviewKey(item)}
+                                  item={item}
+                                  detail={newsOf(item) ? reasonTitleFor(item) : undefined}
+                                  active={!!selected && reviewKey(selected) === reviewKey(item)}
+                                  onSelect={() => choose(item)}
+                                />
+                              ))}
+                          </div>
+                        );
+                      })
                     )}
                   </div>
                   <nav
@@ -549,19 +570,11 @@ function StandardReviewQueue() {
                 <div ref={detailRef} className="flex min-h-0 min-w-0 flex-1 flex-col">
                   {selected ? (
                     <>
-                      {mobile &&
-                        selected.queue_type !== 'review-case' &&
-                        !hasSpecialReview(selected) && (
-                          <Button
-                            variant="ghost"
-                            className="min-h-11 shrink-0 self-start"
-                            onClick={() => choose()}
-                          >
-                            <ChevronLeft size={16} className="mr-1" />
-                            Back to list
-                          </Button>
-                        )}
-                      <ReviewDecisionHeader item={selected} onUseRecommendation={press} />
+                      <ReviewDecisionHeader
+                        item={selected}
+                        onUseRecommendation={press}
+                        onBack={mobile ? () => choose() : undefined}
+                      />
                       {cohort.length > 1 && (
                         <div
                           aria-label="Similar cases"
@@ -631,6 +644,7 @@ function StandardReviewQueue() {
                                 }
                                 onAction={legacyAction}
                                 isActionLoading={busy}
+                                hideHeader
                               />
                             </div>
                           </div>

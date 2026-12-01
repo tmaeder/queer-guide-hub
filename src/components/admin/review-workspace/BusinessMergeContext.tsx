@@ -38,7 +38,7 @@ export function BusinessMergeContext({
   ].filter(({ record }) => record !== null);
 
   return (
-    <section aria-label="Business and venue records" className="space-y-4">
+    <section aria-label="Business and venue records" className="space-y-2">
       <div className="space-y-2">
         <h3 className="text-sm font-semibold">Business and venue records</h3>
         {mergeDate && Number.isFinite(mergeDate.getTime()) && (
@@ -51,7 +51,7 @@ export function BusinessMergeContext({
           </p>
         )}
       </div>
-      <dl className="grid gap-4 border-y border-border py-4 sm:grid-cols-2">
+      <dl className="grid gap-2 border-y border-border py-2 sm:grid-cols-2">
         {rows.map(({ label, record }) => {
           if (!record) return null;
           const website = reviewHttpUrl(record.website);

@@ -39,7 +39,7 @@ function sourceHost(url?: string) {
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="border-t border-border px-4 py-4 space-y-2">
+    <section className="border-t border-border px-4 py-2 space-y-2">
       <h3 className="text-2xs font-medium uppercase tracking-wider text-muted-foreground">
         {title}
       </h3>
@@ -140,7 +140,7 @@ export function NewsStagingPreview({ news, editor }: NewsStagingPreviewProps) {
   return (
     <div>
       {/* The article as a reader would see it */}
-      <article className="px-4 py-4 space-y-2">
+      <article className="px-4 py-2 space-y-2">
         <p className="text-2xs uppercase tracking-wide text-muted-foreground">
           {news.publication ?? 'Unknown publication'}
           {news.publishedAt &&
@@ -163,7 +163,7 @@ export function NewsStagingPreview({ news, editor }: NewsStagingPreviewProps) {
           </a>
         )}
         {relevanceHeld && (
-          <aside className="space-y-1 rounded-element border border-border bg-muted/50 p-4 text-13">
+          <aside className="space-y-1 rounded-element border border-border bg-muted/50 p-2 text-13">
             <h3 className="font-semibold">Publication held for relevance</h3>
             <p>
               The model recommends publication. The relevance score of {pct(d.relevanceScore)} is
@@ -180,7 +180,7 @@ export function NewsStagingPreview({ news, editor }: NewsStagingPreviewProps) {
               src={news.image}
               alt=""
               loading="lazy"
-              className="max-h-56 w-full rounded-element object-cover"
+              className="aspect-[4/3] w-40 rounded-element bg-muted object-cover"
               onError={() => setImageBroken(true)}
             />
             {img && (

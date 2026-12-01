@@ -343,3 +343,72 @@ export function machineRecommendation(item: ReviewItem): MachineRecommendation {
   if (score < 0.5) return 'reject';
   return null;
 }
+
+/** The one question a case asks, short enough for a list group header. */
+export const HUMAN_REASON_QUESTION: Record<HumanReason, string> = {
+  personality_duplicate: 'Same person?',
+  namesake: 'Same person?',
+  safety_notes: 'Safety note correct?',
+  accessibility: 'Accessibility claim true?',
+  moderation: 'Keep this report?',
+  brand_ownership: 'Brand owner correct?',
+  personality_publication: 'Publish this person?',
+  conflict: 'Which version is right?',
+  machine_failed: 'Machine gave up: decide',
+  geography_country: 'Country correct?',
+  safety: 'Safe to change?',
+};
+
+export function reviewQuestion(item: ReviewItem): string {
+  return item.human_reason ? HUMAN_REASON_QUESTION[item.human_reason] : item.source_label;
+}
+
+/** Stable grouping by question, groups in order of first appearance, items keep their order. */
+export function groupByQuestion(items: ReviewItem[]): { question: string; items: ReviewItem[] }[] {
+  const groups = new Map<string, ReviewItem[]>();
+  for (const item of items) {
+    const key = reviewQuestion(item);
+    const list = groups.get(key);
+    if (list) list.push(item);
+    else groups.set(key, [item]);
+  }
+  return [...groups].map(([question, list]) => ({ question, items: list }));
+}
+
+const TYPE_LABEL: Record<string, string> = {
+  venues: 'Venue',
+  events: 'Event',
+  news_articles: 'News',
+  personalities: 'Person',
+  cities: 'City',
+  countries: 'Country',
+  queer_villages: 'Village',
+  marketplace_brands: 'Brand',
+  marketplace_listings: 'Product',
+  organizations: 'Business',
+  hotels: 'Hotel',
+  unified_tags: 'Tag',
+};
+
+export function reviewTypeLabel(item: ReviewItem): string {
+  const table = item.entity_table ?? item.content_type ?? '';
+  return TYPE_LABEL[table] ?? item.source_label;
+}
+
+export function reviewAge(createdAt: string | null | undefined, nowMs = Date.now()): string {
+  const at = createdAt ? Date.parse(createdAt) : NaN;
+  if (!Number.isFinite(at)) return '';
+  const hours = Math.floor((nowMs - at) / 3_600_000);
+  if (hours < 1) return 'new';
+  if (hours < 24) return `${hours} h`;
+  const days = Math.floor(hours / 24);
+  if (days < 30) return `${days} d`;
+  if (days < 365) return `${Math.floor(days / 30)} mo`;
+  return `${Math.floor(days / 365)} y`;
+}
+
+/** An http(s) image for the row and record card, or null. */
+export function reviewImage(item: ReviewItem): string | null {
+  const url = item.meta?.image_url;
+  return typeof url === 'string' && /^https?:\/\//i.test(url) ? url : null;
+}
