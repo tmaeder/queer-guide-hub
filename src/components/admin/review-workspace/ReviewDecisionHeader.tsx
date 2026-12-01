@@ -3,7 +3,6 @@ import { Button } from '@/components/ui/button';
 import { useAdminShell } from '@/components/admin/shell/AdminShell';
 import type { ReviewItem } from '@/hooks/useAdminReview';
 import {
-  HUMAN_REASON_LABEL,
   machineRecommendation,
   reviewAge,
   reviewImage,
@@ -30,7 +29,6 @@ export function ReviewDecisionHeader({
 }) {
   const { openEditor } = useAdminShell();
   const recommendation = machineRecommendation(item);
-  const why = item.human_reason ? HUMAN_REASON_LABEL[item.human_reason] : null;
   const score = item.confidence_score;
   const age = reviewAge(item.created_at);
   const meta = [reviewTypeLabel(item), age && `waiting ${age}`].filter(Boolean).join(' · ');
@@ -57,7 +55,6 @@ export function ReviewDecisionHeader({
         </p>
       </div>
       <h2 className="font-sans text-base font-semibold leading-snug">{reviewQuestion(item)}</h2>
-      {why && <p className="text-xs text-muted-foreground">{why}</p>}
       <div className="flex items-center gap-2">
         <ReviewThumb src={reviewImage(item)} name={item.title} size="md" />
         <div className="min-w-0 flex-1">

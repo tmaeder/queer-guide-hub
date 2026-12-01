@@ -2,8 +2,11 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { ReviewTaskDetail } from '../ReviewTaskDetail';
 import type { ReviewItem } from '@/hooks/useAdminReview';
-const mocks = vi.hoisted(() => ({ context: vi.fn(), openEditor: vi.fn() }));
-vi.mock('@/hooks/useReviewContext', () => ({ useReviewContext: mocks.context }));
+const mocks = vi.hoisted(() => ({ context: vi.fn(), openEditor: vi.fn(), save: vi.fn() }));
+vi.mock('@/hooks/useReviewContext', () => ({
+  useReviewContext: mocks.context,
+  useSaveReviewFields: () => ({ mutate: mocks.save, isPending: false, error: null }),
+}));
 beforeEach(() => {
   mocks.context.mockReturnValue({ data: undefined, isError: false, isFetching: false });
   mocks.openEditor.mockClear();
@@ -67,13 +70,19 @@ describe('inline decisions', () => {
       entity_table: 'personalities',
       entity_id: 'person',
     });
-    expect(screen.getByText('Summary: 120–240 characters.')).toBeVisible();
-    expect(screen.getByText('Community explanation: at least 80 characters.')).toBeVisible();
+    // Missing fields are filled in right here, not in another page.
+    const summary = screen.getByRole('textbox', { name: /Summary/ });
+    expect(screen.getByRole('textbox', { name: /Community explanation/ })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Ally' })).toBeVisible();
     expect(screen.getByRole('button', { name: 'Publish personality' })).toBeDisabled();
     fireEvent.click(screen.getByRole('button', { name: 'Publish personality' }));
     expect(decide).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: 'Fill in missing fields' }));
-    expect(mocks.openEditor).toHaveBeenCalledWith('personalities', 'person');
+    fireEvent.change(summary, { target: { value: 'x'.repeat(130) } });
+    fireEvent.click(screen.getByRole('button', { name: 'Ally' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(mocks.save).toHaveBeenCalledWith(
+      expect.objectContaining({ description: 'x'.repeat(130), lgbti_connection: 'ally' }),
+    );
   });
   it.each([120, 240])(
     'allows human publication review after valid %i-character summary loads',
@@ -89,7 +98,8 @@ describe('inline decisions', () => {
         isFetching: false,
       });
       const decide = renderTask('personality-publication');
-      expect(screen.getByText('Nothing missing.')).toBeVisible();
+      expect(screen.queryByRole('region', { name: 'Missing' })).not.toBeInTheDocument();
+      expect(screen.getByRole('region', { name: 'Preview' })).toBeVisible();
       fireEvent.click(screen.getByRole('button', { name: 'Publish personality' }));
       expect(decide).toHaveBeenCalledWith(expect.objectContaining({ action: 'approve' }));
     },

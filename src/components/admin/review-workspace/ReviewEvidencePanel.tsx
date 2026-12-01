@@ -1,4 +1,4 @@
-import { AlertTriangle, ExternalLink, RefreshCw } from '@/components/icons';
+import { ExternalLink, RefreshCw } from '@/components/icons';
 import { RecordPreview, type ReviewFlag } from './RecordPreview';
 import { AdminInlineSpinner } from '@/components/admin/primitives/AdminLoading';
 import { Button } from '@/components/ui/button';
@@ -149,36 +149,33 @@ export function ReviewEvidencePanel({
           </p>
         </section>
       ) : null}
-      <section aria-label="Source evidence">
-        <h3 className="mb-1 text-xs font-semibold text-muted-foreground">Sources</h3>
-        {sources.length ? (
-          <ul className="space-y-2">
-            {sources.map((source) => (
-              <li key={`${source.url}:${source.quote ?? ''}`} className="min-w-0 text-sm">
-                {source.quote && (
-                  <blockquote className="whitespace-pre-wrap leading-relaxed">
-                    “{source.quote}”
-                  </blockquote>
-                )}
-                <a
-                  href={source.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="no-underline inline-flex max-w-full items-center gap-1 break-all text-xs text-muted-foreground underline-offset-4 hover:underline"
-                >
-                  {source.label}
-                  <ExternalLink size={12} className="shrink-0" />
-                </a>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="flex items-center gap-1 text-sm">
-            <AlertTriangle size={14} className="shrink-0" aria-hidden="true" />
-            No source cited
-          </p>
-        )}
-      </section>
+      {sources.length > 0 && (
+        <section aria-label="Source evidence">
+          <h3 className="mb-1 text-xs font-semibold text-muted-foreground">Sources</h3>
+          {sources.length ? (
+            <ul className="space-y-2">
+              {sources.map((source) => (
+                <li key={`${source.url}:${source.quote ?? ''}`} className="min-w-0 text-sm">
+                  {source.quote && (
+                    <blockquote className="whitespace-pre-wrap leading-relaxed">
+                      “{source.quote}”
+                    </blockquote>
+                  )}
+                  <a
+                    href={source.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="no-underline inline-flex max-w-full items-center gap-1 break-all text-xs text-muted-foreground underline-offset-4 hover:underline"
+                  >
+                    {source.label}
+                    <ExternalLink size={12} className="shrink-0" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </section>
+      )}
       {context.isError && (
         <p role="alert" className="text-sm text-destructive">
           Current record could not be loaded.{' '}
