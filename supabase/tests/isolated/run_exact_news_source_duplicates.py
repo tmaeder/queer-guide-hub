@@ -441,6 +441,104 @@ do $test$ declare result jsonb;begin
  if (result->>'duplicate_sources')::int<>0 then raise exception 'Covered venue replay not idempotent';end if;
 end $test$;
 """
+classified_venue_setup = """
+alter table ingestion_staging add column ai_validation_status text default 'approved';
+alter table ingestion_staging add column ai_validation_result jsonb default '{"errors":[]}';
+alter table venues add column latitude numeric;
+alter table venues add column longitude numeric;
+alter table venues add column country text;
+create function city_canonical_key(text) returns text language sql immutable as 'select lower($1)';
+create table automation_accuracy_rules(reason text primary key,verifier text);
+create table automation_rule_pauses(reason text primary key);
+"""
+classified_venue_checks = """
+insert into venues(id,name,latitude,longitude,country)
+ select md5('venue-'||n)::uuid,'Example '||n,51.2,3.2,'BE' from generate_series(44,65)n;
+insert into ingestion_staging(id,target_table,source_name,source_type,entity_type,source_entity_id,
+ dedup_status,dedup_match_id,dedup_match_table,dedup_match_score,dedup_details,enriched_data,
+ reviewed_at,review_notes,raw_data,normalized_data)
+select md5('venue-stage-'||n)::uuid,'venues','spartacus','spartacus','venue',(1000+n)::text,
+ 'duplicate',md5('venue-'||n)::uuid,'venues',1,'{"match_type":"name_proximity","guards_fired":["geo>250m"]}',
+ '{"review_reason":"low_confidence"}',now(),'auto-autonomy:v1 approved: validation passed with warnings only',
+ replace(replace(replace(t.raw_data::text,'1001',(1000+n)::text),'Example 1','Example '||n),'brugge','brugge-center')::jsonb,
+ jsonb_set(replace(replace(replace(t.normalized_data::text,'1001',(1000+n)::text),'Example 1','Example '||n),'brugge','brugge-center')::jsonb,
+ '{location,city}','"brugge center"')
+from generate_series(44,65)n cross join ingestion_staging t where t.id=md5('venue-stage-1')::uuid;
+insert into venue_sources
+ select md5('venue-source-'||n)::uuid,v.id,'spartacus',s.source_entity_id,s.raw_data->>'url',
+ jsonb_build_object('raw',jsonb_build_object('url',s.raw_data->>'url','source','spartacus'),
+ 'normalized',s.normalized_data||jsonb_build_object('description','Preserve richer captured detail',
+ 'location',(s.normalized_data->'location')||'{"city":"Brugge Center","country":"BE","address":"Existing address"}')),
+ null
+ from generate_series(44,65)n join venues v on v.id=md5('venue-'||n)::uuid
+ join ingestion_staging s on s.id=md5('venue-stage-'||n)::uuid;
+update venue_sources set payload_hash=encode(extensions.digest(payload::text,'sha256'),'hex')
+ where id in(select md5('venue-source-'||n)::uuid from generate_series(44,65)n);
+insert into admin_review_repairs(entity_type,entity_id,reason,next_value)
+ select 'ingestion_staging',s.id,'autonomy_staging_approved',to_jsonb(s)
+ from ingestion_staging s where s.id in(select md5('venue-stage-'||n)::uuid from generate_series(44,65)n);
+update ingestion_staging set reviewed_by=md5('human')::uuid where id=md5('venue-stage-46')::uuid;
+delete from admin_review_repairs where entity_id=md5('venue-stage-47')::uuid;
+update ingestion_staging set dedup_match_id=md5('other')::uuid where id=md5('venue-stage-48')::uuid;
+update ingestion_staging set dedup_match_score=0.9 where id=md5('venue-stage-49')::uuid;
+update ingestion_staging set dedup_details=dedup_details||'{"manual_hold":true}' where id=md5('venue-stage-50')::uuid;
+update ingestion_staging set enriched_data=enriched_data||'{"manual_hold":true}' where id=md5('venue-stage-51')::uuid;
+insert into content_revisions values('ingestion_staging',md5('venue-stage-52')::uuid,'human');
+update venues set latitude=52 where id=md5('venue-53')::uuid;
+update venues set name='Different venue' where id=md5('venue-54')::uuid;
+update venue_sources set payload=jsonb_set(payload,'{normalized,description}','"Tampered"') where id=md5('venue-source-55')::uuid;
+update venues set country='FR' where id=md5('venue-56')::uuid;
+update ingestion_staging set ai_validation_status='needs_review' where id=md5('venue-stage-57')::uuid;
+update ingestion_staging set review_notes='Human hold' where id=md5('venue-stage-58')::uuid;
+update admin_review_repairs set next_value=jsonb_set(next_value,'{reviewed_at}',to_jsonb(now()-interval '1 hour'))
+ where entity_id=md5('venue-stage-59')::uuid;
+update ingestion_staging set raw_data=raw_data||'{"description":"New source facts"}' where id=md5('venue-stage-60')::uuid;
+insert into api_private.ingestion_domain_queue values(md5('venue-stage-61')::uuid,now()+interval '5 minutes');
+update ingestion_staging set normalized_data=jsonb_set(normalized_data,'{location,address}','"New source address"') where id=md5('venue-stage-62')::uuid;
+update ingestion_staging set dedup_status='merge_candidate' where id=md5('venue-stage-63')::uuid;
+update ingestion_staging set normalized_data=jsonb_set(normalized_data,'{sourceId}','"wrong"') where id=md5('venue-stage-64')::uuid;
+update ingestion_staging set dedup_status='pending',dedup_match_id=null,dedup_match_table=null,dedup_match_score=0,
+ dedup_details='{}',enriched_data='{}',reviewed_at=null,review_notes=null where id=md5('venue-stage-65')::uuid;
+create table classified_stage_before as select s.id,to_jsonb(s) value from ingestion_staging s;
+create table classified_source_before as select s.id,to_jsonb(s) value from venue_sources s;
+create table classified_venue_before as select v.id,to_jsonb(v) value from venues v;
+do $test$
+declare result jsonb; expected jsonb:=jsonb_build_array(md5('venue-stage-44')::uuid,md5('venue-stage-45')::uuid,md5('venue-stage-65')::uuid);
+begin
+ if has_function_privilege('authenticated','api_private.reconcile_covered_venue_source_duplicates(integer,boolean)','execute')
+ or has_function_privilege('anon','api_private.reconcile_covered_venue_source_duplicates(integer,boolean)','execute')
+ then raise exception 'Classified publisher resolver exposed to browser roles';end if;
+ if not exists(select 1 from automation_accuracy_rules where reason='covered_venue_source_duplicate:v1' and verifier='person')
+ then raise exception 'Missing independent accuracy sampling';end if;
+ insert into automation_rule_pauses values('covered_venue_source_duplicate:v1');
+ if api_private.reconcile_covered_venue_source_duplicates(100,false)->>'skipped'<>'rule_paused'
+ then raise exception 'Accuracy pause ignored';end if;
+ delete from automation_rule_pauses;
+ result:=api_private.reconcile_covered_venue_source_duplicates(100,true);
+ if result->'staging_ids' is null or not (result->'staging_ids' @> expected and result->'staging_ids' <@ expected)
+ then raise exception 'Classified publisher eligibility %',result;end if;
+ if exists(select 1 from classified_stage_before b join ingestion_staging s using(id) where b.value<>to_jsonb(s))
+ then raise exception 'Classified dry run wrote';end if;
+ result:=api_private.run_review_automatic_resolution(1,false);
+ if (result#>>'{covered_venue_source_duplicates,duplicate_sources}')::int<>1 then raise exception 'Classified batch bound';end if;
+ result:=api_private.run_review_automatic_resolution(100,false);
+ if (result#>>'{covered_venue_source_duplicates,duplicate_sources}')::int<>2 then raise exception 'Classified remainder %',result;end if;
+ if exists(select 1 from classified_source_before b join venue_sources s using(id) where b.value<>to_jsonb(s))
+ or exists(select 1 from classified_venue_before b join venues v using(id) where b.value<>to_jsonb(v))
+ then raise exception 'Classified reconciliation changed canonical data or source capture';end if;
+ if exists(select 1 from classified_stage_before b join ingestion_staging s using(id)
+  where (not expected @> jsonb_build_array(s.id) and b.value<>to_jsonb(s))
+   or (expected @> jsonb_build_array(s.id) and (s.disposition<>'skipped'
+    or s.reviewed_at is distinct from (b.value->>'reviewed_at')::timestamptz
+    or s.review_status is distinct from b.value->>'review_status'
+    or s.normalized_data is distinct from b.value->'normalized_data'
+    or s.raw_data is distinct from b.value->'raw_data'
+    or s.enriched_data is distinct from b.value->'enriched_data')))
+ then raise exception 'Classified protected row or source content changed';end if;
+ if (api_private.reconcile_covered_venue_source_duplicates(100,false)->>'duplicate_sources')::int<>0
+ then raise exception 'Classified reconciliation not idempotent';end if;
+end $test$;
+"""
 policy=(ROOT/'supabase/migrations/20261022180826_review_automatic_resolution.sql').read_text()
 policy=re.search(r'create function api_private.review_news_machine_outcome[\s\S]*?end \$\$;',policy).group(0)
 paths=list((ROOT/'supabase/migrations').glob('*_review_exact_news_source_duplicates.sql'));assert len(paths)==1
@@ -449,11 +547,12 @@ technical_migration=ROOT/'supabase/migrations/99991794050184_review_podcast_tech
 original_capture_migration=next((ROOT/'supabase/migrations').glob('*_review_original_podcast_capture_replays.sql'))
 covered_migration=ROOT/'supabase/migrations/99991794062518_review_covered_podcast_replays.sql'
 venue_migration=next((ROOT/'supabase/migrations').glob('*_review_covered_venue_source_duplicates.sql'))
+classified_venue_migration=next((ROOT/'supabase/migrations').glob('*_review_classified_publisher_duplicates.sql'))
 with tempfile.TemporaryDirectory(prefix='qg-news-source-dedup-')as tmp:
  data=Path(tmp)/'data';subprocess.run([str(PG/'initdb'),'-D',str(data),'-A','trust','--no-locale'],check=True,stdout=subprocess.DEVNULL)
  subprocess.run([str(PG/'pg_ctl'),'-D',str(data),'-l',str(Path(tmp)/'postgres.log'),'-o',f'-k {tmp} -p 55499 -c listen_addresses=','-w','start'],check=True,stdout=subprocess.DEVNULL)
  try:
-  result=subprocess.run([str(PG/'psql'),'-h',tmp,'-p','55499','-d','postgres','-v','ON_ERROR_STOP=1'],input=schema+policy+paths[0].read_text()+checks+repeat_migration.read_text()+repeat_checks+podcast_migration.read_text()+podcast_checks+technical_migration.read_text()+technical_checks+original_capture_migration.read_text()+original_capture_checks+covered_migration.read_text()+covered_checks+venue_migration.read_text()+venue_checks,text=True,capture_output=True)
+  result=subprocess.run([str(PG/'psql'),'-h',tmp,'-p','55499','-d','postgres','-v','ON_ERROR_STOP=1'],input=schema+policy+paths[0].read_text()+checks+repeat_migration.read_text()+repeat_checks+podcast_migration.read_text()+podcast_checks+technical_migration.read_text()+technical_checks+original_capture_migration.read_text()+original_capture_checks+covered_migration.read_text()+covered_checks+venue_migration.read_text()+venue_checks+classified_venue_setup+classified_venue_migration.read_text()+classified_venue_checks,text=True,capture_output=True)
   if result.returncode:raise RuntimeError(result.stderr)
  finally:subprocess.run([str(PG/'pg_ctl'),'-D',str(data),'-m','fast','-w','stop'],check=True,stdout=subprocess.DEVNULL)
-print('PASS: source/editorial protections, 43 covered venue cases, scheduled cleanup/bounds/pause/leases/live DAGs, audit and unchanged catalogue/captures')
+print('PASS: source/editorial protections, 65 covered venue cases, classified automatic-approval audit, payload hashes, rule pause, scheduled bounds/leases/live DAGs, unchanged catalogue/captures')

@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils';
 import { useSaveReviewFields } from '@/hooks/useReviewContext';
 import { ReviewThumb } from './ReviewMedia';
 import { AdminEmpty } from '@/components/admin/primitives/AdminEmpty';
+import { publicationEvidence, type ClaimRow } from './publicationEvidence';
 
 const CONNECTIONS = [
   ['community_member', 'Community member'],
@@ -13,6 +14,19 @@ const CONNECTIONS = [
   ['representation', 'Representation'],
 ] as const;
 const CONNECTION_LABEL: Record<string, string> = Object.fromEntries(CONNECTIONS);
+const FIELD_LABEL: Record<string, string> = {
+  description: 'Summary',
+  lgbti_details: 'Community explanation',
+  lgbti_connection: 'Connection category',
+  bio: 'Biography',
+  profession: 'Profession',
+  pronouns: 'Pronouns',
+};
+const STATUS_LABEL = {
+  verified: 'Verified',
+  grounded: 'Source found, verified when you publish',
+  missing: 'No source',
+} as const;
 
 const chars = (value: unknown) => Array.from(String(value ?? '').trim()).length;
 const summaryOk = (value: unknown) => chars(value) >= 120 && chars(value) <= 240;
@@ -35,13 +49,16 @@ function Counter({ value, min, max }: { value: string; min: number; max?: number
  */
 export function PublicationReview({
   record,
+  claims = [],
   title,
   entityId,
 }: {
   record: Record<string, unknown>;
+  claims?: ClaimRow[];
   title: string;
   entityId: string;
 }) {
+  const evidence = publicationEvidence(record, claims);
   const save = useSaveReviewFields('personalities', entityId);
   const [summary, setSummary] = useState(String(record.description ?? ''));
   const [explanation, setExplanation] = useState(String(record.lgbti_details ?? ''));
@@ -152,6 +169,35 @@ export function PublicationReview({
         <p className="text-sm">
           Is this person&rsquo;s community connection true and fine to publish?
         </p>
+        <ul aria-label="Sources" className="space-y-2">
+          {evidence.map((e) => (
+            <li key={e.field} className="space-y-1 text-sm">
+              <p className="flex flex-wrap items-baseline justify-between gap-2 text-xs">
+                <span className="font-semibold">{FIELD_LABEL[e.field] ?? e.field}</span>
+                <span
+                  className={e.status === 'missing' ? 'font-semibold' : 'text-muted-foreground'}
+                >
+                  {STATUS_LABEL[e.status]}
+                </span>
+              </p>
+              {e.quotes.map((q) => (
+                <blockquote key={q} className="border-l-2 border-border pl-2 text-muted-foreground">
+                  &ldquo;{q}&rdquo;
+                </blockquote>
+              ))}
+              {e.url && (
+                <a
+                  href={e.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="break-all text-xs underline"
+                >
+                  {e.url}
+                </a>
+              )}
+            </li>
+          ))}
+        </ul>
       </section>
       <section aria-label="Preview" className="space-y-2">
         <h3 className="text-xs font-semibold">Preview</h3>

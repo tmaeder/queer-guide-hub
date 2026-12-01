@@ -84,16 +84,26 @@ describe('inline decisions', () => {
       expect.objectContaining({ description: 'x'.repeat(130), lgbti_connection: 'ally' }),
     );
   });
+  const machineClaim = (field_name: string, verified_value: string) => ({
+    field_name,
+    verified_value,
+    verification_status: 'pending',
+    verified_source_url: 'https://en.wikipedia.org/wiki/Example',
+    verified_language: 'en',
+    reviewed_by: 'machine:personality-source-verify',
+  });
   it.each([120, 240])(
     'allows human publication review after valid %i-character summary loads',
     (length) => {
+      const record = {
+        description: '😀'.repeat(length),
+        lgbti_details: 'x'.repeat(80),
+        lgbti_connection: 'ally',
+      };
       mocks.context.mockReturnValue({
         data: {
-          record: {
-            description: '😀'.repeat(length),
-            lgbti_details: 'x'.repeat(80),
-            lgbti_connection: 'ally',
-          },
+          record,
+          claims: Object.entries(record).map(([field, value]) => machineClaim(field, value)),
         },
         isFetching: false,
       });
@@ -104,6 +114,57 @@ describe('inline decisions', () => {
       expect(decide).toHaveBeenCalledWith(expect.objectContaining({ action: 'approve' }));
     },
   );
+  it('shows the grounded quote and link per field, and withholds publish while a field has no source', () => {
+    const record = {
+      description: 'x'.repeat(130),
+      lgbti_details: 'y'.repeat(90),
+      lgbti_connection: 'activist',
+      enrichment_status: {
+        personality_source_verify: {
+          fields: {
+            lgbti_details: { value: 'y'.repeat(90), quotes: ['is a gay rights activist'] },
+          },
+        },
+      },
+    };
+    mocks.context.mockReturnValue({
+      data: {
+        record,
+        claims: [
+          machineClaim('description', record.description),
+          machineClaim('lgbti_details', record.lgbti_details),
+        ],
+      },
+      isFetching: false,
+    });
+    renderTask('personality-publication');
+    expect(screen.getByText(/is a gay rights activist/)).toBeVisible();
+    expect(
+      screen.getAllByRole('link', { name: 'https://en.wikipedia.org/wiki/Example' }),
+    ).toHaveLength(2);
+    expect(screen.getByText('No source')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Publish personality' })).toBeDisabled();
+  });
+  it('does not count a machine claim for a value the admin has since changed', () => {
+    const record = {
+      description: 'x'.repeat(130),
+      lgbti_details: 'y'.repeat(90),
+      lgbti_connection: 'ally',
+    };
+    mocks.context.mockReturnValue({
+      data: {
+        record,
+        claims: [
+          machineClaim('description', 'an older summary'),
+          machineClaim('lgbti_details', record.lgbti_details),
+          machineClaim('lgbti_connection', 'ally'),
+        ],
+      },
+      isFetching: false,
+    });
+    renderTask('personality-publication');
+    expect(screen.getByRole('button', { name: 'Publish personality' })).toBeDisabled();
+  });
   it.each([
     { description: 'x'.repeat(119), lgbti_details: 'x'.repeat(80), lgbti_connection: 'ally' },
     { description: 'x'.repeat(241), lgbti_details: 'x'.repeat(80), lgbti_connection: 'ally' },
