@@ -26,3 +26,8 @@ Deno.test('a former or historical unit never settles', () => {
   assertEquals(decideIdentity({ ...base, labels: ['administrative sector', 'former municipality'] }), 'refused')
   assertEquals(decideIdentity({ ...base, labels: ['historical county'] }), 'refused')
 })
+
+Deno.test('a ghost town or abandoned place never settles', () => {
+  assertEquals(decideIdentity({ ...base, labels: ['ghost town', 'locality'] }), 'refused')
+  assertEquals(decideIdentity({ ...base, labels: ['abandoned village'] }), 'refused')
+})
