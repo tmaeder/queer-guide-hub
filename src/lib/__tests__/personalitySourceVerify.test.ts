@@ -9,7 +9,7 @@ import { join } from 'node:path';
  * writes `verified`, never loosens the guard, and that approval is the only
  * promotion path.
  */
-const FILE = '99991796152862_personality_source_verify.sql';
+const FILE = '99991796157573_personality_source_verify.sql';
 const raw = readFileSync(join(process.cwd(), 'supabase', 'migrations', FILE), 'utf8');
 const sql = raw
   .split('\n')
