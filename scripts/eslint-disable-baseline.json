@@ -1,5 +1,5 @@
 {
-  "total": 407,
+  "total": 405,
   "files": {
     "src/components/admin/CloudflareDashboard.tsx": {
       "react-hooks/set-state-in-effect": 1
@@ -811,9 +811,6 @@
       "react-hooks/exhaustive-deps": 3,
       "react-hooks/refs": 1,
       "react-hooks/set-state-in-effect": 2
-    },
-    "src/pages/PersonalityDetail.tsx": {
-      "react-hooks/set-state-in-effect": 1
     },
     "src/pages/ProfessionDetail.tsx": {
       "react-hooks/set-state-in-effect": 1
