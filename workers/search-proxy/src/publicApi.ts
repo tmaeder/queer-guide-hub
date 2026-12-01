@@ -1,7 +1,9 @@
 import { json } from './util';
+import { publicPages } from '../../../functions/api/v1/pages';
+import openApi from '../../../public/openapi.json';
 
-/** Public API alias only; never proxy member routes or forward credentials. */
-export async function publicApi(request: Request, cors: HeadersInit): Promise<Response | null> {
+/** Both hostnames use the same anonymous content handler, without an origin hop. */
+export function publicApi(request: Request, cors: HeadersInit): Response | null {
   const url = new URL(request.url);
   if (url.hostname !== 'api.queer.guide') return null;
   const headers = {
@@ -24,38 +26,19 @@ export async function publicApi(request: Request, cors: HeadersInit): Promise<Re
     );
     return request.method === 'HEAD' ? new Response(null, response) : response;
   }
-  if (url.pathname !== '/openapi.json' && !/^\/api\/v1\/pages(?:\/[^/]+)?\/?$/.test(url.pathname))
-    return null;
-  if (!['GET', 'HEAD'].includes(request.method)) {
-    return json({ error: 'This content API is read-only', code: 'method_not_allowed' }, 405, {
-      ...headers,
-      Allow: 'GET, HEAD, OPTIONS',
-    });
-  }
-  try {
-    const upstream = await fetch('https://queer.guide' + url.pathname + url.search, {
-      method: request.method,
-      headers: { Accept: 'application/json' },
-      redirect: 'error',
-      signal: AbortSignal.timeout(10000),
-    });
-    if (!upstream.headers.get('Content-Type')?.toLowerCase().includes('application/json')) {
-      await upstream.body?.cancel();
-      return json(
-        { error: 'Public content service is unavailable', code: 'upstream_error' },
-        502,
-        headers,
-      );
+  if (url.pathname === '/openapi.json') {
+    if (!['GET', 'HEAD'].includes(request.method)) {
+      return json({ error: 'This content API is read-only', code: 'method_not_allowed' }, 405, {
+        ...headers,
+        Allow: 'GET, HEAD, OPTIONS',
+      });
     }
-    return new Response(upstream.body, {
-      status: upstream.status,
-      headers: { ...headers, 'Content-Type': 'application/json; charset=utf-8' },
-    });
-  } catch {
-    return json(
-      { error: 'Public content service is unavailable', code: 'upstream_error' },
-      502,
-      headers,
-    );
+    const response = json(openApi, 200, headers);
+    return request.method === 'HEAD' ? new Response(null, response) : response;
   }
+  if (!/^\/api\/v1\/pages(?:\/[^/]+)?\/?$/.test(url.pathname)) return null;
+  const response = publicPages(request);
+  const responseHeaders = new Headers(response.headers);
+  new Headers(headers).forEach((value, name) => responseHeaders.set(name, value));
+  return new Response(response.body, { status: response.status, headers: responseHeaders });
 }

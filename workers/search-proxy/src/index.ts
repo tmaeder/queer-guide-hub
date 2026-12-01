@@ -216,7 +216,7 @@ export default {
 		}
 
 		try {
-			const publicResponse = await publicApi(request, cors);
+			const publicResponse = publicApi(request, cors);
 			if (publicResponse) return publicResponse;
 			switch (url.pathname) {
 				case "/health":
