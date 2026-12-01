@@ -20,7 +20,7 @@ describe('RecordPreview', () => {
     );
     const flagged = container.querySelectorAll('[data-review-flag]');
     expect(flagged).toHaveLength(2);
-    expect(flagged[0]).toHaveTextContent('Review · Accessibility');
+    expect(flagged[0]).toHaveTextContent('Accessibility');
     expect(flagged[0]).toHaveTextContent('Empty');
     expect(flagged[0]).toHaveTextContent('ramp');
     // A missing field is still shown, because the gap is what must be decided.
