@@ -209,7 +209,7 @@ do $verify$
 begin
  if position($a$(f.field_provenance -> 'description_i18n'::text) ->> 'source_hash'::text$a$ in pg_get_viewdef('public.city_quality_profile'::regclass))=0
  then raise exception 'translation detector does not read the translation stamp';end if;
- if position('reconcile_dead_review_groups' in pg_get_functiondef('api_private.run_review_automatic_resolution(integer,boolean)'::regprocedure))=0
+ if position('reconcile_dead_review_groups' in regexp_replace(pg_get_functiondef('api_private.run_review_automatic_resolution(integer,boolean)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g'))=0
  then raise exception 'dead review groups not wired into automatic resolution';end if;
  if has_function_privilege('anon','api_private.reconcile_dead_review_groups(integer,boolean)','execute')
   or has_function_privilege('authenticated','api_private.reconcile_dead_review_groups(integer,boolean)','execute')
