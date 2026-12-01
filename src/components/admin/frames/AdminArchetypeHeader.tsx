@@ -69,7 +69,7 @@ export function AdminArchetypeHeader({
             {line}
           </p>
         )}
-        <h1 className="m-0 mt-1 font-display text-title leading-tight md:text-headline">{title}</h1>
+        <h1 className="m-0 mt-1 font-display text-headline leading-tight">{title}</h1>
         {filters && <div className="mt-4 flex flex-wrap items-center gap-2">{filters}</div>}
       </div>
       {actions && <div className="flex min-w-0 flex-wrap items-center gap-2">{actions}</div>}
