@@ -56,7 +56,9 @@ describe('ActionBar', () => {
     const onAction = vi.fn();
     const onAnswersChange = vi.fn();
     render(<ActionBar {...baseProps} onAction={onAction} onAnswersChange={onAnswersChange} />);
-    fireEvent.change(screen.getByPlaceholderText(/Review notes/), { target: { value: 'ok' } });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Review notes' }), {
+      target: { value: 'ok' },
+    });
     fireEvent.click(screen.getByRole('button', { name: /Approve/ }));
     expect(onAnswersChange).toHaveBeenCalledWith({ notes: 'ok', cannedSlug: '' });
     expect(onAction).toHaveBeenCalledWith('approve');

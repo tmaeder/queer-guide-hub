@@ -33,36 +33,50 @@ const HIDDEN_KEYS = new Set([
 ]);
 
 function formatFieldKey(key: string): string {
-  return key.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+  const text = key.replace(/_/g, ' ');
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 function FallbackPreview({ item }: { item: TriageItem }) {
-  // Extract visible fields from meta (structured, not JSON dump)
-  const metaFields = item.meta
-    ? Object.entries(item.meta).filter(
-        ([k, v]) => !HIDDEN_KEYS.has(k) && v !== null && v !== undefined && v !== '',
-      )
-    : [];
-
+  const meta = (item.meta ?? {}) as Record<string, unknown>;
+  // A field proposal reads as a before/after pair, the same shape as the evidence panel.
+  if ('proposed_value' in meta) {
+    return (
+      <div className="space-y-2 p-2">
+        {typeof meta.field === 'string' && (
+          <p className="text-xs text-muted-foreground">{formatFieldKey(meta.field)}</p>
+        )}
+        <div className="grid grid-cols-2 gap-2">
+          <div className="min-w-0 rounded-element bg-muted/40 p-2">
+            <p className="text-xs text-muted-foreground">Now</p>
+            <StructuredValue value={meta.current_value ?? null} />
+          </div>
+          <div className="min-w-0 rounded-element bg-muted p-2">
+            <p className="text-xs text-muted-foreground">After</p>
+            <StructuredValue value={meta.proposed_value ?? null} />
+          </div>
+        </div>
+      </div>
+    );
+  }
+  const metaFields = Object.entries(meta).filter(
+    ([k, v]) => !HIDDEN_KEYS.has(k) && v !== null && v !== undefined && v !== '',
+  );
   return (
-    <div className="p-2 space-y-2">
+    <div className="space-y-2 p-2">
       {item.subtitle && <p className="text-xs text-muted-foreground">{item.subtitle}</p>}
-
       {metaFields.length > 0 && (
-        <div className="divide-y bg-muted">
+        <dl className="space-y-1">
           {metaFields.map(([key, value]) => (
-            <div key={key} className="flex gap-2 px-4 py-2 text-xs">
-              <span className="text-muted-foreground shrink-0 w-28 text-2xs uppercase tracking-wider">
-                {formatFieldKey(key)}
-              </span>
-              <span className="min-w-0 break-words">
+            <div key={key} className="flex gap-2 text-xs">
+              <dt className="w-28 shrink-0 text-muted-foreground">{formatFieldKey(key)}</dt>
+              <dd className="min-w-0 break-words">
                 <StructuredValue value={value} />
-              </span>
+              </dd>
             </div>
           ))}
-        </div>
+        </dl>
       )}
-
       {metaFields.length === 0 && !item.subtitle && <AdminEmpty noun="preview data" />}
     </div>
   );
