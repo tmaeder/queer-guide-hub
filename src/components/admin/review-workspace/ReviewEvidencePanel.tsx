@@ -1,7 +1,6 @@
-import { AlertTriangle, ExternalLink, RefreshCw } from '@/components/icons';
+import { ExternalLink } from '@/components/icons';
 import { RecordPreview, type ReviewFlag } from './RecordPreview';
 import { AdminInlineSpinner } from '@/components/admin/primitives/AdminLoading';
-import { Button } from '@/components/ui/button';
 import { StructuredValue } from '@/components/admin/triage/StructuredDataView';
 import { useReviewContext } from '@/hooks/useReviewContext';
 import type { ReviewItem } from '@/hooks/useAdminReview';
@@ -33,6 +32,46 @@ function CheckList({ checks }: { checks: Record<string, unknown> }) {
         <p className="pt-1 text-xs text-muted-foreground">{checks.reason}</p>
       )}
     </dl>
+  );
+}
+
+/** The country check in one sentence, with the pin one tap away. */
+function CountryCheck({
+  checks,
+  latitude,
+  longitude,
+}: {
+  checks: Record<string, unknown>;
+  latitude: unknown;
+  longitude: unknown;
+}) {
+  const lat = Number(latitude);
+  const lng = Number(longitude);
+  const pinned =
+    latitude != null && longitude != null && Number.isFinite(lat) && Number.isFinite(lng);
+  const where = typeof checks.polygon_country === 'string' ? checks.polygon_country : null;
+  const assigned = typeof checks.country_code === 'string' ? checks.country_code : null;
+  return (
+    <div className="space-y-1 text-sm">
+      <p>
+        {checks.country_match === true
+          ? `The pin is in ${assigned ?? 'the assigned country'}.`
+          : where
+            ? `The pin is in ${where}, but the place is filed under ${assigned ?? 'another country'}.`
+            : `The pin is in no country (open sea or a disputed area). Filed under ${assigned ?? 'no country'}.`}
+      </p>
+      {pinned && (
+        <a
+          href={`https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=9/${lat}/${lng}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-8 items-center gap-1 text-xs underline underline-offset-4"
+        >
+          View pin on map ({lat.toFixed(3)}, {lng.toFixed(3)})
+          <ExternalLink size={12} aria-hidden="true" />
+        </a>
+      )}
+    </div>
   );
 }
 
@@ -93,6 +132,20 @@ export function ReviewEvidencePanel({
           A broken link or a past date does not prove closure.
         </p>
       )}
+      {meta.checks && typeof meta.checks === 'object' ? (
+        <section aria-label="Verification checks">
+          <h3 className="mb-1 text-xs font-semibold">Up for review</h3>
+          {'country_match' in (meta.checks as Record<string, unknown>) ? (
+            <CountryCheck
+              checks={meta.checks as Record<string, unknown>}
+              latitude={record?.latitude}
+              longitude={record?.longitude}
+            />
+          ) : (
+            <CheckList checks={meta.checks as Record<string, unknown>} />
+          )}
+        </section>
+      ) : null}
       {record || flags?.length ? (
         <>
           <RecordPreview
@@ -101,27 +154,16 @@ export function ReviewEvidencePanel({
             location={context.data?.location}
             image={image}
             flags={allFlags}
+            hide={
+              meta.checks && typeof meta.checks === 'object' && 'country_match' in meta.checks
+                ? ['latitude', 'longitude']
+                : []
+            }
           />
-          <Button
-            size="sm"
-            variant="ghost"
-            className="-ml-2 min-h-10 text-xs text-muted-foreground"
-            disabled={context.isFetching}
-            onClick={() => void context.refetch()}
-          >
-            <RefreshCw size={12} className="mr-1" />
-            Reload record
-          </Button>
         </>
       ) : (
         change
       )}
-      {meta.checks && typeof meta.checks === 'object' ? (
-        <section aria-label="Verification checks">
-          <h3 className="mb-1 text-xs font-semibold text-muted-foreground">Checks</h3>
-          <CheckList checks={meta.checks as Record<string, unknown>} />
-        </section>
-      ) : null}
       {meta.evidence &&
       typeof meta.evidence === 'object' &&
       Object.keys(meta.evidence).length > 0 ? (
@@ -149,36 +191,33 @@ export function ReviewEvidencePanel({
           </p>
         </section>
       ) : null}
-      <section aria-label="Source evidence">
-        <h3 className="mb-1 text-xs font-semibold text-muted-foreground">Sources</h3>
-        {sources.length ? (
-          <ul className="space-y-2">
-            {sources.map((source) => (
-              <li key={`${source.url}:${source.quote ?? ''}`} className="min-w-0 text-sm">
-                {source.quote && (
-                  <blockquote className="whitespace-pre-wrap leading-relaxed">
-                    “{source.quote}”
-                  </blockquote>
-                )}
-                <a
-                  href={source.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="no-underline inline-flex max-w-full items-center gap-1 break-all text-xs text-muted-foreground underline-offset-4 hover:underline"
-                >
-                  {source.label}
-                  <ExternalLink size={12} className="shrink-0" />
-                </a>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="flex items-center gap-1 text-sm">
-            <AlertTriangle size={14} className="shrink-0" aria-hidden="true" />
-            No source cited
-          </p>
-        )}
-      </section>
+      {sources.length > 0 && (
+        <section aria-label="Source evidence">
+          <h3 className="mb-1 text-xs font-semibold text-muted-foreground">Sources</h3>
+          {sources.length ? (
+            <ul className="space-y-2">
+              {sources.map((source) => (
+                <li key={`${source.url}:${source.quote ?? ''}`} className="min-w-0 text-sm">
+                  {source.quote && (
+                    <blockquote className="whitespace-pre-wrap leading-relaxed">
+                      “{source.quote}”
+                    </blockquote>
+                  )}
+                  <a
+                    href={source.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="no-underline inline-flex max-w-full items-center gap-1 break-all text-xs text-muted-foreground underline-offset-4 hover:underline"
+                  >
+                    {source.label}
+                    <ExternalLink size={12} className="shrink-0" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </section>
+      )}
       {context.isError && (
         <p role="alert" className="text-sm text-destructive">
           Current record could not be loaded.{' '}

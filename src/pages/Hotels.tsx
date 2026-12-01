@@ -1,3 +1,4 @@
+import { HUB_META } from '@/lib/seoMeta';
 import { useEffect, useCallback, useMemo, useState, useRef, lazy, Suspense } from 'react';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { useSearchParams } from 'react-router';
@@ -46,9 +47,7 @@ export default function Hotels() {
   );
 
   useMeta({
-    title: 'LGBTQ+ Hotels & Stays | Queer Guide',
-    description:
-      'Browse queer-friendly hotels, B&Bs, hostels and resorts in cities and queer villages worldwide. Safety notes, vibes, and editor picks.',
+    ...HUB_META['/hotels'],
     canonicalPath: '/hotels',
   });
 
@@ -187,7 +186,10 @@ export default function Hotels() {
 
   return (
     <div className="relative">
-      <PageContainer flush className="grid min-w-0 items-center gap-4 py-4 lg:grid-cols-2 lg:gap-8 lg:py-8">
+      <PageContainer
+        flush
+        className="grid min-w-0 items-center gap-4 py-4 lg:grid-cols-2 lg:gap-8 lg:py-8"
+      >
         <header>
           <h1 className="font-display text-headline leading-tight md:text-display">
             {t('pages.hotels.title', 'Stays.')}
@@ -197,7 +199,9 @@ export default function Hotels() {
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <Button asChild variant="soft">
-              <LocalizedLink to="/travel">{t('pages.hotels.planTrip', 'Plan a trip')}</LocalizedLink>
+              <LocalizedLink to="/travel">
+                {t('pages.hotels.planTrip', 'Plan a trip')}
+              </LocalizedLink>
             </Button>
             <Button variant="ghost" onClick={() => navigate('/submit/hotel')}>
               <Plus size={16} aria-hidden="true" />
@@ -208,7 +212,6 @@ export default function Hotels() {
         {showDiscovery && featuredHotel && <HotelHero hotel={featuredHotel} />}
       </PageContainer>
       <PageContainer flush className="relative space-y-10 pb-8">
-
         <VibeChipsRow active={vibe} onChange={setVibe} />
 
         <section className="space-y-4">
@@ -359,7 +362,6 @@ export default function Hotels() {
         {showDiscovery && picks.length > 0 && (
           <HotelScrollerRow title="Editor's picks" hotels={picks} />
         )}
-
       </PageContainer>
     </div>
   );

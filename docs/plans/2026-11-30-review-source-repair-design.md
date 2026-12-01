@@ -25,3 +25,7 @@ Start with at most 50 qualified blocked category cases. Count native findings an
 ## City source transport recovery
 
 Malformed successful HTTP responses from Wikidata remain invalid evidence. Retry them within the existing three-attempt bound, retain Retry-After, and defer the source job after persistent transport failure. Genuine API contract/shape errors remain permanent failures. Verify the paused city linker with a dry run, then restore only its existing native schedule after successful canaries; preserve identity, coordinate, country, lifecycle and human gates.
+
+## Already covered publisher listings
+
+Reuse the existing covered-venue duplicate resolver for Spartacus listing imports already classified by native machine jobs. Require the exact original automatic-approval audit, matching publisher ID and URL, valid full capture hash, covered listing fields, and identical canonical name, coordinates and country. Treat slug hyphens and spaces as the same listing city spelling. Keep actual human decisions, additional source facts, conflicting targets and active leases blocked. Record the existing source/canonical binding and complete only the repeated staging observation; preserve canonical venues, richer publisher captures, publication state and human-review fields byte-for-byte. Retain the existing bounded schedule and pause controls; register person spot-checks through rule accuracy sampling. Measure actual staging dispositions and case closures separately from new content repairs and global net arrivals.

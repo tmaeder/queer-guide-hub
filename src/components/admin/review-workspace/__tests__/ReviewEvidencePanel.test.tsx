@@ -69,7 +69,7 @@ describe('review evidence', () => {
         }}
       />,
     );
-    expect(screen.getByText('Record · Zürich, Switzerland')).toBeVisible();
+    expect(screen.getByText('Preview · Zürich, Switzerland')).toBeVisible();
     expect(screen.getByText('42 Main Street')).toBeVisible();
     expect(screen.getByText(/We have moved/)).toBeVisible();
     fireEvent.click(screen.getByText(/Existence signals/));
@@ -80,7 +80,7 @@ describe('review evidence', () => {
     state.context = { isError: true };
     render(<ReviewEvidencePanel item={item} />);
     expect(screen.getByRole('alert')).toHaveTextContent('could not be loaded');
-    expect(screen.getByText('No source cited')).toBeVisible();
+    expect(screen.queryByRole('region', { name: 'Source evidence' })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Reload' }));
     expect(state.reload).toHaveBeenCalledOnce();
   });
@@ -110,5 +110,24 @@ describe('review evidence', () => {
     expect(
       reviewCitations({ citations: [{ url: 'https://example.org', quote: 'Source quotation' }] }),
     ).toHaveLength(1);
+  });
+  it('states the country check in one sentence with a link to the pin', () => {
+    state.context = {
+      data: { record: { latitude: 0, longitude: -160 }, location: null, signals: [] },
+    };
+    render(
+      <ReviewEvidencePanel
+        item={{
+          ...item,
+          queue_type: 'geography',
+          meta: { checks: { country_match: false, country_code: 'US', polygon_country: null } },
+        }}
+      />,
+    );
+    expect(screen.getByText(/The pin is in no country/)).toHaveTextContent('Filed under US');
+    expect(screen.getByRole('link', { name: /View pin on map/ })).toHaveAttribute(
+      'href',
+      expect.stringContaining('mlat=0&mlon=-160'),
+    );
   });
 });

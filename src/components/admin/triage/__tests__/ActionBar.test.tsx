@@ -71,12 +71,10 @@ describe('ActionBar', () => {
     expect(onAction).toHaveBeenCalledWith('reject');
   });
 
-  it('shows both outcomes before the reviewer acts', () => {
+  it('names each button by what it does, without an explainer paragraph', () => {
     render(<ActionBar {...baseProps} guidance={guidance} />);
-    expect(screen.getByRole('heading', { name: 'What happens next' })).toBeInTheDocument();
-    expect(screen.getByText(/If you approve:/)).toBeInTheDocument();
-    expect(screen.getByText(/If you don’t:/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Approve & queue' })).toBeInTheDocument();
+    expect(screen.queryByText(/If you approve:/)).not.toBeInTheDocument();
   });
 
   it('shows why approval is blocked when edits are unsaved', () => {

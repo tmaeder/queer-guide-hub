@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/useAuth';
 import { untypedFrom } from '@/integrations/supabase/untyped';
 import type { ReviewItem } from './useAdminReview';
@@ -23,6 +23,8 @@ export interface ReviewContext {
   location: string | null;
   signals: Record<string, unknown>[];
   candidate?: Record<string, unknown> | null;
+  /** personality_claim_sources rows, for person publication only. */
+  claims?: Record<string, unknown>[];
 }
 export function useReviewContext(
   item: ReviewItem,
@@ -91,8 +93,56 @@ export function useReviewContext(
         if (result.error) throw new Error(result.error.message);
         candidate = result.data as Record<string, unknown> | null;
       }
-      return { record, location: names.filter(Boolean).join(', ') || null, signals, candidate };
+      let claims: Record<string, unknown>[] | undefined;
+      if (item.queue_type === 'personality-publication') {
+        const result = await untypedFrom('personality_claim_sources')
+          .select(
+            'field_name,verification_status,verified_value,verified_source_url,verified_language,reviewed_by',
+          )
+          .eq('personality_id', item.entity_id!)
+          .abortSignal(signal);
+        if (result.error) throw new Error(result.error.message);
+        claims = (result.data ?? []) as Record<string, unknown>[];
+      }
+      return {
+        record,
+        location: names.filter(Boolean).join(', ') || null,
+        signals,
+        candidate,
+        claims,
+      };
     },
     staleTime: 0,
+  });
+}
+
+/** Fields a reviewer may fill in inline, per table. Anything else goes through the editor. */
+const INLINE_FIELDS: Record<string, readonly string[]> = {
+  personalities: ['description', 'lgbti_details', 'lgbti_connection'],
+};
+
+/** Save a few fields of the record under review, then reload its review context. */
+export function useSaveReviewFields(
+  table: string | null | undefined,
+  id: string | null | undefined,
+) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (values: Record<string, unknown>) => {
+      const allowed = INLINE_FIELDS[table ?? ''] ?? [];
+      const patch = Object.fromEntries(
+        Object.entries(values).filter(([key]) => allowed.includes(key)),
+      );
+      if (!table || !id || !Object.keys(patch).length) throw new Error('Nothing to save.');
+      const { data, error } = await untypedFrom(table)
+        .update(patch as Record<string, never>)
+        .eq('id', id)
+        .select('id');
+      if (error) throw new Error(error.message);
+      // RLS filters an UPDATE silently: a role without write access matches 0 rows and gets no
+      // error, which would read as saved while the record is unchanged.
+      if (!data?.length) throw new Error("You can't edit this record.");
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['review-context'] }),
   });
 }

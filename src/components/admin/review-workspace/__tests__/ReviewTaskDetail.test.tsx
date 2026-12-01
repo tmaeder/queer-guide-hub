@@ -2,8 +2,11 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { ReviewTaskDetail } from '../ReviewTaskDetail';
 import type { ReviewItem } from '@/hooks/useAdminReview';
-const mocks = vi.hoisted(() => ({ context: vi.fn(), openEditor: vi.fn() }));
-vi.mock('@/hooks/useReviewContext', () => ({ useReviewContext: mocks.context }));
+const mocks = vi.hoisted(() => ({ context: vi.fn(), openEditor: vi.fn(), save: vi.fn() }));
+vi.mock('@/hooks/useReviewContext', () => ({
+  useReviewContext: mocks.context,
+  useSaveReviewFields: () => ({ mutate: mocks.save, isPending: false, error: null }),
+}));
 beforeEach(() => {
   mocks.context.mockReturnValue({ data: undefined, isError: false, isFetching: false });
   mocks.openEditor.mockClear();
@@ -67,33 +70,101 @@ describe('inline decisions', () => {
       entity_table: 'personalities',
       entity_id: 'person',
     });
-    expect(screen.getByText('Summary: 120–240 characters.')).toBeVisible();
-    expect(screen.getByText('Community explanation: at least 80 characters.')).toBeVisible();
+    // Missing fields are filled in right here, not in another page.
+    const summary = screen.getByRole('textbox', { name: /Summary/ });
+    expect(screen.getByRole('textbox', { name: /Community explanation/ })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Ally' })).toBeVisible();
     expect(screen.getByRole('button', { name: 'Publish personality' })).toBeDisabled();
     fireEvent.click(screen.getByRole('button', { name: 'Publish personality' }));
     expect(decide).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: 'Fill in missing fields' }));
-    expect(mocks.openEditor).toHaveBeenCalledWith('personalities', 'person');
+    fireEvent.change(summary, { target: { value: 'x'.repeat(130) } });
+    fireEvent.click(screen.getByRole('button', { name: 'Ally' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(mocks.save).toHaveBeenCalledWith(
+      expect.objectContaining({ description: 'x'.repeat(130), lgbti_connection: 'ally' }),
+    );
+  });
+  const machineClaim = (field_name: string, verified_value: string) => ({
+    field_name,
+    verified_value,
+    verification_status: 'pending',
+    verified_source_url: 'https://en.wikipedia.org/wiki/Example',
+    verified_language: 'en',
+    reviewed_by: 'machine:personality-source-verify',
   });
   it.each([120, 240])(
     'allows human publication review after valid %i-character summary loads',
     (length) => {
+      const record = {
+        description: '😀'.repeat(length),
+        lgbti_details: 'x'.repeat(80),
+        lgbti_connection: 'ally',
+      };
       mocks.context.mockReturnValue({
         data: {
-          record: {
-            description: '😀'.repeat(length),
-            lgbti_details: 'x'.repeat(80),
-            lgbti_connection: 'ally',
-          },
+          record,
+          claims: Object.entries(record).map(([field, value]) => machineClaim(field, value)),
         },
         isFetching: false,
       });
       const decide = renderTask('personality-publication');
-      expect(screen.getByText('Nothing missing.')).toBeVisible();
+      expect(screen.queryByRole('region', { name: 'Missing' })).not.toBeInTheDocument();
+      expect(screen.getByRole('region', { name: 'Preview' })).toBeVisible();
       fireEvent.click(screen.getByRole('button', { name: 'Publish personality' }));
       expect(decide).toHaveBeenCalledWith(expect.objectContaining({ action: 'approve' }));
     },
   );
+  it('shows the grounded quote and link per field, and withholds publish while a field has no source', () => {
+    const record = {
+      description: 'x'.repeat(130),
+      lgbti_details: 'y'.repeat(90),
+      lgbti_connection: 'activist',
+      enrichment_status: {
+        personality_source_verify: {
+          fields: {
+            lgbti_details: { value: 'y'.repeat(90), quotes: ['is a gay rights activist'] },
+          },
+        },
+      },
+    };
+    mocks.context.mockReturnValue({
+      data: {
+        record,
+        claims: [
+          machineClaim('description', record.description),
+          machineClaim('lgbti_details', record.lgbti_details),
+        ],
+      },
+      isFetching: false,
+    });
+    renderTask('personality-publication');
+    expect(screen.getByText(/is a gay rights activist/)).toBeVisible();
+    expect(
+      screen.getAllByRole('link', { name: 'https://en.wikipedia.org/wiki/Example' }),
+    ).toHaveLength(2);
+    expect(screen.getByText('No source')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Publish personality' })).toBeDisabled();
+  });
+  it('does not count a machine claim for a value the admin has since changed', () => {
+    const record = {
+      description: 'x'.repeat(130),
+      lgbti_details: 'y'.repeat(90),
+      lgbti_connection: 'ally',
+    };
+    mocks.context.mockReturnValue({
+      data: {
+        record,
+        claims: [
+          machineClaim('description', 'an older summary'),
+          machineClaim('lgbti_details', record.lgbti_details),
+          machineClaim('lgbti_connection', 'ally'),
+        ],
+      },
+      isFetching: false,
+    });
+    renderTask('personality-publication');
+    expect(screen.getByRole('button', { name: 'Publish personality' })).toBeDisabled();
+  });
   it.each([
     { description: 'x'.repeat(119), lgbti_details: 'x'.repeat(80), lgbti_connection: 'ally' },
     { description: 'x'.repeat(241), lgbti_details: 'x'.repeat(80), lgbti_connection: 'ally' },
@@ -160,13 +231,8 @@ describe('inline decisions', () => {
       expect.objectContaining({ action: 'reject', confirm: false }),
     );
   });
-  it('requires evidence before sensitive ownership claims publish', () => {
+  it('publishes sensitive ownership claims with confirmation and no typed note', () => {
     const decide = renderTask('brand-ownership', { meta: { suggested_tags: ['queer_owned'] } });
-    fireEvent.click(screen.getByRole('button', { name: 'Verify & publish' }));
-    expect(decide).not.toHaveBeenCalled();
-    fireEvent.change(screen.getByRole('textbox', { name: 'Note' }), {
-      target: { value: 'Verified public ownership source' },
-    });
     fireEvent.click(screen.getByRole('button', { name: 'Verify & publish' }));
     expect(decide).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -187,14 +253,14 @@ describe('inline decisions', () => {
       expect.objectContaining({ payload: expect.objectContaining({ organization_id: null }) }),
     );
   });
-  it('requires a review note before accepting an event quality exception', () => {
+  it('accepts an event quality exception without a typed note', () => {
     const decide = renderTask('event-quality', { meta: { severity: 'high' } });
     fireEvent.click(screen.getByRole('button', { name: 'Accept exception' }));
-    expect(decide).not.toHaveBeenCalled();
-    fireEvent.change(screen.getByRole('textbox', { name: 'Note' }), {
-      target: { value: 'Documented exception' },
-    });
-    fireEvent.click(screen.getByRole('button', { name: 'Accept exception' }));
     expect(decide).toHaveBeenCalled();
+  });
+  it('still needs a note to waive a business quality finding (server requires it)', () => {
+    const decide = renderTask('business-quality');
+    fireEvent.click(screen.getByRole('button', { name: 'Waive finding' }));
+    expect(decide).not.toHaveBeenCalled();
   });
 });

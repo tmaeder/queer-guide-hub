@@ -211,8 +211,7 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip }: Prop
     data?.candidates ?? outcome.candidates ?? asObject(members[0]?.meta?.details).candidates,
   );
   const artwork = [...new Set(members.flatMap(flaggedArtwork))];
-  const canSave =
-    !!data && !busy && !query.isFetching && confirmed && !!notes.trim() && selected.length > 0;
+  const canSave = !!data && !busy && !query.isFetching && confirmed && selected.length > 0;
   const actionItem =
     liveItem ??
     (data
@@ -229,7 +228,10 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip }: Prop
             ? 'Research the business relationship'
             : 'Review the reported issue';
   return (
-    <section className="flex h-full min-h-0 flex-col bg-background" aria-label={title}>
+    <section
+      className="flex min-h-full flex-col bg-background md:h-full md:min-h-0"
+      aria-label={title}
+    >
       <header className="flex shrink-0 items-center justify-between gap-2 border-b border-border px-4 py-1 md:px-6">
         <div className="flex min-w-0 items-center gap-2">
           <p className="truncate text-xs font-medium text-muted-foreground">{title}</p>
@@ -244,7 +246,7 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip }: Prop
           <RefreshCw size={16} />
         </Button>
       </header>
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-2 text-sm md:px-6">
+      <div className="flex-1 px-4 py-2 text-sm md:min-h-0 md:overflow-y-auto md:px-6">
         {query.isLoading ? (
           <p role="status">Loading current evidence and affected records…</p>
         ) : query.isError ? (
@@ -574,13 +576,13 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip }: Prop
               <div className="space-y-2">
                 <div>
                   <label htmlFor="case-evidence-note" className="text-sm font-medium">
-                    Evidence and decision note
+                    Note (optional)
                   </label>
                   <Textarea
                     id="case-evidence-note"
                     value={notes}
                     onChange={(event) => setNotes(event.target.value)}
-                    placeholder="Explain which source supports this decision and any exceptions."
+                    placeholder="Anything worth recording (optional)"
                     className="mt-2"
                   />
                 </div>
@@ -616,7 +618,7 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip }: Prop
       </div>
       {/* Same order as ActionBar: Skip first, the primary action last on the
         thumb side, full width on a phone. */}
-      <footer className="flex shrink-0 items-center gap-2 border-t border-border bg-background px-4 py-2 md:px-6">
+      <footer className="sticky bottom-0 z-10 md:static flex shrink-0 items-center gap-2 border-t border-border bg-background px-4 py-2 md:px-6">
         <Button variant="ghost" onClick={onSkip} disabled={busy} className="min-h-10 shrink-0">
           <SkipForward size={16} className="mr-2" />
           Skip

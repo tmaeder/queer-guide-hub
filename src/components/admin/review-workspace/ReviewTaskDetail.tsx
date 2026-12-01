@@ -1,11 +1,9 @@
-import { JevReviewStatus } from './JevReviewStatus';
 import { useState } from 'react';
-import { Check, ExternalLink, Pencil, SkipForward } from '@/components/icons';
+import { Check, ExternalLink, SkipForward } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { useAdminShell } from '@/components/admin/shell/AdminShell';
 import { StructuredValue } from '@/components/admin/triage/StructuredDataView';
 import { GovernanceSelectField } from '@/components/admin/triage/GovernanceFieldControls';
 import { GOVERNANCE_SELECT_OPTIONS } from '@/components/admin/triage/governanceFieldControlUtils';
@@ -24,6 +22,8 @@ import { VenueMatchPanel, type VenueMatchSelection } from './VenueMatchPanel';
 import { isVenueMatchReview, reviewContract } from './reviewContracts';
 import type { ReviewFlag } from './RecordPreview';
 import { ReviewEvidencePanel } from './ReviewEvidencePanel';
+import { PublicationReview } from './PublicationReview';
+import { publicationEvidence, type ClaimRow } from './publicationEvidence';
 import { useReviewContext } from '@/hooks/useReviewContext';
 
 function Lookup({
@@ -93,11 +93,8 @@ interface Props {
   onSkip: () => void;
   onBack: () => void;
 }
-/** The first sentence of a consequence: enough to say what the button does. */
-const firstSentence = (text: string) => text.split(/(?<=\.)\s/)[0] ?? text;
 
 export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Props) {
-  const { openEditor } = useAdminShell();
   const contract = reviewContract(item);
   const meta = item.meta ?? {};
   const venueMatch = isVenueMatchReview(item);
@@ -146,7 +143,18 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
         ]
       : []),
   ];
-  const publicationMissing = publicationFlags.map((flag) => flag.reason);
+  const publicationClaims = (publicationContext.data?.claims ?? []) as unknown as ClaimRow[];
+  const publicationUnsourced = publicationRecord
+    ? publicationEvidence(publicationRecord, publicationClaims).filter(
+        (e) => e.status === 'missing',
+      )
+    : [];
+  const publicationMissing = [
+    ...publicationFlags.map((flag) => flag.reason),
+    ...(publicationFlags.length
+      ? []
+      : publicationUnsourced.map((e) => `No source for ${e.field}.`)),
+  ];
   // With nothing missing, the claim itself is what a person must check.
   const reviewFlags: ReviewFlag[] | undefined = !personalityPublication
     ? undefined
@@ -176,11 +184,6 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
     Boolean(item.risk_flags?.requires_confirm) ||
     (workflow === 'brand-ownership' &&
       tags.some((t) => (SENSITIVE_TAGS as readonly string[]).includes(t)));
-  const needsEvidence =
-    workflow === 'brand-ownership' && tags.length > 0 && !String(meta.evidence ?? '').trim();
-  const editable = Boolean(
-    item.entity_table && item.entity_id && item.entity_table !== 'cms_content',
-  );
   const evidenceEntries = Object.entries(meta)
     .filter(([key]) => workflow !== 'editorial' || !['draft_long', 'draft_hook'].includes(key))
     .filter(
@@ -212,13 +215,10 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
     if (busy) return;
     if (action === 'approve' && publicationBlocked) return;
     let problem = '';
-    if (
-      (contract.noteRequired ||
-        (action === 'reject' && contract.rejectNeedsNote) ||
-        (action === 'approve' && needsEvidence)) &&
-      !notes.trim()
-    )
-      problem = 'Add an evidence or review note before saving this decision.';
+    // Notes are optional. Only a business-quality waiver needs one: the server
+    // (resolve_business_brand_quality_findings) refuses a waiver without a note.
+    if (action === 'reject' && workflow === 'business-quality' && !notes.trim())
+      problem = 'Add a note explaining why this issue is accepted.';
     if (
       action === 'approve' &&
       workflow === 'org-link-review' &&
@@ -268,11 +268,11 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
   }
   return (
     <section
-      className="flex h-full min-h-0 flex-col bg-background"
+      className="flex min-h-full flex-col bg-background md:h-full md:min-h-0"
       aria-label={`Review ${item.title}`}
     >
       {/* Title, source, overdue, Edit and the mobile back button live in ReviewDecisionHeader. */}
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-2 text-sm md:px-6">
+      <div className="flex-1 px-4 py-2 text-sm md:min-h-0 md:overflow-y-auto md:px-6">
         {venueMatch && (
           <VenueMatchPanel
             item={item}
@@ -281,53 +281,74 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
             onSelect={setVenueSelection}
           />
         )}
-        {!!(item.meta.review_case as { id?: string } | undefined)?.id && (
-          <JevReviewStatus caseId={(item.meta.review_case as { id: string }).id} />
+        {workflow === 'brand-ownership' && (
+          <fieldset className="mb-4">
+            <legend className="mb-1 text-xs font-semibold">
+              Up for review: which claims are true?
+            </legend>
+            <div className="flex flex-wrap gap-2">
+              {OWNERSHIP_VOCAB.map((tag) => {
+                const on = tags.includes(tag);
+                const label = tagLabel(tag);
+                return (
+                  <button
+                    key={tag}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() =>
+                      setTags((old) => (on ? old.filter((t) => t !== tag) : [...old, tag]))
+                    }
+                    className={
+                      on
+                        ? 'inline-flex min-h-10 items-center gap-1 rounded-badge border border-foreground bg-foreground px-2 text-xs text-background'
+                        : 'inline-flex min-h-10 items-center gap-1 rounded-badge border border-input px-2 text-xs'
+                    }
+                  >
+                    {on && <Check size={12} />}
+                    {label
+                      .split(' ')
+                      .map((word, index) =>
+                        word.toLowerCase() === 'bipoc'
+                          ? 'BIPOC'
+                          : index === 0 || /^[A-Z]{2,}$/.test(word)
+                            ? word
+                            : word.toLowerCase(),
+                      )
+                      .join(' ')}
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
         )}
-        <ReviewEvidencePanel
-          item={item}
-          flags={reviewFlags}
-          candidateOrganizationId={
-            workflow === 'org-link-review'
-              ? adoptionChoice === 'existing'
-                ? orgId
-                : null
-              : undefined
-          }
-        />
-        {personalityPublication && (
-          <section aria-label="Publication requirements" className="mt-4 space-y-2">
-            <h3 className="sr-only">Publication requirements</h3>
-            {publicationContext.isError ||
-            (!publicationContext.isFetching && !publicationRecord) ? (
-              <p role="alert" className="text-sm">
-                Couldn't check the profile. Reload the current record.
-              </p>
-            ) : !publicationRecord ? (
-              <p role="status" className="text-sm">
-                Checking current profile…
-              </p>
-            ) : publicationMissing.length > 0 ? (
-              <p className="text-sm">
-                {publicationMissing.length} field{publicationMissing.length > 1 ? 's' : ''} to fix,
-                marked Review above.
-              </p>
-            ) : (
-              <p className="text-sm">Nothing missing.</p>
-            )}
-            {editable && (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="-ml-2 min-h-10"
-                disabled={busy}
-                onClick={() => openEditor('personalities', item.entity_id)}
-              >
-                <Pencil size={14} className="mr-1" />
-                Fill in missing fields
-              </Button>
-            )}
-          </section>
+        {personalityPublication ? (
+          publicationRecord ? (
+            <PublicationReview
+              key={String(publicationRecord.updated_at ?? '')}
+              record={publicationRecord}
+              claims={publicationClaims}
+              title={item.title}
+              entityId={item.entity_id ?? ''}
+            />
+          ) : (
+            <p role={publicationContext.isError ? 'alert' : 'status'} className="text-sm">
+              {publicationContext.isError || !publicationContext.isFetching
+                ? "Couldn't load the profile. Reload to try again."
+                : 'Loading the profile…'}
+            </p>
+          )
+        ) : (
+          <ReviewEvidencePanel
+            item={item}
+            flags={reviewFlags}
+            candidateOrganizationId={
+              workflow === 'org-link-review'
+                ? adoptionChoice === 'existing'
+                  ? orgId
+                  : null
+                : undefined
+            }
+          />
         )}
         <div className="mt-4 flex flex-col gap-4">
           <details className="order-last">
@@ -394,46 +415,6 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
                 ...(GOVERNANCE_SELECT_OPTIONS['venue-category'] ?? []),
               ]}
             />
-          )}
-          {workflow === 'brand-ownership' && (
-            <fieldset>
-              <legend className="mb-1 text-xs font-semibold text-muted-foreground">
-                Claims to publish
-              </legend>
-              <div className="flex flex-wrap gap-2">
-                {OWNERSHIP_VOCAB.map((tag) => {
-                  const on = tags.includes(tag);
-                  const label = tagLabel(tag);
-                  return (
-                    <button
-                      key={tag}
-                      type="button"
-                      aria-pressed={on}
-                      onClick={() =>
-                        setTags((old) => (on ? old.filter((t) => t !== tag) : [...old, tag]))
-                      }
-                      className={
-                        on
-                          ? 'inline-flex min-h-10 items-center gap-1 rounded-badge border border-foreground bg-foreground px-2 text-xs text-background'
-                          : 'inline-flex min-h-10 items-center gap-1 rounded-badge border border-input px-2 text-xs'
-                      }
-                    >
-                      {on && <Check size={12} />}
-                      {label
-                        .split(' ')
-                        .map((word, index) =>
-                          word.toLowerCase() === 'bipoc'
-                            ? 'BIPOC'
-                            : index === 0 || /^[A-Z]{2,}$/.test(word)
-                              ? word
-                              : word.toLowerCase(),
-                        )
-                        .join(' ')}
-                    </button>
-                  );
-                })}
-              </div>
-            </fieldset>
           )}
           {workflow === 'tag-restoration' && (
             <GovernanceSelectField
@@ -527,25 +508,13 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
             )}
         </div>
       </div>
-      <footer className="shrink-0 border-t border-border bg-background px-4 py-2 md:px-6">
+      <footer className="sticky bottom-0 z-10 md:static shrink-0 border-t border-border bg-background px-4 py-2 md:px-6">
         {(error || validation) && (
           <p role="alert" className="mb-2 text-sm leading-relaxed text-destructive">
             {error || validation}
           </p>
         )}
-        <div className="mb-2 flex items-start gap-2">
-          <dl className="min-w-0 flex-1 space-y-0.5 text-xs text-muted-foreground">
-            <div className="line-clamp-2">
-              <dt className="inline font-semibold text-foreground">{contract.approve}: </dt>
-              <dd className="inline">{firstSentence(contract.consequence)}</dd>
-            </div>
-            {!contract.rejectDisabled && contract.rejectConsequence && (
-              <div className="line-clamp-2">
-                <dt className="inline font-semibold text-foreground">{contract.reject}: </dt>
-                <dd className="inline">{firstSentence(contract.rejectConsequence)}</dd>
-              </div>
-            )}
-          </dl>
+        <div className="mb-2 flex justify-end">
           <Button
             variant="ghost"
             size="sm"
@@ -564,7 +533,7 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
           id="review-note"
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
-          placeholder="Note: which source did you check?"
+          placeholder="Note (optional)"
           className="mb-2 h-10 min-h-10 resize-none py-2 text-sm focus:h-20"
         />
         <div className={contract.rejectDisabled ? 'grid gap-2' : 'grid grid-cols-2 gap-2'}>

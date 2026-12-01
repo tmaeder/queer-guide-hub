@@ -1,3 +1,5 @@
+import { useTagPreviews } from '@/hooks/useTagPreviews';
+import { slugify } from '@/lib/slugify';
 /**
  * Building blocks for the single news article page (`/news/:slug`).
  *
@@ -424,6 +426,8 @@ export function StoryClusterPanel({
 
 export function TagsCard({ tags }: { tags: string[] }) {
   const { t } = useTranslation();
+  const { data: previews = [] } = useTagPreviews(tags.flatMap((tag) => [tag, slugify(tag)]));
+  const bySlug = new Map(previews.map((preview) => [preview.slug, preview]));
   if (tags.length === 0) return null;
   return (
     <Card>
@@ -432,17 +436,25 @@ export function TagsCard({ tags }: { tags: string[] }) {
       </CardHeader>
       <CardContent>
         <div className="flex flex-wrap gap-2">
-          {tags.map((tag) => (
-            <LocalizedLink
-              key={tag}
-              to={`/tags/${encodeURIComponent(tag)}`}
-              className="no-underline"
-            >
-              <Badge variant="outline" className="cursor-pointer px-2.5 py-0.5 text-xs">
-                {formatNewsTag(tag)}
+          {tags.map((tag) => {
+            const preview = bySlug.get(tag.trim().toLowerCase()) ?? bySlug.get(slugify(tag));
+            const label = (
+              <Badge variant="outline" className="px-2.5 py-0.5 text-xs">
+                {preview?.name ?? formatNewsTag(tag)}
               </Badge>
-            </LocalizedLink>
-          ))}
+            );
+            return preview ? (
+              <LocalizedLink
+                key={tag}
+                to={`/tags/${encodeURIComponent(preview.slug)}`}
+                className="no-underline"
+              >
+                {label}
+              </LocalizedLink>
+            ) : (
+              <span key={tag}>{label}</span>
+            );
+          })}
         </div>
       </CardContent>
     </Card>

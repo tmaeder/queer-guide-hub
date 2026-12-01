@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { Textarea } from '@/components/ui/textarea';
 import { Check, X, SkipForward } from '@/components/icons';
 import { CannedResponsePicker } from './CannedResponsePicker';
@@ -19,6 +20,7 @@ interface ActionBarProps {
    */
   disabledActions?: ReadonlyArray<TriageAction>;
   guidance?: TriageDecisionGuidance;
+  className?: string;
 }
 
 export function ActionBar({
@@ -29,6 +31,7 @@ export function ActionBar({
   isLoading,
   disabledActions = [],
   guidance,
+  className,
 }: ActionBarProps) {
   const blocked = (a: TriageAction) => disabledActions.includes(a);
 
@@ -41,23 +44,15 @@ export function ActionBar({
   }
 
   return (
-    <div className="flex shrink-0 flex-col gap-2 border-t border-border bg-background px-4 py-2">
+    <div
+      className={cn(
+        'flex shrink-0 flex-col gap-2 border-t border-border bg-background px-4 py-2',
+        className,
+      )}
+    >
       <div className="flex items-start gap-2">
         {guidance ? (
-          <section aria-labelledby="decision-outcome-heading" className="min-w-0 flex-1">
-            <h3 id="decision-outcome-heading" className="sr-only">
-              What happens next
-            </h3>
-            <dl className="space-y-0.5 text-xs text-muted-foreground">
-              <div className="line-clamp-2">
-                <dt className="inline font-semibold text-foreground">If you approve: </dt>
-                <dd className="inline">{guidance.approve.split(/(?<=\.)\s/)[0]}</dd>
-              </div>
-              <div className="line-clamp-2">
-                <dt className="inline font-semibold text-foreground">If you don’t: </dt>
-                <dd className="inline">{guidance.reject.split(/(?<=\.)\s/)[0]}</dd>
-              </div>
-            </dl>
+          <section className="min-w-0 flex-1">
             {guidance.unsavedWarning && (
               <p role="alert" className="mt-1 text-xs font-medium text-destructive">
                 {guidance.unsavedWarning}

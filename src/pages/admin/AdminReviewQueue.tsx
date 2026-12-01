@@ -269,6 +269,12 @@ function StandardReviewQueue() {
       },
     );
   }, [lastActed, mutation]);
+  const openKey = selected ? reviewKey(selected) : null;
+  useEffect(() => {
+    // On phones the page itself scrolls (this column is not a scroll container, or the decision
+    // bar's sticky bottom would bind to a box that never scrolls and ride below the fold).
+    detailRef.current?.scrollIntoView?.({ block: 'start' });
+  }, [openKey]);
   // Every shortcut clicks the detail body's own button, so it passes the same gates as a click.
   const press = useCallback((action: 'approve' | 'reject' | 'edit') => {
     detailRef.current
@@ -427,7 +433,7 @@ function StandardReviewQueue() {
                 });
               }}
             >
-              <option value="all">All review types</option>
+              <option value="all">All types</option>
               <option value="knowledge-editorial">Knowledge drafts</option>
               <option value="family:tags">Tags & glossary</option>
               <option value="family:merge">Duplicates & merges</option>
@@ -567,6 +573,10 @@ function StandardReviewQueue() {
                   </nav>
                 </section>
               )}
+              {/* Phones: this column is the one scroller, so the decision header and
+                cohort bar scroll away with the evidence and only the action
+                footer (sticky in each panel) stays pinned. md+ keeps the
+                fixed header + scrolling body. */}
               {(!mobile || selected) && (
                 <div ref={detailRef} className="flex min-h-0 min-w-0 flex-1 flex-col">
                   {selected ? (
@@ -601,7 +611,7 @@ function StandardReviewQueue() {
                           </Button>
                         </div>
                       )}
-                      <div className="min-h-0 flex-1">
+                      <div className="flex-1 md:min-h-0">
                         {selected.queue_type === 'review-case' ? (
                           <ReviewCaseDetail
                             key={reviewKey(selected)}
@@ -623,7 +633,7 @@ function StandardReviewQueue() {
                             onBack={() => choose()}
                           />
                         ) : (
-                          <div className="flex h-full min-h-0 flex-col">
+                          <div className="flex min-h-full flex-col md:h-full md:min-h-0">
                             {error && (
                               <p
                                 role="alert"
@@ -632,7 +642,7 @@ function StandardReviewQueue() {
                                 {error}
                               </p>
                             )}
-                            <div className="min-h-0 flex-1">
+                            <div className="flex flex-1 flex-col md:min-h-0">
                               <TriageDetailPanel
                                 key={reviewKey(selected)}
                                 item={selected}
