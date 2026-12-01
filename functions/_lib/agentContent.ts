@@ -33,7 +33,7 @@ The API serves introductory text and links, not an export of all live venue or e
 
 Errors use application/json with an error object containing code, message and hint, plus a docs URL. Unknown resources return 404, unsupported methods return 405, and invalid parameters return 400. Retry transient 5xx errors with exponential backoff. Honour HTTP 429 and Retry-After when supplied by the platform. No fixed per-client introductory REST quota is promised; cache public reads and avoid bulk polling.
 
-The public search service uses an existing per-IP, per-path fixed-minute quota: 60 requests for search, recommendations and similar results, and 120 for autocomplete. Its RateLimit-Policy and RateLimit response fields follow the current IETF rate-limit draft; numeric RateLimit-Limit, RateLimit-Remaining and RateLimit-Reset compatibility fields are also provided. Reset values are seconds until the window ends. Counters are approximate under concurrent requests; advertised availability is not a reservation. A 429 includes Retry-After, which takes precedence. These headers are exposed through CORS. Health checks and preflight do not consume the quota or advertise a remaining count.
+The public search service uses an existing per-IP, per-path fixed-minute quota: 60 requests for search, recommendations and similar results, and 120 for autocomplete. Its RateLimit-Policy and RateLimit response fields follow the current IETF rate-limit draft; numeric RateLimit-Limit, RateLimit-Remaining and RateLimit-Reset compatibility fields are also provided. RateLimit uses a for available quota and w for seconds remaining, as defined in draft-ietf-httpapi-ratelimit-headers-12 (not yet an RFC). Reset values are seconds until the window ends. Counters are approximate under concurrent requests; advertised availability is not a reservation. A 429 includes Retry-After, which takes precedence. These headers are exposed through CORS. Health checks and preflight do not consume the quota or advertise a remaining count.
 
 ## Versioning and deprecation policy
 
@@ -45,7 +45,7 @@ Public REST and public MCP reads are free: no credit card, account, API key or t
 
 ## Official CLI
 
-Download the dependency-free Node.js 22+ CLI from [queer-guide.mjs](https://queer.guide/cli.mjs). It supports public catalog reads and live search; it does not sign in or write member data. Source and tests live in the official Queer Guide repository. A package-registry release is not required to use this standalone CLI.
+Download the dependency-free Node.js 22+ CLI from [queer-guide.mjs](https://queer.guide/cli.mjs). It supports public catalog reads and live search; it does not sign in or write member data. Source and tests live in the official Queer Guide repository. See the [Queer Guide CLI page](https://queer.guide/cli) for commands, source and package release status.
 
 \`\`\`sh
 curl -fsS https://queer.guide/cli.mjs -o queer-guide.mjs
@@ -64,6 +64,12 @@ The homepage and these docs support Accept: text/markdown and Accept: text/html 
 - [About](https://queer.guide/about)
 - [Contact](https://queer.guide/contact)
 - [Privacy](https://queer.guide/privacy)
+
+## Official developer resources
+
+- [Queer Guide MCP server](https://queer.guide/mcp)
+- [Queer Guide CLI](https://queer.guide/cli)
+- [Official GitHub repository](https://github.com/tmaeder/queer-guide-hub)
 
 ## Model Context Protocol
 
@@ -99,6 +105,62 @@ export const PUBLIC_DOCUMENTS: Record<
     title: 'Queer Guide public API and agent documentation',
     description: 'Public REST API, OpenAPI, Markdown and MCP instructions for Queer Guide.',
     markdown: DOCS_MARKDOWN,
+  },
+  '/mcp': {
+    title: 'Queer Guide MCP server — Model Context Protocol',
+    description:
+      'Connect agents to the official Queer Guide MCP server for public LGBTQ+ search, entity details and travel knowledge.',
+    markdown: `# Queer Guide MCP server
+
+Connect your agent to the official Queer Guide Model Context Protocol (MCP) server for live LGBTQ+ venue, event, city, people and news search, entity details and travel knowledge. Public reads are free and require no sign-in or API key.
+
+## Connect with Streamable HTTP
+
+Use https://mcp.queer.guide/mcp as the server URL in an MCP client that supports Streamable HTTP. Initialize the connection, then request tools/list to discover the current tools and their input schemas. Use tools/call according to those schemas. Cite canonical Queer Guide URLs in answers and check dates before relying on travel information.
+
+## Member access
+
+The separate https://mcp.queer.guide/authed endpoint uses its existing OAuth sign-in flow and the member scope. It enables signed-in member actions subject to account permissions. Use the anonymous endpoint for public reads; never send member credentials to the public REST API or CLI.
+
+## Documentation and source
+
+- [Queer Guide API documentation](https://queer.guide/docs)
+- [Queer Guide CLI](https://queer.guide/cli)
+- [Official GitHub repository](https://github.com/tmaeder/queer-guide-hub)
+- [Agent instructions](https://queer.guide/llms.txt)
+`,
+  },
+  '/cli': {
+    title: 'Queer Guide CLI — official command-line tool',
+    description:
+      'Download the official Queer Guide CLI for anonymous public page reads and live LGBTQ+ search. Node.js 22+, no dependencies.',
+    markdown: `# Queer Guide CLI
+
+The official Queer Guide command-line tool lets agents and developers list public guide pages, read their text and search live LGBTQ+ content. It runs on Node.js 22 or newer without dependencies, accounts or API keys. It does not sign in or write member data.
+
+## Install and run
+
+Download [queer-guide.mjs](https://queer.guide/cli.mjs), then run it with Node.js. A public npm release is pending; the standalone download works now.
+
+\`\`\`sh
+curl -fsS https://queer.guide/cli.mjs -o queer-guide.mjs
+node queer-guide.mjs --help
+node queer-guide.mjs pages --prefix travel --json
+node queer-guide.mjs page home --json
+node queer-guide.mjs search "Zurich" --json
+\`\`\`
+
+## Scripting conventions
+
+Use --json for machine-readable output. Successful commands exit with status 0; errors exit with status 1 and write to stderr. HTTP 429 errors include Retry-After when available. Cache public reads and back off before retrying. Search queries are limited to 200 characters. Public page reads provide introductory text and links rather than a full database export.
+
+## Documentation and source
+
+- [Queer Guide API documentation](https://queer.guide/docs)
+- [Queer Guide MCP server](https://queer.guide/mcp)
+- [Official CLI source and package](https://github.com/tmaeder/queer-guide-hub/tree/main/tools/cli)
+- [Official GitHub repository](https://github.com/tmaeder/queer-guide-hub)
+`,
   },
   '/pricing': {
     title: 'Queer Guide pricing and free public access',
