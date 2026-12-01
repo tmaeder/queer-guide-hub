@@ -202,7 +202,7 @@ export function TriageDetailPanel({
     (requiresConfirm && !safetyConfirmed);
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex min-h-full flex-1 flex-col md:h-full">
       {/* Header (the review page renders its own compact header above this panel) */}
       <div
         hidden={hideHeader}
@@ -251,7 +251,7 @@ export function TriageDetailPanel({
         tabIndex={0}
         role="region"
         aria-label="Item details"
-        className="flex-1 overflow-y-auto overscroll-contain bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        className="flex-1 bg-background md:overflow-y-auto md:overscroll-contain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       >
         {entityLoading ? (
           <div className="flex items-center justify-center py-12">
@@ -435,7 +435,7 @@ export function TriageDetailPanel({
 
       {/* Action bar — or a deep link out for queues decided elsewhere */}
       {!capabilitiesLoading && externalConsole ? (
-        <div className="flex items-center justify-between gap-2 border-t border-border bg-background p-2">
+        <div className="sticky bottom-0 z-10 md:static flex items-center justify-between gap-2 border-t border-border bg-background p-2">
           <p className="text-13 text-muted-foreground">
             {externalConsoleNoteFor(item.queue_type) ??
               'Decided in its own console — approving picks a target business.'}
@@ -449,7 +449,7 @@ export function TriageDetailPanel({
         // reviewer cannot clear a pair they have decided is two different people,
         // which is the outcome this flag exists to make easy. The same holds for a
         // safety note: "this claim should not publish" must be the easy answer.
-        <div className="border-t">
+        <div className="sticky bottom-0 z-10 md:static border-t bg-background">
           <p className="px-4 pt-4 text-13 text-muted-foreground">
             {unsavedCount > 0
               ? 'Save or undo the inline corrections above before approving this item.'
@@ -469,6 +469,7 @@ export function TriageDetailPanel({
         </div>
       ) : (
         <ActionBar
+          className="sticky bottom-0 z-10 md:static"
           notes={answers.notes ?? ''}
           cannedSlug={answers.cannedSlug ?? ''}
           onAnswersChange={onAnswersChange}

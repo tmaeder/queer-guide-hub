@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { Textarea } from '@/components/ui/textarea';
 import { Check, X, SkipForward } from '@/components/icons';
 import { CannedResponsePicker } from './CannedResponsePicker';
@@ -19,6 +20,7 @@ interface ActionBarProps {
    */
   disabledActions?: ReadonlyArray<TriageAction>;
   guidance?: TriageDecisionGuidance;
+  className?: string;
 }
 
 export function ActionBar({
@@ -29,6 +31,7 @@ export function ActionBar({
   isLoading,
   disabledActions = [],
   guidance,
+  className,
 }: ActionBarProps) {
   const blocked = (a: TriageAction) => disabledActions.includes(a);
 
@@ -41,7 +44,12 @@ export function ActionBar({
   }
 
   return (
-    <div className="flex shrink-0 flex-col gap-2 border-t border-border bg-background px-4 py-2">
+    <div
+      className={cn(
+        'flex shrink-0 flex-col gap-2 border-t border-border bg-background px-4 py-2',
+        className,
+      )}
+    >
       <div className="flex items-start gap-2">
         {guidance ? (
           <section aria-labelledby="decision-outcome-heading" className="min-w-0 flex-1">

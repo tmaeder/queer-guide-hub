@@ -268,11 +268,11 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
   }
   return (
     <section
-      className="flex h-full min-h-0 flex-col bg-background"
+      className="flex min-h-full flex-col bg-background md:h-full md:min-h-0"
       aria-label={`Review ${item.title}`}
     >
       {/* Title, source, overdue, Edit and the mobile back button live in ReviewDecisionHeader. */}
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-2 text-sm md:px-6">
+      <div className="flex-1 px-4 py-2 text-sm md:min-h-0 md:overflow-y-auto md:px-6">
         {venueMatch && (
           <VenueMatchPanel
             item={item}
@@ -527,7 +527,7 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
             )}
         </div>
       </div>
-      <footer className="shrink-0 border-t border-border bg-background px-4 py-2 md:px-6">
+      <footer className="sticky bottom-0 z-10 md:static shrink-0 border-t border-border bg-background px-4 py-2 md:px-6">
         {(error || validation) && (
           <p role="alert" className="mb-2 text-sm leading-relaxed text-destructive">
             {error || validation}
