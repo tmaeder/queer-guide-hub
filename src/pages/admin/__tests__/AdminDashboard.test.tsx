@@ -45,6 +45,7 @@ vi.mock('@/hooks/useAdminReview', () => ({
     data: { decided24h: 3025, recent: [], researchEnabled: true },
     isError: false,
   }),
+  useReviewRegionRecords: () => ({ data: [], isError: false, isLoading: false }),
 }));
 vi.mock('@/hooks/useReviewCleanupStatus', () => ({
   useReviewCleanupStatus: () => ({
