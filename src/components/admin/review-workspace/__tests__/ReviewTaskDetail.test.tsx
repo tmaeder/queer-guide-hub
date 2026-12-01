@@ -15,7 +15,19 @@ vi.mock('../VenueMatchPanel', () => ({
     </button>
   ),
 }));
-vi.mock('../ReviewEvidencePanel', () => ({ ReviewEvidencePanel: () => <div>Evidence panel</div> }));
+// The panel is stubbed, but it renders the flags it receives so tests can see what is marked.
+vi.mock('../ReviewEvidencePanel', () => ({
+  ReviewEvidencePanel: ({ flags }: { flags?: { field: string; reason: string }[] }) => (
+    <div>
+      Evidence panel
+      <ul>
+        {flags?.map((flag) => (
+          <li key={flag.field}>{flag.reason}</li>
+        ))}
+      </ul>
+    </div>
+  ),
+}));
 vi.mock('@/components/admin/shell/AdminShell', () => ({
   useAdminShell: () => ({ openEditor: mocks.openEditor }),
 }));
@@ -152,7 +164,7 @@ describe('inline decisions', () => {
     const decide = renderTask('brand-ownership', { meta: { suggested_tags: ['queer_owned'] } });
     fireEvent.click(screen.getByRole('button', { name: 'Verify & publish' }));
     expect(decide).not.toHaveBeenCalled();
-    fireEvent.change(screen.getByLabelText('Note'), {
+    fireEvent.change(screen.getByRole('textbox', { name: 'Note' }), {
       target: { value: 'Verified public ownership source' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Verify & publish' }));
@@ -179,7 +191,7 @@ describe('inline decisions', () => {
     const decide = renderTask('event-quality', { meta: { severity: 'high' } });
     fireEvent.click(screen.getByRole('button', { name: 'Accept exception' }));
     expect(decide).not.toHaveBeenCalled();
-    fireEvent.change(screen.getByLabelText('Note'), {
+    fireEvent.change(screen.getByRole('textbox', { name: 'Note' }), {
       target: { value: 'Documented exception' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Accept exception' }));

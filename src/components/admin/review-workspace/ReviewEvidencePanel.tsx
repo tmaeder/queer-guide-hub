@@ -1,5 +1,5 @@
-import { ExternalLink, RefreshCw } from '@/components/icons';
-import { ReviewImage } from './ReviewMedia';
+import { AlertTriangle, ExternalLink, RefreshCw } from '@/components/icons';
+import { RecordPreview, type ReviewFlag } from './RecordPreview';
 import { AdminInlineSpinner } from '@/components/admin/primitives/AdminLoading';
 import { Button } from '@/components/ui/button';
 import { StructuredValue } from '@/components/admin/triage/StructuredDataView';
@@ -7,29 +7,44 @@ import { useReviewContext } from '@/hooks/useReviewContext';
 import type { ReviewItem } from '@/hooks/useAdminReview';
 import { reviewCitations, reviewHttpUrl } from './reviewEvidence';
 
-const FACTS = [
-  'status',
-  'address',
-  'postal_code',
-  'latitude',
-  'longitude',
-  'start_date',
-  'end_date',
-  'venue_name',
-  'category',
-  'website',
-  'official_website',
-  'phone',
-  'email',
-  'description',
-];
 const label = (key: string) => key.replace(/_/g, ' ').replace(/^./, (s) => s.toUpperCase());
+/** Detector checks as short rows: booleans read Yes / No, the long reason sits last. */
+function CheckList({ checks }: { checks: Record<string, unknown> }) {
+  const rows = Object.entries(checks).filter(
+    ([key, value]) => key !== 'reason' && value !== null && value !== undefined && value !== '',
+  );
+  return (
+    <dl className="space-y-0.5 text-sm">
+      {rows.map(([key, value]) => (
+        <div key={key} className="flex gap-2">
+          <dt className="w-36 shrink-0 text-xs text-muted-foreground">{label(key)}</dt>
+          <dd className="min-w-0 break-words">
+            {typeof value === 'boolean' ? (
+              <span className={value ? '' : 'font-semibold'}>{value ? 'Yes' : 'No'}</span>
+            ) : typeof value === 'object' ? (
+              <StructuredValue value={value} />
+            ) : (
+              String(value)
+            )}
+          </dd>
+        </div>
+      ))}
+      {typeof checks.reason === 'string' && (
+        <p className="pt-1 text-xs text-muted-foreground">{checks.reason}</p>
+      )}
+    </dl>
+  );
+}
+
 export function ReviewEvidencePanel({
   item,
   candidateOrganizationId,
+  flags,
 }: {
   item: ReviewItem;
   candidateOrganizationId?: string | null;
+  /** Extra parts of the record that need a person (e.g. missing publication fields). */
+  flags?: ReviewFlag[];
 }) {
   const context = useReviewContext(item, candidateOrganizationId);
   const record = context.data?.record;
@@ -46,19 +61,31 @@ export function ReviewEvidencePanel({
     ]
       .map(reviewHttpUrl)
       .find((url): url is string => !!url) ?? null;
-  const change =
-    field && record ? (
-      <section aria-label="What would change" className="grid grid-cols-2 gap-2">
-        <div className="min-w-0 rounded-element bg-muted/40 p-2">
-          <p className="text-xs text-muted-foreground">Now</p>
-          <StructuredValue value={record[field] ?? null} />
-        </div>
-        <div className="min-w-0 rounded-element bg-muted p-2">
-          <p className="text-xs text-muted-foreground">After</p>
-          <StructuredValue value={meta.proposed_value ?? null} />
-        </div>
-      </section>
-    ) : null;
+  const allFlags: ReviewFlag[] = [
+    ...(field
+      ? [
+          {
+            field,
+            reason: 'Proposed change. Approve only if a source supports it.',
+            proposed: meta.proposed_value ?? null,
+          },
+        ]
+      : []),
+    ...(flags ?? []).filter((flag) => flag.field !== field),
+  ];
+  // Without a loaded record, fall back to the proposal snapshot.
+  const change = field ? (
+    <section aria-label="What would change" className="grid grid-cols-2 gap-2">
+      <div className="min-w-0 rounded-element bg-muted/40 p-2">
+        <p className="text-xs text-muted-foreground">Now</p>
+        <StructuredValue value={meta.current_value ?? null} />
+      </div>
+      <div className="min-w-0 rounded-element bg-muted p-2">
+        <p className="text-xs text-muted-foreground">After</p>
+        <StructuredValue value={meta.proposed_value ?? null} />
+      </div>
+    </section>
+  ) : null;
   return (
     <div className="space-y-4">
       {item.queue_type === 'liveness' && (
@@ -66,11 +93,33 @@ export function ReviewEvidencePanel({
           A broken link or a past date does not prove closure.
         </p>
       )}
-      {change}
+      {record || flags?.length ? (
+        <>
+          <RecordPreview
+            record={record ?? {}}
+            title={item.title}
+            location={context.data?.location}
+            image={image}
+            flags={allFlags}
+          />
+          <Button
+            size="sm"
+            variant="ghost"
+            className="-ml-2 min-h-10 text-xs text-muted-foreground"
+            disabled={context.isFetching}
+            onClick={() => void context.refetch()}
+          >
+            <RefreshCw size={12} className="mr-1" />
+            Reload record
+          </Button>
+        </>
+      ) : (
+        change
+      )}
       {meta.checks && typeof meta.checks === 'object' ? (
         <section aria-label="Verification checks">
           <h3 className="mb-1 text-xs font-semibold text-muted-foreground">Checks</h3>
-          <StructuredValue value={meta.checks} />
+          <CheckList checks={meta.checks as Record<string, unknown>} />
         </section>
       ) : null}
       {meta.evidence &&
@@ -124,7 +173,10 @@ export function ReviewEvidencePanel({
             ))}
           </ul>
         ) : (
-          <p className="text-sm">No source cited. Check one before approving.</p>
+          <p className="flex items-center gap-1 text-sm">
+            <AlertTriangle size={14} className="shrink-0" aria-hidden="true" />
+            No source cited
+          </p>
         )}
       </section>
       {context.isError && (
@@ -135,42 +187,7 @@ export function ReviewEvidencePanel({
           </button>
         </p>
       )}
-      {record && (
-        <details aria-label="Current record" className="text-sm">
-          <summary className="cursor-pointer text-xs font-semibold text-muted-foreground">
-            Current record
-          </summary>
-          <div className="mt-2 space-y-2">
-            <p className="font-medium">
-              {String(record.name ?? record.title ?? item.title)}
-              {context.data?.location ? ` · ${context.data.location}` : ''}
-            </p>
-            {image && <ReviewImage src={image} label={`Current cover for ${item.title}`} />}
-            <dl className="grid gap-2 sm:grid-cols-2">
-              {FACTS.filter((key) => record[key] != null && record[key] !== '').map((key) => (
-                <div
-                  key={key}
-                  className={`min-w-0 ${key === 'description' ? 'sm:col-span-2' : ''}`}
-                >
-                  <dt className="text-xs text-muted-foreground">{label(key)}</dt>
-                  <dd className="leading-relaxed">
-                    <StructuredValue value={record[key]} />
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            <Button
-              size="sm"
-              variant="ghost"
-              disabled={context.isFetching}
-              onClick={() => void context.refetch()}
-            >
-              <RefreshCw size={14} className="mr-2" />
-              Reload
-            </Button>
-          </div>
-        </details>
-      )}
+
       {!!context.data?.signals.length && (
         <details className="text-sm">
           <summary className="cursor-pointer text-xs font-semibold text-muted-foreground">
