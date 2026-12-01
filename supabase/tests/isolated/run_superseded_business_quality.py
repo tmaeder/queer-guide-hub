@@ -43,6 +43,65 @@ create table original_contract as select proacl,proconfig,proowner,prosecdef fro
 """ + patches[0].read_text()
 sql += (HERE / 'superseded_business_quality.sql').read_text()
 sql += (HERE / 'bounded_superseded_business_quality.sql').read_text()
+drain = (ROOT / 'supabase/migrations/99991796154065_drain_dead_review_groups.sql').read_text()
+sql += """
+create schema api_private; create schema auth;
+create function auth.uid()returns uuid language sql as 'select null::uuid';
+create table admin_automations(slug text,enabled boolean);
+create table cities(id uuid,duplicate_of_id uuid,seo_indexable boolean,description text,
+ description_i18n jsonb,field_provenance jsonb,curated_image_url text,image_flagged boolean,updated_at timestamptz);
+create table ai_suggestions(entity_id uuid,locale text,current_value jsonb,proposed_value jsonb,
+ suggestion_type text,entity_type text,status text,created_at timestamptz);
+create table review_queue(id uuid,entity_id uuid,entity_type text,status text,review_type text,
+ resolved_by uuid,resolved_at timestamptz,created_at timestamptz,details jsonb);
+create table image_asset_links(entity_type text,entity_id uuid,role text,asset_id uuid);
+create table image_assets(id uuid,is_flagged boolean,status text);
+create table venues(id uuid,organization_id uuid,duplicate_of_id uuid,closed_at timestamptz,
+ verified boolean,verified_by uuid,verification_source text,verification_evidence jsonb);
+create table marketplace_brands(id uuid,organization_id uuid,quality_dimensions jsonb);
+create table hotels(organization_id uuid,duplicate_of_id uuid);
+create table marketplace_merchants(organization_id uuid);
+create table affiliate_partners(organization_id uuid);
+create table news_sources(organization_id uuid);
+create table admin_review_repairs(entity_type text,entity_id uuid,reason text,previous_value jsonb,next_value jsonb);
+create schema extensions; create extension pgcrypto with schema extensions;
+"""
+sql += drain[drain.index('create function api_private.reconcile_dead_review_groups'):drain.index('do $hook$')]
+sql += """
+create table drain_contract as select proacl,proconfig,proowner,prosecdef from pg_proc
+ where oid='api_private.reconcile_dead_review_groups(integer,boolean)'::regprocedure;
+"""
+sql += (ROOT / 'supabase/migrations/99991796158379_bound_review_business_cleanup.sql').read_text()
+sql += """
+begin;
+insert into organizations(id,name)values(md5('drain-live')::uuid,'Live');
+insert into organizations(id,name,duplicate_of_id)
+ select md5('drain-duplicate-'||n)::uuid,'Duplicate',md5('drain-live')::uuid from generate_series(1,25)n;
+insert into entity_quality_findings(entity_type,entity_id,dimension,state,reason_code)
+ select 'organization',id,'contact','pending','missing' from organizations where duplicate_of_id is not null;
+do $test$
+declare r jsonb;
+begin
+ r:=api_private.reconcile_dead_review_groups(500,true);
+ if (r#>>'{business_superseded,organizations_examined}')::int<>10
+ then raise exception 'Scheduled business dry run exceeded ten: %',r;end if;
+ if exists(select 1 from business_brand_quality_events)then raise exception 'Dry run wrote audits';end if;
+ r:=api_private.reconcile_dead_review_groups(0,false);
+ if (r#>>'{business_superseded,organizations_examined}')::int<>0 then raise exception 'Zero batch wrote: %',r;end if;
+ r:=api_private.reconcile_dead_review_groups(200,false);
+ if (r#>>'{business_superseded,findings_reconciled}')::int<>10
+ then raise exception 'Scheduled business write batch: %',r;end if;
+ if (select count(*)from business_brand_quality_events)<>10
+ or (select count(*)from entity_quality_findings where state='pending')<>15
+ then raise exception 'Write bounds or per-finding audit lost';end if;
+ if exists(select 1 from drain_contract b join pg_proc p on p.oid='api_private.reconcile_dead_review_groups(integer,boolean)'::regprocedure
+ where b.proacl is distinct from p.proacl or b.proconfig is distinct from p.proconfig
+ or b.proowner is distinct from p.proowner or b.prosecdef is distinct from p.prosecdef)
+ then raise exception 'Dead review drain security contract changed';end if;
+ raise notice 'Scheduled business drain: real function, dry run, zero, ten-row write/audit bounds and security passed';
+end $test$;
+rollback;
+"""
 with tempfile.TemporaryDirectory(prefix='qg-superseded-business-') as tmp:
     data = Path(tmp) / 'data'
     subprocess.run([binary('initdb'), '-D', str(data), '-A', 'trust', '--no-locale'], check=True, stdout=subprocess.DEVNULL)

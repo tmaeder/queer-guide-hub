@@ -73,8 +73,17 @@ describe('the crawler path emits the same shape', () => {
   const detail = readFileSync(join(ROOT, 'functions/_lib/detail.ts'), 'utf8');
 
   it('newsDetail branches on media_type and selects the audio column', () => {
-    expect(detail).toMatch(
-      /'title,slug,excerpt,author,image_url,published_at,url,publisher_name,updated_at,seo_indexable,media_type,audio_url,duration_seconds,source_id'/,
+    const newsDetail = detail.slice(detail.indexOf('async function newsDetail'));
+    const selectedColumns = newsDetail
+      .match(/'title,slug,[^']+'/)?.[0]
+      .slice(1, -1)
+      .split(',');
+    expect(selectedColumns).toEqual(
+      expect.arrayContaining(
+        'title,slug,excerpt,author,image_url,published_at,url,publisher_name,updated_at,seo_indexable,media_type,audio_url,duration_seconds,source_id'.split(
+          ',',
+        ),
+      ),
     );
     expect(detail).toMatch(/stringField\(row, 'media_type'\) === 'podcast'/);
   });

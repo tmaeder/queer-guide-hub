@@ -7,6 +7,7 @@ import { fetchHelpHotlines, helpSitemapEntries } from './_lib/helpCountry';
 
 const today = () => new Date().toISOString().slice(0, 10);
 
+// Route additions must bypass an older deployment's hour-long cached URL list.
 export const onRequest: PagesFunction<Env> = withEdgeCache(async ({ env }) => {
   const lastmod = today();
   const entries = Object.keys(STATIC_ROUTE_META)
@@ -20,4 +21,4 @@ export const onRequest: PagesFunction<Env> = withEdgeCache(async ({ env }) => {
   // Per-country crisis-line pages (/help/de, …): one per country with lines.
   const help = helpSitemapEntries(await fetchHelpHotlines(env).catch(() => []), lastmod);
   return xmlResponse(urlsetXml([...entries, ...help]), 3600);
-}, 'agent-tools-20261201');
+}, Object.keys(STATIC_ROUTE_META).sort().join('|'));
