@@ -128,7 +128,7 @@ export function QualityPanel({
       <div className="flex items-center gap-2">
         {typeof score === 'number' ? (
           <div className="flex items-center gap-2 flex-1">
-            <span className="text-2xl font-bold tabular-nums">{score}</span>
+            <span className="text-headline font-bold tabular-nums">{score}</span>
             <span className="text-xs text-muted-foreground">/ 100</span>
             <div className="relative h-1.5 flex-1 bg-border rounded-full overflow-hidden">
               <div

@@ -469,13 +469,14 @@ function StandardReviewQueue() {
               <AdminTableSkeleton />
             </div>
           ) : (
-            <div className="flex min-h-[50dvh] flex-1 md:min-h-0">
+            <div className="flex flex-1 md:min-h-0">
               {!detailOpen && (
                 <section
                   className="flex min-h-0 w-full flex-col md:w-[38%] md:min-w-72 md:max-w-lg md:border-r md:border-border"
                   aria-label="Review worklist"
                 >
-                  <div className="min-h-0 flex-1 overflow-y-auto">
+                  {/* One scroller on mobile: the page root. md+ scrolls the column. */}
+                  <div className="flex-1 md:min-h-0 md:overflow-y-auto">
                     {items.length === 0 ? (
                       <div className="flex flex-col items-center gap-4 px-6 py-12 text-center">
                         <Check className="size-7 text-muted-foreground" />

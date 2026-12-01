@@ -419,7 +419,7 @@ export default function HealthTab() {
             ].map(({ label, value }) => (
               <div key={label} className="rounded-element bg-muted p-4">
                 <div
-                  className={`text-2xl font-bold tabular-nums ${(value ?? 0) > 0 ? 'text-primary' : 'text-foreground'}`}
+                  className={`text-headline font-bold tabular-nums ${(value ?? 0) > 0 ? 'text-primary' : 'text-foreground'}`}
                 >
                   {value ?? '–'}
                 </div>

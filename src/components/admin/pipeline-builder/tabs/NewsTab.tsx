@@ -29,7 +29,7 @@ function StatBlock({
           : 'text-foreground';
   return (
     <div className="rounded-element bg-muted p-4">
-      <div className={`text-2xl font-bold tabular-nums ${colorClass}`}>
+      <div className={`text-headline font-bold tabular-nums ${colorClass}`}>
         {value.toLocaleString()}
       </div>
       <div className="text-xs2 text-muted-foreground mt-1">{label}</div>

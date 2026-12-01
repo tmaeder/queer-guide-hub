@@ -18,7 +18,15 @@
 
 import { useState, useCallback } from 'react';
 import { TrackLoader } from '@/components/transit/TrackLoader';
-import { CheckCheck, Archive, ArchiveRestore, EyeOff, Languages, ChevronDown, X} from '@/components/icons';
+import {
+  CheckCheck,
+  Archive,
+  ArchiveRestore,
+  EyeOff,
+  Languages,
+  ChevronDown,
+  X,
+} from '@/components/icons';
 import { upsertCMSContentMetadata, insertContentActions } from '@/hooks/useCMSContentMetadata';
 import { useBulkColumnEdit } from '@/hooks/useBulkColumnEdit';
 import type { ContentBulkEditField, ContentLifecycleConfig } from '@/types/cms';
@@ -225,7 +233,7 @@ export function BulkActionsBar({
   const nonDefaultLocales = SUPPORTED_LOCALES.filter((l) => l !== DEFAULT_LOCALE);
 
   return (
-    <div className="sticky bottom-4 z-[5] mx-auto max-w-[720px] bg-background border border-primary rounded-element p-4 flex items-center gap-4 flex-wrap">
+    <div className="sticky bottom-0 z-[5] -mx-4 flex flex-wrap items-center gap-2 border-t border-primary bg-background p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:bottom-4 sm:mx-auto sm:max-w-[720px] sm:gap-4 sm:rounded-element sm:border sm:pb-4">
       <p className="text-sm font-semibold">{selections.length} selected</p>
       <div className="flex-1 min-w-0">
         {progress && <span className="text-xs text-muted-foreground">{progress}</span>}
@@ -233,34 +241,37 @@ export function BulkActionsBar({
       {(bulkEditFields ?? []).map((f) => (
         <DropdownMenu key={f.name}>
           <DropdownMenuTrigger asChild>
-            <Button size="sm" variant="outline" disabled={busy} className="normal-case font-semibold">
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={busy}
+              className="normal-case font-semibold"
+            >
               {f.label}
               <ChevronDown size={14} className="ml-1" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            {f.type === 'boolean' ? (
-              [
-                { value: true, label: 'Yes' },
-                { value: false, label: 'No' },
-              ].map((o) => (
-                <DropdownMenuItem
-                  key={String(o.value)}
-                  onClick={() => void applyBulkEdit(f.name, o.value, `${f.label} → ${o.label}`)}
-                >
-                  {o.label}
-                </DropdownMenuItem>
-              ))
-            ) : (
-              (f.options ?? []).map((o) => (
-                <DropdownMenuItem
-                  key={o.value}
-                  onClick={() => void applyBulkEdit(f.name, o.value, `${f.label} → ${o.label}`)}
-                >
-                  {o.label}
-                </DropdownMenuItem>
-              ))
-            )}
+            {f.type === 'boolean'
+              ? [
+                  { value: true, label: 'Yes' },
+                  { value: false, label: 'No' },
+                ].map((o) => (
+                  <DropdownMenuItem
+                    key={String(o.value)}
+                    onClick={() => void applyBulkEdit(f.name, o.value, `${f.label} → ${o.label}`)}
+                  >
+                    {o.label}
+                  </DropdownMenuItem>
+                ))
+              : (f.options ?? []).map((o) => (
+                  <DropdownMenuItem
+                    key={o.value}
+                    onClick={() => void applyBulkEdit(f.name, o.value, `${f.label} → ${o.label}`)}
+                  >
+                    {o.label}
+                  </DropdownMenuItem>
+                ))}
           </DropdownMenuContent>
         </DropdownMenu>
       ))}
@@ -323,12 +334,7 @@ export function BulkActionsBar({
       )}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={busy}
-            className="normal-case font-semibold"
-          >
+          <Button size="sm" variant="outline" disabled={busy} className="normal-case font-semibold">
             <Languages size={14} className="mr-1" />
             Translate
             <ChevronDown size={12} className="ml-1" />
@@ -355,11 +361,7 @@ export function BulkActionsBar({
         <Alert variant="destructive" className="w-full mt-2">
           <AlertDescription className="flex items-center justify-between">
             <span>{error}</span>
-            <button
-              type="button"
-              onClick={() => setError(null)}
-              className="ml-2 underline text-xs"
-            >
+            <button type="button" onClick={() => setError(null)} className="ml-2 underline text-xs">
               Dismiss
             </button>
           </AlertDescription>

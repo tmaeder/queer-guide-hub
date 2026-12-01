@@ -188,7 +188,7 @@ export const ApiKeysManager = () => {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-3xl font-bold text-foreground">API Keys Management</h2>
+          <h2 className="text-headline font-bold text-foreground">API Keys Management</h2>
           <p className="text-muted-foreground">Securely manage API keys for external services</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -317,14 +317,14 @@ export const ApiKeysManager = () => {
                 className="text-center p-4 rounded-element"
                 style={{ background: 'hsl(var(--muted))' }}
               >
-                <div className="text-2xl font-semibold text-foreground">{configuredCount}</div>
+                <div className="text-headline font-semibold text-foreground">{configuredCount}</div>
                 <div className="text-sm text-foreground">Configured</div>
               </div>
               <div
                 className="text-center p-4 rounded-element"
                 style={{ background: 'hsl(var(--muted))' }}
               >
-                <div className="text-2xl font-semibold text-destructive">{missingCount}</div>
+                <div className="text-headline font-semibold text-destructive">{missingCount}</div>
                 <div className="text-sm text-destructive">Missing</div>
               </div>
               <div
@@ -332,7 +332,7 @@ export const ApiKeysManager = () => {
                 style={{ background: 'hsl(var(--muted))' }}
               >
                 <div
-                  className="text-2xl font-semibold"
+                  className="text-headline font-semibold"
                   style={{ color: 'hsl(var(--muted-foreground))' }}
                 >
                   {errorCount}
