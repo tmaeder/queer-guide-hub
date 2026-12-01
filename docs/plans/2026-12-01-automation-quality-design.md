@@ -19,7 +19,7 @@ fix). Each check reports rows examined beside violations, so an empty table can'
 | Check | Today | Risk | On violation |
 |---|---|---|---|
 | Venue > 50 km from its city | 808 | high | Re-derive city from coordinates if a city within 25 km exists; else finding |
-| Past event still active/upcoming | 1,404 | high | Mark completed; dates untouched |
+| Event ended (end date, else start) but still active | 0 (the 1,404 first counted were running multi-day events) | high | Mark completed; dates untouched |
 | One city cover on several cities | 53 | low | Flag the image; refill replaces it |
 | Venue merged into another country's venue | 0 | high | Finding; never auto-merge |
 | Venue country ≠ its city's country | 0 | high | Copy the city's country |
