@@ -235,6 +235,23 @@ describe('withEdgeCache', () => {
     expect(handler).toHaveBeenCalledTimes(1);
   });
 
+  it('isolates versioned sitemaps from stale entries while retaining cache hits', async () => {
+    const store = new Map<string, Response>([
+      ['https://queer.guide/sitemap-venues.xml?part=1', new Response('stale')],
+    ]);
+    const handler = vi.fn(async () => new Response('new tool pages'));
+    const wrapped = withEdgeCache(handler, 'new-tools');
+    const first = ctx(store);
+    expect(await (await wrapped(first.c)).text()).toBe('new tool pages');
+    await Promise.all(first.pending);
+    const second = ctx(store);
+    expect(await (await wrapped(second.c)).text()).toBe('new tool pages');
+    expect(handler).toHaveBeenCalledTimes(1);
+    expect([...store.keys()]).toContain(
+      'https://queer.guide/sitemap-venues.xml?part=1&__sitemap_version=new-tools',
+    );
+  });
+
   it('a publication version bypasses stale entries and preserves part filters', async () => {
     const store = new Map<string, Response>();
     store.set('https://queer.guide/sitemap-venues.xml?part=1', new Response('stale'));
@@ -243,9 +260,9 @@ describe('withEdgeCache', () => {
     const a = ctx(store);
     expect(await (await wrapped(a.c)).text()).toBe('current');
     await Promise.all(a.pending);
-    const key = [...store.keys()].find((key) => key.includes('__qg_version'))!;
+    const key = [...store.keys()].find((key) => key.includes('__sitemap_version'))!;
     expect(new URL(key).searchParams.get('part')).toBe('1');
-    expect(new URL(key).searchParams.get('__qg_version')).toBe('public-profiles-v1');
+    expect(new URL(key).searchParams.get('__sitemap_version')).toBe('public-profiles-v1');
     const b = ctx(store);
     expect(await (await wrapped(b.c)).text()).toBe('current');
     expect(handler).toHaveBeenCalledTimes(1);
