@@ -279,7 +279,7 @@ export function AdminShell() {
                 >
                   <Menu size={18} />
                 </Button>
-                <span className="flex-1 truncate text-sm font-semibold">
+                <span className="min-w-0 flex-1 truncate text-sm font-semibold">
                   {breadcrumbs[breadcrumbs.length - 1]?.label ?? 'Admin'}
                 </span>
                 <Button
@@ -294,10 +294,10 @@ export function AdminShell() {
               </div>
             )}
 
-            {/* Breadcrumb bar (hidden under sm on mobile to avoid doubling the top-bar title) */}
+            {/* Breadcrumb bar (hidden on mobile: the top bar already names the page) */}
             {breadcrumbs.length > 1 && !onArchetypeFrame && (
               <div
-                className={`${isMobile ? 'hidden sm:flex' : 'flex'} ${PAGE_GUTTER} py-2.5 bg-background border-b border-border items-center min-h-11`}
+                className={`${isMobile ? 'hidden' : 'flex'} ${PAGE_GUTTER} py-2.5 bg-background border-b border-border items-center min-h-11`}
               >
                 <Breadcrumb>
                   <BreadcrumbList className="flex-nowrap text-13">

@@ -337,7 +337,7 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
             <div className="mt-2 space-y-4">
               {evidenceEntries.map(([key, value]) => (
                 <div key={key}>
-                  <h3 className="mb-2 text-sm font-medium">
+                  <h3 className="mb-2 text-sm font-semibold">
                     {key === 'current_value'
                       ? 'Value at proposal time'
                       : key === 'proposed_value'

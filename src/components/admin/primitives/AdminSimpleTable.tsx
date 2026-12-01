@@ -113,8 +113,9 @@ export interface AdminSimpleTableProps<Row> {
   stickyHeader?: boolean;
   /**
    * Phones: render rows as stacked cards (`.admin-table-cards` in index.css) —
-   * first column as the title, the rest labelled from their header. Opt-in so
-   * tables inside narrow panels keep their layout.
+   * first column as the title, the rest labelled from their header. On by
+   * default: a sideways-scrolling table on a phone hides every column but the
+   * first. Pass `false` for a table whose columns only make sense side by side.
    */
   stackOnMobile?: boolean;
   /** Wrapper classes. The default supplies the container chrome. */
@@ -137,7 +138,7 @@ export function AdminSimpleTable<Row>({
   onRowClick,
   emptyContent,
   stickyHeader = false,
-  stackOnMobile = false,
+  stackOnMobile = true,
   className,
 }: AdminSimpleTableProps<Row>) {
   const isMobile = useIsMobile();

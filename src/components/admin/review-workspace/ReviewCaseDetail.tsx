@@ -614,9 +614,16 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip }: Prop
           </p>
         )}
       </div>
-      <footer className="flex shrink-0 flex-wrap items-center gap-2 border-t border-border bg-background px-4 py-2 md:px-6">
+      {/* Same order as ActionBar: Skip first, the primary action last on the
+        thumb side, full width on a phone. */}
+      <footer className="flex shrink-0 items-center gap-2 border-t border-border bg-background px-4 py-2 md:px-6">
+        <Button variant="ghost" onClick={onSkip} disabled={busy} className="min-h-10 shrink-0">
+          <SkipForward size={16} className="mr-2" />
+          Skip
+        </Button>
         {data && stage === 'ready' && info.family === 'artwork' && (
           <Button
+            className="min-h-10 min-w-0 flex-1 sm:flex-none"
             data-review-action="reject"
             disabled={!canSave}
             onClick={() =>
@@ -634,6 +641,7 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip }: Prop
         )}
         {data && stage === 'ready' && info.family === 'venue' && (
           <Button
+            className="min-h-10 min-w-0 flex-1 sm:flex-none"
             data-review-action="approve"
             disabled={
               !canSave || !venueSelection || venueSelection.fingerprint !== data.fingerprint
@@ -657,6 +665,7 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip }: Prop
         )}
         {data && stage === 'ready' && info.family === 'city_identity' && (
           <Button
+            className="min-h-10 min-w-0 flex-1 sm:flex-none"
             data-review-action="approve"
             disabled={!canSave}
             onClick={() =>
@@ -666,10 +675,6 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip }: Prop
             Recheck corrected record
           </Button>
         )}
-        <Button variant="ghost" onClick={onSkip} disabled={busy}>
-          <SkipForward size={16} className="mr-2" />
-          Skip
-        </Button>
       </footer>
     </section>
   );

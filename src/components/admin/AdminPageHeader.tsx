@@ -53,7 +53,7 @@ export function AdminPageHeader({
   return (
     <header
       className={cn(
-        'mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between',
+        'mb-4 flex flex-col gap-4 md:mb-6 sm:flex-row sm:items-end sm:justify-between',
         className,
       )}
     >
@@ -68,7 +68,9 @@ export function AdminPageHeader({
           </Link>
         )}
         {resolvedEyebrow && <p className="mb-2 text-xs text-muted-foreground">{resolvedEyebrow}</p>}
-        <h1 className="text-headline font-bold tracking-tight text-foreground">{title}</h1>
+        <h1 className="m-0 font-display text-title leading-tight text-foreground md:text-headline">
+          {title}
+        </h1>
         {subtitle && <div className="mt-2 max-w-2xl text-13 text-muted-foreground">{subtitle}</div>}
       </div>
       {actions && <div className="flex min-w-0 flex-wrap items-center gap-2">{actions}</div>}
