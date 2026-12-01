@@ -158,7 +158,7 @@ export function LinkHealthPanel({ days }: { days: string }) {
       {merchantsWithIssues.length > 0 && (
         <section className="mb-8">
           <h2 className="mb-4 text-15 font-semibold">By merchant</h2>
-          <Table variant="admin">
+          <Table variant="admin" stackOnMobile>
             <TableHeader>
               <TableRow>
                 <TableHead>Merchant</TableHead>
@@ -213,7 +213,7 @@ export function LinkHealthPanel({ days }: { days: string }) {
         ) : !broken?.length ? (
           <p className="text-13 text-muted-foreground">No broken or timed-out links.</p>
         ) : (
-          <Table variant="admin">
+          <Table variant="admin" stackOnMobile>
             <TableHeader>
               <TableRow>
                 <TableHead>Listing</TableHead>

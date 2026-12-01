@@ -455,7 +455,7 @@ export default function AdminRedirects() {
         </p>
       ) : (
         <>
-          <Table variant="admin" aria-label="Redirects">
+          <Table variant="admin" stackOnMobile aria-label="Redirects">
             <TableHeader>
               <TableRow>
                 <TableHead>
@@ -485,7 +485,7 @@ export default function AdminRedirects() {
             <TableBody>
               {visible.map((row) => (
                 <TableRow key={row.id}>
-                  <TableCell>
+                  <TableCell data-slot="select">
                     <input
                       type="checkbox"
                       aria-label={'Select ' + row.source}
@@ -498,7 +498,10 @@ export default function AdminRedirects() {
                       onChange={(event) => toggle([row.id], event.target.checked)}
                     />
                   </TableCell>
-                  <TableCell className="min-w-48 max-w-80 break-words font-mono text-xs">
+                  <TableCell
+                    data-primary=""
+                    className="min-w-48 max-w-80 break-words font-mono text-xs"
+                  >
                     {row.source}
                   </TableCell>
                   <TableCell className="min-w-48 max-w-80 break-words font-mono text-xs">

@@ -318,7 +318,7 @@ export function MediaDetailPage() {
           {detail.entity_links.length === 0 ? (
             <p className="text-sm text-muted-foreground">Not used by any entity.</p>
           ) : (
-            <Table>
+            <Table stackOnMobile>
               <TableHeader>
                 <TableRow>
                   <TableHead>Entity</TableHead>
