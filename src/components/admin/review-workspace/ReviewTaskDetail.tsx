@@ -22,6 +22,7 @@ import {
 } from '@/hooks/useAdminReview';
 import { VenueMatchPanel, type VenueMatchSelection } from './VenueMatchPanel';
 import { isVenueMatchReview, reviewContract } from './reviewContracts';
+import type { ReviewFlag } from './RecordPreview';
 import { ReviewEvidencePanel } from './ReviewEvidencePanel';
 import { useReviewContext } from '@/hooks/useReviewContext';
 
@@ -127,19 +128,31 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
   const publicationRecord = publicationContext.data?.record;
   const publicationTextLength = (field: string) =>
     Array.from(String(publicationRecord?.[field] ?? '').trim()).length;
-  const publicationMissing = [
+  const publicationFlags: ReviewFlag[] = [
     ...(publicationTextLength('description') < 120 || publicationTextLength('description') > 240
-      ? ['Summary: 120–240 characters.']
+      ? [{ field: 'description', reason: 'Summary: 120–240 characters.' }]
       : []),
     ...(publicationTextLength('lgbti_details') < 80
-      ? ['Community explanation: at least 80 characters.']
+      ? [{ field: 'lgbti_details', reason: 'Community explanation: at least 80 characters.' }]
       : []),
     ...(!['community_member', 'activist', 'ally', 'representation'].includes(
       String(publicationRecord?.lgbti_connection ?? ''),
     )
-      ? ['Connection category: community member, activist, ally, or representation.']
+      ? [
+          {
+            field: 'lgbti_connection',
+            reason: 'Connection category: community member, activist, ally, or representation.',
+          },
+        ]
       : []),
   ];
+  const publicationMissing = publicationFlags.map((flag) => flag.reason);
+  // With nothing missing, the claim itself is what a person must check.
+  const reviewFlags: ReviewFlag[] | undefined = !personalityPublication
+    ? undefined
+    : publicationFlags.length
+      ? publicationFlags
+      : [{ field: 'lgbti_details', reason: 'Check that a source supports this connection.' }];
   const publicationBlocked =
     personalityPublication &&
     (!publicationRecord ||
@@ -273,6 +286,7 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
         )}
         <ReviewEvidencePanel
           item={item}
+          flags={reviewFlags}
           candidateOrganizationId={
             workflow === 'org-link-review'
               ? adoptionChoice === 'existing'
@@ -283,9 +297,7 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
         />
         {personalityPublication && (
           <section aria-label="Publication requirements" className="mt-4 space-y-2">
-            <h3 className="text-xs font-semibold text-muted-foreground">
-              Missing before publishing
-            </h3>
+            <h3 className="sr-only">Publication requirements</h3>
             {publicationContext.isError ||
             (!publicationContext.isFetching && !publicationRecord) ? (
               <p role="alert" className="text-sm">
@@ -296,21 +308,22 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
                 Checking current profile…
               </p>
             ) : publicationMissing.length > 0 ? (
-              <ul className="list-disc space-y-2 pl-6 text-sm">
-                {publicationMissing.map((requirement) => (
-                  <li key={requirement}>{requirement}</li>
-                ))}
-              </ul>
+              <p className="text-sm">
+                {publicationMissing.length} field{publicationMissing.length > 1 ? 's' : ''} to fix,
+                marked Review above.
+              </p>
             ) : (
               <p className="text-sm">Nothing missing.</p>
             )}
             {editable && (
               <Button
-                variant="outline"
+                variant="ghost"
+                size="sm"
+                className="-ml-2 min-h-10"
                 disabled={busy}
                 onClick={() => openEditor('personalities', item.entity_id)}
               >
-                <Pencil size={14} className="mr-2" />
+                <Pencil size={14} className="mr-1" />
                 Fill in missing fields
               </Button>
             )}
@@ -499,19 +512,6 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
               When keeping separate, exclude this pair from future merge suggestions
             </label>
           )}
-          <label
-            htmlFor="review-note"
-            className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground"
-          >
-            Note
-            <Textarea
-              id="review-note"
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="Which source did you check?"
-              className="min-h-16 text-sm font-normal text-foreground"
-            />
-          </label>
           {typeof meta.sample_url === 'string' &&
             typeof meta.sample_url === 'string' &&
             /^https?:\/\//.test(meta.sample_url) && (
@@ -557,6 +557,16 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
             Skip
           </Button>
         </div>
+        <label htmlFor="review-note" className="sr-only">
+          Note
+        </label>
+        <Textarea
+          id="review-note"
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+          placeholder="Note: which source did you check?"
+          className="mb-2 h-10 min-h-10 resize-none py-2 text-sm focus:h-20"
+        />
         <div className={contract.rejectDisabled ? 'grid gap-2' : 'grid grid-cols-2 gap-2'}>
           {!contract.rejectDisabled && (
             <Button

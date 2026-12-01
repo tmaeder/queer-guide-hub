@@ -69,9 +69,7 @@ describe('review evidence', () => {
         }}
       />,
     );
-    // The live record sits in a collapsed section; opening it shows identity and facts.
-    fireEvent.click(screen.getByText('Current record'));
-    expect(screen.getByText('Community centre · Zürich, Switzerland')).toBeVisible();
+    expect(screen.getByText('Record · Zürich, Switzerland')).toBeVisible();
     expect(screen.getByText('42 Main Street')).toBeVisible();
     expect(screen.getByText(/We have moved/)).toBeVisible();
     fireEvent.click(screen.getByText(/Existence signals/));
@@ -82,7 +80,7 @@ describe('review evidence', () => {
     state.context = { isError: true };
     render(<ReviewEvidencePanel item={item} />);
     expect(screen.getByRole('alert')).toHaveTextContent('could not be loaded');
-    expect(screen.getByText(/No source cited/)).toBeVisible();
+    expect(screen.getByText('No source cited')).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Reload' }));
     expect(state.reload).toHaveBeenCalledOnce();
   });
