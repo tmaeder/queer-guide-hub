@@ -118,7 +118,7 @@ grant execute on function api_private.reconcile_event_no_fixed_venue(integer,boo
 -- Producers: never ask for a venue link on such a label again.
 do $patch$
 declare
- definition text;target record;
+ definition text;code text;target record;
  anchor text:='not api_private.event_source_lists_multiple_venues(e.id,e.data_source,e.external_id,e.venue_name,e.address)';
  addition text:=' and api_private.event_location_label_kind(e.venue_name,e.address,e.city_id,e.country_id) is null';
 begin
@@ -126,8 +126,10 @@ begin
    ('public.event_quality_findings(uuid)'::regprocedure),
    ('public.find_event_venue_candidates(integer,boolean)'::regprocedure)) t(fn) loop
   definition:=pg_get_functiondef(target.fn);
-  if position(addition in definition)>0 then continue;end if;
-  if (length(definition)-length(replace(definition,anchor,'')))/length(anchor)<>1
+  code:=regexp_replace(pg_get_functiondef(target.fn),'--[^'||chr(10)||']*','','g');
+  if position(addition in code)>0 then continue;end if;
+  if (length(code)-length(replace(code,anchor,'')))/length(anchor)<>1
+   or (length(definition)-length(replace(definition,anchor,'')))/length(anchor)<>1
   then raise exception 'Venue link exclusion anchor changed in %',target.fn;end if;
   execute replace(definition,anchor,anchor||addition);
  end loop;
@@ -136,24 +138,29 @@ end $patch$;
 do $patch$
 declare
  definition text:=pg_get_functiondef('public.reconcile_event_venue_link_reviews()'::regprocedure);
+ code text:=regexp_replace(pg_get_functiondef('public.reconcile_event_venue_link_reviews()'::regprocedure),'--[^'||chr(10)||']*','','g');
  sel text:='SELECT e.id,e.venue_name,e.field_provenance,e.data_source,e.external_id,e.address FROM public.events e';
  skip text:='v_event.address) THEN CONTINUE;END IF;';
  addition text:='v_event.address)
    OR api_private.event_location_label_kind(v_event.venue_name,v_event.address,v_event.city_id,v_event.country_id) IS NOT NULL THEN CONTINUE;END IF;';
 begin
- if position('event_location_label_kind' in definition)>0 then return;end if;
- if (length(definition)-length(replace(definition,sel,'')))/length(sel)<>1
+ if position('event_location_label_kind' in code)>0 then return;end if;
+ if (length(code)-length(replace(code,sel,'')))/length(sel)<>1
+  or (length(code)-length(replace(code,skip,'')))/length(skip)<>1
+  or (length(definition)-length(replace(definition,sel,'')))/length(sel)<>1
   or (length(definition)-length(replace(definition,skip,'')))/length(skip)<>1
  then raise exception 'Venue link review producer changed';end if;
  execute replace(replace(definition,sel,replace(sel,'e.address FROM','e.address,e.city_id,e.country_id FROM')),skip,addition);
 end $patch$;
 
 do $hook$
-declare definition text;anchor text:=$anchor$jsonb_build_object('dry_run',p_dry_run,$anchor$;
+declare definition text;code text;anchor text:=$anchor$jsonb_build_object('dry_run',p_dry_run,$anchor$;
 begin
  definition:=pg_get_functiondef('api_private.run_review_automatic_resolution(integer,boolean)'::regprocedure);
- if position('reconcile_event_no_fixed_venue' in definition)>0 then return;end if;
- if (length(definition)-length(replace(definition,anchor,'')))/length(anchor)<>1
+ code:=regexp_replace(pg_get_functiondef('api_private.run_review_automatic_resolution(integer,boolean)'::regprocedure),'--[^'||chr(10)||']*','','g');
+ if position('reconcile_event_no_fixed_venue' in code)>0 then return;end if;
+ if (length(code)-length(replace(code,anchor,'')))/length(anchor)<>1
+  or (length(definition)-length(replace(definition,anchor,'')))/length(anchor)<>1
  then raise exception 'Automatic resolution return contract changed';end if;
  execute replace(definition,anchor,'jsonb_build_object(''event_no_fixed_venue'',api_private.reconcile_event_no_fixed_venue(v_limit,p_dry_run)) || '||anchor);
 end $hook$;
@@ -189,10 +196,10 @@ begin
   or api_private.event_location_label_kind('Palladium Times Square',null,null,null) is not null
   or api_private.event_location_label_kind('535 Means Street',null,null,null) is not null
  then raise exception 'event_no_fixed_venue P1: label classifier';end if;
- if position('event_location_label_kind' in pg_get_functiondef('public.reconcile_event_venue_link_reviews()'::regprocedure))=0
-  or position('event_location_label_kind' in pg_get_functiondef('public.event_quality_findings(uuid)'::regprocedure))=0
-  or position('event_location_label_kind' in pg_get_functiondef('public.find_event_venue_candidates(integer,boolean)'::regprocedure))=0
-  or position('reconcile_event_no_fixed_venue' in pg_get_functiondef('api_private.run_review_automatic_resolution(integer,boolean)'::regprocedure))=0
+ if position('event_location_label_kind' in regexp_replace(pg_get_functiondef('public.reconcile_event_venue_link_reviews()'::regprocedure),'--[^'||chr(10)||']*','','g'))=0
+  or position('event_location_label_kind' in regexp_replace(pg_get_functiondef('public.event_quality_findings(uuid)'::regprocedure),'--[^'||chr(10)||']*','','g'))=0
+  or position('event_location_label_kind' in regexp_replace(pg_get_functiondef('public.find_event_venue_candidates(integer,boolean)'::regprocedure),'--[^'||chr(10)||']*','','g'))=0
+  or position('reconcile_event_no_fixed_venue' in regexp_replace(pg_get_functiondef('api_private.run_review_automatic_resolution(integer,boolean)'::regprocedure),'--[^'||chr(10)||']*','','g'))=0
  then raise exception 'event_no_fixed_venue P2: producer or hook not patched';end if;
  if not exists(select 1 from public.automation_accuracy_rules where reason='event_no_fixed_venue')
  then raise exception 'event_no_fixed_venue P3: accuracy rule missing';end if;
