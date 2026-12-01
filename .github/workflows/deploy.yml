@@ -5,6 +5,16 @@ on:
     branches: [main]
     paths:
       - "workers/search-proxy/**"
+      # API hostname bundles the website's anonymous content handler and metadata.
+      - "functions/api/v1/**"
+      - "functions/_lib/**"
+      - "public/openapi.json"
+      - "src/lib/seoMeta.ts"
+      - "src/lib/marketplaceTaxonomy.ts"
+      - "src/lib/trimTrailingSlashes.ts"
+      - "src/lib/rights/equalityScoreMethod.ts"
+      - "src/config/technicalPages.ts"
+      - "src/utils/equalityScore.ts"
       - "workers/ingest/**"
       - "workers/assistant/**"
       - "workers/submit/**"
