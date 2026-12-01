@@ -211,8 +211,7 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip }: Prop
     data?.candidates ?? outcome.candidates ?? asObject(members[0]?.meta?.details).candidates,
   );
   const artwork = [...new Set(members.flatMap(flaggedArtwork))];
-  const canSave =
-    !!data && !busy && !query.isFetching && confirmed && !!notes.trim() && selected.length > 0;
+  const canSave = !!data && !busy && !query.isFetching && confirmed && selected.length > 0;
   const actionItem =
     liveItem ??
     (data
@@ -577,13 +576,13 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip }: Prop
               <div className="space-y-2">
                 <div>
                   <label htmlFor="case-evidence-note" className="text-sm font-medium">
-                    Evidence and decision note
+                    Note (optional)
                   </label>
                   <Textarea
                     id="case-evidence-note"
                     value={notes}
                     onChange={(event) => setNotes(event.target.value)}
-                    placeholder="Explain which source supports this decision and any exceptions."
+                    placeholder="Anything worth recording (optional)"
                     className="mt-2"
                   />
                 </div>

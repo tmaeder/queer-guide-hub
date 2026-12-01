@@ -155,7 +155,7 @@ describe('review cases', () => {
       'https://example.test/event',
     );
   });
-  it('requires evidence and confirmation, preserves exclusions and submits current evidence version', () => {
+  it('requires confirmation, preserves exclusions and submits current evidence version', () => {
     const save = vi.fn();
     render(
       <ReviewCaseDetail
@@ -168,7 +168,7 @@ describe('review cases', () => {
     );
     const button = screen.getByRole('button', { name: 'Accept shared artwork (2)' });
     expect(button).toBeDisabled();
-    fireEvent.change(screen.getByLabelText('Evidence and decision note'), {
+    fireEvent.change(screen.getByLabelText('Note (optional)'), {
       target: { value: 'The organizer source identifies this series artwork.' },
     });
     fireEvent.click(screen.getByRole('checkbox', { name: /Include Event two/ }));
@@ -365,7 +365,7 @@ describe('review cases', () => {
     expect(screen.getByText('42 Source Street')).toBeVisible();
     expect(screen.getByText(/Exact name/)).toHaveTextContent('40 m');
     expect(screen.getByLabelText('Search venues in this city')).toBeVisible();
-    fireEvent.change(screen.getByLabelText('Evidence and decision note'), {
+    fireEvent.change(screen.getByLabelText('Note (optional)'), {
       target: { value: 'The event source identifies this exact address.' },
     });
     fireEvent.click(screen.getByRole('checkbox', { name: /I checked the current record/ }));

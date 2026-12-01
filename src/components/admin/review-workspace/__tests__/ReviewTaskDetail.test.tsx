@@ -170,13 +170,8 @@ describe('inline decisions', () => {
       expect.objectContaining({ action: 'reject', confirm: false }),
     );
   });
-  it('requires evidence before sensitive ownership claims publish', () => {
+  it('publishes sensitive ownership claims with confirmation and no typed note', () => {
     const decide = renderTask('brand-ownership', { meta: { suggested_tags: ['queer_owned'] } });
-    fireEvent.click(screen.getByRole('button', { name: 'Verify & publish' }));
-    expect(decide).not.toHaveBeenCalled();
-    fireEvent.change(screen.getByRole('textbox', { name: 'Note' }), {
-      target: { value: 'Verified public ownership source' },
-    });
     fireEvent.click(screen.getByRole('button', { name: 'Verify & publish' }));
     expect(decide).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -197,14 +192,14 @@ describe('inline decisions', () => {
       expect.objectContaining({ payload: expect.objectContaining({ organization_id: null }) }),
     );
   });
-  it('requires a review note before accepting an event quality exception', () => {
+  it('accepts an event quality exception without a typed note', () => {
     const decide = renderTask('event-quality', { meta: { severity: 'high' } });
     fireEvent.click(screen.getByRole('button', { name: 'Accept exception' }));
-    expect(decide).not.toHaveBeenCalled();
-    fireEvent.change(screen.getByRole('textbox', { name: 'Note' }), {
-      target: { value: 'Documented exception' },
-    });
-    fireEvent.click(screen.getByRole('button', { name: 'Accept exception' }));
     expect(decide).toHaveBeenCalled();
+  });
+  it('still needs a note to waive a business quality finding (server requires it)', () => {
+    const decide = renderTask('business-quality');
+    fireEvent.click(screen.getByRole('button', { name: 'Waive finding' }));
+    expect(decide).not.toHaveBeenCalled();
   });
 });
