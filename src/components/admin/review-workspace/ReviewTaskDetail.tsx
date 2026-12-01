@@ -1,11 +1,9 @@
-import { JevReviewStatus } from './JevReviewStatus';
 import { useState } from 'react';
-import { Check, ExternalLink, Pencil, SkipForward } from '@/components/icons';
+import { Check, ExternalLink, SkipForward } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { useAdminShell } from '@/components/admin/shell/AdminShell';
 import { StructuredValue } from '@/components/admin/triage/StructuredDataView';
 import { GovernanceSelectField } from '@/components/admin/triage/GovernanceFieldControls';
 import { GOVERNANCE_SELECT_OPTIONS } from '@/components/admin/triage/governanceFieldControlUtils';
@@ -24,6 +22,7 @@ import { VenueMatchPanel, type VenueMatchSelection } from './VenueMatchPanel';
 import { isVenueMatchReview, reviewContract } from './reviewContracts';
 import type { ReviewFlag } from './RecordPreview';
 import { ReviewEvidencePanel } from './ReviewEvidencePanel';
+import { PublicationReview } from './PublicationReview';
 import { useReviewContext } from '@/hooks/useReviewContext';
 
 function Lookup({
@@ -93,11 +92,8 @@ interface Props {
   onSkip: () => void;
   onBack: () => void;
 }
-/** The first sentence of a consequence: enough to say what the button does. */
-const firstSentence = (text: string) => text.split(/(?<=\.)\s/)[0] ?? text;
 
 export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Props) {
-  const { openEditor } = useAdminShell();
   const contract = reviewContract(item);
   const meta = item.meta ?? {};
   const venueMatch = isVenueMatchReview(item);
@@ -178,9 +174,6 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
       tags.some((t) => (SENSITIVE_TAGS as readonly string[]).includes(t)));
   const needsEvidence =
     workflow === 'brand-ownership' && tags.length > 0 && !String(meta.evidence ?? '').trim();
-  const editable = Boolean(
-    item.entity_table && item.entity_id && item.entity_table !== 'cms_content',
-  );
   const evidenceEntries = Object.entries(meta)
     .filter(([key]) => workflow !== 'editorial' || !['draft_long', 'draft_hook'].includes(key))
     .filter(
@@ -281,53 +274,33 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
             onSelect={setVenueSelection}
           />
         )}
-        {!!(item.meta.review_case as { id?: string } | undefined)?.id && (
-          <JevReviewStatus caseId={(item.meta.review_case as { id: string }).id} />
-        )}
-        <ReviewEvidencePanel
-          item={item}
-          flags={reviewFlags}
-          candidateOrganizationId={
-            workflow === 'org-link-review'
-              ? adoptionChoice === 'existing'
-                ? orgId
-                : null
-              : undefined
-          }
-        />
-        {personalityPublication && (
-          <section aria-label="Publication requirements" className="mt-4 space-y-2">
-            <h3 className="sr-only">Publication requirements</h3>
-            {publicationContext.isError ||
-            (!publicationContext.isFetching && !publicationRecord) ? (
-              <p role="alert" className="text-sm">
-                Couldn't check the profile. Reload the current record.
-              </p>
-            ) : !publicationRecord ? (
-              <p role="status" className="text-sm">
-                Checking current profile…
-              </p>
-            ) : publicationMissing.length > 0 ? (
-              <p className="text-sm">
-                {publicationMissing.length} field{publicationMissing.length > 1 ? 's' : ''} to fix,
-                marked Review above.
-              </p>
-            ) : (
-              <p className="text-sm">Nothing missing.</p>
-            )}
-            {editable && (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="-ml-2 min-h-10"
-                disabled={busy}
-                onClick={() => openEditor('personalities', item.entity_id)}
-              >
-                <Pencil size={14} className="mr-1" />
-                Fill in missing fields
-              </Button>
-            )}
-          </section>
+        {personalityPublication ? (
+          publicationRecord ? (
+            <PublicationReview
+              key={String(publicationRecord.updated_at ?? '')}
+              record={publicationRecord}
+              title={item.title}
+              entityId={item.entity_id ?? ''}
+            />
+          ) : (
+            <p role={publicationContext.isError ? 'alert' : 'status'} className="text-sm">
+              {publicationContext.isError || !publicationContext.isFetching
+                ? "Couldn't load the profile. Reload to try again."
+                : 'Loading the profile…'}
+            </p>
+          )
+        ) : (
+          <ReviewEvidencePanel
+            item={item}
+            flags={reviewFlags}
+            candidateOrganizationId={
+              workflow === 'org-link-review'
+                ? adoptionChoice === 'existing'
+                  ? orgId
+                  : null
+                : undefined
+            }
+          />
         )}
         <div className="mt-4 flex flex-col gap-4">
           <details className="order-last">
@@ -533,19 +506,7 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
             {error || validation}
           </p>
         )}
-        <div className="mb-2 flex items-start gap-2">
-          <dl className="min-w-0 flex-1 space-y-0.5 text-xs text-muted-foreground">
-            <div className="line-clamp-2">
-              <dt className="inline font-semibold text-foreground">{contract.approve}: </dt>
-              <dd className="inline">{firstSentence(contract.consequence)}</dd>
-            </div>
-            {!contract.rejectDisabled && contract.rejectConsequence && (
-              <div className="line-clamp-2">
-                <dt className="inline font-semibold text-foreground">{contract.reject}: </dt>
-                <dd className="inline">{firstSentence(contract.rejectConsequence)}</dd>
-              </div>
-            )}
-          </dl>
+        <div className="mb-2 flex justify-end">
           <Button
             variant="ghost"
             size="sm"

@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/useAuth';
 import { untypedFrom } from '@/integrations/supabase/untyped';
 import type { ReviewItem } from './useAdminReview';
@@ -94,5 +94,32 @@ export function useReviewContext(
       return { record, location: names.filter(Boolean).join(', ') || null, signals, candidate };
     },
     staleTime: 0,
+  });
+}
+
+/** Fields a reviewer may fill in inline, per table. Anything else goes through the editor. */
+const INLINE_FIELDS: Record<string, readonly string[]> = {
+  personalities: ['description', 'lgbti_details', 'lgbti_connection'],
+};
+
+/** Save a few fields of the record under review, then reload its review context. */
+export function useSaveReviewFields(
+  table: string | null | undefined,
+  id: string | null | undefined,
+) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (values: Record<string, unknown>) => {
+      const allowed = INLINE_FIELDS[table ?? ''] ?? [];
+      const patch = Object.fromEntries(
+        Object.entries(values).filter(([key]) => allowed.includes(key)),
+      );
+      if (!table || !id || !Object.keys(patch).length) throw new Error('Nothing to save.');
+      const { error } = await untypedFrom(table)
+        .update(patch as Record<string, never>)
+        .eq('id', id);
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['review-context'] }),
   });
 }

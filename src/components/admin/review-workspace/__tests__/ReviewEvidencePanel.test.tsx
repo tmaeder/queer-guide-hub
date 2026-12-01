@@ -80,7 +80,7 @@ describe('review evidence', () => {
     state.context = { isError: true };
     render(<ReviewEvidencePanel item={item} />);
     expect(screen.getByRole('alert')).toHaveTextContent('could not be loaded');
-    expect(screen.getByText('No source cited')).toBeVisible();
+    expect(screen.queryByRole('region', { name: 'Source evidence' })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Reload' }));
     expect(state.reload).toHaveBeenCalledOnce();
   });
