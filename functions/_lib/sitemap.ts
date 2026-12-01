@@ -204,13 +204,16 @@ type SitemapContext = {
 };
 type SitemapHandler = (ctx: SitemapContext) => Response | Promise<Response>;
 
-export function withEdgeCache(handler: SitemapHandler): SitemapHandler {
+export function withEdgeCache(handler: SitemapHandler, version = ''): SitemapHandler {
   return async (ctx) => {
     const cache = (caches as unknown as { default: Cache }).default;
-    const hit = await cache.match(ctx.request);
+    const cacheUrl = new URL(ctx.request.url);
+    if (version) cacheUrl.searchParams.set('__qg_version', version);
+    const cacheKey = version ? new Request(cacheUrl, ctx.request) : ctx.request;
+    const hit = await cache.match(cacheKey);
     if (hit) return hit;
     const res = await handler(ctx);
-    if (res.status === 200) ctx.waitUntil(cache.put(ctx.request, res.clone()));
+    if (res.status === 200) ctx.waitUntil(cache.put(cacheKey, res.clone()));
     return res;
   };
 }

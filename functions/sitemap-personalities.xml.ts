@@ -33,4 +33,4 @@ export const onRequest: PagesFunction<Env> = withEdgeCache(async ({ env }) => {
       priority: 0.5,
     }));
   return xmlResponse(urlsetXml(entries), 3600);
-});
+}, 'public-profiles-v1');
