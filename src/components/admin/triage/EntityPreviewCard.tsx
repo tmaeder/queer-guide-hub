@@ -1,4 +1,5 @@
 import { ReviewThumb } from '@/components/admin/review-workspace/ReviewMedia';
+import { RecordPreview } from '@/components/admin/review-workspace/RecordPreview';
 
 import type { TriageItem } from '@/hooks/useUnifiedTriageQueue';
 import { AdminEmpty } from '@/components/admin/primitives/AdminEmpty';
@@ -157,6 +158,25 @@ const CARD_TABLES = new Set(['venues', 'events', 'news_articles', 'personalities
 
 export function EntityPreviewCard({ item, entityData }: EntityPreviewCardProps) {
   const table = item.entity_table ?? item.content_type;
+  const meta = (item.meta ?? {}) as Record<string, unknown>;
+  // A field proposal on a loaded record: preview the whole record with that field marked.
+  if (entityData && typeof meta.field === 'string' && 'proposed_value' in meta) {
+    return (
+      <div className="p-2">
+        <RecordPreview
+          record={entityData}
+          title={item.title}
+          flags={[
+            {
+              field: meta.field,
+              reason: 'Proposed change. Approve only if a source supports it.',
+              proposed: meta.proposed_value ?? null,
+            },
+          ]}
+        />
+      </div>
+    );
+  }
   if (!entityData || !CARD_TABLES.has(table ?? '')) {
     return <FallbackPreview item={item} />;
   }
