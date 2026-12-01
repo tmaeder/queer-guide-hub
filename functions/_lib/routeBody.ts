@@ -1,3 +1,4 @@
+import { MARKETPLACE_DEPARTMENT_META } from '../../src/lib/seoMeta';
 /**
  * Public introductory content shared by HTML, Markdown and the read-only API.
  *
@@ -52,6 +53,30 @@ const COMMON_FOOTER_LINKS = [
 ];
 
 export const STATIC_ROUTE_BODY: Record<string, RouteBody> = {
+  ...Object.fromEntries(
+    Object.entries(MARKETPLACE_DEPARTMENT_META).map(([path, meta]) => [
+      path,
+      {
+        h1: meta.title.split(' — ')[0],
+        paragraphs: [meta.description],
+        links: [
+          { href: '/marketplace/categories', label: 'All departments' },
+          { href: '/marketplace', label: 'Marketplace' },
+        ],
+      },
+    ]),
+  ),
+  '/marketplace/categories': {
+    h1: 'Shop LGBTQ+ products by category',
+    paragraphs: [
+      'Browse apparel, underwear, swimwear, jewelry, books, art, home, care and services. Visit each department to compare products and find the original seller.',
+    ],
+    links: Object.entries(MARKETPLACE_DEPARTMENT_META).map(([href, meta]) => ({
+      href,
+      label: meta.title.split(' — ')[0],
+    })),
+  },
+
   '/technical': {
     h1: 'Technical pages',
     paragraphs: [

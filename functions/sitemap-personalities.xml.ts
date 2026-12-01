@@ -20,7 +20,7 @@ export const onRequest: PagesFunction<Env> = withEdgeCache(async ({ env }) => {
   // identity.
   const rows = await fetchRows(
     env,
-    'personalities',
+    'personality_public_profiles',
     'slug,updated_at',
     'slug=not.is.null&seo_indexable=eq.true&visibility=eq.public&duplicate_of_id=is.null',
   );
