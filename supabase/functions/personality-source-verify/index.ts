@@ -180,20 +180,44 @@ async function verifyOne(supabase: ReturnType<typeof getServiceClient>, c: Candi
   ).join('\n')
   const user = `PERSON: ${c.name}\nGROUND:\n${current}\n\n` +
     sources.map((s, i) => `SOURCE ${i + 1} (${s.url}):\n${s.text}`).join('\n\n')
-  const res = await chatCompletion(supabase, {
-    callerFn: CALLER, contextKey: c.id, model: MODEL, temperature: 0, max_tokens: 1500,
-    messages: [{ role: 'system', content: SYS }, { role: 'user', content: user }],
-  })
-  const j = parseJson(res?.content)
-  if (!j) return { state: 'unsupported', detail: 'model returned no JSON' }
-
-  const drafts: Fields = {}
-  for (const f of toDraft) {
-    const d = obj(j.drafts)[f]
-    const v = typeof d === 'string' ? d.trim() : null
-    if (!v || !fieldShapeOk(f, v)) return { state: 'unsupported', detail: `no valid draft for ${f}` }
-    drafts[f] = v
+  // Two attempts: the second tells the model what was wrong with the first
+  // (unparseable reply, or a draft outside the length rules). Grounding is still
+  // checked in code below, so a retry can never weaken it.
+  const messages: { role: 'system' | 'user' | 'assistant'; content: string }[] = [
+    { role: 'system', content: SYS }, { role: 'user', content: user },
+  ]
+  let j: JsonObj | null = null
+  let drafts: Fields = {}
+  let problem = ''
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const res = await chatCompletion(supabase, {
+      callerFn: CALLER, contextKey: c.id, model: MODEL, temperature: 0, max_tokens: 1500, messages,
+    })
+    j = parseJson(res?.content)
+    problem = ''
+    drafts = {}
+    if (!j) problem = 'Your reply was not a single JSON object. Reply with the JSON object only.'
+    else {
+      for (const f of toDraft) {
+        const d = obj(j.drafts)[f]
+        const v = typeof d === 'string' ? d.trim() : ''
+        if (!fieldShapeOk(f, v)) {
+          problem = `drafts.${f} is invalid (${v.length} characters). ` +
+            (f === 'description' ? 'It must be 120-240 characters.'
+              : f === 'lgbti_details' ? 'It must be at least 80 characters.'
+              : 'It must be one of community_member, activist, ally, representation.') +
+            ' Return the full JSON again with that fixed.'
+          break
+        }
+        drafts[f] = v
+      }
+    }
+    if (!problem) break
+    messages.push({ role: 'assistant', content: String(res?.content ?? '') }, { role: 'user', content: problem })
   }
+  if (!j) return { state: 'unsupported', detail: 'model returned no JSON' }
+  if (problem) return { state: 'unsupported', detail: problem }
+
   const failures: Record<string, string> = {}
   const claims: unknown[] = []
   for (const f of toGround) {
