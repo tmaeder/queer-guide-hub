@@ -6496,6 +6496,27 @@ const DISOWNED_PROSE_CEILING = 380
   }
 }
 
+// ── Rule accuracy (automation quality B) ───────────────────────────
+{
+  const res = await fetch(`${BASE}/rest/v1/rpc/rule_accuracy_signals`, {
+    method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: '{}',
+  });
+  if (res.status === 404) console.warn('⚠ rule_accuracy_signals not deployed yet (migration pending)');
+  else if (!res.ok) { console.error(`✗ rule_accuracy_signals HTTP ${res.status}`); FAILED = true; }
+  else {
+    const s = await res.json();
+    if (!s?.probe_ok || !s.rules) { console.error('✗ rule accuracy probe empty'); FAILED = true; }
+    else if (!s.last_check_at || Date.now() - Date.parse(s.last_check_at) > 36 * 3600e3) {
+      console.error(`✗ rule accuracy has not checked since ${s.last_check_at}`); FAILED = true;
+    } else if (s.paused_still_writing > 0) {
+      console.error(`✗ ${s.paused_still_writing} repairs from paused rules`); FAILED = true;
+    } else {
+      if (s.paused.length) console.warn(`⚠ paused rules: ${s.paused.join(', ')}`);
+      console.log(`✓ rule accuracy: ${s.rules} rules, ${s.pending_person} spot-checks waiting`);
+    }
+  }
+}
+
 if (FAILED) {
   console.error('')
   console.error('✗ Pipeline health check FAILED — every section above ran; each ✗ line is a separate problem')
