@@ -161,7 +161,7 @@ export function PerformancePanel({ days, vertical }: { days: string; vertical: s
             </ul>
           </div>
         ) : (
-          <Table variant="admin">
+          <Table variant="admin" stackOnMobile>
             <TableHeader>
               <TableRow>
                 <TableHead>Surface</TableHead>

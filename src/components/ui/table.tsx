@@ -1,30 +1,81 @@
 import * as React from 'react';
 
 import { cn } from '@/lib/utils';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 const TableVariantContext = React.createContext<'default' | 'admin'>('default');
 
+/**
+ * Phones: label every body cell from its column header so `.admin-table-cards`
+ * (index.css) can stack the row as a card. The first column becomes the card
+ * title; a cell that already carries data-label/data-slot/data-primary, or that
+ * spans several columns (empty states), is left alone. Runs after every render
+ * because rows are the caller's children and change with it.
+ */
+function labelStackedCells(table: HTMLTableElement) {
+  const headerRow = table.tHead?.rows[table.tHead.rows.length - 1];
+  const headers = headerRow
+    ? Array.from(headerRow.cells).flatMap((th) =>
+        Array<string>(th.colSpan).fill(th.textContent?.trim() ?? ''),
+      )
+    : [];
+  for (const body of Array.from(table.tBodies)) {
+    for (const row of Array.from(body.rows)) {
+      let col = 0;
+      for (const cell of Array.from(row.cells)) {
+        const span = cell.colSpan;
+        const managed =
+          cell.hasAttribute('data-label') ||
+          cell.hasAttribute('data-slot') ||
+          cell.hasAttribute('data-primary');
+        if (span === 1 && !managed) {
+          if (col === 0) cell.setAttribute('data-primary', '');
+          else if (headers[col]) cell.setAttribute('data-label', headers[col]);
+        }
+        col += span;
+      }
+    }
+  }
+}
+
 const Table = React.forwardRef<
   HTMLTableElement,
-  React.HTMLAttributes<HTMLTableElement> & { variant?: 'default' | 'admin' }
->(({ className, style, variant = 'default', ...props }, ref) => (
-  <TableVariantContext.Provider value={variant}>
-    <div style={{ width: '100%' }} className="relative overflow-auto">
-      <table
-        ref={ref}
-        className={cn(variant === 'admin' ? 'text-13' : 'text-sm', className)}
-        style={{
-          width: '100%',
-          captionSide: 'bottom',
-          borderCollapse: variant === 'admin' ? 'collapse' : 'separate',
-          borderSpacing: variant === 'admin' ? '0' : '0 4px',
-          ...style,
-        }}
-        {...props}
-      />
-    </div>
-  </TableVariantContext.Provider>
-));
+  React.HTMLAttributes<HTMLTableElement> & {
+    variant?: 'default' | 'admin';
+    /** Phones: render rows as labelled cards instead of scrolling sideways. */
+    stackOnMobile?: boolean;
+  }
+>(({ className, style, variant = 'default', stackOnMobile = false, ...props }, ref) => {
+  const inner = React.useRef<HTMLTableElement>(null);
+  React.useImperativeHandle(ref, () => inner.current as HTMLTableElement);
+  const isMobile = useIsMobile();
+  const stacked = stackOnMobile && isMobile;
+  React.useLayoutEffect(() => {
+    if (stacked && inner.current) labelStackedCells(inner.current);
+  });
+  return (
+    <TableVariantContext.Provider value={variant}>
+      <div style={{ width: '100%' }} className="relative overflow-auto">
+        <table
+          ref={inner}
+          className={cn(
+            variant === 'admin' ? 'text-13' : 'text-sm',
+            stacked && 'admin-table-cards',
+            className,
+          )}
+          style={{
+            width: '100%',
+            captionSide: 'bottom',
+            borderCollapse: variant === 'admin' ? 'collapse' : 'separate',
+            borderSpacing: variant === 'admin' ? '0' : '0 4px',
+            ...style,
+          }}
+          {...props}
+        />
+      </div>
+    </TableVariantContext.Provider>
+  );
+});
 Table.displayName = 'Table';
 
 const TableHeader = React.forwardRef<
