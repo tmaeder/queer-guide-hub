@@ -27,7 +27,7 @@ revoke all on public.data_invariants, public.data_invariant_runs from anon, auth
 insert into public.data_invariants(slug, entity, risk, description, baseline) values
  ('venue_far_from_city','venue','high','Venue more than 50 km from its own city', 808),
  ('event_ended_still_active','event','high','Event ended (end date, else start) more than 2 days ago but still active', 0),
- ('city_cover_shared','city','low','One unflagged cover image on several cities', 53),
+ ('city_cover_shared','city','low','One cover image on several cities (marked for gradual replacement)', 53),
  ('venue_cross_country_merge','venue','high','Venue merged into a venue in another country', 0),
  ('venue_country_ne_city','venue','high','Venue country differs from its city country', 0),
  ('event_end_before_start','event','high','Event end date before start date', 0),
@@ -107,7 +107,11 @@ begin
     values ('event_ended_still_active', p_dry_run, v_ex, v_vi, v_rep, v_sample);
   out := out || jsonb_build_object('event_ended_still_active', jsonb_build_object('examined', v_ex, 'violations', v_vi, 'repaired', v_rep));
 
-  -- city_cover_shared
+  -- city_cover_shared: one cover image on several cities (mostly old country-fallback photos,
+  -- e.g. one France photo on 343 cities including Paris; 2,042 cities in the prod dry run).
+  -- Owner decision 2026-12-01: these are marked for the image refill
+  -- (enrichment_status.city_image_backfill.shared_cover = true) and replaced gradually,
+  -- never hidden. Every member of a shared group is marked, the most populous included.
   perform 'check:city_cover_shared';
   drop table if exists _shared;
   create temp table _shared on commit drop as
@@ -121,10 +125,15 @@ begin
   v_rep := 0;
   if not p_dry_run then
     with upd as (
-      update public.cities c set image_flagged = true, updated_at = now()
-      from _shared s where c.id = s.id and s.rn > 1 returning c.id, s.image_url)
+      update public.cities c
+      set enrichment_status = coalesce(c.enrichment_status, '{}') || jsonb_build_object('city_image_backfill',
+            coalesce(c.enrichment_status->'city_image_backfill', '{}') || '{"shared_cover":true}'),
+          updated_at = now()
+      from _shared s
+      where c.id = s.id and (c.enrichment_status #>> '{city_image_backfill,shared_cover}') is distinct from 'true'
+      returning c.id)
     insert into public.admin_review_repairs(entity_type, entity_id, reason, previous_value, next_value)
-    select 'city', id, 'invariant_city_cover_shared', jsonb_build_object('image_url', image_url, 'image_flagged', false), '{"image_flagged":true}' from upd;
+    select 'city', id, 'invariant_city_cover_shared', '{"shared_cover":null}', '{"shared_cover":true}' from upd;
     get diagnostics v_rep = row_count;
   end if;
   insert into public.data_invariant_runs(slug, dry_run, examined, violations, repaired, sample)

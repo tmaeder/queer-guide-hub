@@ -55,6 +55,15 @@ describe('data invariants migration', () => {
     expect(body).toMatch(/coalesce\(\s*e\.end_date\s*,\s*e\.start_date\s*\)/i);
   });
 
+  it('shared city covers are marked for replacement, never hidden', () => {
+    const body = sql.slice(
+      sql.indexOf('check:city_cover_shared'),
+      sql.indexOf('check:venue_cross_country_merge'),
+    );
+    expect(body).not.toContain('image_flagged = true');
+    expect(body).toContain('shared_cover');
+  });
+
   it('signals are service_role only', () => {
     expect(sql).toMatch(
       /revoke all on function public\.data_invariant_signals\(\) from public, anon, authenticated/i,
