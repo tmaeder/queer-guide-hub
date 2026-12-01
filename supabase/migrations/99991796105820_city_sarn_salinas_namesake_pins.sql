@@ -24,7 +24,9 @@ update public.cities set
   latitude = -34.7703, longitude = -55.8378, updated_at = now()
  where id = 'ff5f135f-f3aa-474c-af05-3ffdc258ba48' and latitude = 36.67777778;
 
-select public.geo_cms_verify('37f6f6f1-d686-48bc-b19f-e82f92a1e540'), public.geo_cms_verify('ff5f135f-f3aa-474c-af05-3ffdc258ba48');
+-- Only where the cities exist: a fresh database (CI snapshot replay) does not hold them.
+select public.geo_cms_verify(id) from public.cities
+ where id in ('37f6f6f1-d686-48bc-b19f-e82f92a1e540', 'ff5f135f-f3aa-474c-af05-3ffdc258ba48');
 
 do $verify$ begin
  if exists(select 1 from public.cities where id='37f6f6f1-d686-48bc-b19f-e82f92a1e540' and wikidata_qid='Q659815')
