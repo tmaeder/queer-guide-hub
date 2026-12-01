@@ -25,7 +25,7 @@ document is prose; where the two disagree, the catalog is right.
 - The master symbol is black-only: ink on paper, or reversed.
 - Track colors are wayfinding, not decoration — one accent per context; the
   intersection gradient (`.intersection-gradient`) only where lines meet.
-- Anton for display, Space Grotesk for everything else. One icon stroke weight.
+- Anton for display, DM Sans for everything else. One icon stroke weight.
 - **Nothing square.** Four radius ranks — 26 page-level shells, 18 cards and
   fields, 12 chips and controls, 9 count marks — plus `rounded-full` for true
   circles: rings, bullets, avatars, dots.
@@ -120,9 +120,9 @@ Rules (gated by `tokenContrast.test.ts`):
 
 ## Typography
 
-Anton (display, single weight 400) + Space Grotesk (everything else, 400 for
+Anton (display, single weight 400) + DM Sans (everything else, 400 for
 reading, 700 for station names). Inter removed. Both self-hosted woff2
-(`public/fonts/anton/`, `public/fonts/space-grotesk/`).
+(`public/fonts/anton/`, `public/fonts/dm-sans/`).
 
 Rank table — ladder 96/76/52/32/20 px, adjacent ratios 1.26/1.46/1.63/1.60
 (all ≥1.25 so every pair resolves as a different level):
@@ -133,8 +133,8 @@ Rank table — ladder 96/76/52/32/20 px, adjacent ratios 1.26/1.46/1.63/1.60
 | 1    | `--text-hero`     | 4.75rem/76px | Anton             | Page h1                        |
 | 2    | `--text-display`  | 3.25rem/52px | Anton             | Section h2                     |
 | 3    | `--text-headline` | 2rem/32px    | Anton             | Sub-section / large card title |
-| 4    | `--text-title`    | 1.25rem/20px | Space Grotesk 700 | Card titles, row titles        |
-| —    | `--text-body-lg`  | 1.0625rem    | Space Grotesk     | Long-form prose (not a rank)   |
+| 4    | `--text-title`    | 1.25rem/20px | DM Sans 700      | Card titles, row titles        |
+| —    | `--text-body-lg`  | 1.0625rem    | DM Sans          | Long-form prose (not a rank)   |
 
 A card title may never use the same token as the section heading above it.
 Anton is never letterspaced apart (tracking ≥ -0.02em, tight); the eyebrow
@@ -1085,7 +1085,7 @@ Consequences for authoring:
 - `tokenContrast.test.ts` — AA pairs, fill-only + border-gated track rules,
   hue distance from destructive.
 - `e2e/design-system.spec.ts` — radius tokens, no shadow at rest + hard
-  shadow on `.card-lift` hover, Anton/Space Grotesk/no-Inter, sanctioned
+  shadow on `.card-lift` hover, Anton/DM Sans/no-Inter, sanctioned
   saturated backgrounds (track colors + destructive only). The old border/line
   budget was deleted — ink borders are the idiom now.
 - `e2e/page-layout.spec.ts` — the page-layout invariant: a page's outermost

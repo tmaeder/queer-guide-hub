@@ -148,7 +148,7 @@ export default function PersonalityDataSheet() {
           .pds { position: absolute; inset: 0; margin: 0; padding: 0; }
           .pds .no-print { display: none !important; }
         }
-        .pds { max-width: 720px; margin: 0 auto; padding: 24px; font-family: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif; color: #111; background: #fff; }
+        .pds { max-width: 720px; margin: 0 auto; padding: 24px; font-family: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif; color: #111; background: #fff; }
         .pds .toolbar { display: flex; gap: 8px; margin-bottom: 20px; }
         .pds .toolbar button { padding: 6px 12px; border: 1px solid #111; background: #fff; cursor: pointer; font: inherit; font-size: 12px; border-radius: 8px; }
         .pds h1 { font-family: Anton, Impact, sans-serif; font-size: 28px; margin: 0 0 2px; font-weight: 400; letter-spacing: -0.01em; }
