@@ -7,13 +7,10 @@ const file = readdirSync(dir).find((f) => /_rule_accuracy\.sql$/.test(f));
 const sql = file ? readFileSync(join(dir, file), 'utf8').replace(/^\s*--.*$/gm, '') : '';
 const health = readFileSync(join(process.cwd(), 'scripts/check-pipeline-health.mjs'), 'utf8');
 
-const SQL_RULES = [
-  'autonomy_city_identity_settlement',
+const SQL_RULES = ['autonomy_city_identity_settlement', 'autonomy_event_placeholder_removed'];
+const PERSON_RULES = [
   'invariant_venue_far_from_city',
   'venue_cross_country_merge_aligned',
-  'autonomy_event_placeholder_removed',
-];
-const PERSON_RULES = [
   'autonomy_venue_category_accepted',
   'autonomy_city_placeholder_promoted',
   'venue_cross_country_merge_detached',
@@ -41,6 +38,9 @@ describe('rule accuracy migration', () => {
   it('pause needs at least 20 verdicts and a 0.95 lower bound', () => {
     expect(sql).toMatch(/>=\s*20/);
     expect(sql).toMatch(/<\s*0\.95/);
+  });
+  it('pauses on the Wilson UPPER bound (confident the rule is below 95 %)', () => {
+    expect(sql).toContain('+ 1.9208 / v_n + 1.96 * sqrt(');
   });
   it('unverifiable verdicts are excluded from precision', () => {
     expect(sql).toMatch(/verdict\s+in\s+\('agree',\s*'disagree'\)/i);

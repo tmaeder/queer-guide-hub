@@ -118,14 +118,14 @@ describe('rule accuracy migration', () => {
 -- Rule accuracy (automation quality, part B). Design: docs/plans/2026-12-01-automation-quality-design.md
 set local lock_timeout='5s';
 
-create table if not exists public.automation_rules (
+create table if not exists public.automation_accuracy_rules (
   reason text primary key,
   verifier text not null check (verifier in ('sql','person')),
   enabled boolean not null default true
 );
 create table if not exists public.automation_accuracy_samples (
   id bigint generated always as identity primary key,
-  reason text not null references public.automation_rules(reason),
+  reason text not null references public.automation_accuracy_rules(reason),
   repair_id uuid not null unique,
   verdict text not null default 'pending' check (verdict in ('pending','agree','disagree','unverifiable')),
   detail jsonb not null default '{}',
@@ -135,17 +135,17 @@ create table if not exists public.automation_accuracy_samples (
 );
 create index if not exists automation_accuracy_samples_reason on public.automation_accuracy_samples(reason, checked_at desc);
 create table if not exists public.automation_rule_pauses (
-  reason text primary key references public.automation_rules(reason),
+  reason text primary key references public.automation_accuracy_rules(reason),
   paused_at timestamptz not null default now(),
   precision_bound numeric not null,
   verdicts integer not null
 );
-alter table public.automation_rules enable row level security;
+alter table public.automation_accuracy_rules enable row level security;
 alter table public.automation_accuracy_samples enable row level security;
 alter table public.automation_rule_pauses enable row level security;
-revoke all on public.automation_rules, public.automation_accuracy_samples, public.automation_rule_pauses from anon, authenticated;
+revoke all on public.automation_accuracy_rules, public.automation_accuracy_samples, public.automation_rule_pauses from anon, authenticated;
 
-insert into public.automation_rules(reason, verifier) values
+insert into public.automation_accuracy_rules(reason, verifier) values
  ('autonomy_city_identity_settlement', 'sql'),
  ('invariant_venue_far_from_city', 'sql'),
  ('venue_cross_country_merge_aligned', 'sql'),
@@ -217,7 +217,7 @@ language plpgsql security definer set search_path = '' as $fn$
 declare r record; out jsonb := '{}'; v_take int; v_bound numeric; v_n int; v_agree int;
 begin
   -- 1. Sample.
-  for r in select ar.reason, ar.verifier from public.automation_rules ar where ar.enabled loop
+  for r in select ar.reason, ar.verifier from public.automation_accuracy_rules ar where ar.enabled loop
     select greatest(5, least(40, ceil(count(*) * 0.02)::int)) into v_take
       from public.admin_review_repairs where reason = r.reason and created_at > now() - interval '7 days';
     if r.verifier = 'person' then
@@ -233,7 +233,7 @@ begin
 
   -- 2. SQL verdicts.
   update public.automation_accuracy_samples s set verdict = api_private.verify_repair(x), checked_at = now()
-  from public.admin_review_repairs x, public.automation_rules ar
+  from public.admin_review_repairs x, public.automation_accuracy_rules ar
   where s.repair_id = x.id and ar.reason = s.reason and ar.verifier = 'sql' and s.verdict = 'pending';
 
   -- 3. Person spot-checks: raise a review row once, then read its decision back.
@@ -241,7 +241,7 @@ begin
     select s1.id sid, gen_random_uuid() qid, s1.reason, x.entity_type, x.entity_id, x.previous_value, x.next_value
     from public.automation_accuracy_samples s1
     join public.admin_review_repairs x on x.id = s1.repair_id
-    join public.automation_rules ar on ar.reason = s1.reason
+    join public.automation_accuracy_rules ar on ar.reason = s1.reason
     where ar.verifier = 'person' and s1.verdict = 'pending' and s1.review_queue_id is null),
   ins as (
     insert into public.review_queue(id, entity_type, entity_id, review_type, status, details)
@@ -258,7 +258,7 @@ begin
   where q.id = a.review_queue_id and a.verdict = 'pending' and q.status in ('resolved','rejected');
 
   -- 4. Precision and pause.
-  for r in select ar.reason from public.automation_rules ar where ar.enabled loop
+  for r in select ar.reason from public.automation_accuracy_rules ar where ar.enabled loop
     select count(*), count(*) filter (where verdict = 'agree') into v_n, v_agree from (
       select verdict from public.automation_accuracy_samples
       where reason = r.reason and verdict in ('agree', 'disagree') order by checked_at desc limit 50) z;
@@ -281,12 +281,12 @@ create or replace function public.rule_accuracy_signals() returns jsonb
 language sql stable security definer set search_path = '' as $fn$
   select jsonb_build_object(
     'probe_ok', true,
-    'rules', (select count(*) from public.automation_rules where enabled),
+    'rules', (select count(*) from public.automation_accuracy_rules where enabled),
     'last_check_at', (select max(checked_at) from public.automation_accuracy_samples),
     'paused', coalesce((select jsonb_agg(reason) from public.automation_rule_pauses), '[]'),
     'paused_still_writing', (select count(*) from public.automation_rule_pauses p
        join public.admin_review_repairs x on x.reason = p.reason and x.created_at > p.paused_at),
-    'pending_person', (select count(*) from public.automation_accuracy_samples a join public.automation_rules ar using (reason)
+    'pending_person', (select count(*) from public.automation_accuracy_samples a join public.automation_accuracy_rules ar using (reason)
        where ar.verifier = 'person' and a.verdict = 'pending'));
 $fn$;
 revoke all on function public.rule_accuracy_signals() from public, anon, authenticated;
@@ -299,7 +299,7 @@ on conflict (slug) do nothing;
 select cron.schedule('rule_accuracy', '55 3 * * *', 'set statement_timeout = ''240s''; select api_private.run_rule_accuracy();');
 
 do $verify$ begin
-  if (select count(*) from public.automation_rules) < 9 then raise exception 'rule registry incomplete'; end if;
+  if (select count(*) from public.automation_accuracy_rules) < 9 then raise exception 'rule registry incomplete'; end if;
   if not exists (select 1 from pg_trigger where tgname = 'admin_review_repairs_refuse_paused') then
     raise exception 'pause trigger missing'; end if;
   if has_function_privilege('authenticated', 'public.rule_accuracy_signals()', 'EXECUTE') then
