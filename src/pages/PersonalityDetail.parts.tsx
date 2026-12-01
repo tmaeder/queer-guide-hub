@@ -169,7 +169,7 @@ function VerificationBadge({ status }: { status: Personality['verification_statu
 interface PersonalityHeroProps {
   editorial?: PersonalityEditorial;
   personality: Personality;
-  countryId: string | null;
+  countrySlug: string | null;
   onProfessionClick: (profession: string) => void;
   onContentUpdated?: () => void;
 }
@@ -177,7 +177,7 @@ interface PersonalityHeroProps {
 export function PersonalityHero({
   personality,
   editorial,
-  countryId,
+  countrySlug,
   onProfessionClick,
   onContentUpdated,
 }: PersonalityHeroProps) {
@@ -292,7 +292,7 @@ export function PersonalityHero({
           <div className="mt-4 flex flex-wrap items-center gap-2">
             {personality.profession && professionKey && (
               <a
-                href={`/professions/${encodeURIComponent(professionKey)}`}
+                href={`/personalities?profession=${encodeURIComponent(professionKey)}`}
                 onClick={(e: React.MouseEvent) => {
                   e.preventDefault();
                   onProfessionClick(professionKey);
@@ -313,9 +313,9 @@ export function PersonalityHero({
               </span>
             ))}
             {personality.nationality &&
-              (countryId ? (
+              (countrySlug ? (
                 <LocalizedLink
-                  to={`/country/${countryId}`}
+                  to={`/country/${countrySlug}`}
                   className={`${chip} text-foreground hover:bg-foreground hover:text-background`}
                 >
                   <MapPin size={14} aria-hidden />

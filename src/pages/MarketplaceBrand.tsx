@@ -1,3 +1,4 @@
+import { marketplaceBrandDescription } from '@/lib/seoMeta';
 import { useState } from 'react';
 import { useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -75,7 +76,7 @@ export default function MarketplaceBrand() {
     notFoundTitle: t('marketplace.noMaker', 'No maker here.'),
     title: brand ? `${brand.display_name} — Marketplace` : 'Brand',
     description: brand
-      ? `Products from ${brand.display_name} on Queer Guide.`
+      ? marketplaceBrandDescription(brand.display_name, brand.story, brand.product_count)
       : 'Marketplace brand on Queer Guide.',
     canonicalPath: slug ? `/marketplace/brands/${slug}` : undefined,
   });

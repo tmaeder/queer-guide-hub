@@ -1,3 +1,4 @@
+import { HUB_META } from '@/lib/seoMeta';
 import { personalityProfessionLabel } from '@/lib/professionDisplay';
 import { usePersonalityEditorial } from '@/hooks/usePersonalityEditorial';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -119,11 +120,7 @@ export default function Personalities() {
   const [searchParams, setSearchParams] = useSearchParams();
 
   useMeta({
-    title: t('pages.personalities.title', 'Personalities'),
-    description: t(
-      'pages.personalities.ui.metaDescription',
-      'People connected to LGBTIQ history, culture and communities.',
-    ),
+    ...HUB_META['/personalities'],
     canonicalPath: '/personalities',
     jsonLd: {
       '@context': 'https://schema.org',
