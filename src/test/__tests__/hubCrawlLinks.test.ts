@@ -65,6 +65,7 @@ describe('hub crawl links — safety gate', () => {
     cities: 'seo_indexable=eq.true',
     countries: 'seo_indexable=eq.true',
     personalities: 'seo_indexable=eq.true',
+    personality_public_profiles: 'seo_indexable=eq.true',
     hotels: 'seo_indexable=eq.true',
     unified_tags: 'seo_indexable=eq.true',
     milestones: 'seo_indexable=eq.true',
@@ -82,7 +83,7 @@ describe('hub crawl links — safety gate', () => {
 
   it("every hub filter carries its table's indexability gate", () => {
     const specs = [
-      ...hubLinksSrc.matchAll(/table: '([^']+)',[\s\S]{0,700}?filter:\s*\n?\s*'([^']+)'/g),
+      ...hubLinksSrc.matchAll(/table: '([^']+)',[\s\S]{0,700}?filter:\s*\n?\s*['`]([^'`]+)['`]/g),
     ];
     expect(specs.length).toBeGreaterThanOrEqual(7);
     for (const [, table, filter] of specs) {
@@ -110,14 +111,14 @@ describe('hub crawl links — safety gate', () => {
     // the crawler body starts advertising rows the sitemap refuses to list.
     const pairs: [string, string][] = [
       ['venues', 'functions/sitemap-venues.xml.ts'],
-      ['personalities', 'functions/sitemap-personalities.xml.ts'],
+      ['personality_public_profiles', 'functions/sitemap-personalities.xml.ts'],
       ['hotels', 'functions/sitemap-hotels.xml.ts'],
       ['news_sources', 'functions/sitemap-podcasts.xml.ts'],
       ['guides', 'functions/sitemap-guides.xml.ts'],
       ['marketplace_listings', 'functions/sitemap-marketplace.xml.ts'],
     ];
     for (const [table, file] of pairs) {
-      const at = hubLinksSrc.indexOf(`table: '${table}'`);
+      const at = hubLinksSrc.lastIndexOf(`table: '${table}'`);
       const block = hubLinksSrc.slice(at, at + 700);
       const hubFilter = /filter:\s*\n?\s*'([^']+)'/.exec(block)![1];
       const sitemapFilters = filterLiterals(read(file));

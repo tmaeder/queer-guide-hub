@@ -74,7 +74,7 @@ describe('the crawler path emits the same shape', () => {
 
   it('newsDetail branches on media_type and selects the audio column', () => {
     expect(detail).toMatch(
-      /'title,slug,excerpt,author,image_url,published_at,url,publisher_name,updated_at,seo_indexable,media_type,audio_url,duration_seconds,source_id'/,
+      /'title,slug,excerpt,content,content_language,author,image_url,published_at,url,publisher_name,updated_at,seo_indexable,media_type,audio_url,duration_seconds,source_id'/,
     );
     expect(detail).toMatch(/stringField\(row, 'media_type'\) === 'podcast'/);
   });
