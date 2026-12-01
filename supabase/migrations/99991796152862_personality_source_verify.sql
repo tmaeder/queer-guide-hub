@@ -252,16 +252,21 @@ declare
   v_src text;
   v_anchor text := E'  update public.personalities\n     set visibility          = ''public'',';
   v_hits integer;
+  v_code text;
 begin
-  select pg_get_functiondef('api_private.freigabe_personality(uuid,boolean)'::regprocedure) into v_src;
-  if position('machine:personality-source-verify' in v_src) > 0 then
+  -- Checks run on the body with comments stripped; the raw body is what gets re-executed.
+  select regexp_replace(pg_get_functiondef('api_private.freigabe_personality(uuid,boolean)'::regprocedure),
+    '--[^' || chr(10) || ']*', '', 'g') into v_code;
+  if position('machine:personality-source-verify' in v_code) > 0 then
     raise notice 'freigabe_personality already promotes machine-grounded claims';
     return;
   end if;
-  v_hits := (length(v_src) - length(replace(v_src, v_anchor, ''))) / length(v_anchor);
+  v_hits := (length(v_code) - length(replace(v_code, v_anchor, ''))) / length(v_anchor);
   if v_hits <> 1 then
     raise exception 'freigabe_personality: anchor found % times, expected 1', v_hits;
   end if;
+
+  select pg_get_functiondef('api_private.freigabe_personality(uuid,boolean)'::regprocedure) into v_src;
   execute replace(v_src, v_anchor,
     E'  -- personality-source-verify: the approving admin verifies machine-grounded pending evidence.\n'
     || E'  update public.personality_claim_sources c\n'
@@ -322,7 +327,8 @@ end $$;
 do $verify$
 declare v_src text;
 begin
-  select pg_get_functiondef('api_private.freigabe_personality(uuid,boolean)'::regprocedure) into v_src;
+  select regexp_replace(pg_get_functiondef('api_private.freigabe_personality(uuid,boolean)'::regprocedure),
+    '--[^' || chr(10) || ']*', '', 'g') into v_src;
   if position('machine:personality-source-verify' in v_src) = 0
      or position('machine:personality-source-verify' in v_src) > position('set visibility          = ''public''' in v_src) then
     raise exception 'postcondition: freigabe_personality must promote machine claims before publishing';
