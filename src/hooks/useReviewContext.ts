@@ -115,10 +115,14 @@ export function useSaveReviewFields(
         Object.entries(values).filter(([key]) => allowed.includes(key)),
       );
       if (!table || !id || !Object.keys(patch).length) throw new Error('Nothing to save.');
-      const { error } = await untypedFrom(table)
+      const { data, error } = await untypedFrom(table)
         .update(patch as Record<string, never>)
-        .eq('id', id);
+        .eq('id', id)
+        .select('id');
       if (error) throw new Error(error.message);
+      // RLS filters an UPDATE silently: a role without write access matches 0 rows and gets no
+      // error, which would read as saved while the record is unchanged.
+      if (!data?.length) throw new Error("You can't edit this record.");
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['review-context'] }),
   });
