@@ -12,6 +12,9 @@ vi.mock('@/hooks/useInlineSave', () => ({
   useInlineSave: () => ({ save: vi.fn(), saving: false }),
 }));
 
+const mobile = vi.hoisted(() => ({ value: false }));
+vi.mock('@/hooks/use-mobile', () => ({ useIsMobile: () => mobile.value }));
+
 import { TooltipProvider } from '@/components/ui/tooltip';
 
 import { ContentListTable } from '../ContentListTable';
@@ -123,6 +126,27 @@ describe('ContentListTable', () => {
     // Exactly one badge: the archived row's. Two would mean the predicate is
     // matching everything; zero would mean it is rendering nothing.
     expect(queryAllByText('Archived')).toHaveLength(1);
+  });
+
+  it('stacks rows as labelled cards on phones and stays a table on desktop', () => {
+    const renderTable = () =>
+      render(
+        <TooltipProvider>
+          <ContentListTable {...baseProps} config={config} items={[item('1', 'Bar', 'approved')]} />
+        </TooltipProvider>,
+      );
+    mobile.value = true;
+    const phone = renderTable();
+    const table = phone.container.querySelector('table');
+    expect(table).toHaveClass('admin-table-cards');
+    expect(phone.container.querySelector('td[data-slot="select"]')).toBeTruthy();
+    expect(phone.container.querySelector('td[data-primary]')).toHaveTextContent('Bar');
+    expect(phone.container.querySelector('td[data-label="Status"]')).toBeTruthy();
+    expect(phone.container.querySelector('td[data-label="Updated"]')).toBeTruthy();
+    phone.unmount();
+    // Negative control: a component that always stacks would pass the half above.
+    mobile.value = false;
+    expect(renderTable().container.querySelector('table')).not.toHaveClass('admin-table-cards');
   });
 
   it('uses the type-specific word rather than flattening to "Archived"', () => {

@@ -21,6 +21,7 @@ import {
   SquareArrowOutUpRight,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AdminSelectionCheckbox as Checkbox } from '@/components/admin/primitives/AdminSelectionCheckbox';
 import { Badge } from '@/components/ui/badge';
@@ -394,6 +395,10 @@ function ContentListTableBody({
   const open = (item: ListItem) =>
     onEditRow ? onEditRow(item.raw ?? {}) : onEdit(item.contentType, item.id);
   const colCount = (contentTypeId ? 5 : 6) + extraColumns.length;
+  // Phones: rows render as stacked cards (`.admin-table-cards` in index.css),
+  // the same layout AdminDataTable and AdminSimpleTable use. A sideways-scrolling
+  // grid showed only the checkbox and the title on a 390px screen.
+  const stacked = useIsMobile();
 
   return (
     <div
@@ -409,7 +414,11 @@ function ContentListTableBody({
         </p>
       )}
       <div className="overflow-x-auto">
-        <Table variant="admin" aria-label={config?.label?.plural ?? 'All content'}>
+        <Table
+          variant="admin"
+          aria-label={config?.label?.plural ?? 'All content'}
+          className={stacked ? 'admin-table-cards' : undefined}
+        >
           <TableHeader className="bg-card">
             <TableRow>
               <TableHead style={{ width: 60, padding: '0 8px' }}>
@@ -479,7 +488,7 @@ function ContentListTableBody({
               <TableSkeleton columns={colCount} />
             ) : items.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={colCount} className="p-0 border-0">
+                <TableCell colSpan={colCount} className="col-span-full p-0 border-0">
                   <EmptyState
                     config={config}
                     hasSearch={!!debouncedSearch}
@@ -523,7 +532,7 @@ function ContentListTableBody({
                     data-admin-row=""
                     className={`focus-within:bg-muted/60 ${isHidden ? 'bg-muted/40' : ''}`}
                   >
-                    <TableCell style={{ width: 60, padding: '0 8px' }}>
+                    <TableCell data-slot="select" style={{ width: 60, padding: '0 8px' }}>
                       <Checkbox
                         aria-label={`Select ${item.title}`}
                         checked={isSelected}
@@ -531,7 +540,7 @@ function ContentListTableBody({
                       />
                     </TableCell>
 
-                    <TableCell className="min-w-[240px]">
+                    <TableCell data-primary="" className="min-w-[240px]">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold leading-snug text-pretty text-foreground">
                         {workspace ? (
                           <button
@@ -616,6 +625,7 @@ function ContentListTableBody({
                     {extraColumns.map((f) => (
                       <TableCell
                         key={f.name}
+                        data-label={f.label}
                         className="tabular-nums"
                         style={{ textAlign: numericColumn(f) ? 'right' : 'left' }}
                       >
@@ -641,7 +651,7 @@ function ContentListTableBody({
                     ))}
 
                     {!contentTypeId && (
-                      <TableCell>
+                      <TableCell data-label="Type">
                         <Badge
                           className="h-5 text-xs2 font-semibold"
                           style={{
@@ -654,7 +664,7 @@ function ContentListTableBody({
                       </TableCell>
                     )}
 
-                    <TableCell>
+                    <TableCell data-label="Status">
                       <Editable
                         disabled={workspace}
                         contentType={item.contentType}
@@ -681,7 +691,7 @@ function ContentListTableBody({
                       </Editable>
                     </TableCell>
 
-                    <TableCell>
+                    <TableCell data-label="Updated">
                       {item.updatedAt ? (
                         <Tooltip>
                           <TooltipTrigger asChild>
@@ -699,6 +709,7 @@ function ContentListTableBody({
                     </TableCell>
 
                     <TableCell
+                      data-slot={workspace ? 'actions' : undefined}
                       className={workspace ? 'sticky right-0 bg-card text-right' : 'text-right'}
                     >
                       {workspace ? (
@@ -711,7 +722,9 @@ function ContentListTableBody({
                           actions={rowActions?.(item.raw ?? {}, () => onRefresh?.()) ?? []}
                         />
                       ) : (
-                        <div className="flex items-center justify-end gap-2">
+                        <div
+                          className={`flex items-center gap-2 ${stacked ? 'justify-start' : 'justify-end'}`}
+                        >
                           <Tooltip>
                             <TooltipTrigger asChild>
                               <Button
