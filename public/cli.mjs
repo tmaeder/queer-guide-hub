@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Official Queer Guide CLI. Node.js 22+, no dependencies or credentials.
 import { pathToFileURL } from 'node:url';
+import { realpathSync } from 'node:fs';
 
 const HELP = `Queer Guide CLI 1.0.0
 Usage: node queer-guide.mjs <command> [--json]
@@ -121,5 +122,5 @@ export async function run(args, io = {}) {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href)
   process.exitCode = await run(process.argv.slice(2));

@@ -25,6 +25,7 @@ function organizationLd(overrides?: OrgOverrides) {
     url: SITE_ORIGIN,
     description:
       'Queer Guide is an independent, community-led guide to LGBTQ+ venues, events, travel, news and community knowledge worldwide.',
+    knowsAbout: ['LGBTQ+ travel guide', 'LGBTQ+ venues', 'LGBTQ+ events'],
     contactPoint: {
       '@type': 'ContactPoint',
       contactType: 'legal and privacy enquiries',

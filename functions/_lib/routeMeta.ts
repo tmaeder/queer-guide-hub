@@ -20,7 +20,7 @@ const DEFAULT_DESCRIPTION =
   'The global guide to LGBTQ+ venues, events, travel and community. Find safe spaces near you and around the world.';
 
 export const DEFAULT_META: RouteMeta = {
-  title: 'Queer Guide — LGBTQ+ Safe Spaces, Events & Community',
+  title: 'Queer Guide — LGBTQ+ Travel Guide, Venues & Events',
   description: DEFAULT_DESCRIPTION,
   ogImage: DEFAULT_OG_IMAGE,
 };
@@ -32,6 +32,16 @@ export const STATIC_ROUTE_META: Record<string, RouteMeta> = {
     description:
       'Free public guide, REST API and MCP access, optional donations and external vendor pricing.',
   },
+  '/mcp': {
+    title: 'Queer Guide MCP server — Model Context Protocol',
+    description:
+      'Connect agents to the official Queer Guide MCP server for public LGBTQ+ search, entity details and travel knowledge.',
+  },
+  '/cli': {
+    title: 'Queer Guide CLI — official command-line tool',
+    description:
+      'Download the official Queer Guide CLI for public guide pages and live LGBTQ+ search. Node.js 22+, no dependencies or API key.',
+  },
   '/docs': {
     title: 'Queer Guide public API and agent documentation',
     description:
@@ -42,7 +52,7 @@ export const STATIC_ROUTE_META: Record<string, RouteMeta> = {
     description: 'The Queer Guide API, open data, methods, standards and tools in one place.',
   },
   '/': {
-    title: 'Queer Guide — LGBTQ+ Safe Spaces, Events & Community',
+    title: 'Queer Guide — LGBTQ+ Travel Guide, Venues & Events',
     description: DEFAULT_DESCRIPTION,
   },
   '/venues': HUB_META['/venues'],

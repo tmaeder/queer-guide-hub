@@ -4,7 +4,7 @@
 export function quotaHeaders(limit: number, remaining: number, reset: number): Record<string, string> {
   return {
     'RateLimit-Policy': `"search";q=${limit};w=60`,
-    RateLimit: `"search";r=${remaining};t=${reset}`,
+    RateLimit: `"search";a=${remaining};w=${reset}`,
     'RateLimit-Limit': String(limit),
     'RateLimit-Remaining': String(remaining),
     'RateLimit-Reset': String(reset),

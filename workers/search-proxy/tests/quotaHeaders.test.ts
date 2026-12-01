@@ -16,7 +16,7 @@ describe('existing search quotas are machine-readable', () => {
     const r = await worker.fetch(new Request('https://search.queer.guide/search'), env, ctx);
     expect(r.status).toBe(405);
     expect(r.headers.get('RateLimit-Policy')).toBe('"search";q=60;w=60');
-    expect(r.headers.get('RateLimit')).toBe('"search";r=47;t=45');
+    expect(r.headers.get('RateLimit')).toBe('"search";a=47;w=45');
     expect(r.headers.get('RateLimit-Remaining')).toBe('47');
     expect(r.headers.get('Access-Control-Expose-Headers')).toContain('RateLimit-Policy');
     expect(env.SESSION_CACHE.put).toHaveBeenCalledWith(expect.stringContaining('rl:/search:'), '13', { expirationTtl: 120 });
@@ -26,7 +26,7 @@ describe('existing search quotas are machine-readable', () => {
     const { env, ctx } = harness(120);
     const r = await worker.fetch(new Request('https://search.queer.guide/autocomplete'), env, ctx);
     expect(r.status).toBe(429);
-    expect(r.headers.get('RateLimit')).toBe('"search";r=0;t=45');
+    expect(r.headers.get('RateLimit')).toBe('"search";a=0;w=45');
     expect(r.headers.get('RateLimit-Limit')).toBe('120');
     expect(r.headers.get('Retry-After')).toBe('45');
     expect((await r.json()).code).toBe('rate_limited');
