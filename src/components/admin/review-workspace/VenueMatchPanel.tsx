@@ -52,8 +52,8 @@ export function VenueMatchPanel({
     onSelect(null);
   };
   return (
-    <section aria-label="Venue comparison" className="mt-6 space-y-4 border-y border-border py-6">
-      <div className="flex items-center justify-between gap-4">
+    <section aria-label="Venue comparison" className="mt-4 space-y-2 border-y border-border py-4">
+      <div className="flex items-center justify-between gap-2">
         <h3 className="text-base font-semibold">Match the source venue</h3>
         <Button
           variant="ghost"
@@ -70,8 +70,8 @@ export function VenueMatchPanel({
         </Button>
       </div>
       {context && (
-        <div className="space-y-2 bg-muted/40 p-4 text-sm">
-          <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-2 bg-muted/40 p-2 text-sm">
+          <div className="grid gap-2 sm:grid-cols-2">
             <div className="space-y-1">
               <h4 className="font-semibold">Saved event location</h4>
               <p>{context.event.venue_name || 'Venue name missing'}</p>
@@ -154,11 +154,11 @@ export function VenueMatchPanel({
             {context.candidates.map((candidate) => {
               const website = reviewHttpUrl(candidate.website);
               return (
-                <div key={candidate.id} className="py-4">
+                <div key={candidate.id} className="py-2">
                   <label
                     aria-label={`Select ${candidate.name}`}
                     htmlFor={`venue-candidate-${candidate.id}`}
-                    className="flex min-h-11 cursor-pointer items-start gap-4"
+                    className="flex min-h-11 cursor-pointer items-start gap-2"
                   >
                     <input
                       type="radio"

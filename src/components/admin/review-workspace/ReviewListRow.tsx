@@ -1,0 +1,70 @@
+import { ChevronDown, ChevronRight } from '@/components/icons';
+import { cn } from '@/lib/utils';
+import type { ReviewItem } from '@/hooks/useAdminReview';
+import { reviewAge, reviewImage, reviewTypeLabel } from './reviewContracts';
+import { ReviewThumb } from './ReviewMedia';
+
+/** Group header: the shared question and how many cases ask it. */
+export function ReviewGroupHeader({
+  question,
+  count,
+  open,
+  onToggle,
+}: {
+  question: string;
+  count: number;
+  open: boolean;
+  onToggle: () => void;
+}) {
+  const Icon = open ? ChevronDown : ChevronRight;
+  return (
+    <button
+      type="button"
+      aria-expanded={open}
+      onClick={onToggle}
+      className="flex min-h-10 w-full items-center gap-2 border-b border-border px-4 text-left text-xs font-semibold text-muted-foreground hover:text-foreground"
+    >
+      <Icon size={14} className="shrink-0 text-muted-foreground" />
+      <span className="min-w-0 flex-1 truncate">{question}</span>
+      <span className="shrink-0 tabular-nums text-muted-foreground">{count}</span>
+    </button>
+  );
+}
+
+/** One case: thumbnail, name, one short line. Detail and evidence live in the panel. */
+export function ReviewListRow({
+  item,
+  active,
+  onSelect,
+  detail,
+}: {
+  item: ReviewItem;
+  active: boolean;
+  onSelect: () => void;
+  /** Optional short reason (news gate reason); replaces the type label when present. */
+  detail?: string;
+}) {
+  const age = reviewAge(item.created_at);
+  return (
+    <button
+      type="button"
+      aria-current={active ? 'true' : undefined}
+      aria-label={`${item.title}, ${reviewTypeLabel(item)}${item.overdue ? ', overdue' : ''}`}
+      onClick={onSelect}
+      className={cn(
+        'flex min-h-12 w-full items-center gap-2 border-b border-border px-4 py-1.5 text-left',
+        active ? 'bg-muted' : 'hover:bg-muted/60',
+      )}
+    >
+      <ReviewThumb src={reviewImage(item)} name={item.title} />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm font-medium">{item.title}</span>
+        <span className="block truncate text-xs text-muted-foreground">
+          {detail ?? reviewTypeLabel(item)}
+          {age && ` · ${age}`}
+          {item.overdue && ' · overdue'}
+        </span>
+      </span>
+    </button>
+  );
+}

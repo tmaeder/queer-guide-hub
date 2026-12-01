@@ -283,7 +283,7 @@ export function StructuredFieldEditor({
 
   return (
     <section aria-labelledby="review-fields-heading" className="border-t border-border">
-      <div className="flex items-center justify-between gap-4 bg-muted/40 px-4 py-2">
+      <div className="flex items-center justify-between gap-2 bg-muted/40 px-4 py-2">
         <div>
           <h3 id="review-fields-heading" className="text-13 font-semibold">
             Review fields
@@ -299,7 +299,7 @@ export function StructuredFieldEditor({
           </Button>
         )}
       </div>
-      <div className="grid gap-x-4 gap-y-4 p-4 xl:grid-cols-2">
+      <div className="grid gap-x-4 gap-y-4 p-2 xl:grid-cols-2">
         {entries.map(([key, original]) => {
           const value = key in drafts ? drafts[key] : original;
           const controlKind = fieldControlKind(entityType, key);

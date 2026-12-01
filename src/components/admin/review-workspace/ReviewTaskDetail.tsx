@@ -1,11 +1,10 @@
 import { JevReviewStatus } from './JevReviewStatus';
 import { useState } from 'react';
-import { ArrowLeft, Check, ExternalLink, Pencil, SkipForward } from '@/components/icons';
+import { Check, ExternalLink, Pencil, SkipForward } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Badge } from '@/components/ui/badge';
 import { useAdminShell } from '@/components/admin/shell/AdminShell';
 import { StructuredValue } from '@/components/admin/triage/StructuredDataView';
 import { GovernanceSelectField } from '@/components/admin/triage/GovernanceFieldControls';
@@ -93,7 +92,7 @@ interface Props {
   onSkip: () => void;
   onBack: () => void;
 }
-export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip, onBack }: Props) {
+export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Props) {
   const { openEditor } = useAdminShell();
   const contract = reviewContract(item);
   const meta = item.meta ?? {};
@@ -256,47 +255,8 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip, onBack
       className="flex h-full min-h-0 flex-col bg-background"
       aria-label={`Review ${item.title}`}
     >
-      <div className="flex shrink-0 items-center justify-between gap-4 border-b border-border px-4 py-4 md:px-6">
-        <div className="flex min-w-0 items-center gap-2">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onBack}
-            className="md:hidden"
-            aria-label="Back to queue"
-          >
-            <ArrowLeft size={16} />
-          </Button>
-          <Badge variant={item.risk === 'safety' ? 'destructive' : 'secondary'}>
-            {item.source_label}
-          </Badge>
-          {item.overdue && <span className="text-xs font-medium text-destructive">Overdue</span>}
-        </div>
-        {editable && (
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() =>
-              openEditor(
-                item.entity_table === 'tag' ? 'unified_tags' : item.entity_table!,
-                item.entity_id,
-              )
-            }
-          >
-            <Pencil size={14} className="mr-1.5" />
-            Edit record
-          </Button>
-        )}
-      </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-6 md:px-6">
-        <h2 className="break-words font-sans text-title font-bold leading-snug">{item.title}</h2>
-        <p className="mt-2 break-words text-sm text-muted-foreground">
-          {item.subtitle
-            ? /^[a-zA-Z][a-zA-Z0-9_]*$/.test(item.subtitle)
-              ? item.subtitle.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase())
-              : item.subtitle
-            : 'Review the evidence and choose the appropriate outcome.'}
-        </p>
+      {/* Title, source, overdue, Edit and the mobile back button live in ReviewDecisionHeader. */}
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-2 text-sm md:px-6">
         {venueMatch && (
           <VenueMatchPanel
             item={item}
@@ -318,7 +278,7 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip, onBack
               : undefined
           }
         />
-        <div className="mt-6 border-y border-border py-4">
+        <div className="mt-4 border-y border-border py-2">
           <h3 className="text-sm font-semibold">Decision</h3>
           <p className="mt-1 max-w-prose text-sm leading-relaxed">{contract.consequence}</p>
           {contract.rejectConsequence && (
@@ -328,7 +288,7 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip, onBack
           )}
         </div>
         {personalityPublication && (
-          <section aria-label="Publication requirements" className="mt-6 space-y-4">
+          <section aria-label="Publication requirements" className="mt-4 space-y-2">
             <h3 className="text-sm font-semibold">Before publishing</h3>
             {publicationContext.isError ||
             (!publicationContext.isFetching && !publicationRecord) ? (
@@ -350,8 +310,8 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip, onBack
             )}
             <p className="max-w-prose text-sm text-muted-foreground">
               Summary, community explanation, and connection category each need current verified
-              source evidence. Publication still requires consent and a human decision. After
-              saving changes, reload current record here.
+              source evidence. Publication still requires consent and a human decision. After saving
+              changes, reload current record here.
             </p>
             {editable && (
               <Button
@@ -365,12 +325,12 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip, onBack
             )}
           </section>
         )}
-        <div className="mt-6 flex flex-col gap-6">
-          <details className="border-y border-border py-4">
+        <div className="mt-4 flex flex-col gap-4">
+          <details className="border-y border-border py-2">
             <summary className="cursor-pointer text-sm font-semibold">
               Full proposal and detector details
             </summary>
-            <div className="mt-4 space-y-6">
+            <div className="mt-2 space-y-4">
               {evidenceEntries.map(([key, value]) => (
                 <div key={key}>
                   <h3 className="mb-2 text-sm font-medium">
@@ -386,7 +346,7 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip, onBack
             </div>
           </details>
           {workflow === 'org-link-review' && (
-            <fieldset className="flex flex-col gap-4">
+            <fieldset className="flex flex-col gap-2">
               <legend className="mb-2 text-sm font-semibold">Business to link</legend>
               <GovernanceSelectField
                 value={adoptionChoice}
@@ -433,13 +393,13 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip, onBack
           )}
           {workflow === 'brand-ownership' && (
             <fieldset>
-              <legend className="mb-4 text-sm font-semibold">Ownership claims to publish</legend>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <legend className="mb-2 text-sm font-semibold">Ownership claims to publish</legend>
+              <div className="grid gap-2 sm:grid-cols-2">
                 {OWNERSHIP_VOCAB.map((tag) => (
                   <label
                     key={tag}
                     htmlFor={`ownership-${tag}`}
-                    className="flex min-h-10 items-center gap-4 text-sm"
+                    className="flex min-h-10 items-center gap-2 text-sm"
                   >
                     <Checkbox
                       id={`ownership-${tag}`}
@@ -522,7 +482,7 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip, onBack
             </label>
           )}
           {workflow === 'tag-merges' && (
-            <label htmlFor="review-distinct" className="flex min-h-10 items-center gap-4 text-sm">
+            <label htmlFor="review-distinct" className="flex min-h-10 items-center gap-2 text-sm">
               <Checkbox
                 id="review-distinct"
                 checked={keepDistinct}
@@ -556,9 +516,9 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip, onBack
             )}
         </div>
       </div>
-      <footer className="shrink-0 border-t border-border bg-background px-4 py-4 md:px-6">
+      <footer className="shrink-0 border-t border-border bg-background px-4 py-2 md:px-6">
         {(error || validation) && (
-          <p role="alert" className="mb-4 text-sm leading-relaxed text-destructive">
+          <p role="alert" className="mb-2 text-sm leading-relaxed text-destructive">
             {error || validation}
           </p>
         )}

@@ -33,6 +33,8 @@ interface TriageDetailPanelProps {
   onAnswersChange: (patch: Partial<TriageAnswers>) => void;
   onAction: (action: TriageAction) => void;
   isActionLoading: boolean;
+  /** The review page renders its own compact header; hide the duplicate one here. */
+  hideHeader?: boolean;
 }
 
 function formatDate(dateStr: string): string {
@@ -90,6 +92,7 @@ export function TriageDetailPanel({
   onAnswersChange,
   onAction,
   isActionLoading,
+  hideHeader = false,
 }: TriageDetailPanelProps) {
   const { data: entityData, isLoading: entityLoading } = useEntityData(item);
   const { data: stagingData } = useStagingData(item);
@@ -200,8 +203,11 @@ export function TriageDetailPanel({
 
   return (
     <div className="flex flex-col h-full">
-      {/* Header */}
-      <div className="space-y-1.5 border-b border-border bg-background px-4 py-2">
+      {/* Header (the review page renders its own compact header above this panel) */}
+      <div
+        hidden={hideHeader}
+        className="space-y-1.5 border-b border-border bg-background px-4 py-2"
+      >
         <div className="flex items-center gap-2 flex-wrap">
           <Badge variant="outline" className="text-2xs normal-case">
             {humanize(item.queue_type)}
@@ -219,7 +225,7 @@ export function TriageDetailPanel({
         {item.subtitle && (
           <p className="text-xs text-muted-foreground">{humanize(item.subtitle)}</p>
         )}
-        <div className="flex items-center gap-4 text-2xs text-muted-foreground">
+        <div className="flex items-center gap-2 text-2xs text-muted-foreground">
           <span className="inline-flex items-center gap-1">
             <Clock className="h-3 w-3" />
             {formatDate(item.created_at)}
@@ -298,7 +304,7 @@ export function TriageDetailPanel({
             )}
 
             {isDedup && namesake && (
-              <div className="border-t border-destructive/30 bg-destructive/[0.03] px-6 py-4">
+              <div className="border-t border-destructive/30 bg-destructive/[0.03] px-6 py-2">
                 <div className="flex items-start gap-2">
                   <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
                   <div className="min-w-0 space-y-2">
@@ -322,7 +328,7 @@ export function TriageDetailPanel({
             )}
 
             {requiresConfirm && (
-              <div className="border-t border-destructive/30 bg-destructive/[0.03] px-6 py-4">
+              <div className="border-t border-destructive/30 bg-destructive/[0.03] px-6 py-2">
                 <div className="flex items-start gap-2">
                   <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
                   <div className="min-w-0 space-y-2">
@@ -350,7 +356,7 @@ export function TriageDetailPanel({
             {diffs.length > 0 && (
               <div className="border-t">
                 <p className="px-4 py-1.5 text-2xs font-medium text-muted-foreground uppercase tracking-wider bg-muted/50">
-                  Changes
+                  What would change
                 </p>
                 <FieldDiffView diffs={diffs} />
               </div>
@@ -385,7 +391,7 @@ export function TriageDetailPanel({
                       {confidenceRows.map(([field, conf]) => (
                         <div
                           key={field}
-                          className="flex items-baseline justify-between gap-4 py-1 text-xs"
+                          className="flex items-baseline justify-between gap-2 py-1 text-xs"
                         >
                           <span className="text-muted-foreground text-2xs uppercase tracking-wider">
                             {formatMetaKey(field)}
@@ -405,13 +411,13 @@ export function TriageDetailPanel({
 
             {/* Structured meta */}
             {metaEntries.length > 0 && (
-              <div className="border-t">
-                <p className="px-4 py-1.5 text-2xs font-medium text-muted-foreground uppercase tracking-wider bg-muted/50">
-                  Context
-                </p>
+              <details className="border-t">
+                <summary className="cursor-pointer px-4 py-1.5 text-xs text-muted-foreground">
+                  Technical details
+                </summary>
                 <div className="divide-y">
                   {metaEntries.map(([key, value]) => (
-                    <div key={key} className="flex items-baseline gap-4 px-4 py-1.5 text-xs">
+                    <div key={key} className="flex items-baseline gap-2 px-4 py-1.5 text-xs">
                       <span className="text-muted-foreground shrink-0 w-32 text-2xs uppercase tracking-wider">
                         {formatMetaKey(key)}
                       </span>
@@ -421,7 +427,7 @@ export function TriageDetailPanel({
                     </div>
                   ))}
                 </div>
-              </div>
+              </details>
             )}
           </>
         )}
@@ -429,7 +435,7 @@ export function TriageDetailPanel({
 
       {/* Action bar — or a deep link out for queues decided elsewhere */}
       {!capabilitiesLoading && externalConsole ? (
-        <div className="flex items-center justify-between gap-4 border-t border-border bg-background p-4">
+        <div className="flex items-center justify-between gap-2 border-t border-border bg-background p-2">
           <p className="text-13 text-muted-foreground">
             {externalConsoleNoteFor(item.queue_type) ??
               'Decided in its own console — approving picks a target business.'}
@@ -507,7 +513,7 @@ function ProgrammeChildChoice({
   const chosen = sides.find((s) => s.id === parentId);
 
   return (
-    <div className="mt-4 space-y-2 rounded-element border border-input px-4 py-4">
+    <div className="mt-2 space-y-2 rounded-element border border-input px-4 py-2">
       <p className="text-13 font-bold">Not a duplicate? One is part of the other:</p>
       <div className="flex flex-wrap gap-2">
         {sides.map((s) => (

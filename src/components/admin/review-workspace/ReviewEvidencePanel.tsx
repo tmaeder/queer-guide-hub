@@ -1,4 +1,5 @@
 import { ExternalLink, RefreshCw } from '@/components/icons';
+import { ReviewImage } from './ReviewMedia';
 import { Button } from '@/components/ui/button';
 import { StructuredValue } from '@/components/admin/triage/StructuredDataView';
 import { useReviewContext } from '@/hooks/useReviewContext';
@@ -22,8 +23,6 @@ const FACTS = [
   'description',
 ];
 const label = (key: string) => key.replace(/_/g, ' ').replace(/^./, (s) => s.toUpperCase());
-const date = (value: string) =>
-  Number.isFinite(Date.parse(value)) ? new Date(value).toLocaleString() : 'Unknown';
 export function ReviewEvidencePanel({
   item,
   candidateOrganizationId,
@@ -47,28 +46,14 @@ export function ReviewEvidencePanel({
       .map(reviewHttpUrl)
       .find((url): url is string => !!url) ?? null;
   return (
-    <div className="mt-6 space-y-6">
-      <section aria-label="Review question" className="bg-muted/40 p-4">
-        <h3 className="text-base font-semibold leading-snug">{reviewQuestion(item)}</h3>
-        <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-xs text-muted-foreground">
-          <div>
-            <dt className="inline">Queued </dt>
-            <dd className="inline">{date(item.created_at)}</dd>
-          </div>
-          <div>
-            <dt className="inline">Model confidence </dt>
-            <dd className="inline tabular-nums">
-              {item.confidence_score == null
-                ? 'Not provided'
-                : `${Math.round(item.confidence_score * 100)}%`}
-            </dd>
-          </div>
-        </dl>
-        <p className="mt-2 text-xs text-muted-foreground">
+    <div className="space-y-4">
+      <section aria-label="Review question">
+        <h3 className="text-sm font-semibold leading-snug">{reviewQuestion(item)}</h3>
+        <p className="mt-1 text-xs text-muted-foreground">
           Confidence is an estimate, not verification of the source.
         </p>
         {item.queue_type === 'liveness' && (
-          <p className="mt-4 text-sm leading-relaxed">
+          <p className="mt-2 text-sm leading-relaxed">
             A broken website or a past event date does not establish closure. Check the latest
             signals and the business’s current source before archiving.
           </p>
@@ -112,7 +97,7 @@ export function ReviewEvidencePanel({
       <section aria-label="Source evidence">
         <h3 className="text-sm font-semibold">Source evidence</h3>
         {sources.length ? (
-          <ul className="mt-4 space-y-4">
+          <ul className="mt-2 space-y-2">
             {sources.map((source) => (
               <li key={`${source.url}:${source.quote ?? ''}`} className="min-w-0 text-sm">
                 <a
@@ -141,7 +126,7 @@ export function ReviewEvidencePanel({
         )}
       </section>
       <section aria-label="Current record">
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center justify-between gap-2">
           <h3 className="text-sm font-semibold">Current record</h3>
           <Button
             size="sm"
@@ -155,17 +140,17 @@ export function ReviewEvidencePanel({
           </Button>
         </div>
         {context.isLoading ? (
-          <div role="status" className="mt-4 animate-pulse space-y-2">
+          <div role="status" className="mt-2 animate-pulse space-y-2">
             <span className="sr-only">Loading current record…</span>
             <div className="h-4 w-2/3 bg-muted" />
             <div className="h-16 bg-muted" />
           </div>
         ) : context.isError ? (
-          <p role="alert" className="mt-4 text-sm text-destructive">
+          <p role="alert" className="mt-2 text-sm text-destructive">
             Current record could not be loaded. Reload to check the live values before deciding.
           </p>
         ) : !record ? (
-          <p className="mt-4 text-sm text-muted-foreground">
+          <p className="mt-2 text-sm text-muted-foreground">
             The live record is unavailable for comparison. The proposal below may contain historical
             values.
           </p>
@@ -176,21 +161,11 @@ export function ReviewEvidencePanel({
               {context.data?.location ? ` · ${context.data.location}` : ''}
             </p>
             {image && (
-              <a
-                href={image}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Open current image"
-              >
-                <img
-                  src={image}
-                  alt={`Current cover for ${item.title}`}
-                  className="mt-4 max-h-48 max-w-full rounded-element object-contain"
-                  loading="lazy"
-                />
-              </a>
+              <div className="mt-2">
+                <ReviewImage src={image} label={`Current cover for ${item.title}`} />
+              </div>
             )}
-            <dl className="mt-4 grid gap-4 sm:grid-cols-2">
+            <dl className="mt-2 grid gap-2 sm:grid-cols-2">
               {FACTS.filter((key) => record[key] != null && record[key] !== '').map((key) => (
                 <div
                   key={key}
@@ -204,7 +179,7 @@ export function ReviewEvidencePanel({
               ))}
             </dl>
             {field && (
-              <div className="mt-4 grid gap-4 border-y border-border py-4 sm:grid-cols-2">
+              <div className="mt-2 grid gap-2 border-y border-border py-2 sm:grid-cols-2">
                 <div>
                   <h4 className="mb-2 text-xs font-medium text-muted-foreground">
                     Current {label(field).toLowerCase()}
@@ -224,10 +199,10 @@ export function ReviewEvidencePanel({
       </section>
       {!!context.data?.signals.length && (
         <section aria-label="Recent existence signals">
-          <h3 className="mb-4 text-sm font-semibold">Recent existence signals</h3>
+          <h3 className="mb-2 text-sm font-semibold">Recent existence signals</h3>
           <div className="divide-y divide-border">
             {context.data.signals.map((signal, index) => (
-              <div key={index} className="py-4">
+              <div key={index} className="py-2">
                 <StructuredValue value={signal} />
               </div>
             ))}
