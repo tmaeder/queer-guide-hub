@@ -23,6 +23,7 @@ import { isVenueMatchReview, reviewContract } from './reviewContracts';
 import type { ReviewFlag } from './RecordPreview';
 import { ReviewEvidencePanel } from './ReviewEvidencePanel';
 import { PublicationReview } from './PublicationReview';
+import { publicationEvidence, type ClaimRow } from './publicationEvidence';
 import { useReviewContext } from '@/hooks/useReviewContext';
 
 function Lookup({
@@ -142,7 +143,18 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
         ]
       : []),
   ];
-  const publicationMissing = publicationFlags.map((flag) => flag.reason);
+  const publicationClaims = (publicationContext.data?.claims ?? []) as unknown as ClaimRow[];
+  const publicationUnsourced = publicationRecord
+    ? publicationEvidence(publicationRecord, publicationClaims).filter(
+        (e) => e.status === 'missing',
+      )
+    : [];
+  const publicationMissing = [
+    ...publicationFlags.map((flag) => flag.reason),
+    ...(publicationFlags.length
+      ? []
+      : publicationUnsourced.map((e) => `No source for ${e.field}.`)),
+  ];
   // With nothing missing, the claim itself is what a person must check.
   const reviewFlags: ReviewFlag[] | undefined = !personalityPublication
     ? undefined
@@ -314,6 +326,7 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
             <PublicationReview
               key={String(publicationRecord.updated_at ?? '')}
               record={publicationRecord}
+              claims={publicationClaims}
               title={item.title}
               entityId={item.entity_id ?? ''}
             />
