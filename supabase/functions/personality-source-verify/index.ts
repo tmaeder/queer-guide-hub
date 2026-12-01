@@ -66,7 +66,10 @@ interface Fetched {
   confidence: number; connection_basis: string | null
 }
 
-async function fetchJson(url: string): Promise<any> {
+type JsonObj = { [key: string]: unknown }
+const obj = (v: unknown): JsonObj => (v && typeof v === 'object' ? (v as JsonObj) : {})
+
+async function fetchJson(url: string): Promise<JsonObj> {
   const res = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(10000) })
   if (!res.ok) throw new Error(`${res.status} ${url}`)
   return res.json()
@@ -79,17 +82,22 @@ async function wikipedia(url: string): Promise<{ title: string; text: string; qi
   const api = 'https://en.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=extracts|pageprops' +
     `&explaintext=1&ppprop=wikibase_item&titles=${encodeURIComponent(title)}`
   const j = await fetchJson(api)
-  const page = Object.values(j?.query?.pages ?? {})[0] as any
-  if (!page?.extract) return null
-  return { title: page.title ?? title, text: String(page.extract).slice(0, MAX_TEXT), qid: page.pageprops?.wikibase_item ?? null }
+  const page = obj(Object.values(obj(obj(j.query).pages))[0])
+  if (!page.extract) return null
+  const qid = obj(page.pageprops).wikibase_item
+  return {
+    title: typeof page.title === 'string' ? page.title : title,
+    text: String(page.extract).slice(0, MAX_TEXT),
+    qid: typeof qid === 'string' ? qid : null,
+  }
 }
 
 async function enwikiFor(qid: string): Promise<string | null> {
   const j = await fetchJson(
     `https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=sitelinks&sitefilter=enwiki&ids=${qid}`,
   )
-  const t = j?.entities?.[qid]?.sitelinks?.enwiki?.title
-  return t ? `https://en.wikipedia.org/wiki/${encodeURIComponent(t.replace(/ /g, '_'))}` : null
+  const t = obj(obj(obj(obj(j.entities)[qid]).sitelinks).enwiki).title
+  return typeof t === 'string' ? `https://en.wikipedia.org/wiki/${encodeURIComponent(t.replace(/ /g, '_'))}` : null
 }
 
 async function webPage(url: string): Promise<{ title: string; text: string } | null> {
@@ -148,8 +156,8 @@ Schema: {"drafts":{"description"?:string,"lgbti_details"?:string,"lgbti_connecti
  "evidence":{"<field>":{"source":<number>,"quotes":[string, ...]}|null}}
 Give evidence for every field listed under GROUND, for the value shown or for your draft. Up to 4 quotes per field.`
 
-function parseJson(text: unknown): any {
-  if (text && typeof text === 'object') return text
+function parseJson(text: unknown): JsonObj | null {
+  if (text && typeof text === 'object') return text as JsonObj
   const m = String(text ?? '').match(/\{[\s\S]*\}/)
   try { return m ? JSON.parse(m[0]) : null } catch { return null }
 }
@@ -181,7 +189,8 @@ async function verifyOne(supabase: ReturnType<typeof getServiceClient>, c: Candi
 
   const drafts: Fields = {}
   for (const f of toDraft) {
-    const v = typeof j.drafts?.[f] === 'string' ? j.drafts[f].trim() : null
+    const d = obj(j.drafts)[f]
+    const v = typeof d === 'string' ? d.trim() : null
     if (!v || !fieldShapeOk(f, v)) return { state: 'unsupported', detail: `no valid draft for ${f}` }
     drafts[f] = v
   }
@@ -189,8 +198,8 @@ async function verifyOne(supabase: ReturnType<typeof getServiceClient>, c: Candi
   const claims: unknown[] = []
   for (const f of toGround) {
     const value = drafts[f] ?? c.fields[f]
-    const ev = j.evidence?.[f]
-    const src = sources[Number(ev?.source) - 1]
+    const ev = obj(obj(j.evidence)[f])
+    const src = sources[Number(ev.source) - 1]
     if (!src) { failures[f] = 'no_source_cited'; continue }
     const v = groundingVerdict(f, ev.quotes, src.text)
     if (!v.ok) { failures[f] = v.reason; continue }
