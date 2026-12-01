@@ -6472,6 +6472,30 @@ const DISOWNED_PROSE_CEILING = 380
   }
 }
 
+// ── Data invariants (automation quality A) ─────────────────────────
+{
+  const res = await fetch(`${BASE}/rest/v1/rpc/data_invariant_signals`, {
+    method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: '{}',
+  })
+  if (res.status === 404) {
+    console.warn('⚠ data_invariant_signals not deployed yet (migration pending)')
+  } else if (!res.ok) {
+    console.error(`✗ data_invariant_signals HTTP ${res.status}`); FAILED = true
+  } else {
+    const s = await res.json()
+    if (!s?.probe_ok || !s.checks) { console.error('✗ data invariants probe empty'); FAILED = true }
+    else if (!s.last_run_at || Date.now() - Date.parse(s.last_run_at) > 36 * 3600e3) {
+      console.error(`✗ data invariants have not run since ${s.last_run_at}`); FAILED = true
+    } else {
+      for (const [slug, r] of Object.entries(s.results ?? {})) {
+        if (r.examined == null || r.examined === 0) { console.error(`✗ invariant ${slug} examined ${r.examined ?? 'no'} rows (no live run)`); FAILED = true }
+        else if (r.violations > r.baseline) { console.error(`✗ invariant ${slug}: ${r.violations} > baseline ${r.baseline}`); FAILED = true }
+        else console.log(`✓ invariant ${slug}: ${r.violations} (baseline ${r.baseline}, repaired ${r.repaired})`)
+      }
+    }
+  }
+}
+
 if (FAILED) {
   console.error('')
   console.error('✗ Pipeline health check FAILED — every section above ran; each ✗ line is a separate problem')

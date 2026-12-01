@@ -293,7 +293,7 @@ Deno.serve(
       .is('duplicate_of_id', null)
       .not('shell_status', 'in', '(ghost,merged,placeholder)')
       .eq('seo_indexable', true)
-      .or('and(image_url.is.null,curated_image_url.is.null),image_flagged.eq.true')
+      .or('and(image_url.is.null,curated_image_url.is.null),image_flagged.eq.true,enrichment_status->city_image_backfill->>shared_cover.eq.true')
       // A wrong public cover first, then least-recently tried. Ordering by population alone
       // re-selected the same ambiguous head every run and never reached the rest.
       .order('image_flagged', { ascending: false })
@@ -327,9 +327,12 @@ Deno.serve(
     let failed = 0
 
     for (const city of candidates) {
+      // Merge the visit stamp: replacing the whole key wiped shared_cover and any other state.
+      const visitAt = new Date().toISOString()
+      const backfillState = (city.enrichment_status?.city_image_backfill as Record<string, unknown>) ?? {}
       if (!dryRun) {
         await supabase.from('cities').update({
-          enrichment_status: { ...(city.enrichment_status ?? {}), city_image_backfill: { at: new Date().toISOString() } },
+          enrichment_status: { ...(city.enrichment_status ?? {}), city_image_backfill: { ...backfillState, at: visitAt } },
         }).eq('id', city.id)
       }
       const country = city.countries?.name
@@ -409,6 +412,10 @@ Deno.serve(
             .update({
               image_url: best.url,
               image_flagged: false,
+              enrichment_status: {
+                ...(city.enrichment_status ?? {}),
+                city_image_backfill: { ...backfillState, at: visitAt, shared_cover: false },
+              },
               field_provenance: {
                 ...(city.field_provenance ?? {}),
                 image_url: imageProvenance,
