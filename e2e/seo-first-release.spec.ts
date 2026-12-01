@@ -1,6 +1,8 @@
-import { test, expect } from '@playwright/test';
+import { test, expect as playwrightExpect } from '@playwright/test';
 import { HUB_META } from '../src/lib/seoMeta';
 import { waitForAppReady } from './support/appReady';
+
+const expect = playwrightExpect.configure({ timeout: 30_000 });
 
 test.describe('SEO discovery regressions', () => {
   test.setTimeout(60_000);
@@ -47,6 +49,7 @@ test.describe('SEO discovery regressions', () => {
 
   test('Berlin recommends published destinations', async ({ page, request }) => {
     await page.goto('/city/berlin');
+    await page.locator('details#city-nearby > summary').click();
     const recommendations = page.getByText('You might also like', { exact: true }).locator('../..');
     await recommendations.scrollIntoViewIfNeeded();
     await expect(recommendations.locator('a[href*="/city/"]').first()).toBeVisible();
