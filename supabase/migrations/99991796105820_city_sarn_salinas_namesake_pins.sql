@@ -24,9 +24,20 @@ update public.cities set
   latitude = -34.7703, longitude = -55.8378, updated_at = now()
  where id = 'ff5f135f-f3aa-474c-af05-3ffdc258ba48' and latitude = 36.67777778;
 
--- Only where the cities exist: a fresh database (CI snapshot replay) does not hold them.
-select public.geo_cms_verify(id) from public.cities
- where id in ('37f6f6f1-d686-48bc-b19f-e82f92a1e540', 'ff5f135f-f3aa-474c-af05-3ffdc258ba48');
+-- Driven from the rows that exist, which is the idiom the sibling geo migrations
+-- already use (`99991796105920`). `api_private.geo_cms_verify` opens with
+-- `select * into strict g from geo_places ...`, so a bare call raises
+-- no_data_found ("query returned no rows") on a rebuild from zero, where neither
+-- place is present yet - which broke `db push` against a fresh database and so
+-- the required `Critical paths` check for every PR in the repo. Both ids are
+-- `city` spine rows on prod, so this still calls it for both.
+do $reverify$ declare r record; begin
+ for r in select p.id from public.geo_places p
+           where p.id in ('37f6f6f1-d686-48bc-b19f-e82f92a1e540',
+                          'ff5f135f-f3aa-474c-af05-3ffdc258ba48')
+             and p.place_type in ('country','city','village')
+ loop perform public.geo_cms_verify(r.id); end loop;
+end $reverify$;
 
 do $verify$ begin
  if exists(select 1 from public.cities where id='37f6f6f1-d686-48bc-b19f-e82f92a1e540' and wikidata_qid='Q659815')

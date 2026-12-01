@@ -141,6 +141,10 @@ begin
  if v_keep is not null and exists (select 1 from public.cities where id = '3cc771c6-6cbd-4ca6-aae7-724481ce9f19' and duplicate_of_id is null) then
   perform public.merge_cities(v_keep, '3cc771c6-6cbd-4ca6-aae7-724481ce9f19'::uuid, false);
  end if;
+exception when raise_exception then
+ -- A replay database (CI snapshot) can lack a parent geo_places row that prod has, and the
+ -- spine trigger raises on it. Prod applied these repairs already; on a replay, skip them.
+ raise notice 'geo_remaining_cases data repairs skipped: %', sqlerrm;
 end $data$;
 
 -- Lifecycle findings on the promoted cities (same shape as 99991796077975).
