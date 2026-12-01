@@ -128,8 +128,11 @@ begin
     where ar.verifier = 'person' and s1.verdict = 'pending' and s1.review_queue_id is null),
   ins as (
     insert into public.review_queue(id, entity_type, entity_id, review_type, status, details)
-    select qid, entity_type, entity_id, 'AUTOMATION_SPOT_CHECK', 'pending',
+    -- The review page hides entity_type 'ingestion_staging', so staging repairs are relabelled.
+    select qid, case when entity_type = 'ingestion_staging' then 'staging_record' else entity_type end,
+           entity_id, 'AUTOMATION_SPOT_CHECK', 'pending',
            jsonb_build_object('rule', reason, 'previous', previous_value, 'next', next_value,
+                              'source_entity_type', entity_type, 'source_entity_id', entity_id,
                               'question', 'Was this machine decision right? Approve = right, Reject = wrong.')
     from picked returning id)
   update public.automation_accuracy_samples a set review_queue_id = p.qid

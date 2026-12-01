@@ -48,6 +48,9 @@ describe('rule accuracy migration', () => {
   it('spot checks get their own human reason', () => {
     expect(sql).toContain("'AUTOMATION_SPOT_CHECK' then 'spot_check'");
   });
+  it('staging spot checks are relabelled so the review page shows them', () => {
+    expect(sql).toContain("'staging_record'");
+  });
   it('signals are service_role only', () => {
     expect(sql).toMatch(
       /revoke all on function public\.rule_accuracy_signals\(\) from public, anon, authenticated/i,
