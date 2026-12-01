@@ -54,6 +54,18 @@ test.describe('public crawl discovery follow-up', () => {
     expect(html).toContain('Read the full article at');
   });
 
+  test('people hub and sitemap lead to a published public profile', async ({ request }) => {
+    const hub = await (await request.get('/personalities', { headers: bot })).text();
+    const path = hub.match(/href="(\/personalities\/[^"/?#]+)"/)![1];
+    const sitemap = await (await request.get('/sitemap-personalities.xml')).text();
+    expect(sitemap).toContain(`https://queer.guide${path}</loc>`);
+    const response = await request.get(path, { headers: bot });
+    expect(response.status()).toBe(200);
+    const html = await response.text();
+    expect(html).toContain('"@type":"Person"');
+    expect(html).not.toContain('noindex,nofollow');
+  });
+
   test('unknown and opt-in marketplace categories stay noindex', async ({ request }) => {
     for (const path of [
       '/marketplace/category/not-a-department',
