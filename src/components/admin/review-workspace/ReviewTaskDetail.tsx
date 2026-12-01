@@ -172,8 +172,6 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
     Boolean(item.risk_flags?.requires_confirm) ||
     (workflow === 'brand-ownership' &&
       tags.some((t) => (SENSITIVE_TAGS as readonly string[]).includes(t)));
-  const needsEvidence =
-    workflow === 'brand-ownership' && tags.length > 0 && !String(meta.evidence ?? '').trim();
   const evidenceEntries = Object.entries(meta)
     .filter(([key]) => workflow !== 'editorial' || !['draft_long', 'draft_hook'].includes(key))
     .filter(
@@ -205,13 +203,10 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
     if (busy) return;
     if (action === 'approve' && publicationBlocked) return;
     let problem = '';
-    if (
-      (contract.noteRequired ||
-        (action === 'reject' && contract.rejectNeedsNote) ||
-        (action === 'approve' && needsEvidence)) &&
-      !notes.trim()
-    )
-      problem = 'Add an evidence or review note before saving this decision.';
+    // Notes are optional. Only a business-quality waiver needs one: the server
+    // (resolve_business_brand_quality_findings) refuses a waiver without a note.
+    if (action === 'reject' && workflow === 'business-quality' && !notes.trim())
+      problem = 'Add a note explaining why this issue is accepted.';
     if (
       action === 'approve' &&
       workflow === 'org-link-review' &&
@@ -525,7 +520,7 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
           id="review-note"
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
-          placeholder="Note: which source did you check?"
+          placeholder="Note (optional)"
           className="mb-2 h-10 min-h-10 resize-none py-2 text-sm focus:h-20"
         />
         <div className={contract.rejectDisabled ? 'grid gap-2' : 'grid grid-cols-2 gap-2'}>
