@@ -126,7 +126,9 @@
     },
     "translatedFrom": "译自 {{source}} · 查看原文",
     "translatedShowOriginal": "译文 · 查看原文",
-    "showTranslation": "查看译文"
+    "showTranslation": "查看译文",
+    "days": "纪念与倡导日",
+    "daysHint": "日期、意义和参与方式"
   },
   "eventTypes": {
     "party": "派对",
@@ -2506,7 +2508,8 @@
       "competitions": "[ZH] Drag Race",
       "newsAll": "全部新闻",
       "meetDiscover": "发现",
-      "meetups": "聚会"
+      "meetups": "聚会",
+      "days": "纪念与倡导日"
     },
     "intents": {
       "knowledge": {

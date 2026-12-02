@@ -6,6 +6,7 @@ import {
   nextObservanceWithin,
   observanceMarkers,
   observanceDatesText,
+  observanceMonths,
 } from '@/lib/observanceView';
 import { parseFilterState, serializeFilterState, hasAnyFilter } from '@/utils/eventsQueryString';
 import type { ObservanceIndexRow } from '@/hooks/useObservanceIndex';
@@ -91,6 +92,30 @@ describe('hub map markers', () => {
 });
 
 describe('/days index dates', () => {
+  it('places regional months in each calendar section without duplicating countries in a month', () => {
+    const history = row('history', '2027-02-01', {
+      kind: 'month',
+      dates: [
+        { country_id: 'gb', country_name: 'UK', starts: '2027-02-01', ends: '2027-02-28' },
+        { country_id: 'de', country_name: 'Germany', starts: '2027-05-01', ends: '2027-05-31' },
+        { country_id: 'us', country_name: 'US', starts: '2027-10-01', ends: '2027-10-31' },
+        { country_id: 'ca', country_name: 'Canada', starts: '2027-10-01', ends: '2027-10-31' },
+      ],
+    });
+    const months = observanceMonths([row('coming-out', '2027-10-11'), history]);
+    expect(months.map((group) => group.month)).toEqual([2, 5, 10]);
+    expect(months[2].rows.map((entry) => entry.slug)).toEqual(['history', 'coming-out']);
+    expect(months[2].rows[0].dates.map((date) => date.country_id)).toEqual(['us', 'ca']);
+    expect(history.dates).toHaveLength(4);
+  });
+
+  it('keeps days with no regional rows reachable using their index date', () => {
+    expect(observanceMonths([row('day', '2027-03-31', { dates: [] })])[0]).toMatchObject({
+      month: 3,
+      rows: [{ slug: 'day', starts: '2027-03-31' }],
+    });
+    expect(observanceMonths([])).toEqual([]);
+  });
   it('lists regional rules by country, months without a day', () => {
     const r = row('lgbt-history-month', '2027-02-01', {
       kind: 'month',

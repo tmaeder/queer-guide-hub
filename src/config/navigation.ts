@@ -155,6 +155,7 @@ export const DESTINATIONS: NavDestination[] = [
   // No `searchType`: a competition is not a search_documents entity type. The
   // people in them are already indexed as personalities, which is where a
   // search for a queen's name should land.
+  { to: '/days', icon: Calendar, labelKey: 'header.nav.days', cluster: 'community' },
   { to: '/competitions', icon: Crown, labelKey: 'header.nav.competitions', cluster: 'community' },
   { to: '/hotels', icon: Building, labelKey: 'header.nav.hotels', cluster: 'places' },
   { to: '/help', icon: LifeBuoy, labelKey: 'header.nav.help', cluster: 'support' },
@@ -312,7 +313,7 @@ export const INTENT_NAV: IntentDestination[] = [
     subtitleFallback: 'Queer language and the people who shaped us',
     // Rights by country folded in here from its own intent (2026-11-01); it
     // lives under /tags so the /tags prefix already lights this entry.
-    activePrefixes: ['/tags', '/personalities', '/personality'],
+    activePrefixes: ['/tags', '/personalities', '/personality', '/history', '/days'],
     children: [
       { to: '/tags', labelKey: 'header.nav.tagsAll', fallback: 'All terms' },
       {
@@ -322,6 +323,7 @@ export const INTENT_NAV: IntentDestination[] = [
       },
       { to: '/personalities', labelKey: 'header.nav.personalities', fallback: 'Personalities' },
       { to: '/history', labelKey: 'header.nav.history', fallback: 'History' },
+      { to: '/days', labelKey: 'header.nav.days', fallback: 'Awareness days' },
       {
         to: '/tags/interactions',
         labelKey: 'header.nav.tagsInteractions',
@@ -511,6 +513,7 @@ export const BOTTOM_NAV_TABS: BottomNavTab[] = [
       // measurement of the class.
       '/competitions',
       '/history',
+      '/days',
       '/community',
       '/groups',
       '/users',

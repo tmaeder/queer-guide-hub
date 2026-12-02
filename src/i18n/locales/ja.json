@@ -126,7 +126,9 @@
     },
     "translatedFrom": "{{source}} からの翻訳 · 原文を表示",
     "translatedShowOriginal": "翻訳 · 原文を表示",
-    "showTranslation": "翻訳を表示"
+    "showTranslation": "翻訳を表示",
+    "days": "啓発・記念日",
+    "daysHint": "日程、意味、参加方法"
   },
   "eventTypes": {
     "party": "パーティー",
@@ -2506,7 +2508,8 @@
       "competitions": "[JA] Drag Race",
       "newsAll": "すべてのニュース",
       "meetDiscover": "見つける",
-      "meetups": "集まり"
+      "meetups": "集まり",
+      "days": "啓発・記念日"
     },
     "intents": {
       "knowledge": {

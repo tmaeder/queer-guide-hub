@@ -126,7 +126,9 @@
     },
     "translatedFrom": "Перевод с {{source}} · показать оригинал",
     "translatedShowOriginal": "Перевод · показать оригинал",
-    "showTranslation": "Показать перевод"
+    "showTranslation": "Показать перевод",
+    "days": "Дни осведомлённости",
+    "daysHint": "Даты, история и участие"
   },
   "eventTypes": {
     "party": "Вечеринка",
@@ -2538,7 +2540,8 @@
       "competitions": "[RU] Drag Race",
       "newsAll": "Все новости",
       "meetDiscover": "Обзор",
-      "meetups": "Встречи"
+      "meetups": "Встречи",
+      "days": "Дни осведомлённости"
     },
     "intents": {
       "knowledge": {

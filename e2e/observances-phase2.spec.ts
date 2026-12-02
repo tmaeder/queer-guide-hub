@@ -21,9 +21,9 @@ test('/days lists every published observance, next three pinned', async ({ page 
   const links = page.locator('main a[href*="/days/"]');
   await expect(links.first()).toBeVisible();
   expect(await links.count()).toBeGreaterThanOrEqual(10);
-  await expect(page.locator('main a[href$="/days/world-aids-day"]')).toHaveCount(1);
+  await expect(page.locator('#days-month-12 a[href$="/days/world-aids-day"]')).toHaveCount(1);
   // regional rules render per country
-  await expect(page.getByText(/United Kingdom: February/)).toBeVisible();
+  await expect(page.locator('#days-month-2').getByText(/United Kingdom: February/)).toBeVisible();
   await expect(page.getByText(/in \d+ days/)).toHaveCount(0);
 });
 
