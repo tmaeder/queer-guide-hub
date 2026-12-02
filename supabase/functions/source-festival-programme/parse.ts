@@ -1,3 +1,4 @@
+import { localDateTime } from './official.ts'
 import { extractJsonLdEvents, type JsonLdEvent } from '../_shared/jsonld-event.ts'
 import { decodeEntities } from '../_shared/html-entities.ts'
 import { parseIcs } from '../_shared/ics-parse.ts'
@@ -108,6 +109,12 @@ export function evidenceDate(text: string): string | null {
   if (/\d\s*[–—-]\s*\d|\bto\b/i.test(text.replace(/\b20\d{2}-\d{2}-\d{2}\b/g, ''))) return null
   const german = /\b(\d{1,2})\.(\d{1,2})\.(20\d{2})\b/.exec(text)
   if(german) { const value=`${german[3]}-${german[2].padStart(2,'0')}-${german[1].padStart(2,'0')}`; return Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0,10)===value ? value : null }
+  const localMonth=/\b(\d{1,2})\.?\s+(Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember)\s+(20\d{2})\b/i.exec(text)
+  if(localMonth) {
+    const months=['januar','februar','märz','april','mai','juni','juli','august','september','oktober','november','dezember']
+    const value=`${localMonth[3]}-${String(months.indexOf(localMonth[2].toLowerCase())+1).padStart(2,'0')}-${localMonth[1].padStart(2,'0')}`
+    return Number.isFinite(Date.parse(value))&&new Date(value).toISOString().slice(0,10)===value?value:null
+  }
   const iso = /\b(20\d{2})-(\d{2})-(\d{2})\b/.exec(text)
   const months = ['january','february','march','april','may','june','july','august','september','october','november','december']
   const named = /\b(\d{1,2})\s+(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\s+(20\d{2})\b/i.exec(text)
@@ -119,15 +126,17 @@ export function evidenceDate(text: string): string | null {
   return value && !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0,10) === value ? value : null
 }
 
-export function evidenceEvents(value: unknown, text: string, url: string): JsonLdEvent[] {
+export function evidenceEvents(value: unknown, text: string, url: string, timezone?: string | null): JsonLdEvent[] {
   if (!Array.isArray(value)) return []
   return value.slice(0, 30).flatMap((row) => {
     if (!row || typeof row !== 'object') return []
     const title = typeof row.title === 'string' ? row.title.trim() : ''
     const dateText = typeof row.date_text === 'string' ? row.date_text.trim() : ''
     if (title.length < 3 || dateText.length < 8 || !text.includes(title) || !text.includes(dateText)) return []
-    const start = evidenceDate(dateText)
+    let start = evidenceDate(dateText)
     if (!start) return []
+    const clock = /\b([01]?\d|2[0-3])[:.]([0-5]\d)\s*(?:Uhr|h|am|pm)?\b/.exec(dateText.replace(/\b\d{1,2}\.\d{1,2}\.20\d{2}\b/g,''))
+    if(clock && timezone && !/\d\s*(?:am|pm)\b/i.test(dateText)) { try {start=localDateTime(start,`${clock[1].padStart(2,'0')}:${clock[2]}`,timezone)} catch{return []} }
     const venueName = typeof row.venue === 'string' && text.includes(row.venue) ? row.venue : null
     return [{ title, start, end: null, description: dateText, url, image: null, venueName,
       street: null, city: null, country: null, region: null, postal: null, lat: null, lng: null, online: false }]
