@@ -1,3 +1,5 @@
+import { checkMonitors } from './monitor.ts'
+import { officialEvents, apiEvents } from './official.ts'
 import { getServiceClient, jsonResponse, errorResponse, corsResponse, requireInternalOrAdmin } from '../_shared/supabase-client.ts'
 import { writeToStaging, type SourceAdapter, type RawItem, type NormalizedItem } from '../_shared/source-adapter.ts'
 import { withErrorReporting } from '../_shared/report-api-error.ts'
@@ -29,6 +31,7 @@ const adapter: SourceAdapter = {
       location: { city: e.city ?? scan.city ?? undefined, country: e.country ?? scan.country ?? undefined,
         address: e.street ?? undefined, state: e.region ?? undefined, postal_code: e.postal ?? undefined,
         lat: e.lat ?? undefined, lng: e.lng ?? undefined, timezone: scan.timezone ?? undefined },
+      parent_event_id: scan.edition_id, programme_role: /film|cinema|screen/i.test(scan.name) ? 'screening' : 'other',
       urls: [e.url], images: e.image ? [e.image] : [],
       metadata: { source: SOURCE, url: e.url, extraction_method: method,
         date_precision: /^\d{4}-\d{2}-\d{2}$/.test(e.start) ? 'day' : 'datetime',
@@ -40,7 +43,7 @@ const adapter: SourceAdapter = {
 
 async function scanFestival(db: ReturnType<typeof getServiceClient>, scan: FestivalScan, dryRun: boolean, deadline: number) {
   const visited = new Set(scan.visited_urls)
-  const queue = [...scan.pending_urls]
+  const queue = [...new Set([...scan.pending_urls, ...(scan.monitor_urls ?? [])])]
   const found = new Map<string, Found>()
   const errors: string[] = []
   const rejected: Record<string, number> = {}
@@ -54,6 +57,9 @@ async function scanFestival(db: ReturnType<typeof getServiceClient>, scan: Festi
     }
   }
   festivalUrl(scan.website)
+  if (!scan.visited_urls.length) {
+    try {addEvents(await apiEvents(scan), 'structured')} catch(error){errors.push((error as Error).message)}
+  }
   while (queue.length && pages < MAX_PAGES && visited.size < MAX_TOTAL_PAGES && Date.now() < deadline) {
     const raw = queue.shift()!
     if (visited.has(raw)) continue
@@ -62,14 +68,21 @@ async function scanFestival(db: ReturnType<typeof getServiceClient>, scan: Festi
       const page = await fetchFestivalPage(raw, scan.website)
       const parsed = programmeEvents(page.body, page.url)
       unsupported += parsed.unsupported
-      addEvents(parsed.events, 'structured')
+      const official = officialEvents(page.body, page.url, scan)
+      addEvents([...parsed.events, ...official], 'structured')
       const links = programmeLinks(page.body, page.url, scan.website)
       // Crawl detail pages before faceted category pages; both remain bounded.
       for (const link of links.sort((a, b) => Number(a.includes('?')) - Number(b.includes('?')))) {
         if (!visited.has(link) && !queue.includes(link) && queue.length < MAX_QUEUE) queue.push(link)
       }
-      if (!parsed.events.length && !/\.ics$/i.test(new URL(page.url).pathname) && Date.now() < deadline - 20000) {
-        const text = programmeText(page.body)
+      if (!parsed.events.length && !official.length && !/\.ics$/i.test(new URL(page.url).pathname) && Date.now() < deadline - 20000) {
+        const allText = programmeText(page.body, 500000)
+        const chunkIndex = Math.max(0, Number(new URL(raw).searchParams.get('__qg_chunk')) || 0)
+        const text = allText.slice(chunkIndex * 12000, (chunkIndex + 1) * 12000)
+        if (allText.length > (chunkIndex + 1) * 12000) {
+          const next = new URL(page.url); next.searchParams.set('__qg_chunk', String(chunkIndex + 1))
+          if (!queue.includes(next.href) && !visited.has(next.href) && queue.length < MAX_QUEUE) queue.unshift(next.href)
+        }
         // No paid inference during dry runs. The preview still reports all structured events.
         if (!dryRun && text.length >= 150) {
           const budget = await consumeLlmBudget(db, SOURCE)
@@ -87,7 +100,7 @@ async function scanFestival(db: ReturnType<typeof getServiceClient>, scan: Festi
             const extracted = extractJsonCandidates(response.content).map(parseJsonObject).find(Boolean)
             if (!extracted) throw new Error('Programme extraction returned invalid JSON')
             addEvents(evidenceEvents(extracted.events, text, page.url), 'text')
-          } else errors.push('Text extraction deferred: daily budget unavailable')
+          } else { errors.push('Text extraction deferred: daily budget unavailable'); queue.unshift(raw); visited.delete(raw); break }
         }
       }
       // A JS-only page may carry structured events after the existing renderer runs.
@@ -103,14 +116,14 @@ async function scanFestival(db: ReturnType<typeof getServiceClient>, scan: Festi
   const items: RawItem[] = [...found].map(([sourceId, item]) => ({ sourceId, data: item as unknown as Record<string, unknown> }))
   const written = dryRun ? 0 : await writeToStaging(db, adapter, items, { batchSize: 200, targetTable: 'events' })
   const capped = visited.size >= MAX_TOTAL_PAGES && queue.length > 0
-  const status = queue.length && !capped ? 'partial' : errors.length ? 'partial_error' : found.size ? 'scanned' : 'no_programme'
+  const status = capped ? 'page_limit' : queue.length ? 'partial' : errors.length ? 'partial_error' : found.size ? 'scanned' : 'no_programme'
   const summary = { festival_id: scan.festival_id, edition_id: scan.edition_id, status,
     pages, total_pages: visited.size, remaining_pages: queue.length, capped, found: found.size,
-    staged: written, unsupported_rules: unsupported, rejected, errors: errors.slice(0, 8) }
+    programme_coverage: 'requires_count_verification', staged: written, unsupported_rules: unsupported, rejected, errors: errors.slice(0, 8) }
   if (!dryRun) {
-    const next = status === 'partial' ? 15 * 60000 : errors.length ? 24 * 3600000 : 3 * 24 * 3600000
+    const next = ['partial','partial_error'].includes(status) && queue.length ? 15 * 60000 : errors.length ? 24 * 3600000 : 3 * 24 * 3600000
     const { error } = await db.from('festival_programme_scans').update({
-      pending_urls: status === 'partial' ? queue : [], visited_urls: status === 'partial' ? [...visited] : [],
+      pending_urls: ['partial','partial_error'].includes(status) && queue.length ? queue : [], visited_urls: ['partial','partial_error'].includes(status) && queue.length ? [...visited] : [],
       last_scanned_at: new Date().toISOString(), next_scan_at: new Date(Date.now() + next).toISOString(),
       last_status: capped ? 'page_limit' : status, last_result: summary, lease_until: null, lease_token: null,
     }).eq('festival_id', scan.festival_id).eq('lease_token', scan.lease_token)
@@ -127,6 +140,7 @@ Deno.serve(withErrorReporting('source-festival-programme', async (req) => {
   try {
     const body = await req.json().catch(() => ({}))
     const dryRun = body.dry_run === true
+    if (!dryRun) await checkMonitors(db)
     const { data, error } = await db.rpc('claim_festival_programme_scans', {
       p_limit: Math.max(1, Math.min(2, Number(body.limit) || 2)),
       p_festival_id: typeof body.festival_id === 'string' ? body.festival_id : null,
@@ -150,7 +164,7 @@ Deno.serve(withErrorReporting('source-festival-programme', async (req) => {
         }
       }
     }
-    const failed = results.filter((r) => r.status === 'error').length
+    const failed = results.filter((r) => ['error','partial_error','page_limit'].includes(r.status)).length
     return jsonResponse({ success: true, partial: failed > 0, dry_run: dryRun, scans: results,
       items_total: results.length, items_processed: results.length, items_failed: failed,
       items_succeeded: results.length - failed }, 200, req)

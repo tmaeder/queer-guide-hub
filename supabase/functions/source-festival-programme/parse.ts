@@ -17,12 +17,13 @@ export interface FestivalScan {
   timezone: string | null
   pending_urls: string[]
   visited_urls: string[]
+  monitor_urls?: string[]
   lease_token: string
 }
 
 const AGGREGATORS = /(^|\.)(gayout\.com|qcal\.app|patroc\.com|gaycities\.com|queer-kalender\.nl|eventbrite\.[a-z.]+)$/i
-const PROGRAMME = /program|schedule|calendar|what.?s.?on|events?|agenda|timetable|veranstaltung|kalender|programm|line.?up|\.ics(?:\?|$)/i
-const EXCLUDE = /\.(?:jpg|jpeg|png|webp|svg|gif|mp4|zip|pdf|css|js)(?:\?|$)|\/archive\b|\/past-events\b|\/privacy\b|\/login\b/i
+const PROGRAMME = /movie|film|screen|spielplan|projection|\.pdf|program|schedule|calendar|what.?s.?on|events?|agenda|timetable|veranstaltung|kalender|programm|line.?up|\.ics(?:\?|$)/i
+const EXCLUDE = /\.(?:jpg|jpeg|png|webp|svg|gif|mp4|zip|css|js)(?:\?|$)|\/archive\b|\/past-events\b|\/privacy\b|\/login\b/i
 const host = (url: URL) => url.hostname.toLowerCase().replace(/^www\./, '')
 
 export function festivalUrl(raw: string, root?: string): URL {
@@ -74,11 +75,15 @@ export function programmeReject(event: JsonLdEvent, scan: FestivalScan): string 
   if (event.title.trim().length < 3) return 'invalid_title'
   if (/EventCancelled$/i.test(event.status ?? '')) return 'cancelled'
   if (event.online) return 'online_event'
+  if (/queerfilm\.de$/.test(new URL(scan.website).hostname) && event.venueName) {
+    if (scan.city === 'Bremen' && /Bremerhaven/i.test(event.venueName)) return 'other_festival_city'
+    if (scan.city === 'Bremerhaven' && /CITY 46 Bremen/i.test(event.venueName)) return 'other_festival_city'
+  }
   for (const date of [event.start, event.end].filter(Boolean) as string[]) {
     if (!/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2}))?$/i.test(date) || !Number.isFinite(Date.parse(date))) return 'invalid_date_or_timezone'
   }
   const start = Date.parse(event.start), end = Date.parse(event.end ?? event.start)
-  const from = Date.parse(scan.start_date), until = Date.parse(scan.end_date)
+  const from = Date.parse(scan.start_date) - 14 * 86400000, until = Date.parse(scan.end_date) + 86400000
   if (end < start || start < from || end > until + 6 * 3600000) return 'outside_edition'
   if (nameKey(event.title) === nameKey(scan.name) || nameKey(event.title) === nameKey(scan.edition_title)) return 'umbrella'
   // An event occupying the whole festival is another umbrella, not a programme item.
@@ -89,17 +94,19 @@ export function programmeReject(event: JsonLdEvent, scan: FestivalScan): string 
 
 export function programmeSourceId(event: JsonLdEvent, scan: FestivalScan): string {
   // Title is necessary: one programme page/feed may publish many simultaneous events.
-  return `${scan.edition_id}|${event.url}|${event.start}|${nameKey(event.title)}`
+  return `${scan.edition_id}|${event.url}|${event.start}|${nameKey(event.title)}|${nameKey(event.venueName ?? '')}`
 }
 
-export function programmeText(html: string): string {
+export function programmeText(html: string, maxChars = 18000): string {
   return decodeEntities(html.replace(/<(script|style|nav|header|footer)\b[^>]*>[\s\S]*?<\/\1>/gi, ' ')
-    .replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim().slice(0, 18000)
+    .replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim().slice(0, maxChars)
 }
 
 /** Text extraction cannot invent a year or clock: require a complete date in the evidence. */
 export function evidenceDate(text: string): string | null {
   if (/\d\s*[–—-]\s*\d|\bto\b/i.test(text.replace(/\b20\d{2}-\d{2}-\d{2}\b/g, ''))) return null
+  const german = /\b(\d{1,2})\.(\d{1,2})\.(20\d{2})\b/.exec(text)
+  if(german) { const value=`${german[3]}-${german[2].padStart(2,'0')}-${german[1].padStart(2,'0')}`; return Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0,10)===value ? value : null }
   const iso = /\b(20\d{2})-(\d{2})-(\d{2})\b/.exec(text)
   const months = ['january','february','march','april','may','june','july','august','september','october','november','december']
   const named = /\b(\d{1,2})\s+(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\s+(20\d{2})\b/i.exec(text)

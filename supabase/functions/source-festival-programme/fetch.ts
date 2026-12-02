@@ -1,7 +1,8 @@
+import { extractText, getDocumentProxy } from 'npm:unpdf@1.4.0'
 import { assertPublicHttpUrl } from '../_shared/ssrf-guard.ts'
 import { festivalUrl } from './parse.ts'
 
-const MAX_BYTES = 1500000
+const MAX_BYTES = 8000000
 const UA = 'QueerGuideBot/1.0 (+https://queer.guide)'
 
 /** Validate DNS as well as literals; every redirect remains on the festival host. */
@@ -16,6 +17,7 @@ async function publicHost(url: URL) {
 
 export async function fetchFestivalPage(raw: string, root: string): Promise<{ body: string; url: string }> {
   let url = festivalUrl(raw, root)
+  url.searchParams.delete('__qg_chunk')
   for (let hop = 0; hop < 4; hop++) {
     await publicHost(url)
     const response = await fetch(url, {
@@ -33,6 +35,21 @@ export async function fetchFestivalPage(raw: string, root: string): Promise<{ bo
       throw new Error(`Festival website HTTP ${response.status}`)
     }
     const type = response.headers.get('content-type') ?? ''
+    if (/application\/pdf/i.test(type)) {
+      const reader = response.body?.getReader()
+      if (!reader) throw Error('Empty PDF response')
+      const chunks: Uint8Array[] = []; let bytes=0
+      try { for (;;) { const {done,value}=await reader.read(); if(done)break; bytes+=value.length; if(bytes>MAX_BYTES)throw Error('PDF exceeds 8 MB'); chunks.push(value) } } finally { await reader.cancel().catch(()=>undefined) }
+      const data=new Uint8Array(bytes); let offset=0; for(const chunk of chunks){data.set(chunk,offset);offset+=chunk.length}
+      const pdf=await getDocumentProxy(data,{maxImageSize:1000000,isEvalSupported:false,useSystemFonts:false})
+      try {
+        if(pdf.numPages>150)throw Error('PDF exceeds 150 pages')
+        const result=await extractText(pdf,{mergePages:false})
+        const text=result.text as string[]
+        if(text.every(page=>page.trim().length<30))throw Error('Scanned PDF requires OCR review')
+        return {body:text.map((page,i)=>`<section data-pdf-page="${i+1}">${page.replaceAll('&','&amp;').replaceAll('<','&lt;')}</section>`).join(''),url:url.href}
+      } finally {await pdf.destroy()}
+    }
     if (!/text\/(html|calendar|plain)|application\/(xhtml|ld\+json|json)/i.test(type)) {
       await response.body?.cancel()
       throw new Error('Unsupported programme document type')
