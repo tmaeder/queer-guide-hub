@@ -1,6 +1,3 @@
-import type { TransitIconName } from '@/components/transit/transitIconPaths';
-import type { CentralizedTag } from '@/hooks/useCentralizedTags';
-
 export type KnowledgeSectionId =
   | 'identity'
   | 'sex-relationships'
@@ -15,7 +12,7 @@ export type KnowledgeSectionId =
 export interface KnowledgeSection {
   id: KnowledgeSectionId;
   to: string;
-  icon: TransitIconName;
+  icon: 'profile' | 'consent' | 'health' | 'community' | 'hours' | 'events' | 'march' | 'alerts';
   label: string;
   description: string;
   categories: readonly string[];
@@ -155,12 +152,19 @@ export function knowledgeSectionForCategory(slug: string | null | undefined) {
   return KNOWLEDGE_SECTIONS.find((section) => section.categories.includes(slug ?? ''));
 }
 
-export function knowledgeSectionForTag(tag: Pick<CentralizedTag, 'categories'>) {
+export function knowledgeSectionForTag(tag: {
+  categories?: readonly { slug?: string; is_primary: boolean }[];
+}) {
   const primary = tag.categories?.find((category) => category.is_primary) ?? tag.categories?.[0];
   return knowledgeSectionForCategory(primary?.slug);
 }
 
-export function isKnowledgeArticle(tag: CentralizedTag) {
+export function isKnowledgeArticle(tag: {
+  publication_role?: string | null;
+  status?: string;
+  restoration_review_required?: boolean;
+  entity_kind?: string | null;
+}) {
   return (
     tag.publication_role === 'article' &&
     (!tag.status || tag.status === 'active') &&
