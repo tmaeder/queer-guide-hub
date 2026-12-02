@@ -126,7 +126,9 @@
     },
     "translatedFrom": "Übersetzt aus {{source}} · Original zeigen",
     "translatedShowOriginal": "Übersetzt · Original zeigen",
-    "showTranslation": "Übersetzung zeigen"
+    "showTranslation": "Übersetzung zeigen",
+    "days": "Gedenk- und Aktionstage",
+    "daysHint": "Termine, Hintergründe und Mitmachen"
   },
   "eventTypes": {
     "party": "Party",
@@ -2506,7 +2508,8 @@
       "competitions": "[DE] Drag Race",
       "newsAll": "Alle News",
       "meetDiscover": "Entdecken",
-      "meetups": "Treffen"
+      "meetups": "Treffen",
+      "days": "Gedenk- und Aktionstage"
     },
     "intents": {
       "knowledge": {

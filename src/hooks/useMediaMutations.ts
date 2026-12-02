@@ -1,8 +1,14 @@
+import { deletePublicImage } from '@/lib/uploadImageToR2';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { untypedFrom, untypedSupabase } from '@/integrations/supabase/untyped';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import type { UnifiedMediaItem, AccessLevel, BrandCategory, TemplateStatus } from '@/components/cms/MediaLibrary/types';
+import type {
+  UnifiedMediaItem,
+  AccessLevel,
+  BrandCategory,
+  TemplateStatus,
+} from '@/components/cms/MediaLibrary/types';
 
 export function useMediaMutations() {
   const queryClient = useQueryClient();
@@ -28,7 +34,9 @@ export function useMediaMutations() {
   const deleteItem = useMutation({
     mutationFn: async (item: UnifiedMediaItem) => {
       if (item.source_type === 'cms_media') {
-        if (item.storage_path) {
+        if (item.bucket_name === 'r2' && item.url) {
+          await deletePublicImage(item.url);
+        } else if (item.storage_path) {
           await supabase.storage.from(item.bucket_name || 'cms-media').remove([item.storage_path]);
         }
         const { error } = await untypedFrom('cms_media').delete().eq('id', item.id);
@@ -52,8 +60,12 @@ export function useMediaMutations() {
       for (const item of items) {
         if (item.usage_count > 0) continue;
         if (item.source_type === 'cms_media') {
-          if (item.storage_path) {
-            await supabase.storage.from(item.bucket_name || 'cms-media').remove([item.storage_path]);
+          if (item.bucket_name === 'r2' && item.url) {
+            await deletePublicImage(item.url);
+          } else if (item.storage_path) {
+            await supabase.storage
+              .from(item.bucket_name || 'cms-media')
+              .remove([item.storage_path]);
           }
           await untypedFrom('cms_media').delete().eq('id', item.id);
         } else {
@@ -162,15 +174,22 @@ export function useMediaMutations() {
         .maybeSingle();
       if (existing) return;
 
-      const { error } = await untypedFrom('unified_tag_assignments')
-        .insert({ tag_id: tagId, entity_id: item.id, entity_type: item.source_type });
+      const { error } = await untypedFrom('unified_tag_assignments').insert({
+        tag_id: tagId,
+        entity_id: item.id,
+        entity_type: item.source_type,
+      });
       if (error) throw error;
     },
     onSuccess: () => {
       invalidateMedia();
       toast({ title: 'Tag added' });
     },
-    onError: (e) => toast({ title: e instanceof Error ? e.message : 'Failed to add tag', variant: 'destructive' }),
+    onError: (e) =>
+      toast({
+        title: e instanceof Error ? e.message : 'Failed to add tag',
+        variant: 'destructive',
+      }),
   });
 
   const removeTag = useMutation({
@@ -195,7 +214,12 @@ export function useMediaMutations() {
   });
 
   const removeEntityLink = useMutation({
-    mutationFn: async ({ assetId, entityType, entityId, role }: {
+    mutationFn: async ({
+      assetId,
+      entityType,
+      entityId,
+      role,
+    }: {
       assetId: string;
       entityType: string;
       entityId: string;
@@ -217,7 +241,11 @@ export function useMediaMutations() {
   });
 
   const setAsCover = useMutation({
-    mutationFn: async ({ assetId, entityType, entityId }: {
+    mutationFn: async ({
+      assetId,
+      entityType,
+      entityId,
+    }: {
       assetId: string;
       entityType: string;
       entityId: string;
@@ -245,7 +273,13 @@ export function useMediaMutations() {
   // Template governance: approve/deprecate a template asset via the audited RPC
   // (set_template_status writes to dam_template_audit). Pass null to clear.
   const setTemplateStatus = useMutation({
-    mutationFn: async ({ item, status }: { item: UnifiedMediaItem; status: TemplateStatus | null }) => {
+    mutationFn: async ({
+      item,
+      status,
+    }: {
+      item: UnifiedMediaItem;
+      status: TemplateStatus | null;
+    }) => {
       const { error } = await untypedSupabase.rpc('set_template_status', {
         p_source: item.source_type,
         p_id: item.id,

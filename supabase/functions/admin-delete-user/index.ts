@@ -1,3 +1,4 @@
+import { purgeUserR2Images } from '../_shared/public-image-r2.ts'
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.50.5";
 
 // Origin-validated CORS (mirrors delete-account; inlined so the function
@@ -109,6 +110,8 @@ Deno.serve(async (req) => {
       const status = rpcError.code === '42501' ? 403 : 500
       return json({ error: rpcError.message ?? 'Operation failed' }, status)
     }
+
+    await purgeUserR2Images(targetId, Array.isArray(objects) ? objects : [])
 
     // Purge storage binaries. Storage rows have no FK, so nothing above
     // reaches them.

@@ -845,7 +845,7 @@ async function eventDetail(env: Env, slug: string, pathname: string): Promise<De
   const rows = await fetchRows(
     env,
     'events',
-    'id,parent_event_id,title,slug,description,address,city,state,country,postal_code,start_date,end_date,latitude,longitude,images,ticket_url,social_links,organizer_name,venue_name,price_min,price_max,is_free,currency,liveness_status,event_type,timezone,updated_at,safety_gated,status,seo_indexable,cities(slug,seo_indexable,duplicate_of_id,shell_status)',
+    'id,parent_event_id,title,slug,description,address,city,state,country,postal_code,start_date,end_date,latitude,longitude,images,ticket_url,social_links,organizer_name,venue_name,price_min,price_max,is_free,currency,liveness_status,event_type,timezone,updated_at,safety_gated,status,seo_indexable,date_status,cities(slug,seo_indexable,duplicate_of_id,shell_status)',
     // status=neq.cancelled is the archive gate — the existence engine writes
     // 'cancelled' to archive an event, and sitemap-events.xml.ts already
     // excludes it, but this renderer did not, so an archived event kept a fully
@@ -864,13 +864,24 @@ async function eventDetail(env: Env, slug: string, pathname: string): Promise<De
   const country = stringField(row, 'country');
   const startDate = stringField(row, 'start_date');
   const endDate = stringField(row, 'end_date');
+  // A projected date is a listing site's guess, not the organiser's: publish the month only.
+  const expectedMonth =
+    startDate && row.date_status === 'projected'
+      ? new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+          new Date(startDate),
+        )
+      : null;
 
   const meta: RouteMeta = {
     title: truncate(`${title}${city ? ` in ${city}` : ''}${TITLE_SUFFIX}`, MAX_TITLE),
     description: truncate(
       description ||
         `${title} — LGBTQ+ event${city ? ` in ${city}` : ''}${
-          startDate ? ` on ${startDate.slice(0, 10)}` : ''
+          expectedMonth
+            ? `, expected ${expectedMonth}`
+            : startDate
+              ? ` on ${startDate.slice(0, 10)}`
+              : ''
         } on Queer Guide.`,
       MAX_DESC,
     ),
@@ -881,7 +892,7 @@ async function eventDetail(env: Env, slug: string, pathname: string): Promise<De
   const body = `<main data-prerendered="bot-ua">
     <article>
       <h1>${escape(title)}</h1>
-      ${startDate ? `<p><strong>When:</strong> <time datetime="${escape(startDate)}">${escape(startDate.slice(0, 10))}</time>${endDate ? ` – <time datetime="${escape(endDate)}">${escape(endDate.slice(0, 10))}</time>` : ''}</p>` : ''}
+      ${expectedMonth ? `<p><strong>When:</strong> Expected ${escape(expectedMonth)} (date not yet confirmed)</p>` : startDate ? `<p><strong>When:</strong> <time datetime="${escape(startDate)}">${escape(startDate.slice(0, 10))}</time>${endDate ? ` – <time datetime="${escape(endDate)}">${escape(endDate.slice(0, 10))}</time>` : ''}</p>` : ''}
       ${city ? `<p><strong>Where:</strong> ${escape([stringField(row, 'venue_name'), stringField(row, 'address'), city, country].filter(Boolean).join(', '))}</p>` : ''}
       ${description ? paragraphsHtmlLinked(description, glossary) : ''}
     </article>
@@ -957,7 +968,13 @@ async function eventDetail(env: Env, slug: string, pathname: string): Promise<De
   // seo_indexable was in neither the select nor this return, so an event page
   // was indexable whatever the column said. The stale comment further down this
   // file claiming eventDetail "already" honoured it was simply wrong.
-  return { meta, body, jsonLd: renderLd(prune(eventLd)), indexable: row.seo_indexable !== false };
+  // No Event block for a projected date: schema.org needs an exact startDate and we don't have one.
+  return {
+    meta,
+    body,
+    jsonLd: expectedMonth ? '' : renderLd(prune(eventLd)),
+    indexable: row.seo_indexable !== false,
+  };
 }
 
 /**

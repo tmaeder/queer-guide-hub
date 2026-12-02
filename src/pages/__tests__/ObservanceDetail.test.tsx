@@ -60,6 +60,56 @@ afterEach(() => {
 });
 
 describe('ObservanceDetail', () => {
+  it('puts background before events and connects verified sources and the glossary', () => {
+    hooks.useObservance.mockReturnValue({
+      data: {
+        ...base,
+        tone: 'memorial',
+        body: 'Origins of this observance.\n\nWays to take part respectfully.',
+        sources: [
+          { url: 'https://glaad.org/tdor/', label: 'GLAAD: history' },
+          { url: 'https://unverified.example/', unverifiable: true },
+          { url: 'javascript:alert(1)', label: 'Unsafe source' },
+        ],
+        tag: { slug: 'trans-day-of-remembrance', name: 'Trans Day of Remembrance' },
+      },
+      isLoading: false,
+    });
+    renderWithProviders(<ObservanceDetail />);
+    expect(
+      screen
+        .getByText('Origins of this observance.')
+        .compareDocumentPosition(screen.getByRole('heading', { level: 2, name: '2026 events' })) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(screen.getByRole('link', { name: /GLAAD: history/ })).toHaveAttribute(
+      'href',
+      'https://glaad.org/tdor/',
+    );
+    expect(screen.queryByRole('link', { name: 'Unsafe source' })).toBeNull();
+    expect(screen.queryByRole('link', { name: /unverified.example/ })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Trans Day of Remembrance' })).toHaveAttribute(
+      'href',
+      '/tags/trans-day-of-remembrance',
+    );
+    expect(screen.getByRole('link', { name: 'Browse linked events' })).toHaveAttribute(
+      'href',
+      '/events?observance=transgender-day-of-remembrance',
+    );
+  });
+
+  it('distinguishes a failed guide request from an unknown slug', () => {
+    hooks.useObservance.mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      isError: true,
+      refetch: vi.fn(),
+    });
+    renderWithProviders(<ObservanceDetail />);
+    expect(screen.getByRole('alert')).toHaveTextContent('This guide could not be loaded');
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+    expect(screen.queryByText(/not found/i)).toBeNull();
+  });
   it('awareness tone: countdown, no help link', () => {
     hooks.useObservance.mockReturnValue({ data: { ...base, tone: 'awareness' }, isLoading: false });
     renderWithProviders(<ObservanceDetail />);

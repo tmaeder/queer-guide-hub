@@ -8,12 +8,14 @@ import type { TransitIconName } from '@/components/transit/transitIconPaths';
 import { cn } from '@/lib/utils';
 
 interface KnowledgeHeaderProps {
-  section: 'terms' | 'personalities' | 'history' | 'rights';
+  section: 'terms' | 'personalities' | 'history' | 'rights' | 'days';
   children?: ReactNode;
+  title?: string;
+  lede?: string;
 }
 
 /** The glossary, people directory, history timeline and rights index share one URL-backed workspace. */
-export function KnowledgeHeader({ section, children }: KnowledgeHeaderProps) {
+export function KnowledgeHeader({ section, children, title, lede }: KnowledgeHeaderProps) {
   const { t } = useTranslation();
   const sections: readonly {
     id: KnowledgeHeaderProps['section'];
@@ -43,6 +45,13 @@ export function KnowledgeHeader({ section, children }: KnowledgeHeaderProps) {
       label: t('knowledge.history', 'History'),
       hint: t('knowledge.historyHint', 'Milestones, year by year'),
     },
+    {
+      id: 'days',
+      to: '/days',
+      icon: 'events',
+      label: t('knowledge.days', 'Awareness days'),
+      hint: t('knowledge.daysHint', 'Dates, meaning and ways to take part'),
+    },
     // /rights folded into Knowledge (2026-11-01). The page keeps its own
     // composite layout; this tab is how the glossary reaches it.
     {
@@ -57,13 +66,16 @@ export function KnowledgeHeader({ section, children }: KnowledgeHeaderProps) {
   return (
     <PageContainer as="header" className="pb-0 md:pb-0">
       <PageIntro
-        title={t('knowledge.title', 'Knowledge')}
-        lede={t(
-          'knowledge.lede',
-          'The words we use, the people who shaped queer life, and the history behind both.',
-        )}
+        title={title ?? t('knowledge.title', 'Knowledge')}
+        lede={
+          lede ??
+          t(
+            'knowledge.lede',
+            'The words we use, the people who shaped queer life, and the history behind both.',
+          )
+        }
       />
-      {/* Four section tiles, not four bare tabs. The hint is wired with
+      {/* Section tiles, not four bare tabs. The hint is wired with
           aria-describedby rather than folded into the link text, so each tab's
           accessible name stays exactly its label ("Terms") and speech users can
           say what they see. */}
@@ -71,7 +83,7 @@ export function KnowledgeHeader({ section, children }: KnowledgeHeaderProps) {
         aria-label={t('knowledge.navigation', 'Knowledge sections')}
         className="mt-6 border-b border-border-hairline pb-6"
       >
-        <ul className="m-0 grid list-none grid-cols-2 gap-2 p-0 lg:grid-cols-4">
+        <ul className="m-0 grid list-none grid-cols-2 gap-2 p-0 lg:grid-cols-5">
           {sections.map((item) => {
             const active = section === item.id;
             const hintId = `knowledge-tab-hint-${item.id}`;

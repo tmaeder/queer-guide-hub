@@ -1,3 +1,4 @@
+import { mirrorImageToR2 } from '../_shared/logo-mirror.ts';
 import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.50.5";
 import { enrichVenueWithAI } from '../_shared/ai-enrichment.ts';
 import { getCorsHeaders, requireAdmin, getServiceClient, pgrstValue } from '../_shared/supabase-client.ts';
@@ -245,21 +246,8 @@ Deno.serve(async (req) => {
                       const imageResponse = await fetch(photo.images.large.url);
                       if (imageResponse.ok) {
                         const imageBuffer = await imageResponse.arrayBuffer();
-                        const fileName = `tripadvisor-${venue.location_id}-${Date.now()}-${Math.random().toString(36).substr(2, 9)}.jpg`;
-                        
-                        const { data: uploadData, error: uploadError } = await supabase.storage
-                          .from('venue-images')
-                          .upload(fileName, imageBuffer, {
-                            contentType: 'image/jpeg',
-                            upsert: false
-                          });
-
-                        if (!uploadError && uploadData) {
-                          const { data: urlData } = supabase.storage
-                            .from('venue-images')
-                            .getPublicUrl(fileName);
-                          imageUrls.push(urlData.publicUrl);
-                        }
+                        const publicUrl = await mirrorImageToR2(new Uint8Array(imageBuffer), imageResponse.headers.get('content-type') || 'image/jpeg', 'venue-images');
+                        if (publicUrl) imageUrls.push(publicUrl);
                       }
                     } catch (imageError) {
                       console.error('Error downloading image:', imageError);
@@ -281,13 +269,13 @@ Deno.serve(async (req) => {
               }
 
               // Prepare hours data
-              let hours = null;
+              let hours: Record<string, { open: string; close: string }> | null = null;
               if (venue.hours?.periods) {
                 hours = {};
                 venue.hours.periods.forEach(period => {
                   const dayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
                   const dayName = dayNames[period.open.day];
-                  if (dayName) {
+                  if (dayName && hours) {
                     hours[dayName] = {
                       open: period.open.time,
                       close: period.close.time
@@ -334,7 +322,7 @@ Deno.serve(async (req) => {
                 const aiEnrichment = await enrichVenueWithAI(supabase, venueData)
                 if (aiEnrichment) {
                   if (aiEnrichment.description && !venueData.description) venueData.description = aiEnrichment.description as string
-                  if (aiEnrichment.tags) venueData.tags = [...new Set([...(venueData.tags || []), ...(aiEnrichment.tags as string[])])]
+                  if (aiEnrichment.suggested_tags) venueData.tags = [...new Set([...(venueData.tags || []), ...(aiEnrichment.suggested_tags as string[])])]
                 }
               } catch (e) { console.warn('AI enrichment skipped:', e) }
 
@@ -387,11 +375,7 @@ Deno.serve(async (req) => {
 
   } catch (error) {
     console.error('TripAdvisor import error:', error);
-    console.error('Error details:', {
-      name: error.name,
-      message: error.message,
-      stack: error.stack
-    });
+    console.error('Error details:', error instanceof Error ? { name: error.name, message: error.message, stack: error.stack } : { message: String(error) });
     
     let errorMessage = 'Unknown error occurred';
     let statusCode = 500;

@@ -48,7 +48,12 @@ import { AmenityDisplay } from '@/components/venues/AmenityDisplay';
 import type { Database } from '@/integrations/supabase/types';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchEventBySlugOrId } from '@/hooks/usePageFetchers';
-import { formatEventTime, isDateOnlyEvent } from '@/lib/event-time';
+import {
+  formatEventTime,
+  formatExpectedMonth,
+  isDateOnlyEvent,
+  isDateProjected,
+} from '@/lib/event-time';
 import { resolveEntityImage } from '@/lib/images/resolveEntityImage';
 import { formatCurrency } from '@/lib/currency';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
@@ -373,7 +378,9 @@ function eventShareEntity(event: EventWithRelations) {
     entity_id: event.id,
     title: event.title,
     subtitle: [
-      formatEventDate(event.start_date, event.end_date, event.timezone),
+      isDateProjected(event)
+        ? `Expected ${formatExpectedMonth(event.start_date)}`
+        : formatEventDate(event.start_date, event.end_date, event.timezone),
       event.venues?.name,
     ]
       .filter(Boolean)
@@ -773,7 +780,11 @@ export function EventFactStrip({
           {t('events.detail.date', 'Date')}
         </dt>
         <dd className="max-w-xl text-xl font-bold leading-tight tracking-tight text-pretty">
-          {formatEventDate(event.start_date, event.end_date, zone, i18n.language || 'en')}
+          {isDateProjected(event)
+            ? t('events.detail.dateExpected', 'Expected {{month}} · date not yet confirmed', {
+                month: formatExpectedMonth(event.start_date, i18n.language || 'en'),
+              })
+            : formatEventDate(event.start_date, event.end_date, zone, i18n.language || 'en')}
         </dd>
       </div>
       {facts.map((fact) => (

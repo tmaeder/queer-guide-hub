@@ -1,3 +1,4 @@
+import { uploadImageToR2, deletePublicImage } from '@/lib/uploadImageToR2';
 import { useRef, useState } from 'react';
 import { Upload } from '@/components/icons';
 import { toast } from 'sonner';
@@ -60,6 +61,15 @@ export function BrandUploadField({
     try {
       const ext = kind === 'font' ? 'woff2' : (file.name.split('.').pop()?.toLowerCase() ?? 'png');
       const path = `${pathPrefix}${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      if (kind === 'image' && file.type !== 'image/svg+xml') {
+        const publicUrl = await uploadImageToR2(file, 'brand');
+        setLoadFailed(false);
+        onChange(publicUrl);
+        toast.success('Uploaded');
+        if (value.startsWith('https://img.queer.guide/brand-'))
+          void deletePublicImage(value).catch(() => {});
+        return;
+      }
       const { data, error: upErr } = await supabase.storage.from('brand').upload(path, file, {
         cacheControl: '3600',
         upsert: false,
@@ -126,7 +136,7 @@ export function BrandUploadField({
           </p>
         ) : (
           // onError is the honest "broken URL" signal (no CORS-broken HEAD probe).
-           
+
           <img
             key={value}
             src={value}

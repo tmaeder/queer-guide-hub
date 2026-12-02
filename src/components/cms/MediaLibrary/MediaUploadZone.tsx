@@ -1,3 +1,4 @@
+import { uploadImageToR2 } from '@/lib/uploadImageToR2';
 import { useState, useCallback } from 'react';
 import { useFileDrop } from '@/hooks/useFileDrop';
 import { useQueryClient } from '@tanstack/react-query';
@@ -63,11 +64,15 @@ export function MediaUploadZone() {
 
         setFiles((prev) => prev.map((f) => (f.id === uf.id ? { ...f, progress: 30 } : f)));
 
-        const { error: storageError } = await supabase.storage
-          .from(bucket)
-          .upload(path, uf.file, { contentType: uf.file.type });
-
-        if (storageError) throw storageError;
+        let sourceUrl: string | null = null;
+        if (tier === 'public' && uf.file.type.startsWith('image/')) {
+          sourceUrl = await uploadImageToR2(uf.file, 'cms-media');
+        } else {
+          const { error: storageError } = await supabase.storage
+            .from(bucket)
+            .upload(path, uf.file, { contentType: uf.file.type });
+          if (storageError) throw storageError;
+        }
 
         setFiles((prev) => prev.map((f) => (f.id === uf.id ? { ...f, progress: 70 } : f)));
 
@@ -76,8 +81,9 @@ export function MediaUploadZone() {
           original_filename: uf.file.name,
           mime_type: uf.file.type,
           file_size: uf.file.size,
-          storage_path: path,
-          storage_bucket: bucket,
+          storage_path: sourceUrl ? null : path,
+          source_url: sourceUrl,
+          storage_bucket: sourceUrl ? 'r2' : bucket,
           access_level: tier,
           brand_category: category === 'none' ? null : category,
         });

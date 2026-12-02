@@ -63,6 +63,18 @@ export const eventFields: FieldConfig[] = [
     listColumn: true,
   },
   {
+    name: 'date_status',
+    label: 'Date status',
+    type: 'select',
+    group: 'basic',
+    options: [
+      { value: 'confirmed', label: 'Confirmed' },
+      { value: 'projected', label: 'Projected (show month only)' },
+    ],
+    helpText:
+      'Projected: the date is a guess from last year’s edition. Readers see “Expected <month>”. Set Confirmed once the organiser publishes the date.',
+  },
+  {
     name: 'timezone',
     label: 'Timezone',
     type: 'text',

@@ -59,7 +59,7 @@ export default {
     const path = url.pathname.replace(/^\/+/, '');
 
     // PUT /upload/{key} — single image upload
-    if (req.method === 'PUT' && path.startsWith('upload/')) {
+    if ((req.method === 'PUT' || req.method === 'DELETE') && path.startsWith('upload/')) {
       return handleUpload(req, env, path.replace('upload/', ''));
     }
 
@@ -211,6 +211,12 @@ async function serveThumb(req: Request, env: Env, ctx: ExecutionContext, key: st
 async function handleUpload(req: Request, env: Env, key: string): Promise<Response> {
   if (!authorize(req, env)) {
     return new Response('Unauthorized', { status: 401 });
+  }
+
+  if (!key || key.includes('..')) return new Response('Invalid key', { status: 400 });
+  if (req.method === 'DELETE') {
+    await env.IMAGES.delete([key, `${THUMB_PREFIX}${key}`]);
+    return new Response(null, { status: 204, headers: corsHeaders(req, env) });
   }
 
   const ct = req.headers.get('Content-Type') || 'image/jpeg';

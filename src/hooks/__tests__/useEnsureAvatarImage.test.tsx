@@ -5,22 +5,15 @@ const upload = vi.fn();
 const updateProfile = vi.fn();
 let profile: Record<string, unknown> | null = null;
 
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
-    storage: {
-      from: () => ({
-        upload: (...a: unknown[]) => upload(...a),
-        getPublicUrl: (path: string) => ({ data: { publicUrl: `https://cdn/${path}` } }),
-      }),
-    },
-  },
+vi.mock('@/lib/uploadImageToR2', () => ({
+  uploadImageToR2: (...args: unknown[]) => upload(...args),
 }));
 vi.mock('@/hooks/useProfile', () => ({ useProfile: () => ({ profile, updateProfile }) }));
 vi.mock('@/lib/avatarImage', () => ({ avatarConfigToSvg: () => '<svg/>' }));
 
 // jsdom has no image decoding or canvas encoding.
 beforeEach(() => {
-  upload.mockReset().mockResolvedValue({ error: null });
+  upload.mockReset().mockResolvedValue('https://img.queer.guide/avatars-u1/photo.webp');
   updateProfile.mockReset().mockResolvedValue({ error: null });
   HTMLImageElement.prototype.decode = vi.fn().mockResolvedValue(undefined);
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({

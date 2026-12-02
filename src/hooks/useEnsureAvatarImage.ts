@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { uploadImageToR2 } from '@/lib/uploadImageToR2';
 import { useProfile } from '@/hooks/useProfile';
 import type { AvatarConfig } from '@/components/profile/avatarConfig';
 
@@ -47,14 +47,8 @@ export function useEnsureAvatarImage() {
       try {
         const { avatarConfigToSvg } = await import('@/lib/avatarImage');
         const blob = await svgToWebp(avatarConfigToSvg(config!), 256);
-        // First folder = owner id, as the bucket's INSERT policy requires.
-        const path = `${userId}/built-${Date.now()}.webp`;
-        const { error } = await supabase.storage
-          .from('avatars')
-          .upload(path, blob, { contentType: 'image/webp', upsert: true });
-        if (error) throw error;
-        const { data } = supabase.storage.from('avatars').getPublicUrl(path);
-        await updateProfile({ avatar_url: data.publicUrl });
+        const publicUrl = await uploadImageToR2(blob, 'avatars');
+        await updateProfile({ avatar_url: publicUrl });
       } catch (err) {
         // Non-fatal: the letter fallback stays until the next page load.
         console.warn('[avatar] could not store built avatar image', err);

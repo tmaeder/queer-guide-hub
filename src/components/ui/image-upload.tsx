@@ -4,7 +4,7 @@ import { Upload, X, Image as ImageIcon } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
-import { supabase } from '@/integrations/supabase/client';
+import { uploadImageToR2, deletePublicImage } from '@/lib/uploadImageToR2';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
 import { useSecurityValidation } from '@/hooks/useSecurityValidation';
@@ -77,30 +77,7 @@ export function ImageUpload({
         throw new Error(validation.errors.join(', '));
       }
 
-      // Create a unique filename
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${user.id}/${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`;
-
-      // Upload file to Supabase Storage
-      const { data, error } = await supabase.storage.from('cms-media').upload(fileName, file, {
-        cacheControl: '3600',
-        upsert: false,
-      });
-
-      if (error) {
-        console.error('Upload error:', error);
-        toast({
-          title: 'Upload failed',
-          description: error.message,
-          variant: 'destructive',
-        });
-        return;
-      }
-
-      // Get the public URL
-      const {
-        data: { publicUrl },
-      } = supabase.storage.from('cms-media').getPublicUrl(data.path);
+      const publicUrl = await uploadImageToR2(file, 'cms-media');
 
       setPreview(publicUrl);
       onValueChange(publicUrl);
@@ -129,19 +106,14 @@ export function ImageUpload({
     if (!value) return;
 
     try {
-      // Extract the file path from the URL
-      const url = new URL(value);
-      const pathParts = url.pathname.split('/');
-      const filePath = pathParts.slice(-2).join('/'); // Get user_id/filename
-
-      // Delete from storage
-      const { error } = await supabase.storage.from('cms-media').remove([filePath]);
-
-      if (error) {
-        console.error('Delete error:', error);
-      }
+      await deletePublicImage(value);
     } catch (error) {
-      console.error('Error parsing URL for deletion:', error);
+      toast({
+        title: 'Remove failed',
+        description: error instanceof Error ? error.message : 'Could not remove image',
+        variant: 'destructive',
+      });
+      return;
     }
 
     setPreview(null);

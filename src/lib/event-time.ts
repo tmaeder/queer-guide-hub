@@ -1,6 +1,22 @@
 import { format } from 'date-fns';
 import { formatTimeInZone, formatDateInZone, getTimezoneAbbr } from '@/utils/timezone';
 
+/**
+ * A projected date is a listing site's guess (last year's date moved forward), not an
+ * organiser's announcement. Show only the month; the exact day is not known yet.
+ */
+export function isDateProjected(event: unknown): boolean {
+  return (event as { date_status?: unknown } | null)?.date_status === 'projected';
+}
+
+export function formatExpectedMonth(startDate: string, locale = 'en'): string {
+  return new Intl.DateTimeFormat(locale, {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(startDate));
+}
+
 /** Date-only imports keep their calendar days independent of viewer timezone. */
 export function isDateOnlyEvent(startDate: string, endDate?: string | null): boolean {
   const start = new Date(startDate);

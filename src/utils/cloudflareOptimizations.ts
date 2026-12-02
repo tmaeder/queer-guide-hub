@@ -36,7 +36,7 @@ export function buildCfImageUrl(
   }
 
   if (!isCfResizableSource(parsed) || parsed.pathname.includes('/cdn-cgi/image/')) return url;
-  const { width, height, quality = 80, format = 'webp' } = opts;
+  const { width, height, quality = 80, format = 'auto' } = opts;
   const params = [
     width ? `width=${width}` : null,
     height ? `height=${height}` : null,

@@ -24,6 +24,7 @@ function renderAt(path: string) {
           element={<KnowledgeHeader section="personalities" />}
         />
         <Route path="/:locale?/history" element={<KnowledgeHeader section="history" />} />
+        <Route path="/:locale?/days" element={<KnowledgeHeader section="days" />} />
       </Routes>
       <HistoryControls />
     </MemoryRouter>,
@@ -56,6 +57,18 @@ describe('Knowledge section navigation', () => {
     expect(screen.getByLabelText('Current URL')).toHaveTextContent('/history');
     expect(screen.getByRole('link', { name: 'History' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('link', { name: 'Terms' })).not.toHaveAttribute('aria-current');
+  });
+
+  it('connects the days calendar to Knowledge and marks it active', () => {
+    renderAt('/de/history');
+    const link = screen.getByRole('link', { name: 'Awareness days' });
+    expect(link).toHaveAttribute('href', '/de/days');
+    fireEvent.click(link);
+    expect(screen.getByLabelText('Current URL')).toHaveTextContent('/de/days');
+    expect(screen.getByRole('link', { name: 'Awareness days' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
   });
 
   it('keeps the locale when moving between the directories', () => {

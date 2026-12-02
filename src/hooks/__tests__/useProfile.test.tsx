@@ -13,6 +13,9 @@ const { mockMaybeSingle, mockUpdate, mockUpdateEq, mockUpsert } = vi.hoisted(() 
   mockUpsert: vi.fn(),
 }));
 
+const mockR2Upload = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/uploadImageToR2', () => ({ uploadImageToR2: mockR2Upload }));
+
 vi.mock('@/hooks/useAuth', () => ({
   useAuth: () => ({ user: { id: 'user-1' } }),
 }));
@@ -138,4 +141,18 @@ describe('useProfile', () => {
       expect(res.data).toBeNull();
     });
   });
+});
+
+
+it('returns the R2 avatar URL after saving the profile reference', async () => {
+  const url = 'https://img.queer.guide/avatars-user-1-upload/abc.webp';
+  mockR2Upload.mockResolvedValue(url);
+  mockMaybeSingle.mockResolvedValue({ data: { user_id: 'user-1' }, error: null });
+  mockUpdateEq.mockResolvedValue({ error: null });
+  const { result } = renderHook(() => useProfile(), { wrapper });
+  await waitFor(() => expect(result.current.loading).toBe(false));
+  const file = new File(['photo'], 'avatar.webp', { type: 'image/webp' });
+  expect(await result.current.uploadAvatar(file)).toEqual({ data: url, error: null });
+  expect(mockR2Upload).toHaveBeenCalledWith(file, 'avatars');
+  expect(mockUpdate).toHaveBeenCalledWith(expect.objectContaining({ avatar_url: url }));
 });

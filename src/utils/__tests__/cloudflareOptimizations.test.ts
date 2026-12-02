@@ -14,6 +14,7 @@ describe('buildCfImageUrl', () => {
     const out = buildCfImageUrl('https://img.queer.guide/abc.jpg', { width: 600 });
     expect(out).toContain('img.queer.guide/cdn-cgi/image/');
     expect(out).toContain('width=600');
+    expect(out).toContain('format=auto');
     expect(out).toContain('/https://img.queer.guide/abc.jpg');
   });
 

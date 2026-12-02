@@ -126,7 +126,9 @@
     },
     "translatedFrom": "مترجم من {{source}} · عرض الأصل",
     "translatedShowOriginal": "مترجم · عرض الأصل",
-    "showTranslation": "عرض الترجمة"
+    "showTranslation": "عرض الترجمة",
+    "days": "أيام التوعية",
+    "daysHint": "المواعيد والمعاني وطرق المشاركة"
   },
   "eventTypes": {
     "party": "حفلة",
@@ -2516,7 +2518,8 @@
       "competitions": "[AR] Drag Race",
       "newsAll": "كل الأخبار",
       "meetDiscover": "استكشف",
-      "meetups": "لقاءات"
+      "meetups": "لقاءات",
+      "days": "أيام التوعية"
     },
     "intents": {
       "knowledge": {

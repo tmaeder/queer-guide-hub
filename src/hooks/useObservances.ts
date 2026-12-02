@@ -17,6 +17,8 @@ export interface Observance {
   summary: string;
   body: string | null;
   founded_year: number | null;
+  sources: { url: string; label?: string; unverifiable?: boolean }[] | null;
+  tag: { slug: string; name: string } | null;
   window_days_before: number;
   window_days_after: number;
   founded_milestone: { slug: string; title: string; date: string } | null;
@@ -30,7 +32,7 @@ export function useObservance(slug: string | undefined) {
     queryFn: async () => {
       const { data, error } = await untypedFrom('observances')
         .select(
-          'id, slug, name, kind, tone, summary, body, founded_year, window_days_before, window_days_after, founded_milestone:milestones(slug, title, date)',
+          'id, slug, name, kind, tone, summary, body, founded_year, sources, tag:unified_tags(slug, name), window_days_before, window_days_after, founded_milestone:milestones(slug, title, date)',
         )
         .eq('slug', slug!)
         .maybeSingle();

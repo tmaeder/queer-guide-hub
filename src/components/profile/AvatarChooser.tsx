@@ -1,3 +1,4 @@
+import { uploadImageToR2 } from '@/lib/uploadImageToR2';
 import { useMemo, useState } from 'react';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import Cropper from 'react-easy-crop';
@@ -219,16 +220,7 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
     setBusy(true);
     try {
       const blob = await cropToAvatarBlob(cropSrc, cropPixels);
-      // First folder must be the uploader's id: the bucket's INSERT policy checks
-      // storage.foldername(name)[1] = auth.uid().
-      const fileName = `${user.id}/${Date.now()}.webp`;
-      const { error: uploadError } = await supabase.storage
-        .from('avatars')
-        .upload(fileName, blob, { upsert: true, contentType: 'image/webp' });
-      if (uploadError) throw uploadError;
-      const {
-        data: { publicUrl },
-      } = supabase.storage.from('avatars').getPublicUrl(fileName);
+      const publicUrl = await uploadImageToR2(blob, 'avatars');
       await onSave({ avatarUrl: publicUrl, avatarConfig: null, avatarType: 'upload' });
       URL.revokeObjectURL(cropSrc);
       setCropSrc(null);

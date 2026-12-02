@@ -126,7 +126,9 @@
     },
     "translatedFrom": "Traducido de {{source}} · ver original",
     "translatedShowOriginal": "Traducido · ver original",
-    "showTranslation": "Ver traducción"
+    "showTranslation": "Ver traducción",
+    "days": "Días de concienciación",
+    "daysHint": "Fechas, significado y participación"
   },
   "eventTypes": {
     "party": "Fiesta",
@@ -2506,7 +2508,8 @@
       "competitions": "[ES] Drag Race",
       "newsAll": "Todas las noticias",
       "meetDiscover": "Descubrir",
-      "meetups": "Encuentros"
+      "meetups": "Encuentros",
+      "days": "Días de concienciación"
     },
     "intents": {
       "knowledge": {
