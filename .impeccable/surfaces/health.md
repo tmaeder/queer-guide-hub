@@ -5,21 +5,35 @@ description: Existing health guides, chemsex charts, topic routes and support se
 
 # Surface brief: Health
 
-Read surface at `/tags/health`. Extend the established Knowledge paper/ink world; authority remains `PRODUCT.md`, root `DESIGN.md` and `docs/design-system/README.md`. Approved scope lives in `docs/plans/2026-12-02-health-section-design.md`. This records the local composition, not a new identity or token system.
+Read surface at `/tags/health`. Extend the established Knowledge paper/ink world; authority remains `PRODUCT.md`, root `DESIGN.md` and `docs/design-system/README.md`. Original scope lives in `docs/plans/2026-12-02-health-section-design.md`; the approved photographic refinement lives in `docs/plans/2026-12-02-health-layout-design.md`. This records the local composition, not a new identity or token system.
 
 ## Reading sequence
 
-The shared Knowledge header introduces Health and keeps the six peer destinations visible. Sexual health and testing lead with the STI guide, testing finder and protection methods. Chemsex and harm reduction follows with direct links to the Chemsex Wheel, pharmacosex model, drug interaction chart, consent diagram and myths/facts. Five glossary topic routes, support organizations and crisis support follow. Source links close the page.
+The shared Knowledge header introduces Health and keeps peer destinations visible. Sexual health and testing lead with a dominant photographic STI guide beside a compact testing feature and protection link. Chemsex and harm reduction follows with four distinct diagram previews linking to the Chemsex Wheel, pharmacosex model, drug interaction chart and consent diagram; myths/facts remains a separate row. Five compact glossary topic routes precede the photographic care/support band. Source links close the page.
 
 The index describes destinations without reproducing clinical guidance or presenting database counts as evidence of completeness. Existing guides and charts remain at their original URLs. Chemsex links retain their exact section fragments; database utility classification does not establish whether a resource renders publicly.
 
 ## Existing components and layout
 
-Use `KnowledgeHeader`, `PageContainer`, `LocalizedLink` and `TransitIcon`. Preserve existing condensed display headings, body typography, semantic foreground/muted colors, hairline borders and shared radii. Health selection inverts ink and paper and exposes `aria-current="page"`; do not introduce a separate health accent palette.
+Use `KnowledgeHeader`, `PageContainer`, `LocalizedLink`, `TransitIcon`, `Image` and `ImageCredit`. Preserve existing condensed display headings, body typography, semantic foreground/muted colors, hairline borders and shared radii. Health selection inverts ink and paper and exposes `aria-current="page"`; no separate health accent palette is introduced.
 
-Resource sections stack on phones. At the large breakpoint, their heading and description occupy one column while links occupy a column twice as wide. Reading copy retains the existing reading measure. Section spacing increases from the existing 48px step to 64px at the medium breakpoint. Knowledge navigation uses two columns, three at large and six at extra-large.
+Resource sections stack on phones. At the large breakpoint, the sexual-health area splits into a two-thirds STI feature and one-third testing/protection column. Within the STI feature, image and display-scale title sit side by side from the small breakpoint. Chart cards use one column on phones, two from small and four at extra-large; their neutral preview panels keep a 2:1 aspect ratio. The topic heading occupies one-third of the large layout beside a compact two-column directory. The support band splits image and copy evenly from the medium breakpoint. Reading copy retains the existing reading measure; section spacing increases from 48px to 64px at medium.
 
-Each resource row has a visible bold label, optional muted description and decorative directional arrow. Rows retain at least 44px interaction height, 16px padding, a muted hover wash and a foreground focus outline. Long labels wrap; arrows remain separate. Source links use ordinary underlined text and the same interaction-height/focus conventions.
+Cards use the existing paper surface, container radius and soft shadow. Resource labels remain bold, descriptions muted and directional arrows decorative. Compact rows retain at least 44px interaction height, 16px padding, a muted hover wash and a foreground focus outline. Long labels wrap; arrows remain separate. The support organizations action inverts ink and paper; the crisis-support action stays underlined. Source and photographer links use native anchors with visible focus.
+
+## Photography and chart previews
+
+Photographs retain full color, without overlays or duotone. Each source is a real Pexels photograph with a visible photographer/source credit linking to its original photo page:
+
+| Role | Pexels source | Photographer | Framing |
+| --- | --- | --- | --- |
+| STI guide | [5187869](https://www.pexels.com/photo/person-holding-condom-5187869/) | Nataliya Vaitkevich | Centered; 3:2 on phones, fills the split feature from small. |
+| Testing | [7578798](https://www.pexels.com/photo/hands-of-doctor-and-patient-on-table-7578798/) | cottonbro studio | Wide hero aspect; object position 50% 68% keeps hands and paperwork visible. |
+| Care/support | [9943235](https://www.pexels.com/photo/friends-sitting-on-concrete-bench-while-drinking-coffee-9943235/) | cottonbro studio | 3:2 on phones, fills the support band from medium; object position 50% 48%. |
+
+The existing `Image` primitive handles responsive source selection and CDN delivery. The STI photograph loads eagerly with high fetch priority; testing and support load lazily. Descriptive alternatives live under `health.photos` in all eleven locales. The consultation image describes paperwork rather than claiming to show an actual test; the friends photograph supports the general care section without making health or substance-use claims about its subjects. Credit anchors remain external and are not locale-prefixed.
+
+`HealthChartPreview` supplies four decorative, ink-colored SVG thumbnails: a seven-sector wheel, pharmacosex node geometry, a neutral interaction matrix and a consent loop. Their shapes identify navigation destinations; they carry no clinical labels, risk ratings or safety colors. Actual chart content remains at its existing guide URLs.
 
 ## Navigation and states
 
@@ -29,6 +43,6 @@ Preserve each destination's existing safety and age gates. The tag page's sectio
 
 ## Implementation evidence
 
-Primary sources: `src/pages/HealthPage.tsx`, `src/components/knowledge/KnowledgeHeader.tsx`, `src/config/navigation.ts`, `src/pages/StiGuidePage.tsx`, `src/pages/SubstanceInteractionsPage.tsx` and `src/pages/TagDetail.tsx`. Crawler introduction and metadata live in `functions/_lib/routeBody.ts`, `functions/_lib/routeMeta.ts` and `functions/_lib/translatedRoutes.ts`.
+Primary sources: `src/pages/HealthPage.tsx`, `src/components/health/HealthChartPreview.tsx`, `src/components/knowledge/KnowledgeHeader.tsx`, `src/config/navigation.ts`, `src/pages/StiGuidePage.tsx`, `src/pages/SubstanceInteractionsPage.tsx` and `src/pages/TagDetail.tsx`. Crawler introduction and metadata live in `functions/_lib/routeBody.ts`, `functions/_lib/routeMeta.ts` and `functions/_lib/translatedRoutes.ts`.
 
-Desktop and phone captures reviewed at 1440×1000 and 390×844; the scoped finish review returned `ship` with no material visual fixes. Build, functional checks and live deployment remain the parent implementation workflow's verification record. No new visual assets, global tokens or component primitives were introduced.
+Desktop and phone captures reviewed at 1440×1000 and 390×844; all three photographs loaded, neither viewport overflowed horizontally, and the scoped finish review returned `ship` with no material visual fixes. The mechanical detector returned no findings. Build, functional checks and live deployment remain the parent implementation workflow's verification record. This refinement adds stock-photography references and a local diagram-preview component without introducing global tokens or changing guide destinations, locales or safety gates.

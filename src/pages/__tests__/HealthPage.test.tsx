@@ -14,6 +14,25 @@ function renderHealth(path = '/tags/health') {
 }
 
 describe('Health resources', () => {
+  it('credits all Pexels photos and prioritizes only the lead image', () => {
+    renderHealth('/de/tags/health');
+    const credits = screen.getAllByRole('link', { name: /Pexels$/ });
+    expect(credits).toHaveLength(3);
+    expect(new Set(credits.map((link) => link.getAttribute('href'))).size).toBe(3);
+    for (const credit of credits) {
+      expect(credit.getAttribute('href')).toMatch(/^https:\/\/www\.pexels\.com\/photo\//);
+    }
+    expect(screen.getByAltText('Hands holding a sealed condom packet')).toHaveAttribute(
+      'loading',
+      'eager',
+    );
+    expect(
+      screen.getByAltText('A healthcare professional discussing paperwork across a desk'),
+    ).toHaveAttribute('loading', 'lazy');
+    expect(
+      screen.getByAltText('Friends sitting outdoors, sharing drinks and conversation'),
+    ).toHaveAttribute('loading', 'lazy');
+  });
   it('connects every chemsex chart to its existing section, retaining the locale', () => {
     renderHealth('/de/tags/health');
     const chemsex = screen.getByRole('region', { name: 'Chemsex & harm reduction' });

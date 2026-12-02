@@ -7509,7 +7509,12 @@
     "supportTitle": "寻找医疗与支持",
     "supportDescription": "查找组织或支持服务。请在服务提供方的网站确认最新服务与使用条件。",
     "organizations": "支持组织",
-    "help": "帮助与危机支持"
+    "help": "帮助与危机支持",
+    "photos": {
+      "sexual": "双手拿着密封的安全套包装",
+      "testing": "医护人员隔着桌子讨论文件",
+      "support": "朋友们坐在户外，分享饮料并交谈"
+    }
   },
   "sexRelationships": {
     "metaTitle": "性与关系：性福祉、情趣用品、Kink 与 BDSM",

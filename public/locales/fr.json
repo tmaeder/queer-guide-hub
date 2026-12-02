@@ -7513,7 +7513,12 @@
     "supportTitle": "Trouver des soins et du soutien",
     "supportDescription": "Trouver une organisation ou un service d’aide. Vérifier les prestations actuelles et les conditions d’accès sur leur site.",
     "organizations": "Organisations de soutien",
-    "help": "Aide et soutien en cas de crise"
+    "help": "Aide et soutien en cas de crise",
+    "photos": {
+      "sexual": "Des mains tenant un préservatif emballé",
+      "testing": "Une personne soignante discute de documents à un bureau",
+      "support": "Des amis assis dehors partagent des boissons et discutent"
+    }
   },
   "sexRelationships": {
     "metaTitle": "Sexe et relations : bien-être, sextoys, kink et BDSM",

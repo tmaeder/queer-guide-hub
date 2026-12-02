@@ -7475,7 +7475,12 @@
     "supportTitle": "Find care & support",
     "supportDescription": "Find an organization or support service. Check providers’ own websites for current services and eligibility.",
     "organizations": "Support organizations",
-    "help": "Help & crisis support"
+    "help": "Help & crisis support",
+    "photos": {
+      "sexual": "Hands holding a sealed condom packet",
+      "testing": "A healthcare professional discussing paperwork across a desk",
+      "support": "Friends sitting outdoors, sharing drinks and conversation"
+    }
   },
   "sexRelationships": {
     "metaTitle": "Sex & Relationships: Well-being, Toys, Kink & BDSM",
