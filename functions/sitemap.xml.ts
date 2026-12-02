@@ -2,8 +2,9 @@
  * /sitemap.xml — sitemap index. Lists per-type sitemaps; crawlers fan out from here.
  */
 import { withEdgeCache, partUrls, indexXml, xmlResponse, ORIGIN, type Env } from './_lib/sitemap';
+import { spotsCanonical } from './_lib/spots';
 
-export const onRequest: PagesFunction<Env> = withEdgeCache(async () => {
+export const onRequest: PagesFunction<Env> = withEdgeCache(async ({ env }) => {
   // No <lastmod> on index entries: it was today's date on every child, every
   // day, which tells a crawler nothing. Each child's <url> carries its own.
   // Order is roughly desire-to-crawl: static + landings first (highest
@@ -26,7 +27,10 @@ export const onRequest: PagesFunction<Env> = withEdgeCache(async () => {
     ...partUrls('/sitemap-news.xml').map((loc) => ({ loc })),
     { loc: `${ORIGIN}/sitemap-podcasts.xml` },
     { loc: `${ORIGIN}/sitemap-events.xml` },
-    ...partUrls('/sitemap-venues.xml').map((loc) => ({ loc })),
+    // The spots URL switch (functions/_lib/spots.ts) swaps venues for spots, never both.
+    ...partUrls(spotsCanonical(env) ? '/sitemap-spots.xml' : '/sitemap-venues.xml').map((loc) => ({
+      loc,
+    })),
     { loc: `${ORIGIN}/sitemap-hotels.xml` },
     { loc: `${ORIGIN}/sitemap-places.xml` },
     { loc: `${ORIGIN}/sitemap-villages.xml` },

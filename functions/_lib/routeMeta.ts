@@ -373,6 +373,11 @@ export const STATIC_ROUTE_META: Record<string, RouteMeta> = {
     description:
       'A directory of LGBTQ+ support organizations, advocacy groups, publishers and sellers, searchable by role and country.',
   },
+  '/spots': {
+    title: 'Queer Places and Organizations | Queer Guide',
+    description:
+      'Queer places and organizations in one directory: bars, saunas, community centres, support groups, advocacy and shops.',
+  },
   '/culture': {
     title: 'Queer Symbols and Their History | Queer Guide',
     description:

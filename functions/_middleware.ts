@@ -55,6 +55,7 @@ import { isBotUserAgent } from './_lib/botUa';
 import { buildBodyHtml, buildNoscriptHtml } from './_lib/routeBody';
 import { buildHubLinksHtml } from './_lib/hubLinks';
 import { resolveDetailRoute, isDetailPath, resolveSlugRedirect } from './_lib/detail';
+import { spotsCanonical, spotsRedirect } from './_lib/spots';
 import { resolveLandingRoute, isOwnedLandingShape } from './_lib/landing';
 import { resolveHandleRoute } from './_lib/openWeb';
 import { toR2ImageUrl } from '../src/utils/imageHost';
@@ -305,6 +306,15 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   const cleanPath = trimTrailingSlashes(basePath) || '/';
   const redirect = appRedirect(cleanPath, locale, url.search);
   if (redirect) return new Response(null, { status: 301, headers: { Location: redirect } });
+  // Spots URL switch (off by default): /venues/:slug and /organizations/:slug -> /spots/:slug.
+  const spotTarget = spotsRedirect(env, cleanPath, locale, url.search);
+  if (spotTarget) {
+    const renamedTarget = await resolveSlugRedirect(env, cleanPath);
+    const location = renamedTarget
+      ? (spotsRedirect(env, renamedTarget, locale, url.search) ?? spotTarget)
+      : spotTarget;
+    return new Response(null, { status: 301, headers: { Location: location } });
+  }
 
   // Public HTTP clients receive the same content as crawlers. Negotiate only
   // explicit, public introductory pages, never private/member or gated data.
@@ -674,6 +684,8 @@ export const onRequest: PagesFunction<Env> = async (context) => {
     `<meta name="twitter:image" content="${escapeAttr(ogImage)}">`,
   ];
 
+  // Tells the SPA the spots URL switch is on (see functions/_lib/spots.ts).
+  if (spotsCanonical(env)) headInjections.push('<meta name="qg-spots-canonical" content="1">');
   if (translated && indexable) headInjections.push(...translated.alternates);
   if (!indexable) {
     headInjections.push('<meta name="robots" content="noindex,nofollow">');

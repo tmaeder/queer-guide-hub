@@ -24,6 +24,7 @@ import Index from './pages/Index';
 const Venues = lazyRetry(() => import('./pages/Venues'));
 const EntityDetail = lazyRetry(() => import('./pages/EntityDetail'));
 const SpotDetail = lazyRetry(() => import('./pages/SpotDetail'));
+const Spots = lazyRetry(() => import('./pages/Spots'));
 const Guides = lazyRetry(() => import('./pages/Guides'));
 const KinkHub = lazyRetry(() => import('./pages/KinkHub'));
 const GuideDetail = lazyRetry(() => import('./pages/GuideDetail'));
@@ -707,8 +708,8 @@ export const AppRoutes = () => {
           <Route path="venues/:slug" element={<EntityDetail source="venue" />} />
           <Route path="organizations" element={<Organizations />} />
           <Route path="organizations/:slug" element={<EntityDetail source="organization" />} />
-          {/* Spots P3a: one URL for places and organisations; the list stays /venues for now. */}
-          <Route path="spots" element={<LocalizedRedirect to="/venues" />} />
+          {/* Spots: one directory and one URL for places and organisations. */}
+          <Route path="spots" element={<Spots />} />
           <Route path="spots/:slug" element={<SpotDetail />} />
           <Route path="history" element={<HistoryTimeline />} />
           <Route path="history/:slug" element={<EntityDetail source="milestone" />} />

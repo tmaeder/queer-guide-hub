@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 
-export type SpotKind = 'place' | 'organization';
+import type { SpotKind } from '@/lib/spotsUrl';
+
+export type { SpotKind };
 
 type RpcResult<T> = { data: T | null; error: { message: string } | null };
 // resolve_spot postdates the generated types snapshot.

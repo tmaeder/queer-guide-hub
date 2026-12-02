@@ -437,11 +437,6 @@
       "localized": true,
       "preserveQuery": true
     },
-    "/spots": {
-      "to": "/venues",
-      "localized": true,
-      "preserveQuery": true
-    },
     "/milestones": {
       "to": "/history",
       "localized": false,
@@ -907,6 +902,7 @@
     "/sitemap-personalities.xml",
     "/sitemap-places.xml",
     "/sitemap-podcasts.xml",
+    "/sitemap-spots.xml",
     "/sitemap-static.xml",
     "/sitemap-tag-categories.xml",
     "/sitemap-tags.xml",

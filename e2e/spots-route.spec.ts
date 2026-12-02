@@ -47,3 +47,34 @@ test('an organisation slug under /spots renders the organisation page', async ({
     `https://queer.guide/organizations/${slug}`,
   );
 });
+
+test('a folded shadow organisation 301s to its venue at the edge', async ({ request }) => {
+  // spot_fold_audit wrote each folded org slug into venue_slug_redirects ("…-location-<uuid>").
+  const res = await request.get(
+    `${SUPABASE_URL}/rest/v1/venue_slug_redirects?select=old_slug,venues!inner(slug,safety_gated)&old_slug=like.*-location-*&venues.safety_gated=eq.false&limit=1`,
+    { headers: await anonHeaders(request) },
+  );
+  expect(res.ok(), `venue_slug_redirects -> HTTP ${res.status()}`).toBeTruthy();
+  const [row] = (await res.json()) as Array<{ old_slug: string; venues: { slug: string } }>;
+  expect(row, 'no folded org redirect on prod').toBeTruthy();
+  const hop = await request.get(`/organizations/${row.old_slug}`, { maxRedirects: 0 });
+  expect(hop.status()).toBe(301);
+  expect(new URL(hop.headers().location, 'https://queer.guide').pathname).toBe(
+    `/venues/${row.venues.slug}`,
+  );
+});
+
+test('/spots lists places and organisations with kind chips', async ({ page }) => {
+  await page.goto('/spots');
+  await expect(page.getByRole('heading', { level: 1, name: 'Spots' })).toBeVisible({
+    timeout: 20_000,
+  });
+  for (const name of ['All', 'Places', 'Organizations']) {
+    await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
+  }
+  await page.getByRole('button', { name: 'Organizations', exact: true }).click();
+  await expect(page).toHaveURL(/kind=organization/);
+  await expect(page.locator('a[href^="/organizations/"]').first()).toBeVisible({ timeout: 20_000 });
+  // Switch off: no card links into /spots yet.
+  await expect(page.locator('main a[href^="/spots/"]')).toHaveCount(0);
+});
