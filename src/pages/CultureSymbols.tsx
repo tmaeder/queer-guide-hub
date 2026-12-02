@@ -100,9 +100,11 @@ export default function CultureSymbols() {
         <LocalizedLink to="/tags/c/symbols-flags" className="mt-4 inline-block font-bold">
           {t('culture.flagsLink', 'See all pride flags')}
         </LocalizedLink>
-        <div className="mt-6">
-          <FlagWall />
-        </div>
+        {!isLoading && (
+          <div className="mt-6">
+            <FlagWall />
+          </div>
+        )}
       </section>
     </PageContainer>
   );

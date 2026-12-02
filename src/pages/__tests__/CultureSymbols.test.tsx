@@ -59,4 +59,10 @@ describe('CultureSymbols', () => {
     renderWithProviders(<CultureSymbols />);
     expect(screen.getByText('This list could not be loaded right now.')).toBeInTheDocument();
   });
+
+  it('defers flag anchors until the symbols above them settle', () => {
+    hook.useCulturalSymbols.mockReturnValue({ isLoading: true, isError: false, data: undefined });
+    renderWithProviders(<CultureSymbols />);
+    expect(document.getElementById('rainbow-pride')).toBeNull();
+  });
 });
