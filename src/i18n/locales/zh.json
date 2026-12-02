@@ -6852,7 +6852,19 @@
     "count_other": "{{count}} festivals",
     "card": {
       "inDays_one": "In {{count}} day",
-      "inDays_other": "In {{count}} days"
+      "inDays_other": "In {{count}} days",
+      "explore": "探索节庆"
+    },
+    "directoryIntro": "寻找下一场骄傲节、音乐节或周末之旅。了解日期和节目安排，将它们加入你的旅行计划。",
+    "exploreCities": "探索城市",
+    "browseLabel": "浏览活动和节庆",
+    "showLess": "显示较少节庆",
+    "showMonth": "显示全部 {{count}} 场节庆",
+    "detail": {
+      "destination": "规划一次旅行",
+      "destinationHint": "探索节庆之外的{{city}}：发现值得去的地方和旅途中的更多活动。",
+      "exploreCity": "探索{{city}}",
+      "cityEvents": "{{city}}的更多活动"
     }
   },
   "nearby": {

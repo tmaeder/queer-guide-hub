@@ -5,6 +5,7 @@ import { format } from 'date-fns';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { NotFoundMeta } from '@/components/seo/NotFoundMeta';
+import { EventProgramme } from '@/components/events/EventProgramme';
 import { FestivalCard } from '@/components/festivals/FestivalCard';
 import { useFestivalTypeLabel } from '@/components/festivals/useFestivalTypeLabel';
 import { ArrowRight, CalendarPlus, ExternalLink, Globe, Ticket } from '@/components/icons';
@@ -12,6 +13,7 @@ import { FactGrid } from '@/components/transit/FactGrid';
 import { PhotoInset } from '@/components/transit/PhotoInset';
 import { SinglePage, SingleSection } from '@/components/transit/SinglePage';
 import { TrackLoader } from '@/components/transit/TrackLoader';
+import { TripAction } from '@/components/trips/TripAction';
 import { Button } from '@/components/ui/button';
 import { dateFnsLocaleFor } from '@/i18n/dateFnsLocale';
 import { useEventProgramme } from '@/hooks/useEventProgramme';
@@ -207,6 +209,7 @@ export default function FestivalDetail() {
   return (
     <SinglePage
       type="event"
+      density="compact"
       eyebrow={[t('festivals.eyebrow', 'Festivals'), typeLabel].join(' · ')}
       title={festival.name}
       status={status}
@@ -253,15 +256,36 @@ export default function FestivalDetail() {
       action={
         next ? (
           <>
+            <Button asChild>
+              <LocalizedLink to={`/events/${next.slug}#programme`}>
+                {t('festivals.detail.seeProgramme', 'See the full programme')}
+                <ArrowRight size={16} aria-hidden />
+              </LocalizedLink>
+            </Button>
+            <TripAction
+              intent={{
+                kind: 'add_entity',
+                entity: {
+                  type: 'event',
+                  id: next.id,
+                  name: festival.name,
+                  start_date: next.start_date,
+                  end_date: next.end_date,
+                  place_label: place,
+                },
+              }}
+              source="festival-detail"
+              variant="compact"
+            />
             {tickets && (
-              <Button asChild>
+              <Button asChild variant="outline">
                 <a href={tickets} target="_blank" rel="noopener noreferrer nofollow">
                   <Ticket size={16} aria-hidden />
                   {t('festivals.detail.tickets', 'Tickets')}
                 </a>
               </Button>
             )}
-            <Button asChild variant={tickets ? 'outline' : 'default'}>
+            <Button asChild variant="outline">
               <LocalizedLink to={`/events/${next.slug}`}>
                 {t('festivals.detail.editionPage', 'Event page')}
                 <ArrowRight size={16} aria-hidden />
@@ -321,14 +345,7 @@ export default function FestivalDetail() {
                   ` · ${t('festivals.editionEvents', { count: children.length })}`}
               </p>
               {children.length > 0 ? (
-                // The edition page lists the full programme; repeating it here
-                // made the two pages the same page. Summary + one way through.
-                <Button asChild variant="outline" size="sm">
-                  <LocalizedLink to={`/events/${next.slug}#programme`}>
-                    {t('festivals.detail.seeProgramme', 'See the full programme')}
-                    <ArrowRight size={16} aria-hidden />
-                  </LocalizedLink>
-                </Button>
+                <EventProgramme entries={children} timeZone={next.timezone} />
               ) : (
                 <div className="rounded-container bg-muted p-6">
                   <p className="font-bold">
@@ -398,6 +415,36 @@ export default function FestivalDetail() {
                   );
                 })}
               </ol>
+            </SingleSection>
+          )}
+
+          {festival.city && (
+            <SingleSection
+              id="destination"
+              title={t('festivals.detail.destination', 'Make a trip of it')}
+            >
+              <p className="max-w-reading text-body-lg text-muted-foreground">
+                {t(
+                  'festivals.detail.destinationHint',
+                  'Places to go and more events in {{city}} during your stay.',
+                  { city: festival.city },
+                )}
+              </p>
+              <div className="mt-4 flex flex-wrap gap-4">
+                <Button asChild variant="outline">
+                  <LocalizedLink to={`/cities?q=${encodeURIComponent(festival.city)}`}>
+                    {t('festivals.detail.exploreCity', 'Browse {{city}}', { city: festival.city })}
+                    <ArrowRight size={16} aria-hidden />
+                  </LocalizedLink>
+                </Button>
+                <Button asChild variant="outline">
+                  <LocalizedLink to={`/events?cities=${encodeURIComponent(festival.city)}`}>
+                    {t('festivals.detail.cityEvents', 'More events in {{city}}', {
+                      city: festival.city,
+                    })}
+                  </LocalizedLink>
+                </Button>
+              </div>
             </SingleSection>
           )}
 

@@ -6866,7 +6866,19 @@
     "count_other": "{{count}} festivals",
     "card": {
       "inDays_one": "In {{count}} day",
-      "inDays_other": "In {{count}} days"
+      "inDays_other": "In {{count}} days",
+      "explore": "استكشف المهرجان"
+    },
+    "directoryIntro": "اعثر على احتفال الفخر أو المهرجان أو رحلة نهاية الأسبوع القادمة. اكتشف المواعيد والبرنامج وأضفها إلى رحلتك.",
+    "exploreCities": "استكشف المدن",
+    "browseLabel": "تصفح الفعاليات والمهرجانات",
+    "showLess": "عرض مهرجانات أقل",
+    "showMonth": "عرض جميع المهرجانات: {{count}}",
+    "detail": {
+      "destination": "اجعلها رحلة",
+      "destinationHint": "اكتشف {{city}} خارج المهرجان: أماكن للخروج وفعاليات أخرى أثناء إقامتك.",
+      "exploreCity": "استكشف {{city}}",
+      "cityEvents": "فعاليات أخرى في {{city}}"
     }
   },
   "nearby": {

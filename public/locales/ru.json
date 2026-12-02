@@ -6890,7 +6890,19 @@
     "count_other": "{{count}} festivals",
     "card": {
       "inDays_one": "In {{count}} day",
-      "inDays_other": "In {{count}} days"
+      "inDays_other": "In {{count}} days",
+      "explore": "Открыть фестиваль"
+    },
+    "directoryIntro": "Найдите следующий прайд, фестиваль или поездку на выходные. Узнайте даты и программу и включите их в путешествие.",
+    "exploreCities": "Открыть города",
+    "browseLabel": "События и фестивали",
+    "showLess": "Показать меньше фестивалей",
+    "showMonth": "Показать все фестивали: {{count}}",
+    "detail": {
+      "destination": "Запланируйте путешествие",
+      "destinationHint": "Откройте {{city}} за пределами фестиваля: интересные места и другие события во время вашей поездки.",
+      "exploreCity": "Открыть {{city}}",
+      "cityEvents": "Другие события: {{city}}"
     }
   },
   "nearby": {

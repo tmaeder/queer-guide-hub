@@ -249,10 +249,7 @@ export default function GoingOut() {
         <p className="text-muted-foreground">{t('common.loading', 'Loading…')}</p>
       ),
       action: (
-        <LocalizedLink
-          to="/events?types=pride,festival,fair"
-          className="text-13 no-underline hover:underline"
-        >
+        <LocalizedLink to="/festivals" className="text-13 no-underline hover:underline">
           {t('goingOut.festivals.all', 'All festivals')}
         </LocalizedLink>
       ),

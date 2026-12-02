@@ -1,0 +1,55 @@
+import { assertEquals, assertThrows } from 'https://deno.land/std@0.224.0/assert/mod.ts'
+import { festivalUrl, programmeLinks, programmeEvents, programmeReject, programmeSourceId, evidenceDate, evidenceEvents, type FestivalScan } from './parse.ts'
+
+const scan: FestivalScan = {
+  festival_id:'f',edition_id:'e',name:'Example Pride',edition_title:'Example Pride 2027',
+  website:'https://festival.example',programme_url:null,start_date:'2027-01-17T00:00:00Z',
+  end_date:'2027-01-20T23:59:00Z',city:'Melbourne',country:'AU',timezone:'Australia/Melbourne',
+  pending_urls:[],visited_urls:[],lease_token:'lease',
+}
+const page = (events: unknown[]) => `<script type="application/ld+json">${JSON.stringify(events)}</script>`
+const event = { '@type':'Event', name:'Opening party', startDate:'2027-01-17T18:00:00+11:00',endDate:'2027-01-17T22:00:00+11:00', url:'https://festival.example/events/opening' }
+
+Deno.test('discovers published programme links and rejects external, private and archived links', () => {
+  const html='<a href="/programme">Programme</a><a href="/events/opening">Party</a><a href="https://evil.example/events">Events</a><a href="/archive/programme">Old</a><a href="/calendar.ics">Calendar</a>'
+  assertEquals(programmeLinks(html,scan.website,scan.website), ['https://festival.example/programme','https://festival.example/calendar.ics','https://festival.example/events/opening'])
+  for (const url of ['http://127.0.0.1','http://169.254.169.254','https://name:secret@festival.example','https://gayout.com','file:///etc/passwd']) assertThrows(()=>festivalUrl(url))
+})
+Deno.test('reads nested structured programme events without inventing dates',()=>{
+  const parsed=programmeEvents(page([{'@graph':[event,{'@type':'Event',name:'Undated'}]}]),scan.website)
+  assertEquals(parsed.events.length,1)
+  assertEquals(programmeReject(parsed.events[0],scan),null)
+  assertEquals(programmeReject({...parsed.events[0],start:'2026-01-17'},scan),'outside_edition')
+  assertEquals(programmeReject({...parsed.events[0],start:'2027-01-17T18:00:00'},scan),'invalid_date_or_timezone')
+  assertEquals(programmeReject({...parsed.events[0],title:'Example Pride 2027'},scan),'umbrella')
+})
+Deno.test('reads an ICS programme, reports unsupported recurrence and gives simultaneous events distinct IDs',()=>{
+  const ics='BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nUID:a\nSUMMARY:Workshop\nDTSTART:20270118T110000Z\nDTEND:20270118T120000Z\nEND:VEVENT\nEND:VCALENDAR'
+  const [e]=programmeEvents(ics,scan.website+'/programme.ics').events
+  assertEquals(e.title,'Workshop')
+  assertEquals(programmeReject(e,scan),null)
+  assertEquals(programmeSourceId(e,scan)===programmeSourceId({...e,title:'Another workshop'},scan),false)
+})
+Deno.test('prose extraction accepts only literal title and complete source date evidence',()=>{
+  const text="Midsumma Carnival Melbourne's biggest queer day out. Sunday 17 January 2027 | 11am–9pm | Alexandra Gardens | FREE"
+  const rows=[{title:'Midsumma Carnival',date_text:'Sunday 17 January 2027',venue:'Alexandra Gardens'},
+    {title:'Invented party',date_text:'Sunday 17 January 2027'},
+    {title:'Midsumma Carnival',date_text:'18 January 2027'}]
+  const events=evidenceEvents(rows,text,scan.website+'/events/carnival')
+  assertEquals(events.length,1)
+  assertEquals(events[0].start,'2027-01-17')
+  assertEquals(events[0].venueName,'Alexandra Gardens')
+  assertEquals(evidenceDate('17 January'),null)
+  assertEquals(evidenceDate('31 February 2027'),null)
+  assertEquals(evidenceDate('January 17, 2027'),'2027-01-17')
+  assertEquals(evidenceDate('2027-01-17'),'2027-01-17')
+})
+Deno.test('does not treat date ranges as single-day events',()=>{
+  assertEquals(evidenceDate('17–20 January 2027'),null)
+})
+
+Deno.test('keeps simultaneous programme items distinct and refuses cancellations',()=>{
+  const parsed=programmeEvents(page([event,{...event,name:'Parallel workshop'},{...event,name:'Cancelled party',eventStatus:'https://schema.org/EventCancelled'}]),scan.website)
+  assertEquals(parsed.events.length,3)
+  assertEquals(programmeReject(parsed.events.find((e)=>e.title==='Cancelled party')!,scan),'cancelled')
+})
