@@ -69,7 +69,7 @@ export interface PgSearchResult {
 	facetDistribution: Record<string, Record<string, number>>;
 	estimatedTotalHits: number;
 	tookMs: number;
-	/** Wall time of each RPC (they run in parallel, so tookMs ≈ the max). */
+	/** Wall time of each database RPC, excluding time waiting to start. */
 	hybridMs: number;
 	facetsMs: number;
 	/** True when the facet RPC missed its grace window and facetDistribution is {}. */
@@ -231,12 +231,17 @@ export async function pgHybridSearch(
 
 	let hybridMs = 0;
 	let facetsMs = 0;
-	// Started together; the facet RPC never rejects (a failed facet block is {}).
-	const facetsP = opts.skipFacets
-		? Promise.resolve({} as Record<string, Record<string, number>>)
-		: callRpc<Record<string, Record<string, number>>>(env, "search_facets", facetArgs, timeoutMs)
-				.catch(() => ({}) as Record<string, Record<string, number>>)
-				.finally(() => (facetsMs = Date.now() - started));
+	const loadFacets = () => {
+		const facetStarted = Date.now();
+		return opts.skipFacets
+			? Promise.resolve({} as Record<string, Record<string, number>>)
+			: callRpc<Record<string, Record<string, number>>>(env, "search_facets", facetArgs, timeoutMs)
+					.catch(() => ({}) as Record<string, Record<string, number>>)
+					.finally(() => (facetsMs = Date.now() - facetStarted));
+	};
+	// Cold hit and facet queries compete for the same HNSW/FTS pages.
+	// Budgeted reads load hits first; facet-only callers still start immediately.
+	let facetsP = opts.facetsGraceMs === undefined || opts.skipHits ? loadFacets() : undefined;
 	const hybrid = opts.skipHits
 		? null
 		: await callRpc<{ total?: number; hits?: Array<Record<string, unknown>>; filterContract?: number }>(
@@ -255,6 +260,7 @@ export async function pgHybridSearch(
 	// them separately) rather than make every first-time search pay the slower
 	// RPC — measured on prod 2026-11-05, search_facets finished ~0.2s after
 	// search_hybrid on every cold query.
+	facetsP ??= loadFacets();
 	let facets: Record<string, Record<string, number>> = {};
 	let facetsPending = false;
 	if (opts.facetsGraceMs === undefined || opts.skipHits) {

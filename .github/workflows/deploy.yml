@@ -32,6 +32,8 @@ on:
       # for high-risk countries in search-proxy.
       - "workers/_shared/**"
       - ".github/workflows/deploy.yml"
+      - "scripts/verify-search-first-requests.mjs"
+      - "scripts/smoke.sh"
   workflow_dispatch: {}
 
 permissions:
@@ -176,4 +178,6 @@ jobs:
       SEARCH_URL: ${{ vars.SEARCH_URL }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Verify first search requests without retries
+        run: node scripts/verify-search-first-requests.mjs
       - run: bash scripts/smoke.sh
