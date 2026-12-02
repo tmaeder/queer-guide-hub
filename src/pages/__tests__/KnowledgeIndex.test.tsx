@@ -1,0 +1,48 @@
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
+import { describe, expect, it, vi } from 'vitest';
+import KnowledgeIndex from '../KnowledgeIndex';
+
+vi.mock('@/hooks/useMeta', () => ({ useMeta: vi.fn() }));
+vi.mock('../TagsIndex', () => ({ default: () => <p>Topic search results</p> }));
+
+function Location() {
+  return <output aria-label="Current URL">{useLocation().pathname + useLocation().search}</output>;
+}
+function show(path: string) {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <Routes>
+        <Route path="/:locale?/tags" element={<KnowledgeIndex />} />
+      </Routes>
+      <Location />
+    </MemoryRouter>,
+  );
+}
+
+describe('Knowledge landing and existing bookmarks', () => {
+  it('replaces Terms navigation with nine sections and an accessible search', () => {
+    show('/tags');
+    const navigation = screen.getByRole('navigation', { name: 'Knowledge sections' });
+    expect(within(navigation).getAllByRole('link')).toHaveLength(9);
+    expect(within(navigation).queryByRole('link', { name: 'Terms' })).not.toBeInTheDocument();
+    expect(screen.getByRole('searchbox', { name: 'Search Knowledge' })).toBeInTheDocument();
+  });
+
+  it.each(['q=consent', 'dir=asc', 'profession=writer', 'category=Gender', 'adult=1', 'view=list'])(
+    'preserves existing %s bookmarks',
+    (query) => {
+      show(`/tags?${query}`);
+      expect(screen.getByText('Topic search results')).toBeInTheDocument();
+      expect(screen.getByLabelText('Current URL')).toHaveTextContent(`/tags?${query}`);
+    },
+  );
+
+  it('keeps campaign parameters on the landing page and the locale on search submission', () => {
+    show('/de/tags?utm_source=guide');
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'chosen family' } });
+    fireEvent.submit(screen.getByRole('search'));
+    expect(screen.getByLabelText('Current URL')).toHaveTextContent('/de/tags?q=chosen+family');
+    expect(screen.getByText('Topic search results')).toBeInTheDocument();
+  });
+});

@@ -8,7 +8,19 @@ import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { useMeta } from '@/hooks/useMeta';
 import TagsIndex from './TagsIndex';
 
-const BROWSE_PARAMS = ['q', 'cat', 'category', 'view', 'sort', 'letter', 'kind', 'usage', 'adult'];
+const BROWSE_PARAMS = [
+  'q',
+  'cat',
+  'category',
+  'profession',
+  'view',
+  'sort',
+  'dir',
+  'letter',
+  'kind',
+  'usage',
+  'adult',
+];
 
 function KnowledgeLanding() {
   const { t } = useTranslation();
