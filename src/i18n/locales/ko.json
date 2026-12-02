@@ -7509,7 +7509,12 @@
     "supportTitle": "의료 및 지원 찾기",
     "supportDescription": "단체나 지원 서비스를 찾으세요. 최신 서비스와 이용 조건은 제공 기관의 웹사이트에서 확인하세요.",
     "organizations": "지원 단체",
-    "help": "도움 및 위기 지원"
+    "help": "도움 및 위기 지원",
+    "photos": {
+      "sexual": "밀봉된 콘돔 포장을 들고 있는 손",
+      "testing": "책상에서 서류에 관해 이야기하는 의료 전문가",
+      "support": "야외에 앉아 음료를 나누며 대화하는 친구들"
+    }
   },
   "sexRelationships": {
     "metaTitle": "섹스와 관계: 웰빙, 성인용품, 킨크와 BDSM",
