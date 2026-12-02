@@ -8,6 +8,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[3]
 PG = Path(os.environ.get('PG_BINDIR', '/opt/homebrew/opt/postgresql@17/bin'))
 MIGRATION = ROOT / 'supabase/migrations/99991796218367_searchable_glossary_utility_tags.sql'
+BACKFILL = ROOT / 'supabase/migrations/99991796218811_glossary_keyword_backfill.sql'
 FIXTURE = """
 create extension unaccent;
 create schema extensions;
@@ -33,6 +34,11 @@ create table tag_assignments_norm(entity_id uuid,entity_type text,tag_id uuid);
 create table tag_aliases(id uuid,alias_name text,canonical_tag_id uuid);
 create table search_synonyms(tag_alias_id uuid,status text);
 create table search_reindex_queue(entity_type text,entity_id uuid);
+create table embedding_calls(doc_id text);
+create function search_embeddings_pull_on_doc_insert() returns trigger language plpgsql as $$
+begin insert into embedding_calls values(new.doc_id); return new; end$$;
+create trigger trg_sd_pull_embedding after insert on search_documents
+ for each row execute function search_embeddings_pull_on_doc_insert();
 create function i18n_to_tsv(jsonb,text) returns tsvector language sql as
  $$select to_tsvector('simple',coalesce($1::text,''))$$;
 create function search_documents_sync() returns trigger language plpgsql as $$
@@ -56,7 +62,15 @@ do $$begin
   raise exception 'Backfill did not queue exactly the eligible missing tags';
  end if;
 end$$;
-select search_documents_index_tags();
+-- The keyword backfill must leave semantic work queued and restore its trigger.
+""" + BACKFILL.read_text() + """
+do $$begin
+ if exists(select 1 from embedding_calls) then raise exception 'Keyword backfill ran expensive embedding trigger'; end if;
+ if (select count(*) from search_reindex_queue)<>2 then raise exception 'Semantic work lost'; end if;
+ if not exists(select 1 from pg_trigger where tgname='trg_sd_pull_embedding' and tgenabled='O') then
+  raise exception 'Embedding trigger not restored';
+ end if;
+end$$;
 truncate search_reindex_queue;
 do $$begin
  if (select array_agg(slug order by slug) from search_documents) is distinct from array['article','chemsex'] then
