@@ -52,5 +52,11 @@ after insert or delete or update of name, short_description, description,
   merged_into_id, deprecated_at, status, publication_role, restoration_review_required
 on public.unified_tags for each row execute function public.search_documents_sync('tag');
 
--- Rebuild eligible tags now; the queue keeps subsequent edits synchronized.
-select public.search_documents_index_tags();
+-- Queue the backfill in bounded batches: new documents also populate the
+-- HNSW vector index, so rebuilding every tag in this DDL transaction is costly.
+insert into public.search_reindex_queue(entity_type, entity_id)
+select 'tag', t.id from public.unified_tags t
+where t.status='active' and t.merged_into_id is null and t.deprecated_at is null
+  and t.publication_role in ('article', 'utility') and not t.restoration_review_required
+  and not exists (select 1 from public.search_documents d where d.entity_type='tag' and d.entity_id=t.id)
+on conflict (entity_type, entity_id) do nothing;

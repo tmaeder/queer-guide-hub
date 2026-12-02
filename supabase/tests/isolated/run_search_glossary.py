@@ -32,12 +32,12 @@ create table search_documents (
 create table tag_assignments_norm(entity_id uuid,entity_type text,tag_id uuid);
 create table tag_aliases(id uuid,alias_name text,canonical_tag_id uuid);
 create table search_synonyms(tag_alias_id uuid,status text);
-create table search_reindex_queue(entity_type text,entity_id uuid);
+create table search_reindex_queue(entity_type text,entity_id uuid,unique(entity_type,entity_id));
 create function i18n_to_tsv(jsonb,text) returns tsvector language sql as
  $$select to_tsvector('simple',coalesce($1::text,''))$$;
 create function search_documents_sync() returns trigger language plpgsql as $$
 begin
- insert into search_reindex_queue values(tg_argv[0],coalesce(new.id,old.id));
+ insert into search_reindex_queue values(tg_argv[0],coalesce(new.id,old.id)) on conflict do nothing;
  return coalesce(new,old);
 end$$;
 insert into unified_tags(name,slug,publication_role,name_i18n) values
@@ -51,6 +51,13 @@ insert into unified_tags(name,slug,deprecated_at) values ('Deprecated','deprecat
 create temp table original_tags as select * from unified_tags;
 """
 CHECKS = """
+do $$begin
+ if (select count(*) from search_reindex_queue)<>2 then
+  raise exception 'Backfill did not queue exactly the eligible missing tags';
+ end if;
+end$$;
+select search_documents_index_tags();
+truncate search_reindex_queue;
 do $$begin
  if (select array_agg(slug order by slug) from search_documents) is distinct from array['article','chemsex'] then
   raise exception 'Eligibility regression: article/utility must be indexed; redirects, inactive, merged, deprecated and restoration candidates excluded';
@@ -71,11 +78,17 @@ do $$begin
  end if;
 end$$;
 update unified_tags set name_i18n='{"de":"Chemsex neu"}' where slug='chemsex';
+do $$begin if (select count(*) from search_reindex_queue)<>1 then raise exception 'Translation name trigger missing'; end if; end$$;
+truncate search_reindex_queue;
 update unified_tags set description_i18n='{"de":"Definition"}' where slug='chemsex';
+do $$begin if (select count(*) from search_reindex_queue)<>1 then raise exception 'Translation description trigger missing'; end if; end$$;
+truncate search_reindex_queue;
 update unified_tags set publication_role='article' where slug='chemsex';
+do $$begin if (select count(*) from search_reindex_queue)<>1 then raise exception 'Publication role trigger missing'; end if; end$$;
+truncate search_reindex_queue;
 update unified_tags set restoration_review_required=true where slug='chemsex';
 do $$begin
- if (select count(*) from search_reindex_queue)<>4 then
+ if (select count(*) from search_reindex_queue)<>1 then
   raise exception 'Publication, restoration or translation change failed to enqueue reindex';
  end if;
 end$$;
