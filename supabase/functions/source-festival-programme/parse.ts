@@ -49,15 +49,38 @@ export function programmeRoot(raw: string, scan: FestivalScan): string {
   }
 }
 
+export function programmePagination(raw: string): boolean {
+  const url=new URL(raw)
+  return [...url.searchParams].some(([key,value])=>/(?:^|_)page$|^paged$/.test(key)&&/^\d+$/.test(value)&&Number(value)>1)||/\/page\/\d+/.test(url.pathname)
+}
+
+/** Pagination must also outrank detail links already queued from the homepage. */
+export function enqueueProgrammeLinks(queue: string[], links: string[], visited: Set<string>, limit=300): void {
+  const merged=[...new Set([...queue,...links.filter(url=>!visited.has(url))])]
+  const ordered=[...merged.filter(programmePagination),...merged.filter(url=>!programmePagination(url))].slice(0,limit)
+  queue.splice(0,queue.length,...ordered)
+}
+
 /** Follow only actual programme/event links published by the festival itself. */
 export function programmeLinks(html: string, pageUrl: string, root: string): string[] {
   const links: Array<{ url: string; score: number }> = []
+  // Webflow's programme collection retains its public pagination endpoint even
+  // when the visible Next control is hidden by the site's list-filter component.
+  const current=new URL(pageUrl)
+  if(host(current)==='queersicht.ch' && /\/programm-offiziell$/.test(current.pathname)
+    && [...html.matchAll(/class=["'][^"']*\bspieltag\b[^"']*["']/g)].length>=100) {
+    const page=Number(current.searchParams.get('416aca02_page')??'1')
+    if(Number.isSafeInteger(page)&&page>=1) {
+      const next=new URL(current);next.searchParams.set('416aca02_page',String(page+1))
+      links.push({url:next.href,score:-2})
+    }
+  }
   for (const m of html.matchAll(/<a\b[^>]*href\s*=\s*["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)) {
     const label = decodeEntities(m[2].replace(/<[^>]*>/g, ' '))
     try {
       const url = festivalUrl(new URL(decodeEntities(m[1]), pageUrl).href, root)
       if (!PROGRAMME.test(`${url.pathname} ${label}`) || EXCLUDE.test(url.href)) continue
-      const pagination=[...url.searchParams].some(([key,value])=>/(?:^|_)page$|^paged$/.test(key)&&/^\d+$/.test(value)&&Number(value)>1)||/\/page\/\d+/.test(url.pathname)
+      const pagination=programmePagination(url.href)
       links.push({ url: url.href, score: pagination ? -1 : url.search ? 2 : /program|schedule|timetable|\.ics/i.test(`${url.pathname} ${label}`) ? 0 : 1 })
     } catch { /* External, private or non-HTTP links are not crawl targets. */ }
   }
@@ -95,11 +118,12 @@ export function programmeReject(event: JsonLdEvent, scan: FestivalScan): string 
     if (!/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2}))?$/i.test(date) || !Number.isFinite(Date.parse(date))) return 'invalid_date_or_timezone'
   }
   const start = Date.parse(event.start), end = Date.parse(event.end ?? event.start)
-  const from = Date.parse(scan.start_date) - 14 * 86400000, until = Date.parse(scan.end_date) + 86400000
+  const editionFrom=Date.parse(scan.start_date),editionUntil=Date.parse(scan.end_date)
+  const from = editionFrom - 14 * 86400000, until = editionUntil + 86400000
   if (end < start || start < from || end > until + 6 * 3600000) return 'outside_edition'
   if (nameKey(event.title) === nameKey(scan.name) || nameKey(event.title) === nameKey(scan.edition_title)) return 'umbrella'
   // An event occupying the whole festival is another umbrella, not a programme item.
-  if (until - from > 86400000 && end - start >= (until - from) * 0.8) return 'umbrella_span'
+  if (editionUntil - editionFrom > 86400000 && end - start >= (editionUntil - editionFrom) * 0.8) return 'umbrella_span'
   try { programmeRoot(event.url, scan) } catch { return 'external_event' }
   return null
 }

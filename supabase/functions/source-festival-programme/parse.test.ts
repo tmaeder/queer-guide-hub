@@ -1,5 +1,5 @@
 import { assertEquals, assertThrows } from 'https://deno.land/std@0.224.0/assert/mod.ts'
-import { festivalUrl, programmeLinks, programmeEvents, programmeReject, programmeSourceId, evidenceDate, evidenceEvents, futureEdition, programmeRoot, type FestivalScan } from './parse.ts'
+import { festivalUrl, programmeLinks, programmeEvents, programmeReject, programmeSourceId, evidenceDate, evidenceEvents, futureEdition, programmeRoot, enqueueProgrammeLinks, type FestivalScan } from './parse.ts'
 
 const scan: FestivalScan = {
   festival_id:'f',edition_id:'e',name:'Example Pride',edition_title:'Example Pride 2027',
@@ -89,4 +89,22 @@ Deno.test('only explicitly enrolled cross-site organiser pages expand crawl scop
 Deno.test('published listing pagination precedes film details and faceted filters',()=>{
  const html='<a href="/film/one">Film</a><a href="/programme?day=Friday">Programme</a><a href="/programme?416aca02_page=2">2</a><a href="/programme.pdf">Programme booklet</a>'
  assertEquals(programmeLinks(html,scan.website,scan.website),[scan.website+'/programme?416aca02_page=2',scan.website+'/programme.pdf',scan.website+'/film/one',scan.website+'/programme?day=Friday'])
+})
+
+Deno.test('pre-event date allowance does not turn a whole-festival umbrella into a screening',()=>{
+ const umbrella={...programmeEvents(page([event]),scan.website).events[0],title:'Festival week celebrations',start:scan.start_date,end:scan.end_date}
+ assertEquals(programmeReject(umbrella,scan),'umbrella_span')
+})
+
+Deno.test('Queersicht full CMS pages continue through the reviewed hidden pagination endpoint',()=>{
+ const row='<a class="spieltag w-inline-block" href="/de/film/test">Film</a>'
+ const url='https://www.queersicht.ch/de/programm-offiziell'
+ assertEquals(programmeLinks(row.repeat(100),url,url)[0],url+'?416aca02_page=2')
+ assertEquals(programmeLinks(row,url+'?416aca02_page=2',url).some(u=>u.includes('_page=3')),false)
+})
+
+Deno.test('pagination jumps ahead of homepage details already in the crawl queue',()=>{
+ const queue=[scan.website+'/film/one',scan.website+'/film/two']
+ enqueueProgrammeLinks(queue,[scan.website+'/programme?416aca02_page=2'],new Set())
+ assertEquals(queue[0],scan.website+'/programme?416aca02_page=2')
 })
