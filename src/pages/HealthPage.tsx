@@ -11,20 +11,19 @@ import { HealthChartPreview } from '@/components/health/HealthChartPreview';
 
 const PHOTOS = {
   sexual: {
-    src: 'https://images.pexels.com/photos/4913481/pexels-photo-4913481.jpeg',
-    source: 'https://www.pexels.com/photo/summer-forest-with-green-bushes-and-sun-rays-4913481/',
-    photographer: 'Maria Orlova',
+    src: 'https://images.pexels.com/photos/2306813/pexels-photo-2306813.jpeg',
+    source: 'https://www.pexels.com/photo/four-women-posing-for-photo-2306813/',
+    photographer: 'Rosemary Ketchum',
   },
   testing: {
-    src: 'https://images.pexels.com/photos/7972784/pexels-photo-7972784.jpeg',
-    source: 'https://www.pexels.com/photo/people-walking-on-a-walk-path-7972784/',
-    photographer: 'George Pak',
+    src: 'https://images.pexels.com/photos/4918531/pexels-photo-4918531.jpeg',
+    source: 'https://www.pexels.com/photo/happy-couple-doing-candid-poses-4918531/',
+    photographer: 'RDNE Stock project',
   },
   support: {
-    src: 'https://images.pexels.com/photos/9943235/pexels-photo-9943235.jpeg',
-    source:
-      'https://www.pexels.com/photo/friends-sitting-on-concrete-bench-while-drinking-coffee-9943235/',
-    photographer: 'cottonbro studio',
+    src: 'https://images.pexels.com/photos/17647939/pexels-photo-17647939.jpeg',
+    source: 'https://www.pexels.com/photo/people-wearing-pride-t-shirts-17647939/',
+    photographer: 'Ph Belu Jurado',
   },
 };
 
@@ -184,7 +183,10 @@ export default function HealthPage() {
               >
                 <Image
                   imageUrl={PHOTOS.sexual.src}
-                  alt={t('health.photos.sexual', 'Sunlight filtering through green forest foliage')}
+                  alt={t(
+                    'health.photos.sexual',
+                    'Friends smiling together with rainbow flags at Pride',
+                  )}
                   aspect="auto"
                   rounded="none"
                   priority
@@ -211,10 +213,13 @@ export default function HealthPage() {
                 >
                   <Image
                     imageUrl={PHOTOS.testing.src}
-                    alt={t('health.photos.testing', 'Friends walking along a tree-lined park path')}
+                    alt={t(
+                      'health.photos.testing',
+                      'Two people in rainbow shirts posing playfully outdoors',
+                    )}
                     aspect="hero"
                     rounded="none"
-                    objectPosition="50% 50%"
+                    objectPosition="50% 30%"
                     sizes="(min-width: 1024px) 33vw, 100vw"
                   />
                   <div className="flex items-center justify-between gap-4 p-4">
@@ -321,7 +326,7 @@ export default function HealthPage() {
               imageUrl={PHOTOS.support.src}
               alt={t(
                 'health.photos.support',
-                'Friends sitting outdoors, sharing drinks and conversation',
+                'Community gathering in Pride shirts on steps in Barcelona',
               )}
               aspect="auto"
               rounded="none"

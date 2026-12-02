@@ -11,3 +11,7 @@ Verify exact links, locale retention, image delivery, desktop/mobile rendering, 
 ## Requested photography revision
 
 User requested less medical imagery after reviewing the live layout. Replace the condom and consultation photographs with sunlit forest greenery (Pexels 4913481, Maria Orlova) and friends walking on a park path (Pexels 7972784, George Pak). Keep the support photograph, layout, content and destinations. Update all localized alternatives and credits to match the replacement photographs.
+
+## Queer community photography correction
+
+User requested more queer people and community instead of forest imagery. Replace all three photos with source-described LGBTQ+ community scenes: Pride friends (2306813, Rosemary Ketchum), rainbow-shirt pair (4918531, RDNE Stock project), and a Barcelona Pride gathering (17647939, Ph Belu Jurado). Keep existing layout and resources; update credits and all eleven localized image alternatives. Describe visible scenes without assigning individual identities or health status.
