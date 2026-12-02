@@ -310,12 +310,14 @@ async function fetchAllTagsWithCategories(): Promise<CentralizedTagsData> {
       (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0),
     );
     categoriesTree = orderedCategories
-      .filter((parent) => !parent.parent_id)
+      .filter((parent) => !parent.parent_id && parent.slug)
       .map((parent) => {
         const children = orderedCategories
-          .filter((child) => child.parent_id === parent.id)
+          .filter((child) => child.parent_id === parent.id && child.slug)
           .map((child) => ({
             ...child,
+            slug: child.slug!,
+            description: child.description ?? undefined,
             parent_id: parent.id,
             level: child.level ?? 1,
             color: child.color ?? undefined,
@@ -328,6 +330,8 @@ async function fetchAllTagsWithCategories(): Promise<CentralizedTagsData> {
         ]);
         return {
           ...parent,
+          slug: parent.slug!,
+          description: parent.description ?? undefined,
           level: parent.level ?? 0,
           color: parent.color ?? undefined,
           sort_order: parent.sort_order ?? 0,
