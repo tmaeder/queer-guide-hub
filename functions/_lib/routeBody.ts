@@ -1,4 +1,4 @@
-import { MARKETPLACE_DEPARTMENT_META } from '../../src/lib/seoMeta';
+import { MARKETPLACE_DEPARTMENT_META, PUBLIC_CONTENT_LINKS } from '../../src/lib/seoMeta';
 /**
  * Public introductory content shared by HTML, Markdown and the read-only API.
  *
@@ -102,9 +102,7 @@ export const STATIC_ROUTE_BODY: Record<string, RouteBody> = {
     links: [
       { href: '/venues', label: 'Browse LGBTQ+ venues' },
       { href: '/events', label: 'Find events near you' },
-      { href: '/travel', label: 'Plan safer queer travel' },
-      { href: '/marketplace', label: 'Shop the LGBTQ+ marketplace' },
-      { href: '/news', label: 'Read curated LGBTQ+ news' },
+      ...PUBLIC_CONTENT_LINKS,
       { href: '/about', label: 'About Queer Guide' },
       { href: '/docs', label: 'Queer Guide API documentation' },
       { href: '/mcp', label: 'Queer Guide MCP server' },

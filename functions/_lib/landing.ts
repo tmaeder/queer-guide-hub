@@ -144,7 +144,7 @@ const PRIDE_REGIONS: Record<string, { name: string; countries: string[] }> = {
 // renders (so the URL doesn't 404), but emits noindex so Google doesn't
 // surface thin pages and the sitemap (sitemap-landings.xml.ts) drops
 // them. Auto-promote once the row count crosses the bar.
-const MIN_LANDING_VENUES = 6;
+export const MIN_LANDING_VENUES = 6;
 export const MIN_LANDING_EVENTS = 3;
 
 const layoutHtml = ({
@@ -225,19 +225,26 @@ ${bodyHtml}
 
 // Identity / spaces
 
-async function identityLanding(env: Env, tag: string): Promise<Response | null> {
+export async function identityLandingVenues(env: Env, tag: string, limit = 100) {
   const meta = IDENTITY_TAGS[tag];
-  if (!meta) return null;
+  if (!meta) return [];
 
-  const venues = await fetchRows(
+  return fetchRows(
     env,
     'venues',
     'name,slug,city,country,venue_subtype,foursquare_rating',
     // Safety layer — exclude high-risk-country venues from the prerendered
     // facet landing list/JSON-LD (service-role fetch bypasses RLS).
     `tags=cs.{${meta.tagFilter}}&safety_gated=eq.false&order=foursquare_rating.desc.nullslast`,
-    100,
+    limit,
   ).catch(() => []);
+}
+
+async function identityLanding(env: Env, tag: string): Promise<Response | null> {
+  const meta = IDENTITY_TAGS[tag];
+  if (!meta) return null;
+
+  const venues = await identityLandingVenues(env, tag);
 
   const basePath = `/spaces/${tag}`;
   const canonical = `${SITE_ORIGIN}${basePath}`;

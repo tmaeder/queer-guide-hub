@@ -18,7 +18,7 @@ import { useMarketplace } from '@/hooks/useMarketplace';
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { useSlugRedirect } from '@/hooks/useSlugRedirect';
 import { useDetailMeta } from '@/hooks/useDetailMeta';
-import { listingIndexable } from '@/lib/seoMeta';
+import { listingIndexable, marketplaceDepartmentLink } from '@/lib/seoMeta';
 import { useBreadcrumbs } from '@/contexts/BreadcrumbContext';
 import { toast } from '@/hooks/use-toast';
 import { fetchMarketplaceListingBundle, toggleMarketplaceFavorite } from '@/hooks/usePageFetchers';
@@ -65,29 +65,6 @@ async function fetchListingBundle(
   userId: string | undefined,
 ): Promise<ListingBundle | null> {
   return fetchMarketplaceListingBundle<MarketplaceListing, MarketplaceReview>(slug, userId);
-}
-
-// Generic / placeholder category values that carry no information — never shown
-// as a breadcrumb crumb.
-const GENERIC_CATEGORIES = new Set([
-  'products',
-  'product',
-  'uncategorized',
-  'other',
-  'misc',
-  'general',
-  'all',
-  'none',
-]);
-
-/** Turn a raw listing.category into a clean, linked breadcrumb crumb, or null. */
-function buildCategoryCrumb(
-  category: string | null | undefined,
-): { label: string; href: string } | null {
-  const raw = category?.trim();
-  if (!raw || GENERIC_CATEGORIES.has(raw.toLowerCase())) return null;
-  const label = raw.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-  return { label, href: `/marketplace/category/${encodeURIComponent(raw.toLowerCase())}` };
 }
 
 /**
@@ -206,7 +183,7 @@ export default function MarketplaceItemDetail() {
     noIndex: listing ? !listingIndexable(listing) : undefined,
   });
 
-  const categoryCrumb = buildCategoryCrumb(listing?.category);
+  const categoryCrumb = marketplaceDepartmentLink(listing?.department);
   useBreadcrumbs(
     listing
       ? [
