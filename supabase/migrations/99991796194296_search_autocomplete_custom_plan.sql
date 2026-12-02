@@ -1,17 +1,3 @@
--- RECOVERED FROM PROD BY scripts/recover-migration-drift.mjs.
---
--- Applied to prod as version 99991796194296 with no repo file — the signature of
--- MCP `apply_migration`, which stamps a version and commits nothing. An applied
--- version with no file fails migration-versions on every PR in the repo and
--- makes `db push` refuse to run.
---
--- Reconstructed from `schema_migrations.statements`, which holds the PARSED
--- statements: trailing semicolons are stripped (re-added here) and any original
--- comment header is NOT recorded, so the reasoning that accompanied this
--- migration is lost. Verified by md5 against a server-computed digest.
---
--- Never re-run: `db push` matches on version and skips an applied one. The file
--- exists so history is complete and a rebuild from zero works.
 -- Parameter-specific planning keeps short-prefix lookups on the selective GiST path.
 CREATE OR REPLACE FUNCTION api_private.search_autocomplete(p_prefix text, p_content_types text[] DEFAULT NULL::text[], p_limit integer DEFAULT 8, p_now timestamp with time zone DEFAULT now(), p_include_gated boolean DEFAULT false)
  RETURNS jsonb

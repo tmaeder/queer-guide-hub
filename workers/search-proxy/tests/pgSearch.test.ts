@@ -89,3 +89,80 @@ describe("pgAutocomplete", () => {
 		expect(body.p_prefix).toBe("zzz");
 	});
 });
+
+it('does not compete with a cold hit query for database I/O in budgeted mode', async () => {
+  const calls: string[] = [];
+  let releaseHits!: () => void;
+  let releaseFacets!: () => void;
+  global.fetch = vi.fn(async (url: string) => {
+    const fn = url.split('/rpc/')[1];
+    calls.push(fn);
+    if (fn === 'search_hybrid') {
+      await new Promise<void>((resolve) => {
+        releaseHits = resolve;
+      });
+      return Response.json({ total: 1, hits: [{ objectID: 'cold-hit', type: 'venue' }] });
+    }
+    await new Promise<void>((resolve) => {
+      releaseFacets = resolve;
+    });
+    return Response.json({ type: { venue: 1 } });
+  }) as never;
+  const result = pgHybridSearch(env, { query: 'gay bar', hitsPerPage: 3, page: 0 }, undefined, {
+    facetsGraceMs: 150,
+  });
+  expect(calls).toEqual(['search_hybrid']);
+  releaseHits();
+  await vi.waitFor(() => expect(calls).toEqual(['search_hybrid', 'search_facets']));
+  releaseFacets();
+  expect(await result).toMatchObject({
+    estimatedTotalHits: 1,
+    facetDistribution: { type: { venue: 1 } },
+    facetsPending: false,
+  });
+});
+
+it('does not start a facet scan after the hit query fails', async () => {
+  const fetch = mockRpc({}, ['search_hybrid']);
+  global.fetch = fetch as never;
+  await expect(
+    pgHybridSearch(env, { query: 'gay bar', hitsPerPage: 3, page: 0 }, undefined, {
+      facetsGraceMs: 150,
+    }),
+  ).rejects.toThrow('pg rpc search_hybrid');
+  expect(fetch.mock.calls.map((call) => String(call[0]).split('/rpc/')[1])).toEqual([
+    'search_hybrid',
+  ]);
+});
+
+it('runs facet-only requests immediately without fetching hits', async () => {
+  const fetch = mockRpc({ search_facets: { type: { venue: 2 } } });
+  global.fetch = fetch as never;
+  const result = await pgHybridSearch(
+    env,
+    { query: 'gay bar', hitsPerPage: 3, page: 0 },
+    undefined,
+    { skipHits: true, facetsGraceMs: 150 },
+  );
+  expect(fetch.mock.calls.map((call) => String(call[0]).split('/rpc/')[1])).toEqual([
+    'search_facets',
+  ]);
+  expect(result.facetDistribution).toEqual({ type: { venue: 2 } });
+});
+
+it('reports facet execution time separately from waiting for cold hits', async () => {
+  vi.useFakeTimers();
+  try {
+    global.fetch = vi.fn(async (url: string) => {
+      const hits = url.endsWith('/search_hybrid');
+      await new Promise(resolve => setTimeout(resolve, hits ? 2000 : 1000));
+      return Response.json(hits ? { total: 1, hits: [] } : { type: { venue: 1 } });
+    }) as never;
+    const pending = pgHybridSearch(env, { query: 'gay bar', hitsPerPage: 3, page: 0 }, undefined, { facetsGraceMs: 1500 });
+    await vi.advanceTimersByTimeAsync(3000);
+    const result = await pending;
+    expect(result.hybridMs).toBe(2000);
+    expect(result.facetsMs).toBe(1000);
+    expect(result.tookMs).toBe(3000);
+  } finally { vi.useRealTimers(); }
+});

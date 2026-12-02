@@ -238,8 +238,8 @@ jobs:
               DB_URL="$DB_URL" node scripts/ci/seed-logo-identity-migration.mjs > /tmp/ci-logo-identity-fixtures.sql
               psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f /tmp/ci-logo-identity-fixtures.sql
             fi
-            # This recovered single-statement index requires autocommit, as on prod.
-            if [ "$v" = 99991796193556 ]; then
+            # These single-statement concurrent indexes require autocommit, as on prod.
+            if [ "$v" = 99991796193556 ] || [ "$v" = 99991796194555 ]; then
               psql "$DB_URL" -X -q -v ON_ERROR_STOP=1 -f "$f"
             else
               psql "$DB_URL" -X -q -1 -v ON_ERROR_STOP=1 -f "$f"
