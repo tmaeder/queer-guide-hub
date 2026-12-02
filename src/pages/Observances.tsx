@@ -1,3 +1,8 @@
+import {
+  KnowledgeSectionIntro,
+  KnowledgeSectionLinks,
+} from '@/components/knowledge/KnowledgeSectionIntro';
+import { KNOWLEDGE_SECTION_PHOTOS } from '@/config/knowledgeEditorial';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight } from '@/components/icons';
 import { PageContainer } from '@/components/layout/PageContainer';
@@ -95,13 +100,40 @@ export default function Observances() {
     <>
       <KnowledgeHeader
         section="days"
-        title={t('observances.index.title', 'Awareness days and observances')}
-        lede={t(
-          'observances.calendar.intro',
-          'Days to be seen, days to remember, and moments to stand together. Explore what each one means, where it began, and how communities mark it today.',
-        )}
+        intro={
+          <KnowledgeSectionIntro
+            title={t('observances.index.title', 'Awareness days and observances')}
+            introduction={t(
+              'observances.calendar.intro',
+              'Days to be seen, days to remember, and moments to stand together. Explore what each one means, where it began, and how communities mark it today.',
+            )}
+            photo={KNOWLEDGE_SECTION_PHOTOS.days}
+            primary={{
+              to: '#observances-calendar',
+              label: t('knowledge.editorial.days.calendar', 'Explore the calendar'),
+            }}
+            secondary={{
+              to: '#days-explore',
+              label: t('knowledge.editorial.keepExploring', 'Keep exploring'),
+            }}
+          />
+        }
       />
-      <PageContainer>
+      <PageContainer className="space-y-8">
+        <KnowledgeSectionLinks
+          links={[
+            {
+              to: '#observances-calendar',
+              label: t('knowledge.editorial.days.calendar', 'Explore the calendar'),
+            },
+            {
+              to: '#days-explore',
+              label: t('knowledge.editorial.keepExploring', 'Keep exploring'),
+            },
+            { to: '/events', label: t('knowledge.links.events', 'Events') },
+          ]}
+        />
+        <div id="observances-calendar" className="scroll-mt-24" />
         <p className="max-w-reading text-15 leading-relaxed text-muted-foreground">
           {t(
             'observances.calendar.regionalNote',

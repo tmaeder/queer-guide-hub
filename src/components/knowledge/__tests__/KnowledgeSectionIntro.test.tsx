@@ -1,0 +1,69 @@
+import { render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { describe, expect, it } from 'vitest';
+import { KnowledgeSectionIntro, KnowledgeSectionLinks } from '../KnowledgeSectionIntro';
+import { KNOWLEDGE_SECTION_PHOTOS } from '@/config/knowledgeEditorial';
+
+describe('Shared Knowledge introductions', () => {
+  it.each(Object.entries(KNOWLEDGE_SECTION_PHOTOS))(
+    'gives %s a credited, prioritized local photograph',
+    (_, photo) => {
+      render(
+        <MemoryRouter>
+          <KnowledgeSectionIntro
+            title="Section"
+            introduction="Find a starting point."
+            photo={photo}
+            primary={{ to: '#start', label: 'Start reading' }}
+            secondary={{ to: '#topics', label: 'All topics' }}
+          />
+        </MemoryRouter>,
+      );
+      const image = screen.getByRole('img', { name: photo.alt });
+      expect(image).toHaveAttribute('src', `/images/knowledge/${photo.file}.webp`);
+      expect(image).toHaveAttribute('loading', 'eager');
+      expect(screen.getByRole('link', { name: photo.credit })).toHaveAttribute(
+        'href',
+        photo.source,
+      );
+      expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    },
+  );
+
+  it('keeps localized paths and active URL filters when jumping within specialized sections', () => {
+    render(
+      <MemoryRouter initialEntries={['/de/personalities?profession=artist&page=2']}>
+        <KnowledgeSectionIntro
+          title="People"
+          introduction="Explore their stories."
+          photo={KNOWLEDGE_SECTION_PHOTOS.personalities}
+          primary={{ to: '#directory', label: 'Directory' }}
+          secondary={{ to: '#topics', label: 'Topics' }}
+        />
+        <KnowledgeSectionLinks
+          links={[
+            { to: '#eras', label: 'Eras' },
+            { to: '/history', label: 'History' },
+          ]}
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('link', { name: 'Directory' })).toHaveAttribute(
+      'href',
+      '/de/personalities?profession=artist&page=2#directory',
+    );
+    expect(screen.getByRole('link', { name: 'Topics' })).toHaveAttribute(
+      'href',
+      '/de/personalities?profession=artist&page=2#topics',
+    );
+    const nav = screen.getByRole('navigation', { name: 'Explore this section' });
+    expect(within(nav).getByRole('link', { name: 'Eras' })).toHaveAttribute(
+      'href',
+      '/de/personalities?profession=artist&page=2#eras',
+    );
+    expect(within(nav).getByRole('link', { name: 'History' })).toHaveAttribute(
+      'href',
+      '/de/history',
+    );
+  });
+});

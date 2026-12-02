@@ -78,5 +78,55 @@
     "transform": "EXIF orientation; maximum 1440px edge; WebP quality 82; no retouching",
     "width": 960,
     "height": 1440
+  },
+  {
+    "asset": "relationships.webp",
+    "original_filename": "pexels-william-fortunato-6140657.jpg",
+    "provided_by": "User-supplied editorial photo library",
+    "photographer": "William Fortunato",
+    "source_url": "https://www.pexels.com/photo/6140657/",
+    "transform": "EXIF orientation; maximum 1440px edge; WebP quality 82; no retouching",
+    "width": 1440,
+    "height": 960
+  },
+  {
+    "asset": "health.webp",
+    "original_filename": "pexels-kamaji-ogino-5064599.jpg",
+    "provided_by": "User-supplied editorial photo library",
+    "photographer": "Kamaji Ogino",
+    "source_url": "https://www.pexels.com/photo/5064599/",
+    "transform": "EXIF orientation; maximum 1440px edge; WebP quality 82; no retouching",
+    "width": 1440,
+    "height": 960
+  },
+  {
+    "asset": "personalities.webp",
+    "original_filename": "pexels-mateus-oliveira-2150975619-32210500.jpg",
+    "provided_by": "User-supplied editorial photo library",
+    "photographer": "Mateus Oliveira",
+    "source_url": "https://www.pexels.com/photo/32210500/",
+    "transform": "EXIF orientation; maximum 1440px edge; WebP quality 82; no retouching",
+    "width": 960,
+    "height": 1440
+  },
+  {
+    "asset": "history.webp",
+    "original_filename": "pexels-paco-zarate-227888229-12635802.jpg",
+    "provided_by": "User-supplied editorial photo library",
+    "photographer": "Paco Zarate",
+    "source_url": "https://www.pexels.com/photo/12635802/",
+    "transform": "EXIF orientation; maximum 1440px edge; WebP quality 82; no retouching",
+    "width": 1440,
+    "height": 960
+  },
+  {
+    "asset": "days.webp",
+    "original_filename": "pexels-yankrukov-7312409.jpg",
+    "provided_by": "User-supplied editorial photo library",
+    "photographer": "Yan Krukau",
+    "source_url": "https://www.pexels.com/photo/7312409/",
+    "transform": "EXIF orientation; maximum 1440px edge; WebP quality 82; no retouching",
+    "width": 1440,
+    "height": 960
   }
 ]

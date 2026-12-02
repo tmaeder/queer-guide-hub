@@ -18,13 +18,13 @@ describe('Health resources', () => {
   it('credits all Pexels photos and prioritizes only the lead image', () => {
     renderHealth('/de/tags/health');
     const credits = screen.getAllByRole('link', { name: /Pexels$/ });
-    expect(credits).toHaveLength(3);
-    expect(new Set(credits.map((link) => link.getAttribute('href'))).size).toBe(3);
+    expect(credits).toHaveLength(4);
+    expect(new Set(credits.map((link) => link.getAttribute('href'))).size).toBe(4);
     for (const credit of credits) {
       expect(credit.getAttribute('href')).toMatch(/^https:\/\/www\.pexels\.com\/photo\//);
     }
     expect(
-      screen.getByAltText('Friends smiling together with rainbow flags at Pride'),
+      screen.getByAltText('Two people with backpacks sitting together in a green park'),
     ).toHaveAttribute('loading', 'eager');
     expect(
       screen.getByAltText('Two people in rainbow shirts posing playfully outdoors'),

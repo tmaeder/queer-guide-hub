@@ -1,3 +1,8 @@
+import {
+  KnowledgeSectionIntro,
+  KnowledgeSectionLinks,
+} from '@/components/knowledge/KnowledgeSectionIntro';
+import { KNOWLEDGE_SECTION_PHOTOS } from '@/config/knowledgeEditorial';
 import { KnowledgeTopics } from '@/components/knowledge/KnowledgeTopics';
 import { createElement } from 'react';
 import { milestoneCategoryIcon } from '@/components/milestones/milestoneCategoryIcon';
@@ -128,19 +133,50 @@ export default function HistoryTimeline() {
 
   return (
     <>
-      <KnowledgeHeader section="history">
-        <h2 className="text-title font-bold">{t('milestones.pageTitle', 'Queer history')}</h2>
-        <p className="mt-4 max-w-reading text-body-lg leading-relaxed text-muted-foreground">
-          {t(
-            'milestones.pageDescription',
-            'Milestones that shaped LGBTQ+ life — uprisings, laws, setbacks. Dated and sourced.',
-          )}
-        </p>
-      </KnowledgeHeader>
-
+      <KnowledgeHeader
+        section="history"
+        intro={
+          <KnowledgeSectionIntro
+            title={t('milestones.pageTitle', 'Queer history')}
+            introduction={t(
+              'milestones.pageDescription',
+              'Milestones that shaped LGBTQ+ life — uprisings, laws, setbacks. Dated and sourced.',
+            )}
+            photo={KNOWLEDGE_SECTION_PHOTOS.history}
+            primary={{
+              to: '#history-timeline',
+              label: t('knowledge.editorial.history.timeline', 'Explore the timeline'),
+            }}
+            secondary={{
+              to: '#all-topics',
+              label: t('knowledge.editorial.allTopics', 'Browse all topics'),
+            }}
+          />
+        }
+      />
+      <PageContainer className="pb-8 md:pb-8">
+        <KnowledgeSectionLinks
+          links={[
+            {
+              to: '#history-timeline',
+              label: t('knowledge.editorial.history.timeline', 'Explore the timeline'),
+            },
+            {
+              to: '/tags/stonewall-riots',
+              label: t('knowledge.editorial.history.stonewall', 'Stonewall riots'),
+            },
+            {
+              to: '/tags/aids-crisis',
+              label: t('knowledge.editorial.history.aids', 'The AIDS crisis'),
+            },
+            { to: '#all-topics', label: t('knowledge.editorial.allTopics', 'Browse all topics') },
+          ]}
+        />
+      </PageContainer>
       <OnThisDayBand />
 
       <section
+        id="history-timeline"
         aria-label={t('milestones.filter.heading', 'Filter the timeline')}
         className="overflow-hidden rounded-container border-b border-border-hairline bg-surface-container"
       >
@@ -314,7 +350,9 @@ export default function HistoryTimeline() {
             ))}
           </div>
         )}
-        <KnowledgeTopics section="history" />
+        <div id="all-topics">
+          <KnowledgeTopics section="history" />
+        </div>
       </PageContainer>
     </>
   );

@@ -36,18 +36,14 @@ function renderPage(path = '/tags/sex-relationships') {
 }
 
 describe('Sex & relationships knowledge section', () => {
-  it('keeps the full vocabulary directory secondary until readers open it', async () => {
-    const { container } = renderPage();
-    expect(screen.queryByText('Full topic directory')).not.toBeInTheDocument();
-    fireEvent.click(screen.getByText('Search this section'));
-    expect(await screen.findByText('Full topic directory')).toBeInTheDocument();
-    expect(container.querySelector('details')).toHaveAttribute('open');
-  });
-
-  it('keeps direct links to section searches and filters open', () => {
-    const { container } = renderPage('/tags/sex-relationships?q=consent&topic=safety');
+  it('keeps the complete directory available and makes its hero shortcut preserve search state', () => {
+    const { container } = renderPage('/de/tags/sex-relationships?q=consent&topic=safety');
     expect(screen.getByText('Full topic directory')).toBeInTheDocument();
-    expect(container.querySelector('details')).toHaveAttribute('open');
+    expect(container.querySelector('#all-topics')).toHaveTextContent('Full topic directory');
+    expect(screen.getByRole('link', { name: 'Browse all topics' })).toHaveAttribute(
+      'href',
+      '/de/tags/sex-relationships?q=consent&topic=safety#all-topics',
+    );
   });
 
   it('assigns contextual photography to every linked article, including the STI guide', () => {
@@ -160,7 +156,7 @@ describe('Sex & relationships knowledge section', () => {
     );
     const images = screen.getAllByRole('img');
     expect(images).toHaveLength(8);
-    for (const image of images) {
+    for (const image of images.slice(1)) {
       expect(image).toHaveAttribute('alt');
       expect(image.getAttribute('alt')?.length).toBeGreaterThan(15);
       expect(image.getAttribute('src')).toMatch(

@@ -1,3 +1,8 @@
+import {
+  KnowledgeSectionIntro,
+  KnowledgeSectionLinks,
+} from '@/components/knowledge/KnowledgeSectionIntro';
+import { KNOWLEDGE_SECTION_PHOTOS } from '@/config/knowledgeEditorial';
 import { KnowledgeTopics } from '@/components/knowledge/KnowledgeTopics';
 import { useTranslation } from 'react-i18next';
 import { KnowledgeHeader } from '@/components/knowledge/KnowledgeHeader';
@@ -167,8 +172,28 @@ export default function HealthPage() {
 
   return (
     <>
-      <KnowledgeHeader section="health" title={title} lede={lede} />
-      <PageContainer className="space-y-12 md:space-y-16">
+      <KnowledgeHeader
+        section="health"
+        intro={
+          <KnowledgeSectionIntro
+            title={title}
+            introduction={lede}
+            photo={KNOWLEDGE_SECTION_PHOTOS.health}
+            primary={{
+              to: '#sexual-health',
+              label: t('health.sexualTitle', 'Sexual health & testing'),
+            }}
+            secondary={{
+              to: '#all-topics',
+              label: t('knowledge.editorial.allTopics', 'Browse all topics'),
+            }}
+          />
+        }
+      />
+      <PageContainer className="space-y-16 md:space-y-20">
+        <KnowledgeSectionLinks
+          links={sections.map((item) => ({ to: `#${item.id}`, label: item.title }))}
+        />
         <section id={sexual.id} aria-labelledby="sexual-health-heading" className="scroll-mt-24">
           <h2 id="sexual-health-heading" className="font-display text-headline leading-tight">
             {sexual.title}
@@ -190,7 +215,6 @@ export default function HealthPage() {
                   )}
                   aspect="auto"
                   rounded="none"
-                  priority
                   sizes="(min-width: 1024px) 34vw, (min-width: 640px) 50vw, 100vw"
                   frameClassName="aspect-[3/2] sm:aspect-auto sm:h-full sm:min-h-80"
                 />
@@ -387,7 +411,9 @@ export default function HealthPage() {
             ))}
           </ul>
         </section>
-        <KnowledgeTopics section="health" />
+        <div id="all-topics">
+          <KnowledgeTopics section="health" />
+        </div>
       </PageContainer>
     </>
   );

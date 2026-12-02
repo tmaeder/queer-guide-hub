@@ -4,7 +4,7 @@ interface ReadingLink {
   title: string;
   description: string;
 }
-interface EditorialPhoto {
+export interface EditorialPhoto {
   file: string;
   alt: string;
   credit: string;
@@ -326,5 +326,41 @@ export const KNOWLEDGE_EDITORIAL: Record<EditorialKnowledgeSection, EditorialSec
         ],
       },
     ],
+  },
+};
+
+export const KNOWLEDGE_SECTION_PHOTOS: Record<
+  'sex-relationships' | 'health' | 'personalities' | 'history' | 'days',
+  EditorialPhoto
+> = {
+  'sex-relationships': {
+    file: 'relationships',
+    alt: 'Three people standing together outside a stone building',
+    credit: 'William Fortunato · Pexels',
+    source: 'https://www.pexels.com/photo/6140657/',
+  },
+  health: {
+    file: 'health',
+    alt: 'Two people with backpacks sitting together in a green park',
+    credit: 'Kamaji Ogino · Pexels',
+    source: 'https://www.pexels.com/photo/5064599/',
+  },
+  personalities: {
+    file: 'personalities',
+    alt: 'A person seated in a wheelchair beside a chair and a potted plant',
+    credit: 'Mateus Oliveira · Pexels',
+    source: 'https://www.pexels.com/photo/32210500/',
+  },
+  history: {
+    file: 'history',
+    alt: 'A person carrying a rainbow flag at a contemporary public gathering',
+    credit: 'Paco Zarate · Pexels',
+    source: 'https://www.pexels.com/photo/12635802/',
+  },
+  days: {
+    file: 'days',
+    alt: 'People wearing glitter and bright clothing standing together at a gathering',
+    credit: 'Yan Krukau · Pexels',
+    source: 'https://www.pexels.com/photo/7312409/',
   },
 };
