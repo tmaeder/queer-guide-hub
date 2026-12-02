@@ -6,7 +6,7 @@ import { withErrorReporting } from '../_shared/report-api-error.ts'
 import { extractContent } from '../_shared/extract-client.ts'
 import { consumeLlmBudget } from '../_shared/llm-budget.ts'
 import { llmChatCompletion } from '../_shared/llm-client.ts'
-import { festivalUrl, programmeLinks, programmeEvents, programmeReject, programmeSourceId, programmeText, evidenceEvents, type FestivalScan } from './parse.ts'
+import { festivalUrl, futureEdition, programmeRoot, programmeLinks, programmeEvents, programmeReject, programmeSourceId, programmeText, evidenceEvents, type FestivalScan } from './parse.ts'
 import type { JsonLdEvent } from '../_shared/jsonld-event.ts'
 import { fetchFestivalPage } from './fetch.ts'
 import { extractJsonCandidates, parseJsonObject } from '../_shared/json-extract.ts'
@@ -15,28 +15,28 @@ const SOURCE = 'festival-programme'
 const MAX_PAGES = 8
 const MAX_TOTAL_PAGES = 120
 const MAX_QUEUE = 300
-interface Found { event: JsonLdEvent; scan: FestivalScan; method: 'structured' | 'text' }
+interface Found { event: JsonLdEvent; scan: FestivalScan; method: 'structured' | 'text'; editionCandidate?:boolean }
 
 const adapter: SourceAdapter = {
   name: SOURCE, entityType: 'event', fetch: () => Promise.resolve([]),
   getSourceId: (raw) => raw.sourceId,
   normalize(raw: RawItem): NormalizedItem {
-    const { event: e, scan, method } = raw.data as unknown as Found
+    const { event: e, scan, method, editionCandidate } = raw.data as unknown as Found
     return {
       entityType: 'event', sourceId: raw.sourceId, sourceName: SOURCE,
       name: e.title, title: e.title, description: e.description ?? undefined,
-      event_type: (e as JsonLdEvent & {programmeType?:string}).programmeType ?? 'other', start_date: e.start, end_date: e.end,
+      event_type: editionCandidate ? 'festival' : (e as JsonLdEvent & {programmeType?:string}).programmeType ?? 'other', start_date: e.start, end_date: e.end,
       dates: { start: e.start, end: e.end ?? undefined },
       venue_name: e.venueName ?? undefined, website: e.url,
       location: { city: e.city ?? scan.city ?? undefined, country: e.country ?? scan.country ?? undefined,
         address: e.street ?? undefined, state: e.region ?? undefined, postal_code: e.postal ?? undefined,
         lat: e.lat ?? undefined, lng: e.lng ?? undefined, timezone: scan.timezone ?? undefined },
-      parent_event_id: scan.edition_id, programme_role: (e as JsonLdEvent & {programmeType?:string}).programmeType === 'film' ? 'screening' : 'other',
+      parent_event_id: editionCandidate ? undefined : scan.edition_id, programme_role: (e as JsonLdEvent & {programmeType?:string}).programmeType === 'film' ? 'screening' : 'other',
       urls: [e.url], images: e.image ? [e.image] : [],
       metadata: { source: SOURCE, url: e.url, extraction_method: method,
         date_precision: /^\d{4}-\d{2}-\d{2}$/.test(e.start) ? 'day' : 'datetime',
-        festival_id: scan.festival_id, edition_id: scan.edition_id,
-        parent_ref: { name: scan.edition_title, url: scan.website, type: 'Festival' } },
+        festival_id: scan.festival_id, edition_id: editionCandidate ? undefined : scan.edition_id, edition_candidate: editionCandidate === true,
+        ...(editionCandidate ? {} : {parent_ref: { name: scan.edition_title, url: scan.website, type: 'Festival' }}) },
     } as NormalizedItem
   },
 }
@@ -46,10 +46,14 @@ async function scanFestival(db: ReturnType<typeof getServiceClient>, scan: Festi
   const queue = [...new Set([...scan.pending_urls, ...(scan.monitor_urls ?? [])])]
   const found = new Map<string, Found>()
   const errors: string[] = []
+  const deferred = new Set<string>()
   const rejected: Record<string, number> = {}
   let pages = 0, unsupported = 0
   const addEvents = (events: JsonLdEvent[], method: Found['method']) => {
     for (const event of events) {
+      if(method==='structured' && futureEdition(event,scan)) {
+        found.set(`${scan.festival_id}|edition|${event.start.slice(0,4)}`,{event,scan,method,editionCandidate:true}); continue
+      }
       const reason = programmeReject(event, scan)
       if (reason) { rejected[reason] = (rejected[reason] ?? 0) + 1; continue }
       const key = programmeSourceId(event, scan)
@@ -62,15 +66,17 @@ async function scanFestival(db: ReturnType<typeof getServiceClient>, scan: Festi
   }
   while (queue.length && pages < MAX_PAGES && visited.size < MAX_TOTAL_PAGES && Date.now() < deadline) {
     const raw = queue.shift()!
+    if (deferred.has(raw)) {queue.push(raw);break}
     if (visited.has(raw)) continue
     visited.add(raw); pages++
     try {
-      const page = await fetchFestivalPage(raw, scan.website)
+      const root=programmeRoot(raw,scan)
+      const page = await fetchFestivalPage(raw, root)
       const parsed = programmeEvents(page.body, page.url)
       unsupported += parsed.unsupported
       const official = officialEvents(page.body, page.url, scan)
       addEvents([...parsed.events, ...official], 'structured')
-      const links = programmeLinks(page.body, page.url, scan.website)
+      const links = root===scan.website ? programmeLinks(page.body, page.url, scan.website) : []
       // Crawl detail pages before faceted category pages; both remain bounded.
       for (const link of links.sort((a, b) => Number(a.includes('?')) - Number(b.includes('?')))) {
         if (!visited.has(link) && !queue.includes(link) && queue.length < MAX_QUEUE) queue.push(link)
@@ -100,7 +106,7 @@ async function scanFestival(db: ReturnType<typeof getServiceClient>, scan: Festi
             const extracted = extractJsonCandidates(response.content).map(parseJsonObject).find(Boolean)
             if (!extracted) throw new Error('Programme extraction returned invalid JSON')
             addEvents(evidenceEvents(extracted.events, text, page.url, scan.timezone), 'text')
-          } else { errors.push('Text extraction deferred: daily budget unavailable'); queue.unshift(raw); visited.delete(raw); break }
+          } else { errors.push('Text extraction deferred: daily budget unavailable'); if(!queue.includes(raw))queue.push(raw); visited.delete(raw); deferred.add(raw) }
         }
       }
       // A JS-only page may carry structured events after the existing renderer runs.
@@ -116,14 +122,14 @@ async function scanFestival(db: ReturnType<typeof getServiceClient>, scan: Festi
   const items: RawItem[] = [...found].map(([sourceId, item]) => ({ sourceId, data: {...item,scan:{...item.scan,pending_urls:[],visited_urls:[],lease_token:''}} as unknown as Record<string, unknown> }))
   const written = dryRun ? 0 : await writeToStaging(db, adapter, items, { batchSize: 200, targetTable: 'events' })
   const capped = visited.size >= MAX_TOTAL_PAGES && queue.length > 0
-  const status = capped ? 'page_limit' : queue.length ? 'partial' : errors.length ? 'partial_error' : found.size ? 'scanned' : 'no_programme'
+  const status = capped ? 'page_limit' : errors.length ? 'partial_error' : queue.length ? 'partial' : found.size ? 'scanned' : 'no_programme'
   const summary = { festival_id: scan.festival_id, edition_id: scan.edition_id, status,
     pages, total_pages: visited.size, remaining_pages: queue.length, capped, found: found.size,
     programme_coverage: 'requires_count_verification', staged: written, unsupported_rules: unsupported, rejected, errors: errors.slice(0, 8) }
   if (!dryRun) {
     const next = ['partial','partial_error'].includes(status) && queue.length ? 15 * 60000 : errors.length ? 24 * 3600000 : 3 * 24 * 3600000
     const { error } = await db.from('festival_programme_scans').update({
-      pending_urls: ['partial','partial_error'].includes(status) && queue.length ? queue : [], visited_urls: ['partial','partial_error'].includes(status) && queue.length ? [...visited] : [],
+      pending_urls: ['partial','partial_error'].includes(status) && queue.length ? queue : [], visited_urls: deferred.size ? [] : ['partial','partial_error'].includes(status) && queue.length ? [...visited] : [],
       last_scanned_at: new Date().toISOString(), next_scan_at: new Date(Date.now() + next).toISOString(),
       last_status: capped ? 'page_limit' : status, last_result: summary, lease_until: null, lease_token: null,
     }).eq('festival_id', scan.festival_id).eq('lease_token', scan.lease_token)

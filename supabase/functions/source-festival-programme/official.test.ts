@@ -28,3 +28,11 @@ Deno.test('last-day evening and official pre-events are allowed without treating
  assertEquals(programmeReject(event,scan),null)
  assertEquals(programmeReject({...event,start:'2025-10-25T21:00:00+01:00'},scan),'outside_edition')
 })
+
+Deno.test('co-organiser calendar date supersedes stale festival-week copy',()=>{
+ const html='<meta property="og:title" content="„Free at Heart“ erzählt von Sebastian"><meta property="og:description" content="20.11.2026 @ 19:00">'
+ const found=officialEvents(html,'https://csdmagdeburg.de/event/?id=30967',{...scan,name:'Harzer Queer Film Festival'})
+ assertEquals(found.length,1);assertEquals(found[0].title,'Free at Heart')
+ assertEquals(found[0].start,'2026-11-20T18:00:00.000Z')
+ assertEquals(officialEvents(html,'https://csdmagdeburg.de/event/?id=30967',scan).length,0)
+})

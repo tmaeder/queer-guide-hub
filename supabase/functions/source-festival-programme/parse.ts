@@ -39,6 +39,16 @@ export function festivalUrl(raw: string, root?: string): URL {
   return url
 }
 
+/** Extra organiser/venue URLs must be enrolled explicitly; publisher links cannot widen scope. */
+export function programmeRoot(raw: string, scan: FestivalScan): string {
+  const candidate=festivalUrl(raw);candidate.searchParams.delete('__qg_chunk')
+  try {festivalUrl(candidate.href,scan.website);return scan.website} catch {
+    const enrolled=(scan.monitor_urls??[]).find(url=>festivalUrl(url).href===candidate.href)
+    if(!enrolled)throw Error('External programme link refused')
+    return enrolled
+  }
+}
+
 /** Follow only actual programme/event links published by the festival itself. */
 export function programmeLinks(html: string, pageUrl: string, root: string): string[] {
   const links: Array<{ url: string; score: number }> = []
@@ -89,7 +99,7 @@ export function programmeReject(event: JsonLdEvent, scan: FestivalScan): string 
   if (nameKey(event.title) === nameKey(scan.name) || nameKey(event.title) === nameKey(scan.edition_title)) return 'umbrella'
   // An event occupying the whole festival is another umbrella, not a programme item.
   if (until - from > 86400000 && end - start >= (until - from) * 0.8) return 'umbrella_span'
-  try { festivalUrl(event.url, scan.website) } catch { return 'external_event' }
+  try { programmeRoot(event.url, scan) } catch { return 'external_event' }
   return null
 }
 
@@ -141,4 +151,13 @@ export function evidenceEvents(value: unknown, text: string, url: string, timezo
     return [{ title, start, end: null, description: dateText, url, image: null, venueName,
       street: null, city: null, country: null, region: null, postal: null, lat: null, lng: null, online: false }]
   })
+}
+
+/** Only a named official structured festival announcement can open a new edition. */
+export function futureEdition(event: JsonLdEvent, scan: FestivalScan, now=Date.now()): boolean {
+  if(nameKey(event.title)!==nameKey(scan.name) && nameKey(event.title)!==nameKey(scan.edition_title))return false
+  const start=Date.parse(event.start),end=Date.parse(event.end??event.start)
+  if(start<=now || start<=Date.parse(scan.end_date) || end-start>62*86400000)return false
+  const reason=programmeReject(event,{...scan,name:'__unrelated__',edition_title:'__unrelated__',start_date:event.start,end_date:event.end??event.start})
+  return reason===null||reason==='umbrella_span'
 }
