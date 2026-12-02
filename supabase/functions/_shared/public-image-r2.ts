@@ -1,0 +1,42 @@
+import { getServiceClient } from './supabase-client.ts'
+
+const CDN = 'https://img.queer.guide'
+
+export async function deleteR2Image(url: string): Promise<void> {
+  const parsed = new URL(url)
+  if (parsed.origin !== CDN || parsed.search || parsed.hash || !/^\/(?:[a-z0-9_-]+\/[a-f0-9]+\.[a-z0-9]+|remote\/[a-f0-9]{64})$/.test(parsed.pathname)) {
+    throw new Error('Invalid R2 image URL')
+  }
+  const secret = Deno.env.get('IMAGE_CDN_ADMIN_SECRET')
+  if (!secret) throw new Error('R2 not configured')
+  const result = await fetch(`${CDN}/upload${parsed.pathname}`, {
+    method: 'DELETE',
+    headers: { 'X-Admin-Secret': secret },
+    signal: AbortSignal.timeout(15_000),
+  })
+  if (!result.ok) throw new Error(`R2 deletion failed: ${result.status}`)
+  await result.body?.cancel()
+}
+
+export async function purgeUserR2Images(userId: string, storageObjects: { bucket_id: string; name: string }[] = []): Promise<void> {
+  const db = getServiceClient()
+  for (;;) {
+    const { data, error } = await db.from('public_image_uploads_r2').select('url').eq('owner_id', userId).limit(100)
+    if (error) throw error
+    if (!data?.length) break
+    for (const image of data) {
+      await deleteR2Image(image.url)
+      const { error: deleteError } = await db.from('public_image_uploads_r2').delete().eq('url', image.url).eq('owner_id', userId)
+      if (deleteError) throw deleteError
+    }
+  }
+  // Existing public Supabase objects may have a deterministic pull-through copy.
+  const base = Deno.env.get('SUPABASE_URL') || 'https://xqeacpakadqfxjxjcewc.supabase.co'
+  for (const object of storageObjects) {
+    const path = object.name.split('/').map(encodeURIComponent).join('/')
+    const source = `${base}/storage/v1/object/public/${object.bucket_id}/${path}`
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(source))
+    const key = [...new Uint8Array(digest)].map((v) => v.toString(16).padStart(2, '0')).join('')
+    await deleteR2Image(`${CDN}/remote/${key}`)
+  }
+}

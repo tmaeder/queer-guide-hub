@@ -676,6 +676,7 @@ export interface CMSMedia {
   width?: number;
   height?: number;
   storage_path: string;
+  storage_bucket?: string;
   alt_text?: Record<string, string>;
   caption?: Record<string, string>;
   attribution?: string;

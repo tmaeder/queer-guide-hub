@@ -1,26 +1,9 @@
+import { mirrorImageToR2 } from '../_shared/logo-mirror.ts'
 import { getCorsHeaders, getServiceClient, requireAdmin, jsonResponse, errorResponse } from '../_shared/supabase-client.ts'
 import { readImageDimensions } from '../_shared/image-dimensions.ts'
 
 const BATCH_SIZE = 15
 const FETCH_TIMEOUT_MS = 8000
-const BUCKET = 'optimized-images'
-
-const CDN_PATTERNS = [
-  'res.cloudinary.com', 'upload.wikimedia.org', 'images.pexels.com',
-  'images.unsplash.com', 'fastly.4sqi.net', 'i0.wp.com',
-  'googleusercontent.com', 'fbcdn.net', '.cloudfront.net',
-  'akamaized.net', 'imgix', 's.yimg.com', 'bloximages.',
-  'pyxis.nymag.com', 'supabase',
-]
-
-function isOnCdn(url: string): boolean {
-  const lower = url.toLowerCase()
-  return CDN_PATTERNS.some(p => lower.includes(p)) ||
-    lower.includes('cdn.') || lower.includes('static.') ||
-    lower.includes('media.') || lower.includes('assets.') ||
-    lower.includes('img.') || lower.includes('images.')
-}
-
 function extFromContentType(ct: string): string {
   if (ct.includes('png')) return 'png'
   if (ct.includes('webp')) return 'webp'
@@ -145,7 +128,7 @@ Deno.serve(async (req) => {
         }
 
         const dimensions = readImageDimensions(bytes)
-        if (mode !== 'mirror' && isOnCdn(url)) {
+        if (mode !== 'mirror' && new URL(url).hostname === 'img.queer.guide') {
           await supabase.from('image_assets').update({
             optimization_status: 'cdn_optimized',
             // CDN assets are served at their original URL. Persist that URL as
@@ -162,31 +145,18 @@ Deno.serve(async (req) => {
           continue
         }
 
-        const ext = extFromContentType(contentType)
-        const filePath = `${id}.${ext}`
-
-        const { data: uploadData, error: uploadErr } = await supabase.storage
-          .from(BUCKET)
-          .upload(filePath, buffer, {
-            contentType,
-            cacheControl: '31536000',
-            upsert: true,
-          })
-
-        if (uploadErr) {
-          console.error(`Upload failed for ${id}:`, uploadErr.message)
+        const publicUrl = await mirrorImageToR2(bytes, contentType, 'optimized-images')
+        if (!publicUrl) {
           await markFailed('upload_failed')
           failed++
           continue
         }
 
-        const { data: pubUrl } = supabase.storage.from(BUCKET).getPublicUrl(uploadData.path)
-
         await supabase
           .from('image_assets')
           .update({
             optimization_status: 'optimized',
-            optimized_url: pubUrl.publicUrl,
+            optimized_url: publicUrl,
             optimized_at: new Date().toISOString(),
             bytes: buffer.byteLength,
             width: dimensions?.width ?? null,

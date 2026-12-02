@@ -1,3 +1,4 @@
+import { purgeUserR2Images } from '../_shared/public-image-r2.ts'
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.50.5";
 
 // Origin-validated CORS (mirrors _shared/supabase-client.ts; inlined so the
@@ -88,6 +89,8 @@ Deno.serve(async (req) => {
       console.error('delete_my_account failed', delError)
       return json({ error: 'Deletion failed' }, 500)
     }
+
+    await purgeUserR2Images(user.id, Array.isArray(objects) ? objects : [])
 
     // Purge storage binaries (storage rows have no FK, so the cascade misses them).
     let storageRemoved = 0

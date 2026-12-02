@@ -71,6 +71,7 @@ const MIME_PREFIXES: Record<MimeTab, string | undefined> = {
 const PAGE_SIZE = 24;
 
 function getMediaThumbnailUrl(media: CMSMedia): string {
+  if (media.storage_bucket === 'r2' && media.source_url) return media.source_url;
   // External images store the URL directly in storage_path
   if (media.external_source) {
     return media.storage_path;

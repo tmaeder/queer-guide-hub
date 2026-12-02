@@ -15,13 +15,15 @@
 // Env: IMAGE_CDN_ADMIN_SECRET, IMAGE_CDN_BASE_URL (see _shared/logo-mirror.ts).
 // Deploy with verify_jwt=true (default) so only authenticated users can upload.
 
-import { jsonResponse, errorResponse, corsResponse, getServiceClient, hasInternalSecret } from '../_shared/supabase-client.ts'
+import { jsonResponse, errorResponse, corsResponse, getServiceClient, hasInternalSecret, requireAdmin } from '../_shared/supabase-client.ts'
+import { deleteR2Image } from '../_shared/public-image-r2.ts'
 import { mirrorImageToR2, logoMirrorConfigured } from '../_shared/logo-mirror.ts'
 
-const MAX_BYTES = 8 * 1024 * 1024
+const MAX_BYTES = 20 * 1024 * 1024
 const ALLOWED_PREFIXES = new Set([
   'tag-images', 'personalities', 'flyer-scans', 'feedback-screenshots',
   'city-images', 'country-images', 'village-images', 'adult-model-images',
+  'avatars', 'group-images', 'cms-media', 'brand',
 ])
 
 function decodeBase64(b64: string): Uint8Array {
@@ -36,14 +38,31 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return errorResponse('POST only', 405, req)
   if (!logoMirrorConfigured()) return errorResponse('R2 not configured', 500, req)
   // verify_jwt alone accepts the public anon key, i.e. anonymous uploads.
+  let ownerId: string | null = null
   if (!hasInternalSecret(req)) {
     const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '')
     const { data: u } = token ? await getServiceClient().auth.getUser(token) : { data: { user: null } }
     if (!u?.user) return errorResponse('auth_required', 401, req)
+    ownerId = u.user.id
   }
 
   try {
     const body = await req.json().catch(() => ({}))
+    if (body.action === 'delete') {
+      if (!ownerId || typeof body.url !== 'string') return errorResponse('auth_required', 401, req)
+      const db = getServiceClient()
+      const { data: owned, error } = await db.from('public_image_uploads_r2').select('url, owner_id').eq('url', body.url).maybeSingle()
+      if (error) throw error
+      if (!owned) return errorResponse('not_found', 404, req)
+      if (owned.owner_id !== ownerId) {
+        const admin = await requireAdmin(req, db)
+        if (admin instanceof Response) return admin
+      }
+      await deleteR2Image(owned.url)
+      const { error: removeError } = await db.from('public_image_uploads_r2').delete().eq('url', owned.url)
+      if (removeError) throw removeError
+      return jsonResponse({ success: true }, 200, req)
+    }
     const prefix = String(body.prefix || '')
     if (!ALLOWED_PREFIXES.has(prefix)) return errorResponse('invalid prefix', 400, req)
 
@@ -65,8 +84,15 @@ Deno.serve(async (req) => {
     // Raster only: image/svg+xml is a script-capable document on img.queer.guide.
     if (!/^image\/(jpeg|png|webp|gif|avif|heic|heif)$/.test(contentType)) return errorResponse('not an image', 400, req)
 
-    const url = await mirrorImageToR2(bytes, contentType, prefix)
+    const url = await mirrorImageToR2(bytes, contentType, ownerId ? `${prefix}-${ownerId}-${crypto.randomUUID()}` : prefix)
     if (!url) return errorResponse('upload failed', 502, req)
+    if (ownerId) {
+      const { error } = await getServiceClient().from('public_image_uploads_r2').upsert({ url, owner_id: ownerId }, { onConflict: 'url' })
+      if (error) {
+        await deleteR2Image(url)
+        throw error
+      }
+    }
     return jsonResponse({ url }, 200, req)
   } catch (e) {
     return errorResponse((e as Error).message, 500, req)
