@@ -21,6 +21,10 @@ function renderAt(path: string) {
         <Route path="/:locale?/tags" element={<KnowledgeHeader section="terms" />} />
         <Route path="/:locale?/tags/health" element={<KnowledgeHeader section="health" />} />
         <Route
+          path="/:locale?/tags/sex-relationships"
+          element={<KnowledgeHeader section="sex-relationships" />}
+        />
+        <Route
           path="/:locale?/personalities"
           element={<KnowledgeHeader section="personalities" />}
         />
@@ -33,6 +37,17 @@ function renderAt(path: string) {
 }
 
 describe('Knowledge section navigation', () => {
+  it('opens Sex & relationships in the same locale and restores glossary filters on Back', () => {
+    renderAt('/de/tags?q=consent&view=list');
+    fireEvent.click(screen.getByRole('link', { name: 'Sex & relationships' }));
+    expect(screen.getByLabelText('Current URL')).toHaveTextContent('/de/tags/sex-relationships');
+    expect(screen.getByRole('link', { name: 'Sex & relationships' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(screen.getByLabelText('Current URL')).toHaveTextContent('/de/tags?q=consent&view=list');
+  });
   it('opens Health in the same locale and restores the glossary filters on Back', () => {
     renderAt('/de/tags?q=care&view=list');
     fireEvent.click(screen.getByRole('link', { name: 'Health' }));

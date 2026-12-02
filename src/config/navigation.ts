@@ -319,6 +319,11 @@ export const INTENT_NAV: IntentDestination[] = [
       { to: '/tags', labelKey: 'header.nav.tagsAll', fallback: 'All terms' },
       { to: '/tags/health', labelKey: 'header.nav.health', fallback: 'Health' },
       {
+        to: '/tags/sex-relationships',
+        labelKey: 'header.nav.sexRelationships',
+        fallback: 'Sex & relationships',
+      },
+      {
         to: '/tags/rights-by-country',
         labelKey: 'header.nav.rightsByCountry',
         fallback: 'Rights by country',

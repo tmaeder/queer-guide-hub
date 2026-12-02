@@ -662,6 +662,48 @@ export const STATIC_ROUTE_BODY: Record<string, RouteBody> = {
   // feeds buildBodyHtml, the crawler's first-pass body.
   // The next three pages render their data client-side; these intros plus the
   // live link lists in hubLinks.ts are what a crawler or link-checker sees.
+  '/tags/sex-relationships': {
+    h1: 'Sex & relationships',
+    paragraphs: [
+      'Sexual well-being, positions, advice, relationships, toys, kink and BDSM. Start with a topic or search the glossary.',
+      'Read about desire and body image, explore positions and toys, or start with communication and relationship agreements. Existing glossary entries provide definitions, references and related reading.',
+      'Consent, negotiation and aftercare connect the topics. Continue to Health for STI testing, prevention, chemsex and finding care.',
+    ],
+    links: [
+      { href: '/tags/c/sexual-health', label: 'Sexual well-being' },
+      { href: '/tags/c/sex-positions', label: 'Sex positions' },
+      { href: '/tags/c/practices-play', label: 'Sex advice' },
+      { href: '/tags/c/relationship-structures', label: 'Sex & relationships' },
+      { href: '/tags/c/gear-aesthetics', label: 'Sex toys' },
+      { href: '/tags/c/bdsm-power-exchange', label: 'Kink & BDSM' },
+      { href: '/tags/c/safer-sex', label: 'Consent & safer sex' },
+      { href: '/tags/libido', label: 'Libido' },
+      { href: '/tags/sexual-response-cycle', label: 'Sexual response cycle' },
+      { href: '/tags/body-image', label: 'Body image' },
+      { href: '/tags/missionary', label: 'Missionary' },
+      { href: '/tags/doggy-style', label: 'Doggy style' },
+      { href: '/tags/side', label: 'Side' },
+      { href: '/tags/communication', label: 'Communication' },
+      { href: '/tags/sexual-boundaries', label: 'Sexual boundaries' },
+      { href: '/tags/masturbation', label: 'Masturbation' },
+      { href: '/tags/monogamy', label: 'Monogamy' },
+      { href: '/tags/polyamory', label: 'Polyamory' },
+      { href: '/tags/open-relationship', label: 'Open relationship' },
+      { href: '/tags/sex-toy', label: 'Sex toys: an introduction' },
+      { href: '/tags/vibrator', label: 'Vibrators' },
+      { href: '/tags/dildo', label: 'Dildos' },
+      { href: '/tags/strap-on', label: 'Strap-ons' },
+      { href: '/tags/kink', label: 'Kink' },
+      { href: '/tags/bdsm', label: 'BDSM' },
+      { href: '/tags/bondage', label: 'Bondage' },
+      { href: '/tags/aftercare', label: 'Aftercare' },
+      { href: '/tags/consent', label: 'Consent' },
+      { href: '/tags/negotiation', label: 'Negotiation' },
+      { href: '/tags/sti-guide', label: 'STI guide' },
+      { href: '/tags/health', label: 'Health guides & support' },
+      { href: '/tags', label: 'Search the glossary' },
+    ],
+  },
   '/tags/health': {
     h1: 'LGBTQ+ health guides and resources',
     paragraphs: [

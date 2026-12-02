@@ -130,7 +130,9 @@
     "days": "Awareness days",
     "daysHint": "Dates, meaning and ways to take part",
     "health": "Health",
-    "healthHint": "Guides, charts and care"
+    "healthHint": "Guides, charts and care",
+    "sexRelationships": "Sex & relationships",
+    "sexRelationshipsHint": "Well-being, intimacy and play"
   },
   "breadcrumb": {
     "home": "Home",
@@ -2758,7 +2760,8 @@
       "meetDiscover": "Discover",
       "meetups": "Meetups",
       "days": "Awareness days",
-      "health": "Health"
+      "health": "Health",
+      "sexRelationships": "Sex & relationships"
     },
     "intents": {
       "knowledge": {
@@ -7477,6 +7480,79 @@
       "sexual": "Hands holding a sealed condom packet",
       "testing": "A healthcare professional discussing paperwork across a desk",
       "support": "Friends sitting outdoors, sharing drinks and conversation"
+    }
+  },
+  "sexRelationships": {
+    "metaTitle": "Sex & Relationships: Well-being, Toys, Kink & BDSM",
+    "lede": "Sexual well-being, positions, advice, relationships, toys, kink and BDSM. Start with a topic or search the glossary.",
+    "searchLabel": "Search the glossary",
+    "searchPlaceholder": "Try consent, desire or a toy",
+    "search": "Search",
+    "topicsLabel": "Topics",
+    "relatedTitle": "Health guides & support",
+    "relatedDescription": "For STI testing, prevention, chemsex and finding care, continue to the Health section.",
+    "relatedLink": "Browse Health",
+    "topics": {
+      "well-being": {
+        "title": "Sexual well-being",
+        "description": "Read about desire, sexual response and how we relate to our bodies.",
+        "browse": "Browse sexual health"
+      },
+      "positions": {
+        "title": "Sex positions",
+        "description": "Read position definitions and sexual roles in the glossary.",
+        "browse": "Browse all positions"
+      },
+      "advice": {
+        "title": "Sex advice",
+        "description": "Start with communication, boundaries and self-exploration. Follow each entry for its references and related reading.",
+        "browse": "Browse practices & play"
+      },
+      "relationships": {
+        "title": "Sex & relationships",
+        "description": "Read about relationship agreements, structures and ways of connecting.",
+        "browse": "Browse relationship structures"
+      },
+      "toys": {
+        "title": "Sex toys",
+        "description": "Learn the vocabulary for toys and gear, then follow the full entries for context.",
+        "browse": "Browse toys & gear"
+      },
+      "kink-bdsm": {
+        "title": "Kink & BDSM",
+        "description": "Understand kink, power dynamics, bondage and aftercare through existing glossary entries.",
+        "browse": "Browse dynamics & roles"
+      },
+      "consent-safer-sex": {
+        "title": "Consent & safer sex",
+        "description": "Find reading on consent and negotiation, plus the STI guide and safer-sex glossary.",
+        "browse": "Browse safer sex"
+      }
+    },
+    "entries": {
+      "libido": "Libido",
+      "sexual-response-cycle": "Sexual response cycle",
+      "body-image": "Body image",
+      "missionary": "Missionary",
+      "doggy-style": "Doggy style",
+      "side": "Side",
+      "communication": "Communication",
+      "sexual-boundaries": "Sexual boundaries",
+      "masturbation": "Masturbation",
+      "monogamy": "Monogamy",
+      "polyamory": "Polyamory",
+      "open-relationship": "Open relationship",
+      "sex-toy": "Sex toys: an introduction",
+      "vibrator": "Vibrators",
+      "dildo": "Dildos",
+      "strap-on": "Strap-ons",
+      "kink": "Kink",
+      "bdsm": "BDSM",
+      "bondage": "Bondage",
+      "aftercare": "Aftercare",
+      "consent": "Consent",
+      "negotiation": "Negotiation",
+      "sti-guide": "STI guide"
     }
   }
 }

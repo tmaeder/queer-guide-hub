@@ -130,7 +130,9 @@
     "days": "纪念与倡导日",
     "daysHint": "日期、意义和参与方式",
     "health": "健康",
-    "healthHint": "指南、图表与医疗"
+    "healthHint": "指南、图表与医疗",
+    "sexRelationships": "性与关系",
+    "sexRelationshipsHint": "身心福祉、亲密与探索"
   },
   "eventTypes": {
     "party": "派对",
@@ -2512,7 +2514,8 @@
       "meetDiscover": "发现",
       "meetups": "聚会",
       "days": "纪念与倡导日",
-      "health": "健康"
+      "health": "健康",
+      "sexRelationships": "性与关系"
     },
     "intents": {
       "knowledge": {
@@ -7511,6 +7514,79 @@
       "sexual": "双手拿着密封的安全套包装",
       "testing": "医护人员隔着桌子讨论文件",
       "support": "朋友们坐在户外，分享饮料并交谈"
+    }
+  },
+  "sexRelationships": {
+    "metaTitle": "性与关系：性福祉、情趣用品、Kink 与 BDSM",
+    "lede": "探索性福祉、体位、建议、关系、情趣用品、Kink 与 BDSM。选择主题或搜索术语表。",
+    "searchLabel": "搜索术语表",
+    "searchPlaceholder": "试试同意、欲望或情趣用品",
+    "search": "搜索",
+    "topicsLabel": "探索主题",
+    "relatedTitle": "健康指南与支持",
+    "relatedDescription": "有关性传播感染检测、预防、药爱及就医支持，请前往健康板块。",
+    "relatedLink": "探索健康",
+    "topics": {
+      "well-being": {
+        "title": "性福祉",
+        "description": "阅读有关欲望、性反应以及我们如何看待身体的内容。",
+        "browse": "浏览性健康"
+      },
+      "positions": {
+        "title": "性体位",
+        "description": "在术语表中探索体位和性角色的定义。",
+        "browse": "浏览所有体位"
+      },
+      "advice": {
+        "title": "性建议",
+        "description": "从沟通、界限和自我探索开始。各条目附有参考资料和相关阅读。",
+        "browse": "浏览实践与玩法"
+      },
+      "relationships": {
+        "title": "性与关系",
+        "description": "探索关系约定、关系结构和建立联结的方式。",
+        "browse": "浏览关系结构"
+      },
+      "toys": {
+        "title": "情趣用品",
+        "description": "了解情趣用品和装备的用语，再阅读完整条目了解背景。",
+        "browse": "浏览用品与装备"
+      },
+      "kink-bdsm": {
+        "title": "Kink 与 BDSM",
+        "description": "通过术语表了解 Kink、权力关系、束缚和事后照护。",
+        "browse": "浏览关系动态与角色"
+      },
+      "consent-safer-sex": {
+        "title": "同意与更安全的性行为",
+        "description": "查找关于同意与协商的内容，以及性传播感染指南和更安全性行为术语表。",
+        "browse": "浏览更安全的性行为"
+      }
+    },
+    "entries": {
+      "libido": "性欲",
+      "sexual-response-cycle": "性反应周期",
+      "body-image": "身体意象",
+      "missionary": "传教士体位",
+      "doggy-style": "后入式",
+      "side": "Side",
+      "communication": "沟通",
+      "sexual-boundaries": "性界限",
+      "masturbation": "自慰",
+      "monogamy": "单偶关系",
+      "polyamory": "多边恋",
+      "open-relationship": "开放式关系",
+      "sex-toy": "情趣用品入门",
+      "vibrator": "振动器",
+      "dildo": "假阳具",
+      "strap-on": "穿戴式假阳具",
+      "kink": "Kink",
+      "bdsm": "BDSM",
+      "bondage": "束缚",
+      "aftercare": "事后照护",
+      "consent": "同意",
+      "negotiation": "协商",
+      "sti-guide": "性传播感染指南"
     }
   }
 }

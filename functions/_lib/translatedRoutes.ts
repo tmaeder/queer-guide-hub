@@ -14,6 +14,57 @@ type Meta = { title: string; description: string };
 type Locale = (typeof SUPPORTED_LOCALES)[number];
 
 export const TRANSLATED_ROUTES: Record<string, Partial<Record<Locale, Meta>>> = {
+  '/tags/sex-relationships': {
+    de: {
+      title: 'Sex & Beziehungen: Wohlbefinden, Sexspielzeug, Kink & BDSM | Queer Guide',
+      description:
+        'Entdecke sexuelles Wohlbefinden, Stellungen, Tipps, Beziehungen, Sexspielzeug, Kink und BDSM. Wähle ein Thema oder suche im Glossar.',
+    },
+    fr: {
+      title: 'Sexe et relations : bien-être, sextoys, kink et BDSM | Queer Guide',
+      description:
+        'Explorez le bien-être sexuel, les positions, les conseils, les relations, les sextoys, le kink et le BDSM. Choisissez un sujet ou cherchez dans le glossaire.',
+    },
+    es: {
+      title: 'Sexo y relaciones: bienestar, juguetes, kink y BDSM | Queer Guide',
+      description:
+        'Explora el bienestar sexual, las posiciones, los consejos, las relaciones, los juguetes, el kink y el BDSM. Elige un tema o busca en el glosario.',
+    },
+    pt: {
+      title: 'Sexo e relações: bem-estar, brinquedos, kink e BDSM | Queer Guide',
+      description:
+        'Explore bem-estar sexual, posições, conselhos, relações, brinquedos, kink e BDSM. Escolha um tema ou pesquise no glossário.',
+    },
+    it: {
+      title: 'Sesso e relazioni: benessere, sex toy, kink e BDSM | Queer Guide',
+      description:
+        'Esplora benessere sessuale, posizioni, consigli, relazioni, sex toy, kink e BDSM. Scegli un tema o cerca nel glossario.',
+    },
+    ru: {
+      title: 'Секс и отношения: благополучие, игрушки, кинк и БДСМ | Queer Guide',
+      description:
+        'Узнайте о сексуальном благополучии, позах, советах, отношениях, игрушках, кинке и БДСМ. Выберите тему или воспользуйтесь глоссарием.',
+    },
+    ja: {
+      title: 'セックスと関係性：ウェルビーイング、トイ、キンク、BDSM | Queer Guide',
+      description:
+        '性のウェルビーイング、体位、アドバイス、関係性、トイ、キンク、BDSMを探る。テーマを選ぶか、用語集で検索できます。',
+    },
+    ko: {
+      title: '섹스와 관계: 웰빙, 성인용품, 킨크와 BDSM | Queer Guide',
+      description:
+        '성적 웰빙, 체위, 조언, 관계, 성인용품, 킨크와 BDSM을 살펴보세요. 주제를 선택하거나 용어집을 검색하세요.',
+    },
+    zh: {
+      title: '性与关系：性福祉、情趣用品、Kink 与 BDSM | Queer Guide',
+      description: '探索性福祉、体位、建议、关系、情趣用品、Kink 与 BDSM。选择主题或搜索术语表。',
+    },
+    ar: {
+      title: 'الجنس والعلاقات: الرفاه والألعاب والكينك وBDSM | Queer Guide',
+      description:
+        'استكشف الرفاه الجنسي والوضعيات والنصائح والعلاقات والألعاب الجنسية والكينك وBDSM. اختر موضوعًا أو ابحث في المسرد.',
+    },
+  },
   '/tags/health': {
     de: {
       title: 'LGBTQ+ Gesundheit: Leitfäden & Ressourcen | Queer Guide',
