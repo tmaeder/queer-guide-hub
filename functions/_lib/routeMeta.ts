@@ -128,6 +128,11 @@ export const STATIC_ROUTE_META: Record<string, RouteMeta> = {
     description:
       'How STIs spread, when a test can detect them, and which prevention method protects against which infection. A harm-reduction reference.',
   },
+  '/tags/health': {
+    title: 'LGBTQ+ Health Guides & Resources | Queer Guide',
+    description:
+      'Sexual health, chemsex, mental well-being and gender-affirming care. Find a guide, understand a chart or look for support.',
+  },
   // This table also drives sitemap-static.xml (it enumerates the indexable keys
   // here), so an entry is what makes the page reachable by search at all — not
   // merely what titles it.

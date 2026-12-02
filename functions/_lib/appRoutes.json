@@ -338,6 +338,7 @@
     "/tags",
     "/tags/:tagName",
     "/tags/c/:categorySlug",
+    "/tags/health",
     "/tags/interactions",
     "/tags/rights-by-country",
     "/tags/rights-by-country/methodology",

@@ -446,7 +446,9 @@ export default function TagDetail() {
     // Imported vocabulary bindings change with this external-store revision.
     void taxonomyRevision;
 
-    if (!tag) return [];
+    // The gate has no section headings. Starting the scroll spy there would
+    // overwrite an incoming chart fragment before the reader can open it.
+    if (!tag || (isAdult && !ageAffirmation.affirmed)) return [];
     const s: RouteStation[] = [];
     if (tag.description || tag.long_description) {
       s.push({ id: 'about', title: t('tags.detail.about', 'About') });
@@ -538,6 +540,8 @@ export default function TagDetail() {
     t,
     taxonomyRevision,
     hasOntology,
+    isAdult,
+    ageAffirmation.affirmed,
   ]);
 
   const { activeId, goToStation } = useActiveStation(stations);

@@ -219,7 +219,7 @@ export default function SubstanceInteractionsPage() {
   if (isLoading) {
     return (
       <>
-        <KnowledgeHeader section="terms">
+        <KnowledgeHeader section="health">
           <TagsSectionNav active="interactions" />
         </KnowledgeHeader>
         <PageContainer>
@@ -231,7 +231,7 @@ export default function SubstanceInteractionsPage() {
 
   return (
     <>
-      <KnowledgeHeader section="terms">
+      <KnowledgeHeader section="health">
         <TagsSectionNav active="interactions" />
       </KnowledgeHeader>
       <PageContainer>
@@ -249,6 +249,7 @@ export default function SubstanceInteractionsPage() {
         <div className="mt-4">
           <KnowledgeReadingLinks
             links={[
+              { href: '/tags/health', label: t('knowledge.health', 'Health') },
               { href: '#checker-h', label: t('interactions.checkTitle', 'Check a combination') },
               { href: '#grid-h', label: t('interactions.gridTitle', 'Every combination') },
               ...(credits.length > 0

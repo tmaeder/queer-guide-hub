@@ -19,6 +19,7 @@ function renderAt(path: string) {
     <MemoryRouter initialEntries={[path]}>
       <Routes>
         <Route path="/:locale?/tags" element={<KnowledgeHeader section="terms" />} />
+        <Route path="/:locale?/tags/health" element={<KnowledgeHeader section="health" />} />
         <Route
           path="/:locale?/personalities"
           element={<KnowledgeHeader section="personalities" />}
@@ -32,6 +33,15 @@ function renderAt(path: string) {
 }
 
 describe('Knowledge section navigation', () => {
+  it('opens Health in the same locale and restores the glossary filters on Back', () => {
+    renderAt('/de/tags?q=care&view=list');
+    fireEvent.click(screen.getByRole('link', { name: 'Health' }));
+    expect(screen.getByLabelText('Current URL')).toHaveTextContent('/de/tags/health');
+    expect(screen.getByRole('link', { name: 'Health' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Terms' })).not.toHaveAttribute('aria-current');
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(screen.getByLabelText('Current URL')).toHaveTextContent('/de/tags?q=care&view=list');
+  });
   it('switches sections and restores the filtered URL through browser history', () => {
     renderAt('/tags?q=drag&view=list');
     const nav = screen.getByRole('navigation', { name: 'Knowledge sections' });
