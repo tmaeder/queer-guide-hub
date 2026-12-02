@@ -128,7 +128,9 @@
     "translatedShowOriginal": "Traduzido · ver original",
     "showTranslation": "Ver tradução",
     "days": "Dias de conscientização",
-    "daysHint": "Datas, significado e participação"
+    "daysHint": "Datas, significado e participação",
+    "health": "Saúde",
+    "healthHint": "Guias, gráficos e cuidados"
   },
   "eventTypes": {
     "party": "Festa",
@@ -2509,7 +2511,8 @@
       "newsAll": "Todas as notícias",
       "meetDiscover": "Descobrir",
       "meetups": "Encontros",
-      "days": "Dias de conscientização"
+      "days": "Dias de conscientização",
+      "health": "Saúde"
     },
     "intents": {
       "knowledge": {
@@ -7469,5 +7472,40 @@
     "flags": "Bandeiras do orgulho",
     "flagsIntro": "Todas as bandeiras do orgulho, com quem as criou, o ano e o significado de cada faixa.",
     "flagsLink": "Ver todas as bandeiras do orgulho"
+  },
+  "health": {
+    "lede": "Saúde sexual, chemsex, bem-estar mental e cuidados de afirmação de género. Encontre um guia, compreenda um gráfico ou procure apoio.",
+    "metaTitle": "Saúde LGBTQ+: guias e recursos",
+    "sexualTitle": "Saúde sexual e testes",
+    "sexualDescription": "Explore a transmissão, a proteção e os testes; depois, encontre um serviço.",
+    "stiGuide": "Guia de IST",
+    "stiDetail": "Transmissão, prevenção e janelas de deteção",
+    "testing": "Encontrar um local de testes",
+    "testingDetail": "Serviços de testes de VIH, IST e hepatites",
+    "protection": "Métodos de proteção",
+    "protectionDetail": "Preservativos, vacinas, PrEP, PEP e U=U",
+    "chemsexTitle": "Chemsex e redução de danos",
+    "chemsexDescription": "Explore categorias de substâncias, motivações, riscos das combinações e consentimento.",
+    "wheel": "Roda do chemsex",
+    "wheelDetail": "Sete categorias de substâncias e os seus efeitos",
+    "pharmacosex": "Porquê misturar: o modelo pharmacosex",
+    "pharmacosexDetail": "Um mapa interativo de efeitos e motivações",
+    "interactions": "Tabela de interações entre drogas",
+    "interactionsDetail": "Verifique uma combinação e leia a avaliação citada",
+    "consent": "Diagrama do consentimento",
+    "consentDetail": "Consentimento contínuo, capacidade de decidir e parar",
+    "facts": "Chemsex: mitos e factos",
+    "factsDetail": "Leia a referência de redução de danos",
+    "topicsTitle": "Explorar temas de saúde",
+    "topicsDescription": "Consulte o glossário existente por tema.",
+    "sexualTopic": "Saúde sexual",
+    "mentalTopic": "Saúde mental",
+    "transTopic": "Saúde trans e cuidados de afirmação de género",
+    "bodyTopic": "Corpo e saúde reprodutiva",
+    "substancesTopic": "Substâncias e recuperação",
+    "supportTitle": "Encontrar cuidados e apoio",
+    "supportDescription": "Encontre organizações ou serviços de apoio. Consulte os respetivos sites para confirmar os serviços atuais e as condições de acesso.",
+    "organizations": "Organizações de apoio",
+    "help": "Ajuda e apoio em crise"
   }
 }

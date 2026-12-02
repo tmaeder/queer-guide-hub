@@ -26,6 +26,7 @@ describe('subway page-family coverage', () => {
   });
 
   it('keeps safety and admin surfaces motion-free', () => {
+    expect(pageDesignFamilyForModule('./pages/HealthPage')).toBe('safety');
     expect(PAGE_DESIGN_CONTRACTS.safety.routeMotion).toBe('none');
     expect(PAGE_DESIGN_CONTRACTS.admin.routeMotion).toBe('none');
   });

@@ -35,7 +35,12 @@ export function buildCfImageUrl(
     return url;
   }
 
-  if (!isCfResizableSource(parsed) || parsed.pathname.includes('/cdn-cgi/image/')) return url;
+  if (
+    !isCfResizableSource(parsed) ||
+    parsed.pathname.includes('/cdn-cgi/image/') ||
+    parsed.pathname.startsWith('/resize/')
+  )
+    return url;
   const { width, height, quality = 80, format = 'auto' } = opts;
   const params = [
     width ? `width=${width}` : null,
@@ -45,6 +50,13 @@ export function buildCfImageUrl(
   ]
     .filter(Boolean)
     .join(',');
+  // User uploads can become private or be erased; validate their origin before serving a cached variant.
+  if (
+    parsed.hostname === IMG_CDN_HOST &&
+    /-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}-/.test(parsed.pathname)
+  ) {
+    return `https://${IMG_CDN_HOST}/resize/${params}${parsed.pathname}`;
+  }
   return `https://${IMG_CDN_HOST}/cdn-cgi/image/${params}/${url}`;
 }
 
@@ -65,7 +77,12 @@ export function buildCfSrcSet(
     return undefined;
   }
 
-  if (!isCfResizableSource(parsed) || parsed.pathname.includes('/cdn-cgi/image/')) return undefined;
+  if (
+    !isCfResizableSource(parsed) ||
+    parsed.pathname.includes('/cdn-cgi/image/') ||
+    parsed.pathname.startsWith('/resize/')
+  )
+    return undefined;
   return widths.map((w) => `${buildCfImageUrl(url, { width: w, quality })} ${w}w`).join(', ');
 }
 

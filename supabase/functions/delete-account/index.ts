@@ -1,3 +1,4 @@
+import { retryStatementTimeout } from '../_shared/retry-statement-timeout.ts'
 import { purgeUserR2Images } from '../_shared/public-image-r2.ts'
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.50.5";
 
@@ -82,9 +83,9 @@ Deno.serve(async (req) => {
     })
 
     // Atomic table erasure.
-    const { data: counts, error: delError } = await userClient.rpc('delete_my_account', {
+    const { data: counts, error: delError } = await retryStatementTimeout(() => userClient.rpc('delete_my_account', {
       p_user_id: user.id,
-    })
+    }))
     if (delError) {
       console.error('delete_my_account failed', delError)
       return json({ error: 'Deletion failed' }, 500)

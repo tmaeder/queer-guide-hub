@@ -128,7 +128,9 @@
     "translatedShowOriginal": "翻訳 · 原文を表示",
     "showTranslation": "翻訳を表示",
     "days": "啓発・記念日",
-    "daysHint": "日程、意味、参加方法"
+    "daysHint": "日程、意味、参加方法",
+    "health": "健康",
+    "healthHint": "ガイド・図表・ケア"
   },
   "eventTypes": {
     "party": "パーティー",
@@ -2509,7 +2511,8 @@
       "newsAll": "すべてのニュース",
       "meetDiscover": "見つける",
       "meetups": "集まり",
-      "days": "啓発・記念日"
+      "days": "啓発・記念日",
+      "health": "健康"
     },
     "intents": {
       "knowledge": {
@@ -7469,5 +7472,40 @@
     "flags": "プライドフラッグ",
     "flagsIntro": "すべてのプライドフラッグを、デザイナー、年、各ストライプの意味とともに。",
     "flagsLink": "すべてのプライドフラッグを見る"
+  },
+  "health": {
+    "lede": "性の健康、ケムセックス、心の健康、ジェンダー肯定ケア。ガイドを探し、図表を理解し、支援につながる。",
+    "metaTitle": "LGBTQ+の健康：ガイドと資料",
+    "sexualTitle": "性の健康と検査",
+    "sexualDescription": "感染経路、予防、検査について知り、検査サービスを探す。",
+    "stiGuide": "性感染症ガイド",
+    "stiDetail": "感染経路、予防、検査で検出できる時期",
+    "testing": "検査施設を探す",
+    "testingDetail": "HIV・性感染症・肝炎の検査サービス",
+    "protection": "予防方法",
+    "protectionDetail": "コンドーム、ワクチン、PrEP、PEP、U=U",
+    "chemsexTitle": "ケムセックスとハームリダクション",
+    "chemsexDescription": "物質の分類、動機、併用リスク、同意について知る。",
+    "wheel": "ケムセックス・ホイール",
+    "wheelDetail": "7つの物質分類とその作用",
+    "pharmacosex": "なぜ併用するのか：ファーマコセックス・モデル",
+    "pharmacosexDetail": "作用と動機を示すインタラクティブなマップ",
+    "interactions": "薬物相互作用表",
+    "interactionsDetail": "組み合わせを調べ、引用元の評価を読む",
+    "consent": "同意の図解",
+    "consentDetail": "継続的な同意、判断能力、中止",
+    "facts": "ケムセックスの誤解と事実",
+    "factsDetail": "ハームリダクションの資料を読む",
+    "topicsTitle": "健康のテーマを探す",
+    "topicsDescription": "既存の用語集をテーマ別に見る。",
+    "sexualTopic": "性の健康",
+    "mentalTopic": "心の健康",
+    "transTopic": "トランスの健康とジェンダー肯定ケア",
+    "bodyTopic": "体とリプロダクティブヘルス",
+    "substancesTopic": "物質使用と回復",
+    "supportTitle": "ケアと支援を探す",
+    "supportDescription": "団体や支援サービスを探す。最新のサービス内容や利用条件は提供元のサイトで確認する。",
+    "organizations": "支援団体",
+    "help": "相談と危機時の支援"
   }
 }

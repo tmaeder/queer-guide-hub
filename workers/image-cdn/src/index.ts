@@ -84,6 +84,10 @@ export default {
       return new Response('Method not allowed', { status: 405 });
     }
 
+    if (path.startsWith('resize/')) {
+      return serveResized(req, env, path.slice('resize/'.length));
+    }
+
     if (path.startsWith('r/')) {
       return handleRemote(req, env.IMAGES, ctx, path.slice(2), corsHeaders(req, env));
     }
@@ -120,6 +124,55 @@ function imageHeaders(req: Request, env: Env, key: string, obj: R2Object): Recor
     'Cache-Control': `public, max-age=${CACHE_TTL}, immutable`,
     'ETag': obj.httpEtag,
   };
+}
+
+async function serveResized(req: Request, env: Env, path: string): Promise<Response> {
+  const split = path.indexOf('/');
+  const options = path.slice(0, split);
+  const key = path.slice(split + 1);
+  const headers = { ...corsHeaders(req, env), 'Cache-Control': 'public, max-age=0, must-revalidate', Vary: 'Accept' };
+  if (split < 1 || !/^[a-z0-9_-]+\/[a-f0-9]+\.[a-z0-9]+$/.test(key)) {
+    return new Response(null, { status: 400, headers });
+  }
+  const transform: RequestInitCfProperties['image'] = {};
+  for (const option of options.split(',')) {
+    const [name, value] = option.split('=');
+    if (name === 'width' || name === 'height' || name === 'quality') {
+      const number = Number(value);
+      if (!Number.isInteger(number) || number < 1 || number > (name === 'quality' ? 100 : 3840)) {
+        return new Response(null, { status: 400, headers });
+      }
+      transform[name] = number;
+    } else if (name === 'format') {
+      const format = value === 'auto'
+        ? req.headers.get('Accept')?.includes('image/avif') ? 'avif'
+          : req.headers.get('Accept')?.includes('image/webp') ? 'webp' : undefined
+        : value;
+      if (format && !['avif', 'webp', 'jpeg', 'png'].includes(format)) return new Response(null, { status: 400, headers });
+      transform.format = format as 'avif' | 'webp' | 'jpeg' | 'png' | undefined;
+    } else return new Response(null, { status: 400, headers });
+  }
+  // Check current R2 state even when Cloudflare retains a transformed copy.
+  if (!await env.IMAGES.head(key)) return new Response(null, { status: 404, headers });
+  let image: Response;
+  try {
+    image = await fetch(`https://img-origin.queer.guide/${key}`, {
+      headers: { Accept: req.headers.get('Accept') || '*/*' },
+      cf: { image: transform },
+      signal: AbortSignal.timeout(15_000),
+    });
+  } catch {
+    return new Response(null, { status: 502, headers });
+  }
+  const responseHeaders = new Headers(image.headers);
+  for (const [name, value] of Object.entries(headers)) responseHeaders.set(name, value);
+  const unchanged = image.ok && image.headers.has('ETag') && req.headers.get('If-None-Match') === image.headers.get('ETag');
+  if (req.method === 'HEAD' || unchanged) {
+    await image.body?.cancel();
+    if (unchanged) responseHeaders.delete('Content-Length');
+    return new Response(null, { status: unchanged ? 304 : image.status, headers: responseHeaders });
+  }
+  return new Response(image.body, { status: image.status, headers: responseHeaders });
 }
 
 async function serveOriginal(req: Request, env: Env, key: string): Promise<Response> {
