@@ -1,3 +1,4 @@
+import { KnowledgeTopics } from '@/components/knowledge/KnowledgeTopics';
 import { HUB_META } from '@/lib/seoMeta';
 import { personalityProfessionLabel } from '@/lib/professionDisplay';
 import { usePersonalityEditorial } from '@/hooks/usePersonalityEditorial';
@@ -170,7 +171,7 @@ export default function Personalities() {
       append: false,
     });
     // Sync URL — serializeFilters from PR 1 + the page param from PR 5.
-    const nextParams = serializeFilters(filters, { view });
+    const nextParams = serializeFilters(filters, { view, existingParams: searchParams });
     if (targetPage > 1) nextParams.set('page', String(targetPage));
     if (nextParams.toString() !== searchParams.toString()) {
       setSearchParams(nextParams, { replace: true });
@@ -220,7 +221,9 @@ export default function Personalities() {
     if (changed) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- effect synchronizes state with external props/data; React Compiler can't infer the sync direction. Documented exemption from the eslint.config.js staged-ratchet plan.
       setFilters(cleaned);
-      setSearchParams(serializeFilters(cleaned, { view }), { replace: true });
+      setSearchParams(serializeFilters(cleaned, { view, existingParams: searchParams }), {
+        replace: true,
+      });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [validProfessions]);
@@ -626,6 +629,7 @@ export default function Personalities() {
             />
           </>
         )}
+        <KnowledgeTopics section="personalities" queryParam="topic_q" groupParam="topic_group" />
       </PageContainer>
     </div>
   );

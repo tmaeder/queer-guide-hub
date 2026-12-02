@@ -5,7 +5,7 @@
     "terms": "Termes",
     "personalities": "Personnalités",
     "history": "Histoire",
-    "lede": "Les mots que nous employons, les personnes qui ont façonné la vie queer et l’histoire qui les relie.",
+    "lede": "Orientation, genre, expériences intersexes et mots pour se définir. Parcourir les sections.",
     "navigation": "Rubriques des savoirs",
     "termsHint": "Nos mots, définis",
     "personalitiesHint": "Celles et ceux qui ont marqué la vie queer",
@@ -132,7 +132,77 @@
     "health": "Santé",
     "healthHint": "Guides, schémas et soins",
     "sexRelationships": "Sexe & relations",
-    "sexRelationshipsHint": "Bien-être, intimité et jeux"
+    "sexRelationshipsHint": "Bien-être, intimité et jeux",
+    "sections": {
+      "identity": {
+        "label": "Identité",
+        "description": "Orientation, genre, expériences intersexes et mots pour se définir."
+      },
+      "sex-relationships": {
+        "label": "Sexe et relations",
+        "description": "Intimité, rencontres, famille, accords relationnels et pratiques consenties."
+      },
+      "health": {
+        "label": "Santé",
+        "description": "Santé sexuelle et mentale, soins d’affirmation de genre, substances et rétablissement."
+      },
+      "culture": {
+        "label": "Culture et communauté",
+        "description": "Langage, drag, arts, drapeaux, scènes, croyances et pensée queer."
+      },
+      "personalities": {
+        "label": "Personnalités",
+        "description": "Activistes, artistes, scientifiques et autres personnes qui ont façonné la vie queer."
+      },
+      "history": {
+        "label": "Histoire",
+        "description": "Mouvements, tournants et histoires de la vie LGBTQ+ dans le monde."
+      },
+      "days": {
+        "label": "Journées de sensibilisation",
+        "description": "Visibilité, mémoire et sensibilisation à la santé tout au long de l’année."
+      },
+      "rights": {
+        "label": "Droits et société",
+        "description": "Droits par pays, notions juridiques, militantisme, travail et éducation."
+      },
+      "safety": {
+        "label": "Sécurité et soutien",
+        "description": "Consentement, limites, prévention des violences, sécurité numérique et soutien."
+      }
+    },
+    "topics": {
+      "loading": "Chargement des sujets…",
+      "error": "Impossible de charger les sujets. Réessayez.",
+      "title": "Explorer les sujets",
+      "search": "Rechercher dans cette section",
+      "category": "Groupe de sujets",
+      "all": "Tous les groupes",
+      "adult": "J’ai 18 ans ou plus. afficher les sujets adultes",
+      "count": "Sujets : {{count}}",
+      "noMatches": "Aucun sujet correspondant. Essayez une autre recherche ou un autre groupe.",
+      "empty": "Aucun sujet publié disponible ici pour le moment. Consultez les guides et les liens d’aide ci-dessus."
+    },
+    "searchAll": "Rechercher dans les ressources",
+    "browseSections": "Parcourir les sections",
+    "openSection": "Ouvrir la section",
+    "relatedGuides": "Guides et services",
+    "metaTitle": "Ressources et guides LGBTQ+",
+    "overview": "Orientation, genre, expériences intersexes et mots pour se définir. Parcourir les sections.",
+    "links": {
+      "health": "Santé",
+      "organizations": "Organisations",
+      "personalities": "Personnalités",
+      "history": "Histoire",
+      "events": "Événements",
+      "countries": "Droits par pays",
+      "trans": "Droits et sécurité des personnes trans",
+      "sources": "Sources et méthodologie",
+      "help": "Aide et soutien en cas de crise",
+      "support": "Organisations de soutien",
+      "sti": "Guide des IST",
+      "consent": "Schéma du consentement"
+    }
   },
   "eventTypes": {
     "party": "Soirée",
@@ -2507,7 +2577,7 @@
       "trips": "Voyages",
       "organizations": "Organisations",
       "wishlists": "Listes de souhaits",
-      "tags": "Glossaire",
+      "tags": "Savoirs",
       "tagsAll": "Tous les termes",
       "tagsInteractions": "Sécurité des substances",
       "tagsStiGuide": "Guide des IST",
@@ -2519,7 +2589,18 @@
       "meetups": "Rencontres",
       "days": "Journées de sensibilisation",
       "health": "Santé",
-      "sexRelationships": "Sexe & relations"
+      "sexRelationships": "Sexe & relations",
+      "knowledgeSections": {
+        "identity": "Identité",
+        "sex-relationships": "Sexe et relations",
+        "health": "Santé",
+        "culture": "Culture et communauté",
+        "personalities": "Personnalités",
+        "history": "Histoire",
+        "days": "Journées de sensibilisation",
+        "rights": "Droits et société",
+        "safety": "Sécurité et soutien"
+      }
     },
     "intents": {
       "knowledge": {

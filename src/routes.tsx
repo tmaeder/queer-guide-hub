@@ -57,6 +57,8 @@ const RightsMethodology = lazyRetry(() => import('./pages/rights/RightsMethodolo
 const TransRights = lazyRetry(() => import('./pages/rights/TransRights'));
 const Styleguide = lazyRetry(() => import('./pages/Styleguide'));
 const TagsIndex = lazyRetry(() => import('./pages/TagsIndex'));
+const KnowledgeIndex = lazyRetry(() => import('./pages/KnowledgeIndex'));
+const KnowledgeSection = lazyRetry(() => import('./pages/KnowledgeSection'));
 const TagDetail = lazyRetry(() => import('./pages/TagDetail'));
 const SubstanceInteractionsPage = lazyRetry(() => import('./pages/SubstanceInteractionsPage'));
 const StiGuidePage = lazyRetry(() => import('./pages/StiGuidePage'));
@@ -915,7 +917,14 @@ export const AppRoutes = () => {
           <Route path="africa" element={<LocalizedRedirect to="/cities" />} />
           <Route path="quests" element={<LocalizedRedirect to="/guides?format=quest" />} />
           <Route path="quests/:slug" element={<SlugAliasRedirect toBase="guides" />} />
-          <Route path="tags" element={<TagsIndex />} />
+          <Route path="tags" element={<KnowledgeIndex />} />
+          <Route path="knowledge/identity" element={<KnowledgeSection section="identity" />} />
+          <Route
+            path="knowledge/culture-community"
+            element={<KnowledgeSection section="culture" />}
+          />
+          <Route path="knowledge/rights-society" element={<KnowledgeSection section="rights" />} />
+          <Route path="knowledge/safety-support" element={<KnowledgeSection section="safety" />} />
           {/* Same component: the category comes from the PATH. Three
               spellings of that filter used to coexist (?cat=, ?category=
               and this route); the query forms are now legacy inputs

@@ -6,6 +6,7 @@ export const SORTS = ['featured', 'az', 'za', 'popular', 'newest'] as const;
 export type Sort = (typeof SORTS)[number];
 
 const LETTER_RE = /^[A-Z]$|^#$/;
+const TOPIC_PARAMS = new Set(['topic_q', 'topic_group']);
 
 export const STATUSES = ['living', 'historical'] as const;
 export type Status = (typeof STATUSES)[number];
@@ -146,7 +147,7 @@ export function parseFilters(
   let changed = false;
   // Any unknown key in the URL means we want to rewrite it away.
   for (const [k] of searchParams) {
-    if (!known.has(k)) {
+    if (!known.has(k) && !TOPIC_PARAMS.has(k)) {
       changed = true;
       break;
     }
@@ -174,9 +175,13 @@ export function eraFromYears(min?: number, max?: number): EraKey | undefined {
 
 export function serializeFilters(
   filters: PersonalityFilters,
-  options: { view?: View } = {},
+  options: { view?: View; existingParams?: URLSearchParams } = {},
 ): URLSearchParams {
   const p = new URLSearchParams();
+  for (const key of TOPIC_PARAMS) {
+    const value = options.existingParams?.get(key);
+    if (value) p.set(key, value);
+  }
   if (filters.profession) p.set('profession', filters.profession);
   if (filters.search) p.set('q', filters.search);
   if (filters.name_starts_with) p.set('letter', filters.name_starts_with);

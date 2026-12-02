@@ -5,7 +5,7 @@
     "terms": "用語",
     "personalities": "人物",
     "history": "歴史",
-    "lede": "私たちが使う言葉、クィアの暮らしを形づくった人々、そしてその背後にある歴史。",
+    "lede": "性的指向、ジェンダー、インターセックスの経験、自分を表す言葉。 セクションを見る.",
     "navigation": "知識のセクション",
     "termsHint": "私たちの言葉とその意味",
     "personalitiesHint": "クィアの暮らしを形づくった人々",
@@ -132,7 +132,77 @@
     "health": "健康",
     "healthHint": "ガイド・図表・ケア",
     "sexRelationships": "セックスと関係性",
-    "sexRelationshipsHint": "ウェルビーイング、親密さ、プレイ"
+    "sexRelationshipsHint": "ウェルビーイング、親密さ、プレイ",
+    "sections": {
+      "identity": {
+        "label": "アイデンティティ",
+        "description": "性的指向、ジェンダー、インターセックスの経験、自分を表す言葉。"
+      },
+      "sex-relationships": {
+        "label": "セックスと関係",
+        "description": "親密さ、出会い、家族、関係の取り決め、同意に基づく実践。"
+      },
+      "health": {
+        "label": "健康",
+        "description": "性と心の健康、ジェンダー肯定医療、薬物と回復。"
+      },
+      "culture": {
+        "label": "文化とコミュニティ",
+        "description": "言葉、ドラァグ、芸術、旗、コミュニティ、信仰、クィア思想。"
+      },
+      "personalities": {
+        "label": "人物",
+        "description": "クィアの生活を形作った活動家、芸術家、科学者などの人物。"
+      },
+      "history": {
+        "label": "歴史",
+        "description": "世界のLGBTQ+の運動、転換点、歴史。"
+      },
+      "days": {
+        "label": "啓発デー",
+        "description": "一年を通じた可視化、追悼、健康啓発の日。"
+      },
+      "rights": {
+        "label": "権利と社会",
+        "description": "国別の権利、法律の概念、活動、仕事と教育。"
+      },
+      "safety": {
+        "label": "安全とサポート",
+        "description": "同意、境界線、暴力の予防、デジタル安全、支援。"
+      }
+    },
+    "topics": {
+      "loading": "トピックを読み込み中…",
+      "error": "読み込めませんでした。もう一度お試しください。",
+      "title": "トピックを見る",
+      "search": "このセクションを検索",
+      "category": "トピックの分類",
+      "all": "すべての分類",
+      "adult": "18歳以上です. 成人向けトピックを表示",
+      "count": "トピック：{{count}}",
+      "noMatches": "一致するトピックがありません。検索語や分類を変えてください。",
+      "empty": "公開済みのトピックはまだありません。上のガイドや支援リンクをご覧ください。"
+    },
+    "searchAll": "ナレッジを検索",
+    "browseSections": "セクションを見る",
+    "openSection": "セクションを開く",
+    "relatedGuides": "ガイドとサービス",
+    "metaTitle": "LGBTQ+の知識とガイド",
+    "overview": "性的指向、ジェンダー、インターセックスの経験、自分を表す言葉。 セクションを見る.",
+    "links": {
+      "health": "健康",
+      "organizations": "団体",
+      "personalities": "人物",
+      "history": "歴史",
+      "events": "イベント",
+      "countries": "国別の権利",
+      "trans": "トランスの権利と安全",
+      "sources": "情報源と調査方法",
+      "help": "相談と危機時の支援",
+      "support": "支援団体",
+      "sti": "性感染症ガイド",
+      "consent": "同意の図解"
+    }
   },
   "eventTypes": {
     "party": "パーティー",
@@ -2503,7 +2573,7 @@
       "trips": "旅行",
       "organizations": "団体",
       "wishlists": "ウィッシュリスト",
-      "tags": "用語集",
+      "tags": "知識",
       "tagsAll": "すべての用語",
       "tagsInteractions": "薬物の安全",
       "tagsStiGuide": "性感染症ガイド",
@@ -2515,7 +2585,18 @@
       "meetups": "集まり",
       "days": "啓発・記念日",
       "health": "健康",
-      "sexRelationships": "セックスと関係性"
+      "sexRelationships": "セックスと関係性",
+      "knowledgeSections": {
+        "identity": "アイデンティティ",
+        "sex-relationships": "セックスと関係",
+        "health": "健康",
+        "culture": "文化とコミュニティ",
+        "personalities": "人物",
+        "history": "歴史",
+        "days": "啓発デー",
+        "rights": "権利と社会",
+        "safety": "安全とサポート"
+      }
     },
     "intents": {
       "knowledge": {
