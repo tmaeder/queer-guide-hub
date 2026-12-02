@@ -4,12 +4,11 @@ import { PageIntro } from '@/components/layout/PageIntro';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { TransitIcon } from '@/components/transit/TransitIcon';
-import type { TransitIconName } from '@/components/transit/transitIconPaths';
+import { KNOWLEDGE_SECTIONS, type KnowledgeSectionId } from '@/config/knowledgeSections';
 import { cn } from '@/lib/utils';
 
 interface KnowledgeHeaderProps {
-  section:
-    'terms' | 'health' | 'sex-relationships' | 'personalities' | 'history' | 'rights' | 'days';
+  section?: KnowledgeSectionId | 'terms';
   children?: ReactNode;
   title?: string;
   lede?: string;
@@ -23,69 +22,15 @@ export function KnowledgeHeader({
   children,
   title,
   lede,
-  compact = false,
+  compact = Boolean(section && section !== 'terms'),
   intro,
 }: KnowledgeHeaderProps) {
   const { t } = useTranslation();
-  const sections: readonly {
-    id: KnowledgeHeaderProps['section'];
-    to: string;
-    icon: TransitIconName;
-    label: string;
-    hint: string;
-  }[] = [
-    {
-      id: 'terms',
-      to: '/tags',
-      icon: 'library',
-      label: t('knowledge.terms', 'Terms'),
-      hint: t('knowledge.termsHint', 'The words we use, defined'),
-    },
-    {
-      id: 'sex-relationships',
-      to: '/tags/sex-relationships',
-      icon: 'consent',
-      label: t('knowledge.sexRelationships', 'Sex & relationships'),
-      hint: t('knowledge.sexRelationshipsHint', 'Well-being, intimacy and play'),
-    },
-    {
-      id: 'health',
-      to: '/tags/health',
-      icon: 'health',
-      label: t('knowledge.health', 'Health'),
-      hint: t('knowledge.healthHint', 'Guides, charts and care'),
-    },
-    {
-      id: 'personalities',
-      to: '/personalities',
-      icon: 'profile',
-      label: t('knowledge.personalities', 'Personalities'),
-      hint: t('knowledge.personalitiesHint', 'People who shaped queer life'),
-    },
-    {
-      id: 'history',
-      to: '/history',
-      icon: 'hours',
-      label: t('knowledge.history', 'History'),
-      hint: t('knowledge.historyHint', 'Milestones, year by year'),
-    },
-    {
-      id: 'days',
-      to: '/days',
-      icon: 'events',
-      label: t('knowledge.days', 'Awareness days'),
-      hint: t('knowledge.daysHint', 'Dates, meaning and ways to take part'),
-    },
-    // /rights folded into Knowledge (2026-11-01). The page keeps its own
-    // composite layout; this tab is how the glossary reaches it.
-    {
-      id: 'rights',
-      to: '/tags/rights-by-country',
-      icon: 'march',
-      label: t('knowledge.rights', 'Rights by country'),
-      hint: t('knowledge.rightsHint', 'What the law says, by country'),
-    },
-  ];
+  const sections = KNOWLEDGE_SECTIONS.map((item) => ({
+    ...item,
+    label: t(`knowledge.sections.${item.id}.label`, item.label),
+    hint: t(`knowledge.sections.${item.id}.description`, item.description),
+  }));
 
   const navigation = (
     <nav
@@ -95,7 +40,7 @@ export function KnowledgeHeader({
       <ul
         className={cn(
           'm-0 list-none gap-2 p-0',
-          compact ? 'flex overflow-x-auto' : 'grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-7',
+          compact ? 'flex overflow-x-auto' : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3',
         )}
       >
         {sections.map((item) => {
@@ -140,7 +85,7 @@ export function KnowledgeHeader({
                     id={hintId}
                     aria-hidden="true"
                     className={cn(
-                      compact ? 'sr-only' : 'mt-0.5 hidden text-13 leading-snug sm:line-clamp-1',
+                      compact ? 'sr-only' : 'mt-2 block text-13 leading-snug',
                       active ? 'text-background/75' : 'text-muted-foreground',
                     )}
                   >
@@ -157,6 +102,14 @@ export function KnowledgeHeader({
 
   return (
     <PageContainer as="header" className={cn('pb-0 md:pb-0', compact && 'pt-4 md:pt-6')}>
+      {compact && (
+        <LocalizedLink
+          to="/tags"
+          className="mb-4 inline-flex min-h-11 items-center text-13 font-bold underline underline-offset-4"
+        >
+          {t('knowledge.title', 'Knowledge')}
+        </LocalizedLink>
+      )}
       {compact && navigation}
       {intro ?? (
         <PageIntro
@@ -165,7 +118,7 @@ export function KnowledgeHeader({
             lede ??
             t(
               'knowledge.lede',
-              'The words we use, the people who shaped queer life, and the history behind both.',
+              'Queer identities, relationships, health, culture, people, history and rights.',
             )
           }
         />

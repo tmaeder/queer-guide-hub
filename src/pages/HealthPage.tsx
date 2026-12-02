@@ -1,3 +1,4 @@
+import { KnowledgeTopics } from '@/components/knowledge/KnowledgeTopics';
 import { useTranslation } from 'react-i18next';
 import { KnowledgeHeader } from '@/components/knowledge/KnowledgeHeader';
 import { PageContainer } from '@/components/layout/PageContainer';
@@ -381,6 +382,7 @@ export default function HealthPage() {
             ))}
           </ul>
         </section>
+        <KnowledgeTopics section="health" />
       </PageContainer>
     </>
   );

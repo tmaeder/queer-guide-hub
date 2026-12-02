@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-12T17:08:18.489096+00:00",
+  "generatedAt": "2026-12-02T16:01:47.210015+00:00",
   "title": "Design System: Knowledge",
   "scope": {
     "mode": "Read",
@@ -10,23 +10,30 @@
       "../../../docs/design-system/README.md"
     ],
     "sources": [
+      "src/config/knowledgeSections.ts",
       "src/components/knowledge/KnowledgeHeader.tsx",
-      "src/pages/TagsIndex.tsx",
+      "src/components/knowledge/KnowledgeTopics.tsx",
+      "src/components/knowledge/KnowledgeCategoryRail.tsx",
+      "src/pages/KnowledgeIndex.tsx",
+      "src/pages/KnowledgeSection.tsx",
       "src/pages/Personalities.tsx",
-      "src/config/navigation.ts",
+      "src/pages/TagsIndex.tsx",
       "src/components/layout/PageContainer.tsx",
       "src/index.css"
     ],
-    "boundary": "Local shared header and route-section extension; existing tokens, routes, tools, and global documentation remain authoritative.",
+    "boundary": "Knowledge reader-section extension; incumbent visual identity, stored taxonomy, existing article/category URLs, public eligibility, and age gates remain authoritative.",
     "routes": {
-      "terms": "/tags",
+      "landing": "/tags",
+      "identity": "/knowledge/identity",
+      "sex-relationships": "/tags/sex-relationships",
+      "health": "/tags/health",
+      "culture": "/knowledge/culture-community",
       "personalities": "/personalities",
-      "intentId": "glossary",
-      "activePrefixes": [
-        "/tags",
-        "/personalities",
-        "/personality"
-      ]
+      "history": "/history",
+      "days": "/days",
+      "rights": "/knowledge/rights-society",
+      "safety": "/knowledge/safety-support",
+      "countryRights": "/tags/rights-by-country"
     }
   },
   "extensions": {},
@@ -34,30 +41,40 @@
     {
       "name": "Knowledge section navigation",
       "kind": "nav",
-      "description": "Localized route links with a 44px minimum height, ink/paper active state, aria-current, and visible keyboard focus. This static English preview represents the Terms route; production uses LocalizedLink and translation keys.",
-      "html": "<nav class=\"ds-knowledge-nav\" aria-label=\"Knowledge sections\"><a class=\"ds-knowledge-link\" href=\"/tags\" aria-current=\"page\">Terms</a><a class=\"ds-knowledge-link\" href=\"/personalities\">Personalities</a></nav>",
-      "css": ".ds-knowledge-nav { display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:1.5rem; padding-bottom:1rem; border-bottom:1px solid hsl(var(--border-hairline)); } .ds-knowledge-link { display:inline-flex; min-height:44px; align-items:center; padding:0.5rem 1rem; font-family:var(--font-sans); font-size:var(--text-13); line-height:var(--text-13--line-height); font-weight:700; text-decoration:none; color:hsl(var(--muted-foreground)); transition-property:color,background-color,border-color,text-decoration-color,fill,stroke; transition-duration:150ms; transition-timing-function:cubic-bezier(0.4,0,0.2,1); } .ds-knowledge-link:not([aria-current]):hover { background:hsl(var(--muted)); color:hsl(var(--foreground)); } .ds-knowledge-link[aria-current=\"page\"] { background:hsl(var(--foreground)); color:hsl(var(--background)); } .ds-knowledge-link:focus-visible { outline:2px solid hsl(var(--foreground)); outline-offset:2px; }"
+      "description": "Compact section navigation: one horizontally scrolling row, visible localized labels and 16px Transit icons, 44px minimum targets, ink/paper active state, aria-current, and visible keyboard focus. Static preview omits icons; production uses TransitIcon and LocalizedLink.",
+      "html": "<nav class=\"ds-knowledge-nav\" aria-label=\"Knowledge sections\"><a class=\"ds-knowledge-link\" href=\"/knowledge/identity\" aria-current=\"page\">Identity</a><a class=\"ds-knowledge-link\" href=\"/tags/sex-relationships\">Sex &amp; relationships</a><a class=\"ds-knowledge-link\" href=\"/tags/health\">Health</a><a class=\"ds-knowledge-link\" href=\"/knowledge/culture-community\">Culture &amp; community</a><a class=\"ds-knowledge-link\" href=\"/personalities\">Personalities</a><a class=\"ds-knowledge-link\" href=\"/history\">History</a><a class=\"ds-knowledge-link\" href=\"/days\">Awareness days</a><a class=\"ds-knowledge-link\" href=\"/knowledge/rights-society\">Rights &amp; society</a><a class=\"ds-knowledge-link\" href=\"/knowledge/safety-support\">Safety &amp; support</a></nav>",
+      "css": ".ds-knowledge-nav { display:flex; overflow-x:auto; gap:0.5rem; margin-top:1.5rem; padding-bottom:1rem; border-bottom:1px solid hsl(var(--border-hairline)); } .ds-knowledge-link { display:inline-flex; min-height:44px; align-items:center; flex-shrink:0; white-space:nowrap; border-radius:var(--radius-element); padding:0.5rem 1rem; font-family:var(--font-sans); font-size:var(--text-13); line-height:var(--text-13--line-height); font-weight:700; text-decoration:none; color:hsl(var(--muted-foreground)); transition-property:color,background-color,border-color,text-decoration-color,fill,stroke; transition-duration:150ms; transition-timing-function:cubic-bezier(0.4,0,0.2,1); } .ds-knowledge-link:not([aria-current]):hover { background:hsl(var(--muted)); color:hsl(var(--foreground)); } .ds-knowledge-link[aria-current=\"page\"] { background:hsl(var(--foreground)); color:hsl(var(--background)); } .ds-knowledge-link:focus-visible { outline:2px solid hsl(var(--foreground)); outline-offset:2px; }"
+    },
+    {
+      "name": "Knowledge landing section cards",
+      "kind": "card",
+      "description": "Nine labelled section cards follow the landing search in a one/two/three-column grid at base/sm/lg. Cards use shared card surfaces, soft shadow, container radius, circular Transit icon marks, and visible short descriptions; section pages use the compact nav instead."
     }
   ],
   "narrative": {
     "northStar": "SUBWAY MAP",
-    "overview": "Knowledge joins the terms index and personalities directory through one shared header. It inherits the incumbent editorial paper/ink identity; comprehension and explicit wayfinding guide this Read surface.",
+    "overview": "Knowledge provides nine semantic reader sections over the incumbent taxonomy. The landing offers search and descriptive cards; focused sections retain compact peer navigation and existing destination tools within the editorial paper/ink identity.",
     "keyCharacteristics": [
-      "One Knowledge heading with two visible, URL-backed sections.",
-      "Localized labels, ordinary navigation history, and stable chrome during loading and failure.",
-      "Existing discovery and contribution tools remain within their owning section."
+      "Nine canonical destinations with localized labels and shared Transit icons.",
+      "Descriptive landing cards; horizontally scrolling compact peer navigation on section pages.",
+      "Primary-category topic ownership, preserved article/category URLs, and existing public eligibility and age gates."
     ],
-    "rules": [],
+    "rules": [
+      "KNOWLEDGE_SECTIONS projects stored category slugs into reader sections without changing stored taxonomy.",
+      "Eligible topics belong to their primary category section, falling back to their first category. Utilities, restoration-review entries, and person/place entities do not become topic-list articles.",
+      "Default topic query state uses q/topic. Embedded personality topics use topic_q/topic_group independently of directory filters; parameter updates preserve unrelated state."
+    ],
     "dos": [
-      "Do preserve localized, URL-backed section navigation and visible labels.",
-      "Do retain PageContainer alignment and the existing semantic tokens.",
-      "Do keep the shared heading and section links available during loading and failure.",
-      "Do retain each section's tools, filters, contribution controls, and individual URLs."
+      "Do retain PageContainer alignment, semantic tokens, 44px targets, visible focus, and aria-current.",
+      "Do retain canonical section destinations, /tags/:slug articles, /tags/c/:slug categories, aliases, entity redirects, locale routing, and age gates.",
+      "Do present related guides before grouped topic rows and keep loading, retry, result-count, and empty states explicit.",
+      "Do preserve established /tags browse parameters and each destination’s own tools and filters."
     ],
     "donts": [
-      "Don't add a second page h1 below Knowledge.",
-      "Don't merge term and personality results into one undifferentiated directory.",
-      "Don't introduce a new route, visual identity, palette, radius, or shadow for this extension."
+      "Don’t introduce a competing visual identity or generated imagery.",
+      "Don’t rename or reparent stored taxonomy for reader navigation.",
+      "Don’t duplicate article routes or promote utility facets into public articles.",
+      "Don’t couple embedded topic search to directory search or profession filters."
     ]
   }
 }

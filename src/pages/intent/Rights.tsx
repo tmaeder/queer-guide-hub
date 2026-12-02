@@ -1,3 +1,4 @@
+import { KnowledgeHeader } from '@/components/knowledge/KnowledgeHeader';
 import { KnowledgeReadingLinks } from '@/components/knowledge/KnowledgeReadingLinks';
 import { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Globe, Map as MapIcon, Newspaper, Scale } from '@/components/icons';
@@ -326,47 +327,51 @@ export default function RightsIntent() {
   ];
 
   return (
-    <IntentPageLayout
-      breadcrumbParents={[
-        { label: t('header.intents.knowledge.label', 'Knowledge'), href: '/tags' },
-      ]}
-      breadcrumbLabel={t('header.nav.rightsByCountry', 'Rights by country')}
-      breadcrumbHref="/tags/rights-by-country"
-      compactHero
-      title="LGBTQ+ rights and safety, country by country"
-      lede="Legal status for every country and territory we cover — criminalisation, partnership recognition, and how they compare. We can tell you what the law says; we cannot tell you what it means for your particular situation."
-      scopeBar={
-        countries && countries.length > 0 ? (
-          <RightsScopeBar
-            countries={countries}
-            here={here}
-            stats={{
-              criminalising: criminalizing.length,
-              deathConfirmed: deathConfirmed.length,
-              marriage: marriageCount,
-            }}
-            onShowCriminalising={showInTable}
+    <>
+      <KnowledgeHeader section="rights" intro={<></>} />
+      <IntentPageLayout
+        breadcrumbParents={[
+          { label: t('header.intents.knowledge.label', 'Knowledge'), href: '/tags' },
+        ]}
+        breadcrumbLabel={t('header.nav.rightsByCountry', 'Rights by country')}
+        breadcrumbHref="/tags/rights-by-country"
+        compactHero
+        title="LGBTQ+ rights and safety, country by country"
+        lede="Legal status for every country and territory we cover — criminalisation, partnership recognition, and how they compare. We can tell you what the law says; we cannot tell you what it means for your particular situation."
+        scopeBar={
+          countries && countries.length > 0 ? (
+            <RightsScopeBar
+              countries={countries}
+              here={here}
+              stats={{
+                criminalising: criminalizing.length,
+                deathConfirmed: deathConfirmed.length,
+                marriage: marriageCount,
+              }}
+              onShowCriminalising={showInTable}
+            />
+          ) : null
+        }
+        topNav={
+          <KnowledgeReadingLinks
+            links={[
+              {
+                href: '/tags/rights-by-country/trans',
+                label: t('rights.trans.title', 'Trans rights and safety'),
+              },
+              {
+                href: '/tags/rights-by-country/sources',
+                label: t('knowledge.rightsSources', 'Sources and methodology'),
+              },
+            ]}
           />
-        ) : null
-      }
-      topNav={
-        <KnowledgeReadingLinks
-          links={[
-            {
-              href: '/tags/rights-by-country/trans',
-              label: t('rights.trans.title', 'Trans rights and safety'),
-            },
-            {
-              href: '/tags/rights-by-country/sources',
-              label: t('knowledge.rightsSources', 'Sources and methodology'),
-            },
-          ]}
-        />
-      }
-      sections={sections}
-      loading={isLoading}
-      error={(error as Error) ?? null}
-      disableProgress
-    />
+        }
+        sections={sections}
+
+        loading={isLoading}
+        error={(error as Error) ?? null}
+        disableProgress
+      />
+    </>
   );
 }

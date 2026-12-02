@@ -12,7 +12,7 @@ export type TagsSection = 'glossary' | 'interactions' | 'sti-guide';
 export function TagsSectionNav({ active }: { active: TagsSection }) {
   const { t } = useTranslation();
   const items: { id: TagsSection; to: string; label: string }[] = [
-    { id: 'glossary', to: '/tags', label: t('tags.sections.glossary', 'Glossary') },
+    { id: 'glossary', to: '/tags', label: t('knowledge.title', 'Knowledge') },
     {
       id: 'interactions',
       to: '/tags/interactions',
@@ -21,7 +21,7 @@ export function TagsSectionNav({ active }: { active: TagsSection }) {
     { id: 'sti-guide', to: '/tags/sti-guide', label: t('tags.sections.stiGuide', 'STI guide') },
   ];
   return (
-    <nav aria-label={t('tags.sections.label', 'Glossary sections')}>
+    <nav aria-label={t('knowledge.relatedGuides', 'Guides & services')}>
       <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
         {items.map((item) => {
           const current = item.id === active;

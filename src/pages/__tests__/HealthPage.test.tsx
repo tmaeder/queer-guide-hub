@@ -1,3 +1,4 @@
+vi.mock('@/components/knowledge/KnowledgeTopics', () => ({ KnowledgeTopics: () => null }));
 import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';

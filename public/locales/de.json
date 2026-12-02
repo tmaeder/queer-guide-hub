@@ -5,7 +5,7 @@
     "terms": "Begriffe",
     "personalities": "Persönlichkeiten",
     "history": "Geschichte",
-    "lede": "Die Begriffe, die wir verwenden, die Menschen, die queeres Leben geprägt haben, und die Geschichte dahinter.",
+    "lede": "Orientierung, Geschlecht, intergeschlechtliche Erfahrungen und passende Begriffe. Wissensbereiche entdecken.",
     "navigation": "Wissensbereiche",
     "termsHint": "Unsere Begriffe, erklärt",
     "personalitiesHint": "Menschen, die queeres Leben prägten",
@@ -132,7 +132,77 @@
     "health": "Gesundheit",
     "healthHint": "Leitfäden, Diagramme und Versorgung",
     "sexRelationships": "Sex & Beziehungen",
-    "sexRelationshipsHint": "Wohlbefinden, Intimität und Spiel"
+    "sexRelationshipsHint": "Wohlbefinden, Intimität und Spiel",
+    "sections": {
+      "identity": {
+        "label": "Identität",
+        "description": "Orientierung, Geschlecht, intergeschlechtliche Erfahrungen und passende Begriffe."
+      },
+      "sex-relationships": {
+        "label": "Sex & Beziehungen",
+        "description": "Intimität, Dating, Familie, Beziehungsvereinbarungen und einvernehmliches Spiel."
+      },
+      "health": {
+        "label": "Gesundheit",
+        "description": "Sexuelle und psychische Gesundheit, geschlechtsaffirmierende Versorgung, Substanzen und Genesung."
+      },
+      "culture": {
+        "label": "Kultur & Community",
+        "description": "Sprache, Drag, Kunst, Flaggen, Szenen, Glaube und queeres Denken."
+      },
+      "personalities": {
+        "label": "Persönlichkeiten",
+        "description": "Menschen aus Aktivismus, Kunst, Wissenschaft und anderen Bereichen, die queeres Leben prägten."
+      },
+      "history": {
+        "label": "Geschichte",
+        "description": "Bewegungen, Wendepunkte und Geschichten queeren Lebens weltweit."
+      },
+      "days": {
+        "label": "Gedenk- & Aktionstage",
+        "description": "Sichtbarkeit, Erinnerung und Gesundheitsbewusstsein im Jahresverlauf."
+      },
+      "rights": {
+        "label": "Rechte & Gesellschaft",
+        "description": "Rechte nach Land, Rechtsbegriffe, Aktivismus, Arbeit und Bildung."
+      },
+      "safety": {
+        "label": "Sicherheit & Unterstützung",
+        "description": "Konsens, Grenzen, Gewaltprävention, digitale Sicherheit und Unterstützung."
+      }
+    },
+    "topics": {
+      "loading": "Themen werden geladen…",
+      "error": "Themen konnten nicht geladen werden. Bitte erneut versuchen.",
+      "title": "Themen entdecken",
+      "search": "Diesen Bereich durchsuchen",
+      "category": "Themengruppe",
+      "all": "Alle Themengruppen",
+      "adult": "Ich bin mindestens 18. Erwachsenenthemen anzeigen",
+      "count": "Themen: {{count}}",
+      "noMatches": "Keine passenden Themen. Andere Suche oder Themengruppe versuchen.",
+      "empty": "Noch keine veröffentlichten Themen verfügbar. Nutze die Leitfäden und Hilfsangebote oben."
+    },
+    "searchAll": "Wissen durchsuchen",
+    "browseSections": "Wissensbereiche entdecken",
+    "openSection": "Bereich öffnen",
+    "relatedGuides": "Leitfäden & Angebote",
+    "metaTitle": "LGBTQ+ Wissen & Leitfäden",
+    "overview": "Orientierung, Geschlecht, intergeschlechtliche Erfahrungen und passende Begriffe. Wissensbereiche entdecken.",
+    "links": {
+      "health": "Gesundheit",
+      "organizations": "Organisationen",
+      "personalities": "Persönlichkeiten",
+      "history": "Geschichte",
+      "events": "Veranstaltungen",
+      "countries": "Rechte nach Land",
+      "trans": "Trans-Rechte und Sicherheit",
+      "sources": "Quellen und Methodik",
+      "help": "Hilfe & Krisenunterstützung",
+      "support": "Unterstützungsorganisationen",
+      "sti": "STI-Leitfaden",
+      "consent": "Diagramm zu Einvernehmen"
+    }
   },
   "eventTypes": {
     "party": "Party",
@@ -2503,7 +2573,7 @@
       "trips": "Reisen",
       "organizations": "Organisationen",
       "wishlists": "Wunschlisten",
-      "tags": "Glossar",
+      "tags": "Wissen",
       "tagsAll": "Alle Begriffe",
       "tagsInteractions": "Substanzsicherheit",
       "tagsStiGuide": "STI-Leitfaden",
@@ -2515,7 +2585,18 @@
       "meetups": "Treffen",
       "days": "Gedenk- und Aktionstage",
       "health": "Gesundheit",
-      "sexRelationships": "Sex & Beziehungen"
+      "sexRelationships": "Sex & Beziehungen",
+      "knowledgeSections": {
+        "identity": "Identität",
+        "sex-relationships": "Sex & Beziehungen",
+        "health": "Gesundheit",
+        "culture": "Kultur & Community",
+        "personalities": "Persönlichkeiten",
+        "history": "Geschichte",
+        "days": "Gedenk- & Aktionstage",
+        "rights": "Rechte & Gesellschaft",
+        "safety": "Sicherheit & Unterstützung"
+      }
     },
     "intents": {
       "knowledge": {

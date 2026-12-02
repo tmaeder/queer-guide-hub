@@ -18,6 +18,10 @@ function renderAt(path: string) {
   return render(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
+        <Route
+          path="/:locale?/knowledge/identity"
+          element={<KnowledgeHeader section="identity" />}
+        />
         <Route path="/:locale?/tags" element={<KnowledgeHeader section="terms" />} />
         <Route path="/:locale?/tags/health" element={<KnowledgeHeader section="health" />} />
         <Route
@@ -53,24 +57,22 @@ describe('Knowledge section navigation', () => {
     fireEvent.click(screen.getByRole('link', { name: 'Health' }));
     expect(screen.getByLabelText('Current URL')).toHaveTextContent('/de/tags/health');
     expect(screen.getByRole('link', { name: 'Health' })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('link', { name: 'Terms' })).not.toHaveAttribute('aria-current');
+    expect(screen.getByRole('link', { name: 'Identity' })).not.toHaveAttribute('aria-current');
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
     expect(screen.getByLabelText('Current URL')).toHaveTextContent('/de/tags?q=care&view=list');
   });
   it('switches sections and restores the filtered URL through browser history', () => {
     renderAt('/tags?q=drag&view=list');
     const nav = screen.getByRole('navigation', { name: 'Knowledge sections' });
-    expect(within(nav).getByRole('link', { name: 'Terms' })).toHaveAttribute(
-      'aria-current',
-      'page',
-    );
+    expect(within(nav).getAllByRole('link')).toHaveLength(9);
+    expect(within(nav).queryByRole('link', { name: 'Terms' })).not.toBeInTheDocument();
     fireEvent.click(within(nav).getByRole('link', { name: 'Personalities' }));
     expect(screen.getByLabelText('Current URL')).toHaveTextContent('/personalities');
     expect(screen.getByRole('link', { name: 'Personalities' })).toHaveAttribute(
       'aria-current',
       'page',
     );
-    expect(screen.getByRole('link', { name: 'Terms' })).not.toHaveAttribute('aria-current');
+    expect(screen.getByRole('link', { name: 'Identity' })).not.toHaveAttribute('aria-current');
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
     expect(screen.getByLabelText('Current URL')).toHaveTextContent('/tags?q=drag&view=list');
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Knowledge');
@@ -81,7 +83,7 @@ describe('Knowledge section navigation', () => {
     fireEvent.click(screen.getByRole('link', { name: 'History' }));
     expect(screen.getByLabelText('Current URL')).toHaveTextContent('/history');
     expect(screen.getByRole('link', { name: 'History' })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('link', { name: 'Terms' })).not.toHaveAttribute('aria-current');
+    expect(screen.getByRole('link', { name: 'Identity' })).not.toHaveAttribute('aria-current');
   });
 
   it('connects the days calendar to Knowledge and marks it active', () => {
@@ -98,9 +100,12 @@ describe('Knowledge section navigation', () => {
 
   it('keeps the locale when moving between the directories', () => {
     renderAt('/de/personalities?era=stonewall');
-    expect(screen.getByRole('link', { name: 'Terms' })).toHaveAttribute('href', '/de/tags');
-    fireEvent.click(screen.getByRole('link', { name: 'Terms' }));
-    expect(screen.getByLabelText('Current URL')).toHaveTextContent('/de/tags');
+    expect(screen.getByRole('link', { name: 'Identity' })).toHaveAttribute(
+      'href',
+      '/de/knowledge/identity',
+    );
+    fireEvent.click(screen.getByRole('link', { name: 'Identity' }));
+    expect(screen.getByLabelText('Current URL')).toHaveTextContent('/de/knowledge/identity');
     expect(screen.getByRole('link', { name: 'Personalities' })).toHaveAttribute(
       'href',
       '/de/personalities',

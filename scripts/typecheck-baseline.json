@@ -1,6 +1,6 @@
 {
   "project": "tsconfig.app.json",
-  "total": 578,
+  "total": 574,
   "files": {
     "src/assets/intimate/pictograms.tsx": {
       "TS2503": 2
@@ -89,10 +89,6 @@
       "TS2345": 1,
       "TS2365": 3,
       "TS2769": 1
-    },
-    "src/components/admin/triage/EntityPreviewCard.tsx": {
-      "TS2339": 1,
-      "TS2352": 1
     },
     "src/components/admin/users/UserDetailSheet.tsx": {
       "TS2769": 1
@@ -432,7 +428,6 @@
       "TS2554": 1
     },
     "src/hooks/useCMSMedia.tsx": {
-      "TS2339": 2,
       "TS2345": 2,
       "TS2353": 4
     },

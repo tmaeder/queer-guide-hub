@@ -1,3 +1,4 @@
+import { KNOWLEDGE_SECTIONS } from './knowledgeSections';
 import {
   MapPin,
   Calendar,
@@ -314,30 +315,12 @@ export const INTENT_NAV: IntentDestination[] = [
     subtitleFallback: 'Queer language and the people who shaped us',
     // Rights by country folded in here from its own intent (2026-11-01); it
     // lives under /tags so the /tags prefix already lights this entry.
-    activePrefixes: ['/tags', '/personalities', '/personality', '/history', '/days'],
-    children: [
-      { to: '/tags', labelKey: 'header.nav.tagsAll', fallback: 'All terms' },
-      { to: '/tags/health', labelKey: 'header.nav.health', fallback: 'Health' },
-      {
-        to: '/tags/sex-relationships',
-        labelKey: 'header.nav.sexRelationships',
-        fallback: 'Sex & relationships',
-      },
-      {
-        to: '/tags/rights-by-country',
-        labelKey: 'header.nav.rightsByCountry',
-        fallback: 'Rights by country',
-      },
-      { to: '/personalities', labelKey: 'header.nav.personalities', fallback: 'Personalities' },
-      { to: '/history', labelKey: 'header.nav.history', fallback: 'History' },
-      { to: '/days', labelKey: 'header.nav.days', fallback: 'Awareness days' },
-      {
-        to: '/tags/interactions',
-        labelKey: 'header.nav.tagsInteractions',
-        fallback: 'Substance safety',
-      },
-      { to: '/tags/sti-guide', labelKey: 'header.nav.tagsStiGuide', fallback: 'STI guide' },
-    ],
+    activePrefixes: ['/tags', '/knowledge', '/personalities', '/personality', '/history', '/days'],
+    children: KNOWLEDGE_SECTIONS.map((section) => ({
+      to: section.to,
+      labelKey: `header.nav.knowledgeSections.${section.id}`,
+      fallback: section.label,
+    })),
   },
   {
     // News replaced Support in the primary row (2026-11-01, user decision).

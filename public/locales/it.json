@@ -5,7 +5,7 @@
     "terms": "Termini",
     "personalities": "Personalità",
     "history": "Storia",
-    "lede": "Le parole che usiamo, le persone che hanno plasmato la vita queer e la storia dietro a entrambe.",
+    "lede": "Orientamento, genere, esperienze intersex e parole per definirsi. Esplora le sezioni.",
     "navigation": "Sezioni della conoscenza",
     "termsHint": "Le nostre parole, spiegate",
     "personalitiesHint": "Persone che hanno segnato la vita queer",
@@ -132,7 +132,77 @@
     "health": "Salute",
     "healthHint": "Guide, diagrammi e cure",
     "sexRelationships": "Sesso e relazioni",
-    "sexRelationshipsHint": "Benessere, intimità e gioco"
+    "sexRelationshipsHint": "Benessere, intimità e gioco",
+    "sections": {
+      "identity": {
+        "label": "Identità",
+        "description": "Orientamento, genere, esperienze intersex e parole per definirsi."
+      },
+      "sex-relationships": {
+        "label": "Sesso e relazioni",
+        "description": "Intimità, incontri, famiglia, accordi di relazione e pratiche consensuali."
+      },
+      "health": {
+        "label": "Salute",
+        "description": "Salute sessuale e mentale, cure di affermazione di genere, sostanze e recupero."
+      },
+      "culture": {
+        "label": "Cultura e comunità",
+        "description": "Linguaggio, drag, arti, bandiere, scene, fede e pensiero queer."
+      },
+      "personalities": {
+        "label": "Personalità",
+        "description": "Attivisti, artisti, scienziati e altre persone che hanno plasmato la vita queer."
+      },
+      "history": {
+        "label": "Storia",
+        "description": "Movimenti, svolte e storie della vita LGBTQ+ nel mondo."
+      },
+      "days": {
+        "label": "Giornate di sensibilizzazione",
+        "description": "Visibilità, memoria e sensibilizzazione alla salute durante l’anno."
+      },
+      "rights": {
+        "label": "Diritti e società",
+        "description": "Diritti per paese, concetti giuridici, attivismo, lavoro e istruzione."
+      },
+      "safety": {
+        "label": "Sicurezza e sostegno",
+        "description": "Consenso, limiti, prevenzione della violenza, sicurezza digitale e sostegno."
+      }
+    },
+    "topics": {
+      "loading": "Caricamento degli argomenti…",
+      "error": "Impossibile caricare gli argomenti. Riprova.",
+      "title": "Esplora gli argomenti",
+      "search": "Cerca in questa sezione",
+      "category": "Gruppo di argomenti",
+      "all": "Tutti i gruppi",
+      "adult": "Ho almeno 18 anni. mostra gli argomenti per adulti",
+      "count": "Argomenti: {{count}}",
+      "noMatches": "Nessun argomento corrispondente. Prova un’altra ricerca o un altro gruppo.",
+      "empty": "Nessun argomento pubblicato disponibile qui per ora. Consulta le guide e i collegamenti di sostegno sopra."
+    },
+    "searchAll": "Cerca nelle risorse",
+    "browseSections": "Esplora le sezioni",
+    "openSection": "Apri sezione",
+    "relatedGuides": "Guide e servizi",
+    "metaTitle": "Risorse e guide LGBTQ+",
+    "overview": "Orientamento, genere, esperienze intersex e parole per definirsi. Esplora le sezioni.",
+    "links": {
+      "health": "Salute",
+      "organizations": "Organizzazioni",
+      "personalities": "Personalità",
+      "history": "Storia",
+      "events": "Eventi",
+      "countries": "Diritti per paese",
+      "trans": "Diritti e sicurezza trans",
+      "sources": "Fonti e metodologia",
+      "help": "Aiuto e sostegno in caso di crisi",
+      "support": "Organizzazioni di sostegno",
+      "sti": "Guida alle IST",
+      "consent": "Diagramma del consenso"
+    }
   },
   "eventTypes": {
     "party": "Festa",
@@ -2503,7 +2573,7 @@
       "trips": "Viaggi",
       "organizations": "Organizzazioni",
       "wishlists": "Liste dei desideri",
-      "tags": "Glossario",
+      "tags": "Conoscenza",
       "tagsAll": "Tutti i termini",
       "tagsInteractions": "Sicurezza delle sostanze",
       "tagsStiGuide": "Guida alle IST",
@@ -2515,7 +2585,18 @@
       "meetups": "Incontri",
       "days": "Giornate di sensibilizzazione",
       "health": "Salute",
-      "sexRelationships": "Sesso e relazioni"
+      "sexRelationships": "Sesso e relazioni",
+      "knowledgeSections": {
+        "identity": "Identità",
+        "sex-relationships": "Sesso e relazioni",
+        "health": "Salute",
+        "culture": "Cultura e comunità",
+        "personalities": "Personalità",
+        "history": "Storia",
+        "days": "Giornate di sensibilizzazione",
+        "rights": "Diritti e società",
+        "safety": "Sicurezza e sostegno"
+      }
     },
     "intents": {
       "knowledge": {

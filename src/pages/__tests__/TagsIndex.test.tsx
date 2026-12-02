@@ -32,6 +32,7 @@ const cat = (id: string, name: string, parent: string) => [
 ];
 
 const tag = (over: Record<string, unknown> = {}) => ({
+  publication_role: 'article',
   id: 'a',
   name: 'Bear',
   slug: 'bear',
@@ -162,7 +163,7 @@ describe('TagsIndex', () => {
     expect(screen.getByRole('link', { name: /Drag/ })).toBeInTheDocument();
   });
 
-  it('defaults to dictionary terms and keeps utility-labelled concepts readable', () => {
+  it('shows published articles and excludes utility concepts', () => {
     corpus = [
       ...PLAIN,
       tag({
@@ -177,7 +178,7 @@ describe('TagsIndex', () => {
     ];
     const { container } = renderAt('/tags');
     expect(screen.getByRole('button', { name: 'Terms' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('link', { name: /Gay/ })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Gay/ })).not.toBeInTheDocument();
     expect(container.querySelector('a[href="/tags/size-m"]')).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Zurich/ })).not.toBeInTheDocument();
   });
@@ -257,8 +258,9 @@ describe('TagsIndex', () => {
         categories: cat('c2', 'Expression & Style', 'Identity'),
       }),
     ];
-    renderAt('/tags');
-    const rail = () => within(screen.getAllByRole('navigation', { name: 'Topic lines' })[0]);
+    renderAt('/tags/c/identity');
+    const rail = () =>
+      within(screen.getAllByRole('navigation', { name: 'Browse Knowledge sections' })[0]);
     expect(rail().getByRole('link', { name: /Identity\s*0/ })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Labels' }));
     expect(rail().getByRole('link', { name: /Identity\s*1/ })).toBeInTheDocument();
@@ -291,15 +293,14 @@ describe('TagsIndex', () => {
     expect(screen.queryByText(/the corpus/i)).not.toBeInTheDocument();
   });
 
-  it('opens the active category stops after navigating from the glossary', () => {
-    renderAt('/tags');
-    const desktopRail = () => within(screen.getAllByRole('navigation', { name: 'Topic lines' })[0]);
-    fireEvent.click(desktopRail().getByRole('link', { name: /^Identity/ }));
-    expect(desktopRail().getByRole('button', { name: /Hide stops on/ })).toHaveAttribute(
-      'aria-expanded',
-      'true',
-    );
-    expect(desktopRail().getByRole('link', { name: /^Expression/ })).toBeInTheDocument();
+  it('opens the active topic group after navigating within a Knowledge section', () => {
+    renderAt('/tags/c/identity');
+    const rail = screen.getAllByRole('navigation', { name: 'Browse Knowledge sections' })[0];
+    expect(rail.querySelector('details')).toHaveAttribute('open');
+    expect(within(rail).getByRole('link', { name: /^Expression/ })).toBeInTheDocument();
+    expect(
+      within(rail.querySelector('details')!).getByRole('link', { name: 'Open section' }),
+    ).toHaveAttribute('href', '/knowledge/identity');
   });
 
   it('puts ONLY the count in the live region, never the grid itself', () => {

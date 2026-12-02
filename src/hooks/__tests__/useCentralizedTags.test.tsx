@@ -181,6 +181,35 @@ beforeEach(() => {
 });
 
 describe('useCentralizedTags — primary fetch + grouping', () => {
+  it.each(['error', 'empty'])(
+    'preserves category scopes when the aggregate tree is %s',
+    async (mode) => {
+      seedFetchAllResults();
+      state.results[0] =
+        mode === 'error'
+          ? { data: null, error: { message: 'aggregate timeout' } }
+          : { data: [], error: null };
+      const { result } = renderHook(() => useCentralizedTags(), { wrapper });
+      await waitFor(() => expect(result.current.loading).toBe(false));
+      const community = result.current.categoriesTree.find(
+        (category) => category.id === 'community',
+      );
+      expect(community?.total_tag_count).toBe(2);
+      expect(community?.children[0]).toMatchObject({
+        id: 'culture',
+        slug: 'culture',
+        parent_id: 'community',
+        tag_count: 2,
+      });
+      expect(
+        result.current
+          .getTagsBySubcategory('culture')
+          .map((tag) => tag.id)
+          .sort(),
+      ).toEqual(['t2', 't3']);
+    },
+  );
+
   it('enriches tags with their categories and parent_name', async () => {
     seedFetchAllResults();
     const { result } = renderHook(() => useCentralizedTags(), { wrapper });
