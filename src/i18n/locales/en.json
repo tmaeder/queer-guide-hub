@@ -5,7 +5,7 @@
     "terms": "Terms",
     "personalities": "Personalities",
     "history": "History",
-    "lede": "The words we use, the people who shaped queer life, and the history behind both.",
+    "lede": "Queer identities, relationships, health, culture, people, history and rights. Choose a section or search for a topic.",
     "navigation": "Knowledge sections",
     "termsHint": "The words we use, defined",
     "personalitiesHint": "People who shaped queer life",
@@ -132,7 +132,77 @@
     "health": "Health",
     "healthHint": "Guides, charts and care",
     "sexRelationships": "Sex & relationships",
-    "sexRelationshipsHint": "Well-being, intimacy and play"
+    "sexRelationshipsHint": "Well-being, intimacy and play",
+    "sections": {
+      "identity": {
+        "label": "Identity",
+        "description": "Orientation, gender, intersex experiences and finding language that fits."
+      },
+      "sex-relationships": {
+        "label": "Sex & relationships",
+        "description": "Intimacy, dating, family, relationship agreements and consensual play."
+      },
+      "health": {
+        "label": "Health",
+        "description": "Sexual and mental health, gender-affirming care, substances and recovery."
+      },
+      "culture": {
+        "label": "Culture & community",
+        "description": "Language, drag, arts, flags, scenes, belief and queer thought."
+      },
+      "personalities": {
+        "label": "Personalities",
+        "description": "Activists, artists, performers, scientists and other people who shaped queer life."
+      },
+      "history": {
+        "label": "History",
+        "description": "Movements, turning points and the stories behind LGBTQ+ life worldwide."
+      },
+      "days": {
+        "label": "Awareness days",
+        "description": "Visibility, remembrance and health awareness throughout the year."
+      },
+      "rights": {
+        "label": "Rights & society",
+        "description": "Rights by country, legal concepts, activism, work and education."
+      },
+      "safety": {
+        "label": "Safety & support",
+        "description": "Consent, boundaries, violence prevention, digital safety and finding support."
+      }
+    },
+    "topics": {
+      "loading": "Loading topics…",
+      "error": "Topics could not load. Try again.",
+      "title": "Browse topics",
+      "search": "Search this section",
+      "category": "Topic group",
+      "all": "All topic groups",
+      "adult": "I am 18 or older. show adult topics",
+      "count": "Topics: {{count}}",
+      "noMatches": "No matching topics. Try another search or topic group.",
+      "empty": "No published topics available here yet. Use the guides and support links above."
+    },
+    "searchAll": "Search Knowledge",
+    "browseSections": "Browse Knowledge sections",
+    "openSection": "Open section",
+    "relatedGuides": "Guides & services",
+    "metaTitle": "LGBTQ+ Knowledge & Guides",
+    "overview": "Queer identities, relationships, health, culture, people, history and rights. Choose a section or search for a topic.",
+    "links": {
+      "health": "Health",
+      "organizations": "Organizations",
+      "personalities": "Personalities",
+      "history": "History",
+      "events": "Events",
+      "countries": "Rights by country",
+      "trans": "Trans rights and safety",
+      "sources": "Sources and methodology",
+      "help": "Help & crisis support",
+      "support": "Support organizations",
+      "sti": "STI guide",
+      "consent": "Consent diagram"
+    }
   },
   "breadcrumb": {
     "home": "Home",
@@ -2739,7 +2809,7 @@
       "members": "Members",
       "marketplace": "Marketplace",
       "resources": "Resources",
-      "tags": "Glossary",
+      "tags": "Knowledge",
       "news": "News",
       "travel": "Travel",
       "personalities": "Personalities",
@@ -2761,7 +2831,18 @@
       "meetups": "Meetups",
       "days": "Awareness days",
       "health": "Health",
-      "sexRelationships": "Sex & relationships"
+      "sexRelationships": "Sex & relationships",
+      "knowledgeSections": {
+        "identity": "Identity",
+        "sex-relationships": "Sex & relationships",
+        "health": "Health",
+        "culture": "Culture & community",
+        "personalities": "Personalities",
+        "history": "History",
+        "days": "Awareness days",
+        "rights": "Rights & society",
+        "safety": "Safety & support"
+      }
     },
     "intents": {
       "knowledge": {

@@ -483,7 +483,7 @@ describe('TagDetail — breadcrumbs', () => {
     const trail = publishedTrail ?? [];
     expect(trail.map((c) => c.href)).toEqual([
       '/tags',
-      '/tags/c/community-culture',
+      '/knowledge/culture-community',
       '/tags/c/slang-terminology',
       undefined,
     ]);

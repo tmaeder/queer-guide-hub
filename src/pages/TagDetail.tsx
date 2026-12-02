@@ -1,3 +1,4 @@
+import { knowledgeSectionForTag } from '@/config/knowledgeSections';
 import { KnowledgeReferences } from '@/components/knowledge/KnowledgeReferences';
 import { useReferenceTaxonomy } from '@/hooks/useReferenceTaxonomy';
 /**
@@ -558,17 +559,26 @@ export default function TagDetail() {
   // Published to the global bar rather than hand-rolled. The page used to
   // render its own <button> trail that called back into the index page's view
   // state, which is why the component took three `onSet*` props.
+  const knowledgeSection = tag ? knowledgeSectionForTag(tag) : undefined;
   const breadcrumbs = useMemo(() => {
     if (!tag) return null;
     return [
-      { label: t('tags.hero.eyebrow', 'Glossary'), href: '/tags' },
-      ...topicPath.map((seg) => ({
+      { label: t('knowledge.title', 'Knowledge'), href: '/tags' },
+      ...(knowledgeSection
+        ? [
+            {
+              label: t(`knowledge.sections.${knowledgeSection.id}.label`, knowledgeSection.label),
+              href: knowledgeSection.to,
+            },
+          ]
+        : []),
+      ...topicPath.slice(knowledgeSection ? -1 : 0).map((seg) => ({
         label: getCategoryShortName(seg.name),
         href: seg.slug ? `/tags/c/${seg.slug}` : undefined,
       })),
       { label: tag.name },
     ];
-  }, [tag, topicPath, t]);
+  }, [tag, topicPath, knowledgeSection, t]);
   useBreadcrumbs(breadcrumbs);
 
   // ── Meta ────────────────────────────────────────────────────────────────

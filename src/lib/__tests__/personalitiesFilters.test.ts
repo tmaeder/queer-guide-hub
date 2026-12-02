@@ -4,6 +4,23 @@ import { parseFilters, serializeFilters } from '../personalitiesFilters';
 const PROFS = ['Singer', 'Actor', 'Writer'];
 
 describe('parseFilters', () => {
+  it('retains independent topic-browser filters while replacing directory filters', () => {
+    const existingParams = new URLSearchParams(
+      'q=Alan&profession=Actor&topic_q=Leader&topic_group=figures-icons&page=3',
+    );
+    expect(parseFilters(existingParams).changed).toBe(false);
+    const filters = parseFilters(existingParams).filters;
+    const changed = serializeFilters(
+      { ...filters, search: 'Bayard', profession: undefined },
+      { existingParams },
+    );
+    expect(changed.get('q')).toBe('Bayard');
+    expect(changed.has('profession')).toBe(false);
+    expect(changed.has('page')).toBe(false);
+    expect(changed.get('topic_q')).toBe('Leader');
+    expect(changed.get('topic_group')).toBe('figures-icons');
+  });
+
   it('returns defaults for empty params', () => {
     const r = parseFilters(new URLSearchParams(''));
     expect(r.filters.sortBy).toBe('featured');

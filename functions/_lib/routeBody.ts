@@ -1,3 +1,4 @@
+import { KNOWLEDGE_SECTIONS } from '../../src/config/knowledgeSections';
 import { MARKETPLACE_DEPARTMENT_META, PUBLIC_CONTENT_LINKS } from '../../src/lib/seoMeta';
 /**
  * Public introductory content shared by HTML, Markdown and the read-only API.
@@ -559,22 +560,37 @@ export const STATIC_ROUTE_BODY: Record<string, RouteBody> = {
   // not decoration: they are the only crawlable path from here into the 2,604
   // tag pages, which nothing else on the page links to.
   '/tags': {
-    h1: 'LGBTQ+ glossary — identities, practices, history, community language',
+    h1: 'Knowledge',
     paragraphs: [
-      'A reference for the words queer people actually use: identities and orientations, relationship structures, kink and consent vocabulary, health and legal terms, subcultures, drag and ballroom language, and the historical terms behind them. Each entry is short, plainly written, and says where the term comes from.',
-      'Every term is linked to the venues, events, people and news on Queer Guide that use it, so a definition is also a way into the rest of the site. Terms are grouped into categories you can browse, and clinical entries carry their diagnostic codes where a recognised one exists.',
+      'Queer identities, relationships, health, culture, people, history and rights. Choose a section or search for a topic.',
     ],
-    links: [
-      { href: '/tags/c/legal-rights', label: 'Legal & rights terms' },
-      { href: '/tags/c/health', label: 'Health terms' },
-      { href: '/tags/c/relationship-structures', label: 'Relationship structures' },
-      { href: '/tags/c/kink-community', label: 'Kink & community' },
-      { href: '/tags/c/drag-performance', label: 'Drag & performance' },
-      { href: '/tags/c/subcultures', label: 'Subcultures' },
-      { href: '/tags/c/figures-icons', label: 'Figures & icons' },
-      { href: '/personalities', label: 'Notable LGBTQ+ figures' },
-    ],
+    links: KNOWLEDGE_SECTIONS.map((section) => ({ href: section.to, label: section.label })),
   },
+  ...Object.fromEntries(
+    KNOWLEDGE_SECTIONS.filter((section) => section.to.startsWith('/knowledge/')).map((section) => [
+      section.to,
+      {
+        h1: section.label,
+        paragraphs: [section.description],
+        links: [
+          { href: '/tags', label: 'Knowledge' },
+          ...section.categories.map((slug) => ({
+            href: `/tags/c/${slug}`,
+            label: slug.replaceAll('-', ' '),
+          })),
+          ...(section.id === 'rights'
+            ? [{ href: '/tags/rights-by-country', label: 'Rights by country' }]
+            : []),
+          ...(section.id === 'safety'
+            ? [
+                { href: '/help', label: 'Help & crisis support' },
+                { href: '/organizations?role=support', label: 'Support organizations' },
+              ]
+            : []),
+        ],
+      },
+    ]),
+  ),
 
   '/personalities': {
     h1: 'Queer personalities — people who shaped us',

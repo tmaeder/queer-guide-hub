@@ -1,3 +1,4 @@
+import { KnowledgeTopics } from '@/components/knowledge/KnowledgeTopics';
 import type { FormEvent } from 'react';
 import { SexRelationshipsPhoto } from '@/components/knowledge/SexRelationshipsPhoto';
 import { useTranslation } from 'react-i18next';
@@ -198,6 +199,7 @@ export default function SexRelationshipsPage() {
             {t('sexRelationships.relatedLink')}
           </LocalizedLink>
         </section>
+        <KnowledgeTopics section="sex-relationships" />
       </PageContainer>
     </>
   );

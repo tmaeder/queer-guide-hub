@@ -1,3 +1,4 @@
+import { KnowledgeTopics } from '@/components/knowledge/KnowledgeTopics';
 import { createElement } from 'react';
 import { milestoneCategoryIcon } from '@/components/milestones/milestoneCategoryIcon';
 import { List, Minus, Star, TrendingDown, TrendingUp } from '@/components/icons';
@@ -313,6 +314,7 @@ export default function HistoryTimeline() {
             ))}
           </div>
         )}
+        <KnowledgeTopics section="history" />
       </PageContainer>
     </>
   );

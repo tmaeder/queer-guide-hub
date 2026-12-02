@@ -23657,6 +23657,8 @@ export type Database = {
           name: string
           name_i18n: Json
           prose_reviewed_at: string | null
+          publication_role: string
+          restoration_review_required: boolean
           quality_breakdown: Json | null
           quality_score: number | null
           scientific_data: Json | null
@@ -23702,6 +23704,8 @@ export type Database = {
           name: string
           name_i18n?: Json
           prose_reviewed_at?: string | null
+          publication_role?: string
+          restoration_review_required?: boolean
           quality_breakdown?: Json | null
           quality_score?: number | null
           scientific_data?: Json | null
@@ -23747,6 +23751,8 @@ export type Database = {
           name?: string
           name_i18n?: Json
           prose_reviewed_at?: string | null
+          publication_role?: string
+          restoration_review_required?: boolean
           quality_breakdown?: Json | null
           quality_score?: number | null
           scientific_data?: Json | null

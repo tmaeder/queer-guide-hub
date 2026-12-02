@@ -1,3 +1,4 @@
+vi.mock('@/components/knowledge/KnowledgeTopics', () => ({ KnowledgeTopics: () => null }));
 /**
  * @vitest-environment jsdom
  */
