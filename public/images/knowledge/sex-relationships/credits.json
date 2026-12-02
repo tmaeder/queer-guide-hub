@@ -190,5 +190,19 @@
     "width": 1120,
     "height": 840,
     "sha256": "c94c4810f3e66b7b97b5686138c2d6a6e5e5f5e21cd838de35c3208ae1e987d7"
+  },
+  {
+    "asset": "metal-cuffs",
+    "photographer": "Pars Sahin",
+    "source": "https://unsplash.com/photos/p4t2qWPQ6VM",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license",
+    "providedBy": "user",
+    "originalFilename": "pars-sahin-p4t2qWPQ6VM-unsplash.jpg",
+    "retrieved": "2026-12-02",
+    "edits": "Centre crop to 4:3, resized and converted to WebP.",
+    "width": 1120,
+    "height": 840,
+    "sha256": "398c5625382f56eb4bc6730b9191c734936fb9757e51d29828b6a3ac22381c94"
   }
 ]

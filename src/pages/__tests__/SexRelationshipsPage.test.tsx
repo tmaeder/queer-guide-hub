@@ -109,7 +109,8 @@ describe('Sex & relationships knowledge section', () => {
       expect(
         href.startsWith('#') ||
           href.startsWith('/de/') ||
-          href.startsWith('https://www.pexels.com/photo/'),
+          href.startsWith('https://www.pexels.com/photo/') ||
+          href.startsWith('https://unsplash.com/photos/'),
       ).toBe(true);
     }
     const navigation = screen.getByRole('navigation', { name: 'Knowledge sections' });
@@ -153,6 +154,10 @@ describe('Sex & relationships knowledge section', () => {
 
   it('provides accessible local photography with visible source credits', () => {
     renderPage();
+    expect(screen.getByRole('link', { name: 'Pars Sahin · Unsplash' })).toHaveAttribute(
+      'href',
+      'https://unsplash.com/photos/p4t2qWPQ6VM',
+    );
     const images = screen.getAllByRole('img');
     expect(images).toHaveLength(8);
     for (const image of images) {
@@ -170,7 +175,6 @@ describe('Sex & relationships knowledge section', () => {
       'Los Muertos Crew',
       'Pavel Danilyuk',
       'Diana',
-      'Engin Akyurt',
       'Ketut Subiyanto',
     ]) {
       for (const credit of screen.getAllByRole('link', { name: new RegExp(photographer) })) {
