@@ -11,14 +11,14 @@ import { HealthChartPreview } from '@/components/health/HealthChartPreview';
 
 const PHOTOS = {
   sexual: {
-    src: 'https://images.pexels.com/photos/5187869/pexels-photo-5187869.jpeg',
-    source: 'https://www.pexels.com/photo/person-holding-condom-5187869/',
-    photographer: 'Nataliya Vaitkevich',
+    src: 'https://images.pexels.com/photos/4913481/pexels-photo-4913481.jpeg',
+    source: 'https://www.pexels.com/photo/summer-forest-with-green-bushes-and-sun-rays-4913481/',
+    photographer: 'Maria Orlova',
   },
   testing: {
-    src: 'https://images.pexels.com/photos/7578798/pexels-photo-7578798.jpeg',
-    source: 'https://www.pexels.com/photo/hands-of-doctor-and-patient-on-table-7578798/',
-    photographer: 'cottonbro studio',
+    src: 'https://images.pexels.com/photos/7972784/pexels-photo-7972784.jpeg',
+    source: 'https://www.pexels.com/photo/people-walking-on-a-walk-path-7972784/',
+    photographer: 'George Pak',
   },
   support: {
     src: 'https://images.pexels.com/photos/9943235/pexels-photo-9943235.jpeg',
@@ -184,7 +184,7 @@ export default function HealthPage() {
               >
                 <Image
                   imageUrl={PHOTOS.sexual.src}
-                  alt={t('health.photos.sexual', 'Hands holding a sealed condom packet')}
+                  alt={t('health.photos.sexual', 'Sunlight filtering through green forest foliage')}
                   aspect="auto"
                   rounded="none"
                   priority
@@ -211,13 +211,10 @@ export default function HealthPage() {
                 >
                   <Image
                     imageUrl={PHOTOS.testing.src}
-                    alt={t(
-                      'health.photos.testing',
-                      'A healthcare professional discussing paperwork across a desk',
-                    )}
+                    alt={t('health.photos.testing', 'Friends walking along a tree-lined park path')}
                     aspect="hero"
                     rounded="none"
-                    objectPosition="50% 68%"
+                    objectPosition="50% 50%"
                     sizes="(min-width: 1024px) 33vw, 100vw"
                   />
                   <div className="flex items-center justify-between gap-4 p-4">
