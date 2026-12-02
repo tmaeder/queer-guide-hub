@@ -598,8 +598,8 @@ export default function StiGuidePage() {
         </p>
         <div className="my-8 max-w-reading">
           <SexRelationshipsPhoto
-            photo="rainbow-hands"
-            alt={t('sexRelationships.photos.rainbow-hands')}
+            photo="coffee-hands"
+            alt={t('sexRelationships.photos.coffee-hands')}
             sizes="(min-width: 768px) 720px, 100vw"
           />
         </div>

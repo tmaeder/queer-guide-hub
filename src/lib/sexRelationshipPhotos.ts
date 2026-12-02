@@ -1,73 +1,70 @@
 export const SEX_RELATIONSHIP_PHOTOGRAPHS = {
-  'pride-play': {
-    photographer: 'RDNE Stock project',
-    source:
-      'https://www.pexels.com/photo/woman-in-colorful-strip-shirt-carrying-woman-in-pink-hoodie-jacket-9086890/',
-    height: 746,
-  },
-  'self-expression': {
-    photographer: 'SLAYTINA',
-    source:
-      'https://www.pexels.com/photo/person-with-colorful-artistic-neon-wig-and-painted-skin-4991106/',
-    height: 746,
-  },
-  'pride-colours': {
-    photographer: 'Alexander Grey',
-    source: 'https://www.pexels.com/photo/lgbt-flag-1317534/',
-    height: 746,
-  },
-  'queer-joy': {
-    photographer: 'Ketut Subiyanto',
-    source: 'https://www.pexels.com/photo/two-men-laughing-4746157/',
-    height: 560,
-  },
-  'pride-kiss': {
-    photographer: 'RDNE Stock project',
-    source:
-      'https://www.pexels.com/photo/two-women-leaning-in-for-kiss-holding-rainbow-flag-10503608/',
-    height: 560,
-  },
-  'love-balloons': {
-    photographer: 'RDNE Stock project',
-    source: 'https://www.pexels.com/photo/women-holding-yellow-and-pink-balloon-9088855/',
-    height: 420,
-  },
-  'red-rope': {
-    photographer: 'David Rado',
-    source: 'https://www.pexels.com/photo/a-close-up-shot-of-a-knotted-rope-4021575/',
-    height: 420,
-  },
-  'rainbow-hands': {
+  'quiet-connection': {
     photographer: 'cottonbro studio',
-    source: 'https://www.pexels.com/photo/photo-of-persons-doing-holding-hands-3693920/',
-    height: 560,
+    source: 'https://www.pexels.com/photo/close-up-shot-of-a-romantic-couple-5705636/',
+    height: 840,
+  },
+  'at-home': {
+    photographer: 'Kampus Production',
+    source: 'https://www.pexels.com/photo/a-couple-sitting-on-a-sofa-7983199/',
+    height: 840,
+  },
+  'shared-moment': {
+    photographer: 'Los Muertos Crew',
+    source: 'https://www.pexels.com/photo/a-couple-laughing-together-8230200/',
+    height: 840,
+  },
+  'sunlit-walk': {
+    photographer: 'Pavel Danilyuk',
+    source: 'https://www.pexels.com/photo/a-couple-holding-hands-8551497/',
+    height: 840,
+  },
+  'soft-light': {
+    photographer: 'Diana ✨',
+    source: 'https://www.pexels.com/photo/relaxing-white-linen-sheets-in-soft-light-28513850/',
+    height: 840,
+  },
+  'pleasure-objects': {
+    photographer: 'cottonbro studio',
+    source: 'https://www.pexels.com/photo/hands-holding-silicone-sex-toys-6763675/',
+    height: 840,
+  },
+  'woven-rope': {
+    photographer: 'Engin Akyurt',
+    source: 'https://www.pexels.com/photo/brown-rope-on-white-background-4554334/',
+    height: 840,
+  },
+  'coffee-hands': {
+    photographer: 'Ketut Subiyanto',
+    source: 'https://www.pexels.com/photo/two-men-sitting-and-holding-hands-4658139/',
+    height: 840,
   },
 } as const;
 
 export const SEX_RELATIONSHIP_ARTICLE_PHOTOS = {
-  libido: 'pride-play',
-  'sexual-response-cycle': 'pride-colours',
-  'body-image': 'self-expression',
-  missionary: 'pride-colours',
-  'doggy-style': 'pride-colours',
-  side: 'pride-colours',
-  communication: 'queer-joy',
-  'sexual-boundaries': 'rainbow-hands',
-  masturbation: 'pride-colours',
-  monogamy: 'pride-kiss',
-  polyamory: 'pride-play',
-  'open-relationship': 'queer-joy',
-  'sex-toy': 'love-balloons',
-  vibrator: 'love-balloons',
-  dildo: 'love-balloons',
-  'strap-on': 'love-balloons',
-  kink: 'red-rope',
-  bdsm: 'red-rope',
-  bondage: 'red-rope',
-  aftercare: 'rainbow-hands',
-  consent: 'rainbow-hands',
-  negotiation: 'rainbow-hands',
-  'sti-guide': 'rainbow-hands',
+  libido: 'at-home',
+  'sexual-response-cycle': 'soft-light',
+  'body-image': 'quiet-connection',
+  missionary: 'soft-light',
+  'doggy-style': 'soft-light',
+  side: 'soft-light',
+  communication: 'shared-moment',
+  'sexual-boundaries': 'coffee-hands',
+  masturbation: 'soft-light',
+  monogamy: 'sunlit-walk',
+  polyamory: 'at-home',
+  'open-relationship': 'shared-moment',
+  'sex-toy': 'pleasure-objects',
+  vibrator: 'pleasure-objects',
+  dildo: 'pleasure-objects',
+  'strap-on': 'pleasure-objects',
+  kink: 'woven-rope',
+  bdsm: 'woven-rope',
+  bondage: 'woven-rope',
+  aftercare: 'coffee-hands',
+  consent: 'coffee-hands',
+  negotiation: 'coffee-hands',
+  'sti-guide': 'coffee-hands',
 } as const satisfies Record<string, keyof typeof SEX_RELATIONSHIP_PHOTOGRAPHS>;
 
 export function sexRelationshipArticlePhoto(slug: string) {

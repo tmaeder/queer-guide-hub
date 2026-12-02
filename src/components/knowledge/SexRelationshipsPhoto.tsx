@@ -17,7 +17,7 @@ export function SexRelationshipsPhoto({
     <figure className="m-0 min-w-0">
       <img
         src={`${base}-1120.webp`}
-        srcSet={`${base}-640.webp 640w, ${base}-1120.webp 1120w`}
+        srcSet={`${base}-320.webp 320w, ${base}-640.webp 640w, ${base}-1120.webp 1120w`}
         sizes={sizes}
         width={1120}
         height={image.height}
@@ -30,9 +30,10 @@ export function SexRelationshipsPhoto({
       <figcaption className="mt-1 text-13 text-muted-foreground">
         <a
           href={image.source}
+          aria-label={`${image.photographer} · Pexels`}
           className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
         >
-          <bdi>{image.photographer} · Pexels</bdi>
+          <bdi>{image.photographer}</bdi>
         </a>
       </figcaption>
     </figure>

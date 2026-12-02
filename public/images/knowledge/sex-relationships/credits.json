@@ -94,5 +94,101 @@
     "width": 1120,
     "height": 560,
     "sha256": "d0e64e37490920dafab51ba21bb336d3a2205b082e98384fc60cb7024969c962"
+  },
+  {
+    "asset": "quiet-connection",
+    "photographer": "cottonbro studio",
+    "source": "https://www.pexels.com/photo/close-up-shot-of-a-romantic-couple-5705636/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "retrieved": "2026-12-02",
+    "edits": "Cropped to 4:3, resized and converted to WebP for the editorial reading layout.",
+    "width": 1120,
+    "height": 840,
+    "sha256": "2c52f5c4b2f64d1a12c7207635c46fe1e4debe3e153116dfca269516ebf32310"
+  },
+  {
+    "asset": "at-home",
+    "photographer": "Kampus Production",
+    "source": "https://www.pexels.com/photo/a-couple-sitting-on-a-sofa-7983199/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "retrieved": "2026-12-02",
+    "edits": "Cropped to 4:3, resized and converted to WebP for the editorial reading layout.",
+    "width": 1120,
+    "height": 840,
+    "sha256": "8629e7a001399c1eb347d3f41a9972946a7c3dbde058ed99f03fee405a3526ee"
+  },
+  {
+    "asset": "shared-moment",
+    "photographer": "Los Muertos Crew",
+    "source": "https://www.pexels.com/photo/a-couple-laughing-together-8230200/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "retrieved": "2026-12-02",
+    "edits": "Cropped to 4:3, resized and converted to WebP for the editorial reading layout.",
+    "width": 1120,
+    "height": 840,
+    "sha256": "905e27b457f56f38f30694ea61fac4b8d63aeb33ffeefd1440cb237857a36b55"
+  },
+  {
+    "asset": "sunlit-walk",
+    "photographer": "Pavel Danilyuk",
+    "source": "https://www.pexels.com/photo/a-couple-holding-hands-8551497/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "retrieved": "2026-12-02",
+    "edits": "Cropped to 4:3, resized and converted to WebP for the editorial reading layout.",
+    "width": 1120,
+    "height": 840,
+    "sha256": "315ed02c4f8cd974ef72c861bd455010139c20b13b6f555e2f9fd34ddfc7a587"
+  },
+  {
+    "asset": "soft-light",
+    "photographer": "Diana ✨",
+    "source": "https://www.pexels.com/photo/relaxing-white-linen-sheets-in-soft-light-28513850/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "retrieved": "2026-12-02",
+    "edits": "Cropped to 4:3, resized and converted to WebP for the editorial reading layout.",
+    "width": 1120,
+    "height": 840,
+    "sha256": "d65720c5942be38a486a3dd5216e132ade0d51982eb60f9632efa9e9b730dadd"
+  },
+  {
+    "asset": "pleasure-objects",
+    "photographer": "cottonbro studio",
+    "source": "https://www.pexels.com/photo/hands-holding-silicone-sex-toys-6763675/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "retrieved": "2026-12-02",
+    "edits": "Cropped to 4:3, resized and converted to WebP for the editorial reading layout.",
+    "width": 1120,
+    "height": 840,
+    "sha256": "e514572a17e92d1c20ca0e16f662a75b2f66953425381396fbe674d70de3236d"
+  },
+  {
+    "asset": "woven-rope",
+    "photographer": "Engin Akyurt",
+    "source": "https://www.pexels.com/photo/brown-rope-on-white-background-4554334/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "retrieved": "2026-12-02",
+    "edits": "Cropped to 4:3, resized and converted to WebP for the editorial reading layout.",
+    "width": 1120,
+    "height": 840,
+    "sha256": "3d2e07fcde94721a1f918856315b444eaac890b1e42c6be5fac7dd6defe9f192"
+  },
+  {
+    "asset": "coffee-hands",
+    "photographer": "Ketut Subiyanto",
+    "source": "https://www.pexels.com/photo/two-men-sitting-and-holding-hands-4658139/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "retrieved": "2026-12-02",
+    "edits": "Cropped to 4:3, resized and converted to WebP for the editorial reading layout.",
+    "width": 1120,
+    "height": 840,
+    "sha256": "c94c4810f3e66b7b97b5686138c2d6a6e5e5f5e21cd838de35c3208ae1e987d7"
   }
 ]

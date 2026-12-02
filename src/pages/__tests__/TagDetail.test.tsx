@@ -581,7 +581,10 @@ describe('Sex & relationships article photography', () => {
     const { container } = renderPage();
     await screen.findByRole('heading', { level: 1, name: 'Communication' });
     const image = container.querySelector('#photo img')!;
-    expect(image).toHaveAttribute('src', '/images/knowledge/sex-relationships/queer-joy-1120.webp');
+    expect(image).toHaveAttribute(
+      'src',
+      '/images/knowledge/sex-relationships/shared-moment-1120.webp',
+    );
     expect(image).toHaveAttribute('loading', 'lazy');
     expect(container.querySelector('#photo a')).toHaveAttribute(
       'href',

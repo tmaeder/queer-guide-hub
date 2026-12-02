@@ -1,5 +1,6 @@
 import { KnowledgeTopics } from '@/components/knowledge/KnowledgeTopics';
-import type { FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
+import { useSearchParams } from 'react-router';
 import { SexRelationshipsPhoto } from '@/components/knowledge/SexRelationshipsPhoto';
 import { useTranslation } from 'react-i18next';
 import { KnowledgeHeader } from '@/components/knowledge/KnowledgeHeader';
@@ -15,6 +16,10 @@ import { useMeta } from '@/hooks/useMeta';
 export default function SexRelationshipsPage() {
   const { t } = useTranslation();
   const navigate = useLocalizedNavigate();
+  const [params] = useSearchParams();
+  const [showAllTopics, setShowAllTopics] = useState(() =>
+    Boolean(params.get('q') || params.get('topic')),
+  );
   const title = t('knowledge.sexRelationships', 'Sex & relationships');
   const lede = t('sexRelationships.lede');
   useMeta({
@@ -29,43 +34,43 @@ export default function SexRelationshipsPage() {
       id: 'well-being',
       links: ['libido', 'sexual-response-cycle', 'body-image'],
       category: 'sexual-health',
-      photo: 'self-expression' as const,
+      photo: 'at-home' as const,
     },
     {
       id: 'positions',
       links: ['missionary', 'doggy-style', 'side'],
       category: 'sex-positions',
-      photo: 'pride-colours' as const,
+      photo: 'soft-light' as const,
     },
     {
       id: 'advice',
       links: ['communication', 'sexual-boundaries', 'masturbation'],
       category: 'practices-play',
-      photo: 'queer-joy' as const,
+      photo: 'shared-moment' as const,
     },
     {
       id: 'relationships',
       links: ['monogamy', 'polyamory', 'open-relationship'],
       category: 'relationship-structures',
-      photo: 'pride-kiss' as const,
+      photo: 'sunlit-walk' as const,
     },
     {
       id: 'toys',
       links: ['sex-toy', 'vibrator', 'dildo', 'strap-on'],
       category: 'gear-aesthetics',
-      photo: 'love-balloons' as const,
+      photo: 'pleasure-objects' as const,
     },
     {
       id: 'kink-bdsm',
       links: ['kink', 'bdsm', 'bondage', 'aftercare'],
       category: 'bdsm-power-exchange',
-      photo: 'red-rope' as const,
+      photo: 'woven-rope' as const,
     },
     {
       id: 'consent-safer-sex',
       links: ['consent', 'negotiation', 'sti-guide'],
       category: 'safer-sex',
-      photo: 'rainbow-hands' as const,
+      photo: 'coffee-hands' as const,
     },
   ];
 
@@ -81,7 +86,7 @@ export default function SexRelationshipsPage() {
         section="sex-relationships"
         compact
         intro={
-          <div className="grid items-center gap-6 lg:grid-cols-2 lg:gap-12">
+          <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-12">
             <PageIntro title={title} lede={lede}>
               <form
                 role="search"
@@ -107,11 +112,14 @@ export default function SexRelationshipsPage() {
                 </div>
               </form>
             </PageIntro>
-            <SexRelationshipsPhoto
-              photo="pride-play"
-              alt={t('sexRelationships.photos.pride-play')}
-              priority
-            />
+            <div className="max-w-sm lg:justify-self-end">
+              <SexRelationshipsPhoto
+                photo="quiet-connection"
+                alt={t('sexRelationships.photos.quiet-connection')}
+                priority
+                sizes="(min-width: 1024px) 384px, (min-width: 640px) 384px, 100vw"
+              />
+            </div>
           </div>
         }
       />
@@ -134,38 +142,31 @@ export default function SexRelationshipsPage() {
           </ul>
         </nav>
 
-        {sections.map((section) => (
-          <section
-            key={section.id}
-            id={section.id}
-            aria-labelledby={`${section.id}-heading`}
-            className="scroll-mt-40 grid gap-6 border-b border-border pb-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-12 md:pb-12"
-          >
-            <div>
-              <h2 id={`${section.id}-heading`} className="font-display text-headline leading-tight">
-                {t(`sexRelationships.topics.${section.id}.title`)}
-              </h2>
-              <p className="mt-4 max-w-reading text-body leading-relaxed text-muted-foreground">
-                {t(`sexRelationships.topics.${section.id}.description`)}
-              </p>
-              <LocalizedLink
-                to={`/tags/c/${section.category}`}
-                className="mt-2 inline-flex min-h-11 items-center text-body font-bold underline underline-offset-4 hover:text-muted-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
-              >
-                {t(`sexRelationships.topics.${section.id}.browse`)}
-              </LocalizedLink>
-            </div>
-            <div className="min-w-0 space-y-4">
-              <SexRelationshipsPhoto
-                photo={section.photo}
-                alt={t(`sexRelationships.photos.${section.photo}`)}
-              />
-              <ul className="m-0 grid list-none gap-x-6 p-0 sm:grid-cols-2">
+        <div className="divide-y divide-border">
+          {sections.map((section) => (
+            <section
+              key={section.id}
+              id={section.id}
+              aria-labelledby={`${section.id}-heading`}
+              className="scroll-mt-40 grid grid-cols-[minmax(0,1fr)_7rem] gap-x-4 gap-y-4 py-8 first:pt-0 sm:grid-cols-[minmax(0,1fr)_13.5rem] sm:gap-x-8 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-x-12 lg:py-10"
+            >
+              <div className="col-start-1 row-start-1">
+                <h2
+                  id={`${section.id}-heading`}
+                  className="text-balance font-display text-headline leading-tight"
+                >
+                  {t(`sexRelationships.topics.${section.id}.title`)}
+                </h2>
+                <p className="mt-2 max-w-reading text-body leading-relaxed text-muted-foreground">
+                  {t(`sexRelationships.topics.${section.id}.description`)}
+                </p>
+              </div>
+              <ul className="col-span-2 row-start-2 m-0 grid list-none gap-x-6 p-0 sm:col-span-1 sm:col-start-1 xl:grid-cols-2">
                 {section.links.map((slug) => (
-                  <li key={slug} className="border-b border-border">
+                  <li key={slug} className="border-b border-border-hairline">
                     <LocalizedLink
                       to={`/tags/${slug}`}
-                      className="group flex min-h-14 items-center justify-between gap-4 rounded-element px-4 py-4 text-body font-bold text-foreground no-underline transition-colors hover:bg-muted hover:underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+                      className="group flex min-h-14 items-center justify-between gap-4 rounded-element py-4 text-body font-bold text-foreground no-underline underline-offset-4 transition-colors hover:text-muted-foreground hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
                     >
                       {t(`sexRelationships.entries.${slug}`)}
                       <span
@@ -178,15 +179,32 @@ export default function SexRelationshipsPage() {
                   </li>
                 ))}
               </ul>
-            </div>
-          </section>
-        ))}
+              <LocalizedLink
+                to={`/tags/c/${section.category}`}
+                className="col-span-2 col-start-1 row-start-3 inline-flex min-h-11 items-center gap-2 justify-self-start text-13 underline underline-offset-4 hover:text-muted-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground sm:col-span-1"
+              >
+                {t(`sexRelationships.topics.${section.id}.browse`)}
+                <TransitIcon name="arrow-right" size={16} />
+              </LocalizedLink>
+              <div className="col-start-2 row-start-1 min-w-0 sm:row-span-3">
+                <SexRelationshipsPhoto
+                  photo={section.photo}
+                  alt={t(`sexRelationships.photos.${section.photo}`)}
+                  sizes="(min-width: 1024px) 288px, (min-width: 640px) 216px, 112px"
+                />
+              </div>
+            </section>
+          ))}
+        </div>
 
         <section
           aria-labelledby="related-health-heading"
           className="border-t border-border-hairline pt-8"
         >
-          <h2 id="related-health-heading" className="font-display text-headline leading-tight">
+          <h2
+            id="related-health-heading"
+            className="text-balance font-display text-headline leading-tight"
+          >
             {t('sexRelationships.relatedTitle')}
           </h2>
           <p className="mt-4 max-w-reading text-body leading-relaxed text-muted-foreground">
@@ -199,7 +217,20 @@ export default function SexRelationshipsPage() {
             {t('sexRelationships.relatedLink')}
           </LocalizedLink>
         </section>
-        <KnowledgeTopics section="sex-relationships" />
+        <details
+          open={showAllTopics}
+          onToggle={(event) => setShowAllTopics(event.currentTarget.open)}
+          className="border-t border-border-hairline"
+        >
+          <summary className="min-h-14 cursor-pointer py-4 text-body font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground">
+            {t('knowledge.topics.search', 'Search this section')}
+          </summary>
+          {showAllTopics && (
+            <div className="pt-4">
+              <KnowledgeTopics section="sex-relationships" />
+            </div>
+          )}
+        </details>
       </PageContainer>
     </>
   );
