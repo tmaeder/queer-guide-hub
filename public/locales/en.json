@@ -128,7 +128,9 @@
     "translatedShowOriginal": "Translated · show original",
     "showTranslation": "Show translation",
     "days": "Awareness days",
-    "daysHint": "Dates, meaning and ways to take part"
+    "daysHint": "Dates, meaning and ways to take part",
+    "health": "Health",
+    "healthHint": "Guides, charts and care"
   },
   "breadcrumb": {
     "home": "Home",
@@ -2755,7 +2757,8 @@
       "newsAll": "All news",
       "meetDiscover": "Discover",
       "meetups": "Meetups",
-      "days": "Awareness days"
+      "days": "Awareness days",
+      "health": "Health"
     },
     "intents": {
       "knowledge": {
@@ -7435,5 +7438,40 @@
     "flags": "Pride flags",
     "flagsIntro": "Every pride flag, with its designer, year and what each stripe stands for.",
     "flagsLink": "See all pride flags"
+  },
+  "health": {
+    "lede": "Sexual health, chemsex, mental well-being and gender-affirming care. Find a guide, understand a chart or look for support.",
+    "metaTitle": "LGBTQ+ Health Guides & Resources",
+    "sexualTitle": "Sexual health & testing",
+    "sexualDescription": "Understand transmission, protection and testing, then find a testing service.",
+    "stiGuide": "STI guide",
+    "stiDetail": "Transmission, prevention and testing windows",
+    "testing": "Find a testing site",
+    "testingDetail": "HIV, STI and hepatitis testing services",
+    "protection": "Protection methods",
+    "protectionDetail": "Condoms, vaccines, PrEP, PEP and U=U",
+    "chemsexTitle": "Chemsex & harm reduction",
+    "chemsexDescription": "Substance categories, motivations, combination risks and consent.",
+    "wheel": "Chemsex Wheel",
+    "wheelDetail": "Seven substance categories and their effects",
+    "pharmacosex": "Why people mix: the pharmacosex model",
+    "pharmacosexDetail": "An interactive map of effects and motivations",
+    "interactions": "Drug interaction chart",
+    "interactionsDetail": "Check a combination and read its cited assessment",
+    "consent": "Consent diagram",
+    "consentDetail": "Ongoing consent, capacity and stopping",
+    "facts": "Chemsex myths & facts",
+    "factsDetail": "Read the harm-reduction reference",
+    "topicsTitle": "Health topics",
+    "topicsDescription": "Browse the existing glossary by topic.",
+    "sexualTopic": "Sexual health",
+    "mentalTopic": "Mental health",
+    "transTopic": "Trans health & gender-affirming care",
+    "bodyTopic": "Body & reproductive health",
+    "substancesTopic": "Substances & recovery",
+    "supportTitle": "Find care & support",
+    "supportDescription": "Find an organization or support service. Check providers’ own websites for current services and eligibility.",
+    "organizations": "Support organizations",
+    "help": "Help & crisis support"
   }
 }

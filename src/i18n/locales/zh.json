@@ -128,7 +128,9 @@
     "translatedShowOriginal": "译文 · 查看原文",
     "showTranslation": "查看译文",
     "days": "纪念与倡导日",
-    "daysHint": "日期、意义和参与方式"
+    "daysHint": "日期、意义和参与方式",
+    "health": "健康",
+    "healthHint": "指南、图表与医疗"
   },
   "eventTypes": {
     "party": "派对",
@@ -2509,7 +2511,8 @@
       "newsAll": "全部新闻",
       "meetDiscover": "发现",
       "meetups": "聚会",
-      "days": "纪念与倡导日"
+      "days": "纪念与倡导日",
+      "health": "健康"
     },
     "intents": {
       "knowledge": {
@@ -7469,5 +7472,40 @@
     "flags": "骄傲旗帜",
     "flagsIntro": "所有骄傲旗帜，附设计者、年份及每条色带的含义。",
     "flagsLink": "查看所有骄傲旗帜"
+  },
+  "health": {
+    "lede": "性健康、药爱、心理健康与性别肯定医疗。查找指南、了解图表或寻求支持。",
+    "metaTitle": "LGBTQ+ 健康指南与资源",
+    "sexualTitle": "性健康与检测",
+    "sexualDescription": "了解传播、预防与检测，然后寻找检测服务。",
+    "stiGuide": "性传播感染指南",
+    "stiDetail": "传播、预防与检测窗口期",
+    "testing": "查找检测机构",
+    "testingDetail": "HIV、性传播感染与肝炎检测服务",
+    "protection": "预防方法",
+    "protectionDetail": "安全套、疫苗、PrEP、PEP 与 U=U",
+    "chemsexTitle": "药爱与减害",
+    "chemsexDescription": "了解物质类别、动机、混用风险与同意。",
+    "wheel": "药爱轮盘",
+    "wheelDetail": "七类物质及其作用",
+    "pharmacosex": "为何混用：药物与性行为模型",
+    "pharmacosexDetail": "展示作用与动机的互动图",
+    "interactions": "药物相互作用表",
+    "interactionsDetail": "查询组合并阅读所引来源的评估",
+    "consent": "同意流程图",
+    "consentDetail": "持续同意、判断能力与停止",
+    "facts": "药爱：误区与事实",
+    "factsDetail": "阅读减害参考资料",
+    "topicsTitle": "探索健康主题",
+    "topicsDescription": "按主题浏览现有术语表。",
+    "sexualTopic": "性健康",
+    "mentalTopic": "心理健康",
+    "transTopic": "跨性别健康与性别肯定医疗",
+    "bodyTopic": "身体与生殖健康",
+    "substancesTopic": "物质使用与康复",
+    "supportTitle": "寻找医疗与支持",
+    "supportDescription": "查找组织或支持服务。请在服务提供方的网站确认最新服务与使用条件。",
+    "organizations": "支持组织",
+    "help": "帮助与危机支持"
   }
 }

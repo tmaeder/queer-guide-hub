@@ -128,7 +128,9 @@
     "translatedShowOriginal": "Übersetzt · Original zeigen",
     "showTranslation": "Übersetzung zeigen",
     "days": "Gedenk- und Aktionstage",
-    "daysHint": "Termine, Hintergründe und Mitmachen"
+    "daysHint": "Termine, Hintergründe und Mitmachen",
+    "health": "Gesundheit",
+    "healthHint": "Leitfäden, Diagramme und Versorgung"
   },
   "eventTypes": {
     "party": "Party",
@@ -2509,7 +2511,8 @@
       "newsAll": "Alle News",
       "meetDiscover": "Entdecken",
       "meetups": "Treffen",
-      "days": "Gedenk- und Aktionstage"
+      "days": "Gedenk- und Aktionstage",
+      "health": "Gesundheit"
     },
     "intents": {
       "knowledge": {
@@ -7469,5 +7472,40 @@
     "flags": "Pride-Flaggen",
     "flagsIntro": "Alle Pride-Flaggen mit Gestalter*in, Jahr und der Bedeutung jedes Streifens.",
     "flagsLink": "Alle Pride-Flaggen ansehen"
+  },
+  "health": {
+    "lede": "Sexuelle Gesundheit, Chemsex, psychisches Wohlbefinden und geschlechtsangleichende Versorgung. Leitfäden lesen, Diagramme verstehen oder Unterstützung finden.",
+    "metaTitle": "LGBTQ+ Gesundheit: Leitfäden & Ressourcen",
+    "sexualTitle": "Sexuelle Gesundheit & Tests",
+    "sexualDescription": "Übertragung, Schutz und Tests verstehen und eine Teststelle finden.",
+    "stiGuide": "STI-Leitfaden",
+    "stiDetail": "Übertragung, Prävention und Testfenster",
+    "testing": "Teststelle finden",
+    "testingDetail": "Testangebote für HIV, STI und Hepatitis",
+    "protection": "Schutzmethoden",
+    "protectionDetail": "Kondome, Impfungen, PrEP, PEP und U=U",
+    "chemsexTitle": "Chemsex & Schadensminderung",
+    "chemsexDescription": "Substanzgruppen, Beweggründe, Kombinationsrisiken und Einvernehmen erkunden.",
+    "wheel": "Chemsex-Rad",
+    "wheelDetail": "Sieben Substanzgruppen und ihre Wirkungen",
+    "pharmacosex": "Warum Menschen kombinieren: das Pharmacosex-Modell",
+    "pharmacosexDetail": "Interaktive Darstellung von Wirkungen und Beweggründen",
+    "interactions": "Wechselwirkungsdiagramm",
+    "interactionsDetail": "Kombination prüfen und Quellenbewertung lesen",
+    "consent": "Diagramm zu Einvernehmen",
+    "consentDetail": "Fortlaufendes Einvernehmen, Entscheidungsfähigkeit und Aufhören",
+    "facts": "Chemsex: Mythen & Fakten",
+    "factsDetail": "Informationen zur Schadensminderung lesen",
+    "topicsTitle": "Gesundheitsthemen erkunden",
+    "topicsDescription": "Das bestehende Glossar nach Themen durchsuchen.",
+    "sexualTopic": "Sexuelle Gesundheit",
+    "mentalTopic": "Psychische Gesundheit",
+    "transTopic": "Trans Gesundheit & geschlechtsangleichende Versorgung",
+    "bodyTopic": "Körper & reproduktive Gesundheit",
+    "substancesTopic": "Substanzen & Genesung",
+    "supportTitle": "Versorgung & Unterstützung finden",
+    "supportDescription": "Organisationen und Hilfsangebote finden. Aktuelle Leistungen und Zugangsvoraussetzungen auf deren Websites prüfen.",
+    "organizations": "Unterstützungsorganisationen",
+    "help": "Hilfe & Krisenunterstützung"
   }
 }

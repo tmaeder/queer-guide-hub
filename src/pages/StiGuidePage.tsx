@@ -531,7 +531,7 @@ export default function StiGuidePage() {
   if (loadingMatrix || loadingProtection) {
     return (
       <>
-        <KnowledgeHeader section="terms">
+        <KnowledgeHeader section="health">
           <TagsSectionNav active="sti-guide" />
         </KnowledgeHeader>
         <PageContainer>
@@ -550,7 +550,7 @@ export default function StiGuidePage() {
   if (matrixError || protectionError) {
     return (
       <>
-        <KnowledgeHeader section="terms">
+        <KnowledgeHeader section="health">
           <TagsSectionNav active="sti-guide" />
         </KnowledgeHeader>
         <PageContainer>
@@ -580,7 +580,7 @@ export default function StiGuidePage() {
 
   return (
     <>
-      <KnowledgeHeader section="terms">
+      <KnowledgeHeader section="health">
         <TagsSectionNav active="sti-guide" />
       </KnowledgeHeader>
       <PageContainer>

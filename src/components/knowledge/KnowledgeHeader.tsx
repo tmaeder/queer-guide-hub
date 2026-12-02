@@ -8,7 +8,7 @@ import type { TransitIconName } from '@/components/transit/transitIconPaths';
 import { cn } from '@/lib/utils';
 
 interface KnowledgeHeaderProps {
-  section: 'terms' | 'personalities' | 'history' | 'rights' | 'days';
+  section: 'terms' | 'health' | 'personalities' | 'history' | 'rights' | 'days';
   children?: ReactNode;
   title?: string;
   lede?: string;
@@ -30,6 +30,13 @@ export function KnowledgeHeader({ section, children, title, lede }: KnowledgeHea
       icon: 'library',
       label: t('knowledge.terms', 'Terms'),
       hint: t('knowledge.termsHint', 'The words we use, defined'),
+    },
+    {
+      id: 'health',
+      to: '/tags/health',
+      icon: 'health',
+      label: t('knowledge.health', 'Health'),
+      hint: t('knowledge.healthHint', 'Guides, charts and care'),
     },
     {
       id: 'personalities',
@@ -83,7 +90,7 @@ export function KnowledgeHeader({ section, children, title, lede }: KnowledgeHea
         aria-label={t('knowledge.navigation', 'Knowledge sections')}
         className="mt-6 border-b border-border-hairline pb-6"
       >
-        <ul className="m-0 grid list-none grid-cols-2 gap-2 p-0 lg:grid-cols-5">
+        <ul className="m-0 grid list-none grid-cols-2 gap-2 p-0 lg:grid-cols-3 xl:grid-cols-6">
           {sections.map((item) => {
             const active = section === item.id;
             const hintId = `knowledge-tab-hint-${item.id}`;

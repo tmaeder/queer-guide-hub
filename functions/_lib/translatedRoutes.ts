@@ -14,6 +14,57 @@ type Meta = { title: string; description: string };
 type Locale = (typeof SUPPORTED_LOCALES)[number];
 
 export const TRANSLATED_ROUTES: Record<string, Partial<Record<Locale, Meta>>> = {
+  '/tags/health': {
+    de: {
+      title: 'LGBTQ+ Gesundheit: Leitfäden & Ressourcen | Queer Guide',
+      description:
+        'Sexuelle Gesundheit, Chemsex, psychisches Wohlbefinden und geschlechtsangleichende Versorgung. Leitfäden lesen, Diagramme verstehen oder Unterstützung finden.',
+    },
+    fr: {
+      title: 'Santé LGBTQ+ : guides et ressources | Queer Guide',
+      description:
+        'Santé sexuelle, chemsex, bien-être psychique et soins d’affirmation de genre. Trouver un guide, comprendre un schéma ou chercher du soutien.',
+    },
+    es: {
+      title: 'Salud LGBTQ+: guías y recursos | Queer Guide',
+      description:
+        'Salud sexual, chemsex, bienestar mental y atención de afirmación de género. Encuentra una guía, comprende un gráfico o busca apoyo.',
+    },
+    pt: {
+      title: 'Saúde LGBTQ+: guias e recursos | Queer Guide',
+      description:
+        'Saúde sexual, chemsex, bem-estar mental e cuidados de afirmação de género. Encontre um guia, compreenda um gráfico ou procure apoio.',
+    },
+    it: {
+      title: 'Salute LGBTQ+: guide e risorse | Queer Guide',
+      description:
+        'Salute sessuale, chemsex, benessere mentale e cure di affermazione di genere. Trova una guida, comprendi un diagramma o cerca sostegno.',
+    },
+    ru: {
+      title: 'Здоровье ЛГБТК+: руководства и ресурсы | Queer Guide',
+      description:
+        'Сексуальное здоровье, химсекс, психическое благополучие и гендерно-аффирмативная помощь. Найдите руководство, разберитесь в схеме или обратитесь за поддержкой.',
+    },
+    ja: {
+      title: 'LGBTQ+の健康：ガイドと資料 | Queer Guide',
+      description:
+        '性の健康、ケムセックス、心の健康、ジェンダー肯定ケア。ガイドを探し、図表を理解し、支援につながる。',
+    },
+    ko: {
+      title: 'LGBTQ+ 건강 가이드 및 자료 | Queer Guide',
+      description:
+        '성 건강, 켐섹스, 정신적 안녕과 성별 확정 의료. 가이드를 찾고, 도표를 이해하고, 지원을 알아보세요.',
+    },
+    zh: {
+      title: 'LGBTQ+ 健康指南与资源 | Queer Guide',
+      description: '性健康、药爱、心理健康与性别肯定医疗。查找指南、了解图表或寻求支持。',
+    },
+    ar: {
+      title: 'أدلة وموارد صحة مجتمع LGBTQ+ | Queer Guide',
+      description:
+        'الصحة الجنسية والكيمسكس والعافية النفسية والرعاية المؤكدة للنوع الاجتماعي. ابحث عن دليل أو افهم مخططًا أو اطلب الدعم.',
+    },
+  },
   '/tags/interactions': {
     de: {
       title: 'Wechselwirkungen von Drogen | Queer Guide',

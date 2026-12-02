@@ -177,6 +177,28 @@ beforeEach(() => {
 });
 
 describe('TagDetail — SEO', () => {
+  it('preserves an incoming chart fragment while the age gate is displayed', async () => {
+    window.history.replaceState(null, '', '/tags/bear#chemsex-wheel');
+    tagRow = {
+      ...BASE,
+      categories: [
+        {
+          id: 'c9',
+          name: 'Practices & Play',
+          is_primary: true,
+          level: 1,
+          parent_name: 'Sexuality & Kink',
+        },
+      ],
+    };
+    try {
+      renderPage();
+      await screen.findByRole('heading', { name: 'Adult content ahead' });
+      expect(window.location.hash).toBe('#chemsex-wheel');
+    } finally {
+      window.history.replaceState(null, '', '/');
+    }
+  });
   it('canonical and JSON-LD url agree, and both point at /tags', async () => {
     // The defect this exists for: both used to say `/resources/<slug>`, which
     // public/_redirects 301s to `/tags/<slug>` — so every glossary page

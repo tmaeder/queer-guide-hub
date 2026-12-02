@@ -15,6 +15,18 @@ const locale = (l: string) =>
   JSON.parse(readFileSync(resolve(__dirname, `../../i18n/locales/${l}.json`), 'utf8'));
 
 describe('translated route meta: edge and locale files agree', () => {
+  it('keeps the Health resource index metadata aligned in every locale', () => {
+    for (const language of SUPPORTED_LOCALES) {
+      const health = locale(language).health;
+      const edge =
+        language === 'en'
+          ? STATIC_ROUTE_META['/tags/health']
+          : TRANSLATED_ROUTES['/tags/health'][language];
+      expect({ title: `${health.metaTitle} | Queer Guide`, description: health.lede }).toEqual(
+        edge,
+      );
+    }
+  });
   for (const [route, ns] of Object.entries(NS)) {
     it(`${route} in English matches routeMeta`, () => {
       expect(locale('en')[ns].meta).toEqual({
