@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run spots migrations and visibility/slug regressions in disposable PostgreSQL."""
 import os
+import json
 from pathlib import Path
 import subprocess
 import tempfile
@@ -38,6 +39,21 @@ insert into organizations(id,slug,name) values(md5('org')::uuid,'shared','Organi
 insert into organizations(id,slug,name) values(md5('suffix')::uuid,'shared-org','Suffix occupied');
 insert into spots values(md5('orphan-place')::uuid,'place','orphan',null,false),
  (md5('orphan-org')::uuid,'organization','orphan',null,false);
+insert into cities values(md5('city')::uuid,'Canonical city');
+insert into venues(id,slug,name,city,city_id,country_id,images,logo_url,safety_gated,closed_at,data_source)
+select md5('sample-venue-'||i)::uuid,'sample-venue-'||i,'Sample '||lpad(i::text,3,'0'),
+ 'Fallback city',case when i%2=0 then md5('city')::uuid end,md5('country-'||(i%2))::uuid,
+ case when i%3=0 then array['https://example.com/venue.jpg'] when i%3=1 then '{}'::text[] end,
+ case when i%5=0 then 'https://example.com/logo.jpg' end,i%11=0,
+ case when i%13=0 then now() end,case when i%17=0 then 'refuge-restrooms' end
+from generate_series(1,200) i;
+insert into organizations(id,slug,name,city_id,country_id,logo_url,roles,safety_gated,status,primary_venue_id)
+select md5('sample-org-'||i)::uuid,'sample-org-'||i,'Sample '||lpad(i::text,3,'0'),
+ md5('city')::uuid,md5('country-'||(i%2))::uuid,
+ case when i%3=0 then 'https://example.com/org.jpg' end,array['advocacy'],i%11=0,
+ case when i%13=0 then 'inactive' else 'active' end,
+ case when i%17=0 then md5('venue')::uuid end
+from generate_series(1,200) i;
 """
 ASSERTIONS = """
 do $$ begin
@@ -101,7 +117,42 @@ with tempfile.TemporaryDirectory(prefix='qg-spots-p3-') as directory:
             files = list((ROOT / 'supabase/migrations').glob(f'*_{name}.sql'))
             assert len(files) == 1
             sql += '\nbegin;\n' + files[0].read_text() + '\ncommit;\n'
-        subprocess.run(command, input=sql + ASSERTIONS, text=True, check=True, stdout=subprocess.DEVNULL)
+        subprocess.run(command, input=sql, text=True, check=True, stdout=subprocess.DEVNULL)
+
+        cases = [
+            'p_limit=>48', 'p_kind=>\'place\'', 'p_kind=>\'organization\'',
+            "p_q=>'Sample 01'", "p_role=>'advocacy'", "p_role=>'missing'",
+            "p_country_id=>md5('country-0')::uuid", 'p_limit=>10,p_offset=>30',
+            'p_limit=>1000', 'p_limit=>0', 'p_limit=>-1,p_offset=>-1',
+            'p_limit=>null,p_offset=>null', 'p_offset=>99999',
+        ]
+
+        def snapshot():
+            results = []
+            for viewer in ('', '00000000-0000-0000-0000-000000000001'):
+                for args in cases:
+                    query = f"select set_config('request.jwt.claim.sub','{viewer}',false); select coalesce(jsonb_agg(to_jsonb(t)),'[]') from public.list_spots({args}) t;"
+                    result = subprocess.run(command, input=query, text=True, capture_output=True, check=True)
+                    results.append(json.loads(result.stdout.strip().splitlines()[-1]))
+            return results
+
+        before = snapshot()
+        optimized = list((ROOT / 'supabase/migrations').glob('*_spots_list_page_before_hydration.sql'))
+        assert len(optimized) == 1
+        subprocess.run(command, input=optimized[0].read_text(), text=True, check=True, stdout=subprocess.DEVNULL)
+        assert snapshot() == before, 'optimized directory changed rows, order, totals or visibility'
+        # Chronological rebuilds apply the legacy list after the MCP timestamp.
+        legacy = ROOT / 'supabase/migrations/99991796204640_spots_p3_list.sql'
+        subprocess.run(command, input=legacy.read_text(), text=True, check=True, stdout=subprocess.DEVNULL)
+        replay = list((ROOT / 'supabase/migrations').glob('*_spots_list_optimized_replay_order.sql'))
+        assert len(replay) == 1
+        subprocess.run(command, input=replay[0].read_text(), text=True, check=True, stdout=subprocess.DEVNULL)
+        assert snapshot() == before, 'ordered replay changed directory behavior'
+        language = subprocess.run(command, input="select lanname from pg_proc p join pg_language l on l.oid=p.prolang where p.oid='api_private.list_spots(text,text,text,uuid,integer,integer)'::regprocedure;", text=True, capture_output=True, check=True)
+        assert language.stdout.strip() == 'plpgsql', 'legacy SQL overwrote optimized function'
+        subprocess.run(command, input=ASSERTIONS, text=True, check=True, stdout=subprocess.DEVNULL)
+        print('PASS: 52 deployment/rebuild parity cases covering order, images, cities, filters, pagination and visibility')
+        print('PASS: 26 before/after directory parity cases covering order, images, cities, filters, pagination and visibility')
         print('PASS: spots migrations, collision suffixes, redirects, restored duplicates, index, role/search/pagination filters, anonymous and member visibility, helper grants')
     finally:
         subprocess.run(control + ['-m', 'immediate', '-w', 'stop'], check=True, stdout=subprocess.DEVNULL)
