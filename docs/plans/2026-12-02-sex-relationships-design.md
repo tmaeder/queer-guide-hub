@@ -1,0 +1,11 @@
+# Sex & relationships within Knowledge
+
+User approved the seven-topic section on 2 December 2026.
+
+Add `/tags/sex-relationships` as a sibling of Health in the existing Knowledge workspace. Cover sexual well-being, sex positions, sex advice, sex and relationships, sex toys, kink and BDSM, and consent and safer sex. Group existing published glossary entries and topic routes; preserve their canonical URLs, editorial references, translations and age/safe-mode gates. Link to Health for clinical resources. Add a glossary search form using the existing `q` parameter.
+
+Analysis: the current taxonomy already contains Sex & Kink (practices, dynamics, fetishes, gear, community and positions), Relationships & Family (dating, structures and partnership), Health (sexual health) and Safety & Consent (consent and safer sex). These concepts are separated across glossary branches. Knowledge has no dedicated reader entry point joining the requested topics. Reuse this taxonomy and the existing editorial workflow rather than creating duplicate terms or a parallel article store. Check candidate destinations against current public data before linking them.
+
+Extend the established paper/ink design and resource-row composition: shared Knowledge navigation, compact introduction, searchable glossary, topic anchors, seven clearly titled reading sections with direct links and brief orientation, then related Health resources. Use the existing type scale, semantic spacing/radius tokens, keyboard focus and responsive layout. Keep interface copy in all eleven supported locales. New copy describes reading destinations without introducing clinical or instructional claims.
+
+Register the route before generic tag detail matching. Add Knowledge and global navigation, crawler metadata/body, reserved slug and generated route discovery. Verify locale preservation, search encoding, all seven topics, linked destinations, browser history, responsive layout and age-gated destinations. Run relevant tests, type checks and production build; land through the existing repository deployment pipeline and check the live page before completion.
