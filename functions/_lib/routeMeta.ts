@@ -133,6 +133,11 @@ export const STATIC_ROUTE_META: Record<string, RouteMeta> = {
     description:
       'Sexual health, chemsex, mental well-being and gender-affirming care. Find a guide, understand a chart or look for support.',
   },
+  '/tags/sex-relationships': {
+    title: 'Sex & Relationships: Well-being, Toys, Kink & BDSM | Queer Guide',
+    description:
+      'Sexual well-being, positions, advice, relationships, toys, kink and BDSM. Start with a topic or search the glossary.',
+  },
   // This table also drives sitemap-static.xml (it enumerates the indexable keys
   // here), so an entry is what makes the page reachable by search at all — not
   // merely what titles it.

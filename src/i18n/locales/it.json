@@ -130,7 +130,9 @@
     "days": "Giornate di sensibilizzazione",
     "daysHint": "Date, significato e partecipazione",
     "health": "Salute",
-    "healthHint": "Guide, diagrammi e cure"
+    "healthHint": "Guide, diagrammi e cure",
+    "sexRelationships": "Sesso e relazioni",
+    "sexRelationshipsHint": "Benessere, intimità e gioco"
   },
   "eventTypes": {
     "party": "Festa",
@@ -2512,7 +2514,8 @@
       "meetDiscover": "Scopri",
       "meetups": "Incontri",
       "days": "Giornate di sensibilizzazione",
-      "health": "Salute"
+      "health": "Salute",
+      "sexRelationships": "Sesso e relazioni"
     },
     "intents": {
       "knowledge": {
@@ -7507,5 +7510,78 @@
     "supportDescription": "Trova organizzazioni o servizi di sostegno. Verifica servizi attuali e requisiti di accesso sui loro siti.",
     "organizations": "Organizzazioni di sostegno",
     "help": "Aiuto e sostegno in caso di crisi"
+  },
+  "sexRelationships": {
+    "metaTitle": "Sesso e relazioni: benessere, sex toy, kink e BDSM",
+    "lede": "Esplora benessere sessuale, posizioni, consigli, relazioni, sex toy, kink e BDSM. Scegli un tema o cerca nel glossario.",
+    "searchLabel": "Cerca nel glossario",
+    "searchPlaceholder": "Prova consenso, desiderio o un sex toy",
+    "search": "Cerca",
+    "topicsLabel": "Esplora i temi",
+    "relatedTitle": "Guide alla salute e supporto",
+    "relatedDescription": "Per test delle IST, prevenzione, chemsex e assistenza, continua nella sezione Salute.",
+    "relatedLink": "Esplora Salute",
+    "topics": {
+      "well-being": {
+        "title": "Benessere sessuale",
+        "description": "Leggi di desiderio, risposta sessuale e rapporto con il corpo.",
+        "browse": "Esplora la salute sessuale"
+      },
+      "positions": {
+        "title": "Posizioni sessuali",
+        "description": "Esplora le definizioni delle posizioni e dei ruoli sessuali nel glossario.",
+        "browse": "Esplora tutte le posizioni"
+      },
+      "advice": {
+        "title": "Consigli sul sesso",
+        "description": "Inizia da comunicazione, limiti ed esplorazione di sé. Ogni voce include riferimenti e letture correlate.",
+        "browse": "Esplora pratiche e gioco"
+      },
+      "relationships": {
+        "title": "Sesso e relazioni",
+        "description": "Esplora accordi, strutture relazionali e modi di entrare in contatto.",
+        "browse": "Esplora le strutture relazionali"
+      },
+      "toys": {
+        "title": "Sex toy",
+        "description": "Impara il vocabolario di sex toy e accessori e consulta le voci complete per il contesto.",
+        "browse": "Esplora sex toy e accessori"
+      },
+      "kink-bdsm": {
+        "title": "Kink e BDSM",
+        "description": "Comprendi kink, dinamiche di potere, bondage e aftercare attraverso le voci del glossario.",
+        "browse": "Esplora dinamiche e ruoli"
+      },
+      "consent-safer-sex": {
+        "title": "Consenso e sesso più sicuro",
+        "description": "Trova letture su consenso e negoziazione, la guida alle IST e il glossario del sesso più sicuro.",
+        "browse": "Esplora il sesso più sicuro"
+      }
+    },
+    "entries": {
+      "libido": "Libido",
+      "sexual-response-cycle": "Ciclo della risposta sessuale",
+      "body-image": "Immagine corporea",
+      "missionary": "Missionario",
+      "doggy-style": "Da dietro",
+      "side": "Side",
+      "communication": "Comunicazione",
+      "sexual-boundaries": "Limiti sessuali",
+      "masturbation": "Masturbazione",
+      "monogamy": "Monogamia",
+      "polyamory": "Poliamore",
+      "open-relationship": "Relazione aperta",
+      "sex-toy": "Sex toy: introduzione",
+      "vibrator": "Vibratori",
+      "dildo": "Dildo",
+      "strap-on": "Strap-on",
+      "kink": "Kink",
+      "bdsm": "BDSM",
+      "bondage": "Bondage",
+      "aftercare": "Aftercare",
+      "consent": "Consenso",
+      "negotiation": "Negoziazione",
+      "sti-guide": "Guida alle IST"
+    }
   }
 }

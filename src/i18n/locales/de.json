@@ -130,7 +130,9 @@
     "days": "Gedenk- und Aktionstage",
     "daysHint": "Termine, Hintergründe und Mitmachen",
     "health": "Gesundheit",
-    "healthHint": "Leitfäden, Diagramme und Versorgung"
+    "healthHint": "Leitfäden, Diagramme und Versorgung",
+    "sexRelationships": "Sex & Beziehungen",
+    "sexRelationshipsHint": "Wohlbefinden, Intimität und Spiel"
   },
   "eventTypes": {
     "party": "Party",
@@ -2512,7 +2514,8 @@
       "meetDiscover": "Entdecken",
       "meetups": "Treffen",
       "days": "Gedenk- und Aktionstage",
-      "health": "Gesundheit"
+      "health": "Gesundheit",
+      "sexRelationships": "Sex & Beziehungen"
     },
     "intents": {
       "knowledge": {
@@ -7507,5 +7510,78 @@
     "supportDescription": "Organisationen und Hilfsangebote finden. Aktuelle Leistungen und Zugangsvoraussetzungen auf deren Websites prüfen.",
     "organizations": "Unterstützungsorganisationen",
     "help": "Hilfe & Krisenunterstützung"
+  },
+  "sexRelationships": {
+    "metaTitle": "Sex & Beziehungen: Wohlbefinden, Sexspielzeug, Kink & BDSM",
+    "lede": "Entdecke sexuelles Wohlbefinden, Stellungen, Tipps, Beziehungen, Sexspielzeug, Kink und BDSM. Wähle ein Thema oder suche im Glossar.",
+    "searchLabel": "Glossar durchsuchen",
+    "searchPlaceholder": "Zum Beispiel Konsens, Lust oder ein Sexspielzeug",
+    "search": "Suchen",
+    "topicsLabel": "Themen entdecken",
+    "relatedTitle": "Gesundheitswissen & Unterstützung",
+    "relatedDescription": "Für STI-Tests, Prävention, Chemsex und die Suche nach Versorgung geht es im Bereich Gesundheit weiter.",
+    "relatedLink": "Gesundheit entdecken",
+    "topics": {
+      "well-being": {
+        "title": "Sexuelles Wohlbefinden",
+        "description": "Lies über Lust, sexuelle Reaktionen und unser Verhältnis zum eigenen Körper.",
+        "browse": "Sexuelle Gesundheit durchsuchen"
+      },
+      "positions": {
+        "title": "Sexstellungen",
+        "description": "Entdecke Definitionen von Stellungen und sexuellen Rollen im Glossar.",
+        "browse": "Alle Stellungen durchsuchen"
+      },
+      "advice": {
+        "title": "Sextipps",
+        "description": "Beginne mit Kommunikation, Grenzen und Selbsterkundung. Quellen und weiterführende Texte findest du in den einzelnen Einträgen.",
+        "browse": "Praktiken & Spiel durchsuchen"
+      },
+      "relationships": {
+        "title": "Sex & Beziehungen",
+        "description": "Entdecke Beziehungsvereinbarungen, Beziehungsformen und Wege zueinander.",
+        "browse": "Beziehungsformen durchsuchen"
+      },
+      "toys": {
+        "title": "Sexspielzeug",
+        "description": "Lerne Begriffe für Sexspielzeug und Zubehör kennen. Die vollständigen Einträge bieten weiteren Kontext.",
+        "browse": "Sexspielzeug & Zubehör durchsuchen"
+      },
+      "kink-bdsm": {
+        "title": "Kink & BDSM",
+        "description": "Lerne Kink, Machtdynamiken, Bondage und Aftercare anhand bestehender Glossareinträge kennen.",
+        "browse": "Dynamiken & Rollen durchsuchen"
+      },
+      "consent-safer-sex": {
+        "title": "Konsens & Safer Sex",
+        "description": "Finde Texte über Konsens und Aushandlung sowie den STI-Leitfaden und das Safer-Sex-Glossar.",
+        "browse": "Safer Sex durchsuchen"
+      }
+    },
+    "entries": {
+      "libido": "Libido",
+      "sexual-response-cycle": "Sexueller Reaktionszyklus",
+      "body-image": "Körperbild",
+      "missionary": "Missionarsstellung",
+      "doggy-style": "Hündchenstellung",
+      "side": "Side",
+      "communication": "Kommunikation",
+      "sexual-boundaries": "Sexuelle Grenzen",
+      "masturbation": "Masturbation",
+      "monogamy": "Monogamie",
+      "polyamory": "Polyamorie",
+      "open-relationship": "Offene Beziehung",
+      "sex-toy": "Sexspielzeug: eine Einführung",
+      "vibrator": "Vibratoren",
+      "dildo": "Dildos",
+      "strap-on": "Strap-ons",
+      "kink": "Kink",
+      "bdsm": "BDSM",
+      "bondage": "Bondage",
+      "aftercare": "Aftercare",
+      "consent": "Konsens",
+      "negotiation": "Aushandlung",
+      "sti-guide": "STI-Leitfaden"
+    }
   }
 }

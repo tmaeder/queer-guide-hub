@@ -1,0 +1,109 @@
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { createInstance } from 'i18next';
+import { I18nextProvider } from 'react-i18next';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
+import { describe, expect, it, vi } from 'vitest';
+import en from '@/i18n/locales/en.json';
+import SexRelationshipsPage from '../SexRelationshipsPage';
+import { STATIC_ROUTE_BODY } from '../../../functions/_lib/routeBody';
+
+vi.mock('@/hooks/useMeta', () => ({ useMeta: vi.fn() }));
+
+const i18n = createInstance();
+void i18n.init({ lng: 'en', resources: { en: { translation: en } }, initImmediate: false });
+
+function Location() {
+  const location = useLocation();
+  return <output aria-label="Current URL">{location.pathname + location.search}</output>;
+}
+
+function renderPage(path = '/tags/sex-relationships') {
+  return render(
+    <I18nextProvider i18n={i18n}>
+      <MemoryRouter initialEntries={[path]}>
+        <Routes>
+          <Route path="/:locale?/tags/sex-relationships" element={<SexRelationshipsPage />} />
+          <Route path="/:locale?/tags" element={<p>Glossary results</p>} />
+        </Routes>
+        <Location />
+      </MemoryRouter>
+    </I18nextProvider>,
+  );
+}
+
+describe('Sex & relationships knowledge section', () => {
+  it('makes all seven requested topics directly reachable with meaningful reading links', () => {
+    renderPage();
+    const topics = screen.getByRole('navigation', { name: 'Topics' });
+    const categories = [
+      ['Sexual well-being', 'sexual-health'],
+      ['Sex positions', 'sex-positions'],
+      ['Sex advice', 'practices-play'],
+      ['Sex & relationships', 'relationship-structures'],
+      ['Sex toys', 'gear-aesthetics'],
+      ['Kink & BDSM', 'bdsm-power-exchange'],
+      ['Consent & safer sex', 'safer-sex'],
+    ];
+    expect(within(topics).getAllByRole('link')).toHaveLength(7);
+    for (const [title, slug] of categories) {
+      const region = screen.getByRole('region', { name: title });
+      const anchor = within(topics).getByRole('link', { name: title });
+      expect(anchor).toHaveAttribute('href', `#${region.id}`);
+      const links = within(region).getAllByRole('link');
+      expect(links[0]).toHaveAttribute('href', `/tags/c/${slug}`);
+      expect(links.length).toBeGreaterThanOrEqual(4);
+      expect(region).toHaveTextContent(/\S{4}/);
+    }
+    expect(screen.getByRole('link', { name: 'Consent', exact: true })).toHaveAttribute(
+      'href',
+      '/tags/consent',
+    );
+    expect(screen.getByRole('link', { name: 'Browse Health' })).toHaveAttribute(
+      'href',
+      '/tags/health',
+    );
+  });
+
+  it('preserves the locale for every reading link and marks the Knowledge section active', () => {
+    renderPage('/de/tags/sex-relationships');
+    for (const link of screen.getAllByRole('link')) {
+      const href = link.getAttribute('href')!;
+      expect(href.startsWith('#') || href.startsWith('/de/')).toBe(true);
+    }
+    const navigation = screen.getByRole('navigation', { name: 'Knowledge sections' });
+    expect(within(navigation).getByRole('link', { name: 'Sex & relationships' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(within(navigation).getByRole('link', { name: 'Health' })).not.toHaveAttribute(
+      'aria-current',
+    );
+  });
+
+  it('searches the existing glossary with a trimmed, encoded query in the current locale', () => {
+    renderPage('/de/tags/sex-relationships');
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: '  consent & care  ' } });
+    fireEvent.submit(screen.getByRole('search'));
+    expect(screen.getByLabelText('Current URL')).toHaveTextContent('/de/tags?q=consent+%26+care');
+  });
+
+  it('opens the full glossary for a blank search', () => {
+    renderPage();
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: '   ' } });
+    fireEvent.submit(screen.getByRole('search'));
+    expect(screen.getByLabelText('Current URL')).toHaveTextContent('/tags');
+    expect(screen.getByLabelText('Current URL')).not.toHaveTextContent('?');
+  });
+
+  it('gives crawlers every topic and reading destination available to readers', () => {
+    renderPage();
+    const crawlerLinks = STATIC_ROUTE_BODY['/tags/sex-relationships'].links!.map(
+      (link) => link.href,
+    );
+    for (const region of screen.getAllByRole('region')) {
+      for (const link of within(region).getAllByRole('link')) {
+        expect(crawlerLinks).toContain(link.getAttribute('href'));
+      }
+    }
+  });
+});
