@@ -129,7 +129,7 @@ async function scanFestival(db: ReturnType<typeof getServiceClient>, scan: Festi
   if (!dryRun) {
     const next = ['partial','partial_error'].includes(status) && queue.length ? 15 * 60000 : errors.length ? 24 * 3600000 : 3 * 24 * 3600000
     const { error } = await db.from('festival_programme_scans').update({
-      pending_urls: ['partial','partial_error'].includes(status) && queue.length ? queue : [], visited_urls: ['partial','partial_error'].includes(status) && queue.length ? [...visited] : [],
+      pending_urls: ['partial','partial_error'].includes(status) && queue.length ? queue : [], visited_urls: deferred.size ? [] : ['partial','partial_error'].includes(status) && queue.length ? [...visited] : [],
       last_scanned_at: new Date().toISOString(), next_scan_at: new Date(Date.now() + next).toISOString(),
       last_status: capped ? 'page_limit' : status, last_result: summary, lease_until: null, lease_token: null,
     }).eq('festival_id', scan.festival_id).eq('lease_token', scan.lease_token)
