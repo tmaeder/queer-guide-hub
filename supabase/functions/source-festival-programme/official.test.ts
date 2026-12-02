@@ -36,3 +36,30 @@ Deno.test('co-organiser calendar date supersedes stale festival-week copy',()=>{
  assertEquals(found[0].start,'2026-11-20T18:00:00.000Z')
  assertEquals(officialEvents(html,'https://csdmagdeburg.de/event/?id=30967',scan).length,0)
 })
+
+Deno.test('touring screenings remain scoped to city and validate published weekday against edition year',()=>{
+ const html='<title>Test Film / queerfilmfestival</title><div class="row bopen"><div class="crewbl"><h5>Berlin</h5></div><div class="crewb"><p class="cfirst">Kino</p><p class="csecond">am Samstag 12. September, um 21:00 Uhr</p></div></div>'
+ const current={...scan,city:'Berlin',start_date:'2026-09-10T00:00:00+02:00',end_date:'2026-09-16T00:00:00+02:00'}
+ assertEquals(officialEvents(html,'https://queerfilmfestival.net/de/programm/test/',current).length,1)
+ assertEquals(officialEvents(html,'https://queerfilmfestival.net/de/programm/test/',{...current,city:'Dresden'}).length,0)
+ assertEquals(officialEvents(html.replace('Samstag','Freitag'),'https://queerfilmfestival.net/de/programm/test/',current).length,0)
+})
+Deno.test('Queersicht pagination cards retain early-morning local clocks and require current edition evidence',()=>{
+ const html='<a href="/de/programm/themenschwerpunkte-2026">Theme</a><a class="spieltag" href="/de/film/shorts"><div class="filmdaten"><div class="details">Sonntag</div><div class="details">0:45</div><div class="details">Kino in der Reitschule</div></div><h1 class="filmtitel">Short films</h1></a>'
+ const current={...scan,start_date:'2026-11-05T00:00:00+01:00',end_date:'2026-11-11T00:00:00+01:00'}
+ assertEquals(officialEvents(html,'https://queersicht.ch/de/programm-offiziell',current)[0].start,'2026-11-07T23:45:00.000Z')
+ assertEquals(officialEvents(html.replace('themenschwerpunkte-2026','themenschwerpunkte-2025'),'https://queersicht.ch/de/programm-offiziell',current).length,0)
+})
+
+Deno.test('Coast programme uses explicit 12-hour clock and published duration',()=>{
+ const html='<div><h1>Reading</h1><p><span>16 October 2026</span><span>•</span><span>12:30pm</span><span>1 hour 30 min</span></p><p><span>Attenborough Centre</span></p></div>'
+ const found=officialEvents(html,'https://coastisqueer.com/event/reading',{...scan,timezone:'Europe/London'})
+ assertEquals(found.length,1);assertEquals(found[0].start,'2026-10-16T11:30:00.000Z')
+ assertEquals(found[0].end,'2026-10-16T13:00:00.000Z')
+})
+
+Deno.test('Soura feature screenings and short blocks keep their separate programme identities',()=>{
+ const html='<a href="https://sinematranstopia.com">SiNEMA TRANSTOPIA</a><div class="toggle"><h3 class="toggle-title">Feature Films</h3><a href="/home/program-2026/feature/">Feature</a><div class="date-duration-1"><p>Fri, Oct 2, 20:00</p></div></div><div class="toggle"><h3 class="toggle-title">Short Film Program 1: Crossing the Line</h3><a href="/home/program-2026/short/">Component short</a><div class="date-duration"><p>Fri, Oct 2, 18:00 – 74 mins</p></div></div>'
+ const found=officialEvents(html,'https://sourafilmfest.com/program-2026/',scan)
+ assertEquals(found.length,2);assertEquals(found.map(e=>e.title),['Feature','Short Film Program 1: Crossing the Line'])
+})
