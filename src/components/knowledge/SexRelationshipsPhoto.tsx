@@ -30,7 +30,7 @@ export function SexRelationshipsPhoto({
       <figcaption className="mt-1 text-13 text-muted-foreground">
         <a
           href={image.source}
-          aria-label={`${image.photographer} · Pexels`}
+          aria-label={`${image.photographer} · ${image.platform}`}
           className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
         >
           <bdi>{image.photographer}</bdi>

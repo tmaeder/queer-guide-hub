@@ -21,7 +21,8 @@ import { useReferenceTaxonomy } from '@/hooks/useReferenceTaxonomy';
  * - **No image hero.** A 16:9 plate with a `linear-gradient(rgba(…))` scrim and
  *   white text was the most off-system element on the page; the title now sits
  *   in the masthead where Anton runs at 52/76px, and the image is an
- *   ink-framed figure with its attribution INSIDE the frame.
+ *   credited figure. Curated Sex & relationships entries use a modest
+ *   photograph beside the definition in the shared headerMedia slot.
  * - **No relationship graph.** It rendered the whole *category's* graph, not
  *   this tag's neighbourhood, so the interchange band says the same thing more
  *   truthfully in 0 KB. The graph lives on /tags?view=graph.
@@ -455,9 +456,6 @@ export default function TagDetail() {
     // overwrite an incoming chart fragment before the reader can open it.
     if (!tag || (isAdult && !ageAffirmation.affirmed)) return [];
     const s: RouteStation[] = [];
-    if (articlePhoto) {
-      s.push({ id: 'photo', title: t('tags.photo.eyebrow', 'Photograph') });
-    }
     if (tag.description || tag.long_description) {
       s.push({ id: 'about', title: t('tags.detail.about', 'About') });
       s.push(...(wiki?.sections ?? []).map((x) => ({ ...x, depth: 2 as const })));
@@ -821,7 +819,7 @@ export default function TagDetail() {
 
   const body = (
     <>
-      {displayDescription && facts.length > 0 && <FactGrid facts={facts} />}
+      {!articlePhoto && displayDescription && facts.length > 0 && <FactGrid facts={facts} />}
 
       {stations.length > 1 && (
         <RouteStrip
@@ -833,31 +831,20 @@ export default function TagDetail() {
         />
       )}
 
-      {articlePhoto && (
-        <section
-          id="photo"
-          aria-label={t('tags.photo.eyebrow', 'Photograph')}
-          className={SECTION_SCROLL_MARGIN}
-        >
-          <SexRelationshipsPhoto
-            photo={articlePhoto}
-            alt={t(`sexRelationships.photos.${articlePhoto}`)}
-            sizes="(min-width: 1024px) 65vw, 100vw"
-          />
-        </section>
-      )}
-
       {tag.long_description && (
-        <section id="about" className={SECTION_SCROLL_MARGIN}>
+        <section
+          id="about"
+          className={`${SECTION_SCROLL_MARGIN} ${articlePhoto ? 'max-w-reading' : ''}`}
+        >
           {wiki ? (
-            <div className="mt-6">
+            <div className={articlePhoto ? undefined : 'mt-6'}>
               <TagWikiContent html={wiki.htmlWithIds} currentSlug={tag.slug} />
             </div>
           ) : tag.long_description ? (
             <GlossaryLinkedProse
               text={tag.long_description}
               currentSlug={tag.slug}
-              className="qg-cms-body mt-6"
+              className={articlePhoto ? 'qg-cms-body' : 'qg-cms-body mt-6'}
             />
           ) : null}
         </section>
@@ -961,6 +948,7 @@ export default function TagDetail() {
 
   const rail = (
     <>
+      {articlePhoto && displayDescription && facts.length > 0 && <FactGrid facts={facts} />}
       {stats.length > 0 && (
         <SidebarCard eyebrow={t('tags.detail.whereItAppears', 'Where it appears')}>
           {/* Plain labels: StatLine keys its rows by `label`, so it takes a
@@ -1081,15 +1069,29 @@ export default function TagDetail() {
   const footer = (
     <section
       aria-labelledby="tag-end-of-line"
-      className="overflow-hidden rounded-container bg-foreground p-6 text-background md:p-8"
+      className={
+        articlePhoto
+          ? 'py-2'
+          : 'overflow-hidden rounded-container bg-foreground p-6 text-background md:p-8'
+      }
     >
-      <p className="text-2xs font-bold uppercase tracking-label text-background/70">
+      <p
+        className={
+          articlePhoto ? 'hidden' : 'text-2xs font-bold uppercase tracking-label text-background/70'
+        }
+      >
         {t('tags.endOfLine.eyebrow', 'End of line')}
       </p>
       <h2 id="tag-end-of-line" className="mt-1 font-display text-headline leading-tight">
         {t('tags.detail.everythingTagged', 'Everything tagged {{name}}', { name: tag.name })}
       </h2>
-      <p className="mt-2 max-w-reading text-13 leading-relaxed text-background/80">
+      <p
+        className={
+          articlePhoto
+            ? 'mt-2 max-w-reading text-body leading-relaxed text-muted-foreground'
+            : 'mt-2 max-w-reading text-13 leading-relaxed text-background/80'
+        }
+      >
         {t(
           'tags.detail.everythingTaggedBodyFormatted',
           '{{formattedCount}} items across the guide carry this tag.',
@@ -1101,7 +1103,11 @@ export default function TagDetail() {
       </p>
       <LocalizedLink
         to={`/search?tags=${encodeURIComponent(tag.slug)}`}
-        className="mt-4 inline-flex items-center gap-2 rounded-element bg-background/15 px-4 py-2 text-13 font-bold text-background no-underline transition-colors hover:bg-background hover:text-foreground"
+        className={
+          articlePhoto
+            ? 'mt-4 inline-flex min-h-11 items-center gap-2 text-body font-bold underline underline-offset-4 hover:text-muted-foreground'
+            : 'mt-4 inline-flex items-center gap-2 rounded-element bg-background/15 px-4 py-2 text-13 font-bold text-background no-underline transition-colors hover:bg-background hover:text-foreground'
+        }
       >
         <TransitIcon name="search" size={22} />
         {t('tags.detail.searchTagged', 'Search everything tagged {{name}}', { name: tag.name })}
@@ -1121,6 +1127,20 @@ export default function TagDetail() {
       affirmed={ageAffirmation.affirmed}
       onDecline={() => navigate('/tags')}
     >
+      {articlePhoto && (
+        <PageContainer
+          as="nav"
+          flush
+          aria-label={t('knowledge.sexRelationships', 'Sex & relationships')}
+        >
+          <LocalizedLink
+            to="/tags/sex-relationships"
+            className="inline-flex min-h-11 items-center py-2 text-body font-bold underline underline-offset-4"
+          >
+            {t('knowledge.sexRelationships', 'Sex & relationships')}
+          </LocalizedLink>
+        </PageContainer>
+      )}
       <SinglePage
         type="tag"
         eyebrow={taxonomyPath || t('tags.hero.eyebrow', 'Glossary')}
@@ -1134,7 +1154,23 @@ export default function TagDetail() {
         status={
           ENTITY_KIND_LABELS[(tag as { entity_kind?: string }).entity_kind ?? ''] ?? undefined
         }
-        density="dense"
+        density={articlePhoto ? 'compact' : 'dense'}
+        headerMedia={
+          articlePhoto ? (
+            <section
+              id="photo"
+              aria-label={t('tags.photo.eyebrow', 'Photograph')}
+              className={`${SECTION_SCROLL_MARGIN} w-full max-w-sm lg:justify-self-end`}
+            >
+              <SexRelationshipsPhoto
+                photo={articlePhoto}
+                alt={t(`sexRelationships.photos.${articlePhoto}`)}
+                priority
+                sizes="(min-width: 640px) 384px, 100vw"
+              />
+            </section>
+          ) : undefined
+        }
         lead={
           displayDescription ? (
             <span

@@ -38,7 +38,7 @@ const MOBILE = { width: 390, height: 844 };
 // the h1 sometimes sees an empty chart, so wait for the chart itself.
 const MARKS = 'main span[style*="border-color"]';
 async function waitForChart(page: import('@playwright/test').Page) {
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible(RENDER);
+  await expect(page.getByRole('heading', { level: 1, name: /STI guide/i })).toBeVisible(RENDER);
   await expect
     .poll(() => page.locator(MARKS).count(), { ...RENDER, message: 'chart never rendered' })
     .toBeGreaterThan(50);
@@ -48,7 +48,7 @@ test.describe('@smoke STI guide', () => {
   test('practice bands are grouped once each, not once per run', async ({ page }) => {
     await page.setViewportSize(DESKTOP);
     await page.goto('/tags/sti-guide');
-    await expect(page.getByRole('heading', { level: 2, name: /STI guide/i })).toBeVisible(RENDER);
+    await expect(page.getByRole('heading', { level: 1, name: /STI guide/i })).toBeVisible(RENDER);
 
     const bands = page.locator('th[scope="colgroup"]');
     await expect(bands.first()).toBeVisible(RENDER);
@@ -149,7 +149,7 @@ test.describe('@smoke STI guide', () => {
   }) => {
     await page.setViewportSize(DESKTOP);
     await page.goto('/tags/sti-guide');
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible(RENDER);
+    await expect(page.getByRole('heading', { level: 1, name: /STI guide/i })).toBeVisible(RENDER);
 
     for (const level of ['High risk', 'Medium risk', 'Low risk']) {
       await expect(page.getByText(level, { exact: false }).first()).toBeVisible(RENDER);
@@ -171,7 +171,7 @@ test.describe('@smoke STI guide', () => {
   test('the rail links each plate, so one section can be shared on its own', async ({ page }) => {
     await page.setViewportSize(DESKTOP);
     await page.goto('/tags/sti-guide');
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible(RENDER);
+    await expect(page.getByRole('heading', { level: 1, name: /STI guide/i })).toBeVisible(RENDER);
 
     for (const id of ['transmission-h', 'protect-h', 'testing-h', 'testing-sites']) {
       await expect(page.locator(`nav a[href="#${id}"]`)).toHaveCount(1, RENDER);

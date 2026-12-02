@@ -64,7 +64,7 @@ export default function SexRelationshipsPage() {
       id: 'kink-bdsm',
       links: ['kink', 'bdsm', 'bondage', 'aftercare'],
       category: 'bdsm-power-exchange',
-      photo: 'woven-rope' as const,
+      photo: 'metal-cuffs' as const,
     },
     {
       id: 'consent-safer-sex',
