@@ -11,6 +11,10 @@ vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock('@/hooks/useMarketplace', () => ({
   useMarketplace: () => ({ items: [], isLoading: false, incrementViews: vi.fn() }),
 }));
+const breadcrumbTrail = vi.fn();
+vi.mock('@/contexts/BreadcrumbContext', () => ({
+  useBreadcrumbs: (items: unknown) => breadcrumbTrail(items),
+}));
 const useMeta = vi.fn();
 vi.mock('@/hooks/useMeta', () => ({ useMeta: (o: unknown) => useMeta(o) }));
 vi.mock('@/hooks/usePageFetchers', () => ({
@@ -44,6 +48,7 @@ function wrap(initialPath = '/marketplace/m1') {
 describe('MarketplaceItemDetail', () => {
   beforeEach(() => {
     useMeta.mockClear();
+    breadcrumbTrail.mockClear();
     state.listing = null;
   });
 
@@ -105,5 +110,27 @@ describe('MarketplaceItemDetail', () => {
       expect(last?.title).toBe('Example product');
       expect(last?.noIndex).toBe(noIndex);
     });
+  });
+
+  it('publishes department parent instead of generic merchant category', async () => {
+    state.listing = {
+      id: 'm1',
+      slug: 'm1',
+      title: 'Example product',
+      category: 'products',
+      department: 'apparel',
+      price: 20,
+      images: [],
+      content_rating: 'sfw',
+    };
+    render(wrap());
+    await waitFor(() => {
+      expect(breadcrumbTrail.mock.lastCall?.[0]).toEqual(
+        expect.arrayContaining([{ label: 'Apparel', href: '/marketplace/category/apparel' }]),
+      );
+    });
+    expect(breadcrumbTrail.mock.lastCall?.[0]).not.toEqual(
+      expect.arrayContaining([expect.objectContaining({ href: '/marketplace/category/products' })]),
+    );
   });
 });

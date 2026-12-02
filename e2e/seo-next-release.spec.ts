@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { MARKETPLACE_DEPARTMENT_META } from '../src/lib/seoMeta';
+import { MARKETPLACE_DEPARTMENT_META, PUBLIC_CONTENT_LINKS } from '../src/lib/seoMeta';
 import { waitForAppReady } from './support/appReady';
 
 const bot = {
@@ -45,9 +45,7 @@ test.describe('public crawl discovery follow-up', () => {
     request,
   }) => {
     const hub = await (await request.get('/news', { headers: bot })).text();
-    const paths = [...hub.matchAll(/href="(\/news\/[^"/?#]+)"/g)].map(
-      (match) => match[1],
-    );
+    const paths = [...hub.matchAll(/href="(\/news\/[^"/?#]+)"/g)].map((match) => match[1]);
     for (const path of [...new Set(paths)].slice(0, 10)) {
       const response = await request.get(path, { headers: bot });
       expect(response.status(), path).toBe(200);
@@ -86,4 +84,48 @@ test.describe('public crawl discovery follow-up', () => {
       expect(html).toContain('noindex,nofollow');
     }
   });
+
+  test('homepage exposes all public content sections in HTML and rendered navigation', async ({
+    request,
+    page,
+  }) => {
+    const html = await (await request.get('/', { headers: bot })).text();
+    for (const { href } of PUBLIC_CONTENT_LINKS) expect(html).toContain(`href="${href}"`);
+    await page.goto('/');
+    const navigation = page.getByRole('navigation', { name: 'Browse', exact: true });
+    for (const { href } of PUBLIC_CONTENT_LINKS) {
+      await expect(navigation.locator(`a[href="${href}"]`)).toBeVisible();
+    }
+  });
+
+  test('classified product links its published department before and after rendering', async ({
+    request,
+    page,
+  }) => {
+    const department = '/marketplace/category/apparel';
+    const hub = await (await request.get(department, { headers: bot })).text();
+    const paths = [...hub.matchAll(/href="(\/marketplace\/[^"/?#]+)"/g)]
+      .map((match) => match[1])
+      .filter((path) => !['/marketplace/categories', '/marketplace/brands'].includes(path));
+    expect(paths.length).toBeGreaterThan(0);
+    const response = await request.get(paths[0], { headers: bot });
+    expect(response.status()).toBe(200);
+    expect(await response.text()).toContain(`href="${department}"`);
+    await page.goto(paths[0]);
+    await expect(page.locator(`a[href="${department}"]`).first()).toBeVisible();
+  });
+});
+
+test('identity sitemap excludes intentionally noindexed venue landings', async ({ request }) => {
+  const sitemapResponse = await request.get('/sitemap-landings.xml');
+  expect(sitemapResponse.status()).toBe(200);
+  const xml = await sitemapResponse.text();
+  for (const slug of ['trans-friendly', 'lesbian', 'non-binary-friendly', 'bipoc-led', 'sober']) {
+    const path = `/spaces/${slug}`;
+    const response = await request.get(path, { headers: bot });
+    expect(response.status(), path).toBe(200);
+    const html = await response.text();
+    const excluded = /<meta name="robots" content="noindex[^"]*"/.test(html);
+    expect(xml.includes(`https://queer.guide${path}</loc>`), path).toBe(!excluded);
+  }
 });

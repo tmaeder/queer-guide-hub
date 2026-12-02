@@ -1,6 +1,7 @@
 import { boundArticleBody, cleanContent, cleanExcerpt } from '../../src/utils/htmlDecode';
 import {
   marketplaceBrandDescription,
+  marketplaceDepartmentLink,
   listingIndexable,
   INDEXABLE_LISTING_RATINGS,
 } from '../../src/lib/seoMeta';
@@ -2815,7 +2816,7 @@ async function marketplaceListingDetail(
   const rows = await fetchRows(
     env,
     'marketplace_listings',
-    'id,title,slug,description,images,brand,business_name,price,currency,in_stock,availability,category,content_rating,updated_at',
+    'id,title,slug,description,images,brand,business_name,price,currency,in_stock,availability,category,department,content_rating,updated_at',
     `slug=eq.${encodeURIComponent(slug)}&or=(status.is.null,status.eq.active)&duplicate_of_id=is.null`,
     1,
   );
@@ -2831,6 +2832,7 @@ async function marketplaceListingDetail(
   const price = numField(row, 'price');
   const currency = stringField(row, 'currency')?.toUpperCase();
   const indexable = listingIndexable(row);
+  const departmentLink = marketplaceDepartmentLink(stringField(row, 'department'));
   const adult =
     !indexable &&
     !(INDEXABLE_LISTING_RATINGS as readonly string[]).includes(
@@ -2881,6 +2883,7 @@ async function marketplaceListingDetail(
         <li><a href="/marketplace">Marketplace</a></li>
         <li><a href="/marketplace/brands">All makers</a></li>
         <li><a href="/marketplace/categories">Categories</a></li>
+        ${departmentLink ? `<li><a href="${escape(departmentLink.href)}">${escape(departmentLink.label)}</a></li>` : ''}
       </ul>
     </nav>
   </main>`;

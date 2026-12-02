@@ -81,3 +81,28 @@ export function listingIndexable(row: {
     Number.isFinite(row.price)
   );
 }
+
+export const PUBLIC_CONTENT_LINKS = [
+  { href: '/travel', label: 'Plan safer queer travel', labelKey: 'header.nav.travel' },
+  { href: '/news', label: 'Read curated LGBTQ+ news', labelKey: 'header.nav.news' },
+  {
+    href: '/personalities',
+    label: 'Discover LGBTQ+ people and biographies',
+    labelKey: 'knowledge.personalities',
+  },
+  {
+    href: '/marketplace',
+    label: 'Shop the LGBTQ+ marketplace',
+    labelKey: 'header.nav.marketplace',
+  },
+] as const;
+
+export function marketplaceDepartmentLink(
+  department: string | null | undefined,
+): { href: string; label: string } | null {
+  const slug = department?.trim().toLowerCase();
+  const href = `/marketplace/category/${slug}`;
+  return slug && MARKETPLACE_DEPARTMENT_META[href]
+    ? { href, label: DEPARTMENT_LABELS[slug] }
+    : null;
+}
