@@ -99,9 +99,12 @@ end $$;
 
 update public.admin_automations set description='Native recurring festival checks: keep registered official sites under monitoring between editions. Crawl programmes, screening details, calendars and PDF booklets; retain failures and incomplete coverage for review. Only explicit documented permanent closure retires a requested source.',updated_at=now() where slug='festival_programme_scan';
 
-insert into public.festival_programme_monitors(festival_id,source_urls) values
+insert into public.festival_programme_monitors(festival_id,source_urls)
+select seed.festival_id::uuid, seed.source_urls
+from (values
 ('18187ce9-c449-46fb-a44d-eb50ebaf2bee',array['https://queer-festival.de/']),
-('2f6fff5e-d765-4e97-b888-ba72d457de30',array['https://lilaqueerfestival.ch/','https://lilaqueerfestival.ch/programm'])
+('2f6fff5e-d765-4e97-b888-ba72d457de30',array['https://lilaqueerfestival.ch/','https://lilaqueerfestival.ch/programm'])) as seed(festival_id,source_urls)
+join public.festivals f on f.id=seed.festival_id::uuid
 on conflict(festival_id) do update set source_urls=excluded.source_urls;
 create table public.festival_programme_directory (
  url text primary key,member_urls text[] not null default '{}',last_checked_at timestamptz,last_result jsonb not null default '{}'
