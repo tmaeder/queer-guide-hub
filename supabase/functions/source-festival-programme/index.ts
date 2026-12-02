@@ -67,7 +67,7 @@ async function scanFestival(db: ReturnType<typeof getServiceClient>, scan: Festi
       for (const link of links.sort((a, b) => Number(a.includes('?')) - Number(b.includes('?')))) {
         if (!visited.has(link) && !queue.includes(link) && queue.length < MAX_QUEUE) queue.push(link)
       }
-      if (!parsed.events.length && /\/events?\/[^/?]+/.test(new URL(page.url).pathname) && Date.now() < deadline - 20000) {
+      if (!parsed.events.length && !/\.ics$/i.test(new URL(page.url).pathname) && Date.now() < deadline - 20000) {
         const text = programmeText(page.body)
         // No paid inference during dry runs. The preview still reports all structured events.
         if (!dryRun && text.length >= 150) {
