@@ -308,7 +308,13 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   if (redirect) return new Response(null, { status: 301, headers: { Location: redirect } });
   // Spots URL switch (off by default): /venues/:slug and /organizations/:slug -> /spots/:slug.
   const spotTarget = spotsRedirect(env, cleanPath, locale, url.search);
-  if (spotTarget) return new Response(null, { status: 301, headers: { Location: spotTarget } });
+  if (spotTarget) {
+    const renamedTarget = await resolveSlugRedirect(env, cleanPath);
+    const location = renamedTarget
+      ? (spotsRedirect(env, renamedTarget, locale, url.search) ?? spotTarget)
+      : spotTarget;
+    return new Response(null, { status: 301, headers: { Location: location } });
+  }
 
   // Public HTTP clients receive the same content as crawlers. Negotiate only
   // explicit, public introductory pages, never private/member or gated data.

@@ -113,3 +113,55 @@ describe('/spots/:slug canonical', () => {
     expect(r?.canonicalPath).toBeUndefined();
   });
 });
+
+describe('spots redirects through middleware', () => {
+  it('keeps a renamed organization distinct from the venue that owns its old slug', async () => {
+    mockDb({
+      venues: [{ id: 'v1', slug: 'acme' }],
+      organizations: [{ id: 'o1', slug: 'acme-org' }],
+      org_slug_redirects: [{ old_slug: 'acme', organization_id: 'o1' }],
+    });
+    const { onRequest } = await import('../_middleware');
+    const response = await onRequest({
+      request: new Request('https://queer.guide/de/organizations/acme?ref=old'),
+      env: ON,
+      next: vi.fn(),
+      waitUntil: vi.fn(),
+    } as unknown as Parameters<typeof onRequest>[0]);
+    expect(response.status).toBe(301);
+    expect(response.headers.get('Location')).toBe('/de/spots/acme-org?ref=old');
+  });
+});
+
+describe('sitemap caches across the spots switch', () => {
+  it('never reuses the other switch state for the index or spots sitemap', async () => {
+    const cache = new Map<string, Response>();
+    vi.stubGlobal('caches', {
+      default: {
+        match: async (request: Request) => cache.get(request.url)?.clone(),
+        put: async (request: Request, response: Response) => {
+          cache.set(request.url, response);
+        },
+      },
+    });
+    mockDb({});
+    const { onRequest: index } = await import('../sitemap.xml');
+    const { onRequest: spots } = await import('../sitemap-spots.xml');
+    const run = async (handler: unknown, path: string, env: unknown) => {
+      const pending: Promise<unknown>[] = [];
+      const response = await (handler as (ctx: unknown) => Promise<Response>)({
+        request: new Request(`https://queer.guide/${path}`),
+        env,
+        waitUntil: (promise: Promise<unknown>) => pending.push(promise),
+      });
+      await Promise.all(pending);
+      return response;
+    };
+    expect(await (await run(index, 'sitemap.xml', OFF)).text()).toContain('sitemap-venues.xml');
+    const enabledIndex = await (await run(index, 'sitemap.xml', ON)).text();
+    expect(enabledIndex).toContain('sitemap-spots.xml');
+    expect(enabledIndex).not.toContain('sitemap-venues.xml');
+    expect((await run(spots, 'sitemap-spots.xml', ON)).status).toBe(200);
+    expect((await run(spots, 'sitemap-spots.xml', OFF)).status).toBe(404);
+  });
+});

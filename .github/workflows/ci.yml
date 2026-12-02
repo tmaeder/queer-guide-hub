@@ -76,6 +76,7 @@ jobs:
             run_search_city_browse.py \
             run_search_cold_paths.py \
             run_marketplace_department_index.py \
+            run_spots_p3.py \
             run_city_refresh.py \
             run_profiles_social_grants.py \
             run_jev_review.py \

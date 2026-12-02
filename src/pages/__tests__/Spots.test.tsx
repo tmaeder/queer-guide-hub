@@ -7,6 +7,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 
 const calls: Array<{ kind: string | null }> = [];
+const state = vi.hoisted(() => ({ isError: false, isPlaceholderData: false, refetch: vi.fn() }));
 const spot = (id: string, kind: 'place' | 'organization', name: string) => ({
   id,
   kind,
@@ -19,7 +20,7 @@ const spot = (id: string, kind: 'place' | 'organization', name: string) => ({
   latitude: null,
   longitude: null,
   image_url: null,
-  total_count: 2,
+  total_count: 100,
 });
 
 vi.mock('@/hooks/useMeta', () => ({ useMeta: () => undefined }));
@@ -29,7 +30,8 @@ vi.mock('@/hooks/useSpotsList', () => ({
   useSpotsList: (opts: { kind: string | null }) => {
     calls.push({ kind: opts.kind });
     return {
-      isLoading: false,
+      isPending: false,
+      ...state,
       data: [spot('1', 'place', 'SchwuZ'), spot('2', 'organization', 'Schwulenberatung')],
     };
   },
@@ -46,6 +48,9 @@ const renderAt = (url = '/spots') =>
 
 beforeEach(() => {
   calls.length = 0;
+  state.isError = false;
+  state.isPlaceholderData = false;
+  state.refetch.mockClear();
 });
 
 describe('/spots directory', () => {
@@ -72,5 +77,21 @@ describe('/spots directory', () => {
   it('reads the kind from the URL', () => {
     renderAt('/spots?kind=place');
     expect(calls.at(-1)?.kind).toBe('place');
+  });
+
+  it('shows fetch failures and lets the reader retry', async () => {
+    state.isError = true;
+    renderAt();
+    expect(screen.getByRole('alert')).toHaveTextContent('Could not load spots.');
+    expect(screen.queryByText('No spots yet.')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(state.refetch).toHaveBeenCalledOnce();
+  });
+
+  it('blocks pagination while the previous page is shown', async () => {
+    state.isPlaceholderData = true;
+    renderAt();
+    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled();
   });
 });

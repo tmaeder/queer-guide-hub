@@ -85,7 +85,13 @@ export default function Spots() {
   });
   useBreadcrumbs([{ label: 'Spots' }]);
 
-  const { data: spots = [], isLoading } = useSpotsList({ kind, q, page });
+  const {
+    data: spots = [],
+    isPending,
+    isError,
+    isPlaceholderData,
+    refetch,
+  } = useSpotsList({ kind, q, page });
   const total = spots[0]?.total_count ?? 0;
 
   const setKind = (id: 'all' | SpotKind) =>
@@ -149,11 +155,18 @@ export default function Spots() {
         })}
       </div>
 
-      {isLoading ? (
+      {isPending ? (
         <div className={GRID}>
           {Array.from({ length: 8 }).map((_, i) => (
             <Skeleton key={i} variant="rectangular" height={300} className="rounded-container" />
           ))}
+        </div>
+      ) : isError ? (
+        <div role="alert" className="flex items-center gap-4">
+          <p>Could not load spots.</p>
+          <Button variant="outline" onClick={() => void refetch()}>
+            Try again
+          </Button>
         </div>
       ) : spots.length === 0 ? (
         <p className="text-muted-foreground">{q ? `No spots match “${q}”.` : 'No spots yet.'}</p>
@@ -165,7 +178,11 @@ export default function Spots() {
             ))}
           </div>
           <nav aria-label="Pages" className="mt-8 flex items-center justify-between gap-4">
-            <Button variant="outline" disabled={page === 0} onClick={() => setPage(page - 1)}>
+            <Button
+              variant="outline"
+              disabled={page === 0 || isPlaceholderData}
+              onClick={() => setPage(page - 1)}
+            >
               Previous
             </Button>
             <p className="text-13 text-muted-foreground">
@@ -173,7 +190,7 @@ export default function Spots() {
             </p>
             <Button
               variant="outline"
-              disabled={(page + 1) * SPOTS_PAGE_SIZE >= total}
+              disabled={isPlaceholderData || (page + 1) * SPOTS_PAGE_SIZE >= total}
               onClick={() => setPage(page + 1)}
             >
               Next

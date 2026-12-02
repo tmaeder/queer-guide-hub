@@ -211,7 +211,10 @@ export function withEdgeCache(handler: SitemapHandler, version?: string): Sitema
     const cache = (caches as unknown as { default: Cache }).default;
     const cacheUrl = new URL(ctx.request.url);
     if (version) cacheUrl.searchParams.set('__sitemap_version', version);
-    const cacheRequest = version ? new Request(cacheUrl, ctx.request) : ctx.request;
+    const spotsCanonical = ctx.env?.SPOTS_CANONICAL === '1';
+    if (spotsCanonical) cacheUrl.searchParams.set('__spots_canonical', '1');
+    const cacheRequest =
+      version || spotsCanonical ? new Request(cacheUrl, ctx.request) : ctx.request;
     const hit = await cache.match(cacheRequest);
     if (hit) return hit;
     const res = await handler(ctx);

@@ -1,5 +1,6 @@
-import { useQuery, keepPreviousData } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/hooks/useAuth';
 import type { SpotKind } from '@/lib/spotsUrl';
 
 export interface SpotListItem {
@@ -29,9 +30,13 @@ export const SPOTS_PAGE_SIZE = 48;
 
 /** One directory over places and organisations (list_spots: same visibility as the two old lists). */
 export function useSpotsList(opts: { kind: SpotKind | null; q: string; page: number }) {
+  const { user, loading } = useAuth();
+  const viewerId = user?.id ?? null;
   return useQuery({
-    queryKey: ['spots-list', opts.kind, opts.q, opts.page],
-    placeholderData: keepPreviousData,
+    queryKey: ['spots-list', viewerId, opts.kind, opts.q, opts.page],
+    enabled: !loading,
+    placeholderData: (previousData, previousQuery) =>
+      previousQuery?.queryKey[1] === viewerId ? previousData : undefined,
     staleTime: 60_000,
     queryFn: async (): Promise<SpotListItem[]> => {
       const { data, error } = await callRpc<SpotListItem[]>('list_spots', {
