@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PageIntro } from '@/components/layout/PageIntro';
 import { PageContainer } from '@/components/layout/PageContainer';
@@ -26,6 +26,25 @@ export function KnowledgeHeader({
   intro,
 }: KnowledgeHeaderProps) {
   const { t } = useTranslation();
+  const navigationRef = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    const list = navigationRef.current;
+    if (!compact || !list) return;
+    const revealActive = () => {
+      const active = list.querySelector<HTMLElement>('[aria-current="page"]');
+      if (!active) return;
+      const bounds = list.getBoundingClientRect();
+      const item = active.getBoundingClientRect();
+      if (item.right > bounds.right) list.scrollLeft += item.right - bounds.right;
+      else if (item.left < bounds.left) list.scrollLeft -= bounds.left - item.left;
+    };
+    revealActive();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(revealActive);
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, [compact, section]);
+
   const sections = KNOWLEDGE_SECTIONS.map((item) => ({
     ...item,
     label: t(`knowledge.sections.${item.id}.label`, item.label),
@@ -38,6 +57,7 @@ export function KnowledgeHeader({
       className={cn('border-b border-border-hairline', compact ? 'mb-8 pb-2' : 'mt-6 pb-6')}
     >
       <ul
+        ref={navigationRef}
         className={cn(
           'm-0 list-none gap-2 p-0',
           compact ? 'flex overflow-x-auto' : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3',
