@@ -63,3 +63,14 @@ Deno.test('Soura feature screenings and short blocks keep their separate program
  const found=officialEvents(html,'https://sourafilmfest.com/program-2026/',scan)
  assertEquals(found.length,2);assertEquals(found.map(e=>e.title),['Feature','Short Film Program 1: Crossing the Line'])
 })
+
+Deno.test('Wicked Queer uses explicit CMS year, 12-hour clocks and venue city without borrowing film production year',()=>{
+ const html='<h1 class="heading-5-copy-2">Film</h1><div class="wq-event-time">Sun, Nov 08 @ 12:00 pm<!--—Nov 08, 2026—--></div><div class="wq-event-time">Somerville Theatre</div><p>Produced 2025</p>'
+ const current={...scan,name:'Wicked Queer',timezone:'America/New_York'}
+ const url='https://www.queer.film/wickedqueer/wq-events/film'
+ const event=officialEvents(html,url,current)[0]
+ assertEquals(event.start,'2026-11-08T17:00:00.000Z');assertEquals(event.city,'Somerville')
+ assertEquals(officialEvents(html.replace('12:00 pm','12:00 am'),url,current)[0].start,'2026-11-08T05:00:00.000Z')
+ assertEquals(officialEvents(html.replace('<!--—Nov 08, 2026—-->',''),url,current).length,0)
+ assertEquals(officialEvents(html,url,scan).length,0)
+})
