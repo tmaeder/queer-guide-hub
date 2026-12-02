@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { formatExpectedMonth, isDateProjected } from '@/lib/event-time';
 import { formatEventPrice } from '@/lib/eventPrice';
 import { Card } from '@/components/ui/card';
 import { eventTypeIcon } from './eventTypeIcon';
@@ -206,7 +207,11 @@ export const EventCard = memo(function EventCard({
               <p className="mt-1 flex min-w-0 items-center gap-1 whitespace-nowrap text-xs text-muted-foreground">
                 <Calendar size={12} className="shrink-0" aria-hidden />
                 <span className="shrink-0">
-                  {formatEventDate(event.start_date, event.end_date)}
+                  {isDateProjected(event)
+                    ? t('events.dateExpected', 'Expected {{month}}', {
+                        month: formatExpectedMonth(event.start_date, i18n.language || 'en'),
+                      })
+                    : formatEventDate(event.start_date, event.end_date)}
                 </span>
                 {/* This card stands for a whole recurring series (see migration
                     20320201100000). Without saying so it silently hides the other
