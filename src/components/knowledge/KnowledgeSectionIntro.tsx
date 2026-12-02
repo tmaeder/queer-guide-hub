@@ -56,7 +56,7 @@ export function KnowledgeSectionIntro({
   introduction: string;
   photo: EditorialPhoto;
   primary: { to: string; label: string };
-  secondary: { to: string; label: string };
+  secondary?: { to: string; label: string };
   children?: ReactNode;
 }) {
   const { pathname, search } = useLocation();
@@ -82,16 +82,18 @@ export function KnowledgeSectionIntro({
             {primary.label}
             <TransitIcon name="arrow-right" size={20} className="shrink-0" />
           </LocalizedLink>
-          <LocalizedLink
-            to={
-              secondary.to.startsWith('#')
-                ? { pathname, search, hash: secondary.to }
-                : destination(secondary.to)
-            }
-            className={`inline-flex min-h-11 items-center font-bold underline underline-offset-4 ${FOCUS}`}
-          >
-            {secondary.label}
-          </LocalizedLink>
+          {secondary && (
+            <LocalizedLink
+              to={
+                secondary.to.startsWith('#')
+                  ? { pathname, search, hash: secondary.to }
+                  : destination(secondary.to)
+              }
+              className={`inline-flex min-h-11 items-center font-bold underline underline-offset-4 ${FOCUS}`}
+            >
+              {secondary.label}
+            </LocalizedLink>
+          )}
         </div>
         {children}
       </div>

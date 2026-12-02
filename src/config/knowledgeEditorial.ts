@@ -1,3 +1,5 @@
+import type { KnowledgeSectionId } from './knowledgeSections';
+
 export type EditorialKnowledgeSection = 'identity' | 'culture' | 'rights' | 'safety';
 interface ReadingLink {
   to: string;
@@ -334,10 +336,10 @@ export const KNOWLEDGE_SECTION_PHOTOS: Record<
   EditorialPhoto
 > = {
   'sex-relationships': {
-    file: 'relationships',
-    alt: 'Three people standing together outside a stone building',
-    credit: 'William Fortunato · Pexels',
-    source: 'https://www.pexels.com/photo/6140657/',
+    file: 'relationships-intimacy',
+    alt: 'Two adults embracing on a bed',
+    credit: 'Ketut Subiyanto · Pexels',
+    source: 'https://www.pexels.com/photo/4746693/',
   },
   health: {
     file: 'health',
@@ -364,3 +366,92 @@ export const KNOWLEDGE_SECTION_PHOTOS: Record<
     source: 'https://www.pexels.com/photo/7312409/',
   },
 };
+
+export const KNOWLEDGE_PHOTOS_BY_SECTION: Record<KnowledgeSectionId, EditorialPhoto> = {
+  ...KNOWLEDGE_SECTION_PHOTOS,
+  identity: KNOWLEDGE_EDITORIAL.identity.hero,
+  culture: KNOWLEDGE_EDITORIAL.culture.hero,
+  rights: KNOWLEDGE_EDITORIAL.rights.hero,
+  safety: KNOWLEDGE_EDITORIAL.safety.hero,
+};
+
+const TOPIC_PHOTOGRAPHS: Record<string, EditorialPhoto> = {
+  'topics-conversation': {
+    file: 'topics-conversation',
+    alt: 'Two people sharing a drink at a counter',
+    credit: 'Ketut Subiyanto · Pexels',
+    source: 'https://www.pexels.com/photo/4758664/',
+  },
+  'topics-together': {
+    file: 'topics-together',
+    alt: 'Friends lying together on the grass in sunshine',
+    credit: 'Kampus Production · Pexels',
+    source: 'https://www.pexels.com/photo/8380083/',
+  },
+  'topics-connection': {
+    file: 'topics-connection',
+    alt: 'Two people embracing at home',
+    credit: 'Kampus Production · Pexels',
+    source: 'https://www.pexels.com/photo/6671197/',
+  },
+  'topics-expression': {
+    file: 'topics-expression',
+    alt: 'Two people smiling together with flowers',
+    credit: 'Karola G · Pexels',
+    source: 'https://www.pexels.com/photo/8903957/',
+  },
+  'topics-community': {
+    file: 'topics-community',
+    alt: 'Friends spending time together outdoors with backpacks',
+    credit: 'Kampus Production · Pexels',
+    source: 'https://www.pexels.com/photo/8777872/',
+  },
+  'topics-pride': {
+    file: 'topics-pride',
+    alt: 'A person holding a rainbow fan beside their face',
+    credit: 'Bruno Dias · Pexels',
+    source: 'https://www.pexels.com/photo/38166745/',
+  },
+};
+
+const TOPIC_PHOTO_KEYS: Record<string, string> = {
+  identity: 'topics-community',
+  'sexual-orientation': 'topics-connection',
+  'gender-identity': 'topics-expression',
+  'intersex-bodies': 'topics-together',
+  'questioning-labels': 'topics-conversation',
+  'expression-presentation': 'topics-pride',
+  'practices-play': 'topics-connection',
+  'dating-connection': 'topics-expression',
+  'relationship-structures': 'topics-conversation',
+  'marriage-partnership': 'topics-expression',
+  'family-chosen-family': 'topics-together',
+  'kink-community': 'topics-community',
+  'mental-health': 'topics-together',
+  'trans-health': 'topics-expression',
+  'physical-reproductive': 'topics-connection',
+  'substances-harm-reduction': 'topics-conversation',
+  'symbols-flags': 'topics-pride',
+  'sports-recreation': 'topics-community',
+  'religion-belief': 'topics-together',
+  'figures-icons': 'topics-pride',
+  'history-rights': 'topics-community',
+  'legal-rights': 'topics-conversation',
+  'consent-negotiation': 'topics-conversation',
+  'safer-sex': 'topics-connection',
+  'physical-digital-safety': 'topics-community',
+  'support-services': 'topics-together',
+};
+
+export function knowledgeTopicPhoto(section: KnowledgeSectionId, category: string): EditorialPhoto {
+  const key = Object.prototype.hasOwnProperty.call(TOPIC_PHOTO_KEYS, category)
+    ? TOPIC_PHOTO_KEYS[category]
+    : undefined;
+  if (key) return TOPIC_PHOTOGRAPHS[key];
+  if (category === 'drag-performance') return KNOWLEDGE_EDITORIAL.culture.feature.photo;
+  if (
+    ['art-literature-zines', 'theory-scholarship', 'workplace-education-policy'].includes(category)
+  )
+    return KNOWLEDGE_EDITORIAL.identity.feature.photo;
+  return KNOWLEDGE_PHOTOS_BY_SECTION[section];
+}
