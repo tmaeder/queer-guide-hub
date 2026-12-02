@@ -36,3 +36,5 @@ create index search_documents_tsv_gin on search_documents using gin(search_tsv);
 create table search_embeddings(doc_id text,embedding extensions.vector);
 insert into search_embeddings select doc_id,array[quality_score::double precision]::extensions.vector from search_documents;
 analyze search_documents;
+
+update search_documents set geog=array[13.0,52.0]::extensions.geography where title like 'Gay bar%' and quality_score<0.002;

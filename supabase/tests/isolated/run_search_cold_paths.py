@@ -121,11 +121,11 @@ with tempfile.TemporaryDirectory(prefix='qg-cold-search-') as tmp:
         historical = (ROOT/'supabase/migrations/99991793759708_search_hybrid_trigram_gate_and_city_match.sql').read_text()
         start = historical.index('CREATE OR REPLACE FUNCTION api_private.search_hybrid')
         historical = historical[start:historical.index('$function$;',start)+len('$function$;')]
-        reuse = next((ROOT/'supabase/migrations').glob('*_search_reuse_keyword_documents.sql')).read_text()
+        reuse = next((ROOT/'supabase/migrations').glob('*_search_reuse_keyword_documents.sql')).read_text()+next((ROOT/'supabase/migrations').glob('*_search_plan_resolved_parameters.sql')).read_text()
         sql(hybrid_fixture+historical+(ROOT/'supabase/tests/isolated/search_keyword_reuse_cases.sql').read_text())
         hybrid_checks = (ROOT/'supabase/tests/isolated/search_keyword_reuse_assertions.sql').read_text()
         sql(reuse+hybrid_checks+reuse+hybrid_checks)
-        print('PASS: 90 actual hybrid SQL result cases, FTS/fuzzy/vector admission, filters, browse, ranking, paging and unchanged security')
+        print('PASS: 92 actual hybrid SQL result cases, FTS/fuzzy/vector admission, filters, browse, ranking, paging and unchanged security')
     finally:
         subprocess.run(control+['-m','fast','-w','stop'],check=True,stdout=subprocess.DEVNULL)
 print('PASS: cold-buffer pruning, unchanged production autocomplete results/security, gated filtering and migration idempotency')
