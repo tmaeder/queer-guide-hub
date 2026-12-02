@@ -46,6 +46,7 @@ async function scanFestival(db: ReturnType<typeof getServiceClient>, scan: Festi
   const queue = [...new Set([...scan.pending_urls, ...(scan.monitor_urls ?? [])])]
   const found = new Map<string, Found>()
   const errors: string[] = []
+  const deferred = new Set<string>()
   const rejected: Record<string, number> = {}
   let pages = 0, unsupported = 0
   const addEvents = (events: JsonLdEvent[], method: Found['method']) => {
@@ -65,6 +66,7 @@ async function scanFestival(db: ReturnType<typeof getServiceClient>, scan: Festi
   }
   while (queue.length && pages < MAX_PAGES && visited.size < MAX_TOTAL_PAGES && Date.now() < deadline) {
     const raw = queue.shift()!
+    if (deferred.has(raw)) {queue.push(raw);break}
     if (visited.has(raw)) continue
     visited.add(raw); pages++
     try {
@@ -103,7 +105,7 @@ async function scanFestival(db: ReturnType<typeof getServiceClient>, scan: Festi
             const extracted = extractJsonCandidates(response.content).map(parseJsonObject).find(Boolean)
             if (!extracted) throw new Error('Programme extraction returned invalid JSON')
             addEvents(evidenceEvents(extracted.events, text, page.url, scan.timezone), 'text')
-          } else { errors.push('Text extraction deferred: daily budget unavailable'); queue.unshift(raw); visited.delete(raw); break }
+          } else { errors.push('Text extraction deferred: daily budget unavailable'); if(!queue.includes(raw))queue.push(raw); visited.delete(raw); deferred.add(raw) }
         }
       }
       // A JS-only page may carry structured events after the existing renderer runs.
@@ -119,7 +121,7 @@ async function scanFestival(db: ReturnType<typeof getServiceClient>, scan: Festi
   const items: RawItem[] = [...found].map(([sourceId, item]) => ({ sourceId, data: {...item,scan:{...item.scan,pending_urls:[],visited_urls:[],lease_token:''}} as unknown as Record<string, unknown> }))
   const written = dryRun ? 0 : await writeToStaging(db, adapter, items, { batchSize: 200, targetTable: 'events' })
   const capped = visited.size >= MAX_TOTAL_PAGES && queue.length > 0
-  const status = capped ? 'page_limit' : queue.length ? 'partial' : errors.length ? 'partial_error' : found.size ? 'scanned' : 'no_programme'
+  const status = capped ? 'page_limit' : errors.length ? 'partial_error' : queue.length ? 'partial' : found.size ? 'scanned' : 'no_programme'
   const summary = { festival_id: scan.festival_id, edition_id: scan.edition_id, status,
     pages, total_pages: visited.size, remaining_pages: queue.length, capped, found: found.size,
     programme_coverage: 'requires_count_verification', staged: written, unsupported_rules: unsupported, rejected, errors: errors.slice(0, 8) }
