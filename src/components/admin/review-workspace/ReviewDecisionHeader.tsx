@@ -29,6 +29,7 @@ export function ReviewDecisionHeader({
 }) {
   const { openEditor } = useAdminShell();
   const recommendation = machineRecommendation(item);
+  const research = item.research_recommendation;
   const score = item.confidence_score;
   const age = reviewAge(item.created_at);
   const meta = [reviewTypeLabel(item), age && `waiting ${age}`].filter(Boolean).join(' · ');
@@ -74,17 +75,51 @@ export function ReviewDecisionHeader({
         )}
       </div>
       {recommendation && (
-        <div className="flex items-center gap-2 text-xs">
-          <span className="text-muted-foreground">
-            Machine suggests <span className="font-semibold text-foreground">{recommendation}</span>
-            {typeof score === 'number' &&
-              Number.isFinite(score) &&
-              ` · ${Math.round(score * 100)}%`}
-          </span>
+        <div className="flex items-start gap-2 text-xs">
+          {research ? (
+            <div className="min-w-0 space-y-1">
+              <p className="text-muted-foreground">
+                Suggested:{' '}
+                <span className="font-semibold capitalize text-foreground">{recommendation}</span> —{' '}
+                {research.reason}
+              </p>
+              {research.evidence.length > 0 && (
+                <ul aria-label="Research evidence" className="space-y-1">
+                  {research.evidence.map((e, i) => (
+                    <li key={`${e.url ?? ''}-${i}`} className="min-w-0">
+                      {e.url && (
+                        <a
+                          href={e.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="break-all underline"
+                        >
+                          {e.url}
+                        </a>
+                      )}
+                      {e.quote && (
+                        <span className="line-clamp-2 text-muted-foreground">
+                          &ldquo;{e.quote}&rdquo;
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ) : (
+            <span className="text-muted-foreground">
+              Machine suggests{' '}
+              <span className="font-semibold text-foreground">{recommendation}</span>
+              {typeof score === 'number' &&
+                Number.isFinite(score) &&
+                ` · ${Math.round(score * 100)}%`}
+            </span>
+          )}
           <Button
             size="sm"
             variant="outline"
-            className="ml-auto min-h-10"
+            className="ml-auto min-h-10 shrink-0"
             onClick={() => onUseRecommendation(recommendation)}
           >
             Use it

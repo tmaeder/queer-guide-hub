@@ -329,6 +329,7 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
               claims={publicationClaims}
               title={item.title}
               entityId={item.entity_id ?? ''}
+              suggested={item.research_recommendation?.payload}
             />
           ) : (
             <p role={publicationContext.isError ? 'alert' : 'status'} className="text-sm">
