@@ -317,6 +317,7 @@ export const INTENT_NAV: IntentDestination[] = [
     activePrefixes: ['/tags', '/personalities', '/personality', '/history', '/days'],
     children: [
       { to: '/tags', labelKey: 'header.nav.tagsAll', fallback: 'All terms' },
+      { to: '/tags/health', labelKey: 'header.nav.health', fallback: 'Health' },
       {
         to: '/tags/rights-by-country',
         labelKey: 'header.nav.rightsByCountry',

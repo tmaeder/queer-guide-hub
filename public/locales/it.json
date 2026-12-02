@@ -128,7 +128,9 @@
     "translatedShowOriginal": "Tradotto · mostra originale",
     "showTranslation": "Mostra traduzione",
     "days": "Giornate di sensibilizzazione",
-    "daysHint": "Date, significato e partecipazione"
+    "daysHint": "Date, significato e partecipazione",
+    "health": "Salute",
+    "healthHint": "Guide, diagrammi e cure"
   },
   "eventTypes": {
     "party": "Festa",
@@ -2509,7 +2511,8 @@
       "newsAll": "Tutte le notizie",
       "meetDiscover": "Scopri",
       "meetups": "Incontri",
-      "days": "Giornate di sensibilizzazione"
+      "days": "Giornate di sensibilizzazione",
+      "health": "Salute"
     },
     "intents": {
       "knowledge": {
@@ -7469,5 +7472,40 @@
     "flags": "Bandiere del Pride",
     "flagsIntro": "Tutte le bandiere del Pride, con chi le ha disegnate, l’anno e il significato di ogni striscia.",
     "flagsLink": "Vedi tutte le bandiere del Pride"
+  },
+  "health": {
+    "lede": "Salute sessuale, chemsex, benessere mentale e cure di affermazione di genere. Trova una guida, comprendi un diagramma o cerca sostegno.",
+    "metaTitle": "Salute LGBTQ+: guide e risorse",
+    "sexualTitle": "Salute sessuale e test",
+    "sexualDescription": "Esplora trasmissione, protezione e test, poi trova un servizio.",
+    "stiGuide": "Guida alle IST",
+    "stiDetail": "Trasmissione, prevenzione e finestre diagnostiche",
+    "testing": "Trovare un centro per i test",
+    "testingDetail": "Servizi di test per HIV, IST ed epatiti",
+    "protection": "Metodi di protezione",
+    "protectionDetail": "Preservativi, vaccini, PrEP, PEP e U=U",
+    "chemsexTitle": "Chemsex e riduzione del danno",
+    "chemsexDescription": "Esplora categorie di sostanze, motivazioni, rischi delle combinazioni e consenso.",
+    "wheel": "Ruota del chemsex",
+    "wheelDetail": "Sette categorie di sostanze e i loro effetti",
+    "pharmacosex": "Perché si mescolano: il modello pharmacosex",
+    "pharmacosexDetail": "Una mappa interattiva di effetti e motivazioni",
+    "interactions": "Tabella delle interazioni tra droghe",
+    "interactionsDetail": "Controlla una combinazione e leggi la valutazione citata",
+    "consent": "Diagramma del consenso",
+    "consentDetail": "Consenso continuo, capacità di decidere e fermarsi",
+    "facts": "Chemsex: miti e fatti",
+    "factsDetail": "Leggi il riferimento sulla riduzione del danno",
+    "topicsTitle": "Esplorare i temi di salute",
+    "topicsDescription": "Sfoglia il glossario esistente per tema.",
+    "sexualTopic": "Salute sessuale",
+    "mentalTopic": "Salute mentale",
+    "transTopic": "Salute trans e cure di affermazione di genere",
+    "bodyTopic": "Corpo e salute riproduttiva",
+    "substancesTopic": "Sostanze e recupero",
+    "supportTitle": "Trovare cure e sostegno",
+    "supportDescription": "Trova organizzazioni o servizi di sostegno. Verifica servizi attuali e requisiti di accesso sui loro siti.",
+    "organizations": "Organizzazioni di sostegno",
+    "help": "Aiuto e sostegno in caso di crisi"
   }
 }

@@ -662,6 +662,30 @@ export const STATIC_ROUTE_BODY: Record<string, RouteBody> = {
   // feeds buildBodyHtml, the crawler's first-pass body.
   // The next three pages render their data client-side; these intros plus the
   // live link lists in hubLinks.ts are what a crawler or link-checker sees.
+  '/tags/health': {
+    h1: 'LGBTQ+ health guides and resources',
+    paragraphs: [
+      'Sexual health, chemsex, mental well-being and gender-affirming care. Find a guide, understand a chart or look for support.',
+      'Start with the STI guide for transmission, prevention and testing windows. The testing finder connects you to HIV, STI and hepatitis testing services.',
+      'Explore the Chemsex Wheel, the interactive pharmacosex model, the drug interaction chart and the consent diagram. Browse health topics or find a support organization through the links below.',
+    ],
+    links: [
+      { href: '/tags/sti-guide', label: 'STI guide' },
+      { href: '/tags/sti-guide#testing-sites', label: 'Find a testing site' },
+      { href: '/tags/chemsex#chemsex-wheel', label: 'Chemsex Wheel' },
+      { href: '/tags/chemsex#pharmacosex', label: 'Why people mix: the pharmacosex model' },
+      { href: '/tags/interactions', label: 'Drug interaction chart' },
+      { href: '/tags/chemsex#figure', label: 'Consent diagram' },
+      { href: '/tags/chemsex#myths', label: 'Chemsex myths & facts' },
+      { href: '/tags/c/sexual-health', label: 'Sexual health' },
+      { href: '/tags/c/mental-health', label: 'Mental health' },
+      { href: '/tags/c/trans-health', label: 'Trans health & gender-affirming care' },
+      { href: '/tags/c/physical-reproductive', label: 'Body & reproductive health' },
+      { href: '/tags/c/substances-harm-reduction', label: 'Substances & recovery' },
+      { href: '/organizations?role=support', label: 'Support organizations' },
+      { href: '/help', label: 'Help & crisis support' },
+    ],
+  },
   '/tags/interactions': {
     h1: 'Drug combination chart',
     paragraphs: [
@@ -670,6 +694,7 @@ export const STATIC_ROUTE_BODY: Record<string, RouteBody> = {
       'This is harm-reduction information, not medical advice. If someone is unwell after mixing substances, call your local emergency number.',
     ],
     links: [
+      { href: '/tags/health', label: 'Health guides and resources' },
       { href: '/tags/sti-guide', label: 'STI guide' },
       { href: '/help', label: 'Crisis lines by country' },
       { href: '/tags', label: 'Glossary' },
@@ -682,6 +707,7 @@ export const STATIC_ROUTE_BODY: Record<string, RouteBody> = {
       'Testing is free or low-cost in many places. Ask a sexual-health clinic about the right test window for your situation.',
     ],
     links: [
+      { href: '/tags/health', label: 'Health guides and resources' },
       { href: '/tags/interactions', label: 'Drug combination chart' },
       { href: '/organizations', label: 'Support organizations' },
       { href: '/tags', label: 'Glossary' },
