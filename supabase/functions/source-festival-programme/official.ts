@@ -52,7 +52,11 @@ export function officialEvents(html: string, url: string, scan: FestivalScan): J
     if(!match)return
     const items=JSON5.parse(match[1])
     if(!Array.isArray(items))return
-    for(const item of items)if(typeof item.day==='string'&&typeof item.time==='string'&&typeof item.title==='string')add(item.title.replace(' - AUSVERKAUFT',''),item.day,item.time,item.venue??null,item.url??url,item.desc??null)
+    for(const item of items)if(typeof item.day==='string'&&typeof item.time==='string'&&typeof item.title==='string') {
+      add(item.title.replace(' - AUSVERKAUFT',''),item.day,item.time,item.venue??null,item.url??url,item.desc??null)
+      const event=events.at(-1) as (JsonLdEvent & {programmeType?:string;sourceKey?:string})|undefined
+      if(event){event.programmeType=item.type==='film'?'film':'other';event.sourceKey=new URL(item.url??url,url).href+'|'+item.title}
+    }
   })
   if(host==='queerstreifen.de' && year) $('h2.elementor-heading-title').each((_,el)=>{
     const h=$(el),block=h.parents('.elementor-column').first(),m=/(\d{1,2})\. November (20\d{2})\s*[•·]\s*(?:ab )?(\d{1,2})[:.](\d{2})/.exec(block.text().replace(/\s+/g,' '))
@@ -101,5 +105,5 @@ export async function apiEvents(scan: FestivalScan): Promise<JsonLdEvent[]> {
   if(!response.ok)throw Error(`Programme API HTTP ${response.status}`)
   const data=await response.json()
   if(data.errors||!Array.isArray(data.data?.entries))throw Error('Programme API did not return its catalogue')
-  return data.data.entries.filter((e:{programStart?:string})=>Number(e.programStart)>0).map((e:{title:string;uri:string;programStart:string;programEnd?:string;programLocation?:{title:string}[]})=>({title:e.title,start:new Date(Number(e.programStart)*1000).toISOString(),end:Number(e.programEnd)>0?new Date(Number(e.programEnd)*1000).toISOString():null,url:new URL(e.uri,scan.website).href,venueName:e.programLocation?.[0]?.title??null,description:null,image:null,street:null,city:null,country:null,region:null,postal:null,lat:null,lng:null,online:false}))
+  return data.data.entries.filter((e:{programStart?:string})=>Number(e.programStart)>0).map((e:{id:string;title:string;uri:string;programStart:string;programEnd?:string;programLocation?:{title:string}[]})=>({sourceKey:e.id,title:e.title,start:new Date(Number(e.programStart)*1000).toISOString(),end:Number(e.programEnd)>0?new Date(Number(e.programEnd)*1000).toISOString():null,url:new URL(e.uri,scan.website).href,venueName:e.programLocation?.[0]?.title??null,description:null,image:null,street:null,city:null,country:null,region:null,postal:null,lat:null,lng:null,online:false}))
 }

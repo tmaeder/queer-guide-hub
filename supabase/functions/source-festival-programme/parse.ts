@@ -94,7 +94,8 @@ export function programmeReject(event: JsonLdEvent, scan: FestivalScan): string 
 
 export function programmeSourceId(event: JsonLdEvent, scan: FestivalScan): string {
   // Title is necessary: one programme page/feed may publish many simultaneous events.
-  return `${scan.edition_id}|${event.url}|${event.start}|${nameKey(event.title)}|${nameKey(event.venueName ?? '')}`
+  const sourceKey=(event as JsonLdEvent & {sourceKey?:string}).sourceKey
+  return sourceKey ? `${scan.edition_id}|native|${sourceKey}` : `${scan.edition_id}|${event.url}|${event.start}|${nameKey(event.title)}|${nameKey(event.venueName ?? '')}`
 }
 
 export function programmeText(html: string, maxChars = 18000): string {

@@ -25,13 +25,13 @@ const adapter: SourceAdapter = {
     return {
       entityType: 'event', sourceId: raw.sourceId, sourceName: SOURCE,
       name: e.title, title: e.title, description: e.description ?? undefined,
-      event_type: 'other', start_date: e.start, end_date: e.end,
+      event_type: (e as JsonLdEvent & {programmeType?:string}).programmeType ?? 'other', start_date: e.start, end_date: e.end,
       dates: { start: e.start, end: e.end ?? undefined },
       venue_name: e.venueName ?? undefined, website: e.url,
       location: { city: e.city ?? scan.city ?? undefined, country: e.country ?? scan.country ?? undefined,
         address: e.street ?? undefined, state: e.region ?? undefined, postal_code: e.postal ?? undefined,
         lat: e.lat ?? undefined, lng: e.lng ?? undefined, timezone: scan.timezone ?? undefined },
-      parent_event_id: scan.edition_id, programme_role: /film|cinema|screen/i.test(scan.name) ? 'screening' : 'other',
+      parent_event_id: scan.edition_id, programme_role: (e as JsonLdEvent & {programmeType?:string}).programmeType === 'film' ? 'screening' : 'other',
       urls: [e.url], images: e.image ? [e.image] : [],
       metadata: { source: SOURCE, url: e.url, extraction_method: method,
         date_precision: /^\d{4}-\d{2}-\d{2}$/.test(e.start) ? 'day' : 'datetime',
@@ -113,7 +113,7 @@ async function scanFestival(db: ReturnType<typeof getServiceClient>, scan: Festi
       }
     } catch (error) { errors.push(`${raw}: ${(error as Error).message.slice(0, 160)}`) }
   }
-  const items: RawItem[] = [...found].map(([sourceId, item]) => ({ sourceId, data: item as unknown as Record<string, unknown> }))
+  const items: RawItem[] = [...found].map(([sourceId, item]) => ({ sourceId, data: {...item,scan:{...item.scan,pending_urls:[],visited_urls:[],lease_token:''}} as unknown as Record<string, unknown> }))
   const written = dryRun ? 0 : await writeToStaging(db, adapter, items, { batchSize: 200, targetTable: 'events' })
   const capped = visited.size >= MAX_TOTAL_PAGES && queue.length > 0
   const status = capped ? 'page_limit' : queue.length ? 'partial' : errors.length ? 'partial_error' : found.size ? 'scanned' : 'no_programme'
