@@ -10,7 +10,7 @@ import { STATIC_ROUTE_BODY } from '../../../functions/_lib/routeBody';
 vi.mock('@/hooks/useMeta', () => ({ useMeta: vi.fn() }));
 
 const i18n = createInstance();
-void i18n.init({ lng: 'en', resources: { en: { translation: en } }, initImmediate: false });
+void i18n.init({ lng: 'en', resources: { en: { translation: en } }, initAsync: false });
 
 function Location() {
   const location = useLocation();
