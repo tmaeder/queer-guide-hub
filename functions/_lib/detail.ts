@@ -1,5 +1,10 @@
 import { boundArticleBody, cleanContent, cleanExcerpt } from '../../src/utils/htmlDecode';
-import { marketplaceBrandDescription } from '../../src/lib/seoMeta';
+import {
+  marketplaceBrandDescription,
+  listingIndexable,
+  INDEXABLE_LISTING_RATINGS,
+} from '../../src/lib/seoMeta';
+export { listingIndexable } from '../../src/lib/seoMeta';
 /**
  * Detail-route SSR for crawlers. Pattern-matches the pathname to a content
  * type, fetches the matching row from Supabase, and produces:
@@ -2796,15 +2801,6 @@ async function brandDetail(env: Env, slug: string, pathname: string): Promise<De
  * sitemap-marketplace.xml.ts and the /marketplace hub (hubLinks.ts) apply the
  * same three conditions as a PostgREST literal — keep all three in step.
  */
-const INDEXABLE_LISTING_RATINGS = ['sfw', 'suggestive'] as const;
-export function listingIndexable(row: Record<string, unknown>): boolean {
-  const rating = stringField(row, 'content_rating');
-  return (
-    (INDEXABLE_LISTING_RATINGS as readonly string[]).includes(rating ?? '') &&
-    (arrayField(row, 'images')?.length ?? 0) > 0 &&
-    numField(row, 'price') !== undefined
-  );
-}
 
 async function marketplaceListingDetail(
   env: Env,
