@@ -336,11 +336,37 @@ export type MachineRecommendation = 'approve' | 'reject' | null;
  * between there is no recommendation. A recommendation is a pre-selection, never a decision.
  */
 export function machineRecommendation(item: ReviewItem): MachineRecommendation {
+  const researched = item.research_recommendation?.recommendation;
+  if (researched === 'approve' || researched === 'reject') return researched;
   const score = item.confidence_score;
   if (typeof score !== 'number' || !Number.isFinite(score)) return null;
   if (score >= AUTO_DECISION_MIN_CONFIDENCE) return 'approve';
   if (score < 0.5) return 'reject';
   return null;
+}
+
+/**
+ * Outing and safety cases stay one click per case even when every row carries a researched
+ * suggestion: a wrong batch here publishes a person or merges two people.
+ */
+export const NO_GROUP_SUGGESTION_REASONS: ReadonlySet<HumanReason> = new Set<HumanReason>([
+  'personality_publication',
+  'namesake',
+  'personality_duplicate',
+  'safety',
+]);
+
+/** True when "Apply suggestion to all N" may be offered for this list group. */
+export function canApplySuggestionToGroup(items: ReviewItem[]): boolean {
+  return (
+    items.length > 1 &&
+    items.every(
+      (item) =>
+        !!item.research_recommendation &&
+        item.risk !== 'safety' &&
+        !(item.human_reason && NO_GROUP_SUGGESTION_REASONS.has(item.human_reason)),
+    )
+  );
 }
 
 /** The one question a case asks, short enough for a list group header. */

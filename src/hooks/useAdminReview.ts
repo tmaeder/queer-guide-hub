@@ -16,6 +16,15 @@ export interface ReviewItem extends TriageItem {
   can_reopen: boolean;
   /** Why a person is asked (worklist rows only). Null/absent = a machine may decide it. */
   human_reason?: HumanReason | null;
+  /** Researched suggestion from admin_review_recommendations, attached by the worklist RPC. */
+  research_recommendation?: ResearchRecommendation | null;
+}
+export interface ResearchRecommendation {
+  recommendation: 'approve' | 'reject';
+  reason: string;
+  evidence: { url?: string; quote?: string }[];
+  /** Values the decision should submit, e.g. fields to fill. */
+  payload: Record<string, unknown>;
 }
 /** Mirrors api_private.admin_review_human_reason(); the server decides, the UI only labels. */
 export type HumanReason =
@@ -460,12 +469,16 @@ export function useReviewCohortBulk() {
   return useMutation({
     mutationFn: async (args: {
       items: ReviewItem[];
-      action: 'approve' | 'reject';
+      /** 'suggested' = each row's own research_recommendation (action + payload). */
+      action: 'approve' | 'reject' | 'suggested';
       notes: string;
     }): Promise<CohortResult> => {
       const result: CohortResult = { done: 0, skipped: 0, failed: 0 };
-      const staging = args.items.filter((item) => item.queue_type === 'staging');
-      if (staging.length) {
+      const staging =
+        args.action === 'suggested'
+          ? []
+          : args.items.filter((item) => item.queue_type === 'staging');
+      if (staging.length && args.action !== 'suggested') {
         const { data, error } = await untypedRpc<{ ok: boolean; count: number }>(
           'admin_review_bulk',
           {
@@ -488,9 +501,23 @@ export function useReviewCohortBulk() {
         }
       }
       for (const item of args.items) {
-        if (item.queue_type === 'staging') continue;
+        if (args.action !== 'suggested' && item.queue_type === 'staging') continue;
+        const suggestion = item.research_recommendation;
+        if (args.action === 'suggested' && !suggestion) {
+          result.skipped += 1;
+          continue;
+        }
         try {
-          await decideReview({ item, action: args.action, notes: args.notes });
+          await decideReview(
+            args.action === 'suggested' && suggestion
+              ? {
+                  item,
+                  action: suggestion.recommendation,
+                  notes: args.notes || suggestion.reason,
+                  payload: suggestion.payload,
+                }
+              : { item, action: args.action as 'approve' | 'reject', notes: args.notes },
+          );
           result.done += 1;
         } catch (err) {
           result.failed += 1;

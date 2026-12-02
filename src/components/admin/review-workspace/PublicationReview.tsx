@@ -52,17 +52,22 @@ export function PublicationReview({
   claims = [],
   title,
   entityId,
+  suggested,
 }: {
   record: Record<string, unknown>;
   claims?: ClaimRow[];
   title: string;
   entityId: string;
+  /** Researched values (research_recommendation.payload) that prefill the missing fields. */
+  suggested?: Record<string, unknown>;
 }) {
   const evidence = publicationEvidence(record, claims);
   const save = useSaveReviewFields('personalities', entityId);
-  const [summary, setSummary] = useState(String(record.description ?? ''));
-  const [explanation, setExplanation] = useState(String(record.lgbti_details ?? ''));
-  const [connection, setConnection] = useState(String(record.lgbti_connection ?? ''));
+  const initial = (field: string) =>
+    String(record[field] || (typeof suggested?.[field] === 'string' ? suggested[field] : '') || '');
+  const [summary, setSummary] = useState(initial('description'));
+  const [explanation, setExplanation] = useState(initial('lgbti_details'));
+  const [connection, setConnection] = useState(initial('lgbti_connection'));
   const missing = {
     description: !summaryOk(record.description),
     lgbti_details: !explanationOk(record.lgbti_details),
