@@ -23,13 +23,14 @@ describe('Health resources', () => {
     for (const credit of credits) {
       expect(credit.getAttribute('href')).toMatch(/^https:\/\/www\.pexels\.com\/photo\//);
     }
-    expect(screen.getByAltText('Hands holding a sealed condom packet')).toHaveAttribute(
+    expect(screen.getByAltText('Sunlight filtering through green forest foliage')).toHaveAttribute(
       'loading',
       'eager',
     );
-    expect(
-      screen.getByAltText('A healthcare professional discussing paperwork across a desk'),
-    ).toHaveAttribute('loading', 'lazy');
+    expect(screen.getByAltText('Friends walking along a tree-lined park path')).toHaveAttribute(
+      'loading',
+      'lazy',
+    );
     expect(
       screen.getByAltText('Friends sitting outdoors, sharing drinks and conversation'),
     ).toHaveAttribute('loading', 'lazy');

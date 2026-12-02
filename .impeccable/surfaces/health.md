@@ -27,11 +27,11 @@ Photographs retain full color, without overlays or duotone. Each source is a rea
 
 | Role | Pexels source | Photographer | Framing |
 | --- | --- | --- | --- |
-| STI guide | [5187869](https://www.pexels.com/photo/person-holding-condom-5187869/) | Nataliya Vaitkevich | Centered; 3:2 on phones, fills the split feature from small. |
-| Testing | [7578798](https://www.pexels.com/photo/hands-of-doctor-and-patient-on-table-7578798/) | cottonbro studio | Wide hero aspect; object position 50% 68% keeps hands and paperwork visible. |
+| STI guide | [4913481](https://www.pexels.com/photo/summer-forest-with-green-bushes-and-sun-rays-4913481/) | Maria Orlova | Centered; 3:2 on phones, fills the split feature from small. |
+| Testing | [7972784](https://www.pexels.com/photo/people-walking-on-a-walk-path-7972784/) | George Pak | Wide hero aspect; object position 50% 50% keeps the park walk visible. |
 | Care/support | [9943235](https://www.pexels.com/photo/friends-sitting-on-concrete-bench-while-drinking-coffee-9943235/) | cottonbro studio | 3:2 on phones, fills the support band from medium; object position 50% 48%. |
 
-The existing `Image` primitive handles responsive source selection and CDN delivery. The STI photograph loads eagerly with high fetch priority; testing and support load lazily. Descriptive alternatives live under `health.photos` in all eleven locales. The consultation image describes paperwork rather than claiming to show an actual test; the friends photograph supports the general care section without making health or substance-use claims about its subjects. Credit anchors remain external and are not locale-prefixed.
+The existing `Image` primitive handles responsive source selection and CDN delivery. The STI photograph loads eagerly with high fetch priority; testing and support load lazily. Descriptive alternatives live under `health.photos` in all eleven locales. The lead photograph shows sunlit forest foliage; the testing card shows friends walking through a park. User requested nonclinical, everyday imagery. Photographs do not depict testing or make health or substance-use claims about their subjects. Credit anchors remain external and are not locale-prefixed.
 
 `HealthChartPreview` supplies four decorative, ink-colored SVG thumbnails: a seven-sector wheel, pharmacosex node geometry, a neutral interaction matrix and a consent loop. Their shapes identify navigation destinations; they carry no clinical labels, risk ratings or safety colors. Actual chart content remains at its existing guide URLs.
 

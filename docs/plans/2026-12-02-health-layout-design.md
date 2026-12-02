@@ -7,3 +7,7 @@ Keep the Knowledge navigation, typography, semantic palette, safety gates, all r
 Desktop: image-led STI feature beside compact testing/protection links; four distinct chemsex preview cards plus a myths/facts link; compact topic links; care/support photo and calls to action. Mobile: stack the lead feature and tiles, retain readable chart previews and short scanning paths. Preserve full-color stock photography, useful image alternatives, predictable aspect ratios and visible keyboard focus.
 
 Verify exact links, locale retention, image delivery, desktop/mobile rendering, relevant tests, type checks and production deployment. Use the existing Image primitive and image credit conventions.
+
+## Requested photography revision
+
+User requested less medical imagery after reviewing the live layout. Replace the condom and consultation photographs with sunlit forest greenery (Pexels 4913481, Maria Orlova) and friends walking on a park path (Pexels 7972784, George Pak). Keep the support photograph, layout, content and destinations. Update all localized alternatives and credits to match the replacement photographs.
