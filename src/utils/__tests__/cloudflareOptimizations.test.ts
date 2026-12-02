@@ -15,7 +15,7 @@ describe('buildCfImageUrl', () => {
     expect(out).toContain('img.queer.guide/cdn-cgi/image/');
     expect(out).toContain('width=600');
     expect(out).toContain('format=auto');
-    expect(out).toContain('/https://img.queer.guide/abc.jpg');
+    expect(out).toContain('/https://img-origin.queer.guide/abc.jpg');
   });
 
   it('resizes the R2 copy of Supabase Storage objects, never the storage host', () => {
@@ -30,6 +30,20 @@ describe('buildCfImageUrl', () => {
     const out = buildCfImageUrl(src, { width: 800 });
     expect(out).toContain(`/${toR2ImageUrl(src)}`);
     expect(out).not.toContain('shopify');
+  });
+
+  it('checks existence before serving cached user-uploaded images', () => {
+    const source =
+      'https://img.queer.guide/cms-media-12345678-1234-1234-1234-123456789abc-random/abcdef.webp';
+    expect(buildCfImageUrl(source, { width: 320 })).toBe(
+      'https://img.queer.guide/resize/width=320,quality=80,format=auto/cms-media-12345678-1234-1234-1234-123456789abc-random/abcdef.webp',
+    );
+  });
+
+  it('does not wrap an already-revocable resized URL', () => {
+    const source =
+      'https://img.queer.guide/resize/width=320,format=auto/cms-media-owner/abcdef.webp';
+    expect(buildCfImageUrl(source, { width: 800 })).toBe(source);
   });
 
   it('does not double-wrap an already-resized URL', () => {

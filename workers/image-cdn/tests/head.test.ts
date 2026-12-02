@@ -104,3 +104,42 @@ describe('image CDN deletion', () => {
     expect(remove).toHaveBeenCalledWith(['cms-media-user/abc.webp', 'thumb/cms-media-user/abc.webp']);
   });
 });
+
+
+describe('revocable resized images', () => {
+  const path = 'resize/width=320,quality=80,format=auto/cms-media-owner/abcdef.webp';
+  it('checks R2 existence before reading a cached transformation', async () => {
+    const { bucket, env, request } = fixture();
+    const network = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(bytes, { headers: { ETag: '"variant"' } }));
+    const response = await worker.fetch(request('GET', path), env, context);
+    expect(response.status).toBe(200);
+    expect(bucket.head).toHaveBeenCalledWith('cms-media-owner/abcdef.webp');
+    expect(network).toHaveBeenCalledWith('https://img-origin.queer.guide/cms-media-owner/abcdef.webp', expect.objectContaining({ cf: { image: { width: 320, quality: 80, format: undefined } } }));
+    expect(response.headers.get('Cache-Control')).toContain('max-age=0, must-revalidate');
+  });
+  it('does not serve retained transformation bytes after the R2 origin is deleted', async () => {
+    const { bucket, env, request } = fixture();
+    bucket.head.mockResolvedValue(null);
+    const network = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(bytes));
+    expect((await worker.fetch(request('GET', path), env, context)).status).toBe(404);
+    expect(network).not.toHaveBeenCalled();
+  });
+  it('revalidates browser bytes only while the original still exists', async () => {
+    const { bucket, env } = fixture();
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(bytes, { headers: { ETag: '"variant"' } }));
+    const req = new Request('https://img.queer.guide/'+path, { headers: { 'If-None-Match': '"variant"' } });
+    expect((await worker.fetch(req, env, context)).status).toBe(304);
+    bucket.head.mockResolvedValue(null);
+    expect((await worker.fetch(req, env, context)).status).toBe(404);
+  });
+  it('returns a controlled image failure when transformation fetch fails', async () => {
+    const { env, request } = fixture();
+    vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('network unavailable'));
+    expect((await worker.fetch(request('GET', path), env, context)).status).toBe(502);
+  });
+  it('rejects invalid transformations before reading storage', async () => {
+    const { bucket, env, request } = fixture();
+    expect((await worker.fetch(request('GET', path.replace('width=320','width=999999')), env, context)).status).toBe(400);
+    expect(bucket.head).not.toHaveBeenCalled();
+  });
+});

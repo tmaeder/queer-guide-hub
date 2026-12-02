@@ -1,6 +1,7 @@
 import { getServiceClient } from './supabase-client.ts'
 
 const CDN = 'https://img.queer.guide'
+const ORIGIN = 'https://img-origin.queer.guide'
 
 export async function deleteR2Image(url: string, aliases: string[] = []): Promise<void> {
   const parsed = new URL(url)
@@ -25,11 +26,11 @@ export async function purgeR2ImageCache(files: string[]): Promise<void> {
   const token = Deno.env.get('CLOUDFLARE_CACHE_PURGE_TOKEN') || Deno.env.get('CLOUDFLARE_API_TOKEN')
   const zone = Deno.env.get('CLOUDFLARE_ZONE_ID')
   if (!token || !zone) throw new Error('Cloudflare cache purge not configured')
-  // Purging the source also invalidates every Cloudflare-resized variant.
+  // Purging the source invalidates its Cloudflare-resized variants.
   const purged = await fetch(`https://api.cloudflare.com/client/v4/zones/${zone}/purge_cache`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ files }),
+    body: JSON.stringify({ files: [...new Set(files.flatMap((file) => file.startsWith(`${CDN}/`) ? [file, file.replace(CDN, ORIGIN)] : [file]))] }),
     signal: AbortSignal.timeout(15_000),
   })
   const status = await purged.json()

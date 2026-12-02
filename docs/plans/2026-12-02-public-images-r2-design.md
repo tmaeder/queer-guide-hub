@@ -13,10 +13,18 @@ Validate ownership checks, upload/delete flows, private-media routing, upload co
 - Ownership registry is service-only, RLS enabled, with account erasure removing R2 bytes before auth-user deletion. Production fixtures verified upload, independent upload lifecycles, cross-user denial, owner deletion, account erasure, and anonymous registry denial; synthetic accounts removed.
 - New Worker and five changed Edge Functions deployed. Worker tests and Deno checks pass. Frontend tests, lint, build and bundle gate pass; complete CI runs before frontend release.
 
-## Pending cache-purge credential
 
-Cloudflare's configured backend token returns 403 for zone access and purge. A warmed resized image remains cached after removing its R2 origin, so cache invalidation is required before declaring a public image private. Final purge code and tests are prepared in PR #6131; auto-merge is disabled until a valid queer.guide Cache Purge token is configured and warmed-variant production tests pass.
+## Delivery and erasure
 
-Public upload/account deletion endpoints currently run the tested pre-purge helper from commit 47c52cdbc, deployed via tmp/image-loading/stable-deletion-release, preserving working deletion behavior while credentials are repaired. The DAM relocation endpoint runs the new purge preflight and leaves bytes and metadata unchanged when purge is unavailable. CMS source-only schema migration 99991796210140 is applied live. Private media stays in Supabase.
+- `img-origin.queer.guide` is the native CDN custom domain for `queer-guide-images`, with minimum TLS 1.2. Static R2 transformations use that source; external image URLs retain the existing pull-through mirror.
+- New user uploads use `/resize/<options>/<key>`. The Worker checks current R2 metadata before serving Cloudflare-cached transformed bytes. Browser revalidation can return 304 while the original exists; deletion returns 404 even when the image service retains a transformed copy. Responses vary by Accept and negotiate AVIF/WebP.
+- This existence check is deliberate: production testing showed accepted source, prefix and tag purges could leave a warmed resized response available. Visibility must therefore follow R2 state rather than cache-purge propagation. Previously downloaded or independently cached public copies cannot be recalled.
+- `CLOUDFLARE_CACHE_PURGE_TOKEN` holds a dedicated token limited to Cache Purge on queer.guide. Existing Cloudflare credentials remain unchanged. Deletion also purges native-origin and Worker URLs, thumbnails and legacy mirror aliases.
+- CMS source-only records are supported by applied migration `99991796210140_cms_r2_source_storage`. A null storage path requires an R2 CDN source. Moving public media to a private tier uploads a signed-storage copy and removes public bytes before committing private metadata. Purge preflight failure leaves bytes and metadata unchanged.
+- Account erasure retries one rolled-back SQLSTATE 57014 transaction; other failures are not retried. Ownership records remain service-only, and separate uploads of identical images retain independent deletion lifecycles.
 
-Latest verification: 18 focused backend tests, Deno checks, Pages/functions TypeScript checks pass. Full frontend typecheck reports no new errors. Production browser suite: 18 pass. Restored public upload/ownership/account-erasure API checks: eight pass. CMS source-only upload and signed-private relocation passed before adding warmed-cache validation; final warmed-variant validation remains blocked by the 403 credential response. Synthetic fixtures are cleaned after each run.
+## Final verification
+
+51 image/upload/CMS/profile frontend tests, 18 backend lifecycle tests and 21 Worker tests pass. Deno and Pages/functions typechecks pass. Production upload/ownership/account-erasure and CMS private-relocation suites pass with disposable fixtures. AVIF delivery and 304 revalidation were verified, followed by an immediate 404 for the warmed variant after relocation. Test accounts, temporary roles, CMS rows and private objects were removed.
+
+The frontend release follows required CI and the main Pages deployment workflow; the production browser suite covers 18 desktop/mobile, responsive-image, cached-navigation and reduced-motion scenarios.

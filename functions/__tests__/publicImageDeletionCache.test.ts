@@ -39,8 +39,11 @@ it('purges original and thumbnail sources after deleting origin bytes', async ()
   expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({
     files: [
       url,
+      'https://img-origin.queer.guide/cms-media-owner/abc.webp',
       'https://img.queer.guide/thumb/cms-media-owner/abc.webp',
+      'https://img-origin.queer.guide/thumb/cms-media-owner/abc.webp',
       'https://img.queer.guide/r/legacy',
+      'https://img-origin.queer.guide/r/legacy',
     ],
   });
 });
