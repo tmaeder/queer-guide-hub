@@ -95,11 +95,12 @@ export function programmeReject(event: JsonLdEvent, scan: FestivalScan): string 
     if (!/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2}))?$/i.test(date) || !Number.isFinite(Date.parse(date))) return 'invalid_date_or_timezone'
   }
   const start = Date.parse(event.start), end = Date.parse(event.end ?? event.start)
-  const from = Date.parse(scan.start_date) - 14 * 86400000, until = Date.parse(scan.end_date) + 86400000
+  const editionFrom=Date.parse(scan.start_date),editionUntil=Date.parse(scan.end_date)
+  const from = editionFrom - 14 * 86400000, until = editionUntil + 86400000
   if (end < start || start < from || end > until + 6 * 3600000) return 'outside_edition'
   if (nameKey(event.title) === nameKey(scan.name) || nameKey(event.title) === nameKey(scan.edition_title)) return 'umbrella'
   // An event occupying the whole festival is another umbrella, not a programme item.
-  if (until - from > 86400000 && end - start >= (until - from) * 0.8) return 'umbrella_span'
+  if (editionUntil - editionFrom > 86400000 && end - start >= (editionUntil - editionFrom) * 0.8) return 'umbrella_span'
   try { programmeRoot(event.url, scan) } catch { return 'external_event' }
   return null
 }
