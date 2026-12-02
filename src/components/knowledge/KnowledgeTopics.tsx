@@ -4,8 +4,11 @@ import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
+import { KnowledgePhoto } from '@/components/knowledge/KnowledgeSectionIntro';
+import { knowledgeTopicPhoto } from '@/config/knowledgeEditorial';
+import { TransitIcon } from '@/components/transit/TransitIcon';
 import { TrackLoader } from '@/components/transit/TrackLoader';
-import { useCentralizedTags } from '@/hooks/useCentralizedTags';
+import { useCentralizedTags, type CentralizedTag } from '@/hooks/useCentralizedTags';
 import { useAgeAffirmation } from '@/hooks/useAgeAffirmation';
 import { useSafeMode } from '@/providers/SafeModeProvider';
 import {
@@ -14,6 +17,27 @@ import {
   KNOWLEDGE_SECTIONS,
   type KnowledgeSectionId,
 } from '@/config/knowledgeSections';
+
+const articleLink = (tag: CentralizedTag) => (
+  <li key={tag.id} className="border-b border-border-hairline">
+    <LocalizedLink
+      to={`/tags/${tag.slug}`}
+      className="group flex min-h-11 items-start justify-between gap-4 rounded-element py-4 text-foreground no-underline hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+    >
+      <div className="min-w-0">
+        <span className="text-body-lg font-bold underline-offset-4 group-hover:underline">
+          {tag.name}
+        </span>
+        {tag.description && (
+          <p className="mt-2 line-clamp-3 text-body leading-relaxed text-muted-foreground">
+            {tag.description}
+          </p>
+        )}
+      </div>
+      <TransitIcon name="arrow-right" size={16} className="mt-2 shrink-0" />
+    </LocalizedLink>
+  </li>
+);
 
 /** The same public article policy and age gate apply in every section. */
 export function KnowledgeTopics({
@@ -34,12 +58,23 @@ export function KnowledgeTopics({
   const category = params.get(groupParam) ?? '';
   const definition = KNOWLEDGE_SECTIONS.find((item) => item.id === section)!;
   // Article assignments retain names and slugs even when the aggregate tree is unavailable.
-  const categoryMap = new Map<string, { id: string; name: string; slug: string }>();
+  const categoryMap = new Map<
+    string,
+    { id: string; name: string; slug: string; description?: string }
+  >();
   for (const item of [
     ...categoriesTree.flatMap((parent) => [parent, ...parent.children]),
     ...allTags.flatMap((tag) => tag.categories ?? []),
   ]) {
-    if (item.slug) categoryMap.set(item.slug, { id: item.id, name: item.name, slug: item.slug });
+    if (item.slug)
+      categoryMap.set(item.slug, {
+        id: categoryMap.get(item.slug)?.id ?? item.id,
+        name: categoryMap.get(item.slug)?.name ?? item.name,
+        slug: item.slug,
+        description:
+          ('description' in item ? item.description : undefined) ||
+          categoryMap.get(item.slug)?.description,
+      });
   }
   const sectionCategories = [...categoryMap.values()]
     .filter((item) => definition.categories.includes(item.slug))
@@ -90,7 +125,7 @@ export function KnowledgeTopics({
     return (
       <div role="alert" className="rounded-container bg-muted p-6">
         <p>{t('knowledge.topics.error', 'Topics could not load. Try again.')}</p>
-        <Button className="mt-4" onClick={() => void refreshTags()}>
+        <Button className="mt-4 min-h-11" onClick={() => void refreshTags()}>
           {t('common.retry', 'Try again')}
         </Button>
       </div>
@@ -98,33 +133,73 @@ export function KnowledgeTopics({
 
   return (
     <section aria-labelledby={`knowledge-topics-${section}`} className="space-y-8">
-      <h2 id={`knowledge-topics-${section}`} className="font-display text-headline">
-        {t('knowledge.topics.title', 'Browse topics')}
-      </h2>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label className="space-y-2 text-13 font-bold">
-          <span className="block">{t('knowledge.topics.search', 'Search this section')}</span>
-          <Input
-            type="search"
-            value={query}
-            onChange={(event) => patch(queryParam, event.target.value)}
-          />
-        </label>
-        <label className="space-y-2 text-13 font-bold">
-          <span className="block">{t('knowledge.topics.category', 'Topic group')}</span>
-          <select
-            value={category}
-            onChange={(event) => patch(groupParam, event.target.value)}
-            className="min-h-11 w-full rounded-element border border-input bg-background px-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
-          >
-            <option value="">{t('knowledge.topics.all', 'All topic groups')}</option>
-            {sectionCategories.map((item) => (
-              <option key={item.id} value={item.slug}>
-                {t(`knowledge.categories.${item.slug}`, item.name)}
-              </option>
-            ))}
-          </select>
-        </label>
+      <div className="max-w-reading">
+        <h2
+          id={`knowledge-topics-${section}`}
+          className="text-balance font-display text-headline leading-tight md:text-display"
+        >
+          {t('knowledge.topics.title', 'Browse topics')}
+        </h2>
+        <p className="mt-4 text-body-lg leading-relaxed text-muted-foreground">
+          {t(
+            'knowledge.topics.introduction',
+            'Explore articles by subject, or search for a specific topic.',
+          )}
+        </p>
+      </div>
+      <div className="rounded-panel bg-card p-6 md:p-8">
+        <div className="grid gap-6 sm:grid-cols-2">
+          <label className="space-y-2 text-body font-bold">
+            <span className="block">{t('knowledge.topics.search', 'Search this section')}</span>
+            <Input
+              type="search"
+              className="min-h-11 text-base"
+              maxLength={200}
+              placeholder={t('knowledge.topics.searchPlaceholder', 'Search by title or summary')}
+              value={query}
+              onChange={(event) => patch(queryParam, event.target.value)}
+            />
+          </label>
+          <label className="space-y-2 text-body font-bold">
+            <span className="block">{t('knowledge.topics.category', 'Topic group')}</span>
+            <select
+              value={category}
+              onChange={(event) => patch(groupParam, event.target.value)}
+              className="min-h-11 w-full rounded-element border border-input bg-background px-4 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+            >
+              <option value="">{t('knowledge.topics.all', 'All topic groups')}</option>
+              {sectionCategories.map((item) => (
+                <option key={item.id} value={item.slug}>
+                  {t(`knowledge.categories.${item.slug}`, item.name)}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
+          <p role="status" className="text-13 text-muted-foreground">
+            {t('knowledge.topics.count', 'Topics: {{count}}', { count: results.length })}
+          </p>
+          {(query || category) && (
+            <Button
+              className="min-h-11"
+              variant="ghost"
+              onClick={() =>
+                setParams(
+                  (previous) => {
+                    const next = new URLSearchParams(previous);
+                    next.delete(queryParam);
+                    next.delete(groupParam);
+                    return next;
+                  },
+                  { replace: true },
+                )
+              }
+            >
+              {t('knowledge.topics.clearFilters', 'Clear filters')}
+            </Button>
+          )}
+        </div>
       </div>
       {hideAdult &&
         !checking &&
@@ -138,13 +213,29 @@ export function KnowledgeTopics({
                   safeMode.isAdultCategory(item.name) || safeMode.isAdultCategory(item.parent_name),
               )),
         ) && (
-          <Button variant="outline" onClick={() => void affirm()}>
+          <Button className="min-h-11" variant="outline" onClick={() => void affirm()}>
             {t('knowledge.topics.adult', 'I am 18 or older. Show adult topics')}
           </Button>
         )}
-      <p role="status" className="text-13 text-muted-foreground">
-        {t('knowledge.topics.count', 'Topics: {{count}}', { count: results.length })}
-      </p>
+      {groups.length > 1 && (
+        <nav aria-label={t('knowledge.topics.jumpToGroup', 'Jump to a subject')}>
+          <ul className="m-0 flex list-none flex-wrap gap-x-6 gap-y-2 p-0">
+            {groups.map((group) => (
+              <li key={group.id}>
+                <a
+                  href={`#topic-group-${group.slug}`}
+                  className="inline-flex min-h-11 items-center gap-2 font-bold text-foreground no-underline underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground"
+                >
+                  {t(`knowledge.categories.${group.slug}`, group.name)}
+                  <span className="font-normal tabular-nums text-muted-foreground">
+                    ({group.articles.length})
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
       {groups.length === 0 && (
         <p className="max-w-reading text-body text-muted-foreground">
           {query || category
@@ -158,30 +249,47 @@ export function KnowledgeTopics({
               )}
         </p>
       )}
-      {groups.map((group) => (
-        <section key={group.id} aria-labelledby={`topic-group-${group.slug}`}>
-          <h3 id={`topic-group-${group.slug}`} className="text-title font-bold">
-            {t(`knowledge.categories.${group.slug}`, group.name)}
-          </h3>
-          <ul className="mt-4 grid list-none gap-x-8 p-0 md:grid-cols-2">
-            {group.articles.map((tag) => (
-              <li key={tag.id} className="border-b border-border-hairline">
-                <LocalizedLink
-                  to={`/tags/${tag.slug}`}
-                  className="block min-h-11 rounded-element py-4 text-foreground no-underline hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+      <div className="space-y-12">
+        {groups.map((group) => (
+          <section
+            key={group.id}
+            id={`topic-group-${group.slug}`}
+            aria-labelledby={`topic-group-heading-${group.slug}`}
+            className="scroll-mt-24 border-t border-border-hairline pt-8 lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-8"
+          >
+            <div className="grid grid-cols-[minmax(0,1fr)_7rem] items-start gap-6 sm:grid-cols-[minmax(0,1fr)_12rem] lg:block">
+              <div>
+                <h3
+                  id={`topic-group-heading-${group.slug}`}
+                  className="text-balance font-display text-headline leading-tight"
                 >
-                  <span className="font-bold underline-offset-4 hover:underline">{tag.name}</span>
-                  {tag.description && (
-                    <p className="mt-2 line-clamp-2 text-13 leading-relaxed text-muted-foreground">
-                      {tag.description}
-                    </p>
-                  )}
-                </LocalizedLink>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+                  {t(`knowledge.categories.${group.slug}`, group.name)}
+                </h3>
+                <p className="mt-2 text-13 tabular-nums text-muted-foreground">
+                  {t('knowledge.topics.groupCount', {
+                    count: group.articles.length,
+                    defaultValue:
+                      group.articles.length === 1 ? '{{count}} article' : '{{count}} articles',
+                  })}
+                </p>
+                {group.description && (
+                  <p className="mt-4 text-body leading-relaxed text-muted-foreground">
+                    {t(`knowledge.categoryDescriptions.${group.slug}`, group.description)}
+                  </p>
+                )}
+              </div>
+              <div className="min-w-0 lg:mt-6">
+                <KnowledgePhoto photo={knowledgeTopicPhoto(section, group.slug)} />
+              </div>
+            </div>
+            <div className="min-w-0">
+              <ul className="mt-4 grid list-none content-start gap-x-8 p-0 md:grid-cols-2 lg:mt-0">
+                {group.articles.map(articleLink)}
+              </ul>
+            </div>
+          </section>
+        ))}
+      </div>
     </section>
   );
 }

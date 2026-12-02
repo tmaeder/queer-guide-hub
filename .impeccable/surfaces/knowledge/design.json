@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-02T20:09:18.430757+00:00",
+  "generatedAt": "2026-12-02T22:18:41.041572+00:00",
   "title": "Design System: Knowledge",
   "scope": {
     "mode": "Read",
@@ -66,9 +66,9 @@
       "css": ".ds-knowledge-nav { display:flex; overflow-x:auto; gap:0.5rem; margin-bottom:2rem; padding:0 32px 0.5rem; border-bottom:1px solid hsl(var(--border-hairline)); } .ds-knowledge-link { display:inline-flex; min-height:44px; align-items:center; flex-shrink:0; white-space:nowrap; border-radius:var(--radius-element); padding:0.5rem 1rem; font-family:var(--font-sans); font-size:var(--text-13); line-height:var(--text-13--line-height); font-weight:700; text-decoration:none; color:hsl(var(--muted-foreground)); transition-property:color,background-color,border-color,text-decoration-color,fill,stroke; transition-duration:150ms; transition-timing-function:cubic-bezier(0.4,0,0.2,1); } .ds-knowledge-link:not([aria-current]):hover { background:hsl(var(--muted)); color:hsl(var(--foreground)); } .ds-knowledge-link[aria-current=\"page\"] { background:hsl(var(--foreground)); color:hsl(var(--background)); } .ds-knowledge-link:focus-visible { outline:2px solid hsl(var(--foreground)); outline-offset:2px; } @media (min-width:768px) { .ds-knowledge-nav { padding-inline:56px; } }"
     },
     {
-      "name": "Knowledge landing section cards",
-      "kind": "card",
-      "description": "Nine labelled section cards follow the landing search in a one/two/three-column grid at base/sm/lg. Cards use shared card surfaces, soft shadow, container radius, circular Transit icon marks, and visible short descriptions; section pages use the compact nav instead."
+      "name": "Knowledge overview photographic entries",
+      "kind": "custom",
+      "description": "Nine equal unboxed entries beneath a split photographic introduction with labelled search. One/two/three columns at base/sm/lg; 4:3 photographs, Anton headings, arrows, descriptions, linked credits, visible keyboard focus. No card surfaces, shadows, or circular icon marks."
     },
     {
       "name": "Editorial introduction and reading",
@@ -78,21 +78,26 @@
     {
       "name": "Editorial photography",
       "kind": "custom",
-      "description": "Thirteen top-level local WebPs use KnowledgePhoto with shared Image/ImageCredit, linked credits, responsive sizes, descriptive alt text, and credits.json/provenance. Preserve focal crops, especially safety-company at 50% 12%. Five added hero assets cover relationships, health, personalities, history, and days. Count excludes pre-existing sex/ topic images, which remain intact."
+      "description": "Twenty top-level local WebPs retain credits.json and provenance. Six reusable subject photographs and relationships-intimacy supplement the previous thirteen assets. Sex & relationships uses two adults embracing on a bed; older relationships.webp and sex/ topic imagery remain. KnowledgePhoto supplies 4:3 frames, linked credits, responsive sizes, descriptive alt text, and deliberate crops, including safety-company at 50% 12%."
     },
     {
       "name": "Specialized section navigation and tools",
       "kind": "custom",
       "description": "KnowledgeSectionLinks provides local jump links on Health, Personalities, History, and Awareness days, retaining query state. Preserve health resources, directory filters and era browsing, history timeline and filters, awareness calendar and regional dates. Sex retains glossary search and seven-topic sticky rail; its complete searchable topic index stays permanently visible."
+    },
+    {
+      "name": "Complete photographic subject index",
+      "kind": "custom",
+      "description": "Browse topics retains labelled search/group filters, announced counts, clear filters, counted jump navigation, photographic subject headers, optional category descriptions, and hairline article rows. At large widths a 16rem subject column sits beside two-column article lists. All eligible links are alphabetical within groups and visible without preview limits or disclosures. Primary taxonomy ownership, public article eligibility, adult affirmation, and independent URL parameters remain authoritative."
     }
   ],
   "narrative": {
     "northStar": "SUBWAY MAP",
-    "overview": "Knowledge provides nine reader sections over the incumbent taxonomy. Search and descriptive landing cards lead into focused sections with compact peer navigation and page-specific headings. All nine canonical sections use a shared photographic introduction; the four reading-led editorial sections retain curated starting points within the existing Anton / DM Sans paper-and-ink identity.",
+    "overview": "Knowledge provides nine reader sections over the incumbent taxonomy. A split photographic introduction with search and nine equal unboxed photographic entries lead into focused sections with compact peer navigation and page-specific headings. All nine canonical sections use a shared photographic introduction; the four reading-led editorial sections retain curated starting points within the existing Anton / DM Sans paper-and-ink identity.",
     "keyCharacteristics": [
       "Nine canonical destinations with localized labels and shared Transit icons.",
-      "Descriptive landing cards; horizontally scrolling compact peer navigation with the active link revealed.",
-      "Shared photographic introductions across all nine sections; curated reading on four editorial sections and preserved native tools on specialized pages.",
+      "Equal photographic overview entries; horizontally scrolling compact peer navigation with the active link revealed.",
+      "Shared photographic introductions across all nine sections; photographic subject headers and every eligible article link visible; curated reading on four editorial sections and preserved native tools on specialized pages.",
       "Preserved article/category URLs, primary-category topic ownership, public eligibility, age gates, and destination tools."
     ],
     "rules": [
@@ -105,15 +110,16 @@
       "Do retain canonical destinations, article/category URLs, aliases, entity redirects, locale routing, and age gates.",
       "Do keep the active peer visible and give each focused page its own h1.",
       "Do keep curated reading before the complete topic index and related services after it.",
+      "Do show every eligible article link alphabetically within its photographic subject group; preserve filters and counted jump navigation.",
       "Do preserve linked photographic credits, provenance, descriptive alt text, and deliberate focal crops.",
-      "Do preserve established browse parameters and each destination's tools and filters. Keep Sex & relationships\u2019 complete topic index permanently visible.",
+      "Do preserve established browse parameters and each destination's tools and filters. Keep Sex & relationships’ complete topic index permanently visible.",
       "Do identify new editorial prose as English fallback copy until translations exist."
     ],
     "donts": [
       "Don't introduce a competing visual identity, palette, font scale, radius, or elevation system.",
       "Don't wrap compact peer navigation or hide the active destination off-screen.",
       "Don't rename or reparent stored taxonomy for reader navigation.",
-      "Don't replace the full searchable index with curated recommendations.",
+      "Don't replace the full searchable index with curated recommendations, preview limits, or collapsed article lists.",
       "Don't duplicate article routes, promote utility facets into public articles, or couple embedded topic search to directory filters.",
       "Don't infer pictured people's identities or circumstances or replace pre-existing Sex & relationships topic assets with the shared hero imagery."
     ]
