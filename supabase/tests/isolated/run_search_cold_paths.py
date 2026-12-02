@@ -15,6 +15,7 @@ assert len(custom) == 1
 prefix_index = list((ROOT/'supabase/migrations').glob('*_search_autocomplete_prefix_index.sql'))
 prefix_function = list((ROOT/'supabase/migrations').glob('*_search_autocomplete_indexed_prefix.sql'))
 assert len(prefix_index) == len(prefix_function) == 1
+followups = [next((ROOT/'supabase/migrations').glob('*_'+name+'.sql')) for name in ['search_short_fuzzy_covering_indexes','search_autocomplete_bounded_fuzzy','search_venue_city_covering_count']]
 old = (ROOT/'supabase/migrations/99991793066862_search_autocomplete_importance_ranking.sql').read_text()
 function = old[old.index('create or replace function'):old.index('do $verify$')]
 patch = (ROOT/'supabase/migrations/99991793123580_search_autocomplete_featured_city_content_rank.sql').read_text()
@@ -51,13 +52,26 @@ create table cases(prefix text,types text[],n int,gated boolean);
 insert into cases values ('ber',null,5,false),('BER',null,20,false),('be',null,5,false),('ber',array['city'],5,false),
  ('ber',array['venue'],8,false),('Bär',null,5,false),('Zü',null,5,false),('São',null,5,false),
  ('ber%',null,5,false),('%%',null,0,false),('Berlin secret',array['venue'],3,false),('Berlin secret',array['venue'],3,true);
-create table baseline as select *,api_private.search_autocomplete(prefix,types,n,now(),gated) result from cases;
+set enable_bitmapscan=off;set enable_indexscan=off;
+create table baseline as select 0.3::real threshold,* ,api_private.search_autocomplete(prefix,types,n,now(),gated) result from cases;
+do $$declare t real;begin
+ foreach t in array array[0::real,0.1::real,0.5::real,1::real,0.000000001::real] loop
+ perform set_config('pg_trgm.similarity_threshold',t::text,false);
+ insert into baseline select t,prefix,array['city'],n,gated,api_private.search_autocomplete(prefix,array['city'],n,now(),gated) from cases;
+ end loop;
+ perform set_config('pg_trgm.similarity_threshold','0.3',false);
+end$$;
+set enable_bitmapscan=on;set enable_indexscan=on;
 create table function_before as select prosecdef,proconfig,proacl,proowner,provolatile from pg_proc where oid='api_private.search_autocomplete(text,text[],integer,timestamptz,boolean)'::regprocedure;
 """
 checks = """
-do $$begin
- if exists(select 1 from baseline b where b.result is distinct from
- api_private.search_autocomplete(b.prefix,b.types,b.n,now(),b.gated))then raise exception 'Autocomplete results changed';end if;
+do $$declare b record;begin
+ for b in select * from baseline loop
+ perform set_config('pg_trgm.similarity_threshold',b.threshold::text,false);
+ if b.result is distinct from api_private.search_autocomplete(b.prefix,b.types,b.n,now(),b.gated)
+ then raise exception 'Autocomplete results changed: prefix %, threshold %, expected %, got %',b.prefix,b.threshold,b.result,api_private.search_autocomplete(b.prefix,b.types,b.n,now(),b.gated);end if;
+ end loop;
+ perform set_config('pg_trgm.similarity_threshold','0.3',false);
  if exists(select * from function_before except select prosecdef,proconfig,proacl,proowner,provolatile from pg_proc where oid='api_private.search_autocomplete(text,text[],integer,timestamptz,boolean)'::regprocedure)
  then raise exception 'Function security contract changed';end if;
  if exists(select 1 from jsonb_array_elements(api_private.search_autocomplete('Berlin secret',array['venue'],20,now(),false))v where v->>'slug'='gated')
@@ -72,7 +86,10 @@ with tempfile.TemporaryDirectory(prefix='qg-cold-search-') as tmp:
     subprocess.run(control+['-o',f'-k {tmp} -p 55498 -c listen_addresses= -c shared_buffers=16MB','-w','start'],check=True,stdout=subprocess.DEVNULL)
     command = [str(PG/'psql'),'-h',tmp,'-p','55498','-d','postgres','-XqAt','-v','ON_ERROR_STOP=1']
     def sql(text):
-        return subprocess.run(command,input='set search_path=public,extensions;'+text,text=True,capture_output=True,check=True).stdout
+        result = subprocess.run(command,input='set search_path=public,extensions;'+text,text=True,capture_output=True)
+        if result.returncode:
+            raise AssertionError(result.stderr)
+        return result.stdout
     def cold_plan():
         subprocess.run(control+['-m','fast','-w','restart'],check=True,stdout=subprocess.DEVNULL)
         plan = json.loads(sql(query))[0]
@@ -87,18 +104,28 @@ with tempfile.TemporaryDirectory(prefix='qg-cold-search-') as tmp:
     try:
         sql(schema+function+patch+cases)
         before = cold_plan()
-        migration = migrations[0].read_text()+custom[0].read_text()+prefix_index[0].read_text()+prefix_function[0].read_text()
+        migration = migrations[0].read_text()+custom[0].read_text()+prefix_index[0].read_text()+prefix_function[0].read_text()+''.join(p.read_text() for p in followups)
         sql(migration+checks+migration+checks)
         query = query.replace("title ilike 'ber%'", "lower(title) like 'ber%'")
+        query = query.replace("title % 'ber'", "(cardinality(show_trgm(title)) <= 15 and title % 'ber')")
         after = cold_plan()
         subprocess.run(control+['-m','fast','-w','restart'],check=True,stdout=subprocess.DEVNULL)
         first_function = json.loads(sql("explain(analyze,buffers,format json)select api_private.search_autocomplete('ber',null,5,now(),false);"))[0]
         assert first_function['Execution Time'] < 2500,first_function['Execution Time']
-        assert 'search_documents_title_trgm_gist' in after['indexes'],after
+        assert 'search_documents_short_title_trgm_gist' in after['indexes'],after
         assert 'search_documents_title_prefix' in after['indexes'],after
         assert after['rechecks'] < before['rechecks']/4,(before,after)
         assert after['heapPages'] < before['heapPages']/4,(before,after)
-        print(json.dumps({'coldBufferGIN':before,'coldBufferGiST':after,'resultCases':12,'coldFunctionMs':first_function['Execution Time']}))
+        print(json.dumps({'coldBufferGIN':before,'coldBufferGiST':after,'resultCases':72,'coldFunctionMs':first_function['Execution Time']}))
+        hybrid_fixture = (ROOT/'supabase/tests/isolated/search_keyword_reuse_fixture.sql').read_text()
+        historical = (ROOT/'supabase/migrations/99991793759708_search_hybrid_trigram_gate_and_city_match.sql').read_text()
+        start = historical.index('CREATE OR REPLACE FUNCTION api_private.search_hybrid')
+        historical = historical[start:historical.index('$function$;',start)+len('$function$;')]
+        reuse = next((ROOT/'supabase/migrations').glob('*_search_reuse_keyword_documents.sql')).read_text()
+        sql(hybrid_fixture+historical+(ROOT/'supabase/tests/isolated/search_keyword_reuse_cases.sql').read_text())
+        hybrid_checks = (ROOT/'supabase/tests/isolated/search_keyword_reuse_assertions.sql').read_text()
+        sql(reuse+hybrid_checks+reuse+hybrid_checks)
+        print('PASS: 90 actual hybrid SQL result cases, FTS/fuzzy/vector admission, filters, browse, ranking, paging and unchanged security')
     finally:
         subprocess.run(control+['-m','fast','-w','stop'],check=True,stdout=subprocess.DEVNULL)
 print('PASS: cold-buffer pruning, unchanged production autocomplete results/security, gated filtering and migration idempotency')
