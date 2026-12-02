@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-02T19:17:26.978107+00:00",
+  "generatedAt": "2026-12-02T20:09:18.430757+00:00",
   "title": "Design System: Knowledge",
   "scope": {
     "mode": "Read",
@@ -21,7 +21,12 @@
       "src/pages/TagsIndex.tsx",
       "src/components/layout/PageContainer.tsx",
       "src/index.css",
-      "public/images/knowledge/credits.json"
+      "public/images/knowledge/credits.json",
+      "src/components/knowledge/KnowledgeSectionIntro.tsx",
+      "src/pages/HealthPage.tsx",
+      "src/pages/SexRelationshipsPage.tsx",
+      "src/pages/HistoryTimeline.tsx",
+      "src/pages/Observances.tsx"
     ],
     "boundary": "Knowledge reader-section extension; incumbent visual identity, stored taxonomy, existing article/category URLs, public eligibility, and age gates remain authoritative.",
     "routes": {
@@ -39,7 +44,12 @@
     },
     "editorialRoutes": [
       "/knowledge/identity",
+      "/tags/sex-relationships",
+      "/tags/health",
       "/knowledge/culture-community",
+      "/personalities",
+      "/history",
+      "/days",
       "/knowledge/rights-society",
       "/knowledge/safety-support"
     ],
@@ -51,9 +61,9 @@
     {
       "name": "Knowledge section navigation",
       "kind": "nav",
-      "description": "Compact section navigation: one horizontally scrolling row, visible localized labels and 16px Transit icons, 44px minimum targets, ink/paper active state, aria-current, visible keyboard focus, and active-link reveal on section changes and resize. Static preview omits icons; production uses TransitIcon and LocalizedLink.",
+      "description": "Compact section navigation: one horizontally scrolling row, visible localized labels and 16px Transit icons, 44px minimum targets, ink/paper active state, aria-current, visible keyboard focus, and active-link reveal on section changes and resize. Matching padding and active-reveal insets reserve 32px on phones and 56px from medium widths for edge fade and focus. Static preview omits icons; production uses TransitIcon and LocalizedLink.",
       "html": "<nav class=\"ds-knowledge-nav\" aria-label=\"Knowledge sections\"><a class=\"ds-knowledge-link\" href=\"/knowledge/identity\" aria-current=\"page\">Identity</a><a class=\"ds-knowledge-link\" href=\"/tags/sex-relationships\">Sex &amp; relationships</a><a class=\"ds-knowledge-link\" href=\"/tags/health\">Health</a><a class=\"ds-knowledge-link\" href=\"/knowledge/culture-community\">Culture &amp; community</a><a class=\"ds-knowledge-link\" href=\"/personalities\">Personalities</a><a class=\"ds-knowledge-link\" href=\"/history\">History</a><a class=\"ds-knowledge-link\" href=\"/days\">Awareness days</a><a class=\"ds-knowledge-link\" href=\"/knowledge/rights-society\">Rights &amp; society</a><a class=\"ds-knowledge-link\" href=\"/knowledge/safety-support\">Safety &amp; support</a></nav>",
-      "css": ".ds-knowledge-nav { display:flex; overflow-x:auto; gap:0.5rem; margin-bottom:2rem; padding-bottom:0.5rem; border-bottom:1px solid hsl(var(--border-hairline)); } .ds-knowledge-link { display:inline-flex; min-height:44px; align-items:center; flex-shrink:0; white-space:nowrap; border-radius:var(--radius-element); padding:0.5rem 1rem; font-family:var(--font-sans); font-size:var(--text-13); line-height:var(--text-13--line-height); font-weight:700; text-decoration:none; color:hsl(var(--muted-foreground)); transition-property:color,background-color,border-color,text-decoration-color,fill,stroke; transition-duration:150ms; transition-timing-function:cubic-bezier(0.4,0,0.2,1); } .ds-knowledge-link:not([aria-current]):hover { background:hsl(var(--muted)); color:hsl(var(--foreground)); } .ds-knowledge-link[aria-current=\"page\"] { background:hsl(var(--foreground)); color:hsl(var(--background)); } .ds-knowledge-link:focus-visible { outline:2px solid hsl(var(--foreground)); outline-offset:2px; }"
+      "css": ".ds-knowledge-nav { display:flex; overflow-x:auto; gap:0.5rem; margin-bottom:2rem; padding:0 32px 0.5rem; border-bottom:1px solid hsl(var(--border-hairline)); } .ds-knowledge-link { display:inline-flex; min-height:44px; align-items:center; flex-shrink:0; white-space:nowrap; border-radius:var(--radius-element); padding:0.5rem 1rem; font-family:var(--font-sans); font-size:var(--text-13); line-height:var(--text-13--line-height); font-weight:700; text-decoration:none; color:hsl(var(--muted-foreground)); transition-property:color,background-color,border-color,text-decoration-color,fill,stroke; transition-duration:150ms; transition-timing-function:cubic-bezier(0.4,0,0.2,1); } .ds-knowledge-link:not([aria-current]):hover { background:hsl(var(--muted)); color:hsl(var(--foreground)); } .ds-knowledge-link[aria-current=\"page\"] { background:hsl(var(--foreground)); color:hsl(var(--background)); } .ds-knowledge-link:focus-visible { outline:2px solid hsl(var(--foreground)); outline-offset:2px; } @media (min-width:768px) { .ds-knowledge-nav { padding-inline:56px; } }"
     },
     {
       "name": "Knowledge landing section cards",
@@ -63,21 +73,26 @@
     {
       "name": "Editorial introduction and reading",
       "kind": "custom",
-      "description": "Four sections pair page-specific h1, introductory copy and direct actions with a 4:3 photograph; large screens use two columns and phones linear reading order. Safety opens help; Rights opens country context. Featured read and three next reads precede three subject groups, complete KnowledgeTopics index, then related services."
+      "description": "KnowledgeSectionIntro and KnowledgePhoto serve all nine canonical sections: page-specific Anton h1, lede, primary/secondary actions, and a 4:3 photograph in equal desktop columns and linear phone order. Native starting points remain primary. Four reading-led sections retain featured/next reads, subject groups, complete index, and related services. Other sections retain local wayfinding and native tasks."
     },
     {
       "name": "Editorial photography",
       "kind": "custom",
-      "description": "Eight top-level local WebPs use shared Image/ImageCredit, linked source credits, responsive sizes, descriptive alt text, and retained credits.json/provenance. Preserve focal crops, especially safety-company at 50% 12%. Scope excludes pre-existing Sex & relationships assets."
+      "description": "Thirteen top-level local WebPs use KnowledgePhoto with shared Image/ImageCredit, linked credits, responsive sizes, descriptive alt text, and credits.json/provenance. Preserve focal crops, especially safety-company at 50% 12%. Five added hero assets cover relationships, health, personalities, history, and days. Count excludes pre-existing sex/ topic images, which remain intact."
+    },
+    {
+      "name": "Specialized section navigation and tools",
+      "kind": "custom",
+      "description": "KnowledgeSectionLinks provides local jump links on Health, Personalities, History, and Awareness days, retaining query state. Preserve health resources, directory filters and era browsing, history timeline and filters, awareness calendar and regional dates. Sex retains glossary search and seven-topic sticky rail; its complete searchable topic index stays permanently visible."
     }
   ],
   "narrative": {
     "northStar": "SUBWAY MAP",
-    "overview": "Knowledge provides nine reader sections over the incumbent taxonomy. Search and descriptive landing cards lead into focused sections with compact peer navigation and page-specific headings. The four editorial sections add supplied photography and curated starting points within the existing Anton / DM Sans paper-and-ink identity.",
+    "overview": "Knowledge provides nine reader sections over the incumbent taxonomy. Search and descriptive landing cards lead into focused sections with compact peer navigation and page-specific headings. All nine canonical sections use a shared photographic introduction; the four reading-led editorial sections retain curated starting points within the existing Anton / DM Sans paper-and-ink identity.",
     "keyCharacteristics": [
       "Nine canonical destinations with localized labels and shared Transit icons.",
       "Descriptive landing cards; horizontally scrolling compact peer navigation with the active link revealed.",
-      "Photographic introductions, curated reading, and a complete searchable topic index on the four editorial sections.",
+      "Shared photographic introductions across all nine sections; curated reading on four editorial sections and preserved native tools on specialized pages.",
       "Preserved article/category URLs, primary-category topic ownership, public eligibility, age gates, and destination tools."
     ],
     "rules": [
@@ -91,7 +106,7 @@
       "Do keep the active peer visible and give each focused page its own h1.",
       "Do keep curated reading before the complete topic index and related services after it.",
       "Do preserve linked photographic credits, provenance, descriptive alt text, and deliberate focal crops.",
-      "Do preserve established browse parameters and each destination's tools and filters.",
+      "Do preserve established browse parameters and each destination's tools and filters. Keep Sex & relationships\u2019 complete topic index permanently visible.",
       "Do identify new editorial prose as English fallback copy until translations exist."
     ],
     "donts": [
@@ -100,7 +115,7 @@
       "Don't rename or reparent stored taxonomy for reader navigation.",
       "Don't replace the full searchable index with curated recommendations.",
       "Don't duplicate article routes, promote utility facets into public articles, or couple embedded topic search to directory filters.",
-      "Don't infer pictured people's identities or circumstances, or extend this photographic change to pre-existing Sex & relationships assets."
+      "Don't infer pictured people's identities or circumstances or replace pre-existing Sex & relationships topic assets with the shared hero imagery."
     ]
   }
 }

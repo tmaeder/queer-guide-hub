@@ -35,8 +35,10 @@ export function KnowledgeHeader({
       if (!active) return;
       const bounds = list.getBoundingClientRect();
       const item = active.getBoundingClientRect();
-      if (item.right > bounds.right) list.scrollLeft += item.right - bounds.right;
-      else if (item.left < bounds.left) list.scrollLeft -= bounds.left - item.left;
+      // Leave room for the global scroll fade and the keyboard focus outline.
+      const inset = window.innerWidth >= 768 ? 56 : 32;
+      if (item.right > bounds.right - inset) list.scrollLeft += item.right - bounds.right + inset;
+      else if (item.left < bounds.left + inset) list.scrollLeft -= bounds.left + inset - item.left;
     };
     revealActive();
     if (typeof ResizeObserver === 'undefined') return;
@@ -60,7 +62,9 @@ export function KnowledgeHeader({
         ref={navigationRef}
         className={cn(
           'm-0 list-none gap-2 p-0',
-          compact ? 'flex overflow-x-auto' : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3',
+          compact
+            ? 'flex overflow-x-auto px-8 md:px-14'
+            : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3',
         )}
       >
         {sections.map((item) => {

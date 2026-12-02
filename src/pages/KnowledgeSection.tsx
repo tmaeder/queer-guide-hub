@@ -6,8 +6,10 @@ import { PageContainer } from '@/components/layout/PageContainer';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { KNOWLEDGE_SECTIONS, type KnowledgeSectionId } from '@/config/knowledgeSections';
 import { useMeta } from '@/hooks/useMeta';
-import { Image } from '@/components/ui/Image';
-import { ImageCredit } from '@/components/ui/ImageCredit';
+import {
+  KnowledgePhoto,
+  KnowledgeSectionIntro,
+} from '@/components/knowledge/KnowledgeSectionIntro';
 import { TransitIcon } from '@/components/transit/TransitIcon';
 import { KNOWLEDGE_EDITORIAL, type EditorialKnowledgeSection } from '@/config/knowledgeEditorial';
 
@@ -51,31 +53,6 @@ export default function KnowledgeSection({ section }: { section: EditorialKnowle
   const text = (key: string, fallback: string) =>
     t(`knowledge.editorial.${section}.${key}`, fallback);
   const arrow = <TransitIcon name="arrow-right" size={20} className="shrink-0" />;
-  const photo = (item: typeof content.hero, priority = false) => (
-    <figure className="m-0 min-w-0">
-      <Image
-        src={`/images/knowledge/${item.file}.webp`}
-        alt={text(`photos.${item.file}`, item.alt)}
-        aspect="auto"
-        frameClassName="aspect-[4/3]"
-        rounded="container"
-        imageRole={priority ? 'hero' : 'cover'}
-        objectPosition={item.position}
-        priority={priority}
-        sizes="(min-width: 1024px) 48vw, 100vw"
-        fallbackEntityType="default"
-        fallbackKey={item.file}
-      />
-      <figcaption>
-        <a
-          href={item.source}
-          className={`inline-flex min-h-11 items-center underline-offset-4 hover:underline ${LINK_FOCUS}`}
-        >
-          <ImageCredit credit={item.credit} />
-        </a>
-      </figcaption>
-    </figure>
-  );
 
   useMeta({ title, description: lede, canonicalPath: definition.to });
   return (
@@ -83,42 +60,29 @@ export default function KnowledgeSection({ section }: { section: EditorialKnowle
       <KnowledgeHeader
         section={section}
         intro={
-          <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
-            <div className="min-w-0 pb-2 lg:pb-10">
-              <h1 className="m-0 max-w-reading text-balance font-display text-display leading-tight md:text-hero">
-                {title}
-              </h1>
-              <p className="mt-6 max-w-reading text-balance text-title leading-relaxed md:text-headline">
-                {text('introduction', content.introduction)}
-              </p>
-              <div className="mt-8 flex flex-wrap items-center gap-4">
-                <LocalizedLink
-                  to={
-                    section === 'safety'
-                      ? '/help'
-                      : section === 'rights'
-                        ? '/tags/rights-by-country'
-                        : `${definition.to}${search}#start-reading`
-                  }
-                  className={`inline-flex min-h-11 items-center gap-4 rounded-element bg-foreground px-6 py-4 font-bold text-background no-underline hover:opacity-85 ${LINK_FOCUS}`}
-                >
-                  {section === 'safety'
-                    ? t('knowledge.links.help', 'Help & crisis support')
-                    : section === 'rights'
-                      ? t('knowledge.links.countries', 'Rights by country')
-                      : t('knowledge.editorial.startReading', 'Find a starting point')}
-                  {arrow}
-                </LocalizedLink>
-                <LocalizedLink
-                  to={`${definition.to}${search}#all-topics`}
-                  className={`inline-flex min-h-11 items-center font-bold underline underline-offset-4 ${LINK_FOCUS}`}
-                >
-                  {t('knowledge.editorial.allTopics', 'Browse all topics')}
-                </LocalizedLink>
-              </div>
-            </div>
-            {photo(content.hero, true)}
-          </div>
+          <KnowledgeSectionIntro
+            title={title}
+            introduction={text('introduction', content.introduction)}
+            photo={{ ...content.hero, alt: text(`photos.${content.hero.file}`, content.hero.alt) }}
+            primary={{
+              to:
+                section === 'safety'
+                  ? '/help'
+                  : section === 'rights'
+                    ? '/tags/rights-by-country'
+                    : `${definition.to}${search}#start-reading`,
+              label:
+                section === 'safety'
+                  ? t('knowledge.links.help', 'Help & crisis support')
+                  : section === 'rights'
+                    ? t('knowledge.links.countries', 'Rights by country')
+                    : t('knowledge.editorial.startReading', 'Find a starting point'),
+            }}
+            secondary={{
+              to: `${definition.to}${search}#all-topics`,
+              label: t('knowledge.editorial.allTopics', 'Browse all topics'),
+            }}
+          />
         }
       />
       <PageContainer className="space-y-16 md:space-y-20">
@@ -136,7 +100,12 @@ export default function KnowledgeSection({ section }: { section: EditorialKnowle
           </div>
           <div className="grid gap-10 lg:grid-cols-2 lg:gap-12">
             <article className="min-w-0">
-              {photo(content.feature.photo)}
+              <KnowledgePhoto
+                photo={{
+                  ...content.feature.photo,
+                  alt: text(`photos.${content.feature.photo.file}`, content.feature.photo.alt),
+                }}
+              />
               <LocalizedLink
                 to={content.feature.to}
                 className={`group mt-2 block text-foreground no-underline ${LINK_FOCUS}`}

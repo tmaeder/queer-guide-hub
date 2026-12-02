@@ -1,3 +1,8 @@
+import {
+  KnowledgeSectionIntro,
+  KnowledgeSectionLinks,
+} from '@/components/knowledge/KnowledgeSectionIntro';
+import { KNOWLEDGE_SECTION_PHOTOS } from '@/config/knowledgeEditorial';
 import { KnowledgeTopics } from '@/components/knowledge/KnowledgeTopics';
 import { HUB_META } from '@/lib/seoMeta';
 import { personalityProfessionLabel } from '@/lib/professionDisplay';
@@ -376,26 +381,60 @@ export default function Personalities() {
 
   return (
     <div className="relative">
-      <KnowledgeHeader section="personalities">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h2 className="text-title font-bold">
-              {t('pages.personalities.title', 'Personalities')}
-            </h2>
-            <p className="mt-2 max-w-reading text-body-lg leading-relaxed text-muted-foreground">
-              {loading && totalCount === 0
-                ? t('pages.personalities.ledeLoading', 'Loading personalities…')
-                : t('pages.personalities.lede', {
-                    defaultValue:
-                      '{{count}} LGBTQ+ activists, artists, writers, athletes and historical icons.',
-                    count: totalCount,
-                  })}
-            </p>
+      <KnowledgeHeader
+        section="personalities"
+        intro={
+          <KnowledgeSectionIntro
+            title={t('pages.personalities.title', 'Personalities')}
+            introduction={t(
+              'knowledge.editorial.personalities.introduction',
+              'Meet the people shaping queer life. Explore their work, their stories and their place in history.',
+            )}
+            photo={KNOWLEDGE_SECTION_PHOTOS.personalities}
+            primary={{
+              to: '#people-directory',
+              label: t('knowledge.editorial.personalities.browse', 'Explore the directory'),
+            }}
+            secondary={{
+              to: '#all-topics',
+              label: t('knowledge.editorial.allTopics', 'Browse all topics'),
+            }}
+          />
+        }
+      />
+      <PageContainer className="relative space-y-8">
+        <KnowledgeSectionLinks
+          links={[
+            {
+              to: '#people-eras',
+              label: t('pages.personalities.editorial.browseByEra', 'Browse by era'),
+            },
+            {
+              to: '#people-directory',
+              label: t('knowledge.editorial.personalities.browse', 'Explore the directory'),
+            },
+            { to: '#all-topics', label: t('knowledge.editorial.allTopics', 'Browse all topics') },
+          ]}
+        />
+        <div id="people-directory" className="scroll-mt-24">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <h2 className="text-title font-bold">
+                {t('pages.personalities.title', 'Personalities')}
+              </h2>
+              <p className="mt-2 max-w-reading text-body-lg leading-relaxed text-muted-foreground">
+                {loading && totalCount === 0
+                  ? t('pages.personalities.ledeLoading', 'Loading personalities…')
+                  : t('pages.personalities.lede', {
+                      defaultValue:
+                        '{{count}} LGBTQ+ activists, artists, writers, athletes and historical icons.',
+                      count: totalCount,
+                    })}
+              </p>
+            </div>
+            {user ? <AddPersonalityDialog onSuccess={() => window.location.reload()} /> : null}
           </div>
-          {user ? <AddPersonalityDialog onSuccess={() => window.location.reload()} /> : null}
         </div>
-      </KnowledgeHeader>
-      <PageContainer className="relative">
         {/* NSFW visibility hint — surfaces the otherwise-hidden adult filter. */}
         <div className="mb-6 text-13 text-muted-foreground">
           {filters.exclude_adult !== false ? (
@@ -427,7 +466,8 @@ export default function Personalities() {
             decoration, so unlike the block below it must survive a filter being
             applied. Inside EditorialEntries it unmounted on its own click. */}
         <section
-          className="mb-8"
+          id="people-eras"
+          className="mb-8 scroll-mt-24"
           aria-label={t('pages.personalities.editorial.browseByEra', 'Browse by era')}
         >
           <h2 className="mb-2 text-2xs font-bold uppercase tracking-label text-muted-foreground">
@@ -629,7 +669,9 @@ export default function Personalities() {
             />
           </>
         )}
-        <KnowledgeTopics section="personalities" queryParam="topic_q" groupParam="topic_group" />
+        <div id="all-topics">
+          <KnowledgeTopics section="personalities" queryParam="topic_q" groupParam="topic_group" />
+        </div>
       </PageContainer>
     </div>
   );

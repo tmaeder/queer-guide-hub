@@ -1,11 +1,11 @@
+import { KnowledgeSectionIntro } from '@/components/knowledge/KnowledgeSectionIntro';
+import { KNOWLEDGE_SECTION_PHOTOS } from '@/config/knowledgeEditorial';
 import { KnowledgeTopics } from '@/components/knowledge/KnowledgeTopics';
-import { useState, type FormEvent } from 'react';
-import { useSearchParams } from 'react-router';
+import type { FormEvent } from 'react';
 import { SexRelationshipsPhoto } from '@/components/knowledge/SexRelationshipsPhoto';
 import { useTranslation } from 'react-i18next';
 import { KnowledgeHeader } from '@/components/knowledge/KnowledgeHeader';
 import { PageContainer, STICKY_RAIL_UNDER_HEADER } from '@/components/layout/PageContainer';
-import { PageIntro } from '@/components/layout/PageIntro';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { TransitIcon } from '@/components/transit/TransitIcon';
 import { Input } from '@/components/ui/input';
@@ -16,10 +16,6 @@ import { useMeta } from '@/hooks/useMeta';
 export default function SexRelationshipsPage() {
   const { t } = useTranslation();
   const navigate = useLocalizedNavigate();
-  const [params] = useSearchParams();
-  const [showAllTopics, setShowAllTopics] = useState(() =>
-    Boolean(params.get('q') || params.get('topic')),
-  );
   const title = t('knowledge.sexRelationships', 'Sex & relationships');
   const lede = t('sexRelationships.lede');
   useMeta({
@@ -86,41 +82,43 @@ export default function SexRelationshipsPage() {
         section="sex-relationships"
         compact
         intro={
-          <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-12">
-            <PageIntro title={title} lede={lede}>
-              <form
-                role="search"
-                aria-label={t('sexRelationships.searchLabel')}
-                onSubmit={searchGlossary}
-                className="mt-6"
-              >
-                <label htmlFor="sex-relationships-search" className="block text-body font-bold">
-                  {t('sexRelationships.searchLabel')}
-                </label>
-                <div className="mt-2 flex max-w-reading gap-2">
-                  <Input
-                    id="sex-relationships-search"
-                    name="q"
-                    type="search"
-                    maxLength={200}
-                    placeholder={t('sexRelationships.searchPlaceholder')}
-                    className="min-h-11 min-w-0 flex-1 text-base md:text-base"
-                  />
-                  <Button type="submit" className="min-h-11">
-                    {t('sexRelationships.search')}
-                  </Button>
-                </div>
-              </form>
-            </PageIntro>
-            <div className="max-w-sm lg:justify-self-end">
-              <SexRelationshipsPhoto
-                photo="quiet-connection"
-                alt={t('sexRelationships.photos.quiet-connection')}
-                priority
-                sizes="(min-width: 1024px) 384px, (min-width: 640px) 384px, 100vw"
-              />
-            </div>
-          </div>
+          <KnowledgeSectionIntro
+            title={title}
+            introduction={lede}
+            photo={KNOWLEDGE_SECTION_PHOTOS['sex-relationships']}
+            primary={{
+              to: '#well-being',
+              label: t('knowledge.editorial.startReading', 'Find a starting point'),
+            }}
+            secondary={{
+              to: '#all-topics',
+              label: t('knowledge.editorial.allTopics', 'Browse all topics'),
+            }}
+          >
+            <form
+              role="search"
+              aria-label={t('sexRelationships.searchLabel')}
+              onSubmit={searchGlossary}
+              className="mt-6"
+            >
+              <label htmlFor="sex-relationships-search" className="block text-body font-bold">
+                {t('sexRelationships.searchLabel')}
+              </label>
+              <div className="mt-2 flex max-w-reading gap-2">
+                <Input
+                  id="sex-relationships-search"
+                  name="q"
+                  type="search"
+                  maxLength={200}
+                  placeholder={t('sexRelationships.searchPlaceholder')}
+                  className="min-h-11 min-w-0 flex-1 text-base md:text-base"
+                />
+                <Button type="submit" className="min-h-11">
+                  {t('sexRelationships.search')}
+                </Button>
+              </div>
+            </form>
+          </KnowledgeSectionIntro>
         }
       />
       <PageContainer className="space-y-8 pt-6 md:space-y-12 md:pt-8">
@@ -133,7 +131,7 @@ export default function SexRelationshipsPage() {
               <li key={section.id} className="shrink-0">
                 <a
                   href={`#${section.id}`}
-                  className="inline-flex min-h-11 items-center text-body underline underline-offset-4 hover:text-muted-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+                  className="inline-flex min-h-11 items-center text-body no-underline hover:underline underline-offset-4 hover:text-muted-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
                 >
                   {t(`sexRelationships.topics.${section.id}.title`)}
                 </a>
@@ -217,20 +215,9 @@ export default function SexRelationshipsPage() {
             {t('sexRelationships.relatedLink')}
           </LocalizedLink>
         </section>
-        <details
-          open={showAllTopics}
-          onToggle={(event) => setShowAllTopics(event.currentTarget.open)}
-          className="border-t border-border-hairline"
-        >
-          <summary className="min-h-14 cursor-pointer py-4 text-body font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground">
-            {t('knowledge.topics.search', 'Search this section')}
-          </summary>
-          {showAllTopics && (
-            <div className="pt-4">
-              <KnowledgeTopics section="sex-relationships" />
-            </div>
-          )}
-        </details>
+        <div id="all-topics" className="scroll-mt-24">
+          <KnowledgeTopics section="sex-relationships" />
+        </div>
       </PageContainer>
     </>
   );
