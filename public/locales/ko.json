@@ -126,7 +126,9 @@
     },
     "translatedFrom": "{{source}} 번역 · 원문 보기",
     "translatedShowOriginal": "번역 · 원문 보기",
-    "showTranslation": "번역 보기"
+    "showTranslation": "번역 보기",
+    "days": "인식 개선의 날",
+    "daysHint": "날짜, 의미와 참여 방법"
   },
   "eventTypes": {
     "party": "파티",
@@ -2506,7 +2508,8 @@
       "competitions": "드래그 레이스",
       "newsAll": "모든 뉴스",
       "meetDiscover": "둘러보기",
-      "meetups": "모임"
+      "meetups": "모임",
+      "days": "인식 개선의 날"
     },
     "intents": {
       "knowledge": {

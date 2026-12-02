@@ -126,7 +126,9 @@
     },
     "translatedFrom": "Translated from {{source}} · show original",
     "translatedShowOriginal": "Translated · show original",
-    "showTranslation": "Show translation"
+    "showTranslation": "Show translation",
+    "days": "Awareness days",
+    "daysHint": "Dates, meaning and ways to take part"
   },
   "breadcrumb": {
     "home": "Home",
@@ -2752,7 +2754,8 @@
       "competitions": "Drag Race",
       "newsAll": "All news",
       "meetDiscover": "Discover",
-      "meetups": "Meetups"
+      "meetups": "Meetups",
+      "days": "Awareness days"
     },
     "intents": {
       "knowledge": {

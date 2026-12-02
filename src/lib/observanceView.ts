@@ -83,3 +83,33 @@ export function observanceDatesText(row: ObservanceIndexRow, lang: string): stri
     )
     .join(' · ');
 }
+
+/** Group each regional occurrence into its own calendar month, once per observance. */
+export function observanceMonths(rows: ObservanceIndexRow[]) {
+  const months = new Map<number, ObservanceIndexRow[]>();
+  for (const row of rows) {
+    const dates = row.dates.length
+      ? row.dates
+      : [{ country_id: null, country_name: null, starts: row.starts, ends: row.starts }];
+    for (const month of new Set(dates.map((date) => Number(date.starts.slice(5, 7))))) {
+      const regionalDates = dates.filter((date) => Number(date.starts.slice(5, 7)) === month);
+      months.set(month, [
+        ...(months.get(month) ?? []),
+        {
+          ...row,
+          dates: regionalDates,
+          starts: regionalDates.map((date) => date.starts).sort()[0],
+        },
+      ]);
+    }
+  }
+  return [...months.entries()]
+    .sort(([a], [b]) => a - b)
+    .map(([month, entries]) => ({
+      month,
+      rows: entries.sort(
+        (a, b) =>
+          a.starts.slice(8).localeCompare(b.starts.slice(8)) || a.name.localeCompare(b.name),
+      ),
+    }));
+}
