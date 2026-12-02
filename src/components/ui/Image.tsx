@@ -128,10 +128,10 @@ const SCRIM_CLASS: Record<ScrimVariant, string | null> = {
 };
 
 const DEFAULT_WIDTHS: Record<ImageRole, number[]> = {
-  cover: [400, 800, 1200],
-  hero: [800, 1280, 1920],
+  cover: [320, 480, 640, 800, 1200],
+  hero: [480, 800, 1280, 1920],
   thumb: [200, 400],
-  avatar: [200, 400],
+  avatar: [80, 160, 240, 400],
 };
 
 const DEFAULT_SIZES: Record<ImageRole, string> = {
@@ -241,7 +241,12 @@ export const Image = ({
   // External hosts can't use CF resizing; fall back to a two-stop set when we
   // have both a small and a large URL for the same asset.
   const externalSrcSet =
-    !cfSrcSet && onFirstRung && !showingFallback && optimizedUrl && thumbnailUrl
+    !cfSrcSet &&
+    cfFailedRung !== rung &&
+    onFirstRung &&
+    !showingFallback &&
+    optimizedUrl &&
+    thumbnailUrl
       ? `${thumbnailUrl} 400w, ${optimizedUrl} 1600w`
       : undefined;
   const srcSet = cfSrcSet ?? externalSrcSet;
@@ -250,6 +255,7 @@ export const Image = ({
   // this rung raw. Only a raw failure moves the ladder down — the texture
   // stays a last resort.
   const onImgError = () => {
+    setLoaded(false);
     if (cfSrcSet) setCfFailedRung(rung);
     else onSourceError();
   };
@@ -307,10 +313,10 @@ export const Image = ({
       crossOrigin={!cfSrcSet && effectiveSrc ? imageCrossOrigin(effectiveSrc) : undefined}
       src={effectiveSrc ?? undefined}
       srcSet={srcSet}
-      sizes={srcSet ? (sizes ?? DEFAULT_SIZES[imageRole]) : undefined}
+      sizes={srcSet ? `${priority ? '' : 'auto, '}${sizes ?? DEFAULT_SIZES[imageRole]}` : undefined}
       alt={alt}
       loading={priority ? 'eager' : 'lazy'}
-      decoding={priority ? 'sync' : 'async'}
+      decoding="async"
       fetchPriority={priority ? 'high' : 'auto'}
       referrerPolicy={referrerPolicy}
       onLoad={() => setLoaded(true)}
@@ -322,7 +328,7 @@ export const Image = ({
       onError={onImgError}
       style={effectiveObjectPosition ? { objectPosition: effectiveObjectPosition } : undefined}
       className={cn(
-        'img-lazy-fade h-full w-full transition-transform duration-slow ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transform-none motion-reduce:transition-none',
+        'img-lazy-fade h-full w-full motion-reduce:transform-none',
         useContain ? 'object-contain p-4' : 'object-cover group-hover:scale-[1.04]',
         loaded && 'loaded',
         className,
