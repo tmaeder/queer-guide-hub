@@ -114,7 +114,7 @@ export default function Observances() {
             }}
             secondary={{
               to: '#days-explore',
-              label: t('knowledge.editorial.days.all', 'Browse all observances'),
+              label: t('knowledge.editorial.keepExploring', 'Keep exploring'),
             }}
           />
         }
@@ -128,7 +128,7 @@ export default function Observances() {
             },
             {
               to: '#days-explore',
-              label: t('knowledge.editorial.days.all', 'Browse all observances'),
+              label: t('knowledge.editorial.keepExploring', 'Keep exploring'),
             },
             { to: '/events', label: t('knowledge.links.events', 'Events') },
           ]}
