@@ -1,3 +1,5 @@
+import { untypedFrom } from '@/integrations/supabase/untyped';
+import { uploadImageToR2, deletePublicImage } from '@/lib/uploadImageToR2';
 /**
  * useCMSMedia - Media management hook
  * Handles CRUD for cms_media and cms_media_attachments.
@@ -35,7 +37,7 @@ interface UseCMSMediaReturn {
   totalCount: number;
   /** Fetch media items with optional filters */
   fetchMedia: (filters?: MediaFilters) => Promise<void>;
-  /** Upload a file to Supabase storage and create cms_media record */
+  /** Upload public raster images to R2; preserve existing storage for other files. */
   uploadMedia: (file: File, bucket?: string, metadata?: Partial<CMSMedia>) => Promise<CMSMedia | null>;
   /** Delete a media item */
   deleteMedia: (mediaId: string) => Promise<boolean>;
@@ -107,17 +109,16 @@ export function useCMSMedia(): UseCMSMediaReturn {
       const ext = file.name.split('.').pop() || 'bin';
       const timestamp = Date.now();
       const filename = `${timestamp}-${Math.random().toString(36).slice(2)}.${ext}`;
-      const storagePath = `uploads/${filename}`;
+      let storagePath: string | null = `uploads/${filename}`;
+      let sourceUrl: string | null = null;
 
-      // Upload to Supabase storage
-      const { error: uploadError } = await supabase.storage
-        .from(bucket)
-        .upload(storagePath, file, {
-          cacheControl: '3600',
-          upsert: false,
-        });
-
-      if (uploadError) throw uploadError;
+      if (bucket === 'cms-media' && file.type.startsWith('image/') && file.type !== 'image/svg+xml') {
+        sourceUrl = await uploadImageToR2(file, 'cms-media');
+        storagePath = null;
+      } else {
+        const { error: uploadError } = await supabase.storage.from(bucket).upload(storagePath, file, { cacheControl: '3600', upsert: false });
+        if (uploadError) throw uploadError;
+      }
 
       // Get image dimensions if it's an image
       let width: number | undefined;
@@ -139,6 +140,8 @@ export function useCMSMedia(): UseCMSMediaReturn {
           width,
           height,
           storage_path: storagePath,
+          source_url: sourceUrl,
+          storage_bucket: sourceUrl ? 'r2' : bucket,
           uploaded_by: user.id,
           alt_text: metadata?.alt_text || {},
           caption: metadata?.caption || {},
@@ -161,16 +164,17 @@ export function useCMSMedia(): UseCMSMediaReturn {
   const deleteMedia = useCallback(async (mediaId: string): Promise<boolean> => {
     try {
       // Get storage path first
-      const { data: mediaItem } = await supabase
-        .from('cms_media' as 'venues')
-        .select('storage_path')
+      const { data: mediaItem } = await untypedFrom('cms_media')
+        .select('storage_path, source_url, storage_bucket')
         .eq('id', mediaId)
         .single();
 
-      if (mediaItem?.storage_path) {
+      if (mediaItem?.source_url?.startsWith('https://img.queer.guide/')) {
+        await deletePublicImage(mediaItem.source_url);
+      } else if (mediaItem?.storage_path) {
         // Delete from storage
         await supabase.storage
-          .from('cms-media')
+          .from(mediaItem.storage_bucket || 'cms-media')
           .remove([mediaItem.storage_path]);
       }
 

@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Upload, X, Image as ImageIcon } from '@/components/icons';
-import { supabase } from '@/integrations/supabase/client';
+import { uploadImageToR2 } from '@/lib/uploadImageToR2';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
 
@@ -41,28 +41,7 @@ export const GroupImageUpload = ({
     setIsUploading(true);
 
     try {
-      const uploadPromises = filesToUpload.map(async (file) => {
-        const fileExt = file.name.split('.').pop();
-        const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`;
-        // First folder must be the uploader's id: the bucket's INSERT policy checks
-        // storage.foldername(name)[1] = auth.uid().
-        const filePath = `${user.id}/${fileName}`;
-
-        const { error: uploadError } = await supabase.storage
-          .from('group-images')
-          .upload(filePath, file);
-
-        if (uploadError) {
-          console.error('Upload error:', uploadError);
-          throw uploadError;
-        }
-
-        const {
-          data: { publicUrl },
-        } = supabase.storage.from('group-images').getPublicUrl(filePath);
-
-        return publicUrl;
-      });
+      const uploadPromises = filesToUpload.map((file) => uploadImageToR2(file, 'group-images'));
 
       const uploadedUrls = await Promise.all(uploadPromises);
       const newImages = [...currentImages, ...uploadedUrls];

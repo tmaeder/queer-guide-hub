@@ -1,3 +1,4 @@
+import { uploadImageToR2 } from '@/lib/uploadImageToR2';
 import { MATCHING_QUERY_KEYS } from '@/lib/intimate/matching';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -135,19 +136,12 @@ export const useProfile = () => {
     }
 
     try {
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${user.id}-${Date.now()}.${fileExt}`;
-      const filePath = `${user.id}/${fileName}`; // policy: first folder = auth.uid()
-
-      const { error: uploadError } = await supabase.storage.from('avatars').upload(filePath, file);
-      if (uploadError) throw uploadError;
-
-      const { data } = supabase.storage.from('avatars').getPublicUrl(filePath);
+      const publicUrl = await uploadImageToR2(file, 'avatars');
 
       const { error: updateError } = await supabase
         .from('profiles')
         .update({
-          avatar_url: data.publicUrl,
+          avatar_url: publicUrl,
           updated_at: new Date().toISOString(),
         })
         .eq('user_id', user.id);

@@ -84,3 +84,23 @@ describe('image CDN HEAD requests', () => {
     expect(bucket.get).not.toHaveBeenCalled();
   });
 });
+
+
+describe('image CDN deletion', () => {
+  it('rejects deletion without the admin credential', async () => {
+    const { env, request } = fixture();
+    const response = await worker.fetch(request('DELETE', 'upload/cms-media-user/abc.webp'), env, context);
+    expect(response.status).toBe(401);
+  });
+  it('deletes both the original and its thumbnail after authorization', async () => {
+    const { bucket, env } = fixture();
+    const remove = vi.fn().mockResolvedValue(undefined);
+    Object.assign(bucket, { delete: remove });
+    env.ADMIN_SECRET = 'test-admin-secret';
+    const response = await worker.fetch(new Request('https://img.queer.guide/upload/cms-media-user/abc.webp', {
+      method: 'DELETE', headers: { 'X-Admin-Secret': 'test-admin-secret' },
+    }), env, context);
+    expect(response.status).toBe(204);
+    expect(remove).toHaveBeenCalledWith(['cms-media-user/abc.webp', 'thumb/cms-media-user/abc.webp']);
+  });
+});
