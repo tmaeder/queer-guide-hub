@@ -1,32 +1,98 @@
 [
   {
-    "asset": "hands",
-    "photographer": "Kampus Production",
-    "source": "https://www.pexels.com/photo/close-up-photo-of-a-couple-holding-hands-8871433/",
+    "asset": "pride-play",
+    "photographer": "RDNE Stock project",
+    "source": "https://www.pexels.com/photo/woman-in-colorful-strip-shirt-carrying-woman-in-pink-hoodie-jacket-9086890/",
     "license": "Pexels License",
     "licenseUrl": "https://www.pexels.com/license/",
     "retrieved": "2026-12-02",
-    "edits": "Cropped, resized and converted to WebP for this editorial layout.",
-    "sha256": "20cd017ef279f4c036e40383caa479984d24c2506923d6eb6b5709449b816b10"
+    "edits": "Editorial crop, resize and WebP conversion.",
+    "width": 1120,
+    "height": 746,
+    "sha256": "c02045025da0a206894c78ae653ffc92d3bc50f21a1f35c35e465e3028e59984"
   },
   {
-    "asset": "linen",
-    "photographer": "Diana ✨",
-    "source": "https://www.pexels.com/photo/relaxing-white-linen-sheets-in-soft-light-28513850/",
+    "asset": "self-expression",
+    "photographer": "SLAYTINA",
+    "source": "https://www.pexels.com/photo/person-with-colorful-artistic-neon-wig-and-painted-skin-4991106/",
     "license": "Pexels License",
     "licenseUrl": "https://www.pexels.com/license/",
     "retrieved": "2026-12-02",
-    "edits": "Cropped, resized and converted to WebP for this editorial layout.",
-    "sha256": "09e67f52d12903ec38c99b5404f6e8d9e46d674318727ae8b679ae298e2a5253"
+    "edits": "Editorial crop, resize and WebP conversion.",
+    "width": 1120,
+    "height": 746,
+    "sha256": "52693111b0d5345697a8b1f2396b59b9dd6318e6dd2b5cea6f453b1c952a818d"
   },
   {
-    "asset": "rope",
-    "photographer": "Engin Akyurt",
-    "source": "https://www.pexels.com/photo/brown-rope-on-white-background-4554334/",
+    "asset": "pride-colours",
+    "photographer": "Alexander Grey",
+    "source": "https://www.pexels.com/photo/lgbt-flag-1317534/",
     "license": "Pexels License",
     "licenseUrl": "https://www.pexels.com/license/",
     "retrieved": "2026-12-02",
-    "edits": "Cropped, resized and converted to WebP for this editorial layout.",
-    "sha256": "09882c8e26e356b85065bb0197c91fba3387fd96d040d1bd17fcba9ff357b864"
+    "edits": "Editorial crop, resize and WebP conversion.",
+    "width": 1120,
+    "height": 746,
+    "sha256": "7ce645260654ad4e194b601bf04d929172e87dad19261a3b62be4cdfd5f51355"
+  },
+  {
+    "asset": "queer-joy",
+    "photographer": "Ketut Subiyanto",
+    "source": "https://www.pexels.com/photo/two-men-laughing-4746157/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "retrieved": "2026-12-02",
+    "edits": "Editorial crop, resize and WebP conversion.",
+    "width": 1120,
+    "height": 560,
+    "sha256": "90e706cfcaf8aaad2f631719911da1fb185cd6a49273eb3b525c0068ab6f7238"
+  },
+  {
+    "asset": "pride-kiss",
+    "photographer": "RDNE Stock project",
+    "source": "https://www.pexels.com/photo/two-women-leaning-in-for-kiss-holding-rainbow-flag-10503608/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "retrieved": "2026-12-02",
+    "edits": "Editorial crop, resize and WebP conversion.",
+    "width": 1120,
+    "height": 560,
+    "sha256": "9567678ba91bcb0e7f422a704391c7e67b4cddf6c7cee908755c550d64692a04"
+  },
+  {
+    "asset": "love-balloons",
+    "photographer": "RDNE Stock project",
+    "source": "https://www.pexels.com/photo/women-holding-yellow-and-pink-balloon-9088855/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "retrieved": "2026-12-02",
+    "edits": "Editorial crop, resize and WebP conversion.",
+    "width": 1120,
+    "height": 420,
+    "sha256": "ddbb93d5d362262ab69f991791d4277c633c64fad36c7a7ccabc5651d1b8f33a"
+  },
+  {
+    "asset": "red-rope",
+    "photographer": "David Rado",
+    "source": "https://www.pexels.com/photo/a-close-up-shot-of-a-knotted-rope-4021575/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "retrieved": "2026-12-02",
+    "edits": "Editorial crop, resize and WebP conversion.",
+    "width": 1120,
+    "height": 420,
+    "sha256": "34e909605d5709ed4869c19151780321f3fb84c6b8cb4b4ba14760ec509f95b7"
+  },
+  {
+    "asset": "rainbow-hands",
+    "photographer": "cottonbro studio",
+    "source": "https://www.pexels.com/photo/photo-of-persons-doing-holding-hands-3693920/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "retrieved": "2026-12-02",
+    "edits": "Editorial crop, resize and WebP conversion.",
+    "width": 1120,
+    "height": 560,
+    "sha256": "d0e64e37490920dafab51ba21bb336d3a2205b082e98384fc60cb7024969c962"
   }
 ]

@@ -11,20 +11,48 @@ import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { useMeta } from '@/hooks/useMeta';
 
 const PHOTOGRAPHS = {
-  hands: {
-    photographer: 'Kampus Production',
-    source: 'https://www.pexels.com/photo/close-up-photo-of-a-couple-holding-hands-8871433/',
+  'pride-play': {
+    photographer: 'RDNE Stock project',
+    source:
+      'https://www.pexels.com/photo/woman-in-colorful-strip-shirt-carrying-woman-in-pink-hoodie-jacket-9086890/',
     height: 746,
   },
-  linen: {
-    photographer: 'Diana ✨',
-    source: 'https://www.pexels.com/photo/relaxing-white-linen-sheets-in-soft-light-28513850/',
+  'self-expression': {
+    photographer: 'SLAYTINA',
+    source:
+      'https://www.pexels.com/photo/person-with-colorful-artistic-neon-wig-and-painted-skin-4991106/',
+    height: 746,
+  },
+  'pride-colours': {
+    photographer: 'Alexander Grey',
+    source: 'https://www.pexels.com/photo/lgbt-flag-1317534/',
+    height: 746,
+  },
+  'queer-joy': {
+    photographer: 'Ketut Subiyanto',
+    source: 'https://www.pexels.com/photo/two-men-laughing-4746157/',
+    height: 560,
+  },
+  'pride-kiss': {
+    photographer: 'RDNE Stock project',
+    source:
+      'https://www.pexels.com/photo/two-women-leaning-in-for-kiss-holding-rainbow-flag-10503608/',
+    height: 560,
+  },
+  'love-balloons': {
+    photographer: 'RDNE Stock project',
+    source: 'https://www.pexels.com/photo/women-holding-yellow-and-pink-balloon-9088855/',
     height: 420,
   },
-  rope: {
-    photographer: 'Engin Akyurt',
-    source: 'https://www.pexels.com/photo/brown-rope-on-white-background-4554334/',
+  'red-rope': {
+    photographer: 'David Rado',
+    source: 'https://www.pexels.com/photo/a-close-up-shot-of-a-knotted-rope-4021575/',
     height: 420,
+  },
+  'rainbow-hands': {
+    photographer: 'cottonbro studio',
+    source: 'https://www.pexels.com/photo/photo-of-persons-doing-holding-hands-3693920/',
+    height: 560,
   },
 } as const;
 
@@ -82,38 +110,43 @@ export default function SexRelationshipsPage() {
       id: 'well-being',
       links: ['libido', 'sexual-response-cycle', 'body-image'],
       category: 'sexual-health',
-      photo: 'linen' as const,
+      photo: 'self-expression' as const,
     },
     {
       id: 'positions',
       links: ['missionary', 'doggy-style', 'side'],
       category: 'sex-positions',
+      photo: 'pride-colours' as const,
     },
     {
       id: 'advice',
       links: ['communication', 'sexual-boundaries', 'masturbation'],
       category: 'practices-play',
+      photo: 'queer-joy' as const,
     },
     {
       id: 'relationships',
       links: ['monogamy', 'polyamory', 'open-relationship'],
       category: 'relationship-structures',
+      photo: 'pride-kiss' as const,
     },
     {
       id: 'toys',
       links: ['sex-toy', 'vibrator', 'dildo', 'strap-on'],
       category: 'gear-aesthetics',
+      photo: 'love-balloons' as const,
     },
     {
       id: 'kink-bdsm',
       links: ['kink', 'bdsm', 'bondage', 'aftercare'],
       category: 'bdsm-power-exchange',
-      photo: 'rope' as const,
+      photo: 'red-rope' as const,
     },
     {
       id: 'consent-safer-sex',
       links: ['consent', 'negotiation', 'sti-guide'],
       category: 'safer-sex',
+      photo: 'rainbow-hands' as const,
     },
   ];
 
@@ -155,7 +188,11 @@ export default function SexRelationshipsPage() {
                 </div>
               </form>
             </PageIntro>
-            <ReadingPhoto photo="hands" alt={t('sexRelationships.photos.hands')} priority />
+            <ReadingPhoto
+              photo="pride-play"
+              alt={t('sexRelationships.photos.pride-play')}
+              priority
+            />
           </div>
         }
       />
@@ -200,12 +237,10 @@ export default function SexRelationshipsPage() {
               </LocalizedLink>
             </div>
             <div className="min-w-0 space-y-4">
-              {section.photo && (
-                <ReadingPhoto
-                  photo={section.photo}
-                  alt={t(`sexRelationships.photos.${section.photo}`)}
-                />
-              )}
+              <ReadingPhoto
+                photo={section.photo}
+                alt={t(`sexRelationships.photos.${section.photo}`)}
+              />
               <ul className="m-0 grid list-none gap-x-6 p-0 sm:grid-cols-2">
                 {section.links.map((slug) => (
                   <li key={slug} className="border-b border-border">

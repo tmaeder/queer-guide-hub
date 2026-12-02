@@ -115,7 +115,7 @@ describe('Sex & relationships knowledge section', () => {
   it('provides accessible local photography with visible source credits', () => {
     renderPage();
     const images = screen.getAllByRole('img');
-    expect(images).toHaveLength(3);
+    expect(images).toHaveLength(8);
     for (const image of images) {
       expect(image).toHaveAttribute('alt');
       expect(image.getAttribute('alt')?.length).toBeGreaterThan(15);
@@ -125,11 +125,25 @@ describe('Sex & relationships knowledge section', () => {
       expect(image).toHaveAttribute('width', '1120');
       expect(image).toHaveAttribute('height');
     }
-    for (const photographer of ['Kampus Production', 'Diana', 'Engin Akyurt']) {
-      expect(screen.getByRole('link', { name: new RegExp(photographer) })).toHaveAttribute(
-        'href',
-        expect.stringContaining('https://www.pexels.com/photo/'),
-      );
+    for (const photographer of [
+      'RDNE Stock project',
+      'SLAYTINA',
+      'Alexander Grey',
+      'Ketut Subiyanto',
+      'David Rado',
+      'cottonbro studio',
+    ]) {
+      for (const credit of screen.getAllByRole('link', { name: new RegExp(photographer) })) {
+        expect(credit).toHaveAttribute(
+          'href',
+          expect.stringContaining('https://www.pexels.com/photo/'),
+        );
+      }
     }
+    for (const region of screen.getAllByRole('region').slice(0, 7)) {
+      expect(within(region).getByRole('img')).toBeInTheDocument();
+    }
+    expect(images[0]).toHaveAttribute('loading', 'eager');
+    for (const image of images.slice(1)) expect(image).toHaveAttribute('loading', 'lazy');
   });
 });
