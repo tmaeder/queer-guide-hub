@@ -148,7 +148,7 @@ export const useProfile = () => {
       if (updateError) throw updateError;
 
       await refetch();
-      return { data: data.publicUrl, error: null };
+      return { data: publicUrl, error: null };
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'An error occurred';
       return { data: null, error: errorMessage };

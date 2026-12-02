@@ -169,13 +169,15 @@ export function useCMSMedia(): UseCMSMediaReturn {
         .eq('id', mediaId)
         .single();
 
-      if (mediaItem?.source_url?.startsWith('https://img.queer.guide/')) {
-        await deletePublicImage(mediaItem.source_url);
-      } else if (mediaItem?.storage_path) {
-        // Delete from storage
+      const sourceUrl = mediaItem?.source_url;
+      const storagePath = mediaItem?.storage_path;
+      const storageBucket = mediaItem?.storage_bucket;
+      if (typeof sourceUrl === 'string' && sourceUrl.startsWith('https://img.queer.guide/')) {
+        await deletePublicImage(sourceUrl);
+      } else if (typeof storagePath === 'string' && storagePath) {
         await supabase.storage
-          .from(mediaItem.storage_bucket || 'cms-media')
-          .remove([mediaItem.storage_path]);
+          .from(typeof storageBucket === 'string' ? storageBucket : 'cms-media')
+          .remove([storagePath]);
       }
 
       // Delete record (attachments cascade)
