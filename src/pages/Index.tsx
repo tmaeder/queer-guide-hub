@@ -1,4 +1,7 @@
 import React, { Suspense } from 'react';
+import { useTranslation } from 'react-i18next';
+import { LocalizedLink } from '@/components/routing/LocalizedLink';
+import { PUBLIC_CONTENT_LINKS } from '@/lib/seoMeta';
 import { SubwayHero } from '@/components/home/subway/SubwayHero';
 import { DeferredSection } from '@/components/home/DeferredSection';
 import { ErrorBoundary } from '@/components/error/ErrorBoundary';
@@ -25,28 +28,47 @@ const contentPlaceholder = (
   </PageContainer>
 );
 
-const Index = React.memo(() => (
-  // Region wraps the hero too, so the featured city matches the bands below.
-  <HomeRegionProvider>
-    <div className="min-h-screen">
-      <SubwayHero />
-      <ErrorBoundary
-        section="home-content"
-        fallback={({ onRetry }) => (
-          <PageContainer>
-            <HomeSectionError onRetry={onRetry} />
-          </PageContainer>
-        )}
-      >
-        <DeferredSection rootMargin="200px 0px" fallback={contentPlaceholder}>
-          <Suspense fallback={contentPlaceholder}>
-            <HomeContent />
-          </Suspense>
-        </DeferredSection>
-      </ErrorBoundary>
-    </div>
-  </HomeRegionProvider>
-));
+const Index = React.memo(() => {
+  const { t } = useTranslation();
+  return (
+    // Region wraps the hero too, so the featured city matches the bands below.
+    <HomeRegionProvider>
+      <div className="min-h-screen">
+        <SubwayHero />
+        <PageContainer className="py-4">
+          <nav aria-label={t('home.explore', 'Browse')}>
+            <ul className="flex flex-wrap gap-x-6 gap-y-1">
+              {PUBLIC_CONTENT_LINKS.map(({ href, label, labelKey }) => (
+                <li key={href}>
+                  <LocalizedLink
+                    to={href}
+                    className="inline-flex min-h-11 items-center text-13 font-bold underline underline-offset-4"
+                  >
+                    {t(labelKey, label)}
+                  </LocalizedLink>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </PageContainer>
+        <ErrorBoundary
+          section="home-content"
+          fallback={({ onRetry }) => (
+            <PageContainer>
+              <HomeSectionError onRetry={onRetry} />
+            </PageContainer>
+          )}
+        >
+          <DeferredSection rootMargin="200px 0px" fallback={contentPlaceholder}>
+            <Suspense fallback={contentPlaceholder}>
+              <HomeContent />
+            </Suspense>
+          </DeferredSection>
+        </ErrorBoundary>
+      </div>
+    </HomeRegionProvider>
+  );
+});
 
 Index.displayName = 'Index';
 export default Index;
