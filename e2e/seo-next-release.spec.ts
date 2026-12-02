@@ -115,3 +115,17 @@ test.describe('public crawl discovery follow-up', () => {
     await expect(page.locator(`a[href="${department}"]`).first()).toBeVisible();
   });
 });
+
+test('identity sitemap excludes intentionally noindexed venue landings', async ({ request }) => {
+  const sitemapResponse = await request.get('/sitemap-landings.xml');
+  expect(sitemapResponse.status()).toBe(200);
+  const xml = await sitemapResponse.text();
+  for (const slug of ['trans-friendly', 'lesbian', 'non-binary-friendly', 'bipoc-led', 'sober']) {
+    const path = `/spaces/${slug}`;
+    const response = await request.get(path, { headers: bot });
+    expect(response.status(), path).toBe(200);
+    const html = await response.text();
+    const excluded = /<meta name="robots" content="noindex[^"]*"/.test(html);
+    expect(xml.includes(`https://queer.guide${path}</loc>`), path).toBe(!excluded);
+  }
+});
