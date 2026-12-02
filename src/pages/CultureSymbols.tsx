@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
@@ -15,6 +17,18 @@ import { FlagWall } from '@/components/tags/FlagWall';
 export default function CultureSymbols() {
   const { t } = useTranslation();
   const { data = [], isLoading, isError } = useCulturalSymbols();
+  const { hash } = useLocation();
+
+  useEffect(() => {
+    if (isLoading || !hash) return;
+    let id: string;
+    try {
+      id = decodeURIComponent(hash.slice(1));
+    } catch {
+      return;
+    }
+    document.getElementById(id)?.scrollIntoView({ block: 'start' });
+  }, [isLoading, hash]);
 
   useMeta({
     title: t('culture.metaTitle', 'Queer Symbols and Their History'),
