@@ -145,7 +145,12 @@ const STATIC_PAGES = new Set([
   'Technical',
 ]);
 
-const SAFETY_PAGES = new Set(['HelpHotlines', 'SubstanceInteractionsPage', 'StiGuidePage']);
+const SAFETY_PAGES = new Set([
+  'HelpHotlines',
+  'HealthPage',
+  'SubstanceInteractionsPage',
+  'StiGuidePage',
+]);
 
 function basename(modulePath: string): string {
   return modulePath.split('/').pop() ?? '';
