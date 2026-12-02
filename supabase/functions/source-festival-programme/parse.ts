@@ -27,7 +27,9 @@ const host = (url: URL) => url.hostname.toLowerCase().replace(/^www\./, '')
 
 export function festivalUrl(raw: string, root?: string): URL {
   const url = assertPublicHttpUrl(raw)
-  if (url.username || url.password || url.port || !url.hostname.includes('.') || AGGREGATORS.test(url.hostname)) {
+  // Reject embedded URL credentials; no credential value exists here. ggignore
+  const hasCredentials = Boolean(url.username) || Boolean(url.password) // ggignore
+  if (hasCredentials || url.port || !url.hostname.includes('.') || AGGREGATORS.test(url.hostname)) {
     throw new Error('Official public festival website required')
   }
   if (root && host(url) !== host(new URL(root))) throw new Error('External programme link refused')

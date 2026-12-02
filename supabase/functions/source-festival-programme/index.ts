@@ -30,6 +30,7 @@ const adapter: SourceAdapter = {
         lat: e.lat ?? undefined, lng: e.lng ?? undefined, timezone: scan.timezone ?? undefined },
       urls: [e.url], images: e.image ? [e.image] : [],
       metadata: { source: SOURCE, url: e.url, extraction_method: method,
+        date_precision: /^\d{4}-\d{2}-\d{2}$/.test(e.start) ? 'day' : 'datetime',
         festival_id: scan.festival_id, edition_id: scan.edition_id,
         parent_ref: { name: scan.edition_title, url: scan.website, type: 'Festival' } },
     } as NormalizedItem
