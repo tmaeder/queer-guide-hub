@@ -1,0 +1,82 @@
+[
+  {
+    "asset": "identity.webp",
+    "original_filename": "pexels-cottonbro-5924095.jpg",
+    "provided_by": "User-supplied editorial photo library",
+    "photographer": "cottonbro studio",
+    "source_url": "https://www.pexels.com/photo/5924095/",
+    "transform": "EXIF orientation; maximum 1440px edge; WebP quality 82; no retouching",
+    "width": 1440,
+    "height": 960
+  },
+  {
+    "asset": "identity-community.webp",
+    "original_filename": "pexels-cottonbro-6214729.jpg",
+    "provided_by": "User-supplied editorial photo library",
+    "photographer": "cottonbro studio",
+    "source_url": "https://www.pexels.com/photo/6214729/",
+    "transform": "EXIF orientation; maximum 1440px edge; WebP quality 82; no retouching",
+    "width": 1440,
+    "height": 960
+  },
+  {
+    "asset": "culture.webp",
+    "original_filename": "pexels-cottonbro-4723715.jpg",
+    "provided_by": "User-supplied editorial photo library",
+    "photographer": "cottonbro studio",
+    "source_url": "https://www.pexels.com/photo/4723715/",
+    "transform": "EXIF orientation; maximum 1440px edge; WebP quality 82; no retouching",
+    "width": 1440,
+    "height": 960
+  },
+  {
+    "asset": "culture-backstage.webp",
+    "original_filename": "pexels-kamaji-ogino-5067455.jpg",
+    "provided_by": "User-supplied editorial photo library",
+    "photographer": "Kamaji Ogino",
+    "source_url": "https://www.pexels.com/photo/5067455/",
+    "transform": "EXIF orientation; maximum 1440px edge; WebP quality 82; no retouching",
+    "width": 1440,
+    "height": 960
+  },
+  {
+    "asset": "rights.webp",
+    "original_filename": "pexels-azahel-calzada-de-la-luz-1967153058-35660125.jpg",
+    "provided_by": "User-supplied editorial photo library",
+    "photographer": "Azahel Calzada de la Luz",
+    "source_url": "https://www.pexels.com/photo/35660125/",
+    "transform": "EXIF orientation; maximum 1440px edge; WebP quality 82; no retouching",
+    "width": 959,
+    "height": 1440
+  },
+  {
+    "asset": "rights-community.webp",
+    "original_filename": "pexels-kampus-8777870.jpg",
+    "provided_by": "User-supplied editorial photo library",
+    "photographer": "Kampus Production",
+    "source_url": "https://www.pexels.com/photo/8777870/",
+    "transform": "EXIF orientation; maximum 1440px edge; WebP quality 82; no retouching",
+    "width": 961,
+    "height": 1440
+  },
+  {
+    "asset": "safety.webp",
+    "original_filename": "pexels-karola-g-8903560.jpg",
+    "provided_by": "User-supplied editorial photo library",
+    "photographer": "Karola G",
+    "source_url": "https://www.pexels.com/photo/8903560/",
+    "transform": "EXIF orientation; maximum 1440px edge; WebP quality 82; no retouching",
+    "width": 1440,
+    "height": 960
+  },
+  {
+    "asset": "safety-company.webp",
+    "original_filename": "pexels-cristian-rojas-8880185.jpg",
+    "provided_by": "User-supplied editorial photo library",
+    "photographer": "Cristian Rojas",
+    "source_url": "https://www.pexels.com/photo/8880185/",
+    "transform": "EXIF orientation; maximum 1440px edge; WebP quality 82; no retouching",
+    "width": 960,
+    "height": 1440
+  }
+]

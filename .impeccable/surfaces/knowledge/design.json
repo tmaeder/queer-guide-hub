@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-02T16:01:47.210015+00:00",
+  "generatedAt": "2026-12-02T19:17:26.978107+00:00",
   "title": "Design System: Knowledge",
   "scope": {
     "mode": "Read",
@@ -11,6 +11,7 @@
     ],
     "sources": [
       "src/config/knowledgeSections.ts",
+      "src/config/knowledgeEditorial.ts",
       "src/components/knowledge/KnowledgeHeader.tsx",
       "src/components/knowledge/KnowledgeTopics.tsx",
       "src/components/knowledge/KnowledgeCategoryRail.tsx",
@@ -19,7 +20,8 @@
       "src/pages/Personalities.tsx",
       "src/pages/TagsIndex.tsx",
       "src/components/layout/PageContainer.tsx",
-      "src/index.css"
+      "src/index.css",
+      "public/images/knowledge/credits.json"
     ],
     "boundary": "Knowledge reader-section extension; incumbent visual identity, stored taxonomy, existing article/category URLs, public eligibility, and age gates remain authoritative.",
     "routes": {
@@ -34,30 +36,49 @@
       "rights": "/knowledge/rights-society",
       "safety": "/knowledge/safety-support",
       "countryRights": "/tags/rights-by-country"
-    }
+    },
+    "editorialRoutes": [
+      "/knowledge/identity",
+      "/knowledge/culture-community",
+      "/knowledge/rights-society",
+      "/knowledge/safety-support"
+    ],
+    "direction": "Local extension of the incumbent system; no new world, comp, or seed rolled.",
+    "language": "New editorial copy uses English fallbacks behind translation keys; translation remains pending."
   },
   "extensions": {},
   "components": [
     {
       "name": "Knowledge section navigation",
       "kind": "nav",
-      "description": "Compact section navigation: one horizontally scrolling row, visible localized labels and 16px Transit icons, 44px minimum targets, ink/paper active state, aria-current, and visible keyboard focus. Static preview omits icons; production uses TransitIcon and LocalizedLink.",
+      "description": "Compact section navigation: one horizontally scrolling row, visible localized labels and 16px Transit icons, 44px minimum targets, ink/paper active state, aria-current, visible keyboard focus, and active-link reveal on section changes and resize. Static preview omits icons; production uses TransitIcon and LocalizedLink.",
       "html": "<nav class=\"ds-knowledge-nav\" aria-label=\"Knowledge sections\"><a class=\"ds-knowledge-link\" href=\"/knowledge/identity\" aria-current=\"page\">Identity</a><a class=\"ds-knowledge-link\" href=\"/tags/sex-relationships\">Sex &amp; relationships</a><a class=\"ds-knowledge-link\" href=\"/tags/health\">Health</a><a class=\"ds-knowledge-link\" href=\"/knowledge/culture-community\">Culture &amp; community</a><a class=\"ds-knowledge-link\" href=\"/personalities\">Personalities</a><a class=\"ds-knowledge-link\" href=\"/history\">History</a><a class=\"ds-knowledge-link\" href=\"/days\">Awareness days</a><a class=\"ds-knowledge-link\" href=\"/knowledge/rights-society\">Rights &amp; society</a><a class=\"ds-knowledge-link\" href=\"/knowledge/safety-support\">Safety &amp; support</a></nav>",
-      "css": ".ds-knowledge-nav { display:flex; overflow-x:auto; gap:0.5rem; margin-top:1.5rem; padding-bottom:1rem; border-bottom:1px solid hsl(var(--border-hairline)); } .ds-knowledge-link { display:inline-flex; min-height:44px; align-items:center; flex-shrink:0; white-space:nowrap; border-radius:var(--radius-element); padding:0.5rem 1rem; font-family:var(--font-sans); font-size:var(--text-13); line-height:var(--text-13--line-height); font-weight:700; text-decoration:none; color:hsl(var(--muted-foreground)); transition-property:color,background-color,border-color,text-decoration-color,fill,stroke; transition-duration:150ms; transition-timing-function:cubic-bezier(0.4,0,0.2,1); } .ds-knowledge-link:not([aria-current]):hover { background:hsl(var(--muted)); color:hsl(var(--foreground)); } .ds-knowledge-link[aria-current=\"page\"] { background:hsl(var(--foreground)); color:hsl(var(--background)); } .ds-knowledge-link:focus-visible { outline:2px solid hsl(var(--foreground)); outline-offset:2px; }"
+      "css": ".ds-knowledge-nav { display:flex; overflow-x:auto; gap:0.5rem; margin-bottom:2rem; padding-bottom:0.5rem; border-bottom:1px solid hsl(var(--border-hairline)); } .ds-knowledge-link { display:inline-flex; min-height:44px; align-items:center; flex-shrink:0; white-space:nowrap; border-radius:var(--radius-element); padding:0.5rem 1rem; font-family:var(--font-sans); font-size:var(--text-13); line-height:var(--text-13--line-height); font-weight:700; text-decoration:none; color:hsl(var(--muted-foreground)); transition-property:color,background-color,border-color,text-decoration-color,fill,stroke; transition-duration:150ms; transition-timing-function:cubic-bezier(0.4,0,0.2,1); } .ds-knowledge-link:not([aria-current]):hover { background:hsl(var(--muted)); color:hsl(var(--foreground)); } .ds-knowledge-link[aria-current=\"page\"] { background:hsl(var(--foreground)); color:hsl(var(--background)); } .ds-knowledge-link:focus-visible { outline:2px solid hsl(var(--foreground)); outline-offset:2px; }"
     },
     {
       "name": "Knowledge landing section cards",
       "kind": "card",
       "description": "Nine labelled section cards follow the landing search in a one/two/three-column grid at base/sm/lg. Cards use shared card surfaces, soft shadow, container radius, circular Transit icon marks, and visible short descriptions; section pages use the compact nav instead."
+    },
+    {
+      "name": "Editorial introduction and reading",
+      "kind": "custom",
+      "description": "Four sections pair page-specific h1, introductory copy and direct actions with a 4:3 photograph; large screens use two columns and phones linear reading order. Safety opens help; Rights opens country context. Featured read and three next reads precede three subject groups, complete KnowledgeTopics index, then related services."
+    },
+    {
+      "name": "Editorial photography",
+      "kind": "custom",
+      "description": "Eight top-level local WebPs use shared Image/ImageCredit, linked source credits, responsive sizes, descriptive alt text, and retained credits.json/provenance. Preserve focal crops, especially safety-company at 50% 12%. Scope excludes pre-existing Sex & relationships assets."
     }
   ],
   "narrative": {
     "northStar": "SUBWAY MAP",
-    "overview": "Knowledge provides nine semantic reader sections over the incumbent taxonomy. The landing offers search and descriptive cards; focused sections retain compact peer navigation and existing destination tools within the editorial paper/ink identity.",
+    "overview": "Knowledge provides nine reader sections over the incumbent taxonomy. Search and descriptive landing cards lead into focused sections with compact peer navigation and page-specific headings. The four editorial sections add supplied photography and curated starting points within the existing Anton / DM Sans paper-and-ink identity.",
     "keyCharacteristics": [
       "Nine canonical destinations with localized labels and shared Transit icons.",
-      "Descriptive landing cards; horizontally scrolling compact peer navigation on section pages.",
-      "Primary-category topic ownership, preserved article/category URLs, and existing public eligibility and age gates."
+      "Descriptive landing cards; horizontally scrolling compact peer navigation with the active link revealed.",
+      "Photographic introductions, curated reading, and a complete searchable topic index on the four editorial sections.",
+      "Preserved article/category URLs, primary-category topic ownership, public eligibility, age gates, and destination tools."
     ],
     "rules": [
       "KNOWLEDGE_SECTIONS projects stored category slugs into reader sections without changing stored taxonomy.",
@@ -66,15 +87,20 @@
     ],
     "dos": [
       "Do retain PageContainer alignment, semantic tokens, 44px targets, visible focus, and aria-current.",
-      "Do retain canonical section destinations, /tags/:slug articles, /tags/c/:slug categories, aliases, entity redirects, locale routing, and age gates.",
-      "Do present related guides before grouped topic rows and keep loading, retry, result-count, and empty states explicit.",
-      "Do preserve established /tags browse parameters and each destination’s own tools and filters."
+      "Do retain canonical destinations, article/category URLs, aliases, entity redirects, locale routing, and age gates.",
+      "Do keep the active peer visible and give each focused page its own h1.",
+      "Do keep curated reading before the complete topic index and related services after it.",
+      "Do preserve linked photographic credits, provenance, descriptive alt text, and deliberate focal crops.",
+      "Do preserve established browse parameters and each destination's tools and filters.",
+      "Do identify new editorial prose as English fallback copy until translations exist."
     ],
     "donts": [
-      "Don’t introduce a competing visual identity or generated imagery.",
-      "Don’t rename or reparent stored taxonomy for reader navigation.",
-      "Don’t duplicate article routes or promote utility facets into public articles.",
-      "Don’t couple embedded topic search to directory search or profession filters."
+      "Don't introduce a competing visual identity, palette, font scale, radius, or elevation system.",
+      "Don't wrap compact peer navigation or hide the active destination off-screen.",
+      "Don't rename or reparent stored taxonomy for reader navigation.",
+      "Don't replace the full searchable index with curated recommendations.",
+      "Don't duplicate article routes, promote utility facets into public articles, or couple embedded topic search to directory filters.",
+      "Don't infer pictured people's identities or circumstances, or extend this photographic change to pre-existing Sex & relationships assets."
     ]
   }
 }

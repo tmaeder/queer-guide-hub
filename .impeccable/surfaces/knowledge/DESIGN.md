@@ -9,63 +9,82 @@ description: Local extension of the existing paper and ink subway system.
 
 **Creative North Star: "SUBWAY MAP"**
 
-Knowledge joins the terms index and personalities directory through one shared header. It inherits the incumbent editorial paper/ink identity; comprehension and explicit wayfinding guide this Read surface.
+Knowledge provides nine reader sections over the incumbent taxonomy. Search and descriptive landing cards lead into focused sections with compact peer navigation and page-specific headings. The four editorial sections add supplied photography and curated starting points within the existing Anton / DM Sans paper-and-ink identity.
 
 **Key Characteristics:**
 
-- One Knowledge heading with two visible, URL-backed sections.
-- Localized labels, ordinary navigation history, and stable chrome during loading and failure.
-- Existing discovery and contribution tools remain within their owning section.
+- Nine canonical destinations with localized labels and shared Transit icons.
+- Descriptive landing cards; horizontally scrolling compact peer navigation with the active link revealed.
+- Photographic introductions, curated reading, and a complete searchable topic index on the four editorial sections.
+- Preserved article/category URLs, primary-category topic ownership, public eligibility, age gates, and destination tools.
 
-This is a scoped extension, not a replacement for the root `DESIGN.md`, `PRODUCT.md`, or `docs/design-system/README.md`. It documents `src/components/knowledge/KnowledgeHeader.tsx`, its use in `src/pages/TagsIndex.tsx` and `src/pages/Personalities.tsx`, and Knowledge ownership in `src/config/navigation.ts`. It makes no global token or product changes.
+This scoped extension inherits the root `DESIGN.md`, `PRODUCT.md`, and `docs/design-system/README.md`. It records the existing visual world; no new world, comp, or seed was rolled. Sources include `KnowledgeHeader.tsx`, `KnowledgeSection.tsx`, `knowledgeEditorial.ts`, `knowledgeSections.ts`, `KnowledgeTopics.tsx`, and the existing destination pages. The editorial scope is `/knowledge/identity`, `/knowledge/culture-community`, `/knowledge/rights-society`, and `/knowledge/safety-support`.
 
 ## Colors
 
-Use existing `background`, `foreground`, `muted`, `muted-foreground`, and `border-hairline` semantic tokens. Active section links invert ink and paper; inactive links gain a muted wash and foreground text on hover. The global Knowledge intent retains the established pink glossary track. Section selection needs no additional accent.
+Use existing background, foreground, muted, muted-foreground, card, and hairline semantic tokens. Active peer links invert ink and paper; inactive links gain a muted wash and foreground text on hover. Full-colour editorial photographs do not become new interface accents. The global Knowledge intent retains the established glossary track.
 
 ## Typography
 
-The shared h1 uses `text-display`, `md:text-hero`, `font-bold`, and `leading-tight`. Its lede uses `text-body-lg`, `leading-relaxed`, and `max-w-reading`. Section headings use `text-title font-bold`; section links use `text-13 font-bold`. Inherit the existing font utilities and token definitions in `src/index.css` rather than introducing a surface font scale.
+Inherit Anton display and DM Sans body typography and the established scale from `src/index.css`. Each page owns one h1; Knowledge is the return link on focused sections, not a repeated heading above the page title. Intro titles use display scale, growing to hero at medium widths. The photographic editorial lede uses title scale, growing to headline; section headlines use the existing display font, while reading links and subject headings use bold body typography. Keep reading widths bounded by the shared reading cap.
 
 ## Layout
 
-The header uses `PageContainer as="header"` with its shared page cap, responsive gutters, and top rhythm; bottom padding is removed. The lede starts at `mt-4`, section navigation at `mt-6`, and section-specific header content at `mt-6`. The navigation wraps with `gap-2` and ends with a hairline rule. Each link has `min-h-11` (44px), `px-4`, and `py-2`.
+Use `PageContainer` for shared gutters, page cap, and vertical rhythm. The landing offers search followed by nine descriptive section cards in one column, two at small widths, and three at large widths.
 
-Terms retain their category rail and glossary tools below the header. Personalities retain their directory controls and responsive results below it. Each page owns its content layout; the shared header owns only the common introduction and section navigation.
+Focused sections place the Knowledge return link and compact peer navigation before the page introduction. Peer navigation is one non-wrapping horizontally scrolling row with a hairline divider, 44px minimum targets, and 16px icons. On section changes and resize, reveal the active link within the scroller without moving the page vertically.
+
+The four editorial introductions pair text and actions with a 4:3 photograph in two equal columns at large widths. Below, a featured photographic read sits beside three next reads. Three subject groups form a tonal panel, followed by the complete existing searchable topic index and a related-services panel. Major blocks use the existing generous spacing rhythm; phones read linearly, and subject groups become three columns at medium widths. Preserve this reading order rather than hiding the index behind curated selections.
 
 ## Elevation & Depth
 
-The shared header adds no shadow or overlay. Hierarchy comes from typography, whitespace, the hairline divider, and ink/paper selection contrast.
+The compact header and editorial reading layout add no shadow or overlay. Hierarchy comes from whitespace, type, hairlines, photography, and tonal panels. Landing cards retain the established soft elevation.
 
 ## Shapes
 
-Section links remain rectangular, with no added pill or surface-specific radius.
+Reuse shared element, container, and panel radii. Compact peer links use element corners, photographs and reading rows use container corners, and subject/service panels use panel corners. Circular icon marks belong to the landing cards; peer navigation remains compact rectangular controls.
 
 ## Components
 
 ### KnowledgeHeader
 
-`section="terms"` links to `/tags`; `section="personalities"` links to `/personalities`. `LocalizedLink` supplies the locale-aware URLs. The active link exposes `aria-current="page"`; the nav has a localized accessible label. Keyboard focus uses a 2px foreground outline offset by 2px.
+`KNOWLEDGE_SECTIONS` supplies nine canonical peers: Identity `/knowledge/identity`; Sex & relationships `/tags/sex-relationships`; Health `/tags/health`; Culture & community `/knowledge/culture-community`; Personalities `/personalities`; History `/history`; Awareness days `/days`; Rights & society `/knowledge/rights-society`; Safety & support `/knowledge/safety-support`. Country rights remains `/tags/rights-by-country` within Rights & society.
 
-The shared header provides the sole page h1. Its optional children hold the section h2 and summary. Terms use the glossary or selected category title, lede, and existing counts; Personalities use their directory title, loading/count summary, and existing signed-in contribution action.
+`LocalizedLink` supplies locale-aware routes. Active peers expose `aria-current="page"`; the nav has a localized accessible label. Focus uses a foreground outline with visible offset. The header accepts a page title/lede or custom introduction and does not require successful topic fetching to expose peer navigation. Existing directories retain their own search, filters, contribution controls, and loading/failure behavior.
 
-Terms keep the common header in loading and error branches. Personalities keep it mounted while results load, fail, or empty. Do not require successful data fetching to reach the other section.
+### Editorial introduction and reading
 
-### Route ownership
+Safety's primary introduction action opens `/help`; Rights opens `/tags/rights-by-country`. Identity and Culture link to the reading section. Every editorial page also links directly to its complete topic index, preserving current query parameters in same-page links.
 
-The stable global intent id remains `glossary`, with a Knowledge label and `/tags` landing destination. It owns `/tags`, `/personalities`, and `/personality` prefixes; its search bias includes both tags and personalities. Existing individual URLs, term tools, substance safety, STI guide, and personality detail routes remain intact. The shared sections are route links rather than an in-memory tab state or a new combined data page.
+Editorial content comes from `knowledgeEditorial.ts`: one featured read, three next reads, and three subject groups per page. Group and service links retain 44px minimum targets, visible focus, and deliberate navigation styling rather than inheriting the global inline-prose link reset. Related services follow the index. Cross-section suggestions, including family links on Rights, do not reassign taxonomy ownership.
+
+### Editorial photography
+
+Eight locally hosted WebPs live at the top level of `public/images/knowledge`. `credits.json` and per-asset provenance sidecars retain original filenames and source links. Use the shared Image and ImageCredit components, 4:3 frames, responsive sizes, visible linked credits, and descriptive alt text. Hero photos have priority; feature photos use cover behavior. Preserve deliberate focal crops, especially Safety's couch photograph at `50% 12%` so faces remain visible. Describe visible scenes without inferring models' identities or medical/legal circumstances. This direction applies to the four editorial sections, not pre-existing Sex & relationships assets.
+
+### Complete topic index and language
+
+Retain `KnowledgeTopics`, canonical `/tags/:slug` articles, `/tags/c/:slug` categories, aliases, entity redirects, and category-based age gates. Eligible active article-role topics belong to their primary category section, falling back to their first category; restoration-review entries, utilities, and person/place entities remain excluded. Keep alphabetized topic rows, visible search/group labels, announced result counts, track loading, inline retry, and distinct empty/no-match copy.
+
+Query state remains URL-backed: ordinary topics use `q` / `topic`; embedded personality topics use `topic_q` / `topic_group` independently of directory controls. Preserve unrelated parameters and existing `/tags` browse modes. New editorial strings use translation keys with English fallbacks; translations remain an editorial task, and locale-aware links must not be described as translated prose.
 
 ## Do's and Don'ts
 
 ### Do
 
-- Do preserve localized, URL-backed section navigation and visible labels.
-- Do retain PageContainer alignment and the existing semantic tokens.
-- Do keep the shared heading and section links available during loading and failure.
-- Do retain each section's tools, filters, contribution controls, and individual URLs.
+- Do retain PageContainer alignment, semantic tokens, 44px targets, visible focus, and aria-current.
+- Do retain canonical destinations, article/category URLs, aliases, entity redirects, locale routing, and age gates.
+- Do keep the active peer visible and give each focused page its own h1.
+- Do keep curated reading before the complete topic index and related services after it.
+- Do preserve linked photographic credits, provenance, descriptive alt text, and deliberate focal crops.
+- Do preserve established browse parameters and each destination's tools and filters.
+- Do identify new editorial prose as English fallback copy until translations exist.
 
 ### Don't
 
-- Don't add a second page h1 below Knowledge.
-- Don't merge term and personality results into one undifferentiated directory.
-- Don't introduce a new route, visual identity, palette, radius, or shadow for this extension.
+- Don't introduce a competing visual identity, palette, font scale, radius, or elevation system.
+- Don't wrap compact peer navigation or hide the active destination off-screen.
+- Don't rename or reparent stored taxonomy for reader navigation.
+- Don't replace the full searchable index with curated recommendations.
+- Don't duplicate article routes, promote utility facets into public articles, or couple embedded topic search to directory filters.
+- Don't infer pictured people's identities or circumstances, or extend this photographic change to pre-existing Sex & relationships assets.
