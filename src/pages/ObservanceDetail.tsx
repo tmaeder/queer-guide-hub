@@ -318,7 +318,7 @@ export default function ObservanceDetail() {
           aria-label={t('observances.guide.resources', 'Related reading and sources')}
         >
           <div className="rounded-container bg-surface-container p-6">
-            <h3 className="font-display text-title font-bold">
+            <h3 className="text-title font-bold">
               {t('observances.guide.explore', 'Explore the connections')}
             </h3>
             <ul className="m-0 mt-4 list-none p-0 text-15">
@@ -364,7 +364,7 @@ export default function ObservanceDetail() {
           </div>
           {sources.length > 0 && (
             <div>
-              <h3 className="font-display text-title font-bold">
+              <h3 className="text-title font-bold">
                 {t('observances.guide.sources', 'Sources and further reading')}
               </h3>
               <ul className="m-0 mt-4 list-none space-y-1 p-0 text-15">

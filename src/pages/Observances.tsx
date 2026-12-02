@@ -49,7 +49,7 @@ function DayRow({
                   ? t('observances.calendar.visibility', 'Visibility and community')
                   : t('observances.kind.day', 'Awareness day')}
           </span>
-          <span className="mt-1 block font-display text-title font-bold leading-snug group-hover:underline group-hover:underline-offset-4">
+          <span className="mt-1 block text-title font-bold leading-snug group-hover:underline group-hover:underline-offset-4">
             {row.name}
           </span>
           <span className="mt-2 block max-w-reading text-15 leading-relaxed text-muted-foreground">
@@ -192,7 +192,7 @@ export default function Observances() {
                   >
                     <h3
                       id={`days-month-heading-${month}`}
-                      className="pt-4 font-display text-title font-bold sm:pt-6"
+                      className="pt-4 text-title font-bold sm:pt-6"
                     >
                       {monthLabel(month)}
                     </h3>
@@ -211,7 +211,7 @@ export default function Observances() {
           className="mt-12 rounded-container bg-surface-container p-6 md:mt-16 md:p-8"
           aria-labelledby="days-explore"
         >
-          <h2 id="days-explore" className="font-display text-title font-bold">
+          <h2 id="days-explore" className="text-title font-bold">
             {t('observances.calendar.explore', 'Keep exploring queer life')}
           </h2>
           <p className="mt-2 max-w-reading text-15 leading-relaxed text-muted-foreground">

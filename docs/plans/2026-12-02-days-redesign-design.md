@@ -10,3 +10,7 @@ Extend queer.guide's established paper-and-ink, subway-inspired visual system. R
 - Content: improve all 12 published records in the shared database so metadata, homepage, calendar and guides use the same descriptions. No new schema or automatic content generation.
 - Accessibility: visible focus, touch targets, responsive date-led rows, semantic sections, honest loading/error/empty states. No celebratory treatment or countdown on memorial days; coming out remains a personal choice.
 - Validation: targeted unit and integration tests, typecheck, lint and production build; desktop/mobile browser checks; deploy through existing main-branch workflow and verify live routes and content.
+
+## Historical event audit
+
+User extended scope to past-event assignments. Audited 75,715 non-duplicate past records (2001–2026) against all 12 observances using existing title/description/source patterns, then a wider spelling search. Hand-read unmatched candidates. Added 29 reviewed associations across six observances, including older IDAHOBIT, World AIDS Day and remembrance records, hashtag SpiritDay, Trans* spellings and German remembrance titles. Updated those narrow name variants so future matching recognises them. Existing rejected/human decisions and event dates remain intact; ambiguous broad programme mentions remain unassigned. Reproducible data patch and in-transaction assertions: `supabase/ops/observance-event-backfill-20261202.sql`.
