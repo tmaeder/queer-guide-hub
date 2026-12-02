@@ -96,8 +96,8 @@ end $$;
 revoke all on function public.claim_festival_programme_scans(integer,uuid,boolean) from public,anon,authenticated;
 grant execute on function public.claim_festival_programme_scans(integer,uuid,boolean) to service_role;
 
-insert into public.pipeline_explanations(key,title,body,what_now,severity) values (
-  'pipeline-validate:W_FESTIVAL_PROGRAMME_TEXT_REVIEW',
+insert into public.pipeline_explanations(key,title,body,what_now,severity) values
+('pipeline-validate:W_FESTIVAL_PROGRAMME_TEXT_REVIEW',
   'Verify the festival programme source',
   'This programme item was extracted from ordinary publisher text. Its title and complete date occur literally on the source page, but it still requires editorial verification before publication. No start time has been inferred.',
   'Open the source URL. Verify the event title, date, time and location, add missing times, and check the parent festival edition before approving.',
