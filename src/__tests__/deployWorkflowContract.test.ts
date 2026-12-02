@@ -56,3 +56,10 @@ describe('public API Worker release dependencies', () => {
       expect(workerWorkflow).toContain('"' + path + '"');
   });
 });
+
+it('checks first search requests before the existing production smoke can warm them', () => {
+  const workerWorkflow = readFileSync(join(REPO, '.github/workflows/deploy.yml'), 'utf8');
+  const first = workerWorkflow.indexOf('run: node scripts/verify-search-first-requests.mjs');
+  expect(first).toBeGreaterThan(-1);
+  expect(first).toBeLessThan(workerWorkflow.indexOf('run: bash scripts/smoke.sh'));
+});
