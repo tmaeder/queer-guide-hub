@@ -46,36 +46,17 @@ export function ActionBar({
   return (
     <div
       className={cn(
-        'flex shrink-0 flex-col gap-2 border-t border-border bg-background px-4 py-2',
+        'flex shrink-0 flex-col gap-2 border-t border-border bg-background px-4 py-2 md:px-6',
         className,
       )}
     >
-      <div className="flex items-start gap-2">
-        {guidance ? (
-          <section className="min-w-0 flex-1">
-            {guidance.unsavedWarning && (
-              <p role="alert" className="mt-1 text-xs font-medium text-destructive">
-                {guidance.unsavedWarning}
-              </p>
-            )}
-          </section>
-        ) : (
-          <span className="flex-1" />
-        )}
-        <Button
-          variant="ghost"
-          size="sm"
-          data-triage-action="skip"
-          onClick={() => handleAction('skip')}
-          disabled={isLoading || blocked('skip')}
-          className="min-h-10 shrink-0"
-        >
-          <SkipForward className="mr-1 size-3.5" />
-          Skip
-        </Button>
-      </div>
+      {guidance?.unsavedWarning && (
+        <p role="alert" className="text-xs font-medium text-destructive">
+          {guidance.unsavedWarning}
+        </p>
+      )}
       <div className="flex items-center gap-2">
-        <div className="shrink-0">
+        <div className="shrink-0 empty:hidden">
           <CannedResponsePicker value={cannedSlug} onSelect={handleCannedSelect} />
         </div>
         <Textarea
@@ -87,6 +68,17 @@ export function ActionBar({
           aria-label="Review notes"
           className="h-10 min-h-10 resize-none py-2 text-sm focus:h-20"
         />
+        <Button
+          variant="ghost"
+          size="sm"
+          data-triage-action="skip"
+          onClick={() => handleAction('skip')}
+          disabled={isLoading || blocked('skip')}
+          className="min-h-10 shrink-0"
+        >
+          <SkipForward className="mr-1 size-3.5" />
+          Skip
+        </Button>
       </div>
       {/* Reject, then the primary action last: the thumb-side slot on a phone.
         No Flag button: triage_action implemented 'flag' in none of its queue branches

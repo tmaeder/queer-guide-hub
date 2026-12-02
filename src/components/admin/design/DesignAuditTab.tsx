@@ -100,7 +100,7 @@ export function DesignAuditTab({ controller }: { controller: DesignSettingsContr
             <CardTitle className="text-title">WCAG contrast (draft values)</CardTitle>
           </CardHeader>
           <CardContent>
-            <Table variant="admin">
+            <Table variant="admin" stackOnMobile>
               <TableHeader>
                 <TableRow>
                   <TableHead>Pair</TableHead>
