@@ -204,7 +204,7 @@ export default function KnowledgeSection({ section }: { section: EditorialKnowle
                     <li key={link.to}>
                       <LocalizedLink
                         to={link.to}
-                        className={`inline-flex min-h-11 items-center py-2 font-bold text-foreground underline underline-offset-4 hover:no-underline ${LINK_FOCUS}`}
+                        className={`inline-flex min-h-11 items-center py-2 font-bold text-foreground no-underline underline-offset-4 hover:underline ${LINK_FOCUS}`}
                       >
                         {text(`groups.${group.slug}.links.${index}`, link.title)}
                       </LocalizedLink>
@@ -232,7 +232,7 @@ export default function KnowledgeSection({ section }: { section: EditorialKnowle
               <li key={link.key}>
                 <LocalizedLink
                   to={link.to}
-                  className={`inline-flex min-h-11 items-center gap-4 font-bold underline underline-offset-4 ${LINK_FOCUS}`}
+                  className={`inline-flex min-h-11 items-center gap-4 font-bold no-underline underline-offset-4 hover:underline ${LINK_FOCUS}`}
                 >
                   {t(`knowledge.links.${link.key}`, link.label)}
                   {arrow}

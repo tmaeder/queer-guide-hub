@@ -267,7 +267,8 @@ export const KNOWLEDGE_EDITORIAL: Record<EditorialKnowledgeSection, EditorialSec
         'Safety planning is personal. Consider trusted contacts, practical needs and digital privacy at your own pace.',
       photo: {
         file: 'safety-company',
-        alt: 'Two people relaxing on a couch with a dog nearby',
+        position: '50% 12%',
+        alt: 'Two people relaxing together on a couch',
         credit: 'Cristian Rojas · Pexels',
         source: 'https://www.pexels.com/photo/8880185/',
       },
