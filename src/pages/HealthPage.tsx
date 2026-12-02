@@ -4,6 +4,40 @@ import { PageContainer } from '@/components/layout/PageContainer';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { TransitIcon } from '@/components/transit/TransitIcon';
 import { useMeta } from '@/hooks/useMeta';
+import { cn } from '@/lib/utils';
+import { Image } from '@/components/ui/Image';
+import { ImageCredit } from '@/components/ui/ImageCredit';
+import { HealthChartPreview } from '@/components/health/HealthChartPreview';
+
+const PHOTOS = {
+  sexual: {
+    src: 'https://images.pexels.com/photos/5187869/pexels-photo-5187869.jpeg',
+    source: 'https://www.pexels.com/photo/person-holding-condom-5187869/',
+    photographer: 'Nataliya Vaitkevich',
+  },
+  testing: {
+    src: 'https://images.pexels.com/photos/7578798/pexels-photo-7578798.jpeg',
+    source: 'https://www.pexels.com/photo/hands-of-doctor-and-patient-on-table-7578798/',
+    photographer: 'cottonbro studio',
+  },
+  support: {
+    src: 'https://images.pexels.com/photos/9943235/pexels-photo-9943235.jpeg',
+    source:
+      'https://www.pexels.com/photo/friends-sitting-on-concrete-bench-while-drinking-coffee-9943235/',
+    photographer: 'cottonbro studio',
+  },
+};
+
+function PhotoCredit({ photo }: { photo: (typeof PHOTOS)[keyof typeof PHOTOS] }) {
+  return (
+    <a
+      href={photo.source}
+      className="inline-flex min-h-11 items-center px-4 text-muted-foreground underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+    >
+      <ImageCredit credit={`${photo.photographer} · Pexels`} />
+    </a>
+  );
+}
 
 export default function HealthPage() {
   const { t } = useTranslation();
@@ -119,53 +153,213 @@ export default function HealthPage() {
         { to: '/help', label: t('health.help', 'Help & crisis support') },
       ],
     },
-  ];
+  ] as const;
+
+  const [sexual, chemsex, topics, support] = sections;
+  const chartKinds = ['wheel', 'pharmacosex', 'interactions', 'consent'] as const;
+  const linkClass =
+    'group flex min-h-11 items-center justify-between gap-4 rounded-element p-4 text-foreground no-underline transition-colors hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground';
+  const arrow = (
+    <span aria-hidden="true" className="shrink-0 rtl:rotate-180">
+      <TransitIcon name="arrow-right" size={20} />
+    </span>
+  );
 
   return (
     <>
       <KnowledgeHeader section="health" title={title} lede={lede} />
       <PageContainer className="space-y-12 md:space-y-16">
-        {sections.map((section) => (
-          <section
-            key={section.id}
-            id={section.id}
-            aria-labelledby={`${section.id}-heading`}
-            className="scroll-mt-24 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-12"
+        <section id={sexual.id} aria-labelledby="sexual-health-heading" className="scroll-mt-24">
+          <h2 id="sexual-health-heading" className="font-display text-headline leading-tight">
+            {sexual.title}
+          </h2>
+          <p className="mt-2 max-w-reading text-body leading-relaxed text-muted-foreground">
+            {sexual.description}
+          </p>
+          <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+            <article className="overflow-hidden rounded-container bg-card shadow-soft">
+              <LocalizedLink
+                to={sexual.links[0].to}
+                className="group grid text-foreground no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground sm:grid-cols-2"
+              >
+                <Image
+                  imageUrl={PHOTOS.sexual.src}
+                  alt={t('health.photos.sexual', 'Hands holding a sealed condom packet')}
+                  aspect="auto"
+                  rounded="none"
+                  priority
+                  sizes="(min-width: 1024px) 34vw, (min-width: 640px) 50vw, 100vw"
+                  frameClassName="aspect-[3/2] sm:aspect-auto sm:h-full sm:min-h-80"
+                />
+                <div className="flex flex-col justify-center p-6 md:p-8">
+                  <h3 className="font-display text-display leading-tight group-hover:underline underline-offset-4">
+                    {sexual.links[0].label}
+                  </h3>
+                  <p className="mt-4 text-body-lg leading-relaxed text-muted-foreground">
+                    {sexual.links[0].detail}
+                  </p>
+                  <span className="mt-6 flex justify-end">{arrow}</span>
+                </div>
+              </LocalizedLink>
+              <PhotoCredit photo={PHOTOS.sexual} />
+            </article>
+            <div className="flex flex-col gap-4">
+              <article className="overflow-hidden rounded-container bg-card shadow-soft">
+                <LocalizedLink
+                  to={sexual.links[1].to}
+                  className="group block text-foreground no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+                >
+                  <Image
+                    imageUrl={PHOTOS.testing.src}
+                    alt={t(
+                      'health.photos.testing',
+                      'A healthcare professional discussing paperwork across a desk',
+                    )}
+                    aspect="hero"
+                    rounded="none"
+                    objectPosition="50% 68%"
+                    sizes="(min-width: 1024px) 33vw, 100vw"
+                  />
+                  <div className="flex items-center justify-between gap-4 p-4">
+                    <div>
+                      <h3 className="text-title font-bold group-hover:underline underline-offset-4">
+                        {sexual.links[1].label}
+                      </h3>
+                      <p className="mt-2 text-13 leading-relaxed text-muted-foreground">
+                        {sexual.links[1].detail}
+                      </p>
+                    </div>
+                    {arrow}
+                  </div>
+                </LocalizedLink>
+                <PhotoCredit photo={PHOTOS.testing} />
+              </article>
+              <LocalizedLink
+                to={sexual.links[2].to}
+                className={`${linkClass} flex-1 bg-card shadow-soft`}
+              >
+                <div>
+                  <h3 className="text-body font-bold">{sexual.links[2].label}</h3>
+                  <p className="mt-2 text-13 leading-relaxed text-muted-foreground">
+                    {sexual.links[2].detail}
+                  </p>
+                </div>
+                {arrow}
+              </LocalizedLink>
+            </div>
+          </div>
+        </section>
+
+        <section id={chemsex.id} aria-labelledby="chemsex-heading" className="scroll-mt-24">
+          <h2 id="chemsex-heading" className="font-display text-headline leading-tight">
+            {chemsex.title}
+          </h2>
+          <p className="mt-2 max-w-reading text-body leading-relaxed text-muted-foreground">
+            {chemsex.description}
+          </p>
+          <ul className="mt-6 grid list-none gap-4 p-0 sm:grid-cols-2 xl:grid-cols-4">
+            {chemsex.links.slice(0, 4).map((link, index) => (
+              <li key={link.to}>
+                <LocalizedLink
+                  to={link.to}
+                  className="group flex h-full flex-col overflow-hidden rounded-container bg-card text-foreground no-underline shadow-soft transition-colors hover:bg-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+                >
+                  <div className="aspect-[2/1] bg-surface-container p-4">
+                    <HealthChartPreview kind={chartKinds[index]} />
+                  </div>
+                  <div className="flex flex-1 flex-col p-4">
+                    <h3 className="text-title font-bold leading-snug group-hover:underline underline-offset-4">
+                      {link.label}
+                    </h3>
+                    <p className="mt-2 text-13 leading-relaxed text-muted-foreground">
+                      {link.detail}
+                    </p>
+                    <span className="mt-4 flex flex-1 items-end justify-end">{arrow}</span>
+                  </div>
+                </LocalizedLink>
+              </li>
+            ))}
+          </ul>
+          <LocalizedLink
+            to={chemsex.links[4].to}
+            className={`${linkClass} mt-4 border-b border-border-hairline`}
           >
-            <div>
-              <h2 id={`${section.id}-heading`} className="font-display text-headline leading-tight">
-                {section.title}
+            <span className="font-bold">{chemsex.links[4].label}</span>
+            {arrow}
+          </LocalizedLink>
+        </section>
+
+        <section
+          id={topics.id}
+          aria-labelledby="topics-heading"
+          className="scroll-mt-24 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-12"
+        >
+          <div>
+            <h2 id="topics-heading" className="font-display text-headline leading-tight">
+              {topics.title}
+            </h2>
+            <p className="mt-2 text-body leading-relaxed text-muted-foreground">
+              {topics.description}
+            </p>
+          </div>
+          <ul className="m-0 grid list-none gap-x-6 p-0 sm:grid-cols-2">
+            {topics.links.map((link) => (
+              <li key={link.to} className="border-b border-border-hairline">
+                <LocalizedLink to={link.to} className={linkClass}>
+                  <span className="font-bold">{link.label}</span>
+                  {arrow}
+                </LocalizedLink>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section
+          id={support.id}
+          aria-labelledby="support-heading"
+          className="scroll-mt-24 overflow-hidden rounded-container bg-card shadow-soft"
+        >
+          <div className="grid md:grid-cols-2">
+            <Image
+              imageUrl={PHOTOS.support.src}
+              alt={t(
+                'health.photos.support',
+                'Friends sitting outdoors, sharing drinks and conversation',
+              )}
+              aspect="auto"
+              rounded="none"
+              objectPosition="50% 48%"
+              sizes="(min-width: 768px) 50vw, 100vw"
+              frameClassName="aspect-[3/2] md:aspect-auto md:h-full"
+            />
+            <div className="p-6 md:p-8">
+              <h2 id="support-heading" className="font-display text-headline leading-tight">
+                {support.title}
               </h2>
               <p className="mt-4 max-w-reading text-body leading-relaxed text-muted-foreground">
-                {section.description}
+                {support.description}
               </p>
-            </div>
-            <ul className="m-0 list-none border-t border-border-hairline p-0">
-              {section.links.map((link) => (
-                <li key={link.to} className="border-b border-border-hairline">
+              <div className="mt-6 space-y-2">
+                {support.links.map((link, index) => (
                   <LocalizedLink
+                    key={link.to}
                     to={link.to}
-                    className="group flex min-h-11 items-center justify-between gap-4 rounded-element px-4 py-4 text-foreground no-underline transition-colors hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+                    className={cn(
+                      linkClass,
+                      index === 0
+                        ? 'bg-foreground text-background hover:bg-foreground/90'
+                        : 'underline underline-offset-4',
+                    )}
                   >
-                    <span className="min-w-0">
-                      <span className="block text-body font-bold group-hover:underline underline-offset-4">
-                        {link.label}
-                      </span>
-                      {'detail' in link && (
-                        <span className="mt-1 block text-13 leading-relaxed text-muted-foreground">
-                          {link.detail}
-                        </span>
-                      )}
-                    </span>
-                    <span aria-hidden="true" className="shrink-0 rtl:rotate-180">
-                      <TransitIcon name="arrow-right" size={20} />
-                    </span>
+                    <span className="font-bold">{link.label}</span>
+                    {arrow}
                   </LocalizedLink>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
+                ))}
+              </div>
+            </div>
+          </div>
+          <PhotoCredit photo={PHOTOS.support} />
+        </section>
         <section
           aria-labelledby="health-sources-heading"
           className="border-t border-border-hairline pt-8"

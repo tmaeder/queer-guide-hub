@@ -7506,6 +7506,11 @@
     "supportTitle": "Trovare cure e sostegno",
     "supportDescription": "Trova organizzazioni o servizi di sostegno. Verifica servizi attuali e requisiti di accesso sui loro siti.",
     "organizations": "Organizzazioni di sostegno",
-    "help": "Aiuto e sostegno in caso di crisi"
+    "help": "Aiuto e sostegno in caso di crisi",
+    "photos": {
+      "sexual": "Mani che tengono una confezione sigillata di preservativo",
+      "testing": "Una persona del personale sanitario discute documenti a una scrivania",
+      "support": "Amici seduti all’aperto condividono bevande e conversazione"
+    }
   }
 }

@@ -7506,6 +7506,11 @@
     "supportTitle": "Versorgung & Unterstützung finden",
     "supportDescription": "Organisationen und Hilfsangebote finden. Aktuelle Leistungen und Zugangsvoraussetzungen auf deren Websites prüfen.",
     "organizations": "Unterstützungsorganisationen",
-    "help": "Hilfe & Krisenunterstützung"
+    "help": "Hilfe & Krisenunterstützung",
+    "photos": {
+      "sexual": "Hände halten eine versiegelte Kondompackung",
+      "testing": "Eine medizinische Fachperson bespricht Unterlagen an einem Schreibtisch",
+      "support": "Freunde sitzen draußen, teilen Getränke und unterhalten sich"
+    }
   }
 }

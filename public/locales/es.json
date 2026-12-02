@@ -7506,6 +7506,11 @@
     "supportTitle": "Encontrar atención y apoyo",
     "supportDescription": "Encuentra organizaciones o servicios de apoyo. Comprueba los servicios actuales y los requisitos de acceso en sus sitios web.",
     "organizations": "Organizaciones de apoyo",
-    "help": "Ayuda y apoyo en crisis"
+    "help": "Ayuda y apoyo en crisis",
+    "photos": {
+      "sexual": "Manos sosteniendo un preservativo en su envoltorio sellado",
+      "testing": "Un profesional sanitario comenta documentos en un escritorio",
+      "support": "Amigos sentados al aire libre comparten bebidas y conversación"
+    }
   }
 }
