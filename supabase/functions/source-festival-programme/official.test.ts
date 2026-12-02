@@ -74,3 +74,8 @@ Deno.test('Wicked Queer uses explicit CMS year, 12-hour clocks and venue city wi
  assertEquals(officialEvents(html.replace('<!--—Nov 08, 2026—-->',''),url,current).length,0)
  assertEquals(officialEvents(html,url,scan).length,0)
 })
+
+Deno.test('Wicked Queer crawl stays inside its festival on the shared Queer Film Institute host',()=>{
+ const root='https://www.queer.film/wickedqueer/festival'
+ assertEquals(programmeLinks('<a href="/wickedqueer/wq-events/film">Film</a><a href="/festivals/wicked-queer-43">Programme</a><a href="/queerfilmla/events/film">Film</a>',root,root),['https://www.queer.film/festivals/wicked-queer-43','https://www.queer.film/wickedqueer/wq-events/film'])
+})
