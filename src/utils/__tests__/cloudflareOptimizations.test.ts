@@ -15,7 +15,7 @@ describe('buildCfImageUrl', () => {
     expect(out).toContain('img.queer.guide/cdn-cgi/image/');
     expect(out).toContain('width=600');
     expect(out).toContain('format=auto');
-    expect(out).toContain('/https://img-origin.queer.guide/abc.jpg');
+    expect(out).toContain('/https://img.queer.guide/abc.jpg');
   });
 
   it('resizes the R2 copy of Supabase Storage objects, never the storage host', () => {

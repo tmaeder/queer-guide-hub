@@ -16,7 +16,7 @@ Validate ownership checks, upload/delete flows, private-media routing, upload co
 
 ## Delivery and erasure
 
-- `img-origin.queer.guide` is the native CDN custom domain for `queer-guide-images`, with minimum TLS 1.2. Static R2 transformations use that source; external image URLs retain the existing pull-through mirror.
+- `img-origin.queer.guide` is the native CDN custom domain for `queer-guide-images`, with minimum TLS 1.2. Checked upload transformations use that source; existing public asset and pull-through delivery URLs remain compatible.
 - New user uploads use `/resize/<options>/<key>`. The Worker checks current R2 metadata before serving Cloudflare-cached transformed bytes. Browser revalidation can return 304 while the original exists; deletion returns 404 even when the image service retains a transformed copy. Responses vary by Accept and negotiate AVIF/WebP.
 - This existence check is deliberate: production testing showed accepted source, prefix and tag purges could leave a warmed resized response available. Visibility must therefore follow R2 state rather than cache-purge propagation. Previously downloaded or independently cached public copies cannot be recalled.
 - `CLOUDFLARE_CACHE_PURGE_TOKEN` holds a dedicated token limited to Cache Purge on queer.guide. Existing Cloudflare credentials remain unchanged. Deletion also purges native-origin and Worker URLs, thumbnails and legacy mirror aliases.

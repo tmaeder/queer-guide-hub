@@ -41,10 +41,6 @@ export function buildCfImageUrl(
     parsed.pathname.startsWith('/resize/')
   )
     return url;
-  const source =
-    parsed.hostname === IMG_CDN_HOST && !/^\/(r|thumb|avatar|social)\//.test(parsed.pathname)
-      ? `https://img-origin.queer.guide${parsed.pathname}`
-      : url;
   const { width, height, quality = 80, format = 'auto' } = opts;
   const params = [
     width ? `width=${width}` : null,
@@ -61,7 +57,7 @@ export function buildCfImageUrl(
   ) {
     return `https://${IMG_CDN_HOST}/resize/${params}${parsed.pathname}`;
   }
-  return `https://${IMG_CDN_HOST}/cdn-cgi/image/${params}/${source}`;
+  return `https://${IMG_CDN_HOST}/cdn-cgi/image/${params}/${url}`;
 }
 
 /**
