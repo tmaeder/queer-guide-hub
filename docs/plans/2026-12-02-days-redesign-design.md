@@ -14,3 +14,7 @@ Extend queer.guide's established paper-and-ink, subway-inspired visual system. R
 ## Historical event audit
 
 User extended scope to past-event assignments. Audited 75,715 non-duplicate past records (2001–2026) against all 12 observances using existing title/description/source patterns, then a wider spelling search. Hand-read unmatched candidates. Added 29 reviewed associations across six observances, including older IDAHOBIT, World AIDS Day and remembrance records, hashtag SpiritDay, Trans* spellings and German remembrance titles. Updated those narrow name variants so future matching recognises them. Existing rejected/human decisions and event dates remain intact; ambiguous broad programme mentions remain unassigned. Reproducible data patch and in-transaction assertions: `supabase/ops/observance-event-backfill-20261202.sql`.
+
+## Automatic linking follow-up
+
+Nightly automatic linking remains active in full mode at 03:25 UTC. Its latest six scheduled runs succeeded. Expanded the event selection and stale-auto-link selection to include records created or edited in the last two days, so fresh historical imports are not excluded by the existing 400-day event-date window. Preserved title/source plus regional date requirements, review handling, human/rejected decisions and service-only execution. Deployed migration `20261202105752_observance_link_recent_imports.sql`; rollback integration coverage lives in `supabase/tests/observance_link_recent_imports.sql` (32 cases plus retitling/rescheduling checks). No new schedule, triggers or tables.
