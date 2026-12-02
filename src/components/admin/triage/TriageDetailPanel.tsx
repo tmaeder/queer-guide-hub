@@ -206,7 +206,7 @@ export function TriageDetailPanel({
       {/* Header (the review page renders its own compact header above this panel) */}
       <div
         hidden={hideHeader}
-        className="space-y-1.5 border-b border-border bg-background px-4 py-2"
+        className="space-y-1.5 border-b border-border bg-background px-4 md:px-6 py-2"
       >
         <div className="flex items-center gap-2 flex-wrap">
           <Badge variant="outline" className="text-2xs normal-case">
@@ -283,7 +283,7 @@ export function TriageDetailPanel({
                 }}
               />
             ) : isDedup ? (
-              <div className="px-4 pt-4">
+              <div className="px-4 pt-4 md:px-6">
                 <DedupPairCompare
                   entityType={item.content_type}
                   meta={meta}
@@ -304,7 +304,7 @@ export function TriageDetailPanel({
             )}
 
             {isDedup && namesake && (
-              <div className="border-t border-destructive/30 bg-destructive/[0.03] px-6 py-2">
+              <div className="border-t border-destructive/30 bg-destructive/[0.03] px-4 py-2 md:px-6">
                 <div className="flex items-start gap-2">
                   <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
                   <div className="min-w-0 space-y-2">
@@ -328,7 +328,7 @@ export function TriageDetailPanel({
             )}
 
             {requiresConfirm && (
-              <div className="border-t border-destructive/30 bg-destructive/[0.03] px-6 py-2">
+              <div className="border-t border-destructive/30 bg-destructive/[0.03] px-4 py-2 md:px-6">
                 <div className="flex items-start gap-2">
                   <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
                   <div className="min-w-0 space-y-2">
@@ -355,7 +355,7 @@ export function TriageDetailPanel({
 
             {diffs.length > 0 && (
               <div className="border-t">
-                <p className="px-4 py-1.5 text-2xs font-medium text-muted-foreground uppercase tracking-wider bg-muted/50">
+                <p className="px-4 md:px-6 py-1.5 text-2xs font-medium text-muted-foreground uppercase tracking-wider bg-muted/50">
                   What would change
                 </p>
                 <FieldDiffView diffs={diffs} />
@@ -365,10 +365,10 @@ export function TriageDetailPanel({
             {/* Venue consensus: sources + per-field confidence */}
             {consensus && (
               <div className="border-t">
-                <p className="px-4 py-1.5 text-2xs font-medium text-muted-foreground uppercase tracking-wider bg-muted/50">
+                <p className="px-4 md:px-6 py-1.5 text-2xs font-medium text-muted-foreground uppercase tracking-wider bg-muted/50">
                   Consensus
                 </p>
-                <div className="px-4 py-2 space-y-2">
+                <div className="px-4 md:px-6 py-2 space-y-2">
                   <div className="flex items-center gap-1.5 flex-wrap">
                     {(consensus.sources ?? []).map((s) => (
                       <Badge key={s} variant="outline" className="text-2xs normal-case">
@@ -412,12 +412,15 @@ export function TriageDetailPanel({
             {/* Structured meta */}
             {metaEntries.length > 0 && (
               <details className="border-t">
-                <summary className="cursor-pointer px-4 py-1.5 text-xs text-muted-foreground">
+                <summary className="cursor-pointer px-4 md:px-6 py-1.5 text-xs text-muted-foreground">
                   Technical details
                 </summary>
                 <div className="divide-y">
                   {metaEntries.map(([key, value]) => (
-                    <div key={key} className="flex items-baseline gap-2 px-4 py-1.5 text-xs">
+                    <div
+                      key={key}
+                      className="flex items-baseline gap-2 px-4 md:px-6 py-1.5 text-xs"
+                    >
                       <span className="text-muted-foreground shrink-0 w-32 text-2xs uppercase tracking-wider">
                         {formatMetaKey(key)}
                       </span>
@@ -450,7 +453,7 @@ export function TriageDetailPanel({
         // which is the outcome this flag exists to make easy. The same holds for a
         // safety note: "this claim should not publish" must be the easy answer.
         <div className="sticky bottom-0 z-10 md:static border-t bg-background">
-          <p className="px-4 pt-4 text-13 text-muted-foreground">
+          <p className="px-4 md:px-6 pt-4 text-13 text-muted-foreground">
             {unsavedCount > 0
               ? 'Save or undo the inline corrections above before approving this item.'
               : isDedup

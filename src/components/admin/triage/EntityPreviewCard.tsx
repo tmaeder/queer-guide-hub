@@ -43,7 +43,7 @@ function FallbackPreview({ item }: { item: TriageItem }) {
   // A field proposal reads as a before/after pair, the same shape as the evidence panel.
   if ('proposed_value' in meta) {
     return (
-      <div className="space-y-2 p-2">
+      <div className="space-y-2 px-4 py-2 md:px-6">
         {typeof meta.field === 'string' && (
           <p className="text-xs text-muted-foreground">{formatFieldKey(meta.field)}</p>
         )}
@@ -64,7 +64,7 @@ function FallbackPreview({ item }: { item: TriageItem }) {
     ([k, v]) => !HIDDEN_KEYS.has(k) && v !== null && v !== undefined && v !== '',
   );
   return (
-    <div className="space-y-2 p-2">
+    <div className="space-y-2 px-4 py-2 md:px-6">
       {item.subtitle && <p className="text-xs text-muted-foreground">{item.subtitle}</p>}
       {metaFields.length > 0 && (
         <dl className="space-y-1">
@@ -120,7 +120,7 @@ function RecordCard({
   const description = pick(row, ['short_description', 'description', 'excerpt', 'bio']);
   const link = httpUrl(row.website) ?? httpUrl(row.url) ?? httpUrl(row.ticket_url);
   return (
-    <div className="space-y-2 p-2">
+    <div className="space-y-2 px-4 py-2 md:px-6">
       <div className="flex items-center gap-2">
         <ReviewThumb src={firstImage(row)} name={name} size="md" />
         <div className="min-w-0 flex-1">
@@ -162,7 +162,7 @@ export function EntityPreviewCard({ item, entityData }: EntityPreviewCardProps) 
   // A field proposal on a loaded record: preview the whole record with that field marked.
   if (entityData && typeof meta.field === 'string' && 'proposed_value' in meta) {
     return (
-      <div className="p-2">
+      <div className="px-4 py-2 md:px-6">
         <RecordPreview
           record={entityData}
           title={item.title}

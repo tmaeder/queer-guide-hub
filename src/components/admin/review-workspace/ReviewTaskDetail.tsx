@@ -514,7 +514,17 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
             {error || validation}
           </p>
         )}
-        <div className="mb-2 flex justify-end">
+        <div className="mb-2 flex items-center gap-2">
+          <label htmlFor="review-note" className="sr-only">
+            Note
+          </label>
+          <Textarea
+            id="review-note"
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            placeholder="Note (optional)"
+            className="h-10 min-h-10 resize-none py-2 text-sm focus:h-20"
+          />
           <Button
             variant="ghost"
             size="sm"
@@ -526,16 +536,6 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
             Skip
           </Button>
         </div>
-        <label htmlFor="review-note" className="sr-only">
-          Note
-        </label>
-        <Textarea
-          id="review-note"
-          value={notes}
-          onChange={(e) => setNotes(e.target.value)}
-          placeholder="Note (optional)"
-          className="mb-2 h-10 min-h-10 resize-none py-2 text-sm focus:h-20"
-        />
         <div className={contract.rejectDisabled ? 'grid gap-2' : 'grid grid-cols-2 gap-2'}>
           {!contract.rejectDisabled && (
             <Button
