@@ -16,14 +16,22 @@ import {
 } from '@/config/knowledgeSections';
 
 /** The same public article policy and age gate apply in every section. */
-export function KnowledgeTopics({ section }: { section: KnowledgeSectionId }) {
+export function KnowledgeTopics({
+  section,
+  queryParam = 'q',
+  groupParam = 'topic',
+}: {
+  section: KnowledgeSectionId;
+  queryParam?: string;
+  groupParam?: string;
+}) {
   const { t, i18n } = useTranslation();
   const { allTags, categoriesTree, loading, error, refreshTags } = useCentralizedTags();
   const safeMode = useSafeMode();
   const { affirmed, checking, affirm } = useAgeAffirmation();
   const [params, setParams] = useSearchParams();
-  const query = params.get('q') ?? '';
-  const category = params.get('topic') ?? '';
+  const query = params.get(queryParam) ?? '';
+  const category = params.get(groupParam) ?? '';
   const definition = KNOWLEDGE_SECTIONS.find((item) => item.id === section)!;
   const allCategories = categoriesTree.flatMap((parent) => [parent, ...parent.children]);
   const sectionCategories = allCategories.filter((item) =>
@@ -89,13 +97,17 @@ export function KnowledgeTopics({ section }: { section: KnowledgeSectionId }) {
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="space-y-2 text-13 font-bold">
           <span className="block">{t('knowledge.topics.search', 'Search this section')}</span>
-          <Input type="search" value={query} onChange={(event) => patch('q', event.target.value)} />
+          <Input
+            type="search"
+            value={query}
+            onChange={(event) => patch(queryParam, event.target.value)}
+          />
         </label>
         <label className="space-y-2 text-13 font-bold">
           <span className="block">{t('knowledge.topics.category', 'Topic group')}</span>
           <select
             value={category}
-            onChange={(event) => patch('topic', event.target.value)}
+            onChange={(event) => patch(groupParam, event.target.value)}
             className="min-h-11 w-full rounded-element border border-input bg-background px-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
           >
             <option value="">{t('knowledge.topics.all', 'All topic groups')}</option>

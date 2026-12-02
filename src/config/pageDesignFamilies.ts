@@ -92,6 +92,7 @@ const DIRECTORY_PAGES = new Set([
   // halves already sit in this family.
   'Spots',
   'TagsIndex',
+  'KnowledgeIndex',
   'UserDirectory',
   'Venues',
   'Wishlists',
@@ -148,6 +149,7 @@ const STATIC_PAGES = new Set([
 const SAFETY_PAGES = new Set([
   'HelpHotlines',
   'HealthPage',
+  'KnowledgeSection',
   'SexRelationshipsPage',
   'SubstanceInteractionsPage',
   'StiGuidePage',

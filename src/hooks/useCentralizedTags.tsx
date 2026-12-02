@@ -58,7 +58,7 @@ export interface CentralizedTag {
   short_description?: string | null;
   /** `concept` | `practice` | `aesthetic` | `descriptor` | `label` | `person`. */
   entity_kind?: string | null;
-  publication_role?: string | null;
+  publication_role?: string;
   restoration_review_required?: boolean;
   usage_count: number;
   status?: string;

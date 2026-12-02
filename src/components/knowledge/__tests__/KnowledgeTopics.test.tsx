@@ -85,6 +85,22 @@ beforeEach(() => {
 });
 
 describe('Knowledge article browsing', () => {
+  it('keeps an embedded topic search independent from the personality directory query', () => {
+    render(
+      <MemoryRouter initialEntries={['/personalities?q=Alan&topic_q=Nonbinary']}>
+        <KnowledgeTopics section="identity" queryParam="topic_q" groupParam="topic_group" />
+        <Location />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('searchbox')).toHaveValue('Nonbinary');
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Bisexual' } });
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'sexual-orientation' } });
+    expect(screen.getByRole('link', { name: 'Bisexual' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Current URL')).toHaveTextContent(
+      'q=Alan&topic_q=Bisexual&topic_group=sexual-orientation',
+    );
+  });
+
   it('keeps original topic URLs and hides utility, redirected, retired and unreviewed records', () => {
     state.tags.push(
       tag('Utility', 'gender-identity', { publication_role: 'utility' }),
