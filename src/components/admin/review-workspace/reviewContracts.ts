@@ -1,5 +1,7 @@
-import type { ReviewItem } from '@/hooks/useAdminReview';
+import type { HumanReason, ReviewItem } from '@/hooks/useAdminReview';
+import { AUTO_DECISION_MIN_CONFIDENCE } from '@/hooks/useUnifiedTriageQueue';
 import { getTriageDecisionGuidance } from '@/components/admin/triage/triageDecisionGuidance';
+import { isUnbatchablePerson } from '@/components/admin/triage/resolveDecision';
 
 export function isVenueMatchReview(item: ReviewItem) {
   return (
@@ -275,4 +277,163 @@ export function hasSpecialReview(item: ReviewItem) {
     SPECIAL_REVIEW_SOURCES.has(item.queue_type) ||
     (item.queue_type === 'tags' && Boolean(item.risk_flags?.approve_unsupported))
   );
+}
+
+const UNSAFE_REASONS = new Set([
+  'personality_duplicate',
+  'namesake',
+  'safety_notes',
+  'accessibility',
+  'safety',
+]);
+
+/**
+ * May a row be decided as part of a cohort? Outing and safety rows never are: they need the
+ * per-row confirmations a bulk action cannot show. Rows whose decision needs a chosen target
+ * (venue link, grouped case) are excluded too, because a bulk action has no target to pass.
+ */
+export function isBulkSafe(item: ReviewItem) {
+  const flags = item.risk_flags ?? {};
+  return (
+    item.risk !== 'safety' &&
+    !UNSAFE_REASONS.has(item.human_reason ?? '') &&
+    !flags.requires_confirm &&
+    !flags.namesake &&
+    !flags.accessibility &&
+    !isUnbatchablePerson(item) &&
+    !isVenueMatchReview(item) &&
+    item.queue_type !== 'review-case'
+  );
+}
+/** Rows "like this": same source, same kind of record, same reason the detector raised. */
+export const cohortKey = (item: ReviewItem) =>
+  [
+    item.queue_type,
+    item.content_type,
+    String(item.meta?.issue_code ?? item.meta?.review_type ?? item.meta?.field ?? ''),
+  ].join('|');
+
+/** Plain-language reason a person is asked. Keys come from api_private.admin_review_human_reason. */
+export const HUMAN_REASON_LABEL: Record<HumanReason, string> = {
+  personality_duplicate: 'A wrong merge can out someone.',
+  namesake: 'Two people share this name.',
+  safety_notes: 'Destination is risky for queer people.',
+  accessibility: 'A wrong claim strands disabled visitors.',
+  moderation: 'Report from a member.',
+  brand_ownership: 'Public ownership claim.',
+  personality_publication: 'The profile becomes public.',
+  conflict: 'Sources disagree.',
+  machine_failed: 'Automation failed three times.',
+  geography_country: 'A wrong country can expose places.',
+  safety: 'Safety-gated: a person decides.',
+};
+
+export type MachineRecommendation = 'approve' | 'reject' | null;
+
+/**
+ * The machine's recommendation, from the same confidence bar the auto-approve crons use. Below
+ * 0.5 the proposal is more likely wrong than right, so the recommendation is to reject it; in
+ * between there is no recommendation. A recommendation is a pre-selection, never a decision.
+ */
+export function machineRecommendation(item: ReviewItem): MachineRecommendation {
+  const researched = item.research_recommendation?.recommendation;
+  if (researched === 'approve' || researched === 'reject') return researched;
+  const score = item.confidence_score;
+  if (typeof score !== 'number' || !Number.isFinite(score)) return null;
+  if (score >= AUTO_DECISION_MIN_CONFIDENCE) return 'approve';
+  if (score < 0.5) return 'reject';
+  return null;
+}
+
+/**
+ * Outing and safety cases stay one click per case even when every row carries a researched
+ * suggestion: a wrong batch here publishes a person or merges two people.
+ */
+export const NO_GROUP_SUGGESTION_REASONS: ReadonlySet<HumanReason> = new Set<HumanReason>([
+  'personality_publication',
+  'namesake',
+  'personality_duplicate',
+  'safety',
+]);
+
+/** True when "Apply suggestion to all N" may be offered for this list group. */
+export function canApplySuggestionToGroup(items: ReviewItem[]): boolean {
+  return (
+    items.length > 1 &&
+    items.every(
+      (item) =>
+        !!item.research_recommendation &&
+        item.risk !== 'safety' &&
+        !(item.human_reason && NO_GROUP_SUGGESTION_REASONS.has(item.human_reason)),
+    )
+  );
+}
+
+/** The one question a case asks, short enough for a list group header. */
+export const HUMAN_REASON_QUESTION: Record<HumanReason, string> = {
+  personality_duplicate: 'Same person?',
+  namesake: 'Same person?',
+  safety_notes: 'Safety note correct?',
+  accessibility: 'Accessibility claim true?',
+  moderation: 'Keep this report?',
+  brand_ownership: 'Brand owner correct?',
+  personality_publication: 'Publish this person?',
+  conflict: 'Which version is right?',
+  machine_failed: 'Machine gave up: decide',
+  geography_country: 'Country correct?',
+  safety: 'Safe to change?',
+};
+
+export function reviewQuestion(item: ReviewItem): string {
+  return item.human_reason ? HUMAN_REASON_QUESTION[item.human_reason] : item.source_label;
+}
+
+/** Stable grouping by question, groups in order of first appearance, items keep their order. */
+export function groupByQuestion(items: ReviewItem[]): { question: string; items: ReviewItem[] }[] {
+  const groups = new Map<string, ReviewItem[]>();
+  for (const item of items) {
+    const key = reviewQuestion(item);
+    const list = groups.get(key);
+    if (list) list.push(item);
+    else groups.set(key, [item]);
+  }
+  return [...groups].map(([question, list]) => ({ question, items: list }));
+}
+
+const TYPE_LABEL: Record<string, string> = {
+  venues: 'Venue',
+  events: 'Event',
+  news_articles: 'News',
+  personalities: 'Person',
+  cities: 'City',
+  countries: 'Country',
+  queer_villages: 'Village',
+  marketplace_brands: 'Brand',
+  marketplace_listings: 'Product',
+  organizations: 'Business',
+  hotels: 'Hotel',
+  unified_tags: 'Tag',
+};
+
+export function reviewTypeLabel(item: ReviewItem): string {
+  const table = item.entity_table ?? item.content_type ?? '';
+  return TYPE_LABEL[table] ?? item.source_label;
+}
+
+export function reviewAge(createdAt: string | null | undefined, nowMs = Date.now()): string {
+  const at = createdAt ? Date.parse(createdAt) : NaN;
+  if (!Number.isFinite(at)) return '';
+  const hours = Math.floor((nowMs - at) / 3_600_000);
+  if (hours < 1) return 'new';
+  if (hours < 24) return `${hours} h`;
+  const days = Math.floor(hours / 24);
+  if (days < 30) return `${days} d`;
+  if (days < 365) return `${Math.floor(days / 30)} mo`;
+  return `${Math.floor(days / 365)} y`;
+}
+
+/** An http(s) image for the row and record card, or null. */
+export function reviewImage(item: ReviewItem): string | null {
+  const url = item.meta?.image_url;
+  return typeof url === 'string' && /^https?:\/\//i.test(url) ? url : null;
 }

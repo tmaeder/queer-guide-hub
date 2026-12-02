@@ -96,16 +96,16 @@ function TechnicalData({ normalized, enriched }: { normalized: unknown; enriched
         Technical data
         <ChevronDown className={`h-3 w-3 transition-transform ${open ? 'rotate-180' : ''}`} />
       </CollapsibleTrigger>
-      <CollapsibleContent className="space-y-4 bg-muted/15 p-4">
+      <CollapsibleContent className="space-y-2 bg-muted/15 p-2">
         <div>
           <p className="mb-1 text-2xs font-medium text-muted-foreground">Normalized payload</p>
-          <div className="max-h-56 overflow-auto rounded-element border border-border bg-background p-4">
+          <div className="max-h-56 overflow-auto rounded-element border border-border bg-background p-2">
             <StructuredValueView value={normalized} className="text-2xs" />
           </div>
         </div>
         <div>
           <p className="mb-1 text-2xs font-medium text-muted-foreground">Enriched payload</p>
-          <div className="max-h-56 overflow-auto rounded-element border border-border bg-background p-4">
+          <div className="max-h-56 overflow-auto rounded-element border border-border bg-background p-2">
             <StructuredValueView value={enriched} className="text-2xs" />
           </div>
         </div>
@@ -196,13 +196,13 @@ export function StagingPreview({
       )}
       {/* Image gallery */}
       {!news && hero && (
-        <div className="px-4 pt-4 space-y-2">
+        <div className="px-4 pt-2 space-y-2">
           {}
           <img
             src={hero}
             alt={item.title}
             loading="lazy"
-            className="max-h-48 w-full rounded-element border object-cover"
+            className="aspect-[4/3] w-40 rounded-element bg-muted object-cover"
             onError={() => setBroken((prev) => new Set(prev).add(hero))}
           />
           {images.length > 1 && (
@@ -231,7 +231,7 @@ export function StagingPreview({
 
       {/* Scores + reason */}
       {!news && (
-        <div className="px-4 py-4 space-y-2">
+        <div className="px-4 py-2 space-y-2">
           <div className="flex items-center gap-1.5 flex-wrap">
             <ScoreChip label="Confidence" value={confidence} />
             <ScoreChip label="Quality" value={quality} />

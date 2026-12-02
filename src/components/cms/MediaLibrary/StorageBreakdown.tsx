@@ -24,8 +24,9 @@ export function StorageBreakdown() {
   const { data, isLoading } = useQuery({
     queryKey: ['storage-breakdown'],
     queryFn: async () => {
-      const { data: raw, error } = await untypedFrom('admin_media_unified')
-        .select('source_type, bucket_name, file_size, optimization_status, format');
+      const { data: raw, error } = await untypedFrom('admin_media_unified').select(
+        'source_type, bucket_name, file_size, optimization_status, format',
+      );
       if (error) throw error;
 
       const rows = raw as Array<{
@@ -61,7 +62,10 @@ export function StorageBreakdown() {
         const b = bucketMap.get(key)!;
         b.count++;
         b.total_bytes += row.file_size || 0;
-        if (row.optimization_status === 'optimized' || row.optimization_status === 'cdn_optimized') {
+        if (
+          row.optimization_status === 'optimized' ||
+          row.optimization_status === 'cdn_optimized'
+        ) {
           b.optimized_count++;
           totalOptimized++;
         }
@@ -101,25 +105,25 @@ export function StorageBreakdown() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <Card>
           <CardContent className="p-4 text-center">
-            <p className="text-2xl font-bold">{totalFiles.toLocaleString()}</p>
+            <p className="text-headline font-bold">{totalFiles.toLocaleString()}</p>
             <p className="text-xs text-muted-foreground">Total Files</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4 text-center">
-            <p className="text-2xl font-bold">{formatFileSize(totalBytes)}</p>
+            <p className="text-headline font-bold">{formatFileSize(totalBytes)}</p>
             <p className="text-xs text-muted-foreground">Total Size</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4 text-center">
-            <p className="text-2xl font-bold">{optimPct}%</p>
+            <p className="text-headline font-bold">{optimPct}%</p>
             <p className="text-xs text-muted-foreground">Optimized</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4 text-center">
-            <p className="text-2xl font-bold">{formats.length}</p>
+            <p className="text-headline font-bold">{formats.length}</p>
             <p className="text-xs text-muted-foreground">Formats</p>
           </CardContent>
         </Card>
@@ -133,12 +137,16 @@ export function StorageBreakdown() {
           </CardHeader>
           <CardContent>
             <div className="flex flex-col gap-2">
-              {buckets.map(b => {
+              {buckets.map((b) => {
                 const pct = totalFiles > 0 ? (b.count / totalFiles) * 100 : 0;
                 return (
                   <div key={`${b.source_type}:${b.bucket_name}`} className="flex flex-col gap-1">
                     <div className="flex items-center justify-between text-xs">
-                      <span>{b.source_type === 'image_asset' ? 'Image Assets' : b.bucket_name || 'CMS Media'}</span>
+                      <span>
+                        {b.source_type === 'image_asset'
+                          ? 'Image Assets'
+                          : b.bucket_name || 'CMS Media'}
+                      </span>
                       <span className="text-muted-foreground">
                         {b.count.toLocaleString()} · {formatFileSize(b.total_bytes)}
                       </span>
@@ -160,7 +168,7 @@ export function StorageBreakdown() {
           </CardHeader>
           <CardContent>
             <div className="flex flex-col gap-2">
-              {formats.slice(0, 10).map(f => {
+              {formats.slice(0, 10).map((f) => {
                 const pct = totalFiles > 0 ? (f.count / totalFiles) * 100 : 0;
                 return (
                   <div key={f.format} className="flex flex-col gap-1">

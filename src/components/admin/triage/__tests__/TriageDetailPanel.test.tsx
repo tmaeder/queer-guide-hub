@@ -109,7 +109,7 @@ describe('TriageDetailPanel', () => {
     expect(screen.getByText(/Confidence: 85%/)).toBeInTheDocument();
   });
 
-  it('renders meta entries under Context', () => {
+  it('renders meta entries under Technical details', () => {
     useEntityDataMock.mockReturnValue({ data: null, isLoading: false });
     useStagingDataMock.mockReturnValue({ data: null });
     render(
@@ -121,7 +121,7 @@ describe('TriageDetailPanel', () => {
         isActionLoading={false}
       />,
     );
-    expect(screen.getByText('Context')).toBeInTheDocument();
+    expect(screen.getByText('Technical details')).toBeInTheDocument();
     expect(screen.getByText('City')).toBeInTheDocument();
     expect(screen.getByText('Berlin')).toBeInTheDocument();
   });

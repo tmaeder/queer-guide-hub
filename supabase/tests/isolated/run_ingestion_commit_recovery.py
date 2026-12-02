@@ -90,9 +90,10 @@ with tempfile.TemporaryDirectory(prefix='qg-commit-recovery-') as tmp:
         for key in ids:sql(f"insert into api_private.ingestion_domain_queue(staging_id,domain,stage_cursor,lease_token,lease_expires_at)values('{key}','{domain}',{stage},'{token}',now()+interval '5 minutes')on conflict(staging_id)do update set lease_token=excluded.lease_token,lease_expires_at=excluded.lease_expires_at,stage_cursor=excluded.stage_cursor;")
         return token
     def stage(token,name):return value(f"select run_ingestion_domain_sql_stage('{token}','{name}');")
-    def finish(token,stage_index,deferred,summary):
+    def finish(token,stage_index,deferred,summary,error=None):
         encoded=json.dumps(summary).replace("'","''")
-        return value(f"select finish_ingestion_domain_queue('{token}',{stage_index},{str(deferred).lower()},null,{str(deferred).lower()},'{encoded}');")
+        failure='null' if error is None else "'"+error.replace("'","''")+"'"
+        return value(f"select finish_ingestion_domain_queue('{token}',{stage_index},{str(deferred).lower()},{failure},{str(deferred).lower()},'{encoded}');")
     def holder(table,key):
         p=subprocess.Popen(cmd+['-c',f"begin;select id from {table} where id='{key}' for update;select pg_sleep(3);rollback;"],stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,env={**os.environ,'PGAPPNAME':'commit-recovery-holder'})
         for _ in range(100):
@@ -105,12 +106,16 @@ with tempfile.TemporaryDirectory(prefix='qg-commit-recovery-') as tmp:
             stages=json.dumps([{'name':str(i)} for i in range(9 if domain=='marketplace' else 6)])
             sql(f"insert into admin_automations(slug)values('{domain}_ingestion_queue');insert into api_private.ingestion_domain_controls(domain,parent_slug,target_table,stages)values('{domain}','{domain}_ingestion_queue','{table}','{stages}');")
         sql("insert into admin_automations(slug,action)values('ingestion_queue_dispatch','{\"max_wake_requests\":2}');")
-        migration=MIGRATION.read_text()
+        ordering_migration=next((ROOT/'supabase/migrations').glob('*_automation_backlog_blockers.sql')).read_text()
+        ordering_patch=re.search(r'DO \$claim_order\$[\s\S]*?\$claim_order\$;',ordering_migration).group()
+        terminal_patch=next((ROOT/'supabase/migrations').glob('*_ingestion_terminal_rejection_error_attribution.sql')).read_text()
+        migration=MIGRATION.read_text()+ordering_patch+terminal_patch
         sql('begin;'+migration+'commit;')
         names="'commit_event_staging_batch','news_commit_staging_batch','run_ingestion_domain_sql_stage','finish_ingestion_domain_queue','claim_ingestion_domain_queue','dispatch_ingestion_domain_queue'"
         sql(f"revoke all on function news_commit_staging_batch(uuid,uuid,integer)from public;grant execute on function news_commit_staging_batch(uuid,uuid,integer)to service_role;create table acl_before as select oid,proowner,proacl,prosecdef,proconfig from pg_proc where proname in({names});")
         sql('begin;'+migration+'commit;')
         assert sql("select not exists(select 1 from acl_before b join pg_proc p using(oid)where row(b.proowner,b.proacl,b.prosecdef,b.proconfig)is distinct from row(p.proowner,p.proacl,p.prosecdef,p.proconfig));")=='t'
+        sql('begin;'+terminal_patch+terminal_patch+'commit;')
         a,at=event();b,bt=event();held,_=event(review='pending_review')
         assert len(value(scoped([a],'event')+"select coalesce(jsonb_agg(to_jsonb(c)),'[]')from commit_event_staging_batch(10)c;"))==1
         assert value(scoped([],'event')+"select coalesce(jsonb_agg(to_jsonb(c)),'[]')from commit_event_staging_batch(10)c;")==[]
@@ -154,6 +159,18 @@ with tempfile.TemporaryDirectory(prefix='qg-commit-recovery-') as tmp:
         a,_=event();token=lease([a],'marketplace',2);finish(token,2,True,{'relevance_fresh':{'evidence_deferred':1}})
         assert sql(f"select stage_cursor=2 and last_error is null and next_attempt_at>now()+interval '59 minutes'from api_private.ingestion_domain_queue where staging_id='{a}';")=='t'
         print('PASS: geographic refusal stays rejected, unexpected failures remain failures, evidence deferral stays one hour',flush=True)
+        rejected,peer,unexpected,unjudged=[event()[0] for _ in range(4)]
+        token=lease([rejected,peer,unexpected,unjudged],'marketplace',2)
+        sql(f"update ingestion_staging set target_table='marketplace_listings'where id in('{rejected}','{peer}','{unexpected}','{unjudged}');update ingestion_staging set disposition='rejected',error_message='relevance_negative',classification_result='{{\"lgbti_relevant\":false}}'where id='{rejected}';update ingestion_staging set disposition='rejected',error_message='classifier_database_failure',classification_result='{{\"lgbti_relevant\":false}}'where id='{unexpected}';update ingestion_staging set disposition='rejected',error_message='relevance_negative'where id='{unjudged}';update api_private.ingestion_domain_queue set generation=2 where lease_token='{token}';")
+        summary={'relevance_fresh':{'items_failed':1,'rejected':1}}
+        failure='relevance_fresh: stage reported failures'
+        assert finish(token,2,False,summary,failure)['finished']==4
+        assert sql(f"select processed_generation=2 and stage_cursor=0 and last_error is null and last_summary->'relevance_fresh'->>'items_failed'='1'from api_private.ingestion_domain_queue where staging_id='{rejected}';")=='t'
+        assert sql(f"select disposition='rejected'and error_message='relevance_negative'from ingestion_staging where id='{rejected}';")=='t'
+        assert sql(f"select count(*)from api_private.ingestion_domain_queue where staging_id in('{peer}','{unexpected}','{unjudged}')and last_error='{failure}';")=='3'
+        assert sql(f"select processed_generation=0 and stage_cursor=2 from api_private.ingestion_domain_queue where staging_id='{peer}';")=='t'
+        assert finish(token,2,False,summary,failure)['replayed']is True
+        print('PASS: acknowledged relevance rejection excludes peer error; failed peer, unexpected rejection, absent verdict and receipt replay preserved',flush=True)
         def fresh_claims():
             sql('truncate api_private.ingestion_domain_queue;update api_private.ingestion_domain_controls set claimed_in_hour=0,last_claimed_at=null;')
             for n,(domain,table) in enumerate([('marketplace','marketplace_listings'),('event','events'),('news','news_articles'),('venue','venues')]):
@@ -170,5 +187,23 @@ with tempfile.TemporaryDirectory(prefix='qg-commit-recovery-') as tmp:
         sql("update api_private.ingestion_domain_queue set lease_token=null,lease_expires_at=null;update api_private.ingestion_domain_dispatch_state set last_dispatched_at=null;")
         r=value('select dispatch_ingestion_domain_queue();');assert r['requests_dispatched']==3,r
         print('PASS: default two workers, opt-in third worker, one per domain, unclassified two-record clamp, three bounded wakes',flush=True)
+        sql('truncate api_private.ingestion_domain_queue;update api_private.ingestion_domain_controls set claimed_in_hour=0,last_claimed_at=null;')
+        oldest,older,newer=uid(),uid(),uid()
+        for key,created,queued,classification in [(oldest,0,3,'null'),(older,90,2,"'{}'::jsonb"),(newer,120,1,"'{}'::jsonb")]:
+            sql(f"insert into ingestion_staging(id,target_table,disposition,created_at,classification_result)values('{key}','marketplace_listings','pending',now()-interval '{created} days',{classification});insert into api_private.ingestion_domain_queue(staging_id,domain,enqueued_at)values('{key}','marketplace',now()-interval '{queued} hours');")
+        mixed=value("select to_jsonb(c)from claim_ingestion_domain_queue()c;")
+        assert mixed['staging_ids']==[oldest,older],mixed
+        sql(f"update ingestion_staging set classification_result='{{}}'where id='{oldest}';update api_private.ingestion_domain_queue set lease_token=null,lease_expires_at=null;")
+        classified=value("select to_jsonb(c)from claim_ingestion_domain_queue()c;")
+        assert classified['staging_ids']==[oldest,older,newer],classified
+        print('PASS: mixed-cohort FIFO prevents oldest-item starvation while preserving model cap two and classified batch three',flush=True)
+        fourth=uid()
+        sql(f"insert into ingestion_staging(id,target_table,disposition)values('{fourth}','marketplace_listings','pending');insert into api_private.ingestion_domain_queue(staging_id,domain)values('{fourth}','marketplace');update api_private.ingestion_domain_controls set batch_size=4 where domain='marketplace';update api_private.ingestion_domain_queue set lease_token=null,lease_expires_at=null;")
+        mixed_four=value("select to_jsonb(c)from claim_ingestion_domain_queue()c;")
+        assert mixed_four['staging_ids']==[oldest,older],mixed_four
+        sql(f"update ingestion_staging set classification_result='{{}}'where id='{fourth}';update api_private.ingestion_domain_queue set lease_token=null,lease_expires_at=null;")
+        classified_four=value("select to_jsonb(c)from claim_ingestion_domain_queue()c;")
+        assert classified_four['staging_ids']==[oldest,older,newer,fourth],classified_four
+        print('PASS: classified batch four preserves FIFO; a fourth unclassified row still clamps the entire model cohort to two',flush=True)
     finally:
         subprocess.run([str(PG/'pg_ctl'),'-D',tmp+'/data','-m','immediate','-w','stop'],check=True,stdout=subprocess.DEVNULL)

@@ -813,7 +813,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   let hubLinked = false;
   if (reportPage?.indexable) {
     rewriter.on('#root', new RootBodyInjector(reportPage.body));
-  } else if (isBot || (indexable && !!publicPage)) {
+  } else if (indexable) {
     const bodyHtml =
       detail?.body ?? buildBodyHtml(basePath, { title: meta.title, description: meta.description });
     // Data-driven content links for the hub pages. Inside the isBot branch on

@@ -1,3 +1,4 @@
+import { HUB_META } from '@/lib/seoMeta';
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { dedupeCitiesByNormalized } from '@/utils/dateRange';
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
@@ -71,8 +72,7 @@ const Events = () => {
   const { toast } = useToast();
 
   useMeta({
-    title: 'Events',
-    description: 'LGBTQ+ community events — parties, meetups, pride marches, workshops, and more.',
+    ...HUB_META['/events'],
     canonicalPath: '/events',
     jsonLd: {
       '@context': 'https://schema.org',

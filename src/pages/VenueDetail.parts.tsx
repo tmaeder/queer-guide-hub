@@ -16,6 +16,8 @@ import { BrandMark } from '@/components/marketplace/BrandMark';
 import { NestedEntityCard } from '@/components/transit/NestedEntityCard';
 import type { ReactNode } from 'react';
 import { Image } from '@/components/ui/Image';
+import { ImageCredit } from '@/components/ui/ImageCredit';
+import { useVenueCoverCredit } from '@/hooks/useVenueCoverCredit';
 import { isValidImageUrl } from '@/lib/images/resolveEntityImage';
 import { venueClosureLabel } from '@/lib/venueClosureLabel';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
@@ -681,6 +683,9 @@ export function VenueBodyLead({
 }) {
   const { t, i18n } = useTranslation();
   const photo = venue.images?.find(isValidImageUrl);
+  const { data: cover } = useVenueCoverCredit(photo ? venue.id : null);
+  // Credit only the photo it belongs to.
+  const credit = cover && cover.url === photo ? cover : null;
   if (!photo && !venue.logo_url && !hasLocation && !hasHours && !nextEvent && !children)
     return null;
 
@@ -751,6 +756,15 @@ export function VenueBodyLead({
             }
             sizes="(min-width: 1024px) 32vw, (min-width: 768px) 45vw, 92vw"
           />
+          {credit && (
+            <figcaption className="px-1 pt-1">
+              <ImageCredit
+                attribution={credit.attribution}
+                license={credit.license}
+                source={credit.source}
+              />
+            </figcaption>
+          )}
         </figure>
       )}
     </div>

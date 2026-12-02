@@ -1,5 +1,5 @@
 {
-  "total": 407,
+  "total": 405,
   "files": {
     "src/components/admin/CloudflareDashboard.tsx": {
       "react-hooks/set-state-in-effect": 1
@@ -812,9 +812,6 @@
       "react-hooks/refs": 1,
       "react-hooks/set-state-in-effect": 2
     },
-    "src/pages/PersonalityDetail.tsx": {
-      "react-hooks/set-state-in-effect": 1
-    },
     "src/pages/ProfessionDetail.tsx": {
       "react-hooks/set-state-in-effect": 1
     },
@@ -841,8 +838,7 @@
       "jsx-a11y/no-noninteractive-element-interactions": 1
     },
     "src/pages/admin/AdminReviewQueue.tsx": {
-      "queerguide/admin-ui-primitives": 1,
-      "react-hooks/set-state-in-effect": 1
+      "queerguide/admin-ui-primitives": 1
     },
     "src/pages/admin/AdminUsers.tsx": {
       "react-hooks/purity": 1

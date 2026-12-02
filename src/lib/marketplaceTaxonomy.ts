@@ -1,4 +1,4 @@
-import { observeReferenceTaxonomies } from '@/lib/referenceTaxonomyStore';
+import { observeReferenceTaxonomies } from './referenceTaxonomyStore';
 // Marketplace browse taxonomy — client mirror of the SQL umbrellas.
 // Department umbrellas mirror public.marketplace_department() (migration
 // 20260609000000); fine buckets mirror public.marketplace_subcategory_group()

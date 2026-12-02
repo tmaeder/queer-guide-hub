@@ -1,6 +1,7 @@
 import { imageSize, isAcceptableLogoType, pickSiteIcons, sameSiteOrCdn } from './site-icon.ts'
 import { platformWebsiteClass, type PlatformRule } from './platform-domain.ts'
 import { pngInk, needsInkPlate } from './png-luminance.ts'
+import { decodeHtmlEntities } from './news-quality/html-entities.ts'
 
 export const LOGO_QUALITY_VERSION = 2
 export interface LogoBytes { bytes: Uint8Array; contentType: string }
@@ -249,6 +250,40 @@ export function officialLogoCandidates(html: string, name: string, pageUrl: stri
   const headerPicks = header ? pickSiteIcons(header, pageUrl, website) : []
   const compactName = normalized(name).replace(/ /g, '')
   const brandedHost = compactName.length >= 5 && new URL(website).hostname.replace(/[^a-z0-9]/gi, '').includes(compactName)
+  // An explicitly named header logo need not use a CSS class named "logo".
+  // Keep portraits, sponsors and body artwork out of this additional path.
+  if (header && logoIdentityMatches(name, decodeHtmlEntities(title))) {
+    const attribute = (tag: string, key: string) => decodeHtmlEntities(
+      tag.match(new RegExp(`\\s${key}\\s*=\\s*["']([^"']*)["']`, 'i'))?.[1] ?? '')
+    let brandLink = false, scanned = 0, found = 0
+    for (const match of header.slice(0, 160_000).matchAll(/<a\b[^>]*>|<\/a\s*>|<img\b[^>]*>/gi)) {
+      if (++scanned > 120 || found >= 3) break
+      const tag = match[0]
+      if (/^<\/a/i.test(tag)) { brandLink = false; continue }
+      if (/^<a\b/i.test(tag)) {
+        const identity = attribute(tag, 'class') + ' ' + attribute(tag, 'id')
+        brandLink = false
+        if (/(?:^|[\s_-])(?:logo|branding)(?:[\s_-]|$)/i.test(identity) && !/partner|sponsor|press|carousel/i.test(tag)) {
+          try {
+            const link = new URL(attribute(tag, 'href'), pageUrl)
+            brandLink = link.origin === new URL(pageUrl).origin && /^\/(?:index\.(?:html?|php))?$/.test(link.pathname)
+          } catch { /* An invalid brand link cannot qualify an image. */ }
+        }
+        continue
+      }
+      const alt = attribute(tag, 'alt')
+      if (!logoIdentityMatches(name, alt) || /partner|sponsor|press|award|badge|payment|carousel/i.test(tag)) continue
+      const src = attribute(tag, 'data-src') || attribute(tag, 'src')
+      if (!/\b(?:logo|wordmark)\b/i.test(alt) && !/(?:^|[/_.-])(?:logo|wordmark)(?:[/_.@-]|$)/i.test(src) &&
+          !brandLink) continue
+      for (const pick of pickSiteIcons(tag.replace(/^<img\b/i, '<img class="logo"'), pageUrl, website)) {
+        if (pick.kind === 'header-img' && pick.score >= 300) {
+          direct.push({ url: pick.url, source: 'official_header_declaration', automatic: true })
+          found++
+        }
+      }
+    }
+  }
   for (const pick of picks) {
     // A directory's page title names the listed venue/event, but its masthead
     // still belongs to the directory. Require the mark's own identity or an

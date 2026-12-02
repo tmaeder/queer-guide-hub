@@ -14,6 +14,8 @@ import {
 } from './_lib/sitemap';
 import {
   IDENTITY_SLUGS,
+  identityLandingVenues,
+  MIN_LANDING_VENUES,
   MIN_LANDING_EVENTS,
   prideYears,
   PRIDE_REGION_SLUGS,
@@ -26,7 +28,13 @@ export const onRequest: PagesFunction<Env> = withEdgeCache(async ({ env }) => {
   const lastmod = today();
   const entries: SitemapEntry[] = [];
 
-  for (const slug of IDENTITY_SLUGS) {
+  const identityCounts = await Promise.all(
+    IDENTITY_SLUGS.map(
+      async (slug) => (await identityLandingVenues(env, slug, MIN_LANDING_VENUES)).length,
+    ),
+  );
+  for (const [index, slug] of IDENTITY_SLUGS.entries()) {
+    if (identityCounts[index] < MIN_LANDING_VENUES) continue;
     entries.push({
       loc: `${ORIGIN}/spaces/${encodeURIComponent(slug)}`,
       lastmod,
@@ -129,4 +137,4 @@ export const onRequest: PagesFunction<Env> = withEdgeCache(async ({ env }) => {
   // pride events, so zero rows means a failed fetch. Cache that briefly: an
   // hour-long cache once served a 5-entry sitemap with every /pride/ URL gone.
   return xmlResponse(urlsetXml(entries), prideRows.length === 0 ? 60 : 3600);
-});
+}, 'identity-eligibility-v1');

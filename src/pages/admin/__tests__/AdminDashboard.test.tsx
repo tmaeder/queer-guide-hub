@@ -18,6 +18,7 @@ const state = vi.hoisted(() => ({
     research_total: 7,
     blocked_total: 2,
     case_total: 14,
+    human_total: 6,
     findings_total: 7,
     overdue_total: 4,
     safety_total: 3,
@@ -32,14 +33,19 @@ vi.mock('@/hooks/useAdminReview', () => ({
   // Mirrors the real constant. The page reads it for its default scope AND the sidebar summary
   // passes it, so the two share one request; a mock that drifted from the real value would let
   // the "defaults to decisions" assertion below pass against the wrong scope.
-  DEFAULT_REVIEW_SCOPE: 'ready',
+  DEFAULT_REVIEW_SCOPE: 'human',
   useAdminReview: (filters: unknown) => {
     state.filters(filters);
     return { ...state, refetch: vi.fn() };
   },
   useReviewDecision: () => ({ reset: vi.fn(), mutate: vi.fn(), isPending: false }),
   useSelectedReviewItem: () => ({ data: null, isLoading: false }),
-  useReviewBulk: () => ({ isPending: false, mutate: vi.fn() }),
+  useReviewCohortBulk: () => ({ isPending: false, mutate: vi.fn() }),
+  useReviewMachineActivity: () => ({
+    data: { decided24h: 3025, recent: [], researchEnabled: true },
+    isError: false,
+  }),
+  useReviewRegionRecords: () => ({ data: [], isError: false, isLoading: false }),
 }));
 vi.mock('@/hooks/useReviewCleanupStatus', () => ({
   useReviewCleanupStatus: () => ({
@@ -68,7 +74,7 @@ vi.mock('@/hooks/use-mobile', () => ({ useIsMobile: () => false }));
 vi.mock('@/components/admin/triage/TriageItemRow', () => ({ TriageItemRow: () => null }));
 import AdminDashboard from '../AdminDashboard';
 describe('admin landing review workspace', () => {
-  it('shows one review workspace with the exact API total, without cockpit sections', () => {
+  it('opens on the cases that need a person, with machine activity one click away', () => {
     render(
       <MemoryRouter>
         <AdminDashboard />
@@ -76,25 +82,31 @@ describe('admin landing review workspace', () => {
     );
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.getByRole('heading', { name: 'Review queue', level: 1 })).toBeInTheDocument();
-    // Distinct fixture figures on purpose: all_total 25 = decisions 18 + findings 7, so each
-    // assertion names one population and cannot be satisfied by the other.
+    expect(state.filters).toHaveBeenLastCalledWith(expect.objectContaining({ scope: 'human' }));
+    expect(screen.getByRole('button', { name: 'Needs you (6)' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Machines handled 3,025 in 24h' }),
+    ).toBeInTheDocument();
+    // Raw scopes, research segments and grouping are off the main bar.
+    expect(screen.queryByRole('combobox', { name: 'Source task scope' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('combobox', { name: 'Group review queue' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Ready/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Search review queue' })).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Review type' })).toBeInTheDocument();
+  });
+  it('keeps raw source rows reachable from the Automation tab', () => {
+    render(
+      <MemoryRouter initialEntries={['/admin?view=automation']}>
+        <AdminDashboard />
+      </MemoryRouter>,
+    );
     expect(
       screen.getByRole('option', { name: 'All source rows & findings (25)' }),
     ).toBeInTheDocument();
-    expect(screen.getAllByText('5')).toHaveLength(2);
-    expect(screen.getByText(/14 cases from 18 source tasks/)).toBeInTheDocument();
-    expect(screen.queryByText('Needs you')).not.toBeInTheDocument();
     expect(screen.getByText('Automatic cleanup runs every 5 minutes.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Knowledge drafts (0 pending)' })).toHaveAttribute(
       'href',
       '/admin?queue=knowledge-editorial',
-    );
-  });
-  it('passes item-level overdue scope rather than choosing queues with overdue rows', () => {
-    render(
-      <MemoryRouter>
-        <AdminDashboard />
-      </MemoryRouter>,
     );
     fireEvent.change(screen.getByRole('combobox', { name: 'Source task scope' }), {
       target: { value: 'overdue' },

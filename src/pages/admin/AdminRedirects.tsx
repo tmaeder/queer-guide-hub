@@ -4,7 +4,9 @@ import { exportToExcel, type ExportColumnDef } from '@/utils/excelExport';
 import { RedirectBulkActions } from '@/components/admin/redirects/RedirectBulkActions';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { Plus, RefreshCw } from '@/components/icons';
+import { Plus, RefreshCw, SlidersHorizontal } from '@/components/icons';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { AdminToolsPopover } from '@/components/admin/primitives/AdminToolsPopover';
 import { AdminArchetypeHeader } from '@/components/admin/frames/AdminArchetypeHeader';
 import { useAdminShell } from '@/components/admin/shell/AdminShell';
 import { RedirectToolbarActions } from '@/components/admin/redirects/RedirectToolbarActions';
@@ -65,6 +67,11 @@ export default function AdminRedirects() {
   const { openEditor } = useAdminShell();
   const [searchParams, setSearchParams] = useSearchParams();
   const [search, setSearch] = useState('');
+  // Phones: secondary actions go into the tools popover and the seven
+  // filters fold behind one button — ~17 controls stood above the list.
+  const isMobile = useIsMobile();
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const foldFilters = isMobile && !filtersOpen;
   const [origin, setOrigin] = useState('');
   const [state, setState] = useState('');
   const [sort, setSort] = useState('updated');
@@ -169,6 +176,31 @@ export default function AdminRedirects() {
     });
   const partial = !!inventory.data?.errors.length;
 
+  const secondaryActions = (
+    <>
+      <RedirectToolbarActions />
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => {
+          setAnalyticsLink(undefined);
+          setAnalyticsOpen(true);
+        }}
+      >
+        Analytics
+      </Button>
+      <Button variant="outline" size="sm" onClick={() => setConversionOpen(true)}>
+        Conversion setup
+      </Button>
+      <Button variant="outline" size="sm" onClick={() => setWorkspaceOpen(true)}>
+        Folders, tags &amp; templates
+      </Button>
+      <Button variant="outline" size="sm" onClick={() => setLinkSeed({ row: null })}>
+        Create tracked link
+      </Button>
+    </>
+  );
+
   return (
     <div className="min-w-0">
       <AdminArchetypeHeader
@@ -191,26 +223,11 @@ export default function AdminRedirects() {
               <RefreshCw size={14} aria-hidden className="mr-1" />
               Refresh
             </Button>
-            <RedirectToolbarActions />
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                setAnalyticsLink(undefined);
-                setAnalyticsOpen(true);
-              }}
-            >
-              Analytics
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => setConversionOpen(true)}>
-              Conversion setup
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => setWorkspaceOpen(true)}>
-              Folders, tags &amp; templates
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => setLinkSeed({ row: null })}>
-              Create tracked link
-            </Button>
+            {isMobile ? (
+              <AdminToolsPopover label="Redirect tools">{secondaryActions}</AdminToolsPopover>
+            ) : (
+              secondaryActions
+            )}
             <Button size="sm" onClick={() => openEditor('redirects', null)}>
               <Plus size={14} aria-hidden className="mr-1" />
               New Redirect
@@ -233,9 +250,9 @@ export default function AdminRedirects() {
         aria-label="Search redirects"
       >
         <Input
-          className="min-w-0 flex-1 basis-64"
+          className="min-w-0 flex-1 basis-40 sm:basis-64"
           aria-label="Search redirects"
-          placeholder="Search source, destination, or origin"
+          placeholder={isMobile ? 'Search redirects' : 'Search source, destination, or origin'}
           value={search}
           onChange={(event) => {
             clearSelection();
@@ -243,8 +260,20 @@ export default function AdminRedirects() {
             setPage(0);
           }}
         />
+        {isMobile && (
+          <Button
+            type="button"
+            variant={filtersOpen ? 'default' : 'outline'}
+            className="shrink-0 gap-1.5"
+            aria-expanded={filtersOpen}
+            onClick={() => setFiltersOpen((open) => !open)}
+          >
+            <SlidersHorizontal size={16} aria-hidden="true" />
+            Filters
+          </Button>
+        )}
         <select
-          className={SELECT_CLASS}
+          className={`${SELECT_CLASS} ${foldFilters ? 'hidden' : ''}`}
           aria-label="Redirect origin"
           value={origin}
           onChange={(event) => {
@@ -261,7 +290,7 @@ export default function AdminRedirects() {
           ))}
         </select>
         <select
-          className={SELECT_CLASS}
+          className={`${SELECT_CLASS} ${foldFilters ? 'hidden' : ''}`}
           aria-label="Redirect state"
           value={state}
           onChange={(event) => {
@@ -284,7 +313,7 @@ export default function AdminRedirects() {
           ))}
         </select>
         <select
-          className={SELECT_CLASS}
+          className={`${SELECT_CLASS} ${foldFilters ? 'hidden' : ''}`}
           aria-label="Sort redirects"
           value={sort}
           onChange={(event) => {
@@ -295,23 +324,25 @@ export default function AdminRedirects() {
           <option value="updated">Newest first</option>
           <option value="source">Source A–Z</option>
         </select>
-        {(['Excel', 'CSV'] as const).map((format) => (
-          <ExportExcelButton
-            key={format}
-            format={format}
-            onExport={async () => {
-              const result = await inventory.refetch();
-              if (result.error || !result.data || result.data.errors.length) {
-                throw new Error('Could not load every redirect source. Retry before exporting.');
-              }
-              if (format === 'CSV') exportRows(result.data.rows);
-              else
-                await exportToExcel(result.data.rows, exportColumns, 'queerguide-redirects.xlsx');
-            }}
-          />
-        ))}
+        {/* Spreadsheet export is a desktop task. */}
+        {!isMobile &&
+          (['Excel', 'CSV'] as const).map((format) => (
+            <ExportExcelButton
+              key={format}
+              format={format}
+              onExport={async () => {
+                const result = await inventory.refetch();
+                if (result.error || !result.data || result.data.errors.length) {
+                  throw new Error('Could not load every redirect source. Retry before exporting.');
+                }
+                if (format === 'CSV') exportRows(result.data.rows);
+                else
+                  await exportToExcel(result.data.rows, exportColumns, 'queerguide-redirects.xlsx');
+              }}
+            />
+          ))}
         <select
-          className={SELECT_CLASS}
+          className={`${SELECT_CLASS} ${foldFilters ? 'hidden' : ''}`}
           aria-label="Filter by domain"
           value={domainFilter}
           onChange={(event) => setOrganizationFilter('domain', event.target.value)}
@@ -327,7 +358,7 @@ export default function AdminRedirects() {
           ))}
         </select>
         <select
-          className={SELECT_CLASS}
+          className={`${SELECT_CLASS} ${foldFilters ? 'hidden' : ''}`}
           aria-label="Filter by folder"
           value={folderFilter}
           disabled={!workspace.data}
@@ -342,7 +373,7 @@ export default function AdminRedirects() {
           ))}
         </select>
         <select
-          className={SELECT_CLASS}
+          className={`${SELECT_CLASS} ${foldFilters ? 'hidden' : ''}`}
           aria-label="Filter by tag"
           value={tagFilter}
           disabled={!workspace.data}
@@ -356,7 +387,7 @@ export default function AdminRedirects() {
           ))}
         </select>
         <select
-          className={SELECT_CLASS}
+          className={`${SELECT_CLASS} ${foldFilters ? 'hidden' : ''}`}
           aria-label="Archive status"
           value={archiveFilter}
           disabled={!workspace.data}
@@ -424,7 +455,7 @@ export default function AdminRedirects() {
         </p>
       ) : (
         <>
-          <Table variant="admin" aria-label="Redirects">
+          <Table variant="admin" stackOnMobile aria-label="Redirects">
             <TableHeader>
               <TableRow>
                 <TableHead>
@@ -454,7 +485,7 @@ export default function AdminRedirects() {
             <TableBody>
               {visible.map((row) => (
                 <TableRow key={row.id}>
-                  <TableCell>
+                  <TableCell data-slot="select">
                     <input
                       type="checkbox"
                       aria-label={'Select ' + row.source}
@@ -467,7 +498,10 @@ export default function AdminRedirects() {
                       onChange={(event) => toggle([row.id], event.target.checked)}
                     />
                   </TableCell>
-                  <TableCell className="min-w-48 max-w-80 break-words font-mono text-xs">
+                  <TableCell
+                    data-primary=""
+                    className="min-w-48 max-w-80 break-words font-mono text-xs"
+                  >
                     {row.source}
                   </TableCell>
                   <TableCell className="min-w-48 max-w-80 break-words font-mono text-xs">

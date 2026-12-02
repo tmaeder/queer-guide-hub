@@ -20,7 +20,19 @@ describe('crawler hub route contracts', () => {
     expect(HUB_PATHS).toContain('/tags/rights-by-country');
     expect(HUB_PATHS.length).toBeGreaterThan(5);
     for (const path of HUB_PATHS) {
-      expect(pages.has(path), `${path} has no public page`).toBe(true);
+      expect(
+        [...pages].some(
+          (route) =>
+            route === path ||
+            (route.split('/').length === path.split('/').length &&
+              route
+                .split('/')
+                .every(
+                  (segment, index) => segment.startsWith(':') || segment === path.split('/')[index],
+                )),
+        ),
+        `${path} has no public page`,
+      ).toBe(true);
       expect(STATIC_ROUTE_META[path], `${path} has no metadata`).toBeDefined();
       expect(STATIC_ROUTE_BODY[path], `${path} has no crawler body`).toBeDefined();
       expect(isIndexable(path), `${path} is not indexable`).toBe(true);

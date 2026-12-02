@@ -41,6 +41,10 @@ describe('Index startup', () => {
     expect(screen.getByRole('link', { name: /open the map/i })).toHaveAttribute('href', '/map');
     expect(screen.getByRole('link', { name: 'Browse places' })).toHaveAttribute('href', '/venues');
     expect(screen.getByRole('link', { name: 'Find events' })).toHaveAttribute('href', '/events');
+
+    for (const href of ['/travel', '/news', '/personalities', '/marketplace']) {
+      expect(document.querySelector(`nav[aria-label="Browse"] a[href="${href}"]`)).toBeVisible();
+    }
     expect(screen.queryByTestId('home-content')).not.toBeInTheDocument();
 
     await act(async () => {

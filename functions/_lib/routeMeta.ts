@@ -1,3 +1,5 @@
+import { HUB_META, MARKETPLACE_DEPARTMENT_META } from '../../src/lib/seoMeta';
+
 /**
  * Per-route SEO metadata. Source of truth consumed by the Pages middleware.
  * Titles ≤ 60 chars, descriptions ≤ 155 chars (Google snippet limits).
@@ -18,16 +20,27 @@ const DEFAULT_DESCRIPTION =
   'The global guide to LGBTQ+ venues, events, travel and community. Find safe spaces near you and around the world.';
 
 export const DEFAULT_META: RouteMeta = {
-  title: 'Queer Guide — LGBTQ+ Safe Spaces, Events & Community',
+  title: 'Queer Guide — LGBTQ+ Travel Guide, Venues & Events',
   description: DEFAULT_DESCRIPTION,
   ogImage: DEFAULT_OG_IMAGE,
 };
 
 export const STATIC_ROUTE_META: Record<string, RouteMeta> = {
+  ...MARKETPLACE_DEPARTMENT_META,
   '/pricing': {
     title: 'Queer Guide pricing and free public access',
     description:
       'Free public guide, REST API and MCP access, optional donations and external vendor pricing.',
+  },
+  '/mcp': {
+    title: 'Queer Guide MCP server — Model Context Protocol',
+    description:
+      'Connect agents to the official Queer Guide MCP server for public LGBTQ+ search, entity details and travel knowledge.',
+  },
+  '/cli': {
+    title: 'Queer Guide CLI — official command-line tool',
+    description:
+      'Download the official Queer Guide CLI for public guide pages and live LGBTQ+ search. Node.js 22+, no dependencies or API key.',
   },
   '/docs': {
     title: 'Queer Guide public API and agent documentation',
@@ -39,33 +52,17 @@ export const STATIC_ROUTE_META: Record<string, RouteMeta> = {
     description: 'The Queer Guide API, open data, methods, standards and tools in one place.',
   },
   '/': {
-    title: 'Queer Guide — LGBTQ+ Safe Spaces, Events & Community',
+    title: 'Queer Guide — LGBTQ+ Travel Guide, Venues & Events',
     description: DEFAULT_DESCRIPTION,
   },
-  '/venues': {
-    title: 'LGBTQ+ Venues — Bars, Cafés, Safe Spaces | Queer Guide',
-    description:
-      'Discover queer-friendly bars, cafés, and safe spaces curated by the LGBTQ+ community worldwide.',
-  },
-  '/events': {
-    title: 'LGBTQ+ Events Near You | Queer Guide',
-    description:
-      'Find Pride events, queer parties, drag shows, panels and meet-ups happening near you and globally.',
-  },
+  '/venues': HUB_META['/venues'],
+  '/events': HUB_META['/events'],
   // "Queer-Owned Marketplace" until 2026-08: only 24 of 2,583 brands carry
   // ownership_tags (0.93%), so a page-level ownership claim was indexed against
   // a catalogue that is 99% unverified. Ownership is a labelled property of the
   // brands we have actually checked, never an adjective for the whole shelf.
-  '/marketplace': {
-    title: 'LGBTQ+ Marketplace — Books, Fashion, Gifts | Queer Guide',
-    description:
-      'Shop books, fashion, art and gifts for the LGBTQ+ community. Queer-owned brands are labelled where we have verified ownership.',
-  },
-  '/hotels': {
-    title: 'LGBTQ+ Friendly Hotels & Stays | Queer Guide',
-    description:
-      'Welcoming, queer-friendly hotels and accommodations for safer travel — vetted by the community.',
-  },
+  '/marketplace': HUB_META['/marketplace'],
+  '/hotels': HUB_META['/hotels'],
   // No '/places' entry: the route is a LocalizedRedirect to /travel. Exactly
   // the '/shop' case documented below, except the redirect is CLIENT-SIDE, so
   // the edge answers 200 and nothing flagged it — routeMetaContract's
@@ -100,11 +97,7 @@ export const STATIC_ROUTE_META: Record<string, RouteMeta> = {
     description:
       'Milestones of LGBTQ+ history: uprisings, decriminalizations, marriage equality and setbacks — dated, sourced, worldwide.',
   },
-  '/personalities': {
-    title: 'Queer Personalities — People Who Shaped Us | Queer Guide',
-    description:
-      'Notable LGBTQ+ figures past and present — activists, artists, writers, scientists, and athletes.',
-  },
+  '/personalities': HUB_META['/personalities'],
   // The tag glossary lives at /tags; /resources is a legacy redirect to it, so
   // the canonical page — and the route the SEO check samples — is /tags. Copy
   // mirrors the client-side `useMeta` call in src/pages/TagsIndex.tsx.
@@ -175,11 +168,7 @@ export const STATIC_ROUTE_META: Record<string, RouteMeta> = {
     description:
       'Leather and fetish title contests: International Mr. Leather since 1979 and Mister International Rubber, with every titleholder by year.',
   },
-  '/news': {
-    title: 'LGBTQ+ News — Curated Daily | Queer Guide',
-    description:
-      'A daily, ad-free feed of LGBTQ+ news from trusted outlets, deduplicated and tagged by topic.',
-  },
+  '/news': HUB_META['/news'],
   // Same two-surface split as /tags/interactions below: reserving `all` in
   // RESERVED_DETAIL_SLUGS (functions/_lib/detail.ts) stopped the hard 404, but
   // the meta table is separate and the generic `/(news)/([^/]+)` matcher kept
@@ -594,6 +583,8 @@ export function isIndexable(pathname: string): boolean {
   // The public Meet pages have useful anonymous content. Every /hub module,
   // Feed included, is a signed-in workspace and stays noindex.
   const clean = trimTrailingSlashes(pathname) || '/';
+  if (clean.startsWith('/marketplace/category/') && !MARKETPLACE_DEPARTMENT_META[clean])
+    return false;
   if (new Set(['/meet/members', '/meet/groups', '/meet']).has(clean)) {
     return true;
   }

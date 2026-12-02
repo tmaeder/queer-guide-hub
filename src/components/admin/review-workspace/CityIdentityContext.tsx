@@ -152,7 +152,7 @@ export function CityIdentityContext({
       not_applicable: 'Not applicable',
     }[String(geography.status)] ?? 'Not recorded';
   return (
-    <section aria-label="Current city identity" className="space-y-6 border-y border-border py-6">
+    <section aria-label="Current city identity" className="space-y-4 border-y border-border py-4">
       <div>
         <h3 className="text-sm font-semibold">Stored place</h3>
         <p className="mt-2 break-words text-lg font-semibold">{String(city.name)}</p>
@@ -223,7 +223,7 @@ export function CityIdentityContext({
       </div>
       {(coordinateConflict || text(retracted.reason)) && (
         <div
-          className="space-y-2 bg-muted/40 p-4"
+          className="space-y-2 bg-muted/40 p-2"
           role="note"
           aria-label="Conflicting identity evidence"
         >
@@ -259,7 +259,7 @@ export function CityIdentityContext({
         <h4 className="text-sm font-semibold">Current verification</h4>
         {verifiedPlaceholder && (
           <div
-            className="mt-2 space-y-1 bg-muted/40 p-4"
+            className="mt-2 space-y-1 bg-muted/40 p-2"
             role="note"
             aria-label="Lifecycle decision"
           >
@@ -363,9 +363,9 @@ export function CityIdentityContext({
           place is unused.
         </p>
         {!!relationships.length && (
-          <dl className="mt-4 divide-y divide-border border-y border-border">
+          <dl className="mt-2 divide-y divide-border border-y border-border">
             {relationships.map(({ key, label, count }) => (
-              <div key={key} className="flex items-start justify-between gap-4 py-2 text-sm">
+              <div key={key} className="flex items-start justify-between gap-2 py-2 text-sm">
                 <dt>{label}</dt>
                 <dd className="shrink-0 tabular-nums font-medium">{count.toLocaleString()}</dd>
               </div>
@@ -373,7 +373,7 @@ export function CityIdentityContext({
           </dl>
         )}
         {!relationships.length && (
-          <p className="mt-4 text-sm">
+          <p className="mt-2 text-sm">
             {countsKnown
               ? 'No relationships are currently recorded.'
               : 'Relationship counts are unavailable.'}

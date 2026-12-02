@@ -1,3 +1,11 @@
+import { boundArticleBody, cleanContent, cleanExcerpt } from '../../src/utils/htmlDecode';
+import {
+  marketplaceBrandDescription,
+  marketplaceDepartmentLink,
+  listingIndexable,
+  INDEXABLE_LISTING_RATINGS,
+} from '../../src/lib/seoMeta';
+export { listingIndexable } from '../../src/lib/seoMeta';
 /**
  * Detail-route SSR for crawlers. Pattern-matches the pathname to a content
  * type, fetches the matching row from Supabase, and produces:
@@ -1056,7 +1064,7 @@ async function newsDetail(env: Env, slug: string, pathname: string): Promise<Det
   const rows = await fetchRows(
     env,
     'news_articles',
-    'title,slug,excerpt,author,image_url,published_at,url,publisher_name,updated_at,seo_indexable,media_type,audio_url,duration_seconds,source_id',
+    'title,slug,excerpt,content,content_language,author,image_url,published_at,url,publisher_name,updated_at,seo_indexable,media_type,audio_url,duration_seconds,source_id',
     // archived_at — fetchRows reads with the service role, so the RLS policy
     // that hides archived articles from every other reader does not apply here
     // and the filter has to be repeated.
@@ -1070,7 +1078,12 @@ async function newsDetail(env: Env, slug: string, pathname: string): Promise<Det
   // P2.4 — excerpt occasionally contains inline HTML (anchors, em). The
   // meta description tag must be plain text or social previews render
   // raw tags. Strip + collapse whitespace before truncating.
-  const excerpt = collapseWs(stripHtml(stringField(row, 'excerpt') ?? ''));
+  const excerpt = cleanExcerpt(stringField(row, 'excerpt') ?? '');
+  const content = stringField(row, 'content');
+  const bodyExcerpt = content
+    ? boundArticleBody(cleanContent(content, stringField(row, 'excerpt') ?? '', title)).text
+    : excerpt;
+  const publishedAt = stringField(row, 'published_at');
   // Same cleaning as the SPA byline and its NewsArticle block (src/pages/NewsDetail.tsx).
   const author = cleanAuthor(stringField(row, 'author') ?? '') || undefined;
   const publisher = stringField(row, 'publisher_name');
@@ -1088,7 +1101,8 @@ async function newsDetail(env: Env, slug: string, pathname: string): Promise<Det
     <article>
       <h1>${escape(title)}</h1>
       <p>${author ? `<em>By ${escape(author)}</em>` : ''}${author && publisher ? ' · ' : ''}${publisher ? `Published on ${escape(publisher)}` : ''}</p>
-      ${excerpt ? paragraphsHtmlLinked(excerpt, glossary) : ''}
+      ${publishedAt && Number.isFinite(Date.parse(publishedAt)) ? `<p>Published <time datetime="${escape(publishedAt)}">${escape(publishedAt.slice(0, 10))}</time></p>` : ''}
+      ${bodyExcerpt ? `<h2>Excerpt${publisher ? ` from ${escape(publisher)}` : ''}</h2>${paragraphsHtmlLinked(bodyExcerpt, glossary)}` : ''}
       ${sourceLink ? `<p><a href="${escape(sourceLink)}" rel="nofollow noopener">Read the full article at ${escape(publisher ?? 'the source')}</a></p>` : ''}
     </article>
     <nav aria-label="Site sections">
@@ -1104,6 +1118,7 @@ async function newsDetail(env: Env, slug: string, pathname: string): Promise<Det
     '@context': 'https://schema.org',
     '@type': 'NewsArticle',
     headline: title,
+    inLanguage: stringField(row, 'content_language') ?? undefined,
     description: excerpt || undefined,
     datePublished: stringField(row, 'published_at'),
     dateModified: stringField(row, 'updated_at') ?? stringField(row, 'published_at'),
@@ -1355,7 +1370,7 @@ async function personalityDetail(
   const rows = await fetchRows(
     env,
     'personality_public_profiles',
-    'name,slug,bio,description,image_url,resolved_image_url,profession,lgbti_connection,lgbti_details,birth_date,death_date,birth_place,nationality,pronouns,website_url,updated_at,is_living,seo_indexable',
+    'name,slug,bio,description,image_url,resolved_image_url,profession,lgbti_connection,lgbti_details,birth_date,death_date,birth_place,nationality,pronouns,website_url,updated_at,is_living,seo_indexable,canonical_tags',
     `slug=eq.${encodeURIComponent(slug)}`,
     1,
   );
@@ -1380,6 +1395,12 @@ async function personalityDetail(
   };
 
   const glossary = await getGlossaryVocabulary(env);
+  const tagSlugs = new Set(arrayField(row, 'canonical_tags') ?? []);
+  const topics = [
+    ...new Map(
+      glossary.filter((term) => tagSlugs.has(term.slug)).map((term) => [term.slug, term]),
+    ).values(),
+  ];
   const body = `<main data-prerendered="bot-ua">
     <article>
       <h1>${escape(name)}</h1>
@@ -1387,6 +1408,7 @@ async function personalityDetail(
       ${birthDate || deathDate ? `<p>${birthDate ? escape(birthDate.slice(0, 10)) : '?'} – ${deathDate ? escape(deathDate.slice(0, 10)) : row.is_living === true ? 'present' : '?'}</p>` : ''}
       ${description ? paragraphsHtmlLinked(description, glossary) : ''}
       ${bio && bio !== description ? paragraphsHtmlLinked(bio, glossary) : ''}
+      ${topics.length ? `<section><h2>Related topics</h2><ul>${topics.map((term) => `<li><a href="${escape(glossaryHref(term.slug))}">${escape(term.surfaceForm)}</a></li>`).join('')}</ul></section>` : ''}
     </article>
     <nav aria-label="Site sections">
       <ul>
@@ -2034,8 +2056,24 @@ async function tagDetail(env: Env, slug: string, pathname: string): Promise<Deta
       year: numField(r, 'adopted_year'),
     }))
     .filter((c): c is typeof c & { title: string; url: string } => Boolean(c.title && c.url));
-  const citations = allCitations.filter((c) => c.type !== 'clinical_guideline');
-  const clinicalCitations = allCitations.filter((c) => c.type === 'clinical_guideline');
+  // ALLOWLISTS, not "everything that is not clinical". The legal set was a denylist
+  // (`!== 'clinical_guideline'`), so adding a third publishable type put it under the
+  // "Source of law" heading below with no code change at all — which for the
+  // Yogyakarta Principles would tell a crawler that a document adopted by an experts'
+  // meeting is state-adopted law. Naming each set means a NEW type renders in no
+  // section until someone gives it one, which is the safe direction to fail in.
+  //
+  // These three arrays mirror LEGAL_SOURCE_TYPES / CLINICAL_SOURCE_TYPES /
+  // SOFT_LAW_SOURCE_TYPES in src/hooks/useTagSources.ts. They are duplicated rather
+  // than imported because tsconfig.functions.json is `"include": ["functions"]` and
+  // cannot see src/; the two copies are pinned together by
+  // src/hooks/__tests__/tagSourceVocabulary.test.ts, which reads this file.
+  const LEGAL_TYPES = ['statute', 'treaty', 'case_law', 'constitution', 'resolution'];
+  const CLINICAL_TYPES = ['clinical_guideline'];
+  const SOFT_LAW_TYPES = ['soft_law'];
+  const citations = allCitations.filter((c) => c.type && LEGAL_TYPES.includes(c.type));
+  const clinicalCitations = allCitations.filter((c) => c.type && CLINICAL_TYPES.includes(c.type));
+  const softLawCitations = allCitations.filter((c) => c.type && SOFT_LAW_TYPES.includes(c.type));
 
   const name = stringField(row, 'name') ?? slug;
   // TWO FIELDS, NOT ONE — they had been the same variable, with
@@ -2113,6 +2151,20 @@ async function tagDetail(env: Env, slug: string, pathname: string): Promise<Deta
                   }</li>`,
               )
               .join('')}</ul></section>`
+          : ''
+      }
+      ${
+        softLawCitations.length
+          ? `<section><h2>Guiding principles</h2><ul>${softLawCitations
+              .map(
+                (c) =>
+                  `<li><a href="${escape(c.url)}" rel="noopener">${escape(c.title)}</a>${
+                    c.year ? ` (adopted ${c.year})` : ''
+                  }</li>`,
+              )
+              .join(
+                '',
+              )}</ul><p>Adopted by legal experts rather than by states: widely cited, not directly enforceable.</p></section>`
           : ''
       }
       ${linkedContent}
@@ -2706,11 +2758,7 @@ async function brandDetail(env: Env, slug: string, pathname: string): Promise<De
   // one, because "Products from X" says nothing a crawler can rank on.
   const meta: RouteMeta = {
     title: truncate(`${name} — Marketplace${TITLE_SUFFIX}`, MAX_TITLE),
-    description: truncate(
-      story ||
-        `${count > 0 ? `${count} products` : 'Products'} from ${name} in the Queer Guide marketplace.`,
-      MAX_DESC,
-    ),
+    description: marketplaceBrandDescription(name, story, count),
     // The maker's own logo, not a product shot. safeOgImage rejects anything
     // that is not a usable absolute image URL, so a null logo falls through.
     ogImage: safeOgImage(logo ?? DEFAULT_OG_IMAGE),
@@ -2755,15 +2803,6 @@ async function brandDetail(env: Env, slug: string, pathname: string): Promise<De
  * sitemap-marketplace.xml.ts and the /marketplace hub (hubLinks.ts) apply the
  * same three conditions as a PostgREST literal — keep all three in step.
  */
-const INDEXABLE_LISTING_RATINGS = ['sfw', 'suggestive'] as const;
-export function listingIndexable(row: Record<string, unknown>): boolean {
-  const rating = stringField(row, 'content_rating');
-  return (
-    (INDEXABLE_LISTING_RATINGS as readonly string[]).includes(rating ?? '') &&
-    (arrayField(row, 'images')?.length ?? 0) > 0 &&
-    numField(row, 'price') !== undefined
-  );
-}
 
 async function marketplaceListingDetail(
   env: Env,
@@ -2778,7 +2817,7 @@ async function marketplaceListingDetail(
   const rows = await fetchRows(
     env,
     'marketplace_listings',
-    'id,title,slug,description,images,brand,business_name,price,currency,in_stock,availability,category,content_rating,updated_at',
+    'id,title,slug,description,images,brand,business_name,price,currency,in_stock,availability,category,department,content_rating,updated_at',
     `slug=eq.${encodeURIComponent(slug)}&or=(status.is.null,status.eq.active)&duplicate_of_id=is.null`,
     1,
   );
@@ -2794,6 +2833,7 @@ async function marketplaceListingDetail(
   const price = numField(row, 'price');
   const currency = stringField(row, 'currency')?.toUpperCase();
   const indexable = listingIndexable(row);
+  const departmentLink = marketplaceDepartmentLink(stringField(row, 'department'));
   const adult =
     !indexable &&
     !(INDEXABLE_LISTING_RATINGS as readonly string[]).includes(
@@ -2844,6 +2884,7 @@ async function marketplaceListingDetail(
         <li><a href="/marketplace">Marketplace</a></li>
         <li><a href="/marketplace/brands">All makers</a></li>
         <li><a href="/marketplace/categories">Categories</a></li>
+        ${departmentLink ? `<li><a href="${escape(departmentLink.href)}">${escape(departmentLink.label)}</a></li>` : ''}
       </ul>
     </nav>
   </main>`;

@@ -38,3 +38,28 @@ describe('deploy-pages workflow', () => {
     expect(workflow).toContain('scripts/smoke-pages.sh');
   });
 });
+
+describe('public API Worker release dependencies', () => {
+  it('redeploys when shared public content or its metadata changes', () => {
+    const workerWorkflow = readFileSync(join(REPO, '.github/workflows/deploy.yml'), 'utf8');
+    for (const path of [
+      'functions/api/v1/**',
+      'functions/_lib/**',
+      'public/openapi.json',
+      'src/lib/seoMeta.ts',
+      'src/lib/marketplaceTaxonomy.ts',
+      'src/lib/trimTrailingSlashes.ts',
+      'src/lib/rights/equalityScoreMethod.ts',
+      'src/config/technicalPages.ts',
+      'src/utils/equalityScore.ts',
+    ])
+      expect(workerWorkflow).toContain('"' + path + '"');
+  });
+});
+
+it('checks first search requests before the existing production smoke can warm them', () => {
+  const workerWorkflow = readFileSync(join(REPO, '.github/workflows/deploy.yml'), 'utf8');
+  const first = workerWorkflow.indexOf('run: node scripts/verify-search-first-requests.mjs');
+  expect(first).toBeGreaterThan(-1);
+  expect(first).toBeLessThan(workerWorkflow.indexOf('run: bash scripts/smoke.sh'));
+});

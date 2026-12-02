@@ -54,7 +54,7 @@ export function NewsQualityPanel() {
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-px bg-border">
         {gaps.map((g) => (
           <div key={g.label} className="bg-background p-4">
-            <div className="text-2xl font-bold tabular-nums">{pct(g.missing)}%</div>
+            <div className="text-headline font-bold tabular-nums">{pct(g.missing)}%</div>
             <div className="text-xs2 text-muted-foreground mt-0.5">{g.label}</div>
             <div className="text-3xs text-muted-foreground tabular-nums">
               {g.missing.toLocaleString()}

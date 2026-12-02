@@ -156,6 +156,11 @@ verify_jwt = false
 # bearer or an admin JWT.
 verify_jwt = false
 
+[functions.venue-imagery]
+# Same posture as tag-imagery: called through pg_net with only
+# x-internal-secret, self-gated by requireInternalOrAdmin.
+verify_jwt = false
+
 [functions.calendar-feed]
 verify_jwt = false
 
@@ -783,6 +788,14 @@ verify_jwt = false
 
 # Internal cron secret or verified admin authentication is checked in the handler.
 [functions.logo-quality-repair]
+verify_jwt = false
+
+# Internal cron secret or verified admin authentication is checked in the handler.
+[functions.personality-source-verify]
+verify_jwt = false
+
+# Existing cron endpoint; recovered handler retains internal-secret/admin checks.
+[functions.event-description-cleanup]
 verify_jwt = false
 
 # Verified admins/internal callers or a short-lived hashed repair session.

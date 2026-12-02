@@ -102,8 +102,11 @@ export default function AdminNewsAuthors() {
         subtitle="Manage article bylines. Counts include archived and duplicate articles."
         actions={
           <div className="flex flex-wrap gap-2">
-            <ExportExcelButton onExport={() => exportNewsAuthors(search, 'Excel')} />
-            <ExportExcelButton format="CSV" onExport={() => exportNewsAuthors(search, 'CSV')} />
+            {/* Spreadsheet export is a desktop task. */}
+            <span className="hidden gap-2 sm:contents">
+              <ExportExcelButton onExport={() => exportNewsAuthors(search, 'Excel')} />
+              <ExportExcelButton format="CSV" onExport={() => exportNewsAuthors(search, 'CSV')} />
+            </span>
             <Button variant="outline" asChild>
               <Link to="/admin/content/news_articles">News Articles</Link>
             </Button>
@@ -167,14 +170,18 @@ export default function AdminNewsAuthors() {
                 header: 'Actions',
                 render: (row) => (
                   <div className="flex flex-wrap gap-1">
-                    <Button variant="ghost" size="sm" asChild>
-                      <Link
-                        aria-label={`Articles by ${row.author}`}
-                        to={authorArticlesPath(row.author)}
-                      >
-                        Articles
-                      </Link>
-                    </Button>
+                    {/* Phones: the article count is already this link. A span, because the
+                        unlayered `td a` rule overrides `hidden` on the link itself. */}
+                    <span className="hidden sm:contents">
+                      <Button variant="ghost" size="sm" asChild>
+                        <Link
+                          aria-label={`Articles by ${row.author}`}
+                          to={authorArticlesPath(row.author)}
+                        >
+                          Articles
+                        </Link>
+                      </Button>
+                    </span>
                     <Button
                       variant="ghost"
                       size="sm"

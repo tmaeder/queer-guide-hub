@@ -43,8 +43,42 @@ export function sourceCandidates(context: Context): string[] {
   return [...urls].slice(0, MAX_ATTEMPTS)
 }
 
-/** Direct, bounded retrieval has no search-provider or API-key dependency. Stored captures are not live evidence. */
+/** Native SQL qualifies the immutable capture and binds it into the apply-time context hash. */
+export function capturedCategoryEvidence(context: Context): Evidence | null {
+  if (context.blocker || context.item.queue_type !== 'event-quality' ||
+      context.item.meta?.issue_code !== 'CATEGORY_UNRESOLVED' || context.record?.event_type !== 'other' ||
+      !context.candidates.length || context.candidates.some(c => c.action !== 'approve' ||
+        c.id !== 'category_' + c.payload.event_type)) return null
+  const value = context.related.category_source
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null
+  const source = value as Record<string, unknown>
+  if (source.version !== 1 || source.event_id !== context.record.id || source.title !== context.record.title ||
+      typeof source.payload_hash !== 'string' || !/^[a-f0-9]{64}$/.test(source.payload_hash) ||
+      typeof source.description !== 'string' || source.description.trim().length < 40 || source.description.length > 18000 ||
+      typeof source.retrieved_at !== 'string' || !Number.isFinite(Date.parse(source.retrieved_at)) ||
+      typeof source.source_url !== 'string' || typeof source.start_date !== 'string' ||
+      typeof context.record.start_date !== 'string' || !Number.isFinite(Date.parse(source.start_date)) ||
+      Date.parse(source.start_date) !== Date.parse(context.record.start_date)) return null
+  if (typeof source.country !== 'string' || !/^[A-Z]{2}$/.test(source.country) ||
+      (source.end_date === null ? context.record.end_date !== null :
+        typeof source.end_date !== 'string' || typeof context.record.end_date !== 'string' ||
+        !Number.isFinite(Date.parse(source.end_date)) || Date.parse(source.end_date) !== Date.parse(context.record.end_date))) return null
+  let url: URL
+  try { url = sourceUrl(source.source_url) } catch { return null }
+  if (url.hostname !== 'outxout.com' || url.search || url.hash ||
+      !/^\/event\/[a-z0-9][a-z0-9-]+$/.test(url.pathname) ||
+      'event/' + url.pathname.slice('/event/'.length) !== context.record.external_id ||
+      context.record.data_source !== 'outxout') return null
+  return { url: url.href, retrieved_at: source.retrieved_at, kind: 'captured_publisher',
+    text: JSON.stringify({ scope: 'Archived publisher occurrence. Evidence only for the activity category explicitly described here. Does not verify current operation, publication, consent, dates, ownership, safety or accessibility.',
+      capture_sha256: source.payload_hash, title: source.title, start_date: source.start_date, end_date: source.end_date, country: source.country,
+      description: source.description }) }
+}
+
+/** Direct bounded retrieval; a qualified archive is usable only for the matching activity-category decision. */
 export async function recoverSources(context: Context, fetcher: typeof fetch = fetch): Promise<{ evidence: Evidence[]; errors: string[]; attempted: number }> {
+  const captured = capturedCategoryEvidence(context)
+  if (captured) return { evidence: [captured], errors: [], attempted: 0 }
   const evidence: Evidence[] = [], errors: string[] = []
   const urls = sourceCandidates(context)
   let attempted = 0

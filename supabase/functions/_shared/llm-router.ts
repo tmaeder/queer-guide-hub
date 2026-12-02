@@ -95,6 +95,7 @@ const BATCH_CALLERS = new Set([
   'marketplace-translate',
   'news-quality-backfill',
   'personality-extract-from-bio',
+  'personality-source-verify',
   'pipeline-ai-suggest',
   'pipeline-enrich-country-editorial',
   'pipeline-enrich-news',

@@ -7,13 +7,14 @@ import {
 } from '../_shared/supabase-client.ts'
 import { withErrorReporting } from '../_shared/report-api-error.ts'
 import { trimTrailingSlashes } from '../_shared/trim-trailing-slashes.ts'
+import { wikipediaCandidate } from './wiki-candidate.ts'
 
 // Backfill verified image candidates for cities missing a usable cover.
 // Multiple candidates are ranked by city/country/landmark evidence. Ambiguous
 // results enter review; they are never guessed into a public city record.
 //
-// Idempotent. Cron-scheduled (daily 04:45 UTC). Ordered by population DESC
-// so the most-visited cities get pictures first.
+// Idempotent. Cron-scheduled (daily 04:45 UTC). Flagged covers first, then cities
+// least recently tried (enrichment_status.city_image_backfill.at), then population.
 //
 // Body params (all optional):
 //   - batch_size  : 1..100 (default 50)
@@ -26,7 +27,7 @@ const FETCH_TIMEOUT_MS = 8_000
 
 interface ImageCandidate {
   url: string
-  source: 'pexels' | 'unsplash'
+  source: 'pexels' | 'unsplash' | 'wikipedia'
   sourceIdentity: string
   sourceUrl: string
   caption: string
@@ -125,6 +126,8 @@ interface CityRow {
   name: string
   notable_landmarks: string[] | null
   field_provenance: Record<string, unknown> | null
+  wikidata_qid: string | null
+  enrichment_status: Record<string, unknown> | null
   countries: { name: string | null } | null
 }
 
@@ -286,11 +289,15 @@ Deno.serve(
 
     let q = supabase
       .from('cities')
-      .select('id, name, notable_landmarks, field_provenance, countries:country_id(name)')
+      .select('id, name, notable_landmarks, field_provenance, wikidata_qid, enrichment_status, countries:country_id(name)')
       .is('duplicate_of_id', null)
       .not('shell_status', 'in', '(ghost,merged,placeholder)')
       .eq('seo_indexable', true)
-      .or('and(image_url.is.null,curated_image_url.is.null),image_flagged.eq.true')
+      .or('and(image_url.is.null,curated_image_url.is.null),image_flagged.eq.true,enrichment_status->city_image_backfill->>shared_cover.eq.true')
+      // A wrong public cover first, then least-recently tried. Ordering by population alone
+      // re-selected the same ambiguous head every run and never reached the rest.
+      .order('image_flagged', { ascending: false })
+      .order('enrichment_status->city_image_backfill->>at', { ascending: true, nullsFirst: true })
       .order('population', { ascending: false })
       .limit(batchSize)
 
@@ -320,12 +327,23 @@ Deno.serve(
     let failed = 0
 
     for (const city of candidates) {
+      // Merge the visit stamp: replacing the whole key wiped shared_cover and any other state.
+      const visitAt = new Date().toISOString()
+      const backfillState = (city.enrichment_status?.city_image_backfill as Record<string, unknown>) ?? {}
+      if (!dryRun) {
+        await supabase.from('cities').update({
+          enrichment_status: { ...(city.enrichment_status ?? {}), city_image_backfill: { ...backfillState, at: visitAt } },
+        }).eq('id', city.id)
+      }
       const country = city.countries?.name
       const query = country
         ? `${city.name} ${country} city skyline architecture`
         : `${city.name} city skyline architecture`
       try {
-        const found = [
+        // A 1280px thumb fails validation when the original is smaller; the search runs then.
+        const wiki = wikipediaCandidate(city)
+        const wikiMime = wiki ? await validateCandidate(wiki) : null
+        const found = wikiMime ? [] : [
           ...(pexelsKey ? await fetchPexelsImages(query, pexelsKey) : []),
           ...(unsplashKey ? await fetchUnsplashImages(query, unsplashKey) : []),
         ]
@@ -333,6 +351,7 @@ Deno.serve(
           .map((candidate) => ({ ...candidate, score: rankCandidate(candidate, city) }))
           .sort((a, b) => b.score - a.score || a.sourceRank - b.sourceRank)
 
+        if (wikiMime && wiki) ranked.unshift({ ...wiki, score: 100 })
         if (ranked.length === 0) {
           if (!dryRun) await queueImageReview(supabase, city, 'no_candidates', ranked)
           noImage++
@@ -340,12 +359,12 @@ Deno.serve(
         }
         const best = ranked[0]
         const runnerUp = ranked[1]
-        if (best.score < 5 || (runnerUp && best.score - runnerUp.score < 1)) {
+        if (best.source !== 'wikipedia' && (best.score < 5 || (runnerUp && best.score - runnerUp.score < 1))) {
           if (!dryRun) await queueImageReview(supabase, city, 'insufficient_identity_margin', ranked)
           ambiguous++
           continue
         }
-        const mimeType = await validateCandidate(best)
+        const mimeType = best.source === 'wikipedia' ? wikiMime : await validateCandidate(best)
         if (!mimeType) {
           if (!dryRun) await queueImageReview(supabase, city, 'asset_validation_failed', ranked)
           invalid++
@@ -393,6 +412,10 @@ Deno.serve(
             .update({
               image_url: best.url,
               image_flagged: false,
+              enrichment_status: {
+                ...(city.enrichment_status ?? {}),
+                city_image_backfill: { ...backfillState, at: visitAt, shared_cover: false },
+              },
               field_provenance: {
                 ...(city.field_provenance ?? {}),
                 image_url: imageProvenance,

@@ -95,7 +95,7 @@ function Kpi({
       <CardContent>
         <span className="text-xs text-muted-foreground block">{label}</span>
         <h3
-          className="text-3xl mt-1"
+          className="text-headline mt-1"
           style={{
             ...tnum,
             color: tone === 'warn' ? 'hsl(var(--destructive))' : undefined,

@@ -1,3 +1,4 @@
+import { MARKETPLACE_DEPARTMENT_META, PUBLIC_CONTENT_LINKS } from '../../src/lib/seoMeta';
 /**
  * Public introductory content shared by HTML, Markdown and the read-only API.
  *
@@ -52,6 +53,30 @@ const COMMON_FOOTER_LINKS = [
 ];
 
 export const STATIC_ROUTE_BODY: Record<string, RouteBody> = {
+  ...Object.fromEntries(
+    Object.entries(MARKETPLACE_DEPARTMENT_META).map(([path, meta]) => [
+      path,
+      {
+        h1: meta.title.split(' — ')[0],
+        paragraphs: [meta.description],
+        links: [
+          { href: '/marketplace/categories', label: 'All departments' },
+          { href: '/marketplace', label: 'Marketplace' },
+        ],
+      },
+    ]),
+  ),
+  '/marketplace/categories': {
+    h1: 'Shop LGBTQ+ products by category',
+    paragraphs: [
+      'Browse apparel, underwear, swimwear, jewelry, books, art, home, care and services. Visit each department to compare products and find the original seller.',
+    ],
+    links: Object.entries(MARKETPLACE_DEPARTMENT_META).map(([href, meta]) => ({
+      href,
+      label: meta.title.split(' — ')[0],
+    })),
+  },
+
   '/technical': {
     h1: 'Technical pages',
     paragraphs: [
@@ -68,20 +93,21 @@ export const STATIC_ROUTE_BODY: Record<string, RouteBody> = {
   },
 
   '/': {
-    h1: 'Queer Guide — the global guide to LGBTQ+ life',
+    h1: 'Queer Guide — LGBTQ+ travel guide, venues and events',
     paragraphs: [
-      "Queer Guide is an independent, community-led platform for LGBTQ+ people and allies. We map the venues, events, businesses, hotels, news and people that make up queer life around the world — and we vet them so you don't have to.",
+      "Queer Guide is an independent, community-led LGBTQ+ travel guide for LGBTQ+ people and allies. We map the venues, events, businesses, hotels, news and people that make up queer life around the world — and we vet them so you don't have to.",
       'Find a bar in a city you have never been to. Plan a trip to a country and check whether it is safe for you to visit. Catch up on a curated, ad-free LGBTQ+ news feed. Shop books, apparel and art made for the community. Browse community events near you. All in one place, all queer-owned, all without trackers selling your data.',
       'We are not a directory dump and we are not venture-backed. The platform is funded by donations and partnerships with aligned organizations, and the editorial decisions are made by queer people. If you spot something missing or wrong, you can submit edits and we will act on them quickly.',
     ],
     links: [
       { href: '/venues', label: 'Browse LGBTQ+ venues' },
       { href: '/events', label: 'Find events near you' },
-      { href: '/travel', label: 'Plan safer queer travel' },
-      { href: '/marketplace', label: 'Shop the LGBTQ+ marketplace' },
-      { href: '/news', label: 'Read curated LGBTQ+ news' },
+      ...PUBLIC_CONTENT_LINKS,
       { href: '/about', label: 'About Queer Guide' },
-      { href: '/docs', label: 'Public API and agent documentation' },
+      { href: '/docs', label: 'Queer Guide API documentation' },
+      { href: '/mcp', label: 'Queer Guide MCP server' },
+      { href: '/cli', label: 'Queer Guide CLI' },
+      { href: 'https://github.com/tmaeder/queer-guide-hub', label: 'Official GitHub repository' },
       { href: '/pricing', label: 'Pricing and free public access' },
       { href: '/technical', label: 'Technical pages: API, open data and methods' },
       { href: '/openapi.json', label: 'OpenAPI specification' },
@@ -640,6 +666,7 @@ export const STATIC_ROUTE_BODY: Record<string, RouteBody> = {
     h1: 'Drug combination chart',
     paragraphs: [
       'Which substances are dangerous to combine. Each pair carries a risk rating, credited to the harm-reduction or regulatory source that assessed it.',
+      'Use the interactive chart to select substances and inspect the information attached to a combination. Follow the cited source for the basis of an assessment and its limitations. This introduction does not reproduce the live chart or assign a risk rating to any particular pair. A missing combination or an absent warning must not be read as confirmation that a combination is safe.',
       'This is harm-reduction information, not medical advice. If someone is unwell after mixing substances, call your local emergency number.',
     ],
     links: [
@@ -661,14 +688,15 @@ export const STATIC_ROUTE_BODY: Record<string, RouteBody> = {
     ],
   },
   '/organizations': {
-    h1: 'LGBTQ+ organizations',
+    h1: 'LGBTQ+ organizations and support groups',
     paragraphs: [
-      'Community groups, support services, event organizers and advocacy organizations working for LGBTQ+ people, with what each one does and where.',
+      'Find LGBTQ+ organizations, community services, advocacy groups, publishers and sellers in the Queer Guide directory. Browse by role and country to locate relevant groups, then open an organization page for its description and published contact links. The directory brings different kinds of community organizations together so you can compare their focus before deciding whom to contact.',
+      'An organization listing is a starting point for finding support or learning about local community work. Check the organization’s own website for current services, eligibility, opening times and ways to get in touch. For urgent help, use the separate crisis-line directory. If a listing is missing or out of date, send Queer Guide a correction with the relevant page URL and a public source.',
     ],
     links: [
       { href: '/help', label: 'Crisis lines by country' },
-      { href: '/events', label: 'Events' },
-      { href: '/tags/rights-by-country', label: 'Rights by country' },
+      { href: '/travel', label: 'Explore destinations' },
+      { href: '/contact', label: 'Suggest a correction' },
     ],
   },
 

@@ -9,6 +9,7 @@ import { COMPETED_IN_EMBED, competedInColumn, parseCompetedIn } from '@/lib/comp
 type PersonalityRow = Database['public']['Tables']['personalities']['Row'];
 
 export interface Personality {
+  seo_indexable?: boolean | null;
   id: string;
   slug?: string;
   name: string;

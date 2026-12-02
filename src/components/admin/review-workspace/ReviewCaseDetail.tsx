@@ -1,6 +1,6 @@
 import { JevReviewStatus } from './JevReviewStatus';
 import { useState } from 'react';
-import { ArrowLeft, ExternalLink, RefreshCw, SkipForward } from '@/components/icons';
+import { ExternalLink, RefreshCw, SkipForward } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
@@ -13,6 +13,7 @@ import { cityResearchExplanation, reviewHttpUrl } from './reviewEvidence';
 import { VenueMatchPanel, type VenueMatchSelection } from './VenueMatchPanel';
 import { CityIdentityContext } from './CityIdentityContext';
 import { BusinessMergeContext } from './BusinessMergeContext';
+import { ReviewImage } from './ReviewMedia';
 
 type Props = {
   item: ReviewItem;
@@ -69,9 +70,9 @@ function EventCategoryContext({ member }: { member: ReviewItem }) {
   const confidence = suggestion.confidence;
   const description = typeof event?.description === 'string' ? event.description.trim() : '';
   return (
-    <section aria-label="Event category evidence" className="mt-4 space-y-4 bg-muted/40 p-4">
+    <section aria-label="Event category evidence" className="mt-2 space-y-2 bg-muted/40 p-2">
       <h4 className="text-sm font-semibold">Event category evidence</h4>
-      <dl className="grid gap-4 text-sm sm:grid-cols-2">
+      <dl className="grid gap-2 text-sm sm:grid-cols-2">
         <div>
           <dt className="text-muted-foreground">Current category</dt>
           <dd className="font-medium">
@@ -135,7 +136,7 @@ function NewsEntityLinkContext({ member }: { member: ReviewItem }) {
   return (
     <section
       aria-label="Article and entity proposal"
-      className="space-y-2 rounded-element bg-muted/40 p-4"
+      className="space-y-2 rounded-element bg-muted/40 p-2"
     >
       <h4 className="text-sm font-semibold">Article and entity proposal</h4>
       {article ? (
@@ -175,7 +176,7 @@ function NewsEntityLinkContext({ member }: { member: ReviewItem }) {
     </section>
   );
 }
-export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip, onBack }: Props) {
+export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip }: Props) {
   const info = reviewCaseInfo(item);
   const query = useReviewCase(info.id);
   const retry = useRetryReviewResearch();
@@ -210,8 +211,7 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip, onBack
     data?.candidates ?? outcome.candidates ?? asObject(members[0]?.meta?.details).candidates,
   );
   const artwork = [...new Set(members.flatMap(flaggedArtwork))];
-  const canSave =
-    !!data && !busy && !query.isFetching && confirmed && !!notes.trim() && selected.length > 0;
+  const canSave = !!data && !busy && !query.isFetching && confirmed && selected.length > 0;
   const actionItem =
     liveItem ??
     (data
@@ -228,19 +228,13 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip, onBack
             ? 'Research the business relationship'
             : 'Review the reported issue';
   return (
-    <section className="flex h-full min-h-0 flex-col bg-background" aria-label={title}>
-      <header className="flex shrink-0 items-center justify-between gap-4 border-b border-border px-4 py-4 md:px-6">
+    <section
+      className="flex min-h-full flex-col bg-background md:h-full md:min-h-0"
+      aria-label={title}
+    >
+      <header className="flex shrink-0 items-center justify-between gap-2 border-b border-border px-4 py-1 md:px-6">
         <div className="flex min-w-0 items-center gap-2">
-          <Button
-            variant="ghost"
-            size="sm"
-            className="md:hidden"
-            onClick={onBack}
-            aria-label="Back to queue"
-          >
-            <ArrowLeft size={16} />
-          </Button>
-          <h2 className="truncate font-sans text-base font-semibold">{title}</h2>
+          <p className="truncate text-xs font-medium text-muted-foreground">{title}</p>
         </div>
         <Button
           variant="ghost"
@@ -252,28 +246,26 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip, onBack
           <RefreshCw size={16} />
         </Button>
       </header>
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-6 md:px-6">
+      <div className="flex-1 px-4 py-2 text-sm md:min-h-0 md:overflow-y-auto md:px-6">
         {query.isLoading ? (
           <p role="status">Loading current evidence and affected records…</p>
         ) : query.isError ? (
           <div role="alert">
             <p>{query.error.message}</p>
-            <Button className="mt-4" onClick={() => void query.refetch()}>
+            <Button className="mt-2" onClick={() => void query.refetch()}>
               Retry loading evidence
             </Button>
           </div>
         ) : !data ? (
           <p>This case is no longer pending. Refresh the queue to continue.</p>
         ) : (
-          <div className="space-y-6">
+          <div className="space-y-4">
             <JevReviewStatus caseId={info.id} />
             <div>
-              <p className="text-sm font-medium">
-                {info.family === 'artwork'
-                  ? `${members.length} findings across ${events} events`
-                  : item.title}
-              </p>
-              <p className="mt-2 max-w-prose text-sm leading-relaxed text-muted-foreground">
+              {info.family === 'artwork' && (
+                <p className="text-sm font-medium">{`${members.length} findings across ${events} events`}</p>
+              )}
+              <p className="max-w-prose text-xs leading-relaxed text-muted-foreground">
                 {info.family === 'artwork'
                   ? 'Shared artwork can be valid for a series or organizer. Compare the actual image, event dates and source pages. Exclude any event that needs a different decision.'
                   : info.family === 'venue'
@@ -296,7 +288,7 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip, onBack
               />
             )}
             {info.family !== 'artwork' && (
-              <section aria-label="Research status" className="bg-muted/40 p-4">
+              <section aria-label="Research status" className="rounded-element bg-muted/40 p-2">
                 <h3 className="text-sm font-semibold">
                   {stage === 'ready'
                     ? 'Evidence available for review'
@@ -306,13 +298,13 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip, onBack
                         ? 'Automatic research is paused'
                         : 'Automatic research is queued or running'}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed">
+                <p className="mt-1 text-sm leading-relaxed">
                   {(info.family === 'city_identity' ? cityResearchExplanation(outcome) : null) ??
                     venueReason ??
                     researchReason ??
                     'The worker will collect source evidence and search for corroborated candidates.'}
                 </p>
-                <p className="mt-2 text-xs text-muted-foreground">
+                <p className="mt-1 text-xs text-muted-foreground">
                   Attempts: {research?.attempts ?? 0} · Last attempt:{' '}
                   {date(research?.last_attempt_at)}
                 </p>
@@ -343,30 +335,16 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip, onBack
             )}
             {!!artwork.length && (
               <section aria-label="Artwork under review">
-                <h3 className="mb-4 text-sm font-semibold">Artwork under review</h3>
-                <div className="grid gap-4 sm:grid-cols-2">
+                <h3 className="mb-2 text-sm font-semibold">Artwork under review</h3>
+                <div className="flex flex-wrap gap-2">
                   {artwork.map((url) => (
-                    <a
-                      className="no-underline block"
-                      key={url}
-                      href={url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <img
-                        className="max-h-72 w-full object-contain bg-muted"
-                        src={url}
-                        alt="Shared event artwork from the finding’s cited source"
-                        loading="lazy"
-                        referrerPolicy="no-referrer"
-                      />
-                    </a>
+                    <ReviewImage key={url} src={url} label="Shared event artwork" />
                   ))}
                 </div>
               </section>
             )}
             <section aria-label="Affected source records">
-              <h3 className="mb-4 text-sm font-semibold">
+              <h3 className="mb-2 text-sm font-semibold">
                 {info.family === 'artwork'
                   ? 'Select findings covered by this decision'
                   : 'Related findings and current records'}
@@ -394,7 +372,7 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip, onBack
                       : [];
                   const differentImages = liveImages.filter((url) => !flagged.includes(url));
                   return (
-                    <div key={member.id} className="flex gap-4 py-4">
+                    <div key={member.id} className="flex gap-2 py-2">
                       {info.family === 'artwork' && (
                         <Checkbox
                           className="mt-1 size-6 shrink-0"
@@ -416,8 +394,8 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip, onBack
                           {member.subtitle} · {member.source_label ?? member.queue_type}
                         </p>
                         {dateMismatch ? (
-                          <section aria-label="Event date comparison" className="mt-4 space-y-2">
-                            <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
+                          <section aria-label="Event date comparison" className="mt-2 space-y-2">
+                            <dl className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
                               <div>
                                 <dt className="text-muted-foreground">Saved start (UTC)</dt>
                                 <dd className="mt-1 font-medium tabular-nums">
@@ -490,15 +468,11 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip, onBack
                             {differentImages.length > 0 && (
                               <div className="mt-2 flex flex-wrap gap-2">
                                 {differentImages.map((url) => (
-                                  <a key={url} href={url} target="_blank" rel="noopener noreferrer">
-                                    <img
-                                      src={url}
-                                      alt={`Current artwork for ${member.title}`}
-                                      className="h-20 w-28 bg-muted object-contain"
-                                      loading="lazy"
-                                      referrerPolicy="no-referrer"
-                                    />
-                                  </a>
+                                  <ReviewImage
+                                    key={url}
+                                    src={url}
+                                    label={`Current artwork for ${member.title}`}
+                                  />
                                 ))}
                               </div>
                             )}
@@ -552,7 +526,7 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip, onBack
                       const name = candidate.name ?? candidate.venue_name;
                       const distance = candidate.distance_m;
                       return (
-                        <li key={index} className="space-y-1 py-4">
+                        <li key={index} className="space-y-1 py-2">
                           <p className="break-words text-sm font-medium">
                             {typeof name === 'string' ? name : 'Unnamed catalogue candidate'}
                           </p>
@@ -590,12 +564,6 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip, onBack
                 <StructuredValue value={outcome.source_evidence} />
               </section>
             )}
-            {info.family === 'city_identity' && (
-              <details className="text-sm">
-                <summary className="cursor-pointer font-medium">Technical research details</summary>
-                <StructuredValue value={outcome} />
-              </details>
-            )}
             {item.entity_id && item.entity_table && (
               <Button
                 variant="outline"
@@ -605,20 +573,20 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip, onBack
               </Button>
             )}
             {stage === 'ready' && (
-              <div className="space-y-4">
+              <div className="space-y-2">
                 <div>
                   <label htmlFor="case-evidence-note" className="text-sm font-medium">
-                    Evidence and decision note
+                    Note (optional)
                   </label>
                   <Textarea
                     id="case-evidence-note"
                     value={notes}
                     onChange={(event) => setNotes(event.target.value)}
-                    placeholder="Explain which source supports this decision and any exceptions."
+                    placeholder="Anything worth recording (optional)"
                     className="mt-2"
                   />
                 </div>
-                <label className="flex items-start gap-4 text-sm leading-relaxed">
+                <label className="flex items-start gap-2 text-sm leading-relaxed">
                   <Checkbox
                     className="mt-0.5 size-6 shrink-0"
                     checked={confirmed}
@@ -634,23 +602,30 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip, onBack
             )}
             <details>
               <summary className="cursor-pointer text-sm text-muted-foreground">
-                Full detector evidence and research history
+                Technical details
               </summary>
-              <div className="mt-4">
+              <div className="mt-2">
                 <StructuredValue value={data} />
               </div>
             </details>
           </div>
         )}
         {error && (
-          <p role="alert" className="mt-4 text-sm text-destructive">
+          <p role="alert" className="mt-2 text-sm text-destructive">
             {error}
           </p>
         )}
       </div>
-      <footer className="flex shrink-0 flex-wrap items-center gap-2 border-t border-border bg-background px-4 py-4 md:px-6">
+      {/* Same order as ActionBar: Skip first, the primary action last on the
+        thumb side, full width on a phone. */}
+      <footer className="sticky bottom-0 z-10 md:static flex shrink-0 items-center gap-2 border-t border-border bg-background px-4 py-2 md:px-6">
+        <Button variant="ghost" onClick={onSkip} disabled={busy} className="min-h-10 shrink-0">
+          <SkipForward size={16} className="mr-2" />
+          Skip
+        </Button>
         {data && stage === 'ready' && info.family === 'artwork' && (
           <Button
+            className="min-h-10 min-w-0 flex-1 sm:flex-none"
             data-review-action="reject"
             disabled={!canSave}
             onClick={() =>
@@ -668,6 +643,7 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip, onBack
         )}
         {data && stage === 'ready' && info.family === 'venue' && (
           <Button
+            className="min-h-10 min-w-0 flex-1 sm:flex-none"
             data-review-action="approve"
             disabled={
               !canSave || !venueSelection || venueSelection.fingerprint !== data.fingerprint
@@ -691,6 +667,7 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip, onBack
         )}
         {data && stage === 'ready' && info.family === 'city_identity' && (
           <Button
+            className="min-h-10 min-w-0 flex-1 sm:flex-none"
             data-review-action="approve"
             disabled={!canSave}
             onClick={() =>
@@ -700,10 +677,6 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip, onBack
             Recheck corrected record
           </Button>
         )}
-        <Button variant="ghost" onClick={onSkip} disabled={busy}>
-          <SkipForward size={16} className="mr-2" />
-          Skip
-        </Button>
       </footer>
     </section>
   );

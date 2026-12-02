@@ -1,24 +1,9 @@
-import { Suspense, lazy, type ComponentProps } from 'react';
-import { TrackLoader } from '@/components/transit/TrackLoader';
+import { ReviewThumb } from '@/components/admin/review-workspace/ReviewMedia';
+import { RecordPreview } from '@/components/admin/review-workspace/RecordPreview';
 
 import type { TriageItem } from '@/hooks/useUnifiedTriageQueue';
 import { AdminEmpty } from '@/components/admin/primitives/AdminEmpty';
 import { StructuredValue } from './StructuredDataView';
-
-const VenueCard = lazy(() =>
-  import('@/components/venues/VenueCard').then((m) => ({ default: m.VenueCard })),
-);
-const EventCard = lazy(() =>
-  import('@/components/events/EventCard').then((m) => ({ default: m.default })),
-);
-const NewsCard = lazy(() =>
-  import('@/components/news/NewsCard').then((m) => ({ default: m.NewsCard })),
-);
-const PersonalityCard = lazy(() =>
-  import('@/components/personalities/PersonalityCard').then((m) => ({
-    default: m.PersonalityCard,
-  })),
-);
 
 interface EntityPreviewCardProps {
   item: TriageItem;
@@ -49,82 +34,151 @@ const HIDDEN_KEYS = new Set([
 ]);
 
 function formatFieldKey(key: string): string {
-  return key.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+  const text = key.replace(/_/g, ' ');
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 function FallbackPreview({ item }: { item: TriageItem }) {
-  // Extract visible fields from meta (structured, not JSON dump)
-  const metaFields = item.meta
-    ? Object.entries(item.meta).filter(
-        ([k, v]) => !HIDDEN_KEYS.has(k) && v !== null && v !== undefined && v !== '',
-      )
-    : [];
-
+  const meta = (item.meta ?? {}) as Record<string, unknown>;
+  // A field proposal reads as a before/after pair, the same shape as the evidence panel.
+  if ('proposed_value' in meta) {
+    return (
+      <div className="space-y-2 px-4 py-2 md:px-6">
+        {typeof meta.field === 'string' && (
+          <p className="text-xs text-muted-foreground">{formatFieldKey(meta.field)}</p>
+        )}
+        <div className="grid grid-cols-2 gap-2">
+          <div className="min-w-0 rounded-element bg-muted/40 p-2">
+            <p className="text-xs text-muted-foreground">Now</p>
+            <StructuredValue value={meta.current_value ?? null} />
+          </div>
+          <div className="min-w-0 rounded-element bg-muted p-2">
+            <p className="text-xs text-muted-foreground">After</p>
+            <StructuredValue value={meta.proposed_value ?? null} />
+          </div>
+        </div>
+      </div>
+    );
+  }
+  const metaFields = Object.entries(meta).filter(
+    ([k, v]) => !HIDDEN_KEYS.has(k) && v !== null && v !== undefined && v !== '',
+  );
   return (
-    <div className="p-4 space-y-4">
+    <div className="space-y-2 px-4 py-2 md:px-6">
       {item.subtitle && <p className="text-xs text-muted-foreground">{item.subtitle}</p>}
-
       {metaFields.length > 0 && (
-        <div className="divide-y bg-muted">
+        <dl className="space-y-1">
           {metaFields.map(([key, value]) => (
-            <div key={key} className="flex gap-4 px-4 py-2 text-xs">
-              <span className="text-muted-foreground shrink-0 w-28 text-2xs uppercase tracking-wider">
-                {formatFieldKey(key)}
-              </span>
-              <span className="min-w-0 break-words">
+            <div key={key} className="flex gap-2 text-xs">
+              <dt className="w-28 shrink-0 text-muted-foreground">{formatFieldKey(key)}</dt>
+              <dd className="min-w-0 break-words">
                 <StructuredValue value={value} />
-              </span>
+              </dd>
             </div>
           ))}
-        </div>
+        </dl>
       )}
-
       {metaFields.length === 0 && !item.subtitle && <AdminEmpty noun="preview data" />}
     </div>
   );
 }
 
-export function EntityPreviewCard({ item, entityData }: EntityPreviewCardProps) {
-  const table = item.entity_table ?? item.content_type;
-
-  if (!entityData) {
-    return <FallbackPreview item={item} />;
+const pick = (row: Record<string, unknown>, keys: string[]): string | null => {
+  for (const key of keys) {
+    const value = row[key];
+    if (typeof value === 'string' && value.trim()) return value.trim();
+    if (typeof value === 'number' && Number.isFinite(value)) return String(value);
   }
+  return null;
+};
+const httpUrl = (value: unknown) =>
+  typeof value === 'string' && /^https?:\/\//i.test(value) ? value : null;
+const firstImage = (row: Record<string, unknown>) =>
+  httpUrl(row.image_url) ??
+  httpUrl(row.cover_image_url) ??
+  httpUrl(row.logo_url) ??
+  (Array.isArray(row.images) ? httpUrl(row.images[0]) : null);
 
-  const loading = (
-    <div className="flex items-center justify-center py-8">
-      <TrackLoader size={16} />
+/** One compact record card for every entity type: image, name, key facts, short description. */
+function RecordCard({
+  row,
+  fallbackTitle,
+}: {
+  row: Record<string, unknown>;
+  fallbackTitle: string;
+}) {
+  const name = pick(row, ['name', 'title']) ?? fallbackTitle;
+  const kind = pick(row, ['category', 'event_type', 'profession', 'venue_type', 'type']);
+  const place = [
+    pick(row, ['venue_name']),
+    pick(row, ['city', 'city_name']),
+    pick(row, ['country', 'country_code']),
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const when = pick(row, ['start_date', 'published_at', 'birth_date']);
+  const description = pick(row, ['short_description', 'description', 'excerpt', 'bio']);
+  const link = httpUrl(row.website) ?? httpUrl(row.url) ?? httpUrl(row.ticket_url);
+  return (
+    <div className="space-y-2 px-4 py-2 md:px-6">
+      <div className="flex items-center gap-2">
+        <ReviewThumb src={firstImage(row)} name={name} size="md" />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-semibold">{name}</p>
+          {(kind || place) && (
+            <p className="truncate text-xs text-muted-foreground">
+              {[kind, place].filter(Boolean).join(' · ')}
+            </p>
+          )}
+          {when && (
+            <p className="text-xs text-muted-foreground tabular-nums">{when.slice(0, 10)}</p>
+          )}
+        </div>
+      </div>
+      {description && (
+        <p className="line-clamp-3 break-words text-sm leading-relaxed text-muted-foreground">
+          {description}
+        </p>
+      )}
+      {link && (
+        <a
+          href={link}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-8 items-center text-xs underline underline-offset-4"
+        >
+          {link.replace(/^https?:\/\/(www\.)?/i, '').split('/')[0]}
+        </a>
+      )}
     </div>
   );
+}
 
-  switch (table) {
-    case 'venues':
-      return (
-        <Suspense fallback={loading}>
-          <VenueCard venue={entityData as ComponentProps<typeof VenueCard>['venue']} />
-        </Suspense>
-      );
-    case 'events':
-      return (
-        <Suspense fallback={loading}>
-          <EventCard event={entityData as ComponentProps<typeof EventCard>['event']} />
-        </Suspense>
-      );
-    case 'news_articles':
-      return (
-        <Suspense fallback={loading}>
-          <NewsCard article={entityData as ComponentProps<typeof NewsCard>['article']} />
-        </Suspense>
-      );
-    case 'personalities':
-      return (
-        <Suspense fallback={loading}>
-          <PersonalityCard
-            personality={entityData as ComponentProps<typeof PersonalityCard>['personality']}
-          />
-        </Suspense>
-      );
-    default:
-      return <FallbackPreview item={item} />;
+const CARD_TABLES = new Set(['venues', 'events', 'news_articles', 'personalities']);
+
+export function EntityPreviewCard({ item, entityData }: EntityPreviewCardProps) {
+  const table = item.entity_table ?? item.content_type;
+  const meta = (item.meta ?? {}) as Record<string, unknown>;
+  // A field proposal on a loaded record: preview the whole record with that field marked.
+  if (entityData && typeof meta.field === 'string' && 'proposed_value' in meta) {
+    return (
+      <div className="px-4 py-2 md:px-6">
+        <RecordPreview
+          record={entityData}
+          title={item.title}
+          flags={[
+            {
+              field: meta.field,
+              reason: 'Proposed change. Approve only if a source supports it.',
+              proposed: meta.proposed_value ?? null,
+            },
+          ]}
+        />
+      </div>
+    );
   }
+  if (!entityData || !CARD_TABLES.has(table ?? '')) {
+    return <FallbackPreview item={item} />;
+  }
+  return <RecordCard row={entityData} fallbackTitle={item.title} />;
 }

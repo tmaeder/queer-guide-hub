@@ -220,6 +220,8 @@ export interface ChatCompletionOptions {
   waitMs?: number
   /** Wall-clock deadline (epoch ms) past which the router never sleeps. */
   deadlineAt?: number
+  /** 'openai' sends this one call to OpenAI, skipping NVIDIA and Workers AI (same as USE_OPENAI=1). */
+  backend?: 'openai'
 }
 
 export interface ChatCompletionResult {
@@ -286,6 +288,7 @@ export async function chatCompletion(
     max_tokens = 2000,
     response_format,
   } = options
+  const forceOpenAI = Deno.env.get('USE_OPENAI') === '1' || options.backend === 'openai'
 
   // NVIDIA first. Returns { served: false } — never throws — when it is not
   // configured, disabled, excluded for this caller, circuit-open, out of rate
@@ -294,7 +297,7 @@ export async function chatCompletion(
   // that check is the only added work, and the outgoing request is unchanged.
   //
   // USE_OPENAI=1 means "force the legacy OpenAI path", so it skips NVIDIA too.
-  if (Deno.env.get('USE_OPENAI') !== '1') {
+  if (!forceOpenAI) {
     const nv = await tryNvidia(
       { messages, model, temperature, max_tokens },
       {
@@ -316,7 +319,7 @@ export async function chatCompletion(
     }
   }
 
-  const cf = Deno.env.get('USE_OPENAI') === '1' ? null : cfWorkersAiConfig()
+  const cf = forceOpenAI ? null : cfWorkersAiConfig()
   const effectiveModel = cf ? mapToCfModel(model) : model
 
   // CF Workers AI: native /ai/run (proven-good). OpenAI: compat chat/completions.

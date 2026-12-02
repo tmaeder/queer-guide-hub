@@ -69,21 +69,19 @@ describe('review evidence', () => {
         }}
       />,
     );
-    expect(screen.getByText('Community centre · Zürich, Switzerland')).toBeVisible();
+    expect(screen.getByText('Preview · Zürich, Switzerland')).toBeVisible();
     expect(screen.getByText('42 Main Street')).toBeVisible();
     expect(screen.getByText(/We have moved/)).toBeVisible();
-    expect(screen.getByRole('region', { name: 'Recent existence signals' })).toHaveTextContent(
-      '404',
-    );
-    expect(screen.getByText(/broken website or a past event/)).toBeVisible();
-    expect(screen.getByText(/not verification/)).toBeVisible();
+    fireEvent.click(screen.getByText(/Existence signals/));
+    expect(screen.getByText(/404/)).toBeVisible();
+    expect(screen.getByText(/does not prove closure/)).toBeVisible();
   });
   it('makes unavailable evidence explicit and supports retrying a failed live read', () => {
     state.context = { isError: true };
     render(<ReviewEvidencePanel item={item} />);
     expect(screen.getByRole('alert')).toHaveTextContent('could not be loaded');
-    expect(screen.getByText(/No source link or supporting quotation/)).toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: 'Reload current record' }));
+    expect(screen.queryByRole('region', { name: 'Source evidence' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Reload' }));
     expect(state.reload).toHaveBeenCalledOnce();
   });
   it('distinguishes live values from the proposal snapshot', () => {
@@ -97,8 +95,8 @@ describe('review evidence', () => {
         }}
       />,
     );
-    expect(screen.getByText('Current category').parentElement).toHaveTextContent('bar');
-    expect(screen.getByText('Proposed category').parentElement).toHaveTextContent('cafe');
+    expect(screen.getByText('Now').parentElement).toHaveTextContent('bar');
+    expect(screen.getByText('After').parentElement).toHaveTextContent('cafe');
   });
   it('does not treat arbitrary metadata or unsafe links as sources', () => {
     expect(reviewHttpUrl('javascript:alert(1)')).toBeNull();
@@ -112,5 +110,24 @@ describe('review evidence', () => {
     expect(
       reviewCitations({ citations: [{ url: 'https://example.org', quote: 'Source quotation' }] }),
     ).toHaveLength(1);
+  });
+  it('states the country check in one sentence with a link to the pin', () => {
+    state.context = {
+      data: { record: { latitude: 0, longitude: -160 }, location: null, signals: [] },
+    };
+    render(
+      <ReviewEvidencePanel
+        item={{
+          ...item,
+          queue_type: 'geography',
+          meta: { checks: { country_match: false, country_code: 'US', polygon_country: null } },
+        }}
+      />,
+    );
+    expect(screen.getByText(/The pin is in no country/)).toHaveTextContent('Filed under US');
+    expect(screen.getByRole('link', { name: /View pin on map/ })).toHaveAttribute(
+      'href',
+      expect.stringContaining('mlat=0&mlon=-160'),
+    );
   });
 });

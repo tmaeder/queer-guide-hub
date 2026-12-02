@@ -14,6 +14,25 @@ function png(w,h,blank=false) {
 const rules=[{value:'helloasso.com',match_mode:'suffix',class:'aggregator'},{value:'facebook',match_mode:'label',class:'social'},{value:'wordpress',match_mode:'label',class:'builder'}];
 const noProvider=async()=>({outcome:'not_indexed',logo:null});
 
+test('explicit header marks work without an image CSS class',()=>{
+ for(const html of [
+  '<title>Blue Bar</title><header><img src="/images/logo@2x.png" alt="Blue Bar Logo"></header>',
+  '<title>Blue Bar</title><header><a href="/" class="standard-logo header--logo--link"><img src="/asset.png" alt="Blue Bar"></a></header>',
+  '<title>Blue Bar &amp; Kitchen</title><header><img src="/logo.png" alt="Blue Bar &amp; Kitchen logo"></header>',
+ ]) assert.equal(officialLogoCandidates(html,'Blue Bar','https://example.com/','https://example.com/')[0].automatic,true);
+});
+test('additional header declarations preserve identity and artwork exclusions',()=>{
+ for(const fragment of [
+  '<img src="/portrait.png" alt="Blue Bar">',
+  '<img src="/logo.png" alt="Other Bar logo">',
+  '<img class="sponsor" src="/logo.png" alt="Blue Bar logo">',
+  '<a href="/tickets" class="logo"><img src="/poster.png" alt="Blue Bar"></a>',
+  '<a href="https://other.example/" class="logo"><img src="/poster.png" alt="Blue Bar"></a>',
+ ]) assert.equal(officialLogoCandidates('<title>Blue Bar</title><header>'+fragment+'</header>','Blue Bar','https://example.com/','https://example.com/').some(c=>c.source==='official_header_declaration'&&c.automatic),false,fragment);
+ const body='<title>Blue Bar</title><main><img src="/logo.png" alt="Blue Bar logo"></main>';
+ assert.equal(officialLogoCandidates(body,'Blue Bar','https://example.com/','https://example.com/').some(c=>c.automatic),false);
+});
+
 test('unwrap Google Translate and reject unsafe nested destinations',()=>{
  assert.equal(canonicalLogoWebsite('https://translate.google.com/website?u=https%3A%2F%2Fbarjedersicht.de%2F'), 'https://barjedersicht.de/');
  assert.equal(canonicalLogoWebsite('https://translate.google.com/website?u=http%3A%2F%2F127.0.0.1%2F'),null);

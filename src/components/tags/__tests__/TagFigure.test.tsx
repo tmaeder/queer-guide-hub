@@ -150,6 +150,16 @@ describe('formatImageCredit', () => {
     ).toBe('A · CC BY-SA 4.0 · via Wikimedia Commons');
   });
 
+  it("credits a venue's own website photo by domain, without a source tautology", () => {
+    expect(
+      formatImageCredit({
+        attribution: 'burgerandlobster.com',
+        license: "Photo from the venue's website",
+        source: 'venue_website',
+      }),
+    ).toBe("burgerandlobster.com · Photo from the venue's website");
+  });
+
   it('labels the P18 source as Commons, which is where the file actually lives', () => {
     expect(formatImageCredit({ attribution: 'A', license: 'CC0', source: 'wikidata:p18' })).toBe(
       'A · CC0 · via Wikimedia Commons',

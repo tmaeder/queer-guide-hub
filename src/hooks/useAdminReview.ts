@@ -14,6 +14,36 @@ export interface ReviewItem extends TriageItem {
   sla_hours?: number | null;
   public_impact: boolean;
   can_reopen: boolean;
+  /** Why a person is asked (worklist rows only). Null/absent = a machine may decide it. */
+  human_reason?: HumanReason | null;
+  /** Researched suggestion from admin_review_recommendations, attached by the worklist RPC. */
+  research_recommendation?: ResearchRecommendation | null;
+}
+export interface ResearchRecommendation {
+  recommendation: 'approve' | 'reject';
+  reason: string;
+  evidence: { url?: string; quote?: string }[];
+  /** Values the decision should submit, e.g. fields to fill. */
+  payload: Record<string, unknown>;
+}
+/** Mirrors api_private.admin_review_human_reason(); the server decides, the UI only labels. */
+export type HumanReason =
+  | 'personality_duplicate'
+  | 'namesake'
+  | 'safety_notes'
+  | 'accessibility'
+  | 'moderation'
+  | 'brand_ownership'
+  | 'personality_publication'
+  | 'conflict'
+  | 'machine_failed'
+  | 'geography_country'
+  | 'safety';
+export interface MachineDecision {
+  at: string;
+  source: string;
+  outcome: string;
+  note: string;
 }
 export interface ReviewSource {
   key: string;
@@ -49,11 +79,25 @@ export interface ReviewPage {
   worklist_available?: boolean;
   worklist_as_of?: string | null;
   research_enabled?: boolean;
+  /** Cases a person must decide (scope 'human'). */
+  human_total?: number;
+  /** Summary RPC only: rows machines closed in the last 24 hours. */
+  machine_decided_24h?: number;
+  machine_recent?: MachineDecision[];
 }
 export interface ReviewFilters {
   queues: string[] | null;
   search: string;
-  scope: 'ready' | 'research' | 'blocked' | 'all' | 'decisions' | 'safety' | 'overdue' | 'public';
+  scope:
+    | 'human'
+    | 'ready'
+    | 'research'
+    | 'blocked'
+    | 'all'
+    | 'decisions'
+    | 'safety'
+    | 'overdue'
+    | 'public';
   sort: 'priority' | 'age' | 'confidence';
   page: number;
 }
@@ -66,7 +110,7 @@ export function useAdminReview(filters: ReviewFilters) {
     queryFn: async ({ signal }): Promise<ReviewPage> => {
       const { data: rawData, error } = await untypedSupabase
         .rpc(
-          ['ready', 'research', 'blocked'].includes(filters.scope)
+          WORKLIST_SCOPES.includes(filters.scope)
             ? 'get_admin_review_worklist'
             : 'get_admin_review_queue',
           {
@@ -101,6 +145,7 @@ export function useAdminReview(filters: ReviewFilters) {
               worklist_available: data.worklist_available ?? old?.worklist_available,
               worklist_as_of: data.worklist_as_of ?? old?.worklist_as_of,
               research_enabled: data.research_enabled ?? old?.research_enabled,
+              human_total: data.human_total ?? old?.human_total,
             },
       );
       return data;
@@ -245,39 +290,6 @@ export function useReviewLookup(table: ReviewLookupType, search: string, enabled
   });
 }
 
-export function useReviewBulk() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: async (args: { ids: string[]; action: 'approve' | 'reject'; notes: string }) => {
-      const { data, error } = await untypedRpc<{ ok: boolean; count: number }>(
-        'admin_review_bulk',
-        {
-          p_queue_type: 'staging',
-          p_item_ids: args.ids,
-          p_action: args.action,
-          p_notes: args.notes || null,
-        },
-      );
-      if (error) throw new Error(error.message);
-      if (!data?.ok) throw new Error('The bulk decision was not saved. Please retry.');
-      await untypedRpc('reconcile_admin_review_cases', {
-        p_queue_type: 'staging',
-        p_item_ids: args.ids,
-      }).catch(() => undefined);
-      return data;
-    },
-    onSettled: () => {
-      void qc.invalidateQueries({ queryKey: ['admin-review'] });
-      void qc.invalidateQueries({ queryKey: ['admin-review-item'] });
-      void qc.invalidateQueries({ queryKey: ['review-context'] });
-      void qc.invalidateQueries({ queryKey: ['venue-match-review'] });
-      void qc.invalidateQueries({ queryKey: ['admin-review-summary'] });
-      void qc.invalidateQueries({ queryKey: ['admin-counts'] });
-      void qc.invalidateQueries({ queryKey: ['triage-queue'] });
-    },
-  });
-}
-
 type ReviewSummary = Pick<
   ReviewPage,
   | 'all_total'
@@ -295,9 +307,20 @@ type ReviewSummary = Pick<
   | 'worklist_available'
   | 'worklist_as_of'
   | 'research_enabled'
+  | 'human_total'
+  | 'machine_decided_24h'
+  | 'machine_recent'
 >;
-// Shared landing scope for the review workspace. Sidebar counts use a separate summary RPC.
-export const DEFAULT_REVIEW_SCOPE: ReviewFilters['scope'] = 'ready';
+// Shared landing scope for the review workspace: only the cases a person must decide.
+// Sidebar counts use a separate summary RPC.
+export const DEFAULT_REVIEW_SCOPE: ReviewFilters['scope'] = 'human';
+/** Scopes served by get_admin_review_worklist (cases); the rest read raw source rows. */
+export const WORKLIST_SCOPES: ReadonlyArray<ReviewFilters['scope']> = [
+  'human',
+  'ready',
+  'research',
+  'blocked',
+];
 
 async function fetchReviewSummary({
   signal,
@@ -365,5 +388,155 @@ export function useSelectedReviewItem(
       return data;
     },
     staleTime: 30_000,
+  });
+}
+
+/**
+ * Machine activity for the review header and Automation tab. Its own query key, so it never
+ * hydrates or races the sidebar summary cache that useAdminReview shares with the page; refreshed
+ * every five minutes because a 24-hour total does not move faster than that.
+ */
+export function useReviewMachineActivity() {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ['admin-review-machine', user?.id],
+    enabled: !!user?.id,
+    queryFn: async ({ signal }) => {
+      const { data, error } = await untypedSupabase
+        .rpc('get_admin_review_work_summary')
+        .abortSignal(signal);
+      if (error) throw new Error(error.message);
+      const summary = (data ?? {}) as ReviewSummary;
+      return {
+        decided24h: summary.machine_decided_24h,
+        recent: [...(summary.machine_recent ?? [])].sort((a, b) => b.at.localeCompare(a.at)),
+        researchEnabled: summary.research_enabled,
+        researchTotal: summary.research_total,
+        blockedTotal: summary.blocked_total,
+        readyTotal: summary.ready_total,
+      };
+    },
+    staleTime: 5 * 60_000,
+    refetchInterval: 5 * 60_000,
+  });
+}
+
+export interface RegionRecord {
+  case_id: string;
+  city_id: string;
+  name: string;
+  country_code: string | null;
+  kind: 'region' | 'non_city';
+  venues: number;
+  events: number;
+  people: number;
+}
+/**
+ * Geography cases blocked on relinking: a state or county used as a city, or a record that is not
+ * a city but still has venues, events or birthplaces. Read-only; they leave the queue once their
+ * links are moved.
+ */
+export function useReviewRegionRecords() {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ['admin-review-region-records', user?.id],
+    enabled: !!user?.id,
+    queryFn: async ({ signal }) => {
+      const { data, error } = await untypedSupabase
+        .rpc('get_admin_review_region_records')
+        .abortSignal(signal);
+      if (error) throw new Error(error.message);
+      return (data ?? []) as RegionRecord[];
+    },
+    staleTime: 5 * 60_000,
+  });
+}
+
+export interface CohortResult {
+  done: number;
+  skipped: number;
+  failed: number;
+  firstError?: string;
+}
+/**
+ * "Apply to N like this": one decision over a cohort of similar rows. Staging keeps its batch RPC;
+ * every other source goes row by row through decideReview, i.e. the same RPC and the same server
+ * gates as a single click. A row the server refuses is counted, never retried silently. The caller
+ * is responsible for excluding outing/safety rows (see isBulkSafe in the review page).
+ */
+export function useReviewCohortBulk() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (args: {
+      items: ReviewItem[];
+      /** 'suggested' = each row's own research_recommendation (action + payload). */
+      action: 'approve' | 'reject' | 'suggested';
+      notes: string;
+    }): Promise<CohortResult> => {
+      const result: CohortResult = { done: 0, skipped: 0, failed: 0 };
+      const staging =
+        args.action === 'suggested'
+          ? []
+          : args.items.filter((item) => item.queue_type === 'staging');
+      if (staging.length && args.action !== 'suggested') {
+        const { data, error } = await untypedRpc<{ ok: boolean; count: number }>(
+          'admin_review_bulk',
+          {
+            p_queue_type: 'staging',
+            p_item_ids: staging.map((item) => item.id),
+            p_action: args.action,
+            p_notes: args.notes || null,
+          },
+        );
+        if (error || !data?.ok) {
+          result.failed += staging.length;
+          result.firstError = error?.message ?? 'The bulk decision was not saved.';
+        } else {
+          result.done += data.count;
+          result.skipped += staging.length - data.count;
+          await untypedRpc('reconcile_admin_review_cases', {
+            p_queue_type: 'staging',
+            p_item_ids: staging.map((item) => item.id),
+          }).catch(() => undefined);
+        }
+      }
+      for (const item of args.items) {
+        if (args.action !== 'suggested' && item.queue_type === 'staging') continue;
+        const suggestion = item.research_recommendation;
+        if (args.action === 'suggested' && !suggestion) {
+          result.skipped += 1;
+          continue;
+        }
+        try {
+          await decideReview(
+            args.action === 'suggested' && suggestion
+              ? {
+                  item,
+                  action: suggestion.recommendation,
+                  notes: args.notes || suggestion.reason,
+                  payload: suggestion.payload,
+                }
+              : { item, action: args.action as 'approve' | 'reject', notes: args.notes },
+          );
+          result.done += 1;
+        } catch (err) {
+          result.failed += 1;
+          result.firstError ??= err instanceof Error ? err.message : String(err);
+        }
+      }
+      return result;
+    },
+    onSettled: () => {
+      for (const key of [
+        'admin-review',
+        'admin-review-item',
+        'review-context',
+        'review-case-details',
+        'admin-review-summary',
+        'admin-review-machine',
+        'admin-counts',
+      ])
+        void qc.invalidateQueries({ queryKey: [key] });
+    },
   });
 }

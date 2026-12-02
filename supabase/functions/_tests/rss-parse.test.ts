@@ -1,5 +1,16 @@
 import { assertEquals } from 'jsr:@std/assert'
-import { parseRssItems, parseItunesDuration } from '../source-rss-news/rss-parse.ts'
+import { parseRssItems, parseItunesDuration, rssBatchLimits, rssRemainingItems } from '../source-rss-news/rss-parse.ts'
+
+Deno.test('RSS invocation limits bound legacy requests and remaining parse work', () => {
+  assertEquals(rssBatchLimits(undefined, undefined), { maxFeeds: 1, maxArticles: 20 })
+  assertEquals(rssBatchLimits(15, 100), { maxFeeds: 1, maxArticles: 20 })
+  assertEquals(rssBatchLimits(Infinity, 'invalid'), { maxFeeds: 1, maxArticles: 20 })
+  assertEquals(rssBatchLimits(-1, 0), { maxFeeds: 1, maxArticles: 1 })
+  assertEquals(rssBatchLimits('2.9', '10'), { maxFeeds: 1, maxArticles: 10 })
+  assertEquals(rssRemainingItems(20, 15), 5)
+  assertEquals(rssRemainingItems(20, 20), 0)
+  assertEquals(rssRemainingItems(20, 25), 0)
+})
 
 const PODCAST_ITEM = `<rss><channel>
 <item>
@@ -23,6 +34,29 @@ const NEWS_ITEM = `<rss><channel>
   <enclosure url="https://news.example/photo.jpg" type="image/jpeg"/>
 </item>
 </channel></rss>`
+
+Deno.test('RSS text budget admits complete entries before expensive cleanup', () => {
+  const article = '<item><title>Headline</title><link>https://example.com/story</link><description><![CDATA[<p>Complete article body.</p>]]></description></item>'
+  const xml = `<rss><channel>${article.repeat(20)}</channel></rss>`
+  const items = parseRssItems(xml, false, 20, 60)
+  assertEquals(items.length, 2)
+  assertEquals(items.map(item => item.content), ['Complete article body.', 'Complete article body.'])
+  assertEquals(parseRssItems(xml, false, 20, 1).length, 1)
+})
+
+Deno.test('RSS invocation budget stops actual parsing at twenty items', () => {
+  const item = NEWS_ITEM.match(/<item>[\s\S]*?<\/item>/)![0]
+  const feed = `<rss><channel>${item.repeat(100)}</channel></rss>`
+  let accumulated = 0
+  const counts = []
+  for (let source = 0; source < 4; source++) {
+    const items = parseRssItems(feed, false, rssRemainingItems(20, accumulated))
+    counts.push(items.length)
+    accumulated += items.length
+  }
+  assertEquals(counts, [20, 0, 0, 0])
+  assertEquals(accumulated, 20)
+})
 
 Deno.test('parseRssItems — podcast mode extracts audio + duration + media_type', () => {
   const [item] = parseRssItems(PODCAST_ITEM, true)

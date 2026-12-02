@@ -34,8 +34,36 @@ export type LegalSourceType = (typeof LEGAL_SOURCE_TYPES)[number];
 export const CLINICAL_SOURCE_TYPES = ['clinical_guideline'] as const;
 export type ClinicalSourceType = (typeof CLINICAL_SOURCE_TYPES)[number];
 
+/**
+ * An authoritative expert restatement of existing law — soft law.
+ *
+ * The Yogyakarta Principles (2006) and the Yogyakarta Principles plus 10 (2017) are
+ * the reason this type exists. They are neither a treaty nor a statute nor an
+ * intergovernmental resolution: both were adopted by a meeting of human-rights
+ * EXPERTS, which the 2017 document states in its own words. Every published
+ * `resolution` row in this corpus is intergovernmental and names its adopting body
+ * (GA res 217 A, GA res 48/141, A/RES/61/295), so typing Yogyakarta that way — and
+ * rendering it under "Source of law" — would publish an experts' meeting as though
+ * the General Assembly had adopted it.
+ *
+ * Kept apart from LEGAL_SOURCE_TYPES and CLINICAL_SOURCE_TYPES rather than folded
+ * into either, for the same reason those two are separate: the three publish under
+ * different rules and render as different cards. A legal citation needs a
+ * jurisdiction; a guideline and a restatement need a year — a restatement because
+ * there are two Yogyakarta documents eleven years apart and which one a definition
+ * rests on changes what it covers. Enforced by
+ * `tag_sources_public_requires_citation` — see
+ * `supabase/migrations/99991796066118_tag_sources_soft_law_yogyakarta.sql`.
+ */
+export const SOFT_LAW_SOURCE_TYPES = ['soft_law'] as const;
+export type SoftLawSourceType = (typeof SOFT_LAW_SOURCE_TYPES)[number];
+
 /** Everything a human may publish, as against backfill provenance. */
-export const CITABLE_SOURCE_TYPES = [...LEGAL_SOURCE_TYPES, ...CLINICAL_SOURCE_TYPES] as const;
+export const CITABLE_SOURCE_TYPES = [
+  ...LEGAL_SOURCE_TYPES,
+  ...CLINICAL_SOURCE_TYPES,
+  ...SOFT_LAW_SOURCE_TYPES,
+] as const;
 
 export const INSTRUMENT_STATUSES = [
   'in_force',

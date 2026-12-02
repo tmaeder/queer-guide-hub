@@ -69,7 +69,7 @@ export function UserStatsCards() {
               {isLoading ? (
                 <Skeleton className="w-16 h-9" />
               ) : (
-                <p className="text-2xl font-bold md:text-3xl">
+                <p className="text-headline font-bold">
                   {data?.[card.key]?.toLocaleString() ?? '—'}
                 </p>
               )}

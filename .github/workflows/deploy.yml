@@ -5,6 +5,16 @@ on:
     branches: [main]
     paths:
       - "workers/search-proxy/**"
+      # API hostname bundles the website's anonymous content handler and metadata.
+      - "functions/api/v1/**"
+      - "functions/_lib/**"
+      - "public/openapi.json"
+      - "src/lib/seoMeta.ts"
+      - "src/lib/marketplaceTaxonomy.ts"
+      - "src/lib/trimTrailingSlashes.ts"
+      - "src/lib/rights/equalityScoreMethod.ts"
+      - "src/config/technicalPages.ts"
+      - "src/utils/equalityScore.ts"
       - "workers/ingest/**"
       - "workers/assistant/**"
       - "workers/submit/**"
@@ -22,6 +32,8 @@ on:
       # for high-risk countries in search-proxy.
       - "workers/_shared/**"
       - ".github/workflows/deploy.yml"
+      - "scripts/verify-search-first-requests.mjs"
+      - "scripts/smoke.sh"
   workflow_dispatch: {}
 
 permissions:
@@ -166,4 +178,6 @@ jobs:
       SEARCH_URL: ${{ vars.SEARCH_URL }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Verify first search requests without retries
+        run: node scripts/verify-search-first-requests.mjs
       - run: bash scripts/smoke.sh
