@@ -223,7 +223,11 @@ export function EditorSidebar({
               <div key={att.id} className="flex items-center gap-2 p-2 rounded-element bg-muted/40">
                 {att.media?.mime_type?.startsWith('image/') ? (
                   <img
-                    src={att.media.storage_path}
+                    src={
+                      att.media.storage_bucket === 'r2'
+                        ? (att.media.source_url ?? undefined)
+                        : att.media.storage_path
+                    }
                     alt={att.media.original_filename}
                     className="w-10 h-10 rounded-element object-cover flex-shrink-0"
                   />
