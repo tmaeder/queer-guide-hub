@@ -57,7 +57,9 @@ beforeEach(async () => {
   state.deleted.mockReset().mockResolvedValue(undefined);
   state.admin.mockReset().mockResolvedValue(new Response('Forbidden', { status: 403 }));
   vi.resetModules();
-  await import('../../supabase/functions/upload-image-r2/index.ts');
+  // Keep Deno modules outside the Pages TypeScript project; Vitest loads them at runtime.
+  const entrypoint = '../../supabase/functions/upload-image-r2/index.ts';
+  await import(entrypoint);
 });
 afterEach(() => vi.unstubAllGlobals());
 describe('public R2 upload authorization', () => {
