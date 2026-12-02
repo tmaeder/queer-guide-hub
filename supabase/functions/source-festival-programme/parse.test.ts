@@ -60,3 +60,14 @@ Deno.test('fenced model output preserves literal programme evidence', async () =
   const events = evidenceEvents(extracted?.events, 'Carnival takes place 17 January 2027.', scan.website)
   assertEquals(events.map((event) => [event.title, event.start]), [['Carnival', '2027-01-17']])
 })
+
+Deno.test('German programme prose preserves literal local screening times',()=>{
+ const text='Skiff am 5. November 2026 um 20:30 Uhr im Cinema.'
+ const found=evidenceEvents([{title:'Skiff',date_text:'5. November 2026 um 20:30 Uhr',venue:'Cinema'}],text,scan.website,'Europe/Berlin')
+ assertEquals(found[0].start,'2026-11-05T19:30:00.000Z')
+ assertEquals(evidenceDate('31.11.2026'),null)
+})
+Deno.test('native programme identity survives a published time correction',()=>{
+ const original={...programmeEvents(page([event]),scan.website).events[0],sourceKey:'official-occurrence-1'}
+ assertEquals(programmeSourceId(original,scan),programmeSourceId({...original,start:'2027-01-17T19:00:00+11:00'},scan))
+})
