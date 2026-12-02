@@ -1,3 +1,4 @@
+import { retryStatementTimeout } from '../_shared/retry-statement-timeout.ts'
 import { purgeUserR2Images } from '../_shared/public-image-r2.ts'
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.50.5";
 
@@ -98,10 +99,10 @@ Deno.serve(async (req) => {
     const { data: objects } = await admin.rpc('list_my_storage_objects', { p_user_id: targetId })
 
     const rpc = mode === 'delete' ? 'admin_delete_user' : 'admin_anonymize_user'
-    const { data: result, error: rpcError } = await userClient.rpc(rpc, {
+    const { data: result, error: rpcError } = await retryStatementTimeout(() => userClient.rpc(rpc, {
       p_user_id: targetId,
       p_reason: reason,
-    })
+    }))
     if (rpcError) {
       console.error(`${rpc} failed`, rpcError)
       // The RPC's own guards (not an admin, target holds admin, self-delete)
