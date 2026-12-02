@@ -75,7 +75,7 @@ describe('group suggestion is never offered for outing or safety groups', () => 
 
 describe('admin_review_recommendations migration', () => {
   const sql = readFileSync(
-    join(process.cwd(), 'supabase/migrations/99991796194629_admin_review_recommendations.sql'),
+    join(process.cwd(), 'supabase/migrations/99991796196049_admin_review_recommendations.sql'),
     'utf8',
   ).replace(/^\s*--.*$/gm, '');
   it('is staff-read only and service_role written', () => {
