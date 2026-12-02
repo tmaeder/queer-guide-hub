@@ -141,7 +141,17 @@ with tempfile.TemporaryDirectory(prefix='qg-spots-p3-') as directory:
         assert len(optimized) == 1
         subprocess.run(command, input=optimized[0].read_text(), text=True, check=True, stdout=subprocess.DEVNULL)
         assert snapshot() == before, 'optimized directory changed rows, order, totals or visibility'
+        # Chronological rebuilds apply the legacy list after the MCP timestamp.
+        legacy = ROOT / 'supabase/migrations/99991796204640_spots_p3_list.sql'
+        subprocess.run(command, input=legacy.read_text(), text=True, check=True, stdout=subprocess.DEVNULL)
+        replay = list((ROOT / 'supabase/migrations').glob('*_spots_list_optimized_replay_order.sql'))
+        assert len(replay) == 1
+        subprocess.run(command, input=replay[0].read_text(), text=True, check=True, stdout=subprocess.DEVNULL)
+        assert snapshot() == before, 'ordered replay changed directory behavior'
+        language = subprocess.run(command, input="select lanname from pg_proc p join pg_language l on l.oid=p.prolang where p.oid='api_private.list_spots(text,text,text,uuid,integer,integer)'::regprocedure;", text=True, capture_output=True, check=True)
+        assert language.stdout.strip() == 'plpgsql', 'legacy SQL overwrote optimized function'
         subprocess.run(command, input=ASSERTIONS, text=True, check=True, stdout=subprocess.DEVNULL)
+        print('PASS: 52 deployment/rebuild parity cases covering order, images, cities, filters, pagination and visibility')
         print('PASS: 26 before/after directory parity cases covering order, images, cities, filters, pagination and visibility')
         print('PASS: spots migrations, collision suffixes, redirects, restored duplicates, index, role/search/pagination filters, anonymous and member visibility, helper grants')
     finally:
