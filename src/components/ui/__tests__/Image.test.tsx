@@ -43,6 +43,30 @@ function stubLoadState({ complete, naturalWidth }: { complete: boolean; naturalW
 const REAL = 'https://img.example.com/venue.jpg';
 
 describe('Image', () => {
+  it('uses measured lazy-image sizes while keeping priority images eager', () => {
+    stubLoadState({ complete: false, naturalWidth: 0 });
+    const { container, rerender } = render(<Image src={REAL} alt="venue" sizes="40vw" />);
+    const img = container.querySelector('img')!;
+    expect(img).toHaveAttribute('sizes', 'auto, 40vw');
+    expect(img.srcset).toContain('320w');
+    rerender(<Image src={REAL} alt="venue" sizes="40vw" priority />);
+    expect(img).toHaveAttribute('sizes', '40vw');
+    expect(img).toHaveAttribute('loading', 'eager');
+    expect(img).toHaveAttribute('fetchpriority', 'high');
+    expect(img).toHaveAttribute('decoding', 'async');
+  });
+
+  it('retries the raw source without reintroducing the failed mirror in a srcset', () => {
+    stubLoadState({ complete: false, naturalWidth: 0 });
+    const { container } = render(
+      <Image optimizedUrl={REAL} thumbnailUrl="https://img.example.com/thumb.jpg" alt="venue" />,
+    );
+    const img = container.querySelector('img')!;
+    fireEvent.error(img);
+    expect(img).toHaveAttribute('src', REAL);
+    expect(img).not.toHaveAttribute('srcset');
+  });
+
   beforeEach(() => {
     vi.useFakeTimers();
     silenceSyntheticLoad();

@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { act, render } from '@testing-library/react';
 import { ExternalImg } from '../ExternalImg';
 
@@ -77,5 +77,56 @@ describe('ExternalImg without a fallback', () => {
   it('renders nothing when src is missing', () => {
     const { container } = render(<ExternalImg src={null} cfWidth={500} alt="" />);
     expect(container.querySelector('img')).toBeNull();
+  });
+});
+
+describe('ExternalImg loading', () => {
+  it('selects a responsive width and uses measured size only for lazy images', () => {
+    const { container, rerender } = render(
+      <ExternalImg src={RAW} cfWidth={1200} sizes="50vw" alt="" />,
+    );
+    const img = container.querySelector('img')!;
+    expect(img.getAttribute('srcset')).toContain('320w');
+    expect(img).toHaveAttribute('sizes', 'auto, 50vw');
+    rerender(<ExternalImg src={RAW} cfWidth={1200} sizes="50vw" loading="eager" alt="" />);
+    expect(img).toHaveAttribute('sizes', '50vw');
+    fail(container);
+    expect(img).not.toHaveAttribute('srcset');
+    expect(img).not.toHaveAttribute('sizes');
+  });
+
+  it('fades completed photos and resets visibility when the source changes', () => {
+    const { container, rerender } = render(<ExternalImg src={RAW} cfWidth={500} alt="" />);
+    const img = container.querySelector('img')!;
+    expect(img).not.toHaveClass('loaded');
+    act(() => {
+      img.dispatchEvent(new Event('load'));
+    });
+    expect(img).toHaveClass('loaded');
+    rerender(<ExternalImg src="https://img.queer.guide/other.webp" cfWidth={500} alt="" />);
+    expect(img).not.toHaveClass('loaded');
+  });
+
+  it('reveals a cached photo even when its load event was missed', () => {
+    const complete = vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(true);
+    const naturalWidth = vi
+      .spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get')
+      .mockReturnValue(500);
+    try {
+      const { container } = render(<ExternalImg src={RAW} cfWidth={500} alt="" />);
+      expect(container.querySelector('img')).toHaveClass('loaded');
+    } finally {
+      complete.mockRestore();
+      naturalWidth.mockRestore();
+    }
+  });
+
+  it('reports failure only after the original also fails', () => {
+    const onError = vi.fn();
+    const { container } = render(<ExternalImg src={RAW} cfWidth={500} alt="" onError={onError} />);
+    fail(container);
+    expect(onError).not.toHaveBeenCalled();
+    fail(container);
+    expect(onError).toHaveBeenCalledOnce();
   });
 });

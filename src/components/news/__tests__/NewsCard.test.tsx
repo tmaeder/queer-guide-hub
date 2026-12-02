@@ -93,6 +93,12 @@ describe('NewsCard', () => {
     );
     expect(container.querySelector('[data-station-badge="megaphone"]')).not.toBeNull();
     fireEvent.error(container.querySelector('img')!);
+    expect(container.querySelector('img')).toHaveAttribute(
+      'src',
+      'https://img.queer.guide/images/a.jpg',
+    );
+    expect(container.querySelector('img')).not.toHaveAttribute('srcset');
+    fireEvent.error(container.querySelector('img')!);
     expect(container.querySelector('[data-station-badge]')).toBeNull();
     expect(container.querySelector('[data-fallback="station"]')).not.toBeNull();
   });
@@ -121,9 +127,9 @@ describe('NewsCard', () => {
         />
       </MemoryRouter>,
     );
-    expect(container.querySelector('img')).toHaveAttribute(
-      'src',
-      'https://img.queer.guide/images/a.jpg',
-    );
+    const img = container.querySelector('img')!;
+    expect(img.getAttribute('src')).toContain('/https://img.queer.guide/images/a.jpg');
+    expect(img.getAttribute('srcset')).toContain('320w');
+    expect(img.getAttribute('srcset')).not.toContain('pexels.com');
   });
 });

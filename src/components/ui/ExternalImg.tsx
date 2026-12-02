@@ -1,5 +1,6 @@
 import * as React from 'react';
-import { buildCfImageUrl } from '@/utils/cloudflareOptimizations';
+import { cn } from '@/lib/utils';
+import { buildCfSrcSet, buildCfImageUrl } from '@/utils/cloudflareOptimizations';
 import { imageCrossOrigin, imageReferrerPolicy } from '@/utils/imageHost';
 
 /**
@@ -7,13 +8,10 @@ import { imageCrossOrigin, imageReferrerPolicy } from '@/utils/imageHost';
  * hosts (publisher CDNs, stock photos). Serves the CF-resized copy first
  * (multi-MB originals → right-sized webp through img.queer.guide), degrades to
  * the untouched raw URL if CF's fetcher can't pull that host, and only then to
- * the caller's fallback texture. Keeps the call site's own markup — for the
- * full treatment (aspect frames, fade-in, source ladder) use `<Image>` instead.
+ * the caller's fallback. Responsive sources and a short fade preserve the
+ * call site's layout. For aspect frames and a source ladder use `<Image>`.
  */
-interface ExternalImgProps extends Omit<
-  React.ImgHTMLAttributes<HTMLImageElement>,
-  'src' | 'onError' | 'referrerPolicy'
-> {
+interface ExternalImgProps extends Omit<React.ImgHTMLAttributes<HTMLImageElement>, 'src'> {
   src: string | null | undefined;
   /** Explicit so jsx-a11y can see it (empty string for decorative images). */
   alt: string;
@@ -25,6 +23,8 @@ interface ExternalImgProps extends Omit<
    * failed thumbnail leaves no broken-image box.
    */
   fallbackSrc?: string;
+  /** Called only after both resized and original sources fail. */
+  onError?: React.ReactEventHandler<HTMLImageElement>;
 }
 
 type Stage = 'cf' | 'raw' | 'fallback';
@@ -36,6 +36,11 @@ export const ExternalImg = ({
   fallbackSrc,
   loading = 'lazy',
   decoding = 'async',
+  sizes,
+  className,
+  onLoad,
+  onError,
+  referrerPolicy,
   ...rest
 }: ExternalImgProps) => {
   const raw = src && src.trim() !== '' ? src : null;
@@ -51,24 +56,50 @@ export const ExternalImg = ({
     setStage(initial);
   }
 
-  if (stage === 'fallback' && !fallbackSrc) return null;
   const resolved =
     stage === 'cf' ? (cf as string) : stage === 'raw' ? (raw as string) : (fallbackSrc as string);
 
+  const [loadedSrc, setLoadedSrc] = React.useState<string | null>(null);
+  const imgRef = React.useRef<HTMLImageElement>(null);
+  React.useLayoutEffect(() => {
+    if (imgRef.current?.complete && imgRef.current.naturalWidth > 0) setLoadedSrc(resolved);
+  }, [resolved]);
+  const widths = [...new Set([160, 320, 480, 640, 800, 1200, cfWidth])]
+    .filter((width) => width <= cfWidth)
+    .sort((a, b) => a - b);
+  const srcSet = stage === 'cf' && raw ? buildCfSrcSet(raw, widths) : undefined;
+  const displaySize = sizes ?? `${Math.round(cfWidth / 2)}px`;
+
+  if (stage === 'fallback' && !fallbackSrc) return null;
+
   return (
     <img
+      {...rest}
+      ref={imgRef}
+      srcSet={srcSet}
+      sizes={srcSet ? (loading === 'lazy' ? `auto, ${displaySize}` : displaySize) : undefined}
+      className={cn('img-lazy-fade', loadedSrc === resolved && 'loaded', className)}
+      onLoad={(event) => {
+        setLoadedSrc(resolved);
+        onLoad?.(event);
+      }}
       crossOrigin={imageCrossOrigin(resolved)}
       src={resolved}
       alt={alt}
-      referrerPolicy={imageReferrerPolicy(resolved)}
+      referrerPolicy={referrerPolicy ?? imageReferrerPolicy(resolved)}
       loading={loading}
       decoding={decoding}
       onError={
         stage === 'fallback'
           ? undefined
-          : () => setStage((s) => (s === 'cf' && raw ? 'raw' : 'fallback'))
+          : (event) => {
+              if (stage === 'cf' && raw) setStage('raw');
+              else {
+                setStage('fallback');
+                onError?.(event);
+              }
+            }
       }
-      {...rest}
     />
   );
 };

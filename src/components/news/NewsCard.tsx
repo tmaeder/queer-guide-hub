@@ -1,3 +1,4 @@
+import { ExternalImg } from '@/components/ui/ExternalImg';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { CardHoverEffect } from '@/components/effects/CardHoverEffect';
 import { BookOpen } from '@/components/icons';
@@ -159,6 +160,13 @@ const NewsCardImpl = ({
     thumbnailUrl: imageAsset?.thumbnail_url ?? null,
   });
   const effectiveImage = resolvedSrc && !imgFailed ? resolvedSrc : fallbackSrc;
+  const imageWidth = variant === 'lead' ? 1920 : variant === 'compact' ? 480 : 1200;
+  const imageSizes =
+    variant === 'lead'
+      ? '100vw'
+      : variant === 'compact'
+        ? '160px'
+        : '(max-width: 768px) 100vw, 50vw';
   // Every variant but `lead` draws the station plate instead of a stock
   // texture when there is no usable photo. `lead` keeps the texture: its title
   // sits in white over the image, and a plate's disc would sit under it.
@@ -230,17 +238,19 @@ const NewsCardImpl = ({
         className="group block relative overflow-hidden rounded-container no-underline text-inherit focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <div className="relative w-full aspect-[16/9] md:aspect-[21/9] overflow-hidden bg-muted">
-          <img
+          <ExternalImg
             loading={priority ? 'eager' : 'lazy'}
             fetchPriority={priority ? 'high' : 'auto'}
             decoding="async"
             referrerPolicy="no-referrer"
+            cfWidth={imageWidth}
+            sizes={imageSizes}
             src={effectiveImage}
             alt=""
             role="presentation"
             width={1600}
             height={900}
-            className="block w-full h-full object-cover transition-transform duration-slow ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+            className="block w-full h-full object-cover group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
             onError={() => setImgFailed(true)}
           />
           <div
@@ -332,17 +342,19 @@ const NewsCardImpl = ({
         </div>
         <div className="md:col-span-5 overflow-hidden rounded-container bg-muted">
           {hasImage ? (
-            <img
+            <ExternalImg
               loading={priority ? 'eager' : 'lazy'}
               fetchPriority={priority ? 'high' : 'auto'}
               decoding="async"
               referrerPolicy="no-referrer"
+              cfWidth={imageWidth}
+              sizes={imageSizes}
               src={effectiveImage}
               alt=""
               role="presentation"
               width={800}
               height={600}
-              className="block w-full h-full object-cover aspect-[4/3] transition-transform duration-slow ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+              className="block w-full h-full object-cover aspect-[4/3] group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
               onError={() => setImgFailed(true)}
             />
           ) : (
@@ -381,11 +393,13 @@ const NewsCardImpl = ({
       <div className="relative flex flex-col md:flex-row gap-6 cursor-pointer transition-opacity hover:opacity-90">
         <div className="md:flex-[0_0_45%] rounded-container overflow-hidden">
           {hasImage ? (
-            <img
+            <ExternalImg
               loading={priority ? 'eager' : 'lazy'}
               fetchPriority={priority ? 'high' : 'auto'}
               decoding="async"
               referrerPolicy="no-referrer"
+              cfWidth={imageWidth}
+              sizes={imageSizes}
               src={effectiveImage}
               alt={safeTitle}
               width={800}
@@ -442,10 +456,13 @@ const NewsCardImpl = ({
     return (
       <div className="relative flex gap-4 p-4 rounded-container hover:bg-muted">
         {hasImage ? (
-          <img
-            loading="lazy"
+          <ExternalImg
+            loading={priority ? 'eager' : 'lazy'}
+            fetchPriority={priority ? 'high' : 'auto'}
             decoding="async"
             referrerPolicy="no-referrer"
+            cfWidth={imageWidth}
+            sizes={imageSizes}
             src={effectiveImage}
             alt=""
             role="presentation"
@@ -507,12 +524,14 @@ const NewsCardImpl = ({
         <CardHeader style={{ flexDirection: 'column' }} className="flex gap-2 p-0">
           <div className="relative overflow-hidden rounded-container">
             {hasImage ? (
-              <img
+              <ExternalImg
                 loading={priority ? 'eager' : 'lazy'}
                 fetchPriority={priority ? 'high' : 'auto'}
                 decoding="async"
                 referrerPolicy="no-referrer"
                 role="presentation"
+                cfWidth={imageWidth}
+                sizes={imageSizes}
                 src={effectiveImage}
                 alt={safeTitle}
                 width={400}

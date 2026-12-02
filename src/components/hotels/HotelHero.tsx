@@ -36,6 +36,8 @@ export function HotelHero({ hotel }: HotelHeroProps) {
         alt=""
         aspect="square"
         imageRole="thumb"
+        priority
+        sizes="(max-width: 640px) 80px, 128px"
         rounded="element"
         fallbackEntityType="hotel"
         fallbackKey={hotel.id}
@@ -49,7 +51,9 @@ export function HotelHero({ hotel }: HotelHeroProps) {
             {location}
           </p>
         )}
-        <h2 className="mt-1 break-words font-sans text-title font-bold group-hover:underline">{name}</h2>
+        <h2 className="mt-1 break-words font-sans text-title font-bold group-hover:underline">
+          {name}
+        </h2>
         {note && <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{note}</p>}
         <span className="mt-2 inline-flex items-center gap-2 text-sm font-semibold">
           View stay <ArrowRight size={16} aria-hidden="true" />
