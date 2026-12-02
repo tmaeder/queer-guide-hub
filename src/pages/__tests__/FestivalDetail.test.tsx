@@ -1,6 +1,7 @@
 /**
  * @vitest-environment jsdom
  */
+import '@/i18n';
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
@@ -29,6 +30,12 @@ const festival = {
   editions: [edition],
 };
 
+vi.mock('@/components/trips/TripAction', () => ({
+  TripAction: () => <button>Add to a trip</button>,
+}));
+vi.mock('@/components/ui/favorite-button', () => ({
+  FavoriteButton: () => <button>Add to favorites</button>,
+}));
 vi.mock('@/hooks/useMeta', () => ({ useMeta: () => undefined }));
 vi.mock('@/hooks/useSlugRedirect', () => ({ useSlugRedirect: () => null }));
 vi.mock('@/hooks/useFestivals', async () => {
@@ -65,15 +72,31 @@ function mount() {
 }
 
 describe('FestivalDetail', () => {
+  it('connects the festival to trip planning and destination discovery', () => {
+    mount();
+    expect(screen.getByRole('button', { name: 'Add to a trip' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Browse Melbourne' })).toHaveAttribute(
+      'href',
+      '/cities?q=Melbourne',
+    );
+    expect(screen.getByRole('link', { name: 'More events in Melbourne' })).toHaveAttribute(
+      'href',
+      '/events?cities=Melbourne',
+    );
+  });
+
   it('shows one action when Tickets and Website open the same page', () => {
     mount();
     expect(screen.getByRole('link', { name: /Tickets/ })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Website/ })).not.toBeInTheDocument();
   });
 
-  it('summarises the edition and links to its programme instead of repeating it', () => {
+  it('lists the sourced programme and links to the complete edition', () => {
     mount();
-    expect(screen.queryByText('Opening party')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Opening party/ })).toHaveAttribute(
+      'href',
+      '/events/c1',
+    );
     expect(screen.getByRole('link', { name: /See the full programme/ })).toHaveAttribute(
       'href',
       expect.stringContaining('/events/midsumma-2027#programme'),

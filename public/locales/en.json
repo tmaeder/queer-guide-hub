@@ -6818,7 +6818,19 @@
     "count_other": "{{count}} festivals",
     "card": {
       "inDays_one": "In {{count}} day",
-      "inDays_other": "In {{count}} days"
+      "inDays_other": "In {{count}} days",
+      "explore": "Festival details"
+    },
+    "directoryIntro": "Prides, festivals and weekends worldwide. Check dates and programmes, save events and add them to your trip.",
+    "exploreCities": "City guides",
+    "browseLabel": "Browse events and festivals",
+    "showLess": "Show fewer festivals",
+    "showMonth": "Show all {{count}} festivals",
+    "detail": {
+      "destination": "Make a trip of it",
+      "destinationHint": "Places to go and more events in {{city}} during your stay.",
+      "exploreCity": "Browse {{city}}",
+      "cityEvents": "More events in {{city}}"
     }
   },
   "nearby": {

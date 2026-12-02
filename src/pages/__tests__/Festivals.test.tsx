@@ -1,8 +1,9 @@
 /**
  * @vitest-environment jsdom
  */
-import { describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import '@/i18n';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 
@@ -33,12 +34,24 @@ const row = (id: string, name: string, type: string, start: string, n: number | 
   };
 };
 
+vi.mock('@/components/trips/TripAction', () => ({
+  TripAction: () => <button>Add to a trip</button>,
+}));
+vi.mock('@/components/ui/favorite-button', () => ({
+  FavoriteButton: () => <button>Add to favorites</button>,
+}));
+let extraRows: ReturnType<typeof row>[] = [];
+beforeEach(() => {
+  extraRows = [];
+});
+
 vi.mock('@/hooks/useMeta', () => ({ useMeta: () => undefined }));
 vi.mock('@/hooks/useFestivals', () => ({
   useFestivalDirectory: () => ({
     isLoading: false,
     isError: false,
     data: [
+      ...extraRows,
       row('1', 'Folsom Europe', 'fetish', '2027-09-09T10:00:00', 9),
       row('2', 'Berlin Pride', 'pride', '2027-07-24T10:00:00', null),
       {
@@ -63,6 +76,28 @@ function mount() {
 }
 
 describe('Festivals hub', () => {
+  it('expands a month without losing the remaining festivals', async () => {
+    extraRows = Array.from({ length: 9 }, (_, i) =>
+      row(`extra-${i}`, `Extra festival ${i}`, 'festival', '2027-07-20T10:00:00', null),
+    );
+    mount();
+    const july = screen.getByRole('region', { name: 'July 2027' });
+    expect(within(july).getAllByRole('link')).toHaveLength(8);
+    await userEvent.click(within(july).getByRole('button', { name: 'Show all 10 festivals' }));
+    expect(within(july).getAllByRole('link')).toHaveLength(10);
+    await userEvent.click(within(july).getByRole('button', { name: 'Show fewer festivals' }));
+    expect(within(july).getAllByRole('link')).toHaveLength(8);
+  });
+
+  it('connects events, festivals and city discovery', () => {
+    mount();
+    expect(screen.getByRole('link', { name: 'Events' })).toHaveAttribute('href', '/events');
+    expect(screen.getByRole('link', { name: 'Festivals' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: /City guides/ })).toHaveAttribute('href', '/cities');
+    expect(document.getElementById('festivals-now')).toBeInTheDocument();
+    expect(document.getElementById('festivals-2027-07')).toBeInTheDocument();
+  });
+
   it('links each brand to its own page', () => {
     mount();
     expect(screen.getByRole('link', { name: 'Folsom Europe' })).toHaveAttribute(
