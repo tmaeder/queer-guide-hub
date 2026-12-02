@@ -32,6 +32,20 @@ describe('buildCfImageUrl', () => {
     expect(out).not.toContain('shopify');
   });
 
+  it('checks existence before serving cached user-uploaded images', () => {
+    const source =
+      'https://img.queer.guide/cms-media-12345678-1234-1234-1234-123456789abc-random/abcdef.webp';
+    expect(buildCfImageUrl(source, { width: 320 })).toBe(
+      'https://img.queer.guide/resize/width=320,quality=80,format=auto/cms-media-12345678-1234-1234-1234-123456789abc-random/abcdef.webp',
+    );
+  });
+
+  it('does not wrap an already-revocable resized URL', () => {
+    const source =
+      'https://img.queer.guide/resize/width=320,format=auto/cms-media-owner/abcdef.webp';
+    expect(buildCfImageUrl(source, { width: 800 })).toBe(source);
+  });
+
   it('does not double-wrap an already-resized URL', () => {
     const already = 'https://img.queer.guide/cdn-cgi/image/width=400/https://img.queer.guide/x.jpg';
     expect(buildCfImageUrl(already, { width: 800 })).toBe(already);

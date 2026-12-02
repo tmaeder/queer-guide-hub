@@ -7,6 +7,7 @@
 // POST { id: uuid, access_level: 'public'|'partner'|'internal', brand_category?: string|null }
 // Admin-gated. Idempotent: if the target location already matches, only the row is patched.
 import { getCorsHeaders, getServiceClient, requireAdmin, jsonResponse, errorResponse } from '../_shared/supabase-client.ts'
+import { deleteR2Image, purgeR2ImageCache } from '../_shared/public-image-r2.ts'
 
 const PUBLIC_BUCKET = 'cms-media'
 const PRIVATE_BUCKET = 'dam-private'
@@ -46,7 +47,7 @@ Deno.serve(async (req) => {
 
     const { data: row, error: loadErr } = await supabase
       .from('cms_media')
-      .select('id, storage_bucket, storage_path, mime_type')
+      .select('id, storage_bucket, storage_path, mime_type, source_url')
       .eq('id', id)
       .maybeSingle()
     if (loadErr) return errorResponse(`Load failed: ${loadErr.message}`, 500, req)
@@ -55,8 +56,35 @@ Deno.serve(async (req) => {
     const patch: Record<string, unknown> = { access_level: access }
     if (hasBrand) patch.brand_category = brandCategory
 
+    if (row.storage_bucket === 'r2' && access !== 'public') {
+      const source = new URL(row.source_url || '')
+      if (source.origin !== 'https://img.queer.guide' || source.search || source.hash) {
+        return errorResponse('Invalid R2 source', 400, req)
+      }
+      try {
+        await purgeR2ImageCache([source.href])
+      } catch (error) {
+        console.error('dam-relocate: cache purge preflight failed', error)
+        return errorResponse('Cloudflare cache purge unavailable; access unchanged', 503, req)
+      }
+      const targetPath = keyForTier(access, `${id}-${basename(source.pathname)}`)
+      const response = await fetch(source.href, { redirect: 'error', signal: AbortSignal.timeout(15_000) })
+      if (!response.ok) return errorResponse(`R2 download failed: ${response.status}`, 502, req)
+      const bytes = await response.arrayBuffer()
+      const { error: uploadError } = await supabase.storage.from(PRIVATE_BUCKET).upload(targetPath, bytes, {
+        contentType: row.mime_type || 'application/octet-stream',
+        upsert: true,
+      })
+      if (uploadError) return errorResponse(`Upload failed: ${uploadError.message}`, 500, req)
+      // Do not report a private tier while the public origin still serves the bytes.
+      await deleteR2Image(source.href)
+      patch.storage_bucket = PRIVATE_BUCKET
+      patch.storage_path = targetPath
+      patch.source_url = null
+      const { error: ownershipError } = await supabase.from('public_image_uploads_r2').delete().eq('url', source.href)
+      if (ownershipError) console.error('dam-relocate: stale ownership record', ownershipError)
     // Rows with no stored bytes (external/URL-only) just get the metadata patch.
-    if (row.storage_path) {
+    } else if (row.storage_path) {
       const curBucket = row.storage_bucket || PUBLIC_BUCKET
       const curPath = row.storage_path as string
       const tgtBucket = bucketForTier(access)

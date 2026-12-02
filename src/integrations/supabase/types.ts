@@ -2541,7 +2541,7 @@ export type Database = {
           source_url: string | null
           starred: boolean
           storage_bucket: string
-          storage_path: string
+          storage_path: string | null
           template_status: string | null
           uploaded_by: string | null
           version: number
@@ -2568,7 +2568,7 @@ export type Database = {
           source_url?: string | null
           starred?: boolean
           storage_bucket?: string
-          storage_path: string
+          storage_path?: string | null
           template_status?: string | null
           uploaded_by?: string | null
           version?: number
@@ -2595,7 +2595,7 @@ export type Database = {
           source_url?: string | null
           starred?: boolean
           storage_bucket?: string
-          storage_path?: string
+          storage_path?: string | null
           template_status?: string | null
           uploaded_by?: string | null
           version?: number
