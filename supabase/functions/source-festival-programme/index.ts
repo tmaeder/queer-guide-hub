@@ -7,6 +7,7 @@ import { llmChatCompletion } from '../_shared/llm-client.ts'
 import { festivalUrl, programmeLinks, programmeEvents, programmeReject, programmeSourceId, programmeText, evidenceEvents, type FestivalScan } from './parse.ts'
 import type { JsonLdEvent } from '../_shared/jsonld-event.ts'
 import { fetchFestivalPage } from './fetch.ts'
+import { extractJsonCandidates, parseJsonObject } from '../_shared/json-extract.ts'
 
 const SOURCE = 'festival-programme'
 const MAX_PAGES = 8
@@ -83,7 +84,8 @@ async function scanFestival(db: ReturnType<typeof getServiceClient>, scan: Festi
                 { role: 'user', content: JSON.stringify({ url: page.url, publisher_text: text }) },
               ],
             })
-            const extracted = JSON.parse(response.content)
+            const extracted = extractJsonCandidates(response.content).map(parseJsonObject).find(Boolean)
+            if (!extracted) throw new Error('Programme extraction returned invalid JSON')
             addEvents(evidenceEvents(extracted.events, text, page.url), 'text')
           } else errors.push('Text extraction deferred: daily budget unavailable')
         }
