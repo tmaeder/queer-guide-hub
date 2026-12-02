@@ -2,13 +2,15 @@ import { getServiceClient } from './supabase-client.ts'
 
 const CDN = 'https://img.queer.guide'
 
-export async function deleteR2Image(url: string): Promise<void> {
+export async function deleteR2Image(url: string, aliases: string[] = []): Promise<void> {
   const parsed = new URL(url)
   if (parsed.origin !== CDN || parsed.search || parsed.hash || !/^\/(?:[a-z0-9_-]+\/[a-f0-9]+\.[a-z0-9]+|remote\/[a-f0-9]{64})$/.test(parsed.pathname)) {
     throw new Error('Invalid R2 image URL')
   }
   const secret = Deno.env.get('IMAGE_CDN_ADMIN_SECRET')
-  if (!secret) throw new Error('R2 not configured')
+  const token = Deno.env.get('CLOUDFLARE_API_TOKEN')
+  const zone = Deno.env.get('CLOUDFLARE_ZONE_ID')
+  if (!secret || !token || !zone) throw new Error('R2 deletion and cache purge not configured')
   const result = await fetch(`${CDN}/upload${parsed.pathname}`, {
     method: 'DELETE',
     headers: { 'X-Admin-Secret': secret },
@@ -16,6 +18,15 @@ export async function deleteR2Image(url: string): Promise<void> {
   })
   if (!result.ok) throw new Error(`R2 deletion failed: ${result.status}`)
   await result.body?.cancel()
+  // Purging the source also invalidates every Cloudflare-resized variant.
+  const purged = await fetch(`https://api.cloudflare.com/client/v4/zones/${zone}/purge_cache`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ files: [url, `${CDN}/thumb${parsed.pathname}`, ...aliases] }),
+    signal: AbortSignal.timeout(15_000),
+  })
+  const status = await purged.json()
+  if (!purged.ok || status.success !== true) throw new Error(`Cloudflare cache purge failed: ${purged.status}`)
 }
 
 export async function purgeUserR2Images(userId: string, storageObjects: { bucket_id: string; name: string }[] = []): Promise<void> {
@@ -37,6 +48,7 @@ export async function purgeUserR2Images(userId: string, storageObjects: { bucket
     const source = `${base}/storage/v1/object/public/${object.bucket_id}/${path}`
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(source))
     const key = [...new Uint8Array(digest)].map((v) => v.toString(16).padStart(2, '0')).join('')
-    await deleteR2Image(`${CDN}/remote/${key}`)
+    const alias = `${CDN}/r/${btoa(source).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`
+    await deleteR2Image(`${CDN}/remote/${key}`, [alias])
   }
 }
