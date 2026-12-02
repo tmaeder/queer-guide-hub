@@ -6852,7 +6852,19 @@
     "count_other": "{{count}} festivales",
     "card": {
       "inDays_one": "En {{count}} día",
-      "inDays_other": "En {{count}} días"
+      "inDays_other": "En {{count}} días",
+      "explore": "Explorar festival"
+    },
+    "directoryIntro": "Encuentra tu próximo Orgullo, festival o escapada. Descubre las fechas y el programa y añádelos a tu viaje.",
+    "exploreCities": "Explorar ciudades",
+    "browseLabel": "Explorar eventos y festivales",
+    "showLess": "Mostrar menos festivales",
+    "showMonth": "Mostrar los {{count}} festivales",
+    "detail": {
+      "destination": "Convierte el festival en un viaje",
+      "destinationHint": "Descubre {{city}} más allá del festival: lugares para salir y otros eventos durante tu estancia.",
+      "exploreCity": "Explorar {{city}}",
+      "cityEvents": "Más eventos en {{city}}"
     }
   },
   "nearby": {

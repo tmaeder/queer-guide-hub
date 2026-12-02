@@ -27,6 +27,7 @@ export interface JsonLdEvent {
   lat: number | null
   lng: number | null
   online: boolean
+  status?: string | null
 }
 
 type Obj = Record<string, unknown>
@@ -125,7 +126,7 @@ export function extractJsonLdEvents(html: string, pageUrl: string, notBefore = n
       const start = normaliseIsoDate(o.startDate)
       if (!title || !start || Date.parse(start) < notBefore.getTime()) continue
       const url = firstUrl(o.url) ?? pageUrl
-      const key = `${url}|${start}`
+      const key = `${url}|${start}|${title}`
       if (seen.has(key)) continue
       seen.add(key)
       out.push({
@@ -135,6 +136,7 @@ export function extractJsonLdEvents(html: string, pageUrl: string, notBefore = n
         description: str(o.description),
         url,
         image: firstUrl(o.image),
+        ...(str(o.eventStatus) ? { status: str(o.eventStatus) } : {}),
         ...place(o.location),
       })
     }

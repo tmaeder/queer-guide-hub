@@ -6852,7 +6852,19 @@
     "count_other": "{{count}} festivais",
     "card": {
       "inDays_one": "Em {{count}} dia",
-      "inDays_other": "Em {{count}} dias"
+      "inDays_other": "Em {{count}} dias",
+      "explore": "Explorar festival"
+    },
+    "directoryIntro": "Encontre o seu próximo Pride, festival ou fim de semana fora. Descubra as datas e a programação e planeie a sua viagem.",
+    "exploreCities": "Explorar cidades",
+    "browseLabel": "Explorar eventos e festivais",
+    "showLess": "Mostrar menos festivais",
+    "showMonth": "Mostrar todos os {{count}} festivais",
+    "detail": {
+      "destination": "Aproveite para viajar",
+      "destinationHint": "Descubra {{city}} para além do festival: locais para sair e outros eventos durante a sua estadia.",
+      "exploreCity": "Explorar {{city}}",
+      "cityEvents": "Mais eventos em {{city}}"
     }
   },
   "nearby": {

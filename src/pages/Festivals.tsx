@@ -1,15 +1,17 @@
-import { Fragment, useMemo } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { format } from 'date-fns';
 import { PageContainer, STICKY_UNDER_HEADER } from '@/components/layout/PageContainer';
 import { FestivalCard } from '@/components/festivals/FestivalCard';
 import { useFestivalTypeLabels } from '@/components/festivals/useFestivalTypeLabel';
-import { Search, X } from '@/components/icons';
+import { ArrowRight, Calendar, MapPin, Search, X } from '@/components/icons';
 import { FilterChip } from '@/components/transit/FilterChip';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { Button } from '@/components/ui/button';
-import { Eyebrow } from '@/components/ui/Eyebrow';
+import { LocalizedLink } from '@/components/routing/LocalizedLink';
+import { ErrorState } from '@/components/ui/EmptyState';
+import { EventsDirectoryNav } from '@/components/events/EventsDirectoryNav';
 import { Input } from '@/components/ui/input';
 import { dateFnsLocaleFor } from '@/i18n/dateFnsLocale';
 import { useFestivalDirectory, type Festival, type FestivalEdition } from '@/hooks/useFestivals';
@@ -41,7 +43,7 @@ export default function Festivals() {
   const { t, i18n } = useTranslation();
   const locale = dateFnsLocaleFor(i18n.language);
   const typeLabel = useFestivalTypeLabels();
-  const { data, isLoading, isError } = useFestivalDirectory();
+  const { data, isLoading, isError, refetch } = useFestivalDirectory();
   const [params, setParams] = useSearchParams();
 
   const rawType = params.get('type');
@@ -125,40 +127,50 @@ export default function Festivals() {
 
   return (
     <>
-      <PageContainer className="pb-6 md:pb-8">
-        <Eyebrow>{t('festivals.eyebrow', 'Festivals')}</Eyebrow>
-        <h1 className="mt-2 font-display text-display leading-none md:text-hero">
-          {t('festivals.title', 'Festivals and Prides')}
-        </h1>
-        <p className="mt-4 max-w-reading text-body-lg text-muted-foreground">
-          {t(
-            'festivals.intro',
-            'Prides, leather weekends, bear weeks and film festivals with dates still to come. Each one opens its programme: parties, parades, workshops and screenings.',
-          )}
-        </p>
-        {!isLoading && all.length > 0 && (
-          <p className="mt-4 text-13 font-bold">
-            {t('festivals.summary', { count: all.length })}
-            {onNow.length > 0 && !filtered && (
-              <span className="font-normal text-muted-foreground">
-                {' · '}
-                {t('festivals.summaryNow', { count: onNow.length })}
-              </span>
-            )}
-          </p>
-        )}
+      <PageContainer as="header" flush className="py-4 md:py-8">
+        <EventsDirectoryNav active="festivals" />
+        <div className="mt-6 grid gap-6 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:items-end md:gap-12">
+          <div className="min-w-0">
+            <h1 className="text-balance break-words font-display text-headline leading-none sm:text-display md:text-hero rtl:font-sans rtl:font-bold">
+              {t('festivals.title', 'Festivals and Prides')}
+            </h1>
+            <p className="mt-4 max-w-reading text-base text-muted-foreground md:text-body-lg">
+              {t(
+                'festivals.directoryIntro',
+                'Prides, festivals and weekends worldwide. Check dates and programmes, save events and add them to your trip.',
+              )}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-x-6 gap-y-4 text-13 font-bold md:justify-end">
+            <LocalizedLink
+              to="/cities"
+              className="inline-flex items-center gap-2 no-underline hover:underline"
+            >
+              <MapPin size={16} aria-hidden />
+              {t('festivals.exploreCities', 'City guides')}
+              <ArrowRight size={14} aria-hidden />
+            </LocalizedLink>
+            <LocalizedLink
+              to="/submit/event"
+              className="inline-flex items-center gap-2 no-underline hover:underline"
+            >
+              <Calendar size={16} aria-hidden />
+              {t('pages.events.submitEvent', 'Add an event')}
+            </LocalizedLink>
+          </div>
+        </div>
       </PageContainer>
 
       {/* ---- Control band: search, type, month strip ----------------------- */}
       <div
         className={cn(
-          'sticky z-20 border-b border-border-hairline sticky-glass',
+          'sticky z-20 overflow-hidden rounded-container border-b border-border-hairline sticky-glass',
           STICKY_UNDER_HEADER,
         )}
       >
-        <PageContainer flush className="flex flex-col gap-2 py-2 md:py-4">
+        <PageContainer flush className="flex flex-col gap-4 py-4 md:py-4">
           <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-4">
-            <div className="relative md:w-72 md:shrink-0">
+            <div className="relative md:w-80 md:shrink-0">
               <Search
                 size={16}
                 aria-hidden
@@ -206,12 +218,12 @@ export default function Festivals() {
           {months.length > 1 && (
             <nav
               aria-label={t('festivals.monthNav', 'Jump to month')}
-              className="-mx-1 flex gap-1 overflow-x-auto px-1"
+              className="-mx-1 flex items-center gap-1 overflow-x-auto px-1"
             >
               {onNow.length > 0 && (
                 <a
                   href="#festivals-now"
-                  className="shrink-0 rounded-badge px-2 py-1 text-13 font-bold no-underline hover:bg-muted"
+                  className="shrink-0 rounded-badge px-4 py-2 text-13 font-bold no-underline hover:bg-muted"
                 >
                   {t('festivals.onNowShort', 'Now')}
                 </a>
@@ -234,7 +246,7 @@ export default function Festivals() {
                     <a
                       href={`#festivals-${key}`}
                       aria-label={`${monthLabel(key)}, ${t('festivals.count', { count: group.length })}`}
-                      className="inline-flex shrink-0 items-center gap-1.5 rounded-badge px-2 py-1 text-13 no-underline hover:bg-muted"
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-element px-4 py-2 text-13 no-underline hover:bg-muted"
                     >
                       <span className="font-bold">{monthShort(key)}</span>
                       <span className="rounded-badge bg-muted px-1.5 text-2xs font-bold tabular-nums text-muted-foreground">
@@ -256,9 +268,27 @@ export default function Festivals() {
           </div>
         )}
         {isError && (
-          <p className="text-body-lg">
-            {t('festivals.loadFailed', 'This data could not be loaded right now.')}
-          </p>
+          <ErrorState
+            message={t('festivals.loadFailed', 'This data could not be loaded right now.')}
+            onRetry={() => void refetch()}
+          />
+        )}
+        {!isLoading && !isError && rows.length > 0 && (
+          <div
+            className="mb-6 flex flex-wrap items-center justify-between gap-4 text-13"
+            role="status"
+          >
+            <p className="text-muted-foreground">
+              {t('festivals.summary', { count: rows.length })}
+              {onNow.length > 0 && ` · ${t('festivals.summaryNow', { count: onNow.length })}`}
+            </p>
+            {filtered && (
+              <Button size="sm" variant="ghost" onClick={() => setParams({}, { replace: true })}>
+                <X size={14} aria-hidden />
+                {t('festivals.clearFilters', 'Clear filters')}
+              </Button>
+            )}
+          </div>
         )}
         {!isLoading && !isError && rows.length === 0 && (
           <div className="flex flex-col items-start gap-4 py-8">
@@ -316,21 +346,39 @@ function FestivalGroup({
   priority?: boolean;
 }) {
   const { t } = useTranslation();
+  const [expanded, setExpanded] = useState(false);
+  const visibleRows = expanded ? rows : rows.slice(0, 8);
   return (
-    <section aria-labelledby={`${id}-h`} className="scroll-mt-40">
+    <section id={id} aria-labelledby={`${id}-h`} className="scroll-mt-48 md:scroll-mt-40">
       <div className="flex items-baseline gap-4 border-b border-border-hairline pb-2">
         <h2 id={`${id}-h`} className="font-display text-headline leading-tight">
           {title}
         </h2>
         <span className="text-13 text-muted-foreground">{t('festivals.count', { count })}</span>
       </div>
-      <ul className="mt-6 grid list-none grid-cols-1 gap-6 p-0 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {rows.map(({ festival, next }, i) => (
+      <ul
+        id={`${id}-list`}
+        className="mt-6 grid list-none grid-cols-1 gap-6 p-0 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+      >
+        {visibleRows.map(({ festival, next }, i) => (
           <li key={festival.id} className="min-w-0">
             <FestivalCard festival={festival} edition={next} priority={priority && i < 4} />
           </li>
         ))}
       </ul>
+      {rows.length > 8 && (
+        <Button
+          variant="outline"
+          className="mt-6"
+          aria-expanded={expanded}
+          aria-controls={`${id}-list`}
+          onClick={() => setExpanded(!expanded)}
+        >
+          {expanded
+            ? t('festivals.showLess', 'Show fewer festivals')
+            : t('festivals.showMonth', 'Show all {{count}} festivals', { count: rows.length })}
+        </Button>
+      )}
     </section>
   );
 }

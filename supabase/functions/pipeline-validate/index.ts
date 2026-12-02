@@ -406,6 +406,15 @@ Deno.serve(withErrorReporting('pipeline-validate', async (req) => {
         confidence = warnings.length === 0 ? 1.0 : Math.max(0.7, 1 - warnings.length * 0.05)
       }
 
+      // Prose extraction preserves literal source evidence, but date/subject
+      // interpretation still requires editorial review before publication.
+      const programmeMeta = (n.metadata ?? {}) as Record<string, unknown>
+      if (status === 'approved' && programmeMeta.source === 'festival-programme' && programmeMeta.extraction_method === 'text') {
+        status = 'needs_review'
+        confidence = 0.5
+        warnings.push('W_FESTIVAL_PROGRAMME_TEXT_REVIEW')
+      }
+
       if (!dryRun) {
         const update: Record<string, unknown> = {
           ai_validation_status: status,

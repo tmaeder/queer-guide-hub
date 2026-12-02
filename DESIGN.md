@@ -87,3 +87,14 @@ Ambient chrome uses tonal contrast and backdrop blur before added shadow. Sticky
 - **Don't** wrap sticky navigation into multiple rows; scroll it horizontally or move lower-priority controls elsewhere.
 - **Don't** introduce trip-specific colors, shadows, radius values, or loaders.
 - **Don't** make a contextual action icon-only, color-only, or dependent on hover for explanation.
+
+### Festivals integration conventions
+
+- **Do** preserve the existing paper/ink subway world on festival discovery and detail surfaces; reuse shared typography, station marks, cards, controls, loaders, and semantic tokens.
+- **Do** use shared Events/Festivals peer navigation with visible labels, line icons, ink/paper active state, and `aria-current="page"`.
+- **Do** keep the phone masthead compact: headline-scale title, short introduction, and city-guide/event-submission links. Increase the title to display and hero scales only at wider breakpoints.
+- **Do** keep search (`q`) and type (`type`) in the URL. Type counts follow search; type chips and month anchors scroll horizontally. Keep month anchors within the sticky control band rather than widening the page.
+- **Do** lead with festivals running now, then start-month groups. Show eight cards per group initially, with a labelled expand/collapse action exposing `aria-expanded` and `aria-controls`; grow the card grid from one to four columns as space permits.
+- **Do** show one brand card with its next edition: station identity, type, name, prominent dates, duration, place, and programme count. Keep save and trip actions independently operable above the sibling whole-card link.
+- **Do** reuse the compact shared detail shell, fact strip, and programme timetable. Link to the edition's event page and full programme; retain trip, ticket, calendar, website, edition-history, city-guide, and city-event routes where available.
+- **Don't** turn festival presentation into a separate visual identity or duplicate programme/detail components already shared with events.

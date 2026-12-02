@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  ArrowRight,
   Calendar,
   Flag,
   Film,
@@ -15,6 +16,10 @@ import {
 import type { LucideIcon } from '@/components/icons';
 import { CardHoverEffect } from '@/components/effects/CardHoverEffect';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
+import { StationBadge } from '@/components/ui/StationBadge';
+import { FavoriteButton } from '@/components/ui/favorite-button';
+import { TripAction } from '@/components/trips/TripAction';
+import { iconSlug } from '@/components/icons';
 import { Card } from '@/components/ui/card';
 import { Image } from '@/components/ui/Image';
 import { dateFnsLocaleFor } from '@/i18n/dateFnsLocale';
@@ -91,24 +96,55 @@ export const FestivalCard = memo(function FestivalCard({
           fallbackIcon={FESTIVAL_TYPE_ICON[typeKey]}
           fallbackKey={festival.id}
         >
+          <div className="absolute right-2 top-2 z-20 flex items-center rounded-element bg-background/90 shadow-soft">
+            <TripAction
+              intent={{
+                kind: 'add_entity',
+                entity: {
+                  type: 'event',
+                  id: edition.id,
+                  name: festival.name,
+                  start_date: edition.start_date,
+                  end_date: edition.end_date,
+                  place_label: place,
+                },
+              }}
+              source="festival-card"
+              variant="icon"
+              stopPropagation
+            />
+            <FavoriteButton itemId={edition.id} type="event" size="tap" />
+          </div>
           {chip && (
             <span
               className={
                 chip.ink
-                  ? 'absolute left-2 top-2 rounded-badge bg-foreground px-2 py-0.5 text-2xs font-bold uppercase tracking-wide text-background'
-                  : 'absolute left-2 top-2 rounded-badge bg-background/90 px-2 py-0.5 text-2xs font-bold uppercase tracking-wide text-foreground'
+                  ? 'absolute left-2 top-2 max-w-[calc(100%-7rem)] rounded-badge bg-foreground px-2 py-0.5 text-2xs font-bold uppercase tracking-wide text-background'
+                  : 'absolute left-2 top-2 max-w-[calc(100%-7rem)] rounded-badge bg-background/90 px-2 py-0.5 text-2xs font-bold uppercase tracking-wide text-foreground'
               }
             >
               {chip.label}
             </span>
           )}
         </Image>
-        <div className="flex flex-1 flex-col p-4">
+        <div
+          className={
+            image
+              ? 'flex flex-1 flex-col px-4 pb-4 group-has-[[data-fallback=station]]/card:pt-4'
+              : 'flex flex-1 flex-col p-4'
+          }
+        >
+          {image && (
+            <StationBadge
+              glyph={iconSlug(FESTIVAL_TYPE_ICON[typeKey]) ?? 'events'}
+              className="-mt-8 mb-2"
+            />
+          )}
           <p className="text-2xs font-semibold uppercase tracking-wide text-muted-foreground">
             {typeLabel}
           </p>
           <h3 className="mt-1 line-clamp-2 text-title font-bold leading-tight">{festival.name}</h3>
-          <p className="mt-2 flex items-center gap-1.5 text-13 font-bold tabular-nums">
+          <p className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-13 font-bold tabular-nums">
             <Calendar size={14} className="shrink-0" aria-hidden />
             <span>{festivalDateSpan(edition, locale)}</span>
             {days > 1 && (
@@ -124,17 +160,20 @@ export const FestivalCard = memo(function FestivalCard({
               <span className="truncate">{place}</span>
             </p>
           )}
-          {edition.programme_size ? (
-            <p className="mt-auto pt-2 text-13 font-bold">
-              {t('festivals.editionEvents', { count: edition.programme_size })}
-            </p>
-          ) : null}
+          <div className="mt-auto flex items-center justify-between gap-2 pt-4 text-13 font-bold">
+            <span>
+              {edition.programme_size
+                ? t('festivals.editionEvents', { count: edition.programme_size })
+                : t('festivals.card.explore', 'Festival details')}
+            </span>
+            <ArrowRight size={16} aria-hidden className="shrink-0 rtl:rotate-180" />
+          </div>
         </div>
       </Card>
       <LocalizedLink
         to={`/festivals/${festival.slug}`}
         aria-label={festival.name}
-        className="absolute inset-0 rounded-container no-underline"
+        className="absolute inset-0 z-10 rounded-container no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
       />
     </CardHoverEffect>
   );
