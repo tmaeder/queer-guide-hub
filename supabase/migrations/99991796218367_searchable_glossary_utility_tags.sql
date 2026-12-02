@@ -59,4 +59,4 @@ select 'tag', t.id from public.unified_tags t
 where t.status='active' and t.merged_into_id is null and t.deprecated_at is null
   and t.publication_role in ('article', 'utility') and not t.restoration_review_required
   and not exists (select 1 from public.search_documents d where d.entity_type='tag' and d.entity_id=t.id)
-on conflict (entity_type, entity_id) do nothing;
+  and not exists (select 1 from public.search_reindex_queue q where q.entity_type='tag' and q.entity_id=t.id);

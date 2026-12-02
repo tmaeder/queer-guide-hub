@@ -32,12 +32,12 @@ create table search_documents (
 create table tag_assignments_norm(entity_id uuid,entity_type text,tag_id uuid);
 create table tag_aliases(id uuid,alias_name text,canonical_tag_id uuid);
 create table search_synonyms(tag_alias_id uuid,status text);
-create table search_reindex_queue(entity_type text,entity_id uuid,unique(entity_type,entity_id));
+create table search_reindex_queue(entity_type text,entity_id uuid);
 create function i18n_to_tsv(jsonb,text) returns tsvector language sql as
  $$select to_tsvector('simple',coalesce($1::text,''))$$;
 create function search_documents_sync() returns trigger language plpgsql as $$
 begin
- insert into search_reindex_queue values(tg_argv[0],coalesce(new.id,old.id)) on conflict do nothing;
+ insert into search_reindex_queue values(tg_argv[0],coalesce(new.id,old.id));
  return coalesce(new,old);
 end$$;
 insert into unified_tags(name,slug,publication_role,name_i18n) values
