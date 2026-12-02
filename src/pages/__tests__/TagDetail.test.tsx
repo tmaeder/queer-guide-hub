@@ -568,3 +568,50 @@ describe('TagDetail — topic path and navigation layers', () => {
     expect(screen.queryByRole('region', { name: 'Explore from here' })).toBeNull();
   });
 });
+
+describe('Sex & relationships article photography', () => {
+  it('puts a credited contextual photograph before long-form text without duplicating the published photo', async () => {
+    tagRow = {
+      ...BASE,
+      slug: 'communication',
+      name: 'Communication',
+      long_description: 'Talk openly about what feels right for you.',
+      image_url: 'https://example.com/previous-photo.jpg',
+    };
+    const { container } = renderPage();
+    await screen.findByRole('heading', { level: 1, name: 'Communication' });
+    const image = container.querySelector('#photo img')!;
+    expect(image).toHaveAttribute('src', '/images/knowledge/sex-relationships/queer-joy-1120.webp');
+    expect(image).toHaveAttribute('loading', 'lazy');
+    expect(container.querySelector('#photo a')).toHaveAttribute(
+      'href',
+      expect.stringContaining('pexels.com/photo/'),
+    );
+    expect(container.querySelectorAll('#photo')).toHaveLength(1);
+    const about = container.querySelector('#about')!;
+    expect(image.compareDocumentPosition(about) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const stations = screen.getByRole('navigation', { name: /sections/i });
+    expect(stations).toHaveTextContent(/Photograph.*About/);
+  });
+
+  it('keeps article photographs behind the existing adult gate', async () => {
+    tagRow = {
+      ...BASE,
+      slug: 'bondage',
+      name: 'Bondage',
+      categories: [
+        {
+          id: 'adult',
+          name: 'Practices & Play',
+          is_primary: true,
+          level: 1,
+          parent_name: 'Sexuality & Kink',
+        },
+      ],
+    };
+    const { container } = renderPage();
+    await screen.findByRole('heading', { name: 'Adult content ahead' });
+    expect(container.querySelector('#photo')).not.toBeInTheDocument();
+    expect(container.querySelector('img[src*="sex-relationships"]')).not.toBeInTheDocument();
+  });
+});

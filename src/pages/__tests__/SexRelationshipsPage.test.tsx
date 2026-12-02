@@ -4,6 +4,7 @@ import { I18nextProvider } from 'react-i18next';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import en from '@/i18n/locales/en.json';
+import { sexRelationshipArticlePhoto } from '@/lib/sexRelationshipPhotos';
 import SexRelationshipsPage from '../SexRelationshipsPage';
 import { STATIC_ROUTE_BODY } from '../../../functions/_lib/routeBody';
 
@@ -32,6 +33,23 @@ function renderPage(path = '/tags/sex-relationships') {
 }
 
 describe('Sex & relationships knowledge section', () => {
+  it('assigns contextual photography to every linked article, including the STI guide', () => {
+    renderPage();
+    const articles = screen
+      .getAllByRole('region')
+      .slice(0, 7)
+      .flatMap((region) =>
+        within(region)
+          .getAllByRole('listitem')
+          .map((item) => within(item).getByRole('link').getAttribute('href')!.split('/').at(-1)!),
+      );
+    expect(articles).toHaveLength(23);
+    for (const slug of articles) expect(sexRelationshipArticlePhoto(slug)).toBeTruthy();
+    for (const slug of ['bear', 'constructor', 'toString']) {
+      expect(sexRelationshipArticlePhoto(slug)).toBeUndefined();
+    }
+  });
+
   it('makes all seven requested topics directly reachable with meaningful reading links', () => {
     renderPage();
     const topics = screen.getByRole('navigation', { name: 'Topics' });

@@ -1,4 +1,5 @@
 import type { FormEvent } from 'react';
+import { SexRelationshipsPhoto } from '@/components/knowledge/SexRelationshipsPhoto';
 import { useTranslation } from 'react-i18next';
 import { KnowledgeHeader } from '@/components/knowledge/KnowledgeHeader';
 import { PageContainer, STICKY_RAIL_UNDER_HEADER } from '@/components/layout/PageContainer';
@@ -9,89 +10,6 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { useMeta } from '@/hooks/useMeta';
-
-const PHOTOGRAPHS = {
-  'pride-play': {
-    photographer: 'RDNE Stock project',
-    source:
-      'https://www.pexels.com/photo/woman-in-colorful-strip-shirt-carrying-woman-in-pink-hoodie-jacket-9086890/',
-    height: 746,
-  },
-  'self-expression': {
-    photographer: 'SLAYTINA',
-    source:
-      'https://www.pexels.com/photo/person-with-colorful-artistic-neon-wig-and-painted-skin-4991106/',
-    height: 746,
-  },
-  'pride-colours': {
-    photographer: 'Alexander Grey',
-    source: 'https://www.pexels.com/photo/lgbt-flag-1317534/',
-    height: 746,
-  },
-  'queer-joy': {
-    photographer: 'Ketut Subiyanto',
-    source: 'https://www.pexels.com/photo/two-men-laughing-4746157/',
-    height: 560,
-  },
-  'pride-kiss': {
-    photographer: 'RDNE Stock project',
-    source:
-      'https://www.pexels.com/photo/two-women-leaning-in-for-kiss-holding-rainbow-flag-10503608/',
-    height: 560,
-  },
-  'love-balloons': {
-    photographer: 'RDNE Stock project',
-    source: 'https://www.pexels.com/photo/women-holding-yellow-and-pink-balloon-9088855/',
-    height: 420,
-  },
-  'red-rope': {
-    photographer: 'David Rado',
-    source: 'https://www.pexels.com/photo/a-close-up-shot-of-a-knotted-rope-4021575/',
-    height: 420,
-  },
-  'rainbow-hands': {
-    photographer: 'cottonbro studio',
-    source: 'https://www.pexels.com/photo/photo-of-persons-doing-holding-hands-3693920/',
-    height: 560,
-  },
-} as const;
-
-function ReadingPhoto({
-  photo,
-  alt,
-  priority = false,
-}: {
-  photo: keyof typeof PHOTOGRAPHS;
-  alt: string;
-  priority?: boolean;
-}) {
-  const image = PHOTOGRAPHS[photo];
-  const base = `/images/knowledge/sex-relationships/${photo}`;
-  return (
-    <figure className="m-0 min-w-0">
-      <img
-        src={`${base}-1120.webp`}
-        srcSet={`${base}-640.webp 640w, ${base}-1120.webp 1120w`}
-        sizes="(min-width: 1024px) 50vw, 100vw"
-        width={1120}
-        height={image.height}
-        alt={alt}
-        loading={priority ? 'eager' : 'lazy'}
-        fetchPriority={priority ? 'high' : 'auto'}
-        decoding="async"
-        className="h-auto w-full rounded-container object-cover"
-      />
-      <figcaption className="mt-1 text-13 text-muted-foreground">
-        <a
-          href={image.source}
-          className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
-        >
-          <bdi>{image.photographer} · Pexels</bdi>
-        </a>
-      </figcaption>
-    </figure>
-  );
-}
 
 export default function SexRelationshipsPage() {
   const { t } = useTranslation();
@@ -188,7 +106,7 @@ export default function SexRelationshipsPage() {
                 </div>
               </form>
             </PageIntro>
-            <ReadingPhoto
+            <SexRelationshipsPhoto
               photo="pride-play"
               alt={t('sexRelationships.photos.pride-play')}
               priority
@@ -237,7 +155,7 @@ export default function SexRelationshipsPage() {
               </LocalizedLink>
             </div>
             <div className="min-w-0 space-y-4">
-              <ReadingPhoto
+              <SexRelationshipsPhoto
                 photo={section.photo}
                 alt={t(`sexRelationships.photos.${section.photo}`)}
               />

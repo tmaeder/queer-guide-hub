@@ -23,3 +23,7 @@ Three Pexels photos introduce human connection, soft linen and rope texture. Use
 ## More playful queer photography
 
 The user requested more pictures and a more playful queer selection. Expand from three to eight photographs: one in the introduction and one in each topic. Use an exuberant Pride-room piggyback image, neon drag expression, Pride fabric, laughing men, a couple smiling behind a flag, LOVE balloon details, a red rope knot and rainbow-lit clasped hands. Keep the existing compact layout, original reading destinations and interface palette. Use new asset names to avoid replacing cached neutral images in place. Retain source credits, eleven-language alt text, responsive WebP variants, intrinsic dimensions and lazy loading below the introduction.
+
+## Individual article photography
+
+Extend the approved playful queer photo treatment to all 23 linked destinations: 22 glossary entries and the STI guide. Share the existing responsive photograph component and verified assets/translated descriptions. Use editorial images after the definition and before long-form text; abstract Pride colours and objects accompany specific practices, toys and kink, without implying that pictured people practise them. Preserve clinical diagrams, existing article text, related reading, source references and all age/sign-in/safe-mode gates. The photograph station must match actual article order. Other glossary articles retain their existing photograph behavior. Keep the STI risk warning, key and chart together after its contextual photograph.
