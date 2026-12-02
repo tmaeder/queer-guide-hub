@@ -44,6 +44,8 @@ export const INDEX_MAP: Record<string, string> = {
 	landmarks: "landmarks",
 	guide: "guides",
 	guides: "guides",
+	cultural_node: "cultural_nodes",
+	cultural_nodes: "cultural_nodes",
 };
 
 export const ALL_INDEXES = [
@@ -63,4 +65,5 @@ export const ALL_INDEXES = [
 	"milestones",
 	"landmarks",
 	"guides",
+	"cultural_nodes",
 ];

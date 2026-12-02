@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
@@ -5,15 +7,28 @@ import { TrackLoader } from '@/components/transit/TrackLoader';
 import { Eyebrow } from '@/components/ui/Eyebrow';
 import { useMeta } from '@/hooks/useMeta';
 import { useCulturalSymbols } from '@/hooks/useCulturalSymbols';
+import { FlagWall } from '@/components/tags/FlagWall';
 
 /**
- * /culture — historic queer symbols, from cultural_nodes. One page, no per-symbol
+ * /culture — queer symbols and pride flags. One page, no per-symbol
  * detail pages: each entry holds a single sentence, so a page per symbol would be
  * thin. Where the glossary has a fuller entry, the row links to it.
  */
 export default function CultureSymbols() {
   const { t } = useTranslation();
   const { data = [], isLoading, isError } = useCulturalSymbols();
+  const { hash } = useLocation();
+
+  useEffect(() => {
+    if (isLoading || !hash) return;
+    let id: string;
+    try {
+      id = decodeURIComponent(hash.slice(1));
+    } catch {
+      return;
+    }
+    document.getElementById(id)?.scrollIntoView({ block: 'start' });
+  }, [isLoading, hash]);
 
   useMeta({
     title: t('culture.metaTitle', 'Queer Symbols and Their History'),
@@ -53,7 +68,11 @@ export default function CultureSymbols() {
           </h2>
           <ul className="mt-4 list-none p-0">
             {data.map((s) => (
-              <li key={s.slug} className="relative border-b border-border-hairline">
+              <li
+                key={s.slug}
+                id={s.slug}
+                className="relative border-b border-border-hairline scroll-mt-24"
+              >
                 <div className="flex flex-col gap-1 py-4 sm:flex-row sm:items-baseline sm:gap-6">
                   <span className="font-bold sm:w-56 sm:shrink-0">{s.name}</span>
                   <span className="min-w-0 flex-1">
@@ -95,6 +114,11 @@ export default function CultureSymbols() {
         <LocalizedLink to="/tags/c/symbols-flags" className="mt-4 inline-block font-bold">
           {t('culture.flagsLink', 'See all pride flags')}
         </LocalizedLink>
+        {!isLoading && (
+          <div className="mt-6">
+            <FlagWall />
+          </div>
+        )}
       </section>
     </PageContainer>
   );

@@ -39,6 +39,10 @@ describe('CultureSymbols', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: 'Queer symbols' })).toBeInTheDocument();
     expect(screen.getByText('A flower associated with Sappho.')).toBeInTheDocument();
+    expect(screen.getByText('A flower associated with Sappho.').closest('li')).toHaveAttribute(
+      'id',
+      'violets',
+    );
     expect(screen.getByRole('link', { name: 'Glossary entry: Lambda' })).toHaveAttribute(
       'href',
       '/tags/lambda',
@@ -54,5 +58,28 @@ describe('CultureSymbols', () => {
     hook.useCulturalSymbols.mockReturnValue({ isLoading: false, isError: true, data: undefined });
     renderWithProviders(<CultureSymbols />);
     expect(screen.getByText('This list could not be loaded right now.')).toBeInTheDocument();
+  });
+
+  it('defers flag anchors until the symbols above them settle', () => {
+    hook.useCulturalSymbols.mockReturnValue({ isLoading: true, isError: false, data: undefined });
+    renderWithProviders(<CultureSymbols />);
+    expect(document.getElementById('rainbow-pride')).toBeNull();
+  });
+
+  it('lands on the requested flag after asynchronous symbols load', () => {
+    const scroll = vi.fn();
+    const original = HTMLElement.prototype.scrollIntoView;
+    HTMLElement.prototype.scrollIntoView = scroll;
+    try {
+      hook.useCulturalSymbols.mockReturnValue({ isLoading: true, isError: false, data: undefined });
+      const view = renderWithProviders(<CultureSymbols />, { route: '/culture#rainbow-pride' });
+      expect(scroll).not.toHaveBeenCalled();
+      hook.useCulturalSymbols.mockReturnValue({ isLoading: false, isError: false, data: [] });
+      view.rerender(<CultureSymbols />);
+      expect(scroll).toHaveBeenCalledWith({ block: 'start' });
+      expect(scroll.mock.contexts.at(-1)).toBe(document.getElementById('rainbow-pride'));
+    } finally {
+      HTMLElement.prototype.scrollIntoView = original;
+    }
   });
 });

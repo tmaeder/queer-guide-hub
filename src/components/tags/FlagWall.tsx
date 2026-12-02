@@ -1,9 +1,7 @@
 import { useReferenceTaxonomy } from '@/hooks/useReferenceTaxonomy';
 /**
- * FlagWall — the visual index of the pride-flag vocabulary, mounted ONLY on
- * the Symbols & Flags category hub (/tags/c/symbols-flags). One mount point
- * by design (2026-08-16 brainstorm): the four-track monochrome tag system
- * stays monochrome everywhere else.
+ * FlagWall — the visual index of the pride-flag vocabulary, shared by the
+ * Symbols & Flags category hub and the anchored culture search destinations.
  *
  * Every cell is a text-labelled link to the flag's own glossary page — the
  * swatch is decorative, the name is the accessible target.
@@ -47,7 +45,7 @@ export function FlagWall() {
             </>
           );
           return (
-            <li key={flag.id}>
+            <li key={flag.id} id={flag.id} className="scroll-mt-24">
               {flag.flagTagSlug ? (
                 <LocalizedLink
                   to={`/tags/${encodeURIComponent(flag.flagTagSlug)}`}

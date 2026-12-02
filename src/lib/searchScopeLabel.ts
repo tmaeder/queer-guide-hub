@@ -14,6 +14,11 @@ const SCOPE_I18N_KEY: Record<string, string> = {
   milestone: 'history',
   organization: 'organizations',
   guide: 'guides',
+  hotel: 'hotels',
+  festival: 'festivals',
+  landmark: 'landmarks',
+  cultural_node: 'culture',
+  group: 'groups',
 };
 
 /** The translated label a scope chip shows, for anything that names a scope. */
