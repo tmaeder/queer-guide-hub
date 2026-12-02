@@ -7,6 +7,7 @@ const state = vi.hoisted(() => ({
   update: vi.fn(),
   remove: vi.fn(),
   deleted: vi.fn(),
+  purged: vi.fn(),
   fetch: vi.fn(),
 }));
 vi.mock('../../supabase/functions/_shared/supabase-client.ts', () => ({
@@ -31,6 +32,7 @@ vi.mock('../../supabase/functions/_shared/supabase-client.ts', () => ({
 }));
 vi.mock('../../supabase/functions/_shared/public-image-r2.ts', () => ({
   deleteR2Image: (...args: unknown[]) => state.deleted(...args),
+  purgeR2ImageCache: (...args: unknown[]) => state.purged(...args),
 }));
 const source = 'https://img.queer.guide/cms-media-owner/abc.webp';
 const post = () =>
@@ -52,6 +54,7 @@ beforeEach(async () => {
   state.update.mockReset();
   state.remove.mockReset().mockResolvedValue({ error: null });
   state.deleted.mockReset().mockResolvedValue(undefined);
+  state.purged.mockReset().mockResolvedValue(undefined);
   state.fetch.mockReset().mockResolvedValue(new Response(new Uint8Array(120)));
   vi.stubGlobal('fetch', state.fetch);
   vi.stubGlobal('Deno', {
@@ -96,4 +99,13 @@ it('refuses non-CDN sources before fetching', async () => {
   state.row.source_url = 'https://example.invalid/secret';
   expect((await post()).status).toBe(400);
   expect(state.fetch).not.toHaveBeenCalled();
+});
+
+it('leaves public bytes and metadata untouched when cache purge is unavailable', async () => {
+  state.purged.mockRejectedValue(new Error('Cloudflare access denied'));
+  expect((await post()).status).toBe(503);
+  expect(state.fetch).not.toHaveBeenCalled();
+  expect(state.upload).not.toHaveBeenCalled();
+  expect(state.deleted).not.toHaveBeenCalled();
+  expect(state.update).not.toHaveBeenCalled();
 });

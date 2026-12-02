@@ -18,11 +18,18 @@ export async function deleteR2Image(url: string, aliases: string[] = []): Promis
   })
   if (!result.ok) throw new Error(`R2 deletion failed: ${result.status}`)
   await result.body?.cancel()
+  await purgeR2ImageCache([url, `${CDN}/thumb${parsed.pathname}`, ...aliases])
+}
+
+export async function purgeR2ImageCache(files: string[]): Promise<void> {
+  const token = Deno.env.get('CLOUDFLARE_API_TOKEN')
+  const zone = Deno.env.get('CLOUDFLARE_ZONE_ID')
+  if (!token || !zone) throw new Error('Cloudflare cache purge not configured')
   // Purging the source also invalidates every Cloudflare-resized variant.
   const purged = await fetch(`https://api.cloudflare.com/client/v4/zones/${zone}/purge_cache`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ files: [url, `${CDN}/thumb${parsed.pathname}`, ...aliases] }),
+    body: JSON.stringify({ files }),
     signal: AbortSignal.timeout(15_000),
   })
   const status = await purged.json()

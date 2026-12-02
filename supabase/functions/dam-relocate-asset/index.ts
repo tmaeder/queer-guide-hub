@@ -7,7 +7,7 @@
 // POST { id: uuid, access_level: 'public'|'partner'|'internal', brand_category?: string|null }
 // Admin-gated. Idempotent: if the target location already matches, only the row is patched.
 import { getCorsHeaders, getServiceClient, requireAdmin, jsonResponse, errorResponse } from '../_shared/supabase-client.ts'
-import { deleteR2Image } from '../_shared/public-image-r2.ts'
+import { deleteR2Image, purgeR2ImageCache } from '../_shared/public-image-r2.ts'
 
 const PUBLIC_BUCKET = 'cms-media'
 const PRIVATE_BUCKET = 'dam-private'
@@ -60,6 +60,12 @@ Deno.serve(async (req) => {
       const source = new URL(row.source_url || '')
       if (source.origin !== 'https://img.queer.guide' || source.search || source.hash) {
         return errorResponse('Invalid R2 source', 400, req)
+      }
+      try {
+        await purgeR2ImageCache([source.href])
+      } catch (error) {
+        console.error('dam-relocate: cache purge preflight failed', error)
+        return errorResponse('Cloudflare cache purge unavailable; access unchanged', 503, req)
       }
       const targetPath = keyForTier(access, `${id}-${basename(source.pathname)}`)
       const response = await fetch(source.href, { redirect: 'error', signal: AbortSignal.timeout(15_000) })
