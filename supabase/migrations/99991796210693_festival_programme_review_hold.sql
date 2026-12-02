@@ -30,3 +30,7 @@ where source_name='festival-programme'
   and coalesce(raw_data->>'method',normalized_data->'metadata'->>'extraction_method','')='text'
   and disposition='pending' and target_record_id is null and reviewed_by is null
   and review_notes like 'auto-autonomy:%';
+
+update public.admin_automations set enabled=true,updated_at=now()
+where slug='festival_programme_scan';
+select public.sync_automations_to_cron(true);
