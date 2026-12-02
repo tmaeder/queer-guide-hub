@@ -95,6 +95,16 @@ export function officialEvents(html: string, url: string, scan: FestivalScan): J
       add(title,`${m[3]}-${m[2]}-${m[1]}`,m[4],preceding||null)
     }
   }
+  if(host==='csdmagdeburg.de' && /Harzer/i.test(scan.name)) {
+    const label=$('meta[property="og:title"]').attr('content')??'',date=$('meta[property="og:description"]').attr('content')??''
+    const m=/^(\d{2})\.(\d{2})\.(20\d{2}) @ (\d{2}:\d{2})$/.exec(date)
+    if(m) {
+      const title=new URL(url).searchParams.get('id')==='30969' ? 'Eröffnung und Kurzfilme' : /„([^“]+)“/.exec(label)?.[1]??label
+      add(title,`${m[3]}-${m[2]}-${m[1]}`,m[4],'Offener Kanal Wernigerode')
+      const event=events.at(-1) as (JsonLdEvent & {programmeType?:string;sourceKey?:string})|undefined
+      if(event){event.programmeType='film';event.sourceKey=new URL(url).searchParams.get('id')??url}
+    }
+  }
   return [...new Map(events.map(e=>[`${e.title}|${e.start}|${e.venueName}`,e])).values()]
 }
 

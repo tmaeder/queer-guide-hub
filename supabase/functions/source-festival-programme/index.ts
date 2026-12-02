@@ -6,7 +6,7 @@ import { withErrorReporting } from '../_shared/report-api-error.ts'
 import { extractContent } from '../_shared/extract-client.ts'
 import { consumeLlmBudget } from '../_shared/llm-budget.ts'
 import { llmChatCompletion } from '../_shared/llm-client.ts'
-import { festivalUrl, futureEdition, programmeLinks, programmeEvents, programmeReject, programmeSourceId, programmeText, evidenceEvents, type FestivalScan } from './parse.ts'
+import { festivalUrl, futureEdition, programmeRoot, programmeLinks, programmeEvents, programmeReject, programmeSourceId, programmeText, evidenceEvents, type FestivalScan } from './parse.ts'
 import type { JsonLdEvent } from '../_shared/jsonld-event.ts'
 import { fetchFestivalPage } from './fetch.ts'
 import { extractJsonCandidates, parseJsonObject } from '../_shared/json-extract.ts'
@@ -70,12 +70,13 @@ async function scanFestival(db: ReturnType<typeof getServiceClient>, scan: Festi
     if (visited.has(raw)) continue
     visited.add(raw); pages++
     try {
-      const page = await fetchFestivalPage(raw, scan.website)
+      const root=programmeRoot(raw,scan)
+      const page = await fetchFestivalPage(raw, root)
       const parsed = programmeEvents(page.body, page.url)
       unsupported += parsed.unsupported
       const official = officialEvents(page.body, page.url, scan)
       addEvents([...parsed.events, ...official], 'structured')
-      const links = programmeLinks(page.body, page.url, scan.website)
+      const links = root===scan.website ? programmeLinks(page.body, page.url, scan.website) : []
       // Crawl detail pages before faceted category pages; both remain bounded.
       for (const link of links.sort((a, b) => Number(a.includes('?')) - Number(b.includes('?')))) {
         if (!visited.has(link) && !queue.includes(link) && queue.length < MAX_QUEUE) queue.push(link)

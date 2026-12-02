@@ -1,5 +1,5 @@
 import { assertEquals, assertThrows } from 'https://deno.land/std@0.224.0/assert/mod.ts'
-import { festivalUrl, programmeLinks, programmeEvents, programmeReject, programmeSourceId, evidenceDate, evidenceEvents, futureEdition, type FestivalScan } from './parse.ts'
+import { festivalUrl, programmeLinks, programmeEvents, programmeReject, programmeSourceId, evidenceDate, evidenceEvents, futureEdition, programmeRoot, type FestivalScan } from './parse.ts'
 
 const scan: FestivalScan = {
   festival_id:'f',edition_id:'e',name:'Example Pride',edition_title:'Example Pride 2027',
@@ -77,4 +77,11 @@ Deno.test('future official editions roll over without converting unrelated futur
  assertEquals(futureEdition(announcement,scan,Date.parse('2027-01-01')),true)
  assertEquals(futureEdition({...announcement,title:'Unrelated film'},scan,Date.parse('2027-01-01')),false)
  assertEquals(futureEdition({...announcement,status:'https://schema.org/EventCancelled'},scan,Date.parse('2027-01-01')),false)
+})
+
+Deno.test('only explicitly enrolled cross-site organiser pages expand crawl scope',()=>{
+ const enrolled={...scan,monitor_urls:['https://venue.example/event?id=123']}
+ assertEquals(programmeRoot('https://venue.example/event?id=123',enrolled),'https://venue.example/event?id=123')
+ assertThrows(()=>programmeRoot('https://venue.example/event?id=124',enrolled))
+ assertThrows(()=>programmeRoot('http://127.0.0.1/event',enrolled))
 })
