@@ -128,5 +128,82 @@
     "transform": "EXIF orientation; maximum 1440px edge; WebP quality 82; no retouching",
     "width": 1440,
     "height": 960
+  },
+  {
+    "asset": "topics-conversation.webp",
+    "original_filename": "pexels-ketut-subiyanto-4758664.jpg",
+    "provided_by": "Pexels; selected from user-supplied editorial photo index",
+    "photographer": "Ketut Subiyanto",
+    "source_url": "https://www.pexels.com/photo/4758664/",
+    "download_url": "https://images.pexels.com/photos/4758664/pexels-photo-4758664.jpeg?auto=compress&cs=tinysrgb&w=1800",
+    "transform": "EXIF orientation; maximum 1440px edge; WebP quality 82; no retouching",
+    "width": 1440,
+    "height": 960
+  },
+  {
+    "asset": "topics-together.webp",
+    "original_filename": "pexels-kampus-8380083.jpg",
+    "provided_by": "Pexels; selected from user-supplied editorial photo index",
+    "photographer": "Kampus Production",
+    "source_url": "https://www.pexels.com/photo/8380083/",
+    "download_url": "https://images.pexels.com/photos/8380083/pexels-photo-8380083.jpeg?auto=compress&cs=tinysrgb&w=1800",
+    "transform": "EXIF orientation; maximum 1440px edge; WebP quality 82; no retouching",
+    "width": 1440,
+    "height": 960
+  },
+  {
+    "asset": "topics-connection.webp",
+    "original_filename": "pexels-kampus-6671197.jpg",
+    "provided_by": "Pexels; selected from user-supplied editorial photo index",
+    "photographer": "Kampus Production",
+    "source_url": "https://www.pexels.com/photo/6671197/",
+    "download_url": "https://images.pexels.com/photos/6671197/pexels-photo-6671197.jpeg?auto=compress&cs=tinysrgb&w=1800",
+    "transform": "EXIF orientation; maximum 1440px edge; WebP quality 82; no retouching",
+    "width": 1440,
+    "height": 961
+  },
+  {
+    "asset": "topics-expression.webp",
+    "original_filename": "pexels-karola-g-8903957.jpg",
+    "provided_by": "Pexels; selected from user-supplied editorial photo index",
+    "photographer": "Karola G",
+    "source_url": "https://www.pexels.com/photo/8903957/",
+    "download_url": "https://images.pexels.com/photos/8903957/pexels-photo-8903957.jpeg?auto=compress&cs=tinysrgb&w=1800",
+    "transform": "EXIF orientation; maximum 1440px edge; WebP quality 82; no retouching",
+    "width": 1440,
+    "height": 960
+  },
+  {
+    "asset": "topics-community.webp",
+    "original_filename": "pexels-kampus-8777872.jpg",
+    "provided_by": "Pexels; selected from user-supplied editorial photo index",
+    "photographer": "Kampus Production",
+    "source_url": "https://www.pexels.com/photo/8777872/",
+    "download_url": "https://images.pexels.com/photos/8777872/pexels-photo-8777872.jpeg?auto=compress&cs=tinysrgb&w=1800",
+    "transform": "EXIF orientation; maximum 1440px edge; WebP quality 82; no retouching",
+    "width": 1440,
+    "height": 962
+  },
+  {
+    "asset": "topics-pride.webp",
+    "original_filename": "pexels-brunodiasfoto-38166745.jpg",
+    "provided_by": "Pexels; selected from user-supplied editorial photo index",
+    "photographer": "Bruno Dias",
+    "source_url": "https://www.pexels.com/photo/38166745/",
+    "download_url": "https://images.pexels.com/photos/38166745/pexels-photo-38166745.jpeg?auto=compress&cs=tinysrgb&w=1800",
+    "transform": "EXIF orientation; maximum 1440px edge; WebP quality 82; no retouching",
+    "width": 960,
+    "height": 1440
+  },
+  {
+    "asset": "relationships-intimacy.webp",
+    "original_filename": "pexels-ketut-subiyanto-4746693.jpg",
+    "provided_by": "Pexels; selected from user-supplied editorial photo index",
+    "photographer": "Ketut Subiyanto",
+    "source_url": "https://www.pexels.com/photo/4746693/",
+    "download_url": "https://images.pexels.com/photos/4746693/pexels-photo-4746693.jpeg?auto=compress&cs=tinysrgb&w=1800",
+    "transform": "EXIF orientation; maximum 1440px edge; WebP quality 82; no retouching",
+    "width": 1440,
+    "height": 960
   }
 ]

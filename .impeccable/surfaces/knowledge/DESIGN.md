@@ -9,13 +9,13 @@ description: Local extension of the existing paper and ink subway system.
 
 **Creative North Star: "SUBWAY MAP"**
 
-Knowledge provides nine reader sections over the incumbent taxonomy. Search and descriptive landing cards lead into focused sections with compact peer navigation and page-specific headings. All nine canonical sections use a shared photographic introduction; the four reading-led editorial sections retain curated starting points within the existing Anton / DM Sans paper-and-ink identity.
+Knowledge provides nine reader sections over the incumbent taxonomy. A split photographic introduction with search and nine equal unboxed photographic entries lead into focused sections with compact peer navigation and page-specific headings. All nine canonical sections use a shared photographic introduction; the four reading-led editorial sections retain curated starting points within the existing Anton / DM Sans paper-and-ink identity.
 
 **Key Characteristics:**
 
 - Nine canonical destinations with localized labels and shared Transit icons.
-- Descriptive landing cards; horizontally scrolling compact peer navigation with the active link revealed.
-- Shared photographic introductions across all nine sections; curated reading on four editorial sections and preserved native tools on specialized pages.
+- Equal photographic overview entries; horizontally scrolling compact peer navigation with the active link revealed.
+- Shared photographic introductions across all nine sections; photographic subject headers and every eligible article link visible; curated reading on four editorial sections and preserved native tools on specialized pages.
 - Preserved article/category URLs, primary-category topic ownership, public eligibility, age gates, and destination tools.
 
 This scoped extension inherits the root `DESIGN.md`, `PRODUCT.md`, and `docs/design-system/README.md`. It records the existing visual world; no new world, comp, or seed was rolled. Sources include `KnowledgeHeader.tsx`, `KnowledgeSectionIntro.tsx`, `KnowledgeSection.tsx`, `knowledgeEditorial.ts`, `knowledgeSections.ts`, `KnowledgeTopics.tsx`, and the existing destination pages. The introduction scope covers all nine canonical sections. Reading-led editorial composition remains specific to Identity, Culture & community, Rights & society, and Safety & support; specialized pages retain their native content and tools.
@@ -26,11 +26,11 @@ Use existing background, foreground, muted, muted-foreground, card, and hairline
 
 ## Typography
 
-Inherit Anton display and DM Sans body typography and the established scale from `src/index.css`. Each page owns one h1; Knowledge is the return link on focused sections, not a repeated heading above the page title. Intro titles use display scale, growing to hero at medium widths. The photographic editorial lede uses title scale, growing to headline; section headlines use the existing display font, while reading links and subject headings use bold body typography. Keep reading widths bounded by the shared reading cap.
+Inherit Anton display and DM Sans body typography and the established scale from `src/index.css`. Each page owns one h1; Knowledge is the return link on focused sections, not a repeated heading above the page title. Intro titles use display scale, growing to hero at medium widths. The photographic editorial lede uses title scale, growing to headline; section and subject headings use Anton; article links use bold DM Sans body typography. Keep reading widths bounded by the shared reading cap.
 
 ## Layout
 
-Use `PageContainer` for shared gutters, page cap, and vertical rhythm. The landing offers search followed by nine descriptive section cards in one column, two at small widths, and three at large widths.
+Use `PageContainer` for shared gutters, page cap, and vertical rhythm. The landing uses the same split photographic introduction as section pages, with its labelled search form beneath the introduction action. Nine equal unboxed photographic entries follow in one column, two at small widths, and three at large widths. Entries use 4:3 images, Anton headings, arrows, short descriptions, and linked credits. Horizontal gaps follow the shared 8-step spacing and vertical gaps the 12-step spacing.
 
 Focused sections place the Knowledge return link and compact peer navigation before the page introduction. Peer navigation is one non-wrapping horizontally scrolling row with a hairline divider, 44px minimum targets, and 16px icons. On section changes and resize, reveal the active link within the scroller without moving the page vertically. Reserve matching scroll padding and reveal insets (32px on phones; 56px from medium widths) for the global edge fade and focus outline.
 
@@ -38,11 +38,11 @@ All nine introductions use `KnowledgeSectionIntro`: page-specific Anton h1, lede
 
 ## Elevation & Depth
 
-The compact header and editorial reading layout add no shadow or overlay. Hierarchy comes from whitespace, type, hairlines, photography, and tonal panels. Landing cards retain the established soft elevation.
+The compact header and editorial reading layout add no shadow or overlay. Hierarchy comes from whitespace, type, hairlines, photography, and tonal panels. Overview entries and subject lists are unboxed and add no shadow. Search/filter and local-navigation panels retain tonal card backgrounds.
 
 ## Shapes
 
-Reuse shared element, container, and panel radii. Compact peer links use element corners, photographs and reading rows use container corners, and subject/service panels use panel corners. Circular icon marks belong to the landing cards; peer navigation remains compact rectangular controls.
+Reuse shared element, container, and panel radii. Compact peer links use element corners, photographs use container corners, article links use element corners, and filter/subject/service panels use panel corners. Overview entries have no circular icon marks; peer navigation remains compact rectangular controls.
 
 ## Components
 
@@ -60,7 +60,7 @@ Editorial content comes from `knowledgeEditorial.ts`: one featured read, three n
 
 ### Editorial photography
 
-Thirteen locally hosted editorial WebPs live at the top level of `public/images/knowledge`. `credits.json` and per-asset provenance sidecars retain original filenames and source links. Use `KnowledgePhoto`, wrapping the shared Image and ImageCredit components, 4:3 frames, responsive sizes, visible linked credits, and descriptive alt text. Hero photos have priority; feature photos use cover behavior. Preserve deliberate focal crops, especially Safety's couch photograph at `50% 12%` so faces remain visible. Describe visible scenes without inferring models' identities or medical/legal circumstances. The five additional hero assets are relationships, health, personalities, history, and days. This count excludes the pre-existing `public/images/knowledge/sex/` subfolder, whose topic imagery remains intact. Supplied photography now covers all nine canonical introductions.
+Twenty locally hosted editorial WebPs live at the top level of `public/images/knowledge`. `credits.json` and per-asset provenance sidecars retain original filenames and source links. Use `KnowledgePhoto`, wrapping the shared Image and ImageCredit components, 4:3 frames, responsive sizes, visible linked credits, and descriptive alt text. Hero photos have priority; feature photos use cover behavior. Preserve deliberate focal crops, especially Safety's couch photograph at `50% 12%` so faces remain visible. Describe visible scenes without inferring models' identities or medical/legal circumstances. Seven additions to the previous thirteen assets provide six reusable subject photographs and `relationships-intimacy.webp`. Sex & relationships uses the latter, showing two adults embracing on a bed; `relationships.webp` remains in the asset library. Category-to-photo mappings reuse the six subject photographs or existing editorial assets, falling back to the section hero. This count excludes the pre-existing `public/images/knowledge/sex/` subfolder, whose topic imagery remains intact. Supplied photography now covers all nine canonical introductions.
 
 ### Specialized destination tools
 
@@ -68,7 +68,7 @@ Shared introductions and local wayfinding must preserve native tasks. Health ret
 
 ### Complete topic index and language
 
-Retain `KnowledgeTopics`, canonical `/tags/:slug` articles, `/tags/c/:slug` categories, aliases, entity redirects, and category-based age gates. Eligible active article-role topics belong to their primary category section, falling back to their first category; restoration-review entries, utilities, and person/place entities remain excluded. Keep alphabetized topic rows, visible search/group labels, announced result counts, track loading, inline retry, and distinct empty/no-match copy.
+Retain `KnowledgeTopics`, canonical `/tags/:slug` articles, `/tags/c/:slug` categories, aliases, entity redirects, and category-based age gates. Eligible active article-role topics belong to their primary category section, falling back to their first category; restoration-review entries, utilities, and person/place entities remain excluded. Browse topics groups results by primary category. Each subject starts with an Anton heading, count, optional description, and credited 4:3 photograph. At large widths a 16rem subject column sits beside the list; smaller screens pair subject text with a small photograph before the list. Article links form two columns from medium widths, retain summaries when present, and use hairline row separators. Every eligible result is displayed alphabetically within its group: no eight-item preview, collapse, or show-more control. Search and topic-group filters remain visible in a tonal panel, with an announced result count and clear-filters action. Multiple groups expose counted jump links; each group has a stable anchor and scroll offset. Retain track loading, inline retry, and distinct empty/no-match copy.
 
 Query state remains URL-backed: ordinary topics use `q` / `topic`; embedded personality topics use `topic_q` / `topic_group` independently of directory controls. Preserve unrelated parameters and existing `/tags` browse modes. New editorial strings use translation keys with English fallbacks; translations remain an editorial task, and locale-aware links must not be described as translated prose.
 
@@ -80,6 +80,7 @@ Query state remains URL-backed: ordinary topics use `q` / `topic`; embedded pers
 - Do retain canonical destinations, article/category URLs, aliases, entity redirects, locale routing, and age gates.
 - Do keep the active peer visible and give each focused page its own h1.
 - Do keep curated reading before the complete topic index and related services after it.
+- Do show every eligible article link alphabetically within its photographic subject group; preserve filters and counted jump navigation.
 - Do preserve linked photographic credits, provenance, descriptive alt text, and deliberate focal crops.
 - Do preserve established browse parameters and each destination's tools and filters. Keep Sex & relationships’ complete topic index permanently visible.
 - Do identify new editorial prose as English fallback copy until translations exist.
@@ -89,6 +90,6 @@ Query state remains URL-backed: ordinary topics use `q` / `topic`; embedded pers
 - Don't introduce a competing visual identity, palette, font scale, radius, or elevation system.
 - Don't wrap compact peer navigation or hide the active destination off-screen.
 - Don't rename or reparent stored taxonomy for reader navigation.
-- Don't replace the full searchable index with curated recommendations.
+- Don't replace the full searchable index with curated recommendations, preview limits, or collapsed article lists.
 - Don't duplicate article routes, promote utility facets into public articles, or couple embedded topic search to directory filters.
 - Don't infer pictured people's identities or circumstances or replace pre-existing Sex & relationships topic assets with the shared hero imagery.
