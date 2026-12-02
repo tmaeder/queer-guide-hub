@@ -105,6 +105,96 @@ export function officialEvents(html: string, url: string, scan: FestivalScan): J
       if(event){event.programmeType='film';event.sourceKey=new URL(url).searchParams.get('id')??url}
     }
   }
+  if(host==='queersicht.ch' && /programm-offiziell/.test(url)) {
+    const editionYear=new Date(scan.start_date).toLocaleDateString('sv-SE',{timeZone:scan.timezone??'Europe/Zurich'}).slice(0,4)
+    const sourceYears=$('a[href*="themenschwerpunkte-"]').map((_,el)=>/20\d{2}/.exec($(el).attr('href')??'')?.[0]).get()
+    if(sourceYears.includes(editionYear)) $('a.spieltag').each((_,el)=>{
+      const x=$(el),fields=x.find('.filmdaten .details').map((_,e)=>$(e).text().trim()).get().filter(Boolean)
+      const title=x.find('h1,h2').map((_,e)=>$(e).text().trim()).get().find(Boolean)
+      if(!title||fields.length<2)return
+      const from=new Date(scan.start_date).toLocaleDateString('sv-SE',{timeZone:scan.timezone??'Europe/Zurich'})
+      const dates=[]
+      for(let day=0;day<14;day++) {
+        const d=new Date(Date.parse(from+'T12:00:00Z')+day*86400000)
+        if(d.getTime()>Date.parse(scan.end_date)+86400000)break
+        if(new Intl.DateTimeFormat('de-DE',{weekday:'long',timeZone:'UTC'}).format(d)===fields[0])dates.push(d.toISOString().slice(0,10))
+      }
+      if(dates.length===1) {add(title,dates[0],fields[1].padStart(5,'0'),fields[2]??null,x.attr('href'));(events.at(-1) as JsonLdEvent&{programmeType?:string}).programmeType=x.find('.filmtitel').text().trim()?'film':'other'}
+    })
+  }
+  if(host==='queerfilmfestival.net') {
+    const cityKey=(city:string)=>{
+      const key=city.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z]/g,'')
+      return ({koln:'cologne',wien:'vienna',nurnberg:'nuremberg',frankfurt:'frankfurtammain',halle:'hallesaale'} as Record<string,string>)[key]??key
+    }
+    const editionYear=new Date(scan.start_date).toLocaleDateString('sv-SE',{timeZone:scan.timezone??'Europe/Berlin'}).slice(0,4)
+    const months=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember']
+    let city='',venue=''
+    const title=$('title').text().split('/')[0].trim()
+    $('div.row.bopen div.crewbl,div.row.bopen div.crewb').each((_,el)=>{
+      const x=$(el),h=x.find('h5')
+      if(h.length){city=h.text().trim();return}
+      if(cityKey(city)!==cityKey(scan.city??''))return
+      const first=x.find('p.cfirst'),second=x.find('p.csecond')
+      if(first.length)venue=first.text().trim()
+      const m=/^am (\w+),? (\d{1,2})[.,] (\w+),? um (\d{1,2}(?::\d{2})?)/.exec(second.text().trim())
+      if(!m)return
+      const month=months.findIndex(v=>v.toLowerCase()===m[3].toLowerCase())+1
+      if(!month)return
+      const date=`${editionYear}-${String(month).padStart(2,'0')}-${m[2].padStart(2,'0')}`
+      if(new Intl.DateTimeFormat('de-DE',{weekday:'long',timeZone:'UTC'}).format(new Date(date+'T12:00:00Z'))!==m[1])return
+      add(title,date,(m[4].includes(':')?m[4]:m[4]+':00').padStart(5,'0'),venue)
+      ;(events.at(-1) as JsonLdEvent&{programmeType?:string}).programmeType='film'
+    })
+  }
+  if(host==='queer-streifen.de' && year) {
+    let title=$('h1').first().text().trim()
+    $('.cm-entry-summary').children('h2,h3,p').each((_,el)=>{
+      const x=$(el),text=x.text().trim()
+      if(x.is('h2,h3')){title=text.replace(/ CN$/,'');return}
+      const matches=[...text.matchAll(/(\d{1,2})\.(?:10\s*\.| Oktober)\s*\|\s*(\d{1,2}:\d{2})/g)]
+      if(!matches.length && x.find('strong').length && text.length<150 && !text.includes('DOWNTOWN')){title=text.replace(/ CN$/,'');return}
+      matches.forEach((m,i)=>{
+        const note=text.slice(m.index!,(matches[i+1]?.index??text.length))
+        add(title,`${year}-10-${m[1].padStart(2,'0')}`,m[2].padStart(5,'0'),note.includes('Akademiesalon')?'Akademiesalon':'Filmgalerie im Leeren Beutel')
+        ;(events.at(-1) as JsonLdEvent&{programmeType?:string}).programmeType='film'
+      })
+    })
+  }
+  if(host==='qffol.de' && year) $('a[href]').each((_,el)=>{
+    const x=$(el),m=/(.+?)\s*\|\s*(?:Do|Fr|Sa|So) (\d{2})\.(\d{2}) um (\d{2}:\d{2})/.exec(x.text().trim())
+    if(m){add(m[1],`${year}-${m[3]}-${m[2]}`,m[4],'Cine k in der Kulturetage',x.attr('href'));(events.at(-1) as JsonLdEvent&{programmeType?:string}).programmeType='film'}
+  })
+  if(host==='sourafilmfest.com' && year) {
+    const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+    const venue=$('a[href*="sinematranstopia"]').first().text().trim()||null
+    const dateOf=(text:string)=>{
+      const m=/(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{1,2}), (\d{2}:\d{2})/.exec(text)
+      if(!m)return null
+      const date=`${year}-${String(months.indexOf(m[2])+1).padStart(2,'0')}-${m[3].padStart(2,'0')}`
+      return new Intl.DateTimeFormat('en-US',{weekday:'short',timeZone:'UTC'}).format(new Date(date+'T12:00:00Z'))===m[1]?{date,time:m[4]}:null
+    }
+    const features=[...new Map($(`a[href*="/home/program-${year}/"]`).toArray().filter(el=>$(el).closest('.toggle').children('.toggle-title').first().text().trim()==='Feature Films'&&$(el).text().trim()).map(el=>[$(el).attr('href')!,{title:$(el).text().trim(),url:$(el).attr('href')!}])).values()]
+    const times=$('.date-duration-1 p').map((_,el)=>$(el).text()).get()
+    if(features.length===times.length)features.forEach((film,i)=>{const d=dateOf(times[i]);if(d){add(film.title,d.date,d.time,venue,film.url);(events.at(-1) as JsonLdEvent&{programmeType?:string}).programmeType='film'}})
+    $('.toggle').each((_,el)=>{const x=$(el),title=x.find('.toggle-title').first().text().trim(),d=dateOf(x.find('.date-duration').first().text());if(d&&/^Short Film Program/.test(title)){add(title,d.date,d.time,venue);(events.at(-1) as JsonLdEvent&{programmeType?:string}).programmeType='film'}})
+  }
+  if(host==='coastisqueer.com' && /\/event\//.test(url)) {
+    const h=$('h1').first(),paragraphs=h.parent().children('p'),fields=paragraphs.first().find('span').map((_,el)=>$(el).text().trim()).get().filter(t=>t!=='•')
+    const d=/^(\d{1,2}) (January|February|March|April|May|June|July|August|September|October|November|December) (20\d{2})$/.exec(fields[0]??'')
+    const clock=/^(\d{1,2}):(\d{2})(am|pm)$/i.exec(fields[1]??'')
+    if(d&&clock) {
+      const months=['January','February','March','April','May','June','July','August','September','October','November','December']
+      const date=`${d[3]}-${String(months.indexOf(d[2])+1).padStart(2,'0')}-${d[1].padStart(2,'0')}`
+      const time=`${String(Number(clock[1])%12+(clock[3].toLowerCase()==='pm'?12:0)).padStart(2,'0')}:${clock[2]}`
+      add(h.text(),date,time,paragraphs.eq(1).find('span').first().text().trim()||null)
+      const event=events.at(-1)
+      const hours=/(\d+)\s*hour/.exec(fields[2]??''),minutes=/(\d+)\s*min/.exec(fields[2]??'')
+      const duration=Number(hours?.[1]??0)*60+Number(minutes?.[1]??0)
+      if(event)(event as JsonLdEvent&{sourceKey?:string}).sourceKey=url
+      if(event&&duration)event.end=new Date(Date.parse(event.start)+duration*60000).toISOString()
+    }
+  }
   return [...new Map(events.map(e=>[`${e.title}|${e.start}|${e.venueName}`,e])).values()]
 }
 
