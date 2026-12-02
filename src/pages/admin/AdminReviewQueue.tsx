@@ -34,6 +34,7 @@ import {
   MERGE_REVIEW_SOURCES,
   TAG_REVIEW_SOURCES,
   cohortKey,
+  canApplySuggestionToGroup,
   groupByQuestion,
   hasSpecialReview,
   isBulkSafe,
@@ -281,6 +282,20 @@ function StandardReviewQueue() {
       ?.querySelector<HTMLButtonElement>(`[data-review-action="${action}"]`)
       ?.click();
   }, []);
+  const applyGroupSuggestions = (groupItems: ReviewItem[]) => {
+    cohortBulk.mutate(
+      { items: groupItems, action: 'suggested', notes: '' },
+      {
+        onSuccess: (result) => {
+          changeParams({ selected: null }, false);
+          const message = `${result.done} decided${result.failed ? `, ${result.failed} refused` : ''}${result.skipped ? `, ${result.skipped} skipped` : ''}`;
+          if (result.failed) toast.warning(`${message}. ${result.firstError ?? ''}`);
+          else toast.success(message);
+        },
+        onError: (err) => toast.error(err.message),
+      },
+    );
+  };
   const runCohort = (action: 'approve' | 'reject') => {
     cohortBulk.mutate(
       { items: cohort, action, notes: cohortNotes },
@@ -525,6 +540,19 @@ function StandardReviewQueue() {
                                 setGroupOpen((old) => new Map(old).set(group.question, !open))
                               }
                             />
+                            {open && canApplySuggestionToGroup(group.items) && (
+                              <div className="flex justify-end border-b border-border px-4 py-1">
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  className="min-h-10"
+                                  disabled={busy}
+                                  onClick={() => applyGroupSuggestions(group.items)}
+                                >
+                                  Apply suggestion to all {group.items.length}
+                                </Button>
+                              </div>
+                            )}
                             {open &&
                               group.items.map((item) => (
                                 <ReviewListRow
