@@ -99,6 +99,7 @@ export const DESTINATIONS: NavDestination[] = [
     cluster: 'community',
     searchType: 'event',
   },
+  { to: '/festivals', icon: Calendar, labelKey: 'header.nav.festivals', cluster: 'community' },
   // /places is retired (redirects to the Travelling intent); /cities is the
   // real browse page for this job.
   { to: '/cities', icon: Globe, labelKey: 'header.nav.cities', cluster: 'places' },
@@ -489,6 +490,7 @@ export const BOTTOM_NAV_TABS: BottomNavTab[] = [
       '/cities',
       '/venues',
       '/events',
+      '/festivals',
       '/places',
       '/marketplace',
       '/guides',

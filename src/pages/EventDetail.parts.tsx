@@ -327,7 +327,8 @@ function LiveStateLine({ event }: { event: EventWithRelations }) {
     return () => clearInterval(id);
   }, [state.kind, soon, reduced]);
 
-  if (event.indexed_occurrence === null || !state.label) return null;
+  // A projected date is a guess: counting down to it would assert the day we don't know.
+  if (event.indexed_occurrence === null || !state.label || isDateProjected(event)) return null;
 
   if (state.kind === 'live') {
     return (

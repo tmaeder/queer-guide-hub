@@ -5998,7 +5998,6 @@ export type Database = {
       }
       events: {
         Row: {
-          date_status: string
           admission_rules: string | null
           dress_code: string | null
           accessibility_attributes: string[] | null
@@ -6015,6 +6014,7 @@ export type Database = {
           created_by: string | null
           currency: string | null
           data_source: string | null
+          date_status: string
           description: string | null
           description_i18n: Json
           duplicate_of_id: string | null
@@ -6084,7 +6084,6 @@ export type Database = {
           website: string | null
         }
         Insert: {
-          date_status?: string
           admission_rules?: string | null
           dress_code?: string | null
           accessibility_attributes?: string[] | null
@@ -6101,6 +6100,7 @@ export type Database = {
           created_by?: string | null
           currency?: string | null
           data_source?: string | null
+          date_status?: string
           description?: string | null
           description_i18n?: Json
           duplicate_of_id?: string | null
@@ -6170,7 +6170,6 @@ export type Database = {
           website?: string | null
         }
         Update: {
-          date_status?: string
           admission_rules?: string | null
           dress_code?: string | null
           accessibility_attributes?: string[] | null
@@ -6187,6 +6186,7 @@ export type Database = {
           created_by?: string | null
           currency?: string | null
           data_source?: string | null
+          date_status?: string
           description?: string | null
           description_i18n?: Json
           duplicate_of_id?: string | null

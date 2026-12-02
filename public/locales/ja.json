@@ -6852,7 +6852,19 @@
     "count_other": "{{count}} festivals",
     "card": {
       "inDays_one": "In {{count}} day",
-      "inDays_other": "In {{count}} days"
+      "inDays_other": "In {{count}} days",
+      "explore": "フェスティバルを見る"
+    },
+    "directoryIntro": "次のプライド、フェスティバル、週末旅行を見つけましょう。日程とプログラムを確認して、旅行の計画に加えましょう。",
+    "exploreCities": "都市を探す",
+    "browseLabel": "イベントとフェスティバルを探す",
+    "showLess": "表示する件数を減らす",
+    "showMonth": "全{{count}}件のフェスティバルを表示",
+    "detail": {
+      "destination": "旅行も楽しもう",
+      "destinationHint": "フェスティバル以外の{{city}}も発見。滞在中に訪れたい場所や他のイベントを探しましょう。",
+      "exploreCity": "{{city}}を探す",
+      "cityEvents": "{{city}}の他のイベント"
     }
   },
   "nearby": {

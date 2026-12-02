@@ -1,0 +1,41 @@
+import { useTranslation } from 'react-i18next';
+import { Calendar, Flag } from '@/components/icons';
+import { LocalizedLink } from '@/components/routing/LocalizedLink';
+import { cn } from '@/lib/utils';
+
+export function EventsDirectoryNav({ active }: { active: 'events' | 'festivals' }) {
+  const { t } = useTranslation();
+  return (
+    <nav
+      aria-label={t('festivals.browseLabel', 'Browse events and festivals')}
+      className="flex flex-wrap gap-2"
+    >
+      {(
+        [
+          { id: 'events', to: '/events', label: t('header.nav.events', 'Events'), Icon: Calendar },
+          {
+            id: 'festivals',
+            to: '/festivals',
+            label: t('header.nav.festivals', 'Festivals'),
+            Icon: Flag,
+          },
+        ] as const
+      ).map(({ id, to, label, Icon }) => (
+        <LocalizedLink
+          key={id}
+          to={to}
+          aria-current={active === id ? 'page' : undefined}
+          className={cn(
+            'inline-flex min-h-11 items-center gap-2 rounded-element px-4 text-sm font-bold no-underline transition-colors',
+            active === id
+              ? 'bg-foreground text-background'
+              : 'bg-card text-foreground hover:bg-muted',
+          )}
+        >
+          <Icon size={16} aria-hidden />
+          {label}
+        </LocalizedLink>
+      ))}
+    </nav>
+  );
+}

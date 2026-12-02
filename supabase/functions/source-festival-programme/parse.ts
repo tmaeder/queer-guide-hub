@@ -1,0 +1,127 @@
+import { extractJsonLdEvents, type JsonLdEvent } from '../_shared/jsonld-event.ts'
+import { decodeEntities } from '../_shared/html-entities.ts'
+import { parseIcs } from '../_shared/ics-parse.ts'
+import { assertPublicHttpUrl } from '../_shared/ssrf-guard.ts'
+
+export interface FestivalScan {
+  festival_id: string
+  edition_id: string
+  name: string
+  edition_title: string
+  website: string
+  programme_url: string | null
+  start_date: string
+  end_date: string
+  city: string | null
+  country: string | null
+  timezone: string | null
+  pending_urls: string[]
+  visited_urls: string[]
+  lease_token: string
+}
+
+const AGGREGATORS = /(^|\.)(gayout\.com|qcal\.app|patroc\.com|gaycities\.com|queer-kalender\.nl|eventbrite\.[a-z.]+)$/i
+const PROGRAMME = /program|schedule|calendar|what.?s.?on|events?|agenda|timetable|veranstaltung|kalender|programm|line.?up|\.ics(?:\?|$)/i
+const EXCLUDE = /\.(?:jpg|jpeg|png|webp|svg|gif|mp4|zip|pdf|css|js)(?:\?|$)|\/archive\b|\/past-events\b|\/privacy\b|\/login\b/i
+const host = (url: URL) => url.hostname.toLowerCase().replace(/^www\./, '')
+
+export function festivalUrl(raw: string, root?: string): URL {
+  const url = assertPublicHttpUrl(raw)
+  // Reject embedded URL credentials; no credential value exists here. ggignore
+  const hasCredentials = Boolean(url.username) || Boolean(url.password) // ggignore
+  if (hasCredentials || url.port || !url.hostname.includes('.') || AGGREGATORS.test(url.hostname)) {
+    throw new Error('Official public festival website required')
+  }
+  if (root && host(url) !== host(new URL(root))) throw new Error('External programme link refused')
+  url.hash = ''
+  return url
+}
+
+/** Follow only actual programme/event links published by the festival itself. */
+export function programmeLinks(html: string, pageUrl: string, root: string): string[] {
+  const links: Array<{ url: string; score: number }> = []
+  for (const m of html.matchAll(/<a\b[^>]*href\s*=\s*["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)) {
+    const label = decodeEntities(m[2].replace(/<[^>]*>/g, ' '))
+    try {
+      const url = festivalUrl(new URL(decodeEntities(m[1]), pageUrl).href, root)
+      if (!PROGRAMME.test(`${url.pathname} ${label}`) || EXCLUDE.test(url.href)) continue
+      links.push({ url: url.href, score: /program|schedule|timetable|\.ics/i.test(`${url.pathname} ${label}`) ? 0 : 1 })
+    } catch { /* External, private or non-HTTP links are not crawl targets. */ }
+  }
+  return [...new Set(links.sort((a, b) => a.score - b.score).map((l) => l.url))]
+}
+
+export function programmeEvents(body: string, pageUrl: string): { events: JsonLdEvent[]; unsupported: number } {
+  if (!/^\s*BEGIN:VCALENDAR/m.test(body)) {
+    return { events: extractJsonLdEvents(body, pageUrl), unsupported: 0 }
+  }
+  const parsed = parseIcs(body)
+  return {
+    unsupported: parsed.unsupported.length,
+    events: parsed.events.filter((e) => e.status !== 'CANCELLED').map((e) => ({
+      title: e.summary, start: e.start.iso, end: e.end?.iso ?? null,
+      description: e.description ?? null, url: pageUrl, image: null,
+      venueName: e.location ?? null, street: null, city: null, country: null,
+      region: null, postal: null, lat: null, lng: null, online: false,
+    })),
+  }
+}
+
+const nameKey = (name: string) => name.toLowerCase().replace(/\b\d{4}\b/g, '').replace(/[^\p{L}\p{N}]/gu, '')
+
+/** Missing clocks/zones stay missing; only publisher-supplied ISO dates qualify. */
+export function programmeReject(event: JsonLdEvent, scan: FestivalScan): string | null {
+  if (event.title.trim().length < 3) return 'invalid_title'
+  if (/EventCancelled$/i.test(event.status ?? '')) return 'cancelled'
+  if (event.online) return 'online_event'
+  for (const date of [event.start, event.end].filter(Boolean) as string[]) {
+    if (!/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2}))?$/i.test(date) || !Number.isFinite(Date.parse(date))) return 'invalid_date_or_timezone'
+  }
+  const start = Date.parse(event.start), end = Date.parse(event.end ?? event.start)
+  const from = Date.parse(scan.start_date), until = Date.parse(scan.end_date)
+  if (end < start || start < from || end > until + 6 * 3600000) return 'outside_edition'
+  if (nameKey(event.title) === nameKey(scan.name) || nameKey(event.title) === nameKey(scan.edition_title)) return 'umbrella'
+  // An event occupying the whole festival is another umbrella, not a programme item.
+  if (until - from > 86400000 && end - start >= (until - from) * 0.8) return 'umbrella_span'
+  try { festivalUrl(event.url, scan.website) } catch { return 'external_event' }
+  return null
+}
+
+export function programmeSourceId(event: JsonLdEvent, scan: FestivalScan): string {
+  // Title is necessary: one programme page/feed may publish many simultaneous events.
+  return `${scan.edition_id}|${event.url}|${event.start}|${nameKey(event.title)}`
+}
+
+export function programmeText(html: string): string {
+  return decodeEntities(html.replace(/<(script|style|nav|header|footer)\b[^>]*>[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim().slice(0, 18000)
+}
+
+/** Text extraction cannot invent a year or clock: require a complete date in the evidence. */
+export function evidenceDate(text: string): string | null {
+  if (/\d\s*[–—-]\s*\d|\bto\b/i.test(text.replace(/\b20\d{2}-\d{2}-\d{2}\b/g, ''))) return null
+  const iso = /\b(20\d{2})-(\d{2})-(\d{2})\b/.exec(text)
+  const months = ['january','february','march','april','may','june','july','august','september','october','november','december']
+  const named = /\b(\d{1,2})\s+(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\s+(20\d{2})\b/i.exec(text)
+  const us = /\b(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\s+(\d{1,2}),?\s+(20\d{2})\b/i.exec(text)
+  const month = named?.[2] ?? us?.[1]
+  const value = iso ? iso[0] : month
+    ? `${named?.[3] ?? us?.[3]}-${String(months.findIndex((m) => m.startsWith(month.toLowerCase())) + 1).padStart(2, '0')}-${String(named?.[1] ?? us?.[2]).padStart(2, '0')}`
+    : null
+  return value && !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0,10) === value ? value : null
+}
+
+export function evidenceEvents(value: unknown, text: string, url: string): JsonLdEvent[] {
+  if (!Array.isArray(value)) return []
+  return value.slice(0, 30).flatMap((row) => {
+    if (!row || typeof row !== 'object') return []
+    const title = typeof row.title === 'string' ? row.title.trim() : ''
+    const dateText = typeof row.date_text === 'string' ? row.date_text.trim() : ''
+    if (title.length < 3 || dateText.length < 8 || !text.includes(title) || !text.includes(dateText)) return []
+    const start = evidenceDate(dateText)
+    if (!start) return []
+    const venueName = typeof row.venue === 'string' && text.includes(row.venue) ? row.venue : null
+    return [{ title, start, end: null, description: dateText, url, image: null, venueName,
+      street: null, city: null, country: null, region: null, postal: null, lat: null, lng: null, online: false }]
+  })
+}

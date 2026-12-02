@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { projectedEventMigrationSeedSql } from './seed-projected-event-migration.mjs';
+import { projectedEventMigrationSeedSql } from './seed-event-date-migration.mjs';
 
 test('projected-event fixtures reject nonlocal databases', () => {
   for (const url of [

@@ -6852,7 +6852,19 @@
     "count_other": "{{count}} festivals",
     "card": {
       "inDays_one": "In {{count}} day",
-      "inDays_other": "In {{count}} days"
+      "inDays_other": "In {{count}} days",
+      "explore": "축제 둘러보기"
+    },
+    "directoryIntro": "다음 프라이드, 축제, 주말 여행을 찾아보세요. 날짜와 프로그램을 확인하고 여행 계획에 추가하세요.",
+    "exploreCities": "도시 둘러보기",
+    "browseLabel": "이벤트 및 축제 둘러보기",
+    "showLess": "축제 적게 보기",
+    "showMonth": "축제 {{count}}개 모두 보기",
+    "detail": {
+      "destination": "여행으로 즐겨보세요",
+      "destinationHint": "축제 밖의 {{city}}도 발견하세요. 방문할 장소와 머무는 동안 열리는 다른 이벤트를 찾아보세요.",
+      "exploreCity": "{{city}} 둘러보기",
+      "cityEvents": "{{city}}의 다른 이벤트"
     }
   },
   "nearby": {
