@@ -53,3 +53,10 @@ Deno.test('keeps simultaneous programme items distinct and refuses cancellations
   assertEquals(parsed.events.length,3)
   assertEquals(programmeReject(parsed.events.find((e)=>e.title==='Cancelled party')!,scan),'cancelled')
 })
+Deno.test('fenced model output preserves literal programme evidence', async () => {
+  const { extractJsonCandidates, parseJsonObject } = await import('../_shared/json-extract.ts')
+  const response = '```json\n{"events":[{"title":"Carnival","date_text":"17 January 2027"}]}\n```'
+  const extracted = extractJsonCandidates(response).map(parseJsonObject).find(Boolean)
+  const events = evidenceEvents(extracted?.events, 'Carnival takes place 17 January 2027.', scan.website)
+  assertEquals(events.map((event) => [event.title, event.start]), [['Carnival', '2027-01-17']])
+})
