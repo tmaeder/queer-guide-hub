@@ -61,6 +61,7 @@ const TagDetail = lazyRetry(() => import('./pages/TagDetail'));
 const SubstanceInteractionsPage = lazyRetry(() => import('./pages/SubstanceInteractionsPage'));
 const StiGuidePage = lazyRetry(() => import('./pages/StiGuidePage'));
 const HealthPage = lazyRetry(() => import('./pages/HealthPage'));
+const SexRelationshipsPage = lazyRetry(() => import('./pages/SexRelationshipsPage'));
 const Competitions = lazyRetry(() => import('./pages/Competitions'));
 const ManagedCompetitionCategoryPage = lazyRetry(
   () => import('./pages/ManagedCompetitionCategoryPage'),
@@ -933,6 +934,7 @@ export const AppRoutes = () => {
           <Route path="tags/interactions" element={<SubstanceInteractionsPage />} />
           <Route path="tags/sti-guide" element={<StiGuidePage />} />
           <Route path="tags/health" element={<HealthPage />} />
+          <Route path="tags/sex-relationships" element={<SexRelationshipsPage />} />
           <Route path="tags/:tagName" element={<TagDetail />} />
           {/* The topic hubs are gone — 8 curated tag clusters that
               duplicated what the taxonomy already expresses. 301'd in

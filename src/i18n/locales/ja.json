@@ -130,7 +130,9 @@
     "days": "啓発・記念日",
     "daysHint": "日程、意味、参加方法",
     "health": "健康",
-    "healthHint": "ガイド・図表・ケア"
+    "healthHint": "ガイド・図表・ケア",
+    "sexRelationships": "セックスと関係性",
+    "sexRelationshipsHint": "ウェルビーイング、親密さ、プレイ"
   },
   "eventTypes": {
     "party": "パーティー",
@@ -2512,7 +2514,8 @@
       "meetDiscover": "見つける",
       "meetups": "集まり",
       "days": "啓発・記念日",
-      "health": "健康"
+      "health": "健康",
+      "sexRelationships": "セックスと関係性"
     },
     "intents": {
       "knowledge": {
@@ -7507,5 +7510,78 @@
     "supportDescription": "団体や支援サービスを探す。最新のサービス内容や利用条件は提供元のサイトで確認する。",
     "organizations": "支援団体",
     "help": "相談と危機時の支援"
+  },
+  "sexRelationships": {
+    "metaTitle": "セックスと関係性：ウェルビーイング、トイ、キンク、BDSM",
+    "lede": "性のウェルビーイング、体位、アドバイス、関係性、トイ、キンク、BDSMを探る。テーマを選ぶか、用語集で検索できます。",
+    "searchLabel": "用語集を検索",
+    "searchPlaceholder": "同意、欲求、トイなどで検索",
+    "search": "検索",
+    "topicsLabel": "テーマを探す",
+    "relatedTitle": "健康ガイドと支援",
+    "relatedDescription": "性感染症の検査、予防、ケムセックス、医療へのアクセスは「健康」で確認できます。",
+    "relatedLink": "健康を見る",
+    "topics": {
+      "well-being": {
+        "title": "性のウェルビーイング",
+        "description": "欲求、性的反応、自分の身体との向き合い方を読む。",
+        "browse": "性の健康を探す"
+      },
+      "positions": {
+        "title": "性行為の体位",
+        "description": "用語集で体位や性的な役割の定義を探す。",
+        "browse": "すべての体位を見る"
+      },
+      "advice": {
+        "title": "セックスのアドバイス",
+        "description": "コミュニケーション、境界線、自己探求から始める。各項目に出典や関連する読み物があります。",
+        "browse": "実践とプレイを探す"
+      },
+      "relationships": {
+        "title": "セックスと関係性",
+        "description": "関係の合意、形、つながり方を探る。",
+        "browse": "関係の形を探す"
+      },
+      "toys": {
+        "title": "セックストイ",
+        "description": "トイや道具の用語を知り、詳しい項目で背景を読む。",
+        "browse": "トイと道具を探す"
+      },
+      "kink-bdsm": {
+        "title": "キンクとBDSM",
+        "description": "用語集でキンク、力関係、ボンデージ、アフターケアを理解する。",
+        "browse": "ダイナミクスと役割を探す"
+      },
+      "consent-safer-sex": {
+        "title": "同意とより安全なセックス",
+        "description": "同意や交渉の読み物、性感染症ガイド、より安全なセックスの用語集。",
+        "browse": "より安全なセックスを探す"
+      }
+    },
+    "entries": {
+      "libido": "リビドー",
+      "sexual-response-cycle": "性的反応のサイクル",
+      "body-image": "ボディイメージ",
+      "missionary": "正常位",
+      "doggy-style": "後背位",
+      "side": "サイド",
+      "communication": "コミュニケーション",
+      "sexual-boundaries": "性的な境界線",
+      "masturbation": "マスターベーション",
+      "monogamy": "モノガミー",
+      "polyamory": "ポリアモリー",
+      "open-relationship": "オープン・リレーションシップ",
+      "sex-toy": "セックストイ入門",
+      "vibrator": "バイブレーター",
+      "dildo": "ディルド",
+      "strap-on": "ストラップオン",
+      "kink": "キンク",
+      "bdsm": "BDSM",
+      "bondage": "ボンデージ",
+      "aftercare": "アフターケア",
+      "consent": "同意",
+      "negotiation": "交渉",
+      "sti-guide": "性感染症ガイド"
+    }
   }
 }

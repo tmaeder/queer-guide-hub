@@ -130,7 +130,9 @@
     "days": "인식 개선의 날",
     "daysHint": "날짜, 의미와 참여 방법",
     "health": "건강",
-    "healthHint": "가이드, 도표 및 의료"
+    "healthHint": "가이드, 도표 및 의료",
+    "sexRelationships": "섹스와 관계",
+    "sexRelationshipsHint": "웰빙, 친밀감과 플레이"
   },
   "eventTypes": {
     "party": "파티",
@@ -2512,7 +2514,8 @@
       "meetDiscover": "둘러보기",
       "meetups": "모임",
       "days": "인식 개선의 날",
-      "health": "건강"
+      "health": "건강",
+      "sexRelationships": "섹스와 관계"
     },
     "intents": {
       "knowledge": {
@@ -7507,5 +7510,78 @@
     "supportDescription": "단체나 지원 서비스를 찾으세요. 최신 서비스와 이용 조건은 제공 기관의 웹사이트에서 확인하세요.",
     "organizations": "지원 단체",
     "help": "도움 및 위기 지원"
+  },
+  "sexRelationships": {
+    "metaTitle": "섹스와 관계: 웰빙, 성인용품, 킨크와 BDSM",
+    "lede": "성적 웰빙, 체위, 조언, 관계, 성인용품, 킨크와 BDSM을 살펴보세요. 주제를 선택하거나 용어집을 검색하세요.",
+    "searchLabel": "용어집 검색",
+    "searchPlaceholder": "동의, 욕구 또는 성인용품으로 검색",
+    "search": "검색",
+    "topicsLabel": "주제 살펴보기",
+    "relatedTitle": "건강 가이드와 지원",
+    "relatedDescription": "성매개감염 검사, 예방, 켐섹스와 의료 지원은 건강 섹션에서 확인하세요.",
+    "relatedLink": "건강 살펴보기",
+    "topics": {
+      "well-being": {
+        "title": "성적 웰빙",
+        "description": "욕구, 성적 반응과 자신의 몸을 대하는 방식에 대해 읽어보세요.",
+        "browse": "성 건강 살펴보기"
+      },
+      "positions": {
+        "title": "성적 체위",
+        "description": "용어집에서 체위와 성적 역할의 정의를 살펴보세요.",
+        "browse": "모든 체위 보기"
+      },
+      "advice": {
+        "title": "섹스 조언",
+        "description": "소통, 경계와 자기 탐색부터 시작하세요. 각 항목에 출처와 관련 읽을거리가 있습니다.",
+        "browse": "실천과 플레이 살펴보기"
+      },
+      "relationships": {
+        "title": "섹스와 관계",
+        "description": "관계의 합의, 구조와 연결 방식을 살펴보세요.",
+        "browse": "관계 구조 살펴보기"
+      },
+      "toys": {
+        "title": "성인용품",
+        "description": "성인용품과 도구의 용어를 배우고 전체 항목에서 맥락을 확인하세요.",
+        "browse": "성인용품과 도구 살펴보기"
+      },
+      "kink-bdsm": {
+        "title": "킨크와 BDSM",
+        "description": "용어집에서 킨크, 권력 역학, 본디지와 애프터케어를 알아보세요.",
+        "browse": "역학과 역할 살펴보기"
+      },
+      "consent-safer-sex": {
+        "title": "동의와 더 안전한 성생활",
+        "description": "동의와 협상에 관한 읽을거리, 성매개감염 가이드와 더 안전한 성생활 용어집을 찾아보세요.",
+        "browse": "더 안전한 성생활 살펴보기"
+      }
+    },
+    "entries": {
+      "libido": "리비도",
+      "sexual-response-cycle": "성적 반응 주기",
+      "body-image": "신체 이미지",
+      "missionary": "정상위",
+      "doggy-style": "후배위",
+      "side": "사이드",
+      "communication": "소통",
+      "sexual-boundaries": "성적 경계",
+      "masturbation": "자위",
+      "monogamy": "일대일 관계",
+      "polyamory": "폴리아모리",
+      "open-relationship": "열린 관계",
+      "sex-toy": "성인용품 입문",
+      "vibrator": "바이브레이터",
+      "dildo": "딜도",
+      "strap-on": "스트랩온",
+      "kink": "킨크",
+      "bdsm": "BDSM",
+      "bondage": "본디지",
+      "aftercare": "애프터케어",
+      "consent": "동의",
+      "negotiation": "협상",
+      "sti-guide": "성매개감염 가이드"
+    }
   }
 }

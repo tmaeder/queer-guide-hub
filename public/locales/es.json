@@ -130,7 +130,9 @@
     "days": "Días de concienciación",
     "daysHint": "Fechas, significado y participación",
     "health": "Salud",
-    "healthHint": "Guías, gráficos y atención"
+    "healthHint": "Guías, gráficos y atención",
+    "sexRelationships": "Sexo y relaciones",
+    "sexRelationshipsHint": "Bienestar, intimidad y juego"
   },
   "eventTypes": {
     "party": "Fiesta",
@@ -2512,7 +2514,8 @@
       "meetDiscover": "Descubrir",
       "meetups": "Encuentros",
       "days": "Días de concienciación",
-      "health": "Salud"
+      "health": "Salud",
+      "sexRelationships": "Sexo y relaciones"
     },
     "intents": {
       "knowledge": {
@@ -7507,5 +7510,78 @@
     "supportDescription": "Encuentra organizaciones o servicios de apoyo. Comprueba los servicios actuales y los requisitos de acceso en sus sitios web.",
     "organizations": "Organizaciones de apoyo",
     "help": "Ayuda y apoyo en crisis"
+  },
+  "sexRelationships": {
+    "metaTitle": "Sexo y relaciones: bienestar, juguetes, kink y BDSM",
+    "lede": "Explora el bienestar sexual, las posiciones, los consejos, las relaciones, los juguetes, el kink y el BDSM. Elige un tema o busca en el glosario.",
+    "searchLabel": "Buscar en el glosario",
+    "searchPlaceholder": "Prueba con consentimiento, deseo o un juguete",
+    "search": "Buscar",
+    "topicsLabel": "Explorar temas",
+    "relatedTitle": "Guías de salud y apoyo",
+    "relatedDescription": "Para pruebas de ITS, prevención, chemsex y atención sanitaria, continúa en la sección Salud.",
+    "relatedLink": "Explorar Salud",
+    "topics": {
+      "well-being": {
+        "title": "Bienestar sexual",
+        "description": "Lee sobre el deseo, la respuesta sexual y nuestra relación con el cuerpo.",
+        "browse": "Explorar salud sexual"
+      },
+      "positions": {
+        "title": "Posiciones sexuales",
+        "description": "Explora las definiciones de posiciones y roles sexuales en el glosario.",
+        "browse": "Explorar todas las posiciones"
+      },
+      "advice": {
+        "title": "Consejos sexuales",
+        "description": "Empieza por la comunicación, los límites y la autoexploración. Cada entrada incluye referencias y lecturas relacionadas.",
+        "browse": "Explorar prácticas y juego"
+      },
+      "relationships": {
+        "title": "Sexo y relaciones",
+        "description": "Explora acuerdos, estructuras de relación y formas de conectar.",
+        "browse": "Explorar estructuras de relación"
+      },
+      "toys": {
+        "title": "Juguetes sexuales",
+        "description": "Conoce el vocabulario de los juguetes y accesorios y consulta las entradas completas para más contexto.",
+        "browse": "Explorar juguetes y accesorios"
+      },
+      "kink-bdsm": {
+        "title": "Kink y BDSM",
+        "description": "Comprende el kink, las dinámicas de poder, el bondage y el aftercare con las entradas del glosario.",
+        "browse": "Explorar dinámicas y roles"
+      },
+      "consent-safer-sex": {
+        "title": "Consentimiento y sexo más seguro",
+        "description": "Encuentra lecturas sobre consentimiento y negociación, además de la guía de ITS y el glosario de sexo más seguro.",
+        "browse": "Explorar sexo más seguro"
+      }
+    },
+    "entries": {
+      "libido": "Libido",
+      "sexual-response-cycle": "Ciclo de respuesta sexual",
+      "body-image": "Imagen corporal",
+      "missionary": "Misionero",
+      "doggy-style": "A cuatro patas",
+      "side": "Side",
+      "communication": "Comunicación",
+      "sexual-boundaries": "Límites sexuales",
+      "masturbation": "Masturbación",
+      "monogamy": "Monogamia",
+      "polyamory": "Poliamor",
+      "open-relationship": "Relación abierta",
+      "sex-toy": "Juguetes sexuales: introducción",
+      "vibrator": "Vibradores",
+      "dildo": "Consoladores",
+      "strap-on": "Arneses con dildo",
+      "kink": "Kink",
+      "bdsm": "BDSM",
+      "bondage": "Bondage",
+      "aftercare": "Aftercare",
+      "consent": "Consentimiento",
+      "negotiation": "Negociación",
+      "sti-guide": "Guía de ITS"
+    }
   }
 }

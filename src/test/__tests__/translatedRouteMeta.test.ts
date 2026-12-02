@@ -15,6 +15,16 @@ const locale = (l: string) =>
   JSON.parse(readFileSync(resolve(__dirname, `../../i18n/locales/${l}.json`), 'utf8'));
 
 describe('translated route meta: edge and locale files agree', () => {
+  it('keeps Sex & relationships metadata aligned in every locale', () => {
+    for (const language of SUPPORTED_LOCALES) {
+      const copy = locale(language).sexRelationships;
+      const edge =
+        language === 'en'
+          ? STATIC_ROUTE_META['/tags/sex-relationships']
+          : TRANSLATED_ROUTES['/tags/sex-relationships'][language];
+      expect({ title: `${copy.metaTitle} | Queer Guide`, description: copy.lede }).toEqual(edge);
+    }
+  });
   it('keeps the Health resource index metadata aligned in every locale', () => {
     for (const language of SUPPORTED_LOCALES) {
       const health = locale(language).health;
