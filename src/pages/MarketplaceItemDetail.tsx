@@ -18,6 +18,7 @@ import { useMarketplace } from '@/hooks/useMarketplace';
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { useSlugRedirect } from '@/hooks/useSlugRedirect';
 import { useDetailMeta } from '@/hooks/useDetailMeta';
+import { listingIndexable } from '@/lib/seoMeta';
 import { useBreadcrumbs } from '@/contexts/BreadcrumbContext';
 import { toast } from '@/hooks/use-toast';
 import { fetchMarketplaceListingBundle, toggleMarketplaceFavorite } from '@/hooks/usePageFetchers';
@@ -202,6 +203,7 @@ export default function MarketplaceItemDetail() {
     ogImage: listing?.images?.[0],
     canonicalPath: listing?.slug ? `/marketplace/${listing.slug}` : undefined,
     jsonLd: productJsonLd,
+    noIndex: listing ? !listingIndexable(listing) : undefined,
   });
 
   const categoryCrumb = buildCategoryCrumb(listing?.category);
