@@ -4,7 +4,11 @@ import { resolveLandingRoute } from './landing';
 
 // A failed pride fetch comes back from fetchRows as [], which used to be
 // cached for an hour: the live sitemap lost every /pride/ URL until it expired.
-const env = { SUPABASE_URL: 'https://x.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'k' };
+const env = {
+  SUPABASE_URL: 'https://x.supabase.co',
+  SUPABASE_SERVICE_ROLE_KEY: 'k',
+  ASSETS: { fetch: globalThis.fetch },
+};
 
 function run(status: number, body: unknown) {
   vi.stubGlobal('caches', { default: { match: async () => undefined, put: async () => {} } });
