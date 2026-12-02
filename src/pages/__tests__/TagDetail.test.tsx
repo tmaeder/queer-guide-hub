@@ -585,7 +585,7 @@ describe('Sex & relationships article photography', () => {
       'src',
       '/images/knowledge/sex-relationships/shared-moment-1120.webp',
     );
-    expect(image).toHaveAttribute('loading', 'lazy');
+    expect(image).toHaveAttribute('loading', 'eager');
     expect(container.querySelector('#photo a')).toHaveAttribute(
       'href',
       expect.stringContaining('pexels.com/photo/'),
@@ -594,7 +594,11 @@ describe('Sex & relationships article photography', () => {
     const about = container.querySelector('#about')!;
     expect(image.compareDocumentPosition(about) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     const stations = screen.getByRole('navigation', { name: /sections/i });
-    expect(stations).toHaveTextContent(/Photograph.*About/);
+    expect(stations).toHaveTextContent(/About/);
+    expect(stations).not.toHaveTextContent('Photograph');
+    expect(screen.getByRole('navigation', { name: 'Sex & relationships' })).toContainElement(
+      screen.getByRole('link', { name: 'Sex & relationships' }),
+    );
   });
 
   it('keeps article photographs behind the existing adult gate', async () => {

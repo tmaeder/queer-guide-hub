@@ -8,6 +8,7 @@ import { PageContainer } from '@/components/layout/PageContainer';
 import { KnowledgeHeader } from '@/components/knowledge/KnowledgeHeader';
 import { TagsSectionNav } from '@/components/tags/index/TagsSectionNav';
 import { Eyebrow } from '@/components/ui/Eyebrow';
+import { PageIntro } from '@/components/layout/PageIntro';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { RouteStrip, type RouteStation } from '@/components/transit/RouteStrip';
 import { useActiveStation } from '@/hooks/useActiveStation';
@@ -186,8 +187,7 @@ function useProtectionMatrix() {
 }
 
 /**
- * A numbered plate. The number and soft tonal surface establish the hierarchy
- * without the sharp divider rules used by the old wall-chart treatment.
+ * A numbered reference section, separated like the overview reading groups.
  */
 function Plate({
   n,
@@ -203,15 +203,15 @@ function Plate({
   children: ReactNode;
 }) {
   return (
-    <section
-      aria-labelledby={id}
-      className="mt-12 rounded-panel bg-surface-container-low p-6 shadow-soft sm:p-8"
-    >
+    <section aria-labelledby={id} className="mt-10 border-t border-border pt-8 md:mt-12 md:pt-10">
       <div className="flex items-baseline gap-4">
         <span aria-hidden="true" className="font-display text-headline">
           {n}
         </span>
-        <h2 id={id} className="scroll-mt-24 font-display text-display">
+        <h2
+          id={id}
+          className="scroll-mt-24 text-balance font-display text-headline md:text-display"
+        >
           {title}
         </h2>
       </div>
@@ -581,29 +581,39 @@ export default function StiGuidePage() {
 
   return (
     <>
-      <KnowledgeHeader section="health">
+      <KnowledgeHeader
+        section="health"
+        intro={
+          <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-12">
+            <div>
+              <LocalizedLink
+                to="/tags/sex-relationships"
+                className="mb-4 inline-flex min-h-11 items-center text-body font-bold underline underline-offset-4"
+              >
+                {t('knowledge.sexRelationships', 'Sex & relationships')}
+              </LocalizedLink>
+              <PageIntro
+                title={t('stiGuide.title', 'The STI guide')}
+                lede={t(
+                  'stiGuide.intro',
+                  'How infections spread during unprotected sex, when a test can detect them, and which prevention method covers which infection. A quick reference, not medical advice.',
+                )}
+              />
+            </div>
+            <div className="w-full max-w-sm lg:justify-self-end">
+              <SexRelationshipsPhoto
+                photo="coffee-hands"
+                alt={t('sexRelationships.photos.coffee-hands')}
+                priority
+                sizes="(min-width: 640px) 384px, 100vw"
+              />
+            </div>
+          </div>
+        }
+      >
         <TagsSectionNav active="sti-guide" />
       </KnowledgeHeader>
       <PageContainer>
-        {/* ── Masthead ─────────────────────────────────────────────────────── */}
-        <Eyebrow>{t('stiGuide.eyebrow', 'Sexual health')}</Eyebrow>
-        <h2 className="mt-2 font-display text-headline md:text-display">
-          {t('stiGuide.title', 'The STI guide')}
-        </h2>
-        <p className="mt-6 max-w-reading text-body-lg leading-relaxed">
-          {t(
-            'stiGuide.intro',
-            'How infections spread during unprotected sex, when a test can detect them, and which prevention method covers which infection. A quick reference, not medical advice.',
-          )}
-        </p>
-        <div className="my-8 max-w-reading">
-          <SexRelationshipsPhoto
-            photo="coffee-hands"
-            alt={t('sexRelationships.photos.coffee-hands')}
-            sizes="(min-width: 768px) 720px, 100vw"
-          />
-        </div>
-
         {/* Stated up here rather than as a footnote by the chart. A gap in the
           grid is the single most misreadable thing on this page, and the
           sentence that disarms it has to arrive before the grid, not after. */}
