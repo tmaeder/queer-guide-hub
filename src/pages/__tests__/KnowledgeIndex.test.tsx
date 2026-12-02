@@ -38,7 +38,9 @@ describe('Knowledge landing and existing bookmarks', () => {
     show('/de/tags');
     const nav = screen.getByRole('navigation', { name: 'Knowledge sections' });
     for (const section of KNOWLEDGE_SECTIONS) {
-      const link = within(nav).getByRole('link', { name: section.label });
+      const link = within(nav).getByRole('link', {
+        name: `${section.label} ${section.description}`,
+      });
       expect(link).toHaveAttribute('href', `/de${section.to}`);
       expect(within(link).getByRole('img')).toHaveAttribute('loading', 'lazy');
       expect(link.querySelector('a')).toBeNull();
