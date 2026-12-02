@@ -1,3 +1,4 @@
+import { SexRelationshipsPhoto } from '@/components/knowledge/SexRelationshipsPhoto';
 import { useMemo, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
@@ -595,6 +596,14 @@ export default function StiGuidePage() {
             'How infections spread during unprotected sex, when a test can detect them, and which prevention method covers which infection. A quick reference, not medical advice.',
           )}
         </p>
+        <div className="my-8 max-w-reading">
+          <SexRelationshipsPhoto
+            photo="coffee-hands"
+            alt={t('sexRelationships.photos.coffee-hands')}
+            sizes="(min-width: 768px) 720px, 100vw"
+          />
+        </div>
+
         {/* Stated up here rather than as a footnote by the chart. A gap in the
           grid is the single most misreadable thing on this page, and the
           sentence that disarms it has to arrive before the grid, not after. */}

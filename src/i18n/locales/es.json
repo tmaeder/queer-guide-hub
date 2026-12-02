@@ -7592,9 +7592,9 @@
     "organizations": "Organizaciones de apoyo",
     "help": "Ayuda y apoyo en crisis",
     "photos": {
-      "sexual": "La luz del sol se filtra entre el follaje verde del bosque",
-      "testing": "Amigos caminando por un sendero arbolado de un parque",
-      "support": "Amigos sentados al aire libre comparten bebidas y conversación"
+      "sexual": "Amigos sonriendo juntos con banderas arcoíris en el Orgullo",
+      "testing": "Dos personas con camisetas arcoíris posan jugando al aire libre",
+      "support": "Un grupo con camisetas del Orgullo se reúne en unas escaleras de Barcelona"
     }
   },
   "sexRelationships": {
@@ -7677,7 +7677,15 @@
       "pride-kiss": "Dos mujeres sonríen nariz con nariz detrás de una bandera arcoíris.",
       "love-balloons": "Globos LOVE rosas y dorados sobre un fondo arcoíris.",
       "red-rope": "Una cuerda roja brillante anudada frente a una pared con textura.",
-      "rainbow-hands": "Dos manos entrelazadas en un haz de luz arcoíris."
+      "rainbow-hands": "Dos manos entrelazadas en un haz de luz arcoíris.",
+      "quiet-connection": "Dos mujeres se abrazan sonriendo al aire libre frente a una pared de madera.",
+      "at-home": "Dos hombres descansan juntos en un sofá con luz natural suave.",
+      "shared-moment": "Dos hombres ríen en un sofá con un libro abierto.",
+      "sunlit-walk": "Dos mujeres caminan de la mano por un jardín soleado.",
+      "soft-light": "Pliegues suaves de sábanas blancas a la luz del día.",
+      "pleasure-objects": "Unas manos sostienen dos vibradores de silicona sobre un fondo azul tenue.",
+      "woven-rope": "Un lazo de cuerda natural con un pequeño nudo sobre un fondo claro.",
+      "coffee-hands": "Dos hombres se toman de las manos sobre una pequeña mesa con tazas de café."
     }
   }
 }

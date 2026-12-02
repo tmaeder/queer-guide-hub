@@ -7592,9 +7592,9 @@
     "organizations": "Unterstützungsorganisationen",
     "help": "Hilfe & Krisenunterstützung",
     "photos": {
-      "sexual": "Sonnenlicht fällt durch grünes Waldlaub",
-      "testing": "Freunde gehen auf einem von Bäumen gesäumten Parkweg",
-      "support": "Freunde sitzen draußen, teilen Getränke und unterhalten sich"
+      "sexual": "Freunde lächeln gemeinsam mit Regenbogenflaggen bei Pride",
+      "testing": "Zwei Menschen in Regenbogen-Shirts posieren spielerisch im Freien",
+      "support": "Gemeinschaftstreffen in Pride-Shirts auf einer Treppe in Barcelona"
     }
   },
   "sexRelationships": {
@@ -7677,7 +7677,15 @@
       "pride-kiss": "Zwei Frauen lächeln sich hinter einer Regenbogenflagge Nase an Nase an.",
       "love-balloons": "Pinke und goldene LOVE-Ballons vor einem Regenbogenhintergrund.",
       "red-rope": "Ein leuchtend rotes Seil mit einem Knoten vor einer strukturierten Wand.",
-      "rainbow-hands": "Zwei ineinandergelegte Hände in einem Strahl Regenbogenlicht."
+      "rainbow-hands": "Zwei ineinandergelegte Hände in einem Strahl Regenbogenlicht.",
+      "quiet-connection": "Zwei Frauen umarmen sich lächelnd im Freien vor einer Holzwand.",
+      "at-home": "Zwei Männer ruhen gemeinsam auf einem Sofa im sanften Tageslicht.",
+      "shared-moment": "Zwei Männer lachen auf einem Sofa mit einem aufgeschlagenen Buch.",
+      "sunlit-walk": "Zwei Frauen gehen Hand in Hand durch einen sonnigen Garten.",
+      "soft-light": "Weiche Falten weißer Bettwäsche im Tageslicht.",
+      "pleasure-objects": "Hände halten zwei Silikonvibratoren vor einem gedeckten blauen Hintergrund.",
+      "woven-rope": "Eine Schlaufe aus Naturseil mit einem kleinen Knoten vor hellem Hintergrund.",
+      "coffee-hands": "Zwei Männer halten sich über einem kleinen Tisch mit Kaffeetassen an den Händen."
     }
   }
 }

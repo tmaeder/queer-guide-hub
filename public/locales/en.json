@@ -7558,9 +7558,9 @@
     "organizations": "Support organizations",
     "help": "Help & crisis support",
     "photos": {
-      "sexual": "Sunlight filtering through green forest foliage",
-      "testing": "Friends walking along a tree-lined park path",
-      "support": "Friends sitting outdoors, sharing drinks and conversation"
+      "sexual": "Friends smiling together with rainbow flags at Pride",
+      "testing": "Two people in rainbow shirts posing playfully outdoors",
+      "support": "Community gathering in Pride shirts on steps in Barcelona"
     }
   },
   "sexRelationships": {
@@ -7643,7 +7643,15 @@
       "pride-kiss": "Two women smiling nose-to-nose behind a rainbow flag.",
       "love-balloons": "Pink and gold LOVE balloons against a rainbow backdrop.",
       "red-rope": "A bright red rope tied into a knot against a textured wall.",
-      "rainbow-hands": "Two hands clasped in a beam of rainbow light."
+      "rainbow-hands": "Two hands clasped in a beam of rainbow light.",
+      "quiet-connection": "Two women embracing and smiling outdoors against a wooden wall.",
+      "at-home": "Two men resting together on a sofa in soft daylight.",
+      "shared-moment": "Two men laughing together with an open book on a sofa.",
+      "sunlit-walk": "Two women walking hand in hand through a sunlit garden.",
+      "soft-light": "Soft folds of white bed linen in daylight.",
+      "pleasure-objects": "Hands holding two silicone vibrators against a muted blue background.",
+      "woven-rope": "A loop of natural rope with a small knot on a pale background.",
+      "coffee-hands": "Two men holding hands across a small table with coffee cups."
     }
   }
 }

@@ -7592,9 +7592,9 @@
     "organizations": "Organizzazioni di sostegno",
     "help": "Aiuto e sostegno in caso di crisi",
     "photos": {
-      "sexual": "La luce del sole filtra tra le foglie verdi del bosco",
-      "testing": "Amici camminano lungo un sentiero alberato nel parco",
-      "support": "Amici seduti all’aperto condividono bevande e conversazione"
+      "sexual": "Amici sorridono insieme con bandiere arcobaleno al Pride",
+      "testing": "Due persone con magliette arcobaleno posano scherzosamente all’aperto",
+      "support": "Un gruppo con magliette Pride si ritrova sui gradini a Barcellona"
     }
   },
   "sexRelationships": {
@@ -7677,7 +7677,15 @@
       "pride-kiss": "Due donne sorridono naso contro naso dietro una bandiera arcobaleno.",
       "love-balloons": "Palloncini LOVE rosa e dorati su uno sfondo arcobaleno.",
       "red-rope": "Una corda rosso acceso annodata davanti a una parete strutturata.",
-      "rainbow-hands": "Due mani intrecciate in un fascio di luce arcobaleno."
+      "rainbow-hands": "Due mani intrecciate in un fascio di luce arcobaleno.",
+      "quiet-connection": "Due donne si abbracciano sorridendo all’aperto davanti a una parete di legno.",
+      "at-home": "Due uomini riposano insieme su un divano nella luce naturale soffusa.",
+      "shared-moment": "Due uomini ridono su un divano con un libro aperto.",
+      "sunlit-walk": "Due donne camminano mano nella mano in un giardino soleggiato.",
+      "soft-light": "Morbide pieghe di lenzuola bianche alla luce del giorno.",
+      "pleasure-objects": "Mani che tengono due vibratori in silicone su uno sfondo blu tenue.",
+      "woven-rope": "Un anello di corda naturale con un piccolo nodo su uno sfondo chiaro.",
+      "coffee-hands": "Due uomini si tengono per mano sopra un tavolino con tazze di caffè."
     }
   }
 }

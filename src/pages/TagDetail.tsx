@@ -112,6 +112,8 @@ import { SubstanceInteractions } from '@/components/tags/SubstanceInteractions';
 import { TagDiagnosticCodes } from '@/components/tags/TagDiagnosticCodes';
 import { TagFlagBand } from '@/components/tags/TagFlagBand';
 import { TagFigure } from '@/components/tags/TagFigure';
+import { SexRelationshipsPhoto } from '@/components/knowledge/SexRelationshipsPhoto';
+import { sexRelationshipArticlePhoto } from '@/lib/sexRelationshipPhotos';
 import { shouldShowTagFigure } from '@/lib/tags/tagFigureVisibility';
 import { TagFlagRailCard } from '@/components/tags/TagFlagRailCard';
 import { TagHankyCodeBand } from '@/components/tags/TagHankyCodeBand';
@@ -422,20 +424,22 @@ export default function TagDetail() {
     return names.some((n) => safeMode.isAdultCategory(n));
   }, [tag, safeMode]);
 
-  /** Whether the photograph band renders, asked of the band's OWN predicate so
-   *  the route-strip stop and the band cannot disagree. */
+  // Contextual section photography can accompany instructional diagrams.
+  // Other terms retain the existing published-photo visibility rules.
+  const articlePhoto = sexRelationshipArticlePhoto(tag?.slug ?? '');
   const showPhoto = useMemo(
     () =>
       Boolean(tag) &&
-      shouldShowTagFigure({
-        imageUrl: tag!.image_url,
-        imageExplicit: tag!.image_explicit,
-        pageAlreadyGated: isAdult,
-        safeMode: safeMode.enabled,
-        // Reuses the memo this page already keeps for its `figure` station.
-        hasFigure: figures.length > 0,
-      }),
-    [tag, isAdult, safeMode.enabled, figures],
+      (Boolean(articlePhoto) ||
+        shouldShowTagFigure({
+          imageUrl: tag!.image_url,
+          imageExplicit: tag!.image_explicit,
+          pageAlreadyGated: isAdult,
+          safeMode: safeMode.enabled,
+          // Reuses the memo this page already keeps for its `figure` station.
+          hasFigure: figures.length > 0,
+        })),
+    [tag, isAdult, safeMode.enabled, figures, articlePhoto],
   );
 
   /** The stations are the page's BANDS, with the wiki's own `<h2>`s as
@@ -451,6 +455,9 @@ export default function TagDetail() {
     // overwrite an incoming chart fragment before the reader can open it.
     if (!tag || (isAdult && !ageAffirmation.affirmed)) return [];
     const s: RouteStation[] = [];
+    if (articlePhoto) {
+      s.push({ id: 'photo', title: t('tags.photo.eyebrow', 'Photograph') });
+    }
     if (tag.description || tag.long_description) {
       s.push({ id: 'about', title: t('tags.detail.about', 'About') });
       s.push(...(wiki?.sections ?? []).map((x) => ({ ...x, depth: 2 as const })));
@@ -459,7 +466,7 @@ export default function TagDetail() {
     // is `shouldShowTagFigure` rather than a re-derivation here, so the stop
     // cannot appear for a band that stands down (explicit under safe mode, or a
     // term that already carries a diagram).
-    if (showPhoto) {
+    if (showPhoto && !articlePhoto) {
       s.push({ id: 'photo', title: t('tags.photo.eyebrow', 'Photograph') });
     }
     // Both flag presence and the hanky slug are synchronous TS data, so unlike
@@ -538,6 +545,7 @@ export default function TagDetail() {
     diagrams,
     figures,
     showPhoto,
+    articlePhoto,
     t,
     taxonomyRevision,
     hasOntology,
@@ -825,6 +833,20 @@ export default function TagDetail() {
         />
       )}
 
+      {articlePhoto && (
+        <section
+          id="photo"
+          aria-label={t('tags.photo.eyebrow', 'Photograph')}
+          className={SECTION_SCROLL_MARGIN}
+        >
+          <SexRelationshipsPhoto
+            photo={articlePhoto}
+            alt={t(`sexRelationships.photos.${articlePhoto}`)}
+            sizes="(min-width: 1024px) 65vw, 100vw"
+          />
+        </section>
+      )}
+
       {tag.long_description && (
         <section id="about" className={SECTION_SCROLL_MARGIN}>
           {wiki ? (
@@ -845,18 +867,20 @@ export default function TagDetail() {
           from search needs the sentence before the picture. Its station is
           pushed in the same position in `stations` above, and useActiveStation
           derives the active stop from document geometry. */}
-      <TagFigure
-        slug={tag.slug}
-        name={tag.name}
-        imageUrl={tag.image_url}
-        imageAlt={tag.image_alt}
-        imageSource={tag.image_source}
-        imageLicense={tag.image_license}
-        imageAttribution={tag.image_attribution}
-        imageExplicit={tag.image_explicit}
-        pageAlreadyGated={isAdult}
-        safeMode={safeMode.enabled}
-      />
+      {!articlePhoto && (
+        <TagFigure
+          slug={tag.slug}
+          name={tag.name}
+          imageUrl={tag.image_url}
+          imageAlt={tag.image_alt}
+          imageSource={tag.image_source}
+          imageLicense={tag.image_license}
+          imageAttribution={tag.image_attribution}
+          imageExplicit={tag.image_explicit}
+          pageAlreadyGated={isAdult}
+          safeMode={safeMode.enabled}
+        />
+      )}
 
       <KnowledgeReferences kind="unified_tags" entityId={tag.id} />
 

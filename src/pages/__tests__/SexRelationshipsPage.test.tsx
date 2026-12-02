@@ -1,10 +1,13 @@
-vi.mock('@/components/knowledge/KnowledgeTopics', () => ({ KnowledgeTopics: () => null }));
+vi.mock('@/components/knowledge/KnowledgeTopics', () => ({
+  KnowledgeTopics: () => <p>Full topic directory</p>,
+}));
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { createInstance } from 'i18next';
 import { I18nextProvider } from 'react-i18next';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import en from '@/i18n/locales/en.json';
+import { sexRelationshipArticlePhoto } from '@/lib/sexRelationshipPhotos';
 import SexRelationshipsPage from '../SexRelationshipsPage';
 import { STATIC_ROUTE_BODY } from '../../../functions/_lib/routeBody';
 
@@ -33,6 +36,37 @@ function renderPage(path = '/tags/sex-relationships') {
 }
 
 describe('Sex & relationships knowledge section', () => {
+  it('keeps the full vocabulary directory secondary until readers open it', async () => {
+    const { container } = renderPage();
+    expect(screen.queryByText('Full topic directory')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText('Search this section'));
+    expect(await screen.findByText('Full topic directory')).toBeInTheDocument();
+    expect(container.querySelector('details')).toHaveAttribute('open');
+  });
+
+  it('keeps direct links to section searches and filters open', () => {
+    const { container } = renderPage('/tags/sex-relationships?q=consent&topic=safety');
+    expect(screen.getByText('Full topic directory')).toBeInTheDocument();
+    expect(container.querySelector('details')).toHaveAttribute('open');
+  });
+
+  it('assigns contextual photography to every linked article, including the STI guide', () => {
+    renderPage();
+    const articles = screen
+      .getAllByRole('region')
+      .slice(0, 7)
+      .flatMap((region) =>
+        within(region)
+          .getAllByRole('listitem')
+          .map((item) => within(item).getByRole('link').getAttribute('href')!.split('/').at(-1)!),
+      );
+    expect(articles).toHaveLength(23);
+    for (const slug of articles) expect(sexRelationshipArticlePhoto(slug)).toBeTruthy();
+    for (const slug of ['bear', 'constructor', 'toString']) {
+      expect(sexRelationshipArticlePhoto(slug)).toBeUndefined();
+    }
+  });
+
   it('makes all seven requested topics directly reachable with meaningful reading links', () => {
     renderPage();
     const topics = screen.getByRole('navigation', { name: 'Topics' });
@@ -53,7 +87,11 @@ describe('Sex & relationships knowledge section', () => {
       const links = within(region)
         .getAllByRole('link')
         .filter((link) => link.getAttribute('href')?.startsWith('/tags'));
-      expect(links[0]).toHaveAttribute('href', `/tags/c/${slug}`);
+      expect(links.at(-1)).toHaveAttribute('href', `/tags/c/${slug}`);
+      const photo = within(region).getByRole('img');
+      expect(
+        links[0].compareDocumentPosition(photo) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
       expect(links.length).toBeGreaterThanOrEqual(4);
       expect(region).toHaveTextContent(/\S{4}/);
     }
@@ -127,12 +165,13 @@ describe('Sex & relationships knowledge section', () => {
       expect(image).toHaveAttribute('height');
     }
     for (const photographer of [
-      'RDNE Stock project',
-      'SLAYTINA',
-      'Alexander Grey',
-      'Ketut Subiyanto',
-      'David Rado',
       'cottonbro studio',
+      'Kampus Production',
+      'Los Muertos Crew',
+      'Pavel Danilyuk',
+      'Diana',
+      'Engin Akyurt',
+      'Ketut Subiyanto',
     ]) {
       for (const credit of screen.getAllByRole('link', { name: new RegExp(photographer) })) {
         expect(credit).toHaveAttribute(

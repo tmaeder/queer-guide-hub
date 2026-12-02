@@ -23,16 +23,14 @@ describe('Health resources', () => {
     for (const credit of credits) {
       expect(credit.getAttribute('href')).toMatch(/^https:\/\/www\.pexels\.com\/photo\//);
     }
-    expect(screen.getByAltText('Sunlight filtering through green forest foliage')).toHaveAttribute(
-      'loading',
-      'eager',
-    );
-    expect(screen.getByAltText('Friends walking along a tree-lined park path')).toHaveAttribute(
-      'loading',
-      'lazy',
-    );
     expect(
-      screen.getByAltText('Friends sitting outdoors, sharing drinks and conversation'),
+      screen.getByAltText('Friends smiling together with rainbow flags at Pride'),
+    ).toHaveAttribute('loading', 'eager');
+    expect(
+      screen.getByAltText('Two people in rainbow shirts posing playfully outdoors'),
+    ).toHaveAttribute('loading', 'lazy');
+    expect(
+      screen.getByAltText('Community gathering in Pride shirts on steps in Barcelona'),
     ).toHaveAttribute('loading', 'lazy');
   });
   it('connects every chemsex chart to its existing section, retaining the locale', () => {
