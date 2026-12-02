@@ -16,6 +16,13 @@ describe('searchRoutes.detailHref', () => {
     expect(detailHref({ type: 'city', slug: 'paris' })).toBe('/city/paris');
     expect(detailHref({ type: 'queer_village', slug: 'castro' })).toBe('/villages/castro');
     expect(detailHref({ type: 'hotel', slug: 'axel-berlin' })).toBe('/hotels/axel-berlin');
+    expect(detailHref({ type: 'festival', slug: 'midsumma' })).toBe('/festivals/midsumma');
+    expect(detailHref({ type: 'cultural_node', slug: 'freedom-rings' })).toBe(
+      '/culture#freedom-rings',
+    );
+    expect(detailHref({ type: 'cultural_node', slug: 'rainbow-pride' })).toBe(
+      '/culture#rainbow-pride',
+    );
   });
 
   it('returns null when a slug-keyed hit has only a UUID (never links by id)', () => {
@@ -45,7 +52,6 @@ describe('searchRoutes.detailHref', () => {
 
   it('returns null for unknown / routeless types', () => {
     expect(detailHref({ type: 'mystery', slug: 'x' })).toBeNull();
-    expect(detailHref({ type: 'festival', slug: 'x' })).toBeNull();
   });
 });
 

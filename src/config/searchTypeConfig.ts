@@ -25,20 +25,9 @@ import {
 
 export type SearchViewMode = 'list' | 'grid' | 'map' | 'calendar';
 export type SearchSortId =
-  | 'relevance'
-  | 'distance'
-  | 'date_asc'
-  | 'date_desc'
-  | 'price_asc'
-  | 'price_desc';
+  'relevance' | 'distance' | 'date_asc' | 'date_desc' | 'price_asc' | 'price_desc';
 export type SearchFilterKey =
-  | 'category'
-  | 'targetGroups'
-  | 'date'
-  | 'price'
-  | 'free'
-  | 'featured'
-  | 'geo';
+  'category' | 'targetGroups' | 'date' | 'price' | 'free' | 'featured' | 'geo';
 
 export interface SearchTypeConfig {
   views: SearchViewMode[];
@@ -130,6 +119,24 @@ export const SEARCH_TYPE_CONFIG: Record<string, SearchTypeConfig> = {
     defaultView: 'list',
     sorts: ['relevance'],
     filters: ['category'],
+  },
+  cultural_node: {
+    views: ['list', 'grid'],
+    defaultView: 'list',
+    sorts: ['relevance'],
+    filters: ['category'],
+  },
+  hotel: {
+    views: ['list', 'grid', 'map'],
+    defaultView: 'list',
+    sorts: ['relevance', 'distance'],
+    filters: ['category', 'geo', 'featured'],
+  },
+  festival: {
+    views: ['list', 'grid', 'calendar', 'map'],
+    defaultView: 'list',
+    sorts: ['relevance', 'date_asc', 'date_desc', 'distance'],
+    filters: ['category', 'date', 'geo', 'featured'],
   },
   queer_village: {
     views: ['list', 'grid', 'map'],

@@ -1248,6 +1248,9 @@ const INDEX_TO_PG_TYPE: Record<string, string> = {
 	milestones: "milestone",
 	landmarks: "landmark",
 	guides: "guide",
+	hotels: "hotel",
+	festivals: "festival",
+	cultural_nodes: "cultural_node",
 };
 
 async function loadSignal(env: Env, who: { user_id?: string; session_id?: string }) {
@@ -1370,7 +1373,7 @@ async function handleAutocomplete(request: Request, env: Env, cors: HeadersInit)
 		// Default to a broad set so the typeahead surfaces all content types,
 		// not just venues. Diversified round-robin below keeps any one type from
 		// monopolising the slots.
-		indexes = ["venues", "events", "cities", "countries", "personalities", "news", "marketplace", "queer_villages", "groups", "tags", "organizations"];
+		indexes = ALL_INDEXES;
 	}
 
 	const pgTypes = indexes.map((i) => INDEX_TO_PG_TYPE[i]).filter(Boolean) as string[];

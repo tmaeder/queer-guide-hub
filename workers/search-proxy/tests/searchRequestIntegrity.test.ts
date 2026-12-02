@@ -60,6 +60,34 @@ async function search(body: object, options: { fail?: boolean; rerank?: object[]
 afterEach(() => vi.unstubAllGlobals());
 
 describe("search request integrity", () => {
+	it.each(["hotel", "festival", "cultural_node", "landmark"])("keeps %s scoped in keyword, browse and facet requests", async (type) => {
+		for (const body of [
+			{ query: "Berlin", filters: { types: [type] } },
+			{ query: "", filters: { types: [type] } },
+			{ query: "Berlin", filters: { types: [type] }, facetsOnly: true },
+		]) {
+			const { response, requests } = await search(body);
+			expect(response.status).toBe(200);
+			const calls = requests.filter(({ url }) => /\/rpc\/search_(hybrid|facets)$/.test(url));
+			expect(calls.length).toBeGreaterThan(0);
+			for (const call of calls) expect(call.body.p_content_types).toEqual([type]);
+		}
+	});
+
+	it("includes every indexed content type in default autocomplete", async () => {
+		const { response, requests } = await search({ query: "marriage" }, { path: "/autocomplete" });
+		expect(response.status).toBe(200);
+		const call = requests.find(({ url }) => url.endsWith("/rpc/search_autocomplete"));
+		expect(call?.body.p_content_types).toEqual(expect.arrayContaining([
+			"milestone", "guide", "landmark", "hotel", "festival", "cultural_node", "group",
+		]));
+	});
+
+	it("rejects a telemetry-only type instead of widening to all content", async () => {
+		const { response } = await search({ query: "Berlin", filters: { types: ["search"] } });
+		expect(response.status).toBe(400);
+	});
+
 	it("ignores account and session IDs supplied by anonymous callers", async () => {
 		const { response, requests } = await search({ query: "Berlin", user_id: otherAccount, session_id: "borrowed" });
 		expect(response.status).toBe(200);

@@ -38,6 +38,13 @@ const TYPE_ICONS: Record<string, React.ComponentType<{ className?: string }>> = 
   country: Globe,
   queer_village: MapPin,
   tag: Tag,
+  hotel: Building2,
+  festival: CalendarDays,
+  landmark: MapPin,
+  cultural_node: Tag,
+  guide: Newspaper,
+  group: Users,
+  milestone: Calendar,
 };
 
 function TypeIcon({ type, className }: { type: string; className?: string }) {
@@ -47,6 +54,7 @@ function TypeIcon({ type, className }: { type: string; className?: string }) {
 }
 
 function typeLabel(type: string) {
+  if (resolveType(type) === 'cultural_node') return 'culture';
   return (resolveType(type) ?? type).replace(/_/g, ' ');
 }
 
