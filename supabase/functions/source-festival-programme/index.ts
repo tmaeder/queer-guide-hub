@@ -6,7 +6,7 @@ import { withErrorReporting } from '../_shared/report-api-error.ts'
 import { extractContent } from '../_shared/extract-client.ts'
 import { consumeLlmBudget } from '../_shared/llm-budget.ts'
 import { llmChatCompletion } from '../_shared/llm-client.ts'
-import { festivalUrl, futureEdition, programmeRoot, programmeLinks, programmeEvents, programmeReject, programmeSourceId, programmeText, evidenceEvents, type FestivalScan } from './parse.ts'
+import { festivalUrl, futureEdition, programmeRoot, programmeLinks, enqueueProgrammeLinks, programmeEvents, programmeReject, programmeSourceId, programmeText, evidenceEvents, type FestivalScan } from './parse.ts'
 import type { JsonLdEvent } from '../_shared/jsonld-event.ts'
 import { fetchFestivalPage } from './fetch.ts'
 import { extractJsonCandidates, parseJsonObject } from '../_shared/json-extract.ts'
@@ -78,9 +78,7 @@ async function scanFestival(db: ReturnType<typeof getServiceClient>, scan: Festi
       addEvents([...parsed.events, ...official], 'structured')
       const links = root===scan.website ? programmeLinks(page.body, page.url, scan.website) : []
       // Complete listing pagination before detail pages and faceted filters.
-      for (const link of links) {
-        if (!visited.has(link) && !queue.includes(link) && queue.length < MAX_QUEUE) queue.push(link)
-      }
+      enqueueProgrammeLinks(queue,links,visited,MAX_QUEUE)
       if (!parsed.events.length && !official.length && !/\.ics$/i.test(new URL(page.url).pathname) && Date.now() < deadline - 20000) {
         const allText = programmeText(page.body, 500000)
         const chunkIndex = Math.max(0, Number(new URL(raw).searchParams.get('__qg_chunk')) || 0)
