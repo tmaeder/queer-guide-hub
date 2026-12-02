@@ -1,6 +1,6 @@
 do $$begin
  if exists(select 1 from hybrid_cases c where c.result is distinct from
-   api_private.search_hybrid(c.query,c.vector,null,c.filters,p_limit=>c.n,p_offset=>c.offset_)) then
+   api_private.search_hybrid(c.query,c.vector,null,c.filters,p_lat=>c.lat,p_lng=>c.lng,p_radius_km=>c.radius,p_limit=>c.n,p_offset=>c.offset_)) then
    raise exception 'Hybrid results changed';
  end if;
  if exists(select * from hybrid_metadata except select proconfig,prosecdef,proacl,proowner,provolatile
