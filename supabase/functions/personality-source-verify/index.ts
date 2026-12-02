@@ -46,6 +46,7 @@ import {
 
 const CALLER = 'personality-source-verify'
 const MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast'
+const STRONG_MODEL = 'gpt-4.1'
 const UA = 'QueerGuideBot/1.0 (https://queer.guide; personality-source-verify)'
 const ALL_FIELDS = ['description', 'lgbti_details', 'lgbti_connection', 'bio', 'profession', 'pronouns'] as const
 const DRAFTABLE = ['description', 'lgbti_details', 'lgbti_connection'] as const
@@ -190,8 +191,13 @@ async function verifyOne(supabase: ReturnType<typeof getServiceClient>, c: Candi
   let drafts: Fields = {}
   let problem = ''
   for (let attempt = 0; attempt < 2; attempt++) {
+    const base = { callerFn: CALLER, contextKey: c.id, temperature: 0, max_tokens: 1500, messages }
+    // Llama 70B failed 11 of 22 drafts on length or JSON; OpenAI drafts, Llama is the fallback.
     const res = await chatCompletion(supabase, {
-      callerFn: CALLER, contextKey: c.id, model: MODEL, temperature: 0, max_tokens: 1500, messages,
+      ...base, backend: 'openai', model: STRONG_MODEL, response_format: { type: 'json_object' },
+    }).catch((e) => {
+      console.warn(`[${CALLER}] OpenAI draft failed, falling back: ${(e as Error).message}`)
+      return chatCompletion(supabase, { ...base, model: MODEL })
     })
     j = parseJson(res?.content)
     problem = ''
