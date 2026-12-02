@@ -74,7 +74,7 @@ describe("entity-type validators", () => {
 	it("validEntityTypeArray validates members + caps length", () => {
 		expect(validEntityTypeArray(["venue", "event"], "types").ok).toBe(true);
 		expect(validEntityTypeArray(["venue", "nope"], "types").ok).toBe(false);
-		expect(validEntityTypeArray(new Array(17).fill("venue"), "types").ok).toBe(false);
+		expect(validEntityTypeArray(new Array(33).fill("venue"), "types").ok).toBe(false);
 	});
 });
 

@@ -39,6 +39,10 @@ describe('CultureSymbols', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: 'Queer symbols' })).toBeInTheDocument();
     expect(screen.getByText('A flower associated with Sappho.')).toBeInTheDocument();
+    expect(screen.getByText('A flower associated with Sappho.').closest('li')).toHaveAttribute(
+      'id',
+      'violets',
+    );
     expect(screen.getByRole('link', { name: 'Glossary entry: Lambda' })).toHaveAttribute(
       'href',
       '/tags/lambda',

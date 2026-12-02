@@ -26,6 +26,11 @@ const SCOPE_ORDER = [
   'country',
   'organization',
   'guide',
+  'hotel',
+  'festival',
+  'landmark',
+  'cultural_node',
+  'group',
 ];
 
 // The phone sheet's grid keeps the nine cells it was laid out for (5×2 with

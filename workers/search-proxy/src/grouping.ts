@@ -48,6 +48,11 @@ export const GROUP_TYPES = [
 	"country",
 	"organization",
 	"guide",
+	"hotel",
+	"festival",
+	"landmark",
+	"cultural_node",
+	"group",
 ] as const;
 
 /**
@@ -68,6 +73,11 @@ export const BATCHED_GROUP_TYPES: ReadonlySet<string> = new Set([
 	"country",
 	"organization",
 	"guide",
+	"hotel",
+	"festival",
+	"landmark",
+	"cultural_node",
+	"group",
 ]);
 
 export const DEFAULT_PER_TYPE = 4;
