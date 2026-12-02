@@ -5998,6 +5998,7 @@ export type Database = {
       }
       events: {
         Row: {
+          date_status: string
           admission_rules: string | null
           dress_code: string | null
           accessibility_attributes: string[] | null
@@ -6083,6 +6084,7 @@ export type Database = {
           website: string | null
         }
         Insert: {
+          date_status?: string
           admission_rules?: string | null
           dress_code?: string | null
           accessibility_attributes?: string[] | null
@@ -6168,6 +6170,7 @@ export type Database = {
           website?: string | null
         }
         Update: {
+          date_status?: string
           admission_rules?: string | null
           dress_code?: string | null
           accessibility_attributes?: string[] | null
