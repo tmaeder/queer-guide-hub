@@ -54,7 +54,7 @@ describe('Sex & relationships knowledge section', () => {
       expect(links.length).toBeGreaterThanOrEqual(4);
       expect(region).toHaveTextContent(/\S{4}/);
     }
-    expect(screen.getByRole('link', { name: 'Consent', exact: true })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Consent' })).toHaveAttribute(
       'href',
       '/tags/consent',
     );
