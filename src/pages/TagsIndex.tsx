@@ -1,3 +1,4 @@
+import { knowledgeSectionForCategory, isKnowledgeArticle } from '@/config/knowledgeSections';
 /**
  * /tags — the LGBTQ+ glossary index.
  *
@@ -64,12 +65,11 @@ import {
   type TagsIndexState,
 } from '@/lib/tags/tagsIndexState';
 import { TagsFilterSpine } from '@/components/tags/index/TagsFilterSpine';
-import { CategoryTreeRail } from '@/components/tags/index/CategoryTreeRail';
+import { KnowledgeCategoryRail as CategoryTreeRail } from '@/components/knowledge/KnowledgeCategoryRail';
 import { TagAlphabetRail } from '@/components/tags/index/TagAlphabetRail';
 import { TagResults } from '@/components/tags/index/TagResults';
 import { FlagWall } from '@/components/tags/FlagWall';
 import { KnowledgeHeader } from '@/components/knowledge/KnowledgeHeader';
-import { TagsSectionNav } from '@/components/tags/index/TagsSectionNav';
 
 /** One pass over the corpus. Every filter afterwards is a field read. */
 interface TagIndexEntry {
@@ -177,7 +177,7 @@ export default function TagsIndex() {
 
   // ── The single indexing pass ────────────────────────────────────────────
   const { entries, byId, termCount } = useMemo(() => {
-    const list: TagIndexEntry[] = (allTags ?? []).map((tag) => {
+    const list: TagIndexEntry[] = (allTags ?? []).filter(isKnowledgeArticle).map((tag) => {
       const categoryNames = [
         ...(tag.categories?.map((c) => c.name) ?? []),
         ...(tag.categories?.map((c) => c.parent_name ?? null) ?? []),
@@ -247,7 +247,7 @@ export default function TagsIndex() {
         if (state.kind !== 'all' && !KIND_FILTER_MATCHES[state.kind].has(entityKind)) {
           return false;
         }
-        if (hideAdult && safeMode.shouldHide(e.categoryNames)) return false;
+        if (hideAdult && (e.tag.is_adult || safeMode.shouldHide(e.categoryNames))) return false;
         return true;
       }),
     [entries, hideAdult, safeMode, state.kind],
@@ -390,9 +390,7 @@ export default function TagsIndex() {
   if (loading) {
     return (
       <>
-        <KnowledgeHeader section="terms">
-          <TagsSectionNav active="glossary" />
-        </KnowledgeHeader>
+        <KnowledgeHeader section={knowledgeSectionForCategory(categorySlug)?.id}></KnowledgeHeader>
         <PageContainer>
           <TrackLoader label={t('tags.loading', 'Loading the glossary')} />
         </PageContainer>
@@ -403,9 +401,7 @@ export default function TagsIndex() {
   if (error) {
     return (
       <>
-        <KnowledgeHeader section="terms">
-          <TagsSectionNav active="glossary" />
-        </KnowledgeHeader>
+        <KnowledgeHeader section={knowledgeSectionForCategory(categorySlug)?.id}></KnowledgeHeader>
         <PageContainer>
           <div className="bg-muted rounded-container p-6" role="alert">
             <h2 className="font-display text-headline">
@@ -428,11 +424,11 @@ export default function TagsIndex() {
 
   return (
     <>
-      <KnowledgeHeader section="terms">
+      <KnowledgeHeader section={knowledgeSectionForCategory(categorySlug)?.id}>
         {/* No glossary intro block: the Knowledge header above already says
             what this is, and the "N terms · N lines · N stops" legend only
             restated the rail. A category stop keeps its name as the heading. */}
-        <TagsSectionNav active="glossary" />
+
         {scope && <h2 className="mt-6 text-title font-bold">{title}</h2>}
       </KnowledgeHeader>
 

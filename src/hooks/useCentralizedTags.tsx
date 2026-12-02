@@ -58,6 +58,8 @@ export interface CentralizedTag {
   short_description?: string | null;
   /** `concept` | `practice` | `aesthetic` | `descriptor` | `label` | `person`. */
   entity_kind?: string | null;
+  publication_role?: string | null;
+  restoration_review_required?: boolean;
   usage_count: number;
   status?: string;
   deprecation_reason?: string | null;
@@ -125,7 +127,7 @@ const EMPTY_TREE: CategoryTreeNode[] = [];
  * SINGLE surface needs a field, fetch that row where you need it instead.
  */
 export const TAG_INDEX_COLUMNS =
-  'id, name, slug, category, description, short_description, usage_count, created_at, entity_kind, status, deprecation_reason';
+  'id, name, slug, category, description, short_description, usage_count, created_at, entity_kind, publication_role, restoration_review_required, is_adult, status, deprecation_reason';
 
 const PAGE = 1000;
 

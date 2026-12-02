@@ -265,10 +265,11 @@ const HUBS: Record<string, HubSpec[]> = {
       prefix: '/tags/',
       // unified_tags has no duplicate_of_id — merges use merged_into_id, and
       // status=eq.active already excludes a merged row.
-      filter: 'slug=not.is.null&status=eq.active&seo_indexable=eq.true',
+      filter:
+        'slug=not.is.null&status=eq.active&seo_indexable=eq.true&publication_role=eq.article&restoration_review_required=eq.false&is_adult=eq.false',
       order: 'usage_count.desc.nullslast,slug.asc',
       limit: 80,
-      heading: 'Most-used glossary terms',
+      heading: 'Explore Knowledge topics',
     },
   ],
   '/personalities': [

@@ -1,3 +1,4 @@
+import { KnowledgeTopics } from '@/components/knowledge/KnowledgeTopics';
 import { HUB_META } from '@/lib/seoMeta';
 import { personalityProfessionLabel } from '@/lib/professionDisplay';
 import { usePersonalityEditorial } from '@/hooks/usePersonalityEditorial';
@@ -626,6 +627,7 @@ export default function Personalities() {
             />
           </>
         )}
+        <KnowledgeTopics section="personalities" />
       </PageContainer>
     </div>
   );

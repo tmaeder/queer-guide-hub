@@ -1,3 +1,4 @@
+vi.mock('@/components/knowledge/KnowledgeTopics', () => ({ KnowledgeTopics: () => null }));
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { createInstance } from 'i18next';
 import { I18nextProvider } from 'react-i18next';

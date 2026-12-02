@@ -5,7 +5,7 @@
     "terms": "Termos",
     "personalities": "Personalidades",
     "history": "História",
-    "lede": "As palavras que usamos, as pessoas que moldaram a vida queer e a história por trás de ambas.",
+    "lede": "Orientação, gênero, experiências intersexo e palavras para se definir. Explorar seções.",
     "navigation": "Seções de conhecimento",
     "termsHint": "As nossas palavras, definidas",
     "personalitiesHint": "Pessoas que marcaram a vida queer",
@@ -132,7 +132,77 @@
     "health": "Saúde",
     "healthHint": "Guias, gráficos e cuidados",
     "sexRelationships": "Sexo e relações",
-    "sexRelationshipsHint": "Bem-estar, intimidade e prazer"
+    "sexRelationshipsHint": "Bem-estar, intimidade e prazer",
+    "sections": {
+      "identity": {
+        "label": "Identidade",
+        "description": "Orientação, gênero, experiências intersexo e palavras para se definir."
+      },
+      "sex-relationships": {
+        "label": "Sexo e relações",
+        "description": "Intimidade, encontros, família, acordos de relacionamento e práticas consensuais."
+      },
+      "health": {
+        "label": "Saúde",
+        "description": "Saúde sexual e mental, cuidados de afirmação de gênero, substâncias e recuperação."
+      },
+      "culture": {
+        "label": "Cultura e comunidade",
+        "description": "Linguagem, drag, artes, bandeiras, cenas, crenças e pensamento queer."
+      },
+      "personalities": {
+        "label": "Personalidades",
+        "description": "Ativistas, artistas, cientistas e outras pessoas que moldaram a vida queer."
+      },
+      "history": {
+        "label": "História",
+        "description": "Movimentos, momentos decisivos e histórias da vida LGBTQ+ no mundo."
+      },
+      "days": {
+        "label": "Dias de conscientização",
+        "description": "Visibilidade, memória e conscientização sobre saúde ao longo do ano."
+      },
+      "rights": {
+        "label": "Direitos e sociedade",
+        "description": "Direitos por país, conceitos jurídicos, ativismo, trabalho e educação."
+      },
+      "safety": {
+        "label": "Segurança e apoio",
+        "description": "Consentimento, limites, prevenção da violência, segurança digital e apoio."
+      }
+    },
+    "topics": {
+      "loading": "Carregando temas…",
+      "error": "Não foi possível carregar os temas. Tente novamente.",
+      "title": "Explorar temas",
+      "search": "Pesquisar nesta seção",
+      "category": "Grupo de temas",
+      "all": "Todos os grupos",
+      "adult": "Tenho 18 anos ou mais. mostrar temas adultos",
+      "count": "{{count}} temas",
+      "noMatches": "Nenhum tema correspondente. Tente outra pesquisa ou grupo.",
+      "empty": "Ainda não há temas publicados disponíveis aqui. Consulte os guias e os links de apoio acima."
+    },
+    "searchAll": "Pesquisar conhecimentos",
+    "browseSections": "Explorar seções",
+    "openSection": "Abrir seção",
+    "relatedGuides": "Guias e serviços",
+    "metaTitle": "Conhecimentos e guias LGBTQ+",
+    "overview": "Orientação, gênero, experiências intersexo e palavras para se definir. Explorar seções.",
+    "links": {
+      "health": "Saúde",
+      "organizations": "Organizações",
+      "personalities": "Personalidades",
+      "history": "História",
+      "events": "Eventos",
+      "countries": "Direitos por país",
+      "trans": "Direitos e segurança trans",
+      "sources": "Fontes e metodologia",
+      "help": "Ajuda e apoio em crise",
+      "support": "Organizações de apoio",
+      "sti": "Guia de IST",
+      "consent": "Diagrama do consentimento"
+    }
   },
   "eventTypes": {
     "party": "Festa",
@@ -2515,7 +2585,18 @@
       "meetups": "Encontros",
       "days": "Dias de conscientização",
       "health": "Saúde",
-      "sexRelationships": "Sexo e relações"
+      "sexRelationships": "Sexo e relações",
+      "knowledgeSections": {
+        "identity": "Identidade",
+        "sex-relationships": "Sexo e relações",
+        "health": "Saúde",
+        "culture": "Cultura e comunidade",
+        "personalities": "Personalidades",
+        "history": "História",
+        "days": "Dias de conscientização",
+        "rights": "Direitos e sociedade",
+        "safety": "Segurança e apoio"
+      }
     },
     "intents": {
       "knowledge": {

@@ -5,7 +5,7 @@
     "terms": "术语",
     "personalities": "人物",
     "history": "历史",
-    "lede": "我们使用的词语、塑造酷儿生活的人们，以及背后的历史。",
+    "lede": "性取向、性别、间性人的经历，以及适合表达自我的词语。 浏览知识版块.",
     "navigation": "知识栏目",
     "termsHint": "我们使用的词语及其含义",
     "personalitiesHint": "塑造酷儿生活的人们",
@@ -132,7 +132,77 @@
     "health": "健康",
     "healthHint": "指南、图表与医疗",
     "sexRelationships": "性与关系",
-    "sexRelationshipsHint": "身心福祉、亲密与探索"
+    "sexRelationshipsHint": "身心福祉、亲密与探索",
+    "sections": {
+      "identity": {
+        "label": "身份认同",
+        "description": "性取向、性别、间性人的经历，以及适合表达自我的词语。"
+      },
+      "sex-relationships": {
+        "label": "性与关系",
+        "description": "亲密关系、约会、家庭、关系约定与双方同意的实践。"
+      },
+      "health": {
+        "label": "健康",
+        "description": "性健康与心理健康、性别肯定医疗、药物与康复。"
+      },
+      "culture": {
+        "label": "文化与社群",
+        "description": "语言、变装、艺术、旗帜、社群、信仰与酷儿思想。"
+      },
+      "personalities": {
+        "label": "人物",
+        "description": "塑造酷儿生活的活动家、艺术家、科学家及其他人物。"
+      },
+      "history": {
+        "label": "历史",
+        "description": "全球LGBTQ+运动、转折点与历史故事。"
+      },
+      "days": {
+        "label": "纪念与倡导日",
+        "description": "贯穿全年的可见性、纪念与健康倡导日。"
+      },
+      "rights": {
+        "label": "权利与社会",
+        "description": "各国权利、法律概念、社会倡导、工作与教育。"
+      },
+      "safety": {
+        "label": "安全与支持",
+        "description": "同意、界限、暴力预防、数字安全与支持。"
+      }
+    },
+    "topics": {
+      "loading": "正在加载主题…",
+      "error": "无法加载主题，请重试。",
+      "title": "浏览主题",
+      "search": "搜索此版块",
+      "category": "主题分组",
+      "all": "全部分组",
+      "adult": "我已满18岁. 显示成人主题",
+      "count": "{{count}}个主题",
+      "noMatches": "没有匹配的主题，请更换搜索词或分组。",
+      "empty": "此处暂无已发布的主题，请查看上方的指南与支持链接。"
+    },
+    "searchAll": "搜索知识",
+    "browseSections": "浏览知识版块",
+    "openSection": "打开版块",
+    "relatedGuides": "指南与服务",
+    "metaTitle": "LGBTQ+知识与指南",
+    "overview": "性取向、性别、间性人的经历，以及适合表达自我的词语。 浏览知识版块.",
+    "links": {
+      "health": "健康",
+      "organizations": "组织",
+      "personalities": "人物",
+      "history": "历史",
+      "events": "活动",
+      "countries": "各国权利",
+      "trans": "跨性别权利与安全",
+      "sources": "来源与研究方法",
+      "help": "帮助与危机支持",
+      "support": "支持组织",
+      "sti": "性传播感染指南",
+      "consent": "同意流程图"
+    }
   },
   "eventTypes": {
     "party": "派对",
@@ -2515,7 +2585,18 @@
       "meetups": "聚会",
       "days": "纪念与倡导日",
       "health": "健康",
-      "sexRelationships": "性与关系"
+      "sexRelationships": "性与关系",
+      "knowledgeSections": {
+        "identity": "身份认同",
+        "sex-relationships": "性与关系",
+        "health": "健康",
+        "culture": "文化与社群",
+        "personalities": "人物",
+        "history": "历史",
+        "days": "纪念与倡导日",
+        "rights": "权利与社会",
+        "safety": "安全与支持"
+      }
     },
     "intents": {
       "knowledge": {

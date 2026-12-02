@@ -1,3 +1,4 @@
+import { KNOWLEDGE_SECTIONS } from '../../src/config/knowledgeSections';
 import { HUB_META, MARKETPLACE_DEPARTMENT_META } from '../../src/lib/seoMeta';
 
 /**
@@ -26,6 +27,12 @@ export const DEFAULT_META: RouteMeta = {
 };
 
 export const STATIC_ROUTE_META: Record<string, RouteMeta> = {
+  ...Object.fromEntries(
+    KNOWLEDGE_SECTIONS.filter((section) => section.to.startsWith('/knowledge/')).map((section) => [
+      section.to,
+      { title: `${section.label} | Queer Guide`, description: section.description },
+    ]),
+  ),
   ...MARKETPLACE_DEPARTMENT_META,
   '/pricing': {
     title: 'Queer Guide pricing and free public access',
@@ -103,9 +110,9 @@ export const STATIC_ROUTE_META: Record<string, RouteMeta> = {
   // mirrors the client-side `useMeta` call in src/pages/TagsIndex.tsx.
   // Category pages (/tags/c/:slug) are handled by dynamicMeta below.
   '/tags': {
-    title: 'LGBTQ+ Glossary & Tag Index | Queer Guide',
+    title: 'LGBTQ+ Knowledge & Guides | Queer Guide',
     description:
-      'Browse and search LGBTQ+ terms — identities, practices, history and community language, each linked to the venues, events, people and news that use it.',
+      'Explore LGBTQ+ identities, relationships, health, culture, personalities, history, awareness days, rights and safety.',
   },
   // Needs an exact entry for the same reason /tags/c/:slug needed a branch in
   // dynamicMeta: the generic `/(tag|tags)/([^/]+)` matcher reads this as
