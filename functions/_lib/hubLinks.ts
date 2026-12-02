@@ -131,7 +131,7 @@ const HUBS: Record<string, HubSpec[]> = {
       prefix: '/villages/',
       filter:
         'slug=not.is.null&seo_indexable=eq.true&duplicate_of_id=is.null&shell_status=not.in.(ghost,merged)',
-      order: 'slug.asc',
+      order: 'name.asc,slug.asc',
       limit: 12,
       heading: 'Queer neighborhoods',
     },

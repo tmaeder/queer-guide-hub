@@ -45,13 +45,24 @@ test.describe('public crawl discovery follow-up', () => {
     request,
   }) => {
     const hub = await (await request.get('/news', { headers: bot })).text();
-    const path = hub.match(/href="(\/news\/[^"/?#]+)"/)![1];
-    const response = await request.get(path, { headers: bot });
-    expect(response.status()).toBe(200);
-    const html = await response.text();
-    expect(html).toContain('<h2>Excerpt');
-    expect(html).toMatch(/<time datetime="[^"<]+">\d{4}-\d{2}-\d{2}<\/time>/);
-    expect(html).toContain('Read the full article at');
+    const paths = [...hub.matchAll(/href="(\/news\/[^"/?#]+)"/g)].map(
+      (match) => match[1],
+    );
+    for (const path of [...new Set(paths)].slice(0, 10)) {
+      const response = await request.get(path, { headers: bot });
+      expect(response.status(), path).toBe(200);
+      const html = await response.text();
+      if (html.includes('"@type":"PodcastEpisode"')) {
+        expect(html, path).toContain('Listen to this episode');
+        continue;
+      }
+      expect(html, path).toContain('"@type":"NewsArticle"');
+      expect(html, path).toContain('<h2>Excerpt');
+      expect(html, path).toMatch(/<time datetime="[^"<]+">\d{4}-\d{2}-\d{2}<\/time>/);
+      expect(html, path).toContain('Read the full article at');
+      return;
+    }
+    throw new Error('No news article found among the first ten news hub links');
   });
 
   test('people hub and sitemap lead to a published public profile', async ({ request }) => {

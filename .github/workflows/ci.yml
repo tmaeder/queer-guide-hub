@@ -45,6 +45,10 @@ jobs:
           cache: npm
       - run: npm ci --prefer-offline --no-audit
       - run: npm run test:merge-policy
+      - name: Agent HTML and CLI package contracts
+        run: |
+          node scripts/test-agent-html.mjs
+          node --test tools/cli/package.test.mjs
       - name: Knowledge editorial and licensed portrait workflow
         run: node scripts/knowledge/test-database.mjs
       - name: Snapshot fixture locality and anonymous-data contracts
@@ -69,6 +73,7 @@ jobs:
             run_event_calendar_recovery.py \
             run_publisher_venue_websites.py \
             run_city_identity_recovery.py \
+            run_search_city_browse.py \
             run_city_refresh.py \
             run_profiles_social_grants.py \
             run_jev_review.py \

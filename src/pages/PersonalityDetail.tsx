@@ -123,6 +123,7 @@ export default function PersonalityDetail() {
     description: metaDescription,
     canonicalPath: personality ? `/personalities/${personality.slug ?? personality.id}` : undefined,
     ogType: 'profile',
+    noIndex: personality?.seo_indexable === false,
     ogImage: personality?.image_url ?? undefined,
   });
 

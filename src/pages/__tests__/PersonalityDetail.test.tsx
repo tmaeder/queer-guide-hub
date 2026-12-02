@@ -11,9 +11,13 @@ const state = vi.hoisted(() => ({ personality: null as unknown }));
 vi.mock('@/hooks/useLocalizedNavigate', () => ({ useLocalizedNavigate: () => vi.fn() }));
 const useMeta = vi.fn();
 vi.mock('@/hooks/useMeta', () => ({ useMeta: (o: unknown) => useMeta(o) }));
-vi.mock('@/hooks/usePersonalities', () => ({ usePersonalities: () => ({ data: [], isLoading: false }) }));
+vi.mock('@/hooks/usePersonalities', () => ({
+  usePersonalities: () => ({ data: [], isLoading: false, incrementViews: vi.fn() }),
+}));
 vi.mock('@/components/discovery/SimilarItems', () => ({ SimilarItems: () => null }));
-vi.mock('@/components/entity/EntityDetailLayout', () => ({ EntityDetailLayout: () => <div>layout</div> }));
+vi.mock('@/components/entity/EntityDetailLayout', () => ({
+  EntityDetailLayout: () => <div>layout</div>,
+}));
 vi.mock('../PersonalityDetail.parts', async (orig) => {
   const actual = await orig<typeof import('../PersonalityDetail.parts')>();
   return { ...actual, fetchPersonalityBySlug: () => Promise.resolve(state.personality) };
@@ -26,7 +30,9 @@ function renderPage() {
   return render(
     <MemoryRouter initialEntries={['/personalities/p1']}>
       <QueryClientProvider client={qc}>
-        <Routes><Route path="/personalities/:slug" element={<PersonalityDetail />} /></Routes>
+        <Routes>
+          <Route path="/personalities/:slug" element={<PersonalityDetail />} />
+        </Routes>
       </QueryClientProvider>
     </MemoryRouter>,
   );
@@ -56,4 +62,24 @@ describe('PersonalityDetail', () => {
     const last = useMeta.mock.calls.at(-1)?.[0] as Record<string, unknown>;
     expect(last?.title).toBe('Personality not found');
   });
+
+  it.each([false, true, null, undefined])(
+    'honors loaded profile SEO flag %s',
+    async (seo_indexable) => {
+      state.personality = {
+        id: 'p1',
+        slug: 'p1',
+        name: 'Example person',
+        fields: [],
+        tags: [],
+        seo_indexable,
+      };
+      renderPage();
+      await waitFor(() => {
+        const last = useMeta.mock.calls.at(-1)?.[0] as Record<string, unknown>;
+        expect(last?.title).toBe('Example person');
+        expect(last?.noIndex).toBe(seo_indexable === false);
+      });
+    },
+  );
 });

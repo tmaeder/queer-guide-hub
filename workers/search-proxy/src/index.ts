@@ -14,6 +14,7 @@ import { personalizedRank, prioritizeQueryMatches } from "./rank";
 import { embed, rerank, DEFAULT_EMBED_MODEL, type EmbedTimings } from "./ai";
 import { rewriteQuery, type RewrittenQuery } from "./rewrite";
 import { Toucan } from "toucan-js";
+import { publicApi } from "./publicApi";
 
 function sentry(env: Env, request: Request, ctx: ExecutionContext): Toucan | null {
 	if (!env.SENTRY_DSN) return null;
@@ -215,6 +216,8 @@ export default {
 		}
 
 		try {
+			const publicResponse = publicApi(request, cors);
+			if (publicResponse) return publicResponse;
 			switch (url.pathname) {
 				case "/health":
 					return json({ ok: true, ts: Date.now() }, 200, cors);

@@ -1,0 +1,36 @@
+{
+  "name": "queer-guide-cli",
+  "version": "1.0.0",
+  "description": "Official Queer Guide CLI for public LGBTQ+ guide pages and live search",
+  "type": "module",
+  "bin": {
+    "queer-guide": "cli.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "cli.mjs",
+    "README.md"
+  ],
+  "scripts": {
+    "prepack": "node build.mjs"
+  },
+  "homepage": "https://queer.guide/cli",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tmaeder/queer-guide-hub.git",
+    "directory": "tools/cli"
+  },
+  "bugs": "https://github.com/tmaeder/queer-guide-hub/issues",
+  "keywords": [
+    "queer-guide",
+    "cli",
+    "lgbtq",
+    "travel",
+    "agents"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

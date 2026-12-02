@@ -65,3 +65,19 @@ export const MARKETPLACE_DEPARTMENT_META: Record<string, { title: string; descri
         },
       ]),
   );
+
+export const INDEXABLE_LISTING_RATINGS = ['sfw', 'suggestive'] as const;
+
+export function listingIndexable(row: {
+  content_rating?: unknown;
+  images?: unknown;
+  price?: unknown;
+}): boolean {
+  return (
+    (INDEXABLE_LISTING_RATINGS as readonly unknown[]).includes(row.content_rating) &&
+    Array.isArray(row.images) &&
+    row.images.length > 0 &&
+    typeof row.price === 'number' &&
+    Number.isFinite(row.price)
+  );
+}

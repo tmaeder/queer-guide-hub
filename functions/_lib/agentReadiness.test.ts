@@ -88,17 +88,20 @@ describe('route guard and redirects', () => {
 });
 
 describe('public content and discovery', () => {
-  it.each(['home', 'about', 'contact', 'privacy'])('%s has substantial raw content', (slug) => {
-    const page = pageRecord(slug)!;
-    expect(page.paragraphs.join(' ').length).toBeGreaterThan(500);
-    const html = buildBodyHtml(slug === 'home' ? '/' : '/' + slug, {
-      title: page.title,
-      description: '',
-    });
-    expect(html.match(/<h1>/g)).toHaveLength(1);
-    expect(buildNoscriptHtml(slug === 'home' ? '/' : '/' + slug)).not.toContain('<h1');
-    expect(pageMarkdown(PUBLIC_PAGES[slug])).toContain('# ' + page.title);
-  });
+  it.each(['home', 'about', 'contact', 'privacy', 'organizations', 'tags/interactions'])(
+    '%s has substantial raw content',
+    (slug) => {
+      const page = pageRecord(slug)!;
+      expect(page.paragraphs.join(' ').length).toBeGreaterThan(500);
+      const html = buildBodyHtml(slug === 'home' ? '/' : '/' + slug, {
+        title: page.title,
+        description: '',
+      });
+      expect(html.match(/<h1>/g)).toHaveLength(1);
+      expect(buildNoscriptHtml(slug === 'home' ? '/' : '/' + slug)).not.toContain('<h1');
+      expect(pageMarkdown(PUBLIC_PAGES[slug])).toContain('# ' + page.title);
+    },
+  );
   it('links docs and machine-readable discovery from the homepage', () => {
     expect(pageRecord('home')?.links.map((link) => link.href)).toContain(
       'https://queer.guide/docs',
@@ -109,6 +112,16 @@ describe('public content and discovery', () => {
     expect(llms).toContain('https://mcp.queer.guide/mcp');
     expect(readFileSync('public/agent.txt', 'utf8')).toBe(llms);
     expect(DOCS_MARKDOWN).toContain('without an account, API key');
+    for (const path of ['/mcp', '/cli']) {
+      expect(pageRecord('home')?.links.map((link) => link.href)).toContain(
+        'https://queer.guide' + path,
+      );
+      expect(llms).toContain('https://queer.guide' + path);
+      expect(DOCS_MARKDOWN).toContain('https://queer.guide' + path);
+    }
+    expect(pageRecord('home')?.links.map((link) => link.href)).toContain(
+      'https://github.com/tmaeder/queer-guide-hub',
+    );
   });
   it('publishes only supported organization details', () => {
     const document = new DOMParser().parseFromString(homepageJsonLd(), 'text/html');
@@ -116,6 +129,8 @@ describe('public content and discovery', () => {
       document.querySelector('script[type="application/ld+json"]')!.textContent!,
     );
     expect(org.description.length).toBeGreaterThan(40);
+    expect(org.knowsAbout).toContain('LGBTQ+ travel guide');
+    expect(pageRecord('home')!.paragraphs.join(' ')).toContain('LGBTQ+ travel guide');
     expect(org.contactPoint.email).toBe('legal@queer.guide');
     expect(org.contactPoint.contactType).toBe('legal and privacy enquiries');
     // Only accounts the owner confirmed as official (2026-11-18).
@@ -128,6 +143,16 @@ describe('public content and discovery', () => {
 });
 
 describe('public REST API', () => {
+  it('documents the recovered API hostname alongside the original content origin', () => {
+    const spec = JSON.parse(readFileSync('public/openapi.json', 'utf8'));
+    expect(spec.servers.map((server: { url: string }) => server.url)).toEqual([
+      'https://queer.guide',
+      'https://api.queer.guide',
+    ]);
+    expect(DOCS_MARKDOWN).toContain('https://api.queer.guide');
+    expect(DOCS_MARKDOWN).toContain('Each path on the API hostname');
+  });
+
   it('filters catalog slugs without changing the unfiltered response', async () => {
     const all = (await publicPages(request('/api/v1/pages')).json()) as {
       pages: { slug: string }[];
@@ -314,4 +339,38 @@ describe('published agent policies and schemas', () => {
     ).toEqual(['member']);
     expect(readFileSync('public/llms.txt', 'utf8')).toBe(readFileSync('public/agent.txt', 'utf8'));
   });
+});
+
+describe('dedicated official developer pages', () => {
+  it.each(['/docs', '/mcp', '/cli'])(
+    'serves indexable %s HTML and negotiated Markdown to ordinary clients',
+    async (path) => {
+      for (const accept of ['text/html', 'text/markdown']) {
+        const response = await siteMiddleware({
+          request: new Request('https://queer.guide' + path, { headers: { Accept: accept } }),
+          env: {},
+          next: () => {
+            throw new Error('unexpected SPA fallback');
+          },
+        } as unknown as Parameters<typeof siteMiddleware>[0]);
+        expect(response.status).toBe(200);
+        expect(response.headers.get('Content-Type')).toContain(accept);
+        expect(response.headers.get('Vary')).toBe('Accept');
+        const body = await response.text();
+        expect(body).toContain('https://github.com/tmaeder/queer-guide-hub');
+        if (accept === 'text/html') {
+          const document = new DOMParser().parseFromString(body, 'text/html');
+          expect(document.querySelectorAll('h1')).toHaveLength(1);
+          expect(document.querySelector('title')?.textContent).toContain('Queer Guide');
+          expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
+            'https://queer.guide' + path,
+          );
+          expect(document.querySelector('main')!.textContent!.length).toBeGreaterThan(500);
+          expect(
+            document.querySelector('a[href="https://github.com/tmaeder/queer-guide-hub"]'),
+          ).not.toBeNull();
+        }
+      }
+    },
+  );
 });
