@@ -35,6 +35,8 @@ export function festivalUrl(raw: string, root?: string): URL {
     throw new Error('Official public festival website required')
   }
   if (root && host(url) !== host(new URL(root))) throw new Error('External programme link refused')
+  if(root && host(new URL(root))==='queer.film' && /^\/wickedqueer(?:\/|$)/.test(new URL(root).pathname)
+    && !/^\/(?:wickedqueer(?:\/|$)|festivals\/wicked-queer(?:-|\/|$))/.test(url.pathname)) throw new Error('Other organiser section refused')
   url.hash = ''
   return url
 }

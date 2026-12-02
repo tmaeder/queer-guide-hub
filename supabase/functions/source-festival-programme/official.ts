@@ -24,6 +24,26 @@ export function officialEvents(html: string, url: string, scan: FestivalScan): J
     if (!title.trim() || !/^20\d{2}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(clock) || !scan.timezone) return
     events.push({title:title.trim(),start:localDateTime(date,clock,scan.timezone),end:null,venueName:venue,url:new URL(link,url).href,description,image:null,street:null,city:null,region:null,country:null,postal:null,lat:null,lng:null,online:false})
   }
+  if(host==='queer.film' && /wicked\s*queer/i.test(scan.name)) {
+    const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+    const read=(block: ReturnType<typeof $>,title:string,link:string,detail=false)=>{
+      const time=block.find(detail?'.wq-event-time':'.wq-event-info').first()
+      const date=/<!--[^>]*?([A-Z][a-z]{2}) (\d{2}), (20\d{2})[^>]*-->/.exec(time.html()??'')
+      const clock=/@\s*(\d{1,2}):(\d{2})\s*(am|pm)/i.exec(time.text())
+      if(!title.trim()||!date||!clock||!months.includes(date[1])||Number(clock[1])<1||Number(clock[1])>12)return
+      const hour=Number(clock[1])%12+(clock[3].toLowerCase()==='pm'?12:0)
+      const venue=block.find(detail?'.wq-event-time':'.wq-event-info').eq(1).text().trim()
+      const city=/Somerville/.test(venue)?'Somerville':/Brattle/.test(venue)?'Cambridge':/Coolidge/.test(venue)?'Brookline':'Boston'
+      add(title,`${date[3]}-${String(months.indexOf(date[1])+1).padStart(2,'0')}-${date[2]}`,`${String(hour).padStart(2,'0')}:${clock[2]}`,venue,link)
+      const event=events.at(-1) as (JsonLdEvent & {programmeType?:string;sourceKey?:string})|undefined
+      if(event){event.city=city;event.region='Massachusetts';event.country='US';event.programmeType='film';event.sourceKey=new URL(link,url).href;event.description=detail?$('meta[name="description"]').attr('content')??null:block.find('.wq-event-description').not('.w-condition-invisible').first().text().trim();const shorts=detail?$('.short-title').map((_,el)=>$(el).text().trim()).get():[];if(shorts.length)event.description=(event.description??'')+'\nProgramme films: '+shorts.join('; ')}
+    }
+    $('a[href*="/wickedqueer/wq-events/"]').each((_,el)=>{
+      const block=$(el),title=block.find('.wq-event-title').not('.free').first().text()
+      if(title)read(block,title,new URL(block.attr('href')!,url).href)
+    })
+    if(new URL(url).pathname.startsWith('/wickedqueer/wq-events/'))read($('body'),$('h1.heading-5-copy-2').text(),url,true)
+  }
   if(host==='xposedfilmfestival.com' && year) $('.fest-row').each((_,el)=>{
     const x=$(el),day=/(\d+) May/.exec(x.find('.fest-date').text()),time=/(\d{1,2}:\d{2})\s*\/\s*(.+)/.exec(x.find('.fest-venue-text').text()),a=x.find('.fest-title-link')
     if(day&&time)add(a.text(),`${year}-05-${day[1].padStart(2,'0')}`,time[1].padStart(5,'0'),time[2],a.attr('href'))
