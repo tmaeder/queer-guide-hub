@@ -1,0 +1,32 @@
+[
+  {
+    "asset": "hands",
+    "photographer": "Kampus Production",
+    "source": "https://www.pexels.com/photo/close-up-photo-of-a-couple-holding-hands-8871433/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "retrieved": "2026-12-02",
+    "edits": "Cropped, resized and converted to WebP for this editorial layout.",
+    "sha256": "20cd017ef279f4c036e40383caa479984d24c2506923d6eb6b5709449b816b10"
+  },
+  {
+    "asset": "linen",
+    "photographer": "Diana ✨",
+    "source": "https://www.pexels.com/photo/relaxing-white-linen-sheets-in-soft-light-28513850/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "retrieved": "2026-12-02",
+    "edits": "Cropped, resized and converted to WebP for this editorial layout.",
+    "sha256": "09e67f52d12903ec38c99b5404f6e8d9e46d674318727ae8b679ae298e2a5253"
+  },
+  {
+    "asset": "rope",
+    "photographer": "Engin Akyurt",
+    "source": "https://www.pexels.com/photo/brown-rope-on-white-background-4554334/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "retrieved": "2026-12-02",
+    "edits": "Cropped, resized and converted to WebP for this editorial layout.",
+    "sha256": "09882c8e26e356b85065bb0197c91fba3387fd96d040d1bd17fcba9ff357b864"
+  }
+]

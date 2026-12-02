@@ -13,3 +13,9 @@ Register the route before generic tag detail matching. Add Knowledge and global 
 ## Content checks
 
 Read-only production checks confirmed the surviving category slugs, including `sex-positions`, `gear-aesthetics` and `bdsm-power-exchange`. The page links to 22 active glossary entries with existing long descriptions and the existing STI guide. Excluded the merged `masturbating` and `boundaries` aliases, the deprecated `butt-plug` entry and nonexistent guessed category `positions`; use `masturbation`, `sexual-boundaries` and `sex-positions` instead. Source references remain on the original reading pages. Public HTTP checks cover every reading/category destination and Health; HTTP availability alone does not establish editorial quality.
+
+## Requested visual refinement
+
+After the first release, the user requested improved layout/design and Pexels/Unsplash pictures. Preserve the approved seven-topic structure and existing visual identity. Replace this page's large peer-navigation tiles with a compact scrolling row, put search alongside the introduction, and add a photographic introduction. Keep topic anchors in a compact sticky navigation row; use denser reading groups, clearer separators and selected photography instead of uniformly sparse rows. Other Knowledge pages retain their existing header presentation.
+
+Three Pexels photos introduce human connection, soft linen and rope texture. Use unidentifiable hands and objects, localized alt text, visible source credits, intrinsic dimensions, responsive WebP variants and lazy loading below the introduction. Source pages and license provenance live in `public/images/knowledge/sex-relationships/credits.json`. All six responsive assets together total approximately 108 KiB.
