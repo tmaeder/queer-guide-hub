@@ -100,13 +100,11 @@ function KnowledgeLanding() {
           <ul className="m-0 grid list-none gap-x-8 gap-y-12 p-0 sm:grid-cols-2 lg:grid-cols-3">
             {KNOWLEDGE_SECTIONS.map((section) => {
               const photo = KNOWLEDGE_PHOTOS_BY_SECTION[section.id];
-              const headingId = `knowledge-section-${section.id}`;
               return (
                 <li key={section.id} className="min-w-0">
                   <figure className="m-0">
                     <LocalizedLink
                       to={section.to}
-                      aria-labelledby={`${headingId} ${headingId}-description`}
                       className="group block h-full rounded-container text-foreground no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground"
                     >
                       <Image
@@ -121,18 +119,12 @@ function KnowledgeLanding() {
                         fallbackKey={photo.file}
                       />
                       <div className="mt-6 flex min-h-11 items-start justify-between gap-4">
-                        <h3
-                          id={headingId}
-                          className="text-balance font-display text-headline leading-tight group-hover:underline underline-offset-4"
-                        >
+                        <h3 className="text-balance font-display text-headline leading-tight group-hover:underline underline-offset-4">
                           {t(`knowledge.sections.${section.id}.label`, section.label)}
                         </h3>
                         <TransitIcon name="arrow-right" size={24} className="mt-2 shrink-0" />
                       </div>
-                      <p
-                        id={`${headingId}-description`}
-                        className="mt-4 max-w-reading text-body-lg leading-relaxed text-muted-foreground"
-                      >
+                      <p className="mt-4 max-w-reading text-body-lg leading-relaxed text-muted-foreground">
                         {t(`knowledge.sections.${section.id}.description`, section.description)}
                       </p>
                     </LocalizedLink>

@@ -3,6 +3,7 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import KnowledgeIndex from '../KnowledgeIndex';
 import { KNOWLEDGE_SECTIONS } from '@/config/knowledgeSections';
+import { KNOWLEDGE_PHOTOS_BY_SECTION } from '@/config/knowledgeEditorial';
 
 vi.mock('@/hooks/useMeta', () => ({ useMeta: vi.fn() }));
 vi.mock('../TagsIndex', () => ({ default: () => <p>Topic search results</p> }));
@@ -39,7 +40,7 @@ describe('Knowledge landing and existing bookmarks', () => {
     const nav = screen.getByRole('navigation', { name: 'Knowledge sections' });
     for (const section of KNOWLEDGE_SECTIONS) {
       const link = within(nav).getByRole('link', {
-        name: `${section.label} ${section.description}`,
+        name: `${KNOWLEDGE_PHOTOS_BY_SECTION[section.id].alt} ${section.label} ${section.description}`,
       });
       expect(link).toHaveAttribute('href', `/de${section.to}`);
       expect(within(link).getByRole('img')).toHaveAttribute('loading', 'lazy');
