@@ -1,0 +1,99 @@
+/** @vitest-environment jsdom */
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+const state = vi.hoisted(() => ({
+  handler: null as null | ((req: Request) => Promise<Response>),
+  row: {} as Record<string, unknown>,
+  upload: vi.fn(),
+  update: vi.fn(),
+  remove: vi.fn(),
+  deleted: vi.fn(),
+  fetch: vi.fn(),
+}));
+vi.mock('../../supabase/functions/_shared/supabase-client.ts', () => ({
+  getServiceClient: () => ({
+    from: () => ({
+      select: () => ({
+        eq: () => ({ maybeSingle: async () => ({ data: state.row, error: null }) }),
+      }),
+      update: (patch: unknown) => {
+        state.update(patch);
+        return { eq: async () => ({ error: null }) };
+      },
+      delete: () => ({ eq: state.remove }),
+    }),
+    storage: { from: () => ({ upload: state.upload }) },
+  }),
+  requireAdmin: async () => ({ userId: 'admin' }),
+  getCorsHeaders: () => ({}),
+  jsonResponse: (data: unknown, status = 200) => new Response(JSON.stringify(data), { status }),
+  errorResponse: (error: string, status = 400) =>
+    new Response(JSON.stringify({ error }), { status }),
+}));
+vi.mock('../../supabase/functions/_shared/public-image-r2.ts', () => ({
+  deleteR2Image: (...args: unknown[]) => state.deleted(...args),
+}));
+const source = 'https://img.queer.guide/cms-media-owner/abc.webp';
+const post = () =>
+  state.handler!(
+    new Request('https://example.test', {
+      method: 'POST',
+      body: JSON.stringify({ id: 'asset-1', access_level: 'internal' }),
+    }),
+  );
+beforeEach(async () => {
+  state.row = {
+    id: 'asset-1',
+    storage_bucket: 'r2',
+    storage_path: null,
+    source_url: source,
+    mime_type: 'image/webp',
+  };
+  state.upload.mockReset().mockResolvedValue({ error: null });
+  state.update.mockReset();
+  state.remove.mockReset().mockResolvedValue({ error: null });
+  state.deleted.mockReset().mockResolvedValue(undefined);
+  state.fetch.mockReset().mockResolvedValue(new Response(new Uint8Array(120)));
+  vi.stubGlobal('fetch', state.fetch);
+  vi.stubGlobal('Deno', {
+    serve: (handler: typeof state.handler) => {
+      state.handler = handler;
+    },
+  });
+  vi.resetModules();
+  const entrypoint = '../../supabase/functions/dam-relocate-asset/index.ts';
+  await import(entrypoint);
+});
+afterEach(() => vi.unstubAllGlobals());
+it('moves R2 bytes to private storage before updating access metadata', async () => {
+  expect((await post()).status).toBe(200);
+  expect(state.upload).toHaveBeenCalledWith('internal/asset-1-abc.webp', expect.any(ArrayBuffer), {
+    contentType: 'image/webp',
+    upsert: true,
+  });
+  expect(state.deleted).toHaveBeenCalledWith(source);
+  expect(state.deleted.mock.invocationCallOrder[0]).toBeLessThan(
+    state.update.mock.invocationCallOrder[0],
+  );
+  expect(state.update).toHaveBeenCalledWith({
+    access_level: 'internal',
+    storage_bucket: 'dam-private',
+    storage_path: 'internal/asset-1-abc.webp',
+    source_url: null,
+  });
+});
+it('keeps metadata public if public-byte removal fails', async () => {
+  state.deleted.mockRejectedValue(new Error('R2 unavailable'));
+  expect((await post()).status).toBe(500);
+  expect(state.update).not.toHaveBeenCalled();
+});
+it('keeps public bytes when private storage upload fails', async () => {
+  state.upload.mockResolvedValue({ error: { message: 'upload unavailable' } });
+  expect((await post()).status).toBe(500);
+  expect(state.deleted).not.toHaveBeenCalled();
+  expect(state.update).not.toHaveBeenCalled();
+});
+it('refuses non-CDN sources before fetching', async () => {
+  state.row.source_url = 'https://example.invalid/secret';
+  expect((await post()).status).toBe(400);
+  expect(state.fetch).not.toHaveBeenCalled();
+});
