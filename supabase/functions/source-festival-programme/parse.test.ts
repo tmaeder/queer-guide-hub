@@ -1,5 +1,5 @@
 import { assertEquals, assertThrows } from 'https://deno.land/std@0.224.0/assert/mod.ts'
-import { festivalUrl, programmeLinks, programmeEvents, programmeReject, programmeSourceId, evidenceDate, evidenceEvents, type FestivalScan } from './parse.ts'
+import { festivalUrl, programmeLinks, programmeEvents, programmeReject, programmeSourceId, evidenceDate, evidenceEvents, futureEdition, type FestivalScan } from './parse.ts'
 
 const scan: FestivalScan = {
   festival_id:'f',edition_id:'e',name:'Example Pride',edition_title:'Example Pride 2027',
@@ -70,4 +70,11 @@ Deno.test('German programme prose preserves literal local screening times',()=>{
 Deno.test('native programme identity survives a published time correction',()=>{
  const original={...programmeEvents(page([event]),scan.website).events[0],sourceKey:'official-occurrence-1'}
  assertEquals(programmeSourceId(original,scan),programmeSourceId({...original,start:'2027-01-17T19:00:00+11:00'},scan))
+})
+
+Deno.test('future official editions roll over without converting unrelated future films into festivals',()=>{
+ const announcement={...programmeEvents(page([event]),scan.website).events[0],title:'Example Pride 2028',start:'2028-01-17T18:00:00+11:00',end:'2028-01-20T22:00:00+11:00'}
+ assertEquals(futureEdition(announcement,scan,Date.parse('2027-01-01')),true)
+ assertEquals(futureEdition({...announcement,title:'Unrelated film'},scan,Date.parse('2027-01-01')),false)
+ assertEquals(futureEdition({...announcement,status:'https://schema.org/EventCancelled'},scan,Date.parse('2027-01-01')),false)
 })

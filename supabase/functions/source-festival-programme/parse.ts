@@ -142,3 +142,12 @@ export function evidenceEvents(value: unknown, text: string, url: string, timezo
       street: null, city: null, country: null, region: null, postal: null, lat: null, lng: null, online: false }]
   })
 }
+
+/** Only a named official structured festival announcement can open a new edition. */
+export function futureEdition(event: JsonLdEvent, scan: FestivalScan, now=Date.now()): boolean {
+  if(nameKey(event.title)!==nameKey(scan.name) && nameKey(event.title)!==nameKey(scan.edition_title))return false
+  const start=Date.parse(event.start),end=Date.parse(event.end??event.start)
+  if(start<=now || start<=Date.parse(scan.end_date) || end-start>62*86400000)return false
+  const reason=programmeReject(event,{...scan,name:'__unrelated__',edition_title:'__unrelated__',start_date:event.start,end_date:event.end??event.start})
+  return reason===null||reason==='umbrella_span'
+}
