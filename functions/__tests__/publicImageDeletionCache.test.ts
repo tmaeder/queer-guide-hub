@@ -11,7 +11,8 @@ beforeEach(() => {
       get: (key: string) =>
         ({
           IMAGE_CDN_ADMIN_SECRET: 'admin',
-          CLOUDFLARE_API_TOKEN: 'purge-token',
+          CLOUDFLARE_CACHE_PURGE_TOKEN: 'scoped-purge-token',
+          CLOUDFLARE_API_TOKEN: 'read-only-token',
           CLOUDFLARE_ZONE_ID: 'zone',
         })[key],
     },
@@ -34,6 +35,7 @@ it('purges original and thumbnail sources after deleting origin bytes', async ()
   expect(fetchMock.mock.calls[1][0]).toBe(
     'https://api.cloudflare.com/client/v4/zones/zone/purge_cache',
   );
+  expect(fetchMock.mock.calls[1][1].headers.Authorization).toBe('Bearer scoped-purge-token');
   expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({
     files: [
       url,

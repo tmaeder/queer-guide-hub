@@ -8,7 +8,7 @@ export async function deleteR2Image(url: string, aliases: string[] = []): Promis
     throw new Error('Invalid R2 image URL')
   }
   const secret = Deno.env.get('IMAGE_CDN_ADMIN_SECRET')
-  const token = Deno.env.get('CLOUDFLARE_API_TOKEN')
+  const token = Deno.env.get('CLOUDFLARE_CACHE_PURGE_TOKEN') || Deno.env.get('CLOUDFLARE_API_TOKEN')
   const zone = Deno.env.get('CLOUDFLARE_ZONE_ID')
   if (!secret || !token || !zone) throw new Error('R2 deletion and cache purge not configured')
   const result = await fetch(`${CDN}/upload${parsed.pathname}`, {
@@ -22,7 +22,7 @@ export async function deleteR2Image(url: string, aliases: string[] = []): Promis
 }
 
 export async function purgeR2ImageCache(files: string[]): Promise<void> {
-  const token = Deno.env.get('CLOUDFLARE_API_TOKEN')
+  const token = Deno.env.get('CLOUDFLARE_CACHE_PURGE_TOKEN') || Deno.env.get('CLOUDFLARE_API_TOKEN')
   const zone = Deno.env.get('CLOUDFLARE_ZONE_ID')
   if (!token || !zone) throw new Error('Cloudflare cache purge not configured')
   // Purging the source also invalidates every Cloudflare-resized variant.
