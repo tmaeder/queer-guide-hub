@@ -1,3 +1,4 @@
+import { EventsDirectoryNav } from '@/components/events/EventsDirectoryNav';
 import { HUB_META } from '@/lib/seoMeta';
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { dedupeCitiesByNormalized } from '@/utils/dateRange';
@@ -148,6 +149,9 @@ const Events = () => {
 
   return (
     <div className="min-h-screen">
+      <PageContainer flush className="pt-4 md:pt-8">
+        <EventsDirectoryNav active="events" />
+      </PageContainer>
       <PageContainer
         as="header"
         flush

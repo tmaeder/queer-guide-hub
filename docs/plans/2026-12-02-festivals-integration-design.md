@@ -19,3 +19,15 @@ Read/discovery surface within the existing visual system, implemented directly i
 
 Validation: targeted component/navigation tests, lint, typecheck, production build,
 desktop and mobile browser inspection, required CI, main deployment and live smoke checks.
+
+## Added programme scanning scope
+
+Requested during implementation: scan festival websites and list their programmes.
+Use a service-only worklist with leases, persisted crawl queues, bounded pages,
+same-host URL/DNS validation, and per-festival scan results. Read schema.org Events
+and ICS calendars first. For ordinary event pages, use existing budgeted model
+inference to select literal title/date evidence; parse the date independently and
+require human review. Never invent years, clocks, locations, or missing programmes.
+Existing event ingestion owns validation, deduplication, publishing and parent
+linking. The shared EventProgramme timetable lists published children on festival
+pages. Register scanner in admin automations and ingestion sources.

@@ -801,3 +801,7 @@ verify_jwt = false
 # Verified admins/internal callers or a short-lived hashed repair session.
 [functions.logo-review-ops]
 verify_jwt = false
+
+# Official programme discovery; internal-secret/service-role/admin authentication.
+[functions.source-festival-programme]
+verify_jwt = false
