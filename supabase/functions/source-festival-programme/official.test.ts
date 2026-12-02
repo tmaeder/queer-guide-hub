@@ -1,0 +1,30 @@
+import {assertEquals,assertThrows} from 'https://deno.land/std@0.224.0/assert/mod.ts'
+import {officialEvents,localDateTime} from './official.ts'
+import {programmeReject,programmeLinks,type FestivalScan} from './parse.ts'
+const scan={festival_id:'f',edition_id:'e',name:'Queer Festival',edition_title:'Festival 2026',website:'https://pridepictures.de',programme_url:null,start_date:'2026-10-17T00:00:00+02:00',end_date:'2026-10-25T00:00:00+02:00',timezone:'Europe/Berlin',city:'Karlsruhe',country:'DE',pending_urls:[],visited_urls:[],lease_token:'lease'} satisfies FestivalScan
+Deno.test('explicit local screening clocks preserve DST and reject nonexistent times',()=>{
+ assertEquals(localDateTime('2026-10-24','19:00','Europe/Berlin'),'2026-10-24T17:00:00.000Z')
+ assertEquals(localDateTime('2026-10-25','19:00','Europe/Berlin'),'2026-10-25T18:00:00.000Z')
+ assertThrows(()=>localDateTime('2026-03-29','02:30','Europe/Berlin'))
+})
+Deno.test('reads repeated screenings as distinct occurrences and keeps official venue',()=>{
+ const row=(epoch:number)=>`<div class="program-slot-row" data-datetime="${epoch}"><a href="/events/programm-2026/film"><h4 class="program-slot-title">Film</h4></a><div class="tag">18:00</div><div class="tag">Kinemathek</div></div>`
+ const found=officialEvents(row(1792342800)+row(1792429200),scan.website+'/programm',scan)
+ assertEquals(found.length,2);assertEquals(found[0].venueName,'Kinemathek')
+ assertEquals(found[0].title,'Film');assertEquals(found[0].start===found[1].start,false)
+ assertEquals(programmeReject({...found[0],start:'2025-10-18T18:00:00+02:00'},scan),'outside_edition')
+})
+Deno.test('PDF booklets are crawl targets; images and external arbitrary hosts remain excluded',()=>{
+ assertEquals(programmeLinks('<a href="/programme-2026.pdf">Booklet</a><a href="https://other.example/film">Film</a><a href="/film.png">Film</a>',scan.website,scan.website),[scan.website+'/programme-2026.pdf'])
+})
+Deno.test('publisher inline programme data is parsed without executing scripts',()=>{
+ const html='<script>globalThis.compromised = true; const items=[\n{day:"2026-11-18",time:"18:30",title:"Short films",venue:"stattkino",url:"/shorts",desc:"Six films"}\n];</script>'
+ const found=officialEvents(html,'https://pinkpanorama.ch/festivalprogramm/',scan)
+ assertEquals(found.length,1);assertEquals(found[0].start,'2026-11-18T17:30:00.000Z')
+ assertEquals((globalThis as unknown as Record<string,unknown>).compromised,undefined)
+})
+Deno.test('last-day evening and official pre-events are allowed without treating stale years as current',()=>{
+ const event={title:'Closing film',start:'2026-10-25T21:00:00+01:00',end:null,description:null,url:scan.website+'/events/closing',image:null,venueName:null,street:null,city:null,country:null,region:null,postal:null,lat:null,lng:null,online:false}
+ assertEquals(programmeReject(event,scan),null)
+ assertEquals(programmeReject({...event,start:'2025-10-25T21:00:00+01:00'},scan),'outside_edition')
+})
