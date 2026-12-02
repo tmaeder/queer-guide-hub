@@ -90,3 +90,8 @@ Deno.test('published listing pagination precedes film details and faceted filter
  const html='<a href="/film/one">Film</a><a href="/programme?day=Friday">Programme</a><a href="/programme?416aca02_page=2">2</a><a href="/programme.pdf">Programme booklet</a>'
  assertEquals(programmeLinks(html,scan.website,scan.website),[scan.website+'/programme?416aca02_page=2',scan.website+'/programme.pdf',scan.website+'/film/one',scan.website+'/programme?day=Friday'])
 })
+
+Deno.test('pre-event date allowance does not turn a whole-festival umbrella into a screening',()=>{
+ const umbrella={...programmeEvents(page([event]),scan.website).events[0],title:'Festival week celebrations',start:scan.start_date,end:scan.end_date}
+ assertEquals(programmeReject(umbrella,scan),'umbrella_span')
+})
