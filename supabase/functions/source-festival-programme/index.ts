@@ -77,8 +77,8 @@ async function scanFestival(db: ReturnType<typeof getServiceClient>, scan: Festi
       const official = officialEvents(page.body, page.url, scan)
       addEvents([...parsed.events, ...official], 'structured')
       const links = root===scan.website ? programmeLinks(page.body, page.url, scan.website) : []
-      // Crawl detail pages before faceted category pages; both remain bounded.
-      for (const link of links.sort((a, b) => Number(a.includes('?')) - Number(b.includes('?')))) {
+      // Complete listing pagination before detail pages and faceted filters.
+      for (const link of links) {
         if (!visited.has(link) && !queue.includes(link) && queue.length < MAX_QUEUE) queue.push(link)
       }
       if (!parsed.events.length && !official.length && !/\.ics$/i.test(new URL(page.url).pathname) && Date.now() < deadline - 20000) {

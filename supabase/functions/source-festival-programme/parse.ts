@@ -57,7 +57,8 @@ export function programmeLinks(html: string, pageUrl: string, root: string): str
     try {
       const url = festivalUrl(new URL(decodeEntities(m[1]), pageUrl).href, root)
       if (!PROGRAMME.test(`${url.pathname} ${label}`) || EXCLUDE.test(url.href)) continue
-      links.push({ url: url.href, score: /program|schedule|timetable|\.ics/i.test(`${url.pathname} ${label}`) ? 0 : 1 })
+      const pagination=[...url.searchParams].some(([key,value])=>/(?:^|_)page$|^paged$/.test(key)&&/^\d+$/.test(value)&&Number(value)>1)||/\/page\/\d+/.test(url.pathname)
+      links.push({ url: url.href, score: pagination ? -1 : url.search ? 2 : /program|schedule|timetable|\.ics/i.test(`${url.pathname} ${label}`) ? 0 : 1 })
     } catch { /* External, private or non-HTTP links are not crawl targets. */ }
   }
   return [...new Set(links.sort((a, b) => a.score - b.score).map((l) => l.url))]

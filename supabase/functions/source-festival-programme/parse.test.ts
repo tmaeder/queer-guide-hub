@@ -85,3 +85,8 @@ Deno.test('only explicitly enrolled cross-site organiser pages expand crawl scop
  assertThrows(()=>programmeRoot('https://venue.example/event?id=124',enrolled))
  assertThrows(()=>programmeRoot('http://127.0.0.1/event',enrolled))
 })
+
+Deno.test('published listing pagination precedes film details and faceted filters',()=>{
+ const html='<a href="/film/one">Film</a><a href="/programme?day=Friday">Programme</a><a href="/programme?416aca02_page=2">2</a><a href="/programme.pdf">Programme booklet</a>'
+ assertEquals(programmeLinks(html,scan.website,scan.website),[scan.website+'/programme?416aca02_page=2',scan.website+'/programme.pdf',scan.website+'/film/one',scan.website+'/programme?day=Friday'])
+})
