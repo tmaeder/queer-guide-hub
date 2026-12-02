@@ -179,7 +179,7 @@
       "category": "Grupo de temas",
       "all": "Todos los grupos",
       "adult": "Tengo 18 años o más. mostrar temas para adultos",
-      "count": "{{count}} temas",
+      "count": "Temas: {{count}}",
       "noMatches": "No hay temas coincidentes. Prueba otra búsqueda o grupo.",
       "empty": "Todavía no hay temas publicados disponibles aquí. Consulta las guías y enlaces de apoyo de arriba."
     },

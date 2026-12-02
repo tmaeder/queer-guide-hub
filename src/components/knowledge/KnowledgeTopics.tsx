@@ -33,10 +33,17 @@ export function KnowledgeTopics({
   const query = params.get(queryParam) ?? '';
   const category = params.get(groupParam) ?? '';
   const definition = KNOWLEDGE_SECTIONS.find((item) => item.id === section)!;
-  const allCategories = categoriesTree.flatMap((parent) => [parent, ...parent.children]);
-  const sectionCategories = allCategories.filter((item) =>
-    definition.categories.includes(item.slug),
-  );
+  // Article assignments retain names and slugs even when the aggregate tree is unavailable.
+  const categoryMap = new Map<string, { id: string; name: string; slug: string }>();
+  for (const item of [
+    ...categoriesTree.flatMap((parent) => [parent, ...parent.children]),
+    ...allTags.flatMap((tag) => tag.categories ?? []),
+  ]) {
+    if (item.slug) categoryMap.set(item.slug, { id: item.id, name: item.name, slug: item.slug });
+  }
+  const sectionCategories = [...categoryMap.values()]
+    .filter((item) => definition.categories.includes(item.slug))
+    .sort((a, b) => definition.categories.indexOf(a.slug) - definition.categories.indexOf(b.slug));
   const hideAdult = !affirmed;
   const articles = useMemo(
     () =>
@@ -136,7 +143,7 @@ export function KnowledgeTopics({
           </Button>
         )}
       <p role="status" className="text-13 text-muted-foreground">
-        {t('knowledge.topics.count', '{{count}} topics', { count: results.length })}
+        {t('knowledge.topics.count', 'Topics: {{count}}', { count: results.length })}
       </p>
       {groups.length === 0 && (
         <p className="max-w-reading text-body text-muted-foreground">

@@ -179,7 +179,7 @@
       "category": "Groupe de sujets",
       "all": "Tous les groupes",
       "adult": "J’ai 18 ans ou plus. afficher les sujets adultes",
-      "count": "{{count}} sujets",
+      "count": "Sujets : {{count}}",
       "noMatches": "Aucun sujet correspondant. Essayez une autre recherche ou un autre groupe.",
       "empty": "Aucun sujet publié disponible ici pour le moment. Consultez les guides et les liens d’aide ci-dessus."
     },

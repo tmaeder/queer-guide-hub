@@ -6,6 +6,7 @@ import type { CentralizedTag } from '@/hooks/useCentralizedTags';
 
 const state = vi.hoisted(() => ({
   tags: [] as CentralizedTag[],
+  treeUnavailable: false,
   loading: false,
   error: null as string | null,
   affirmed: false,
@@ -19,18 +20,20 @@ vi.mock('@/hooks/useCentralizedTags', () => ({
     loading: state.loading,
     error: state.error,
     refreshTags: state.refreshTags,
-    categoriesTree: [
-      {
-        id: 'identity',
-        slug: 'identity',
-        name: 'Identity',
-        children: [
-          { id: 'gender', slug: 'gender-identity', name: 'Gender' },
-          { id: 'orientation', slug: 'sexual-orientation', name: 'Orientation' },
+    categoriesTree: state.treeUnavailable
+      ? []
+      : [
+          {
+            id: 'identity',
+            slug: 'identity',
+            name: 'Identity',
+            children: [
+              { id: 'gender', slug: 'gender-identity', name: 'Gender' },
+              { id: 'orientation', slug: 'sexual-orientation', name: 'Orientation' },
+            ],
+          },
+          { id: 'sex', slug: 'sex-kink', name: 'Sex & Kink', children: [] },
         ],
-      },
-      { id: 'sex', slug: 'sex-kink', name: 'Sex & Kink', children: [] },
-    ],
   }),
 }));
 vi.mock('@/hooks/useAgeAffirmation', () => ({
@@ -77,6 +80,7 @@ function show(path = '/de/knowledge/identity') {
 
 beforeEach(() => {
   state.tags = [tag('Nonbinary'), tag('Bisexual', 'sexual-orientation')];
+  state.treeUnavailable = false;
   state.loading = false;
   state.error = null;
   state.affirmed = false;
@@ -85,6 +89,14 @@ beforeEach(() => {
 });
 
 describe('Knowledge article browsing', () => {
+  it('keeps matching articles readable when the aggregate category tree is unavailable', () => {
+    state.treeUnavailable = true;
+    show('/knowledge/identity?q=Nonbinary&topic=gender-identity');
+    expect(screen.getByRole('link', { name: 'Nonbinary' })).toBeInTheDocument();
+    expect(screen.getByRole('combobox')).toHaveValue('gender-identity');
+    expect(screen.queryByText(/No matching topics/)).not.toBeInTheDocument();
+  });
+
   it('keeps an embedded topic search independent from the personality directory query', () => {
     render(
       <MemoryRouter initialEntries={['/personalities?q=Alan&topic_q=Nonbinary']}>

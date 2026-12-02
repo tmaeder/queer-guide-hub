@@ -217,7 +217,9 @@ async function fetchAllTagsWithCategories(): Promise<CentralizedTagsData> {
   const [data, catAssignments, allCatsResult, treeResult] = await Promise.all([
     fetchAllActiveTags(),
     fetchAllAssignments(),
-    supabase.from('tag_categories').select('id, name, slug, level, parent_id'),
+    supabase
+      .from('tag_categories')
+      .select('id, name, slug, level, parent_id, sort_order, description, color'),
     supabase.rpc('get_category_tree'),
   ]);
   // Every tag's category name, slug and parent now come from THIS result — the
@@ -292,7 +294,49 @@ async function fetchAllTagsWithCategories(): Promise<CentralizedTagsData> {
     }))
     .sort((a, b) => b.count - a.count);
 
-  const categoriesTree = (treeData as unknown as CategoryTreeNode[]) || [];
+  let categoriesTree = (treeData as unknown as CategoryTreeNode[]) || [];
+  if (!categoriesTree.length) {
+    // The aggregate RPC can fail while the category/assignment reads succeed.
+    // Keep category URLs scoped using that already-fetched source of truth.
+    const activeIds = new Set(enrichedTags.map((tag) => tag.id));
+    const assignedIds = new Map<string, Set<string>>();
+    for (const assignment of catAssignments) {
+      if (!activeIds.has(assignment.tag_id)) continue;
+      if (!assignedIds.has(assignment.category_id))
+        assignedIds.set(assignment.category_id, new Set());
+      assignedIds.get(assignment.category_id)!.add(assignment.tag_id);
+    }
+    const orderedCategories = [...(allCats ?? [])].sort(
+      (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0),
+    );
+    categoriesTree = orderedCategories
+      .filter((parent) => !parent.parent_id)
+      .map((parent) => {
+        const children = orderedCategories
+          .filter((child) => child.parent_id === parent.id)
+          .map((child) => ({
+            ...child,
+            parent_id: parent.id,
+            level: child.level ?? 1,
+            color: child.color ?? undefined,
+            sort_order: child.sort_order ?? 0,
+            tag_count: assignedIds.get(child.id)?.size ?? 0,
+          }));
+        const totalIds = new Set([
+          ...(assignedIds.get(parent.id) ?? []),
+          ...children.flatMap((child) => [...(assignedIds.get(child.id) ?? [])]),
+        ]);
+        return {
+          ...parent,
+          level: parent.level ?? 0,
+          color: parent.color ?? undefined,
+          sort_order: parent.sort_order ?? 0,
+          tag_count: assignedIds.get(parent.id)?.size ?? 0,
+          total_tag_count: totalIds.size,
+          children,
+        };
+      });
+  }
 
   return { allTags: enrichedTags, tagsByCategory, categoriesTree };
 }

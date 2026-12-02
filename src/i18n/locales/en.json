@@ -179,7 +179,7 @@
       "category": "Topic group",
       "all": "All topic groups",
       "adult": "I am 18 or older. show adult topics",
-      "count": "{{count}} topics",
+      "count": "Topics: {{count}}",
       "noMatches": "No matching topics. Try another search or topic group.",
       "empty": "No published topics available here yet. Use the guides and support links above."
     },

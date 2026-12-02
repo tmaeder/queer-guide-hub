@@ -179,7 +179,7 @@
       "category": "Themengruppe",
       "all": "Alle Themengruppen",
       "adult": "Ich bin mindestens 18. Erwachsenenthemen anzeigen",
-      "count": "{{count}} Themen",
+      "count": "Themen: {{count}}",
       "noMatches": "Keine passenden Themen. Andere Suche oder Themengruppe versuchen.",
       "empty": "Noch keine veröffentlichten Themen verfügbar. Nutze die Leitfäden und Hilfsangebote oben."
     },
