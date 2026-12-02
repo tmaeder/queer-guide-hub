@@ -7553,6 +7553,11 @@
       "consent": "Consent",
       "negotiation": "Negotiation",
       "sti-guide": "STI guide"
+    },
+    "photos": {
+      "hands": "Two people resting their hands together.",
+      "linen": "Soft folds of white linen in natural light.",
+      "rope": "Natural-fiber rope curved across a white background."
     }
   }
 }

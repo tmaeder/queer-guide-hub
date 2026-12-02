@@ -13,10 +13,19 @@ interface KnowledgeHeaderProps {
   children?: ReactNode;
   title?: string;
   lede?: string;
+  compact?: boolean;
+  intro?: ReactNode;
 }
 
 /** The glossary, people directory, history timeline and rights index share one URL-backed workspace. */
-export function KnowledgeHeader({ section, children, title, lede }: KnowledgeHeaderProps) {
+export function KnowledgeHeader({
+  section,
+  children,
+  title,
+  lede,
+  compact = false,
+  intro,
+}: KnowledgeHeaderProps) {
   const { t } = useTranslation();
   const sections: readonly {
     id: KnowledgeHeaderProps['section'];
@@ -78,43 +87,41 @@ export function KnowledgeHeader({ section, children, title, lede }: KnowledgeHea
     },
   ];
 
-  return (
-    <PageContainer as="header" className="pb-0 md:pb-0">
-      <PageIntro
-        title={title ?? t('knowledge.title', 'Knowledge')}
-        lede={
-          lede ??
-          t(
-            'knowledge.lede',
-            'The words we use, the people who shaped queer life, and the history behind both.',
-          )
-        }
-      />
-      {/* Section tiles, not four bare tabs. The hint is wired with
-          aria-describedby rather than folded into the link text, so each tab's
-          accessible name stays exactly its label ("Terms") and speech users can
-          say what they see. */}
-      <nav
-        aria-label={t('knowledge.navigation', 'Knowledge sections')}
-        className="mt-6 border-b border-border-hairline pb-6"
+  const navigation = (
+    <nav
+      aria-label={t('knowledge.navigation', 'Knowledge sections')}
+      className={cn('border-b border-border-hairline', compact ? 'mb-8 pb-2' : 'mt-6 pb-6')}
+    >
+      <ul
+        className={cn(
+          'm-0 list-none gap-2 p-0',
+          compact ? 'flex overflow-x-auto' : 'grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-7',
+        )}
       >
-        <ul className="m-0 grid list-none grid-cols-2 gap-2 p-0 lg:grid-cols-4 xl:grid-cols-7">
-          {sections.map((item) => {
-            const active = section === item.id;
-            const hintId = `knowledge-tab-hint-${item.id}`;
-            return (
-              <li key={item.id} className="min-w-0">
-                <LocalizedLink
-                  to={item.to}
-                  aria-current={active ? 'page' : undefined}
-                  aria-describedby={hintId}
-                  className={cn(
-                    'group flex h-full min-h-11 items-center gap-2 rounded-container px-2 py-2 no-underline sm:gap-4 sm:px-4 sm:py-4 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground',
-                    active
-                      ? 'bg-foreground text-background'
+        {sections.map((item) => {
+          const active = section === item.id;
+          const hintId = `knowledge-tab-hint-${item.id}`;
+          return (
+            <li key={item.id} className={compact ? 'shrink-0' : 'min-w-0'}>
+              <LocalizedLink
+                to={item.to}
+                aria-current={active ? 'page' : undefined}
+                aria-describedby={hintId}
+                className={cn(
+                  'group flex h-full min-h-11 items-center gap-2 py-2 no-underline transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground',
+                  compact
+                    ? 'whitespace-nowrap rounded-element px-4'
+                    : 'rounded-container px-2 sm:gap-4 sm:px-4 sm:py-4',
+                  active
+                    ? 'bg-foreground text-background'
+                    : compact
+                      ? 'text-muted-foreground hover:bg-muted hover:text-foreground'
                       : 'bg-card text-foreground shadow-soft hover:bg-surface-container',
-                  )}
-                >
+                )}
+              >
+                {compact ? (
+                  <TransitIcon name={item.icon} size={16} />
+                ) : (
                   <span
                     aria-hidden
                     className={cn(
@@ -124,27 +131,46 @@ export function KnowledgeHeader({ section, children, title, lede }: KnowledgeHea
                   >
                     <TransitIcon name={item.icon} size={20} />
                   </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-13 font-bold leading-tight sm:text-15">
-                      {item.label}
-                    </span>
-                    <span
-                      id={hintId}
-                      aria-hidden="true"
-                      className={cn(
-                        'mt-0.5 hidden text-13 leading-snug sm:line-clamp-1',
-                        active ? 'text-background/75' : 'text-muted-foreground',
-                      )}
-                    >
-                      {item.hint}
-                    </span>
+                )}
+                <span className="min-w-0 flex-1">
+                  <span className="block text-13 font-bold leading-tight sm:text-15">
+                    {item.label}
                   </span>
-                </LocalizedLink>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
+                  <span
+                    id={hintId}
+                    aria-hidden="true"
+                    className={cn(
+                      compact ? 'sr-only' : 'mt-0.5 hidden text-13 leading-snug sm:line-clamp-1',
+                      active ? 'text-background/75' : 'text-muted-foreground',
+                    )}
+                  >
+                    {item.hint}
+                  </span>
+                </span>
+              </LocalizedLink>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+
+  return (
+    <PageContainer as="header" className={cn('pb-0 md:pb-0', compact && 'pt-4 md:pt-6')}>
+      {compact && navigation}
+      {intro ?? (
+        <PageIntro
+          title={title ?? t('knowledge.title', 'Knowledge')}
+          lede={
+            lede ??
+            t(
+              'knowledge.lede',
+              'The words we use, the people who shaped queer life, and the history behind both.',
+            )
+          }
+        />
+      )}
+      {!compact && navigation}
       {children && <div className="mt-6">{children}</div>}
     </PageContainer>
   );

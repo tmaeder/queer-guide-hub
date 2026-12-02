@@ -7591,6 +7591,11 @@
       "consent": "Consentement",
       "negotiation": "Négociation",
       "sti-guide": "Guide des IST"
+    },
+    "photos": {
+      "hands": "Deux personnes posent leurs mains l’une sur l’autre.",
+      "linen": "Plis doux de lin blanc à la lumière naturelle.",
+      "rope": "Une corde en fibres naturelles forme des courbes sur fond blanc."
     }
   }
 }

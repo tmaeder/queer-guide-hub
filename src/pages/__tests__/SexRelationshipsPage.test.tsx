@@ -49,15 +49,14 @@ describe('Sex & relationships knowledge section', () => {
       const region = screen.getByRole('region', { name: title });
       const anchor = within(topics).getByRole('link', { name: title });
       expect(anchor).toHaveAttribute('href', `#${region.id}`);
-      const links = within(region).getAllByRole('link');
+      const links = within(region)
+        .getAllByRole('link')
+        .filter((link) => link.getAttribute('href')?.startsWith('/tags'));
       expect(links[0]).toHaveAttribute('href', `/tags/c/${slug}`);
       expect(links.length).toBeGreaterThanOrEqual(4);
       expect(region).toHaveTextContent(/\S{4}/);
     }
-    expect(screen.getByRole('link', { name: 'Consent' })).toHaveAttribute(
-      'href',
-      '/tags/consent',
-    );
+    expect(screen.getByRole('link', { name: 'Consent' })).toHaveAttribute('href', '/tags/consent');
     expect(screen.getByRole('link', { name: 'Browse Health' })).toHaveAttribute(
       'href',
       '/tags/health',
@@ -68,7 +67,11 @@ describe('Sex & relationships knowledge section', () => {
     renderPage('/de/tags/sex-relationships');
     for (const link of screen.getAllByRole('link')) {
       const href = link.getAttribute('href')!;
-      expect(href.startsWith('#') || href.startsWith('/de/')).toBe(true);
+      expect(
+        href.startsWith('#') ||
+          href.startsWith('/de/') ||
+          href.startsWith('https://www.pexels.com/photo/'),
+      ).toBe(true);
     }
     const navigation = screen.getByRole('navigation', { name: 'Knowledge sections' });
     expect(within(navigation).getByRole('link', { name: 'Sex & relationships' })).toHaveAttribute(
@@ -102,8 +105,31 @@ describe('Sex & relationships knowledge section', () => {
     );
     for (const region of screen.getAllByRole('region')) {
       for (const link of within(region).getAllByRole('link')) {
-        expect(crawlerLinks).toContain(link.getAttribute('href'));
+        if (link.getAttribute('href')?.startsWith('/tags')) {
+          expect(crawlerLinks).toContain(link.getAttribute('href'));
+        }
       }
+    }
+  });
+
+  it('provides accessible local photography with visible source credits', () => {
+    renderPage();
+    const images = screen.getAllByRole('img');
+    expect(images).toHaveLength(3);
+    for (const image of images) {
+      expect(image).toHaveAttribute('alt');
+      expect(image.getAttribute('alt')?.length).toBeGreaterThan(15);
+      expect(image.getAttribute('src')).toMatch(
+        /^\/images\/knowledge\/sex-relationships\/.+\.webp$/,
+      );
+      expect(image).toHaveAttribute('width', '1120');
+      expect(image).toHaveAttribute('height');
+    }
+    for (const photographer of ['Kampus Production', 'Diana', 'Engin Akyurt']) {
+      expect(screen.getByRole('link', { name: new RegExp(photographer) })).toHaveAttribute(
+        'href',
+        expect.stringContaining('https://www.pexels.com/photo/'),
+      );
     }
   });
 });
