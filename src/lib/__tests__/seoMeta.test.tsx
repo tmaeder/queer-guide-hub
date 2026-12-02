@@ -1,7 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import { renderHook } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { HUB_META, marketplaceBrandDescription } from '../seoMeta';
+import {
+  HUB_META,
+  marketplaceBrandDescription,
+  marketplaceDepartmentLink,
+  MARKETPLACE_DEPARTMENT_META,
+} from '../seoMeta';
 import { STATIC_ROUTE_META } from '../../../functions/_lib/routeMeta';
 import { useMeta } from '@/hooks/useMeta';
 
@@ -41,5 +46,27 @@ describe('shared search metadata', () => {
     expect(description.length).toBeLessThanOrEqual(155);
     expect(description.endsWith('…')).toBe(true);
     expect(story.startsWith(description.slice(0, -1) + ' ')).toBe(true);
+  });
+});
+
+describe('public marketplace department destinations', () => {
+  it.each(Object.keys(MARKETPLACE_DEPARTMENT_META))('maps classified department to %s', (href) => {
+    const department = href.split('/').at(-1)!;
+    const link = marketplaceDepartmentLink(department);
+    expect(link?.href).toBe(href);
+    expect(link?.label).toBeTruthy();
+  });
+
+  it.each([
+    null,
+    undefined,
+    '',
+    'other',
+    'products',
+    'intimacy',
+    'bdsm_fetish',
+    'not-a-department',
+  ])('omits unsupported public parent %s', (department) => {
+    expect(marketplaceDepartmentLink(department)).toBeNull();
   });
 });

@@ -3,7 +3,7 @@ import { resolveDetailRoute } from './detail';
 import { buildHubLinksHtml } from './hubLinks';
 import { isIndexable, resolveMeta } from './routeMeta';
 import { buildBodyHtml } from './routeBody';
-import { MARKETPLACE_DEPARTMENT_META } from '../../src/lib/seoMeta';
+import { MARKETPLACE_DEPARTMENT_META, PUBLIC_CONTENT_LINKS } from '../../src/lib/seoMeta';
 import { boundArticleBody, cleanContent } from '../../src/utils/htmlDecode';
 
 const { fetchRows, getGlossaryVocabulary } = vi.hoisted(() => ({
@@ -116,5 +116,32 @@ describe('next SEO discovery release', () => {
     expect(result!.body!.match(/href="\/tags\/music"/g)).toHaveLength(1);
     expect(result!.body).not.toContain('/tags/unapproved');
     expect(result!.body).not.toContain('/tags/other');
+  });
+});
+
+describe('section and product parent discovery', () => {
+  it('links every public content section from homepage HTML', () => {
+    const html = buildBodyHtml('/', resolveMeta('/'));
+    for (const { href } of PUBLIC_CONTENT_LINKS) expect(html).toContain(`href="${href}"`);
+  });
+
+  it('links classified product department even when merchant category is generic', async () => {
+    fetchRows.mockResolvedValue([
+      {
+        id: 'p1',
+        slug: 'example',
+        title: 'Example product',
+        category: 'products',
+        department: 'underwear',
+        price: 20,
+        currency: 'USD',
+        content_rating: 'sfw',
+        images: ['https://example.org/product.jpg'],
+      },
+    ]);
+    const result = await resolveDetailRoute(env, '/marketplace/example');
+    expect(result?.body).toContain('href="/marketplace/category/underwear"');
+    expect(result?.body).not.toContain('/marketplace/category/products');
+    expect(fetchRows.mock.calls[0][2].split(',')).toContain('department');
   });
 });
