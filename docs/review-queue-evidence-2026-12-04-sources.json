@@ -1,0 +1,330 @@
+{
+  "actor": "user-requested:review-queue-2026-12-04",
+  "scope": "AI-assisted verification of existing scoped source references. No human review or independent specialist attestation.",
+  "sources": [
+    {
+      "url": "https://www.paho.org/en/topics/violence-prevention",
+      "type": "editorial:knowledge-rights-reader-gaps8-20261203",
+      "claim": "English guide paragraph reference. Paragraph 3: PAHO describes a process of defining the problem, identifying causes and risk factors, developing and testing interventions, and expanding effective approaches with continuing monitoring. Ask who the programme reaches, what outcomes are measured and how findings shape its next steps. Evidence about one intervention or population should not be treated as proof that every similar programme will work. Evidence scope: Directopen unavailable; actual indexed fulloriginal overview read incl exactfour-stepframeworkparagraph. Use onlyproblem/risk/intervention/testing/scaling/monitoringevaluation; excludeoldregionalstatistics, prevalenceandcausalityclaims. No whole-entry clinical or legal clearance.",
+      "verified": null,
+      "name": "Violence Prevention",
+      "verification_method": "Firecrawl original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "url": "https://www.cambridge.org/core/journals/hypatia/article/injustice-of-bathroom-bills/1C7B1713E442C103D162DA264C71A2D8",
+      "type": "editorial:knowledge-rights-participation8-20261203",
+      "claim": "English guide paragraph reference. Paragraph 1: Bathroom bills is an informal label used for proposals, laws or policies restricting transgender people’s use of toilets corresponding to their gender identity. A 2026 philosophical analysis uses the term for measures requiring people to use facilities associated with their sex assigned at birth. The label does not name one worldwide law or a uniform set of requirements. Evidence scope: Full original philosophical article rendered/read, published16April2026. Abstract/introduction definition only. Not a legal survey; excludes all state/UK-law predictions or current national rules and does not present philosophical argument as a binding entitlement. No whole-entry clinical or legal clearance.",
+      "verified": null,
+      "name": "Bathroom Bills",
+      "verification_method": "Firecrawl original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "url": "https://www.nichd.nih.gov/health/topics/pelvicfloor/conditioninfo",
+      "type": "editorial:knowledge-health-body-awareness8-2026-12-03",
+      "claim": "Paragraph 1: The pelvic floor is a group of muscles and supporting tissues across the base of the pelvis. It helps hold organs such as the bladder and bowel in place. Pelvic-floor health involves how these structures function, rather than simply how strongly someone can squeeze the muscles.; Paragraph 2: Problems can involve weakness or injury, but muscles may also become tight or spasm. Possible concerns include urinary or bowel leakage, difficulty with bladder control and pelvic pain. The same exercise plan will not suit every problem: strengthening alone does not address every cause of symptoms.; description: The function of the muscles and tissues supporting pelvic organs, including their ability to coordinate, contract and relax.; short_description: Pelvic support, symptoms and individual care Evidence scope: Supporting muscles/tissue, pelvic organs and weakness/injury with urinary/bowel symptoms; no regimen or binary assumption applied to every reader.",
+      "verified": null,
+      "name": "Pelvic Floor Health",
+      "verification_method": "Firecrawl original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "url": "https://www.nhs.uk/conditions/balanitis/",
+      "type": "editorial:knowledge-health-body-awareness8-2026-12-03",
+      "claim": "Paragraph 2: Regular gentle washing and drying can help prevent a build-up. Avoid irritating products. If a foreskin moves comfortably, clean beneath it gently; never force back a foreskin that is fixed or painful. Soreness or swelling is a reason to seek advice rather than scrub the area harder. Evidence scope: Gentle external/foreskin care and symptomatic irritation assessment; fixed foreskin not forcibly retracted. No treatment regimen, child-retraction schedule or guarantee of clinic access.",
+      "verified": null,
+      "name": "Smegma",
+      "verification_method": "Web original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "url": "https://www.amnesty.org/en/what-we-do/enforced-disappearances/",
+      "type": "editorial:knowledge-rights-next-topics6-20261203",
+      "claim": "English guide paragraph reference. Paragraph 2: Amnesty International describes how uncertainty about whether someone is alive, where they are held or how they are treated can leave relatives in prolonged anguish. Searching for answers can itself expose families to intimidation or danger. Those harms should not be minimized because a detention has not been officially acknowledged. Evidence scope: Full original overview read; ONLY family uncertainty/anguish and danger in searching used. Explicitly exclude obsolete country counts and oversimplified no-warrant/arbitrary equivalence, demographic generalizations and non-State legal classification. No whole-entry clinical or legal clearance.",
+      "verified": null,
+      "name": "Disappearance",
+      "verification_method": "Firecrawl original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "url": "https://www.unhcr.org/us/sites/en-us/files/legacy-pdf/505b10ee9.pdf",
+      "type": "editorial:knowledge-rights-next-topics6-20261203",
+      "claim": "English guide paragraph reference. Paragraph 3: UNHCR’s detention guidelines call for an individual assessment of whether detention is necessary, reasonable and proportionate to a legitimate purpose, including consideration of less restrictive alternatives. These are international protection standards, not a statement that every country provides identical procedures or that every detained person will qualify for release. The justification must remain valid as detention continues. Evidence scope: Direct HTTP403; NOT full PDF access. Actually read official indexed Guideline4.2 p21 paragraph34: individualized necessity/reasonableness/proportionality and alternatives, initially and over time. Enduring international guidance, not 2026 national-law verification. No whole-entry clinical or legal clearance.",
+      "verified": null,
+      "name": "Detention",
+      "verification_method": "Firecrawl original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "url": "https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/breathing-exercises-for-stress/",
+      "type": "editorial:knowledge-health-reader-gaps5-2026-12-03",
+      "claim": "Paragraph 2: For a breathing exercise, choose a comfortable position and let breathing stay gentle rather than forcing a very deep breath. The NHS presents this as a practical option for stress, anxiety and panic. It can be something to try, rather than another task you must perform perfectly. Evidence scope: Comfortable position and gentle comfortable breathing without forcing; presented for stress/anxiety/panic. No timed/counting regimen reproduced.",
+      "verified": null,
+      "name": "Relaxation",
+      "verification_method": "Web original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "url": "https://my.clevelandclinic.org/health/body/22353-estrogen",
+      "type": "editorial:knowledge-health-reader-gaps8-2026-12-03",
+      "claim": "Paragraph 1: Estrogens, also spelled oestrogens, are a group of hormones that includes estradiol, estrone and estriol. They occur in people of different sexes and contribute to sexual and reproductive development as well as functions such as bone health. Their presence is not limited to one gender.; Paragraph 2: The relative amounts of different oestrogens change with life stage. Estradiol is prominent during reproductive years, estrone becomes the main form after menopause, and estriol is prominent during pregnancy. Oestrogen can come from ovaries, the placenta, adrenal glands and body fat, with sources and amounts depending on the individual.; Paragraph 3: Oestrogen levels vary for several reasons, so an isolated result needs interpretation in context. A clinician can explain which hormone was measured and how symptoms, life stage and medical history affect its meaning. Laboratory reference ranges can differ. Oestrogens are also used in medicines, but a natural hormone’s functions do not establish that a particular preparation suits everyone.; description: A group of hormones, including estradiol, estrone and estriol, with roles in reproductive and wider body health.; short_description: Oestrogen types, roles and individual variation Evidence scope: Group/types, functions, sources/life-stage variation, contextual test interpretation and laboratory-range differences, medicines have distinct purposes. No dosage, isomer substitution or rigid binary care assumptions.",
+      "verified": null,
+      "name": "Estrogens",
+      "verification_method": "Web original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "url": "https://www.nhs.uk/tests-and-treatments/how-to-check-your-breasts-or-chest/",
+      "type": "editorial:knowledge-health-body-awareness8-2026-12-03",
+      "claim": "Paragraph 1: Breast self-examination usually means a deliberate check of breast tissue by looking and feeling. Breast awareness is broader: knowing what is usual for your own breasts or chest and noticing changes. It does not require treating every difference between the two sides as a disease.; Paragraph 3: Seek advice about a new lump, swelling, persistent pain, skin dimpling or an unusual nipple change or discharge. These changes can have causes other than cancer, but appearance or touch alone cannot settle the cause. Report a concerning change even after a recent normal mammogram rather than waiting for the next screening appointment.; description: A self-check of breast or chest tissue, distinguished from body awareness and formal cancer screening.; short_description: Breast awareness and the limits of self-checks Evidence scope: Familiarity, changes in breasts/chest and symptom assessment. No universal monthly screening rule or cancer-prevention guarantee.",
+      "verified": null,
+      "name": "Breast Self-Examination",
+      "verification_method": "Web original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "url": "https://dancesafe.org/introduction-to-navigating-power-dynamics/",
+      "type": "editorial:knowledge-rights-reader-gaps8-20261203",
+      "claim": "English guide paragraph reference. Paragraph 2: A person may fear consequences without receiving an explicit threat. DanceSafe’s consent education describes how status in a social or nightlife setting can create pressure, including when someone controls access to a venue or holds influence that others value. A relationship or community role does not establish that sexual agreement is freely given. Evidence scope: Full original rendered article read; scoped only implicitpressure/socialstatus/venuecontrol, choice/coercion. Exclude granduniversalhierarchy/riskrankings or unverifiedsexualassaultcausality/stats. No technique or guaranteeconsent. No whole-entry clinical or legal clearance.",
+      "verified": null,
+      "name": "Power Dynamics",
+      "verification_method": "Web original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "url": "https://hivinfo.nih.gov/understanding-hiv/fact-sheets/hiv-testing",
+      "type": "editorial:knowledge-health-reader-gaps5-2026-12-03",
+      "claim": "Paragraph 1: Anonymous testing means taking a test without giving your name and receiving the result through a code or number. In HIV services, this differs from confidential testing, where your identity is recorded and access to that information is protected. Neither term describes the laboratory method or how soon a test can detect an infection.; Paragraph 2: Ask whether the particular service offers anonymous testing, what information it collects, and how you retrieve your result. Check whether contact details, payment or follow-up appointments involve a separate identifiable record. These questions clarify the actual arrangement; a privacy label alone cannot explain every part of a service.; Paragraph 3: Keep the result-retrieval code somewhere you can access privately. A reactive screening result needs confirmatory testing and a route into care. A negative result soon after exposure may need repeating because tests have different window periods. Discuss timing and next steps with the testing service rather than treating anonymity as a guarantee of accuracy.; description: Testing that uses a code instead of your name, with privacy arrangements to check before booking.; short_description: Understanding coded testing and follow-up Evidence scope: Anonymous code versus named confidential record; HIV test methods/window periods; confirmation after reactive screening. No imported US screening intervals, prevalence, FDA product count or universal privacy-law guarantee.",
+      "verified": null,
+      "name": "Anonymous Testing",
+      "verification_method": "Web original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "url": "https://cdn.penalreform.org/wp-content/uploads/2016/01/lgbti-framework-2nd-ed-v7-web.pdf",
+      "type": "editorial:knowledge-rights-participation8-20261203",
+      "claim": "English guide paragraph reference. Paragraph 2: Penal Reform International and the Association for the Prevention of Torture identify particular monitoring concerns for LGBTI people, including placement, searches, violence and access to services. Protective separation should not become punishment or unnecessary exclusion from activities. The framework calls for attention to the person’s views and the conditions of any protective arrangement. Evidence scope: HTTP200 full second-edition original framework PDF downloaded/extracted; sections placement, body searches, violence/staff abuse and protective isolation read. Used monitoring/individual consultation/avoid exclusion principles only. Excludes dated national examples/statistics and old clinical terminology. No whole-entry clinical or legal clearance.",
+      "verified": null,
+      "name": "Prison",
+      "verification_method": "Web original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "url": "https://www.nhs.uk/contraception/methods-of-contraception/contraceptive-diaphragm-or-cap/what-is-it/",
+      "type": "editorial:knowledge-health-concepts-methods6-2026-12-03",
+      "claim": "Paragraph 3: A diaphragm does not prevent sexually transmitted infections. A separate STI-prevention plan may therefore be needed. It is larger than a cervical cap, although both cover the cervix. Compare the practical requirements of different methods and ask about alternatives if using a vaginal device does not feel manageable or comfortable for you. Evidence scope: Current shared overview: cap/diaphragm differences, spermicide barrier role, not suitable everyone, no STI protection; no efficacy percentage or guaranteed condom protection.",
+      "verified": null,
+      "name": "Diaphragm",
+      "verification_method": "Web original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "url": "https://www.canada.ca/en/health-canada/services/substance-use/about-substance-use.html",
+      "type": "editorial:knowledge-health-practical-concepts6-2026-12-03",
+      "claim": "Paragraph 1: Here, dependence means physical dependence: the body adapts to repeated exposure to a substance, and reducing or stopping it can produce withdrawal. This can occur with prescribed medicines as well as other substances. Physical dependence alone does not establish addiction or a substance use disorder.; Paragraph 3: Withdrawal symptoms and their severity depend on what was used and the pattern of use. Describe the substance, medicines and symptoms when seeking professional advice rather than applying someone else’s withdrawal experience to yourself. A prescribed medicine can cause physical dependence without its use causing harmful consequences.; description: Physical adaptation to repeated substance use that can cause withdrawal when use is reduced or stopped; it does not by itself mean addiction.; short_description: Physical dependence, tolerance and withdrawal Evidence scope: Only physical dependence, prescribed use without harm, withdrawal variation; no drug-class safety rankings, dose regimen or universal stopping advice.",
+      "verified": null,
+      "name": "Dependence",
+      "verification_method": "Web original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "url": "https://www.lovense.com/faq/Hardware/Lovense-Sex-Machine",
+      "type": "editorial:knowledge-gear-distinct2-2026-12-03-queue-article",
+      "claim": "Scoped English article paragraph reference only. Paragraph 1: A fucking machine, also called a thrusting sex machine, uses a motor to move a compatible toy mechanically. It names equipment rather than a particular kink role or agreement. Models differ in construction and control arrangements; a product described as automatic should not be assumed to respond to a person’s discomfort.; Paragraph 2: Lovense describes its own machine as controllable through a separate control box or software. Those are features of that model, not specifications shared by every machine. Speed, stroke and connectivity claims should not be read as clinically established limits or guarantees of privacy, accessibility or comfort. Evidence scope: Actual primary ownproduct automatic-thrusting/motor description and FAQ answer11 controlbox/software. Companion productURL https://www.lovense.com/lovense-sex-machine also actually returned in same evidence. Excludes all speed/stroke/weight/travel, safe-use/setting, body/position, appprivacy, accessibility and arousal/response guarantees. Earlier guessed /sex-machine open failed, not counted; no operating/adjustment steps used. No whole-entry clinical or legal clearance.",
+      "verified": null,
+      "name": "Fucking Machine",
+      "verification_method": "Web original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "url": "https://greatergood.berkeley.edu/topic/empathy/definition",
+      "type": "editorial:knowledge-health-support-concepts5-2026-12-03",
+      "claim": "Paragraph 2: Researchers often distinguish cognitive empathy, or understanding another person’s perspective, from affective empathy, the feelings that arise in response to their emotions. These are related responses rather than one single ability. Empathy and compassionate action are connected, but feeling with someone is not identical to acting to support them.; Paragraph 3: Active listening offers a practical starting point: pay attention to what the person says and show interest in their experience. Avoid jumping to conclusions about why they are suffering. Their own account matters more than an imagined story that fits your expectations. Evidence scope: Only opening cognitive/affective distinctions, helping distinction and active-listening/no-jumping-to-conclusions practice. No neurobiology, autism, anti-prejudice or clinical benefit generalisation.",
+      "verified": null,
+      "name": "Empathy",
+      "verification_method": "Web original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "url": "https://www.plasticsurgery.org/reconstructive-procedures",
+      "type": "editorial:knowledge-health-cycle2-intro-guides2-2026-12-04",
+      "claim": "Paragraph 2: Reconstructive work can address body parts affected by birth differences, injury or cancer treatment. Examples include cleft repair, breast reconstruction and hand surgery. The American Society of Plastic Surgeons also includes gender-affirming facial, chest and genital procedures in its reconstructive information.; Paragraph 3: No operation is without risk. Discuss the potential benefits and complications of the specific procedure with a qualified surgeon. For cosmetic procedures, NHS advice recommends considering your reasons and expectations, researching the practitioner, asking what could go wrong and understanding costs, including aftercare. Take time to decide rather than relying on an advertised result. Evidence scope: Actual authored81–100/104/119: functional/aesthetic reconstruction, birth differences/trauma, cleft/breast/hand/cancer and genderprocedure examples; alloperationsrisk and discuss benefits/complications. No surgical technique, necessity/outcome, global specialty exclusivity or USboardqualification guarantee.",
+      "verified": null,
+      "name": "Plastic Surgery",
+      "verification_method": "Web original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "url": "https://www.who.int/health-topics/drugs-psychoactive",
+      "type": "editorial:knowledge-health-use-incongruence-identity2-2026-12-03",
+      "claim": "Bounded utility definition only. Paragraph1: Substance use means taking a psychoactive substance, such as alcohol, tobacco or another drug. The term describes behaviour and does not by itself establish substance use disorder. A substance use disorder involves a problematic pattern of use and is assessed separately.; description: Taking a psychoactive substance, such as alcohol, tobacco or another drug; use alone does not establish a substance use disorder.; short_description: Substance use describes behaviour, not automatically a disorder Evidence scope: Only WHO overview: psychoactive substances and behaviour/use versus dependence; no prevalence, legal status, drug-risk ranking or treatment claim. No whole-entry clinical/human attestation or review-status promotion.",
+      "verified": null,
+      "name": "Substance Use",
+      "verification_method": "Web original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "url": "https://www.who.int/news-room/fact-sheets/detail/mental-disorders",
+      "type": "editorial:knowledge-health-support-concepts5-2026-12-03",
+      "claim": "Paragraph 1: Mental illness refers to health conditions involving significant changes in thinking, emotional regulation or behaviour, usually associated with distress or difficulty functioning. Mental disorder is another term used in clinical classifications. Different conditions have different features; the umbrella label is not a diagnosis of one specific illness.; description: Health conditions involving significant changes in thinking, emotional regulation or behaviour, usually associated with distress or difficulties functioning.; short_description: Mental disorders, assessment and individual support Evidence scope: Only opening clinical concept, cognition/emotion/behaviour, distress/function and variation. No prevalence/statistics, identity-classification history, symptom thresholds or self-diagnosis.",
+      "verified": null,
+      "name": "Mental Illness",
+      "verification_method": "Web original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "url": "https://greatergood.berkeley.edu/article/item/five_myths_about_gratitude",
+      "type": "editorial:knowledge-health-support-concepts5-2026-12-03",
+      "claim": "Paragraph 2: Psychologist Robert Emmons describes gratitude as recognising benefits and acknowledging sources beyond oneself. That does not require overlooking your own contribution. You can appreciate someone’s support while also recognising your work, skills and decisions; giving another person credit need not erase your own agency.; Paragraph 3: Gratitude is not the absence of anxiety, sadness or other difficult emotions. Emmons argues that it should not be confused with denying suffering or simply thinking positively. Recognising something good does not require claiming that everything is good, or that a hard experience no longer matters. Evidence scope: Original researcher essay only: acknowledging others without erasing own effort; gratitude can coexist with negative emotion and is not denial. No effect sizes, clinical outcome/immune/BP claims or trauma processing exercise.",
+      "verified": null,
+      "name": "Gratitude",
+      "verification_method": "Web original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "url": "https://dictionary.apa.org/self-acceptance",
+      "type": "editorial:knowledge-health-reader-gaps5-2026-12-03",
+      "claim": "Paragraph 1: Self-acceptance means acknowledging your abilities and achievements alongside your limitations. It allows a realistic view of yourself rather than requiring perfection. Self-esteem concerns how you evaluate yourself; recognising your whole experience can be a useful starting point when those evaluations become persistently harsh.; description: Recognising your strengths and limitations while developing a less punishing relationship with yourself.; short_description: Recognising yourself without constant self-criticism Evidence scope: Dictionary definition: recognising abilities/achievements and acknowledging limitations. No diagnostic or therapeutic efficacy claim.",
+      "verified": null,
+      "name": "Self-Acceptance",
+      "verification_method": "Web original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "url": "https://www.unhcr.org/about-unhcr/who-we-protect/internally-displaced-people",
+      "type": "editorial:knowledge-rights-displacement-prosecution2-20261203",
+      "claim": "English guide paragraph reference. Paragraph 1: Displacement concerns people being forced to leave their homes, including because of conflict, violence, persecution or disasters. Internally displaced people remain within their own country. UNHCR distinguishes this situation from refugee protection, which concerns people outside their country. A person’s circumstances can change as they move or return.; Paragraph 2: The term describes a situation; it should not replace an assessment of asylum or other protection needs. Crossing a border should not be treated as automatic recognition as a refugee. Someone returning to their country may still be internally displaced if they cannot return to their home area. Evidence scope: Actualindexedfull definition/difference/continuum sectionsread. Forcedflight/withinborder/differentrefugeeprotection/returncanremainIDP. No currentcounts,riskprevalenceor serviceavailabilityguarantees. Crossingdoesnotautomaticallyrecogniserefugeestatus isboundedlogicalreadingofmaybecome andseparatecriteria,notindividualcaseassessment. No whole-entry clinical or legal clearance.",
+      "verified": null,
+      "name": "Displacement",
+      "verification_method": "Web original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "url": "https://rethinkingdrinking.niaaa.nih.gov/tools/worksheets-more/how-stop-alcohol-cravings",
+      "type": "editorial:knowledge-health-concepts-methods6-2026-12-03",
+      "claim": "Paragraph 2: Alcohol-focused guidance from NIAAA distinguishes external triggers, such as people, places or drinking opportunities, from internal triggers such as thoughts, emotions or physical sensations. Recognising a recurring pattern can help someone discuss what is happening and identify situations where support would be useful.; Paragraph 3: NIAAA’s suggestions for alcohol urges include talking with someone trusted, choosing an alternative activity and leaving a tempting situation. These are possible strategies, not a guarantee or a substitute for professional care. If urges are hard to manage, seek support for your circumstances rather than treating the difficulty as a failure of character. Evidence scope: Alcohol-focused urge guidance only: internal/external triggers and possible social/coping support; not automatic generalisation of alcohol-treatment efficacy to every drug, no timing guarantee, self-triggering worksheet or substitute for professional care.",
+      "verified": null,
+      "name": "Craving",
+      "verification_method": "Web original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "url": "https://my.clevelandclinic.org/health/articles/24973-ejaculation",
+      "type": "editorial:knowledge-health-body-awareness8-2026-12-03",
+      "claim": "Paragraph 1: Ejaculation means the release of semen from the penis. It commonly happens around orgasm, but it can also occur without orgasm. These words describe related processes rather than one identical event: visible semen does not provide a complete account of someone’s experience of pleasure.; Paragraph 2: The nervous system coordinates movement of semen and contractions that expel it. Difficulties can involve timing, not ejaculating, or semen passing backwards into the bladder instead of out through the penis. A concern needs assessment rather than being explained by a single label or comparison with another person.; description: The release of semen from the penis, usually around orgasm; ejaculation and the experience of climax are related but distinct.; short_description: Semen release and changes worth discussing Evidence scope: Semen release distinct from orgasm, nervous coordination and possible ejaculation concerns. No numerical frequency/timing, alleged prostate-cancer prevention benefit or stimulation protocol.",
+      "verified": null,
+      "name": "Ejaculation",
+      "verification_method": "Web original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "url": "https://dictionary.apa.org/motivation",
+      "type": "editorial:knowledge-health-support-concepts5-2026-12-03",
+      "claim": "Paragraph 1: Motivation concerns what gives behaviour direction and leads someone to put effort towards a goal. It can involve bodily needs, personal interests and social aims. Internal motives and external influences, such as rewards or consequences, can both matter; the word does not describe one fixed personality quality.; description: The forces that give behaviour direction and support effort towards a goal, including interests, values and external incentives.; short_description: Understanding reasons for action Evidence scope: Only direction/effort, personal/social/physiological motives and internal/external influences; no diagnosis, performance standard or personality categorisation.",
+      "verified": null,
+      "name": "Motivation",
+      "verification_method": "Web original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "url": "https://www.gmc-uk.org/professional-standards/the-professional-standards/intimate-examinations-and-chaperones/intimate-examinations-and-chaperones",
+      "type": "editorial:knowledge-health-practical-concepts6-2026-12-03",
+      "claim": "Paragraph 2: Before an intimate examination, ask the clinician to explain its purpose, the steps involved and any expected discomfort. UK General Medical Council guidance says patients should have the opportunity to ask questions, be offered a chaperone and have privacy when dressing or undressing.; Paragraph 3: The clinician should explain each step before doing it and check whether you want to continue. You can ask to stop. Tell them about discomfort or distress so it can be addressed. A trusted supporter can be different from a trained chaperone; ask the service how both can be accommodated. Evidence scope: UK professional guidance before/during intimate examination: explanation, consent, stopping, chaperones/privacy and supporters distinct from trained observers. No procedural instructions.",
+      "verified": null,
+      "name": "Genital Examination",
+      "verification_method": "Web original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "url": "https://medlineplus.gov/hormones.html",
+      "type": "editorial:knowledge-health-reader-gaps8-2026-12-03",
+      "claim": "Paragraph 1: Hormones are chemical messengers made by glands and other tissues. Many travel in the blood and act on cells with suitable receptors. Their effects include growth, metabolism, reproduction and sexual function, so the word covers much more than oestrogen or testosterone.; Paragraph 3: A clinician may use hormone tests when symptoms suggest an endocrine condition. Different tests can use blood, urine or saliva, depending on what is being assessed. Too much or too little of a hormone can cause health problems, but assessment should also consider other possible explanations. Seek advice for concerning symptoms rather than assuming a general need to balance hormones.; description: Chemical messengers that regulate many body processes, including growth, metabolism, reproduction and sexual function.; short_description: How hormonal signals work across the body Evidence scope: NLM-authored health-topic summary only: general functions; endocrine disorders and measuring hormones in blood/urine/saliva. Not ASHP prescription content or third-party linked resources.",
+      "verified": null,
+      "name": "Hormones",
+      "verification_method": "Web original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "url": "https://www.nhs.uk/conditions/periods/starting-periods/",
+      "type": "editorial:knowledge-health-body-awareness8-2026-12-03",
+      "claim": "Paragraph 2: Talking with a trusted adult before a first period can make the practicalities less unfamiliar. Keeping period products and spare underwear available may help if bleeding starts unexpectedly. Pads, tampons, cups and period underwear are options; choose something manageable and follow the product’s instructions rather than feeling obliged to use one type. Evidence scope: Preparation, trusted adult, period products and practical choice; no numeric age/cycle/bleeding thresholds, tampon/cup instructions or medication regimen.",
+      "verified": null,
+      "name": "Menarche",
+      "verification_method": "Web original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "url": "https://www.centreforsexuality.ca/learning-centre/what-is-an-orgasm/",
+      "type": "editorial:knowledge-health-reader-gaps8-2026-12-03",
+      "claim": "Paragraph 1: Orgasm means a sexual peak or climax. It can involve involuntary muscle contractions, changes in breathing and heart rate, and a feeling of release or pleasure. People experience it differently, and there is no single response that everyone must display.; Paragraph 2: Ejaculation is the release of semen, while orgasm describes the climax experience. They commonly happen together for someone with a penis, but they are not identical: ejaculation can occur without the pleasurable experience of orgasm. The presence or absence of visible fluid is not a complete account of what someone feels.; Paragraph 3: Some people reach orgasm easily and others do not. Making it the only goal can introduce pressure and distract from enjoyment. Talk about what feels comfortable and pleasurable rather than assuming a partner responds as you do. Orgasm can be one part of sex, rather than the sole measure of a satisfying experience.; description: A sexual peak or climax involving involuntary physical responses; the experience and its relationship to ejaculation vary.; short_description: Sexual climax, variation and communication Evidence scope: Definition, involuntary responses, orgasm versus ejaculation, variation and avoiding performance pressure; no stimulation instructions, fluid composition claim, numerical physiology or outcome guarantee.",
+      "verified": null,
+      "name": "Orgasm",
+      "verification_method": "Web original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "url": "https://restorativejustice.org.uk/about-restorative-justice",
+      "type": "editorial:knowledge-rights-reader-gaps8-20261203",
+      "claim": "English guide paragraph reference. Paragraph 1: Restorative justice provides a structured way for people affected by an offence to communicate about its impact and possible repair. The Restorative Justice Council describes facilitated meetings as one option, alongside letters, recorded interviews or video when a meeting is unsuitable. Taking part is a choice, not an obligation to meet the person who caused harm.; Paragraph 3: The Council identifies sexual offences, hate crime and domestic violence as situations presenting particular challenges and requiring relevant practitioner skills and experience. A facilitator should discuss the process and prepare participants. The approach cannot promise a particular emotional outcome or replace an individual assessment of risks, support needs and the procedures available in the relevant setting. Evidence scope: Full rendered ownFAQ read: facilitatedmeetingorletters/recordedinterview/video,voluntarywithdrawal,preparation/specialistsexualoffence/hatecrime/domesticviolencechallenges. ExplicitexcludeFAQblanketsafetyyes and85%/14%outcomestatistics; nocertainemotional/reoffendingresultpromised. No whole-entry clinical or legal clearance.",
+      "verified": null,
+      "name": "Restorative Justice",
+      "verification_method": "Web original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "url": "https://transcare.ucsf.edu/patients/primary-care",
+      "type": "editorial:knowledge-health-reader-gaps5-2026-12-03",
+      "claim": "Paragraph 1: Trans health concerns the physical and mental healthcare needs of trans and non-binary people throughout life. Routine primary care includes prevention, management of everyday illnesses, mental healthcare and sexual health. Gender-affirming services may form part of that care, but medical transition is not the whole of healthcare.; description: Physical and mental healthcare for trans and non-binary people, including routine care and individually chosen gender-affirming services.; short_description: Routine and gender-affirming care for trans people Evidence scope: Primary care definition: prevention, general medical conditions, mental-health treatment when appropriate, referral, sexual-health services. No assertion of clinic availability elsewhere.",
+      "verified": null,
+      "name": "Trans Health",
+      "verification_method": "Web original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "url": "https://www.nhs.uk/contraception/methods-of-contraception/contraceptive-diaphragm-or-cap/what-is-it/",
+      "type": "editorial:knowledge-health-concepts-methods6-2026-12-03",
+      "claim": "Paragraph 3: Caps do not protect against sexually transmitted infections. Discuss barriers such as condoms separately if STI prevention is needed. When comparing contraceptive options, consider how the method fits your circumstances and how consistently it can be used, rather than choosing on the assumption that every barrier device works the same way. Evidence scope: Current shared overview: cap/diaphragm differences, spermicide barrier role, not suitable everyone, no STI protection; no efficacy percentage or guaranteed condom protection.",
+      "verified": null,
+      "name": "Cervical Cap",
+      "verification_method": "Web original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "url": "https://www.cancer.gov/types/testicular/screening",
+      "type": "editorial:knowledge-health-body-awareness8-2026-12-03",
+      "claim": "Paragraph 2: The US National Cancer Institute reports no standard routine screening test for testicular cancer. Routine checks in people without symptoms have not been shown to reduce deaths from it. Noticing a change and arranging assessment is different from assuming that everyone needs a fixed self-examination schedule. Evidence scope: No standard routine testicular-cancer screening test; routine asymptomatic screening not shown to reduce mortality. Does not dismiss new symptoms or high-risk individual clinical plans.",
+      "verified": null,
+      "name": "Testicular Health and Care",
+      "verification_method": "Web original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "url": "https://dictionary.apa.org/self-esteem",
+      "type": "editorial:knowledge-health-reader-gaps8-2026-12-03",
+      "claim": "Paragraph 1: Self-esteem concerns how you evaluate and value yourself. It can include your view of your capabilities, appearance, accomplishments and the way others respond to you. These beliefs can affect decisions, willingness to try something unfamiliar and whether you recognise your own needs.; description: How you evaluate and value yourself, including beliefs about your qualities, abilities and worth.; short_description: Understanding self-worth and low self-esteem Evidence scope: Definition of self-evaluation including capabilities, accomplishments, appearance and response of others; no diagnosis or treatment efficacy claim.",
+      "verified": null,
+      "name": "Self-Esteem",
+      "verification_method": "Web original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10903549/",
+      "type": "editorial:knowledge-gear-distinct2-2026-12-03-queue-article",
+      "claim": "Scoped English article paragraph reference only. Paragraph 2: A 2022 mixed-methods study combined five in-depth interviews with 131 written reports. Its analysis described different patterns of use, including masturbation aids, substitutes for human partners and objects experienced as synthetic partners. These are researchers’ descriptions of participants’ accounts, not diagnoses or categories that every owner must fit. Evidence scope: Actual2022 paper header, abstract and introduction returned by initial PMC open:5interviews+131writtenreports and three descriptive usage patterns. Later find requests returnedCAPTCHA and are explicitly not counted. No claim of fullmethods/limitations access from challenge, no causal/therapeutic/all-owner inference. DOI10.1080/19317611.2022.2128491; PMCdeposit2024 does not change original2022date. Not childlike-doll research. No whole-entry clinical or legal clearance.",
+      "verified": null,
+      "name": "Love Doll",
+      "verification_method": "Web original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "url": "https://www.cancer.gov/publications/dictionaries/cancer-terms/def/androgen",
+      "type": "editorial:knowledge-health-concepts-methods6-2026-12-03",
+      "claim": "Paragraph 1: Androgens are a group of hormones that contribute to sexual development and the maintenance of characteristics commonly associated with male puberty. Testosterone is an androgen. These hormones occur across sexes: the testes, ovaries and adrenal glands can produce them.; description: A group of hormones, including testosterone, involved in sexual development and functions throughout the body.; short_description: Androgen hormones across different bodies Evidence scope: Brief dictionary hormone-class definition only; no diagnosis or prescribing.",
+      "verified": null,
+      "name": "Androgen",
+      "verification_method": "Web original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    }
+  ]
+}
