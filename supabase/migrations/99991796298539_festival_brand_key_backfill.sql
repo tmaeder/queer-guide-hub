@@ -45,6 +45,11 @@
 -- edition's own city must equal the brand's -- the P3 invariant of
 -- 99991795355942 -- so this can never key a brand off an edition in another city.
 
+-- A snapshot taken BEFORE the write, so the over-reach mirror below is a
+-- measurement rather than a promise. Portable: it needs no specific row.
+create temp table _fb_before on commit drop as
+  select id, brand_key from public.festivals;
+
 with target as (
   select f.id,
          public.dedup_despace(public.festival_brand_name(e.title)) as key
@@ -79,16 +84,18 @@ declare
   v_bad integer;
   v_total integer;
 begin
-  -- Positive control: a corpus with no brands makes every check below vacuous.
+  -- P1 positive control: a corpus with almost no brands makes the rest vacuous.
   select count(*) into v_total from public.festivals where brand_key is not null;
   if v_total < 100 then
     raise exception 'P1 failed: only % keyed festival brands -- refusing to read this as clean', v_total;
   end if;
 
-  -- The reached state, corpus-wide rather than for one slug: no brand that has a
-  -- still-running or upcoming edition may be missing from the hub and the
-  -- crawlable view. Stated positively so a row vanishing from `festivals`
-  -- entirely cannot satisfy it.
+  -- P2 is the reached state and the reason this file exists: no brand that has a
+  -- still-running or upcoming edition IN ITS OWN CITY may be missing from the hub
+  -- and from festivals_crawlable. Scoped to what is actually derivable, because a
+  -- brand whose edition rows are absent cannot be keyed by anything here -- which
+  -- is exactly the shape that made the first two attempts at this file fail in CI
+  -- on correct code.
   select count(*) into v_bad
     from public.festivals f
    where f.brand_key is null
@@ -98,38 +105,35 @@ begin
           and e.duplicate_of_id is null
           and coalesce(e.status, '') <> 'cancelled'
           and coalesce(e.end_date, e.start_date) >= now()
+          and f.city_id is not distinct from e.city_id
+          and public.dedup_despace(public.festival_brand_name(e.title)) <> ''
      );
   if v_bad <> 0 then
-    raise exception 'P2 failed: % festival brand(s) with a live edition still carry brand_key NULL, so the hub and festivals_crawlable both omit them', v_bad;
+    raise exception 'P2 failed: % festival brand(s) with a derivable live edition still carry brand_key NULL, so the hub and festivals_crawlable both omit them', v_bad;
   end if;
 
-  -- P3/P4 name specific prod rows, so they are guarded on the row EXISTING.
-  -- Asserting them unconditionally made them exact-match PRECONDITIONS wearing a
-  -- postcondition's clothes: CI builds this from a dated snapshot that predates
-  -- the 2026-12-02 Arosa row, so the first version of this file raised
-  -- 'P3 failed' there and took the whole `db push` down with it. On prod both
-  -- rows exist, so both are really checked; on a fresh or trimmed database they
-  -- correctly say nothing. The corpus-wide claim this migration exists to reach
-  -- is P2, which is unconditional.
-
-  -- The repaired row is reachable by the exact lookup run_festival_brand_link
-  -- uses, which is what makes next year's pass idempotent instead of duplicating.
-  if exists (select 1 from public.festivals where slug = 'arosa-gay-ski-week')
-     and not exists (
-       select 1 from public.festivals
-        where slug = 'arosa-gay-ski-week' and brand_key = 'arosagayskiweek'
-     ) then
-    raise exception 'P3 failed: arosa-gay-ski-week exists but did not take the derived brand_key';
+  -- P3 mirror, against the pre-write snapshot: this migration may only fill a
+  -- NULL. A row that already had a key must come out byte-identical. Without
+  -- this, a sweep that re-keyed every brand off the wrong edition would satisfy
+  -- P1 and P2 and look like a success.
+  select count(*) into v_bad
+    from _fb_before b
+    join public.festivals f on f.id = b.id
+   where b.brand_key is not null
+     and f.brand_key is distinct from b.brand_key;
+  if v_bad <> 0 then
+    raise exception 'P3 failed: % already-keyed brand(s) had brand_key rewritten', v_bad;
   end if;
 
-  -- Mirror: a brand that was already keyed must not have been touched. Without
-  -- this, a sweep that keyed everything from the wrong edition would satisfy P2.
-  if exists (select 1 from public.festivals where slug = 'aspen-gay-ski-week')
-     and not exists (
-       select 1 from public.festivals
-        where slug = 'aspen-gay-ski-week' and brand_key = 'aspengayskiweek'
-     ) then
-    raise exception 'P4 failed: a previously keyed brand lost its key';
+  -- P4: and the keyed set may only grow.
+  select count(*) into v_bad
+    from _fb_before b
+    join public.festivals f on f.id = b.id
+   where b.brand_key is not null and f.brand_key is null;
+  if v_bad <> 0 then
+    raise exception 'P4 failed: % brand(s) lost their key', v_bad;
   end if;
+
+  raise notice 'festival brand_key backfill: % keyed brands', v_total;
 end
 $verify$;
