@@ -66,6 +66,7 @@ export function EntityDetailScroll({ descriptor, loading, error }: EntityDetailS
 
   const { hero, sections, sidebar, related, mobileBar, overlays, personalization } = descriptor;
   const visibleSections = sections.filter((s) => s.when !== false);
+  const isKnowledge = descriptor.source === 'milestone';
 
   return (
     <>
@@ -73,20 +74,29 @@ export function EntityDetailScroll({ descriptor, loading, error }: EntityDetailS
         style={{ scaleX, transformOrigin: '0%' }}
         className="fixed top-0 left-0 right-0 h-[2px] bg-foreground z-[1200]"
       />
-      <PageContainer data-testid="entity-detail-layout">
-        <div className="mb-6">{hero}</div>
+      <PageContainer
+        data-testid="entity-detail-layout"
+        className={isKnowledge ? 'knowledge-bento knowledge-milestone' : undefined}
+      >
+        <div className={isKnowledge ? 'knowledge-bento-opening' : 'mb-6'}>{hero}</div>
 
         {personalization && <EntityPersonalizationBand inputs={personalization} className="mb-6" />}
 
         <div
-          className={`grid grid-cols-1 ${sidebar ? 'md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]' : ''} gap-6`}
+          className={
+            isKnowledge
+              ? 'knowledge-bento-lead'
+              : `grid grid-cols-1 ${sidebar ? 'md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]' : ''} gap-6`
+          }
         >
-          <div className="flex flex-col gap-10">
+          <div className={isKnowledge ? 'knowledge-bento-modules' : 'flex flex-col gap-10'}>
             {visibleSections.map((section) => (
               <Fragment key={section.id}>{section.render()}</Fragment>
             ))}
           </div>
-          {sidebar && <div>{sidebar}</div>}
+          {sidebar && (
+            <aside className={isKnowledge ? 'knowledge-bento-rail' : undefined}>{sidebar}</aside>
+          )}
         </div>
 
         {related && (

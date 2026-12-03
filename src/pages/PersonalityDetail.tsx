@@ -198,6 +198,7 @@ export default function PersonalityDetail() {
   return (
     <>
       <EntityDetailLayout
+        variant="knowledge"
         loading={isLoading}
         error={error as Error | null}
         breadcrumbs={[
@@ -230,37 +231,39 @@ export default function PersonalityDetail() {
         entityId={personality?.id}
       />
       {personality && (
-        <PageContainer flush>
-          <div id="personality-history" className="scroll-mt-24">
-            <MilestonesForEntity
+        <PageContainer flush className="knowledge-bento knowledge-personality">
+          <div className="knowledge-bento-modules">
+            <div id="personality-history" className="scroll-mt-24">
+              <MilestonesForEntity
+                entityType="personality"
+                entityId={personality.id}
+                heading={t('milestones.forPerson', 'Milestones')}
+              />
+            </div>
+            {/* Renders nothing unless this person actually competed, so it costs
+              nothing on the ~15k personalities who did not. */}
+            <div id="personality-competitions" className="scroll-mt-24">
+              <CompetitionsForEntity
+                personalityId={personality.id}
+                heading={t('competitions.forPerson', 'Drag Race & pageants')}
+              />
+            </div>
+            <SimilarItems
+              entity={{ type: 'personality', id: personality.id }}
+              contentTypes={['personality']}
+              className="knowledge-bento-related"
+              onItemsChange={setSimilarKeys}
+            />
+            {/* Skips the people the rail above already shows: on Tchaikovsky
+              both rails listed Cole Porter, Leonard Bernstein and Aaron Copland. */}
+            <MoreLikeThisByTag
               entityType="personality"
               entityId={personality.id}
-              heading={t('milestones.forPerson', 'Milestones')}
+              title="Related by tag"
+              className="knowledge-bento-related"
+              excludeKeys={similarKeys}
             />
           </div>
-          {/* Renders nothing unless this person actually competed, so it costs
-              nothing on the ~15k personalities who did not. */}
-          <div id="personality-competitions" className="scroll-mt-24">
-            <CompetitionsForEntity
-              personalityId={personality.id}
-              heading={t('competitions.forPerson', 'Drag Race & pageants')}
-            />
-          </div>
-          <SimilarItems
-            entity={{ type: 'personality', id: personality.id }}
-            contentTypes={['personality']}
-            className="mt-8"
-            onItemsChange={setSimilarKeys}
-          />
-          {/* Skips the people the rail above already shows: on Tchaikovsky
-              both rails listed Cole Porter, Leonard Bernstein and Aaron Copland. */}
-          <MoreLikeThisByTag
-            entityType="personality"
-            entityId={personality.id}
-            title="Related by tag"
-            className="mt-8"
-            excludeKeys={similarKeys}
-          />
         </PageContainer>
       )}
     </>

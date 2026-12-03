@@ -118,7 +118,7 @@ import { sexRelationshipArticlePhoto } from '@/lib/sexRelationshipPhotos';
 import { shouldShowTagFigure } from '@/lib/tags/tagFigureVisibility';
 import { TagFlagRailCard } from '@/components/tags/TagFlagRailCard';
 import { TagHankyCodeBand } from '@/components/tags/TagHankyCodeBand';
-import { flagByTagSlug, HANKY_CODE_TAG_SLUG } from '@/lib/flags';
+import { flagByTagSlug, flagsForIdentityTag, HANKY_CODE_TAG_SLUG } from '@/lib/flags';
 import { TagLinkedContent } from '@/components/tags/TagLinkedContent';
 import { StiProfile } from '@/components/tags/StiProfile';
 import { TagMythFacts } from '@/components/tags/TagMythFacts';
@@ -817,7 +817,7 @@ export default function TagDetail() {
     });
   }
 
-  const body = (
+  const reading = (
     <>
       {!articlePhoto && displayDescription && facts.length > 0 && <FactGrid facts={facts} />}
 
@@ -828,14 +828,12 @@ export default function TagDetail() {
           onNavigate={goToStation}
           orientation="horizontal"
           label={t('tags.detail.sections', 'Sections')}
+          className="knowledge-section-nav"
         />
       )}
 
       {tag.long_description && (
-        <section
-          id="about"
-          className={`${SECTION_SCROLL_MARGIN} ${articlePhoto ? 'max-w-reading' : ''}`}
-        >
+        <section id="about" className={`${SECTION_SCROLL_MARGIN} knowledge-bento-prose`}>
           {wiki ? (
             <div className={articlePhoto ? undefined : 'mt-6'}>
               <TagWikiContent html={wiki.htmlWithIds} currentSlug={tag.slug} />
@@ -849,7 +847,11 @@ export default function TagDetail() {
           ) : null}
         </section>
       )}
+    </>
+  );
 
+  const body = (
+    <>
       {/* Immediately after the definition, which still leads: someone arriving
           from search needs the sentence before the picture. Its station is
           pushed in the same position in `stations` above, and useActiveStation
@@ -920,13 +922,10 @@ export default function TagDetail() {
           so the route strip's station order still matches. */}
       <section
         aria-labelledby={showExplore ? 'tag-explore' : undefined}
-        className={showExplore ? 'mt-4 grid gap-8 border-t border-border pt-8' : 'contents'}
+        className={showExplore ? 'knowledge-bento-exploration grid gap-8' : 'contents'}
       >
         {showExplore && (
-          <p
-            id="tag-explore"
-            className="text-2xs font-bold uppercase tracking-label text-muted-foreground"
-          >
+          <p id="tag-explore" className="sr-only">
             {t('tags.detail.explore', 'Explore from here')}
           </p>
         )}
@@ -950,7 +949,7 @@ export default function TagDetail() {
     <>
       {articlePhoto && displayDescription && facts.length > 0 && <FactGrid facts={facts} />}
       {stats.length > 0 && (
-        <SidebarCard eyebrow={t('tags.detail.whereItAppears', 'Where it appears')}>
+        <SidebarCard title={t('tags.detail.whereItAppears', 'Where it appears')}>
           {/* Plain labels: StatLine keys its rows by `label`, so it takes a
               string. The RouteStrip above the body is the page's navigation —
               duplicating it as anchors here would give the reader two
@@ -979,14 +978,14 @@ export default function TagDetail() {
 
         {/* The flag an identity HAS (lesbian → lesbian flag). The tag that IS a
             flag gets the full band in the body instead — never both. */}
-        <TagFlagRailCard tagSlug={tag.slug} />
+        {articlePhoto && <TagFlagRailCard tagSlug={tag.slug} />}
 
         {(tag.wikipedia_url ||
           tag.wikidata_id ||
           medicalCodeCount > 0 ||
           workbookCount > 0 ||
           references.length > 0) && (
-          <SidebarCard eyebrow={t('tags.detail.elsewhere', 'Elsewhere')}>
+          <SidebarCard title={t('tags.detail.elsewhere', 'Elsewhere')}>
             {/* An in-page anchor rather than the codes themselves: the rail is
                 240px and the band has four groups. This row is a pointer, not a
                 second copy. */}
@@ -1067,31 +1066,12 @@ export default function TagDetail() {
   );
 
   const footer = (
-    <section
-      aria-labelledby="tag-end-of-line"
-      className={
-        articlePhoto
-          ? 'py-2'
-          : 'overflow-hidden rounded-container bg-foreground p-6 text-background md:p-8'
-      }
-    >
-      <p
-        className={
-          articlePhoto ? 'hidden' : 'text-2xs font-bold uppercase tracking-label text-background/70'
-        }
-      >
-        {t('tags.endOfLine.eyebrow', 'End of line')}
-      </p>
+    <section aria-labelledby="tag-end-of-line" className="knowledge-bento-closing">
+      <p className={'hidden'}>{t('tags.endOfLine.eyebrow', 'End of line')}</p>
       <h2 id="tag-end-of-line" className="mt-1 font-display text-headline leading-tight">
         {t('tags.detail.everythingTagged', 'Everything tagged {{name}}', { name: tag.name })}
       </h2>
-      <p
-        className={
-          articlePhoto
-            ? 'mt-2 max-w-reading text-body leading-relaxed text-muted-foreground'
-            : 'mt-2 max-w-reading text-13 leading-relaxed text-background/80'
-        }
-      >
+      <p className={'mt-2 max-w-reading text-body leading-relaxed text-muted-foreground'}>
         {t(
           'tags.detail.everythingTaggedBodyFormatted',
           '{{formattedCount}} items across the guide carry this tag.',
@@ -1104,9 +1084,7 @@ export default function TagDetail() {
       <LocalizedLink
         to={`/search?tags=${encodeURIComponent(tag.slug)}`}
         className={
-          articlePhoto
-            ? 'mt-4 inline-flex min-h-11 items-center gap-2 text-body font-bold underline underline-offset-4 hover:text-muted-foreground'
-            : 'mt-4 inline-flex items-center gap-2 rounded-element bg-background/15 px-4 py-2 text-13 font-bold text-background no-underline transition-colors hover:bg-background hover:text-foreground'
+          'mt-4 inline-flex min-h-11 items-center gap-2 text-body font-bold underline underline-offset-4 hover:text-muted-foreground'
         }
       >
         <TransitIcon name="search" size={22} />
@@ -1143,6 +1121,8 @@ export default function TagDetail() {
       )}
       <SinglePage
         type="tag"
+        layout="knowledge"
+        reading={reading}
         eyebrow={taxonomyPath || t('tags.hero.eyebrow', 'Glossary')}
         glyph={resolveTagGlyph({
           slug: tag.slug,
@@ -1169,6 +1149,8 @@ export default function TagDetail() {
                 sizes="(min-width: 640px) 384px, 100vw"
               />
             </section>
+          ) : flagsForIdentityTag(tag.slug).length > 0 ? (
+            <TagFlagRailCard tagSlug={tag.slug} />
           ) : undefined
         }
         lead={
@@ -1190,7 +1172,9 @@ export default function TagDetail() {
               isSensitive={tag.is_sensitive}
               topics={(tag as { sensitive_topics?: string[] | null }).sensitive_topics}
             />
-            <KnowledgeReadingLinks links={readingLinks.slice(0, 3)} />
+            <KnowledgeReadingLinks
+              links={readingLinks.filter((link) => link.href !== '#about').slice(0, 3)}
+            />
             <TagAliasesDisplay tagId={tag.id} />
           </div>
         }

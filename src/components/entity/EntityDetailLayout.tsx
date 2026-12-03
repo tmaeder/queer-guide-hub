@@ -20,6 +20,7 @@ export interface EntityDetailBreadcrumb {
 }
 
 export interface EntityDetailLayoutProps {
+  variant?: 'default' | 'knowledge';
   loading: boolean;
   error: Error | null;
   hero: ReactNode;
@@ -38,6 +39,7 @@ export interface EntityDetailLayoutProps {
  * breadcrumbs, and tab state. Pages with custom needs can compose around this.
  */
 export function EntityDetailLayout({
+  variant = 'default',
   loading,
   error,
   hero,
@@ -106,13 +108,20 @@ export function EntityDetailLayout({
         style={{ scaleX, transformOrigin: '0%' }}
         className="fixed top-0 left-0 right-0 h-[2px] bg-foreground z-[1200]"
       />
-      <PageContainer data-testid="entity-detail-layout">
-        <div className="mb-6">{hero}</div>
+      <PageContainer
+        data-testid="entity-detail-layout"
+        className={variant === 'knowledge' ? 'knowledge-bento knowledge-personality' : undefined}
+      >
+        <div className={variant === 'knowledge' ? 'knowledge-bento-opening' : 'mb-6'}>{hero}</div>
 
         <div
-          className={`grid grid-cols-1 ${sidebar ? 'md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]' : ''} gap-6`}
+          className={
+            variant === 'knowledge'
+              ? 'knowledge-bento-lead'
+              : `grid grid-cols-1 ${sidebar ? 'md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]' : ''} gap-6`
+          }
         >
-          <div>
+          <div className="min-w-0">
             {tabs.length > 0 && (
               <Tabs value={activeTab} onValueChange={handleTabChange}>
                 {/* A lone tab is just chrome — render its panel directly. */}
@@ -145,7 +154,11 @@ export function EntityDetailLayout({
               </Tabs>
             )}
           </div>
-          {sidebar && <div>{sidebar}</div>}
+          {sidebar && (
+            <aside className={variant === 'knowledge' ? 'knowledge-bento-rail' : undefined}>
+              {sidebar}
+            </aside>
+          )}
         </div>
       </PageContainer>
     </>

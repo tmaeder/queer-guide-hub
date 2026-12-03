@@ -185,8 +185,8 @@ export default function ObservanceDetail() {
   );
 
   return (
-    <>
-      <PageContainer as="header" className="pb-6 md:pb-8">
+    <div className="knowledge-observance">
+      <PageContainer as="header" className="pb-4 md:pb-4">
         <LocalizedLink
           to="/days"
           className="mb-6 inline-flex min-h-11 items-center gap-2 text-15 font-semibold"
@@ -194,7 +194,7 @@ export default function ObservanceDetail() {
           <ArrowLeft className="size-4" aria-hidden="true" />
           {t('observances.guide.back', 'All awareness days')}
         </LocalizedLink>
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(16rem,1fr)] lg:gap-12">
+        <div className="knowledge-bento-lead">
           <div>
             <h1 className="font-display text-headline leading-tight md:text-display text-balance">
               {obs.name}
@@ -223,7 +223,7 @@ export default function ObservanceDetail() {
             </nav>
           </div>
           <aside
-            className="rounded-container bg-surface-container p-6"
+            className="knowledge-bento-panel"
             aria-label={t('observances.guide.dates', 'Dates and observance')}
           >
             <p className="m-0 text-13 font-semibold">
@@ -282,7 +282,7 @@ export default function ObservanceDetail() {
       <PageContainer
         as="section"
         flush
-        className="grid gap-8 pb-12 lg:grid-cols-[minmax(0,2fr)_minmax(16rem,1fr)] lg:gap-12"
+        className="knowledge-bento-lead pb-4"
         aria-labelledby="obs-about"
       >
         <div className="min-w-0">
@@ -314,10 +314,10 @@ export default function ObservanceDetail() {
           )}
         </div>
         <aside
-          className="min-w-0 space-y-8 lg:pt-1"
+          className="knowledge-bento-rail"
           aria-label={t('observances.guide.resources', 'Related reading and sources')}
         >
-          <div className="rounded-container bg-surface-container p-6">
+          <div className="knowledge-bento-panel">
             <h3 className="text-title font-bold">
               {t('observances.guide.explore', 'Explore the connections')}
             </h3>
@@ -390,49 +390,55 @@ export default function ObservanceDetail() {
         </aside>
       </PageContainer>
 
-      <PageContainer as="section" flush className="pb-12" aria-labelledby="obs-events">
-        <h2 id="obs-events" className="scroll-mt-36 font-display text-headline">
-          {t('observances.thisYear', '{{year}} events', { year })}
-        </h2>
-        <LocalizedLink
-          to={`/events?observance=${obs.slug}`}
-          className="mt-2 inline-flex min-h-11 items-center gap-2 text-15 font-semibold"
-        >
-          {t('observances.guide.browseEvents', 'Browse linked events')}
-          <ArrowRight className="size-4" aria-hidden="true" />
-        </LocalizedLink>
-        {!user && gated > 0 && <GatedNotice count={gated} visible={events.length} />}
-        {eventsError || datesError ? (
-          <p className="mt-4">{t('observances.loadError', 'Could not load events.')}</p>
-        ) : datesLoading || eventsLoading ? (
-          <Skeleton className="mt-6 h-40 w-full" />
-        ) : events.length === 0 ? (
-          <p className="mt-4">
-            {t('observances.empty', 'No events listed for {{year}} yet.', { year })}{' '}
-            <LocalizedLink to="/submit/event">
-              {t('observances.submit', 'Submit an event')}
-            </LocalizedLink>
-          </p>
-        ) : (
-          <>
-            <ObservanceEventsMap events={events} />
-            <EventsByCountry events={events} />
-          </>
-        )}
+      <PageContainer as="section" flush className="pb-4" aria-labelledby="obs-events">
+        <div className="knowledge-bento-panel">
+          <h2 id="obs-events" className="scroll-mt-36 font-display text-headline">
+            {t('observances.thisYear', '{{year}} events', { year })}
+          </h2>
+          <LocalizedLink
+            to={`/events?observance=${obs.slug}`}
+            className="mt-2 inline-flex min-h-11 items-center gap-2 text-15 font-semibold"
+          >
+            {t('observances.guide.browseEvents', 'Browse linked events')}
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </LocalizedLink>
+          {!user && gated > 0 && <GatedNotice count={gated} visible={events.length} />}
+          {eventsError || datesError ? (
+            <p className="mt-4">{t('observances.loadError', 'Could not load events.')}</p>
+          ) : datesLoading || eventsLoading ? (
+            <Skeleton className="mt-6 h-40 w-full" />
+          ) : events.length === 0 ? (
+            <p className="mt-4">
+              {t('observances.empty', 'No events listed for {{year}} yet.', { year })}{' '}
+              <LocalizedLink to="/submit/event">
+                {t('observances.submit', 'Submit an event')}
+              </LocalizedLink>
+            </p>
+          ) : (
+            <>
+              <ObservanceEventsMap events={events} />
+              <EventsByCountry events={events} />
+            </>
+          )}
+        </div>
       </PageContainer>
 
       {!prevError && (prevEvents.length > 0 || (!user && prevGated > 0)) && (
-        <PageContainer as="section" flush className="pb-12" aria-labelledby="obs-last-time">
-          <h2 id="obs-last-time" className="text-headline">
-            {t('observances.lastTime', '{{year}} events', { year: prevYear })}
-          </h2>
-          {!user && prevGated > 0 && <GatedNotice count={prevGated} visible={prevEvents.length} />}
-          <EventsByCountry events={prevEvents} />
+        <PageContainer as="section" flush className="pb-4" aria-labelledby="obs-last-time">
+          <div className="knowledge-bento-panel">
+            <h2 id="obs-last-time" className="text-headline">
+              {t('observances.lastTime', '{{year}} events', { year: prevYear })}
+            </h2>
+            {!user && prevGated > 0 && (
+              <GatedNotice count={prevGated} visible={prevEvents.length} />
+            )}
+            <EventsByCountry events={prevEvents} />
+          </div>
         </PageContainer>
       )}
 
       <ObservanceNews observanceId={obs.id} />
       <ObservancePastYears observanceId={obs.id} beforeYear={Number(year)} />
-    </>
+    </div>
   );
 }
