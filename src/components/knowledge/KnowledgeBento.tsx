@@ -16,9 +16,12 @@ export function KnowledgeBento({
     const desktop = window.matchMedia('(min-width: 1024px)');
     let frame = 0;
     let cards = new Set<HTMLElement>();
+    const writtenStyles = new WeakMap<HTMLElement, string | null>();
     const clearCard = (card: HTMLElement) => {
       card.removeAttribute('data-bento-card');
       card.style.removeProperty('grid-row-end');
+      card.style.removeProperty('min-height');
+      writtenStyles.set(card, card.getAttribute('style'));
     };
     const collect = (parent: HTMLElement): HTMLElement[] =>
       Array.from(parent.children).flatMap((child) => {
@@ -44,6 +47,7 @@ export function KnowledgeBento({
       }
       for (const card of next) {
         card.dataset.bentoCard = '';
+        card.style.removeProperty('min-height');
         if (!cards.has(card)) resize.observe(card);
       }
       cards = next;
@@ -57,13 +61,61 @@ export function KnowledgeBento({
         const value = `span ${Math.max(1, span)}`;
         if (card.style.gridRowEnd !== value) card.style.gridRowEnd = value;
       }
+      const bounds = root.getBoundingClientRect();
+      if (bounds.width > 0 && cards.size) {
+        const boxes = Array.from(cards, (card) => ({ card, rect: card.getBoundingClientRect() }));
+        const fullRows = boxes
+          .filter(({ rect }) => rect.width >= bounds.width - 1)
+          .sort((a, b) => a.rect.top - b.rect.top);
+        const bottom = Math.max(...boxes.map(({ rect }) => rect.bottom));
+        let start = bounds.top;
+        // Justify short column endings up to the next full row, preserving the gutter.
+        for (const boundary of [
+          ...fullRows.map(({ rect }) => ({ top: rect.top, bottom: rect.bottom })),
+          { top: bottom + gap, bottom },
+        ]) {
+          const candidates = boxes.filter(
+            ({ rect }) =>
+              rect.top >= start - 1 &&
+              rect.bottom <= boundary.top - gap + 1 &&
+              rect.width < bounds.width - 1,
+          );
+          const endings = new Set<(typeof boxes)[number]>();
+          for (let column = 0; column < 3; column++) {
+            const center = bounds.left + (bounds.width * (column + 0.5)) / 3;
+            const last = candidates
+              .filter(({ rect }) => rect.left < center && rect.right > center)
+              .sort((a, b) => b.rect.bottom - a.rect.bottom)[0];
+            if (last) endings.add(last);
+          }
+          for (const { card, rect } of endings) {
+            const height = Math.round(boundary.top - gap - rect.top);
+            if (height > rect.height + 1) {
+              card.style.minHeight = `${height}px`;
+              card.style.gridRowEnd = `span ${Math.ceil(height + gap)}`;
+            }
+          }
+          start = boundary.bottom + gap;
+        }
+      }
+      cards.forEach((card) => writtenStyles.set(card, card.getAttribute('style')));
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(pack);
     };
     const resize = new ResizeObserver(schedule);
     resize.observe(root);
-    const mutations = new MutationObserver(schedule);
+    const mutations = new MutationObserver((records) => {
+      if (
+        records.some(
+          (record) =>
+            record.attributeName !== 'style' ||
+            !(record.target instanceof HTMLElement) ||
+            writtenStyles.get(record.target) !== record.target.getAttribute('style'),
+        )
+      )
+        schedule();
+    });
     mutations.observe(root, {
       childList: true,
       subtree: true,

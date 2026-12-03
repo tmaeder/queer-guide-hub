@@ -3993,9 +3993,16 @@ label a:hover {
 }
 
 @media (min-width: 1024px) {
-  .knowledge-bento-pack
-    .knowledge-bento-modules
-    > [data-bento-card]:has(table, canvas, svg[role='img']) {
+  .knowledge-bento-pack .knowledge-bento-modules > [data-bento-card],
+  .knowledge-bento-pack .knowledge-bento-exploration > [data-bento-card],
+  .knowledge-bento-pack .knowledge-bento-related-group > [data-bento-card],
+  .knowledge-bento-pack [data-bento-card][aria-labelledby='obs-news'],
+  .knowledge-bento-pack [data-bento-card][aria-labelledby='obs-past'] {
+    grid-column: 1 / -1;
+  }
+
+  .knowledge-bento-pack[data-packed]:not(:has(.knowledge-bento-rail [data-bento-card]))
+    [data-bento-card]:is(.knowledge-bento-story, .knowledge-bento-opening) {
     grid-column: 1 / -1;
   }
 }

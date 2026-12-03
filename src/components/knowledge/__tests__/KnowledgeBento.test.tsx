@@ -63,3 +63,38 @@ it('repacks resized and newly loaded cards, then restores document flow on phone
   expect(article.style.gridRowEnd).toBe('');
   expect(container.textContent).toBe('ArticleLoaded sources');
 });
+
+it('balances shorter column endings against the following full-width row', async () => {
+  vi.stubGlobal('matchMedia', () => ({
+    matches: true,
+    addEventListener() {},
+    removeEventListener() {},
+  }));
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+    this: HTMLElement,
+  ) {
+    const bounds = this.dataset.testBox?.split(',').map(Number) ?? [0, 0, 316, 276];
+    const [left, top, width, height] = bounds;
+    return { left, top, width, height, right: left + width, bottom: top + height } as DOMRect;
+  });
+  const { container } = render(
+    <KnowledgeBento>
+      <section data-test-box="0,0,200,200">Article</section>
+      <section data-testid="short" data-test-box="216,0,100,80">
+        Sources
+      </section>
+      <section data-test-box="0,216,316,60">Full-width collection</section>
+    </KnowledgeBento>,
+  );
+  (container.firstElementChild as HTMLElement).style.columnGap = '16px';
+  await waitFor(() => expect(screen.getByTestId('short').style.minHeight).toBe('200px'));
+  expect(screen.getByTestId('short').style.gridRowEnd).toBe('span 216');
+});
