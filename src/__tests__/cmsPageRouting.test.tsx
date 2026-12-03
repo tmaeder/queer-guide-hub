@@ -54,6 +54,18 @@ vi.mock('@/pages/Page', async () => {
   return { default: PageMock };
 });
 vi.mock('@/pages/NotFound', () => ({ default: () => <div>NOT_FOUND_SENTINEL</div> }));
+vi.mock('@/pages/TagDetail', async () => {
+  const { useParams } = await import('react-router');
+  const TagDetailMock = () => {
+    const { tagName } = useParams();
+    return <div>TAG_PAGE_SENTINEL:{tagName}</div>;
+  };
+  return { default: TagDetailMock };
+});
+vi.mock('@/pages/HealthPage', () => ({ default: () => <div>HEALTH_SENTINEL</div> }));
+vi.mock('@/pages/SexRelationshipsPage', () => ({
+  default: () => <div>SEX_RELATIONSHIPS_SENTINEL</div>,
+}));
 vi.mock('@/pages/About', () => ({ default: () => <div>ABOUT_SENTINEL</div> }));
 vi.mock('@/pages/Contact', () => ({ default: () => <div>CONTACT_SENTINEL</div> }));
 vi.mock('@/pages/HelpHotlines', () => ({ default: () => <div>HELP_SENTINEL</div> }));
@@ -69,18 +81,82 @@ import { AppRoutes } from '@/routes';
  *     | grep -oE 'path="[^"]*"' | sed 's/path="//;s/"//' | grep -vE '/|\*' | sort -u
  */
 const TOP_LEVEL_ROUTE_NAMES = [
-  'about', 'about-hub', 'accessibility', 'africa', 'blog', 'bookings', 'cities',
-  'community', 'contact', 'cookies', 'cruising', 'dashboard', 'directory',
-  'discover', 'dmca', 'donate', 'europe', 'events', 'favorites', 'feed',
-  'feedback', 'festivals', 'flights', 'friends', 'going-out', 'groups',
-  'guides', 'help', 'help-hotlines', 'history', 'home', 'hotels', 'hub',
-  'inbox', 'intimate', 'kink', 'legal', 'login', 'mailbox', 'map',
-  'marketplace', 'me', 'messages', 'milestones', 'my-groups', 'news',
-  'organizations', 'people', 'personalities', 'places', 'press', 'pride',
-  'privacy', 'quests', 'resources', 'ressources', 'rights', 'search',
-  'settings', 'share-target', 'shop', 'signin', 'sitemap', 'submit', 'support',
-  'sustainability', 'tags', 'terms', 'travel', 'trips', 'users', 'values',
-  'venues', 'villages', 'vision', 'wishlists',
+  'about',
+  'about-hub',
+  'accessibility',
+  'africa',
+  'blog',
+  'bookings',
+  'cities',
+  'community',
+  'contact',
+  'cookies',
+  'cruising',
+  'dashboard',
+  'directory',
+  'discover',
+  'dmca',
+  'donate',
+  'europe',
+  'events',
+  'favorites',
+  'feed',
+  'feedback',
+  'festivals',
+  'flights',
+  'friends',
+  'going-out',
+  'groups',
+  'guides',
+  'help',
+  'help-hotlines',
+  'history',
+  'home',
+  'hotels',
+  'hub',
+  'inbox',
+  'intimate',
+  'kink',
+  'legal',
+  'login',
+  'mailbox',
+  'map',
+  'marketplace',
+  'me',
+  'messages',
+  'milestones',
+  'my-groups',
+  'news',
+  'organizations',
+  'people',
+  'personalities',
+  'places',
+  'press',
+  'pride',
+  'privacy',
+  'quests',
+  'resources',
+  'ressources',
+  'rights',
+  'search',
+  'settings',
+  'share-target',
+  'shop',
+  'signin',
+  'sitemap',
+  'submit',
+  'support',
+  'sustainability',
+  'tags',
+  'terms',
+  'travel',
+  'trips',
+  'users',
+  'values',
+  'venues',
+  'villages',
+  'vision',
+  'wishlists',
 ];
 
 function renderAt(path: string) {
@@ -135,5 +211,34 @@ describe('CMS page route resolution', () => {
     const help = renderAt('/help');
     expect(await screen.findByText('HELP_SENTINEL')).toBeTruthy();
     help.unmount();
+  });
+});
+
+describe('Knowledge article route resolution', () => {
+  it('resolves article slugs colliding with top-level route names', async () => {
+    for (const slug of TOP_LEVEL_ROUTE_NAMES) {
+      const view = renderAt(`/tags/${slug}`);
+      expect(await screen.findByText(`TAG_PAGE_SENTINEL:${slug}`)).toBeTruthy();
+      expect(screen.queryByText('NOT_FOUND_SENTINEL')).toBeNull();
+      view.unmount();
+    }
+  });
+
+  it('preserves localized articles and dedicated section routes', async () => {
+    for (const path of ['/en/tags/support', '/de/tags/support']) {
+      const view = renderAt(path);
+      expect(await screen.findByText('TAG_PAGE_SENTINEL:support')).toBeTruthy();
+      view.unmount();
+    }
+    for (const [path, sentinel] of [
+      ['/tags/health', 'HEALTH_SENTINEL'],
+      ['/de/tags/health', 'HEALTH_SENTINEL'],
+      ['/tags/sex-relationships', 'SEX_RELATIONSHIPS_SENTINEL'],
+      ['/support', 'HELP_SENTINEL'],
+    ]) {
+      const view = renderAt(path);
+      expect(await screen.findByText(sentinel)).toBeTruthy();
+      view.unmount();
+    }
   });
 });
