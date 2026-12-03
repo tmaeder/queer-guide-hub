@@ -43,7 +43,7 @@ export const consentFlowMeta: InfographicMeta = {
       kind: 'organisation',
       publisher: 'Rape Crisis England & Wales',
       title: 'What is consent?',
-      url: 'https://rapecrisis.org.uk/get-informed/types-of-sexual-violence/what-is-consent/',
+      url: 'https://rapecrisis.org.uk/get-informed/about-sexual-violence/sexual-consent/',
       supports:
         'Consent as freely given, ongoing and revocable; the absence of a "no" is not agreement.',
     },
