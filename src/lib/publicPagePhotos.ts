@@ -53,6 +53,18 @@ export const PUBLIC_PHOTOS = {
     'camera-on-table',
     'A camera resting on a sunlit wooden table.',
   ),
+  performance: pexels(
+    4722580,
+    'cottonbro studio',
+    'drag-queen-on-a-stage',
+    'A drag performer with a silver wig and black dress posing before red stage curtains.',
+  ),
+  conversation: pexels(
+    20636856,
+    'Mâide Arslan',
+    'friends-talking-at-a-table-outside-a-cafe',
+    'Two people talking over coffee at an outdoor café.',
+  ),
   forest: pexels(
     32449304,
     'Lana Kravchenko',
@@ -62,6 +74,10 @@ export const PUBLIC_PHOTOS = {
 } satisfies Record<string, PublicPagePhoto>;
 
 const PAGE_PHOTOS: Record<string, PublicPagePhoto> = {
+  culture: PUBLIC_PHOTOS.pride,
+  competitions: PUBLIC_PHOTOS.performance,
+  'email-updates': PUBLIC_PHOTOS.conversation,
+  submit: PUBLIC_PHOTOS.teamwork,
   about: PUBLIC_PHOTOS.pride,
   'about-hub': PUBLIC_PHOTOS.pride,
   donate: PUBLIC_PHOTOS.community,

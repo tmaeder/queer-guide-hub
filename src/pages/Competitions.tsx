@@ -1,3 +1,4 @@
+import { PublicPagePhoto } from '@/components/editorial/PublicPagePhoto';
 import { useReferenceTaxonomy } from '@/hooks/useReferenceTaxonomy';
 import { useTranslation } from 'react-i18next';
 
@@ -81,6 +82,7 @@ export default function Competitions() {
           'Television series run as episodes and carry a placement grid. A pageant is decided in one night. A leather title is awarded at a convention. Each type keeps its own page, because a table that ranks them against each other answers no question anyone has.',
         )}
       </p>
+      <PublicPagePhoto slug="competitions" className="[&_img]:object-top" />
 
       {failed && (
         <p className="mt-12 text-body-lg">

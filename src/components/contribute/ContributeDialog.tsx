@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { type ReactNode, lazy, Suspense, useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   Lightbulb,
@@ -29,6 +29,7 @@ interface ContributeDialogProps {
   initialType?: string;
   initialFeedbackCategory?: string;
   screenshotBlob?: Blob | null;
+  chooserMedia?: ReactNode;
 }
 
 export function ContributeDialog({
@@ -39,6 +40,7 @@ export function ContributeDialog({
   initialType,
   initialFeedbackCategory,
   screenshotBlob,
+  chooserMedia,
 }: ContributeDialogProps) {
   const { t } = useTranslation();
   const [branch, setBranch] = useState<ContributeBranch>(initialBranch);
@@ -129,6 +131,7 @@ export function ContributeDialog({
             <h1 className="text-display font-bold text-balance">{title}</h1>
             <p className="mt-4 max-w-[60ch] text-body-lg text-muted-foreground">{description}</p>
           </header>
+          {branch === 'chooser' && chooserMedia}
           {body}
         </section>
       </PageContainer>

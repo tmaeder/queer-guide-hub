@@ -1,3 +1,4 @@
+import { PublicPagePhoto } from '@/components/editorial/PublicPagePhoto';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/integrations/supabase/client';
@@ -108,6 +109,7 @@ export default function EmailUpdates() {
             'These subscriptions are separate from account messages and the activity emails you control in account settings.',
           )}
         </p>
+        <PublicPagePhoto slug="email-updates" className="my-0 [&_img]:aspect-[8/5]" />
       </header>
       <div className="rounded-panel bg-card p-6 shadow-soft md:p-8">
         <div

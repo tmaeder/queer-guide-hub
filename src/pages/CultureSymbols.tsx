@@ -1,3 +1,4 @@
+import { PublicPagePhoto } from '@/components/editorial/PublicPagePhoto';
 import { useEffect } from 'react';
 import { useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -49,6 +50,7 @@ export default function CultureSymbols() {
           'Signs the community has used to find, mark and defend itself, with when each came into use. Some were imposed on queer people first and reclaimed later.',
         )}
       </p>
+      <PublicPagePhoto slug="culture" />
 
       {isLoading && (
         <div className="mt-12 flex justify-center">

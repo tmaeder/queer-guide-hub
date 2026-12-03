@@ -1,3 +1,4 @@
+import { PublicPagePhoto } from '@/components/editorial/PublicPagePhoto';
 import { useLocation, useParams } from 'react-router';
 import { ContributeDialog, type ContributeBranch } from '@/components/contribute/ContributeDialog';
 
@@ -15,6 +16,11 @@ export default function ContributePage({ type }: { type?: string } = {}) {
   return (
     <ContributeDialog
       mode="page"
+      chooserMedia={
+        isRoot ? (
+          <PublicPagePhoto slug="submit" className="mb-8 mt-0 [&_img]:max-h-48" />
+        ) : undefined
+      }
       initialBranch={initialBranch}
       initialType={!isRoot && slug !== 'feedback' ? slug : undefined}
     />
