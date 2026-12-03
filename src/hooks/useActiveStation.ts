@@ -103,9 +103,16 @@ export function useActiveStation(sections: RouteStation[]) {
         return;
       }
       let current = sections[0]?.id ?? '';
+      let closestTop = -Infinity;
       for (const s of sections) {
         const el = document.getElementById(s.id);
-        if (el && el.getBoundingClientRect().top <= TRIGGER_Y) current = s.id;
+        if (!el) continue;
+        const top = el.getBoundingClientRect().top;
+        // Packed cards can appear above earlier DOM siblings. Track visual proximity.
+        if (top <= TRIGGER_Y && top >= closestTop) {
+          closestTop = top;
+          current = s.id;
+        }
       }
       setActiveId((prev) => {
         // Only a move *between* stations counts. The first resolve goes from

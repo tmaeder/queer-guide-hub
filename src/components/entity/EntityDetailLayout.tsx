@@ -1,3 +1,4 @@
+import { KnowledgeBento } from '@/components/knowledge/KnowledgeBento';
 import { type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react';
@@ -26,6 +27,7 @@ export interface EntityDetailLayoutProps {
   hero: ReactNode;
   tabs: EntityDetailTab[];
   sidebar?: ReactNode;
+  related?: ReactNode;
   breadcrumbs?: EntityDetailBreadcrumb[];
   /** Entity type label (e.g. 'venue') — reserved for analytics/telemetry hooks */
   entityType: string;
@@ -45,6 +47,7 @@ export function EntityDetailLayout({
   hero,
   tabs,
   sidebar,
+  related,
   breadcrumbs,
   entityType: _entityType,
   entityId: _entityId,
@@ -112,55 +115,58 @@ export function EntityDetailLayout({
         data-testid="entity-detail-layout"
         className={variant === 'knowledge' ? 'knowledge-bento knowledge-personality' : undefined}
       >
-        {variant !== 'knowledge' && <div className="mb-6">{hero}</div>}
+        <KnowledgeBento enabled={variant === 'knowledge'}>
+          {variant !== 'knowledge' && <div className="mb-6">{hero}</div>}
 
-        <div
-          className={
-            variant === 'knowledge'
-              ? 'knowledge-bento-lead'
-              : `grid grid-cols-1 ${sidebar ? 'md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]' : ''} gap-6`
-          }
-        >
-          <div className={variant === 'knowledge' ? 'knowledge-bento-story min-w-0' : 'min-w-0'}>
-            {variant === 'knowledge' && <div className="knowledge-bento-opening">{hero}</div>}
-            {tabs.length > 0 && (
-              <Tabs value={activeTab} onValueChange={handleTabChange}>
-                {/* A lone tab is just chrome — render its panel directly. */}
-                {tabs.length > 1 && (
-                  <TabsList>
-                    {tabs.map((tab) => (
-                      <TabsTrigger key={tab.id} value={tab.id}>
-                        {tab.label}
-                      </TabsTrigger>
-                    ))}
-                  </TabsList>
-                )}
-                <AnimatePresence mode="wait" initial={false}>
-                  {tabs.map((tab) =>
-                    tab.id === activeTab ? (
-                      <TabsContent key={tab.id} value={tab.id} forceMount>
-                        <motion.div
-                          key={tab.id}
-                          initial={{ opacity: 0, filter: 'blur(4px)' }}
-                          animate={{ opacity: 1, filter: 'blur(0px)' }}
-                          exit={{ opacity: 0, filter: 'blur(4px)' }}
-                          transition={tweens.fast}
-                        >
-                          {tab.content}
-                        </motion.div>
-                      </TabsContent>
-                    ) : null,
+          <div
+            className={
+              variant === 'knowledge'
+                ? 'knowledge-bento-lead'
+                : `grid grid-cols-1 ${sidebar ? 'md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]' : ''} gap-6`
+            }
+          >
+            <div className={variant === 'knowledge' ? 'knowledge-bento-story min-w-0' : 'min-w-0'}>
+              {variant === 'knowledge' && <div className="knowledge-bento-opening">{hero}</div>}
+              {tabs.length > 0 && (
+                <Tabs value={activeTab} onValueChange={handleTabChange}>
+                  {/* A lone tab is just chrome — render its panel directly. */}
+                  {tabs.length > 1 && (
+                    <TabsList>
+                      {tabs.map((tab) => (
+                        <TabsTrigger key={tab.id} value={tab.id}>
+                          {tab.label}
+                        </TabsTrigger>
+                      ))}
+                    </TabsList>
                   )}
-                </AnimatePresence>
-              </Tabs>
+                  <AnimatePresence mode="wait" initial={false}>
+                    {tabs.map((tab) =>
+                      tab.id === activeTab ? (
+                        <TabsContent key={tab.id} value={tab.id} forceMount>
+                          <motion.div
+                            key={tab.id}
+                            initial={{ opacity: 0, filter: 'blur(4px)' }}
+                            animate={{ opacity: 1, filter: 'blur(0px)' }}
+                            exit={{ opacity: 0, filter: 'blur(4px)' }}
+                            transition={tweens.fast}
+                          >
+                            {tab.content}
+                          </motion.div>
+                        </TabsContent>
+                      ) : null,
+                    )}
+                  </AnimatePresence>
+                </Tabs>
+              )}
+            </div>
+            {sidebar && (
+              <aside className={variant === 'knowledge' ? 'knowledge-bento-rail' : undefined}>
+                {sidebar}
+              </aside>
             )}
           </div>
-          {sidebar && (
-            <aside className={variant === 'knowledge' ? 'knowledge-bento-rail' : undefined}>
-              {sidebar}
-            </aside>
-          )}
-        </div>
+          {related}
+        </KnowledgeBento>
       </PageContainer>
     </>
   );

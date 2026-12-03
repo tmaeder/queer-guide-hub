@@ -3910,3 +3910,92 @@ label a:hover {
 .knowledge-bento-modules > section > figure > figcaption {
   padding: 1rem 0 0;
 }
+
+.knowledge-bento-pack {
+  display: contents;
+}
+
+@media (min-width: 1024px) {
+  .knowledge-bento-pack[data-packed] {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: 1px;
+    grid-auto-flow: row dense;
+    column-gap: var(--knowledge-gap);
+    align-items: start;
+  }
+
+  .knowledge-bento-pack[data-packed]
+    :is(
+      .knowledge-bento-lead,
+      .knowledge-bento-main,
+      .knowledge-bento-modules,
+      .knowledge-bento-rail,
+      .knowledge-bento-exploration,
+      .knowledge-bento-related-group,
+      [data-bento-group]
+    ),
+  .knowledge-milestone .knowledge-bento-pack[data-packed] .knowledge-bento-rail > div {
+    display: contents;
+  }
+
+  .knowledge-bento-pack [data-bento-card] {
+    grid-column: span 1;
+    align-self: start;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .knowledge-bento-pack
+    [data-bento-card]:is(.knowledge-bento-story, .knowledge-bento-opening, .knowledge-bento-wide) {
+    grid-column: span 2;
+  }
+
+  .knowledge-bento-pack
+    [data-bento-card]:is(
+      .knowledge-bento-full,
+      .knowledge-bento-related,
+      .knowledge-bento-footer,
+      [id='sexual-health'],
+      [id='figure'],
+      [id='taxonomy'],
+      [id='personality-history'],
+      [id='personality-competitions'],
+      [id='venues'],
+      [id='events'],
+      [id='news'],
+      [id='shop'],
+      [id='communities']
+    ) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1024px) {
+  .knowledge-observance .knowledge-bento-pack [data-bento-card] {
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: var(--knowledge-pad);
+    border: 1px solid hsl(var(--border-hairline) / var(--hairline-alpha));
+    border-radius: var(--radius-container);
+    background: hsl(var(--card));
+  }
+}
+
+.knowledge-observance-body-frame {
+  display: contents;
+}
+@media (min-width: 1024px) {
+  .knowledge-observance-body-frame {
+    display: block;
+  }
+}
+
+@media (min-width: 1024px) {
+  .knowledge-bento-pack
+    .knowledge-bento-modules
+    > [data-bento-card]:has(table, canvas, svg[role='img']) {
+    grid-column: 1 / -1;
+  }
+}

@@ -1,3 +1,4 @@
+import { KnowledgeBento } from '@/components/knowledge/KnowledgeBento';
 import { Fragment } from 'react';
 import { motion, useScroll, useSpring } from 'motion/react';
 import { useBreadcrumbs } from '@/contexts/BreadcrumbContext';
@@ -78,47 +79,51 @@ export function EntityDetailScroll({ descriptor, loading, error }: EntityDetailS
         data-testid="entity-detail-layout"
         className={isKnowledge ? 'knowledge-bento knowledge-milestone' : undefined}
       >
-        <div className={isKnowledge ? 'knowledge-bento-opening' : 'mb-6'}>{hero}</div>
+        <KnowledgeBento enabled={isKnowledge}>
+          <div className={isKnowledge ? 'knowledge-bento-opening' : 'mb-6'}>{hero}</div>
 
-        {personalization && <EntityPersonalizationBand inputs={personalization} className="mb-6" />}
-
-        <div
-          className={
-            isKnowledge
-              ? 'knowledge-bento-lead'
-              : `grid grid-cols-1 ${sidebar ? 'md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]' : ''} gap-6`
-          }
-        >
-          <div className={isKnowledge ? 'knowledge-bento-modules' : 'flex flex-col gap-10'}>
-            {visibleSections.map((section) => (
-              <Fragment key={section.id}>{section.render()}</Fragment>
-            ))}
-          </div>
-          {sidebar && (
-            <aside className={isKnowledge ? 'knowledge-bento-rail' : undefined}>{sidebar}</aside>
+          {personalization && (
+            <EntityPersonalizationBand inputs={personalization} className="mb-6" />
           )}
-        </div>
 
-        {related && (
-          <div className="pb-28 md:pb-12">
-            {related.type === 'venue' ? (
-              <NearbyVenues id={related.id} />
-            ) : (
-              <>
-                <SimilarItems
-                  entity={{ type: related.type, id: related.id }}
-                  title={related.title}
-                  className="mt-10"
-                />
-                <MoreLikeThisByTag
-                  entityType={related.type}
-                  entityId={related.id}
-                  className="mt-10"
-                />
-              </>
+          <div
+            className={
+              isKnowledge
+                ? 'knowledge-bento-lead'
+                : `grid grid-cols-1 ${sidebar ? 'md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]' : ''} gap-6`
+            }
+          >
+            <div className={isKnowledge ? 'knowledge-bento-modules' : 'flex flex-col gap-10'}>
+              {visibleSections.map((section) => (
+                <Fragment key={section.id}>{section.render()}</Fragment>
+              ))}
+            </div>
+            {sidebar && (
+              <aside className={isKnowledge ? 'knowledge-bento-rail' : undefined}>{sidebar}</aside>
             )}
           </div>
-        )}
+
+          {related && (
+            <div className={isKnowledge ? 'knowledge-bento-related-group' : 'pb-28 md:pb-12'}>
+              {related.type === 'venue' ? (
+                <NearbyVenues id={related.id} />
+              ) : (
+                <>
+                  <SimilarItems
+                    entity={{ type: related.type, id: related.id }}
+                    title={related.title}
+                    className="mt-10"
+                  />
+                  <MoreLikeThisByTag
+                    entityType={related.type}
+                    entityId={related.id}
+                    className="mt-10"
+                  />
+                </>
+              )}
+            </div>
+          )}
+        </KnowledgeBento>
       </PageContainer>
 
       {overlays}
