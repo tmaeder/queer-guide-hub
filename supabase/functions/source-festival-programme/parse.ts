@@ -121,7 +121,18 @@ export function programmeReject(event: JsonLdEvent, scan: FestivalScan): string 
   }
   const start = Date.parse(event.start), end = Date.parse(event.end ?? event.start)
   const editionFrom=Date.parse(scan.start_date),editionUntil=Date.parse(scan.end_date)
-  const from = editionFrom - 14 * 86400000, until = editionUntil + 86400000
+  const boundary=(instant:number,followingDay=false)=>{
+    // Catalogue calendar dates use UTC midnight; their actual boundary is local midnight.
+    const zone=scan.timezone??'UTC'
+    const local=new Intl.DateTimeFormat('sv-SE',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date(instant))
+    const date=instant%86400000===0?new Date(instant).toISOString().slice(0,10):local.endsWith('00:00:00')?local.slice(0,10):null
+    if(!date)return instant
+    const day=new Date(Date.parse(`${date}T00:00:00Z`)+(followingDay?86400000:0)).toISOString().slice(0,10)
+    return Date.parse(localDateTime(day,'00:00',zone))
+  }
+  let from:number,until:number
+  try {from=boundary(editionFrom)-14*86400000;until=boundary(editionUntil,true)}
+  catch {return 'invalid_edition_boundary'}
   if (end < start || start < from || end > until + 6 * 3600000) return 'outside_edition'
   if (nameKey(event.title) === nameKey(scan.name) || nameKey(event.title) === nameKey(scan.edition_title)) return 'umbrella'
   // An event occupying the whole festival is another umbrella, not a programme item.
