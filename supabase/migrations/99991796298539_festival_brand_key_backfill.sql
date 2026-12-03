@@ -45,8 +45,6 @@
 -- edition's own city must equal the brand's -- the P3 invariant of
 -- 99991795355942 -- so this can never key a brand off an edition in another city.
 
-begin;
-
 with target as (
   select f.id,
          public.dedup_despace(public.festival_brand_name(e.title)) as key
@@ -105,23 +103,33 @@ begin
     raise exception 'P2 failed: % festival brand(s) with a live edition still carry brand_key NULL, so the hub and festivals_crawlable both omit them', v_bad;
   end if;
 
+  -- P3/P4 name specific prod rows, so they are guarded on the row EXISTING.
+  -- Asserting them unconditionally made them exact-match PRECONDITIONS wearing a
+  -- postcondition's clothes: CI builds this from a dated snapshot that predates
+  -- the 2026-12-02 Arosa row, so the first version of this file raised
+  -- 'P3 failed' there and took the whole `db push` down with it. On prod both
+  -- rows exist, so both are really checked; on a fresh or trimmed database they
+  -- correctly say nothing. The corpus-wide claim this migration exists to reach
+  -- is P2, which is unconditional.
+
   -- The repaired row is reachable by the exact lookup run_festival_brand_link
   -- uses, which is what makes next year's pass idempotent instead of duplicating.
-  if not exists (
-    select 1 from public.festivals
-     where slug = 'arosa-gay-ski-week' and brand_key = 'arosagayskiweek'
-  ) then
-    raise exception 'P3 failed: arosa-gay-ski-week did not take the derived brand_key';
+  if exists (select 1 from public.festivals where slug = 'arosa-gay-ski-week')
+     and not exists (
+       select 1 from public.festivals
+        where slug = 'arosa-gay-ski-week' and brand_key = 'arosagayskiweek'
+     ) then
+    raise exception 'P3 failed: arosa-gay-ski-week exists but did not take the derived brand_key';
   end if;
 
-  -- Mirror: the brands that were already keyed must not have been touched.
-  if not exists (
-    select 1 from public.festivals
-     where slug = 'aspen-gay-ski-week' and brand_key = 'aspengayskiweek'
-  ) then
+  -- Mirror: a brand that was already keyed must not have been touched. Without
+  -- this, a sweep that keyed everything from the wrong edition would satisfy P2.
+  if exists (select 1 from public.festivals where slug = 'aspen-gay-ski-week')
+     and not exists (
+       select 1 from public.festivals
+        where slug = 'aspen-gay-ski-week' and brand_key = 'aspengayskiweek'
+     ) then
     raise exception 'P4 failed: a previously keyed brand lost its key';
   end if;
 end
 $verify$;
-
-commit;
