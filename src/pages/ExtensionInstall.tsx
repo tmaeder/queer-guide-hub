@@ -1,3 +1,4 @@
+import { PublicPagePhoto } from '@/components/editorial/PublicPagePhoto';
 import { useEffect, useState } from 'react';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { useTranslation } from 'react-i18next';
@@ -115,6 +116,7 @@ export default function ExtensionInstall() {
         </div>
       </div>
 
+      <PublicPagePhoto slug="extension" />
       <Captures />
 
       {ext ? (

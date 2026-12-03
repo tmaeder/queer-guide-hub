@@ -1,3 +1,5 @@
+import { publicPagePhoto } from '@/lib/publicPagePhotos';
+import { PublicPagePhoto } from '@/components/editorial/PublicPagePhoto';
 /**
  * CMSRoutePage — Renders CMS-managed pages at fixed routes.
  *
@@ -167,6 +169,7 @@ export default function CMSRoutePage({ slug }: CMSRoutePageProps) {
             <p className="mt-4 max-w-2xl text-body-lg text-muted-foreground">{page.subtitle}</p>
           )}
         </header>
+        <PublicPagePhoto slug="legal" />
 
         <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
           {/* Line order, not alphabetical. The hook sorts by title, which put
@@ -285,6 +288,7 @@ export default function CMSRoutePage({ slug }: CMSRoutePageProps) {
       html={sanitizedHtml}
       dateLabel={t('cms.updated', 'Updated')}
       date={page.updated_at}
+      photo={publicPagePhoto(slug, page.parent_slug)}
       cover={
         page.cover_image_url
           ? { url: page.cover_image_url, alt: page.cover_image_alt || page.title }

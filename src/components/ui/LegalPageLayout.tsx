@@ -1,3 +1,4 @@
+import { PublicPagePhoto } from '@/components/editorial/PublicPagePhoto';
 import React from 'react';
 import { cn } from '@/lib/utils';
 import { PageContainer, STICKY_RAIL_UNDER_HEADER } from '@/components/layout/PageContainer';
@@ -108,6 +109,7 @@ export const LegalPageLayout = ({
           </p>
         )}
       </header>
+      <PublicPagePhoto slug={slug} />
 
       {/* Mobile route strip — replaces the old disclosure TOC. Sticks under the
           header and bleeds to the viewport edge at every breakpoint. */}

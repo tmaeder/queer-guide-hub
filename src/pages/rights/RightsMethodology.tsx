@@ -1,3 +1,4 @@
+import { PublicPagePhoto } from '@/components/editorial/PublicPagePhoto';
 import { useTranslation } from 'react-i18next';
 import { CopyableSnippet } from '@/components/ui/copyable-snippet';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
@@ -267,16 +268,19 @@ export default function RightsMethodology() {
         },
       ]}
       header={
-        <PageHero
-          bare
-          size="md"
-          eyebrow={t('rights.methodology.heroLine', 'Rights line · Methodology')}
-          title={t('rights.methodology.title', 'How the equality score is calculated')}
-          lede={t(
-            'rights.methodology.lede',
-            'The equality score is a 0–100 number we compute every night from the ILGA World Database. This page lists every weight, the range, the tier cutoffs and the cases the score gets wrong.',
-          )}
-        />
+        <>
+          <PageHero
+            bare
+            size="md"
+            eyebrow={t('rights.methodology.heroLine', 'Rights line · Methodology')}
+            title={t('rights.methodology.title', 'How the equality score is calculated')}
+            lede={t(
+              'rights.methodology.lede',
+              'The equality score is a 0–100 number we compute every night from the ILGA World Database. This page lists every weight, the range, the tier cutoffs and the cases the score gets wrong.',
+            )}
+          />
+          <PublicPagePhoto slug="methodology" />
+        </>
       }
       sections={sections}
     />

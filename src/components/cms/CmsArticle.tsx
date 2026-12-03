@@ -1,3 +1,5 @@
+import { PublicPagePhoto } from '@/components/editorial/PublicPagePhoto';
+import type { PublicPagePhoto as Photo } from '@/lib/publicPagePhotos';
 import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
@@ -20,6 +22,7 @@ interface CmsArticleProps {
   /** A real timestamp from the row; nothing is shown without one. */
   dateLabel?: string | null;
   date?: string | null;
+  photo?: Photo;
   cover?: { url: string; alt: string } | null;
   children?: ReactNode;
 }
@@ -38,6 +41,7 @@ export function CmsArticle({
   dateLabel,
   date,
   cover,
+  photo,
   children,
 }: CmsArticleProps) {
   const { t } = useTranslation();
@@ -50,7 +54,7 @@ export function CmsArticle({
 
   return (
     <PageContainer>
-      {cover && (
+      {!photo && cover && (
         <img
           src={cover.url}
           alt={cover.alt}
@@ -72,6 +76,7 @@ export function CmsArticle({
           </p>
         )}
       </header>
+      {photo && <PublicPagePhoto photo={photo} />}
 
       {top.length >= MIN_CONTENTS_SECTIONS && (
         <details className="mt-6 max-w-reading rounded-element bg-muted px-4 py-2">

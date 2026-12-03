@@ -1,3 +1,4 @@
+import { PublicPagePhoto } from '@/components/editorial/PublicPagePhoto';
 import { useTranslation } from 'react-i18next';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { Button } from '@/components/ui/button';
@@ -172,6 +173,7 @@ export default function AppInstall() {
           )
         )}
       </header>
+      <PublicPagePhoto slug="app" className="my-0" />
 
       <section aria-labelledby="app-why" className="space-y-4">
         <h2 id="app-why" className="text-headline font-bold">
