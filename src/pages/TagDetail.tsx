@@ -922,7 +922,7 @@ export default function TagDetail() {
           so the route strip's station order still matches. */}
       <section
         aria-labelledby={showExplore ? 'tag-explore' : undefined}
-        className={showExplore ? 'knowledge-bento-related grid gap-8' : 'contents'}
+        className={showExplore ? 'knowledge-bento-exploration grid gap-8' : 'contents'}
       >
         {showExplore && (
           <p id="tag-explore" className="sr-only">
