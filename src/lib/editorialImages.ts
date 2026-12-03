@@ -1,8 +1,10 @@
+import { PUBLIC_PHOTOS } from './publicPagePhotos';
 /**
  * Editorial image manifest for the six footer-class public pages
  * (/about, /contact, /donate, /legal, /terms, /accessibility).
  *
- * Heroes for the community-facing pages use authentic, CC-licensed Pride
+ * Donate uses locally served Pexels photography from publicPagePhotos.
+ * Other community-facing pages use authentic, CC-licensed Pride
  * and community photography from Wikimedia Commons — global and real, not
  * generic stock. Each entry pairs a primary remote URL with a local
  * fallback from `/public/images/fallback/`. If the remote URL fails,
@@ -91,40 +93,8 @@ export const EDITORIAL_IMAGES: Record<
     },
   },
   donate: {
-    hero: {
-      src: wm('1/1a', 'Madrid_Pride_2025_-_Demonstration_-_250705_204321.jpg'),
-      fallback: LOCAL.warmTexture,
-      alt: 'Two people at a Pride march, one waving a rainbow flag.',
-      credit: 'Madrid Pride 2025 — Barcex, CC BY-SA 4.0, via Wikimedia Commons',
-    },
-    extras: [
-      {
-        // Verified safe spaces tile
-        src: wm(
-          'a/af',
-          'DUBLIN_2015_LGBTQ_PRIDE_FESTIVAL_%28PREPARING_FOR_THE_PARADE%29_REF-106227_%2819029480288%29.jpg',
-        ),
-        fallback: LOCAL.softTexture,
-        alt: 'People preparing banners and flags before a Pride parade.',
-        credit: 'Dublin LGBTQ Pride — William Murphy, CC BY-SA 2.0, via Wikimedia Commons',
-      },
-      {
-        // Free for everyone tile
-        src: wm('2/2a', 'Marcha_del_orgullo_LGBTIQ%2B_en_Tacna%2C_Per%C3%BA%2C_junio_2025_12.jpg'),
-        fallback: LOCAL.calmTexture,
-        alt: 'Marchers carry a rainbow flag through the streets of Tacna, Peru.',
-        credit:
-          'Marcha del orgullo, Tacna — Silvia Margaret Bardales Quispe, CC BY-SA 4.0, via Wikimedia Commons',
-      },
-      {
-        // Independent + global tile
-        src: wm('d/df', 'Marcha_del_orgullo_LGBTIQ%2B_en_Tacna%2C_Per%C3%BA%2C_junio_2025_24.jpg'),
-        fallback: LOCAL.warmTexture,
-        alt: 'A Pride march fills a street in Tacna, Peru.',
-        credit:
-          'Marcha del orgullo, Tacna — Silvia Margaret Bardales Quispe, CC BY-SA 4.0, via Wikimedia Commons',
-      },
-    ],
+    hero: PUBLIC_PHOTOS.community,
+    extras: [PUBLIC_PHOTOS.code, PUBLIC_PHOTOS.teamwork, PUBLIC_PHOTOS.pride],
   },
   legal: {
     hero: {

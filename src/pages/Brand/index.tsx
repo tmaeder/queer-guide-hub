@@ -1,3 +1,4 @@
+import { PublicPagePhoto } from '@/components/editorial/PublicPagePhoto';
 import { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -35,6 +36,7 @@ export default function BrandGuidelines() {
           below.
         </p>
       </header>
+      <PublicPagePhoto slug="brand" className="my-0" />
 
       {/* Colors */}
       <section className="flex flex-col gap-8">

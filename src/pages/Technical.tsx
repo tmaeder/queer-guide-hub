@@ -1,3 +1,4 @@
+import { PublicPagePhoto } from '@/components/editorial/PublicPagePhoto';
 import { useTranslation } from 'react-i18next';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
@@ -73,6 +74,7 @@ export default function Technical() {
           )}
         </p>
       </header>
+      <PublicPagePhoto slug="technical" />
 
       {TECHNICAL_GROUPS.map((group) => (
         <section key={group.id} className="mt-12" aria-labelledby={`technical-${group.id}`}>

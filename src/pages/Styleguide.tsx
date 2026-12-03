@@ -1,3 +1,4 @@
+import { PublicPagePhoto } from '@/components/editorial/PublicPagePhoto';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMeta } from '@/hooks/useMeta';
@@ -249,6 +250,7 @@ export default function Styleguide() {
         'styleguide.lede',
         'The voice rules, the words we use and the words we do not, and the reasoning behind both. Community editors maintain this page, and the same rules are compiled into the instructions our automated content pipelines run on.',
       )}
+      featured={<PublicPagePhoto slug="styleguide" className="my-0" />}
       sections={sections}
       loading={isLoading}
       error={(error as Error) ?? null}

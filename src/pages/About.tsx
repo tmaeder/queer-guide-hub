@@ -1,3 +1,4 @@
+import { PublicPagePhoto } from '@/components/editorial/PublicPagePhoto';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
@@ -576,6 +577,7 @@ export default function About() {
             'Queer Guide maps the places, events and people that make up queer life. Built from open data and public feeds, credited source by source, free for everyone, everywhere in the world.',
           )}
         </p>
+        <PublicPagePhoto slug="about" />
         <NetworkDiagram
           className="mt-10"
           label={t(
