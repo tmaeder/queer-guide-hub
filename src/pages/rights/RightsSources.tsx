@@ -1,3 +1,4 @@
+import { PublicPagePhoto } from '@/components/editorial/PublicPagePhoto';
 import { KnowledgeReadingLinks } from '@/components/knowledge/KnowledgeReadingLinks';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -430,44 +431,47 @@ export default function RightsSources() {
         },
       ]}
       header={
-        <PageHero
-          bare
-          size="md"
-          eyebrow={t('rights.sources.heroLine', 'Rights line · Method')}
-          title={t('rights.sources.title', 'Where this data comes from')}
-          lede={t(
-            'rights.sources.lede',
-            'We publish the legal status of LGBTQ+ people in every country and territory we cover. This page says who recorded it, how often we refresh it, how much of it we actually hold, and the questions it cannot answer.',
-          )}
-          className="overflow-visible"
-        >
-          <KnowledgeReadingLinks
-            links={[
-              { href: '#source', label: t('rights.sources.section.source', 'The source') },
-              {
-                href: '/tags/rights-by-country/methodology',
-                label: t('rights.methodology.breadcrumb', 'Methodology'),
-              },
-              {
-                href: '/tags/rights-by-country',
-                label: t('header.nav.rightsByCountry', 'Rights by country'),
-              },
-              {
-                href: '/tags/rights-by-country/trans',
-                label: t('rights.trans.title', 'Trans rights and safety'),
-              },
-            ]}
-          />
-          <MethodRoute
-            stops={methodStops}
-            ariaLabel={t('rights.sources.route.aria', 'Method route')}
-            lineLabel={t('rights.sources.heroLine', 'Rights line · Method')}
-            stationCountLabel={t('rights.sources.route.stationCount', {
-              defaultValue: '{{count}} stations',
-              count: sections.length,
-            })}
-          />
-        </PageHero>
+        <>
+          <PageHero
+            bare
+            size="md"
+            eyebrow={t('rights.sources.heroLine', 'Rights line · Method')}
+            title={t('rights.sources.title', 'Where this data comes from')}
+            lede={t(
+              'rights.sources.lede',
+              'We publish the legal status of LGBTQ+ people in every country and territory we cover. This page says who recorded it, how often we refresh it, how much of it we actually hold, and the questions it cannot answer.',
+            )}
+            className="overflow-visible"
+          >
+            <KnowledgeReadingLinks
+              links={[
+                { href: '#source', label: t('rights.sources.section.source', 'The source') },
+                {
+                  href: '/tags/rights-by-country/methodology',
+                  label: t('rights.methodology.breadcrumb', 'Methodology'),
+                },
+                {
+                  href: '/tags/rights-by-country',
+                  label: t('header.nav.rightsByCountry', 'Rights by country'),
+                },
+                {
+                  href: '/tags/rights-by-country/trans',
+                  label: t('rights.trans.title', 'Trans rights and safety'),
+                },
+              ]}
+            />
+            <MethodRoute
+              stops={methodStops}
+              ariaLabel={t('rights.sources.route.aria', 'Method route')}
+              lineLabel={t('rights.sources.heroLine', 'Rights line · Method')}
+              stationCountLabel={t('rights.sources.route.stationCount', {
+                defaultValue: '{{count}} stations',
+                count: sections.length,
+              })}
+            />
+          </PageHero>
+          <PublicPagePhoto slug="sources" />
+        </>
       }
       sections={sections}
     />

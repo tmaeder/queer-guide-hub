@@ -1,3 +1,4 @@
+import { publicPagePhoto } from '@/lib/publicPagePhotos';
 /**
  * Public page renderer for cms_pages.
  * Route: /p/:slug
@@ -78,6 +79,7 @@ export default function Page() {
       // changed, not when it first went live.
       dateLabel={t('cms.updated', 'Updated')}
       date={page.updated_at}
+      photo={publicPagePhoto(page.slug, page.parent_slug)}
       cover={
         page.cover_image_url
           ? { url: page.cover_image_url, alt: page.cover_image_alt || page.title }

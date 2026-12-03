@@ -1,3 +1,4 @@
+import { publicPagePhoto } from '../src/lib/publicPagePhotos';
 import { translatedDetailHead, translatedRouteHead } from './_lib/translatedRoutes';
 import { publicDocumentDelivery } from './_lib/publicDocumentDelivery';
 import { proxyAppAssociation } from '../supabase/functions/_shared/redirect-app-association-proxy';
@@ -342,10 +343,14 @@ export const onRequest: PagesFunction<Env> = async (context) => {
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+    const photo = publicPagePhoto(cleanPath.slice(1));
+    const photoHtml = photo
+      ? `<figure style="margin:2rem 0"><img src="${escape(photo.src)}" srcset="${escape(photo.srcSet)}" sizes="(max-width:768px) 100vw, 1024px" alt="${escape(photo.alt)}" width="1600" height="1000" style="width:100%;height:auto;max-height:360px;object-fit:cover;border-radius:8px" decoding="async"><figcaption style="font-size:.75rem"><a href="${escape(photo.source)}">${escape(photo.credit ?? '')}</a></figcaption></figure>`
+      : '';
     const sections = document.markdown
       .split('\n\n')
       .map((block) => {
-        if (block.startsWith('# ')) return `<h1>${escape(block.slice(2))}</h1>`;
+        if (block.startsWith('# ')) return `<h1>${escape(block.slice(2))}</h1>${photoHtml}`;
         if (block.startsWith('## ')) return `<h2>${escape(block.slice(3))}</h2>`;
         // The full Markdown stays readable in HTML with links and commands.
         return `<p style="white-space:pre-wrap">${escape(block).replace(/\[([^\]]+)\]\((https:\/\/[^)]+)\)/g, '<a href="$2">$1</a>')}</p>`;
