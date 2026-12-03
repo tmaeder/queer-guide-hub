@@ -96,6 +96,7 @@ export function SinglePage({
         <div
           className={cn(
             'flex flex-wrap items-center gap-2',
+            layout === 'knowledge' && 'knowledge-bento-actions',
             density === 'compact' ? 'mt-4' : 'mt-6',
           )}
         >
@@ -142,7 +143,9 @@ export function SinglePage({
         {headerMedia ? (
           <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-12">
             <div className="min-w-0">{masthead}</div>
-            <div className="min-w-0">{headerMedia}</div>
+            <div className={cn('min-w-0', layout === 'knowledge' && 'knowledge-bento-media')}>
+              {headerMedia}
+            </div>
           </div>
         ) : (
           masthead

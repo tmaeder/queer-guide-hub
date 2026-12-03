@@ -819,8 +819,6 @@ export default function TagDetail() {
 
   const reading = (
     <>
-      {!articlePhoto && displayDescription && facts.length > 0 && <FactGrid facts={facts} />}
-
       {stations.length > 1 && (
         <RouteStrip
           stations={stations}
@@ -835,14 +833,14 @@ export default function TagDetail() {
       {tag.long_description && (
         <section id="about" className={`${SECTION_SCROLL_MARGIN} knowledge-bento-prose`}>
           {wiki ? (
-            <div className={articlePhoto ? undefined : 'mt-6'}>
+            <div>
               <TagWikiContent html={wiki.htmlWithIds} currentSlug={tag.slug} />
             </div>
           ) : tag.long_description ? (
             <GlossaryLinkedProse
               text={tag.long_description}
               currentSlug={tag.slug}
-              className={articlePhoto ? 'qg-cms-body' : 'qg-cms-body mt-6'}
+              className="qg-cms-body"
             />
           ) : null}
         </section>
@@ -947,7 +945,11 @@ export default function TagDetail() {
 
   const rail = (
     <>
-      {articlePhoto && displayDescription && facts.length > 0 && <FactGrid facts={facts} />}
+      {facts.length > 0 && <FactGrid facts={facts} />}
+      <KnowledgeReadingLinks
+        links={readingLinks.filter((link) => link.href !== '#about').slice(0, 3)}
+      />
+      <TagAliasesDisplay tagId={tag.id} />
       {stats.length > 0 && (
         <SidebarCard title={t('tags.detail.whereItAppears', 'Where it appears')}>
           {/* Plain labels: StatLine keys its rows by `label`, so it takes a
@@ -1166,17 +1168,12 @@ export default function TagDetail() {
           ) : undefined
         }
         tags={
-          <div className="grid gap-4">
-            {!displayDescription && facts.length > 0 && <FactGrid facts={facts} />}
+          tag.is_sensitive ? (
             <TagSafetyCallout
               isSensitive={tag.is_sensitive}
               topics={(tag as { sensitive_topics?: string[] | null }).sensitive_topics}
             />
-            <KnowledgeReadingLinks
-              links={readingLinks.filter((link) => link.href !== '#about').slice(0, 3)}
-            />
-            <TagAliasesDisplay tagId={tag.id} />
-          </div>
+          ) : undefined
         }
         action={
           <div className="flex items-center gap-2">
