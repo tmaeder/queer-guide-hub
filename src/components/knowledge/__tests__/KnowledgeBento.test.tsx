@@ -64,7 +64,7 @@ it('repacks resized and newly loaded cards, then restores document flow on phone
   expect(container.textContent).toBe('ArticleLoaded sources');
 });
 
-it('balances shorter column endings against the following full-width row', async () => {
+it('keeps short cards at intrinsic height even beside taller cards', async () => {
   vi.stubGlobal('matchMedia', () => ({
     matches: true,
     addEventListener() {},
@@ -88,13 +88,14 @@ it('balances shorter column endings against the following full-width row', async
   const { container } = render(
     <KnowledgeBento>
       <section data-test-box="0,0,200,200">Article</section>
-      <section data-testid="short" data-test-box="216,0,100,80">
+      <section data-testid="short" data-test-box="216,0,100,80" style={{ minHeight: 44 }}>
         Sources
       </section>
       <section data-test-box="0,216,316,60">Full-width collection</section>
     </KnowledgeBento>,
   );
   (container.firstElementChild as HTMLElement).style.columnGap = '16px';
-  await waitFor(() => expect(screen.getByTestId('short').style.minHeight).toBe('200px'));
-  expect(screen.getByTestId('short').style.gridRowEnd).toBe('span 216');
+  await waitFor(() => expect(screen.getByTestId('short').style.gridRowEnd).toBe('span 96'));
+  expect(screen.getByTestId('short').style.minHeight).toBe('44px');
+  expect(screen.getByTestId('short').style.height).toBe('');
 });
