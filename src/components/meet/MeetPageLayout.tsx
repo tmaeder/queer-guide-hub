@@ -10,6 +10,7 @@ export function MeetPageLayout({
   description,
   actions,
   opening,
+  illustration,
   children,
 }: {
   title: ReactNode;
@@ -17,6 +18,7 @@ export function MeetPageLayout({
   actions?: ReactNode;
   /** An editorial opening, as used on the main discovery pages. */
   opening?: ReactNode;
+  illustration?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -34,6 +36,7 @@ export function MeetPageLayout({
             <div className="min-w-0">
               <PageIntro title={title} lede={description} />
               {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+              {illustration}
             </div>
           ) : (
             <div className="min-w-0 space-y-2">

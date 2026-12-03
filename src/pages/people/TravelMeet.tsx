@@ -1,3 +1,4 @@
+import { PublicPagePhoto } from '@/components/editorial/PublicPagePhoto';
 import { useState, useEffect, useRef, type FormEvent } from 'react';
 import { useLocation, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -274,6 +275,7 @@ export function TravelMeetExperience({ resolvedCityId }: { resolvedCityId?: stri
         'meetCompany.lede',
         'A coffee, a walk, a night out. Find someone to share it with.',
       )}
+      illustration={<PublicPagePhoto slug="meet" className="mb-0 mt-6 [&_img]:aspect-[8/5]" />}
       opening={
         <form
           id="meet-search"

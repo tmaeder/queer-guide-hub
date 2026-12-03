@@ -53,6 +53,18 @@ export const PUBLIC_PHOTOS = {
     'camera-on-table',
     'A camera resting on a sunlit wooden table.',
   ),
+  document: pexels(
+    7841506,
+    'RDNE Stock project',
+    'close-up-shot-of-a-person-writing-on-a-contract',
+    'A hand holding a pen while writing on a printed document.',
+  ),
+  friends: pexels(
+    4921520,
+    'RDNE Stock project',
+    'group-of-friends-hanging-out-on-a-cafe',
+    'Friends sharing coffee and conversation around a café table.',
+  ),
   performance: pexels(
     4722580,
     'cottonbro studio',
@@ -74,6 +86,7 @@ export const PUBLIC_PHOTOS = {
 } satisfies Record<string, PublicPagePhoto>;
 
 const PAGE_PHOTOS: Record<string, PublicPagePhoto> = {
+  meet: PUBLIC_PHOTOS.friends,
   culture: PUBLIC_PHOTOS.pride,
   competitions: PUBLIC_PHOTOS.performance,
   'email-updates': PUBLIC_PHOTOS.conversation,
@@ -88,7 +101,7 @@ const PAGE_PHOTOS: Record<string, PublicPagePhoto> = {
   sustainability: PUBLIC_PHOTOS.forest,
   contact: PUBLIC_PHOTOS.teamwork,
   legal: PUBLIC_PHOTOS.books,
-  terms: PUBLIC_PHOTOS.books,
+  terms: PUBLIC_PHOTOS.document,
   privacy: PUBLIC_PHOTOS.code,
   cookies: PUBLIC_PHOTOS.code,
   dmca: PUBLIC_PHOTOS.camera,
