@@ -3955,7 +3955,6 @@ label a:hover {
     [data-bento-card]:is(
       .knowledge-bento-full,
       .knowledge-bento-related,
-      .knowledge-bento-footer,
       [id='sexual-health'],
       [id='figure'],
       [id='taxonomy'],
@@ -3993,7 +3992,9 @@ label a:hover {
 }
 
 @media (min-width: 1024px) {
-  .knowledge-bento-pack .knowledge-bento-modules > [data-bento-card],
+  .knowledge-bento-pack
+    .knowledge-bento-modules
+    > [data-bento-card]:has(table, canvas, svg[role='img']),
   .knowledge-bento-pack .knowledge-bento-exploration > [data-bento-card],
   .knowledge-bento-pack .knowledge-bento-related-group > [data-bento-card],
   .knowledge-bento-pack [data-bento-card][aria-labelledby='obs-news'],
