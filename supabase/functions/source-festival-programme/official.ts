@@ -100,7 +100,7 @@ export function officialEvents(html: string, url: string, scan: FestivalScan): J
   })
   if(host==='everybodysperfect.ch') $('.tkt_program_event').each((_,el)=>{
     const x=$(el),title=x.find('h6').text().trim(),raw=x.attr('data-date'),a=x.find('a').first()
-    let dates:string[]=[]
+    let dates:string[]
     try { const value=JSON.parse(raw??'null');dates=typeof value==='string'?value.split(','):[] } catch {return}
     const times=x.find('small.date').map((_,e)=>/\d{2}:\d{2}/.exec($(e).text())?.[0]??'').get()
     if(dates.length!==times.length)return
