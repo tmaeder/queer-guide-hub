@@ -1,3 +1,4 @@
+import { PublicPagePhoto } from '@/components/editorial/PublicPagePhoto';
 import { useState, useMemo } from 'react';
 import { useLocation, useSearchParams } from 'react-router';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -119,16 +120,19 @@ export default function Groups() {
   return (
     <PageContainer flush className="relative flex flex-col gap-6 pb-8 pt-6 md:pb-12">
       <header className="grid gap-4">
-        <div>
-          <h1 className="font-display text-4xl leading-tight tracking-tight sm:text-5xl">
-            {t('pages.groups.title', 'Groups')}
-          </h1>
-          <p className="mt-2 max-w-reading text-pretty text-muted-foreground">
-            {t(
-              'pages.groups.opening.subtitle',
-              'Find a queer group, show up to a meetup, or start something of your own.',
-            )}
-          </p>
+        <div className="grid items-center gap-6 lg:grid-cols-2 lg:gap-12">
+          <div>
+            <h1 className="font-display text-4xl leading-tight tracking-tight sm:text-5xl">
+              {t('pages.groups.title', 'Groups')}
+            </h1>
+            <p className="mt-2 max-w-reading text-pretty text-muted-foreground">
+              {t(
+                'pages.groups.opening.subtitle',
+                'Find a queer group, show up to a meetup, or start something of your own.',
+              )}
+            </p>
+          </div>
+          <PublicPagePhoto slug="meet/groups" className="my-0 [&_img]:aspect-[8/5]" />
         </div>
         {!mine && <GroupDiscoveryOpening />}
         {/* Signed out, every group card carries its own "Sign in to join", so a
