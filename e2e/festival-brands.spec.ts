@@ -45,6 +45,25 @@ test('the /festivals hub lists the brand and links to it', async ({ page, reques
   const { brand } = await pick(request);
   await page.goto('/festivals');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 30_000 });
+  // The hub groups by month and renders each group collapsed behind its own
+  // "Show all N festivals" button (June alone holds 140), so a brand whose next
+  // edition is not in the current month is in the DOM only once that group is
+  // expanded. `pick` deliberately chooses the LARGEST programme rather than the
+  // soonest edition, so it lands outside this month most of the year -- without
+  // expanding, this test fails whenever it does, which is what happened for four
+  // consecutive nights. The claim under test is that the hub lists the brand,
+  // not that it happens to fall in the first group.
+  const expander = page.getByRole('button', { name: /^Show all \d+ festivals?$/ });
+  // Each click removes one button, so this terminates; the bound is a safety net
+  // against a future hub that re-renders them.
+  for (let i = 0; i < 24 && (await expander.count()) > 0; i += 1) {
+    await expander.first().click();
+  }
+  // Positive control: if the hub ever stops rendering brand links at all, fail
+  // here with that cause rather than as a missing single brand.
+  await expect
+    .poll(async () => page.locator('main a[href^="/festivals/"]').count(), { timeout: 30_000 })
+    .toBeGreaterThan(50);
   const link = page.getByRole('link', { name: brand.name, exact: true }).first();
   await expect(link).toBeVisible({ timeout: 30_000 });
   await expect(link).toHaveAttribute('href', new RegExp(`/festivals/${brand.slug}$`));
