@@ -112,7 +112,7 @@ export function EntityDetailLayout({
         data-testid="entity-detail-layout"
         className={variant === 'knowledge' ? 'knowledge-bento knowledge-personality' : undefined}
       >
-        <div className={variant === 'knowledge' ? 'knowledge-bento-opening' : 'mb-6'}>{hero}</div>
+        {variant !== 'knowledge' && <div className="mb-6">{hero}</div>}
 
         <div
           className={
@@ -121,7 +121,8 @@ export function EntityDetailLayout({
               : `grid grid-cols-1 ${sidebar ? 'md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]' : ''} gap-6`
           }
         >
-          <div className="min-w-0">
+          <div className={variant === 'knowledge' ? 'knowledge-bento-story min-w-0' : 'min-w-0'}>
+            {variant === 'knowledge' && <div className="knowledge-bento-opening">{hero}</div>}
             {tabs.length > 0 && (
               <Tabs value={activeTab} onValueChange={handleTabChange}>
                 {/* A lone tab is just chrome — render its panel directly. */}

@@ -570,7 +570,7 @@ describe('TagDetail — topic path and navigation layers', () => {
 });
 
 describe('Sex & relationships article photography', () => {
-  it('puts a credited contextual photograph before long-form text without duplicating the published photo', async () => {
+  it('keeps a credited contextual photograph after long-form text without duplicating the published photo', async () => {
     tagRow = {
       ...BASE,
       slug: 'communication',
@@ -592,7 +592,7 @@ describe('Sex & relationships article photography', () => {
     );
     expect(container.querySelectorAll('#photo')).toHaveLength(1);
     const about = container.querySelector('#about')!;
-    expect(image.compareDocumentPosition(about) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(about.compareDocumentPosition(image) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     const stations = screen.getByRole('navigation', { name: /sections/i });
     expect(stations).toHaveTextContent(/About/);
     expect(stations).not.toHaveTextContent('Photograph');
