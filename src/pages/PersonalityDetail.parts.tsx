@@ -232,8 +232,8 @@ export function PersonalityHero({
   return (
     <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
       <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
-        {/* Portrait as a station ring. `rounded-full` is the sanctioned circle. */}
-        <Avatar className="size-32 shrink-0 border border-border-hairline shadow-soft md:size-44">
+        {/* Portrait shares the article panels’ corner shape. */}
+        <Avatar className="size-32 shrink-0 rounded-container md:size-44">
           <AvatarImage
             src={personality.image_url || ''}
             alt={personality.name}
@@ -543,7 +543,7 @@ export function PersonalityOverview({
   const connection = publicConnection(editorial);
   return (
     <ScrollReveal direction="up">
-      <div className="flex flex-col gap-6 mt-4">
+      <div className="knowledge-personality-overview">
         {/* No "About" card: the short description is the hero summary, and
             printing it again here repeated it. */}
         {personality.bio && (
@@ -563,7 +563,7 @@ export function PersonalityOverview({
                   (personality as { wikipedia_url?: string | null }).wikipedia_url,
                   (personality as { wikidata_qid?: string | null }).wikidata_qid,
                 )}
-                className="text-muted-foreground leading-relaxed"
+                className="max-w-reading text-foreground leading-relaxed"
               />
             </CardContent>
           </Card>
@@ -651,7 +651,7 @@ export function PersonalitySidebar({ personality }: { personality: Personality }
   const { t, i18n } = useTranslation();
   return (
     <ScrollReveal direction="up">
-      <div className="flex flex-col gap-6">
+      <div className="knowledge-personality-facts">
         <Card>
           <CardHeader>
             <CardTitle as="h2">{t('pages.personalities.ui.lifeFacts', 'Life facts')}</CardTitle>

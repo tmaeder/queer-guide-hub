@@ -13,8 +13,8 @@ import type { KinkFilterTermRow } from '@/hooks/useKinkFilterTerms';
 export function KinkTermPage({ term }: { term: KinkFilterTermRow }) {
   const { t } = useTranslation();
   return (
-    <PageContainer data-testid="kink-term-page" className="flex flex-col gap-8">
-      <header className="flex flex-col gap-2">
+    <PageContainer data-testid="kink-term-page" className="knowledge-bento">
+      <header className="knowledge-bento-opening flex flex-col gap-2">
         <h1 className="font-display text-display">{term.label}</h1>
         {term.short_description && (
           <p className="text-body-lg text-muted-foreground">{term.short_description}</p>
@@ -26,7 +26,9 @@ export function KinkTermPage({ term }: { term: KinkFilterTermRow }) {
           </LocalizedLink>
         </p>
       </header>
-      <TagLinkedContent tagId={term.tag_id} tagName={term.name} tagSlug={term.slug} />
+      <div className="knowledge-bento-modules">
+        <TagLinkedContent tagId={term.tag_id} tagName={term.name} tagSlug={term.slug} />
+      </div>
     </PageContainer>
   );
 }

@@ -39,8 +39,12 @@ export function SinglePage({
   footer,
   className,
   density = 'default',
+  layout = 'default',
+  reading,
 }: {
   type: string;
+  layout?: 'default' | 'knowledge';
+  reading?: React.ReactNode;
   eyebrow?: React.ReactNode;
   letter?: string;
   /** Subject glyph for the eyebrow — see `DetailMasthead`. */
@@ -110,10 +114,15 @@ export function SinglePage({
        spine blocks below carries `py-8` and the rules between them have to sit
        on those edges, so a container-level `py-*` would double the first and
        last gap. */
-    <PageContainer as="article" flush data-single-page="" className={className}>
+    <PageContainer
+      as="article"
+      flush
+      data-single-page=""
+      className={cn(layout === 'knowledge' && 'knowledge-bento', className)}
+    >
       <div
         className={cn(
-          'border-b border-border-hairline',
+          layout === 'knowledge' ? 'knowledge-bento-opening' : 'border-b border-border-hairline',
           density === 'dense' ? 'py-4' : density === 'compact' ? 'py-6' : 'py-8',
           // `isolate` gives the backdrop's -z-10 a stacking context of its
           // own, so it sits under the masthead text without dropping below
@@ -140,27 +149,41 @@ export function SinglePage({
         )}
       </div>
 
-      {/* The 360px track is declared only when there IS a rail. Declaring it
+      {layout === 'knowledge' ? (
+        <>
+          <div className="knowledge-bento-lead">
+            {reading && <div className="knowledge-bento-reading">{reading}</div>}
+            {rail && (
+              <aside data-testid="single-rail" className="knowledge-bento-rail">
+                {rail}
+              </aside>
+            )}
+          </div>
+          <div className="knowledge-bento-modules">{body}</div>
+        </>
+      ) : (
+        <>
+          {/* The 360px track is declared only when there IS a rail. Declaring it
           unconditionally reserved the column for a rail that never came, so a
           single with no rail (the venue) rendered its content at 984px of a
           1440px viewport with 360px of nothing beside it. */}
-      <div
-        className={cn(
-          'grid grid-cols-1',
-          density === 'dense' ? 'gap-4' : 'gap-8',
-          density === 'dense' ? 'py-4' : density === 'compact' ? 'py-6' : 'py-8',
-          rail && 'lg:grid-cols-[1fr_360px]',
-        )}
-      >
-        <div
-          className={cn(
-            'flex min-w-0 flex-col',
-            density === 'dense' ? 'gap-4' : density === 'compact' ? 'gap-6 md:gap-8' : 'gap-10',
-          )}
-        >
-          {body}
-        </div>
-        {/* The testid exists because `article aside` is NOT unique: a signed-in
+          <div
+            className={cn(
+              'grid grid-cols-1',
+              density === 'dense' ? 'gap-4' : 'gap-8',
+              density === 'dense' ? 'py-4' : density === 'compact' ? 'py-6' : 'py-8',
+              rail && 'lg:grid-cols-[1fr_360px]',
+            )}
+          >
+            <div
+              className={cn(
+                'flex min-w-0 flex-col',
+                density === 'dense' ? 'gap-4' : density === 'compact' ? 'gap-6 md:gap-8' : 'gap-10',
+              )}
+            >
+              {body}
+            </div>
+            {/* The testid exists because `article aside` is NOT unique: a signed-in
             visitor whose trip covers this destination also gets
             TripCoveringBanner, which is an <aside> inside the same <article>.
             A locator that matches "the aside" is ambiguous exactly when a
@@ -168,19 +191,23 @@ export function SinglePage({
             aria-label: an <aside> nested in an <article> is only a
             `complementary` landmark once it HAS an accessible name, so naming
             this one would add a landmark to the a11y tree to satisfy a test. */}
-        {rail && (
-          <aside data-testid="single-rail" className="flex flex-col gap-4">
-            {rail}
-          </aside>
-        )}
-      </div>
+            {rail && (
+              <aside data-testid="single-rail" className="flex flex-col gap-4">
+                {rail}
+              </aside>
+            )}
+          </div>
+        </>
+      )}
 
       {footer && (
         // `empty:hidden`: a footer whose modules all self-hide (a product with
         // no recommendations) must not leave a ruled, padded empty band.
         <div
           className={cn(
-            'border-t border-border-hairline empty:hidden',
+            layout === 'knowledge'
+              ? 'knowledge-bento-footer empty:hidden'
+              : 'border-t border-border-hairline empty:hidden',
             density === 'dense' ? 'py-4' : 'py-8',
           )}
         >

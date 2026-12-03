@@ -104,11 +104,12 @@ describe('EntityDetailScroll — descriptor contract', () => {
     ).toBeFalsy();
   });
 
-  it('keeps the two-column grid when a sidebar is present', () => {
+  it('keeps milestone facts beside the reading modules in the knowledge layout', () => {
     const { container } = draw({ descriptor: descriptor(), loading: false, error: null });
-    expect(
-      container.querySelector('.md\\:grid-cols-\\[minmax\\(0\\2c 2fr\\)_minmax\\(0\\2c 1fr\\)\\]'),
-    ).toBeTruthy();
+    const layout = container.querySelector('.knowledge-bento-lead');
+    expect(layout).toBeInTheDocument();
+    expect(layout?.querySelector('aside')).toHaveTextContent('Facts');
+    expect(layout).toHaveTextContent('Story body');
   });
 
   it('surfaces the error message instead of the body', () => {

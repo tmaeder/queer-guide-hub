@@ -9,3 +9,5 @@ Use asymmetric bento composition: title and definition beside contextual media; 
 Apply to glossary articles and personality profiles. Keep changes scoped to knowledge singles, without changing unrelated entity pages. Use quiet borders, shared corner tokens, and generous internal spacing. Existing content modules remain responsible for data and empty states.
 
 Verify existing article/profile behavior tests, typecheck, production build, desktop and mobile rendering, and production deployment.
+
+Follow-up direction: super clean, decluttered, space efficient. Keep compact header padding, one section navigator, unnumbered text navigation, and peer tiles for related collections. Identity flags sit beside the title when available. History entries and awareness-day detail pages share the same panel grammar; knowledge indexes and standalone comparison tools retain their existing task layouts.

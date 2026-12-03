@@ -3040,3 +3040,297 @@ label a:hover {
     content: none;
   }
 }
+
+/* Knowledge singles share one paper-and-ink bento composition. */
+.knowledge-bento {
+  --knowledge-gap: 1rem;
+  padding-block: 1.5rem 3rem;
+}
+
+.knowledge-bento-opening,
+.knowledge-bento-reading > section,
+.knowledge-bento-reading > dl,
+.knowledge-bento-rail > section,
+.knowledge-bento-rail > div:not(:empty),
+.knowledge-bento-rail > footer,
+.knowledge-bento-modules > :not(:empty),
+.knowledge-personality [data-slot='card'] {
+  min-width: 0;
+  border: 1px solid hsl(var(--border-hairline) / var(--hairline-alpha));
+  border-radius: var(--radius-container);
+  background: hsl(var(--card));
+  box-shadow: none;
+}
+
+.knowledge-bento-opening {
+  padding: clamp(1.25rem, 2.5vw, 2rem);
+  margin-bottom: var(--knowledge-gap);
+}
+
+.knowledge-bento-lead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--knowledge-gap);
+  align-items: start;
+}
+
+.knowledge-bento-reading,
+.knowledge-bento-rail,
+.knowledge-personality-overview,
+.knowledge-personality-facts {
+  display: grid;
+  min-width: 0;
+  gap: var(--knowledge-gap);
+  align-content: start;
+}
+
+.knowledge-bento-reading:empty,
+.knowledge-bento-lead:empty,
+.knowledge-bento-modules > :empty {
+  display: none;
+}
+
+.knowledge-bento-reading > section,
+.knowledge-bento-reading > dl,
+.knowledge-bento-rail > section,
+.knowledge-bento-rail > div:not(:empty),
+.knowledge-bento-rail > footer,
+.knowledge-bento-modules > :not(:empty) {
+  margin: 0;
+  padding: clamp(1rem, 2.5vw, 2rem);
+}
+
+.knowledge-bento-prose .qg-cms-body,
+.knowledge-personality-overview [data-slot='card-content'] {
+  max-width: 72ch;
+}
+
+.knowledge-bento-prose .qg-cms-body > :first-child {
+  margin-top: 0;
+}
+
+.knowledge-bento-modules {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--knowledge-gap);
+  margin-top: var(--knowledge-gap);
+  align-items: start;
+}
+
+.knowledge-bento-modules > [id='combinations'],
+.knowledge-bento-modules > [id='sexual-health'],
+.knowledge-bento-modules > [id='figure'],
+.knowledge-bento-modules > [id='taxonomy'],
+.knowledge-bento-modules > [id='personality-history'],
+.knowledge-bento-modules > [id='personality-competitions'],
+.knowledge-bento-modules > .knowledge-bento-related,
+.knowledge-bento-modules > :has(table, svg[role='img'], canvas) {
+  grid-column: 1 / -1;
+}
+
+/* Self-hiding modules must leave neither a tile nor a grid gap. */
+.knowledge-bento-modules > div:has(> :only-child:empty),
+.knowledge-bento-rail > div:has(> :only-child:empty) {
+  display: none;
+}
+
+.knowledge-bento-modules > section > figure,
+.knowledge-bento-modules > section > figure > div,
+.knowledge-bento-modules > section > figure > figcaption {
+  border-width: 0;
+}
+
+.knowledge-bento-modules > section > figure > div:first-child {
+  padding: 0 0 1rem;
+}
+
+.knowledge-bento-modules > section > figure > figcaption {
+  padding: 1rem 0 0;
+}
+
+.knowledge-bento-footer {
+  margin-top: var(--knowledge-gap);
+  border: 1px solid hsl(var(--border-hairline) / var(--hairline-alpha));
+  border-radius: var(--radius-container);
+  background: hsl(var(--card));
+  padding: clamp(1rem, 2.5vw, 2rem);
+}
+
+.knowledge-bento :is(img, video, svg) {
+  max-width: 100%;
+}
+
+.knowledge-bento :is(a, p, dd, li) {
+  overflow-wrap: anywhere;
+}
+
+.knowledge-bento :is([data-slot='card'], .knowledge-bento-related) :is([data-slot='card']) {
+  box-shadow: none;
+}
+
+.knowledge-personality-overview > :first-child {
+  grid-column: 1 / -1;
+}
+
+.knowledge-personality .knowledge-bento-rail > div {
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+
+@media (min-width: 768px) {
+  .knowledge-bento {
+    --knowledge-gap: 1.5rem;
+  }
+
+  .knowledge-bento-modules,
+  .knowledge-personality-overview {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .knowledge-bento-lead {
+    grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
+  }
+
+  [data-single-page].knowledge-bento
+    .knowledge-bento-lead:not(:has(> .knowledge-bento-reading > :not(:empty))):not(
+      :has(.knowledge-personality-overview)
+    ) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-single-page].knowledge-bento
+    .knowledge-bento-lead:not(:has(> .knowledge-bento-reading > :not(:empty))):not(
+      :has(.knowledge-personality-overview)
+    )
+    > .knowledge-bento-rail {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .knowledge-personality .knowledge-bento-rail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.knowledge-bento-panel,
+.knowledge-observance > header > .knowledge-bento-lead > div,
+.knowledge-observance > section > div:first-child,
+.knowledge-observance .knowledge-bento-rail > div,
+.knowledge-milestone .knowledge-bento-rail > div > section {
+  min-width: 0;
+  padding: clamp(1rem, 2.5vw, 2rem);
+  border: 1px solid hsl(var(--border-hairline) / var(--hairline-alpha));
+  border-radius: var(--radius-container);
+  background: hsl(var(--card));
+  box-shadow: none;
+}
+
+.knowledge-milestone .knowledge-bento-modules {
+  margin-top: 0;
+}
+
+.knowledge-milestone .knowledge-bento-modules > :is(:first-child, [id='story']) {
+  grid-column: 1 / -1;
+}
+
+.knowledge-milestone .knowledge-bento-rail > div {
+  display: grid;
+  gap: var(--knowledge-gap);
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.knowledge-observance {
+  --knowledge-gap: 1.5rem;
+}
+
+.knowledge-observance > section > .knowledge-bento-panel {
+  margin-bottom: 0;
+}
+
+/* Related subjects and their linked collections are peer tiles. */
+.knowledge-bento-modules > .knowledge-bento-related {
+  display: contents;
+}
+
+.knowledge-bento-related > p {
+  grid-column: 1 / -1;
+  margin: 1rem 0 0;
+}
+
+.knowledge-bento-related > section {
+  min-width: 0;
+  margin: 0;
+  padding: clamp(1rem, 2.5vw, 2rem);
+  border: 1px solid hsl(var(--border-hairline) / var(--hairline-alpha));
+  border-radius: var(--radius-container);
+  background: hsl(var(--card));
+}
+
+.knowledge-bento-related > :is([id='taxonomy'], [id='shop']) {
+  grid-column: 1 / -1;
+}
+
+.knowledge-bento-rail > [id='term-sources'] {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.knowledge-bento-rail > [id='term-sources'] > section {
+  margin: 0;
+  padding: clamp(1rem, 2.5vw, 2rem);
+  border: 1px solid hsl(var(--border-hairline) / var(--hairline-alpha));
+  border-radius: var(--radius-container);
+  background: hsl(var(--card));
+}
+
+.knowledge-bento :is(.knowledge-bento-rail, .knowledge-bento-reading) > dl > div {
+  border: 0;
+  padding: 0;
+}
+
+.knowledge-bento .knowledge-bento-rail > dl {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.knowledge-bento-lead:not(:has(> aside)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.knowledge-bento button {
+  box-shadow: none;
+}
+
+.knowledge-section-nav [data-station-id] > :is(span.tabular-nums, svg) {
+  display: none;
+}
+
+.knowledge-bento-opening > div > div > section {
+  padding: 0;
+  background: transparent;
+}
+
+.knowledge-bento-related > [id='taxonomy'] > p:first-child {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .knowledge-bento-related > [id='taxonomy'] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+
+  .knowledge-bento-related > [id='taxonomy'] > h2 {
+    grid-column: 1 / -1;
+    margin-top: 0;
+  }
+
+  .knowledge-bento-related > [id='taxonomy'] > div {
+    margin-top: 0;
+  }
+}
