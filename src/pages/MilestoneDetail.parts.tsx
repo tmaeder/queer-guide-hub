@@ -9,7 +9,6 @@ import { MilestoneRow } from '@/components/milestones/MilestoneRow';
 import { useMilestonesForCountry, useMilestonesTimeline } from '@/hooks/useMilestones';
 import { eraForYear } from '@/config/historyEras';
 import { FactGrid } from '@/components/transit/FactGrid';
-import { DetailMasthead } from '@/components/transit/DetailMasthead';
 import { SingleSection } from '@/components/transit/SinglePage';
 import { SidebarCard, SidebarRow } from '@/components/transit/SidebarCard';
 import { RouteBullet } from '@/components/transit/RouteBullet';
@@ -105,31 +104,9 @@ export function MilestoneHero({ milestone }: { milestone: Milestone }) {
     // A plain div: DetailMasthead already renders the <header>, and nesting one
     // inside another is a landmark smell for no benefit.
     <div>
-      {/* The date is the masthead's status chip rather than a second
-          text-display slab stacked above the title: rank 2 belongs to the title
-          alone. The chip is an ink outline, so it cannot be mistaken for a
-          filled track. `type="milestone"` supplies the pink M route bullet, the
-          same mark this entity carries everywhere else in the product. `lead`
-          is deliberately unset — Milestone has no standfirst column, and
-          passing `description` would duplicate MilestoneStory verbatim. */}
-      <DetailMasthead
-        type="milestone"
-        eyebrow={t('milestones.eyebrow', 'Queer history')}
-        title={milestone.title}
-        status={dateLabel}
-        compact
-        size="compact"
-      />
-      {/* Module 01 — the fact strip. These five facts were a chip row unique to
-          this type; the grid is the same grid every other single uses, which is
-          spec rule 1: "a rider who learns one single has learned all thirteen."
-          Impact and category keep their own markers as VALUES — the module
-          renders nodes, so the milestone-specific semantics survive the move.
-          PLACE is deliberately NOT here: the sidebar already carries Place, City
-          and Country as LINKS, and the spine's rule is that a headline fact
-          lives once. A flat "Zurich, Switzerland" string in the strip would
-          both duplicate the sidebar and be the worse of the two copies. */}
-      <FactGrid className="mt-6" facts={milestoneFacts(milestone, era, t)} />
+      <p className="knowledge-milestone-date">{dateLabel}</p>
+      <h1>{milestone.title}</h1>
+      <FactGrid className="knowledge-milestone-facts" facts={milestoneFacts(milestone, era, t)} />
       <div className="mt-4">
         <KnowledgeReadingLinks links={readingLinks} />
       </div>
@@ -147,14 +124,6 @@ export function MilestoneHero({ milestone }: { milestone: Milestone }) {
           <MilestoneImageCredit meta={milestone.image_metadata} />
         </figure>
       )}
-      {/* Spine position S4: breadcrumb → bullet/kicker → title/standfirst →
-          TAGS → action. They used to render as the sixth body section, between
-          "Elsewhere in {year}" and prev/next, which is nowhere in that order. */}
-      {milestone.tags.length > 0 && (
-        <div className="mt-6">
-          <MilestoneTags milestone={milestone} />
-        </div>
-      )}
     </div>
   );
 }
@@ -169,6 +138,11 @@ export function MilestoneStory({ milestone }: { milestone: Milestone }) {
       <p className="max-w-[68ch] whitespace-pre-line text-body-lg leading-relaxed">
         <GlossaryLinkedText text={milestone.description} />
       </p>
+      {milestone.tags.length > 0 && (
+        <div className="mt-6">
+          <MilestoneTags milestone={milestone} />
+        </div>
+      )}
     </SingleSection>
   );
 }

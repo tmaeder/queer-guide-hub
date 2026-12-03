@@ -26,7 +26,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { TagChipRow } from '@/components/tags/TagChipRow';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { RouteBullet } from '@/components/transit/RouteBullet';
 import { ReportButton } from '@/components/moderation/ReportButton';
 import { AdminEditButton } from '@/components/admin/AdminEditButton';
 import { ShareMenu } from '@/components/share/ShareMenu';
@@ -226,8 +225,7 @@ export function PersonalityHero({
     personality.nationality,
     i18n.resolvedLanguage || i18n.language,
   );
-  const chip =
-    'inline-flex items-center gap-1.5 rounded-element bg-card px-2.5 py-1 text-13 shadow-soft no-underline';
+  const chip = 'inline-flex items-center gap-1.5 text-13 no-underline';
 
   return (
     <div className="knowledge-personality-hero flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
@@ -245,51 +243,47 @@ export function PersonalityHero({
           </AvatarFallback>
         </Avatar>
 
-        <div className="min-w-0">
-          {/* The masthead grammar from DetailMasthead: bullet, then status
-              chips, then the Anton title. */}
-          <div className="mb-2 flex flex-wrap items-center gap-2">
-            <RouteBullet type="personality" size={34} />
-            {personality.is_featured && (
-              <span className="inline-flex items-center gap-1 bg-muted rounded-element px-2 py-1 text-2xs font-bold uppercase tracking-label">
-                <Star size={12} aria-hidden="true" />
-                {t('pages.personalities.ui.featured', 'Featured')}
-              </span>
-            )}
-            <VerificationBadge status={personality.verification_status} />
-          </div>
-
-          <h1 className="m-0 font-display text-headline leading-none tracking-tight md:text-display">
-            <Editable
-              contentType="personalities"
-              recordId={personality.id}
-              field="name"
-              value={personality.name}
-              onSaved={onContentUpdated}
-            >
-              {personality.name}
-            </Editable>
-          </h1>
-          {(lifespan.birth || personality.pronouns) && (
-            <p className="mt-2 text-15 text-muted-foreground">
-              {lifespan.birth && (
-                <span className="font-bold tabular-nums text-foreground">
-                  {lifespan.death
-                    ? `${lifespan.birth}–${lifespan.death}`
-                    : // `born` is translated in every locale; the former
-                      // `bornYear` key existed in none, so German pages read
-                      // "Born 1947".
-                      `${t('pages.personalities.ui.born', 'Born')} ${lifespan.birth}`}
+        <div className="knowledge-personality-main min-w-0">
+          <div className="knowledge-personality-name">
+            <div className="mb-2 flex flex-wrap items-center gap-2">
+              {personality.is_featured && (
+                <span className="inline-flex items-center gap-1 text-13 text-muted-foreground">
+                  <Star size={12} aria-hidden="true" />
+                  {t('pages.personalities.ui.featured', 'Featured')}
                 </span>
               )}
-              {lifespan.birth && personality.pronouns && <span aria-hidden="true"> · </span>}
-              {personality.pronouns}
-            </p>
-          )}
+              <VerificationBadge status={personality.verification_status} />
+            </div>
 
-          {/* One row of facts, each a chip: what they do, where from, alive or
-              not, and how old. */}
-          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <h1 className="m-0 font-display text-headline leading-none tracking-tight md:text-display">
+              <Editable
+                contentType="personalities"
+                recordId={personality.id}
+                field="name"
+                value={personality.name}
+                onSaved={onContentUpdated}
+              >
+                {personality.name}
+              </Editable>
+            </h1>
+            {(lifespan.birth || personality.pronouns) && (
+              <p className="mt-2 text-15 text-muted-foreground">
+                {lifespan.birth && (
+                  <span className="font-bold tabular-nums text-foreground">
+                    {lifespan.death
+                      ? `${lifespan.birth}–${lifespan.death}`
+                      : // `born` is translated in every locale; the former
+                        // `bornYear` key existed in none, so German pages read
+                        // "Born 1947".
+                        `${t('pages.personalities.ui.born', 'Born')} ${lifespan.birth}`}
+                  </span>
+                )}
+                {lifespan.birth && personality.pronouns && <span aria-hidden="true"> · </span>}
+                {personality.pronouns}
+              </p>
+            )}
+          </div>
+          <div className="knowledge-personality-meta mt-4 flex flex-wrap items-center gap-2">
             {personality.profession && professionKey && (
               <a
                 href={`/personalities?profession=${encodeURIComponent(professionKey)}`}
@@ -297,7 +291,7 @@ export function PersonalityHero({
                   e.preventDefault();
                   onProfessionClick(professionKey);
                 }}
-                className={`${chip} font-bold text-foreground hover:bg-foreground hover:text-background`}
+                className={`${chip} font-semibold text-foreground hover:underline`}
               >
                 <Briefcase size={14} aria-hidden />
                 {personalityProfessionLabel(
@@ -316,7 +310,7 @@ export function PersonalityHero({
               (countrySlug ? (
                 <LocalizedLink
                   to={`/country/${countrySlug}`}
-                  className={`${chip} text-foreground hover:bg-foreground hover:text-background`}
+                  className={`${chip} text-foreground hover:underline`}
                 >
                   <MapPin size={14} aria-hidden />
                   {nationalityLabel}
@@ -352,6 +346,7 @@ export function PersonalityHero({
               onSaved={onContentUpdated}
               fieldOverride={{ type: 'textarea' }}
               as="div"
+              className="knowledge-personality-summary"
             >
               <PersonalityText
                 value={personality.description}
@@ -360,13 +355,13 @@ export function PersonalityHero({
                   (personality as unknown as Record<string, unknown>).description_i18n
                 }
                 editorial={editorial}
-                className="mt-4 max-w-reading text-15 leading-relaxed text-muted-foreground [&>p]:line-clamp-3"
+                className="knowledge-personality-summary max-w-reading text-body leading-relaxed text-muted-foreground"
               />
             </Editable>
           )}
 
           {fieldBadges.length > 0 && (
-            <div className="mt-4 flex flex-wrap gap-2">
+            <div className="knowledge-personality-fields mt-4 flex flex-wrap gap-2">
               {fieldBadges.map((field, index) => (
                 <Badge key={index} variant="outline" className="text-xs">
                   {field}
@@ -377,7 +372,7 @@ export function PersonalityHero({
         </div>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="knowledge-personality-actions flex items-center gap-2">
         <ReportButton
           contentType="personalities"
           contentId={personality.id}
@@ -438,12 +433,12 @@ function RelatedContent({ personality }: { personality: Personality }) {
     <>
       {news.length > 0 && (
         <Card>
-          <CardHeader>
+          <CardHeader className="knowledge-card-header">
             <CardTitle as="h2">
               {t('pages.personalities.detail.inTheNews', 'In the news')}
             </CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="knowledge-card-content">
             <ul className="flex flex-col">
               {news.map((n) => (
                 <li key={n.id}>
@@ -484,12 +479,12 @@ function RelatedContent({ personality }: { personality: Personality }) {
 
       {events.length > 0 && (
         <Card>
-          <CardHeader>
+          <CardHeader className="knowledge-card-header">
             <CardTitle as="h2">
               {t('pages.personalities.detail.relatedEvents', 'Related events')}
             </CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="knowledge-card-content">
             <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {events.map((e) => (
                 <li key={e.id}>
@@ -548,12 +543,12 @@ export function PersonalityOverview({
             printing it again here repeated it. */}
         {personality.bio && (
           <Card>
-            <CardHeader>
+            <CardHeader className="knowledge-card-header">
               <CardTitle as="h2" id="personality-biography" className="scroll-mt-24">
                 {t('pages.personalities.ui.biography', 'Biography')}
               </CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="knowledge-card-content">
               <PersonalityText
                 value={personality.bio}
                 field="bio"
@@ -571,12 +566,12 @@ export function PersonalityOverview({
 
         {connection && (
           <Card>
-            <CardHeader>
+            <CardHeader className="knowledge-card-header">
               <CardTitle as="h2">
                 {t('pages.personalities.ui.connectionTitle', 'LGBTIQ community connection')}
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="knowledge-card-content space-y-4">
               {connection.category &&
                 !sameClassification(connection.category, personality.profession ?? '') && (
                   <p>
@@ -615,12 +610,12 @@ export function PersonalityOverview({
 
         {personality.achievements.length > 0 && (
           <Card>
-            <CardHeader>
+            <CardHeader className="knowledge-card-header">
               <CardTitle as="h2">
                 {t('pages.personalities.ui.achievements', 'Notable Achievements')}
               </CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="knowledge-card-content">
               <ul className="flex flex-col gap-2">
                 {personality.achievements.map((achievement, index) => (
                   <li key={index} className="flex items-start gap-2">
@@ -653,10 +648,13 @@ export function PersonalitySidebar({ personality }: { personality: Personality }
     <ScrollReveal direction="up">
       <div className="knowledge-personality-facts">
         <Card>
-          <CardHeader>
+          <CardHeader className="knowledge-card-header">
             <CardTitle as="h2">{t('pages.personalities.ui.lifeFacts', 'Life facts')}</CardTitle>
           </CardHeader>
-          <CardContent style={{ flexDirection: 'column', gap: '0.75rem' }} className="flex">
+          <CardContent
+            style={{ flexDirection: 'column', gap: '0.75rem' }}
+            className="knowledge-card-content flex"
+          >
             {(() => {
               const range = formatPersonDateRange(
                 personality.birth_date,
@@ -803,12 +801,12 @@ export function PersonalitySidebar({ personality }: { personality: Personality }
 
         {personality.social_links && Object.keys(personality.social_links).length > 0 && (
           <Card>
-            <CardHeader>
+            <CardHeader className="knowledge-card-header">
               <CardTitle as="h2">
                 {t('pages.personalities.ui.socialLinks', 'Social Links')}
               </CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="knowledge-card-content">
               <SocialCards links={personality.social_links} />
             </CardContent>
           </Card>
@@ -816,13 +814,13 @@ export function PersonalitySidebar({ personality }: { personality: Personality }
 
         {personality.tags && personality.tags.length > 0 && (
           <Card>
-            <CardHeader>
+            <CardHeader className="knowledge-card-header">
               <CardTitle as="h2" style={{ alignItems: 'center', gap: '0.5rem' }} className="flex">
                 <Tag size={16} />
                 {t('pages.personalities.ui.tags', 'Tags')}
               </CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="knowledge-card-content">
               <TagChipRow tags={personality.tags} more="expand" />
             </CardContent>
           </Card>

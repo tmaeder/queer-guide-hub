@@ -45,7 +45,7 @@ export function StiProfile({ tagId, tagName }: Props) {
   };
 
   return (
-    <section className="overflow-hidden rounded-container border border-border-hairline">
+    <section className="knowledge-clinical-profile overflow-hidden rounded-container border border-border-hairline">
       <header className="rounded-t-container border-b border-border-hairline bg-foreground px-4 py-4 text-background">
         <Eyebrow className="text-background/70">{t('tags.sti.eyebrow', 'Sexual health')}</Eyebrow>
         <h2 className="mt-1 text-title font-bold">

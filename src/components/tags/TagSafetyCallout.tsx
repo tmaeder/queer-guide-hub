@@ -5,8 +5,9 @@
  * for red is "would a reader be harmed by not noticing this?" A note about a
  * topic the reader navigated to on purpose fails it, and spending red on a
  * definition page devalues red where it counts (the trip-safety briefing, an
- * irreversible confirm). Weight comes from inversion instead: this is the
- * shared one-inverted-panel idiom, ink-flooded with paper type.
+ * irreversible confirm). Explicit wording and a support action establish
+ * priority. Knowledge articles apply a scoped neutral surface
+ * while preserving the label, support action, and position before the prose.
  *
  * A sensitive tag page does NOT inherit the crisis-surface carve-out either.
  * That carve-out is scoped by its own justification — on /help every visual
@@ -41,7 +42,9 @@ function helpNeed(topics: string[]): string | null {
 }
 
 function humanize(topic: string): string {
-  return topic.replace(/[-_]+/g, ' ');
+  return topic
+    .replace(/[-_]+/g, ' ')
+    .replace(/\b(hiv|aids|sti|std|ptsd|lgbtq?)\b/gi, (label) => label.toUpperCase());
 }
 
 export function TagSafetyCallout({ isSensitive, topics }: TagSafetyCalloutProps) {
@@ -53,7 +56,7 @@ export function TagSafetyCallout({ isSensitive, topics }: TagSafetyCalloutProps)
     <aside
       role="note"
       aria-label={t('tags.detail.contentNote', 'Content note')}
-      className="rounded-panel bg-foreground p-4 text-background"
+      className="knowledge-content-note rounded-panel bg-foreground p-4 text-background"
     >
       <p className="flex items-center gap-2 text-2xs font-bold uppercase tracking-label text-background/70">
         <Info size={14} aria-hidden />

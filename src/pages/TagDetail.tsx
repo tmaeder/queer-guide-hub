@@ -20,7 +20,7 @@ import { useReferenceTaxonomy } from '@/hooks/useReferenceTaxonomy';
  *
  * - **No image hero.** A 16:9 plate with a `linear-gradient(rgba(…))` scrim and
  *   white text was the most off-system element on the page; the title now sits
- *   in the masthead where Anton runs at 52/76px, and the image is an
+ *   in the masthead where Anton runs at 32–48px, and the image is an
  *   credited figure. Curated Sex & relationships entries use a modest
  *   photograph beside the definition in the shared headerMedia slot.
  * - **No relationship graph.** It rendered the whole *category's* graph, not
@@ -84,7 +84,6 @@ import { useKinkFilterTerm } from '@/hooks/useKinkFilterTerms';
 import { KinkTermPage } from '@/components/kink/KinkTermPage';
 import { extractSections } from '@/lib/htmlSections';
 import { getCategoryShortName } from '@/components/resources/categoryMeta';
-import { resolveTagGlyph } from '@/lib/tags/tagIconography';
 import { PageContainer, SECTION_SCROLL_MARGIN } from '@/components/layout/PageContainer';
 import {
   KnowledgeReadingLinks,
@@ -726,8 +725,6 @@ export default function TagDetail() {
     return <GatedDetailFallback entityType="tag" slug={slug} notFound={tagNotFound} />;
   }
 
-  const taxonomyPath = topicPath.map((seg) => getCategoryShortName(seg.name)).join(' › ');
-
   // The tagged-items total is not repeated here: "Where it appears" in the
   // rail breaks it down and the closing Explore panel states it once more as
   // the reason to follow the search link.
@@ -825,6 +822,7 @@ export default function TagDetail() {
           activeId={activeId}
           onNavigate={goToStation}
           orientation="horizontal"
+          appearance="reading"
           label={t('tags.detail.sections', 'Sections')}
           className="knowledge-section-nav"
         />
@@ -848,12 +846,20 @@ export default function TagDetail() {
     </>
   );
 
-  const body = (
+  const clinicalModules = (
     <>
-      {/* Immediately after the definition, which still leads: someone arriving
-          from search needs the sentence before the picture. Its station is
-          pushed in the same position in `stations` above, and useActiveStation
-          derives the active stop from document geometry. */}
+      <TagDiagnosticCodes tagId={tag.id} />
+
+      {hasStiProfile && (
+        <div id="sexual-health" className="scroll-mt-24">
+          <StiProfile tagId={tag.id} tagName={tag.name} />
+        </div>
+      )}
+    </>
+  );
+  const clinicalAfterHanky = tag.slug === HANKY_CODE_TAG_SLUG;
+  const readingTail = (
+    <>
       {!articlePhoto && (
         <TagFigure
           slug={tag.slug}
@@ -868,20 +874,16 @@ export default function TagDetail() {
           safeMode={safeMode.enabled}
         />
       )}
-
-      <KnowledgeReferences kind="unified_tags" entityId={tag.id} />
-
       <TagFlagBand tagSlug={tag.slug} />
+      {!clinicalAfterHanky && clinicalModules}
+    </>
+  );
 
+  const body = (
+    <>
+      <KnowledgeReferences kind="unified_tags" entityId={tag.id} />
       <TagHankyCodeBand tagSlug={tag.slug} />
-
-      <TagDiagnosticCodes tagId={tag.id} />
-
-      {hasStiProfile && (
-        <div id="sexual-health" className="scroll-mt-24">
-          <StiProfile tagId={tag.id} tagName={tag.name} />
-        </div>
-      )}
+      {clinicalAfterHanky && clinicalModules}
 
       {interactionCount > 0 && (
         <div id="combinations" className="scroll-mt-24">
@@ -944,10 +946,20 @@ export default function TagDetail() {
   );
 
   const rail = (
-    <>
+    <div className="knowledge-term-details">
       {facts.length > 0 && <FactGrid facts={facts} />}
       <KnowledgeReadingLinks
-        links={readingLinks.filter((link) => link.href !== '#about').slice(0, 3)}
+        links={[
+          ...(articlePhoto
+            ? [
+                {
+                  href: '/tags/sex-relationships',
+                  label: t('knowledge.sexRelationships', 'Sex & relationships'),
+                },
+              ]
+            : []),
+          ...readingLinks.filter((link) => link.href !== '#about').slice(0, 3),
+        ]}
       />
       <TagAliasesDisplay tagId={tag.id} />
       {stats.length > 0 && (
@@ -1048,6 +1060,7 @@ export default function TagDetail() {
       </div>
 
       <ProvenanceLine
+        compact
         addedBy={
           (tag as { human_reviewed?: boolean | null }).human_reviewed
             ? t('tags.detail.editors', 'Queer Guide editors')
@@ -1064,7 +1077,7 @@ export default function TagDetail() {
         }
         correctHref="/contact"
       />
-    </>
+    </div>
   );
 
   const footer = (
@@ -1107,31 +1120,11 @@ export default function TagDetail() {
       affirmed={ageAffirmation.affirmed}
       onDecline={() => navigate('/tags')}
     >
-      {articlePhoto && (
-        <PageContainer
-          as="nav"
-          flush
-          aria-label={t('knowledge.sexRelationships', 'Sex & relationships')}
-        >
-          <LocalizedLink
-            to="/tags/sex-relationships"
-            className="inline-flex min-h-11 items-center py-2 text-body font-bold underline underline-offset-4"
-          >
-            {t('knowledge.sexRelationships', 'Sex & relationships')}
-          </LocalizedLink>
-        </PageContainer>
-      )}
       <SinglePage
         type="tag"
         layout="knowledge"
         reading={reading}
-        eyebrow={taxonomyPath || t('tags.hero.eyebrow', 'Glossary')}
-        glyph={resolveTagGlyph({
-          slug: tag.slug,
-          stopSlug: primary?.slug,
-          parentName,
-          entityKind: (tag as { entity_kind?: string }).entity_kind,
-        })}
+        readingTail={readingTail}
         title={tag.name}
         status={
           ENTITY_KIND_LABELS[(tag as { entity_kind?: string }).entity_kind ?? ''] ?? undefined
@@ -1152,7 +1145,9 @@ export default function TagDetail() {
               />
             </section>
           ) : flagsForIdentityTag(tag.slug).length > 0 ? (
-            <TagFlagRailCard tagSlug={tag.slug} />
+            <div className="knowledge-flag-context">
+              <TagFlagRailCard tagSlug={tag.slug} />
+            </div>
           ) : undefined
         }
         lead={
