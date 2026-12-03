@@ -163,7 +163,7 @@ describe('TagsIndex', () => {
     expect(screen.getByRole('link', { name: /Drag/ })).toBeInTheDocument();
   });
 
-  it('shows published articles and excludes utility concepts', () => {
+  it('shows published concept and descriptor articles but excludes utilities and places', () => {
     corpus = [
       ...PLAIN,
       tag({
@@ -173,11 +173,27 @@ describe('TagsIndex', () => {
         entity_kind: 'concept',
         publication_role: 'utility',
       }),
-      tag({ id: 'size', name: 'M', slug: 'size-m', entity_kind: 'attribute' }),
+      tag({
+        id: 'cruising',
+        name: 'Cruising',
+        slug: 'cruising',
+        entity_kind: 'descriptor',
+        publication_role: 'article',
+      }),
+      tag({
+        id: 'size',
+        name: 'M',
+        slug: 'size-m',
+        entity_kind: 'attribute',
+        publication_role: 'utility',
+      }),
       tag({ id: 'city', name: 'Zurich', slug: 'zurich', entity_kind: 'place' }),
     ];
     const { container } = renderAt('/tags');
-    expect(screen.getByRole('button', { name: 'Terms' })).toHaveAttribute('aria-pressed', 'true');
+    expect(
+      within(screen.getByRole('group', { name: 'Filters' })).getByRole('button', { name: 'All' }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('link', { name: /Cruising/ })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Gay/ })).not.toBeInTheDocument();
     expect(container.querySelector('a[href="/tags/size-m"]')).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Zurich/ })).not.toBeInTheDocument();
@@ -258,7 +274,7 @@ describe('TagsIndex', () => {
         categories: cat('c2', 'Expression & Style', 'Identity'),
       }),
     ];
-    renderAt('/tags/c/identity');
+    renderAt('/tags/c/identity?kind=concept');
     const rail = () =>
       within(screen.getAllByRole('navigation', { name: 'Browse Knowledge sections' })[0]);
     expect(rail().getByRole('link', { name: /Identity\s*0/ })).toBeInTheDocument();
