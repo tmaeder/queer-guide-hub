@@ -1,3 +1,4 @@
+import { KnowledgeBento } from '@/components/knowledge/KnowledgeBento';
 import { useMemo } from 'react';
 import { useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -279,166 +280,183 @@ export default function ObservanceDetail() {
         </div>
       </PageContainer>
 
-      <PageContainer
-        as="section"
-        flush
-        className="knowledge-bento-lead pb-4"
-        aria-labelledby="obs-about"
-      >
-        <div className="min-w-0">
-          <h2 id="obs-about" className="scroll-mt-36 font-display text-headline">
-            {t('observances.guide.meaning', 'Meaning and history')}
-          </h2>
-          {obs.body ? (
-            <div className="mt-6 max-w-reading space-y-6 text-body-lg leading-relaxed">
-              {obs.body.split(/\n\s*\n/).map((paragraph, index) => (
-                <p key={index}>{paragraph}</p>
-              ))}
-            </div>
-          ) : (
-            <p className="mt-4 max-w-reading text-15 leading-relaxed text-muted-foreground">
-              {t(
-                'observances.guide.noBackground',
-                'Explore the linked history and community resources to learn more about this observance.',
-              )}
-            </p>
-          )}
-          {obs.founded_milestone && (
-            <LocalizedLink
-              to={`/history/${obs.founded_milestone.slug}`}
-              className="mt-6 inline-flex min-h-11 items-center gap-2 font-semibold"
-            >
-              {obs.founded_milestone.date.slice(0, 4)} · {obs.founded_milestone.title}
-              <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
-            </LocalizedLink>
-          )}
-        </div>
-        <aside
-          className="knowledge-bento-rail"
-          aria-label={t('observances.guide.resources', 'Related reading and sources')}
-        >
-          <div className="knowledge-bento-panel">
-            <h3 className="text-title font-bold">
-              {t('observances.guide.explore', 'Explore the connections')}
-            </h3>
-            <ul className="m-0 mt-4 list-none p-0 text-15">
-              {obs.tag && (
-                <li>
-                  <LocalizedLink
-                    to={`/tags/${obs.tag.slug}`}
-                    className="flex min-h-11 items-center justify-between gap-4 no-underline hover:underline hover:underline-offset-4"
-                  >
-                    {obs.tag.name}
-                    <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
-                  </LocalizedLink>
-                </li>
-              )}
-              <li>
-                <LocalizedLink
-                  to="/history"
-                  className="flex min-h-11 items-center justify-between gap-4 no-underline hover:underline hover:underline-offset-4"
-                >
-                  {t('observances.calendar.history', 'Queer history')}
-                  <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
-                </LocalizedLink>
-              </li>
-              <li>
-                <LocalizedLink
-                  to="/organizations"
-                  className="flex min-h-11 items-center justify-between gap-4 no-underline hover:underline hover:underline-offset-4"
-                >
-                  {t('observances.guide.organizations', 'Community organisations')}
-                  <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
-                </LocalizedLink>
-              </li>
-              <li>
-                <LocalizedLink
-                  to="/days"
-                  className="flex min-h-11 items-center justify-between gap-4 no-underline hover:underline hover:underline-offset-4"
-                >
-                  {t('observances.guide.calendar', 'Awareness calendar')}
-                  <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
-                </LocalizedLink>
-              </li>
-            </ul>
-          </div>
-          {sources.length > 0 && (
-            <div>
-              <h3 className="text-title font-bold">
-                {t('observances.guide.sources', 'Sources and further reading')}
-              </h3>
-              <ul className="m-0 mt-4 list-none space-y-1 p-0 text-15">
-                {sources.map((source) => (
-                  <li key={source.url}>
-                    <a
-                      href={source.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-11 items-center gap-2 break-words no-underline hover:underline hover:underline-offset-4"
-                    >
-                      {source.label || new URL(source.url).hostname.replace(/^www\./, '')}
-                      <ExternalLink className="size-4 shrink-0" aria-hidden="true" />
-                      <span className="sr-only">
-                        {t('observances.guide.newTab', '(opens in a new tab)')}
-                      </span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </aside>
-      </PageContainer>
-
-      <PageContainer as="section" flush className="pb-4" aria-labelledby="obs-events">
-        <div className="knowledge-bento-panel">
-          <h2 id="obs-events" className="scroll-mt-36 font-display text-headline">
-            {t('observances.thisYear', '{{year}} events', { year })}
-          </h2>
-          <LocalizedLink
-            to={`/events?observance=${obs.slug}`}
-            className="mt-2 inline-flex min-h-11 items-center gap-2 text-15 font-semibold"
+      <PageContainer flush className="knowledge-observance-body-frame">
+        <KnowledgeBento>
+          <PageContainer
+            as="section"
+            flush
+            data-bento-group=""
+            className="knowledge-bento-lead pb-4"
+            aria-labelledby="obs-about"
           >
-            {t('observances.guide.browseEvents', 'Browse linked events')}
-            <ArrowRight className="size-4" aria-hidden="true" />
-          </LocalizedLink>
-          {!user && gated > 0 && <GatedNotice count={gated} visible={events.length} />}
-          {eventsError || datesError ? (
-            <p className="mt-4">{t('observances.loadError', 'Could not load events.')}</p>
-          ) : datesLoading || eventsLoading ? (
-            <Skeleton className="mt-6 h-40 w-full" />
-          ) : events.length === 0 ? (
-            <p className="mt-4">
-              {t('observances.empty', 'No events listed for {{year}} yet.', { year })}{' '}
-              <LocalizedLink to="/submit/event">
-                {t('observances.submit', 'Submit an event')}
+            <div className="min-w-0 knowledge-bento-panel knowledge-bento-wide">
+              <h2 id="obs-about" className="scroll-mt-36 font-display text-headline">
+                {t('observances.guide.meaning', 'Meaning and history')}
+              </h2>
+              {obs.body ? (
+                <div className="mt-6 max-w-reading space-y-6 text-body-lg leading-relaxed">
+                  {obs.body.split(/\n\s*\n/).map((paragraph, index) => (
+                    <p key={index}>{paragraph}</p>
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-4 max-w-reading text-15 leading-relaxed text-muted-foreground">
+                  {t(
+                    'observances.guide.noBackground',
+                    'Explore the linked history and community resources to learn more about this observance.',
+                  )}
+                </p>
+              )}
+              {obs.founded_milestone && (
+                <LocalizedLink
+                  to={`/history/${obs.founded_milestone.slug}`}
+                  className="mt-6 inline-flex min-h-11 items-center gap-2 font-semibold"
+                >
+                  {obs.founded_milestone.date.slice(0, 4)} · {obs.founded_milestone.title}
+                  <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
+                </LocalizedLink>
+              )}
+            </div>
+            <aside
+              className="knowledge-bento-rail"
+              aria-label={t('observances.guide.resources', 'Related reading and sources')}
+            >
+              <div className="knowledge-bento-panel">
+                <h3 className="text-title font-bold">
+                  {t('observances.guide.explore', 'Explore the connections')}
+                </h3>
+                <ul className="m-0 mt-4 list-none p-0 text-15">
+                  {obs.tag && (
+                    <li>
+                      <LocalizedLink
+                        to={`/tags/${obs.tag.slug}`}
+                        className="flex min-h-11 items-center justify-between gap-4 no-underline hover:underline hover:underline-offset-4"
+                      >
+                        {obs.tag.name}
+                        <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
+                      </LocalizedLink>
+                    </li>
+                  )}
+                  <li>
+                    <LocalizedLink
+                      to="/history"
+                      className="flex min-h-11 items-center justify-between gap-4 no-underline hover:underline hover:underline-offset-4"
+                    >
+                      {t('observances.calendar.history', 'Queer history')}
+                      <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
+                    </LocalizedLink>
+                  </li>
+                  <li>
+                    <LocalizedLink
+                      to="/organizations"
+                      className="flex min-h-11 items-center justify-between gap-4 no-underline hover:underline hover:underline-offset-4"
+                    >
+                      {t('observances.guide.organizations', 'Community organisations')}
+                      <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
+                    </LocalizedLink>
+                  </li>
+                  <li>
+                    <LocalizedLink
+                      to="/days"
+                      className="flex min-h-11 items-center justify-between gap-4 no-underline hover:underline hover:underline-offset-4"
+                    >
+                      {t('observances.guide.calendar', 'Awareness calendar')}
+                      <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
+                    </LocalizedLink>
+                  </li>
+                </ul>
+              </div>
+              {sources.length > 0 && (
+                <div>
+                  <h3 className="text-title font-bold">
+                    {t('observances.guide.sources', 'Sources and further reading')}
+                  </h3>
+                  <ul className="m-0 mt-4 list-none space-y-1 p-0 text-15">
+                    {sources.map((source) => (
+                      <li key={source.url}>
+                        <a
+                          href={source.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-11 items-center gap-2 break-words no-underline hover:underline hover:underline-offset-4"
+                        >
+                          {source.label || new URL(source.url).hostname.replace(/^www\./, '')}
+                          <ExternalLink className="size-4 shrink-0" aria-hidden="true" />
+                          <span className="sr-only">
+                            {t('observances.guide.newTab', '(opens in a new tab)')}
+                          </span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </aside>
+          </PageContainer>
+
+          <PageContainer
+            as="section"
+            flush
+            data-bento-group=""
+            className="pb-4"
+            aria-labelledby="obs-events"
+          >
+            <div className="knowledge-bento-panel knowledge-bento-full">
+              <h2 id="obs-events" className="scroll-mt-36 font-display text-headline">
+                {t('observances.thisYear', '{{year}} events', { year })}
+              </h2>
+              <LocalizedLink
+                to={`/events?observance=${obs.slug}`}
+                className="mt-2 inline-flex min-h-11 items-center gap-2 text-15 font-semibold"
+              >
+                {t('observances.guide.browseEvents', 'Browse linked events')}
+                <ArrowRight className="size-4" aria-hidden="true" />
               </LocalizedLink>
-            </p>
-          ) : (
-            <>
-              <ObservanceEventsMap events={events} />
-              <EventsByCountry events={events} />
-            </>
+              {!user && gated > 0 && <GatedNotice count={gated} visible={events.length} />}
+              {eventsError || datesError ? (
+                <p className="mt-4">{t('observances.loadError', 'Could not load events.')}</p>
+              ) : datesLoading || eventsLoading ? (
+                <Skeleton className="mt-6 h-40 w-full" />
+              ) : events.length === 0 ? (
+                <p className="mt-4">
+                  {t('observances.empty', 'No events listed for {{year}} yet.', { year })}{' '}
+                  <LocalizedLink to="/submit/event">
+                    {t('observances.submit', 'Submit an event')}
+                  </LocalizedLink>
+                </p>
+              ) : (
+                <>
+                  <ObservanceEventsMap events={events} />
+                  <EventsByCountry events={events} />
+                </>
+              )}
+            </div>
+          </PageContainer>
+
+          {!prevError && (prevEvents.length > 0 || (!user && prevGated > 0)) && (
+            <PageContainer
+              as="section"
+              flush
+              data-bento-group=""
+              className="pb-4"
+              aria-labelledby="obs-last-time"
+            >
+              <div className="knowledge-bento-panel knowledge-bento-full">
+                <h2 id="obs-last-time" className="text-headline">
+                  {t('observances.lastTime', '{{year}} events', { year: prevYear })}
+                </h2>
+                {!user && prevGated > 0 && (
+                  <GatedNotice count={prevGated} visible={prevEvents.length} />
+                )}
+                <EventsByCountry events={prevEvents} />
+              </div>
+            </PageContainer>
           )}
-        </div>
+
+          <ObservanceNews observanceId={obs.id} />
+          <ObservancePastYears observanceId={obs.id} beforeYear={Number(year)} />
+        </KnowledgeBento>
       </PageContainer>
-
-      {!prevError && (prevEvents.length > 0 || (!user && prevGated > 0)) && (
-        <PageContainer as="section" flush className="pb-4" aria-labelledby="obs-last-time">
-          <div className="knowledge-bento-panel">
-            <h2 id="obs-last-time" className="text-headline">
-              {t('observances.lastTime', '{{year}} events', { year: prevYear })}
-            </h2>
-            {!user && prevGated > 0 && (
-              <GatedNotice count={prevGated} visible={prevEvents.length} />
-            )}
-            <EventsByCountry events={prevEvents} />
-          </div>
-        </PageContainer>
-      )}
-
-      <ObservanceNews observanceId={obs.id} />
-      <ObservancePastYears observanceId={obs.id} beforeYear={Number(year)} />
     </div>
   );
 }

@@ -30,7 +30,6 @@ import {
   PersonalitySidebar,
   fetchPersonalityBySlug,
 } from './PersonalityDetail.parts';
-import { PageContainer } from '@/components/layout/PageContainer';
 
 export default function PersonalityDetail() {
   const { t, i18n } = useTranslation();
@@ -227,45 +226,45 @@ export default function PersonalityDetail() {
         }
         tabs={tabs}
         sidebar={personality ? <PersonalitySidebar personality={personality} /> : null}
+        related={
+          personality && (
+            <div className="knowledge-bento-modules">
+              <div id="personality-history" className="scroll-mt-24">
+                <MilestonesForEntity
+                  entityType="personality"
+                  entityId={personality.id}
+                  heading={t('milestones.forPerson', 'Milestones')}
+                />
+              </div>
+              {/* Renders nothing unless this person actually competed, so it costs
+              nothing on the ~15k personalities who did not. */}
+              <div id="personality-competitions" className="scroll-mt-24">
+                <CompetitionsForEntity
+                  personalityId={personality.id}
+                  heading={t('competitions.forPerson', 'Drag Race & pageants')}
+                />
+              </div>
+              <SimilarItems
+                entity={{ type: 'personality', id: personality.id }}
+                contentTypes={['personality']}
+                className="knowledge-bento-related"
+                onItemsChange={setSimilarKeys}
+              />
+              {/* Skips the people the rail above already shows: on Tchaikovsky
+              both rails listed Cole Porter, Leonard Bernstein and Aaron Copland. */}
+              <MoreLikeThisByTag
+                entityType="personality"
+                entityId={personality.id}
+                title="Related by tag"
+                className="knowledge-bento-related"
+                excludeKeys={similarKeys}
+              />
+            </div>
+          )
+        }
         entityType="personality"
         entityId={personality?.id}
       />
-      {personality && (
-        <PageContainer flush className="knowledge-bento knowledge-personality">
-          <div className="knowledge-bento-modules">
-            <div id="personality-history" className="scroll-mt-24">
-              <MilestonesForEntity
-                entityType="personality"
-                entityId={personality.id}
-                heading={t('milestones.forPerson', 'Milestones')}
-              />
-            </div>
-            {/* Renders nothing unless this person actually competed, so it costs
-              nothing on the ~15k personalities who did not. */}
-            <div id="personality-competitions" className="scroll-mt-24">
-              <CompetitionsForEntity
-                personalityId={personality.id}
-                heading={t('competitions.forPerson', 'Drag Race & pageants')}
-              />
-            </div>
-            <SimilarItems
-              entity={{ type: 'personality', id: personality.id }}
-              contentTypes={['personality']}
-              className="knowledge-bento-related"
-              onItemsChange={setSimilarKeys}
-            />
-            {/* Skips the people the rail above already shows: on Tchaikovsky
-              both rails listed Cole Porter, Leonard Bernstein and Aaron Copland. */}
-            <MoreLikeThisByTag
-              entityType="personality"
-              entityId={personality.id}
-              title="Related by tag"
-              className="knowledge-bento-related"
-              excludeKeys={similarKeys}
-            />
-          </div>
-        </PageContainer>
-      )}
     </>
   );
 }
