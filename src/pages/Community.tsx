@@ -1,3 +1,4 @@
+import { PublicPagePhoto } from '@/components/editorial/PublicPagePhoto';
 import { Suspense } from 'react';
 import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -65,6 +66,7 @@ export default function Community({ tab }: { tab?: CommunityTab }) {
     return (
       <MeetPageLayout
         title={t('header.nav.people', 'People')}
+        opening={<PublicPagePhoto slug="meet/members" className="my-0 [&_img]:aspect-[8/5]" />}
         actions={
           <>
             <Button asChild variant="outline">
