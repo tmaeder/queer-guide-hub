@@ -692,6 +692,9 @@ export const AppRoutes = () => {
           static first segment means it can steal nothing else.
           Guarded by src/__tests__/cmsPageRouting.test.tsx. */}
           <Route path="p/:slug" element={<CMSPage />} />
+          {/* Win optional-locale ties such as /tags/support versus /:locale/support.
+              Dedicated /tags/health and other static hubs still rank higher. */}
+          <Route path="tags/:tagName" element={<TagDetail />} />
           <Route path="venues" element={<Venues />} />
           {/* Section-name slugs collide with /venues/:slug — redirect to top-level pages */}
           <Route path="venues/hotels" element={<Navigate to="/hotels" replace />} />
@@ -944,7 +947,6 @@ export const AppRoutes = () => {
           <Route path="tags/sti-guide" element={<StiGuidePage />} />
           <Route path="tags/health" element={<HealthPage />} />
           <Route path="tags/sex-relationships" element={<SexRelationshipsPage />} />
-          <Route path="tags/:tagName" element={<TagDetail />} />
           {/* The topic hubs are gone — 8 curated tag clusters that
               duplicated what the taxonomy already expresses. 301'd in
               public/_redirects; this SPA route is the fallback. */}
