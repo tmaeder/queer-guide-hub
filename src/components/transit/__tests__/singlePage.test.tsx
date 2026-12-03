@@ -65,6 +65,26 @@ describe('SinglePage', () => {
     expect(screen.getByTestId('single-rail')).toBeInTheDocument();
   });
 
+  it('prioritizes knowledge prose before supporting media and metadata', () => {
+    const { container } = render(
+      <SinglePage
+        type="tag"
+        layout="knowledge"
+        title="Identity"
+        reading={<p>Article text</p>}
+        headerMedia={<p>Credited photograph</p>}
+        rail={<p>Metadata</p>}
+        body={<p>Related reading</p>}
+      />,
+    );
+    const text = container.textContent ?? '';
+    expect(text.indexOf('Article text')).toBeLessThan(text.indexOf('Credited photograph'));
+    expect(text.indexOf('Credited photograph')).toBeLessThan(text.indexOf('Metadata'));
+    const story = container.querySelector('.knowledge-bento-story');
+    expect(story).toContainElement(screen.getByRole('heading', { name: 'Identity' }));
+    expect(story).toContainElement(screen.getByText('Article text'));
+  });
+
   it('omits the rail and footer entirely when not supplied', () => {
     const { container } = render(<SinglePage type="page" title="Terms" body={<div />} />);
     expect(container.querySelector('aside')).toBeNull();

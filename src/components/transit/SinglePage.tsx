@@ -130,6 +130,37 @@ export function SinglePage({
     </>
   );
 
+  const opening = (
+    <div
+      className={cn(
+        layout === 'knowledge' ? 'knowledge-bento-opening' : 'border-b border-border-hairline',
+        density === 'dense' ? 'py-4' : density === 'compact' ? 'py-6' : 'py-8',
+        // `isolate` gives the backdrop's -z-10 a stacking context of its
+        // own, so it sits under the masthead text without dropping below
+        // the page ground.
+        backdrop && 'relative isolate',
+      )}
+    >
+      {backdrop && (
+        <div
+          data-testid="single-backdrop"
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-full opacity-20 md:w-3/5 md:opacity-35"
+        >
+          {backdrop}
+        </div>
+      )}
+      {headerMedia && layout !== 'knowledge' ? (
+        <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-12">
+          <div className="min-w-0">{masthead}</div>
+          <div className="min-w-0">{headerMedia}</div>
+        </div>
+      ) : (
+        masthead
+      )}
+    </div>
+  );
+
   return (
     /* `flush` — the single owns its own vertical rhythm: each of the three
        spine blocks below carries `py-8` and the rules between them have to sit
@@ -141,48 +172,19 @@ export function SinglePage({
       data-single-page=""
       className={cn(layout === 'knowledge' && 'knowledge-bento', className)}
     >
-      <div
-        className={cn(
-          layout === 'knowledge' ? 'knowledge-bento-opening' : 'border-b border-border-hairline',
-          density === 'dense' ? 'py-4' : density === 'compact' ? 'py-6' : 'py-8',
-          // `isolate` gives the backdrop's -z-10 a stacking context of its
-          // own, so it sits under the masthead text without dropping below
-          // the page ground.
-          backdrop && 'relative isolate',
-        )}
-      >
-        {backdrop && (
-          <div
-            data-testid="single-backdrop"
-            aria-hidden
-            className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-full opacity-20 md:w-3/5 md:opacity-35"
-          >
-            {backdrop}
-          </div>
-        )}
-        {headerMedia ? (
-          <div
-            className={
-              layout === 'knowledge'
-                ? 'knowledge-bento-intro'
-                : 'grid items-center gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-12'
-            }
-          >
-            <div className="min-w-0">{masthead}</div>
-            <div className={cn('min-w-0', layout === 'knowledge' && 'knowledge-bento-media')}>
-              {headerMedia}
-            </div>
-          </div>
-        ) : (
-          masthead
-        )}
-      </div>
+      {layout !== 'knowledge' && opening}
 
       {layout === 'knowledge' ? (
         <>
           <div className="knowledge-bento-lead">
             <div className="knowledge-bento-main">
-              {reading && <div className="knowledge-bento-reading">{reading}</div>}
+              <div className="knowledge-bento-story">
+                {opening}
+                {reading && <div className="knowledge-bento-reading">{reading}</div>}
+                {headerMedia && (
+                  <div className="knowledge-bento-media knowledge-bento-context">{headerMedia}</div>
+                )}
+              </div>
               {readingTail && <div className="knowledge-bento-modules">{readingTail}</div>}
             </div>
             {rail && (

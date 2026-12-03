@@ -3044,8 +3044,8 @@ label a:hover {
 /* Knowledge singles: one reading rhythm across headers, panels and metadata. */
 .knowledge-bento,
 .knowledge-observance {
-  --knowledge-gap: 1rem;
-  --knowledge-pad: 1.25rem;
+  --knowledge-gap: 0.75rem;
+  --knowledge-pad: 1rem;
 }
 
 .knowledge-bento {
@@ -3108,7 +3108,6 @@ label a:hover {
   letter-spacing: normal;
 }
 
-.knowledge-bento-intro,
 .knowledge-bento-lead {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -3137,7 +3136,7 @@ label a:hover {
 }
 
 .knowledge-bento-actions {
-  margin-top: 1rem;
+  margin-top: 0.5rem;
 }
 
 :is(.knowledge-bento-actions, .knowledge-personality-actions) button:not([aria-pressed='true']) {
@@ -3611,7 +3610,7 @@ label a:hover {
 /* Metadata shares one quiet surface rather than a stack of sparse cards. */
 .knowledge-bento-rail > .knowledge-term-details {
   display: grid;
-  gap: 1.25rem;
+  gap: 1rem;
 }
 
 .knowledge-term-details > *,
@@ -3625,7 +3624,7 @@ label a:hover {
 
 .knowledge-term-details > :not(:empty) + :not(:empty),
 .knowledge-term-details > #term-sources > section + section {
-  padding-top: 1.25rem;
+  padding-top: 1rem;
   border-top: 1px solid hsl(var(--border-hairline) / var(--hairline-alpha));
 }
 
@@ -3688,6 +3687,19 @@ label a:hover {
   margin-top: 0.75rem;
 }
 
+.knowledge-observance > header nav {
+  column-gap: 0.75rem;
+}
+
+.knowledge-observance > header nav a {
+  font-size: var(--text-13);
+}
+
+.knowledge-observance > header > .knowledge-bento-lead > div > p {
+  font-size: var(--text-body);
+  line-height: 1.65;
+}
+
 .knowledge-observance .knowledge-observance-date {
   display: flex;
   flex-wrap: wrap;
@@ -3715,8 +3727,8 @@ label a:hover {
 @media (min-width: 768px) {
   .knowledge-bento,
   .knowledge-observance {
-    --knowledge-gap: 1.5rem;
-    --knowledge-pad: 1.75rem;
+    --knowledge-gap: 1rem;
+    --knowledge-pad: 1.5rem;
   }
 
   .knowledge-bento-modules,
@@ -3762,20 +3774,6 @@ label a:hover {
     grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
   }
 
-  .knowledge-bento-intro {
-    grid-template-columns: minmax(0, 1fr) 20rem;
-    gap: 2rem;
-  }
-
-  .knowledge-bento-intro:has(.knowledge-flag-context) {
-    grid-template-columns: minmax(0, 1fr) 16rem;
-  }
-
-  .knowledge-flag-context {
-    padding-top: 0;
-    border-top: 0;
-  }
-
   .knowledge-personality-hero {
     grid-template-columns: minmax(0, 1fr) auto;
   }
@@ -3802,6 +3800,40 @@ label a:hover {
   grid-template-columns: minmax(0, 1fr);
   gap: var(--knowledge-gap);
   align-content: start;
+}
+
+.knowledge-bento-story {
+  min-width: 0;
+  border: 1px solid hsl(var(--border-hairline) / var(--hairline-alpha));
+  border-radius: var(--radius-container);
+  background: hsl(var(--card));
+}
+
+.knowledge-bento-story > .knowledge-bento-opening,
+.knowledge-bento-story > .knowledge-bento-reading {
+  margin: 0;
+  border: 0;
+  background: transparent;
+}
+
+.knowledge-bento-story .knowledge-section-nav {
+  border-radius: 0;
+  border-top: 1px solid hsl(var(--border-hairline) / var(--hairline-alpha));
+}
+
+.knowledge-bento-story [data-slot='card'] {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.knowledge-bento-context {
+  padding: 0 var(--knowledge-pad) var(--knowledge-pad);
+}
+
+.knowledge-bento-context .knowledge-flag-context {
+  padding-top: 0.75rem;
+  border-top: 1px solid hsl(var(--border-hairline) / var(--hairline-alpha));
 }
 
 .knowledge-bento-main > .knowledge-bento-modules {
