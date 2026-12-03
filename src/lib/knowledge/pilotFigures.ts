@@ -147,7 +147,7 @@ export const PILOT_FIGURES: readonly PilotFigure[] = [
     sources: [
       {
         title: 'Rape Crisis: what is consent?',
-        url: 'https://rapecrisis.org.uk/get-informed/types-of-sexual-violence/what-is-consent/',
+        url: 'https://rapecrisis.org.uk/get-informed/about-sexual-violence/sexual-consent/',
         supports: 'Consent is freely given, ongoing and can be withdrawn.',
       },
       {
