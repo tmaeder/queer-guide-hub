@@ -5,14 +5,14 @@ export interface PublicPagePhoto extends EditorialImage {
   srcSet: string;
 }
 
-function pexels(id: number, author: string, slug: string, alt: string): PublicPagePhoto {
+function pexels(id: number, author: string, slug: string | null, alt: string): PublicPagePhoto {
   const path = `/images/editorial/pexels-${id}`;
   return {
     src: `${path}-1600.webp`,
     srcSet: `${path}-800.webp 800w, ${path}-1600.webp 1600w`,
     alt,
     credit: `${author} / Pexels`,
-    source: `https://www.pexels.com/photo/${slug}-${id}/`,
+    source: `https://www.pexels.com/photo/${slug ? `${slug}-` : ''}${id}/`,
   };
 }
 
@@ -53,6 +53,20 @@ export const PUBLIC_PHOTOS = {
     'camera-on-table',
     'A camera resting on a sunlit wooden table.',
   ),
+  members: pexels(
+    10617583,
+    'cottonbro studio',
+    null,
+    'Three people standing together, with a smiling person in the foreground.',
+  ),
+  groups: {
+    src: '/images/editorial/sushil-nash-Yqicb6HS5w-1600.webp',
+    srcSet:
+      '/images/editorial/sushil-nash-Yqicb6HS5w-800.webp 800w, /images/editorial/sushil-nash-Yqicb6HS5w-1600.webp 1600w',
+    alt: 'People talking together at an outdoor evening gathering.',
+    credit: 'Sushil Nash / Unsplash',
+    source: 'https://unsplash.com/photos/_Yqicb6HS5w',
+  },
   document: pexels(
     7841506,
     'RDNE Stock project',
@@ -86,6 +100,8 @@ export const PUBLIC_PHOTOS = {
 } satisfies Record<string, PublicPagePhoto>;
 
 const PAGE_PHOTOS: Record<string, PublicPagePhoto> = {
+  'meet/members': PUBLIC_PHOTOS.members,
+  'meet/groups': PUBLIC_PHOTOS.groups,
   meet: PUBLIC_PHOTOS.friends,
   culture: PUBLIC_PHOTOS.pride,
   competitions: PUBLIC_PHOTOS.performance,
