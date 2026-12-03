@@ -1,3 +1,4 @@
+import { KnowledgeBento } from '@/components/knowledge/KnowledgeBento';
 import { DetailMasthead } from './DetailMasthead';
 import type { TransitIconName } from './transitIconPaths';
 import {
@@ -172,52 +173,59 @@ export function SinglePage({
       data-single-page=""
       className={cn(layout === 'knowledge' && 'knowledge-bento', className)}
     >
-      {layout !== 'knowledge' && opening}
+      <KnowledgeBento enabled={layout === 'knowledge'}>
+        {layout !== 'knowledge' && opening}
 
-      {layout === 'knowledge' ? (
-        <>
-          <div className="knowledge-bento-lead">
-            <div className="knowledge-bento-main">
-              <div className="knowledge-bento-story">
-                {opening}
-                {reading && <div className="knowledge-bento-reading">{reading}</div>}
-                {headerMedia && (
-                  <div className="knowledge-bento-media knowledge-bento-context">{headerMedia}</div>
-                )}
+        {layout === 'knowledge' ? (
+          <>
+            <div className="knowledge-bento-lead">
+              <div className="knowledge-bento-main">
+                <div className="knowledge-bento-story">
+                  {opening}
+                  {reading && <div className="knowledge-bento-reading">{reading}</div>}
+                  {headerMedia && (
+                    <div className="knowledge-bento-media knowledge-bento-context">
+                      {headerMedia}
+                    </div>
+                  )}
+                </div>
+                {readingTail && <div className="knowledge-bento-modules">{readingTail}</div>}
               </div>
-              {readingTail && <div className="knowledge-bento-modules">{readingTail}</div>}
+              {rail && (
+                <aside data-testid="single-rail" className="knowledge-bento-rail">
+                  {rail}
+                </aside>
+              )}
             </div>
-            {rail && (
-              <aside data-testid="single-rail" className="knowledge-bento-rail">
-                {rail}
-              </aside>
-            )}
-          </div>
-          <div className="knowledge-bento-modules">{body}</div>
-        </>
-      ) : (
-        <>
-          {/* The 360px track is declared only when there IS a rail. Declaring it
+            <div className="knowledge-bento-modules">{body}</div>
+          </>
+        ) : (
+          <>
+            {/* The 360px track is declared only when there IS a rail. Declaring it
           unconditionally reserved the column for a rail that never came, so a
           single with no rail (the venue) rendered its content at 984px of a
           1440px viewport with 360px of nothing beside it. */}
-          <div
-            className={cn(
-              'grid grid-cols-1',
-              density === 'dense' ? 'gap-4' : 'gap-8',
-              density === 'dense' ? 'py-4' : density === 'compact' ? 'py-6' : 'py-8',
-              rail && 'lg:grid-cols-[1fr_360px]',
-            )}
-          >
             <div
               className={cn(
-                'flex min-w-0 flex-col',
-                density === 'dense' ? 'gap-4' : density === 'compact' ? 'gap-6 md:gap-8' : 'gap-10',
+                'grid grid-cols-1',
+                density === 'dense' ? 'gap-4' : 'gap-8',
+                density === 'dense' ? 'py-4' : density === 'compact' ? 'py-6' : 'py-8',
+                rail && 'lg:grid-cols-[1fr_360px]',
               )}
             >
-              {body}
-            </div>
-            {/* The testid exists because `article aside` is NOT unique: a signed-in
+              <div
+                className={cn(
+                  'flex min-w-0 flex-col',
+                  density === 'dense'
+                    ? 'gap-4'
+                    : density === 'compact'
+                      ? 'gap-6 md:gap-8'
+                      : 'gap-10',
+                )}
+              >
+                {body}
+              </div>
+              {/* The testid exists because `article aside` is NOT unique: a signed-in
             visitor whose trip covers this destination also gets
             TripCoveringBanner, which is an <aside> inside the same <article>.
             A locator that matches "the aside" is ambiguous exactly when a
@@ -225,29 +233,30 @@ export function SinglePage({
             aria-label: an <aside> nested in an <article> is only a
             `complementary` landmark once it HAS an accessible name, so naming
             this one would add a landmark to the a11y tree to satisfy a test. */}
-            {rail && (
-              <aside data-testid="single-rail" className="flex flex-col gap-4">
-                {rail}
-              </aside>
-            )}
-          </div>
-        </>
-      )}
+              {rail && (
+                <aside data-testid="single-rail" className="flex flex-col gap-4">
+                  {rail}
+                </aside>
+              )}
+            </div>
+          </>
+        )}
 
-      {footer && (
-        // `empty:hidden`: a footer whose modules all self-hide (a product with
-        // no recommendations) must not leave a ruled, padded empty band.
-        <div
-          className={cn(
-            layout === 'knowledge'
-              ? 'knowledge-bento-footer empty:hidden'
-              : 'border-t border-border-hairline empty:hidden',
-            density === 'dense' ? 'py-4' : 'py-8',
-          )}
-        >
-          {footer}
-        </div>
-      )}
+        {footer && (
+          // `empty:hidden`: a footer whose modules all self-hide (a product with
+          // no recommendations) must not leave a ruled, padded empty band.
+          <div
+            className={cn(
+              layout === 'knowledge'
+                ? 'knowledge-bento-footer empty:hidden'
+                : 'border-t border-border-hairline empty:hidden',
+              density === 'dense' ? 'py-4' : 'py-8',
+            )}
+          >
+            {footer}
+          </div>
+        )}
+      </KnowledgeBento>
     </PageContainer>
   );
 }
