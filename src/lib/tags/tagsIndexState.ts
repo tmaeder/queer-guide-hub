@@ -73,7 +73,7 @@ export const DEFAULT_TAGS_STATE: TagsIndexState = {
   dir: 'desc',
   letter: null,
   usage: 'all',
-  kind: 'concept',
+  kind: 'all',
   adult: false,
 };
 

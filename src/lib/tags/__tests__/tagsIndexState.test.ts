@@ -22,14 +22,19 @@ describe('parseTagsParams', () => {
     expect(state).toEqual(DEFAULT_TAGS_STATE);
     expect(changed).toBe(false);
     expect(redirectTo).toBeUndefined();
-    expect(state.kind).toBe('concept');
+    expect(state.kind).toBe('all');
   });
 
-  it('preserves an explicit all-kinds choice while omitting the default term kind', () => {
-    expect(serializeTagsParams(parseTagsParams(sp('kind=all')).state).toString()).toBe('kind=all');
-    expect(serializeTagsParams(parseTagsParams(sp('kind=concept')).state).toString()).toBe('');
+  it('shows all published article kinds by default and preserves explicit kind filters', () => {
+    expect(serializeTagsParams(parseTagsParams(sp('kind=all')).state).toString()).toBe('');
+    expect(serializeTagsParams(parseTagsParams(sp('kind=concept')).state).toString()).toBe(
+      'kind=concept',
+    );
+    expect(serializeTagsParams(parseTagsParams(sp('kind=descriptor')).state).toString()).toBe(
+      'kind=descriptor',
+    );
     // `place` was retired as a filter value: a stale link falls back to the default.
-    expect(parseTagsParams(sp('kind=place')).state.kind).toBe('concept');
+    expect(parseTagsParams(sp('kind=place')).state.kind).toBe('all');
   });
 
   it('reports drift when every key is present at its default', () => {
