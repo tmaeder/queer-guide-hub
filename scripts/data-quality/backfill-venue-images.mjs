@@ -105,13 +105,24 @@ const why = new Map()
 for (let b = 0; b < MAX_BATCHES; b++) {
   const body = { tier: TIER, batch_size: BATCH, dry_run: DRY_RUN, offset: FROM + b * BATCH }
   if (SLUG) body.slug = SLUG
+  // A long run meets transient failures (a dropped fetch, a management-API
+  // 500). Both runs of 2026-11-30 died on the first one and sat idle for days,
+  // so retry with backoff and only stop after five consecutive failures.
   let out
-  try {
-    out = await invoke(body)
-  } catch (err) {
-    console.error(`✗ batch ${b + 1} failed: ${err.message}`)
-    break
+  for (let attempt = 1; ; attempt++) {
+    try {
+      out = await invoke(body)
+      break
+    } catch (err) {
+      if (attempt >= 5) {
+        console.error(`✗ batch ${b + 1} failed ${attempt} times, stopping: ${err.message}`)
+        break
+      }
+      console.error(`! batch ${b + 1} attempt ${attempt} failed (${err.message}); retrying in ${30 * attempt}s`)
+      await sleep(30_000 * attempt)
+    }
   }
+  if (!out) break
   if (out.tier !== TIER) {
     console.error(`✗ asked for tier=${TIER}, function reports ${out.tier}; stopping`)
     break
