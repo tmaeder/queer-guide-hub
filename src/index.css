@@ -3342,3 +3342,85 @@ label a:hover {
 .knowledge-section-nav {
   min-width: 0;
 }
+
+/* Put the first reading paragraph ahead of supporting metadata on phones. */
+@media (max-width: 767px) {
+  .knowledge-bento {
+    padding-top: 0.5rem;
+  }
+
+  .knowledge-bento-opening {
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .knowledge-bento-opening > div,
+  .knowledge-personality-hero,
+  .knowledge-personality-identity {
+    gap: 0.75rem;
+  }
+
+  .knowledge-bento-actions {
+    margin-top: 0.75rem;
+  }
+
+  .knowledge-bento-media > section,
+  .knowledge-bento-media > section > div {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+  }
+
+  .knowledge-bento-media > section > div:first-child {
+    display: none;
+  }
+
+  .knowledge-bento-media ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 0;
+  }
+
+  .knowledge-bento-media ul > li {
+    margin: 0;
+  }
+
+  .knowledge-bento-media li > a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+  }
+
+  .knowledge-bento-media li svg {
+    width: 5rem;
+    flex-shrink: 0;
+  }
+
+  .knowledge-bento-media li span {
+    margin-top: 0;
+  }
+
+  .knowledge-bento-media figure {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .knowledge-bento-media figure > img {
+    width: 5rem;
+    height: 4rem;
+    flex-shrink: 0;
+    object-fit: cover;
+  }
+
+  .knowledge-bento-reading {
+    gap: 0.5rem;
+  }
+
+  .knowledge-personality-portrait {
+    width: 4rem;
+    height: 4rem;
+  }
+}

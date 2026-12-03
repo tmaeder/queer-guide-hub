@@ -230,10 +230,10 @@ export function PersonalityHero({
     'inline-flex items-center gap-1.5 rounded-element bg-card px-2.5 py-1 text-13 shadow-soft no-underline';
 
   return (
-    <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
-      <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
+    <div className="knowledge-personality-hero flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
+      <div className="knowledge-personality-identity flex flex-col gap-6 sm:flex-row sm:items-center">
         {/* Portrait shares the article panels’ corner shape. */}
-        <Avatar className="size-32 shrink-0 rounded-container md:size-44">
+        <Avatar className="knowledge-personality-portrait size-32 shrink-0 rounded-container md:size-44">
           <AvatarImage
             src={personality.image_url || ''}
             alt={personality.name}
