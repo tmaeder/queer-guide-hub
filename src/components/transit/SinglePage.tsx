@@ -41,10 +41,12 @@ export function SinglePage({
   density = 'default',
   layout = 'default',
   reading,
+  readingTail,
 }: {
   type: string;
   layout?: 'default' | 'knowledge';
   reading?: React.ReactNode;
+  readingTail?: React.ReactNode;
   eyebrow?: React.ReactNode;
   letter?: string;
   /** Subject glyph for the eyebrow — see `DetailMasthead`. */
@@ -76,17 +78,27 @@ export function SinglePage({
 }) {
   const masthead = (
     <>
-      <DetailMasthead
-        type={type}
-        letter={letter}
-        eyebrow={eyebrow}
-        glyph={glyph}
-        title={title}
-        status={status}
-        lead={lead}
-        compact={density !== 'default'}
-        size={density === 'dense' ? 'compact' : 'default'}
-      />
+      {layout === 'knowledge' ? (
+        <header className="knowledge-bento-masthead">
+          <div className="knowledge-bento-title-line">
+            <h1>{title}</h1>
+            {status && <span className="knowledge-bento-status">{status}</span>}
+          </div>
+          {lead && <p className="knowledge-bento-lede">{lead}</p>}
+        </header>
+      ) : (
+        <DetailMasthead
+          type={type}
+          letter={letter}
+          eyebrow={eyebrow}
+          glyph={glyph}
+          title={title}
+          status={status}
+          lead={lead}
+          compact={density !== 'default'}
+          size={density === 'dense' ? 'compact' : 'default'}
+        />
+      )}
       {summary && (
         <div data-testid="single-summary" className={density === 'dense' ? 'mt-2' : 'mt-4'}>
           {summary}
@@ -106,7 +118,15 @@ export function SinglePage({
       {/* Tags follow the action: a long classification row (sixteen
           service tags on a support organisation, measured 2026-11-27) must
           not stand between the visitor and the one thing they came to do. */}
-      {tags && <div className={density === 'dense' ? 'mt-2' : 'mt-4'}>{tags}</div>}
+      {tags && (
+        <div
+          className={
+            layout === 'knowledge' ? 'knowledge-bento-notes' : density === 'dense' ? 'mt-2' : 'mt-4'
+          }
+        >
+          {tags}
+        </div>
+      )}
     </>
   );
 
@@ -141,7 +161,13 @@ export function SinglePage({
           </div>
         )}
         {headerMedia ? (
-          <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-12">
+          <div
+            className={
+              layout === 'knowledge'
+                ? 'knowledge-bento-intro'
+                : 'grid items-center gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-12'
+            }
+          >
             <div className="min-w-0">{masthead}</div>
             <div className={cn('min-w-0', layout === 'knowledge' && 'knowledge-bento-media')}>
               {headerMedia}
@@ -155,7 +181,10 @@ export function SinglePage({
       {layout === 'knowledge' ? (
         <>
           <div className="knowledge-bento-lead">
-            {reading && <div className="knowledge-bento-reading">{reading}</div>}
+            <div className="knowledge-bento-main">
+              {reading && <div className="knowledge-bento-reading">{reading}</div>}
+              {readingTail && <div className="knowledge-bento-modules">{readingTail}</div>}
+            </div>
             {rail && (
               <aside data-testid="single-rail" className="knowledge-bento-rail">
                 {rail}

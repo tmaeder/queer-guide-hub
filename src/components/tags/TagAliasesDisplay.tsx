@@ -46,7 +46,7 @@ export function TagAliasesDisplay({ tagId }: { tagId: string }) {
   if (!groups.length) return null;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="knowledge-aliases flex flex-col gap-4">
       {groups.map(([type, list]) => (
         <div key={type} className="flex flex-wrap items-center gap-2">
           <Eyebrow as="span">

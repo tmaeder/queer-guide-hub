@@ -280,7 +280,7 @@ describe('TagDetail — page', () => {
     expect(menu.dataset.exportable).toBe('true');
   });
 
-  it('renders the term in the masthead, with its entity_kind as the status chip', async () => {
+  it('renders the term in the masthead with its human-readable classification', async () => {
     tagRow = { ...BASE, entity_kind: 'practice' };
     renderPage();
     expect(await screen.findByRole('heading', { level: 1, name: 'Bear' })).toBeInTheDocument();
@@ -596,9 +596,9 @@ describe('Sex & relationships article photography', () => {
     const stations = screen.getByRole('navigation', { name: /sections/i });
     expect(stations).toHaveTextContent(/About/);
     expect(stations).not.toHaveTextContent('Photograph');
-    expect(screen.getByRole('navigation', { name: 'Sex & relationships' })).toContainElement(
-      screen.getByRole('link', { name: 'Sex & relationships' }),
-    );
+    expect(
+      screen.getByRole('navigation', { name: 'Related guides and resources' }),
+    ).toContainElement(screen.getByRole('link', { name: 'Sex & relationships' }));
   });
 
   it('keeps article photographs behind the existing adult gate', async () => {

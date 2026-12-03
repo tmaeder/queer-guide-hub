@@ -1,7 +1,8 @@
 /**
  * @vitest-environment jsdom
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import userEvent from '@testing-library/user-event';
 import { render, screen, within } from '@testing-library/react';
 import { RouteStrip, type RouteStation } from '@/components/transit/RouteStrip';
 import { PAGE_BLEED, STICKY_UNDER_HEADER } from '@/components/layout/PageContainer';
@@ -109,5 +110,32 @@ describe('RouteStrip contents menu', () => {
   it('does not add the menu to a short strip', () => {
     render(<RouteStrip stations={stations.slice(0, 3)} activeId="a" orientation="horizontal" />);
     expect(screen.queryByRole('button', { name: /contents/i })).toBeNull();
+  });
+});
+
+describe('Reading navigator', () => {
+  it('keeps nested sections reachable through Contents even on a short article', async () => {
+    const onNavigate = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <>
+        <RouteStrip
+          stations={STATIONS.slice(0, 3)}
+          activeId="types"
+          orientation="horizontal"
+          appearance="reading"
+          onNavigate={onNavigate}
+        />
+        <section id="essential">Nested article section</section>
+      </>,
+    );
+    expect(screen.queryByRole('link', { name: 'Essential Cookies' })).toBeNull();
+    await user.click(screen.getByRole('button', { name: /contents/i }));
+    const nested = await screen.findByRole('link', { name: 'Essential Cookies' });
+    expect(nested).toHaveAttribute('href', '#essential');
+    await user.click(nested);
+    expect(onNavigate).toHaveBeenCalledWith('essential');
+    expect(window.location.hash).toBe('#essential');
+    window.history.replaceState(window.history.state, '', window.location.pathname);
   });
 });

@@ -22,7 +22,7 @@ interface RouteStripProps {
   /** Omitted = an ink line. Accessibility runs monochrome on purpose. */
   track?: Track;
   orientation?: 'vertical' | 'horizontal';
-  appearance?: 'tabs' | 'stations';
+  appearance?: 'tabs' | 'stations' | 'reading';
   className?: string;
   /** Accessible name for the nav landmark. */
   label?: string;
@@ -69,6 +69,11 @@ export function RouteStrip({
   const numbers = stations.map((s) => ((s.depth ?? 1) === 1 ? ++counter : null));
 
   const activeIndex = stations.findIndex((s) => s.id === activeId);
+  const readingActiveId =
+    stations
+      .slice(0, activeIndex + 1)
+      .reverse()
+      .find((station) => station.depth !== 2)?.id ?? activeId;
 
   // Publish the sticky bar's live height as `--section-bar-h`, which the
   // section targets (SingleSection, DisclosureSection) use as their
@@ -102,10 +107,18 @@ export function RouteStrip({
   useEffect(() => {
     if (orientation !== 'horizontal') return;
     const list = listRef.current;
-    if (!list) return;
+    if (!list || (appearance === 'reading' && list.clientWidth === 0)) return;
     const el = list.querySelector<HTMLElement>(`[data-station-id="${activeId}"]`);
-    el?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
-  }, [activeId, orientation]);
+    if (appearance === 'reading') {
+      if (!el) return;
+      const item = el.getBoundingClientRect();
+      const viewport = list.getBoundingClientRect();
+      if (item.left < viewport.left) list.scrollLeft += item.left - viewport.left;
+      else if (item.right > viewport.right) list.scrollLeft += item.right - viewport.right;
+    } else {
+      el?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+    }
+  }, [activeId, orientation, appearance]);
 
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     // Let modified clicks (new tab, new window, download) behave natively.
@@ -204,6 +217,7 @@ export function RouteStrip({
     return (
       <nav
         ref={navRef}
+        data-appearance={appearance}
         aria-label={label}
         /* Solid paper and a hairline rule, kept inside the page gutter at
            every breakpoint so its edges line up with the cards above and
@@ -236,8 +250,11 @@ export function RouteStrip({
             'flex h-12 min-w-0 flex-1 items-center gap-4 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
           )}
         >
-          {stations.map((s, i) => {
-            const isActive = s.id === activeId;
+          {(appearance === 'reading'
+            ? stations.filter((station) => station.depth !== 2)
+            : stations
+          ).map((s, i) => {
+            const isActive = s.id === (appearance === 'reading' ? readingActiveId : activeId);
             return (
               <li key={s.id} className="shrink-0">
                 <a
@@ -253,7 +270,7 @@ export function RouteStrip({
                     s.depth === 2 && 'text-2xs',
                   )}
                 >
-                  {numbers[i] !== null && (
+                  {appearance !== 'reading' && numbers[i] !== null && (
                     <span className={cn('tabular-nums', !isActive && 'text-muted-foreground')}>
                       {numbers[i]}
                     </span>
@@ -265,11 +282,16 @@ export function RouteStrip({
             );
           })}
         </ol>
-        {stations.length >= CONTENTS_MENU_MIN_STATIONS && (
+        {appearance === 'reading' && (
+          <span className="knowledge-section-current" aria-hidden="true">
+            {stations.find((station) => station.id === activeId)?.title}
+          </span>
+        )}
+        {(appearance === 'reading' || stations.length >= CONTENTS_MENU_MIN_STATIONS) && (
           <ContentsMenu
             stations={stations}
             activeId={activeId}
-            numbers={numbers}
+            numbers={appearance === 'reading' ? undefined : numbers}
             onSelect={handleClick}
           />
         )}

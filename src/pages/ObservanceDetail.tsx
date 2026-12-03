@@ -189,7 +189,7 @@ export default function ObservanceDetail() {
       <PageContainer as="header" className="pb-4 md:pb-4">
         <LocalizedLink
           to="/days"
-          className="mb-6 inline-flex min-h-11 items-center gap-2 text-15 font-semibold"
+          className="mb-2 inline-flex min-h-11 items-center gap-2 text-15 font-semibold"
         >
           <ArrowLeft className="size-4" aria-hidden="true" />
           {t('observances.guide.back', 'All awareness days')}
@@ -223,7 +223,7 @@ export default function ObservanceDetail() {
             </nav>
           </div>
           <aside
-            className="knowledge-bento-panel"
+            className="knowledge-bento-panel knowledge-observance-date"
             aria-label={t('observances.guide.dates', 'Dates and observance')}
           >
             <p className="m-0 text-13 font-semibold">

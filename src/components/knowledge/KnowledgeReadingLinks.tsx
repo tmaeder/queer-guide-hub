@@ -15,7 +15,10 @@ export function KnowledgeReadingLinks({ links }: { links: KnowledgeReadingLink[]
     'inline-flex min-h-11 max-w-full items-center gap-2 rounded-element border border-border px-4 py-2 text-sm font-semibold text-foreground no-underline underline-offset-4 hover:bg-muted hover:underline';
 
   return (
-    <nav aria-label={t('knowledge.readingLinks', 'Related guides and resources')}>
+    <nav
+      className="knowledge-reading-links"
+      aria-label={t('knowledge.readingLinks', 'Related guides and resources')}
+    >
       <ul className="flex flex-wrap gap-2">
         {links.map(({ href, label }) => (
           <li key={href} className="min-w-0">

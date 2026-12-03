@@ -69,12 +69,6 @@ describe('MilestoneHero', () => {
     expect(h1s[0]).toHaveTextContent('Stonewall uprising');
   });
 
-  it('carries the milestone route bullet', () => {
-    render(<MilestoneHero milestone={milestone()} />);
-    const bullet = screen.getByRole('img', { name: 'Milestone' });
-    expect(bullet.querySelector('svg')).not.toBeNull();
-  });
-
   /**
    * `milestones.partOf` shipped in all 12 locales but had no caller after
    * #2678 swapped the era chip for a bare link — which left
@@ -120,8 +114,8 @@ describe('MilestoneHero', () => {
     expect(document.getElementById('sources')?.textContent).toContain('Archive');
   });
 
-  it('renders tags in the hero, at spine position S4', () => {
-    render(<MilestoneHero milestone={milestone()} />);
+  it('keeps topic links with the story', () => {
+    render(<MilestoneStory milestone={milestone()} />);
     expect(screen.getByText('protest')).toBeInTheDocument();
   });
 
