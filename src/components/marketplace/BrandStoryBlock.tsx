@@ -43,6 +43,7 @@ export function BrandStoryBlock({ listing }: { listing: MarketplaceListing }) {
   if (!brand.story) {
     return (
       <NestedEntityCard
+        className="rounded-panel bg-track-green p-6 text-track-ring md:p-8 [&_.text-muted-foreground]:text-inherit"
         type="marketplace"
         eyebrow="About the brand"
         name={brand.display_name}
@@ -58,9 +59,12 @@ export function BrandStoryBlock({ listing }: { listing: MarketplaceListing }) {
   }
 
   return (
-    <section aria-labelledby="brand-story" className="bg-muted rounded-container p-8 lg:p-12">
+    <section
+      aria-labelledby="brand-story"
+      className="rounded-panel bg-track-green p-6 text-track-ring md:p-8"
+    >
       <div className="max-w-prose">
-        <p className="mb-4 text-2xs font-bold uppercase tracking-label text-muted-foreground">
+        <p className="mb-4 text-2xs font-bold uppercase tracking-label text-inherit">
           About the brand
         </p>
         {/* Monogram fallback: ink border, and Space Grotesk at rank 4 — #2744
@@ -92,7 +96,7 @@ export function BrandStoryBlock({ listing }: { listing: MarketplaceListing }) {
             ))}
           </div>
         )}
-        <p className="text-sm leading-relaxed text-muted-foreground">{brand.story}</p>
+        <p className="text-base leading-relaxed text-inherit">{brand.story}</p>
         <LocalizedLink
           to={`/marketplace/brands/${brand.slug}`}
           className="mt-6 inline-flex items-center gap-2 text-sm font-bold underline underline-offset-4 hover:no-underline"

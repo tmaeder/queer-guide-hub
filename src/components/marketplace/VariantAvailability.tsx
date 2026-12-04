@@ -49,7 +49,7 @@ export function VariantAvailability({ variants }: { variants: ListingVariant[] }
   const colors = [...new Set(variants.map((v) => v.option_color).filter(Boolean))] as string[];
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 rounded-panel bg-card p-6 text-card-foreground md:p-8">
       <div>
         <p className="mb-2 text-2xs font-bold uppercase tracking-label text-muted-foreground">
           Offered sizes

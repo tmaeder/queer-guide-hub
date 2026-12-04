@@ -35,6 +35,7 @@ export function SinglePage({
   summary,
   backdrop,
   headerMedia,
+  purchase,
   body,
   rail,
   footer,
@@ -45,7 +46,7 @@ export function SinglePage({
   readingTail,
 }: {
   type: string;
-  layout?: 'default' | 'knowledge';
+  layout?: 'default' | 'knowledge' | 'product';
   reading?: React.ReactNode;
   readingTail?: React.ReactNode;
   eyebrow?: React.ReactNode;
@@ -69,6 +70,8 @@ export function SinglePage({
   backdrop?: React.ReactNode;
   /** Destination photograph beside the title on desktop, below it on phones. */
   headerMedia?: React.ReactNode;
+  /** Product price, seller destination and purchase disclosures beside the gallery. */
+  purchase?: React.ReactNode;
   body: React.ReactNode;
   rail?: React.ReactNode;
   /** S8 — safety footer. */
@@ -97,7 +100,7 @@ export function SinglePage({
           status={status}
           lead={lead}
           compact={density !== 'default'}
-          size={density === 'dense' ? 'compact' : 'default'}
+          size={layout === 'product' || density === 'dense' ? 'compact' : 'default'}
         />
       )}
       {summary && (
@@ -134,8 +137,13 @@ export function SinglePage({
   const opening = (
     <div
       className={cn(
-        layout === 'knowledge' ? 'knowledge-bento-opening' : 'border-b border-border-hairline',
-        density === 'dense' ? 'py-4' : density === 'compact' ? 'py-6' : 'py-8',
+        layout === 'knowledge'
+          ? 'knowledge-bento-opening'
+          : layout === 'product'
+            ? 'rounded-panel bg-track-pink p-6 text-track-ring md:p-8'
+            : 'border-b border-border-hairline',
+        layout !== 'product' &&
+          (density === 'dense' ? 'py-4' : density === 'compact' ? 'py-6' : 'py-8'),
         // `isolate` gives the backdrop's -z-10 a stacking context of its
         // own, so it sits under the masthead text without dropping below
         // the page ground.
@@ -151,7 +159,7 @@ export function SinglePage({
           {backdrop}
         </div>
       )}
-      {headerMedia && layout !== 'knowledge' ? (
+      {headerMedia && layout === 'default' ? (
         <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-12">
           <div className="min-w-0">{masthead}</div>
           <div className="min-w-0">{headerMedia}</div>
@@ -174,7 +182,17 @@ export function SinglePage({
       className={cn(layout === 'knowledge' && 'knowledge-bento', className)}
     >
       <KnowledgeBento enabled={layout === 'knowledge'}>
-        {layout !== 'knowledge' && opening}
+        {layout === 'product' ? (
+          <div className="grid items-start gap-4 py-4 md:py-6 lg:grid-cols-2">
+            {headerMedia && <div className="min-w-0">{headerMedia}</div>}
+            <div className="flex min-w-0 flex-col gap-4">
+              {opening}
+              {purchase}
+            </div>
+          </div>
+        ) : layout !== 'knowledge' ? (
+          opening
+        ) : null}
 
         {layout === 'knowledge' ? (
           <>
@@ -208,15 +226,19 @@ export function SinglePage({
             <div
               className={cn(
                 'grid grid-cols-1',
-                density === 'dense' ? 'gap-4' : 'gap-8',
-                density === 'dense' ? 'py-4' : density === 'compact' ? 'py-6' : 'py-8',
+                layout === 'product' || density === 'dense' ? 'gap-4' : 'gap-8',
+                layout === 'product' || density === 'dense'
+                  ? 'py-4'
+                  : density === 'compact'
+                    ? 'py-6'
+                    : 'py-8',
                 rail && 'lg:grid-cols-[1fr_360px]',
               )}
             >
               <div
                 className={cn(
                   'flex min-w-0 flex-col',
-                  density === 'dense'
+                  layout === 'product' || density === 'dense'
                     ? 'gap-4'
                     : density === 'compact'
                       ? 'gap-6 md:gap-8'
@@ -249,7 +271,9 @@ export function SinglePage({
             className={cn(
               layout === 'knowledge'
                 ? 'knowledge-bento-footer empty:hidden'
-                : 'border-t border-border-hairline empty:hidden',
+                : layout === 'product'
+                  ? 'flex flex-col gap-4 empty:hidden'
+                  : 'border-t border-border-hairline empty:hidden',
               density === 'dense' ? 'py-4' : 'py-8',
             )}
           >
