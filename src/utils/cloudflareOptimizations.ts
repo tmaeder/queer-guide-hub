@@ -38,7 +38,9 @@ export function buildCfImageUrl(
   if (
     !isCfResizableSource(parsed) ||
     parsed.pathname.includes('/cdn-cgi/image/') ||
-    parsed.pathname.startsWith('/resize/')
+    parsed.pathname.startsWith('/resize/') ||
+    parsed.pathname.startsWith('/private/') ||
+    parsed.pathname.toLowerCase().endsWith('.svg')
   )
     return url;
   const { width, height, quality = 80, format = 'auto' } = opts;
@@ -80,7 +82,9 @@ export function buildCfSrcSet(
   if (
     !isCfResizableSource(parsed) ||
     parsed.pathname.includes('/cdn-cgi/image/') ||
-    parsed.pathname.startsWith('/resize/')
+    parsed.pathname.startsWith('/resize/') ||
+    parsed.pathname.startsWith('/private/') ||
+    parsed.pathname.toLowerCase().endsWith('.svg')
   )
     return undefined;
   return widths.map((w) => `${buildCfImageUrl(url, { width: w, quality })} ${w}w`).join(', ');

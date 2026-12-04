@@ -61,7 +61,7 @@ export function BrandUploadField({
     try {
       const ext = kind === 'font' ? 'woff2' : (file.name.split('.').pop()?.toLowerCase() ?? 'png');
       const path = `${pathPrefix}${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-      if (kind === 'image' && file.type !== 'image/svg+xml') {
+      if (kind === 'image') {
         const publicUrl = await uploadImageToR2(file, 'brand');
         setLoadFailed(false);
         onChange(publicUrl);

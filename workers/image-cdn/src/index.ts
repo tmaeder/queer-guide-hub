@@ -11,6 +11,7 @@
  *                               (requires Supabase user JWT)
  */
 
+import { handlePrivateImage } from './privateImages';
 import { handleAvatarResolve } from './avatarResolve';
 import { handleSocialResolve } from './socialCardResolve';
 import { handleRemote } from './remote';
@@ -18,6 +19,7 @@ import { timingSafeEqual } from '../../_shared/timing-safe';
 
 interface Env {
   IMAGES: R2Bucket;
+  PRIVATE_IMAGES?: R2Bucket;
   ALLOWED_ORIGINS: string;
   THUMB_WIDTH: string;
   THUMB_QUALITY: string;
@@ -57,6 +59,9 @@ export default {
 
     const url = new URL(req.url);
     const path = url.pathname.replace(/^\/+/, '');
+
+    if (path.startsWith('private-upload/')) return handlePrivateImage(req, env, path.slice(15), true);
+    if (path.startsWith('private/')) return handlePrivateImage(req, env, path.slice(8), false);
 
     // PUT /upload/{key} — single image upload
     if ((req.method === 'PUT' || req.method === 'DELETE') && path.startsWith('upload/')) {
@@ -123,6 +128,8 @@ function imageHeaders(req: Request, env: Env, key: string, obj: R2Object): Recor
     'Content-Length': String(obj.size),
     'Cache-Control': `public, max-age=${CACHE_TTL}, immutable`,
     'ETag': obj.httpEtag,
+    'X-Content-Type-Options': 'nosniff',
+    'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox",
   };
 }
 

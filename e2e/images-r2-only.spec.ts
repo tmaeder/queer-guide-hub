@@ -70,9 +70,9 @@ test.describe('images load only from R2', () => {
     expect(new URL(url).host).toMatch(/^(img\.)?queer\.guide$/);
   });
 
-  test('img-src is locked to R2 plus our own storage', async ({ request }) => {
+  test('img-src is locked to Cloudflare images', async ({ request }) => {
     const res = await request.get('/news');
     const csp = res.headers()['content-security-policy'] ?? '';
-    expect(csp).toContain("img-src 'self' data: blob: https://img.queer.guide https://xqeacpakadqfxjxjcewc.supabase.co;");
+    expect(csp).toContain("img-src 'self' data: blob: https://img.queer.guide;");
   });
 });

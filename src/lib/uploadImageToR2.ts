@@ -2,7 +2,7 @@ import { supabase } from '@/integrations/supabase/client';
 
 /**
  * Upload an image to Cloudflare R2 (served from img.queer.guide) via the
- * JWT-gated `upload-image-r2` edge function. Private files stay in Supabase.
+ * JWT-gated `upload-image-r2` edge function. Private images use privateImageStorage.
  *
  * `prefix` is the R2 key namespace and must be one the edge function allows
  * (e.g. 'tag-images', 'personalities', 'flyer-scans', 'feedback-screenshots').
@@ -19,7 +19,7 @@ export async function uploadImageToR2(file: Blob, prefix: string): Promise<strin
   return url;
 }
 
-function blobToDataUrl(blob: Blob): Promise<string> {
+export function blobToDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(reader.result as string);

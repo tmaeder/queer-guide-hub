@@ -7,6 +7,10 @@ compatibility_flags = ["nodejs_compat"]
 binding = "IMAGES"
 bucket_name = "queer-guide-images"
 
+[[r2_buckets]]
+binding = "PRIVATE_IMAGES"
+bucket_name = "queer-guide-private-images"
+
 [vars]
 ALLOWED_ORIGINS = "https://queer.guide,https://www.queer.guide,http://localhost:3000,http://localhost:8080"
 THUMB_WIDTH = "400"

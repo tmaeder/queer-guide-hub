@@ -155,6 +155,19 @@ if(url.origin==='https://email-gateway.fixture.invalid'){
 }
 
 if(url.origin==='https://queer.guide'&&url.pathname==='/api/qr'){if(options.method!=='POST'||new Headers(options.headers).has('Authorization'))throw new Error('Invalid artwork verification request');return verifyArtworkFixture(new Request(url,options));}
+if(url.origin==='https://img.queer.guide'&&url.pathname.startsWith('/upload/redirect-brand-assets/')){
+ const headers=new Headers(options?.headers),key=url.pathname.split('/redirect-brand-assets/')[1];
+ if(headers.get('X-Admin-Secret')!=='fixture-service'||!/^[a-f0-9-]{36}\.(png|jpg)$/.test(key))throw new Error('Invalid R2 asset credentials or key');
+ if(options.method==='PUT'){
+  if(logoObjects.has(key))throw new Error('Repeated logo upload');
+  logoUploads++;logoObjects.set(key,{bytes:new Uint8Array(options.body),mime:headers.get('Content-Type')});
+  if(revokeLogoOwner){revokeLogoOwner=false;await db.query('DELETE FROM public.user_roles WHERE user_id=$1',[reportActor]);}
+  if(loseLogoReceipt){loseLogoReceipt=false;throw new Error('Lost upload receipt');}
+  return Response.json({key:'redirect-brand-assets/'+key});
+ }
+ if(options.method==='DELETE'){logoDeletes++;logoObjects.delete(key);return new Response(null,{status:204});}
+ throw new Error('Unexpected R2 asset request');
+}
 if(url.origin==='https://fixture.supabase.co'&&url.pathname.startsWith('/storage/v1/object/redirect-brand-assets')){
  const headers=new Headers(options?.headers);if(headers.get('Authorization')!=='Bearer fixture-service'||headers.get('apikey')!=='fixture-service')throw new Error('Wrong Storage credentials');
  if(options.method==='POST'){
@@ -191,9 +204,9 @@ if(url.origin==='https://api.cloudflare.com'){
  return Response.json({success:true,result:item});
 }
 if(url.origin!=='https://cloudflare-dns.com'||url.pathname!=='/dns-query')throw new Error('Unexpected external fixture request');dnsCalls++;const hostname=url.searchParams.get('name').replace(/^_qg-redirect\./,'');const row=(await db.query('SELECT verification_token FROM public.redirect_domains WHERE hostname=$1',[hostname])).rows[0];return new Response(JSON.stringify({Status:0,Question:[{name:url.searchParams.get('name'),type:16}],Answer:row&&!dnsMissing?[{name:url.searchParams.get('name'),type:16,data:'\"qg-redirect='+row.verification_token+'\"'}]:[]}),{headers:{'Content-Type':'application/dns-json'}});};
-policyRuntime=new Function('Deno', 'createClient', 'crypto', 'fetch', 'getDomain', code+'\nreturn {verifyLinkPassword,dispatchRedirectDomainJobs,dispatchRedirectQrAssetCleanup,qrAssetStorageConfig,dispatchDomainInstructionMail,domainInstructionMailConfig};')(
+policyRuntime=new Function('Deno', 'createClient', 'crypto', 'fetch', 'getDomain', 'mirrorImageToR2', 'deleteR2Image', code+'\nreturn {verifyLinkPassword,dispatchRedirectDomainJobs,dispatchRedirectQrAssetCleanup,qrAssetStorageConfig,dispatchDomainInstructionMail,domainInstructionMailConfig};')(
   {
-    env: { get: (key) => key==='SUPABASE_URL'?'https://fixture.supabase.co':key==='SUPABASE_SERVICE_ROLE_KEY'?'fixture-service':key==='SUPABASE_ANON_KEY'?'fixture-anon':key==='REDIRECT_CF_ZONE_ID'?providerConfig.zoneId:key==='REDIRECT_CF_API_TOKEN'?providerConfig.token:key==='REDIRECT_CNAME_TARGET'?providerConfig.cnameTarget:key==='REDIRECT_DOMAIN_EMAIL_FROM'?(instructionMailEnabled?'Queer Guide <noreply@queer.guide>':''):key==='EMAIL_GATEWAY_SECRET'?'fixture-mail-provider':key==='EMAIL_GATEWAY_URL'?'https://email-gateway.fixture.invalid':key==='REDIRECT_DOMAIN_CONNECT_PRIVATE_JWK'?(domainConnectEnabled?domainConnectJwk:''):key==='REDIRECT_DOMAIN_CONNECT_KEY_LABEL'?'_fixture':'fixture' },
+    env: { get: (key) => key==='SUPABASE_URL'?'https://fixture.supabase.co':key==='SUPABASE_SERVICE_ROLE_KEY'?'fixture-service':key==='SUPABASE_ANON_KEY'?'fixture-anon':key==='IMAGE_CDN_ADMIN_SECRET'?'fixture-service':key==='REDIRECT_CF_ZONE_ID'?providerConfig.zoneId:key==='REDIRECT_CF_API_TOKEN'?providerConfig.token:key==='REDIRECT_CNAME_TARGET'?providerConfig.cnameTarget:key==='REDIRECT_DOMAIN_EMAIL_FROM'?(instructionMailEnabled?'Queer Guide <noreply@queer.guide>':''):key==='EMAIL_GATEWAY_SECRET'?'fixture-mail-provider':key==='EMAIL_GATEWAY_URL'?'https://email-gateway.fixture.invalid':key==='REDIRECT_DOMAIN_CONNECT_PRIVATE_JWK'?(domainConnectEnabled?domainConnectJwk:''):key==='REDIRECT_DOMAIN_CONNECT_KEY_LABEL'?'_fixture':'fixture' },
     serve: (fn) => {
       handler = fn;
     },
@@ -202,6 +215,8 @@ policyRuntime=new Function('Deno', 'createClient', 'crypto', 'fetch', 'getDomain
   webcrypto,
   fixtureDnsFetch,
   getDomain,
+  async (bytes,contentType,prefix)=>{const key=prefix+'/'+webcrypto.randomUUID()+'.png';uploadedArtwork.set(key,{bytes,options:{contentType}});return 'https://img.queer.guide/'+key;},
+  async url=>{uploadedArtwork.delete(new URL(url).pathname.slice(1));},
 );
 const token = 'qg_redirect_' + 'a'.repeat(64);
 const digest = Buffer.from(
@@ -321,7 +336,7 @@ try {
   await run(process.env.REDIRECT_GO_BIN ?? 'go', ['test', './...'], { cwd: 'sdk/redirects/go' });
   const leftoverReports=await db.query('SELECT count(*)::int AS count FROM public.redirect_saved_reports');
   if(leftoverReports.rows[0].count!==0)throw new Error('SDK report records were not cleaned');
-  const sdkArtworkStorage=policyRuntime.qrAssetStorageConfig('https://fixture.supabase.co','fixture-service');
+  const sdkArtworkStorage=policyRuntime.qrAssetStorageConfig('https://img.queer.guide','fixture-service');
   await db.query("UPDATE public.redirect_qr_assets a SET next_cleanup_at=now()-interval '1 second' WHERE state='active' AND NOT EXISTS(SELECT FROM public.redirect_qr_styles WHERE logo_asset_id=a.id) AND NOT EXISTS(SELECT FROM public.redirect_qr_image_links WHERE logo_asset_id=a.id) AND NOT EXISTS(SELECT FROM public.redirect_password_branding WHERE logo_asset_id=a.id)");
   for(let sdkCleanup=0;sdkCleanup<8&&logoObjects.size;sdkCleanup++)await policyRuntime.dispatchRedirectQrAssetCleanup(service,sdkArtworkStorage,fixtureDnsFetch);
   if(logoObjects.size)throw new Error('Released SDK artwork was not physically cleaned');
@@ -581,7 +596,7 @@ try {
   if(logoUploads!==beforeLogoUpload)throw new Error('Invalid raster reached Storage');
   ownerQr=await reportRequest('/qr-styles/workspace/logo','POST',{version:ownerQr.version,image:logoPng.toString('base64')});
   const workspaceLogo=ownerQr.logoAsset;
-  if(workspaceLogo.url!=='https://fixture.supabase.co/storage/v1/object/public/redirect-brand-assets/'+workspaceLogo.key)throw new Error('Hosted logo URL escaped the fixed project bucket');
+  if(workspaceLogo.url!=='https://img.queer.guide/redirect-brand-assets/'+workspaceLogo.key)throw new Error('Hosted logo URL escaped the fixed project bucket');
   if(ownerQr.logoMode!=='custom'||ownerQr.logoSource!=='workspace'||workspaceLogo.width!==64||!logoObjects.has(workspaceLogo.key)||Object.keys(workspaceLogo).sort().join(',')!=='bytes,height,id,key,mime,sha256,url,width')throw new Error('Logo upload did not attach minimal checked asset metadata');
   let logoDomain=await reportRequest('/qr-styles/domains/'+domain.id);
   if(logoDomain.effectiveLogo.id!==workspaceLogo.id)throw new Error('Logo did not inherit workspace');
@@ -606,7 +621,7 @@ try {
     const imageFetch=async(input,options)=>{
       const url=new URL(String(input));
       if(url.href==='https://fixture.supabase.co/functions/v1/redirect-api/public-qr-image')return fetch(base+'/public-qr-image',options);
-      const prefix='https://fixture.supabase.co/storage/v1/object/public/redirect-brand-assets/';
+      const prefix='https://img.queer.guide/redirect-brand-assets/';
       if(url.href.startsWith(prefix)){
         if(options?.credentials!=='omit'||options?.redirect!=='manual'||new Headers(options?.headers).has('Authorization'))throw new Error('Image logo read forwarded credentials or followed redirects');
         const object=logoObjects.get(url.href.slice(prefix.length));return object?new Response(object.bytes,{headers:{'Content-Type':object.mime}}):new Response(null,{status:404});
@@ -650,7 +665,7 @@ try {
     await reportRequest('/qr-images','POST',{url:'https://example.org/',purpose:'install'},undefined,400);
     await reportRequest('/qr-images/'+installImage.id,'DELETE',{version:installImage.version});
     await db.query("UPDATE public.redirect_qr_assets SET next_cleanup_at=now()-interval '1 second' WHERE id=$1",[installImage.logoAsset.id]);
-    await policyRuntime.dispatchRedirectQrAssetCleanup(service,policyRuntime.qrAssetStorageConfig('https://fixture.supabase.co','fixture-service'),fixtureDnsFetch);
+    await policyRuntime.dispatchRedirectQrAssetCleanup(service,policyRuntime.qrAssetStorageConfig('https://img.queer.guide','fixture-service'),fixtureDnsFetch);
     if(logoObjects.has(installImage.logoAsset.key))throw new Error('Revoked install image artwork was not cleaned');
     await reportRequest('/public-qr-image','GET',undefined,capability(installImage),404);
     const customImage=await reportRequest('/qr-images','POST',{linkId:branded.id,logo:logoPng.toString('base64')},undefined,201);
@@ -659,11 +674,11 @@ try {
     if(customProfile.logoSource!=='custom'||customProfile.effectiveLogo.id!==customImage.logoAsset.id||JSON.stringify(await reportRequest('/qr-styles/workspace'))!==JSON.stringify(preferencesBeforeCustom))throw new Error('Image artwork changed workspace defaults or lost custom precedence');
     const customSvg=await renderedImage(customImage.imageUrls.svg,'svg');if(customSvg.status!==200||!(await customSvg.text()).includes('data:image/png;base64,'+logoPng.toString('base64')))throw new Error('Hosted custom image lost its artwork');
     await db.query("UPDATE public.redirect_qr_assets SET next_cleanup_at=now()-interval '1 second' WHERE id=$1",[customImage.logoAsset.id]);
-    await policyRuntime.dispatchRedirectQrAssetCleanup(service,policyRuntime.qrAssetStorageConfig('https://fixture.supabase.co','fixture-service'),fixtureDnsFetch);
+    await policyRuntime.dispatchRedirectQrAssetCleanup(service,policyRuntime.qrAssetStorageConfig('https://img.queer.guide','fixture-service'),fixtureDnsFetch);
     if(!logoObjects.has(customImage.logoAsset.key))throw new Error('Cleanup deleted referenced image artwork');
     await reportRequest('/qr-images/'+customImage.id,'DELETE',{version:customImage.version});
     await db.query("UPDATE public.redirect_qr_assets SET next_cleanup_at=now()-interval '1 second' WHERE id=$1",[customImage.logoAsset.id]);
-    await policyRuntime.dispatchRedirectQrAssetCleanup(service,policyRuntime.qrAssetStorageConfig('https://fixture.supabase.co','fixture-service'),fixtureDnsFetch);
+    await policyRuntime.dispatchRedirectQrAssetCleanup(service,policyRuntime.qrAssetStorageConfig('https://img.queer.guide','fixture-service'),fixtureDnsFetch);
     if(logoObjects.has(customImage.logoAsset.key))throw new Error('Revoked image artwork was not physically cleaned');
     const customUploadsBefore=logoUploads;
     const invalidLogo=logoPng.subarray(0,34).toString('base64');
@@ -713,7 +728,7 @@ try {
   logoDomain=await reportRequest('/qr-styles/domains/'+domain.id,'PATCH',{version:logoDomain.version,logoMode:'custom'});
   logoDomain=await reportRequest('/qr-styles/domains/'+domain.id,'PATCH',{version:logoDomain.version,clearLogo:true});
   await db.query("UPDATE public.redirect_qr_assets SET next_cleanup_at=now()-interval '1 second' WHERE id=$1",[domainLogo.id]);
-  const storageConfig=policyRuntime.qrAssetStorageConfig('https://fixture.supabase.co','fixture-service');
+  const storageConfig=policyRuntime.qrAssetStorageConfig('https://img.queer.guide','fixture-service');
   await policyRuntime.dispatchRedirectQrAssetCleanup(service,storageConfig,fixtureDnsFetch);
   if(logoObjects.has(domainLogo.key)||!logoObjects.has(workspaceLogo.key))throw new Error('Cleanup missed retired logo or deleted referenced workspace asset');
   // A late physical upload to an already-deleted key is still tracked by its tombstone.
@@ -880,7 +895,7 @@ try {
   passwordBrand=await reportRequest(passwordBrandPath,'PATCH',{version:passwordBrand.version,brandName:'Community & <friends>'});
   const passwordBrandVersion=passwordBrand.version;
   passwordBrand=await reportRequest(passwordBrandPath+'/logo','POST',{version:passwordBrand.version,image:env.REDIRECT_TEST_QR_LOGO});
-  if(passwordBrand.brandName!=='Community & <friends>'||passwordBrand.logoAsset.mime!=='image/png'||!passwordBrand.logoAsset.url.startsWith('https://fixture.supabase.co/storage/v1/object/public/redirect-brand-assets/'))throw new Error('Password branding HTTP attachment failed');
+  if(passwordBrand.brandName!=='Community & <friends>'||passwordBrand.logoAsset.mime!=='image/png'||!passwordBrand.logoAsset.url.startsWith('https://img.queer.guide/redirect-brand-assets/'))throw new Error('Password branding HTTP attachment failed');
   const passwordLogoKey=passwordBrand.logoAsset.key;
   if(Buffer.compare(Buffer.from(logoObjects.get(passwordLogoKey).bytes),Buffer.from(env.REDIRECT_TEST_QR_LOGO,'base64'))!==0)throw new Error('Password logo upload changed bytes');
   const passwordUploadCount=logoUploads;

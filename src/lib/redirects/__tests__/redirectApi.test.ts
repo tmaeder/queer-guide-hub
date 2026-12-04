@@ -150,7 +150,7 @@ function runtime() {
     title: 'Generated title',
     description: 'Generated description',
   }));
-  const upload = vi.fn(async () => ({ error: null })),
+  const upload = vi.fn(async () => 'https://img.queer.guide/redirect-previews-fixture/abc.png'),
     remove = vi.fn(async () => ({ error: null }));
   const storage = {
     from: () => ({
@@ -202,6 +202,8 @@ function runtime() {
     'savedReportInput',
     'reportShareInput',
     'publicReportRequest',
+    'mirrorImageToR2',
+    'deleteR2Image',
     code,
   )(
     {
@@ -228,6 +230,8 @@ function runtime() {
     savedReportInput,
     reportShareInput,
     publicReportRequest,
+    upload,
+    remove,
   );
   return {
     state,
@@ -308,14 +312,14 @@ describe('actual Redirects API handler', () => {
     );
     expect(uploaded.status).toBe(201);
     expect(run.upload).toHaveBeenCalledWith(
-      expect.stringMatching(/\.png$/),
       expect.any(Uint8Array),
-      expect.objectContaining({ contentType: 'image/png', upsert: false }),
+      'image/png',
+      expect.stringMatching(/^redirect-previews-/),
     );
     const body = await uploaded.json();
     expect(body.width).toBe(1200);
     expect(body.height).toBe(630);
-    expect(body.image).toContain('/redirect-previews/');
+    expect(body.image).toContain('https://img.queer.guide/redirect-previews-');
     run.upload.mockClear();
     run.state.conversionError = { code: '42501', message: 'Outside link scope' };
     expect(

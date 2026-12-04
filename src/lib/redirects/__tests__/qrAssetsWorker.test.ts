@@ -59,6 +59,7 @@ function runtime() {
               SUPABASE_URL: 'https://fixture.supabase.co',
               SUPABASE_SERVICE_ROLE_KEY: 'fixture-service',
               INTERNAL_INVOKE_SECRET: 'fixture-internal',
+              IMAGE_CDN_ADMIN_SECRET: 'fixture-cdn',
             }) as Record<string, string>
           )[key],
       },

@@ -96,7 +96,7 @@ const DIRECT_HOSTS = [
  * Private storage: signed/authenticated Supabase URLs (user photos, trip
  * journals, chat media). These must NEVER be copied into the public R2 bucket —
  * the copy would outlive the link's expiry and the photo's deletion — so they
- * load directly from our own Supabase host (allowed in CSP img-src).
+ * are kept out of the public mirror. Active private flows mint Cloudflare URLs.
  * Mirrored by `isPrivateSource` in workers/image-cdn/src/remote.ts.
  */
 export const PRIVATE_STORAGE_RE =

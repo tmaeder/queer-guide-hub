@@ -1,3 +1,4 @@
+import { uploadStoredFile, deleteStoredFile } from '@/lib/privateImageStorage';
 import { untypedFrom } from '@/integrations/supabase/untyped';
 import { uploadImageToR2, deletePublicImage } from '@/lib/uploadImageToR2';
 /**
@@ -112,12 +113,11 @@ export function useCMSMedia(): UseCMSMediaReturn {
       let storagePath: string | null = `uploads/${filename}`;
       let sourceUrl: string | null = null;
 
-      if (bucket === 'cms-media' && file.type.startsWith('image/') && file.type !== 'image/svg+xml') {
+      if (bucket === 'cms-media' && file.type.startsWith('image/')) {
         sourceUrl = await uploadImageToR2(file, 'cms-media');
         storagePath = null;
       } else {
-        const { error: uploadError } = await supabase.storage.from(bucket).upload(storagePath, file, { cacheControl: '3600', upsert: false });
-        if (uploadError) throw uploadError;
+        await uploadStoredFile(bucket, storagePath, file);
       }
 
       // Get image dimensions if it's an image
@@ -165,7 +165,7 @@ export function useCMSMedia(): UseCMSMediaReturn {
     try {
       // Get storage path first
       const { data: mediaItem } = await untypedFrom('cms_media')
-        .select('storage_path, source_url, storage_bucket')
+        .select('storage_path, source_url, storage_bucket, mime_type')
         .eq('id', mediaId)
         .single();
 
@@ -175,9 +175,7 @@ export function useCMSMedia(): UseCMSMediaReturn {
       if (typeof sourceUrl === 'string' && sourceUrl.startsWith('https://img.queer.guide/')) {
         await deletePublicImage(sourceUrl);
       } else if (typeof storagePath === 'string' && storagePath) {
-        await supabase.storage
-          .from(typeof storageBucket === 'string' ? storageBucket : 'cms-media')
-          .remove([storagePath]);
+        await deleteStoredFile(typeof storageBucket === 'string' ? storageBucket : 'cms-media', storagePath, mediaItem?.mime_type as string | null);
       }
 
       // Delete record (attachments cascade)

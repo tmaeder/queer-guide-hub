@@ -96,8 +96,7 @@ export async function readQrImageProfile(
       !['image/png', 'image/jpeg'].includes(String(asset.mime)) ||
       asset.key !== asset.id + (asset.mime === 'image/png' ? '.png' : '.jpg') ||
       asset.url !==
-        trimTrailingSlashes(origin) +
-          '/storage/v1/object/public/redirect-brand-assets/' +
+        'https://img.queer.guide/redirect-brand-assets/' +
           asset.key ||
       !Number.isInteger(asset.bytes) ||
       Number(asset.bytes) < 1 ||
