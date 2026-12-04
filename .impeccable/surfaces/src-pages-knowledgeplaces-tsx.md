@@ -19,7 +19,7 @@ Reuse existing track pink for Germany, track-ring ink with white text for Mexico
 
 ## Typography
 
-Keep Anton display and DM Sans body. Compact masthead uses display sizing on phones and hero sizing from medium widths, with lede and labelled global search beside it on desktop. Germany leads at display/hero scale; smaller features use headline sizing, growing at very wide widths. Titles wrap naturally. Visible actions use localized “Country guide” and “Browse all places”; new editorial keys are translated across all eleven supported locales.
+Keep Anton display and DM Sans body. Country tile titles use DM Sans bold at title rank on phones and Anton headline from medium widths, preserving the existing rank-four face rule. Compact masthead uses display sizing on phones and hero sizing from medium widths, with lede and labelled global search beside it on desktop. Germany leads at display/hero scale; smaller features use headline sizing, growing at very wide widths. Titles wrap naturally. Visible actions use localized “Country guide” and “Browse all places”; new editorial keys are translated across all eleven supported locales.
 
 ## Layout
 

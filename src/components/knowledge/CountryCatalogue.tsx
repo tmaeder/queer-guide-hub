@@ -69,7 +69,7 @@ function CountryTile({
           )}
           <div className="flex flex-1 flex-col gap-2 p-4">
             <div className="flex items-start justify-between gap-2">
-              <h4 className="m-0 min-w-0 break-words font-display text-title leading-tight md:text-headline">
+              <h4 className="m-0 min-w-0 break-words font-sans text-title font-bold leading-tight md:font-display md:text-headline md:font-normal">
                 {name}
               </h4>
               <ArrowRight size={20} aria-hidden="true" className="mt-1 shrink-0" />
