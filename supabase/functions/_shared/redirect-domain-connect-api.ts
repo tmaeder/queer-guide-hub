@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { QrAssetDb as DomainConnectDb } from './redirect-qr-assets.ts';
 import { UUID } from './redirect-api.ts';
 import { checkRedirectDomainDns } from './redirect-domains.ts';
 import { discoverDomainConnect } from './redirect-domain-discovery.ts';
@@ -28,7 +28,7 @@ export function domainConnectInput(value: unknown, action: 'discover' | 'approve
   return input as { version: string; operation?: string };
 }
 
-export async function runDomainConnectAction(db: SupabaseClient, actor: string, domain: string, action: 'discover' | 'approve' | 'complete', input: { version: string; operation?: string }, config: DomainConnectConfig) {
+export async function runDomainConnectAction(db: DomainConnectDb, actor: string, domain: string, action: 'discover' | 'approve' | 'complete', input: { version: string; operation?: string }, config: DomainConnectConfig) {
   const rpc = (step: string, operation: string | null = input.operation ?? null, values: Record<string, unknown> = {}) => db.rpc('redirect_domain_connect_operation', {
     p_action: step, p_actor: actor, p_domain: domain, p_version: input.version, p_configuration: config.fingerprint, p_operation: operation, p_values: values,
   });

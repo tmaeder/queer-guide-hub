@@ -1,3 +1,4 @@
+import { cn } from '@/lib/utils';
 import { Image } from '@/components/ui/Image';
 import { ImageCredit } from '@/components/ui/ImageCredit';
 import { DESTINATION_PHOTO_SIZES, DESTINATION_PHOTO_WIDTHS } from './destinationPhotoImage';
@@ -6,10 +7,12 @@ export function DestinationPhoto({
   src,
   name,
   metadata,
+  collapseWhenMissing = false,
 }: {
   src: string | null | undefined;
   name: string;
   metadata?: unknown;
+  collapseWhenMissing?: boolean;
 }) {
   if (!src) return null;
 
@@ -28,10 +31,14 @@ export function DestinationPhoto({
   const attribution = <ImageCredit attribution={credit} license={details?.license} />;
 
   return (
-    <figure className="m-0 min-w-0" data-testid="destination-title-photo">
+    <figure
+      className={cn('m-0 min-w-0', collapseWhenMissing && 'hidden has-[img]:block')}
+      data-testid="destination-title-photo"
+    >
       <div className="overflow-hidden rounded-panel">
         <Image
           src={src}
+          collapseWhenMissing={collapseWhenMissing}
           alt={details?.alt || name}
           aspect="card"
           rounded="none"

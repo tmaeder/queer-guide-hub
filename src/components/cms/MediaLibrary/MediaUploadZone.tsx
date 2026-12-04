@@ -1,8 +1,8 @@
+import { uploadStoredFile } from '@/lib/privateImageStorage';
 import { uploadImageToR2 } from '@/lib/uploadImageToR2';
 import { useState, useCallback } from 'react';
 import { useFileDrop } from '@/hooks/useFileDrop';
 import { useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
 import { untypedFrom } from '@/integrations/supabase/untyped';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
@@ -68,10 +68,7 @@ export function MediaUploadZone() {
         if (tier === 'public' && uf.file.type.startsWith('image/')) {
           sourceUrl = await uploadImageToR2(uf.file, 'cms-media');
         } else {
-          const { error: storageError } = await supabase.storage
-            .from(bucket)
-            .upload(path, uf.file, { contentType: uf.file.type });
-          if (storageError) throw storageError;
+          await uploadStoredFile(bucket, path, uf.file);
         }
 
         setFiles((prev) => prev.map((f) => (f.id === uf.id ? { ...f, progress: 70 } : f)));

@@ -1,3 +1,4 @@
+import { uploadPrivateImage, signPrivateImage, deletePrivateImage } from '@/lib/privateImageStorage';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -6,11 +7,7 @@ import { useToast } from '@/hooks/use-toast';
 // dependency, and a per-render function re-ran that effect (and its setState)
 // forever, pinning the main thread on every profile page.
 async function getSignedPhotoUrl(storagePath: string, expiresIn: number = 3600) {
-  const { data, error } = await supabase.storage
-    .from('user-photos')
-    .createSignedUrl(storagePath, expiresIn);
-  if (error) return null;
-  return data?.signedUrl ?? null;
+  return signPrivateImage('user-photos', storagePath, expiresIn).catch(() => null);
 }
 
 export interface UserPhoto {
@@ -54,11 +51,7 @@ export function useUserPhotos(userId: string) {
       const filePath = `${userId}/${fileName}`;
 
       // Upload file to storage
-      const { error: uploadError } = await supabase.storage
-        .from('user-photos')
-        .upload(filePath, file);
-
-      if (uploadError) throw uploadError;
+      await uploadPrivateImage('user-photos', filePath, file);
 
       // Save metadata to database
       const { data, error } = await supabase
@@ -75,7 +68,10 @@ export function useUserPhotos(userId: string) {
         .select()
         .single();
 
-      if (error) throw error;
+      if (error) {
+        await deletePrivateImage('user-photos', filePath);
+        throw error;
+      }
       return data;
     },
     onSuccess: () => {
@@ -100,11 +96,7 @@ export function useUserPhotos(userId: string) {
       if (!photo) throw new Error('Photo not found');
 
       // Delete from storage
-      const { error: storageError } = await supabase.storage
-        .from('user-photos')
-        .remove([photo.storage_path]);
-
-      if (storageError) throw storageError;
+      await deletePrivateImage('user-photos', photo.storage_path);
 
       // Delete from database
       const { error } = await supabase.from('user_photos').delete().eq('id', photoId);

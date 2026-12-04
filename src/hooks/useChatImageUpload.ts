@@ -1,5 +1,5 @@
+import { uploadPrivateImage, signPrivateImage } from '@/lib/privateImageStorage';
 import { useState, useCallback } from 'react';
-import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
 import { MAX_SOURCE_BYTES } from '@/lib/imageCrop';
@@ -87,17 +87,9 @@ export function useChatImageUpload(conversationId: string) {
       try {
         const { blob, width, height } = await downscaleToWebp(file);
         const filePath = `${user.id}/chat-media/${conversationId}/${crypto.randomUUID()}.webp`;
-        const { error: uploadError } = await supabase.storage
-          .from('user-photos')
-          .upload(filePath, blob, { contentType: 'image/webp' });
-        if (uploadError) throw uploadError;
-
-        const { data: signed, error: signError } = await supabase.storage
-          .from('user-photos')
-          .createSignedUrl(filePath, 60 * 60);
-        if (signError) throw signError;
-
-        return { path: filePath, url: signed.signedUrl, width, height };
+        await uploadPrivateImage('user-photos', filePath, blob);
+        const url = await signPrivateImage('user-photos', filePath);
+        return { path: filePath, url, width, height };
       } catch (error) {
         console.error('Chat image upload failed:', error);
         toast({

@@ -271,14 +271,14 @@ assert.equal(brandedChallenge.status, 401);
 const brandedHtml = await brandedChallenge.text();
 assert.ok(brandedHtml.includes('Community &amp; &lt;root&gt;'));
 assert.ok(
-  brandedHtml.includes('/storage/v1/object/public/redirect-brand-assets/' + passwordAsset.key),
+  brandedHtml.includes('https://img.queer.guide/redirect-brand-assets/' + passwordAsset.key),
 );
 assert.ok(brandedHtml.includes('crossorigin="anonymous" referrerpolicy="no-referrer"'));
 assert.doesNotMatch(brandedHtml, /example[.]org/u);
 assert.ok(
   brandedChallenge.headers
     .get('Content-Security-Policy')
-    .includes('img-src https://fixture.supabase.co'),
+    .includes('img-src https://img.queer.guide'),
 );
 const brandedHead = await open('/', { method: 'HEAD' });
 assert.equal(brandedHead.status, 401);

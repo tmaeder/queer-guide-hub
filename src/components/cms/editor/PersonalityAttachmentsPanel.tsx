@@ -1,3 +1,4 @@
+import { signStoredFile, deleteStoredFile } from '@/lib/privateImageStorage';
 /**
  * PersonalityAttachmentsPanel — admin-only evidence attachments for a
  * personality (CMS editor sidebar). Ported from the PHP tool's "Wikipedia-
@@ -67,7 +68,7 @@ export function PersonalityAttachmentsPanel({ personalityId }: { personalityId: 
 
   const remove = useMutation({
     mutationFn: async (att: Attachment) => {
-      await supabase.storage.from(BUCKET).remove([att.storage_path]);
+      await deleteStoredFile(BUCKET, att.storage_path, att.mime_type);
       const { error } = await untypedFrom('personality_attachments').delete().eq('id', att.id);
       if (error) throw error;
     },
@@ -82,15 +83,13 @@ export function PersonalityAttachmentsPanel({ personalityId }: { personalityId: 
     // Open the tab now, inside the click: Safari blocks a window.open() that
     // runs after the await below, because the click's user activation is gone.
     const pending = openPendingWindow();
-    const { data, error } = await supabase.storage
-      .from(BUCKET)
-      .createSignedUrl(att.storage_path, 300);
-    if (error || !data?.signedUrl) {
+    const url = await signStoredFile(BUCKET, att.storage_path, att.mime_type, 300).catch(() => null);
+    if (!url) {
       pending.close();
       toast.error('Could not open snapshot');
       return;
     }
-    if (!pending.navigate(data.signedUrl)) window.location.assign(data.signedUrl);
+    if (!pending.navigate(url)) window.location.assign(url);
   };
 
   if (!personalityId) {

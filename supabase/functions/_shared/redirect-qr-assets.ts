@@ -21,7 +21,7 @@ export interface QrAssetStorage {
 }
 export function qrAssetStorageConfig(url: string, key: string): QrAssetStorage | null {
   if (
-    !/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(url) ||
+    !/^https:\/\/(?:[a-z0-9-]+\.supabase\.co|img\.queer\.guide)\/?$/.test(url) ||
     !key ||
     key.length > 4096 ||
     /\s/.test(key)
@@ -94,12 +94,13 @@ export async function uploadQrLogoObject(
     asset.key !== asset.id + '.' + input.extension
   )
     throw new Error('Invalid logo upload reservation');
+  const r2 = config.origin === 'https://img.queer.guide';
   const response = await fetcher(
-    config.origin + '/storage/v1/object/' + QR_ASSET_BUCKET + '/' + asset.key,
+    r2 ? config.origin + '/upload/' + QR_ASSET_BUCKET + '/' + asset.key : config.origin + '/storage/v1/object/' + QR_ASSET_BUCKET + '/' + asset.key,
     {
-      method: 'POST',
+      method: r2 ? 'PUT' : 'POST',
       headers: {
-        ...qrStorageHeaders(config),
+        ...(r2 ? { 'X-Admin-Secret': config.serviceKey } : qrStorageHeaders(config)),
         'Content-Type': input.mime,
         'x-upsert': 'false',
         'Cache-Control': 'max-age=3600',
@@ -111,7 +112,7 @@ export async function uploadQrLogoObject(
     },
   );
   const receipt = await qrStorageJson(response);
-  if (receipt.Key !== QR_ASSET_BUCKET + '/' + asset.key)
+  if ((r2 ? receipt.key : receipt.Key) !== QR_ASSET_BUCKET + '/' + asset.key)
     throw new Error('Storage receipt mismatch');
 }
 export async function storeRedirectQrLogo(
@@ -181,15 +182,16 @@ export async function dispatchRedirectQrAssetCleanup(
       throw new Error('Invalid asset cleanup claim');
     let success = false;
     try {
-      const response = await fetcher(config.origin + '/storage/v1/object/' + QR_ASSET_BUCKET, {
+      const r2 = config.origin === 'https://img.queer.guide';
+      const response = await fetcher(r2 ? config.origin + '/upload/' + QR_ASSET_BUCKET + '/' + asset.key : config.origin + '/storage/v1/object/' + QR_ASSET_BUCKET, {
         method: 'DELETE',
-        headers: { ...qrStorageHeaders(config), 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prefixes: [asset.key] }),
+        headers: { ...(r2 ? { 'X-Admin-Secret': config.serviceKey } : qrStorageHeaders(config)), 'Content-Type': 'application/json' },
+        body: r2 ? undefined : JSON.stringify({ prefixes: [asset.key] }),
         signal: AbortSignal.timeout(15000),
         redirect: 'error',
         cache: 'no-store',
       });
-      const removed = await qrStorageJson(response);
+      const removed = r2 ? (response.ok ? [] : null) : await qrStorageJson(response);
       if (
         !Array.isArray(removed) ||
         removed.length > 1 ||
@@ -237,8 +239,7 @@ export function qrLogoPublicResponse<T>(value: T, projectUrl: string): QrLogoPub
       output[field] = {
         ...asset,
         url:
-          trimTrailingSlashes(projectUrl) +
-          '/storage/v1/object/public/' +
+          'https://img.queer.guide/' +
           QR_ASSET_BUCKET +
           '/' +
           asset.key,

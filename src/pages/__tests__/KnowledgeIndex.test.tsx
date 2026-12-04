@@ -23,14 +23,14 @@ function show(path: string) {
 }
 
 describe('Knowledge landing and existing bookmarks', () => {
-  it('replaces Terms navigation with nine sections and an accessible search', () => {
+  it('replaces Terms navigation with ten sections and an accessible search', () => {
     show('/tags');
     const navigation = screen.getByRole('navigation', { name: 'Knowledge sections' });
     expect(
       within(navigation)
         .getAllByRole('link')
         .filter((link) => link.getAttribute('href')?.startsWith('/')),
-    ).toHaveLength(9);
+    ).toHaveLength(10);
     expect(within(navigation).queryByRole('link', { name: 'Terms' })).not.toBeInTheDocument();
     expect(screen.getByRole('searchbox', { name: 'Search Knowledge' })).toBeInTheDocument();
   });
@@ -46,11 +46,11 @@ describe('Knowledge landing and existing bookmarks', () => {
       expect(within(link).getByRole('img')).toHaveAttribute('loading', 'lazy');
       expect(link.querySelector('a')).toBeNull();
     }
-    expect(screen.getAllByRole('img')).toHaveLength(10);
+    expect(screen.getAllByRole('img')).toHaveLength(11);
     expect(
       screen.getAllByRole('img').filter((image) => image.getAttribute('loading') === 'eager'),
     ).toHaveLength(1);
-    expect(screen.getAllByRole('link', { name: /Pexels$/ })).toHaveLength(10);
+    expect(screen.getAllByRole('link', { name: /Pexels$/ })).toHaveLength(11);
     expect(screen.getByRole('link', { name: 'Explore sections' })).toHaveAttribute(
       'href',
       '/de/tags#knowledge-sections',

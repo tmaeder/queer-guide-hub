@@ -1,5 +1,5 @@
+import { signPrivateImage } from '@/lib/privateImageStorage';
 import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
 import type { Message } from '@/hooks/useMessaging';
 
 export interface ChatImageAttachment {
@@ -38,11 +38,7 @@ export function useChatImageSrc(image: ChatImageAttachment): string | undefined 
     enabled: !!image.path,
     staleTime: 50 * 60 * 1000,
     queryFn: async () => {
-      const { data, error } = await supabase.storage
-        .from('user-photos')
-        .createSignedUrl(image.path!, 60 * 60);
-      if (error) throw error;
-      return data.signedUrl;
+      return signPrivateImage('user-photos', image.path!);
     },
   });
   return image.path ? data : image.url;

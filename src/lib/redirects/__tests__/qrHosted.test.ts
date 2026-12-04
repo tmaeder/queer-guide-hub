@@ -156,7 +156,7 @@ describe('hosted QR rendering HTTP', () => {
     expect(response.status).toBe(200);
     expect(await response.text()).toContain('data:image/png;base64,' + logo.toString('base64'));
     expect(fetcher).toHaveBeenCalledWith(
-      env.SUPABASE_URL + '/storage/v1/object/public/redirect-brand-assets/' + key,
+      'https://img.queer.guide/redirect-brand-assets/' + key,
       expect.objectContaining({ redirect: 'manual', credentials: 'omit', cache: 'no-store' }),
     );
     for (const change of [

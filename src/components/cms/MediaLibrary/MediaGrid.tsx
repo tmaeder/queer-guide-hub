@@ -1,3 +1,4 @@
+import { useSignedMediaUrl } from '@/hooks/useSignedMediaUrl';
 import { sanitizeSvg } from '@/lib/sanitize';
 import { useNavigate } from 'react-router';
 import { TrackLoader } from '@/components/transit/TrackLoader';
@@ -21,8 +22,9 @@ interface MediaGridProps {
 }
 
 function ThumbImage({ item, size = 'full' }: { item: UnifiedMediaItem; size?: 'full' | 'sm' }) {
-  const [errored, setErrored] = useState(false);
-  const url = getThumbnailUrl(item);
+  const [erroredUrl, setErroredUrl] = useState('');
+  const signed = useSignedMediaUrl(item);
+  const url = getThumbnailUrl(item) || signed.url || '';
 
   // SVG data URIs — render inline. Scraped entities routinely carry a
   // data:image/svg+xml lazy-load placeholder in their image field, so this is
@@ -50,7 +52,7 @@ function ThumbImage({ item, size = 'full' }: { item: UnifiedMediaItem; size?: 'f
     }
   }
 
-  if (errored || !url) {
+  if (erroredUrl === url || !url) {
     return (
       <div className="w-full h-full flex items-center justify-center bg-muted">
         <ImageOff
@@ -68,7 +70,7 @@ function ThumbImage({ item, size = 'full' }: { item: UnifiedMediaItem; size?: 'f
       role="presentation"
       className="w-full h-full object-cover"
       loading="lazy"
-      onError={() => setErrored(true)}
+      onError={() => setErroredUrl(url)}
     />
   );
 }

@@ -81,8 +81,8 @@ Deno.serve(async (req) => {
 
     if (bytes.byteLength < 100) return errorResponse('too small', 400, req)
     if (bytes.byteLength > MAX_BYTES) return errorResponse('too large', 400, req)
-    // Raster only: image/svg+xml is a script-capable document on img.queer.guide.
-    if (!/^image\/(jpeg|png|webp|gif|avif|heic|heif)$/.test(contentType)) return errorResponse('not an image', 400, req)
+    // SVG artwork uses sandboxed original responses and never enters image resizing.
+    if (!/^image\/(jpeg|png|webp|gif|avif|heic|heif|svg\+xml)$/.test(contentType) || (contentType === 'image/svg+xml' && !['brand', 'cms-media'].includes(prefix))) return errorResponse('not an image', 400, req)
 
     const url = await mirrorImageToR2(bytes, contentType, ownerId ? `${prefix}-${ownerId}-${crypto.randomUUID()}` : prefix)
     if (!url) return errorResponse('upload failed', 502, req)

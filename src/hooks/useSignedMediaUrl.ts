@@ -1,5 +1,5 @@
+import { signStoredFile } from '@/lib/privateImageStorage';
 import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
 import { isPrivateMedia } from '@/lib/mediaAccess';
 import type { UnifiedMediaItem } from '@/components/cms/MediaLibrary/types';
 
@@ -16,11 +16,7 @@ export function useSignedMediaUrl(item: UnifiedMediaItem | null | undefined) {
     enabled: priv,
     staleTime: 50 * 60 * 1000,
     queryFn: async () => {
-      const { data, error } = await supabase.storage
-        .from(item!.bucket_name || 'dam-private')
-        .createSignedUrl(item!.storage_path!, 60 * 60);
-      if (error) throw error;
-      return data.signedUrl;
+      return signStoredFile(item!.bucket_name || 'dam-private', item!.storage_path!, item!.mime_type);
     },
   });
 

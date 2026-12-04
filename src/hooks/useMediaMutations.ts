@@ -1,3 +1,4 @@
+import { deleteStoredFile } from '@/lib/privateImageStorage';
 import { deletePublicImage } from '@/lib/uploadImageToR2';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { untypedFrom, untypedSupabase } from '@/integrations/supabase/untyped';
@@ -37,7 +38,7 @@ export function useMediaMutations() {
         if (item.bucket_name === 'r2' && item.url) {
           await deletePublicImage(item.url);
         } else if (item.storage_path) {
-          await supabase.storage.from(item.bucket_name || 'cms-media').remove([item.storage_path]);
+          await deleteStoredFile(item.bucket_name || 'cms-media', item.storage_path, item.mime_type);
         }
         const { error } = await untypedFrom('cms_media').delete().eq('id', item.id);
         if (error) throw error;
@@ -63,9 +64,7 @@ export function useMediaMutations() {
           if (item.bucket_name === 'r2' && item.url) {
             await deletePublicImage(item.url);
           } else if (item.storage_path) {
-            await supabase.storage
-              .from(item.bucket_name || 'cms-media')
-              .remove([item.storage_path]);
+            await deleteStoredFile(item.bucket_name || 'cms-media', item.storage_path, item.mime_type);
           }
           await untypedFrom('cms_media').delete().eq('id', item.id);
         } else {

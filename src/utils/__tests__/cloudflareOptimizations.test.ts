@@ -82,3 +82,9 @@ describe('initCloudflareOptimizations', () => {
     expect(links).toHaveLength(1);
   });
 });
+
+it('never routes private signed images through public image resizing', () => {
+  const source = 'https://img.queer.guide/private/user-photos/12345678-1234-1234-1234-123456789abc?expires=1800000000&signature=test';
+  expect(buildCfImageUrl(source, { width: 320 })).toBe(source);
+  expect(buildCfSrcSet(source)).toBeUndefined();
+});

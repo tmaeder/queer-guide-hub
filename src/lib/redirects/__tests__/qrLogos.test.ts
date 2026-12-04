@@ -10,7 +10,7 @@ vi.mock('@/integrations/supabase/client', () => ({
         getPublicUrl: (key: string) => ({
           data: {
             publicUrl:
-              'https://fixture.supabase.co/storage/v1/object/public/redirect-brand-assets/' + key,
+              'https://img.queer.guide/redirect-brand-assets/' + key,
           },
         }),
       }),
@@ -43,7 +43,7 @@ async function fixture(index = 1, mime: 'image/png' | 'image/jpeg' = 'image/png'
   const asset: QrLogoAsset = {
     id,
     key,
-    url: 'https://fixture.supabase.co/storage/v1/object/public/redirect-brand-assets/' + key,
+    url: 'https://img.queer.guide/redirect-brand-assets/' + key,
     mime,
     width: 64,
     height: 48,

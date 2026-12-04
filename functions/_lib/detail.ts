@@ -1182,7 +1182,7 @@ async function newsDetail(env: Env, slug: string, pathname: string): Promise<Det
   // The page KEEPS its /news/:slug URL. There is no /podcasts/:show/:episode:
   // those URLs are already indexed, and a second space would only fight them.
   const audioUrl = stringField(row, 'audio_url');
-  if (stringField(row, 'media_type') === 'podcast' && audioUrl) {
+  if (stringField(row, 'media_type') === 'podcast') {
     // One extra round trip, taken only on this branch, so the episode can name
     // the series it belongs to and link the show page.
     let showName: string | null = null;
@@ -1206,7 +1206,7 @@ async function newsDetail(env: Env, slug: string, pathname: string): Promise<Det
       <h1>${escape(title)}</h1>
       <p>${showName ? `<em>From ${escape(showName)}</em>` : ''}</p>
       ${excerpt ? paragraphsHtmlLinked(excerpt, glossary) : ''}
-      <p><a href="${escape(audioUrl)}" rel="nofollow noopener">Listen to this episode</a></p>
+      ${audioUrl ? `<p><a href="${escape(audioUrl)}" rel="nofollow noopener">Listen to this episode</a></p>` : `<p>Audio unavailable here.</p>${sourceLink ? `<p><a href="${escape(sourceLink)}" rel="nofollow noopener">View episode at publisher</a></p>` : ''}`}
       ${showSlug ? `<p><a href="/podcasts/${escape(showSlug)}">All episodes of ${escape(showName ?? 'this show')}</a></p>` : ''}
     </article>
     <nav aria-label="Site sections">
@@ -1226,12 +1226,14 @@ async function newsDetail(env: Env, slug: string, pathname: string): Promise<Det
       datePublished: stringField(row, 'published_at'),
       image: image || undefined,
       url: `${SITE_ORIGIN}${pathname}`,
-      associatedMedia: {
-        '@type': 'AudioObject',
-        contentUrl: audioUrl,
-        encodingFormat: 'audio/mpeg',
-        duration: dur,
-      },
+      associatedMedia: audioUrl
+        ? {
+            '@type': 'AudioObject',
+            contentUrl: audioUrl,
+            encodingFormat: 'audio/mpeg',
+            duration: dur,
+          }
+        : undefined,
       timeRequired: dur,
       partOfSeries: showName
         ? {

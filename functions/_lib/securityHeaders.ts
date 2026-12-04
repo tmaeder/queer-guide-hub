@@ -105,16 +105,9 @@ const FRAME_SRC = [
 // Every content image is served from R2 via img.queer.guide; external URLs are
 // rewritten to the image-cdn pull-through by src/lib/r2ImageGuard.ts before
 // they load. This directive is the backstop: a URL the guard misses is refused
-// rather than hotlinked. The one other host is our own Supabase project, for
-// PRIVATE images only (signed URLs: user photos, trip journals) — those must
-// never be copied into the public R2 bucket. Keep in sync with public/_headers.
-const IMG_SRC = [
-  "'self'",
-  'data:',
-  'blob:',
-  'https://img.queer.guide',
-  'https://xqeacpakadqfxjxjcewc.supabase.co',
-];
+// rather than hotlinked. Private images use signed Cloudflare delivery from a
+// separate private R2 bucket. Keep in sync with public/_headers.
+const IMG_SRC = ["'self'", 'data:', 'blob:', 'https://img.queer.guide'];
 // Podcast audio. Episodes are hosted on the SHOW's own CDN, never ours: 47
 // distinct hosts across the live corpus (media.blubrry.com, anchor.fm,
 // sphinx.acast.com, mcdn.podbean.com, traffic.libsyn.com, …) and a new show

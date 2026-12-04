@@ -49,6 +49,8 @@ jobs:
         run: |
           node scripts/test-agent-html.mjs
           node --test tools/cli/package.test.mjs
+      - name: Tag referral summaries preserve vocabulary and reading links
+        run: python3 supabase/tests/isolated/run_tag_referral_summary_guard.py
       - name: Knowledge editorial and licensed portrait workflow
         run: node scripts/knowledge/test-database.mjs
       - name: Snapshot fixture locality and anonymous-data contracts
