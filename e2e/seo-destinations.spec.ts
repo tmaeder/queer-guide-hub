@@ -54,6 +54,16 @@ const destinations: Array<[string, string | null]> = [
   ['montreal', 'le-village-montreal'],
   ['munich', 'glockenbachviertel'],
   ['taipei', null],
+  ['tel-aviv', null],
+  ['maspalomas', null],
+  ['portland', null],
+  ['marseille', null],
+  ['melbourne', 'fitzroy'],
+  ['nice', null],
+  ['provincetown', null],
+  ['basel', null],
+  ['seoul', null],
+  ['boston', 'south-end-boston'],
 ];
 
 for (const [city, district] of destinations) {
@@ -86,6 +96,32 @@ for (const [city, district] of destinations) {
     expect(await venueResponse.text()).not.toMatch(/<meta name="robots" content="noindex/);
   });
 }
+
+test('Boston excludes source-corrected Lowell restroom', async ({ request }) => {
+  const city = await request.get('/city/boston', { headers: bot });
+  expect(city.status()).toBe(200);
+  expect(await city.text()).not.toContain('href="/venues/cafe-eclipse"');
+  const venue = await request.get('/venues/cafe-eclipse', { headers: bot });
+  expect(venue.status()).toBe(200);
+  const html = await venue.text();
+  expect(html).toContain('Lowell');
+  expect(html).toContain('rel="canonical" href="https://queer.guide/venues/cafe-eclipse"');
+  expect(html).not.toContain('href="/city/boston"');
+  expect(html).not.toMatch(/<meta name="robots" content="noindex/);
+});
+
+test('Boston introduction credits and metadata survive hydration', async ({ page }) => {
+  await page.goto('/city/boston');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Boston', {
+    timeout: 20_000,
+  });
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    'content', /^Explore LGBTQ\+ Boston/,
+  );
+  await page.getByRole('button', { name: 'Read about Boston', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Introduction sources', exact: true })).toBeVisible();
+  await expect(page.locator('a[href="https://www.meetboston.com/explore/lgbtq-boston/"]')).toBeVisible();
+});
 
 test('San Diego introduction credits and metadata survive hydration', async ({ page }) => {
   await page.goto('/city/san-diego');
