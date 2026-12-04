@@ -43,6 +43,7 @@ const CHIP_PAGE = 400;
 
 export interface TagResultsProps {
   view: TagView;
+  paginated?: boolean;
   tags: CentralizedTag[];
   glyphFor: (tag: CentralizedTag) => TransitIconName;
   categoryLabelFor: (tag: CentralizedTag) => string | undefined;
@@ -58,6 +59,7 @@ export interface TagResultsProps {
 
 export function TagResults({
   view,
+  paginated = false,
   tags,
   glyphFor,
   categoryLabelFor,
@@ -69,9 +71,10 @@ export function TagResults({
   const gridColumns = useGridColumns(GRID_BREAKPOINTS);
   const listColumns = useGridColumns(LIST_BREAKPOINTS);
   const [chipLimit, setChipLimit] = useState(CHIP_PAGE);
+  const [resultLimit, setResultLimit] = useState(48);
   const allowedTagIds = useMemo(() => new Set(tags.map((tag) => tag.id)), [tags]);
 
-  // A new result set starts from the top of the chip cloud; keeping the old
+  // A new result set resets both pagination limits; keeping the old
   // limit means a narrower search silently renders "show 400 more" over 12 tags.
   //
   // Adjusted during render rather than in an effect. `useEffect(() => setState(),
@@ -83,6 +86,7 @@ export function TagResults({
   if (prevTags !== tags) {
     setPrevTags(tags);
     setChipLimit(CHIP_PAGE);
+    setResultLimit(48);
   }
 
   if (view === 'graph') {
@@ -123,16 +127,19 @@ export function TagResults({
     );
   }
 
-  if (view === 'list') {
-    return (
+  const visibleTags = paginated ? tags.slice(0, resultLimit) : tags;
+  const Result = view === 'list' ? TagIndexRow : TagIndexCard;
+  return (
+    <>
       <VirtualizedGrid
-        items={tags}
-        columns={listColumns}
-        rowClassName={LIST_CLASS}
-        estimateRowHeight={92}
+        items={visibleTags}
+        columns={view === 'list' ? listColumns : gridColumns}
+        rowClassName={view === 'list' ? LIST_CLASS : GRID_CLASS}
+        estimateRowHeight={view === 'list' ? 92 : 268}
+        virtualizeAfter={paginated ? Infinity : undefined}
         itemKey={(tag) => tag.id}
         renderItem={(tag) => (
-          <TagIndexRow
+          <Result
             tag={tag}
             icon={glyphFor(tag)}
             categoryLabel={categoryLabelFor(tag)}
@@ -140,24 +147,17 @@ export function TagResults({
           />
         )}
       />
-    );
-  }
-
-  return (
-    <VirtualizedGrid
-      items={tags}
-      columns={gridColumns}
-      rowClassName={GRID_CLASS}
-      estimateRowHeight={268}
-      itemKey={(tag) => tag.id}
-      renderItem={(tag) => (
-        <TagIndexCard
-          tag={tag}
-          icon={glyphFor(tag)}
-          categoryLabel={categoryLabelFor(tag)}
-          aliasMatch={aliasIds?.has(tag.id)}
-        />
+      {paginated && tags.length > visibleTags.length && (
+        <button
+          type="button"
+          onClick={() => setResultLimit((limit) => limit + 48)}
+          className="mt-6 min-h-11 rounded-element bg-foreground px-6 py-4 font-bold text-background hover:opacity-85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground"
+        >
+          {t('tags.showMore', 'Show {{count}} more', {
+            count: Math.min(48, tags.length - visibleTags.length),
+          })}
+        </button>
       )}
-    />
+    </>
   );
 }

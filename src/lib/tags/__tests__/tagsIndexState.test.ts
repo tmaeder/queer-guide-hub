@@ -25,6 +25,18 @@ describe('parseTagsParams', () => {
     expect(state.kind).toBe('all');
   });
 
+  it('round-trips category list defaults and explicit grid selections', () => {
+    const defaults = parseTagsParams(sp(''), undefined, 'list');
+    expect(defaults.state.view).toBe('list');
+    expect(defaults.changed).toBe(false);
+    const grid = { ...defaults.state, view: 'grid' as const };
+    const params = applyTagsParams(sp('utm_source=shared'), grid, 'list');
+    expect(params.get('view')).toBe('grid');
+    expect(params.get('utm_source')).toBe('shared');
+    expect(parseTagsParams(params, undefined, 'list').state.view).toBe('grid');
+    expect(serializeTagsParams(defaults.state, 'list').toString()).toBe('');
+  });
+
   it('shows all published article kinds by default and preserves explicit kind filters', () => {
     expect(serializeTagsParams(parseTagsParams(sp('kind=all')).state).toString()).toBe('');
     expect(serializeTagsParams(parseTagsParams(sp('kind=concept')).state).toString()).toBe(

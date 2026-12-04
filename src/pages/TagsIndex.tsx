@@ -69,6 +69,9 @@ import { KnowledgeCategoryRail as CategoryTreeRail } from '@/components/knowledg
 import { TagAlphabetRail } from '@/components/tags/index/TagAlphabetRail';
 import { TagResults } from '@/components/tags/index/TagResults';
 import { FlagWall } from '@/components/tags/FlagWall';
+import { KnowledgeCategoryReading } from '@/components/knowledge/KnowledgeCategoryReading';
+import { KnowledgeSectionIntro } from '@/components/knowledge/KnowledgeSectionIntro';
+import { KNOWLEDGE_PHOTOS_BY_SECTION } from '@/config/knowledgeEditorial';
 import { KnowledgeHeader } from '@/components/knowledge/KnowledgeHeader';
 
 /** One pass over the corpus. Every filter afterwards is a field read. */
@@ -126,7 +129,12 @@ export default function TagsIndex() {
     [categoriesTree],
   );
 
-  const { state, changed, redirectTo } = parseTagsParams(searchParams, resolveCategorySlug);
+  const defaultView: TagView = categorySlug ? 'list' : 'grid';
+  const { state, changed, redirectTo } = parseTagsParams(
+    searchParams,
+    resolveCategorySlug,
+    defaultView,
+  );
 
   // A retired v2 category slug reaching the SPA (an in-app link, a bookmark
   // restored by the router, a ?cat= resolution) never touches Cloudflare, so
@@ -143,7 +151,8 @@ export default function TagsIndex() {
       navigate(redirectTo, { replace: true });
       return;
     }
-    if (changed) setSearchParams(applyTagsParams(searchParams, state), { replace: true });
+    if (changed)
+      setSearchParams(applyTagsParams(searchParams, state, defaultView), { replace: true });
     // `state` is derived from `searchParams`; including it would loop.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [retiredSlugTarget, redirectTo, changed, searchParams]);
@@ -168,11 +177,11 @@ export default function TagsIndex() {
     (next: Partial<TagsIndexState>) => {
       const merged = { ...stateRef.current, ...next };
       stateRef.current = merged;
-      setSearchParams((prev) => applyTagsParams(prev, merged), {
+      setSearchParams((prev) => applyTagsParams(prev, merged, defaultView), {
         replace: true,
       });
     },
-    [setSearchParams],
+    [setSearchParams, defaultView],
   );
 
   // ── The single indexing pass ────────────────────────────────────────────
@@ -219,7 +228,13 @@ export default function TagsIndex() {
     );
     const child = owner?.children?.find((c) => c.slug?.toLowerCase() === lower);
     if (owner && child) {
-      return { id: child.id, name: child.name, isParent: false, parentName: owner.name };
+      return {
+        id: child.id,
+        name: child.name,
+        isParent: false,
+        parentName: owner.name,
+        node: child,
+      };
     }
     return null;
   }, [categorySlug, categoriesTree]);
@@ -370,9 +385,9 @@ export default function TagsIndex() {
   );
 
   const paramsSuffix = useMemo(() => {
-    const qs = serializeTagsParams({ ...state, letter: null }).toString();
+    const qs = serializeTagsParams({ ...state, letter: null }, defaultView).toString();
     return qs ? `?${qs}` : '';
-  }, [state]);
+  }, [state, defaultView]);
 
   const title = scope ? getCategoryShortName(scope.name) : t('tags.hero.title', 'The glossary');
   useMeta({
@@ -421,64 +436,130 @@ export default function TagsIndex() {
   }
 
   const filtered = hasActiveFilters(state);
+  const section = knowledgeSectionForCategory(categorySlug);
+  const categoryTitle = scope ? t(`knowledge.categories.${categorySlug}`, scope.name) : title;
+  const categoryDescription = scope?.node.description || section?.description || '';
+  const displayView = state.view;
+  const filterControls = (
+    <>
+      <TagsFilterSpine
+        q={state.q}
+        onQ={(q) => patch({ q })}
+        view={displayView}
+        onView={(view: TagView) => patch({ view })}
+        sort={state.sort}
+        onSort={(sort: TagSort) => patch({ sort })}
+        dir={state.dir}
+        onDir={() => patch({ dir: state.dir === 'asc' ? 'desc' : 'asc' })}
+        usage={state.usage}
+        onUsage={(usage: TagUsageFilter) => patch({ usage })}
+        kind={state.kind}
+        onKind={(kind: TagKindFilter) => patch({ kind })}
+      />
+      {displayView !== 'graph' && (
+        <TagAlphabetRail
+          letter={state.letter}
+          counts={letterCounts}
+          onChange={(letter) => patch({ letter })}
+          className="mt-4"
+        />
+      )}
+    </>
+  );
 
   return (
     <>
-      <KnowledgeHeader section={knowledgeSectionForCategory(categorySlug)?.id}>
-        {/* No glossary intro block: the Knowledge header above already says
-            what this is, and the "N terms · N lines · N stops" legend only
-            restated the rail. A category stop keeps its name as the heading. */}
-
-        {scope && <h2 className="mt-6 text-title font-bold">{title}</h2>}
-      </KnowledgeHeader>
-
+      <KnowledgeHeader
+        section={section?.id}
+        compact={Boolean(scope)}
+        intro={
+          scope ? (
+            <KnowledgeSectionIntro
+              title={categoryTitle}
+              introduction={
+                scope.node.description ||
+                (section
+                  ? t(`knowledge.sections.${section.id}.description`, categoryDescription)
+                  : categoryDescription)
+              }
+              photo={KNOWLEDGE_PHOTOS_BY_SECTION[section?.id ?? 'culture']}
+              primary={{
+                to: '#all-topics',
+                label: t('knowledge.editorial.allTopics', 'Browse all topics'),
+              }}
+              secondary={
+                section
+                  ? {
+                      to: section.to,
+                      label: t(`knowledge.sections.${section.id}.label`, section.label),
+                    }
+                  : undefined
+              }
+            />
+          ) : undefined
+        }
+      />
+      {scope && !filtered && (
+        <PageContainer className="pt-12 md:pt-16">
+          <KnowledgeCategoryReading
+            tags={sortEntries(base).map((entry) => entry.tag)}
+            children={'children' in scope.node ? scope.node.children : []}
+            section={section?.id ?? 'culture'}
+            slug={categorySlug!}
+          />
+        </PageContainer>
+      )}
       <PageContainer as="section" flush className="pb-16 md:pb-24">
-        <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[256px_minmax(0,1fr)] lg:gap-8">
-          <CategoryTreeRail
-            key={`desktop-${categorySlug ?? 'all'}`}
-            tree={categoriesTree}
-            activeSlug={categorySlug ?? null}
-            paramsSuffix={paramsSuffix}
-            counts={categoryCounts}
-            className={cn('sticky hidden self-start lg:block', STICKY_RAIL_UNDER_HEADER)}
-          />
-          <CategoryTreeRail
-            key={`mobile-${categorySlug ?? 'all'}`}
-            tree={categoriesTree}
-            activeSlug={categorySlug ?? null}
-            paramsSuffix={paramsSuffix}
-            counts={categoryCounts}
-            orientation="horizontal"
-            className="lg:hidden"
-          />
-
-          <div className="min-w-0">
+        <div
+          className={cn(
+            'mt-8 grid grid-cols-1 gap-6 lg:gap-8',
+            !scope && 'lg:grid-cols-[256px_minmax(0,1fr)]',
+          )}
+        >
+          {!scope && (
+            <>
+              <CategoryTreeRail
+                key={`desktop-${categorySlug ?? 'all'}`}
+                tree={categoriesTree}
+                activeSlug={categorySlug ?? null}
+                paramsSuffix={paramsSuffix}
+                counts={categoryCounts}
+                className={cn('sticky hidden self-start lg:block', STICKY_RAIL_UNDER_HEADER)}
+              />
+              <CategoryTreeRail
+                key={`mobile-${categorySlug ?? 'all'}`}
+                tree={categoriesTree}
+                activeSlug={categorySlug ?? null}
+                paramsSuffix={paramsSuffix}
+                counts={categoryCounts}
+                orientation="horizontal"
+                className="lg:hidden"
+              />
+            </>
+          )}
+          <div id={scope ? 'all-topics' : undefined} className="min-w-0 scroll-mt-32">
+            {scope && (
+              <h2 className="mb-6 font-display text-headline leading-tight md:text-display">
+                {t('knowledge.editorial.allTopics', 'Browse all topics')}
+              </h2>
+            )}
             {/* The one sanctioned chromatic surface in the tag system — see
                 FlagWall's header comment. */}
             {categorySlug?.toLowerCase() === 'symbols-flags' && <FlagWall />}
 
-            <TagsFilterSpine
-              q={state.q}
-              onQ={(q) => patch({ q })}
-              view={state.view}
-              onView={(view: TagView) => patch({ view })}
-              sort={state.sort}
-              onSort={(sort: TagSort) => patch({ sort })}
-              dir={state.dir}
-              onDir={() => patch({ dir: state.dir === 'asc' ? 'desc' : 'asc' })}
-              usage={state.usage}
-              onUsage={(usage: TagUsageFilter) => patch({ usage })}
-              kind={state.kind}
-              onKind={(kind: TagKindFilter) => patch({ kind })}
-            />
-
-            {state.view !== 'graph' && (
-              <TagAlphabetRail
-                letter={state.letter}
-                counts={letterCounts}
-                onChange={(letter) => patch({ letter })}
-                className="mt-4"
-              />
+            {scope ? (
+              <details
+                key={categorySlug}
+                open={filtered || searchParams.has('view') || undefined}
+                className="rounded-container bg-card p-4 md:p-6"
+              >
+                <summary className="min-h-11 cursor-pointer py-2 font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground">
+                  {t('tags.spine.searchLabel', 'Search the glossary')}
+                </summary>
+                <div className="mt-4">{filterControls}</div>
+              </details>
+            ) : (
+              filterControls
             )}
 
             <div className="mt-4 flex flex-wrap items-center gap-4">
@@ -534,7 +615,8 @@ export default function TagsIndex() {
                 </div>
               ) : (
                 <TagResults
-                  view={state.view}
+                  paginated={Boolean(scope)}
+                  view={displayView}
                   tags={primaryResults.map((e) => e.tag)}
                   glyphFor={glyphFor}
                   categoryLabelFor={categoryLabelFor}
@@ -558,7 +640,8 @@ export default function TagsIndex() {
                 </p>
                 <div className="mt-4">
                   <TagResults
-                    view={state.view}
+                    paginated={Boolean(scope)}
+                    view={displayView}
                     tags={aliasResults.map((e) => e.tag)}
                     glyphFor={glyphFor}
                     categoryLabelFor={categoryLabelFor}
