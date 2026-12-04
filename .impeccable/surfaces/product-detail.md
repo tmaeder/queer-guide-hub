@@ -19,7 +19,7 @@ Use shared DM Sans for product and module headings. Product masthead uses semibo
 
 ## Layout
 
-Gallery leads document order. On large screens, opening uses two equal columns: gallery left, paper title and purchase panels stacked right. Phones stack gallery, title, then purchase before descriptive details. Opening and body modules use 16px grouping. Standard content panels use 24px padding, increasing to 32px at medium widths where implemented; gallery uses 16px padding. Supporting body content remains in normal document flow. A separate body rail is reserved only when content exists.
+Gallery leads document order. On large screens, opening uses two equal columns: gallery left, paper title, purchase and detail panels in one continuous right column. The gallery stays beside that column while scrolling; seller metadata follows details without reserving a third column. Phones stack gallery, title, then purchase before descriptive details. All product modules use a single 16px gap, without separate opening/body padding. Standard content panels use 24px padding, increasing to 32px at medium widths where implemented; gallery uses 16px padding. Supporting body content remains in normal document flow. A separate body rail is reserved only when content exists.
 
 ## Elevation & Depth
 

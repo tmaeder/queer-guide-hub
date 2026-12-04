@@ -189,10 +189,18 @@ export function SinglePage({
       <KnowledgeBento enabled={layout === 'knowledge'}>
         {layout === 'product' ? (
           <div className="grid items-start gap-4 py-4 md:py-6 lg:grid-cols-2">
-            {headerMedia && <div className="min-w-0">{headerMedia}</div>}
+            {headerMedia && (
+              <div className={cn('min-w-0 lg:sticky', STICKY_UNDER_HEADER)}>{headerMedia}</div>
+            )}
             <div className="flex min-w-0 flex-col gap-4">
               {opening}
               {purchase}
+              {body}
+              {rail && (
+                <aside data-testid="single-rail" className="flex flex-col gap-4">
+                  {rail}
+                </aside>
+              )}
             </div>
           </div>
         ) : layout === 'default' ? (
@@ -243,7 +251,7 @@ export function SinglePage({
             </div>
             <div className="knowledge-bento-modules">{body}</div>
           </>
-        ) : (
+        ) : layout !== 'product' ? (
           <>
             {/* The 360px track is declared only when there IS a rail. Declaring it
           unconditionally reserved the column for a rail that never came, so a
@@ -252,19 +260,15 @@ export function SinglePage({
             <div
               className={cn(
                 'grid grid-cols-1',
-                layout === 'product' || density === 'dense' ? 'gap-4' : 'gap-8',
-                layout === 'product' || density === 'dense'
-                  ? 'py-4'
-                  : density === 'compact'
-                    ? 'py-6'
-                    : 'py-8',
+                density === 'dense' ? 'gap-4' : 'gap-8',
+                density === 'dense' ? 'py-4' : density === 'compact' ? 'py-6' : 'py-8',
                 rail && 'lg:grid-cols-[1fr_360px]',
               )}
             >
               <div
                 className={cn(
                   'flex min-w-0 flex-col',
-                  layout === 'product' || density === 'dense'
+                  density === 'dense'
                     ? 'gap-4'
                     : density === 'compact'
                       ? 'gap-6 md:gap-8'
@@ -288,7 +292,7 @@ export function SinglePage({
               )}
             </div>
           </>
-        )}
+        ) : null}
 
         {footer && (
           // `empty:hidden`: a footer whose modules all self-hide (a product with
@@ -300,7 +304,7 @@ export function SinglePage({
                 : layout === 'product'
                   ? 'flex flex-col gap-4 empty:hidden'
                   : 'border-t border-border-hairline empty:hidden',
-              density === 'dense' ? 'py-4' : 'py-8',
+              layout === 'product' ? 'pb-4' : density === 'dense' ? 'py-4' : 'py-8',
             )}
           >
             {footer}
