@@ -61,7 +61,7 @@ export function buildCfImageUrl(
   }
   // Separate the resizer's source cache from older AVIF-negotiated masters.
   if (parsed.hostname === IMG_CDN_HOST && parsed.pathname.startsWith('/r/')) {
-    parsed.searchParams.set('source_format', 'webp');
+    parsed.searchParams.set('source_format', 'webp-v2');
   }
   return `https://${IMG_CDN_HOST}/cdn-cgi/image/${params}/${parsed.href}`;
 }

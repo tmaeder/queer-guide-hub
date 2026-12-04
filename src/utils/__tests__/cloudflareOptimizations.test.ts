@@ -30,7 +30,7 @@ describe('buildCfImageUrl', () => {
     const out = buildCfImageUrl(src, { width: 800 });
     expect(out).toContain(`/${toR2ImageUrl(src)}`);
     expect(out).not.toContain('shopify');
-    expect(out).toContain('?source_format=webp');
+    expect(out).toContain('?source_format=webp-v2');
     expect(toR2ImageUrl(src)).not.toContain('source_format');
   });
 

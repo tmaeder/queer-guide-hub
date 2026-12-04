@@ -32,7 +32,8 @@ function fetchSource(source: URL): Promise<Response> {
     headers: { 'User-Agent': UA, Accept: SOURCE_ACCEPT, Referer: `${source.origin}/` },
     redirect: 'follow',
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-    cf: { cacheTtl: 3600 },
+    // R2 keeps the master; an upstream cache may hold a different negotiated format.
+    cache: 'no-store',
   });
 }
 
@@ -170,17 +171,23 @@ export async function handleRemote(
   const stored = head ? await bucket.head(key) : await bucket.get(key);
   if (stored) {
     const ct = stored.httpMetadata?.contentType || 'image/jpeg';
+    let formatReason: string | undefined;
     // Preserve archived Storage originals. Only renegotiate external mirrors,
     // keeping their existing key so ownership and erasure references still work.
     if (
-      new URL(req.url).searchParams.get('source_format') === 'webp' &&
+      ['webp', 'webp-v2'].includes(new URL(req.url).searchParams.get('source_format') || '') &&
       ct.toLowerCase().startsWith('image/avif') &&
       !source.pathname.startsWith('/storage/v1/')
     ) {
-      const repairMiss = new Request(`https://img.queer.guide/__miss/${key}/resize-source`);
-      if (!(await cache.match(repairMiss))) {
+      const repairMiss = new Request(`https://img.queer.guide/__miss/${key}/resize-source-v2`);
+      const cachedRepair = await cache.match(repairMiss);
+      if (cachedRepair) formatReason = await cachedRepair.text();
+      else {
+        let stage = 'source-fetch';
         try {
           const response = await fetchSource(source);
+          formatReason = response.ok ? 'unsupported-source' : `source-http-${response.status}`;
+          stage = 'source-body';
           const declared = Number(response.headers.get('Content-Length') || 0);
           const bytes = response.ok && declared <= MAX_BYTES ? await readImageBody(response) : null;
           if (!bytes) await response.body?.cancel();
@@ -193,6 +200,7 @@ export async function handleRemote(
             type &&
             ['image/webp', 'image/jpeg', 'image/png', 'image/gif'].includes(type)
           ) {
+            stage = 'storage-write';
             const updated = await bucket.put(key, bytes, {
               onlyIf: { etagMatches: stored.etag },
               httpMetadata: { contentType: type },
@@ -227,12 +235,12 @@ export async function handleRemote(
             });
           }
         } catch {
-          /* Keep the existing public copy available if renegotiation fails. */
+          formatReason = `${stage}-failed`;
         }
         ctx.waitUntil(
           cache.put(
             repairMiss,
-            new Response('unsupported-source', {
+            new Response(formatReason || 'unsupported-source', {
               headers: { 'Cache-Control': `max-age=${TRANSIENT_TTL}` },
             }),
           ),
@@ -241,7 +249,11 @@ export async function handleRemote(
     }
     const body = head ? null : (stored as R2ObjectBody).body;
     return new Response(body, {
-      headers: { ...okHeaders(cors, ct, stored.size, stored.httpEtag), 'X-Mirror': 'hit' },
+      headers: {
+        ...okHeaders(cors, ct, stored.size, stored.httpEtag),
+        'X-Mirror': 'hit',
+        ...(formatReason ? { 'X-Mirror-Format-Reason': formatReason } : {}),
+      },
     });
   }
 

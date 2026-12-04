@@ -109,11 +109,11 @@ export default function MarketplaceCategory() {
   // department to scope to and `groupTiles` discards the result anyway, so the
   // fetch must be skipped. `null` now means "every department" (see the hook),
   // so passing it here would newly pull all 41 groups on every legacy page.
-  const { data: groups } = useMarketplaceSubcategoryGroupCounts(
+  const { data: groups, loading: groupsLoading } = useMarketplaceSubcategoryGroupCounts(
     isDepartment ? subcategory : undefined,
     includeAdult,
   );
-  const { data: tagFacets } = useMarketplaceTagFacets(
+  const { data: tagFacets, loading: facetsLoading } = useMarketplaceTagFacets(
     isDepartment ? subcategory : null,
     activeGroup || null,
     includeAdult,
@@ -281,7 +281,13 @@ export default function MarketplaceCategory() {
         glyph={categoryGlyph}
         // A scope line built from this department's own product types, so
         // it differs per page (the old lede was one sentence on every page).
-        lede={scopeLine ?? undefined}
+        lede={
+          isDepartment && !activeGroup ? (
+            <span className="block min-h-[3lh] sm:min-h-[2lh]">
+              {scopeLine ?? <span aria-hidden="true">{'\u00a0'}</span>}
+            </span>
+          ) : undefined
+        }
         // The count lives in MarketplaceFilteredView's own swatch row below,
         // where it tracks the group + tag chips. Repeating it here would show
         // two different numbers the moment a chip is pressed.
@@ -292,30 +298,34 @@ export default function MarketplaceCategory() {
         {/* One scrolling line on phones. Wrapped, Apparel's ten chips took
             five rows (~230px) before the facets and the grid. The row bleeds to
             the screen edge so a chip cut off there reads as "more this way". */}
-        {isDepartment && groupTiles.length > 1 && (
-          <p className="mb-2 text-2xs font-bold uppercase tracking-label text-muted-foreground">
-            Product type
-          </p>
-        )}
-        {isDepartment && groupTiles.length > 1 && (
-          <div
-            className="-mx-4 mb-4 flex gap-1.5 overflow-x-auto px-4 py-1 no-scrollbar sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
-            aria-label="Filter by subcategory"
-          >
-            <FilterChip active={!activeGroup} label="All" onClick={() => setGroup('')} />
-            {groupTiles.map((g) => (
-              <FilterChip
-                key={g.slug}
-                active={activeGroup === g.slug}
-                label={chipLabel(
-                  labelOfGroup(g.slug),
-                  g.count,
-                  activeGroup === g.slug,
-                  groupIcon(g.slug, subcategory),
-                )}
-                onClick={() => setGroup(g.slug)}
-              />
-            ))}
+        {isDepartment && (
+          <div className="mb-4 min-h-20" aria-busy={groupsLoading}>
+            {(groupsLoading || groupTiles.length > 1) && (
+              <p className="mb-2 text-2xs font-bold uppercase tracking-label text-muted-foreground">
+                Product type
+              </p>
+            )}
+            {(groupsLoading || groupTiles.length > 1) && (
+              <div
+                className="-mx-4 flex gap-1.5 overflow-x-auto px-4 py-1 no-scrollbar sm:mx-0 sm:px-0"
+                aria-label="Filter by subcategory"
+              >
+                <FilterChip active={!activeGroup} label="All" onClick={() => setGroup('')} />
+                {groupTiles.map((g) => (
+                  <FilterChip
+                    key={g.slug}
+                    active={activeGroup === g.slug}
+                    label={chipLabel(
+                      labelOfGroup(g.slug),
+                      g.count,
+                      activeGroup === g.slug,
+                      groupIcon(g.slug, subcategory),
+                    )}
+                    onClick={() => setGroup(g.slug)}
+                  />
+                ))}
+              </div>
+            )}
           </div>
         )}
 
@@ -348,19 +358,21 @@ export default function MarketplaceCategory() {
           </div>
         )}
 
-        {isDepartment && tagFacets.length > 0 && (
-          <p className="mb-2 text-2xs font-bold uppercase tracking-label text-muted-foreground">
-            Refine
-          </p>
-        )}
-        {isDepartment && tagFacets.length > 0 && (
-          <AttributeFacetGroups
-            className="mb-4"
-            department={subcategory}
-            facets={tagFacets}
-            selected={selectedTags}
-            onToggle={toggleTag}
-          />
+        {isDepartment && (
+          <div className="mb-4 min-h-[72px]" aria-busy={facetsLoading}>
+            {(facetsLoading || tagFacets.length > 0) && (
+              <p className="mb-2 text-2xs font-bold uppercase tracking-label text-muted-foreground">
+                Refine
+              </p>
+            )}
+            <AttributeFacetGroups
+              className="[&>div]:flex-nowrap [&>div]:overflow-x-auto [&>div]:no-scrollbar"
+              department={subcategory}
+              facets={tagFacets}
+              selected={selectedTags}
+              onToggle={toggleTag}
+            />
+          </div>
         )}
 
         {selectedTags.length > 0 && (

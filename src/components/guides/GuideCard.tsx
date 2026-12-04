@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { Clock, Flag } from '@/components/icons';
 import { resolveImageUrl } from '@/utils/resolveImageUrl';
+import { ExternalImg } from '@/components/ui/ExternalImg';
 import { StationPlate } from '@/components/ui/StationPlate';
 import { StationBadge } from '@/components/ui/StationBadge';
 import { guideGlyph } from '@/lib/cardGlyphs';
@@ -129,8 +130,14 @@ export const GuideCard = memo(function GuideCard({
         aria-label={`${t('guides.card.open', 'Open guide:')} ${guide.title}`}
       >
         {hasHero ? (
-          <img
-            src={hero ?? undefined}
+          <ExternalImg
+            cfWidth={isHero ? 1280 : 800}
+            sizes={
+              isHero
+                ? '(max-width: 768px) 100vw, 60vw'
+                : '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px'
+            }
+            src={hero}
             alt=""
             loading={priority ? 'eager' : 'lazy'}
             // A guide's `hero_image_path` is frequently a MERCHANT CDN url —
