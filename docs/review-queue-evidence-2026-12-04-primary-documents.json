@@ -1,0 +1,60 @@
+{
+  "actor": "user-requested:review-queue-2026-12-04",
+  "scope": "AI-assisted verification against original publisher documents. HTTP 200 confirmed; relevant cited passages extracted and read. No independent human or specialist attestation.",
+  "sources": [
+    {
+      "name": "Crimes Against Humanity",
+      "url": "https://www.icc-cpi.int/sites/default/files/2024-05/Rome-Statute-eng.pdf",
+      "type": "editorial:knowledge-rights-crimes-prevention4-20261203",
+      "claim": "English guide paragraph reference. Paragraph 1: Under Article 7 of the Rome Statute, crimes against humanity involve specified acts committed within a widespread or systematic attack on a civilian population, with awareness of that attack. Listed acts include murder, enslavement, torture, persecution and grave sexual violence. The attack must further a State or organisational policy to commit that attack; it need not be a military operation.; Paragraph 3: The crime’s definition is separate from which court can hear a case. The International Criminal Court has treaty-based jurisdiction and admissibility requirements, including rules concerning national investigations and prosecutions. Naming an abuse does not establish the Court’s jurisdiction or guarantee a prosecution. Evidence scope: Direct PDF HTTP200; actual extracted Articles6,7,12,13,17 read. Genocide protected groups/intent/five acts; crimes-against-humanity acts/attack/knowledge/State or organisational policy; jurisdiction and admissibility separate. No country eligibility or active proceedings claims. No whole-entry clinical or legal clearance.",
+      "verified": null,
+      "verification_method": "Direct publisher HTTP 200; original PDF/text extracted and relevant cited sections checked",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "name": "Death Penalty",
+      "url": "https://digitallibrary.un.org/record/3884724/files/CCPR_C_GC_36-EN.pdf",
+      "type": "editorial:knowledge-rights-crimes-prevention4-20261203",
+      "claim": "English guide paragraph reference. Paragraph 1: The death penalty, or capital punishment, is execution imposed as a criminal sentence. The UN Human Rights Committee interprets the right to life under the International Covenant on Civil and Political Rights as imposing strict limits where this punishment has not been abolished. Its General Comment 36 restricts the “most serious crimes” category to offences involving intentional killing.; Paragraph 2: The Committee also states that the death penalty cannot punish conduct whose criminalisation itself violates the Covenant, including homosexuality. These are international human-rights standards, rather than a description of whether a particular country currently complies with them. Evidence scope: Direct PDF HTTP200; actual extracted paragraphs 5 and35–37 read. Restrictive intentional-killing standard; no death penalty for conduct whose criminalisation violates Covenant, including homosexuality. No current domestic compliance assessment. No whole-entry clinical or legal clearance.",
+      "verified": null,
+      "verification_method": "Direct publisher HTTP 200; original PDF/text extracted and relevant cited sections checked",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "name": "Gender Transition",
+      "url": "https://psychology.org.au/getmedia/39284fb8-5792-4d0a-b874-72e8d67b818e/aps26-ps-transgender-and-gender-diverse-people_final.pdf",
+      "type": "editorial:knowledge-health-transition-affirmation-2026-12-03",
+      "claim": "Paragraph 1: Gender transition, also called gender affirmation, describes steps a person may take to live in a way that affirms their gender. These can involve social, legal or medical changes, but the combination differs between individuals. It is not a requirement to follow every possible step.; Paragraph 2: Social changes might include using a different name or pronouns, or changing clothing and presentation. Legal changes can concern a name or personal documents. Medical options can include hormones or surgery. These are different dimensions of transition rather than interchangeable descriptions of one procedure.; description: Steps a person may take to affirm their gender through social, legal or medical changes, with choices that differ between individuals.; short_description: Individual paths of gender affirmation Evidence scope: Actual2026APS positionstatement PDF page6 §3.10 transitiondefinition only: social/legal/medical domains and individualvariation. No clinicaloutcome, pediatric intervention, regimen, requirements or lawclaims; no PDFimages/thirdpartyquotations.",
+      "verified": null,
+      "verification_method": "Direct publisher HTTP 200; original PDF/text extracted and relevant cited sections checked",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "name": "Genocide",
+      "url": "https://www.un.org/en/genocide-prevention/definition",
+      "type": "editorial:knowledge-rights-crimes-prevention4-20261203",
+      "claim": "English guide paragraph reference. Paragraph 2: The UN explains that this special intent distinguishes genocide from other grave crimes. Large numbers of deaths alone do not establish that element. Genocide can occur during war or peace; the legal question concerns the prohibited acts and the intended destruction of the protected group.; Paragraph 3: Sexual orientation and gender identity are not separate protected-group categories in this definition. That does not prevent LGBTQ people from being victims when targeted as members of one of the enumerated groups. Other atrocities may fall under different legal definitions, including crimes against humanity. Evidence scope: Actual indexed full Genocide and CrimesAgainstHumanity definition/element sections read. Direct open unavailable, not represented as direct access. Protected groups, special intent, war/peace, distinction from CAH and civilian population. LGBTQ applicability sentence is explicitly bounded logical reading of exhaustive protected-group list; no LGBTQ-specific unenumerated group invented. Exclude old country counts, treaty-negotiation status and current-event claims. No whole-entry clinical or legal clearance.",
+      "verified": null,
+      "verification_method": "Direct publisher HTTP 200; original PDF/text extracted and relevant cited sections checked",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "name": "Police",
+      "url": "https://unodc.org/documents/justice-and-prison-reform/crimeprevention/PoliceAccountability_Oversight_and_Integrity_10-57991_Ebook.pdf",
+      "type": "editorial:knowledge-rights-police-hategroup2-20261203",
+      "claim": "English guide paragraph reference. Paragraph 2: The UN Code of Conduct for Law Enforcement Officials calls for protecting the dignity and human rights of all people. It restricts force to what is strictly necessary and calls for medical attention when needed by people in custody. These are standards for conduct, rather than assurances that every agency applies them.; Paragraph 3: UNODC’s police-accountability handbook describes internal and external checks, including accessible complaints systems that can investigate allegations and recommend disciplinary action or refer cases for prosecution. Accountability concerns both individual conduct and institutional practices. For a particular concern, check which body has authority, how complaints are handled and what independent oversight is available locally. Evidence scope: DirectPDFHTTP200;actualsummaryiv–v andCodeConductbox2printed23–24read. Internal/externalchecks/accesscomplaintsystem/investigation/recommenddisciplineorrefertoprosecution. OriginalUN1979CodeConductArticles2,3,6reprintedhere: dignity/allhumanrights/strictnecessityforce/medicalattentioncustody. SamefullhandbookandunderlyingCodeConductreprints pooledconservatively; no currentnationalproceduresorimplementation/safetyguarantees. No whole-entry clinical or legal clearance.",
+      "verified": null,
+      "verification_method": "Direct publisher HTTP 200; original PDF/text extracted and relevant cited sections checked",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "name": "Prosecution",
+      "url": "https://unodc.org/pdf/criminal_justice/Guidelines_on_the_Role_of_Prosecutors.pdf",
+      "type": "editorial:knowledge-rights-displacement-prosecution2-20261203",
+      "claim": "English guide paragraph reference. Paragraph 2: The UN Guidelines on the Role of Prosecutors call for impartiality and avoidance of discrimination. They direct prosecutors to consider relevant circumstances whether they help or harm the suspect’s case, alongside the positions of suspects and victims. Prosecutorial functions should be separated from the court’s judicial functions.; Paragraph 3: The Guidelines say that an unfounded charge should not be initiated or continued after an impartial investigation. They also address discontinuance and alternatives to prosecution in accordance with national law. These standards do not guarantee a trial or conviction. For a particular case, check the applicable procedure and access to independent legal advice. Evidence scope: DirectPDFHTTP200,actualtextpreambleandparagraphs10–18 read. Impartiality/nondiscrimination/relevantcircumstances/suspectvictimpositions/separationfromjudicialfunctions/unfoundedcharges/diversionnationalrules. OHCHR403retainedasfailedattempt,notusedasactualretrieval. Standardsnotuniversalcurrentprocedureorprosecutionoutcomeguarantees. No whole-entry clinical or legal clearance.",
+      "verified": null,
+      "verification_method": "Direct publisher HTTP 200; original PDF/text extracted and relevant cited sections checked",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    }
+  ]
+}
