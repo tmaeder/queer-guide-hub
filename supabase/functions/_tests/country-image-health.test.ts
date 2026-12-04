@@ -1,11 +1,10 @@
 // Exercise the real handler, SDK and persistence calls with synthetic HTTP only.
 let handle: (req: Request) => Promise<Response>
-const savedServe = Deno.serve
 const serveDescriptor = Object.getOwnPropertyDescriptor(Deno, 'serve')!
 Object.defineProperty(Deno, 'serve', { configurable: true, value: ((callback: unknown) => {
   handle = callback as typeof handle
   return {}
-}) as unknown as typeof savedServe })
+}) as unknown as typeof Deno.serve })
 try { await import('../country-image-health/index.ts') } finally { Object.defineProperty(Deno, 'serve', serveDescriptor) }
 
 function assert(value: unknown, message: string): asserts value {
