@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 PG = Path(os.environ.get('PG_BINDIR', '/opt/homebrew/opt/postgresql@17/bin'))
-MIGRATION = ROOT / 'supabase/migrations/99991796380441_tag_referral_summary_guard.sql'
+MIGRATION = ROOT / 'supabase/migrations/99991796385676_tag_referral_summary_guard.sql'
 schema = r"""
 create role anon; create role authenticated; create role service_role;
 create schema api_private;
