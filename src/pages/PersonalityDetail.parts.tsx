@@ -1,5 +1,6 @@
 import { KnowledgeReferences } from '@/components/knowledge/KnowledgeReferences';
 import { PersonalityText } from '@/components/personalities/PersonalityText';
+import { PersonalityPortraitCredit } from '@/components/personalities/PersonalityPortraitCredit';
 import {
   publicConnection,
   localizedPersonalityField,
@@ -230,18 +231,20 @@ export function PersonalityHero({
   return (
     <div className="knowledge-personality-hero flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
       <div className="knowledge-personality-identity flex flex-col gap-6 sm:flex-row sm:items-center">
-        {/* Portrait shares the article panels’ corner shape. */}
-        <Avatar className="knowledge-personality-portrait size-32 shrink-0 rounded-container md:size-44">
-          <AvatarImage
-            src={personality.image_url || ''}
-            alt={personality.name}
-            referrerPolicy="no-referrer"
-            className="object-cover object-top"
-          />
-          <AvatarFallback className="font-display text-display">
-            {getInitials(personality.name)}
-          </AvatarFallback>
-        </Avatar>
+        <figure className="m-0 min-w-0">
+          <Avatar className="knowledge-personality-portrait size-32 rounded-container md:size-44">
+            <AvatarImage
+              src={personality.image_url || ''}
+              alt={personality.name}
+              referrerPolicy="no-referrer"
+              className="object-cover object-top"
+            />
+            <AvatarFallback className="font-display text-display">
+              {getInitials(personality.name)}
+            </AvatarFallback>
+          </Avatar>
+          {personality.image_url && <PersonalityPortraitCredit imageUrl={personality.image_url} />}
+        </figure>
 
         <div className="knowledge-personality-main min-w-0">
           <div className="knowledge-personality-name">
