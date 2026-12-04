@@ -247,7 +247,9 @@
       "featuredCities": "주목할 도시",
       "citiesCommunities": "도시, 커뮤니티, 퀴어 지구",
       "browseAll": "모든 장소 보기",
-      "browseContinent": "대륙별로 찾기"
+      "browseContinent": "대륙별로 찾기",
+      "otherPlaces": "기타 장소",
+      "showAllCountries": "{{count}}개 국가 모두 보기"
     }
   },
   "eventTypes": {

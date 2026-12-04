@@ -6,13 +6,31 @@ import { toR2ImageUrl } from '../../../src/utils/imageHost';
 type WorkerEnv = Parameters<typeof worker.fetch>[1];
 const SRC = 'https://cdn.shopify.com/s/files/1/a b/ünï.jpg?v=1&w=2';
 const png = new Uint8Array(200).fill(7);
+const webp = new Uint8Array(200);
+webp.set([82, 73, 70, 70, 192, 0, 0, 0, 87, 69, 66, 80]);
+const compatibleUrl = (source = SRC) => `${toR2ImageUrl(source)}?source_format=webp`;
+const avifStored = () => ({
+  size: 200,
+  etag: 'original',
+  httpEtag: '"original"',
+  httpMetadata: { contentType: 'image/avif' },
+  body: new Blob([png]).stream(),
+});
 
 function setup(stored: unknown = null) {
   const bucket = { head: vi.fn(async () => stored), get: vi.fn(async () => stored), put: vi.fn() };
   const cache = { match: vi.fn(async () => undefined), put: vi.fn(async () => undefined) };
   vi.stubGlobal('caches', { default: cache });
-  const ctx = { waitUntil: vi.fn(), passThroughOnException: vi.fn() } as unknown as ExecutionContext;
-  const env = { IMAGES: bucket, ALLOWED_ORIGINS: 'https://queer.guide', THUMB_WIDTH: '400', THUMB_QUALITY: '80' } as unknown as WorkerEnv;
+  const ctx = {
+    waitUntil: vi.fn(),
+    passThroughOnException: vi.fn(),
+  } as unknown as ExecutionContext;
+  const env = {
+    IMAGES: bucket,
+    ALLOWED_ORIGINS: 'https://queer.guide',
+    THUMB_WIDTH: '400',
+    THUMB_QUALITY: '80',
+  } as unknown as WorkerEnv;
   return { bucket, cache, ctx, env };
 }
 afterEach(() => {
@@ -29,17 +47,119 @@ describe('pull-through /r/ route', () => {
 
   it('fetches a miss once, stores it in R2 and serves it', async () => {
     const { bucket, ctx, env } = setup();
-    const fetchMock = vi.fn(async () => new Response(png, { headers: { 'Content-Type': 'image/png' } }));
+    const fetchMock = vi.fn(
+      async () => new Response(png, { headers: { 'Content-Type': 'image/png' } }),
+    );
     vi.stubGlobal('fetch', fetchMock);
     const res = await worker.fetch(new Request(toR2ImageUrl(SRC)), env, ctx);
     expect(res.status).toBe(200);
     expect(res.headers.get('X-Mirror')).toBe('miss');
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(bucket.put).toHaveBeenCalledWith(expect.stringMatching(/^remote\/[0-9a-f]{64}$/), expect.anything(), expect.anything());
+    expect(bucket.put).toHaveBeenCalledWith(
+      expect.stringMatching(/^remote\/[0-9a-f]{64}$/),
+      expect.anything(),
+      expect.anything(),
+    );
+    const [url, options] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(new URL(url).searchParams.get('format')).toBe('webp');
+    expect((options.headers as Record<string, string>).Accept).toContain('image/avif;q=0');
+    expect(bucket.put.mock.calls[0][2].customMetadata.source).toBe(new URL(SRC).href);
+  });
+
+  it('renegotiates cached external AVIF masters before resizing with a conditional write', async () => {
+    const { bucket, env, ctx } = setup(avifStored());
+    bucket.put.mockResolvedValue({ httpEtag: '"new"' });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(webp, { headers: { 'Content-Type': 'image/webp' } })),
+    );
+    const response = await worker.fetch(new Request(compatibleUrl()), env, ctx);
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Content-Type')).toBe('image/webp');
+    expect(response.headers.get('X-Mirror')).toBe('reformatted');
+    expect(new Uint8Array(await response.arrayBuffer())).toEqual(webp);
+    expect(bucket.put).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.any(ArrayBuffer),
+      expect.objectContaining({ onlyIf: { etagMatches: 'original' } }),
+    );
+  });
+
+  it('keeps archived Storage originals byte-identical even when they are AVIF', async () => {
+    const { bucket, env, ctx } = setup(avifStored());
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const source =
+      'https://xqeacpakadqfxjxjcewc.supabase.co/storage/v1/object/public/city-images/original.avif';
+    const response = await worker.fetch(new Request(compatibleUrl(source)), env, ctx);
+    expect(response.headers.get('Content-Type')).toBe('image/avif');
+    expect(response.headers.get('ETag')).toBe('"original"');
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(bucket.put).not.toHaveBeenCalled();
+  });
+
+  it('does not resurrect or serve a mirror erased during format renegotiation', async () => {
+    const original = avifStored(),
+      { bucket, env, ctx } = setup(original);
+    bucket.put.mockResolvedValue(null);
+    bucket.get.mockResolvedValueOnce(original).mockResolvedValueOnce(null);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(webp, { headers: { 'Content-Type': 'image/webp' } })),
+    );
+    const response = await worker.fetch(new Request(compatibleUrl()), env, ctx);
+    expect(response.status).toBe(404);
+    expect(response.headers.get('Cache-Control')).toBe('no-store');
+    expect(await response.text()).toBe('');
+    expect(bucket.put.mock.calls[0][2].onlyIf).toEqual({ etagMatches: 'original' });
+  });
+
+  it('retains the existing copy and backs off when an origin cannot negotiate a usable master', async () => {
+    const { bucket, cache, env, ctx } = setup(avifStored());
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(png, { headers: { 'Content-Type': 'image/avif' } })),
+    );
+    const response = await worker.fetch(new Request(compatibleUrl()), env, ctx);
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Content-Type')).toBe('image/avif');
+    expect(bucket.put).not.toHaveBeenCalled();
+    expect(cache.put).toHaveBeenCalledWith(expect.any(Request), expect.any(Response));
+  });
+
+  it('bounds streamed sources even when Content-Length is absent', async () => {
+    const { bucket, env, ctx } = setup();
+    const cancel = vi.fn();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response(
+            new ReadableStream({
+              start(controller) {
+                controller.enqueue(new Uint8Array(11 * 1024 * 1024));
+                controller.enqueue(new Uint8Array(11 * 1024 * 1024));
+              },
+              cancel,
+            }),
+            { headers: { 'Content-Type': 'image/png' } },
+          ),
+      ),
+    );
+    const response = await worker.fetch(new Request(toR2ImageUrl(SRC)), env, ctx);
+    expect(response.status).toBe(404);
+    expect(response.headers.get('X-Mirror-Reason')).toBe('too-large');
+    expect(cancel).toHaveBeenCalled();
+    expect(bucket.put).not.toHaveBeenCalled();
   });
 
   it('serves a stored copy without touching the source', async () => {
-    const stored = { size: 4, httpEtag: '"e"', httpMetadata: { contentType: 'image/webp' }, body: new Blob([png]).stream() };
+    const stored = {
+      size: 4,
+      httpEtag: '"e"',
+      httpMetadata: { contentType: 'image/webp' },
+      body: new Blob([png]).stream(),
+    };
     const { env, ctx } = setup(stored);
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
@@ -51,7 +171,10 @@ describe('pull-through /r/ route', () => {
   it('refuses non-images and SVG, and negative-caches the miss', async () => {
     for (const ct of ['text/html', 'image/svg+xml']) {
       const { bucket, cache, env, ctx } = setup();
-      vi.stubGlobal('fetch', vi.fn(async () => new Response(png, { headers: { 'Content-Type': ct } })));
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async () => new Response(png, { headers: { 'Content-Type': ct } })),
+      );
       const res = await worker.fetch(new Request(toR2ImageUrl(SRC)), env, ctx);
       expect(res.status).toBe(404);
       expect(bucket.put).not.toHaveBeenCalled();
@@ -63,7 +186,12 @@ describe('pull-through /r/ route', () => {
     const { bucket, env, ctx } = setup();
     const jpeg = new Uint8Array(200);
     jpeg.set([0xff, 0xd8, 0xff, 0xe0]);
-    vi.stubGlobal('fetch', vi.fn(async () => new Response(jpeg, { headers: { 'Content-Type': 'application/octet-stream' } })));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () => new Response(jpeg, { headers: { 'Content-Type': 'application/octet-stream' } }),
+      ),
+    );
     const res = await worker.fetch(new Request(toR2ImageUrl(SRC)), env, ctx);
     expect(res.status).toBe(200);
     expect(res.headers.get('Content-Type')).toBe('image/jpeg');
@@ -71,9 +199,14 @@ describe('pull-through /r/ route', () => {
   });
 
   it('refuses private storage URLs and deletes any existing copy', async () => {
-    const signed = 'https://xqeacpakadqfxjxjcewc.supabase.co/storage/v1/object/sign/user-photos/a.jpg?token=abc';
+    const signed =
+      'https://xqeacpakadqfxjxjcewc.supabase.co/storage/v1/object/sign/user-photos/a.jpg?token=abc';
     expect(toR2ImageUrl(signed)).toBe(signed); // the client never sends it here
-    const { bucket, env, ctx } = setup({ size: 4, httpMetadata: {}, body: new Blob([png]).stream() });
+    const { bucket, env, ctx } = setup({
+      size: 4,
+      httpMetadata: {},
+      body: new Blob([png]).stream(),
+    });
     (bucket as unknown as { delete: unknown }).delete = vi.fn();
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
@@ -91,7 +224,10 @@ describe('pull-through /r/ route', () => {
       [403, 'upstream-403', 900],
     ] as const) {
       const { env, ctx } = setup();
-      vi.stubGlobal('fetch', vi.fn(async () => new Response('no', { status })));
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async () => new Response('no', { status })),
+      );
       const res = await worker.fetch(new Request(toR2ImageUrl(SRC)), env, ctx);
       expect(res.status).toBe(404);
       expect(res.headers.get('X-Mirror-Reason')).toBe(reason);
@@ -102,7 +238,9 @@ describe('pull-through /r/ route', () => {
   it('sends an honest, contactable User-Agent', async () => {
     const { env, ctx } = setup();
     const fetchMock = vi.fn(async (_u: string, init: RequestInit) => {
-      expect((init.headers as Record<string, string>)['User-Agent']).toMatch(/^QueerGuideImageMirror\/.*queer\.guide/);
+      expect((init.headers as Record<string, string>)['User-Agent']).toMatch(
+        /^QueerGuideImageMirror\/.*queer\.guide/,
+      );
       return new Response(png, { headers: { 'Content-Type': 'image/png' } });
     });
     vi.stubGlobal('fetch', fetchMock);

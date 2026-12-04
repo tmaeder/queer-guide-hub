@@ -14,7 +14,6 @@ interface KnowledgeHeaderProps {
   lede?: string;
   compact?: boolean;
   intro?: ReactNode;
-  editorial?: boolean;
 }
 
 /** The glossary, people directory, history timeline and rights index share one URL-backed workspace. */
@@ -25,7 +24,6 @@ export function KnowledgeHeader({
   lede,
   compact = Boolean(section && section !== 'terms'),
   intro,
-  editorial = false,
 }: KnowledgeHeaderProps) {
   const { t } = useTranslation();
   const navigationRef = useRef<HTMLUListElement>(null);
@@ -59,9 +57,7 @@ export function KnowledgeHeader({
     <nav
       aria-label={t('knowledge.navigation', 'Knowledge sections')}
       className={cn(
-        'border-b border-border-hairline',
-        compact ? 'mb-8 pb-2' : 'mt-6 pb-6',
-        editorial && 'mt-4 mb-0',
+        compact ? 'mb-4 rounded-panel bg-card p-2' : 'mt-6 border-b border-border-hairline pb-6',
       )}
     >
       <ul
@@ -131,11 +127,8 @@ export function KnowledgeHeader({
   );
 
   return (
-    <PageContainer
-      as="header"
-      className={cn('pb-0 md:pb-0', compact && 'pt-4 md:pt-6', editorial && 'pt-0 md:pt-0')}
-    >
-      {compact && !editorial && (
+    <PageContainer as="header" className={cn('pb-0 md:pb-0', compact && 'pt-4 md:pt-6')}>
+      {compact && (
         <LocalizedLink
           to="/tags"
           className="mb-4 inline-flex min-h-11 items-center text-13 font-bold underline underline-offset-4"
@@ -143,7 +136,7 @@ export function KnowledgeHeader({
           {t('knowledge.title', 'Knowledge')}
         </LocalizedLink>
       )}
-      {compact && !editorial && navigation}
+      {compact && navigation}
       {intro ?? (
         <PageIntro
           title={title ?? t('knowledge.title', 'Knowledge')}
@@ -156,7 +149,7 @@ export function KnowledgeHeader({
           }
         />
       )}
-      {(!compact || editorial) && navigation}
+      {!compact && navigation}
       {children && <div className="mt-6">{children}</div>}
     </PageContainer>
   );
