@@ -247,7 +247,9 @@
       "featuredCities": "Featured cities",
       "citiesCommunities": "Cities, communities, queer villages",
       "browseAll": "Browse all places",
-      "browseContinent": "Browse by continent"
+      "browseContinent": "Browse by continent",
+      "otherPlaces": "Other places",
+      "showAllCountries": "Show all {{count}} countries"
     }
   },
   "breadcrumb": {

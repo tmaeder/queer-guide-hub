@@ -247,7 +247,9 @@
       "featuredCities": "Избранные города",
       "citiesCommunities": "Города, сообщества, квир-кварталы",
       "browseAll": "Все места",
-      "browseContinent": "Поиск по континентам"
+      "browseContinent": "Поиск по континентам",
+      "otherPlaces": "Другие места",
+      "showAllCountries": "Все страны: {{count}}"
     }
   },
   "eventTypes": {

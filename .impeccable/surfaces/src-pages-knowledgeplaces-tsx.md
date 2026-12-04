@@ -19,7 +19,7 @@ Reuse existing track pink for Germany, track-ring ink with white text for Mexico
 
 ## Typography
 
-Keep Anton display and DM Sans body. Compact masthead uses display sizing on phones and hero sizing from medium widths, with lede and labelled global search beside it on desktop. Germany leads at display/hero scale; smaller features use headline sizing, growing at very wide widths. Titles wrap naturally. Visible actions use localized “Country guide” and “Browse all places”; new editorial keys are translated across all eleven supported locales.
+Keep Anton display and DM Sans body. Country tile titles use DM Sans bold at title rank on phones and Anton headline from medium widths, preserving the existing rank-four face rule. Compact masthead uses display sizing on phones and hero sizing from medium widths, with lede and labelled global search beside it on desktop. Germany leads at display/hero scale; smaller features use headline sizing, growing at very wide widths. Titles wrap naturally. Visible actions use localized “Country guide” and “Browse all places”; new editorial keys are translated across all eleven supported locales.
 
 ## Layout
 
@@ -27,7 +27,7 @@ Places alone uses `KnowledgeHeader`'s editorial variant: masthead/search first, 
 
 Dedicated photographs sit above feature text. Desktop lead frame is 16:5 and smaller frames 16:3; phone frames are 16:7. Linked image credits remain visible. Yellow city links wrap and include only available existing records. Desktop continent controls and the compact directory/count/filter card share a two-to-one row; phones stack them. Initial country filtering lives in this card, then moves to the desktop country sidebar when details are visible.
 
-Initial directory exposes all countries without a selected detail pane (250 countries in captured data). Country, continent, or global-search selection reveals existing hierarchy. Desktop pairs a compact sticky country index with details; phones use a labelled country selector before details. Country summaries retain guide links, counts and available existing photography; village summaries precede alphabetic cities, quieter region names and nested village links. Preserve city pagination and village expansion.
+Initial directory groups all countries into photographic continent chapters (250 countries in captured data). Each chapter previews four countries; Show all reveals its complete alphabetic list. Europe previews France, Germany, Spain and Switzerland; North America previews Canada, Costa Rica, Mexico and United States. Other chapters preview their first four alphabetic countries. Tiles use four columns from (1280px), two on phones, with country names and real city/village counts on white bodies. Chapter headings use existing track colors and a hairline. Country filtering searches the complete corpus and expands matching chapters. Continent selection scopes these chapters; country or global-search selection reveals existing hierarchy. Desktop pairs a compact sticky country index with details; phones use a labelled country selector before details. Country summaries retain guide links, counts and available existing photography; village summaries precede alphabetic cities, quieter region names and nested village links. Preserve city pagination and village expansion.
 
 ## Elevation & Depth
 
@@ -35,20 +35,22 @@ Solid color, imagery and grouping provide hierarchy. Feature hover moves slightl
 
 ## Shapes
 
-Reuse panel/container/element radii. Clip feature media inside panels; retain independent credit targets above sibling whole-tile country links. Use existing touch targets, line icons and controls; no invented navigation or ornamental card system.
+Reuse panel/container/element radii. Clip feature media inside panels; retain independent magazine credit targets above sibling whole-tile country links. Country chapter tiles use (16:9) media frames and independent credits below the white country button area. Use existing touch targets, line icons and controls; no invented navigation or ornamental card system.
 
 ## Components
 
 Global search remains labelled and URL-backed through `q`, clears country/continent scope while preserving unrelated parameters, and skips the magazine. Country and continent remain URL-backed; selection focuses the directory. Peer and continent scrollers reveal active choices and remain keyboard accessible. Keep loading, retry, empty/no-match, counts and complete paginated public records. Preserve missing-parent groups, countries without cities, deduplication, localized canonical entity links and public access policies.
+
+**Loading behavior.** Country preview shares one cached country request with the full directory. Magazine renders as soon as countries arrive, reserving city-link geometry while cities load. City pagination uses bounded batches of four requests; complete counts appear only after the full directory resolves. Chapter photos mount near the viewport through the shared deferred section with reserved geometry. Genuine photo failures collapse the media while country actions remain usable. Country-only magazine remains visible if the full directory requires retry.
 
 **Runtime asset provenance.** No new raster is shipped. Existing country image records resolve through the established image pipeline: Germany shows Berlin CSD 2019 by Lucas Werkmeister (CC BY 4.0); Mexico shows Mexico City Pride by Eduardo González (Pexels); Switzerland shows Lake Geneva by Manish Jain (Pexels). Preserve each record's metadata, alt text, visible attribution/license and independent source link. Genuine failed media collapses. The approved generated mock remains a design reference, never factual destination photography. The existing inventory in `.impeccable/review/places-magazine/design-contract.md` extends these real photos rather than copying conceptual imagery.
 
 ## Do's and Don'ts
 
 - **Do** preserve directory hierarchy, URL state, search parent context, orphan groups, pagination, translation and destination routes.
-- **Do** keep the complete initial country index available beneath editorial features; curated features do not replace it.
+- **Do** keep every country reachable through chapter expansion and full-corpus filtering; curated previews do not replace complete access.
 - **Do** retain independently operable photo credits and whole-tile country links.
 - **Don't** turn this Places composition into a global Knowledge introduction requirement or replace existing tokens.
 - **Don't** invent destination claims, ratings, data imports, safety assertions or factual images.
 
-Implementation evidence: `src/pages/KnowledgePlaces.tsx`, `src/components/knowledge/KnowledgeHeader.tsx`, and `src/hooks/useKnowledgePlaces.ts`. Screen evidence: `.impeccable/review/hero-repro.png`, `.impeccable/review/places-magazine/desktop.png`, `mobile-viewport.png`, `mobile.png`, and `mobile-search.png`. At captured desktop size, hero occupies y303–770, yellow band y786–862, and continent/compact-directory row starts at y902. Phone evidence confirms natural stacking and search result hierarchy. Finish reviewer reported **ship** for resolution of the two initial density/lower-composition findings; this is a scoped disposition, not a blanket review of all new code. Tests and live deployment remain with the parent implementation workflow.
+Implementation evidence: `src/pages/KnowledgePlaces.tsx`, `src/components/knowledge/CountryCatalogue.tsx`, `src/components/knowledge/KnowledgeHeader.tsx`, and `src/hooks/useKnowledgePlaces.ts`. Approved chapter reference: `.impeccable/mocks/country-index/hybrid.png` and its approval sidecar. Screen evidence: `.impeccable/review/country-index/desktop-full.png`, `mobile-full.png`, `desktop.png`, and `mobile.png`. Browser checks verify all 250 country actions, chapter expansion, full-corpus filtering, continent scope, destination hierarchy, genuine photo failure, two-column phones and zero accessibility violations. Finish reviewer reported **ship**, with no material fixes. Local Chrome loading measurements are preliminary until repeated against deployment. Existing country photos, missing images and flags remain record truth; no new image system or global tokens canonized.
