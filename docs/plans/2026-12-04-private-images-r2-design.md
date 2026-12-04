@@ -21,3 +21,11 @@ Validate anonymous denial, cross-user denial, conversation/trip membership, part
 Production verification exposed SQLSTATE 57014 before the R2 purge stage: reviewer attribution updates scanned `ingestion_staging` (about 312k rows, 1.8 GB total) and `tag_suggestions`. Added non-null reviewer indexes, built concurrently on production and recorded in `20261204121257_image_erasure_reviewer_indexes`. Both indexes are valid. Ingestion lookup changed from sequential scan cost 69,242 to index scan cost 2.50; tag lookup changed from 1,608 to 2.36.
 
 After this fix, all 11 production private-image permission/lifecycle checks pass, including desktop/mobile Chrome rendering with CORS/CSP and actual account erasure. Public production browser suite passes all 18 tests. DAM public→internal→partner→public round trips preserve bytes and revoke previous delivery URLs. Disposable accounts and objects are removed.
+
+## Retiring Supabase image backups
+
+The retirement inventory contains 34,733 image objects (7,886,111,014 bytes). All Cloudflare copies passed checksum and size verification: 34,727 single-part public objects matched MD5 ETags; three multipart public objects and three private objects matched SHA-256. Two tiny legacy test objects below the pull-through size threshold were copied directly. Neither R2 bucket expires completed images.
+
+Retain known ownership separately from removed storage rows: 99 legacy avatar, flyer, feedback and tag-image bindings were verified in `public_image_uploads_r2`. Erasure resolves their `/r/` delivery aliases to physical R2 keys and purges both source URLs and legacy cache prefixes. A live disposable-account canary verified delivery after source removal, then erasure of R2 bytes and previously cached resized output.
+
+Background health, optimization, hashing, logo, flyer and vision readers resolve retired public Supabase sources to their persistent R2 copies. Render URLs resolve to the verified original before downstream processing. Private signed/authenticated URLs retain their access rules. Remove source bytes through the Storage API only; preserve buckets and application metadata for compatibility. Full edge-function discovery passed 2,650 tests; broader entrypoint checking reported the same 11 pre-existing errors as `main`, with no new errors.

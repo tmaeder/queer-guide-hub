@@ -1,3 +1,4 @@
+import { r2PublicStorageUrl } from '../_shared/r2-mirror-warm.ts'
 import {
   getServiceClient,
   jsonResponse,
@@ -77,7 +78,7 @@ async function runVision(imageUrl: string): Promise<VisionResult> {
           role: 'user',
           content: [
             { type: 'text', text: VISION_PROMPT },
-            { type: 'image_url', image_url: { url: imageUrl } },
+            { type: 'image_url', image_url: { url: r2PublicStorageUrl(imageUrl) } },
           ],
         },
       ],
