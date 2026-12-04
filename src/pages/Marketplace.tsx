@@ -99,8 +99,8 @@ function MainGridSection({
         columns={viewMode === 'grid' ? gridColumns : 1}
         rowClassName={
           viewMode === 'grid'
-            ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-6 lg:gap-8 pb-6 lg:pb-8'
-            : 'flex flex-col gap-4 pb-4'
+            ? 'image-reveal-group grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-6 lg:gap-8 pb-6 lg:pb-8'
+            : 'image-reveal-group flex flex-col gap-4 pb-4'
         }
         estimateRowHeight={viewMode === 'grid' ? 520 : 180}
         itemKey={(listing) => listing.id}

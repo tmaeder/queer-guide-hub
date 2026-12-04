@@ -73,6 +73,7 @@ describe('Image', () => {
   });
 
   afterEach(() => {
+    vi.restoreAllMocks();
     vi.useRealTimers();
     Object.defineProperty(HTMLImageElement.prototype, 'src', originalSrc);
     Reflect.deleteProperty(HTMLImageElement.prototype, 'complete');
@@ -157,6 +158,94 @@ describe('Image', () => {
     });
 
     expect(container.querySelector('img')!).toHaveClass('loaded');
+  });
+
+  it('keeps a visible photo visible while an optimized source replaces it', () => {
+    stubLoadState({ complete: false, naturalWidth: 0 });
+    const { container, rerender } = render(<Image imageUrl={REAL} alt="venue" />);
+    fireEvent.load(container.querySelector('img')!);
+    expect(container.querySelector('img')).toHaveClass('loaded');
+    rerender(
+      <Image imageUrl={REAL} optimizedUrl="https://img.example.com/optimized.jpg" alt="venue" />,
+    );
+    expect(container.querySelector('img')).toHaveClass('loaded');
+  });
+
+  it('reveals visible shop neighbours together once every photo is ready', () => {
+    stubLoadState({ complete: false, naturalWidth: 0 });
+    vi.spyOn(HTMLImageElement.prototype, 'getBoundingClientRect').mockReturnValue({
+      top: 0,
+      left: 0,
+      right: 100,
+      bottom: 100,
+      width: 100,
+      height: 100,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    });
+    const { container } = render(
+      <div className="image-reveal-group">
+        <Image src={REAL} alt="front" />
+        <Image src="https://img.example.com/back.jpg" alt="back" />
+      </div>,
+    );
+    const photos = [...container.querySelectorAll('img')];
+    fireEvent.load(photos[0]);
+    expect(photos.every((photo) => !photo.classList.contains('loaded'))).toBe(true);
+    fireEvent.load(photos[1]);
+    expect(photos.every((photo) => photo.classList.contains('loaded'))).toBe(true);
+  });
+
+  it('bounds the group wait when another visible photo stalls', () => {
+    stubLoadState({ complete: false, naturalWidth: 0 });
+    vi.spyOn(HTMLImageElement.prototype, 'getBoundingClientRect').mockReturnValue({
+      top: 0,
+      left: 0,
+      right: 100,
+      bottom: 100,
+      width: 100,
+      height: 100,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    });
+    const { container } = render(
+      <div className="image-reveal-group">
+        <Image src={REAL} alt="front" />
+        <Image src="https://img.example.com/back.jpg" alt="back" />
+      </div>,
+    );
+    const photos = [...container.querySelectorAll('img')];
+    fireEvent.load(photos[0]);
+    act(() => {
+      vi.advanceTimersByTime(399);
+    });
+    expect(photos[0]).not.toHaveClass('loaded');
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(photos[0]).toHaveClass('loaded');
+    expect(photos[1]).not.toHaveClass('loaded');
+  });
+
+  it('waits for decoding before starting the reveal', async () => {
+    stubLoadState({ complete: false, naturalWidth: 0 });
+    const { container } = render(<Image src={REAL} alt="venue" />);
+    const image = container.querySelector('img')!;
+    let decoded!: () => void;
+    Object.defineProperty(image, 'decode', {
+      value: () =>
+        new Promise<void>((resolve) => {
+          decoded = resolve;
+        }),
+    });
+    fireEvent.load(image);
+    expect(image).not.toHaveClass('loaded');
+    await act(async () => {
+      decoded();
+    });
+    expect(image).toHaveClass('loaded');
   });
 
   it('retries an errored CF-wrapped source raw before conceding to the fallback', () => {

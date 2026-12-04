@@ -58,7 +58,7 @@ export function MarketplaceGallery({ listingId, images, title }: MarketplaceGall
   };
 
   return (
-    <div className="flex flex-col gap-4 overflow-hidden rounded-panel bg-card p-4">
+    <div className="image-reveal-group flex flex-col gap-4 overflow-hidden rounded-panel bg-card p-4">
       {current ? (
         <Image
           key={current.full}

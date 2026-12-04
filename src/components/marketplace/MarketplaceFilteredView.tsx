@@ -200,7 +200,7 @@ export function MarketplaceFilteredView({
               )}
             </p>
           )}
-          <StaggerGrid className={GRID_CLASSES}>
+          <StaggerGrid className={`image-reveal-group ${GRID_CLASSES}`} stagger={0}>
             {families.map(({ listing, count }, index) => (
               <div key={listing.id}>
                 <MarketplaceCard
