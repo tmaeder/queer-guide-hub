@@ -89,7 +89,7 @@ for migration_file in migration_files:
                 assert proof['value'] == s['description'] and proof['source_urls'] == s['sources']
                 assert proof['previous']['value'] == s['old_description']
                 assert proof['previous']['provenance']['source'] == 'prior-source'
-                if migration_file.name.endswith(('_destination_guide_introductions_batch3.sql', '_destination_guide_introductions_batch4.sql')):
+                if migration_file.name.endswith(('_destination_guide_introductions_batch3.sql', '_destination_guide_introductions_batch4.sql', '_destination_guide_introductions_batch5.sql')):
                     assert row['field_provenance']['editorial_hook']['previous'] == {
                         'value': s['old_hook'],
                         'provenance': {'value': s['old_hook'], 'source': 'prior-hook'}}
@@ -156,5 +156,53 @@ for migration_file in migration_files:
                     sql('begin;'+repair+'commit;')
                     assert venue_snapshot() == venue_after, 'Location replay changed rows'
                     print(repair_file.name + ': PASS: exact source-bound location, 14 exclusions, evidence, unrelated fields and replay')
+            if migration_file.name.endswith('_destination_guide_introductions_batch5.sql'):
+                quarantine_file = next((ROOT/'supabase/migrations').glob('*_destination_venue_identity_quarantine_batch5.sql'))
+                quarantine = quarantine_file.read_text()
+                subject = json.loads(quarantine.split('$identity$')[1])[0]
+                original = dict(subject['before'], id=subject['id'], slug=subject['slug'],
+                    updated_at=subject['old_updated_at'], marker='subject',
+                    category='restaurant', phone_e164='+17877225205',
+                    tomtom_data={'address': {'countryCode': 'ES', 'municipality': 'Malaga'},
+                        'position': {'lat': 36.72042, 'lon': -4.41807}})
+                exclusions = [dict(id='00000000-0000-0000-0000-000000000001'),
+                    dict(slug='namesake'), dict(description='Concurrent text'), dict(city_id=None),
+                    dict(website='https://example.org/'), dict(verified=True),
+                    dict(seo_indexable=False), dict(safety_gated=True),
+                    dict(duplicate_of_id='00000000-0000-0000-0000-000000000002'),
+                    dict(review_status='archived'), dict(updated_at='2026-12-04'),
+                    dict(queer_village_id=None), dict(country='ES'), dict(tomtom_id='different-capture')]
+                venue_rows = [original]
+                for i, change in enumerate(exclusions):
+                    row = copy.deepcopy(original); row.update(change); row['marker'] = f'control-{i}'
+                    venue_rows.append(row)
+                venue_columns = ('id uuid,slug text,name text,city text,city_id uuid,queer_village_id uuid,'
+                    'address text,postal_code text,latitude numeric,longitude numeric,website text,'
+                    'description text,description_i18n jsonb,enrichment_status jsonb,country text,country_id uuid,'
+                    'verified boolean,seo_indexable boolean,seo_deindex_reason text,needs_attention boolean,'
+                    'safety_gated boolean,duplicate_of_id uuid,review_status text,closed_at timestamptz,'
+                    'updated_at timestamptz,marker text,state text,timezone text,data_source text,'
+                    'tomtom_id text,organization_id uuid,category text,phone_e164 text,tomtom_data jsonb')
+                sql('create table public.venues ('+venue_columns+');')
+                sql('insert into public.venues select * from jsonb_to_recordset($rows$'+json.dumps(venue_rows)+'$rows$::jsonb) as v('+venue_columns+');')
+                venue_snapshot = lambda: json.loads(sql('select jsonb_agg(to_jsonb(v) order by marker) from public.venues v'))
+                venue_before = venue_snapshot()
+                sql('begin;'+quarantine+'commit;')
+                venue_after = venue_snapshot()
+                assert controls(venue_before) == controls(venue_after), 'Identity quarantine changed protected rows'
+                fixed = next(r for r in venue_after if r['marker'] == 'subject')
+                baseline = next(r for r in venue_before if r['marker'] == 'subject')
+                assert fixed['seo_indexable'] is False and fixed['seo_deindex_reason'] == 'identity_conflict'
+                assert fixed['needs_attention'] is True and fixed['queer_village_id'] is None
+                proof = fixed['enrichment_status']['editorial_identity_quarantine']
+                assert proof['previous'] == subject['before'] and proof['status'] == 'needs_review'
+                assert proof['provider_capture'] == {'tomtom_id': original['tomtom_id'],
+                    'country': 'ES', 'municipality': 'Malaga', 'position': original['tomtom_data']['position']}
+                changed = {'seo_indexable','seo_deindex_reason','needs_attention','queer_village_id','enrichment_status','updated_at'}
+                for key in baseline.keys()-changed:
+                    assert fixed[key] == baseline[key], 'Identity quarantine rewrote evidence: '+key
+                sql('begin;'+quarantine+'commit;')
+                assert venue_snapshot() == venue_after, 'Identity quarantine replay changed rows'
+                print(quarantine_file.name + ': PASS: exact identity quarantine, 14 exclusions, original facts and captures preserved, replay')
         finally:
             subprocess.run(control+['-m', 'fast', '-w', 'stop'], check=True, stdout=subprocess.DEVNULL)
