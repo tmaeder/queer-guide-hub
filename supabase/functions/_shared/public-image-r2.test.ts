@@ -11,10 +11,10 @@ Deno.test('legacy account erasure deletes R2 bytes and purges the delivery alias
   keys.forEach((key, i) => Deno.env.set(key, [origin, 'fixture-secret', 'fixture-token', 'fixture-zone'][i]))
   const savedFetch = globalThis.fetch
   const calls: { url: string; init?: RequestInit }[] = []
-  let rejectPrefix = false
+  let rejectHost = false
   globalThis.fetch = ((input, init) => {
     calls.push({ url: String(input), init })
-    if (rejectPrefix && String(init?.body).includes('"prefixes"')) return Promise.resolve(new Response(JSON.stringify({ success: false }), { status: 500 }))
+    if (rejectHost && String(init?.body).includes('"hosts"')) return Promise.resolve(new Response(JSON.stringify({ success: false }), { status: 500 }))
     return Promise.resolve(new Response(JSON.stringify({ success: true }), { status: 200 }))
   }) as typeof fetch
   try {
@@ -33,7 +33,7 @@ Deno.test('legacy account erasure deletes R2 bytes and purges the delivery alias
     }
     assertEquals(files.includes(alias.replace('img.queer.guide', 'img-origin.queer.guide')), true)
     assertEquals(files.includes(`https://img.queer.guide/remote/${key}`), true)
-    assertEquals(JSON.parse(String(calls[2].init?.body)).prefixes, [alias.replace('https://', ''), alias.replace('https://img.queer.guide', 'img-origin.queer.guide'), 'img.queer.guide/cdn-cgi/image/'])
+    assertEquals(JSON.parse(String(calls[2].init?.body)).hosts, ['img.queer.guide', 'img-origin.queer.guide'])
     assertEquals(calls.some(call => new URL(call.url).origin === origin), false)
     for (const invalid of [
       r2RemoteUrl('https://foreign.supabase.co/storage/v1/object/public/avatars/photo.webp')!,
@@ -42,7 +42,7 @@ Deno.test('legacy account erasure deletes R2 bytes and purges the delivery alias
       'https://foreign.example/remote/' + key,
     ]) await assertRejects(() => deleteR2Image(invalid))
     assertEquals(calls.length, 3, 'Rejected sources must not delete or purge anything')
-    rejectPrefix = true
+    rejectHost = true
     await assertRejects(() => deleteR2Image(alias), Error, 'legacy cache purge failed')
   } finally {
     globalThis.fetch = savedFetch
