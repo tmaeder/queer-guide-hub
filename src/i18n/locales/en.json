@@ -169,6 +169,10 @@
       "safety": {
         "label": "Safety & support",
         "description": "Consent, boundaries, violence prevention, digital safety and finding support."
+      },
+      "places": {
+        "label": "Places",
+        "description": "Countries, cities and queer villages, organized by location."
       }
     },
     "topics": {
@@ -202,6 +206,42 @@
       "support": "Support organizations",
       "sti": "STI guide",
       "consent": "Consent diagram"
+    },
+    "places": {
+      "search": "Search countries, cities and villages",
+      "scope": "Places recorded in Queer Guide. Villages include queer neighborhoods and districts.",
+      "directory": "Geographic directory",
+      "unassignedCountry": "Country not recorded",
+      "unassignedCity": "City not recorded",
+      "browseCountry": "Browse cities and villages",
+      "showMore": "Show more cities",
+      "error": "Places could not be loaded.",
+      "empty": "No places match your search.",
+      "countryCount": "Countries: {{count}}",
+      "cityCount": "Cities: {{count}}",
+      "villageCount": "Villages: {{count}}",
+      "world": "World",
+      "countryGuide": "Country guide",
+      "queerVillages": "Queer villages",
+      "allVillages": "View all villages",
+      "showFewer": "Show fewer",
+      "citiesAZ": "Cities, A–Z",
+      "noCities": "No cities recorded for this country yet.",
+      "countryIndex": "Country index",
+      "filterCountries": "Filter countries",
+      "chooseCountry": "Choose a country",
+      "continentFilter": "Filter by continent",
+      "breadcrumb": "Place hierarchy",
+      "resultsFor": "Results for “{{query}}”",
+      "continents": {
+        "AF": "Africa",
+        "AN": "Antarctica",
+        "AS": "Asia",
+        "EU": "Europe",
+        "NA": "North America",
+        "OC": "Oceania",
+        "SA": "South America"
+      }
     }
   },
   "breadcrumb": {
@@ -2841,7 +2881,8 @@
         "history": "History",
         "days": "Awareness days",
         "rights": "Rights & society",
-        "safety": "Safety & support"
+        "safety": "Safety & support",
+        "places": "Places"
       }
     },
     "intents": {

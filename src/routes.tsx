@@ -57,6 +57,7 @@ const RightsMethodology = lazyRetry(() => import('./pages/rights/RightsMethodolo
 const TransRights = lazyRetry(() => import('./pages/rights/TransRights'));
 const Styleguide = lazyRetry(() => import('./pages/Styleguide'));
 const TagsIndex = lazyRetry(() => import('./pages/TagsIndex'));
+const KnowledgePlaces = lazyRetry(() => import('./pages/KnowledgePlaces'));
 const KnowledgeIndex = lazyRetry(() => import('./pages/KnowledgeIndex'));
 const KnowledgeSection = lazyRetry(() => import('./pages/KnowledgeSection'));
 const TagDetail = lazyRetry(() => import('./pages/TagDetail'));
@@ -921,6 +922,7 @@ export const AppRoutes = () => {
           <Route path="quests" element={<LocalizedRedirect to="/guides?format=quest" />} />
           <Route path="quests/:slug" element={<SlugAliasRedirect toBase="guides" />} />
           <Route path="tags" element={<KnowledgeIndex />} />
+          <Route path="knowledge/places" element={<KnowledgePlaces />} />
           <Route path="knowledge/identity" element={<KnowledgeSection section="identity" />} />
           <Route
             path="knowledge/culture-community"
