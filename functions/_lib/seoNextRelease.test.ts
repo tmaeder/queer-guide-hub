@@ -19,6 +19,98 @@ afterEach(() => {
 });
 
 describe('next SEO discovery release', () => {
+  it('city guides expose published district paths, stable venue/event links and source credits', async () => {
+    fetchRows.mockImplementation(async (_env, table, select, filter) => {
+      if (table === 'cities')
+        return select === 'id'
+          ? []
+          : [
+              {
+                id: 'city-id',
+                name: 'Berlin',
+                slug: 'berlin',
+                country_id: 'country-id',
+                description: 'Specific neighborhood introduction.',
+                editorial_hook:
+                  'Explore Berlin through its queer neighborhoods, with published venues, local context and upcoming events.',
+                description_i18n: { de: 'Ein deutscher Stadtführer.' },
+                description_sources: [
+                  'https://www.visitberlin.de/en/guide',
+                  'javascript:alert(1)',
+                  'https://',
+                ],
+              },
+            ];
+      if (table === 'countries') return [{ name: 'Germany', slug: 'germany' }];
+      const gated =
+        filter.includes('seo_indexable=eq.true') && filter.includes('duplicate_of_id=is.null');
+      if (table === 'queer_villages')
+        return gated && filter.includes('shell_status=not.in.(ghost,merged)')
+          ? [{ name: 'District <one>', slug: 'district-one' }]
+          : [{ name: 'Unpublished district', slug: 'unpublished' }];
+      if (table === 'venues')
+        return gated &&
+          filter.includes('safety_gated=eq.false') &&
+          filter.includes('review_status=neq.archived') &&
+          filter.includes('closed_at=is.null')
+          ? [{ name: 'Published venue', slug: 'published-venue' }]
+          : [{ name: 'Private venue', slug: 'private-venue' }];
+      if (table === 'events')
+        return gated && filter.includes('status=neq.cancelled')
+          ? [{ title: 'Current event', slug: 'current-event' }]
+          : [{ title: 'Cancelled event', slug: 'cancelled-event' }];
+      return [];
+    });
+    const result = await resolveDetailRoute(env, '/city/berlin');
+    expect(result?.body).toContain('href="/villages/district-one"');
+    expect(result?.body).toContain('District &lt;one&gt;');
+    expect(result?.body).toContain('href="/venues/published-venue"');
+    expect(result?.body).toContain('href="/events/current-event"');
+    expect(result?.body).toContain('href="/country/germany"');
+    expect(result?.body).toContain('href="/cities"');
+    expect(result?.body).toContain('https://www.visitberlin.de/en/guide');
+    expect(result?.body).not.toMatch(/unpublished|private-venue|cancelled-event|javascript:/);
+    expect(result?.meta.description).toContain('Explore Berlin');
+    const translated = await resolveDetailRoute(env, '/city/berlin', 'de');
+    expect(translated?.meta.description).toBe('Ein deutscher Stadtführer.');
+    expect(fetchRows.mock.calls.find((c) => c[1] === 'venues')?.[3]).toContain(',slug.asc');
+    expect(fetchRows.mock.calls.find((c) => c[1] === 'events')?.[3]).toContain(',slug.asc');
+  });
+
+  it('district pages link only their published venues and canonical parent city', async () => {
+    fetchRows.mockImplementation(async (_env, table, _select, filter) =>
+      table === 'queer_villages'
+        ? [
+            {
+              id: 'district-id',
+              name: 'District',
+              slug: 'district',
+              seo_indexable: true,
+              cities: {
+                name: 'Berlin',
+                slug: 'berlin',
+                seo_indexable: true,
+                duplicate_of_id: null,
+                shell_status: 'real',
+              },
+            },
+          ]
+        : filter.includes('queer_village_id=eq.district-id') &&
+            filter.includes('seo_indexable=eq.true') &&
+            filter.includes('safety_gated=eq.false') &&
+            filter.includes('duplicate_of_id=is.null') &&
+            filter.includes('review_status=neq.archived') &&
+            filter.includes('closed_at=is.null')
+          ? [{ name: 'Venue', slug: 'venue' }]
+          : [{ name: 'Wrong district', slug: 'wrong-district' }],
+    );
+    const result = await resolveDetailRoute(env, '/villages/district');
+    expect(result?.body).toContain('href="/venues/venue"');
+    expect(result?.body).toContain('href="/city/berlin"');
+    expect(result?.body).not.toContain('wrong-district');
+    expect(fetchRows.mock.calls.find((c) => c[1] === 'venues')?.[4]).toBe(24);
+  });
+
   it.each([null, 'https://example.org/episode.mp3'])(
     'keeps podcast identity when audio is %s',
     async (audioUrl) => {

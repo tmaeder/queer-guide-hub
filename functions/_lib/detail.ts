@@ -1510,7 +1510,7 @@ async function cityDetail(
     'cities',
     'slug',
     slug,
-    'id,name,slug,description,description_i18n,image_url,curated_image_url,image_flagged,latitude,longitude,country_id,is_capital,is_major_city,population,lgbt_friendly_rating,shell_status,seo_indexable,updated_at,region_name,region_code',
+    'id,name,slug,description,description_i18n,editorial_hook,description_sources:field_provenance->description->source_urls,image_url,curated_image_url,image_flagged,latitude,longitude,country_id,is_capital,is_major_city,population,lgbt_friendly_rating,shell_status,seo_indexable,updated_at,region_name,region_code',
   );
   if (!cityRow) return null;
 
@@ -1565,7 +1565,7 @@ async function cityDetail(
   // page still renders with whatever we have.
   // News mirrors what CityDetail shows humans (useNewsArticles: city_ids AND
   // country_ids overlap, newest 5), so the bot links are a subset of the page.
-  const [venues, events, news] = await Promise.all([
+  const [venues, events, news, districts, countries] = await Promise.all([
     cityId
       ? fetchRows(
           env,
@@ -1573,8 +1573,8 @@ async function cityDetail(
           'name,slug,address,category,venue_subtype,foursquare_rating',
           // Safety layer — never list high-risk-country venues in the
           // prerendered city page (service-role fetch bypasses RLS).
-          `city_id=eq.${cityId}&safety_gated=eq.false&order=foursquare_rating.desc.nullslast`,
-          10,
+          `city_id=eq.${cityId}&slug=not.is.null&seo_indexable=eq.true&safety_gated=eq.false&duplicate_of_id=is.null&review_status=neq.archived&closed_at=is.null&order=foursquare_rating.desc.nullslast,slug.asc`,
+          24,
         ).catch(() => [])
       : Promise.resolve([]),
     cityId
@@ -1582,7 +1582,7 @@ async function cityDetail(
           env,
           'events',
           'title,slug,start_date',
-          `city_id=eq.${cityId}&safety_gated=eq.false&start_date=gte.${new Date().toISOString().slice(0, 10)}&order=start_date.asc`,
+          `city_id=eq.${cityId}&slug=not.is.null&seo_indexable=eq.true&safety_gated=eq.false&duplicate_of_id=is.null&status=neq.cancelled&start_date=gte.${new Date().toISOString().slice(0, 10)}&order=start_date.asc,slug.asc`,
           10,
         ).catch(() => [])
       : Promise.resolve([]),
@@ -1608,12 +1608,34 @@ async function cityDetail(
           5,
         ).catch(() => [])
       : Promise.resolve([]),
+    cityId
+      ? fetchRows(
+          env,
+          'queer_villages',
+          'name,slug',
+          `city_id=eq.${cityId}&slug=not.is.null&seo_indexable=eq.true&duplicate_of_id=is.null&shell_status=not.in.(ghost,merged)`,
+          12,
+          'name.asc,slug.asc',
+        ).catch(() => [])
+      : Promise.resolve([]),
+    countryId
+      ? fetchRows(
+          env,
+          'countries',
+          'name,slug',
+          `id=eq.${countryId}&slug=not.is.null&seo_indexable=eq.true&duplicate_of_id=is.null&shell_status=not.in.(ghost,merged)`,
+          1,
+        ).catch(() => [])
+      : Promise.resolve([]),
   ]);
 
+  const editorialSummary = stringField(cityRow, 'editorial_hook');
   const meta: RouteMeta = {
     title: truncate(`LGBTQ+ guide to ${label}${TITLE_SUFFIX}`, MAX_TITLE),
     description: truncate(
-      description ||
+      (!cityTranslation.text && editorialSummary && editorialSummary.length >= 80
+        ? editorialSummary
+        : description) ||
         `Queer venues, events, hotels and travel tips for ${label}. ${venues.length} venues, ${events.length} upcoming events on Queer Guide.`,
       MAX_DESC,
     ),
@@ -1651,10 +1673,31 @@ async function cityDetail(
     .join('\n        ');
 
   const glossary = await getGlossaryVocabulary(env);
+  const districtsList = districts
+    .filter((d) => stringField(d, 'slug'))
+    .map(
+      (d) =>
+        `<li><a href="/villages/${encodeURIComponent(String(d.slug))}">${escape(String(d.name ?? d.slug))}</a></li>`,
+    )
+    .join('\n');
+  const country = countries[0];
+  const sourceLinks = (arrayField(cityRow, 'description_sources') ?? [])
+    .filter(
+      (url): url is string =>
+        typeof url === 'string' && url.startsWith('https://') && URL.canParse(url),
+    )
+    .slice(0, 4)
+    .map(
+      (url) =>
+        `<a href="${escape(url)}" rel="noopener noreferrer">${escape(new URL(url).hostname)}</a>`,
+    )
+    .join(' · ');
   const body = `<main data-prerendered="bot-ua">
     <article>
       <h1>LGBTQ+ guide to ${escape(label)}</h1>
       ${description ? paragraphsHtmlLinked(description, glossary) : `<p>${escape(name)} is part of the global queer life Queer Guide tracks. Below are the venues, events and travel tips we have on file for ${escape(name)}.</p>`}
+      ${!cityTranslation.text && sourceLinks ? `<p>Introduction sources: ${sourceLinks}</p>` : ''}
+      ${districtsList ? `<section><h2>Queer districts in ${escape(label)}</h2><ul>${districtsList}</ul></section>` : ''}
       ${venues.length ? `<section><h2>Top LGBTQ+ venues in ${escape(label)}</h2><ul>\n        ${venuesList}\n      </ul></section>` : ''}
       ${events.length ? `<section><h2>Upcoming LGBTQ+ events in ${escape(label)}</h2><ul>\n        ${eventsList}\n      </ul></section>` : ''}
       ${newsList ? `<section><h2>LGBTQ+ news from ${escape(label)}</h2><ul>\n        ${newsList}\n      </ul></section>` : ''}
@@ -1662,7 +1705,8 @@ async function cityDetail(
     </article>
     <nav aria-label="Site sections">
       <ul>
-        <li><a href="/places">All places</a></li>
+        ${country ? `<li><a href="/country/${encodeURIComponent(String(country.slug))}">${escape(String(country.name))}: country guide</a></li>` : ''}
+        <li><a href="/cities">All cities</a></li>
         <li><a href="/venues">All venues</a></li>
         <li><a href="/events">All events</a></li>
         <li><a href="/travel">Travel</a></li>
@@ -1902,7 +1946,7 @@ async function villageDetail(
   const rows = await fetchRows(
     env,
     'queer_villages',
-    'name,slug,description,history,latitude,longitude,images,image_url,notable_landmarks,website,updated_at,seo_indexable',
+    'id,name,slug,description,history,latitude,longitude,images,image_url,notable_landmarks,website,updated_at,seo_indexable,cities(name,slug,seo_indexable,duplicate_of_id,shell_status)',
     `slug=eq.${encodeURIComponent(slug)}&duplicate_of_id=is.null`,
     1,
   );
@@ -1930,6 +1974,25 @@ async function villageDetail(
     .map((l) => `<li>${escape(l)}</li>`)
     .join('\n        ');
 
+  const villageId = stringField(row, 'id');
+  const venues = villageId
+    ? await fetchRows(
+        env,
+        'venues',
+        'name,slug',
+        `queer_village_id=eq.${villageId}&slug=not.is.null&seo_indexable=eq.true&safety_gated=eq.false&duplicate_of_id=is.null&review_status=neq.archived&closed_at=is.null`,
+        24,
+        'quality_score.desc.nullslast,slug.asc',
+      ).catch(() => [])
+    : [];
+  const venuesList = venues
+    .filter((v) => stringField(v, 'slug'))
+    .map(
+      (v) =>
+        `<li><a href="/venues/${encodeURIComponent(String(v.slug))}">${escape(String(v.name ?? v.slug))}</a></li>`,
+    )
+    .join('\n');
+  const cityName = stringField((row.cities ?? {}) as Record<string, unknown>, 'name');
   const glossary = await getGlossaryVocabulary(env);
   const body = `<main data-prerendered="bot-ua">
     <article>
@@ -1937,10 +2000,12 @@ async function villageDetail(
       ${description ? paragraphsHtmlLinked(description, glossary) : ''}
       ${history ? `<section><h2>History</h2>${paragraphsHtmlLinked(history, glossary)}</section>` : ''}
       ${landmarksList ? `<section><h2>Notable landmarks</h2><ul>\n        ${landmarksList}\n      </ul></section>` : ''}
+      ${venuesList ? `<section><h2>Places in ${escape(name)}</h2><ul>${venuesList}</ul></section>` : ''}
     </article>
     <nav aria-label="Site sections">
       <ul>
-        <li><a href="/places">All places</a></li>
+        ${cityLinkItem(row, cityName)}
+        <li><a href="/cities">All cities</a></li>
         <li><a href="/travel">Travel</a></li>
       </ul>
     </nav>

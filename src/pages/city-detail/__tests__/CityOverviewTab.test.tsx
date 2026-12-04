@@ -25,6 +25,35 @@ const base = {
 const city = base as never;
 
 describe('CityOverviewTab', () => {
+  it('credits introduction sources while excluding malformed or executable URLs', () => {
+    render(
+      <MemoryRouter>
+        <CityOverviewTab
+          city={{
+            ...base,
+            field_provenance: {
+              description: {
+                value: base.description,
+                source_urls: [
+                  'https://www.visitberlin.de/en/guide',
+                  'javascript:alert(1)',
+                  'https://',
+                  null,
+                ],
+              },
+            },
+          }}
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('heading', { name: 'Introduction sources' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'www.visitberlin.de' })).toHaveAttribute(
+      'href',
+      'https://www.visitberlin.de/en/guide',
+    );
+    expect(screen.getAllByRole('link')).toHaveLength(1);
+  });
+
   it('renders the description and city facts', () => {
     render(
       <MemoryRouter>
