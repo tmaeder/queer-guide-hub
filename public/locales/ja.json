@@ -247,7 +247,9 @@
       "featuredCities": "注目の都市",
       "citiesCommunities": "都市、コミュニティ、クィア地区",
       "browseAll": "すべての場所を見る",
-      "browseContinent": "大陸別に探す"
+      "browseContinent": "大陸別に探す",
+      "otherPlaces": "その他の場所",
+      "showAllCountries": "{{count}}か国をすべて表示"
     }
   },
   "eventTypes": {

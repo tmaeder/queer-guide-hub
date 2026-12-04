@@ -247,7 +247,9 @@
       "featuredCities": "Villes à découvrir",
       "citiesCommunities": "Villes, communautés, quartiers queer",
       "browseAll": "Voir tous les lieux",
-      "browseContinent": "Parcourir par continent"
+      "browseContinent": "Parcourir par continent",
+      "otherPlaces": "Autres lieux",
+      "showAllCountries": "Voir les {{count}} pays"
     }
   },
   "eventTypes": {
