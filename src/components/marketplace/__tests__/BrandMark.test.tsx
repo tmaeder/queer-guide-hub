@@ -60,6 +60,8 @@ describe('BrandMark', () => {
       <BrandMark name="cherrykitten" logoUrl="https://x/dead.png" />,
     );
     fireEvent.error(container.querySelector('img')!);
+    expect(container.querySelector('img')).not.toHaveAttribute('srcset');
+    fireEvent.error(container.querySelector('img')!);
     expect(container.querySelector('img')).toBeNull();
     expect(getByText('C').className).not.toContain('invisible');
   });

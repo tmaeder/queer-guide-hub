@@ -85,7 +85,7 @@ export function MarketplaceRailShell({
         // soft shadows (16px down + 40px blur), which overflow-x would otherwise
         // clip flat; the global rail edge fade (index.css) softens whichever
         // edge has more cards instead of cutting a card in half.
-        className="-mx-4 -mt-8 -mb-16 flex gap-4 overflow-x-auto px-4 pt-8 pb-16 no-scrollbar snap-x snap-mandatory"
+        className="image-reveal-group -mx-4 -mt-8 -mb-16 flex gap-4 overflow-x-auto px-4 pt-8 pb-16 no-scrollbar snap-x snap-mandatory"
         style={{ scrollPaddingLeft: '1rem' }}
       >
         {loading

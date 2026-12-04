@@ -6,6 +6,7 @@ import { ADULT_DEPARTMENTS, DEPARTMENT_ORDER, departmentLabel } from '@/lib/mark
 import { horizontalLine } from '@/components/transit/lineGeometry';
 import { DepartmentArt } from '@/components/marketplace/DepartmentArt';
 import { cn } from '@/lib/utils';
+import { Image } from '@/components/ui/Image';
 
 /**
  * The line running above the stop list.
@@ -140,17 +141,20 @@ export function MarketplaceLineIndex({ activeDepartment }: { activeDepartment?: 
                     // Three products, not one: a mosaic stands for a department.
                     <div
                       aria-hidden="true"
-                      className="grid aspect-[16/10] grid-cols-3 gap-0.5 overflow-hidden bg-muted"
+                      className="image-reveal-group grid aspect-[16/10] grid-cols-3 gap-0.5 overflow-hidden bg-muted"
                     >
                       {photos[tile.slug].map((src) => (
-                        <img
+                        <Image
                           key={src}
                           src={src}
                           alt=""
-                          loading="lazy"
-                          decoding="async"
+                          aspect="auto"
+                          imageRole="thumb"
+                          widths={[80, 160, 320]}
+                          sizes="(min-width: 1024px) 10vw, 20vw"
+                          rounded="none"
+                          frameClassName="h-full w-full"
                           referrerPolicy="no-referrer"
-                          className="h-full w-full object-cover transition-transform duration-slow group-hover:scale-[1.04] motion-reduce:transform-none"
                         />
                       ))}
                     </div>

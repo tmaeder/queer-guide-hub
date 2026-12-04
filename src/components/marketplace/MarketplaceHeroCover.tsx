@@ -104,7 +104,7 @@ export function MarketplaceHeroCover() {
         </div>
       </div>
 
-      <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-3 lg:gap-8">
+      <div className="image-reveal-group mt-8 grid grid-cols-1 gap-6 sm:grid-cols-3 lg:gap-8">
         {listings.map((l, i) => (
           <MarketplaceCard
             key={l.id}

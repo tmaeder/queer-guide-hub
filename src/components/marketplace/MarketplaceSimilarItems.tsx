@@ -28,7 +28,7 @@ export function MarketplaceSimilarItems({ listing, limit = 4, title = 'Similar i
       <h2 id="similar-items" className="font-display text-headline tracking-tight mb-4">
         {title}
       </h2>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="image-reveal-group grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {loading
           ? Array.from({ length: limit }).map((_, i) => <MarketplaceCard key={i} loading />)
           : items.map((it) => (

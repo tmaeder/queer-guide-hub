@@ -135,7 +135,7 @@ export function BrandSpotlight() {
             <ArrowRight size={18} aria-hidden className="rtl:rotate-180" />
           </LocalizedLink>
         </div>
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-3 lg:col-span-8">
+        <div className="image-reveal-group grid grid-cols-1 gap-6 sm:grid-cols-3 lg:col-span-8">
           {listings.map((l) => (
             <MarketplaceCard
               key={l.id}
