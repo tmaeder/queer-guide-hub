@@ -1,0 +1,150 @@
+{
+  "actor": "user-requested:review-queue-2026-12-04",
+  "scope": "AI-assisted source passage checks; not human or specialist attestation.",
+  "sources": [
+    {
+      "name": "Legislation",
+      "url": "https://www.parliament.uk/about/how/laws/acts/",
+      "type": "editorial:knowledge-rights-participation8-20261203",
+      "claim": "English guide paragraph reference. Paragraph 1: Legislation includes written laws such as acts and rules made under powers granted by acts. UK Parliament’s explanation distinguishes primary legislation, which establishes a law’s framework, from secondary legislation that can supply further detail. The institutions and procedures differ between legal systems, so the source and jurisdiction of a measure matter.; Paragraph 2: For example, UK Parliament guidance checked on 3 December 2026 explains that a bill becomes an act after the required parliamentary approval and Royal Assent. An act can begin operating immediately, on a later date or in stages. Its commencement provisions explain when particular parts come into force; approval alone does not answer every timing question. Evidence scope: Full official explanation; primary/secondary legislation; UK enactment, Royal Assent and immediate/later/staged commencement, checked 3 December 2026. UK example only, not universal legislative procedure. No whole-entry clinical or legal clearance.",
+      "verified": null,
+      "verification_method": "Web original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "name": "Disability",
+      "url": "https://www.scope.org.uk/social-model-of-disability",
+      "type": "editorial:article-stage",
+      "claim": "Paragraph 2: The social model, developed by disabled people, focuses on barriers in surroundings and attitudes. Scope gives examples such as inaccessible toilets and assumptions about what disabled people can do. It is one way of understanding disability; Scope also recognises that people choose different ways to describe their experience. Evidence scope: Actual original successful page body86–102: social model developed by disabled people, environmental/attitudinal barriers, toilets/stereotypes and different personal preferences for models/language. Not a claim about Scope organisational leadership.",
+      "verified": null,
+      "verification_method": "Web original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "name": "Mental Health Assessment",
+      "url": "https://www.nhs.uk/mental-health/social-care-and-your-rights/mental-health-assessments/",
+      "type": "editorial:knowledge-health-practical-concepts6-2026-12-03",
+      "claim": "Paragraph 1: A mental health assessment is a conversation with mental health professionals to understand what support you need. It can cover symptoms, physical health, relationships, housing, alcohol or drug use, safety and the things that help you cope. It is not a test you pass or fail.; Paragraph 2: You can make notes about what you want to discuss and ask whether someone can accompany you. Tell the professional what matters to you, including concerns about gender or sexuality if relevant. Ask for unfamiliar language to be explained and for time to consider the information.; description: A conversation with mental health professionals to understand symptoms, circumstances and support needs, rather than a test to pass or fail.; short_description: What to discuss and ask during an assessment Evidence scope: Assessment purpose, possible discussion domains, note-taking/support and asking questions; no universal access, detention, confidentiality or diagnosis guarantee.",
+      "verified": null,
+      "verification_method": "Web original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "name": "Hate Group",
+      "url": "https://www.fbi.gov/investigate/civil-rights/hate-crimes",
+      "type": "editorial:knowledge-rights-police-hategroup2-20261203",
+      "claim": "English guide paragraph reference. Paragraph 3: In the United States, the FBI explains that hate itself is not a crime. Its hate-crime framework concerns a criminal offence with an element of bias. That distinction does not establish the law elsewhere or decide an individual case; criminal responsibility requires assessment under the applicable law, rather than reliance on a group label alone. Evidence scope: ActualfullindexedprimarypageincludingDefiningahatecrimeparagraphread. UScontextcrime+bias/hateitselfnotcrime/freespeechdistinctiononly; no hotline/individualservicepromise/currentgroundsenumeration/statistics. Direct403andfirstopenonlyheadernotcountedasfullread; indexedfullsuccessseparatelysaved. No worldwidelegaltest. No whole-entry clinical or legal clearance.",
+      "verified": null,
+      "verification_method": "Web original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "name": "Reparations",
+      "url": "https://www.ictj.org/reparations",
+      "type": "editorial:knowledge-rights-reader-gaps8-20261203",
+      "claim": "English guide paragraph reference. Paragraph 1: Reparations acknowledge and seek to repair harms caused by human rights violations. The International Center for Transitional Justice describes their use after dictatorship, conflict and political violence, and in addressing racial injustice and colonial legacies. A payment is one possible measure, rather than the whole meaning of reparation.; Paragraph 3: ICTJ emphasizes victims’ participation in designing and implementing programmes. Needs can differ with the violation, social circumstances and time, and measures may address individuals or communities. Reparations may be provided through administrative programmes or litigation; those routes have different requirements. Recognizing a harm does not by itself establish eligibility for a particular payment or guarantee that redress will be delivered. Evidence scope: Full original rendered page read: meaning/materialandnonmaterialredress,differingneeds,participation,administrative/litigationroutes,individual/collectiveprogrammes. No claim allrequestsqualify or specificcountrycurrententitlements. No whole-entry clinical or legal clearance.",
+      "verified": null,
+      "verification_method": "Web original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "name": "Oppression",
+      "url": "https://routledgetextbooks.com/textbooks/9780367431204/chapter_4.php",
+      "type": "editorial:knowledge-rights-reader-gaps8-20261203",
+      "claim": "English guide paragraph reference. Paragraph 2: A framework in Teaching for Diversity and Social Justice distinguishes individual, institutional and cultural levels. Personal attitudes and behaviour operate alongside rules in workplaces, schools and other institutions, while social norms shape what is treated as normal or valuable. These levels can reinforce one another and can involve intentional or unintentional actions.; Paragraph 3: To examine an oppression concern, identify the people affected, the policy, practice or norm involved, and the opportunities it limits. The framework includes systems associated with gender, sexual orientation, race, disability and other social identities. Its categories help organize an analysis; a label alone does not explain the evidence or establish a particular legal claim. Evidence scope: Rendered originalpublisher companion and full indexed relevantframework/worksheet/glossary read: individual/institutional/culturallevels,simultaneousreinforcing,intentional/unintentional,identityaxes,identifymechanisms. Creditedadaptations/thirdpartyoriginals not publicdomain. Nojudicialcaseinterpretation. No whole-entry clinical or legal clearance.",
+      "verified": null,
+      "verification_method": "Web original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "name": "Transformative Justice",
+      "url": "https://leavingevidence.wordpress.com/2019/01/09/transformative-justice-a-brief-description/",
+      "type": "editorial:knowledge-rights-whitesupremacy-transformative2-20261203",
+      "claim": "English guide paragraph reference. Paragraph 1: Transformative justice is a framework for addressing violence and harm while changing the conditions that make them possible. Organiser Mia Mingus describes an approach that seeks to respond without reproducing violence, with attention to healing, safety and accountability. Her account connects immediate responses with longer-term changes in relationships and communities.; Paragraph 2: Mingus’s account builds community responses rather than relying on police or prisons. It involves more than declining state intervention: she warns that communities can also repeat harm through their responses. The framework asks what resources, relationships and skills are needed to support people affected and challenge harmful behaviour. Evidence scope: Actualoriginalauthorpostrendered12–48read,particularly14–15/19–23/25–30/41–48. Attributedpolitical/communityframework;immediateandstructuralresponses;notrelyingonpolice/prisons;communityresponsescanalsoreproduceharm. No universalguarantee/calltoforgoemergencyorclinicalcare/currentprevalenceorallframeworkhistoryclaim. Homepagecopyanddatedpost sameworkpooled. No whole-entry clinical or legal clearance.",
+      "verified": null,
+      "verification_method": "Web original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "name": "G-Spot",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8498956/",
+      "type": "editorial:knowledge-health-reader-gaps8-2026-12-03",
+      "claim": "Paragraph 1: The G-spot is a name used for a proposed sensitive region of the front wall of the vagina. Reports of pleasure in that region do not establish that everyone has a separate anatomical spot. A systematic review published in 2021 found conflicting evidence and no agreement about its location, size or nature.; Paragraph 3: Someone’s pleasurable experience can be real without proving a unique anatomical structure. Conversely, not recognising a special spot does not establish a sexual problem. The 2021 review also found insufficient evidence for procedures marketed to enlarge or enhance a G-spot. A commercial promise is not evidence of an established benefit.; description: A proposed sensitive region of the front vaginal wall; a 2021 systematic review found conflicting anatomical evidence.; short_description: Understanding the evidence behind the G-spot Evidence scope: 2021 systematic review main findings/discussion: no agreed distinct structure/location/nature; pleasurable reports do not prove structure; insufficient efficacy evidence for enlargement procedures. No copied research table, stimulation technique, prevalence estimate or future evidence claim.",
+      "verified": null,
+      "verification_method": "Web original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "name": "Abstinence",
+      "url": "https://www.aasect.org/asexual-rights",
+      "type": "editorial:knowledge-health-reader-gaps5-2026-12-03",
+      "claim": "Paragraph 2: Abstaining describes behaviour, while asexuality describes an orientation involving little or no sexual attraction. Neither label should be assigned from someone’s sexual history alone. AASECT recognises asexual and ace-spectrum identities as valid orientations, rather than disorders that need to be changed. Evidence scope: Asexuality is orientation involving little/no sexual attraction, not a disorder; behaviour alone does not determine orientation. No prevalence or diagnostic thresholds.",
+      "verified": null,
+      "verification_method": "Web original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "name": "Housing Equality",
+      "url": "https://www.amnesty.org/en/what-we-do/economic-social-and-cultural-rights/",
+      "type": "editorial:knowledge-rights-participation8-20261203",
+      "claim": "English guide paragraph reference. Paragraph 2: Amnesty International describes adequate housing as a safe, secure place with basic services such as water and sanitation, at an affordable cost and with protection against environmental hazards. Equality therefore involves the quality and security of housing as well as whether someone has a place to sleep. Evidence scope: Full original organization explainer rendered/read; housing paragraph only: safe secure affordable place, basic services and protection from hazards. Excludes other rights/statistics; no jurisdiction-specific tenancy eligibility. No whole-entry clinical or legal clearance.",
+      "verified": null,
+      "verification_method": "Web original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "name": "Rape Culture",
+      "url": "https://rapecrisis.org.uk/get-informed/about-sexual-violence/what-is-rape-culture/",
+      "type": "editorial:knowledge-rights-crimes-prevention4-20261203",
+      "claim": "English guide paragraph reference. Paragraph 1: Rape culture is a term used to examine social attitudes and practices that make sexual violence seem ordinary, excusable or less serious. Rape Crisis England & Wales describes it through patterns such as laughing off sexual violence, minimising harm and blaming people who have been assaulted. Evidence scope: Actual full rendered page read; definition, minimisation/laughing-off/victim-blaming examples only. Scope English/Welsh organisation explanation as attributed framework, no prevalence, causal guarantees, current criminal-law status or advocacy hyperbole. No whole-entry clinical or legal clearance.",
+      "verified": null,
+      "verification_method": "Web original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "name": "Sexual Arousal",
+      "url": "https://www.msdmanuals.com/home/women-s-health-issues/sexual-function-and-dysfunction-in-women/overview-of-sexual-function-and-dysfunction-in-women",
+      "type": "editorial:knowledge-health-body-awareness8-2026-12-03",
+      "claim": "Paragraph 1: Sexual arousal involves sexual excitement and physical responses, which do not always match each other. For example, increased genital blood flow, swelling or lubrication can occur without someone consciously feeling aroused. Desire concerns wanting sexual activity; bodily response alone does not establish that wish.; Paragraph 3: Arousal can be influenced by physical health, medicines, psychological factors and relationships. A difficulty is better discussed in terms of the actual experience and distress than judged against a rigid performance model. If a change is persistent or troubling, a qualified healthcare professional can assess possible contributors and appropriate support.; description: Sexual excitement can involve subjective feelings and bodily responses that do not always occur together or indicate consent.; short_description: Sexual excitement, bodily responses and consent Evidence scope: Subjective/physical arousal may diverge; mind/body/relationship/medicine contributors and appropriate assessment of distress. No generalised female prevalence, presumed consent or diagnosis from response.",
+      "verified": null,
+      "verification_method": "Web original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "name": "Reproduction",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/28-1-fertilization",
+      "type": "editorial:knowledge-health-cycle2-intro-guides2-2026-12-04",
+      "claim": "Paragraph 1: Reproduction is the biological process through which new organisms are produced. In human reproduction, fertilisation brings together an egg and a sperm to form a cell called a zygote. Genetic material from the two reproductive cells combines in this process.; description: The biological production of new organisms; in humans, fertilisation brings together an egg and sperm before early development.; short_description: Human reproduction and early development Evidence scope: Original30/51–52 only: egg+sperm combine geneticmaterial toformzygote. No universal ploidy, gametequantity, sex/gender reproductivecapacity, intercourse schedule, fertilisation probability, clinical regimen or geneticnormativity inference.",
+      "verified": null,
+      "verification_method": "Web original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "name": "White Supremacy",
+      "url": "https://www.unesco.org/en/legal-affairs/declaration-race-and-racial-prejudice",
+      "type": "editorial:knowledge-rights-whitesupremacy-transformative2-20261203",
+      "claim": "English guide paragraph reference. Paragraph 3: UNESCO’s 1978 Declaration on Race and Racial Prejudice rejects theories that racial or ethnic groups are inherently superior or inferior. It describes racism through ideologies and attitudes as well as discriminatory behaviour and institutional practices. This is an international declaration expressing principles of human equality; it does not itself decide a particular legal case. Evidence scope: Actualrenderedoriginalinstitutionaltextlines63–70/112–125read;Articles1–2 equalhumanityandrejectionracial/ethnicsuperioritytheories; racismalsoinstitutional/discriminatorypractices. Namedasdeclaration,notbindingtreatyorindividuallegalcaseadjudication. No currentnational-law/clinicalgeneticcausalityorcriminalfindingclaim. No whole-entry clinical or legal clearance.",
+      "verified": null,
+      "verification_method": "Web original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "name": "Lesbian Rights",
+      "url": "https://assembly.coe.int/nw/xml/XRef/Xref-XML2HTML-en.asp?fileid=33732&lang=en",
+      "type": "editorial:knowledge-rights-lesbian-visibility2-20261203",
+      "claim": "English guide paragraph reference. Paragraph 3: A 2024 Council of Europe parliamentary committee report calls for measures including protection from violence, equitable healthcare and recognition of second parents in same-sex couples. These are policy recommendations, not a description of identical laws everywhere. For a particular situation, check the relevant jurisdiction and procedure. Evidence scope: Official rendered original report13September2024 read lines12–82: summary and draft-resolution sections2,8.8,9,11.2. Draft committee recommendations explicitly attributed; not enacted identical domestic laws. Direct curl403 excluded; web retrieval successful relevant passages preserved. No whole-entry clinical or legal clearance.",
+      "verified": null,
+      "verification_method": "Web original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    },
+    {
+      "name": "Nipple Clamps",
+      "url": "https://calexotics.com/boundless-nipple-grips/",
+      "type": "editorial:knowledge-clamps-guide-utilities6-2026-12-03-queue-article",
+      "claim": "Scoped English article paragraph reference only. Paragraph 1: Nipple clamps are equipment designed to apply pressure to the nipples during adult kink. Designs vary, including tweezer-style clamps with a sliding ring and screw-adjusted designs. The equipment name describes an intended use; it does not establish what someone enjoys or agrees to experience. Evidence scope: Actual ownproduct adjustable-screw clamp mechanism feature only. Excludes powergrip/comfort/safety/intensity guarantees, dimensions, all pressure-setting or use instructions and reviews. No whole-entry clinical or legal clearance.",
+      "verified": null,
+      "verification_method": "Web original-source passage check",
+      "verified_scope": "Existing bounded citation claim checked; no independent human, clinical or legal approval; article visibility and source publication unchanged."
+    }
+  ]
+}
