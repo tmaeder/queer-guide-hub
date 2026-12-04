@@ -106,6 +106,12 @@ export default {
 
     // Try to serve from R2
     if (isThumb) {
+      if (key.startsWith('remote/')) {
+        const source = await env.IMAGES.head(key);
+        if (!source || source.customMetadata?.revoked === 'true') {
+          return new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
+        }
+      }
       if (req.method === 'HEAD') {
         const cached = await env.IMAGES.head(`${THUMB_PREFIX}${key}`);
         if (cached) return new Response(null, { headers: { ...imageHeaders(req, env, key, cached), 'X-Thumb': 'cached' } });
@@ -185,11 +191,16 @@ async function serveResized(req: Request, env: Env, path: string): Promise<Respo
 async function serveOriginal(req: Request, env: Env, key: string): Promise<Response> {
   if (req.method === 'HEAD') {
     const metadata = await env.IMAGES.head(key);
+    if (metadata?.customMetadata?.revoked === 'true') return new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
     return metadata ? new Response(null, { headers: imageHeaders(req, env, key, metadata) })
       : new Response(null, { status: 404 });
   }
   const obj = await env.IMAGES.get(key);
   if (!obj) return new Response('Not found', { status: 404 });
+  if (obj.customMetadata?.revoked === 'true') {
+    await obj.body.cancel();
+    return new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
+  }
 
   return new Response(obj.body, {
     headers: imageHeaders(req, env, key, obj),
@@ -213,6 +224,10 @@ async function serveThumb(req: Request, env: Env, ctx: ExecutionContext, key: st
   // Get original to generate thumbnail
   const original = await env.IMAGES.get(key);
   if (!original) return new Response('Not found', { status: 404 });
+  if (original.customMetadata?.revoked === 'true') {
+    await original.body.cancel();
+    return new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
+  }
 
   const ext = key.split('.').pop() || 'jpg';
   const ct = original.httpMetadata?.contentType || contentType(ext);
@@ -242,7 +257,14 @@ async function serveThumb(req: Request, env: Env, ctx: ExecutionContext, key: st
 
     if (resized.ok) {
       const body = await resized.arrayBuffer();
-      ctx.waitUntil(
+      if (key.startsWith('remote/')) {
+        await env.IMAGES.put(thumbKey, body, { httpMetadata: { contentType: 'image/webp' } });
+        const current = await env.IMAGES.head(key);
+        if (!current || current.customMetadata?.revoked === 'true') {
+          await env.IMAGES.delete(thumbKey);
+          return new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
+        }
+      } else ctx.waitUntil(
         env.IMAGES.put(thumbKey, body, { httpMetadata: { contentType: 'image/webp' } }),
       );
       return new Response(body, {
@@ -275,7 +297,11 @@ async function handleUpload(req: Request, env: Env, key: string): Promise<Respon
 
   if (!key || key.includes('..')) return new Response('Invalid key', { status: 400 });
   if (req.method === 'DELETE') {
-    await env.IMAGES.delete([key, `${THUMB_PREFIX}${key}`]);
+    if (/^remote\/[a-f0-9]{64}$/.test(key)) {
+      // A stale origin response must not recreate an erased pull-through copy.
+      await env.IMAGES.put(key, new Uint8Array(), { customMetadata: { revoked: 'true' } });
+      await env.IMAGES.delete(`${THUMB_PREFIX}${key}`);
+    } else await env.IMAGES.delete([key, `${THUMB_PREFIX}${key}`]);
     return new Response(null, { status: 204, headers: corsHeaders(req, env) });
   }
 

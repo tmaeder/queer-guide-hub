@@ -1,3 +1,4 @@
+import { ExternalImg } from '@/components/ui/ExternalImg';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import type { TopHotelCity } from '@/hooks/useHotelDiscovery';
 import { getFallbackImage } from '@/utils/fallbackImages';
@@ -36,17 +37,16 @@ export function DestinationTiles({ cities }: DestinationTilesProps) {
               </div>
             ) : (
               <>
-                {}
-                <img
+                <ExternalImg
                   src={img}
+                  cfWidth={720}
+                  sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
+                  fallbackSrc={fallback}
                   alt=""
                   className="absolute inset-0 w-full h-full object-cover transition-transform group-hover:scale-[1.02]"
                   loading="lazy"
                   decoding="async"
                   referrerPolicy="no-referrer"
-                  onError={(e) => {
-                    if (e.currentTarget.src !== fallback) e.currentTarget.src = fallback;
-                  }}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
               </>
