@@ -10,6 +10,28 @@ const scan: FestivalScan = {
 const page = (events: unknown[]) => `<script type="application/ld+json">${JSON.stringify(events)}</script>`
 const event = { '@type':'Event', name:'Opening party', startDate:'2027-01-17T18:00:00+11:00',endDate:'2027-01-17T22:00:00+11:00', url:'https://festival.example/events/opening' }
 
+Deno.test('date-only editions retain the final local night across UTC and DST boundaries',()=>{
+  const item=programmeEvents(page([event]),scan.website).events[0]
+  for(const [timezone,day,start,end] of [
+    ['America/Denver','2027-01-24','2027-01-24T22:00:00-07:00','2027-01-25T04:00:00-07:00'],
+    ['Pacific/Honolulu','2027-01-24','2027-01-24T22:00:00-10:00','2027-01-25T04:00:00-10:00'],
+    ['Pacific/Auckland','2027-01-24','2027-01-24T22:00:00+13:00','2027-01-25T04:00:00+13:00'],
+    ['America/New_York','2027-03-14','2027-03-14T22:00:00-04:00','2027-03-15T04:00:00-04:00'],
+    ['America/New_York','2027-11-07','2027-11-07T22:00:00-05:00','2027-11-08T04:00:00-05:00'],
+  ]) {
+    const edition={...scan,timezone,start_date:`${day}T00:00:00Z`,end_date:`${day}T00:00:00Z`}
+    assertEquals(programmeReject({...item,start,end},edition),null,timezone)
+    assertEquals(programmeReject({...item,start,end:new Date(Date.parse(end)+3*3600000).toISOString()},edition),'outside_edition',timezone)
+  }
+})
+
+Deno.test('an explicit edition end does not receive another full calendar day',()=>{
+  const item=programmeEvents(page([event]),scan.website).events[0]
+  const edition={...scan,timezone:'America/Denver',start_date:'2027-01-17T17:00:00Z',end_date:'2027-01-25T01:00:00Z'}
+  assertEquals(programmeReject({...item,start:'2027-01-25T00:00:00Z',end:'2027-01-25T07:00:00Z'},edition),null)
+  assertEquals(programmeReject({...item,start:'2027-01-25T08:00:00Z',end:null},edition),'outside_edition')
+})
+
 Deno.test('discovers published programme links and rejects external, private and archived links', () => {
   const html='<a href="/programme">Programme</a><a href="/events/opening">Party</a><a href="https://evil.example/events">Events</a><a href="/archive/programme">Old</a><a href="/calendar.ics">Calendar</a>'
   assertEquals(programmeLinks(html,scan.website,scan.website), ['https://festival.example/programme','https://festival.example/calendar.ics','https://festival.example/events/opening'])
