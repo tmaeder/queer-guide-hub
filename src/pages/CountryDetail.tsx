@@ -468,11 +468,14 @@ export default function CountryDetail() {
   return (
     <SinglePage
       type="country"
+      layout="destination"
       eyebrow={eyebrowParts.join(' · ')}
       title={country.flag_emoji ? `${country.flag_emoji} ${countryName}` : countryName}
       headerMedia={
         countryPhoto.url ? (
           <DestinationPhoto
+            bento
+            collapseWhenMissing
             src={countryPhoto.url}
             name={countryName}
             metadata={countryPhoto.metadata}
@@ -512,7 +515,7 @@ export default function CountryDetail() {
             countryId={country.id}
           />
           <TripCoveringBanner target={{ type: 'country', countryId: country.id }} />
-          <section aria-label={t('country.overview', 'Overview')} className="grid gap-6">
+          <section aria-label={t('country.overview', 'Overview')} className="grid gap-4">
             <SafetyVerdict
               countryId={country.id}
               equalityScore={country.equality_score ?? null}
@@ -526,7 +529,7 @@ export default function CountryDetail() {
               label={t('country.section.cities', 'Cities')}
               className={
                 hasMap && discoveryCities.length
-                  ? 'items-start lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-12'
+                  ? 'items-start lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-4'
                   : 'lg:grid-cols-1'
               }
             >

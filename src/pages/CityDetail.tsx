@@ -424,6 +424,7 @@ export default function CityDetail() {
     <>
       <SinglePage
         type="city"
+        layout="destination"
         density="dense"
         eyebrow={eyebrowParts.join(' · ')}
         title={localizedField(
@@ -435,6 +436,8 @@ export default function CityDetail() {
         headerMedia={
           syncImageUrl || currentFallback?.url ? (
             <DestinationPhoto
+              bento
+              collapseWhenMissing
               src={syncImageUrl || currentFallback?.url}
               name={city.name}
               metadata={syncImageUrl ? cityPhoto.metadata : currentFallback?.metadata}
@@ -491,7 +494,7 @@ export default function CityDetail() {
               track="green"
               label={t('cities.detail.sections', 'Sections')}
             />
-            <section aria-label="Overview" className="grid min-w-0 gap-6">
+            <section aria-label="Overview" className="grid min-w-0 gap-4">
               <GeoSafetyVerdict
                 countryId={city.countries?.id}
                 equalityScore={city.countries?.equality_score}
@@ -500,8 +503,8 @@ export default function CityDetail() {
               <div
                 className={
                   typeof city.latitude === 'number' && typeof city.longitude === 'number'
-                    ? 'grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-12'
-                    : 'grid gap-6'
+                    ? 'grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-4'
+                    : 'grid gap-4'
                 }
               >
                 <CityMapTab
