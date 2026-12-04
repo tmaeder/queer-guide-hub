@@ -366,6 +366,7 @@ export default function QueerVillageDetail() {
   return (
     <SinglePage
       type="queer_village"
+      layout="destination"
       density="compact"
       eyebrow={
         village.cities?.name
@@ -378,6 +379,8 @@ export default function QueerVillageDetail() {
       headerMedia={
         village.image_url ? (
           <DestinationPhoto
+            bento
+            collapseWhenMissing
             src={village.image_url}
             name={village.name}
             metadata={village.image_metadata}
@@ -450,7 +453,7 @@ export default function QueerVillageDetail() {
             track="green"
             label={t('village.sections', 'Sections')}
           />
-          <section aria-label="Overview" className="grid gap-6">
+          <section aria-label="Overview" className="grid gap-4">
             <GeoSafetyVerdict
               countryId={village.countries?.id}
               equalityScore={village.countries?.equality_score}
@@ -464,8 +467,8 @@ export default function QueerVillageDetail() {
               <div
                 className={
                   hasMap && hasWalk
-                    ? 'grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-12'
-                    : 'grid gap-6'
+                    ? 'grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-4'
+                    : 'grid gap-4'
                 }
               >
                 <GeoSectionList sections={openingSections} />

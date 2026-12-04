@@ -40,7 +40,7 @@ interface DetailMastheadProps {
   lead?: React.ReactNode;
   className?: string;
   compact?: boolean;
-  size?: 'default' | 'compact' | 'product';
+  size?: 'default' | 'compact' | 'product' | 'destination';
 }
 
 /**
@@ -124,9 +124,11 @@ export function DetailMasthead({
           'm-0 break-words tracking-tight',
           size === 'product'
             ? 'font-sans text-title font-semibold leading-tight md:text-headline'
-            : size === 'compact'
-              ? 'font-display text-headline leading-none md:text-display'
-              : 'font-display text-display leading-none md:text-hero',
+            : size === 'destination'
+              ? 'font-display text-headline leading-tight md:text-display'
+              : size === 'compact'
+                ? 'font-display text-headline leading-none md:text-display'
+                : 'font-display text-display leading-none md:text-hero',
         )}
       >
         {title}

@@ -47,15 +47,15 @@ export async function purgeR2ImageCache(files: string[]): Promise<void> {
   })
   const status = await purged.json()
   if (!purged.ok || status.success !== true) throw new Error(`Cloudflare cache purge failed: ${purged.status}`)
-  // A legacy pull-through source is a Worker URL. Single-file purges can leave
-  // its transformed variants cached, so revoke the source's whole cache prefix.
+  // Legacy Worker sources retain transformed variants after source purges.
+  // Evict the URL-resizer cache during legacy deletion; originals stay cached.
   const legacyPrefixes = [...new Set(files.filter(file => /^https:\/\/img\.queer\.guide\/r\/[A-Za-z0-9_-]+$/.test(file))
     .flatMap(file => [file, file.replace(CDN, ORIGIN)]).map(file => file.replace(/^https:\/\//, '')))]
   if (legacyPrefixes.length) {
     const response = await fetch(`https://api.cloudflare.com/client/v4/zones/${zone}/purge_cache`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prefixes: legacyPrefixes }),
+      body: JSON.stringify({ prefixes: [...legacyPrefixes, 'img.queer.guide/cdn-cgi/image/'] }),
       signal: AbortSignal.timeout(15_000),
     })
     const result = await response.json()
