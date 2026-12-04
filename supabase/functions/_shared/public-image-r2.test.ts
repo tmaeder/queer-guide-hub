@@ -30,7 +30,7 @@ Deno.test('legacy account erasure deletes R2 bytes and purges the delivery alias
     assertEquals(files.includes(alias.replace('img.queer.guide', 'img-origin.queer.guide')), true)
     assertEquals(files.includes(`https://img.queer.guide/remote/${key}`), true)
     assertEquals(JSON.parse(String(calls[2].init?.body)).prefixes, [alias.replace('https://', ''), alias.replace('https://img.queer.guide', 'img-origin.queer.guide')])
-    assertEquals(calls.some(call => call.url.startsWith(origin)), false)
+    assertEquals(calls.some(call => new URL(call.url).origin === origin), false)
     for (const invalid of [
       r2RemoteUrl('https://foreign.supabase.co/storage/v1/object/public/avatars/photo.webp')!,
       r2RemoteUrl(`${origin}/storage/v1/object/sign/user-photos/private.webp?token=private`)!,
