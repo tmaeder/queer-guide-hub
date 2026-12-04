@@ -104,10 +104,11 @@ export interface ParsedTagsParams {
 export function parseTagsParams(
   searchParams: URLSearchParams,
   resolveCategorySlug?: (value: string) => string | null,
+  defaultView: TagView = DEFAULT_TAGS_STATE.view,
 ): ParsedTagsParams {
   const state: TagsIndexState = {
     q: (searchParams.get('q') ?? '').slice(0, 100),
-    view: oneOf(TAG_VIEWS, searchParams.get('view'), DEFAULT_TAGS_STATE.view),
+    view: oneOf(TAG_VIEWS, searchParams.get('view'), defaultView),
     sort: oneOf(TAG_SORTS, searchParams.get('sort'), DEFAULT_TAGS_STATE.sort),
     dir: searchParams.get('dir') === 'asc' ? 'asc' : 'desc',
     letter: normalizeLetter(searchParams.get('letter')),
@@ -133,7 +134,7 @@ export function parseTagsParams(
   if (legacyCategory?.trim() && legacyCategory !== 'all') {
     const slug = resolveCategorySlug?.(decodeURIComponent(legacyCategory.trim()));
     if (slug) {
-      const rest = serializeTagsParams(state);
+      const rest = serializeTagsParams(state, defaultView);
       const qs = rest.toString();
       return { state, changed: false, redirectTo: `/tags/c/${slug}${qs ? `?${qs}` : ''}` };
     }
@@ -144,7 +145,7 @@ export function parseTagsParams(
   }
 
   // ── Canonicalisation ────────────────────────────────────────────────────
-  const canonical = serializeTagsParams(state);
+  const canonical = serializeTagsParams(state, defaultView);
   // Compare against the input restricted to keys we own, so unrelated params
   // (analytics, campaign tags) are neither counted as drift nor destroyed.
   const owned = new URLSearchParams();
@@ -163,10 +164,13 @@ export function parseTagsParams(
 
 const OWNED_KEYS = ['q', 'view', 'sort', 'dir', 'letter', 'usage', 'kind', 'adult'] as const;
 
-export function serializeTagsParams(state: TagsIndexState): URLSearchParams {
+export function serializeTagsParams(
+  state: TagsIndexState,
+  defaultView: TagView = DEFAULT_TAGS_STATE.view,
+): URLSearchParams {
   const p = new URLSearchParams();
   if (state.q.trim()) p.set('q', state.q);
-  if (state.view !== DEFAULT_TAGS_STATE.view) p.set('view', state.view);
+  if (state.view !== defaultView) p.set('view', state.view);
   if (state.sort !== DEFAULT_TAGS_STATE.sort) p.set('sort', state.sort);
   if (state.dir === 'asc') p.set('dir', 'asc');
   if (state.letter) p.set('letter', state.letter);
@@ -178,7 +182,11 @@ export function serializeTagsParams(state: TagsIndexState): URLSearchParams {
 
 /** Merge the owned keys into an existing query string, preserving anything the
  *  page does not own. */
-export function applyTagsParams(previous: URLSearchParams, state: TagsIndexState): URLSearchParams {
+export function applyTagsParams(
+  previous: URLSearchParams,
+  state: TagsIndexState,
+  defaultView: TagView = DEFAULT_TAGS_STATE.view,
+): URLSearchParams {
   const next = new URLSearchParams(previous);
   for (const key of OWNED_KEYS) next.delete(key);
   // These only ever exist to be redirected away from; carrying them forward
@@ -188,7 +196,7 @@ export function applyTagsParams(previous: URLSearchParams, state: TagsIndexState
   next.delete('profession');
   // Retired "Illustrated" filter — see the note in parseTagsParams.
   next.delete('hasImage');
-  for (const [k, v] of serializeTagsParams(state)) next.append(k, v);
+  for (const [k, v] of serializeTagsParams(state, defaultView)) next.append(k, v);
   return next;
 }
 

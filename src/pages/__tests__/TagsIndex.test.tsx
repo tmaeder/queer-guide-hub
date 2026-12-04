@@ -274,7 +274,7 @@ describe('TagsIndex', () => {
         categories: cat('c2', 'Expression & Style', 'Identity'),
       }),
     ];
-    renderAt('/tags/c/identity?kind=concept');
+    renderAt('/tags?kind=concept');
     const rail = () =>
       within(screen.getAllByRole('navigation', { name: 'Browse Knowledge sections' })[0]);
     expect(rail().getByRole('link', { name: /Identity\s*0/ })).toBeInTheDocument();
@@ -300,23 +300,116 @@ describe('TagsIndex', () => {
 
   it('narrows to one line on /tags/c/:categorySlug and drops the site-wide stats', () => {
     renderAt('/tags/c/identity');
-    expect(screen.getByRole('heading', { level: 2, name: 'Identity' })).toHaveTextContent(
+    expect(screen.getByRole('heading', { level: 1, name: 'Identity' })).toHaveTextContent(
       /Identity/,
     );
-    expect(screen.getByRole('link', { name: /Drag/ })).toBeInTheDocument();
+    expect(
+      within(document.getElementById('all-topics')!).getByRole('link', { name: /Drag/ }),
+    ).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Bear/ })).not.toBeInTheDocument();
     // The ink scale-board is site-wide; restating it on a category is a lie.
     expect(screen.queryByText(/the corpus/i)).not.toBeInTheDocument();
   });
 
-  it('opens the active topic group after navigating within a Knowledge section', () => {
+  it('replaces taxonomy sidebar with editorial subjects and keeps section navigation', () => {
     renderAt('/tags/c/identity');
-    const rail = screen.getAllByRole('navigation', { name: 'Browse Knowledge sections' })[0];
-    expect(rail.querySelector('details')).toHaveAttribute('open');
-    expect(within(rail).getByRole('link', { name: /^Expression/ })).toBeInTheDocument();
     expect(
-      within(rail.querySelector('details')!).getByRole('link', { name: 'Open section' }),
-    ).toHaveAttribute('href', '/knowledge/identity');
+      screen.queryByRole('navigation', { name: 'Browse Knowledge sections' }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Explore by subject' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^Expression/ })).toHaveAttribute(
+      'href',
+      '/tags/c/expression-presentation',
+    );
+    expect(screen.getByRole('link', { name: 'Browse all topics' })).toHaveAttribute(
+      'href',
+      '/tags/c/identity#all-topics',
+    );
+    expect(screen.getByRole('img', { name: /Three people/ })).toBeInTheDocument();
+  });
+
+  it('keeps gated and unpublished articles out of editorial starting points and subjects', () => {
+    const identity = cat('c2', 'Expression & Style', 'Identity');
+    corpus = [
+      tag({ id: 'one', name: 'First article', slug: 'first', categories: identity }),
+      tag({ id: 'two', name: 'Second article', slug: 'second', categories: identity }),
+      tag({
+        id: 'adult',
+        name: 'Adult article',
+        slug: 'adult',
+        categories: identity,
+        is_adult: true,
+      }),
+      tag({
+        id: 'draft',
+        name: 'Draft article',
+        slug: 'draft',
+        categories: identity,
+        status: 'draft',
+      }),
+      tag({
+        id: 'utility',
+        name: 'Utility facet',
+        slug: 'facet',
+        categories: identity,
+        publication_role: 'utility',
+      }),
+    ];
+    renderAt('/tags/c/identity');
+    const starters = screen.getByRole('region', { name: 'Find a starting point' });
+    expect(within(starters).getByRole('link', { name: /First article/ })).toBeInTheDocument();
+    expect(within(starters).getByRole('link', { name: /Second article/ })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: /Adult article|Draft article|Utility facet/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('gives child categories their own editorial heading', () => {
+    renderAt('/tags/c/expression-presentation?q=drag');
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Expression & Style' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'Find a starting point' }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Drag/ })).toBeInTheDocument();
+  });
+
+  it('paginates category articles without window virtualization and exposes the rest', () => {
+    corpus = Array.from({ length: 60 }, (_, index) =>
+      tag({
+        id: `article-${index}`,
+        name: `Article ${index}`,
+        slug: `article-${index}`,
+        categories: cat('c2', 'Expression & Style', 'Identity'),
+      }),
+    );
+    renderAt('/tags/c/identity');
+    const topics = within(document.getElementById('all-topics')!);
+    expect(topics.getAllByRole('link')).toHaveLength(48);
+    fireEvent.click(topics.getByRole('button', { name: /Show.*more/ }));
+    expect(topics.getAllByRole('link')).toHaveLength(60);
+    expect(topics.queryByRole('button', { name: /Show.*more/ })).not.toBeInTheDocument();
+  });
+
+  it('allows switching category reading list to grid and back', () => {
+    renderAt('/tags/c/identity');
+    fireEvent.click(screen.getByText('Search the glossary', { selector: 'summary' }));
+    const display = screen.getByRole('tablist', { name: 'Display' });
+    expect(within(display).getByRole('tab', { name: 'List' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    fireEvent.click(within(display).getByRole('tab', { name: 'Grid' }));
+    expect(within(display).getByRole('tab', { name: 'Grid' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    fireEvent.click(within(display).getByRole('tab', { name: 'List' }));
+    expect(within(display).getByRole('tab', { name: 'List' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
   });
 
   it('puts ONLY the count in the live region, never the grid itself', () => {
