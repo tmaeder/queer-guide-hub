@@ -183,14 +183,17 @@ export function SimilarItems({
                   const isCity = it.content_type === 'city';
                   // A photo (or a city's own transit network) is a picture, so the
                   // mark sits on the seam; the station plate already draws it.
-                  const badge = isCity
-                    ? cityPictureHasBadge(it.metadata?.slug, imageUrl)
-                    : Boolean(imageUrl);
+                  const badge =
+                    entity.type === 'news'
+                      ? false
+                      : isCity
+                        ? cityPictureHasBadge(it.metadata?.slug, imageUrl)
+                        : Boolean(imageUrl);
                   return (
                     <LocalizedLink
                       key={`${it.content_type}:${it.content_id}`}
                       to={to}
-                      className="group shrink-0 w-56 no-underline"
+                      className={`group shrink-0 no-underline ${entity.type === 'news' ? 'w-72' : 'w-56'}`}
                       onClick={() =>
                         trackClick({ type: it.content_type, id: it.content_id }, 'similar', {
                           score: it.score,
@@ -198,7 +201,9 @@ export function SimilarItems({
                         })
                       }
                     >
-                      <Card className="h-full overflow-hidden whitespace-normal">
+                      <Card
+                        className={`h-full overflow-hidden whitespace-normal ${entity.type === 'news' ? 'rounded-panel' : ''}`}
+                      >
                         {isCity ? (
                           <CityPicture
                             id={it.content_id}
@@ -216,6 +221,7 @@ export function SimilarItems({
                             alt=""
                             aspect="card"
                             imageRole="thumb"
+                            collapseWhenMissing={entity.type === 'news'}
                             rounded="top"
                             fallbackEntityType={fallbackTheme(it.content_type)}
                             fallbackGlyph={glyph}
@@ -230,7 +236,9 @@ export function SimilarItems({
                           }
                         >
                           {badge && <StationBadge glyph={glyph} className="-mt-8 mb-2" />}
-                          <div className="text-title font-bold leading-tight truncate">
+                          <div
+                            className={`text-title font-bold leading-tight ${entity.type === 'news' ? 'break-words' : 'truncate'}`}
+                          >
                             {(it.content_type === 'country'
                               ? localizedCountryName(it.metadata?.title, locale)
                               : it.metadata?.title) || it.metadata?.slug?.replace(/-/g, ' ')}

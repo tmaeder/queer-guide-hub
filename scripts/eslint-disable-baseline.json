@@ -1,5 +1,5 @@
 {
-  "total": 405,
+  "total": 404,
   "files": {
     "src/components/admin/CloudflareDashboard.tsx": {
       "react-hooks/set-state-in-effect": 1
@@ -776,9 +776,6 @@
     },
     "src/pages/MarketplaceItemDetail.tsx": {
       "react-hooks/set-state-in-effect": 1
-    },
-    "src/pages/News.tsx": {
-      "react-hooks/purity": 1
     },
     "src/pages/NewsArchive.tsx": {
       "react-hooks/exhaustive-deps": 2

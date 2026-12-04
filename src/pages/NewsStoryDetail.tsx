@@ -83,10 +83,13 @@ function LeadCard({
   return (
     <LocalizedLink
       to={`/news/${item.article.slug}`}
-      className="flex items-center justify-between gap-4 rounded-container border border-border-hairline bg-card p-4 text-inherit no-underline hover:bg-muted sm:p-6"
+      className="flex items-center justify-between gap-4 rounded-panel bg-card p-6 text-inherit no-underline hover:bg-muted sm:p-8"
     >
       <div className="min-w-0">
-        <p className="text-2xs font-bold uppercase tracking-label text-muted-foreground">{label}</p>
+        <CoverageThumb src={item.article.image_url} />
+        <p className="mt-4 text-2xs font-bold uppercase tracking-label text-muted-foreground">
+          {label}
+        </p>
         <h3 className="mt-2 break-words font-sans text-title font-bold leading-snug">
           {safeText(decodeHtmlEntities(item.article.title))}
         </h3>
@@ -186,8 +189,8 @@ export default function NewsStoryDetail() {
         <ArrowLeft size={14} aria-hidden="true" /> {t('newsDetail.backToNews', 'Back to News')}
       </LocalizedLink>
 
-      <header className="border-b border-border-hairline pb-6">
-        <p className="text-2xs font-bold uppercase tracking-label text-muted-foreground">
+      <header className="rounded-panel bg-track-green p-6 text-track-ring md:p-8">
+        <p className="text-2xs font-bold uppercase tracking-label text-inherit">
           {t('newsStory.eyebrow', 'News · Story')}
         </p>
         <h1 className="mt-2 break-words font-display text-headline leading-tight md:text-display">
@@ -199,7 +202,7 @@ export default function NewsStoryDetail() {
           summary={story.summary}
           onSaved={(summary) => setStory({ ...story, summary })}
         />
-        <p className="mt-4 text-13 text-muted-foreground">
+        <p className="mt-4 text-13 text-inherit">
           {labelText}
           {firstDate && (
             <>
@@ -241,12 +244,12 @@ export default function NewsStoryDetail() {
               <h3 className="mt-8 font-sans text-base font-bold">
                 {t('newsStory.otherReports', 'Other reports, oldest first')}
               </h3>
-              <ol className="m-0 mt-2 flex list-none flex-col divide-y divide-border-hairline p-0">
+              <ol className="m-0 mt-2 flex list-none flex-col gap-4 p-0">
                 {rest.map((item) => (
                   <li key={item.article.id}>
                     <LocalizedLink
                       to={`/news/${item.article.slug}`}
-                      className="flex items-start gap-4 rounded-element py-4 text-inherit no-underline hover:bg-muted"
+                      className="flex items-start gap-4 rounded-panel bg-card p-6 text-card-foreground no-underline hover:bg-muted"
                     >
                       <CoverageThumb src={item.article.image_url} />
                       <div className="min-w-0">

@@ -1,80 +1,74 @@
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
-import { Badge } from '@/components/ui/badge';
+import { ExternalImg } from '@/components/ui/ExternalImg';
 import { Layers, Clock } from '@/components/icons';
 import { formatDistanceToNow } from 'date-fns';
 import { safeText } from '@/utils/safeDisplay';
-import { cleanTitle } from '@/utils/htmlDecode';
-import { getFallbackImage } from '@/utils/fallbackImages';
+import { cleanTitle, cleanNewsPreview } from '@/utils/htmlDecode';
 import { resolveNewsImage } from '@/utils/resolveNewsImage';
 import type { EntityImageAsset } from '@/hooks/useEntityImageAssets';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import type { NewsStory, NewsStoryArticle } from '@/hooks/useNewsStories';
 
 interface StoryCardProps {
   story: NewsStory;
   hero?: NewsStoryArticle;
   imageAsset?: EntityImageAsset;
+  tone?: 'paper' | 'green' | 'ink';
 }
 
-export const StoryCard = ({ story, hero, imageAsset }: StoryCardProps) => {
+export const StoryCard = ({ story, hero, imageAsset, tone = 'paper' }: StoryCardProps) => {
   const [imgFailed, setImgFailed] = useState(false);
-  const fallback = useMemo(() => getFallbackImage('news', story.slug), [story.slug]);
   const source = resolveNewsImage({
     imageUrl: hero?.image_url,
     optimizedUrl: imageAsset?.optimized_url,
     thumbnailUrl: imageAsset?.thumbnail_url,
   });
-  const img = source && !imgFailed ? source : fallback;
   const title = safeText(cleanTitle(story.title));
-
+  const preview = cleanNewsPreview(safeText(hero?.excerpt), title);
+  const surface = {
+    paper: 'bg-card text-card-foreground',
+    green: 'bg-track-green text-track-ring',
+    ink: 'bg-track-ring text-white',
+  }[tone];
   return (
     <LocalizedLink
       to={`/news/story/${story.slug}`}
-      className="card-lift group flex flex-col gap-4 rounded-element bg-surface-container overflow-hidden no-underline text-inherit focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className={`group flex h-full min-w-0 flex-col overflow-hidden rounded-panel no-underline transition-transform duration-200 hover:-translate-y-1 motion-reduce:transform-none focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-current ${surface}`}
     >
-      <div className="relative overflow-hidden">
-        <img
-          loading="lazy"
-          decoding="async"
-          referrerPolicy="no-referrer"
-          src={img}
-          alt=""
-          width={400}
-          height={200}
-          style={{ width: '100%', height: 200, objectFit: 'cover' }}
-          className="block transition-transform duration-slow ease-out group-hover:scale-[1.04] motion-reduce:transform-none motion-reduce:transition-none"
-          onError={() => setImgFailed(true)}
-        />
-        <Badge
-          className="absolute top-2 left-2 inline-flex items-center gap-1 text-background"
-          style={{ backgroundColor: 'hsl(var(--foreground))' }}
-        >
-          <Layers size={10} aria-hidden="true" />
+      <div className="flex flex-1 flex-col gap-4 p-6 md:p-8">
+        <p className="m-0 flex items-center gap-2 text-xs font-semibold">
+          <Layers size={16} aria-hidden="true" />
           {story.article_count} articles
-        </Badge>
-      </div>
-      <div className="flex flex-col gap-2 px-4 pb-4">
-        <h3
-          className="text-title font-bold leading-tight m-0 overflow-hidden"
-          style={{ display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical' }}
-        >
+        </p>
+        <h3 className="m-0 break-words font-display text-headline leading-tight group-hover:underline underline-offset-4">
           {title}
         </h3>
-        {hero?.excerpt && (
-          <p
-            className="text-sm text-muted-foreground overflow-hidden"
-            style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}
-          >
-            {safeText(hero.excerpt)}
-          </p>
-        )}
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <Clock size={12} aria-hidden="true" />
+        {preview && <p className="m-0 line-clamp-3 text-base leading-relaxed">{preview}</p>}
+        <div className="mt-auto flex items-center gap-2 pt-4 text-xs leading-relaxed">
+          <Clock size={16} aria-hidden="true" />
           <span>
             Updated {formatDistanceToNow(new Date(story.last_updated_at), { addSuffix: true })}
           </span>
         </div>
       </div>
+      {source && !imgFailed && (
+        <div className="relative order-first aspect-[16/9] shrink-0 overflow-hidden">
+          <ExternalImg
+            loading="lazy"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            cfWidth={800}
+            sizes="(max-width: 768px) 100vw, 33vw"
+            src={source}
+            alt=""
+            role="presentation"
+            width={800}
+            height={450}
+            className="absolute inset-0 h-full w-full object-cover"
+            onError={() => setImgFailed(true)}
+          />
+        </div>
+      )}
     </LocalizedLink>
   );
 };

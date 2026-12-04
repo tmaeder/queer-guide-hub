@@ -26,30 +26,29 @@ export function WeekInReview({ articles }: WeekInReviewProps) {
   if (topRead.length === 0) return null;
 
   return (
-    <section aria-labelledby="week-review-heading" className="mb-16">
-      <h2 id="week-review-heading" className="m-0 font-display text-display leading-none">
+    <section aria-labelledby="week-review-heading" className="mb-12">
+      <h2 id="week-review-heading" className="m-0 font-display text-headline leading-tight">
         Most read
       </h2>
 
-      {/* One card, ranked rows: a pink rank disc leads, the reads ride as a chip. */}
-      <ol className="m-0 mt-8 flex list-none flex-col divide-y divide-border-hairline overflow-hidden rounded-container bg-card p-0 shadow-soft">
+      <ol className="m-0 mt-6 flex list-none flex-col divide-y divide-border rounded-panel bg-card p-6 md:p-8">
         {topRead.map((a, i) => (
           <li key={a.id}>
             <LocalizedLink
               to={`/news/${a.slug}`}
-              className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 px-4 py-4 no-underline hover:bg-surface-container md:px-6"
+              className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 py-4 no-underline hover:bg-surface-container"
             >
               <span
                 aria-hidden="true"
-                className="grid size-12 shrink-0 place-items-center rounded-full border-2 border-track-ring bg-track-pink text-title font-bold text-track-ring"
+                className="grid size-10 shrink-0 place-items-center rounded-element bg-track-yellow font-sans text-title font-bold text-track-ring"
               >
                 {i + 1}
               </span>
               <span className="min-w-0">
-                <span className="block text-title font-bold leading-tight text-foreground group-hover:underline">
+                <span className="block text-base font-semibold leading-snug text-foreground group-hover:underline">
                   {cleanTitle(a.title ?? '')}
                 </span>
-                <span className="mt-2 inline-flex rounded-element bg-muted px-2 py-1 text-2xs uppercase tracking-wider text-muted-foreground">
+                <span className="mt-2 inline-flex text-xs text-muted-foreground">
                   {(a.views_count ?? 0).toLocaleString()} reads
                 </span>
               </span>
