@@ -1,3 +1,4 @@
+import { FeedbackButton } from '@/components/feedback/FeedbackButton';
 import { SexRelationshipsPhoto } from '@/components/knowledge/SexRelationshipsPhoto';
 import { useMemo, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
@@ -1190,6 +1191,9 @@ export default function StiGuidePage() {
             </>
           )}
         </p>
+        <div data-inline-contribution className="mt-8 md:hidden">
+          <FeedbackButton inline />
+        </div>
         <StiCellPanel
           open={openCell}
           methods={openCell ? (methodsBySti.get(openCell.sti.id) ?? []) : []}

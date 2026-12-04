@@ -75,6 +75,19 @@ describe('FeedbackButton anonymous screenshot capture', () => {
     );
   });
 
+  it('keeps the inline reading action reachable and opens the contribution dialog', async () => {
+    const user = userEvent.setup();
+    render(<FeedbackButton inline />);
+    const trigger = screen.getByRole('button', { name: /Contribute to Queer Guide/i });
+    expect(trigger).toHaveTextContent('Contribute to Queer Guide');
+    expect(trigger).not.toHaveClass('fixed');
+    await user.click(trigger);
+    await waitFor(() =>
+      expect(dialogProps).toHaveBeenLastCalledWith(expect.objectContaining({ open: true })),
+    );
+    expect(observe).not.toHaveBeenCalled();
+  });
+
   it('yields to the visible footer and returns when it leaves the viewport', () => {
     render(
       <MemoryRouter>

@@ -215,3 +215,40 @@ test.describe('@smoke STI guide: what I do', () => {
     await expect(page).toHaveURL(/do=kissing%2Crimming|do=kissing,rimming/);
   });
 });
+
+// Phone reading regressions: headings must fit their own column, rather than
+// merely keeping the document's overall scroll width within the viewport.
+for (const width of [320, 390]) {
+  test(`Sex & relationships reading fits at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/tags/sex-relationships');
+    await expect(page.locator('#relationships-heading')).toBeVisible(RENDER);
+    const headings = await page.locator('main h1, main h2').evaluateAll((elements) =>
+      elements.map((element) => ({
+        text: element.textContent,
+        width: element.clientWidth,
+        scroll: element.scrollWidth,
+      })),
+    );
+    expect(headings.filter(({ width, scroll }) => scroll > width + 1)).toEqual([]);
+    await expect(page.locator('.contribution-trigger')).toBeHidden();
+    const inlineAction = page.locator('[data-inline-contribution] button');
+    await inlineAction.scrollIntoViewIfNeeded();
+    await expect(inlineAction).toBeVisible();
+
+    await page.goto('/tags/communication');
+    await expect(page.getByRole('heading', { name: 'Communication', level: 1 })).toBeVisible(
+      RENDER,
+    );
+    const reading = page.locator('#about .qg-cms-body');
+    await expect(reading).toBeVisible(RENDER);
+    const readingWidth = await reading.evaluate((element) => element.getBoundingClientRect().width);
+    expect(readingWidth).toBeGreaterThanOrEqual(width - 64);
+    await expect(page.locator('.contribution-trigger')).toBeHidden();
+
+    await page.goto('/tags/sti-guide');
+    await expect(page.getByRole('heading', { level: 1, name: /STI guide/i })).toBeVisible(RENDER);
+    await expect(page.locator('.contribution-trigger')).toBeHidden();
+    await expect(page.locator('[data-inline-contribution] button')).toBeVisible();
+  });
+}

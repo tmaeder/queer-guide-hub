@@ -1123,6 +1123,7 @@ export default function TagDetail() {
       <SinglePage
         type="tag"
         layout="knowledge"
+        className={articlePhoto ? 'max-sm:px-0' : undefined}
         reading={reading}
         readingTail={readingTail}
         title={tag.name}
