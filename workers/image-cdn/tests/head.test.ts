@@ -64,7 +64,7 @@ describe('image CDN HEAD requests', () => {
   it('strips the uncached SVG thumbnail body while retaining GET metadata', async () => {
     const { bucket, env, request } = fixture();
     const cancelled = vi.fn();
-    bucket.head.mockResolvedValue(null);
+    bucket.head.mockResolvedValueOnce(metadata).mockResolvedValueOnce(null);
     bucket.get.mockResolvedValueOnce(null).mockResolvedValueOnce({ ...metadata,
       httpMetadata: { contentType: 'image/svg+xml' }, body: new ReadableStream({ cancel: cancelled }),
     });
@@ -87,6 +87,74 @@ describe('image CDN HEAD requests', () => {
 
 
 describe('image CDN deletion', () => {
+  it('replaces erased remote bytes with a source-free revocation marker', async () => {
+    const { bucket, env } = fixture();
+    const remove = vi.fn().mockResolvedValue(undefined);
+    Object.assign(bucket, { delete: remove });
+    env.ADMIN_SECRET = 'test-admin-secret';
+    const key = `remote/${'a'.repeat(64)}`;
+    const response = await worker.fetch(new Request(`https://img.queer.guide/upload/${key}`, {
+      method: 'DELETE', headers: { 'X-Admin-Secret': 'test-admin-secret' },
+    }), env, context);
+    expect(response.status).toBe(204);
+    expect(bucket.put).toHaveBeenCalledWith(key, new Uint8Array(), { customMetadata: { revoked: 'true' } });
+    expect(remove).toHaveBeenCalledWith(`thumb/${key}`);
+  });
+  it('never serves revoked originals or previously cached remote thumbnails', async () => {
+    const { bucket, env, request } = fixture();
+    const revoked = { ...metadata, customMetadata: { revoked: 'true' } };
+    bucket.head.mockResolvedValue(revoked);
+    bucket.get.mockImplementation(async () => ({ ...revoked, body: new Blob([bytes]).stream() }));
+    for (const method of ['GET', 'HEAD']) {
+      for (const path of [`remote/${'a'.repeat(64)}`, `thumb/remote/${'a'.repeat(64)}`]) {
+        const response = await worker.fetch(request(method, path), env, context);
+        expect(response.status).toBe(404);
+        expect(response.headers.get('Cache-Control')).toBe('no-store');
+        expect(await response.text()).toBe('');
+      }
+    }
+  });
+  it.each(['remote', 'upload'])('removes %s thumbnail bytes generated after deletion won the race', async (kind) => {
+    const { bucket, env, request } = fixture();
+    const key = kind === 'remote' ? `remote/${'b'.repeat(64)}` : 'cms-media-owner/abcdef.webp', thumb = `thumb/${key}`;
+    let deleted = false;
+    const revoked = { ...metadata, customMetadata: { revoked: 'true' } };
+    const remove = vi.fn().mockResolvedValue(undefined);
+    Object.assign(bucket, { delete: remove });
+    bucket.head.mockImplementation(async () => deleted ? kind === 'remote' ? revoked : null : metadata);
+    bucket.get.mockResolvedValueOnce(null).mockResolvedValueOnce({ ...metadata, body: new Blob([bytes]).stream() });
+    vi.stubGlobal('fetch', vi.fn(async () => {
+      deleted = true;
+      await remove(thumb);
+      return new Response(bytes);
+    }));
+    try {
+      const response = await worker.fetch(request('GET', thumb), env, context);
+      expect(response.status).toBe(404);
+      expect(bucket.put).toHaveBeenCalledWith(thumb, expect.any(ArrayBuffer), expect.anything());
+      expect(remove).toHaveBeenCalledTimes(2);
+      expect(remove.mock.invocationCallOrder[1]).toBeGreaterThan(bucket.put.mock.invocationCallOrder[0]);
+    } finally { vi.unstubAllGlobals(); }
+  });
+  it.each(['GET', 'HEAD'])('rejects orphaned ordinary thumbnails on %s', async (method) => {
+    const { bucket, env, request } = fixture();
+    bucket.head.mockResolvedValue(null);
+    const response = await worker.fetch(request(method, 'thumb/cms-media-owner/abcdef.webp'), env, context);
+    expect(response.status).toBe(404);
+    expect(bucket.get).not.toHaveBeenCalled();
+  });
+  it('checks revocation again when original GET follows an earlier source HEAD', async () => {
+    const { bucket, env, request } = fixture();
+    const key = `remote/${'c'.repeat(64)}`;
+    bucket.get.mockResolvedValueOnce(null).mockResolvedValueOnce({ ...metadata, customMetadata: { revoked: 'true' }, body: new Blob([bytes]).stream() } as StoredObject);
+    const upstream = vi.fn();
+    vi.stubGlobal('fetch', upstream);
+    try {
+      const response = await worker.fetch(request('GET', `thumb/${key}`), env, context);
+      expect(response.status).toBe(404);
+      expect(upstream).not.toHaveBeenCalled();
+    } finally { vi.unstubAllGlobals(); }
+  });
   it('rejects deletion without the admin credential', async () => {
     const { env, request } = fixture();
     const response = await worker.fetch(request('DELETE', 'upload/cms-media-user/abc.webp'), env, context);

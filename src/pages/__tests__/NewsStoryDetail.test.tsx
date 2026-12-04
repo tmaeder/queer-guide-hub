@@ -24,6 +24,7 @@ vi.mock('@/components/routing/LocalizedLink', () => ({
 }));
 
 import NewsStoryDetail from '../NewsStoryDetail';
+import { toR2ImageUrl } from '@/utils/imageHost';
 
 function renderAt(slug: string) {
   return render(
@@ -119,6 +120,12 @@ describe('NewsStoryDetail', () => {
       expect(screen.getByRole('heading', { name: 'Pride 2026' })).toBeInTheDocument(),
     );
     expect(screen.getByText('lots happened')).toBeInTheDocument();
+    const photo = screen.getByRole('img', { name: 'Pride 2026' });
+    expect(photo.getAttribute('src')).toContain(toR2ImageUrl('https://c.org/x.jpg'));
+    expect(
+      photo.compareDocumentPosition(screen.getByRole('heading', { name: 'Pride 2026' })) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
     expect(screen.getByRole('link', { name: /Start here First report/ })).toHaveAttribute(
       'href',
       '/news/a-1',
@@ -135,5 +142,54 @@ describe('NewsStoryDetail', () => {
     expect(screen.getByText(/Also listed by/)).toBeInTheDocument();
     expect(screen.getByText(/^Coverage from/)).toBeInTheDocument();
     expect(screen.queryByText(/orroborat/)).toBeNull();
+  });
+  it('prefers the designated hero report photo over chronological alternatives', async () => {
+    fetchStoryMock.mockResolvedValue({
+      id: 'story-photo',
+      title: 'Chosen collection photo',
+      summary: null,
+      hero_article_id: 'newest',
+      article_count: 2,
+      first_seen_at: '2026-05-01',
+      last_updated_at: '2026-05-02',
+      articles: [
+        {
+          id: 'oldest',
+          slug: 'oldest',
+          title: 'First report',
+          url: 'https://first.example/report',
+          image_url: 'https://first.example/photo.jpg',
+          published_at: '2026-05-01',
+        },
+        {
+          id: 'newest',
+          slug: 'newest',
+          title: 'Latest report',
+          url: 'https://latest.example/report',
+          image_url: 'https://latest.example/photo.jpg',
+          published_at: '2026-05-02',
+        },
+      ],
+    });
+    renderAt('chosen-photo');
+    const photo = await screen.findByRole('img', { name: 'Chosen collection photo' });
+    expect(photo.getAttribute('src')).toContain(toR2ImageUrl('https://latest.example/photo.jpg'));
+  });
+
+  it('keeps an empty collection readable without fabricated artwork', async () => {
+    fetchStoryMock.mockResolvedValue({
+      id: 'empty-story',
+      title: 'Awaiting coverage',
+      summary: null,
+      hero_article_id: null,
+      article_count: 0,
+      first_seen_at: '2026-05-01',
+      last_updated_at: '2026-05-01',
+      articles: [],
+    });
+    renderAt('empty');
+    await screen.findByRole('heading', { name: 'Awaiting coverage' });
+    expect(screen.queryByRole('img')).toBeNull();
+    expect(screen.getByText('Coverage is currently unavailable.')).toBeInTheDocument();
   });
 });

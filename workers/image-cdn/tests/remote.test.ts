@@ -18,7 +18,7 @@ const avifStored = () => ({
 });
 
 function setup(stored: unknown = null) {
-  const bucket = { head: vi.fn(async () => stored), get: vi.fn(async () => stored), put: vi.fn() };
+  const bucket = { head: vi.fn(async () => stored), get: vi.fn(async () => stored), put: vi.fn().mockResolvedValue({ httpEtag: '"created"' }) };
   const cache = { match: vi.fn(async () => undefined), put: vi.fn(async () => undefined) };
   vi.stubGlobal('caches', { default: cache });
   const ctx = {
@@ -39,6 +39,56 @@ afterEach(() => {
 });
 
 describe('pull-through /r/ route', () => {
+  it('never fetches a revoked source again, for GET or HEAD', async () => {
+    for (const method of ['GET', 'HEAD']) {
+      const { bucket, env, ctx } = setup({ ...avifStored(), customMetadata: { revoked: 'true' } });
+      const upstream = vi.fn();
+      vi.stubGlobal('fetch', upstream);
+      const response = await worker.fetch(new Request(compatibleUrl(), { method }), env, ctx);
+      expect(response.status).toBe(404);
+      expect(response.headers.get('Cache-Control')).toBe('no-store');
+      expect(upstream).not.toHaveBeenCalled();
+      expect(bucket.put).not.toHaveBeenCalled();
+    }
+  });
+
+  it('does not recreate or serve a source revoked during its first download', async () => {
+    const { bucket, env, ctx } = setup();
+    bucket.put.mockResolvedValue(null);
+    bucket.get.mockResolvedValueOnce(null).mockResolvedValueOnce({
+      ...avifStored(), customMetadata: { revoked: 'true' },
+    });
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(webp, { headers: { 'Content-Type': 'image/webp' } })));
+    const response = await worker.fetch(new Request(toR2ImageUrl(SRC)), env, ctx);
+    expect(response.status).toBe(404);
+    expect(await response.text()).toBe('');
+    expect(bucket.put.mock.calls[0][2].onlyIf).toEqual({ etagDoesNotMatch: '*' });
+    expect(ctx.waitUntil).not.toHaveBeenCalled();
+  });
+
+  it('does not serve a revocation marker after losing a format repair race', async () => {
+    const { bucket, env, ctx } = setup(avifStored());
+    bucket.put.mockResolvedValue(null);
+    bucket.get.mockResolvedValueOnce(avifStored()).mockResolvedValueOnce({
+      ...avifStored(), customMetadata: { revoked: 'true' },
+    });
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(webp, { headers: { 'Content-Type': 'image/webp' } })));
+    const response = await worker.fetch(new Request(compatibleUrl()), env, ctx);
+    expect(response.status).toBe(404);
+    expect(await response.text()).toBe('');
+  });
+
+  it('serves the winning stored copy after concurrent first downloads', async () => {
+    const { bucket, env, ctx } = setup();
+    bucket.put.mockResolvedValue(null);
+    bucket.get.mockResolvedValueOnce(null).mockResolvedValueOnce(avifStored());
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(webp, { headers: { 'Content-Type': 'image/webp' } })));
+    const response = await worker.fetch(new Request(toR2ImageUrl(SRC)), env, ctx);
+    expect(response.status).toBe(200);
+    expect(response.headers.get('X-Mirror')).toBe('hit');
+    expect(response.headers.get('ETag')).toBe('"original"');
+    expect(new Uint8Array(await response.arrayBuffer())).toEqual(png);
+  });
   it('decodes exactly the URL the client encoded', () => {
     const r2 = toR2ImageUrl(SRC);
     expect(r2.startsWith('https://img.queer.guide/r/')).toBe(true);
