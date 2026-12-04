@@ -44,6 +44,16 @@ const destinations: Array<[string, string | null]> = [
   ['kolkata', null],
   ['lima', null],
   ['fort-lauderdale', null],
+  ['palm-springs', null],
+  ['san-diego', 'hillcrest-san-diego'],
+  ['denver', 'capitol-hill-denver'],
+  ['hamburg', 'st-georg-hamburg'],
+  ['phoenix', 'encanto-phoenix'],
+  ['torremolinos', 'torremolinos-la-nogalera'],
+  ['lyon', null],
+  ['montreal', 'le-village-montreal'],
+  ['munich', 'glockenbachviertel'],
+  ['taipei', null],
 ];
 
 for (const [city, district] of destinations) {
@@ -76,6 +86,31 @@ for (const [city, district] of destinations) {
     expect(await venueResponse.text()).not.toMatch(/<meta name="robots" content="noindex/);
   });
 }
+
+test('San Diego introduction credits and metadata survive hydration', async ({ page }) => {
+  await page.goto('/city/san-diego');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('San Diego', {
+    timeout: 20_000,
+  });
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    'content', /^Explore LGBTQ\+ San Diego/,
+  );
+  await page.getByRole('button', { name: 'Read about San Diego', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Introduction sources', exact: true })).toBeVisible();
+  await expect(page.locator('a[href="https://www.sandiego.org/beaches-neighborhoods/uptown-san-diego/hillcrest"]')).toBeVisible();
+});
+
+test('mixed Cafe Berlin identity stays excluded from Torremolinos discovery', async ({ request }) => {
+  const district = await request.get('/villages/torremolinos-la-nogalera', { headers: bot });
+  expect(district.status()).toBe(200);
+  expect(await district.text()).not.toContain('href="/venues/cafe-berlin-10"');
+  const venue = await request.get('/venues/cafe-berlin-10', { headers: bot });
+  expect(venue.status()).toBe(200);
+  const html = await venue.text();
+  expect(html).toContain('rel="canonical" href="https://queer.guide/venues/cafe-berlin-10"');
+  expect(html).toMatch(/<meta name="robots" content="noindex/);
+  expect(html).not.toContain('href="/city/san-juan-1"');
+});
 
 test('Berlin introduction credits are visible and metadata survives hydration', async ({
   page,
