@@ -34,6 +34,16 @@ const destinations: Array<[string, string | null]> = [
   ['santiago', 'barrio-lastarria'],
   ['atlanta', 'midtown-atlanta'],
   ['seattle', 'capitol-hill-seattle'],
+  ['auckland', null],
+  ['dallas', 'oak-lawn-dallas'],
+  ['washington-d-c', 'dupont-circle'],
+  ['sitges', null],
+  ['lisbon', null],
+  ['prague', null],
+  ['vienna', null],
+  ['kolkata', null],
+  ['lima', null],
+  ['fort-lauderdale', null],
 ];
 
 for (const [city, district] of destinations) {
@@ -150,4 +160,34 @@ test('Canal Street excludes source-corrected Calderdale venue', async ({ request
   expect(html).not.toContain('href="/city/london"');
   expect(html).not.toContain('href="/villages/canal-street-manchester"');
   expect(html).toContain('rel="canonical" href="https://queer.guide/venues/ashdene-naturist-club"');
+});
+
+
+test('Dallas introduction credits and metadata survive hydration', async ({ page }) => {
+  await page.goto('/city/dallas');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Dallas', {
+    timeout: 20_000,
+  });
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    'content',
+    /^Explore LGBTQ\+ Dallas/,
+  );
+  await page.getByRole('button', { name: 'Read about Dallas', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Introduction sources', exact: true })).toBeVisible();
+  await expect(page.locator('a[href="https://www.visitdallas.com/neighborhoods/oak-lawn/"]')).toBeVisible();
+});
+
+test('Dupont Circle excludes source-corrected Riverdale Park restroom', async ({ request }) => {
+  const district = await request.get('/villages/dupont-circle', { headers: bot });
+  expect(district.status()).toBe(200);
+  expect(await district.text()).not.toContain('href="/venues/burtons-grill-and-bar"');
+  const venue = await request.get('/venues/burtons-grill-and-bar', { headers: bot });
+  expect(venue.status()).toBe(200);
+  const html = await venue.text();
+  expect(html).toContain('20737');
+  expect(html).toContain('38.9699609');
+  expect(html).toContain('-76.937281');
+  expect(html).not.toContain('href="/city/anchorage"');
+  expect(html).not.toContain('href="/villages/dupont-circle"');
+  expect(html).toContain('rel="canonical" href="https://queer.guide/venues/burtons-grill-and-bar"');
 });
