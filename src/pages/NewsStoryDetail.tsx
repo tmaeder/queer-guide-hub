@@ -11,6 +11,9 @@ import { decodeHtmlEntities } from '@/utils/htmlDecode';
 import { PageLoadingState } from '@/components/layout/PageLoadingState';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PageContainer } from '@/components/layout/PageContainer';
+import { Image } from '@/components/ui/Image';
+import { ExternalImg } from '@/components/ui/ExternalImg';
+import { resolveNewsImage } from '@/utils/resolveNewsImage';
 import { StorySummaryEditor } from '@/components/news/StorySummaryEditor';
 import {
   buildCoverage,
@@ -26,18 +29,25 @@ const formatDate = (iso: string | null | undefined) => {
 };
 
 /** Thumbnail that removes itself when the image fails, instead of a broken-image glyph. */
-function CoverageThumb({ src }: { src: string | null }) {
-  const [failed, setFailed] = useState(false);
-  if (!src || failed) return null;
+function CoverageThumb({ src, prominent = false }: { src: string | null; prominent?: boolean }) {
+  const [failedSource, setFailedSource] = useState<string | null>(null);
+  const source = resolveNewsImage({ imageUrl: src });
+  if (!source || failedSource === source) return null;
   return (
-    <img
+    <ExternalImg
       loading="lazy"
-      src={src}
+      src={source}
+      cfWidth={prominent ? 800 : 240}
+      sizes={prominent ? '(min-width: 768px) 50vw, 100vw' : '120px'}
       alt=""
-      width={120}
-      height={80}
-      onError={() => setFailed(true)}
-      className="aspect-[3/2] h-auto w-16 shrink-0 rounded-element object-cover sm:w-[120px]"
+      width={prominent ? 800 : 120}
+      height={prominent ? 450 : 80}
+      onError={() => setFailedSource(source)}
+      className={
+        prominent
+          ? 'aspect-[16/9] h-auto w-full object-cover'
+          : 'aspect-[3/2] h-auto w-16 shrink-0 rounded-element object-cover sm:w-[120px]'
+      }
     />
   );
 }
@@ -83,20 +93,22 @@ function LeadCard({
   return (
     <LocalizedLink
       to={`/news/${item.article.slug}`}
-      className="flex items-center justify-between gap-4 rounded-panel bg-card p-6 text-inherit no-underline hover:bg-muted sm:p-8"
+      className="flex min-w-0 flex-col overflow-hidden rounded-panel bg-card text-card-foreground no-underline hover:bg-muted"
     >
-      <div className="min-w-0">
-        <CoverageThumb src={item.article.image_url} />
-        <p className="mt-4 text-2xs font-bold uppercase tracking-label text-muted-foreground">
-          {label}
-        </p>
-        <h3 className="mt-2 break-words font-sans text-title font-bold leading-snug">
-          {safeText(decodeHtmlEntities(item.article.title))}
-        </h3>
-        <CoverageMeta item={item} />
-        <p className="m-0 mt-2 text-13 text-muted-foreground">{reason}</p>
+      <CoverageThumb src={item.article.image_url} prominent />
+      <div className="flex items-start gap-4 p-6 md:p-8">
+        <div className="min-w-0 flex-1">
+          <p className="m-0 text-2xs font-bold uppercase tracking-label text-muted-foreground">
+            {label}
+          </p>
+          <h3 className="mt-2 break-words font-sans text-title font-bold leading-snug">
+            {safeText(decodeHtmlEntities(item.article.title))}
+          </h3>
+          <CoverageMeta item={item} />
+          <p className="m-0 mt-2 text-13 text-muted-foreground">{reason}</p>
+        </div>
+        <ArrowRight size={18} className="shrink-0" aria-hidden="true" />
       </div>
-      <ArrowRight size={18} className="shrink-0" aria-hidden="true" />
     </LocalizedLink>
   );
 }
@@ -180,51 +192,80 @@ export default function NewsStoryDetail() {
   const firstDate = formatDate(first?.article.published_at);
   const latestDate = formatDate(latest?.article.published_at ?? story.last_updated_at);
 
-  return (
-    <PageContainer size="reading">
-      <LocalizedLink
-        to="/news"
-        className="mb-6 inline-flex items-center gap-2 text-13 text-muted-foreground no-underline hover:text-foreground"
-      >
-        <ArrowLeft size={14} aria-hidden="true" /> {t('newsDetail.backToNews', 'Back to News')}
-      </LocalizedLink>
+  const heroArticle =
+    story.articles.find(
+      (article) =>
+        article.id === story.hero_article_id && resolveNewsImage({ imageUrl: article.image_url }),
+    ) ?? coverage.find((item) => resolveNewsImage({ imageUrl: item.article.image_url }))?.article;
+  const heroSrc = resolveNewsImage({ imageUrl: heroArticle?.image_url });
 
-      <header className="rounded-panel bg-track-green p-6 text-track-ring md:p-8">
-        <p className="text-2xs font-bold uppercase tracking-label text-inherit">
-          {t('newsStory.eyebrow', 'News · Story')}
-        </p>
-        <h1 className="mt-2 break-words font-display text-headline leading-tight md:text-display">
-          {title}
-        </h1>
-        {story.summary && <p className="mt-4 text-body-lg leading-relaxed">{story.summary}</p>}
-        <StorySummaryEditor
-          storyId={story.id}
-          summary={story.summary}
-          onSaved={(summary) => setStory({ ...story, summary })}
-        />
-        <p className="mt-4 text-13 text-inherit">
-          {labelText}
-          {firstDate && (
-            <>
-              {' · '}
-              {t('newsStory.firstReported', 'First reported {{date}}', { date: firstDate })}
-            </>
-          )}
-          {latestDate && latestDate !== firstDate && (
-            <>
-              {' · '}
-              {t('newsStory.latestUpdate', 'Latest {{date}}', { date: latestDate })}
-            </>
-          )}
-        </p>
-      </header>
+  return (
+    <PageContainer className="flex flex-col gap-4">
+      <div
+        data-news-story-hero=""
+        className="grid overflow-hidden rounded-panel bg-track-green text-track-ring lg:has-[figure_img]:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]"
+      >
+        <figure className="m-0 flex min-w-0 flex-col overflow-hidden bg-card not-has-[img]:hidden">
+          <Image
+            src={heroSrc}
+            alt={title}
+            aspect="card"
+            frameClassName="lg:aspect-auto lg:min-h-80 lg:flex-1"
+            className="lg:absolute lg:inset-0"
+            sizes="(min-width: 1024px) 55vw, 100vw"
+            fit="cover"
+            imageRole="hero"
+            rounded="none"
+            priority
+            collapseWhenMissing
+            fallbackEntityType="news"
+            fallbackKey={story.id}
+          />
+        </figure>
+        <header className="flex min-w-0 flex-col gap-4 p-6 md:p-8">
+          <LocalizedLink
+            to="/news"
+            className="inline-flex min-h-11 self-start items-center gap-2 text-13 text-inherit no-underline hover:underline"
+          >
+            <ArrowLeft size={14} aria-hidden="true" /> {t('newsDetail.backToNews', 'Back to News')}
+          </LocalizedLink>
+
+          <p className="m-0 text-2xs font-bold uppercase tracking-label text-inherit">
+            {t('newsStory.eyebrow', 'News · Story')}
+          </p>
+          <h1 className="m-0 break-words text-balance font-display text-headline leading-tight md:text-display">
+            {title}
+          </h1>
+          {story.summary && <p className="m-0 text-body-lg leading-relaxed">{story.summary}</p>}
+          <StorySummaryEditor
+            storyId={story.id}
+            summary={story.summary}
+            onSaved={(summary) => setStory({ ...story, summary })}
+          />
+          <p className="m-0 text-13 text-inherit">
+            {labelText}
+            {firstDate && (
+              <>
+                {' · '}
+                {t('newsStory.firstReported', 'First reported {{date}}', { date: firstDate })}
+              </>
+            )}
+            {latestDate && latestDate !== firstDate && (
+              <>
+                {' · '}
+                {t('newsStory.latestUpdate', 'Latest {{date}}', { date: latestDate })}
+              </>
+            )}
+          </p>
+        </header>
+      </div>
 
       {first ? (
-        <section aria-labelledby="story-coverage" className="mt-6">
-          <h2 id="story-coverage" className="font-sans text-title font-bold">
+        <section aria-labelledby="story-coverage" className="flex flex-col gap-4">
+          <h2 id="story-coverage" className="m-0 font-sans text-title font-bold">
             {t('newsStory.coverage', 'Coverage')}
           </h2>
-          <div className="mt-4 flex flex-col gap-4">
+          <div className="grid gap-4 md:grid-cols-2 [&>a:only-child]:col-span-full">
             <LeadCard
               item={first}
               label={t('newsStory.startHere', 'Start here')}
@@ -241,12 +282,19 @@ export default function NewsStoryDetail() {
 
           {rest.length > 0 && (
             <>
-              <h3 className="mt-8 font-sans text-base font-bold">
+              <h3 className="m-0 mt-4 font-sans text-base font-bold">
                 {t('newsStory.otherReports', 'Other reports, oldest first')}
               </h3>
-              <ol className="m-0 mt-2 flex list-none flex-col gap-4 p-0">
-                {rest.map((item) => (
-                  <li key={item.article.id}>
+              <ol className="m-0 grid list-none gap-4 p-0 md:grid-cols-2">
+                {rest.map((item, index) => (
+                  <li
+                    key={item.article.id}
+                    className={
+                      index === rest.length - 1 && rest.length % 2 === 1
+                        ? 'md:col-span-2'
+                        : undefined
+                    }
+                  >
                     <LocalizedLink
                       to={`/news/${item.article.slug}`}
                       className="flex items-start gap-4 rounded-panel bg-card p-6 text-card-foreground no-underline hover:bg-muted"
@@ -266,7 +314,7 @@ export default function NewsStoryDetail() {
           )}
         </section>
       ) : (
-        <p className="mt-6 text-muted-foreground">
+        <p className="m-0 text-muted-foreground">
           {t('newsStory.unavailable', 'Coverage is currently unavailable.')}
         </p>
       )}
