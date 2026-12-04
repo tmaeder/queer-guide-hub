@@ -49,6 +49,9 @@ for (const width of [390, 1280]) {
     expect(playback.fit).toBe('cover');
     const stage = await page.locator('.knowledge-topic-illustration').boundingBox();
     expect(stage!.height).toBeGreaterThan(200);
+    const mediaTile = await page.locator('.knowledge-topic-photo').boundingBox();
+    expect(Math.abs(stage!.height - mediaTile!.height)).toBeLessThan(2);
+    expect(Math.abs(stage!.y - mediaTile!.y)).toBeLessThan(2);
     if (width < 1024) expect(stage!.width / stage!.height).toBeCloseTo(4 / 3, 1);
     else {
       const opening = await page.locator('.knowledge-topic .knowledge-bento-opening').boundingBox();

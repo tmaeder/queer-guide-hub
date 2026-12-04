@@ -811,11 +811,18 @@
     "audio": false,
     "file": "aftercare.mp4",
     "poster": "aftercare.webp",
-    "width": 960,
-    "height": 540,
-    "bytes": 158151,
+    "width": 1920,
+    "height": 1080,
+    "bytes": 2453504,
     "displayFit": "cover",
-    "displayPosition": "50% 50%"
+    "displayPosition": "50% 50%",
+    "encoding": {
+      "codec": "H.264",
+      "crf": 20,
+      "maximumEdge": 1920,
+      "pixelFormat": "yuv420p",
+      "fastStart": true
+    }
   },
   {
     "slug": "sex-toy",
@@ -831,11 +838,18 @@
     "audio": false,
     "file": "sex-toy.mp4",
     "poster": "sex-toy.webp",
-    "width": 960,
-    "height": 506,
-    "bytes": 193316,
+    "width": 1920,
+    "height": 1012,
+    "bytes": 1679972,
     "displayFit": "cover",
-    "displayPosition": "50% 50%"
+    "displayPosition": "50% 50%",
+    "encoding": {
+      "codec": "H.264",
+      "crf": 20,
+      "maximumEdge": 1920,
+      "pixelFormat": "yuv420p",
+      "fastStart": true
+    }
   },
   {
     "slug": "vibrator",
@@ -851,11 +865,18 @@
     "audio": false,
     "file": "vibrator.mp4",
     "poster": "vibrator.webp",
-    "width": 380,
-    "height": 720,
-    "bytes": 99190,
+    "width": 1012,
+    "height": 1920,
+    "bytes": 1389603,
     "displayFit": "cover",
-    "displayPosition": "50% 50%"
+    "displayPosition": "50% 50%",
+    "encoding": {
+      "codec": "H.264",
+      "crf": 20,
+      "maximumEdge": 1920,
+      "pixelFormat": "yuv420p",
+      "fastStart": true
+    }
   },
   {
     "slug": "flirting",
@@ -871,11 +892,18 @@
     "audio": false,
     "file": "flirting.mp4",
     "poster": "flirting.webp",
-    "width": 960,
-    "height": 540,
-    "bytes": 207522,
+    "width": 1920,
+    "height": 1080,
+    "bytes": 2107129,
     "displayFit": "cover",
-    "displayPosition": "50% 50%"
+    "displayPosition": "50% 50%",
+    "encoding": {
+      "codec": "H.264",
+      "crf": 20,
+      "maximumEdge": 1920,
+      "pixelFormat": "yuv420p",
+      "fastStart": true
+    }
   },
   {
     "slug": "affection",
@@ -891,11 +919,18 @@
     "audio": false,
     "file": "affection.mp4",
     "poster": "affection.webp",
-    "width": 406,
-    "height": 720,
-    "bytes": 173389,
+    "width": 1080,
+    "height": 1920,
+    "bytes": 3681187,
     "displayFit": "cover",
-    "displayPosition": "50% 60%"
+    "displayPosition": "50% 60%",
+    "encoding": {
+      "codec": "H.264",
+      "crf": 20,
+      "maximumEdge": 1920,
+      "pixelFormat": "yuv420p",
+      "fastStart": true
+    }
   },
   {
     "slug": "cuddling",
@@ -911,11 +946,18 @@
     "audio": false,
     "file": "cuddling.mp4",
     "poster": "cuddling.webp",
-    "width": 380,
-    "height": 720,
-    "bytes": 392266,
+    "width": 1012,
+    "height": 1920,
+    "bytes": 4463306,
     "displayFit": "cover",
-    "displayPosition": "50% 90%"
+    "displayPosition": "50% 90%",
+    "encoding": {
+      "codec": "H.264",
+      "crf": 20,
+      "maximumEdge": 1920,
+      "pixelFormat": "yuv420p",
+      "fastStart": true
+    }
   },
   {
     "slug": "friendship",
@@ -931,11 +973,18 @@
     "audio": false,
     "file": "friendship.mp4",
     "poster": "friendship.webp",
-    "width": 960,
-    "height": 540,
-    "bytes": 614092,
+    "width": 1920,
+    "height": 1080,
+    "bytes": 6471212,
     "displayFit": "cover",
-    "displayPosition": "50% 50%"
+    "displayPosition": "50% 50%",
+    "encoding": {
+      "codec": "H.264",
+      "crf": 20,
+      "maximumEdge": 1920,
+      "pixelFormat": "yuv420p",
+      "fastStart": true
+    }
   },
   {
     "slug": "love",
@@ -951,11 +1000,18 @@
     "audio": false,
     "file": "love.mp4",
     "poster": "love.webp",
-    "width": 960,
-    "height": 540,
-    "bytes": 496010,
+    "width": 1920,
+    "height": 1080,
+    "bytes": 4818582,
     "displayFit": "cover",
-    "displayPosition": "50% 50%"
+    "displayPosition": "50% 50%",
+    "encoding": {
+      "codec": "H.264",
+      "crf": 20,
+      "maximumEdge": 1920,
+      "pixelFormat": "yuv420p",
+      "fastStart": true
+    }
   },
   {
     "slug": "romance",
@@ -971,11 +1027,18 @@
     "audio": false,
     "file": "romance.mp4",
     "poster": "romance.webp",
-    "width": 380,
-    "height": 720,
-    "bytes": 332162,
+    "width": 1012,
+    "height": 1920,
+    "bytes": 3397959,
     "displayFit": "cover",
-    "displayPosition": "50% 30%"
+    "displayPosition": "50% 30%",
+    "encoding": {
+      "codec": "H.264",
+      "crf": 20,
+      "maximumEdge": 1920,
+      "pixelFormat": "yuv420p",
+      "fastStart": true
+    }
   },
   {
     "slug": "news-pride",
@@ -991,11 +1054,18 @@
     "audio": false,
     "file": "news-pride.mp4",
     "poster": "news-pride.webp",
-    "width": 960,
-    "height": 540,
-    "bytes": 506518,
+    "width": 1920,
+    "height": 1080,
+    "bytes": 5199990,
     "displayFit": "cover",
-    "displayPosition": "50% 50%"
+    "displayPosition": "50% 50%",
+    "encoding": {
+      "codec": "H.264",
+      "crf": 20,
+      "maximumEdge": 1920,
+      "pixelFormat": "yuv420p",
+      "fastStart": true
+    }
   },
   {
     "slug": "drag",
@@ -1011,11 +1081,18 @@
     "audio": false,
     "file": "drag.mp4",
     "poster": "drag.webp",
-    "width": 380,
-    "height": 720,
-    "bytes": 510327,
+    "width": 1012,
+    "height": 1920,
+    "bytes": 5345195,
     "displayFit": "cover",
-    "displayPosition": "50% 25%"
+    "displayPosition": "50% 25%",
+    "encoding": {
+      "codec": "H.264",
+      "crf": 20,
+      "maximumEdge": 1920,
+      "pixelFormat": "yuv420p",
+      "fastStart": true
+    }
   },
   {
     "slug": "gay-bar",
@@ -1031,11 +1108,18 @@
     "audio": false,
     "file": "gay-bar.mp4",
     "poster": "gay-bar.webp",
-    "width": 960,
-    "height": 506,
-    "bytes": 651207,
+    "width": 1920,
+    "height": 1012,
+    "bytes": 5212285,
     "displayFit": "cover",
-    "displayPosition": "50% 50%"
+    "displayPosition": "50% 50%",
+    "encoding": {
+      "codec": "H.264",
+      "crf": 20,
+      "maximumEdge": 1920,
+      "pixelFormat": "yuv420p",
+      "fastStart": true
+    }
   },
   {
     "slug": "leather",
@@ -1051,11 +1135,18 @@
     "audio": false,
     "file": "leather.mp4",
     "poster": "leather.webp",
-    "width": 406,
-    "height": 720,
-    "bytes": 319580,
+    "width": 1080,
+    "height": 1920,
+    "bytes": 4578562,
     "displayFit": "cover",
-    "displayPosition": "50% 50%"
+    "displayPosition": "50% 50%",
+    "encoding": {
+      "codec": "H.264",
+      "crf": 20,
+      "maximumEdge": 1920,
+      "pixelFormat": "yuv420p",
+      "fastStart": true
+    }
   },
   {
     "slug": "self-care",
@@ -1071,11 +1162,18 @@
     "audio": false,
     "file": "self-care.mp4",
     "poster": "self-care.webp",
-    "width": 406,
-    "height": 720,
-    "bytes": 319498,
+    "width": 1080,
+    "height": 1920,
+    "bytes": 6806271,
     "displayFit": "cover",
-    "displayPosition": "50% 65%"
+    "displayPosition": "50% 65%",
+    "encoding": {
+      "codec": "H.264",
+      "crf": 20,
+      "maximumEdge": 1920,
+      "pixelFormat": "yuv420p",
+      "fastStart": true
+    }
   },
   {
     "slug": "sauna",
@@ -1091,11 +1189,18 @@
     "audio": false,
     "file": "sauna.mp4",
     "poster": "sauna.webp",
-    "width": 380,
-    "height": 720,
-    "bytes": 191143,
+    "width": 1012,
+    "height": 1920,
+    "bytes": 3941113,
     "displayFit": "cover",
-    "displayPosition": "50% 35%"
+    "displayPosition": "50% 35%",
+    "encoding": {
+      "codec": "H.264",
+      "crf": 20,
+      "maximumEdge": 1920,
+      "pixelFormat": "yuv420p",
+      "fastStart": true
+    }
   },
   {
     "slug": "swimming",
@@ -1111,11 +1216,18 @@
     "audio": false,
     "file": "swimming.mp4",
     "poster": "swimming.webp",
-    "width": 380,
-    "height": 720,
-    "bytes": 496852,
+    "width": 1012,
+    "height": 1920,
+    "bytes": 6960320,
     "displayFit": "cover",
-    "displayPosition": "50% 85%"
+    "displayPosition": "50% 85%",
+    "encoding": {
+      "codec": "H.264",
+      "crf": 20,
+      "maximumEdge": 1920,
+      "pixelFormat": "yuv420p",
+      "fastStart": true
+    }
   },
   {
     "slug": "communication",
