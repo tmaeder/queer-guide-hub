@@ -4,10 +4,17 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { createInstance } from 'i18next';
 import { I18nextProvider } from 'react-i18next';
 import en from '@/i18n/locales/en.json';
-import KnowledgePlaces, { groupKnowledgePlaces } from '../KnowledgePlaces';
-import { useKnowledgePlaces, type KnowledgePlacesData } from '@/hooks/useKnowledgePlaces';
+import KnowledgePlaces from '../KnowledgePlaces';
+import {
+  useKnowledgePlaces,
+  groupKnowledgePlaces,
+  type KnowledgePlacesData,
+} from '@/hooks/useKnowledgePlaces';
 
-vi.mock('@/hooks/useKnowledgePlaces', () => ({ useKnowledgePlaces: vi.fn() }));
+vi.mock('@/hooks/useKnowledgePlaces', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/hooks/useKnowledgePlaces')>()),
+  useKnowledgePlaces: vi.fn(),
+}));
 vi.mock('@/hooks/useMeta', () => ({ useMeta: vi.fn() }));
 const data: KnowledgePlacesData = {
   countries: [
@@ -81,6 +88,58 @@ describe('Knowledge places hierarchy', () => {
 });
 
 describe('Knowledge places page', () => {
+  it('opens with credited magazine features and a complete unselected country index', () => {
+    vi.mocked(useKnowledgePlaces).mockReturnValue({
+      data: {
+        ...data,
+        countries: [
+          ...data.countries,
+          {
+            id: 'de',
+            name: 'Germany',
+            slug: 'germany',
+            image_url: 'https://img.queer.guide/germany.jpg',
+            image_metadata: {
+              alt: 'Berlin Pride',
+              photographer: 'Lucas Werkmeister',
+              license: 'CC BY 4.0',
+              photographer_url: 'https://commons.wikimedia.org/wiki/File:Berlin.jpg',
+            },
+          },
+          { id: 'mx', name: 'Mexico', slug: 'mexico' },
+        ],
+      },
+      isPending: false,
+      isError: false,
+    } as ReturnType<typeof useKnowledgePlaces>);
+    show('/de/knowledge/places');
+    const magazine = screen.getByRole('region', { name: 'Featured places' });
+    expect(within(magazine).getAllByTestId('places-feature')).toHaveLength(3);
+    expect(within(magazine).getByRole('link', { name: 'Germany: Country guide' })).toHaveAttribute(
+      'href',
+      '/de/country/germany',
+    );
+    expect(within(magazine).getByRole('img', { name: 'Berlin Pride' })).toHaveAttribute(
+      'referrerpolicy',
+      'no-referrer',
+    );
+    const credit = within(magazine).getByRole('link', { name: 'Lucas Werkmeister · CC BY 4.0' });
+    expect(credit).toHaveAttribute('href', 'https://commons.wikimedia.org/wiki/File:Berlin.jpg');
+    expect(credit.closest('figure')).not.toBeNull();
+    expect(credit.closest('a')?.querySelector('a')).toBeNull();
+    const index = screen.getByRole('complementary', { name: 'Country index' });
+    expect(within(index).getAllByRole('button')).toHaveLength(4);
+    expect(index.querySelector('[aria-current]')).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Country guide' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Browse all places' })).toHaveAttribute(
+      'href',
+      '#places-directory',
+    );
+    fireEvent.click(within(index).getByRole('button', { name: 'Iceland' }));
+    expect(screen.queryByRole('region', { name: 'Featured places' })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Iceland', level: 2 })).toBeInTheDocument();
+    expect(screen.getByLabelText('URL')).toHaveTextContent('country=iceland');
+  });
   it('provides active localized navigation, URL search, hierarchy counts and detail links', () => {
     show('/de/knowledge/places?keep=1');
     const nav = screen.getByRole('navigation', { name: 'Knowledge sections' });

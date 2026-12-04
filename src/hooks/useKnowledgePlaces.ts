@@ -20,6 +20,68 @@ export interface KnowledgePlacesData {
   villages: KnowledgePlace[];
 }
 
+interface CityGroup {
+  place: KnowledgePlace;
+  villages: KnowledgePlace[];
+}
+export interface CountryGroup {
+  place: KnowledgePlace;
+  cities: CityGroup[];
+  villages: KnowledgePlace[];
+}
+export const normalizePlaceName = (value: string) =>
+  value
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLocaleLowerCase();
+
+export function groupKnowledgePlaces(data: KnowledgePlacesData, query: string, locale: string) {
+  const compare = (a: KnowledgePlace, b: KnowledgePlace) => a.name.localeCompare(b.name, locale);
+  const countries = new Map<string, CountryGroup>(
+    data.countries.map((place) => [place.id, { place, cities: [], villages: [] }]),
+  );
+  const cities = new Map<string, CityGroup>();
+  const unknown: CountryGroup = {
+    place: { id: 'unassigned', name: '', slug: '' },
+    cities: [],
+    villages: [],
+  };
+  for (const place of data.cities) {
+    const city = { place, villages: [] };
+    cities.set(place.id, city);
+    (countries.get(place.country_id ?? '') ?? unknown).cities.push(city);
+  }
+  for (const village of data.villages) {
+    const city = cities.get(village.city_id ?? '');
+    if (city) city.villages.push(village);
+    else (countries.get(village.country_id ?? '') ?? unknown).villages.push(village);
+  }
+  const needle = normalizePlaceName(query.trim());
+  const matches = (place: KnowledgePlace) => normalizePlaceName(place.name).includes(needle);
+  const groups = [...countries.values()].sort((a, b) => compare(a.place, b.place));
+  if (unknown.cities.length || unknown.villages.length) groups.push(unknown);
+  return groups
+    .map((country) => {
+      const countryMatches =
+        !needle || (country.place.id !== 'unassigned' && matches(country.place));
+      return {
+        ...country,
+        cities: country.cities
+          .map((city) => ({
+            ...city,
+            villages: city.villages
+              .filter((v) => countryMatches || matches(city.place) || matches(v))
+              .sort(compare),
+          }))
+          .filter((city) => countryMatches || matches(city.place) || city.villages.length > 0)
+          .sort((a, b) => compare(a.place, b.place)),
+        villages: country.villages.filter((v) => countryMatches || matches(v)).sort(compare),
+        matches: countryMatches,
+      };
+    })
+    .filter((country) => country.matches || country.cities.length || country.villages.length);
+}
+
 // Walk every page: PostgREST caps a response even when no limit is requested.
 export async function fetchKnowledgePlaces(): Promise<KnowledgePlacesData> {
   async function read(table: 'countries' | 'cities' | 'queer_villages') {

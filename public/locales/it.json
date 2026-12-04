@@ -210,7 +210,7 @@
     "places": {
       "search": "Cerca paesi, città e quartieri queer",
       "scope": "Luoghi presenti in Queer Guide. I villaggi includono quartieri e distretti queer.",
-      "directory": "Elenco geografico",
+      "directory": "Elenco completo",
       "unassignedCountry": "Paese non registrato",
       "unassignedCity": "Città non registrata",
       "browseCountry": "Esplora città e quartieri",
@@ -241,7 +241,13 @@
         "NA": "America settentrionale",
         "OC": "Oceania",
         "SA": "America meridionale"
-      }
+      },
+      "featureDescription": "Città e quartieri queer.",
+      "featuredPlaces": "Luoghi in evidenza",
+      "featuredCities": "Città in evidenza",
+      "citiesCommunities": "Città, comunità, quartieri queer",
+      "browseAll": "Vedi tutti i luoghi",
+      "browseContinent": "Sfoglia per continente"
     }
   },
   "eventTypes": {
