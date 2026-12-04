@@ -813,7 +813,9 @@
     "poster": "aftercare.webp",
     "width": 960,
     "height": 540,
-    "bytes": 158151
+    "bytes": 158151,
+    "displayFit": "cover",
+    "displayPosition": "50% 50%"
   },
   {
     "slug": "sex-toy",
@@ -831,7 +833,9 @@
     "poster": "sex-toy.webp",
     "width": 960,
     "height": 506,
-    "bytes": 193316
+    "bytes": 193316,
+    "displayFit": "cover",
+    "displayPosition": "50% 50%"
   },
   {
     "slug": "vibrator",
@@ -849,7 +853,9 @@
     "poster": "vibrator.webp",
     "width": 380,
     "height": 720,
-    "bytes": 99190
+    "bytes": 99190,
+    "displayFit": "cover",
+    "displayPosition": "50% 50%"
   },
   {
     "slug": "flirting",
@@ -867,7 +873,9 @@
     "poster": "flirting.webp",
     "width": 960,
     "height": 540,
-    "bytes": 207522
+    "bytes": 207522,
+    "displayFit": "cover",
+    "displayPosition": "50% 50%"
   },
   {
     "slug": "affection",
@@ -885,7 +893,9 @@
     "poster": "affection.webp",
     "width": 406,
     "height": 720,
-    "bytes": 173389
+    "bytes": 173389,
+    "displayFit": "cover",
+    "displayPosition": "50% 60%"
   },
   {
     "slug": "cuddling",
@@ -903,7 +913,9 @@
     "poster": "cuddling.webp",
     "width": 380,
     "height": 720,
-    "bytes": 392266
+    "bytes": 392266,
+    "displayFit": "cover",
+    "displayPosition": "50% 90%"
   },
   {
     "slug": "friendship",
@@ -921,7 +933,9 @@
     "poster": "friendship.webp",
     "width": 960,
     "height": 540,
-    "bytes": 614092
+    "bytes": 614092,
+    "displayFit": "cover",
+    "displayPosition": "50% 50%"
   },
   {
     "slug": "love",
@@ -939,7 +953,9 @@
     "poster": "love.webp",
     "width": 960,
     "height": 540,
-    "bytes": 496010
+    "bytes": 496010,
+    "displayFit": "cover",
+    "displayPosition": "50% 50%"
   },
   {
     "slug": "romance",
@@ -957,7 +973,9 @@
     "poster": "romance.webp",
     "width": 380,
     "height": 720,
-    "bytes": 332162
+    "bytes": 332162,
+    "displayFit": "cover",
+    "displayPosition": "50% 30%"
   },
   {
     "slug": "news-pride",
@@ -975,7 +993,9 @@
     "poster": "news-pride.webp",
     "width": 960,
     "height": 540,
-    "bytes": 506518
+    "bytes": 506518,
+    "displayFit": "cover",
+    "displayPosition": "50% 50%"
   },
   {
     "slug": "drag",
@@ -993,7 +1013,9 @@
     "poster": "drag.webp",
     "width": 380,
     "height": 720,
-    "bytes": 510327
+    "bytes": 510327,
+    "displayFit": "cover",
+    "displayPosition": "50% 25%"
   },
   {
     "slug": "gay-bar",
@@ -1011,7 +1033,9 @@
     "poster": "gay-bar.webp",
     "width": 960,
     "height": 506,
-    "bytes": 651207
+    "bytes": 651207,
+    "displayFit": "cover",
+    "displayPosition": "50% 50%"
   },
   {
     "slug": "leather",
@@ -1029,7 +1053,9 @@
     "poster": "leather.webp",
     "width": 406,
     "height": 720,
-    "bytes": 319580
+    "bytes": 319580,
+    "displayFit": "cover",
+    "displayPosition": "50% 50%"
   },
   {
     "slug": "self-care",
@@ -1047,7 +1073,9 @@
     "poster": "self-care.webp",
     "width": 406,
     "height": 720,
-    "bytes": 319498
+    "bytes": 319498,
+    "displayFit": "cover",
+    "displayPosition": "50% 65%"
   },
   {
     "slug": "sauna",
@@ -1065,7 +1093,9 @@
     "poster": "sauna.webp",
     "width": 380,
     "height": 720,
-    "bytes": 191143
+    "bytes": 191143,
+    "displayFit": "cover",
+    "displayPosition": "50% 35%"
   },
   {
     "slug": "swimming",
@@ -1083,7 +1113,9 @@
     "poster": "swimming.webp",
     "width": 380,
     "height": 720,
-    "bytes": 496852
+    "bytes": 496852,
+    "displayFit": "cover",
+    "displayPosition": "50% 85%"
   },
   {
     "slug": "communication",

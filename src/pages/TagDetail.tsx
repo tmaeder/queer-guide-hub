@@ -1149,7 +1149,7 @@ export default function TagDetail() {
                   ? t('common.video', 'Video')
                   : t('tags.photo.eyebrow', 'Photograph')
               }
-              className={`${SECTION_SCROLL_MARGIN} w-full`}
+              className={`${SECTION_SCROLL_MARGIN} h-full w-full`}
             >
               {topicMedia ? (
                 <KnowledgeTopicMedia media={topicMedia} priority />

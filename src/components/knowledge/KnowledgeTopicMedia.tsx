@@ -1,3 +1,4 @@
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 import type { KnowledgeTopicMediaAsset } from '@/config/knowledgeTopicMedia';
 
 export function KnowledgeTopicMedia({
@@ -8,10 +9,12 @@ export function KnowledgeTopicMedia({
   priority?: boolean;
 }) {
   const base = '/images/knowledge/topics/';
+  const reducedMotion = useReducedMotion();
+  const illustration = media.kind === 'video';
   return (
-    <figure className="m-0 min-w-0">
-      <div>
-        {media.kind === 'video' ? (
+    <figure className={illustration ? 'knowledge-topic-motion m-0 min-w-0' : 'm-0 min-w-0'}>
+      <div className={illustration ? 'knowledge-topic-illustration' : undefined}>
+        {illustration && !reducedMotion ? (
           <video
             key={media.file}
             src={`${base}${media.file}`}
@@ -19,22 +22,29 @@ export function KnowledgeTopicMedia({
             width={media.width}
             height={media.height}
             aria-label={media.alt}
-            controls
+            autoPlay
+            loop
             playsInline
             muted
-            preload="none"
-            className="max-h-[32rem] w-full rounded-container object-contain"
+            preload="metadata"
+            className="absolute inset-0 h-full w-full object-cover"
+            style={{ objectPosition: media.position }}
           />
         ) : (
           <img
-            src={`${base}${media.file}`}
+            src={`${base}${illustration ? media.poster : media.file}`}
             width={media.width}
             height={media.height}
             alt={media.alt}
             loading={priority ? 'eager' : 'lazy'}
             fetchPriority={priority ? 'high' : 'auto'}
             decoding="async"
-            className="h-auto max-h-[32rem] w-full rounded-container object-contain"
+            className={
+              illustration
+                ? 'absolute inset-0 h-full w-full object-cover'
+                : 'h-auto max-h-[32rem] w-full rounded-container object-contain'
+            }
+            style={illustration ? { objectPosition: media.position } : undefined}
           />
         )}
       </div>

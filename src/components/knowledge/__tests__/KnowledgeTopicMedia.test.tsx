@@ -1,11 +1,17 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const motionPreference = vi.hoisted(() => ({ reduced: false }));
+vi.mock('@/hooks/useReducedMotion', () => ({ useReducedMotion: () => motionPreference.reduced }));
 import { KnowledgeTopicMedia } from '../KnowledgeTopicMedia';
 import { KNOWLEDGE_TOPIC_MEDIA, knowledgeTopicMediaForSlug } from '@/config/knowledgeTopicMedia';
 
 describe('Curated topic media', () => {
+  beforeEach(() => {
+    motionPreference.reduced = false;
+  });
   it('ships distinct, credited library derivatives without orphaned files', () => {
     const directory = resolve('public/images/knowledge/topics');
     const credits = JSON.parse(readFileSync(resolve(directory, 'credits.json'), 'utf8'));
@@ -48,17 +54,28 @@ describe('Curated topic media', () => {
     expect(screen.getByRole('link', { name: media.credit })).toHaveAttribute('href', media.source);
   });
 
-  it('keeps silent clips click-to-play with posters and no preload', () => {
+  it('autoplays silent illustrative clips without player UI', () => {
     const media = KNOWLEDGE_TOPIC_MEDIA.aftercare;
     const { container } = render(<KnowledgeTopicMedia media={media} />);
     const video = container.querySelector('video')!;
     expect(video).toHaveAttribute('aria-label', media.alt);
     expect(video).toHaveAttribute('poster', `/images/knowledge/topics/${media.poster}`);
-    expect(video).toHaveAttribute('controls');
+    expect(video).not.toHaveAttribute('controls');
     expect(video).toHaveAttribute('playsinline');
-    expect(video).toHaveAttribute('preload', 'none');
-    expect(video).not.toHaveAttribute('autoplay');
-    expect(video).not.toHaveAttribute('loop');
+    expect(video).toHaveAttribute('preload', 'metadata');
+    expect(video).toHaveAttribute('autoplay');
+    expect(video).toHaveAttribute('loop');
     expect(video.muted).toBe(true);
+  });
+
+  it('uses a still poster without mounting video when reduced motion is requested', () => {
+    motionPreference.reduced = true;
+    const media = KNOWLEDGE_TOPIC_MEDIA.drag;
+    const { container } = render(<KnowledgeTopicMedia media={media} />);
+    expect(container.querySelector('video')).not.toBeInTheDocument();
+    expect(screen.getByRole('img', { name: media.alt })).toHaveAttribute(
+      'src',
+      `/images/knowledge/topics/${media.poster}`,
+    );
   });
 });

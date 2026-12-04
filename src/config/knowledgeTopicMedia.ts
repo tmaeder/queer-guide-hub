@@ -2,6 +2,7 @@ export interface KnowledgeTopicMediaAsset {
   kind: 'photo' | 'video';
   file: string;
   poster?: string;
+  position?: string;
   width: number;
   height: number;
   alt: string;
@@ -544,6 +545,7 @@ export const KNOWLEDGE_TOPIC_MEDIA: Record<string, KnowledgeTopicMediaAsset> = {
     height: 506,
   },
   vibrator: {
+    position: '50% 50%',
     kind: 'video',
     alt: 'A hand holding a white and turquoise vibrator against a blue background.',
     credit: 'Pexels',
@@ -564,6 +566,7 @@ export const KNOWLEDGE_TOPIC_MEDIA: Record<string, KnowledgeTopicMediaAsset> = {
     height: 540,
   },
   affection: {
+    position: '50% 60%',
     kind: 'video',
     alt: 'Two hands clasped together on white bedding.',
     credit: 'Pexels',
@@ -574,6 +577,7 @@ export const KNOWLEDGE_TOPIC_MEDIA: Record<string, KnowledgeTopicMediaAsset> = {
     height: 720,
   },
   cuddling: {
+    position: '50% 90%',
     kind: 'video',
     alt: 'Two clothed adults hugging while lying on a bed.',
     credit: 'Pexels',
@@ -604,6 +608,7 @@ export const KNOWLEDGE_TOPIC_MEDIA: Record<string, KnowledgeTopicMediaAsset> = {
     height: 540,
   },
   romance: {
+    position: '50% 30%',
     kind: 'video',
     alt: 'Two adults exchanging flowers and sharing a kiss.',
     credit: 'Pexels',
@@ -624,6 +629,7 @@ export const KNOWLEDGE_TOPIC_MEDIA: Record<string, KnowledgeTopicMediaAsset> = {
     height: 540,
   },
   drag: {
+    position: '50% 25%',
     kind: 'video',
     alt: 'A performer with a white wig holding a microphone before a red curtain.',
     credit: 'Pexels',
@@ -654,6 +660,7 @@ export const KNOWLEDGE_TOPIC_MEDIA: Record<string, KnowledgeTopicMediaAsset> = {
     height: 720,
   },
   'self-care': {
+    position: '50% 65%',
     kind: 'video',
     alt: 'A person gently touching their face in soft daylight.',
     credit: 'Pexels',
@@ -664,6 +671,7 @@ export const KNOWLEDGE_TOPIC_MEDIA: Record<string, KnowledgeTopicMediaAsset> = {
     height: 720,
   },
   sauna: {
+    position: '50% 35%',
     kind: 'video',
     alt: 'Adults sitting in a steam-filled sauna.',
     credit: 'Pexels',
@@ -674,6 +682,7 @@ export const KNOWLEDGE_TOPIC_MEDIA: Record<string, KnowledgeTopicMediaAsset> = {
     height: 720,
   },
   swimming: {
+    position: '50% 85%',
     kind: 'video',
     alt: 'A person swimming in a lake beside trees.',
     credit: 'Pexels',
