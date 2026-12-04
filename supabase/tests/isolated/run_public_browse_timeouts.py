@@ -1,0 +1,191 @@
+#!/usr/bin/env python3
+"""Preserve public browse results/security while removing repeated wide work."""
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[3]
+PG = Path(os.environ.get('PG_BINDIR', '/opt/homebrew/opt/postgresql@17/bin'))
+migration, = (ROOT / 'supabase/migrations').glob('*_public_browse_query_timeouts.sql')
+baseline = (ROOT / 'supabase/migrations/00000000000000_baseline.sql').read_text()
+tree = re.search(r'CREATE OR REPLACE FUNCTION "public"\."get_category_tree"[\s\S]+?\$\$;', baseline).group()
+venue_source = (ROOT / 'supabase/migrations/99991790194000_city_relationship_integrity.sql').read_text()
+venue = re.search(r'create or replace function public\.rpc_venues_ranked\([\s\S]+?\$function\$;', venue_source, re.I).group()
+venue = venue.replace('public.rpc_venues_ranked(', 'api_private.rpc_venues_ranked(', 1)
+schema = """
+create schema auth; create schema api_private;
+create role anon nologin; create role authenticated nologin;
+create function auth.uid() returns uuid language sql stable as $$
+ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
+create function public.immutable_unaccent(text) returns text language sql immutable as $$select translate($1,'éü','eu')$$;
+create table profiles(user_id uuid,discovery_profile jsonb);
+create table venue_checkins(user_id uuid,venue_id uuid);
+create table venues(
+ id uuid primary key,name text,description text,address text,city text,category text,
+ latitude numeric,longitude numeric,city_id uuid,country_id uuid,created_at timestamptz,
+ is_featured boolean,verified boolean,tags text[],target_groups text[],amenities text[],
+ services text[],accessibility_attributes text[],price_range int,data_source text,
+ duplicate_of_id uuid,closed_at timestamptz,safety_gated boolean,payload text
+);
+insert into venues
+select md5(i::text)::uuid,case when i%17<>0 then 'Venue '||i end,
+ 'Description '||i,'Address '||i,case when i%4=0 then 'Bérlin' when i%4=1 then 'Berlin' else 'Rome' end,
+ case when i%2=0 then 'bar' else 'club' end,
+ case when i%11<>0 then 52+i%10/100.0 end,case when i%13<>0 then 13+i%10/100.0 end,
+ case when i%3<>0 then md5('city-'||(i%2))::uuid end,md5('country-'||(i%2))::uuid,
+ case when i%19<>0 then now()-((i%400)||' days')::interval end,
+ case when i%23<>0 then i%7=0 end,case when i%29<>0 then i%5=0 end,
+ array[case when i%2=0 then 'dance' else 'music' end],array['queer'],array['wifi'],array['food'],array['step-free'],
+ i%4,case when i%37=0 then 'refuge-restrooms' end,
+ case when i%41=0 then md5('duplicate')::uuid end,case when i%43=0 then now() end,
+ case when i%31<>0 then i%3=0 end,repeat(md5(i::text),64)
+from generate_series(1,1200)i;
+insert into profiles values(md5('user')::uuid,'{"categories":["bar"],"tags":["dance"],"target_groups":["queer"]}');
+insert into venue_checkins select md5('user')::uuid,id from venues where category='bar' limit 5;
+create table tag_categories(id uuid primary key,parent_id uuid,level int,name text,slug text,
+ sort_order int,description text,color text);
+create table unified_tags(id uuid primary key,status text,is_sensitive boolean,slug text,name text);
+create table tag_category_assignments(id uuid primary key,category_id uuid,tag_id uuid);
+insert into tag_categories
+select md5('cat-'||i)::uuid,case when i>10 then md5('cat-'||(1+(i%9)))::uuid end,
+ case when i<=10 then 0 else 1 end,'Category '||i,'cat-'||i,i,'Description',null
+from generate_series(1,100)i;
+insert into tag_categories values(md5('grandchild')::uuid,md5('cat-11')::uuid,2,'Grandchild','grandchild',101,null,null);
+insert into unified_tags
+select md5('tag-'||i)::uuid,case when i%7=0 then 'inactive' else 'active' end,i%5=0,case when i<=100 then 'mat-'||i else 'other-'||i end,'Tag '||i
+from generate_series(1,4000)i;
+insert into tag_category_assignments
+select md5('assignment-'||i)::uuid,md5('cat-'||(1+i%99))::uuid,md5('tag-'||(1+i%4000))::uuid
+from generate_series(1,12000)i;
+insert into tag_category_assignments values(md5('grandchild-link')::uuid,md5('grandchild')::uuid,md5('tag-1')::uuid);
+alter table unified_tags enable row level security;
+create policy visible_tags on unified_tags for select using(not is_sensitive or (select auth.uid())is not null);
+create table events(id uuid primary key,status text,duplicate_of_id uuid,series_next boolean,
+ parent_event_id uuid,is_featured boolean,start_date timestamptz,end_date timestamptz,safety_gated boolean,payload text);
+create index events_status_start on events(status,start_date);
+insert into events
+select md5('event-'||i)::uuid,case when i%5=0 then 'draft' else 'active' end,
+ case when i%13=0 then md5('event-duplicate')::uuid end,i%7<>0,
+ case when i%17=0 then md5('event-parent')::uuid end,
+ case when i%23<>0 then i%19=0 end,'2026-12-04'::timestamptz+(i-10000)*interval '1 hour',
+ case when i%3=0 then '2026-12-04'::timestamptz+(i-10000)*interval '1 hour'+interval '400 days' end,
+ i%11=0,repeat(md5(i::text),32)
+from generate_series(1,15000)i;
+alter table events enable row level security;
+create policy public_events on events for select using(not safety_gated or (select auth.uid())is not null);
+grant usage on schema public,auth,api_private to anon,authenticated;
+grant select on all tables in schema public to anon,authenticated;
+analyze;
+"""
+event_where = """status='active' and duplicate_of_id is null and series_next=true and parent_event_id is null
+and (end_date>='2026-12-04' or (end_date is null and start_date>='2026-12-04'))"""
+event_queries = [f'select count(*) from events where {event_where}',
+                 f'select id from events where {event_where} order by is_featured desc,start_date asc limit 1000']
+
+def default_venue_query(definition):
+    query = definition[definition.lower().index('  with base as ('):definition.lower().rindex(';\nend')]
+    constants = dict(p_user_id='null::uuid', p_lat='null::numeric', p_lng='null::numeric',
+                     p_sort="'relevance'", p_limit='24', p_offset='0', v_total='0::bigint',
+                     v_q='null::text', v_category='null::text', v_city='null::text',
+                     v_city_id='null::uuid', v_country_id='null::uuid', v_radius_km='null::numeric',
+                     v_price='null::int', v_show_gated='false', v_w_distance='0.55',
+                     v_w_interest='0.0', v_w_behavior='0.0', v_w_quality='0.30', v_w_recency='0.10')
+    for variable in ['v_prefs_categories','v_prefs_tags','v_prefs_groups','v_behavior_cats',
+                     'v_tags','v_amenities','v_services','v_access','v_groups']:
+        constants[variable] = "array[]::text[]"
+    return re.sub(r'\b(?:'+ '|'.join(constants) +r')\b', lambda m: constants[m.group()], query)
+
+with tempfile.TemporaryDirectory(prefix='qg-public-browse-') as directory:
+    data = Path(directory) / 'db'
+    subprocess.run([str(PG/'initdb'),'-D',str(data),'-A','trust','--no-locale','--encoding=UTF8'],check=True,stdout=subprocess.DEVNULL)
+    control = [str(PG/'pg_ctl'),'-D',str(data),'-l',directory+'/pg.log']
+    subprocess.run(control+['-o',f'-k {directory} -p 55498 -c listen_addresses= -c shared_buffers=16MB','-w','start'],check=True,stdout=subprocess.DEVNULL)
+    command = [str(PG/'psql'),'-h',directory,'-p','55498','-d','postgres','-XqAt','-v','ON_ERROR_STOP=1']
+
+    def sql(statement):
+        result = subprocess.run(command,input=statement,text=True,capture_output=True)
+        assert result.returncode == 0, result.stderr
+        return result.stdout.strip()
+
+    def plan(query, role='anon'):
+        result = json.loads(sql((f'set role {role};' if role else '')+'explain(analyze,buffers,format json) '+query))[0]
+        nodes = []
+        def visit(node):
+            nodes.append(node)
+            for child in node.get('Plans',[]): visit(child)
+        visit(result['Plan'])
+        return {'ms':result['Execution Time'],'blocks':result['Plan'].get('Shared Hit Blocks',0)+result['Plan'].get('Shared Read Blocks',0),
+                'tempBlocks':result['Plan'].get('Temp Written Blocks',0),
+                'indexes':[n['Index Name'] for n in nodes if 'Index Name' in n],
+                'sorts':sum(n['Node Type']=='Sort' for n in nodes),
+                'indexOnly':any(n['Node Type']=='Index Only Scan' for n in nodes)}
+
+    try:
+        sql(schema+tree+venue)
+        sql('alter function public.get_category_tree(uuid) rename to category_tree_before;'+
+            'alter function api_private.rpc_venues_ranked(uuid,numeric,numeric,jsonb,text,integer,integer) rename to venues_ranked_before;')
+        # Security properties and grants must survive CREATE OR REPLACE.
+        sql(tree+venue)
+        security = sql("select proname,prosecdef,proconfig,proacl,provolatile,proowner from pg_proc where oid in ('public.get_category_tree(uuid)'::regprocedure,'api_private.rpc_venues_ranked(uuid,numeric,numeric,jsonb,text,integer,integer)'::regprocedure) order by proname")
+        facet_tags = "select id,slug,name from unified_tags where status='active' and slug ~ '^(mat|occ|vibe|color|size|genre|fit)-' order by id"
+        baseline_tags = sql(facet_tags)
+        baseline_events = [sql('set role anon;'+q) for q in event_queries]
+        event_before = [plan(q) for q in event_queries]
+        patch = migration.read_text()
+        sql('begin;'+patch+'commit;')
+        assert security == sql("select proname,prosecdef,proconfig,proacl,provolatile,proowner from pg_proc where oid in ('public.get_category_tree(uuid)'::regprocedure,'api_private.rpc_venues_ranked(uuid,numeric,numeric,jsonb,text,integer,integer)'::regprocedure) order by proname")
+        checks = """
+do $$declare sort text; filters jsonb; person uuid; geo numeric; page int; expected jsonb; actual jsonb;
+begin
+ foreach person in array array[null::uuid,md5('user')::uuid] loop
+ perform set_config('request.jwt.claim.sub',coalesce(person::text,''),true);
+ foreach sort in array array['relevance','name','city','category','created_at','featured','nearest','unknown',null] loop
+ foreach filters in array array['{}','{"category":"bar","tags":["dance"],"amenities":["wifi"],"services":["food"],"accessibility":["step-free"],"groups":["queer"],"priceLevel":2}',
+ '{"city":"Berlin"}','{"cityId":"'||md5('city-0')::uuid||'","city":"Berlin","countryId":"'||md5('country-0')::uuid||'"}',
+ '{"radiusKm":1}','{"search":"Venue 12"}','{"category":"missing"}']::jsonb[] loop
+ foreach geo in array array[null::numeric,52.01] loop
+ foreach page in array array[0,7] loop
+ select jsonb_agg(to_jsonb(x)) into expected from api_private.venues_ranked_before(person,geo,13,filters,sort,24,page) with ordinality x;
+ select jsonb_agg(to_jsonb(x)) into actual from api_private.rpc_venues_ranked(person,geo,13,filters,sort,24,page) with ordinality x;
+ if expected is distinct from actual then raise exception 'Venue results changed: %, %, %, %, %',person,sort,filters,geo,page;end if;
+ end loop;end loop;end loop;end loop;end loop;
+end$$;
+"""
+        sql(checks)
+        sql("""do $$declare n int; expected jsonb; actual jsonb; begin
+          foreach n in array array[0,1,24,null] loop
+          select jsonb_agg(to_jsonb(x)) into expected from api_private.venues_ranked_before(p_limit=>n,p_offset=>1190) with ordinality x;
+          select jsonb_agg(to_jsonb(x)) into actual from api_private.rpc_venues_ranked(p_limit=>n,p_offset=>1190) with ordinality x;
+          if expected is distinct from actual then raise exception 'Limit/null/empty-page results changed';end if;
+          end loop;end$$;""")
+        for role in ['anon','authenticated']:
+            jwt = "select set_config('request.jwt.claim.sub',md5('user')::uuid::text,false);" if role=='authenticated' else ''
+            for parent in ['null',"md5('cat-1')::uuid","md5('cat-10')::uuid","md5('missing')::uuid"]:
+                assert sql(f"set role {role};{jwt}select public.get_category_tree({parent})=public.category_tree_before({parent})").splitlines()[-1]=='t'
+        assert baseline_events == [sql('set role anon;'+q) for q in event_queries]
+        assert baseline_tags == sql(facet_tags)
+        sql('vacuum analyze unified_tags; vacuum analyze events;')
+        assert 'unified_tags_marketplace_facets_idx' in plan(facet_tags, None)['indexes']
+        event_after = [plan(q) for q in event_queries]
+        assert event_after[0]['indexOnly'], event_after
+        assert event_after[1]['sorts']==0, event_after
+        assert all('events_public_upcoming_browse_idx' in p['indexes'] for p in event_after),event_after
+        sql('begin;'+patch+'commit;')
+        # Production-sized wide catalog proves pagination before hydration and compact reads.
+        sql("insert into venues select md5('large-'||g||v.id)::uuid,v.name,v.description,v.address,v.city,v.category,v.latitude,v.longitude,v.city_id,v.country_id,v.created_at,v.is_featured,v.verified,v.tags,v.target_groups,v.amenities,v.services,v.accessibility_attributes,v.price_range,v.data_source,v.duplicate_of_id,v.closed_at,v.safety_gated,v.payload from venues v cross join generate_series(1,99)g; vacuum analyze venues;")
+        old_query = default_venue_query(venue)
+        new_query = default_venue_query(patch)
+        venue_before = plan(old_query)
+        venue_after = plan(new_query)
+        assert 'venues_public_rank_inputs_idx' in venue_after['indexes'], venue_after
+        assert venue_after['indexOnly'], venue_after
+        assert venue_after['blocks'] < venue_before['blocks']/4, (venue_before,venue_after)
+        assert venue_after['tempBlocks']==0, venue_after
+        # Repeated calls exercise PL/pgSQL's custom-to-generic plan decision.
+        sql("select count(*) from generate_series(1,8)g cross join lateral api_private.rpc_venues_ranked(p_offset=>g-1)r;")
+        print(json.dumps({'venueParityCases':2*9*7*2*2,'treeRoleCases':8,'eventsBefore':event_before,'eventsAfter':event_after,'venueBefore':venue_before,'venueAfter':venue_after}))
+    finally:
+        subprocess.run(control+['-m','immediate','-w','stop'],check=False,stdout=subprocess.DEVNULL)
