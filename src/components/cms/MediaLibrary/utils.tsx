@@ -1,3 +1,4 @@
+import { isPrivateMedia } from '@/lib/mediaAccess';
 import { Badge } from '@/components/ui/badge';
 import {
   Image as ImageIcon,
@@ -105,6 +106,7 @@ export const getOptimizationIcon = (status: OptimizationStatus | undefined) => {
 };
 
 export const getImageUrl = (item: UnifiedMediaItem) => {
+  if (isPrivateMedia(item)) return '';
   if (item.url) return item.url;
   if (item.storage_path) {
     const bucket = item.bucket_name || 'cms-media';
@@ -115,6 +117,7 @@ export const getImageUrl = (item: UnifiedMediaItem) => {
 };
 
 export const getThumbnailUrl = (item: UnifiedMediaItem) => {
+  if (isPrivateMedia(item)) return '';
   if (item.thumbnail_url) return item.thumbnail_url;
   const url = getImageUrl(item);
   // Fix data URIs with non-standard "utf8" encoding — decode to proper format

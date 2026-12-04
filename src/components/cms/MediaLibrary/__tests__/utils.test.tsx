@@ -1,11 +1,18 @@
 /**
  * @vitest-environment jsdom
  */
+import type { UnifiedMediaItem } from '../types';
 import { describe, it, expect } from 'vitest';
 import {
-  getFileType, formatFileSize, getFileIcon,
-  getOptimizationStatusBadge, getOptimizationIcon,
-  getImageUrl, getThumbnailUrl, entityTypeLabel, entityAdminPath,
+  getFileType,
+  formatFileSize,
+  getFileIcon,
+  getOptimizationStatusBadge,
+  getOptimizationIcon,
+  getImageUrl,
+  getThumbnailUrl,
+  entityTypeLabel,
+  entityAdminPath,
 } from '../utils';
 
 describe('MediaLibrary/utils', () => {
@@ -32,4 +39,17 @@ describe('MediaLibrary/utils', () => {
     expect(typeof entityTypeLabel('venue')).toBe('string');
     expect(typeof entityAdminPath('venue', 'v1')).toBe('string');
   });
+});
+
+it('never constructs a public URL or thumbnail for private media', () => {
+  const item = {
+    source_type: 'cms_media',
+    access_level: 'internal',
+    storage_path: 'internal/photo.webp',
+    bucket_name: 'dam-private',
+    url: 'https://storage.invalid/private',
+    thumbnail_url: 'https://storage.invalid/thumb',
+  } as UnifiedMediaItem;
+  expect(getImageUrl(item)).toBe('');
+  expect(getThumbnailUrl(item)).toBe('');
 });
