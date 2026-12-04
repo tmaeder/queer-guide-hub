@@ -1,3 +1,4 @@
+import { KnowledgeHeader } from '@/components/knowledge/KnowledgeHeader';
 import { KnowledgeBento } from '@/components/knowledge/KnowledgeBento';
 import { Fragment } from 'react';
 import { motion, useScroll, useSpring } from 'motion/react';
@@ -75,6 +76,7 @@ export function EntityDetailScroll({ descriptor, loading, error }: EntityDetailS
         style={{ scaleX, transformOrigin: '0%' }}
         className="fixed top-0 left-0 right-0 h-[2px] bg-foreground z-[1200]"
       />
+      {isKnowledge && <KnowledgeHeader section="history" compact intro={<></>} />}
       <PageContainer
         data-testid="entity-detail-layout"
         className={isKnowledge ? 'knowledge-bento knowledge-milestone' : undefined}

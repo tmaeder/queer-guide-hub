@@ -1,3 +1,4 @@
+import { KnowledgeHeader } from '@/components/knowledge/KnowledgeHeader';
 import { KnowledgeBento } from '@/components/knowledge/KnowledgeBento';
 import { type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
@@ -111,6 +112,7 @@ export function EntityDetailLayout({
         style={{ scaleX, transformOrigin: '0%' }}
         className="fixed top-0 left-0 right-0 h-[2px] bg-foreground z-[1200]"
       />
+      {variant === 'knowledge' && <KnowledgeHeader section="personalities" compact intro={<></>} />}
       <PageContainer
         data-testid="entity-detail-layout"
         className={variant === 'knowledge' ? 'knowledge-bento knowledge-personality' : undefined}

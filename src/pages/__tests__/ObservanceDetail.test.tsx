@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { renderWithProviders } from '@/test/test-utils';
 import ObservanceDetail from '@/pages/ObservanceDetail';
 
@@ -114,17 +114,18 @@ describe('ObservanceDetail', () => {
     hooks.useObservance.mockReturnValue({ data: { ...base, tone: 'awareness' }, isLoading: false });
     renderWithProviders(<ObservanceDetail />);
     expect(screen.getByText(/in 19 days/i)).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: /support/i })).toBeNull();
+    expect(
+      screen.queryByRole('link', { name: /Need support\? Crisis and support lines/i }),
+    ).toBeNull();
   });
 
   it('memorial tone: help link, no countdown', () => {
     hooks.useObservance.mockReturnValue({ data: { ...base, tone: 'memorial' }, isLoading: false });
     renderWithProviders(<ObservanceDetail />);
     expect(screen.getByRole('heading', { level: 1, name: base.name })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /support/i })).toHaveAttribute(
-      'href',
-      expect.stringContaining('/help'),
-    );
+    expect(
+      screen.getByRole('link', { name: /Need support\? Crisis and support lines/i }),
+    ).toHaveAttribute('href', expect.stringContaining('/help'));
     expect(screen.queryByText(/in \d+ days/i)).toBeNull();
   });
 
@@ -274,7 +275,9 @@ describe('ObservanceDetail', () => {
     });
     renderWithProviders(<ObservanceDetail />);
     expect(screen.getByText(/No events listed for 2026 yet\./)).toBeInTheDocument();
-    const items = screen.getAllByRole('listitem');
+    const items = within(
+      screen.getByRole('complementary', { name: 'Dates and observance' }),
+    ).getAllByRole('listitem');
     expect(items[0]).toHaveTextContent('Canada');
   });
 
