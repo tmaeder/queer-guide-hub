@@ -405,3 +405,43 @@ test.describe('Marketplace — discovery surface', () => {
     await expect(page.getByText(/lgbtq\+ relevant/i)).toHaveCount(0);
   });
 });
+
+for (const width of [390, 1280]) {
+  test(`category photo grid stays anchored while facets load (${width}px)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route('**/rest/v1/rpc/get_marketplace_subcategory_group_counts', async (route) => {
+      await gate;
+      await route.fulfill({
+        json: [
+          { grp: 'tops', count: 12 },
+          { grp: 'bottoms', count: 8 },
+        ],
+      });
+    });
+    await page.route('**/rest/v1/rpc/get_marketplace_tag_facets', async (route) => {
+      await gate;
+      await route.fulfill({
+        json: [{ slug: 'color-black', name: 'Black', kind: 'color', count: 5 }],
+      });
+    });
+    try {
+      await page.goto('/marketplace/category/apparel', { waitUntil: 'domcontentloaded' });
+      const sort = page.getByRole('combobox', { name: 'Sort listings' });
+      await expect(sort).toBeAttached({ timeout: 30000 });
+      await page.evaluate(() => document.fonts.ready);
+      const before = await sort.evaluate((element) => element.getBoundingClientRect().top);
+      release();
+      await expect(
+        page.getByRole('button', { name: 'Filter by color', exact: true }),
+      ).toBeAttached();
+      const after = await sort.evaluate((element) => element.getBoundingClientRect().top);
+      expect(Math.abs(after - before)).toBeLessThanOrEqual(1);
+    } finally {
+      release();
+    }
+  });
+}
