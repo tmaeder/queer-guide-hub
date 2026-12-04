@@ -8,6 +8,7 @@ import { hrefForEntity } from '@/lib/searchRoutes';
 import { resolveImageUrl } from '@/utils/resolveImageUrl';
 import { getFallbackImage, type FallbackTheme } from '@/utils/fallbackImages';
 import { isValidImageUrl } from '@/lib/images/resolveEntityImage';
+import { buildCfSrcSet } from '@/utils/cloudflareOptimizations';
 
 function fallbackTheme(type: string): FallbackTheme {
   switch (type) {
@@ -138,12 +139,19 @@ export function MoreLikeThisByTag({
                 {img && (
                   <img
                     src={img}
+                    srcSet={buildCfSrcSet(img, [320, 480, 640])}
+                    sizes="auto, (max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
                     alt=""
                     role="presentation"
                     loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className="absolute inset-0 h-full w-full object-cover"
                     onError={(e) => {
+                      if (e.currentTarget.srcset) {
+                        e.currentTarget.removeAttribute('srcset');
+                        return;
+                      }
                       if (fallback && e.currentTarget.src !== fallback) {
                         e.currentTarget.src = fallback;
                       } else if (!fallback) {

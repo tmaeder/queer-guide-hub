@@ -7,3 +7,11 @@ Extend category-page typography into individual `/tags/:slug` pages: generous ti
 Keep published text, source credits, clinical/legal modules, translations, canonical URLs, redirects, age/sign-in gates, share/follow/editor tools, flags and diagrams. Do not assign stock photographs to people or clinical conditions merely to fill a hero. Other Knowledge singles keep their established layouts.
 
 Verify definition-only, long-form, photographic, identity-flag and adult-gated topics; run component and routing tests, typecheck, lint and production build. Check desktop and mobile composition and chapter navigation in Chrome, then deploy through existing Pages workflow and verify live output.
+
+## QG library media refinement
+
+User requested distinct topic photographs from QG Pictures, explicitly allowing videos. Full folder recheck found 346 JPEGs and 97 MP4s (including two duplicate video downloads). Use individually reviewed topic matches, literal scene descriptions, source links and optimized local derivatives. Preserve the approved editorial layout and existing gates. Keep instructional diagrams and identity flags. Reject mismatched subjects rather than fill every article. Videos act as silent autoplay illustrations without player UI, with reduced-motion posters. Preserve source originals. Keep existing section photography and fallback article images where the library lacks a stronger match.
+
+Retain the previously user-selected Pars Sahin cuffs photograph on Kink, BDSM and Bondage. This specific image preference takes precedence over general media expansion. The remaining library curation covers 74 destinations with 58 stills and 16 silent clips; unmatched topics retain existing imagery, flags or text-led introductions.
+
+Latest user direction: videos act as illustrations, autoplay silently without player UI, and fill the responsive bento. Use muted autoplay loops, playsInline, reviewed object-cover crops and a flexible desktop stage that follows the adjacent introduction height; phones retain a 4:3 stage. Reduced-motion preference replaces clips with their still posters. Credits stay below the image.

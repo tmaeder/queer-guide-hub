@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { useListingImages } from '@/hooks/useListingImages';
 import { cn } from '@/lib/utils';
+import { Image } from '@/components/ui/Image';
 
 interface MarketplaceGalleryProps {
   listingId: string;
@@ -34,16 +35,14 @@ function NoImage({ label }: { label: string }) {
 export function MarketplaceGallery({ listingId, images, title }: MarketplaceGalleryProps) {
   const { images: gallery } = useListingImages(listingId, images);
   const [active, setActive] = useState(0);
-  const [failed, setFailed] = useState<Set<number>>(new Set());
   const thumbRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   // Clamp during render so a shrinking gallery (after the async upgrade)
   // never indexes out of range — no synchronizing effect needed.
   const safeActive = active >= gallery.length ? 0 : active;
   const current = gallery[safeActive];
-  const usable = gallery.filter((_, i) => !failed.has(i));
 
-  if (gallery.length === 0 || usable.length === 0) {
+  if (gallery.length === 0) {
     return <NoImage label={`No image for ${title}`} />;
   }
 
@@ -60,17 +59,21 @@ export function MarketplaceGallery({ listingId, images, title }: MarketplaceGall
 
   return (
     <div className="flex flex-col gap-4 overflow-hidden rounded-panel bg-card p-4">
-      {current && !failed.has(safeActive) ? (
-        <div className="overflow-hidden rounded-container bg-card">
-          {/* onError is a standard non-interactive image fallback handler, not a
-              mouse/keyboard interaction. */}
-          <img
-            src={current.full}
-            alt={current.alt || title}
-            className="aspect-square w-full object-contain lg:max-h-[calc(100svh-var(--header-pinned-bottom)-10rem)]"
-            onError={() => setFailed((prev) => new Set(prev).add(safeActive))}
-          />
-        </div>
+      {current ? (
+        <Image
+          key={current.full}
+          src={current.full}
+          alt={current.alt || title}
+          aspect="square"
+          fit="contain"
+          imageRole="hero"
+          widths={[480, 800, 1280]}
+          sizes="(max-width: 767px) calc(100vw - 64px), (max-width: 1023px) 60vw, 42vw"
+          priority
+          frameClassName="bg-card lg:max-h-[calc(100svh-var(--header-pinned-bottom)-10rem)]"
+          className="p-0"
+          fallbackArtwork={<NoImage label={`No image for ${title}`} />}
+        />
       ) : (
         <NoImage label={`No image for ${title}`} />
       )}
@@ -97,22 +100,19 @@ export function MarketplaceGallery({ listingId, images, title }: MarketplaceGall
                   : 'opacity-60 hover:opacity-100',
               )}
             >
-              {failed.has(i) ? (
-                <span
-                  aria-hidden="true"
-                  className="flex h-full w-full items-center justify-center text-3xs font-bold uppercase text-muted-foreground"
-                >
-                  —
-                </span>
-              ) : (
-                <img
-                  src={img.thumb}
-                  alt=""
-                  aria-hidden="true"
-                  className="h-full w-full object-contain"
-                  onError={() => setFailed((prev) => new Set(prev).add(i))}
-                />
-              )}
+              <Image
+                src={img.thumb}
+                alt=""
+                aspect="square"
+                fit="contain"
+                imageRole="avatar"
+                widths={[80, 160, 240]}
+                sizes="(min-width: 768px) 80px, 64px"
+                rounded="none"
+                frameClassName="h-full w-full bg-transparent"
+                className="p-0"
+                fallbackArtwork={<span aria-hidden="true">—</span>}
+              />
             </button>
           ))}
         </div>

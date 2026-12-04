@@ -1,0 +1,82 @@
+import { test, expect } from '@playwright/test';
+
+for (const width of [390, 1280]) {
+  test(`curated topic photo loads without overflow at ${width}px`, async ({ page }, testInfo) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/tags/communication');
+    const image = page.locator('#photo img');
+    await expect(image).toHaveAttribute('src', '/images/knowledge/topics/communication.webp');
+    await expect
+      .poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth))
+      .toBeGreaterThan(0);
+    expect(
+      await page.locator('html').evaluate((element) => element.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+    const reading = page.locator('#about .qg-cms-body');
+    await expect(reading).toBeVisible();
+    if (width < 640)
+      expect(
+        await reading.evaluate((element) => element.getBoundingClientRect().width),
+      ).toBeGreaterThanOrEqual(width - 64);
+    const cookies = page.getByRole('button', { name: 'Necessary Only', exact: true });
+    if (await cookies.isVisible()) await cookies.click();
+    await page.screenshot({ path: testInfo.outputPath('topic-photo.png'), fullPage: true });
+  });
+
+  test(`illustrative video autoplays and fills its bento at ${width}px`, async ({
+    page,
+  }, testInfo) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/tags/drag');
+    const video = page.locator('#photo video');
+    await expect(video).toBeVisible({ timeout: 20_000 });
+    await expect(video).toHaveAttribute('autoplay', '');
+    await expect(video).toHaveAttribute('loop', '');
+    await expect(video).not.toHaveAttribute('controls');
+    await expect
+      .poll(() => video.evaluate((element: HTMLVideoElement) => element.currentTime))
+      .toBeGreaterThan(0.1);
+    const playback = await video.evaluate((element: HTMLVideoElement) => ({
+      width: element.videoWidth,
+      muted: element.muted,
+      fit: getComputedStyle(element).objectFit,
+      playing: !element.paused,
+    }));
+    expect(playback.width).toBeGreaterThan(0);
+    expect(playback.muted).toBe(true);
+    expect(playback.playing).toBe(true);
+    expect(playback.fit).toBe('cover');
+    const stage = await page.locator('.knowledge-topic-illustration').boundingBox();
+    expect(stage!.height).toBeGreaterThan(200);
+    if (width < 1024) expect(stage!.width / stage!.height).toBeCloseTo(4 / 3, 1);
+    else {
+      const opening = await page.locator('.knowledge-topic .knowledge-bento-opening').boundingBox();
+      const tile = await page.locator('.knowledge-topic-photo').boundingBox();
+      expect(Math.abs(opening!.height - tile!.height)).toBeLessThan(2);
+    }
+    expect(
+      await page.locator('html').evaluate((element) => element.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+    const cookies = page.getByRole('button', { name: 'Necessary Only', exact: true });
+    if (await cookies.isVisible()) await cookies.click();
+    await page.screenshot({ path: testInfo.outputPath('topic-video.png'), fullPage: true });
+  });
+}
+
+test('reduced motion shows the illustrative poster without downloading video', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const videoRequests: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().endsWith('/images/knowledge/topics/drag.mp4'))
+      videoRequests.push(request.url());
+  });
+  await page.goto('/tags/drag');
+  const image = page.locator('#photo img');
+  await expect(image).toHaveAttribute('src', '/images/knowledge/topics/drag.webp');
+  await expect
+    .poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth))
+    .toBeGreaterThan(0);
+  await expect(page.locator('#photo video')).toHaveCount(0);
+  expect(videoRequests).toHaveLength(0);
+});

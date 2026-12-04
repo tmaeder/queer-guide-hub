@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import type { Personality } from '@/hooks/usePersonalities';
 import { personalityProfessionLabel } from '@/lib/professionDisplay';
+import { buildCfSrcSet } from '@/utils/cloudflareOptimizations';
 
 interface PersonalitiesTimelineProps {
   personalities: Personality[];
@@ -117,8 +118,12 @@ export function PersonalitiesTimeline({ personalities }: PersonalitiesTimelinePr
                         {p.image_url ? (
                           <img
                             src={p.image_url}
+                            srcSet={buildCfSrcSet(p.image_url, [32, 64, 96])}
+                            sizes="32px"
                             alt=""
                             loading="lazy"
+                            decoding="async"
+                            onError={(event) => event.currentTarget.removeAttribute('srcset')}
                             className="h-full w-full object-cover object-top"
                           />
                         ) : (

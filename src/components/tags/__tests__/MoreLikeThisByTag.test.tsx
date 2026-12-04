@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { renderWithProviders } from '@/test/test-utils';
+import { fireEvent } from '@testing-library/react';
 
 const related = vi.hoisted(() => ({ data: [] as unknown[] }));
 vi.mock('@/hooks/useRelatedByTags', () => ({
@@ -53,6 +54,13 @@ describe('MoreLikeThisByTag', () => {
     const imgs = [...container.querySelectorAll('img')].map((i) => i.getAttribute('src'));
     expect(imgs).toHaveLength(1);
     expect(imgs[0]).toContain('porter.jpg');
+    const photo = container.querySelector('img')!;
+    expect(photo.getAttribute('srcset')).toContain('width=320');
+    fireEvent.error(photo);
+    expect(photo).not.toHaveAttribute('srcset');
+    expect(photo.style.display).not.toBe('none');
+    fireEvent.error(photo);
+    expect(photo.style.display).toBe('none');
   });
 
   it('skips people the page already shows', () => {
