@@ -18,11 +18,8 @@ import { useReferenceTaxonomy } from '@/hooks/useReferenceTaxonomy';
  *
  * Notable absences, all deliberate:
  *
- * - **No image hero.** A 16:9 plate with a `linear-gradient(rgba(…))` scrim and
- *   white text was the most off-system element on the page; the title now sits
- *   in the masthead where Anton runs at 32–48px, and the image is an
- *   credited figure. Curated Sex & relationships entries use a modest
- *   photograph beside the definition in the shared headerMedia slot.
+ * - Curated contextual photographs sit beside the editorial introduction.
+ *   Other topics use a text-led opening or their published identity flag.
  * - **No relationship graph.** It rendered the whole *category's* graph, not
  *   this tag's neighbourhood, so the interchange band says the same thing more
  *   truthfully in 0 KB. The graph lives on /tags?view=graph.
@@ -879,6 +876,109 @@ export default function TagDetail() {
     </>
   );
 
+  const sourceDetails = (
+    <div
+      id="term-sources"
+      tabIndex={-1}
+      className={`knowledge-topic-sources ${SECTION_SCROLL_MARGIN}`}
+    >
+      <h2>{t('knowledge.sources', 'Sources and references')}</h2>
+      {/* Above "Elsewhere" on purpose: the law a term comes from outranks
+            "you can also read about this on Wikipedia". Sits alongside the
+            diagnostic-codes pointer below — a term is either clinical or legal,
+            so in practice only one of the two ever renders. */}
+      <TagLegalSource sources={legalSources} tagSlug={tag.slug} />
+      <TagClinicalSource sources={clinicalSources} />
+      <TagSoftLawSource sources={softLawSources} />
+
+      {/* The flag an identity HAS (lesbian → lesbian flag). The tag that IS a
+            flag gets the full band in the body instead — never both. */}
+      {articlePhoto && <TagFlagRailCard tagSlug={tag.slug} />}
+
+      {(tag.wikipedia_url ||
+        tag.wikidata_id ||
+        medicalCodeCount > 0 ||
+        workbookCount > 0 ||
+        references.length > 0) && (
+        <SidebarCard title={t('tags.detail.elsewhere', 'Elsewhere')}>
+          {/* An in-page anchor rather than the codes themselves: the rail is
+                240px and the band has four groups. This row is a pointer, not a
+                second copy. */}
+          {medicalCodeCount > 0 && (
+            <SidebarRow
+              label={t('tags.detail.codes.title', 'Diagnostic codes')}
+              value={<a href="#codes">{medicalCodeCount}</a>}
+            />
+          )}
+          {/* Same pointer convention — the band is in the body, this is a
+                count that jumps to it. */}
+          {workbookCount > 0 && (
+            <SidebarRow
+              label={t('tags.detail.workbooks.title', 'Exercises')}
+              value={<a href="#workbooks">{workbookCount}</a>}
+            />
+          )}
+          {tag.wikipedia_url && (
+            <SidebarRow
+              label="Wikipedia"
+              value={
+                <a href={tag.wikipedia_url} target="_blank" rel="noopener noreferrer">
+                  {t('tags.detail.readThere', 'Read')}
+                </a>
+              }
+            />
+          )}
+          {tag.wikidata_id && (
+            <SidebarRow
+              label="Wikidata"
+              value={
+                <a
+                  href={`https://www.wikidata.org/wiki/${tag.wikidata_id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {tag.wikidata_id}
+                </a>
+              }
+            />
+          )}
+          {/* Reference links with no dedicated column — saferparty.ch on the
+                substance terms. The label is the URL's host rather than
+                `claim_summary`, so nothing the RPC did not vet gets printed. */}
+          {references.map((s) => (
+            <SidebarRow
+              key={s.source_url}
+              label={sourceHost(s.source_url)}
+              value={
+                <a href={s.source_url} target="_blank" rel="noopener noreferrer">
+                  {t('tags.detail.readThere', 'Read')}
+                </a>
+              }
+            />
+          ))}
+        </SidebarCard>
+      )}
+      <ProvenanceLine
+        compact
+        addedBy={
+          (tag as { human_reviewed?: boolean | null }).human_reviewed
+            ? t('tags.detail.editors', 'Queer Guide editors')
+            : undefined
+        }
+        addedAt={tag.created_at}
+        // Passing null when the term is unverified is the point: the component
+        // then prints "Not independently checked yet", which is the honest
+        // rendering and needs no extra prop.
+        checkedAt={
+          (tag as { verification_status?: string | null }).verification_status === 'verified'
+            ? ((tag as { last_verified_at?: string | null }).last_verified_at ?? null)
+            : null
+        }
+        correctHref="/contact"
+      />
+    </div>
+  );
+
   const body = (
     <>
       <KnowledgeReferences kind="unified_tags" entityId={tag.id} />
@@ -915,6 +1015,8 @@ export default function TagDetail() {
           desynchronises the route strip from the page. */}
       <TagInfographics slug={tag.slug} pageAlreadyGated={isAdult} />
 
+      {sourceDetails}
+
       {/* Everything after the definition and its evidence is onward
           exploration: related terms first, then what in the guide carries the
           tag. One labelled, deliberately quieter region instead of several
@@ -947,136 +1049,39 @@ export default function TagDetail() {
 
   const rail = (
     <div className="knowledge-term-details">
-      {facts.length > 0 && <FactGrid facts={facts} />}
-      <KnowledgeReadingLinks
-        links={[
-          ...(articlePhoto
-            ? [
-                {
-                  href: '/tags/sex-relationships',
-                  label: t('knowledge.sexRelationships', 'Sex & relationships'),
-                },
-              ]
-            : []),
-          ...readingLinks.filter((link) => link.href !== '#about').slice(0, 3),
-        ]}
-      />
-      <TagAliasesDisplay tagId={tag.id} />
-      {stats.length > 0 && (
-        <SidebarCard title={t('tags.detail.whereItAppears', 'Where it appears')}>
-          {/* Plain labels: StatLine keys its rows by `label`, so it takes a
+      <div className="knowledge-topic-context">
+        {facts.length > 0 && <FactGrid facts={facts} />}
+        <TagAliasesDisplay tagId={tag.id} />
+      </div>
+      <div className="knowledge-topic-resources">
+        <KnowledgeReadingLinks
+          links={[
+            ...(articlePhoto
+              ? [
+                  {
+                    href: '/tags/sex-relationships',
+                    label: t('knowledge.sexRelationships', 'Sex & relationships'),
+                  },
+                ]
+              : []),
+            ...readingLinks.filter((link) => link.href !== '#about').slice(0, 3),
+          ]}
+        />
+        {stats.length > 0 && (
+          <SidebarCard title={t('tags.detail.whereItAppears', 'Where it appears')}>
+            {/* Plain labels: StatLine keys its rows by `label`, so it takes a
               string. The RouteStrip above the body is the page's navigation —
               duplicating it as anchors here would give the reader two
               competing ways to reach the same band. */}
-          <StatLine
-            stats={stats.map((s) => ({
-              label: s.label,
-              value: formatCount(s.value, i18n.resolvedLanguage || i18n.language),
-            }))}
-          />
-        </SidebarCard>
-      )}
-
-      <div
-        id="term-sources"
-        tabIndex={-1}
-        className={`grid gap-4 empty:hidden ${SECTION_SCROLL_MARGIN}`}
-      >
-        {/* Above "Elsewhere" on purpose: the law a term comes from outranks
-            "you can also read about this on Wikipedia". Sits alongside the
-            diagnostic-codes pointer below — a term is either clinical or legal,
-            so in practice only one of the two ever renders. */}
-        <TagLegalSource sources={legalSources} tagSlug={tag.slug} />
-        <TagClinicalSource sources={clinicalSources} />
-        <TagSoftLawSource sources={softLawSources} />
-
-        {/* The flag an identity HAS (lesbian → lesbian flag). The tag that IS a
-            flag gets the full band in the body instead — never both. */}
-        {articlePhoto && <TagFlagRailCard tagSlug={tag.slug} />}
-
-        {(tag.wikipedia_url ||
-          tag.wikidata_id ||
-          medicalCodeCount > 0 ||
-          workbookCount > 0 ||
-          references.length > 0) && (
-          <SidebarCard title={t('tags.detail.elsewhere', 'Elsewhere')}>
-            {/* An in-page anchor rather than the codes themselves: the rail is
-                240px and the band has four groups. This row is a pointer, not a
-                second copy. */}
-            {medicalCodeCount > 0 && (
-              <SidebarRow
-                label={t('tags.detail.codes.title', 'Diagnostic codes')}
-                value={<a href="#codes">{medicalCodeCount}</a>}
-              />
-            )}
-            {/* Same pointer convention — the band is in the body, this is a
-                count that jumps to it. */}
-            {workbookCount > 0 && (
-              <SidebarRow
-                label={t('tags.detail.workbooks.title', 'Exercises')}
-                value={<a href="#workbooks">{workbookCount}</a>}
-              />
-            )}
-            {tag.wikipedia_url && (
-              <SidebarRow
-                label="Wikipedia"
-                value={
-                  <a href={tag.wikipedia_url} target="_blank" rel="noopener noreferrer">
-                    {t('tags.detail.readThere', 'Read')}
-                  </a>
-                }
-              />
-            )}
-            {tag.wikidata_id && (
-              <SidebarRow
-                label="Wikidata"
-                value={
-                  <a
-                    href={`https://www.wikidata.org/wiki/${tag.wikidata_id}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {tag.wikidata_id}
-                  </a>
-                }
-              />
-            )}
-            {/* Reference links with no dedicated column — saferparty.ch on the
-                substance terms. The label is the URL's host rather than
-                `claim_summary`, so nothing the RPC did not vet gets printed. */}
-            {references.map((s) => (
-              <SidebarRow
-                key={s.source_url}
-                label={sourceHost(s.source_url)}
-                value={
-                  <a href={s.source_url} target="_blank" rel="noopener noreferrer">
-                    {t('tags.detail.readThere', 'Read')}
-                  </a>
-                }
-              />
-            ))}
+            <StatLine
+              stats={stats.map((s) => ({
+                label: s.label,
+                value: formatCount(s.value, i18n.resolvedLanguage || i18n.language),
+              }))}
+            />
           </SidebarCard>
         )}
       </div>
-
-      <ProvenanceLine
-        compact
-        addedBy={
-          (tag as { human_reviewed?: boolean | null }).human_reviewed
-            ? t('tags.detail.editors', 'Queer Guide editors')
-            : undefined
-        }
-        addedAt={tag.created_at}
-        // Passing null when the term is unverified is the point: the component
-        // then prints "Not independently checked yet", which is the honest
-        // rendering and needs no extra prop.
-        checkedAt={
-          (tag as { verification_status?: string | null }).verification_status === 'verified'
-            ? ((tag as { last_verified_at?: string | null }).last_verified_at ?? null)
-            : null
-        }
-        correctHref="/contact"
-      />
     </div>
   );
 
@@ -1122,8 +1127,7 @@ export default function TagDetail() {
     >
       <SinglePage
         type="tag"
-        layout="knowledge"
-        className={articlePhoto ? 'max-sm:px-0' : undefined}
+        layout="editorial"
         reading={reading}
         readingTail={readingTail}
         title={tag.name}
@@ -1136,13 +1140,13 @@ export default function TagDetail() {
             <section
               id="photo"
               aria-label={t('tags.photo.eyebrow', 'Photograph')}
-              className={`${SECTION_SCROLL_MARGIN} w-full max-w-sm lg:justify-self-end`}
+              className={`${SECTION_SCROLL_MARGIN} w-full`}
             >
               <SexRelationshipsPhoto
                 photo={articlePhoto}
                 alt={t(`sexRelationships.photos.${articlePhoto}`)}
                 priority
-                sizes="(min-width: 640px) 384px, 100vw"
+                sizes="(min-width: 1024px) 40vw, 100vw"
               />
             </section>
           ) : flagsForIdentityTag(tag.slug).length > 0 ? (

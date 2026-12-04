@@ -569,8 +569,32 @@ describe('TagDetail — topic path and navigation layers', () => {
   });
 });
 
+describe('Editorial topic layout', () => {
+  it('keeps evidence after article text and before onward exploration', async () => {
+    tagRow = {
+      ...BASE,
+      long_description: '<h2>Understanding the term</h2><p>Published article.</p>',
+    };
+    const { container } = renderPage();
+    await screen.findByRole('heading', { level: 1, name: 'Bear' });
+    const article = container.querySelector('#about')!;
+    const sources = container.querySelector('#term-sources')!;
+    const exploration = screen.getByRole('region', { name: 'Explore from here' });
+    expect(
+      article.compareDocumentPosition(sources) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      sources.compareDocumentPosition(exploration) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(sources).toContainElement(
+      screen.getByRole('heading', { name: 'Sources and references' }),
+    );
+    expect(container.querySelector('.knowledge-bento-pack')).toBeNull();
+  });
+});
+
 describe('Sex & relationships article photography', () => {
-  it('keeps a credited contextual photograph after long-form text without duplicating the published photo', async () => {
+  it('pairs the credited photograph with the introduction without duplicating the published photo', async () => {
     tagRow = {
       ...BASE,
       slug: 'communication',
@@ -592,7 +616,7 @@ describe('Sex & relationships article photography', () => {
     );
     expect(container.querySelectorAll('#photo')).toHaveLength(1);
     const about = container.querySelector('#about')!;
-    expect(about.compareDocumentPosition(image) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(image.compareDocumentPosition(about) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     const stations = screen.getByRole('navigation', { name: /sections/i });
     expect(stations).toHaveTextContent(/About/);
     expect(stations).not.toHaveTextContent('Photograph');

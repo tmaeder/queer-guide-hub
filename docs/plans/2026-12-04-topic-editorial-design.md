@@ -2,7 +2,7 @@
 
 User approved editorial article layout and deployment on 4 December 2026.
 
-Extend category-page typography into individual `/tags/:slug` pages: generous title and definition, contextual photography where already curated, and a continuous reading column. Remove masonry from these articles. Keep compact section navigation with all existing anchor destinations, a quieter supporting column, and sources following the main article. Related topics and tagged content follow reading and references. Short definitions retain the same hierarchy without empty article space.
+Extend category-page typography into individual `/tags/:slug` pages: generous title and definition, contextual photography where already curated, and a continuous reading column. User additionally requested matching the news bento: pink introduction, paper reading tile, yellow topic context, blue onward resources, green source evidence, 16px gaps and shared panel radii. Use a stable two-to-one article/sidebar grid instead of measured masonry. Keep compact section navigation with all existing anchor destinations, a quieter supporting column, and sources following the main article. Related topics and tagged content follow reading and references. Short definitions retain the same hierarchy without empty article space.
 
 Keep published text, source credits, clinical/legal modules, translations, canonical URLs, redirects, age/sign-in gates, share/follow/editor tools, flags and diagrams. Do not assign stock photographs to people or clinical conditions merely to fill a hero. Other Knowledge singles keep their established layouts.
 
