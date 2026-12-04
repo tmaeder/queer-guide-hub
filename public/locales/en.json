@@ -210,7 +210,7 @@
     "places": {
       "search": "Search countries, cities and villages",
       "scope": "Places recorded in Queer Guide. Villages include queer neighborhoods and districts.",
-      "directory": "Geographic directory",
+      "directory": "Complete directory",
       "unassignedCountry": "Country not recorded",
       "unassignedCity": "City not recorded",
       "browseCountry": "Browse cities and villages",
@@ -241,7 +241,13 @@
         "NA": "North America",
         "OC": "Oceania",
         "SA": "South America"
-      }
+      },
+      "featureDescription": "Cities and queer villages.",
+      "featuredPlaces": "Featured places",
+      "featuredCities": "Featured cities",
+      "citiesCommunities": "Cities, communities, queer villages",
+      "browseAll": "Browse all places",
+      "browseContinent": "Browse by continent"
     }
   },
   "breadcrumb": {

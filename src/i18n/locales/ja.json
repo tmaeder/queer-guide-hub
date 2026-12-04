@@ -210,7 +210,7 @@
     "places": {
       "search": "国・都市・クィア地区を検索",
       "scope": "Queer Guideに登録された場所。ビレッジにはクィア地区や街区も含まれます。",
-      "directory": "地域別ディレクトリ",
+      "directory": "すべての場所の一覧",
       "unassignedCountry": "国の記録なし",
       "unassignedCity": "都市の記録なし",
       "browseCountry": "都市と地区を見る",
@@ -241,7 +241,13 @@
         "NA": "北アメリカ",
         "OC": "オセアニア",
         "SA": "南アメリカ"
-      }
+      },
+      "featureDescription": "都市とクィア地区。",
+      "featuredPlaces": "注目の場所",
+      "featuredCities": "注目の都市",
+      "citiesCommunities": "都市、コミュニティ、クィア地区",
+      "browseAll": "すべての場所を見る",
+      "browseContinent": "大陸別に探す"
     }
   },
   "eventTypes": {
