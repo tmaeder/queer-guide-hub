@@ -18,3 +18,10 @@ Profiles join introduction and biography in one reading surface, pairing portrai
 Preserve published text, credits, sources, locale routes, anchors, gates, and module-owned empty states. Calendars, indexes, standalone comparisons, and unrelated entities keep native layouts.
 
 Implementation evidence: SinglePage.tsx, RouteStrip.tsx, EntityDetailLayout.tsx, EntityDetailScroll.tsx, TagDetail.tsx, PersonalityDetail.parts.tsx, MilestoneDetail.parts.tsx, ObservanceDetail.tsx, and scoped Knowledge rules in src/index.css.
+
+
+## Topic editorial update — 4 December 2026
+
+User approved an editorial topic layout, then explicitly requested matching the live News bento. `/tags/:slug` now selects the editorial variant of SinglePage. Pink introduction tiles use Anton headings scaling 40–72px, full definitions and follow/share actions. Curated credited photographs occupy separate clipped 4:3 paper tiles alongside introductions from 1024px, below them on phones. Other topics keep text-led openings or published identity flags; no automatic category-photo fallback.
+
+Reading stays continuous on paper with 68ch maximum measure. Desktop uses a stable two-to-one reading/context grid, without measured masonry; supporting yellow topic/alias and blue resource/usage tiles stack after reading on phones. Green evidence tiles follow reading and clinical modules, before related topics/content. All tiles use the News panel radius, 16px gaps, 24px padding increasing to 32px from 768px. Definition-only pages retain compact navigation and context without reserving an empty article column. Existing gates, source types, provenance, translations, anchors and chapter focus behavior remain. Other Knowledge singles keep the earlier composition above.

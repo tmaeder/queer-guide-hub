@@ -85,6 +85,42 @@ describe('SinglePage', () => {
     expect(story).toContainElement(screen.getByText('Article text'));
   });
 
+  it('keeps editorial media, reading, context and onward modules in document order', () => {
+    const { container } = render(
+      <SinglePage
+        type="tag"
+        layout="editorial"
+        title="Consent"
+        lead="Freely given agreement."
+        headerMedia={<p>Credited photograph</p>}
+        reading={<p>Published article</p>}
+        readingTail={<p>Clinical context</p>}
+        rail={<p>Related guides</p>}
+        body={<p>Sources and exploration</p>}
+      />,
+    );
+    const text = container.textContent ?? '';
+    const blocks = [
+      'Consent',
+      'Freely given agreement.',
+      'Credited photograph',
+      'Published article',
+      'Clinical context',
+      'Related guides',
+      'Sources and exploration',
+    ];
+    blocks
+      .slice(1)
+      .forEach((block, index) =>
+        expect(text.indexOf(block)).toBeGreaterThan(text.indexOf(blocks[index])),
+      );
+    expect(container.querySelector('.knowledge-topic-hero')).toContainElement(
+      screen.getByText('Credited photograph'),
+    );
+    expect(screen.getByTestId('single-rail')).toHaveClass('knowledge-topic-rail');
+    expect(container.querySelector('.knowledge-bento-pack')).toBeNull();
+  });
+
   it('omits the rail and footer entirely when not supplied', () => {
     const { container } = render(<SinglePage type="page" title="Terms" body={<div />} />);
     expect(container.querySelector('aside')).toBeNull();

@@ -4007,3 +4007,213 @@ label a:hover {
     grid-column: 1 / -1;
   }
 }
+
+/* Topic articles share News' colored tiles, without splitting prose into masonry. */
+.knowledge-topic {
+  --knowledge-gap: 1rem;
+  --knowledge-pad: 1.5rem;
+  padding-block: 1rem 3rem;
+}
+
+.knowledge-topic-hero,
+.knowledge-topic-columns,
+.knowledge-topic-main,
+.knowledge-topic-rail,
+.knowledge-topic .knowledge-term-details {
+  display: grid;
+  min-width: 0;
+  gap: var(--knowledge-gap);
+  align-content: start;
+}
+
+.knowledge-topic .knowledge-bento-opening,
+.knowledge-topic-reading,
+.knowledge-topic-photo,
+.knowledge-topic-context,
+.knowledge-topic-resources,
+.knowledge-topic .knowledge-bento-modules > :not(:empty),
+.knowledge-topic .knowledge-bento-footer {
+  min-width: 0;
+  margin: 0;
+  padding: var(--knowledge-pad);
+  border: 0;
+  border-radius: var(--radius-panel);
+  background: hsl(var(--card));
+}
+
+.knowledge-topic .knowledge-bento-opening {
+  background: hsl(var(--track-pink));
+  color: hsl(var(--track-ring));
+}
+
+.knowledge-topic h1 {
+  max-width: 22ch;
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  overflow-wrap: anywhere;
+}
+
+.knowledge-topic .knowledge-bento-lede {
+  max-width: 60ch;
+  margin-top: 1.5rem;
+  color: inherit;
+  font-size: var(--text-body-lg);
+  line-height: 1.6;
+}
+
+.knowledge-topic .knowledge-bento-status,
+.knowledge-topic .knowledge-bento-actions button {
+  color: inherit;
+}
+
+.knowledge-topic .knowledge-bento-actions {
+  margin-top: 1.5rem;
+}
+
+.knowledge-topic .knowledge-bento-actions button {
+  border-color: currentColor;
+}
+
+.knowledge-topic .knowledge-bento-actions button:hover {
+  background: hsl(var(--track-ring) / 0.08);
+}
+
+.knowledge-topic-photo {
+  padding: 0;
+  overflow: hidden;
+}
+
+.knowledge-topic-photo figure > img {
+  aspect-ratio: 4 / 3;
+  border-radius: 0;
+}
+
+.knowledge-topic-photo figcaption {
+  margin: 0;
+  padding-inline: 1.5rem;
+}
+
+.knowledge-topic-photo .knowledge-flag-context {
+  padding: var(--knowledge-pad);
+  border: 0;
+}
+
+.knowledge-topic-columns {
+  margin-top: var(--knowledge-gap);
+}
+
+.knowledge-topic-reading {
+  padding-top: 0;
+}
+
+.knowledge-topic-reading:has(> :only-child:empty),
+.knowledge-topic-context:not(:has(dl, .knowledge-aliases)) {
+  display: none;
+}
+
+.knowledge-topic .knowledge-section-nav {
+  margin-bottom: 1.5rem;
+  padding-inline: 0;
+  border-radius: 0;
+}
+
+.knowledge-topic .knowledge-bento-prose .qg-cms-body {
+  max-width: 68ch;
+}
+
+.knowledge-topic .knowledge-bento-prose .qg-cms-body :is(p, li) {
+  font-size: var(--text-body-lg);
+}
+
+.knowledge-topic .knowledge-term-details > * {
+  padding: var(--knowledge-pad);
+  border: 0;
+}
+
+.knowledge-topic .knowledge-topic-context {
+  background: hsl(var(--track-yellow));
+  color: hsl(var(--track-ring));
+}
+
+.knowledge-topic-context > dl {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.knowledge-topic-context :is(dt, dd, .text-muted-foreground),
+.knowledge-topic-resources :is(h2, p, .text-muted-foreground) {
+  color: inherit;
+}
+
+.knowledge-topic-context dl > div {
+  padding: 0;
+  border: 0;
+}
+
+.knowledge-topic-context .knowledge-aliases:not(:empty) {
+  margin-top: 1.5rem;
+}
+
+.knowledge-topic .knowledge-topic-resources {
+  background: hsl(var(--track-blue));
+  color: hsl(var(--track-ring));
+}
+
+.knowledge-topic-resources > section {
+  margin-top: 1.5rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.knowledge-topic-resources .knowledge-reading-links a {
+  color: inherit;
+}
+
+.knowledge-topic .knowledge-topic-body > .knowledge-topic-sources {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 1.5rem;
+  background: hsl(var(--track-green));
+  color: hsl(var(--track-ring));
+}
+
+.knowledge-topic-sources > section {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.knowledge-topic-sources .text-muted-foreground {
+  color: inherit;
+}
+
+.knowledge-topic .knowledge-bento-footer {
+  margin-top: var(--knowledge-gap);
+  background: hsl(var(--track-yellow));
+  color: hsl(var(--track-ring));
+}
+
+.knowledge-topic .knowledge-bento-footer p {
+  color: inherit;
+}
+
+@media (min-width: 768px) {
+  .knowledge-topic {
+    --knowledge-pad: 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .knowledge-topic-hero-media {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  .knowledge-topic-columns:has(.knowledge-bento-prose) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .knowledge-topic-columns:not(:has(.knowledge-bento-prose)) .knowledge-term-details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

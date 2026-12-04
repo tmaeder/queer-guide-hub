@@ -81,6 +81,16 @@ export function CityOverviewTab({ city, showDescription = true }: CityOverviewTa
     ? Object.entries(city.cost_of_living)
     : [];
   const sisterCities: string[] = city.sister_cities ?? [];
+  const rawSources: unknown =
+    city.description === city.field_provenance?.description?.value
+      ? city.field_provenance?.description?.source_urls
+      : [];
+  const sources = (Array.isArray(rawSources) ? rawSources : [])
+    .filter(
+      (url): url is string =>
+        typeof url === 'string' && url.startsWith('https://') && URL.canParse(url),
+    )
+    .slice(0, 4);
 
   return (
     /* `gap-6`, not `gap-8`: this stack is a handful of short blocks (facts,
@@ -91,6 +101,28 @@ export function CityOverviewTab({ city, showDescription = true }: CityOverviewTa
         <p className="max-w-reading text-body-lg leading-relaxed">
           <GlossaryLinkedText text={city.description} />
         </p>
+      )}
+
+      {sources.length > 0 && (
+        <div className="text-sm text-muted-foreground">
+          <h3 className="font-bold">
+            {t('cities.detail.about.introductionSources', 'Introduction sources')}
+          </h3>
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
+            {sources.map((url) => (
+              <li key={url}>
+                <a
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline underline-offset-4"
+                >
+                  {new URL(url).hostname}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
 
       <FactGrid facts={facts} variant="strip" />

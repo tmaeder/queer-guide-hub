@@ -45,7 +45,7 @@ export function SinglePage({
   readingTail,
 }: {
   type: string;
-  layout?: 'default' | 'knowledge';
+  layout?: 'default' | 'knowledge' | 'editorial';
   reading?: React.ReactNode;
   readingTail?: React.ReactNode;
   eyebrow?: React.ReactNode;
@@ -79,7 +79,7 @@ export function SinglePage({
 }) {
   const masthead = (
     <>
-      {layout === 'knowledge' ? (
+      {layout !== 'default' ? (
         <header className="knowledge-bento-masthead">
           <div className="knowledge-bento-title-line">
             <h1>{title}</h1>
@@ -109,7 +109,7 @@ export function SinglePage({
         <div
           className={cn(
             'flex flex-wrap items-center gap-2',
-            layout === 'knowledge' && 'knowledge-bento-actions',
+            layout !== 'default' && 'knowledge-bento-actions',
             density === 'compact' ? 'mt-4' : 'mt-6',
           )}
         >
@@ -122,7 +122,7 @@ export function SinglePage({
       {tags && (
         <div
           className={
-            layout === 'knowledge' ? 'knowledge-bento-notes' : density === 'dense' ? 'mt-2' : 'mt-4'
+            layout !== 'default' ? 'knowledge-bento-notes' : density === 'dense' ? 'mt-2' : 'mt-4'
           }
         >
           {tags}
@@ -134,7 +134,7 @@ export function SinglePage({
   const opening = (
     <div
       className={cn(
-        layout === 'knowledge' ? 'knowledge-bento-opening' : 'border-b border-border-hairline',
+        layout !== 'default' ? 'knowledge-bento-opening' : 'border-b border-border-hairline',
         density === 'dense' ? 'py-4' : density === 'compact' ? 'py-6' : 'py-8',
         // `isolate` gives the backdrop's -z-10 a stacking context of its
         // own, so it sits under the masthead text without dropping below
@@ -151,7 +151,7 @@ export function SinglePage({
           {backdrop}
         </div>
       )}
-      {headerMedia && layout !== 'knowledge' ? (
+      {headerMedia && layout === 'default' ? (
         <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-12">
           <div className="min-w-0">{masthead}</div>
           <div className="min-w-0">{headerMedia}</div>
@@ -171,12 +171,37 @@ export function SinglePage({
       as="article"
       flush
       data-single-page=""
-      className={cn(layout === 'knowledge' && 'knowledge-bento', className)}
+      className={cn(
+        layout !== 'default' && 'knowledge-bento',
+        layout === 'editorial' && 'knowledge-topic',
+        className,
+      )}
     >
       <KnowledgeBento enabled={layout === 'knowledge'}>
-        {layout !== 'knowledge' && opening}
+        {layout === 'default' && opening}
 
-        {layout === 'knowledge' ? (
+        {layout === 'editorial' ? (
+          <>
+            <div
+              className={cn('knowledge-topic-hero', headerMedia && 'knowledge-topic-hero-media')}
+            >
+              {opening}
+              {headerMedia && <div className="knowledge-topic-photo">{headerMedia}</div>}
+            </div>
+            <div className="knowledge-topic-columns">
+              <div className="knowledge-topic-main">
+                {reading && <div className="knowledge-topic-reading">{reading}</div>}
+                {readingTail && <div className="knowledge-bento-modules">{readingTail}</div>}
+              </div>
+              {rail && (
+                <aside data-testid="single-rail" className="knowledge-topic-rail">
+                  {rail}
+                </aside>
+              )}
+            </div>
+            <div className="knowledge-bento-modules knowledge-topic-body">{body}</div>
+          </>
+        ) : layout === 'knowledge' ? (
           <>
             <div className="knowledge-bento-lead">
               <div className="knowledge-bento-main">
@@ -247,7 +272,7 @@ export function SinglePage({
           // no recommendations) must not leave a ruled, padded empty band.
           <div
             className={cn(
-              layout === 'knowledge'
+              layout !== 'default'
                 ? 'knowledge-bento-footer empty:hidden'
                 : 'border-t border-border-hairline empty:hidden',
               density === 'dense' ? 'py-4' : 'py-8',
