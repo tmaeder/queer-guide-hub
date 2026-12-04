@@ -219,7 +219,29 @@
       "empty": "لا توجد أماكن تطابق بحثك.",
       "countryCount": "الدول: {{count}}",
       "cityCount": "المدن: {{count}}",
-      "villageCount": "الأحياء: {{count}}"
+      "villageCount": "الأحياء: {{count}}",
+      "world": "العالم",
+      "countryGuide": "دليل الدولة",
+      "queerVillages": "الأحياء الكويرية",
+      "allVillages": "عرض جميع الأحياء",
+      "showFewer": "عرض أقل",
+      "citiesAZ": "المدن حسب الأبجدية",
+      "noCities": "لم تُسجل مدن لهذه الدولة بعد.",
+      "countryIndex": "فهرس الدول",
+      "filterCountries": "تصفية الدول",
+      "chooseCountry": "اختر دولة",
+      "continentFilter": "تصفية حسب القارة",
+      "breadcrumb": "التسلسل الجغرافي",
+      "resultsFor": "نتائج البحث عن «{{query}}»",
+      "continents": {
+        "AF": "أفريقيا",
+        "AN": "القارة القطبية الجنوبية",
+        "AS": "آسيا",
+        "EU": "أوروبا",
+        "NA": "أمريكا الشمالية",
+        "OC": "أوقيانوسيا",
+        "SA": "أمريكا الجنوبية"
+      }
     }
   },
   "eventTypes": {

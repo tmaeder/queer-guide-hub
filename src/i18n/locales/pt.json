@@ -219,7 +219,29 @@
       "empty": "Nenhum lugar corresponde à pesquisa.",
       "countryCount": "Países: {{count}}",
       "cityCount": "Cidades: {{count}}",
-      "villageCount": "Bairros: {{count}}"
+      "villageCount": "Bairros: {{count}}",
+      "world": "Mundo",
+      "countryGuide": "Guia do país",
+      "queerVillages": "Bairros queer",
+      "allVillages": "Ver todos os bairros",
+      "showFewer": "Mostrar menos",
+      "citiesAZ": "Cidades, A–Z",
+      "noCities": "Ainda não há cidades registadas para este país.",
+      "countryIndex": "Índice de países",
+      "filterCountries": "Filtrar países",
+      "chooseCountry": "Escolher um país",
+      "continentFilter": "Filtrar por continente",
+      "breadcrumb": "Hierarquia de lugares",
+      "resultsFor": "Resultados para «{{query}}»",
+      "continents": {
+        "AF": "África",
+        "AN": "Antártida",
+        "AS": "Ásia",
+        "EU": "Europa",
+        "NA": "América do Norte",
+        "OC": "Oceânia",
+        "SA": "América do Sul"
+      }
     }
   },
   "eventTypes": {

@@ -6,6 +6,12 @@ export interface KnowledgePlace {
   name: string;
   slug: string;
   country_id?: string | null;
+  region_name?: string | null;
+  continents?: { code: string; name: string } | null;
+  image_url?: string | null;
+  curated_image_url?: string | null;
+  image_flagged?: boolean | null;
+  image_metadata?: unknown;
   city_id?: string | null;
 }
 export interface KnowledgePlacesData {
@@ -20,9 +26,9 @@ export async function fetchKnowledgePlaces(): Promise<KnowledgePlacesData> {
     const rows: KnowledgePlace[] = [];
     const columns =
       table === 'countries'
-        ? 'id,name,slug'
+        ? 'id,name,slug,image_url,curated_image_url,image_flagged,image_metadata,continents(code,name)'
         : table === 'cities'
-          ? 'id,name,slug,country_id'
+          ? 'id,name,slug,country_id,region_name'
           : 'id,name,slug,country_id,city_id';
     for (let offset = 0; ; offset += 1000) {
       const { data, error } = await supabase

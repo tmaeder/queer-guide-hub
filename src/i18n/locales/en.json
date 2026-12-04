@@ -219,7 +219,29 @@
       "empty": "No places match your search.",
       "countryCount": "Countries: {{count}}",
       "cityCount": "Cities: {{count}}",
-      "villageCount": "Villages: {{count}}"
+      "villageCount": "Villages: {{count}}",
+      "world": "World",
+      "countryGuide": "Country guide",
+      "queerVillages": "Queer villages",
+      "allVillages": "View all villages",
+      "showFewer": "Show fewer",
+      "citiesAZ": "Cities, A–Z",
+      "noCities": "No cities recorded for this country yet.",
+      "countryIndex": "Country index",
+      "filterCountries": "Filter countries",
+      "chooseCountry": "Choose a country",
+      "continentFilter": "Filter by continent",
+      "breadcrumb": "Place hierarchy",
+      "resultsFor": "Results for “{{query}}”",
+      "continents": {
+        "AF": "Africa",
+        "AN": "Antarctica",
+        "AS": "Asia",
+        "EU": "Europe",
+        "NA": "North America",
+        "OC": "Oceania",
+        "SA": "South America"
+      }
     }
   },
   "breadcrumb": {

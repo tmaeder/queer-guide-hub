@@ -11,8 +11,13 @@ vi.mock('@/hooks/useKnowledgePlaces', () => ({ useKnowledgePlaces: vi.fn() }));
 vi.mock('@/hooks/useMeta', () => ({ useMeta: vi.fn() }));
 const data: KnowledgePlacesData = {
   countries: [
-    { id: 'ch', name: 'Switzerland', slug: 'switzerland' },
-    { id: 'is', name: 'Iceland', slug: 'iceland' },
+    {
+      id: 'ch',
+      name: 'Switzerland',
+      slug: 'switzerland',
+      continents: { code: 'EU', name: 'Europe' },
+    },
+    { id: 'is', name: 'Iceland', slug: 'iceland', continents: { code: 'EU', name: 'Europe' } },
   ],
   cities: [
     { id: 'zh', name: 'Zürich', slug: 'zurich', country_id: 'ch' },
@@ -83,20 +88,24 @@ describe('Knowledge places page', () => {
       'aria-current',
       'page',
     );
-    expect(screen.getByRole('status')).toHaveTextContent('Countries: 2 · Cities: 2 · Villages: 1');
-    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Niederdorf' } });
+    expect(screen.getByRole('status')).toHaveTextContent(/Countries: 2.*Cities: 2.*Villages: 1/);
+    fireEvent.change(screen.getByRole('searchbox', { name: en.knowledge.places.search }), {
+      target: { value: 'Niederdorf' },
+    });
     expect(screen.getByLabelText('URL')).toHaveTextContent('keep=1&q=Niederdorf');
-    expect(screen.getByRole('link', { name: 'Switzerland' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Country guide' })).toHaveAttribute(
       'href',
       '/de/country/switzerland',
     );
     expect(screen.getByRole('link', { name: 'Zürich' })).toHaveAttribute('href', '/de/city/zurich');
-    expect(screen.getByRole('link', { name: 'Niederdorf' })).toHaveAttribute(
+    expect(screen.getAllByRole('link', { name: 'Niederdorf' })[0]).toHaveAttribute(
       'href',
       '/de/villages/niederdorf',
     );
     expect(screen.queryByRole('link', { name: 'Bern' })).not.toBeInTheDocument();
-    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'missing' } });
+    fireEvent.change(screen.getByRole('searchbox', { name: en.knowledge.places.search }), {
+      target: { value: 'missing' },
+    });
     expect(screen.getByText('No places match your search.')).toBeInTheDocument();
   });
   it('renders loading and retry states without losing navigation', () => {
@@ -132,7 +141,95 @@ describe('Knowledge places page', () => {
     } as ReturnType<typeof useKnowledgePlaces>);
     show('/knowledge/places?q=Switzerland');
     expect(screen.queryByRole('link', { name: 'City 101' })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Show more cities' }));
+    fireEvent.click(screen.getByRole('button', { name: /Show more cities/ }));
+    expect(screen.queryByRole('link', { name: 'City 101' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Show more cities/ }));
     expect(screen.getByRole('link', { name: 'City 101' })).toBeInTheDocument();
+  });
+  it('switches countries through index and mobile selector with shareable URLs', () => {
+    show('/knowledge/places?country=switzerland');
+    const index = screen.getByRole('complementary', { name: 'Country index' });
+    expect(within(index).getByRole('button', { name: 'Switzerland' })).toHaveAttribute(
+      'aria-current',
+      'true',
+    );
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Filter countries' }), {
+      target: { value: 'ice' },
+    });
+    expect(within(index).queryByRole('button', { name: 'Switzerland' })).not.toBeInTheDocument();
+    fireEvent.click(within(index).getByRole('button', { name: 'Iceland' }));
+    expect(screen.getByRole('heading', { name: 'Iceland', level: 2 })).toBeInTheDocument();
+    expect(screen.getByText('No cities recorded for this country yet.')).toBeInTheDocument();
+    expect(screen.getByLabelText('URL')).toHaveTextContent('country=iceland');
+    fireEvent.change(screen.getByRole('combobox', { name: 'Choose a country' }), {
+      target: { value: 'switzerland' },
+    });
+    expect(screen.getByRole('heading', { name: 'Switzerland', level: 2 })).toBeInTheDocument();
+    expect(screen.getByLabelText('URL')).toHaveTextContent('country=switzerland');
+  });
+  it('filters continents and clears geographic scope for a global search', () => {
+    vi.mocked(useKnowledgePlaces).mockReturnValue({
+      data: {
+        ...data,
+        countries: [
+          ...data.countries,
+          {
+            id: 'us',
+            name: 'United States',
+            slug: 'united-states',
+            continents: { code: 'NA', name: 'North America' },
+          },
+        ],
+        cities: [
+          ...data.cities,
+          { id: 'ny', name: 'New York', slug: 'new-york', country_id: 'us' },
+        ],
+      },
+      isPending: false,
+      isError: false,
+    } as ReturnType<typeof useKnowledgePlaces>);
+    show('/knowledge/places?country=switzerland&keep=1');
+    const filters = screen.getByRole('navigation', { name: 'Filter by continent' });
+    fireEvent.click(within(filters).getByRole('button', { name: 'North America' }));
+    expect(screen.getByLabelText('URL')).toHaveTextContent('continent=NA');
+    expect(screen.getByRole('heading', { name: 'United States', level: 2 })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'New York' })).toBeInTheDocument();
+    expect(within(filters).getByRole('button', { name: 'North America' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(screen.getByRole('status')).toHaveTextContent(/Countries: 1.*Cities: 1.*Villages: 0/);
+    fireEvent.change(screen.getByRole('searchbox', { name: en.knowledge.places.search }), {
+      target: { value: 'Zürich' },
+    });
+    expect(screen.getByLabelText('URL')).not.toHaveTextContent('continent=');
+    expect(screen.getByLabelText('URL')).toHaveTextContent('keep=1');
+    expect(screen.getByRole('heading', { name: 'Switzerland', level: 2 })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Zürich' })).toBeInTheDocument();
+  });
+  it('expands village highlights without hiding their parent context', () => {
+    vi.mocked(useKnowledgePlaces).mockReturnValue({
+      data: {
+        ...data,
+        villages: Array.from({ length: 8 }, (_, i) => ({
+          id: `v${i}`,
+          name: `Village ${i}`,
+          slug: `village-${i}`,
+          country_id: 'ch',
+          city_id: 'zh',
+        })),
+      },
+      isPending: false,
+      isError: false,
+    } as ReturnType<typeof useKnowledgePlaces>);
+    show('/knowledge/places?country=switzerland');
+    const villages = screen.getByRole('region', { name: 'Queer villages' });
+    expect(within(villages).queryByRole('link', { name: 'Village 7' })).not.toBeInTheDocument();
+    fireEvent.click(within(villages).getByRole('button', { name: 'View all villages' }));
+    expect(within(villages).getByRole('link', { name: 'Village 7' })).toHaveAttribute(
+      'href',
+      '/villages/village-7',
+    );
+    expect(within(villages).getAllByText('Zürich')).toHaveLength(8);
   });
 });

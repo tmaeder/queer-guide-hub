@@ -219,7 +219,29 @@
       "empty": "検索に一致する場所はありません。",
       "countryCount": "国: {{count}}",
       "cityCount": "都市: {{count}}",
-      "villageCount": "地区: {{count}}"
+      "villageCount": "地区: {{count}}",
+      "world": "世界",
+      "countryGuide": "国のガイド",
+      "queerVillages": "クィア地区",
+      "allVillages": "すべての地区を見る",
+      "showFewer": "表示を減らす",
+      "citiesAZ": "都市（名前順）",
+      "noCities": "この国の都市はまだ登録されていません。",
+      "countryIndex": "国の一覧",
+      "filterCountries": "国を絞り込む",
+      "chooseCountry": "国を選択",
+      "continentFilter": "大陸で絞り込む",
+      "breadcrumb": "場所の階層",
+      "resultsFor": "「{{query}}」の検索結果",
+      "continents": {
+        "AF": "アフリカ",
+        "AN": "南極",
+        "AS": "アジア",
+        "EU": "ヨーロッパ",
+        "NA": "北アメリカ",
+        "OC": "オセアニア",
+        "SA": "南アメリカ"
+      }
     }
   },
   "eventTypes": {

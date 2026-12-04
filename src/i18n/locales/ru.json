@@ -219,7 +219,29 @@
       "empty": "По вашему запросу ничего не найдено.",
       "countryCount": "Страны: {{count}}",
       "cityCount": "Города: {{count}}",
-      "villageCount": "Кварталы: {{count}}"
+      "villageCount": "Кварталы: {{count}}",
+      "world": "Мир",
+      "countryGuide": "Путеводитель по стране",
+      "queerVillages": "Квир-кварталы",
+      "allVillages": "Все кварталы",
+      "showFewer": "Показать меньше",
+      "citiesAZ": "Города по алфавиту",
+      "noCities": "Для этой страны пока нет записей о городах.",
+      "countryIndex": "Указатель стран",
+      "filterCountries": "Фильтр стран",
+      "chooseCountry": "Выберите страну",
+      "continentFilter": "Фильтр по континенту",
+      "breadcrumb": "Иерархия мест",
+      "resultsFor": "Результаты по запросу «{{query}}»",
+      "continents": {
+        "AF": "Африка",
+        "AN": "Антарктида",
+        "AS": "Азия",
+        "EU": "Европа",
+        "NA": "Северная Америка",
+        "OC": "Океания",
+        "SA": "Южная Америка"
+      }
     }
   },
   "eventTypes": {

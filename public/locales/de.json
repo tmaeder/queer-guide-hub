@@ -219,7 +219,29 @@
       "empty": "Keine Orte für diese Suche gefunden.",
       "countryCount": "Länder: {{count}}",
       "cityCount": "Städte: {{count}}",
-      "villageCount": "Viertel: {{count}}"
+      "villageCount": "Viertel: {{count}}",
+      "world": "Welt",
+      "countryGuide": "Länderführer",
+      "queerVillages": "Queere Viertel",
+      "allVillages": "Alle Viertel ansehen",
+      "showFewer": "Weniger anzeigen",
+      "citiesAZ": "Städte, A–Z",
+      "noCities": "Für dieses Land sind noch keine Städte erfasst.",
+      "countryIndex": "Länderverzeichnis",
+      "filterCountries": "Länder filtern",
+      "chooseCountry": "Land auswählen",
+      "continentFilter": "Nach Kontinent filtern",
+      "breadcrumb": "Ortshierarchie",
+      "resultsFor": "Ergebnisse für „{{query}}“",
+      "continents": {
+        "AF": "Afrika",
+        "AN": "Antarktis",
+        "AS": "Asien",
+        "EU": "Europa",
+        "NA": "Nordamerika",
+        "OC": "Ozeanien",
+        "SA": "Südamerika"
+      }
     }
   },
   "eventTypes": {

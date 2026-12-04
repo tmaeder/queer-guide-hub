@@ -219,7 +219,29 @@
       "empty": "没有符合搜索条件的地点。",
       "countryCount": "国家: {{count}}",
       "cityCount": "城市: {{count}}",
-      "villageCount": "街区: {{count}}"
+      "villageCount": "街区: {{count}}",
+      "world": "世界",
+      "countryGuide": "国家指南",
+      "queerVillages": "酷儿街区",
+      "allVillages": "查看所有街区",
+      "showFewer": "收起",
+      "citiesAZ": "城市（按名称排序）",
+      "noCities": "该国家尚未收录城市。",
+      "countryIndex": "国家索引",
+      "filterCountries": "筛选国家",
+      "chooseCountry": "选择国家",
+      "continentFilter": "按大洲筛选",
+      "breadcrumb": "地点层级",
+      "resultsFor": "“{{query}}”的搜索结果",
+      "continents": {
+        "AF": "非洲",
+        "AN": "南极洲",
+        "AS": "亚洲",
+        "EU": "欧洲",
+        "NA": "北美洲",
+        "OC": "大洋洲",
+        "SA": "南美洲"
+      }
     }
   },
   "eventTypes": {

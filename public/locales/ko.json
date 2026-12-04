@@ -219,7 +219,29 @@
       "empty": "검색과 일치하는 장소가 없습니다.",
       "countryCount": "국가: {{count}}",
       "cityCount": "도시: {{count}}",
-      "villageCount": "지구: {{count}}"
+      "villageCount": "지구: {{count}}",
+      "world": "세계",
+      "countryGuide": "국가 가이드",
+      "queerVillages": "퀴어 지구",
+      "allVillages": "모든 지구 보기",
+      "showFewer": "간략히 보기",
+      "citiesAZ": "도시 이름순",
+      "noCities": "이 국가에 등록된 도시가 아직 없습니다.",
+      "countryIndex": "국가 목록",
+      "filterCountries": "국가 필터",
+      "chooseCountry": "국가 선택",
+      "continentFilter": "대륙별 필터",
+      "breadcrumb": "장소 계층",
+      "resultsFor": "“{{query}}” 검색 결과",
+      "continents": {
+        "AF": "아프리카",
+        "AN": "남극",
+        "AS": "아시아",
+        "EU": "유럽",
+        "NA": "북아메리카",
+        "OC": "오세아니아",
+        "SA": "남아메리카"
+      }
     }
   },
   "eventTypes": {
