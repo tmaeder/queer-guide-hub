@@ -7,6 +7,7 @@ import en from '@/i18n/locales/en.json';
 import KnowledgePlaces from '../KnowledgePlaces';
 import {
   useKnowledgePlaces,
+  useKnowledgeCountries,
   groupKnowledgePlaces,
   type KnowledgePlacesData,
 } from '@/hooks/useKnowledgePlaces';
@@ -14,6 +15,7 @@ import {
 vi.mock('@/hooks/useKnowledgePlaces', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/hooks/useKnowledgePlaces')>()),
   useKnowledgePlaces: vi.fn(),
+  useKnowledgeCountries: vi.fn(),
 }));
 vi.mock('@/hooks/useMeta', () => ({ useMeta: vi.fn() }));
 const data: KnowledgePlacesData = {
@@ -49,6 +51,9 @@ function show(path = '/knowledge/places') {
   );
 }
 beforeEach(() => {
+  vi.mocked(useKnowledgeCountries).mockReturnValue({ data: undefined } as ReturnType<
+    typeof useKnowledgeCountries
+  >);
   vi.mocked(useKnowledgePlaces).mockReturnValue({
     data,
     isPending: false,
@@ -88,6 +93,72 @@ describe('Knowledge places hierarchy', () => {
 });
 
 describe('Knowledge places page', () => {
+  it('shows the magazine from country data while complete city counts are still loading', () => {
+    vi.mocked(useKnowledgePlaces).mockReturnValue({ isPending: true, isError: false } as ReturnType<
+      typeof useKnowledgePlaces
+    >);
+    vi.mocked(useKnowledgeCountries).mockReturnValue({ data: data.countries } as ReturnType<
+      typeof useKnowledgeCountries
+    >);
+    const view = show();
+    expect(screen.getByRole('region', { name: 'Featured places' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Switzerland: Country guide' })).toHaveAttribute(
+      'href',
+      '/country/switzerland',
+    );
+    expect(screen.getByRole('status')).toHaveTextContent('Loading');
+    expect(screen.queryByText('Cities: 0')).not.toBeInTheDocument();
+    view.unmount();
+    vi.mocked(useKnowledgePlaces).mockReturnValue({
+      isPending: false,
+      isError: true,
+      refetch,
+    } as unknown as ReturnType<typeof useKnowledgePlaces>);
+    show();
+    expect(screen.getByRole('region', { name: 'Featured places' })).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('Places could not be loaded.');
+  });
+  it('expands complete continent chapters and searches countries beyond their initial previews', () => {
+    const extra = Array.from({ length: 6 }, (_, index) => ({
+      id: `eu-${index}`,
+      name: `Country ${index}`,
+      slug: `country-${index}`,
+      continents: { code: 'EU', name: 'Europe' },
+    }));
+    vi.mocked(useKnowledgePlaces).mockReturnValue({
+      data: { ...data, countries: [...data.countries, ...extra] },
+      isPending: false,
+      isError: false,
+    } as ReturnType<typeof useKnowledgePlaces>);
+    show();
+    const index = screen.getByRole('complementary', { name: 'Country index' });
+    const chapter = within(index).getByRole('region', { name: 'Europe' });
+    expect(within(chapter).getAllByTestId('country-tile')).toHaveLength(4);
+    const expand = within(chapter).getByRole('button', { name: 'Show all 8 countries' });
+    expect(expand).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(expand);
+    expect(within(chapter).getAllByTestId('country-tile')).toHaveLength(8);
+    expect(
+      within(chapter)
+        .getAllByTestId('country-tile')
+        .map((tile) => within(tile).getByRole('button').getAttribute('aria-label')),
+    ).toEqual([
+      'Country 0',
+      'Country 1',
+      'Country 2',
+      'Country 3',
+      'Country 4',
+      'Country 5',
+      'Iceland',
+      'Switzerland',
+    ]);
+    fireEvent.click(within(chapter).getByRole('button', { name: 'Show fewer' }));
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Filter countries' }), {
+      target: { value: 'Country 5' },
+    });
+    expect(within(index).getByRole('button', { name: 'Country 5' })).toBeInTheDocument();
+    expect(within(index).getAllByTestId('country-tile')).toHaveLength(1);
+  });
   it('opens with credited magazine features and a complete unselected country index', () => {
     vi.mocked(useKnowledgePlaces).mockReturnValue({
       data: {
@@ -251,8 +322,8 @@ describe('Knowledge places page', () => {
     const filters = screen.getByRole('navigation', { name: 'Filter by continent' });
     fireEvent.click(within(filters).getByRole('button', { name: 'North America' }));
     expect(screen.getByLabelText('URL')).toHaveTextContent('continent=NA');
-    expect(screen.getByRole('heading', { name: 'United States', level: 2 })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'New York' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^United States$/ })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'New York' })).not.toBeInTheDocument();
     expect(within(filters).getByRole('button', { name: 'North America' })).toHaveAttribute(
       'aria-pressed',
       'true',

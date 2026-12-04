@@ -247,7 +247,9 @@
       "featuredCities": "精选城市",
       "citiesCommunities": "城市、社群、酷儿街区",
       "browseAll": "查看所有地点",
-      "browseContinent": "按大洲浏览"
+      "browseContinent": "按大洲浏览",
+      "otherPlaces": "其他地点",
+      "showAllCountries": "显示全部 {{count}} 个国家"
     }
   },
   "eventTypes": {
