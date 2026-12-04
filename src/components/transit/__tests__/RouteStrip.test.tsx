@@ -3,7 +3,7 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import { RouteStrip, type RouteStation } from '@/components/transit/RouteStrip';
 import { PAGE_BLEED, STICKY_UNDER_HEADER } from '@/components/layout/PageContainer';
 
@@ -126,7 +126,9 @@ describe('Reading navigator', () => {
           appearance="reading"
           onNavigate={onNavigate}
         />
-        <section id="essential">Nested article section</section>
+        <section id="essential">
+          <a href="#detail">First link in selected chapter</a>
+        </section>
       </>,
     );
     expect(screen.queryByRole('link', { name: 'Essential Cookies' })).toBeNull();
@@ -136,6 +138,27 @@ describe('Reading navigator', () => {
     await user.click(nested);
     expect(onNavigate).toHaveBeenCalledWith('essential');
     expect(window.location.hash).toBe('#essential');
+    await waitFor(() => expect(document.getElementById('essential')).toHaveFocus());
+    await user.tab();
+    expect(screen.getByRole('link', { name: 'First link in selected chapter' })).toHaveFocus();
+    expect(document.getElementById('essential')).not.toHaveAttribute('tabindex');
     window.history.replaceState(window.history.state, '', window.location.pathname);
+  });
+
+  it('returns focus to Contents when dismissed with Escape', async () => {
+    const user = userEvent.setup();
+    render(
+      <RouteStrip
+        stations={STATIONS}
+        activeId="types"
+        orientation="horizontal"
+        appearance="reading"
+      />,
+    );
+    const trigger = screen.getByRole('button', { name: /contents/i });
+    await user.click(trigger);
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(trigger).toHaveFocus());
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });
