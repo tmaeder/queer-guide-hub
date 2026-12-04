@@ -90,6 +90,11 @@
       "name": "Complete photographic subject index",
       "kind": "custom",
       "description": "Browse topics retains labelled search/group filters, announced counts, clear filters, counted jump navigation, photographic subject headers, optional category descriptions, and hairline article rows. At large widths a 16rem subject column sits beside two-column article lists. All eligible links are alphabetical within groups and visible without preview limits or disclosures. Primary taxonomy ownership, public article eligibility, adult affirmation, and independent URL parameters remain authoritative."
+    },
+    {
+      "name": "Category and subcategory bento",
+      "kind": "custom",
+      "description": "All /tags/c/:categorySlug routes inherit the pink introduction and paper photo tile. Yellow navigation returns to parent category or owning section, preserving filter state. Starting points pair paper and blue panels; child subjects use yellow/green/blue photographic panels with reviewed category assets and linked credits. Blue search disclosures contain controls without viewport bleed. Full native results, modes, pagination, aliases, publication rules and age gates remain unchanged."
     }
   ],
   "narrative": {

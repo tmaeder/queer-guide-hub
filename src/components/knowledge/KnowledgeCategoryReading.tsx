@@ -1,10 +1,13 @@
 import { useTranslation } from 'react-i18next';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import type { CategoryTreeNode, CentralizedTag } from '@/hooks/useCentralizedTags';
+import { KnowledgePhoto } from './KnowledgeSectionIntro';
+import { KNOWLEDGE_CATEGORY_PHOTOS } from '@/config/knowledgeCategoryPhotos';
+import type { EditorialPhoto } from '@/config/knowledgeEditorial';
 import { TransitIcon } from '@/components/transit/TransitIcon';
 
 const LINK =
-  'group flex min-h-11 items-start justify-between gap-4 rounded-element py-4 no-underline hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground';
+  'group flex min-h-11 items-start justify-between gap-4 rounded-element py-4 text-current no-underline hover:underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground';
 
 function ReadingLink({ tag, featured = false }: { tag: CentralizedTag; featured?: boolean }) {
   return (
@@ -13,14 +16,14 @@ function ReadingLink({ tag, featured = false }: { tag: CentralizedTag; featured?
         <span
           className={
             featured
-              ? 'font-display text-headline leading-tight md:text-display group-hover:underline'
-              : 'text-body-lg font-bold group-hover:underline'
+              ? 'font-display text-headline leading-tight md:text-display break-words group-hover:underline'
+              : 'text-body-lg font-bold break-words group-hover:underline'
           }
         >
           {tag.name}
         </span>
         {tag.description && (
-          <p className="mt-2 line-clamp-3 text-body leading-relaxed text-muted-foreground">
+          <p className="mt-2 line-clamp-3 text-body leading-relaxed text-current">
             {tag.description}
           </p>
         )}
@@ -34,9 +37,11 @@ function ReadingLink({ tag, featured = false }: { tag: CentralizedTag; featured?
 export function KnowledgeCategoryReading({
   tags,
   children,
+  photo,
 }: {
   tags: CentralizedTag[];
   children: CategoryTreeNode['children'];
+  photo: EditorialPhoto;
 }) {
   const { t } = useTranslation();
   const [feature, ...reads] = tags.slice(0, 4);
@@ -48,20 +53,20 @@ export function KnowledgeCategoryReading({
     .filter((group) => group.articles.length > 0);
 
   return (
-    <div className="space-y-16 md:space-y-20">
+    <div className="space-y-12 md:space-y-16">
       {feature && tags.length > 1 && (
         <section aria-labelledby="category-start-heading">
           <h2
             id="category-start-heading"
-            className="mb-8 text-balance font-display text-headline leading-tight md:text-display"
+            className="mb-6 text-balance font-display text-headline leading-tight md:text-display"
           >
             {t('knowledge.editorial.startReading', 'Find a starting point')}
           </h2>
-          <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
-            <div className="self-start rounded-panel bg-card p-6 md:p-8">
+          <div className="grid gap-4 lg:grid-cols-2">
+            <div className="min-w-0 rounded-panel bg-card p-4 md:p-8">
               <ReadingLink tag={feature} featured />
             </div>
-            <div>
+            <div className="knowledge-overview-tile min-w-0 rounded-panel bg-track-blue p-4 text-track-ring md:p-8">
               <h3 className="mb-2 font-display text-headline">
                 {t('knowledge.editorial.readNext', 'Read next')}
               </h3>
@@ -80,19 +85,24 @@ export function KnowledgeCategoryReading({
         <section aria-labelledby="category-subjects-heading">
           <h2
             id="category-subjects-heading"
-            className="mb-8 font-display text-headline leading-tight md:text-display"
+            className="mb-6 font-display text-headline leading-tight md:text-display"
           >
             {t('knowledge.editorial.explore', 'Explore by subject')}
           </h2>
-          <div className="grid gap-x-12 gap-y-8 md:grid-cols-2 xl:grid-cols-3">
-            {groups.map(({ category, articles }) => (
-              <div key={category.id}>
-                <h3 className="font-display text-headline">
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {groups.map(({ category, articles }, index) => (
+              <div
+                key={category.id}
+                className={`knowledge-overview-tile min-w-0 rounded-panel p-4 text-track-ring md:p-8 ${['bg-track-yellow', 'bg-track-green', 'bg-track-blue'][index % 3]}`}
+              >
+                <KnowledgePhoto photo={KNOWLEDGE_CATEGORY_PHOTOS[category.slug] ?? photo} onColor />
+                <h3 className="break-words font-display text-headline">
                   <LocalizedLink
                     to={`/tags/c/${category.slug}`}
-                    className="inline-flex min-h-11 items-center underline-offset-4 hover:underline"
+                    className="inline-flex min-h-11 items-center gap-4 text-track-ring no-underline underline-offset-4 hover:underline"
                   >
                     {t(`knowledge.categories.${category.slug}`, category.name)}
+                    <TransitIcon name="arrow-right" size={20} className="shrink-0" />
                   </LocalizedLink>
                 </h3>
                 <ul className="m-0 list-none p-0">

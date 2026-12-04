@@ -70,6 +70,7 @@ import { TagAlphabetRail } from '@/components/tags/index/TagAlphabetRail';
 import { TagResults } from '@/components/tags/index/TagResults';
 import { FlagWall } from '@/components/tags/FlagWall';
 import { KnowledgeCategoryReading } from '@/components/knowledge/KnowledgeCategoryReading';
+import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { KnowledgeSectionIntro } from '@/components/knowledge/KnowledgeSectionIntro';
 import { KNOWLEDGE_PHOTOS_BY_SECTION } from '@/config/knowledgeEditorial';
 import { KNOWLEDGE_CATEGORY_PHOTOS } from '@/config/knowledgeCategoryPhotos';
@@ -440,10 +441,19 @@ export default function TagsIndex() {
   const section = knowledgeSectionForCategory(categorySlug);
   const categoryTitle = scope ? t(`knowledge.categories.${categorySlug}`, scope.name) : title;
   const categoryDescription = scope?.node.description || section?.description || '';
+  const categoryPhoto = scope
+    ? (KNOWLEDGE_CATEGORY_PHOTOS[scope.node.slug] ??
+      KNOWLEDGE_PHOTOS_BY_SECTION[section?.id ?? 'culture'])
+    : KNOWLEDGE_PHOTOS_BY_SECTION.culture;
+  const parentCategory =
+    scope && !scope.isParent
+      ? categoriesTree.find((category) => category.children.some((child) => child.id === scope.id))
+      : undefined;
   const displayView = state.view;
   const filterControls = (
     <>
       <TagsFilterSpine
+        contained={Boolean(scope)}
         q={state.q}
         onQ={(q) => patch({ q })}
         view={displayView}
@@ -462,7 +472,7 @@ export default function TagsIndex() {
           letter={state.letter}
           counts={letterCounts}
           onChange={(letter) => patch({ letter })}
-          className="mt-4"
+          className={cn('mt-4', scope && 'text-foreground')}
         />
       )}
     </>
@@ -483,10 +493,7 @@ export default function TagsIndex() {
                   ? t(`knowledge.sections.${section.id}.description`, categoryDescription)
                   : categoryDescription)
               }
-              photo={
-                KNOWLEDGE_CATEGORY_PHOTOS[scope.node.slug] ??
-                KNOWLEDGE_PHOTOS_BY_SECTION[section?.id ?? 'culture']
-              }
+              photo={categoryPhoto}
               primary={{
                 to: '#all-topics',
                 label: t('knowledge.editorial.allTopics', 'Browse all topics'),
@@ -503,11 +510,39 @@ export default function TagsIndex() {
           ) : undefined
         }
       />
+      {scope && (
+        <PageContainer className="pt-4 md:pt-4">
+          <nav
+            aria-label={t('knowledge.categoryNavigation', 'Category navigation')}
+            className="knowledge-overview-tile flex flex-wrap gap-x-6 gap-y-2 rounded-panel bg-track-yellow p-4 text-track-ring md:p-8"
+          >
+            {section && !parentCategory && (
+              <LocalizedLink
+                to={section.to}
+                className="inline-flex min-h-11 items-center gap-2 font-bold text-track-ring underline underline-offset-4"
+              >
+                <TransitIcon name="arrow-left" size={18} />
+                {t(`knowledge.sections.${section.id}.label`, section.label)}
+              </LocalizedLink>
+            )}
+            {parentCategory && (
+              <LocalizedLink
+                to={`/tags/c/${parentCategory.slug}${paramsSuffix}`}
+                className="inline-flex min-h-11 items-center gap-2 font-bold text-track-ring underline underline-offset-4"
+              >
+                <TransitIcon name="arrow-left" size={18} />
+                {t(`knowledge.categories.${parentCategory.slug}`, parentCategory.name)}
+              </LocalizedLink>
+            )}
+          </nav>
+        </PageContainer>
+      )}
       {scope && !filtered && (
         <PageContainer className="pt-12 md:pt-16">
           <KnowledgeCategoryReading
             tags={sortEntries(base).map((entry) => entry.tag)}
             children={'children' in scope.node ? scope.node.children : []}
+            photo={categoryPhoto}
           />
         </PageContainer>
       )}
@@ -553,7 +588,7 @@ export default function TagsIndex() {
               <details
                 key={categorySlug}
                 open={filtered || searchParams.has('view') || undefined}
-                className="rounded-container bg-card p-4 md:p-6"
+                className="knowledge-overview-tile rounded-panel bg-track-blue p-4 text-track-ring md:p-8"
               >
                 <summary className="min-h-11 cursor-pointer py-2 font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground">
                   {t('tags.spine.searchLabel', 'Search the glossary')}

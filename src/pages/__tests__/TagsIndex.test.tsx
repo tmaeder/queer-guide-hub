@@ -373,6 +373,12 @@ describe('TagsIndex', () => {
       screen.queryByRole('heading', { name: 'Find a starting point' }),
     ).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Drag/ })).toBeInTheDocument();
+    const navigation = screen.getByRole('navigation', { name: 'Category navigation' });
+    expect(
+      within(navigation)
+        .getAllByRole('link', { name: 'Identity', exact: true })
+        .map((link) => link.getAttribute('href')),
+    ).toEqual(['/tags/c/identity?q=drag']);
   });
 
   it('paginates category articles without window virtualization and exposes the rest', () => {
