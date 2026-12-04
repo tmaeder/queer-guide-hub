@@ -169,6 +169,10 @@
       "safety": {
         "label": "Sécurité et soutien",
         "description": "Consentement, limites, prévention des violences, sécurité numérique et soutien."
+      },
+      "places": {
+        "label": "Lieux",
+        "description": "Pays, villes et quartiers queer, classés par lieu."
       }
     },
     "topics": {
@@ -202,6 +206,42 @@
       "support": "Organisations de soutien",
       "sti": "Guide des IST",
       "consent": "Schéma du consentement"
+    },
+    "places": {
+      "search": "Rechercher des pays, villes et quartiers queer",
+      "scope": "Lieux répertoriés dans Queer Guide. Les villages comprennent les quartiers queer.",
+      "directory": "Répertoire géographique",
+      "unassignedCountry": "Pays non renseigné",
+      "unassignedCity": "Ville non renseignée",
+      "browseCountry": "Parcourir les villes et quartiers",
+      "showMore": "Afficher plus de villes",
+      "error": "Impossible de charger les lieux.",
+      "empty": "Aucun lieu ne correspond à votre recherche.",
+      "countryCount": "Pays: {{count}}",
+      "cityCount": "Villes: {{count}}",
+      "villageCount": "Quartiers: {{count}}",
+      "world": "Monde",
+      "countryGuide": "Guide du pays",
+      "queerVillages": "Quartiers queer",
+      "allVillages": "Voir tous les quartiers",
+      "showFewer": "Afficher moins",
+      "citiesAZ": "Villes, A–Z",
+      "noCities": "Aucune ville répertoriée pour ce pays.",
+      "countryIndex": "Index des pays",
+      "filterCountries": "Filtrer les pays",
+      "chooseCountry": "Choisir un pays",
+      "continentFilter": "Filtrer par continent",
+      "breadcrumb": "Hiérarchie des lieux",
+      "resultsFor": "Résultats pour « {{query}} »",
+      "continents": {
+        "AF": "Afrique",
+        "AN": "Antarctique",
+        "AS": "Asie",
+        "EU": "Europe",
+        "NA": "Amérique du Nord",
+        "OC": "Océanie",
+        "SA": "Amérique du Sud"
+      }
     }
   },
   "eventTypes": {
@@ -2599,7 +2639,8 @@
         "history": "Histoire",
         "days": "Journées de sensibilisation",
         "rights": "Droits et société",
-        "safety": "Sécurité et soutien"
+        "safety": "Sécurité et soutien",
+        "places": "Lieux"
       }
     },
     "intents": {

@@ -169,6 +169,10 @@
       "safety": {
         "label": "Sicherheit & Unterstützung",
         "description": "Konsens, Grenzen, Gewaltprävention, digitale Sicherheit und Unterstützung."
+      },
+      "places": {
+        "label": "Orte",
+        "description": "Länder, Städte und queere Viertel, nach Standort geordnet."
       }
     },
     "topics": {
@@ -202,6 +206,42 @@
       "support": "Unterstützungsorganisationen",
       "sti": "STI-Leitfaden",
       "consent": "Diagramm zu Einvernehmen"
+    },
+    "places": {
+      "search": "Länder, Städte und queere Viertel suchen",
+      "scope": "In Queer Guide erfasste Orte. Queere Viertel umfassen Nachbarschaften und Stadtteile.",
+      "directory": "Geografisches Verzeichnis",
+      "unassignedCountry": "Land nicht erfasst",
+      "unassignedCity": "Stadt nicht erfasst",
+      "browseCountry": "Städte und Viertel ansehen",
+      "showMore": "Weitere Städte anzeigen",
+      "error": "Orte konnten nicht geladen werden.",
+      "empty": "Keine Orte für diese Suche gefunden.",
+      "countryCount": "Länder: {{count}}",
+      "cityCount": "Städte: {{count}}",
+      "villageCount": "Viertel: {{count}}",
+      "world": "Welt",
+      "countryGuide": "Länderführer",
+      "queerVillages": "Queere Viertel",
+      "allVillages": "Alle Viertel ansehen",
+      "showFewer": "Weniger anzeigen",
+      "citiesAZ": "Städte, A–Z",
+      "noCities": "Für dieses Land sind noch keine Städte erfasst.",
+      "countryIndex": "Länderverzeichnis",
+      "filterCountries": "Länder filtern",
+      "chooseCountry": "Land auswählen",
+      "continentFilter": "Nach Kontinent filtern",
+      "breadcrumb": "Ortshierarchie",
+      "resultsFor": "Ergebnisse für „{{query}}“",
+      "continents": {
+        "AF": "Afrika",
+        "AN": "Antarktis",
+        "AS": "Asien",
+        "EU": "Europa",
+        "NA": "Nordamerika",
+        "OC": "Ozeanien",
+        "SA": "Südamerika"
+      }
     }
   },
   "eventTypes": {
@@ -2595,7 +2635,8 @@
         "history": "Geschichte",
         "days": "Gedenk- & Aktionstage",
         "rights": "Rechte & Gesellschaft",
-        "safety": "Sicherheit & Unterstützung"
+        "safety": "Sicherheit & Unterstützung",
+        "places": "Orte"
       }
     },
     "intents": {

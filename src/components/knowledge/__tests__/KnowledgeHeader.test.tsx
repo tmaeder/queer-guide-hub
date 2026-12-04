@@ -64,7 +64,7 @@ describe('Knowledge section navigation', () => {
   it('switches sections and restores the filtered URL through browser history', () => {
     renderAt('/tags?q=drag&view=list');
     const nav = screen.getByRole('navigation', { name: 'Knowledge sections' });
-    expect(within(nav).getAllByRole('link')).toHaveLength(9);
+    expect(within(nav).getAllByRole('link')).toHaveLength(10);
     expect(within(nav).queryByRole('link', { name: 'Terms' })).not.toBeInTheDocument();
     fireEvent.click(within(nav).getByRole('link', { name: 'Personalities' }));
     expect(screen.getByLabelText('Current URL')).toHaveTextContent('/personalities');
