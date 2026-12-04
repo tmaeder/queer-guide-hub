@@ -67,16 +67,15 @@ function CountryTile({
               </div>
             </DeferredSection>
           )}
-          <div className="flex flex-1 flex-col gap-2 p-4">
-            <div className="flex items-start justify-between gap-2">
+          <div className="relative flex flex-1 flex-col gap-2 p-4">
+            <div>
               <h4 className="m-0 min-w-0 break-words font-sans text-title font-bold leading-tight md:font-display md:text-headline md:font-normal">
                 {name}
               </h4>
-              <ArrowRight size={20} aria-hidden="true" className="mt-1 shrink-0" />
             </div>
             <p
               id={`country-counts-${country.id}`}
-              className="m-0 flex flex-wrap gap-x-4 gap-y-1 text-13 text-muted-foreground"
+              className="m-0 flex flex-wrap gap-x-4 gap-y-1 pr-6 text-13 text-muted-foreground"
             >
               <span>
                 {t('knowledge.places.cityCount', {
@@ -91,6 +90,7 @@ function CountryTile({
                 })}
               </span>
             </p>
+            <ArrowRight size={20} aria-hidden="true" className="absolute bottom-4 right-4" />
           </div>
           <button
             type="button"
