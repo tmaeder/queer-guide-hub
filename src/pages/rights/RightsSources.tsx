@@ -7,7 +7,8 @@ import { useMeta } from '@/hooks/useMeta';
 import { useAllCountriesRights } from '@/hooks/useIntentData';
 import { RIGHT_TOPICS } from '@/lib/rights/rightsCatalog';
 import { EditorialDetailLayout, type SectionDef } from '@/components/entity/editorial';
-import { PageHero } from '@/components/discovery';
+import { KnowledgeHeader } from '@/components/knowledge/KnowledgeHeader';
+import { KnowledgeSectionIntro } from '@/components/knowledge/KnowledgeSectionIntro';
 
 interface MethodStop {
   id: string;
@@ -413,36 +414,40 @@ export default function RightsSources() {
   }));
 
   return (
-    <EditorialDetailLayout
-      loading={isLoading}
-      error={(error as Error) ?? null}
-      entityType="intent"
-      disableProgress
-      sectionNavVariant="subway"
-      breadcrumbs={[
-        { label: t('header.intents.knowledge.label', 'Knowledge'), href: '/tags' },
-        {
-          label: t('header.nav.rightsByCountry', 'Rights by country'),
-          href: '/tags/rights-by-country',
-        },
-        {
-          label: t('rights.sources.breadcrumb', 'Sources'),
-          href: '/tags/rights-by-country/sources',
-        },
-      ]}
-      header={
-        <>
-          <PageHero
-            bare
-            size="md"
-            eyebrow={t('rights.sources.heroLine', 'Rights line · Method')}
-            title={t('rights.sources.title', 'Where this data comes from')}
-            lede={t(
-              'rights.sources.lede',
-              'We publish the legal status of LGBTQ+ people in every country and territory we cover. This page says who recorded it, how often we refresh it, how much of it we actually hold, and the questions it cannot answer.',
-            )}
-            className="overflow-visible"
-          >
+    <>
+      <KnowledgeHeader section="rights" intro={<></>} />
+      <EditorialDetailLayout
+        loading={isLoading}
+        error={(error as Error) ?? null}
+        entityType="intent"
+        disableProgress
+        sectionNavVariant="subway"
+        breadcrumbs={[
+          { label: t('header.intents.knowledge.label', 'Knowledge'), href: '/tags' },
+          {
+            label: t('header.nav.rightsByCountry', 'Rights by country'),
+            href: '/tags/rights-by-country',
+          },
+          {
+            label: t('rights.sources.breadcrumb', 'Sources'),
+            href: '/tags/rights-by-country/sources',
+          },
+        ]}
+        header={
+          <>
+            <KnowledgeSectionIntro
+              title={t('rights.sources.title', 'Where this data comes from')}
+              introduction={t(
+                'rights.sources.lede',
+                'We publish the legal status of LGBTQ+ people in every country and territory we cover. This page says who recorded it, how often we refresh it, how much of it we actually hold, and the questions it cannot answer.',
+              )}
+              media={<PublicPagePhoto slug="sources" className="my-0" />}
+              primary={{ to: '#source', label: t('rights.sources.section.source', 'The source') }}
+              secondary={{
+                to: '/tags/rights-by-country',
+                label: t('header.nav.rightsByCountry', 'Rights by country'),
+              }}
+            />
             <KnowledgeReadingLinks
               links={[
                 { href: '#source', label: t('rights.sources.section.source', 'The source') },
@@ -469,11 +474,10 @@ export default function RightsSources() {
                 count: sections.length,
               })}
             />
-          </PageHero>
-          <PublicPagePhoto slug="sources" />
-        </>
-      }
-      sections={sections}
-    />
+          </>
+        }
+        sections={sections}
+      />
+    </>
   );
 }

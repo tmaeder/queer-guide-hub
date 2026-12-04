@@ -300,9 +300,9 @@ test('/tags/rights-by-country cites its source rather than asserting a bare numb
 }) => {
   await page.goto('/tags/rights-by-country');
   await dismiss(page);
-  await expect(
-    page.locator('main a[href$="/tags/rights-by-country/sources"]').first(),
-  ).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator('main a[href$="/tags/rights-by-country/sources"]').first()).toBeVisible(
+    { timeout: 30_000 },
+  );
 });
 
 /**
@@ -459,4 +459,25 @@ test('a criminalising country reads criminalised on every lens', async ({ page }
   // and that must survive all the way to the rendered page.
   expect(rows).not.toMatch(/Broad protections|Some protections/);
   expect((rows.match(/Criminalised/g) || []).length).toBeGreaterThanOrEqual(3);
+});
+
+test('country-rights fragments survive a country response slower than the anchor timer', async ({
+  page,
+}) => {
+  test.setTimeout(75_000);
+  await page.route('**/rest/v1/countries?*', async (route) => {
+    const response = await route.fetch();
+    // Reproduce a response arriving after the original ten-second anchor budget.
+    await new Promise((resolve) => setTimeout(resolve, 11_000));
+    await route.fulfill({ response });
+  });
+  await page.goto('/tags/rights-by-country#marriage');
+  await dismiss(page);
+  const target = page.locator('#marriage');
+  await expect(target).toBeVisible({ timeout: 45_000 });
+  await expect(async () => {
+    const box = await target.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box!.y).toBeLessThan(200);
+  }).toPass({ timeout: 15_000 });
 });

@@ -72,7 +72,7 @@ import { FlagWall } from '@/components/tags/FlagWall';
 import { KnowledgeCategoryReading } from '@/components/knowledge/KnowledgeCategoryReading';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { KnowledgeSectionIntro } from '@/components/knowledge/KnowledgeSectionIntro';
-import { KNOWLEDGE_PHOTOS_BY_SECTION } from '@/config/knowledgeEditorial';
+import { KNOWLEDGE_EDITORIAL, KNOWLEDGE_PHOTOS_BY_SECTION } from '@/config/knowledgeEditorial';
 import { KNOWLEDGE_CATEGORY_PHOTOS } from '@/config/knowledgeCategoryPhotos';
 import { KnowledgeHeader } from '@/components/knowledge/KnowledgeHeader';
 
@@ -407,7 +407,11 @@ export default function TagsIndex() {
   if (loading) {
     return (
       <>
-        <KnowledgeHeader section={knowledgeSectionForCategory(categorySlug)?.id}></KnowledgeHeader>
+        <KnowledgeHeader
+          section={knowledgeSectionForCategory(categorySlug)?.id}
+          compact
+          title={title}
+        />
         <PageContainer>
           <TrackLoader label={t('tags.loading', 'Loading the glossary')} />
         </PageContainer>
@@ -418,7 +422,11 @@ export default function TagsIndex() {
   if (error) {
     return (
       <>
-        <KnowledgeHeader section={knowledgeSectionForCategory(categorySlug)?.id}></KnowledgeHeader>
+        <KnowledgeHeader
+          section={knowledgeSectionForCategory(categorySlug)?.id}
+          compact
+          title={title}
+        />
         <PageContainer>
           <div className="bg-muted rounded-container p-6" role="alert">
             <h2 className="font-display text-headline">
@@ -453,7 +461,7 @@ export default function TagsIndex() {
   const filterControls = (
     <>
       <TagsFilterSpine
-        contained={Boolean(scope)}
+        contained
         q={state.q}
         onQ={(q) => patch({ q })}
         view={displayView}
@@ -482,7 +490,7 @@ export default function TagsIndex() {
     <>
       <KnowledgeHeader
         section={section?.id}
-        compact={Boolean(scope)}
+        compact
         intro={
           scope ? (
             <KnowledgeSectionIntro
@@ -507,7 +515,21 @@ export default function TagsIndex() {
                   : undefined
               }
             />
-          ) : undefined
+          ) : (
+            <KnowledgeSectionIntro
+              title={title}
+              introduction={t(
+                'knowledge.overview',
+                'Queer identities, relationships, health, culture, people, history and rights. Choose a section or search for a topic.',
+              )}
+              photo={KNOWLEDGE_EDITORIAL.identity.feature.photo}
+              primary={{
+                to: '#all-topics',
+                label: t('tags.spine.searchLabel', 'Search the glossary'),
+              }}
+              secondary={{ to: '/tags', label: t('knowledge.title', 'Knowledge') }}
+            />
+          )
         }
       />
       {scope && (
@@ -574,7 +596,7 @@ export default function TagsIndex() {
               />
             </>
           )}
-          <div id={scope ? 'all-topics' : undefined} className="min-w-0 scroll-mt-32">
+          <div id="all-topics" className="min-w-0 scroll-mt-32">
             {scope && (
               <h2 className="mb-6 font-display text-headline leading-tight md:text-display">
                 {t('knowledge.editorial.allTopics', 'Browse all topics')}
@@ -596,7 +618,9 @@ export default function TagsIndex() {
                 <div className="mt-4">{filterControls}</div>
               </details>
             ) : (
-              filterControls
+              <div className="knowledge-section-search knowledge-overview-tile rounded-panel bg-track-blue p-4 text-track-ring md:p-8">
+                {filterControls}
+              </div>
             )}
 
             <div className="mt-4 flex flex-wrap items-center gap-4">
