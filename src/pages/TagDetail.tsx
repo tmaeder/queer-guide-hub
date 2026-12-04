@@ -1128,7 +1128,7 @@ export default function TagDetail() {
       <SinglePage
         type="tag"
         layout="editorial"
-        reading={reading}
+        reading={tag.long_description || stations.length > 1 ? reading : undefined}
         readingTail={readingTail}
         title={tag.name}
         status={

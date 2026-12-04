@@ -570,6 +570,14 @@ describe('TagDetail — topic path and navigation layers', () => {
 });
 
 describe('Editorial topic layout', () => {
+  it('omits the reading tile for a definition without article text or extra sections', async () => {
+    usage = null;
+    const { container } = renderPage();
+    await screen.findByRole('heading', { level: 1, name: 'Bear' });
+    expect(screen.getByText('A term of endearment.')).toBeInTheDocument();
+    expect(container.querySelector('.knowledge-topic-reading')).toBeNull();
+  });
+
   it('keeps evidence after article text and before onward exploration', async () => {
     tagRow = {
       ...BASE,
