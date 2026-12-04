@@ -25,7 +25,7 @@ const articleLink = (tag: CentralizedTag) => (
       className="group flex min-h-11 items-start justify-between gap-4 rounded-element py-4 text-foreground no-underline hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
     >
       <div className="min-w-0">
-        <span className="text-body-lg font-bold underline-offset-4 group-hover:underline">
+        <span className="break-words text-body-lg font-bold underline-offset-4 group-hover:underline">
           {tag.name}
         </span>
         {tag.description && (
@@ -147,7 +147,7 @@ export function KnowledgeTopics({
           )}
         </p>
       </div>
-      <div className="rounded-panel bg-card p-6 md:p-8">
+      <div className="knowledge-section-search knowledge-overview-tile rounded-panel bg-track-blue p-4 text-track-ring md:p-8">
         <div className="grid gap-6 sm:grid-cols-2">
           <label className="space-y-2 text-body font-bold">
             <span className="block">{t('knowledge.topics.search', 'Search this section')}</span>
@@ -177,12 +177,12 @@ export function KnowledgeTopics({
           </label>
         </div>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
-          <p role="status" className="text-13 text-muted-foreground">
+          <p role="status" className="text-13">
             {t('knowledge.topics.count', 'Topics: {{count}}', { count: results.length })}
           </p>
           {(query || category) && (
             <Button
-              className="min-h-11"
+              className="min-h-11 text-track-ring hover:bg-track-ring/5 hover:text-track-ring"
               variant="ghost"
               onClick={() =>
                 setParams(
@@ -218,18 +218,19 @@ export function KnowledgeTopics({
           </Button>
         )}
       {groups.length > 1 && (
-        <nav aria-label={t('knowledge.topics.jumpToGroup', 'Jump to a subject')}>
+        <nav
+          aria-label={t('knowledge.topics.jumpToGroup', 'Jump to a subject')}
+          className="knowledge-overview-tile rounded-panel bg-track-yellow p-4 text-track-ring md:p-8"
+        >
           <ul className="m-0 flex list-none flex-wrap gap-x-6 gap-y-2 p-0">
             {groups.map((group) => (
               <li key={group.id}>
                 <a
                   href={`#topic-group-${group.slug}`}
-                  className="inline-flex min-h-11 items-center gap-2 font-bold text-foreground no-underline underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground"
+                  className="inline-flex min-h-11 items-center gap-2 font-bold text-track-ring no-underline underline-offset-4 hover:underline"
                 >
                   {t(`knowledge.categories.${group.slug}`, group.name)}
-                  <span className="font-normal tabular-nums text-muted-foreground">
-                    ({group.articles.length})
-                  </span>
+                  <span className="font-normal tabular-nums">({group.articles.length})</span>
                 </a>
               </li>
             ))}
@@ -249,19 +250,19 @@ export function KnowledgeTopics({
               )}
         </p>
       )}
-      <div className="space-y-12">
+      <div className="space-y-4">
         {groups.map((group) => (
           <section
             key={group.id}
             id={`topic-group-${group.slug}`}
             aria-labelledby={`topic-group-heading-${group.slug}`}
-            className="scroll-mt-24 border-t border-border-hairline pt-8 lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-8"
+            className="min-w-0 scroll-mt-24 rounded-panel bg-card p-4 md:p-8 lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-8"
           >
-            <div className="grid grid-cols-[minmax(0,1fr)_7rem] items-start gap-6 sm:grid-cols-[minmax(0,1fr)_12rem] lg:block">
-              <div>
+            <div className="grid min-w-0 items-start gap-4 sm:grid-cols-[minmax(0,1fr)_12rem] lg:block">
+              <div className="min-w-0">
                 <h3
                   id={`topic-group-heading-${group.slug}`}
-                  className="text-balance font-display text-headline leading-tight"
+                  className="break-words text-balance font-display text-headline leading-tight"
                 >
                   {t(`knowledge.categories.${group.slug}`, group.name)}
                 </h3>

@@ -125,14 +125,14 @@ export default function SexRelationshipsPage() {
       <PageContainer className="space-y-8 pt-6 md:space-y-12 md:pt-8">
         <nav
           aria-label={t('sexRelationships.topicsLabel')}
-          className={`sticky ${STICKY_RAIL_UNDER_HEADER} z-20 border-b border-border bg-background py-2`}
+          className={`knowledge-overview-tile sticky ${STICKY_RAIL_UNDER_HEADER} z-20 rounded-panel bg-track-yellow p-4 text-track-ring`}
         >
           <ul className="m-0 flex list-none gap-6 overflow-x-auto p-0">
             {sections.map((section) => (
               <li key={section.id} className="shrink-0">
                 <a
                   href={`#${section.id}`}
-                  className="inline-flex min-h-11 items-center text-body no-underline hover:underline underline-offset-4 hover:text-muted-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+                  className="inline-flex min-h-11 items-center text-body text-track-ring no-underline hover:underline underline-offset-4"
                 >
                   {t(`sexRelationships.topics.${section.id}.title`)}
                 </a>
@@ -141,17 +141,17 @@ export default function SexRelationshipsPage() {
           </ul>
         </nav>
 
-        <div className="divide-y divide-border">
+        <div className="grid items-start gap-4 lg:grid-cols-2">
           {sections.map((section) => (
             <section
               key={section.id}
               id={section.id}
               aria-labelledby={`${section.id}-heading`}
-              className="scroll-mt-40 grid grid-cols-[minmax(0,1fr)_7rem] gap-x-4 gap-y-4 py-8 first:pt-0 sm:grid-cols-[minmax(0,1fr)_13.5rem] sm:gap-x-8 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-x-12 lg:py-10"
+              className="min-w-0 scroll-mt-40 grid grid-cols-[minmax(0,1fr)_7rem] gap-4 rounded-panel bg-card p-4 sm:grid-cols-[minmax(0,1fr)_13.5rem] md:p-8 lg:grid-cols-[minmax(0,1fr)_8rem] last:lg:col-span-2"
             >
               <h2
                 id={`${section.id}-heading`}
-                className="col-span-2 row-start-1 text-balance font-display text-headline leading-tight sm:col-span-1"
+                className="col-span-2 row-start-1 break-words text-balance font-display text-headline leading-tight sm:col-span-1"
               >
                 {t(`sexRelationships.topics.${section.id}.title`)}
               </h2>
@@ -187,7 +187,7 @@ export default function SexRelationshipsPage() {
                 <SexRelationshipsPhoto
                   photo={section.photo}
                   alt={t(`sexRelationships.photos.${section.photo}`)}
-                  sizes="(min-width: 1024px) 288px, (min-width: 640px) 216px, 112px"
+                  sizes="(min-width: 1024px) 128px, (min-width: 640px) 216px, 112px"
                 />
               </div>
             </section>
@@ -196,7 +196,7 @@ export default function SexRelationshipsPage() {
 
         <section
           aria-labelledby="related-health-heading"
-          className="border-t border-border-hairline pt-8"
+          className="knowledge-overview-tile rounded-panel bg-track-green p-4 text-track-ring md:p-8"
         >
           <h2
             id="related-health-heading"
@@ -204,12 +204,12 @@ export default function SexRelationshipsPage() {
           >
             {t('sexRelationships.relatedTitle')}
           </h2>
-          <p className="mt-4 max-w-reading text-body leading-relaxed text-muted-foreground">
+          <p className="mt-4 max-w-reading text-body leading-relaxed">
             {t('sexRelationships.relatedDescription')}
           </p>
           <LocalizedLink
             to="/tags/health"
-            className="mt-2 inline-flex min-h-11 items-center text-body font-bold underline underline-offset-4 hover:text-muted-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+            className="mt-2 inline-flex min-h-11 items-center text-body font-bold text-track-ring underline underline-offset-4"
           >
             {t('sexRelationships.relatedLink')}
           </LocalizedLink>

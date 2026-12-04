@@ -58,7 +58,9 @@ export function EraSection({
         {/* text-display = rank 2 (section h2), under the page's rank-1 h1. It
             was text-headline — the same token as the anchor card titles nested
             inside it, which the rank table explicitly forbids. */}
-        <h2 className="mt-2 font-display text-display">{t(era.titleKey)}</h2>
+        <h2 className="mt-2 break-words font-display text-headline md:text-display">
+          {t(era.titleKey)}
+        </h2>
         <p className="mt-4 max-w-reading text-body-lg leading-relaxed text-muted-foreground">
           {t(era.introKey)}
         </p>

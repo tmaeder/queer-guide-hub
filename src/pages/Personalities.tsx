@@ -416,7 +416,7 @@ export default function Personalities() {
             { to: '#all-topics', label: t('knowledge.editorial.allTopics', 'Browse all topics') },
           ]}
         />
-        <div id="people-directory" className="scroll-mt-24">
+        <div id="people-directory" className="scroll-mt-24 rounded-panel bg-card p-4 md:p-8">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <h2 className="text-title font-bold">
@@ -436,7 +436,7 @@ export default function Personalities() {
           </div>
         </div>
         {/* NSFW visibility hint — surfaces the otherwise-hidden adult filter. */}
-        <div className="mb-6 text-13 text-muted-foreground">
+        <div className="knowledge-overview-tile rounded-panel bg-track-blue p-4 text-13 text-track-ring md:p-8">
           {filters.exclude_adult !== false ? (
             <>
               {t('pages.personalities.ui.hidingAdult', 'Hiding adult performers')} ·{' '}
@@ -467,7 +467,7 @@ export default function Personalities() {
             applied. Inside EditorialEntries it unmounted on its own click. */}
         <section
           id="people-eras"
-          className="mb-8 scroll-mt-24"
+          className="mb-8 scroll-mt-24 rounded-panel bg-card p-4 md:p-8"
           aria-label={t('pages.personalities.editorial.browseByEra', 'Browse by era')}
         >
           <h2 className="mb-2 text-2xs font-bold uppercase tracking-label text-muted-foreground">
@@ -487,7 +487,7 @@ export default function Personalities() {
           </>
         )}
 
-        <div className="mb-4">
+        <div className="mb-4 rounded-panel bg-card p-4 md:p-8">
           <PersonalitiesFiltersBar
             filters={filters}
             onFiltersChange={handleFiltersChange}
