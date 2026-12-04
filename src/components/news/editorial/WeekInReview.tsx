@@ -40,7 +40,7 @@ export function WeekInReview({ articles }: WeekInReviewProps) {
             >
               <span
                 aria-hidden="true"
-                className="grid size-10 shrink-0 place-items-center rounded-element bg-track-yellow font-display text-title text-track-ring"
+                className="grid size-10 shrink-0 place-items-center rounded-element bg-track-yellow font-sans text-title font-bold text-track-ring"
               >
                 {i + 1}
               </span>

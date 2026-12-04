@@ -235,11 +235,11 @@ const NewsCardImpl = ({
               </p>
             </div>
             <Heading
-              className={`m-0 break-words font-display leading-tight tracking-tight text-balance group-hover:underline underline-offset-4 ${isLead ? 'text-headline md:text-display' : mediaSide ? 'text-headline' : 'text-title md:text-headline'}`}
+              className={`m-0 break-words font-display leading-tight tracking-tight text-balance group-hover:underline underline-offset-4 ${isLead ? 'text-headline md:text-display' : 'text-headline'}`}
             >
               {safeTitle}
             </Heading>
-            {langBadge}
+            {langBadge && <div className="self-start">{langBadge}</div>}
             {isPodcast && (
               <p className="m-0 text-xs font-semibold">{podcastLabel?.replace(/^🎧\s*/, '')}</p>
             )}
