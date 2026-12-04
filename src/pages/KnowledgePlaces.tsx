@@ -8,76 +8,19 @@ import { DestinationPhoto } from '@/components/geo/DestinationPhoto';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Image } from '@/components/ui/Image';
+import { ImageCredit } from '@/components/ui/ImageCredit';
 import {
   useKnowledgePlaces,
+  groupKnowledgePlaces,
+  normalizePlaceName as normalize,
+  type CountryGroup,
   type KnowledgePlace,
   type KnowledgePlacesData,
 } from '@/hooks/useKnowledgePlaces';
 import { useMeta } from '@/hooks/useMeta';
 import { resolveEntityImage } from '@/lib/images/resolveEntityImage';
 import { cn } from '@/lib/utils';
-
-interface CityGroup {
-  place: KnowledgePlace;
-  villages: KnowledgePlace[];
-}
-interface CountryGroup {
-  place: KnowledgePlace;
-  cities: CityGroup[];
-  villages: KnowledgePlace[];
-}
-const normalize = (value: string) =>
-  value
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLocaleLowerCase();
-
-export function groupKnowledgePlaces(data: KnowledgePlacesData, query: string, locale: string) {
-  const compare = (a: KnowledgePlace, b: KnowledgePlace) => a.name.localeCompare(b.name, locale);
-  const countries = new Map<string, CountryGroup>(
-    data.countries.map((place) => [place.id, { place, cities: [], villages: [] }]),
-  );
-  const cities = new Map<string, CityGroup>();
-  const unknown: CountryGroup = {
-    place: { id: 'unassigned', name: '', slug: '' },
-    cities: [],
-    villages: [],
-  };
-  for (const place of data.cities) {
-    const city = { place, villages: [] };
-    cities.set(place.id, city);
-    (countries.get(place.country_id ?? '') ?? unknown).cities.push(city);
-  }
-  for (const village of data.villages) {
-    const city = cities.get(village.city_id ?? '');
-    if (city) city.villages.push(village);
-    else (countries.get(village.country_id ?? '') ?? unknown).villages.push(village);
-  }
-  const needle = normalize(query.trim());
-  const matches = (place: KnowledgePlace) => normalize(place.name).includes(needle);
-  const groups = [...countries.values()].sort((a, b) => compare(a.place, b.place));
-  if (unknown.cities.length || unknown.villages.length) groups.push(unknown);
-  return groups
-    .map((country) => {
-      const countryMatches =
-        !needle || (country.place.id !== 'unassigned' && matches(country.place));
-      return {
-        ...country,
-        cities: country.cities
-          .map((city) => ({
-            ...city,
-            villages: city.villages
-              .filter((v) => countryMatches || matches(city.place) || matches(v))
-              .sort(compare),
-          }))
-          .filter((city) => countryMatches || matches(city.place) || city.villages.length > 0)
-          .sort((a, b) => compare(a.place, b.place)),
-        villages: country.villages.filter((v) => countryMatches || matches(v)).sort(compare),
-        matches: countryMatches,
-      };
-    })
-    .filter((country) => country.matches || country.cities.length || country.villages.length);
-}
 
 function PlaceLink({
   place,
@@ -98,6 +41,153 @@ function PlaceLink({
 
 function villageCount(group: CountryGroup) {
   return group.villages.length + group.cities.reduce((sum, city) => sum + city.villages.length, 0);
+}
+
+function MagazineFeature({ country, index }: { country: KnowledgePlace; index: number }) {
+  const { t } = useTranslation();
+  const photo = resolveEntityImage('country', country);
+  const metadata = photo.metadata as
+    | {
+        alt?: string;
+        attribution?: string;
+        photographer?: string;
+        license?: string;
+        photographer_url?: string;
+      }
+    | undefined;
+  const credit = metadata?.attribution || metadata?.photographer;
+  const source = metadata?.photographer_url;
+  const lead = index === 0;
+  return (
+    <article
+      data-testid="places-feature"
+      className={cn(
+        'group relative flex min-w-0 flex-col overflow-hidden rounded-panel transition-transform duration-normal hover:-translate-y-0.5 motion-reduce:transform-none',
+        lead ? 'bg-track-pink text-track-ring lg:col-span-7 lg:row-span-2' : 'lg:col-span-5',
+        index === 1 && 'bg-track-ring text-white',
+        index === 2 && 'bg-track-blue text-track-ring',
+      )}
+    >
+      {photo.url && (
+        <figure className="m-0 hidden has-[img]:block">
+          <Image
+            src={photo.url}
+            alt={metadata?.alt || country.name}
+            aspect="auto"
+            frameClassName={
+              lead ? 'aspect-[16/7] lg:aspect-[16/5]' : 'aspect-[16/7] lg:aspect-[16/3]'
+            }
+            objectPosition="50% 35%"
+            rounded="none"
+            referrerPolicy="no-referrer"
+            priority={lead}
+            collapseWhenMissing
+            sizes={lead ? '(min-width: 1024px) 58vw, 92vw' : '(min-width: 1024px) 42vw, 92vw'}
+            widths={[400, 800, 1200]}
+          />
+          {(credit || metadata?.license) && (
+            <figcaption className="relative z-10 px-6 text-2xs md:px-8">
+              {source && /^https:\/\//i.test(source) ? (
+                <a
+                  href={source}
+                  className="inline-flex min-h-6 items-center underline underline-offset-2"
+                >
+                  <ImageCredit
+                    attribution={credit}
+                    license={metadata?.license}
+                    className="text-current"
+                  />
+                </a>
+              ) : (
+                <ImageCredit
+                  attribution={credit}
+                  license={metadata?.license}
+                  className="text-current"
+                />
+              )}
+            </figcaption>
+          )}
+        </figure>
+      )}
+      <div
+        className={cn(
+          'flex-1',
+          lead
+            ? 'space-y-2 px-6 py-4 md:px-8'
+            : 'flex flex-wrap items-center justify-between gap-4 px-6 py-2',
+        )}
+      >
+        <h2
+          className={cn(
+            'm-0 min-w-0 break-words font-display leading-tight',
+            lead ? 'text-display md:text-hero' : 'text-headline 2xl:text-display',
+          )}
+        >
+          {country.name}
+        </h2>
+        <div className="space-y-2 text-13">
+          <p>{t('knowledge.places.featureDescription', 'Cities and queer villages.')}</p>
+          <span className="inline-flex min-h-11 items-center gap-4 font-bold underline underline-offset-4">
+            {t('knowledge.places.countryGuide', 'Country guide')}
+            <ArrowRight size={18} aria-hidden="true" />
+          </span>
+        </div>
+      </div>
+      <LocalizedLink
+        to={`/country/${encodeURIComponent(country.slug || country.id)}`}
+        aria-label={`${country.name}: ${t('knowledge.places.countryGuide', 'Country guide')}`}
+        className="absolute inset-0 rounded-panel no-underline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-current"
+      />
+    </article>
+  );
+}
+
+function PlacesMagazine({ data }: { data: KnowledgePlacesData }) {
+  const { t } = useTranslation();
+  const countries = ['germany', 'mexico', 'switzerland']
+    .map((slug) => data.countries.find((place) => place.slug === slug))
+    .filter((place): place is KnowledgePlace => Boolean(place));
+  const cities = [
+    'berlin',
+    'cologne',
+    'hamburg',
+    'mexico-city',
+    'puerto-vallarta',
+    'zurich',
+    'geneva',
+  ]
+    .map((slug) => data.cities.find((place) => place.slug === slug))
+    .filter((place): place is KnowledgePlace => Boolean(place));
+  if (!countries.length) return null;
+  return (
+    <section
+      aria-label={t('knowledge.places.featuredPlaces', 'Featured places')}
+      className="mb-10 space-y-4"
+    >
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        {countries.map((country, index) => (
+          <MagazineFeature key={country.id} country={country} index={index} />
+        ))}
+      </div>
+      {cities.length > 0 && (
+        <nav
+          aria-label={t('knowledge.places.featuredCities', 'Featured cities')}
+          className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 rounded-panel bg-track-yellow p-4 text-track-ring md:px-8"
+        >
+          <h2 className="m-0 font-display text-headline leading-tight">
+            {t('knowledge.places.citiesCommunities', 'Cities, communities, queer villages')}
+          </h2>
+          <ul className="m-0 flex list-none flex-wrap gap-x-6 gap-y-1 p-0 text-13 font-bold">
+            {cities.map((city) => (
+              <li key={city.id}>
+                <PlaceLink place={city} kind="city" />
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+    </section>
+  );
 }
 
 function CountryAtlas({ group, query }: { group: CountryGroup; query: string }) {
@@ -286,6 +376,7 @@ export default function KnowledgePlaces() {
   const [params, setParams] = useSearchParams();
   const [countrySearch, setCountrySearch] = useState('');
   const countryList = useRef<HTMLDivElement>(null);
+  const directoryHeading = useRef<HTMLHeadingElement>(null);
   const continentList = useRef<HTMLElement>(null);
   const query = params.get('q') ?? '';
   const places = useKnowledgePlaces();
@@ -346,10 +437,18 @@ export default function KnowledgePlaces() {
     observer.observe(list);
     return () => observer.disconnect();
   }, [continent, continents.length]);
+  const showCountryDetails = Boolean(query.trim() || continent || params.get('country'));
+  const focusDirectory = () => {
+    requestAnimationFrame(() => {
+      directoryHeading.current?.focus({ preventScroll: true });
+      directoryHeading.current?.scrollIntoView?.({ block: 'start' });
+    });
+  };
   const selectCountry = (value: string) => {
     const next = new URLSearchParams(params);
     next.set('country', value);
     setParams(next);
+    focusDirectory();
   };
   const description = t(
     'knowledge.sections.places.description',
@@ -364,13 +463,14 @@ export default function KnowledgePlaces() {
     <>
       <KnowledgeHeader
         section="places"
+        editorial
         intro={
           <div className="grid items-end gap-6 lg:grid-cols-2 lg:gap-12">
-            <div>
-              <h1 className="font-display text-headline leading-tight md:text-display">
+            <div className="flex flex-wrap items-end gap-x-6 gap-y-2">
+              <h1 className="font-display text-display leading-tight md:text-hero">
                 {t('knowledge.sections.places.label', 'Places')}
               </h1>
-              <p className="mt-4 max-w-reading text-body-lg leading-relaxed text-muted-foreground">
+              <p className="max-w-reading flex-1 basis-64 pb-1 text-body leading-relaxed text-muted-foreground">
                 {description}
               </p>
             </div>
@@ -378,177 +478,258 @@ export default function KnowledgePlaces() {
               <label htmlFor="places-search" className="mb-2 block text-13 font-bold">
                 {t('knowledge.places.search', 'Search countries, cities and villages')}
               </label>
-              <div className="relative">
-                <Search
-                  aria-hidden="true"
-                  size={20}
-                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground"
-                />
-                <Input
-                  id="places-search"
-                  type="search"
-                  className="min-h-12 pl-12"
-                  value={query}
-                  onChange={(event) => {
-                    const next = new URLSearchParams(params);
-                    if (event.target.value) next.set('q', event.target.value);
-                    else next.delete('q');
-                    next.delete('country');
-                    next.delete('continent');
-                    setCountrySearch('');
-                    setParams(next, { replace: true });
-                  }}
-                />
+              <div className="flex flex-wrap items-center gap-4">
+                <div className="relative min-w-0 flex-1 basis-64">
+                  <Search
+                    aria-hidden="true"
+                    size={20}
+                    className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground"
+                  />
+                  <Input
+                    id="places-search"
+                    type="search"
+                    className="min-h-12 pl-12"
+                    value={query}
+                    onChange={(event) => {
+                      const next = new URLSearchParams(params);
+                      if (event.target.value) next.set('q', event.target.value);
+                      else next.delete('q');
+                      next.delete('country');
+                      next.delete('continent');
+                      setCountrySearch('');
+                      setParams(next, { replace: true });
+                    }}
+                  />
+                </div>
+                <a
+                  href="#places-directory"
+                  className="inline-flex min-h-11 items-center gap-4 text-13 font-bold underline underline-offset-4"
+                >
+                  {t('knowledge.places.browseAll', 'Browse all places')}
+                  <ArrowRight size={18} aria-hidden="true" />
+                </a>
               </div>
             </div>
           </div>
         }
       />
-      <PageContainer className="pt-6 md:pt-8">
-        <div className="mb-8 space-y-4">
-          <nav
-            ref={continentList}
-            aria-label={t('knowledge.places.continentFilter', 'Filter by continent')}
-            className="flex gap-2 overflow-x-auto pb-2 sm:flex-wrap"
-          >
-            {[{ code: '', name: t('knowledge.places.world', 'World') }, ...continents].map(
-              (item) => (
-                <Button
-                  key={item.code}
-                  className="shrink-0"
-                  variant={continent === (item.code || null) ? 'default' : 'ghost'}
-                  aria-pressed={continent === (item.code || null)}
-                  onClick={() => {
-                    const next = new URLSearchParams(params);
-                    if (item.code) next.set('continent', item.code);
-                    else next.delete('continent');
-                    next.delete('country');
-                    setCountrySearch('');
-                    setParams(next);
-                  }}
-                >
-                  {item.code ? t(`knowledge.places.continents.${item.code}`, item.name) : item.name}
-                </Button>
-              ),
-            )}
-          </nav>
-          {!places.isPending && !places.isError && (
-            <p
-              role="status"
-              className="flex flex-wrap gap-x-4 gap-y-2 text-13 text-muted-foreground"
-            >
-              <span>
-                {t('knowledge.places.countryCount', {
-                  count: filteredGroups.filter((g) => g.place.id !== 'unassigned').length,
-                  defaultValue: 'Countries: {{count}}',
-                })}
-              </span>
-              <span>
-                {t('knowledge.places.cityCount', {
-                  count: filteredGroups.reduce((sum, g) => sum + g.cities.length, 0),
-                  defaultValue: 'Cities: {{count}}',
-                })}
-              </span>
-              <span>
-                {t('knowledge.places.villageCount', {
-                  count: filteredGroups.reduce((sum, g) => sum + villageCount(g), 0),
-                  defaultValue: 'Villages: {{count}}',
-                })}
-              </span>
-            </p>
-          )}
-        </div>
-        {places.isPending ? (
-          <p role="status" className="py-8">
-            {t('common.loading', 'Loading…')}
-          </p>
-        ) : places.isError ? (
-          <div role="alert" className="space-y-4 py-8">
-            <p>{t('knowledge.places.error', 'Places could not be loaded.')}</p>
-            <Button variant="outline" onClick={() => void places.refetch()}>
-              {t('common.retry', 'Try again')}
-            </Button>
-          </div>
-        ) : selected ? (
-          <div className="grid items-start gap-8 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-10">
-            <aside
-              className={cn(
-                'hidden min-w-0 self-start rounded-container bg-card p-4 lg:sticky lg:block',
-                STICKY_UNDER_HEADER,
-              )}
-              aria-label={t('knowledge.places.countryIndex', 'Country index')}
-            >
-              <h2 className="mb-4 px-2 text-title font-bold">
-                {t('knowledge.places.countryIndex', 'Country index')}{' '}
-                <span className="ml-2 text-13 font-normal tabular-nums text-muted-foreground">
-                  {filteredGroups.length}
-                </span>
-              </h2>
-              <label htmlFor="atlas-country-search" className="sr-only">
-                {t('knowledge.places.filterCountries', 'Filter countries')}
-              </label>
-              <Input
-                id="atlas-country-search"
-                type="search"
-                value={countrySearch}
-                onChange={(event) => setCountrySearch(event.target.value)}
-                placeholder={t('knowledge.places.filterCountries', 'Filter countries')}
-                className="mb-4"
-              />
-              <div
-                ref={countryList}
-                className="relative max-h-[60dvh] overflow-y-auto overscroll-contain"
-              >
-                {visibleCountries.length ? (
-                  <ul className="m-0 list-none space-y-0.5 p-0">
-                    {visibleCountries.map((group) => (
-                      <li key={group.place.id}>
-                        <button
-                          type="button"
-                          onClick={() => selectCountry(group.place.slug || group.place.id)}
-                          aria-current={selected.place.id === group.place.id ? 'true' : undefined}
-                          className={cn(
-                            'flex min-h-11 w-full items-center justify-between gap-4 rounded-element px-4 py-2 text-left text-13 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2',
-                            selected.place.id === group.place.id
-                              ? 'bg-foreground font-bold text-background'
-                              : 'hover:bg-muted',
-                          )}
-                        >
-                          <span className="min-w-0 break-words">{countryName(group.place)}</span>
-                          <ChevronRight aria-hidden="true" size={16} className="shrink-0" />
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="px-2 py-4 text-13 text-muted-foreground">
-                    {t('knowledge.places.empty', 'No places match your search.')}
-                  </p>
-                )}
-              </div>
-            </aside>
-            <div className="lg:hidden">
-              <label htmlFor="atlas-country-select" className="mb-2 block text-13 font-bold">
-                {t('knowledge.places.chooseCountry', 'Choose a country')}
-              </label>
-              <select
-                id="atlas-country-select"
-                value={selected.place.slug || selected.place.id}
-                onChange={(event) => selectCountry(event.target.value)}
-                className="min-h-12 w-full rounded-element border border-input bg-card px-4 text-body focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
-              >
-                {filteredGroups.map((group) => (
-                  <option key={group.place.id} value={group.place.slug || group.place.id}>
-                    {countryName(group.place)}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <CountryAtlas key={`${selected.place.id}:${query}`} group={selected} query={query} />
-          </div>
-        ) : (
-          <p className="py-8">{t('knowledge.places.empty', 'No places match your search.')}</p>
+      <PageContainer className="pt-4 md:pt-4">
+        {!showCountryDetails && places.data && !places.isError && (
+          <PlacesMagazine data={places.data} />
         )}
+        <section aria-labelledby="places-directory" className="min-w-0">
+          <div className="mb-8 grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+            <div className="min-w-0 space-y-4">
+              <h2 className="font-display text-headline md:text-display">
+                {t('knowledge.places.browseContinent', 'Browse by continent')}
+              </h2>
+              <nav
+                ref={continentList}
+                aria-label={t('knowledge.places.continentFilter', 'Filter by continent')}
+                className="flex gap-2 overflow-x-auto pb-2 sm:flex-wrap"
+              >
+                {[{ code: '', name: t('knowledge.places.world', 'World') }, ...continents].map(
+                  (item) => (
+                    <Button
+                      key={item.code}
+                      className={cn(
+                        'shrink-0',
+                        continent !== (item.code || null) &&
+                          'bg-track-green text-track-ring hover:bg-track-green/80',
+                      )}
+                      variant={continent === (item.code || null) ? 'default' : 'ghost'}
+                      aria-pressed={continent === (item.code || null)}
+                      onClick={() => {
+                        const next = new URLSearchParams(params);
+                        if (item.code) next.set('continent', item.code);
+                        else next.delete('continent');
+                        next.delete('country');
+                        setCountrySearch('');
+                        setParams(next);
+                        focusDirectory();
+                      }}
+                    >
+                      {item.code
+                        ? t(`knowledge.places.continents.${item.code}`, item.name)
+                        : item.name}
+                    </Button>
+                  ),
+                )}
+              </nav>
+            </div>
+            <div className="min-w-0 space-y-2 rounded-panel bg-card p-4">
+              <h2
+                id="places-directory"
+                ref={directoryHeading}
+                tabIndex={-1}
+                className="scroll-mt-32 font-display text-headline outline-none"
+              >
+                {t('knowledge.places.directory', 'Complete directory')}
+              </h2>
+              {!places.isPending && !places.isError && (
+                <p
+                  role="status"
+                  className="flex flex-wrap gap-x-4 gap-y-2 text-13 text-muted-foreground"
+                >
+                  <span>
+                    {t('knowledge.places.countryCount', {
+                      count: filteredGroups.filter((g) => g.place.id !== 'unassigned').length,
+                      defaultValue: 'Countries: {{count}}',
+                    })}
+                  </span>
+                  <span>
+                    {t('knowledge.places.cityCount', {
+                      count: filteredGroups.reduce((sum, g) => sum + g.cities.length, 0),
+                      defaultValue: 'Cities: {{count}}',
+                    })}
+                  </span>
+                  <span>
+                    {t('knowledge.places.villageCount', {
+                      count: filteredGroups.reduce((sum, g) => sum + villageCount(g), 0),
+                      defaultValue: 'Villages: {{count}}',
+                    })}
+                  </span>
+                </p>
+              )}
+              {!showCountryDetails && (
+                <div>
+                  <label htmlFor="directory-country-search" className="sr-only">
+                    {t('knowledge.places.filterCountries', 'Filter countries')}
+                  </label>
+                  <Input
+                    id="directory-country-search"
+                    type="search"
+                    value={countrySearch}
+                    onChange={(event) => setCountrySearch(event.target.value)}
+                    placeholder={t('knowledge.places.filterCountries', 'Filter countries')}
+                  />
+                </div>
+              )}
+            </div>
+          </div>
+          {places.isPending ? (
+            <p role="status" className="py-8">
+              {t('common.loading', 'Loading…')}
+            </p>
+          ) : places.isError ? (
+            <div role="alert" className="space-y-4 py-8">
+              <p>{t('knowledge.places.error', 'Places could not be loaded.')}</p>
+              <Button variant="outline" onClick={() => void places.refetch()}>
+                {t('common.retry', 'Try again')}
+              </Button>
+            </div>
+          ) : selected ? (
+            <div
+              className={cn(
+                'grid items-start gap-8',
+                showCountryDetails && 'lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-10',
+              )}
+            >
+              <aside
+                className={cn(
+                  'min-w-0 self-start rounded-panel bg-card p-4 md:p-6',
+                  showCountryDetails && ['hidden lg:sticky lg:block', STICKY_UNDER_HEADER],
+                )}
+                aria-label={t('knowledge.places.countryIndex', 'Country index')}
+              >
+                <h3 className="mb-4 px-2 text-title font-bold">
+                  {t('knowledge.places.countryIndex', 'Country index')}{' '}
+                  <span className="ml-2 text-13 font-normal tabular-nums text-muted-foreground">
+                    {filteredGroups.length}
+                  </span>
+                </h3>
+                {showCountryDetails && (
+                  <>
+                    <label htmlFor="atlas-country-search" className="sr-only">
+                      {t('knowledge.places.filterCountries', 'Filter countries')}
+                    </label>
+                    <Input
+                      id="atlas-country-search"
+                      type="search"
+                      value={countrySearch}
+                      onChange={(event) => setCountrySearch(event.target.value)}
+                      placeholder={t('knowledge.places.filterCountries', 'Filter countries')}
+                      className="mb-4"
+                    />
+                  </>
+                )}
+                <div
+                  ref={countryList}
+                  className={cn(
+                    'relative',
+                    showCountryDetails && 'max-h-[60dvh] overflow-y-auto overscroll-contain',
+                  )}
+                >
+                  {visibleCountries.length ? (
+                    <ul
+                      className={cn(
+                        'm-0 list-none p-0',
+                        showCountryDetails
+                          ? 'space-y-0.5'
+                          : 'grid gap-x-8 gap-y-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4',
+                      )}
+                    >
+                      {visibleCountries.map((group) => (
+                        <li key={group.place.id}>
+                          <button
+                            type="button"
+                            onClick={() => selectCountry(group.place.slug || group.place.id)}
+                            aria-current={
+                              showCountryDetails && selected.place.id === group.place.id
+                                ? 'true'
+                                : undefined
+                            }
+                            className={cn(
+                              'flex min-h-11 w-full items-center justify-between gap-4 rounded-element px-4 py-2 text-left text-13 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2',
+                              showCountryDetails && selected.place.id === group.place.id
+                                ? 'bg-foreground font-bold text-background'
+                                : 'hover:bg-muted',
+                            )}
+                          >
+                            <span className="min-w-0 break-words">{countryName(group.place)}</span>
+                            <ChevronRight aria-hidden="true" size={16} className="shrink-0" />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="px-2 py-4 text-13 text-muted-foreground">
+                      {t('knowledge.places.empty', 'No places match your search.')}
+                    </p>
+                  )}
+                </div>
+              </aside>
+              {showCountryDetails && (
+                <div className="lg:hidden">
+                  <label htmlFor="atlas-country-select" className="mb-2 block text-13 font-bold">
+                    {t('knowledge.places.chooseCountry', 'Choose a country')}
+                  </label>
+                  <select
+                    id="atlas-country-select"
+                    value={selected.place.slug || selected.place.id}
+                    onChange={(event) => selectCountry(event.target.value)}
+                    className="min-h-12 w-full rounded-element border border-input bg-card px-4 text-body focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+                  >
+                    {filteredGroups.map((group) => (
+                      <option key={group.place.id} value={group.place.slug || group.place.id}>
+                        {countryName(group.place)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+              {showCountryDetails && (
+                <CountryAtlas
+                  key={`${selected.place.id}:${query}`}
+                  group={selected}
+                  query={query}
+                />
+              )}
+            </div>
+          ) : (
+            <p className="py-8">{t('knowledge.places.empty', 'No places match your search.')}</p>
+          )}
+        </section>
         <p className="mt-12 max-w-reading text-13 leading-relaxed text-muted-foreground">
           {t(
             'knowledge.places.scope',
