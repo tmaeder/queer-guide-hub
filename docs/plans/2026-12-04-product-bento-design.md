@@ -1,11 +1,7 @@
-# Product bento consistency
+# Product detail consistency
 
-User requested applying the approved news design system to single product pages. Preserve the existing track palette, Anton/DM Sans typography, rounded panel radius, and 16px grouping with 24/32px panel padding.
+User requested the shared design system on single product pages, then found large colored panels too flashy. The final product treatment uses paper surfaces, existing panel geometry and spacing, restrained DM Sans headings, dark text, and track color on the primary purchase button and small navigation marks.
 
-Product photography leads in a paper gallery with contain sizing, preserving complete products and covers. A pink title panel and yellow purchase panel sit beside the gallery on desktop and stack on phones. Keep one purchase panel, with price, actual availability, seller destination, affiliate disclosure and link health together. Details and shipping use paper panels; maker storytelling uses green. Existing filters, variants, gallery keyboard controls, save/share, source data, adult-content safeguards, and canonical routes remain intact.
+Product photography leads in a paper gallery with contain sizing, preserving complete products and covers. Title and purchase panels sit beside the gallery on desktop and stack on phones. Keep one purchase panel before detail modules, with price, actual availability, seller destination, affiliate disclosure and link health together. Facts, descriptions, shipping, variants and brand context use readable paper panels.
 
-Implement within the existing SinglePage shell through an opt-in product layout; other single-page types retain their layouts. Test component behavior, gallery selection/failure, purchase semantics, responsive layout and live deployment.
-
-## Restraint revision
-
-User feedback: single product pages look too flashy. Keep the contained gallery, panel geometry, grouping, and early purchase flow. Replace large pink/yellow/blue/green blocks with paper surfaces, use restrained DM Sans product and module headings, and reserve track color for the primary purchase button and small navigation marks. Preserve contrast and clear price/action hierarchy.
+Implement within the shared SinglePage shell through its opt-in product layout and product heading variants. Preserve source data, canonical routes, gallery keyboard controls, saving, sharing, adult-content safeguards and existing module visibility. Verify apparel and long-title books on desktop/mobile, functional controls, tests/build/typecheck, required CI and live deployment.
