@@ -21,7 +21,8 @@ for migration_file in migration_files:
         assert hashlib.md5(s['old_description'].encode()).hexdigest() == s['old_hash']
         rows.append(dict(id=s['id'], slug=s['slug'], description=s['old_description'],
             editorial_hook=s['old_hook'], description_i18n={'fr': 'Texte conservé', 'en': s['old_description']},
-            field_provenance={'description': {'value': 'Previous evidence', 'source': 'prior-source'}},
+            field_provenance={'description': {'value': 'Previous evidence', 'source': 'prior-source'},
+                'editorial_hook': {'value': s['old_hook'], 'source': 'prior-hook'}},
             seo_indexable=True, duplicate_of_id=None, shell_status='real', updated_at='2026-01-01', marker=s['slug']))
     changes = [dict(id='00000000-0000-0000-0000-000000000001'), dict(slug='namesake'),
         dict(description='Concurrent editorial change'), dict(editorial_hook='Concurrent hook change'),
@@ -88,6 +89,10 @@ for migration_file in migration_files:
                 assert proof['value'] == s['description'] and proof['source_urls'] == s['sources']
                 assert proof['previous']['value'] == s['old_description']
                 assert proof['previous']['provenance']['source'] == 'prior-source'
+                if migration_file.name.endswith('_destination_guide_introductions_batch3.sql'):
+                    assert row['field_provenance']['editorial_hook']['previous'] == {
+                        'value': s['old_hook'],
+                        'provenance': {'value': s['old_hook'], 'source': 'prior-hook'}}
                 assert row['seo_indexable'] is True
             sql('begin;'+migration+'commit;')
             assert snapshot() == after, 'Replay changed rows'
