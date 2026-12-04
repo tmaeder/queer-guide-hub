@@ -376,7 +376,7 @@ describe('TagsIndex', () => {
     const navigation = screen.getByRole('navigation', { name: 'Category navigation' });
     expect(
       within(navigation)
-        .getAllByRole('link', { name: 'Identity', exact: true })
+        .getAllByRole('link', { name: /^Identity$/ })
         .map((link) => link.getAttribute('href')),
     ).toEqual(['/tags/c/identity?q=drag']);
   });
