@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, ChevronRight, Search } from '@/components/icons';
+import { CountryCatalogue } from '@/components/knowledge/CountryCatalogue';
 import { KnowledgeHeader } from '@/components/knowledge/KnowledgeHeader';
 import { PageContainer, STICKY_UNDER_HEADER } from '@/components/layout/PageContainer';
 import { DestinationPhoto } from '@/components/geo/DestinationPhoto';
@@ -10,8 +11,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Image } from '@/components/ui/Image';
 import { ImageCredit } from '@/components/ui/ImageCredit';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
   useKnowledgePlaces,
+  useKnowledgeCountries,
   groupKnowledgePlaces,
   normalizePlaceName as normalize,
   type CountryGroup,
@@ -142,7 +145,45 @@ function MagazineFeature({ country, index }: { country: KnowledgePlace; index: n
   );
 }
 
-function PlacesMagazine({ data }: { data: KnowledgePlacesData }) {
+function MagazineLoading() {
+  return (
+    <div aria-hidden="true" className="mb-10 space-y-4">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        {[0, 1, 2].map((index) => (
+          <div
+            key={index}
+            className={cn(
+              'overflow-hidden rounded-panel bg-card',
+              index === 0 ? 'lg:col-span-7 lg:row-span-2' : 'lg:col-span-5',
+            )}
+          >
+            <Skeleton
+              className={cn(
+                'rounded-none',
+                index === 0 ? 'aspect-[16/7] lg:aspect-[16/5]' : 'aspect-[16/7] lg:aspect-[16/3]',
+              )}
+            />
+            <div className="h-6" />
+            <div className={cn('space-y-2 px-6', index === 0 ? 'py-4 md:px-8' : 'py-2')}>
+              <Skeleton className={index === 0 ? 'h-14 w-2/3 md:h-20' : 'h-14 w-2/3'} />
+              <Skeleton className="h-4 w-1/2" />
+              <div className="h-11" />
+            </div>
+          </div>
+        ))}
+      </div>
+      <Skeleton className="h-40 rounded-panel md:h-20" />
+    </div>
+  );
+}
+
+function PlacesMagazine({
+  data,
+  citiesPending = false,
+}: {
+  data: KnowledgePlacesData;
+  citiesPending?: boolean;
+}) {
   const { t } = useTranslation();
   const countries = ['germany', 'mexico', 'switzerland']
     .map((slug) => data.countries.find((place) => place.slug === slug))
@@ -169,7 +210,7 @@ function PlacesMagazine({ data }: { data: KnowledgePlacesData }) {
           <MagazineFeature key={country.id} country={country} index={index} />
         ))}
       </div>
-      {cities.length > 0 && (
+      {(cities.length > 0 || citiesPending) && (
         <nav
           aria-label={t('knowledge.places.featuredCities', 'Featured cities')}
           className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 rounded-panel bg-track-yellow p-4 text-track-ring md:px-8"
@@ -177,13 +218,17 @@ function PlacesMagazine({ data }: { data: KnowledgePlacesData }) {
           <h2 className="m-0 font-display text-headline leading-tight">
             {t('knowledge.places.citiesCommunities', 'Cities, communities, queer villages')}
           </h2>
-          <ul className="m-0 flex list-none flex-wrap gap-x-6 gap-y-1 p-0 text-13 font-bold">
-            {cities.map((city) => (
-              <li key={city.id}>
-                <PlaceLink place={city} kind="city" />
-              </li>
-            ))}
-          </ul>
+          {citiesPending ? (
+            <Skeleton aria-hidden="true" className="h-11 w-1/3" />
+          ) : (
+            <ul className="m-0 flex list-none flex-wrap gap-x-6 gap-y-1 p-0 text-13 font-bold">
+              {cities.map((city) => (
+                <li key={city.id}>
+                  <PlaceLink place={city} kind="city" />
+                </li>
+              ))}
+            </ul>
+          )}
         </nav>
       )}
     </section>
@@ -380,6 +425,7 @@ export default function KnowledgePlaces() {
   const continentList = useRef<HTMLElement>(null);
   const query = params.get('q') ?? '';
   const places = useKnowledgePlaces();
+  const countryPreview = useKnowledgeCountries();
   const groups = useMemo(
     () => (places.data ? groupKnowledgePlaces(places.data, query, language) : []),
     [places.data, query, language],
@@ -437,7 +483,13 @@ export default function KnowledgePlaces() {
     observer.observe(list);
     return () => observer.disconnect();
   }, [continent, continents.length]);
-  const showCountryDetails = Boolean(query.trim() || continent || params.get('country'));
+  const showCountryDetails = Boolean(query.trim() || params.get('country'));
+  const showMagazine = !showCountryDetails && !continent;
+  const magazineData =
+    places.data ??
+    (countryPreview.data
+      ? { countries: countryPreview.data, cities: [], villages: [] }
+      : undefined);
   const focusDirectory = () => {
     requestAnimationFrame(() => {
       directoryHeading.current?.focus({ preventScroll: true });
@@ -514,8 +566,9 @@ export default function KnowledgePlaces() {
         }
       />
       <PageContainer className="pt-4 md:pt-4">
-        {!showCountryDetails && places.data && !places.isError && (
-          <PlacesMagazine data={places.data} />
+        {showMagazine && !magazineData && places.isPending && <MagazineLoading />}
+        {showMagazine && magazineData && (
+          <PlacesMagazine data={magazineData} citiesPending={places.isPending} />
         )}
         <section aria-labelledby="places-directory" className="min-w-0">
           <div className="mb-8 grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
@@ -618,6 +671,13 @@ export default function KnowledgePlaces() {
                 {t('common.retry', 'Try again')}
               </Button>
             </div>
+          ) : selected && !showCountryDetails ? (
+            <CountryCatalogue
+              key={continent || 'world'}
+              groups={visibleCountries}
+              searching={Boolean(countrySearch.trim())}
+              onSelect={selectCountry}
+            />
           ) : selected ? (
             <div
               className={cn(
