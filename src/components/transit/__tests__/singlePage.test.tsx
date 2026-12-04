@@ -3,6 +3,36 @@ import { describe, expect, it } from 'vitest';
 import { SinglePage, SingleSection } from '@/components/transit/SinglePage';
 
 describe('SinglePage', () => {
+  it.each(['city', 'country', 'queer_village'])(
+    'keeps %s photography before its title and destination details',
+    (type) => {
+      const { container } = render(
+        <SinglePage
+          type={type}
+          layout="destination"
+          title="Destination"
+          headerMedia={
+            <figure>
+              <img src="/destination.jpg" alt="Destination view" />
+            </figure>
+          }
+          action={<button>Plan trip</button>}
+          body={<section>Places and local context</section>}
+        />,
+      );
+      const photo = screen.getByRole('img', { name: 'Destination view' });
+      const title = screen.getByRole('heading', { level: 1, name: 'Destination' });
+      expect(photo.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(
+        screen
+          .getByRole('button', { name: 'Plan trip' })
+          .compareDocumentPosition(screen.getByText('Places and local context')) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+      expect(container.querySelector('article')).toContainElement(photo);
+    },
+  );
+
   it('renders the spine in the fixed order: title, summary, action, tags', () => {
     const { container } = render(
       <SinglePage
