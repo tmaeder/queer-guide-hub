@@ -1,3 +1,4 @@
+import { r2PublicStorageUrl } from '../_shared/r2-mirror-warm.ts'
 // Evidence-only event image auditor. It never adds or replaces event images.
 // Auth: EVENT_QUALITY_WEBHOOK_SECRET or internal/admin credentials.
 
@@ -39,7 +40,7 @@ async function sha256(value: string | Uint8Array): Promise<string> {
 async function fetchContentHash(rawUrl: string, signal: AbortSignal): Promise<string | null> {
   let url = assertPublicHttpUrl(rawUrl)
   for (let redirects = 0; redirects <= 4; redirects++) {
-    const response = await fetch(url, {
+    const response = await fetch(r2PublicStorageUrl(url), {
       method: 'GET',
       redirect: 'manual',
       signal,

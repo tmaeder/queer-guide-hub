@@ -1,3 +1,4 @@
+import { r2PublicStorageUrl } from '../_shared/r2-mirror-warm.ts'
 import { mirrorImageToR2 } from '../_shared/logo-mirror.ts'
 import { getCorsHeaders, getServiceClient, requireAdmin, jsonResponse, errorResponse } from '../_shared/supabase-client.ts'
 import { readImageDimensions } from '../_shared/image-dimensions.ts'
@@ -105,7 +106,7 @@ Deno.serve(async (req) => {
         const controller = new AbortController()
         const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS)
 
-        const imgRes = await fetch(url, {
+        const imgRes = await fetch(r2PublicStorageUrl(url), {
           signal: controller.signal,
           headers: { 'User-Agent': 'QueerGuide-ImageOptimizer/1.0' },
         })

@@ -245,7 +245,7 @@ export function MarketplaceBuyBox({ listing, compact = false, curatedName }: Buy
   return (
     <SidebarCard
       eyebrow={kind === 'product' ? 'Buy' : (offerKindLabel(kind) ?? 'Buy')}
-      className="rounded-panel bg-track-yellow p-6 text-track-ring md:p-8 [&_.text-muted-foreground]:text-inherit"
+      className="rounded-panel bg-card p-6 text-card-foreground md:p-8"
     >
       <div className="flex flex-col gap-4">
         <div>
@@ -255,7 +255,7 @@ export function MarketplaceBuyBox({ listing, compact = false, curatedName }: Buy
                 {price.modifier}
               </span>
             )}
-            <span className="font-display text-headline leading-none tabular-nums">
+            <span className="font-sans text-title font-semibold leading-tight tabular-nums">
               {price.primary}
             </span>
           </div>
@@ -491,7 +491,7 @@ export function ProductFacts({
     <FactGrid
       facts={facts}
       variant="strip"
-      className="rounded-panel bg-track-blue p-6 text-track-ring md:p-8 [&_dt]:text-inherit"
+      className="rounded-panel bg-card p-6 text-card-foreground md:p-8"
     />
   );
 }
@@ -614,6 +614,7 @@ export function MarketplaceContent({
     <>
       {listing.description && paragraphs.length > 0 && (
         <SingleSection
+          variant="product"
           id="listing-details"
           title="About this listing"
           className="rounded-panel bg-card p-6 text-card-foreground md:p-8"
@@ -641,6 +642,7 @@ export function MarketplaceContent({
 
       {listing.shipping_available && listing.shipping_info && (
         <SingleSection
+          variant="product"
           id="listing-shipping"
           title="Shipping"
           className="rounded-panel bg-card p-6 text-card-foreground md:p-8"
@@ -662,6 +664,7 @@ export function MarketplaceContent({
           when reviews exist. */}
       {reviews.length > 0 && (
         <SingleSection
+          variant="product"
           title={`Reviews (${reviews.length})`}
           className="rounded-panel bg-card p-6 text-card-foreground md:p-8"
         >

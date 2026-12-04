@@ -1,3 +1,4 @@
+import { r2PublicStorageUrl } from '../_shared/r2-mirror-warm.ts'
 /**
  * Replace storefront thumbnail URLs with the merchant's original, and mirror the
  * result to R2 so the reader never depends on the merchant at page-load time.
@@ -110,7 +111,7 @@ async function probe(url: string, timeoutMs = 20000): Promise<Probe> {
     const headers: Record<string, string> = { 'User-Agent': UA, Accept: 'image/avif,image/webp,image/*,*/*' }
     // The mirror host's WAF answers any other Referer with `error code: 1011`.
     if (url.includes('img.queer.guide')) headers.Referer = 'https://queer.guide/'
-    const res = await fetch(url, { headers, redirect: 'follow', signal: AbortSignal.timeout(timeoutMs) })
+    const res = await fetch(r2PublicStorageUrl(url), { headers, redirect: 'follow', signal: AbortSignal.timeout(timeoutMs) })
     if (!res.ok) return { error: `http_${res.status}` }
     const contentType = (res.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase()
     const buf = new Uint8Array(await res.arrayBuffer())

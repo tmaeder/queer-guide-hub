@@ -40,7 +40,7 @@ interface DetailMastheadProps {
   lead?: React.ReactNode;
   className?: string;
   compact?: boolean;
-  size?: 'default' | 'compact';
+  size?: 'default' | 'compact' | 'product';
 }
 
 /**
@@ -80,7 +80,7 @@ export function DetailMasthead({
       <div className={cn('flex flex-wrap items-center gap-2', compact ? 'mb-2' : 'mb-4')}>
         <RouteBullet
           type={type}
-          size={size === 'compact' ? 32 : 44}
+          size={size === 'default' ? 44 : 32}
           letter={letter}
           icon={icon}
           track={track}
@@ -101,7 +101,7 @@ export function DetailMasthead({
         {glyph && (
           <TransitIcon
             name={glyph}
-            size={size === 'compact' ? 32 : 44}
+            size={size === 'default' ? 44 : 32}
             // Ticks need the icon's own margin, and here it is flush against a
             // bullet and a text run.
           />
@@ -121,8 +121,12 @@ export function DetailMasthead({
       </div>
       <h1
         className={cn(
-          'm-0 break-words font-display leading-none tracking-tight',
-          size === 'compact' ? 'text-headline md:text-display' : 'text-display md:text-hero',
+          'm-0 break-words tracking-tight',
+          size === 'product'
+            ? 'font-sans text-title font-semibold leading-tight md:text-headline'
+            : size === 'compact'
+              ? 'font-display text-headline leading-none md:text-display'
+              : 'font-display text-display leading-none md:text-hero',
         )}
       >
         {title}

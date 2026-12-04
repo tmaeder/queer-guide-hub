@@ -45,6 +45,8 @@ jobs:
           cache: npm
       - run: npm ci --prefer-offline --no-audit
       - run: npm run test:merge-policy
+      - name: Dependabot trusted workflow security regressions
+        run: node --test scripts/ci/dependabot-automerge.test.mjs
       - name: Agent HTML and CLI package contracts
         run: |
           node scripts/test-agent-html.mjs
