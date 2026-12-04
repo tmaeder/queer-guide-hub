@@ -1176,7 +1176,7 @@ export default function TagDetail() {
           ) : undefined
         }
         action={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <FollowTagButton tagId={tag.id} tagName={tag.name} tagSlug={tag.slug} />
             <ShareMenu
               url={window.location.href}
