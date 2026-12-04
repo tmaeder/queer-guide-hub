@@ -36,7 +36,9 @@ export async function purgeR2ImageCache(files: string[]): Promise<void> {
   const token = Deno.env.get('CLOUDFLARE_CACHE_PURGE_TOKEN') || Deno.env.get('CLOUDFLARE_API_TOKEN')
   const zone = Deno.env.get('CLOUDFLARE_ZONE_ID')
   if (!token || !zone) throw new Error('Cloudflare cache purge not configured')
-  // Purging the source invalidates its Cloudflare-resized variants.
+  // Resizer source cache keys include format negotiation queries.
+  files = [...new Set(files.flatMap(file => /^https:\/\/img\.queer\.guide\/r\/[A-Za-z0-9_-]+$/.test(file)
+    ? [file, `${file}?source_format=webp`, `${file}?source_format=webp-v2`] : [file]))]
   const purged = await fetch(`https://api.cloudflare.com/client/v4/zones/${zone}/purge_cache`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
