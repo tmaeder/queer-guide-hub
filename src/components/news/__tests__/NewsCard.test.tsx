@@ -61,7 +61,7 @@ describe('NewsCard', () => {
     expect(screen.getByRole('link', { name: 'Story' })).toBeInTheDocument();
   });
 
-  it.each(['default', 'section-hero', 'featured', 'compact'] as const)(
+  it.each(['default', 'featured', 'compact'] as const)(
     'draws the category plate instead of a stock texture when there is no photo (%s)',
     (variant) => {
       const { container } = render(
@@ -76,6 +76,48 @@ describe('NewsCard', () => {
       expect(container.querySelector('img')).toBeNull();
     },
   );
+
+  it.each(['lead', 'section-hero', 'editorial'] as const)(
+    'renders %s without large placeholder artwork',
+    (variant) => {
+      const { container } = render(
+        <MemoryRouter>
+          <NewsCard article={ARTICLE} variant={variant} />
+        </MemoryRouter>,
+      );
+      expect(screen.getByRole('heading', { name: 'Story' })).toBeVisible();
+      expect(container.querySelector('img')).toBeNull();
+      expect(container.querySelector('[data-fallback="station"]')).toBeNull();
+      expectNoNestedInteractive(container);
+    },
+  );
+  it('keeps editorial save action outside the story link', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <NewsCard article={ARTICLE} variant="editorial" />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('button', { name: /favorite/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Story' })).toHaveAttribute('href', '/news/story');
+    expectNoNestedInteractive(container);
+  });
+  it('removes photo credits from a lead preview without rewriting prose', () => {
+    render(
+      <MemoryRouter>
+        <NewsCard
+          article={
+            {
+              ...(ARTICLE as object),
+              excerpt: '(Supplied/@birdieonair) Original reporting stays here.',
+            } as never
+          }
+          variant="lead"
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText('Original reporting stays here.')).toBeInTheDocument();
+    expect(screen.queryByText(/Supplied/)).toBeNull();
+  });
 
   it('keeps the lead readable without a photo or stock placeholder', () => {
     const { container } = render(

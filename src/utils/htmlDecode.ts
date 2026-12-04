@@ -93,13 +93,28 @@ export function cleanAuthor(raw: string): string {
  * - Remove trailing RSS junk (Continue reading → ...)
  * - Collapse whitespace
  */
-export function cleanExcerpt(raw: string): string {
+export function cleanExcerpt(raw: string, title?: string): string {
   if (!raw) return '';
-  return cleanNewsText(raw, { field: 'excerpt' })
+  return cleanNewsText(raw, { field: 'excerpt', title })
     .replace(/<\?xml\b[^>]*\?>/gi, '')
     .replace(/https?:\/\/\S+/g, '')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+/** Short display excerpt; stored source wording stays untouched. */
+export function cleanNewsPreview(raw: string, title = '', limit = 220): string {
+  const preview = cleanExcerpt(raw, cleanTitle(title))
+    .replace(
+      /^\((?:supplied|photo(?:graph)?(?: credit)?|image(?: credit)?|credit|source)\b[^)]{0,180}\)\s*/i,
+      '',
+    )
+    .replace(/^[^.!?]{1,80}\/(?:Shutterstock|Getty Images|Alamy)(?:\.com)?\s+/i, '')
+    .trim();
+  if (preview.length <= limit) return preview;
+  const cut = preview.slice(0, limit + 1);
+  const boundary = cut.lastIndexOf(' ');
+  return (boundary > limit / 2 ? cut.slice(0, boundary) : preview.slice(0, limit)).trimEnd() + '…';
 }
 
 /**
