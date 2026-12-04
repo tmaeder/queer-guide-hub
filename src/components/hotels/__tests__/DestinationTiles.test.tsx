@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  */
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 
 vi.mock('@/components/routing/LocalizedLink', () => ({
   LocalizedLink: ({ to, children, ...rest }: { to: string; children: React.ReactNode }) => (
@@ -42,7 +42,17 @@ describe('DestinationTiles', () => {
     expect(link).toHaveAttribute('href', '/hotels?city=berlin');
     expect(screen.getByText('Berlin')).toBeInTheDocument();
     expect(screen.getByText(/5 hotels.*DE/)).toBeInTheDocument();
+    expect(document.querySelector('img')?.getAttribute('src')).toContain(
+      '/cdn-cgi/image/width=720',
+    );
+    expect(document.querySelector('img')).toHaveAttribute(
+      'sizes',
+      'auto, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw',
+    );
+    fireEvent.error(document.querySelector('img')!);
     expect(document.querySelector('img')).toHaveAttribute('src', 'https://img.test/b.jpg');
+    fireEvent.error(document.querySelector('img')!);
+    expect(document.querySelector('img')).toHaveAttribute('src', '/fallback.png');
   });
 
   it('falls back to image when image_url missing', () => {
