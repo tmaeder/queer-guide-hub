@@ -52,8 +52,12 @@ describe('podcast episode merge guard', () => {
   it('rejects identical show titles with distinct episode URLs and audio files', async () => {
     await expect(merge()).rejects.toMatchObject({ code: '23514' });
     expect(
-      (await db.query('select duplicate_of_id from public.news_articles where id=$1', [drop]))
-        .rows[0].duplicate_of_id,
+      (
+        await db.query<{ duplicate_of_id: string | null }>(
+          'select duplicate_of_id from public.news_articles where id=$1',
+          [drop],
+        )
+      ).rows[0].duplicate_of_id,
     ).toBeNull();
   });
 
@@ -100,8 +104,12 @@ describe('podcast episode merge guard', () => {
     ]);
     await merge();
     expect(
-      (await db.query('select duplicate_of_id from public.news_articles where id=$1', [drop]))
-        .rows[0].duplicate_of_id,
+      (
+        await db.query<{ duplicate_of_id: string | null }>(
+          'select duplicate_of_id from public.news_articles where id=$1',
+          [drop],
+        )
+      ).rows[0].duplicate_of_id,
     ).toBe(keep);
   });
 
@@ -131,8 +139,12 @@ describe('podcast episode merge guard', () => {
     );
     await db.query('update public.news_articles set duplicate_of_id=null where id=$1', [drop]);
     expect(
-      (await db.query('select duplicate_of_id from public.news_articles where id=$1', [drop]))
-        .rows[0].duplicate_of_id,
+      (
+        await db.query<{ duplicate_of_id: string | null }>(
+          'select duplicate_of_id from public.news_articles where id=$1',
+          [drop],
+        )
+      ).rows[0].duplicate_of_id,
     ).toBeNull();
   });
 
@@ -142,8 +154,12 @@ describe('podcast episode merge guard', () => {
     ).rejects.toMatchObject({ code: '23514' });
     expect((await db.query('select * from public.merge_side_effects')).rows).toEqual([]);
     expect(
-      (await db.query('select duplicate_of_id from public.news_articles where id=$1', [drop]))
-        .rows[0].duplicate_of_id,
+      (
+        await db.query<{ duplicate_of_id: string | null }>(
+          'select duplicate_of_id from public.news_articles where id=$1',
+          [drop],
+        )
+      ).rows[0].duplicate_of_id,
     ).toBeNull();
   });
 });
