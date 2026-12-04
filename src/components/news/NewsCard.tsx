@@ -235,7 +235,6 @@ const NewsCardImpl = ({
     return (
       <LocalizedLink
         to={`/news/${article.slug}`}
-        aria-label={safeTitle}
         className="group grid relative overflow-hidden rounded-container no-underline text-inherit focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         {hasImage && (

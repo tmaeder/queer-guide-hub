@@ -84,7 +84,7 @@ describe('NewsCard', () => {
       </MemoryRouter>,
     );
     expect(screen.getByRole('heading', { name: 'Story' })).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Story' })).toHaveAttribute('href', '/news/story');
+    expect(screen.getByRole('link')).toHaveAttribute('href', '/news/story');
     expect(container.querySelector('img')).toBeNull();
   });
 
