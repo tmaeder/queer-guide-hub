@@ -49,6 +49,9 @@ for (const width of [390, 1280]) {
     expect(playback.fit).toBe('cover');
     const stage = await page.locator('.knowledge-topic-illustration').boundingBox();
     expect(stage!.height).toBeGreaterThan(200);
+    const mediaTile = await page.locator('.knowledge-topic-photo').boundingBox();
+    expect(Math.abs(stage!.height - mediaTile!.height)).toBeLessThan(2);
+    expect(Math.abs(stage!.y - mediaTile!.y)).toBeLessThan(2);
     if (width < 1024) expect(stage!.width / stage!.height).toBeCloseTo(4 / 3, 1);
     else {
       const opening = await page.locator('.knowledge-topic .knowledge-bento-opening').boundingBox();
@@ -68,12 +71,12 @@ test('reduced motion shows the illustrative poster without downloading video', a
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const videoRequests: string[] = [];
   page.on('request', (request) => {
-    if (request.url().endsWith('/images/knowledge/topics/drag.mp4'))
+    if (/\/images\/knowledge\/topics\/drag-[a-f0-9]+\.mp4$/.test(request.url()))
       videoRequests.push(request.url());
   });
   await page.goto('/tags/drag');
   const image = page.locator('#photo img');
-  await expect(image).toHaveAttribute('src', '/images/knowledge/topics/drag.webp');
+  await expect(image).toHaveAttribute('src', /\/images\/knowledge\/topics\/drag-[a-f0-9]+\.webp$/);
   await expect
     .poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth))
     .toBeGreaterThan(0);

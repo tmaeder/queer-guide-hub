@@ -141,6 +141,69 @@ const DEFAULT_SIZES: Record<ImageRole, string> = {
   avatar: '(max-width: 640px) 160px, 250px',
 };
 
+const revealBatches = new WeakMap<
+  Element,
+  {
+    ready: Map<HTMLImageElement, () => void>;
+    timer: ReturnType<typeof setTimeout>;
+  }
+>();
+
+function queueImageReveal(image: HTMLImageElement, reveal: () => void) {
+  const group = image.closest('.image-reveal-group');
+  const visible = (element: HTMLImageElement) => {
+    const rect = element.getBoundingClientRect();
+    const bounds = group?.getBoundingClientRect();
+    return (
+      rect.width > 0 &&
+      rect.height > 0 &&
+      rect.bottom > Math.max(0, bounds?.top ?? 0) &&
+      rect.top < Math.min(window.innerHeight, bounds?.bottom ?? window.innerHeight) &&
+      rect.right > Math.max(0, bounds?.left ?? 0) &&
+      rect.left < Math.min(window.innerWidth, bounds?.right ?? window.innerWidth)
+    );
+  };
+  if (!group || !visible(image) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    reveal();
+    return () => {};
+  }
+
+  let batch = revealBatches.get(group);
+  if (!batch) {
+    const ready = new Map<HTMLImageElement, () => void>();
+    const flush = () => {
+      clearTimeout(revealBatches.get(group)?.timer);
+      revealBatches.delete(group);
+      for (const show of ready.values()) show();
+      ready.clear();
+    };
+    // Let visible neighbours decode together, without letting one slow photo hold the row indefinitely.
+    batch = { ready, timer: setTimeout(flush, 400) };
+    revealBatches.set(group, batch);
+  }
+  batch.ready.set(image, reveal);
+  const currentBatch = batch;
+  const pending = [...group.querySelectorAll<HTMLImageElement>('img.img-lazy-fade')].some(
+    (candidate) =>
+      visible(candidate) &&
+      !candidate.classList.contains('loaded') &&
+      !currentBatch.ready.has(candidate),
+  );
+  if (!pending) {
+    clearTimeout(batch.timer);
+    revealBatches.delete(group);
+    for (const show of batch.ready.values()) show();
+    batch.ready.clear();
+  }
+  return () => {
+    currentBatch.ready.delete(image);
+    if (!currentBatch.ready.size) {
+      clearTimeout(currentBatch.timer);
+      if (revealBatches.get(group) === currentBatch) revealBatches.delete(group);
+    }
+  };
+}
+
 export const Image = ({
   src,
   imageUrl,
@@ -193,6 +256,7 @@ export const Image = ({
   // hotlink protection) must degrade to the original URL, not burn the source.
   const [cfFailedRung, setCfFailedRung] = React.useState<number | null>(null);
   const imgRef = React.useRef<HTMLImageElement | null>(null);
+  const cancelReveal = React.useRef<(() => void) | null>(null);
 
   // Reset when the ladder itself changes. Done during render rather than in an
   // effect so the reset can never land AFTER the DOM sync below and clobber it —
@@ -202,7 +266,6 @@ export const Image = ({
   if (renderedKey !== ladderKey) {
     setRenderedKey(ladderKey);
     setRung(0);
-    setLoaded(false);
     setCfFailedRung(null);
   }
 
@@ -269,10 +332,26 @@ export const Image = ({
   // then concludes it failed and swaps the fallback texture in over a photo
   // that downloaded fine.
   React.useLayoutEffect(() => {
+    cancelReveal.current?.();
+    cancelReveal.current = null;
     const el = imgRef.current;
     if (!el?.complete || el.naturalWidth === 0) return;
-    setLoaded(true);
+    cancelReveal.current = queueImageReveal(el, () => setLoaded(true));
   }, [effectiveSrc, srcSet]);
+
+  React.useEffect(() => () => cancelReveal.current?.(), []);
+
+  const onImgLoad = (event: React.SyntheticEvent<HTMLImageElement>) => {
+    const image = event.currentTarget;
+    const source = image.currentSrc;
+    const reveal = () => {
+      if (imgRef.current !== image || image.currentSrc !== source || !image.isConnected) return;
+      cancelReveal.current?.();
+      cancelReveal.current = queueImageReveal(image, () => setLoaded(true));
+    };
+    if (typeof image.decode === 'function') void image.decode().then(reveal, () => {});
+    else reveal();
+  };
 
   // Guard against Pexels-style 200-then-stall URLs that never fire
   // onLoad/onError (8s → treat as failed). Only armed for priority (above-fold)
@@ -319,7 +398,7 @@ export const Image = ({
       decoding="async"
       fetchPriority={priority ? 'high' : 'auto'}
       referrerPolicy={referrerPolicy}
-      onLoad={() => setLoaded(true)}
+      onLoad={onImgLoad}
       // `onImgError`, not `onSourceError`: main added the former as a wrapper
       // that first sheds the Cloudflare srcset and retries the SAME source raw,
       // and only then advances the ladder. Extracting this <img> into `photo`

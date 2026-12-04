@@ -4,6 +4,7 @@ import { NestedEntityCard } from '@/components/transit/NestedEntityCard';
 import { useMarketplaceBrand } from '@/hooks/useMarketplaceBrands';
 import { brandSlug } from '@/lib/marketplaceTaxonomy';
 import type { Database } from '@/integrations/supabase/types';
+import { buildCfSrcSet } from '@/utils/cloudflareOptimizations';
 
 type MarketplaceListing = Database['public']['Tables']['marketplace_listings']['Row'];
 
@@ -73,7 +74,12 @@ export function BrandStoryBlock({ listing }: { listing: MarketplaceListing }) {
           {brand.logo_url ? (
             <img
               src={brand.logo_url}
+              srcSet={buildCfSrcSet(brand.logo_url, [40, 80, 120])}
+              sizes="40px"
               alt=""
+              loading="lazy"
+              decoding="async"
+              onError={(event) => event.currentTarget.removeAttribute('srcset')}
               className="h-10 w-10 bg-card object-contain p-1 rounded-container shadow-soft"
             />
           ) : (

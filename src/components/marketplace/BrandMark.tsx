@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { brandMonogram } from './marketplaceHelpers';
+import { buildCfSrcSet } from '@/utils/cloudflareOptimizations';
 
 /**
  * A maker's mark: its logo when we hold one, its monogram when we do not.
@@ -102,6 +103,8 @@ export function BrandMark({
         <img
           ref={imgRef}
           src={logoUrl}
+          srcSet={buildCfSrcSet(logoUrl, [40, 80, 160, 240])}
+          sizes="auto, 80px"
           alt=""
           loading="lazy"
           decoding="async"
@@ -109,7 +112,10 @@ export function BrandMark({
           // Chrome paints its torn-page glyph for a failed image even with an
           // empty alt, so the monogram underneath is not on its own enough —
           // verified against a logo the CDN refused. A failed logo is removed.
-          onError={() => setState({ url: logoUrl, status: 'failed' })}
+          onError={(event) => {
+            if (event.currentTarget.srcset) event.currentTarget.removeAttribute('srcset');
+            else setState({ url: logoUrl, status: 'failed' });
+          }}
           className={cn('absolute inset-0 h-full w-full object-contain', padding)}
         />
       )}
