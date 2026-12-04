@@ -1,3 +1,4 @@
+import { r2PublicStorageUrl } from '../_shared/r2-mirror-warm.ts'
 // Perceptual-hash backfill for image_assets.phash — the "Deno-compatible image
 // decode" the visual-dedup roadmap was waiting on. Computes a 64-bit average
 // hash (aHash) as a 16-char hex string, in bounded batches (pure decode, no AI
@@ -75,7 +76,7 @@ Deno.serve(async (req) => {
       try {
         const controller = new AbortController()
         const t = setTimeout(() => controller.abort(), 12000)
-        const res = await fetch(src, { signal: controller.signal, redirect: 'follow' })
+        const res = await fetch(r2PublicStorageUrl(src), { signal: controller.signal, redirect: 'follow' })
         clearTimeout(t)
         if (!res.ok) { await markChecked(id); skipped++; continue }
         const clen = Number(res.headers.get('content-length') || 0)

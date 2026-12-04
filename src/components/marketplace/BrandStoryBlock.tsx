@@ -43,7 +43,7 @@ export function BrandStoryBlock({ listing }: { listing: MarketplaceListing }) {
   if (!brand.story) {
     return (
       <NestedEntityCard
-        className="rounded-panel bg-track-green p-6 text-track-ring md:p-8 [&_.text-muted-foreground]:text-inherit"
+        className="rounded-panel bg-card p-6 text-card-foreground md:p-8"
         type="marketplace"
         eyebrow="About the brand"
         name={brand.display_name}
@@ -61,7 +61,7 @@ export function BrandStoryBlock({ listing }: { listing: MarketplaceListing }) {
   return (
     <section
       aria-labelledby="brand-story"
-      className="rounded-panel bg-track-green p-6 text-track-ring md:p-8"
+      className="rounded-panel bg-card p-6 text-card-foreground md:p-8"
     >
       <div className="max-w-prose">
         <p className="mb-4 text-2xs font-bold uppercase tracking-label text-inherit">
@@ -81,7 +81,7 @@ export function BrandStoryBlock({ listing }: { listing: MarketplaceListing }) {
               {brand.display_name.charAt(0).toUpperCase()}
             </span>
           )}
-          <h2 id="brand-story" className="font-display text-headline tracking-tight">
+          <h2 id="brand-story" className="font-sans text-title font-semibold leading-tight">
             {brand.display_name}
           </h2>
         </div>

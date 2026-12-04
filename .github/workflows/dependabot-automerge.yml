@@ -4,18 +4,78 @@
 # .github/dependabot.yml, not here.
 name: Dependabot auto-merge
 
-on: pull_request_target
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: CI run to inspect without enabling auto-merge
+        required: true
+        type: string
 
-permissions:
-  contents: write
-  pull-requests: write
+permissions: {}
 
 jobs:
   automerge:
-    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.event == 'pull_request' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: write
     steps:
-      - run: gh pr merge --auto --squash "$PR_URL"
+      # No checkout, PR artifacts, dependency installs, or repository scripts.
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
         env:
-          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          script: |
+            const { execFileSync } = require('node:child_process');
+            const repository = `${context.repo.owner}/${context.repo.repo}`;
+            const defaultBranch = context.payload.repository.default_branch;
+            if (context.ref !== `refs/heads/${defaultBranch}`) {
+              throw new Error('Dependabot automation must run from the default branch');
+            }
+            const dryRun = context.eventName === 'workflow_dispatch';
+            const runId = Number(dryRun ? context.payload.inputs.run_id : context.payload.workflow_run.id);
+            if (!Number.isSafeInteger(runId) || runId <= 0) throw new Error('Invalid CI run ID');
+            const { data: run } = await github.rest.actions.getWorkflowRun({ ...context.repo, run_id: runId });
+            if (run.event !== 'pull_request' || run.status !== 'completed' || run.conclusion !== 'success' ||
+                run.repository.full_name !== repository || run.head_repository?.full_name !== repository ||
+                run.path !== '.github/workflows/ci.yml' || !/^[a-f0-9]{40}$/.test(run.head_sha)) {
+              core.info('Skipping: not a successful same-repository PR CI run');
+              return;
+            }
+            const candidates = await github.paginate(github.rest.repos.listPullRequestsAssociatedWithCommit, {
+              ...context.repo, commit_sha: run.head_sha, per_page: 100,
+            });
+            for (const candidate of candidates) {
+              const { data: pr } = await github.rest.pulls.get({ ...context.repo, pull_number: candidate.number });
+              if (pr.state !== 'open' || pr.draft || pr.user.login !== 'dependabot[bot]' ||
+                  pr.user.id !== 49699333 || pr.user.type !== 'Bot' ||
+                  pr.base.repo.full_name !== repository || pr.base.ref !== defaultBranch ||
+                  pr.head.repo?.full_name !== repository || pr.head.sha !== run.head_sha) {
+                core.info(`Skipping PR #${candidate.number}: identity, repository, state or commit mismatch`);
+                continue;
+              }
+              if (pr.auto_merge) {
+                core.info(`PR #${pr.number}: auto-merge already enabled`);
+                continue;
+              }
+              if (dryRun) {
+                core.info(`Dry run: PR #${pr.number} qualifies at ${run.head_sha}; no changes made`);
+                continue;
+              }
+              // GitHub still enforces every required review and status check.
+              execFileSync('gh', ['pr', 'merge', String(pr.number), '--auto', '--squash',
+                '--match-head-commit', run.head_sha], { stdio: 'inherit' });
+            }
+            core.info(`Inspected ${candidates.length} associated PR(s); dry run: ${dryRun}`);

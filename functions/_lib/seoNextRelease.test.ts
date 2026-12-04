@@ -21,6 +21,20 @@ afterEach(() => {
 describe('next SEO discovery release', () => {
   it('city guides expose published district paths, stable venue/event links and source credits', async () => {
     fetchRows.mockImplementation(async (_env, table, select, filter) => {
+      if (table === 'cities' && select === 'name,slug')
+        return filter.includes('country_id=eq.country-id') &&
+          filter.includes('id=neq.city-id') &&
+          filter.includes('seo_indexable=eq.true') &&
+          filter.includes('duplicate_of_id=is.null') &&
+          filter.includes('shell_status=not.in.(ghost,merged)') &&
+          filter.includes('slug=not.like.tmp-%') &&
+          filter.includes('population=gte.50000')
+          ? [{ name: 'Hamburg', slug: 'hamburg' }]
+          : [{ name: 'Unpublished peer', slug: 'unpublished-peer' }];
+      if (table === 'news_articles')
+        return filter.includes('seo_indexable=eq.true')
+          ? [{ title: 'Published news', slug: 'published-news' }]
+          : [{ title: 'Excluded news', slug: 'excluded-news' }];
       if (table === 'cities')
         return select === 'id'
           ? []
@@ -68,6 +82,13 @@ describe('next SEO discovery release', () => {
     expect(result?.body).toContain('href="/events/current-event"');
     expect(result?.body).toContain('href="/country/germany"');
     expect(result?.body).toContain('href="/cities"');
+    expect(result?.body).toContain('href="/city/hamburg"');
+    expect(result?.body).toContain('href="/news/published-news"');
+    expect(result?.body).not.toContain('excluded-news');
+    expect(result?.body).not.toContain('href="/villages"');
+    const peerQuery = fetchRows.mock.calls.find((c) => c[1] === 'cities' && c[2] === 'name,slug');
+    expect(peerQuery?.[4]).toBe(3);
+    expect(peerQuery?.[5]).toBe('population.desc,slug.asc');
     expect(result?.body).toContain('https://www.visitberlin.de/en/guide');
     expect(result?.body).not.toMatch(/unpublished|private-venue|cancelled-event|javascript:/);
     expect(result?.meta.description).toContain('Explore Berlin');

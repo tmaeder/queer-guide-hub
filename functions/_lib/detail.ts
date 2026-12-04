@@ -1565,7 +1565,7 @@ async function cityDetail(
   // page still renders with whatever we have.
   // News mirrors what CityDetail shows humans (useNewsArticles: city_ids AND
   // country_ids overlap, newest 5), so the bot links are a subset of the page.
-  const [venues, events, news, districts, countries] = await Promise.all([
+  const [venues, events, news, districts, countries, peerCities] = await Promise.all([
     cityId
       ? fetchRows(
           env,
@@ -1595,13 +1595,14 @@ async function cityDetail(
             `city_ids=ov.{${cityId}}`,
             countryId ? `country_ids=ov.{${countryId}}` : '',
             'slug=not.is.null',
+            'seo_indexable=eq.true',
             'published_at=not.is.null',
             'content=not.is.null',
             'content=neq.',
             'archived_at=is.null',
             'duplicate_of_id=is.null',
             'or=(quality_status.eq.passed,and(quality_status.is.null,or(quality_score.is.null,quality_score.gte.50)))',
-            'order=published_at.desc',
+            'order=published_at.desc,slug.asc',
           ]
             .filter(Boolean)
             .join('&'),
@@ -1625,6 +1626,16 @@ async function cityDetail(
           'name,slug',
           `id=eq.${countryId}&slug=not.is.null&seo_indexable=eq.true&duplicate_of_id=is.null&shell_status=not.in.(ghost,merged)`,
           1,
+        ).catch(() => [])
+      : Promise.resolve([]),
+    cityId && countryId
+      ? fetchRows(
+          env,
+          'cities',
+          'name,slug',
+          `country_id=eq.${countryId}&id=neq.${cityId}&seo_indexable=eq.true&duplicate_of_id=is.null&shell_status=not.in.(ghost,merged)&slug=not.is.null&slug=not.like.tmp-%&population=gte.50000`,
+          3,
+          'population.desc,slug.asc',
         ).catch(() => [])
       : Promise.resolve([]),
   ]);
@@ -1681,6 +1692,14 @@ async function cityDetail(
     )
     .join('\n');
   const country = countries[0];
+  // Same-country subset of the visible SimilarCities recommendations.
+  const peerLinks = peerCities
+    .filter((city) => stringField(city, 'slug'))
+    .map(
+      (city) =>
+        `<li><a href="/city/${encodeURIComponent(String(city.slug))}">${escape(String(city.name ?? city.slug))}</a></li>`,
+    )
+    .join('\n');
   const sourceLinks = (arrayField(cityRow, 'description_sources') ?? [])
     .filter(
       (url): url is string =>
@@ -1701,7 +1720,8 @@ async function cityDetail(
       ${venues.length ? `<section><h2>Top LGBTQ+ venues in ${escape(label)}</h2><ul>\n        ${venuesList}\n      </ul></section>` : ''}
       ${events.length ? `<section><h2>Upcoming LGBTQ+ events in ${escape(label)}</h2><ul>\n        ${eventsList}\n      </ul></section>` : ''}
       ${newsList ? `<section><h2>LGBTQ+ news from ${escape(label)}</h2><ul>\n        ${newsList}\n      </ul></section>` : ''}
-      <section><h2>Plan your trip</h2><p>Check the <a href="/travel">country safety guide</a> before you go, and browse <a href="/hotels">queer-friendly hotels</a> and <a href="/villages">queer villages</a> for a place to stay.</p></section>
+      ${country && peerLinks ? `<section><h2>More LGBTQ+ destinations in ${escape(String(country.name))}</h2><ul>${peerLinks}</ul></section>` : ''}
+      <section><h2>Plan your trip</h2><p>Check the ${country ? `<a href="/country/${encodeURIComponent(String(country.slug))}">country guide</a>` : '<a href="/travel">travel guide</a>'} before you go. Browse <a href="/hotels">hotel listings</a> and <a href="/travel">more destinations</a> to plan your trip.</p></section>
     </article>
     <nav aria-label="Site sections">
       <ul>

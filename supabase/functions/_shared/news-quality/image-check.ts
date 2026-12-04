@@ -1,3 +1,4 @@
+import { r2PublicStorageUrl } from '../r2-mirror-warm.ts'
 // Lightweight image quality probe.
 // HEAD-fetches the URL, parses content-type / content-length, optionally
 // pulls the first few KB to read PNG/JPEG/GIF/WEBP intrinsic dimensions.
@@ -112,7 +113,7 @@ export async function probeImage(url: string, signal?: AbortSignal): Promise<Ima
   }
 
   try {
-    const head = await fetch(url, { method: 'HEAD', signal, redirect: 'follow' })
+    const head = await fetch(r2PublicStorageUrl(url), { method: 'HEAD', signal, redirect: 'follow' })
     const contentType = (head.headers.get('content-type') ?? '').toLowerCase()
     const lengthHdr = head.headers.get('content-length')
     const bytes = lengthHdr ? Number(lengthHdr) : undefined
@@ -127,7 +128,7 @@ export async function probeImage(url: string, signal?: AbortSignal): Promise<Ima
     // original has its SOF at byte 36,033). Bound the actual stream too: a
     // publisher may ignore Range and return the entire image.
     const maxProbeBytes = 65_536
-    const probe = await fetch(url, {
+    const probe = await fetch(r2PublicStorageUrl(url), {
       method: 'GET',
       signal,
       headers: { Range: `bytes=0-${maxProbeBytes - 1}` },
