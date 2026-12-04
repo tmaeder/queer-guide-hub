@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Routes, Route } from 'react-router';
 import { SafeModeProvider } from '@/providers/SafeModeProvider';
@@ -308,7 +308,7 @@ describe('TagDetail — page', () => {
   it('builds stations only for bands that have content', async () => {
     renderPage();
     await screen.findByRole('heading', { level: 1, name: 'Bear' });
-    const nav = screen.getByRole('navigation', { name: /sections/i });
+    const nav = screen.getByRole('navigation', { name: /^Sections$/i });
     expect(nav).toHaveTextContent(/Venues/);
     expect(nav).toHaveTextContent(/News/);
     // Zero-count bands must not become dead stations.
@@ -622,12 +622,17 @@ describe('Sex & relationships article photography', () => {
     expect(container.querySelectorAll('#photo')).toHaveLength(1);
     const about = container.querySelector('#about')!;
     expect(image.compareDocumentPosition(about) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    const stations = screen.getByRole('navigation', { name: /sections/i });
+    const stations = screen.getByRole('navigation', { name: /^Sections$/i });
     expect(stations).toHaveTextContent(/About/);
     expect(stations).not.toHaveTextContent('Photograph');
     expect(
       screen.getByRole('navigation', { name: 'Related guides and resources' }),
-    ).toContainElement(screen.getByRole('link', { name: 'Sex & relationships' }));
+    ).toContainElement(
+      within(screen.getByRole('navigation', { name: 'Related guides and resources' })).getByRole(
+        'link',
+        { name: 'Sex & relationships' },
+      ),
+    );
   });
 
   it.each(['bondage', 'sex-toy'])('keeps %s media behind the existing adult gate', async (slug) => {

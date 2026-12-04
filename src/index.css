@@ -4286,3 +4286,134 @@ label a:hover {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Knowledge articles extend the approved overview bento without recoloring prose. */
+.knowledge-personality .knowledge-bento-story > .knowledge-bento-opening,
+.knowledge-article-introduction,
+.knowledge-observance > header > .knowledge-bento-lead > div:first-child {
+  padding: var(--knowledge-pad);
+  border: 0;
+  border-radius: var(--radius-panel);
+  background: hsl(var(--track-pink));
+  color: hsl(var(--track-ring));
+}
+
+:is(.knowledge-personality .knowledge-bento-opening, .knowledge-article-introduction)
+  :is(.text-muted-foreground, .text-foreground, .knowledge-milestone-date),
+.knowledge-observance > header > .knowledge-bento-lead > div:first-child > p,
+:is(.knowledge-personality .knowledge-bento-opening, .knowledge-article-introduction)
+  .knowledge-reading-links
+  a {
+  color: inherit;
+}
+
+.knowledge-personality .knowledge-bento-opening .knowledge-personality-actions button {
+  color: hsl(var(--track-ring));
+  border-color: currentColor;
+}
+
+.knowledge-personality .knowledge-bento-story {
+  border: 0;
+  border-radius: var(--radius-panel);
+  overflow: hidden;
+}
+
+.knowledge-milestone > .knowledge-bento-pack > .knowledge-bento-opening {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.knowledge-milestone-hero {
+  display: grid;
+  gap: var(--knowledge-gap);
+  min-width: 0;
+}
+
+.knowledge-article-photo {
+  min-width: 0;
+  margin: 0;
+  padding: var(--knowledge-pad);
+  border-radius: var(--radius-panel);
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+}
+
+.knowledge-observance > header > .knowledge-bento-lead {
+  gap: var(--knowledge-gap);
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.knowledge-observance .knowledge-observance-date,
+.knowledge-personality .knowledge-personality-facts > [data-slot='card']:first-child {
+  border: 0;
+  border-radius: var(--radius-panel);
+  background: hsl(var(--track-blue));
+  color: hsl(var(--track-ring));
+}
+
+.knowledge-observance .knowledge-observance-date :is(.text-muted-foreground, a),
+.knowledge-personality .knowledge-personality-facts :is(.text-muted-foreground, .text-foreground) {
+  color: inherit;
+}
+
+:is(.knowledge-topic, .knowledge-personality, .knowledge-milestone, .knowledge-observance)
+  :is(.knowledge-article-introduction, .knowledge-observance-date, .knowledge-bento-opening)
+  :focus-visible {
+  outline-color: hsl(var(--track-ring)) !important;
+}
+
+.knowledge-topic-photo > figure {
+  padding: var(--knowledge-pad);
+}
+
+.knowledge-topic h1 {
+  font-size: clamp(2rem, 5vw, 4.5rem);
+}
+
+@media (min-width: 1024px) {
+  .knowledge-milestone-hero:has(> figure) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .knowledge-observance > header > .knowledge-bento-lead {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.knowledge-milestone #what-changed {
+  border: 0;
+  border-radius: var(--radius-panel);
+  background: hsl(var(--track-yellow));
+  color: hsl(var(--track-ring));
+}
+
+.knowledge-milestone #sources,
+.knowledge-observance .knowledge-bento-rail > .knowledge-article-sources {
+  border: 0;
+  border-radius: var(--radius-panel);
+  background: hsl(var(--track-green));
+  color: hsl(var(--track-ring));
+}
+
+.knowledge-milestone :is(#what-changed, #sources) .text-muted-foreground {
+  color: inherit;
+}
+
+.knowledge-personality .knowledge-personality-initials {
+  background: hsl(var(--track-ring) / 0.08);
+  color: hsl(var(--track-ring));
+}
+
+.knowledge-personality .knowledge-bento-opening .knowledge-personality-actions button:hover {
+  background: hsl(var(--track-ring) / 0.08);
+}
+
+.knowledge-milestone :is(#what-changed, #sources) :focus-visible,
+.knowledge-observance .knowledge-article-sources :focus-visible {
+  outline-color: hsl(var(--track-ring)) !important;
+}
