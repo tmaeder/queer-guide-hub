@@ -11,3 +11,5 @@ Verify definition-only, long-form, photographic, identity-flag and adult-gated t
 ## QG library media refinement
 
 User requested distinct topic photographs from QG Pictures, explicitly allowing videos. Full folder recheck found 346 JPEGs and 97 MP4s (including two duplicate video downloads). Use individually reviewed topic matches, literal scene descriptions, source links and optimized local derivatives. Preserve the approved editorial layout and existing gates. Keep instructional diagrams and identity flags. Reject mismatched subjects rather than fill every article. Videos remain silent, click-to-play, with native controls, a poster, no autoplay and no preloading. Preserve source originals. Keep existing section photography and fallback article images where the library lacks a stronger match.
+
+Retain the previously user-selected Pars Sahin cuffs photograph on Kink, BDSM and Bondage. This specific image preference takes precedence over general media expansion. The remaining library curation covers 74 destinations with 58 stills and 16 silent clips; unmatched topics retain existing imagery, flags or text-led introductions.

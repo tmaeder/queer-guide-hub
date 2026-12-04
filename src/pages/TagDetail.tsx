@@ -109,6 +109,8 @@ import { SubstanceInteractions } from '@/components/tags/SubstanceInteractions';
 import { TagDiagnosticCodes } from '@/components/tags/TagDiagnosticCodes';
 import { TagFlagBand } from '@/components/tags/TagFlagBand';
 import { TagFigure } from '@/components/tags/TagFigure';
+import { KnowledgeTopicMedia } from '@/components/knowledge/KnowledgeTopicMedia';
+import { knowledgeTopicMediaForSlug } from '@/config/knowledgeTopicMedia';
 import { SexRelationshipsPhoto } from '@/components/knowledge/SexRelationshipsPhoto';
 import { sexRelationshipArticlePhoto } from '@/lib/sexRelationshipPhotos';
 import { shouldShowTagFigure } from '@/lib/tags/tagFigureVisibility';
@@ -424,10 +426,12 @@ export default function TagDetail() {
   // Contextual section photography can accompany instructional diagrams.
   // Other terms retain the existing published-photo visibility rules.
   const articlePhoto = sexRelationshipArticlePhoto(tag?.slug ?? '');
+  const topicMedia = knowledgeTopicMediaForSlug(tag?.slug ?? '');
+  const hasArticleMedia = Boolean(topicMedia || articlePhoto);
   const showPhoto = useMemo(
     () =>
       Boolean(tag) &&
-      (Boolean(articlePhoto) ||
+      (hasArticleMedia ||
         shouldShowTagFigure({
           imageUrl: tag!.image_url,
           imageExplicit: tag!.image_explicit,
@@ -436,7 +440,7 @@ export default function TagDetail() {
           // Reuses the memo this page already keeps for its `figure` station.
           hasFigure: figures.length > 0,
         })),
-    [tag, isAdult, safeMode.enabled, figures, articlePhoto],
+    [tag, isAdult, safeMode.enabled, figures, hasArticleMedia],
   );
 
   /** The stations are the page's BANDS, with the wiki's own `<h2>`s as
@@ -460,7 +464,7 @@ export default function TagDetail() {
     // is `shouldShowTagFigure` rather than a re-derivation here, so the stop
     // cannot appear for a band that stands down (explicit under safe mode, or a
     // term that already carries a diagram).
-    if (showPhoto && !articlePhoto) {
+    if (showPhoto && !hasArticleMedia) {
       s.push({ id: 'photo', title: t('tags.photo.eyebrow', 'Photograph') });
     }
     // Both flag presence and the hanky slug are synchronous TS data, so unlike
@@ -539,7 +543,7 @@ export default function TagDetail() {
     diagrams,
     figures,
     showPhoto,
-    articlePhoto,
+    hasArticleMedia,
     t,
     taxonomyRevision,
     hasOntology,
@@ -857,7 +861,7 @@ export default function TagDetail() {
   const clinicalAfterHanky = tag.slug === HANKY_CODE_TAG_SLUG;
   const readingTail = (
     <>
-      {!articlePhoto && (
+      {!hasArticleMedia && (
         <TagFigure
           slug={tag.slug}
           name={tag.name}
@@ -893,7 +897,7 @@ export default function TagDetail() {
 
       {/* The flag an identity HAS (lesbian → lesbian flag). The tag that IS a
             flag gets the full band in the body instead — never both. */}
-      {articlePhoto && <TagFlagRailCard tagSlug={tag.slug} />}
+      {hasArticleMedia && <TagFlagRailCard tagSlug={tag.slug} />}
 
       {(tag.wikipedia_url ||
         tag.wikidata_id ||
@@ -1135,20 +1139,28 @@ export default function TagDetail() {
         status={
           ENTITY_KIND_LABELS[(tag as { entity_kind?: string }).entity_kind ?? ''] ?? undefined
         }
-        density={articlePhoto ? 'compact' : 'dense'}
+        density={hasArticleMedia ? 'compact' : 'dense'}
         headerMedia={
-          articlePhoto ? (
+          hasArticleMedia ? (
             <section
               id="photo"
-              aria-label={t('tags.photo.eyebrow', 'Photograph')}
+              aria-label={
+                topicMedia?.kind === 'video'
+                  ? t('common.video', 'Video')
+                  : t('tags.photo.eyebrow', 'Photograph')
+              }
               className={`${SECTION_SCROLL_MARGIN} w-full`}
             >
-              <SexRelationshipsPhoto
-                photo={articlePhoto}
-                alt={t(`sexRelationships.photos.${articlePhoto}`)}
-                priority
-                sizes="(min-width: 1024px) 40vw, 100vw"
-              />
+              {topicMedia ? (
+                <KnowledgeTopicMedia media={topicMedia} priority />
+              ) : articlePhoto ? (
+                <SexRelationshipsPhoto
+                  photo={articlePhoto}
+                  alt={t(`sexRelationships.photos.${articlePhoto}`)}
+                  priority
+                  sizes="(min-width: 1024px) 40vw, 100vw"
+                />
+              ) : null}
             </section>
           ) : flagsForIdentityTag(tag.slug).length > 0 ? (
             <div className="knowledge-flag-context">

@@ -1,5 +1,6 @@
 import { FeedbackButton } from '@/components/feedback/FeedbackButton';
-import { SexRelationshipsPhoto } from '@/components/knowledge/SexRelationshipsPhoto';
+import { KnowledgeTopicMedia } from '@/components/knowledge/KnowledgeTopicMedia';
+import { KNOWLEDGE_TOPIC_MEDIA } from '@/config/knowledgeTopicMedia';
 import { useMemo, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
@@ -602,12 +603,7 @@ export default function StiGuidePage() {
               />
             </div>
             <div className="w-full max-w-sm lg:justify-self-end">
-              <SexRelationshipsPhoto
-                photo="coffee-hands"
-                alt={t('sexRelationships.photos.coffee-hands')}
-                priority
-                sizes="(min-width: 640px) 384px, 100vw"
-              />
+              <KnowledgeTopicMedia media={KNOWLEDGE_TOPIC_MEDIA['sti-guide']} priority />
             </div>
           </div>
         }
