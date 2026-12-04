@@ -23,7 +23,7 @@ Issue opens with masthead, description, and date. Opening tiles stack on phones,
 
 Archive retains filtering, pagination, list/grid/story modes, and URL state. Article grid grows from one to two to three columns; every seventh article spans two columns from medium widths. List entries and spanning entries use side media. Archive cycles blue, paper, yellow, green, paper, ink, pink.
 
-Article reading stacks on phones and uses a two-to-one main/sidebar grid at large widths. Pink title/actions precede optional photography; yellow editorial context and paper reading panels follow. Main prose is bounded to 68 characters where applied. Story reading uses a green introduction, first report and latest development, then remaining reports oldest first.
+Article reading stacks on phones and uses a two-to-one main/sidebar grid at large widths. A single pink opening panel joins edge-to-edge photography and title/actions: photography leads on phones and occupies the wider left column on desktop. Failed or missing photos collapse the media column. Yellow editorial context and paper reading panels follow with 16px grouping; empty personalization and continuation modules reserve no space. Main prose is bounded to 68 characters where applied. Story reading uses a green introduction, first report and latest development, then remaining reports oldest first.
 
 ## Elevation & Depth
 
