@@ -138,7 +138,7 @@ export function CountryFactSheet({
   );
 
   return scope === 'essentials' ? (
-    <section className="border-y border-border-hairline py-4">
+    <section>
       <h2 className="text-title font-bold">{t('guides.detail.atAGlance', 'At a glance')}</h2>
       {facts}
     </section>
