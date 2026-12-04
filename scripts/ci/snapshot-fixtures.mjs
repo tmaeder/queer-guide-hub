@@ -117,6 +117,21 @@ export function assertLocalDatabase(value) {
   }
 }
 
+// The capped spine can omit parents still referenced by sampled city rows.
+// Rebuild only missing public reference rows, in hierarchy order, locally.
+export function geoParentSeedSql(databaseUrl) {
+  assertLocalDatabase(databaseUrl);
+  return `begin;
+insert into public.geo_places(id,place_type,parent_id,name)
+select id,'continent',null,name from public.continents on conflict(id) do nothing;
+insert into public.geo_places(id,place_type,parent_id,name)
+select id,'region',continent_id,name from public.regions on conflict(id) do nothing;
+insert into public.geo_places(id,place_type,parent_id,name,slug,seo_indexable)
+select id,'country',coalesce(region_id,continent_id),name,slug,seo_indexable
+from public.countries on conflict(id) do nothing;
+commit;`;
+}
+
 export function snapshotCacheKey({
   day = new Date().toISOString().slice(0, 10),
   manifest = manifestSql(),
@@ -155,7 +170,7 @@ export function adminSeedSql() {
     // feedback. /feedback's surface test waits for a vote button on a card.
     'insert into public.community_submissions(id,content_type,data)',
     "values ('00000000-0000-4000-a000-000000004580','feedback',",
-    "'{\"title\":\"CI synthetic feedback\",\"description\":\"Synthetic CI board item.\",\"category\":\"idea\"}')",
+    '\'{"title":"CI synthetic feedback","description":"Synthetic CI board item.","category":"idea"}\')',
     'on conflict(id) do nothing;',
     'insert into public.review_queue(id,entity_type,entity_id,review_type,details,status,created_at)',
     "values ('00000000-0000-4000-a000-000000004576','venue','00000000-0000-4000-a000-000000004575',",
@@ -287,7 +302,12 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   } else if (process.argv[2] === 'seed-admin') {
     assertLocalDatabase(process.env.DB_URL);
     process.stdout.write(adminSeedSql() + '\n');
+  } else if (process.argv[2] === 'seed-geo-parents') {
+    process.stdout.write(geoParentSeedSql(process.env.DB_URL) + '\n');
   } else if (process.argv[2] === 'verify') {
     await verifyLocalFixtures();
-  } else throw new Error('Usage: snapshot-fixtures.mjs manifest|cache-key|seed-admin|verify');
+  } else
+    throw new Error(
+      'Usage: snapshot-fixtures.mjs manifest|cache-key|seed-admin|seed-geo-parents|verify',
+    );
 }

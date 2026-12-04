@@ -39,6 +39,36 @@ with tempfile.TemporaryDirectory(prefix='qg-destination-guides-') as directory:
     def snapshot():
         return json.loads(sql('select jsonb_agg(to_jsonb(c) order by marker) from public.cities c'))
     try:
+        # Reproduce capped-snapshot parent loss with the actual derive trigger.
+        sql("""create table public.continents(id uuid primary key,name text);
+create table public.regions(id uuid primary key,name text,continent_id uuid);
+create table public.countries(id uuid primary key,name text,slug text,seo_indexable boolean,region_id uuid,continent_id uuid);
+create table public.geo_places(id uuid primary key,place_type text,parent_id uuid,parent_type text,name text,slug text,seo_indexable boolean,country_id uuid,city_id uuid,safety_gated boolean,updated_at timestamptz);
+insert into public.continents values('00000000-0000-0000-0000-000000000010','Public continent');
+insert into public.regions values('00000000-0000-0000-0000-000000000011','Public region','00000000-0000-0000-0000-000000000010');
+insert into public.countries values('00000000-0000-0000-0000-000000000012','Public country','public-country',true,'00000000-0000-0000-0000-000000000011',null);
+insert into public.geo_places(id,place_type,name) values('00000000-0000-0000-0000-000000000010','continent','Existing authoritative name');""")
+        derive = (ROOT/'supabase/migrations/20260725112137_geo_places_spine.sql').read_text()
+        derive = derive[derive.index('create or replace function public.geo_places_derive()'):]
+        sql(derive[:derive.index('$$;')+3])
+        sql('create trigger derive before insert or update on public.geo_places for each row execute function public.geo_places_derive();')
+        child = "insert into public.geo_places(id,place_type,parent_id,name) values('00000000-0000-0000-0000-000000000013','city','00000000-0000-0000-0000-000000000012','Sampled city');"
+        try:
+            sql(child)
+        except AssertionError as error:
+            assert 'parent' in str(error) and 'not found' in str(error)
+        else:
+            raise AssertionError('Missing parent was accepted')
+        parent_seed = subprocess.run(['node','scripts/ci/snapshot-fixtures.mjs','seed-geo-parents'],
+            cwd=ROOT, env={**os.environ,'DB_URL':'postgresql://127.0.0.1/postgres'},
+            text=True,capture_output=True,check=True).stdout
+        sql(parent_seed)
+        sql(child)
+        assert sql("select country_id from public.geo_places where place_type='city'") == '00000000-0000-0000-0000-000000000012'
+        assert sql("select name from public.geo_places where place_type='continent'") == 'Existing authoritative name'
+        spine_before = sql('select jsonb_agg(to_jsonb(g) order by id) from public.geo_places g')
+        sql(parent_seed)
+        assert sql('select jsonb_agg(to_jsonb(g) order by id) from public.geo_places g') == spine_before
         columns = 'id uuid,slug text,description text,editorial_hook text,description_i18n jsonb,field_provenance jsonb,seo_indexable boolean,duplicate_of_id uuid,shell_status text,updated_at timestamptz,marker text'
         sql(f'create table public.cities ({columns});')
         sql('insert into public.cities select * from jsonb_to_recordset($rows$'+json.dumps(rows)+'$rows$::jsonb) as r('+columns+');')
@@ -58,6 +88,6 @@ with tempfile.TemporaryDirectory(prefix='qg-destination-guides-') as directory:
             assert row['seo_indexable'] is True
         sql('begin;'+migration+'commit;')
         assert snapshot() == after, 'Replay changed rows'
-        print('PASS: ten exact subjects, eight negative controls, prior provenance, translations and replay')
+        print('PASS: public parent recovery with native trigger, ten exact subjects, eight negative controls, provenance, translations and replay')
     finally:
         subprocess.run(control+['-m', 'fast', '-w', 'stop'], check=True, stdout=subprocess.DEVNULL)

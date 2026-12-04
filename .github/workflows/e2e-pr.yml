@@ -179,6 +179,8 @@ jobs:
           scripts/ci/supabase-retry.sh start --ignore-health-check -x studio,imgproxy,inbucket,edge-runtime,logflare,vector,realtime,postgres-meta,supavisor
           eval "$(supabase status -o env)"
           scripts/ci/db-snapshot.sh load "$DB_URL" snapshot
+          DB_URL="$DB_URL" node scripts/ci/snapshot-fixtures.mjs seed-geo-parents > /tmp/ci-geo-parents.sql
+          psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f /tmp/ci-geo-parents.sql
 
           # Private automation state is deliberately absent from the anonymous
           # snapshot. Supply local, no-network dependencies only while this

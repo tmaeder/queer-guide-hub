@@ -11,6 +11,7 @@ import {
   manifestSql,
   assertLocalDatabase,
   adminSeedSql,
+  geoParentSeedSql,
 } from './snapshot-fixtures.mjs';
 
 test('actual positive browser routes are prioritized, including regex redirects', () => {
@@ -174,7 +175,10 @@ test('city migration dependencies are local, bounded and have no network command
 });
 
 test('Review cron dependency refuses remote databases and stays paused', () => {
-  assert.throws(() => reviewCronMigrationSeedSql('postgresql://db.example.com/postgres'), /loopback/);
+  assert.throws(
+    () => reviewCronMigrationSeedSql('postgresql://db.example.com/postgres'),
+    /loopback/,
+  );
   const sql = reviewCronMigrationSeedSql('postgresql://127.0.0.1/postgres');
   assert(sql.includes("'system',false"));
   assert(sql.includes("'0-59/5 * * * *','paused'"));
@@ -182,4 +186,10 @@ test('Review cron dependency refuses remote databases and stays paused', () => {
   assert(sql.includes('on conflict(slug)do nothing'));
   assert(!sql.includes('cron.schedule'));
   assert(!sql.includes('http_post'));
+});
+
+test('public geography parent repair refuses nonlocal targets', () => {
+  assert.throws(() => geoParentSeedSql('postgres://db.example.org/postgres'), /loopback/);
+  assert.throws(() => geoParentSeedSql(undefined));
+  assert.doesNotThrow(() => geoParentSeedSql('postgres://127.0.0.1/postgres'));
 });
