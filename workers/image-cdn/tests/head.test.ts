@@ -64,7 +64,7 @@ describe('image CDN HEAD requests', () => {
   it('strips the uncached SVG thumbnail body while retaining GET metadata', async () => {
     const { bucket, env, request } = fixture();
     const cancelled = vi.fn();
-    bucket.head.mockResolvedValue(null);
+    bucket.head.mockResolvedValueOnce(metadata).mockResolvedValueOnce(null);
     bucket.get.mockResolvedValueOnce(null).mockResolvedValueOnce({ ...metadata,
       httpMetadata: { contentType: 'image/svg+xml' }, body: new ReadableStream({ cancel: cancelled }),
     });
@@ -114,14 +114,14 @@ describe('image CDN deletion', () => {
       }
     }
   });
-  it('removes thumbnail bytes generated after deletion won the race', async () => {
+  it.each(['remote', 'upload'])('removes %s thumbnail bytes generated after deletion won the race', async (kind) => {
     const { bucket, env, request } = fixture();
-    const key = `remote/${'b'.repeat(64)}`, thumb = `thumb/${key}`;
+    const key = kind === 'remote' ? `remote/${'b'.repeat(64)}` : 'cms-media-owner/abcdef.webp', thumb = `thumb/${key}`;
     let deleted = false;
     const revoked = { ...metadata, customMetadata: { revoked: 'true' } };
     const remove = vi.fn().mockResolvedValue(undefined);
     Object.assign(bucket, { delete: remove });
-    bucket.head.mockImplementation(async () => deleted ? revoked : metadata);
+    bucket.head.mockImplementation(async () => deleted ? kind === 'remote' ? revoked : null : metadata);
     bucket.get.mockResolvedValueOnce(null).mockResolvedValueOnce({ ...metadata, body: new Blob([bytes]).stream() });
     vi.stubGlobal('fetch', vi.fn(async () => {
       deleted = true;
@@ -135,6 +135,13 @@ describe('image CDN deletion', () => {
       expect(remove).toHaveBeenCalledTimes(2);
       expect(remove.mock.invocationCallOrder[1]).toBeGreaterThan(bucket.put.mock.invocationCallOrder[0]);
     } finally { vi.unstubAllGlobals(); }
+  });
+  it.each(['GET', 'HEAD'])('rejects orphaned ordinary thumbnails on %s', async (method) => {
+    const { bucket, env, request } = fixture();
+    bucket.head.mockResolvedValue(null);
+    const response = await worker.fetch(request(method, 'thumb/cms-media-owner/abcdef.webp'), env, context);
+    expect(response.status).toBe(404);
+    expect(bucket.get).not.toHaveBeenCalled();
   });
   it('checks revocation again when original GET follows an earlier source HEAD', async () => {
     const { bucket, env, request } = fixture();

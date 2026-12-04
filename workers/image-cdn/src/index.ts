@@ -106,22 +106,20 @@ export default {
 
     // Try to serve from R2
     if (isThumb) {
-      if (key.startsWith('remote/')) {
-        const source = await env.IMAGES.head(key);
-        if (!source || source.customMetadata?.revoked === 'true') {
-          return new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
-        }
+      const source = await env.IMAGES.head(key);
+      if (!source || source.customMetadata?.revoked === 'true') {
+        return new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
       }
       if (req.method === 'HEAD') {
         const cached = await env.IMAGES.head(`${THUMB_PREFIX}${key}`);
         if (cached) return new Response(null, { headers: { ...imageHeaders(req, env, key, cached), 'X-Thumb': 'cached' } });
         // An uncached thumbnail can differ from its original. Build the same
         // representation as GET rather than reporting the original's metadata.
-        const response = await serveThumb(req, env, ctx, key);
+        const response = await serveThumb(req, env, key);
         await response.body?.cancel();
         return new Response(null, { status: response.status, headers: response.headers });
       }
-      return serveThumb(req, env, ctx, key);
+      return serveThumb(req, env, key);
     }
     return serveOriginal(req, env, key);
   },
@@ -207,7 +205,7 @@ async function serveOriginal(req: Request, env: Env, key: string): Promise<Respo
   });
 }
 
-async function serveThumb(req: Request, env: Env, ctx: ExecutionContext, key: string): Promise<Response> {
+async function serveThumb(req: Request, env: Env, key: string): Promise<Response> {
   const thumbKey = `${THUMB_PREFIX}${key}`;
 
   // Check if thumbnail already exists in R2
@@ -257,16 +255,12 @@ async function serveThumb(req: Request, env: Env, ctx: ExecutionContext, key: st
 
     if (resized.ok) {
       const body = await resized.arrayBuffer();
-      if (key.startsWith('remote/')) {
-        await env.IMAGES.put(thumbKey, body, { httpMetadata: { contentType: 'image/webp' } });
-        const current = await env.IMAGES.head(key);
-        if (!current || current.customMetadata?.revoked === 'true') {
-          await env.IMAGES.delete(thumbKey);
-          return new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
-        }
-      } else ctx.waitUntil(
-        env.IMAGES.put(thumbKey, body, { httpMetadata: { contentType: 'image/webp' } }),
-      );
+      await env.IMAGES.put(thumbKey, body, { httpMetadata: { contentType: 'image/webp' } });
+      const current = await env.IMAGES.head(key);
+      if (!current || current.customMetadata?.revoked === 'true') {
+        await env.IMAGES.delete(thumbKey);
+        return new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
+      }
       return new Response(body, {
         headers: {
           ...corsHeaders(req, env),
