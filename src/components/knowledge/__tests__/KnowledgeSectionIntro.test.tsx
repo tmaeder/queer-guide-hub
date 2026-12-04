@@ -54,6 +54,34 @@ describe('Shared Knowledge introductions', () => {
     );
   });
 
+  it('keeps native documentary media and its credit in the shared photo tile', () => {
+    render(
+      <MemoryRouter initialEntries={['/tags/rights-by-country/sources']}>
+        <KnowledgeSectionIntro
+          title="Where this data comes from"
+          introduction="Read the sources."
+          media={
+            <figure>
+              <img src="/original.webp" alt="Library shelves" />
+              <figcaption>Original credit</figcaption>
+            </figure>
+          }
+          primary={{ to: '#source', label: 'The source' }}
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('img', { name: 'Library shelves' })).toHaveAttribute(
+      'src',
+      '/original.webp',
+    );
+    expect(screen.getByText('Original credit')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'The source' })).toHaveAttribute(
+      'href',
+      '/tags/rights-by-country/sources#source',
+    );
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+  });
+
   it('keeps localized paths and active URL filters when jumping within specialized sections', () => {
     render(
       <MemoryRouter initialEntries={['/de/personalities?profession=artist&page=2']}>

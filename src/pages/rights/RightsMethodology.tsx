@@ -5,7 +5,8 @@ import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { useMeta } from '@/hooks/useMeta';
 import { useAllCountriesRights } from '@/hooks/useIntentData';
 import { EditorialDetailLayout, type SectionDef } from '@/components/entity/editorial';
-import { PageHero } from '@/components/discovery';
+import { KnowledgeHeader } from '@/components/knowledge/KnowledgeHeader';
+import { KnowledgeSectionIntro } from '@/components/knowledge/KnowledgeSectionIntro';
 import {
   EQUALITY_TIER_CUTOFFS,
   EQUALITY_TIER_I18N_KEY,
@@ -250,39 +251,47 @@ export default function RightsMethodology() {
   ];
 
   return (
-    <EditorialDetailLayout
-      loading={isLoading}
-      error={(error as Error) ?? null}
-      entityType="intent"
-      disableProgress
-      sectionNavVariant="subway"
-      breadcrumbs={[
-        { label: t('header.intents.knowledge.label', 'Knowledge'), href: '/tags' },
-        {
-          label: t('header.nav.rightsByCountry', 'Rights by country'),
-          href: '/tags/rights-by-country',
-        },
-        {
-          label: t('rights.methodology.breadcrumb', 'Methodology'),
-          href: '/tags/rights-by-country/methodology',
-        },
-      ]}
-      header={
-        <>
-          <PageHero
-            bare
-            size="md"
-            eyebrow={t('rights.methodology.heroLine', 'Rights line · Methodology')}
-            title={t('rights.methodology.title', 'How the equality score is calculated')}
-            lede={t(
-              'rights.methodology.lede',
-              'The equality score is a 0–100 number we compute every night from the ILGA World Database. This page lists every weight, the range, the tier cutoffs and the cases the score gets wrong.',
-            )}
-          />
-          <PublicPagePhoto slug="methodology" />
-        </>
-      }
-      sections={sections}
-    />
+    <>
+      <KnowledgeHeader section="rights" intro={<></>} />
+      <EditorialDetailLayout
+        loading={isLoading}
+        error={(error as Error) ?? null}
+        entityType="intent"
+        disableProgress
+        sectionNavVariant="subway"
+        breadcrumbs={[
+          { label: t('header.intents.knowledge.label', 'Knowledge'), href: '/tags' },
+          {
+            label: t('header.nav.rightsByCountry', 'Rights by country'),
+            href: '/tags/rights-by-country',
+          },
+          {
+            label: t('rights.methodology.breadcrumb', 'Methodology'),
+            href: '/tags/rights-by-country/methodology',
+          },
+        ]}
+        header={
+          <>
+            <KnowledgeSectionIntro
+              title={t('rights.methodology.title', 'How the equality score is calculated')}
+              introduction={t(
+                'rights.methodology.lede',
+                'The equality score is a 0–100 number we compute every night from the ILGA World Database. This page lists every weight, the range, the tier cutoffs and the cases the score gets wrong.',
+              )}
+              media={<PublicPagePhoto slug="methodology" className="my-0" />}
+              primary={{
+                to: '#formula',
+                label: t('rights.methodology.section.formula', 'The formula'),
+              }}
+              secondary={{
+                to: '/tags/rights-by-country',
+                label: t('header.nav.rightsByCountry', 'Rights by country'),
+              }}
+            />
+          </>
+        }
+        sections={sections}
+      />
+    </>
   );
 }
