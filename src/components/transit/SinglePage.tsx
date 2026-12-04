@@ -46,7 +46,7 @@ export function SinglePage({
   readingTail,
 }: {
   type: string;
-  layout?: 'default' | 'knowledge' | 'editorial' | 'product';
+  layout?: 'default' | 'knowledge' | 'editorial' | 'product' | 'destination';
   reading?: React.ReactNode;
   readingTail?: React.ReactNode;
   eyebrow?: React.ReactNode;
@@ -80,6 +80,9 @@ export function SinglePage({
   /** Compact opening and section rhythm for task-first location pages. */
   density?: 'default' | 'compact' | 'dense';
 }) {
+  const isDestinationLayout = layout === 'destination';
+  const destinationSurface =
+    type === 'city' ? 'bg-track-blue' : type === 'country' ? 'bg-track-yellow' : 'bg-track-green';
   const isKnowledgeLayout = layout === 'knowledge' || layout === 'editorial';
   const masthead = (
     <>
@@ -101,7 +104,15 @@ export function SinglePage({
           status={status}
           lead={lead}
           compact={density !== 'default'}
-          size={layout === 'product' ? 'product' : density === 'dense' ? 'compact' : 'default'}
+          size={
+            layout === 'product'
+              ? 'product'
+              : isDestinationLayout
+                ? 'destination'
+                : density === 'dense'
+                  ? 'compact'
+                  : 'default'
+          }
         />
       )}
       {summary && (
@@ -140,10 +151,13 @@ export function SinglePage({
       className={cn(
         isKnowledgeLayout
           ? 'knowledge-bento-opening'
-          : layout === 'product'
-            ? 'rounded-panel bg-card p-6 text-card-foreground md:p-8'
-            : 'border-b border-border-hairline',
+          : isDestinationLayout
+            ? 'p-6 text-track-ring md:p-8 [&_.text-muted-foreground]:text-inherit'
+            : layout === 'product'
+              ? 'rounded-panel bg-card p-6 text-card-foreground md:p-8'
+              : 'border-b border-border-hairline',
         layout !== 'product' &&
+          !isDestinationLayout &&
           (density === 'dense' ? 'py-4' : density === 'compact' ? 'py-6' : 'py-8'),
         // `isolate` gives the backdrop's -z-10 a stacking context of its
         // own, so it sits under the masthead text without dropping below
@@ -187,7 +201,17 @@ export function SinglePage({
       )}
     >
       <KnowledgeBento enabled={layout === 'knowledge'}>
-        {layout === 'product' ? (
+        {isDestinationLayout ? (
+          <div
+            className={cn(
+              'my-4 grid overflow-hidden rounded-panel text-track-ring md:my-6 lg:has-[figure_img]:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]',
+              destinationSurface,
+            )}
+          >
+            {headerMedia && <div className="min-w-0 not-has-[img]:hidden">{headerMedia}</div>}
+            {opening}
+          </div>
+        ) : layout === 'product' ? (
           <div className="grid items-start gap-4 py-4 md:py-6 lg:grid-cols-2">
             {headerMedia && (
               <div className={cn('min-w-0 lg:sticky', STICKY_UNDER_HEADER)}>{headerMedia}</div>
@@ -260,15 +284,23 @@ export function SinglePage({
             <div
               className={cn(
                 'grid grid-cols-1',
-                density === 'dense' ? 'gap-4' : 'gap-8',
-                density === 'dense' ? 'py-4' : density === 'compact' ? 'py-6' : 'py-8',
+                isDestinationLayout || density === 'dense' ? 'gap-4' : 'gap-8',
+                isDestinationLayout
+                  ? 'pb-4'
+                  : density === 'dense'
+                    ? 'py-4'
+                    : density === 'compact'
+                      ? 'py-6'
+                      : 'py-8',
                 rail && 'lg:grid-cols-[1fr_360px]',
               )}
             >
               <div
                 className={cn(
                   'flex min-w-0 flex-col',
-                  density === 'dense'
+                  isDestinationLayout &&
+                    '[&>section]:rounded-panel [&>section]:bg-card [&>section]:p-6 [&>section]:text-card-foreground md:[&>section]:p-8 [&>nav]:rounded-panel [&>nav]:bg-card [&>nav]:p-4',
+                  isDestinationLayout || density === 'dense'
                     ? 'gap-4'
                     : density === 'compact'
                       ? 'gap-6 md:gap-8'
@@ -301,10 +333,16 @@ export function SinglePage({
             className={cn(
               isKnowledgeLayout
                 ? 'knowledge-bento-footer empty:hidden'
-                : layout === 'product'
-                  ? 'flex flex-col gap-4 empty:hidden'
-                  : 'border-t border-border-hairline empty:hidden',
-              layout === 'product' ? 'pb-4' : density === 'dense' ? 'py-4' : 'py-8',
+                : isDestinationLayout
+                  ? 'flex flex-col gap-4 [&>div>section]:rounded-panel [&>div>section]:bg-card [&>div>section]:p-6 md:[&>div>section]:p-8'
+                  : layout === 'product'
+                    ? 'flex flex-col gap-4 empty:hidden'
+                    : 'border-t border-border-hairline empty:hidden',
+              layout === 'product' || isDestinationLayout
+                ? 'pb-4'
+                : density === 'dense'
+                  ? 'py-4'
+                  : 'py-8',
             )}
           >
             {footer}

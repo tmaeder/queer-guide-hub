@@ -1,3 +1,6 @@
+import { KnowledgeHeader } from '@/components/knowledge/KnowledgeHeader';
+import { KnowledgePhoto } from '@/components/knowledge/KnowledgeSectionIntro';
+import { KNOWLEDGE_PHOTOS_BY_SECTION } from '@/config/knowledgeEditorial';
 import { KnowledgeBento } from '@/components/knowledge/KnowledgeBento';
 import { useMemo } from 'react';
 import { useParams } from 'react-router';
@@ -187,6 +190,7 @@ export default function ObservanceDetail() {
 
   return (
     <div className="knowledge-observance">
+      <KnowledgeHeader section="days" compact intro={<></>} />
       <PageContainer as="header" className="pb-4 md:pb-4">
         <LocalizedLink
           to="/days"
@@ -277,6 +281,9 @@ export default function ObservanceDetail() {
               </p>
             )}
           </aside>
+          <div className="knowledge-article-photo">
+            <KnowledgePhoto photo={KNOWLEDGE_PHOTOS_BY_SECTION.days} priority />
+          </div>
         </div>
       </PageContainer>
 
@@ -367,7 +374,7 @@ export default function ObservanceDetail() {
                 </ul>
               </div>
               {sources.length > 0 && (
-                <div>
+                <div className="knowledge-article-sources">
                   <h3 className="text-title font-bold">
                     {t('observances.guide.sources', 'Sources and further reading')}
                   </h3>

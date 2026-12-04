@@ -103,15 +103,17 @@ export function MilestoneHero({ milestone }: { milestone: Milestone }) {
   return (
     // A plain div: DetailMasthead already renders the <header>, and nesting one
     // inside another is a landmark smell for no benefit.
-    <div>
-      <p className="knowledge-milestone-date">{dateLabel}</p>
-      <h1>{milestone.title}</h1>
-      <FactGrid className="knowledge-milestone-facts" facts={milestoneFacts(milestone, era, t)} />
-      <div className="mt-4">
-        <KnowledgeReadingLinks links={readingLinks} />
+    <div className="knowledge-milestone-hero">
+      <div className="knowledge-article-introduction">
+        <p className="knowledge-milestone-date">{dateLabel}</p>
+        <h1>{milestone.title}</h1>
+        <FactGrid className="knowledge-milestone-facts" facts={milestoneFacts(milestone, era, t)} />
+        <div className="mt-4">
+          <KnowledgeReadingLinks links={readingLinks} />
+        </div>
       </div>
       {imageUrl && (
-        <figure className={cn('mt-6', restrained ? 'max-w-sm' : '')}>
+        <figure className={cn('knowledge-article-photo', restrained ? 'max-w-sm' : '')}>
           <span className="block overflow-hidden bg-muted">
             {}
             <img
