@@ -16,7 +16,7 @@ interface MarketplaceGalleryProps {
 function NoImage({ label }: { label: string }) {
   return (
     <div
-      className="flex aspect-square w-full items-center justify-center bg-muted"
+      className="flex aspect-square w-full items-center justify-center rounded-panel bg-card"
       role="img"
       aria-label={label}
     >
@@ -30,20 +30,7 @@ function NoImage({ label }: { label: string }) {
   );
 }
 
-/**
- * Product gallery: one bordered image plate with a strip of square thumbnails
- * that swap it. R2-optimized URLs via useListingImages.
- *
- * The image sits DIRECTLY in a 3px ink plate. It used to sit in a muted tray
- * with 8px of padding wrapping a second rounded frame — a plate inside a plate,
- * the thing `MarketplaceCard`'s docblock already calls out, and two radii on a
- * page whose radius tokens are all zero.
- *
- * The missing-image state is text in a plate, not a lucide `ImageOff` glyph:
- * this surface carries TransitIcon elsewhere and the two icon sets may not
- * share a surface. There is no TransitIcon for "no photo" and inventing one to
- * label an absence would be the wrong place to spend the vocabulary.
- */
+/** Product photos retain their complete silhouette in a paper gallery with keyboard-selectable thumbnails. */
 export function MarketplaceGallery({ listingId, images, title }: MarketplaceGalleryProps) {
   const { images: gallery } = useListingImages(listingId, images);
   const [active, setActive] = useState(0);
@@ -72,15 +59,15 @@ export function MarketplaceGallery({ listingId, images, title }: MarketplaceGall
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 overflow-hidden rounded-panel bg-card p-4">
       {current && !failed.has(safeActive) ? (
-        <div className="overflow-hidden bg-muted">
+        <div className="overflow-hidden rounded-container bg-card">
           {/* onError is a standard non-interactive image fallback handler, not a
               mouse/keyboard interaction. */}
           <img
             src={current.full}
             alt={current.alt || title}
-            className="aspect-square w-full object-cover md:aspect-[4/5]"
+            className="aspect-square w-full object-contain"
             onError={() => setFailed((prev) => new Set(prev).add(safeActive))}
           />
         </div>
@@ -122,7 +109,7 @@ export function MarketplaceGallery({ listingId, images, title }: MarketplaceGall
                   src={img.thumb}
                   alt=""
                   aria-hidden="true"
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-contain"
                   onError={() => setFailed((prev) => new Set(prev).add(i))}
                 />
               )}

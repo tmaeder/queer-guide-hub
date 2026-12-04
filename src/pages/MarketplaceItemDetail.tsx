@@ -40,7 +40,6 @@ import {
 import { MarketplaceGallery } from '@/components/marketplace/MarketplaceGallery';
 import { useMarketplaceBrand } from '@/hooks/useMarketplaceBrands';
 import { brandSlug } from '@/lib/marketplaceTaxonomy';
-import { formatListingPrice } from '@/components/marketplace/marketplaceHelpers';
 import type { ListingTag, ListingVariantRow } from '@/hooks/usePageFetchers';
 import { FeaturedInGuides } from '@/components/guides/FeaturedInGuides';
 import { PageContainer } from '@/components/layout/PageContainer';
@@ -76,12 +75,8 @@ async function fetchListingBundle(
  * AnimatePresence crossfade and a motion scroll bar to do it. `SinglePage` is
  * the spine `src/config/singleModules.ts` already specifies for this type.
  *
- * THE PRIMARY CTA IS RENDERED TWICE, deliberately. `SinglePage`'s rail collapses
- * BELOW the body on mobile, so a phone reader would otherwise pass the gallery,
- * the facts, the description and the reviews before finding a way to buy. The
- * masthead `action` slot carries price + CTA; the rail carries the full buy box.
- * Only the rail copy fires the affiliate impression beacon (`compact` suppresses
- * it), so the duplicate does not double-count.
+ * Product photography and purchase context share the opening; one full buy
+ * box stays before the detail modules on every screen size.
  */
 export default function MarketplaceItemDetail() {
   const { slug } = useParams<{ slug: string }>();
@@ -276,7 +271,6 @@ export default function MarketplaceItemDetail() {
     : 0;
   const tags = data?.tags ?? [];
   const variants = data?.variants ?? [];
-  const price = formatListingPrice(listing);
   // ONE home for the description. The masthead shows its opening only when the
   // body can continue from where it stops (or when the opening IS the whole
   // text). When the opening is a cut-down copy the body cannot continue from —
@@ -306,7 +300,6 @@ export default function MarketplaceItemDetail() {
 
   const body = (
     <>
-      <MarketplaceGallery listingId={listing.id} images={listing.images} title={displayTitle} />
       <ProductFacts
         listing={listing}
         curatedName={curatedName}
@@ -354,7 +347,6 @@ export default function MarketplaceItemDetail() {
 
   const rail = (
     <>
-      <MarketplaceBuyBox listing={listing} curatedName={curatedName} />
       {/* Only when there is no curated brand. With one, BrandStoryBlock and
           BrandMoreFrom already present the maker in the body, and on a phone
           — where this rail reflows UNDER the body — the card arrived as a third
@@ -370,18 +362,18 @@ export default function MarketplaceItemDetail() {
   return (
     <SinglePage
       type="marketplace"
+      layout="product"
       density="compact"
+      headerMedia={
+        <MarketplaceGallery listingId={listing.id} images={listing.images} title={displayTitle} />
+      }
+      purchase={<MarketplaceBuyBox listing={listing} curatedName={curatedName} />}
       eyebrow={productEyebrow(listing, curatedName)}
       title={displayTitle}
       status={status}
       lead={
         <span className="flex flex-col gap-2">
-          {/* From lg the rail's buy box sits beside this with the same price,
-              so the masthead copy is a phone-and-tablet affordance only. */}
           <span className="flex flex-wrap items-center gap-4">
-            <span className="font-display text-headline leading-none tabular-nums lg:hidden">
-              {price.primary}
-            </span>
             {averageRating > 0 && (
               <span className="flex items-center gap-2 text-15">
                 <RatingRings value={averageRating} />
@@ -396,13 +388,6 @@ export default function MarketplaceItemDetail() {
       }
       action={
         <>
-          {/* Hidden from lg, where the rail's buy box sits beside the photo
-              with the same price and the same button: two identical CTAs side
-              by side above the fold. Below lg the rail reflows under the body,
-              so this copy is the only one a phone reader meets early. */}
-          <div className="w-full sm:w-auto lg:hidden">
-            <MarketplaceBuyBox listing={listing} compact curatedName={curatedName} />
-          </div>
           <Button variant="outline" onClick={handleToggleFavorite}>
             {isFavorited ? t('common.saved', 'Saved') : t('common.save', 'Save')}
           </Button>

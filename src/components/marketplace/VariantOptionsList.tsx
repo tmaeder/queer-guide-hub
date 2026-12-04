@@ -40,6 +40,7 @@ export function VariantOptionsList({
 
   return (
     <SingleSection
+      className="rounded-panel bg-card p-6 text-card-foreground md:p-8"
       id="listing-options"
       title={t('marketplace.optionsHeading', 'Options offered')}
       note={t('marketplace.optionsNote', 'Choose an option on the seller site.')}
