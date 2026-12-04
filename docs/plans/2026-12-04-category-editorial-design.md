@@ -9,3 +9,5 @@ Validate category and unscoped index behavior, typecheck, production build, desk
 ## Category photo refinement
 
 User requested better, unique photographs on the category pages. Give each of the 54 supported categories a distinct, subject-specific photograph, separate from section heroes. Use credited real photography with stored source/licence metadata and reviewed focal points. History uses a named historical landmark; sensitive topics use neutral details or supportive settings without inferring personal identities or conditions. Remove the recycled secondary photograph from category reading starters. Preserve article content, filters, routes, pagination and age gates.
+
+The user supplied `/Volumes/T7/QG Pictures/` during the photo pass. Reviewed its 276 photographs and selected 13 distinct Pexels originals for category heroes, replacing generic stock with warmer human scenes and clearer subject details. Preserve the original filename and supplied-library provenance alongside each source credit.

@@ -29,15 +29,16 @@ export const KNOWLEDGE_CATEGORY_PHOTOS: Record<string, EditorialPhoto> = {
   },
   'consent-negotiation': {
     file: 'categories/consent-negotiation',
-    alt: 'Two adults sharing a quiet conversation on a sofa',
-    credit: 'Alena Darmel · Pexels',
-    source: 'https://www.pexels.com/photo/a-couple-whispering-to-each-other-7641894/',
+    alt: 'Two people smiling and looking at one another in conversation',
+    credit: 'Darina Belonogova · Pexels',
+    source: 'https://www.pexels.com/photo/8334666/',
   },
   'culture-community': {
     file: 'categories/culture-community',
-    alt: 'People gathering with rainbow flags and a heart-shaped sign',
-    credit: 'Diana Reyes · Pexels',
-    source: 'https://www.pexels.com/photo/person-holding-flag-and-placard-during-parade-12666793/',
+    alt: 'People gathered in a bar with warm red lighting',
+    credit: 'cottonbro studio · Pexels',
+    source: 'https://www.pexels.com/photo/10179578/',
+    position: '50% 35%',
   },
   'dating-connection': {
     file: 'categories/dating-connection',
@@ -47,9 +48,10 @@ export const KNOWLEDGE_CATEGORY_PHOTOS: Record<string, EditorialPhoto> = {
   },
   'drag-performance': {
     file: 'categories/drag-performance',
-    alt: 'A drag performer on a stage in a Lisbon nightclub',
-    credit: 'Mariana Gomes · Pexels',
-    source: 'https://www.pexels.com/photo/a-drag-queen-performing-on-stage-6184641/',
+    alt: 'A drag performer wearing a bright green wig and ruffled costume',
+    credit: 'guilerbe · Pexels',
+    source: 'https://www.pexels.com/photo/15201655/',
+    position: '50% 25%',
   },
   'events-scene': {
     file: 'categories/events-scene',
@@ -78,9 +80,9 @@ export const KNOWLEDGE_CATEGORY_PHOTOS: Record<string, EditorialPhoto> = {
   },
   'figures-icons': {
     file: 'categories/figures-icons',
-    alt: 'An artist painting a portrait in a studio',
-    credit: 'Vitaly Gariev · Pexels',
-    source: 'https://www.pexels.com/photo/artistic-portrait-drawing-session-in-studio-36697974/',
+    alt: 'A photographer seated beside a camera in a monochrome portrait',
+    credit: 'rgsk97 · Pexels',
+    source: 'https://www.pexels.com/photo/1080980/',
   },
   'gear-aesthetics': {
     file: 'categories/gear-aesthetics',
@@ -97,9 +99,9 @@ export const KNOWLEDGE_CATEGORY_PHOTOS: Record<string, EditorialPhoto> = {
   },
   health: {
     file: 'categories/health',
-    alt: 'Two people walking along a green park path',
-    credit: 'Cara Denison · Pexels',
-    source: 'https://www.pexels.com/photo/two-friends-walking-in-a-park-during-spring-37506902/',
+    alt: 'Two people lying together on colourful fabric',
+    credit: 'Gustavo Fring · Pexels',
+    source: 'https://www.pexels.com/photo/7155668/',
   },
   'history-rights': {
     file: 'categories/history-rights',
@@ -188,9 +190,9 @@ export const KNOWLEDGE_CATEGORY_PHOTOS: Record<string, EditorialPhoto> = {
   },
   'practices-play': {
     file: 'categories/practices-play',
-    alt: 'Soft folds in pale satin fabric',
-    credit: 'Tamanna Rumee · Pexels',
-    source: 'https://www.pexels.com/photo/a-creased-sating-fabric-in-close-up-photography-7988397/',
+    alt: 'Black play accessories arranged on a red background',
+    credit: 'Anna Shvets · Pexels',
+    source: 'https://www.pexels.com/photo/5187487/',
   },
   'questioning-labels': {
     file: 'categories/questioning-labels',
@@ -219,15 +221,15 @@ export const KNOWLEDGE_CATEGORY_PHOTOS: Record<string, EditorialPhoto> = {
   },
   'safe-spaces': {
     file: 'categories/safe-spaces',
-    alt: 'A quiet cafe corner with warm lighting and upholstered chairs',
-    credit: 'atiss260 · Pexels',
-    source: 'https://www.pexels.com/photo/cozy-cafe-interior-with-ambient-lighting-33597710/',
+    alt: 'Two people holding one another while resting together',
+    credit: 'Kampus Production · Pexels',
+    source: 'https://www.pexels.com/photo/7983232/',
   },
   'safer-sex': {
     file: 'categories/safer-sex',
-    alt: 'A softly lit bedroom with pale linen and an open doorway',
-    credit: 'PNW Production · Pexels',
-    source: 'https://www.pexels.com/photo/white-linen-covering-the-bed-8251678/',
+    alt: 'Condoms arranged on a bright yellow background',
+    credit: 'Anna Shvets · Pexels',
+    source: 'https://www.pexels.com/photo/5187395/',
   },
   'safety-consent': {
     file: 'categories/safety-consent',
@@ -237,15 +239,16 @@ export const KNOWLEDGE_CATEGORY_PHOTOS: Record<string, EditorialPhoto> = {
   },
   'sex-kink': {
     file: 'categories/sex-kink',
-    alt: 'A relaxed hand resting on a softly textured leather surface',
-    credit: 'Yan Krukau · Pexels',
-    source: 'https://www.pexels.com/photo/a-person-s-hand-on-a-leather-surface-5793790/',
+    alt: 'Black pleasure and play accessories arranged on a red background',
+    credit: 'Anna Shvets · Pexels',
+    source: 'https://www.pexels.com/photo/5187502/',
   },
   'sex-positions': {
     file: 'categories/sex-positions',
-    alt: 'Two people clasping their hands together',
-    credit: 'Ketut Subiyanto · Pexels',
-    source: 'https://www.pexels.com/photo/men-holding-hands-4830964/',
+    alt: 'Two people lying close together on pillows',
+    credit: 'Mizuno K · Pexels',
+    source: 'https://www.pexels.com/photo/13334829/',
+    position: '50% 40%',
   },
   'sexual-health': {
     file: 'categories/sexual-health',
@@ -261,10 +264,9 @@ export const KNOWLEDGE_CATEGORY_PHOTOS: Record<string, EditorialPhoto> = {
   },
   'slang-terminology': {
     file: 'categories/slang-terminology',
-    alt: 'Friends laughing and talking around a cafe table',
-    credit: 'Vitaly Gariev · Pexels',
-    source:
-      'https://www.pexels.com/photo/friends-enjoying-coffee-and-conversing-at-a-cafe-36729758/',
+    alt: 'Two people smiling and talking together outdoors beside leafy trees',
+    credit: 'RDNE Stock project · Pexels',
+    source: 'https://www.pexels.com/photo/10503613/',
   },
   'sports-recreation': {
     file: 'categories/sports-recreation',
@@ -288,9 +290,9 @@ export const KNOWLEDGE_CATEGORY_PHOTOS: Record<string, EditorialPhoto> = {
   },
   'support-services': {
     file: 'categories/support-services',
-    alt: 'Adults sitting in a circle and talking in a support group',
-    credit: 'Tima Miroshnichenko · Pexels',
-    source: 'https://www.pexels.com/photo/people-sharing-in-a-group-therapy-5711170/',
+    alt: 'A person resting their head in another person’s lap',
+    credit: 'Gustavo Fring · Pexels',
+    source: 'https://www.pexels.com/photo/8769877/',
   },
   'symbols-flags': {
     file: 'categories/symbols-flags',
@@ -322,10 +324,9 @@ export const KNOWLEDGE_CATEGORY_PHOTOS: Record<string, EditorialPhoto> = {
   },
   'venues-nightlife': {
     file: 'categories/venues-nightlife',
-    alt: 'A dancer performing a headstand on a busy dance floor',
-    credit: 'swayproduktions · Pexels',
-    source: 'https://www.pexels.com/photo/woman-dancing-on-dance-floor-14275463/',
-    position: '50% 65%',
+    alt: 'Two people talking in a club under blue and red lighting',
+    credit: 'Mikhail Nilov · Pexels',
+    source: 'https://www.pexels.com/photo/8108568/',
   },
   'vibe-crowd': {
     file: 'categories/vibe-crowd',
