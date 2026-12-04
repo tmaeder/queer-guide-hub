@@ -59,7 +59,11 @@ export function buildCfImageUrl(
   ) {
     return `https://${IMG_CDN_HOST}/resize/${params}${parsed.pathname}`;
   }
-  return `https://${IMG_CDN_HOST}/cdn-cgi/image/${params}/${url}`;
+  // Separate the resizer's source cache from older AVIF-negotiated masters.
+  if (parsed.hostname === IMG_CDN_HOST && parsed.pathname.startsWith('/r/')) {
+    parsed.searchParams.set('source_format', 'webp');
+  }
+  return `https://${IMG_CDN_HOST}/cdn-cgi/image/${params}/${parsed.href}`;
 }
 
 /**
