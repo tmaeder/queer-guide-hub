@@ -1,17 +1,17 @@
 // Exercise the real handler, SDK and persistence calls with synthetic HTTP only.
 let handle: (req: Request) => Promise<Response>
-const savedServe = Deno.serve
-Deno.serve = ((callback: unknown) => {
+const serveDescriptor = Object.getOwnPropertyDescriptor(Deno, 'serve')!
+Object.defineProperty(Deno, 'serve', { configurable: true, value: ((callback: unknown) => {
   handle = callback as typeof handle
   return {}
-}) as unknown as typeof Deno.serve
-try { await import('../country-image-health/index.ts') } finally { Deno.serve = savedServe }
+}) as unknown as typeof Deno.serve })
+try { await import('../country-image-health/index.ts') } finally { Object.defineProperty(Deno, 'serve', serveDescriptor) }
 
 function assert(value: unknown, message: string): asserts value {
   if (!value) throw new Error(message)
 }
 
-async function harness(mode: 'oversized' | 'stream_oversized' | 'broken' | 'healthy' | 'persistence_failure', countryIds?: unknown) {
+async function harness(mode: 'oversized' | 'stream_oversized' | 'broken' | 'healthy' | 'persistence_failure' | 'legacy', countryIds?: unknown) {
   const savedFetch = globalThis.fetch
   const keys = ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'INTERNAL_INVOKE_SECRET']
   const previous = keys.map(key => Deno.env.get(key))
@@ -20,20 +20,20 @@ async function harness(mode: 'oversized' | 'stream_oversized' | 'broken' | 'heal
   const suggestions: Record<string, unknown>[] = []
   const linkQueries: string[] = []
   let cancelled = false
-  globalThis.fetch = (async (input, init) => {
+  globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
     const url = new URL(input instanceof Request ? input.url : String(input))
-    if (url.hostname === 'photos.example.org') {
+    if (url.hostname === 'photos.example.org' || url.hostname === 'img.queer.guide') {
       if (mode === 'broken') return new Response('Missing', { status: 404, headers: { 'Content-Type': 'text/plain' } })
       const bytes = new Uint8Array(1000)
       bytes.set([137, 80, 78, 71, 13, 10, 26, 10])
       const view = new DataView(bytes.buffer)
       view.setUint32(16, 800); view.setUint32(20, 600)
-      const body = mode === 'healthy' ? bytes : new ReadableStream<Uint8Array>({
+      const body = mode === 'healthy' || mode === 'legacy' ? bytes : new ReadableStream<Uint8Array>({
         start(controller) { controller.enqueue(mode === 'stream_oversized' ? new Uint8Array(20 * 1024 * 1024 + 1) : bytes) },
         cancel() { cancelled = true },
       })
       return new Response(body, { headers: { 'Content-Type': 'image/png',
-        ...(mode === 'stream_oversized' ? {} : { 'Content-Length': mode === 'healthy' ? '1000' : String(25 * 1024 * 1024) }) } })
+        ...(mode === 'stream_oversized' ? {} : { 'Content-Length': mode === 'healthy' || mode === 'legacy' ? '1000' : String(25 * 1024 * 1024) }) } })
     }
     if (url.hostname !== 'health-db.example.test') throw new Error('Unexpected external request')
     const json = (value: unknown, status = 200) => new Response(JSON.stringify(value), {
@@ -43,7 +43,7 @@ async function harness(mode: 'oversized' | 'stream_oversized' | 'broken' | 'heal
       linkQueries.push(url.href)
       return json([{
       asset_id: '00000000-0000-4000-8000-000000000001', entity_id: '00000000-0000-4000-8000-000000000002',
-      image_assets: { id: '00000000-0000-4000-8000-000000000001', url: 'https://photos.example.org/original.png', health_consecutive_failures: 3 },
+      image_assets: { id: '00000000-0000-4000-8000-000000000001', url: mode === 'legacy' ? 'https://xqeacpakadqfxjxjcewc.supabase.co/storage/v1/object/public/country-images/original.png' : 'https://photos.example.org/original.png', health_consecutive_failures: 3 },
       }])
     }
     if (url.pathname.endsWith('/image_assets') && init?.method === 'PATCH') {
@@ -83,6 +83,11 @@ Deno.test('country image health: fully read probe still records dimensions and c
   const result = await harness('healthy')
   assert(result.body.healthy === 1 && result.body.deferred === 0 && result.suggestions.length === 0, 'Healthy probe changed')
   assert(result.updates[0].width === 800 && result.updates[0].height === 600 && typeof result.updates[0].content_hash === 'string', 'Healthy evidence missing')
+})
+Deno.test('country image health: retired Supabase original remains healthy through its persistent R2 copy', async () => {
+  const result = await harness('legacy')
+  assert(result.status === 200 && result.body.healthy === 1 && result.body.failed === 0, 'Probe depended on deleted Supabase bytes')
+  assert(result.updates[0].width === 800 && result.updates[0].health_consecutive_failures === 0, 'R2 evidence was not preserved')
 })
 Deno.test('country image health: oversized stream without Content-Length is bounded and deferred', async () => {
   const result = await harness('stream_oversized')

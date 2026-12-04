@@ -34,15 +34,18 @@ async function collect(page: Page, path: string) {
   await page.waitForLoadState('networkidle', { timeout: 20_000 }).catch(() => {});
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight / 2));
   await page.waitForTimeout(2_500);
-  return page.evaluate((hosts) => {
+  return page.evaluate(async (hosts) => {
     const w = window as unknown as { __imgViolations: string[]; __r2ImageGuard?: boolean };
     const imgs = [...document.images].filter((i) => i.currentSrc && i.complete);
+    // A valid 1px image with a wide srcset descriptor can round naturalWidth
+    // down to zero. Ask the browser decoder instead of treating it as broken.
+    const decoded = await Promise.all(imgs.map((image) => image.decode().then(() => true, () => false)));
     return {
       hosts,
       guard: Boolean(w.__r2ImageGuard),
       violations: w.__imgViolations,
-      undecoded: imgs.filter((i) => i.naturalWidth === 0).map((i) => i.currentSrc),
-      decoded: imgs.filter((i) => i.naturalWidth > 0).length,
+      undecoded: imgs.filter((_, index) => !decoded[index]).map((i) => i.currentSrc),
+      decoded: decoded.filter(Boolean).length,
     };
   }, imageHosts);
 }

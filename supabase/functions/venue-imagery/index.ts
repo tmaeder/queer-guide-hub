@@ -1,3 +1,4 @@
+import { r2PublicStorageUrl } from '../_shared/r2-mirror-warm.ts'
 /**
  * venue-imagery — proposes a real photograph of a specific venue (2026-11-30).
  *
@@ -76,7 +77,7 @@ function stripHtml(value: string | undefined | null): string {
 
 async function fetchWithTimeout(url: string, ms: number, init: RequestInit = {}): Promise<Response | null> {
   try {
-    return await fetch(url, { ...init, signal: AbortSignal.timeout(ms), redirect: 'follow' })
+    return await fetch(r2PublicStorageUrl(url), { ...init, signal: AbortSignal.timeout(ms), redirect: 'follow' })
   } catch {
     return null
   }

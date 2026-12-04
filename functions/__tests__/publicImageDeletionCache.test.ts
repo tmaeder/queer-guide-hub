@@ -21,6 +21,7 @@ beforeEach(() => {
   fetchMock
     .mockReset()
     .mockResolvedValueOnce(new Response(null, { status: 204 }))
+    .mockResolvedValueOnce(new Response(JSON.stringify({ success: true })))
     .mockResolvedValueOnce(new Response(JSON.stringify({ success: true })));
 });
 afterEach(() => vi.unstubAllGlobals());
@@ -29,7 +30,7 @@ async function remove(aliases: string[] = []) {
   const { deleteR2Image } = await import(modulePath);
   return deleteR2Image(url, aliases);
 }
-it('purges original and thumbnail sources after deleting origin bytes', async () => {
+it('purges originals, thumbnails and legacy transformed variants after deleting origin bytes', async () => {
   await remove(['https://img.queer.guide/r/legacy']);
   expect(fetchMock.mock.calls[0][1].method).toBe('DELETE');
   expect(fetchMock.mock.calls[1][0]).toBe(
@@ -45,6 +46,12 @@ it('purges original and thumbnail sources after deleting origin bytes', async ()
       'https://img.queer.guide/r/legacy',
       'https://img-origin.queer.guide/r/legacy',
     ],
+  });
+  expect(fetchMock.mock.calls[2][0]).toBe(
+    'https://api.cloudflare.com/client/v4/zones/zone/purge_cache',
+  );
+  expect(JSON.parse(fetchMock.mock.calls[2][1].body)).toEqual({
+    prefixes: ['img.queer.guide/r/legacy', 'img-origin.queer.guide/r/legacy'],
   });
 });
 it('does not report successful deletion when cache purge fails', async () => {

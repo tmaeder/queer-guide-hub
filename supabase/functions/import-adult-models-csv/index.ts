@@ -1,3 +1,4 @@
+import { r2PublicStorageUrl } from '../_shared/r2-mirror-warm.ts'
 import { getCorsHeaders, getServiceClient, requireAdmin } from '../_shared/supabase-client.ts';
 import { mirrorImageToR2 } from '../_shared/logo-mirror.ts';
 
@@ -141,7 +142,7 @@ Deno.serve(async (req) => {
             const controller = new AbortController();
             const timeoutId = setTimeout(() => controller.abort(), 20000); // 20 second timeout per image
             
-            const imageResponse = await fetch(row.picture, {
+            const imageResponse = await fetch(r2PublicStorageUrl(row.picture), {
               signal: controller.signal,
               headers: {
                 'User-Agent': 'Mozilla/5.0 (compatible; QueerGuide/1.0)'
