@@ -101,11 +101,9 @@ export default function RightsIntent() {
   // a real load, both as a full navigation and as an in-app click: scrollY 0
   // with the target thousands of px down.
   //
-  // WAITING ON A DEPENDENCY DOES NOT WORK HERE, which is the trap.
-  // `summariseRightsWorldwide` maps over RIGHT_TOPICS, so `rightsSummary.length`
-  // is 18 from the first render whether or not any country has loaded — keying
-  // the effect on it fires once, immediately, against an empty DOM. So this
-  // polls for the element itself rather than trying to guess when it appears.
+  // Start the target timer after the country query finishes. A slow response
+  // must not consume the anchor budget. The derived rights summary already has
+  // 18 entries while loading, so its length cannot signal that rows exist.
   //
   // Once found it re-scrolls a few times, because the site header collapses to
   // its compact height after the first scroll and would otherwise leave the
@@ -117,6 +115,7 @@ export default function RightsIntent() {
   // Timers still fire there (throttled), so the page is already in position when
   // they switch to it.
   useEffect(() => {
+    if (isLoading) return;
     const id = decodeURIComponent(window.location.hash.slice(1));
     if (!id) return;
     const STEP = 100;
@@ -133,7 +132,7 @@ export default function RightsIntent() {
       }
     }, STEP);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [isLoading]);
 
   useMeta({
     title: 'LGBTQ+ rights and safety, country by country',

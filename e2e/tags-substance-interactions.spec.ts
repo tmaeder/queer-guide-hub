@@ -29,7 +29,7 @@ test.describe('@smoke substance interactions', () => {
   }) => {
     await page.goto('/tags/interactions');
 
-    await expect(page.getByRole('heading', { level: 2, name: /interaction chart/i })).toBeVisible(
+    await expect(page.getByRole('heading', { level: 1, name: /interaction chart/i })).toBeVisible(
       RENDER,
     );
 
