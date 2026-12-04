@@ -69,10 +69,13 @@ describe('StoryCard', () => {
     expect(container.querySelector('img')).toBeNull();
     expect(screen.getByText('Pride 2026 highlights')).toBeVisible();
   });
-  it('shows text until the publisher photo has a first-party mirror', () => {
+  it('uses the pull-through mirror while the registered asset loads', () => {
     const hero = { image_url: 'https://images.pexels.com/a.jpg' } as never;
     const { container, rerender } = render(<StoryCard story={story} hero={hero} />);
-    expect(container.querySelector('img')).toBeNull();
+    const mirroredImage = container.querySelector('img')!;
+    expect(new URL(mirroredImage.src).origin).toBe('https://img.queer.guide');
+    expect(mirroredImage.src).toContain('/r/');
+    expect(mirroredImage.src).not.toContain('https://images.pexels.com');
     rerender(
       <StoryCard
         story={story}
