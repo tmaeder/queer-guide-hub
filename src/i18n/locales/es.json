@@ -169,6 +169,10 @@
       "safety": {
         "label": "Seguridad y apoyo",
         "description": "Consentimiento, límites, prevención de violencia, seguridad digital y apoyo."
+      },
+      "places": {
+        "label": "Lugares",
+        "description": "Países, ciudades y barrios queer, organizados por ubicación."
       }
     },
     "topics": {
@@ -202,6 +206,20 @@
       "support": "Organizaciones de apoyo",
       "sti": "Guía de ITS",
       "consent": "Diagrama del consentimiento"
+    },
+    "places": {
+      "search": "Buscar países, ciudades y barrios queer",
+      "scope": "Lugares registrados en Queer Guide. Los pueblos incluyen barrios y distritos queer.",
+      "directory": "Directorio geográfico",
+      "unassignedCountry": "País no registrado",
+      "unassignedCity": "Ciudad no registrada",
+      "browseCountry": "Explorar ciudades y barrios",
+      "showMore": "Mostrar más ciudades",
+      "error": "No se pudieron cargar los lugares.",
+      "empty": "Ningún lugar coincide con tu búsqueda.",
+      "countryCount": "Países: {{count}}",
+      "cityCount": "Ciudades: {{count}}",
+      "villageCount": "Barrios: {{count}}"
     }
   },
   "eventTypes": {
@@ -2595,7 +2613,8 @@
         "history": "Historia",
         "days": "Días de concienciación",
         "rights": "Derechos y sociedad",
-        "safety": "Seguridad y apoyo"
+        "safety": "Seguridad y apoyo",
+        "places": "Lugares"
       }
     },
     "intents": {

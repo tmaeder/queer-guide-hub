@@ -169,6 +169,10 @@
       "safety": {
         "label": "안전과 지원",
         "description": "동의, 경계, 폭력 예방, 디지털 안전과 지원."
+      },
+      "places": {
+        "label": "장소",
+        "description": "국가, 도시, 퀴어 지구를 위치별로 정리했습니다."
       }
     },
     "topics": {
@@ -202,6 +206,20 @@
       "support": "지원 단체",
       "sti": "성매개감염 가이드",
       "consent": "동의 도표"
+    },
+    "places": {
+      "search": "국가, 도시, 퀴어 지구 검색",
+      "scope": "Queer Guide에 등록된 장소입니다. 빌리지에는 퀴어 동네와 지구가 포함됩니다.",
+      "directory": "지역별 디렉터리",
+      "unassignedCountry": "국가 미등록",
+      "unassignedCity": "도시 미등록",
+      "browseCountry": "도시와 지구 둘러보기",
+      "showMore": "도시 더 보기",
+      "error": "장소를 불러오지 못했습니다.",
+      "empty": "검색과 일치하는 장소가 없습니다.",
+      "countryCount": "국가: {{count}}",
+      "cityCount": "도시: {{count}}",
+      "villageCount": "지구: {{count}}"
     }
   },
   "eventTypes": {
@@ -2595,7 +2613,8 @@
         "history": "역사",
         "days": "인식의 날",
         "rights": "권리와 사회",
-        "safety": "안전과 지원"
+        "safety": "안전과 지원",
+        "places": "장소"
       }
     },
     "intents": {

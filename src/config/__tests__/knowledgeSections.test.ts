@@ -9,9 +9,9 @@ import { STATIC_ROUTE_BODY } from '../../../functions/_lib/routeBody';
 import { STATIC_ROUTE_META } from '../../../functions/_lib/routeMeta';
 
 describe('Knowledge structure', () => {
-  it('accounts for all 54 audited categories exactly once across nine sections', () => {
+  it('accounts for all 54 audited categories exactly once across ten sections', () => {
     const categories = KNOWLEDGE_SECTIONS.flatMap((section) => section.categories);
-    expect(KNOWLEDGE_SECTIONS).toHaveLength(9);
+    expect(KNOWLEDGE_SECTIONS).toHaveLength(10);
     expect(new Set(categories).size).toBe(54);
     expect(categories).toHaveLength(54);
   });

@@ -169,6 +169,10 @@
       "safety": {
         "label": "安全とサポート",
         "description": "同意、境界線、暴力の予防、デジタル安全、支援。"
+      },
+      "places": {
+        "label": "場所",
+        "description": "国、都市、クィア地区を所在地別に整理。"
       }
     },
     "topics": {
@@ -202,6 +206,20 @@
       "support": "支援団体",
       "sti": "性感染症ガイド",
       "consent": "同意の図解"
+    },
+    "places": {
+      "search": "国・都市・クィア地区を検索",
+      "scope": "Queer Guideに登録された場所。ビレッジにはクィア地区や街区も含まれます。",
+      "directory": "地域別ディレクトリ",
+      "unassignedCountry": "国の記録なし",
+      "unassignedCity": "都市の記録なし",
+      "browseCountry": "都市と地区を見る",
+      "showMore": "都市をさらに表示",
+      "error": "場所を読み込めませんでした。",
+      "empty": "検索に一致する場所はありません。",
+      "countryCount": "国: {{count}}",
+      "cityCount": "都市: {{count}}",
+      "villageCount": "地区: {{count}}"
     }
   },
   "eventTypes": {
@@ -2595,7 +2613,8 @@
         "history": "歴史",
         "days": "啓発デー",
         "rights": "権利と社会",
-        "safety": "安全とサポート"
+        "safety": "安全とサポート",
+        "places": "場所"
       }
     },
     "intents": {
