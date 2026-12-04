@@ -4197,6 +4197,13 @@ label a:hover {
   color: inherit;
 }
 
+@media (max-width: 767px) {
+  .knowledge-topic {
+    --knowledge-pad: 1rem;
+    padding-inline: 0;
+  }
+}
+
 @media (min-width: 768px) {
   .knowledge-topic {
     --knowledge-pad: 2rem;
