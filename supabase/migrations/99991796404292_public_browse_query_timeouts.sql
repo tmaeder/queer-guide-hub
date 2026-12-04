@@ -264,3 +264,8 @@ create index if not exists venues_public_rank_inputs_idx
   include (created_at, is_featured, verified, safety_gated)
   where duplicate_of_id is null and closed_at is null
     and data_source is distinct from 'refuge-restrooms';
+
+-- Tag facets repeatedly select this small active taxonomy from the full tag catalog.
+create index if not exists unified_tags_marketplace_facets_idx
+  on public.unified_tags (id) include (slug, name)
+  where status = 'active' and slug ~ '^(mat|occ|vibe|color|size|genre|fit)-';

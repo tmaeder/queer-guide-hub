@@ -47,7 +47,7 @@ insert into profiles values(md5('user')::uuid,'{"categories":["bar"],"tags":["da
 insert into venue_checkins select md5('user')::uuid,id from venues where category='bar' limit 5;
 create table tag_categories(id uuid primary key,parent_id uuid,level int,name text,slug text,
  sort_order int,description text,color text);
-create table unified_tags(id uuid primary key,status text,is_sensitive boolean);
+create table unified_tags(id uuid primary key,status text,is_sensitive boolean,slug text,name text);
 create table tag_category_assignments(id uuid primary key,category_id uuid,tag_id uuid);
 insert into tag_categories
 select md5('cat-'||i)::uuid,case when i>10 then md5('cat-'||(1+(i%9)))::uuid end,
@@ -55,7 +55,7 @@ select md5('cat-'||i)::uuid,case when i>10 then md5('cat-'||(1+(i%9)))::uuid end
 from generate_series(1,100)i;
 insert into tag_categories values(md5('grandchild')::uuid,md5('cat-11')::uuid,2,'Grandchild','grandchild',101,null,null);
 insert into unified_tags
-select md5('tag-'||i)::uuid,case when i%7=0 then 'inactive' else 'active' end,i%5=0
+select md5('tag-'||i)::uuid,case when i%7=0 then 'inactive' else 'active' end,i%5=0,case when i<=100 then 'mat-'||i else 'other-'||i end,'Tag '||i
 from generate_series(1,4000)i;
 insert into tag_category_assignments
 select md5('assignment-'||i)::uuid,md5('cat-'||(1+i%99))::uuid,md5('tag-'||(1+i%4000))::uuid
@@ -111,7 +111,7 @@ with tempfile.TemporaryDirectory(prefix='qg-public-browse-') as directory:
         return result.stdout.strip()
 
     def plan(query, role='anon'):
-        result = json.loads(sql(f'set role {role}; explain(analyze,buffers,format json) '+query))[0]
+        result = json.loads(sql((f'set role {role};' if role else '')+'explain(analyze,buffers,format json) '+query))[0]
         nodes = []
         def visit(node):
             nodes.append(node)
@@ -130,6 +130,8 @@ with tempfile.TemporaryDirectory(prefix='qg-public-browse-') as directory:
         # Security properties and grants must survive CREATE OR REPLACE.
         sql(tree+venue)
         security = sql("select proname,prosecdef,proconfig,proacl,provolatile,proowner from pg_proc where oid in ('public.get_category_tree(uuid)'::regprocedure,'api_private.rpc_venues_ranked(uuid,numeric,numeric,jsonb,text,integer,integer)'::regprocedure) order by proname")
+        facet_tags = "select id,slug,name from unified_tags where status='active' and slug ~ '^(mat|occ|vibe|color|size|genre|fit)-' order by id"
+        baseline_tags = sql(facet_tags)
         baseline_events = [sql('set role anon;'+q) for q in event_queries]
         event_before = [plan(q) for q in event_queries]
         patch = migration.read_text()
@@ -164,7 +166,9 @@ end$$;
             for parent in ['null',"md5('cat-1')::uuid","md5('cat-10')::uuid","md5('missing')::uuid"]:
                 assert sql(f"set role {role};{jwt}select public.get_category_tree({parent})=public.category_tree_before({parent})").splitlines()[-1]=='t'
         assert baseline_events == [sql('set role anon;'+q) for q in event_queries]
-        sql('vacuum analyze events;')
+        assert baseline_tags == sql(facet_tags)
+        sql('vacuum analyze unified_tags; vacuum analyze events;')
+        assert 'unified_tags_marketplace_facets_idx' in plan(facet_tags, None)['indexes']
         event_after = [plan(q) for q in event_queries]
         assert event_after[0]['indexOnly'], event_after
         assert event_after[1]['sorts']==0, event_after
