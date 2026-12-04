@@ -77,6 +77,34 @@ describe('NewsCard', () => {
     },
   );
 
+  it('keeps the lead readable without a photo or stock placeholder', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <NewsCard article={ARTICLE} variant="lead" />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('heading', { name: 'Story' })).toBeVisible();
+    expect(screen.getByRole('link')).toHaveAttribute('href', '/news/story');
+    expect(container.querySelector('img')).toBeNull();
+  });
+
+  it('keeps the lead headline after its photo fails', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <NewsCard
+          article={
+            { ...(ARTICLE as object), image_url: 'https://img.queer.guide/images/a.jpg' } as never
+          }
+          variant="lead"
+        />
+      </MemoryRouter>,
+    );
+    fireEvent.error(container.querySelector('img')!);
+    fireEvent.error(container.querySelector('img')!);
+    expect(screen.getByRole('heading', { name: 'Story' })).toBeVisible();
+    expect(container.querySelector('img')).toBeNull();
+  });
+
   it('puts the category mark on a badge over a photo, and drops it if the photo fails', () => {
     const { container } = render(
       <MemoryRouter>
