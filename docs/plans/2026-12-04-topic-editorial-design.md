@@ -35,3 +35,8 @@ Final curation: 23 photos and one clip. Reject the Yoga clip because wide bento 
 ## Continued strong-match curation
 
 User requested continuing the remaining topic pages with distinct unused sources from QG Pictures, Pexels or Unsplash. Select direct subject and activity matches after reading the actual topic definitions. This continuation adds 24 reviewed sources: 21 photographs and three illustrative clips, bringing the registry to 171 destinations. One original file comes from QG Pictures; 23 are newly sourced. Preserve existing media assignments, flags, diagrams, gates and the current editorial bento. Keep source and license credits, hashed optimized derivatives, silent autoplay without controls, flexible video fit and reduced-motion posters. Check source IDs and original hashes against current media, inspect full clip trims and final crops, run tests and browser checks, deploy and verify live assets.
+
+
+## Further distinct-source curation
+
+Continue user-approved strong-match sourcing. Add 14 article topics using 13 photographs and one silent illustrative espresso clip, including one unused QG Pictures source. Read current topic definitions and publication roles before assignment; omit utility pages and reject ambiguous source labels or clips that leave the bento crop. Preserve all 171 existing assignments, editorial layout, flags, diagrams and gates. Record credits, source/license URLs and original hashes; check source and perceptual uniqueness, full clip trims and mobile/desktop crops. Test, deploy and verify live media and browser behavior.

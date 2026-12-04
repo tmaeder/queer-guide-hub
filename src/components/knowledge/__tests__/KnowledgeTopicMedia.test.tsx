@@ -62,7 +62,7 @@ describe('Curated topic media', () => {
   });
 
   it('autoplays silent illustrative clips without player UI', () => {
-    const media = KNOWLEDGE_TOPIC_MEDIA.charity;
+    const media = KNOWLEDGE_TOPIC_MEDIA.caffeine;
     const { container } = render(<KnowledgeTopicMedia media={media} />);
     const video = container.querySelector('video')!;
     expect(video).toHaveAttribute('aria-label', media.alt);
