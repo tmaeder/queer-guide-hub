@@ -4,7 +4,17 @@ const CDN = 'https://img.queer.guide'
 const ORIGIN = 'https://img-origin.queer.guide'
 
 export async function deleteR2Image(url: string, aliases: string[] = []): Promise<void> {
-  const parsed = new URL(url)
+  let parsed = new URL(url)
+  if (parsed.origin === CDN && !parsed.search && !parsed.hash && /^\/r\/[A-Za-z0-9_-]+$/.test(parsed.pathname)) {
+    const token = parsed.pathname.slice(3).replace(/-/g, '+').replace(/_/g, '/')
+    const source = new URL(new TextDecoder().decode(Uint8Array.from(atob(token + '='.repeat((4 - token.length % 4) % 4)), c => c.charCodeAt(0))))
+    if (source.origin !== new URL(Deno.env.get('SUPABASE_URL')!).origin || !source.pathname.startsWith('/storage/v1/object/public/')) throw new Error('Invalid legacy image source')
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(source.href))
+    const key = [...new Uint8Array(digest)].map(v => v.toString(16).padStart(2, '0')).join('')
+    aliases = [...aliases, parsed.href]
+    parsed = new URL(`${CDN}/remote/${key}`)
+    url = parsed.href
+  }
   if (parsed.origin !== CDN || parsed.search || parsed.hash || !/^\/(?:[a-z0-9_-]+\/[a-f0-9]+\.[a-z0-9]+|remote\/[a-f0-9]{64})$/.test(parsed.pathname)) {
     throw new Error('Invalid R2 image URL')
   }
@@ -35,6 +45,20 @@ export async function purgeR2ImageCache(files: string[]): Promise<void> {
   })
   const status = await purged.json()
   if (!purged.ok || status.success !== true) throw new Error(`Cloudflare cache purge failed: ${purged.status}`)
+  // A legacy pull-through source is a Worker URL. Single-file purges can leave
+  // its transformed variants cached, so revoke the source's whole cache prefix.
+  const legacyPrefixes = [...new Set(files.filter(file => /^https:\/\/img\.queer\.guide\/r\/[A-Za-z0-9_-]+$/.test(file))
+    .flatMap(file => [file, file.replace(CDN, ORIGIN)]).map(file => file.replace(/^https:\/\//, '')))]
+  if (legacyPrefixes.length) {
+    const response = await fetch(`https://api.cloudflare.com/client/v4/zones/${zone}/purge_cache`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prefixes: legacyPrefixes }),
+      signal: AbortSignal.timeout(15_000),
+    })
+    const result = await response.json()
+    if (!response.ok || result.success !== true) throw new Error(`Cloudflare legacy cache purge failed: ${response.status}`)
+  }
 }
 
 export async function purgeUserR2Images(userId: string, storageObjects: { bucket_id: string; name: string }[] = []): Promise<void> {

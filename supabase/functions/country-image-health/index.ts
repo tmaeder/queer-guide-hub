@@ -1,3 +1,4 @@
+import { r2PublicStorageUrl } from '../_shared/r2-mirror-warm.ts'
 import {
   corsResponse,
   errorResponse,
@@ -16,7 +17,7 @@ const REDIRECTS = new Set([301, 302, 303, 307, 308])
 async function fetchImage(url: string, signal: AbortSignal): Promise<Response> {
   let target = assertPublicHttpUrl(url)
   for (let hops = 0; hops < 5; hops++) {
-    const response = await fetch(target, {
+    const response = await fetch(r2PublicStorageUrl(target), {
       redirect: 'manual', signal,
       headers: { 'User-Agent': 'QueerGuide-CountryImageHealth/1.0' },
     })

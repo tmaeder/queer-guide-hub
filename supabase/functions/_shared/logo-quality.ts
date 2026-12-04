@@ -1,3 +1,4 @@
+import { r2PublicStorageUrl } from './r2-mirror-warm.ts'
 import { imageSize, isAcceptableLogoType, pickSiteIcons, sameSiteOrCdn } from './site-icon.ts'
 import { platformWebsiteClass, type PlatformRule } from './platform-domain.ts'
 import { pngInk, needsInkPlate } from './png-luminance.ts'
@@ -64,7 +65,7 @@ export async function fetchLogoResource(url: string, maxBytes: number, accept: s
   try {
     for (let hop = 0; hop < 5; hop++) {
       if (!publicLogoUrl(url)) return null
-      const res = await fetch(url, {
+      const res = await fetch(r2PublicStorageUrl(url), {
         redirect: 'manual', signal: controller.signal,
         headers: { Accept: accept, 'User-Agent': 'QueerGuideBot/1.0 (+https://queer.guide/about)' },
       })
