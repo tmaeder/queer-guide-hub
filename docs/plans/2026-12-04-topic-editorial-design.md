@@ -19,3 +19,7 @@ Latest user direction: videos act as illustrations, autoplay silently without pl
 Latest refinement: video fills the complete tile, including its bottom edge. Retain a compact overlaid source credit. Encode again from original footage at up to 1920px with H.264 CRF20 and high-quality posters; preserve silent autoplay, crop positions and reduced-motion behaviour.
 
 High-quality clips and posters use content-hashed filenames. Retain the previous derivatives at their original paths for cached clients; list these retained files in the source-credit manifest.
+
+## Remaining topic media expansion
+
+User requested extending library imagery to remaining topics, then selected “Distinct sources only; strongest matches.” Fresh inventory remains 346 JPEGs and 97 MP4s. There are 1,436 article topics without the new registry media. Expand explicit per-topic curation using unused original sources; do not add a generic fallback or reuse an existing source to fill gaps. Review subjects and article context, retaining text-led pages when no strong match exists. Keep the approved bento, silent illustrative autoplay, overlaid credits, reduced-motion posters, high-quality hashed derivatives, source provenance and existing gates. Preserve the specifically selected cuffs image on Kink/BDSM/Bondage. Test and deploy the expansion through the existing release workflow.
