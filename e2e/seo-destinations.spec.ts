@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 const bot = {
   'user-agent': 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
 };
-const destinations = [
+const destinations: Array<[string, string | null]> = [
   ['berlin', 'schoeneberg'],
   ['paris', 'le-marais'],
   ['new-york', 'greenwich-village'],
@@ -14,6 +14,16 @@ const destinations = [
   ['madrid', 'chueca'],
   ['los-angeles', 'silver-lake-la'],
   ['tokyo', 'shinjuku-ni-chome'],
+  ['bangkok', 'silom-soi-bangkok'],
+  ['amsterdam', 'reguliersdwarsstraat'],
+  ['brussels', 'saint-james-quarter'],
+  ['sydney', 'darlinghurst'],
+  ['rio-de-janeiro', 'rua-farme-de-amoedo'],
+  ['mexico-city', 'zona-rosa-mexico-city'],
+  ['zuerich', null],
+  ['buenos-aires', 'palermo-buenos-aires'],
+  ['s-o-paulo', 'rua-frei-caneca'],
+  ['rome', 'gay-street-rome'],
 ];
 
 for (const [city, district] of destinations) {
@@ -24,12 +34,16 @@ for (const [city, district] of destinations) {
     expect(html).toContain(`rel="canonical" href="https://queer.guide/city/${city}"`);
     expect(html).toContain('name="description" content="Explore LGBTQ+');
     expect(html).toContain('Introduction sources:');
-    expect(html).toContain(`href="/villages/${district}"`);
+    if (district) expect(html).toContain(`href="/villages/${district}"`);
+    expect(html).toContain('More LGBTQ+ destinations in');
+    expect(html.match(/href="\/city\/[^"?#]+"/g)?.length).toBeGreaterThan(0);
     expect(html).toContain('href="/country/');
     expect(html).toContain('href="/cities"');
+    expect(html).not.toContain('href="/villages"');
     const cityVenues = new Set([...html.matchAll(/href="(\/venues\/[^"?#]+)"/g)].map((m) => m[1]));
     expect(cityVenues.size).toBeGreaterThan(10);
     expect(html).not.toMatch(/<meta name="robots" content="noindex/);
+    if (!district) return;
     const districtResponse = await request.get(`/villages/${district}`, { headers: bot });
     expect(districtResponse.status()).toBe(200);
     const districtHtml = await districtResponse.text();
@@ -62,4 +76,33 @@ test('Berlin introduction credits are visible and metadata survives hydration', 
   await expect(
     page.locator('a[href="https://www.visitberlin.de/en/gay-berlin-lgbtq-guide-berlin"]'),
   ).toBeVisible();
+});
+
+test('Amsterdam source credits and city recommendations remain visible after hydration', async ({
+  page,
+  request,
+}) => {
+  const html = await (await request.get('/city/amsterdam', { headers: bot })).text();
+  const peers = [...html.matchAll(/href="(\/city\/[^"?#]+)"/g)].map((m) => m[1]);
+  expect(peers).toHaveLength(3);
+  await page.goto('/city/amsterdam');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Amsterdam', {
+    timeout: 20_000,
+  });
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    'content',
+    /^Explore LGBTQ\+ Amsterdam/,
+  );
+  await page.getByRole('button', { name: 'Read about Amsterdam', exact: true }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Introduction sources', exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.locator('a[href="https://www.iamsterdam.com/en/whats-on/lgbtqi-areas-of-amsterdam"]'),
+  ).toBeVisible();
+  await page.locator('details#city-nearby > summary').click();
+  const recommendations = page.getByText('You might also like', { exact: true }).locator('../..');
+  await recommendations.scrollIntoViewIfNeeded();
+  for (const href of peers)
+    await expect(recommendations.locator(`a[href="${href}"]`)).toBeVisible();
 });
