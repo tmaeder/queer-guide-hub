@@ -150,12 +150,11 @@ const NewsCardImpl = ({
     thumbnailUrl: imageAsset?.thumbnail_url ?? null,
   });
   const effectiveImage = resolvedSrc && !imgFailed ? resolvedSrc : fallbackSrc;
-  const imageWidth =
-    variant === 'lead' ? 1200 : variant === 'compact' || variant === 'editorial' ? 480 : 1200;
+  const imageWidth = variant === 'compact' ? 480 : 1200;
   const imageSizes =
     variant === 'lead'
       ? '100vw'
-      : variant === 'compact' || variant === 'editorial'
+      : variant === 'compact'
         ? '160px'
         : '(max-width: 768px) 100vw, 50vw';
   const hasImage = Boolean(resolvedSrc) && !imgFailed;
