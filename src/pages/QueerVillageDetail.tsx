@@ -435,6 +435,7 @@ export default function QueerVillageDetail() {
             criminalization={village.countries?.lgbti_criminalization}
             countryName={countryName}
             cityId={village.cities?.id}
+            compactNotice
           />
           <TripCoveringBanner
             target={{
@@ -481,7 +482,7 @@ export default function QueerVillageDetail() {
         </>
       }
       footer={
-        <div className="flex flex-col gap-12">
+        <div className="flex flex-col gap-4">
           {/* Rails live in the footer, not in `sections`: each self-hides when
               empty from inside its own body, which the section filter cannot
               see, so a station would point at nothing. */}
@@ -501,7 +502,7 @@ export default function QueerVillageDetail() {
                   'People and stories connected to this district.',
                 ),
                 content: (
-                  <div className="flex flex-col gap-8">
+                  <div className="flex flex-col gap-4">
                     <PersonalitiesForEntity
                       cityId={village.cities?.id ?? null}
                       countryId={village.countries?.id ?? null}
