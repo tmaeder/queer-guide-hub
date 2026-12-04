@@ -153,13 +153,14 @@ function queueImageReveal(image: HTMLImageElement, reveal: () => void) {
   const group = image.closest('.image-reveal-group');
   const visible = (element: HTMLImageElement) => {
     const rect = element.getBoundingClientRect();
+    const bounds = group?.getBoundingClientRect();
     return (
       rect.width > 0 &&
       rect.height > 0 &&
-      rect.bottom > 0 &&
-      rect.top < window.innerHeight &&
-      rect.right > 0 &&
-      rect.left < window.innerWidth
+      rect.bottom > Math.max(0, bounds?.top ?? 0) &&
+      rect.top < Math.min(window.innerHeight, bounds?.bottom ?? window.innerHeight) &&
+      rect.right > Math.max(0, bounds?.left ?? 0) &&
+      rect.left < Math.min(window.innerWidth, bounds?.right ?? window.innerWidth)
     );
   };
   if (!group || !visible(image) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {

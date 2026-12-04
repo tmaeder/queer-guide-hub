@@ -173,7 +173,7 @@ describe('Image', () => {
 
   it('reveals visible shop neighbours together once every photo is ready', () => {
     stubLoadState({ complete: false, naturalWidth: 0 });
-    vi.spyOn(HTMLImageElement.prototype, 'getBoundingClientRect').mockReturnValue({
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
       top: 0,
       left: 0,
       right: 100,
@@ -199,7 +199,7 @@ describe('Image', () => {
 
   it('bounds the group wait when another visible photo stalls', () => {
     stubLoadState({ complete: false, naturalWidth: 0 });
-    vi.spyOn(HTMLImageElement.prototype, 'getBoundingClientRect').mockReturnValue({
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
       top: 0,
       left: 0,
       right: 100,
@@ -246,6 +246,34 @@ describe('Image', () => {
       decoded();
     });
     expect(image).toHaveClass('loaded');
+  });
+
+  it('does not wait for thumbnails clipped outside their horizontal group', () => {
+    stubLoadState({ complete: false, naturalWidth: 0 });
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function () {
+      const left = this.getAttribute('alt') === 'back' ? 200 : 0;
+      return {
+        top: 0,
+        left,
+        right: left + 100,
+        bottom: 100,
+        width: 100,
+        height: 100,
+        x: left,
+        y: 0,
+        toJSON: () => ({}),
+      };
+    });
+    const { container } = render(
+      <div className="image-reveal-group">
+        <Image src={REAL} alt="front" />
+        <Image src="https://img.example.com/back.jpg" alt="back" />
+      </div>,
+    );
+    const photos = [...container.querySelectorAll('img')];
+    fireEvent.load(photos[0]);
+    expect(photos[0]).toHaveClass('loaded');
+    expect(photos[1]).not.toHaveClass('loaded');
   });
 
   it('retries an errored CF-wrapped source raw before conceding to the fallback', () => {
