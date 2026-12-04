@@ -254,6 +254,82 @@ end$$;
         sql(kink_patch.read_text())
         assert kink_before == [kink_results(*context) for context in contexts]
         print(json.dumps({'kinkRoleParity':len(contexts),'kinkBefore':kink_plan_before,'kinkAfter':kink_plan_after,'countsBefore':count_plan_before,'countsAfter':count_plan_after}))
+        sql("""
+          alter table marketplace_listings add column lgbti_relevance_score numeric,add column quality_score numeric;
+          update marketplace_listings set lgbti_relevance_score=case when id%9<>0 then id end,quality_score=case when id%13<>0 then id end;
+          insert into venues(id,city_id,category,safety_gated)
+          select md5('threshold-'||i)::uuid,md5('threshold-city')::uuid,'bar',i>8 from generate_series(1,10)i;
+          alter table venues enable row level security;
+          create policy visible_venues on venues for select using(not safety_gated or (select auth.uid())is not null);
+          vacuum analyze marketplace_listings;vacuum analyze venues;
+        """)
+        recommendation_queries = [f"select * from marketplace_listings where status='active' and overview_eligible and content_rating in('sfw','suggestive') and department='{department}' and id<>{excluded} order by lgbti_relevance_score desc nulls last,quality_score desc nulls last limit 4" for department in ['apparel','books'] for excluded in [0,80000]]
+        recommendation_before = [sql('set role anon;'+query) for query in recommendation_queries]
+        recommendation_plan_before = plan(recommendation_queries[0])
+        pool_query = """select city_id,count(*)::int venue_count,
+          count(*)filter(where category in('bar','club'))::int nightlife_count,
+          count(*)filter(where category='sauna')::int sauna_count,
+          count(*)filter(where category in('cafe','restaurant'))::int cafe_count,
+          count(*)filter(where category='community_center')::int community_count,
+          count(*)filter(where category='outdoor')::int outdoor_count,
+          count(*)filter(where category='shop')::int shop_count
+          from venues where city_id is not null and duplicate_of_id is null and closed_at is null
+          group by city_id having count(*)>=10 order by city_id"""
+        def pool_results(role,signed_in):
+            jwt = "set request.jwt.claim.sub='"+("11111111-1111-1111-1111-111111111111" if signed_in else "")+"';"
+            return sql('set role '+role+';'+jwt+pool_query).splitlines()
+        pool_before = [pool_results(*context) for context in contexts]
+        assert pool_before[0]!=pool_before[1], 'Signed-in visibility must change the station threshold'
+        pool_plan_before = plan(pool_query)
+        final_patch, = (ROOT / 'supabase/migrations').glob('*_public_detail_query_timeouts.sql')
+        related_source = (ROOT / 'supabase/migrations/20260619190000_related_by_tags.sql').read_text()
+        related_original = re.search(r'create or replace function public\.related_by_tags\([\s\S]+?\$\$;',related_source).group().replace('public.related_by_tags(', 'api_private.related_by_tags(',1)
+        sql("""
+          create schema extensions;
+          create table search_documents(entity_type text,entity_id uuid,title text,slug text,city text,country text,image_url text,facets jsonb,is_featured boolean,quality_score numeric,closed_at timestamptz,liveness_status text,start_date timestamptz,end_date timestamptz,payload text);
+          create unique index search_documents_entity_unique on search_documents(entity_type,entity_id);
+          create index search_documents_tags_gin on search_documents using gin((facets->'tags'));
+          insert into search_documents
+          select case when i%3=0 then 'event' else 'venue' end,md5('related-'||i)::uuid,'Title '||i,'slug-'||i,'City','Country','https://img.queer.guide/'||i||'.webp',
+            jsonb_build_object('tags',case when i%7=0 then '[]'::jsonb when i%11=0 then 'null'::jsonb else to_jsonb(array['shared',case when i%5=0 then 'shared' else 'other' end,'tag-'||(i%9)]) end),
+            case when i%13<>0 then i%3=0 end,case when i%17<>0 then i end,
+            case when i%19=0 then now() end,case when i%23=0 then 'dead' end,
+            case when i%3=0 then now()+case when i%5=0 then interval '-2 days' else interval '2 days' end end,
+            case when i%29=0 then now()+interval '1 day' end,repeat(md5(i::text),32)
+          from generate_series(1,10000)i;
+          grant select on search_documents to anon,authenticated;
+          analyze search_documents;
+        """+related_original+"alter function api_private.related_by_tags(text,uuid,integer) rename to related_by_tags_before;"+related_original)
+        related_security = sql("select prosecdef,proconfig,proacl,provolatile,proowner from pg_proc where oid='api_private.related_by_tags(text,uuid,integer)'::regprocedure")
+        sql(final_patch.read_text())
+        assert related_security == sql("select prosecdef,proconfig,proacl,provolatile,proowner from pg_proc where oid='api_private.related_by_tags(text,uuid,integer)'::regprocedure")
+        related_checks = """do $$declare entity text; seed int; lim int; expected jsonb; actual jsonb; begin
+          foreach seed in array array[1,3,5,7,11,99999] loop
+          entity:=case when seed%3=0 then 'event' else 'venue' end;
+          foreach lim in array array[1,8,12,24,0,-3,null,100] loop
+          expected:=api_private.related_by_tags_before(entity,md5('related-'||seed)::uuid,lim);
+          actual:=api_private.related_by_tags(entity,md5('related-'||seed)::uuid,lim);
+          if expected is distinct from actual then raise exception 'Related JSON changed: %, %',seed,lim;end if;
+          end loop;end loop;end$$;"""
+        for role in ['anon','authenticated']:
+            sql('set role '+role+';'+related_checks)
+        related_body = final_patch.read_text().split('as $function$')[1].split('$function$')[0].strip().rstrip(';')
+        related_query = related_body.replace('p_entity_type', "'venue'").replace('p_entity_id', "md5('related-1')::uuid").replace('p_limit','8')
+        related_plan = plan(related_query,None)
+        assert 'search_documents_tags_gin' in related_plan['indexes'] and 'search_documents_entity_unique' in related_plan['indexes'],related_plan
+        assert related_plan['indexes'].count('search_documents_entity_unique') == 2, 'Selected related rows must hydrate through bounded entity lookups'
+        print(json.dumps({'relatedParityCases':2*6*8,'relatedPlan':related_plan}))
+        assert recommendation_before == [sql('set role anon;'+query) for query in recommendation_queries]
+        recommendation_plans = [plan(query) for query in recommendation_queries]
+        assert all('marketplace_listings_public_recommendation_idx' in p['indexes'] and p['sorts']==0 for p in recommendation_plans),recommendation_plans
+        assert recommendation_plans[0]['blocks']<recommendation_plan_before['blocks']/10,(recommendation_plan_before,recommendation_plans)
+        assert pool_before == [pool_results(*context) for context in contexts]
+        pool_plan_after = plan(pool_query)
+        assert pool_plan_after['indexOnly'] and 'venues_line_station_pool_idx' in pool_plan_after['indexes'],pool_plan_after
+        assert pool_plan_after['blocks']<pool_plan_before['blocks']/4,(pool_plan_before,pool_plan_after)
+        sql(final_patch.read_text())
+        assert pool_before == [pool_results(*context) for context in contexts]
+        print(json.dumps({'recommendationBefore':recommendation_plan_before,'recommendationAfter':recommendation_plans,'poolBefore':pool_plan_before,'poolAfter':pool_plan_after}))
         print(json.dumps({'venueParityCases':2*9*7*2*2,'treeRoleCases':8,'eventsBefore':event_before,'eventsAfter':event_after,'venueBefore':venue_before,'venueAfter':venue_after}))
     finally:
         subprocess.run(control+['-m','immediate','-w','stop'],check=False,stdout=subprocess.DEVNULL)
