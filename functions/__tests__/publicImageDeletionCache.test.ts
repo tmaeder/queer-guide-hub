@@ -45,6 +45,10 @@ it('purges originals, thumbnails and legacy transformed variants after deleting 
       'https://img-origin.queer.guide/thumb/cms-media-owner/abc.webp',
       'https://img.queer.guide/r/legacy',
       'https://img-origin.queer.guide/r/legacy',
+      'https://img.queer.guide/r/legacy?source_format=webp',
+      'https://img-origin.queer.guide/r/legacy?source_format=webp',
+      'https://img.queer.guide/r/legacy?source_format=webp-v2',
+      'https://img-origin.queer.guide/r/legacy?source_format=webp-v2',
     ],
   });
   expect(fetchMock.mock.calls[2][0]).toBe(
