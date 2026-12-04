@@ -264,11 +264,11 @@ export default function NewsDetail() {
               <div key={i} className="h-7 w-20 rounded-badge bg-muted" />
             ))}
           </div>
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-            <div className="flex flex-col gap-6">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+            <div className="flex min-w-0 flex-col gap-4">
               <div className="h-64 rounded-element bg-muted" />
             </div>
-            <div className="flex flex-col gap-6">
+            <div className="flex min-w-0 flex-col gap-4">
               <div className="h-40 rounded-element bg-muted" />
               <div className="h-32 rounded-element bg-muted" />
             </div>
@@ -324,7 +324,7 @@ export default function NewsDetail() {
       <ReadingProgressBar />
 
       {/* Editorial header */}
-      <header className="mb-6 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+      <header className="mb-4 flex flex-col gap-6 rounded-panel bg-track-pink p-6 text-track-ring md:p-8 xl:flex-row xl:items-start xl:justify-between">
         <div className="min-w-0 flex-1">
           {isPodcast && showSlug && sourceName && (
             <LocalizedLink
@@ -338,11 +338,11 @@ export default function NewsDetail() {
 
           {/* Eyebrow: category · source · fresh · credibility */}
           <div className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-2">
-            {categoryLabel && <Eyebrow>{categoryLabel}</Eyebrow>}
+            {categoryLabel && <Eyebrow className="text-inherit">{categoryLabel}</Eyebrow>}
             {sourceName && (
               <>
-                {categoryLabel && <span className="text-2xs text-muted-foreground">·</span>}
-                <Eyebrow>{sourceName}</Eyebrow>
+                {categoryLabel && <span className="text-2xs text-inherit">·</span>}
+                <Eyebrow className="text-inherit">{sourceName}</Eyebrow>
               </>
             )}
             {fresh && (
@@ -351,14 +351,14 @@ export default function NewsDetail() {
                   className="inline-block h-1.5 w-1.5 rounded-full bg-foreground animate-pulse"
                   aria-hidden="true"
                 />
-                <Eyebrow>{t('newsDetail.fresh', 'New')}</Eyebrow>
+                <Eyebrow className="text-inherit">{t('newsDetail.fresh', 'New')}</Eyebrow>
               </span>
             )}
           </div>
 
           {/* Title */}
           <div className="mb-4 flex flex-wrap items-center gap-2">
-            <h1 className="m-0 text-display font-bold leading-[1.05] tracking-tight md:text-headline">
+            <h1 className="m-0 text-headline font-bold leading-tight tracking-tight md:text-display">
               <Editable
                 contentType="news_articles"
                 recordId={article.id}
@@ -379,13 +379,11 @@ export default function NewsDetail() {
 
           {/* Dek */}
           {dek && dek !== cleanTitle(article.title) && (
-            <p className="mb-4 max-w-[60ch] text-body-lg italic leading-relaxed text-muted-foreground">
-              {dek}
-            </p>
+            <p className="mb-4 max-w-[60ch] text-body-lg leading-relaxed text-inherit">{dek}</p>
           )}
 
           {/* Meta row */}
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-13 text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-13 text-inherit">
             {authorName && (
               <LocalizedLink
                 to={`/news/all?author=${encodeURIComponent(article.author ?? authorName)}`}
@@ -517,11 +515,12 @@ export default function NewsDetail() {
       {/* Hero image, AFTER the headline: a reader scans headline, byline and
           source first. No placeholder: when the image is missing or fails, the
           slot (and its caption) disappears. */}
-      <figure className="group mb-6 not-has-[img]:hidden">
+      <figure className="group mb-6 overflow-hidden rounded-panel bg-card p-4 not-has-[img]:hidden">
         <Image
           src={heroSrc}
           alt={cleanTitle(article.title)}
-          heightPx={isMobile ? 220 : 360}
+          heightPx={isPodcast ? (isMobile ? 300 : 440) : isMobile ? 220 : 440}
+          fit={isPodcast ? 'contain' : 'cover'}
           imageRole="hero"
           rounded="container"
           priority
@@ -530,7 +529,7 @@ export default function NewsDetail() {
           fallbackKey={article.id}
         />
         {article.image_attribution && (
-          <figcaption className="mt-2 text-2xs text-muted-foreground">
+          <figcaption className="mt-4 px-2 text-2xs text-muted-foreground">
             {article.image_attribution}
           </figcaption>
         )}
@@ -548,9 +547,9 @@ export default function NewsDetail() {
       </div>
 
       {/* 2-column layout */}
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         {/* Main */}
-        <div className="flex flex-col gap-6">
+        <div className="flex min-w-0 flex-col gap-4">
           {/* Editorial note ("Why this matters") — admin-curated, monochrome blockquote.
               Shown to everyone when populated. Admins reveal a placeholder slot by holding
               Alt so they can alt-click to author one (never shown during normal browsing). */}
@@ -560,7 +559,7 @@ export default function NewsDetail() {
           {(article.editorial_note || editMode) && (
             <aside
               aria-label={t('newsDetail.whyThisMatters', 'Why this matters')}
-              className="border-l border-border-hairline py-2 pl-6"
+              className="rounded-panel bg-track-yellow p-6 text-track-ring md:p-8"
             >
               <p className="m-0 text-2xs uppercase tracking-[0.2em] text-muted-foreground">
                 {t('newsDetail.whyThisMatters', 'Why this matters')}
@@ -589,7 +588,7 @@ export default function NewsDetail() {
           )}
 
           {/* Body */}
-          <article className="max-w-[68ch]">
+          <article className="min-w-0 rounded-panel bg-card p-6 text-card-foreground md:p-8 [&>div]:max-w-[68ch]">
             {!isPodcast && (contentText || excerptText) && (
               <p className="mb-2 text-2xs uppercase tracking-wide text-muted-foreground">
                 {sourceName
@@ -674,7 +673,7 @@ export default function NewsDetail() {
         </div>
 
         {/* Sidebar */}
-        <div className="flex flex-col gap-6">
+        <div className="flex min-w-0 flex-col gap-4">
           <StoryClusterPanel articleId={article.id} />
           <TagsCard tags={tags} />
           <LocationCard

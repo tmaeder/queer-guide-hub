@@ -25,7 +25,7 @@ export function StoryCollectionsBand({ stories, heroes, limit = 3 }: StoryCollec
   if (visible.length === 0) return null;
 
   return (
-    <section aria-labelledby="stories-band-heading" className="mb-12 border-t border-border pt-8">
+    <section aria-labelledby="stories-band-heading" className="mb-12">
       <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
         <div className="min-w-0">
           <h2
@@ -45,10 +45,11 @@ export function StoryCollectionsBand({ stories, heroes, limit = 3 }: StoryCollec
           All collections →
         </LocalizedLink>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-        {visible.map((s) => (
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {visible.map((s, index) => (
           <StoryCard
             key={s.id}
+            tone={(['paper', 'green', 'ink'] as const)[index % 3]}
             imageAsset={s.hero_article_id ? assets.get(s.hero_article_id) : undefined}
             story={s as Parameters<typeof StoryCard>[0]['story']}
             hero={

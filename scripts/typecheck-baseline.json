@@ -1,6 +1,6 @@
 {
   "project": "tsconfig.app.json",
-  "total": 574,
+  "total": 572,
   "files": {
     "src/assets/intimate/pictograms.tsx": {
       "TS2503": 2
@@ -699,9 +699,7 @@
       "TS2322": 2
     },
     "src/pages/News.tsx": {
-      "TS2352": 1,
-      "TS2362": 1,
-      "TS2363": 1
+      "TS2352": 1
     },
     "src/pages/NewsArchive.tsx": {
       "TS18046": 2,

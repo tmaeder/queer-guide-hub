@@ -26,12 +26,12 @@ export function WeekInReview({ articles }: WeekInReviewProps) {
   if (topRead.length === 0) return null;
 
   return (
-    <section aria-labelledby="week-review-heading" className="mb-12 border-t border-border pt-8">
+    <section aria-labelledby="week-review-heading" className="mb-12">
       <h2 id="week-review-heading" className="m-0 font-display text-headline leading-tight">
         Most read
       </h2>
 
-      <ol className="m-0 mt-6 flex list-none flex-col divide-y divide-border p-0">
+      <ol className="m-0 mt-6 flex list-none flex-col divide-y divide-border rounded-panel bg-card p-6 md:p-8">
         {topRead.map((a, i) => (
           <li key={a.id}>
             <LocalizedLink
@@ -40,7 +40,7 @@ export function WeekInReview({ articles }: WeekInReviewProps) {
             >
               <span
                 aria-hidden="true"
-                className="w-8 shrink-0 font-display text-title text-muted-foreground"
+                className="grid size-10 shrink-0 place-items-center rounded-element bg-track-yellow font-display text-title text-track-ring"
               >
                 {i + 1}
               </span>

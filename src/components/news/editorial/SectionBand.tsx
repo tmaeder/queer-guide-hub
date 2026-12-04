@@ -28,10 +28,7 @@ export function SectionBand({
   const tail = rest.slice(0, 3);
 
   return (
-    <section
-      aria-labelledby={`section-${category.slug}-heading`}
-      className="mb-12 border-t border-border pt-8"
-    >
+    <section aria-labelledby={`section-${category.slug}-heading`} className="mb-12">
       <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
         <div className="min-w-0">
           <h2
@@ -50,33 +47,29 @@ export function SectionBand({
         </LocalizedLink>
       </div>
 
-      <div
-        className={
-          tail.length > 0 ? 'grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-12' : 'max-w-reading'
-        }
-      >
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
         <NewsCard
           article={hero}
           variant="section-hero"
+          tone="blue"
+          className="md:col-span-2 xl:row-span-2"
           sourcesMap={sourcesMap}
           categoriesMap={categoriesMap}
           imageAsset={assets?.get(hero.id)}
         />
-
-        {tail.length > 0 && (
-          <div className="min-w-0 [&>article:first-child]:pt-0">
-            {tail.map((article) => (
-              <NewsCard
-                key={article.id}
-                article={article}
-                variant="editorial"
-                sourcesMap={sourcesMap}
-                categoriesMap={categoriesMap}
-                imageAsset={assets?.get(article.id)}
-              />
-            ))}
-          </div>
-        )}
+        {tail.map((article, index) => (
+          <NewsCard
+            key={article.id}
+            article={article}
+            variant="editorial"
+            tone={(['yellow', 'green', 'ink'] as const)[index]}
+            mediaSide={index === 2}
+            className={index === 2 ? 'md:col-span-2' : ''}
+            sourcesMap={sourcesMap}
+            categoriesMap={categoriesMap}
+            imageAsset={assets?.get(article.id)}
+          />
+        ))}
       </div>
     </section>
   );

@@ -143,7 +143,7 @@ export default function News() {
 
   return (
     <div className="min-h-screen relative">
-      <PageContainer>
+      <PageContainer className="pt-4 md:pt-6">
         <IssueMasthead />
         <nav
           aria-label={t('pages.news.browseNews', 'Browse news')}
@@ -193,14 +193,12 @@ export default function News() {
               )}
             </p>
           )}
-          <div
-            className={`mb-12 grid grid-cols-1 items-start gap-8 lg:gap-12 ${latestArticles.length > 0 || (editorsPick && editorsPick.id !== leadArticle?.id) ? 'lg:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)]' : ''}`}
-          >
+          <div className="mb-12 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-12 [&>section:only-child]:col-span-full">
             {(frontLoading || articlesLoading) && !leadArticle ? (
               <div
                 role="status"
                 aria-label={t('pages.news.loadingStories', 'Loading news')}
-                className="min-h-64 rounded-container bg-muted md:min-h-96"
+                className="min-h-96 rounded-panel bg-track-pink md:col-span-2 xl:col-span-7 xl:row-span-2"
               />
             ) : (
               <LeadStory
@@ -211,7 +209,7 @@ export default function News() {
               />
             )}
             {(latestArticles.length > 0 || (editorsPick && editorsPick.id !== leadArticle?.id)) && (
-              <aside className="min-w-0">
+              <aside className="contents">
                 <AboveTheFold
                   articles={latestArticles}
                   editorsPick={
@@ -222,7 +220,7 @@ export default function News() {
                   assets={assets}
                 />
                 {user && (
-                  <div className="mt-6 hidden xl:block">
+                  <div className="hidden rounded-panel bg-card p-6 xl:col-span-12 xl:block">
                     <ReaderRail />
                   </div>
                 )}

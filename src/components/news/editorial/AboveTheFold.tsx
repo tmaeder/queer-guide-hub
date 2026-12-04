@@ -23,40 +23,36 @@ export function AboveTheFold({
 }: AboveTheFoldProps) {
   const { t } = useTranslation();
   if (articles.length === 0 && !editorsPick) return null;
+  const tones = ['ink', 'blue', 'yellow'] as const;
   return (
-    <section aria-labelledby="above-fold-heading" className="min-w-0">
-      {articles.length > 0 && (
-        <>
-          <h2 id="above-fold-heading" className="m-0 font-display text-headline leading-tight">
-            {t('pages.news.latestHeadlines', 'Latest headlines')}
-          </h2>
-          <div>
-            {articles.map((article) => (
-              <NewsCard
-                key={article.id}
-                article={article}
-                variant="editorial"
-                density="compact"
-                sourcesMap={sourcesMap}
-                categoriesMap={categoriesMap}
-                imageAsset={assets?.get(article.id)}
-              />
-            ))}
-          </div>
-        </>
-      )}
+    <section aria-labelledby="above-fold-heading" className="contents">
+      <h2 id="above-fold-heading" className="sr-only">
+        {t('pages.news.latestHeadlines', 'Latest headlines')}
+      </h2>
+      {articles.map((article, index) => (
+        <NewsCard
+          key={article.id}
+          article={article}
+          variant="editorial"
+          density="compact"
+          tone={tones[index % tones.length]}
+          mediaSide={index === 2}
+          className={index === 2 ? 'md:col-span-2 xl:col-span-12' : 'xl:col-span-5'}
+          sourcesMap={sourcesMap}
+          categoriesMap={categoriesMap}
+          imageAsset={assets?.get(article.id)}
+        />
+      ))}
       {editorsPick && (
-        <div className="mt-6">
-          <h2
-            id={articles.length === 0 ? 'above-fold-heading' : undefined}
-            className="m-0 font-display text-title leading-tight"
-          >
+        <div className="md:col-span-2 xl:col-span-12">
+          <h2 className="mb-4 font-display text-headline">
             {t('pages.news.editorsPick', 'Editor’s pick')}
           </h2>
           <NewsCard
             article={editorsPick}
             variant="editorial"
-            density="compact"
+            tone="green"
+            mediaSide
             sourcesMap={sourcesMap}
             categoriesMap={categoriesMap}
             imageAsset={assets?.get(editorsPick.id)}

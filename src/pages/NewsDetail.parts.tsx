@@ -379,7 +379,7 @@ export function StoryClusterPanel({
   const label = coverageLabel(coverage.length, countPublishers(coverage));
 
   return (
-    <Card className={className}>
+    <Card className={`rounded-panel ${className ?? ''}`}>
       <CardHeader>
         <CardTitle as="h2" className="flex items-center gap-2">
           <Layers size={16} aria-hidden="true" />
@@ -430,7 +430,7 @@ export function TagsCard({ tags }: { tags: string[] }) {
   const bySlug = new Map(previews.map((preview) => [preview.slug, preview]));
   if (tags.length === 0) return null;
   return (
-    <Card>
+    <Card className="rounded-panel">
       <CardHeader>
         <CardTitle>{t('newsDetail.topics', 'Topics')}</CardTitle>
       </CardHeader>
@@ -501,7 +501,7 @@ export function LocationCard({
   );
 
   return (
-    <Card>
+    <Card className="rounded-panel">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <MapPin size={16} aria-hidden="true" />
@@ -558,7 +558,7 @@ export function SourceCard({
     .toUpperCase();
 
   return (
-    <Card>
+    <Card className="rounded-panel">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-13 font-bold uppercase tracking-label text-muted-foreground">
           <Newspaper size={14} aria-hidden="true" />
@@ -717,14 +717,14 @@ function ForYouNewsRail({
                   <LocalizedLink
                     key={h.id}
                     to={to}
-                    className="w-56 shrink-0"
+                    className="w-72 shrink-0 whitespace-normal no-underline"
                     onClick={() =>
                       trackClick({ type: 'news', id: h.id }, 'recommendation', {
                         surface: 'news_detail_for_you',
                       })
                     }
                   >
-                    <Card className="h-40 overflow-hidden transition">
+                    <Card className="h-full overflow-hidden rounded-panel transition">
                       <Image
                         imageUrl={
                           isValidImageUrl(h.imageUrl as string | null | undefined)
@@ -735,14 +735,15 @@ function ForYouNewsRail({
                         thumbnailUrl={(h.thumbnailUrl as string | null | undefined) ?? null}
                         preferThumb
                         alt=""
-                        heightPx={96}
+                        heightPx={160}
+                        collapseWhenMissing
                         imageRole="thumb"
                         rounded="none"
                         fallbackEntityType="news"
                         fallbackKey={h.id}
                       />
-                      <CardContent className="p-2">
-                        <div className="truncate text-sm font-medium">
+                      <CardContent className="p-6">
+                        <div className="break-words text-title font-bold leading-tight">
                           {h.title || (h.name as string) || slug.replace(/-/g, ' ')}
                         </div>
                         <div className="truncate text-xs text-muted-foreground">

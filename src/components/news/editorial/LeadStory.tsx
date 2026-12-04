@@ -15,13 +15,18 @@ interface LeadStoryProps {
 export function LeadStory({ article, sourcesMap, categoriesMap, imageAsset }: LeadStoryProps) {
   if (!article) return null;
   return (
-    <section aria-labelledby="lead-story-heading" className="min-w-0">
+    <section
+      aria-labelledby="lead-story-heading"
+      className="min-w-0 md:col-span-2 xl:col-span-7 xl:row-span-2"
+    >
       <h2 id="lead-story-heading" className="sr-only">
         Lead story
       </h2>
       <NewsCard
         article={article}
         variant="lead"
+        tone="pink"
+        className="min-h-96"
         priority
         sourcesMap={sourcesMap}
         categoriesMap={categoriesMap}

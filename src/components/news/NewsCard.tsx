@@ -51,6 +51,9 @@ interface NewsCardProps {
   hideDate?: boolean;
   density?: 'comfortable' | 'compact';
   imageAsset?: EntityImageAsset;
+  tone?: 'pink' | 'blue' | 'yellow' | 'green' | 'ink' | 'paper';
+  mediaSide?: boolean;
+  className?: string;
 }
 
 const HIDDEN_CATEGORY_VALUES = new Set(['general', 'rss-news', 'rss_news']);
@@ -78,6 +81,9 @@ const NewsCardImpl = ({
   hideDate = false,
   density = 'comfortable',
   imageAsset,
+  tone,
+  mediaSide = false,
+  className = '',
 }: NewsCardProps) => {
   const { t, i18n } = useTranslation();
   const [imgFailed, setImgFailed] = useState(false);
@@ -195,119 +201,84 @@ const NewsCardImpl = ({
     hideDate && article.is_featured ? 'Featured' : null,
   ].filter(Boolean) as string[];
 
-  if (variant === 'editorial') {
-    const compact = density === 'compact';
+  if (variant === 'lead' || variant === 'section-hero' || variant === 'editorial') {
+    const isLead = variant === 'lead';
+    const Heading = isLead ? 'h2' : 'h3';
+    const tileTone = tone ?? (isLead ? 'pink' : variant === 'section-hero' ? 'blue' : 'paper');
+    const surfaces = {
+      pink: 'bg-track-pink text-track-ring',
+      blue: 'bg-track-blue text-track-ring',
+      yellow: 'bg-track-yellow text-track-ring',
+      green: 'bg-track-green text-track-ring',
+      ink: 'bg-track-ring text-white',
+      paper: 'bg-card text-card-foreground',
+    };
     return (
       <article
-        className={`group relative flex min-w-0 flex-col border-b border-border ${compact ? 'gap-2 py-4 pr-12' : 'gap-4 py-6'}`}
+        data-news-tile={tileTone}
+        className={`group relative flex h-full min-w-0 flex-col overflow-hidden rounded-panel transition-transform duration-200 hover:-translate-y-1 motion-reduce:transform-none [&_[data-slot=badge]]:self-start [&_[data-slot=badge]]:text-inherit [&_[data-slot=badge]]:border-current ${surfaces[tileTone]} ${className}`}
       >
-        <div className="flex min-w-0 items-start gap-4">
-          <div className="min-w-0 flex-1">
-            <p className="m-0 flex items-center gap-2 text-xs leading-relaxed text-muted-foreground">
-              <TransitIcon name={glyph} size={16} aria-hidden="true" className="shrink-0" />
-              <span>{[displaySource, relativeDate].filter(Boolean).join(' · ')}</span>
-            </p>
-            <h3
-              className={`m-0 mt-2 break-words leading-snug group-hover:underline underline-offset-4 ${compact ? 'font-semibold text-base' : 'font-display text-title'}`}
+        <div
+          className={`flex flex-1 ${mediaSide && hasImage ? 'flex-col md:flex-row' : 'flex-col'}`}
+        >
+          <div className="flex min-w-0 flex-1 flex-col gap-4 p-6 md:p-8">
+            <div className="flex min-w-0 items-start gap-4 pr-12">
+              <span
+                aria-hidden="true"
+                className="flex size-10 shrink-0 items-center justify-center rounded-full border border-current"
+              >
+                <TransitIcon name={glyph} size={20} />
+              </span>
+              <p className="m-0 min-w-0 text-xs font-medium leading-relaxed">
+                {categoryDisplay && <span className="block font-semibold">{categoryDisplay}</span>}
+                {[displaySource, relativeDate].filter(Boolean).join(' · ')}
+              </p>
+            </div>
+            <Heading
+              className={`m-0 break-words font-display leading-tight tracking-tight text-balance group-hover:underline underline-offset-4 ${isLead ? 'text-headline md:text-display' : mediaSide ? 'text-headline' : 'text-title md:text-headline'}`}
             >
               {safeTitle}
-            </h3>
+            </Heading>
             {langBadge}
-            {isPodcast && <p className="m-0 mt-2 text-xs text-muted-foreground">{podcastLabel}</p>}
-            {!compact && dek && (
-              <p className="m-0 mt-2 line-clamp-3 text-15 leading-relaxed text-muted-foreground">
-                {dek}
-              </p>
+            {isPodcast && (
+              <p className="m-0 text-xs font-semibold">{podcastLabel?.replace(/^🎧\s*/, '')}</p>
             )}
+            {dek && (density !== 'compact' || mediaSide || isLead) && (
+              <p className="m-0 max-w-reading line-clamp-3 text-base leading-relaxed">{dek}</p>
+            )}
+            {authorName && <p className="m-0 mt-auto pt-4 text-xs font-medium">By {authorName}</p>}
           </div>
           {hasImage && (
-            <ExternalImg
-              src={effectiveImage}
-              alt=""
-              role="presentation"
-              loading="lazy"
-              decoding="async"
-              referrerPolicy="no-referrer"
-              cfWidth={480}
-              sizes="96px"
-              width={96}
-              height={96}
-              className="size-24 shrink-0 rounded-element object-cover"
-              onError={() => setImgFailed(true)}
-            />
+            <div
+              className={`relative order-first shrink-0 overflow-hidden ${mediaSide ? `${isPodcast ? 'aspect-square' : 'aspect-[16/9]'} md:order-last md:aspect-auto md:w-2/5 md:min-h-64` : isPodcast ? 'aspect-square' : 'aspect-[16/9]'}`}
+            >
+              <ExternalImg
+                loading={priority ? 'eager' : 'lazy'}
+                fetchPriority={priority ? 'high' : 'auto'}
+                decoding="async"
+                referrerPolicy="no-referrer"
+                cfWidth={imageWidth}
+                sizes={mediaSide ? '(max-width: 768px) 100vw, 40vw' : imageSizes}
+                src={effectiveImage}
+                alt=""
+                role="presentation"
+                width={1200}
+                height={675}
+                className={`absolute inset-0 h-full w-full ${isPodcast ? 'object-contain' : 'object-cover'}`}
+                onError={() => setImgFailed(true)}
+              />
+            </div>
           )}
-        </div>
-        <div
-          className={
-            compact
-              ? 'absolute right-0 top-4 z-10'
-              : 'mt-auto flex min-w-0 items-center justify-between gap-4'
-          }
-        >
-          {!compact && (
-            <span className="min-w-0 truncate text-xs text-muted-foreground">
-              {authorName && `By ${authorName}`}
-            </span>
-          )}
-          <span className="relative z-10 shrink-0">
-            <FavoriteButton itemId={article.id} type="news" />
-          </span>
         </div>
         <LocalizedLink
           to={`/news/${article.slug}`}
           aria-label={safeTitle}
-          className="absolute inset-0 rounded-element focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="absolute inset-0 rounded-panel focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-current"
         />
+        <span className="absolute right-6 top-6 z-10 rounded-full bg-background text-foreground md:right-8 md:top-8">
+          <FavoriteButton itemId={article.id} type="news" />
+        </span>
       </article>
-    );
-  }
-
-  if (variant === 'lead' || variant === 'section-hero') {
-    const isLead = variant === 'lead';
-    const Heading = isLead ? 'h2' : 'h3';
-    return (
-      <LocalizedLink
-        to={`/news/${article.slug}`}
-        className="group flex min-w-0 flex-col gap-4 no-underline text-inherit rounded-element focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        {hasImage && (
-          <div className="aspect-[16/9] w-full overflow-hidden rounded-container bg-muted">
-            <ExternalImg
-              loading={priority ? 'eager' : 'lazy'}
-              fetchPriority={priority ? 'high' : 'auto'}
-              decoding="async"
-              referrerPolicy="no-referrer"
-              cfWidth={imageWidth}
-              sizes={imageSizes}
-              src={effectiveImage}
-              alt=""
-              role="presentation"
-              width={1200}
-              height={675}
-              className="h-full w-full object-cover group-hover:scale-[1.03] motion-reduce:group-hover:scale-100"
-              onError={() => setImgFailed(true)}
-            />
-          </div>
-        )}
-        <div className="min-w-0">
-          <p className="m-0 flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
-            <TransitIcon name={glyph} size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
-            <span>{eyebrowParts.join(' · ')}</span>
-          </p>
-          <Heading
-            className={`m-0 mt-4 break-words font-display leading-tight tracking-tight text-balance group-hover:underline underline-offset-4 ${isLead ? 'text-headline md:text-display' : 'text-headline'}`}
-          >
-            {safeTitle}
-          </Heading>
-          {langBadge}
-          {dek && (
-            <p className="m-0 mt-4 max-w-reading text-base leading-relaxed text-muted-foreground">
-              {dek}
-            </p>
-          )}
-          {authorName && <p className="m-0 mt-4 text-xs text-muted-foreground">By {authorName}</p>}
-        </div>
-      </LocalizedLink>
     );
   }
 
