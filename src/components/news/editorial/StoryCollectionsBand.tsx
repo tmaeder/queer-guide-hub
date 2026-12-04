@@ -25,19 +25,22 @@ export function StoryCollectionsBand({ stories, heroes, limit = 3 }: StoryCollec
   if (visible.length === 0) return null;
 
   return (
-    <section aria-labelledby="stories-band-heading" className="mb-16">
-      <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+    <section aria-labelledby="stories-band-heading" className="mb-12 border-t border-border pt-8">
+      <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
         <div className="min-w-0">
-          <h2 className="m-0 text-display font-bold leading-none tracking-tight">
+          <h2
+            id="stories-band-heading"
+            className="m-0 text-headline font-bold leading-tight tracking-tight"
+          >
             Following the thread
           </h2>
-          <p className="mt-2 text-15 italic text-muted-foreground max-w-xl leading-snug">
+          <p className="mt-2 text-sm text-muted-foreground max-w-xl leading-snug">
             Multi-article stories grouped by reporters and editors.
           </p>
         </div>
         <LocalizedLink
           to="/news/all?view=stories"
-          className="text-13 uppercase tracking-wider whitespace-nowrap hover:underline no-underline text-foreground shrink-0"
+          className="inline-flex min-h-12 items-center text-sm whitespace-nowrap hover:underline no-underline text-foreground shrink-0"
         >
           All collections →
         </LocalizedLink>

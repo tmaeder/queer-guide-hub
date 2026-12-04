@@ -1,13 +1,12 @@
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
-import { Badge } from '@/components/ui/badge';
+import { ExternalImg } from '@/components/ui/ExternalImg';
 import { Layers, Clock } from '@/components/icons';
 import { formatDistanceToNow } from 'date-fns';
 import { safeText } from '@/utils/safeDisplay';
-import { cleanTitle } from '@/utils/htmlDecode';
-import { getFallbackImage } from '@/utils/fallbackImages';
+import { cleanTitle, cleanNewsPreview } from '@/utils/htmlDecode';
 import { resolveNewsImage } from '@/utils/resolveNewsImage';
 import type { EntityImageAsset } from '@/hooks/useEntityImageAssets';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import type { NewsStory, NewsStoryArticle } from '@/hooks/useNewsStories';
 
 interface StoryCardProps {
@@ -18,58 +17,50 @@ interface StoryCardProps {
 
 export const StoryCard = ({ story, hero, imageAsset }: StoryCardProps) => {
   const [imgFailed, setImgFailed] = useState(false);
-  const fallback = useMemo(() => getFallbackImage('news', story.slug), [story.slug]);
   const source = resolveNewsImage({
     imageUrl: hero?.image_url,
     optimizedUrl: imageAsset?.optimized_url,
     thumbnailUrl: imageAsset?.thumbnail_url,
   });
-  const img = source && !imgFailed ? source : fallback;
   const title = safeText(cleanTitle(story.title));
+  const preview = cleanNewsPreview(safeText(hero?.excerpt), title);
 
   return (
     <LocalizedLink
       to={`/news/story/${story.slug}`}
-      className="card-lift group flex flex-col gap-4 rounded-element bg-surface-container overflow-hidden no-underline text-inherit focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="group flex h-full min-w-0 flex-col overflow-hidden rounded-container border border-border bg-background no-underline text-inherit focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <div className="relative overflow-hidden">
-        <img
+      {source && !imgFailed && (
+        <ExternalImg
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
-          src={img}
+          cfWidth={800}
+          sizes="(max-width: 768px) 100vw, 33vw"
+          src={source}
           alt=""
-          width={400}
-          height={200}
-          style={{ width: '100%', height: 200, objectFit: 'cover' }}
-          className="block transition-transform duration-slow ease-out group-hover:scale-[1.04] motion-reduce:transform-none motion-reduce:transition-none"
+          role="presentation"
+          width={800}
+          height={450}
+          className="aspect-[16/9] w-full object-cover"
           onError={() => setImgFailed(true)}
         />
-        <Badge
-          className="absolute top-2 left-2 inline-flex items-center gap-1 text-background"
-          style={{ backgroundColor: 'hsl(var(--foreground))' }}
-        >
-          <Layers size={10} aria-hidden="true" />
+      )}
+      <div className="flex flex-1 flex-col gap-4 p-6">
+        <p className="m-0 flex items-center gap-2 text-xs text-muted-foreground">
+          <Layers size={16} aria-hidden="true" />
           {story.article_count} articles
-        </Badge>
-      </div>
-      <div className="flex flex-col gap-2 px-4 pb-4">
-        <h3
-          className="text-title font-bold leading-tight m-0 overflow-hidden"
-          style={{ display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical' }}
-        >
+        </p>
+        <h3 className="m-0 break-words font-display text-title leading-snug group-hover:underline underline-offset-4">
           {title}
         </h3>
-        {hero?.excerpt && (
-          <p
-            className="text-sm text-muted-foreground overflow-hidden"
-            style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}
-          >
-            {safeText(hero.excerpt)}
+        {preview && (
+          <p className="m-0 line-clamp-3 text-15 leading-relaxed text-muted-foreground">
+            {preview}
           </p>
         )}
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <Clock size={12} aria-hidden="true" />
+        <div className="mt-auto flex items-center gap-2 text-xs leading-relaxed text-muted-foreground">
+          <Clock size={16} aria-hidden="true" />
           <span>
             Updated {formatDistanceToNow(new Date(story.last_updated_at), { addSuffix: true })}
           </span>

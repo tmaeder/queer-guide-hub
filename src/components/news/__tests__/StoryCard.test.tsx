@@ -12,11 +12,6 @@ vi.mock('@/components/routing/LocalizedLink', () => ({
   ),
 }));
 vi.mock('@/utils/safeDisplay', () => ({ safeText: (s: string) => s }));
-vi.mock('@/utils/htmlDecode', () => ({
-  decodeHtmlEntities: (s: string) => s,
-  cleanTitle: (s: string) => s,
-}));
-vi.mock('@/utils/fallbackImages', () => ({ getFallbackImage: () => '/fallback.png' }));
 
 import { StoryCard } from '../StoryCard';
 
@@ -37,6 +32,17 @@ describe('StoryCard', () => {
     expect(screen.getByRole('link')).toHaveAttribute('href', '/news/story/pride-2026');
   });
 
+  it('cleans collection previews without showing credits or raw markup', () => {
+    render(
+      <StoryCard
+        story={story}
+        hero={{ excerpt: '(Photo: Alex) <p>Original &amp; true.</p>' } as never}
+      />,
+    );
+    expect(screen.getByText('Original & true.')).toBeInTheDocument();
+    expect(screen.queryByText(/Photo:/)).toBeNull();
+  });
+
   it('uses hero image when provided', () => {
     // Image has role="presentation" (decorative — story title carries semantics).
     const { container } = render(
@@ -46,11 +52,11 @@ describe('StoryCard', () => {
       />,
     );
     const img = container.querySelector('img');
-    expect(img).toHaveAttribute('src', 'https://img.queer.guide/images/hero.jpg');
+    expect(img?.getAttribute('src')).toContain('https://img.queer.guide/images/hero.jpg');
     expect(screen.getByText('lead')).toBeInTheDocument();
   });
 
-  it('falls back to placeholder on image error', () => {
+  it('keeps the story readable without artwork when its photo fails', () => {
     const { container } = render(
       <StoryCard
         story={story}
@@ -59,12 +65,14 @@ describe('StoryCard', () => {
     );
     const img = container.querySelector('img')!;
     fireEvent.error(img);
-    expect(img).toHaveAttribute('src', '/fallback.png');
+    fireEvent.error(container.querySelector('img')!);
+    expect(container.querySelector('img')).toBeNull();
+    expect(screen.getByText('Pride 2026 highlights')).toBeVisible();
   });
-  it('shows local artwork until the publisher photo has a first-party mirror', () => {
+  it('shows text until the publisher photo has a first-party mirror', () => {
     const hero = { image_url: 'https://images.pexels.com/a.jpg' } as never;
     const { container, rerender } = render(<StoryCard story={story} hero={hero} />);
-    expect(container.querySelector('img')).toHaveAttribute('src', '/fallback.png');
+    expect(container.querySelector('img')).toBeNull();
     rerender(
       <StoryCard
         story={story}
@@ -78,8 +86,7 @@ describe('StoryCard', () => {
         }}
       />,
     );
-    expect(container.querySelector('img')).toHaveAttribute(
-      'src',
+    expect(container.querySelector('img')?.getAttribute('src')).toContain(
       'https://img.queer.guide/images/a.jpg',
     );
   });

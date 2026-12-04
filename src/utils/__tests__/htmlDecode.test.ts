@@ -4,6 +4,7 @@ import {
   stripHtmlTags,
   cleanAuthor,
   cleanExcerpt,
+  cleanNewsPreview,
   cleanContent,
   cleanTitle,
   boundArticleBody,
@@ -258,6 +259,42 @@ describe('XML feed previews', () => {
   it('preserves comparisons in previews', () => {
     expect(cleanExcerpt('Cases fell < 10% and remain > 0.')).toBe(
       'Cases fell < 10% and remain > 0.',
+    );
+  });
+});
+
+describe('news display previews', () => {
+  it.each([
+    ['(Supplied/@birdieonair) Original reporting.', 'Original reporting.'],
+    ['(Photo credit: Alex) Original reporting.', 'Original reporting.'],
+    ['Lopolo/Shutterstock.com Original reporting.', 'Original reporting.'],
+    ['(Opinion) Original reporting.', '(Opinion) Original reporting.'],
+    ['St. Louis holds its first march.', 'St. Louis holds its first march.'],
+    [
+      'They said (photo credit: Alex) during the interview.',
+      'They said (photo credit: Alex) during the interview.',
+    ],
+  ])('cleans only identified leading credits: %s', (raw, expected) => {
+    expect(cleanNewsPreview(raw)).toBe(expected);
+  });
+  it('removes a repeated standalone headline', () => {
+    expect(cleanNewsPreview('<p>Pride wins</p><p>Original reporting.</p>', 'Pride wins')).toBe(
+      'Original reporting.',
+    );
+  });
+  it('keeps prose which starts with headline words', () => {
+    expect(cleanNewsPreview('Pride wins over prejudice.', 'Pride wins')).toBe(
+      'Pride wins over prejudice.',
+    );
+  });
+  it('ends long previews at a word boundary', () => {
+    expect(cleanNewsPreview('Original reporting continues with more detail.', '', 24)).toBe(
+      'Original reporting…',
+    );
+  });
+  it('cleans entities and XML declarations in collection previews', () => {
+    expect(cleanNewsPreview('&lt;?xml encoding="utf-8" ?&gt; <p>Original &amp; true.</p>')).toBe(
+      'Original & true.',
     );
   });
 });

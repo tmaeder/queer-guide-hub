@@ -8,8 +8,9 @@ import type { Tables } from '@/integrations/supabase/types';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { FavoriteButton } from '@/components/ui/favorite-button';
 import { memo, useState, useMemo } from 'react';
-import { cleanTitle, cleanAuthor, cleanExcerpt } from '@/utils/htmlDecode';
+import { cleanTitle, cleanAuthor, cleanNewsPreview } from '@/utils/htmlDecode';
 import { getFallbackImage } from '@/utils/fallbackImages';
+import { TransitIcon } from '@/components/transit/TransitIcon';
 import { StationPlate } from '@/components/ui/StationPlate';
 import { StationBadge } from '@/components/ui/StationBadge';
 import { newsGlyph } from '@/lib/cardGlyphs';
@@ -45,29 +46,12 @@ interface NewsCardProps {
   sourcesMap?: Record<string, { id: string; name: string; url?: string }>;
   tags?: string[];
   categoriesMap?: Record<string, NewsCategory>;
-  variant?: 'default' | 'headline' | 'featured' | 'compact' | 'lead' | 'section-hero';
+  variant?: 'default' | 'headline' | 'featured' | 'compact' | 'lead' | 'section-hero' | 'editorial';
   priority?: boolean;
   hideDate?: boolean;
   density?: 'comfortable' | 'compact';
   imageAsset?: EntityImageAsset;
 }
-
-// Pull the first sentence of an excerpt to use as a magazine-style "dek".
-// Falls back to the whole excerpt if no sentence boundary is found within 180 chars.
-const extractDek = (excerpt: string): string => {
-  if (!excerpt) return '';
-  const trimmed = excerpt.trim();
-  const match = trimmed.match(/^(.+?[.!?])(\s|$)/);
-  if (match && match[1].length <= 180) return match[1];
-  return trimmed.length > 180 ? trimmed.slice(0, 180).trimEnd() + '…' : trimmed;
-};
-
-// Dot pulses next to the timestamp for articles published in the last 60min.
-const RECENCY_WINDOW_MS = 60 * 60 * 1000;
-const isFreshArticle = (publishedAt: string | null | undefined): boolean => {
-  if (!publishedAt) return false;
-  return Date.now() - new Date(publishedAt).getTime() < RECENCY_WINDOW_MS;
-};
 
 const HIDDEN_CATEGORY_VALUES = new Set(['general', 'rss-news', 'rss_news']);
 const isHiddenCategory = (v?: string | null) =>
@@ -122,7 +106,6 @@ const NewsCardImpl = ({
   };
 
   const authorName = safeText(cleanAuthor(safeText(article.author)));
-  const excerptText = safeText(cleanExcerpt(safeText(article.excerpt)));
   const articleAny = article as Record<string, unknown>;
   const localizedTitle = localizedNewsTitle(
     {
@@ -132,6 +115,7 @@ const NewsCardImpl = ({
     i18n.language,
   );
   const safeTitle = safeText(cleanTitle(safeText(localizedTitle)));
+  const excerptText = safeText(cleanNewsPreview(safeText(article.excerpt), safeTitle));
   const contentLanguage = (articleAny.content_language as string | null | undefined) ?? null;
   // Authoritative language badge — renders nothing when the article language
   // matches the UI locale or is unknown. Flags untranslated foreign cards.
@@ -160,16 +144,14 @@ const NewsCardImpl = ({
     thumbnailUrl: imageAsset?.thumbnail_url ?? null,
   });
   const effectiveImage = resolvedSrc && !imgFailed ? resolvedSrc : fallbackSrc;
-  const imageWidth = variant === 'lead' ? 1920 : variant === 'compact' ? 480 : 1200;
+  const imageWidth =
+    variant === 'lead' ? 1200 : variant === 'compact' || variant === 'editorial' ? 480 : 1200;
   const imageSizes =
     variant === 'lead'
       ? '100vw'
-      : variant === 'compact'
+      : variant === 'compact' || variant === 'editorial'
         ? '160px'
         : '(max-width: 768px) 100vw, 50vw';
-  // Every variant but `lead` draws the station plate instead of a stock
-  // texture when there is no usable photo. `lead` keeps the texture: its title
-  // sits in white over the image, and a plate's disc would sit under it.
   const hasImage = Boolean(resolvedSrc) && !imgFailed;
   const glyph = newsGlyph(
     typeof articleAny.category_canonical === 'string' ? articleAny.category_canonical : null,
@@ -187,8 +169,7 @@ const NewsCardImpl = ({
     !hideDate && article.published_at
       ? formatDistanceToNow(new Date(article.published_at), { addSuffix: true })
       : null;
-  const fresh = isFreshArticle(article.published_at);
-  const dek = excerptText ? extractDek(excerptText) : '';
+  const dek = excerptText;
 
   const isPodcast = article.media_type === 'podcast';
   // Was two hardcoded English strings. They rendered untranslated in all 11
@@ -214,135 +195,83 @@ const NewsCardImpl = ({
     hideDate && article.is_featured ? 'Featured' : null,
   ].filter(Boolean) as string[];
 
-  // Card-title rank ladder. Every variant sits on the type scale, and none of
-  // them may reach the page h1 (--text-hero, 76px) or they tie the masthead:
-  //
-  //   lead          --text-display   44px   the one big story
-  //   section-hero  --text-headline  28px   first card in a band
-  //   featured      --text-title     20px
-  //   compact       --text-15        15px
-  //   default       --text-15        15px
-  //   headline      --text-13        13px   dense list row
-  //
-  // These were `text-2xl` / `text-base` / `text-sm` / `md:text-hero` — four
-  // off-scale sizes and a tie with the h1. Measured on production, not grepped:
-  // a class can be present and still lose, so check the RENDERED px.
-  //
-  // Lead variant: full-bleed magazine hero. Dek with drop cap, byline row
-  // beneath. Image fills the container with a quiet black scrim to keep the
-  // title legible. Single CTA: open the article.
-  if (variant === 'lead') {
+  if (variant === 'editorial') {
+    const compact = density === 'compact';
     return (
-      <LocalizedLink
-        to={`/news/${article.slug}`}
-        className="group grid relative overflow-hidden rounded-container no-underline text-inherit focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      <article
+        className={`group relative flex min-w-0 flex-col border-b border-border ${compact ? 'gap-2 py-4 pr-12' : 'gap-4 py-6'}`}
       >
-        {hasImage && (
-          <div className="relative w-full aspect-[16/9] md:aspect-auto md:min-h-96 md:[grid-area:1/1] overflow-hidden bg-muted">
+        <div className="flex min-w-0 items-start gap-4">
+          <div className="min-w-0 flex-1">
+            <p className="m-0 flex items-center gap-2 text-xs leading-relaxed text-muted-foreground">
+              <TransitIcon name={glyph} size={16} aria-hidden="true" className="shrink-0" />
+              <span>{[displaySource, relativeDate].filter(Boolean).join(' · ')}</span>
+            </p>
+            <h3
+              className={`m-0 mt-2 break-words leading-snug group-hover:underline underline-offset-4 ${compact ? 'font-semibold text-base' : 'font-display text-title'}`}
+            >
+              {safeTitle}
+            </h3>
+            {langBadge}
+            {isPodcast && <p className="m-0 mt-2 text-xs text-muted-foreground">{podcastLabel}</p>}
+            {!compact && dek && (
+              <p className="m-0 mt-2 line-clamp-3 text-15 leading-relaxed text-muted-foreground">
+                {dek}
+              </p>
+            )}
+          </div>
+          {hasImage && (
             <ExternalImg
-              loading={priority ? 'eager' : 'lazy'}
-              fetchPriority={priority ? 'high' : 'auto'}
-              decoding="async"
-              referrerPolicy="no-referrer"
-              cfWidth={imageWidth}
-              sizes={imageSizes}
               src={effectiveImage}
               alt=""
               role="presentation"
-              width={1600}
-              height={900}
-              className="md:absolute md:inset-0 block w-full h-full object-cover group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+              loading="lazy"
+              decoding="async"
+              referrerPolicy="no-referrer"
+              cfWidth={480}
+              sizes="96px"
+              width={96}
+              height={96}
+              className="size-24 shrink-0 rounded-element object-cover"
               onError={() => setImgFailed(true)}
             />
-            <div aria-hidden="true" className="hidden md:block absolute inset-0 bg-black/65" />
-          </div>
-        )}
-        <div
-          className={`relative p-4 md:p-10 ${hasImage ? 'bg-surface-container-low md:bg-transparent md:text-white md:[grid-area:1/1] md:self-end' : 'bg-surface-container-low'}`}
-        >
-          {eyebrowParts.length > 0 && (
-            <p className="text-2xs uppercase tracking-wider opacity-90 flex items-center gap-2">
-              {fresh && (
-                <span
-                  aria-hidden="true"
-                  className="inline-block w-1.5 h-1.5 rounded-full bg-current animate-pulse motion-reduce:animate-none"
-                />
-              )}
-              {eyebrowParts.join(' · ')}
-            </p>
           )}
-          {/* Rank 2. This was `md:text-hero` — 76px, the same size as the
-              IssueMasthead h1 above it — so the lead story tied the page title
-              and the masthead never won. Measured on production. */}
-          <h2 className="m-0 mt-2 font-display text-headline md:text-display leading-snug md:leading-[0.95] tracking-tight max-w-4xl break-words">
-            {safeTitle}
-          </h2>
-          {langBadge}
-          {dek && (
-            <p className="news-lead-dek mt-4 max-w-2xl text-base md:text-lg italic leading-snug opacity-95">
-              {dek}
-            </p>
-          )}
-          {/* Dark plate, not bg-muted: these sit on a photo with white type, and
-              a light chip put white text on near-white (~1.4:1). */}
-          <div className="mt-6 flex flex-wrap items-center gap-2 text-2xs font-bold uppercase tracking-wider">
-            {authorName && (
-              <span className="inline-flex items-center gap-1 rounded-element bg-black/55 px-2 py-1 text-white backdrop-blur-sm">
-                By {authorName}
-              </span>
-            )}
-            {readingTime !== null && (
-              <span className="inline-flex items-center gap-1 rounded-element bg-black/55 px-2 py-1 text-white backdrop-blur-sm">
-                <BookOpen size={12} aria-hidden="true" /> {readingTime} min read
-              </span>
-            )}
-          </div>
         </div>
-      </LocalizedLink>
+        <div
+          className={
+            compact
+              ? 'absolute right-0 top-4 z-10'
+              : 'mt-auto flex min-w-0 items-center justify-between gap-4'
+          }
+        >
+          {!compact && (
+            <span className="min-w-0 truncate text-xs text-muted-foreground">
+              {authorName && `By ${authorName}`}
+            </span>
+          )}
+          <span className="relative z-10 shrink-0">
+            <FavoriteButton itemId={article.id} type="news" />
+          </span>
+        </div>
+        <LocalizedLink
+          to={`/news/${article.slug}`}
+          aria-label={safeTitle}
+          className="absolute inset-0 rounded-element focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        />
+      </article>
     );
   }
 
-  // Section-hero variant: asymmetric text-left / image-right. Used as the
-  // first card inside each <SectionBand/>. Title at --text-headline,
-  // italic dek beneath, byline + read-time row.
-  if (variant === 'section-hero') {
+  if (variant === 'lead' || variant === 'section-hero') {
+    const isLead = variant === 'lead';
+    const Heading = isLead ? 'h2' : 'h3';
     return (
       <LocalizedLink
         to={`/news/${article.slug}`}
-        className="group grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 no-underline text-inherit focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-container"
+        className="group flex min-w-0 flex-col gap-4 no-underline text-inherit rounded-element focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <div className="md:col-span-7 flex flex-col justify-center gap-4">
-          {eyebrowParts.length > 0 && (
-            <p className="text-2xs uppercase tracking-wider text-muted-foreground flex items-center gap-2">
-              {fresh && (
-                <span
-                  aria-hidden="true"
-                  className="inline-block w-1.5 h-1.5 rounded-full bg-foreground animate-pulse motion-reduce:animate-none"
-                />
-              )}
-              {eyebrowParts.join(' · ')}
-            </p>
-          )}
-          <h3 className="m-0 font-display text-headline leading-[1.05] tracking-tight">
-            {safeTitle}
-          </h3>
-          {langBadge}
-          {dek && <p className="text-15 italic text-muted-foreground leading-relaxed">{dek}</p>}
-          <div className="mt-2 flex flex-wrap items-center gap-2 text-2xs uppercase tracking-wider text-muted-foreground">
-            {authorName && (
-              <span className="inline-flex items-center gap-1 rounded-element bg-muted px-2 py-1">
-                By {authorName}
-              </span>
-            )}
-            {readingTime !== null && (
-              <span className="inline-flex items-center gap-1 rounded-element bg-muted px-2 py-1">
-                <BookOpen size={12} aria-hidden="true" /> {readingTime} min
-              </span>
-            )}
-          </div>
-        </div>
-        <div className="md:col-span-5 overflow-hidden rounded-container bg-muted">
-          {hasImage ? (
+        {hasImage && (
+          <div className="aspect-[16/9] w-full overflow-hidden rounded-container bg-muted">
             <ExternalImg
               loading={priority ? 'eager' : 'lazy'}
               fetchPriority={priority ? 'high' : 'auto'}
@@ -353,14 +282,30 @@ const NewsCardImpl = ({
               src={effectiveImage}
               alt=""
               role="presentation"
-              width={800}
-              height={600}
-              className="block w-full h-full object-cover aspect-[4/3] group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+              width={1200}
+              height={675}
+              className="h-full w-full object-cover group-hover:scale-[1.03] motion-reduce:group-hover:scale-100"
               onError={() => setImgFailed(true)}
             />
-          ) : (
-            plate('block w-full h-auto aspect-[4/3]')
+          </div>
+        )}
+        <div className="min-w-0">
+          <p className="m-0 flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
+            <TransitIcon name={glyph} size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
+            <span>{eyebrowParts.join(' · ')}</span>
+          </p>
+          <Heading
+            className={`m-0 mt-4 break-words font-display leading-tight tracking-tight text-balance group-hover:underline underline-offset-4 ${isLead ? 'text-headline md:text-display' : 'text-headline'}`}
+          >
+            {safeTitle}
+          </Heading>
+          {langBadge}
+          {dek && (
+            <p className="m-0 mt-4 max-w-reading text-base leading-relaxed text-muted-foreground">
+              {dek}
+            </p>
           )}
+          {authorName && <p className="m-0 mt-4 text-xs text-muted-foreground">By {authorName}</p>}
         </div>
       </LocalizedLink>
     );

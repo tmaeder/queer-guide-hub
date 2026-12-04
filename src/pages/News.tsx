@@ -25,7 +25,7 @@ import { ReaderRail } from '@/components/news/editorial/ReaderRail';
 import { useAuth } from '@/hooks/useAuth';
 import { NewStoriesPill } from '@/components/news/editorial/NewStoriesPill';
 import { DeferredSection } from '@/components/home/DeferredSection';
-import { PageContainer, STICKY_RAIL_UNDER_HEADER } from '@/components/layout/PageContainer';
+import { PageContainer } from '@/components/layout/PageContainer';
 
 type Article = Tables<'news_articles'> & { news_sources?: Tables<'news_sources'> };
 
@@ -77,28 +77,26 @@ export default function News() {
   // ---- Derivations ----------------------------------------------------------
   const leadArticle: Article | undefined = featured[0] ?? articles[0];
 
-  const topStory: Article | undefined = useMemo(() => {
-    // eslint-disable-next-line react-hooks/purity -- Date.now() used inside useMemo to compute a relative cutoff; recomputes when `articles` changes which is the intended cadence.
-    const twentyFourHrs = Date.now() - 24 * 60 * 60 * 1000;
-    return [...articles]
-      .filter(
-        (a) =>
-          a.id !== leadArticle?.id &&
-          a.id !== editorsPick?.id &&
-          a.published_at &&
-          new Date(a.published_at as string).getTime() >= twentyFourHrs,
+  const latestArticles = useMemo(() => {
+    const unique = new Map([...articles, ...featured].map((article) => [article.id, article]));
+    if (leadArticle) unique.delete(leadArticle.id);
+    if (editorsPick) unique.delete(editorsPick.id);
+    return [...unique.values()]
+      .sort(
+        (a, b) => new Date(b.published_at ?? 0).getTime() - new Date(a.published_at ?? 0).getTime(),
       )
-      .sort((a, b) => (b.views_count ?? 0) - (a.views_count ?? 0))[0] as Article | undefined;
-  }, [articles, leadArticle?.id, editorsPick?.id]);
+      .slice(0, 3) as Article[];
+  }, [articles, featured, leadArticle, editorsPick]);
 
-  // Pick up to 4 sections from `categories`, skipping the lead/pick/topStory
-  // categories aren't unique so we just take the first 4 active ones.
+  // Keep the established section order; featured stories are excluded below.
   const sectionCats = useMemo(() => categories.slice(0, 4), [categories]);
 
   const articlesByCategory = useMemo(() => {
     const map = new Map<string, Article[]>();
     const usedIds = new Set<string>(
-      [leadArticle?.id, editorsPick?.id, topStory?.id].filter(Boolean) as string[],
+      [leadArticle?.id, editorsPick?.id, ...latestArticles.map((article) => article.id)].filter(
+        Boolean,
+      ) as string[],
     );
     for (const cat of sectionCats) {
       const matching = (articles as Article[]).filter((a) => {
@@ -111,17 +109,17 @@ export default function News() {
       map.set(cat.slug, slice);
     }
     return map;
-  }, [articles, sectionCats, leadArticle?.id, editorsPick?.id, topStory?.id]);
+  }, [articles, sectionCats, leadArticle?.id, editorsPick?.id, latestArticles]);
 
   // Image assets for everything visible above the section folds.
   const visibleIds = useMemo(() => {
     const ids = new Set<string>();
     if (leadArticle) ids.add(leadArticle.id);
-    if (topStory) ids.add(topStory.id);
+    latestArticles.forEach((article) => ids.add(article.id));
     if (editorsPick) ids.add(editorsPick.id);
     for (const arr of articlesByCategory.values()) arr.forEach((a) => ids.add(a.id));
     return Array.from(ids);
-  }, [leadArticle, topStory, editorsPick, articlesByCategory]);
+  }, [leadArticle, latestArticles, editorsPick, articlesByCategory]);
   const { assets } = useEntityImageAssets('news_article', visibleIds);
 
   const sourcesMap = useMemo(() => {
@@ -167,42 +165,40 @@ export default function News() {
           ))}
         </nav>
 
-        <div
-          className={`grid grid-cols-1 gap-12 xl:gap-16 ${user ? 'xl:grid-cols-[1fr_320px]' : ''}`}
-        >
-          <div className="min-w-0">
-            <NewStoriesPill count={newCount} onRefresh={handleRefreshNew} />
-            {(frontError || articlesError) && (
-              <div
-                role="alert"
-                className="mb-8 flex flex-wrap items-center gap-4 rounded-container bg-surface-container p-6"
-              >
-                <p className="m-0 text-sm">
-                  {t(
-                    'pages.news.refreshError',
-                    'Some news could not be loaded. Try again to refresh the feed.',
-                  )}
-                </p>
-                <Button variant="outline" onClick={handleRefreshNew}>
-                  {t('common.retry', 'Try again')}
-                </Button>
-              </div>
-            )}
-            {!frontLoading && !articlesLoading && !leadArticle && !frontError && !articlesError && (
-              <p role="status" className="mb-8 text-muted-foreground">
+        <div className="min-w-0">
+          <NewStoriesPill count={newCount} onRefresh={handleRefreshNew} />
+          {(frontError || articlesError) && (
+            <div
+              role="alert"
+              className="mb-8 flex flex-wrap items-center gap-4 rounded-container bg-surface-container p-6"
+            >
+              <p className="m-0 text-sm">
                 {t(
-                  'pages.news.noStories',
-                  'No stories available yet. Check back soon or browse the archive.',
+                  'pages.news.refreshError',
+                  'Some news could not be loaded. Try again to refresh the feed.',
                 )}
               </p>
-            )}
-            {/* Reserve the lead's space while the front feed loads; the bands below
-                otherwise paint first and are pushed down when it arrives. */}
+              <Button variant="outline" onClick={handleRefreshNew}>
+                {t('common.retry', 'Try again')}
+              </Button>
+            </div>
+          )}
+          {!frontLoading && !articlesLoading && !leadArticle && !frontError && !articlesError && (
+            <p role="status" className="mb-8 text-muted-foreground">
+              {t(
+                'pages.news.noStories',
+                'No stories available yet. Check back soon or browse the archive.',
+              )}
+            </p>
+          )}
+          <div
+            className={`mb-12 grid grid-cols-1 items-start gap-8 lg:gap-12 ${latestArticles.length > 0 || (editorsPick && editorsPick.id !== leadArticle?.id) ? 'lg:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)]' : ''}`}
+          >
             {(frontLoading || articlesLoading) && !leadArticle ? (
               <div
                 role="status"
                 aria-label={t('pages.news.loadingStories', 'Loading news')}
-                className="mb-12 min-h-[200px] rounded-panel bg-muted md:min-h-[520px]"
+                className="min-h-64 rounded-container bg-muted md:min-h-96"
               />
             ) : (
               <LeadStory
@@ -212,88 +208,96 @@ export default function News() {
                 imageAsset={leadArticle ? assets.get(leadArticle.id) : undefined}
               />
             )}
-
-            <AboveTheFold
-              topStory={topStory}
-              editorsPick={editorsPick ?? undefined}
-              sourcesMap={sourcesMap}
-              categoriesMap={categoriesMap}
-              assets={assets}
-            />
-
-            <ForYouSection
-              sourcesMap={sourcesMap}
-              categoriesMap={categoriesMap}
-              excludeIds={
-                [leadArticle?.id, topStory?.id, editorsPick?.id].filter(Boolean) as string[]
-              }
-            />
-
-            {/* Everything below For You mounts on approach: rendering every band
-                in one pass at load was ~1 s of mobile main thread (TBT). */}
-            <DeferredSection rootMargin="400px 0px">
-              {sectionCats.map((cat) => {
-                const items = articlesByCategory.get(cat.slug) ?? [];
-                if (items.length === 0) return null;
-                return (
-                  <SectionBand
-                    key={cat.id}
-                    category={cat}
-                    articles={items}
-                    sourcesMap={sourcesMap}
-                    categoriesMap={categoriesMap}
-                    assets={assets}
-                    dek={cat.description ?? undefined}
-                  />
-                );
-              })}
-
-              {!articlesLoading && stories.length > 0 && (
-                <StoryCollectionsBand
-                  stories={stories as Parameters<typeof StoryCollectionsBand>[0]['stories']}
-                  heroes={storyHeroes as Parameters<typeof StoryCollectionsBand>[0]['heroes']}
+            {(latestArticles.length > 0 || (editorsPick && editorsPick.id !== leadArticle?.id)) && (
+              <aside className="min-w-0">
+                <AboveTheFold
+                  articles={latestArticles}
+                  editorsPick={
+                    editorsPick?.id !== leadArticle?.id ? (editorsPick ?? undefined) : undefined
+                  }
+                  sourcesMap={sourcesMap}
+                  categoriesMap={categoriesMap}
+                  assets={assets}
                 />
-              )}
+                {user && (
+                  <div className="mt-6 hidden xl:block">
+                    <ReaderRail />
+                  </div>
+                )}
+              </aside>
+            )}
+          </div>
 
-              <WeekInReview articles={articles as Article[]} />
+          <ForYouSection
+            sourcesMap={sourcesMap}
+            categoriesMap={categoriesMap}
+            excludeIds={
+              [
+                leadArticle?.id,
+                ...latestArticles.map((article) => article.id),
+                editorsPick?.id,
+              ].filter(Boolean) as string[]
+            }
+          />
 
-              {/* An ink plate rather than a footnote: the archive is the
+          {/* Everything below For You mounts on approach: rendering every band
+                in one pass at load was ~1 s of mobile main thread (TBT). */}
+          <DeferredSection rootMargin="400px 0px">
+            {sectionCats.map((cat) => {
+              const items = articlesByCategory.get(cat.slug) ?? [];
+              if (items.length === 0) return null;
+              return (
+                <SectionBand
+                  key={cat.id}
+                  category={cat}
+                  articles={items}
+                  sourcesMap={sourcesMap}
+                  categoriesMap={categoriesMap}
+                  assets={assets}
+                  dek={cat.description ?? undefined}
+                />
+              );
+            })}
+
+            {!articlesLoading && stories.length > 0 && (
+              <StoryCollectionsBand
+                stories={stories as Parameters<typeof StoryCollectionsBand>[0]['stories']}
+                heroes={storyHeroes as Parameters<typeof StoryCollectionsBand>[0]['heroes']}
+              />
+            )}
+
+            <WeekInReview articles={articles as Article[]} />
+
+            {/* An ink plate rather than a footnote: the archive is the
                   invitation to keep reading, so it gets the page's loudest band.
                   Held back while articles load: every band above renders
                   nothing until then, so it would paint near the top and then be
                   pushed ~1,000px down (CLS 0.8-1.2 on /news). */}
-              {!articlesLoading && (
-                <div className="flex flex-col gap-6 rounded-panel bg-foreground p-8 text-background md:flex-row md:items-end md:justify-between md:p-12">
-                  <div className="max-w-reading">
-                    <p className="m-0 text-2xs uppercase tracking-label text-background/70">
-                      {t('pages.news.archiveEyebrow', 'Keep reading')}
-                    </p>
-                    <p className="m-0 mt-2 font-display text-display leading-none">
-                      {t('pages.news.archiveTitle', 'Every story we have ever told.')}
-                    </p>
-                    <p className="m-0 mt-4 text-body-lg text-background/80">
-                      {t(
-                        'pages.news.archiveBody',
-                        'Rights won, rights fought for, nights out and the people who made them. Search the full archive by topic, place or date.',
-                      )}
-                    </p>
-                  </div>
-                  <Button asChild variant="accent" className="shrink-0 gap-2">
-                    <LocalizedLink to="/news/all" className="no-underline">
-                      {t('pages.news.openArchive', 'Open archive')}
-                      <ArrowRight size={16} />
-                    </LocalizedLink>
-                  </Button>
+            {!articlesLoading && (
+              <div className="flex flex-col gap-6 rounded-panel bg-foreground p-8 text-background md:flex-row md:items-end md:justify-between md:p-12">
+                <div className="max-w-reading">
+                  <p className="m-0 text-2xs uppercase tracking-label text-background/70">
+                    {t('pages.news.archiveEyebrow', 'Keep reading')}
+                  </p>
+                  <p className="m-0 mt-2 font-display text-display leading-none">
+                    {t('pages.news.archiveTitle', 'Every story we have ever told.')}
+                  </p>
+                  <p className="m-0 mt-4 text-body-lg text-background/80">
+                    {t(
+                      'pages.news.archiveBody',
+                      'Rights won, rights fought for, nights out and the people who made them. Search the full archive by topic, place or date.',
+                    )}
+                  </p>
                 </div>
-              )}
-            </DeferredSection>
-          </div>
-
-          {user && (
-            <aside className={`hidden xl:block sticky ${STICKY_RAIL_UNDER_HEADER} self-start`}>
-              <ReaderRail />
-            </aside>
-          )}
+                <Button asChild variant="accent" className="shrink-0 gap-2">
+                  <LocalizedLink to="/news/all" className="no-underline">
+                    {t('pages.news.openArchive', 'Open archive')}
+                    <ArrowRight size={16} />
+                  </LocalizedLink>
+                </Button>
+              </div>
+            )}
+          </DeferredSection>
         </div>
       </PageContainer>
     </div>

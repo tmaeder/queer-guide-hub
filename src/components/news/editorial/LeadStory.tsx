@@ -15,7 +15,7 @@ interface LeadStoryProps {
 export function LeadStory({ article, sourcesMap, categoriesMap, imageAsset }: LeadStoryProps) {
   if (!article) return null;
   return (
-    <section aria-labelledby="lead-story-heading" className="mb-12">
+    <section aria-labelledby="lead-story-heading" className="min-w-0">
       <h2 id="lead-story-heading" className="sr-only">
         Lead story
       </h2>
