@@ -8,7 +8,7 @@ const SRC = 'https://cdn.shopify.com/s/files/1/a b/ünï.jpg?v=1&w=2';
 const png = new Uint8Array(200).fill(7);
 const webp = new Uint8Array(200);
 webp.set([82, 73, 70, 70, 192, 0, 0, 0, 87, 69, 66, 80]);
-const compatibleUrl = (source = SRC) => `${toR2ImageUrl(source)}?source_format=webp`;
+const compatibleUrl = (source = SRC) => `${toR2ImageUrl(source)}?source_format=webp-v2`;
 const avifStored = () => ({
   size: 200,
   etag: 'original',
@@ -63,6 +63,7 @@ describe('pull-through /r/ route', () => {
     const [url, options] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
     expect(new URL(url).searchParams.get('format')).toBe('webp');
     expect((options.headers as Record<string, string>).Accept).toContain('image/avif;q=0');
+    expect(options.cache).toBe('no-store');
     expect(bucket.put.mock.calls[0][2].customMetadata.source).toBe(new URL(SRC).href);
   });
 
@@ -123,8 +124,22 @@ describe('pull-through /r/ route', () => {
     const response = await worker.fetch(new Request(compatibleUrl()), env, ctx);
     expect(response.status).toBe(200);
     expect(response.headers.get('Content-Type')).toBe('image/avif');
+    expect(response.headers.get('X-Mirror-Format-Reason')).toBe('unsupported-source');
     expect(bucket.put).not.toHaveBeenCalled();
     expect(cache.put).toHaveBeenCalledWith(expect.any(Request), expect.any(Response));
+  });
+
+  it('reports a failed conditional storage write while preserving the existing copy', async () => {
+    const { bucket, env, ctx } = setup(avifStored());
+    bucket.put.mockRejectedValue(new Error('storage unavailable'));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(webp, { headers: { 'Content-Type': 'image/webp' } })),
+    );
+    const response = await worker.fetch(new Request(compatibleUrl()), env, ctx);
+    expect(response.status).toBe(200);
+    expect(response.headers.get('X-Mirror-Format-Reason')).toBe('storage-write-failed');
+    expect(response.headers.get('Content-Type')).toBe('image/avif');
   });
 
   it('bounds streamed sources even when Content-Length is absent', async () => {
