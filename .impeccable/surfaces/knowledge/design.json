@@ -95,6 +95,11 @@
       "name": "Category and subcategory bento",
       "kind": "custom",
       "description": "All /tags/c/:categorySlug routes inherit the pink introduction and paper photo tile. Yellow navigation returns to parent category or owning section, preserving filter state. Starting points pair paper and blue panels; child subjects use yellow/green/blue photographic panels with reviewed category assets and linked credits. Blue search disclosures contain controls without viewport bleed. Full native results, modes, pagination, aliases, publication rules and age gates remain unchanged."
+    },
+    {
+      "name": "Knowledge article bento",
+      "kind": "custom",
+      "description": "Glossary, biographies, history and awareness-day articles share canonical compact peer navigation. Pink introduction, paper reading/photo tiles, blue metadata/dates, yellow context and green sources retain native content and anchors. Dedicated portraits and documentary media remain authoritative; glossary gaps use reviewed category-context photos, and awareness guides reuse section photography. Age gates, source review and memorial support remain intact."
     }
   ],
   "narrative": {
