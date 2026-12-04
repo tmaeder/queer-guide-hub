@@ -24,15 +24,6 @@ import { NewsSearchInput } from '@/components/news/NewsSearchInput';
 import { NewsSavedSearchesPanel } from '@/components/news/NewsSavedSearchesPanel';
 import { ReadingHistoryPanel } from '@/components/news/ReadingHistoryPanel';
 import { FollowedTagsRail } from '@/components/news/FollowedTagsRail';
-import { spansForPreset } from '@/components/discovery';
-
-const NEWS_SPAN_CLASS: Record<string, string> = {
-  sm: 'col-span-12 md:col-span-6 xl:col-span-4',
-  md: 'col-span-12 md:col-span-6 xl:col-span-4',
-  lg: 'col-span-12 md:col-span-6 xl:col-span-6',
-  wide: 'col-span-12 xl:col-span-8',
-  tall: 'col-span-12 md:col-span-6 xl:col-span-4 row-span-2',
-};
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -644,7 +635,7 @@ export default function NewsArchive() {
   return (
     <div className="min-h-screen relative">
       <PageContainer flush className="relative pb-8">
-        <header className="py-4 md:py-8">
+        <header className="my-4 rounded-panel bg-track-blue p-6 text-track-ring md:my-6 md:p-8">
           <h1 className="font-display text-headline leading-tight md:text-display">
             {authorFilter
               ? t('pages.news.articlesByAuthor', 'Articles by {{author}}', {
@@ -653,7 +644,7 @@ export default function NewsArchive() {
               : t('pages.news.archiveTitle', 'News archive')}
           </h1>
           {authorFilter ? (
-            <p className="mt-2 max-w-reading text-muted-foreground">
+            <p className="mt-2 max-w-reading text-inherit">
               {t(
                 'pages.news.authorArchiveLede',
                 'Reporting credited to this byline on Queer Guide.',
@@ -661,13 +652,13 @@ export default function NewsArchive() {
               <button
                 type="button"
                 onClick={() => applyFiltersAndFetch({ ...currentFilters, authorNames: undefined })}
-                className="inline-flex min-h-11 items-center font-medium text-foreground underline underline-offset-4"
+                className="inline-flex min-h-11 items-center font-medium text-inherit underline underline-offset-4"
               >
                 {t('pages.news.showAllNews', 'Show all news')}
               </button>
             </p>
           ) : (
-            <p className="mt-2 max-w-reading text-muted-foreground">
+            <p className="mt-2 max-w-reading text-inherit">
               {t(
                 'pages.news.archiveLede',
                 'Read LGBTQ+ reporting from around the world or look up a story.',
@@ -683,7 +674,8 @@ export default function NewsArchive() {
             </h2>
             <NewsCard
               article={featuredArticles[0]}
-              variant="featured"
+              variant="lead"
+              mediaSide
               priority
               hideDate
               onViewArticle={handleViewArticle}
@@ -1149,23 +1141,35 @@ export default function NewsArchive() {
                         <StaggerGrid
                           className={
                             viewMode === 'grid'
-                              ? 'grid grid-cols-12 gap-4 md:gap-6'
+                              ? 'grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3'
                               : 'flex flex-col gap-4'
                           }
                           itemClassName={
                             viewMode === 'grid'
-                              ? (i: number) =>
-                                  NEWS_SPAN_CLASS[
-                                    spansForPreset('mosaic', i, paginatedArticles.length)
-                                  ]
+                              ? (index: number) => (index % 7 === 0 ? 'md:col-span-2' : '')
                               : undefined
                           }
                         >
-                          {paginatedArticles.map((article) => (
+                          {paginatedArticles.map((article, index) => (
                             <NewsCard
                               key={article.id}
                               article={article}
-                              variant={viewMode === 'list' ? 'compact' : undefined}
+                              variant="editorial"
+                              tone={
+                                (
+                                  [
+                                    'blue',
+                                    'paper',
+                                    'yellow',
+                                    'green',
+                                    'paper',
+                                    'ink',
+                                    'pink',
+                                  ] as const
+                                )[index % 7]
+                              }
+                              mediaSide={viewMode === 'list' || index % 7 === 0}
+                              density={viewMode === 'list' ? 'compact' : 'comfortable'}
                               onViewArticle={handleViewArticle}
                               onFilterByTag={handleFilterByTag}
                               onFilterBySource={handleFilterBySource}

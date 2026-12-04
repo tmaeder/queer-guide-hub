@@ -37,48 +37,56 @@ export function ForYouSection({ sourcesMap, categoriesMap, excludeIds = [] }: Fo
   const [hero, ...rest] = items as unknown as Article[];
 
   return (
-    <section aria-labelledby="for-you-heading" className="mb-16">
-      <div className="flex items-end justify-between gap-4 mb-8">
+    <section aria-labelledby="for-you-heading" className="mb-12">
+      <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
         <div>
           <h2
             id="for-you-heading"
-            className="m-0 text-display font-bold leading-none tracking-tight"
+            className="m-0 text-headline font-bold leading-tight tracking-tight"
           >
             Picked for you
           </h2>
-          <p className="mt-2 text-15 italic text-muted-foreground max-w-xl leading-snug">
+          <p className="mt-2 text-sm text-muted-foreground max-w-xl leading-snug">
             Based on the tags and topics you follow.
           </p>
         </div>
         <LocalizedLink
           to="/hub/saved"
-          className="text-13 uppercase tracking-wider whitespace-nowrap hover:underline no-underline text-foreground shrink-0"
+          className="inline-flex min-h-12 items-center text-sm whitespace-nowrap hover:underline no-underline text-foreground shrink-0"
         >
           Tune interests →
         </LocalizedLink>
       </div>
 
-      <NewsCard
-        article={hero}
-        variant="section-hero"
-        sourcesMap={sourcesMap}
-        categoriesMap={categoriesMap}
-        imageAsset={assets.get(hero.id)}
-      />
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <NewsCard
+          article={hero}
+          variant="section-hero"
+          tone="green"
+          className="md:col-span-2 xl:row-span-2"
+          sourcesMap={sourcesMap}
+          categoriesMap={categoriesMap}
+          imageAsset={assets.get(hero.id)}
+        />
 
-      {rest.length > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-10">
-          {rest.map((article) => (
-            <NewsCard
-              key={article.id}
-              article={article}
-              sourcesMap={sourcesMap}
-              categoriesMap={categoriesMap}
-              imageAsset={assets.get(article.id)}
-            />
-          ))}
-        </div>
-      )}
+        {rest.length > 0 && (
+          <div className="contents">
+            {rest.map((article, index) => (
+              <NewsCard
+                key={article.id}
+                article={article}
+                variant="editorial"
+                tone={(['yellow', 'blue', 'ink'] as const)[index]}
+                mediaSide={index === 2}
+                className={index === 2 ? 'md:col-span-2' : ''}
+                sourcesMap={sourcesMap}
+                categoriesMap={categoriesMap}
+                imageAsset={assets.get(article.id)}
+              />
+            ))}
+          </div>
+        )}
+      </div>
     </section>
   );
 }

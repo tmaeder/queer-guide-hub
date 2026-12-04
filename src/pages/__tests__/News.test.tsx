@@ -13,20 +13,24 @@ vi.mock('@/components/home/DeferredSection', () => ({
   DeferredSection: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: null, loading: false }) }));
-vi.mock('@/hooks/useEditorsPick', () => ({ useEditorsPick: () => null }));
+vi.mock('@/hooks/useEditorsPick', () => ({ useEditorsPick: () => newsState.pick }));
 vi.mock('@/hooks/useNewsStories', () => ({ useNewsStories: () => ({ stories: [], heroes: [] }) }));
 vi.mock('@/hooks/useEntityImageAssets', () => ({
   useEntityImageAssets: () => ({ assets: new Map() }),
 }));
 
+type ArticleStub = { id: string; slug: string; title: string; published_at: string };
 const newsState = vi.hoisted(() => ({
+  articles: [] as ArticleStub[],
+  frontArticles: [] as ArticleStub[],
+  pick: null as ArticleStub | null,
   loading: false,
   error: null as string | null,
   refetch: vi.fn(),
 }));
 vi.mock('@/hooks/useNewsFront', () => ({
   useNewsFront: () => ({
-    articles: [],
+    articles: newsState.frontArticles,
     loading: newsState.loading,
     error: newsState.error,
     refetch: newsState.refetch,
@@ -37,7 +41,7 @@ vi.mock('@/hooks/useRealtimeNewsInserts', () => ({
 }));
 vi.mock('@/hooks/useNews', () => ({
   useNewsArticles: () => ({
-    articles: [],
+    articles: newsState.articles,
     loading: newsState.loading,
     error: newsState.error,
     refetch: newsState.refetch,
@@ -53,7 +57,11 @@ vi.mock('@/components/news/editorial/IssueMasthead', () => ({
   IssueMasthead: () => <div data-testid="issue-masthead" />,
 }));
 vi.mock('@/components/news/editorial/LeadStory', () => ({ LeadStory: () => null }));
-vi.mock('@/components/news/editorial/AboveTheFold', () => ({ AboveTheFold: () => null }));
+vi.mock('@/components/news/editorial/AboveTheFold', () => ({
+  AboveTheFold: ({ articles }: { articles: ArticleStub[] }) => (
+    <div data-testid="latest-headlines">{articles.map((article) => article.id).join(',')}</div>
+  ),
+}));
 vi.mock('@/components/news/editorial/SectionBand', () => ({ SectionBand: () => null }));
 vi.mock('@/components/news/editorial/StoryCollectionsBand', () => ({
   StoryCollectionsBand: () => null,
@@ -67,7 +75,11 @@ vi.mock('@/components/home/DeferredSection', () => ({
 vi.mock('@/components/news/editorial/ReaderRail', () => ({ ReaderRail: () => null }));
 // ForYouSection calls useForYouNews → useAuth; mock it out like its siblings so
 // the page renders without an AuthProvider tree (and survives the full suite).
-vi.mock('@/components/news/editorial/ForYouSection', () => ({ ForYouSection: () => null }));
+vi.mock('@/components/news/editorial/ForYouSection', () => ({
+  ForYouSection: ({ excludeIds }: { excludeIds: string[] }) => (
+    <div data-testid="personalized">{excludeIds.join(',')}</div>
+  ),
+}));
 vi.mock('@/components/routing/LocalizedLink', () => ({
   LocalizedLink: ({ children }: { children: React.ReactNode }) => <a href="/">{children}</a>,
 }));
@@ -77,9 +89,36 @@ import News from '../News';
 describe('News page', () => {
   beforeEach(() => {
     newsState.loading = false;
+    newsState.articles = [];
+    newsState.frontArticles = [];
+    newsState.pick = null;
     newsState.error = null;
     newsState.refetch.mockClear();
   });
+  it('shows unique latest stories, excluding lead and editor pick', () => {
+    const article = (id: string, hour: string): ArticleStub => ({
+      id,
+      slug: id,
+      title: id,
+      published_at: `2026-12-04T${hour}:00:00Z`,
+    });
+    newsState.frontArticles = [
+      article('lead', '11'),
+      article('newer', '10'),
+      article('older', '08'),
+    ];
+    newsState.articles = [
+      article('older', '08'),
+      article('middle', '09'),
+      article('newer', '10'),
+      article('pick', '12'),
+    ];
+    newsState.pick = article('pick', '12');
+    renderWithProviders(<News />);
+    expect(screen.getByTestId('latest-headlines')).toHaveTextContent('newer,middle,older');
+    expect(screen.getByTestId('personalized')).toHaveTextContent('lead,newer,middle,older,pick');
+  });
+
   it('puts archive discovery before the feed', () => {
     renderWithProviders(<News />);
     expect(screen.getByRole('navigation', { name: 'Browse news' })).toHaveTextContent(
