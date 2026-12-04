@@ -46,7 +46,7 @@ export function SinglePage({
   readingTail,
 }: {
   type: string;
-  layout?: 'default' | 'knowledge' | 'product';
+  layout?: 'default' | 'knowledge' | 'editorial' | 'product';
   reading?: React.ReactNode;
   readingTail?: React.ReactNode;
   eyebrow?: React.ReactNode;
@@ -80,9 +80,10 @@ export function SinglePage({
   /** Compact opening and section rhythm for task-first location pages. */
   density?: 'default' | 'compact' | 'dense';
 }) {
+  const isKnowledgeLayout = layout === 'knowledge' || layout === 'editorial';
   const masthead = (
     <>
-      {layout === 'knowledge' ? (
+      {isKnowledgeLayout ? (
         <header className="knowledge-bento-masthead">
           <div className="knowledge-bento-title-line">
             <h1>{title}</h1>
@@ -112,7 +113,7 @@ export function SinglePage({
         <div
           className={cn(
             'flex flex-wrap items-center gap-2',
-            layout === 'knowledge' && 'knowledge-bento-actions',
+            isKnowledgeLayout && 'knowledge-bento-actions',
             density === 'compact' ? 'mt-4' : 'mt-6',
           )}
         >
@@ -125,7 +126,7 @@ export function SinglePage({
       {tags && (
         <div
           className={
-            layout === 'knowledge' ? 'knowledge-bento-notes' : density === 'dense' ? 'mt-2' : 'mt-4'
+            isKnowledgeLayout ? 'knowledge-bento-notes' : density === 'dense' ? 'mt-2' : 'mt-4'
           }
         >
           {tags}
@@ -137,7 +138,7 @@ export function SinglePage({
   const opening = (
     <div
       className={cn(
-        layout === 'knowledge'
+        isKnowledgeLayout
           ? 'knowledge-bento-opening'
           : layout === 'product'
             ? 'rounded-panel bg-track-pink p-6 text-track-ring md:p-8'
@@ -179,7 +180,11 @@ export function SinglePage({
       as="article"
       flush
       data-single-page=""
-      className={cn(layout === 'knowledge' && 'knowledge-bento', className)}
+      className={cn(
+        isKnowledgeLayout && 'knowledge-bento',
+        layout === 'editorial' && 'knowledge-topic',
+        className,
+      )}
     >
       <KnowledgeBento enabled={layout === 'knowledge'}>
         {layout === 'product' ? (
@@ -190,11 +195,32 @@ export function SinglePage({
               {purchase}
             </div>
           </div>
-        ) : layout !== 'knowledge' ? (
+        ) : layout === 'default' ? (
           opening
         ) : null}
 
-        {layout === 'knowledge' ? (
+        {layout === 'editorial' ? (
+          <>
+            <div
+              className={cn('knowledge-topic-hero', headerMedia && 'knowledge-topic-hero-media')}
+            >
+              {opening}
+              {headerMedia && <div className="knowledge-topic-photo">{headerMedia}</div>}
+            </div>
+            <div className="knowledge-topic-columns">
+              <div className="knowledge-topic-main">
+                {reading && <div className="knowledge-topic-reading">{reading}</div>}
+                {readingTail && <div className="knowledge-bento-modules">{readingTail}</div>}
+              </div>
+              {rail && (
+                <aside data-testid="single-rail" className="knowledge-topic-rail">
+                  {rail}
+                </aside>
+              )}
+            </div>
+            <div className="knowledge-bento-modules knowledge-topic-body">{body}</div>
+          </>
+        ) : layout === 'knowledge' ? (
           <>
             <div className="knowledge-bento-lead">
               <div className="knowledge-bento-main">
@@ -269,7 +295,7 @@ export function SinglePage({
           // no recommendations) must not leave a ruled, padded empty band.
           <div
             className={cn(
-              layout === 'knowledge'
+              isKnowledgeLayout
                 ? 'knowledge-bento-footer empty:hidden'
                 : layout === 'product'
                   ? 'flex flex-col gap-4 empty:hidden'
