@@ -250,7 +250,9 @@ describe('Image', () => {
 
   it('does not wait for thumbnails clipped outside their horizontal group', () => {
     stubLoadState({ complete: false, naturalWidth: 0 });
-    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function () {
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: HTMLElement,
+    ) {
       const left = this.getAttribute('alt') === 'back' ? 200 : 0;
       return {
         top: 0,

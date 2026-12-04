@@ -5,6 +5,7 @@ import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { useBrandVocab } from '@/hooks/useMarketplaceBrands';
 import { DEPARTMENT_LABELS } from '@/lib/marketplaceTaxonomy';
 import { resolveImageUrl } from '@/utils/resolveImageUrl';
+import { buildCfSrcSet } from '@/utils/cloudflareOptimizations';
 
 interface Suggestion {
   kind: 'listing' | 'brand' | 'department';
@@ -202,8 +203,12 @@ export function MarketplaceSearchSuggestions({
                   {s.imageUrl && (
                     <img
                       src={s.imageUrl}
+                      srcSet={buildCfSrcSet(s.imageUrl, [32, 64, 96])}
+                      sizes="32px"
                       alt=""
                       loading="lazy"
+                      decoding="async"
+                      onError={(event) => event.currentTarget.removeAttribute('srcset')}
                       className="h-full w-full object-cover"
                     />
                   )}
