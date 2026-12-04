@@ -235,36 +235,37 @@ const NewsCardImpl = ({
     return (
       <LocalizedLink
         to={`/news/${article.slug}`}
-        className="group block relative overflow-hidden rounded-container no-underline text-inherit focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="group grid relative overflow-hidden rounded-container no-underline text-inherit focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <div className="relative w-full aspect-[16/9] md:aspect-[21/9] overflow-hidden bg-muted">
-          <ExternalImg
-            loading={priority ? 'eager' : 'lazy'}
-            fetchPriority={priority ? 'high' : 'auto'}
-            decoding="async"
-            referrerPolicy="no-referrer"
-            cfWidth={imageWidth}
-            sizes={imageSizes}
-            src={effectiveImage}
-            alt=""
-            role="presentation"
-            width={1600}
-            height={900}
-            className="block w-full h-full object-cover group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-            onError={() => setImgFailed(true)}
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent"
-          />
-        </div>
-        <div className="absolute inset-x-0 bottom-0 p-6 md:p-10 text-white">
+        {hasImage && (
+          <div className="relative w-full aspect-[16/9] md:aspect-auto md:min-h-96 md:[grid-area:1/1] overflow-hidden bg-muted">
+            <ExternalImg
+              loading={priority ? 'eager' : 'lazy'}
+              fetchPriority={priority ? 'high' : 'auto'}
+              decoding="async"
+              referrerPolicy="no-referrer"
+              cfWidth={imageWidth}
+              sizes={imageSizes}
+              src={effectiveImage}
+              alt=""
+              role="presentation"
+              width={1600}
+              height={900}
+              className="md:absolute md:inset-0 block w-full h-full object-cover group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+              onError={() => setImgFailed(true)}
+            />
+            <div aria-hidden="true" className="hidden md:block absolute inset-0 bg-black/65" />
+          </div>
+        )}
+        <div
+          className={`relative p-4 md:p-10 ${hasImage ? 'bg-surface-container-low md:bg-transparent md:text-white md:[grid-area:1/1] md:self-end' : 'bg-surface-container-low'}`}
+        >
           {eyebrowParts.length > 0 && (
             <p className="text-2xs uppercase tracking-wider opacity-90 flex items-center gap-2">
               {fresh && (
                 <span
                   aria-hidden="true"
-                  className="inline-block w-1.5 h-1.5 rounded-full bg-white animate-pulse motion-reduce:animate-none"
+                  className="inline-block w-1.5 h-1.5 rounded-full bg-current animate-pulse motion-reduce:animate-none"
                 />
               )}
               {eyebrowParts.join(' · ')}
@@ -273,7 +274,7 @@ const NewsCardImpl = ({
           {/* Rank 2. This was `md:text-hero` — 76px, the same size as the
               IssueMasthead h1 above it — so the lead story tied the page title
               and the masthead never won. Measured on production. */}
-          <h2 className="m-0 mt-2 font-display text-display leading-[0.95] tracking-tight max-w-4xl">
+          <h2 className="m-0 mt-2 font-display text-headline md:text-display leading-snug md:leading-[0.95] tracking-tight max-w-4xl break-words">
             {safeTitle}
           </h2>
           {langBadge}
@@ -284,7 +285,7 @@ const NewsCardImpl = ({
           )}
           {/* Dark plate, not bg-muted: these sit on a photo with white type, and
               a light chip put white text on near-white (~1.4:1). */}
-          <div className="mt-6 flex items-center gap-2 text-2xs font-bold uppercase tracking-wider">
+          <div className="mt-6 flex flex-wrap items-center gap-2 text-2xs font-bold uppercase tracking-wider">
             {authorName && (
               <span className="inline-flex items-center gap-1 rounded-element bg-black/55 px-2 py-1 text-white backdrop-blur-sm">
                 By {authorName}

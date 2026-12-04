@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { beforeEach, describe, it, expect, vi } from 'vitest';
 import type { ReactNode } from 'react';
 import { renderWithProviders, screen } from '@/test/test-utils';
 
@@ -19,13 +19,28 @@ vi.mock('@/hooks/useEntityImageAssets', () => ({
   useEntityImageAssets: () => ({ assets: new Map() }),
 }));
 
-const newsState = vi.hoisted(() => ({ loading: false }));
+const newsState = vi.hoisted(() => ({
+  loading: false,
+  error: null as string | null,
+  refetch: vi.fn(),
+}));
+vi.mock('@/hooks/useNewsFront', () => ({
+  useNewsFront: () => ({
+    articles: [],
+    loading: newsState.loading,
+    error: newsState.error,
+    refetch: newsState.refetch,
+  }),
+}));
+vi.mock('@/hooks/useRealtimeNewsInserts', () => ({
+  useRealtimeNewsInserts: () => ({ count: 0, reset: vi.fn() }),
+}));
 vi.mock('@/hooks/useNews', () => ({
   useNewsArticles: () => ({
     articles: [],
     loading: newsState.loading,
-    error: null,
-    refetch: vi.fn(),
+    error: newsState.error,
+    refetch: newsState.refetch,
   }),
   incrementArticleViews: vi.fn(),
   useNewsSources: () => [],
@@ -60,6 +75,33 @@ vi.mock('@/components/routing/LocalizedLink', () => ({
 import News from '../News';
 
 describe('News page', () => {
+  beforeEach(() => {
+    newsState.loading = false;
+    newsState.error = null;
+    newsState.refetch.mockClear();
+  });
+  it('puts archive discovery before the feed', () => {
+    renderWithProviders(<News />);
+    expect(screen.getByRole('navigation', { name: 'Browse news' })).toHaveTextContent(
+      'Search all news',
+    );
+  });
+  it('announces loading', () => {
+    newsState.loading = true;
+    renderWithProviders(<News />);
+    expect(screen.getByRole('status', { name: 'Loading news' })).toBeInTheDocument();
+  });
+  it('provides a retry when feeds fail', () => {
+    newsState.error = 'Network error';
+    renderWithProviders(<News />);
+    expect(screen.getByRole('alert')).toHaveTextContent('Some news could not be loaded');
+    screen.getByRole('button', { name: 'Try again' }).click();
+    expect(newsState.refetch).toHaveBeenCalledTimes(2);
+  });
+  it('announces an empty feed', () => {
+    renderWithProviders(<News />);
+    expect(screen.getByRole('status')).toHaveTextContent('No stories available yet');
+  });
   it('renders without crashing when articles list is empty', () => {
     renderWithProviders(<News />);
     expect(screen.getByTestId('issue-masthead')).toBeInTheDocument();
