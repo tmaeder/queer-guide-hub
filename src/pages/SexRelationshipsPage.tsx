@@ -1,3 +1,4 @@
+import { FeedbackButton } from '@/components/feedback/FeedbackButton';
 import { KnowledgeSectionIntro } from '@/components/knowledge/KnowledgeSectionIntro';
 import { KNOWLEDGE_SECTION_PHOTOS } from '@/config/knowledgeEditorial';
 import { KnowledgeTopics } from '@/components/knowledge/KnowledgeTopics';
@@ -148,18 +149,16 @@ export default function SexRelationshipsPage() {
               aria-labelledby={`${section.id}-heading`}
               className="scroll-mt-40 grid grid-cols-[minmax(0,1fr)_7rem] gap-x-4 gap-y-4 py-8 first:pt-0 sm:grid-cols-[minmax(0,1fr)_13.5rem] sm:gap-x-8 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-x-12 lg:py-10"
             >
-              <div className="col-start-1 row-start-1">
-                <h2
-                  id={`${section.id}-heading`}
-                  className="text-balance font-display text-headline leading-tight"
-                >
-                  {t(`sexRelationships.topics.${section.id}.title`)}
-                </h2>
-                <p className="mt-2 max-w-reading text-body leading-relaxed text-muted-foreground">
-                  {t(`sexRelationships.topics.${section.id}.description`)}
-                </p>
-              </div>
-              <ul className="col-span-2 row-start-2 m-0 grid list-none gap-x-6 p-0 sm:col-span-1 sm:col-start-1 xl:grid-cols-2">
+              <h2
+                id={`${section.id}-heading`}
+                className="col-span-2 row-start-1 text-balance font-display text-headline leading-tight sm:col-span-1"
+              >
+                {t(`sexRelationships.topics.${section.id}.title`)}
+              </h2>
+              <p className="col-start-1 row-start-2 max-w-reading text-body leading-relaxed text-muted-foreground">
+                {t(`sexRelationships.topics.${section.id}.description`)}
+              </p>
+              <ul className="col-span-2 row-start-3 m-0 grid list-none gap-x-6 p-0 sm:col-span-1 sm:col-start-1 xl:grid-cols-2">
                 {section.links.map((slug) => (
                   <li key={slug} className="border-b border-border-hairline">
                     <LocalizedLink
@@ -179,12 +178,12 @@ export default function SexRelationshipsPage() {
               </ul>
               <LocalizedLink
                 to={`/tags/c/${section.category}`}
-                className="col-span-2 col-start-1 row-start-3 inline-flex min-h-11 items-center gap-2 justify-self-start text-13 underline underline-offset-4 hover:text-muted-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground sm:col-span-1"
+                className="col-span-2 col-start-1 row-start-4 inline-flex min-h-11 items-center gap-2 justify-self-start text-13 underline underline-offset-4 hover:text-muted-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground sm:col-span-1"
               >
                 {t(`sexRelationships.topics.${section.id}.browse`)}
                 <TransitIcon name="arrow-right" size={16} />
               </LocalizedLink>
-              <div className="col-start-2 row-start-1 min-w-0 sm:row-span-3">
+              <div className="col-start-2 row-start-2 min-w-0 sm:row-span-4 sm:row-start-1">
                 <SexRelationshipsPhoto
                   photo={section.photo}
                   alt={t(`sexRelationships.photos.${section.photo}`)}
@@ -217,6 +216,9 @@ export default function SexRelationshipsPage() {
         </section>
         <div id="all-topics" className="scroll-mt-24">
           <KnowledgeTopics section="sex-relationships" />
+        </div>
+        <div data-inline-contribution className="md:hidden">
+          <FeedbackButton inline />
         </div>
       </PageContainer>
     </>
