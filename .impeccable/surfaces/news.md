@@ -35,7 +35,7 @@ Reuse panel radius for tiles and reading panels. Tile content uses 24px padding,
 
 ## Components
 
-**The Contained Media Rule.** Editorial photography occupies dedicated, edge-to-edge 16:9 frames above text; wide tiles move media to a full-height side frame occupying two fifths from medium widths. Podcast artwork uses square frames and contain sizing. Missing or failed photos remove the media frame and leave a colored text tile. This rule applies to the editorial tile variants, not every legacy card variant or story coverage thumbnail.
+**The Contained Media Rule.** Editorial photography occupies dedicated, edge-to-edge 16:9 frames above text; wide tiles move media to a full-height side frame occupying two fifths from medium widths. Podcast artwork uses square frames and contain sizing. Public publisher photos route through the existing first-party R2 pull-through mirror while image registry assets load. Never send the browser directly to publisher hosts or mirror private signed media. Missing or failed photos remove the media frame and leave a colored text tile. This rule applies to the editorial tile variants, not every legacy card variant or story coverage thumbnail.
 
 **The Independent Save Rule.** Article navigation uses a sibling whole-tile link with the cleaned title as its accessible name. Save remains a separate control above that link. Keep source and share actions available in article headers and preserve the existing ending continuation to the original report or episode.
 
