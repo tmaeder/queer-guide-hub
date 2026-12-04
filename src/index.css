@@ -4417,3 +4417,7 @@ label a:hover {
 .knowledge-observance .knowledge-article-sources :focus-visible {
   outline-color: hsl(var(--track-ring)) !important;
 }
+
+.knowledge-article-introduction .bg-muted {
+  background: hsl(var(--track-ring) / 0.08);
+}
