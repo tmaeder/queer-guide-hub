@@ -83,7 +83,9 @@ export default function News() {
     if (editorsPick) unique.delete(editorsPick.id);
     return [...unique.values()]
       .sort(
-        (a, b) => new Date(b.published_at ?? 0).getTime() - new Date(a.published_at ?? 0).getTime(),
+        (a, b) =>
+          (Date.parse(String(b.published_at ?? '')) || 0) -
+          (Date.parse(String(a.published_at ?? '')) || 0),
       )
       .slice(0, 3) as Article[];
   }, [articles, featured, leadArticle, editorsPick]);
