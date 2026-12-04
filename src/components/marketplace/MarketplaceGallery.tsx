@@ -67,7 +67,7 @@ export function MarketplaceGallery({ listingId, images, title }: MarketplaceGall
           <img
             src={current.full}
             alt={current.alt || title}
-            className="aspect-square w-full object-contain"
+            className="aspect-square w-full object-contain lg:max-h-[calc(100svh-var(--header-pinned-bottom)-10rem)]"
             onError={() => setFailed((prev) => new Set(prev).add(safeActive))}
           />
         </div>
