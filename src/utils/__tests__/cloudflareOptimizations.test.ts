@@ -30,6 +30,8 @@ describe('buildCfImageUrl', () => {
     const out = buildCfImageUrl(src, { width: 800 });
     expect(out).toContain(`/${toR2ImageUrl(src)}`);
     expect(out).not.toContain('shopify');
+    expect(out).toContain('?source_format=webp');
+    expect(toR2ImageUrl(src)).not.toContain('source_format');
   });
 
   it('checks existence before serving cached user-uploaded images', () => {
@@ -84,7 +86,8 @@ describe('initCloudflareOptimizations', () => {
 });
 
 it('never routes private signed images through public image resizing', () => {
-  const source = 'https://img.queer.guide/private/user-photos/12345678-1234-1234-1234-123456789abc?expires=1800000000&signature=test';
+  const source =
+    'https://img.queer.guide/private/user-photos/12345678-1234-1234-1234-123456789abc?expires=1800000000&signature=test';
   expect(buildCfImageUrl(source, { width: 320 })).toBe(source);
   expect(buildCfSrcSet(source)).toBeUndefined();
 });

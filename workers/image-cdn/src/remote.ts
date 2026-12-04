@@ -22,6 +22,47 @@ const PREFIX = 'remote/';
 // Honest, contactable bot UA — Wikimedia's policy requires one, and a fake
 // browser UA from a datacenter is what bot walls key on.
 const UA = 'QueerGuideImageMirror/1.1 (+https://queer.guide; images mirrored for display)';
+// AVIF inputs require an Enterprise Images plan; negotiate a resizable master.
+const SOURCE_ACCEPT = 'image/webp,image/jpeg,image/png,image/gif,image/avif;q=0,image/*;q=0.5';
+
+function fetchSource(source: URL): Promise<Response> {
+  const url = new URL(source.href);
+  if (url.hostname === 'cdn.shopify.com') url.searchParams.set('format', 'webp');
+  return fetch(url.href, {
+    headers: { 'User-Agent': UA, Accept: SOURCE_ACCEPT, Referer: `${source.origin}/` },
+    redirect: 'follow',
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    cf: { cacheTtl: 3600 },
+  });
+}
+
+async function readImageBody(response: Response): Promise<ArrayBuffer | null> {
+  const reader = response.body?.getReader();
+  if (!reader) return null;
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > MAX_BYTES) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const body = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    body.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return body.buffer;
+}
 
 export function decodeSource(token: string): URL | null {
   try {
@@ -31,7 +72,12 @@ export function decodeSource(token: string): URL | null {
     if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
     const host = url.hostname.toLowerCase();
     // Loop / internal-network guard.
-    if (host === 'img.queer.guide' || host === 'localhost' || /^(127|10|192\.168|169\.254)\./.test(host)) return null;
+    if (
+      host === 'img.queer.guide' ||
+      host === 'localhost' ||
+      /^(127|10|192\.168|169\.254)\./.test(host)
+    )
+      return null;
     return url;
   } catch {
     return null;
@@ -45,8 +91,9 @@ export function decodeSource(token: string): URL | null {
  */
 export function isPrivateSource(url: URL): boolean {
   return (
-    /\.supabase\.(co|in)\/storage\/v1\/(object|render\/image)\/(sign|authenticated)\//i.test(url.href) ||
-    /[?&]X-Amz-Signature=/i.test(url.search)
+    /\.supabase\.(co|in)\/storage\/v1\/(object|render\/image)\/(sign|authenticated)\//i.test(
+      url.href,
+    ) || /[?&]X-Amz-Signature=/i.test(url.search)
   );
 }
 
@@ -113,20 +160,94 @@ export async function handleRemote(
     // A copy made before private URLs were excluded is removed the first time
     // its URL is asked for again — the only way it could be reached.
     ctx.waitUntil(bucket.delete(key));
-    return new Response(head ? null : 'Not found', { status: 404, headers: { ...cors, 'Cache-Control': 'no-store' } });
+    return new Response(head ? null : 'Not found', {
+      status: 404,
+      headers: { ...cors, 'Cache-Control': 'no-store' },
+    });
   }
 
+  const cache = (caches as unknown as { default: Cache }).default;
   const stored = head ? await bucket.head(key) : await bucket.get(key);
   if (stored) {
     const ct = stored.httpMetadata?.contentType || 'image/jpeg';
+    // Preserve archived Storage originals. Only renegotiate external mirrors,
+    // keeping their existing key so ownership and erasure references still work.
+    if (
+      new URL(req.url).searchParams.get('source_format') === 'webp' &&
+      ct.toLowerCase().startsWith('image/avif') &&
+      !source.pathname.startsWith('/storage/v1/')
+    ) {
+      const repairMiss = new Request(`https://img.queer.guide/__miss/${key}/resize-source`);
+      if (!(await cache.match(repairMiss))) {
+        try {
+          const response = await fetchSource(source);
+          const declared = Number(response.headers.get('Content-Length') || 0);
+          const bytes = response.ok && declared <= MAX_BYTES ? await readImageBody(response) : null;
+          if (!bytes) await response.body?.cancel();
+          const type =
+            bytes &&
+            acceptableImage(response.headers.get('Content-Type') || '', bytes) &&
+            sniffImageType(bytes);
+          if (
+            bytes &&
+            type &&
+            ['image/webp', 'image/jpeg', 'image/png', 'image/gif'].includes(type)
+          ) {
+            const updated = await bucket.put(key, bytes, {
+              onlyIf: { etagMatches: stored.etag },
+              httpMetadata: { contentType: type },
+              customMetadata: { ...stored.customMetadata, source: source.href.slice(0, 1024) },
+            });
+            if (!head) await (stored as R2ObjectBody).body.cancel().catch(() => {});
+            if (updated)
+              return new Response(head ? null : bytes, {
+                headers: {
+                  ...okHeaders(cors, type, bytes.byteLength, updated.httpEtag),
+                  'X-Mirror': 'reformatted',
+                },
+              });
+            // An erasure or another refresh won the conditional write. Never
+            // resurrect or serve the upstream bytes after that race.
+            const current = head ? await bucket.head(key) : await bucket.get(key);
+            if (!current)
+              return new Response(null, {
+                status: 404,
+                headers: { ...cors, 'Cache-Control': 'no-store' },
+              });
+            return new Response(head ? null : (current as R2ObjectBody).body, {
+              headers: {
+                ...okHeaders(
+                  cors,
+                  current.httpMetadata?.contentType || 'image/jpeg',
+                  current.size,
+                  current.httpEtag,
+                ),
+                'X-Mirror': 'hit',
+              },
+            });
+          }
+        } catch {
+          /* Keep the existing public copy available if renegotiation fails. */
+        }
+        ctx.waitUntil(
+          cache.put(
+            repairMiss,
+            new Response('unsupported-source', {
+              headers: { 'Cache-Control': `max-age=${TRANSIENT_TTL}` },
+            }),
+          ),
+        );
+      }
+    }
     const body = head ? null : (stored as R2ObjectBody).body;
-    return new Response(body, { headers: { ...okHeaders(cors, ct, stored.size, stored.httpEtag), 'X-Mirror': 'hit' } });
+    return new Response(body, {
+      headers: { ...okHeaders(cors, ct, stored.size, stored.httpEtag), 'X-Mirror': 'hit' },
+    });
   }
 
   // Negative cache in the colo's Cache API so a dead source is not re-fetched
   // on every page view.
   const missKey = new Request(`https://img.queer.guide/__miss/${key}`);
-  const cache = (caches as unknown as { default: Cache }).default;
   const cachedMiss = await cache.match(missKey);
   if (cachedMiss) {
     const [reason, ttl] = (await cachedMiss.text()).split(' ');
@@ -134,24 +255,18 @@ export async function handleRemote(
   }
   const fail = (reason: string, permanent: boolean) => {
     const ttl = permanent ? PERMANENT_TTL : TRANSIENT_TTL;
-    ctx.waitUntil(cache.put(missKey, new Response(`${reason} ${ttl}`, { headers: { 'Cache-Control': `max-age=${ttl}` } })));
+    ctx.waitUntil(
+      cache.put(
+        missKey,
+        new Response(`${reason} ${ttl}`, { headers: { 'Cache-Control': `max-age=${ttl}` } }),
+      ),
+    );
     return notFound(reason, ttl);
   };
 
   let res: Response;
   try {
-    res = await fetch(source.href, {
-      headers: {
-        'User-Agent': UA,
-        Accept: 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8',
-        // Merchant/Shopify-own-domain stores hotlink-protect on Referer; their
-        // own origin always passes.
-        Referer: `${source.origin}/`,
-      },
-      redirect: 'follow',
-      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-      cf: { cacheTtl: 3600 },
-    });
+    res = await fetchSource(source);
   } catch {
     return fail('timeout', false);
   }
@@ -164,7 +279,13 @@ export async function handleRemote(
     // 404/410/400 mean the image is gone; anything else may clear up.
     return fail(`upstream-${res.status}`, [400, 404, 410].includes(res.status));
   }
-  const body = await res.arrayBuffer();
+  let body: ArrayBuffer | null;
+  try {
+    body = await readImageBody(res);
+  } catch {
+    return fail('timeout', false);
+  }
+  if (!body) return fail('too-large', true);
   const storedType = acceptableImage(ct, body);
   if (!storedType) return fail(`not-image:${ct || 'none'}`, true);
 
