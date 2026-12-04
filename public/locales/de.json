@@ -210,7 +210,7 @@
     "places": {
       "search": "Länder, Städte und queere Viertel suchen",
       "scope": "In Queer Guide erfasste Orte. Queere Viertel umfassen Nachbarschaften und Stadtteile.",
-      "directory": "Geografisches Verzeichnis",
+      "directory": "Vollständiges Verzeichnis",
       "unassignedCountry": "Land nicht erfasst",
       "unassignedCity": "Stadt nicht erfasst",
       "browseCountry": "Städte und Viertel ansehen",
@@ -241,7 +241,13 @@
         "NA": "Nordamerika",
         "OC": "Ozeanien",
         "SA": "Südamerika"
-      }
+      },
+      "featureDescription": "Städte und queere Viertel.",
+      "featuredPlaces": "Ausgewählte Orte",
+      "featuredCities": "Ausgewählte Städte",
+      "citiesCommunities": "Städte, Communitys, queere Viertel",
+      "browseAll": "Alle Orte anzeigen",
+      "browseContinent": "Nach Kontinent stöbern"
     }
   },
   "eventTypes": {
