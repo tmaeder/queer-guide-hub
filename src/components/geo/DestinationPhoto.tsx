@@ -36,7 +36,7 @@ export function DestinationPhoto({
     <figure
       className={cn(
         'm-0 min-w-0',
-        bento && 'flex h-full flex-col bg-card text-card-foreground',
+        bento && 'flex h-full flex-col overflow-hidden rounded-panel bg-card text-card-foreground',
         collapseWhenMissing && 'not-has-[img]:hidden',
       )}
       data-testid="destination-title-photo"
