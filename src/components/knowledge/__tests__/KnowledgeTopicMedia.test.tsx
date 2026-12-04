@@ -21,7 +21,12 @@ describe('Curated topic media', () => {
       new Set(credits.map((credit: { originalSha256: string }) => credit.originalSha256)).size,
     ).toBe(assets.length);
     const files = assets.flatMap((asset) => [asset.file, ...(asset.poster ? [asset.poster] : [])]);
-    expect(readdirSync(directory).sort()).toEqual([...files, 'credits.json'].sort());
+    const previousFiles = credits.flatMap(
+      (credit: { previousFiles?: string[] }) => credit.previousFiles ?? [],
+    );
+    expect(readdirSync(directory).sort()).toEqual(
+      [...files, ...previousFiles, 'credits.json'].sort(),
+    );
     for (const [slug, asset] of Object.entries(KNOWLEDGE_TOPIC_MEDIA)) {
       expect(asset.width).toBeGreaterThan(0);
       expect(asset.height).toBeGreaterThan(0);
@@ -32,9 +37,11 @@ describe('Curated topic media', () => {
       expect(provenance.originalSha256).toMatch(/^[a-f0-9]{64}$/);
       const bytes = readFileSync(resolve(directory, asset.file));
       expect(bytes.length).toBeGreaterThan(1000);
-      expect(bytes.length).toBeLessThan(2_000_000);
+      expect(bytes.length).toBeLessThan(asset.kind === 'video' ? 8_000_000 : 300_000);
       if (asset.kind === 'video') {
         expect(provenance.audio).toBe(false);
+        expect(provenance.encoding.crf).toBeLessThanOrEqual(20);
+        expect(Math.max(asset.width, asset.height)).toBeGreaterThanOrEqual(1080);
         expect(provenance.duration).toBeLessThanOrEqual(10);
         expect(asset.poster).toBeTruthy();
       }

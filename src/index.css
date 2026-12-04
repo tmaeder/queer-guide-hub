@@ -1056,6 +1056,10 @@ body {
   outline-offset: 2px !important;
 }
 
+.knowledge-overview-tile :focus-visible {
+  outline-color: hsl(var(--track-ring)) !important;
+}
+
 :focus:not(:focus-visible) {
   outline: none;
 }
@@ -4088,6 +4092,7 @@ label a:hover {
 }
 
 .knowledge-topic-motion {
+  position: relative;
   display: flex;
   height: 100%;
   flex-direction: column;
@@ -4111,6 +4116,17 @@ label a:hover {
 .knowledge-topic-photo figcaption {
   margin: 0;
   padding-inline: 1.5rem;
+}
+
+.knowledge-topic-photo .knowledge-topic-motion-credit {
+  position: absolute;
+  inset-inline-end: 0.5rem;
+  bottom: 0.5rem;
+  display: flex;
+  justify-content: flex-end;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
 }
 
 .knowledge-topic-photo .knowledge-flag-context {

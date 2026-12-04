@@ -48,10 +48,16 @@ export function KnowledgeTopicMedia({
           />
         )}
       </div>
-      <figcaption className="mt-1 text-13 text-muted-foreground">
+      <figcaption
+        className={
+          illustration
+            ? 'knowledge-topic-motion-credit text-13'
+            : 'mt-1 text-13 text-muted-foreground'
+        }
+      >
         <a
           href={media.source}
-          className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+          className={`inline-flex min-h-11 items-center underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current ${illustration ? 'pointer-events-auto bg-foreground/80 px-4 text-background' : 'hover:text-foreground'}`}
         >
           {media.credit}
         </a>
