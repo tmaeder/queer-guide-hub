@@ -54,6 +54,17 @@ describe('podcastEpisodeJsonLd', () => {
     expect(series.url).toBe('https://queer.guide/podcasts/sounds-fake-but-okay');
   });
 
+  it.each([null, undefined, ''])(
+    'keeps a retired episode without advertising missing audio (%s)',
+    (audioUrl) => {
+      const ld = JSON.parse(JSON.stringify(podcastEpisodeJsonLd({ ...ep, audioUrl })));
+      expect(ld['@type']).toBe('PodcastEpisode');
+      expect(ld.url).toBe(`https://queer.guide/news/${ep.slug}`);
+      expect(ld.partOfSeries.name).toBe(ep.showName);
+      expect(ld).not.toHaveProperty('associatedMedia');
+    },
+  );
+
   it('omits the series rather than inventing one when the show is unknown', () => {
     expect(podcastEpisodeJsonLd({ ...ep, showName: null }).partOfSeries).toBeUndefined();
   });
