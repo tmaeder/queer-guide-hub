@@ -58,17 +58,17 @@ export function KnowledgeSectionIntro({
   title,
   introduction,
   photo,
+  media,
   primary,
   secondary,
   children,
 }: {
   title: string;
   introduction: string;
-  photo: EditorialPhoto;
   primary: { to: string; label: string };
   secondary?: { to: string; label: string };
   children?: ReactNode;
-}) {
+} & ({ photo: EditorialPhoto; media?: never } | { photo?: never; media: ReactNode })) {
   const { pathname, search } = useLocation();
   const destination = (to: string) => (to.startsWith('#') ? `${pathname}${search}${to}` : to);
   return (
@@ -114,7 +114,7 @@ export function KnowledgeSectionIntro({
         )}
       </div>
       <div className="min-w-0 self-start rounded-panel bg-card p-4 md:p-8 lg:col-span-5">
-        <KnowledgePhoto photo={photo} priority />
+        {media ?? (photo && <KnowledgePhoto photo={photo} priority />)}
       </div>
     </div>
   );

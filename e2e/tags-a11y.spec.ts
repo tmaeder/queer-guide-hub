@@ -1,3 +1,5 @@
+import { KNOWLEDGE_SECTIONS } from '../src/config/knowledgeSections';
+import { KNOWLEDGE_CATEGORY_PHOTOS } from '../src/config/knowledgeCategoryPhotos';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { waitForAppReady } from './support/appReady';
@@ -105,4 +107,83 @@ test('the sticky spine does not cover the first result after a letter jump', asy
     return !!hit && !el.contains(hit) && hit !== el;
   });
   expect(covered, 'a result is occluded by the sticky spine').toBe(false);
+});
+
+// One contract across every section/category and the specialist reference tools.
+// Signed out: this must never depend on an admin's saved age affirmation.
+test.describe('Knowledge layout and navigation consistency', () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  const routes = [
+    '/tags?q=consent',
+    ...KNOWLEDGE_SECTIONS.map((section) => section.to),
+    ...Object.keys(KNOWLEDGE_CATEGORY_PHOTOS).map((slug) => `/tags/c/${slug}`),
+    '/tags/rights-by-country',
+    '/tags/rights-by-country/sources',
+    '/tags/rights-by-country/methodology',
+    '/tags/rights-by-country/trans',
+    '/tags/sti-guide',
+    '/tags/interactions',
+  ];
+
+  for (const path of routes) {
+    test(`${path} keeps section navigation, credited media and working introduction links`, async ({
+      page,
+    }) => {
+      test.setTimeout(90_000);
+      await page.goto(path);
+      const nav = page.getByRole('navigation', { name: 'Knowledge sections', exact: true });
+      await expect(nav.getByRole('link')).toHaveCount(KNOWLEDGE_SECTIONS.length, {
+        timeout: 30_000,
+      });
+      await expect(page.locator('main h1')).toHaveCount(1);
+      await expect(page.locator('main h1')).not.toHaveText('Knowledge', { timeout: 30_000 });
+      const intro = page.locator('.knowledge-section-intro');
+      const photo = (await intro.count())
+        ? intro.locator('img').first()
+        : page.locator('main img').first();
+      await expect(photo).toBeVisible({ timeout: 30_000 });
+      await expect
+        .poll(
+          () =>
+            photo.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0),
+          { timeout: 30_000 },
+        )
+        .toBe(true);
+      const figure = photo.locator('xpath=ancestor::figure[1]');
+      await expect(figure.locator('figcaption a').first()).toBeVisible();
+      if (await intro.count()) {
+        const missingTargets = await intro.locator('a[href*="#"]').evaluateAll((links) =>
+          links
+            .filter((link) => {
+              const url = new URL((link as HTMLAnchorElement).href);
+              return (
+                url.pathname === location.pathname &&
+                url.hash &&
+                !document.getElementById(decodeURIComponent(url.hash.slice(1)))
+              );
+            })
+            .map((link) => link.getAttribute('href')),
+        );
+        expect(missingTargets).toEqual([]);
+      }
+      for (const width of [320, 1280]) {
+        await page.setViewportSize({ width, height: 900 });
+        await waitForAppReady(page);
+        await expect
+          .poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth))
+          .toBeLessThanOrEqual(0);
+        if (path.startsWith('/tags?')) {
+          const result = await new AxeBuilder({ page })
+            .include('main')
+            .withTags(WCAG_TAGS)
+            .analyze();
+          const blocking = result.violations.filter(
+            (violation) => violation.impact === 'serious' || violation.impact === 'critical',
+          );
+          expect(blocking, JSON.stringify(blocking, null, 2)).toEqual([]);
+        }
+      }
+    });
+  }
 });
