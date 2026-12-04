@@ -89,7 +89,7 @@ for migration_file in migration_files:
                 assert proof['value'] == s['description'] and proof['source_urls'] == s['sources']
                 assert proof['previous']['value'] == s['old_description']
                 assert proof['previous']['provenance']['source'] == 'prior-source'
-                if migration_file.name.endswith(('_destination_guide_introductions_batch3.sql', '_destination_guide_introductions_batch4.sql', '_destination_guide_introductions_batch5.sql')):
+                if migration_file.name.endswith(('_destination_guide_introductions_batch3.sql', '_destination_guide_introductions_batch4.sql', '_destination_guide_introductions_batch5.sql', '_destination_guide_introductions_batch6.sql')):
                     assert row['field_provenance']['editorial_hook']['previous'] == {
                         'value': s['old_hook'],
                         'provenance': {'value': s['old_hook'], 'source': 'prior-hook'}}
@@ -109,7 +109,8 @@ for migration_file in migration_files:
                         original.setdefault(key, value)
                     exclusions = [dict(id='00000000-0000-0000-0000-000000000001'),
                         dict(slug='namesake'), dict(description='Concurrent text'),
-                        dict(latitude=54), dict(city_id=None), dict(queer_village_id=None),
+                        dict(latitude=54), dict(city_id=None), dict(queer_village_id=(
+                            None if original['queer_village_id'] is not None else '00000000-0000-0000-0000-000000000003')),
                         dict(website='https://example.org/'), dict(verified=True),
                         dict(seo_indexable=False), dict(safety_gated=True),
                         dict(duplicate_of_id='00000000-0000-0000-0000-000000000002'),
@@ -117,6 +118,7 @@ for migration_file in migration_files:
                         dict(description_i18n={'fr': 'Concurrent translation'})]
                     venue_rows = [original]
                     for i, change in enumerate(exclusions):
+                        assert any(original.get(key) != value for key, value in change.items()), 'Exclusion must change guarded data'
                         row = copy.deepcopy(original); row.update(change); row['marker'] = f'control-{i}'
                         venue_rows.append(row)
                     venue_columns = ('id uuid,slug text,name text,city text,city_id uuid,queer_village_id uuid,'
@@ -143,6 +145,8 @@ for migration_file in migration_files:
                             'timezone': 'America/New_York', 'postal_code': '20737',
                             'latitude': 38.9699609, 'longitude': -76.937281,
                             'website': 'https://burtonsgrill.com/locations/md/riverdale-park/'},
+                        'cafe-eclipse': {'city': 'Lowell', 'postal_code': '01852',
+                            'website': 'https://www.cafeeclipse.com/'},
                     }[subject['slug']]
                     for key, value in expected.items():
                         assert fixed[key] == value, 'Wrong source-bound fact: '+key

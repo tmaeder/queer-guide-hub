@@ -60,7 +60,8 @@ const SORT_ICONS: Record<TagSort, TransitIconName> = {
   recent: 'sparkle',
 };
 
-const SEG = 'inline-flex shrink-0 items-center gap-0.5 rounded-element bg-muted p-0.5';
+const SEG =
+  'inline-flex shrink-0 items-center gap-0.5 rounded-element bg-muted p-0.5 text-foreground';
 
 function IconToggle({
   icon,
@@ -91,6 +92,7 @@ function IconToggle({
 }
 
 interface TagsFilterSpineProps {
+  contained?: boolean;
   q: string;
   onQ: (v: string) => void;
   view: TagView;
@@ -106,6 +108,7 @@ interface TagsFilterSpineProps {
 }
 
 export function TagsFilterSpine({
+  contained = false,
   q,
   onQ,
   view,
@@ -125,17 +128,18 @@ export function TagsFilterSpine({
     <>
       <div
         className={cn(
-          `sticky ${STICKY_UNDER_HEADER} z-30 overflow-hidden rounded-container border-b border-border-hairline sticky-glass`,
-          PAGE_BLEED,
+          !contained &&
+            `sticky ${STICKY_UNDER_HEADER} z-30 overflow-hidden rounded-container border-b border-border-hairline sticky-glass`,
+          !contained && PAGE_BLEED,
         )}
       >
         <div
           className={cn(
             'mx-auto flex max-w-page flex-wrap items-center gap-x-4 gap-y-2 py-1 md:py-2',
-            PAGE_BLEED_GUTTER,
+            !contained && PAGE_BLEED_GUTTER,
           )}
         >
-          <div className="relative min-w-0 basis-full sm:basis-auto sm:flex-1">
+          <div className="relative min-w-0 basis-full rounded-element bg-background text-foreground sm:basis-auto sm:flex-1">
             <label htmlFor="tags-search" className="sr-only">
               {t('tags.spine.searchLabel', 'Search the glossary')}
             </label>
@@ -157,7 +161,7 @@ export function TagsFilterSpine({
           <div
             role="tablist"
             aria-label={t('tags.view.label', 'Display')}
-            className="inline-flex gap-0.5 rounded-element bg-muted p-0.5"
+            className="inline-flex gap-0.5 rounded-element bg-muted p-0.5 text-foreground"
           >
             {VIEW_TABS.map(({ key, icon, labelKey, fallback }, i) => (
               <button

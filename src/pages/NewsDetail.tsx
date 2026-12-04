@@ -19,7 +19,6 @@ import { Image } from '@/components/ui/Image';
 import { FavoriteButton } from '@/components/ui/favorite-button';
 import { ReportButton } from '@/components/moderation/ReportButton';
 import { estimateReadingTime } from '@/lib/share';
-import { useIsMobile } from '@/hooks/use-mobile';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchNewsCategories } from '@/hooks/usePageFetchers';
 import {
@@ -82,7 +81,6 @@ export default function NewsDetail() {
   const [dbCategories, setDbCategories] = useState<DbCategory[]>([]);
   const { markRead } = useUserNewsReads();
   const { isAdmin, editMode } = useAdminEditMode();
-  const isMobile = useIsMobile();
 
   const loading = !slug || loaded?.slug !== slug;
   const data = loaded && loaded.slug === slug ? loaded.data : null;
@@ -320,90 +318,116 @@ export default function NewsDetail() {
   const ending = articleEnding({ isPodcast, truncated: bodyTruncated, sourceName });
 
   return (
-    <PageContainer>
+    <PageContainer className="flex flex-col gap-4">
       <ReadingProgressBar />
 
-      {/* Editorial header */}
-      <header className="mb-4 flex flex-col gap-6 rounded-panel bg-track-pink p-6 text-track-ring md:p-8 xl:flex-row xl:items-start xl:justify-between">
-        <div className="min-w-0 flex-1">
-          {isPodcast && showSlug && sourceName && (
-            <LocalizedLink
-              to={`/podcasts/${showSlug}`}
-              className="mb-4 inline-flex min-h-11 items-center gap-1.5 text-13 font-medium text-foreground"
-            >
-              <ArrowLeft size={14} aria-hidden="true" />
-              {t('newsDetail.backToShow', 'Back to {{show}}', { show: sourceName })}
-            </LocalizedLink>
+      <div
+        data-news-article-hero=""
+        className="grid overflow-hidden rounded-panel bg-track-pink text-track-ring lg:has-[figure_img]:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]"
+      >
+        <figure className="m-0 flex min-w-0 flex-col overflow-hidden bg-card text-card-foreground not-has-[img]:hidden">
+          <Image
+            src={heroSrc}
+            alt={cleanTitle(article.title)}
+            aspect={isPodcast ? 'square' : 'card'}
+            frameClassName="lg:aspect-auto lg:min-h-80 lg:flex-1"
+            className="lg:absolute lg:inset-0"
+            sizes="(min-width: 1024px) 55vw, 100vw"
+            fit={isPodcast ? 'contain' : 'cover'}
+            imageRole="hero"
+            rounded="none"
+            priority
+            collapseWhenMissing
+            fallbackEntityType="news"
+            fallbackKey={article.id}
+          />
+          {article.image_attribution && (
+            <figcaption className="p-4 text-2xs text-muted-foreground">
+              {article.image_attribution}
+            </figcaption>
           )}
+        </figure>
 
-          {/* Eyebrow: category · source · fresh · credibility */}
-          <div className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-2">
-            {categoryLabel && <Eyebrow className="text-inherit">{categoryLabel}</Eyebrow>}
-            {sourceName && (
-              <>
-                {categoryLabel && <span className="text-2xs text-inherit">·</span>}
-                <Eyebrow className="text-inherit">{sourceName}</Eyebrow>
-              </>
-            )}
-            {fresh && (
-              <span className="ml-1 inline-flex items-center gap-1">
-                <span
-                  className="inline-block h-1.5 w-1.5 rounded-full bg-foreground animate-pulse"
-                  aria-hidden="true"
-                />
-                <Eyebrow className="text-inherit">{t('newsDetail.fresh', 'New')}</Eyebrow>
-              </span>
-            )}
-          </div>
-
-          {/* Title */}
-          <div className="mb-4 flex flex-wrap items-center gap-2">
-            <h1 className="m-0 text-headline font-bold leading-tight tracking-tight md:text-display">
-              <Editable
-                contentType="news_articles"
-                recordId={article.id}
-                field="title"
-                value={article.title}
-                onSaved={(next) => patchArticle({ title: String(next ?? '') })}
-              >
-                {cleanTitle(localizedNewsTitle(article, i18n.language))}
-              </Editable>
-            </h1>
-            <ContentLangBadge language={article.content_language} text={article.title} />
-            {article.is_featured && (
-              <Badge variant="default" className="text-2xs">
-                {t('newsDetail.featured', 'Featured')}
-              </Badge>
-            )}
-          </div>
-
-          {/* Dek */}
-          {dek && dek !== cleanTitle(article.title) && (
-            <p className="mb-4 max-w-[60ch] text-body-lg leading-relaxed text-inherit">{dek}</p>
-          )}
-
-          {/* Meta row */}
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-13 text-inherit">
-            {authorName && (
+        <header className="flex min-w-0 flex-col gap-4 p-6 md:p-8">
+          <div className="min-w-0">
+            {isPodcast && showSlug && sourceName && (
               <LocalizedLink
-                to={`/news/all?author=${encodeURIComponent(article.author ?? authorName)}`}
-                className="flex items-center gap-1 text-inherit no-underline hover:text-foreground hover:underline"
-                title={t('newsDetail.moreByAuthor', 'More by {{author}}', { author: authorName })}
+                to={`/podcasts/${showSlug}`}
+                className="mb-4 inline-flex min-h-11 items-center gap-1.5 text-13 font-medium text-foreground"
               >
-                <User size={14} />
-                {t('newsDetail.byAuthor', 'By {{author}}', { author: authorName })}
+                <ArrowLeft size={14} aria-hidden="true" />
+                {t('newsDetail.backToShow', 'Back to {{show}}', { show: sourceName })}
               </LocalizedLink>
             )}
-            {article.published_at && (
-              <span className="flex items-center gap-1">
-                <Calendar size={14} />
-                {format(new Date(article.published_at), 'MMMM d, yyyy')}
-              </span>
+
+            {/* Eyebrow: category · source · fresh · credibility */}
+            <div className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-2">
+              {categoryLabel && <Eyebrow className="text-inherit">{categoryLabel}</Eyebrow>}
+              {sourceName && (
+                <>
+                  {categoryLabel && <span className="text-2xs text-inherit">·</span>}
+                  <Eyebrow className="text-inherit">{sourceName}</Eyebrow>
+                </>
+              )}
+              {fresh && (
+                <span className="ml-1 inline-flex items-center gap-1">
+                  <span
+                    className="inline-block h-1.5 w-1.5 rounded-full bg-foreground animate-pulse"
+                    aria-hidden="true"
+                  />
+                  <Eyebrow className="text-inherit">{t('newsDetail.fresh', 'New')}</Eyebrow>
+                </span>
+              )}
+            </div>
+
+            {/* Title */}
+            <div className="mb-4 flex flex-wrap items-center gap-2">
+              <h1 className="m-0 break-words text-balance text-headline font-bold leading-tight tracking-tight md:text-display">
+                <Editable
+                  contentType="news_articles"
+                  recordId={article.id}
+                  field="title"
+                  value={article.title}
+                  onSaved={(next) => patchArticle({ title: String(next ?? '') })}
+                >
+                  {cleanTitle(localizedNewsTitle(article, i18n.language))}
+                </Editable>
+              </h1>
+              <ContentLangBadge language={article.content_language} text={article.title} />
+              {article.is_featured && (
+                <Badge variant="default" className="text-2xs">
+                  {t('newsDetail.featured', 'Featured')}
+                </Badge>
+              )}
+            </div>
+
+            {/* Dek */}
+            {dek && dek !== cleanTitle(article.title) && (
+              <p className="mb-4 max-w-[60ch] text-body-lg leading-relaxed text-inherit">{dek}</p>
             )}
-            {readMins && (
-              <span className="flex items-center gap-1">
-                <BookOpen size={14} />
-                {/* Computed from the FULL stored body, which is deliberate: before
+
+            {/* Meta row */}
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-13 text-inherit">
+              {authorName && (
+                <LocalizedLink
+                  to={`/news/all?author=${encodeURIComponent(article.author ?? authorName)}`}
+                  className="flex items-center gap-1 text-inherit no-underline hover:text-foreground hover:underline"
+                  title={t('newsDetail.moreByAuthor', 'More by {{author}}', { author: authorName })}
+                >
+                  <User size={14} />
+                  {t('newsDetail.byAuthor', 'By {{author}}', { author: authorName })}
+                </LocalizedLink>
+              )}
+              {article.published_at && (
+                <span className="flex items-center gap-1">
+                  <Calendar size={14} />
+                  {format(new Date(article.published_at), 'MMMM d, yyyy')}
+                </span>
+              )}
+              {readMins && (
+                <span className="flex items-center gap-1">
+                  <BookOpen size={14} />
+                  {/* Computed from the FULL stored body, which is deliberate: before
                     clicking through, the useful fact is how long the whole article
                     is, not how long our excerpt is. But in the byline row of a page
                     that renders ~1200 characters, a bare "9 min read" reads as a
@@ -412,140 +436,118 @@ export default function NewsDetail() {
                     news_articles.content averages 3,789 chars and Washington Blade
                     17,077 against a 1200-char bound, so the mismatch is the common
                     case, not an edge one. Name the subject; don't drop the number. */}
-                {bodyTruncated && sourceName
-                  ? t('newsDetail.minReadAtSource', '{{count}} min read at {{source}}', {
-                      count: readMins,
-                      source: sourceName,
-                    })
-                  : bodyTruncated
-                    ? t('newsDetail.minReadFull', 'full article: {{count}} min read', {
+                  {bodyTruncated && sourceName
+                    ? t('newsDetail.minReadAtSource', '{{count}} min read at {{source}}', {
                         count: readMins,
+                        source: sourceName,
                       })
-                    : t('newsDetail.minRead', '{{count}} min read', { count: readMins })}
-              </span>
+                    : bodyTruncated
+                      ? t('newsDetail.minReadFull', 'full article: {{count}} min read', {
+                          count: readMins,
+                        })
+                      : t('newsDetail.minRead', '{{count}} min read', { count: readMins })}
+                </span>
+              )}
+            </div>
+
+            {/* Podcast episode: listening comes before any action that leaves. */}
+            {isPodcast && !article.audio_url && (
+              <p className="mt-6 text-muted-foreground">
+                {t(
+                  'newsDetail.audioUnavailable',
+                  'Audio unavailable here. See the publisher for access.',
+                )}
+              </p>
+            )}
+            {isPodcast && article.audio_url && (
+              <div className="mt-6 max-w-[68ch]">
+                <PodcastPlayer
+                  articleId={article.id}
+                  audioUrl={article.audio_url}
+                  title={cleanTitle(article.title)}
+                  durationSeconds={article.duration_seconds}
+                  showName={sourceName ?? null}
+                  artwork={article.image_url ?? null}
+                  href={slug ? `/news/${slug}` : null}
+                />
+              </div>
             )}
           </div>
 
-          {/* Podcast episode: listening comes before any action that leaves. */}
-          {isPodcast && !article.audio_url && (
-            <p className="mt-6 text-muted-foreground">
-              {t(
-                'newsDetail.audioUnavailable',
-                'Audio unavailable here. See the publisher for access.',
-              )}
-            </p>
-          )}
-          {isPodcast && article.audio_url && (
-            <div className="mt-6 max-w-[68ch]">
-              <PodcastPlayer
-                articleId={article.id}
-                audioUrl={article.audio_url}
-                title={cleanTitle(article.title)}
-                durationSeconds={article.duration_seconds}
-                showName={sourceName ?? null}
-                artwork={article.image_url ?? null}
-                href={slug ? `/news/${slug}` : null}
-              />
-            </div>
-          )}
-        </div>
-
-        {/* Action row — the shared single action bar: one primary verb (the
+          {/* Action row — the shared single action bar: one primary verb (the
             source), save + share, and report behind the overflow menu. */}
-        <div className="flex flex-shrink-0 flex-wrap items-center gap-2">
-          {isAdmin && (
-            <EditorsPickToggle
-              articleId={article.id}
-              initialValue={!!article.is_editors_pick}
-              onChange={(next) => patchArticle({ is_editors_pick: next })}
-            />
-          )}
-          <DetailActionBar
-            primary={
-              /* An episode's primary verb is the player above; its original
+          <div className="flex flex-shrink-0 flex-wrap items-center gap-2">
+            {isAdmin && (
+              <EditorsPickToggle
+                articleId={article.id}
+                initialValue={!!article.is_editors_pick}
+                onChange={(next) => patchArticle({ is_editors_pick: next })}
+              />
+            )}
+            <DetailActionBar
+              primary={
+                /* An episode's primary verb is the player above; its original
                  page is offered once, in the attribution at the end. */
-              isPodcast ? undefined : (
-                <Button asChild>
-                  <a href={article.url} target="_blank" rel="noopener noreferrer">
-                    <ExternalLink size={16} aria-hidden="true" />
-                    {sourceName
-                      ? t('newsDetail.readAtNamedSource', 'Read at {{source}}', {
-                          source: sourceName,
-                        })
-                      : t('newsDetail.readAtSource', 'Read at source')}
-                  </a>
-                </Button>
-              )
-            }
-            save={<FavoriteButton itemId={article.id} type="news" size="tap" />}
-            share={
-              <ShareMenu
-                url={window.location.href}
-                title={articleTitle}
-                label={t('newsDetail.share', 'Share')}
-                iconOnly
-                variant="ghost"
-                size="default"
-                entity={{
-                  entity_table: 'news_articles',
-                  entity_id: article.id,
-                  title: articleTitle ?? article.title,
-                  subtitle: sourceName ?? null,
-                  image_url: article.image_url ?? null,
-                  path: `/news/${slug ?? article.id}`,
-                }}
-              />
-            }
-            more={[
-              <ReportButton
-                key="report"
-                showLabel
-                contentType="news_article"
-                contentId={article.id}
-              />,
-            ]}
-            admin={
-              /* `news_articles` — the registry key (the table), not the singular
+                isPodcast ? undefined : (
+                  <Button asChild>
+                    <a href={article.url} target="_blank" rel="noopener noreferrer">
+                      <ExternalLink size={16} aria-hidden="true" />
+                      {sourceName
+                        ? t('newsDetail.readAtNamedSource', 'Read at {{source}}', {
+                            source: sourceName,
+                          })
+                        : t('newsDetail.readAtSource', 'Read at source')}
+                    </a>
+                  </Button>
+                )
+              }
+              save={<FavoriteButton itemId={article.id} type="news" size="tap" />}
+              share={
+                <ShareMenu
+                  url={window.location.href}
+                  title={articleTitle}
+                  label={t('newsDetail.share', 'Share')}
+                  iconOnly
+                  variant="ghost"
+                  size="default"
+                  entity={{
+                    entity_table: 'news_articles',
+                    entity_id: article.id,
+                    title: articleTitle ?? article.title,
+                    subtitle: sourceName ?? null,
+                    image_url: article.image_url ?? null,
+                    path: `/news/${slug ?? article.id}`,
+                  }}
+                />
+              }
+              more={[
+                <ReportButton
+                  key="report"
+                  showLabel
+                  contentType="news_article"
+                  contentId={article.id}
+                />,
+              ]}
+              admin={
+                /* `news_articles` — the registry key (the table), not the singular
                  `news_article` the ReportButton uses for its own taxonomy. */
-              <AdminEditButton
-                contentType="news_articles"
-                contentId={article.id}
-                contentName={articleTitle}
-                currentData={article as unknown as Record<string, unknown>}
-                onSaved={() => window.location.reload()}
-                exportable
-              />
-            }
-          />
-        </div>
-      </header>
-
-      {/* Hero image, AFTER the headline: a reader scans headline, byline and
-          source first. No placeholder: when the image is missing or fails, the
-          slot (and its caption) disappears. */}
-      <figure className="group mb-6 overflow-hidden rounded-panel bg-card p-4 not-has-[img]:hidden">
-        <Image
-          src={heroSrc}
-          alt={cleanTitle(article.title)}
-          heightPx={isPodcast ? (isMobile ? 300 : 440) : isMobile ? 220 : 440}
-          fit={isPodcast ? 'contain' : 'cover'}
-          imageRole="hero"
-          rounded="container"
-          priority
-          collapseWhenMissing
-          fallbackEntityType="news"
-          fallbackKey={article.id}
-        />
-        {article.image_attribution && (
-          <figcaption className="mt-4 px-2 text-2xs text-muted-foreground">
-            {article.image_attribution}
-          </figcaption>
-        )}
-      </figure>
+                <AdminEditButton
+                  contentType="news_articles"
+                  contentId={article.id}
+                  contentName={articleTitle}
+                  currentData={article as unknown as Record<string, unknown>}
+                  onSaved={() => window.location.reload()}
+                  exportable
+                />
+              }
+            />
+          </div>
+        </header>
+      </div>
 
       <IntegrityNotice flags={article.integrity_flags} />
 
-      <div className="mt-6">
+      <div className="empty:hidden">
         <PersonalizationRibbon
           countryIds={article.country_ids}
           cityIds={article.city_ids}
@@ -700,12 +702,12 @@ export default function NewsDetail() {
         </div>
       </div>
 
-      <FromTheGlossary tags={tags} className="mt-12" />
+      <FromTheGlossary tags={tags} className="mt-8" />
 
-      <div className="mt-12">
+      <div className="mt-8 empty:hidden">
         <MilestonesForEntity entityType="news" entityId={article.id} />
       </div>
-      <RelatedNewsRail articleId={article.id} className="mt-12" />
+      <RelatedNewsRail articleId={article.id} className="mt-8" />
     </PageContainer>
   );
 }
