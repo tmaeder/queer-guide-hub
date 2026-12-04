@@ -101,7 +101,7 @@ export function SinglePage({
           status={status}
           lead={lead}
           compact={density !== 'default'}
-          size={layout === 'product' || density === 'dense' ? 'compact' : 'default'}
+          size={layout === 'product' ? 'product' : density === 'dense' ? 'compact' : 'default'}
         />
       )}
       {summary && (
@@ -141,7 +141,7 @@ export function SinglePage({
         isKnowledgeLayout
           ? 'knowledge-bento-opening'
           : layout === 'product'
-            ? 'rounded-panel bg-track-pink p-6 text-track-ring md:p-8'
+            ? 'rounded-panel bg-card p-6 text-card-foreground md:p-8'
             : 'border-b border-border-hairline',
         layout !== 'product' &&
           (density === 'dense' ? 'py-4' : density === 'compact' ? 'py-6' : 'py-8'),
@@ -332,7 +332,7 @@ export function SingleSection({
   id?: string;
   title: string;
   note?: string;
-  variant?: 'default' | 'compact';
+  variant?: 'default' | 'compact' | 'product';
   children: React.ReactNode;
   className?: string;
 }) {
@@ -340,7 +340,15 @@ export function SingleSection({
     // Clears the sticky section bar as well as the header (which the root's
     // scroll-padding-top already covers); see `--section-bar-h` in RouteStrip.
     <section id={id} className={cn(SECTION_SCROLL_MARGIN, className)}>
-      <h2 className="font-display text-headline leading-tight">{title}</h2>
+      <h2
+        className={
+          variant === 'product'
+            ? 'font-sans text-lg font-semibold leading-tight md:text-title'
+            : 'font-display text-headline leading-tight'
+        }
+      >
+        {title}
+      </h2>
       {note && <p className="mt-1 text-13 leading-relaxed text-muted-foreground">{note}</p>}
       <div className={variant === 'compact' ? 'mt-2' : 'mt-4'}>{children}</div>
     </section>
