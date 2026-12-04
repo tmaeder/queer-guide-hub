@@ -71,12 +71,12 @@ test('reduced motion shows the illustrative poster without downloading video', a
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const videoRequests: string[] = [];
   page.on('request', (request) => {
-    if (request.url().endsWith('/images/knowledge/topics/drag.mp4'))
+    if (/\/images\/knowledge\/topics\/drag-[a-f0-9]+\.mp4$/.test(request.url()))
       videoRequests.push(request.url());
   });
   await page.goto('/tags/drag');
   const image = page.locator('#photo img');
-  await expect(image).toHaveAttribute('src', '/images/knowledge/topics/drag.webp');
+  await expect(image).toHaveAttribute('src', /\/images\/knowledge\/topics\/drag-[a-f0-9]+\.webp$/);
   await expect
     .poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth))
     .toBeGreaterThan(0);

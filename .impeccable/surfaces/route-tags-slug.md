@@ -30,3 +30,5 @@ QG library media refinement: 74 individually reviewed destinations use 58 unique
 Latest user direction: videos act as illustrations, autoplay silently without player UI, and fill the responsive bento. Use muted autoplay loops, playsInline, reviewed object-cover crops and a flexible desktop stage that follows the adjacent introduction height; phones retain a 4:3 stage. Reduced-motion preference replaces clips with their still posters. Video credits overlay the lower edge; no white caption strip.
 
 Latest refinement: video fills the complete tile, including its bottom edge. Retain a compact overlaid source credit. Encode again from original footage at up to 1920px with H.264 CRF20 and high-quality posters; preserve silent autoplay, crop positions and reduced-motion behaviour.
+
+High-quality clips and posters use content-hashed filenames. Retain the previous derivatives at their original paths for cached clients; list these retained files in the source-credit manifest.

@@ -21,7 +21,12 @@ describe('Curated topic media', () => {
       new Set(credits.map((credit: { originalSha256: string }) => credit.originalSha256)).size,
     ).toBe(assets.length);
     const files = assets.flatMap((asset) => [asset.file, ...(asset.poster ? [asset.poster] : [])]);
-    expect(readdirSync(directory).sort()).toEqual([...files, 'credits.json'].sort());
+    const previousFiles = credits.flatMap(
+      (credit: { previousFiles?: string[] }) => credit.previousFiles ?? [],
+    );
+    expect(readdirSync(directory).sort()).toEqual(
+      [...files, ...previousFiles, 'credits.json'].sort(),
+    );
     for (const [slug, asset] of Object.entries(KNOWLEDGE_TOPIC_MEDIA)) {
       expect(asset.width).toBeGreaterThan(0);
       expect(asset.height).toBeGreaterThan(0);
