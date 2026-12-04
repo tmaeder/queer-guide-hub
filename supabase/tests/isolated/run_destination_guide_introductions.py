@@ -59,7 +59,7 @@ insert into public.geo_places(id,place_type,name) values('00000000-0000-0000-000
             assert 'parent' in str(error) and 'not found' in str(error)
         else:
             raise AssertionError('Missing parent was accepted')
-        parent_seed = subprocess.run(['node','scripts/ci/snapshot-fixtures.mjs','seed-geo-parents'],
+        parent_seed = subprocess.run(['node','scripts/ci/seed-city-refresh-migration.mjs','geo-parents'],
             cwd=ROOT, env={**os.environ,'DB_URL':'postgresql://127.0.0.1/postgres'},
             text=True,capture_output=True,check=True).stdout
         sql(parent_seed)

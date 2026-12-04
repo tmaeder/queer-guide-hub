@@ -49,7 +49,10 @@ describe('next SEO discovery release', () => {
           ? [{ name: 'District <one>', slug: 'district-one' }]
           : [{ name: 'Unpublished district', slug: 'unpublished' }];
       if (table === 'venues')
-        return gated && filter.includes('safety_gated=eq.false')
+        return gated &&
+          filter.includes('safety_gated=eq.false') &&
+          filter.includes('review_status=neq.archived') &&
+          filter.includes('closed_at=is.null')
           ? [{ name: 'Published venue', slug: 'published-venue' }]
           : [{ name: 'Private venue', slug: 'private-venue' }];
       if (table === 'events')
@@ -95,7 +98,9 @@ describe('next SEO discovery release', () => {
         : filter.includes('queer_village_id=eq.district-id') &&
             filter.includes('seo_indexable=eq.true') &&
             filter.includes('safety_gated=eq.false') &&
-            filter.includes('duplicate_of_id=is.null')
+            filter.includes('duplicate_of_id=is.null') &&
+            filter.includes('review_status=neq.archived') &&
+            filter.includes('closed_at=is.null')
           ? [{ name: 'Venue', slug: 'venue' }]
           : [{ name: 'Wrong district', slug: 'wrong-district' }],
     );

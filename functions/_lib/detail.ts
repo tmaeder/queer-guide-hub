@@ -1573,7 +1573,7 @@ async function cityDetail(
           'name,slug,address,category,venue_subtype,foursquare_rating',
           // Safety layer — never list high-risk-country venues in the
           // prerendered city page (service-role fetch bypasses RLS).
-          `city_id=eq.${cityId}&slug=not.is.null&seo_indexable=eq.true&safety_gated=eq.false&duplicate_of_id=is.null&order=foursquare_rating.desc.nullslast,slug.asc`,
+          `city_id=eq.${cityId}&slug=not.is.null&seo_indexable=eq.true&safety_gated=eq.false&duplicate_of_id=is.null&review_status=neq.archived&closed_at=is.null&order=foursquare_rating.desc.nullslast,slug.asc`,
           24,
         ).catch(() => [])
       : Promise.resolve([]),
@@ -1980,7 +1980,7 @@ async function villageDetail(
         env,
         'venues',
         'name,slug',
-        `queer_village_id=eq.${villageId}&slug=not.is.null&seo_indexable=eq.true&safety_gated=eq.false&duplicate_of_id=is.null`,
+        `queer_village_id=eq.${villageId}&slug=not.is.null&seo_indexable=eq.true&safety_gated=eq.false&duplicate_of_id=is.null&review_status=neq.archived&closed_at=is.null`,
         24,
         'quality_score.desc.nullslast,slug.asc',
       ).catch(() => [])

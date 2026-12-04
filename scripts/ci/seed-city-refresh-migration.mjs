@@ -2,6 +2,21 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertLocalDatabase } from './snapshot-fixtures.mjs';
 
+// The capped spine can omit parents still referenced by sampled city rows.
+// Rebuild only missing public reference rows, in hierarchy order, locally.
+export function geoParentSeedSql(databaseUrl) {
+  assertLocalDatabase(databaseUrl);
+  return `begin;
+insert into public.geo_places(id,place_type,parent_id,name)
+select id,'continent',null,name from public.continents on conflict(id) do nothing;
+insert into public.geo_places(id,place_type,parent_id,name)
+select id,'region',continent_id,name from public.regions on conflict(id) do nothing;
+insert into public.geo_places(id,place_type,parent_id,name,slug,seo_indexable)
+select id,'country',coalesce(region_id,continent_id),name,slug,seo_indexable
+from public.countries on conflict(id) do nothing;
+commit;`;
+}
+
 // Private automation rows are excluded from the anonymous CI snapshot. These
 // dependencies satisfy the migration's native-contract checks without network
 // calls, credentials, or a command capable of touching a production service.
@@ -22,5 +37,6 @@ commit;`;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  process.stdout.write(cityRefreshMigrationSeedSql(process.env.DB_URL) + '\n');
+  const sql = process.argv[2] === 'geo-parents' ? geoParentSeedSql : cityRefreshMigrationSeedSql;
+  process.stdout.write(sql(process.env.DB_URL) + '\n');
 }
