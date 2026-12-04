@@ -133,7 +133,7 @@ export default function NewsDetail() {
     // A podcast episode is not a NewsArticle. Emitting one with no audio in it
     // meant nothing could ever surface these 8,000+ URLs as listenable.
     jsonLd: article
-      ? article.media_type === 'podcast' && article.audio_url
+      ? article.media_type === 'podcast'
         ? podcastEpisodeJsonLd({
             title: articleTitle ?? '',
             // The route param, not a column: NewsArticleFull is the shape
@@ -429,6 +429,14 @@ export default function NewsDetail() {
           </div>
 
           {/* Podcast episode: listening comes before any action that leaves. */}
+          {isPodcast && !article.audio_url && (
+            <p className="mt-6 text-muted-foreground">
+              {t(
+                'newsDetail.audioUnavailable',
+                'Audio unavailable here. See the publisher for access.',
+              )}
+            </p>
+          )}
           {isPodcast && article.audio_url && (
             <div className="mt-6 max-w-[68ch]">
               <PodcastPlayer

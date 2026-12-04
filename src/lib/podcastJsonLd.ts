@@ -27,7 +27,7 @@ export interface EpisodeLdInput {
   excerpt?: string | null;
   imageUrl?: string | null;
   publishedAt?: string | null;
-  audioUrl: string;
+  audioUrl?: string | null;
   durationSeconds?: number | null;
   showName?: string | null;
   showSlug?: string | null;
@@ -42,15 +42,17 @@ export function podcastEpisodeJsonLd(ep: EpisodeLdInput): Record<string, unknown
     datePublished: ep.publishedAt || undefined,
     image: ep.imageUrl || undefined,
     url: `https://queer.guide/news/${ep.slug}`,
-    associatedMedia: {
-      '@type': 'AudioObject',
-      contentUrl: ep.audioUrl,
-      // The overwhelming majority of this corpus is mpeg; the feeds do declare
-      // a type, but we do not store it, and guessing per-extension would be a
-      // claim we cannot back. One honest default beats a wrong specific one.
-      encodingFormat: 'audio/mpeg',
-      duration: isoDuration(ep.durationSeconds),
-    },
+    associatedMedia: ep.audioUrl
+      ? {
+          '@type': 'AudioObject',
+          contentUrl: ep.audioUrl,
+          // The overwhelming majority of this corpus is mpeg; the feeds do declare
+          // a type, but we do not store it, and guessing per-extension would be a
+          // claim we cannot back. One honest default beats a wrong specific one.
+          encodingFormat: 'audio/mpeg',
+          duration: isoDuration(ep.durationSeconds),
+        }
+      : undefined,
     timeRequired: isoDuration(ep.durationSeconds),
     partOfSeries: ep.showName
       ? {
