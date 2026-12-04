@@ -210,7 +210,7 @@
     "places": {
       "search": "البحث عن دول ومدن وأحياء كويرية",
       "scope": "الأماكن المسجلة في Queer Guide. تشمل القرى الأحياء والمناطق الكويرية.",
-      "directory": "الدليل الجغرافي",
+      "directory": "الدليل الكامل",
       "unassignedCountry": "الدولة غير مسجلة",
       "unassignedCity": "المدينة غير مسجلة",
       "browseCountry": "تصفح المدن والأحياء",
@@ -241,7 +241,13 @@
         "NA": "أمريكا الشمالية",
         "OC": "أوقيانوسيا",
         "SA": "أمريكا الجنوبية"
-      }
+      },
+      "featureDescription": "مدن وأحياء كويرية.",
+      "featuredPlaces": "أماكن مختارة",
+      "featuredCities": "مدن مختارة",
+      "citiesCommunities": "مدن ومجتمعات وأحياء كويرية",
+      "browseAll": "عرض جميع الأماكن",
+      "browseContinent": "تصفح حسب القارة"
     }
   },
   "eventTypes": {

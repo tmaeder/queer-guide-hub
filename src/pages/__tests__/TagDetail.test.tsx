@@ -613,10 +613,7 @@ describe('Sex & relationships article photography', () => {
     const { container } = renderPage();
     await screen.findByRole('heading', { level: 1, name: 'Communication' });
     const image = container.querySelector('#photo img')!;
-    expect(image).toHaveAttribute(
-      'src',
-      '/images/knowledge/sex-relationships/shared-moment-1120.webp',
-    );
+    expect(image).toHaveAttribute('src', '/images/knowledge/topics/communication.webp');
     expect(image).toHaveAttribute('loading', 'eager');
     expect(container.querySelector('#photo a')).toHaveAttribute(
       'href',
@@ -633,11 +630,11 @@ describe('Sex & relationships article photography', () => {
     ).toContainElement(screen.getByRole('link', { name: 'Sex & relationships' }));
   });
 
-  it('keeps article photographs behind the existing adult gate', async () => {
+  it.each(['bondage', 'sex-toy'])('keeps %s media behind the existing adult gate', async (slug) => {
     tagRow = {
       ...BASE,
-      slug: 'bondage',
-      name: 'Bondage',
+      slug,
+      name: slug,
       categories: [
         {
           id: 'adult',
@@ -651,6 +648,7 @@ describe('Sex & relationships article photography', () => {
     const { container } = renderPage();
     await screen.findByRole('heading', { name: 'Adult content ahead' });
     expect(container.querySelector('#photo')).not.toBeInTheDocument();
-    expect(container.querySelector('img[src*="sex-relationships"]')).not.toBeInTheDocument();
+    expect(container.querySelector('img[src*="/images/knowledge/"]')).not.toBeInTheDocument();
+    expect(container.querySelector('video')).not.toBeInTheDocument();
   });
 });

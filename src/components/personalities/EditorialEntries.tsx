@@ -2,6 +2,7 @@ import { personalityProfessionLabel } from '@/lib/professionDisplay';
 import { useProfessionFacets } from '@/hooks/usePersonalities';
 import { useBornThisWeek } from '@/hooks/useBornThisWeek';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
+import { buildCfSrcSet } from '@/utils/cloudflareOptimizations';
 import {
   BookOpen,
   Briefcase,
@@ -97,8 +98,12 @@ export function EditorialEntries({ activeProfession, onProfessionSelect }: Edito
                 {p.image_url ? (
                   <img
                     src={p.image_url}
+                    srcSet={buildCfSrcSet(p.image_url, [128, 256, 384])}
+                    sizes="128px"
                     alt={p.name}
                     loading="lazy"
+                    decoding="async"
+                    onError={(event) => event.currentTarget.removeAttribute('srcset')}
                     className="h-full w-full object-cover object-top"
                   />
                 ) : (

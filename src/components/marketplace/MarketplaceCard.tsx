@@ -25,6 +25,7 @@ import { StationBadge } from '@/components/ui/StationBadge';
 import type { MarketplaceSurface } from '@/lib/affiliate/marketplace';
 import { formatListingPrice, getOutboundLink, highlightMatches } from './marketplaceHelpers';
 import { localizedField, type I18nMap } from '@/lib/localizeContent';
+import { buildCfSrcSet } from '@/utils/cloudflareOptimizations';
 
 type MarketplaceListing = Database['public']['Tables']['marketplace_listings']['Row'];
 
@@ -217,8 +218,12 @@ function MarketplaceCardImpl({
             {secondImage && hovered && (
               <img
                 src={secondImage}
+                srcSet={buildCfSrcSet(secondImage, [320, 480, 640, 800])}
+                sizes="auto, (max-width: 640px) 100vw, (max-width: 1024px) 50vw, 500px"
                 alt=""
                 loading="lazy"
+                decoding="async"
+                onError={(event) => event.currentTarget.removeAttribute('srcset')}
                 className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-normal group-hover:opacity-100"
               />
             )}

@@ -4091,6 +4091,27 @@ label a:hover {
   border-radius: 0;
 }
 
+.knowledge-topic-motion {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+}
+
+.knowledge-topic-illustration {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+
+@media (min-width: 1024px) {
+  .knowledge-topic-illustration {
+    flex: 1;
+    min-height: 16rem;
+    aspect-ratio: auto;
+  }
+}
+
 .knowledge-topic-photo figcaption {
   margin: 0;
   padding-inline: 1.5rem;
