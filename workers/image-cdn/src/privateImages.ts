@@ -78,10 +78,16 @@ export async function handlePrivateImage(
     if (!valid) return reply(403);
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') return reply(405);
-  const object =
-    req.method === 'HEAD' ? await env.PRIVATE_IMAGES.head(key) : await env.PRIVATE_IMAGES.get(key);
+  let object: R2Object | null;
+  let body: ReadableStream | null = null;
+  if (req.method === 'HEAD') object = await env.PRIVATE_IMAGES.head(key);
+  else {
+    const stored = await env.PRIVATE_IMAGES.get(key);
+    object = stored;
+    body = stored?.body ?? null;
+  }
   if (!object) return reply(404);
-  return new Response('body' in object ? object.body : null, {
+  return new Response(body, {
     headers: {
       ...responseHeaders,
       'Content-Type': object.httpMetadata?.contentType || 'application/octet-stream',

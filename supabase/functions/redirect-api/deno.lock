@@ -307,6 +307,9 @@
       "integrity": "sha512-Ydggc987+RO0AnWtZ/7Wq9FtNvcrL1b/RO0ud9mWjUPgDrsAAwQSF51sm2hm1XofbU/4jkpGEsLFsZZxU+1DOg=="
     }
   },
+  "remote": {
+    "https://esm.sh/@supabase/supabase-js@2.50.5": "49b6d351ea094bede028a2fe0b2e35a3eb670aa5425f2b3130442ee3e0e985f1"
+  },
   "workspace": {
     "dependencies": [
       "jsr:@supabase/supabase-js@2.50.5",

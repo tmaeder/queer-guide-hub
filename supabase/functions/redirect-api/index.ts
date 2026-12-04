@@ -409,7 +409,7 @@ Deno.serve(async (req: Request) => {
    if(dnsCallback){const result=await db.rpc('redirect_domain_connect_current',{p_actor:user!.id,p_operation:dnsCallback[1],p_configuration:config.fingerprint});if(result.error)return rpcError(result.error);return json(result.data);}
    const [,domain,action]=dnsSetup!;const operation=action as 'discover'|'approve'|'complete';
    const input=domainConnectInput(await boundedJson(req,16384),operation);
-   const result=await runDomainConnectAction(db,user!.id,domain,operation,input,config);if(result.error)return rpcError(result.error);
+   const result=await runDomainConnectAction(db,user!.id,domain,operation,input,config);if(result.error)return rpcError({...result.error,message:result.error.message??'DNS setup unavailable'});
    if(result.data?.retryAfter)return new Response(JSON.stringify({error:'Please wait before checking DNS setup again'}),{status:429,headers:{...cors,'Content-Type':'application/json','Cache-Control':'no-store','Retry-After':String(result.data.retryAfter)}});
    return json(result.data);
   }
