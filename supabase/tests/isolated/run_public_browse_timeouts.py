@@ -330,6 +330,21 @@ end$$;
         sql(final_patch.read_text())
         assert pool_before == [pool_results(*context) for context in contexts]
         print(json.dumps({'recommendationBefore':recommendation_plan_before,'recommendationAfter':recommendation_plans,'poolBefore':pool_plan_before,'poolAfter':pool_plan_after}))
+        sql("""alter table marketplace_listings add column created_at timestamptz;
+          update marketplace_listings set created_at=case when id%19<>0 then '2026-12-04'::timestamptz-id*interval '1 second' end;
+          vacuum analyze marketplace_listings;""")
+        arrivals_queries = [f"select * from marketplace_listings where status='active' and overview_eligible and content_rating in('sfw','suggestive') and created_at>='{cutoff}' order by created_at desc limit 12" for cutoff in ['2026-11-20','2027-01-01']]
+        arrivals_before = [sql('set role '+role+';'+query) for role in ['anon','authenticated'] for query in arrivals_queries]
+        arrivals_plan_before = plan(arrivals_queries[0])
+        arrivals_patch, = (ROOT / 'supabase/migrations').glob('*_shop_new_arrival_loading_index.sql')
+        sql(arrivals_patch.read_text())
+        assert arrivals_before == [sql('set role '+role+';'+query) for role in ['anon','authenticated'] for query in arrivals_queries]
+        arrivals_plans = [plan(query) for query in arrivals_queries]
+        assert all('marketplace_listings_public_new_arrivals_idx' in p['indexes'] and p['sorts']==0 for p in arrivals_plans),arrivals_plans
+        assert arrivals_plans[0]['blocks']<arrivals_plan_before['blocks']/10,(arrivals_plan_before,arrivals_plans)
+        sql(arrivals_patch.read_text())
+        assert arrivals_before == [sql('set role '+role+';'+query) for role in ['anon','authenticated'] for query in arrivals_queries]
+        print(json.dumps({'arrivalsRoleParity':4,'arrivalsBefore':arrivals_plan_before,'arrivalsAfter':arrivals_plans}))
         print(json.dumps({'venueParityCases':2*9*7*2*2,'treeRoleCases':8,'eventsBefore':event_before,'eventsAfter':event_after,'venueBefore':venue_before,'venueAfter':venue_after}))
     finally:
         subprocess.run(control+['-m','immediate','-w','stop'],check=False,stdout=subprocess.DEVNULL)
