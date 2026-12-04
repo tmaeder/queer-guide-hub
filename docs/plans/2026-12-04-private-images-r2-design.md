@@ -15,3 +15,9 @@ Validate anonymous denial, cross-user denial, conversation/trip membership, part
 - Production API fixtures verified ten permission/lifecycle groups, including cross-user denial, gallery visibility changes, chat membership removal, trip membership, staff/partner separation, unsigned/tampered/expired URLs, public resize denial, deletion and account erasure. Disposable accounts and media removed.
 - Worker: 28 tests and strict TypeScript pass. Private API/client/DAM regressions pass; journal failure cleanup has three dedicated tests. Full frontend typecheck has no new errors (574 baseline). Production build, frozen Redirects deployment check, actual root-link contracts and all five native SDK contracts pass.
 - DAM grid/detail previews refuse public URLs for private assets and resolve signed Cloudflare images instead; 11 preview/utility/detail tests pass.
+
+## Post-release erasure verification
+
+Production verification exposed SQLSTATE 57014 before the R2 purge stage: reviewer attribution updates scanned `ingestion_staging` (about 312k rows, 1.8 GB total) and `tag_suggestions`. Added non-null reviewer indexes, built concurrently on production and recorded in `20261204121257_image_erasure_reviewer_indexes`. Both indexes are valid. Ingestion lookup changed from sequential scan cost 69,242 to index scan cost 2.50; tag lookup changed from 1,608 to 2.36.
+
+After this fix, all 11 production private-image permission/lifecycle checks pass, including desktop/mobile Chrome rendering with CORS/CSP and actual account erasure. Public production browser suite passes all 18 tests. DAM public→internal→partner→public round trips preserve bytes and revoke previous delivery URLs. Disposable accounts and objects are removed.
