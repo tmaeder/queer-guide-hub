@@ -515,18 +515,17 @@ export default function KnowledgePlaces() {
     <>
       <KnowledgeHeader
         section="places"
-        editorial
         intro={
-          <div className="grid items-end gap-6 lg:grid-cols-2 lg:gap-12">
-            <div className="flex flex-wrap items-end gap-x-6 gap-y-2">
-              <h1 className="font-display text-display leading-tight md:text-hero">
+          <div className="grid items-start gap-4 lg:grid-cols-2">
+            <div className="knowledge-overview-tile flex min-w-0 flex-wrap items-end gap-x-6 gap-y-4 rounded-panel bg-track-pink p-4 text-track-ring md:p-8">
+              <h1 className="font-display text-headline leading-tight sm:text-display md:text-hero">
                 {t('knowledge.sections.places.label', 'Places')}
               </h1>
-              <p className="max-w-reading flex-1 basis-64 pb-1 text-body leading-relaxed text-muted-foreground">
+              <p className="max-w-reading flex-1 basis-64 pb-1 text-body leading-relaxed">
                 {description}
               </p>
             </div>
-            <div>
+            <div className="knowledge-section-search knowledge-overview-tile min-w-0 rounded-panel bg-track-blue p-4 text-track-ring md:p-8">
               <label htmlFor="places-search" className="mb-2 block text-13 font-bold">
                 {t('knowledge.places.search', 'Search countries, cities and villages')}
               </label>
@@ -535,7 +534,7 @@ export default function KnowledgePlaces() {
                   <Search
                     aria-hidden="true"
                     size={20}
-                    className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground"
+                    className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-track-ring"
                   />
                   <Input
                     id="places-search"

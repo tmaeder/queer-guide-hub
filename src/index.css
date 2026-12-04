@@ -1056,8 +1056,34 @@ body {
   outline-offset: 2px !important;
 }
 
+.knowledge-overview-tile:focus-visible,
 .knowledge-overview-tile :focus-visible {
   outline-color: hsl(var(--track-ring)) !important;
+}
+
+.knowledge-section-search > form {
+  margin-top: 0;
+}
+
+.knowledge-section-search :is(input, select) {
+  color: hsl(var(--track-ring));
+  background-color: hsl(var(--track-ring) / 0.05);
+  border-color: hsl(var(--track-ring) / 0.4);
+  box-shadow: none;
+}
+
+.knowledge-section-search input::placeholder {
+  color: hsl(var(--track-ring) / 0.7);
+}
+
+.knowledge-section-search select option {
+  color: hsl(var(--foreground));
+  background-color: hsl(var(--card));
+}
+
+.knowledge-section-search button[type='submit'] {
+  color: white;
+  background-color: hsl(var(--track-ring));
 }
 
 :focus:not(:focus-visible) {
