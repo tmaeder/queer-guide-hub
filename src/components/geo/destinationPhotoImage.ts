@@ -9,7 +9,7 @@
  * for the hero twice (the preload, then the image's own request). That is why
  * this file holds plain data and no imports — functions/ reads it directly.
  */
-export const DESTINATION_PHOTO_SIZES = '(min-width: 1600px) 480px, (min-width: 1024px) 32vw, 92vw';
+export const DESTINATION_PHOTO_SIZES = '(min-width: 1600px) 860px, (min-width: 1024px) 55vw, 92vw';
 
 /** Candidate widths for the Cloudflare srcset (the `cover` role's set). */
 export const DESTINATION_PHOTO_WIDTHS = [400, 800, 1200];
