@@ -186,6 +186,69 @@ end$$;
         assert venue_after['tempBlocks']==0, venue_after
         # Repeated calls exercise PL/pgSQL's custom-to-generic plan decision.
         sql("select count(*) from generate_series(1,8)g cross join lateral api_private.rpc_venues_ranked(p_offset=>g-1)r;")
+        # Exercise the unchanged filter-count RPC against sparse production-size tags.
+        kink_source = (ROOT / 'supabase/migrations/99991795359027_kink_filter_terms.sql').read_text()
+        kink_function = re.search(r'create or replace function public\.kink_filter_terms_list\(\)[\s\S]+?\$fn\$;', kink_source).group()
+        kink_query = kink_function.split('as $fn$')[1].split('$fn$')[0].strip().rstrip(';')
+        sql("""
+          alter table unified_tags add column short_description text, add column merged_into_id uuid;
+          create table kink_filter_terms(tag_id uuid,label text,term_group text,sort int,applies_to text[],public_without_18 boolean,enabled boolean);
+          insert into kink_filter_terms select id,case when slug='mat-1' then 'Label' end,'group',row_number()over()::int,array['events','venues'],false,true from unified_tags where slug ~ '^mat-' limit 24;
+          update kink_filter_terms set enabled=false where sort=24;
+          update unified_tags set merged_into_id=md5('merged')::uuid where id=(select tag_id from kink_filter_terms where sort=23);
+          alter table events add column tags text[];
+          insert into events(id,status,start_date,end_date,safety_gated,tags,payload,duplicate_of_id)
+          select md5('kink-event-'||i)::uuid,case when i%11=0 then 'draft' else 'active' end,
+            now()+case when i%3=0 then interval '-1 year' else interval '1 day' end,
+            case when i%7=0 then now()+interval '1 day' end,
+            case when i%13=0 then null else i%5=0 end,
+            case when i%79=0 then array['mat-1','mat-1','mat-2'] when i%83=0 then array['mat-3','mat-7'] else array['unrelated'] end,
+            repeat('x',400),case when i%17=0 then md5('duplicate')::uuid end
+          from generate_series(1,80000)i;
+          with numbered as (select id,row_number()over() i from venues)
+          update venues v set tags=case when n.i%79=0 then array['mat-1','mat-1','mat-2'] when n.i%83=0 then array['mat-3','mat-7'] else array['unrelated'] end from numbered n where n.id=v.id;
+          grant select on kink_filter_terms to anon,authenticated;
+          analyze venues;analyze events;
+        """+kink_function+'grant execute on function kink_filter_terms_list() to anon,authenticated;')
+        kink_security = sql("select pg_get_functiondef(oid),proacl,proowner from pg_proc where oid='public.kink_filter_terms_list()'::regprocedure")
+        def kink_results(role, signed_in):
+            jwt = "select set_config('request.jwt.claim.sub','"+("11111111-1111-1111-1111-111111111111" if signed_in else "")+"',false);"
+            return sql('set role '+role+';'+jwt+'select jsonb_agg(to_jsonb(t)) from kink_filter_terms_list() t;').splitlines()[-1]
+        contexts = [(role, signed_in) for role in ['anon','authenticated'] for signed_in in [False,True]]
+        sql("""
+          create table marketplace_listings(id int,status text,overview_eligible boolean,department text,content_rating text,payload text);
+          insert into marketplace_listings select i,case when i%13=0 then null when i%17=0 then 'draft' else 'active' end,i%11<>0,
+            case when i%3=0 then 'books' else 'apparel' end,case when i%7=0 then 'explicit' else 'sfw' end,repeat('x',256) from generate_series(1,80000)i;
+          alter table marketplace_listings enable row level security;
+          create policy visible_listings on marketplace_listings for select using(coalesce(status,'active')='active');
+          grant select on marketplace_listings to anon,authenticated;
+          vacuum analyze marketplace_listings;vacuum analyze events;
+        """)
+        count_queries = ["select count(*) from marketplace_listings where status='active' and overview_eligible and department='apparel' and content_rating in('sfw','suggestive')",
+                         "select count(*) from events where duplicate_of_id is null"]
+        def count_results(role, signed_in):
+            jwt = "select set_config('request.jwt.claim.sub','"+("11111111-1111-1111-1111-111111111111" if signed_in else "")+"',false);"
+            return [sql('set role '+role+';'+jwt+query).splitlines()[-1] for query in count_queries]
+        count_before = [count_results(*context) for context in contexts]
+        count_plan_before = [plan(query) for query in count_queries]
+        kink_before = [kink_results(*context) for context in contexts]
+        assert kink_before[0] != kink_before[1], 'Safety gating needs a positive control'
+        kink_plan_before = plan(kink_query, None)
+        kink_patch, = (ROOT / 'supabase/migrations').glob('*_public_filter_tag_indexes.sql')
+        sql(kink_patch.read_text())
+        assert kink_before == [kink_results(*context) for context in contexts]
+        assert count_before == [count_results(*context) for context in contexts]
+        assert kink_security == sql("select pg_get_functiondef(oid),proacl,proowner from pg_proc where oid='public.kink_filter_terms_list()'::regprocedure")
+        kink_plan_after = plan(kink_query, None)
+        count_plan_after = [plan(query) for query in count_queries]
+        for before, after, index in zip(count_plan_before, count_plan_after, ['marketplace_listings_public_category_count_idx','events_public_dataset_count_idx']):
+            assert after['indexOnly'] and index in after['indexes'], after
+            assert after['blocks'] < before['blocks']/2, (before,after)
+        assert {'venues_public_kink_tags_idx','events_public_kink_tags_idx'} <= set(kink_plan_after['indexes']), kink_plan_after
+        assert kink_plan_after['blocks'] < kink_plan_before['blocks']/2, (kink_plan_before,kink_plan_after)
+        sql(kink_patch.read_text())
+        assert kink_before == [kink_results(*context) for context in contexts]
+        print(json.dumps({'kinkRoleParity':len(contexts),'kinkBefore':kink_plan_before,'kinkAfter':kink_plan_after,'countsBefore':count_plan_before,'countsAfter':count_plan_after}))
         print(json.dumps({'venueParityCases':2*9*7*2*2,'treeRoleCases':8,'eventsBefore':event_before,'eventsAfter':event_after,'venueBefore':venue_before,'venueAfter':venue_after}))
     finally:
         subprocess.run(control+['-m','immediate','-w','stop'],check=False,stdout=subprocess.DEVNULL)
