@@ -276,6 +276,16 @@ Deno.serve(withErrorReporting('pipeline-review-gate', async (req) => {
         rejected++
         continue
       }
+      // Publisher calendars can include unrelated events and stale edition details.
+      if (item.source_name === 'festival-programme') {
+        const ok = await sendToReview(item, enriched, 'festival_programme_membership', {
+          reason: 'Verify festival membership, edition, local time and venue before publication',
+        })
+        if (ok) sentToReview++
+        else failed++
+        continue
+      }
+
       // A 'passed' verdict with nothing blocking publishes even when auto_publish
       // was never stamped (older curated-podcast verdicts wrote the status only).
       const blockedList = Array.isArray(enriched.auto_publish_blocked_reasons)
