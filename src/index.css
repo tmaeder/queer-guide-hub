@@ -4011,7 +4011,7 @@ label a:hover {
 /* Topic articles share News' colored tiles, without splitting prose into masonry. */
 .knowledge-topic {
   --knowledge-gap: 1rem;
-  --knowledge-pad: 1.5rem;
+  --knowledge-pad: 1rem;
   padding-block: 1rem 3rem;
 }
 
@@ -4195,6 +4195,12 @@ label a:hover {
 
 .knowledge-topic .knowledge-bento-footer p {
   color: inherit;
+}
+
+@media (min-width: 640px) {
+  .knowledge-topic {
+    --knowledge-pad: 1.5rem;
+  }
 }
 
 @media (min-width: 768px) {
