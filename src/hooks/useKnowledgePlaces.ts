@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 
 export interface KnowledgePlace {
@@ -82,41 +82,72 @@ export function groupKnowledgePlaces(data: KnowledgePlacesData, query: string, l
     .filter((country) => country.matches || country.cities.length || country.villages.length);
 }
 
-// Walk every page: PostgREST caps a response even when no limit is requested.
-export async function fetchKnowledgePlaces(): Promise<KnowledgePlacesData> {
-  async function read(table: 'countries' | 'cities' | 'queer_villages') {
-    const rows: KnowledgePlace[] = [];
-    const columns =
-      table === 'countries'
-        ? 'id,name,slug,image_url,curated_image_url,image_flagged,image_metadata,continents(code,name)'
-        : table === 'cities'
-          ? 'id,name,slug,country_id,region_name'
-          : 'id,name,slug,country_id,city_id';
-    for (let offset = 0; ; offset += 1000) {
-      const { data, error } = await supabase
-        .from(table)
-        .select(columns)
-        .is('duplicate_of_id', null)
-        .order('id')
-        .range(offset, offset + 999);
-      if (error) throw error;
-      const page = (data ?? []) as unknown as KnowledgePlace[];
-      rows.push(...page);
-      if (page.length < 1000) return rows;
+const PAGE_SIZE = 1000;
+const CITY_PAGE_CONCURRENCY = 4;
+
+async function readPlaces(table: 'countries' | 'cities' | 'queer_villages') {
+  const columns =
+    table === 'countries'
+      ? 'id,name,slug,image_url,curated_image_url,image_flagged,image_metadata,continents(code,name)'
+      : table === 'cities'
+        ? 'id,name,slug,country_id,region_name'
+        : 'id,name,slug,country_id,city_id';
+  async function page(offset: number) {
+    const { data, error } = await supabase
+      .from(table)
+      .select(columns)
+      .is('duplicate_of_id', null)
+      .order('id')
+      .range(offset, offset + PAGE_SIZE - 1);
+    if (error) throw error;
+    return (data ?? []) as unknown as KnowledgePlace[];
+  }
+  const first = await page(0);
+  if (first.length < PAGE_SIZE) return first;
+  const rows = [...first];
+  const concurrency = table === 'cities' ? CITY_PAGE_CONCURRENCY : 1;
+  // Fetch bounded batches in parallel, then consume in stable page order.
+  for (let offset = PAGE_SIZE; ; offset += PAGE_SIZE * concurrency) {
+    const pages = await Promise.all(
+      Array.from({ length: concurrency }, (_, index) => page(offset + index * PAGE_SIZE)),
+    );
+    for (const result of pages) {
+      rows.push(...result);
+      if (result.length < PAGE_SIZE) return rows;
     }
   }
-  const [countries, cities, villages] = await Promise.all([
-    read('countries'),
-    read('cities'),
-    read('queer_villages'),
+}
+
+export function fetchKnowledgeCountries() {
+  return readPlaces('countries');
+}
+
+export async function fetchKnowledgePlaces(
+  countries = fetchKnowledgeCountries(),
+): Promise<KnowledgePlacesData> {
+  const [countryRows, cities, villages] = await Promise.all([
+    countries,
+    readPlaces('cities'),
+    readPlaces('queer_villages'),
   ]);
-  return { countries, cities, villages };
+  return { countries: countryRows, cities, villages };
+}
+
+const countryQuery = {
+  queryKey: ['knowledge-place-countries'],
+  queryFn: fetchKnowledgeCountries,
+  staleTime: 15 * 60 * 1000,
+};
+
+export function useKnowledgeCountries() {
+  return useQuery(countryQuery);
 }
 
 export function useKnowledgePlaces() {
+  const queryClient = useQueryClient();
   return useQuery({
     queryKey: ['knowledge-places'],
-    queryFn: fetchKnowledgePlaces,
+    queryFn: () => fetchKnowledgePlaces(queryClient.fetchQuery(countryQuery)),
     staleTime: 15 * 60 * 1000,
   });
 }

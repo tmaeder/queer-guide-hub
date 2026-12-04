@@ -247,7 +247,9 @@
       "featuredCities": "مدن مختارة",
       "citiesCommunities": "مدن ومجتمعات وأحياء كويرية",
       "browseAll": "عرض جميع الأماكن",
-      "browseContinent": "تصفح حسب القارة"
+      "browseContinent": "تصفح حسب القارة",
+      "otherPlaces": "أماكن أخرى",
+      "showAllCountries": "عرض جميع الدول ({{count}})"
     }
   },
   "eventTypes": {
