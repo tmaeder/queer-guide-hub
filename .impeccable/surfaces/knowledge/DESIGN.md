@@ -9,12 +9,12 @@ description: Local extension of the existing paper and ink subway system.
 
 **Creative North Star: "SUBWAY MAP"**
 
-Knowledge provides nine reader sections over the incumbent taxonomy. A split photographic introduction with search and nine equal unboxed photographic entries lead into focused sections with compact peer navigation and page-specific headings. All nine canonical sections use a shared photographic introduction; the four reading-led editorial sections retain curated starting points within the existing Anton / DM Sans paper-and-ink identity.
+Knowledge provides nine reader sections over the incumbent taxonomy plus Places. The `/tags` overview uses the user-approved colorful topic-article bento, with a pink introduction, blue search tile, paper photo tile and ten photographic section panels. Focused sections retain compact peer navigation, photographic introductions and page-specific headings; the four reading-led editorial sections retain curated starting points within the existing Anton / DM Sans identity.
 
 **Key Characteristics:**
 
-- Nine canonical destinations with localized labels and shared Transit icons.
-- Equal photographic overview entries; horizontally scrolling compact peer navigation with the active link revealed.
+- Ten current overview destinations with localized labels and shared Transit icons.
+- Colorful photographic overview panels; horizontally scrolling compact peer navigation with the active link revealed.
 - Shared photographic introductions across all nine sections; photographic subject headers and every eligible article link visible; curated reading on four editorial sections and preserved native tools on specialized pages.
 - Preserved article/category URLs, primary-category topic ownership, public eligibility, age gates, and destination tools.
 
@@ -30,7 +30,7 @@ Inherit Anton display and DM Sans body typography and the established scale from
 
 ## Layout
 
-Use `PageContainer` for shared gutters, page cap, and vertical rhythm. The landing uses the same split photographic introduction as section pages, with its labelled search form beneath the introduction action. Nine equal unboxed photographic entries follow in one column, two at small widths, and three at large widths. Entries use 4:3 images, Anton headings, arrows, short descriptions, and linked credits. Horizontal gaps follow the shared 8-step spacing and vertical gaps the 12-step spacing.
+Use `PageContainer` for shared gutters, page cap, and vertical rhythm. The landing pairs a pink introduction and separate blue labelled search tile with a paper photo tile. Search precedes the photograph in phone reading order. Ten colorful section panels follow in one column on phones, two on tablets and alternating two/three-column rows on desktop. Panels use the existing track pink, blue, yellow and green with track-ring ink, shared panel radius, 16px gaps and 16px padding increasing to 32px from medium widths. Keep 4:3 images, Anton headings, arrows, full descriptions and separate linked credits. Section navigation and legacy search/bookmark routes remain authoritative.
 
 Focused sections place the Knowledge return link and compact peer navigation before the page introduction. Peer navigation is one non-wrapping horizontally scrolling row with a hairline divider, 44px minimum targets, and 16px icons. On section changes and resize, reveal the active link within the scroller without moving the page vertically. Reserve matching scroll padding and reveal insets (32px on phones; 56px from medium widths) for the global edge fade and focus outline.
 
@@ -38,7 +38,7 @@ All nine introductions use `KnowledgeSectionIntro`: page-specific Anton h1, lede
 
 ## Elevation & Depth
 
-The compact header and editorial reading layout add no shadow or overlay. Hierarchy comes from whitespace, type, hairlines, photography, and tonal panels. Overview entries and subject lists are unboxed and add no shadow. Search/filter and local-navigation panels retain tonal card backgrounds.
+The compact header and editorial reading layout add no shadow or overlay. Hierarchy comes from whitespace, type, hairlines, photography, and tonal panels. Overview entries use the topic-article color palette without shadows; subject lists remain unboxed. Search/filter and local-navigation panels retain their established backgrounds.
 
 ## Shapes
 
@@ -48,7 +48,7 @@ Reuse shared element, container, and panel radii. Compact peer links use element
 
 ### KnowledgeHeader
 
-`KNOWLEDGE_SECTIONS` supplies nine canonical peers: Identity `/knowledge/identity`; Sex & relationships `/tags/sex-relationships`; Health `/tags/health`; Culture & community `/knowledge/culture-community`; Personalities `/personalities`; History `/history`; Awareness days `/days`; Rights & society `/knowledge/rights-society`; Safety & support `/knowledge/safety-support`. Country rights remains `/tags/rights-by-country` within Rights & society.
+`KNOWLEDGE_SECTIONS` supplies ten canonical peers: Places `/knowledge/places`; Identity `/knowledge/identity`; Sex & relationships `/tags/sex-relationships`; Health `/tags/health`; Culture & community `/knowledge/culture-community`; Personalities `/personalities`; History `/history`; Awareness days `/days`; Rights & society `/knowledge/rights-society`; Safety & support `/knowledge/safety-support`. Country rights remains `/tags/rights-by-country` within Rights & society. Colored overview panels use ink focus outlines so keyboard focus stays visible on pink, blue, yellow and green.
 
 `LocalizedLink` supplies locale-aware routes. Active peers expose `aria-current="page"`; the nav has a localized accessible label. Focus uses a foreground outline with visible offset. The header accepts a page title/lede or custom introduction and does not require successful topic fetching to expose peer navigation. Existing directories retain their own search, filters, contribution controls, and loading/failure behavior.
 
