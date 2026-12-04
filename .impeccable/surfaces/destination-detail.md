@@ -11,7 +11,9 @@ Authority remains root `DESIGN.md`, `PRODUCT.md` and `docs/design-system/README.
 
 One rounded opening panel joins existing credited destination photography with the title, introduction, actions and facts. Photography leads on phones and occupies the wider left column from large widths. City openings use track blue, countries track yellow, villages track green, all with track-ring ink. Missing, flagged or failed photography collapses its column. Never substitute unrelated stock photography or bypass image restrictions.
 
-Existing Anton display and DM Sans body fonts remain. Destination titles scale from headline to display. Content stays in white card panels with existing panel radius, 24px padding increasing to 32px, and 16px gaps. Maps and overview facts remain together; later sections and continuation modules follow their existing order. Safety notices retain their semantic colors and labels. Account gates retain their existing behavior.
+Existing Anton display and DM Sans body fonts remain. Destination titles scale from headline to display. Content stays in white card panels with existing panel radius, 24px padding increasing to 32px, and 16px gaps, including the opening and continuation rhythm. Header content centers beside the photograph on desktop and follows it on phones. Safety notices retain their semantic colors and labels. Membership notices use the existing compact disclosure across all three page types, preserving access rules and sign-in paths.
+
+Section navigation precedes the overview consistently. Country maps and essential facts share a responsive overview row; city discovery occupies one navigable section instead of two separated lists. Preserve its existing ranked nine-card preview, or six cards for criminalising destinations. Continuation disclosures retain full touch targets with less surrounding padding; optional empty groups still hide themselves.
 
 ## Media and behavior
 

@@ -112,18 +112,20 @@ describe('CountryDetail', () => {
     expect(
       [...container.querySelectorAll('article section[id]')].map((el) => el.id).slice(0, 3),
     ).toEqual(['cities', 'travel', 'rights']);
-    // The overview previews three cities; the section lists only the rest.
+    // City discovery stays in one section, preserving the ranked order.
     expect(screen.getAllByRole('link', { name: /Berlin/ })).toHaveLength(1);
-    const rest = container.querySelector('#cities')!;
-    expect(within(rest as HTMLElement).queryByText('Berlin')).toBeNull();
-    expect(within(rest as HTMLElement).getByText('Cologne')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /More cities/ })).toHaveAttribute('href', '#cities');
-    const ideas = screen.getByRole('region', { name: 'Cities' });
+    const cities = container.querySelector('#cities') as HTMLElement;
+    expect(within(cities).getByText('Berlin')).toBeInTheDocument();
+    expect(within(cities).getByText('Cologne')).toBeInTheDocument();
+    expect(within(cities).getByRole('link', { name: /Berlin/ })).toHaveAttribute(
+      'href',
+      '/city/berlin',
+    );
+    const navigation = screen.getByRole('navigation', { name: 'Sections' });
+    const overview = screen.getByRole('region', { name: 'Overview' });
     expect(
-      within(ideas)
-        .getByRole('link', { name: /Berlin/ })
-        .getAttribute('href'),
-    ).toBe('/city/berlin');
+      navigation.compareDocumentPosition(overview) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
     expect(screen.getByText('Capital')).toBeVisible();
     const travel = container.querySelector('#travel-detail');
     expect(travel).not.toBeVisible();
@@ -306,15 +308,33 @@ describe('CountryDetail', () => {
     expect(screen.getByText('84.0M')).toBeInTheDocument();
   });
 
-  it('does not repeat a three-city preview in a Cities section', () => {
+  it('keeps a short city list in its navigable section without repeating it', () => {
     state.country = germany;
     state.cities = [
       { id: 'berlin', name: 'Berlin', slug: 'berlin' },
       { id: 'hamburg', name: 'Hamburg', slug: 'hamburg' },
     ];
     const { container } = renderPage();
-    expect(container.querySelector('#cities')).toBeNull();
+    expect(container.querySelector('#cities')).toContainElement(screen.getByText('Hamburg'));
     expect(screen.getAllByRole('link', { name: /Berlin/ })).toHaveLength(1);
     expect(screen.queryByRole('link', { name: /More cities/ })).toBeNull();
+  });
+
+  it.each([
+    { criminalization: null, limit: 9 },
+    { criminalization: { legal: false, penalty: 'Life imprisonment' }, limit: 6 },
+  ])('preserves the existing $limit city previews in one section', ({ criminalization, limit }) => {
+    state.country = { ...germany, lgbti_criminalization: criminalization };
+    state.cities = Array.from({ length: 10 }, (_, index) => ({
+      id: `city-${index}`,
+      name: `City ${index}`,
+      slug: `city-${index}`,
+    }));
+    const { container } = renderPage();
+    const cities = container.querySelector('#cities') as HTMLElement;
+    const links = within(cities).getAllByRole('link', { name: /City \d/ });
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(
+      Array.from({ length: limit }, (_, index) => `/city/city-${index}`),
+    );
   });
 });
