@@ -13,9 +13,11 @@ const FOCUS =
 export function KnowledgePhoto({
   photo,
   priority = false,
+  onColor = false,
 }: {
   photo: EditorialPhoto;
   priority?: boolean;
+  onColor?: boolean;
 }) {
   return (
     <figure className="m-0 min-w-0">
@@ -37,12 +39,12 @@ export function KnowledgePhoto({
           href={photo.source}
           className={`inline-flex min-h-11 items-center underline-offset-4 hover:underline ${FOCUS}`}
         >
-          <ImageCredit credit={photo.credit} />
+          <ImageCredit credit={photo.credit} className={onColor ? 'text-track-ring' : undefined} />
         </a>
         {photo.license && photo.licenseUrl && (
           <a
             href={photo.licenseUrl}
-            className={`inline-flex min-h-11 items-center text-2xs text-muted-foreground underline-offset-4 hover:underline ${FOCUS}`}
+            className={`inline-flex min-h-11 items-center text-2xs ${onColor ? 'text-track-ring' : 'text-muted-foreground'} underline-offset-4 hover:underline ${FOCUS}`}
           >
             {photo.license}
           </a>
