@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, ChevronRight, Search } from '@/components/icons';
+import { PlaceBento } from '@/components/knowledge/PlaceBento';
 import { CountryCatalogue } from '@/components/knowledge/CountryCatalogue';
 import { KnowledgeHeader } from '@/components/knowledge/KnowledgeHeader';
 import { PageContainer, STICKY_UNDER_HEADER } from '@/components/layout/PageContainer';
@@ -329,15 +330,20 @@ function CountryAtlas({ group, query }: { group: CountryGroup; query: string }) 
 
       {villages.length > 0 && (
         <section aria-labelledby="atlas-villages-heading">
-          <div className="mb-6 flex flex-wrap items-baseline justify-between gap-4">
+          <div className="mb-6 flex flex-wrap items-center gap-4">
             <h3 id="atlas-villages-heading" className="font-display text-headline">
               {t('knowledge.places.queerVillages', 'Queer villages')}
             </h3>
+            <span className="text-13 text-muted-foreground">
+              {villages.length.toLocaleString()}
+            </span>
+            <span aria-hidden="true" className="h-px min-w-4 flex-1 bg-track-pink" />
             {villages.length > 6 && (
               <Button
                 variant="ghost"
                 onClick={() => setShowAllVillages(!showAllVillages)}
                 aria-expanded={showAllVillages}
+                aria-controls="atlas-village-grid"
               >
                 {showAllVillages
                   ? t('knowledge.places.showFewer', 'Show fewer')
@@ -345,51 +351,47 @@ function CountryAtlas({ group, query }: { group: CountryGroup; query: string }) 
               </Button>
             )}
           </div>
-          <ul className="m-0 grid list-none gap-x-8 gap-y-4 p-0 sm:grid-cols-2 xl:grid-cols-3">
-            {(showAllVillages ? villages : villages.slice(0, 6)).map(({ place, city }) => (
-              <li key={place.id} className="min-w-0 rounded-element bg-muted/60 px-4 py-2">
-                <div className="font-bold">
-                  <PlaceLink place={place} kind="village" />
-                </div>
-                <p className="pb-2 text-13 text-muted-foreground">
-                  {city?.name || t('knowledge.places.unassignedCity', 'City not recorded')}
-                </p>
-              </li>
+          <ul
+            id="atlas-village-grid"
+            className="m-0 grid list-none grid-cols-2 gap-4 p-0 xl:grid-cols-4"
+          >
+            {(showAllVillages ? villages : villages.slice(0, 6)).map(({ place, city }, index) => (
+              <PlaceBento
+                key={place.id}
+                place={place}
+                kind="village"
+                index={index}
+                parent={city?.name || t('knowledge.places.unassignedCity', 'City not recorded')}
+                photoIds={villages.slice(0, 1).map(({ place }) => place.id)}
+              />
             ))}
           </ul>
         </section>
       )}
 
       <section aria-labelledby="atlas-cities-heading">
-        <div className="mb-6 flex items-baseline justify-between gap-4">
+        <div className="mb-6 flex flex-wrap items-center gap-4">
           <h3 id="atlas-cities-heading" className="font-display text-headline">
             {t('knowledge.places.citiesAZ', 'Cities, A–Z')}
           </h3>
+          <span aria-hidden="true" className="h-px min-w-4 flex-1 bg-track-yellow" />
           <span className="text-13 tabular-nums text-muted-foreground">
             {group.cities.length.toLocaleString()}
           </span>
         </div>
         {group.cities.length > 0 ? (
           <>
-            <ul className="m-0 grid list-none gap-x-8 gap-y-6 p-0 sm:grid-cols-2 xl:grid-cols-3">
-              {group.cities.slice(0, cityLimit).map((city) => (
-                <li key={city.place.id} className="min-w-0 py-2">
-                  <h4 className="text-title font-bold leading-snug">
-                    <PlaceLink place={city.place} kind="city" />
-                  </h4>
-                  {city.place.region_name && (
-                    <p className="mt-0.5 text-13 text-muted-foreground">{city.place.region_name}</p>
-                  )}
-                  {city.villages.length > 0 && (
-                    <ul className="m-0 mt-2 list-none p-0 text-13 text-muted-foreground">
-                      {city.villages.map((village) => (
-                        <li key={village.id}>
-                          <PlaceLink place={village} kind="village" />
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </li>
+            <ul className="m-0 grid list-none grid-cols-2 gap-4 p-0 xl:grid-cols-3">
+              {group.cities.slice(0, cityLimit).map((city, index) => (
+                <PlaceBento
+                  key={city.place.id}
+                  place={city.place}
+                  kind="city"
+                  index={index}
+                  parent={city.place.region_name}
+                  villages={city.villages}
+                  photoIds={group.cities.slice(0, 3).map(({ place }) => place.id)}
+                />
               ))}
             </ul>
             {group.cities.length > cityLimit && (
