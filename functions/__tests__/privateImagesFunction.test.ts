@@ -90,6 +90,7 @@ it('uploads using authenticated owner identity and keeps signed responses uncach
 it('rejects traversal, nonimage bytes and invalid actions before writing', async () => {
   for (const body of [
     { action: 'sign', path: '../private' },
+    { action: 'sign', path: 'owner/' + String.fromCharCode(0) + 'photo.webp' },
     { action: 'upload', dataUrl: 'data:text/html;base64,eA==' },
     { action: 'rename' },
   ])

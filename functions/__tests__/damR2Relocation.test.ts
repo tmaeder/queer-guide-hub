@@ -15,7 +15,15 @@ vi.mock('../../supabase/functions/_shared/supabase-client.ts', () => ({
   getServiceClient: () => ({
     from: (table: string) => ({
       select: () => ({
-        eq: () => ({ maybeSingle: async () => ({ data: table === 'cms_media' ? state.row : { owner_id: '12345678-1234-1234-1234-123456789abc' }, error: null }) }),
+        eq: () => ({
+          maybeSingle: async () => ({
+            data:
+              table === 'cms_media'
+                ? state.row
+                : { owner_id: '12345678-1234-1234-1234-123456789abc' },
+            error: null,
+          }),
+        }),
       }),
       update: (patch: unknown) => {
         state.update(patch);
@@ -76,7 +84,13 @@ beforeEach(async () => {
 afterEach(() => vi.unstubAllGlobals());
 it('moves R2 bytes to private storage before updating access metadata', async () => {
   expect((await post()).status).toBe(200);
-  expect(state.upload).toHaveBeenCalledWith('dam-private', 'internal/asset-1-abc.webp', '12345678-1234-1234-1234-123456789abc', expect.any(Uint8Array), 'image/webp');
+  expect(state.upload).toHaveBeenCalledWith(
+    'dam-private',
+    'internal/asset-1-abc.webp',
+    '12345678-1234-1234-1234-123456789abc',
+    expect.any(Uint8Array),
+    'image/webp',
+  );
   expect(state.deleted).toHaveBeenCalledWith(source);
   expect(state.deleted.mock.invocationCallOrder[0]).toBeLessThan(
     state.update.mock.invocationCallOrder[0],

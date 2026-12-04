@@ -36,7 +36,7 @@ Deno.serve(async req => {
   try {
     const body = await boundedJson(req)
     const { action, bucket, path } = body
-    if (!['upload', 'sign', 'delete'].includes(action) || typeof bucket !== 'string' || typeof path !== 'string' || !path || path.length > 1024 || path.startsWith('/') || path.includes('..') || /[\x00-\x1f\x7f]/.test(path)) return errorResponse('invalid_request', 400, req)
+    if (!['upload', 'sign', 'delete'].includes(action) || typeof bucket !== 'string' || typeof path !== 'string' || !path || path.length > 1024 || path.startsWith('/') || path.includes('..') || Array.from(path).some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)) return errorResponse('invalid_request', 400, req)
     const { data: allowed, error: accessError } = await client.rpc('can_access_private_image', { p_bucket: bucket, p_name: path, p_action: action === 'sign' ? 'read' : action })
     if (accessError) throw accessError
     if (allowed !== true) return errorResponse('forbidden', 403, req)

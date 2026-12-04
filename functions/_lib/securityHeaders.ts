@@ -107,12 +107,7 @@ const FRAME_SRC = [
 // they load. This directive is the backstop: a URL the guard misses is refused
 // rather than hotlinked. Private images use signed Cloudflare delivery from a
 // separate private R2 bucket. Keep in sync with public/_headers.
-const IMG_SRC = [
-  "'self'",
-  'data:',
-  'blob:',
-  'https://img.queer.guide',
-];
+const IMG_SRC = ["'self'", 'data:', 'blob:', 'https://img.queer.guide'];
 // Podcast audio. Episodes are hosted on the SHOW's own CDN, never ours: 47
 // distinct hosts across the live corpus (media.blubrry.com, anchor.fm,
 // sphinx.acast.com, mcdn.podbean.com, traffic.libsyn.com, …) and a new show
