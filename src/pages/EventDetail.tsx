@@ -59,7 +59,7 @@ import { TagChipRow } from '@/components/tags/TagChipRow';
 import SafetyAlertBanner from '@/components/country/SafetyAlertBanner';
 import { EventObservanceChip } from '@/components/events/EventObservanceChip';
 import { localizedField, type I18nMap } from '@/lib/localizeContent';
-import { toR2ImageUrl } from '@/utils/imageHost';
+import { buildCfImageUrl } from '@/utils/cloudflareOptimizations';
 
 export default function EventDetail() {
   const { slug } = useParams<{ slug: string }>();
@@ -496,7 +496,9 @@ export default function EventDetail() {
                 <div
                   aria-hidden="true"
                   className="absolute inset-0 -z-10 scale-125 bg-cover bg-center opacity-90 blur-2xl"
-                  style={{ backgroundImage: `url(${JSON.stringify(toR2ImageUrl(eventOgImage))})` }}
+                  style={{
+                    backgroundImage: `url(${JSON.stringify(buildCfImageUrl(eventOgImage, { width: 80, quality: 50 }))})`,
+                  }}
                 />
                 <Image
                   src={eventOgImage}
