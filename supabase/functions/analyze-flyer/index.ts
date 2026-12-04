@@ -1,3 +1,4 @@
+import { r2PublicStorageUrl } from '../_shared/r2-mirror-warm.ts'
 /**
  * analyze-flyer — AI flyer/document analysis edge function.
  *
@@ -674,7 +675,7 @@ async function checkRateLimit(userId: string, supabase: SupabaseClient): Promise
 // ── Image Fetching ────────────────────────────────────────────────────────
 
 async function fetchImageAsBase64(imageUrl: string): Promise<string> {
-  const response = await fetch(imageUrl, { signal: AbortSignal.timeout(10_000) })
+  const response = await fetch(r2PublicStorageUrl(imageUrl), { signal: AbortSignal.timeout(10_000) })
   if (!response.ok) throw new Error(`Failed to fetch image: ${response.status}`)
 
   const contentLength = parseInt(response.headers.get('content-length') || '0', 10)

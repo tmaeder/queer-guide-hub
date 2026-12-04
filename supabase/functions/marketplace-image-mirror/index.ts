@@ -1,3 +1,4 @@
+import { r2PublicStorageUrl } from '../_shared/r2-mirror-warm.ts'
 import { getServiceClient, jsonResponse, errorResponse, corsResponse, requireInternalOrAdmin } from '../_shared/supabase-client.ts'
 import { mirrorImageToR2 } from '../_shared/logo-mirror.ts'
 import { canonicaliseUrl } from '../_shared/image-assets.ts'
@@ -17,7 +18,7 @@ async function mirrorOne(_supabase: ReturnType<typeof getServiceClient>, _listin
   try {
     const controller = new AbortController()
     const timeout = setTimeout(() => controller.abort(), 15000)
-    const res = await fetch(url, { signal: controller.signal, redirect: 'follow' })
+    const res = await fetch(r2PublicStorageUrl(url), { signal: controller.signal, redirect: 'follow' })
     clearTimeout(timeout)
     if (!res.ok) return { mirrored: null, hash: null, ext: null, reason: `http_${res.status}` }
     const ct = (res.headers.get('content-type') || '').split(';')[0].trim().toLowerCase()
