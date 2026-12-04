@@ -153,6 +153,9 @@ test.describe('Knowledge layout and navigation consistency', () => {
       const figure = photo.locator('xpath=ancestor::figure[1]');
       await expect(figure.locator('figcaption a').first()).toBeVisible();
       if (await intro.count()) {
+        await expect
+          .poll(() => intro.locator('a[href*="#"]').count(), { timeout: 30_000 })
+          .toBeGreaterThan(0);
         const missingTargets = await intro.locator('a[href*="#"]').evaluateAll((links) =>
           links
             .filter((link) => {
@@ -187,3 +190,47 @@ test.describe('Knowledge layout and navigation consistency', () => {
     });
   }
 });
+
+for (const guide of [
+  {
+    path: '/tags/interactions',
+    rpc: 'substance_interaction_matrix',
+    title: 'Drug interaction chart',
+    target: '#checker-h',
+  },
+  {
+    path: '/tags/sti-guide',
+    rpc: 'sti_transmission_matrix',
+    title: 'The STI guide',
+    target: '#transmission-h',
+  },
+]) {
+  test(`${guide.path} never links to a chart while its data is pending`, async ({ page }) => {
+    test.setTimeout(60_000);
+    let release!: () => void;
+    const pending = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route(`**/rest/v1/rpc/${guide.rpc}`, async (route) => {
+      const response = await route.fetch();
+      await pending;
+      await route.fulfill({ response });
+    });
+    await page.goto(guide.path);
+    const intro = page.locator('.knowledge-section-intro');
+    try {
+      await expect(
+        intro.getByRole('heading', { level: 1, name: guide.title, exact: true }),
+      ).toBeVisible();
+      await expect(intro.getByRole('link', { name: 'Health', exact: true })).toHaveAttribute(
+        'href',
+        '/tags/health',
+      );
+      await expect(intro.locator('a[href*="#"]')).toHaveCount(0);
+    } finally {
+      release();
+    }
+    await expect(intro.locator(`a[href$="${guide.target}"]`)).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator(guide.target)).toBeAttached();
+  });
+}

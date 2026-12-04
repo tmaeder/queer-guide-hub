@@ -116,3 +116,5 @@ Country-rights, trans-rights, legal sources/methodology, STI and drug-interactio
 Published-route HTTP coverage is separate from browser layout coverage: sitemap checks establish status/canonical health; the browser matrix covers every section and category, specialist tools, credited lead media, introduction anchors and 320px/desktop reflow. Missing documentary history images and biography portraits keep honest native empty states; generic stock imagery must not impersonate evidence.
 
 Filtered glossary results retain URL-backed search, view modes and taxonomy rail within the same compact peer navigation, pink introduction, credited library photo and blue filter panel. Their all-topics anchor keeps active query parameters.
+
+Health reference introductions link back to Health while their data is pending (and on the STI error view). In-page chart actions appear only when their target sections exist. Layout checks wait for the ready-state action, then verify every fragment destination.

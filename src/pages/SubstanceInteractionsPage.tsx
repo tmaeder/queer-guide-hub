@@ -225,8 +225,15 @@ export default function SubstanceInteractionsPage() {
         'What happens when two substances are combined. Check a pair, or read the whole grid. This is a quick reference and not medical advice. A combination that is not listed is one the chart says nothing about, which is not the same as safe.',
       )}
       photo={KNOWLEDGE_PHOTOS_BY_SECTION.health}
-      primary={{ to: '#checker-h', label: t('interactions.checkTitle', 'Check a combination') }}
-      secondary={{ to: '/tags/health', label: t('knowledge.health', 'Health') }}
+      primary={{
+        to: isLoading ? '/tags/health' : '#checker-h',
+        label: isLoading
+          ? t('knowledge.health', 'Health')
+          : t('interactions.checkTitle', 'Check a combination'),
+      }}
+      secondary={
+        isLoading ? undefined : { to: '/tags/health', label: t('knowledge.health', 'Health') }
+      }
     />
   );
 
