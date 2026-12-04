@@ -172,7 +172,7 @@ describe('NewsCard', () => {
     expect(container.querySelector('[data-station-badge]')).toBeNull();
     expect(container.querySelector('[data-fallback="station"]')).not.toBeNull();
   });
-  it('waits for a first-party mirror rather than requesting the publisher photo', () => {
+  it('loads the pull-through mirror immediately and upgrades to a registered asset', () => {
     const article = {
       ...(ARTICLE as object),
       image_url: 'https://images.pexels.com/a.jpg',
@@ -182,7 +182,10 @@ describe('NewsCard', () => {
         <NewsCard article={article} />
       </MemoryRouter>,
     );
-    expect(container.querySelector('img')).toBeNull();
+    const pendingImage = container.querySelector('img')!;
+    expect(new URL(pendingImage.src).origin).toBe('https://img.queer.guide');
+    expect(pendingImage.src).toContain('/r/');
+    expect(pendingImage.src).not.toContain('https://images.pexels.com');
     rerender(
       <MemoryRouter>
         <NewsCard
