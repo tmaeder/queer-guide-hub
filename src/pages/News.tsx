@@ -38,6 +38,7 @@ export default function News() {
   const {
     articles,
     loading: articlesLoading,
+    error: articlesError,
     refetch: refetchArticles,
   } = useNewsArticles(ALL_ARTICLES);
   const sources = useNewsSources();
@@ -48,6 +49,7 @@ export default function News() {
   const {
     articles: frontArticles,
     loading: frontLoading,
+    error: frontError,
     refetch: refetchFront,
   } = useNewsFront(40);
   const { count: newCount, reset: resetNewCount } = useRealtimeNewsInserts();
@@ -73,7 +75,7 @@ export default function News() {
   });
 
   // ---- Derivations ----------------------------------------------------------
-  const leadArticle: Article | undefined = featured[0];
+  const leadArticle: Article | undefined = featured[0] ?? articles[0];
 
   const topStory: Article | undefined = useMemo(() => {
     // eslint-disable-next-line react-hooks/purity -- Date.now() used inside useMemo to compute a relative cutoff; recomputes when `articles` changes which is the intended cadence.
@@ -143,17 +145,63 @@ export default function News() {
     <div className="min-h-screen relative">
       <PageContainer>
         <IssueMasthead />
+        <nav
+          aria-label={t('pages.news.browseNews', 'Browse news')}
+          className="mb-8 flex items-center gap-6 overflow-x-auto whitespace-nowrap border-y border-border py-2"
+        >
+          <LocalizedLink
+            to="/news/all"
+            className="inline-flex min-h-12 shrink-0 items-center gap-2 text-sm font-semibold underline underline-offset-4"
+          >
+            {t('pages.news.searchArchive', 'Search all news')}
+            <ArrowRight size={16} aria-hidden="true" />
+          </LocalizedLink>
+          {categories.map((category) => (
+            <LocalizedLink
+              key={category.id}
+              to={`/news/all?category=${encodeURIComponent(category.slug)}`}
+              className="inline-flex min-h-12 shrink-0 items-center text-sm no-underline hover:underline focus-visible:underline"
+            >
+              {category.name}
+            </LocalizedLink>
+          ))}
+        </nav>
 
         <div
           className={`grid grid-cols-1 gap-12 xl:gap-16 ${user ? 'xl:grid-cols-[1fr_320px]' : ''}`}
         >
           <div className="min-w-0">
             <NewStoriesPill count={newCount} onRefresh={handleRefreshNew} />
+            {(frontError || articlesError) && (
+              <div
+                role="alert"
+                className="mb-8 flex flex-wrap items-center gap-4 rounded-container bg-surface-container p-6"
+              >
+                <p className="m-0 text-sm">
+                  {t(
+                    'pages.news.refreshError',
+                    'Some news could not be loaded. Try again to refresh the feed.',
+                  )}
+                </p>
+                <Button variant="outline" onClick={handleRefreshNew}>
+                  {t('common.retry', 'Try again')}
+                </Button>
+              </div>
+            )}
+            {!frontLoading && !articlesLoading && !leadArticle && !frontError && !articlesError && (
+              <p role="status" className="mb-8 text-muted-foreground">
+                {t(
+                  'pages.news.noStories',
+                  'No stories available yet. Check back soon or browse the archive.',
+                )}
+              </p>
+            )}
             {/* Reserve the lead's space while the front feed loads; the bands below
                 otherwise paint first and are pushed down when it arrives. */}
-            {frontLoading && !leadArticle ? (
+            {(frontLoading || articlesLoading) && !leadArticle ? (
               <div
-                aria-hidden="true"
+                role="status"
+                aria-label={t('pages.news.loadingStories', 'Loading news')}
                 className="mb-12 min-h-[200px] rounded-panel bg-muted md:min-h-[520px]"
               />
             ) : (
