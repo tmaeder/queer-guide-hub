@@ -43,6 +43,8 @@ beforeAll(async () => {
       status text,details jsonb,resolved_by uuid,resolved_at timestamptz
     );
     create table admin_automations(slug text,action jsonb);
+    create table event_sources(event_id uuid,source_slug text,source_entity_id text,
+      payload_hash text,is_primary boolean,updated_at timestamptz);
     create function api_private.event_has_verified_nonfixed_location(uuid,jsonb)
       returns boolean language sql as 'select false';
     create function api_private.event_location_label_kind(text,text,uuid,uuid)
@@ -64,7 +66,9 @@ afterAll(async () => {
   await db?.close();
 });
 beforeEach(async () => {
-  await db.exec('truncate events,event_quality_issues,review_queue,admin_automations');
+  await db.exec(
+    'truncate events,event_quality_issues,review_queue,admin_automations,event_sources',
+  );
   await db.query(
     `insert into events(id,title,venue_name,city_id,start_date,address,field_provenance)
     values($1,'Meeting','Fourrunner Quad','00000000-0000-0000-0000-000000000002',
@@ -215,12 +219,71 @@ describe('accepted event location reviews', () => {
     await reconcile();
     expect((await cases()).rows).toEqual([]);
   });
+  it('ignores image provenance and source refresh metadata but detects changed source hashes', async () => {
+    await db.exec(
+      `update events set field_provenance='{"source":{"payload_hash":"same","at":"old"}}'`,
+    );
+    await accept();
+    await db.exec(
+      `update events set field_provenance='{"source":{"payload_hash":"same","at":"new"},"images":{"value":"new-image"}}'`,
+    );
+    expect((await accepted()).rows[0].result).toBe(true);
+    await db.exec(
+      `update events set field_provenance='{"source":{"payload_hash":"changed","at":"new"}}'`,
+    );
+    expect((await accepted()).rows[0].result).toBe(false);
+  });
+  it('handles null and scalar provenance values safely', async () => {
+    await db.exec(`update events set field_provenance='{"source":"operator"}'`);
+    await accept();
+    await db.exec(`update events set field_provenance='{"source":"operator","images":null}'`);
+    expect((await accepted()).rows[0].result).toBe(true);
+    await db.exec('update events set field_provenance=null');
+    expect((await accepted()).rows[0].result).toBe(false);
+  });
   it('allows fresh acceptance after source changes', async () => {
     await accept();
     await db.exec("update events set address='Changed'");
     await accept();
     await reconcile();
     expect((await cases()).rows).toEqual([]);
+  });
+  it.each([
+    "payload_hash='changed'",
+    "source_slug='changed'",
+    "source_entity_id='changed'",
+    'is_primary=false',
+  ])('reopens after changed primary source evidence: %s', async (change) => {
+    await db.query("insert into event_sources values($1,'operator','item','original',true,now())", [
+      eventId,
+    ]);
+    await accept();
+    await db.exec(`update event_sources set ${change}`);
+    expect((await accepted()).rows[0].result).toBe(false);
+    await reconcile();
+    expect((await cases()).rows[0].status).toBe('pending');
+  });
+  it('invalidates after adding or deleting primary source evidence', async () => {
+    await accept();
+    await db.query("insert into event_sources values($1,'operator','item','original',true,now())", [
+      eventId,
+    ]);
+    expect((await accepted()).rows[0].result).toBe(false);
+    await accept();
+    await db.exec('delete from event_sources');
+    expect((await accepted()).rows[0].result).toBe(false);
+  });
+  it('keeps decisions through source refresh timestamps and secondary source changes', async () => {
+    await db.query("insert into event_sources values($1,'operator','item','original',true,now())", [
+      eventId,
+    ]);
+    await accept();
+    await db.exec('update event_sources set updated_at=now()');
+    await db.query("insert into event_sources values($1,'secondary','item','other',false,now())", [
+      eventId,
+    ]);
+    await db.exec("update event_sources set payload_hash='secondary-change' where not is_primary");
+    expect((await accepted()).rows[0].result).toBe(true);
   });
   it('reapplies safely without duplicating branches or triggers', async () => {
     await db.exec(migration);

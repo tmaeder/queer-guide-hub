@@ -22,6 +22,18 @@ $$;
 revoke all on function api_private.event_has_accepted_location_review(uuid) from public,anon,authenticated;
 grant execute on function api_private.event_has_accepted_location_review(uuid) to service_role;
 
+-- Compare location evidence, excluding unrelated enrichment and refresh metadata.
+create or replace function api_private.event_location_review_provenance(p_provenance jsonb)
+returns jsonb language sql immutable set search_path to ''
+as $$
+ select coalesce(jsonb_object_agg(key,case when jsonb_typeof(value)='object'
+  then value-array['at','by','updated_at','checked_at','reviewed_at','assessed_at'] else value end),'{}'::jsonb)
+ from jsonb_each(case when jsonb_typeof(p_provenance)='object' then p_provenance else '{}'::jsonb end)
+ where key=any(array['venue_name','venue_id','address','city_id','country_id','latitude','longitude',
+  'venue_scope','location','source','data_source','external_id','website','ticket_url']);
+$$;
+revoke all on function api_private.event_location_review_provenance(jsonb) from public,anon,authenticated;
+
 -- Legacy evidence hashes cover venue/city only. Retire decisions when wider
 -- location/source context changes, retaining original evidence and review notes.
 create or replace function api_private.invalidate_changed_event_location_review()
@@ -30,11 +42,11 @@ as $$
 begin
  if row(new.title,new.description,new.address,new.venue_name,new.venue_id,new.city_id,new.country_id,
         new.latitude,new.longitude,new.start_date,new.end_date,new.data_source,new.external_id,
-        new.website,new.ticket_url,new.field_provenance)
+        new.website,new.ticket_url,api_private.event_location_review_provenance(new.field_provenance))
   is distinct from
     row(old.title,old.description,old.address,old.venue_name,old.venue_id,old.city_id,old.country_id,
         old.latitude,old.longitude,old.start_date,old.end_date,old.data_source,old.external_id,
-        old.website,old.ticket_url,old.field_provenance)
+        old.website,old.ticket_url,api_private.event_location_review_provenance(old.field_provenance))
  then
   update public.event_quality_issues set status='resolved',resolved_at=now()
   where event_id=new.id and issue_code='NAMED_VENUE_UNLINKED' and status='accepted';
@@ -46,6 +58,37 @@ revoke all on function api_private.invalidate_changed_event_location_review() fr
 drop trigger if exists invalidate_changed_event_location_review on public.events;
 create trigger invalidate_changed_event_location_review after update on public.events
 for each row execute function api_private.invalidate_changed_event_location_review();
+
+-- A source refresh can change evidence without changing the projected event.
+create or replace function api_private.invalidate_changed_event_source_location_review()
+returns trigger language plpgsql security definer set search_path to 'public','pg_temp'
+as $$
+begin
+ if tg_op='UPDATE' then
+  if row(new.event_id,new.source_slug,new.source_entity_id,new.payload_hash,new.is_primary)
+   is not distinct from row(old.event_id,old.source_slug,old.source_entity_id,old.payload_hash,old.is_primary)
+  then return new;end if;
+ end if;
+ if tg_op<>'INSERT' then
+  if old.is_primary then
+   update public.event_quality_issues set status='resolved',resolved_at=now()
+   where event_id=old.event_id and issue_code='NAMED_VENUE_UNLINKED' and status='accepted';
+  end if;
+ end if;
+ if tg_op<>'DELETE' then
+  if new.is_primary then
+   update public.event_quality_issues set status='resolved',resolved_at=now()
+   where event_id=new.event_id and issue_code='NAMED_VENUE_UNLINKED' and status='accepted';
+  end if;
+  return new;
+ end if;
+ return old;
+end;
+$$;
+revoke all on function api_private.invalidate_changed_event_source_location_review() from public,anon,authenticated;
+drop trigger if exists invalidate_changed_event_source_location_review on public.event_sources;
+create trigger invalidate_changed_event_source_location_review after insert or update or delete on public.event_sources
+for each row execute function api_private.invalidate_changed_event_source_location_review();
 
 do $patch$
 declare
