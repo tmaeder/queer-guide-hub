@@ -152,7 +152,7 @@ export function SinglePage({
         isKnowledgeLayout
           ? 'knowledge-bento-opening'
           : isDestinationLayout
-            ? 'p-6 text-track-ring md:p-8 [&_.text-muted-foreground]:text-inherit'
+            ? 'flex flex-col justify-center p-6 text-track-ring md:p-8 [&_.text-muted-foreground]:text-inherit'
             : layout === 'product'
               ? 'rounded-panel bg-card p-6 text-card-foreground md:p-8'
               : 'border-b border-border-hairline',
@@ -204,7 +204,7 @@ export function SinglePage({
         {isDestinationLayout ? (
           <div
             className={cn(
-              'my-4 grid overflow-hidden rounded-panel text-track-ring md:my-6 lg:has-[figure_img]:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]',
+              'my-4 grid overflow-hidden rounded-panel text-track-ring lg:has-[figure_img]:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]',
               destinationSurface,
             )}
           >
