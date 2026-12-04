@@ -210,7 +210,7 @@
     "places": {
       "search": "국가, 도시, 퀴어 지구 검색",
       "scope": "Queer Guide에 등록된 장소입니다. 빌리지에는 퀴어 동네와 지구가 포함됩니다.",
-      "directory": "지역별 디렉터리",
+      "directory": "전체 목록",
       "unassignedCountry": "국가 미등록",
       "unassignedCity": "도시 미등록",
       "browseCountry": "도시와 지구 둘러보기",
@@ -241,7 +241,13 @@
         "NA": "북아메리카",
         "OC": "오세아니아",
         "SA": "남아메리카"
-      }
+      },
+      "featureDescription": "도시와 퀴어 지구.",
+      "featuredPlaces": "주목할 장소",
+      "featuredCities": "주목할 도시",
+      "citiesCommunities": "도시, 커뮤니티, 퀴어 지구",
+      "browseAll": "모든 장소 보기",
+      "browseContinent": "대륙별로 찾기"
     }
   },
   "eventTypes": {

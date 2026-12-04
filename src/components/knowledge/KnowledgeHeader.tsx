@@ -14,6 +14,7 @@ interface KnowledgeHeaderProps {
   lede?: string;
   compact?: boolean;
   intro?: ReactNode;
+  editorial?: boolean;
 }
 
 /** The glossary, people directory, history timeline and rights index share one URL-backed workspace. */
@@ -24,6 +25,7 @@ export function KnowledgeHeader({
   lede,
   compact = Boolean(section && section !== 'terms'),
   intro,
+  editorial = false,
 }: KnowledgeHeaderProps) {
   const { t } = useTranslation();
   const navigationRef = useRef<HTMLUListElement>(null);
@@ -56,7 +58,11 @@ export function KnowledgeHeader({
   const navigation = (
     <nav
       aria-label={t('knowledge.navigation', 'Knowledge sections')}
-      className={cn('border-b border-border-hairline', compact ? 'mb-8 pb-2' : 'mt-6 pb-6')}
+      className={cn(
+        'border-b border-border-hairline',
+        compact ? 'mb-8 pb-2' : 'mt-6 pb-6',
+        editorial && 'mt-4 mb-0',
+      )}
     >
       <ul
         ref={navigationRef}
@@ -125,8 +131,11 @@ export function KnowledgeHeader({
   );
 
   return (
-    <PageContainer as="header" className={cn('pb-0 md:pb-0', compact && 'pt-4 md:pt-6')}>
-      {compact && (
+    <PageContainer
+      as="header"
+      className={cn('pb-0 md:pb-0', compact && 'pt-4 md:pt-6', editorial && 'pt-0 md:pt-0')}
+    >
+      {compact && !editorial && (
         <LocalizedLink
           to="/tags"
           className="mb-4 inline-flex min-h-11 items-center text-13 font-bold underline underline-offset-4"
@@ -134,7 +143,7 @@ export function KnowledgeHeader({
           {t('knowledge.title', 'Knowledge')}
         </LocalizedLink>
       )}
-      {compact && navigation}
+      {compact && !editorial && navigation}
       {intro ?? (
         <PageIntro
           title={title ?? t('knowledge.title', 'Knowledge')}
@@ -147,7 +156,7 @@ export function KnowledgeHeader({
           }
         />
       )}
-      {!compact && navigation}
+      {(!compact || editorial) && navigation}
       {children && <div className="mt-6">{children}</div>}
     </PageContainer>
   );
