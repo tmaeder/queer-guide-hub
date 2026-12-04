@@ -4421,3 +4421,15 @@ label a:hover {
 .knowledge-article-introduction .bg-muted {
   background: hsl(var(--track-ring) / 0.08);
 }
+
+.knowledge-personality .knowledge-personality-facts > [data-slot='card']:first-child :focus-visible,
+.knowledge-topic
+  :is(
+    .knowledge-topic-context,
+    .knowledge-topic-resources,
+    .knowledge-topic-sources,
+    .knowledge-bento-footer
+  )
+  :focus-visible {
+  outline-color: hsl(var(--track-ring)) !important;
+}
