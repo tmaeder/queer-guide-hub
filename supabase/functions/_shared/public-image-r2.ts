@@ -47,13 +47,14 @@ export async function purgeR2ImageCache(files: string[]): Promise<void> {
   })
   const status = await purged.json()
   if (!purged.ok || status.success !== true) throw new Error(`Cloudflare cache purge failed: ${purged.status}`)
-  // Legacy Worker variants survive URL and prefix purges. Host eviction is
-  // limited to legacy erasure; ordinary uploads use revocable resize delivery.
-  if (files.some(file => /^https:\/\/img\.queer\.guide\/r\/[A-Za-z0-9_-]+$/.test(file))) {
+  // Invalidate legacy source entries; revocable delivery checks R2 independently.
+  const legacyPrefixes = [...new Set(files.filter(file => /^https:\/\/img\.queer\.guide\/r\/[A-Za-z0-9_-]+$/.test(file))
+    .flatMap(file => [file, file.replace(CDN, ORIGIN)]).map(file => file.replace(/^https:\/\//, '')))]
+  if (legacyPrefixes.length) {
     const response = await fetch(`https://api.cloudflare.com/client/v4/zones/${zone}/purge_cache`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ hosts: ['img.queer.guide', 'img-origin.queer.guide'] }),
+      body: JSON.stringify({ prefixes: legacyPrefixes }),
       signal: AbortSignal.timeout(15_000),
     })
     const result = await response.json()
