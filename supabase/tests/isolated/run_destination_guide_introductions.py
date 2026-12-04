@@ -89,7 +89,7 @@ for migration_file in migration_files:
                 assert proof['value'] == s['description'] and proof['source_urls'] == s['sources']
                 assert proof['previous']['value'] == s['old_description']
                 assert proof['previous']['provenance']['source'] == 'prior-source'
-                if migration_file.name.endswith(('_destination_guide_introductions_batch3.sql', '_destination_guide_introductions_batch4.sql', '_destination_guide_introductions_batch5.sql')):
+                if migration_file.name.endswith(('_destination_guide_introductions_batch3.sql', '_destination_guide_introductions_batch4.sql', '_destination_guide_introductions_batch5.sql', '_destination_guide_introductions_batch6.sql')):
                     assert row['field_provenance']['editorial_hook']['previous'] == {
                         'value': s['old_hook'],
                         'provenance': {'value': s['old_hook'], 'source': 'prior-hook'}}
