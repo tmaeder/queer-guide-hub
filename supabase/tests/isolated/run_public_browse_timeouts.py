@@ -222,10 +222,15 @@ end$$;
           alter table marketplace_listings enable row level security;
           create policy visible_listings on marketplace_listings for select using(coalesce(status,'active')='active');
           grant select on marketplace_listings to anon,authenticated;
-          vacuum analyze marketplace_listings;vacuum analyze events;
+          create table organizations(country_id uuid,safety_gated boolean,status text,payload text);
+          insert into organizations select md5('country-'||(i%2))::uuid,i%7=0,case when i%11=0 then 'draft' else 'active' end,repeat('x',256) from generate_series(1,10000)i;
+          grant select on organizations to anon,authenticated;
+          vacuum analyze marketplace_listings;vacuum analyze events;vacuum analyze venues;vacuum analyze organizations;
         """)
         count_queries = ["select count(*) from marketplace_listings where status='active' and overview_eligible and department='apparel' and content_rating in('sfw','suggestive')",
-                         "select count(*) from events where duplicate_of_id is null"]
+                         "select count(*) from events where duplicate_of_id is null",
+                         "select count(*) from venues where country_id=md5('country-0')::uuid and safety_gated and duplicate_of_id is null and closed_at is null",
+                         "select count(*) from organizations where country_id=md5('country-0')::uuid and safety_gated and status='active'"]
         def count_results(role, signed_in):
             jwt = "select set_config('request.jwt.claim.sub','"+("11111111-1111-1111-1111-111111111111" if signed_in else "")+"',false);"
             return [sql('set role '+role+';'+jwt+query).splitlines()[-1] for query in count_queries]
@@ -241,7 +246,7 @@ end$$;
         assert kink_security == sql("select pg_get_functiondef(oid),proacl,proowner from pg_proc where oid='public.kink_filter_terms_list()'::regprocedure")
         kink_plan_after = plan(kink_query, None)
         count_plan_after = [plan(query) for query in count_queries]
-        for before, after, index in zip(count_plan_before, count_plan_after, ['marketplace_listings_public_category_count_idx','events_public_dataset_count_idx']):
+        for before, after, index in zip(count_plan_before, count_plan_after, ['marketplace_listings_public_category_count_idx','events_public_dataset_count_idx','venues_gated_country_count_idx','organizations_gated_country_count_idx']):
             assert after['indexOnly'] and index in after['indexes'], after
             assert after['blocks'] < before['blocks']/2, (before,after)
         assert {'venues_public_kink_tags_idx','events_public_kink_tags_idx'} <= set(kink_plan_after['indexes']), kink_plan_after

@@ -18,5 +18,13 @@ create index if not exists events_public_dataset_count_idx
   on public.events (safety_gated)
   where duplicate_of_id is null;
 
+create index if not exists venues_gated_country_count_idx
+  on public.venues (country_id)
+  where safety_gated and duplicate_of_id is null and closed_at is null;
+
+create index if not exists organizations_gated_country_count_idx
+  on public.organizations (country_id)
+  where safety_gated and status = 'active';
+
 reset statement_timeout;
 reset lock_timeout;
