@@ -1,3 +1,5 @@
+import { KnowledgeSectionIntro } from '@/components/knowledge/KnowledgeSectionIntro';
+import { KNOWLEDGE_PHOTOS_BY_SECTION } from '@/config/knowledgeEditorial';
 import { KnowledgeHeader } from '@/components/knowledge/KnowledgeHeader';
 import { KnowledgeReadingLinks } from '@/components/knowledge/KnowledgeReadingLinks';
 import { useEffect, useMemo, useState } from 'react';
@@ -335,7 +337,18 @@ export default function RightsIntent() {
         ]}
         breadcrumbLabel={t('header.nav.rightsByCountry', 'Rights by country')}
         breadcrumbHref="/tags/rights-by-country"
-        compactHero
+        header={
+          <KnowledgeSectionIntro
+            title="LGBTQ+ rights and safety, country by country"
+            introduction="Legal status for every country and territory we cover — criminalisation, partnership recognition, and how they compare. We can tell you what the law says; we cannot tell you what it means for your particular situation."
+            photo={KNOWLEDGE_PHOTOS_BY_SECTION.rights}
+            primary={{ to: '#world', label: t('header.nav.rightsByCountry', 'Rights by country') }}
+            secondary={{
+              to: '/knowledge/rights-society',
+              label: t('knowledge.sections.rights.label', 'Rights & society'),
+            }}
+          />
+        }
         title="LGBTQ+ rights and safety, country by country"
         lede="Legal status for every country and territory we cover — criminalisation, partnership recognition, and how they compare. We can tell you what the law says; we cannot tell you what it means for your particular situation."
         scopeBar={
