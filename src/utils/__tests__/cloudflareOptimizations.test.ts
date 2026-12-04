@@ -20,8 +20,10 @@ describe('buildCfImageUrl', () => {
 
   it('resizes the R2 copy of Supabase Storage objects, never the storage host', () => {
     const out = buildCfImageUrl(SUPA_OBJECT, { width: 800 });
-    expect(out).toContain('img.queer.guide/cdn-cgi/image/width=800');
-    expect(out).toContain(`/${toR2ImageUrl(SUPA_OBJECT)}`);
+    expect(out).toBe(
+      `https://img.queer.guide/resize/width=800,quality=80,format=auto${new URL(toR2ImageUrl(SUPA_OBJECT)).pathname}`,
+    );
+    expect(buildCfImageUrl(toR2ImageUrl(SUPA_OBJECT), { width: 800 })).toBe(out);
     expect(out).not.toContain('supabase.co');
   });
 
@@ -60,7 +62,7 @@ describe('buildCfSrcSet', () => {
     expect(set).toBeDefined();
     expect(set).toContain('400w');
     expect(set).toContain('800w');
-    expect(set).toContain('img.queer.guide/cdn-cgi/image/');
+    expect(set).toContain('img.queer.guide/resize/');
   });
 
   it('emits an R2-sourced srcset for merchant CDNs', () => {

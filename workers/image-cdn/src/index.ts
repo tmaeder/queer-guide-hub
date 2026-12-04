@@ -14,7 +14,7 @@
 import { handlePrivateImage } from './privateImages';
 import { handleAvatarResolve } from './avatarResolve';
 import { handleSocialResolve } from './socialCardResolve';
-import { handleRemote } from './remote';
+import { decodeSource, handleRemote } from './remote';
 import { timingSafeEqual } from '../../_shared/timing-safe';
 
 interface Env {
@@ -140,9 +140,17 @@ function imageHeaders(req: Request, env: Env, key: string, obj: R2Object): Recor
 async function serveResized(req: Request, env: Env, path: string): Promise<Response> {
   const split = path.indexOf('/');
   const options = path.slice(0, split);
-  const key = path.slice(split + 1);
+  let key = path.slice(split + 1);
+  if (key.startsWith('r/')) {
+    const source = decodeSource(key.slice(2));
+    if (!source || !/\.supabase\.(co|in)$/.test(source.hostname) || !source.pathname.startsWith('/storage/v1/object/public/')) {
+      return new Response(null, { status: 400 });
+    }
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(source.href));
+    key = 'remote/' + [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('');
+  }
   const headers = { ...corsHeaders(req, env), 'Cache-Control': 'public, max-age=0, must-revalidate', Vary: 'Accept' };
-  if (split < 1 || !/^[a-z0-9_-]+\/[a-f0-9]+\.[a-z0-9]+$/.test(key)) {
+  if (split < 1 || !/^(?:[a-z0-9_-]+\/[a-f0-9]+\.[a-z0-9]+|remote\/[a-f0-9]{64})$/.test(key)) {
     return new Response(null, { status: 400, headers });
   }
   const transform: RequestInitCfProperties['image'] = {};
@@ -164,7 +172,8 @@ async function serveResized(req: Request, env: Env, path: string): Promise<Respo
     } else return new Response(null, { status: 400, headers });
   }
   // Check current R2 state even when Cloudflare retains a transformed copy.
-  if (!await env.IMAGES.head(key)) return new Response(null, { status: 404, headers });
+  const original = await env.IMAGES.head(key);
+  if (!original || original.customMetadata?.revoked === 'true') return new Response(null, { status: 404, headers });
   let image: Response;
   try {
     image = await fetch(`https://img-origin.queer.guide/${key}`, {
