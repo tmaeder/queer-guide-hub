@@ -23,3 +23,5 @@ High-quality clips and posters use content-hashed filenames. Retain the previous
 ## Remaining topic media expansion
 
 User requested extending library imagery to remaining topics, then selected “Distinct sources only; strongest matches.” Fresh inventory remains 346 JPEGs and 97 MP4s. There are 1,436 article topics without the new registry media. Expand explicit per-topic curation using unused original sources; do not add a generic fallback or reuse an existing source to fill gaps. Review subjects and article context, retaining text-led pages when no strong match exists. Keep the approved bento, silent illustrative autoplay, overlaid credits, reduced-motion posters, high-quality hashed derivatives, source provenance and existing gates. Preserve the specifically selected cuffs image on Kink/BDSM/Bondage. Test and deploy the expansion through the existing release workflow.
+
+Reviewed expansion adds 49 distinct sources: 29 photographs and 20 clips, covering 32 article topics and 17 utility topics. Registry now covers 123 destinations. Remaining topics keep existing imagery, flags or text.
