@@ -19,6 +19,42 @@ afterEach(() => {
 });
 
 describe('next SEO discovery release', () => {
+  it.each([null, 'https://example.org/episode.mp3'])(
+    'keeps podcast identity when audio is %s',
+    async (audioUrl) => {
+      fetchRows.mockImplementation(async (_env, table) =>
+        table === 'news_sources'
+          ? [{ name: 'Example show', slug: 'example-show' }]
+          : [
+              {
+                title: 'Archived episode',
+                slug: 'archived-episode',
+                media_type: 'podcast',
+                audio_url: audioUrl,
+                source_id: 'show-id',
+                url: 'https://example.org/archive',
+                seo_indexable: true,
+              },
+            ],
+      );
+      const result = await resolveDetailRoute(env, '/news/archived-episode');
+      expect(result?.jsonLd).toContain('"@type":"PodcastEpisode"');
+      expect(result?.jsonLd).not.toContain('"@type":"NewsArticle"');
+      expect(result?.jsonLd).toContain('https://queer.guide/news/archived-episode');
+      expect(result?.body).toContain('/podcasts/example-show');
+      expect(result?.indexable).toBe(true);
+      if (audioUrl) {
+        expect(result?.jsonLd).toContain('"@type":"AudioObject"');
+        expect(result?.body).toContain(`href="${audioUrl}"`);
+      } else {
+        expect(result?.jsonLd).not.toContain('AudioObject');
+        expect(result?.body).not.toContain('Listen to this episode');
+        expect(result?.body).toContain('Audio unavailable here.');
+        expect(result?.body).toContain('href="https://example.org/archive"');
+      }
+    },
+  );
+
   it('travel links indexable destinations and neighborhoods using publication gates', async () => {
     fetchRows.mockImplementation(async (_env, table) =>
       table === 'cities'

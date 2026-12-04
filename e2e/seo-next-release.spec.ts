@@ -5,6 +5,38 @@ import { waitForAppReady } from './support/appReady';
 const bot = {
   'User-Agent': 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
 };
+
+test('retired publisher audio keeps episode identity and points to official archive', async ({
+  request,
+  page,
+}) => {
+  const path =
+    '/news/south-carolina-arts-commission-feeding-your-mitochondria-and-fun-nominal-brunch-6a7fc3b6';
+  const publisher =
+    'https://attitudespodcast.com/episode/ep-777-south-carolina-arts-commission-feeding-your-mitochondria-and-fun-nominal-brunch/';
+  const response = await request.get(path, { headers: bot });
+  expect(response.status()).toBe(200);
+  const html = await response.text();
+  expect(html).toContain('"@type":"PodcastEpisode"');
+  expect(html).not.toContain('"@type":"NewsArticle"');
+  expect(html).not.toContain('"@type":"AudioObject"');
+  expect(html).not.toContain('https://media.transistor.fm/02b36145/3d7c68ce.mp3');
+  expect(html).toContain(`href="${publisher}"`);
+  expect(html).toContain('href="/podcasts/attitudes"');
+  await page.goto(path);
+  await waitForAppReady(page);
+  await expect(
+    page.getByText('Audio unavailable here. See the publisher for access.'),
+  ).toBeVisible();
+  await expect(page.locator(`a[href="${publisher}"]`).first()).toBeVisible();
+  const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).join(
+    '\n',
+  );
+  expect(ld).toContain('"PodcastEpisode"');
+  expect(ld).not.toContain('"NewsArticle"');
+  expect(ld).not.toContain('"AudioObject"');
+});
+
 test.describe('public crawl discovery follow-up', () => {
   test('travel HTML links destinations and neighborhoods', async ({ request }) => {
     const response = await request.get('/travel', { headers: bot });

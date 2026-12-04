@@ -7,7 +7,8 @@ export type KnowledgeSectionId =
   | 'history'
   | 'days'
   | 'rights'
-  | 'safety';
+  | 'safety'
+  | 'places';
 
 export interface KnowledgeSection {
   id: KnowledgeSectionId;
@@ -20,6 +21,14 @@ export interface KnowledgeSection {
 
 /** Reader sections reuse the stored taxonomy, which also serves tagging and age gates. */
 export const KNOWLEDGE_SECTIONS: readonly KnowledgeSection[] = [
+  {
+    id: 'places',
+    to: '/knowledge/places',
+    icon: 'community',
+    label: 'Places',
+    description: 'Countries, cities and queer villages, organized by location.',
+    categories: [],
+  },
   {
     id: 'identity',
     to: '/knowledge/identity',

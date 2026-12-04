@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Personality portrait attribution (2026-12-04)
+- Show the photographer and licence beneath public profile portraits, linked to the original image source. Match the displayed image to an active, public, unflagged asset; preserve biography and publication evidence.
+
 ### City scalars are checked against physics, and WolframAlpha is rejected on licence (2026-09-08)
 - **`area_km2` and `elevation_m` had no validator branch anywhere in the pipeline**, population was checked only for `isFinite && >= 0`, and no section of `check-pipeline-health.mjs` read the validate stage at all. Measured on prod: **181** cities with an impossible area, 1 with an impossible elevation, **4 more populous than their own country**, 35 at an impossible density. El Reno held an area of 8,300,000,226 km²; City of Hamilton 1,138,110,000 km², about seven times the land area of Earth; Maui an elevation of 10,023 m, above Everest; Norfolk a population of 343,000,000, more than the entire United States.
 - **The producer was a unit bug, and Calgary names it.** It stored 825,290,000 for a city of 825.29 km² — square metres under the km² label. `parseCityFacts` read a Wikidata quantity's `.amount` and ignored its `.unit`; sampling 15 cities on the live API found P2046 stated in `Q25343` (square metre) and P2044 in `Q3710` (foot). It now converts through an explicit table or **writes nothing**: an unrecognised unit is a measurement in an unknown scale, and the bare amount is exactly the defect. Every unit QID was resolved against the live label API rather than recalled — `Q2489629`, reached for as "are", is a Dutch cyclist.

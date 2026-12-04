@@ -93,6 +93,7 @@ const DIRECTORY_PAGES = new Set([
   'Spots',
   'TagsIndex',
   'KnowledgeIndex',
+  'KnowledgePlaces',
   'UserDirectory',
   'Venues',
   'Wishlists',

@@ -371,6 +371,12 @@ export const KNOWLEDGE_SECTION_PHOTOS: Record<
 
 export const KNOWLEDGE_PHOTOS_BY_SECTION: Record<KnowledgeSectionId, EditorialPhoto> = {
   ...KNOWLEDGE_SECTION_PHOTOS,
+  places: {
+    file: 'topics-community',
+    alt: 'Friends spending time together outdoors with backpacks',
+    credit: 'Kampus Production · Pexels',
+    source: 'https://www.pexels.com/photo/8777872/',
+  },
   identity: KNOWLEDGE_EDITORIAL.identity.hero,
   culture: KNOWLEDGE_EDITORIAL.culture.hero,
   rights: KNOWLEDGE_EDITORIAL.rights.hero,

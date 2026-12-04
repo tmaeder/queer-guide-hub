@@ -169,6 +169,10 @@
       "safety": {
         "label": "安全与支持",
         "description": "同意、界限、暴力预防、数字安全与支持。"
+      },
+      "places": {
+        "label": "地点",
+        "description": "按位置整理的国家、城市和酷儿街区。"
       }
     },
     "topics": {
@@ -202,6 +206,42 @@
       "support": "支持组织",
       "sti": "性传播感染指南",
       "consent": "同意流程图"
+    },
+    "places": {
+      "search": "搜索国家、城市和酷儿街区",
+      "scope": "Queer Guide 收录的地点。村落也包括酷儿社区和街区。",
+      "directory": "地理目录",
+      "unassignedCountry": "未记录国家",
+      "unassignedCity": "未记录城市",
+      "browseCountry": "浏览城市和街区",
+      "showMore": "显示更多城市",
+      "error": "无法加载地点。",
+      "empty": "没有符合搜索条件的地点。",
+      "countryCount": "国家: {{count}}",
+      "cityCount": "城市: {{count}}",
+      "villageCount": "街区: {{count}}",
+      "world": "世界",
+      "countryGuide": "国家指南",
+      "queerVillages": "酷儿街区",
+      "allVillages": "查看所有街区",
+      "showFewer": "收起",
+      "citiesAZ": "城市（按名称排序）",
+      "noCities": "该国家尚未收录城市。",
+      "countryIndex": "国家索引",
+      "filterCountries": "筛选国家",
+      "chooseCountry": "选择国家",
+      "continentFilter": "按大洲筛选",
+      "breadcrumb": "地点层级",
+      "resultsFor": "“{{query}}”的搜索结果",
+      "continents": {
+        "AF": "非洲",
+        "AN": "南极洲",
+        "AS": "亚洲",
+        "EU": "欧洲",
+        "NA": "北美洲",
+        "OC": "大洋洲",
+        "SA": "南美洲"
+      }
     }
   },
   "eventTypes": {
@@ -2595,7 +2635,8 @@
         "history": "历史",
         "days": "纪念与倡导日",
         "rights": "权利与社会",
-        "safety": "安全与支持"
+        "safety": "安全与支持",
+        "places": "地点"
       }
     },
     "intents": {
