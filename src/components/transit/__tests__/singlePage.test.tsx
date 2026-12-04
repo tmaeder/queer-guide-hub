@@ -23,6 +23,32 @@ describe('SinglePage', () => {
     expect(screen.getByLabelText('Venue')).toBeInTheDocument();
   });
 
+  it('keeps one product gallery and purchase action before the detail modules', () => {
+    const { container } = render(
+      <SinglePage
+        type="marketplace"
+        layout="product"
+        title="Union Suit"
+        headerMedia={<img src="/product.jpg" alt="Union Suit front" />}
+        purchase={<a href="https://seller.example/product">Shop seller</a>}
+        body={<p>Material and sizing</p>}
+        rail={<p>Seller details</p>}
+      />,
+    );
+    expect(screen.getAllByRole('img', { name: 'Union Suit front' })).toHaveLength(1);
+    expect(screen.getByLabelText('Marketplace')).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: 'Shop seller' })).toHaveLength(1);
+    const purchase = screen.getByRole('link', { name: 'Shop seller' });
+    expect(
+      purchase.compareDocumentPosition(screen.getByText('Material and sizing')) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(screen.getByTestId('single-rail')).toContainElement(screen.getByText('Seller details'));
+    expect(container.querySelector('article')).toContainElement(
+      screen.getByRole('heading', { level: 1, name: 'Union Suit' }),
+    );
+  });
+
   it('draws a backdrop behind the masthead, hidden from assistive tech', () => {
     const { container } = render(
       <SinglePage type="city" title="Berlin" backdrop={<svg data-testid="art" />} body={<div />} />,

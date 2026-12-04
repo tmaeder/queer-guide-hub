@@ -44,7 +44,7 @@ export function MarketplacePriceHistory({ listingId }: { listingId: string }) {
   const hovered = hover != null ? points[hover] : null;
 
   return (
-    <div className="rounded-container p-4 bg-card">
+    <div className="rounded-panel bg-card p-6 text-card-foreground md:p-8">
       <div className="flex items-baseline justify-between mb-2">
         <p className="text-sm font-semibold">Price (90 days)</p>
         <p className={`text-xs ${delta < 0 ? 'text-foreground' : 'text-muted-foreground'}`}>

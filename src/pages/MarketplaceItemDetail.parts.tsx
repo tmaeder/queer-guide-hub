@@ -243,7 +243,10 @@ export function MarketplaceBuyBox({ listing, compact = false, curatedName }: Buy
   }
 
   return (
-    <SidebarCard eyebrow={kind === 'product' ? 'Buy' : (offerKindLabel(kind) ?? 'Buy')}>
+    <SidebarCard
+      eyebrow={kind === 'product' ? 'Buy' : (offerKindLabel(kind) ?? 'Buy')}
+      className="rounded-panel bg-track-yellow p-6 text-track-ring md:p-8 [&_.text-muted-foreground]:text-inherit"
+    >
       <div className="flex flex-col gap-4">
         <div>
           <div className="flex items-baseline gap-2">
@@ -325,6 +328,7 @@ export function MarketplaceBuyBox({ listing, compact = false, curatedName }: Buy
 export function ProductStats({ listing }: { listing: MarketplaceListing }) {
   return (
     <StatLine
+      className="rounded-panel bg-card p-6 text-card-foreground"
       stats={[
         // "More from this maker" is gone. Its number came from a sibling query
         // capped at 24 rows, so a maker with 452 listings read "24" — a count
@@ -483,7 +487,13 @@ export function ProductFacts({
     ...(isAdult ? [{ label: 'Content', value: <Badge variant="outline">Adult</Badge> }] : []),
   ];
 
-  return <FactGrid facts={facts} />;
+  return (
+    <FactGrid
+      facts={facts}
+      variant="strip"
+      className="rounded-panel bg-track-blue p-6 text-track-ring md:p-8 [&_dt]:text-inherit"
+    />
+  );
 }
 
 const ATTRIBUTE_ORDER: Array<keyof typeof ATTRIBUTE_KIND_LABELS> = [
@@ -535,7 +545,7 @@ export function ProductTags({
   // facts. Read as two lists of sizes, a "M" chip here looked like a size you
   // could pick and opened a search instead. So the group says where it goes.
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 rounded-panel bg-card p-6 text-card-foreground md:p-8">
       {grouped.length > 0 && (
         <p className="text-13 text-muted-foreground">
           Browse similar items. These links open marketplace search.
@@ -566,7 +576,7 @@ export function CommunityTags({ listing }: { listing: MarketplaceListing }) {
   const tags = (listing.community_owned_tags ?? []).filter((t) => COMMUNITY_TAG_LABELS[t]);
   if (tags.length === 0) return null;
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-2 rounded-panel bg-card p-6 text-card-foreground">
       {tags.map((t) => (
         <Badge key={t} variant="soft">
           {COMMUNITY_TAG_LABELS[t]}
@@ -606,6 +616,7 @@ export function MarketplaceContent({
         <SingleSection
           id="listing-details"
           title="About this listing"
+          className="rounded-panel bg-card p-6 text-card-foreground md:p-8"
           note={provenance ?? undefined}
         >
           <Editable
@@ -629,7 +640,11 @@ export function MarketplaceContent({
       )}
 
       {listing.shipping_available && listing.shipping_info && (
-        <SingleSection id="listing-shipping" title="Shipping">
+        <SingleSection
+          id="listing-shipping"
+          title="Shipping"
+          className="rounded-panel bg-card p-6 text-card-foreground md:p-8"
+        >
           <p className="max-w-reading leading-relaxed text-muted-foreground">
             {listing.shipping_info}
           </p>
@@ -646,7 +661,10 @@ export function MarketplaceContent({
           do nothing with. The aggregate rating still shows beside the price
           when reviews exist. */}
       {reviews.length > 0 && (
-        <SingleSection title={`Reviews (${reviews.length})`}>
+        <SingleSection
+          title={`Reviews (${reviews.length})`}
+          className="rounded-panel bg-card p-6 text-card-foreground md:p-8"
+        >
           <ul className="m-0 list-none bg-muted rounded-element p-0">
             {reviews.slice(0, 5).map((review) => (
               <li
@@ -777,7 +795,11 @@ export function MakerCard({
   const to = listing.merchant_domain ? `/marketplace/merchants/${listing.merchant_domain}` : null;
 
   return (
-    <SidebarCard eyebrow={t('marketplace.seller', 'Seller')} title={name}>
+    <SidebarCard
+      eyebrow={t('marketplace.seller', 'Seller')}
+      title={name}
+      className="rounded-panel bg-card p-6 text-card-foreground"
+    >
       {to && (
         <LocalizedLink
           to={to}
