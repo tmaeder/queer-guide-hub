@@ -128,29 +128,43 @@ where c.slug = 'bangkok' and c.duplicate_of_id is null
 do $verify$
 declare v_bad int;
 begin
-  -- P1: every drop side is merged.
-  select count(*) into v_bad from public.venues where id in (
-    'c2d91c92-a37c-4d79-8b7f-ef7e3b962fc6','2b3fc322-d408-4340-b603-079f9a306afe','b3c1ee6a-00fd-4c71-9e8e-4399944b4856',
-    'b438473e-bd93-410b-b1b6-3f019a1a3ffb','c6d56c80-1bef-4628-a5f4-18f41530306a','c220fd41-f837-4651-98c8-2b489f1cc9a1',
-    'c266edda-7e56-4921-bf0a-a855c789977f','995380e6-587a-44ad-a0f1-06b85bdc4b78','34ab9abe-1778-4a17-a529-8801ccfb2ad7')
-    and duplicate_of_id is null;
-  if v_bad <> 0 then raise exception 'P1 failed: % drop rows still live', v_bad; end if;
+  -- Hard on the state this file reaches, soft on rows that do not exist (a
+  -- fresh or snapshot database may hold only some of them).
+  -- P1: no pair whose both sides exist is left with both sides live.
+  select count(*) into v_bad
+  from (values
+    ('a2d5c3e4-bdce-4f9e-8739-3481037fc85f'::uuid,'c2d91c92-a37c-4d79-8b7f-ef7e3b962fc6'::uuid),
+    ('2e93de0c-e0ab-400a-9f1b-5690a4fce27d','2b3fc322-d408-4340-b603-079f9a306afe'),
+    ('7f3db2e6-1cde-47dc-ac28-d7d4f9f9cf38','b3c1ee6a-00fd-4c71-9e8e-4399944b4856'),
+    ('7f3db2e6-1cde-47dc-ac28-d7d4f9f9cf38','b438473e-bd93-410b-b1b6-3f019a1a3ffb'),
+    ('ae04d1d7-fbf5-47ca-8635-11cf2a33c271','c6d56c80-1bef-4628-a5f4-18f41530306a'),
+    ('59421be9-8dde-4bad-bc0f-102987fbe6cf','c220fd41-f837-4651-98c8-2b489f1cc9a1'),
+    ('804ca587-74eb-4533-9e85-4190ff4362e4','c266edda-7e56-4921-bf0a-a855c789977f'),
+    ('804ca587-74eb-4533-9e85-4190ff4362e4','995380e6-587a-44ad-a0f1-06b85bdc4b78'),
+    ('32be192b-5f12-4ec9-9d62-81f65f5b1791','34ab9abe-1778-4a17-a529-8801ccfb2ad7')
+  ) t(keep_id, drop_id)
+  join public.venues k on k.id = t.keep_id and k.duplicate_of_id is null
+  join public.venues d on d.id = t.drop_id and d.duplicate_of_id is null;
+  if v_bad <> 0 then raise exception 'P1 failed: % pairs still both live', v_bad; end if;
 
-  -- P2: all ten venues are live, in a sauna category, with the enriched text.
-  select count(*) into v_bad from public.venues where duplicate_of_id is null and category = 'sauna'
-    and enrichment_status ? 'pinkticket_biggest_saunas' and id in (
+  -- P2: every live target row carries the new text and a sauna category.
+  select count(*) into v_bad from public.venues where duplicate_of_id is null and id in (
     'a2d5c3e4-bdce-4f9e-8739-3481037fc85f','f464937c-6267-4b33-b79f-9fdbcf6edef8','2e93de0c-e0ab-400a-9f1b-5690a4fce27d',
     '7f3db2e6-1cde-47dc-ac28-d7d4f9f9cf38','ae04d1d7-fbf5-47ca-8635-11cf2a33c271','59421be9-8dde-4bad-bc0f-102987fbe6cf',
-    '804ca587-74eb-4533-9e85-4190ff4362e4','32be192b-5f12-4ec9-9d62-81f65f5b1791','d8c874d8-f8ee-4b08-96c0-04ef1564b2a3');
-  if v_bad <> 9 then raise exception 'P2 failed: % of 9 existing venues enriched', v_bad; end if;
-  if not exists (select 1 from public.venues where slug = 'chill-out-bangkok' and duplicate_of_id is null) then
-    raise exception 'P2 failed: Chill Out Bangkok missing';
+    '804ca587-74eb-4533-9e85-4190ff4362e4','32be192b-5f12-4ec9-9d62-81f65f5b1791','d8c874d8-f8ee-4b08-96c0-04ef1564b2a3')
+    and (category <> 'sauna' or not (enrichment_status ? 'pinkticket_biggest_saunas'));
+  if v_bad <> 0 then raise exception 'P2 failed: % live target rows not enriched', v_bad; end if;
+
+  -- P3: Chill Out Bangkok exists wherever Bangkok does.
+  if exists (select 1 from public.cities where slug = 'bangkok' and duplicate_of_id is null)
+     and not exists (select 1 from public.venues where slug = 'chill-out-bangkok' and duplicate_of_id is null) then
+    raise exception 'P3 failed: Chill Out Bangkok missing';
   end if;
 
-  -- P3: Stargayte is in Leipzig.
-  if not exists (select 1 from public.venues v join public.cities c on c.id = v.city_id
-                 where v.id = '2e93de0c-e0ab-400a-9f1b-5690a4fce27d' and c.id = 'f0d632de-b126-498a-94b4-888e4f954392' and c.name = 'Leipzig') then
-    raise exception 'P3 failed: Stargayte not in Leipzig';
+  -- P4: Stargayte, where present, is in Leipzig.
+  if exists (select 1 from public.venues where id = '2e93de0c-e0ab-400a-9f1b-5690a4fce27d'
+             and city_id is distinct from 'f0d632de-b126-498a-94b4-888e4f954392') then
+    raise exception 'P4 failed: Stargayte not in Leipzig';
   end if;
 end
 $verify$;
