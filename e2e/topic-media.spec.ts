@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 for (const width of [390, 1280]) {
-  for (const slug of ['communication', 'accessibility', 'yoga']) {
+  for (const slug of ['communication', 'black-lives-matter', 'zines']) {
     test(`curated ${slug} topic photo loads without overflow at ${width}px`, async ({
       page,
     }, testInfo) => {
@@ -29,7 +29,7 @@ for (const width of [390, 1280]) {
       await page.screenshot({ path: testInfo.outputPath('topic-photo.png'), fullPage: true });
     });
   }
-  for (const slug of ['drag', 'club-culture']) {
+  for (const slug of ['drag', 'charity']) {
     test(`illustrative ${slug} video autoplays and fills its bento at ${width}px`, async ({
       page,
     }, testInfo) => {
