@@ -19,9 +19,12 @@ Preserve published text, credits, sources, locale routes, anchors, gates, and mo
 
 Implementation evidence: SinglePage.tsx, RouteStrip.tsx, EntityDetailLayout.tsx, EntityDetailScroll.tsx, TagDetail.tsx, PersonalityDetail.parts.tsx, MilestoneDetail.parts.tsx, ObservanceDetail.tsx, and scoped Knowledge rules in src/index.css.
 
-
 ## Topic editorial update — 4 December 2026
 
 User approved an editorial topic layout, then explicitly requested matching the live News bento. `/tags/:slug` now selects the editorial variant of SinglePage. Pink introduction tiles use Anton headings scaling 40–72px, full definitions and follow/share actions. Curated credited photographs occupy separate clipped 4:3 paper tiles alongside introductions from 1024px, below them on phones. Other topics keep text-led openings or published identity flags; no automatic category-photo fallback.
 
 Reading stays continuous on paper with 68ch maximum measure. Desktop uses a stable two-to-one reading/context grid, without measured masonry; supporting yellow topic/alias and blue resource/usage tiles stack after reading on phones. Green evidence tiles follow reading and clinical modules, before related topics/content. All tiles use the News panel radius, 16px gaps, 16px padding on phones, 24px from 640px and 32px from 768px. Topic pages remove the extra outer phone gutter inside the shared island frame, preserving at least viewport minus 64px for article text. Definition-only pages retain compact navigation and context without reserving an empty article column. Existing gates, source types, provenance, translations, anchors and chapter focus behavior remain. Other Knowledge singles keep the earlier composition above.
+
+QG library media refinement: 74 individually reviewed destinations use 58 unique stills and 16 silent clips, each with source credit and local optimized derivatives. Stills preserve original framing with object-contain and a 32rem height ceiling; clips use responsive bento crops. Muted autoplay loops with playsInline and no player UI; reduced-motion preference shows still posters. Media mounts only inside the existing topic gates. Preserve the previously selected cuffs photograph on Kink/BDSM/Bondage and existing fallbacks for unmatched topics. Static STI guide uses its own condom photograph. Section tiles keep their existing assets.
+
+Latest user direction: videos act as illustrations, autoplay silently without player UI, and fill the responsive bento. Use muted autoplay loops, playsInline, reviewed object-cover crops and a flexible desktop stage that follows the adjacent introduction height; phones retain a 4:3 stage. Reduced-motion preference replaces clips with their still posters. Credits stay below the image.
