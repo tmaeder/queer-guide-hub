@@ -31,6 +31,16 @@ interface RouteStripProps {
   onNavigate?: (id: string) => void;
 }
 
+function focusStation(id: string) {
+  const target = document.getElementById(id);
+  if (!target) return;
+  if (!target.hasAttribute('tabindex')) {
+    target.setAttribute('tabindex', '-1');
+    target.addEventListener('blur', () => target.removeAttribute('tabindex'), { once: true });
+  }
+  target.focus({ preventScroll: true });
+}
+
 /**
  * The table of contents as a route: sections are stations on a line.
  *
@@ -138,6 +148,7 @@ export function RouteStrip({
     // jump parks its target below the trigger line, so that is the station
     // BEFORE the one just clicked.
     onNavigate?.(id);
+    focusStation(id);
   };
 
   if (orientation === 'horizontal' && appearance === 'stations') {
@@ -415,6 +426,7 @@ export function ContentsMenu({
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const selectedStation = useRef<string | null>(null);
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -429,7 +441,16 @@ export function ContentsMenu({
           </span>
         </button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-72 max-w-[calc(100vw-2rem)] p-2">
+      <PopoverContent
+        align="end"
+        className="w-72 max-w-[calc(100vw-2rem)] p-2"
+        onCloseAutoFocus={(event) => {
+          if (!selectedStation.current) return;
+          event.preventDefault();
+          focusStation(selectedStation.current);
+          selectedStation.current = null;
+        }}
+      >
         <ol className="flex max-h-[60vh] flex-col gap-1 overflow-y-auto">
           {stations.map((s, i) => (
             <li key={s.id}>
@@ -437,8 +458,9 @@ export function ContentsMenu({
                 href={`#${s.id}`}
                 aria-current={s.id === activeId ? 'true' : undefined}
                 onClick={(e) => {
-                  setOpen(false);
                   onSelect(e, s.id);
+                  selectedStation.current = e.defaultPrevented ? s.id : null;
+                  setOpen(false);
                 }}
                 className={cn(
                   'flex min-h-11 items-center gap-2 rounded-element px-2 text-13 no-underline hover:bg-surface-container',
