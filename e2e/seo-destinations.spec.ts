@@ -97,6 +97,19 @@ for (const [city, district] of destinations) {
   });
 }
 
+test('Boston excludes source-corrected Lowell restroom', async ({ request }) => {
+  const city = await request.get('/city/boston', { headers: bot });
+  expect(city.status()).toBe(200);
+  expect(await city.text()).not.toContain('href="/venues/cafe-eclipse"');
+  const venue = await request.get('/venues/cafe-eclipse', { headers: bot });
+  expect(venue.status()).toBe(200);
+  const html = await venue.text();
+  expect(html).toContain('Lowell');
+  expect(html).toContain('rel="canonical" href="https://queer.guide/venues/cafe-eclipse"');
+  expect(html).not.toContain('href="/city/boston"');
+  expect(html).not.toMatch(/<meta name="robots" content="noindex/);
+});
+
 test('Boston introduction credits and metadata survive hydration', async ({ page }) => {
   await page.goto('/city/boston');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Boston', {
