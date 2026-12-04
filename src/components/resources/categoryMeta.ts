@@ -81,7 +81,7 @@ const categoryMeta: Record<string, CategoryInfo> = {
   'Sexual Orientation': { short: 'Orientation' },
   'Gender Identity': { short: 'Gender' },
   'Expression & Presentation': { short: 'Expression' },
-  'Intersex & Bodies': { short: 'Intersex' },
+  'Intersex & Bodies': { short: 'Intersex & bodies' },
   'Questioning & Labels': { short: 'Questioning' },
 
   // Sexuality & Kink
