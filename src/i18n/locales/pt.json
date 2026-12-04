@@ -210,7 +210,7 @@
     "places": {
       "search": "Pesquisar países, cidades e bairros queer",
       "scope": "Lugares registados no Queer Guide. As aldeias incluem bairros e distritos queer.",
-      "directory": "Diretório geográfico",
+      "directory": "Diretório completo",
       "unassignedCountry": "País não registado",
       "unassignedCity": "Cidade não registada",
       "browseCountry": "Explorar cidades e bairros",
@@ -241,7 +241,13 @@
         "NA": "América do Norte",
         "OC": "Oceânia",
         "SA": "América do Sul"
-      }
+      },
+      "featureDescription": "Cidades e bairros queer.",
+      "featuredPlaces": "Lugares em destaque",
+      "featuredCities": "Cidades em destaque",
+      "citiesCommunities": "Cidades, comunidades, bairros queer",
+      "browseAll": "Ver todos os lugares",
+      "browseContinent": "Navegar por continente"
     }
   },
   "eventTypes": {

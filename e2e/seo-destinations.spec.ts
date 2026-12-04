@@ -136,3 +136,18 @@ test('Toronto introduction credits and metadata survive hydration', async ({ pag
     'https://insideout.ca/',
   ]) await expect(page.locator(`a[href="${source}"]`)).toBeVisible();
 });
+
+
+test('Canal Street excludes source-corrected Calderdale venue', async ({ request }) => {
+  const district = await request.get('/villages/canal-street-manchester', { headers: bot });
+  expect(district.status()).toBe(200);
+  expect(await district.text()).not.toContain('href="/venues/ashdene-naturist-club"');
+  const venue = await request.get('/venues/ashdene-naturist-club', { headers: bot });
+  expect(venue.status()).toBe(200);
+  const html = await venue.text();
+  expect(html).toContain('Calderdale');
+  expect(html).toContain('HX5 9JB');
+  expect(html).not.toContain('href="/city/london"');
+  expect(html).not.toContain('href="/villages/canal-street-manchester"');
+  expect(html).toContain('rel="canonical" href="https://queer.guide/venues/ashdene-naturist-club"');
+});

@@ -210,7 +210,7 @@
     "places": {
       "search": "搜索国家、城市和酷儿街区",
       "scope": "Queer Guide 收录的地点。村落也包括酷儿社区和街区。",
-      "directory": "地理目录",
+      "directory": "完整目录",
       "unassignedCountry": "未记录国家",
       "unassignedCity": "未记录城市",
       "browseCountry": "浏览城市和街区",
@@ -241,7 +241,13 @@
         "NA": "北美洲",
         "OC": "大洋洲",
         "SA": "南美洲"
-      }
+      },
+      "featureDescription": "城市与酷儿街区。",
+      "featuredPlaces": "精选地点",
+      "featuredCities": "精选城市",
+      "citiesCommunities": "城市、社群、酷儿街区",
+      "browseAll": "查看所有地点",
+      "browseContinent": "按大洲浏览"
     }
   },
   "eventTypes": {

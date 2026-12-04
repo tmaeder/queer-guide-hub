@@ -70,7 +70,7 @@ export function MarketplaceGallery({ listingId, images, title }: MarketplaceGall
           widths={[480, 800, 1280]}
           sizes="(max-width: 767px) calc(100vw - 64px), (max-width: 1023px) 60vw, 42vw"
           priority
-          frameClassName="bg-card"
+          frameClassName="bg-card lg:max-h-[calc(100svh-var(--header-pinned-bottom)-10rem)]"
           className="p-0"
           fallbackArtwork={<NoImage label={`No image for ${title}`} />}
         />

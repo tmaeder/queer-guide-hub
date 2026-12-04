@@ -210,7 +210,7 @@
     "places": {
       "search": "Rechercher des pays, villes et quartiers queer",
       "scope": "Lieux répertoriés dans Queer Guide. Les villages comprennent les quartiers queer.",
-      "directory": "Répertoire géographique",
+      "directory": "Répertoire complet",
       "unassignedCountry": "Pays non renseigné",
       "unassignedCity": "Ville non renseignée",
       "browseCountry": "Parcourir les villes et quartiers",
@@ -241,7 +241,13 @@
         "NA": "Amérique du Nord",
         "OC": "Océanie",
         "SA": "Amérique du Sud"
-      }
+      },
+      "featureDescription": "Villes et quartiers queer.",
+      "featuredPlaces": "Lieux à découvrir",
+      "featuredCities": "Villes à découvrir",
+      "citiesCommunities": "Villes, communautés, quartiers queer",
+      "browseAll": "Voir tous les lieux",
+      "browseContinent": "Parcourir par continent"
     }
   },
   "eventTypes": {

@@ -210,7 +210,7 @@
     "places": {
       "search": "Buscar países, ciudades y barrios queer",
       "scope": "Lugares registrados en Queer Guide. Los pueblos incluyen barrios y distritos queer.",
-      "directory": "Directorio geográfico",
+      "directory": "Directorio completo",
       "unassignedCountry": "País no registrado",
       "unassignedCity": "Ciudad no registrada",
       "browseCountry": "Explorar ciudades y barrios",
@@ -241,7 +241,13 @@
         "NA": "América del Norte",
         "OC": "Oceanía",
         "SA": "América del Sur"
-      }
+      },
+      "featureDescription": "Ciudades y barrios queer.",
+      "featuredPlaces": "Lugares destacados",
+      "featuredCities": "Ciudades destacadas",
+      "citiesCommunities": "Ciudades, comunidades, barrios queer",
+      "browseAll": "Ver todos los lugares",
+      "browseContinent": "Buscar por continente"
     }
   },
   "eventTypes": {
