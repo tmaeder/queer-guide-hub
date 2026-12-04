@@ -170,6 +170,10 @@ export async function handleRemote(
   const cache = (caches as unknown as { default: Cache }).default;
   const stored = head ? await bucket.head(key) : await bucket.get(key);
   if (stored) {
+    if (stored.customMetadata?.revoked === 'true') {
+      if (!head) await (stored as R2ObjectBody).body.cancel();
+      return new Response(null, { status: 404, headers: { ...cors, 'Cache-Control': 'no-store' } });
+    }
     const ct = stored.httpMetadata?.contentType || 'image/jpeg';
     let formatReason: string | undefined;
     // Preserve archived Storage originals. Only renegotiate external mirrors,
@@ -217,11 +221,13 @@ export async function handleRemote(
             // An erasure or another refresh won the conditional write. Never
             // resurrect or serve the upstream bytes after that race.
             const current = head ? await bucket.head(key) : await bucket.get(key);
-            if (!current)
+            if (!current || current.customMetadata?.revoked === 'true') {
+              if (current && !head) await (current as R2ObjectBody).body.cancel();
               return new Response(null, {
                 status: 404,
                 headers: { ...cors, 'Cache-Control': 'no-store' },
               });
+            }
             return new Response(head ? null : (current as R2ObjectBody).body, {
               headers: {
                 ...okHeaders(
@@ -301,13 +307,32 @@ export async function handleRemote(
   const storedType = acceptableImage(ct, body);
   if (!storedType) return fail(`not-image:${ct || 'none'}`, true);
 
-  ctx.waitUntil(
-    bucket.put(key, body, {
-      httpMetadata: { contentType: storedType },
-      customMetadata: { source: source.href.slice(0, 1024) },
-    }),
-  );
+  // A deletion may arrive while the source is downloading. Never overwrite its
+  // revocation marker or serve those upstream bytes after losing the write.
+  const created = await bucket.put(key, body, {
+    onlyIf: { etagDoesNotMatch: '*' },
+    httpMetadata: { contentType: storedType },
+    customMetadata: { source: source.href.slice(0, 1024) },
+  });
+  if (!created) {
+    const current = head ? await bucket.head(key) : await bucket.get(key);
+    if (!current || current.customMetadata?.revoked === 'true') {
+      if (current && !head) await (current as R2ObjectBody).body.cancel();
+      return new Response(null, { status: 404, headers: { ...cors, 'Cache-Control': 'no-store' } });
+    }
+    return new Response(head ? null : (current as R2ObjectBody).body, {
+      headers: {
+        ...okHeaders(
+          cors,
+          current.httpMetadata?.contentType || 'image/jpeg',
+          current.size,
+          current.httpEtag,
+        ),
+        'X-Mirror': 'hit',
+      },
+    });
+  }
   return new Response(head ? null : body, {
-    headers: { ...okHeaders(cors, storedType, body.byteLength), 'X-Mirror': 'miss' },
+    headers: { ...okHeaders(cors, storedType, body.byteLength, created.httpEtag), 'X-Mirror': 'miss' },
   });
 }
