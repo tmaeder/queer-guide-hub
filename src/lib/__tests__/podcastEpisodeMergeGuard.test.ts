@@ -6,7 +6,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 const migration = readFileSync(
   resolve(
     process.cwd(),
-    'supabase/migrations/99991796388643_distinct_podcast_episode_merge_guard.sql',
+    'supabase/migrations/99991796390244_distinct_podcast_episode_merge_guard.sql',
   ),
   'utf8',
 );
