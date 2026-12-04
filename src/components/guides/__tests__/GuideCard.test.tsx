@@ -37,6 +37,9 @@ describe('GuideCard', () => {
     );
     expect(container.querySelector('[data-station-badge="waves"]')).not.toBeNull();
     fireEvent.error(container.querySelector('img')!);
+    expect(container.querySelector('[data-station-badge="waves"]')).not.toBeNull();
+    expect(container.querySelector('img')).not.toHaveAttribute('srcset');
+    fireEvent.error(container.querySelector('img')!);
     expect(container.querySelector('[data-station-badge]')).toBeNull();
     expect(container.querySelector('[data-fallback="station"]')).not.toBeNull();
   });

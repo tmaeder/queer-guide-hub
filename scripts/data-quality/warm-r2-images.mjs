@@ -128,7 +128,7 @@ async function warm([url, { r2, source }]) {
     for (let attempt = 0; attempt < 2 && outcome === 'failed'; attempt++) {
       try {
         const compatible = new URL(r2);
-        compatible.searchParams.set('source_format', 'webp');
+        compatible.searchParams.set('source_format', 'webp-v2');
         const res = await fetch(compatible, { method: 'HEAD', signal: AbortSignal.timeout(45_000) });
         if (res.ok) outcome = res.headers.get('x-mirror') === 'hit' ? 'hit' : 'miss';
         else {
