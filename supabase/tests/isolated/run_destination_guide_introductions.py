@@ -10,84 +10,87 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[3]
 PG = Path(os.environ.get('PG_BINDIR', '/opt/homebrew/opt/postgresql@17/bin'))
-migration = next((ROOT / 'supabase/migrations').glob('*_destination_guide_introductions.sql')).read_text()
-seed = json.loads(migration.split('$guides$')[1])
-assert len(seed) == len({r['id'] for r in seed}) == len({r['slug'] for r in seed}) == 10
-rows = []
-for s in seed:
-    assert hashlib.md5(s['old_description'].encode()).hexdigest() == s['old_hash']
-    rows.append(dict(id=s['id'], slug=s['slug'], description=s['old_description'],
-        editorial_hook=s['old_hook'], description_i18n={'fr': 'Texte conservé', 'en': s['old_description']},
-        field_provenance={'description': {'value': 'Previous evidence', 'source': 'prior-source'}},
-        seo_indexable=True, duplicate_of_id=None, shell_status='real', updated_at='2026-01-01', marker=s['slug']))
-changes = [dict(id='00000000-0000-0000-0000-000000000001'), dict(slug='namesake'),
-    dict(description='Concurrent editorial change'), dict(editorial_hook='Concurrent hook change'),
-    dict(seo_indexable=False), dict(duplicate_of_id='00000000-0000-0000-0000-000000000002'),
-    dict(shell_status='ghost'), dict(shell_status='merged')]
-for i, change in enumerate(changes):
-    row = copy.deepcopy(rows[0]); row.update(change); row['marker'] = f'control-{i}'; rows.append(row)
+migration_files = sorted((ROOT / 'supabase/migrations').glob('*_destination_guide_introductions*.sql'))
+assert migration_files, 'No destination editorial migrations found'
+for migration_file in migration_files:
+    migration = migration_file.read_text()
+    seed = json.loads(migration.split('$guides$')[1])
+    assert len(seed) == len({r['id'] for r in seed}) == len({r['slug'] for r in seed}) == 10
+    rows = []
+    for s in seed:
+        assert hashlib.md5(s['old_description'].encode()).hexdigest() == s['old_hash']
+        rows.append(dict(id=s['id'], slug=s['slug'], description=s['old_description'],
+            editorial_hook=s['old_hook'], description_i18n={'fr': 'Texte conservé', 'en': s['old_description']},
+            field_provenance={'description': {'value': 'Previous evidence', 'source': 'prior-source'}},
+            seo_indexable=True, duplicate_of_id=None, shell_status='real', updated_at='2026-01-01', marker=s['slug']))
+    changes = [dict(id='00000000-0000-0000-0000-000000000001'), dict(slug='namesake'),
+        dict(description='Concurrent editorial change'), dict(editorial_hook='Concurrent hook change'),
+        dict(seo_indexable=False), dict(duplicate_of_id='00000000-0000-0000-0000-000000000002'),
+        dict(shell_status='ghost'), dict(shell_status='merged')]
+    for i, change in enumerate(changes):
+        row = copy.deepcopy(rows[0]); row.update(change); row['marker'] = f'control-{i}'; rows.append(row)
 
-with tempfile.TemporaryDirectory(prefix='qg-destination-guides-') as directory:
-    data = Path(directory) / 'db'
-    subprocess.run([str(PG/'initdb'), '-D', str(data), '-A', 'trust', '--no-locale', '--encoding=UTF8'], check=True, stdout=subprocess.DEVNULL)
-    control = [str(PG/'pg_ctl'), '-D', str(data), '-l', directory+'/pg.log']
-    subprocess.run(control+['-o', f'-k {directory} -p 55497 -c listen_addresses=', '-w', 'start'], check=True, stdout=subprocess.DEVNULL)
-    def sql(q):
-        r = subprocess.run([str(PG/'psql'), '-h', directory, '-p', '55497', '-d', 'postgres', '-XqAt', '-v', 'ON_ERROR_STOP=1'], input=q, text=True, capture_output=True)
-        assert r.returncode == 0, r.stderr
-        return r.stdout.strip()
-    def snapshot():
-        return json.loads(sql('select jsonb_agg(to_jsonb(c) order by marker) from public.cities c'))
-    try:
-        # Reproduce capped-snapshot parent loss with the actual derive trigger.
-        sql("""create table public.continents(id uuid primary key,name text);
-create table public.regions(id uuid primary key,name text,continent_id uuid);
-create table public.countries(id uuid primary key,name text,slug text,seo_indexable boolean,region_id uuid,continent_id uuid);
-create table public.geo_places(id uuid primary key,place_type text,parent_id uuid,parent_type text,name text,slug text,seo_indexable boolean,country_id uuid,city_id uuid,safety_gated boolean,updated_at timestamptz);
-insert into public.continents values('00000000-0000-0000-0000-000000000010','Public continent');
-insert into public.regions values('00000000-0000-0000-0000-000000000011','Public region','00000000-0000-0000-0000-000000000010');
-insert into public.countries values('00000000-0000-0000-0000-000000000012','Public country','public-country',true,'00000000-0000-0000-0000-000000000011',null);
-insert into public.geo_places(id,place_type,name) values('00000000-0000-0000-0000-000000000010','continent','Existing authoritative name');""")
-        derive = (ROOT/'supabase/migrations/20260725112137_geo_places_spine.sql').read_text()
-        derive = derive[derive.index('create or replace function public.geo_places_derive()'):]
-        sql(derive[:derive.index('$$;')+3])
-        sql('create trigger derive before insert or update on public.geo_places for each row execute function public.geo_places_derive();')
-        child = "insert into public.geo_places(id,place_type,parent_id,name) values('00000000-0000-0000-0000-000000000013','city','00000000-0000-0000-0000-000000000012','Sampled city');"
+    with tempfile.TemporaryDirectory(prefix='qg-destination-guides-') as directory:
+        data = Path(directory) / 'db'
+        subprocess.run([str(PG/'initdb'), '-D', str(data), '-A', 'trust', '--no-locale', '--encoding=UTF8'], check=True, stdout=subprocess.DEVNULL)
+        control = [str(PG/'pg_ctl'), '-D', str(data), '-l', directory+'/pg.log']
+        subprocess.run(control+['-o', f'-k {directory} -p 55497 -c listen_addresses=', '-w', 'start'], check=True, stdout=subprocess.DEVNULL)
+        def sql(q):
+            r = subprocess.run([str(PG/'psql'), '-h', directory, '-p', '55497', '-d', 'postgres', '-XqAt', '-v', 'ON_ERROR_STOP=1'], input=q, text=True, capture_output=True)
+            assert r.returncode == 0, r.stderr
+            return r.stdout.strip()
+        def snapshot():
+            return json.loads(sql('select jsonb_agg(to_jsonb(c) order by marker) from public.cities c'))
         try:
+            # Reproduce capped-snapshot parent loss with the actual derive trigger.
+            sql("""create table public.continents(id uuid primary key,name text);
+    create table public.regions(id uuid primary key,name text,continent_id uuid);
+    create table public.countries(id uuid primary key,name text,slug text,seo_indexable boolean,region_id uuid,continent_id uuid);
+    create table public.geo_places(id uuid primary key,place_type text,parent_id uuid,parent_type text,name text,slug text,seo_indexable boolean,country_id uuid,city_id uuid,safety_gated boolean,updated_at timestamptz);
+    insert into public.continents values('00000000-0000-0000-0000-000000000010','Public continent');
+    insert into public.regions values('00000000-0000-0000-0000-000000000011','Public region','00000000-0000-0000-0000-000000000010');
+    insert into public.countries values('00000000-0000-0000-0000-000000000012','Public country','public-country',true,'00000000-0000-0000-0000-000000000011',null);
+    insert into public.geo_places(id,place_type,name) values('00000000-0000-0000-0000-000000000010','continent','Existing authoritative name');""")
+            derive = (ROOT/'supabase/migrations/20260725112137_geo_places_spine.sql').read_text()
+            derive = derive[derive.index('create or replace function public.geo_places_derive()'):]
+            sql(derive[:derive.index('$$;')+3])
+            sql('create trigger derive before insert or update on public.geo_places for each row execute function public.geo_places_derive();')
+            child = "insert into public.geo_places(id,place_type,parent_id,name) values('00000000-0000-0000-0000-000000000013','city','00000000-0000-0000-0000-000000000012','Sampled city');"
+            try:
+                sql(child)
+            except AssertionError as error:
+                assert 'parent' in str(error) and 'not found' in str(error)
+            else:
+                raise AssertionError('Missing parent was accepted')
+            parent_seed = subprocess.run(['node','scripts/ci/seed-city-refresh-migration.mjs','geo-parents'],
+                cwd=ROOT, env={**os.environ,'DB_URL':'postgresql://127.0.0.1/postgres'},
+                text=True,capture_output=True,check=True).stdout
+            sql(parent_seed)
             sql(child)
-        except AssertionError as error:
-            assert 'parent' in str(error) and 'not found' in str(error)
-        else:
-            raise AssertionError('Missing parent was accepted')
-        parent_seed = subprocess.run(['node','scripts/ci/seed-city-refresh-migration.mjs','geo-parents'],
-            cwd=ROOT, env={**os.environ,'DB_URL':'postgresql://127.0.0.1/postgres'},
-            text=True,capture_output=True,check=True).stdout
-        sql(parent_seed)
-        sql(child)
-        assert sql("select country_id from public.geo_places where place_type='city'") == '00000000-0000-0000-0000-000000000012'
-        assert sql("select name from public.geo_places where place_type='continent'") == 'Existing authoritative name'
-        spine_before = sql('select jsonb_agg(to_jsonb(g) order by id) from public.geo_places g')
-        sql(parent_seed)
-        assert sql('select jsonb_agg(to_jsonb(g) order by id) from public.geo_places g') == spine_before
-        columns = 'id uuid,slug text,description text,editorial_hook text,description_i18n jsonb,field_provenance jsonb,seo_indexable boolean,duplicate_of_id uuid,shell_status text,updated_at timestamptz,marker text'
-        sql(f'create table public.cities ({columns});')
-        sql('insert into public.cities select * from jsonb_to_recordset($rows$'+json.dumps(rows)+'$rows$::jsonb) as r('+columns+');')
-        before = snapshot()
-        sql('begin;'+migration+'commit;')
-        after = snapshot()
-        controls = lambda values: [r for r in values if r['marker'].startswith('control-')]
-        assert controls(before) == controls(after), 'Concurrent/hidden/namesake rows changed'
-        for s in seed:
-            row = next(r for r in after if r['marker'] == s['slug'])
-            assert row['description'] == s['description'] and row['editorial_hook'] == s['hook']
-            assert row['description_i18n'] == {'fr': 'Texte conservé', 'en': s['description']}
-            proof = row['field_provenance']['description']
-            assert proof['value'] == s['description'] and proof['source_urls'] == s['sources']
-            assert proof['previous']['value'] == s['old_description']
-            assert proof['previous']['provenance']['source'] == 'prior-source'
-            assert row['seo_indexable'] is True
-        sql('begin;'+migration+'commit;')
-        assert snapshot() == after, 'Replay changed rows'
-        print('PASS: public parent recovery with native trigger, ten exact subjects, eight negative controls, provenance, translations and replay')
-    finally:
-        subprocess.run(control+['-m', 'fast', '-w', 'stop'], check=True, stdout=subprocess.DEVNULL)
+            assert sql("select country_id from public.geo_places where place_type='city'") == '00000000-0000-0000-0000-000000000012'
+            assert sql("select name from public.geo_places where place_type='continent'") == 'Existing authoritative name'
+            spine_before = sql('select jsonb_agg(to_jsonb(g) order by id) from public.geo_places g')
+            sql(parent_seed)
+            assert sql('select jsonb_agg(to_jsonb(g) order by id) from public.geo_places g') == spine_before
+            columns = 'id uuid,slug text,description text,editorial_hook text,description_i18n jsonb,field_provenance jsonb,seo_indexable boolean,duplicate_of_id uuid,shell_status text,updated_at timestamptz,marker text'
+            sql(f'create table public.cities ({columns});')
+            sql('insert into public.cities select * from jsonb_to_recordset($rows$'+json.dumps(rows)+'$rows$::jsonb) as r('+columns+');')
+            before = snapshot()
+            sql('begin;'+migration+'commit;')
+            after = snapshot()
+            controls = lambda values: [r for r in values if r['marker'].startswith('control-')]
+            assert controls(before) == controls(after), 'Concurrent/hidden/namesake rows changed'
+            for s in seed:
+                row = next(r for r in after if r['marker'] == s['slug'])
+                assert row['description'] == s['description'] and row['editorial_hook'] == s['hook']
+                assert row['description_i18n'] == {'fr': 'Texte conservé', 'en': s['description']}
+                proof = row['field_provenance']['description']
+                assert proof['value'] == s['description'] and proof['source_urls'] == s['sources']
+                assert proof['previous']['value'] == s['old_description']
+                assert proof['previous']['provenance']['source'] == 'prior-source'
+                assert row['seo_indexable'] is True
+            sql('begin;'+migration+'commit;')
+            assert snapshot() == after, 'Replay changed rows'
+            print(migration_file.name + ': PASS: public parent recovery with native trigger, ten exact subjects, eight negative controls, provenance, translations and replay')
+        finally:
+            subprocess.run(control+['-m', 'fast', '-w', 'stop'], check=True, stdout=subprocess.DEVNULL)
