@@ -72,6 +72,7 @@ import { FlagWall } from '@/components/tags/FlagWall';
 import { KnowledgeCategoryReading } from '@/components/knowledge/KnowledgeCategoryReading';
 import { KnowledgeSectionIntro } from '@/components/knowledge/KnowledgeSectionIntro';
 import { KNOWLEDGE_PHOTOS_BY_SECTION } from '@/config/knowledgeEditorial';
+import { KNOWLEDGE_CATEGORY_PHOTOS } from '@/config/knowledgeCategoryPhotos';
 import { KnowledgeHeader } from '@/components/knowledge/KnowledgeHeader';
 
 /** One pass over the corpus. Every filter afterwards is a field read. */
@@ -482,7 +483,10 @@ export default function TagsIndex() {
                   ? t(`knowledge.sections.${section.id}.description`, categoryDescription)
                   : categoryDescription)
               }
-              photo={KNOWLEDGE_PHOTOS_BY_SECTION[section?.id ?? 'culture']}
+              photo={
+                KNOWLEDGE_CATEGORY_PHOTOS[scope.node.slug] ??
+                KNOWLEDGE_PHOTOS_BY_SECTION[section?.id ?? 'culture']
+              }
               primary={{
                 to: '#all-topics',
                 label: t('knowledge.editorial.allTopics', 'Browse all topics'),
@@ -504,8 +508,6 @@ export default function TagsIndex() {
           <KnowledgeCategoryReading
             tags={sortEntries(base).map((entry) => entry.tag)}
             children={'children' in scope.node ? scope.node.children : []}
-            section={section?.id ?? 'culture'}
-            slug={categorySlug!}
           />
         </PageContainer>
       )}

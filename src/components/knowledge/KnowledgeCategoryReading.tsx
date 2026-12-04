@@ -1,19 +1,24 @@
 import { useTranslation } from 'react-i18next';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
-import { KnowledgePhoto } from './KnowledgeSectionIntro';
-import { knowledgeTopicPhoto } from '@/config/knowledgeEditorial';
-import type { KnowledgeSectionId } from '@/config/knowledgeSections';
 import type { CategoryTreeNode, CentralizedTag } from '@/hooks/useCentralizedTags';
 import { TransitIcon } from '@/components/transit/TransitIcon';
 
 const LINK =
   'group flex min-h-11 items-start justify-between gap-4 rounded-element py-4 no-underline hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground';
 
-function ReadingLink({ tag }: { tag: CentralizedTag }) {
+function ReadingLink({ tag, featured = false }: { tag: CentralizedTag; featured?: boolean }) {
   return (
     <LocalizedLink to={`/tags/${tag.slug}`} className={LINK}>
       <div className="min-w-0">
-        <span className="text-body-lg font-bold group-hover:underline">{tag.name}</span>
+        <span
+          className={
+            featured
+              ? 'font-display text-headline leading-tight md:text-display group-hover:underline'
+              : 'text-body-lg font-bold group-hover:underline'
+          }
+        >
+          {tag.name}
+        </span>
         {tag.description && (
           <p className="mt-2 line-clamp-3 text-body leading-relaxed text-muted-foreground">
             {tag.description}
@@ -29,13 +34,9 @@ function ReadingLink({ tag }: { tag: CentralizedTag }) {
 export function KnowledgeCategoryReading({
   tags,
   children,
-  section,
-  slug,
 }: {
   tags: CentralizedTag[];
   children: CategoryTreeNode['children'];
-  section: KnowledgeSectionId;
-  slug: string;
 }) {
   const { t } = useTranslation();
   const [feature, ...reads] = tags.slice(0, 4);
@@ -57,9 +58,8 @@ export function KnowledgeCategoryReading({
             {t('knowledge.editorial.startReading', 'Find a starting point')}
           </h2>
           <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
-            <div>
-              <KnowledgePhoto photo={knowledgeTopicPhoto(section, slug)} />
-              <ReadingLink tag={feature} />
+            <div className="self-start rounded-panel bg-card p-6 md:p-8">
+              <ReadingLink tag={feature} featured />
             </div>
             <div>
               <h3 className="mb-2 font-display text-headline">
