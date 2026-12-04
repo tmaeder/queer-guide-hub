@@ -246,3 +246,18 @@ describe('boundArticleBody', () => {
     expect(boundArticleBody('')).toEqual({ text: '', truncated: false });
   });
 });
+
+describe('XML feed previews', () => {
+  it.each([
+    '<?xml encoding="utf-8" ?> A readable preview.',
+    '&lt;?xml encoding="utf-8" ?&gt; A readable preview.',
+    '&amp;lt;?xml encoding="utf-8" ?&amp;gt; A readable preview.',
+  ])('removes XML declarations without changing article wording: %s', (excerpt) => {
+    expect(cleanExcerpt(excerpt)).toBe('A readable preview.');
+  });
+  it('preserves comparisons in previews', () => {
+    expect(cleanExcerpt('Cases fell < 10% and remain > 0.')).toBe(
+      'Cases fell < 10% and remain > 0.',
+    );
+  });
+});

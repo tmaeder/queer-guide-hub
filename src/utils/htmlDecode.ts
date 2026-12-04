@@ -96,6 +96,7 @@ export function cleanAuthor(raw: string): string {
 export function cleanExcerpt(raw: string): string {
   if (!raw) return '';
   return cleanNewsText(raw, { field: 'excerpt' })
+    .replace(/<\?xml\b[^>]*\?>/gi, '')
     .replace(/https?:\/\/\S+/g, '')
     .replace(/\s+/g, ' ')
     .trim();
