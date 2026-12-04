@@ -3,6 +3,7 @@ import { ArrowRight } from '@/components/icons';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { detailHref } from '@/lib/searchRoutes';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
+import { Image } from '@/components/ui/Image';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useEntityPersonalities } from '@/hooks/useEntityPersonalities';
 import type { Personality } from '@/hooks/usePersonalities';
@@ -40,7 +41,7 @@ export function PersonalitiesForEntity({ cityId, countryId, cityName, limit = 8 
 
   return (
     <ScrollArea aria-label={heading} className="-mx-4 px-4">
-      <ul className="flex gap-4 pb-4">
+      <ul className="image-reveal-group flex gap-4 pb-4">
         {data.map((p) => {
           // Strict: require a canonical slug — skip a personality with only an id.
           const href = detailHref({ type: 'personality', slug: p.slug, id: p.id });
@@ -73,11 +74,15 @@ function PersonalityRailCard({ personality, href }: { personality: Personality; 
     <LocalizedLink to={href} className="group flex h-full flex-col gap-2 no-underline">
       <div className="relative aspect-square w-full overflow-hidden rounded-container bg-muted">
         {src ? (
-          <img
+          <Image
             src={src}
             alt=""
-            loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-slow group-hover:scale-[1.04]"
+            aspect="square"
+            rounded="none"
+            fallbackEntityType="person"
+            fallbackKey={personality.id}
+            widths={[176, 352, 528]}
+            sizes="176px"
           />
         ) : (
           <div
