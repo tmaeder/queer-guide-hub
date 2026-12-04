@@ -12,6 +12,8 @@ export interface EditorialPhoto {
   credit: string;
   source: string;
   position?: string;
+  license?: string;
+  licenseUrl?: string;
 }
 interface EditorialSection {
   introduction: string;

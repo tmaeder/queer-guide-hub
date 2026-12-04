@@ -325,7 +325,7 @@ describe('TagsIndex', () => {
       'href',
       '/tags/c/identity#all-topics',
     );
-    expect(screen.getByRole('img', { name: /Three people/ })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /Two people posing together/ })).toBeInTheDocument();
   });
 
   it('keeps gated and unpublished articles out of editorial starting points and subjects', () => {

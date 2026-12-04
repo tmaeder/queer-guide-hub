@@ -32,13 +32,21 @@ export function KnowledgePhoto({
         fallbackEntityType="default"
         fallbackKey={photo.file}
       />
-      <figcaption>
+      <figcaption className="flex flex-wrap items-center gap-x-2">
         <a
           href={photo.source}
           className={`inline-flex min-h-11 items-center underline-offset-4 hover:underline ${FOCUS}`}
         >
           <ImageCredit credit={photo.credit} />
         </a>
+        {photo.license && photo.licenseUrl && (
+          <a
+            href={photo.licenseUrl}
+            className={`inline-flex min-h-11 items-center text-2xs text-muted-foreground underline-offset-4 hover:underline ${FOCUS}`}
+          >
+            {photo.license}
+          </a>
+        )}
       </figcaption>
     </figure>
   );

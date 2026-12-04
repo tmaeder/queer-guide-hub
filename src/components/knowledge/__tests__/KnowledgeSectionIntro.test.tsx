@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { KnowledgeSectionIntro, KnowledgeSectionLinks } from '../KnowledgeSectionIntro';
+import { KNOWLEDGE_CATEGORY_PHOTOS } from '@/config/knowledgeCategoryPhotos';
 import { KNOWLEDGE_SECTION_PHOTOS } from '@/config/knowledgeEditorial';
 
 describe('Shared Knowledge introductions', () => {
@@ -29,6 +30,29 @@ describe('Shared Knowledge introductions', () => {
       expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     },
   );
+
+  it('shows the historical photograph author, source, licence and display-crop notice', () => {
+    const photo = KNOWLEDGE_CATEGORY_PHOTOS['history-rights'];
+    render(
+      <MemoryRouter>
+        <KnowledgeSectionIntro
+          title="History & Rights"
+          introduction="History"
+          photo={photo}
+          primary={{ to: '#topics', label: 'Topics' }}
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('img', { name: /Stonewall Inn exterior/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Azdrag.*cropped & resized/ })).toHaveAttribute(
+      'href',
+      photo.source,
+    );
+    expect(screen.getByRole('link', { name: 'CC BY 4.0' })).toHaveAttribute(
+      'href',
+      'https://creativecommons.org/licenses/by/4.0/',
+    );
+  });
 
   it('keeps localized paths and active URL filters when jumping within specialized sections', () => {
     render(
