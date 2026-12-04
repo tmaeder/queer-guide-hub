@@ -115,6 +115,7 @@ test.describe('Knowledge layout and navigation consistency', () => {
   test.use({ storageState: { cookies: [], origins: [] } });
 
   const routes = [
+    '/tags?q=consent',
     ...KNOWLEDGE_SECTIONS.map((section) => section.to),
     ...Object.keys(KNOWLEDGE_CATEGORY_PHOTOS).map((slug) => `/tags/c/${slug}`),
     '/tags/rights-by-country',
@@ -172,6 +173,16 @@ test.describe('Knowledge layout and navigation consistency', () => {
         await expect
           .poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth))
           .toBeLessThanOrEqual(0);
+        if (path.startsWith('/tags?')) {
+          const result = await new AxeBuilder({ page })
+            .include('main')
+            .withTags(WCAG_TAGS)
+            .analyze();
+          const blocking = result.violations.filter(
+            (violation) => violation.impact === 'serious' || violation.impact === 'critical',
+          );
+          expect(blocking, JSON.stringify(blocking, null, 2)).toEqual([]);
+        }
       }
     });
   }

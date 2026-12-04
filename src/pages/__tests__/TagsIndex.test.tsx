@@ -145,14 +145,14 @@ describe('TagsIndex', () => {
   it('names itself while still loading, so the heading never waits on the query', () => {
     tagsLoading = true;
     renderAt('/tags');
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Knowledge/i);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/The glossary/i);
   });
 
   it('leads with browse and search, not a help hub', () => {
     // The regression this guards: the page it replaces was headlined "Help &
     // resources." and hid the glossary behind a collapsed disclosure.
     renderAt('/tags');
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Knowledge/i);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/The glossary/i);
     expect(screen.getByRole('searchbox')).toBeInTheDocument();
     expect(screen.queryByText(/help & resources/i)).not.toBeInTheDocument();
   });
