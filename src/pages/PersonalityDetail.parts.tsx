@@ -1,4 +1,5 @@
 import { KnowledgeReferences } from '@/components/knowledge/KnowledgeReferences';
+import { buildCfSrcSet } from '@/utils/cloudflareOptimizations';
 import { PersonalityText } from '@/components/personalities/PersonalityText';
 import { PersonalityPortraitCredit } from '@/components/personalities/PersonalityPortraitCredit';
 import {
@@ -452,8 +453,12 @@ function RelatedContent({ personality }: { personality: Personality }) {
                     {n.image_url && (
                       <img
                         src={n.image_url}
+                        srcSet={buildCfSrcSet(n.image_url, [64, 128, 192])}
+                        sizes="64px"
                         alt=""
                         loading="lazy"
+                        decoding="async"
+                        onError={(event) => event.currentTarget.removeAttribute('srcset')}
                         className="h-16 w-16 shrink-0 bg-muted object-cover"
                       />
                     )}
@@ -498,8 +503,12 @@ function RelatedContent({ personality }: { personality: Personality }) {
                     {e.image_url && (
                       <img
                         src={e.image_url}
+                        srcSet={buildCfSrcSet(e.image_url, [56, 112, 168])}
+                        sizes="56px"
                         alt=""
                         loading="lazy"
+                        decoding="async"
+                        onError={(event) => event.currentTarget.removeAttribute('srcset')}
                         className="h-14 w-14 shrink-0 bg-muted object-cover"
                       />
                     )}
