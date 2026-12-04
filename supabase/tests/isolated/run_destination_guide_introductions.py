@@ -97,5 +97,49 @@ for migration_file in migration_files:
             sql('begin;'+migration+'commit;')
             assert snapshot() == after, 'Replay changed rows'
             print(migration_file.name + ': PASS: public parent recovery with native trigger, ten exact subjects, eight negative controls, provenance, translations and replay')
+            if migration_file.name.endswith('_destination_guide_introductions_batch3.sql'):
+                repair_file = next((ROOT/'supabase/migrations').glob('*_destination_venue_location_repair.sql'))
+                repair = repair_file.read_text()
+                subject = json.loads(repair.split('$location$')[1])[0]
+                original = dict(subject['before'], id=subject['id'], slug=subject['slug'],
+                    updated_at=subject['old_updated_at'], marker='subject')
+                exclusions = [dict(id='00000000-0000-0000-0000-000000000001'),
+                    dict(slug='namesake'), dict(description='Concurrent text'),
+                    dict(latitude=54), dict(city_id=None), dict(queer_village_id=None),
+                    dict(website='https://example.org/'), dict(verified=True),
+                    dict(seo_indexable=False), dict(safety_gated=True),
+                    dict(duplicate_of_id='00000000-0000-0000-0000-000000000002'),
+                    dict(review_status='archived'), dict(updated_at='2026-12-04'),
+                    dict(description_i18n={'fr': 'Concurrent translation'})]
+                venue_rows = [original]
+                for i, change in enumerate(exclusions):
+                    row = copy.deepcopy(original); row.update(change); row['marker'] = f'control-{i}'
+                    venue_rows.append(row)
+                venue_columns = ('id uuid,slug text,name text,city text,city_id uuid,queer_village_id uuid,'
+                    'address text,postal_code text,latitude numeric,longitude numeric,website text,'
+                    'description text,description_i18n jsonb,enrichment_status jsonb,country_id uuid,'
+                    'verified boolean,seo_indexable boolean,safety_gated boolean,duplicate_of_id uuid,'
+                    'review_status text,closed_at timestamptz,updated_at timestamptz,marker text')
+                sql('create table public.venues ('+venue_columns+');')
+                sql('insert into public.venues select * from jsonb_to_recordset($rows$'+json.dumps(venue_rows)+'$rows$::jsonb) as v('+venue_columns+');')
+                venue_snapshot = lambda: json.loads(sql('select jsonb_agg(to_jsonb(v) order by marker) from public.venues v'))
+                venue_before = venue_snapshot()
+                sql('begin;'+repair+'commit;')
+                venue_after = venue_snapshot()
+                assert controls(venue_before) == controls(venue_after), 'Protected location changed'
+                fixed = next(r for r in venue_after if r['marker'] == 'subject')
+                assert fixed['city_id'] is None and fixed['queer_village_id'] is None
+                assert fixed['city'] == 'Brighouse' and fixed['postal_code'] == 'HX5 9JB'
+                assert fixed['latitude'] == 53.699120 and fixed['longitude'] == -1.817650
+                assert fixed['website'] == 'https://www.ashdene.club/'
+                assert 'Calderdale' in fixed['description'] and 'Manchester' not in fixed['description']
+                assert fixed['enrichment_status']['editorial_location_repair']['previous'] == subject['before']
+                changed = {'city','city_id','queer_village_id','postal_code','latitude','longitude',
+                    'website','description','enrichment_status','updated_at'}
+                for key in original.keys()-changed:
+                    assert fixed[key] == venue_before[-1][key], 'Unrelated venue field changed: '+key
+                sql('begin;'+repair+'commit;')
+                assert venue_snapshot() == venue_after, 'Location replay changed rows'
+                print(repair_file.name + ': PASS: exact source-bound location, 14 exclusions, evidence, unrelated fields and replay')
         finally:
             subprocess.run(control+['-m', 'fast', '-w', 'stop'], check=True, stdout=subprocess.DEVNULL)
