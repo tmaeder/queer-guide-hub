@@ -147,11 +147,17 @@ export function countryCityStops(cities: CityRelation[]): Stop[] {
   }));
 }
 
-export function CountryCitiesTab({ cities }: { cities: CityRelation[] }) {
+export function CountryCitiesTab({
+  cities,
+  limit = 6,
+}: {
+  cities: CityRelation[];
+  limit?: number;
+}) {
   if (cities.length === 0) return null;
   return (
     <div className="grid grid-cols-2 gap-4 xl:grid-cols-3">
-      {cities.slice(0, 6).map((city) => (
+      {cities.slice(0, limit).map((city) => (
         <DiscoveryPhotoCard
           key={city.id}
           kind="city"

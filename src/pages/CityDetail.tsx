@@ -522,7 +522,7 @@ export default function CityDetail() {
           </>
         }
         footer={
-          <div className="flex flex-col gap-8">
+          <div className="flex flex-col gap-4">
             {/* Rails live here, not in `sections`: each self-hides from inside
                 its own body, which the section filter cannot see, so a station
                 would point at nothing.
@@ -548,7 +548,7 @@ export default function CityDetail() {
                     'Stories and local context for a deeper visit.',
                   ),
                   content: (
-                    <div className="flex flex-col gap-8">
+                    <div className="flex flex-col gap-4">
                       <CityLandmarksRail cityId={city.id} />
                       <PersonalitiesForEntity
                         cityId={city.id}
@@ -566,7 +566,7 @@ export default function CityDetail() {
                     'Meet people and support queer-owned work.',
                   ),
                   content: (
-                    <div className="flex flex-col gap-8">
+                    <div className="flex flex-col gap-4">
                       <MarketplaceForCity cityName={city.name} cityId={city.id} />
                       <CityLocalSupporterCaption cityId={city.id} />
                       <PeopleHereRail
@@ -589,7 +589,7 @@ export default function CityDetail() {
                     'Continue from here without repeating the main guide.',
                   ),
                   content: (
-                    <div className="flex flex-col gap-8">
+                    <div className="flex flex-col gap-4">
                       <NearbyTriptych
                         cityId={city.id}
                         latitude={city.latitude != null ? Number(city.latitude) : null}
