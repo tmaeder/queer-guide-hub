@@ -24,6 +24,16 @@ const destinations: Array<[string, string | null]> = [
   ['buenos-aires', 'palermo-buenos-aires'],
   ['s-o-paulo', 'rua-frei-caneca'],
   ['rome', 'gay-street-rome'],
+  ['toronto', 'church-and-wellesley'],
+  ['manchester', 'canal-street-manchester'],
+  ['cologne', null],
+  ['puerto-vallarta', 'zona-romantica'],
+  ['osaka', 'doyama'],
+  ['milan', 'porta-venezia'],
+  ['istanbul', null],
+  ['santiago', 'barrio-lastarria'],
+  ['atlanta', 'midtown-atlanta'],
+  ['seattle', 'capitol-hill-seattle'],
 ];
 
 for (const [city, district] of destinations) {
@@ -105,4 +115,24 @@ test('Amsterdam source credits and city recommendations remain visible after hyd
   await recommendations.scrollIntoViewIfNeeded();
   for (const href of peers)
     await expect(recommendations.locator(`a[href="${href}"]`)).toBeVisible();
+});
+
+
+test('Toronto introduction credits and metadata survive hydration', async ({ page }) => {
+  await page.goto('/city/toronto');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Toronto', {
+    timeout: 20_000,
+  });
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    'content',
+    /^Explore LGBTQ\+ Toronto/,
+  );
+  await page.getByRole('button', { name: 'Read about Toronto', exact: true }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Introduction sources', exact: true }),
+  ).toBeVisible();
+  for (const source of [
+    'https://www.destinationtoronto.com/leisure-blog/post/lgbtq-culture-in-toronto',
+    'https://insideout.ca/',
+  ]) await expect(page.locator(`a[href="${source}"]`)).toBeVisible();
 });
