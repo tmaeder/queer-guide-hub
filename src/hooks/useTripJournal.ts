@@ -1,5 +1,5 @@
+import { uploadPrivateImage, signPrivateImage, deletePrivateImage } from '@/lib/privateImageStorage';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
 import { untypedFrom } from '@/integrations/supabase/untyped';
 import { useAuth } from '@/hooks/useAuth';
 import { qk } from '@/lib/queryKeys';
@@ -38,12 +38,8 @@ export function useTripJournal(tripId: string | undefined) {
 
       const allPaths = entries.flatMap((e) => e.photo_paths ?? []);
       if (allPaths.length > 0) {
-        const { data: signed } = await supabase.storage
-          .from('trip-photos')
-          .createSignedUrls(allPaths, 3600);
-        const urlByPath = new Map(
-          (signed ?? []).filter((s) => s.signedUrl).map((s) => [s.path, s.signedUrl]),
-        );
+        const signed = await Promise.all(allPaths.map(async path => [path, await signPrivateImage('trip-photos', path).catch(() => null)] as const));
+        const urlByPath = new Map(signed);
         for (const e of entries) {
           e.photo_urls = (e.photo_paths ?? [])
             .map((p) => urlByPath.get(p))
@@ -74,10 +70,7 @@ export function useTripJournalMutations(tripId: string | undefined) {
       for (const file of input.photos ?? []) {
         const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().slice(0, 5);
         const path = `${tripId}/${user.id}/${crypto.randomUUID()}.${ext}`;
-        const { error } = await supabase.storage
-          .from('trip-photos')
-          .upload(path, file, { contentType: file.type || 'image/jpeg' });
-        if (error) throw error;
+        await uploadPrivateImage('trip-photos', path, file);
         paths.push(path);
       }
       const { error } = await untypedFrom('trip_journal_entries').insert({
@@ -88,7 +81,10 @@ export function useTripJournalMutations(tripId: string | undefined) {
         mood: input.mood,
         photo_paths: paths,
       });
-      if (error) throw error;
+      if (error) {
+        await Promise.all(paths.map(path => deletePrivateImage('trip-photos', path)));
+        throw error;
+      }
     },
     onSuccess: invalidate,
   });
@@ -97,10 +93,13 @@ export function useTripJournalMutations(tripId: string | undefined) {
     mutationFn: async (entry: Pick<JournalEntry, 'id' | 'photo_paths'>) => {
       if (entry.photo_paths?.length) {
         // Storage objects first — a failed row delete keeps paths referenced.
-        await supabase.storage.from('trip-photos').remove(entry.photo_paths);
+        await Promise.all(entry.photo_paths.map(path => deletePrivateImage('trip-photos', path)));
       }
       const { error } = await untypedFrom('trip_journal_entries').delete().eq('id', entry.id);
-      if (error) throw error;
+      if (error) {
+        await Promise.all(paths.map(path => deletePrivateImage('trip-photos', path)));
+        throw error;
+      }
     },
     onSuccess: invalidate,
   });

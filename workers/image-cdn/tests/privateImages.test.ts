@@ -1,0 +1,138 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import worker from '../src/index';
+const key = 'user-photos/12345678-1234-1234-1234-123456789abc';
+const secret = 'private-image-test-secret';
+const metadata = { size: 4, httpMetadata: { contentType: 'image/webp' } };
+const context = { waitUntil: vi.fn() } as unknown as ExecutionContext;
+function fixture() {
+  const bucket = {
+    head: vi.fn().mockResolvedValue(metadata),
+    get: vi
+      .fn()
+      .mockImplementation(async () => ({ ...metadata, body: new Uint8Array([1, 2, 3, 4]) })),
+    put: vi.fn(),
+    delete: vi.fn(),
+  };
+  const env = {
+    PRIVATE_IMAGES: bucket,
+    ADMIN_SECRET: secret,
+    ALLOWED_ORIGINS: '',
+  } as unknown as Parameters<typeof worker.fetch>[1];
+  return { bucket, env };
+}
+async function signed(expires = Math.floor(Date.now() / 1000) + 60, sourceKey = key) {
+  const hmac = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign'],
+  );
+  const signature = await crypto.subtle.sign(
+    'HMAC',
+    hmac,
+    new TextEncoder().encode(`private-image\n${sourceKey}\n${expires}`),
+  );
+  const hex = [...new Uint8Array(signature)].map((v) => v.toString(16).padStart(2, '0')).join('');
+  return `https://img.queer.guide/private/${sourceKey}?expires=${expires}&signature=${hex}`;
+}
+afterEach(() => vi.restoreAllMocks());
+describe('private R2 images', () => {
+  it('denies unsigned requests without reading R2', async () => {
+    const { bucket, env } = fixture();
+    const response = await worker.fetch(
+      new Request(`https://img.queer.guide/private/${key}`),
+      env,
+      context,
+    );
+    expect(response.status).toBe(403);
+    expect(bucket.get).not.toHaveBeenCalled();
+    expect(response.headers.get('Cache-Control')).toBe('private, no-store');
+  });
+  it('serves signed GET/HEAD without public caching or resizing', async () => {
+    const { bucket, env } = fixture();
+    const url = await signed();
+    for (const method of ['GET', 'HEAD']) {
+      const response = await worker.fetch(new Request(url, { method }), env, context);
+      expect(response.status).toBe(200);
+      expect(response.headers.get('Content-Type')).toBe('image/webp');
+      expect(response.headers.get('CDN-Cache-Control')).toBe('no-store');
+      expect(response.headers.get('Content-Security-Policy')).toContain('sandbox');
+      expect((await response.arrayBuffer()).byteLength).toBe(method === 'HEAD' ? 0 : 4);
+    }
+    expect(bucket.get).toHaveBeenCalledWith(key);
+    expect(bucket.head).toHaveBeenCalledWith(key);
+  });
+  it('denies expired, overly long-lived, path-tampered and signature-tampered links', async () => {
+    const { bucket, env } = fixture();
+    const now = Math.floor(Date.now() / 1000);
+    const valid = await signed();
+    for (const url of [
+      await signed(now - 1),
+      await signed(now + 7200),
+      valid.replace('user-photos/', 'trip-photos/'),
+      valid.replace(/signature=./, 'signature=x'),
+    ]) {
+      expect((await worker.fetch(new Request(url), env, context)).status).toBe(403);
+    }
+    expect(bucket.get).not.toHaveBeenCalled();
+  });
+  it('refuses image-resizing fetches even with a valid signed link', async () => {
+    const { bucket, env } = fixture();
+    const response = await worker.fetch(
+      new Request(await signed(), { headers: { Via: 'image-resizing' } }),
+      env,
+      context,
+    );
+    expect(response.status).toBe(403);
+    expect(bucket.get).not.toHaveBeenCalled();
+  });
+  it('returns 404 after deletion even with a previously valid signed URL', async () => {
+    const { bucket, env } = fixture();
+    bucket.get.mockResolvedValue(null);
+    expect((await worker.fetch(new Request(await signed()), env, context)).status).toBe(404);
+  });
+  it('requires server secret for upload, deletion and internal download', async () => {
+    const { bucket, env } = fixture();
+    for (const method of ['PUT', 'GET', 'DELETE']) {
+      expect(
+        (
+          await worker.fetch(
+            new Request(`https://img.queer.guide/private-upload/${key}`, { method }),
+            env,
+            context,
+          )
+        ).status,
+      ).toBe(401);
+    }
+    expect(bucket.put).not.toHaveBeenCalled();
+    expect(bucket.delete).not.toHaveBeenCalled();
+  });
+  it('uploads and deletes only inside the private bucket', async () => {
+    const { bucket, env } = fixture();
+    const url = `https://img.queer.guide/private-upload/${key}`;
+    const put = await worker.fetch(
+      new Request(url, {
+        method: 'PUT',
+        headers: { 'X-Admin-Secret': secret, 'Content-Type': 'image/webp', 'Content-Length': '4' },
+        body: new Uint8Array(4),
+      }),
+      env,
+      context,
+    );
+    expect(put.status).toBe(201);
+    expect(bucket.put).toHaveBeenCalledWith(key, expect.anything(), {
+      httpMetadata: { contentType: 'image/webp' },
+    });
+    expect(
+      (
+        await worker.fetch(
+          new Request(url, { method: 'DELETE', headers: { 'X-Admin-Secret': secret } }),
+          env,
+          context,
+        )
+      ).status,
+    ).toBe(204);
+    expect(bucket.delete).toHaveBeenCalledWith(key);
+  });
+});

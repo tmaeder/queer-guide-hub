@@ -9,12 +9,13 @@ const state = vi.hoisted(() => ({
   deleted: vi.fn(),
   purged: vi.fn(),
   fetch: vi.fn(),
+  privateDeleted: vi.fn(),
 }));
 vi.mock('../../supabase/functions/_shared/supabase-client.ts', () => ({
   getServiceClient: () => ({
-    from: () => ({
+    from: (table: string) => ({
       select: () => ({
-        eq: () => ({ maybeSingle: async () => ({ data: state.row, error: null }) }),
+        eq: () => ({ maybeSingle: async () => ({ data: table === 'cms_media' ? state.row : { owner_id: '12345678-1234-1234-1234-123456789abc' }, error: null }) }),
       }),
       update: (patch: unknown) => {
         state.update(patch);
@@ -24,7 +25,7 @@ vi.mock('../../supabase/functions/_shared/supabase-client.ts', () => ({
     }),
     storage: { from: () => ({ upload: state.upload }) },
   }),
-  requireAdmin: async () => ({ userId: 'admin' }),
+  requireAdmin: async () => ({ userId: '12345678-1234-1234-1234-123456789abc' }),
   getCorsHeaders: () => ({}),
   jsonResponse: (data: unknown, status = 200) => new Response(JSON.stringify(data), { status }),
   errorResponse: (error: string, status = 400) =>
@@ -34,6 +35,11 @@ vi.mock('../../supabase/functions/_shared/public-image-r2.ts', () => ({
   deleteR2Image: (...args: unknown[]) => state.deleted(...args),
   purgeR2ImageCache: (...args: unknown[]) => state.purged(...args),
 }));
+vi.mock('../../supabase/functions/_shared/private-image-r2.ts', () => ({
+  uploadPrivateImage: (...args: unknown[]) => state.upload(...args),
+  deletePrivateImage: (...args: unknown[]) => state.privateDeleted(...args),
+}));
+vi.mock('../../supabase/functions/_shared/logo-mirror.ts', () => ({ mirrorImageToR2: vi.fn() }));
 const source = 'https://img.queer.guide/cms-media-owner/abc.webp';
 const post = () =>
   state.handler!(
@@ -50,7 +56,8 @@ beforeEach(async () => {
     source_url: source,
     mime_type: 'image/webp',
   };
-  state.upload.mockReset().mockResolvedValue({ error: null });
+  state.upload.mockReset().mockResolvedValue({ id: 'private-fixture' });
+  state.privateDeleted.mockReset().mockResolvedValue(undefined);
   state.update.mockReset();
   state.remove.mockReset().mockResolvedValue({ error: null });
   state.deleted.mockReset().mockResolvedValue(undefined);
@@ -69,10 +76,7 @@ beforeEach(async () => {
 afterEach(() => vi.unstubAllGlobals());
 it('moves R2 bytes to private storage before updating access metadata', async () => {
   expect((await post()).status).toBe(200);
-  expect(state.upload).toHaveBeenCalledWith('internal/asset-1-abc.webp', expect.any(ArrayBuffer), {
-    contentType: 'image/webp',
-    upsert: true,
-  });
+  expect(state.upload).toHaveBeenCalledWith('dam-private', 'internal/asset-1-abc.webp', '12345678-1234-1234-1234-123456789abc', expect.any(Uint8Array), 'image/webp');
   expect(state.deleted).toHaveBeenCalledWith(source);
   expect(state.deleted.mock.invocationCallOrder[0]).toBeLessThan(
     state.update.mock.invocationCallOrder[0],
@@ -90,7 +94,7 @@ it('keeps metadata public if public-byte removal fails', async () => {
   expect(state.update).not.toHaveBeenCalled();
 });
 it('keeps public bytes when private storage upload fails', async () => {
-  state.upload.mockResolvedValue({ error: { message: 'upload unavailable' } });
+  state.upload.mockRejectedValue(new Error('upload unavailable'));
   expect((await post()).status).toBe(500);
   expect(state.deleted).not.toHaveBeenCalled();
   expect(state.update).not.toHaveBeenCalled();

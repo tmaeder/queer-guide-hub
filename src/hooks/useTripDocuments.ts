@@ -1,3 +1,4 @@
+import { uploadStoredFile, signStoredFile, deleteStoredFile } from '@/lib/privateImageStorage';
 /**
  * Document vault — encrypted travel paperwork in Supabase Storage.
  *
@@ -99,13 +100,7 @@ export function useUploadDocument() {
       const ext = input.file.name.split('.').pop()?.toLowerCase() ?? 'bin';
       const storagePath = `${user.id}/${id}.${ext}`;
 
-      const { error: storageErr } = await supabase.storage
-        .from('trip-documents')
-        .upload(storagePath, input.file, {
-          contentType: input.file.type || undefined,
-          upsert: false,
-        });
-      if (storageErr) throw storageErr;
+      await uploadStoredFile('trip-documents', storagePath, input.file);
 
       const { data, error } = await supabase
         .from('trip_documents')
@@ -127,7 +122,7 @@ export function useUploadDocument() {
 
       if (error) {
         // Roll back the upload so we don't leak orphan blobs.
-        await supabase.storage.from('trip-documents').remove([storagePath]);
+        await deleteStoredFile('trip-documents', storagePath, input.file.type);
         throw error;
       }
       return data as TripDocument;
@@ -149,10 +144,7 @@ export function useDeleteDocument() {
       // to a missing object, which the UI handles via a "missing file" state).
       // The reverse order would leave a row pointing at a deleted blob if the
       // storage call fails.
-      const { error: storageErr } = await supabase.storage
-        .from('trip-documents')
-        .remove([doc.storage_path]);
-      if (storageErr) throw storageErr;
+      await deleteStoredFile('trip-documents', doc.storage_path, doc.mime_type);
 
       const { error } = await supabase.from('trip_documents').delete().eq('id', doc.id);
       if (error) throw error;
@@ -168,9 +160,5 @@ export function useDeleteDocument() {
  * private — anonymous URLs never work.
  */
 export async function getDocumentDownloadUrl(doc: TripDocument): Promise<string | null> {
-  const { data, error } = await supabase.storage
-    .from('trip-documents')
-    .createSignedUrl(doc.storage_path, 5 * 60);
-  if (error) return null;
-  return data?.signedUrl ?? null;
+  return signStoredFile('trip-documents', doc.storage_path, doc.mime_type, 300).catch(() => null);
 }

@@ -1,5 +1,4 @@
 /* eslint no-control-regex: "off" -- Rejecting ASCII control characters is intentional input/header validation. */
-import { trimTrailingSlashes } from './trim-trailing-slashes.ts';
 
 export interface PasswordPageBranding {
   brandName: string | null;
@@ -47,9 +46,9 @@ export function passwordPageBranding(
     asset.height <= 1024 &&
     /^[a-f0-9]{64}$/.test(asset.sha256)
   ) {
-    imageOrigin = trimTrailingSlashes(projectUrl);
+    imageOrigin = 'https://img.queer.guide';
     logo = {
-      url: imageOrigin + '/storage/v1/object/public/redirect-brand-assets/' + asset.key,
+      url: imageOrigin + '/redirect-brand-assets/' + asset.key,
       width: asset.width,
       height: asset.height,
     };

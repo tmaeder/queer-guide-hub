@@ -22,7 +22,7 @@ describe('controlled password-page branding', () => {
       'https://fixture.supabase.co',
     );
     expect(brand?.logo?.url).toBe(
-      'https://fixture.supabase.co/storage/v1/object/public/redirect-brand-assets/' + asset.key,
+      'https://img.queer.guide/redirect-brand-assets/' + asset.key,
     );
     const page = redirectPasswordPage(
       401,
@@ -39,7 +39,7 @@ describe('controlled password-page branding', () => {
     expect(html).toContain('<form method="post">');
     expect(page.headers.get('Content-Security-Policy')).toContain("form-action 'self'");
     expect(page.headers.get('Content-Security-Policy')).toContain(
-      'img-src https://fixture.supabase.co',
+      'img-src https://img.queer.guide',
     );
     expect(page.headers.get('Cache-Control')).toContain('no-store');
   });

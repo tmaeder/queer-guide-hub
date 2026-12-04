@@ -1,3 +1,4 @@
+import { purgeUserPrivateImages } from '../_shared/private-image-r2.ts'
 import { retryStatementTimeout } from '../_shared/retry-statement-timeout.ts'
 import { purgeUserR2Images } from '../_shared/public-image-r2.ts'
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.50.5";
@@ -92,6 +93,7 @@ Deno.serve(async (req) => {
     }
 
     await purgeUserR2Images(user.id, Array.isArray(objects) ? objects : [])
+    await purgeUserPrivateImages(user.id)
 
     // Purge storage binaries (storage rows have no FK, so the cascade misses them).
     let storageRemoved = 0

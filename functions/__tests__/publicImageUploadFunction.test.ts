@@ -82,7 +82,7 @@ describe('public R2 upload authorization', () => {
   it('rejects private namespaces and script-capable image documents', async () => {
     expect((await post({ prefix: 'trip-photos', base64: btoa('x'.repeat(100)) })).status).toBe(400);
     expect(
-      (await post({ prefix: 'brand', base64: btoa('x'.repeat(100)), contentType: 'image/svg+xml' }))
+      (await post({ prefix: 'avatars', base64: btoa('x'.repeat(100)), contentType: 'image/svg+xml' }))
         .status,
     ).toBe(400);
     expect(state.mirrored).not.toHaveBeenCalled();

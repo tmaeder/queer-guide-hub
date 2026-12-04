@@ -38,7 +38,7 @@ describe('controlled QR logo storage transport', () => {
   it('derives hosted URLs from the fixed public bucket and refuses arbitrary hosts or object paths', () => {
     const value = { effectiveLogo: { id, key: id + '.png' }, logoAsset: null };
     expect(qrLogoPublicResponse(value, config.origin).effectiveLogo.url).toBe(
-      config.origin + '/storage/v1/object/public/redirect-brand-assets/' + id + '.png',
+      'https://img.queer.guide/redirect-brand-assets/' + id + '.png',
     );
     expect(() => qrLogoPublicResponse(value, 'https://evil.example')).toThrow('Invalid hosted');
     expect(() =>

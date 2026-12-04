@@ -1,3 +1,5 @@
+import { mirrorImageToR2 } from '../_shared/logo-mirror.ts';
+import { deleteR2Image } from '../_shared/public-image-r2.ts';
 import { redirectWorkspaceSelection } from '../_shared/redirect-workspace.ts';
 import {domainInstructionMailConfig,instructionMailInput,dispatchDomainInstructionMail} from '../_shared/redirect-domain-mail.ts';
 import { domainConnectConfig, domainConnectInput, runDomainConnectAction } from '../_shared/redirect-domain-connect-api.ts';
@@ -145,7 +147,7 @@ Deno.serve(async (req: Request) => {
     if(tokenCredential){const auth=await db.rpc('authenticate_redirect_api_token',{p_hash:await tokenDigest(credential),p_scope:scope});if(auth.error)return rpcError(auth.error);if(!auth.data)return json({error:'Link scope is required'},403);principalId=auth.data.id;}
     else{const principal=await sessionPrincipal(scope);if(principal.failure)return principal.failure;principalId=principal.id;}
     if(logo){
-      const input=await qrLogoInput(await boundedJson(req,2100000));const config=qrAssetStorageConfig(Deno.env.get('SUPABASE_URL')??'',Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')??'');if(!config)return json({error:'Logo storage is not configured'},503);
+      const input=await qrLogoInput(await boundedJson(req,2100000));const config=qrAssetStorageConfig('https://img.queer.guide',Deno.env.get('IMAGE_CDN_ADMIN_SECRET')??'');if(!config)return json({error:'Logo storage is not configured'},503);
       const result=await storePasswordLogo(db,config,user?.id??null,principalId,id,input);if(result.error)return result.error.code==='QR_STORAGE'?json({error:result.error.message},503):rpcError({code:result.error.code,message:result.error.message??'Password branding unavailable'});return json(qrLogoPublicResponse(result.data,Deno.env.get('SUPABASE_URL')??''));
     }
     const values=read?{}:passwordBrandingInput(await boundedJson(req,4096));
@@ -226,8 +228,8 @@ Deno.serve(async (req: Request) => {
       if (typeof input.logo === 'string') {
         artwork = await qrLogoInput({ version: null, image: input.logo });
         artworkConfig = qrAssetStorageConfig(
-          Deno.env.get('SUPABASE_URL') ?? '',
-          Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
+          'https://img.queer.guide',
+          Deno.env.get('IMAGE_CDN_ADMIN_SECRET') ?? '',
         );
         if (!artworkConfig)
           return json({ error: 'Artwork storage is not configured' }, 503);
@@ -336,7 +338,7 @@ Deno.serve(async (req: Request) => {
    const principal=await sessionPrincipal('workspace:write');if(principal.failure)return principal.failure;if(principal.id!==null)return json({error:'Workspace owner access required'},403);
    if(logoEndpoint){
     if(req.method!=='POST'||new URL(req.url).search)return json({error:'Method not supported'},405);
-    const config=qrAssetStorageConfig(Deno.env.get('SUPABASE_URL')??'',Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')??'');if(!config)return json({error:'Logo storage is not configured'},503);
+    const config=qrAssetStorageConfig('https://img.queer.guide',Deno.env.get('IMAGE_CDN_ADMIN_SECRET')??'');if(!config)return json({error:'Logo storage is not configured'},503);
     const input=await qrLogoInput(await boundedJson(req,2100000));
     const result=await storeRedirectQrLogo(db,config,user!.id,domainId??null,input);if(result.error){if(result.error.code==='QR_STORAGE')return json({error:result.error.message},503);return rpcError({code:result.error.code,message:result.error.message??'Logo upload unavailable'});}
     if(result.data?.retryAfter)return new Response(JSON.stringify({error:'Logo upload limit reached'}),{status:429,headers:{...cors,'Content-Type':'application/json','Cache-Control':'no-store','Retry-After':String(result.data.retryAfter)}});
@@ -628,11 +630,9 @@ Deno.serve(async (req: Request) => {
      if(!body||Object.keys(body).some(key=>key!=='image')||typeof body.image!=='string'||body.image.length>2000000||!body.image.length||!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(body.image))return json({error:'Provide a base64 PNG or JPG image'},400);
      const bytes=Uint8Array.from(atob(body.image),char=>char.charCodeAt(0)),info=previewImageInfo(bytes);
      if(info.width!==1200||info.height!==630)return json({error:'Preview artwork must be 1200 × 630 pixels'},400);
-     const key=linkId+'/'+crypto.randomUUID()+'.'+info.extension,bucket=db.storage.from('redirect-previews');
-     const {error:uploadError}=await bucket.upload(key,bytes,{contentType:info.mime,upsert:false,cacheControl:'3600'});if(uploadError)return json({error:'Image upload unavailable'},503);
-     const image=bucket.getPublicUrl(key).data.publicUrl;
+     const image=await mirrorImageToR2(bytes,info.mime,`redirect-previews-${linkId}-${crypto.randomUUID()}`);if(!image)return json({error:'Image upload unavailable'},503);
      const saved=await db.rpc('redirect_presentation',{p_redirect_id:linkId,p_action:'check',p_token_id:tokenId});
-     if(saved.error){try{await bucket.remove([key]);}catch{/* Keep the primary authorization failure if asset cleanup is unavailable. */}return rpcError(saved.error);}return json({image,width:info.width,height:info.height},201);
+     if(saved.error){try{await deleteR2Image(image);}catch{/* Keep original authorization failure. */}return rpcError(saved.error);}return json({image,width:info.width,height:info.height},201);
     }
     if(endpoint==='presentation'&&(req.method==='GET'||req.method==='PATCH')){
      let values:Record<string,unknown>={};

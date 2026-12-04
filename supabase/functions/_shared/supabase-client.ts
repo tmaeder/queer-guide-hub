@@ -62,6 +62,12 @@ export function getServiceClient(): SupabaseClient {
   )
 }
 
+export function getUserClient(req: Request): SupabaseClient {
+  return createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, {
+    global: { headers: { Authorization: req.headers.get('Authorization') || '' } },
+  })
+}
+
 export function getAnonClient(): SupabaseClient {
   return createClient(
     Deno.env.get('SUPABASE_URL')!,

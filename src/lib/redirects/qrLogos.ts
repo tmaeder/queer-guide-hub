@@ -1,4 +1,3 @@
-import { supabase } from '@/integrations/supabase/client';
 import { previewImageInfo } from '../../../supabase/functions/_shared/redirect-presentation';
 import type { QrStyle } from './qr';
 export interface QrLogoAsset {
@@ -36,8 +35,7 @@ export function validateQrLogoAsset(asset: QrLogoAsset) {
     !/^[a-f0-9]{64}$/.test(asset.sha256)
   )
     throw new Error('Invalid saved logo metadata');
-  const expected = supabase.storage.from('redirect-brand-assets').getPublicUrl(asset.key)
-    .data.publicUrl;
+  const expected = 'https://img.queer.guide/redirect-brand-assets/' + asset.key;
   const url = new URL(expected);
   if (
     url.protocol !== 'https:' ||
