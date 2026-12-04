@@ -55,7 +55,11 @@ it('purges originals, thumbnails and legacy transformed variants after deleting 
     'https://api.cloudflare.com/client/v4/zones/zone/purge_cache',
   );
   expect(JSON.parse(fetchMock.mock.calls[2][1].body)).toEqual({
-    prefixes: ['img.queer.guide/r/legacy', 'img-origin.queer.guide/r/legacy', 'img.queer.guide/cdn-cgi/image/'],
+    prefixes: [
+      'img.queer.guide/r/legacy',
+      'img-origin.queer.guide/r/legacy',
+      'img.queer.guide/cdn-cgi/image/',
+    ],
   });
 });
 it('keeps ordinary upload deletion limited to its own cache entries', async () => {
