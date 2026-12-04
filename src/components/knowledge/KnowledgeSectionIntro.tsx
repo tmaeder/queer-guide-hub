@@ -70,42 +70,50 @@ export function KnowledgeSectionIntro({
   const { pathname, search } = useLocation();
   const destination = (to: string) => (to.startsWith('#') ? `${pathname}${search}${to}` : to);
   return (
-    <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
-      <div className="min-w-0 pb-2 lg:pb-10">
-        <h1 className="m-0 max-w-reading text-balance font-display text-display leading-tight md:text-hero">
-          {title}
-        </h1>
-        <p className="mt-6 max-w-reading text-balance text-title leading-relaxed md:text-headline">
-          {introduction}
-        </p>
-        <div className="mt-8 flex flex-wrap items-center gap-4">
-          <LocalizedLink
-            to={
-              primary.to.startsWith('#')
-                ? { pathname, search, hash: primary.to }
-                : destination(primary.to)
-            }
-            className={`inline-flex min-h-11 items-center gap-4 rounded-element bg-foreground px-6 py-4 font-bold text-background no-underline hover:opacity-85 ${FOCUS}`}
-          >
-            {primary.label}
-            <TransitIcon name="arrow-right" size={20} className="shrink-0" />
-          </LocalizedLink>
-          {secondary && (
+    <div className="knowledge-section-intro grid gap-4 lg:grid-cols-12">
+      <div className="grid min-w-0 gap-4 lg:col-span-7">
+        <div className="knowledge-overview-tile flex min-w-0 flex-col justify-center rounded-panel bg-track-pink p-4 text-track-ring md:p-8">
+          <h1 className="m-0 max-w-reading break-words text-balance font-display text-headline leading-tight sm:text-display md:text-hero">
+            {title}
+          </h1>
+          <p className="mt-6 max-w-reading text-balance text-title leading-relaxed">
+            {introduction}
+          </p>
+          <div className="mt-8 flex flex-wrap items-center gap-4">
             <LocalizedLink
               to={
-                secondary.to.startsWith('#')
-                  ? { pathname, search, hash: secondary.to }
-                  : destination(secondary.to)
+                primary.to.startsWith('#')
+                  ? { pathname, search, hash: primary.to }
+                  : destination(primary.to)
               }
-              className={`inline-flex min-h-11 items-center font-bold underline underline-offset-4 ${FOCUS}`}
+              className="inline-flex min-h-11 max-w-full items-center gap-4 rounded-element bg-track-ring px-4 py-4 font-bold text-white no-underline hover:underline underline-offset-4 sm:px-6"
             >
-              {secondary.label}
+              {primary.label}
+              <TransitIcon name="arrow-right" size={20} className="shrink-0" />
             </LocalizedLink>
-          )}
+            {secondary && (
+              <LocalizedLink
+                to={
+                  secondary.to.startsWith('#')
+                    ? { pathname, search, hash: secondary.to }
+                    : destination(secondary.to)
+                }
+                className="inline-flex min-h-11 max-w-full items-center font-bold text-track-ring underline underline-offset-4"
+              >
+                {secondary.label}
+              </LocalizedLink>
+            )}
+          </div>
         </div>
-        {children}
+        {children && (
+          <div className="knowledge-section-search knowledge-overview-tile min-w-0 rounded-panel bg-track-blue p-4 text-track-ring md:p-8">
+            {children}
+          </div>
+        )}
       </div>
-      <KnowledgePhoto photo={photo} priority />
+      <div className="min-w-0 self-start rounded-panel bg-card p-4 md:p-8 lg:col-span-5">
+        <KnowledgePhoto photo={photo} priority />
+      </div>
     </div>
   );
 }
@@ -116,7 +124,7 @@ export function KnowledgeSectionLinks({ links }: { links: { to: string; label: s
   return (
     <nav
       aria-label={t('knowledge.editorial.exploreSection', 'Explore this section')}
-      className="rounded-panel bg-card p-6 md:p-8"
+      className="knowledge-overview-tile rounded-panel bg-track-yellow p-4 text-track-ring md:p-8"
     >
       <h2 className="font-display text-headline leading-tight">
         {t('knowledge.editorial.exploreSection', 'Explore this section')}
@@ -126,7 +134,7 @@ export function KnowledgeSectionLinks({ links }: { links: { to: string; label: s
           <li key={link.to}>
             <LocalizedLink
               to={link.to.startsWith('#') ? { pathname, search, hash: link.to } : link.to}
-              className={`inline-flex min-h-11 items-center gap-4 font-bold no-underline underline-offset-4 hover:underline ${FOCUS}`}
+              className="inline-flex min-h-11 items-center gap-4 font-bold text-track-ring no-underline underline-offset-4 hover:underline"
             >
               {link.label}
               <TransitIcon name="arrow-right" size={16} />

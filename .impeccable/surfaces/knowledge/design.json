@@ -40,7 +40,8 @@
       "days": "/days",
       "rights": "/knowledge/rights-society",
       "safety": "/knowledge/safety-support",
-      "countryRights": "/tags/rights-by-country"
+      "countryRights": "/tags/rights-by-country",
+      "places": "/knowledge/places"
     },
     "editorialRoutes": [
       "/knowledge/identity",
@@ -68,12 +69,12 @@
     {
       "name": "Knowledge overview photographic entries",
       "kind": "custom",
-      "description": "Nine equal unboxed entries beneath a split photographic introduction with labelled search. One/two/three columns at base/sm/lg; 4:3 photographs, Anton headings, arrows, descriptions, linked credits, visible keyboard focus. No card surfaces, shadows, or circular icon marks."
+      "description": "Ten colorful photographic section panels beneath a pink introduction, separate blue search tile and paper photo tile. One column on phones, two on tablets and alternating two/three-column desktop rows. Existing track colors, panel radius, 16px gaps, linked credits and ink focus outlines."
     },
     {
       "name": "Editorial introduction and reading",
       "kind": "custom",
-      "description": "KnowledgeSectionIntro and KnowledgePhoto serve all nine canonical sections: page-specific Anton h1, lede, primary/secondary actions, and a 4:3 photograph in equal desktop columns and linear phone order. Native starting points remain primary. Four reading-led sections retain featured/next reads, subject groups, complete index, and related services. Other sections retain local wayfinding and native tasks."
+      "description": "Shared pink intro and paper 4:3 photo tiles use seven/five desktop columns and linear phone order. Optional blue search precedes the photo on phones. Phone h1 uses headline scale, display from small and hero from medium widths. Four editorial sections retain feature/next reads, three colored subject panels, complete topic index and related services; specialized pages retain native tools."
     },
     {
       "name": "Editorial photography",
@@ -93,10 +94,10 @@
   ],
   "narrative": {
     "northStar": "SUBWAY MAP",
-    "overview": "Knowledge provides nine reader sections over the incumbent taxonomy. A split photographic introduction with search and nine equal unboxed photographic entries lead into focused sections with compact peer navigation and page-specific headings. All nine canonical sections use a shared photographic introduction; the four reading-led editorial sections retain curated starting points within the existing Anton / DM Sans paper-and-ink identity.",
+    "overview": "Knowledge provides nine reader sections plus Places. The colorful topic-article bento extends from /tags to all ten section overviews: pink introductions, separate paper photo tiles, blue search and filter panels, yellow local navigation and green related services. Compact canonical peer navigation precedes every section introduction. Native directory, calendar, timeline and health tools remain intact.",
     "keyCharacteristics": [
-      "Nine canonical destinations with localized labels and shared Transit icons.",
-      "Equal photographic overview entries; horizontally scrolling compact peer navigation with the active link revealed.",
+      "Ten current destinations with localized labels and shared Transit icons.",
+      "Colorful photographic bento panels; compact peer navigation reveals the active link.",
       "Shared photographic introductions across all nine sections; photographic subject headers and every eligible article link visible; curated reading on four editorial sections and preserved native tools on specialized pages.",
       "Preserved article/category URLs, primary-category topic ownership, public eligibility, age gates, and destination tools."
     ],
@@ -112,7 +113,7 @@
       "Do keep curated reading before the complete topic index and related services after it.",
       "Do show every eligible article link alphabetically within its photographic subject group; preserve filters and counted jump navigation.",
       "Do preserve linked photographic credits, provenance, descriptive alt text, and deliberate focal crops.",
-      "Do preserve established browse parameters and each destination's tools and filters. Keep Sex & relationships’ complete topic index permanently visible.",
+      "Do preserve established browse parameters and each destination's tools and filters. Keep Sex & relationships\u2019 complete topic index permanently visible.",
       "Do identify new editorial prose as English fallback copy until translations exist."
     ],
     "donts": [

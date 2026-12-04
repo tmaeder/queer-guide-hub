@@ -25,11 +25,12 @@ function DayRow({
 }) {
   const { t } = useTranslation();
   const date = new Date(`${row.starts}T12:00:00Z`);
+  const detailColor = featured ? 'text-track-ring' : 'text-muted-foreground';
   return (
     <li className="min-w-0">
       <LocalizedLink
         to={`/days/${row.slug}`}
-        className={`group flex h-full gap-4 rounded-container p-4 no-underline transition-colors hover:bg-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground sm:gap-6 sm:p-6 ${featured ? 'bg-surface-container' : 'bg-card'}`}
+        className={`group flex h-full gap-4 rounded-panel p-4 no-underline transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground sm:gap-6 sm:p-6 ${featured ? 'knowledge-overview-tile bg-track-green text-track-ring hover:bg-track-green/80' : 'bg-card hover:bg-surface-container-high'}`}
         aria-label={row.name}
       >
         <time
@@ -42,10 +43,10 @@ function DayRow({
           {row.kind === 'day' && (
             <span className="font-display text-headline leading-tight">{date.getUTCDate()}</span>
           )}
-          <span className="mt-1 text-13 text-muted-foreground">{date.getUTCFullYear()}</span>
+          <span className={`mt-1 text-13 ${detailColor}`}>{date.getUTCFullYear()}</span>
         </time>
         <span className="min-w-0 flex-1">
-          <span className="block text-13 text-muted-foreground">
+          <span className={`block text-13 ${detailColor}`}>
             {row.tone === 'memorial'
               ? t('observances.kind.memorial', 'Day of remembrance')
               : row.kind === 'month'
@@ -57,12 +58,12 @@ function DayRow({
           <span className="mt-1 block text-title font-bold leading-snug group-hover:underline group-hover:underline-offset-4">
             {row.name}
           </span>
-          <span className="mt-2 block max-w-reading text-15 leading-relaxed text-muted-foreground">
+          <span className={`mt-2 block max-w-reading text-15 leading-relaxed ${detailColor}`}>
             {row.summary}
           </span>
           <span className="mt-4 block text-13 font-semibold">{observanceDatesText(row, lang)}</span>
           {featured && row.linked_count > 0 && (
-            <span className="mt-2 block text-13 text-muted-foreground">
+            <span className={`mt-2 block text-13 ${detailColor}`}>
               {t('observances.index.count', '{{count}} events listed for {{year}}', {
                 count: row.linked_count,
                 year: row.starts.slice(0, 4),
@@ -220,11 +221,11 @@ export default function Observances() {
                     key={month}
                     id={`days-month-${month}`}
                     aria-labelledby={`days-month-heading-${month}`}
-                    className="grid scroll-mt-36 gap-4 md:grid-cols-[10rem_minmax(0,1fr)] md:gap-8"
+                    className="grid scroll-mt-36 items-start gap-4 md:grid-cols-[10rem_minmax(0,1fr)]"
                   >
                     <h3
                       id={`days-month-heading-${month}`}
-                      className="pt-4 text-title font-bold sm:pt-6"
+                      className="rounded-panel bg-track-yellow p-4 text-title font-bold text-track-ring"
                     >
                       {monthLabel(month)}
                     </h3>
@@ -240,13 +241,13 @@ export default function Observances() {
           </>
         )}
         <aside
-          className="mt-12 rounded-container bg-surface-container p-6 md:mt-16 md:p-8"
+          className="knowledge-overview-tile mt-12 rounded-panel bg-track-blue p-4 text-track-ring md:mt-16 md:p-8"
           aria-labelledby="days-explore"
         >
           <h2 id="days-explore" className="text-title font-bold">
             {t('observances.calendar.explore', 'Keep exploring queer life')}
           </h2>
-          <p className="mt-2 max-w-reading text-15 leading-relaxed text-muted-foreground">
+          <p className="mt-2 max-w-reading text-15 leading-relaxed">
             {t(
               'observances.calendar.exploreHint',
               'Follow the stories behind the dates, find a community event, or share one you are organising.',
