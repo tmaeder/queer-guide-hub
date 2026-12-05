@@ -1846,12 +1846,12 @@ export const KNOWLEDGE_TOPIC_MEDIA: Record<string, KnowledgeTopicMediaAsset> = {
   },
   'freedom-of-assembly': {
     kind: 'photo',
-    alt: 'People gathered with rainbow umbrellas at Porto Pride in 2022.',
-    credit: 'Yauheni Flerman / Unsplash',
-    source: 'https://unsplash.com/photos/7j3UMgzeRws',
-    file: 'freedom-of-assembly-d23ea35453.webp',
-    width: 840,
-    height: 1120,
+    file: 'freedom-of-assembly-7fb4da19a2.webp',
+    width: 1120,
+    height: 747,
+    alt: 'People gathered outdoors holding protest placards, including one reading Justice 4 All.',
+    credit: 'RDNE Stock project / Pexels',
+    source: 'https://www.pexels.com/photo/6257142/',
   },
   'muir-cap': {
     kind: 'photo',
