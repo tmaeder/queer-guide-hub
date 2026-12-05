@@ -11,12 +11,18 @@ describe('IndexNow ownership proof', () => {
     expect(response.headers.get('Content-Type')).toContain('text/plain');
     expect(response.headers.get('X-Robots-Tag')).toContain('noindex');
     expect(indexNowKeyResponse(new Request('https://queer.guide/other.txt'), key)).toBeNull();
-    expect(indexNowKeyResponse(new Request(`https://queer.guide/folder/${key}.txt`), key)).toBeNull();
+    expect(
+      indexNowKeyResponse(new Request(`https://queer.guide/folder/${key}.txt`), key),
+    ).toBeNull();
   });
 
   it('fails closed for missing or malformed configuration', () => {
-    expect(indexNowKeyResponse(new Request('https://queer.guide/undefined.txt'), undefined)).toBeNull();
-    expect(indexNowKeyResponse(new Request('https://queer.guide/invalid.txt'), 'invalid')).toBeNull();
+    expect(
+      indexNowKeyResponse(new Request('https://queer.guide/undefined.txt'), undefined),
+    ).toBeNull();
+    expect(
+      indexNowKeyResponse(new Request('https://queer.guide/invalid.txt'), 'invalid'),
+    ).toBeNull();
   });
 
   it('allows HEAD without exposing a body and rejects writes', async () => {

@@ -9,17 +9,33 @@ function setup(status = 200, rows: unknown[] = [{ slug: 'berlin', name: 'Berlin'
   const cacheRequests: Request[] = [];
   const fetcher = vi.fn(async () => new Response(JSON.stringify(rows), { status }));
   vi.stubGlobal('fetch', fetcher);
-  vi.stubGlobal('caches', { default: {
-    match: async (request: Request) => { cacheRequests.push(request); return entries.get(request.url)?.clone(); },
-    put: async (request: Request, response: Response) => { entries.set(request.url, response); },
-  } });
+  vi.stubGlobal('caches', {
+    default: {
+      match: async (request: Request) => {
+        cacheRequests.push(request);
+        return entries.get(request.url)?.clone();
+      },
+      put: async (request: Request, response: Response) => {
+        entries.set(request.url, response);
+      },
+    },
+  });
   const context = (agent: string, query = '') => ({
     request: new Request(`https://queer.guide/cities${query}`, {
-      headers: { 'User-Agent': agent, Cookie: 'private-session=ignored', Authorization: 'Bearer private-session' },
+      headers: {
+        'User-Agent': agent,
+        Cookie: 'private-session=ignored',
+        Authorization: 'Bearer private-session',
+      },
     }),
-    env: { SUPABASE_URL: 'https://example.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'test',
-      ASSETS: { fetch: globalThis.fetch } },
-    waitUntil: (promise: Promise<unknown>) => { pending.push(promise); },
+    env: {
+      SUPABASE_URL: 'https://example.supabase.co',
+      SUPABASE_SERVICE_ROLE_KEY: 'test',
+      ASSETS: { fetch: globalThis.fetch },
+    },
+    waitUntil: (promise: Promise<unknown>) => {
+      pending.push(promise);
+    },
   });
   return { entries, pending, fetcher, context, cacheRequests };
 }
@@ -29,7 +45,11 @@ describe('public hub discovery cache', () => {
     const { context, pending, fetcher, entries, cacheRequests } = setup();
     const bing = await buildPublicHubLinksHtml(context('bingbot'), '/cities', 'build-a');
     await Promise.all(pending);
-    const browser = await buildPublicHubLinksHtml(context('Mozilla/5.0', '?tracking=ignored'), '/cities', 'build-a');
+    const browser = await buildPublicHubLinksHtml(
+      context('Mozilla/5.0', '?tracking=ignored'),
+      '/cities',
+      'build-a',
+    );
     const unknown = await buildPublicHubLinksHtml(context('unidentified'), '/cities', 'build-a');
     expect(bing).toContain('href="/city/berlin"');
     expect(browser).toBe(bing);
@@ -70,7 +90,15 @@ describe('public hub discovery cache', () => {
 
   it('keeps public discovery available when Cache API fails', async () => {
     const { context } = setup();
-    vi.stubGlobal('caches', { default: { match: async () => { throw new Error('cache unavailable'); } } });
-    expect(await buildPublicHubLinksHtml(context('Mozilla/5.0'), '/cities', 'build-a')).toContain('/city/berlin');
+    vi.stubGlobal('caches', {
+      default: {
+        match: async () => {
+          throw new Error('cache unavailable');
+        },
+      },
+    });
+    expect(await buildPublicHubLinksHtml(context('Mozilla/5.0'), '/cities', 'build-a')).toContain(
+      '/city/berlin',
+    );
   });
 });
