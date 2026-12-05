@@ -1862,6 +1862,43 @@ export const KNOWLEDGE_TOPIC_MEDIA: Record<string, KnowledgeTopicMediaAsset> = {
     width: 992,
     height: 1120,
   },
+  'genre-memoir': {
+    kind: 'photo',
+    alt: 'An adult holding Becoming by Michelle Obama against a dark sweatshirt.',
+    credit: 'Alex Nemo Hanse / Unsplash',
+    source: 'https://unsplash.com/photos/woman-holding-book-ApJ0cB58yYk',
+    file: 'genre-memoir-cf62569b73.webp',
+    width: 1120,
+    height: 684,
+  },
+  'genre-biography': {
+    kind: 'photo',
+    alt: 'A reader holding a Russian-language edition of Steve Jobs by Walter Isaacson.',
+    credit: 'Gulom Nazarov / Unsplash',
+    source:
+      'https://unsplash.com/photos/a-man-holding-up-a-book-with-a-picture-of-steve-jobs-on-it-6ZB7ZGsiigc',
+    file: 'genre-biography-167ba6a3d4.webp',
+    width: 1120,
+    height: 747,
+  },
+  'copper-iud': {
+    kind: 'photo',
+    alt: 'A T-shaped copper intrauterine device and its threads on coloured paper.',
+    credit: 'Reproductive Health Supplies Coalition / Unsplash',
+    source: 'https://unsplash.com/photos/white-and-brown-folding-stick-cHrcHdg2H9E',
+    file: 'copper-iud-53f6785929.webp',
+    width: 1120,
+    height: 836,
+  },
+  hindu: {
+    kind: 'photo',
+    alt: 'A small Ganesha figurine with an ornate gold-coloured crown on a red pedestal.',
+    credit: 'rupixen / Unsplash',
+    source: 'https://unsplash.com/photos/lord-ganesha-tSuCFafi3lU',
+    file: 'hindu-c316b52243.webp',
+    width: 1120,
+    height: 1008,
+  },
 };
 
 export function knowledgeTopicMediaForSlug(slug: string): KnowledgeTopicMediaAsset | undefined {
