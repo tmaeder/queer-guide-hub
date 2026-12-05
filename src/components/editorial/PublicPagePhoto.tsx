@@ -18,6 +18,7 @@ export function PublicPagePhoto({
         srcSet={photo.srcSet}
         sizes="(max-width: 767px) 100vw, (max-width: 1200px) 90vw, 1400px"
         alt={photo.alt}
+        style={photo.objectPosition ? { objectPosition: photo.objectPosition } : undefined}
         width={1600}
         height={1000}
         loading="eager"

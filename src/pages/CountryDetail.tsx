@@ -528,7 +528,7 @@ export default function CountryDetail() {
             <div
               className={
                 hasMap
-                  ? 'grid items-start gap-6 empty:hidden lg:has-[dl]:grid-cols-2 lg:[&_dl]:grid-cols-2'
+                  ? 'grid items-start gap-4 empty:hidden md:has-[dl]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]'
                   : 'empty:hidden'
               }
             >
@@ -564,7 +564,7 @@ export default function CountryDetail() {
                       <CountryMap
                         code={country.code}
                         name={countryName}
-                        className="w-full max-w-xs bg-transparent p-0"
+                        className="w-full max-w-48 bg-transparent p-0"
                       />
                     </div>
                   ) : (
