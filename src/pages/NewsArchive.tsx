@@ -1,3 +1,4 @@
+import { PublicPagePhoto } from '@/components/editorial/PublicPagePhoto';
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useSearchParams } from 'react-router';
@@ -635,35 +636,45 @@ export default function NewsArchive() {
   return (
     <div className="min-h-screen relative">
       <PageContainer flush className="relative pb-8">
-        <header className="my-4 rounded-panel bg-track-blue p-6 text-track-ring md:my-6 md:p-8">
-          <h1 className="font-display text-headline leading-tight md:text-display">
-            {authorFilter
-              ? t('pages.news.articlesByAuthor', 'Articles by {{author}}', {
-                  author: cleanAuthor(authorFilter),
-                })
-              : t('pages.news.archiveTitle', 'News archive')}
-          </h1>
-          {authorFilter ? (
-            <p className="mt-2 max-w-reading text-inherit">
-              {t(
-                'pages.news.authorArchiveLede',
-                'Reporting credited to this byline on Queer Guide.',
-              )}{' '}
-              <button
-                type="button"
-                onClick={() => applyFiltersAndFetch({ ...currentFilters, authorNames: undefined })}
-                className="inline-flex min-h-11 items-center font-medium text-inherit underline underline-offset-4"
-              >
-                {t('pages.news.showAllNews', 'Show all news')}
-              </button>
-            </p>
-          ) : (
-            <p className="mt-2 max-w-reading text-inherit">
-              {t(
-                'pages.news.archiveLede',
-                'Read LGBTQ+ reporting from around the world or look up a story.',
-              )}
-            </p>
+        <header className="my-4 grid gap-6 rounded-panel bg-track-blue p-6 text-track-ring md:my-6 md:grid-cols-2 md:items-center md:gap-12 md:p-8">
+          <div className={authorFilter ? 'md:col-span-2' : undefined}>
+            <h1 className="font-display text-headline leading-tight md:text-display">
+              {authorFilter
+                ? t('pages.news.articlesByAuthor', 'Articles by {{author}}', {
+                    author: cleanAuthor(authorFilter),
+                  })
+                : t('pages.news.archiveTitle', 'News archive')}
+            </h1>
+            {authorFilter ? (
+              <p className="mt-2 max-w-reading text-inherit">
+                {t(
+                  'pages.news.authorArchiveLede',
+                  'Reporting credited to this byline on Queer Guide.',
+                )}{' '}
+                <button
+                  type="button"
+                  onClick={() =>
+                    applyFiltersAndFetch({ ...currentFilters, authorNames: undefined })
+                  }
+                  className="inline-flex min-h-11 items-center font-medium text-inherit underline underline-offset-4"
+                >
+                  {t('pages.news.showAllNews', 'Show all news')}
+                </button>
+              </p>
+            ) : (
+              <p className="mt-2 max-w-reading text-inherit">
+                {t(
+                  'pages.news.archiveLede',
+                  'Read LGBTQ+ reporting from around the world or look up a story.',
+                )}
+              </p>
+            )}
+          </div>
+          {!authorFilter && (
+            <PublicPagePhoto
+              slug="news/all"
+              className="my-0 [&_img]:aspect-[8/5] [&_figcaption]:text-inherit"
+            />
           )}
         </header>
         {/* Featured Section — single hero on page 1 with no filters. Secondary featured articles already appear in the grid below. */}
