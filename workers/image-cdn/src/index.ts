@@ -34,7 +34,7 @@ const THUMB_PREFIX = 'thumb/';
 
 function corsHeaders(req: Request, env: Env): Record<string, string> {
   const origin = req.headers.get('Origin') || '';
-  const allowed = (env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim());
+  const allowed = (env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim());
   return {
     'Access-Control-Allow-Origin': allowed.includes(origin) ? origin : '',
     'Access-Control-Allow-Methods': 'GET, HEAD, PUT, POST, OPTIONS',
@@ -44,14 +44,9 @@ function corsHeaders(req: Request, env: Env): Record<string, string> {
 
 function contentType(ext: string): string {
   const types: Record<string, string> = {
-    jpg: 'image/jpeg',
-    jpeg: 'image/jpeg',
-    png: 'image/png',
-    webp: 'image/webp',
-    avif: 'image/avif',
-    gif: 'image/gif',
-    svg: 'image/svg+xml',
-    heic: 'image/heic',
+    jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png',
+    webp: 'image/webp', avif: 'image/avif', gif: 'image/gif',
+    svg: 'image/svg+xml', heic: 'image/heic',
   };
   return types[ext.toLowerCase()] || 'application/octet-stream';
 }
@@ -65,8 +60,7 @@ export default {
     const url = new URL(req.url);
     const path = url.pathname.replace(/^\/+/, '');
 
-    if (path.startsWith('private-upload/'))
-      return handlePrivateImage(req, env, path.slice(15), true);
+    if (path.startsWith('private-upload/')) return handlePrivateImage(req, env, path.slice(15), true);
     if (path.startsWith('private/')) return handlePrivateImage(req, env, path.slice(8), false);
 
     // PUT /upload/{key} — single image upload
@@ -96,18 +90,9 @@ export default {
     }
 
     if (path === '__health') {
-      return new Response(
-        req.method === 'HEAD'
-          ? null
-          : JSON.stringify({ status: 'ok', capabilities: ['pexels-webp-v3'] }),
-        {
-          headers: {
-            ...corsHeaders(req, env),
-            'Content-Type': 'application/json',
-            'Cache-Control': 'no-store',
-          },
-        },
-      );
+      return new Response(req.method === 'HEAD' ? null : JSON.stringify({ status: 'ok', capabilities: ['pexels-webp-v3'] }), {
+        headers: { ...corsHeaders(req, env), 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+      });
     }
 
     if (path.startsWith('resize/')) {
@@ -133,10 +118,7 @@ export default {
       }
       if (req.method === 'HEAD') {
         const cached = await env.IMAGES.head(`${THUMB_PREFIX}${key}`);
-        if (cached)
-          return new Response(null, {
-            headers: { ...imageHeaders(req, env, key, cached), 'X-Thumb': 'cached' },
-          });
+        if (cached) return new Response(null, { headers: { ...imageHeaders(req, env, key, cached), 'X-Thumb': 'cached' } });
         // An uncached thumbnail can differ from its original. Build the same
         // representation as GET rather than reporting the original's metadata.
         const response = await serveThumb(req, env, key);
@@ -155,7 +137,7 @@ function imageHeaders(req: Request, env: Env, key: string, obj: R2Object): Recor
     'Content-Type': obj.httpMetadata?.contentType || contentType(key.split('.').pop() || 'jpg'),
     'Content-Length': String(obj.size),
     'Cache-Control': `public, max-age=${CACHE_TTL}, immutable`,
-    ETag: obj.httpEtag,
+    'ETag': obj.httpEtag,
     'X-Content-Type-Options': 'nosniff',
     'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox",
   };
@@ -167,23 +149,13 @@ async function serveResized(req: Request, env: Env, path: string): Promise<Respo
   let key = path.slice(split + 1);
   if (key.startsWith('r/')) {
     const source = decodeSource(key.slice(2));
-    if (
-      !source ||
-      !/\.supabase\.(co|in)$/.test(source.hostname) ||
-      !source.pathname.startsWith('/storage/v1/object/public/')
-    ) {
+    if (!source || !/\.supabase\.(co|in)$/.test(source.hostname) || !source.pathname.startsWith('/storage/v1/object/public/')) {
       return new Response(null, { status: 400 });
     }
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(source.href));
-    key =
-      'remote/' +
-      [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+    key = 'remote/' + [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('');
   }
-  const headers = {
-    ...corsHeaders(req, env),
-    'Cache-Control': 'public, max-age=0, must-revalidate',
-    Vary: 'Accept',
-  };
+  const headers = { ...corsHeaders(req, env), 'Cache-Control': 'public, max-age=0, must-revalidate', Vary: 'Accept' };
   if (split < 1 || !/^(?:[a-z0-9_-]+\/[a-f0-9]+\.[a-z0-9]+|remote\/[a-f0-9]{64})$/.test(key)) {
     return new Response(null, { status: 400, headers });
   }
@@ -197,23 +169,17 @@ async function serveResized(req: Request, env: Env, path: string): Promise<Respo
       }
       transform[name] = number;
     } else if (name === 'format') {
-      const format =
-        value === 'auto'
-          ? req.headers.get('Accept')?.includes('image/avif')
-            ? 'avif'
-            : req.headers.get('Accept')?.includes('image/webp')
-              ? 'webp'
-              : undefined
-          : value;
-      if (format && !['avif', 'webp', 'jpeg', 'png'].includes(format))
-        return new Response(null, { status: 400, headers });
+      const format = value === 'auto'
+        ? req.headers.get('Accept')?.includes('image/avif') ? 'avif'
+          : req.headers.get('Accept')?.includes('image/webp') ? 'webp' : undefined
+        : value;
+      if (format && !['avif', 'webp', 'jpeg', 'png'].includes(format)) return new Response(null, { status: 400, headers });
       transform.format = format as 'avif' | 'webp' | 'jpeg' | 'png' | undefined;
     } else return new Response(null, { status: 400, headers });
   }
   // Check current R2 state even when Cloudflare retains a transformed copy.
   const original = await env.IMAGES.head(key);
-  if (!original || original.customMetadata?.revoked === 'true')
-    return new Response(null, { status: 404, headers });
+  if (!original || original.customMetadata?.revoked === 'true') return new Response(null, { status: 404, headers });
   let image: Response;
   try {
     image = await fetch(`https://img-origin.queer.guide/${key}`, {
@@ -226,10 +192,7 @@ async function serveResized(req: Request, env: Env, path: string): Promise<Respo
   }
   const responseHeaders = new Headers(image.headers);
   for (const [name, value] of Object.entries(headers)) responseHeaders.set(name, value);
-  const unchanged =
-    image.ok &&
-    image.headers.has('ETag') &&
-    req.headers.get('If-None-Match') === image.headers.get('ETag');
+  const unchanged = image.ok && image.headers.has('ETag') && req.headers.get('If-None-Match') === image.headers.get('ETag');
   if (req.method === 'HEAD' || unchanged) {
     await image.body?.cancel();
     if (unchanged) responseHeaders.delete('Content-Length');
@@ -241,10 +204,8 @@ async function serveResized(req: Request, env: Env, path: string): Promise<Respo
 async function serveOriginal(req: Request, env: Env, key: string): Promise<Response> {
   if (req.method === 'HEAD') {
     const metadata = await env.IMAGES.head(key);
-    if (metadata?.customMetadata?.revoked === 'true')
-      return new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
-    return metadata
-      ? new Response(null, { headers: imageHeaders(req, env, key, metadata) })
+    if (metadata?.customMetadata?.revoked === 'true') return new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
+    return metadata ? new Response(null, { headers: imageHeaders(req, env, key, metadata) })
       : new Response(null, { status: 404 });
   }
   const obj = await env.IMAGES.get(key);
@@ -370,7 +331,7 @@ async function handleBatchUpload(req: Request, env: Env): Promise<Response> {
     return new Response('Unauthorized', { status: 401 });
   }
 
-  const { items } = (await req.json()) as {
+  const { items } = await req.json() as {
     items: Array<{ key: string; url: string }>;
   };
 
@@ -410,19 +371,15 @@ async function handleBatchUpload(req: Request, env: Env): Promise<Response> {
     }
   }
 
-  const ok = results.filter((r) => r.status === 'ok').length;
-  return new Response(
-    JSON.stringify({ processed: results.length, ok, failed: results.length - ok, results }),
-    {
-      headers: { ...corsHeaders(req, env), 'Content-Type': 'application/json' },
-    },
-  );
+  const ok = results.filter(r => r.status === 'ok').length;
+  return new Response(JSON.stringify({ processed: results.length, ok, failed: results.length - ok, results }), {
+    headers: { ...corsHeaders(req, env), 'Content-Type': 'application/json' },
+  });
 }
 
 function authorize(req: Request, env: Env): boolean {
   const secret = env.ADMIN_SECRET;
   if (!secret) return false;
-  const provided =
-    req.headers.get('X-Admin-Secret') || req.headers.get('Authorization')?.replace('Bearer ', '');
+  const provided = req.headers.get('X-Admin-Secret') || req.headers.get('Authorization')?.replace('Bearer ', '');
   return timingSafeEqual(provided, secret);
 }
