@@ -25,12 +25,12 @@ Cloudflare Pages
                                 └─ HTMLRewriter
                                       ├─ <title>, <meta description>
                                       ├─ append canonical, OG/Twitter, JSON-LD
-                                      └─ if isBot(UA): replace #root children
+                                      └─ if indexable: replace #root children
                                                        (functions/_lib/routeBody.ts
                                                         or detail.body)
 ```
 
-Real users get the SPA shell unchanged (head only). Crawlers get the same shell *plus* injected body content. React 18's `createRoot()` discards children on mount, so the SPA still hydrates cleanly even when Googlebot's JS-rendering pass runs.
+All visitors receive equivalent public HTML before JavaScript. This includes unidentified crawlers such as Brave Search. React's `createRoot()` replaces fallback content on mount, preserving the interactive interface.
 
 ## Where to make changes
 
@@ -87,13 +87,23 @@ The two-hop payoff is the real prize: `cityDetail` **already** lists a city's ve
 
 Three rules, none optional:
 
-1. **Bot-only.** It is called inside the `isBot` branch of `functions/_middleware.ts`, so a human page view never pays for the Supabase round-trip. Bot hub responses get `s-maxage=600` with `max-age=0`, safe because `Vary: User-Agent` is already set.
+1. **Public HTML for every user agent.** `publicHubLinks.ts` caches the bounded public fragment through Cache API for five minutes, keyed by origin, route, deployment and visibility flags. Empty/error results are not cached. Cookies and authorization are never forwarded into the cache key. Full HTML and its per-request CSP nonce are not cached. Browser-like Brave crawlers receive the same links as Bing and Google.
 2. **The gates are copied verbatim from the sitemap generators.** `fetchRows` *prefers the service-role key and therefore bypasses RLS*, so `safety_gated=eq.false` must be stated explicitly. Dropping it would publish venues in criminalizing countries to anonymous crawlers — measured: **1,106 venues are `seo_indexable`, non-duplicate and `safety_gated=true`**, and the hub orders by quality descending, so they would rank near the top. That is an outing risk, not a ranking bug, and it is the same defect that previously hit `villageDetail` and `personalityDetail`. `cities`/`countries` have no such column by design. A unit test enforces both the gate and its agreement with the sitemap filters.
 3. **Content parity.** Every link points at a page the SPA also renders in its own listing for that route, so this stays inside the cloaking contract below — a subset of what a user sees, never more.
 
 To add a hub, add an entry to `HUBS` in `hubLinks.ts` and to `HUBS` in `scripts/seo-hub-links.mjs`.
 
-**Why there is a post-deploy check as well as unit tests.** The production failure mode is environmental and silent: with `SUPABASE_URL` unset on the Pages project, `fetchRows` returns `[]`, `buildHubLinksHtml` returns `''` by design (a hub must never 500 over a missing link block), and the page keeps serving 200 with no links — indistinguishable from the bug it replaced. A mocked-fetch unit test cannot see that, so `scripts/seo-hub-links.mjs` asserts real link counts against a real deployment, and also that the block never leaks into the human response.
+**Why there is a post-deploy check as well as unit tests.** The production failure mode is environmental and silent: with `SUPABASE_URL` unset on the Pages project, `fetchRows` returns `[]`, `buildHubLinksHtml` returns `''` by design (a hub must never 500 over a missing link block), and the page keeps serving 200 with no links — indistinguishable from the bug it replaced. A mocked-fetch unit test cannot see that, so `scripts/seo-hub-links.mjs` asserts real link counts against a real deployment, and compares public discovery links across Google, Bing, DuckDuckGo, Apple, Yandex, Seznam and ordinary browser user agents. Brave does not advertise a distinct UA: https://search.brave.com/help/brave-search-crawler.
+
+## Bing, Brave and IndexNow
+
+Public canonical HTML, crawlable links, XML sitemaps and the shared robots policy support engines beyond Google. Brave does not advertise a distinct crawler user agent, so adding a made-up Bravebot rule is insufficient. Preserve identical public hub links for ordinary browser requests. Keep private, gated and deliberately noindexed content excluded.
+
+`INDEXNOW_KEY` is a cryptographically generated 32-character lowercase hexadecimal Pages production secret. Middleware serves only its exact `/<key>.txt` ownership path as plain text, with `noindex`. Never commit the configured value or place it in reports. Configure through `wrangler pages secret put INDEXNOW_KEY --project-name queer-guide` using private stdin; a normal deployment activates the handler.
+
+`scripts/seo-indexnow.mjs` sends an explicitly selected JSON array of changed public URLs to the shared IndexNow endpoint. Supply the key through the process environment, with the URL-list filename as the first argument. It verifies live ownership, HTTP 200 HTML, self canonicals and absence of noindex before notifying. Submissions are restricted to public queer.guide paths and batches of 100 URLs. It rejects query strings, fragments, credentials, external origins and admin routes. Run after confirmed production deployment; notification is manual, not scheduled.
+
+The script prints a receipt without the key. HTTP 200/202 means accepted notification, not confirmed indexing or improved rankings; 202 may still require ownership validation. IndexNow supports Bing and participating engines. Brave discovery relies on public HTML and links; this setup does not claim Brave participates in IndexNow. See [protocol documentation](https://www.indexnow.org/documentation) and [Brave crawler documentation](https://search.brave.com/help/brave-search-crawler).
 
 ## i18n / hreflang
 
@@ -193,5 +203,5 @@ If you change body content, keep that contract. The H1 and key facts the crawler
 
 - **iCloud blob eviction.** This repo lives in an iCloud-synced folder. `.git` blob objects can be evicted, causing `git checkout` to silently leave files at stale versions. If you branch off `origin/main` and see surprising diffs, run `git fetch origin main` (forces blob fetch) before branching, or `brctl download .git` from a parent path inside the iCloud library.
 - **Adding `<meta>` tags to `index.html`.** The middleware *appends* head tags rather than replacing, so `index.html` provides defaults (the *first* tag) but the middleware-injected version (the *last* tag) wins per crawler precedence. Don't fight the middleware in `index.html` — change `routeMeta.ts` instead.
-- **Per-route caching.** Detail pages set `Cache-Control: public, s-maxage=300` and `Vary: User-Agent`. If you're debugging stale content on the edge, purge via the Cloudflare API or wait 5 minutes.
+- **Per-route caching.** Detail pages set `Cache-Control: public, s-maxage=300`; public content no longer varies by user agent. If you're debugging stale content on the edge, purge via the Cloudflare API or wait 5 minutes.
 - **Forgetting `seo-check.mjs`.** When you add a route, add it to `ROUTES` in `scripts/seo-check.mjs` so CI catches regressions.

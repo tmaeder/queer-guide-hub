@@ -89,7 +89,7 @@ for migration_file in migration_files:
                 assert proof['value'] == s['description'] and proof['source_urls'] == s['sources']
                 assert proof['previous']['value'] == s['old_description']
                 assert proof['previous']['provenance']['source'] == 'prior-source'
-                if migration_file.name.endswith(('_destination_guide_introductions_batch3.sql', '_destination_guide_introductions_batch4.sql', '_destination_guide_introductions_batch5.sql', '_destination_guide_introductions_batch6.sql')):
+                if migration_file.name.endswith(('_destination_guide_introductions_batch3.sql', '_destination_guide_introductions_batch4.sql', '_destination_guide_introductions_batch5.sql', '_destination_guide_introductions_batch6.sql', '_destination_guide_introductions_batch7.sql')):
                     assert row['field_provenance']['editorial_hook']['previous'] == {
                         'value': s['old_hook'],
                         'provenance': {'value': s['old_hook'], 'source': 'prior-hook'}}
@@ -145,6 +145,7 @@ for migration_file in migration_files:
                             'timezone': 'America/New_York', 'postal_code': '20737',
                             'latitude': 38.9699609, 'longitude': -76.937281,
                             'website': 'https://burtonsgrill.com/locations/md/riverdale-park/'},
+                        'anemomilos': {},
                         'cafe-eclipse': {'city': 'Lowell', 'postal_code': '01852',
                             'website': 'https://www.cafeeclipse.com/'},
                     }[subject['slug']]

@@ -64,6 +64,16 @@ const destinations: Array<[string, string | null]> = [
   ['basel', null],
   ['seoul', null],
   ['boston', 'south-end-boston'],
+  ['houston', 'montrose-houston'],
+  ['valencia', null],
+  ['miami', 'wynwood-miami'],
+  ['mykonos-greece', null],
+  ['brighton', null],
+  ['las-vegas-united-states', null],
+  ['frankfurt-germany', null],
+  ['ibiza-es-fbtpv', null],
+  ['athens', 'gazi-athens'],
+  ['stockholm', 'sofo-stockholm'],
 ];
 
 for (const [city, district] of destinations) {
@@ -261,4 +271,28 @@ test('Dupont Circle excludes source-corrected Riverdale Park restroom', async ({
   expect(html).not.toContain('href="/city/anchorage"');
   expect(html).not.toContain('href="/villages/dupont-circle"');
   expect(html).toContain('rel="canonical" href="https://queer.guide/venues/burtons-grill-and-bar"');
+});
+
+
+test('Houston introduction credits and metadata survive hydration', async ({ page }) => {
+  await page.goto('/city/houston');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Houston', { timeout: 20_000 });
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /^Explore LGBTQ\+ Houston/);
+  await page.getByRole('button', { name: 'Read about Houston', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Introduction sources', exact: true })).toBeVisible();
+  await expect(page.locator('a[href="https://www.visithoustontexas.com/about-houston/neighborhoods/montrose/things-to-do/"]')).toBeVisible();
+});
+
+
+test('Mykonos excludes imported Santorini hotel association', async ({ request }) => {
+  const city = await request.get('/city/mykonos-greece', { headers: bot });
+  expect(city.status()).toBe(200);
+  expect(await city.text()).not.toContain('href="/venues/anemomilos"');
+  const venue = await request.get('/venues/anemomilos', { headers: bot });
+  expect(venue.status()).toBe(200);
+  const html = await venue.text();
+  expect(html).toContain('Santorini');
+  expect(html).toContain('rel="canonical" href="https://queer.guide/venues/anemomilos"');
+  expect(html).not.toContain('href="/city/mykonos-greece"');
+  expect(html).not.toMatch(/<meta name="robots" content="noindex/);
 });
