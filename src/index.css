@@ -42,6 +42,26 @@
   transition-duration: var(--motion-journey);
 }
 
+/* Compatibility for existing state-driven panels outside shared primitives. */
+@utility animate-in {
+  animation: surface-enter var(--motion-fast) var(--ease-smooth) backwards;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+  .reduce-motion & {
+    animation: none;
+  }
+}
+@utility animate-out {
+  animation: surface-exit var(--motion-instant) cubic-bezier(0.4, 0, 1, 1) both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+  .reduce-motion & {
+    animation: none;
+  }
+}
+
 /* Force-generate the semantic 3-tier radius + text-hierarchy utilities even
    before they appear in source files — they're the public API of the design
    system and must be applicable to any Aceternity / shadcn component. */
