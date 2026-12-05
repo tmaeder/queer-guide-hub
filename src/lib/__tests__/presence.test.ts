@@ -27,6 +27,7 @@ describe('channelName', () => {
 describe('shouldBroadcast', () => {
   const off: PresenceVisibility = { ...DEFAULT_PRESENCE_VISIBILITY };
   const on: PresenceVisibility = {
+    ...DEFAULT_PRESENCE_VISIBILITY,
     global_dot: true,
     in_directory: true,
     in_groups: true,
