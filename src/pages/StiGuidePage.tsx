@@ -540,10 +540,12 @@ export default function StiGuidePage() {
       )}
       media={<KnowledgeTopicMedia media={KNOWLEDGE_TOPIC_MEDIA['sti-guide']} priority />}
       primary={{
-        to: '#transmission-h',
-        label: t('stiGuide.matrixTitle', 'How STIs are transmitted'),
+        to: ready ? '#transmission-h' : '/tags/health',
+        label: ready
+          ? t('stiGuide.matrixTitle', 'How STIs are transmitted')
+          : t('knowledge.health', 'Health'),
       }}
-      secondary={{ to: '/tags/health', label: t('knowledge.health', 'Health') }}
+      secondary={ready ? { to: '/tags/health', label: t('knowledge.health', 'Health') } : undefined}
     />
   );
 

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { screen, fireEvent } from '@testing-library/react';
+import { screen, fireEvent, within } from '@testing-library/react';
 import { renderWithProviders } from '@/test/test-utils';
 
 /**
@@ -20,7 +20,7 @@ import { renderWithProviders } from '@/test/test-utils';
 
 const mockMatrix = vi.fn();
 vi.mock('@/integrations/supabase/client', () => ({
-  supabase: { rpc: vi.fn(async () => ({ data: mockMatrix(), error: null })) },
+  supabase: { rpc: vi.fn(async () => ({ data: await mockMatrix(), error: null })) },
 }));
 
 const { default: SubstanceInteractionsPage } = await import('../SubstanceInteractionsPage');
@@ -57,7 +57,36 @@ const matrix = (over: Record<string, unknown> = {}) => ({
 });
 
 describe('/tags/interactions attribution', () => {
-  beforeEach(() => mockMatrix.mockReset());
+  beforeEach(() => {
+    mockMatrix.mockReset();
+  });
+
+  it('offers a working Health link until the chart target exists', async () => {
+    let resolveMatrix!: (value: ReturnType<typeof matrix>) => void;
+    mockMatrix.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolveMatrix = resolve;
+        }),
+    );
+    renderWithProviders(<SubstanceInteractionsPage />, { route: '/tags/interactions' });
+    const heading = await screen.findByRole('heading', {
+      level: 1,
+      name: 'Drug interaction chart',
+    });
+    const intro = heading.closest('.knowledge-section-intro') as HTMLElement;
+    expect(within(intro).getByRole('link', { name: 'Health', exact: true })).toHaveAttribute(
+      'href',
+      '/tags/health',
+    );
+    expect(intro.querySelector('a[href*="#"]')).toBeNull();
+    resolveMatrix(matrix());
+    expect(await within(intro).findByRole('link', { name: 'Check a combination' })).toHaveAttribute(
+      'href',
+      '/tags/interactions#checker-h',
+    );
+    expect(document.getElementById('checker-h')).not.toBeNull();
+  });
 
   it('credits every source in the grid, not just the largest', async () => {
     mockMatrix.mockReturnValue(matrix());
@@ -104,7 +133,9 @@ describe('/tags/interactions attribution', () => {
 });
 
 describe('/tags/interactions lookup', () => {
-  beforeEach(() => mockMatrix.mockReset());
+  beforeEach(() => {
+    mockMatrix.mockReset();
+  });
 
   it('lists everything one substance is rated against, and says what is unrated', async () => {
     mockMatrix.mockReturnValue(matrix());
