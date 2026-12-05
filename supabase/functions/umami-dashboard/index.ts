@@ -45,6 +45,14 @@ Deno.serve(async (req) => {
 
       const body = await req.json();
 
+      if (body.action === 'get_performance_stats') {
+        const { data, error } = await supabase.rpc('web_performance_summary', { p_days: 7 });
+        if (error) throw error;
+        return new Response(JSON.stringify(data), {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+
       if (body.action === 'get_enhanced_stats' || body.action === 'get_stats') {
         const { dateRange = '7d', deviceFilter = 'all', countryFilter = 'all' } = body;
         const days = dateRange === '30d' ? 30 : dateRange === '90d' ? 90 : 7;

@@ -1,9 +1,16 @@
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { Suspense, useEffect, useRef, useState, type MouseEvent } from 'react';
+import { lazyRetry } from '@/utils/lazyRetry';
 import { useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { MobileNavSheet } from '@/components/layout/MobileNavSheet';
-import { MobileYouSheet } from '@/components/layout/MobileYouSheet';
-import { MobileHubSheet } from '@/components/hub/MobileHubSheet';
+const MobileNavSheet = lazyRetry(() =>
+  import('@/components/layout/MobileNavSheet').then((m) => ({ default: m.MobileNavSheet })),
+);
+const MobileYouSheet = lazyRetry(() =>
+  import('@/components/layout/MobileYouSheet').then((m) => ({ default: m.MobileYouSheet })),
+);
+const MobileHubSheet = lazyRetry(() =>
+  import('@/components/hub/MobileHubSheet').then((m) => ({ default: m.MobileHubSheet })),
+);
 import { NavTab } from '@/components/layout/bottom-nav/NavTab';
 import { NavBadge } from '@/components/layout/bottom-nav/NavBadge';
 import { BOTTOM_NAV_TABS, type BottomNavTab } from '@/config/navigation';
@@ -243,33 +250,41 @@ export function MobileBottomNav() {
         </ul>
       </nav>
 
-      <MobileNavSheet
-        open={sheetOpen}
-        onOpenChange={setSheetOpen}
-        openedByPointer={sheetByPointer}
-      />
-      <MobileHubSheet
-        open={hubSheetOpen}
-        openedByPointer={hubOpening?.byPointer ?? false}
-        onOpenChange={(open) => {
-          if (!open) setHubOpening(null);
-        }}
-        onDismissFocus={() => {
-          setHubOpening(null);
-          hubTrigger.current?.focus({ preventScroll: true });
-        }}
-      />
-      <MobileYouSheet
-        open={!!you}
-        openedByPointer={you?.byPointer ?? false}
-        onOpenChange={(open) => {
-          if (!open) setYou(null);
-        }}
-        onDismissFocus={() => {
-          setYou(null);
-          youTrigger.current?.focus({ preventScroll: true });
-        }}
-      />
+      <Suspense fallback={null}>
+        {sheetOpen && (
+          <MobileNavSheet
+            open={sheetOpen}
+            onOpenChange={setSheetOpen}
+            openedByPointer={sheetByPointer}
+          />
+        )}
+        {hubSheetOpen && (
+          <MobileHubSheet
+            open={hubSheetOpen}
+            openedByPointer={hubOpening?.byPointer ?? false}
+            onOpenChange={(open) => {
+              if (!open) setHubOpening(null);
+            }}
+            onDismissFocus={() => {
+              setHubOpening(null);
+              hubTrigger.current?.focus({ preventScroll: true });
+            }}
+          />
+        )}
+        {!!you && (
+          <MobileYouSheet
+            open={!!you}
+            openedByPointer={you?.byPointer ?? false}
+            onOpenChange={(open) => {
+              if (!open) setYou(null);
+            }}
+            onDismissFocus={() => {
+              setYou(null);
+              youTrigger.current?.focus({ preventScroll: true });
+            }}
+          />
+        )}
+      </Suspense>
     </>
   );
 }

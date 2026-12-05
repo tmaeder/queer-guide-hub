@@ -12,7 +12,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useTripTemplates, type TripTemplate } from '@/hooks/useTripTemplates';
 import { useTranslation } from 'react-i18next';
 import { useOptionalActiveTrip } from '@/hooks/useActiveTrip';
-import { toR2ImageUrl } from '@/utils/imageHost';
+import { Image } from '@/components/ui/Image';
 
 export function TripTemplates() {
   const { t } = useTranslation();
@@ -128,19 +128,26 @@ export function TripTemplates() {
                         : 'relative flex flex-col justify-between p-6 bg-muted'
                     }
                     style={{
-                      backgroundImage: template.coverImageUrl
-                        ? `linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.55)), url("${toR2ImageUrl(template.coverImageUrl)}")`
-                        : undefined,
-                      backgroundSize: 'cover',
-                      backgroundPosition: 'center',
                       minHeight: 140,
                     }}
                   >
+                    {template.coverImageUrl && (
+                      <Image
+                        src={template.coverImageUrl}
+                        alt=""
+                        aspect="auto"
+                        widths={[320, 640, 960]}
+                        sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 92vw"
+                        scrim="strong"
+                        rounded="none"
+                        frameClassName="absolute inset-0 h-full w-full"
+                      />
+                    )}
                     {/* White type belongs on the scrim, never on paper. When
                         there is no photo the card is a muted surface and the
                         type is ink — the previous unconditional `text-white`
                         was invisible the moment a cover failed to resolve. */}
-                    <div>
+                    <div className="relative">
                       <p
                         className={
                           template.coverImageUrl
@@ -176,7 +183,7 @@ export function TripTemplates() {
                         </p>
                       )}
                     </div>
-                    <div className="mt-4">
+                    <div className="relative mt-4">
                       <Badge variant="secondary">
                         <span className="inline-flex items-center gap-1">
                           <Clock size={12} />

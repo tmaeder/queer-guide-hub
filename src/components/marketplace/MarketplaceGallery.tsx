@@ -1,7 +1,10 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useListingImages } from '@/hooks/useListingImages';
 import { cn } from '@/lib/utils';
 import { Image } from '@/components/ui/Image';
+import { buildCfSrcSet } from '@/utils/cloudflareOptimizations';
+
+const HERO_SIZES = '(max-width: 767px) calc(100vw - 64px), (max-width: 1023px) 60vw, 42vw';
 
 interface MarketplaceGalleryProps {
   listingId: string;
@@ -36,11 +39,48 @@ export function MarketplaceGallery({ listingId, images, title }: MarketplaceGall
   const { images: gallery } = useListingImages(listingId, images);
   const [active, setActive] = useState(0);
   const thumbRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const warmed = useRef(new Set<string>());
 
   // Clamp during render so a shrinking gallery (after the async upgrade)
   // never indexes out of range — no synchronizing effect needed.
   const safeActive = active >= gallery.length ? 0 : active;
   const current = gallery[safeActive];
+
+  useEffect(() => {
+    const hero = rootRef.current?.querySelector<HTMLImageElement>('img[fetchpriority="high"]');
+    if (!hero || gallery.length < 2) return;
+    let cancelled = false;
+    const warm = async () => {
+      if (!hero.complete || !hero.naturalWidth) return;
+      try {
+        await hero.decode();
+      } catch {
+        return;
+      }
+      if (cancelled) return;
+      for (const index of new Set([
+        (safeActive + 1) % gallery.length,
+        (safeActive - 1 + gallery.length) % gallery.length,
+      ])) {
+        const source = gallery[index].full;
+        const srcset = buildCfSrcSet(source, [480, 800, 1280]);
+        if (!srcset || warmed.current.has(source)) continue;
+        warmed.current.add(source);
+        const next = new window.Image();
+        next.fetchPriority = 'low';
+        next.decoding = 'async';
+        next.sizes = HERO_SIZES;
+        next.srcset = srcset;
+      }
+    };
+    hero.addEventListener('load', warm);
+    void warm();
+    return () => {
+      cancelled = true;
+      hero.removeEventListener('load', warm);
+    };
+  }, [gallery, safeActive]);
 
   if (gallery.length === 0) {
     return <NoImage label={`No image for ${title}`} />;
@@ -58,17 +98,19 @@ export function MarketplaceGallery({ listingId, images, title }: MarketplaceGall
   };
 
   return (
-    <div className="image-reveal-group flex flex-col gap-4 overflow-hidden rounded-panel bg-card p-4">
+    <div
+      ref={rootRef}
+      className="image-reveal-group flex flex-col gap-4 overflow-hidden rounded-panel bg-card p-4"
+    >
       {current ? (
         <Image
-          key={current.full}
           src={current.full}
           alt={current.alt || title}
           aspect="square"
           fit="contain"
           imageRole="hero"
           widths={[480, 800, 1280]}
-          sizes="(max-width: 767px) calc(100vw - 64px), (max-width: 1023px) 60vw, 42vw"
+          sizes={HERO_SIZES}
           priority
           frameClassName="bg-card lg:max-h-[calc(100svh-var(--header-pinned-bottom)-10rem)]"
           className="p-0"

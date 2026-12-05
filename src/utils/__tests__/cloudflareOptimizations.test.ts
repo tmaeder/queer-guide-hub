@@ -36,6 +36,15 @@ describe('buildCfImageUrl', () => {
     expect(toR2ImageUrl(src)).not.toContain('source_format');
   });
 
+  it('isolates Pexels resizing from cached AVIF sources without changing mirror ownership keys', () => {
+    const source = 'https://images.pexels.com/photos/901677/pexels-photo-901677.jpeg?auto=compress';
+    const alias = toR2ImageUrl(source);
+    const transformed = buildCfImageUrl(alias, { width: 800 });
+    expect(transformed).toContain(`${alias}?source_format=webp-v3`);
+    expect(transformed).toContain('width=800');
+    expect(toR2ImageUrl(source)).toBe(alias);
+  });
+
   it('checks existence before serving cached user-uploaded images', () => {
     const source =
       'https://img.queer.guide/cms-media-12345678-1234-1234-1234-123456789abc-random/abcdef.webp';

@@ -100,9 +100,9 @@ def default_venue_query(definition):
 
 with tempfile.TemporaryDirectory(prefix='qg-public-browse-') as directory:
     data = Path(directory) / 'db'
-    subprocess.run([str(PG/'initdb'),'-D',str(data),'-A','trust','--no-locale','--encoding=UTF8'],check=True,stdout=subprocess.DEVNULL)
+    subprocess.run([str(PG/'initdb'),'-D',str(data),'-A','trust','--no-locale','--encoding=UTF8','--wal-segsize=1'],check=True,stdout=subprocess.DEVNULL)
     control = [str(PG/'pg_ctl'),'-D',str(data),'-l',directory+'/pg.log']
-    subprocess.run(control+['-o',f'-k {directory} -p 55498 -c listen_addresses= -c shared_buffers=16MB','-w','start'],check=True,stdout=subprocess.DEVNULL)
+    subprocess.run(control+['-o',f'-k {directory} -p 55498 -c listen_addresses= -c shared_buffers=16MB -c max_wal_size=32MB -c min_wal_size=2MB -c fsync=off -c full_page_writes=off','-w','start'],check=True,stdout=subprocess.DEVNULL)
     command = [str(PG/'psql'),'-h',directory,'-p','55498','-d','postgres','-XqAt','-v','ON_ERROR_STOP=1']
 
     def sql(statement):
@@ -124,7 +124,9 @@ with tempfile.TemporaryDirectory(prefix='qg-public-browse-') as directory:
                 'indexOnly':any(n['Node Type']=='Index Only Scan' for n in nodes)}
 
     try:
-        sql(schema+tree+venue)
+        # This cluster is disposable: fixture durability must not consume the
+        # disk needed by the query-plan/security regression checks themselves.
+        sql(schema.replace('create table ', 'create unlogged table ')+tree+venue)
         sql('alter function public.get_category_tree(uuid) rename to category_tree_before;'+
             'alter function api_private.rpc_venues_ranked(uuid,numeric,numeric,jsonb,text,integer,integer) rename to venues_ranked_before;')
         # Security properties and grants must survive CREATE OR REPLACE.
@@ -345,6 +347,93 @@ end$$;
         sql(arrivals_patch.read_text())
         assert arrivals_before == [sql('set role '+role+';'+query) for role in ['anon','authenticated'] for query in arrivals_queries]
         print(json.dumps({'arrivalsRoleParity':4,'arrivalsBefore':arrivals_plan_before,'arrivalsAfter':arrivals_plans}))
+        # Full station-pool parity, including role gates and unbounded event text.
+        sql("""
+          create table countries(id uuid primary key,name text,code text,currency text,equality_score int,lgbti_criminalization jsonb);
+          create table cities(id uuid primary key,name text,slug text,image_url text,description text,safety_notes text,
+            editorial_hook text,latitude numeric,longitude numeric,timezone text,population bigint,lgbt_friendly_rating int,country_id uuid,duplicate_of_id uuid);
+          create table queer_villages(id uuid primary key,city_id uuid,name text,featured boolean,duplicate_of_id uuid);
+          insert into countries values(md5('country-0')::uuid,'Country','XX','EUR',50,'{}');
+          insert into cities select md5('city-'||i)::uuid,'City '||i,'city-'||i,'https://img.queer.guide/city.webp','Prose','Safety',null,1,2,null,null,null,md5('country-0')::uuid,null from generate_series(0,1)i;
+          insert into cities select md5('threshold-city')::uuid,'Threshold','threshold','photo','Prose','Safety',null,1,2,null,null,null,md5('country-0')::uuid,null;
+          insert into queer_villages values(md5('village')::uuid,md5('city-0')::uuid,'Village',true,null);
+          alter table events add column city_id uuid,add column title text,add column event_type text;
+          update events set city_id=case when id::text<'f' then md5('city-'||(ascii(id::text)%2))::uuid end,
+            title='Title '||id,event_type=case when id::text<'2' then 'PRIDE festival' when id::text<'3' then null else repeat(md5(id::text),300) end;
+          grant select on countries,cities,queer_villages to anon,authenticated;
+          vacuum analyze events;
+        """)
+        station_source = (ROOT/'supabase/migrations/20260901100000_line_station_pool.sql').read_text()
+        station_original = re.search(r'create or replace function public.line_station_pool\(\)[\s\S]+?\$\$;',station_source).group()
+        sql(station_original)
+        sql('alter function public.line_station_pool() rename to station_pool_before;'+station_original)
+        station_security = sql("select prosecdef,proconfig,proacl,provolatile,proowner from pg_proc where oid='public.line_station_pool()'::regprocedure")
+        station_patch, = (ROOT/'supabase/migrations').glob('*_travel_station_event_aggregates.sql')
+        def station_results(role,signed_in):
+            uid = "md5('user')::uuid::text" if signed_in else "''"
+            return sql(f"set role {role};select set_config('request.jwt.claim.sub',{uid},false);select coalesce(jsonb_agg(to_jsonb(x) order by id),'[]') from public.line_station_pool() x").splitlines()[-1]
+        station_before = [station_results(*context) for context in contexts]
+        assert station_before[0] != station_before[1], 'Station RLS parity needs a positive gated-city control'
+        old_event_query = "select city_id,count(*)::int,count(*) filter(where event_type ilike '%pride%')::int,min(start_date),(array_agg(title order by start_date))[1],array_agg(distinct to_char(start_date at time zone 'UTC','YYYY-MM')) from events where city_id is not null and duplicate_of_id is null and start_date>=now() group by city_id"
+        station_event_before = plan(old_event_query)
+        sql(station_patch.read_text())
+        assert station_before == [station_results(*context) for context in contexts]
+        assert station_security == sql("select prosecdef,proconfig,proacl,provolatile,proowner from pg_proc where oid='public.line_station_pool()'::regprocedure")
+        station_narrow = plan("select city_id,count(*),min(start_date),array_agg(distinct to_char(start_date at time zone 'UTC','YYYY-MM')) from events where city_id is not null and duplicate_of_id is null and start_date>=now() group by city_id")
+        assert station_narrow['indexOnly'] and 'events_line_station_dates_idx' in station_narrow['indexes'],station_narrow
+        assert station_narrow['blocks'] < station_event_before['blocks']/4,(station_event_before,station_narrow)
+        pride_plan = plan("select city_id,count(*) from events where city_id is not null and duplicate_of_id is null and start_date>=now() and event_type ilike '%pride%' group by city_id")
+        assert pride_plan['indexOnly'] and 'events_line_station_pride_idx' in pride_plan['indexes'],pride_plan
+        # Equal-date titles were unspecified previously. Preserve every other
+        # field exactly; selected title must belong to the earliest visible date.
+        sql("insert into events(id,city_id,title,event_type,start_date,safety_gated) values(md5('tie-a')::uuid,md5('city-0')::uuid,null,'pride',now()+interval '1 minute',false),(md5('tie-b')::uuid,md5('city-0')::uuid,'Tied','pride',now()+interval '1 minute',false)")
+        for role,signed_in in contexts:
+            uid = "md5('user')::uuid::text" if signed_in else "''"
+            check = """do $$declare expected jsonb;actual jsonb;begin
+              select jsonb_agg(to_jsonb(x)-'next_event_title' order by id) into expected from station_pool_before() x;
+              select jsonb_agg(to_jsonb(x)-'next_event_title' order by id) into actual from line_station_pool() x;
+              if expected is distinct from actual then raise exception 'Tied-date station aggregates changed';end if;
+              if exists(select 1 from line_station_pool() s where s.next_event_at is not null and not exists(
+                select 1 from events e where e.city_id=s.id and e.duplicate_of_id is null and e.start_date=s.next_event_at and e.title is not distinct from s.next_event_title)) then raise exception 'Next title not from earliest visible event';end if;
+            end$$;"""
+            sql(f"set role {role};select set_config('request.jwt.claim.sub',{uid},false);"+check)
+        sql(station_patch.read_text())
+        print(json.dumps({'stationRoleParity':len(contexts),'stationTiedDateCases':len(contexts),'stationEventBefore':station_event_before,'stationNarrowAfter':station_narrow,'stationPrideAfter':pride_plan}))
+        # Admin field summary is service-only and emits aggregates, never sessions.
+        sql("""
+          create role service_role nologin;
+          create schema umami;
+          create table umami.website(website_id uuid primary key,name text);
+          create table umami.website_event(event_id uuid primary key,website_id uuid,created_at timestamptz,event_name text);
+          create table umami.event_data(event_id uuid,event_key text,event_string_value text,event_numeric_value numeric,primary key(event_id,event_key));
+          insert into umami.website values(md5('website')::uuid,'Queer Guide'),(md5('other-website')::uuid,'Other');
+        """)
+        summary_patch, = (ROOT/'supabase/migrations').glob('*_web_performance_summary.sql')
+        sql(summary_patch.read_text())
+        empty = json.loads(sql('set role service_role;select public.web_performance_summary()'))
+        assert empty['rows']==[] and empty['sampledEvents']==0,empty
+        assert sql("select not has_function_privilege('anon','public.web_performance_summary(integer)','execute') and not has_function_privilege('authenticated','public.web_performance_summary(integer)','execute') and has_function_privilege('service_role','public.web_performance_summary(integer)','execute')")=='t'
+        sql("""
+          insert into umami.website_event select md5('sample-'||i)::uuid,md5('website')::uuid,now(),'web_vital' from generate_series(1,5)i;
+          insert into umami.event_data select md5('sample-'||i)::uuid,'metric','LCP',null from generate_series(1,5)i;
+          insert into umami.event_data select md5('sample-'||i)::uuid,'value',case when i=5 then 'NaN' else (i*1000)::text end,null from generate_series(1,5)i;
+          insert into umami.event_data select md5('sample-'||i)::uuid,'device','mobile',null from generate_series(1,5)i;
+          insert into umami.event_data select md5('sample-'||i)::uuid,'route','/marketplace/:slug',null from generate_series(1,5)i;
+          insert into umami.event_data select md5('sample-'||i)::uuid,'build','abcdef123456',null from generate_series(1,5)i;
+          insert into umami.website_event values(md5('failure')::uuid,md5('website')::uuid,now(),'image_failure');
+          insert into umami.event_data values(md5('failure')::uuid,'value','1234',null);
+          insert into umami.website_event values(md5('old')::uuid,md5('website')::uuid,now()-interval '40 days','web_vital'),(md5('foreign')::uuid,md5('other-website')::uuid,now(),'image_failure');
+        """)
+        summary = json.loads(sql('set role service_role;select public.web_performance_summary()'))
+        metric = next(row for row in summary['rows'] if row['metric']=='LCP')
+        assert metric['samples']==4 and metric['p75']==3250 and metric['device']=='mobile' and metric['build']=='abcdef123456',summary
+        failure = next(row for row in summary['rows'] if row['metric']=='Image failures')
+        assert failure['samples']==1 and failure['p75'] is None,summary
+        assert summary['sampledEvents']==6 and not summary['atLimit'],summary
+        assert json.loads(sql('set role service_role;select public.web_performance_summary(999)'))['days']==30
+        assert json.loads(sql('set role service_role;select public.web_performance_summary(-1)'))['days']==1
+        sql(summary_patch.read_text())
+        print(json.dumps({'performanceSummaryServiceOnly':True,'performanceSummaryMalformedValuesIgnored':True,'performanceSummaryP75':metric['p75']}))
         print(json.dumps({'venueParityCases':2*9*7*2*2,'treeRoleCases':8,'eventsBefore':event_before,'eventsAfter':event_after,'venueBefore':venue_before,'venueAfter':venue_after}))
     finally:
         subprocess.run(control+['-m','immediate','-w','stop'],check=False,stdout=subprocess.DEVNULL)

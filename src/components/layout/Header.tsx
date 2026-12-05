@@ -1,29 +1,42 @@
 import { useEnsureAvatarImage } from '@/hooks/useEnsureAvatarImage';
-import { useState } from 'react';
+import { Suspense, useCallback, useRef, useState } from 'react';
+import { lazyRetry } from '@/utils/lazyRetry';
 import { Link, useLocation } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { UserRound } from '@/components/icons';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
-import { AuthDialog } from '@/components/auth/AuthDialog';
 
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { UniversalSearchBar } from '@/components/search/UniversalSearchBar';
 import { stripLocale } from '@/lib/locale';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { HeaderHub } from '@/components/hub/HubMenu';
 import { INTENT_NAV, INTENT_TRACK, isIntentActive } from '@/config/navigation';
 import { useSiteBranding } from '@/hooks/useSiteBranding';
 import { Wordmark } from '@/components/brand/Wordmark';
 import { useCompactHeader } from '@/hooks/useCompactHeader';
 import { cn } from '@/lib/utils';
 import { PAGE_GUTTER } from '@/components/layout/PageContainer';
-import { HeaderYou } from '@/components/you/YouMenu';
+const AuthDialog = lazyRetry(() =>
+  import('@/components/auth/AuthDialog').then((m) => ({ default: m.AuthDialog })),
+);
+const HeaderHub = lazyRetry(() =>
+  import('@/components/hub/HubMenu').then((m) => ({ default: m.HeaderHub })),
+);
+const HeaderYou = lazyRetry(() =>
+  import('@/components/you/YouMenu').then((m) => ({ default: m.HeaderYou })),
+);
 
 // ── Component ───────────────────────────────────────────────────────────────
 
 export function Header() {
   const [authDialogOpen, setAuthDialogOpen] = useState(false);
+  const authTrigger = useRef<HTMLButtonElement | null>(null);
+  const handleAuthDialogOpenChange = useCallback((open: boolean) => {
+    setAuthDialogOpen(open);
+    // The lazy dialog has no Radix DialogTrigger to restore focus to.
+    if (!open) requestAnimationFrame(() => authTrigger.current?.focus({ preventScroll: true }));
+  }, []);
   const location = useLocation();
   const isMobile = useIsMobile();
   const { t } = useTranslation();
@@ -99,10 +112,16 @@ export function Header() {
 
   const renderRightCluster = (onInk: boolean) => (
     <div className="flex items-center gap-2 flex-shrink-0">
-      {user && <HeaderHub onInk={onInk} />}
+      {user && (
+        <Suspense fallback={<span className="size-11" aria-hidden />}>
+          <HeaderHub onInk={onInk} />
+        </Suspense>
+      )}
 
       {user ? (
-        <HeaderYou onInk={onInk} />
+        <Suspense fallback={<span className="size-11" aria-hidden />}>
+          <HeaderYou onInk={onInk} />
+        </Suspense>
       ) : (
         // The 1.00-contrast case. `ghost` is `text-foreground`, so on the
         // compact ink plate this button's label was ink on ink — measured
@@ -111,7 +130,10 @@ export function Header() {
         <Button
           variant={onInk ? 'ghostReversed' : 'ghost'}
           size="icon"
-          onClick={() => setAuthDialogOpen(true)}
+          onClick={(event) => {
+            authTrigger.current = event.currentTarget;
+            setAuthDialogOpen(true);
+          }}
           aria-label={t('header.signIn', 'Sign in')}
           title={t('header.signIn', 'Sign in')}
         >
@@ -354,7 +376,11 @@ export function Header() {
         </>
       )}
 
-      <AuthDialog open={authDialogOpen} onOpenChange={setAuthDialogOpen} />
+      {authDialogOpen && (
+        <Suspense fallback={null}>
+          <AuthDialog open={authDialogOpen} onOpenChange={handleAuthDialogOpenChange} />
+        </Suspense>
+      )}
     </header>
   );
 }

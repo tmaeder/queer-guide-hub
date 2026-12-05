@@ -51,6 +51,7 @@ describe('webVitals', () => {
       route: '/:locale/venues/:slug',
       device: 'mobile',
       nav: 'navigate',
+      build: 'dev',
     });
     expect(track.mock.calls[1][1]).toMatchObject({ metric: 'CLS', value: '0.046' });
   });

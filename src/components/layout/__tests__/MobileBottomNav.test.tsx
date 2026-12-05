@@ -86,14 +86,14 @@ describe('MobileBottomNav', () => {
     expect(screen.getByText('Home').closest('a')).not.toHaveAttribute('aria-current');
   });
 
-  it('opens the intent sheet from a plain Explore tap, no gesture required', () => {
+  it('opens the intent sheet from a plain Explore tap, no gesture required', async () => {
     // The sheet used to open only on long-press, with a 24px chevron as its
     // sole affordance. An undiscoverable gesture cannot be the entry to
     // primary navigation, so the tab's own tap now opens it.
     renderAt('/');
     expect(screen.queryByTestId('nav-sheet')).toBeNull();
     const notCancelled = fireEvent.click(screen.getByText('Explore'));
-    expect(screen.getByTestId('nav-sheet')).toBeInTheDocument();
+    expect(await screen.findByTestId('nav-sheet')).toBeInTheDocument();
     // preventDefault() ran → the tap opened the sheet instead of navigating.
     expect(notCancelled).toBe(false);
   });
@@ -105,18 +105,21 @@ describe('MobileBottomNav', () => {
     expect(explore).toHaveAttribute('aria-expanded', 'false');
   });
 
-  it.each([null, { id: 'u-1' }])('opens the Hub sheet from outside the Hub for user %j', (user) => {
-    mockUser = user;
-    renderAt('/going-out');
-    const hub = screen.getByRole('link', { name: 'Hub' });
-    expect(hub).toHaveAttribute('aria-haspopup', 'dialog');
-    expect(hub).not.toHaveAttribute('aria-current');
-    fireEvent.click(hub);
-    const sheet = screen.getByRole('dialog', { name: 'Hub' });
-    expect(sheet).toBeInTheDocument();
-    expect(sheet.querySelector('[aria-current]')).toBeNull();
-    expect(navigateSpy).not.toHaveBeenCalled();
-  });
+  it.each([null, { id: 'u-1' }])(
+    'opens the Hub sheet from outside the Hub for user %j',
+    async (user) => {
+      mockUser = user;
+      renderAt('/going-out');
+      const hub = screen.getByRole('link', { name: 'Hub' });
+      expect(hub).toHaveAttribute('aria-haspopup', 'dialog');
+      expect(hub).not.toHaveAttribute('aria-current');
+      fireEvent.click(hub);
+      const sheet = await screen.findByRole('dialog', { name: 'Hub' });
+      expect(sheet).toBeInTheDocument();
+      expect(sheet.querySelector('[aria-current]')).toBeNull();
+      expect(navigateSpy).not.toHaveBeenCalled();
+    },
+  );
 
   // Meet is public discovery, not the Hub: on /meet/* the dock lights Explore.
   it.each(['/meet', '/meet/groups/g1', '/de/meet/dating'])(
@@ -128,13 +131,13 @@ describe('MobileBottomNav', () => {
     },
   );
 
-  it('opens Hub navigation from the active dock tab for a signed-out visitor', () => {
+  it('opens Hub navigation from the active dock tab for a signed-out visitor', async () => {
     renderAt('/hub/feed');
     const hub = screen.getByRole('link', { name: 'Hub' });
     expect(hub).toHaveAttribute('aria-haspopup', 'dialog');
     expect(screen.getByRole('link', { name: 'Explore' })).not.toHaveAttribute('aria-current');
     fireEvent.click(hub);
-    expect(screen.getByRole('dialog', { name: 'Hub' })).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: 'Hub' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Feed' })).toHaveAttribute('aria-current', 'page');
     expect(navigateSpy).not.toHaveBeenCalled();
   });
@@ -159,11 +162,11 @@ describe('MobileBottomNav', () => {
     expect(screen.queryByText('0')).toBeNull();
   });
 
-  it('puts the Hub panel (inbox + sections) in the Hub sheet for signed-in members', () => {
+  it('puts the Hub panel (inbox + sections) in the Hub sheet for signed-in members', async () => {
     mockUser = { id: 'u-1' };
     renderAt('/');
     fireEvent.click(screen.getByRole('link', { name: /^Hub/ }));
-    expect(screen.getByTestId('hub-panel')).toBeInTheDocument();
+    expect(await screen.findByTestId('hub-panel')).toBeInTheDocument();
   });
 
   it('marks the active destination with aria-current=page', () => {

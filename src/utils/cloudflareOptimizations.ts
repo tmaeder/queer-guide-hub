@@ -53,10 +53,12 @@ export function buildCfImageUrl(
     .filter(Boolean)
     .join(',');
   let legacyStorage = false;
+  let sourceFormat = 'webp-v2';
   if (parsed.hostname === IMG_CDN_HOST && /^\/r\/[A-Za-z0-9_-]+$/.test(parsed.pathname)) {
     try {
       const token = parsed.pathname.slice(3).replace(/-/g, '+').replace(/_/g, '/');
       const source = new URL(atob(token + '='.repeat((4 - (token.length % 4)) % 4)));
+      if (source.hostname === 'images.pexels.com') sourceFormat = 'webp-v3';
       legacyStorage =
         /\.supabase\.(co|in)$/.test(source.hostname) &&
         source.pathname.startsWith('/storage/v1/object/public/');
@@ -74,7 +76,7 @@ export function buildCfImageUrl(
   }
   // Separate the resizer's source cache from older AVIF-negotiated masters.
   if (parsed.hostname === IMG_CDN_HOST && parsed.pathname.startsWith('/r/')) {
-    parsed.searchParams.set('source_format', 'webp-v2');
+    parsed.searchParams.set('source_format', sourceFormat);
   }
   return `https://${IMG_CDN_HOST}/cdn-cgi/image/${params}/${parsed.href}`;
 }
