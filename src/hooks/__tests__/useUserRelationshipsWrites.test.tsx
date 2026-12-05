@@ -22,6 +22,16 @@ vi.mock('@/integrations/supabase/client', () => {
   return { supabase: { from: () => chain() } };
 });
 
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import type { ReactNode } from 'react';
+
+function makeWrapper() {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return ({ children }: { children: ReactNode }) => (
+    <QueryClientProvider client={qc}>{children}</QueryClientProvider>
+  );
+}
+
 import { useUserRelationships } from '../useUserRelationships';
 
 const ops = () => calls.map((c) => c.op);
@@ -33,7 +43,7 @@ describe('useUserRelationships writes', () => {
 
   it('unfriend also removes a friendship the other person started', async () => {
     rows = [];
-    const { result } = renderHook(() => useUserRelationships());
+    const { result } = renderHook(() => useUserRelationships(), { wrapper: makeWrapper() });
     calls.length = 0;
     await act(() => result.current.removeRelationship('them'));
     const or = calls.find((c) => c.op === 'or')?.arg as string;
@@ -44,7 +54,7 @@ describe('useUserRelationships writes', () => {
 
   it('block clears any friendship between the pair before inserting the block', async () => {
     rows = [];
-    const { result } = renderHook(() => useUserRelationships());
+    const { result } = renderHook(() => useUserRelationships(), { wrapper: makeWrapper() });
     calls.length = 0;
     await act(() => result.current.blockUser('them'));
     expect(ops().indexOf('delete')).toBeGreaterThanOrEqual(0);
@@ -56,7 +66,7 @@ describe('useUserRelationships writes', () => {
     rows = [
       { id: 'r1', user_id: 'them', target_user_id: 'me', relationship_type: 'friend', status: 'pending' },
     ];
-    const { result } = renderHook(() => useUserRelationships());
+    const { result } = renderHook(() => useUserRelationships(), { wrapper: makeWrapper() });
     await waitFor(() => expect(result.current.relationships).toHaveLength(1));
     calls.length = 0;
     await act(() => result.current.addFriend('them'));
@@ -68,8 +78,22 @@ describe('useUserRelationships writes', () => {
     rows = [
       { id: 'r1', user_id: 'me', target_user_id: 'them', relationship_type: 'friend', status: 'rejected' },
     ];
-    const { result } = renderHook(() => useUserRelationships());
+    const { result } = renderHook(() => useUserRelationships(), { wrapper: makeWrapper() });
     await waitFor(() => expect(result.current.relationships).toHaveLength(1));
     expect(result.current.getRelationshipStatus('them')?.status).toBe('pending');
+    expect(result.current.getSentRequests()).toHaveLength(1);
+  });
+
+  it('two components share one list, and a write refreshes both', async () => {
+    rows = [];
+    const wrapper = makeWrapper();
+    const a = renderHook(() => useUserRelationships(), { wrapper });
+    const b = renderHook(() => useUserRelationships(), { wrapper });
+    await waitFor(() => expect(b.result.current.hasLoaded).toBe(true));
+    rows = [
+      { id: 'r1', user_id: 'me', target_user_id: 'them', relationship_type: 'friend', status: 'accepted' },
+    ];
+    await act(() => a.result.current.removeRelationship('x'));
+    await waitFor(() => expect(b.result.current.getFriends()).toHaveLength(1));
   });
 });
