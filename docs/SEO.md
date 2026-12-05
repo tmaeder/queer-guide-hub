@@ -41,7 +41,6 @@ All visitors receive equivalent public HTML before JavaScript. This includes uni
 | Mark a path as `noindex,nofollow` | `functions/_lib/routeMeta.ts` (`isIndexable()`) |
 | Change which detail tables/columns we read | `functions/_lib/detail.ts` |
 | Change the JSON-LD shape for a detail type | `functions/_lib/detail.ts` (per-type builder) |
-| Add a new bot user agent | `functions/_lib/botUa.ts` (`BOT_UA_TOKENS`) |
 | Add a new sitemap | `functions/sitemap-*.xml.ts` + register in `functions/sitemap.xml.ts` |
 | Change the homepage Organization / WebSite schema | `functions/_lib/jsonLd.ts` |
 
@@ -195,7 +194,7 @@ Both then crawl the index and fan out to per-type sitemaps automatically.
 
 ## Cloaking note
 
-We serve different *body content* to bots vs. humans (humans get the SPA shell; bots get pre-rendered content). Google's policy permits UA-targeted serving when the bot-served content faithfully represents what the rendered SPA shows for the same route. Our injected content is always a subset of what the SPA renders — no keyword stuffing, no redirects, no hidden text. This is content parity, not cloaking.
+Every visitor receives the same public prerendered content and discovery links before JavaScript runs. React then renders the interactive interface. Injected content must faithfully represent the published content available in that interface, with identical safety and publication gates. Adding a crawler user-agent token is not required to expose public HTML to a new search engine.
 
 If you change body content, keep that contract. The H1 and key facts the crawler sees should also appear (visually or programmatically) for real users when the SPA renders.
 

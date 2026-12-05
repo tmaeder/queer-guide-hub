@@ -14,24 +14,29 @@ export async function buildPublicHubLinksHtml(
 ): Promise<string> {
   if (!hasHubLinks(pathname)) return '';
   const request = new Request(new URL(`/__public-hub-links${pathname}`, context.request.url));
-  const handler = withEdgeCache(async () => {
-    const html = await buildHubLinksHtml(context.env, pathname);
-    return html
-      ? new Response(html, {
-          headers: {
-            'Content-Type': 'text/html; charset=utf-8',
-            'Cache-Control': 'public, max-age=300',
-            'X-Robots-Tag': 'noindex, nofollow',
-          },
-        })
-      : new Response(null, { status: 204 });
-  }, `public-hubs-v1-${buildKey ?? 'unversioned'}`);
+  const handler = withEdgeCache(
+    async () => {
+      const html = await buildHubLinksHtml(context.env, pathname);
+      return html
+        ? new Response(html, {
+            headers: {
+              'Content-Type': 'text/html; charset=utf-8',
+              'Cache-Control': 'public, max-age=300',
+              'X-Robots-Tag': 'noindex, nofollow',
+            },
+          })
+        : new Response(null, { status: 204 });
+    },
+    `public-hubs-v1-${buildKey ?? 'unversioned'}`,
+  );
   try {
-    return await (await handler({
-      request,
-      env: context.env,
-      waitUntil: (promise) => context.waitUntil(promise),
-    })).text();
+    return await (
+      await handler({
+        request,
+        env: context.env,
+        waitUntil: (promise) => context.waitUntil(promise),
+      })
+    ).text();
   } catch (error) {
     console.warn(`[hubLinks] cache unavailable for ${pathname}: ${String(error)}`);
     return buildHubLinksHtml(context.env, pathname);
