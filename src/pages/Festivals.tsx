@@ -1,3 +1,4 @@
+import { PublicPagePhoto } from '@/components/editorial/PublicPagePhoto';
 import { Fragment, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -159,6 +160,7 @@ export default function Festivals() {
             </LocalizedLink>
           </div>
         </div>
+        <PublicPagePhoto slug="festivals" />
       </PageContainer>
 
       {/* ---- Control band: search, type, month strip ----------------------- */}

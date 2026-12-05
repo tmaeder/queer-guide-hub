@@ -1,3 +1,4 @@
+import { PublicPagePhoto } from '@/components/editorial/PublicPagePhoto';
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import {
@@ -272,6 +273,8 @@ export default function Organizations() {
           </ul>
         )}
       </header>
+
+      <PublicPagePhoto slug="organizations" />
 
       <div className="mb-2 flex flex-wrap gap-2">
         <label className="flex h-11 min-w-0 basis-full items-center gap-2 bg-card px-4 shadow-soft rounded-container sm:basis-0 sm:flex-1">
