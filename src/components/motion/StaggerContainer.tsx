@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion, type Variants } from 'motion/react';
 import { staggerContainerVariants } from '@/lib/motion';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { stagger as staggerTokens } from '@/lib/animation';
 
 interface StaggerContainerProps {
@@ -32,9 +33,15 @@ export const StaggerContainer = React.forwardRef<HTMLDivElement, StaggerContaine
     },
     ref,
   ) => {
+    const reduced = useReducedMotion();
+    const count = React.Children.count(children);
     const variants: Variants = React.useMemo(
-      () => staggerContainerVariants(step, delayChildren),
-      [step, delayChildren],
+      () =>
+        staggerContainerVariants(
+          reduced ? 0 : Math.min(Math.max(step, 0), 0.2 / Math.max(count - 1, 1)),
+          reduced ? 0 : Math.min(Math.max(delayChildren, 0), 0.2),
+        ),
+      [step, delayChildren, count, reduced],
     );
 
     const MotionTag = motion[as] as typeof motion.div;
@@ -45,8 +52,9 @@ export const StaggerContainer = React.forwardRef<HTMLDivElement, StaggerContaine
         className={className}
         style={style}
         variants={variants}
-        initial="hidden"
-        whileInView="visible"
+        initial={reduced ? false : 'hidden'}
+        animate={reduced ? 'visible' : undefined}
+        whileInView={reduced ? undefined : 'visible'}
         viewport={{ once, amount, margin: '0px 0px -20px 0px' }}
       >
         {children}

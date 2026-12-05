@@ -7,7 +7,7 @@ describe('animation tokens', () => {
     expect(duration.fast).toBe(0.2);
     expect(duration.normal).toBe(0.3);
     expect(duration.slow).toBe(0.5);
-    expect(duration.reveal).toBe(0.7);
+    expect(duration.reveal).toBe(0.4);
   });
 
   it('should export ease values as cubic-bezier strings', () => {

@@ -62,7 +62,7 @@ export function CookieConsentBanner() {
   useEffect(() => {
     const root = document.documentElement;
     const clear = () => root.style.removeProperty('--consent-bar-clearance');
-    if (!showBanner || !barEl) {
+    if (!showBanner || showPreferences || !barEl) {
       clear();
       return;
     }
@@ -85,7 +85,7 @@ export function CookieConsentBanner() {
       ro.disconnect();
       clear();
     };
-  }, [showBanner, barEl]);
+  }, [showBanner, showPreferences, barEl]);
 
   return (
     <>
@@ -99,9 +99,10 @@ export function CookieConsentBanner() {
       {showBanner && (
         <div
           role="region"
+          hidden={showPreferences}
           aria-label={t('cookieBanner.ariaLabel', 'Cookie settings')}
           ref={setBarEl}
-          className="animate-in fade-in-0 slide-in-from-bottom-4 duration-normal motion-reduce:animate-none fixed bottom-[calc(var(--island-inset)+var(--dock-clearance,0px))] left-[var(--island-inset)] right-[var(--island-inset)] z-[var(--z-sticky)] rounded-container bg-card p-4 shadow-soft-lg sm:right-auto sm:max-w-sm"
+          className="motion-surface fixed bottom-[calc(var(--island-inset)+var(--dock-clearance,0px))] left-[var(--island-inset)] right-[var(--island-inset)] z-[var(--z-sticky)] rounded-container bg-card p-4 shadow-soft-lg sm:right-auto sm:max-w-sm"
         >
           <div className="flex items-center gap-4">
             <span

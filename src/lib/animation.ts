@@ -8,7 +8,7 @@ export const duration = {
   normal: 0.3,
   slow: 0.5,
   journey: 0.62,
-  reveal: 0.7,
+  reveal: 0.4,
   burst: 0.65,
   celebration: 1.1,
 } as const;

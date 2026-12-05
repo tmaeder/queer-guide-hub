@@ -1,11 +1,6 @@
 import React from 'react';
 import { motion, type Variants } from 'motion/react';
-import {
-  variantByDirection,
-  tweens,
-  defaultViewport,
-  type RevealDirection,
-} from '@/lib/motion';
+import { useMotionTokens, defaultViewport, type RevealDirection } from '@/lib/motion';
 
 interface FadeInProps {
   children: React.ReactNode;
@@ -32,12 +27,13 @@ export const FadeIn = ({
   once = true,
   amount = defaultViewport.amount,
 }: FadeInProps) => {
+  const { reduced, variantByDirection, tweens } = useMotionTokens();
   const base = variantByDirection[direction];
   const variants: Variants = React.useMemo(() => {
     const revealTransition = {
       ...tweens.reveal,
-      ...(duration != null ? { duration } : {}),
-      ...(delay > 0 ? { delay } : {}),
+      ...(duration != null && !reduced ? { duration } : {}),
+      delay: reduced ? 0 : Math.min(Math.max(delay, 0), 0.2),
     };
     return {
       hidden: base.hidden,
@@ -46,7 +42,7 @@ export const FadeIn = ({
         transition: revealTransition,
       },
     };
-  }, [base, delay, duration]);
+  }, [base, delay, duration, reduced, tweens.reveal]);
 
   const MotionTag = motion[as] as typeof motion.div;
 
@@ -54,8 +50,9 @@ export const FadeIn = ({
     <MotionTag
       className={className}
       variants={variants}
-      initial="hidden"
-      whileInView="visible"
+      initial={reduced ? false : 'hidden'}
+      animate={reduced ? 'visible' : undefined}
+      whileInView={reduced ? undefined : 'visible'}
       viewport={{ once, amount, margin: defaultViewport.margin }}
     >
       {children}

@@ -39,7 +39,8 @@ describe('tweens', () => {
   it('should have increasing durations', () => {
     expect(tweens.fast.duration).toBeLessThan(tweens.normal.duration as number);
     expect(tweens.normal.duration).toBeLessThan(tweens.slow.duration as number);
-    expect(tweens.slow.duration).toBeLessThan(tweens.reveal.duration as number);
+    expect(tweens.normal.duration).toBeLessThan(tweens.reveal.duration as number);
+    expect(tweens.reveal.duration).toBeLessThan(tweens.slow.duration as number);
   });
 });
 
@@ -70,7 +71,9 @@ describe('variants', () => {
   });
 
   it('slideUpLarge should use larger distance than fadeUp', () => {
-    expect((slideUpLarge.hidden as Record<string, unknown>).y).toBeGreaterThan((fadeUp.hidden as Record<string, unknown>).y);
+    expect((slideUpLarge.hidden as Record<string, unknown>).y).toBeGreaterThan(
+      (fadeUp.hidden as Record<string, unknown>).y,
+    );
   });
 
   it('pageVariants should have initial, enter, and exit', () => {
