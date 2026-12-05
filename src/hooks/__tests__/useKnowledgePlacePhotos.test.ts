@@ -2,7 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderHook, waitFor } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fetchKnowledgePlacePhotos, useKnowledgePlacePhotos } from '../useKnowledgePlacePhotos';
+import {
+  fetchKnowledgePlacePhotos,
+  useKnowledgePlacePhotos,
+  getPlacePhotoBatch,
+} from '../useKnowledgePlacePhotos';
 
 const { from, select, inIds, is } = vi.hoisted(() => ({
   from: vi.fn(),
@@ -24,9 +28,20 @@ beforeEach(() => {
 });
 
 describe('Optional Places photography', () => {
+  it('gives every displayed card its bounded shared batch, including later pagination', () => {
+    const ids = Array.from({ length: 72 }, (_, index) => `city-${index}`);
+    for (let index = 0; index < ids.length; index++) {
+      const batch = getPlacePhotoBatch(ids, index);
+      expect(batch).toContain(ids[index]);
+      expect(batch).toHaveLength(12);
+      expect(batch).toEqual(getPlacePhotoBatch(ids, Math.floor(index / 12) * 12));
+    }
+    expect(getPlacePhotoBatch(ids.slice(0, 7), 6)).toEqual(ids.slice(0, 7));
+  });
   it('caps photo queries and uses only columns each entity actually has', async () => {
-    await fetchKnowledgePlacePhotos('cities', ['a', 'b', 'c', 'd']);
-    expect(inIds).toHaveBeenCalledWith('id', ['a', 'b', 'c']);
+    const ids = Array.from({ length: 15 }, (_, index) => `city-${index}`);
+    await fetchKnowledgePlacePhotos('cities', ids);
+    expect(inIds).toHaveBeenCalledWith('id', ids.slice(0, 12));
     expect(select).toHaveBeenLastCalledWith(
       'id,image_url,curated_image_url,image_flagged,image_metadata',
     );
