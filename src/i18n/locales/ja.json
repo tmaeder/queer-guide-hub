@@ -4903,7 +4903,19 @@
     "safetyTitle": "会う前に法律を確認",
     "goingOutCity": "{{city}}のバー、カフェ、クラブは「出かける」にあります",
     "goingOutAll": "バー、カフェ、クラブは「出かける」にあります",
-    "searchMembers": "メンバーを検索"
+    "searchMembers": "メンバーを検索",
+    "onlineFriends": {
+      "title": "オンライン中",
+      "empty": "オンラインの友達はいません。",
+      "optInNote": "オンライン状態を共有している友達だけがここに表示されます。",
+      "ownStatus": "あなたのオンライン状態",
+      "isOnline": "{{name}}、オンライン",
+      "more": "ほか{{count}}人がオンライン",
+      "online": "オンライン",
+      "messageName": "{{name}}にメッセージ",
+      "message": "メッセージ",
+      "allFriends": "すべての友達"
+    }
   },
   "hub": {
     "title": "マイハブ",

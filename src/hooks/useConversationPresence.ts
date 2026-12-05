@@ -89,14 +89,19 @@ export function usePresenceSet(scope: PresenceScope, id?: string): Set<string> {
   const visibility = (profile?.presence_visibility ?? null) as PresenceVisibility | null;
   const broadcast = shouldBroadcast(scope, visibility);
   const needsId = scope !== 'global';
-  const ready = !!user?.id && (!needsId || !!id);
+  const userId = user?.id;
+  const ready = !!userId && (!needsId || !!id);
 
+  // Keyed on the id, not the user object: Supabase hands out a new `user`
+  // object on every TOKEN_REFRESHED, and depending on it tore the shared
+  // channel down and re-subscribed each time (and looped forever under a
+  // test mock that returns a fresh user object per render).
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || !userId) return;
     const topic = channelName(scope, id);
-    const release = acquireTopic(topic, user!.id, broadcast, setOnline);
+    const release = acquireTopic(topic, userId, broadcast, setOnline);
     return release;
-  }, [ready, scope, id, user, broadcast]);
+  }, [ready, scope, id, userId, broadcast]);
 
   return online;
 }

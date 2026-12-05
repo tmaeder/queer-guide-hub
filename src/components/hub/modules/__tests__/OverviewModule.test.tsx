@@ -10,6 +10,10 @@ const state = vi.hoisted(() => ({
   matches: [] as Array<{ id: string }>,
 }));
 
+vi.mock('@/hooks/useFriendIds', () => ({ useOnlineFriends: () => null }));
+vi.mock('@/hooks/useStartDirectConversation', () => ({
+  useStartDirectConversation: () => ({ start: vi.fn(), pendingId: null }),
+}));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'u1' }, loading: false }) }));
 vi.mock('@/hooks/useMyAgenda', () => ({ useMyAgenda: () => ({ days: [], loading: false }) }));
 vi.mock('@/hooks/useUserRelationships', () => ({

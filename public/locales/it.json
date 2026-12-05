@@ -4903,7 +4903,19 @@
     "safetyTitle": "Controlla la legge prima di incontrarvi",
     "goingOutCity": "Bar, caffè e locali di {{city}} sono in Uscire",
     "goingOutAll": "Bar, caffè e locali sono in Uscire",
-    "searchMembers": "Cerca membri"
+    "searchMembers": "Cerca membri",
+    "onlineFriends": {
+      "title": "Online ora",
+      "empty": "Nessun amico online.",
+      "optInNote": "Qui compaiono solo gli amici che condividono il loro stato online.",
+      "ownStatus": "Il tuo stato online",
+      "isOnline": "{{name}}, online",
+      "more": "Altri {{count}} online",
+      "online": "Online",
+      "messageName": "Scrivi a {{name}}",
+      "message": "Messaggio",
+      "allFriends": "Tutti gli amici"
+    }
   },
   "hub": {
     "title": "Il tuo hub",

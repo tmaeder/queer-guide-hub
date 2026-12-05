@@ -18,6 +18,8 @@ import { useIntimateMatches } from '@/hooks/useIntimateMatches';
 import { useTrips, type TripListItem } from '@/hooks/useTrips';
 import { getTripPhase, phaseStatusText } from '@/components/trips/tripPhase';
 import { resolveTripTitle } from '@/components/trips/tripTitle';
+import { useOnlineFriends } from '@/hooks/useFriendIds';
+import { OnlineFriendsStrip } from '@/components/community/OnlineFriendsStrip';
 
 interface ProfileRow {
   user_id: string;
@@ -134,10 +136,18 @@ export function OverviewModule() {
           date: format(parseISO(trip.start_date!), 'MMM d, yyyy'),
         });
 
+  // Friends online now — shown only when someone is, like every other section.
+  const onlineFriends = useOnlineFriends(user?.id);
+  const onlineCount = onlineFriends?.length ?? 0;
+
   const loading = agendaLoading || tripsLoading || (relLoading && requests.length === 0);
   const hasAgenda = days.some((d) => d.items.length > 0);
   const hasAnything =
-    hasAgenda || !!nextTrip || requests.length > 0 || (!!intimateProfile && matchCount > 0);
+    hasAgenda ||
+    !!nextTrip ||
+    requests.length > 0 ||
+    onlineCount > 0 ||
+    (!!intimateProfile && matchCount > 0);
 
   return (
     <div className="flex flex-col gap-10">
@@ -266,6 +276,18 @@ export function OverviewModule() {
                   );
                 })}
               </div>
+            </OverviewSection>
+          )}
+
+          {/* Friends online now — who is around to message. */}
+          {onlineCount > 0 && (
+            <OverviewSection
+              icon={Users}
+              title={t('people.onlineFriends.title', 'Online now')}
+              to="/hub/friends"
+              seeAllLabel={t('people.onlineFriends.allFriends', 'All friends')}
+            >
+              <OnlineFriendsStrip friends={onlineFriends} variant="list" max={6} />
             </OverviewSection>
           )}
 
