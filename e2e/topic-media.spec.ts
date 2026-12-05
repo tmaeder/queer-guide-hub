@@ -36,6 +36,12 @@ for (const width of [390, 1280]) {
       await page.emulateMedia({ reducedMotion: 'no-preference' });
       await page.setViewportSize({ width, height: 844 });
       await page.goto(`/tags/${slug}`);
+      if (slug === 'massage-oil') {
+        const confirmation = page.getByRole('button', { name: 'I am 18 or older', exact: true });
+        await expect(confirmation).toBeVisible();
+        await expect(page.locator('#photo video')).toHaveCount(0);
+        await confirmation.click();
+      }
       const video = page.locator('#photo video');
       await expect(video).toBeVisible({ timeout: 20_000 });
       await expect(video).toHaveAttribute('autoplay', '');
@@ -85,6 +91,7 @@ test('reduced motion shows the illustrative poster without downloading video', a
       videoRequests.push(request.url());
   });
   await page.goto('/tags/massage-oil');
+  await page.getByRole('button', { name: 'I am 18 or older', exact: true }).click();
   const image = page.locator('#photo img');
   await expect(image).toHaveAttribute(
     'src',
