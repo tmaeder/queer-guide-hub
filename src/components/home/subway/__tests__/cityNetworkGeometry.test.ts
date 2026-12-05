@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CITY_NETWORKS, NETWORK_VIEWBOX, type CityNetwork } from '../cityNetworkGeometry';
+import { hasCityNetwork } from '../cityNetworkAvailability';
+import networkSlugs from '../cityNetworkSlugs.json';
 
 /**
  * The geometry is machine-generated from OpenStreetMap
@@ -25,6 +27,12 @@ function parsePath(d: string): [number, number][] {
 const cities = Object.entries(CITY_NETWORKS);
 
 describe('cityNetworkGeometry', () => {
+  it('keeps lightweight availability aligned with every generated network and alias', () => {
+    expect([...networkSlugs].sort()).toEqual(Object.keys(CITY_NETWORKS).sort());
+    expect(networkSlugs.every(hasCityNetwork)).toBe(true);
+    expect(hasCityNetwork('not-a-network')).toBe(false);
+    expect(hasCityNetwork(null)).toBe(false);
+  });
   it('covers the cities whose networks are not in doubt', () => {
     // A COUNT is not enough. A run that had silently lost two thirds of the
     // world still reported 34 cities and read like data. Overpass answers 200

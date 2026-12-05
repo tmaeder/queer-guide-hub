@@ -13,14 +13,14 @@ import { RouteFade } from '@/components/layout/RouteFade';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { PageLoadingState } from '@/components/layout/PageLoadingState';
 import { lazyRetry } from '@/utils/lazyRetry';
-import { submissionRegistry } from '@/config/submissionRegistry';
+import { SUBMISSION_ROUTE_TYPES } from '@/config/submissionRouteTypes';
 import { DEFAULT_LOCALE, isSupportedLocale } from '@/i18n/languages';
 import { useAuth } from '@/hooks/useAuth';
 import { legacySettingsDestination } from '@/lib/profileEditing';
 
 const TripInvitationsPage = lazyRetry(() => import('./pages/trips/TripInvitationsPage'));
 // The homepage hero is critical content; its below-fold bands split separately.
-import Index from './pages/Index';
+const Index = lazyRetry(() => import('./pages/Index'));
 const Venues = lazyRetry(() => import('./pages/Venues'));
 const EntityDetail = lazyRetry(() => import('./pages/EntityDetail'));
 const SpotDetail = lazyRetry(() => import('./pages/SpotDetail'));
@@ -1184,7 +1184,7 @@ export const AppRoutes = () => {
           the form. Generated from the registry so future colliding
           slugs stay covered. The `:contentType` route below still
           handles unknown types ("Unknown submission type"). */}
-          {[...Object.keys(submissionRegistry), 'feedback'].map((slug) => (
+          {[...SUBMISSION_ROUTE_TYPES, 'feedback'].map((slug) => (
             <Route key={slug} path={`submit/${slug}`} element={<ContributePage type={slug} />} />
           ))}
           <Route path="submit/:contentType" element={<ContributePage />} />

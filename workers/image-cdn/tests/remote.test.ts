@@ -18,7 +18,11 @@ const avifStored = () => ({
 });
 
 function setup(stored: unknown = null) {
-  const bucket = { head: vi.fn(async () => stored), get: vi.fn(async () => stored), put: vi.fn().mockResolvedValue({ httpEtag: '"created"' }) };
+  const bucket = {
+    head: vi.fn(async () => stored),
+    get: vi.fn(async () => stored),
+    put: vi.fn().mockResolvedValue({ httpEtag: '"created"' }),
+  };
   const cache = { match: vi.fn(async () => undefined), put: vi.fn(async () => undefined) };
   vi.stubGlobal('caches', { default: cache });
   const ctx = {
@@ -56,9 +60,13 @@ describe('pull-through /r/ route', () => {
     const { bucket, env, ctx } = setup();
     bucket.put.mockResolvedValue(null);
     bucket.get.mockResolvedValueOnce(null).mockResolvedValueOnce({
-      ...avifStored(), customMetadata: { revoked: 'true' },
+      ...avifStored(),
+      customMetadata: { revoked: 'true' },
     });
-    vi.stubGlobal('fetch', vi.fn(async () => new Response(webp, { headers: { 'Content-Type': 'image/webp' } })));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(webp, { headers: { 'Content-Type': 'image/webp' } })),
+    );
     const response = await worker.fetch(new Request(toR2ImageUrl(SRC)), env, ctx);
     expect(response.status).toBe(404);
     expect(await response.text()).toBe('');
@@ -70,9 +78,13 @@ describe('pull-through /r/ route', () => {
     const { bucket, env, ctx } = setup(avifStored());
     bucket.put.mockResolvedValue(null);
     bucket.get.mockResolvedValueOnce(avifStored()).mockResolvedValueOnce({
-      ...avifStored(), customMetadata: { revoked: 'true' },
+      ...avifStored(),
+      customMetadata: { revoked: 'true' },
     });
-    vi.stubGlobal('fetch', vi.fn(async () => new Response(webp, { headers: { 'Content-Type': 'image/webp' } })));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(webp, { headers: { 'Content-Type': 'image/webp' } })),
+    );
     const response = await worker.fetch(new Request(compatibleUrl()), env, ctx);
     expect(response.status).toBe(404);
     expect(await response.text()).toBe('');
@@ -82,7 +94,10 @@ describe('pull-through /r/ route', () => {
     const { bucket, env, ctx } = setup();
     bucket.put.mockResolvedValue(null);
     bucket.get.mockResolvedValueOnce(null).mockResolvedValueOnce(avifStored());
-    vi.stubGlobal('fetch', vi.fn(async () => new Response(webp, { headers: { 'Content-Type': 'image/webp' } })));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(webp, { headers: { 'Content-Type': 'image/webp' } })),
+    );
     const response = await worker.fetch(new Request(toR2ImageUrl(SRC)), env, ctx);
     expect(response.status).toBe(200);
     expect(response.headers.get('X-Mirror')).toBe('hit');
@@ -129,6 +144,35 @@ describe('pull-through /r/ route', () => {
     expect(response.headers.get('Content-Type')).toBe('image/webp');
     expect(response.headers.get('X-Mirror')).toBe('reformatted');
     expect(new Uint8Array(await response.arrayBuffer())).toEqual(webp);
+    expect(bucket.put).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.any(ArrayBuffer),
+      expect.objectContaining({ onlyIf: { etagMatches: 'original' } }),
+    );
+  });
+
+  it('forces an explicit Pexels format and bypasses the previous failed-repair cache', async () => {
+    const source = 'https://images.pexels.com/photos/901677/photo.jpeg?auto=compress&dpr=2';
+    const { bucket, env, ctx, cache } = setup(avifStored());
+    const network = vi.fn(
+      async () => new Response(webp, { headers: { 'Content-Type': 'image/webp' } }),
+    );
+    vi.stubGlobal('fetch', network);
+    const response = await worker.fetch(
+      new Request(toR2ImageUrl(source) + '?source_format=webp-v3'),
+      env,
+      ctx,
+    );
+    expect(response.headers.get('Content-Type')).toBe('image/webp');
+    const [requestUrl] = network.mock.calls[0] as unknown as [string];
+    const url = new URL(requestUrl);
+    expect(url.searchParams.get('fm')).toBe('webp');
+    expect(url.searchParams.get('dpr')).toBe('2');
+    expect(
+      (cache.match.mock.calls as unknown as [Request][]).some(([request]) =>
+        (request as Request).url.endsWith('/resize-source-v3'),
+      ),
+    ).toBe(true);
     expect(bucket.put).toHaveBeenCalledWith(
       expect.any(String),
       expect.any(ArrayBuffer),

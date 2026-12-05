@@ -28,6 +28,7 @@ const SOURCE_ACCEPT = 'image/webp,image/jpeg,image/png,image/gif,image/avif;q=0,
 function fetchSource(source: URL): Promise<Response> {
   const url = new URL(source.href);
   if (url.hostname === 'cdn.shopify.com') url.searchParams.set('format', 'webp');
+  if (url.hostname === 'images.pexels.com') url.searchParams.set('fm', 'webp');
   return fetch(url.href, {
     headers: { 'User-Agent': UA, Accept: SOURCE_ACCEPT, Referer: `${source.origin}/` },
     redirect: 'follow',
@@ -179,11 +180,16 @@ export async function handleRemote(
     // Preserve archived Storage originals. Only renegotiate external mirrors,
     // keeping their existing key so ownership and erasure references still work.
     if (
-      ['webp', 'webp-v2'].includes(new URL(req.url).searchParams.get('source_format') || '') &&
+      ['webp', 'webp-v2', 'webp-v3'].includes(
+        new URL(req.url).searchParams.get('source_format') || '',
+      ) &&
       ct.toLowerCase().startsWith('image/avif') &&
       !source.pathname.startsWith('/storage/v1/')
     ) {
-      const repairMiss = new Request(`https://img.queer.guide/__miss/${key}/resize-source-v2`);
+      const repairVersion = source.hostname === 'images.pexels.com' ? 'v3' : 'v2';
+      const repairMiss = new Request(
+        `https://img.queer.guide/__miss/${key}/resize-source-${repairVersion}`,
+      );
       const cachedRepair = await cache.match(repairMiss);
       if (cachedRepair) formatReason = await cachedRepair.text();
       else {
@@ -333,6 +339,9 @@ export async function handleRemote(
     });
   }
   return new Response(head ? null : body, {
-    headers: { ...okHeaders(cors, storedType, body.byteLength, created.httpEtag), 'X-Mirror': 'miss' },
+    headers: {
+      ...okHeaders(cors, storedType, body.byteLength, created.httpEtag),
+      'X-Mirror': 'miss',
+    },
   });
 }

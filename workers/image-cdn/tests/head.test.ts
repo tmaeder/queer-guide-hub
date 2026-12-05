@@ -21,6 +21,15 @@ function fixture() {
 afterEach(() => vi.restoreAllMocks());
 
 describe('image CDN HEAD requests', () => {
+  it('reports source-format capability without reading image storage or caching deployment health', async () => {
+    const { bucket, env, request } = fixture();
+    const response = await worker.fetch(request('GET', '__health'), env, context);
+    expect(await response.json()).toEqual({ status: 'ok', capabilities: ['pexels-webp-v3'] });
+    expect(response.headers.get('Cache-Control')).toBe('no-store');
+    expect(await (await worker.fetch(request('HEAD', '__health'), env, context)).text()).toBe('');
+    expect(bucket.head).not.toHaveBeenCalled();
+    expect(bucket.get).not.toHaveBeenCalled();
+  });
   it('returns GET image metadata without opening or transferring the object body', async () => {
     const { bucket, env, request } = fixture();
     const head = await worker.fetch(request('HEAD'), env, context);
