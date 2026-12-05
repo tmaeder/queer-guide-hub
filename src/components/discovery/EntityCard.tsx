@@ -75,7 +75,7 @@ export function EntityCard({
             alt={imageAlt}
             loading="lazy"
             decoding="async"
-            className="h-full w-full object-cover transition-transform duration-slow ease-out group-hover:scale-[1.04] motion-reduce:transform-none motion-reduce:transition-none"
+            className="h-full w-full object-cover transition-transform duration-slow ease-out group-hover:scale-[1.025] motion-reduce:scale-100 motion-reduce:transform-none motion-reduce:transition-none"
           />
         ) : (
           <div className="h-full w-full bg-muted" />
