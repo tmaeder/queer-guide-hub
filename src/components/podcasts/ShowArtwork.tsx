@@ -37,7 +37,7 @@ export function ShowArtwork({ show, className }: ShowArtworkProps) {
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
-          className="relative block size-full object-cover transition-transform duration-slow ease-out group-hover:scale-[1.025] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+          className="relative block size-full object-cover transition-transform duration-slow ease-out group-hover:scale-[1.025] motion-reduce:scale-100 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           onError={() => setFailed(true)}
         />
       )}

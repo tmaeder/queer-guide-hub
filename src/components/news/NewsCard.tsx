@@ -452,7 +452,7 @@ const NewsCardImpl = ({
                 alt={safeTitle}
                 width={400}
                 height={density === 'compact' ? 140 : 192}
-                className="transition-transform duration-slow group-hover:scale-[1.025] motion-reduce:transform-none"
+                className="transition-transform duration-slow group-hover:scale-[1.025] motion-reduce:scale-100 motion-reduce:transform-none"
                 style={{
                   width: '100%',
                   height: density === 'compact' ? 140 : 192,

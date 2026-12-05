@@ -2375,13 +2375,15 @@ h2:not(.font-sans),
   opacity: 0;
   transition:
     opacity var(--motion-slow) ease-in-out,
-    transform var(--motion-slow) cubic-bezier(0.22, 1, 0.36, 1);
+    transform var(--motion-slow) var(--ease-smooth),
+    scale var(--motion-slow) var(--ease-smooth);
 }
 .img-lazy-fade.loaded {
   opacity: 1;
 }
 @media (prefers-reduced-motion: reduce) {
   .img-lazy-fade {
+    scale: 1 !important;
     transition: none;
   }
 }
