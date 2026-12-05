@@ -599,7 +599,7 @@
   --text-secondary: 0 0% 30%;
   --text-muted: 0 0% 40%;
   --border-hairline: 0 0% 6.7%;
-  --transition-smooth: all 0.18s var(--ease-smooth);
+  --transition-smooth: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Neutral surface ramp, from white sheets to gray wells. */
   --surface: 0 0% 100%;
