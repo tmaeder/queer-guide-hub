@@ -9,6 +9,7 @@ interface FactRow {
   label: string;
   value: React.ReactNode;
   secondary?: boolean;
+  wide?: boolean;
 }
 
 /**
@@ -90,6 +91,7 @@ export function CountryFactSheet({
       ? {
           label: t('country.practical.airports', 'Major airports'),
           value: airports.slice(0, 4).join(' · '),
+          wide: true,
         }
       : null,
     country.government_type
@@ -124,12 +126,12 @@ export function CountryFactSheet({
   const facts = (
     <dl
       className={cn(
-        'grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3 xl:grid-cols-4',
+        'grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3',
         scope === 'essentials' ? 'mt-2' : 'rounded-container bg-surface-container p-4',
       )}
     >
       {items.map((item) => (
-        <div key={item.label} className="min-w-0">
+        <div key={item.label} className={cn('min-w-0', item.wide && 'col-span-full')}>
           <dt className="text-13 text-muted-foreground">{item.label}</dt>
           <dd className="mt-1 break-words text-13 font-semibold text-foreground">{item.value}</dd>
         </div>
