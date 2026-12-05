@@ -17,7 +17,8 @@ vi.mock('@/hooks/useKnowledgePlaces', async (importOriginal) => ({
   useKnowledgePlaces: vi.fn(),
   useKnowledgeCountries: vi.fn(),
 }));
-vi.mock('@/hooks/useKnowledgePlacePhotos', () => ({
+vi.mock('@/hooks/useKnowledgePlacePhotos', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/hooks/useKnowledgePlacePhotos')>()),
   useKnowledgePlacePhotos: () => ({ data: [], isPending: false }),
 }));
 vi.mock('@/hooks/useMeta', () => ({ useMeta: vi.fn() }));

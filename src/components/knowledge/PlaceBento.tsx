@@ -14,10 +14,12 @@ function PlacePhoto({
   place,
   kind,
   ids,
+  lead,
 }: {
   place: KnowledgePlace;
   kind: 'city' | 'village';
   ids: string[];
+  lead: boolean;
 }) {
   const photos = useKnowledgePlacePhotos(kind === 'city' ? 'cities' : 'queer_villages', ids);
   if (photos.isPending) return <Skeleton className="aspect-[16/7] rounded-none" />;
@@ -38,17 +40,25 @@ function PlacePhoto({
   const credit = metadata?.attribution || metadata?.photographer;
   const source = metadata?.photographer_url;
   return (
-    <figure className="group/photo m-0 hidden has-[img]:block">
+    <figure
+      className={cn(
+        'group/photo m-0 hidden has-[img]:block',
+        lead && 'xl:flex-1 xl:flex-col xl:has-[img]:flex',
+      )}
+    >
       <Image
         src={photo.url}
         alt={metadata?.alt || place.name}
         aspect="auto"
-        frameClassName="aspect-[16/7]"
+        frameClassName={
+          lead ? 'aspect-[16/7] xl:aspect-auto xl:min-h-40 xl:flex-1' : 'aspect-[16/7]'
+        }
+        className={lead ? 'xl:absolute xl:inset-0' : undefined}
         rounded="none"
         collapseWhenMissing
         referrerPolicy="no-referrer"
         widths={[400, 800]}
-        sizes="(min-width: 1280px) 35vw, 92vw"
+        sizes={lead ? '(min-width: 1280px) 38vw, 92vw' : '(min-width: 1280px) 25vw, 46vw'}
       />
       {(credit || metadata?.license) && (
         <figcaption className="relative z-10 px-4 py-1 text-2xs">
@@ -111,10 +121,10 @@ export function PlaceBento({
           rootMargin="200px 0px"
           fallback={<Skeleton className="aspect-[16/7] rounded-none" />}
         >
-          <PlacePhoto place={place} kind={kind} ids={photoIds} />
+          <PlacePhoto place={place} kind={kind} ids={photoIds} lead={lead} />
         </DeferredSection>
       )}
-      <div className={cn('flex flex-1 flex-col gap-2 p-4', lead && 'p-6')}>
+      <div className={cn('flex flex-1 flex-col gap-2 p-4', lead && 'flex-none p-6')}>
         <h4
           className={cn(
             'm-0 min-w-0 break-words leading-tight',
