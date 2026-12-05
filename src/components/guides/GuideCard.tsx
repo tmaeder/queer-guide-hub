@@ -148,7 +148,7 @@ export const GuideCard = memo(function GuideCard({
             // didn't. Same failure `BrandMark` hit with mirrored logos: the
             // fallback has to be armed on `onError`, not just on a null field.
             onError={() => setHeroFailed(true)}
-            className="absolute inset-0 size-full object-cover transition-transform duration-slow group-hover:scale-[1.02]"
+            className="absolute inset-0 size-full object-cover transition-transform duration-slow group-hover:scale-[1.025]"
           />
         ) : (
           // Drawn, not captioned. This branch is the common case, not the edge:

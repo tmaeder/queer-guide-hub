@@ -61,6 +61,10 @@
 @source inline("shadow-{soft,soft-hover,soft-lg}");
 
 @theme {
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-timing-function: var(--ease-smooth);
+  --default-transition-duration: var(--motion-fast);
+
   /* ── Font families ─────────────────────────────────────────────── */
   --font-sans: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-display: 'Anton', 'DM Sans', system-ui, sans-serif;
@@ -1019,7 +1023,7 @@ body {
   box-shadow: var(--shadow-soft);
 }
 
-/* ── Links — inherit body color, opacity on hover (editorial default) ──
+/* ── Links — inherit body color; surfaces own their hover feedback ──
    Wrapped in @layer base so Tailwind text-* utilities (which live in
    @layer utilities, a later layer) can override `color: inherit`. Without
    the layer, this rule is unlayered and wins over every layered utility —
@@ -1032,11 +1036,27 @@ body {
   :where(a, a:link, a:visited) {
     color: inherit;
     text-decoration: none;
-    transition: opacity var(--motion-fast) ease;
   }
 
-  :where(a):hover {
-    opacity: 0.7;
+  /* Low specificity lets components keep intentional state transitions,
+     including instant foreground/background swaps for contrast. */
+  :where(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [role='button'],
+    [role='tab'],
+    [role='menuitem'],
+    [role='option']
+  ) {
+    transition-property:
+      color, background-color, border-color, text-decoration-color, opacity, box-shadow, transform,
+      translate, scale;
+    transition-duration: var(--motion-fast);
+    transition-timing-function: var(--ease-smooth);
   }
 }
 
@@ -1193,7 +1213,7 @@ label a:not(.no-underline)::after {
   background: currentColor;
   transform: scaleX(1);
   transform-origin: center;
-  transition: transform var(--motion-normal) cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform var(--motion-fast) var(--ease-smooth);
 }
 p a:not(.no-underline):hover::after,
 li a:not(.no-underline):hover::after,
@@ -1680,14 +1700,14 @@ h2:not(.font-sans),
 /* ── Hover Utilities ───────────────────────────────────────────────── */
 
 .hover-minimal {
-  transition: background-color var(--motion-fast) ease;
+  transition: background-color var(--motion-fast) var(--ease-smooth);
 }
 .hover-minimal:hover {
   background-color: hsl(var(--accent));
 }
 
 .story-link {
-  transition: opacity var(--motion-fast) ease;
+  transition: opacity var(--motion-fast) var(--ease-smooth);
 }
 .story-link:hover {
   opacity: 0.7;
@@ -1993,89 +2013,62 @@ h2:not(.font-sans),
   }
 }
 
-/* ── Card lift ─────────────────────────────────────────────────────────
-   The interactive-card MOTION: on hover/focus the surface translates up-left
-   and its soft elevation deepens. Never combine with a hover ink-fill on the
-   same element — a card fills ink or lifts, never both.
-
-   Deliberately NO border here, and since the soft re-skin no border on the
-   `Card` either: a card separates from the page by surface tint plus
-   --shadow-soft. This wrapper only adds the interaction.
-
-   The REST shadow lives on the surface (`Card` applies --shadow-soft), not
-   here, so a lifted wrapper around a non-Card surface should declare its
-   own rest elevation. That is also why :active below returns to
-   --shadow-soft rather than to `none`: collapsing the shadow entirely on
-   press would drop a card flat into the page mid-tap. */
-.card-lift {
-  transition:
-    transform var(--motion-instant) ease-out,
-    box-shadow var(--motion-instant) ease-out;
-}
-.card-lift:hover,
-.card-lift:focus-visible,
-.card-lift:focus-within {
-  transform: translate(-3px, -3px);
-  box-shadow: var(--shadow-soft-hover);
-}
-/* Press. Hover does not exist on touch, and this product is mobile-first, so
-   without an :active state the primary interactive surface gives a tapping
-   user no feedback whatsoever — the lift is a pointer-only affordance.
-   Pressing SEATS the card: it returns to the page and the elevation drops
-   back to rest, the inverse of the lift rather than a second, competing
-   motion. Listed after :hover so it wins on a device that reports both. */
-.card-lift:active {
-  transform: translate(0, 0);
-  box-shadow: var(--shadow-soft);
-}
-/* Small-tile variant — a COMPLETE lift, not a modifier. The docs and
-   e2e/design-system.spec.ts (which probes `.card-lift, .card-lift-sm` and may
-   match this one first) both prescribed it from the rebrand onward, but no
-   rule ever defined it: the shadow token sat unused and applying the class
-   was a silent no-op — no transition, no lift, no shadow. Shorter throw so a
-   5-across tile grid does not read as a stack of full cards. Do NOT combine
-   with `.card-lift`; pick one per surface. */
+/* Shared card feedback: settle vertically; keyboard focus mirrors pointer hover.
+   Fine-pointer gating avoids a stuck raised card after a touchscreen tap. */
+.card-lift,
 .card-lift-sm {
   transition:
-    transform var(--motion-instant) ease-out,
-    box-shadow var(--motion-instant) ease-out;
+    transform var(--motion-fast) var(--ease-smooth),
+    box-shadow var(--motion-fast) var(--ease-smooth);
 }
-.card-lift-sm:hover,
-.card-lift-sm:focus-visible,
-.card-lift-sm:focus-within {
-  transform: translate(-2px, -2px);
+.card-lift:focus-visible,
+.card-lift:has(:focus-visible) {
+  transform: translateY(-2px);
   box-shadow: var(--shadow-soft-hover);
 }
-.card-lift-sm:active {
-  transform: translate(0, 0);
-  box-shadow: var(--shadow-soft);
+.card-lift-sm:focus-visible,
+.card-lift-sm:has(:focus-visible) {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-soft-hover);
 }
-/* Live/urgent variant — the elevation tints toward the accent instead of
-   neutral ink. A MODIFIER: it overrides only the shadow colour, so it must
-   sit alongside `.card-lift` (or `-sm`), which owns the transition and the
-   transform. */
-.card-lift-accent:hover,
-.card-lift-accent:focus-visible {
+.card-lift-accent:focus-visible,
+.card-lift-accent:has(:focus-visible) {
   box-shadow: 0 12px 30px hsl(var(--track-pink) / 0.28);
 }
-.card-lift-accent:active {
+@media (hover: hover) and (pointer: fine) {
+  .card-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-soft-hover);
+  }
+  .card-lift-sm:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-soft-hover);
+  }
+  .card-lift-accent:hover {
+    box-shadow: 0 12px 30px hsl(var(--track-pink) / 0.28);
+  }
+}
+.card-lift:active,
+.card-lift-sm:active {
+  transform: translateY(0);
   box-shadow: var(--shadow-soft);
 }
 
-/* Station identity responds as a station, not as a generic icon. Route
-   bullets, rings and maker marks rise by the 4px used throughout the source
-   templates. The parent `group` branch covers card-wide overlay links, whose
-   focus lands on a sibling rather than on the marker itself. */
+/* Station artwork shares the card's quiet lift, including overlay-link focus. */
 .transit-marker {
   transform-box: fill-box;
   transform-origin: center;
-  transition: transform var(--motion-instant) cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform var(--motion-fast) var(--ease-smooth);
 }
-.transit-marker:hover,
 .transit-marker:focus-visible,
-.group:hover .transit-marker,
-.group:focus-within .transit-marker {
-  transform: translateY(-4px) scale(1.04);
+.group:has(:focus-visible) .transit-marker {
+  transform: translateY(-2px);
+}
+@media (hover: hover) and (pointer: fine) {
+  .transit-marker:hover,
+  .group:hover .transit-marker {
+    transform: translateY(-2px);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .card-lift,

@@ -70,7 +70,7 @@ export function GoNowRail() {
                         rounded="none"
                         sizes="240px"
                         frameClassName="absolute inset-0 h-full w-full"
-                        className="transition-transform group-hover:scale-[1.03]"
+                        className="transition-transform group-hover:scale-[1.025]"
                       />
                       <div className="img-scrim-readable absolute inset-0" />
                     </>

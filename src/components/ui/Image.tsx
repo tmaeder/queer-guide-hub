@@ -408,7 +408,7 @@ export const Image = ({
       style={effectiveObjectPosition ? { objectPosition: effectiveObjectPosition } : undefined}
       className={cn(
         'img-lazy-fade h-full w-full motion-reduce:transform-none',
-        useContain ? 'object-contain p-4' : 'object-cover group-hover:scale-[1.04]',
+        useContain ? 'object-contain p-4' : 'object-cover group-hover:scale-[1.025]',
         loaded && 'loaded',
         className,
       )}
