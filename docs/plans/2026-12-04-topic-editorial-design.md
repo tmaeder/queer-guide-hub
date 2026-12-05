@@ -40,3 +40,8 @@ User requested continuing the remaining topic pages with distinct unused sources
 ## Further distinct-source curation
 
 Continue user-approved strong-match sourcing. Add 14 article topics using 13 photographs and one silent illustrative espresso clip, including one unused QG Pictures source. Read current topic definitions and publication roles before assignment; omit utility pages and reject ambiguous source labels or clips that leave the bento crop. Preserve all 171 existing assignments, editorial layout, flags, diagrams and gates. Record credits, source/license URLs and original hashes; check source and perceptual uniqueness, full clip trims and mobile/desktop crops. Test, deploy and verify live media and browser behavior.
+
+
+## December 5 continuation
+
+Continue approved distinct-source curation with 13 more article topics: 12 photos and one six-second illustrative massage-oil clip. Fresh library scan finds 377 photos and 97 videos, including 31 new photographs. Three selected originals come from those additions, with source context checked for CSD Stuttgart, Porto Pride and the depicted peaked leather cap. Verify current active article roles, retain all 185 existing assignments, and reject unverified building identities and inferred medical/identity labels. Preserve editorial bento, gates, flags and reduced-motion behavior. Record crop provenance, original hashes and source credits; review full clip crop, check uniqueness, run tests, deploy and verify live files and browser behavior.

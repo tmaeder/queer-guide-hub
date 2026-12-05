@@ -1,3 +1,4 @@
+import { PublicPagePhoto } from '@/components/editorial/PublicPagePhoto';
 import { useReferenceTaxonomy } from '@/hooks/useReferenceTaxonomy';
 import { Suspense, lazy, useMemo } from 'react';
 import { useSearchParams } from 'react-router';
@@ -166,6 +167,8 @@ export default function CompetitionCategoryPage({ category }: { category: Compet
         title={def ? t(def.labelKey, def.label) : t('competitions.title', 'Competitions')}
         lead={def ? t(def.blurbKey, def.blurb) : undefined}
       />
+
+      {def && <PublicPagePhoto slug={`competitions/${def.slug}`} />}
 
       {!loading && !failed && <CompetitionAdminPanel competitions={competitions} />}
 

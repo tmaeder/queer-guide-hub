@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 for (const width of [390, 1280]) {
-  for (const slug of ['black-trans-lives-matter', 'genre-poetry', 'hiv-testing']) {
+  for (const slug of ['human-rights', 'genre-scifi-fantasy', 'christopher-street-day']) {
     test(`curated ${slug} topic photo loads without overflow at ${width}px`, async ({
       page,
     }, testInfo) => {
@@ -29,13 +29,19 @@ for (const width of [390, 1280]) {
       await page.screenshot({ path: testInfo.outputPath('topic-photo.png'), fullPage: true });
     });
   }
-  for (const slug of ['drag', 'caffeine']) {
+  for (const slug of ['drag', 'massage-oil']) {
     test(`illustrative ${slug} video autoplays and fills its bento at ${width}px`, async ({
       page,
     }, testInfo) => {
       await page.emulateMedia({ reducedMotion: 'no-preference' });
       await page.setViewportSize({ width, height: 844 });
       await page.goto(`/tags/${slug}`);
+      if (slug === 'massage-oil') {
+        const confirmation = page.getByRole('button', { name: 'I am 18 or older', exact: true });
+        await expect(confirmation).toBeVisible();
+        await expect(page.locator('#photo video')).toHaveCount(0);
+        await confirmation.click();
+      }
       const video = page.locator('#photo video');
       await expect(video).toBeVisible({ timeout: 20_000 });
       await expect(video).toHaveAttribute('autoplay', '');
@@ -81,14 +87,15 @@ test('reduced motion shows the illustrative poster without downloading video', a
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const videoRequests: string[] = [];
   page.on('request', (request) => {
-    if (/\/images\/knowledge\/topics\/caffeine-[a-f0-9]+\.mp4$/.test(request.url()))
+    if (/\/images\/knowledge\/topics\/massage-oil-[a-f0-9]+\.mp4$/.test(request.url()))
       videoRequests.push(request.url());
   });
-  await page.goto('/tags/caffeine');
+  await page.goto('/tags/massage-oil');
+  await page.getByRole('button', { name: 'I am 18 or older', exact: true }).click();
   const image = page.locator('#photo img');
   await expect(image).toHaveAttribute(
     'src',
-    /\/images\/knowledge\/topics\/caffeine-[a-f0-9]+\.webp$/,
+    /\/images\/knowledge\/topics\/massage-oil-[a-f0-9]+\.webp$/,
   );
   await expect
     .poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth))
