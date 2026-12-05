@@ -76,6 +76,26 @@ describe('edge JSON-LD carries what the SPA block had', () => {
     expect(ld.sameAs).toEqual([expect.stringContaining('instagram.com/dragnight')]);
   });
 
+  it('Event: confirmed dates with pending times do not invent midnight in canonical JSON-LD', async () => {
+    const ld = await edgeBlock('/events/pride-2027', 'Event', {
+      events: [
+        {
+          id: 'e1',
+          title: 'Pride 2027',
+          slug: 'pride-2027',
+          start_date: '2027-07-24T00:00:00Z',
+          end_date: '2027-07-25T00:00:00Z',
+          start_date_precision: 'day',
+          start_time_status: 'pending',
+          date_status: 'confirmed',
+          safety_gated: false,
+        },
+      ],
+    });
+    expect(ld.startDate).toBe('2027-07-24');
+    expect(ld.endDate).toBe('2027-07-25');
+  });
+
   it('Event (milestones): reduced-precision endDate and a structured address', async () => {
     const ld = await edgeBlock('/history/stonewall', 'Event', {
       milestones: [

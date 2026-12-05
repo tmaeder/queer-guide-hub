@@ -17,6 +17,15 @@ export function formatExpectedMonth(startDate: string, locale = 'en'): string {
   }).format(new Date(startDate));
 }
 
+/** Explicit source precision distinguishes an unknown time from an all-day event. */
+export function hasPendingEventTime(event: { field_provenance?: unknown }): boolean {
+  const provenance = event.field_provenance as
+    { start_date?: { precision?: string; time_status?: string } } | null | undefined;
+  return (
+    provenance?.start_date?.precision === 'day' && provenance.start_date.time_status === 'pending'
+  );
+}
+
 /** Date-only imports keep their calendar days independent of viewer timezone. */
 export function isDateOnlyEvent(startDate: string, endDate?: string | null): boolean {
   const start = new Date(startDate);
