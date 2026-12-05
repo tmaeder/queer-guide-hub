@@ -18,6 +18,26 @@ function pexels(id: number, author: string, slug: string | null, alt: string): P
 }
 
 export const PUBLIC_PHOTOS = {
+  guides: pexels(
+    10288848,
+    'Tina Simakova',
+    null,
+    'Neon signs hanging above a street in Soho at dusk.',
+  ),
+  newsArchive: {
+    src: '/images/editorial/mick-de-paola-cO5ladUEJOE-1600.webp',
+    srcSet:
+      '/images/editorial/mick-de-paola-cO5ladUEJOE-800.webp 800w, /images/editorial/mick-de-paola-cO5ladUEJOE-1600.webp 1600w',
+    alt: 'A smiling person holding a parasol among people at a Pride gathering.',
+    credit: 'Mick De Paola / Unsplash',
+    source: 'https://unsplash.com/photos/cO5ladUEJOE',
+  },
+  travelCompany: pexels(
+    8735506,
+    'RDNE Stock project',
+    null,
+    'Two people holding hands beside a rainbow-painted lifeguard tower on a beach.',
+  ),
   prideCalendar: {
     src: '/images/editorial/margaux-bellott-r5tmUSupJwA-1600.webp',
     srcSet:
@@ -144,6 +164,9 @@ export const PUBLIC_PHOTOS = {
 } satisfies Record<string, PublicPagePhoto>;
 
 const PAGE_PHOTOS: Record<string, PublicPagePhoto> = {
+  guides: PUBLIC_PHOTOS.guides,
+  'news/all': PUBLIC_PHOTOS.newsArchive,
+  'meet/travel': PUBLIC_PHOTOS.travelCompany,
   pride: PUBLIC_PHOTOS.prideCalendar,
   festivals: PUBLIC_PHOTOS.festivals,
   organizations: PUBLIC_PHOTOS.organizations,

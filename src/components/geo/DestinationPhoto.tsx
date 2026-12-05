@@ -36,7 +36,8 @@ export function DestinationPhoto({
     <figure
       className={cn(
         'm-0 min-w-0',
-        bento && 'flex h-full flex-col overflow-hidden rounded-panel bg-card text-card-foreground',
+        bento &&
+          'relative flex h-full flex-col overflow-hidden rounded-panel bg-card text-card-foreground',
         collapseWhenMissing && 'not-has-[img]:hidden',
       )}
       data-testid="destination-title-photo"
@@ -62,7 +63,14 @@ export function DestinationPhoto({
         />
       </div>
       {(credit || details?.license) && (
-        <figcaption className={cn('text-2xs text-muted-foreground', bento ? 'p-4' : 'mt-2')}>
+        <figcaption
+          className={cn(
+            'text-2xs',
+            bento
+              ? 'absolute inset-x-4 bottom-4 w-fit rounded-badge bg-card px-2 py-1 text-card-foreground [&_span]:text-inherit'
+              : 'mt-2 text-muted-foreground',
+          )}
+        >
           {typeof source === 'string' && /^https:\/\//i.test(source) ? (
             <a href={source} className="underline underline-offset-2">
               {attribution}
