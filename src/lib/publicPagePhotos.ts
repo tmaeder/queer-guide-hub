@@ -27,13 +27,12 @@ export const PUBLIC_PHOTOS = {
     source: 'https://unsplash.com/photos/r5tmUSupJwA',
   },
   festivals: {
-    src: '/images/editorial/yauheni-flerman-7j3UMgzeRws-1600.webp',
+    src: '/images/editorial/divya-agrawal-1w9JTNg6wiw-1600.webp',
     srcSet:
-      '/images/editorial/yauheni-flerman-7j3UMgzeRws-800.webp 800w, /images/editorial/yauheni-flerman-7j3UMgzeRws-1600.webp 1600w',
-    alt: 'People wrapped in rainbow flags gathering in a large city square.',
-    credit: 'Yauheni Flerman / Unsplash',
-    source: 'https://unsplash.com/photos/7j3UMgzeRws',
-    objectPosition: '50% 0%',
+      '/images/editorial/divya-agrawal-1w9JTNg6wiw-800.webp 800w, /images/editorial/divya-agrawal-1w9JTNg6wiw-1600.webp 1600w',
+    alt: 'Silhouettes gathering beneath rainbow umbrellas in the rain at night.',
+    credit: 'Divya Agrawal / Unsplash',
+    source: 'https://unsplash.com/photos/1w9JTNg6wiw',
   },
   organizations: {
     src: '/images/editorial/suzi-kim-AjE4QMAT608-1600.webp',
