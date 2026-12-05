@@ -131,3 +131,48 @@ describe('review evidence', () => {
     );
   });
 });
+
+it('previews cover photos from proposal snapshots when record is unavailable', () => {
+  render(
+    <ReviewEvidencePanel
+      item={{
+        ...item,
+        queue_type: 'quality-other',
+        meta: {
+          field: 'cover_image_url',
+          current_value: 'https://example.org/current.jpg',
+          proposed_value: { value: 'https://example.org/proposed.jpg' },
+        },
+      }}
+    />,
+  );
+  expect(screen.getAllByRole('img').map((img) => img.getAttribute('src'))).toEqual([
+    'https://example.org/current.jpg',
+    'https://example.org/proposed.jpg',
+  ]);
+  fireEvent.click(screen.getAllByRole('button', { name: 'Cover image url' })[1]);
+  expect(screen.getByRole('dialog')).toBeVisible();
+  expect(screen.getByRole('link', { name: /Open original/ })).toHaveAttribute(
+    'href',
+    'https://example.org/proposed.jpg',
+  );
+});
+
+it('shows failed photo loading explicitly and recovers for next proposal', () => {
+  const photoItem = {
+    ...item,
+    meta: { field: 'cover_image_url', proposed_value: 'https://example.org/broken.jpg' },
+  };
+  const { rerender } = render(<ReviewEvidencePanel item={photoItem} />);
+  fireEvent.error(screen.getByRole('img'));
+  expect(screen.getByText(/Image could not be loaded/)).toBeVisible();
+  rerender(
+    <ReviewEvidencePanel
+      item={{
+        ...photoItem,
+        meta: { ...photoItem.meta, proposed_value: 'https://example.org/next.jpg' },
+      }}
+    />,
+  );
+  expect(screen.getByRole('img')).toHaveAttribute('src', 'https://example.org/next.jpg');
+});

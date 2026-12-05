@@ -1,3 +1,4 @@
+import { ReviewImage } from '@/components/admin/review-workspace/ReviewMedia';
 import { FieldRenderer } from '@/components/cms/fields/FieldRenderer';
 import { StructuredValueView } from '@/components/cms/fields/structured/StructuredValueView';
 import { RenderedContent } from '@/components/cms/fields/RenderedContent';
@@ -126,9 +127,11 @@ function displayString(value: string) {
 export function StructuredValue({
   value: original,
   depth = 0,
+  field,
 }: {
   value: unknown;
   depth?: number;
+  field?: string;
 }) {
   const value = normalizeStructured(original);
   if (contentKind(value) === 'unreadable') return <StructuredValueView value={value} />;
@@ -144,6 +147,15 @@ export function StructuredValue({
   if (typeof value === 'number') return <span className="tabular-nums">{value}</span>;
   if (typeof value === 'string') {
     const safeUrl = safeHttpUrl(value);
+    if (
+      safeUrl &&
+      field &&
+      /^(?:(?:curated|cover|hero|featured|thumbnail|profile)_)?(?:image|photo|portrait|logo)s?(?:_url)?$/.test(
+        field,
+      )
+    ) {
+      return <ReviewImage key={safeUrl} src={safeUrl} label={humanizeField(field)} />;
+    }
     if (safeUrl) {
       return (
         <a
@@ -165,7 +177,7 @@ export function StructuredValue({
       <span className="flex flex-wrap gap-1.5">
         {value.map((entry, index) => (
           <span key={`${String(entry)}-${index}`} className="rounded-badge bg-muted px-2 py-0.5">
-            <StructuredValue value={entry} depth={depth + 1} />
+            <StructuredValue value={entry} depth={depth + 1} field={field} />
           </span>
         ))}
       </span>
@@ -182,7 +194,11 @@ export function StructuredValue({
           <div key={key} className="min-w-0">
             <dt className="text-2xs font-medium text-muted-foreground">{humanizeField(key)}</dt>
             <dd className="mt-0.5 min-w-0 text-13">
-              <StructuredValue value={entry} depth={depth + 1} />
+              <StructuredValue
+                value={entry}
+                depth={depth + 1}
+                field={['value', 'url', 'src'].includes(key) ? field : key}
+              />
             </dd>
           </div>
         ))}

@@ -117,11 +117,11 @@ export function ReviewEvidencePanel({
     <section aria-label="What would change" className="grid grid-cols-2 gap-2">
       <div className="min-w-0 rounded-element bg-muted/40 p-2">
         <p className="text-xs text-muted-foreground">Now</p>
-        <StructuredValue value={meta.current_value ?? null} />
+        <StructuredValue value={meta.current_value ?? null} field={field} />
       </div>
       <div className="min-w-0 rounded-element bg-muted p-2">
         <p className="text-xs text-muted-foreground">After</p>
-        <StructuredValue value={meta.proposed_value ?? null} />
+        <StructuredValue value={meta.proposed_value ?? null} field={field} />
       </div>
     </section>
   ) : null;
