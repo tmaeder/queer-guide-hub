@@ -836,3 +836,56 @@ test.describe('design system: hover motion', () => {
     await expect(page.locator('#motion-photo')).toHaveCSS('scale', '1');
   });
 });
+
+test.describe('design system: surface and page motion', () => {
+  test('overlays settle without moving their anchor and exit faster', async ({ page }) => {
+    await page.goto('/about');
+    await page.waitForSelector('main');
+    await page.evaluate(() => {
+      const surface = document.createElement('div');
+      surface.id = 'motion-surface-probe';
+      surface.className = 'motion-surface';
+      surface.dataset.state = 'open';
+      surface.style.cssText =
+        'position:fixed;left:50%;top:50%;translate:-50% -50%;width:200px;height:100px;background:white;z-index:2147483647';
+      document.body.append(surface);
+    });
+    const surface = page.locator('#motion-surface-probe');
+    await expect(surface).toHaveCSS('animation-name', 'surface-enter');
+    await expect(surface).toHaveCSS('animation-duration', '0.2s');
+    await expect(surface).toHaveCSS('transform', 'none');
+    const bounds = await surface.boundingBox();
+    expect(bounds!.x + bounds!.width / 2).toBeCloseTo(page.viewportSize()!.width / 2);
+    await surface.evaluate((el) => {
+      el.dataset.state = 'closed';
+    });
+    await expect(surface).toHaveCSS('animation-duration', '0.14s');
+    await expect(surface).toHaveCSS('opacity', '0');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await surface.evaluate((el) => {
+      el.dataset.state = 'open';
+    });
+    await expect(surface).toHaveCSS('animation-name', 'none');
+    await expect(surface).toHaveCSS('opacity', '1');
+    await expect(surface).toHaveCSS('transform', 'none');
+  });
+
+  for (const width of [1280, 390]) {
+    test(`navigation stays immediate and motion-free when requested at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/about');
+      await page.waitForSelector('main');
+      await expect(page.locator('.route-fade')).toHaveCount(0);
+      await page.locator('header a[href="/"]').first().click();
+      await expect(page.locator('.route-fade')).toHaveCount(1);
+      await expect(page.locator('.route-fade')).toHaveCSS('transform', 'none');
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goBack();
+      await expect(page.locator('main')).toBeVisible();
+      await expect(page.locator('.route-fade')).toHaveCSS('animation-name', 'none');
+      await expect(page.locator('.route-fade')).toHaveCSS('opacity', '1');
+    });
+  }
+});

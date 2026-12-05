@@ -1,8 +1,8 @@
 /**
  * @vitest-environment jsdom
  */
-import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, it, expect, vi } from 'vitest';
+import { act, render, screen } from '@testing-library/react';
 import {
   Sheet,
   SheetContent,
@@ -105,5 +105,25 @@ describe('Sheet', () => {
       </Sheet>,
     );
     expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument();
+  });
+  it('keeps a closing sheet mounted briefly and cancels removal when reopened', () => {
+    vi.useFakeTimers();
+    const content = (open: boolean) => (
+      <Sheet open={open}>
+        <SheetContent>
+          <SheetTitle>Filters</SheetTitle>
+        </SheetContent>
+      </Sheet>
+    );
+    const { rerender } = render(content(true));
+    rerender(content(false));
+    expect(screen.getByRole('dialog')).toHaveAttribute('data-state', 'closed');
+    rerender(content(true));
+    act(() => vi.advanceTimersByTime(200));
+    expect(screen.getByRole('dialog')).toHaveAttribute('data-state', 'open');
+    rerender(content(false));
+    act(() => vi.advanceTimersByTime(200));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    vi.useRealTimers();
   });
 });
