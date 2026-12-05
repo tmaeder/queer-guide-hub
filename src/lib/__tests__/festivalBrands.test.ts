@@ -92,6 +92,9 @@ describe('nextEdition', () => {
   it('returns an edition that is running now', () => {
     expect(nextEdition(f([['2027-09-08', '2027-09-12']]), now)?.id).toBe('0');
   });
+  it('keeps a confirmed date-only edition visible through its final day', () => {
+    expect(nextEdition(f([['2027-09-10', '2027-09-10']]), now)?.id).toBe('0');
+  });
   it('skips ended editions', () => {
     expect(
       nextEdition(

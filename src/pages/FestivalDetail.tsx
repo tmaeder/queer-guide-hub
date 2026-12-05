@@ -80,6 +80,10 @@ export default function FestivalDetail() {
   const { slug } = useParams<{ slug: string }>();
   const { t, i18n } = useTranslation();
   const locale = dateFnsLocaleFor(i18n.language);
+  const dateSpan = (edition: FestivalEdition, withYear = false) =>
+    festivalDateSpan(edition, locale, withYear, (month) =>
+      t('events.dateExpected', 'Expected {{month}}', { month }),
+    );
   const { data: festival, isLoading } = useFestival(slug);
   const navigate = useLocalizedNavigate();
   // A duplicate brand merged into another: in-app navigation follows
@@ -118,7 +122,7 @@ export default function FestivalDetail() {
         ? t(
             'festivals.detail.metaNext',
             '{{name}} in {{place}}: next edition {{dates}}, with the full programme.',
-            { name: festival.name, place, dates: festivalDateSpan(next, undefined, true) },
+            { name: festival.name, place, dates: dateSpan(next, true) },
           )
         : t('festivals.detail.metaPast', '{{name}} in {{place}}: past editions.', {
             name: festival.name,
@@ -154,15 +158,17 @@ export default function FestivalDetail() {
 
   const timing = next ? festivalTiming(next, now) : null;
   const status =
-    !timing || timing.kind === 'past'
-      ? t('festivals.detail.statusNone', 'No dates announced')
-      : timing.kind === 'now'
-        ? t('festivals.card.now', 'On now')
-        : timing.kind === 'soon'
-          ? timing.inDays === 1
-            ? t('festivals.card.tomorrow', 'Tomorrow')
-            : t('festivals.card.inDays', 'In {{count}} days', { count: timing.inDays })
-          : format(new Date(next!.start_date), 'MMMM yyyy', { locale });
+    next?.date_status === 'projected'
+      ? dateSpan(next, true)
+      : !timing || timing.kind === 'past'
+        ? t('festivals.detail.statusNone', 'No dates announced')
+        : timing.kind === 'now'
+          ? t('festivals.card.now', 'On now')
+          : timing.kind === 'soon'
+            ? timing.inDays === 1
+              ? t('festivals.card.tomorrow', 'Tomorrow')
+              : t('festivals.card.inDays', 'In {{count}} days', { count: timing.inDays })
+            : format(new Date(next!.start_date), 'MMMM yyyy', { locale });
 
   const image = next ? resolveEntityImage('event', next).url : null;
   const days = next ? festivalLengthDays(next) : 0;
@@ -186,7 +192,7 @@ export default function FestivalDetail() {
 
   const lead = next ? (
     <>
-      <strong className="font-bold">{festivalDateSpan(next, locale, true)}</strong>
+      <strong className="font-bold">{dateSpan(next, true)}</strong>
       {place && (
         <>
           {' · '}
@@ -199,7 +205,7 @@ export default function FestivalDetail() {
   );
 
   const exportCalendar = () => {
-    if (!next) return;
+    if (!next || next.date_status === 'projected') return;
     downloadIcs(
       `${festival.slug}-${next.start_date.slice(0, 4)}.ics`,
       buildProgrammeIcs(next, children, [next.venue_name, place].filter(Boolean).join(', ')),
@@ -233,11 +239,11 @@ export default function FestivalDetail() {
             facts={[
               {
                 label: t('festivals.detail.factDates', 'Dates'),
-                value: festivalDateSpan(next, locale),
+                value: dateSpan(next),
               },
               {
                 label: t('festivals.detail.factLength', 'Length'),
-                value: t('festivals.days', { count: days }),
+                value: days ? t('festivals.days', { count: days }) : null,
               },
               {
                 label: t('festivals.detail.factWhere', 'Where'),
@@ -269,8 +275,8 @@ export default function FestivalDetail() {
                   type: 'event',
                   id: next.id,
                   name: festival.name,
-                  start_date: next.start_date,
-                  end_date: next.end_date,
+                  start_date: next.date_status === 'projected' ? undefined : next.start_date,
+                  end_date: next.date_status === 'projected' ? undefined : next.end_date,
                   place_label: place,
                 },
               }}
@@ -291,7 +297,11 @@ export default function FestivalDetail() {
                 <ArrowRight size={16} aria-hidden />
               </LocalizedLink>
             </Button>
-            <Button variant="outline" onClick={exportCalendar}>
+            <Button
+              variant="outline"
+              onClick={exportCalendar}
+              disabled={next.date_status === 'projected'}
+            >
               <CalendarPlus size={16} aria-hidden />
               {t('festivals.detail.addCalendar', 'Add to calendar')}
             </Button>
@@ -340,7 +350,7 @@ export default function FestivalDetail() {
                   {next.title}
                 </LocalizedLink>
                 {' · '}
-                {festivalDateSpan(next, locale, true)}
+                {dateSpan(next, true)}
                 {children.length > 0 &&
                   ` · ${t('festivals.editionEvents', { count: children.length })}`}
               </p>
@@ -400,7 +410,7 @@ export default function FestivalDetail() {
                           {e.title}
                         </LocalizedLink>
                         <span className="block text-13 text-muted-foreground">
-                          {festivalDateSpan(e, locale)}
+                          {dateSpan(e)}
                           {e.programme_size
                             ? ` · ${t('festivals.editionEvents', { count: e.programme_size })}`
                             : ''}

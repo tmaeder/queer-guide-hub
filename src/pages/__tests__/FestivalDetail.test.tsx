@@ -12,6 +12,7 @@ const edition = {
   title: 'Midsumma Festival 2027',
   start_date: '2099-01-17T00:00:00Z',
   end_date: '2099-02-06T00:00:00Z',
+  date_status: 'confirmed' as 'confirmed' | 'projected',
   programme_size: 2,
   venue_name: null,
   description: 'First paragraph about this year.\n\nSecond paragraph with the long story.',
@@ -72,6 +73,18 @@ function mount() {
 }
 
 describe('FestivalDetail', () => {
+  it('labels provisional months and disables exports of guessed dates', () => {
+    edition.date_status = 'projected';
+    try {
+      mount();
+      expect(screen.getAllByText('Expected January 2099').length).toBeGreaterThan(0);
+      expect(screen.getByRole('button', { name: /Add to calendar/ })).toBeDisabled();
+      expect(screen.queryByText('Length')).not.toBeInTheDocument();
+    } finally {
+      edition.date_status = 'confirmed';
+    }
+  });
+
   it('connects the festival to trip planning and destination discovery', () => {
     mount();
     expect(screen.getByRole('button', { name: 'Add to a trip' })).toBeInTheDocument();
