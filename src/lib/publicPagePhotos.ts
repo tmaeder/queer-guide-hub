@@ -3,6 +3,7 @@ import type { EditorialImage } from './editorialImages';
 export interface PublicPagePhoto extends EditorialImage {
   source: string;
   srcSet: string;
+  objectPosition?: string;
 }
 
 function pexels(id: number, author: string, slug: string | null, alt: string): PublicPagePhoto {
@@ -17,6 +18,50 @@ function pexels(id: number, author: string, slug: string | null, alt: string): P
 }
 
 export const PUBLIC_PHOTOS = {
+  prideCalendar: {
+    src: '/images/editorial/margaux-bellott-r5tmUSupJwA-1600.webp',
+    srcSet:
+      '/images/editorial/margaux-bellott-r5tmUSupJwA-800.webp 800w, /images/editorial/margaux-bellott-r5tmUSupJwA-1600.webp 1600w',
+    alt: 'Rainbow flags held above a crowded city street during a Pride march.',
+    credit: 'Margaux Bellott / Unsplash',
+    source: 'https://unsplash.com/photos/r5tmUSupJwA',
+  },
+  festivals: {
+    src: '/images/editorial/yauheni-flerman-7j3UMgzeRws-1600.webp',
+    srcSet:
+      '/images/editorial/yauheni-flerman-7j3UMgzeRws-800.webp 800w, /images/editorial/yauheni-flerman-7j3UMgzeRws-1600.webp 1600w',
+    alt: 'People wrapped in rainbow flags gathering in a large city square.',
+    credit: 'Yauheni Flerman / Unsplash',
+    source: 'https://unsplash.com/photos/7j3UMgzeRws',
+    objectPosition: '50% 0%',
+  },
+  organizations: {
+    src: '/images/editorial/suzi-kim-AjE4QMAT608-1600.webp',
+    srcSet:
+      '/images/editorial/suzi-kim-AjE4QMAT608-800.webp 800w, /images/editorial/suzi-kim-AjE4QMAT608-1600.webp 1600w',
+    alt: 'A large rainbow flag displayed across the columns of a stone building.',
+    credit: 'Suzi Kim / Unsplash',
+    source: 'https://unsplash.com/photos/AjE4QMAT608',
+    objectPosition: '50% 60%',
+  },
+  dragSeries: {
+    ...pexels(
+      17533394,
+      'David Kouakou',
+      null,
+      'A performer wearing a sequined costume and a blue-and-white feathered headdress.',
+    ),
+    objectPosition: '50% 90%',
+  },
+  dragPageants: {
+    ...pexels(
+      34177926,
+      'Yuriko Salazar Luna',
+      null,
+      'A performer wearing a lavender wig and a sparkling silver costume.',
+    ),
+    objectPosition: '50% 25%',
+  },
   pride: pexels(
     12251921,
     'Charly De Blas',
@@ -100,6 +145,11 @@ export const PUBLIC_PHOTOS = {
 } satisfies Record<string, PublicPagePhoto>;
 
 const PAGE_PHOTOS: Record<string, PublicPagePhoto> = {
+  pride: PUBLIC_PHOTOS.prideCalendar,
+  festivals: PUBLIC_PHOTOS.festivals,
+  organizations: PUBLIC_PHOTOS.organizations,
+  'competitions/drag-series': PUBLIC_PHOTOS.dragSeries,
+  'competitions/drag-pageants': PUBLIC_PHOTOS.dragPageants,
   'meet/members': PUBLIC_PHOTOS.members,
   'meet/groups': PUBLIC_PHOTOS.groups,
   meet: PUBLIC_PHOTOS.friends,
