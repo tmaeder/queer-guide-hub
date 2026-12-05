@@ -1,5 +1,5 @@
 {
-  "total": 402,
+  "total": 400,
   "files": {
     "src/components/admin/CloudflareDashboard.tsx": {
       "react-hooks/set-state-in-effect": 1
@@ -689,10 +689,6 @@
       "react-hooks/set-state-in-effect": 1
     },
     "src/hooks/useUserNewsReadsList.ts": {
-      "react-hooks/exhaustive-deps": 1,
-      "react-hooks/set-state-in-effect": 1
-    },
-    "src/hooks/useUserRelationships.tsx": {
       "react-hooks/exhaustive-deps": 1,
       "react-hooks/set-state-in-effect": 1
     },
