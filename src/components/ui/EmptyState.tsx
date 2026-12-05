@@ -61,7 +61,7 @@ export const EmptyState = ({
   const iconTone = mood === 'neutral' ? 'text-muted-foreground' : 'text-foreground';
 
   return (
-    <Card data-slot="empty-state" data-variant={variant} role="region" aria-labelledby={titleId}>
+    <Card data-empty-state="" data-variant={variant} role="region" aria-labelledby={titleId}>
       <CardContent className={stateContent}>
         <div
           aria-hidden

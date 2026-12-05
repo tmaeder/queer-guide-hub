@@ -62,7 +62,7 @@ export function AdminEmpty({
 
   return (
     <div
-      data-slot="empty-state"
+      data-empty-state=""
       data-variant={filtered ? 'filtered' : 'empty'}
       className={cn(
         'flex flex-col items-center justify-center min-w-0 px-6 py-10 text-center sm:px-8 md:py-12',
