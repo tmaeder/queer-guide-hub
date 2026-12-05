@@ -1,3 +1,4 @@
+import { PublicPagePhoto } from '@/components/editorial/PublicPagePhoto';
 import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { BookOpen } from '@/components/icons';
@@ -70,16 +71,19 @@ const Guides = () => {
   return (
     <div className="min-h-screen">
       <PageContainer flush className="pb-8">
-        <header className="py-4 md:py-8">
-          <h1 className="font-display text-headline leading-tight md:text-display">
-            {t('guides.hub.title', 'Guides')}
-          </h1>
-          <p className="mt-2 max-w-reading text-muted-foreground">
-            {t(
-              'guides.hub.opening',
-              'Find places worth a stop, ideas for your next trip, and things to do together.',
-            )}
-          </p>
+        <header className="grid gap-6 py-4 md:grid-cols-2 md:items-center md:gap-12 md:py-8">
+          <div>
+            <h1 className="font-display text-headline leading-tight md:text-display">
+              {t('guides.hub.title', 'Guides')}
+            </h1>
+            <p className="mt-2 max-w-reading text-muted-foreground">
+              {t(
+                'guides.hub.opening',
+                'Find places worth a stop, ideas for your next trip, and things to do together.',
+              )}
+            </p>
+          </div>
+          <PublicPagePhoto slug="guides" className="my-0 [&_img]:aspect-[8/5]" />
         </header>
         <ActiveQuestBanner />
         {lead && (

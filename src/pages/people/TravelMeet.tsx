@@ -275,7 +275,12 @@ export function TravelMeetExperience({ resolvedCityId }: { resolvedCityId?: stri
         'meetCompany.lede',
         'A coffee, a walk, a night out. Find someone to share it with.',
       )}
-      illustration={<PublicPagePhoto slug="meet" className="mb-0 mt-6 [&_img]:aspect-[8/5]" />}
+      illustration={
+        <PublicPagePhoto
+          slug={/\/meet\/travel\/?$/.test(location.pathname) ? 'meet/travel' : 'meet'}
+          className="mb-0 mt-6 [&_img]:aspect-[8/5]"
+        />
+      }
       opening={
         <form
           id="meet-search"
