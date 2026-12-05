@@ -27,6 +27,14 @@ export const PUBLIC_PHOTOS = {
     source: 'https://unsplash.com/photos/LfTRT9qycJM',
     objectPosition: '50% 35%',
   },
+  transPageants: {
+    src: '/images/editorial/jordyn-st-john-lCGXNCELlnU-1600.webp',
+    srcSet:
+      '/images/editorial/jordyn-st-john-lCGXNCELlnU-800.webp 800w, /images/editorial/jordyn-st-john-lCGXNCELlnU-1600.webp 1600w',
+    alt: 'A crystal-set silver tiara displayed against a dark blue background.',
+    credit: 'Jordyn St. John / Unsplash',
+    source: 'https://unsplash.com/photos/lCGXNCELlnU',
+  },
   gayTitles: {
     src: '/images/editorial/martin-martz-BGCUUbEXKDA-1600.webp',
     srcSet:
@@ -191,6 +199,7 @@ export const PUBLIC_PHOTOS = {
 
 const PAGE_PHOTOS: Record<string, PublicPagePhoto> = {
   'competitions/drag-kings': PUBLIC_PHOTOS.dragKings,
+  'competitions/trans-pageants': PUBLIC_PHOTOS.transPageants,
   'competitions/gay-titles': PUBLIC_PHOTOS.gayTitles,
   'competitions/leather-titles': PUBLIC_PHOTOS.leatherTitles,
   guides: PUBLIC_PHOTOS.guides,
