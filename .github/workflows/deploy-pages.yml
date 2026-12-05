@@ -48,7 +48,8 @@ jobs:
     # fully-shipped deploy before (run of d9f5a26dd, 19m25s in the smoke step,
     # painted green-and-shipped as red), so the retry path must not push a
     # normal run anywhere near it.
-    timeout-minutes: 25
+    # Add six minutes for the image capability barrier without reducing smoke time.
+    timeout-minutes: 32
     permissions:
       contents: read
       deployments: write
@@ -107,6 +108,24 @@ jobs:
       # `immutable` for a year, and no single-edge check sees it (2026-11-20,
       # Eyebrow-* and IntentPageLayout-* on the Newark edge). Best effort: a
       # failure leaves an empty file and the smoke step skips the purge.
+      - name: Wait for compatible image delivery
+        timeout-minutes: 6
+        run: |
+          # Publishing webp-v3 URLs before the Worker understands them can
+          # cache unsupported AVIF inputs under the new source-cache version.
+          ready=false
+          for attempt in $(seq 1 36); do
+            if curl -fsS --max-time 5 "https://img.queer.guide/__health?release=$GITHUB_SHA-$attempt" | jq -e '.capabilities | index("pexels-webp-v3") != null' > /dev/null; then
+              ready=true
+              break
+            fi
+            sleep 5
+          done
+          if [ "$ready" != true ]; then
+            echo "::error::Image Worker must support pexels-webp-v3 before publishing this frontend"
+            exit 1
+          fi
+
       - name: Save the live asset list
         run: |
           curl -fsS --max-time 15 "$SITE_URL/asset-list.txt?cb=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \

@@ -14,6 +14,7 @@
 
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { brotliCompressSync } from 'node:zlib';
 
 const dist = 'dist/assets/js';
 const files = readdirSync(dist);
@@ -156,12 +157,25 @@ for (const f of closure) {
 // Raw-size budget for the whole entry closure (everything every page fetches).
 // Baseline 2026-07-11: ~2.1 MB raw after the clsx re-homing fix. Headroom for
 // normal growth; a jump past this means a heavy import leaked into the shell.
-const ENTRY_CLOSURE_LIMIT_KB = 2600;
+const ENTRY_CLOSURE_LIMIT_KB = 2000;
 if (closureKb > ENTRY_CLOSURE_LIMIT_KB) {
   console.error(
     `::error::Entry static-import closure is ${closureKb.toFixed(0)}KB raw (limit ${ENTRY_CLOSURE_LIMIT_KB}KB). Something heavy joined the every-page graph.`,
   );
   failed = true;
+}
+
+// Measured after moving homepage geometry and closed menus off common startup:
+// ~739KB raw / 198KB Brotli. Guard transfer cost as well as parsed code size.
+for (const file of files.filter((name) => /^app-startup-.*\.js$/.test(name))) {
+  const source = readFileSync(join(dist, file));
+  const compressed = brotliCompressSync(source).length;
+  if (source.length > 800 * 1024 || compressed > 230 * 1024) {
+    console.error(
+      `::error::Startup ${file} exceeds 800KB raw / 230KB Brotli (${Math.round(source.length / 1024)}KB / ${Math.round(compressed / 1024)}KB)`,
+    );
+    failed = true;
+  }
 }
 
 // ── MapLibre worker asset ───────────────────────────────────────────────

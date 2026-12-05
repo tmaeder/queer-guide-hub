@@ -35,7 +35,7 @@ async function openMenu() {
       <Header />
     </MemoryRouter>,
   );
-  const trigger = screen.getByRole('button', { name: 'Open user menu' });
+  const trigger = await screen.findByRole('button', { name: 'Open user menu' });
   await userEvent.click(trigger);
 }
 

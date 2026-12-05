@@ -18,6 +18,40 @@ function pexels(id: number, author: string, slug: string | null, alt: string): P
 }
 
 export const PUBLIC_PHOTOS = {
+  dragKings: {
+    src: '/images/editorial/evie-martinez-LfTRT9qycJM-1600.webp',
+    srcSet:
+      '/images/editorial/evie-martinez-LfTRT9qycJM-800.webp 800w, /images/editorial/evie-martinez-LfTRT9qycJM-1600.webp 1600w',
+    alt: 'A profile portrait in a fitted white outfit against a purple backdrop.',
+    credit: 'Evie Martinez / Unsplash',
+    source: 'https://unsplash.com/photos/LfTRT9qycJM',
+    objectPosition: '50% 35%',
+  },
+  transPageants: {
+    src: '/images/editorial/jordyn-st-john-lCGXNCELlnU-1600.webp',
+    srcSet:
+      '/images/editorial/jordyn-st-john-lCGXNCELlnU-800.webp 800w, /images/editorial/jordyn-st-john-lCGXNCELlnU-1600.webp 1600w',
+    alt: 'A crystal-set silver tiara displayed against a dark blue background.',
+    credit: 'Jordyn St. John / Unsplash',
+    source: 'https://unsplash.com/photos/lCGXNCELlnU',
+  },
+  gayTitles: {
+    src: '/images/editorial/martin-martz-BGCUUbEXKDA-1600.webp',
+    srcSet:
+      '/images/editorial/martin-martz-BGCUUbEXKDA-800.webp 800w, /images/editorial/martin-martz-BGCUUbEXKDA-1600.webp 1600w',
+    alt: 'Folds of rainbow fabric illuminated against a dark background.',
+    credit: 'Martin Martz / Unsplash',
+    source: 'https://unsplash.com/photos/BGCUUbEXKDA',
+  },
+  leatherTitles: {
+    ...pexels(
+      18731362,
+      'James L',
+      null,
+      'Black rubber gloves holding a gas mask under red lighting.',
+    ),
+    objectPosition: '50% 35%',
+  },
   guides: pexels(
     10288848,
     'Tina Simakova',
@@ -164,6 +198,10 @@ export const PUBLIC_PHOTOS = {
 } satisfies Record<string, PublicPagePhoto>;
 
 const PAGE_PHOTOS: Record<string, PublicPagePhoto> = {
+  'competitions/drag-kings': PUBLIC_PHOTOS.dragKings,
+  'competitions/trans-pageants': PUBLIC_PHOTOS.transPageants,
+  'competitions/gay-titles': PUBLIC_PHOTOS.gayTitles,
+  'competitions/leather-titles': PUBLIC_PHOTOS.leatherTitles,
   guides: PUBLIC_PHOTOS.guides,
   'news/all': PUBLIC_PHOTOS.newsArchive,
   'meet/travel': PUBLIC_PHOTOS.travelCompany,

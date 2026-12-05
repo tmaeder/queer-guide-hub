@@ -6,6 +6,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase/client';
 import { UmamiAnalyticsDashboard } from '@/components/analytics/UmamiAnalyticsDashboard';
 import { GrowthConversionDashboard } from '@/components/analytics/GrowthConversionDashboard';
+import { WebPerformancePanel } from '@/components/analytics/WebPerformancePanel';
 import {
   Users,
   Calendar,
@@ -72,7 +73,7 @@ export default function AdminAnalytics() {
       />
 
       <Tabs defaultValue="platform" className="flex flex-col gap-6">
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="platform" className="flex gap-2 items-center">
             <BarChart3 size={16} />
             <span className="sm:hidden">Platform</span>
@@ -87,6 +88,10 @@ export default function AdminAnalytics() {
             <TrendingUp size={16} />
             <span className="sm:hidden">Website</span>
             <span className="hidden sm:inline">Website Analytics</span>
+          </TabsTrigger>
+          <TabsTrigger value="speed" className="flex gap-2 items-center">
+            <Activity size={16} />
+            Speed
           </TabsTrigger>
         </TabsList>
 
@@ -190,6 +195,10 @@ export default function AdminAnalytics() {
               </div>
             </>
           )}
+        </TabsContent>
+
+        <TabsContent value="speed">
+          <WebPerformancePanel />
         </TabsContent>
 
         <TabsContent value="growth">

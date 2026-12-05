@@ -89,6 +89,12 @@ export default {
       return new Response('Method not allowed', { status: 405 });
     }
 
+    if (path === '__health') {
+      return new Response(req.method === 'HEAD' ? null : JSON.stringify({ status: 'ok', capabilities: ['pexels-webp-v3'] }), {
+        headers: { ...corsHeaders(req, env), 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+      });
+    }
+
     if (path.startsWith('resize/')) {
       return serveResized(req, env, path.slice('resize/'.length));
     }

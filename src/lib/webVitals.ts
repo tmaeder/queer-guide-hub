@@ -13,6 +13,8 @@
 import { onCLS, onINP, onLCP, onTTFB, type Metric } from 'web-vitals';
 import { trackConsentedEvent } from '@/utils/consentedAnalytics';
 import { routeTemplate } from '@/utils/autoFileError';
+import { readBuildId } from '@/utils/buildId';
+import { analyticsAllowed } from '@/lib/analyticsConsent';
 
 export function deviceClass(width: number): 'mobile' | 'tablet' | 'desktop' {
   if (width < 768) return 'mobile';
@@ -34,6 +36,7 @@ export function vitalPayload(
     route,
     device,
     nav: metric.navigationType,
+    build: readBuildId(),
   };
 }
 
@@ -50,4 +53,63 @@ export function installWebVitals(): void {
   onINP(report);
   onCLS(report);
   onTTFB(report);
+  installImagePerformance();
+}
+
+/** Bounded, consent-gated field samples. Never include image URLs or tokens. */
+export function installImagePerformance(): () => void {
+  let timings = 0;
+  let failures = 0;
+  const failed = new WeakSet<HTMLImageElement>();
+  const context = () => ({
+    route: routeTemplate(window.location.pathname),
+    device: deviceClass(window.innerWidth),
+    build: readBuildId(),
+  });
+  const onError = (event: Event) => {
+    const image = event.target;
+    if (
+      !analyticsAllowed() ||
+      !(image instanceof HTMLImageElement) ||
+      !image.closest('main') ||
+      failed.has(image) ||
+      failures >= 5
+    )
+      return;
+    failed.add(image);
+    failures++;
+    trackConsentedEvent('image_failure', {
+      ...context(),
+      priority: image.fetchPriority === 'high' ? 'high' : 'normal',
+    });
+  };
+  document.addEventListener('error', onError, true);
+  let observer: PerformanceObserver | undefined;
+  if (
+    typeof PerformanceObserver !== 'undefined' &&
+    PerformanceObserver.supportedEntryTypes?.includes('resource')
+  ) {
+    observer = new PerformanceObserver((list) => {
+      if (!analyticsAllowed()) return;
+      for (const entry of list.getEntries() as PerformanceResourceTiming[]) {
+        if (entry.initiatorType !== 'img' || entry.duration <= 0 || timings >= 10) continue;
+        const image = Array.from(document.images).find(
+          (img) => img.currentSrc === entry.name && img.closest('main'),
+        );
+        if (!image) continue;
+        timings++;
+        trackConsentedEvent('image_timing', {
+          ...context(),
+          ms: String(Math.round(entry.duration)),
+          priority: image.fetchPriority === 'high' ? 'high' : 'normal',
+        });
+      }
+      if (timings >= 10) observer?.disconnect();
+    });
+    observer.observe({ type: 'resource', buffered: true });
+  }
+  return () => {
+    observer?.disconnect();
+    document.removeEventListener('error', onError, true);
+  };
 }

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { MarketplaceGallery } from '../MarketplaceGallery';
 
@@ -20,6 +20,32 @@ vi.mock('@/hooks/useListingImages', () => ({
 }));
 
 describe('MarketplaceGallery', () => {
+  it('waits for hero decoding before warming resized adjacent photos at low priority', async () => {
+    const requested: HTMLImageElement[] = [];
+    const nativeImage = window.Image;
+    const constructor = vi.spyOn(window, 'Image').mockImplementation(function () {
+      const image = new nativeImage();
+      requested.push(image);
+      return image;
+    });
+    try {
+      render(<MarketplaceGallery listingId="listing" images={[]} title="Shirt" />);
+      expect(requested).toHaveLength(0);
+      const hero = screen.getByAltText('Front');
+      Object.defineProperties(hero, {
+        complete: { value: true },
+        naturalWidth: { value: 800 },
+        decode: { value: vi.fn().mockResolvedValue(undefined) },
+      });
+      fireEvent.load(hero);
+      await waitFor(() => expect(requested).toHaveLength(1));
+      expect(requested[0].fetchPriority).toBe('low');
+      expect(requested[0].srcset).toContain('width=800');
+      expect(requested[0].srcset).toContain('back.png');
+    } finally {
+      constructor.mockRestore();
+    }
+  });
   it('requests responsive hero and small lazy thumbnails instead of every full original', () => {
     render(<MarketplaceGallery listingId="listing" images={[]} title="Shirt" />);
     const hero = screen.getByAltText('Front');

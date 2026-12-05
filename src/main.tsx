@@ -1,8 +1,10 @@
 import './index.css';
 import { healBootAssets } from './utils/assetHeal';
 import { installR2ImageGuard } from './lib/r2ImageGuard';
+import { preloadInitialRoute } from './initialRoute';
 
 installR2ImageGuard();
+preloadInitialRoute(window.location.pathname);
 
 async function loadApplication() {
   try {
