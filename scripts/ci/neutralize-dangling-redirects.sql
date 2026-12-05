@@ -21,3 +21,10 @@ update public.unified_tags t
        union all select 'hotel', id from public.hotels where duplicate_of_id is null
        union all select 'community_group', id from public.community_groups where duplicate_of_id is null
      ) e where e.ty = t.canonical_entity_type and e.id = t.canonical_entity_id);
+
+-- Capped event samples can retain a venue that the venue sample omitted.
+-- Later event merges enqueue that old venue in an FK-protected quality queue.
+-- Keep valid venue links; drop only references absent from this local snapshot.
+update public.events e set venue_id = null
+ where e.venue_id is not null
+   and not exists (select 1 from public.venues v where v.id = e.venue_id);

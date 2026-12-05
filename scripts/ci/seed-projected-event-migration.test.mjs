@@ -89,6 +89,36 @@ test('immutable projected-event migration passes with local fixtures and preserv
       sql('select resolution from event_quality_issues;').trim(),
       'date_marked_projected',
     );
+    // Exercise the snapshot cleanup against the same FK enqueue that event merges run.
+    sql(`alter table events add column venue_id uuid;
+      create table venues(id uuid primary key,duplicate_of_id uuid);
+      insert into venues values(md5('ci-valid-venue')::uuid,null);
+      update events set venue_id=md5('ci-valid-venue')::uuid where id=md5('ci-projected-upcoming')::uuid;
+      update events set venue_id=md5('ci-omitted-venue')::uuid where id<>md5('ci-projected-upcoming')::uuid;
+      create table venue_quality_recompute_queue(venue_id uuid references venues(id));
+      create function fixture_enqueue_old_venue() returns trigger language plpgsql as $$begin
+        if old.venue_id is not null then insert into venue_quality_recompute_queue values(old.venue_id);end if;
+        return new;end$$;
+      create trigger fixture_enqueue after update of duplicate_of_id on events for each row execute function fixture_enqueue_old_venue();
+      create table unified_tags(publication_role text,canonical_entity_type text,canonical_entity_id uuid,canonical_entity_path text,canonical_entity_reviewed_at timestamptz);
+      ${['personalities', 'cities', 'countries', 'queer_villages', 'organizations', 'hotels', 'community_groups'].map((table) => `create table ${table}(id uuid,duplicate_of_id uuid);`).join('\n')}`);
+    assert.throws(
+      () => sql("update events set duplicate_of_id=md5('ci-keeper')::uuid;", true),
+      /foreign key/,
+    );
+    const cleanup = readFileSync(
+      new URL('./neutralize-dangling-redirects.sql', import.meta.url),
+      'utf8',
+    );
+    sql(cleanup);
+    sql(cleanup);
+    assert.equal(sql('select count(*) from events where venue_id is not null;').trim(), '1');
+    assert.equal(
+      sql("select venue_id from events where id=md5('ci-projected-upcoming')::uuid;").trim(),
+      sql("select md5('ci-valid-venue')::uuid;").trim(),
+    );
+    sql("update events set duplicate_of_id=md5('ci-keeper')::uuid;", true);
+    assert.equal(sql('select count(*) from venue_quality_recompute_queue;').trim(), '1');
   } finally {
     if (started) run('pg_ctl', ['-D', join(directory, 'db'), '-m', 'immediate', '-w', 'stop']);
     rmSync(directory, { recursive: true, force: true });
