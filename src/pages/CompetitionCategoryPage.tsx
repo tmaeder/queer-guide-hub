@@ -170,7 +170,13 @@ export default function CompetitionCategoryPage({ category }: { category: Compet
           lead={def ? t(def.blurbKey, def.blurb) : undefined}
         />
 
-        {photo && <PublicPagePhoto photo={photo} className="my-0 [&_img]:aspect-[4/3]" />}
+        {photo && (
+          <PublicPagePhoto
+            photo={photo}
+            sizes="(min-width: 1440px) 700px, (min-width: 1024px) 50vw, 100vw"
+            className="my-0 [&_img]:aspect-[4/3]"
+          />
+        )}
       </div>
 
       {!loading && !failed && <CompetitionAdminPanel competitions={competitions} />}
