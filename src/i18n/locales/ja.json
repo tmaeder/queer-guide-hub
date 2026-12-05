@@ -2769,6 +2769,7 @@
     },
     "hub": {
       "unread": "ハブ、未読 {{count}} 件",
+      "friendsOnline_one": "オンラインの友達 {{count}} 人",
       "friendsOnline_other": "オンラインの友達 {{count}} 人"
     }
   },

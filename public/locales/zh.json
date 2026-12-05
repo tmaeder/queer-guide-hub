@@ -2769,6 +2769,7 @@
     },
     "hub": {
       "unread": "中心，{{count}} 条未读",
+      "friendsOnline_one": "{{count}} 位好友在线",
       "friendsOnline_other": "{{count}} 位好友在线"
     }
   },
