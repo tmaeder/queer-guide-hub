@@ -2772,7 +2772,9 @@
       "unread": "Boîte de réception, {{count}} non lues"
     },
     "hub": {
-      "unread": "Hub, {{count}} non lues"
+      "unread": "Hub, {{count}} non lues",
+      "friendsOnline_one": "{{count}} ami en ligne",
+      "friendsOnline_other": "{{count}} amis en ligne"
     }
   },
   "pages": {

@@ -2,7 +2,7 @@
   "locales": {
     "ar": {
       "placeholders": 870,
-      "extra": 44,
+      "extra": 30,
       "english": 217
     },
     "de": {
@@ -17,7 +17,7 @@
     },
     "fr": {
       "placeholders": 870,
-      "extra": 34,
+      "extra": 30,
       "english": 164
     },
     "it": {
@@ -42,7 +42,7 @@
     },
     "ru": {
       "placeholders": 870,
-      "extra": 68,
+      "extra": 30,
       "english": 210
     },
     "zh": {

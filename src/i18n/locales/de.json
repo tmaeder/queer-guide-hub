@@ -2768,7 +2768,9 @@
       "unread": "Posteingang, {{count}} ungelesen"
     },
     "hub": {
-      "unread": "Hub, {{count}} ungelesen"
+      "unread": "Hub, {{count}} ungelesen",
+      "friendsOnline_one": "{{count}} Freund online",
+      "friendsOnline_other": "{{count}} Freunde online"
     }
   },
   "pages": {

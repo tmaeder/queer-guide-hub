@@ -2768,7 +2768,8 @@
       "unread": "收件箱，{{count}} 条未读"
     },
     "hub": {
-      "unread": "中心，{{count}} 条未读"
+      "unread": "中心，{{count}} 条未读",
+      "friendsOnline_other": "{{count}} 位好友在线"
     }
   },
   "pages": {

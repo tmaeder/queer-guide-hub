@@ -20,6 +20,7 @@ import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { useAuth } from '@/hooks/useAuth';
 import { useProfile } from '@/hooks/useProfile';
 import { useInboxRealtime, useInboxUnreadCounts } from '@/hooks/useInboxFeed';
+import { useOnlineFriendIds } from '@/hooks/useFriendIds';
 import { HubPanel } from './HubPanel';
 
 /** Three tiles per row; a short last row stretches to fill (no holes). */
@@ -151,11 +152,18 @@ export function HeaderHub({ onInk = false }: HeaderHubProps = {}) {
   const { t } = useTranslation();
   useInboxRealtime();
   const total = useInboxUnreadCounts().all;
+  const { user } = useAuth();
+  // Friends who share their online status and are online now (null while loading).
+  const onlineFriends = useOnlineFriendIds(user?.id)?.length ?? 0;
   const [open, setOpen] = useState(false);
-  const label =
+  const baseLabel =
     total > 0
       ? t('header.hub.unread', 'Hub, {{count}} unread', { count: total })
       : t('header.mobileNav.hub', 'Hub');
+  const label =
+    onlineFriends > 0
+      ? `${baseLabel}, ${t('header.hub.friendsOnline', '{{count}} friends online', { count: onlineFriends })}`
+      : baseLabel;
 
   return (
     <Popover
@@ -189,6 +197,18 @@ export function HeaderHub({ onInk = false }: HeaderHubProps = {}) {
             >
               {total > 99 ? '99+' : total}
             </span>
+          )}
+          {onlineFriends > 0 && (
+            <span
+              aria-hidden="true"
+              data-testid="hub-friends-online-dot"
+              // Online dot under the unread count: the same ink dot with a
+              // paper ring the friend lists use, inverted on the ink plate.
+              className={cn(
+                'border-2 absolute -end-0.5 -bottom-0.5 h-3 w-3 rounded-full',
+                onInk ? 'border-foreground bg-background' : 'border-background bg-foreground',
+              )}
+            />
           )}
         </Button>
       </PopoverTrigger>

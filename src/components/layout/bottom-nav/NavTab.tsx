@@ -31,6 +31,11 @@ interface NavTabProps {
   longPress?: LongPressHandlers;
   /** Secondary affordance rendered inside the slot (e.g. the trip-count dot). */
   accessory?: ReactNode;
+  /**
+   * Screen-reader sentence for a presence dot at the icon's bottom corner
+   * (under the count badge), e.g. "2 friends online". Omit for no dot.
+   */
+  statusDotLabel?: string;
   /** Set when onIntercept opens a dialog rather than navigating. */
   hasPopup?: boolean;
   /** Companion to hasPopup — the dialog's open state. */
@@ -78,6 +83,7 @@ export function NavTab({
   avatar,
   longPress,
   accessory,
+  statusDotLabel,
   hasPopup,
   expanded,
   track = 'pink',
@@ -145,6 +151,19 @@ export function NavTab({
           )}
           {badgeCount != null && badgeCount > 0 && (
             <NavBadge count={badgeCount} label={badgeLabel} />
+          )}
+          {statusDotLabel && (
+            // Bottom corner, under the count. Inverts with the active pill so
+            // it never sits paper-on-paper.
+            <span
+              data-testid="nav-status-dot"
+              className={cn(
+                'absolute -bottom-0.5 end-2 h-2.5 w-2.5 rounded-full ring-2',
+                active ? 'bg-foreground ring-background' : 'bg-background ring-foreground',
+              )}
+            >
+              <span className="sr-only">{statusDotLabel}</span>
+            </span>
           )}
         </span>
         {/* `w-full truncate`: the slot is a fixed `h-14` with an `h-8` icon

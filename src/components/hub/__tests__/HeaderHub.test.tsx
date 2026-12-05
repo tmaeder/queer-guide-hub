@@ -6,6 +6,7 @@ import { MemoryRouter } from 'react-router';
 const h = vi.hoisted(() => ({
   counts: { all: 0, chats: 0, mail: 0, alerts: 0, matches: 0, groups: 0, trips: 0 },
   realtime: vi.fn(),
+  online: null as string[] | null,
 }));
 
 vi.mock('@/hooks/useInboxFeed', () => ({
@@ -13,6 +14,7 @@ vi.mock('@/hooks/useInboxFeed', () => ({
   useInboxRealtime: () => h.realtime(),
   useInboxFeed: () => ({ items: [], loading: false }),
 }));
+vi.mock('@/hooks/useFriendIds', () => ({ useOnlineFriendIds: () => h.online }));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'u-1' } }) }));
 vi.mock('@/hooks/useProfile', () => ({ useProfile: () => ({ profile: null }) }));
 vi.mock('@/hooks/useInboxBadge', () => ({ useInboxBadge: () => 0 }));
@@ -54,6 +56,21 @@ describe('HeaderHub', () => {
   beforeEach(() => {
     h.counts = { all: 0, chats: 0, mail: 0, alerts: 0, matches: 0, groups: 0, trips: 0 };
     h.realtime.mockClear();
+    h.online = null;
+  });
+
+  it('shows an online dot and says so when a friend is online', () => {
+    h.online = ['f-1'];
+    renderHub();
+    expect(screen.getByTestId('hub-friends-online-dot')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Hub, .*online/ })).toBeInTheDocument();
+  });
+
+  it('shows no online dot when no friend is online', () => {
+    h.online = [];
+    renderHub();
+    expect(screen.queryByTestId('hub-friends-online-dot')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Hub' })).toBeInTheDocument();
   });
 
   it('is labelled Hub with no badge when nothing is unread', () => {

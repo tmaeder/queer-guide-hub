@@ -3010,7 +3010,9 @@
       "unread": "Inbox, {{count}} unread"
     },
     "hub": {
-      "unread": "Hub, {{count}} unread"
+      "unread": "Hub, {{count}} unread",
+      "friendsOnline_one": "{{count}} friend online",
+      "friendsOnline_other": "{{count}} friends online"
     }
   },
   "pages": {

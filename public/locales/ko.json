@@ -2768,7 +2768,8 @@
       "unread": "받은편지함, 읽지 않음 {{count}} 개"
     },
     "hub": {
-      "unread": "허브, 읽지 않음 {{count}} 개"
+      "unread": "허브, 읽지 않음 {{count}} 개",
+      "friendsOnline_other": "온라인 친구 {{count}}명"
     }
   },
   "pages": {

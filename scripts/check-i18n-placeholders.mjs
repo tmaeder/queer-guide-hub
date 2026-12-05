@@ -51,6 +51,8 @@ const PLACEHOLDER_RE = /^\[[A-Z]{2}\]\s/;
 
 const write = process.argv.includes('--write');
 const METRICS = ['placeholders', 'extra', 'english'];
+const PLURAL_FORMS = ['zero', 'one', 'two', 'few', 'many', 'other'];
+const PLURAL_RE = /^(.*)_(zero|one|two|few|many|other)$/;
 
 /** Three or more words of Latin-script prose, ignoring interpolations. */
 function isSentence(v) {
@@ -100,7 +102,15 @@ for (const file of localeFiles) {
   const placeholderKeys = keys.filter(
     (k) => typeof data[k] === 'string' && PLACEHOLDER_RE.test(data[k]),
   );
-  const extraKeys = keys.filter((k) => !enKeys.has(k));
+  // A CLDR plural form English does not use (ru `_few`/`_many`, ar `_zero`/
+  // `_two`/…) is live when English carries the same key in any plural form:
+  // i18next picks it by count. Without this every correct Russian or Arabic
+  // plural was counted as a dead key.
+  const extraKeys = keys.filter((k) => {
+    if (enKeys.has(k)) return false;
+    const m = PLURAL_RE.exec(k);
+    return !(m && PLURAL_FORMS.some((f) => enKeys.has(`${m[1]}_${f}`)));
+  });
   // A value byte-identical to English with 3+ words is English shipped under
   // another locale: no "[XX]" tag, so the placeholder counter cannot see it.
   // Measured 2026-11-29: 207 (de) to 326 (ja, zh) per locale, 76 of them on
