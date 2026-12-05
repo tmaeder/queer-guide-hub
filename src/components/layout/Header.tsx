@@ -17,6 +17,7 @@ import { Wordmark } from '@/components/brand/Wordmark';
 import { useCompactHeader } from '@/hooks/useCompactHeader';
 import { cn } from '@/lib/utils';
 import { PAGE_GUTTER } from '@/components/layout/PageContainer';
+
 const AuthDialog = lazyRetry(() =>
   import('@/components/auth/AuthDialog').then((m) => ({ default: m.AuthDialog })),
 );

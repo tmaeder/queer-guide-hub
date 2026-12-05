@@ -13,3 +13,5 @@ Prefer removing unnecessary startup imports and serial requests over delaying th
 5. Monitoring: extend existing consent-gated first-party Web Vitals with image timing/failure and build attribution, bounded sampling, and no image URLs or personal identifiers.
 
 Validation: targeted unit/integration tests, build/type/lint and SQL parity as applicable; protected PR release; verify actual live build/migration; run production flows and cold performance/image profiles. Compare before/after under identical emulation; retain failures in audit artifacts.
+
+The initial image budget exposed a Pexels hero falling back to its 499KB AVIF master: the transformation returned 415/9520. Explicit `fm=webp` produces a supported master. Keep its ownership key and conditional erasure-safe repair, isolate its source cache with `webp-v3`, and require the Worker capability before publishing new client URLs. Actual image/layout budgets run after Pages deployment; deterministic startup byte budgets run on PRs. Read-only production parity checks preserve all 561 anonymous and 966 signed-in station rows, including all deterministic fields and earliest-visible-title validity.

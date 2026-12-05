@@ -95,6 +95,11 @@ for (const width of [390, 1280]) {
       });
       await page.addInitScript(() => {
         (window as unknown as { startupCls: number }).startupCls = 0;
+        (window as unknown as { startupLcp: number }).startupLcp = 0;
+        new PerformanceObserver((list) => {
+          const last = list.getEntries().at(-1);
+          if (last) (window as unknown as { startupLcp: number }).startupLcp = last.startTime;
+        }).observe({ type: 'largest-contentful-paint', buffered: true });
         new PerformanceObserver((list) => {
           for (const entry of list.getEntries() as (PerformanceEntry & {
             hadRecentInput: boolean;
@@ -107,6 +112,8 @@ for (const width of [390, 1280]) {
       });
       await page.goto(landingPath);
       await expect(page.locator('main h1').first()).toBeVisible();
+      if (path === '/travel')
+        await expect(page.getByTestId('travel-cover-story')).toBeVisible({ timeout: 20000 });
       await expect(page.locator('main img').first()).toBeVisible();
       await expect
         .poll(
@@ -156,6 +163,7 @@ for (const width of [390, 1280]) {
       );
       const snapshot = {
         cls,
+        lcpMs: await page.evaluate(() => (window as unknown as { startupLcp: number }).startupLcp),
         imageBytes: bytes.reduce((sum, value) => sum + value, 0),
         largestImageBytes: Math.max(0, ...bytes),
       };
@@ -186,6 +194,8 @@ for (const width of [390, 1280]) {
       expect(snapshot.largestImageBytes).toBeLessThan(350 * 1024);
       expect(snapshot.imageBytes).toBeLessThan(1536 * 1024);
       expect(cls).toBeLessThan(0.05);
+      expect(snapshot.lcpMs).toBeGreaterThan(0);
+      expect(snapshot.lcpMs).toBeLessThan(6000);
     });
   }
 }

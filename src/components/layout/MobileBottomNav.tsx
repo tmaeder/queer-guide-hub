@@ -2,27 +2,11 @@ import { Suspense, useEffect, useRef, useState, type MouseEvent } from 'react';
 import { lazyRetry } from '@/utils/lazyRetry';
 import { useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
-const MobileNavSheet = lazyRetry(() =>
-  import('@/components/layout/MobileNavSheet').then((m) => ({ default: m.MobileNavSheet })),
-);
-const MobileYouSheet = lazyRetry(() =>
-  import('@/components/layout/MobileYouSheet').then((m) => ({ default: m.MobileYouSheet })),
-);
-const MobileHubSheet = lazyRetry(() =>
-  import('@/components/hub/MobileHubSheet').then((m) => ({ default: m.MobileHubSheet })),
-);
 import { NavTab } from '@/components/layout/bottom-nav/NavTab';
 import { NavBadge } from '@/components/layout/bottom-nav/NavBadge';
 import { BOTTOM_NAV_TABS, type BottomNavTab } from '@/config/navigation';
 import type { Track } from '@/components/transit/routeBulletMap';
 
-// Hover colour per tab.
-const TAB_TRACK: Record<BottomNavTab['id'], Track> = {
-  home: 'blue',
-  explore: 'green',
-  hub: 'yellow',
-  you: 'pink',
-};
 import { useAuth } from '@/hooks/useAuth';
 import { useProfile } from '@/hooks/useProfile';
 import { useInboxBadge } from '@/hooks/useInboxBadge';
@@ -33,6 +17,22 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { useLongPress } from '@/hooks/useLongPress';
 import { useMotionTokens } from '@/lib/motion';
 import { stripLocale, isMapRoute } from '@/lib/locale';
+
+const MobileNavSheet = lazyRetry(() =>
+  import('@/components/layout/MobileNavSheet').then((m) => ({ default: m.MobileNavSheet })),
+);
+const MobileYouSheet = lazyRetry(() =>
+  import('@/components/layout/MobileYouSheet').then((m) => ({ default: m.MobileYouSheet })),
+);
+const MobileHubSheet = lazyRetry(() =>
+  import('@/components/hub/MobileHubSheet').then((m) => ({ default: m.MobileHubSheet })),
+);
+const TAB_TRACK: Record<BottomNavTab['id'], Track> = {
+  home: 'blue',
+  explore: 'green',
+  hub: 'yellow',
+  you: 'pink',
+};
 
 const FALLBACK_LABEL: Record<BottomNavTab['id'], string> = {
   home: 'Home',
