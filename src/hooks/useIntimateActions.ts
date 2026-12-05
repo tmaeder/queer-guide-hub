@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
+import { blockUserAs } from '@/hooks/useUserRelationships';
 
 export function useProfileDisplay(userId: string | undefined) {
   return useQuery({
@@ -38,12 +39,7 @@ export function useBlockUser() {
   return useMutation({
     mutationFn: async (targetUserId: string) => {
       if (!user) throw new Error('not signed in');
-      const { error } = await supabase.from('user_relationships').insert({
-        user_id: user.id,
-        target_user_id: targetUserId,
-        relationship_type: 'block',
-        status: 'accepted',
-      });
+      const { error } = await blockUserAs(user.id, targetUserId);
       if (error) throw error;
     },
   });
