@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, ChevronRight, Search } from '@/components/icons';
+import { getPlacePhotoBatch } from '@/hooks/useKnowledgePlacePhotos';
 import { PlaceBento } from '@/components/knowledge/PlaceBento';
 import { CountryCatalogue } from '@/components/knowledge/CountryCatalogue';
 import { KnowledgeHeader } from '@/components/knowledge/KnowledgeHeader';
@@ -247,6 +248,8 @@ function CountryAtlas({ group, query }: { group: CountryGroup; query: string }) 
     ...group.villages.map((place) => ({ place, city: null })),
     ...group.cities.flatMap((city) => city.villages.map((place) => ({ place, city: city.place }))),
   ];
+  const villagePhotoIds = villages.map(({ place }) => place.id);
+  const cityPhotoIds = group.cities.map(({ place }) => place.id);
   return (
     <section aria-labelledby="atlas-country-heading" className="min-w-0 space-y-10">
       <div
@@ -362,7 +365,7 @@ function CountryAtlas({ group, query }: { group: CountryGroup; query: string }) 
                 kind="village"
                 index={index}
                 parent={city?.name || t('knowledge.places.unassignedCity', 'City not recorded')}
-                photoIds={villages.slice(0, 1).map(({ place }) => place.id)}
+                photoIds={getPlacePhotoBatch(villagePhotoIds, index)}
               />
             ))}
           </ul>
@@ -390,7 +393,7 @@ function CountryAtlas({ group, query }: { group: CountryGroup; query: string }) 
                   index={index}
                   parent={city.place.region_name}
                   villages={city.villages}
-                  photoIds={group.cities.slice(0, 3).map(({ place }) => place.id)}
+                  photoIds={getPlacePhotoBatch(cityPhotoIds, index)}
                 />
               ))}
             </ul>
