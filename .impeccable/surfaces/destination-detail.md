@@ -17,6 +17,6 @@ Section navigation precedes the overview consistently. Country protections use a
 
 ## Media and behavior
 
-Keep photo credits, licenses and source links visible below each image. The existing image component and edge preload share responsive sizes for the larger frame. Preserve routes, localization, ranking, map interaction, section navigation, privacy gates and all destination data. Other single-page layouts keep their native treatment.
+Keep photo credits, licenses and source links visible on a compact solid caption over the lower image edge. Photographs fill their panel without a separate white credit strip. The existing image component and edge preload share responsive sizes for the larger frame. Preserve routes, localization, ranking, map interaction, section navigation, privacy gates and all destination data. Other single-page layouts keep their native treatment.
 
 Implementation: `SinglePage.tsx`, `DetailMasthead.tsx`, `DestinationPhoto.tsx`, `destinationPhotoImage.ts`, `CityDetail.tsx`, `CountryDetail.tsx`, `QueerVillageDetail.tsx`. Desktop and phone verification, focused tests, build and live deployment are tracked by the implementation workflow.
