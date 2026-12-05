@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Post-deploy guard for the hub crawl-link block (functions/_lib/hubLinks.ts).
 //
-// Asserts that each hub page serves Googlebot a non-trivial number of links to
+// Asserts that each hub page serves crawlers and browsers a non-trivial number of links to
 // its OWN detail pages. Before 2026-09-10 every one of these was zero: of ~65
 // hrefs on /venues, 57 were /assets/* bundles and 5 were site nav, so all
 // 61,718 sitemap URLs had no internal crawl path at all.
@@ -38,11 +38,23 @@ const HUBS = [
   // The public country index is /rights; /countries is a genuine 404.
   { path: '/tags/rights-by-country', prefix: '/country/', min: 20 },
   { path: '/tags', prefix: '/tags/', min: 20 },
-  { path: '/personalities', prefix: '/personalities/', min: 20 },
+  { path: '/marketplace', prefix: '/marketplace/', min: 20 },
   { path: '/hotels', prefix: '/hotels/', min: 20 },
   // /events is upcoming-only, so its count is genuinely seasonal — a low floor
   // here is honest rather than lax. It is still far above the zero it was.
   { path: '/events', prefix: '/events/', min: 5 },
+];
+
+const AGENTS = [
+  ['Google', BOT_UA],
+  ['Bing', 'Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)'],
+  ['DuckDuckGo', 'DuckDuckBot/1.1; (+http://duckduckgo.com/duckduckbot.html)'],
+  ['Apple', 'Mozilla/5.0 (compatible; Applebot/0.1; +http://www.apple.com/go/applebot)'],
+  ['Yandex', 'Mozilla/5.0 (compatible; YandexBot/3.0; +http://yandex.com/bots)'],
+  ['Seznam', 'SeznamBot/4.0 (+http://napoveda.seznam.cz/seznambot-intro/)'],
+  // Brave does not advertise a distinct crawler UA. Ordinary-browser HTML
+  // must therefore contain the same public discovery links.
+  ['Browser/unidentified', HUMAN_UA],
 ];
 
 const fail = (m) => {
@@ -88,50 +100,33 @@ async function main() {
 
   for (const hub of HUBS) {
     console.log(hub.path);
-    let botHtml;
-    let humanHtml;
-    try {
-      const [b, h] = await Promise.all([
-        fetch(`${BASE}${hub.path}`, { headers: { 'User-Agent': BOT_UA } }),
-        fetch(`${BASE}${hub.path}`, { headers: { 'User-Agent': HUMAN_UA } }),
-      ]);
-      if (b.status !== 200) {
-        failures += fail(`bot HTTP ${b.status}`);
-        continue;
+    let firstLinks;
+    for (const [name, agent] of AGENTS) {
+      try {
+        const response = await fetch(`${BASE}${hub.path}`, {
+          headers: { 'User-Agent': agent }, signal: AbortSignal.timeout(30_000),
+        });
+        const html = await response.text();
+        const n = countLinks(html, hub.prefix);
+        const links = [...new Set([...html.matchAll(/href="([^"?#]+)"/g)]
+          .map((match) => match[1]).filter((href) => href.startsWith(hub.prefix)))].sort();
+        if (response.status !== 200 || n < hub.min || !html.includes('data-prerendered="hub-links"')) {
+          failures += fail(`${name}: HTTP ${response.status}, ${n} links; expected public hub block and >= ${hub.min}`);
+        } else if (firstLinks && JSON.stringify(links) !== JSON.stringify(firstLinks)) {
+          failures += fail(`${name}: public discovery links differ by user agent`);
+        } else {
+          pass(`${name}: ${n} links to ${hub.prefix}*`);
+        }
+        firstLinks ??= links;
+      } catch (error) {
+        failures += fail(`${name}: ${error.message}`);
       }
-      botHtml = await b.text();
-      humanHtml = await h.text();
-    } catch (err) {
-      failures += fail(`fetch failed: ${err.message}`);
-      continue;
-    }
-
-    const n = countLinks(botHtml, hub.prefix);
-    if (n < hub.min) {
-      failures += fail(`${n} links to ${hub.prefix}* (expected >= ${hub.min})`);
-    } else {
-      pass(`${n} links to ${hub.prefix}*`);
-    }
-
-    if (!botHtml.includes('data-prerendered="hub-links"')) {
-      failures += fail('hub-links block absent from the crawler body');
-    } else {
-      pass('hub-links block present');
-    }
-
-    // The block is bot-only by design — it costs a Supabase round-trip and a
-    // human page view must not pay for it. If it starts appearing for humans,
-    // the isBot gate in functions/_middleware.ts has been lost.
-    if (humanHtml.includes('data-prerendered="hub-links"')) {
-      failures += fail('hub-links block leaked into the HUMAN response');
-    } else {
-      pass('not served to humans');
     }
     console.log('');
   }
 
   if (failures === 0) {
-    console.log(`PASS - all ${HUBS.length} hubs carry crawl links`);
+    console.log(`PASS - all ${HUBS.length} hubs carry crawl links for ${AGENTS.length} agents`);
     process.exit(0);
   }
   console.error(`FAIL - ${failures} failure(s) across ${HUBS.length} hubs`);

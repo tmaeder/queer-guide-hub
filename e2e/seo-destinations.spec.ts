@@ -64,6 +64,16 @@ const destinations: Array<[string, string | null]> = [
   ['basel', null],
   ['seoul', null],
   ['boston', 'south-end-boston'],
+  ['houston', 'montrose-houston'],
+  ['valencia', null],
+  ['miami', 'wynwood-miami'],
+  ['mykonos-greece', null],
+  ['brighton', null],
+  ['las-vegas-united-states', null],
+  ['frankfurt-germany', null],
+  ['ibiza-es-fbtpv', null],
+  ['athens', 'gazi-athens'],
+  ['stockholm', 'sofo-stockholm'],
 ];
 
 for (const [city, district] of destinations) {
@@ -261,4 +271,14 @@ test('Dupont Circle excludes source-corrected Riverdale Park restroom', async ({
   expect(html).not.toContain('href="/city/anchorage"');
   expect(html).not.toContain('href="/villages/dupont-circle"');
   expect(html).toContain('rel="canonical" href="https://queer.guide/venues/burtons-grill-and-bar"');
+});
+
+
+test('Houston introduction credits and metadata survive hydration', async ({ page }) => {
+  await page.goto('/city/houston');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Houston', { timeout: 20_000 });
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /^Explore LGBTQ\+ Houston/);
+  await page.getByRole('button', { name: 'Read about Houston', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Introduction sources', exact: true })).toBeVisible();
+  await expect(page.locator('a[href="https://www.visithoustontexas.com/about-houston/neighborhoods/montrose/things-to-do/"]')).toBeVisible();
 });
