@@ -46,7 +46,7 @@ export function WebPerformancePanel() {
     <section aria-labelledby="field-performance-title" className="space-y-4">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h2 id="field-performance-title" className="font-display text-title">
+          <h2 id="field-performance-title" className="text-title font-bold">
             Visitor performance
           </h2>
           <p className="text-sm text-muted-foreground">
