@@ -88,12 +88,13 @@ describe('useSendFriendRequest', () => {
 });
 
 describe('useBlockUser', () => {
-  it('inserts block+accepted', async () => {
-    withResults({ data: null, error: null });
+  it('clears any friendship first, then inserts block+accepted', async () => {
+    withResults({ data: null, error: null }, { data: null, error: null });
     const { result } = renderHook(() => useBlockUser(), { wrapper });
     await result.current.mutateAsync('u2');
 
-    const insert = state.calls[0].chain.find(s => s.method === 'insert');
+    expect(state.calls[0].chain[0].method).toBe('delete');
+    const insert = state.calls[1].chain.find(s => s.method === 'insert');
     expect((insert?.args[0] as Record<string, unknown>).relationship_type).toBe('block');
   });
 });
