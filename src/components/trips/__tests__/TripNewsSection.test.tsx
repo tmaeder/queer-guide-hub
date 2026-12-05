@@ -32,7 +32,7 @@ describe('TripNewsSection', () => {
   it('renders skeletons while loading', () => {
     useTripNewsMock.mockReturnValue({ data: undefined, isLoading: true });
     const { container } = render(<TripNewsSection countryIds={['c1']} />);
-    expect(container.querySelectorAll('[class*="animate-pulse"]').length).toBeGreaterThan(0);
+    expect(container.querySelectorAll('[data-slot="skeleton"]').length).toBeGreaterThan(0);
   });
 
   it('shows empty message when no articles', () => {
@@ -44,8 +44,22 @@ describe('TripNewsSection', () => {
   it('renders articles + relative time + safety alert badge', () => {
     useTripNewsMock.mockReturnValue({
       data: [
-        { id: 'a1', title: 'Pride parade attack', url: 'https://x/1', publisher_name: 'BBC', published_at: new Date(Date.now() - 60_000).toISOString(), isSafetyFlagged: true },
-        { id: 'a2', title: 'New rainbow cafe', url: 'https://x/2', publisher_name: null, published_at: new Date(Date.now() - 60_000).toISOString(), isSafetyFlagged: false },
+        {
+          id: 'a1',
+          title: 'Pride parade attack',
+          url: 'https://x/1',
+          publisher_name: 'BBC',
+          published_at: new Date(Date.now() - 60_000).toISOString(),
+          isSafetyFlagged: true,
+        },
+        {
+          id: 'a2',
+          title: 'New rainbow cafe',
+          url: 'https://x/2',
+          publisher_name: null,
+          published_at: new Date(Date.now() - 60_000).toISOString(),
+          isSafetyFlagged: false,
+        },
       ],
       isLoading: false,
     });
@@ -57,7 +71,16 @@ describe('TripNewsSection', () => {
 
   it('article anchors have target=_blank', () => {
     useTripNewsMock.mockReturnValue({
-      data: [{ id: 'a1', title: 'T', url: 'https://x', publisher_name: null, published_at: new Date().toISOString(), isSafetyFlagged: false }],
+      data: [
+        {
+          id: 'a1',
+          title: 'T',
+          url: 'https://x',
+          publisher_name: null,
+          published_at: new Date().toISOString(),
+          isSafetyFlagged: false,
+        },
+      ],
       isLoading: false,
     });
     render(<TripNewsSection countryIds={['c1']} />);
