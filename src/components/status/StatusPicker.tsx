@@ -72,6 +72,7 @@ function toForm(s: UserStatus | null): FormState {
       in_directory: false,
       in_groups: false,
       in_discovery: false,
+      to_friends: false,
     },
   };
 }
@@ -260,6 +261,7 @@ export function StatusPicker({ open, onOpenChange }: StatusPickerProps) {
             </p>
             {(
               [
+                ['to_friends', 'My friends, when I am online'],
                 ['in_directory', 'On your public profile and in the user directory'],
                 ['global_dot', 'Show a presence dot anywhere your avatar appears'],
                 ['in_groups', 'Other members of your groups'],
