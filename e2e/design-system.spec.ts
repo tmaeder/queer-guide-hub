@@ -791,3 +791,48 @@ test.describe('design system: visual snapshots', () => {
     });
   });
 });
+
+// Deterministic surfaces exercise compiled CSS without depending on live inventory.
+test.describe('design system: hover motion', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/');
+    await page.waitForSelector('main');
+    await page.evaluate(() => {
+      const fixture = document.createElement('div');
+      fixture.style.cssText =
+        'position:fixed;top:100px;left:40px;z-index:2147483647;padding:24px;background:white';
+      fixture.innerHTML =
+        '<a href="#" id="motion-card" class="group card-lift block p-6">Card<span id="motion-photo" class="img-lazy-fade loaded block group-hover:scale-[1.025] motion-reduce:scale-100">Photo</span></a>';
+      document.body.append(fixture);
+    });
+  });
+
+  test('hover preserves contrast and smoothly zooms photos, then returns to rest', async ({
+    page,
+  }) => {
+    const card = page.locator('#motion-card');
+    const photo = page.locator('#motion-photo');
+    await card.hover();
+    await expect(card).toHaveCSS('opacity', '1');
+    await expect(card).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, -2)');
+    await expect(photo).toHaveCSS('scale', '1.025');
+    expect(await photo.evaluate((el) => getComputedStyle(el).transitionProperty)).toContain(
+      'scale',
+    );
+    await page.mouse.move(900, 700);
+    await expect(card).toHaveCSS('transform', 'none');
+    await expect(photo).toHaveCSS('scale', 'none');
+  });
+
+  test('keyboard focus lifts cards; reduced motion keeps cards and photos still', async ({
+    page,
+  }) => {
+    const card = page.locator('#motion-card');
+    await card.focus();
+    await expect(card).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, -2)');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await card.hover();
+    await expect(card).toHaveCSS('transform', 'none');
+    await expect(page.locator('#motion-photo')).toHaveCSS('scale', '1');
+  });
+});
