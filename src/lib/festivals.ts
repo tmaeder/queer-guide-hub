@@ -1,5 +1,6 @@
 import { differenceInCalendarDays, format, type Locale } from 'date-fns';
 import { calendarDaysUntil } from '@/lib/eventTiming';
+import { isDateOnlyEvent } from '@/lib/event-time';
 
 /**
  * Pure helpers shared by /festivals and /festivals/:slug. Kept out of the
@@ -11,18 +12,29 @@ export interface DatedEdition {
   start_date: string;
   end_date: string | null;
   timezone?: string | null;
+  date_status?: 'confirmed' | 'projected';
 }
 
-// Local calendar day, matching how the span itself is formatted.
-const day = (iso: string) => format(new Date(iso), 'yyyy-MM-dd');
+function displayDate(e: DatedEdition, iso: string): Date {
+  const date = new Date(iso);
+  return isDateOnlyEvent(e.start_date, e.end_date)
+    ? new Date(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), 12)
+    : date;
+}
 
 /** "15–17 Jan", "28 Jan – 2 Feb", "15 Jan" — the year only when asked for. */
-export function festivalDateSpan(e: DatedEdition, locale?: Locale, withYear = false): string {
-  const s = new Date(e.start_date);
-  const end = new Date(e.end_date ?? e.start_date);
+export function festivalDateSpan(
+  e: DatedEdition,
+  locale?: Locale,
+  withYear = false,
+  expected: (month: string) => string = (month) => `Expected ${month}`,
+): string {
+  const s = displayDate(e, e.start_date);
+  const end = displayDate(e, e.end_date ?? e.start_date);
   const y = withYear ? ' yyyy' : '';
   const opts = locale ? { locale } : undefined;
-  if (day(e.start_date) === day(e.end_date ?? e.start_date)) return format(s, `d MMM${y}`, opts);
+  if (e.date_status === 'projected') return expected(format(s, 'MMMM yyyy', opts));
+  if (format(s, 'yyyy-MM-dd') === format(end, 'yyyy-MM-dd')) return format(s, `d MMM${y}`, opts);
   if (format(s, 'yyyy-MM') === format(end, 'yyyy-MM')) {
     return `${format(s, 'd', opts)}–${format(end, `d MMM${y}`, opts)}`;
   }
@@ -36,10 +48,14 @@ export function festivalDateSpan(e: DatedEdition, locale?: Locale, withYear = fa
 
 /** Calendar days the edition spans, inclusive. A one-day event is 1. */
 export function festivalLengthDays(e: DatedEdition): number {
+  if (e.date_status === 'projected') return 0;
   return (
     Math.max(
       0,
-      differenceInCalendarDays(new Date(e.end_date ?? e.start_date), new Date(e.start_date)),
+      differenceInCalendarDays(
+        displayDate(e, e.end_date ?? e.start_date),
+        displayDate(e, e.start_date),
+      ),
     ) + 1
   );
 }
@@ -56,6 +72,7 @@ export function festivalTiming(e: DatedEdition, now = new Date()): FestivalTimin
   const at = now.getTime();
   const endsInDays = calendarDaysUntil(e.end_date ?? e.start_date, at, e.timezone);
   if (endsInDays < 0) return { kind: 'past' };
+  if (e.date_status === 'projected') return { kind: 'later' };
   const inDays = calendarDaysUntil(e.start_date, at, e.timezone);
   if (inDays <= 0) return { kind: 'now', endsInDays };
   if (inDays <= 60) return { kind: 'soon', inDays };

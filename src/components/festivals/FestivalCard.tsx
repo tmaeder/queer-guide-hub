@@ -104,8 +104,8 @@ export const FestivalCard = memo(function FestivalCard({
                   type: 'event',
                   id: edition.id,
                   name: festival.name,
-                  start_date: edition.start_date,
-                  end_date: edition.end_date,
+                  start_date: edition.date_status === 'projected' ? undefined : edition.start_date,
+                  end_date: edition.date_status === 'projected' ? undefined : edition.end_date,
                   place_label: place,
                 },
               }}
@@ -146,7 +146,11 @@ export const FestivalCard = memo(function FestivalCard({
           <h3 className="mt-1 line-clamp-2 text-title font-bold leading-tight">{festival.name}</h3>
           <p className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-13 font-bold tabular-nums">
             <Calendar size={14} className="shrink-0" aria-hidden />
-            <span>{festivalDateSpan(edition, locale)}</span>
+            <span>
+              {festivalDateSpan(edition, locale, false, (month) =>
+                t('events.dateExpected', 'Expected {{month}}', { month }),
+              )}
+            </span>
             {days > 1 && (
               <span className="font-normal text-muted-foreground">
                 {' · '}

@@ -11,6 +11,27 @@ import {
 const ed = (start: string, end: string | null) => ({ start_date: start, end_date: end });
 
 describe('festival display helpers', () => {
+  it('keeps provisional dates to an expected month without a duration or countdown', () => {
+    const provisional = {
+      ...ed('2027-06-13T00:00:00Z', '2027-06-20T00:00:00Z'),
+      date_status: 'projected' as const,
+    };
+    expect(festivalDateSpan(provisional)).toBe('Expected June 2027');
+    expect(festivalDateSpan(provisional, undefined, true, (month) => `Pending: ${month}`)).toBe(
+      'Pending: June 2027',
+    );
+    expect(festivalLengthDays(provisional)).toBe(0);
+    expect(festivalTiming(provisional, new Date('2027-06-15T12:00:00Z'))).toEqual({
+      kind: 'later',
+    });
+  });
+
+  it('preserves confirmed calendar-only dates across viewer timezones', () => {
+    expect(
+      festivalDateSpan(ed('2027-04-23T00:00:00Z', '2027-04-25T00:00:00Z'), undefined, true),
+    ).toBe('23–25 Apr 2027');
+  });
+
   it('formats one day, one month, two months and a year boundary', () => {
     expect(festivalDateSpan(ed('2027-01-15T12:00:00', null))).toBe('15 Jan');
     expect(festivalDateSpan(ed('2027-01-15T12:00:00', '2027-01-17T12:00:00'))).toBe('15–17 Jan');

@@ -2688,7 +2688,7 @@ async function festivalDetail(
   const editions = await fetchRows(
     env,
     'events',
-    'title,slug,start_date,end_date,programme_size,start_date_precision:field_provenance->start_date->>precision,start_time_status:field_provenance->start_date->>time_status',
+    'title,slug,start_date,end_date,date_status,programme_size,start_date_precision:field_provenance->start_date->>precision,start_time_status:field_provenance->start_date->>time_status',
     `festival_id=eq.${stringField(row, 'id')}&duplicate_of_id=is.null&safety_gated=eq.false&order=start_date.desc`,
     20,
   );
@@ -2701,15 +2701,17 @@ async function festivalDetail(
     .reverse();
   const next = upcoming[0] ?? null;
   const day = (iso: string | null | undefined) => (iso ? iso.slice(0, 10) : '');
+  const dateLabel = (edition: Record<string, unknown>) =>
+    stringField(edition, 'date_status') === 'projected'
+      ? `Expected ${new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(stringField(edition, 'start_date')!))}`
+      : `${day(stringField(edition, 'start_date'))} to ${day(stringField(edition, 'end_date') ?? stringField(edition, 'start_date'))}`;
 
   const meta: RouteMeta = {
     title: truncate(`${name}${place ? ` · ${place}` : ''}${TITLE_SUFFIX}`, MAX_TITLE),
     description: truncate(
       stringField(row, 'description') ??
         (next
-          ? `${name} in ${place}: next edition ${day(stringField(next, 'start_date'))} to ${day(
-              stringField(next, 'end_date') ?? stringField(next, 'start_date'),
-            )}, with the full programme.`
+          ? `${name} in ${place}: next edition ${dateLabel(next)}, with the full programme.`
           : `${name} in ${place}: dates and programme.`),
       MAX_DESC,
     ),
@@ -2723,7 +2725,7 @@ async function festivalDetail(
       const n = numField(e, 'programme_size');
       return eslug
         ? `<li><a href="/events/${encodeURIComponent(eslug)}">${escape(title)}</a> — ${escape(
-            day(stringField(e, 'start_date')),
+            dateLabel(e),
           )}${n ? ` (${n} events)` : ''}</li>`
         : '';
     })
@@ -2757,8 +2759,12 @@ async function festivalDetail(
       .map((e) => ({
         '@type': 'Event',
         name: stringField(e, 'title'),
-        startDate: eventDateField(e, 'start_date'),
-        endDate: eventDateField(e, 'end_date'),
+        startDate:
+          stringField(e, 'date_status') === 'projected'
+            ? undefined
+            : eventDateField(e, 'start_date'),
+        endDate:
+          stringField(e, 'date_status') === 'projected' ? undefined : eventDateField(e, 'end_date'),
         url: `${SITE_ORIGIN}/events/${stringField(e, 'slug')}`,
       })),
   };
