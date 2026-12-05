@@ -56,10 +56,12 @@ export function LensVerdictSummary({
   country,
   className = '',
   columns = false,
+  compact = false,
 }: {
   country: Record<string, unknown>;
   className?: string;
   columns?: boolean;
+  compact?: boolean;
 }) {
   const { t } = useTranslation();
   const profile = useMemo(() => computeRightsProfile(country), [country]);
@@ -90,9 +92,11 @@ export function LensVerdictSummary({
       */}
       <ul
         className={
-          columns
-            ? 'm-0 grid list-none gap-4 p-0 sm:grid-cols-3'
-            : 'list-none p-0 m-0 rounded-container bg-surface-container'
+          compact
+            ? 'm-0 grid list-none gap-x-6 gap-y-2 p-0 sm:grid-cols-3'
+            : columns
+              ? 'm-0 grid list-none gap-4 p-0 sm:grid-cols-3'
+              : 'list-none p-0 m-0 rounded-container bg-surface-container'
         }
       >
         {LENS_ORDER.map((lens) => {
@@ -101,14 +105,16 @@ export function LensVerdictSummary({
             <li
               key={lens}
               className={
-                columns
-                  ? 'flex flex-col gap-2 rounded-element bg-surface-container p-4'
-                  : 'flex items-baseline justify-between gap-4 px-4 py-2 first:pt-4 last:pb-4'
+                compact
+                  ? 'flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-1 sm:flex-col sm:items-start'
+                  : columns
+                    ? 'flex flex-col gap-2 rounded-element bg-surface-container p-4'
+                    : 'flex items-baseline justify-between gap-4 px-4 py-2 first:pt-4 last:pb-4'
               }
             >
               <span className="text-13">{t(`rights.lens.${lens}`, LENS_LABEL[lens])}</span>
               <span
-                className={`${columns ? 'text-body' : 'shrink-0 text-13'} ${verdictClass(v.verdict)}`}
+                className={`${columns && !compact ? 'text-body' : 'text-13'} ${verdictClass(v.verdict)}`}
               >
                 {t(`rights.verdict.${v.verdict}`, VERDICT_LABEL[v.verdict])}
               </span>
@@ -122,7 +128,7 @@ export function LensVerdictSummary({
         a promise about a passport check the dataset never made.
       */}
       {profile.trans.notCovered.length > 0 && (
-        <p className="mt-4 text-xs text-muted-foreground max-w-prose">
+        <p className={`${compact ? 'mt-2' : 'mt-4'} text-xs text-muted-foreground max-w-prose`}>
           {t('rights.lens.notCovered', 'Not recorded by our source:')}{' '}
           {profile.trans.notCovered.slice(0, 3).join(', ').toLowerCase()}.
         </p>
