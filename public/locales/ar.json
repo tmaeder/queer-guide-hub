@@ -2778,7 +2778,13 @@
       "unread": "صندوق الوارد، {{count}} غير مقروءة"
     },
     "hub": {
-      "unread": "المركز، {{count}} غير مقروءة"
+      "unread": "المركز، {{count}} غير مقروءة",
+      "friendsOnline_zero": "لا أصدقاء متصلون",
+      "friendsOnline_one": "صديق واحد متصل",
+      "friendsOnline_two": "صديقان متصلان",
+      "friendsOnline_few": "{{count}} أصدقاء متصلون",
+      "friendsOnline_many": "{{count}} صديقًا متصلًا",
+      "friendsOnline_other": "{{count}} صديق متصل"
     }
   },
   "pages": {

@@ -2800,7 +2800,11 @@
       "unread": "Входящие, {{count}} непрочит."
     },
     "hub": {
-      "unread": "Хаб, {{count}} непрочит."
+      "unread": "Хаб, {{count}} непрочит.",
+      "friendsOnline_one": "{{count}} друг онлайн",
+      "friendsOnline_few": "{{count}} друга онлайн",
+      "friendsOnline_many": "{{count}} друзей онлайн",
+      "friendsOnline_other": "{{count}} друга онлайн"
     }
   },
   "pages": {

@@ -2768,7 +2768,9 @@
       "unread": "Caixa de entrada, {{count}} por ler"
     },
     "hub": {
-      "unread": "Hub, {{count}} por ler"
+      "unread": "Hub, {{count}} por ler",
+      "friendsOnline_one": "{{count}} amigo online",
+      "friendsOnline_other": "{{count}} amigos online"
     }
   },
   "pages": {

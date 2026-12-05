@@ -8,10 +8,12 @@ import { MemoryRouter } from 'react-router';
 let mockUser: { id: string; email?: string } | null = null;
 let mockUnread = 0;
 let mockTrips = 0;
+let mockOnlineFriendIds: string[] | null = null;
 const navigateSpy = vi.fn();
 const hapticSpy = vi.fn();
 
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: mockUser }) }));
+vi.mock('@/hooks/useFriendIds', () => ({ useOnlineFriendIds: () => mockOnlineFriendIds }));
 vi.mock('@/hooks/useProfile', () => ({ useProfile: () => ({ profile: null }) }));
 vi.mock('@/hooks/useInboxFeed', () => ({
   useInboxRealtime: () => undefined,
@@ -60,6 +62,7 @@ describe('MobileBottomNav', () => {
     mockUser = null;
     mockUnread = 0;
     mockTrips = 0;
+    mockOnlineFriendIds = null;
     navigateSpy.mockClear();
     hapticSpy.mockClear();
   });
@@ -160,6 +163,25 @@ describe('MobileBottomNav', () => {
     mockUser = { id: 'u-1' };
     renderAt('/');
     expect(screen.queryByText('0')).toBeNull();
+  });
+
+  it('marks the Hub tab with a dot when a friend is online', () => {
+    mockUser = { id: 'u-1' };
+    mockOnlineFriendIds = ['f-1', 'f-2'];
+    renderAt('/');
+    expect(screen.getByTestId('nav-status-dot')).toBeInTheDocument();
+    expect(screen.getByText('2 friends online')).toBeInTheDocument();
+  });
+
+  it('shows no online dot when no friend is online or the list is loading', () => {
+    mockUser = { id: 'u-1' };
+    mockOnlineFriendIds = [];
+    const { unmount } = renderAt('/');
+    expect(screen.queryByTestId('nav-status-dot')).toBeNull();
+    unmount();
+    mockOnlineFriendIds = null;
+    renderAt('/');
+    expect(screen.queryByTestId('nav-status-dot')).toBeNull();
   });
 
   it('puts the Hub panel (inbox + sections) in the Hub sheet for signed-in members', async () => {

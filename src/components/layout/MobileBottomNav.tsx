@@ -11,6 +11,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useProfile } from '@/hooks/useProfile';
 import { useInboxBadge } from '@/hooks/useInboxBadge';
 import { useInboxRealtime, useInboxUnreadCounts } from '@/hooks/useInboxFeed';
+import { useOnlineFriendIds } from '@/hooks/useFriendIds';
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { useHaptics } from '@/hooks/useHaptics';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -72,6 +73,8 @@ export function MobileBottomNav() {
   // (ref-counted, so md+ sharing it with the header costs nothing).
   useInboxRealtime();
   const unread = useInboxUnreadCounts().all;
+  // Friends who share their online status and are online now (null while loading).
+  const onlineFriends = useOnlineFriendIds(user?.id)?.length ?? 0;
 
   const [sheetOpen, setSheetOpen] = useState(false);
   const [sheetByPointer, setSheetByPointer] = useState(false);
@@ -239,6 +242,13 @@ export function MobileBottomNav() {
                 badgeLabel={
                   isHub
                     ? t('header.hub.unread', 'Hub, {{count}} unread', { count: unread })
+                    : undefined
+                }
+                statusDotLabel={
+                  isHub && user && onlineFriends > 0
+                    ? t('header.hub.friendsOnline', '{{count}} friends online', {
+                        count: onlineFriends,
+                      })
                     : undefined
                 }
                 longPress={isExplore ? exploreLongPress : undefined}

@@ -2768,7 +2768,9 @@
       "unread": "Posta in arrivo, {{count}} non lette"
     },
     "hub": {
-      "unread": "Hub, {{count}} non lette"
+      "unread": "Hub, {{count}} non lette",
+      "friendsOnline_one": "{{count}} amico online",
+      "friendsOnline_other": "{{count}} amici online"
     }
   },
   "pages": {
