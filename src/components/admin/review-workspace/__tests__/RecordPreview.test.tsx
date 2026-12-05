@@ -31,3 +31,38 @@ describe('RecordPreview', () => {
     expect(screen.getByText('bar')).toBeInTheDocument();
   });
 });
+
+it.each([
+  ['cover_image_url', 'https://images.example/old', 'https://images.example/new'],
+  ['curated_image_url', null, { value: 'https://images.example/curated' }],
+  ['cover_photo_url', null, { url: 'https://images.example/photo' }],
+])('previews %s proposals inline', (field, current, proposed) => {
+  render(
+    <RecordPreview
+      record={{ [field]: current }}
+      title="Berlin"
+      flags={[{ field, reason: 'Photo approval', proposed }]}
+    />,
+  );
+  const images = screen.getAllByRole('img');
+  expect(images).toHaveLength(current ? 2 : 1);
+  expect(images.at(-1)).toHaveAttribute(
+    'src',
+    typeof proposed === 'string' ? proposed : ('value' in proposed ? proposed.value : proposed.url),
+  );
+});
+
+it('keeps website proposals as links and rejects unsafe image URLs', () => {
+  render(
+    <RecordPreview
+      record={{}}
+      title="Berlin"
+      flags={[
+        { field: 'website', reason: 'Website', proposed: 'https://example.com' },
+        { field: 'cover_image_url', reason: 'Photo', proposed: 'javascript:alert(1)' },
+      ]}
+    />,
+  );
+  expect(screen.getByRole('link')).toHaveAttribute('href', 'https://example.com/');
+  expect(screen.queryByRole('img')).not.toBeInTheDocument();
+});

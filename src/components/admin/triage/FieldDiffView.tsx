@@ -28,12 +28,12 @@ export function FieldDiffView({ diffs }: FieldDiffViewProps) {
           {d.oldValue !== undefined && d.oldValue !== null && (
             <div className="mb-1 border-l-2 border-border pl-2 text-xs text-muted-foreground opacity-75">
               <span className="sr-only">Existing value: </span>
-              <StructuredValue value={d.oldValue} />
+              <StructuredValue value={d.oldValue} field={d.field} />
             </div>
           )}
           <div className={cn('border-l-2 border-foreground pl-2 text-xs font-medium')}>
             <span className="sr-only">Proposed value: </span>
-            <StructuredValue value={d.newValue} />
+            <StructuredValue value={d.newValue} field={d.field} />
           </div>
         </div>
       ))}

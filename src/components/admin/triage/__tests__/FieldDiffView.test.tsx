@@ -47,11 +47,29 @@ describe('computeFieldDiffs', () => {
 
   it('only emits keys whose values changed', () => {
     const diffs = computeFieldDiffs({ a: 1, b: 2 }, { a: 1, b: 3, c: 4 });
-    expect(diffs.map(d => d.field).sort()).toEqual(['b', 'c']);
+    expect(diffs.map((d) => d.field).sort()).toEqual(['b', 'c']);
   });
 
   it('uses deep equality via JSON.stringify', () => {
     const diffs = computeFieldDiffs({ a: { x: 1 } }, { a: { x: 1 } });
     expect(diffs).toEqual([]);
   });
+});
+
+it('previews existing and proposed cover photos in field diffs', () => {
+  render(
+    <FieldDiffView
+      diffs={[
+        {
+          field: 'cover_image_url',
+          oldValue: 'https://example.org/old.jpg',
+          newValue: 'https://example.org/new.jpg',
+        },
+      ]}
+    />,
+  );
+  expect(screen.getAllByRole('img').map((image) => image.getAttribute('src'))).toEqual([
+    'https://example.org/old.jpg',
+    'https://example.org/new.jpg',
+  ]);
 });
