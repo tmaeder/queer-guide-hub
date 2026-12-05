@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { untypedRpc } from '@/integrations/supabase/untyped';
 import { useGlobalPresence } from '@/hooks/useConversationPresence';
 import { useFriendProfiles, type FriendProfile } from '@/hooks/useFriendProfiles';
 
@@ -35,17 +36,39 @@ export function useFriendIds(userId: string | null | undefined) {
 }
 
 /**
+ * Friends who opted into the friends-only online status and sent a heartbeat
+ * in the last 2 minutes. The server checks the friendship, so this never
+ * returns anyone else.
+ */
+export function useFriendsOnlineViaHeartbeat(userId: string | null | undefined) {
+  return useQuery({
+    queryKey: ['online-friends-heartbeat', userId],
+    enabled: !!userId,
+    staleTime: 30_000,
+    refetchInterval: 60_000,
+    refetchIntervalInBackground: false,
+    queryFn: async (): Promise<string[]> => {
+      const { data, error } = await untypedRpc<{ user_id: string }[]>('get_online_friends');
+      if (error) throw new Error(error.message);
+      return (data ?? []).map((row) => row.user_id);
+    },
+  });
+}
+
+/**
  * The ids of the caller's friends who are online now, sorted, or null while
- * the friend list loads. Presence only carries users who opted into the
- * global online dot (presence_visibility.global_dot), so this lists the
- * friends who chose to be visible, never everyone who is connected.
+ * the friend list loads. Two sources, both opt-in: the global online dot
+ * (presence_visibility.global_dot, visible to everyone) and the friends-only
+ * heartbeat (presence_visibility.to_friends). Never everyone who is connected.
  */
 export function useOnlineFriendIds(userId: string | null | undefined): string[] | null {
   const { data: friendIds } = useFriendIds(userId);
   const onlineUsers = useGlobalPresence();
+  const { data: heartbeatIds } = useFriendsOnlineViaHeartbeat(userId);
   if (!friendIds) return null;
+  const viaHeartbeat = new Set(heartbeatIds ?? []);
   const ids: string[] = [];
-  for (const id of friendIds) if (onlineUsers.has(id)) ids.push(id);
+  for (const id of friendIds) if (onlineUsers.has(id) || viaHeartbeat.has(id)) ids.push(id);
   return ids.sort();
 }
 

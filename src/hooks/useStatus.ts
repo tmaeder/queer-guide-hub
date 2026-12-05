@@ -60,6 +60,7 @@ function parseVisibility(v: unknown): PresenceVisibility {
     in_directory: Boolean(obj.in_directory),
     in_groups: Boolean(obj.in_groups),
     in_discovery: Boolean(obj.in_discovery),
+    to_friends: Boolean(obj.to_friends),
   };
 }
 

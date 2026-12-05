@@ -11,6 +11,12 @@ export interface PresenceVisibility {
   in_directory: boolean;
   in_groups: boolean;
   in_discovery: boolean;
+  /**
+   * Friends-only online status. NOT on a Realtime channel: it goes through the
+   * server-checked heartbeat (touch_online_heartbeat / get_online_friends),
+   * because a channel filter in the browser would still let anyone read it.
+   */
+  to_friends: boolean;
 }
 
 export const DEFAULT_PRESENCE_VISIBILITY: PresenceVisibility = {
@@ -18,6 +24,7 @@ export const DEFAULT_PRESENCE_VISIBILITY: PresenceVisibility = {
   in_directory: false,
   in_groups: false,
   in_discovery: false,
+  to_friends: false,
 };
 
 export function channelName(scope: PresenceScope, id?: string): string {
