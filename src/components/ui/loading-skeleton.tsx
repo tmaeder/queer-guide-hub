@@ -50,31 +50,31 @@ export function LoadingTableSkeleton({
 export function LoadingTableRowSkeleton({ columns, rows = 3 }: { columns: number; rows?: number }) {
   const { t } = useTranslation();
   const { visible, slow } = useLoaderDelay(true);
-  if (slow) {
-    return (
-      <tr>
-        <td colSpan={columns} className="p-4">
-          <span role="status" aria-live="polite">
-            {t('common.loadingSlow', 'This is taking longer than expected.')}
-          </span>
-        </td>
-      </tr>
-    );
-  }
   return (
     <>
       {Array.from({ length: rows }).map((_, r) => (
-        <tr key={r} className={visible ? undefined : 'invisible'}>
-          {Array.from({ length: columns }).map((_, c) => (
-            <td key={c} className="p-4">
-              {r === 0 && c === 0 && (
-                <span className="sr-only" role="status" aria-live="polite">
-                  {t('common.loading', 'Loading')}
-                </span>
-              )}
-              <Skeleton className="h-4" style={{ width: c === 0 ? '70%' : '45%' }} />
+        <tr key={r} data-loading-phase={slow ? 'slow' : visible ? 'loading' : 'pending'}>
+          {slow && r === 0 ? (
+            <td colSpan={columns} className="p-4 text-sm text-muted-foreground">
+              <span role="status" aria-live="polite">
+                {t('common.loadingSlow', 'This is taking longer than expected.')}
+              </span>
             </td>
-          ))}
+          ) : (
+            Array.from({ length: columns }).map((_, c) => (
+              <td key={c} className="p-4">
+                {r === 0 && c === 0 && (
+                  <span className="sr-only" role="status" aria-live="polite">
+                    {t('common.loading', 'Loading')}
+                  </span>
+                )}
+                <Skeleton
+                  className={cn('h-4', (!visible || slow) && 'invisible')}
+                  style={{ width: c === 0 ? '70%' : '45%' }}
+                />
+              </td>
+            ))
+          )}
         </tr>
       ))}
     </>

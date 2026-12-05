@@ -29,18 +29,33 @@ describe('shared public and admin loading behavior', () => {
       vi.useFakeTimers();
       const { container } = render(<Component />);
       const status = screen.getByRole('status');
-      expect(status).toHaveClass('invisible');
+      expect(status).toHaveAttribute('data-loading-phase', 'pending');
       act(() => void vi.advanceTimersByTime(399));
-      expect(status).toHaveClass('invisible');
+      expect(status).toHaveAttribute('data-loading-phase', 'pending');
       act(() => void vi.advanceTimersByTime(1));
-      expect(status).not.toHaveClass('invisible');
+      expect(status).toHaveAttribute('data-loading-phase', 'loading');
       expect(container.querySelector('[stroke="hsl(var(--track-pink))"]')).toBeNull();
       act(() => void vi.advanceTimersByTime(7600));
       expect(screen.getByText(/taking longer than expected/i)).toBeInTheDocument();
-      expect(container.querySelector('.animate-pulse, .track-loader')).toBeNull();
+      expect(status).toHaveAttribute('data-loading-phase', 'slow');
+      expect(container.querySelector('[data-loading-visuals]')).toHaveClass('invisible');
       expect(screen.getAllByRole('status')).toHaveLength(1);
     },
   );
+
+  it('keeps placeholder nodes mounted when a slow request needs recovery', () => {
+    vi.useFakeTimers();
+    const { container } = render(
+      <LoadingRegion label="Loading places">
+        <div data-testid="reserved-placeholder" style={{ height: 320 }} />
+      </LoadingRegion>,
+    );
+    const placeholder = screen.getByTestId('reserved-placeholder');
+    expect(screen.getByRole('status', { name: 'Loading places' })).not.toHaveClass('invisible');
+    act(() => void vi.advanceTimersByTime(8000));
+    expect(screen.getByTestId('reserved-placeholder')).toBe(placeholder);
+    expect(container.querySelector('[data-loading-visuals]')).toHaveClass('invisible');
+  });
 
   it('offers an actual retry callback in the shared slow state', () => {
     vi.useFakeTimers();
@@ -65,11 +80,11 @@ describe('shared public and admin loading behavior', () => {
       </table>,
     );
     expect(container.querySelectorAll('tbody > tr')).toHaveLength(2);
-    expect(container.querySelector('tr')).toHaveClass('invisible');
+    expect(container.querySelector('tr')).toHaveAttribute('data-loading-phase', 'pending');
     act(() => void vi.advanceTimersByTime(400));
-    expect(container.querySelector('tr')).not.toHaveClass('invisible');
+    expect(container.querySelector('tr')).toHaveAttribute('data-loading-phase', 'loading');
     act(() => void vi.advanceTimersByTime(7600));
-    expect(container.querySelectorAll('tbody > tr')).toHaveLength(1);
+    expect(container.querySelectorAll('tbody > tr')).toHaveLength(2);
     expect(container.querySelector('td')).toHaveAttribute('colspan', '4');
     expect(screen.getByRole('status')).toHaveTextContent(/taking longer than expected/i);
   });

@@ -43,7 +43,9 @@ import type { MapShellFilters } from '@/components/map/MapShell.types';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select';
 import { TransitIcon } from '@/components/transit/TransitIcon';
-import { EmptyState, LoadingTimeout, ErrorState } from '@/components/ui/EmptyState';
+import { LoadingRegion } from '@/components/ui/loading-region';
+import { SkeletonCard } from '@/components/ui/skeleton';
+import { EmptyState, ErrorState } from '@/components/ui/EmptyState';
 import { LoadMore } from '@/components/transit/LoadMore';
 import { MapPin, Grid, Map } from '@/components/icons';
 import type { Database } from '@/integrations/supabase/types';
@@ -251,7 +253,6 @@ const Venues = () => {
     filteredTotal,
     loadMore,
     loadingMore,
-    loadingTimedOut,
     refetch,
   } = useVenuesFeed(feedRequest);
 
@@ -512,13 +513,16 @@ const Venues = () => {
               {error && !loading && <ErrorState message={error} onRetry={refetch} />}
 
               {loading && (
-                <div className={gridClass}>
+                <LoadingRegion
+                  label={t('cities.detail.loadingVenues', 'Loading venues')}
+                  onRetry={refetch}
+                  className={gridClass}
+                >
                   {Array.from({ length: 8 }).map((_, i) => (
-                    <VenueCard key={i} loading />
+                    <SkeletonCard key={i} />
                   ))}
-                </div>
+                </LoadingRegion>
               )}
-              {loading && loadingTimedOut && <LoadingTimeout onRetry={refetch} />}
 
               {!loading &&
                 !error &&

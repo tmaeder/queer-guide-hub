@@ -118,7 +118,8 @@ describe('CityCards — card', () => {
   it('shows a recoverable state when the city query fails', async () => {
     state.error = new Error('offline');
     renderWithProviders(<CityCards />);
-    expect(await screen.findByRole('status')).toHaveTextContent('This section could not load');
+    await screen.findByText('This section could not load');
+    expect(screen.getByRole('status')).toHaveTextContent('This section could not load');
     expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
   });
 });

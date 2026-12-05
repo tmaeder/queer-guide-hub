@@ -16,6 +16,33 @@ export interface UserRelationship {
   updated_at: string;
 }
 
+/**
+ * Delete every row that ties `me` to `target`: my own row of any type (cancel,
+ * unfriend, unblock) plus a friend row they sent me (unfriend a friendship they
+ * started). A block THEY placed on me is never matched, and RLS refuses it anyway.
+ */
+export function clearRelationshipWith(me: string, target: string) {
+  return supabase
+    .from('user_relationships')
+    .delete()
+    .or(
+      `and(user_id.eq.${me},target_user_id.eq.${target}),` +
+        `and(user_id.eq.${target},target_user_id.eq.${me},relationship_type.eq.friend)`,
+    );
+}
+
+/** Block `target`, first dropping any friendship/request between us (the pair is UNIQUE). */
+export async function blockUserAs(me: string, target: string) {
+  const cleared = await clearRelationshipWith(me, target);
+  if (cleared.error) return cleared;
+  return supabase.from('user_relationships').insert({
+    user_id: me,
+    target_user_id: target,
+    relationship_type: 'block',
+    status: 'accepted',
+  });
+}
+
 export function useUserRelationships() {
   const { user } = useAuth();
   const { toast } = useToast();
@@ -59,6 +86,14 @@ export function useUserRelationships() {
   const addFriend = async (targetUserId: string) => {
     if (!user) return { error: 'Not authenticated' };
 
+    const theirRequest = relationships.find(
+      (r) =>
+        r.user_id === targetUserId &&
+        r.target_user_id === user.id &&
+        r.relationship_type === 'friend',
+    );
+    if (theirRequest) return acceptFriendRequest(theirRequest.id);
+
     try {
       const { error } = await supabase
         .from('user_relationships')
@@ -83,7 +118,8 @@ export function useUserRelationships() {
       console.error('Error sending friend request:', error);
       toast({
         title: "Error",
-        description: message || "Failed to send friend request",
+        // Generic on purpose: the RLS message would reveal a block.
+        description: "Failed to send friend request",
         variant: "destructive",
       });
       return { error: message };
@@ -95,15 +131,7 @@ export function useUserRelationships() {
     if (!user) return { error: 'Not authenticated' };
 
     try {
-      const { error } = await supabase
-        .from('user_relationships')
-        .insert({
-          user_id: user.id,
-          target_user_id: targetUserId,
-          relationship_type: 'block',
-          status: 'accepted'
-        });
-
+      const { error } = await blockUserAs(user.id, targetUserId);
       if (error) throw error;
 
       toast({
@@ -188,12 +216,7 @@ export function useUserRelationships() {
     if (!user) return { error: 'Not authenticated' };
 
     try {
-      const { error } = await supabase
-        .from('user_relationships')
-        .delete()
-        .eq('user_id', user.id)
-        .eq('target_user_id', targetUserId);
-
+      const { error } = await clearRelationshipWith(user.id, targetUserId);
       if (error) throw error;
 
       toast({
@@ -230,7 +253,8 @@ export function useUserRelationships() {
     if (sentRelationship) {
       return {
         type: sentRelationship.relationship_type,
-        status: sentRelationship.status,
+        status:
+          sentRelationship.status === 'rejected' ? ('pending' as const) : sentRelationship.status,
         direction: 'sent' as const,
         relationship: sentRelationship
       };
