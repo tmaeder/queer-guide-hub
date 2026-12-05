@@ -4544,3 +4544,57 @@ label a:hover {
 .reduce-motion .motion-accordion {
   animation: none;
 }
+
+/* One quiet rhythm for every placeholder, with a distinct optional wave. */
+@keyframes skeleton-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.65;
+  }
+}
+@keyframes skeleton-wave {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+.skeleton-pulse {
+  animation: skeleton-breathe var(--motion-shimmer) ease-in-out infinite;
+}
+.skeleton-wave::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, hsl(var(--card) / 0.6), transparent);
+  animation: skeleton-wave var(--motion-shimmer) var(--ease-smooth) infinite;
+}
+[data-loading-phase='pending'] :is(.skeleton-pulse, .track-loader),
+[data-loading-phase='pending'] .skeleton-wave::after {
+  animation-play-state: paused;
+}
+[data-loading-phase='slow'] :is(.skeleton-pulse, .track-loader),
+[data-loading-phase='slow'] .skeleton-wave::after,
+.reduce-motion .skeleton-pulse,
+.reduce-motion .skeleton-wave::after {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-pulse,
+  .skeleton-wave::after {
+    animation: none;
+  }
+}
+
+.state-actions > :is(button, a) {
+  height: auto;
+  max-width: 100%;
+  min-height: 44px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding-block: 0.75rem;
+}

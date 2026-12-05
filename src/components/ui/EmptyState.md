@@ -1,45 +1,11 @@
-# `EmptyState`
+# Shared empty and recovery states
 
-Source: [`EmptyState.tsx`](./EmptyState.tsx)
+`EmptyState` distinguishes an empty collection from a filtered collection with no matches. It keeps the existing surface, uses a quiet icon plate, a body-family heading, a readable description, and actions that stack on small screens and wrap long labels.
 
-## Purpose
+- Supply an actionable title and a short explanation.
+- Use `variant="filtered"` with `activeFilters` and `onResetFilters` when filters caused the empty result.
+- Offer a primary action only when it helps the visitor move forward. Optional secondary actions and custom children retain their handlers.
+- `LoadingTimeout` and `ErrorState` share the same spacing and action treatment. Errors remain alerts; retry controls invoke the supplied callback.
+- Decorative icons stay hidden from assistive technology. Public empty regions are named by their heading.
 
-One-line: shadcn-as-MUI wrapper for the `EmptyState` primitive. See
-`src/components/ui/README.md` for the wrapper architecture.
-
-## Variants
-
-See the component source for `variant`, `size`, and other prop
-options. The shadcn API surface is preserved; the underlying
-implementation uses MUI 7.
-
-## States
-
-Default · hover · active · focus · disabled. Loading where applicable.
-
-## Accessibility
-
-- Ships with MUI's keyboard + ARIA defaults.
-- All interactive variants meet WCAG 2.2 AA when used with the
-  default theme. Verified by `e2e/a11y-public-routes.spec.ts` and
-  per-component vitest tests in `__tests__/`.
-
-## Do / Don't
-
-- **Do** import from `@/components/ui/EmptyState`.
-- **Do** take radius from the semantic trio (`rounded-container`/
-  `rounded-element`/`rounded-badge`) and avoid the soft `shadow-*`
-  ramp. Enforced by `__tests__/token-compliance.test.tsx` for the
-  canonical primitives.
-- **Don't** import the underlying MUI component directly when this
-  wrapper exists.
-- **Don't** introduce hardcoded color literals — use theme tokens
-  (`theme.palette.*`) or CSS variables (`hsl(var(--foreground))`).
-
-## Example
-
-```tsx
-import { /* exports */ } from '@/components/ui/EmptyState';
-
-// minimal usage — see source for the full prop surface.
-```
+Admin tables use `AdminEmpty` for the same hierarchy in a compact, card-free layout. Keep inline hints compact instead of wrapping them in a full empty panel.

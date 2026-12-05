@@ -25,7 +25,7 @@
  * page whose filters never applied at all.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -166,15 +166,17 @@ describe('/events — every query carries the active filters', () => {
     renderAt(CITY_LINK);
     const pageOneFilters = await waitForFilteredPageOne();
 
-    eventsState.loading = true;
-    eventsState.loadingTimedOut = true;
-    renderAt(CITY_LINK);
-    await waitForFilteredPageOne();
-
-    await userEvent.click(screen.getAllByRole('button', { name: /try again|retry/i })[0]);
-    // Retry re-runs the SAME request: a refetch, with the filters unchanged.
-    await waitFor(() => expect(refetch).toHaveBeenCalled());
-    expect(currentFilters()).toEqual(pageOneFilters);
+    vi.useFakeTimers();
+    try {
+      eventsState.loading = true;
+      renderAt(CITY_LINK);
+      act(() => void vi.advanceTimersByTime(8000));
+      fireEvent.click(screen.getByRole('button', { name: /try again|retry/i }));
+      expect(refetch).toHaveBeenCalled();
+      expect(currentFilters()).toEqual(pageOneFilters);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('an unfiltered /events still queries unfiltered (control for the assertions above)', async () => {

@@ -2,7 +2,6 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { LucideIcon, X } from '@/components/icons';
 
 interface EmptyStateAction {
@@ -37,6 +36,10 @@ interface EmptyStateProps {
   children?: React.ReactNode;
 }
 
+const stateContent = 'flex min-w-0 flex-col items-center px-6 py-10 text-center sm:px-8 md:py-12';
+const stateActions =
+  'state-actions flex w-full flex-col items-stretch justify-center gap-4 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center';
+
 export const EmptyState = ({
   icon: Icon,
   title,
@@ -51,34 +54,42 @@ export const EmptyState = ({
   children,
 }: EmptyStateProps) => {
   const { t } = useTranslation();
+  const titleId = React.useId();
+  const hasActions =
+    primaryAction || secondaryAction || (variant === 'filtered' && onResetFilters) || children;
   // Neutral empties stay quiet; encouraging / playful ones get the ink icon.
   const iconTone = mood === 'neutral' ? 'text-muted-foreground' : 'text-foreground';
 
   return (
-    <Card>
-      {/* CardContent is pt-0 by default (it expects a CardHeader above); an
-          empty state has none, so it sets its own vertical padding. */}
-      <CardContent className="px-6 py-10 text-center md:py-12">
+    <Card data-slot="empty-state" data-variant={variant} role="region" aria-labelledby={titleId}>
+      <CardContent className={stateContent}>
         <div
           aria-hidden
-          className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-muted"
+          className="mx-auto mb-4 flex size-12 items-center justify-center rounded-full bg-muted"
         >
-          <Icon size={28} className={iconTone} />
+          <Icon size={24} className={iconTone} />
         </div>
-        {/* A card title, not a page heading: Space Grotesk via font-sans, the
-            documented opt-out from the h2 display face. */}
-        <h2 className="mb-2 font-sans text-title font-bold">{title}</h2>
-        <p className="mx-auto mb-6 max-w-md text-15 leading-relaxed text-muted-foreground">
+        {/* Content titles use the body family rather than the page display face. */}
+        <h2
+          id={titleId}
+          className="mb-2 max-w-lg break-words font-sans text-title font-bold text-balance"
+        >
+          {title}
+        </h2>
+        <p className="mx-auto max-w-md text-15 leading-relaxed text-muted-foreground">
           {description}
         </p>
         {variant === 'filtered' && activeFilters && activeFilters.length > 0 && (
           <div
-            className="flex flex-wrap gap-2 justify-center mb-6"
+            className="mt-6 flex max-w-full flex-wrap justify-center gap-2"
             data-testid="empty-state-active-filters"
           >
             {activeFilters.map((chip, i) => (
-              <Badge key={`${chip.label}-${i}`} variant="outline" className="gap-1 pr-1">
-                {chip.label}
+              <span
+                key={`${chip.label}-${i}`}
+                className="inline-flex max-w-full items-center gap-1 rounded-element bg-muted ps-4 pe-1 text-13"
+              >
+                <span className="min-w-0 break-words">{chip.label}</span>
                 <button
                   type="button"
                   onClick={chip.onRemove}
@@ -87,37 +98,39 @@ export const EmptyState = ({
                 >
                   <X className="h-3 w-3" />
                 </button>
-              </Badge>
+              </span>
             ))}
           </div>
         )}
-        <div className="flex flex-wrap justify-center gap-2">
-          {primaryAction && (
-            <Button
-              variant={primaryAction.variant || 'default'}
-              onClick={primaryAction.onClick}
-              className="px-6"
-            >
-              {primaryAction.label}
-            </Button>
-          )}
-          {secondaryAction ? (
-            <Button
-              variant={secondaryAction.variant || 'outline'}
-              onClick={secondaryAction.onClick}
-            >
-              {secondaryAction.label}
-            </Button>
-          ) : (
-            variant === 'filtered' &&
-            onResetFilters && (
-              <Button variant="outline" onClick={onResetFilters}>
-                {resetFiltersLabel ?? t('common.resetFilters', 'Reset filters')}
+        {hasActions && (
+          <div className={`${stateActions} mt-6`}>
+            {primaryAction && (
+              <Button
+                variant={primaryAction.variant || 'default'}
+                onClick={primaryAction.onClick}
+                className="px-6"
+              >
+                {primaryAction.label}
               </Button>
-            )
-          )}
-          {children}
-        </div>
+            )}
+            {secondaryAction ? (
+              <Button
+                variant={secondaryAction.variant || 'outline'}
+                onClick={secondaryAction.onClick}
+              >
+                {secondaryAction.label}
+              </Button>
+            ) : (
+              variant === 'filtered' &&
+              onResetFilters && (
+                <Button variant="outline" onClick={onResetFilters}>
+                  {resetFiltersLabel ?? t('common.resetFilters', 'Reset filters')}
+                </Button>
+              )
+            )}
+            {children}
+          </div>
+        )}
       </CardContent>
     </Card>
   );
@@ -141,8 +154,8 @@ export const LoadingTimeout = ({ message, onRetry }: LoadingTimeoutProps) => {
     );
   return (
     <Card>
-      <CardContent className="pt-6">
-        <p className="mb-4 text-15 text-muted-foreground">{text}</p>
+      <CardContent className={stateContent}>
+        <p className="mb-6 max-w-md text-15 leading-relaxed text-muted-foreground">{text}</p>
         <Button variant="outline" onClick={onRetry}>
           {t('common.tryAgain', 'Try Again')}
         </Button>
@@ -186,17 +199,19 @@ export const ErrorState = ({
     t('common.errorLoadingData', 'Something went wrong while loading data. Please try again.');
   return (
     <Card>
-      <CardContent className="pt-6">
-        <div role="alert" aria-live="polite">
+      <CardContent className={stateContent}>
+        <div role="alert" aria-live="polite" className="w-full">
           <h2
-            className={`font-sans text-title font-bold text-destructive ${description ? 'mb-2' : 'mb-4'}`}
+            className={`mx-auto max-w-lg break-words font-sans text-title font-bold text-destructive text-balance ${description ? 'mb-2' : 'mb-4'}`}
           >
             {headline}
           </h2>
           {description && (
-            <p className="mb-4 max-w-md text-15 text-muted-foreground">{description}</p>
+            <p className="mx-auto mb-6 max-w-md text-15 leading-relaxed text-muted-foreground">
+              {description}
+            </p>
           )}
-          <div className="flex flex-wrap gap-4">
+          <div className={stateActions}>
             {primaryAction && (
               <Button variant={primaryAction.variant ?? 'default'} onClick={primaryAction.onClick}>
                 {primaryAction.label}

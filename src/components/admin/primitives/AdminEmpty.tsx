@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Inbox, type LucideIcon } from '@/components/icons';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 export interface AdminEmptyProps {
@@ -28,10 +29,7 @@ export interface AdminEmptyProps {
 /**
  * Empty state for the admin console.
  *
- * Deliberately NOT `@/components/ui/EmptyState`: that one is a Card with a 72px
- * icon circle, `mood` props and useTranslation — the right register for a public
- * page, the wrong one for a dense console, and it would drag i18n into an
- * English-only tree. That mismatch is why it had zero admin consumers.
+ * Keeps the public empty-state hierarchy in a compact, card-free console layout.
  *
  * Distinguishes "nothing exists yet" from "your filters matched nothing", which
  * the ~41 ad-hoc "No X found" strings across admin never did.
@@ -64,12 +62,16 @@ export function AdminEmpty({
 
   return (
     <div
+      data-slot="empty-state"
+      data-variant={filtered ? 'filtered' : 'empty'}
       className={cn(
-        'flex flex-col items-center justify-center px-8 py-16 text-center',
+        'flex flex-col items-center justify-center min-w-0 px-6 py-10 text-center sm:px-8 md:py-12',
         className,
       )}
     >
-      <Icon size={32} className="mb-4 text-muted-foreground" aria-hidden />
+      <span className="mb-4 grid size-10 place-items-center rounded-full bg-muted" aria-hidden>
+        <Icon size={20} className="text-muted-foreground" />
+      </span>
       <p className="text-15 font-medium text-foreground">{headline}</p>
       {(description || filtered) && (
         <p className="mt-1 max-w-md text-13 text-muted-foreground">
@@ -77,15 +79,11 @@ export function AdminEmpty({
         </p>
       )}
       {filtered && onReset && (
-        <button
-          type="button"
-          onClick={onReset}
-          className="mt-4 text-13 font-medium text-foreground underline underline-offset-4"
-        >
+        <Button variant="outline" size="sm" onClick={onReset} className="mt-6">
           Clear filters
-        </button>
+        </Button>
       )}
-      {!filtered && action && <div className="mt-4">{action}</div>}
+      {!filtered && action && <div className="mt-6">{action}</div>}
     </div>
   );
 }

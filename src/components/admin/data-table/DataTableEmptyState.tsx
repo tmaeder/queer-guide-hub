@@ -2,6 +2,7 @@ import { type LucideIcon } from '@/components/icons';
 import type { ReactNode } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { LoadingRegion } from '@/components/ui/loading-region';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AdminEmpty } from '@/components/admin/primitives/AdminEmpty';
 
@@ -58,7 +59,11 @@ export function DataTableEmptyState({
         index === 0 ? 'minmax(0,2fr)' : 'minmax(0,1fr)',
       ).join(' ');
     return (
-      <div className="rounded-container bg-card p-4" role="status" aria-label="Loading records">
+      <LoadingRegion
+        className="rounded-container bg-card p-4"
+        label="Loading records"
+        onRetry={onRetry}
+      >
         {Array.from({ length: 5 }).map((_, index) => (
           <div
             key={index}
@@ -72,7 +77,7 @@ export function DataTableEmptyState({
             ))}
           </div>
         ))}
-      </div>
+      </LoadingRegion>
     );
   }
   if (error) {

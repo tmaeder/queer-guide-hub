@@ -19,17 +19,24 @@ function Skeleton({
 }: SkeletonProps) {
   const variantClass =
     variant === 'circular'
-      ? 'rounded-full'
+      ? 'size-10 shrink-0 rounded-full'
       : variant === 'rectangular'
-        ? 'rounded-container'
+        ? 'h-32 w-full rounded-container'
         : variant === 'text'
-          ? 'rounded-badge h-4'
-          : 'rounded-element';
-  const animClass = animation === false ? '' : 'motion-safe:animate-pulse';
+          ? 'h-4 w-full rounded-badge'
+          : 'h-4 w-full rounded-element';
+  const animClass =
+    animation === false ? '' : animation === 'wave' ? 'skeleton-wave' : 'skeleton-pulse';
   return (
     <div
       data-slot="skeleton"
-      className={cn('bg-muted', variantClass, animClass, className)}
+      aria-hidden="true"
+      className={cn(
+        'relative min-w-0 overflow-hidden bg-muted',
+        variantClass,
+        animClass,
+        className,
+      )}
       style={{ width, height, ...style }}
       {...props}
     />
@@ -41,10 +48,18 @@ function Skeleton({
    Shapes mirror EntityCard / list-row layouts. */
 
 /** Image-over-text card placeholder matching EntityCard's proportions. */
-function SkeletonCard({ className }: { className?: string }) {
+function SkeletonCard({
+  className,
+  aspect = 'card',
+}: {
+  className?: string;
+  aspect?: 'card' | 'hero' | 'portrait';
+}) {
+  const mediaAspect =
+    aspect === 'hero' ? 'aspect-[21/9]' : aspect === 'portrait' ? 'aspect-[3/4]' : 'aspect-[16/10]';
   return (
-    <div className={cn('overflow-hidden rounded-container bg-surface-container', className)}>
-      <Skeleton variant="rectangular" className="aspect-[4/5] w-full rounded-container" />
+    <div className={cn('overflow-hidden rounded-container bg-card shadow-soft', className)}>
+      <Skeleton variant="rectangular" className={cn('h-auto w-full rounded-none', mediaAspect)} />
       <div className="flex flex-col gap-2 p-4">
         <Skeleton variant="text" className="h-3 w-1/3" />
         <Skeleton variant="text" className="h-5 w-3/4" />

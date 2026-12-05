@@ -20,6 +20,6 @@ describe('Loading variants', () => {
   });
   it('InlineLoading renders text', () => {
     render(<InlineLoading text="Wait" />);
-    expect(screen.getByText('Wait')).toBeInTheDocument();
+    expect(screen.getByRole('status', { name: 'Wait' })).toBeInTheDocument();
   });
 });
