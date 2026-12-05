@@ -7,7 +7,8 @@ import { MapPin, BadgeCheck, iconSlug } from '@/components/icons';
 import type { Database } from '@/integrations/supabase/types';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { FavoriteButton } from '@/components/ui/favorite-button';
-import { PageLoadingState } from '@/components/layout/PageLoadingState';
+import { LoadingRegion } from '@/components/ui/loading-region';
+import { SkeletonCard } from '@/components/ui/skeleton';
 import { CardHoverEffect } from '@/components/effects/CardHoverEffect';
 import { SocialSignalBar } from '@/components/social/SocialSignalBar';
 import { SignalIcons } from '@/components/social/signalIcons';
@@ -105,7 +106,9 @@ function VenueCardImpl({
   return (
     <div>
       {loading || !venue ? (
-        <PageLoadingState count={1} />
+        <LoadingRegion>
+          <SkeletonCard aspect={coverAspect} />
+        </LoadingRegion>
       ) : (
         <CardHoverEffect>
           <Card hoverable="group" className="overflow-hidden">

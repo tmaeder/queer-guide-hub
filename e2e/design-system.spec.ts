@@ -889,3 +889,42 @@ test.describe('design system: surface and page motion', () => {
     });
   }
 });
+
+test.describe('design system: loading and empty states', () => {
+  for (const width of [1280, 390]) {
+    test(`venue loading resolves to an actionable empty state at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await neutralizeVisitorGeo(page);
+      let releaseRequests: () => void;
+      const pending = new Promise<void>((resolve) => {
+        releaseRequests = resolve;
+      });
+      await page.route('**/rest/v1/**', async (route) => {
+        await pending;
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          headers: { 'content-range': '*/0' },
+          body: '[]',
+        });
+      });
+      await page.goto('/venues');
+      await dismissCookieBanner(page);
+      const loading = page.getByRole('status', { name: 'Loading venues', exact: true });
+      await expect(loading).toBeVisible();
+      await expect(loading).toHaveAttribute('data-loading-phase', 'loading');
+      const shape = loading.locator('[data-slot="skeleton"]').first();
+      const bounds = await shape.boundingBox();
+      expect(bounds!.width).toBeGreaterThan(width === 1280 ? 200 : 250);
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await expect(shape).toHaveCSS('animation-name', 'none');
+      releaseRequests!();
+      const empty = page.getByRole('region', { name: 'No venues yet', exact: true });
+      await expect(empty).toBeVisible();
+      await expect(empty.getByRole('button', { name: 'Submit a Venue' })).toBeVisible();
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+      ).toBe(true);
+    });
+  }
+});
