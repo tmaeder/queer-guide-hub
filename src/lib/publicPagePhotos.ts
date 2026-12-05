@@ -18,6 +18,32 @@ function pexels(id: number, author: string, slug: string | null, alt: string): P
 }
 
 export const PUBLIC_PHOTOS = {
+  vision: {
+    src: '/images/editorial/anastasiia-nelen-2MTbDD8rD8-1600.webp',
+    srcSet:
+      '/images/editorial/anastasiia-nelen-2MTbDD8rD8-800.webp 800w, /images/editorial/anastasiia-nelen-2MTbDD8rD8-1600.webp 1600w',
+    alt: 'People walking through a railway station beneath a large rainbow banner.',
+    credit: 'Anastasiia Nelen / Unsplash',
+    source: 'https://unsplash.com/photos/_2MTbDD8rD8',
+    objectPosition: '50% 25%',
+  },
+  values: {
+    src: '/images/editorial/sushil-nash-LY--vxKePtE-1600.webp',
+    srcSet:
+      '/images/editorial/sushil-nash-LY--vxKePtE-800.webp 800w, /images/editorial/sushil-nash-LY--vxKePtE-1600.webp 1600w',
+    alt: 'Two people embracing at an outdoor gathering, wearing rainbow accessories.',
+    credit: 'Sushil Nash / Unsplash',
+    source: 'https://unsplash.com/photos/LY--vxKePtE',
+    objectPosition: '50% 35%',
+  },
+  contact: {
+    src: '/images/editorial/courtney-coles-IY5H034OsTs-1600.webp',
+    srcSet:
+      '/images/editorial/courtney-coles-IY5H034OsTs-800.webp 800w, /images/editorial/courtney-coles-IY5H034OsTs-1600.webp 1600w',
+    alt: 'Two people facing each other beside a sunlit brick wall.',
+    credit: 'courtney coles / Unsplash',
+    source: 'https://unsplash.com/photos/IY5H034OsTs',
+  },
   dragKings: {
     src: '/images/editorial/evie-martinez-LfTRT9qycJM-1600.webp',
     srcSet:
@@ -220,12 +246,12 @@ const PAGE_PHOTOS: Record<string, PublicPagePhoto> = {
   about: PUBLIC_PHOTOS.pride,
   'about-hub': PUBLIC_PHOTOS.pride,
   donate: PUBLIC_PHOTOS.community,
-  vision: PUBLIC_PHOTOS.pride,
-  values: PUBLIC_PHOTOS.teamwork,
+  vision: PUBLIC_PHOTOS.vision,
+  values: PUBLIC_PHOTOS.values,
   press: PUBLIC_PHOTOS.camera,
   blog: PUBLIC_PHOTOS.camera,
   sustainability: PUBLIC_PHOTOS.forest,
-  contact: PUBLIC_PHOTOS.teamwork,
+  contact: PUBLIC_PHOTOS.contact,
   legal: PUBLIC_PHOTOS.books,
   terms: PUBLIC_PHOTOS.document,
   privacy: PUBLIC_PHOTOS.code,
