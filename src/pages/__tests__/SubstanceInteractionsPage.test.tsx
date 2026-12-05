@@ -75,7 +75,7 @@ describe('/tags/interactions attribution', () => {
       name: 'Drug interaction chart',
     });
     const intro = heading.closest('.knowledge-section-intro') as HTMLElement;
-    expect(within(intro).getByRole('link', { name: 'Health', exact: true })).toHaveAttribute(
+    expect(within(intro).getByRole('link', { name: /^Health$/ })).toHaveAttribute(
       'href',
       '/tags/health',
     );
