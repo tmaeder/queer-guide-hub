@@ -48,7 +48,7 @@ it.each([
   expect(images).toHaveLength(current ? 2 : 1);
   expect(images.at(-1)).toHaveAttribute(
     'src',
-    typeof proposed === 'string' ? proposed : (proposed.value ?? proposed.url),
+    typeof proposed === 'string' ? proposed : ('value' in proposed ? proposed.value : proposed.url),
   );
 });
 
