@@ -42,6 +42,7 @@ describe('CookieConsentBanner', () => {
     expect(consent.acceptNecessary).toHaveBeenCalledOnce();
     fireEvent.click(screen.getByRole('button', { name: 'Customize' }));
     expect(await screen.findByRole('dialog')).toHaveTextContent('Preferences');
+    expect(screen.getByRole('region', { hidden: true })).not.toBeVisible();
   });
   it('reopens preferences after the banner is dismissed', async () => {
     mount();

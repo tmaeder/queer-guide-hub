@@ -57,9 +57,7 @@ describe('TripTemplates', () => {
   it('renders skeletons while loading', () => {
     useTemplatesMock.mockReturnValue({ data: undefined, isLoading: true });
     const { container } = render(<TripTemplates />);
-    expect(
-      container.querySelectorAll('[class*="animate-pulse"], [class*="MuiSkeleton"]').length,
-    ).toBeGreaterThan(0);
+    expect(container.querySelectorAll('[data-slot="skeleton"]').length).toBeGreaterThan(0);
   });
 
   it('renders one card per template', () => {

@@ -224,6 +224,19 @@ describe('hub crawl links — rendering', () => {
   //
   // Split per route, so each hub's links are asserted where they actually live
   // and neither can be lost by removing the other.
+  it('/travel exposes researched destinations beyond the general shortlist with public gates', async () => {
+    const { mod, calls } = await load({ cities: [{ slug: 'minneapolis', name: 'Minneapolis' }] });
+    const html = await mod.buildHubLinksHtml({} as never, '/travel');
+    expect(html).toContain('Researched destination introductions');
+    expect(html).toContain('href="/city/minneapolis"');
+    const researched = calls.find((call) => call.filter.includes('field_provenance->description->>source'));
+    expect(researched).toMatchObject({ table: 'cities', limit: 100, order: 'name.asc,slug.asc' });
+    expect(researched?.filter).toContain('seo_indexable=eq.true');
+    expect(researched?.filter).toContain('duplicate_of_id=is.null');
+    expect(researched?.filter).toContain('shell_status=not.in.(ghost,merged)');
+    expect(researched?.filter).toContain('field_provenance->description->>source=eq.editorial-primary-sources');
+  });
+
   it('/cities links cities', async () => {
     const { mod } = await load({ cities: [{ slug: 'berlin', name: 'Berlin' }] });
     const html = await mod.buildHubLinksHtml({} as never, '/cities');

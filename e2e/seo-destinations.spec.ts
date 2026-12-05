@@ -64,6 +64,26 @@ const destinations: Array<[string, string | null]> = [
   ['basel', null],
   ['seoul', null],
   ['boston', 'south-end-boston'],
+  ['houston', 'montrose-houston'],
+  ['valencia', null],
+  ['miami', 'wynwood-miami'],
+  ['mykonos-greece', null],
+  ['brighton', null],
+  ['las-vegas-united-states', null],
+  ['frankfurt-germany', null],
+  ['ibiza-es-fbtpv', null],
+  ['athens', 'gazi-athens'],
+  ['stockholm', 'sofo-stockholm'],
+  ['cape-town', 'de-waterkant'],
+  ['pattaya', 'boyztown-pattaya'],
+  ['austin', 'travis-heights'],
+  ['minneapolis', 'loring-park'],
+  ['budapest', null],
+  ['bordeaux-france', null],
+  ['columbus', 'short-north'],
+  ['san-bartolome-de-tirajana-es-dmlkn', null],
+  ['montpellier-france', null],
+  ['philadelphia', 'washington-square-west'],
 ];
 
 for (const [city, district] of destinations) {
@@ -261,4 +281,82 @@ test('Dupont Circle excludes source-corrected Riverdale Park restroom', async ({
   expect(html).not.toContain('href="/city/anchorage"');
   expect(html).not.toContain('href="/villages/dupont-circle"');
   expect(html).toContain('rel="canonical" href="https://queer.guide/venues/burtons-grill-and-bar"');
+});
+
+
+test('Houston introduction credits and metadata survive hydration', async ({ page }) => {
+  await page.goto('/city/houston');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Houston', { timeout: 20_000 });
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /^Explore LGBTQ\+ Houston/);
+  await page.getByRole('button', { name: 'Read about Houston', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Introduction sources', exact: true })).toBeVisible();
+  await expect(page.locator('a[href="https://www.visithoustontexas.com/about-houston/neighborhoods/montrose/things-to-do/"]')).toBeVisible();
+});
+
+
+test('Mykonos excludes imported Santorini hotel association', async ({ request }) => {
+  const city = await request.get('/city/mykonos-greece', { headers: bot });
+  expect(city.status()).toBe(200);
+  expect(await city.text()).not.toContain('href="/venues/anemomilos"');
+  const venue = await request.get('/venues/anemomilos', { headers: bot });
+  expect(venue.status()).toBe(200);
+  const html = await venue.text();
+  expect(html).toContain('Santorini');
+  expect(html).toContain('rel="canonical" href="https://queer.guide/venues/anemomilos"');
+  expect(html).not.toContain('href="/city/mykonos-greece"');
+  expect(html).not.toMatch(/<meta name="robots" content="noindex/);
+});
+
+
+test('Cape Town introduction credits and metadata survive hydration', async ({ page }) => {
+  await page.goto('/city/cape-town');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Cape Town', { timeout: 20_000 });
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /^Explore LGBTQ\+ Cape Town/);
+  await page.getByRole('button', { name: 'Read about Cape Town', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Introduction sources', exact: true })).toBeVisible();
+  await expect(page.locator('a[href="https://www.capetown.travel/your-neighbourhood-guide-to-de-waterkant/"]')).toBeVisible();
+});
+
+test('travel links every new researched destination before JavaScript for Google, Bing and unidentified crawlers', async ({ request }) => {
+  for (const agent of [bot['user-agent'], 'bingbot/2.0', 'Mozilla/5.0 Chrome/131.0 Safari/537.36']) {
+    const response = await request.get('/travel', { headers: { 'User-Agent': agent } });
+    expect(response.status()).toBe(200);
+    const html = await response.text();
+    expect(html).toContain('Researched destination introductions');
+    for (const slug of ['cape-town','pattaya','austin','minneapolis','budapest','bordeaux-france','columbus','san-bartolome-de-tirajana-es-dmlkn','montpellier-france','philadelphia']) {
+      expect(html).toContain(`href="/city/${slug}"`);
+    }
+    expect(html).not.toMatch(/<meta name="robots" content="noindex/);
+  }
+});
+
+test('Pattaya excludes imported Ko Samet venues from city and district discovery', async ({ request }) => {
+  for (const path of ['/city/pattaya','/villages/boyztown-pattaya']) {
+    const response = await request.get(path, { headers: bot });
+    expect(response.status()).toBe(200);
+    const html = await response.text();
+    expect(html).not.toContain('href="/venues/naga-bar"');
+    expect(html).not.toContain('href="/venues/ao-phai"');
+  }
+  for (const slug of ['naga-bar','ao-phai']) {
+    const response = await request.get(`/venues/${slug}`, { headers: bot });
+    expect(response.status()).toBe(200);
+    const html = await response.text();
+    expect(html).toContain('Ko Samet');
+    expect(html).not.toContain('href="/city/pattaya"');
+    expect(html).not.toContain('href="/villages/boyztown-pattaya"');
+    expect(html).not.toMatch(/<meta name="robots" content="noindex/);
+  }
+});
+
+test('Budapest excludes mixed-country Club Apartman import from search discovery', async ({ request }) => {
+  const city = await request.get('/city/budapest', { headers: bot });
+  expect(city.status()).toBe(200);
+  expect(await city.text()).not.toContain('href="/venues/club-apartman"');
+  const venue = await request.get('/venues/club-apartman', { headers: bot });
+  expect(venue.status()).toBe(200);
+  const html = await venue.text();
+  expect(html).toContain('rel="canonical" href="https://queer.guide/venues/club-apartman"');
+  expect(html).toMatch(/<meta name="robots" content="noindex/);
+  expect(html).not.toContain('href="/city/budapest"');
 });

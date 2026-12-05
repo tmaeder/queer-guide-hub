@@ -33,7 +33,7 @@ export const StoryCard = ({ story, hero, imageAsset, tone = 'paper' }: StoryCard
   return (
     <LocalizedLink
       to={`/news/story/${story.slug}`}
-      className={`group flex h-full min-w-0 flex-col overflow-hidden rounded-panel no-underline transition-transform duration-200 hover:-translate-y-1 motion-reduce:transform-none focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-current ${surface}`}
+      className={`group flex h-full min-w-0 flex-col overflow-hidden rounded-panel no-underline transition-transform duration-fast hover:-translate-y-0.5 motion-reduce:transform-none focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-current ${surface}`}
     >
       <div className="flex flex-1 flex-col gap-4 p-6 md:p-8">
         <p className="m-0 flex items-center gap-2 text-xs font-semibold">

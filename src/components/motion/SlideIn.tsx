@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, type Variants } from 'motion/react';
-import { springs, defaultViewport, type RevealDirection } from '@/lib/motion';
+import { useMotionTokens, defaultViewport, type RevealDirection } from '@/lib/motion';
 import { distance } from '@/lib/animation';
 
 interface SlideInProps {
@@ -15,19 +15,19 @@ interface SlideInProps {
 
 const largeVariants: Record<RevealDirection, Variants> = {
   up: {
-    hidden: { opacity: 0, y: distance.lg },
+    hidden: { opacity: 0, y: distance.md },
     visible: { opacity: 1, y: 0 },
   },
   down: {
-    hidden: { opacity: 0, y: -distance.lg },
+    hidden: { opacity: 0, y: -distance.md },
     visible: { opacity: 1, y: 0 },
   },
   left: {
-    hidden: { opacity: 0, x: -distance.lg },
+    hidden: { opacity: 0, x: -distance.md },
     visible: { opacity: 1, x: 0 },
   },
   right: {
-    hidden: { opacity: 0, x: distance.lg },
+    hidden: { opacity: 0, x: distance.md },
     visible: { opacity: 1, x: 0 },
   },
   fade: {
@@ -49,16 +49,17 @@ export const SlideIn = ({
   once = true,
   amount = defaultViewport.amount,
 }: SlideInProps) => {
-  const base = largeVariants[direction];
+  const { reduced, variantByDirection, tweens } = useMotionTokens();
+  const base = reduced ? variantByDirection[direction] : largeVariants[direction];
   const variants: Variants = React.useMemo(
     () => ({
       hidden: base.hidden,
       visible: {
         ...(base.visible as object),
-        transition: { ...springs.soft, delay },
+        transition: { ...tweens.reveal, delay: reduced ? 0 : Math.min(Math.max(delay, 0), 0.2) },
       },
     }),
-    [base, delay],
+    [base, delay, reduced, tweens.reveal],
   );
 
   const MotionTag = motion[as] as typeof motion.div;
@@ -67,8 +68,9 @@ export const SlideIn = ({
     <MotionTag
       className={className}
       variants={variants}
-      initial="hidden"
-      whileInView="visible"
+      initial={reduced ? false : 'hidden'}
+      animate={reduced ? 'visible' : undefined}
+      whileInView={reduced ? undefined : 'visible'}
       viewport={{ once, amount, margin: defaultViewport.margin }}
     >
       {children}

@@ -2,7 +2,7 @@ import { KnowledgeHeader } from '@/components/knowledge/KnowledgeHeader';
 import { KnowledgeBento } from '@/components/knowledge/KnowledgeBento';
 import { type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
-import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react';
+import { motion, useScroll, useSpring } from 'motion/react';
 import { useBreadcrumbs } from '@/contexts/BreadcrumbContext';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -53,7 +53,7 @@ export function EntityDetailLayout({
   entityType: _entityType,
   entityId: _entityId,
 }: EntityDetailLayoutProps) {
-  const { tweens } = useMotionTokens();
+  const { reduced } = useMotionTokens();
   // Publish the trail to the global breadcrumb bar (rendered in LayoutShell).
   useBreadcrumbs(breadcrumbs ?? null);
 
@@ -109,7 +109,7 @@ export function EntityDetailLayout({
   return (
     <>
       <motion.div
-        style={{ scaleX, transformOrigin: '0%' }}
+        style={{ scaleX: reduced ? scrollYProgress : scaleX, transformOrigin: '0%' }}
         className="fixed top-0 left-0 right-0 h-[2px] bg-foreground z-[1200]"
       />
       {variant === 'knowledge' && <KnowledgeHeader section="personalities" compact intro={<></>} />}
@@ -141,23 +141,15 @@ export function EntityDetailLayout({
                       ))}
                     </TabsList>
                   )}
-                  <AnimatePresence mode="wait" initial={false}>
+                  <div>
                     {tabs.map((tab) =>
                       tab.id === activeTab ? (
                         <TabsContent key={tab.id} value={tab.id} forceMount>
-                          <motion.div
-                            key={tab.id}
-                            initial={{ opacity: 0, filter: 'blur(4px)' }}
-                            animate={{ opacity: 1, filter: 'blur(0px)' }}
-                            exit={{ opacity: 0, filter: 'blur(4px)' }}
-                            transition={tweens.fast}
-                          >
-                            {tab.content}
-                          </motion.div>
+                          {tab.content}
                         </TabsContent>
                       ) : null,
                     )}
-                  </AnimatePresence>
+                  </div>
                 </Tabs>
               )}
             </div>

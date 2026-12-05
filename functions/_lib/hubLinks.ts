@@ -22,8 +22,8 @@ import { MARKETPLACE_DEPARTMENT_META } from '../../src/lib/seoMeta';
  *
  * THREE RULES, none of them optional
  *
- * 1. BOT-ONLY. The caller invokes this inside the `isBot` branch of
- *    functions/_middleware.ts, so a human page view never pays for the query.
+ * 1. PUBLIC HTML. Known and unidentified crawlers receive the same links as
+ *    browsers. publicHubLinks caches this bounded public fragment at the edge.
  *
  * 2. THE GATES ARE COPIED VERBATIM FROM THE SITEMAP GENERATORS, which are the
  *    already-reviewed source of truth for "may a crawler see this row".
@@ -124,6 +124,16 @@ const HUBS: Record<string, HubSpec[]> = {
       order: 'completeness_score.desc.nullslast,slug.asc',
       limit: 24,
       heading: 'Explore LGBTQ+ destinations',
+    },
+    {
+      table: 'cities',
+      labelColumn: 'name',
+      prefix: '/city/',
+      filter:
+        'slug=not.is.null&seo_indexable=eq.true&duplicate_of_id=is.null&shell_status=not.in.(ghost,merged)&field_provenance->description->>source=eq.editorial-primary-sources',
+      order: 'name.asc,slug.asc',
+      limit: 100,
+      heading: 'Researched destination introductions',
     },
     {
       table: 'queer_villages',
@@ -408,6 +418,10 @@ const stringField = (row: Record<string, unknown>, key: string): string | null =
   const v = row[key];
   return typeof v === 'string' && v.length > 0 ? v : null;
 };
+
+export function hasHubLinks(pathname: string): boolean {
+  return Object.hasOwn(HUBS, pathname) || Object.hasOwn(RPC_HUBS, pathname);
+}
 
 /**
  * Build the crawler link block for a hub path. Returns '' for a non-hub path,

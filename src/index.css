@@ -42,6 +42,26 @@
   transition-duration: var(--motion-journey);
 }
 
+/* Compatibility for existing state-driven panels outside shared primitives. */
+@utility animate-in {
+  animation: surface-enter var(--motion-fast) var(--ease-smooth) backwards;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+  .reduce-motion & {
+    animation: none;
+  }
+}
+@utility animate-out {
+  animation: surface-exit var(--motion-instant) cubic-bezier(0.4, 0, 1, 1) both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+  .reduce-motion & {
+    animation: none;
+  }
+}
+
 /* Force-generate the semantic 3-tier radius + text-hierarchy utilities even
    before they appear in source files — they're the public API of the design
    system and must be applicable to any Aceternity / shadcn component. */
@@ -61,6 +81,10 @@
 @source inline("shadow-{soft,soft-hover,soft-lg}");
 
 @theme {
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-timing-function: var(--ease-smooth);
+  --default-transition-duration: var(--motion-fast);
+
   /* ── Font families ─────────────────────────────────────────────── */
   --font-sans: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-display: 'Anton', 'DM Sans', system-ui, sans-serif;
@@ -79,7 +103,7 @@
   --motion-normal: 300ms;
   --motion-slow: 500ms;
   --motion-journey: 620ms;
-  --motion-reveal: 700ms;
+  --motion-reveal: 400ms;
   --motion-loader-loop: 1.4s;
   --motion-shimmer: 1.5s;
   --motion-marquee: 40s;
@@ -1019,7 +1043,7 @@ body {
   box-shadow: var(--shadow-soft);
 }
 
-/* ── Links — inherit body color, opacity on hover (editorial default) ──
+/* ── Links — inherit body color; surfaces own their hover feedback ──
    Wrapped in @layer base so Tailwind text-* utilities (which live in
    @layer utilities, a later layer) can override `color: inherit`. Without
    the layer, this rule is unlayered and wins over every layered utility —
@@ -1032,11 +1056,27 @@ body {
   :where(a, a:link, a:visited) {
     color: inherit;
     text-decoration: none;
-    transition: opacity var(--motion-fast) ease;
   }
 
-  :where(a):hover {
-    opacity: 0.7;
+  /* Low specificity lets components keep intentional state transitions,
+     including instant foreground/background swaps for contrast. */
+  :where(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [role='button'],
+    [role='tab'],
+    [role='menuitem'],
+    [role='option']
+  ) {
+    transition-property:
+      color, background-color, border-color, text-decoration-color, opacity, box-shadow, transform,
+      translate, scale;
+    transition-duration: var(--motion-fast);
+    transition-timing-function: var(--ease-smooth);
   }
 }
 
@@ -1193,7 +1233,7 @@ label a:not(.no-underline)::after {
   background: currentColor;
   transform: scaleX(1);
   transform-origin: center;
-  transition: transform var(--motion-normal) cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform var(--motion-fast) var(--ease-smooth);
 }
 p a:not(.no-underline):hover::after,
 li a:not(.no-underline):hover::after,
@@ -1297,7 +1337,7 @@ h2:not(.font-sans),
   /* Not 0: while a heavy page mounts the animation can sit on its first frame,
      and a fully transparent page then reads as a blank screen. */
   from {
-    opacity: 0.25;
+    opacity: 0.65;
   }
   to {
     opacity: 1;
@@ -1305,14 +1345,14 @@ h2:not(.font-sans),
 }
 @media (prefers-reduced-motion: no-preference) {
   .route-fade:not(:has(> [data-route-loading])) {
-    animation: route-arrive var(--motion-route-arrival) cubic-bezier(0.22, 1, 0.36, 1);
+    animation: route-arrive var(--motion-route-arrival) var(--ease-smooth);
   }
 }
 
 /* The route skeleton waits before appearing, so a lazy chunk that resolves
    quickly swaps page-to-page instead of flashing a loader in between. */
 [data-route-loading] {
-  animation: fade-in var(--motion-fast) ease-out var(--motion-route-loading-delay) both;
+  animation: fade-in var(--motion-fast) var(--ease-smooth) var(--motion-route-loading-delay) both;
 }
 
 /* Edge-rendered crawler/agent body (functions/_lib/routeBody.ts). React's
@@ -1348,13 +1388,13 @@ h2:not(.font-sans),
 /* ── Animation Utilities ───────────────────────────────────────────── */
 
 .animate-fade-in {
-  animation: fade-in var(--motion-fast) ease-out;
+  animation: fade-in var(--motion-fast) var(--ease-smooth);
 }
 .scale-in {
-  animation: scale-in var(--motion-fast) cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: scale-in var(--motion-fast) var(--ease-smooth) both;
 }
 .content-enter {
-  animation: content-enter var(--motion-normal) cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: content-enter var(--motion-normal) var(--ease-smooth) both;
 }
 
 /* ── Track loader ──────────────────────────────────────────────────────
@@ -1446,27 +1486,21 @@ h2:not(.font-sans),
   }
 }
 
-/* ── Station pop ───────────────────────────────────────────────────────
-   Spec: 500ms, overshoot to 1.28x, settles. Fires when a line reaches a
-   stop — arrival confirmation, not decoration.
-
-   The station settles with the shared deceleration curve. No overshoot: the
-   motion should clarify arrival, not make the interface bounce. */
+/* Station arrival settles without overshoot. */
 @keyframes station-pop {
-  0% {
-    transform: scale(0);
+  from {
+    opacity: 0;
+    transform: scale(0.85);
   }
-  62% {
-    transform: scale(1.28);
-  }
-  100% {
+  to {
+    opacity: 1;
     transform: scale(1);
   }
 }
 .station-pop {
   transform-box: fill-box;
   transform-origin: center;
-  animation: station-pop var(--motion-slow) cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation: station-pop var(--motion-normal) var(--ease-smooth) both;
 }
 @media (prefers-reduced-motion: reduce) {
   .station-pop {
@@ -1475,11 +1509,11 @@ h2:not(.font-sans),
 }
 
 /* ── Text rise ─────────────────────────────────────────────────────────
-   Spec: 700ms, 14px up, fades in. Used where content lands after a wait. */
+   Short, quiet arrival after a wait. Used where content lands after a wait. */
 @keyframes text-rise {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -1487,7 +1521,7 @@ h2:not(.font-sans),
   }
 }
 .text-rise {
-  animation: text-rise var(--motion-reveal) cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: text-rise var(--motion-reveal) var(--ease-smooth) both;
 }
 @media (prefers-reduced-motion: reduce) {
   .text-rise {
@@ -1532,7 +1566,7 @@ h2:not(.font-sans),
   }
 }
 .step-enter {
-  animation: step-enter var(--motion-normal) cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: step-enter var(--motion-normal) var(--ease-smooth) both;
 }
 @media (prefers-reduced-motion: reduce) {
   .step-enter {
@@ -1543,8 +1577,8 @@ h2:not(.font-sans),
 /* Beam connector (AnimatedBeamConnector): fill draws in, glint pulses. */
 .beam-fill {
   transition:
-    width var(--motion-journey) cubic-bezier(0.22, 1, 0.36, 1),
-    height var(--motion-journey) cubic-bezier(0.22, 1, 0.36, 1);
+    width var(--motion-journey) var(--ease-smooth),
+    height var(--motion-journey) var(--ease-smooth);
 }
 @keyframes beam-glint {
   0%,
@@ -1586,37 +1620,28 @@ h2:not(.font-sans),
 @keyframes tier-card-in {
   from {
     opacity: 0;
-    transform: scale(0.6) translateY(12px);
-  }
-  60% {
-    opacity: 1;
-    transform: scale(1.03) translateY(0);
+    transform: scale(0.97) translateY(8px);
   }
   to {
     opacity: 1;
-    transform: scale(1) translateY(0);
+    transform: none;
   }
 }
 .tier-card {
-  animation: tier-card-in var(--motion-slow) cubic-bezier(0.22, 1, 0.36, 1)
-    var(--motion-tier-card-delay) both;
+  animation: tier-card-in var(--motion-slow) var(--ease-smooth) var(--motion-tier-card-delay) both;
 }
 @keyframes tier-badge-in {
-  0% {
-    transform: scale(0) rotate(0deg);
+  from {
+    opacity: 0;
+    transform: scale(0.95);
   }
-  55% {
-    transform: scale(1.05) rotate(-8deg);
-  }
-  80% {
-    transform: scale(1) rotate(8deg);
-  }
-  100% {
-    transform: scale(1) rotate(0deg);
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 .tier-badge {
-  animation: tier-badge-in var(--motion-tier-badge) cubic-bezier(0.22, 1, 0.36, 1)
+  animation: tier-badge-in var(--motion-tier-badge) var(--ease-smooth)
     var(--motion-tier-badge-delay) both;
 }
 @keyframes tier-ring-ripple {
@@ -1661,7 +1686,7 @@ h2:not(.font-sans),
   }
 }
 .tier-sparkle {
-  animation: tier-sparkle-out var(--motion-tier-sparkle) cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: tier-sparkle-out var(--motion-tier-sparkle) var(--ease-smooth) both;
 }
 @media (prefers-reduced-motion: reduce) {
   .tier-overlay,
@@ -1680,14 +1705,14 @@ h2:not(.font-sans),
 /* ── Hover Utilities ───────────────────────────────────────────────── */
 
 .hover-minimal {
-  transition: background-color var(--motion-fast) ease;
+  transition: background-color var(--motion-fast) var(--ease-smooth);
 }
 .hover-minimal:hover {
   background-color: hsl(var(--accent));
 }
 
 .story-link {
-  transition: opacity var(--motion-fast) ease;
+  transition: opacity var(--motion-fast) var(--ease-smooth);
 }
 .story-link:hover {
   opacity: 0.7;
@@ -1710,7 +1735,7 @@ h2:not(.font-sans),
 }
 
 .content-crossfade-enter {
-  animation: fade-in var(--motion-normal) cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fade-in var(--motion-normal) var(--ease-smooth) both;
 }
 
 /* ── Utility helpers ───────────────────────────────────────────────── */
@@ -1993,89 +2018,62 @@ h2:not(.font-sans),
   }
 }
 
-/* ── Card lift ─────────────────────────────────────────────────────────
-   The interactive-card MOTION: on hover/focus the surface translates up-left
-   and its soft elevation deepens. Never combine with a hover ink-fill on the
-   same element — a card fills ink or lifts, never both.
-
-   Deliberately NO border here, and since the soft re-skin no border on the
-   `Card` either: a card separates from the page by surface tint plus
-   --shadow-soft. This wrapper only adds the interaction.
-
-   The REST shadow lives on the surface (`Card` applies --shadow-soft), not
-   here, so a lifted wrapper around a non-Card surface should declare its
-   own rest elevation. That is also why :active below returns to
-   --shadow-soft rather than to `none`: collapsing the shadow entirely on
-   press would drop a card flat into the page mid-tap. */
-.card-lift {
-  transition:
-    transform var(--motion-instant) ease-out,
-    box-shadow var(--motion-instant) ease-out;
-}
-.card-lift:hover,
-.card-lift:focus-visible,
-.card-lift:focus-within {
-  transform: translate(-3px, -3px);
-  box-shadow: var(--shadow-soft-hover);
-}
-/* Press. Hover does not exist on touch, and this product is mobile-first, so
-   without an :active state the primary interactive surface gives a tapping
-   user no feedback whatsoever — the lift is a pointer-only affordance.
-   Pressing SEATS the card: it returns to the page and the elevation drops
-   back to rest, the inverse of the lift rather than a second, competing
-   motion. Listed after :hover so it wins on a device that reports both. */
-.card-lift:active {
-  transform: translate(0, 0);
-  box-shadow: var(--shadow-soft);
-}
-/* Small-tile variant — a COMPLETE lift, not a modifier. The docs and
-   e2e/design-system.spec.ts (which probes `.card-lift, .card-lift-sm` and may
-   match this one first) both prescribed it from the rebrand onward, but no
-   rule ever defined it: the shadow token sat unused and applying the class
-   was a silent no-op — no transition, no lift, no shadow. Shorter throw so a
-   5-across tile grid does not read as a stack of full cards. Do NOT combine
-   with `.card-lift`; pick one per surface. */
+/* Shared card feedback: settle vertically; keyboard focus mirrors pointer hover.
+   Fine-pointer gating avoids a stuck raised card after a touchscreen tap. */
+.card-lift,
 .card-lift-sm {
   transition:
-    transform var(--motion-instant) ease-out,
-    box-shadow var(--motion-instant) ease-out;
+    transform var(--motion-fast) var(--ease-smooth),
+    box-shadow var(--motion-fast) var(--ease-smooth);
 }
-.card-lift-sm:hover,
-.card-lift-sm:focus-visible,
-.card-lift-sm:focus-within {
-  transform: translate(-2px, -2px);
+.card-lift:focus-visible,
+.card-lift:has(:focus-visible) {
+  transform: translateY(-2px);
   box-shadow: var(--shadow-soft-hover);
 }
-.card-lift-sm:active {
-  transform: translate(0, 0);
-  box-shadow: var(--shadow-soft);
+.card-lift-sm:focus-visible,
+.card-lift-sm:has(:focus-visible) {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-soft-hover);
 }
-/* Live/urgent variant — the elevation tints toward the accent instead of
-   neutral ink. A MODIFIER: it overrides only the shadow colour, so it must
-   sit alongside `.card-lift` (or `-sm`), which owns the transition and the
-   transform. */
-.card-lift-accent:hover,
-.card-lift-accent:focus-visible {
+.card-lift-accent:focus-visible,
+.card-lift-accent:has(:focus-visible) {
   box-shadow: 0 12px 30px hsl(var(--track-pink) / 0.28);
 }
-.card-lift-accent:active {
+@media (hover: hover) and (pointer: fine) {
+  .card-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-soft-hover);
+  }
+  .card-lift-sm:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-soft-hover);
+  }
+  .card-lift-accent:hover {
+    box-shadow: 0 12px 30px hsl(var(--track-pink) / 0.28);
+  }
+}
+.card-lift:active,
+.card-lift-sm:active {
+  transform: translateY(0);
   box-shadow: var(--shadow-soft);
 }
 
-/* Station identity responds as a station, not as a generic icon. Route
-   bullets, rings and maker marks rise by the 4px used throughout the source
-   templates. The parent `group` branch covers card-wide overlay links, whose
-   focus lands on a sibling rather than on the marker itself. */
+/* Station artwork shares the card's quiet lift, including overlay-link focus. */
 .transit-marker {
   transform-box: fill-box;
   transform-origin: center;
-  transition: transform var(--motion-instant) cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform var(--motion-fast) var(--ease-smooth);
 }
-.transit-marker:hover,
 .transit-marker:focus-visible,
-.group:hover .transit-marker,
-.group:focus-within .transit-marker {
-  transform: translateY(-4px) scale(1.04);
+.group:has(:focus-visible) .transit-marker {
+  transform: translateY(-2px);
+}
+@media (hover: hover) and (pointer: fine) {
+  .transit-marker:hover,
+  .group:hover .transit-marker {
+    transform: translateY(-2px);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .card-lift,
@@ -2303,7 +2301,7 @@ h2:not(.font-sans),
   }
 }
 .station-arrive {
-  animation: station-arrive var(--motion-normal) cubic-bezier(0, 0, 0.2, 1);
+  animation: station-arrive var(--motion-normal) var(--ease-smooth);
 }
 @media (prefers-reduced-motion: reduce) {
   .station-arrive {
@@ -2382,13 +2380,15 @@ h2:not(.font-sans),
   opacity: 0;
   transition:
     opacity var(--motion-slow) ease-in-out,
-    transform var(--motion-slow) cubic-bezier(0.22, 1, 0.36, 1);
+    transform var(--motion-slow) var(--ease-smooth),
+    scale var(--motion-slow) var(--ease-smooth);
 }
 .img-lazy-fade.loaded {
   opacity: 1;
 }
 @media (prefers-reduced-motion: reduce) {
   .img-lazy-fade {
+    scale: 1 !important;
     transition: none;
   }
 }
@@ -4432,4 +4432,169 @@ label a:hover {
   )
   :focus-visible {
   outline-color: hsl(var(--track-ring)) !important;
+}
+
+/* Shared overlay arrivals preserve each surface's positioning transform. */
+@keyframes surface-enter {
+  from {
+    opacity: 0;
+    transform: translate(var(--surface-x, 0px), var(--surface-y, 4px))
+      scale(var(--surface-scale, 0.99));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes surface-exit {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--surface-x, 0px), var(--surface-y, 4px))
+      scale(var(--surface-scale, 0.99));
+  }
+}
+.tab-arrive[data-state='active'] {
+  animation: route-arrive var(--motion-fast) var(--ease-smooth);
+}
+.motion-surface {
+  transform-origin: var(
+    --radix-popover-content-transform-origin,
+    var(
+      --radix-tooltip-content-transform-origin,
+      var(--radix-dropdown-menu-content-transform-origin, center)
+    )
+  );
+  animation: surface-enter var(--motion-fast) var(--ease-smooth) backwards;
+}
+.motion-surface[data-state='closed'] {
+  animation: surface-exit var(--motion-instant) cubic-bezier(0.4, 0, 1, 1) both;
+}
+.motion-surface[data-side='top'] {
+  --surface-y: -4px;
+}
+.motion-surface[data-side='left'] {
+  --surface-x: -4px;
+  --surface-y: 0px;
+}
+.motion-surface[data-side='right'] {
+  --surface-x: 4px;
+  --surface-y: 0px;
+}
+.motion-overlay {
+  --surface-y: 0px;
+  --surface-scale: 1;
+}
+.motion-sheet {
+  --surface-scale: 1;
+  animation-duration: var(--motion-normal);
+}
+.motion-sheet[data-side='right'] {
+  --surface-x: 16px;
+  --surface-y: 0px;
+}
+.motion-sheet[data-side='left'] {
+  --surface-x: -16px;
+  --surface-y: 0px;
+}
+.motion-sheet[data-side='top'] {
+  --surface-y: -16px;
+}
+.motion-sheet[data-side='bottom'] {
+  --surface-y: 16px;
+}
+@keyframes accordion-open {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+    opacity: 1;
+  }
+}
+@keyframes accordion-close {
+  from {
+    height: var(--radix-accordion-content-height);
+    opacity: 1;
+  }
+  to {
+    height: 0;
+    opacity: 0;
+  }
+}
+.motion-accordion[data-state='open'] {
+  animation: accordion-open var(--motion-fast) var(--ease-smooth);
+}
+.motion-accordion[data-state='closed'] {
+  animation: accordion-close var(--motion-instant) var(--ease-smooth);
+}
+@media (prefers-reduced-motion: reduce) {
+  .motion-surface,
+  .tab-arrive,
+  .motion-accordion {
+    animation: none;
+  }
+}
+.reduce-motion .motion-surface,
+.reduce-motion .tab-arrive,
+.reduce-motion .motion-accordion {
+  animation: none;
+}
+
+/* One quiet rhythm for every placeholder, with a distinct optional wave. */
+@keyframes skeleton-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.65;
+  }
+}
+@keyframes skeleton-wave {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+.skeleton-pulse {
+  animation: skeleton-breathe var(--motion-shimmer) ease-in-out infinite;
+}
+.skeleton-wave::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, hsl(var(--card) / 0.6), transparent);
+  animation: skeleton-wave var(--motion-shimmer) var(--ease-smooth) infinite;
+}
+[data-loading-phase='pending'] :is(.skeleton-pulse, .track-loader),
+[data-loading-phase='pending'] .skeleton-wave::after {
+  animation-play-state: paused;
+}
+[data-loading-phase='slow'] :is(.skeleton-pulse, .track-loader),
+[data-loading-phase='slow'] .skeleton-wave::after,
+.reduce-motion .skeleton-pulse,
+.reduce-motion .skeleton-wave::after {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-pulse,
+  .skeleton-wave::after {
+    animation: none;
+  }
+}
+
+.state-actions > :is(button, a) {
+  height: auto;
+  max-width: 100%;
+  min-height: 44px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding-block: 0.75rem;
 }

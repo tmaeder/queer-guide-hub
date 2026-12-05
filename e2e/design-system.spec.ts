@@ -791,3 +791,140 @@ test.describe('design system: visual snapshots', () => {
     });
   });
 });
+
+// Deterministic surfaces exercise compiled CSS without depending on live inventory.
+test.describe('design system: hover motion', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/');
+    await page.waitForSelector('main');
+    await page.evaluate(() => {
+      const fixture = document.createElement('div');
+      fixture.style.cssText =
+        'position:fixed;top:100px;left:40px;z-index:2147483647;padding:24px;background:white';
+      fixture.innerHTML =
+        '<a href="#" id="motion-card" class="group card-lift block p-6">Card<span id="motion-photo" class="img-lazy-fade loaded block group-hover:scale-[1.025] motion-reduce:scale-100">Photo</span></a>';
+      document.body.append(fixture);
+    });
+  });
+
+  test('hover preserves contrast and smoothly zooms photos, then returns to rest', async ({
+    page,
+  }) => {
+    const card = page.locator('#motion-card');
+    const photo = page.locator('#motion-photo');
+    await card.hover();
+    await expect(card).toHaveCSS('opacity', '1');
+    await expect(card).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, -2)');
+    await expect(photo).toHaveCSS('scale', '1.025');
+    expect(await photo.evaluate((el) => getComputedStyle(el).transitionProperty)).toContain(
+      'scale',
+    );
+    await page.mouse.move(900, 700);
+    await expect(card).toHaveCSS('transform', 'none');
+    await expect(photo).toHaveCSS('scale', 'none');
+  });
+
+  test('keyboard focus lifts cards; reduced motion keeps cards and photos still', async ({
+    page,
+  }) => {
+    const card = page.locator('#motion-card');
+    await card.focus();
+    await expect(card).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, -2)');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await card.hover();
+    await expect(card).toHaveCSS('transform', 'none');
+    await expect(page.locator('#motion-photo')).toHaveCSS('scale', '1');
+  });
+});
+
+test.describe('design system: surface and page motion', () => {
+  test('overlays settle without moving their anchor and exit faster', async ({ page }) => {
+    await page.goto('/about');
+    await page.waitForSelector('main');
+    await page.evaluate(() => {
+      const surface = document.createElement('div');
+      surface.id = 'motion-surface-probe';
+      surface.className = 'motion-surface';
+      surface.dataset.state = 'open';
+      surface.style.cssText =
+        'position:fixed;left:50%;top:50%;translate:-50% -50%;width:200px;height:100px;background:white;z-index:2147483647';
+      document.body.append(surface);
+    });
+    const surface = page.locator('#motion-surface-probe');
+    await expect(surface).toHaveCSS('animation-name', 'surface-enter');
+    await expect(surface).toHaveCSS('animation-duration', '0.2s');
+    await expect(surface).toHaveCSS('transform', 'none');
+    const bounds = await surface.boundingBox();
+    expect(bounds!.x + bounds!.width / 2).toBeCloseTo(page.viewportSize()!.width / 2);
+    await surface.evaluate((el) => {
+      el.dataset.state = 'closed';
+    });
+    await expect(surface).toHaveCSS('animation-duration', '0.14s');
+    await expect(surface).toHaveCSS('opacity', '0');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await surface.evaluate((el) => {
+      el.dataset.state = 'open';
+    });
+    await expect(surface).toHaveCSS('animation-name', 'none');
+    await expect(surface).toHaveCSS('opacity', '1');
+    await expect(surface).toHaveCSS('transform', 'none');
+  });
+
+  for (const width of [1280, 390]) {
+    test(`navigation stays immediate and motion-free when requested at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/about');
+      await page.waitForSelector('main');
+      await expect(page.locator('.route-fade')).toHaveCount(0);
+      await page.locator('header a[href="/"]').first().click();
+      await expect(page.locator('.route-fade')).toHaveCount(1);
+      await expect(page.locator('.route-fade')).toHaveCSS('transform', 'none');
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goBack();
+      await expect(page.locator('main')).toBeVisible();
+      await expect(page.locator('.route-fade')).toHaveCSS('animation-name', 'none');
+      await expect(page.locator('.route-fade')).toHaveCSS('opacity', '1');
+    });
+  }
+});
+
+test.describe('design system: loading and empty states', () => {
+  for (const width of [1280, 390]) {
+    test(`venue loading resolves to an actionable empty state at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await neutralizeVisitorGeo(page);
+      let releaseRequests: () => void;
+      const pending = new Promise<void>((resolve) => {
+        releaseRequests = resolve;
+      });
+      await page.route('**/rest/v1/**', async (route) => {
+        await pending;
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          headers: { 'content-range': '*/0' },
+          body: '[]',
+        });
+      });
+      await page.goto('/venues');
+      await dismissCookieBanner(page);
+      const loading = page.getByRole('status', { name: 'Loading venues', exact: true });
+      await expect(loading).toBeVisible();
+      await expect(loading).toHaveAttribute('data-loading-phase', 'loading');
+      const shape = loading.locator('[data-slot="skeleton"]').first();
+      const bounds = await shape.boundingBox();
+      expect(bounds!.width).toBeGreaterThan(width === 1280 ? 200 : 250);
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await expect(shape).toHaveCSS('animation-name', 'none');
+      releaseRequests!();
+      const empty = page.getByRole('region', { name: 'No venues yet', exact: true });
+      await expect(empty).toBeVisible();
+      await expect(empty.getByRole('button', { name: 'Submit a Venue' })).toBeVisible();
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+      ).toBe(true);
+    });
+  }
+});

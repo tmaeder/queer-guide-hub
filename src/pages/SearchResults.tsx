@@ -7,6 +7,7 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
+import { EmptyState, ErrorState } from '@/components/ui/EmptyState';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import {
   Select,
@@ -759,52 +760,43 @@ function ZeroState({
 
   if (errorKind) {
     return (
-      <div
-        role="alert"
-        className="flex flex-col items-center justify-center pb-12 pt-12 text-center"
-      >
-        <Search className="mb-4 h-12 w-12 text-muted-foreground" />
-        <h3 className="mb-2 text-lg font-semibold">
-          {errorKind === 'unavailable'
+      <ErrorState
+        title={
+          errorKind === 'unavailable'
             ? t('search.unavailableTitle', 'Search is temporarily unavailable')
-            : t('search.error', 'Something went wrong')}
-        </h3>
-        <p className="text-muted-foreground">
-          {error ?? t('search.unavailableBody', "We've been notified.")}
-        </p>
-        <Button className="mt-4" onClick={onRetry}>
-          {t('search.retry', 'Retry')}
-        </Button>
-      </div>
+            : t('search.error', 'Something went wrong')
+        }
+        description={error ?? t('search.unavailableBody', "We've been notified.")}
+        onRetry={onRetry}
+        retryLabel={t('search.retry', 'Retry')}
+      />
     );
   }
 
   return (
-    <div className="flex flex-col items-center justify-center pb-12 pt-12 text-center">
-      <Search className="mb-4 h-12 w-12 text-muted-foreground" />
-      <h3 className="mb-2 text-lg font-semibold">
-        {hasQuery
-          ? t('search.noResultsFor', 'No results found for "{{q}}"', { q: query })
-          : t('search.noFilterResults', 'No results match these filters.')}
-      </h3>
-      {dymTitle && (
-        <Button variant="link" onClick={() => onSuggest(dymTitle)} className="mb-2">
-          {t('search.didYouMean', 'Did you mean "{{q}}"?', { q: dymTitle })}
-        </Button>
-      )}
-      <p className="mb-4 text-muted-foreground">
-        {t('search.tryDifferent', 'Try different keywords or ask the guide.')}
-      </p>
-      <div className="flex flex-wrap justify-center gap-2">
-        <Button onClick={onAsk} className="gap-2">
-          <Sparkles className="h-4 w-4" />
-          {t('search.ask.cta2', 'Ask the guide')}
-        </Button>
-        <Button variant="outline" onClick={onAdjustFilters}>
-          {t('search.adjustFilters', 'Adjust filters')}
-        </Button>
-      </div>
-      <div className="mt-8">
+    <div className="space-y-6">
+      <EmptyState
+        icon={Search}
+        variant="filtered"
+        title={
+          hasQuery
+            ? t('search.noResultsFor', 'No results found for "{{q}}"', { q: query })
+            : t('search.noFilterResults', 'No results match these filters.')
+        }
+        description={t('search.tryDifferent', 'Try different keywords or ask the guide.')}
+        primaryAction={{ label: t('search.ask.cta2', 'Ask the guide'), onClick: onAsk }}
+        secondaryAction={{
+          label: t('search.adjustFilters', 'Adjust filters'),
+          onClick: onAdjustFilters,
+        }}
+      >
+        {dymTitle && (
+          <Button variant="link" onClick={() => onSuggest(dymTitle)}>
+            {t('search.didYouMean', 'Did you mean "{{q}}"?', { q: dymTitle })}
+          </Button>
+        )}
+      </EmptyState>
+      <div className="rounded-container bg-muted/50 p-6 text-center">
         <p className="mb-4 text-sm text-muted-foreground">
           {t('search.orTry', 'Or try one of these:')}
         </p>

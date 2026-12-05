@@ -45,7 +45,7 @@ describe('DocumentsList', () => {
   it('shows skeletons while loading', () => {
     useDocsMock.mockReturnValue({ data: undefined, isLoading: true });
     const { container } = render(<DocumentsList tripId="t1" />);
-    expect(container.querySelectorAll('[class*="animate-pulse"]').length).toBeGreaterThan(0);
+    expect(container.querySelectorAll('[data-slot="skeleton"]').length).toBeGreaterThan(0);
   });
 
   it('renders Add button when no docs', () => {
