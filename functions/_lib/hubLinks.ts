@@ -126,6 +126,16 @@ const HUBS: Record<string, HubSpec[]> = {
       heading: 'Explore LGBTQ+ destinations',
     },
     {
+      table: 'cities',
+      labelColumn: 'name',
+      prefix: '/city/',
+      filter:
+        'slug=not.is.null&seo_indexable=eq.true&duplicate_of_id=is.null&shell_status=not.in.(ghost,merged)&field_provenance->description->>source=eq.editorial-primary-sources',
+      order: 'name.asc,slug.asc',
+      limit: 100,
+      heading: 'Researched destination introductions',
+    },
+    {
       table: 'queer_villages',
       labelColumn: 'name',
       prefix: '/villages/',
