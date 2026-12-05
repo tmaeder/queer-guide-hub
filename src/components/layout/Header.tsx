@@ -23,7 +23,7 @@ import { generateAvatarUrl } from '@/lib/avatar';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 import { useAdminRoles } from '@/hooks/useAdminRoles';
-import { useFriendsOnlineCount } from '@/hooks/useFriendIds';
+import { useOnlineFriends } from '@/hooks/useFriendIds';
 import {
   USER_MENU_ITEMS as userMenuItems,
   INTENT_NAV,
@@ -53,7 +53,8 @@ export function Header() {
   const { profile } = useProfile();
   const { isAdmin, isModerator } = useAdminRoles();
 
-  const friendsOnline = useFriendsOnlineCount(user?.id);
+  const onlineFriends = useOnlineFriends(user?.id);
+  const friendsOnline = onlineFriends ? onlineFriends.length : null;
 
   const avatarSrc =
     profile?.avatar_url ||
@@ -230,7 +231,7 @@ export function Header() {
               <LocalizedLink to="/hub/friends" className="flex gap-2 no-underline">
                 <Users size={16} />
                 <span>{t('header.userMenu.friends', 'Friends')}</span>
-                <FriendsOnlineCount count={friendsOnline} />
+                <FriendsOnlineCount count={friendsOnline} friends={onlineFriends} />
               </LocalizedLink>
             </DropdownMenuItem>
 

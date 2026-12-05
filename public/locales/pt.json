@@ -3934,6 +3934,18 @@
     },
     "friends": {
       "discover": "Encontrar pessoas"
+    },
+    "onlineFriends": {
+      "title": "Online agora",
+      "empty": "Nenhum amigo online.",
+      "optInNote": "Só aparecem aqui amigos que partilham o estado online.",
+      "ownStatus": "O teu estado online",
+      "isOnline": "{{name}}, online",
+      "more": "Mais {{count}} online",
+      "online": "Online",
+      "messageName": "Enviar mensagem a {{name}}",
+      "message": "Mensagem",
+      "allFriends": "Todos os amigos"
     }
   },
   "hub": {

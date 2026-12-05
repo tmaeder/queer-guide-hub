@@ -3932,6 +3932,18 @@
     },
     "friends": {
       "discover": "人を探す"
+    },
+    "onlineFriends": {
+      "title": "オンライン中",
+      "empty": "オンラインの友達はいません。",
+      "optInNote": "オンライン状態を共有している友達だけがここに表示されます。",
+      "ownStatus": "あなたのオンライン状態",
+      "isOnline": "{{name}}、オンライン",
+      "more": "ほか{{count}}人がオンライン",
+      "online": "オンライン",
+      "messageName": "{{name}}にメッセージ",
+      "message": "メッセージ",
+      "allFriends": "すべての友達"
     }
   },
   "hub": {

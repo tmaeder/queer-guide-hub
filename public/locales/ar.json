@@ -3942,6 +3942,18 @@
     },
     "friends": {
       "discover": "ابحث عن أشخاص"
+    },
+    "onlineFriends": {
+      "title": "متصل الآن",
+      "empty": "لا يوجد أصدقاء متصلون.",
+      "optInNote": "يظهر هنا فقط الأصدقاء الذين يشاركون حالة اتصالهم.",
+      "ownStatus": "حالة اتصالك",
+      "isOnline": "{{name}}، متصل",
+      "more": "{{count}} آخرون متصلون",
+      "online": "متصل",
+      "messageName": "راسل {{name}}",
+      "message": "رسالة",
+      "allFriends": "كل الأصدقاء"
     }
   },
   "hub": {

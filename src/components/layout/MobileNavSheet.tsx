@@ -31,7 +31,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useProfile } from '@/hooks/useProfile';
 import { useAdminRoles } from '@/hooks/useAdminRoles';
 import { useInboxBadge } from '@/hooks/useInboxBadge';
-import { useFriendsOnlineCount } from '@/hooks/useFriendIds';
+import { useOnlineFriends } from '@/hooks/useFriendIds';
 import { generateAvatarUrl } from '@/lib/avatar';
 import { cn } from '@/lib/utils';
 
@@ -51,7 +51,8 @@ export function MobileNavSheet({ open, onOpenChange }: MobileNavSheetProps) {
   const { user, signOut } = useAuth();
   const { profile } = useProfile();
   const { isAdmin, isModerator } = useAdminRoles();
-  const friendsOnline = useFriendsOnlineCount(user?.id);
+  const onlineFriends = useOnlineFriends(user?.id);
+  const friendsOnline = onlineFriends ? onlineFriends.length : null;
   const tripCount = useInboxBadge();
   const [authOpen, setAuthOpen] = useState(false);
   const { pathname } = useLocation();
@@ -172,7 +173,7 @@ export function MobileNavSheet({ open, onOpenChange }: MobileNavSheetProps) {
                 <span className="text-15 font-medium">
                   {t('header.userMenu.friends', 'Friends')}
                 </span>
-                <FriendsOnlineCount count={friendsOnline} />
+                <FriendsOnlineCount count={friendsOnline} friends={onlineFriends} />
               </LocalizedLink>
             )}
 

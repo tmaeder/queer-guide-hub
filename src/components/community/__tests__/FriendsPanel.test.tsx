@@ -57,6 +57,13 @@ vi.mock('@/components/people/MeetMembersNotice', () => ({ MeetMembersNotice: () 
 vi.mock('@/components/messaging/StartConversationButton', () => ({
   StartConversationButton: () => null,
 }));
+// Presence is covered in useFriendIds.test.tsx; nobody is online here.
+const noneOnline: never[] = [];
+vi.mock('@/hooks/useFriendIds', () => ({ useOnlineFriends: () => noneOnline }));
+vi.mock('@/components/status/StatusPicker', () => ({ StatusPicker: () => null }));
+vi.mock('@/hooks/useStartDirectConversation', () => ({
+  useStartDirectConversation: () => ({ start: vi.fn(), pendingId: null }),
+}));
 vi.mock('@/hooks/useUserRelationships', () => ({
   useUserRelationships: () => ({
     acceptFriendRequest: vi.fn(),

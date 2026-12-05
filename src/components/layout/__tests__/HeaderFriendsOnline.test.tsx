@@ -16,7 +16,16 @@ vi.mock('@/hooks/useProfile', () => ({ useProfile: () => ({ profile: null }) }))
 vi.mock('@/hooks/useAdminRoles', () => ({
   useAdminRoles: () => ({ isAdmin: false, isModerator: false }),
 }));
-vi.mock('@/hooks/useFriendIds', () => ({ useFriendsOnlineCount: () => mockCount }));
+vi.mock('@/hooks/useFriendIds', () => ({
+  useOnlineFriends: () =>
+    mockCount === null
+      ? null
+      : Array.from({ length: mockCount }, (_, i) => ({
+          user_id: `f-${i}`,
+          display_name: `Friend ${i}`,
+          avatar_url: null,
+        })),
+}));
 vi.mock('@/hooks/useSiteBranding', () => ({ useSiteBranding: () => ({}) }));
 vi.mock('@/hooks/useCompactHeader', () => ({ useCompactHeader: () => false }));
 vi.mock('@/hooks/use-mobile', () => ({ useIsMobile: () => false }));

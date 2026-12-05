@@ -46,6 +46,10 @@ vi.mock('@/hooks/useMailboxDelivery', () => ({
   }),
 }));
 vi.mock('@/hooks/useConversationPresence', () => ({ useGlobalPresence: () => new Set() }));
+vi.mock('@/hooks/useFriendIds', () => ({ useOnlineFriends: () => null }));
+vi.mock('@/hooks/useStartDirectConversation', () => ({
+  useStartDirectConversation: () => ({ start: vi.fn(), pendingId: null }),
+}));
 vi.mock('@/hooks/useRailActions', () => ({ useRailActions: () => ({}) }));
 vi.mock('@/components/messaging/VibeEditor', () => ({ VibeEditor: () => <span>Messages</span> }));
 vi.mock('@/components/messaging/ComposeChooser', () => ({

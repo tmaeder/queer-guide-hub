@@ -3990,6 +3990,18 @@
     },
     "friends": {
       "discover": "Find people"
+    },
+    "onlineFriends": {
+      "title": "Online now",
+      "empty": "No friends online.",
+      "optInNote": "Only friends who share their online status appear here.",
+      "ownStatus": "Your online status",
+      "isOnline": "{{name}}, online",
+      "more": "{{count}} more online",
+      "online": "Online",
+      "messageName": "Message {{name}}",
+      "message": "Message",
+      "allFriends": "All friends"
     }
   },
   "hub": {

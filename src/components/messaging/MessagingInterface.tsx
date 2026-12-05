@@ -24,6 +24,9 @@ import { useInboxSelection } from '@/components/messaging/chat/useInboxSelection
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { Button } from '@/components/ui/button';
 import { mailboxSelection } from '@/lib/mailboxSelection';
+import { OnlineFriendsStrip } from '@/components/community/OnlineFriendsStrip';
+import { useOnlineFriends } from '@/hooks/useFriendIds';
+import { useStartDirectConversation } from '@/hooks/useStartDirectConversation';
 
 export interface MessagingInterfaceProps {
   /**
@@ -45,6 +48,15 @@ export const MessagingInterface = ({ filter, className }: MessagingInterfaceProp
   const [composeEmailOpen, setComposeEmailOpen] = useState(false);
   const [recipientOpen, setRecipientOpen] = useState(false);
   const { user } = useAuth();
+  const onlineFriends = useOnlineFriends(user?.id);
+  const { start: startDirect } = useStartDirectConversation();
+
+  const openConversation = (conversationId: string) => {
+    const next = new URLSearchParams(searchParams);
+    next.set('conversation', conversationId);
+    next.delete('email');
+    setSearchParams(next, { replace: true });
+  };
 
   const { search, setSearch, visibleItems } = useInboxSearch(items, user, filter === 'mail');
   const { selected, handleSelect, handleBack } = useInboxSelection(
@@ -82,12 +94,7 @@ export const MessagingInterface = ({ filter, className }: MessagingInterfaceProp
       <RecipientPicker
         open={recipientOpen}
         onOpenChange={setRecipientOpen}
-        onPicked={(conversationId) => {
-          const next = new URLSearchParams(searchParams);
-          next.set('conversation', conversationId);
-          next.delete('email');
-          setSearchParams(next, { replace: true });
-        }}
+        onPicked={openConversation}
       />
 
       {/* Merged inbox rail - full width on mobile, 1/3 on desktop */}
@@ -104,6 +111,18 @@ export const MessagingInterface = ({ filter, className }: MessagingInterfaceProp
               onNewEmail={() => setComposeEmailOpen(true)}
             />
           </div>
+          {filter !== 'mail' && (
+            <OnlineFriendsStrip
+              friends={onlineFriends}
+              variant="row"
+              max={8}
+              className="px-4 pb-2"
+              onSelect={async (friendId) => {
+                const conversationId = await startDirect(friendId);
+                if (conversationId) openConversation(conversationId);
+              }}
+            />
+          )}
           <div className="px-4 pb-2">
             {filter === 'mail' && (
               <p className="mb-2 text-sm text-muted-foreground">{t('inbox.mail.scope')}</p>

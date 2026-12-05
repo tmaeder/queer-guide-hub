@@ -3938,6 +3938,18 @@
     },
     "friends": {
       "discover": "Trouver des personnes"
+    },
+    "onlineFriends": {
+      "title": "En ligne",
+      "empty": "Aucun ami en ligne.",
+      "optInNote": "Seuls les amis qui partagent leur statut en ligne apparaissent ici.",
+      "ownStatus": "Ton statut en ligne",
+      "isOnline": "{{name}}, en ligne",
+      "more": "{{count}} autres en ligne",
+      "online": "En ligne",
+      "messageName": "Écrire à {{name}}",
+      "message": "Message",
+      "allFriends": "Tous les amis"
     }
   },
   "hub": {

@@ -13,7 +13,16 @@ vi.mock('@/hooks/useProfile', () => ({ useProfile: () => ({ profile: null }) }))
 vi.mock('@/hooks/useAdminRoles', () => ({ useAdminRoles: () => mockRoles }));
 vi.mock('@/hooks/useInboxBadge', () => ({ useInboxBadge: () => 0 }));
 let mockFriendsOnline: number | null = null;
-vi.mock('@/hooks/useFriendIds', () => ({ useFriendsOnlineCount: () => mockFriendsOnline }));
+vi.mock('@/hooks/useFriendIds', () => ({
+  useOnlineFriends: () =>
+    mockFriendsOnline === null
+      ? null
+      : Array.from({ length: mockFriendsOnline }, (_, i) => ({
+          user_id: `f-${i}`,
+          display_name: `Friend ${i}`,
+          avatar_url: null,
+        })),
+}));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (k: string, fallback?: string, opts?: { count?: number }) =>

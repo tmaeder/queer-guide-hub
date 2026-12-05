@@ -3934,6 +3934,18 @@
     },
     "friends": {
       "discover": "Leute finden"
+    },
+    "onlineFriends": {
+      "title": "Jetzt online",
+      "empty": "Keine Freunde online.",
+      "optInNote": "Hier erscheinen nur Freunde, die ihren Online-Status teilen.",
+      "ownStatus": "Dein Online-Status",
+      "isOnline": "{{name}}, online",
+      "more": "{{count}} weitere online",
+      "online": "Online",
+      "messageName": "{{name}} schreiben",
+      "message": "Nachricht",
+      "allFriends": "Alle Freunde"
     }
   },
   "hub": {
