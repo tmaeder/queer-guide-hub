@@ -177,3 +177,23 @@ describe('event timestamp timezone labels', () => {
     ).toContain('EDT');
   });
 });
+
+describe('explicit pending event time', () => {
+  it('requires source evidence that the time is pending, rather than guessing from midnight', async () => {
+    const { hasPendingEventTime } = await import('../event-time');
+    expect(
+      hasPendingEventTime({
+        field_provenance: { start_date: { precision: 'day', time_status: 'pending' } },
+      }),
+    ).toBe(true);
+    expect(hasPendingEventTime({ field_provenance: { start_date: { precision: 'day' } } })).toBe(
+      false,
+    );
+    expect(
+      hasPendingEventTime({
+        field_provenance: { start_date: { precision: 'time', time_status: 'confirmed' } },
+      }),
+    ).toBe(false);
+    expect(hasPendingEventTime({ field_provenance: null })).toBe(false);
+  });
+});
