@@ -27,15 +27,6 @@ export const PUBLIC_PHOTOS = {
     source: 'https://unsplash.com/photos/LfTRT9qycJM',
     objectPosition: '50% 35%',
   },
-  transPageants: {
-    ...pexels(
-      33340633,
-      'Paloma Lima',
-      null,
-      'Silver eyebrow makeup and a pearl-shaped decoration beneath an eye.',
-    ),
-    objectPosition: '50% 45%',
-  },
   gayTitles: {
     src: '/images/editorial/martin-martz-BGCUUbEXKDA-1600.webp',
     srcSet:
@@ -200,7 +191,6 @@ export const PUBLIC_PHOTOS = {
 
 const PAGE_PHOTOS: Record<string, PublicPagePhoto> = {
   'competitions/drag-kings': PUBLIC_PHOTOS.dragKings,
-  'competitions/trans-pageants': PUBLIC_PHOTOS.transPageants,
   'competitions/gay-titles': PUBLIC_PHOTOS.gayTitles,
   'competitions/leather-titles': PUBLIC_PHOTOS.leatherTitles,
   guides: PUBLIC_PHOTOS.guides,
