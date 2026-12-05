@@ -3585,18 +3585,31 @@
   },
   {
     "slug": "freedom-of-assembly",
-    "kind": "photo",
-    "originalFile": "yauheni-flerman-7j3UMgzeRws-unsplash.jpg",
-    "originalSha256": "27cdca1a55778af986fda247f199baa05654592db6dc4b581aa2e2a3019696a7",
-    "source": "https://unsplash.com/photos/7j3UMgzeRws",
-    "credit": "Yauheni Flerman / Unsplash",
-    "alt": "People gathered with rainbow umbrellas at Porto Pride in 2022.",
+    "originalFile": "pexels-photo-6257142.jpg",
+    "originalSha256": "04299e3743981c3609fc9b9bb528c83731cc0dfd1a392b9e664b4d9aa6fbc66f",
     "transform": "Resize and format conversion only; no AI generation or retouching.",
-    "file": "freedom-of-assembly-d23ea35453.webp",
-    "width": 840,
-    "height": 1120,
-    "licenseUrl": "https://unsplash.com/license",
-    "bytes": 131966
+    "licenseUrl": "https://www.pexels.com/license/",
+    "downloadUrl": "https://images.pexels.com/photos/6257142/pexels-photo-6257142.jpeg?auto=compress&cs=tinysrgb&w=2400",
+    "downloadedOn": "2026-12-05",
+    "bytes": 63828,
+    "previousFiles": [
+      "freedom-of-assembly-d23ea35453.webp"
+    ],
+    "previousSources": [
+      {
+        "source": "https://unsplash.com/photos/7j3UMgzeRws",
+        "originalFile": "yauheni-flerman-7j3UMgzeRws-unsplash.jpg",
+        "originalSha256": "27cdca1a55778af986fda247f199baa05654592db6dc4b581aa2e2a3019696a7",
+        "reason": "General-page release independently assigned this original; replaced here to preserve distinct current sources."
+      }
+    ],
+    "kind": "photo",
+    "file": "freedom-of-assembly-7fb4da19a2.webp",
+    "width": 1120,
+    "height": 747,
+    "alt": "People gathered outdoors holding protest placards, including one reading Justice 4 All.",
+    "credit": "RDNE Stock project / Pexels",
+    "source": "https://www.pexels.com/photo/6257142/"
   },
   {
     "slug": "muir-cap",

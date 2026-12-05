@@ -7,6 +7,7 @@ const motionPreference = vi.hoisted(() => ({ reduced: false }));
 vi.mock('@/hooks/useReducedMotion', () => ({ useReducedMotion: () => motionPreference.reduced }));
 import { KnowledgeTopicMedia } from '../KnowledgeTopicMedia';
 import { KNOWLEDGE_TOPIC_MEDIA, knowledgeTopicMediaForSlug } from '@/config/knowledgeTopicMedia';
+import { PUBLIC_PHOTOS } from '@/lib/publicPagePhotos';
 
 describe('Curated topic media', () => {
   beforeEach(() => {
@@ -48,6 +49,22 @@ describe('Curated topic media', () => {
     }
     for (const slug of ['constructor', 'toString', 'unmapped-topic']) {
       expect(knowledgeTopicMediaForSlug(slug)).toBeUndefined();
+    }
+  });
+
+  it('keeps topic originals distinct from general-page photographs', () => {
+    const sourceKey = (source: string) => {
+      const url = new URL(source);
+      const leaf = url.pathname.split('/').filter(Boolean).at(-1)!;
+      return url.hostname.includes('pexels')
+        ? `pexels:${url.pathname.includes('/video/') ? 'video' : 'photo'}:${leaf.match(/\d+$/)?.[0]}`
+        : `unsplash:${leaf.slice(-11)}`;
+    };
+    const generalSources = new Set(
+      Object.values(PUBLIC_PHOTOS).map((photo) => sourceKey(photo.source)),
+    );
+    for (const [slug, media] of Object.entries(KNOWLEDGE_TOPIC_MEDIA)) {
+      expect(generalSources.has(sourceKey(media.source)), slug).toBe(false);
     }
   });
 
