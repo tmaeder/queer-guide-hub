@@ -5,10 +5,12 @@ export function PublicPagePhoto({
   slug,
   photo = publicPagePhoto(slug ?? ''),
   className,
+  sizes = '(max-width: 767px) 100vw, (max-width: 1200px) 90vw, 1400px',
 }: {
   slug?: string;
   photo?: Photo;
   className?: string;
+  sizes?: string;
 }) {
   if (!photo) return null;
   return (
@@ -16,7 +18,7 @@ export function PublicPagePhoto({
       <img
         src={photo.src}
         srcSet={photo.srcSet}
-        sizes="(max-width: 767px) 100vw, (max-width: 1200px) 90vw, 1400px"
+        sizes={sizes}
         alt={photo.alt}
         style={photo.objectPosition ? { objectPosition: photo.objectPosition } : undefined}
         width={1600}
