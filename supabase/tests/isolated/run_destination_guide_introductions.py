@@ -145,6 +145,7 @@ for migration_file in migration_files:
                             'timezone': 'America/New_York', 'postal_code': '20737',
                             'latitude': 38.9699609, 'longitude': -76.937281,
                             'website': 'https://burtonsgrill.com/locations/md/riverdale-park/'},
+                        'anemomilos': {},
                         'cafe-eclipse': {'city': 'Lowell', 'postal_code': '01852',
                             'website': 'https://www.cafeeclipse.com/'},
                     }[subject['slug']]

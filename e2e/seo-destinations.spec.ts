@@ -282,3 +282,17 @@ test('Houston introduction credits and metadata survive hydration', async ({ pag
   await expect(page.getByRole('heading', { name: 'Introduction sources', exact: true })).toBeVisible();
   await expect(page.locator('a[href="https://www.visithoustontexas.com/about-houston/neighborhoods/montrose/things-to-do/"]')).toBeVisible();
 });
+
+
+test('Mykonos excludes imported Santorini hotel association', async ({ request }) => {
+  const city = await request.get('/city/mykonos-greece', { headers: bot });
+  expect(city.status()).toBe(200);
+  expect(await city.text()).not.toContain('href="/venues/anemomilos"');
+  const venue = await request.get('/venues/anemomilos', { headers: bot });
+  expect(venue.status()).toBe(200);
+  const html = await venue.text();
+  expect(html).toContain('Santorini');
+  expect(html).toContain('rel="canonical" href="https://queer.guide/venues/anemomilos"');
+  expect(html).not.toContain('href="/city/mykonos-greece"');
+  expect(html).not.toMatch(/<meta name="robots" content="noindex/);
+});
