@@ -28,6 +28,8 @@ import {
 } from '@/components/ui/alert-dialog';
 import { PeopleModeView } from '@/pages/people/PeopleModeView';
 import { MeetMembersNotice } from '@/components/people/MeetMembersNotice';
+import { OnlineFriendsStrip } from '@/components/community/OnlineFriendsStrip';
+import { useOnlineFriends } from '@/hooks/useFriendIds';
 
 interface FriendProfile {
   user_id: string;
@@ -59,7 +61,14 @@ export function FriendsPanel() {
     refetch,
   } = useUserRelationships();
 
-  const friends = getFriends();
+  const onlineFriends = useOnlineFriends(user?.id);
+  const onlineIds = new Set((onlineFriends ?? []).map((f) => f.user_id));
+  const otherSide = (f: { user_id: string; target_user_id: string }) =>
+    f.user_id === user?.id ? f.target_user_id : f.user_id;
+  // Online friends first; otherwise the relationship order is kept.
+  const friends = [...getFriends()].sort(
+    (a, b) => Number(onlineIds.has(otherSide(b))) - Number(onlineIds.has(otherSide(a))),
+  );
   const pendingRequests = getPendingRequests();
   const sentRequests = getSentRequests();
 
@@ -210,58 +219,82 @@ export function FriendsPanel() {
                 }}
               />
             ) : (
-              <div className="grid gap-4">
-                {friends.map((friendship) => {
-                  const friendId =
-                    friendship.user_id === user!.id
-                      ? friendship.target_user_id
-                      : friendship.user_id;
-                  const profile = friendProfiles?.find((p) => p.user_id === friendId);
-                  return (
-                    <Card key={friendship.id}>
-                      <CardContent>
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-4">
-                            <Avatar style={{ width: 48, height: 48 }}>
-                              <AvatarImage
-                                src={profile?.avatar_url || undefined}
-                                alt={profile?.display_name || ''}
+              <>
+                <section className="flex flex-col gap-2">
+                  <h2 className="text-2xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    {t('people.onlineFriends.title', 'Online now')}
+                  </h2>
+                  <OnlineFriendsStrip friends={onlineFriends} variant="list" showEmpty />
+                </section>
+                <div className="grid gap-4">
+                  {friends.map((friendship) => {
+                    const friendId =
+                      friendship.user_id === user!.id
+                        ? friendship.target_user_id
+                        : friendship.user_id;
+                    const profile = friendProfiles?.find((p) => p.user_id === friendId);
+                    const isOnline = onlineIds.has(friendId);
+                    return (
+                      <Card key={friendship.id}>
+                        <CardContent>
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-4">
+                              <span className="relative inline-flex shrink-0">
+                                <Avatar style={{ width: 48, height: 48 }}>
+                                  <AvatarImage
+                                    src={profile?.avatar_url || undefined}
+                                    alt={profile?.display_name || ''}
+                                  />
+                                  <AvatarFallback>
+                                    {profile?.display_name?.charAt(0)?.toUpperCase() || 'U'}
+                                  </AvatarFallback>
+                                </Avatar>
+                                {isOnline && (
+                                  <span
+                                    aria-hidden
+                                    className="border-2 absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-background bg-foreground"
+                                  />
+                                )}
+                              </span>
+                              <div>
+                                <LocalizedLink to={`/user/${friendId}`} className="font-medium">
+                                  {profile?.display_name || 'Unknown User'}
+                                </LocalizedLink>
+                                {isOnline && (
+                                  <p className="text-2xs text-muted-foreground">
+                                    {t('people.onlineFriends.online', 'Online')}
+                                  </p>
+                                )}
+                                {profile?.location && (
+                                  <p className="text-sm text-muted-foreground">
+                                    {profile.location}
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+                            <div className="flex gap-2">
+                              <StartConversationButton
+                                userId={friendId}
+                                userName={profile?.display_name || 'User'}
+                                variant="soft"
+                                size="sm"
                               />
-                              <AvatarFallback>
-                                {profile?.display_name?.charAt(0)?.toUpperCase() || 'U'}
-                              </AvatarFallback>
-                            </Avatar>
-                            <div>
-                              <LocalizedLink to={`/user/${friendId}`} className="font-medium">
-                                {profile?.display_name || 'Unknown User'}
-                              </LocalizedLink>
-                              {profile?.location && (
-                                <p className="text-sm text-muted-foreground">{profile.location}</p>
-                              )}
+                              <Button
+                                variant="soft"
+                                size="sm"
+                                onClick={() => removeRelationship(friendId)}
+                                disabled={loading}
+                              >
+                                {t('common.remove', 'Remove')}
+                              </Button>
                             </div>
                           </div>
-                          <div className="flex gap-2">
-                            <StartConversationButton
-                              userId={friendId}
-                              userName={profile?.display_name || 'User'}
-                              variant="soft"
-                              size="sm"
-                            />
-                            <Button
-                              variant="soft"
-                              size="sm"
-                              onClick={() => removeRelationship(friendId)}
-                              disabled={loading}
-                            >
-                              {t('common.remove', 'Remove')}
-                            </Button>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  );
-                })}
-              </div>
+                        </CardContent>
+                      </Card>
+                    );
+                  })}
+                </div>
+              </>
             )}
           </div>
         </TabsContent>

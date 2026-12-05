@@ -4902,7 +4902,19 @@
     "safetyTitle": "Confira a legislação antes de se encontrar",
     "goingOutCity": "Bares, cafés e clubes em {{city}} estão em Sair",
     "goingOutAll": "Bares, cafés e clubes estão em Sair",
-    "searchMembers": "Pesquisar membros"
+    "searchMembers": "Pesquisar membros",
+    "onlineFriends": {
+      "title": "Online agora",
+      "empty": "Nenhum amigo online.",
+      "optInNote": "Só aparecem aqui amigos que partilham o estado online.",
+      "ownStatus": "O teu estado online",
+      "isOnline": "{{name}}, online",
+      "more": "Mais {{count}} online",
+      "online": "Online",
+      "messageName": "Enviar mensagem a {{name}}",
+      "message": "Mensagem",
+      "allFriends": "Todos os amigos"
+    }
   },
   "hub": {
     "title": "Seu hub",

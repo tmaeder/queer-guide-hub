@@ -19,6 +19,10 @@ const mocks = vi.hoisted(() => ({
     isFetchingNextPage: false,
   },
 }));
+vi.mock('@/hooks/useFriendIds', () => ({ useOnlineFriends: () => null }));
+vi.mock('@/hooks/useStartDirectConversation', () => ({
+  useStartDirectConversation: () => ({ start: vi.fn(), pendingId: null }),
+}));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: mocks.user }) }));
 vi.mock('@/hooks/useInboxFeed', () => ({
   useInboxFeed: () => ({ ...mocks.feed, fetchNextPage: mocks.more, refetch: mocks.reload }),

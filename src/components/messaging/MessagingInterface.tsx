@@ -17,6 +17,9 @@ import { TripEmailThread } from '@/components/messaging/TripEmailThread';
 import { NotificationDetailCard } from '@/components/messaging/NotificationDetailCard';
 import { ComposeChooser } from '@/components/messaging/ComposeChooser';
 import { RecipientPicker } from '@/components/messaging/RecipientPicker';
+import { OnlineFriendsStrip } from '@/components/community/OnlineFriendsStrip';
+import { useOnlineFriends } from '@/hooks/useFriendIds';
+import { useStartDirectConversation } from '@/hooks/useStartDirectConversation';
 import { ComposeEmail } from '@/components/inbox/ComposeEmail';
 import { ChatView } from '@/components/messaging/chat/ChatView';
 import { useInboxSearch } from '@/components/messaging/chat/useInboxSearch';
@@ -64,6 +67,22 @@ export const MessagingInterface = ({
     setSearchParams(next, { replace: true });
   }, [searchParams, setSearchParams]);
   const { user } = useAuth();
+  const onlineFriends = useOnlineFriends(user?.id);
+  const { start: startDirect } = useStartDirectConversation();
+
+  /** Open one conversation in the reading pane, clearing every other selection. */
+  const openConversation = (conversationId: string) => {
+    setComposing(null);
+    const next = new URLSearchParams(searchParams);
+    next.set('conversation', conversationId);
+    next.delete('email');
+    next.delete('tripmail');
+    next.delete('notification');
+    next.delete('filter');
+    next.delete('unread');
+    next.delete('q');
+    setSearchParams(next, { replace: true });
+  };
 
   const { search, setSearch, visibleItems, searching, searchFailed } = useInboxSearch(
     items,
@@ -232,6 +251,19 @@ export const MessagingInterface = ({
             </div>
           </div>
         </div>
+        {/* Friends online now — a tap opens (or reuses) the direct chat. */}
+        {filter !== 'mail' && (
+          <OnlineFriendsStrip
+            friends={onlineFriends}
+            variant="row"
+            max={8}
+            className="px-4 pb-2"
+            onSelect={async (friendId) => {
+              const conversationId = await startDirect(friendId);
+              if (conversationId) openConversation(conversationId);
+            }}
+          />
+        )}
         <div className="flex items-center justify-between gap-2 border-b px-4 py-2">
           <Button
             type="button"
@@ -405,20 +437,7 @@ export const MessagingInterface = ({
                 />
               </div>
             ) : (
-              <RecipientPicker
-                onPicked={(conversationId) => {
-                  setComposing(null);
-                  const next = new URLSearchParams(searchParams);
-                  next.set('conversation', conversationId);
-                  next.delete('email');
-                  next.delete('tripmail');
-                  next.delete('notification');
-                  next.delete('filter');
-                  next.delete('unread');
-                  next.delete('q');
-                  setSearchParams(next, { replace: true });
-                }}
-              />
+              <RecipientPicker onPicked={openConversation} />
             )}
           </div>
         ) : selected?.kind === 'chat' ? (

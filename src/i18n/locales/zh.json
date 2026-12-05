@@ -4902,7 +4902,19 @@
     "safetyTitle": "见面前先了解法律",
     "goingOutCity": "{{city}}的酒吧、咖啡馆和夜店在“出去玩”里",
     "goingOutAll": "酒吧、咖啡馆和夜店在“出去玩”里",
-    "searchMembers": "搜索成员"
+    "searchMembers": "搜索成员",
+    "onlineFriends": {
+      "title": "当前在线",
+      "empty": "没有好友在线。",
+      "optInNote": "这里只显示分享在线状态的好友。",
+      "ownStatus": "你的在线状态",
+      "isOnline": "{{name}}，在线",
+      "more": "另有 {{count}} 人在线",
+      "online": "在线",
+      "messageName": "给 {{name}} 发消息",
+      "message": "消息",
+      "allFriends": "所有好友"
+    }
   },
   "hub": {
     "title": "我的中心",
