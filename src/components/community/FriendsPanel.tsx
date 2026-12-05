@@ -13,6 +13,7 @@ import { fetchProfilesByUserIds } from '@/hooks/usePageFetchers';
 import { StartConversationButton } from '@/components/messaging/StartConversationButton';
 import { useSOS } from '@/hooks/useSOS';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router';
 import { EmptyState, ErrorState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -48,6 +49,9 @@ export function FriendsPanel() {
   const navigate = useLocalizedNavigate();
   const { user } = useAuth();
   const { t } = useTranslation();
+  const [searchParams] = useSearchParams();
+  // Friend-request notifications link to ?tab=requests.
+  const initialTab = searchParams.get('tab') === 'requests' ? 'requests' : 'friends';
   const {
     acceptFriendRequest,
     rejectFriendRequest,
@@ -171,7 +175,7 @@ export function FriendsPanel() {
         </Badge>
       </div>
 
-      <Tabs defaultValue="friends" style={{ width: '100%' }}>
+      <Tabs defaultValue={initialTab} style={{ width: '100%' }}>
         <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="friends">
             <div className="flex items-center gap-2">
@@ -279,14 +283,37 @@ export function FriendsPanel() {
                                 variant="soft"
                                 size="sm"
                               />
-                              <Button
-                                variant="soft"
-                                size="sm"
-                                onClick={() => removeRelationship(friendId)}
-                                disabled={loading}
-                              >
-                                {t('common.remove', 'Remove')}
-                              </Button>
+                              <AlertDialog>
+                                <AlertDialogTrigger asChild>
+                                  <Button variant="soft" size="sm" disabled={loading}>
+                                    {t('common.remove', 'Remove')}
+                                  </Button>
+                                </AlertDialogTrigger>
+                                <AlertDialogContent>
+                                  <AlertDialogHeader>
+                                    <AlertDialogTitle>
+                                      {t('pages.friends.removeConfirmTitle', {
+                                        name: profile?.display_name || t('common.user', 'User'),
+                                        defaultValue: 'Remove {{name}} from your friends?',
+                                      })}
+                                    </AlertDialogTitle>
+                                    <AlertDialogDescription>
+                                      {t(
+                                        'pages.friends.removeConfirmBody',
+                                        'They lose access to your friends-only profile details. They are not notified.',
+                                      )}
+                                    </AlertDialogDescription>
+                                  </AlertDialogHeader>
+                                  <AlertDialogFooter>
+                                    <AlertDialogCancel>
+                                      {t('common.cancel', 'Cancel')}
+                                    </AlertDialogCancel>
+                                    <AlertDialogAction onClick={() => removeRelationship(friendId)}>
+                                      {t('common.remove', 'Remove')}
+                                    </AlertDialogAction>
+                                  </AlertDialogFooter>
+                                </AlertDialogContent>
+                              </AlertDialog>
                             </div>
                           </div>
                         </CardContent>

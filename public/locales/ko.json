@@ -1710,6 +1710,7 @@
     "rsvpEmptyAnon": "아직 참석 응답이 없어요. 로그인하고 첫 번째가 되어 보세요.",
     "peopleYouMayKnow": "알아둘 만한 사람들",
     "detail": {
+      "timePending": "시간은 추후 안내",
       "eyebrow": "이벤트",
       "sections": "섹션",
       "section": {

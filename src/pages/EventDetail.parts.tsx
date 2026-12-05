@@ -49,6 +49,7 @@ import type { Database } from '@/integrations/supabase/types';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchEventBySlugOrId } from '@/hooks/usePageFetchers';
 import {
+  hasPendingEventTime,
   formatEventTime,
   formatExpectedMonth,
   isDateOnlyEvent,
@@ -660,8 +661,11 @@ export function EventFactStrip({
   const zone = showEventTz ? eventZone : null;
   const displayedZone = zone || Intl.DateTimeFormat().resolvedOptions().timeZone;
   const zoneName = getTimezoneAbbr(displayedZone, event.start_date);
+  const timePending = hasPendingEventTime(event);
   const dateOnly =
-    event.indexed_occurrence === null || isDateOnlyEvent(event.start_date, event.end_date);
+    timePending ||
+    event.indexed_occurrence === null ||
+    isDateOnlyEvent(event.start_date, event.end_date);
   const ageRestriction = event.age_restriction;
 
   // `events.schedule` carries 141 rules on prod and until now NOTHING rendered
@@ -695,9 +699,11 @@ export function EventFactStrip({
       value: (
         <>
           <span>
-            {event.indexed_occurrence === null
-              ? t('events.detail.notListed', 'Not listed')
-              : formatEventTime(event.start_date, event.end_date, zone)}
+            {timePending
+              ? t('events.detail.timePending', 'Time to be announced')
+              : event.indexed_occurrence === null
+                ? t('events.detail.notListed', 'Not listed')
+                : formatEventTime(event.start_date, event.end_date, zone)}
           </span>
           {!dateOnly &&
             (eventZone ? (

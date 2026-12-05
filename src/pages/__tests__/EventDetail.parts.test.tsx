@@ -409,3 +409,26 @@ describe('event country resolution', () => {
     expect(resolveEventCountry(null)).toBeNull();
   });
 });
+
+describe('pending start time', () => {
+  it('shows the pending label without an all-day claim or timezone toggle', () => {
+    renderWithProviders(
+      <EventFactStrip
+        event={
+          {
+            ...event,
+            start_date: '2027-07-24T00:00:00Z',
+            end_date: null,
+            timezone: 'Europe/Berlin',
+            field_provenance: { start_date: { precision: 'day', time_status: 'pending' } },
+          } as EventWithRelations
+        }
+        showEventTz={true}
+        setShowEventTz={vi.fn()}
+      />,
+    );
+    expect(screen.getByText('Time to be announced')).toBeInTheDocument();
+    expect(screen.queryByText('All Day')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Show my time/ })).not.toBeInTheDocument();
+  });
+});

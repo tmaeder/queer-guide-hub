@@ -20,6 +20,7 @@ import { useEntityTripStatus } from '@/hooks/useEntityTripStatus';
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { useSlugRedirect } from '@/hooks/useSlugRedirect';
 import { useDetailMeta } from '@/hooks/useDetailMeta';
+import { hasPendingEventTime } from '@/lib/event-time';
 import { socialSameAs } from '@/lib/social/registry';
 import { toast } from '@/hooks/use-toast';
 import { upsertEventAttendance } from '@/hooks/usePageFetchers';
@@ -140,8 +141,10 @@ export default function EventDetail() {
           '@context': 'https://schema.org',
           '@type': 'Event',
           name: event.title,
-          startDate: event.start_date,
-          endDate: event.end_date ?? undefined,
+          startDate: hasPendingEventTime(event) ? event.start_date.slice(0, 10) : event.start_date,
+          endDate: hasPendingEventTime(event)
+            ? event.end_date?.slice(0, 10)
+            : (event.end_date ?? undefined),
           eventStatus: 'https://schema.org/EventScheduled',
           location: event.venues
             ? {
