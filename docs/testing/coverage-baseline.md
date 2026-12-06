@@ -8,6 +8,10 @@ Every Pages deployment runs the existing crawler HTML and private inbox realtime
 
 The job signs in with the existing E2E admin secrets, uses one Chromium worker with no retries, and checks the live build ID before and after. Missing credentials, absent/extra test selection, skipped tests, retries or failures fail the deployment. The JSON report must contain exactly the two service tests and successful authentication. Reports and failure screenshots are retained; saved authentication state stays outside uploaded artifacts and is removed afterward. The isolated PR suite retains its two service exclusions.
 
+## Gate snapshot refresh recovery
+
+The ten-minute refresh cron has a 120-second aggregate budget: measured runtime exceeded its old 60-second ceiling, causing three cancellations and auto-pause. Its registry action stores the complete cron command so the existing reconciler can restore a missing job and repair command drift. The failure threshold stays three; operator disable still removes the job. `scripts/ci/gate-snapshot-refresh.test.mjs` checks recovery and reconciliation against isolated PostgreSQL with real registry functions. CI still rejects snapshots older than thirty minutes or carrying refresh errors and retains the live RPC fallback.
+
 ## Phase 1 baseline — 2026-05-15
 
 | Metric | Baseline |
