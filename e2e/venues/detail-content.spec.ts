@@ -4,19 +4,19 @@ import { test, expect } from '@playwright/test';
 
 const baseURL = process.env.E2E_BASE_URL || 'https://queer.guide';
 
-async function pickVenueSlug(request: import('@playwright/test').APIRequestContext): Promise<string | null> {
+async function pickVenueSlug(page: import('@playwright/test').Page): Promise<string> {
   if (process.env.E2E_VENUE_SLUG) return process.env.E2E_VENUE_SLUG;
-  const res = await request.get(`${baseURL}/venues`);
-  if (!res.ok()) return null;
-  const html = await res.text();
-  const match = html.match(/href="\/venues\/([a-z0-9][a-z0-9-]+)"/);
-  return match?.[1] ?? null;
+  await page.goto('/venues', { waitUntil: 'domcontentloaded' });
+  const card = page.locator('main a[href^="/venues/"]').first();
+  await expect(card).toBeVisible({ timeout: 30_000 });
+  const href = await card.getAttribute('href');
+  expect(href).toMatch(/^\/venues\/[a-z0-9][a-z0-9-]+$/);
+  return href!.split('/').at(-1)!;
 }
 
 test.describe('Venue detail — content blocks', () => {
-  test('renders available content blocks without fabricating data', async ({ page, request }) => {
-    const slug = await pickVenueSlug(request);
-    test.skip(!slug, 'No venues available to sample');
+  test('renders available content blocks without fabricating data', async ({ page }) => {
+    const slug = await pickVenueSlug(page);
 
     await page.goto(`/venues/${slug}`);
     await page.waitForSelector('h1', { timeout: 30_000 });
@@ -34,18 +34,16 @@ test.describe('Venue detail — content blocks', () => {
     await expect(contentBlock).toBeVisible({ timeout: 10_000 });
   });
 
-  test('website link is a real <a> with target=_blank and nofollow', async ({ page, request }) => {
-    const slug = await pickVenueSlug(request);
-    test.skip(!slug, 'No venues available to sample');
+  test('website link is a real <a> with target=_blank and nofollow', async ({ page }) => {
+    const slug = process.env.E2E_VENUE_SLUG || 'scum-and-villainy-cantina';
 
     await page.goto(`/venues/${slug}`);
     await page.waitForSelector('h1', { timeout: 30_000 });
 
     // Find the hero Website button (rendered via asChild as <a>).
     const heroLink = page.locator('a:has-text("Website")').first();
-    const heroVisible = await heroLink.isVisible().catch(() => false);
-
-    if (heroVisible) {
+    await expect(heroLink).toBeVisible({ timeout: 30_000 });
+    {
       const tag = await heroLink.evaluate((el) => el.tagName);
       expect(tag).toBe('A');
       const target = await heroLink.getAttribute('target');

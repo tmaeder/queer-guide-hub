@@ -272,13 +272,17 @@ jobs:
             E2E_ADMIN_EMAIL="$email" E2E_ADMIN_PASSWORD="$pw" \
             node scripts/ci/snapshot-fixtures.mjs verify
 
+          DB_URL="$DB_URL" E2E_INBOX_OWNER_ID="$uid" node scripts/ci/seed-inbox-fixtures.mjs > /tmp/ci-inbox-fixtures.sql
+          psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f /tmp/ci-inbox-fixtures.sql
+
           # Sanity: an anon read must see the glossary (it once silently copied 0 tags).
           n=$(curl -s "$API_URL/rest/v1/unified_tags?select=id&limit=1" -H "apikey: $ANON_KEY" | jq length)
           [ "$n" = 1 ] || { echo "::error::anon sees no unified_tags in the local DB"; exit 1; }
 
           { echo "VITE_SUPABASE_URL=$API_URL"; echo "VITE_SUPABASE_ANON_KEY=$ANON_KEY";
             echo "E2E_ADMIN_EMAIL=$email"; echo "E2E_ADMIN_PASSWORD=$pw";
-            echo "E2E_TAXONOMY_DB_URL=$DB_URL"; } >> "$GITHUB_ENV"
+            echo "E2E_TAXONOMY_DB_URL=$DB_URL";
+            echo "E2E_INBOX_OWNER_ID=$uid"; echo "E2E_INBOX_EMAIL=ci-inbox@queer.guide"; } >> "$GITHUB_ENV"
           echo "mode=local" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         if: steps.changes.outputs.relevant == 'true'
@@ -335,7 +339,7 @@ jobs:
           critical_preview_pid=$!
           trap 'kill "$critical_preview_pid" 2>/dev/null || true; wait "$critical_preview_pid" 2>/dev/null || true' EXIT
           sleep 5
-          npx playwright test \
+          PLAYWRIGHT_JSON_OUTPUT_NAME=.critical-reports/critical-paths.json npx playwright test \
             e2e/auth.setup.ts \
             e2e/auth-signup-renders.spec.ts \
             e2e/search.spec.ts \
@@ -367,7 +371,8 @@ jobs:
             e2e/analytics-consent.spec.ts \
             e2e/map-shell.spec.ts \
             e2e/trans-rights.spec.ts \
-            --reporter=line
+            --reporter=line,json
+          if [ "$MODE" = local ]; then node scripts/ci/check-critical-skips.mjs .critical-reports/critical-paths.json; fi
           # e2e/auth.setup.ts is FIRST on the list and is load-bearing.
           # Passing explicit file paths filters EVERY project, including the
           # `setup` project whose testMatch is /auth\.setup\.ts$/ — so without
@@ -468,7 +473,7 @@ jobs:
           # Keep separate from the entry-style grep so both viewport cases execute.
           npx playwright test e2e/offscreen-discovery.spec.ts --reporter=line
       - name: Upload report
-        if: failure()
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         # Non-blocking: storing a diagnostic report must not fail a job whose
         # assertions already passed. See the long note in a11y.yml — GitHub's
@@ -482,4 +487,5 @@ jobs:
           path: |
             playwright-report/
             test-results/
+            .critical-reports/
           retention-days: 7
