@@ -69,18 +69,25 @@ test('reaper has bounded progress and retains response verdicts; Lavender preser
 
 
 test('derived hotel decisions persist as venue identities and guarded queue recovery retains operator pauses', () => withIsolatedPostgres((sql) => {
-  sql(`create schema cron;
+  sql(`create schema cron;create schema api_private;
     create table admin_automations(slug text primary key,action jsonb,schedule text,enabled boolean,lifecycle_state text,
-      consecutive_failures int default 3,consecutive_partials int default 0,last_run_status text,auto_pause_threshold int default 3);
+      consecutive_failures int default 3,consecutive_partials int default 0,last_run_status text,auto_pause_threshold int default 3,updated_at timestamptz default now());
     create table admin_automation_tracked_callers(fn_name text);
     create table cron.job(jobid bigserial,jobname text unique,schedule text,command text,active boolean default true);
     create function cron.schedule(text,text,text)returns bigint language sql as $$insert into cron.job(jobname,schedule,command)values($1,$2,$3)on conflict(jobname)do update set command=$3 returning jobid$$;
+    create function cron.unschedule(text)returns boolean language sql as $$with removed as(delete from cron.job where jobname=$1 returning 1)select exists(select 1 from removed)$$;
+    create table api_private.ingestion_domain_controls(domain text,parent_slug text,required_flags text[]);
+    insert into api_private.ingestion_domain_controls values('venue','venue_ingestion_queue',array['vn_drain_dedup']);
     create table ingestion_staging(id uuid,target_table text);
     create table scraper_dedupe_decisions(id uuid default gen_random_uuid(),entity_type text check(entity_type in('venue','event','news_article')),
       entity_a_id uuid,entity_b_id uuid,staging_id uuid,pipeline_run_id uuid,match_method text,confidence float8,decision text,action text,rules_fired jsonb,decided_by text);
   `);
   sql(latestFunctionDefinition('public.admin_automation_effective_command'));
   sql(latestFunctionDefinition('public.record_dedup_decision'));
+  sql(latestFunctionDefinition('public.admin_automation_lifecycle_guard'));
+  sql(latestFunctionDefinition('api_private.ingestion_domain_schedule_ownership'));
+  sql(`create trigger lifecycle before update of enabled,last_run_status on admin_automations for each row execute function public.admin_automation_lifecycle_guard();
+    create trigger owner_switch after update of enabled on admin_automations for each row when(new.slug='venue_ingestion_queue')execute function api_private.ingestion_domain_schedule_ownership();`);
   const id='00000000-0000-4000-8000-000000000001';
   const decision=(type)=>`select record_dedup_decision('${type}','${id}',null,null,'none',0,'unique','no_match','{}')is not null`;
   assert.throws(()=>sql("insert into scraper_dedupe_decisions(entity_type)values('hotel')"),/check constraint/,'negative control: matching branch is not a persisted entity');
@@ -89,6 +96,8 @@ test('derived hotel decisions persist as venue identities and guarded queue reco
   sql(`insert into admin_automations values('venue_ingestion_queue','{"type":"queue_domain","domain":"venue"}',null,false,'auto_paused',3,0,'error',3),
     ('vn_drain_dedup','{"type":"cron","jobname":"vn-drain-dedup","command":"SELECT public.ingestion_domain_backstop_allowed(''venue'');"}','24 * * * *',false,'auto_paused',3,0,'error',3),
     ('unrelated','{}',null,false,'paused',3,0,'error',3);`);
+  sql(`update admin_automations set action=action||jsonb_build_object('ingestion_queue_original',jsonb_build_object('action',action,'schedule',schedule,'jobname',action->>'jobname','command','SELECT 1;'))where slug='vn_drain_dedup';
+    select cron.schedule('vn-drain-dedup','24 * * * *','SELECT 1;');`);
   const name=readdirSync('supabase/migrations').find(f=>f.endsWith('_restore_venue_dedup_persistence.sql'));
   const migration=readFileSync('supabase/migrations/'+name,'utf8');
   sql(migration);sql(migration);
@@ -96,10 +105,16 @@ test('derived hotel decisions persist as venue identities and guarded queue reco
   assert.equal(sql(decision('hotel')),'t','old edge caller must work before edge rollout');
   sql("update ingestion_staging set target_table='hotels'");
   assert.throws(()=>sql(decision('hotel')),/check constraint/,'unrelated identities must not be mislabeled venues');
-  assert.equal(sql('select count(*)from cron.job'),'1','queue owner must never gain a second cron');
-  assert.equal(sql("select position('ingestion_domain_backstop_allowed' in command)>0 from cron.job"),'t');
+  assert.equal(sql('select count(*)from cron.job'),'0','queue-owned stage must not keep an independent cron');
+  assert.equal(sql("select action->>'type'='queue_stage' and action->>'parent'='venue_ingestion_queue' and schedule is null from admin_automations where slug='vn_drain_dedup'"),'t');
   assert.equal(sql("select bool_and(enabled and consecutive_failures=0 and auto_pause_threshold=3)from admin_automations where slug<>'unrelated'"),'t');
   assert.equal(sql("select not enabled and consecutive_failures=3 from admin_automations where slug='unrelated'"),'t');
+  sql("update admin_automations set enabled=false,lifecycle_state='paused' where slug='venue_ingestion_queue'");
+  assert.equal(sql("select position('ingestion_domain_backstop_allowed' in command)>0 from cron.job"),'t');
+  sql("update admin_automations set enabled=false,lifecycle_state='auto_paused',last_run_status='auto_paused',consecutive_failures=3 where slug='vn_drain_dedup';delete from cron.job");sql(migration);
+  assert.equal(sql('select count(*)from cron.job'),'1','disabled queue owner may use exactly one guarded fallback');
+  assert.equal(sql("select not enabled from admin_automations where slug='venue_ingestion_queue'"),'t');
+  assert.equal(sql("select enabled from admin_automations where slug='vn_drain_dedup'"),'t');
   sql("update admin_automations set enabled=false,lifecycle_state='paused' where slug<>'unrelated'");sql(migration);
   assert.equal(sql('select bool_and(not enabled)from admin_automations'),'t');
 }));

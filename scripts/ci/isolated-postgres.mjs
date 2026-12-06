@@ -8,7 +8,7 @@ export function latestFunctionDefinition(qualifiedName) {
   const [schema, name] = qualifiedName.split('.');
   for (const file of files) {
     const source = readFileSync(join(directory, file), 'utf8');
-    const match = new RegExp(`^\\s*create or replace function "?${schema}"?\\."?${name}"?\\s*\\(`, 'im').exec(source);
+    const match = new RegExp(`^\\s*create(?: or replace)? function "?${schema}"?\\."?${name}"?\\s*\\(`, 'im').exec(source);
     if (!match) continue;
     const text = source.slice(match.index);
     const delimiter = /\bas\s+(\$\w*\$)/i.exec(text);
