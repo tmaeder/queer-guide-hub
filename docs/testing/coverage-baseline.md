@@ -2,6 +2,12 @@
 
 Tracks the multi-phase frontend testing initiative.
 
+## Production service checks after deployment
+
+Every Pages deployment runs the existing crawler HTML and private inbox realtime tests after asset repair and browser smoke checks, inside the serialized deployment job. This keeps verification attached to the deployed build; a separate `workflow_run` would allow the next rollout to overtake these checks. Running the full production suite after every deployment would add unnecessary production traffic.
+
+The job signs in with the existing E2E admin secrets, uses one Chromium worker with no retries, and checks the live build ID before and after. Missing credentials, absent/extra test selection, skipped tests, retries or failures fail the deployment. The JSON report must contain exactly the two service tests and successful authentication. Reports and failure screenshots are retained; saved authentication state stays outside uploaded artifacts and is removed afterward. The isolated PR suite retains its two service exclusions.
+
 ## Phase 1 baseline — 2026-05-15
 
 | Metric | Baseline |
