@@ -1,35 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { latestFunctionDefinition, withIsolatedPostgres } from './isolated-postgres.mjs';
 
 const migrationDirectory = 'supabase/migrations';
 const files = readdirSync(migrationDirectory).filter((name) => name.endsWith('.sql')).sort().reverse();
-function definition(name) {
-  for (const file of files) {
-    const source = readFileSync(join(migrationDirectory, file), 'utf8');
-    const match = new RegExp(`create or replace function public\\.${name}\\s*\\(`, 'i').exec(source);
-    if (!match) continue;
-    const text = source.slice(match.index);
-    const delimiter = /\bas\s+(\$\w*\$)/i.exec(text);
-    const end = text.indexOf(delimiter[1], delimiter.index + delimiter[0].length);
-    return text.slice(0, end + delimiter[1].length) + ';';
-  }
-  throw new Error('Missing real function definition: ' + name);
-}
-
-test('snapshot cron recovers from auto-pause, survives reconciliation and retains kill switch', () => {
-  const pgBin = process.env.PG_BIN || (existsSync('/opt/homebrew/opt/postgresql@17/bin/initdb') ? '/opt/homebrew/opt/postgresql@17/bin' : '');
-  const root = mkdtempSync('/tmp/qg-gate-snapshot-test-');
-  const run = (name, args, input) => execFileSync(pgBin ? join(pgBin, name) : name, args,
-    { input, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] });
-  const sql = (input) => run('psql', ['-h', root, '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', '-qAt'], input).trim();
-  let started = false;
-  try {
-    run('initdb', ['-D', join(root, 'data'), '-A', 'trust', '--no-locale']);
-    run('pg_ctl', ['-D', join(root, 'data'), '-l', join(root, 'server.log'), '-o', `-k ${root} -c listen_addresses=''`, 'start']);
-    started = true;
+test('snapshot cron recovers from auto-pause, survives reconciliation and retains kill switch', () => withIsolatedPostgres((sql) => {
     // Only pg_cron's storage/extension API is substituted. Registry lifecycle,
     // command derivation and reconciliation execute their real SQL definitions.
     sql(`
@@ -55,7 +32,7 @@ test('snapshot cron recovers from auto-pause, survives reconciliation and retain
         return '{"refreshed":true}'::jsonb;
       end $$;
     `);
-    for (const name of ['admin_automation_lifecycle_guard', 'admin_automation_effective_command', 'sync_automations_to_cron']) sql(definition(name));
+    for (const name of ['admin_automation_lifecycle_guard', 'admin_automation_effective_command', 'sync_automations_to_cron']) sql(latestFunctionDefinition('public.' + name));
     sql(`create trigger lifecycle before insert or update of enabled,last_run_status on admin_automations
       for each row execute function admin_automation_lifecycle_guard();
       insert into admin_automations(slug,enabled,lifecycle_state,consecutive_failures,last_run_status,action)
@@ -81,8 +58,4 @@ test('snapshot cron recovers from auto-pause, survives reconciliation and retain
     sql(`delete from admin_automations where slug='gate_snapshots_refresh';delete from cron.job;`);
     sql(migration);
     assert.equal(sql(`select count(*) from cron.job where active`), '1', 'fresh isolated CI snapshots can apply migration');
-  } finally {
-    if (started) run('pg_ctl', ['-D', join(root, 'data'), '-m', 'immediate', 'stop']);
-    rmSync(root, { recursive: true, force: true });
-  }
-});
+}));
