@@ -27,6 +27,8 @@ test('reaper has bounded progress and retains response verdicts; Lavender preser
     insert into pipeline_runs(id,pipeline_name,status,error_message)values('00000000-0000-4000-8000-000000000001','lavenderatlas-weekly-sync','failed','fixture_failure');`);
   assert.equal(JSON.parse(sql(`select admin_automation_reap_tick()`)).finalized, 501, 'negative control: original reaper is unbounded');
   assert.throws(() => sql(`select recover_lavenderatlas_pipeline()`), /ambiguous|not assigned/, 'negative control: original alias collides');
+  sql(latestFunctionDefinition('public.recover_lavenderatlas_pipeline').replace(/DECLARE/i,
+    '-- Documentation example only: last_error=failed_run.error_message\nDECLARE'));
   sql(`update admin_automation_runs set status='running',finished_at=null;
     insert into admin_automations(slug,enabled,lifecycle_state,consecutive_failures)
     values('admin_automation_reap',false,'auto_paused',3),('lavenderatlas_pipeline_recovery',false,'auto_paused',3),('unrelated',false,'paused',2);`);

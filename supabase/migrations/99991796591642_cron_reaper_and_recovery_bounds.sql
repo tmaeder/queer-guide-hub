@@ -2,25 +2,27 @@
 -- Keep response-ID/time-window verdicts intact; process oldest runs in bounded
 -- batches. The candidate SELECT measured 5.3s for 500 instead of timing out.
 do $patch$
-declare source text; before_text text; after_text text;
+declare source text; code text; before_text text; after_text text;
 begin
   source:=pg_get_functiondef('public.admin_automation_reap_runs(integer)'::regprocedure);
+  code:=regexp_replace(pg_get_functiondef('public.admin_automation_reap_runs(integer)'::regprocedure),'--[^'||chr(10)||']*','','g');
   before_text:='FROM public.admin_automation_runs run';
   after_text:=$text$FROM (SELECT id, started_at, status FROM public.admin_automation_runs
       WHERE status='running' ORDER BY started_at,id LIMIT 500) run$text$;
-  if position(after_text in source)=0 then
-    if (length(source)-length(replace(source,before_text,'')))/length(before_text)<>1 then
+  if position(after_text in code)=0 then
+    if (length(code)-length(replace(code,before_text,'')))/length(before_text)<>1 then
       raise exception 'Unexpected automation reaper candidate query';
     end if;
     execute replace(source,before_text,after_text);
   end if;
 
   source:=pg_get_functiondef('public.recover_lavenderatlas_pipeline()'::regprocedure);
+  code:=regexp_replace(pg_get_functiondef('public.recover_lavenderatlas_pipeline()'::regprocedure),'--[^'||chr(10)||']*','','g');
   -- r is also the PL/pgSQL loop record; the failed-run table alias must differ.
-  if position('last_error=failed_run.error_message' in source)=0 then
+  if position('last_error=failed_run.error_message' in code)=0 then
     before_text:=$text$last_error=r.error_message,updated_at=now() FROM (SELECT error_message FROM public.pipeline_runs WHERE pipeline_name='lavenderatlas-weekly-sync' AND status='failed' ORDER BY created_at DESC LIMIT 1)r$text$;
     after_text:=$text$last_error=failed_run.error_message,updated_at=now() FROM (SELECT error_message FROM public.pipeline_runs WHERE pipeline_name='lavenderatlas-weekly-sync' AND status='failed' ORDER BY created_at DESC LIMIT 1)failed_run$text$;
-    if position(before_text in source)=0 then raise exception 'Unexpected Lavender recovery query';end if;
+    if position(before_text in code)=0 then raise exception 'Unexpected Lavender recovery query';end if;
     execute replace(source,before_text,after_text);
   end if;
 end
