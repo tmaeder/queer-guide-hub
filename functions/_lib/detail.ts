@@ -2711,7 +2711,7 @@ async function festivalDetail(
     description: truncate(
       stringField(row, 'description') ??
         (next
-          ? `${name} in ${place}: next edition ${dateLabel(next)}, with the full programme.`
+          ? `${name} in ${place}: next edition ${dateLabel(next)}, with dates and programme listings.`
           : `${name} in ${place}: dates and programme.`),
       MAX_DESC,
     ),
