@@ -22,8 +22,8 @@ begin
   if result->'parent'->>'id' is distinct from child.parent_event_id::text
     then raise exception 'Matching session is missing parent context'; end if;
 
-  select count(*) into count_rows from public.search_events(p_city_id=>child.city_id,p_limit=>10000) s
-    where s.event->>'parent_event_id' is not null;
+  select count(*) into count_rows from public.search_events(p_limit=>1000000) s
+    where s.event->>'parent_event_id' is not null or s.event->>'duplicate_of_id' is not null;
   if count_rows<>0 then raise exception 'Broad browse leaks ungrouped children'; end if;
 
   if public.festival_programme_coverage('00000000-0000-0000-0000-000000000000') is not null
