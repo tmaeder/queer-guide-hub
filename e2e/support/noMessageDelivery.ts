@@ -20,6 +20,8 @@ function payload(route: Route): unknown {
 
 /** Browser-only transport fixtures: never enqueue email, notifications or push. */
 export async function preventMessageDelivery(context: BrowserContext, conversationId: string) {
+  const pendingReads = new Set<Promise<unknown>>();
+  let finishing = false;
   const state = {
     mailRequests: [] as unknown[],
     mailFulfilled: 0,
@@ -27,6 +29,10 @@ export async function preventMessageDelivery(context: BrowserContext, conversati
     reactionRequests: [] as Record<string, unknown>[],
     blockedWrites: [] as string[],
     messageId: MESSAGE_ID,
+    async finishReads() {
+      finishing = true;
+      await Promise.all(pendingReads);
+    },
   };
   let reactions: Record<string, unknown>[] = [];
   let message: Record<string, unknown> | null = null;
@@ -76,22 +82,35 @@ export async function preventMessageDelivery(context: BrowserContext, conversati
       if (method === 'GET' && syntheticReaction)
         return route.fulfill({ status: 200, headers: CORS, json: reactions });
       if (
-        method === 'GET' && table === 'messages' &&
+        method === 'GET' &&
+        table === 'messages' &&
         url.searchParams.get('conversation_id') === `eq.${conversationId}` &&
         !url.searchParams.has('created_at')
       ) {
+        if (finishing) return route.abort('aborted');
         // A real refetch must not erase this browser's non-delivery receipt.
         // Read the receipt after awaiting the response, including in-flight reads.
-        const response = await route.fetch();
-        if (!response.ok()) return route.fulfill({ response });
-        const data: unknown = await response.json();
-        if (!message || !Array.isArray(data) || !data.every(object))
-          return route.fulfill({ response, json: data });
-        const rows = [...data.filter((row) => row.id !== MESSAGE_ID), message];
-        rows.sort((a, b) => (Date.parse(String(b.created_at)) || 0) - (Date.parse(String(a.created_at)) || 0));
-        if (url.searchParams.get('order')?.includes('created_at.asc')) rows.reverse();
-        const limit = Number(url.searchParams.get('limit'));
-        return route.fulfill({ response, json: limit > 0 ? rows.slice(0, limit) : rows });
+        const read = (async () => {
+          const response = await route.fetch();
+          if (!response.ok()) return route.fulfill({ response });
+          const data: unknown = await response.json();
+          if (!message || !Array.isArray(data) || !data.every(object))
+            return route.fulfill({ response, json: data });
+          const rows = [...data.filter((row) => row.id !== MESSAGE_ID), message];
+          rows.sort(
+            (a, b) =>
+              (Date.parse(String(b.created_at)) || 0) - (Date.parse(String(a.created_at)) || 0),
+          );
+          if (url.searchParams.get('order')?.includes('created_at.asc')) rows.reverse();
+          const limit = Number(url.searchParams.get('limit'));
+          return route.fulfill({ response, json: limit > 0 ? rows.slice(0, limit) : rows });
+        })();
+        pendingReads.add(read);
+        try {
+          return await read;
+        } finally {
+          pendingReads.delete(read);
+        }
       }
       if (readOnly(method)) return route.fallback();
       const body = payload(route);
