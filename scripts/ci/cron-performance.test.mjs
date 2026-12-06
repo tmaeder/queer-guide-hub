@@ -73,6 +73,8 @@ test('cron query optimizations preserve dates, description/image clusters and fa
     ('tag_ontology_recompute',false,'auto_paused'),('visibility_score_batch',false,'auto_paused'),
     ('marketplace_quality_snapshot',false,'auto_paused'),('unrelated',false,'paused');`);
   sql(migration);
+  sql(readFileSync('supabase/migrations/'+readdirSync('supabase/migrations').find(f=>f.endsWith('_restore_tag_facets_invoker.sql')),'utf8'));
+  assert.equal(sql("select reloptions @> array['security_invoker=true'] from pg_class where oid='public.tag_facets'::regclass"),'t');
   assert.equal(sql('select count(*)from cron.job where active'),'6');
   assert.equal(sql("select bool_and(enabled and consecutive_failures=0 and auto_pause_threshold=3 and action->>'type'='cron')from admin_automations where slug<>'unrelated'"),'t');
   assert.equal(sql("select not enabled and consecutive_failures=3 from admin_automations where slug='unrelated'"),'t');

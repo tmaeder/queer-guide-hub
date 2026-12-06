@@ -33,6 +33,23 @@ begin
   for job in select slug,schedule,action from public.admin_automations
     where slug='vn_drain_dedup' and lifecycle_state='auto_paused'
   loop
+    -- Enabling the parent converts required flags to queue_stage and removes
+    -- their crons. Re-enable the stage without creating a second owner.
+    if job.action->>'type'='queue_stage' then
+      if job.action->>'parent' is distinct from 'venue_ingestion_queue' or job.schedule is not null
+        or not exists(select 1 from public.admin_automations where slug='venue_ingestion_queue' and enabled) then
+        raise exception 'Venue queue stage ownership mismatch';
+      end if;
+      update public.admin_automations set enabled=true,lifecycle_state='active',
+        consecutive_failures=0,consecutive_partials=0,last_run_status=null where slug=job.slug;
+      if exists(select 1 from cron.job where jobname=job.action->>'jobname') then
+        raise exception 'Queue-owned venue stage has an independent cron';
+      end if;
+      continue;
+    end if;
+    if exists(select 1 from public.admin_automations where slug='venue_ingestion_queue' and enabled) then
+      raise exception 'Expected queue-owned venue stage';
+    end if;
     if position('ingestion_domain_backstop_allowed' in coalesce(job.action->>'command',''))=0 then
       raise exception 'Venue backstop ownership guard missing';
     end if;
