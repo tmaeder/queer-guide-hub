@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 for (const width of [390, 1280]) {
-  for (const slug of ['genre-memoir', 'genre-biography', 'copper-iud', 'hindu']) {
+  for (const slug of ['vaginal-contraceptive-ring', 'diaphragm', 'copper-iud', 'hindu']) {
     test(`curated ${slug} topic photo loads without overflow at ${width}px`, async ({
       page,
     }, testInfo) => {

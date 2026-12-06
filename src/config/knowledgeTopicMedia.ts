@@ -1899,6 +1899,24 @@ export const KNOWLEDGE_TOPIC_MEDIA: Record<string, KnowledgeTopicMediaAsset> = {
     width: 1120,
     height: 1008,
   },
+  'vaginal-contraceptive-ring': {
+    kind: 'photo',
+    alt: 'A transparent contraceptive vaginal ring standing on a blue surface.',
+    credit: 'Reproductive Health Supplies Coalition / Unsplash',
+    source: 'https://unsplash.com/photos/round-clear-component-V81JmE4CY3U',
+    file: 'vaginal-contraceptive-ring-2c5d7a3a8c.webp',
+    width: 1120,
+    height: 753,
+  },
+  diaphragm: {
+    kind: 'photo',
+    alt: 'A purple Caya contraceptive diaphragm resting on a blue surface.',
+    credit: 'Reproductive Health Supplies Coalition / Unsplash',
+    source: 'https://unsplash.com/photos/pink-balloon-5NpqNuaypCM',
+    file: 'diaphragm-4804e2f47c.webp',
+    width: 1120,
+    height: 841,
+  },
 };
 
 export function knowledgeTopicMediaForSlug(slug: string): KnowledgeTopicMediaAsset | undefined {
