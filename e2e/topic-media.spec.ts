@@ -1,5 +1,8 @@
 import { test, expect } from '@playwright/test';
 
+// Age-gate assertions must not inherit the CI admin's existing verification.
+test.use({ storageState: { cookies: [], origins: [] } });
+
 for (const width of [390, 1280]) {
   for (const slug of ['astrology', 'blues-music', 'kegel-balls', 'handcuffs', 'boot-blacking']) {
     test(`curated ${slug} topic photo loads without overflow at ${width}px`, async ({

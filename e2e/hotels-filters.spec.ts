@@ -22,10 +22,7 @@ test.describe('Hotels — Phase 1 quick wins', () => {
     await typeSelect.click();
 
     const apartmentOption = page.getByRole('option', { name: 'Apartment' });
-    if ((await apartmentOption.count()) === 0) {
-      test.skip(true, 'No Apartment option in the type filter on this env (data state).');
-      return;
-    }
+    await expect(apartmentOption).toBeVisible({ timeout: 15_000 });
     await apartmentOption.click();
 
     await expect(page).toHaveURL(/[?&]type=apartment/);
