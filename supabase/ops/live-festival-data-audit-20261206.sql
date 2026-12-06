@@ -108,3 +108,16 @@ do $$ begin
  if exists(select 1 from events where id in ('65fb52ed-22dc-4aa5-bb64-3d81442eefb3','79e987ff-ccb1-44f2-a7cc-a39b8f82de49','8255ffc1-b93d-49ae-82ae-ce2d413093bf') and duplicate_of_id is null) then raise exception 'Overview duplicates remain';end if;
 end $$;
 commit;
+-- Booking window is not an annual festival. Source checked live 2026-12-06:
+-- https://qcal.app/event/the-pride-aftershow-for-black-gay-men-booking-event-miami-fl-us
+begin;
+do $$ begin
+ if exists(select 1 from events where parent_event_id='bc205e63-2aeb-4b50-9dde-250e48eb8422' and duplicate_of_id is null) then raise exception 'Unexpected programme children';end if;
+end $$;
+update events set festival_id=null,event_type='other',field_provenance=field_provenance||jsonb_build_object('festival_id',jsonb_build_object('source','live-festival-data-audit-20261206','value',null,'source_url','https://qcal.app/event/the-pride-aftershow-for-black-gay-men-booking-event-miami-fl-us','reason','November–December booking promotion for July 2027 cruise, not festival edition','checked_at',now())) where id='bc205e63-2aeb-4b50-9dde-250e48eb8422';
+update festivals set listed=false,unlisted_reason='Cruise booking promotion, not annual festival; source reviewed 2026-12-06' where id='72b43a5b-db9a-442c-957e-c96cc91d3ea3';
+do $$ begin
+ if exists(select 1 from festivals where id='72b43a5b-db9a-442c-957e-c96cc91d3ea3' and listed) then raise exception 'Booking promotion still listed as festival';end if;
+ if exists(select 1 from events where id='bc205e63-2aeb-4b50-9dde-250e48eb8422' and (festival_id is not null or event_type<>'other')) then raise exception 'Booking event misclassified';end if;
+end $$;
+commit;
