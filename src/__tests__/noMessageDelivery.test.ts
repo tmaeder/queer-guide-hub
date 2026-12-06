@@ -11,20 +11,20 @@ async function fixture() {
     },
   };
   const state = await preventMessageDelivery(context as unknown as BrowserContext, conversation);
-  const dispatch = async (method: string, path: string, body: unknown = null) => {
+  const dispatch = async (method: string, path: string, body: unknown = null, rows: unknown = [], ok = true) => {
     const url = `https://fixture.invalid${path}`;
     const route = {
       request: () => ({ url: () => url, method: () => method, postDataJSON: () => body }),
       fulfill: vi.fn(),
       abort: vi.fn(),
       fallback: vi.fn(),
-      fetch: vi.fn(),
+      fetch: vi.fn(async () => ({ ok: () => ok, json: async () => await rows })),
       continue: vi.fn(),
     };
     const handler = [...routes].reverse().find(({ pattern }) => pattern.test(url))?.handler;
     expect(handler, 'Guard must match this delivery surface').toBeDefined();
     await handler!(route as unknown as Route);
-    expect(route.fetch).not.toHaveBeenCalled();
+    if (method !== 'GET') expect(route.fetch).not.toHaveBeenCalled();
     expect(route.continue).not.toHaveBeenCalled();
     return route;
   };
@@ -126,4 +126,30 @@ it('keeps existing inbox reads available', async () => {
   const read = await dispatch('GET', '/rest/v1/messages?conversation_id=eq.existing');
   expect(read.fallback).toHaveBeenCalledOnce();
   expect(read.fulfill).not.toHaveBeenCalled();
+  expect(read.fetch).not.toHaveBeenCalled();
+});
+
+it('retains a synthetic receipt when a real read started before sending finishes later', async () => {
+  const { state, dispatch } = await fixture();
+  let resolveRead!: (rows: unknown[]) => void;
+  const rows = new Promise<unknown[]>((resolve) => { resolveRead = resolve; });
+  const read = dispatch('GET', `/rest/v1/messages?conversation_id=eq.${conversation}&order=created_at.desc&limit=30`, null, rows);
+  const body = { conversation_id: conversation, sender_id: 'test-user', content: 'Retained locally' };
+  await dispatch('POST', '/rest/v1/messages', body);
+  const existing = { id: 'existing', created_at: '2026-01-01T00:00:00Z' };
+  resolveRead([existing]);
+  const response = await read;
+  expect(response.fetch).toHaveBeenCalledOnce();
+  expect(response.fulfill.mock.calls[0][0].json).toEqual([
+    expect.objectContaining({ id: state.messageId, ...body }), existing,
+  ]);
+  const older = await dispatch('GET', `/rest/v1/messages?conversation_id=eq.${conversation}&created_at=lt.2026-01-01`);
+  expect(older.fallback).toHaveBeenCalledOnce();
+  expect(older.fetch).not.toHaveBeenCalled();
+});
+
+it('preserves failed backend reads instead of manufacturing successful fixture data', async () => {
+  const { dispatch } = await fixture();
+  const read = await dispatch('GET', `/rest/v1/messages?conversation_id=eq.${conversation}`, null, [], false);
+  expect(read.fulfill.mock.calls[0][0]).toEqual({ response: expect.any(Object) });
 });
