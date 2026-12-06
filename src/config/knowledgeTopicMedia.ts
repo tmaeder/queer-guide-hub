@@ -1899,6 +1899,43 @@ export const KNOWLEDGE_TOPIC_MEDIA: Record<string, KnowledgeTopicMediaAsset> = {
     width: 1120,
     height: 1008,
   },
+  'vaginal-contraceptive-ring': {
+    kind: 'photo',
+    alt: 'A transparent contraceptive vaginal ring standing on a blue surface.',
+    credit: 'Reproductive Health Supplies Coalition / Unsplash',
+    source: 'https://unsplash.com/photos/round-clear-component-V81JmE4CY3U',
+    file: 'vaginal-contraceptive-ring-2c5d7a3a8c.webp',
+    width: 1120,
+    height: 753,
+  },
+  diaphragm: {
+    kind: 'photo',
+    alt: 'A purple Caya contraceptive diaphragm resting on a blue surface.',
+    credit: 'Reproductive Health Supplies Coalition / Unsplash',
+    source: 'https://unsplash.com/photos/pink-balloon-5NpqNuaypCM',
+    file: 'diaphragm-4804e2f47c.webp',
+    width: 1120,
+    height: 841,
+  },
+  'contraceptive-patch': {
+    kind: 'photo',
+    alt: 'A square contraceptive patch resting on its silver wrapper on a blue surface.',
+    credit: 'Reproductive Health Supplies Coalition / Unsplash',
+    source: 'https://unsplash.com/photos/square-brown-tissue-and-white-paper-pack-lR1eWq2nl-Y',
+    file: 'contraceptive-patch-bc47b7f8c1.webp',
+    width: 1120,
+    height: 841,
+  },
+  menstruation: {
+    kind: 'photo',
+    alt: 'Tampons, a menstrual cup, and reusable and disposable pads on yellow and green paper.',
+    credit: 'Reproductive Health Supplies Coalition / Unsplash',
+    source:
+      'https://unsplash.com/photos/a-pair-of-gloves-and-a-baby-bottle-on-a-yellow-and-green-background-H2Z4PpgJ6zQ',
+    file: 'menstruation-a9400941d8.webp',
+    width: 1120,
+    height: 841,
+  },
 };
 
 export function knowledgeTopicMediaForSlug(slug: string): KnowledgeTopicMediaAsset | undefined {
