@@ -84,5 +84,5 @@ test('a child page says which festival it belongs to', async ({ page, request })
   const partOf = page.getByRole('link', { name: umbrella.title, exact: true }).first();
   await expect(partOf).toBeVisible({ timeout: 30_000 });
   await expect(partOf).toHaveAttribute('href', new RegExp(`/events/${umbrella.slug}$`));
-  await expect(page.getByText(/Part of/).first()).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Festival and edition' })).toBeVisible();
 });
