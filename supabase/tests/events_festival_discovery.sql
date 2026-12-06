@@ -22,6 +22,16 @@ begin
   if result->'parent'->>'id' is distinct from child.parent_event_id::text
     then raise exception 'Matching session is missing parent context'; end if;
 
+  result:=public.event_programme(child.parent_event_id);
+  if exists(select 1 from jsonb_array_elements(result->'children') c
+    where not (c ? 'date_precision') or c->>'date_precision' not in ('day','datetime')
+      or c ? 'field_provenance') then raise exception 'Public programme precision missing or raw provenance exposed';end if;
+  if exists(select 1 from jsonb_array_elements(result->'children') c
+    join public.events e on e.id=(c->>'id')::uuid
+    where c->>'date_precision' is distinct from
+      case when e.field_provenance#>>'{start_date,precision}'='day' then 'day' else 'datetime' end)
+    then raise exception 'Programme guessed precision from timestamps';end if;
+
   select count(*) into count_rows from public.search_events(p_limit=>1000000) s
     where s.event->>'parent_event_id' is not null or s.event->>'duplicate_of_id' is not null;
   if count_rows<>0 then raise exception 'Broad browse leaks ungrouped children'; end if;

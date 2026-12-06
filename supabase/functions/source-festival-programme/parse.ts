@@ -22,7 +22,7 @@ export interface FestivalScan {
   lease_token: string
 }
 
-const AGGREGATORS = /(^|\.)(gayout\.com|qcal\.app|patroc\.com|gaycities\.com|queer-kalender\.nl|eventbrite\.[a-z.]+)$/i
+const AGGREGATORS = /(^|\.)(gayout\.com|qcal\.app|patroc\.com|gaycities\.com|misterbandb\.com|travelgay\.com|queer-kalender\.nl|eventbrite\.[a-z.]+)$/i
 const PROGRAMME = /movie|film|screen|spielplan|projection|\.pdf|program|schedule|calendar|what.?s.?on|events?|agenda|timetable|veranstaltung|kalender|programm|line.?up|\.ics(?:\?|$)/i
 const EXCLUDE = /\.(?:jpg|jpeg|png|webp|svg|gif|mp4|zip|css|js)(?:\?|$)|\/archive\b|\/past-events\b|\/privacy\b|\/login\b/i
 const host = (url: URL) => url.hostname.toLowerCase().replace(/^www\./, '')
