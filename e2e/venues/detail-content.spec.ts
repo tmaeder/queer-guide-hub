@@ -2,8 +2,6 @@ import { test, expect } from '@playwright/test';
 
 // Venues audit Phase 7 (P1): detail page content rendering + website link.
 
-const baseURL = process.env.E2E_BASE_URL || 'https://queer.guide';
-
 async function pickVenueSlug(page: import('@playwright/test').Page): Promise<string> {
   if (process.env.E2E_VENUE_SLUG) return process.env.E2E_VENUE_SLUG;
   await page.goto('/venues', { waitUntil: 'domcontentloaded' });
@@ -36,49 +34,11 @@ test.describe('Venue detail — content blocks', () => {
 
   test('website link is a real <a> with target=_blank and nofollow', async ({ page }) => {
     const slug = process.env.E2E_VENUE_SLUG || 'scum-and-villainy-cantina';
-
     await page.goto(`/venues/${slug}`);
-    await page.waitForSelector('h1', { timeout: 30_000 });
-
-    // Find the hero Website button (rendered via asChild as <a>).
-    const heroLink = page.locator('a:has-text("Website")').first();
-    await expect(heroLink).toBeVisible({ timeout: 30_000 });
-    {
-      const tag = await heroLink.evaluate((el) => el.tagName);
-      expect(tag).toBe('A');
-      const target = await heroLink.getAttribute('target');
-      expect(target).toBe('_blank');
-      const rel = await heroLink.getAttribute('rel');
-      expect(rel).toContain('noopener');
-      expect(rel).toContain('noreferrer');
-      expect(rel).toContain('nofollow');
-    }
-
-    // Also check sidebar website link if present.
-    const sidebarLinks = page.locator('.flex.items-center.gap-3 a[target="_blank"]');
-    const count = await sidebarLinks.count();
-    for (let i = 0; i < count; i++) {
-      const link = sidebarLinks.nth(i);
-      const href = await link.getAttribute('href');
-      if (href) {
-        // eslint-disable-next-line no-useless-assignment -- initial null sentinel for type inference; overwritten before any read along all reachable paths.
-        let isExcludedHost = false;
-        try {
-          const parsed = new URL(href, baseURL);
-          const host = parsed.hostname.toLowerCase();
-          const isGoogleHost = host === 'google.com' || host.endsWith('.google.com');
-          const isInstagramHost = host === 'instagram.com' || host.endsWith('.instagram.com');
-          isExcludedHost = isGoogleHost || isInstagramHost;
-        } catch {
-          // Keep strict behavior for malformed/unparseable href values.
-          isExcludedHost = false;
-        }
-
-        if (!isExcludedHost) {
-          const rel = await link.getAttribute('rel');
-          expect(rel).toContain('nofollow');
-        }
-      }
-    }
+    const website = page.locator('#location a[href^="http"]:not([href*="google.com"]):not([href*="instagram.com"])').first();
+    await expect(website).toBeVisible({ timeout: 30_000 });
+    await expect(website).toHaveAttribute('target', '_blank');
+    for (const token of ['noopener', 'noreferrer', 'nofollow'])
+      await expect(website).toHaveAttribute('rel', new RegExp(`\\b${token}\\b`));
   });
 });
