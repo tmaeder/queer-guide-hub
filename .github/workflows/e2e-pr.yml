@@ -339,7 +339,7 @@ jobs:
           critical_preview_pid=$!
           trap 'kill "$critical_preview_pid" 2>/dev/null || true; wait "$critical_preview_pid" 2>/dev/null || true' EXIT
           sleep 5
-          PLAYWRIGHT_JSON_OUTPUT_NAME=.critical-reports/critical-paths.json npx playwright test \
+          PLAYWRIGHT_JSON_OUTPUT_NAME=critical-reports/critical-paths.json npx playwright test \
             e2e/auth.setup.ts \
             e2e/auth-signup-renders.spec.ts \
             e2e/search.spec.ts \
@@ -371,8 +371,9 @@ jobs:
             e2e/analytics-consent.spec.ts \
             e2e/map-shell.spec.ts \
             e2e/trans-rights.spec.ts \
-            --reporter=line,json
-          if [ "$MODE" = local ]; then node scripts/ci/check-critical-skips.mjs .critical-reports/critical-paths.json; fi
+            --reporter=line,json || critical_status=$?
+          if [ "$MODE" = local ]; then node scripts/ci/check-critical-skips.mjs critical-reports/critical-paths.json; fi
+          test "${critical_status:-0}" -eq 0
           # e2e/auth.setup.ts is FIRST on the list and is load-bearing.
           # Passing explicit file paths filters EVERY project, including the
           # `setup` project whose testMatch is /auth\.setup\.ts$/ — so without
@@ -487,5 +488,5 @@ jobs:
           path: |
             playwright-report/
             test-results/
-            .critical-reports/
+            critical-reports/
           retention-days: 7
