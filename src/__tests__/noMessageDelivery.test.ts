@@ -11,7 +11,13 @@ async function fixture() {
     },
   };
   const state = await preventMessageDelivery(context as unknown as BrowserContext, conversation);
-  const dispatch = async (method: string, path: string, body: unknown = null, rows: unknown = [], ok = true) => {
+  const dispatch = async (
+    method: string,
+    path: string,
+    body: unknown = null,
+    rows: unknown = [],
+    ok = true,
+  ) => {
     const url = `https://fixture.invalid${path}`;
     const route = {
       request: () => ({ url: () => url, method: () => method, postDataJSON: () => body }),
@@ -132,24 +138,68 @@ it('keeps existing inbox reads available', async () => {
 it('retains a synthetic receipt when a real read started before sending finishes later', async () => {
   const { state, dispatch } = await fixture();
   let resolveRead!: (rows: unknown[]) => void;
-  const rows = new Promise<unknown[]>((resolve) => { resolveRead = resolve; });
-  const read = dispatch('GET', `/rest/v1/messages?conversation_id=eq.${conversation}&order=created_at.desc&limit=30`, null, rows);
-  const body = { conversation_id: conversation, sender_id: 'test-user', content: 'Retained locally' };
+  const rows = new Promise<unknown[]>((resolve) => {
+    resolveRead = resolve;
+  });
+  const read = dispatch(
+    'GET',
+    `/rest/v1/messages?conversation_id=eq.${conversation}&order=created_at.desc&limit=30`,
+    null,
+    rows,
+  );
+  const body = {
+    conversation_id: conversation,
+    sender_id: 'test-user',
+    content: 'Retained locally',
+  };
   await dispatch('POST', '/rest/v1/messages', body);
   const existing = { id: 'existing', created_at: '2026-01-01T00:00:00Z' };
   resolveRead([existing]);
   const response = await read;
   expect(response.fetch).toHaveBeenCalledOnce();
   expect(response.fulfill.mock.calls[0][0].json).toEqual([
-    expect.objectContaining({ id: state.messageId, ...body }), existing,
+    expect.objectContaining({ id: state.messageId, ...body }),
+    existing,
   ]);
-  const older = await dispatch('GET', `/rest/v1/messages?conversation_id=eq.${conversation}&created_at=lt.2026-01-01`);
+  const older = await dispatch(
+    'GET',
+    `/rest/v1/messages?conversation_id=eq.${conversation}&created_at=lt.2026-01-01`,
+  );
   expect(older.fallback).toHaveBeenCalledOnce();
   expect(older.fetch).not.toHaveBeenCalled();
 });
 
 it('preserves failed backend reads instead of manufacturing successful fixture data', async () => {
   const { dispatch } = await fixture();
-  const read = await dispatch('GET', `/rest/v1/messages?conversation_id=eq.${conversation}`, null, [], false);
+  const read = await dispatch(
+    'GET',
+    `/rest/v1/messages?conversation_id=eq.${conversation}`,
+    null,
+    [],
+    false,
+  );
   expect(read.fulfill.mock.calls[0][0]).toEqual({ response: expect.any(Object) });
+});
+
+it('drains in-flight reads before context teardown and aborts new reads without removing delivery guards', async () => {
+  const { state, dispatch } = await fixture();
+  let resolveRead!: (rows: unknown[]) => void;
+  const rows = new Promise<unknown[]>((resolve) => {
+    resolveRead = resolve;
+  });
+  const path = `/rest/v1/messages?conversation_id=eq.${conversation}`;
+  const read = dispatch('GET', path, null, rows);
+  let finished = false;
+  const finishing = state.finishReads().then(() => {
+    finished = true;
+  });
+  const late = await dispatch('GET', path);
+  expect(late.abort).toHaveBeenCalledWith('aborted');
+  expect(late.fetch).not.toHaveBeenCalled();
+  expect(finished).toBe(false);
+  const write = await dispatch('POST', '/rest/v1/email_outbox', {});
+  expect(write.abort).toHaveBeenCalledWith('blockedbyclient');
+  resolveRead([]);
+  await Promise.all([read, finishing]);
+  expect(finished).toBe(true);
 });
