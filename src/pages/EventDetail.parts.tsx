@@ -609,10 +609,16 @@ export function EventMasthead({
             <li>
               {event.parent ? (
                 <LocalizedLink to={`/events/${event.parent.slug || event.parent.id}`}>
-                  {event.parent.title}
+                  {t('events.editionBreadcrumb', '{{year}} edition', {
+                    year: event.parent.start_date.slice(0, 4),
+                  })}
                 </LocalizedLink>
               ) : (
-                <span aria-current="page">{event.title}</span>
+                <span aria-current="page">
+                  {t('events.editionBreadcrumb', '{{year}} edition', {
+                    year: event.start_date.slice(0, 4),
+                  })}
+                </span>
               )}
             </li>
             {event.parent && (

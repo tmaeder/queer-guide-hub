@@ -1,6 +1,7 @@
 /**
  * @vitest-environment jsdom
  */
+import '@/i18n';
 import { describe, it, expect, vi } from 'vitest';
 import { fireEvent, screen } from '@testing-library/react';
 import { renderWithProviders } from '@/test/test-utils';
@@ -80,7 +81,7 @@ describe('EventDetail.parts helpers', () => {
       'href',
       '/festivals/festival',
     );
-    expect(screen.getByRole('link', { name: 'Festival 2027' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: '2026 edition' })).toHaveAttribute(
       'href',
       '/events/festival-2027',
     );
