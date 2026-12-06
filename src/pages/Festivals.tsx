@@ -15,7 +15,12 @@ import { ErrorState } from '@/components/ui/EmptyState';
 import { EventsDirectoryNav } from '@/components/events/EventsDirectoryNav';
 import { Input } from '@/components/ui/input';
 import { dateFnsLocaleFor } from '@/i18n/dateFnsLocale';
-import { useFestivalDirectory, type Festival, type FestivalEdition } from '@/hooks/useFestivals';
+import {
+  useFestivalDirectory,
+  useUndatedFestivals,
+  type Festival,
+  type FestivalEdition,
+} from '@/hooks/useFestivals';
 import { useMeta } from '@/hooks/useMeta';
 import {
   FESTIVAL_TYPES,
@@ -24,6 +29,7 @@ import {
   festivalTypeKey,
   type FestivalTypeKey,
 } from '@/lib/festivals';
+import { sharedDiscoveryParams } from '@/utils/eventsQueryString';
 import { cn } from '@/lib/utils';
 
 /**
@@ -35,7 +41,7 @@ import { cn } from '@/lib/utils';
  * URL (`?type=pride&q=berlin`) so a filtered view can be shared.
  */
 
-type Row = { festival: Festival; next: FestivalEdition };
+type Row = { festival: Festival; next: FestivalEdition | null };
 type TypeFilter = FestivalTypeKey | 'all';
 
 const monthKey = (iso: string) => iso.slice(0, 7);
@@ -45,6 +51,7 @@ export default function Festivals() {
   const locale = dateFnsLocaleFor(i18n.language);
   const typeLabel = useFestivalTypeLabels();
   const { data, isLoading, isError, refetch } = useFestivalDirectory();
+  const undated = useUndatedFestivals();
   const [params, setParams] = useSearchParams();
 
   const rawType = params.get('type');
@@ -52,12 +59,23 @@ export default function Festivals() {
     rawType && (FESTIVAL_TYPES as readonly string[]).includes(rawType)
       ? (rawType as FestivalTypeKey)
       : 'all';
-  const q = params.get('q') ?? '';
+  const discovery = sharedDiscoveryParams(params);
+  const q = discovery.get('q') ?? '';
+  const unannounced = params.get('status') === 'unannounced';
+  const cities = (discovery.get('cities') ?? '')
+    .split(',')
+    .map((v) => v.trim().toLocaleLowerCase())
+    .filter(Boolean);
+  const from = discovery.get('from');
+  const to = discovery.get('to');
 
   const setParam = (key: string, value: string | null) =>
     setParams(
       (prev) => {
         const next = new URLSearchParams(prev);
+        if (key === 'cities') next.delete('city');
+        if (key === 'from') next.delete('start');
+        if (key === 'to') next.delete('end');
         if (value) next.set(key, value);
         else next.delete(key);
         return next;
@@ -68,25 +86,35 @@ export default function Festivals() {
   useMeta({
     title: t('festivals.metaTitle', 'LGBTQ+ festivals and Prides | Queer Guide'),
     description: t(
-      'festivals.metaDescription',
-      'Prides, leather weekends, bear weeks, film festivals and queer festivals worldwide, with dates and full programmes.',
+      'festivals.directoryMeta',
+      'Prides, leather weekends, bear weeks, film festivals and queer festivals worldwide, with dates and programme listings.',
     ),
     canonicalPath: '/festivals',
   });
 
-  const all = useMemo(() => data ?? [], [data]);
+  const all = useMemo<Row[]>(
+    () =>
+      unannounced
+        ? (undated.data ?? []).map((festival) => ({ festival, next: null }))
+        : (data ?? []),
+    [unannounced, undated.data, data],
+  );
 
   // Counts per type follow the search, so a chip never promises rows the
   // current search has already hidden.
   const searched = useMemo(() => {
     const needle = q.trim().toLocaleLowerCase();
-    if (!needle) return all;
-    return all.filter(({ festival: f }) =>
-      [f.name, f.city, f.country, countryName(f.country, i18n.language)]
-        .filter(Boolean)
-        .some((v) => (v as string).toLocaleLowerCase().includes(needle)),
+    return all.filter(
+      ({ festival: f, next }) =>
+        (!cities.length || cities.some((city) => f.city?.toLocaleLowerCase() === city)) &&
+        (!from || !next || (next.end_date ?? next.start_date).slice(0, 10) >= from) &&
+        (!to || !next || next.start_date.slice(0, 10) <= to) &&
+        (!needle ||
+          [f.name, f.city, f.country, countryName(f.country, i18n.language)]
+            .filter(Boolean)
+            .some((v) => (v as string).toLocaleLowerCase().includes(needle))),
     );
-  }, [all, q, i18n.language]);
+  }, [all, q, i18n.language, cities, from, to]);
 
   const counts = useMemo(() => {
     const c = Object.fromEntries([
@@ -109,6 +137,7 @@ export default function Festivals() {
     const now: Row[] = [];
     const byMonth = new Map<string, Row[]>();
     for (const r of rows) {
+      if (!r.next) continue;
       if (festivalTiming(r.next).kind === 'now') {
         now.push(r);
         continue;
@@ -121,7 +150,7 @@ export default function Festivals() {
     return { onNow: now, months: [...byMonth.entries()] };
   }, [rows]);
 
-  const filtered = type !== 'all' || q.trim() !== '';
+  const filtered = type !== 'all' || q.trim() !== '' || cities.length > 0 || !!from || !!to;
   const monthLabel = (key: string) =>
     format(new Date(`${key}-15T12:00:00`), 'MMMM yyyy', { locale });
   const monthShort = (key: string) => format(new Date(`${key}-15T12:00:00`), 'MMM', { locale });
@@ -171,6 +200,66 @@ export default function Festivals() {
         )}
       >
         <PageContainer flush className="flex flex-col gap-4 py-4 md:py-4">
+          <div
+            className="flex flex-wrap gap-2"
+            role="group"
+            aria-label={t('festivals.editionStatus', 'Edition dates')}
+          >
+            <FilterChip
+              active={!unannounced}
+              onClick={() => setParam('status', null)}
+              label={t('festivals.upcoming', 'Upcoming')}
+            />
+            <FilterChip
+              active={unannounced}
+              onClick={() => setParam('status', 'unannounced')}
+              label={t('festivals.datesUnannounced', 'Dates unannounced')}
+            />
+          </div>
+          <details>
+            <summary className="cursor-pointer text-13 font-bold">
+              {t('festivals.locationDates', 'Location and dates')}
+              {cities.length > 0 && ` · ${params.get('cities') ?? params.get('city')}`}
+              {from && ` · ${from}`}
+              {to && ` – ${to}`}
+            </summary>
+            <div className="mt-2 flex flex-wrap items-end gap-4">
+              <label className="text-13 font-bold">
+                {t('festivals.cityFilter', 'City')}
+                <Input
+                  value={params.get('cities') ?? params.get('city') ?? ''}
+                  onChange={(e) => {
+                    setParam('cities', e.target.value || null);
+                  }}
+                  placeholder={t(
+                    'festivals.cityPlaceholder',
+                    'City, or cities separated by commas',
+                  )}
+                />
+              </label>
+              {!unannounced && (
+                <>
+                  <label className="text-13 font-bold">
+                    {t('festivals.from', 'From')}
+                    <Input
+                      type="date"
+                      value={from ?? ''}
+                      onChange={(e) => setParam('from', e.target.value || null)}
+                    />
+                  </label>
+                  <label className="text-13 font-bold">
+                    {t('festivals.to', 'To')}
+                    <Input
+                      type="date"
+                      value={to ?? ''}
+                      min={from ?? undefined}
+                      onChange={(e) => setParam('to', e.target.value || null)}
+                    />
+                  </label>
+                </>
+              )}
+            </div>
+          </details>
           <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-4">
             <div className="relative md:w-80 md:shrink-0">
               <Search
@@ -269,10 +358,13 @@ export default function Festivals() {
             <TrackLoader />
           </div>
         )}
-        {isError && (
+        {(isError || undated.isError) && (
           <ErrorState
             message={t('festivals.loadFailed', 'This data could not be loaded right now.')}
-            onRetry={() => void refetch()}
+            onRetry={() => {
+              void refetch();
+              void undated.refetch();
+            }}
           />
         )}
         {!isLoading && !isError && rows.length > 0 && (
@@ -281,18 +373,28 @@ export default function Festivals() {
             role="status"
           >
             <p className="text-muted-foreground">
-              {t('festivals.summary', { count: rows.length })}
+              {unannounced
+                ? t('festivals.undatedSummary', '{{count}} festivals awaiting dates', {
+                    count: rows.length,
+                  })
+                : t('festivals.summary', { count: rows.length })}
               {onNow.length > 0 && ` · ${t('festivals.summaryNow', { count: onNow.length })}`}
             </p>
             {filtered && (
-              <Button size="sm" variant="ghost" onClick={() => setParams({}, { replace: true })}>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() =>
+                  setParams(unannounced ? { status: 'unannounced' } : {}, { replace: true })
+                }
+              >
                 <X size={14} aria-hidden />
                 {t('festivals.clearFilters', 'Clear filters')}
               </Button>
             )}
           </div>
         )}
-        {!isLoading && !isError && rows.length === 0 && (
+        {!isLoading && !undated.isLoading && !isError && !undated.isError && rows.length === 0 && (
           <div className="flex flex-col items-start gap-4 py-8">
             <p className="text-body-lg">
               {filtered
@@ -300,7 +402,12 @@ export default function Festivals() {
                 : t('festivals.empty', 'No festivals of this type yet.')}
             </p>
             {filtered && (
-              <Button variant="outline" onClick={() => setParams({}, { replace: true })}>
+              <Button
+                variant="outline"
+                onClick={() =>
+                  setParams(unannounced ? { status: 'unannounced' } : {}, { replace: true })
+                }
+              >
                 <X size={16} aria-hidden />
                 {t('festivals.clearFilters', 'Clear filters')}
               </Button>
@@ -316,6 +423,15 @@ export default function Festivals() {
               count={onNow.length}
               rows={onNow}
               priority
+            />
+          )}
+          {unannounced && rows.length > 0 && (
+            <FestivalGroup
+              id="festivals-unannounced"
+              title={t('festivals.datesUnannounced', 'Dates unannounced')}
+              count={rows.length}
+              rows={rows}
+              datesUnannounced
             />
           )}
           {months.map(([key, group], i) => (
@@ -340,12 +456,14 @@ function FestivalGroup({
   count,
   rows,
   priority = false,
+  datesUnannounced = false,
 }: {
   id: string;
   title: string;
   count: number;
   rows: Row[];
   priority?: boolean;
+  datesUnannounced?: boolean;
 }) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
@@ -364,7 +482,12 @@ function FestivalGroup({
       >
         {visibleRows.map(({ festival, next }, i) => (
           <li key={festival.id} className="min-w-0">
-            <FestivalCard festival={festival} edition={next} priority={priority && i < 4} />
+            <FestivalCard
+              festival={festival}
+              edition={next ?? festival.editions.at(-1) ?? null}
+              datesUnannounced={datesUnannounced}
+              priority={priority && i < 4}
+            />
           </li>
         ))}
       </ul>

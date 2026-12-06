@@ -1,3 +1,4 @@
+import { useAuth } from '@/hooks/useAuth';
 import { useQuery } from '@tanstack/react-query';
 import { untypedFrom } from '@/integrations/supabase/untyped';
 import { calendarDaysUntil } from '@/lib/eventTiming';
@@ -74,32 +75,47 @@ export function nextEdition(f: Festival, now = new Date()): FestivalEdition | nu
   );
 }
 
-/** Every brand with an edition still to come, soonest first. */
-export function useFestivalDirectory() {
-  return useQuery({
-    queryKey: ['festival-directory'],
+function festivalBrandsQuery(viewer: string) {
+  return {
+    queryKey: ['festival-brands', viewer],
     staleTime: 15 * 60 * 1000,
-    queryFn: async () => {
+    queryFn: async (): Promise<Festival[]> => {
       const { data, error } = await untypedFrom('festivals')
         .select(DIRECTORY_SELECT)
         .not('brand_key', 'is', null)
+        .order('name')
         .limit(2000);
       if (error) throw error;
-      const now = new Date();
-      return ((data ?? []) as unknown as Row[])
-        .map(clean)
-        .map((f) => ({ festival: f, next: nextEdition(f, now) }))
-        .filter((x): x is { festival: Festival; next: FestivalEdition } => x.next !== null)
-        .sort(
-          (a, b) => new Date(a.next.start_date).getTime() - new Date(b.next.start_date).getTime(),
-        );
+      return ((data ?? []) as unknown as Row[]).map(clean);
     },
+  };
+}
+
+export function useFestivalDirectory() {
+  const { user } = useAuth();
+  return useQuery({
+    ...festivalBrandsQuery(user?.id ?? 'anon'),
+    select: (brands) =>
+      brands
+        .map((festival) => ({ festival, next: nextEdition(festival) }))
+        .filter((r): r is { festival: Festival; next: FestivalEdition } => r.next !== null)
+        .sort((a, b) => Date.parse(a.next.start_date) - Date.parse(b.next.start_date)),
+  });
+}
+
+/** The same cached brands, including festivals between announced editions. */
+export function useUndatedFestivals() {
+  const { user } = useAuth();
+  return useQuery({
+    ...festivalBrandsQuery(user?.id ?? 'anon'),
+    select: (brands) => brands.filter((festival) => !nextEdition(festival)),
   });
 }
 
 export function useFestival(slug: string | undefined) {
+  const { user } = useAuth();
   return useQuery({
-    queryKey: ['festival', slug],
+    queryKey: ['festival', slug, user?.id ?? 'anon'],
     enabled: !!slug,
     staleTime: 15 * 60 * 1000,
     queryFn: async (): Promise<Festival | null> => {

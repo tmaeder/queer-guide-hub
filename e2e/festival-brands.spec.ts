@@ -80,7 +80,7 @@ test('a brand page leads with the next edition and its programme', async ({ page
   ).toHaveAttribute('href', new RegExp(`/events/${edition.slug}$`));
   // The brand page links to the programme rather than repeating it: the
   // edition page owns that year's programme.
-  const seeProgramme = page.getByRole('link', { name: 'See the full programme' });
+  const seeProgramme = page.getByRole('link', { name: /^\d{4} edition$/ });
   await expect(seeProgramme).toHaveAttribute(
     'href',
     new RegExp(`/events/${edition.slug}#programme$`),

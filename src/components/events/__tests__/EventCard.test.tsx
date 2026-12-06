@@ -1,6 +1,7 @@
 /**
  * @vitest-environment jsdom
  */
+import '@/i18n';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
@@ -43,6 +44,23 @@ const EVENT = {
 } as never;
 
 describe('EventCard', () => {
+  it('identifies a matching programme session without nesting another link', () => {
+    render(
+      <MemoryRouter>
+        <EventCard
+          event={
+            {
+              ...(EVENT as object),
+              parent: { id: 'p', slug: 'festival-2027', title: 'Festival 2027' },
+            } as never
+          }
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText('Part of Festival 2027')).toBeInTheDocument();
+    expect(screen.getAllByRole('link')).toHaveLength(1);
+  });
+
   it('says how many events a festival holds, without adding a second link', () => {
     render(
       <MemoryRouter>

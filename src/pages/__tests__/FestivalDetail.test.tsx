@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  */
 import '@/i18n';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 
@@ -48,15 +48,28 @@ vi.mock('@/hooks/useFestivals', async () => {
     useFestivalDirectory: () => ({ data: [] }),
   };
 });
+const programmeState = {
+  isLoading: false,
+  isError: false,
+  refetch: vi.fn(),
+  data: {
+    umbrella: null,
+    children: [
+      { id: 'c1', slug: 'c1', title: 'Opening party', start_date: '2099-01-17T09:00:00Z' },
+      { id: 'c2', slug: 'c2', title: 'Street party', start_date: '2099-01-18T09:00:00Z' },
+    ],
+  },
+};
+beforeEach(() => {
+  programmeState.isLoading = false;
+  programmeState.isError = false;
+});
 vi.mock('@/hooks/useEventProgramme', () => ({
-  useEventProgramme: () => ({
-    data: {
-      umbrella: null,
-      children: [
-        { id: 'c1', slug: 'c1', title: 'Opening party', start_date: '2099-01-17T09:00:00Z' },
-        { id: 'c2', slug: 'c2', title: 'Street party', start_date: '2099-01-18T09:00:00Z' },
-      ],
-    },
+  useEventProgramme: () => programmeState,
+  useFestivalProgrammeCoverage: () => ({
+    data: { state: 'partial', checked_at: '2026-12-06T10:00:00Z' },
+    isLoading: false,
+    isError: false,
   }),
 }));
 
@@ -73,6 +86,41 @@ function mount() {
 }
 
 describe('FestivalDetail', () => {
+  it('caps the preview while linking to the edition programme', () => {
+    const previous = programmeState.data.children;
+    programmeState.data.children = Array.from({ length: 8 }, (_, i) => ({
+      id: `c${i}`,
+      slug: `session-${i}`,
+      title: `Screening ${i}`,
+      start_date: '2099-01-18T09:00:00Z',
+    }));
+    try {
+      mount();
+      expect(screen.getByRole('link', { name: /Screening 4/ })).toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: /Screening 5/ })).not.toBeInTheDocument();
+      expect(
+        screen.getByRole('link', { name: 'View 2099 programme (8 sessions)' }),
+      ).toHaveAttribute('href', '/events/midsumma-2027#programme');
+      expect(screen.getByText(/Import incomplete/)).toBeInTheDocument();
+    } finally {
+      programmeState.data.children = previous;
+    }
+  });
+
+  it('shows loading and failure separately from an empty programme', () => {
+    programmeState.isLoading = true;
+    const { unmount } = mount();
+    expect(screen.getByRole('status')).toHaveTextContent('Loading programme');
+    expect(screen.queryByText('No programme listed yet.')).not.toBeInTheDocument();
+    unmount();
+    programmeState.isLoading = false;
+    programmeState.isError = true;
+    mount();
+    expect(screen.getByRole('alert')).toHaveTextContent('Programme could not load');
+    expect(screen.getByRole('button', { name: /Retry|Try again/ })).toBeInTheDocument();
+    expect(screen.queryByText('No programme listed yet.')).not.toBeInTheDocument();
+  });
+
   it('labels provisional months and disables exports of guessed dates', () => {
     edition.date_status = 'projected';
     try {
@@ -94,7 +142,7 @@ describe('FestivalDetail', () => {
     );
     expect(screen.getByRole('link', { name: 'More events in Melbourne' })).toHaveAttribute(
       'href',
-      '/events?cities=Melbourne',
+      '/events?cities=Melbourne&from=2099-01-17&to=2099-02-06',
     );
   });
 
@@ -110,7 +158,7 @@ describe('FestivalDetail', () => {
       'href',
       '/events/c1',
     );
-    expect(screen.getByRole('link', { name: /See the full programme/ })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /^2099 edition$/ })).toHaveAttribute(
       'href',
       expect.stringContaining('/events/midsumma-2027#programme'),
     );

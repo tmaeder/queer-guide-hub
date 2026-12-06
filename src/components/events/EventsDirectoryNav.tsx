@@ -1,10 +1,14 @@
 import { useTranslation } from 'react-i18next';
 import { Calendar, Flag } from '@/components/icons';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
+import { useSearchParams } from 'react-router';
+import { sharedDiscoveryParams } from '@/utils/eventsQueryString';
 import { cn } from '@/lib/utils';
 
 export function EventsDirectoryNav({ active }: { active: 'events' | 'festivals' }) {
   const { t } = useTranslation();
+  const [params] = useSearchParams();
+  const shared = sharedDiscoveryParams(params).toString();
   return (
     <nav
       aria-label={t('festivals.browseLabel', 'Browse events and festivals')}
@@ -23,7 +27,7 @@ export function EventsDirectoryNav({ active }: { active: 'events' | 'festivals' 
       ).map(({ id, to, label, Icon }) => (
         <LocalizedLink
           key={id}
-          to={to}
+          to={`${to}${shared ? `?${shared}` : ''}`}
           aria-current={active === id ? 'page' : undefined}
           className={cn(
             'inline-flex min-h-11 items-center gap-2 rounded-element px-4 text-sm font-bold no-underline transition-colors',
