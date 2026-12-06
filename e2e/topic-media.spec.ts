@@ -1,17 +1,19 @@
 import { test, expect } from '@playwright/test';
 
 for (const width of [390, 1280]) {
-  for (const slug of [
-    'vaginal-contraceptive-ring',
-    'diaphragm',
-    'contraceptive-patch',
-    'menstruation',
-  ]) {
+  for (const slug of ['astrology', 'blues-music', 'kegel-balls']) {
     test(`curated ${slug} topic photo loads without overflow at ${width}px`, async ({
       page,
     }, testInfo) => {
       await page.setViewportSize({ width, height: 844 });
       await page.goto(`/tags/${slug}`);
+      if (slug === 'kegel-balls') {
+        await expect(
+          page.getByRole('button', { name: 'I am 18 or older', exact: true }),
+        ).toBeVisible();
+        await expect(page.locator('#photo img')).toHaveCount(0);
+        await page.getByRole('button', { name: 'I am 18 or older', exact: true }).click();
+      }
       const image = page.locator('#photo img');
       await expect(image).toHaveAttribute(
         'src',
@@ -34,7 +36,7 @@ for (const width of [390, 1280]) {
       await page.screenshot({ path: testInfo.outputPath('topic-photo.png'), fullPage: true });
     });
   }
-  for (const slug of ['drag', 'massage-oil']) {
+  for (const slug of ['drag', 'massage-oil', 'punk']) {
     test(`illustrative ${slug} video autoplays and fills its bento at ${width}px`, async ({
       page,
     }, testInfo) => {
@@ -88,23 +90,26 @@ for (const width of [390, 1280]) {
   }
 }
 
-test('reduced motion shows the illustrative poster without downloading video', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  const videoRequests: string[] = [];
-  page.on('request', (request) => {
-    if (/\/images\/knowledge\/topics\/massage-oil-[a-f0-9]+\.mp4$/.test(request.url()))
-      videoRequests.push(request.url());
+for (const slug of ['massage-oil', 'punk']) {
+  test(`reduced motion shows ${slug} poster without downloading video`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const videoRequests: string[] = [];
+    page.on('request', (request) => {
+      if (new RegExp(`/images/knowledge/topics/${slug}-[a-f0-9]+\\.mp4$`).test(request.url()))
+        videoRequests.push(request.url());
+    });
+    await page.goto(`/tags/${slug}`);
+    if (slug === 'massage-oil')
+      await page.getByRole('button', { name: 'I am 18 or older', exact: true }).click();
+    const image = page.locator('#photo img');
+    await expect(image).toHaveAttribute(
+      'src',
+      new RegExp(`/images/knowledge/topics/${slug}-[a-f0-9]+\\.webp$`),
+    );
+    await expect
+      .poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth))
+      .toBeGreaterThan(0);
+    await expect(page.locator('#photo video')).toHaveCount(0);
+    expect(videoRequests).toHaveLength(0);
   });
-  await page.goto('/tags/massage-oil');
-  await page.getByRole('button', { name: 'I am 18 or older', exact: true }).click();
-  const image = page.locator('#photo img');
-  await expect(image).toHaveAttribute(
-    'src',
-    /\/images\/knowledge\/topics\/massage-oil-[a-f0-9]+\.webp$/,
-  );
-  await expect
-    .poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth))
-    .toBeGreaterThan(0);
-  await expect(page.locator('#photo video')).toHaveCount(0);
-  expect(videoRequests).toHaveLength(0);
-});
+}
