@@ -167,12 +167,18 @@ test.describe('Marketplace — discovery surface', () => {
 
   test('/marketplace cards link to listing details without outbound affiliate CTAs', async ({ page }) => {
     await page.goto('/marketplace');
-    const listing = page.locator(LISTING_LINK_SELECTOR).first();
+    const listing = page
+      .locator('main h3')
+      .locator(LISTING_LINK_SELECTOR)
+      .first();
     await expect(listing).toBeVisible({ timeout: 30_000 });
     await expect(page.locator('a[data-affiliate="true"]')).toHaveCount(0);
     const href = await listing.getAttribute('href');
-    await listing.click();
-    await expect(page).toHaveURL(new RegExp(href! + '$'));
+    expect(href).toBeTruthy();
+    const destination = new URL(href!, page.url()).href;
+    // Curated rows may reorder between reading the URL and clicking.
+    await page.locator('main h3').locator(`a[href=${JSON.stringify(href)}]`).first().click();
+    await expect(page).toHaveURL(destination);
     await expect(page.locator('main h1')).toBeVisible({ timeout: 30_000 });
   });
 
