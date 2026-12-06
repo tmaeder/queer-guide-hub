@@ -187,11 +187,12 @@ test.describe('/messages — unified inbox (signed in)', () => {
   });
 
   test.afterEach(async ({ page }) => {
+    const guard = deliveryGuards.get(page);
+    await guard?.finishReads();
     expect(
       fixtureGuards.get(page)?.blockedWrites,
       'Unexpected fixture mutation was blocked',
     ).toEqual([]);
-    const guard = deliveryGuards.get(page);
     if (guard)
       expect(guard.blockedWrites, 'Unexpected delivery-producing mutation was blocked').toEqual([]);
   });
