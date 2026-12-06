@@ -12,6 +12,8 @@ The job signs in with the existing E2E admin secrets, uses one Chromium worker w
 
 The ten-minute refresh cron has a 120-second aggregate budget: measured runtime exceeded its old 60-second ceiling, causing three cancellations and auto-pause. Its registry action stores the complete cron command so the existing reconciler can restore a missing job and repair command drift. The failure threshold stays three; operator disable still removes the job. `scripts/ci/gate-snapshot-refresh.test.mjs` checks recovery and reconciliation against isolated PostgreSQL with real registry functions. CI still rejects snapshots older than thirty minutes or carrying refresh errors and retains the live RPC fallback.
 
+The automation reaper processes the oldest 500 open runs per tick instead of joining the complete backlog. A one-minute cadence drains delayed telemetry without increasing the per-run workload. Response IDs, request-time windows, real failures and unknown outcomes retain their existing verdicts. Lavender recovery uses a distinct failed-run alias so the loop record cannot shadow it. `scripts/ci/cron-recovery.test.mjs` exercises batch progress, response reuse, recovery idempotency and worker leases on isolated PostgreSQL.
+
 ## Phase 1 baseline — 2026-05-15
 
 | Metric | Baseline |
@@ -59,3 +61,5 @@ The 0%-files in `lib/utils/config/types` are type-only modules (`*.ts` files tha
 - **Phase 6** (enforced gate): line 70% / branch 65% / function 75%. Currently report-only.
 
 Regenerate with: `npm run test:coverage` then read `coverage/coverage-summary.json` → `.total`.
+
+Cron performance regressions compare date candidates, exact description/image clusters, facet mapping and ontology totals against previous semantics in native PostgreSQL. Scoring batches cap work at 500 and registry repair preserves manual pauses and failure thresholds.

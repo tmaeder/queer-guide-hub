@@ -247,7 +247,7 @@ jobs:
             fi
             # These single-statement concurrent indexes require autocommit, as on prod.
             case "$v" in
-              99991796193556|99991796194555|99991796195266|99991796195405)
+              99991796193556|99991796194555|99991796195266|99991796195405|99991796593840)
                 psql "$DB_URL" -X -q -v ON_ERROR_STOP=1 -f "$f" ;;
               *) psql "$DB_URL" -X -q -1 -v ON_ERROR_STOP=1 -f "$f" ;;
             esac

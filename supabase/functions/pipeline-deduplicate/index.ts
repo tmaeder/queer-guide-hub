@@ -18,7 +18,7 @@ import {
   type RawCandidate,
   type GuardContext,
 } from '../_shared/dedup-engine.ts'
-import { resolveDedupEntityType } from '../_shared/content-registry.ts'
+import { resolveDedupEntityType, dedupDecisionEntityType } from '../_shared/content-registry.ts'
 import { bookIdentity } from '../_shared/marketplace-book-identity.ts'
 
 // ============================================================
@@ -588,29 +588,10 @@ interface PersistArgs {
   counters: { onUnique: () => void; onDup: () => void; onFlag: () => void; onHardFail: () => void }
 }
 
-// DEDUP_REGISTRY keys are INTERNAL branch selectors; scraper_dedupe_decisions
-// .entity_type is CHECK-constrained to the canonical persistence spellings, and
-// 'news' is not among them (only 'news_article' / 'news_articles' are).
-// pipeline-deduplicate passed the internal key straight through, so EVERY news
-// decision insert failed 23514, persistVerdict took the onHardFail() early
-// return, and dedup_status was never written — measured on prod 2026-09-10:
-// scraper_dedupe_decisions holds 57,463 event / 31,266 venue / 8,654 marketplace
-// rows and ZERO news rows of any spelling, ever, while 77,381 of 90,244 news
-// staging rows sit dedup_status='pending'. content-registry.ts already declares
-// 'news_article' as canonical for exactly this reason.
-//
-// The internal key must NOT be renamed: pipeline-deduplicate branches on
-// `baseType === 'news'` for the fingerprint→url short-circuit, and EntityType is
-// the DEDUP_REGISTRY union. Translate at the persistence boundary instead.
-//
-// 'organization' has the same gap (absent from the CHECK) but is latent —
-// prod holds zero organizations staging rows — and has no canonical alternative
-// to map to, so it needs the constraint widened rather than a mapping here.
-const DECISION_ENTITY_TYPE: Readonly<Record<string, string>> = { news: 'news_article' }
-
+// Translate internal matching branches to persisted entity identities.
 async function persistVerdict(supabase: ReturnType<typeof getServiceClient>, a: PersistArgs): Promise<void> {
   const { item, table, entityType, verdict, pipelineRunId, dryRun, semanticCosine, counters } = a
-  const decisionEntityType = DECISION_ENTITY_TYPE[entityType] ?? entityType
+  const decisionEntityType = dedupDecisionEntityType(entityType, table)
   if (verdict.decision === 'duplicate') counters.onDup()
   else if (verdict.decision === 'merge_candidate') counters.onFlag()
   else counters.onUnique()

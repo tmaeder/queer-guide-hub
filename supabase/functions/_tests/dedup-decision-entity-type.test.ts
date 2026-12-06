@@ -1,4 +1,5 @@
 import { assert, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts'
+import { dedupDecisionEntityType as resolve } from '../_shared/content-registry.ts'
 import { DEDUP_REGISTRY } from '../_shared/dedup-engine.ts'
 
 // The CHECK on scraper_dedupe_decisions.entity_type, copied from prod
@@ -17,27 +18,17 @@ const ALLOWED_DECISION_ENTITY_TYPES = new Set([
   'organization', 'organizations',
 ])
 
-// Mirrors the map in pipeline-deduplicate/index.ts. Kept as a literal rather
-// than imported so that deleting the map in the function is a TEST FAILURE and
-// not a silently-shared constant that moves with it.
-const DECISION_ENTITY_TYPE: Record<string, string> = { news: 'news_article' }
-
-const resolve = (t: string) => DECISION_ENTITY_TYPE[t] ?? t
-
 Deno.test('every DEDUP_REGISTRY entityType resolves to a value the DB CHECK accepts', () => {
   const offenders: string[] = []
   for (const [key, cfg] of Object.entries(DEDUP_REGISTRY)) {
     const internal = (cfg as { entityType: string }).entityType
-    // 'hotel' never reaches persistence: resolveDedupEntityType returns
-    // 'unknown' for it (content-registry.ts), so it is not a live path.
-    if (internal === 'hotel') continue
     // 'organization' used to be skipped here as a known latent gap. It is now
     // legal (20390901100000 widened the CHECK), so it is asserted like the rest
     // — the skip is deliberately NOT kept as a harmless leftover, because an
     // exclusion that no longer excludes anything is how a guard quietly stops
     // covering the thing it was written for.
-    if (!ALLOWED_DECISION_ENTITY_TYPES.has(resolve(internal))) {
-      offenders.push(`${key} → ${internal} → ${resolve(internal)}`)
+    if (!ALLOWED_DECISION_ENTITY_TYPES.has(resolve(internal, internal === 'hotel' ? 'venues' : undefined))) {
+      offenders.push(`${key} → ${internal} → ${resolve(internal, internal === 'hotel' ? 'venues' : undefined)}`)
     }
   }
   assertEquals(offenders, [], `DEDUP_REGISTRY entityTypes rejected by the CHECK: ${offenders.join(', ')}`)
@@ -60,4 +51,11 @@ Deno.test('types needing no translation pass through unchanged', () => {
     assertEquals(resolve(t), t)
     assert(ALLOWED_DECISION_ENTITY_TYPES.has(resolve(t)), `${t} must be accepted as-is`)
   }
+})
+
+Deno.test('derived hotel matching journals venue identity without widening audit types', () => {
+  assertEquals(DEDUP_REGISTRY.hotel.idField, 'venue_id')
+  assertEquals(resolve('hotel', 'venues'), 'venue')
+  assert(!ALLOWED_DECISION_ENTITY_TYPES.has('hotel'))
+  assertEquals(resolve('hotel', 'hotels'), 'hotel')
 })
