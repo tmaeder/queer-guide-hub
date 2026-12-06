@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
+import { dedupDecisionEntityType } from '../../supabase/functions/_shared/content-registry.ts';
 import { latestFunctionDefinition, withIsolatedPostgres } from './isolated-postgres.mjs';
 
 test('reaper has bounded progress and retains response verdicts; Lavender preserves leases and source errors', () => withIsolatedPostgres((sql) => {
@@ -59,4 +60,41 @@ test('reaper has bounded progress and retains response verdicts; Lavender preser
   assert.equal(sql(`select count(*)from cron.job where active`), '2', 'repair stays idempotent');
   assert.equal(sql(`select enabled=false and consecutive_failures=2 from admin_automations where slug='unrelated'`), 't');
   assert.equal(sql(`select bool_and(enabled and consecutive_failures=0 and auto_pause_threshold=3)from admin_automations where slug<>'unrelated'`), 't');
+}));
+
+
+test('derived hotel decisions persist as venue identities and guarded queue recovery retains operator pauses', () => withIsolatedPostgres((sql) => {
+  sql(`create schema cron;
+    create table admin_automations(slug text primary key,action jsonb,schedule text,enabled boolean,lifecycle_state text,
+      consecutive_failures int default 3,consecutive_partials int default 0,last_run_status text,auto_pause_threshold int default 3);
+    create table admin_automation_tracked_callers(fn_name text);
+    create table cron.job(jobid bigserial,jobname text unique,schedule text,command text,active boolean default true);
+    create function cron.schedule(text,text,text)returns bigint language sql as $$insert into cron.job(jobname,schedule,command)values($1,$2,$3)on conflict(jobname)do update set command=$3 returning jobid$$;
+    create table ingestion_staging(id uuid,target_table text);
+    create table scraper_dedupe_decisions(id uuid default gen_random_uuid(),entity_type text check(entity_type in('venue','event','news_article')),
+      entity_a_id uuid,entity_b_id uuid,staging_id uuid,pipeline_run_id uuid,match_method text,confidence float8,decision text,action text,rules_fired jsonb,decided_by text);
+  `);
+  sql(latestFunctionDefinition('public.admin_automation_effective_command'));
+  sql(latestFunctionDefinition('public.record_dedup_decision'));
+  const id='00000000-0000-4000-8000-000000000001';
+  const decision=(type)=>`select record_dedup_decision('${type}','${id}',null,null,'none',0,'unique','no_match','{}')is not null`;
+  assert.throws(()=>sql("insert into scraper_dedupe_decisions(entity_type)values('hotel')"),/check constraint/,'negative control: matching branch is not a persisted entity');
+  assert.equal(sql(decision(dedupDecisionEntityType('hotel','venues'))),'t');
+  assert.equal(sql("select entity_type from scraper_dedupe_decisions"),'venue');
+  sql(`insert into admin_automations values('venue_ingestion_queue','{"type":"queue_domain","domain":"venue"}',null,false,'auto_paused',3,0,'error',3),
+    ('vn_drain_dedup','{"type":"cron","jobname":"vn-drain-dedup","command":"SELECT public.ingestion_domain_backstop_allowed(''venue'');"}','24 * * * *',false,'auto_paused',3,0,'error',3),
+    ('unrelated','{}',null,false,'paused',3,0,'error',3);`);
+  const name=readdirSync('supabase/migrations').find(f=>f.endsWith('_restore_venue_dedup_persistence.sql'));
+  const migration=readFileSync('supabase/migrations/'+name,'utf8');
+  sql(migration);sql(migration);
+  sql(`insert into ingestion_staging values('${id}','venues')`);
+  assert.equal(sql(decision('hotel')),'t','old edge caller must work before edge rollout');
+  sql("update ingestion_staging set target_table='hotels'");
+  assert.throws(()=>sql(decision('hotel')),/check constraint/,'unrelated identities must not be mislabeled venues');
+  assert.equal(sql('select count(*)from cron.job'),'1','queue owner must never gain a second cron');
+  assert.equal(sql("select position('ingestion_domain_backstop_allowed' in command)>0 from cron.job"),'t');
+  assert.equal(sql("select bool_and(enabled and consecutive_failures=0 and auto_pause_threshold=3)from admin_automations where slug<>'unrelated'"),'t');
+  assert.equal(sql("select not enabled and consecutive_failures=3 from admin_automations where slug='unrelated'"),'t');
+  sql("update admin_automations set enabled=false,lifecycle_state='paused' where slug<>'unrelated'");sql(migration);
+  assert.equal(sql('select bool_and(not enabled)from admin_automations'),'t');
 }));
