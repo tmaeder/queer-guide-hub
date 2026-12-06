@@ -240,7 +240,7 @@ begin
   )v(slug,schedule,command) loop
     update public.admin_automations set action=jsonb_build_object('type','cron','jobname',job.slug,'command',job.command),
       schedule=job.schedule,enabled=true,lifecycle_state='active',consecutive_failures=0,consecutive_partials=0,last_run_status=null
-      where slug=job.slug and lifecycle_state in('active','auto_paused');
+      where slug=job.slug and (lifecycle_state='auto_paused' or (lifecycle_state='active' and enabled));
     if found then
       command_text:=public.admin_automation_effective_command(job.slug,job.command);
       perform cron.schedule(job.slug,job.schedule,command_text);

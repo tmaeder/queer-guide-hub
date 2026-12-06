@@ -31,14 +31,16 @@ test('reaper has bounded progress and retains response verdicts; Lavender preser
   sql(latestFunctionDefinition('public.recover_lavenderatlas_pipeline').replace(/DECLARE/i,
     '-- Documentation example only: last_error=failed_run.error_message\nDECLARE'));
   sql(`update admin_automation_runs set status='running',finished_at=null;
+    insert into admin_automation_runs values(600,now()-interval '3 days','running',null,null,'{"pipeline_run_id":"00000000-0000-4000-8000-000000000099","results":{"checkpoint":true}}');
     insert into admin_automations(slug,enabled,lifecycle_state,consecutive_failures)
     values('admin_automation_reap',false,'auto_paused',3),('lavenderatlas_pipeline_recovery',false,'auto_paused',3),('unrelated',false,'paused',2);`);
   const name = readdirSync('supabase/migrations').find((file) => file.endsWith('_cron_reaper_and_recovery_bounds.sql'));
   const migration = readFileSync('supabase/migrations/' + name, 'utf8');
   sql(migration);
   assert.equal(JSON.parse(sql(`select admin_automation_reap_tick()`)).finalized, 500);
-  assert.equal(sql(`select count(*) from admin_automation_runs where status='running'`), '1');
+  assert.equal(sql(`select count(*) from admin_automation_runs where status='running'`), '2');
   assert.equal(JSON.parse(sql(`select admin_automation_reap_tick()`)).finalized, 1);
+  assert.equal(sql(`select status='running' and summary#>>'{results,checkpoint}'='true' from admin_automation_runs where id=600`),'t','durable ledger must keep checkpoint and worker ownership');
   sql(`insert into admin_automation_runs select n,now()-interval '20 minutes','running',null,null,null from generate_series(1001,1003)n;
     insert into admin_automation_run_requests select n,n,now()-interval '20 minutes',1000,'https://example.test' from generate_series(1001,1003)n;
     insert into net._http_response values
@@ -60,6 +62,9 @@ test('reaper has bounded progress and retains response verdicts; Lavender preser
   assert.equal(sql(`select count(*)from cron.job where active`), '2', 'repair stays idempotent');
   assert.equal(sql(`select enabled=false and consecutive_failures=2 from admin_automations where slug='unrelated'`), 't');
   assert.equal(sql(`select bool_and(enabled and consecutive_failures=0 and auto_pause_threshold=3)from admin_automations where slug<>'unrelated'`), 't');
+  sql(`update admin_automations set enabled=false,lifecycle_state='paused',consecutive_failures=7 where slug='admin_automation_reap';delete from cron.job where jobname='admin_automation_reap'`);sql(migration);
+  assert.equal(sql(`select not enabled and consecutive_failures=7 from admin_automations where slug='admin_automation_reap'`),'t');
+  assert.equal(sql(`select count(*)from cron.job where jobname='admin_automation_reap'`),'0');
 }));
 
 
@@ -97,4 +102,33 @@ test('derived hotel decisions persist as venue identities and guarded queue reco
   assert.equal(sql("select not enabled and consecutive_failures=3 from admin_automations where slug='unrelated'"),'t');
   sql("update admin_automations set enabled=false,lifecycle_state='paused' where slug<>'unrelated'");sql(migration);
   assert.equal(sql('select bool_and(not enabled)from admin_automations'),'t');
+}));
+
+test('official-date recovery retries proven ledger loss without inventing evidence or duplicating runs', () => withIsolatedPostgres((sql) => {
+  sql(`create schema cron;
+    create table admin_automations(slug text primary key,action jsonb,schedule text,enabled boolean,lifecycle_state text,consecutive_failures int,consecutive_partials int,last_run_status text);
+    create table admin_automation_tracked_callers(fn_name text);
+    create table cron.job(jobid bigserial,jobname text unique,schedule text,command text,active boolean default true);
+    create function cron.schedule(text,text,text)returns bigint language sql as $$insert into cron.job(jobname,schedule,command)values($1,$2,$3)on conflict(jobname)do update set command=$3 returning jobid$$;
+    create table pipeline_definitions(id uuid primary key,is_enabled boolean);
+    create table pipeline_runs(id uuid primary key default gen_random_uuid(),pipeline_id uuid,pipeline_name text,status text,started_at timestamptz,triggered_by text,context jsonb,items_total int,created_at timestamptz default now(),error_message text);
+    create table admin_automation_runs(id bigint primary key,automation_slug text,summary jsonb);
+    insert into pipeline_definitions values(md5('definition')::uuid,true);
+    insert into admin_automations values('outxout_official_dates_weekly','{}',null,true,'active',0,0,'success'),
+      ('outxout_official_dates_continue','{"type":"cron","jobname":"outxout_official_dates_continue","command":"SELECT 1; -- outxout-official-dates"}','*/5 * * * *',false,'auto_paused',3,0,'error');
+    insert into admin_automation_runs values(1,'outxout_official_dates_weekly','{"no_request":true}');
+    insert into pipeline_runs(id,pipeline_id,pipeline_name,status,context,created_at,error_message)
+    values(md5('failed')::uuid,md5('definition')::uuid,'outxout-official-date-review','failed','{"policy":"outxout-official-dates-v1","examined":6,"review_ledger_id":"1"}',now()-interval '4 days','reaped: running > 86400 s without heartbeat');
+  `);
+  sql(latestFunctionDefinition('public.admin_automation_effective_command'));
+  const migration=readFileSync('supabase/migrations/'+readdirSync('supabase/migrations').find(f=>f.endsWith('_recover_official_date_ledger_owner.sql')),'utf8');
+  sql(migration);sql(migration);
+  assert.equal(sql('select count(*)from pipeline_runs'),'2');
+  assert.equal(sql("select context->>'review_retry_of'=md5('failed')::uuid::text and context->'results'='{}'::jsonb and context->'source_cache'='{}'::jsonb and not context?'review_ledger_id' from pipeline_runs where status='running'"),'t');
+  assert.equal(sql("select summary='{"+'"no_request":true'+"}'::jsonb from admin_automation_runs where id=1"),'t');
+  assert.equal(sql('select count(*)from cron.job where active'),'1');
+  sql("delete from pipeline_runs where status='running';update admin_automation_runs set summary='{}';update admin_automations set lifecycle_state='auto_paused',enabled=false where slug='outxout_official_dates_continue'");sql(migration);
+  assert.equal(sql('select count(*)from pipeline_runs'),'1','unproven failures must not create retry runs');
+  sql("update admin_automations set enabled=false,lifecycle_state='paused' where slug='outxout_official_dates_continue'");sql(migration);
+  assert.equal(sql("select not enabled from admin_automations where slug='outxout_official_dates_continue'"),'t');
 }));

@@ -1,4 +1,5 @@
 -- The reaper accumulated 45,689 open runs and timed out joining all of them.
+-- Durable pipeline ledgers belong to their worker; never finalize or overwrite them.
 -- Keep response-ID/time-window verdicts intact; process oldest runs in bounded
 -- batches. The candidate SELECT measured 5.3s for 500 instead of timing out.
 do $patch$
@@ -8,7 +9,8 @@ begin
   code:=regexp_replace(pg_get_functiondef('public.admin_automation_reap_runs(integer)'::regprocedure),'--[^'||chr(10)||']*','','g');
   before_text:='FROM public.admin_automation_runs run';
   after_text:=$text$FROM (SELECT id, started_at, status FROM public.admin_automation_runs
-      WHERE status='running' ORDER BY started_at,id LIMIT 500) run$text$;
+      WHERE status='running' AND NOT coalesce(summary,'{}'::jsonb) ? 'pipeline_run_id'
+      ORDER BY started_at,id LIMIT 500) run$text$;
   if position(after_text in code)=0 then
     if (length(code)-length(replace(code,before_text,'')))/length(before_text)<>1 then
       raise exception 'Unexpected automation reaper candidate query';
@@ -44,7 +46,10 @@ begin
     values(job.slug,job.name,'Restored after verified cron root-cause repair','system','{"type":"schedule"}',
       jsonb_build_object('type','cron','jobname',job.jobname,'command',job.command),job.schedule,true,'active',0,0,null)
     on conflict(slug) do update set action=excluded.action,schedule=excluded.schedule,enabled=true,
-      lifecycle_state='active',consecutive_failures=0,consecutive_partials=0,last_run_status=null;
+      lifecycle_state='active',consecutive_failures=0,consecutive_partials=0,last_run_status=null
+      where admin_automations.lifecycle_state='auto_paused'
+        or (admin_automations.lifecycle_state='active' and admin_automations.enabled);
+    if not found then continue;end if;
     select public.admin_automation_effective_command(a.slug,a.action->>'command'),a.action->>'jobname'
       into command_text,job_name from public.admin_automations a where a.slug=job.slug;
     perform cron.schedule(job_name,job.schedule,command_text);
