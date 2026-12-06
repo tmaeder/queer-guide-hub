@@ -3869,5 +3869,51 @@
     "position": "75% 50%",
     "licenseUrl": "https://www.pexels.com/license/",
     "bytes": 2715211
+  },
+  {
+    "slug": "handcuffs",
+    "kind": "photo",
+    "originalFile": "pexels-10475035.jpg",
+    "originalSha256": "8281dbbab397fe406e0171a55dc0ac0f87965c5177914bbb3ab0fd5eb0d97cdc",
+    "source": "https://www.pexels.com/photo/close-up-of-handcuffs-10475035/",
+    "credit": "Ron Lach / Pexels",
+    "alt": "Hands holding silver-coloured metal handcuffs, with one cuff open.",
+    "transform": "Cropped to focus on the handcuffs or boot-care equipment; resized and converted to WebP. No AI generation or retouching.",
+    "normalizedCrop": [
+      0.15,
+      0.15,
+      0.9,
+      0.98
+    ],
+    "file": "handcuffs-a2a9884c32.webp",
+    "width": 1120,
+    "height": 826,
+    "licenseUrl": "https://www.pexels.com/license/",
+    "downloadUrl": "https://images.pexels.com/photos/10475035/pexels-photo-10475035.jpeg?cs=srgb&fm=jpg",
+    "downloadedOn": "2026-12-06",
+    "bytes": 27320
+  },
+  {
+    "slug": "boot-blacking",
+    "kind": "photo",
+    "originalFile": "pexels-15369654.jpg",
+    "originalSha256": "ed8108521f2e204f17059ac6a62d7373418b9614e1a9771181046046f2ab7ebb",
+    "source": "https://www.pexels.com/photo/shoe-on-golden-bootblack-stand-15369654/",
+    "credit": "Şevval Karataş / Pexels",
+    "alt": "A black leather boot on an ornate brass shoe-shine stand.",
+    "transform": "Cropped to focus on the handcuffs or boot-care equipment; resized and converted to WebP. No AI generation or retouching.",
+    "normalizedCrop": [
+      0.02,
+      0.29,
+      0.99,
+      0.9
+    ],
+    "file": "boot-blacking-462141d8a4.webp",
+    "width": 1120,
+    "height": 1057,
+    "licenseUrl": "https://www.pexels.com/license/",
+    "downloadUrl": "https://images.pexels.com/photos/15369654/pexels-photo-15369654.jpeg?cs=srgb&fm=jpg",
+    "downloadedOn": "2026-12-06",
+    "bytes": 127518
   }
 ]

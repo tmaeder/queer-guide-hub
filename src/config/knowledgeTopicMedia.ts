@@ -1974,6 +1974,24 @@ export const KNOWLEDGE_TOPIC_MEDIA: Record<string, KnowledgeTopicMediaAsset> = {
     height: 1012,
     position: '75% 50%',
   },
+  handcuffs: {
+    kind: 'photo',
+    alt: 'Hands holding silver-coloured metal handcuffs, with one cuff open.',
+    credit: 'Ron Lach / Pexels',
+    source: 'https://www.pexels.com/photo/close-up-of-handcuffs-10475035/',
+    file: 'handcuffs-a2a9884c32.webp',
+    width: 1120,
+    height: 826,
+  },
+  'boot-blacking': {
+    kind: 'photo',
+    alt: 'A black leather boot on an ornate brass shoe-shine stand.',
+    credit: 'Şevval Karataş / Pexels',
+    source: 'https://www.pexels.com/photo/shoe-on-golden-bootblack-stand-15369654/',
+    file: 'boot-blacking-462141d8a4.webp',
+    width: 1120,
+    height: 1057,
+  },
 };
 
 export function knowledgeTopicMediaForSlug(slug: string): KnowledgeTopicMediaAsset | undefined {

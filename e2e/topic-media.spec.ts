@@ -1,13 +1,13 @@
 import { test, expect } from '@playwright/test';
 
 for (const width of [390, 1280]) {
-  for (const slug of ['astrology', 'blues-music', 'kegel-balls']) {
+  for (const slug of ['astrology', 'blues-music', 'kegel-balls', 'handcuffs', 'boot-blacking']) {
     test(`curated ${slug} topic photo loads without overflow at ${width}px`, async ({
       page,
     }, testInfo) => {
       await page.setViewportSize({ width, height: 844 });
       await page.goto(`/tags/${slug}`);
-      if (slug === 'kegel-balls') {
+      if (['kegel-balls', 'handcuffs', 'boot-blacking'].includes(slug)) {
         await expect(
           page.getByRole('button', { name: 'I am 18 or older', exact: true }),
         ).toBeVisible();
