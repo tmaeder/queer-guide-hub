@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { latestFunctionDefinition,withIsolatedPostgres } from './isolated-postgres.mjs';
 
@@ -106,3 +107,55 @@ test('shared snapshot scans retain every metric with duplicate links, inactive l
   assert.equal(actual.image_opt_missing,7);
   assert.equal(actual.boilerplate_groups,1);
 }));
+
+test('cluster refresh leaves previous snapshot readable until atomic replacement commits',()=>withIsolatedPostgres(sql=>{
+  sql(`create extension dblink;
+    create table events(id uuid,description text,images text[],duplicate_of_id uuid);
+    create table event_quality_description_clusters(fingerprint text,event_count int,sample text,refreshed_at timestamptz);
+    create table event_quality_image_clusters(image_url text,event_count int,refreshed_at timestamptz);
+    insert into events select md5(n::text)::uuid,'A shared official programme description',array['new-image'],null from generate_series(1,3)n;
+    insert into event_quality_description_clusters values('previous',2,'Previous complete snapshot',now());
+    insert into event_quality_image_clusters values('previous-image',2,now());`);
+  sql(latestFunctionDefinition('public.event_quality_description_fingerprint'));
+  sql(latestFunctionDefinition('public.run_event_quality_cluster_refresh'));
+  sql(`set statement_timeout='500ms';
+    select dblink_connect('writer','host='||current_setting('unix_socket_directories')||' dbname=postgres');
+    select dblink_exec('writer','begin');
+    select dblink_exec('writer',$remote$do $work$begin perform public.run_event_quality_cluster_refresh();end$work$;$remote$);
+    do $read$begin
+     if not exists(select 1 from event_quality_description_clusters where fingerprint='previous')
+      or not exists(select 1 from event_quality_image_clusters where image_url='previous-image')
+     then raise exception 'Previous snapshot unavailable while replacement is uncommitted';end if;
+    end$read$;
+    select dblink_exec('writer','commit');
+    do $read$begin
+     if exists(select 1 from event_quality_description_clusters where fingerprint='previous')
+      or not exists(select 1 from event_quality_description_clusters where event_count=3)
+      or not exists(select 1 from event_quality_image_clusters where image_url='new-image'and event_count=3)
+     then raise exception 'Complete replacement did not publish atomically';end if;
+    end$read$;`);
+}));
+
+test('gate retry rechecks fresh snapshots after schema-cache stalls and still rejects breached or stale results',()=>{
+  for(const mode of ['healthy','breached','stale']){
+    const bootstrap=`process.env.SUPABASE_URL='https://fixture.invalid';process.env.SUPABASE_SERVICE_ROLE_KEY='fixture';
+      const mode=${JSON.stringify(mode)};let snapshots=0;let live=0;
+      const originalTimer=globalThis.setTimeout;globalThis.setTimeout=(fn,ms,...args)=>originalTimer(fn,ms===30000?0:ms,...args);
+      globalThis.fetch=async url=>{
+        const path=new URL(url);const release=path.searchParams.get('rpc')==='eq.release_gate_checks';
+        if(path.pathname.endsWith('/gate_snapshots')){
+          if(release&&++snapshots===1)return new Response('{"code":"PGRST002"}',{status:503});
+          const result=[{gate:'fixture_gate',severity:'critical',failures:mode==='breached'?1:0,detail:{}}];
+          return Response.json([{result,computed_at:new Date(Date.now()-(mode==='stale'?3600000:0)).toISOString(),last_error:null}]);
+        }
+        live++;return new Response('{"code":"57014"}',{status:500});
+      };
+      process.on('exit',()=>{console.log('fixture calls',JSON.stringify({snapshots,live}));});
+      await import('./scripts/check-data-quality-gates.mjs');`;
+    const result=spawnSync(process.execPath,['--input-type=module','-e',bootstrap],{encoding:'utf8'});
+    assert.equal(result.status,mode==='healthy'?0:1,result.stderr);
+    assert.match(result.stdout,/"snapshots":2/);
+    assert.match(result.stdout,mode==='stale'?/"live":2/:/"live":1/);
+    if(mode==='breached')assert.match(result.stderr,/fixture_gate: 1 > ceiling 0/);
+  }
+});

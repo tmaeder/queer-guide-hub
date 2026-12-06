@@ -85,7 +85,7 @@ async function callWithRetry(rpc, callOnce) {
     );
     await new Promise((r) => setTimeout(r, RETRY_DELAY_MS));
     const t0 = Date.now();
-    res = await callOnce();
+    res = await readGateSnapshot(BASE, KEY, rpc) ?? await callOnce();
     console.warn(
       `⚠ ${rpc} retry ${res.ok ? 'SUCCEEDED' : 'FAILED'} after ${Date.now() - t0}ms. If it FAILED on the ` +
         'statement timeout, the RPC is near its 8s ceiling — re-measure per arm (see migration ' +
