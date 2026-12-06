@@ -24,6 +24,22 @@ export function officialEvents(html: string, url: string, scan: FestivalScan): J
     if (!title.trim() || !/^20\d{2}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(clock) || !scan.timezone) return
     events.push({title:title.trim(),start:localDateTime(date,clock,scan.timezone),end:null,venueName:venue,url:new URL(link,url).href,description,image:null,street:null,city:null,region:null,country:null,postal:null,lat:null,lng:null,online:false})
   }
+  if(host==='lgbtfilmfest.si') $('.danWrapp').each((_,el)=>{
+    const group=$(el),date=/(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{2})\b/.exec(group.find('.danDatum').first().text())
+    if(!date)return
+    const day=`20${date[3]}-${date[2].padStart(2,'0')}-${date[1].padStart(2,'0')}`
+    group.find('a[id^="scTo"]').each((_,entry)=>{
+      const card=$(entry),location=card.find('.uraLokacijaWrapp'),clock=location.find('.bold').first().text().trim(),venue=location.children().eq(1).text().trim()
+      // Online availability has no published clock; never turn its HTML sentinel into a screening time.
+      if(!/^\d{2}:\d{2}$/.test(clock)||venue==='ONLINE')return
+      const before=events.length
+      add(card.find('.fSize36').first().text(),day,clock,venue,card.attr('href'),card.children().last().text().trim())
+      if(events.length===before)return
+      const event=events.at(-1) as JsonLdEvent&{sourceKey?:string;programmeType?:string}
+      const city=card.hasClass('trst')?'Trieste':card.hasClass('maribor')?'Maribor':card.hasClass('idrija')?'Idrija':card.hasClass('koper')?'Koper':'Ljubljana'
+      event.city=city;event.country=city==='Trieste'?'IT':'SI';event.sourceKey=card.attr('id');event.programmeType=card.hasClass('spremljevalni-program')?'other':'film'
+    })
+  })
   if(host==='queer.film' && /wicked\s*queer/i.test(scan.name)) {
     const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
     const read=(block: ReturnType<typeof $>,title:string,link:string,detail=false)=>{
