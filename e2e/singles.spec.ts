@@ -140,7 +140,10 @@ for (const route of ROUTES) {
       const stations = page.locator('nav a[href^="#"]');
       const count = await stations.count();
       // A single with fewer than two sections renders no rail at all.
-      if (count === 0) test.skip();
+      if (count === 0) {
+        expect(await page.locator('main section[id]:has(> h2)').count()).toBeLessThan(2);
+        return;
+      }
 
       for (let i = 0; i < count; i++) {
         const href = await stations.nth(i).getAttribute('href');

@@ -165,28 +165,15 @@ test.describe('Marketplace — discovery surface', () => {
     ).toBeLessThanOrEqual(2);
   });
 
-  test('/marketplace cards expose affiliate links with rel="sponsored"', async ({ page }) => {
+  test('/marketplace cards link to listing details without outbound affiliate CTAs', async ({ page }) => {
     await page.goto('/marketplace');
-    // Wait for the grid itself first — affiliate CTAs only render on listings
-    // that carry a REAL affiliate_url. The 2026-07-02 affiliate-truth purge
-    // (PR #1898) cleared 6.5k fake copies, so a fully organic result set is a
-    // legitimate production state, not a regression: skip instead of failing.
-    const cards = page.locator('a[href^="/marketplace/"]');
-    await expect(cards.first()).toBeVisible({ timeout: 30_000 });
-    const affiliates = page.locator('a[data-affiliate="true"]');
-    await page.waitForTimeout(5_000); // let curated rows hydrate
-    const count = await affiliates.count();
-    test.skip(
-      count === 0,
-      'No affiliate-backed listings in the current result set (post affiliate-truth purge)',
-    );
-    // Auto-retrying assertion instead of waitForSelector + count: the grid
-    // re-renders when query data settles, so a matched node can detach
-    // between the wait and the count (observed flake 2026-06-12).
-    await expect(affiliates.first()).toHaveAttribute('rel', /sponsored/, { timeout: 30_000 });
-    const rel = await affiliates.first().getAttribute('rel');
-    expect(rel).toContain('nofollow');
-    expect(rel).toContain('noopener');
+    const listing = page.locator(LISTING_LINK_SELECTOR).first();
+    await expect(listing).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator('a[data-affiliate="true"]')).toHaveCount(0);
+    const href = await listing.getAttribute('href');
+    await listing.click();
+    await expect(page).toHaveURL(new RegExp(href! + '$'));
+    await expect(page.locator('main h1')).toBeVisible({ timeout: 30_000 });
   });
 
   test('/marketplace/category/:slug filters listings', async ({ page }) => {

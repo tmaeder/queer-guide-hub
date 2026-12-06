@@ -33,10 +33,13 @@ test.describe('glossary in navigation', () => {
 
   test('footer keeps the glossary reachable from its compact Knowledge link', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('contentinfo').scrollIntoViewIfNeeded();
     const footer = page.locator('footer nav[aria-label="Footer navigation"]');
     const knowledge = footer.getByRole('link', { name: 'Knowledge' });
-    await expect(knowledge).toBeVisible();
+    // Deferred homepage sections can grow above the footer after the first scroll.
+    await expect(async () => {
+      await page.getByRole('contentinfo').scrollIntoViewIfNeeded();
+      await expect(knowledge).toBeVisible({ timeout: 500 });
+    }).toPass({ timeout: 15_000 });
     await expect(knowledge).toHaveAttribute('href', /\/tags$/);
     await knowledge.click();
     await expect(page).toHaveURL(/\/tags$/);
@@ -48,40 +51,15 @@ test.describe('glossary hover cards', () => {
   test.skip(({ isMobile }) => !!isMobile, 'hover is a pointer affordance');
 
   test('hovering a tag chip shows a definition card with an entry link', async ({ page }) => {
-    // Five bounded 8-second probes plus navigation must fit the test budget.
-    test.setTimeout(75_000);
-    // Event detail pages render TagChip rows (82.5% of events carry tags), so
-    // walk the first few event cards and hover the first chip found.
-    await page.goto('/events');
-    const cards = page.locator('main a[href*="/events/"]');
-    await expect(cards.first()).toBeVisible();
-    const hrefs = [
-      ...new Set(
-        (await cards.evaluateAll((els) => els.map((el) => el.getAttribute('href')))).filter(
-          (h): h is string => !!h && !h.endsWith('/events'),
-        ),
-      ),
-    ].slice(0, 5);
+    await page.goto('/villages/chueca');
+    const chip = page.locator('main a[data-tag-slug]').first();
+    await expect(chip).toBeVisible({ timeout: 30_000 });
+    await chip.scrollIntoViewIfNeeded();
+    await chip.hover();
+    const hoverCard = page.locator('[data-radix-popper-content-wrapper]');
+    await expect(hoverCard).toBeVisible();
+    await expect(hoverCard.getByRole('link', { name: 'Read the entry' })).toBeVisible();
 
-    let chipFound = false;
-    for (const href of hrefs) {
-      await page.goto(href);
-      const chip = page.locator('main a[data-tag-slug]').first();
-      // The chip row renders after the event fetch — wait, don't poll count.
-      const visible = await chip
-        .waitFor({ state: 'visible', timeout: 8000 })
-        .then(() => true)
-        .catch(() => false);
-      if (!visible) continue;
-      chipFound = true;
-      await chip.scrollIntoViewIfNeeded();
-      await chip.hover();
-      const hoverCard = page.locator('[data-radix-popper-content-wrapper]');
-      await expect(hoverCard).toBeVisible({ timeout: 5000 });
-      await expect(hoverCard.getByRole('link', { name: 'Read the entry' })).toBeVisible();
-      break;
-    }
-    test.skip(!chipFound, 'no tag chips on the first event entries');
   });
 });
 
