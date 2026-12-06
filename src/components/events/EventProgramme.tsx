@@ -11,6 +11,7 @@ import { isProgrammeRole, PROGRAMME_ROLE_LABELS } from '@/lib/programmeRoles';
 import { buildProgrammeIcs, downloadIcs } from '@/utils/prideIcs';
 import { Button } from '@/components/ui/button';
 import { getTimezoneAbbr, isValidTimezone } from '@/utils/timezone';
+import { isDateOnlyEvent } from '@/lib/event-time';
 
 export interface ProgrammeCalendar {
   umbrella: {
@@ -53,6 +54,7 @@ export interface ProgrammeCalendar {
 function fmtDay(iso: string, zone?: string | null): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
+  if (isDateOnlyEvent(iso)) zone = 'UTC';
   if (!zone) return format(d, 'EEE, d MMM');
   return new Intl.DateTimeFormat('en-GB', {
     timeZone: zone,
@@ -93,7 +95,9 @@ function fmtSpan(children: readonly ProgrammeChild[]): string {
 
 function ProgrammeRow({ child, zone }: { child: ProgrammeChild; zone?: string | null }) {
   const { t } = useTranslation();
-  const time = fmtTime(child.start_date, zone);
+  const time = isDateOnlyEvent(child.start_date, child.end_date)
+    ? ''
+    : fmtTime(child.start_date, zone);
   const place = child.venue_name || child.address || '';
 
   return (

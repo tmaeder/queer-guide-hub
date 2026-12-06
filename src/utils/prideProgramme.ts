@@ -1,4 +1,5 @@
 import type { ProgrammeRole } from '@/lib/programmeRoles';
+import { isDateOnlyEvent } from '@/lib/event-time';
 
 /**
  * Pure grouping for a Pride programme.
@@ -113,9 +114,11 @@ export function byDay(
     const d = new Date(c.start_date);
     if (Number.isNaN(d.getTime())) continue;
     // Grouped by the event's own calendar day when its zone is known.
-    const key = timeZone
-      ? new Intl.DateTimeFormat('en-CA', { timeZone }).format(d)
-      : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const key = isDateOnlyEvent(c.start_date, c.end_date)
+      ? d.toISOString().slice(0, 10)
+      : timeZone
+        ? new Intl.DateTimeFormat('en-CA', { timeZone }).format(d)
+        : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     const bucket = out.get(key);
     if (bucket) bucket.push(c);
     else out.set(key, [c]);

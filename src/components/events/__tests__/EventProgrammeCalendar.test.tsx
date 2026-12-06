@@ -33,6 +33,20 @@ const umbrella = {
 beforeEach(() => download.mockReset());
 
 describe('whole-programme calendar', () => {
+  it('exports date-only availability without inventing a start or closing clock', () => {
+    const ics = buildProgrammeIcs(umbrella, [
+      child({
+        id: 'online',
+        title: 'Online film',
+        start_date: '2026-12-06T00:00:00Z',
+        end_date: null,
+      }),
+    ]);
+    const entry = ics.split('UID:online@queer.guide')[1];
+    expect(entry).toContain('DTSTART;VALUE=DATE:20261206');
+    expect(entry).not.toContain('DTSTART:');
+    expect(entry).not.toContain('DTEND');
+  });
   it('downloads the WHOLE programme, including the page the reader is on', async () => {
     const all = [child({ title: 'This Page' }), child({ title: 'Sibling' })];
     render(

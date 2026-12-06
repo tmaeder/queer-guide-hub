@@ -37,6 +37,24 @@ function mount(entries: ProgrammeChild[]) {
 }
 
 describe('the Pride Week mislabel cannot come back', () => {
+  it.each(['Europe/Ljubljana', 'America/Los_Angeles'])(
+    'keeps date-only entries untimed in %s',
+    (timeZone) => {
+      render(
+        <MemoryRouter>
+          <EventProgramme
+            timeZone={timeZone}
+            entries={[
+              child({ title: 'Online film', start_date: '2026-12-06T00:00:00Z', end_date: null }),
+            ]}
+          />
+        </MemoryRouter>,
+      );
+      expect(screen.getByRole('heading', { name: 'Sun, 6 Dec' })).toBeInTheDocument();
+      expect(screen.queryByText(/^(01:00|16:00)$/)).not.toBeInTheDocument();
+      expect(screen.getByText('Online film')).toBeInTheDocument();
+    },
+  );
   it('never renders a Pride-lane heading for children with no subtypes', () => {
     mount([
       child({ title: "WE Party Madrid New Year's Eve Party", pride_subtypes: null }),
