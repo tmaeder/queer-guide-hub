@@ -2048,6 +2048,63 @@ export const KNOWLEDGE_TOPIC_MEDIA: Record<string, KnowledgeTopicMediaAsset> = {
     width: 1920,
     height: 1080,
   },
+  transphobia: {
+    kind: 'photo',
+    alt: 'A protest placard in trans flag colours reading Trans Rights Are Human Rights.',
+    credit: 'Gabriel Dalton / Unsplash',
+    source:
+      'https://unsplash.com/photos/trans-rights-are-human-rights-sign-at-a-protest-20CzChg9JkI',
+    file: 'transphobia-f679c4a5cd.webp',
+    width: 1120,
+    height: 747,
+  },
+  'trans-children': {
+    kind: 'photo',
+    alt: 'A placard at Munich Pride reading Protect Trans Kids! Free Mom Hugs.',
+    credit: 'Raphael Renter / Unsplash',
+    source:
+      'https://unsplash.com/photos/sign-at-pride-protect-trans-kids-free-mom-hugs-WtR-dDqmW1U',
+    file: 'trans-children-fa30d20175.webp',
+    width: 1120,
+    height: 928,
+  },
+  'women-s-suffrage': {
+    kind: 'photo',
+    alt: 'A historical Votes for Women suffrage button decorated with blue stars.',
+    credit: 'Smithsonian / Unsplash',
+    source: 'https://unsplash.com/photos/votes-for-women-suffrage-button-with-stars-f4mjDFiL3uQ',
+    file: 'women-s-suffrage-c4f040bce3.webp',
+    width: 982,
+    height: 1120,
+  },
+  'climate-justice-queer-resilience': {
+    kind: 'photo',
+    alt: 'A Climate Justice poster attached to a metal street pole.',
+    credit: 'Markus Spiske / Unsplash',
+    source: 'https://unsplash.com/photos/climate-justice-poster-on-post-Y-n3I7RHQTg',
+    file: 'climate-justice-queer-resilience-be5f36d8d2.webp',
+    width: 1120,
+    height: 986,
+  },
+  'disability-rights': {
+    kind: 'photo',
+    alt: 'A wheelchair user boarding a van using an accessible lift, with an attendant nearby.',
+    credit: 'DΛVΞ GΛRCIΛ / Pexels',
+    source:
+      'https://www.pexels.com/photo/accessible-transport-service-with-wheelchair-ramp-35831411/',
+    file: 'disability-rights-d54633c158.webp',
+    width: 1120,
+    height: 545,
+  },
+  antisemitism: {
+    kind: 'photo',
+    alt: 'Placards at a San Francisco rally opposing hate and antisemitism.',
+    credit: 'Levi Meir Clancy / Unsplash',
+    source: 'https://unsplash.com/photos/a-group-of-people-holding-signs-in-the-street-H3VUrUbgDkY',
+    file: 'antisemitism-d1f2a6450f.webp',
+    width: 1120,
+    height: 629,
+  },
 };
 
 export function knowledgeTopicMediaForSlug(slug: string): KnowledgeTopicMediaAsset | undefined {

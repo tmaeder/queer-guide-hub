@@ -4,7 +4,14 @@ import { test, expect } from '@playwright/test';
 test.use({ storageState: { cookies: [], origins: [] } });
 
 for (const width of [390, 1280]) {
-  for (const slug of ['homophobia', 'racism', 'refugee-rights', 'prison', 'goth']) {
+  for (const slug of [
+    'transphobia',
+    'trans-children',
+    'women-s-suffrage',
+    'climate-justice-queer-resilience',
+    'disability-rights',
+    'antisemitism',
+  ]) {
     test(`curated ${slug} topic photo loads without overflow at ${width}px`, async ({
       page,
     }, testInfo) => {
