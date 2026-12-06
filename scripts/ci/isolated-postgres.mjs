@@ -2,9 +2,9 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
-export function latestFunctionDefinition(qualifiedName) {
+export function latestFunctionDefinition(qualifiedName,beforeVersion = null) {
   const directory = 'supabase/migrations';
-  const files = readdirSync(directory).filter((name) => name.endsWith('.sql')).sort().reverse();
+  const files = readdirSync(directory).filter((name) => name.endsWith('.sql') && (!beforeVersion || name.slice(0,14) < beforeVersion)).sort().reverse();
   const [schema, name] = qualifiedName.split('.');
   for (const file of files) {
     const source = readFileSync(join(directory, file), 'utf8');
