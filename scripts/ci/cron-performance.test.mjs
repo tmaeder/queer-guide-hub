@@ -86,3 +86,27 @@ test('cron query optimizations preserve dates, description/image clusters and fa
   sql(migration);
   assert.equal(sql("select not enabled and lifecycle_state='paused' from admin_automations where slug='event_dates_rebuild'"),'t');
 }));
+
+test('facet maintenance refreshes concurrently, restores resource settings and respects another owner', () => withIsolatedPostgres((sql) => {
+  sql(`create extension dblink;create schema api_private;
+    create table facet_source(id int primary key,category text);
+    insert into facet_source select n,'category-'||n from generate_series(1,100)n;
+    create materialized view api_private.marketplace_facet_base as select *from facet_source;
+    create unique index facet_id on api_private.marketplace_facet_base(id);
+    insert into facet_source values(101,'new category');`);
+  sql(latestFunctionDefinition('public.run_marketplace_facet_base_refresh'));
+  sql(`do $$declare before text:=current_setting('work_mem');r jsonb;begin
+    r:=public.run_marketplace_facet_base_refresh();
+    if r->>'rows'<>'101' then raise exception 'refresh did not publish source changes';end if;
+    if current_setting('work_mem')<>before then raise exception 'resource setting leaked to caller';end if;
+  end$$;`);
+  sql("insert into facet_source values(102,'next category')");
+  const result=sql(`set statement_timeout='500ms';
+    select dblink_connect('owner','host='||current_setting('unix_socket_directories')||' dbname=postgres');
+    select dblink_exec('owner','begin');
+    select dblink_exec('owner',$remote$do $lock$begin perform pg_advisory_xact_lock(hashtext('marketplace_facet_base_refresh'));end$lock$;$remote$);
+    select public.run_marketplace_facet_base_refresh();select dblink_exec('owner','rollback');`);
+  assert.match(result,/already_running/);
+  assert.equal(sql('select count(*)from api_private.marketplace_facet_base'),'101');
+  assert.equal(JSON.parse(sql('select public.run_marketplace_facet_base_refresh()')).rows,102);
+}));

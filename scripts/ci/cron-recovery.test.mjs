@@ -132,3 +132,35 @@ test('official-date recovery retries proven ledger loss without inventing eviden
   sql("update admin_automations set enabled=false,lifecycle_state='paused' where slug='outxout_official_dates_continue'");sql(migration);
   assert.equal(sql("select not enabled from admin_automations where slug='outxout_official_dates_continue'"),'t');
 }));
+
+test('locked event defers completion without blocking, losing work or editing human-owned fields', () => withIsolatedPostgres((sql) => {
+  sql(`create extension dblink;
+    create table events(id uuid primary key,duplicate_of_id uuid,status text,start_date timestamptz,end_date timestamptz,field_provenance jsonb,
+      description text,venue_name text,address text,age_restriction text,accessibility_attributes text[],target_groups text[],website text,images text[],updated_at timestamptz);
+    create table event_gap_queue(event_id uuid,lane text,lease_token uuid,lease_until timestamptz,next_attempt_at timestamptz,last_outcome text,
+      last_details jsonb,updated_at timestamptz,attempts int default 0,input_hash text,no_change_streak int default 0,fields_filled int default 0);
+    create table event_quality_current(event_id uuid);
+    create table event_quality_signals(event_id uuid,signal_type text,value numeric,source text,details jsonb);
+    create function event_quality_url_is_safe(text)returns boolean language sql as $$select true$$;
+    create function event_gap_input(events,text)returns text language sql as $$select 'same-input'::text$$;
+    create table admin_automations(slug text,action jsonb,schedule text,lifecycle_state text,enabled boolean,consecutive_failures int,consecutive_partials int,last_run_status text);
+    insert into events(id,status,description,field_provenance)values(md5('event')::uuid,'active','Human description','{"description":{"source":"human"}}');
+    insert into event_gap_queue(event_id,lane,lease_token,lease_until,input_hash)values(md5('event')::uuid,'image',md5('token')::uuid,now()+interval '1 hour','same-input');
+  `);
+  sql(latestFunctionDefinition('public.finish_event_gap'));
+  const lock=`select dblink_connect('editor','host='||current_setting('unix_socket_directories')||' dbname=postgres');
+    select dblink_exec('editor','begin');select dblink_exec('editor',\"update public.events set description=description where id=md5('event')::uuid\");`;
+  // SQL literals use dollar quotes so both backends execute identical controls.
+  const held=lock.replace(/"([^"]+)"/g, (_,query)=>'$editor$'+query+'$editor$');
+  const finish="public.finish_event_gap(md5('event')::uuid,'image',md5('token')::uuid)";
+  assert.throws(()=>sql(`set statement_timeout='500ms';${held}select ${finish}`),/statement timeout/,'negative control: original function waits for the editor');
+  const migration=readFileSync('supabase/migrations/'+readdirSync('supabase/migrations').find(f=>f.endsWith('_defer_locked_event_gap_completion.sql')),'utf8');
+  sql(migration);sql(migration);
+  const result=sql(`set statement_timeout='500ms';${held}select ${finish};select dblink_exec('editor','rollback');`);
+  assert.match(result,/"reason": "event_locked"/);
+  assert.equal(sql("select lease_token is null and lease_until is null and attempts=0 and no_change_streak=0 and input_hash='same-input' and next_attempt_at>now()+interval '4 minutes' from event_gap_queue"),'t');
+  assert.equal(sql("select description='Human description' and field_provenance#>>'{description,source}'='human' from events"),'t');
+  sql("update event_gap_queue set lease_token=md5('token')::uuid,lease_until=now()+interval '1 hour'");
+  assert.equal(JSON.parse(sql('select '+finish)).outcome,'no_change');
+  assert.equal(sql('select attempts from event_gap_queue'),'1');
+}));
