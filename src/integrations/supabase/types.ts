@@ -34235,6 +34235,7 @@ export type Database = {
         }[]
       }
       get_user_groups: { Args: { p_user_id: string }; Returns: Json }
+      get_user_social_counts: { Args: { p_user_id: string }; Returns: Json }
       get_user_signal: {
         Args: { p_session_id?: string; p_user_id?: string }
         Returns: Json
