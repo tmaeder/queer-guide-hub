@@ -102,6 +102,47 @@ describe('the Pride Week mislabel cannot come back', () => {
 });
 
 describe('the parade pin', () => {
+  it('uses the parade local day when its UTC end crosses midnight', () => {
+    render(
+      <MemoryRouter>
+        <EventProgramme
+          timeZone="America/Chicago"
+          entries={[
+            child({
+              title: 'Dallas Sunset Parade',
+              programme_role: 'parade',
+              start_date: '2027-06-05T23:45:00Z',
+              end_date: '2027-06-06T02:00:00Z',
+              date_precision: 'datetime',
+            }),
+          ]}
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText('5 Jun')).toBeInTheDocument();
+    expect(screen.queryByText(/6 Jun/)).not.toBeInTheDocument();
+    expect(screen.getByText('18:45')).toBeInTheDocument();
+  });
+  it('keeps date-only parade days independent of negative timezone offsets', () => {
+    render(
+      <MemoryRouter>
+        <EventProgramme
+          timeZone="America/Chicago"
+          entries={[
+            child({
+              title: 'Date-only parade',
+              programme_role: 'parade',
+              start_date: '2027-06-05T00:00:00Z',
+              end_date: null,
+              date_precision: 'day',
+            }),
+          ]}
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText('5 Jun')).toBeInTheDocument();
+    expect(screen.queryByText('4 Jun')).not.toBeInTheDocument();
+  });
   it('pins a parade above the timetable and does not repeat it below', () => {
     mount([
       child({ title: 'The Parade', pride_subtypes: ['parade'] }),
