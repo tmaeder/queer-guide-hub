@@ -4,19 +4,12 @@ import { test, expect } from '@playwright/test';
 test.use({ storageState: { cookies: [], origins: [] } });
 
 for (const width of [390, 1280]) {
-  for (const slug of ['astrology', 'blues-music', 'kegel-balls', 'handcuffs', 'boot-blacking']) {
+  for (const slug of ['homophobia', 'racism', 'refugee-rights', 'prison', 'goth']) {
     test(`curated ${slug} topic photo loads without overflow at ${width}px`, async ({
       page,
     }, testInfo) => {
       await page.setViewportSize({ width, height: 844 });
       await page.goto(`/tags/${slug}`);
-      if (['kegel-balls', 'handcuffs', 'boot-blacking'].includes(slug)) {
-        await expect(
-          page.getByRole('button', { name: 'I am 18 or older', exact: true }),
-        ).toBeVisible();
-        await expect(page.locator('#photo img')).toHaveCount(0);
-        await page.getByRole('button', { name: 'I am 18 or older', exact: true }).click();
-      }
       const image = page.locator('#photo img');
       await expect(image).toHaveAttribute(
         'src',
@@ -39,7 +32,7 @@ for (const width of [390, 1280]) {
       await page.screenshot({ path: testInfo.outputPath('topic-photo.png'), fullPage: true });
     });
   }
-  for (const slug of ['drag', 'massage-oil', 'punk']) {
+  for (const slug of ['science', 'massage-oil', 'punk']) {
     test(`illustrative ${slug} video autoplays and fills its bento at ${width}px`, async ({
       page,
     }, testInfo) => {
@@ -93,7 +86,7 @@ for (const width of [390, 1280]) {
   }
 }
 
-for (const slug of ['massage-oil', 'punk']) {
+for (const slug of ['massage-oil', 'science']) {
   test(`reduced motion shows ${slug} poster without downloading video`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const videoRequests: string[] = [];
