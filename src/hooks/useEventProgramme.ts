@@ -1,3 +1,4 @@
+import { useAuth } from '@/hooks/useAuth';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { ProgrammeChild } from '@/utils/prideProgramme';
@@ -34,8 +35,9 @@ const EMPTY: EventProgramme = { umbrella: null, children: [] };
  * else — the gating is not re-implemented here.
  */
 export function useEventProgramme(eventId: string | undefined, enabled = true) {
+  const { user } = useAuth();
   return useQuery({
-    queryKey: ['event-programme', eventId],
+    queryKey: ['event-programme', eventId, user?.id ?? 'anon'],
     enabled: enabled && !!eventId,
     staleTime: 15 * 60 * 1000,
     queryFn: async (): Promise<EventProgramme> => {
@@ -48,6 +50,28 @@ export function useEventProgramme(eventId: string | undefined, enabled = true) {
         umbrella: parsed.umbrella ?? null,
         children: Array.isArray(parsed.children) ? parsed.children : [],
       };
+    },
+  });
+}
+
+export interface ProgrammeCoverage {
+  state: 'partial' | 'not_found' | 'unverified';
+  checked_at: string | null;
+}
+
+export function useFestivalProgrammeCoverage(eventId: string | undefined) {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ['festival-programme-coverage', eventId, user?.id ?? 'anon'],
+    enabled: !!eventId,
+    staleTime: 15 * 60 * 1000,
+    queryFn: async (): Promise<ProgrammeCoverage | null> => {
+      const { data, error } = await supabase.rpc(
+        'festival_programme_coverage' as never,
+        { p_event_id: eventId } as never,
+      );
+      if (error) throw error;
+      return data as unknown as ProgrammeCoverage | null;
     },
   });
 }

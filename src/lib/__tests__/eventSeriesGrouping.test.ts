@@ -157,30 +157,36 @@ describe('search_events', () => {
     expect(text).toMatch(/coalesce\(p_include_past,\s*false\)/);
   });
 
-  it('verifies against the whole corpus, not just the first page', () => {
-    // `p_limit => 1000` would check one page and report clean while duplicates sat
-    // past the cut.
-    const migration = latestMigrationMatching(
-      /create\s+or\s+replace\s+function\s+public\.search_events/i,
-    );
-    expect(migration).toMatch(/search_events\(p_limit\s*=>\s*1000000\)/);
+  const regression = stripSqlComments(
+    readFileSync(join(process.cwd(), 'supabase/tests/events_festival_discovery.sql'), 'utf8'),
+  ).toLowerCase();
+
+  it('verifies the whole browse corpus, including duplicates and programme children', () => {
+    expect(regression).toMatch(/search_events\(p_limit\s*=>\s*1000000\)/);
+    expect(regression).toContain("s.event->>'parent_event_id' is not null");
+    expect(regression).toContain("s.event->>'duplicate_of_id' is not null");
+    expect(regression).toMatch(/if count_rows\s*<>\s*0 then raise exception/);
   });
 
-  it('refuses to pass when the function returns nothing', () => {
-    // `v_ranged <= v_browse` is NULL on an empty result — no exception, a silent
-    // pass proving nothing.
-    const migration = latestMigrationMatching(
-      /create\s+or\s+replace\s+function\s+public\.search_events/i,
-    ).toLowerCase();
-    expect(migration).toMatch(/v_browse\s+is\s+null\s+or\s+v_ranged\s+is\s+null/);
+  it('refuses to pass when no positive-control child or matching search result exists', () => {
+    expect(regression).toMatch(/if child.id is null then raise exception/);
+    expect(regression).toMatch(/if count_rows\s*<>\s*1 then raise exception/);
+    expect(regression).toMatch(/if result is null then raise exception/);
   });
 
-  it('folds the series and programme rules into ONE clause', () => {
-    // A series repeat and a festival day-part are the same thing to a reader: a
-    // row represented in the feed by something else. Two parallel clauses drift
-    // — one expanding under a date range while the other does not — so they are
-    // written as a single condition.
-    expect(lower).toMatch(/e\.series_next\s+and\s+e\.parent_event_id\s+is\s+null/);
+  it('expands matching programme children independently of recurring-series collapse', () => {
+    const seriesStart = lower.indexOf('and (e.series_next');
+    const childStart = lower.indexOf('and (e.parent_event_id');
+    expect(seriesStart).toBeGreaterThan(-1);
+    expect(childStart).toBeGreaterThan(seriesStart);
+    const series = lower.slice(seriesStart, childStart);
+    expect(series).not.toMatch(/p_search|p_event_type|p_tags/);
+    const children = lower.slice(childStart, lower.indexOf('and (case when', childStart));
+    expect(children).toContain("nullif(btrim(p_search), '') is not null");
+    expect(children).toContain("nullif(p_event_type, '') is not null");
+    expect(children).toContain('cardinality(p_tags) > 0');
+    expect(children).toContain('p_start is not null');
+    expect(children).toContain('p_end is not null');
   });
 });
 

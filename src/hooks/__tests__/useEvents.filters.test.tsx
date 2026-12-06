@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-const { rpcMock } = vi.hoisted(() => ({ rpcMock: vi.fn() }));
+const { rpcMock, chain } = vi.hoisted(() => ({ rpcMock: vi.fn(), chain: vi.fn() }));
 
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
@@ -8,7 +8,18 @@ vi.mock('@/integrations/supabase/client', () => ({
     from: () => {
       const handler: ProxyHandler<object> = {
         get: (_t, p) =>
-          p === 'then' ? undefined : (..._a: unknown[]) => new Proxy(() => {}, handler),
+          p === 'data'
+            ? []
+            : p === 'error'
+              ? null
+              : p === 'count'
+                ? 0
+                : p === 'then'
+                  ? undefined
+                  : (...args: unknown[]) => {
+                      chain(p, ...args);
+                      return new Proxy(() => {}, handler);
+                    },
         apply: () => new Proxy(() => {}, handler),
       };
       return new Proxy(() => {}, handler);
@@ -23,8 +34,28 @@ vi.mock('@/utils/fetchWithRetry', () => ({
 import { fetchEventsPage } from '../useEvents';
 
 describe('fetchEventsPage filters → search_events RPC', () => {
+  it.each([
+    { search: 'screening' },
+    { eventTypes: ['film'] },
+    { tags: ['cinema'] },
+    { venueIds: ['v1'] },
+  ])(
+    'reveals programme children for specific direct filters %j while retaining series collapse',
+    async (filters) => {
+      await fetchEventsPage(filters);
+      expect(chain).toHaveBeenCalledWith('eq', 'series_next', true);
+      expect(chain).not.toHaveBeenCalledWith('is', 'parent_event_id', null);
+    },
+  );
+
+  it('keeps undifferentiated browse grouped by parent', async () => {
+    await fetchEventsPage({ cities: ['Berlin'] });
+    expect(chain).toHaveBeenCalledWith('is', 'parent_event_id', null);
+  });
+
   beforeEach(() => {
     rpcMock.mockReset();
+    chain.mockClear();
     rpcMock.mockResolvedValue({ data: [], error: null });
   });
 

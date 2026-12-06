@@ -153,3 +153,27 @@ export function serializeFilterState(state: EventsFilterState): URLSearchParams 
   if (state.view !== 'grid') out.set('view', state.view);
   return out;
 }
+
+/** Shared discovery context survives switching between events and festivals. */
+export function sharedDiscoveryParams(params: URLSearchParams): URLSearchParams {
+  const shared = new URLSearchParams();
+  for (const [key, aliases] of [
+    ['q', ['q', 'search']],
+    ['cities', ['cities', 'city']],
+    ['from', ['from', 'start']],
+    ['to', ['to', 'end']],
+  ] as const) {
+    const value = aliases.map((alias) => params.get(alias)).find(Boolean);
+    if (!value) continue;
+    if ((key === 'from' || key === 'to') && !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) continue;
+      // Events serializes local midnight as UTC. Restore the reader's calendar day.
+      shared.set(
+        key,
+        `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`,
+      );
+    } else shared.set(key, value);
+  }
+  return shared;
+}

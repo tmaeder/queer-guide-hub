@@ -1,6 +1,7 @@
 /**
  * @vitest-environment jsdom
  */
+import '@/i18n';
 import { describe, it, expect, vi } from 'vitest';
 import { fireEvent, screen } from '@testing-library/react';
 import { renderWithProviders } from '@/test/test-utils';
@@ -56,6 +57,36 @@ const event = {
 } as unknown as EventWithRelations;
 
 describe('EventDetail.parts helpers', () => {
+  it('links a programme child through its edition to the festival brand', () => {
+    renderWithProviders(
+      <EventMasthead
+        cityName="Berlin"
+        countryName="Germany"
+        cityLink={null}
+        countryLink={null}
+        event={{
+          ...event,
+          parent: {
+            id: 'parent',
+            slug: 'festival-2027',
+            title: 'Festival 2027',
+            start_date: event.start_date,
+            end_date: event.end_date,
+            festivals: { id: 'brand', slug: 'festival', name: 'Festival' },
+          },
+        }}
+      />,
+    );
+    expect(screen.getByRole('link', { name: 'Festival' })).toHaveAttribute(
+      'href',
+      '/festivals/festival',
+    );
+    expect(screen.getByRole('link', { name: '2026 edition' })).toHaveAttribute(
+      'href',
+      '/events/festival-2027',
+    );
+  });
+
   it('formatEventDate returns string', () => {
     expect(typeof formatEventDate('2026-05-15T00:00:00Z')).toBe('string');
   });

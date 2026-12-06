@@ -47,6 +47,11 @@ beforeEach(() => {
 
 vi.mock('@/hooks/useMeta', () => ({ useMeta: () => undefined }));
 vi.mock('@/hooks/useFestivals', () => ({
+  useUndatedFestivals: () => ({
+    data: [{ ...row('old', 'Between Editions', 'film', '2020-01-01T10:00:00', null).festival }],
+    isLoading: false,
+    isError: false,
+  }),
   useFestivalDirectory: () => ({
     isLoading: false,
     isError: false,
@@ -67,15 +72,33 @@ vi.mock('@/hooks/useFestivals', () => ({
 
 import Festivals from '../Festivals';
 
-function mount() {
+function mount(path = '/festivals') {
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[path]}>
       <Festivals />
     </MemoryRouter>,
   );
 }
 
 describe('Festivals hub', () => {
+  it('keeps festivals without upcoming dates discoverable without offering past trip dates', async () => {
+    mount('/festivals?status=unannounced');
+    expect(screen.getByRole('link', { name: 'Between Editions' })).toBeInTheDocument();
+    expect(screen.getByText('Latest edition: 2020')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Add to a trip' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Folsom Europe' })).not.toBeInTheDocument();
+  });
+
+  it('applies shared city and overlapping date filters and preserves context in navigation', () => {
+    mount('/festivals?cities=Berlin&from=2027-07-01&to=2027-07-31&q=Pride');
+    expect(screen.getByRole('link', { name: 'Berlin Pride' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Folsom Europe' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Events' })).toHaveAttribute(
+      'href',
+      '/events?q=Pride&cities=Berlin&from=2027-07-01&to=2027-07-31',
+    );
+  });
+
   it('expands a month without losing the remaining festivals', async () => {
     extraRows = Array.from({ length: 9 }, (_, i) =>
       row(`extra-${i}`, `Extra festival ${i}`, 'festival', '2027-07-20T10:00:00', null),
