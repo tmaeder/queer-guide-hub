@@ -33,10 +33,13 @@ test.describe('glossary in navigation', () => {
 
   test('footer keeps the glossary reachable from its compact Knowledge link', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('contentinfo').scrollIntoViewIfNeeded();
     const footer = page.locator('footer nav[aria-label="Footer navigation"]');
     const knowledge = footer.getByRole('link', { name: 'Knowledge' });
-    await expect(knowledge).toBeVisible();
+    // Deferred homepage sections can grow above the footer after the first scroll.
+    await expect(async () => {
+      await page.getByRole('contentinfo').scrollIntoViewIfNeeded();
+      await expect(knowledge).toBeVisible({ timeout: 500 });
+    }).toPass({ timeout: 15_000 });
     await expect(knowledge).toHaveAttribute('href', /\/tags$/);
     await knowledge.click();
     await expect(page).toHaveURL(/\/tags$/);

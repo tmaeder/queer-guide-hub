@@ -342,6 +342,7 @@ jobs:
           PLAYWRIGHT_JSON_OUTPUT_NAME=critical-reports/critical-paths.json npx playwright test \
             e2e/auth.setup.ts \
             e2e/auth-signup-renders.spec.ts \
+            e2e/app-startup.spec.ts \
             e2e/search.spec.ts \
             e2e/personalities-views.spec.ts \
             e2e/trip-creation.spec.ts \
