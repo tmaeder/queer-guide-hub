@@ -61,3 +61,5 @@ The 0%-files in `lib/utils/config/types` are type-only modules (`*.ts` files tha
 - **Phase 6** (enforced gate): line 70% / branch 65% / function 75%. Currently report-only.
 
 Regenerate with: `npm run test:coverage` then read `coverage/coverage-summary.json` → `.total`.
+
+Cron performance regressions compare date candidates, exact description/image clusters, facet mapping and ontology totals against previous semantics in native PostgreSQL. Scoring batches cap work at 500 and registry repair preserves manual pauses and failure thresholds.

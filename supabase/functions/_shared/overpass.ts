@@ -71,11 +71,13 @@ interface OverpassBody {
 export function classifyOverpassResponse(status: number, body: OverpassBody | null): OverpassVerdict {
   if (status === 429 || status >= 500) return 'busy'
   if (status !== 200) return 'error'
-  const b = body ?? {}
+  if (!body || typeof body !== 'object') return 'error'
+  const b = body
   // The remark is checked BEFORE the element count: a partial result carrying a
   // remark is still a truncated answer, not a complete one.
   if (typeof b.remark === 'string' && b.remark.trim() !== '') return 'timeout'
-  return (b.elements?.length ?? 0) > 0 ? 'ok' : 'regional'
+  if (!Array.isArray(b.elements)) return 'error'
+  return b.elements.length > 0 ? 'ok' : 'regional'
 }
 
 /** True only if this endpoint answered the planet control query with real data. */
