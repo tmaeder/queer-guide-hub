@@ -29,6 +29,7 @@ export async function preventMessageDelivery(context: BrowserContext, conversati
     messageId: MESSAGE_ID,
   };
   let reactions: Record<string, unknown>[] = [];
+  let message: Record<string, unknown> | null = null;
   const deny = async (route: Route) => {
     const request = route.request();
     state.blockedWrites.push(`${request.method()} ${new URL(request.url()).pathname}`);
@@ -74,6 +75,24 @@ export async function preventMessageDelivery(context: BrowserContext, conversati
         table === 'message_reactions' && url.searchParams.get('message_id') === `eq.${MESSAGE_ID}`;
       if (method === 'GET' && syntheticReaction)
         return route.fulfill({ status: 200, headers: CORS, json: reactions });
+      if (
+        method === 'GET' && table === 'messages' &&
+        url.searchParams.get('conversation_id') === `eq.${conversationId}` &&
+        !url.searchParams.has('created_at')
+      ) {
+        // A real refetch must not erase this browser's non-delivery receipt.
+        // Read the receipt after awaiting the response, including in-flight reads.
+        const response = await route.fetch();
+        if (!response.ok()) return route.fulfill({ response });
+        const data: unknown = await response.json();
+        if (!message || !Array.isArray(data) || !data.every(object))
+          return route.fulfill({ response, json: data });
+        const rows = [...data.filter((row) => row.id !== MESSAGE_ID), message];
+        rows.sort((a, b) => (Date.parse(String(b.created_at)) || 0) - (Date.parse(String(a.created_at)) || 0));
+        if (url.searchParams.get('order')?.includes('created_at.asc')) rows.reverse();
+        const limit = Number(url.searchParams.get('limit'));
+        return route.fulfill({ response, json: limit > 0 ? rows.slice(0, limit) : rows });
+      }
       if (readOnly(method)) return route.fallback();
       const body = payload(route);
       if (
@@ -86,17 +105,18 @@ export async function preventMessageDelivery(context: BrowserContext, conversati
       ) {
         state.chatRequests.push(body);
         const now = new Date().toISOString();
+        message = {
+          ...body,
+          id: MESSAGE_ID,
+          created_at: now,
+          updated_at: now,
+          edited_at: null,
+          deleted_at: null,
+        };
         return route.fulfill({
           status: 201,
           headers: CORS,
-          json: {
-            ...body,
-            id: MESSAGE_ID,
-            created_at: now,
-            updated_at: now,
-            edited_at: null,
-            deleted_at: null,
-          },
+          json: message,
         });
       }
       if (
