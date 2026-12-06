@@ -1917,6 +1917,25 @@ export const KNOWLEDGE_TOPIC_MEDIA: Record<string, KnowledgeTopicMediaAsset> = {
     width: 1120,
     height: 841,
   },
+  'contraceptive-patch': {
+    kind: 'photo',
+    alt: 'A square contraceptive patch resting on its silver wrapper on a blue surface.',
+    credit: 'Reproductive Health Supplies Coalition / Unsplash',
+    source: 'https://unsplash.com/photos/square-brown-tissue-and-white-paper-pack-lR1eWq2nl-Y',
+    file: 'contraceptive-patch-bc47b7f8c1.webp',
+    width: 1120,
+    height: 841,
+  },
+  menstruation: {
+    kind: 'photo',
+    alt: 'Tampons, a menstrual cup, and reusable and disposable pads on yellow and green paper.',
+    credit: 'Reproductive Health Supplies Coalition / Unsplash',
+    source:
+      'https://unsplash.com/photos/a-pair-of-gloves-and-a-baby-bottle-on-a-yellow-and-green-background-H2Z4PpgJ6zQ',
+    file: 'menstruation-a9400941d8.webp',
+    width: 1120,
+    height: 841,
+  },
 };
 
 export function knowledgeTopicMediaForSlug(slug: string): KnowledgeTopicMediaAsset | undefined {
