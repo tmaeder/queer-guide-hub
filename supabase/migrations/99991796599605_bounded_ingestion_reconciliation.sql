@@ -36,7 +36,7 @@ BEGIN
   WHERE s.id=ANY(v_ids) AND s.target_table=c.target_table AND s.disposition IN('pending','approved')
    AND NOT api_private.ingestion_run_is_live(s.pipeline_run_id)
    AND api_private.ingestion_domain_row_ready(s)
-  ON CONFLICT DO NOTHING;
+  LIMIT greatest(0,v_limit-v_count) ON CONFLICT DO NOTHING;
   GET DIAGNOSTICS v_added=ROW_COUNT;v_count:=v_count+v_added;
   UPDATE api_private.ingestion_domain_controls SET
    reconcile_after_created_at=CASE WHEN v_seen=v_share THEN v_last_created END,
