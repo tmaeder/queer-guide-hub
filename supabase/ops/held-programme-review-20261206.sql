@@ -85,6 +85,10 @@ end $$;
 
 -- Current official 2027 announcement confirms two days; old umbrella had an extra Sunday.
 update events set date_status='confirmed',field_provenance=field_provenance||jsonb_build_object('edition_date_review_20261206',jsonb_build_object('source_url','https://dallaspride.org/registration/','value','2027-06-05','checked_at',now())) where id='6d839b5c-8ae9-479c-853d-00b5e9e2cc86';
+update events set address='Downtown Dallas — Main Street, Harwood Street and festival parks',postal_code=null,venue_id=null,
+ images=array['https://dallaspride.org/wp-content/uploads/2026/11/2027_Graphic_Map-1.jpg'],
+ field_provenance=field_provenance||jsonb_build_object('edition_location_review_20261206',jsonb_build_object('source_url','https://dallaspride.org/registration/','reason','2027 downtown parks and parade route replace old Cedar Springs location; official 2027 map replaces 2026 artwork','checked_at',now()))
+where id='6d839b5c-8ae9-479c-853d-00b5e9e2cc86';
 update events set end_date='2027-06-12T00:00:00Z',date_status='confirmed',
  field_provenance=field_provenance||jsonb_build_object('end_date',jsonb_build_object('source','held-programme-review-20261206','source_url','https://zurichpridefestival.ch/festival/','precision','day','value','2027-06-12','checked_at',now())),updated_at=now()
 where id='e557f216-9be2-4477-ab16-456234ac0b6f';
