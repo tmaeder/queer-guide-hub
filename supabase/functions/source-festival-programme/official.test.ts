@@ -2,6 +2,15 @@ import {assertEquals,assertThrows} from 'https://deno.land/std@0.224.0/assert/mo
 import {officialEvents,localDateTime} from './official.ts'
 import {programmeReject,programmeLinks,type FestivalScan} from './parse.ts'
 const scan={festival_id:'f',edition_id:'e',name:'Queer Festival',edition_title:'Festival 2026',website:'https://pridepictures.de',programme_url:null,start_date:'2026-10-17T00:00:00+02:00',end_date:'2026-10-25T00:00:00+02:00',timezone:'Europe/Berlin',city:'Karlsruhe',country:'DE',pending_urls:[],visited_urls:[],lease_token:'lease'} satisfies FestivalScan
+Deno.test('Ljubljana programme preserves occurrence IDs, cross-border venues and explicit clocks only',()=>{
+ const card=(id:number,city:string,time:string,venue:string)=>`<a id="scTo${id}" class="film ${city}" href="/en/program/${id}/film"><div class="uraLokacijaWrapp"><div class="bold">${time}</div><div>${venue}</div></div><div><div class="fSize36">Same film</div></div></a>`
+ const html='<div class="danWrapp"><div class="danDatum">Monday, 7. 12. 26</div>'+card(1,'ljubljana','20:00','Kinodvor')+card(2,'trst','21:00','Cinema Ariston')+card(3,'ljubljana','1 week','ONLINE')+'</div>'
+ const events=officialEvents(html,'https://www.lgbtfilmfest.si/en/program',{...scan,timezone:'Europe/Ljubljana'})
+ assertEquals(events.length,2);assertEquals(events[0].start,'2026-12-07T19:00:00.000Z')
+ assertEquals(events[1].city,'Trieste');assertEquals(events[1].country,'IT')
+ assertEquals((events[1] as typeof events[1]&{sourceKey:string}).sourceKey,'scTo2')
+ assertEquals(officialEvents(html.replace('7. 12. 26','Date pending'),'https://www.lgbtfilmfest.si/en/program',scan),[])
+})
 Deno.test('explicit local screening clocks preserve DST and reject nonexistent times',()=>{
  assertEquals(localDateTime('2026-10-24','19:00','Europe/Berlin'),'2026-10-24T17:00:00.000Z')
  assertEquals(localDateTime('2026-10-25','19:00','Europe/Berlin'),'2026-10-25T18:00:00.000Z')
