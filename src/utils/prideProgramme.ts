@@ -1,5 +1,4 @@
 import type { ProgrammeRole } from '@/lib/programmeRoles';
-import { isDateOnlyEvent } from '@/lib/event-time';
 
 /**
  * Pure grouping for a Pride programme.
@@ -28,6 +27,7 @@ export interface ProgrammeChild {
   title: string;
   start_date: string;
   end_date?: string | null;
+  date_precision?: 'day' | 'datetime' | null;
   pride_subtypes?: string[] | null;
   event_type?: string | null;
   venue_name?: string | null;
@@ -39,6 +39,10 @@ export interface ProgrammeChild {
   programme_role?: ProgrammeRole | null;
   /** false = satellite event attached for readers, not run by the festival. */
   programme_official?: boolean | null;
+}
+
+export function isDateOnlyProgrammeChild(child: ProgrammeChild): boolean {
+  return child.date_precision === 'day' || /^\d{4}-\d{2}-\d{2}$/.test(child.start_date);
 }
 
 export interface ProgrammeLanes {
@@ -114,7 +118,7 @@ export function byDay(
     const d = new Date(c.start_date);
     if (Number.isNaN(d.getTime())) continue;
     // Grouped by the event's own calendar day when its zone is known.
-    const key = isDateOnlyEvent(c.start_date, c.end_date)
+    const key = isDateOnlyProgrammeChild(c)
       ? d.toISOString().slice(0, 10)
       : timeZone
         ? new Intl.DateTimeFormat('en-CA', { timeZone }).format(d)

@@ -37,6 +37,25 @@ function mount(entries: ProgrammeChild[]) {
 }
 
 describe('the Pride Week mislabel cannot come back', () => {
+  it('preserves a real UTC-midnight screening as its local evening clock', () => {
+    render(
+      <MemoryRouter>
+        <EventProgramme
+          timeZone="America/New_York"
+          entries={[
+            child({
+              title: 'Evening screening',
+              start_date: '2026-11-21T00:00:00Z',
+              end_date: null,
+              date_precision: 'datetime',
+            }),
+          ]}
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText('19:00')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Fri, 20 Nov' })).toBeInTheDocument();
+  });
   it.each(['Europe/Ljubljana', 'America/Los_Angeles'])(
     'keeps date-only entries untimed in %s',
     (timeZone) => {
@@ -45,7 +64,12 @@ describe('the Pride Week mislabel cannot come back', () => {
           <EventProgramme
             timeZone={timeZone}
             entries={[
-              child({ title: 'Online film', start_date: '2026-12-06T00:00:00Z', end_date: null }),
+              child({
+                title: 'Online film',
+                start_date: '2026-12-06T00:00:00Z',
+                date_precision: 'day',
+                end_date: null,
+              }),
             ]}
           />
         </MemoryRouter>,

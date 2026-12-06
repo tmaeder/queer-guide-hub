@@ -4,14 +4,18 @@ import { format } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { TransitIcon } from '@/components/transit/TransitIcon';
-import { byDay, laneSpan, type ProgrammeChild } from '@/utils/prideProgramme';
+import {
+  byDay,
+  laneSpan,
+  isDateOnlyProgrammeChild,
+  type ProgrammeChild,
+} from '@/utils/prideProgramme';
 import { byType, isParade, shouldOfferTypeToggle } from '@/utils/eventProgrammeView';
 import { useEventTypeOptions } from '@/lib/eventTypes';
 import { isProgrammeRole, PROGRAMME_ROLE_LABELS } from '@/lib/programmeRoles';
 import { buildProgrammeIcs, downloadIcs } from '@/utils/prideIcs';
 import { Button } from '@/components/ui/button';
 import { getTimezoneAbbr, isValidTimezone } from '@/utils/timezone';
-import { isDateOnlyEvent } from '@/lib/event-time';
 
 export interface ProgrammeCalendar {
   umbrella: {
@@ -54,7 +58,6 @@ export interface ProgrammeCalendar {
 function fmtDay(iso: string, zone?: string | null): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
-  if (isDateOnlyEvent(iso)) zone = 'UTC';
   if (!zone) return format(d, 'EEE, d MMM');
   return new Intl.DateTimeFormat('en-GB', {
     timeZone: zone,
@@ -95,16 +98,15 @@ function fmtSpan(children: readonly ProgrammeChild[]): string {
 
 function ProgrammeRow({ child, zone }: { child: ProgrammeChild; zone?: string | null }) {
   const { t } = useTranslation();
-  const time = isDateOnlyEvent(child.start_date, child.end_date)
-    ? ''
-    : fmtTime(child.start_date, zone);
+  const dateOnly = isDateOnlyProgrammeChild(child);
+  const time = dateOnly ? '' : fmtTime(child.start_date, zone);
   const place = child.venue_name || child.address || '';
 
   return (
     <li className="relative">
       <div className="flex items-baseline gap-4 border-b border-border-hairline py-2">
         <span className="w-14 shrink-0 text-13 tabular-nums text-muted-foreground">
-          {time || fmtDay(child.start_date, zone).split(',')[0]}
+          {time || fmtDay(child.start_date, dateOnly ? 'UTC' : zone).split(',')[0]}
         </span>
         <span className="min-w-0 flex-1">
           <span className="block font-bold">{child.title}</span>
@@ -269,7 +271,7 @@ export function EventProgramme({
             <Group
               key={day}
               id={day}
-              title={fmtDay(group[0].start_date, zone)}
+              title={fmtDay(group[0].start_date, isDateOnlyProgrammeChild(group[0]) ? 'UTC' : zone)}
               entries={group}
               isToday={day === todayKey}
               zone={zone}

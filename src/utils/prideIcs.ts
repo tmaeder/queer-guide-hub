@@ -1,6 +1,5 @@
 import type { PrideCalendarEvent } from '@/hooks/usePrideCalendar';
-import type { ProgrammeChild } from '@/utils/prideProgramme';
-import { isDateOnlyEvent } from '@/lib/event-time';
+import { isDateOnlyProgrammeChild, type ProgrammeChild } from '@/utils/prideProgramme';
 
 function pad(n: number): string {
   return n.toString().padStart(2, '0');
@@ -142,7 +141,7 @@ export function buildProgrammeIcs(
   for (const child of children) {
     const summary =
       child.programme_official === false ? `${child.title} (satellite event)` : child.title;
-    const dates = isDateOnlyEvent(child.start_date, child.end_date)
+    const dates = isDateOnlyProgrammeChild(child)
       ? [
           `DTSTART;VALUE=DATE:${toIcsDate(child.start_date).slice(0, 8)}`,
           ...(child.end_date
