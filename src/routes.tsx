@@ -1184,7 +1184,7 @@ export const AppRoutes = () => {
           the form. Generated from the registry so future colliding
           slugs stay covered. The `:contentType` route below still
           handles unknown types ("Unknown submission type"). */}
-          {[...SUBMISSION_ROUTE_TYPES, 'feedback'].map((slug) => (
+          {[...SUBMISSION_ROUTE_TYPES, 'feedback', 'scan'].map((slug) => (
             <Route key={slug} path={`submit/${slug}`} element={<ContributePage type={slug} />} />
           ))}
           <Route path="submit/:contentType" element={<ContributePage />} />

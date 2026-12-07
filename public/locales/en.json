@@ -6636,8 +6636,8 @@
       "correctionBody": "Tell us what is outdated, closed or incorrect.",
       "addTitle": "Add something new",
       "addBody": "Submit a venue, event, product, person or article.",
-      "scanTitle": "Scan a flyer or link",
-      "scanBody": "Extract several submissions from files or a web page.",
+      "scanTitle": "Add from a photo, file or link",
+      "scanBody": "Take a photo, upload images or PDFs, or paste a link. We fill in the details.",
       "contactTitle": "Contact the team",
       "contactBody": "Account help, partnerships, press or another private message."
     },
@@ -6681,10 +6681,23 @@
       "heading": "Add something new"
     },
     "scan": {
-      "heading": "Scan a flyer or link",
+      "heading": "Add from a photo, file or link",
       "submitted": "{{count}} item submitted",
       "linked": "{{count}} linked to an existing entry",
-      "reviewNote": "Submissions are reviewed before publishing."
+      "reviewNote": "Submissions are reviewed before publishing.",
+      "takePhoto": "Take photo",
+      "chooseFiles": "Choose files",
+      "formats": "JPG, PNG, PDF, DOCX or TXT",
+      "uploadTitle": "Upload flyers, photos or documents",
+      "uploadBody": "Drag and drop here, or click to choose files.",
+      "or": "or",
+      "linkPlaceholder": "Paste a link: event page, Instagram, venue site, news",
+      "linkLabel": "Paste a link to scan",
+      "scanLink": "Scan link",
+      "processing": "Processing file {{current}} of {{total}}…",
+      "uploading": "Uploading…",
+      "analyzing": "Reading the details…",
+      "analyzingHint": "This takes 5–10 seconds per file."
     }
   },
   "a11y": {

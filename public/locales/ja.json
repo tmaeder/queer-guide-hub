@@ -6670,8 +6670,8 @@
       "correctionBody": "古い情報、閉店、誤りをお知らせください。",
       "addTitle": "新しい情報を追加",
       "addBody": "会場、イベント、商品、人物、記事を投稿できます。",
-      "scanTitle": "フライヤーやリンクをスキャン",
-      "scanBody": "ファイルやウェブページから複数の投稿を抽出します。",
+      "scanTitle": "写真・ファイル・リンクから追加",
+      "scanBody": "写真を撮る、画像やPDFをアップロードする、またはリンクを貼り付けてください。詳細は自動で入力します。",
       "contactTitle": "チームに連絡",
       "contactBody": "アカウントのサポート、提携、取材、その他の非公開メッセージ。"
     },
@@ -6715,10 +6715,23 @@
       "heading": "新しい情報を追加"
     },
     "scan": {
-      "heading": "フライヤーやリンクをスキャン",
+      "heading": "写真・ファイル・リンクから追加",
       "submitted": "{{count}}件を送信しました",
       "linked": "{{count}}件を既存の項目に関連付けました",
-      "reviewNote": "投稿は公開前に確認されます。"
+      "reviewNote": "投稿は公開前に確認されます。",
+      "takePhoto": "写真を撮る",
+      "chooseFiles": "ファイルを選択",
+      "formats": "JPG、PNG、PDF、DOCX、TXT",
+      "uploadTitle": "フライヤー・写真・書類をアップロード",
+      "uploadBody": "ここにドラッグ＆ドロップ、またはクリックしてファイルを選択。",
+      "or": "または",
+      "linkPlaceholder": "リンクを貼り付け：イベントページ、Instagram、店舗サイト、ニュース",
+      "linkLabel": "スキャンするリンクを貼り付け",
+      "scanLink": "リンクをスキャン",
+      "processing": "ファイル {{current}}/{{total}} を処理中…",
+      "uploading": "アップロード中…",
+      "analyzing": "詳細を読み取り中…",
+      "analyzingHint": "1ファイルあたり5〜10秒かかります。"
     }
   },
   "a11y": {
