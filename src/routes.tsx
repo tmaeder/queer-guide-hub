@@ -1110,6 +1110,7 @@ export const AppRoutes = () => {
           <Route path="settings/notifications" element={<SettingsPage section="notifications" />} />
           <Route path="settings/travel" element={<SettingsPage section="travel" />} />
           <Route path="settings/display" element={<SettingsPage section="display" />} />
+          <Route path="settings/verification" element={<SettingsPage section="verification" />} />
           <Route path="settings/data" element={<SettingsPage section="data" />} />
           <Route path="settings/:section" element={<SettingsPage />} />
           <Route path="profile/settings" element={<SettingsRedirect />} />
