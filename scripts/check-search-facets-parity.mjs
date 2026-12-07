@@ -94,9 +94,13 @@
  *
  *   search_hybrid('berghain', <vector>, ...)   10,696 ms   ALONE, over the 8 s wall
  *   search_hybrid('berghain', null, ...)        3,905 ms   keyword arm only
- *   all four probes, one pass                   65,114 ms  (measured on prod
- *                                                          after merge, via the
- *                                                          scheduled path itself)
+ *   all four probes, one pass                   54,695 ms  (the HOURLY CRON's
+ *                                                          own run, 18:37:02 ->
+ *                                                          18:37:57, status
+ *                                                          succeeded per
+ *                                                          cron.job_run_details)
+ *   the same, invoked by hand under CI load    65,114 ms  (NOT the scheduled
+ *                                                          path -- see below)
  *   live user search (24,852 calls)    mean 707 ms, max 7,994 ms
  *
  * search_documents has gone from the 118,834 rows quoted above to 230,712. ONE
@@ -115,6 +119,15 @@
  * It is NOT a fifth entry in refresh_gate_snapshots(): that job already uses
  * 82.3 s of its 120 s budget and auto-paused on 2026-12-06 after three 60 s
  * cancellations.
+ *
+ * ATTRIBUTE A MEASUREMENT TO THE PATH IT CAME FROM. The 65,114 ms above was a
+ * manual `select refresh_search_facets_parity_snapshot()` run through the
+ * Management API while this PR's own prod-reading checks were hitting the same
+ * instance. A commit of mine then described it as "the real scheduled path",
+ * which it was not. pg_cron's own log for the first unattended run is 54,695 ms
+ * wall (and the function self-reports 54,633 ms), i.e. 23% of the 240 s budget --
+ * so the ~54,000 ms this header originally estimated was right for the scheduled
+ * path, and the "correction" was the error. Quote the cron's row, not a hand run.
  *
  * The freshness limit is 180 min, not the 30 min default: the refresh is hourly,
  * so 180 is two missed runs. A stale or failed snapshot returns null from

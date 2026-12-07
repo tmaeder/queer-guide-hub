@@ -46,6 +46,11 @@ interface ReportContentDialogProps {
    * cannot read the encrypted conversation) and its franking key.
    */
   evidence?: { content: string; frankingKey?: string };
+  /**
+   * Messages only: up to 5 earlier messages the reporter may choose to include
+   * (off by default), shown before sending.
+   */
+  contextMessages?: { id: string; name: string; content: string; frankingKey?: string }[];
 }
 
 /**
@@ -60,6 +65,7 @@ export function ReportContentDialog({
   contentId,
   targetUserId,
   evidence,
+  contextMessages,
 }: ReportContentDialogProps) {
   const { t } = useTranslation();
   const { toast } = useToast();
@@ -68,17 +74,36 @@ export function ReportContentDialog({
   const [reason, setReason] = useState<string>('');
   const [details, setDetails] = useState('');
   const [alsoBlock, setAlsoBlock] = useState(false);
+  const [withContext, setWithContext] = useState(false);
+  const context = (contextMessages ?? []).slice(-5);
 
   const reset = () => {
     setReason('');
     setDetails('');
     setAlsoBlock(false);
+    setWithContext(false);
   };
 
   const submit = async () => {
     if (!reason) return;
     try {
-      await report.mutateAsync({ contentType, contentId, reason, details, evidence });
+      await report.mutateAsync({
+        contentType,
+        contentId,
+        reason,
+        details,
+        evidence:
+          evidence && withContext && context.length
+            ? {
+                ...evidence,
+                context: context.map((c) => ({
+                  messageId: c.id,
+                  content: c.content,
+                  frankingKey: c.frankingKey,
+                })),
+              }
+            : evidence,
+      });
       if (alsoBlock && targetUserId) {
         await blockUser(targetUserId);
       }
@@ -131,11 +156,42 @@ export function ReportContentDialog({
                 </blockquote>
               ) : null}
               <p className="text-sm text-muted-foreground">
-                {t(
-                  'report.messageShare',
-                  'This conversation is end-to-end encrypted. Your report shares this one message with our moderators, nothing else from the conversation.',
-                )}
+                {withContext
+                  ? t('report.messageShareContext', {
+                      defaultValue:
+                        'This conversation is end-to-end encrypted. Your report shares this message and the {{count}} before it with our moderators, nothing else.',
+                      count: context.length,
+                    })
+                  : t(
+                      'report.messageShare',
+                      'This conversation is end-to-end encrypted. Your report shares this one message with our moderators, nothing else from the conversation.',
+                    )}
               </p>
+              {evidence && context.length > 0 && (
+                <label className="flex items-center gap-2 text-sm">
+                  <Checkbox
+                    checked={withContext}
+                    onCheckedChange={(v) => setWithContext(Boolean(v))}
+                  />
+                  {t('report.includeContext', {
+                    defaultValue: 'Include the {{count}} messages before this one',
+                    count: context.length,
+                  })}
+                </label>
+              )}
+              {withContext && (
+                <ol
+                  aria-label={t('report.contextList', 'Messages included for context')}
+                  className="max-h-40 overflow-y-auto rounded-element bg-muted px-4 py-2 text-sm"
+                >
+                  {context.map((c) => (
+                    <li key={c.id} className="whitespace-pre-wrap break-words py-0.5">
+                      <span className="font-medium">{c.name}: </span>
+                      {c.content}
+                    </li>
+                  ))}
+                </ol>
+              )}
             </div>
           )}
 

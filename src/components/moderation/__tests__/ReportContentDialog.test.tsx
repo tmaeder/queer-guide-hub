@@ -2,11 +2,16 @@
  * @vitest-environment jsdom
  */
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 
 vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (_k: string, d?: string) => d ?? _k }),
+  useTranslation: () => ({
+    t: (k: string, d?: string | { defaultValue?: string; count?: number }) => {
+      if (typeof d === 'string') return d;
+      return (d?.defaultValue ?? k).replace('{{count}}', String(d?.count ?? ''));
+    },
+  }),
 }));
 vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: vi.fn() }) }));
 vi.mock('@/hooks/useReportContent', () => ({
@@ -43,5 +48,26 @@ describe('ReportContentDialog', () => {
   it('hides the block action when there is no target user', () => {
     renderDialog(null);
     expect(screen.queryByText('Also block this person')).not.toBeInTheDocument();
+  });
+
+  it('lists earlier messages only after the reporter opts in', () => {
+    render(
+      React.createElement(ReportContentDialog, {
+        open: true,
+        onOpenChange: () => {},
+        contentType: 'message',
+        contentId: 'm9',
+        targetUserId: 'u2',
+        evidence: { content: 'reported' },
+        contextMessages: [
+          { id: 'm7', name: 'You', content: 'hello' },
+          { id: 'm8', name: 'Sam', content: 'earlier line' },
+        ],
+      }),
+    );
+    expect(screen.queryByRole('list', { name: 'Messages included for context' })).toBeNull();
+    fireEvent.click(screen.getAllByRole('checkbox')[0]);
+    const list = screen.getByRole('list', { name: 'Messages included for context' });
+    expect(list).toHaveTextContent('Sam: earlier line');
   });
 });
