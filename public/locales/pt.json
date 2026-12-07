@@ -3763,6 +3763,26 @@
       "you": "Você",
       "preferences": "Preferências",
       "account": "Conta"
+    },
+    "devices": {
+      "othersRemoved": "Sessão encerrada em todos os outros lugares. {{count}} dispositivo(s) removido(s).",
+      "removed": "Dispositivo removido.",
+      "title": "Dispositivos de criptografia de mensagens",
+      "body": "Cada navegador que você usa para mensagens tem sua própria chave. Remova um que você não usa mais ou não reconhece: depois disso ele não recebe chaves para novas mensagens.",
+      "newDevice": "Um novo dispositivo foi adicionado à sua conta. Se não foi você, saia de todos os outros lugares e altere sua senha.",
+      "itWasMe": "Fui eu",
+      "loading": "Carregando dispositivos",
+      "none": "Ainda não há dispositivos. Um navegador recebe uma chave na primeira vez que você abre Mensagens.",
+      "added": "Adicionado em {{date}}",
+      "thisBrowser": "Este navegador",
+      "key": "Chave",
+      "removeOne": "Remover o dispositivo adicionado em {{date}}",
+      "remove": "Remover",
+      "signOutOthers": "Sair de todos os outros lugares",
+      "confirmOthersTitle": "Sair de todos os outros lugares?",
+      "confirmTitle": "Remover este dispositivo?",
+      "confirmOthersBody": "Todos os outros navegadores são desconectados e a chave de mensagens deles é removida. Só este navegador continua conectado.",
+      "confirmBody": "Ele não recebe chaves para novas mensagens. Se ainda estiver conectado, pode entrar de novo e obter uma nova chave: para um dispositivo perdido, use Sair de todos os outros lugares."
     }
   },
   "map": {
@@ -4636,7 +4656,8 @@
     "replyingTo": "A responder a {{name}}",
     "reply": {
       "action": "Responder",
-      "someone": "alguém"
+      "someone": "alguém",
+      "you": "Você"
     },
     "emoji": {
       "search": "Pesquisar emoji",
@@ -4657,7 +4678,8 @@
       "you": "Tu",
       "photo": "Foto",
       "sticker": "Autocolante",
-      "voice": "Mensagem de voz"
+      "voice": "Mensagem de voz",
+      "encrypted": "Mensagem criptografada"
     },
     "streak": "Vocês conversam há {{count}} dias ✨",
     "vibe": {
@@ -4703,7 +4725,44 @@
       "stickers": "Figurinhas",
       "emoji": "Emoji"
     },
-    "newMessages": "Novas mensagens · Ir para a mais recente"
+    "newMessages": "Novas mensagens · Ir para a mais recente",
+    "e2ee": {
+      "button": "Criptografia de ponta a ponta. Verificar códigos de segurança",
+      "title": "Criptografia de ponta a ponta",
+      "ownChanged": "Um novo dispositivo foi adicionado à sua conta. Se não foi você, altere sua senha.",
+      "changed": "O código de segurança de {{name}} mudou. Isso acontece quando a pessoa entra em um novo dispositivo.",
+      "verify": "Verificar",
+      "dismiss": "Dispensar",
+      "dialogTitle": "Criptografia de ponta a ponta",
+      "dialogBody": "Só as pessoas nesta conversa podem ler as mensagens e fotos dela. O Queer Guide não pode. Comparem o código de segurança pessoalmente ou numa chamada; se os números baterem, ninguém está no meio.",
+      "noKey": "Ainda sem código de segurança: a pessoa não abriu o Queer Guide desde o início da criptografia.",
+      "unverify": "Verificado. Limpar",
+      "markVerified": "Marcar como verificado",
+      "pending": "Mensagem criptografada. Este dispositivo recebe a chave na próxima vez que outra pessoa desta conversa abrir o Queer Guide.",
+      "failed": "Não foi possível abrir esta mensagem criptografada.",
+      "unsigned": "Remetente não verificado: enviada sem assinatura de dispositivo, então qualquer pessoa do grupo poderia tê-la escrito."
+    },
+    "report": "Denunciar mensagem",
+    "disappearing": {
+      "on": "Mensagens temporárias: {{duration}}",
+      "title": "Mensagens temporárias",
+      "failed": "Não foi possível alterar o temporizador das mensagens",
+      "help": "Novas mensagens são apagadas para todos após esse tempo. Mensagens já enviadas mantêm seu temporizador.",
+      "adminOnly": "Só admins do grupo podem alterar isso.",
+      "setNotice": "{{who}}: mensagens temporárias definidas para {{duration}}",
+      "offNotice": "{{who}}: mensagens temporárias desativadas",
+      "preview": "Mensagens temporárias alteradas",
+      "day": "24 horas",
+      "week": "7 dias",
+      "quarter": "90 dias",
+      "off": "Desativado"
+    },
+    "search": {
+      "title": "Buscar na conversa",
+      "placeholder": "Buscar mensagens…",
+      "empty": "Nenhum resultado."
+    },
+    "emptyThread": "Ainda não há mensagens. Comece a conversa!"
   },
   "newsDetail": {
     "notFound": "Artigo não encontrado",
@@ -7775,5 +7834,9 @@
       "coffee-hands": "Dois homens dão as mãos sobre uma pequena mesa com chávenas de café.",
       "metal-cuffs": "Pormenor de mãos e pulsos tatuados unidos por algemas de metal."
     }
+  },
+  "report": {
+    "messageShareContext": "Esta conversa tem criptografia de ponta a ponta. Sua denúncia compartilha esta mensagem e as {{count}} anteriores com nossa equipe de moderação, nada mais.",
+    "includeContext": "Incluir as {{count}} mensagens anteriores"
   }
 }

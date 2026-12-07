@@ -3767,6 +3767,26 @@
       "you": "Vous",
       "preferences": "Préférences",
       "account": "Compte"
+    },
+    "devices": {
+      "othersRemoved": "Déconnecté partout ailleurs. {{count}} appareil(s) supprimé(s).",
+      "removed": "Appareil supprimé.",
+      "title": "Appareils de chiffrement des messages",
+      "body": "Chaque navigateur que tu utilises pour les messages a sa propre clé. Supprime celui que tu n’utilises plus ou que tu ne reconnais pas : il ne reçoit plus de clés pour les nouveaux messages.",
+      "newDevice": "Un nouvel appareil a été ajouté à ton compte. Si ce n’était pas toi, déconnecte-toi partout ailleurs et change ton mot de passe.",
+      "itWasMe": "C’était moi",
+      "loading": "Chargement des appareils",
+      "none": "Aucun appareil pour l’instant. Un navigateur reçoit une clé la première fois que tu ouvres Messages.",
+      "added": "Ajouté le {{date}}",
+      "thisBrowser": "Ce navigateur",
+      "key": "Clé",
+      "removeOne": "Supprimer l’appareil ajouté le {{date}}",
+      "remove": "Supprimer",
+      "signOutOthers": "Se déconnecter partout ailleurs",
+      "confirmOthersTitle": "Se déconnecter partout ailleurs ?",
+      "confirmTitle": "Supprimer cet appareil ?",
+      "confirmOthersBody": "Tous les autres navigateurs sont déconnectés et leur clé de messages est supprimée. Seul ce navigateur reste connecté.",
+      "confirmBody": "Il ne reçoit plus de clés pour les nouveaux messages. S’il est encore connecté, il peut se reconnecter et obtenir une nouvelle clé : pour un appareil perdu, utilise Se déconnecter partout ailleurs."
     }
   },
   "map": {
@@ -4640,7 +4660,8 @@
     "replyingTo": "En réponse à {{name}}",
     "reply": {
       "action": "Répondre",
-      "someone": "quelqu’un"
+      "someone": "quelqu’un",
+      "you": "Toi"
     },
     "emoji": {
       "search": "Rechercher un emoji",
@@ -4661,7 +4682,8 @@
       "you": "Vous",
       "photo": "Photo",
       "sticker": "Sticker",
-      "voice": "Message vocal"
+      "voice": "Message vocal",
+      "encrypted": "Message chiffré"
     },
     "streak": "Vous discutez depuis {{count}} jours ✨",
     "vibe": {
@@ -4707,7 +4729,44 @@
       "stickers": "Autocollants",
       "emoji": "Emoji"
     },
-    "newMessages": "Nouveaux messages · Aller au plus récent"
+    "newMessages": "Nouveaux messages · Aller au plus récent",
+    "e2ee": {
+      "button": "Chiffré de bout en bout. Vérifier les codes de sécurité",
+      "title": "Chiffré de bout en bout",
+      "ownChanged": "Un nouvel appareil a été ajouté à ton compte. Si ce n’était pas toi, change ton mot de passe.",
+      "changed": "Le code de sécurité de {{name}} a changé. Cela arrive quand la personne se connecte sur un nouvel appareil.",
+      "verify": "Vérifier",
+      "dismiss": "Ignorer",
+      "dialogTitle": "Chiffré de bout en bout",
+      "dialogBody": "Seules les personnes de cette conversation peuvent lire ses messages et photos. Queer Guide ne le peut pas. Comparez le code de sécurité en personne ou lors d’un appel ; si les chiffres correspondent, personne n’est entre vous.",
+      "noKey": "Pas encore de code de sécurité : la personne n’a pas ouvert Queer Guide depuis le début du chiffrement.",
+      "unverify": "Vérifié. Effacer",
+      "markVerified": "Marquer comme vérifié",
+      "pending": "Message chiffré. Cet appareil reçoit la clé la prochaine fois qu’une autre personne de cette conversation ouvre Queer Guide.",
+      "failed": "Ce message chiffré n’a pas pu être ouvert.",
+      "unsigned": "Expéditeur non vérifié : envoyé sans signature d’appareil, donc n’importe qui dans ce groupe aurait pu l’écrire."
+    },
+    "report": "Signaler le message",
+    "disappearing": {
+      "on": "Messages éphémères : {{duration}}",
+      "title": "Messages éphémères",
+      "failed": "Impossible de modifier le minuteur des messages",
+      "help": "Les nouveaux messages sont supprimés pour tout le monde après ce délai. Les messages déjà envoyés gardent leur minuteur.",
+      "adminOnly": "Seuls les admins du groupe peuvent modifier ce réglage.",
+      "setNotice": "{{who}} : messages éphémères réglés sur {{duration}}",
+      "offNotice": "{{who}} : messages éphémères désactivés",
+      "preview": "Messages éphémères modifiés",
+      "day": "24 heures",
+      "week": "7 jours",
+      "quarter": "90 jours",
+      "off": "Désactivé"
+    },
+    "search": {
+      "title": "Rechercher dans la conversation",
+      "placeholder": "Rechercher des messages…",
+      "empty": "Aucun résultat."
+    },
+    "emptyThread": "Aucun message pour l’instant. Lance la conversation !"
   },
   "newsDetail": {
     "notFound": "Article introuvable",
@@ -7779,5 +7838,9 @@
       "coffee-hands": "Deux hommes se tiennent la main au-dessus d’une petite table avec des tasses de café.",
       "metal-cuffs": "Gros plan sur des mains et poignets tatoués reliés par des menottes en métal."
     }
+  },
+  "report": {
+    "messageShareContext": "Cette conversation est chiffrée de bout en bout. Ton signalement partage ce message et les {{count}} précédents avec notre équipe de modération, rien d’autre.",
+    "includeContext": "Inclure les {{count}} messages précédents"
   }
 }

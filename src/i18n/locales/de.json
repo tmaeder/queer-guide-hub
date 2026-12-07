@@ -3763,6 +3763,26 @@
       "you": "Du",
       "preferences": "Präferenzen",
       "account": "Konto"
+    },
+    "devices": {
+      "othersRemoved": "Überall sonst abgemeldet. {{count}} Gerät(e) entfernt.",
+      "removed": "Gerät entfernt.",
+      "title": "Geräte für Nachrichtenverschlüsselung",
+      "body": "Jeder Browser, den du für Nachrichten nutzt, hat einen eigenen Schlüssel. Entferne einen, den du nicht mehr nutzt oder nicht kennst: Er erhält danach keine Schlüssel für neue Nachrichten.",
+      "newDevice": "Deinem Konto wurde ein neues Gerät hinzugefügt. Wenn du das nicht warst, melde dich überall sonst ab und ändere dein Passwort.",
+      "itWasMe": "Das war ich",
+      "loading": "Geräte werden geladen",
+      "none": "Noch keine Geräte. Ein Browser erhält einen Schlüssel, wenn du zum ersten Mal Nachrichten öffnest.",
+      "added": "Hinzugefügt am {{date}}",
+      "thisBrowser": "Dieser Browser",
+      "key": "Schlüssel",
+      "removeOne": "Gerät vom {{date}} entfernen",
+      "remove": "Entfernen",
+      "signOutOthers": "Überall sonst abmelden",
+      "confirmOthersTitle": "Überall sonst abmelden?",
+      "confirmTitle": "Dieses Gerät entfernen?",
+      "confirmOthersBody": "Alle anderen Browser werden abgemeldet und ihre Nachrichtenschlüssel entfernt. Nur dieser Browser bleibt angemeldet.",
+      "confirmBody": "Es erhält keine Schlüssel für neue Nachrichten. Ist es noch angemeldet, kann es sich neu anmelden und einen neuen Schlüssel erhalten: Nutze für ein verlorenes Gerät „Überall sonst abmelden“."
     }
   },
   "map": {
@@ -4636,7 +4656,8 @@
     "replyingTo": "Antwort an {{name}}",
     "reply": {
       "action": "Antworten",
-      "someone": "jemand"
+      "someone": "jemand",
+      "you": "Du"
     },
     "emoji": {
       "search": "Emoji suchen",
@@ -4657,7 +4678,8 @@
       "you": "Du",
       "photo": "Foto",
       "sticker": "Sticker",
-      "voice": "Sprachnachricht"
+      "voice": "Sprachnachricht",
+      "encrypted": "Verschlüsselte Nachricht"
     },
     "streak": "Ihr beide chattet seit {{count}} Tagen ✨",
     "vibe": {
@@ -4703,7 +4725,44 @@
       "stickers": "Sticker",
       "emoji": "Emoji"
     },
-    "newMessages": "Neue Nachrichten · Zur neuesten springen"
+    "newMessages": "Neue Nachrichten · Zur neuesten springen",
+    "e2ee": {
+      "button": "Ende-zu-Ende-verschlüsselt. Sicherheitscodes prüfen",
+      "title": "Ende-zu-Ende-verschlüsselt",
+      "ownChanged": "Deinem Konto wurde ein neues Gerät hinzugefügt. Wenn du das nicht warst, ändere dein Passwort.",
+      "changed": "Der Sicherheitscode von {{name}} hat sich geändert. Das passiert, wenn sich die Person auf einem neuen Gerät anmeldet.",
+      "verify": "Prüfen",
+      "dismiss": "Ausblenden",
+      "dialogTitle": "Ende-zu-Ende-verschlüsselt",
+      "dialogBody": "Nur die Personen in dieser Unterhaltung können ihre Nachrichten und Fotos lesen. Queer Guide kann es nicht. Vergleicht den Sicherheitscode persönlich oder in einem Anruf; stimmen die Zahlen überein, sitzt niemand dazwischen.",
+      "noKey": "Noch kein Sicherheitscode: Die Person hat Queer Guide seit dem Start der Verschlüsselung nicht geöffnet.",
+      "unverify": "Geprüft. Zurücksetzen",
+      "markVerified": "Als geprüft markieren",
+      "pending": "Verschlüsselte Nachricht. Dieses Gerät erhält den Schlüssel, sobald eine andere Person in dieser Unterhaltung Queer Guide öffnet.",
+      "failed": "Diese verschlüsselte Nachricht konnte nicht geöffnet werden.",
+      "unsigned": "Absender nicht bestätigt: ohne Gerätesignatur gesendet, also hätte sie jede Person in dieser Gruppe schreiben können."
+    },
+    "report": "Nachricht melden",
+    "disappearing": {
+      "on": "Verschwindende Nachrichten: {{duration}}",
+      "title": "Verschwindende Nachrichten",
+      "failed": "Der Nachrichten-Timer konnte nicht geändert werden",
+      "help": "Neue Nachrichten werden nach dieser Zeit für alle gelöscht. Bereits gesendete Nachrichten behalten ihren Timer.",
+      "adminOnly": "Nur Gruppen-Admins können das ändern.",
+      "setNotice": "{{who}}: verschwindende Nachrichten auf {{duration}} gestellt",
+      "offNotice": "{{who}}: verschwindende Nachrichten ausgeschaltet",
+      "preview": "Verschwindende Nachrichten geändert",
+      "day": "24 Stunden",
+      "week": "7 Tage",
+      "quarter": "90 Tage",
+      "off": "Aus"
+    },
+    "search": {
+      "title": "In der Unterhaltung suchen",
+      "placeholder": "Nachrichten suchen…",
+      "empty": "Keine Treffer."
+    },
+    "emptyThread": "Noch keine Nachrichten. Schreib die erste!"
   },
   "newsDetail": {
     "notFound": "Artikel nicht gefunden",
@@ -7775,5 +7834,9 @@
       "coffee-hands": "Zwei Männer halten sich über einem kleinen Tisch mit Kaffeetassen an den Händen.",
       "metal-cuffs": "Nahaufnahme tätowierter Hände und Handgelenke, die durch Metallhandschellen verbunden sind."
     }
+  },
+  "report": {
+    "messageShareContext": "Diese Unterhaltung ist Ende-zu-Ende-verschlüsselt. Deine Meldung teilt diese Nachricht und die {{count}} davor mit unserem Moderationsteam, sonst nichts.",
+    "includeContext": "Die {{count}} Nachrichten davor einschließen"
   }
 }
