@@ -137,3 +137,11 @@ Deno.test('unnamed elements are never candidates', () => {
 Deno.test('an empty element list is no_match, and the caller treats it as unknown', () => {
   assertEquals(pickMatchingElement([], 'SchwuZ').reason, 'no_match')
 })
+
+Deno.test('successful HTTP without an Overpass element array remains unknown', () => {
+  assertEquals(classifyOverpassResponse(200, null), 'error')
+  assertEquals(classifyOverpassResponse(200, {}), 'error')
+  assertEquals(classifyOverpassResponse(200, { remark: 'runtime error: missing database' }), 'timeout')
+  assertEquals(classifyOverpassResponse(200, { elements: [] }), 'regional')
+  assertEquals(isPlanetControlResult(200, null), false)
+})

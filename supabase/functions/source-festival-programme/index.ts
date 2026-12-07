@@ -12,8 +12,9 @@ import { fetchFestivalPage } from './fetch.ts'
 import { extractJsonCandidates, parseJsonObject } from '../_shared/json-extract.ts'
 
 const SOURCE = 'festival-programme'
-const MAX_PAGES = 8
-const MAX_TOTAL_PAGES = 120
+const MAX_PAGES = 1
+// PDF pages and text continuations each count as one extraction chunk.
+const MAX_TOTAL_PAGES = 500
 const MAX_QUEUE = 300
 interface Found { event: JsonLdEvent; scan: FestivalScan; method: 'structured' | 'text'; editionCandidate?:boolean }
 
@@ -41,7 +42,7 @@ const adapter: SourceAdapter = {
   },
 }
 
-async function scanFestival(db: ReturnType<typeof getServiceClient>, scan: FestivalScan, dryRun: boolean, deadline: number) {
+export async function scanFestival(db: ReturnType<typeof getServiceClient>, scan: FestivalScan, dryRun: boolean, deadline: number) {
   const visited = new Set(scan.visited_urls)
   const queue = [...new Set([...scan.pending_urls, ...(scan.monitor_urls ?? [])])]
   const found = new Map<string, Found>()
@@ -74,17 +75,23 @@ async function scanFestival(db: ReturnType<typeof getServiceClient>, scan: Festi
       const page = await fetchFestivalPage(raw, root)
       const parsed = programmeEvents(page.body, page.url)
       unsupported += parsed.unsupported
+      if(page.requiresOcr)errors.push(`PDF page ${page.pdfPage}: no readable text; OCR review required`)
+      let hasMoreText=false
       const official = officialEvents(page.body, page.url, scan)
       addEvents([...parsed.events, ...official], 'structured')
       const links = root===scan.website ? programmeLinks(page.body, page.url, scan.website) : []
       // Complete listing pagination before detail pages and faceted filters.
       enqueueProgrammeLinks(queue,links,visited,MAX_QUEUE)
-      if (!parsed.events.length && !official.length && !/\.ics$/i.test(new URL(page.url).pathname) && Date.now() < deadline - 20000) {
-        const allText = programmeText(page.body, 500000)
+      const readable=!parsed.events.length?programmeText(page.body,500000):''
+      const textPage=!parsed.events.length&&!official.length&&!/\.ics$/i.test(new URL(page.url).pathname)
+      const textTime=Date.now()<deadline-20000
+      if (textPage && textTime) {
+        const allText = readable
         const chunkIndex = Math.max(0, Number(new URL(raw).searchParams.get('__qg_chunk')) || 0)
         const text = allText.slice(chunkIndex * 12000, (chunkIndex + 1) * 12000)
         if (allText.length > (chunkIndex + 1) * 12000) {
-          const next = new URL(page.url); next.searchParams.set('__qg_chunk', String(chunkIndex + 1))
+          hasMoreText=true
+          const next = new URL(raw); next.searchParams.set('__qg_chunk', String(chunkIndex + 1))
           if (!queue.includes(next.href) && !visited.has(next.href) && queue.length < MAX_QUEUE) queue.unshift(next.href)
         }
         // No paid inference during dry runs. The preview still reports all structured events.
@@ -107,15 +114,20 @@ async function scanFestival(db: ReturnType<typeof getServiceClient>, scan: Festi
           } else { errors.push('Text extraction deferred: daily budget unavailable'); if(!queue.includes(raw))queue.push(raw); visited.delete(raw); deferred.add(raw) }
         }
       }
+      if(textPage&&!textTime){errors.push('Text extraction deferred: invocation deadline');visited.delete(raw);deferred.add(raw);if(!queue.includes(raw))queue.push(raw)}
+      if(page.nextUrl&&!hasMoreText&&!visited.has(page.nextUrl)&&!queue.includes(page.nextUrl)&&queue.length<MAX_QUEUE)queue.unshift(page.nextUrl)
       // A JS-only page may carry structured events after the existing renderer runs.
-      if (!parsed.events.length && programmeText(page.body).length < 150 && Date.now() < deadline - 20000) {
+      if (!parsed.events.length && !page.pdfPage && readable.length < 150 && Date.now() < deadline - 20000) {
         const rendered = await extractContent(db, { url: page.url, render: true, crawl: true, timeoutMs: 15000 })
         if (rendered && festivalUrl(rendered.finalUrl, scan.website)) {
           const body = `<script type="application/ld+json">${JSON.stringify(rendered.jsonLd ?? [])}</script>`
           addEvents(programmeEvents(body, page.url).events, 'structured')
         }
       }
-    } catch (error) { errors.push(`${raw}: ${(error as Error).message.slice(0, 160)}`) }
+    } catch (error) {
+      errors.push(`${raw}: ${(error as Error).message.slice(0, 160)}`)
+      visited.delete(raw);deferred.add(raw);if(!queue.includes(raw))queue.push(raw)
+    }
   }
   const items: RawItem[] = [...found].map(([sourceId, item]) => ({ sourceId, data: {...item,scan:{...item.scan,pending_urls:[],visited_urls:[],lease_token:''}} as unknown as Record<string, unknown> }))
   const written = dryRun ? 0 : await writeToStaging(db, adapter, items, { batchSize: 200, targetTable: 'events' })
@@ -125,9 +137,9 @@ async function scanFestival(db: ReturnType<typeof getServiceClient>, scan: Festi
     pages, total_pages: visited.size, remaining_pages: queue.length, capped, found: found.size,
     programme_coverage: 'requires_count_verification', staged: written, unsupported_rules: unsupported, rejected, errors: errors.slice(0, 8) }
   if (!dryRun) {
-    const next = ['partial','partial_error'].includes(status) && queue.length ? 15 * 60000 : errors.length ? 24 * 3600000 : 3 * 24 * 3600000
+    const next = ['partial','partial_error'].includes(status) && queue.length ? 60000 : errors.length ? 24 * 3600000 : 3 * 24 * 3600000
     const { error } = await db.from('festival_programme_scans').update({
-      pending_urls: ['partial','partial_error'].includes(status) && queue.length ? queue : [], visited_urls: deferred.size ? [] : ['partial','partial_error'].includes(status) && queue.length ? [...visited] : [],
+      pending_urls: ['partial','partial_error'].includes(status) && queue.length ? queue : [], visited_urls: ['partial','partial_error'].includes(status) && queue.length ? [...visited] : [],
       last_scanned_at: new Date().toISOString(), next_scan_at: new Date(Date.now() + next).toISOString(),
       last_status: capped ? 'page_limit' : status, last_result: summary, lease_until: null, lease_token: null,
     }).eq('festival_id', scan.festival_id).eq('lease_token', scan.lease_token)
@@ -146,7 +158,7 @@ Deno.serve(withErrorReporting('source-festival-programme', async (req) => {
     const dryRun = body.dry_run === true
     if (!dryRun) await checkMonitors(db)
     const { data, error } = await db.rpc('claim_festival_programme_scans', {
-      p_limit: Math.max(1, Math.min(2, Number(body.limit) || 2)),
+      p_limit: 1,
       p_festival_id: typeof body.festival_id === 'string' ? body.festival_id : null,
       p_dry_run: dryRun,
     })

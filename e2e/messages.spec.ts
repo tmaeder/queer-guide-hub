@@ -27,22 +27,22 @@ const deliveryGuards = new WeakMap<Page, Awaited<ReturnType<typeof preventMessag
  *   -- inbound mail:  ...c4 "E2E seeded inbound — open me", ...c5 "E2E seeded inbound — delete me"
  *   -- notification:  ...c3 "E2E seeded alert" (action_url /events)
  *
- * Each fixture-dependent test annotate-skips (does not fail) when its seed row
- * is absent, so the nightly suite stays green if the fixtures are ever cleaned.
+ * Fixture-dependent tests fail when required rows are absent. Local CI seeds
+ * disposable rows owned by its admin; production uses reviewer-owned fixtures.
  */
 
 const BASE = process.env.E2E_BASE_URL || 'https://queer.guide';
 const SIGNED_IN = Boolean(process.env.E2E_ADMIN_EMAIL || process.env.E2E_STORAGE_STATE);
 // PR CI (e2e-pr.yml, MODE=local) runs on a schema snapshot: signed in as a
-// throwaway ci-admin, with no claude-test fixtures and no realtime service.
-// Tests that need those skip there; the nightly runs them against production.
+// throwaway ci-admin with isolated inbox fixtures. Realtime is not started;
+// its private-channel protocol check runs against the hosted backend nightly.
 const LOCAL_BACKEND = process.env.MODE === 'local';
-const NEEDS_PROD = 'Needs the claude-test fixtures and realtime (nightly, production backend).';
+const NEEDS_PROD = 'Hosted private realtime channel; isolated CI starts auth and REST only.';
 const UUID = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 
 const SEED = {
   conversationId: 'e2e00000-0000-4000-8000-0000000000c0',
-  ownerId: 'dfec8c70-5b7d-4e31-bf0e-1fc1521a0720',
+  ownerId: process.env.E2E_INBOX_OWNER_ID || 'dfec8c70-5b7d-4e31-bf0e-1fc1521a0720',
   partnerId: 'e2e00002-0000-4000-8000-000000000002',
   mailOpenId: 'e2e00000-0000-4000-8000-0000000000c4',
   mailDeleteId: 'e2e00000-0000-4000-8000-0000000000c5',
@@ -50,7 +50,7 @@ const SEED = {
   mailOpen: 'E2E seeded inbound — open me',
   mailDelete: 'E2E seeded inbound — delete me',
   notification: 'E2E seeded alert',
-  selfEmail: 'claudetest@queer.guide',
+  selfEmail: process.env.E2E_INBOX_EMAIL || 'claudetest@queer.guide',
 };
 
 /** Accept the cookie-consent banner if present — its fixed bottom overlay
@@ -76,14 +76,10 @@ async function gotoInbox(page: Page, query = '') {
 
 const tab = (page: Page, name: RegExp) => page.getByRole('tab', { name });
 
-/** Skip the current test if a seeded rail item never loaded. */
+/** Missing required fixtures must fail, rather than hiding broken coverage. */
 async function requireRailItem(page: Page, label: string) {
   const item = page.getByText(label, { exact: false }).first();
-  const found = await item
-    .waitFor({ state: 'visible', timeout: 15_000 })
-    .then(() => true)
-    .catch(() => false);
-  test.skip(!found, `Seed fixture "${label}" not present in the inbox feed.`);
+  await expect(item, `Required inbox fixture: ${label}`).toBeVisible({ timeout: 15_000 });
   return item;
 }
 
@@ -107,7 +103,6 @@ async function gotoMailRail(page: Page) {
 
 /** Resolve the current rail title by stable identity, then verify the real chat. */
 async function gotoSeedConversation(page: Page) {
-  test.skip(LOCAL_BACKEND, NEEDS_PROD);
   const feed = page.waitForResponse(
     (response) =>
       new URL(response.url()).pathname === '/rest/v1/rpc/get_inbox_feed' &&
@@ -122,7 +117,7 @@ async function gotoSeedConversation(page: Page) {
   const conversation = items.find(
     (item: { id: string }) => item.id === `conv_${SEED.conversationId}`,
   );
-  test.skip(!conversation, 'Seeded conversation not present in the reviewer inbox.');
+  expect(conversation, 'Required seeded conversation missing from reviewer inbox').toBeTruthy();
   expect(conversation.kind).toBe('chat');
   expect(conversation.other_user_id).toBe(SEED.partnerId);
   expect(conversation.title).toEqual(expect.any(String));
@@ -192,11 +187,12 @@ test.describe('/messages — unified inbox (signed in)', () => {
   });
 
   test.afterEach(async ({ page }) => {
+    const guard = deliveryGuards.get(page);
+    await guard?.finishReads();
     expect(
       fixtureGuards.get(page)?.blockedWrites,
       'Unexpected fixture mutation was blocked',
     ).toEqual([]);
-    const guard = deliveryGuards.get(page);
     if (guard)
       expect(guard.blockedWrites, 'Unexpected delivery-producing mutation was blocked').toEqual([]);
   });
@@ -403,7 +399,6 @@ test.describe('/messages — unified inbox (signed in)', () => {
   test('compose chooser opens the New email sheet with the user mailbox + validation', async ({
     page,
   }) => {
-    test.skip(LOCAL_BACKEND, NEEDS_PROD);
     await gotoInbox(page);
     await page.getByRole('button', { name: /compose/i }).click();
     await expect(page.getByRole('menuitem', { name: /new message/i })).toBeVisible();
@@ -530,7 +525,6 @@ test.describe('/messages — unified inbox (signed in)', () => {
   test('mail: reply to the existing inbound from its current folder without delivery', async ({
     page,
   }) => {
-    test.skip(LOCAL_BACKEND, NEEDS_PROD);
     const emailRead = page.waitForResponse((response) => {
       const url = new URL(response.url());
       return (

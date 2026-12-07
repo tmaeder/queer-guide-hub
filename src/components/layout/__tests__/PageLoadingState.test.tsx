@@ -17,9 +17,15 @@ describe('PageLoadingState', () => {
   it('keeps fast loads visually quiet, then reveals content-shaped skeletons', () => {
     vi.useFakeTimers();
     render(<PageLoadingState label="Loading venues" />);
-    expect(screen.getByRole('status', { name: 'Loading venues' })).toHaveClass('invisible');
+    expect(screen.getByRole('status', { name: 'Loading venues' })).toHaveAttribute(
+      'data-loading-phase',
+      'pending',
+    );
     act(() => void vi.advanceTimersByTime(400));
-    expect(screen.getByRole('status', { name: 'Loading venues' })).not.toHaveClass('invisible');
+    expect(screen.getByRole('status', { name: 'Loading venues' })).toHaveAttribute(
+      'data-loading-phase',
+      'loading',
+    );
   });
 
   it('stops pretending to progress after eight seconds', () => {

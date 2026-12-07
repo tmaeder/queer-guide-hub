@@ -240,7 +240,7 @@ export function PersonalityHero({
               referrerPolicy="no-referrer"
               className="object-cover object-top"
             />
-            <AvatarFallback className="font-display text-display">
+            <AvatarFallback className="knowledge-personality-initials font-display text-display">
               {getInitials(personality.name)}
             </AvatarFallback>
           </Avatar>

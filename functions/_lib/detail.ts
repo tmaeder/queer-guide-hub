@@ -196,6 +196,12 @@ const stringField = (row: Record<string, unknown>, k: string): string | undefine
   const v = row[k];
   return typeof v === 'string' && v.length > 0 ? v : undefined;
 };
+const eventDateField = (row: Record<string, unknown>, key: string): string | undefined => {
+  const value = stringField(row, key);
+  return row.start_date_precision === 'day' && row.start_time_status === 'pending'
+    ? value?.slice(0, 10)
+    : value;
+};
 const numField = (row: Record<string, unknown>, k: string): number | undefined => {
   const v = row[k];
   return typeof v === 'number' && Number.isFinite(v) ? v : undefined;
@@ -845,7 +851,7 @@ async function eventDetail(env: Env, slug: string, pathname: string): Promise<De
   const rows = await fetchRows(
     env,
     'events',
-    'id,parent_event_id,title,slug,description,address,city,state,country,postal_code,start_date,end_date,latitude,longitude,images,ticket_url,social_links,organizer_name,venue_name,price_min,price_max,is_free,currency,liveness_status,event_type,timezone,updated_at,safety_gated,status,seo_indexable,date_status,cities(slug,seo_indexable,duplicate_of_id,shell_status)',
+    'id,parent_event_id,title,slug,description,address,city,state,country,postal_code,start_date,end_date,latitude,longitude,images,ticket_url,social_links,organizer_name,venue_name,price_min,price_max,is_free,currency,liveness_status,event_type,timezone,updated_at,safety_gated,status,seo_indexable,date_status,start_date_precision:field_provenance->start_date->>precision,start_time_status:field_provenance->start_date->>time_status,cities(slug,seo_indexable,duplicate_of_id,shell_status)',
     // status=neq.cancelled is the archive gate — the existence engine writes
     // 'cancelled' to archive an event, and sitemap-events.xml.ts already
     // excludes it, but this renderer did not, so an archived event kept a fully
@@ -862,8 +868,9 @@ async function eventDetail(env: Env, slug: string, pathname: string): Promise<De
   const description = stringField(row, 'description') ?? '';
   const city = stringField(row, 'city');
   const country = stringField(row, 'country');
-  const startDate = stringField(row, 'start_date');
-  const endDate = stringField(row, 'end_date');
+  const timePending = row.start_date_precision === 'day' && row.start_time_status === 'pending';
+  const startDate = eventDateField(row, 'start_date');
+  const endDate = eventDateField(row, 'end_date');
   // A projected date is a listing site's guess, not the organiser's: publish the month only.
   const expectedMonth =
     startDate && row.date_status === 'projected'
@@ -893,6 +900,7 @@ async function eventDetail(env: Env, slug: string, pathname: string): Promise<De
     <article>
       <h1>${escape(title)}</h1>
       ${expectedMonth ? `<p><strong>When:</strong> Expected ${escape(expectedMonth)} (date not yet confirmed)</p>` : startDate ? `<p><strong>When:</strong> <time datetime="${escape(startDate)}">${escape(startDate.slice(0, 10))}</time>${endDate ? ` – <time datetime="${escape(endDate)}">${escape(endDate.slice(0, 10))}</time>` : ''}</p>` : ''}
+      ${timePending ? '<p>Time to be announced.</p>' : ''}
       ${city ? `<p><strong>Where:</strong> ${escape([stringField(row, 'venue_name'), stringField(row, 'address'), city, country].filter(Boolean).join(', '))}</p>` : ''}
       ${description ? paragraphsHtmlLinked(description, glossary) : ''}
     </article>
@@ -1060,7 +1068,7 @@ async function attachProgrammeLd(
   const children = await fetchRows(
     env,
     'events',
-    'title,slug,start_date',
+    'title,slug,start_date,start_date_precision:field_provenance->start_date->>precision,start_time_status:field_provenance->start_date->>time_status',
     `parent_event_id=eq.${encodeURIComponent(selfId)}&duplicate_of_id=is.null&status=neq.cancelled&safety_gated=is.false&order=start_date.asc`,
     25,
   );
@@ -1070,7 +1078,7 @@ async function attachProgrammeLd(
     '@type': 'Event',
     name: stringField(c, 'title'),
     url: `${SITE_ORIGIN}/events/${stringField(c, 'slug')}`,
-    startDate: stringField(c, 'start_date'),
+    startDate: eventDateField(c, 'start_date'),
   }));
 }
 
@@ -2680,7 +2688,7 @@ async function festivalDetail(
   const editions = await fetchRows(
     env,
     'events',
-    'title,slug,start_date,end_date,programme_size',
+    'title,slug,start_date,end_date,date_status,programme_size,start_date_precision:field_provenance->start_date->>precision,start_time_status:field_provenance->start_date->>time_status',
     `festival_id=eq.${stringField(row, 'id')}&duplicate_of_id=is.null&safety_gated=eq.false&order=start_date.desc`,
     20,
   );
@@ -2693,15 +2701,17 @@ async function festivalDetail(
     .reverse();
   const next = upcoming[0] ?? null;
   const day = (iso: string | null | undefined) => (iso ? iso.slice(0, 10) : '');
+  const dateLabel = (edition: Record<string, unknown>) =>
+    stringField(edition, 'date_status') === 'projected'
+      ? `Expected ${new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(stringField(edition, 'start_date')!))}`
+      : `${day(stringField(edition, 'start_date'))} to ${day(stringField(edition, 'end_date') ?? stringField(edition, 'start_date'))}`;
 
   const meta: RouteMeta = {
     title: truncate(`${name}${place ? ` · ${place}` : ''}${TITLE_SUFFIX}`, MAX_TITLE),
     description: truncate(
       stringField(row, 'description') ??
         (next
-          ? `${name} in ${place}: next edition ${day(stringField(next, 'start_date'))} to ${day(
-              stringField(next, 'end_date') ?? stringField(next, 'start_date'),
-            )}, with the full programme.`
+          ? `${name} in ${place}: next edition ${dateLabel(next)}, with dates and programme listings.`
           : `${name} in ${place}: dates and programme.`),
       MAX_DESC,
     ),
@@ -2715,7 +2725,7 @@ async function festivalDetail(
       const n = numField(e, 'programme_size');
       return eslug
         ? `<li><a href="/events/${encodeURIComponent(eslug)}">${escape(title)}</a> — ${escape(
-            day(stringField(e, 'start_date')),
+            dateLabel(e),
           )}${n ? ` (${n} events)` : ''}</li>`
         : '';
     })
@@ -2749,8 +2759,12 @@ async function festivalDetail(
       .map((e) => ({
         '@type': 'Event',
         name: stringField(e, 'title'),
-        startDate: stringField(e, 'start_date'),
-        endDate: stringField(e, 'end_date') ?? undefined,
+        startDate:
+          stringField(e, 'date_status') === 'projected'
+            ? undefined
+            : eventDateField(e, 'start_date'),
+        endDate:
+          stringField(e, 'date_status') === 'projected' ? undefined : eventDateField(e, 'end_date'),
         url: `${SITE_ORIGIN}/events/${stringField(e, 'slug')}`,
       })),
   };

@@ -45,6 +45,10 @@ it('purges originals, thumbnails and legacy transformed variants after deleting 
       'https://img-origin.queer.guide/thumb/cms-media-owner/abc.webp',
       'https://img.queer.guide/r/legacy',
       'https://img-origin.queer.guide/r/legacy',
+      'https://img.queer.guide/r/legacy?source_format=webp',
+      'https://img-origin.queer.guide/r/legacy?source_format=webp',
+      'https://img.queer.guide/r/legacy?source_format=webp-v2',
+      'https://img-origin.queer.guide/r/legacy?source_format=webp-v2',
     ],
   });
   expect(fetchMock.mock.calls[2][0]).toBe(
@@ -53,6 +57,11 @@ it('purges originals, thumbnails and legacy transformed variants after deleting 
   expect(JSON.parse(fetchMock.mock.calls[2][1].body)).toEqual({
     prefixes: ['img.queer.guide/r/legacy', 'img-origin.queer.guide/r/legacy'],
   });
+});
+it('keeps ordinary upload deletion limited to its own cache entries', async () => {
+  await remove();
+  expect(fetchMock).toHaveBeenCalledTimes(2);
+  expect(JSON.parse(fetchMock.mock.calls[1][1].body).files).toHaveLength(4);
 });
 it('does not report successful deletion when cache purge fails', async () => {
   fetchMock

@@ -102,13 +102,13 @@ export function RecordPreview({
                 {empty(record[flag.field]) ? (
                   <p className="text-muted-foreground">Empty</p>
                 ) : (
-                  <StructuredValue value={record[flag.field]} />
+                  <StructuredValue value={record[flag.field]} field={flag.field} />
                 )}
               </div>
               <div className="min-w-0">
                 <p className="text-xs text-muted-foreground">After</p>
                 <div className="font-semibold">
-                  <StructuredValue value={flag.proposed ?? null} />
+                  <StructuredValue value={flag.proposed ?? null} field={flag.field} />
                 </div>
               </div>
             </div>
@@ -116,7 +116,7 @@ export function RecordPreview({
             <p className="text-sm text-muted-foreground">Empty</p>
           ) : (
             <div className="text-sm">
-              <StructuredValue value={record[flag.field]} />
+              <StructuredValue value={record[flag.field]} field={flag.field} />
             </div>
           )}
         </div>
@@ -137,7 +137,7 @@ export function RecordPreview({
                     : 'break-words'
                 }
               >
-                <StructuredValue value={record[key]} />
+                <StructuredValue value={record[key]} field={key} />
               </dd>
             </div>
           ))}

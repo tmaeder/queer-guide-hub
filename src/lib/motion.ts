@@ -9,7 +9,7 @@ import { duration, stagger, distance } from './animation';
 // ── Easings (cubic-bezier tuples for motion) ─────────────────────────────────
 export const easing = {
   smooth: [0.22, 1, 0.36, 1] as [number, number, number, number],
-  spring: [0.34, 1.56, 0.64, 1] as [number, number, number, number],
+  spring: [0.22, 1, 0.36, 1] as [number, number, number, number],
   decel: [0, 0, 0.2, 1] as [number, number, number, number],
   accel: [0.4, 0, 1, 1] as [number, number, number, number],
 };
@@ -17,9 +17,9 @@ export const easing = {
 // ── Spring presets ───────────────────────────────────────────────────────────
 export const springs = {
   soft: { type: 'spring', stiffness: 170, damping: 26, mass: 1 } as Transition,
-  snappy: { type: 'spring', stiffness: 380, damping: 30, mass: 0.9 } as Transition,
+  snappy: { type: 'spring', stiffness: 380, damping: 38, mass: 0.9 } as Transition,
   bouncy: { type: 'spring', stiffness: 300, damping: 18, mass: 1 } as Transition,
-  gentle: { type: 'spring', stiffness: 120, damping: 20 } as Transition,
+  gentle: { type: 'spring', stiffness: 120, damping: 22 } as Transition,
 };
 
 // ── Tween presets ────────────────────────────────────────────────────────────
@@ -32,22 +32,22 @@ export const tweens = {
 
 // ── Reusable variants ────────────────────────────────────────────────────────
 export const fadeUp: Variants = {
-  hidden: { opacity: 0, y: distance.md },
+  hidden: { opacity: 0, y: distance.sm },
   visible: { opacity: 1, y: 0, transition: tweens.reveal },
 };
 
 export const fadeDown: Variants = {
-  hidden: { opacity: 0, y: -distance.md },
+  hidden: { opacity: 0, y: -distance.sm },
   visible: { opacity: 1, y: 0, transition: tweens.reveal },
 };
 
 export const fadeLeft: Variants = {
-  hidden: { opacity: 0, x: -distance.md },
+  hidden: { opacity: 0, x: -distance.sm },
   visible: { opacity: 1, x: 0, transition: tweens.reveal },
 };
 
 export const fadeRight: Variants = {
-  hidden: { opacity: 0, x: distance.md },
+  hidden: { opacity: 0, x: distance.sm },
   visible: { opacity: 1, x: 0, transition: tweens.reveal },
 };
 
@@ -57,7 +57,7 @@ export const fadeIn: Variants = {
 };
 
 export const scaleIn: Variants = {
-  hidden: { opacity: 0, scale: 0.96 },
+  hidden: { opacity: 0, scale: 0.985 },
   visible: { opacity: 1, scale: 1, transition: springs.snappy },
 };
 
@@ -109,8 +109,8 @@ export const variantByDirection: Record<RevealDirection, Variants> = {
 // Returns tokens flattened to instant when the user prefers reduced motion,
 // so components destructure once and don't branch.
 const flatVariant: Variants = {
-  hidden: { opacity: 1 },
-  visible: { opacity: 1 },
+  hidden: { opacity: 1, x: 0, y: 0, scale: 1 },
+  visible: { opacity: 1, x: 0, y: 0, scale: 1, transition: { duration: 0 } },
 };
 
 const flatTransition: Transition = { duration: 0 };

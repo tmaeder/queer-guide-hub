@@ -9,6 +9,7 @@ import { TripIntentResume } from '@/components/trips/TripIntentResume';
 import { RecoveryRedirect } from '@/components/auth/RecoveryRedirect';
 import { BreadcrumbBar } from '@/components/breadcrumbs/BreadcrumbBar';
 import { useGlobalPresence } from '@/hooks/useConversationPresence';
+import { useOnlineHeartbeat } from '@/hooks/useOnlineHeartbeat';
 import { useAuth } from '@/hooks/useAuth';
 import { ErrorBoundary } from '@/components/error/ErrorBoundary';
 import { TrackGround } from '@/components/layout/TrackGround';
@@ -100,6 +101,8 @@ export const LayoutShell = ({ children }: { children: React.ReactNode }) => {
   // Broadcast the current user's global presence (only if they opted into the
   // global dot) so inbox/discovery surfaces can show "active now".
   useGlobalPresence();
+  // Friends-only online status: a server-checked heartbeat, not a channel.
+  useOnlineHeartbeat();
   // Sticky filter/section bars are transparent over the ground until pinned.
   useStickyGlass(pathname);
 

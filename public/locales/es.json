@@ -1710,6 +1710,7 @@
     "rsvpEmptyAnon": "[ES] No RSVPs yet. Sign in to be the first.",
     "peopleYouMayKnow": "[ES] People you may know",
     "detail": {
+      "timePending": "Horario por anunciar",
       "eyebrow": "[ES] Event",
       "sections": "[ES] Sections",
       "section": {
@@ -2767,7 +2768,9 @@
       "unread": "Bandeja de entrada, {{count}} sin leer"
     },
     "hub": {
-      "unread": "Hub, {{count}} sin leer"
+      "unread": "Hub, {{count}} sin leer",
+      "friendsOnline_one": "{{count}} amigo en línea",
+      "friendsOnline_other": "{{count}} amigos en línea"
     }
   },
   "pages": {
@@ -4902,7 +4905,19 @@
     "safetyTitle": "Consulta la ley antes de quedar",
     "goingOutCity": "Los bares, cafés y clubes de {{city}} están en Salir",
     "goingOutAll": "Los bares, cafés y clubes están en Salir",
-    "searchMembers": "Buscar miembros"
+    "searchMembers": "Buscar miembros",
+    "onlineFriends": {
+      "title": "En línea ahora",
+      "empty": "Ningún amigo en línea.",
+      "optInNote": "Solo aparecen aquí los amigos que comparten su estado en línea.",
+      "ownStatus": "Tu estado en línea",
+      "isOnline": "{{name}}, en línea",
+      "more": "{{count}} más en línea",
+      "online": "En línea",
+      "messageName": "Escribir a {{name}}",
+      "message": "Mensaje",
+      "allFriends": "Todos los amigos"
+    }
   },
   "hub": {
     "title": "Tu hub",

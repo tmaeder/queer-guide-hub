@@ -49,7 +49,11 @@ export function useListingImages(
   listingId: string | undefined,
   rawImages: string[] | null | undefined,
 ): { images: GalleryImage[]; loading: boolean } {
-  const [images, setImages] = useState<GalleryImage[]>([]);
+  const [images, setImages] = useState<GalleryImage[]>(() =>
+    (rawImages ?? [])
+      .filter((url) => url && url.trim())
+      .map((url) => ({ full: url, thumb: url, alt: null })),
+  );
   const [loading, setLoading] = useState(false);
 
   const rawKey = (rawImages ?? []).join('|');
@@ -87,7 +91,10 @@ export function useListingImages(
       const rows = (data as unknown as AssetRow[]) ?? [];
       // Map canonical original URL → optimized/thumbnail copies (only when
       // confirmed uploaded to R2; pending/failed rows would 404).
-      const byUrl = new Map<string, { optimized: string | null; thumb: string | null; alt: string | null }>();
+      const byUrl = new Map<
+        string,
+        { optimized: string | null; thumb: string | null; alt: string | null }
+      >();
       const ordered: AssetRow[] = [];
       for (const row of rows) {
         const a = row.image_assets;
@@ -96,7 +103,11 @@ export function useListingImages(
         if (status !== 'optimized' && status !== 'cdn_optimized') continue;
         ordered.push(row);
         if (a.url) {
-          byUrl.set(canonKey(a.url), { optimized: a.optimized_url, thumb: a.thumbnail_url, alt: a.alt_text });
+          byUrl.set(canonKey(a.url), {
+            optimized: a.optimized_url,
+            thumb: a.thumbnail_url,
+            alt: a.alt_text,
+          });
         }
       }
 
@@ -106,9 +117,19 @@ export function useListingImages(
         result = raws.map((u) => {
           const match = byUrl.get(canonKey(u));
           return {
-            full: resolveImageUrl({ imageUrl: u, optimizedUrl: match?.optimized, thumbnailUrl: match?.thumb }) ?? u,
+            full:
+              resolveImageUrl({
+                imageUrl: u,
+                optimizedUrl: match?.optimized,
+                thumbnailUrl: match?.thumb,
+              }) ?? u,
             thumb:
-              resolveImageUrl({ imageUrl: u, optimizedUrl: match?.optimized, thumbnailUrl: match?.thumb, preferThumb: true }) ?? u,
+              resolveImageUrl({
+                imageUrl: u,
+                optimizedUrl: match?.optimized,
+                thumbnailUrl: match?.thumb,
+                preferThumb: true,
+              }) ?? u,
             alt: match?.alt ?? null,
           };
         });
@@ -117,7 +138,11 @@ export function useListingImages(
         result = ordered
           .map((row) => {
             const a = row.image_assets!;
-            const full = resolveImageUrl({ imageUrl: a.url, optimizedUrl: a.optimized_url, thumbnailUrl: a.thumbnail_url });
+            const full = resolveImageUrl({
+              imageUrl: a.url,
+              optimizedUrl: a.optimized_url,
+              thumbnailUrl: a.thumbnail_url,
+            });
             const thumb = resolveImageUrl({
               imageUrl: a.url,
               optimizedUrl: a.optimized_url,

@@ -80,3 +80,26 @@ describe('eventsQueryString', () => {
     expect(params.get('lang')).toBe('en');
   });
 });
+
+describe('shared discovery context', () => {
+  it('restores local calendar dates after Events serializes them as timestamps', async () => {
+    const { sharedDiscoveryParams } = await import('../eventsQueryString');
+    const params = new URLSearchParams({
+      from: new Date(2027, 6, 1).toISOString(),
+      to: new Date(2027, 6, 31, 23, 59, 59).toISOString(),
+    });
+    expect(sharedDiscoveryParams(params).get('from')).toBe('2027-07-01');
+    expect(sharedDiscoveryParams(params).get('to')).toBe('2027-07-31');
+  });
+
+  it('normalizes aliases and drops directory-specific filters', async () => {
+    const { sharedDiscoveryParams } = await import('../eventsQueryString');
+    expect(
+      sharedDiscoveryParams(
+        new URLSearchParams(
+          'search=film&city=Berlin&start=2027-01-01&end=2027-01-31&type=film&types=screening&status=unannounced',
+        ),
+      ).toString(),
+    ).toBe('q=film&cities=Berlin&from=2027-01-01&to=2027-01-31');
+  });
+});

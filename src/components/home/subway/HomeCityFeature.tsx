@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
+import { lazyRetry } from '@/utils/lazyRetry';
 import { useWhen, whenRange } from '@/lib/whenSelection';
 import { useTranslation } from 'react-i18next';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
@@ -15,7 +16,9 @@ import { RegionChip } from '@/components/home/RegionChip';
 import { useCityPhotos } from '@/hooks/useCityPhotos';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { ChevronLeft, ChevronRight, Pause, Play } from '@/components/icons';
-import { CityNetwork } from './CityNetwork';
+const CityNetwork = lazyRetry(() =>
+  import('./CityNetwork').then((m) => ({ default: m.CityNetwork })),
+);
 
 import { HOME_FALLBACK_CITY_SLUG as FALLBACK_SLUG } from '@/components/home/useHomeCity';
 /** Long enough to read the plate; WCAG 2.2.2 is met by the pause control. */
@@ -148,7 +151,9 @@ export function HomeCityFeature() {
           />
         ) : (
           <div aria-hidden="true" className="aspect-[16/10] px-6 pb-16 pt-4 sm:px-10">
-            <CityNetwork slug={slug} variant="thumb" className="h-full" />
+            <Suspense fallback={null}>
+              <CityNetwork slug={slug} variant="thumb" className="h-full" />
+            </Suspense>
           </div>
         )}
         <div className="absolute inset-x-2 top-2 flex flex-wrap items-start justify-end gap-2 sm:inset-x-4 sm:top-4">

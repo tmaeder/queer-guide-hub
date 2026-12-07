@@ -1,12 +1,12 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { Suspense, useEffect, useState, type ReactNode } from 'react';
+import { lazyRetry } from '@/utils/lazyRetry';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, ChevronLeft, ChevronRight } from '@/components/icons';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { Image } from '@/components/ui/Image';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ImageCredit } from '@/components/ui/ImageCredit';
-import { CityNetwork } from '@/components/home/subway/CityNetwork';
-import { hasCityNetwork } from '@/components/home/subway/cityNetworkGeometry';
+import { hasCityNetwork } from '@/components/home/subway/cityNetworkAvailability';
 import { isValidImageUrl } from '@/lib/images/resolveEntityImage';
 import { useTravelCoverStory } from '@/hooks/useTravelCoverStory';
 import { useGoNowDestinations } from '@/hooks/useGoNowDestinations';
@@ -14,6 +14,9 @@ import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { cn } from '@/lib/utils';
 
 const ROTATE_MS = 7000;
+const CityNetwork = lazyRetry(() =>
+  import('@/components/home/subway/CityNetwork').then((m) => ({ default: m.CityNetwork })),
+);
 
 interface Slide {
   key: string;
@@ -69,7 +72,9 @@ export function TravelCoverStory() {
       credit: d.imageMetadata as Slide['credit'],
       network: hasCityNetwork(d.slug) ? (
         <div className="h-full bg-muted px-8 py-4" aria-hidden="true">
-          <CityNetwork slug={d.slug} variant="thumb" className="h-full" />
+          <Suspense fallback={null}>
+            <CityNetwork slug={d.slug} variant="thumb" className="h-full" />
+          </Suspense>
         </div>
       ) : null,
     });
@@ -106,6 +111,7 @@ export function TravelCoverStory() {
 
   return (
     <section
+      data-testid="travel-cover-story"
       aria-roledescription={count > 1 ? 'carousel' : undefined}
       aria-label={t('pages.travel.cover.label', 'Suggested destinations')}
       className="relative min-w-0 overflow-hidden rounded-panel bg-card shadow-soft"

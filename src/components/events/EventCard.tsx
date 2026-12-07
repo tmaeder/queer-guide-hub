@@ -31,6 +31,7 @@ import { ProgrammePeek } from './ProgrammePeek';
 type Event = Database['public']['Tables']['events']['Row'] & {
   /** Children under this umbrella (trigger-maintained, migration 99991795346462). */
   programme_size?: number | null;
+  parent?: { id: string; slug: string | null; title: string } | null;
   venues?: {
     id: string;
     name: string;
@@ -204,6 +205,11 @@ export const EventCard = memo(function EventCard({
                   </span>
                 )}
               </div>
+              {event.parent && (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {t('events.partOfEdition', 'Part of {{name}}', { name: event.parent.title })}
+                </p>
+              )}
               <p className="mt-1 flex min-w-0 items-center gap-1 whitespace-nowrap text-xs text-muted-foreground">
                 <Calendar size={12} className="shrink-0" aria-hidden />
                 <span className="shrink-0">

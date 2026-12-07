@@ -1,7 +1,6 @@
 import { DestinationPhoto } from '@/components/geo/DestinationPhoto';
 import { useEffect, useMemo, useState } from 'react';
 import { censusParts } from '@/lib/censusParts';
-import { Image } from '@/components/ui/Image';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -62,11 +61,7 @@ import { PageContainer } from '@/components/layout/PageContainer';
 import { GlossaryLinkedText } from '@/components/tags/GlossaryLinkedText';
 import { publishedCountryEditorial } from '@/lib/countryEditorial';
 import { useMeta } from '@/hooks/useMeta';
-import {
-  LocationActionMenu,
-  LocationExploreMore,
-  LocationOverview,
-} from '@/components/geo/LocationDetail';
+import { LocationActionMenu, LocationExploreMore } from '@/components/geo/LocationDetail';
 import { CountryPhotoGallery } from '@/components/country/CountryPhotoGallery';
 import { CountryDiscoveryGallery } from '@/components/country/CountryDiscoveryGallery';
 import { useCountryDiscoveryTotal } from '@/hooks/useCountryDiscoveryGallery';
@@ -245,14 +240,10 @@ export default function CountryDetail() {
       .slice(0, 6);
   }, [country, cities, editorial?.name]);
 
-  // The overview previews the first three cities; the Cities section lists
-  // the rest so Sydney/Melbourne/Brisbane are not shown twice in a row. A
-  // criminalising country has no preview, so its section keeps everything.
-  const discoveryCities =
-    country && !hasAnyCriminalizationSignal(country.lgbti_criminalization)
-      ? cities.slice(0, 3)
-      : [];
-  const remainingCities = cities.slice(discoveryCities.length);
+  // Preserve the former three overview previews plus six city cards, with the
+  // existing six-card limit for criminalising destinations.
+  const cityPreviewLimit =
+    country && hasAnyCriminalizationSignal(country.lgbti_criminalization) ? 6 : 9;
 
   const sections: GeoSection[] = country
     ? geoSections([
@@ -260,9 +251,9 @@ export default function CountryDetail() {
           id: 'cities',
           title: t('country.section.cities', 'Cities'),
           content:
-            remainingCities.length > 0 ? (
+            cities.length > 0 ? (
               <div>
-                <CountryCitiesTab cities={remainingCities} />
+                <CountryCitiesTab cities={cities} limit={cityPreviewLimit} />
                 <div className="mt-4">{seeAll('/cities')}</div>
               </div>
             ) : null,
@@ -468,11 +459,14 @@ export default function CountryDetail() {
   return (
     <SinglePage
       type="country"
+      layout="destination"
       eyebrow={eyebrowParts.join(' · ')}
       title={country.flag_emoji ? `${country.flag_emoji} ${countryName}` : countryName}
       headerMedia={
         countryPhoto.url ? (
           <DestinationPhoto
+            bento
+            collapseWhenMissing
             src={countryPhoto.url}
             name={countryName}
             metadata={countryPhoto.metadata}
@@ -510,9 +504,18 @@ export default function CountryDetail() {
             criminalization={country.lgbti_criminalization as Record<string, unknown> | null}
             countryName={countryName}
             countryId={country.id}
+            compactNotice
           />
           <TripCoveringBanner target={{ type: 'country', countryId: country.id }} />
-          <section aria-label={t('country.overview', 'Overview')} className="grid gap-6">
+          <GeoRouteRail
+            sections={sections}
+            activeId={activeId}
+            onNavigate={select}
+            orientation="horizontal"
+            track="yellow"
+            label={t('country.sections', 'Sections')}
+          />
+          <section aria-label={t('country.overview', 'Overview')} className="grid gap-4">
             <SafetyVerdict
               countryId={country.id}
               equalityScore={country.equality_score ?? null}
@@ -522,76 +525,13 @@ export default function CountryDetail() {
               }
               className="p-4"
             />
-            <LocationOverview
-              label={t('country.section.cities', 'Cities')}
+            <div
               className={
-                hasMap && discoveryCities.length
-                  ? 'items-start lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-12'
-                  : 'lg:grid-cols-1'
+                hasMap
+                  ? 'grid items-start gap-4 empty:hidden md:has-[dl]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]'
+                  : 'empty:hidden'
               }
             >
-              {discoveryCities.length > 0 && (
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center justify-between gap-4">
-                    <h2 className="font-display text-headline leading-tight">
-                      {t('country.section.cities', 'Cities')}
-                    </h2>
-                    {/* Leads into the fuller list below, or straight to the
-                        directory when the preview already is the whole list. */}
-                    {remainingCities.length > 0 ? (
-                      <a
-                        href="#cities"
-                        className="inline-flex min-h-11 items-center gap-2 text-13 font-bold underline-offset-4 hover:underline"
-                      >
-                        {t('country.moreCities', 'More cities')}
-                        <TransitIcon name="arrow-down" size={16} />
-                      </a>
-                    ) : (
-                      <SeeAllLink to="/cities" label={t('cities.detail.seeAll', 'See all')} />
-                    )}
-                  </div>
-                  <ul className="mt-4 divide-y divide-border-hairline lg:grid lg:grid-cols-3 lg:gap-4 lg:divide-y-0">
-                    {discoveryCities.map((city) => {
-                      const image = resolveEntityImage('city', city).url;
-                      return (
-                        <li key={city.id}>
-                          <LocalizedLink
-                            to={`/city/${city.slug || city.id}`}
-                            className="group relative flex min-h-24 items-center gap-4 py-4 no-underline lg:block lg:py-0"
-                          >
-                            {image && (
-                              <div className="w-24 shrink-0 overflow-hidden rounded-element sm:w-32 lg:w-full">
-                                <Image
-                                  src={image}
-                                  alt=""
-                                  aspect="card"
-                                  imageRole="cover"
-                                  sizes="(min-width: 1024px) 20vw, 128px"
-                                />
-                              </div>
-                            )}
-                            <div className="min-w-0 flex-1 lg:pb-2 lg:pe-6 lg:pt-4">
-                              <h3 className="break-words text-title font-bold group-hover:underline">
-                                {city.name}
-                              </h3>
-                              {city.region_name && city.region_name !== city.name && (
-                                <p className="mt-1 text-13 text-muted-foreground">
-                                  {city.region_name}
-                                </p>
-                              )}
-                            </div>
-                            <TransitIcon
-                              name="arrow-right"
-                              size={20}
-                              className="shrink-0 rtl:rotate-180 lg:absolute lg:bottom-2 lg:end-0"
-                            />
-                          </LocalizedLink>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              )}
               {hasMap && (
                 <MapInset
                   heading={t('country.section.map', 'Map')}
@@ -624,7 +564,7 @@ export default function CountryDetail() {
                       <CountryMap
                         code={country.code}
                         name={countryName}
-                        className="w-full max-w-xs bg-transparent p-0"
+                        className="w-full max-w-48 bg-transparent p-0"
                       />
                     </div>
                   ) : (
@@ -632,22 +572,14 @@ export default function CountryDetail() {
                   )}
                 </MapInset>
               )}
-            </LocationOverview>
-            <CountryFactSheet country={country} weatherNow={weatherNow} scope="essentials" />
+              <CountryFactSheet country={country} weatherNow={weatherNow} scope="essentials" />
+            </div>
           </section>
-          <GeoRouteRail
-            sections={sections}
-            activeId={activeId}
-            onNavigate={select}
-            orientation="horizontal"
-            track="yellow"
-            label={t('country.sections', 'Sections')}
-          />
           <GeoSectionList sections={sections} />
         </>
       }
       footer={
-        <div className="flex flex-col gap-12">
+        <div className="flex flex-col gap-4">
           {/* Composite rails live here, not in `sections`: each self-hides from
               inside its own body, which the section filter cannot see, so a
               station would point at an empty heading. */}

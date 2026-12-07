@@ -1,3 +1,4 @@
+import { PublicPagePhoto } from '@/components/editorial/PublicPagePhoto';
 import { useMemo, useState, useEffect } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -169,6 +170,8 @@ export default function PridePage() {
               })}
         </p>
       </header>
+
+      <PublicPagePhoto slug="pride" />
 
       {!hasFilters && upcoming && <div className="mb-6">{upcoming}</div>}
 

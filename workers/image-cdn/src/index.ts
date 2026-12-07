@@ -14,7 +14,7 @@
 import { handlePrivateImage } from './privateImages';
 import { handleAvatarResolve } from './avatarResolve';
 import { handleSocialResolve } from './socialCardResolve';
-import { handleRemote } from './remote';
+import { decodeSource, handleRemote } from './remote';
 import { timingSafeEqual } from '../../_shared/timing-safe';
 
 interface Env {
@@ -89,6 +89,12 @@ export default {
       return new Response('Method not allowed', { status: 405 });
     }
 
+    if (path === '__health') {
+      return new Response(req.method === 'HEAD' ? null : JSON.stringify({ status: 'ok', capabilities: ['pexels-webp-v3'] }), {
+        headers: { ...corsHeaders(req, env), 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+      });
+    }
+
     if (path.startsWith('resize/')) {
       return serveResized(req, env, path.slice('resize/'.length));
     }
@@ -106,22 +112,20 @@ export default {
 
     // Try to serve from R2
     if (isThumb) {
-      if (key.startsWith('remote/')) {
-        const source = await env.IMAGES.head(key);
-        if (!source || source.customMetadata?.revoked === 'true') {
-          return new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
-        }
+      const source = await env.IMAGES.head(key);
+      if (!source || source.customMetadata?.revoked === 'true') {
+        return new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
       }
       if (req.method === 'HEAD') {
         const cached = await env.IMAGES.head(`${THUMB_PREFIX}${key}`);
         if (cached) return new Response(null, { headers: { ...imageHeaders(req, env, key, cached), 'X-Thumb': 'cached' } });
         // An uncached thumbnail can differ from its original. Build the same
         // representation as GET rather than reporting the original's metadata.
-        const response = await serveThumb(req, env, ctx, key);
+        const response = await serveThumb(req, env, key);
         await response.body?.cancel();
         return new Response(null, { status: response.status, headers: response.headers });
       }
-      return serveThumb(req, env, ctx, key);
+      return serveThumb(req, env, key);
     }
     return serveOriginal(req, env, key);
   },
@@ -142,9 +146,17 @@ function imageHeaders(req: Request, env: Env, key: string, obj: R2Object): Recor
 async function serveResized(req: Request, env: Env, path: string): Promise<Response> {
   const split = path.indexOf('/');
   const options = path.slice(0, split);
-  const key = path.slice(split + 1);
+  let key = path.slice(split + 1);
+  if (key.startsWith('r/')) {
+    const source = decodeSource(key.slice(2));
+    if (!source || !/\.supabase\.(co|in)$/.test(source.hostname) || !source.pathname.startsWith('/storage/v1/object/public/')) {
+      return new Response(null, { status: 400 });
+    }
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(source.href));
+    key = 'remote/' + [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('');
+  }
   const headers = { ...corsHeaders(req, env), 'Cache-Control': 'public, max-age=0, must-revalidate', Vary: 'Accept' };
-  if (split < 1 || !/^[a-z0-9_-]+\/[a-f0-9]+\.[a-z0-9]+$/.test(key)) {
+  if (split < 1 || !/^(?:[a-z0-9_-]+\/[a-f0-9]+\.[a-z0-9]+|remote\/[a-f0-9]{64})$/.test(key)) {
     return new Response(null, { status: 400, headers });
   }
   const transform: RequestInitCfProperties['image'] = {};
@@ -166,7 +178,8 @@ async function serveResized(req: Request, env: Env, path: string): Promise<Respo
     } else return new Response(null, { status: 400, headers });
   }
   // Check current R2 state even when Cloudflare retains a transformed copy.
-  if (!await env.IMAGES.head(key)) return new Response(null, { status: 404, headers });
+  const original = await env.IMAGES.head(key);
+  if (!original || original.customMetadata?.revoked === 'true') return new Response(null, { status: 404, headers });
   let image: Response;
   try {
     image = await fetch(`https://img-origin.queer.guide/${key}`, {
@@ -207,7 +220,7 @@ async function serveOriginal(req: Request, env: Env, key: string): Promise<Respo
   });
 }
 
-async function serveThumb(req: Request, env: Env, ctx: ExecutionContext, key: string): Promise<Response> {
+async function serveThumb(req: Request, env: Env, key: string): Promise<Response> {
   const thumbKey = `${THUMB_PREFIX}${key}`;
 
   // Check if thumbnail already exists in R2
@@ -257,16 +270,12 @@ async function serveThumb(req: Request, env: Env, ctx: ExecutionContext, key: st
 
     if (resized.ok) {
       const body = await resized.arrayBuffer();
-      if (key.startsWith('remote/')) {
-        await env.IMAGES.put(thumbKey, body, { httpMetadata: { contentType: 'image/webp' } });
-        const current = await env.IMAGES.head(key);
-        if (!current || current.customMetadata?.revoked === 'true') {
-          await env.IMAGES.delete(thumbKey);
-          return new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
-        }
-      } else ctx.waitUntil(
-        env.IMAGES.put(thumbKey, body, { httpMetadata: { contentType: 'image/webp' } }),
-      );
+      await env.IMAGES.put(thumbKey, body, { httpMetadata: { contentType: 'image/webp' } });
+      const current = await env.IMAGES.head(key);
+      if (!current || current.customMetadata?.revoked === 'true') {
+        await env.IMAGES.delete(thumbKey);
+        return new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
+      }
       return new Response(body, {
         headers: {
           ...corsHeaders(req, env),

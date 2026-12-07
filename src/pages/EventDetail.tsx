@@ -20,6 +20,7 @@ import { useEntityTripStatus } from '@/hooks/useEntityTripStatus';
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { useSlugRedirect } from '@/hooks/useSlugRedirect';
 import { useDetailMeta } from '@/hooks/useDetailMeta';
+import { hasPendingEventTime } from '@/lib/event-time';
 import { socialSameAs } from '@/lib/social/registry';
 import { toast } from '@/hooks/use-toast';
 import { upsertEventAttendance } from '@/hooks/usePageFetchers';
@@ -44,6 +45,8 @@ import {
 } from './EventDetail.parts';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { SinglePage } from '@/components/transit/SinglePage';
+import { ErrorState } from '@/components/ui/EmptyState';
+import { ProgrammeCoverage } from '@/components/events/ProgrammeCoverage';
 import { EventProgramme } from '@/components/events/EventProgramme';
 import { useEventProgramme } from '@/hooks/useEventProgramme';
 import { programmeLd } from '@/lib/eventProgrammeLd';
@@ -114,7 +117,12 @@ export default function EventDetail() {
   // It sits ABOVE useDetailMeta because the JSON-LD needs it — the subEvent /
   // superEvent relation is built from exactly this data, so declaring it costs no
   // extra query.
-  const { data: programme } = useEventProgramme(event?.id, !!event);
+  const {
+    data: programme,
+    isLoading: programmeLoading,
+    isError: programmeError,
+    refetch: retryProgramme,
+  } = useEventProgramme(event?.id, !!event);
   const programmeChildren = programme?.children ?? [];
   const isProgrammeChild = !!event?.parent_event_id;
   const siblings = isProgrammeChild
@@ -140,8 +148,10 @@ export default function EventDetail() {
           '@context': 'https://schema.org',
           '@type': 'Event',
           name: event.title,
-          startDate: event.start_date,
-          endDate: event.end_date ?? undefined,
+          startDate: hasPendingEventTime(event) ? event.start_date.slice(0, 10) : event.start_date,
+          endDate: hasPendingEventTime(event)
+            ? event.end_date?.slice(0, 10)
+            : (event.end_date ?? undefined),
           eventStatus: 'https://schema.org/EventScheduled',
           location: event.venues
             ? {
@@ -320,22 +330,39 @@ export default function EventDetail() {
       ? t('events.detail.section.programmeSiblings', 'Rest of the programme')
       : t('events.detail.section.programme', 'Programme'),
     content:
-      siblings.length > 0 ? (
-        <EventProgramme
-          entries={siblings}
-          timeZone={event?.timezone}
-          calendar={
-            programme?.umbrella
-              ? {
-                  umbrella: programme.umbrella,
-                  children: programmeChildren,
-                  location: [programme.umbrella.city, programme.umbrella.country]
-                    .filter(Boolean)
-                    .join(', '),
-                }
-              : undefined
-          }
-        />
+      siblings.length > 0 || (!isProgrammeChild && !!event?.festivals?.id) ? (
+        <>
+          {programmeLoading ? (
+            <p role="status">{t('festivals.programmeLoading', 'Loading programme…')}</p>
+          ) : programmeError ? (
+            <ErrorState
+              title={t('festivals.programmeError', 'Programme could not load.')}
+              onRetry={() => void retryProgramme()}
+            />
+          ) : (
+            event?.festivals?.id && (
+              <ProgrammeCoverage eventId={event.id} count={programmeChildren.length} />
+            )
+          )}
+
+          {!programmeLoading && !programmeError && siblings.length > 0 && (
+            <EventProgramme
+              entries={siblings}
+              timeZone={event?.timezone}
+              calendar={
+                programme?.umbrella
+                  ? {
+                      umbrella: programme.umbrella,
+                      children: programmeChildren,
+                      location: [programme.umbrella.city, programme.umbrella.country]
+                        .filter(Boolean)
+                        .join(', '),
+                    }
+                  : undefined
+              }
+            />
+          )}
+        </>
       ) : null,
   };
   // On a festival's own page the programme IS the page, so it leads; on a child

@@ -1,31 +1,39 @@
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { Suspense, useEffect, useRef, useState, type MouseEvent } from 'react';
+import { lazyRetry } from '@/utils/lazyRetry';
 import { useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { MobileNavSheet } from '@/components/layout/MobileNavSheet';
-import { MobileYouSheet } from '@/components/layout/MobileYouSheet';
-import { MobileHubSheet } from '@/components/hub/MobileHubSheet';
 import { NavTab } from '@/components/layout/bottom-nav/NavTab';
 import { NavBadge } from '@/components/layout/bottom-nav/NavBadge';
 import { BOTTOM_NAV_TABS, type BottomNavTab } from '@/config/navigation';
 import type { Track } from '@/components/transit/routeBulletMap';
 
-// Hover colour per tab.
-const TAB_TRACK: Record<BottomNavTab['id'], Track> = {
-  home: 'blue',
-  explore: 'green',
-  hub: 'yellow',
-  you: 'pink',
-};
 import { useAuth } from '@/hooks/useAuth';
 import { useProfile } from '@/hooks/useProfile';
 import { useInboxBadge } from '@/hooks/useInboxBadge';
 import { useInboxRealtime, useInboxUnreadCounts } from '@/hooks/useInboxFeed';
+import { useOnlineFriendIds } from '@/hooks/useFriendIds';
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { useHaptics } from '@/hooks/useHaptics';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useLongPress } from '@/hooks/useLongPress';
 import { useMotionTokens } from '@/lib/motion';
 import { stripLocale, isMapRoute } from '@/lib/locale';
+
+const MobileNavSheet = lazyRetry(() =>
+  import('@/components/layout/MobileNavSheet').then((m) => ({ default: m.MobileNavSheet })),
+);
+const MobileYouSheet = lazyRetry(() =>
+  import('@/components/layout/MobileYouSheet').then((m) => ({ default: m.MobileYouSheet })),
+);
+const MobileHubSheet = lazyRetry(() =>
+  import('@/components/hub/MobileHubSheet').then((m) => ({ default: m.MobileHubSheet })),
+);
+const TAB_TRACK: Record<BottomNavTab['id'], Track> = {
+  home: 'blue',
+  explore: 'green',
+  hub: 'yellow',
+  you: 'pink',
+};
 
 const FALLBACK_LABEL: Record<BottomNavTab['id'], string> = {
   home: 'Home',
@@ -65,6 +73,8 @@ export function MobileBottomNav() {
   // (ref-counted, so md+ sharing it with the header costs nothing).
   useInboxRealtime();
   const unread = useInboxUnreadCounts().all;
+  // Friends who share their online status and are online now (null while loading).
+  const onlineFriends = useOnlineFriendIds(user?.id)?.length ?? 0;
 
   const [sheetOpen, setSheetOpen] = useState(false);
   const [sheetByPointer, setSheetByPointer] = useState(false);
@@ -234,6 +244,13 @@ export function MobileBottomNav() {
                     ? t('header.hub.unread', 'Hub, {{count}} unread', { count: unread })
                     : undefined
                 }
+                statusDotLabel={
+                  isHub && user && onlineFriends > 0
+                    ? t('header.hub.friendsOnline', '{{count}} friends online', {
+                        count: onlineFriends,
+                      })
+                    : undefined
+                }
                 longPress={isExplore ? exploreLongPress : undefined}
                 accessory={isExplore ? exploreAccessory : undefined}
               />
@@ -243,33 +260,41 @@ export function MobileBottomNav() {
         </ul>
       </nav>
 
-      <MobileNavSheet
-        open={sheetOpen}
-        onOpenChange={setSheetOpen}
-        openedByPointer={sheetByPointer}
-      />
-      <MobileHubSheet
-        open={hubSheetOpen}
-        openedByPointer={hubOpening?.byPointer ?? false}
-        onOpenChange={(open) => {
-          if (!open) setHubOpening(null);
-        }}
-        onDismissFocus={() => {
-          setHubOpening(null);
-          hubTrigger.current?.focus({ preventScroll: true });
-        }}
-      />
-      <MobileYouSheet
-        open={!!you}
-        openedByPointer={you?.byPointer ?? false}
-        onOpenChange={(open) => {
-          if (!open) setYou(null);
-        }}
-        onDismissFocus={() => {
-          setYou(null);
-          youTrigger.current?.focus({ preventScroll: true });
-        }}
-      />
+      <Suspense fallback={null}>
+        {sheetOpen && (
+          <MobileNavSheet
+            open={sheetOpen}
+            onOpenChange={setSheetOpen}
+            openedByPointer={sheetByPointer}
+          />
+        )}
+        {hubSheetOpen && (
+          <MobileHubSheet
+            open={hubSheetOpen}
+            openedByPointer={hubOpening?.byPointer ?? false}
+            onOpenChange={(open) => {
+              if (!open) setHubOpening(null);
+            }}
+            onDismissFocus={() => {
+              setHubOpening(null);
+              hubTrigger.current?.focus({ preventScroll: true });
+            }}
+          />
+        )}
+        {!!you && (
+          <MobileYouSheet
+            open={!!you}
+            openedByPointer={you?.byPointer ?? false}
+            onOpenChange={(open) => {
+              if (!open) setYou(null);
+            }}
+            onDismissFocus={() => {
+              setYou(null);
+              youTrigger.current?.focus({ preventScroll: true });
+            }}
+          />
+        )}
+      </Suspense>
     </>
   );
 }

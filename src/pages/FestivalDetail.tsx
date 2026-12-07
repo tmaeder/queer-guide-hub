@@ -5,6 +5,8 @@ import { format } from 'date-fns';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { NotFoundMeta } from '@/components/seo/NotFoundMeta';
+import { ErrorState } from '@/components/ui/EmptyState';
+import { ProgrammeCoverage } from '@/components/events/ProgrammeCoverage';
 import { EventProgramme } from '@/components/events/EventProgramme';
 import { FestivalCard } from '@/components/festivals/FestivalCard';
 import { useFestivalTypeLabel } from '@/components/festivals/useFestivalTypeLabel';
@@ -80,7 +82,11 @@ export default function FestivalDetail() {
   const { slug } = useParams<{ slug: string }>();
   const { t, i18n } = useTranslation();
   const locale = dateFnsLocaleFor(i18n.language);
-  const { data: festival, isLoading } = useFestival(slug);
+  const dateSpan = (edition: FestivalEdition, withYear = false) =>
+    festivalDateSpan(edition, locale, withYear, (month) =>
+      t('events.dateExpected', 'Expected {{month}}', { month }),
+    );
+  const { data: festival, isLoading, isError, refetch } = useFestival(slug);
   const navigate = useLocalizedNavigate();
   // A duplicate brand merged into another: in-app navigation follows
   // festival_slug_redirects (the edge middleware sends crawlers a 301).
@@ -96,7 +102,12 @@ export default function FestivalDetail() {
     if (redirectSlug) navigate(`/festivals/${redirectSlug}`, { replace: true });
   }, [redirectSlug, navigate]);
   const next = festival ? nextEdition(festival) : null;
-  const { data: programme } = useEventProgramme(next?.id, !!next);
+  const {
+    data: programme,
+    isLoading: programmeLoading,
+    isError: programmeError,
+    refetch: retryProgramme,
+  } = useEventProgramme(next?.id, !!next);
   const typeLabel = useFestivalTypeLabel(festivalTypeKey(festival?.festival_type));
   const around = useAroundTheSameTime(festival, next);
 
@@ -116,9 +127,9 @@ export default function FestivalDetail() {
     description: festival
       ? next
         ? t(
-            'festivals.detail.metaNext',
-            '{{name}} in {{place}}: next edition {{dates}}, with the full programme.',
-            { name: festival.name, place, dates: festivalDateSpan(next, undefined, true) },
+            'festivals.detail.metaEdition',
+            '{{name}} in {{place}}: next edition {{dates}}, with dates and programme listings.',
+            { name: festival.name, place, dates: dateSpan(next, true) },
           )
         : t('festivals.detail.metaPast', '{{name}} in {{place}}: past editions.', {
             name: festival.name,
@@ -135,6 +146,13 @@ export default function FestivalDetail() {
       </PageContainer>
     );
   }
+
+  if (isError)
+    return (
+      <PageContainer>
+        <ErrorState onRetry={() => void refetch()} />
+      </PageContainer>
+    );
 
   if (!festival) {
     return (
@@ -154,20 +172,23 @@ export default function FestivalDetail() {
 
   const timing = next ? festivalTiming(next, now) : null;
   const status =
-    !timing || timing.kind === 'past'
-      ? t('festivals.detail.statusNone', 'No dates announced')
-      : timing.kind === 'now'
-        ? t('festivals.card.now', 'On now')
-        : timing.kind === 'soon'
-          ? timing.inDays === 1
-            ? t('festivals.card.tomorrow', 'Tomorrow')
-            : t('festivals.card.inDays', 'In {{count}} days', { count: timing.inDays })
-          : format(new Date(next!.start_date), 'MMMM yyyy', { locale });
+    next?.date_status === 'projected'
+      ? dateSpan(next, true)
+      : !timing || timing.kind === 'past'
+        ? t('festivals.detail.statusNone', 'No dates announced')
+        : timing.kind === 'now'
+          ? t('festivals.card.now', 'On now')
+          : timing.kind === 'soon'
+            ? timing.inDays === 1
+              ? t('festivals.card.tomorrow', 'Tomorrow')
+              : t('festivals.card.inDays', 'In {{count}} days', { count: timing.inDays })
+            : format(new Date(next!.start_date), 'MMMM yyyy', { locale });
 
-  const image = next ? resolveEntityImage('event', next).url : null;
+  const latest = festival.editions.at(-1) ?? null;
+  const image = resolveEntityImage('event', next ?? latest).url;
   const days = next ? festivalLengthDays(next) : 0;
   const tickets = httpUrl(next?.ticket_url);
-  const websiteUrl = httpUrl(festival.website) ?? httpUrl(next?.website);
+  const websiteUrl = httpUrl(festival.website) ?? httpUrl((next ?? latest)?.website);
   // Tickets and Website to the same homepage are one action, not two.
   const website = tickets && sameLink(websiteUrl, tickets) ? null : websiteUrl;
   const children = programme?.children ?? [];
@@ -175,9 +196,11 @@ export default function FestivalDetail() {
   // year's full story and programme. Prefer the brand's description; when there
   // is none, show only the edition description's first paragraph and link on.
   // A description that only restates the name says nothing.
+  const aboutEdition = next ?? latest;
   const editionAbout =
-    next?.description && next.description.trim().toLowerCase() !== next.title.trim().toLowerCase()
-      ? next.description.trim()
+    aboutEdition?.description?.trim() &&
+    aboutEdition.description.trim().toLowerCase() !== aboutEdition.title.trim().toLowerCase()
+      ? aboutEdition.description.trim()
       : null;
   const brandAbout = festival.description?.trim() || null;
   const editionLead = editionAbout?.split(/\n\s*\n/)[0]?.trim() ?? null;
@@ -186,7 +209,7 @@ export default function FestivalDetail() {
 
   const lead = next ? (
     <>
-      <strong className="font-bold">{festivalDateSpan(next, locale, true)}</strong>
+      <strong className="font-bold">{dateSpan(next, true)}</strong>
       {place && (
         <>
           {' · '}
@@ -199,7 +222,7 @@ export default function FestivalDetail() {
   );
 
   const exportCalendar = () => {
-    if (!next) return;
+    if (!next || next.date_status === 'projected') return;
     downloadIcs(
       `${festival.slug}-${next.start_date.slice(0, 4)}.ics`,
       buildProgrammeIcs(next, children, [next.venue_name, place].filter(Boolean).join(', ')),
@@ -233,11 +256,11 @@ export default function FestivalDetail() {
             facts={[
               {
                 label: t('festivals.detail.factDates', 'Dates'),
-                value: festivalDateSpan(next, locale),
+                value: dateSpan(next),
               },
               {
                 label: t('festivals.detail.factLength', 'Length'),
-                value: t('festivals.days', { count: days }),
+                value: days ? t('festivals.days', { count: days }) : null,
               },
               {
                 label: t('festivals.detail.factWhere', 'Where'),
@@ -257,8 +280,10 @@ export default function FestivalDetail() {
         next ? (
           <>
             <Button asChild>
-              <LocalizedLink to={`/events/${next.slug}#programme`}>
-                {t('festivals.detail.seeProgramme', 'See the full programme')}
+              <LocalizedLink to={`/events/${next.slug}${children.length ? '#programme' : ''}`}>
+                {t('festivals.detail.openEdition', '{{year}} edition', {
+                  year: next.start_date.slice(0, 4),
+                })}
                 <ArrowRight size={16} aria-hidden />
               </LocalizedLink>
             </Button>
@@ -269,8 +294,8 @@ export default function FestivalDetail() {
                   type: 'event',
                   id: next.id,
                   name: festival.name,
-                  start_date: next.start_date,
-                  end_date: next.end_date,
+                  start_date: next.date_status === 'projected' ? undefined : next.start_date,
+                  end_date: next.date_status === 'projected' ? undefined : next.end_date,
                   place_label: place,
                 },
               }}
@@ -285,13 +310,11 @@ export default function FestivalDetail() {
                 </a>
               </Button>
             )}
-            <Button asChild variant="outline">
-              <LocalizedLink to={`/events/${next.slug}`}>
-                {t('festivals.detail.editionPage', 'Event page')}
-                <ArrowRight size={16} aria-hidden />
-              </LocalizedLink>
-            </Button>
-            <Button variant="outline" onClick={exportCalendar}>
+            <Button
+              variant="outline"
+              onClick={exportCalendar}
+              disabled={next.date_status === 'projected'}
+            >
               <CalendarPlus size={16} aria-hidden />
               {t('festivals.detail.addCalendar', 'Add to calendar')}
             </Button>
@@ -334,37 +357,66 @@ export default function FestivalDetail() {
           )}
 
           {next ? (
-            <SingleSection id="programme" title={t('festivals.detail.programme', 'Programme')}>
+            <SingleSection
+              id="programme"
+              title={t('festivals.detail.programmePreview', 'Programme preview')}
+            >
               <p className="-mt-2 mb-4 text-13 text-muted-foreground">
                 <LocalizedLink to={`/events/${next.slug}`} className="font-bold text-foreground">
                   {next.title}
                 </LocalizedLink>
                 {' · '}
-                {festivalDateSpan(next, locale, true)}
+                {dateSpan(next, true)}
                 {children.length > 0 &&
                   ` · ${t('festivals.editionEvents', { count: children.length })}`}
               </p>
-              {children.length > 0 ? (
-                <EventProgramme entries={children} timeZone={next.timezone} />
+              {programmeLoading ? (
+                <p role="status">{t('festivals.programmeLoading', 'Loading programme…')}</p>
+              ) : programmeError ? (
+                <ErrorState
+                  title={t('festivals.programmeError', 'Programme could not load.')}
+                  onRetry={() => void retryProgramme()}
+                />
               ) : (
-                <div className="rounded-container bg-muted p-6">
-                  <p className="font-bold">
-                    {t('festivals.detail.noProgramme', 'No programme listed yet.')}
-                  </p>
-                  <p className="mt-1 text-13 text-muted-foreground">
-                    {t(
-                      'festivals.detail.noProgrammeHint',
-                      'Parties, parades and workshops appear here once they are announced. Dates, tickets and attendees are on the event page.',
-                    )}
-                  </p>
-                  <Button asChild variant="outline" size="sm" className="mt-4">
-                    <LocalizedLink to={`/events/${next.slug}`}>
-                      {t('festivals.detail.editionPage', 'Event page')}
-                      <ArrowRight size={16} aria-hidden />
-                    </LocalizedLink>
-                  </Button>
-                </div>
+                <ProgrammeCoverage eventId={next.id} count={children.length} />
               )}
+              {!programmeLoading &&
+                !programmeError &&
+                (children.length > 0 ? (
+                  <>
+                    <EventProgramme entries={children.slice(0, 5)} timeZone={next.timezone} />
+                    <Button asChild variant="outline" className="mt-4">
+                      <LocalizedLink to={`/events/${next.slug}#programme`}>
+                        {t(
+                          'festivals.detail.allSessions',
+                          'View {{year}} programme ({{count}} sessions)',
+                          { year: next.start_date.slice(0, 4), count: children.length },
+                        )}
+                        <ArrowRight size={16} aria-hidden />
+                      </LocalizedLink>
+                    </Button>
+                  </>
+                ) : (
+                  <div className="rounded-container bg-muted p-6">
+                    <p className="font-bold">
+                      {t('festivals.detail.noProgramme', 'No programme listed yet.')}
+                    </p>
+                    <p className="mt-1 text-13 text-muted-foreground">
+                      {t(
+                        'festivals.detail.noProgrammeExplanation',
+                        'No sessions listed here yet. Check the official website for announcements; edition details and tickets remain available.',
+                      )}
+                    </p>
+                    <Button asChild variant="outline" size="sm" className="mt-4">
+                      <LocalizedLink to={`/events/${next.slug}`}>
+                        {t('festivals.detail.openEdition', '{{year}} edition', {
+                          year: next.start_date.slice(0, 4),
+                        })}
+                        <ArrowRight size={16} aria-hidden />
+                      </LocalizedLink>
+                    </Button>
+                  </div>
+                ))}
             </SingleSection>
           ) : (
             <div className="rounded-container bg-muted p-6">
@@ -400,7 +452,7 @@ export default function FestivalDetail() {
                           {e.title}
                         </LocalizedLink>
                         <span className="block text-13 text-muted-foreground">
-                          {festivalDateSpan(e, locale)}
+                          {dateSpan(e)}
                           {e.programme_size
                             ? ` · ${t('festivals.editionEvents', { count: e.programme_size })}`
                             : ''}
@@ -438,7 +490,9 @@ export default function FestivalDetail() {
                   </LocalizedLink>
                 </Button>
                 <Button asChild variant="outline">
-                  <LocalizedLink to={`/events?cities=${encodeURIComponent(festival.city)}`}>
+                  <LocalizedLink
+                    to={`/events?${new URLSearchParams({ cities: festival.city, ...(next && next.date_status !== 'projected' ? { from: next.start_date.slice(0, 10), to: (next.end_date ?? next.start_date).slice(0, 10) } : {}) })}`}
+                  >
                     {t('festivals.detail.cityEvents', 'More events in {{city}}', {
                       city: festival.city,
                     })}

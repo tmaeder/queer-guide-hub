@@ -37,6 +37,48 @@ function mount(entries: ProgrammeChild[]) {
 }
 
 describe('the Pride Week mislabel cannot come back', () => {
+  it('preserves a real UTC-midnight screening as its local evening clock', () => {
+    render(
+      <MemoryRouter>
+        <EventProgramme
+          timeZone="America/New_York"
+          entries={[
+            child({
+              title: 'Evening screening',
+              start_date: '2026-11-21T00:00:00Z',
+              end_date: null,
+              date_precision: 'datetime',
+            }),
+          ]}
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText('19:00')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Fri, 20 Nov' })).toBeInTheDocument();
+  });
+  it.each(['Europe/Ljubljana', 'America/Los_Angeles'])(
+    'keeps date-only entries untimed in %s',
+    (timeZone) => {
+      render(
+        <MemoryRouter>
+          <EventProgramme
+            timeZone={timeZone}
+            entries={[
+              child({
+                title: 'Online film',
+                start_date: '2026-12-06T00:00:00Z',
+                date_precision: 'day',
+                end_date: null,
+              }),
+            ]}
+          />
+        </MemoryRouter>,
+      );
+      expect(screen.getByRole('heading', { name: 'Sun, 6 Dec' })).toBeInTheDocument();
+      expect(screen.queryByText(/^(01:00|16:00)$/)).not.toBeInTheDocument();
+      expect(screen.getByText('Online film')).toBeInTheDocument();
+    },
+  );
   it('never renders a Pride-lane heading for children with no subtypes', () => {
     mount([
       child({ title: "WE Party Madrid New Year's Eve Party", pride_subtypes: null }),
@@ -60,6 +102,47 @@ describe('the Pride Week mislabel cannot come back', () => {
 });
 
 describe('the parade pin', () => {
+  it('uses the parade local day when its UTC end crosses midnight', () => {
+    render(
+      <MemoryRouter>
+        <EventProgramme
+          timeZone="America/Chicago"
+          entries={[
+            child({
+              title: 'Dallas Sunset Parade',
+              programme_role: 'parade',
+              start_date: '2027-06-05T23:45:00Z',
+              end_date: '2027-06-06T02:00:00Z',
+              date_precision: 'datetime',
+            }),
+          ]}
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText('5 Jun')).toBeInTheDocument();
+    expect(screen.queryByText(/6 Jun/)).not.toBeInTheDocument();
+    expect(screen.getByText('18:45')).toBeInTheDocument();
+  });
+  it('keeps date-only parade days independent of negative timezone offsets', () => {
+    render(
+      <MemoryRouter>
+        <EventProgramme
+          timeZone="America/Chicago"
+          entries={[
+            child({
+              title: 'Date-only parade',
+              programme_role: 'parade',
+              start_date: '2027-06-05T00:00:00Z',
+              end_date: null,
+              date_precision: 'day',
+            }),
+          ]}
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText('5 Jun')).toBeInTheDocument();
+    expect(screen.queryByText('4 Jun')).not.toBeInTheDocument();
+  });
   it('pins a parade above the timetable and does not repeat it below', () => {
     mount([
       child({ title: 'The Parade', pride_subtypes: ['parade'] }),

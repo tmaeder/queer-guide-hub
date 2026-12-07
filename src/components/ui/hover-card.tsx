@@ -19,7 +19,7 @@ const HoverCardContent = React.forwardRef<
       sideOffset={sideOffset}
       className={cn(
         'z-50 w-64 rounded-element bg-surface-container-highest/95 backdrop-blur-md p-4 text-popover-foreground outline-none',
-        'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
+        ' motion-surface',
         className,
       )}
       {...props}

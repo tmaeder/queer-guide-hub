@@ -24,11 +24,9 @@ import {
   Luggage,
   Navigation2,
   Repeat,
-  Music,
   ShieldCheck,
   CircleCheck,
   Sparkles,
-  Flag,
 } from '@/components/icons';
 import { EntitySocialLinks } from '@/components/entity/EntitySocialLinks';
 import { buildProfileUrl } from '@/lib/social/registry';
@@ -49,6 +47,7 @@ import type { Database } from '@/integrations/supabase/types';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchEventBySlugOrId } from '@/hooks/usePageFetchers';
 import {
+  hasPendingEventTime,
   formatEventTime,
   formatExpectedMonth,
   isDateOnlyEvent,
@@ -121,6 +120,7 @@ export type EventWithRelations = Database['public']['Tables']['events']['Row'] &
     title: string;
     start_date: string;
     end_date: string | null;
+    festivals?: { id: string; name: string; slug: string | null } | null;
   } | null;
   organizer?: {
     id: string;
@@ -163,7 +163,7 @@ export const EVENT_SELECT_FIELDS = `
   cities(id, slug, name, country_id, countries:country_id(id, slug, name, equality_score, lgbti_criminalization)),
   countries(id, slug, name, equality_score, lgbti_criminalization),
   festivals:festival_id(id, name, slug),
-  parent:parent_event_id(id, slug, title, start_date, end_date),
+  parent:parent_event_id(id, slug, title, start_date, end_date, festivals:festival_id(id, name, slug)),
   organizer:venues!organizer_id(id, slug, name, website, email, instagram, phone, organizer_handles)
 `;
 
@@ -591,52 +591,51 @@ export function EventMasthead({
       </div>
 
       {(event.parent?.id || event.festivals?.id) && (
-        <div className="flex flex-wrap items-center gap-4">
-          {/* The umbrella this event belongs to. Linked, unlike the festival
-              line below it: the parent is a real event with its own page that
-              carries the full programme, which is the whole point of the
-              backlink. */}
-          {event.parent?.id && (
-            <span className="inline-flex items-center gap-1.5 text-13 text-muted-foreground">
-              <Flag size={13} aria-hidden="true" />
-              Part of{' '}
-              <LocalizedLink
-                to={`/events/${event.parent.slug || event.parent.id}`}
-                className="font-semibold text-foreground"
-              >
-                {event.parent.title}
-              </LocalizedLink>
-              {/* Where this sits in the festival, so a reader landing on one party
-                  knows it is part of a bigger week without opening the umbrella. */}
-              {parentSpan && <span>· {parentSpan}</span>}
-              {dayOf && (
-                <span>
-                  ·{' '}
-                  {t('events.detail.programmeDayOf', 'day {{day}} of {{of}}', {
-                    day: dayOf.day,
-                    of: dayOf.of,
+        <nav
+          aria-label={t('events.festivalBreadcrumb', 'Festival and edition')}
+          className="text-13 text-muted-foreground"
+        >
+          <ol className="m-0 flex list-none flex-wrap items-center gap-2 p-0">
+            {(event.festivals ?? event.parent?.festivals)?.slug && (
+              <li>
+                <LocalizedLink
+                  to={`/festivals/${(event.festivals ?? event.parent?.festivals)!.slug}`}
+                >
+                  {(event.festivals ?? event.parent?.festivals)!.name}
+                </LocalizedLink>
+              </li>
+            )}
+            {(event.festivals ?? event.parent?.festivals)?.slug && <li aria-hidden="true">→</li>}
+            <li>
+              {event.parent ? (
+                <LocalizedLink to={`/events/${event.parent.slug || event.parent.id}`}>
+                  {t('events.editionBreadcrumb', '{{year}} edition', {
+                    year: event.parent.start_date.slice(0, 4),
+                  })}
+                </LocalizedLink>
+              ) : (
+                <span aria-current="page">
+                  {t('events.editionBreadcrumb', '{{year}} edition', {
+                    year: event.start_date.slice(0, 4),
                   })}
                 </span>
               )}
-            </span>
+            </li>
+            {event.parent && (
+              <>
+                <li aria-hidden="true">→</li>
+                <li aria-current="page">{event.title}</li>
+              </>
+            )}
+          </ol>
+          {parentSpan && (
+            <p>
+              {parentSpan}
+              {dayOf &&
+                ` · ${t('events.detail.programmeDayOf', 'day {{day}} of {{of}}', { day: dayOf.day, of: dayOf.of })}`}
+            </p>
           )}
-          {event.festivals?.id && (
-            <span className="inline-flex items-center gap-1.5 text-13 text-muted-foreground">
-              <Music size={13} aria-hidden="true" />
-              Part of{' '}
-              {event.festivals.slug ? (
-                <LocalizedLink
-                  to={`/festivals/${event.festivals.slug}`}
-                  className="font-semibold text-foreground"
-                >
-                  {event.festivals.name}
-                </LocalizedLink>
-              ) : (
-                <span className="font-semibold text-foreground">{event.festivals.name}</span>
-              )}
-            </span>
-          )}
-        </div>
+        </nav>
       )}
     </div>
   );
@@ -660,8 +659,11 @@ export function EventFactStrip({
   const zone = showEventTz ? eventZone : null;
   const displayedZone = zone || Intl.DateTimeFormat().resolvedOptions().timeZone;
   const zoneName = getTimezoneAbbr(displayedZone, event.start_date);
+  const timePending = hasPendingEventTime(event);
   const dateOnly =
-    event.indexed_occurrence === null || isDateOnlyEvent(event.start_date, event.end_date);
+    timePending ||
+    event.indexed_occurrence === null ||
+    isDateOnlyEvent(event.start_date, event.end_date);
   const ageRestriction = event.age_restriction;
 
   // `events.schedule` carries 141 rules on prod and until now NOTHING rendered
@@ -695,9 +697,11 @@ export function EventFactStrip({
       value: (
         <>
           <span>
-            {event.indexed_occurrence === null
-              ? t('events.detail.notListed', 'Not listed')
-              : formatEventTime(event.start_date, event.end_date, zone)}
+            {timePending
+              ? t('events.detail.timePending', 'Time to be announced')
+              : event.indexed_occurrence === null
+                ? t('events.detail.notListed', 'Not listed')
+                : formatEventTime(event.start_date, event.end_date, zone)}
           </span>
           {!dateOnly &&
             (eventZone ? (

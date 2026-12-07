@@ -1714,6 +1714,7 @@
     "rsvpEmptyAnon": "[FR] No RSVPs yet. Sign in to be the first.",
     "peopleYouMayKnow": "[FR] People you may know",
     "detail": {
+      "timePending": "Horaire à venir",
       "eyebrow": "[FR] Event",
       "sections": "[FR] Sections",
       "section": {
@@ -2771,7 +2772,9 @@
       "unread": "Boîte de réception, {{count}} non lues"
     },
     "hub": {
-      "unread": "Hub, {{count}} non lues"
+      "unread": "Hub, {{count}} non lues",
+      "friendsOnline_one": "{{count}} ami en ligne",
+      "friendsOnline_other": "{{count}} amis en ligne"
     }
   },
   "pages": {
@@ -4906,7 +4909,19 @@
     "safetyTitle": "Vérifiez la loi avant de vous rencontrer",
     "goingOutCity": "Les bars, cafés et clubs de {{city}} sont dans Sortir",
     "goingOutAll": "Les bars, cafés et clubs sont dans Sortir",
-    "searchMembers": "Rechercher des membres"
+    "searchMembers": "Rechercher des membres",
+    "onlineFriends": {
+      "title": "En ligne",
+      "empty": "Aucun ami en ligne.",
+      "optInNote": "Seuls les amis qui partagent leur statut en ligne apparaissent ici.",
+      "ownStatus": "Ton statut en ligne",
+      "isOnline": "{{name}}, en ligne",
+      "more": "{{count}} autres en ligne",
+      "online": "En ligne",
+      "messageName": "Écrire à {{name}}",
+      "message": "Message",
+      "allFriends": "Tous les amis"
+    }
   },
   "hub": {
     "title": "Ton hub",

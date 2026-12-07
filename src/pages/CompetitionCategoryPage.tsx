@@ -1,3 +1,5 @@
+import { PublicPagePhoto } from '@/components/editorial/PublicPagePhoto';
+import { publicPagePhoto } from '@/lib/publicPagePhotos';
 import { useReferenceTaxonomy } from '@/hooks/useReferenceTaxonomy';
 import { Suspense, lazy, useMemo } from 'react';
 import { useSearchParams } from 'react-router';
@@ -76,6 +78,7 @@ export default function CompetitionCategoryPage({ category }: { category: Compet
 
   const def = categoryById(category);
   const hasGrid = def?.hasGrid ?? false;
+  const photo = def ? publicPagePhoto(`competitions/${def.slug}`) : undefined;
 
   // Not memoised: four entries, and nothing downstream depends on its identity.
   // Wrapping it in useMemo made the React Compiler bail on the whole component.
@@ -156,16 +159,25 @@ export default function CompetitionCategoryPage({ category }: { category: Compet
        * nothing else take `def.bullet.track`. The glyph beside the eyebrow is a
        * `TransitIcon`, which is ink on paper and never takes a track colour.
        */}
-      <DetailMasthead
-        className="mt-6"
-        type={def?.id ?? 'competition'}
-        icon={def?.icon}
-        track={def?.bullet.track}
-        bulletLabel={def ? t(def.labelKey, def.label) : undefined}
-        eyebrow={t('competitions.eyebrow', 'Competitions')}
-        title={def ? t(def.labelKey, def.label) : t('competitions.title', 'Competitions')}
-        lead={def ? t(def.blurbKey, def.blurb) : undefined}
-      />
+      <div className={photo ? 'mt-6 grid items-center gap-8 lg:grid-cols-2 lg:gap-12' : 'mt-6'}>
+        <DetailMasthead
+          type={def?.id ?? 'competition'}
+          icon={def?.icon}
+          track={def?.bullet.track}
+          bulletLabel={def ? t(def.labelKey, def.label) : undefined}
+          eyebrow={t('competitions.eyebrow', 'Competitions')}
+          title={def ? t(def.labelKey, def.label) : t('competitions.title', 'Competitions')}
+          lead={def ? t(def.blurbKey, def.blurb) : undefined}
+        />
+
+        {photo && (
+          <PublicPagePhoto
+            photo={photo}
+            sizes="(min-width: 1440px) 700px, (min-width: 1024px) 50vw, 100vw"
+            className="my-0 [&_img]:aspect-[4/3]"
+          />
+        )}
+      </div>
 
       {!loading && !failed && <CompetitionAdminPanel competitions={competitions} />}
 

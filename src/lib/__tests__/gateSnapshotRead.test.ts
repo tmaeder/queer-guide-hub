@@ -41,7 +41,7 @@ describe('readGateSnapshot', () => {
 
   it('returns null for a snapshot older than the limit', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
-    stubFetch(200, [{ result: { a: 1 }, computed_at: minutesAgo(31), last_error: 'boom' }]);
+    stubFetch(200, [{ result: { a: 1 }, computed_at: minutesAgo(31), last_error: null }]);
     expect(await readGateSnapshot('https://x', 'k', 'tag_hygiene_stats')).toBeNull();
   });
 

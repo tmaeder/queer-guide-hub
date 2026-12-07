@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, type Variants } from 'motion/react';
-import { staggerItem } from '@/lib/motion';
+import { useMotionTokens, staggerItem } from '@/lib/motion';
 
 interface StaggerItemProps {
   children: React.ReactNode;
@@ -18,9 +18,10 @@ export const StaggerItem = ({
   variants = staggerItem,
   as = 'div',
 }: StaggerItemProps) => {
+  const { reduced, fadeUp } = useMotionTokens();
   const MotionTag = motion[as] as typeof motion.div;
   return (
-    <MotionTag className={className} variants={variants}>
+    <MotionTag className={className} variants={reduced ? fadeUp : variants}>
       {children}
     </MotionTag>
   );

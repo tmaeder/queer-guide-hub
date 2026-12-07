@@ -15,7 +15,7 @@ import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';
-import { formatEventTime } from '@/lib/event-time';
+import { hasPendingEventTime, formatEventTime } from '@/lib/event-time';
 import { useTranslation } from 'react-i18next';
 import { TripAction } from '@/components/trips/TripAction';
 import { useEntityTripStatus } from '@/hooks/useEntityTripStatus';
@@ -82,11 +82,13 @@ export function EventHoverCard({
   const showSaveBtn = !!onSaveToTrip || !!enableSaveToTrip;
 
   const img = (event.images ?? []).find((u) => !!u);
-  const dateRange = formatEventTime(
-    event.start_date,
-    event.end_date,
-    (event as { timezone?: string | null }).timezone,
-  );
+  const dateRange = hasPendingEventTime(event)
+    ? t('events.detail.timePending', 'Time to be announced')
+    : formatEventTime(
+        event.start_date,
+        event.end_date,
+        (event as { timezone?: string | null }).timezone,
+      );
   const location = [event.venue_name, event.city].filter(Boolean).join(', ');
   const tu = relativeLabel(event.start_date, t);
   // eslint-disable-next-line react-hooks/purity -- past/future check against current time; minute-level staleness is acceptable for a hover card label.

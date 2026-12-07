@@ -48,7 +48,9 @@ jobs:
     # fully-shipped deploy before (run of d9f5a26dd, 19m25s in the smoke step,
     # painted green-and-shipped as red), so the retry path must not push a
     # normal run anywhere near it.
-    timeout-minutes: 25
+    # Add six minutes for the image capability barrier without reducing smoke time.
+    # Preserve repair headroom while adding bounded hosted-service verification.
+    timeout-minutes: 38
     permissions:
       contents: read
       deployments: write
@@ -107,6 +109,24 @@ jobs:
       # `immutable` for a year, and no single-edge check sees it (2026-11-20,
       # Eyebrow-* and IntentPageLayout-* on the Newark edge). Best effort: a
       # failure leaves an empty file and the smoke step skips the purge.
+      - name: Wait for compatible image delivery
+        timeout-minutes: 6
+        run: |
+          # Publishing webp-v3 URLs before the Worker understands them can
+          # cache unsupported AVIF inputs under the new source-cache version.
+          ready=false
+          for attempt in $(seq 1 36); do
+            if curl -fsS --max-time 5 "https://img.queer.guide/__health?release=$GITHUB_SHA-$attempt" | jq -e '.capabilities | index("pexels-webp-v3") != null' > /dev/null; then
+              ready=true
+              break
+            fi
+            sleep 5
+          done
+          if [ "$ready" != true ]; then
+            echo "::error::Image Worker must support pexels-webp-v3 before publishing this frontend"
+            exit 1
+          fi
+
       - name: Save the live asset list
         run: |
           curl -fsS --max-time 15 "$SITE_URL/asset-list.txt?cb=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
@@ -114,6 +134,7 @@ jobs:
           echo "previous build listed $(grep -c '^/assets/' "$PREV_ASSET_LIST" || true) asset(s)"
 
       - name: Deploy to Cloudflare Pages
+        id: pages_deploy
         uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -197,6 +218,7 @@ jobs:
       # Keep the browser checks inside the serialized deploy, after any asset
       # repair. A UI regression fails the job without triggering a re-upload.
       - name: Set up Chromium for production smoke tests
+        if: ${{ !cancelled() && steps.pages_deploy.outcome == 'success' }}
         uses: ./.github/actions/setup-playwright
         timeout-minutes: 5
 
@@ -220,3 +242,57 @@ jobs:
           npx --no-install playwright test e2e/icon-proportions.spec.ts \
             --project=chromium --no-deps --workers=1 --retries=0 --reporter=list
           verify_build after
+
+      - name: Verify production crawler HTML and private inbox realtime
+        if: ${{ !cancelled() && steps.pages_deploy.outcome == 'success' }}
+        timeout-minutes: 5
+        env:
+          E2E_BASE_URL: ${{ env.SITE_URL }}
+          E2E_ADMIN_EMAIL: ${{ secrets.E2E_ADMIN_EMAIL }}
+          E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
+          E2E_AUTH_STATE_OUTPUT: ${{ runner.temp }}/production-services-admin.json
+          E2E_STORAGE_STATE: ${{ runner.temp }}/production-services-admin.json
+          PLAYWRIGHT_JSON_OUTPUT_NAME: service-reports/results.json
+        run: |
+          : "${E2E_ADMIN_EMAIL:?Production service checks require E2E_ADMIN_EMAIL}"
+          : "${E2E_ADMIN_PASSWORD:?Production service checks require E2E_ADMIN_PASSWORD}"
+          verify_build() {
+            local live_sha
+            live_sha=$(curl --fail --silent --show-error --max-time 15 \
+              -H 'Cache-Control: no-cache' \
+              "$E2E_BASE_URL/build-id.txt?services=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$1")
+            if [[ "$live_sha" != "$GITHUB_SHA" ]]; then
+              echo "::error::Production build mismatch ($1): expected $GITHUB_SHA, got ${live_sha:-<empty>}."
+              return 1
+            fi
+          }
+
+          verify_build before
+          mkdir -p service-reports
+          set -o pipefail
+          if npx --no-install playwright test e2e/competitions.spec.ts e2e/messages.spec.ts \
+            --project=chromium --workers=1 --retries=0 --trace=off \
+            --grep 'authenticate as admin|a crawler is served real prose, not an empty shell|the inbox realtime channel joins its private topic' \
+            --reporter=list,json --output=service-reports/test-results 2>&1 | tee service-reports/run.log; then
+            test_status=0
+          else
+            test_status=$?
+          fi
+          verify_build after
+          node scripts/ci/check-critical-skips.mjs service-reports/results.json --production
+          exit "$test_status"
+
+      - name: Remove production service authentication state
+        if: always()
+        run: rm -f "${{ runner.temp }}/production-services-admin.json"
+
+      - name: Upload production service report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        timeout-minutes: 1
+        continue-on-error: true
+        with:
+          name: production-services-${{ github.run_id }}-${{ github.run_attempt }}
+          path: service-reports/
+          if-no-files-found: ignore
+          retention-days: 14

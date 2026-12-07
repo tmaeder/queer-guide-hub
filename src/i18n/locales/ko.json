@@ -1710,6 +1710,7 @@
     "rsvpEmptyAnon": "아직 참석 응답이 없어요. 로그인하고 첫 번째가 되어 보세요.",
     "peopleYouMayKnow": "알아둘 만한 사람들",
     "detail": {
+      "timePending": "시간은 추후 안내",
       "eyebrow": "이벤트",
       "sections": "섹션",
       "section": {
@@ -2767,7 +2768,9 @@
       "unread": "받은편지함, 읽지 않음 {{count}} 개"
     },
     "hub": {
-      "unread": "허브, 읽지 않음 {{count}} 개"
+      "unread": "허브, 읽지 않음 {{count}} 개",
+      "friendsOnline_one": "온라인 친구 {{count}}명",
+      "friendsOnline_other": "온라인 친구 {{count}}명"
     }
   },
   "pages": {
@@ -4902,7 +4905,19 @@
     "safetyTitle": "만나기 전에 법률 확인",
     "goingOutCity": "{{city}}의 바, 카페, 클럽은 '외출'에 있습니다",
     "goingOutAll": "바, 카페, 클럽은 '외출'에 있습니다",
-    "searchMembers": "회원 검색"
+    "searchMembers": "회원 검색",
+    "onlineFriends": {
+      "title": "지금 온라인",
+      "empty": "온라인 친구가 없어요.",
+      "optInNote": "온라인 상태를 공유하는 친구만 여기에 표시돼요.",
+      "ownStatus": "내 온라인 상태",
+      "isOnline": "{{name}}, 온라인",
+      "more": "{{count}}명 더 온라인",
+      "online": "온라인",
+      "messageName": "{{name}}에게 메시지",
+      "message": "메시지",
+      "allFriends": "모든 친구"
+    }
   },
   "hub": {
     "title": "내 허브",

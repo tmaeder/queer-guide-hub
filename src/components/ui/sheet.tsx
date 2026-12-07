@@ -2,6 +2,8 @@ import * as React from 'react';
 import { createPortal } from 'react-dom';
 import { X } from '@/components/icons';
 import { cn } from '@/lib/utils';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { durationMs } from '@/lib/animation';
 
 const SheetContext = React.createContext<{
   open: boolean;
@@ -110,24 +112,30 @@ interface SheetContentProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 const sideClasses: Record<SheetSide, string> = {
-  right:
-    'inset-y-0 right-0 h-full w-full sm:w-[400px] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right',
-  left: 'inset-y-0 left-0 h-full w-full sm:w-[400px] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left',
-  top: 'inset-x-0 top-0 w-full data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top',
-  bottom:
-    'inset-x-0 bottom-0 w-full data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom',
+  right: 'inset-y-0 right-0 h-full w-full sm:w-[400px]',
+  left: 'inset-y-0 left-0 h-full w-full sm:w-[400px]',
+  top: 'inset-x-0 top-0 w-full',
+  bottom: 'inset-x-0 bottom-0 w-full',
 };
 
 const SheetContent = React.forwardRef<HTMLDivElement, SheetContentProps>(
   ({ className, children, side = 'right', ...props }, ref) => {
     const { open, onOpenChange } = React.useContext(SheetContext);
+    const reduced = useReducedMotion();
+    const [present, setPresent] = React.useState(open);
+    if (open && !present) setPresent(true);
+    React.useEffect(() => {
+      if (open) return;
+      const timer = setTimeout(() => setPresent(false), reduced ? 0 : durationMs.instant);
+      return () => clearTimeout(timer);
+    }, [open, reduced]);
     const titleId = React.useId();
     const [hasTitle, setHasTitle] = React.useState(false);
     const registerTitle = React.useCallback(() => setHasTitle(true), []);
     const titleCtx = React.useMemo(() => ({ titleId, registerTitle }), [titleId, registerTitle]);
 
     React.useEffect(() => {
-      if (!open) return;
+      if (!open && !present) return;
       const handleKey = (e: KeyboardEvent) => {
         if (e.key === 'Escape') onOpenChange(false);
       };
@@ -138,7 +146,7 @@ const SheetContent = React.forwardRef<HTMLDivElement, SheetContentProps>(
         document.removeEventListener('keydown', handleKey);
         document.body.style.overflow = prev;
       };
-    }, [open, onOpenChange]);
+    }, [open, present, onOpenChange]);
 
     const dialogRefCallback = React.useCallback(
       (node: HTMLDivElement | null) => {
@@ -155,13 +163,14 @@ const SheetContent = React.forwardRef<HTMLDivElement, SheetContentProps>(
       [ref],
     );
 
-    if (!open) return null;
+    if (!open && !present) return null;
     if (typeof document === 'undefined') return null;
 
     return createPortal(
       <div className="fixed inset-0 z-50">
         <div
-          className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-normal"
+          className="motion-surface motion-overlay fixed inset-0 bg-black/60 backdrop-blur-sm"
+          data-state={open ? 'open' : 'closed'}
           onClick={() => onOpenChange(false)}
           aria-hidden="true"
         />
@@ -174,8 +183,9 @@ const SheetContent = React.forwardRef<HTMLDivElement, SheetContentProps>(
           aria-labelledby={hasTitle ? titleId : undefined}
           tabIndex={-1}
           data-state={open ? 'open' : 'closed'}
+          data-side={side}
           className={cn(
-            'fixed bg-surface-container-highest p-6 transition-transform duration-normal ease-[cubic-bezier(0.22,1,0.36,1)] overflow-auto',
+            'motion-surface motion-sheet fixed bg-surface-container-highest p-6 overflow-auto',
             'rounded-panel',
             sideClasses[side],
             className,

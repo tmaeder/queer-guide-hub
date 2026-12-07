@@ -13,8 +13,9 @@ export async function checkMonitors(db: ReturnType<typeof getServiceClient>) {
     const urls=(monitor.source_urls as string[]).slice(0,1), results=[]
     for(const url of urls) {
       try {
-        const page=await fetchFestivalPage(url,url), hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(page.body))
-        results.push({url,status:'checked',sha256:[...new Uint8Array(hash)].map(b=>b.toString(16).padStart(2,'0')).join('')})
+        const page=await fetchFestivalPage(url,url,'monitor')
+        const hash=page.documentHash??[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(page.body)))].map(b=>b.toString(16).padStart(2,'0')).join('')
+        results.push({url,status:'checked',sha256:hash})
       } catch(error) {results.push({url,status:'error',reason:(error as Error).message.slice(0,180)})}
     }
     const {error:save}=await db.from('festival_programme_monitors').update({last_checked_at:new Date().toISOString(),last_result:{sources:results,programme_coverage:'requires_count_verification'}}).eq('festival_id',monitor.festival_id)

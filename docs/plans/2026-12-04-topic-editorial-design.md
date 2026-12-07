@@ -31,3 +31,21 @@ Reviewed expansion adds 49 distinct sources: 29 photographs and 20 clips, coveri
 User requested more strong matches from QG Pictures, Pexels or Unsplash, using distinct unused sources only. Continue the approved explicit registry and illustrative video treatment. Review 24 additional matches: 20 newly sourced photographs, three unused library photographs and one unused library clip. Keep literal descriptions, photographer/source credits, license links and downloaded-file provenance. Preserve existing sources and leave unmatched topics unchanged. Verify source IDs and original hashes against current curation, review source subjects and complete clip trims, run focused tests and browser checks, then deploy and verify live files and playback.
 
 Final curation: 23 photos and one clip. Reject the Yoga clip because wide bento cropping obscures the balance; Yoga receives a clear posture photograph and Meditation receives a separate seated-meditation photograph. Source ID and original-file hash checks reject existing or duplicate sources.
+
+## Continued strong-match curation
+
+User requested continuing the remaining topic pages with distinct unused sources from QG Pictures, Pexels or Unsplash. Select direct subject and activity matches after reading the actual topic definitions. This continuation adds 24 reviewed sources: 21 photographs and three illustrative clips, bringing the registry to 171 destinations. One original file comes from QG Pictures; 23 are newly sourced. Preserve existing media assignments, flags, diagrams, gates and the current editorial bento. Keep source and license credits, hashed optimized derivatives, silent autoplay without controls, flexible video fit and reduced-motion posters. Check source IDs and original hashes against current media, inspect full clip trims and final crops, run tests and browser checks, deploy and verify live assets.
+
+
+## Further distinct-source curation
+
+Continue user-approved strong-match sourcing. Add 14 article topics using 13 photographs and one silent illustrative espresso clip, including one unused QG Pictures source. Read current topic definitions and publication roles before assignment; omit utility pages and reject ambiguous source labels or clips that leave the bento crop. Preserve all 171 existing assignments, editorial layout, flags, diagrams and gates. Record credits, source/license URLs and original hashes; check source and perceptual uniqueness, full clip trims and mobile/desktop crops. Test, deploy and verify live media and browser behavior.
+
+
+## December 5 continuation
+
+Continue approved distinct-source curation with 13 more article topics: 12 photos and one six-second illustrative massage-oil clip. Fresh library scan finds 377 photos and 97 videos, including 31 new photographs. Two selected originals come from those additions, with source context checked for CSD Stuttgart and the depicted peaked leather cap. A newly sourced protest photograph illustrates peaceful assembly. Verify current active article roles, retain all 185 existing assignments, and reject unverified building identities and inferred medical/identity labels. Preserve editorial bento, gates, flags and reduced-motion behavior. Record crop provenance, original hashes and source credits; review full clip crop, check uniqueness, run tests, deploy and verify live files and browser behavior.
+
+The concurrent general-page release assigned the same Porto Pride original. Replace the topic assignment with a distinct, unused protest photograph and retain the previous hashed derivative for cached clients. Add a regression checking normalized source IDs across topic and general-page registries.
+
+Continue with four directly matched, unused Unsplash photographs: Becoming for Memoir, Walter Isaacson’s Steve Jobs for Biography, a copper IUD photographed by Reproductive Health Supplies Coalition, and a Ganesha figurine for Hindu. Verify current active article roles and free source licenses; use literal alt text and focused crops. Preserve all 198 prior assignments. Recheck source IDs against general-page media and public provenance, review mobile/desktop crops, and run existing media, routing and video behavior checks. Keep release pending during the separate schema-cache recovery hold.

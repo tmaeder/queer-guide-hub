@@ -21,6 +21,15 @@ function fixture() {
 afterEach(() => vi.restoreAllMocks());
 
 describe('image CDN HEAD requests', () => {
+  it('reports source-format capability without reading image storage or caching deployment health', async () => {
+    const { bucket, env, request } = fixture();
+    const response = await worker.fetch(request('GET', '__health'), env, context);
+    expect(await response.json()).toEqual({ status: 'ok', capabilities: ['pexels-webp-v3'] });
+    expect(response.headers.get('Cache-Control')).toBe('no-store');
+    expect(await (await worker.fetch(request('HEAD', '__health'), env, context)).text()).toBe('');
+    expect(bucket.head).not.toHaveBeenCalled();
+    expect(bucket.get).not.toHaveBeenCalled();
+  });
   it('returns GET image metadata without opening or transferring the object body', async () => {
     const { bucket, env, request } = fixture();
     const head = await worker.fetch(request('HEAD'), env, context);
@@ -64,7 +73,7 @@ describe('image CDN HEAD requests', () => {
   it('strips the uncached SVG thumbnail body while retaining GET metadata', async () => {
     const { bucket, env, request } = fixture();
     const cancelled = vi.fn();
-    bucket.head.mockResolvedValue(null);
+    bucket.head.mockResolvedValueOnce(metadata).mockResolvedValueOnce(null);
     bucket.get.mockResolvedValueOnce(null).mockResolvedValueOnce({ ...metadata,
       httpMetadata: { contentType: 'image/svg+xml' }, body: new ReadableStream({ cancel: cancelled }),
     });
@@ -114,14 +123,14 @@ describe('image CDN deletion', () => {
       }
     }
   });
-  it('removes thumbnail bytes generated after deletion won the race', async () => {
+  it.each(['remote', 'upload'])('removes %s thumbnail bytes generated after deletion won the race', async (kind) => {
     const { bucket, env, request } = fixture();
-    const key = `remote/${'b'.repeat(64)}`, thumb = `thumb/${key}`;
+    const key = kind === 'remote' ? `remote/${'b'.repeat(64)}` : 'cms-media-owner/abcdef.webp', thumb = `thumb/${key}`;
     let deleted = false;
     const revoked = { ...metadata, customMetadata: { revoked: 'true' } };
     const remove = vi.fn().mockResolvedValue(undefined);
     Object.assign(bucket, { delete: remove });
-    bucket.head.mockImplementation(async () => deleted ? revoked : metadata);
+    bucket.head.mockImplementation(async () => deleted ? kind === 'remote' ? revoked : null : metadata);
     bucket.get.mockResolvedValueOnce(null).mockResolvedValueOnce({ ...metadata, body: new Blob([bytes]).stream() });
     vi.stubGlobal('fetch', vi.fn(async () => {
       deleted = true;
@@ -135,6 +144,13 @@ describe('image CDN deletion', () => {
       expect(remove).toHaveBeenCalledTimes(2);
       expect(remove.mock.invocationCallOrder[1]).toBeGreaterThan(bucket.put.mock.invocationCallOrder[0]);
     } finally { vi.unstubAllGlobals(); }
+  });
+  it.each(['GET', 'HEAD'])('rejects orphaned ordinary thumbnails on %s', async (method) => {
+    const { bucket, env, request } = fixture();
+    bucket.head.mockResolvedValue(null);
+    const response = await worker.fetch(request(method, 'thumb/cms-media-owner/abcdef.webp'), env, context);
+    expect(response.status).toBe(404);
+    expect(bucket.get).not.toHaveBeenCalled();
   });
   it('checks revocation again when original GET follows an earlier source HEAD', async () => {
     const { bucket, env, request } = fixture();
@@ -197,6 +213,32 @@ describe('revocable resized images', () => {
     const { env, request } = fixture();
     vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('network unavailable'));
     expect((await worker.fetch(request('GET', path), env, context)).status).toBe(502);
+  });
+  it('checks the archived R2 master before transforming a legacy Storage alias', async () => {
+    const { bucket, env, request } = fixture();
+    const source = 'https://xqeacpakadqfxjxjcewc.supabase.co/storage/v1/object/public/avatars/user/photo.webp';
+    const token = btoa(source).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(source));
+    const key = 'remote/' + [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('');
+    const network = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(bytes));
+    const legacy = 'resize/width=64,quality=75,format=auto/r/' + token;
+    expect((await worker.fetch(request('GET', legacy), env, context)).status).toBe(200);
+    expect(bucket.head).toHaveBeenCalledWith(key);
+    expect(network.mock.calls[0][0]).toBe('https://img-origin.queer.guide/' + key);
+    bucket.head.mockResolvedValue({ ...metadata, customMetadata: { revoked: 'true' } } as Metadata);
+    network.mockClear();
+    for (const method of ['GET', 'HEAD']) {
+      const denied = await worker.fetch(request(method, legacy), env, context);
+      expect(denied.status).toBe(404);
+      expect(denied.headers.get('Cache-Control')).toContain('must-revalidate');
+    }
+    expect(network).not.toHaveBeenCalled();
+  });
+  it.each(['https://merchant.example/photo.webp','https://xqeacpakadqfxjxjcewc.supabase.co/storage/v1/object/sign/private/photo.webp?token=private'])('rejects unsupported legacy resize sources: %s', async (source) => {
+    const { bucket, env, request } = fixture();
+    const token = btoa(source).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    expect((await worker.fetch(request('GET', 'resize/width=64/r/'+token), env, context)).status).toBe(400);
+    expect(bucket.head).not.toHaveBeenCalled();
   });
   it('rejects invalid transformations before reading storage', async () => {
     const { bucket, env, request } = fixture();

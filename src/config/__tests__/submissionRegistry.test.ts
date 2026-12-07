@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { SUBMISSION_ROUTE_TYPES } from '../submissionRouteTypes';
 import {
   submissionRegistry,
   submissionTypes,
@@ -8,6 +9,9 @@ import {
 } from '../submissionRegistry';
 
 describe('submissionRegistry', () => {
+  it('keeps lightweight route identifiers aligned with every supported form', () => {
+    expect([...SUBMISSION_ROUTE_TYPES].sort()).toEqual(Object.keys(submissionRegistry).sort());
+  });
   it('exposes every supported content type', () => {
     expect(Object.keys(submissionRegistry).sort()).toEqual([
       'event',

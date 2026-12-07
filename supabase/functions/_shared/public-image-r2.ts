@@ -36,7 +36,9 @@ export async function purgeR2ImageCache(files: string[]): Promise<void> {
   const token = Deno.env.get('CLOUDFLARE_CACHE_PURGE_TOKEN') || Deno.env.get('CLOUDFLARE_API_TOKEN')
   const zone = Deno.env.get('CLOUDFLARE_ZONE_ID')
   if (!token || !zone) throw new Error('Cloudflare cache purge not configured')
-  // Purging the source invalidates its Cloudflare-resized variants.
+  // Resizer source cache keys include format negotiation queries.
+  files = [...new Set(files.flatMap(file => /^https:\/\/img\.queer\.guide\/r\/[A-Za-z0-9_-]+$/.test(file)
+    ? [file, `${file}?source_format=webp`, `${file}?source_format=webp-v2`] : [file]))]
   const purged = await fetch(`https://api.cloudflare.com/client/v4/zones/${zone}/purge_cache`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
@@ -45,8 +47,7 @@ export async function purgeR2ImageCache(files: string[]): Promise<void> {
   })
   const status = await purged.json()
   if (!purged.ok || status.success !== true) throw new Error(`Cloudflare cache purge failed: ${purged.status}`)
-  // A legacy pull-through source is a Worker URL. Single-file purges can leave
-  // its transformed variants cached, so revoke the source's whole cache prefix.
+  // Invalidate legacy source entries; revocable delivery checks R2 independently.
   const legacyPrefixes = [...new Set(files.filter(file => /^https:\/\/img\.queer\.guide\/r\/[A-Za-z0-9_-]+$/.test(file))
     .flatMap(file => [file, file.replace(CDN, ORIGIN)]).map(file => file.replace(/^https:\/\//, '')))]
   if (legacyPrefixes.length) {

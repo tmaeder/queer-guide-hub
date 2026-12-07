@@ -1,5 +1,5 @@
 import type { PrideCalendarEvent } from '@/hooks/usePrideCalendar';
-import type { ProgrammeChild } from '@/utils/prideProgramme';
+import { isDateOnlyProgrammeChild, type ProgrammeChild } from '@/utils/prideProgramme';
 
 function pad(n: number): string {
   return n.toString().padStart(2, '0');
@@ -141,12 +141,24 @@ export function buildProgrammeIcs(
   for (const child of children) {
     const summary =
       child.programme_official === false ? `${child.title} (satellite event)` : child.title;
+    const dates = isDateOnlyProgrammeChild(child)
+      ? [
+          `DTSTART;VALUE=DATE:${toIcsDate(child.start_date).slice(0, 8)}`,
+          ...(child.end_date
+            ? [
+                `DTEND;VALUE=DATE:${toIcsDate(new Date(Date.parse(child.end_date) + 86400000).toISOString()).slice(0, 8)}`,
+              ]
+            : []),
+        ]
+      : [
+          `DTSTART:${toIcsDate(child.start_date)}`,
+          `DTEND:${toIcsDate(child.end_date ?? child.start_date)}`,
+        ];
     lines.push(
       'BEGIN:VEVENT',
       `UID:${child.id}@queer.guide`,
       `DTSTAMP:${stamp}`,
-      `DTSTART:${toIcsDate(child.start_date)}`,
-      `DTEND:${toIcsDate(child.end_date ?? child.start_date)}`,
+      ...dates,
       `SUMMARY:${escape(summary)}`,
       `LOCATION:${escape(child.venue_name || child.address || '') || escape(location)}`,
       `URL:https://queer.guide/events/${child.slug}`,

@@ -1,3 +1,7 @@
+import { KnowledgeHeader } from '@/components/knowledge/KnowledgeHeader';
+import { KnowledgePhoto } from '@/components/knowledge/KnowledgeSectionIntro';
+import { KNOWLEDGE_CATEGORY_PHOTOS } from '@/config/knowledgeCategoryPhotos';
+import { KNOWLEDGE_PHOTOS_BY_SECTION } from '@/config/knowledgeEditorial';
 import { knowledgeSectionForTag } from '@/config/knowledgeSections';
 import { KnowledgeReferences } from '@/components/knowledge/KnowledgeReferences';
 import { useReferenceTaxonomy } from '@/hooks/useReferenceTaxonomy';
@@ -428,6 +432,12 @@ export default function TagDetail() {
   const articlePhoto = sexRelationshipArticlePhoto(tag?.slug ?? '');
   const topicMedia = knowledgeTopicMediaForSlug(tag?.slug ?? '');
   const hasArticleMedia = Boolean(topicMedia || articlePhoto);
+  const knowledgeSection = tag ? knowledgeSectionForTag(tag) : undefined;
+  const primaryCategory =
+    tag?.categories?.find((category) => category.is_primary) ?? tag?.categories?.[0];
+  const categoryPhoto =
+    (primaryCategory?.slug && KNOWLEDGE_CATEGORY_PHOTOS[primaryCategory.slug]) ||
+    KNOWLEDGE_PHOTOS_BY_SECTION[knowledgeSection?.id ?? 'culture'];
   const showPhoto = useMemo(
     () =>
       Boolean(tag) &&
@@ -557,7 +567,6 @@ export default function TagDetail() {
   // Published to the global bar rather than hand-rolled. The page used to
   // render its own <button> trail that called back into the index page's view
   // state, which is why the component took three `onSet*` props.
-  const knowledgeSection = tag ? knowledgeSectionForTag(tag) : undefined;
   const breadcrumbs = useMemo(() => {
     if (!tag) return null;
     return [
@@ -1129,6 +1138,7 @@ export default function TagDetail() {
       affirmed={ageAffirmation.affirmed}
       onDecline={() => navigate('/tags')}
     >
+      <KnowledgeHeader section={knowledgeSection?.id} compact intro={<></>} />
       <SinglePage
         type="tag"
         layout="editorial"
@@ -1166,7 +1176,9 @@ export default function TagDetail() {
             <div className="knowledge-flag-context">
               <TagFlagRailCard tagSlug={tag.slug} />
             </div>
-          ) : undefined
+          ) : (
+            <KnowledgePhoto photo={categoryPhoto} priority />
+          )
         }
         lead={
           displayDescription ? (

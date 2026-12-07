@@ -66,10 +66,10 @@ export function ReviewImage({ src, label }: { src: string; label: string }) {
     );
   }
   return (
-    <figure className="w-40 space-y-1">
+    <figure className="w-full max-w-40 space-y-1">
       <button
         type="button"
-        className="block aspect-[4/3] w-40 overflow-hidden rounded-element bg-muted"
+        className="block aspect-[4/3] w-full overflow-hidden rounded-element bg-muted"
         title="Open full size"
         onClick={() => setOpen(true)}
       >

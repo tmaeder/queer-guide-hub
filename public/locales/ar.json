@@ -1716,6 +1716,7 @@
     "rsvpEmptyAnon": "[AR] No RSVPs yet. Sign in to be the first.",
     "peopleYouMayKnow": "[AR] People you may know",
     "detail": {
+      "timePending": "سيُعلن الوقت لاحقًا",
       "eyebrow": "[AR] Event",
       "sections": "[AR] Sections",
       "section": {
@@ -2777,7 +2778,13 @@
       "unread": "صندوق الوارد، {{count}} غير مقروءة"
     },
     "hub": {
-      "unread": "المركز، {{count}} غير مقروءة"
+      "unread": "المركز، {{count}} غير مقروءة",
+      "friendsOnline_zero": "لا أصدقاء متصلون",
+      "friendsOnline_one": "صديق واحد متصل",
+      "friendsOnline_two": "صديقان متصلان",
+      "friendsOnline_few": "{{count}} أصدقاء متصلون",
+      "friendsOnline_many": "{{count}} صديقًا متصلًا",
+      "friendsOnline_other": "{{count}} صديق متصل"
     }
   },
   "pages": {
@@ -4916,7 +4923,19 @@
     "safetyTitle": "تحقّق من القانون قبل اللقاء",
     "goingOutCity": "الحانات والمقاهي والنوادي في {{city}} موجودة في الخروج",
     "goingOutAll": "الحانات والمقاهي والنوادي موجودة في الخروج",
-    "searchMembers": "البحث عن الأعضاء"
+    "searchMembers": "البحث عن الأعضاء",
+    "onlineFriends": {
+      "title": "متصل الآن",
+      "empty": "لا يوجد أصدقاء متصلون.",
+      "optInNote": "يظهر هنا فقط الأصدقاء الذين يشاركون حالة اتصالهم.",
+      "ownStatus": "حالة اتصالك",
+      "isOnline": "{{name}}، متصل",
+      "more": "{{count}} آخرون متصلون",
+      "online": "متصل",
+      "messageName": "راسل {{name}}",
+      "message": "رسالة",
+      "allFriends": "كل الأصدقاء"
+    }
   },
   "hub": {
     "title": "مركزك",

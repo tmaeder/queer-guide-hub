@@ -4,7 +4,7 @@ import { format } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { TransitIcon } from '@/components/transit/TransitIcon';
-import { byDay, laneSpan, type ProgrammeChild } from '@/utils/prideProgramme';
+import { byDay, isDateOnlyProgrammeChild, type ProgrammeChild } from '@/utils/prideProgramme';
 import { byType, isParade, shouldOfferTypeToggle } from '@/utils/eventProgrammeView';
 import { useEventTypeOptions } from '@/lib/eventTypes';
 import { isProgrammeRole, PROGRAMME_ROLE_LABELS } from '@/lib/programmeRoles';
@@ -81,26 +81,45 @@ function fmtTime(iso: string, zone?: string | null): string {
   return hm;
 }
 
-function fmtSpan(children: readonly ProgrammeChild[]): string {
-  const span = laneSpan(children);
-  if (!span) return '';
-  const [start, end] = span;
-  const sameDay = format(start, 'yyyy-MM-dd') === format(end, 'yyyy-MM-dd');
-  return sameDay ? format(start, 'd MMM') : `${format(start, 'd MMM')} – ${format(end, 'd MMM')}`;
+function fmtSpan(children: readonly ProgrammeChild[], zone?: string | null): string {
+  const localDay = zone ? new Intl.DateTimeFormat('en-CA', { timeZone: zone }) : null;
+  const days = children
+    .flatMap((child) => {
+      const start = new Date(child.start_date);
+      if (Number.isNaN(start.getTime())) return [];
+      const end = new Date(child.end_date ?? child.start_date);
+      return [start, end < start || Number.isNaN(end.getTime()) ? start : end].map((date) =>
+        isDateOnlyProgrammeChild(child)
+          ? date.toISOString().slice(0, 10)
+          : (localDay?.format(date) ?? format(date, 'yyyy-MM-dd')),
+      );
+    })
+    .sort();
+  if (!days.length) return '';
+  const label = (day: string) =>
+    new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'UTC',
+      day: 'numeric',
+      month: 'short',
+    }).format(new Date(`${day}T00:00:00Z`));
+  const first = days[0],
+    last = days[days.length - 1];
+  return first === last ? label(first) : `${label(first)} – ${label(last)}`;
 }
 
 /** Human label for an `event_type` slug, from the vocabulary the admin form uses. */
 
 function ProgrammeRow({ child, zone }: { child: ProgrammeChild; zone?: string | null }) {
   const { t } = useTranslation();
-  const time = fmtTime(child.start_date, zone);
+  const dateOnly = isDateOnlyProgrammeChild(child);
+  const time = dateOnly ? '' : fmtTime(child.start_date, zone);
   const place = child.venue_name || child.address || '';
 
   return (
     <li className="relative">
       <div className="flex items-baseline gap-4 border-b border-border-hairline py-2">
         <span className="w-14 shrink-0 text-13 tabular-nums text-muted-foreground">
-          {time || fmtDay(child.start_date, zone).split(',')[0]}
+          {time || fmtDay(child.start_date, dateOnly ? 'UTC' : zone).split(',')[0]}
         </span>
         <span className="min-w-0 flex-1">
           <span className="block font-bold">{child.title}</span>
@@ -227,7 +246,7 @@ export function EventProgramme({
             <h3 id="programme-parade" className="text-title font-bold">
               {t('events.programme.parade', 'Parade')}
             </h3>
-            <span className="text-13 text-muted-foreground">{fmtSpan(parades)}</span>
+            <span className="text-13 text-muted-foreground">{fmtSpan(parades, zone)}</span>
           </div>
           <ul className="list-none p-0">
             {parades.map((c) => (
@@ -265,7 +284,7 @@ export function EventProgramme({
             <Group
               key={day}
               id={day}
-              title={fmtDay(group[0].start_date, zone)}
+              title={fmtDay(group[0].start_date, isDateOnlyProgrammeChild(group[0]) ? 'UTC' : zone)}
               entries={group}
               isToday={day === todayKey}
               zone={zone}
@@ -276,7 +295,7 @@ export function EventProgramme({
               key={type}
               id={type}
               title={typeLabel(type)}
-              span={fmtSpan(group)}
+              span={fmtSpan(group, zone)}
               entries={group}
               zone={zone}
             />

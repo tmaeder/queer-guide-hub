@@ -5,11 +5,18 @@ const QUERY = '(prefers-reduced-motion: reduce)';
 function subscribe(onChange: () => void) {
   const mql = window.matchMedia(QUERY);
   mql.addEventListener('change', onChange);
-  return () => mql.removeEventListener('change', onChange);
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  return () => {
+    mql.removeEventListener('change', onChange);
+    observer.disconnect();
+  };
 }
 
 function getSnapshot(): boolean {
-  return window.matchMedia(QUERY).matches;
+  return (
+    document.documentElement.classList.contains('reduce-motion') || window.matchMedia(QUERY).matches
+  );
 }
 
 /**

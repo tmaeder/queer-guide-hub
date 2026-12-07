@@ -52,16 +52,31 @@ export function buildCfImageUrl(
   ]
     .filter(Boolean)
     .join(',');
-  // User uploads can become private or be erased; validate their origin before serving a cached variant.
+  let legacyStorage = false;
+  let sourceFormat = 'webp-v2';
+  if (parsed.hostname === IMG_CDN_HOST && /^\/r\/[A-Za-z0-9_-]+$/.test(parsed.pathname)) {
+    try {
+      const token = parsed.pathname.slice(3).replace(/-/g, '+').replace(/_/g, '/');
+      const source = new URL(atob(token + '='.repeat((4 - (token.length % 4)) % 4)));
+      if (source.hostname === 'images.pexels.com') sourceFormat = 'webp-v3';
+      legacyStorage =
+        /\.supabase\.(co|in)$/.test(source.hostname) &&
+        source.pathname.startsWith('/storage/v1/object/public/');
+    } catch {
+      /* Invalid aliases fall through to normal image failure handling. */
+    }
+  }
+  // Validate erasable originals before serving a retained transformation.
   if (
     parsed.hostname === IMG_CDN_HOST &&
-    /-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}-/.test(parsed.pathname)
+    (legacyStorage ||
+      /-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}-/.test(parsed.pathname))
   ) {
     return `https://${IMG_CDN_HOST}/resize/${params}${parsed.pathname}`;
   }
   // Separate the resizer's source cache from older AVIF-negotiated masters.
   if (parsed.hostname === IMG_CDN_HOST && parsed.pathname.startsWith('/r/')) {
-    parsed.searchParams.set('source_format', 'webp-v2');
+    parsed.searchParams.set('source_format', sourceFormat);
   }
   return `https://${IMG_CDN_HOST}/cdn-cgi/image/${params}/${parsed.href}`;
 }

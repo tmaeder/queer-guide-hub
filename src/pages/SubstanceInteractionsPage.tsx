@@ -1,3 +1,5 @@
+import { KnowledgeSectionIntro } from '@/components/knowledge/KnowledgeSectionIntro';
+import { KNOWLEDGE_PHOTOS_BY_SECTION } from '@/config/knowledgeEditorial';
 import { KnowledgeReadingLinks } from '@/components/knowledge/KnowledgeReadingLinks';
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
@@ -8,7 +10,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { KnowledgeHeader } from '@/components/knowledge/KnowledgeHeader';
 import { TagsSectionNav } from '@/components/tags/index/TagsSectionNav';
-import { Eyebrow } from '@/components/ui/Eyebrow';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { useMeta } from '@/hooks/useMeta';
 import { interactionVisual, creditSources, INTERACTION_ORDER } from '@/lib/substanceRisk';
@@ -216,10 +217,30 @@ export default function SubstanceInteractionsPage() {
   // is the honest failure: silence rather than a wrong name.
   const credits = useMemo(() => creditSources(data?.sources ?? []), [data]);
 
+  const introduction = (
+    <KnowledgeSectionIntro
+      title={t('interactions.title', 'Drug interaction chart')}
+      introduction={t(
+        'interactions.intro',
+        'What happens when two substances are combined. Check a pair, or read the whole grid. This is a quick reference and not medical advice. A combination that is not listed is one the chart says nothing about, which is not the same as safe.',
+      )}
+      photo={KNOWLEDGE_PHOTOS_BY_SECTION.health}
+      primary={{
+        to: isLoading ? '/tags/health' : '#checker-h',
+        label: isLoading
+          ? t('knowledge.health', 'Health')
+          : t('interactions.checkTitle', 'Check a combination'),
+      }}
+      secondary={
+        isLoading ? undefined : { to: '/tags/health', label: t('knowledge.health', 'Health') }
+      }
+    />
+  );
+
   if (isLoading) {
     return (
       <>
-        <KnowledgeHeader section="health">
+        <KnowledgeHeader section="health" intro={introduction}>
           <TagsSectionNav active="interactions" />
         </KnowledgeHeader>
         <PageContainer>
@@ -231,21 +252,10 @@ export default function SubstanceInteractionsPage() {
 
   return (
     <>
-      <KnowledgeHeader section="health">
+      <KnowledgeHeader section="health" intro={introduction}>
         <TagsSectionNav active="interactions" />
       </KnowledgeHeader>
       <PageContainer>
-        <Eyebrow>{t('interactions.eyebrow', 'Harm reduction')}</Eyebrow>
-        <h2 className="mt-2 font-display text-display">
-          {t('interactions.title', 'Drug interaction chart')}
-        </h2>
-        <p className="mt-4 max-w-[68ch] text-body-lg leading-relaxed text-muted-foreground">
-          {t(
-            'interactions.intro',
-            'What happens when two substances are combined. Check a pair, or read the whole grid. This is a quick reference and not medical advice. A combination that is not listed is one the chart says nothing about, which is not the same as safe.',
-          )}
-        </p>
-
         <div className="mt-4">
           <KnowledgeReadingLinks
             links={[

@@ -68,11 +68,7 @@ export async function fetchOverpassElements(
       })
       let json: { elements?: unknown[]; remark?: string } | null = null
       if (res.ok) {
-        // A body that will not parse is UNKNOWN, and must not reach the
-        // classifier: `classifyOverpassResponse(200, null)` reads a missing
-        // element list as zero elements and answers `regional`, i.e. "nothing
-        // is mapped here" — the exact absence-of-evidence-as-evidence bug this
-        // module exists to prevent. Caught by its own test.
+        // Invalid JSON remains UNKNOWN, even when HTTP status is successful.
         try {
           json = await res.json()
         } catch {

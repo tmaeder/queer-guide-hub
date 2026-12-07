@@ -80,7 +80,7 @@ test('a brand page leads with the next edition and its programme', async ({ page
   ).toHaveAttribute('href', new RegExp(`/events/${edition.slug}$`));
   // The brand page links to the programme rather than repeating it: the
   // edition page owns that year's programme.
-  const seeProgramme = page.getByRole('link', { name: 'See the full programme' });
+  const seeProgramme = page.getByRole('link', { name: /^\d{4} edition$/ });
   await expect(seeProgramme).toHaveAttribute(
     'href',
     new RegExp(`/events/${edition.slug}#programme$`),
@@ -96,11 +96,11 @@ test('a brand page leads with the next edition and its programme', async ({ page
 test('an edition page links "Part of" to its brand', async ({ page, request }) => {
   const { edition, brand } = await pick(request);
   await page.goto(`/events/${edition.slug}`);
-  await expect(page.getByRole('link', { name: brand.name, exact: true }).first()).toHaveAttribute(
-    'href',
-    new RegExp(`/festivals/${brand.slug}$`),
-    { timeout: 30_000 },
-  );
+  await expect(
+    page
+      .getByRole('navigation', { name: 'Festival and edition' })
+      .getByRole('link', { name: brand.name, exact: true }),
+  ).toHaveAttribute('href', new RegExp(`/festivals/${brand.slug}$`), { timeout: 30_000 });
 });
 
 test('the feed card opens the programme without leaving the feed', async ({ page, request }) => {

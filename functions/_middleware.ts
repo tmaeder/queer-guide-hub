@@ -52,9 +52,9 @@ import {
 import { homepageJsonLd, breadcrumbJsonLd } from './_lib/jsonLd';
 import { datasetJsonLd } from './_lib/datasetJsonLd';
 import { getBranding, brandStyleTag, brandingMeta, brandFontPreloads } from './_lib/branding';
-import { isBotUserAgent } from './_lib/botUa';
+import { buildPublicHubLinksHtml } from './_lib/publicHubLinks';
+import { indexNowKeyResponse } from './_lib/indexNow';
 import { buildBodyHtml, buildNoscriptHtml } from './_lib/routeBody';
-import { buildHubLinksHtml } from './_lib/hubLinks';
 import { resolveDetailRoute, isDetailPath, resolveSlugRedirect } from './_lib/detail';
 import { spotsCanonical, spotsRedirect } from './_lib/spots';
 import { resolveLandingRoute, isOwnedLandingShape } from './_lib/landing';
@@ -248,6 +248,9 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   const { request, next, env } = context;
   const url = new URL(request.url);
   const { pathname } = url;
+
+  const indexNow = indexNowKeyResponse(request, env.INDEXNOW_KEY);
+  if (indexNow) return indexNow;
 
   const association = await proxyAppAssociation(request, env);
   if (association) return association;
@@ -820,18 +823,17 @@ export const onRequest: PagesFunction<Env> = async (context) => {
     rewriter.on('noscript', new NoscriptRewriter(noscriptHtml));
   }
 
-  const isBot = indexable && isBotUserAgent(request.headers.get('user-agent'));
   let hubLinked = false;
   if (reportPage?.indexable) {
     rewriter.on('#root', new RootBodyInjector(reportPage.body));
   } else if (indexable) {
     const bodyHtml =
       detail?.body ?? buildBodyHtml(basePath, { title: meta.title, description: meta.description });
-    // Data-driven content links for the hub pages. Inside the isBot branch on
-    // purpose: this is a Supabase round-trip, and a human page view must not
-    // pay for it. Detail pages already list their own children (cityDetail
-    // links its venues and events), so they are skipped.
-    const hubHtml = detail || !isBot ? '' : await buildHubLinksHtml(env, basePath);
+    // Unidentified crawlers (including Brave) need the same public discovery
+    // links. Cache only the public fragment, never nonce-bearing page HTML.
+    const hubHtml = detail
+      ? ''
+      : await buildPublicHubLinksHtml(context, basePath, await getBuildKey(env, request));
     hubLinked = hubHtml.length > 0;
     rewriter.on('#root', new RootBodyInjector(bodyHtml + hubHtml));
   }
@@ -840,27 +842,12 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   applySecurityHeaders(rewritten, cspNonce);
   if (negotiated) rewritten.headers.append('Vary', 'Accept');
 
-  // Vary on UA so downstream caches don't serve bot HTML to humans.
-  // We branch on User-Agent for indexable HTML responses, so downstream
-  // caches must vary on UA to avoid serving bot HTML to humans (or vice
-  // versa).
-  if (isBot || indexable) {
-    rewritten.headers.append('Vary', 'User-Agent');
-  }
-
-  // Detail pages are dynamic but row content changes infrequently — let the
-  // edge cache hold for 5 minutes to bound Supabase load.
   // Detail pages are dynamic but the row content changes infrequently —
   // let the edge cache hold for 5 minutes to bound Supabase load.
   if (detail) {
     rewritten.headers.set('Cache-Control', 'public, s-maxage=300, max-age=60');
   } else if (hubLinked) {
-    // A bot hub response now costs a Supabase round-trip, and crawlers re-hit
-    // hubs far more often than any single detail page. Cache it at the edge to
-    // bound that load. Safe against serving bot HTML to humans because
-    // `Vary: User-Agent` is already appended above for every indexable
-    // response — max-age is deliberately 0 so only the shared edge cache holds
-    // it, never a browser that might later be shown the human variant.
+    // Public link fragments use Cache API separately; page nonces stay fresh.
     rewritten.headers.set('Cache-Control', 'public, s-maxage=600, max-age=0, must-revalidate');
   }
 

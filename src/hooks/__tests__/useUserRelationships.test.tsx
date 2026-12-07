@@ -21,11 +21,21 @@ vi.mock('@/integrations/supabase/client', () => {
   };
 });
 
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import type { ReactNode } from 'react';
+
+function makeWrapper() {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return ({ children }: { children: ReactNode }) => (
+    <QueryClientProvider client={qc}>{children}</QueryClientProvider>
+  );
+}
+
 import { useUserRelationships } from '../useUserRelationships';
 
 describe('useUserRelationships', () => {
   it('should return expected shape', () => {
-    const { result } = renderHook(() => useUserRelationships());
+    const { result } = renderHook(() => useUserRelationships(), { wrapper: makeWrapper() });
     expect(result.current).toHaveProperty('relationships');
     expect(result.current).toHaveProperty('loading');
     expect(typeof result.current.addFriend).toBe('function');
@@ -35,7 +45,7 @@ describe('useUserRelationships', () => {
   });
 
   it('should start with empty relationships', () => {
-    const { result } = renderHook(() => useUserRelationships());
+    const { result } = renderHook(() => useUserRelationships(), { wrapper: makeWrapper() });
     expect(result.current.relationships).toEqual([]);
   });
 });

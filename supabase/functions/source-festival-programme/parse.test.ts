@@ -35,7 +35,7 @@ Deno.test('an explicit edition end does not receive another full calendar day',(
 Deno.test('discovers published programme links and rejects external, private and archived links', () => {
   const html='<a href="/programme">Programme</a><a href="/events/opening">Party</a><a href="https://evil.example/events">Events</a><a href="/archive/programme">Old</a><a href="/calendar.ics">Calendar</a>'
   assertEquals(programmeLinks(html,scan.website,scan.website), ['https://festival.example/programme','https://festival.example/calendar.ics','https://festival.example/events/opening'])
-  for (const url of ['http://127.0.0.1','http://169.254.169.254','https://name:secret@festival.example','https://gayout.com','file:///etc/passwd']) assertThrows(()=>festivalUrl(url))
+  for (const url of ['http://127.0.0.1','http://169.254.169.254','https://name:secret@festival.example','https://gayout.com','https://www.misterbandb.com/gay-events/italy/florence/gay-pride','https://travelgay.com','file:///etc/passwd']) assertThrows(()=>festivalUrl(url))
 })
 Deno.test('reads nested structured programme events without inventing dates',()=>{
   const parsed=programmeEvents(page([{'@graph':[event,{'@type':'Event',name:'Undated'}]}]),scan.website)

@@ -215,7 +215,7 @@ const NewsCardImpl = ({
     return (
       <article
         data-news-tile={tileTone}
-        className={`group relative flex h-full min-w-0 flex-col overflow-hidden rounded-panel transition-transform duration-200 hover:-translate-y-1 motion-reduce:transform-none [&_[data-slot=badge]]:self-start [&_[data-slot=badge]]:text-inherit [&_[data-slot=badge]]:border-current ${surfaces[tileTone]} ${className}`}
+        className={`group relative flex h-full min-w-0 flex-col overflow-hidden rounded-panel transition-transform duration-fast hover:-translate-y-0.5 motion-reduce:transform-none [&_[data-slot=badge]]:self-start [&_[data-slot=badge]]:text-inherit [&_[data-slot=badge]]:border-current ${surfaces[tileTone]} ${className}`}
       >
         <div
           className={`flex flex-1 ${mediaSide && hasImage ? 'flex-col md:flex-row' : 'flex-col'}`}
@@ -452,7 +452,7 @@ const NewsCardImpl = ({
                 alt={safeTitle}
                 width={400}
                 height={density === 'compact' ? 140 : 192}
-                className="transition-transform duration-slow group-hover:scale-[1.04] motion-reduce:transform-none"
+                className="transition-transform duration-slow group-hover:scale-[1.025] motion-reduce:scale-100 motion-reduce:transform-none"
                 style={{
                   width: '100%',
                   height: density === 'compact' ? 140 : 192,

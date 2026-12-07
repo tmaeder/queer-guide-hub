@@ -22,7 +22,7 @@ export interface FestivalScan {
   lease_token: string
 }
 
-const AGGREGATORS = /(^|\.)(gayout\.com|qcal\.app|patroc\.com|gaycities\.com|queer-kalender\.nl|eventbrite\.[a-z.]+)$/i
+const AGGREGATORS = /(^|\.)(gayout\.com|qcal\.app|patroc\.com|gaycities\.com|misterbandb\.com|travelgay\.com|queer-kalender\.nl|eventbrite\.[a-z.]+)$/i
 const PROGRAMME = /movie|film|screen|spielplan|projection|\.pdf|program|schedule|calendar|what.?s.?on|events?|agenda|timetable|veranstaltung|kalender|programm|line.?up|\.ics(?:\?|$)/i
 const EXCLUDE = /\.(?:jpg|jpeg|png|webp|svg|gif|mp4|zip|css|js)(?:\?|$)|\/archive\b|\/past-events\b|\/privacy\b|\/login\b/i
 const host = (url: URL) => url.hostname.toLowerCase().replace(/^www\./, '')
@@ -43,7 +43,7 @@ export function festivalUrl(raw: string, root?: string): URL {
 
 /** Extra organiser/venue URLs must be enrolled explicitly; publisher links cannot widen scope. */
 export function programmeRoot(raw: string, scan: FestivalScan): string {
-  const candidate=festivalUrl(raw);candidate.searchParams.delete('__qg_chunk')
+  const candidate=festivalUrl(raw);candidate.searchParams.delete('__qg_chunk');candidate.searchParams.delete('__qg_pdf_page')
   try {festivalUrl(candidate.href,scan.website);return scan.website} catch {
     const enrolled=(scan.monitor_urls??[]).find(url=>festivalUrl(url).href===candidate.href)
     if(!enrolled)throw Error('External programme link refused')

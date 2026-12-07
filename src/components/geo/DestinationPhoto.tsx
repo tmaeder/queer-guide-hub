@@ -8,11 +8,13 @@ export function DestinationPhoto({
   name,
   metadata,
   collapseWhenMissing = false,
+  bento = false,
 }: {
   src: string | null | undefined;
   name: string;
   metadata?: unknown;
   collapseWhenMissing?: boolean;
+  bento?: boolean;
 }) {
   if (!src) return null;
 
@@ -32,15 +34,26 @@ export function DestinationPhoto({
 
   return (
     <figure
-      className={cn('m-0 min-w-0', collapseWhenMissing && 'hidden has-[img]:block')}
+      className={cn(
+        'm-0 min-w-0',
+        bento &&
+          'relative flex h-full flex-col overflow-hidden rounded-panel bg-card text-card-foreground',
+        collapseWhenMissing && 'not-has-[img]:hidden',
+      )}
       data-testid="destination-title-photo"
     >
-      <div className="overflow-hidden rounded-panel">
+      <div
+        className={
+          bento ? 'flex min-h-0 flex-1 flex-col overflow-hidden' : 'overflow-hidden rounded-panel'
+        }
+      >
         <Image
           src={src}
           collapseWhenMissing={collapseWhenMissing}
           alt={details?.alt || name}
           aspect="card"
+          frameClassName={bento ? 'lg:aspect-auto lg:min-h-80 lg:flex-1' : undefined}
+          className={bento ? 'lg:absolute lg:inset-0' : undefined}
           rounded="none"
           priority
           // The edge preloads this exact request (functions/_lib/heroPreload.ts);
@@ -50,7 +63,14 @@ export function DestinationPhoto({
         />
       </div>
       {(credit || details?.license) && (
-        <figcaption className="mt-2 text-2xs text-muted-foreground">
+        <figcaption
+          className={cn(
+            'text-2xs',
+            bento
+              ? 'absolute inset-x-4 bottom-4 w-fit rounded-badge bg-card px-2 py-1 text-card-foreground [&_span]:text-inherit'
+              : 'mt-2 text-muted-foreground',
+          )}
+        >
           {typeof source === 'string' && /^https:\/\//i.test(source) ? (
             <a href={source} className="underline underline-offset-2">
               {attribution}

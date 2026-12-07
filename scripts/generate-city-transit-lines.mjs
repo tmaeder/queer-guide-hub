@@ -35,6 +35,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_FILE = resolve(ROOT, 'src/components/home/subway/cityNetworkGeometry.ts');
+const SLUG_FILE = resolve(ROOT, 'src/components/home/subway/cityNetworkSlugs.json');
 const SHEET_FILE = resolve(ROOT, 'scripts/output/city-transit-contact-sheet.html');
 const CACHE_DIR = resolve(ROOT, 'scripts/output/.overpass-cache');
 
@@ -977,6 +978,7 @@ async function main() {
     if (!process.argv.includes('--force')) return;
   }
   writeFileSync(OUT_FILE, dataFile(built));
+  writeFileSync(SLUG_FILE, JSON.stringify(built.map((city) => city.slug), null, 2) + '\n');
   log(`Data file → ${OUT_FILE}`);
 }
 

@@ -113,39 +113,44 @@ export function SafetyVerdict({
          ON. Measured 1 failure in 6 against prod before this existed. */
       data-testid="country-safety-verdict"
       className={cn(
-        'flex flex-col gap-4 rounded-container border p-6 sm:flex-row sm:items-center sm:justify-between',
+        'flex flex-col gap-4 rounded-container border p-4',
+        showSplit ? 'lg:flex-row lg:items-start' : 'sm:flex-row sm:items-center sm:justify-between',
         !settled && 'bg-surface-container border-border',
         className,
       )}
       style={settled ? { backgroundColor: visual.bg, borderColor: visual.border } : undefined}
     >
-      <div className="flex items-start gap-4">
-        <div
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-element"
-          style={
-            settled
-              ? {
-                  color: visual.fg,
-                  backgroundColor: 'color-mix(in srgb, currentColor 12%, transparent)',
-                }
-              : undefined
-          }
-        >
-          {settled ? (
-            <Icon className="h-6 w-6" aria-hidden="true" />
-          ) : (
-            <ShieldQuestion className="h-6 w-6 text-muted-foreground" aria-hidden="true" />
-          )}
-        </div>
-        <div className="min-w-0">
-          <p
-            className="text-2xs font-bold uppercase tracking-[0.14em]"
-            style={settled ? { color: visual.fg } : undefined}
+      <div className="flex min-w-0 flex-1 items-start gap-4">
+        {!showSplit && (
+          <div
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-element"
+            style={
+              settled
+                ? {
+                    color: visual.fg,
+                    backgroundColor: 'color-mix(in srgb, currentColor 12%, transparent)',
+                  }
+                : undefined
+            }
           >
-            {t('country.verdict.eyebrow', 'For LGBTQ+ travelers')}
-          </p>
+            {settled ? (
+              <Icon className="h-6 w-6" aria-hidden="true" />
+            ) : (
+              <ShieldQuestion className="h-6 w-6 text-muted-foreground" aria-hidden="true" />
+            )}
+          </div>
+        )}
+        <div className="min-w-0 flex-1">
+          {!showSplit && (
+            <p
+              className="text-2xs font-bold uppercase tracking-[0.14em]"
+              style={settled ? { color: visual.fg } : undefined}
+            >
+              {t('country.verdict.eyebrow', 'For LGBTQ+ travelers')}
+            </p>
+          )}
           {showSplit ? (
-            <LensVerdictSummary country={legalRow!} className="mt-2" />
+            <LensVerdictSummary country={legalRow!} compact />
           ) : (
             <p
               className="text-title font-bold leading-tight"
@@ -201,8 +206,8 @@ export function SafetyVerdict({
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-4 sm:self-auto">
-        <div className="border-s border-border-hairline ps-4">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 lg:flex-col lg:items-start">
+        <div>
           <p className="text-2xs uppercase tracking-[0.12em] text-muted-foreground">
             {t('country.verdict.legalEquality', 'Legal equality')}
           </p>
@@ -213,7 +218,7 @@ export function SafetyVerdict({
         </div>
         <a
           href={rightsHref}
-          className="inline-flex items-center gap-1 self-center text-13 font-semibold no-underline hover:underline"
+          className="inline-flex min-h-11 items-center gap-1 text-13 font-semibold no-underline hover:underline"
           style={settled ? { color: visual.fg } : undefined}
         >
           {t('country.section.rights', 'Rights & safety')}

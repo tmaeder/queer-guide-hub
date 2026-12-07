@@ -1,7 +1,17 @@
 import { test, expect } from '@playwright/test';
 
+// Age-gate assertions must not inherit the CI admin's existing verification.
+test.use({ storageState: { cookies: [], origins: [] } });
+
 for (const width of [390, 1280]) {
-  for (const slug of ['communication', 'accessibility', 'yoga']) {
+  for (const slug of [
+    'transphobia',
+    'trans-children',
+    'women-s-suffrage',
+    'climate-justice-queer-resilience',
+    'disability-rights',
+    'antisemitism',
+  ]) {
     test(`curated ${slug} topic photo loads without overflow at ${width}px`, async ({
       page,
     }, testInfo) => {
@@ -29,13 +39,19 @@ for (const width of [390, 1280]) {
       await page.screenshot({ path: testInfo.outputPath('topic-photo.png'), fullPage: true });
     });
   }
-  for (const slug of ['drag', 'club-culture']) {
+  for (const slug of ['science', 'massage-oil', 'punk']) {
     test(`illustrative ${slug} video autoplays and fills its bento at ${width}px`, async ({
       page,
     }, testInfo) => {
       await page.emulateMedia({ reducedMotion: 'no-preference' });
       await page.setViewportSize({ width, height: 844 });
       await page.goto(`/tags/${slug}`);
+      if (slug === 'massage-oil') {
+        const confirmation = page.getByRole('button', { name: 'I am 18 or older', exact: true });
+        await expect(confirmation).toBeVisible();
+        await expect(page.locator('#photo video')).toHaveCount(0);
+        await confirmation.click();
+      }
       const video = page.locator('#photo video');
       await expect(video).toBeVisible({ timeout: 20_000 });
       await expect(video).toHaveAttribute('autoplay', '');
@@ -77,19 +93,26 @@ for (const width of [390, 1280]) {
   }
 }
 
-test('reduced motion shows the illustrative poster without downloading video', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  const videoRequests: string[] = [];
-  page.on('request', (request) => {
-    if (/\/images\/knowledge\/topics\/drag-[a-f0-9]+\.mp4$/.test(request.url()))
-      videoRequests.push(request.url());
+for (const slug of ['massage-oil', 'science']) {
+  test(`reduced motion shows ${slug} poster without downloading video`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const videoRequests: string[] = [];
+    page.on('request', (request) => {
+      if (new RegExp(`/images/knowledge/topics/${slug}-[a-f0-9]+\\.mp4$`).test(request.url()))
+        videoRequests.push(request.url());
+    });
+    await page.goto(`/tags/${slug}`);
+    if (slug === 'massage-oil')
+      await page.getByRole('button', { name: 'I am 18 or older', exact: true }).click();
+    const image = page.locator('#photo img');
+    await expect(image).toHaveAttribute(
+      'src',
+      new RegExp(`/images/knowledge/topics/${slug}-[a-f0-9]+\\.webp$`),
+    );
+    await expect
+      .poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth))
+      .toBeGreaterThan(0);
+    await expect(page.locator('#photo video')).toHaveCount(0);
+    expect(videoRequests).toHaveLength(0);
   });
-  await page.goto('/tags/drag');
-  const image = page.locator('#photo img');
-  await expect(image).toHaveAttribute('src', /\/images\/knowledge\/topics\/drag-[a-f0-9]+\.webp$/);
-  await expect
-    .poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth))
-    .toBeGreaterThan(0);
-  await expect(page.locator('#photo video')).toHaveCount(0);
-  expect(videoRequests).toHaveLength(0);
-});
+}

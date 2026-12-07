@@ -20,8 +20,10 @@ describe('buildCfImageUrl', () => {
 
   it('resizes the R2 copy of Supabase Storage objects, never the storage host', () => {
     const out = buildCfImageUrl(SUPA_OBJECT, { width: 800 });
-    expect(out).toContain('img.queer.guide/cdn-cgi/image/width=800');
-    expect(out).toContain(`/${toR2ImageUrl(SUPA_OBJECT)}`);
+    expect(out).toBe(
+      `https://img.queer.guide/resize/width=800,quality=80,format=auto${new URL(toR2ImageUrl(SUPA_OBJECT)).pathname}`,
+    );
+    expect(buildCfImageUrl(toR2ImageUrl(SUPA_OBJECT), { width: 800 })).toBe(out);
     expect(out).not.toContain('supabase.co');
   });
 
@@ -32,6 +34,15 @@ describe('buildCfImageUrl', () => {
     expect(out).not.toContain('shopify');
     expect(out).toContain('?source_format=webp-v2');
     expect(toR2ImageUrl(src)).not.toContain('source_format');
+  });
+
+  it('isolates Pexels resizing from cached AVIF sources without changing mirror ownership keys', () => {
+    const source = 'https://images.pexels.com/photos/901677/pexels-photo-901677.jpeg?auto=compress';
+    const alias = toR2ImageUrl(source);
+    const transformed = buildCfImageUrl(alias, { width: 800 });
+    expect(transformed).toContain(`${alias}?source_format=webp-v3`);
+    expect(transformed).toContain('width=800');
+    expect(toR2ImageUrl(source)).toBe(alias);
   });
 
   it('checks existence before serving cached user-uploaded images', () => {
@@ -60,7 +71,7 @@ describe('buildCfSrcSet', () => {
     expect(set).toBeDefined();
     expect(set).toContain('400w');
     expect(set).toContain('800w');
-    expect(set).toContain('img.queer.guide/cdn-cgi/image/');
+    expect(set).toContain('img.queer.guide/resize/');
   });
 
   it('emits an R2-sourced srcset for merchant CDNs', () => {

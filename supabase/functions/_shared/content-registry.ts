@@ -321,3 +321,9 @@ export function commitConfigForTable(table: string | null | undefined): ContentT
 export function socialColumnForTable(table: string | null | undefined): string | null {
   return commitConfigForTable(table)?.socialColumn ?? null
 }
+
+/** Hotel candidates are venue IDs; journal them under the persisted entity type. */
+export function dedupDecisionEntityType(entityType: string, targetTable?: string | null): string {
+  if (entityType === 'hotel') return targetTable === 'venues' ? 'venue' : entityType
+  return ({ news: 'news_article' } as Record<string, string>)[entityType] ?? entityType
+}

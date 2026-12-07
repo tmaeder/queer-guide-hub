@@ -991,6 +991,7 @@
     "rsvpEmptyAnon": "No RSVPs yet. Sign in to be the first.",
     "peopleYouMayKnow": "People you may know",
     "detail": {
+      "timePending": "Time to be announced",
       "eyebrow": "Event",
       "sections": "Sections",
       "section": {
@@ -3009,7 +3010,9 @@
       "unread": "Inbox, {{count}} unread"
     },
     "hub": {
-      "unread": "Hub, {{count}} unread"
+      "unread": "Hub, {{count}} unread",
+      "friendsOnline_one": "{{count}} friend online",
+      "friendsOnline_other": "{{count}} friends online"
     }
   },
   "pages": {
@@ -4972,7 +4975,19 @@
     "friends": {
       "discover": "Find people"
     },
-    "safetyTitle": "Check the law before you meet"
+    "safetyTitle": "Check the law before you meet",
+    "onlineFriends": {
+      "title": "Online now",
+      "empty": "No friends online.",
+      "optInNote": "Only friends who share their online status appear here.",
+      "ownStatus": "Your online status",
+      "isOnline": "{{name}}, online",
+      "more": "{{count}} more online",
+      "online": "Online",
+      "messageName": "Message {{name}}",
+      "message": "Message",
+      "allFriends": "All friends"
+    }
   },
   "hub": {
     "title": "Your hub",

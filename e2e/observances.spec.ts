@@ -10,7 +10,9 @@ test('World AIDS Day hub: memorial tone, real date, help link', async ({ page })
   await expect(page.getByRole('heading', { level: 1, name: 'World AIDS Day' })).toBeVisible();
   // positive control: the date came from observance_next_dates, not a fallback
   await expect(page.getByText(/December 1|1 December/).first()).toBeVisible();
-  await expect(page.getByRole('link', { name: /support/i })).toHaveAttribute('href', /\/help/);
+  await expect(
+    page.getByRole('link', { name: /Need support\? Crisis and support lines/i }),
+  ).toHaveAttribute('href', /\/help/);
   await expect(page.getByText(/in \d+ days/)).toHaveCount(0);
 });
 

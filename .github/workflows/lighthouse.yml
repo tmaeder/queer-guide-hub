@@ -13,6 +13,29 @@ concurrency:
 permissions:
   contents: read
 jobs:
+  startup-budgets:
+    name: Startup image and layout budgets
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # Real Cloudflare transformations depend on the deployed image Worker.
+      # PR build budgets guard startup code; this guards actual image delivery.
+      - run: npx playwright test e2e/startup-performance.spec.ts --project=chromium --reporter=line
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: failure()
+        continue-on-error: true
+        with:
+          name: startup-budget-failures
+          path: test-results/
+          retention-days: 7
   audit:
     name: audit (${{ matrix.form_factor }})
     runs-on: ubuntu-latest

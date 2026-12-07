@@ -9,8 +9,8 @@ import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { KnowledgeHeader } from '@/components/knowledge/KnowledgeHeader';
 import { TagsSectionNav } from '@/components/tags/index/TagsSectionNav';
+import { KnowledgeSectionIntro } from '@/components/knowledge/KnowledgeSectionIntro';
 import { Eyebrow } from '@/components/ui/Eyebrow';
-import { PageIntro } from '@/components/layout/PageIntro';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { RouteStrip, type RouteStation } from '@/components/transit/RouteStrip';
 import { useActiveStation } from '@/hooks/useActiveStation';
@@ -531,10 +531,28 @@ export default function StiGuidePage() {
     cell: MatrixCell | undefined;
   } | null>(null);
 
+  const introduction = (
+    <KnowledgeSectionIntro
+      title={t('stiGuide.title', 'The STI guide')}
+      introduction={t(
+        'stiGuide.intro',
+        'How infections spread during unprotected sex, when a test can detect them, and which prevention method covers which infection. A quick reference, not medical advice.',
+      )}
+      media={<KnowledgeTopicMedia media={KNOWLEDGE_TOPIC_MEDIA['sti-guide']} priority />}
+      primary={{
+        to: ready ? '#transmission-h' : '/tags/health',
+        label: ready
+          ? t('stiGuide.matrixTitle', 'How STIs are transmitted')
+          : t('knowledge.health', 'Health'),
+      }}
+      secondary={ready ? { to: '/tags/health', label: t('knowledge.health', 'Health') } : undefined}
+    />
+  );
+
   if (loadingMatrix || loadingProtection) {
     return (
       <>
-        <KnowledgeHeader section="health">
+        <KnowledgeHeader section="health" intro={introduction}>
           <TagsSectionNav active="sti-guide" />
         </KnowledgeHeader>
         <PageContainer>
@@ -553,12 +571,10 @@ export default function StiGuidePage() {
   if (matrixError || protectionError) {
     return (
       <>
-        <KnowledgeHeader section="health">
+        <KnowledgeHeader section="health" intro={introduction}>
           <TagsSectionNav active="sti-guide" />
         </KnowledgeHeader>
         <PageContainer>
-          <Eyebrow>{t('stiGuide.eyebrow', 'Sexual health')}</Eyebrow>
-          <h2 className="mt-2 font-display text-display">{t('stiGuide.title', 'The STI guide')}</h2>
           <p className="mt-6 max-w-reading text-body-lg leading-relaxed">
             {t(
               'stiGuide.loadError',
@@ -583,31 +599,7 @@ export default function StiGuidePage() {
 
   return (
     <>
-      <KnowledgeHeader
-        section="health"
-        intro={
-          <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-12">
-            <div>
-              <LocalizedLink
-                to="/tags/sex-relationships"
-                className="mb-4 inline-flex min-h-11 items-center text-body font-bold underline underline-offset-4"
-              >
-                {t('knowledge.sexRelationships', 'Sex & relationships')}
-              </LocalizedLink>
-              <PageIntro
-                title={t('stiGuide.title', 'The STI guide')}
-                lede={t(
-                  'stiGuide.intro',
-                  'How infections spread during unprotected sex, when a test can detect them, and which prevention method covers which infection. A quick reference, not medical advice.',
-                )}
-              />
-            </div>
-            <div className="w-full max-w-sm lg:justify-self-end">
-              <KnowledgeTopicMedia media={KNOWLEDGE_TOPIC_MEDIA['sti-guide']} priority />
-            </div>
-          </div>
-        }
-      >
+      <KnowledgeHeader section="health" intro={introduction}>
         <TagsSectionNav active="sti-guide" />
       </KnowledgeHeader>
       <PageContainer>

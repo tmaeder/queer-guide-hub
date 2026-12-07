@@ -1893,6 +1893,7 @@
     "rsvpEmptyAnon": "[DE] No RSVPs yet. Sign in to be the first.",
     "peopleYouMayKnow": "[DE] People you may know",
     "detail": {
+      "timePending": "Uhrzeit folgt",
       "eyebrow": "[DE] Event",
       "sections": "[DE] Sections",
       "section": {
@@ -2767,7 +2768,9 @@
       "unread": "Posteingang, {{count}} ungelesen"
     },
     "hub": {
-      "unread": "Hub, {{count}} ungelesen"
+      "unread": "Hub, {{count}} ungelesen",
+      "friendsOnline_one": "{{count}} Freund online",
+      "friendsOnline_other": "{{count}} Freunde online"
     }
   },
   "pages": {
@@ -4902,7 +4905,19 @@
     "safetyTitle": "Prüfe die Rechtslage, bevor ihr euch trefft",
     "goingOutCity": "Bars, Cafés und Clubs in {{city}} findest du unter Ausgehen",
     "goingOutAll": "Bars, Cafés und Clubs findest du unter Ausgehen",
-    "searchMembers": "Mitglieder suchen"
+    "searchMembers": "Mitglieder suchen",
+    "onlineFriends": {
+      "title": "Jetzt online",
+      "empty": "Keine Freunde online.",
+      "optInNote": "Hier erscheinen nur Freunde, die ihren Online-Status teilen.",
+      "ownStatus": "Dein Online-Status",
+      "isOnline": "{{name}}, online",
+      "more": "{{count}} weitere online",
+      "online": "Online",
+      "messageName": "{{name}} schreiben",
+      "message": "Nachricht",
+      "allFriends": "Alle Freunde"
+    }
   },
   "hub": {
     "title": "Dein Hub",

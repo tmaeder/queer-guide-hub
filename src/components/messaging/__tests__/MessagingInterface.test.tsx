@@ -10,6 +10,10 @@ const h = vi.hoisted(() => ({
   refetch: vi.fn(),
   read: vi.fn(),
 }));
+vi.mock('@/hooks/useFriendIds', () => ({ useOnlineFriends: () => null }));
+vi.mock('@/hooks/useStartDirectConversation', () => ({
+  useStartDirectConversation: () => ({ start: vi.fn(), pendingId: null }),
+}));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock('@/hooks/useInboxFeed', () => ({
   useInboxFeed: () => ({

@@ -153,9 +153,9 @@ function ExploreGroup({
       }}
       hidden={empty}
       data-empty={empty || undefined}
-      className="group border-t border-border-hairline py-4 first:border-t-0"
+      className="group border-t border-border-hairline py-2 first:border-t-0"
     >
-      <summary className="flex cursor-pointer list-none items-start justify-between gap-4 rounded-element py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-11 cursor-pointer list-none items-start justify-between gap-4 rounded-element py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
         <span>
           <span className="block text-title font-bold leading-tight">{group.title}</span>
           {group.summary && (
@@ -169,7 +169,7 @@ function ExploreGroup({
           className="mt-1 h-5 w-5 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none"
         />
       </summary>
-      <div ref={bodyRef} className="pt-6">
+      <div ref={bodyRef} className="pt-4">
         {mounted ? group.content : null}
       </div>
     </details>
@@ -206,10 +206,7 @@ export function LocationExploreMore({
   const allEmpty = !lead && groups.every((g) => emptyIds.has(g.id));
   return (
     <section aria-labelledby="location-explore-more" hidden={allEmpty}>
-      <p className="text-2xs font-bold uppercase tracking-label text-muted-foreground">
-        {t('common.keepGoing', 'Keep going')}
-      </p>
-      <h2 id="location-explore-more" className="mt-1 font-display text-headline leading-tight">
+      <h2 id="location-explore-more" className="font-display text-headline leading-tight">
         {title ?? t('common.exploreMore', 'Explore more')}
       </h2>
       {lead && <div className="mt-4">{lead}</div>}

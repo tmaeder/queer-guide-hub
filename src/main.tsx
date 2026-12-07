@@ -1,12 +1,15 @@
 import './index.css';
 import { healBootAssets } from './utils/assetHeal';
 import { installR2ImageGuard } from './lib/r2ImageGuard';
+import { preloadInitialRoute } from './initialRoute';
 
 installR2ImageGuard();
 
 async function loadApplication() {
   try {
     await import('./app-bootstrap');
+    // Route modules share startup exports; initialize that graph before warming them.
+    preloadInitialRoute(window.location.pathname);
   } catch (error) {
     // The application graph may be stale after a deployment. Its own recovery
     // listeners cannot run if importing that graph failed, so heal it here.

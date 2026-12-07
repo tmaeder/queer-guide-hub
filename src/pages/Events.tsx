@@ -11,7 +11,8 @@ import { useEventWindowCounts } from '@/hooks/useEventWindowCounts';
 import { updateEventAttendance, useEventsFeed } from '@/hooks/useEvents';
 import { useEventFilters } from '@/hooks/useEventFilters';
 import { useMeta } from '@/hooks/useMeta';
-import { EventCard } from '@/components/events/EventCard';
+import { LoadingRegion } from '@/components/ui/loading-region';
+import { SkeletonCard } from '@/components/ui/skeleton';
 import { EventsTimelineView } from '@/components/events/EventsTimelineView';
 // Lazy: keeps the maplibre chunk off the default grid/timeline views
 const EventsMapView = lazy(() =>
@@ -21,7 +22,7 @@ import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { selectDiscoveryEvent } from '@/lib/discoveryEvent';
 import { LoadMore } from '@/components/transit/LoadMore';
 import { GuidesRail } from '@/components/guides/GuidesRail';
-import { EmptyState, LoadingTimeout, ErrorState } from '@/components/ui/EmptyState';
+import { EmptyState, ErrorState } from '@/components/ui/EmptyState';
 import { Calendar } from '@/components/icons';
 import type { Database } from '@/integrations/supabase/types';
 import { useAuth } from '@/hooks/useAuth';
@@ -45,17 +46,8 @@ const Events = () => {
   const f = useEventFilters();
   // Re-run the list (Enter, Apply, retry, RSVP refresh): commit a pending
   // search if there is one, else refetch the same request.
-  const {
-    events,
-    loading,
-    error,
-    hasMore,
-    datasetTotal,
-    loadMore,
-    loadingMore,
-    loadingTimedOut,
-    refetch,
-  } = useEventsFeed(f.request);
+  const { events, loading, error, hasMore, datasetTotal, loadMore, loadingMore, refetch } =
+    useEventsFeed(f.request);
   const rerun = () => {
     if (!f.commitSearch()) refetch();
   };
@@ -295,9 +287,11 @@ const Events = () => {
         )}
 
         {/* Status region for screen readers */}
-        <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
-          {loading ? 'Loading events...' : error ? error : `${events.length} events found`}
-        </div>
+        {!loading && (
+          <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+            {error ? error : `${events.length} events found`}
+          </div>
+        )}
 
         {/* Error State */}
         {/* Retry re-runs the CURRENT filter set. A bare `fetchEvents()` here
@@ -307,13 +301,15 @@ const Events = () => {
 
         {/* Loading State */}
         {loading && (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+          <LoadingRegion
+            onRetry={rerun}
+            className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
+          >
             {Array.from({ length: 6 }).map((_, i) => (
-              <EventCard key={i} loading />
+              <SkeletonCard key={i} />
             ))}
-          </div>
+          </LoadingRegion>
         )}
-        {loading && loadingTimedOut && <LoadingTimeout onRetry={rerun} />}
 
         {/* Empty State */}
         {!loading &&

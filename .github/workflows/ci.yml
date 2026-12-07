@@ -56,7 +56,9 @@ jobs:
       - name: Knowledge editorial and licensed portrait workflow
         run: node scripts/knowledge/test-database.mjs
       - name: Snapshot fixture locality and anonymous-data contracts
-        run: node --test scripts/ci/snapshot-fixtures.test.mjs scripts/ci/seed-territory-verifier-migration.test.mjs scripts/ci/seed-milestone-laws-migration.test.mjs scripts/ci/seed-logo-identity-migration.test.mjs scripts/ci/seed-feedback-board.test.mjs scripts/ci/seed-projected-event-migration.test.mjs
+        run: node --test scripts/ci/critical-skips.test.mjs scripts/ci/snapshot-fixtures.test.mjs scripts/ci/seed-territory-verifier-migration.test.mjs scripts/ci/seed-milestone-laws-migration.test.mjs scripts/ci/seed-logo-identity-migration.test.mjs scripts/ci/seed-feedback-board.test.mjs scripts/ci/seed-projected-event-migration.test.mjs
+      - name: Gate snapshot cron recovery on isolated PostgreSQL
+        run: node --test scripts/ci/gate-snapshot-refresh.test.mjs scripts/ci/cron-recovery.test.mjs scripts/ci/cron-performance.test.mjs scripts/ci/cron-final-runtime.test.mjs
       - name: Source staging time, country and booking contracts
         run: node --test scripts/data-quality/import-patroc.test.mjs scripts/data-quality/import-swiss-events.test.mjs
       - name: Logo source recovery and event description integrity
@@ -80,6 +82,7 @@ jobs:
             run_search_city_browse.py \
             run_search_cold_paths.py \
             run_marketplace_department_index.py \
+            run_retired_maker_reader.py \
             run_public_browse_timeouts.py \
             run_spots_p3.py \
             run_city_refresh.py \

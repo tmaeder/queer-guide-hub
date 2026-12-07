@@ -56,18 +56,21 @@ export const FestivalCard = memo(function FestivalCard({
   festival,
   edition,
   priority = false,
+  datesUnannounced = false,
 }: {
   festival: Festival;
-  edition: FestivalEdition;
+  edition: FestivalEdition | null;
+  datesUnannounced?: boolean;
   priority?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const locale = dateFnsLocaleFor(i18n.language);
   const typeKey = festivalTypeKey(festival.festival_type);
   const typeLabel = useFestivalTypeLabel(typeKey);
-  const image = resolveEntityImage('event', edition).url;
-  const days = festivalLengthDays(edition);
-  const timing = festivalTiming(edition);
+  const image = resolveEntityImage('event', edition ?? null).url;
+  const days = edition && !datesUnannounced ? festivalLengthDays(edition) : 0;
+  const timing: ReturnType<typeof festivalTiming> =
+    edition && !datesUnannounced ? festivalTiming(edition) : { kind: 'past' };
   const place = festivalPlace(festival, i18n.language);
 
   const chip =
@@ -96,25 +99,28 @@ export const FestivalCard = memo(function FestivalCard({
           fallbackIcon={FESTIVAL_TYPE_ICON[typeKey]}
           fallbackKey={festival.id}
         >
-          <div className="absolute right-2 top-2 z-20 flex items-center rounded-element bg-background/90 shadow-soft">
-            <TripAction
-              intent={{
-                kind: 'add_entity',
-                entity: {
-                  type: 'event',
-                  id: edition.id,
-                  name: festival.name,
-                  start_date: edition.start_date,
-                  end_date: edition.end_date,
-                  place_label: place,
-                },
-              }}
-              source="festival-card"
-              variant="icon"
-              stopPropagation
-            />
-            <FavoriteButton itemId={edition.id} type="event" size="tap" />
-          </div>
+          {edition && !datesUnannounced && (
+            <div className="absolute right-2 top-2 z-20 flex items-center rounded-element bg-background/90 shadow-soft">
+              <TripAction
+                intent={{
+                  kind: 'add_entity',
+                  entity: {
+                    type: 'event',
+                    id: edition.id,
+                    name: festival.name,
+                    start_date:
+                      edition.date_status === 'projected' ? undefined : edition.start_date,
+                    end_date: edition.date_status === 'projected' ? undefined : edition.end_date,
+                    place_label: place,
+                  },
+                }}
+                source="festival-card"
+                variant="icon"
+                stopPropagation
+              />
+              <FavoriteButton itemId={edition.id} type="event" size="tap" />
+            </div>
+          )}
           {chip && (
             <span
               className={
@@ -146,7 +152,13 @@ export const FestivalCard = memo(function FestivalCard({
           <h3 className="mt-1 line-clamp-2 text-title font-bold leading-tight">{festival.name}</h3>
           <p className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-13 font-bold tabular-nums">
             <Calendar size={14} className="shrink-0" aria-hidden />
-            <span>{festivalDateSpan(edition, locale)}</span>
+            <span>
+              {datesUnannounced || !edition
+                ? t('festivals.datesUnannounced', 'Dates unannounced')
+                : festivalDateSpan(edition, locale, false, (month) =>
+                    t('events.dateExpected', 'Expected {{month}}', { month }),
+                  )}
+            </span>
             {days > 1 && (
               <span className="font-normal text-muted-foreground">
                 {' · '}
@@ -154,6 +166,13 @@ export const FestivalCard = memo(function FestivalCard({
               </span>
             )}
           </p>
+          {datesUnannounced && edition && (
+            <p className="mt-1 text-13 text-muted-foreground">
+              {t('festivals.lastEdition', 'Latest edition: {{year}}', {
+                year: edition.start_date.slice(0, 4),
+              })}
+            </p>
+          )}
           {place && (
             <p className="mt-1 flex min-w-0 items-center gap-1.5 text-13 text-muted-foreground">
               <MapPin size={14} className="shrink-0" aria-hidden />
@@ -162,7 +181,7 @@ export const FestivalCard = memo(function FestivalCard({
           )}
           <div className="mt-auto flex items-center justify-between gap-2 pt-4 text-13 font-bold">
             <span>
-              {edition.programme_size
+              {!datesUnannounced && edition?.programme_size
                 ? t('festivals.editionEvents', { count: edition.programme_size })
                 : t('festivals.card.explore', 'Festival details')}
             </span>
