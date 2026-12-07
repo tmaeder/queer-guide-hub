@@ -34,7 +34,6 @@ const ANON_DIRECTORY_COLS = [
   'created_at',
   'display_name',
   'is_business',
-  'last_active_at',
   'location',
   'user_id',
   'user_mode',
@@ -44,6 +43,10 @@ const ANON_DIRECTORY_COLS = [
 
 /** Never acceptable in an anonymous response, whatever the select list says. */
 const MUST_NEVER_APPEAR = [
+  // Activity timestamps: when a member was last online is theirs to share
+  // (presence_visibility), never something a stranger can read off the row.
+  'last_seen_at',
+  'last_active_at',
   'email',
   'phone',
   'date_of_birth',
@@ -173,7 +176,7 @@ test.describe('members directory — signed out', () => {
     await ctx.close();
   });
 
-  test('sorting still works signed out (created_at / display_name / last_active_at)', async ({
+  test('sorting still works signed out (created_at / display_name)', async ({
     browser,
   }) => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
@@ -186,17 +189,17 @@ test.describe('members directory — signed out', () => {
     await expect(page.getByLabel(/search members/i)).toBeVisible();
     await expect.poll(() => capture.statuses.length).toBeGreaterThan(0);
 
-    // The sort select sits outside the `isAuthed` gate, so ORDER BY on these three columns
+    // The sort select sits outside the `isAuthed` gate, so ORDER BY on these columns
     // is anon-reachable — and ORDER BY needs column privilege just like a projection does.
     // Located by its rendered value ("Newest members" is the default) rather than by
     // position: the page chrome contains other comboboxes, and .first() picked one of them.
     const sort = page
       .getByRole('combobox')
-      .filter({ hasText: /newest members|oldest members|alphabetical|last active|best match/i })
+      .filter({ hasText: /newest members|oldest members|alphabetical|best match/i })
       .first();
     await expect(sort, 'the sort control should be visible to signed-out visitors').toBeVisible();
 
-    for (const option of [/^alphabetical$/i, /^last active$/i, /^oldest members$/i]) {
+    for (const option of [/^alphabetical$/i, /^oldest members$/i]) {
       const before = capture.statuses.length;
       await sort.click();
       await page.getByRole('option', { name: option }).click();
