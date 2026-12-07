@@ -73,6 +73,8 @@ test('cron query optimizations preserve dates, description/image clusters and fa
     ('tag_ontology_recompute',false,'auto_paused'),('visibility_score_batch',false,'auto_paused'),
     ('marketplace_quality_snapshot',false,'auto_paused'),('unrelated',false,'paused');`);
   sql(migration);
+  sql(readFileSync('supabase/migrations/'+readdirSync('supabase/migrations').find(f=>f.endsWith('_restore_tag_facets_invoker.sql')),'utf8'));
+  assert.equal(sql("select reloptions @> array['security_invoker=true'] from pg_class where oid='public.tag_facets'::regclass"),'t');
   assert.equal(sql('select count(*)from cron.job where active'),'6');
   assert.equal(sql("select bool_and(enabled and consecutive_failures=0 and auto_pause_threshold=3 and action->>'type'='cron')from admin_automations where slug<>'unrelated'"),'t');
   assert.equal(sql("select not enabled and consecutive_failures=3 from admin_automations where slug='unrelated'"),'t');
@@ -85,4 +87,28 @@ test('cron query optimizations preserve dates, description/image clusters and fa
   sql("update admin_automations set enabled=false,lifecycle_state='paused' where slug='event_dates_rebuild'");
   sql(migration);
   assert.equal(sql("select not enabled and lifecycle_state='paused' from admin_automations where slug='event_dates_rebuild'"),'t');
+}));
+
+test('facet maintenance refreshes concurrently, restores resource settings and respects another owner', () => withIsolatedPostgres((sql) => {
+  sql(`create extension dblink;create schema api_private;
+    create table facet_source(id int primary key,category text);
+    insert into facet_source select n,'category-'||n from generate_series(1,100)n;
+    create materialized view api_private.marketplace_facet_base as select *from facet_source;
+    create unique index facet_id on api_private.marketplace_facet_base(id);
+    insert into facet_source values(101,'new category');`);
+  sql(latestFunctionDefinition('public.run_marketplace_facet_base_refresh'));
+  sql(`do $$declare before text:=current_setting('work_mem');r jsonb;begin
+    r:=public.run_marketplace_facet_base_refresh();
+    if r->>'rows'<>'101' then raise exception 'refresh did not publish source changes';end if;
+    if current_setting('work_mem')<>before then raise exception 'resource setting leaked to caller';end if;
+  end$$;`);
+  sql("insert into facet_source values(102,'next category')");
+  const result=sql(`set statement_timeout='500ms';
+    select dblink_connect('owner','host='||current_setting('unix_socket_directories')||' dbname=postgres');
+    select dblink_exec('owner','begin');
+    select dblink_exec('owner',$remote$do $lock$begin perform pg_advisory_xact_lock(hashtext('marketplace_facet_base_refresh'));end$lock$;$remote$);
+    select public.run_marketplace_facet_base_refresh();select dblink_exec('owner','rollback');`);
+  assert.match(result,/already_running/);
+  assert.equal(sql('select count(*)from api_private.marketplace_facet_base'),'101');
+  assert.equal(JSON.parse(sql('select public.run_marketplace_facet_base_refresh()')).rows,102);
 }));

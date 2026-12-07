@@ -113,7 +113,7 @@ let personReport = await readGateSnapshot(BASE, KEY, 'release_gate_checks') ?? a
 if (notEvaluated(personReport)) {
   console.warn(`Person provenance gate did not evaluate — ${stallReason(personReport)}; retrying once.`)
   await new Promise(resolve => setTimeout(resolve, RETRY_DELAY_MS))
-  personReport = await callPersonGate()
+  personReport = await readGateSnapshot(BASE, KEY, 'release_gate_checks') ?? await callPersonGate()
 }
 if (!personReport.ok) {
   console.error(`Person provenance gate did not evaluate: HTTP ${personReport.status}`)
