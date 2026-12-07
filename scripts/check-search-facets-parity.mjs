@@ -86,10 +86,49 @@
  * before it becomes a red run. If it needs to go back on pull_request, reason 1 —
  * that this reads live prod and so can never report on the PR it blocks — has to
  * be answered first, and per-probe timing does not answer it.
+ *
+ * -- UPDATE: THE PER-PROBE BUDGET RAN OUT TOO (99991796656726) ----------------
+ * The split above bought headroom and corpus growth has eaten it. `Trust &
+ * Safety Gates` failed on main every day from 2026-12-04 (4/4), always 57014 on
+ * the FIRST probe. Measured on prod 2026-12-07:
+ *
+ *   search_hybrid('berghain', <vector>, ...)   10,696 ms   ALONE, over the 8 s wall
+ *   search_hybrid('berghain', null, ...)        3,905 ms   keyword arm only
+ *   all four probes, one pass                  ~54,000 ms
+ *   live user search (24,852 calls)    mean 707 ms, max 7,994 ms
+ *
+ * search_documents has gone from the 118,834 rows quoted above to 230,712. ONE
+ * search call now exceeds the entire 8 s statement_timeout, so there is nothing
+ * left to split: a single function call cannot straddle two statements. Note the
+ * live search mean of 707 ms -- production search is healthy, and this probe is
+ * the deliberately maximal case (no filter, full `total`).
+ *
+ * So the work moved off the PostgREST path entirely. An hourly cron
+ * (`search_facets_parity_snapshot`, 240 s budget) records
+ * search_facets_parity_failures() into `gate_snapshots`, and this gate reads that
+ * row. NONE of the three forbidden shortcuts was used: statement_timeout is
+ * unchanged at 8 s, there is no retry, and no probe was dropped. What the gate
+ * proves is identical -- only where the query runs changed.
+ *
+ * It is NOT a fifth entry in refresh_gate_snapshots(): that job already uses
+ * 82.3 s of its 120 s budget and auto-paused on 2026-12-06 after three 60 s
+ * cancellations.
+ *
+ * The freshness limit is 180 min, not the 30 min default: the refresh is hourly,
+ * so 180 is two missed runs. A stale or failed snapshot returns null from
+ * readGateSnapshot() and this gate FALLS BACK to the live per-probe loop below --
+ * i.e. to exactly today's behaviour, which is red. A stalled cron therefore
+ * degrades to a visible failure, never to a pass.
  */
+
+import { readGateSnapshot } from './lib/gate-rpc.mjs'
 
 const BASE = process.env.SUPABASE_URL
 const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY
+
+// Two missed hourly refreshes. Deliberately not the 30 min SNAPSHOT_MAX_AGE_MIN
+// default, which this job's cadence could never satisfy.
+const PARITY_SNAPSHOT_MAX_AGE_MIN = 180
 
 if (!BASE || !KEY) {
   console.warn('SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY not set — skipping search-facets parity gate')
@@ -129,15 +168,36 @@ if (!Array.isArray(probes) || probes.length === 0) {
   process.exit(1)
 }
 
-// ONE PROBE PER REQUEST (20270601114237). The ten search calls used to run inside
-// ONE statement sharing one 8s budget; per-probe they get one each, and the
-// heaviest carries 36% of the work. Sequential on purpose — firing them in
-// parallel would recreate the concurrent load that causes the timeouts.
+// PREFERRED PATH: the hourly snapshot (99991796656726). One search call alone
+// now exceeds the 8 s wall, so the live loop below cannot pass on the current
+// corpus; this read is a few ms. The probe list above is still fetched live and
+// still asserted non-empty, so the registry-is-empty vacuity guard holds on both
+// paths.
+const snapshot = await readGateSnapshot(
+  BASE, KEY, 'search_facets_parity_failures', PARITY_SNAPSHOT_MAX_AGE_MIN)
+
 const failures = []
-for (const { probe } of probes) {
-  const at = Date.now()
-  failures.push(...(await rpc('search_facets_parity_probe_failures', { p_probe: probe })))
-  console.log(`    · ${probe} — ${Date.now() - at} ms`)
+
+if (snapshot) {
+  failures.push(...snapshot.data)
+} else {
+  // readGateSnapshot() already said why. Falling back is deliberate: it is
+  // exactly the pre-99991796656726 behaviour, which on this corpus is red. A
+  // stalled cron must degrade to a visible failure, never to a pass.
+  console.warn(
+    '    falling back to the live per-probe loop — on the current corpus one probe'
+    + ' alone exceeds the 8 s statement_timeout, so expect 57014.'
+    + ' Check the search_facets_parity_snapshot cron.',
+  )
+  // ONE PROBE PER REQUEST (20270601114237). The ten search calls used to run inside
+  // ONE statement sharing one 8s budget; per-probe they get one each, and the
+  // heaviest carries 36% of the work. Sequential on purpose — firing them in
+  // parallel would recreate the concurrent load that causes the timeouts.
+  for (const { probe } of probes) {
+    const at = Date.now()
+    failures.push(...(await rpc('search_facets_parity_probe_failures', { p_probe: probe })))
+    console.log(`    · ${probe} — ${Date.now() - at} ms`)
+  }
 }
 
 if (failures.length === 0) {

@@ -1,5 +1,5 @@
 {
-  "total": 400,
+  "total": 399,
   "files": {
     "src/components/admin/CloudflareDashboard.tsx": {
       "react-hooks/set-state-in-effect": 1
@@ -393,9 +393,6 @@
     "src/components/status/StatusPicker.tsx": {
       "react-hooks/purity": 1,
       "react-hooks/set-state-in-effect": 1
-    },
-    "src/components/submission/FlyerScanUpload.tsx": {
-      "jsx-a11y/no-noninteractive-element-interactions": 1
     },
     "src/components/tags/__tests__/TagRelationshipGraph.test.tsx": {
       "@ts-expect-error": 1
