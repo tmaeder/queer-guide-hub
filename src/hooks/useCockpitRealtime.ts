@@ -14,6 +14,10 @@ import { supabase } from '@/integrations/supabase/client';
 // pointed at ['cockpit','automation-summary'|'imports'|'review'|'pipeline-errors'],
 // three of which no longer exist — the feed would have kept its 60s poll but
 // stopped reacting to writes, which is the kind of staleness nobody notices.
+// workflow_runs is deliberately NOT watched: it left the supabase_realtime
+// publication (it was ~99% of Realtime's decoded WAL together with
+// pipeline_runs), and fetchCockpitOps never read it — every workflow write
+// only forced a needless refetch. The ops query's own refetchInterval covers it.
 const WATCHED: Array<{ table: string; keys: string[][] }> = [
   {
     table: 'admin_automation_runs',
@@ -21,7 +25,6 @@ const WATCHED: Array<{ table: string; keys: string[][] }> = [
   },
   { table: 'import_jobs_enhanced', keys: [['cockpit', 'ops']] },
   { table: 'moderation_flags', keys: [['admin-counts']] },
-  { table: 'workflow_runs', keys: [['cockpit', 'ops']] },
 ];
 
 export function useCockpitRealtime(enabled = true) {

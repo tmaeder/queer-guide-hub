@@ -1,6 +1,6 @@
-import { useEffect, useCallback, useRef, useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
+import { useEffect, useCallback, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { untypedFrom } from '@/integrations/supabase/untyped';
 import { isBaseNode, type AppNode, type NodeRunStatus } from '../types';
 
 interface NodeState {
@@ -23,97 +23,94 @@ interface PipelineRunUpdate {
   items_failed: number;
 }
 
+const TERMINAL = ['completed', 'failed', 'cancelled'];
+
 /**
- * Subscribe to Realtime updates for a pipeline run and overlay
- * per-node status badges onto the React Flow canvas nodes.
+ * Poll a pipeline run and overlay per-node status badges onto the React Flow
+ * canvas nodes. Polled, not Realtime: pipeline_runs was dropped from the
+ * supabase_realtime publication because its write volume dominated Realtime's
+ * WAL decoding for one admin screen. react-query pauses the interval while the
+ * tab is hidden and it stops once the run reaches a terminal status.
  */
 export function usePipelineExecution(
   activeRunId: string | null,
-  setNodes: (updater: (nodes: AppNode[]) => AppNode[]) => void
+  setNodes: (updater: (nodes: AppNode[]) => AppNode[]) => void,
 ) {
   const queryClient = useQueryClient();
-  const [runStatus, setRunStatus] = useState<string | null>(null);
-  const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
+  // Run whose overlay the user cleared; its polls no longer repaint the canvas.
+  const [clearedRunId, setClearedRunId] = useState<string | null>(null);
+  const applyNodeStates = useCallback(
+    (nodeStates: Record<string, NodeState>) => {
+      setNodes((currentNodes) =>
+        currentNodes.map((node) => {
+          if (!isBaseNode(node)) return node; // only base nodes carry run state
+          const state = nodeStates[node.id];
+          if (!state) return node;
 
-  const applyNodeStates = useCallback((nodeStates: Record<string, NodeState>) => {
-    setNodes((currentNodes) =>
-      currentNodes.map((node) => {
-        if (!isBaseNode(node)) return node; // only base nodes carry run state
-        const state = nodeStates[node.id];
-        if (!state) return node;
-
-        return {
-          ...node,
-          data: {
-            ...node.data,
-            status: state.status,
-            itemsOut: state.items_out,
-            itemsIn: state.items_in,
-            durationMs: state.duration_ms,
-            errorMessage: state.error,
-          },
-        };
-      })
-    );
-  }, [setNodes]);
+          return {
+            ...node,
+            data: {
+              ...node.data,
+              status: state.status,
+              itemsOut: state.items_out,
+              itemsIn: state.items_in,
+              durationMs: state.duration_ms,
+              errorMessage: state.error,
+            },
+          };
+        }),
+      );
+    },
+    [setNodes],
+  );
 
   const clearOverlay = useCallback(() => {
     setNodes((currentNodes) =>
-      currentNodes.map((node) => isBaseNode(node) ? {
-        ...node,
-        data: {
-          ...node.data,
-          status: undefined,
-          itemsOut: undefined,
-          itemsIn: undefined,
-          durationMs: undefined,
-          errorMessage: undefined,
-        },
-      } : node)
+      currentNodes.map((node) =>
+        isBaseNode(node)
+          ? {
+              ...node,
+              data: {
+                ...node.data,
+                status: undefined,
+                itemsOut: undefined,
+                itemsIn: undefined,
+                durationMs: undefined,
+                errorMessage: undefined,
+              },
+            }
+          : node,
+      ),
     );
-    setRunStatus(null);
-  }, [setNodes]);
+    setClearedRunId(activeRunId);
+  }, [setNodes, activeRunId]);
+
+  const { data: run } = useQuery({
+    queryKey: ['pipeline-run-overlay', activeRunId],
+    enabled: !!activeRunId,
+    queryFn: async () => {
+      const { data, error } = await untypedFrom('pipeline_runs')
+        .select('id,status,node_states,items_total,items_processed,items_succeeded,items_failed')
+        .eq('id', activeRunId as string)
+        .single();
+      if (error) throw error;
+      return data as unknown as PipelineRunUpdate;
+    },
+    refetchInterval: (query) =>
+      TERMINAL.includes(query.state.data?.status ?? '') ? false : 10_000,
+  });
+
+  const live = !!activeRunId && run?.id === activeRunId && clearedRunId !== activeRunId;
+  const runStatus = live ? run.status : null;
 
   useEffect(() => {
-    if (!activeRunId) {
-      if (channelRef.current) {
-        supabase.removeChannel(channelRef.current);
-        channelRef.current = null;
-      }
-      return;
+    if (!live || !run) return;
+    applyNodeStates(run.node_states ?? {});
+    if (TERMINAL.includes(run.status)) {
+      queryClient.invalidateQueries({ queryKey: ['pipeline-runs'] });
+      queryClient.invalidateQueries({ queryKey: ['staging-stats'] });
     }
-
-    const channel = supabase
-      .channel(`pipeline-run-${activeRunId}`)
-      .on(
-        'postgres_changes' as const,
-        {
-          event: 'UPDATE',
-          schema: 'public',
-          table: 'pipeline_runs',
-          filter: `id=eq.${activeRunId}`,
-        },
-        (payload: { new: PipelineRunUpdate }) => {
-          const run = payload.new;
-          setRunStatus(run.status);
-          applyNodeStates(run.node_states);
-
-          // Invalidate queries when run completes
-          if (['completed', 'failed', 'cancelled'].includes(run.status)) {
-            queryClient.invalidateQueries({ queryKey: ['pipeline-runs'] });
-            queryClient.invalidateQueries({ queryKey: ['staging-stats'] });
-          }
-        }
-      )
-      .subscribe();
-
-    channelRef.current = channel;
-
-    return () => {
-      supabase.removeChannel(channel);
-      channelRef.current = null;
-    };
-  }, [activeRunId, applyNodeStates, queryClient]);
+  }, [live, run, applyNodeStates, queryClient]);
 
   return { runStatus, clearOverlay };
 }
