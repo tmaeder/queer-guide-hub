@@ -4,6 +4,11 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 
 // The forms have their own specs; here only that they open in place.
+vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: null }) }));
+vi.mock('@/hooks/useUserSubmissions', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/hooks/useUserSubmissions')>()),
+  useUserSubmissions: () => ({ data: [] }),
+}));
 vi.mock('@/components/contribute/FeedbackForm', () => ({
   default: () => <div data-testid="feedback-form" />,
 }));
