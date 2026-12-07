@@ -6670,8 +6670,8 @@
       "correctionBody": "오래되었거나 폐업했거나 잘못된 정보를 알려 주세요.",
       "addTitle": "새 정보 추가하기",
       "addBody": "장소, 이벤트, 상품, 인물 또는 기사를 제출하세요.",
-      "scanTitle": "전단지 또는 링크 스캔",
-      "scanBody": "파일이나 웹페이지에서 여러 제출 항목을 뽑아 내요.",
+      "scanTitle": "사진, 파일 또는 링크로 추가",
+      "scanBody": "사진을 찍거나 이미지나 PDF를 업로드하거나 링크를 붙여넣으세요. 세부 정보는 저희가 채웁니다.",
       "contactTitle": "팀에 문의하기",
       "contactBody": "계정 도움, 파트너십, 언론 또는 기타 비공개 메시지."
     },
@@ -6715,10 +6715,23 @@
       "heading": "새 정보 추가하기"
     },
     "scan": {
-      "heading": "전단지 또는 링크 스캔",
+      "heading": "사진, 파일 또는 링크로 추가",
       "submitted": "항목 {{count}} 개를 제출했어요",
       "linked": "기존 항목에 {{count}} 개를 연결했어요",
-      "reviewNote": "제출물은 공개되기 전에 검토를 거쳐요."
+      "reviewNote": "제출물은 공개되기 전에 검토를 거쳐요.",
+      "takePhoto": "사진 찍기",
+      "chooseFiles": "파일 선택",
+      "formats": "JPG, PNG, PDF, DOCX 또는 TXT",
+      "uploadTitle": "전단지, 사진 또는 문서 업로드",
+      "uploadBody": "여기로 끌어다 놓거나 클릭해 파일을 선택하세요.",
+      "or": "또는",
+      "linkPlaceholder": "링크 붙여넣기: 이벤트 페이지, Instagram, 장소 웹사이트, 뉴스",
+      "linkLabel": "스캔할 링크 붙여넣기",
+      "scanLink": "링크 스캔",
+      "processing": "{{total}}개 중 {{current}}번째 파일 처리 중…",
+      "uploading": "업로드 중…",
+      "analyzing": "세부 정보를 읽는 중…",
+      "analyzingHint": "파일당 5~10초가 걸립니다."
     }
   },
   "a11y": {

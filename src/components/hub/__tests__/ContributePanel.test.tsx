@@ -22,8 +22,11 @@ const renderPanel = () =>
   );
 
 describe('Hub menu Contribute tab', () => {
-  it('offers the four ways in; contacting the team opens /contact', () => {
+  it('leads with photo / file / link scanning, then the four ways in', () => {
     renderPanel();
+    const links = screen.getAllByRole('link');
+    expect(links[0]).toHaveAttribute('href', '/submit/scan');
+    expect(links[0].textContent).toMatch(/add from a photo, file or link/i);
     expect(screen.getByRole('button', { name: /report a problem or idea/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /fix something on this page/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /add something new/i })).toBeInTheDocument();
@@ -45,6 +48,6 @@ describe('Hub menu Contribute tab', () => {
     renderPanel();
     await userEvent.click(screen.getByRole('button', { name: /add something new/i }));
     const hrefs = screen.getAllByRole('link').map((a) => a.getAttribute('href'));
-    expect(hrefs).toEqual(submissionTypes.map((type) => `/submit/${type.id}`));
+    expect(hrefs).toEqual(['/submit/scan', ...submissionTypes.map((type) => `/submit/${type.id}`)]);
   });
 });
