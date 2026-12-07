@@ -104,7 +104,7 @@ jobs:
     name: Production trip planner (desktop and mobile)
     if: ${{ github.event_name == 'schedule' || inputs.trip_planner_only }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     concurrency:
       group: e2e-trip-planner-production
       cancel-in-progress: false
@@ -126,12 +126,10 @@ jobs:
 
       - name: Reconcile any remaining disposable accounts
         if: always()
-        timeout-minutes: 3
+        timeout-minutes: 12
         env:
           TRIP_E2E_CLEANUP_FILE: ${{ runner.temp }}/trip-planner-fixtures.jsonl
           TRIP_E2E_PRODUCTION: '1'
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
-          if [[ -s "$TRIP_E2E_CLEANUP_FILE" ]]; then
-            npx --no-install tsx -e 'import { cleanupRecordedTripAccounts } from "./e2e/support/tripPlannerCleanup"; cleanupRecordedTripAccounts().catch((error) => { console.error(error); process.exitCode = 1; });'
-          fi
+          npx --no-install tsx -e 'import { reconcileTripAccounts } from "./e2e/support/tripPlannerCleanup"; reconcileTripAccounts().catch((error) => { console.error(error); process.exitCode = 1; });'
