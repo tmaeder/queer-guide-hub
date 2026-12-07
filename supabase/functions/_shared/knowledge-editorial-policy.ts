@@ -1,5 +1,5 @@
 /** Pure checks shared by the worker and executable regression tests. */
-export const REQUIRED_KNOWLEDGE_CHECKS = [
+const REQUIRED_KNOWLEDGE_CHECKS = [
   "sources_retrieved",
   "subject_match",
   "claims_supported",
@@ -8,7 +8,7 @@ export const REQUIRED_KNOWLEDGE_CHECKS = [
   "no_internal_language",
   "independent_sources",
 ] as const;
-export const KNOWLEDGE_DIMENSIONS = [
+const KNOWLEDGE_DIMENSIONS = [
   "clarity",
   "specificity",
   "usefulness",
