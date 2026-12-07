@@ -17,14 +17,39 @@ export function useMyIntimateProfile() {
     enabled: !!user,
     queryFn: async (): Promise<IntimateProfile | null> => {
       if (!user) return null;
-      // Own row only: whether the presence safety notice was accepted, and the
-      // avatar hanky opt-in, are not things other members need to read.
+      // Own row only: whether the presence safety notice was accepted is not
+      // something other members need to read.
       const { data, error } = await untypedFrom('intimate_profiles')
-        .select(`${SELECT}, presence_safety_acknowledged_at, hanky_on_avatar`)
+        .select(`${SELECT}, presence_safety_acknowledged_at`)
         .eq('id', user.id)
         .maybeSingle();
       if (error) throw error;
       return (data ?? null) as IntimateProfile | null;
+    },
+  });
+}
+
+/**
+ * Own avatar hanky opt-in, read on its own so a missing column (frontend live
+ * before the migration) turns the switch off instead of breaking the whole
+ * intimate profile. Any error reads as false. Prefix-invalidated by the upsert
+ * via ['intimate-profile', 'me'].
+ */
+export function useMyHankyOnAvatar() {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ['intimate-profile', 'me', 'hanky-on-avatar', user?.id],
+    enabled: !!user,
+    queryFn: async (): Promise<boolean> => {
+      try {
+        const { data, error } = await untypedFrom('intimate_profiles')
+          .select('hanky_on_avatar')
+          .eq('id', user!.id)
+          .maybeSingle();
+        return !error && data?.hanky_on_avatar === true;
+      } catch {
+        return false;
+      }
     },
   });
 }

@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import {
   useIntimateKinkTags,
+  useMyHankyOnAvatar,
   useMyIntimateProfile,
   useMyIntimateText,
   useOptOutIntimateProfile,
@@ -53,6 +54,7 @@ export function IntimateTab({ dateOfBirth }: { dateOfBirth?: string | null } = {
   const { data: existingText } = useMyIntimateText();
   const { data: kinkTags } = useIntimateKinkTags();
   const { data: worn } = useMyHankySignals();
+  const { data: hankyOnAvatar = false } = useMyHankyOnAvatar();
   const upsert = useUpsertIntimateProfile();
   const setText = useSetIntimateText();
   const optOut = useOptOutIntimateProfile();
@@ -241,8 +243,20 @@ export function IntimateTab({ dateOfBirth }: { dateOfBirth?: string | null } = {
               id="hanky_on_avatar"
               label="Show my hanky pocket on my avatar"
               description="A small pocket in your hanky colour on your avatar. Only other opted-in 18+ members see it."
-              checked={me.hanky_on_avatar === true}
-              onChange={(v) => upsert.mutate({ hanky_on_avatar: v })}
+              checked={hankyOnAvatar}
+              onChange={(v) =>
+                upsert.mutate(
+                  { hanky_on_avatar: v },
+                  {
+                    onError: (e) =>
+                      toast({
+                        title: 'Could not save',
+                        description: String(e),
+                        variant: 'destructive',
+                      }),
+                  },
+                )
+              }
             />
           )}
         </CardContent>

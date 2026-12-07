@@ -5,7 +5,7 @@ export interface IntimateProfile {
   opted_in_at: string | null;
   /** Own row only (useMyIntimateProfile). */
   presence_safety_acknowledged_at?: string | null;
-  /** Own row only. Wearer allows their hanky pocket pin on their avatar (avatar_decor). */
+  /** Write-only here; read via useMyHankyOnAvatar. Wearer allows the avatar hanky pin. */
   hanky_on_avatar?: boolean;
   consent_18plus_at: string | null;
   genitalia: Genitalia | null;

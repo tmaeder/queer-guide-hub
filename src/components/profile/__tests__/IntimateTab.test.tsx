@@ -11,6 +11,7 @@ const worn = vi.hoisted(() => ({ current: {} as Record<string, string> }));
 
 vi.mock('@/hooks/useIntimateProfile', () => ({
   useMyIntimateProfile: (...a: unknown[]) => useMyIntimateProfile(...a),
+  useMyHankyOnAvatar: () => ({ data: false }),
   useOptOutIntimateProfile: (...a: unknown[]) => useOptOutIntimateProfile(...a),
   useMyIntimateText: () => ({ data: null }),
   useIntimateKinkTags: () => ({ data: [] }),
@@ -124,7 +125,7 @@ describe('IntimateTab', () => {
     const sw = screen.getByRole('switch', { name: /hanky pocket on my avatar/i });
     expect(sw).toHaveAttribute('aria-checked', 'false');
     await userEvent.click(sw);
-    expect(upsertMutate).toHaveBeenCalledWith({ hanky_on_avatar: true });
+    expect(upsertMutate).toHaveBeenCalledWith({ hanky_on_avatar: true }, expect.anything());
   });
 
   it('shows loading state', () => {
