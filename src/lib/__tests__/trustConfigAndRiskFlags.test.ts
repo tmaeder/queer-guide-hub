@@ -9,7 +9,7 @@ import {
   type TrustConfigRow,
 } from '@/hooks/useTrustAdmin';
 
-const MIGRATION = '99991796670989_trust_config_and_risk_flags';
+const MIGRATION = '99991796677612_trust_config_and_risk_flags';
 const raw = readFileSync(
   resolve(__dirname, `../../../supabase/migrations/${MIGRATION}.sql`),
   'utf8',
