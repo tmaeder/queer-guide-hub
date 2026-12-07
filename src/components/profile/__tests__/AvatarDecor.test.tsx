@@ -40,6 +40,18 @@ describe('AvatarDecor', () => {
     expect(screen.getByText(/^Flags: /)).toHaveClass('sr-only');
   });
 
+  it('sizes the ring from the size prop, not the wrapper height', () => {
+    decor = { flagIds: ['progress-pride'], hanky: [] };
+    const { container } = render(
+      <AvatarDecor userId="u" size={40}>
+        {child}
+      </AvatarDecor>,
+    );
+    const ring = container.querySelector('[data-avatar-ring]')!;
+    expect(ring).toHaveAttribute('width', '40');
+    expect(ring).toHaveAttribute('height', '40');
+  });
+
   it('ignores unknown flag ids', () => {
     decor = { flagIds: ['not-a-flag'], hanky: [] };
     const { container } = render(

@@ -51,15 +51,17 @@ export function AvatarDecor({
     <span
       data-avatar-decor=""
       title={small ? undefined : label}
-      className="relative inline-flex shrink-0"
+      className="relative inline-flex shrink-0 align-top"
     >
       {children}
       {flags.length > 0 && (
         <svg
           data-avatar-ring=""
           viewBox="0 0 100 100"
+          width={size}
+          height={size}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full"
+          className="pointer-events-none absolute left-0 top-0"
         >
           {arcs.map((a, i) =>
             a.end - a.start >= 1 ? (
