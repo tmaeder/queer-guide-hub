@@ -12,8 +12,8 @@ export interface AvatarDecorData {
 }
 
 export const EMPTY_DECOR: AvatarDecorData = Object.freeze({
-  flagIds: [],
-  hanky: [],
+  flagIds: Object.freeze([]) as unknown as string[],
+  hanky: Object.freeze([]) as unknown as AvatarDecorData['hanky'],
 }) as AvatarDecorData;
 
 const CHUNK = 100; // avatar_decor reads at most 100 ids
