@@ -9,7 +9,8 @@ import { submissionTypes } from '@/config/submissionRegistry';
 import SubmitForm from '@/pages/SubmitForm';
 
 const FlyerScanBranch = lazy(() => import('./FlyerScanBranch'));
-const SCAN = '__scan__';
+/** Pseudo-type for photo / file / link scanning. Also the `/submit/scan` slug. */
+export const SCAN = 'scan';
 
 interface AddSomethingBranchProps {
   initialType?: string;
@@ -44,7 +45,14 @@ export default function AddSomethingBranch({ initialType, onBack }: AddSomething
               <ArrowLeft size={16} />
               {t('contribute.common.back', 'Back')}
             </Button>
-            <Button onClick={() => navigate('/auth')} className="max-sm:w-full">
+            <Button
+              onClick={() =>
+                navigate(
+                  `/auth?redirect=${encodeURIComponent(initialType ? `/submit/${initialType}` : '/submit')}`,
+                )
+              }
+              className="max-sm:w-full"
+            >
               {t('contribute.auth.cta', 'Sign in or create an account')}
             </Button>
           </div>
@@ -55,7 +63,12 @@ export default function AddSomethingBranch({ initialType, onBack }: AddSomething
 
   if (selectedType) {
     if (selectedType === SCAN) {
-      return <FlyerScanBranch onBack={() => setSelectedType(undefined)} />;
+      // Opened directly (chooser card or /submit/scan): Back leaves the add branch.
+      return (
+        <FlyerScanBranch
+          onBack={initialType === SCAN ? onBack : () => setSelectedType(undefined)}
+        />
+      );
     }
     return (
       <SubmitForm contentType={selectedType} embedded onBack={() => setSelectedType(undefined)} />
@@ -79,12 +92,12 @@ export default function AddSomethingBranch({ initialType, onBack }: AddSomething
           </span>
           <span className="min-w-0 flex-1">
             <span className="block font-bold">
-              {t('contribute.chooser.scanTitle', 'Scan a flyer or link')}
+              {t('contribute.chooser.scanTitle', 'Add from a photo, file or link')}
             </span>
             <span className="mt-1 block text-sm leading-relaxed text-background/75">
               {t(
                 'contribute.chooser.scanBody',
-                'Extract several submissions from files or a web page.',
+                'Take a photo, upload images or PDFs, or paste a link. We fill in the details.',
               )}
             </span>
           </span>

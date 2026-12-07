@@ -6674,8 +6674,8 @@
       "correctionBody": "Dites-nous ce qui est obsolète, fermé ou incorrect.",
       "addTitle": "Ajouter quelque chose",
       "addBody": "Proposez un lieu, un événement, un produit, une personne ou un article.",
-      "scanTitle": "Scanner un flyer ou un lien",
-      "scanBody": "Extrayez plusieurs propositions depuis des fichiers ou une page web.",
+      "scanTitle": "Ajouter depuis une photo, un fichier ou un lien",
+      "scanBody": "Prends une photo, importe des images ou des PDF, ou colle un lien. Nous remplissons les détails.",
       "contactTitle": "Contacter l’équipe",
       "contactBody": "Aide au compte, partenariats, presse ou autre message privé."
     },
@@ -6719,10 +6719,23 @@
       "heading": "Ajouter quelque chose"
     },
     "scan": {
-      "heading": "Scanner un flyer ou un lien",
+      "heading": "Ajouter depuis une photo, un fichier ou un lien",
       "submitted": "{{count}} élément envoyé",
       "linked": "{{count}} lié à une entrée existante",
-      "reviewNote": "Les propositions sont vérifiées avant publication."
+      "reviewNote": "Les propositions sont vérifiées avant publication.",
+      "takePhoto": "Prendre une photo",
+      "chooseFiles": "Choisir des fichiers",
+      "formats": "JPG, PNG, PDF, DOCX ou TXT",
+      "uploadTitle": "Importer des flyers, photos ou documents",
+      "uploadBody": "Glisse-dépose ici ou clique pour choisir des fichiers.",
+      "or": "ou",
+      "linkPlaceholder": "Colle un lien : page d’événement, Instagram, site du lieu, actualité",
+      "linkLabel": "Colle un lien à scanner",
+      "scanLink": "Scanner le lien",
+      "processing": "Traitement du fichier {{current}} sur {{total}}…",
+      "uploading": "Import en cours…",
+      "analyzing": "Lecture des détails…",
+      "analyzingHint": "Cela prend 5 à 10 secondes par fichier."
     }
   },
   "a11y": {

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { NavSheetTile } from '@/components/layout/bottom-nav/BottomNavSheet';
 import { getActiveHubModule, HUB_MODULES } from '@/config/hubModules';
-import { ArrowRight, ChevronRight, Sparkles } from '@/components/icons';
+import { ArrowRight, Camera, ChevronRight, Sparkles } from '@/components/icons';
 import { StatusEditor } from '@/components/status/StatusEditor';
 import { GoLiveSwitch } from '@/components/people/GoLiveSwitch';
 import { TransitIcon } from '@/components/transit/TransitIcon';
@@ -131,6 +131,21 @@ export function HubMenuBody({
         </section>
       ) : (
         <HubSectionLinks onNavigate={onNavigate} />
+      )}
+      {/* The fastest way to contribute, one tap from every Hub surface. Signed-out
+      visitors land on the sign-in gate, which returns them to /submit/scan. */}
+      {!focused && (
+        <LocalizedLink
+          to="/submit/scan"
+          onClick={onNavigate}
+          className="flex min-h-12 items-center gap-2.5 rounded-container bg-foreground px-4 py-2 text-background no-underline transition-shadow hover:shadow-soft-hover"
+        >
+          <Camera size={18} aria-hidden className="shrink-0" />
+          <span className="min-w-0 flex-1 truncate text-sm font-bold">
+            {t('contribute.chooser.scanTitle', 'Add from a photo, file or link')}
+          </span>
+          <ArrowRight size={16} aria-hidden className="shrink-0" />
+        </LocalizedLink>
       )}
       {!besideClose && status}
     </div>

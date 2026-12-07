@@ -18,7 +18,7 @@ export default function ContributePage({ type }: { type?: string } = {}) {
       mode="page"
       chooserMedia={
         isRoot ? (
-          <PublicPagePhoto slug="submit" className="mb-8 mt-0 [&_img]:max-h-48" />
+          <PublicPagePhoto slug="submit" className="mb-8 mt-0 max-sm:hidden [&_img]:max-h-48" />
         ) : undefined
       }
       initialBranch={initialBranch}

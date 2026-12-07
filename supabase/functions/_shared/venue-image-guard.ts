@@ -24,7 +24,7 @@ import { distanceKm } from './geo-link-guards.ts'
 import { sameSiteOrCdn } from './site-icon.ts'
 import { corroborates, TAG_IMAGE_REJECT } from './tag-image-guard.ts'
 
-export type VenueImageSource = 'wikimedia' | 'venue_website'
+type VenueImageSource = 'wikimedia' | 'venue_website'
 
 /** Categories that never get a photograph. */
 export const VENUE_IMAGE_EXCLUDED_CATEGORIES = new Set(['cruising', 'toilet'])
