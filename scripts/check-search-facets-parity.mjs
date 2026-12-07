@@ -94,7 +94,9 @@
  *
  *   search_hybrid('berghain', <vector>, ...)   10,696 ms   ALONE, over the 8 s wall
  *   search_hybrid('berghain', null, ...)        3,905 ms   keyword arm only
- *   all four probes, one pass                  ~54,000 ms
+ *   all four probes, one pass                   65,114 ms  (measured on prod
+ *                                                          after merge, via the
+ *                                                          scheduled path itself)
  *   live user search (24,852 calls)    mean 707 ms, max 7,994 ms
  *
  * search_documents has gone from the 118,834 rows quoted above to 230,712. ONE
