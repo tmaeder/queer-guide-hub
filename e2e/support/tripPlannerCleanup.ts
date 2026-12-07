@@ -62,6 +62,12 @@ async function eraseDisposableAccount(
     headers: { Authorization: `Bearer ${session.access_token}` },
   });
   if (erased.error) {
+    // Under database load the function can erase everything and then time out on
+    // the auth user, whose profile is gone by then, so the stale sweep could not
+    // find it again. Finishing here is safe: the foreign key still refuses the
+    // delete while any R2 image remains.
+    const finished = await admin.auth.admin.deleteUser(id);
+    if (!finished.error || finished.error.status === 404) return;
     const status = (erased.error as { context?: { status?: number } }).context?.status;
     throw new Error(`Could not delete disposable account (${status ?? 'no response'})`);
   }
