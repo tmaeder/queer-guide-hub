@@ -17,9 +17,12 @@
 -- The two scanners are backlog workers. Each run still processes its full
 -- batch, so throughput drops with cadence, but no finding or decision is
 -- lost. The measured yield was ~32 liveness clears and ~87 accepted findings
--- an hour. The third job refreshes an admin-only cache; 10 minutes
--- of staleness on an admin list is cheap next to a public page that renders
--- nothing. Offsets keep the three from starting in the same minute.
+-- an hour.
+--
+-- review_automatic_resolution and admin_review_queue_top_refresh were in this
+-- file's first draft; 99991796664788_slow_idle_review_crons (#6329) backs them
+-- off further (every 15 and 10 minutes) and owns them, so they are left out
+-- here rather than set to a faster schedule by whichever migration runs last.
 --
 -- The registry is canonical: sync_automations_to_cron() branch (c) makes the
 -- registry schedule win, so the registry row is updated and the live job is
@@ -31,9 +34,7 @@ declare
 begin
   for r in
     select * from (values
-      ('event_quality_scan',             '3-59/5 * * * *'),
-      ('review_automatic_resolution',    '1-59/5 * * * *'),
-      ('admin_review_queue_top_refresh', '7-59/10 * * * *')
+      ('event_quality_scan',             '3-59/5 * * * *')
     ) as v(slug, sched)
   loop
     update public.admin_automations set schedule = r.sched
@@ -50,9 +51,7 @@ declare v_bad int;
 begin
   select count(*) into v_bad
     from (values
-      ('event_quality_scan',             '3-59/5 * * * *'),
-      ('review_automatic_resolution',    '1-59/5 * * * *'),
-      ('admin_review_queue_top_refresh', '7-59/10 * * * *')
+      ('event_quality_scan',             '3-59/5 * * * *')
     ) as v(slug, sched)
     left join public.admin_automations a on a.slug = v.slug
     left join cron.job j on j.jobname = v.slug
