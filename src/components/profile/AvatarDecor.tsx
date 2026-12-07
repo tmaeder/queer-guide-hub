@@ -44,11 +44,15 @@ export function AvatarDecor({
     flags.map((f) => t(f.nameKey, f.nameEn)),
     hanky.map((h) => ({ colorEn: h.entry.colorEn, meaningEn: h.entry.meaningEn, side: h.side })),
   );
-  const band = small ? 16 : 12; // share of the 100-unit viewBox
+  const band = 12; // share of the 100-unit viewBox
   const arcs = ringArcs(flags, band);
 
   return (
-    <span data-avatar-decor="" title={label} className="relative inline-flex shrink-0">
+    <span
+      data-avatar-decor=""
+      title={small ? undefined : label}
+      className="relative inline-flex shrink-0"
+    >
       {children}
       {flags.length > 0 && (
         <svg
@@ -93,7 +97,7 @@ export function AvatarDecor({
           />
         </span>
       )}
-      <span className="sr-only">{label}</span>
+      {!small && <span className="sr-only">{label}</span>}
     </span>
   );
 }

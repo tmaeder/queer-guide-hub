@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { render, screen } from '@testing-library/react';
 import type { AvatarDecorData } from '@/lib/avatarDecor';
+import { flagById } from '@/lib/flags';
 
 let decor: AvatarDecorData = { flagIds: [], hanky: [] };
 vi.mock('@/hooks/useAvatarDecor', () => ({
@@ -60,7 +61,7 @@ describe('AvatarDecor', () => {
     expect(screen.getByText(/Hanky: Navy blue/)).toBeInTheDocument();
   });
 
-  it('drops the pin and keeps one flag below 32px', () => {
+  it('is decorative only below 32px: one flag, no pin, no label', () => {
     decor = {
       flagIds: ['progress-pride', 'transgender-pride'],
       hanky: [{ colorId: 'navy', side: 'left' }],
@@ -70,8 +71,83 @@ describe('AvatarDecor', () => {
         {child}
       </AvatarDecor>,
     );
+    const ring = container.querySelector('[data-avatar-ring]');
+    expect(ring).not.toBeNull();
     expect(container.querySelector('[data-avatar-pin]')).toBeNull();
-    expect(screen.getByText(/^Flags: [^,]+\.$/)).toBeInTheDocument();
+    expect(container.querySelector('[data-avatar-decor] .sr-only')).toBeNull();
+    expect(container.querySelector('[data-avatar-decor]')).not.toHaveAttribute('title');
+    expect(ring!.querySelectorAll('circle')).toHaveLength(
+      flagById('progress-pride')!.stripes.length,
+    );
+    expect(ring!.querySelectorAll('path')).toHaveLength(0);
+  });
+
+  it('keeps the title and label from 32px up', () => {
+    decor = { flagIds: ['progress-pride'], hanky: [] };
+    const { container } = render(
+      <AvatarDecor userId="u" size={32}>
+        {child}
+      </AvatarDecor>,
+    );
+    expect(container.querySelector('[data-avatar-decor]')).toHaveAttribute('title');
+    expect(container.querySelector('[data-avatar-decor] .sr-only')).not.toBeNull();
+  });
+
+  it('draws a single flag as full circles', () => {
+    decor = { flagIds: ['progress-pride'], hanky: [] };
+    const { container } = render(
+      <AvatarDecor userId="u" size={40}>
+        {child}
+      </AvatarDecor>,
+    );
+    const ring = container.querySelector('[data-avatar-ring]')!;
+    expect(ring.querySelectorAll('circle')).toHaveLength(
+      flagById('progress-pride')!.stripes.length,
+    );
+    expect(ring.querySelectorAll('path')).toHaveLength(0);
+  });
+
+  it('draws two flags as arcs', () => {
+    decor = { flagIds: ['progress-pride', 'transgender-pride'], hanky: [] };
+    const { container } = render(
+      <AvatarDecor userId="u" size={40}>
+        {child}
+      </AvatarDecor>,
+    );
+    const ring = container.querySelector('[data-avatar-ring]')!;
+    expect(ring.querySelectorAll('path').length).toBeGreaterThan(0);
+    expect(ring.querySelectorAll('circle')).toHaveLength(0);
+  });
+
+  it('names at most three flags', () => {
+    decor = {
+      flagIds: ['rainbow-pride', 'progress-pride', 'transgender-pride', 'bisexual-pride'],
+      hanky: [],
+    };
+    render(
+      <AvatarDecor userId="u" size={40}>
+        {child}
+      </AvatarDecor>,
+    );
+    const text = screen.getByText(/^Flags: /).textContent ?? '';
+    expect(text.split(',')).toHaveLength(3);
+  });
+
+  it('pins the hanky at exactly 32px, not at 31px', () => {
+    decor = { flagIds: [], hanky: [{ colorId: 'navy', side: 'left' }] };
+    const at32 = render(
+      <AvatarDecor userId="u" size={32}>
+        {child}
+      </AvatarDecor>,
+    );
+    expect(at32.container.querySelector('[data-avatar-pin]')).not.toBeNull();
+    at32.unmount();
+    const at31 = render(
+      <AvatarDecor userId="u" size={31}>
+        {child}
+      </AvatarDecor>,
+    );
+    expect(at31.container.querySelector('[data-avatar-pin]')).toBeNull();
   });
 
   it('is never wired into avatar image generation', () => {
