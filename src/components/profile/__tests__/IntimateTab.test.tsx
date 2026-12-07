@@ -1,6 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
@@ -11,7 +10,6 @@ const worn = vi.hoisted(() => ({ current: {} as Record<string, string> }));
 
 vi.mock('@/hooks/useIntimateProfile', () => ({
   useMyIntimateProfile: (...a: unknown[]) => useMyIntimateProfile(...a),
-  useMyHankyOnAvatar: () => ({ data: false }),
   useOptOutIntimateProfile: (...a: unknown[]) => useOptOutIntimateProfile(...a),
   useMyIntimateText: () => ({ data: null }),
   useIntimateKinkTags: () => ({ data: [] }),
@@ -110,22 +108,16 @@ describe('IntimateTab', () => {
     expect(upsertMutate).toHaveBeenCalledWith({ age_band: '30-34' });
   });
 
-  it('offers the avatar hanky pin only to a wearer, and saves it on the intimate profile', async () => {
+  it('has no hanky avatar switch; points to Decorate my avatar under Privacy', () => {
     const now = new Date().toISOString();
     useMyIntimateProfile.mockReturnValue({
       data: { opted_in_at: now, consent_18plus_at: now, genitalia: 'vulva', role: [] },
       isLoading: false,
     });
-    const { unmount } = render(wrap(<IntimateTab />));
-    expect(screen.queryByRole('switch', { name: /hanky pocket on my avatar/i })).toBeNull();
-    unmount();
-
     worn.current = { 'variant-red': 'left' };
     render(wrap(<IntimateTab />));
-    const sw = screen.getByRole('switch', { name: /hanky pocket on my avatar/i });
-    expect(sw).toHaveAttribute('aria-checked', 'false');
-    await userEvent.click(sw);
-    expect(upsertMutate).toHaveBeenCalledWith({ hanky_on_avatar: true }, expect.anything());
+    expect(screen.queryByRole('switch', { name: /avatar/i })).toBeNull();
+    expect(screen.getByText(/turn on Decorate my avatar under Privacy/)).toBeInTheDocument();
   });
 
   it('shows loading state', () => {

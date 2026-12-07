@@ -6,8 +6,9 @@ import { test, expect } from '@playwright/test';
  * user_hanky_signals. The member-card count is the positive control: zero pins
  * on a page that rendered zero members would prove nothing.
  *
- * The feature defaults off, so until a member on /meet/members has opted in,
- * this spec cannot fail. It guards the selector and the zero-pin invariant for
+ * The feature defaults off (one switch, privacy_settings.decorate_avatar, for
+ * both the flag ring and the hanky pin), so until a member on /meet/members has
+ * opted in, this spec cannot fail. It guards the selector and the zero-pin invariant for
  * when they do.
  */
 test.use({ storageState: { cookies: [], origins: [] } });
