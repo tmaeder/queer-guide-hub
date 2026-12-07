@@ -151,7 +151,9 @@ export function useAdminReview(filters: ReviewFilters) {
       return data;
     },
     staleTime: 30_000,
-    refetchInterval: 60_000,
+    // The review worklist and queue snapshots are rebuilt every 10-15 min by cron;
+    // polling every minute mostly re-read unchanged data on a CPU-bound database.
+    refetchInterval: 5 * 60_000,
   });
   const summary = useQuery<ReviewSummary>({
     queryKey: ['admin-review-summary', user?.id],
@@ -354,7 +356,9 @@ export function useAdminReviewSummary(enabled = true) {
     enabled: enabled && !!user?.id,
     queryFn: fetchReviewSummary,
     staleTime: 30_000,
-    refetchInterval: 60_000,
+    // The review worklist and queue snapshots are rebuilt every 10-15 min by cron;
+    // polling every minute mostly re-read unchanged data on a CPU-bound database.
+    refetchInterval: 5 * 60_000,
   });
 }
 
