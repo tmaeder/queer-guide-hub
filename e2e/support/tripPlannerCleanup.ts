@@ -123,23 +123,17 @@ export async function cleanupRecordedTripAccounts() {
 
 /** Remove disposable accounts that earlier runs created but failed to delete. */
 export async function cleanupStaleTripAccounts(admin = tripFixtureAdmin(), now = Date.now()) {
-  const stale: DisposableTripAccount[] = [];
-  const perPage = 200;
-  // Finish listing before deleting, since deletions shift later pages.
-  for (let page = 1; ; page++) {
-    const listed = await admin.auth.admin.listUsers({ page, perPage });
-    if (listed.error) throw new Error('Could not list disposable accounts');
-    for (const user of listed.data.users) {
-      if (
-        user.email &&
-        DISPOSABLE_EMAIL.test(user.email) &&
-        now - Date.parse(user.created_at) > STALE_AFTER_MS
-      ) {
-        stale.push({ id: user.id, email: user.email });
-      }
-    }
-    if (listed.data.users.length < perPage) break;
-  }
+  // Not auth.admin.listUsers: one malformed auth row makes that call fail for
+  // everyone. cleanupTripAccounts re-checks each email against the auth user.
+  const listed = await admin
+    .from('profiles')
+    .select('user_id, email')
+    .like('email', 'trip-qa-%@example.test')
+    .lt('created_at', new Date(now - STALE_AFTER_MS).toISOString());
+  if (listed.error) throw new Error('Could not list disposable accounts');
+  const stale = listed.data
+    .map((row) => ({ id: String(row.user_id), email: String(row.email) }))
+    .filter(({ email }) => DISPOSABLE_EMAIL.test(email));
   await cleanupTripAccounts(admin, stale);
   return stale.length;
 }

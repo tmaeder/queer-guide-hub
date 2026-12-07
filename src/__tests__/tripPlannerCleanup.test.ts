@@ -23,7 +23,6 @@ function fakeClient(
   const client = {
     auth: {
       admin: {
-        listUsers: async () => ({ data: { users }, error: null }),
         getUserById: async (id: string) =>
           alive.has(id)
             ? { data: { user: alive.get(id) }, error: null }
@@ -43,6 +42,14 @@ function fakeClient(
     from: () => ({
       delete: () => ({ eq: async () => ({ error: null }) }),
       select: () => ({
+        like: () => ({
+          lt: async (_column: string, before: string) => ({
+            data: users
+              .filter((user) => Date.parse(user.created_at) < Date.parse(before))
+              .map((user) => ({ user_id: user.id, email: user.email })),
+            error: null,
+          }),
+        }),
         eq: () =>
           Object.assign(Promise.resolve({ count: 0, error: null }), {
             maybeSingle: async () => ({ data: username ? { username } : null, error: null }),
