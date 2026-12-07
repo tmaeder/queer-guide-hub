@@ -8,7 +8,6 @@ import { TripContextBar } from '@/components/trips/TripContextBar';
 import { TripIntentResume } from '@/components/trips/TripIntentResume';
 import { RecoveryRedirect } from '@/components/auth/RecoveryRedirect';
 import { BreadcrumbBar } from '@/components/breadcrumbs/BreadcrumbBar';
-import { useGlobalPresence } from '@/hooks/useConversationPresence';
 import { useOnlineHeartbeat } from '@/hooks/useOnlineHeartbeat';
 import { useAuth } from '@/hooks/useAuth';
 import { ErrorBoundary } from '@/components/error/ErrorBoundary';
@@ -98,10 +97,8 @@ export const LayoutShell = ({ children }: { children: React.ReactNode }) => {
   // footer instead of the full ink plate. See isCompactFooterRoute.
   const footerVariant = isCompactFooterRoute(pathname) ? 'compact' : 'full';
   const reservePublicViewport = !isAdmin && !isFullBleedMap && footerVariant === 'full';
-  // Broadcast the current user's global presence (only if they opted into the
-  // global dot) so inbox/discovery surfaces can show "active now".
-  useGlobalPresence();
-  // Friends-only online status: a server-checked heartbeat, not a channel.
+  // Online status (friends-only and the global dot): a server-checked
+  // heartbeat, not a channel.
   useOnlineHeartbeat();
   // Sticky filter/section bars are transparent over the ground until pinned.
   useStickyGlass(pathname);

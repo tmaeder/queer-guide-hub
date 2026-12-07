@@ -4,9 +4,13 @@
 // new presence-aware features (groups, conversations, discovery) all reach
 // for the same primitives.
 
-export type PresenceScope = 'global' | 'group' | 'conversation' | 'discovery';
+// The global online dot is NOT a channel scope: it is the server-checked
+// heartbeat (touch_online_heartbeat / get_online_members), because on a channel
+// the presence key is client-chosen and anyone could appear online as anyone.
+export type PresenceScope = 'group' | 'conversation' | 'discovery';
 
 export interface PresenceVisibility {
+  /** Online dot shown to every signed-in member; server-checked heartbeat, not a channel. */
   global_dot: boolean;
   in_directory: boolean;
   in_groups: boolean;
@@ -29,8 +33,6 @@ export const DEFAULT_PRESENCE_VISIBILITY: PresenceVisibility = {
 
 export function channelName(scope: PresenceScope, id?: string): string {
   switch (scope) {
-    case 'global':
-      return 'presence:global';
     case 'group':
       if (!id) throw new Error('group presence requires a group id');
       return `presence:group:${id}`;
@@ -56,8 +58,6 @@ export function shouldBroadcast(
 ): boolean {
   if (!visibility) return false;
   switch (scope) {
-    case 'global':
-      return Boolean(visibility.global_dot);
     case 'group':
       return Boolean(visibility.in_groups);
     case 'conversation':

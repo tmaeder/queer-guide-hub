@@ -11,7 +11,6 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 
-vi.mock('@/hooks/useConversationPresence', () => ({ useGlobalPresence: () => {} }));
 vi.mock('@/hooks/useOnlineHeartbeat', () => ({ useOnlineHeartbeat: () => {} }));
 vi.mock('@/hooks/useAuth', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/hooks/useAuth')>()),
