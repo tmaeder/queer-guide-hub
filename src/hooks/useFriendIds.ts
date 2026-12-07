@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { untypedRpc } from '@/integrations/supabase/untyped';
-import { useGlobalPresence } from '@/hooks/useConversationPresence';
 import { useFriendProfiles, type FriendProfile } from '@/hooks/useFriendProfiles';
 
 /**
@@ -36,9 +35,9 @@ export function useFriendIds(userId: string | null | undefined) {
 }
 
 /**
- * Friends who opted into the friends-only online status and sent a heartbeat
- * in the last 2 minutes. The server checks the friendship, so this never
- * returns anyone else.
+ * Friends who opted into an online status (friends-only or the global dot) and
+ * sent a heartbeat in the last 2 minutes. The server checks the friendship and
+ * the opt-in, so this never returns anyone else.
  */
 export function useFriendsOnlineViaHeartbeat(userId: string | null | undefined) {
   return useQuery({
@@ -57,19 +56,15 @@ export function useFriendsOnlineViaHeartbeat(userId: string | null | undefined) 
 
 /**
  * The ids of the caller's friends who are online now, sorted, or null while
- * the friend list loads. Two sources, both opt-in: the global online dot
- * (presence_visibility.global_dot, visible to everyone) and the friends-only
- * heartbeat (presence_visibility.to_friends). Never everyone who is connected.
+ * the friend list loads. Opt-in only (presence_visibility.to_friends or
+ * global_dot), via the server-checked heartbeat. Never everyone who is connected.
  */
 export function useOnlineFriendIds(userId: string | null | undefined): string[] | null {
   const { data: friendIds } = useFriendIds(userId);
-  const onlineUsers = useGlobalPresence();
   const { data: heartbeatIds } = useFriendsOnlineViaHeartbeat(userId);
   if (!friendIds) return null;
-  const viaHeartbeat = new Set(heartbeatIds ?? []);
-  const ids: string[] = [];
-  for (const id of friendIds) if (onlineUsers.has(id) || viaHeartbeat.has(id)) ids.push(id);
-  return ids.sort();
+  const online = new Set(heartbeatIds ?? []);
+  return [...friendIds].filter((id) => online.has(id)).sort();
 }
 
 /**
