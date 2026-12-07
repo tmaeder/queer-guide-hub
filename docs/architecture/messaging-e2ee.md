@@ -116,11 +116,7 @@ substitution").
 
 ## Suggested next steps
 
-2. **Private realtime channels for typing indicators.** `typing-<conversationId>`
-   is a public broadcast: anyone who knows the id can listen and spoof.
-3. **Scoped realtime:** the `messages` and `conversation_participants`
+1. **Scoped realtime:** the `messages` and `conversation_participants`
    subscriptions are unfiltered, and every participant update refetches all
    conversations.
-4. **Device list in settings:** show and revoke devices.
-5. **Message signatures for groups** (see threat model).
-7. **Disappearing messages** (TTL column plus a purge cron).
+2. **Disappearing messages** (TTL column plus a purge cron).
