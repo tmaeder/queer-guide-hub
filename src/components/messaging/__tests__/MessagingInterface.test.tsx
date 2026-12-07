@@ -25,7 +25,7 @@ vi.mock('@/hooks/useInboxFeed', () => ({
     refetch: h.refetch,
   }),
 }));
-vi.mock('@/hooks/useConversationPresence', () => ({ useGlobalPresence: () => new Set() }));
+vi.mock('@/hooks/useOnlineHeartbeat', () => ({ useOnlineMembers: () => new Set() }));
 vi.mock('@/hooks/useRailActions', () => ({ useRailActions: () => ({ markRead: h.read }) }));
 vi.mock('@/components/messaging/VibeEditor', () => ({ VibeEditor: () => null }));
 vi.mock('@/components/messaging/RecipientPicker', () => ({ RecipientPicker: () => null }));
