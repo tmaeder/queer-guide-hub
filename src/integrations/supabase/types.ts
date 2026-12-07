@@ -12574,6 +12574,7 @@ export type Database = {
           created_at: string
           deleted_at: string | null
           edited_at: string | null
+          franking_tag: string | null
           id: string
           key_epoch: number | null
           message_type: string | null
@@ -12590,6 +12591,7 @@ export type Database = {
           created_at?: string
           deleted_at?: string | null
           edited_at?: string | null
+          franking_tag?: string | null
           id?: string
           key_epoch?: number | null
           message_type?: string | null
@@ -12606,6 +12608,7 @@ export type Database = {
           created_at?: string
           deleted_at?: string | null
           edited_at?: string | null
+          franking_tag?: string | null
           id?: string
           key_epoch?: number | null
           message_type?: string | null

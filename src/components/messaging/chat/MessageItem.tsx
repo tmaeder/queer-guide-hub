@@ -19,7 +19,9 @@ import {
   Reply,
   Pencil,
   Trash2,
+  Flag,
 } from '@/components/icons';
+import { ReportContentDialog } from '@/components/moderation/ReportContentDialog';
 import { formatDistanceToNow } from 'date-fns';
 import type { Message } from '@/hooks/useMessaging';
 import { EmojiPicker } from '@/components/messaging/EmojiPicker';
@@ -96,6 +98,7 @@ export const MessageItem = ({
 }: MessageItemProps) => {
   const { t } = useTranslation();
   const [burst, setBurst] = useState<{ emoji: string; id: number } | null>(null);
+  const [reporting, setReporting] = useState(false);
   const isDeleted = !!message.deleted_at;
   // Encrypted message this device cannot open (yet)
   const locked = !isDeleted && (message.e2ee === 'pending' || message.e2ee === 'failed');
@@ -301,6 +304,17 @@ export const MessageItem = ({
                     </DropdownMenuContent>
                   </DropdownMenu>
                 )}
+                {!isOwn && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-6 w-6 p-0"
+                    aria-label={t('chat.report', { defaultValue: 'Report message' })}
+                    onClick={() => setReporting(true)}
+                  >
+                    <Flag size={13} />
+                  </Button>
+                )}
               </div>
             )}
           </div>
@@ -346,6 +360,20 @@ export const MessageItem = ({
           )}
         </div>
       </div>
+      {!isOwn && (
+        <ReportContentDialog
+          open={reporting}
+          onOpenChange={setReporting}
+          contentType="message"
+          contentId={message.id}
+          targetUserId={message.sender_id}
+          evidence={
+            locked || !message.content
+              ? undefined
+              : { content: message.content, frankingKey: message.franking_key }
+          }
+        />
+      )}
     </div>
   );
 };

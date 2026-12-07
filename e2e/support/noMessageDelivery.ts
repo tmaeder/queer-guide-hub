@@ -28,6 +28,7 @@ export async function preventMessageDelivery(context: BrowserContext, conversati
     mailFulfilled: 0,
     chatRequests: [] as Record<string, unknown>[],
     reactionRequests: [] as Record<string, unknown>[],
+    reportRequests: [] as Record<string, unknown>[],
     blockedWrites: [] as string[],
     messageId: MESSAGE_ID,
     get e2ee() {
@@ -38,6 +39,14 @@ export async function preventMessageDelivery(context: BrowserContext, conversati
       await Promise.all(pendingReads);
     },
   };
+  // Message reports never reach the production moderation queue.
+  await context.route(/\/rest\/v1\/rpc\/report_message(?:\?|$)/, async (route) => {
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
+    const body = payload(route);
+    if (object(body)) state.reportRequests.push(body);
+    return route.fulfill({ status: 200, headers: CORS, json: 'e2e00000-0000-4000-8000-0000000000f2' });
+  });
+
   // Key sync stays in the browser too (no devices/epochs written to prod).
   const e2ee = await fakeE2EEServer(context);
   let reactions: Record<string, unknown>[] = [];

@@ -511,6 +511,31 @@ test.describe('/messages — unified inbox (signed in)', () => {
     await expect(page.getByText(/replying to/i)).toBeVisible({ timeout: 10_000 });
   });
 
+  test('chat: report a message shares only that message with moderators', async ({ page }) => {
+    await gotoSeedConversation(page);
+    const bubble = page
+      .locator('div.relative', { has: page.locator('p.text-sm', { hasText: SEED.partnerMessage }) })
+      .last();
+    await bubble.scrollIntoViewIfNeeded();
+    await bubble.hover();
+    await bubble.getByRole('button', { name: /^report message$/i }).click({ force: true });
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByText(/shares this one message with our moderators/i)).toBeVisible();
+    await expect(dialog.getByText(SEED.partnerMessage)).toBeVisible();
+    await dialog.getByRole('combobox').click();
+    await page.getByRole('option', { name: 'Harassment or hate' }).click();
+    await dialog.getByRole('button', { name: /^send report$/i }).click();
+    await expect(dialog).toBeHidden({ timeout: 10_000 });
+
+    const reports = deliveryGuards.get(page)!.reportRequests;
+    expect(reports).toHaveLength(1);
+    expect(reports[0]).toMatchObject({
+      p_reason: 'Harassment or hate',
+      p_content: expect.stringContaining('Seeded E2E partner message'),
+    });
+    expect(reports[0].p_message_id).toMatch(UUID);
+  });
+
   test('chat: sticker picker opens', async ({ page }) => {
     await gotoSeedConversation(page);
     await page.getByRole('button', { name: /^message tools$/i }).click();

@@ -227,4 +227,25 @@ describe('e2ee session', () => {
     as('alice');
     expect(await S.encryptMessage('alice', CONV, { c: 'x' })).toBeNull();
   });
+
+  it('commits to the text with a franking tag the recipient verifies', async () => {
+    as('bob');
+    await S.ensureDevice('bob');
+    as('alice');
+    const sealed = (await S.encryptMessage('alice', CONV, { c: 'you are next' }))!;
+    expect(sealed.franking_tag).toMatch(/^[A-Za-z0-9+/]{43}=$/);
+
+    as('bob');
+    const row = { ...message('alice', sealed), franking_tag: sealed.franking_tag };
+    const ok = await S.decryptRow('bob', row);
+    expect(ok).toMatchObject({
+      content: 'you are next',
+      e2ee: 'ok',
+      franking_key: sealed.franking_key,
+    });
+
+    // A tag that does not commit to this text: the message must not display.
+    const forged = { ...row, franking_tag: 'A'.repeat(43) + '=' };
+    expect(await S.decryptRow('bob', forged)).toMatchObject({ content: '', e2ee: 'failed' });
+  });
 });

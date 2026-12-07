@@ -31,6 +31,10 @@ export interface Message {
   /** AES-GCM payload {content, metadata, attachments}; content is '' on the row. */
   ciphertext?: string | null;
   key_epoch?: number | null;
+  /** HMAC commitment to the text (message franking); public, useless without the key. */
+  franking_tag?: string | null;
+  /** Client-only, from the decrypted payload: proves the text in a report. */
+  franking_key?: string;
   /** Set on encrypted rows after decryption: ok, key not shared with this device yet, or broken. */
   e2ee?: E2EEState;
   sender?: MessageProfile;
@@ -342,7 +346,12 @@ export const useMessaging = () => {
             reply_to_id: replyToId || null,
             message_type: messageType,
             ...(sealed
-              ? { content: '', ciphertext: sealed.ciphertext, key_epoch: sealed.key_epoch }
+              ? {
+                  content: '',
+                  ciphertext: sealed.ciphertext,
+                  key_epoch: sealed.key_epoch,
+                  franking_tag: sealed.franking_tag,
+                }
               : {
                   content: trimmed,
                   metadata: (metadata ?? null) as Json,
@@ -366,6 +375,7 @@ export const useMessaging = () => {
                     metadata: metadata ?? null,
                     attachments: attachments ?? null,
                     e2ee: sealed ? ('ok' as const) : undefined,
+                    franking_key: sealed?.franking_key,
                     status: 'sent' as const,
                   }
                 : msg,
@@ -507,6 +517,7 @@ export const useMessaging = () => {
                   content: '',
                   ciphertext: sealed.ciphertext,
                   key_epoch: sealed.key_epoch,
+                  franking_tag: sealed.franking_tag,
                   metadata: null,
                   attachments: null,
                 }
@@ -708,6 +719,7 @@ export const useMessaging = () => {
                       metadata: upd.metadata,
                       attachments: upd.attachments,
                       e2ee: upd.e2ee,
+                      franking_key: upd.franking_key,
                       edited_at: upd.edited_at,
                       deleted_at: upd.deleted_at,
                     }

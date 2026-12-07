@@ -12,6 +12,7 @@ import {
   decryptBlob,
   safetyNumber,
   toB64,
+  frankingTag,
 } from '../crypto';
 
 async function device() {
@@ -143,5 +144,12 @@ describe('e2ee crypto', () => {
     expect(n1).toMatch(/^(\d{5} ){11}\d{5}$/);
     expect(await safetyNumber(b, { ...a, keys: ['k2', 'k1'] })).toBe(n1);
     expect(await safetyNumber(a, { ...b, keys: ['k4'] })).not.toBe(n1);
+  });
+
+  it('franking tag matches the SQL test vector in 99991796663892_message_reports.sql', async () => {
+    // Same constant is asserted by that migration's P3 against pgcrypto's hmac().
+    expect(await frankingTag('A'.repeat(43) + '=', 'c', 's', 'hi 🏳️‍🌈')).toBe(
+      'T9AruxFnER34d4mI29BN2BE3HplFB1wCKP+JyBxhrFo=',
+    );
   });
 });

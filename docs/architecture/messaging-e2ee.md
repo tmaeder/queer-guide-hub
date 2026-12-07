@@ -40,6 +40,32 @@ exactly one client wins a race; the loser reloads.
 - RPCs check that the caller is a participant, that the wrapping device is the
   caller's own, and that every recipient device belongs to a participant.
 
+## Reporting a message (message franking)
+
+Moderators cannot read encrypted chats, so a report carries the one message the
+reporter chooses to share. Franking makes that text verifiable
+(`99991796663892_message_reports.sql`):
+
+- **Send:** the sender picks a random franking key `fk`, puts it inside the
+  encrypted payload, and stores
+  `franking_tag = HMAC-SHA256(fk, "<conversation>|<sender>|<content>")` on the
+  row. The tag is public but useless without `fk`.
+- **Receive:** the recipient recomputes the tag. On a mismatch the message shows
+  as "could not be opened", so a sender cannot send text that can never be
+  reported.
+- **Report:** the reporter sends the text and `fk` to `report_message`, which
+  recomputes the HMAC with pgcrypto. A match proves this sender sent this text.
+  The reporter cannot invent text, and the sender cannot deny it.
+
+The tag survives deletion. Messages from before encryption are verified from the
+server's own copy. A report lands in the Reports queue (`moderation_flags`,
+`/admin/governance`) with the text, the sender, the time, and one of four
+verification labels: `franking`, `server_plaintext`, `unverified`, `none`.
+
+A trigger stops direct inserts into `moderation_flags` from faking the reporter
+or the evidence. Client and SQL share one HMAC test vector, asserted in
+`crypto.test.ts` and in the migration's P3.
+
 ## Threat model
 
 **Protects against:** a database leak, a curious admin or service-role reader,
@@ -70,14 +96,16 @@ substitution").
 - **Departed members:** epochs wrapped only by a member who later left, and
   whom this browser never pinned, stay unreadable.
 - **Admin access:** admins and moderation tools cannot read encrypted messages.
-  A report flow must send the plaintext the reporter chooses to share.
+  Only reported messages reach moderators (see above).
+- **Reports:** one message per report, with no surrounding context. Photos are
+  reported by caption only. Deleted messages cannot be reported from the UI,
+  because the client drops the text on delete.
 - **Legacy messages:** messages from before rollout stay plaintext.
 
 ## Suggested next steps
 
-1. **Report message:** the reporter attaches the decrypted text. Optionally add
-   message franking, so the server can verify a report is genuine without
-   reading other messages.
+1. **Report context:** let the reporter attach the previous few messages, each
+   verified by franking.
 2. **Private realtime channels for typing indicators.** `typing-<conversationId>`
    is a public broadcast: anyone who knows the id can listen and spoof.
 3. **Scoped realtime:** the `messages` and `conversation_participants`

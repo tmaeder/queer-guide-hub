@@ -16,9 +16,11 @@ import {
   decryptJson,
   encryptJson,
   exportPublicKey,
+  frankingTag,
   generateDeviceKeyPair,
   messageAad,
   newConversationKey,
+  newFrankingKey,
   unwrapConversationKey,
   wrapConversationKey,
   type ConversationKey,
@@ -51,6 +53,8 @@ export interface E2EEPayload {
   c: string;
   m?: Record<string, unknown> | null;
   a?: Record<string, unknown>[] | null;
+  /** Franking key: lets the recipient prove this text in a report. */
+  f?: string;
 }
 
 const devices = new Map<string, Promise<StoredDevice>>();
@@ -385,15 +389,23 @@ export async function encryptMessage(
   me: string,
   convId: string,
   payload: E2EEPayload,
-): Promise<{ ciphertext: string; key_epoch: number } | null> {
+): Promise<{
+  ciphertext: string;
+  key_epoch: number;
+  franking_tag: string;
+  franking_key: string;
+} | null> {
   if (!(await heal(me, convId))) return null;
   const keys = await loadKeys(me, convId);
   const epoch = keys.current;
   const key = epoch !== null ? keys.epochs.get(epoch) : undefined;
   if (epoch === null || !key) throw new Error('e2ee_no_key');
+  const f = newFrankingKey();
   return {
-    ciphertext: await encryptJson(key.key, payload, messageAad(convId, me, epoch)),
+    ciphertext: await encryptJson(key.key, { ...payload, f }, messageAad(convId, me, epoch)),
     key_epoch: epoch,
+    franking_tag: await frankingTag(f, convId, me, payload.c),
+    franking_key: f,
   };
 }
 
@@ -410,7 +422,7 @@ export async function decryptRow<
     metadata: Record<string, unknown> | null;
     attachments: Record<string, unknown>[] | null;
   },
->(me: string, row: T): Promise<T & { e2ee?: E2EEState }> {
+>(me: string, row: T): Promise<T & { e2ee?: E2EEState; franking_key?: string }> {
   if (!row.ciphertext || row.key_epoch == null) return row;
   try {
     let keys = await loadKeys(me, row.conversation_id);
@@ -425,11 +437,22 @@ export async function decryptRow<
       row.ciphertext,
       messageAad(row.conversation_id, row.sender_id, row.key_epoch),
     );
+    const content = typeof p.c === 'string' ? p.c : '';
+    // A sender whose tag does not match the text could never be reported:
+    // treat it like a broken message rather than showing unreportable text.
+    const tag = (row as { franking_tag?: string | null }).franking_tag;
+    if (
+      tag &&
+      (!p.f || (await frankingTag(p.f, row.conversation_id, row.sender_id, content)) !== tag)
+    ) {
+      return { ...row, content: '', e2ee: 'failed' };
+    }
     return {
       ...row,
-      content: typeof p.c === 'string' ? p.c : '',
+      content,
       metadata: p.m ?? null,
       attachments: p.a ?? null,
+      franking_key: p.f,
       e2ee: 'ok',
     };
   } catch {

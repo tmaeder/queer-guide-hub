@@ -205,3 +205,32 @@ export async function safetyNumber(
   const all = (await half(x)) + (await half(y));
   return all.match(/.{5}/g)!.join(' ');
 }
+
+/** Random franking key (base64); travels inside the encrypted payload. */
+export const newFrankingKey = (): string => toB64(rand(32));
+
+/**
+ * Message franking: HMAC-SHA256(fk, "<conversationId>|<senderId>|<content>").
+ * Stored in clear on the row; useless without fk. A reporter reveals content +
+ * fk and the server (report_message) recomputes it, so reports are verifiable.
+ */
+export async function frankingTag(
+  keyB64: string,
+  conversationId: string,
+  senderId: string,
+  content: string,
+): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    'raw',
+    fromB64(keyB64),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign'],
+  );
+  const mac = await crypto.subtle.sign(
+    'HMAC',
+    key,
+    enc.encode(`${conversationId}|${senderId}|${content}`),
+  );
+  return toB64(new Uint8Array(mac));
+}
