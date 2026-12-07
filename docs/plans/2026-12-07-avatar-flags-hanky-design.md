@@ -82,3 +82,24 @@ Never decorated: admin screens, personalities, competitions, your own nav avatar
 ## Estimate
 
 ~1.5 days: 0.5 RPC + hook + component, 0.5 phase-1 swaps, 0.5 settings + tests.
+
+## Changes made during implementation (2026-12-07)
+
+Approved before the build (plan: `docs/superpowers/plans/2026-12-07-avatar-flag-ring-hanky-pin.md`):
+
+1. Hanky on the avatar is opt-in too (off by default), so existing wearers see no change and need no notice.
+2. The flags switch lives in Settings → Privacy (that tab autosaves `privacy_settings`).
+3. The ring is one band with one sector per flag, each showing that flag's stripes.
+4. No tap popover on the pin (it sits inside link-overlay cards); `title` + `sr-only` label instead.
+5. Pin top-right (verified badge and camera button use bottom-right).
+6. Phase 1 is six surfaces: profile header, member directory, chat messages, group members, posts, comments.
+
+Found in review:
+
+7. **The hanky opt-in is `intimate_profiles.hanky_on_avatar`, not `privacy_settings.hanky_on_avatar`.** Measured on prod: `authenticated` can read `profiles.privacy_settings` for any public or community profile, so a key there would tell every signed-in member that someone wears a hanky code. `intimate_profiles` is readable only by the owner and eligible intimate members. The switch sits next to the hanky picker (Settings → Dating), shown only to members wearing at least one colour.
+8. **`avatar_decor` returns `show_hanky` only to viewers who pass `api_private.is_intimate_eligible`** (the same predicate RLS uses), and only for wearers whose intimate profile is opted in and approved. The colours still come from `user_hanky_signals` under its own RLS.
+9. Avatars under 32px are decorative only: one flag, no pin, no screen-reader label (a chat would otherwise announce the flag on every message).
+10. The pin's fold shows the first colour's own side, so it never claims "both" for two colours worn on different sides.
+11. Cached decor is removed on sign-out and account switch; a missing RPC (PGRST202) is not retried; `hanky_on_avatar` is read in its own query that degrades to "off" if the column is not there yet.
+
+Not built, follow-ups: label wording translated beyond flag names; the viewer's matching hanky colour first; surfaces without a user id at the avatar (inbox, travel-meet, group posts, discovery).
