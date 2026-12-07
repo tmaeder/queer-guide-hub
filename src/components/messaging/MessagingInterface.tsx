@@ -10,7 +10,7 @@ import { useSearchParams } from 'react-router';
 import { VibeEditor } from '@/components/messaging/VibeEditor';
 import { useInboxFeed, type InboxFilter } from '@/hooks/useInboxFeed';
 import { InboxRailItem } from '@/components/messaging/InboxRailItem';
-import { useGlobalPresence } from '@/hooks/useConversationPresence';
+import { useOnlineMembers } from '@/hooks/useOnlineHeartbeat';
 import { useRailActions } from '@/hooks/useRailActions';
 import { MailDetail } from '@/components/messaging/MailDetail';
 import { TripEmailThread } from '@/components/messaging/TripEmailThread';
@@ -50,7 +50,7 @@ export const MessagingInterface = ({
   const [searchParams, setSearchParams] = useSearchParams();
   const { items, loading, hasNextPage, fetchNextPage, isFetchingNextPage, error, refetch } =
     useInboxFeed(filter ?? 'all');
-  const onlineUsers = useGlobalPresence();
+  const onlineUsers = useOnlineMembers(items.map((item) => item.other_user_id));
   const railActions = useRailActions();
   // A new message or email is written in the reading pane, not in a sheet.
   // `?compose=message|email` (the header popover's "New message") opens the
