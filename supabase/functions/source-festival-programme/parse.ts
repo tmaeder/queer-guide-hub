@@ -51,7 +51,7 @@ export function programmeRoot(raw: string, scan: FestivalScan): string {
   }
 }
 
-export function programmePagination(raw: string): boolean {
+function programmePagination(raw: string): boolean {
   const url=new URL(raw)
   return [...url.searchParams].some(([key,value])=>/(?:^|_)page$|^paged$/.test(key)&&/^\d+$/.test(value)&&Number(value)>1)||/\/page\/\d+/.test(url.pathname)
 }

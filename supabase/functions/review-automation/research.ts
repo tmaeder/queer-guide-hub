@@ -44,7 +44,7 @@ export function sourceCandidates(context: Context): string[] {
 }
 
 /** Native SQL qualifies the immutable capture and binds it into the apply-time context hash. */
-export function capturedCategoryEvidence(context: Context): Evidence | null {
+function capturedCategoryEvidence(context: Context): Evidence | null {
   if (context.blocker || context.item.queue_type !== 'event-quality' ||
       context.item.meta?.issue_code !== 'CATEGORY_UNRESOLVED' || context.record?.event_type !== 'other' ||
       !context.candidates.length || context.candidates.some(c => c.action !== 'approve' ||

@@ -18,7 +18,7 @@ import { getServiceClient } from './supabase-client.ts'
 import { trimTrailingSlashes } from './trim-trailing-slashes.ts'
 
 export type PhotonUpstream = 'self' | 'komoot'
-export type PhotonMode = 'komoot' | 'shadow' | 'primary'
+type PhotonMode = 'komoot' | 'shadow' | 'primary'
 export type PhotonEndpoint = 'api' | 'reverse'
 
 export interface PhotonFeature {
@@ -26,7 +26,7 @@ export interface PhotonFeature {
   geometry?: { type?: string; coordinates?: [number, number] }
   properties?: Record<string, unknown>
 }
-export interface PhotonCollection {
+interface PhotonCollection {
   type?: string
   features?: PhotonFeature[]
 }
