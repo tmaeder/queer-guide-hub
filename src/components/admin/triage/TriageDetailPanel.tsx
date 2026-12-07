@@ -10,6 +10,7 @@ import { StagingPreview } from './StagingPreview';
 import { FieldDiffView, computeFieldDiffs } from './FieldDiffView';
 import { ActionBar } from './ActionBar';
 import { DedupPairCompare } from './DedupPairCompare';
+import { MessageReportEvidence } from './MessageReportEvidence';
 import type { TriageItem } from '@/hooks/useUnifiedTriageQueue';
 import {
   useEntityData,
@@ -59,6 +60,7 @@ const EXTERNAL_CONSOLE: Record<string, { route: string; label: string }> = {
 
 /** Keys to hide from meta display — internal or already shown in header */
 const META_HIDDEN_KEYS = new Set([
+  'evidence', // rendered by MessageReportEvidence
   'id',
   'entity_id',
   'entity_table',
@@ -299,6 +301,13 @@ export function TriageDetailPanel({
                   />
                 )}
               </div>
+            ) : item.queue_type === 'moderation' &&
+              item.content_type === 'message' &&
+              meta?.evidence &&
+              typeof meta.evidence === 'object' ? (
+              <MessageReportEvidence
+                evidence={meta.evidence as Parameters<typeof MessageReportEvidence>[0]['evidence']}
+              />
             ) : (
               <EntityPreviewCard item={item} entityData={entityData ?? null} />
             )}

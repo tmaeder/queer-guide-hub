@@ -4,6 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 import type { Json } from '@/integrations/supabase/types';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
+import { decryptRow, encryptMessage, heal, type E2EEState } from '@/lib/e2ee/session';
 
 export interface MessageProfile {
   display_name: string | null;
@@ -27,6 +28,15 @@ export interface Message {
   reply_to_id: string | null;
   attachments: Record<string, unknown>[] | null;
   metadata: Record<string, unknown> | null;
+  /** AES-GCM payload {content, metadata, attachments}; content is '' on the row. */
+  ciphertext?: string | null;
+  key_epoch?: number | null;
+  /** HMAC commitment to the text (message franking); public, useless without the key. */
+  franking_tag?: string | null;
+  /** Client-only, from the decrypted payload: proves the text in a report. */
+  franking_key?: string;
+  /** Set on encrypted rows after decryption: ok, key not shared with this device yet, or broken. */
+  e2ee?: E2EEState;
   sender?: MessageProfile;
   reactions?: MessageReaction[];
   status?: 'sending' | 'sent' | 'delivered' | 'read';
@@ -157,10 +167,21 @@ export const useMessaging = () => {
     [user?.id],
   );
 
+  const decryptAll = useCallback(
+    (rows: Message[]): Promise<Message[]> =>
+      user ? Promise.all(rows.map((r) => decryptRow(user.id, r))) : Promise.resolve(rows),
+    [user],
+  );
+
   // Fetch the newest page of messages for a conversation. Older messages load
   // on demand via fetchOlderMessages (scroll-up in ChatView).
   const fetchMessages = useCallback(
     async (conversationId: string) => {
+      // Share/refresh encryption keys in parallel with the fetch; a key-sync
+      // failure must not hide the thread (legacy plaintext still renders).
+      const healing = user
+        ? heal(user.id, conversationId).catch((e) => console.error('E2EE key sync failed:', e))
+        : null;
       try {
         const { data, error } = await supabase
           .from('messages')
@@ -172,10 +193,20 @@ export const useMessaging = () => {
         if (error) throw error;
 
         const page = (data as Message[]) ?? [];
+        await healing;
         // Query is newest-first for the LIMIT window; reverse to chronological.
-        const messagesWithStatus = withStatus([...page].reverse());
+        const messagesWithStatus = await decryptAll(withStatus([...page].reverse()));
 
-        setMessages((prev) => ({ ...prev, [conversationId]: messagesWithStatus }));
+        // Key sync + decryption take a moment: keep anything that arrived or
+        // was sent while this page was in flight instead of overwriting it.
+        setMessages((prev) => {
+          const fetched = new Set(messagesWithStatus.map((m) => m.id));
+          const newest = messagesWithStatus.at(-1)?.created_at ?? '';
+          const arrived = (prev[conversationId] ?? []).filter(
+            (m) => !fetched.has(m.id) && m.created_at > newest,
+          );
+          return { ...prev, [conversationId]: [...messagesWithStatus, ...arrived] };
+        });
         setHasMore((prev) => ({ ...prev, [conversationId]: page.length === MESSAGE_PAGE_SIZE }));
 
         return messagesWithStatus;
@@ -189,7 +220,7 @@ export const useMessaging = () => {
         return [];
       }
     },
-    [toast, withStatus],
+    [toast, withStatus, decryptAll, user],
   );
 
   // Load the previous page of messages (older than the oldest in memory) and
@@ -213,7 +244,7 @@ export const useMessaging = () => {
         if (error) throw error;
 
         const page = (data as Message[]) ?? [];
-        const older = withStatus([...page].reverse());
+        const older = await decryptAll(withStatus([...page].reverse()));
 
         setMessages((prev) => {
           const existing = prev[conversationId] ?? [];
@@ -228,7 +259,7 @@ export const useMessaging = () => {
         setLoadingOlder((prev) => ({ ...prev, [conversationId]: false }));
       }
     },
-    [messages, loadingOlder, hasMore, withStatus],
+    [messages, loadingOlder, hasMore, withStatus, decryptAll],
   );
 
   // Load a contiguous window from `sinceIso` forward to the newest message —
@@ -245,7 +276,7 @@ export const useMessaging = () => {
           .order('created_at', { ascending: true })
           .limit(200);
         if (error) throw error;
-        const rows = withStatus((data as Message[]) ?? []);
+        const rows = await decryptAll(withStatus((data as Message[]) ?? []));
         setMessages((prev) => ({ ...prev, [conversationId]: rows }));
         setHasMore((prev) => ({ ...prev, [conversationId]: true }));
         return rows;
@@ -254,7 +285,7 @@ export const useMessaging = () => {
         return [];
       }
     },
-    [withStatus],
+    [withStatus, decryptAll],
   );
 
   // Send a message
@@ -301,28 +332,53 @@ export const useMessaging = () => {
 
       setSendingMessage(true);
       try {
+        // null = a server-authored system thread (travel inbox): stays plaintext.
+        const sealed = await encryptMessage(user.id, conversationId, {
+          c: trimmed,
+          m: metadata ?? null,
+          a: attachments ?? null,
+        });
         const { data, error } = await supabase
           .from('messages')
           .insert({
             conversation_id: conversationId,
             sender_id: user.id,
-            content: trimmed,
             reply_to_id: replyToId || null,
             message_type: messageType,
-            metadata: (metadata ?? null) as Json,
-            attachments: (attachments ?? null) as Json,
+            ...(sealed
+              ? {
+                  content: '',
+                  ciphertext: sealed.ciphertext,
+                  key_epoch: sealed.key_epoch,
+                  franking_tag: sealed.franking_tag,
+                }
+              : {
+                  content: trimmed,
+                  metadata: (metadata ?? null) as Json,
+                  attachments: (attachments ?? null) as Json,
+                }),
           })
           .select('*')
           .single();
 
         if (error) throw error;
 
-        // Replace temp message with real one
+        // Replace temp message with real one (keeping the plaintext we sent)
         setMessages((prev) => ({
           ...prev,
           [conversationId]:
             prev[conversationId]?.map((msg) =>
-              msg.id === tempId ? { ...(data as Message), status: 'sent' as const } : msg,
+              msg.id === tempId
+                ? {
+                    ...(data as Message),
+                    content: trimmed,
+                    metadata: metadata ?? null,
+                    attachments: attachments ?? null,
+                    e2ee: sealed ? ('ok' as const) : undefined,
+                    franking_key: sealed?.franking_key,
+                    status: 'sent' as const,
+                  }
+                : msg,
             ) || [],
         }));
 
@@ -336,9 +392,16 @@ export const useMessaging = () => {
           [conversationId]: prev[conversationId]?.filter((msg) => msg.id !== tempId) || [],
         }));
 
+        const reason = String((error as { message?: string })?.message ?? '');
         toast({
           title: 'Error',
-          description: isMessagingBlockedError(error) ? BLOCKED_MESSAGE : 'Failed to send message',
+          description: isMessagingBlockedError(error)
+            ? BLOCKED_MESSAGE
+            : reason.includes('e2ee_storage_unavailable')
+              ? 'Encrypted messages need browser storage. Private browsing can block it.'
+              : reason.includes('e2ee_required')
+                ? 'This chat is end-to-end encrypted. Reload the page, then send again.'
+                : 'Failed to send message',
           variant: 'destructive',
         });
       } finally {
@@ -435,10 +498,32 @@ export const useMessaging = () => {
     async (messageId: string, content: string) => {
       if (!user || !content.trim()) return false;
       const clean = content.trim();
+      const original = Object.values(messages)
+        .flat()
+        .find((m) => m.id === messageId);
       try {
+        const sealed = original
+          ? await encryptMessage(user.id, original.conversation_id, {
+              c: clean,
+              m: original.metadata,
+              a: original.attachments,
+            })
+          : null;
         const { error } = await supabase
           .from('messages')
-          .update({ content: clean, edited_at: new Date().toISOString() })
+          .update({
+            ...(sealed
+              ? {
+                  content: '',
+                  ciphertext: sealed.ciphertext,
+                  key_epoch: sealed.key_epoch,
+                  franking_tag: sealed.franking_tag,
+                  metadata: null,
+                  attachments: null,
+                }
+              : { content: clean }),
+            edited_at: new Date().toISOString(),
+          })
           .eq('id', messageId)
           .eq('sender_id', user.id);
         if (error) throw error;
@@ -460,7 +545,7 @@ export const useMessaging = () => {
         return false;
       }
     },
-    [user, toast],
+    [user, toast, messages],
   );
 
   // Soft-delete own message (keeps the row so replies stay intact)
@@ -471,7 +556,7 @@ export const useMessaging = () => {
       try {
         const { error } = await supabase
           .from('messages')
-          .update({ deleted_at: now, content: '' })
+          .update({ deleted_at: now, content: '', ciphertext: null, key_epoch: null })
           .eq('id', messageId)
           .eq('sender_id', user.id);
         if (error) throw error;
@@ -600,8 +685,8 @@ export const useMessaging = () => {
               .single();
 
             const messageWithSender = {
-              ...newMessage,
-              sender: senderData,
+              ...(await decryptRow(user.id, newMessage)),
+              sender: senderData ?? undefined,
               status: 'delivered' as const,
             };
 
@@ -619,8 +704,8 @@ export const useMessaging = () => {
       .on(
         'postgres_changes',
         { event: 'UPDATE', schema: 'public', table: 'messages' },
-        (payload) => {
-          const upd = payload.new as Message;
+        async (payload) => {
+          const upd = await decryptRow(user.id, payload.new as Message);
           setMessages((prev) => {
             const list = prev[upd.conversation_id];
             if (!list) return prev;
@@ -631,6 +716,10 @@ export const useMessaging = () => {
                   ? {
                       ...m,
                       content: upd.content,
+                      metadata: upd.metadata,
+                      attachments: upd.attachments,
+                      e2ee: upd.e2ee,
+                      franking_key: upd.franking_key,
                       edited_at: upd.edited_at,
                       deleted_at: upd.deleted_at,
                     }

@@ -40,7 +40,8 @@ export async function handlePrivateImage(
     if (req.method === 'PUT') {
       const type = req.headers.get('Content-Type') || '';
       const length = Number(req.headers.get('Content-Length'));
-      if (!/^image\/(jpeg|png|webp|gif|avif|heic|heif|svg\+xml)$/.test(type)) return reply(415);
+      // application/octet-stream = an end-to-end encrypted chat photo (src/lib/e2ee).
+      if (!/^(image\/(jpeg|png|webp|gif|avif|heic|heif|svg\+xml)|application\/octet-stream)$/.test(type)) return reply(415);
       if (!Number.isInteger(length) || length < 1 || length > 25 * 1024 * 1024 || !req.body)
         return reply(413);
       await env.PRIVATE_IMAGES.put(key, req.body, { httpMetadata: { contentType: type } });
