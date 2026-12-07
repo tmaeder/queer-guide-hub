@@ -109,6 +109,22 @@ describe('useAuth — password recovery', () => {
     expect(result.current.passwordRecovery).toBe(false);
   });
 
+  it('drops cached avatar decor when the account changes', async () => {
+    const { QueryClient, QueryClientProvider } = await import('@tanstack/react-query');
+    const qc = new QueryClient();
+    const qWrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={qc}>
+        <AuthProvider>{children}</AuthProvider>
+      </QueryClientProvider>
+    );
+    renderHook(() => useAuth(), { wrapper: qWrapper });
+    act(() => authCallback?.('SIGNED_IN', { user: { id: 'u1' } }));
+    qc.setQueryData(['avatar-decor', 'm1', 'u1'], { flagIds: [], hanky: [] });
+
+    act(() => authCallback?.('SIGNED_OUT', null));
+    expect(qc.getQueryData(['avatar-decor', 'm1', 'u1'])).toBeUndefined();
+  });
+
   it('clears the flag on SIGNED_OUT', async () => {
     const { result } = renderHook(() => useAuth(), { wrapper });
     act(() => authCallback?.('PASSWORD_RECOVERY', { user: { id: 'u1' } }));

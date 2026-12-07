@@ -68,12 +68,13 @@ export const loadAvatarDecor = createDecorLoader(fetchAvatarDecorBatch);
 
 /** Decor for one avatar. Calls from the same render tick share one request. */
 export function useAvatarDecor(userId: string | null | undefined) {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   return useQuery({
     // viewer id in the key: what you may see changes when you sign in or out
     queryKey: ['avatar-decor', userId, user?.id ?? null],
     queryFn: () => loadAvatarDecor(userId!),
-    enabled: !!userId,
+    // Wait for auth: an anon read first would cache the signed-out answer.
+    enabled: !!userId && !loading,
     staleTime: 5 * 60 * 1000,
     placeholderData: EMPTY_DECOR,
   });
