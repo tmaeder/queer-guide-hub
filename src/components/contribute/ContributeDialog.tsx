@@ -14,6 +14,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { PageContainer } from '@/components/layout/PageContainer';
 import { PageLoadingState } from '@/components/layout/PageLoadingState';
 import { useAuth } from '@/hooks/useAuth';
+import { SubmissionStatusSummary } from './SubmissionStatusSummary';
 
 const FeedbackForm = lazy(() => import('./FeedbackForm'));
 const CorrectionForm = lazy(() => import('./CorrectionForm'));
@@ -101,6 +102,7 @@ export function ContributeDialog({
         key={branch}
         className="animate-in fade-in-0 slide-in-from-bottom-1 duration-fast motion-reduce:animate-none"
       >
+        {branch === 'chooser' && <SubmissionStatusSummary className="mb-4" onNavigate={close} />}
         {branch === 'chooser' && (
           <Chooser
             onChoose={setBranch}

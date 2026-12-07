@@ -6698,6 +6698,12 @@
       "uploading": "Uploading…",
       "analyzing": "Reading the details…",
       "analyzingHint": "This takes 5–10 seconds per file."
+    },
+    "status": {
+      "label": "Your submissions",
+      "inReview": "{{count}} in review",
+      "accepted": "{{count}} accepted",
+      "declined": "{{count}} declined"
     }
   },
   "a11y": {
