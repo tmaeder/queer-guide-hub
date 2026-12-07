@@ -166,7 +166,7 @@ async function phaseLoad() {
     await sleep(3000);
     const r = await sql(
       `select status_code, left(content, 4000) as content, error_msg
-         from net._http_response where id = ${Number(requestId)};`,
+         from net._http_response where id = ${Number(requestId)} and created > now() - interval '1 hour';`,
     );
     if (r?.length) {
       console.log(`[load] status=${r[0].status_code} ${r[0].error_msg ?? ''}`);
