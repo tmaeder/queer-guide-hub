@@ -66,6 +66,13 @@ A trigger stops direct inserts into `moderation_flags` from faking the reporter
 or the evidence. Client and SQL share one HMAC test vector, asserted in
 `crypto.test.ts` and in the migration's P3.
 
+**Context (`99991796670858_message_report_context.sql`):** the reporter can tick
+"Include the N messages before this one" (up to 5). Each is verified like the
+reported message, must be earlier in the same conversation, and is stored
+oldest first under `evidence.context`. Moderators see each with its own label.
+Context is off by default: it shares other people's messages, including the
+reporter's own.
+
 ## Threat model
 
 **Protects against:** a database leak, a curious admin or service-role reader,
@@ -102,15 +109,13 @@ substitution").
   whom this browser never pinned, stay unreadable.
 - **Admin access:** admins and moderation tools cannot read encrypted messages.
   Only reported messages reach moderators (see above).
-- **Reports:** one message per report, with no surrounding context. Photos are
-  reported by caption only. Deleted messages cannot be reported from the UI,
+- **Reports:** the reported message plus at most 5 earlier ones, only if the
+  reporter opts in. Photos are reported by caption only. Deleted messages cannot be reported from the UI,
   because the client drops the text on delete.
 - **Legacy messages:** messages from before rollout stay plaintext.
 
 ## Suggested next steps
 
-1. **Report context:** let the reporter attach the previous few messages, each
-   verified by franking.
 2. **Private realtime channels for typing indicators.** `typing-<conversationId>`
    is a public broadcast: anyone who knows the id can listen and spoof.
 3. **Scoped realtime:** the `messages` and `conversation_participants`

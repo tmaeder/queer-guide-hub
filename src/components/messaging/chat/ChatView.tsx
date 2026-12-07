@@ -11,6 +11,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useMessaging, type Message } from '@/hooks/useMessaging';
 import { useChatImageUpload, type ChatImage } from '@/hooks/useChatImageUpload';
 import { EncryptionStatus } from './EncryptionStatus';
+import type { ReportContextMessage } from './MessageItem';
 import { useAuth } from '@/hooks/useAuth';
 import { IntimateMatchThread } from '@/components/messaging/IntimateMatchThread';
 import { JoyBurst } from '@/components/messaging/JoyBurst';
@@ -227,6 +228,31 @@ export const ChatView = ({ conversationId, onBack }: ChatViewProps) => {
     setTimeout(() => scrollToMessage(hit.id), 60);
     setSearchOpen(false);
     setSearchQuery('');
+  };
+
+  // Report context: the readable messages right before a message (both sides),
+  // offered to the reporter, who chooses whether to include them.
+  const reportContextFor = (messageId: string): ReportContextMessage[] => {
+    const index = currentMessages.findIndex((m) => m.id === messageId);
+    return currentMessages
+      .slice(Math.max(0, index - 5), Math.max(0, index))
+      .filter(
+        (m) =>
+          !m.deleted_at &&
+          !!m.content &&
+          !m.id.startsWith('temp-') &&
+          m.e2ee !== 'pending' &&
+          m.e2ee !== 'failed',
+      )
+      .map((m) => ({
+        id: m.id,
+        name:
+          m.sender_id === user?.id
+            ? t('chat.preview.you', { defaultValue: 'You' })
+            : m.sender?.display_name || t('chat.reply.someone', { defaultValue: 'Someone' }),
+        content: m.content,
+        frankingKey: m.franking_key,
+      }));
   };
 
   const handleReaction = async (messageId: string, emoji: string) => {
@@ -577,6 +603,7 @@ export const ChatView = ({ conversationId, onBack }: ChatViewProps) => {
                     onEdit={handleEdit}
                     onDelete={deleteMessage}
                     onScrollToMessage={scrollToMessage}
+                    reportContext={() => reportContextFor(message.id)}
                   />
                 );
               })}
