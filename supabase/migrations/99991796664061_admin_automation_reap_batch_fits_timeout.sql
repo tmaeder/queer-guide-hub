@@ -25,6 +25,8 @@
 -- Both are patched from the LIVE bodies at exactly-once anchors and are
 -- idempotent, so a re-run (db push after a live apply) changes nothing.
 
+-- functiondef-assert-ok: the patch block reads the LIVE body and re-executes it after an
+-- exactly-once anchor replace, so it must keep the body's comments; the verify block strips them.
 do $patch$
 declare
   v_sig  regprocedure := 'public.automation_failure_feedback_trigger()'::regprocedure;
@@ -57,15 +59,15 @@ $patch$;
 do $verify$
 begin
   if position('ORDER BY started_at,id LIMIT 200) run'
-              in pg_get_functiondef('public.admin_automation_reap_runs(integer)'::regprocedure)) = 0 then
+              in regexp_replace(pg_get_functiondef('public.admin_automation_reap_runs(integer)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     raise exception 'admin_automation_reap_runs batch limit not applied';
   end if;
   if position('NEW.finished_at - NEW.started_at <= interval ''1 hour'''
-              in pg_get_functiondef('public.automation_failure_feedback_trigger()'::regprocedure)) = 0 then
+              in regexp_replace(pg_get_functiondef('public.automation_failure_feedback_trigger()'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     raise exception 'automation_failure_feedback_trigger late-partial guard not applied';
   end if;
   if position('PERFORM public.report_automation_failure(NEW)'
-              in pg_get_functiondef('public.automation_failure_feedback_trigger()'::regprocedure)) = 0 then
+              in regexp_replace(pg_get_functiondef('public.automation_failure_feedback_trigger()'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     raise exception 'automation_failure_feedback_trigger lost its failure report';
   end if;
 end
