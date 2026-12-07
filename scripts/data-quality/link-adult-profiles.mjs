@@ -89,7 +89,7 @@ async function invoke(body) {
 
   for (let i = 0; i < 40; i++) {
     await sleep(6000)
-    const r = await sql(`select status_code, content from net._http_response where id = ${id};`)
+    const r = await sql(`select status_code, content from net._http_response where id = ${id} and created > now() - interval '1 hour';`)
     if (r[0]?.status_code != null) {
       let data
       try {

@@ -89,7 +89,7 @@ async function invoke(body, timeoutMs = 300000, url = FN_URL) {
 
   for (let i = 0; i < 80; i++) {
     await sleep(5000)
-    const r = await sql(`select status_code, content, error_msg from net._http_response where id=${rid};`)
+    const r = await sql(`select status_code, content, error_msg from net._http_response where id=${rid} and created > now() - interval '1 hour';`)
     if (r[0]?.status_code != null) return { status: r[0].status_code, data: JSON.parse(r[0].content) }
     if (r[0]?.error_msg) throw new Error(`pg_net error: ${r[0].error_msg}`)
   }
