@@ -117,10 +117,11 @@ substitution").
   reporter opts in. Photos are reported by caption only. Deleted messages cannot be reported from the UI,
   because the client drops the text on delete.
 - **Legacy messages:** messages from before rollout stay plaintext.
+- **Realtime scope:** message, read-receipt and conversation changes are
+  subscribed per conversation (`conversation_id=in.(…)`, 100 ids per filter).
+  Reactions have no conversation id, so that feed stays table-wide; the
+  client ignores reactions on messages it has not loaded.
 
 ## Suggested next steps
 
-1. **Scoped realtime:** the `messages` and `conversation_participants`
-   subscriptions are unfiltered, and every participant update refetches all
-   conversations.
-2. **Disappearing messages** (TTL column plus a purge cron).
+1. **Disappearing messages** (TTL column plus a purge cron).

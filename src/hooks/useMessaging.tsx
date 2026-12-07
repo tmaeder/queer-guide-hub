@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useId } from 'react';
+import { useState, useEffect, useCallback, useId, useRef } from 'react';
 import { isMessagingBlockedError, BLOCKED_MESSAGE } from '@/lib/messagingBlocked';
 import { supabase } from '@/integrations/supabase/client';
 import type { Json } from '@/integrations/supabase/types';
@@ -94,6 +94,22 @@ const MESSAGE_PAGE_SIZE = 30;
 const MESSAGE_SELECT =
   '*, sender:profiles!messages_sender_id_profiles_user_id_fkey(display_name, avatar_url), reactions:message_reactions(*)';
 
+/** Counter that makes each realtime subscription run's topic unique. */
+let realtimeRun = 0;
+
+/**
+ * Realtime `in` filters for a list of ids, at most 100 per filter (the
+ * Supabase Realtime limit for `in`). Empty list → no filters, so nothing
+ * subscribes to the whole table.
+ */
+export function inFilters(column: string, ids: string[]): string[] {
+  const out: string[] = [];
+  for (let i = 0; i < ids.length; i += 100) {
+    out.push(`${column}=in.(${ids.slice(i, i + 100).join(',')})`);
+  }
+  return out;
+}
+
 export const useMessaging = () => {
   const { user } = useAuth();
   const { toast } = useToast();
@@ -115,6 +131,11 @@ export const useMessaging = () => {
   // Whether an older page may still exist for a conversation (got a full page).
   const [hasMore, setHasMore] = useState<Record<string, boolean>>({});
   const [loadingOlder, setLoadingOlder] = useState<Record<string, boolean>>({});
+  // Ids of loaded messages, read by the realtime reaction handler.
+  const loadedIds = useRef(new Set<string>());
+  useEffect(() => {
+    loadedIds.current = new Set(Object.values(messages).flatMap((list) => list.map((m) => m.id)));
+  }, [messages]);
 
   // Fetch user's conversations
   const fetchConversations = useCallback(async () => {
@@ -646,85 +667,125 @@ export const useMessaging = () => {
     [user],
   );
 
-  // Set up real-time subscriptions
+  // Realtime, scoped to this user's conversations. The ids string only changes
+  // when the set of conversations changes, so in-place patches below do not
+  // resubscribe.
+  const conversationIds = conversations
+    .map((c) => c.id)
+    .sort()
+    .join(',');
+
   useEffect(() => {
     if (!user) return;
+    const ids = conversationIds ? conversationIds.split(',') : [];
+    const byConversation = inFilters('conversation_id', ids);
 
-    // Subscribe to new messages
-    const messagesChannel = supabase
-      .channel(`messages-changes:${instanceId}`)
-      .on(
-        'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'messages',
-        },
-        async (payload) => {
-          const newMessage = payload.new as Message;
+    // A fresh topic per run: channel() returns an existing channel with the same
+    // topic until its async removal finishes, and adding handlers to an already
+    // subscribed channel throws.
+    const run = ++realtimeRun;
+    const messagesChannel = supabase.channel(`messages-changes:${instanceId}:${run}`);
+    for (const filter of byConversation) {
+      messagesChannel
+        .on(
+          'postgres_changes',
+          { event: 'INSERT', schema: 'public', table: 'messages', filter },
+          async (payload) => {
+            const newMessage = payload.new as Message;
 
-          // Only update if it's not from the current user (to avoid duplicates)
-          if (newMessage.sender_id !== user.id) {
-            // Fetch the sender profile for the new message
-            const { data: senderData } = await supabase
-              .from('profiles')
-              .select('display_name, avatar_url')
-              .eq('user_id', newMessage.sender_id)
-              .single();
+            // Only update if it's not from the current user (to avoid duplicates)
+            if (newMessage.sender_id !== user.id) {
+              // Fetch the sender profile for the new message
+              const { data: senderData } = await supabase
+                .from('profiles')
+                .select('display_name, avatar_url')
+                .eq('user_id', newMessage.sender_id)
+                .single();
 
-            const messageWithSender = {
-              ...(await decryptRow(user.id, newMessage)),
-              sender: senderData ?? undefined,
-              status: 'delivered' as const,
-            };
+              const messageWithSender = {
+                ...(await decryptRow(user.id, newMessage)),
+                sender: senderData ?? undefined,
+                status: 'delivered' as const,
+              };
 
-            setMessages((prev) => ({
-              ...prev,
-              [newMessage.conversation_id]: [
-                ...(prev[newMessage.conversation_id] || []),
-                messageWithSender,
-              ],
-            }));
-          }
-        },
-      )
-      // Edits + soft-deletes from other clients
-      .on(
-        'postgres_changes',
-        { event: 'UPDATE', schema: 'public', table: 'messages' },
-        async (payload) => {
-          const upd = await decryptRow(user.id, payload.new as Message);
-          setMessages((prev) => {
-            const list = prev[upd.conversation_id];
-            if (!list) return prev;
-            return {
-              ...prev,
-              [upd.conversation_id]: list.map((m) =>
-                m.id === upd.id
-                  ? {
-                      ...m,
-                      content: upd.content,
-                      metadata: upd.metadata,
-                      attachments: upd.attachments,
-                      e2ee: upd.e2ee,
-                      franking_key: upd.franking_key,
-                      signed: upd.signed,
-                      edited_at: upd.edited_at,
-                      deleted_at: upd.deleted_at,
-                    }
-                  : m,
+              setMessages((prev) => ({
+                ...prev,
+                [newMessage.conversation_id]: [
+                  ...(prev[newMessage.conversation_id] || []),
+                  messageWithSender,
+                ],
+              }));
+            }
+          },
+        )
+        // Edits + soft-deletes from other clients
+        .on(
+          'postgres_changes',
+          { event: 'UPDATE', schema: 'public', table: 'messages', filter },
+          async (payload) => {
+            const upd = await decryptRow(user.id, payload.new as Message);
+            setMessages((prev) => {
+              const list = prev[upd.conversation_id];
+              if (!list) return prev;
+              return {
+                ...prev,
+                [upd.conversation_id]: list.map((m) =>
+                  m.id === upd.id
+                    ? {
+                        ...m,
+                        content: upd.content,
+                        metadata: upd.metadata,
+                        attachments: upd.attachments,
+                        e2ee: upd.e2ee,
+                        franking_key: upd.franking_key,
+                        signed: upd.signed,
+                        edited_at: upd.edited_at,
+                        deleted_at: upd.deleted_at,
+                      }
+                    : m,
+                ),
+              };
+            });
+          },
+        )
+        // Read receipts: patch the one participant row instead of refetching
+        // every conversation.
+        .on(
+          'postgres_changes',
+          { event: 'UPDATE', schema: 'public', table: 'conversation_participants', filter },
+          (payload) => {
+            const row = payload.new as ConversationParticipant;
+            setConversations((prev) =>
+              prev.map((c) =>
+                c.id !== row.conversation_id
+                  ? c
+                  : {
+                      ...c,
+                      participants: c.participants?.map((p) =>
+                        p.user_id === row.user_id
+                          ? {
+                              ...p,
+                              last_read_at: row.last_read_at,
+                              is_admin: row.is_admin,
+                              is_muted: row.is_muted,
+                            }
+                          : p,
+                      ),
+                    },
               ),
-            };
-          });
-        },
-      )
-      // Live reactions (add/remove) from any participant
+            );
+          },
+        );
+    }
+    // Reactions carry no conversation id, so they cannot be filtered on the
+    // server; only refresh messages this view has loaded.
+    messagesChannel
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'message_reactions' },
         (payload) => {
           const mid = (payload.new as { message_id?: string }).message_id;
-          if (mid) void refreshReactions(mid);
+          if (mid && loadedIds.current.has(mid)) void refreshReactions(mid);
         },
       )
       .on(
@@ -732,41 +793,47 @@ export const useMessaging = () => {
         { event: 'DELETE', schema: 'public', table: 'message_reactions' },
         (payload) => {
           const mid = (payload.old as { message_id?: string }).message_id;
-          if (mid) void refreshReactions(mid);
+          if (mid && loadedIds.current.has(mid)) void refreshReactions(mid);
         },
       )
-      // Read receipts: the other participant updating last_read_at refreshes
-      // conversations so derived own-message "read" status updates live.
+      // Added to a new conversation: the one case that needs a full refetch.
       .on(
         'postgres_changes',
-        { event: 'UPDATE', schema: 'public', table: 'conversation_participants' },
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'conversation_participants',
+          filter: `user_id=eq.${user.id}`,
+        },
         () => {
           void fetchConversations();
         },
       )
       .subscribe();
 
-    // Subscribe to conversation updates
-    const conversationsChannel = supabase
-      .channel(`conversations-changes:${instanceId}`)
-      .on(
+    // Conversation rows (title, last_message_at, …): patch in place.
+    const conversationsChannel = supabase.channel(`conversations-changes:${instanceId}:${run}`);
+    for (const filter of inFilters('id', ids)) {
+      conversationsChannel.on(
         'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'conversations',
+        { event: 'UPDATE', schema: 'public', table: 'conversations', filter },
+        (payload) => {
+          const row = payload.new as Partial<Conversation> & { id: string };
+          setConversations((prev) =>
+            prev
+              .map((c) => (c.id === row.id ? { ...c, ...row } : c))
+              .sort((a, b) => (a.updated_at < b.updated_at ? 1 : -1)),
+          );
         },
-        () => {
-          fetchConversations();
-        },
-      )
-      .subscribe();
+      );
+    }
+    conversationsChannel.subscribe();
 
     return () => {
       supabase.removeChannel(messagesChannel);
       supabase.removeChannel(conversationsChannel);
     };
-  }, [user, fetchConversations, instanceId, refreshReactions]);
+  }, [user, conversationIds, fetchConversations, instanceId, refreshReactions]);
 
   // Typing indicators: one shared private channel per conversation. The name
   // comes from the participant list, never from the payload.
