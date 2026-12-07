@@ -36,6 +36,8 @@ export interface Message {
   franking_tag?: string | null;
   /** Client-only, from the decrypted payload: proves the text in a report. */
   franking_key?: string;
+  /** Client-only: the sender's device signature checked out. False = unsigned. */
+  signed?: boolean;
   /** Set on encrypted rows after decryption: ok, key not shared with this device yet, or broken. */
   e2ee?: E2EEState;
   sender?: MessageProfile;
@@ -398,6 +400,7 @@ export const useMessaging = () => {
                     attachments: attachments ?? null,
                     e2ee: sealed ? ('ok' as const) : undefined,
                     franking_key: sealed?.franking_key,
+                    signed: sealed?.signed,
                     status: 'sent' as const,
                   }
                 : msg,
@@ -735,6 +738,7 @@ export const useMessaging = () => {
                         attachments: upd.attachments,
                         e2ee: upd.e2ee,
                         franking_key: upd.franking_key,
+                        signed: upd.signed,
                         edited_at: upd.edited_at,
                         deleted_at: upd.deleted_at,
                       }
