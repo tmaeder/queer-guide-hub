@@ -3,7 +3,7 @@
 --
 -- On a presence channel the presence KEY is chosen by the client, so any
 -- signed-in member could appear online under someone else's id
--- (99991796667029_private_presence_channels, "Known limit"). The heartbeat row
+-- (99991796670457_private_presence_channels, "Known limit"). The heartbeat row
 -- is written for auth.uid() only, so a member can only ever mark themselves.
 --
 --   touch_online_heartbeat()          now writes if to_friends OR global_dot
