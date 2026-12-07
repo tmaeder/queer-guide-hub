@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { useTranslation } from 'react-i18next';
@@ -10,6 +10,7 @@ import { MessageCircle, Search, X, CalendarClock, Users } from '@/components/ico
 import { supabase } from '@/integrations/supabase/client';
 import { useMessaging, type Message } from '@/hooks/useMessaging';
 import { useChatImageUpload, type ChatImage } from '@/hooks/useChatImageUpload';
+import { EncryptionStatus } from './EncryptionStatus';
 import { useAuth } from '@/hooks/useAuth';
 import { IntimateMatchThread } from '@/components/messaging/IntimateMatchThread';
 import { JoyBurst } from '@/components/messaging/JoyBurst';
@@ -83,6 +84,10 @@ export const ChatView = ({ conversationId, onBack }: ChatViewProps) => {
   const { upload, uploading: uploadingImage } = useChatImageUpload(conversationId);
 
   const currentMessages = messages[conversationId] || [];
+  const currentMessagesRef = useRef(currentMessages);
+  useEffect(() => {
+    currentMessagesRef.current = currentMessages;
+  });
   const currentTypingUsers = typingUsers[conversationId] || [];
   const isLoadingOlder = !!loadingOlder[conversationId];
   const messageById = (id: string | null) =>
@@ -145,6 +150,7 @@ export const ChatView = ({ conversationId, onBack }: ChatViewProps) => {
         {
           type: 'image',
           path: pendingImage.path,
+          key: pendingImage.key,
           width: pendingImage.width,
           height: pendingImage.height,
         },
@@ -188,7 +194,26 @@ export const ChatView = ({ conversationId, onBack }: ChatViewProps) => {
         p_query: q,
         p_limit: 30,
       });
-      if (!error) setSearchResults((data as SearchHit[]) ?? []);
+      // Encrypted messages are blank on the server, so also match the
+      // decrypted messages loaded in this view. ponytail: covers the loaded
+      // window only; full-history search needs a local index.
+      const needle = q.toLowerCase();
+      const local: SearchHit[] = currentMessagesRef.current
+        .filter((m) => m.e2ee === 'ok' && !m.deleted_at && m.content.toLowerCase().includes(needle))
+        .map((m) => ({
+          id: m.id,
+          content: m.content,
+          created_at: m.created_at,
+          sender_id: m.sender_id,
+          sender_display_name: m.sender?.display_name ?? null,
+        }));
+      const server = error ? [] : ((data as SearchHit[]) ?? []);
+      const seen = new Set(local.map((h) => h.id));
+      setSearchResults(
+        [...local, ...server.filter((h) => !seen.has(h.id))].sort((a, b) =>
+          b.created_at.localeCompare(a.created_at),
+        ),
+      );
       setSearching(false);
     }, 250);
     return () => clearTimeout(timer);
@@ -291,7 +316,7 @@ export const ChatView = ({ conversationId, onBack }: ChatViewProps) => {
       {joy && <JoyBurst onDone={() => setJoy(false)} />}
       {/* Chat Header */}
       <div
-        className="shrink-0 border-b p-4 md:p-4"
+        className="relative shrink-0 border-b p-4 md:p-4"
         style={{
           backgroundColor: 'hsl(var(--background) / 0.5)',
           backdropFilter: 'blur(8px)',
@@ -365,6 +390,20 @@ export const ChatView = ({ conversationId, onBack }: ChatViewProps) => {
           </div>
 
           <div className="flex items-center gap-1">
+            {user && !isTravelInbox && (
+              <EncryptionStatus
+                me={user.id}
+                conversationId={conversationId}
+                others={(conv?.participants ?? [])
+                  .filter((p) => p.user_id !== user.id)
+                  .map((p) => ({
+                    userId: p.user_id,
+                    name:
+                      p.profile?.display_name ||
+                      t('chat.reply.someone', { defaultValue: 'Someone' }),
+                  }))}
+              />
+            )}
             <Button
               variant={searchOpen ? 'accent' : 'ghost'}
               size="sm"
