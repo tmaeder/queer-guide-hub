@@ -374,28 +374,33 @@ test.describe('/messages — unified inbox (signed in)', () => {
     expect(replies.some((r) => r.includes('"status":"ok"'))).toBe(true);
   });
 
-  test('the typing channel joins its private conversation topic', async ({ page }) => {
-    test.skip(LOCAL_BACKEND, NEEDS_PROD);
-    // `typing:<conversation_id>` is private: a participant's join must answer
-    // "ok"; without the realtime.messages policy it answers "error".
-    const topic = `realtime:typing:${SEED.conversationId}`;
-    const joins: string[] = [];
-    const replies: string[] = [];
-    page.on('websocket', (ws) => {
-      ws.on('framesent', ({ payload }) => {
-        const text = typeof payload === 'string' ? payload : payload.toString();
-        if (text.includes(topic) && text.includes('phx_join')) joins.push(text);
+  for (const [label, prefix] of [
+    ['typing', 'typing'],
+    ['presence', 'presence:conversation'],
+  ] as const) {
+    test(`the ${label} channel joins its private conversation topic`, async ({ page }) => {
+      test.skip(LOCAL_BACKEND, NEEDS_PROD);
+      // Private topic: a participant's join must answer "ok"; without the
+      // realtime.messages policy it answers "error".
+      const topic = `realtime:${prefix}:${SEED.conversationId}`;
+      const joins: string[] = [];
+      const replies: string[] = [];
+      page.on('websocket', (ws) => {
+        ws.on('framesent', ({ payload }) => {
+          const text = typeof payload === 'string' ? payload : payload.toString();
+          if (text.includes(topic) && text.includes('phx_join')) joins.push(text);
+        });
+        ws.on('framereceived', ({ payload }) => {
+          const text = typeof payload === 'string' ? payload : payload.toString();
+          if (text.includes(topic) && text.includes('phx_reply')) replies.push(text);
+        });
       });
-      ws.on('framereceived', ({ payload }) => {
-        const text = typeof payload === 'string' ? payload : payload.toString();
-        if (text.includes(topic) && text.includes('phx_reply')) replies.push(text);
-      });
+      await gotoSeedConversation(page);
+      await expect.poll(() => replies.length, { timeout: 20_000 }).toBeGreaterThan(0);
+      expect(joins.some((j) => j.includes('"private":true'))).toBe(true);
+      expect(replies.some((r) => r.includes('"status":"ok"'))).toBe(true);
     });
-    await gotoSeedConversation(page);
-    await expect.poll(() => replies.length, { timeout: 20_000 }).toBeGreaterThan(0);
-    expect(joins.some((j) => j.includes('"private":true'))).toBe(true);
-    expect(replies.some((r) => r.includes('"status":"ok"'))).toBe(true);
-  });
+  }
 
   test('?compose=message opens the composer and is consumed', async ({ page }) => {
     await page.goto('/messages?compose=message', { waitUntil: 'domcontentloaded' });
