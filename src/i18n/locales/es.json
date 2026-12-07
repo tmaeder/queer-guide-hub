@@ -3763,6 +3763,26 @@
       "you": "Tú",
       "preferences": "Preferencias",
       "account": "Cuenta"
+    },
+    "devices": {
+      "othersRemoved": "Sesión cerrada en todos los demás sitios. {{count}} dispositivo(s) eliminado(s).",
+      "removed": "Dispositivo eliminado.",
+      "title": "Dispositivos de cifrado de mensajes",
+      "body": "Cada navegador que usas para mensajes tiene su propia clave. Elimina uno que ya no uses o no reconozcas: después no recibe claves para mensajes nuevos.",
+      "newDevice": "Se añadió un dispositivo nuevo a tu cuenta. Si no fuiste tú, cierra sesión en todos los demás sitios y cambia tu contraseña.",
+      "itWasMe": "Fui yo",
+      "loading": "Cargando dispositivos",
+      "none": "Aún no hay dispositivos. Un navegador recibe una clave la primera vez que abres Mensajes.",
+      "added": "Añadido el {{date}}",
+      "thisBrowser": "Este navegador",
+      "key": "Clave",
+      "removeOne": "Eliminar el dispositivo añadido el {{date}}",
+      "remove": "Eliminar",
+      "signOutOthers": "Cerrar sesión en todos los demás sitios",
+      "confirmOthersTitle": "¿Cerrar sesión en todos los demás sitios?",
+      "confirmTitle": "¿Eliminar este dispositivo?",
+      "confirmOthersBody": "Se cierra la sesión en todos los demás navegadores y se elimina su clave de mensajes. Solo este navegador sigue con la sesión iniciada.",
+      "confirmBody": "No recibe claves para mensajes nuevos. Si sigue con la sesión iniciada, puede volver a entrar y obtener una clave nueva: para un dispositivo perdido usa Cerrar sesión en todos los demás sitios."
     }
   },
   "map": {
@@ -4636,7 +4656,8 @@
     "replyingTo": "Respondiendo a {{name}}",
     "reply": {
       "action": "Responder",
-      "someone": "alguien"
+      "someone": "alguien",
+      "you": "Tú"
     },
     "emoji": {
       "search": "Buscar emoji",
@@ -4657,7 +4678,8 @@
       "you": "Tú",
       "photo": "Foto",
       "sticker": "Sticker",
-      "voice": "Mensaje de voz"
+      "voice": "Mensaje de voz",
+      "encrypted": "Mensaje cifrado"
     },
     "streak": "Lleváis {{count}} días chateando ✨",
     "vibe": {
@@ -4703,7 +4725,44 @@
       "stickers": "Stickers",
       "emoji": "Emoji"
     },
-    "newMessages": "Mensajes nuevos · Ir al más reciente"
+    "newMessages": "Mensajes nuevos · Ir al más reciente",
+    "e2ee": {
+      "button": "Cifrado de extremo a extremo. Verificar códigos de seguridad",
+      "title": "Cifrado de extremo a extremo",
+      "ownChanged": "Se añadió un dispositivo nuevo a tu cuenta. Si no fuiste tú, cambia tu contraseña.",
+      "changed": "El código de seguridad de {{name}} cambió. Esto pasa cuando inicia sesión en un dispositivo nuevo.",
+      "verify": "Verificar",
+      "dismiss": "Descartar",
+      "dialogTitle": "Cifrado de extremo a extremo",
+      "dialogBody": "Solo las personas de esta conversación pueden leer sus mensajes y fotos. Queer Guide no puede. Comparad el código de seguridad en persona o en una llamada; si los números coinciden, nadie está en medio.",
+      "noKey": "Aún no hay código de seguridad: no ha abierto Queer Guide desde que empezó el cifrado.",
+      "unverify": "Verificado. Quitar",
+      "markVerified": "Marcar como verificado",
+      "pending": "Mensaje cifrado. Este dispositivo recibe la clave la próxima vez que otra persona de esta conversación abra Queer Guide.",
+      "failed": "No se pudo abrir este mensaje cifrado.",
+      "unsigned": "Remitente no verificado: se envió sin firma de dispositivo, así que cualquier persona del grupo podría haberlo escrito."
+    },
+    "report": "Denunciar mensaje",
+    "disappearing": {
+      "on": "Mensajes temporales: {{duration}}",
+      "title": "Mensajes temporales",
+      "failed": "No se pudo cambiar el temporizador de mensajes",
+      "help": "Los mensajes nuevos se borran para todos después de este tiempo. Los ya enviados conservan su temporizador.",
+      "adminOnly": "Solo las personas administradoras del grupo pueden cambiarlo.",
+      "setNotice": "{{who}}: mensajes temporales a {{duration}}",
+      "offNotice": "{{who}}: mensajes temporales desactivados",
+      "preview": "Mensajes temporales cambiados",
+      "day": "24 horas",
+      "week": "7 días",
+      "quarter": "90 días",
+      "off": "Desactivado"
+    },
+    "search": {
+      "title": "Buscar en la conversación",
+      "placeholder": "Buscar mensajes…",
+      "empty": "Sin resultados."
+    },
+    "emptyThread": "Aún no hay mensajes. ¡Empieza la conversación!"
   },
   "newsDetail": {
     "notFound": "Artículo no encontrado",
@@ -7775,5 +7834,9 @@
       "coffee-hands": "Dos hombres se toman de las manos sobre una pequeña mesa con tazas de café.",
       "metal-cuffs": "Primer plano de manos y muñecas tatuadas unidas por esposas metálicas."
     }
+  },
+  "report": {
+    "messageShareContext": "Esta conversación tiene cifrado de extremo a extremo. Tu denuncia comparte este mensaje y los {{count}} anteriores con nuestro equipo de moderación, nada más.",
+    "includeContext": "Incluir los {{count}} mensajes anteriores"
   }
 }

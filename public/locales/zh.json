@@ -3763,6 +3763,26 @@
       "you": "你",
       "preferences": "偏好",
       "account": "账户"
+    },
+    "devices": {
+      "othersRemoved": "已在其他所有地方退出登录。已移除 {{count}} 台设备。",
+      "removed": "设备已移除。",
+      "title": "消息加密设备",
+      "body": "你用于消息的每个浏览器都有自己的密钥。移除不再使用或不认识的设备后，它将不再收到新消息的密钥。",
+      "newDevice": "你的账户添加了新设备。如果不是你本人操作，请在其他所有地方退出登录并修改密码。",
+      "itWasMe": "是我本人",
+      "loading": "正在加载设备",
+      "none": "还没有设备。首次打开消息时，浏览器会获得一个密钥。",
+      "added": "添加于 {{date}}",
+      "thisBrowser": "此浏览器",
+      "key": "密钥",
+      "removeOne": "移除于 {{date}} 添加的设备",
+      "remove": "移除",
+      "signOutOthers": "在其他所有地方退出登录",
+      "confirmOthersTitle": "在其他所有地方退出登录？",
+      "confirmTitle": "移除此设备？",
+      "confirmOthersBody": "其他所有浏览器都会退出登录，其消息密钥会被移除。只有此浏览器保持登录。",
+      "confirmBody": "它将不再收到新消息的密钥。如果它仍处于登录状态，可以重新登录并获得新密钥：设备丢失时请使用“在其他所有地方退出登录”。"
     }
   },
   "map": {
@@ -4636,7 +4656,8 @@
     "replyingTo": "回复 {{name}}",
     "reply": {
       "action": "回复",
-      "someone": "某人"
+      "someone": "某人",
+      "you": "你"
     },
     "emoji": {
       "search": "搜索表情",
@@ -4657,7 +4678,8 @@
       "you": "你",
       "photo": "照片",
       "sticker": "贴纸",
-      "voice": "语音消息"
+      "voice": "语音消息",
+      "encrypted": "加密消息"
     },
     "streak": "你们已经聊了 {{count}} 天 ✨",
     "vibe": {
@@ -4703,7 +4725,44 @@
       "stickers": "贴纸",
       "emoji": "表情符号"
     },
-    "newMessages": "新消息 · 跳转到最新消息"
+    "newMessages": "新消息 · 跳转到最新消息",
+    "e2ee": {
+      "button": "端到端加密。验证安全码",
+      "title": "端到端加密",
+      "ownChanged": "你的账户添加了新设备。如果不是你本人操作，请修改密码。",
+      "changed": "{{name}} 的安全码已变更。对方在新设备上登录时会发生这种情况。",
+      "verify": "验证",
+      "dismiss": "关闭",
+      "dialogTitle": "端到端加密",
+      "dialogBody": "只有这个对话中的人能读取其中的消息和照片。Queer Guide 无法读取。请当面或通过通话核对安全码；数字一致就说明中间没有其他人。",
+      "noKey": "暂无安全码：加密开始后对方还没有打开过 Queer Guide。",
+      "unverify": "已验证。清除",
+      "markVerified": "标记为已验证",
+      "pending": "加密消息。下次这个对话中的其他人打开 Queer Guide 时，此设备会收到密钥。",
+      "failed": "无法打开这条加密消息。",
+      "unsigned": "发送者未验证：发送时没有设备签名，群组中的任何人都可能写了它。"
+    },
+    "report": "举报消息",
+    "disappearing": {
+      "on": "限时消息：{{duration}}",
+      "title": "限时消息",
+      "failed": "无法更改消息计时器",
+      "help": "新消息在这段时间后会对所有人删除。已发送的消息保留原来的计时器。",
+      "adminOnly": "只有群组管理员可以更改。",
+      "setNotice": "{{who}}：限时消息设为 {{duration}}",
+      "offNotice": "{{who}}：已关闭限时消息",
+      "preview": "限时消息设置已更改",
+      "day": "24 小时",
+      "week": "7 天",
+      "quarter": "90 天",
+      "off": "关闭"
+    },
+    "search": {
+      "title": "在对话中搜索",
+      "placeholder": "搜索消息…",
+      "empty": "没有匹配结果。"
+    },
+    "emptyThread": "还没有消息。开始对话吧！"
   },
   "newsDetail": {
     "notFound": "未找到文章",
@@ -7775,5 +7834,9 @@
       "coffee-hands": "两名男子隔着放有咖啡杯的小桌牵着手。",
       "metal-cuffs": "带有纹身的双手和手腕被金属手铐连在一起的特写。"
     }
+  },
+  "report": {
+    "messageShareContext": "这个对话是端到端加密的。你的举报只会把这条消息和之前的 {{count}} 条分享给我们的审核团队。",
+    "includeContext": "包含之前的 {{count}} 条消息"
   }
 }

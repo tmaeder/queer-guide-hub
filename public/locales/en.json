@@ -4005,6 +4005,26 @@
       "you": "You",
       "preferences": "Preferences",
       "account": "Account"
+    },
+    "devices": {
+      "othersRemoved": "Signed out everywhere else. Removed {{count}} device(s).",
+      "removed": "Device removed.",
+      "title": "Message encryption devices",
+      "body": "Each browser you use for messages has its own key. Remove one you no longer use or do not recognise: it gets no keys for new messages after that.",
+      "newDevice": "A new device was added to your account. If it was not you, sign out everywhere else and change your password.",
+      "itWasMe": "It was me",
+      "loading": "Loading devices",
+      "none": "No devices yet. A browser gets a key the first time you open Messages.",
+      "added": "Added {{date}}",
+      "thisBrowser": "This browser",
+      "key": "Key",
+      "removeOne": "Remove device added {{date}}",
+      "remove": "Remove",
+      "signOutOthers": "Sign out everywhere else",
+      "confirmOthersTitle": "Sign out everywhere else?",
+      "confirmTitle": "Remove this device?",
+      "confirmOthersBody": "Every other browser is signed out and its message key removed. Only this browser stays signed in.",
+      "confirmBody": "It gets no keys for new messages. If it is still signed in, it can sign in again and get a new key: use Sign out everywhere else for a lost device."
     }
   },
   "map": {
@@ -4706,7 +4726,8 @@
     "replyingTo": "Replying to {{name}}",
     "reply": {
       "action": "Reply",
-      "someone": "someone"
+      "someone": "someone",
+      "you": "You"
     },
     "emoji": {
       "search": "Search emoji",
@@ -4727,7 +4748,8 @@
       "you": "You",
       "photo": "Photo",
       "sticker": "Sticker",
-      "voice": "Voice message"
+      "voice": "Voice message",
+      "encrypted": "Encrypted message"
     },
     "streak": "You two have been chatting for {{count}} days ✨",
     "vibe": {
@@ -4773,7 +4795,44 @@
       "stickers": "Stickers",
       "emoji": "Emoji"
     },
-    "newMessages": "New messages · Jump to latest"
+    "newMessages": "New messages · Jump to latest",
+    "e2ee": {
+      "button": "End-to-end encrypted. Verify security codes",
+      "title": "End-to-end encrypted",
+      "ownChanged": "A new device was added to your account. If it was not you, change your password.",
+      "changed": "{{name}}'s security code changed. This happens when they sign in on a new device.",
+      "verify": "Verify",
+      "dismiss": "Dismiss",
+      "dialogTitle": "End-to-end encrypted",
+      "dialogBody": "Only the people in this conversation can read its messages and photos. Queer Guide cannot. Compare the security code with each person in person or on a call; if the numbers match, nobody is in between.",
+      "noKey": "No security code yet: they have not opened Queer Guide since encryption started.",
+      "unverify": "Verified. Clear",
+      "markVerified": "Mark as verified",
+      "pending": "Encrypted message. This device gets the key the next time another person in this conversation opens Queer Guide.",
+      "failed": "This encrypted message could not be opened.",
+      "unsigned": "Sender not verified: sent without a device signature, so anyone in this group could have written it."
+    },
+    "report": "Report message",
+    "disappearing": {
+      "on": "Disappearing messages: {{duration}}",
+      "title": "Disappearing messages",
+      "failed": "Could not change the message timer",
+      "help": "New messages are deleted for everyone after this time. Messages already sent keep their timer.",
+      "adminOnly": "Only group admins can change this.",
+      "setNotice": "{{who}} set disappearing messages to {{duration}}",
+      "offNotice": "{{who}} turned off disappearing messages",
+      "preview": "Disappearing messages changed",
+      "day": "24 hours",
+      "week": "7 days",
+      "quarter": "90 days",
+      "off": "Off"
+    },
+    "search": {
+      "title": "Search in conversation",
+      "placeholder": "Search messages…",
+      "empty": "No matches."
+    },
+    "emptyThread": "No messages yet. Start the conversation!"
   },
   "newsDetail": {
     "notFound": "Article Not Found",
@@ -7741,5 +7800,9 @@
       "coffee-hands": "Two men holding hands across a small table with coffee cups.",
       "metal-cuffs": "Close-up of tattooed hands and wrists joined by metal handcuffs."
     }
+  },
+  "report": {
+    "messageShareContext": "This conversation is end-to-end encrypted. Your report shares this message and the {{count}} before it with our moderators, nothing else.",
+    "includeContext": "Include the {{count}} messages before this one"
   }
 }
