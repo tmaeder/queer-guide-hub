@@ -27,6 +27,9 @@ async function fetchRanked(params: VenueRailParams): Promise<Venue[]> {
     p_sort: params.sort,
     p_limit: params.limit ?? 8,
     p_offset: 0,
+    // Rails never read total_count; skipping the exact count keeps the call
+    // inside anon's 3s statement_timeout.
+    p_with_total: false,
   });
   if (error || !data) return [];
   return data.map((r) => r.venue);

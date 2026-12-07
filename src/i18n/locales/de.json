@@ -6732,6 +6732,12 @@
       "uploading": "Wird hochgeladen…",
       "analyzing": "Details werden gelesen…",
       "analyzingHint": "Das dauert 5–10 Sekunden pro Datei."
+    },
+    "status": {
+      "label": "Deine Beiträge",
+      "inReview": "{{count}} in Prüfung",
+      "accepted": "{{count}} angenommen",
+      "declined": "{{count}} abgelehnt"
     }
   },
   "a11y": {
