@@ -17,6 +17,10 @@ vi.mock('@/components/profile/AvatarDisplay', () => ({ AvatarDisplay: () => <spa
 import { ProfileHeader } from '../ProfileHeader';
 import { trackForUser } from '@/components/transit/routeBulletMap';
 
+vi.mock('@/components/profile/AvatarDecor', () => ({
+  AvatarDecor: ({ children }: { children: React.ReactNode }) => children,
+}));
+
 const profile = {
   user_id: 'c7aef91f-774e-45d4-88ba-898994f76a36',
   username: 'sam',

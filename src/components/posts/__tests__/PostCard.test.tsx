@@ -28,6 +28,10 @@ vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'u1' } }) }));
 
 import { PostCard } from '../PostCard';
 
+vi.mock('@/components/profile/AvatarDecor', () => ({
+  AvatarDecor: ({ children }: { children: React.ReactNode }) => children,
+}));
+
 const post = {
   id: 'p1',
   content: 'hi',

@@ -18,6 +18,10 @@ vi.mock('@/hooks/useGroupMemberManagement', () => ({
 
 import { GroupMembersList } from '../GroupMembersList';
 
+vi.mock('@/components/profile/AvatarDecor', () => ({
+  AvatarDecor: ({ children }: { children: React.ReactNode }) => children,
+}));
+
 const mockMembers = [
   {
     user_id: 'u-1',

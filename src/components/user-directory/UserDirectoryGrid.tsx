@@ -25,6 +25,7 @@ import { USER_MODE_LABELS } from '@/lib/userMode';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import type { Profile, UserFilters } from '@/hooks/useUserDirectoryQuery';
 import { useDatingMarks } from '@/hooks/useIntimateProfile';
+import { AvatarDecor } from '@/components/profile/AvatarDecor';
 
 interface UserDirectoryGridProps {
   profiles: Profile[] | undefined;
@@ -122,12 +123,14 @@ export const UserDirectoryGrid = ({
                 <Card className="flex h-full flex-col gap-4 p-4 transition-colors group-hover:bg-muted/40">
                   <div className="flex items-center gap-4">
                     <div className="relative shrink-0">
-                      <Avatar className="h-14 w-14">
-                        <AvatarImage src={profile.avatar_url || undefined} alt="" />
-                        <AvatarFallback className="bg-foreground text-background text-lg font-semibold">
-                          {name.charAt(0).toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
+                      <AvatarDecor userId={profile.user_id} size={56}>
+                        <Avatar className="h-14 w-14">
+                          <AvatarImage src={profile.avatar_url || undefined} alt="" />
+                          <AvatarFallback className="bg-foreground text-background text-lg font-semibold">
+                            {name.charAt(0).toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
+                      </AvatarDecor>
                       {profile.verified_identity && (
                         <span
                           aria-label="Verified"

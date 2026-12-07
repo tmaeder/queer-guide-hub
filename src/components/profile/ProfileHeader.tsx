@@ -18,6 +18,7 @@ import type { UserStatus } from '@/hooks/useStatus';
 import { trackForUser, type Track } from '@/components/transit/routeBulletMap';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/useAuth';
+import { AvatarDecor } from '@/components/profile/AvatarDecor';
 
 // Static strings so Tailwind keeps them.
 const BAND: Record<Track, string> = {
@@ -101,12 +102,14 @@ export function ProfileHeader({
 
   const track = trackForUser(String(profile.user_id ?? ''));
   const avatar = (
-    <AvatarDisplay
-      avatarUrl={profile.avatar_url as string | undefined}
-      avatarConfig={profile.avatar_config as AvatarConfig | undefined}
-      email={profile.user_id as string}
-      size="xl"
-    />
+    <AvatarDecor userId={profile.user_id as string} size={104}>
+      <AvatarDisplay
+        avatarUrl={profile.avatar_url as string | undefined}
+        avatarConfig={profile.avatar_config as AvatarConfig | undefined}
+        email={profile.user_id as string}
+        size="xl"
+      />
+    </AvatarDecor>
   );
 
   const meta = (
