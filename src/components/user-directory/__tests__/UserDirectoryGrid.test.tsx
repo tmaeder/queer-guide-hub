@@ -8,6 +8,10 @@ import { expectNoNestedInteractive } from '@/test/test-utils';
 import { UserDirectoryGrid } from '../UserDirectoryGrid';
 import { defaultUserFilters, type Profile } from '@/hooks/useUserDirectoryQuery';
 
+vi.mock('@/components/profile/AvatarDecor', () => ({
+  AvatarDecor: ({ children }: { children: React.ReactNode }) => children,
+}));
+
 const marks = vi.hoisted(() => ({ ids: new Set<string>() }));
 vi.mock('@/hooks/useIntimateProfile', () => ({
   useDatingMarks: () => ({ data: marks.ids }),

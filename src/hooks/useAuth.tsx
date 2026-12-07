@@ -132,6 +132,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (event === 'INITIAL_SESSION') void clearTripSnapshots();
       if (previousAccount && previousAccount !== nextAccount) {
         queryClient?.removeQueries({ queryKey: qk.trip.all() });
+        // Decor the previous viewer was allowed to see (hanky pins) must not linger.
+        queryClient?.removeQueries({ queryKey: ['avatar-decor'] });
         void clearTripSnapshots(previousAccount);
         void clearOfflineMutations(previousAccount).catch(() => {});
       }

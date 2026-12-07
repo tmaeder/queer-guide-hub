@@ -36,6 +36,7 @@ import { ImageMessageBubble } from '@/components/messaging/chat/ImageMessageBubb
 import { imageAttachment } from '@/components/messaging/chat/chatImage';
 import { ItineraryChatCard } from '@/components/messaging/chat/ItineraryChatCard';
 import { isItineraryMeta } from '@/components/messaging/chat/itineraryShare';
+import { AvatarDecor } from '@/components/profile/AvatarDecor';
 
 interface MessageItemProps {
   message: Message;
@@ -135,10 +136,12 @@ export const MessageItem = ({
       <div style={{ maxWidth: '70%', order: isOwn ? 2 : 1 }}>
         {!isOwn && (
           <div className="flex items-center gap-2 mb-1">
-            <Avatar style={{ height: 24, width: 24 }}>
-              <AvatarImage src={message.sender?.avatar_url || ''} />
-              <AvatarFallback>{message.sender?.display_name?.charAt(0) || 'U'}</AvatarFallback>
-            </Avatar>
+            <AvatarDecor userId={message.sender_id} size={24}>
+              <Avatar style={{ height: 24, width: 24 }}>
+                <AvatarImage src={message.sender?.avatar_url || ''} />
+                <AvatarFallback>{message.sender?.display_name?.charAt(0) || 'U'}</AvatarFallback>
+              </Avatar>
+            </AvatarDecor>
             <span className="text-xs text-muted-foreground">
               {message.sender?.display_name || 'Unknown User'}
             </span>

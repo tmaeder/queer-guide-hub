@@ -233,6 +233,18 @@ export function PrivacyTab({
                 checked={ps.open_web === true}
                 onChange={(v) => onPrivacyChange('open_web', v)}
               />
+              <SwitchField
+                id="flags_on_avatar"
+                icon={Flag}
+                label="Show my flags on my avatar"
+                description={`Your flags as a ring around your avatar, everywhere it shows. Seen by: ${
+                  VISIBILITY_OPTIONS.find(
+                    (o) => o.value === normalizeVisibility(ps.flags_visibility, 'public'),
+                  )?.label ?? 'Everyone'
+                }.`}
+                checked={ps.flags_on_avatar === true}
+                onChange={(v) => onPrivacyChange('flags_on_avatar', v)}
+              />
             </div>
           </CardContent>
         </Card>

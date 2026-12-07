@@ -334,7 +334,8 @@ export function IdentityTab({
         <CardHeader>
           <CardTitle icon={Flag}>Flags</CardTitle>
           <p className="text-sm text-muted-foreground">
-            Shown on your profile. Up to {MAX_IDENTITY_FLAGS}. Who sees them is set under Privacy.
+            Shown on your profile. Up to {MAX_IDENTITY_FLAGS}. Who sees them, and whether they ring
+            your avatar, is set under Privacy.
           </p>
         </CardHeader>
         <CardContent>

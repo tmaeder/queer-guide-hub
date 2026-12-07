@@ -52,6 +52,7 @@ import { ContentWarningGate } from '@/components/moderation/ContentWarningGate';
 import { useSocialModeration } from '@/hooks/useSocialModeration';
 import { useFollows } from '@/hooks/useFollows';
 import type { PostModeration } from '@/lib/atprotoModeration';
+import { AvatarDecor } from '@/components/profile/AvatarDecor';
 
 interface PostCardProps {
   post: CommunityPost;
@@ -302,12 +303,14 @@ export const PostCard = ({ post, onLike, onUnlike, onDelete, moderation }: PostC
       <CardHeader className="pb-4">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-4">
-            <Avatar style={{ height: 40, width: 40 }}>
-              <AvatarImage src={post.profiles?.avatar_url || undefined} />
-              <AvatarFallback>
-                {post.profiles?.display_name?.charAt(0)?.toUpperCase() || 'U'}
-              </AvatarFallback>
-            </Avatar>
+            <AvatarDecor userId={post.user_id} size={40}>
+              <Avatar style={{ height: 40, width: 40 }}>
+                <AvatarImage src={post.profiles?.avatar_url || undefined} />
+                <AvatarFallback>
+                  {post.profiles?.display_name?.charAt(0)?.toUpperCase() || 'U'}
+                </AvatarFallback>
+              </Avatar>
+            </AvatarDecor>
             <div>
               <LocalizedLink
                 to={`/user/${post.user_id}`}
