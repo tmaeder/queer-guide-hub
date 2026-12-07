@@ -29,6 +29,7 @@ export async function preventMessageDelivery(context: BrowserContext, conversati
     chatRequests: [] as Record<string, unknown>[],
     reactionRequests: [] as Record<string, unknown>[],
     reportRequests: [] as Record<string, unknown>[],
+    ttlRequests: [] as Record<string, unknown>[],
     blockedWrites: [] as string[],
     messageId: MESSAGE_ID,
     get e2ee() {
@@ -45,6 +46,14 @@ export async function preventMessageDelivery(context: BrowserContext, conversati
     const body = payload(route);
     if (object(body)) state.reportRequests.push(body);
     return route.fulfill({ status: 200, headers: CORS, json: 'e2e00000-0000-4000-8000-0000000000f2' });
+  });
+
+  // The disappearing-message timer is never changed on the production thread.
+  await context.route(/\/rest\/v1\/rpc\/set_conversation_message_ttl(?:\?|$)/, async (route) => {
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
+    const body = payload(route);
+    if (object(body)) state.ttlRequests.push(body);
+    return route.fulfill({ status: 204, headers: CORS });
   });
 
   // Key sync stays in the browser too (no devices/epochs written to prod).

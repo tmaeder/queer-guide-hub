@@ -11,6 +11,9 @@ import { supabase } from '@/integrations/supabase/client';
 import { useMessaging, type Message } from '@/hooks/useMessaging';
 import { useChatImageUpload, type ChatImage } from '@/hooks/useChatImageUpload';
 import { EncryptionStatus } from './EncryptionStatus';
+import { DisappearingTimer } from './DisappearingTimer';
+import { useUnexpired } from '@/hooks/useDisappearingMessages';
+import { ttlLabelKey } from '@/lib/messaging/disappearing';
 import type { ReportContextMessage } from './MessageItem';
 import { useAuth } from '@/hooks/useAuth';
 import { IntimateMatchThread } from '@/components/messaging/IntimateMatchThread';
@@ -84,7 +87,7 @@ export const ChatView = ({ conversationId, onBack }: ChatViewProps) => {
 
   const { upload, uploading: uploadingImage } = useChatImageUpload(conversationId);
 
-  const currentMessages = messages[conversationId] || [];
+  const currentMessages = useUnexpired(messages[conversationId] || []);
   const currentMessagesRef = useRef(currentMessages);
   useEffect(() => {
     currentMessagesRef.current = currentMessages;
@@ -430,6 +433,15 @@ export const ChatView = ({ conversationId, onBack }: ChatViewProps) => {
                   }))}
               />
             )}
+            {user && !isTravelInbox && conv && conv.conversation_type !== 'system' && (
+              <DisappearingTimer
+                conversationId={conversationId}
+                ttl={conv.message_ttl_seconds}
+                canChange={
+                  !isGroup || !!conv.participants?.find((p) => p.user_id === user.id)?.is_admin
+                }
+              />
+            )}
             <Button
               variant={searchOpen ? 'accent' : 'ghost'}
               size="sm"
@@ -578,6 +590,34 @@ export const ChatView = ({ conversationId, onBack }: ChatViewProps) => {
               )}
               {currentMessages.map((rawMessage) => {
                 const isOwn = rawMessage.sender_id === user?.id;
+                if (
+                  rawMessage.message_type === 'system' &&
+                  rawMessage.metadata?.kind === 'message_ttl'
+                ) {
+                  const seconds = (rawMessage.metadata.seconds as number | null) ?? null;
+                  const who = isOwn
+                    ? t('chat.reply.you', { defaultValue: 'You' })
+                    : rawMessage.sender?.display_name ||
+                      t('chat.reply.someone', { defaultValue: 'Someone' });
+                  const l = ttlLabelKey(seconds);
+                  return (
+                    <p
+                      key={rawMessage.id}
+                      className="my-4 text-center text-2xs text-muted-foreground"
+                    >
+                      {seconds
+                        ? t('chat.disappearing.setNotice', {
+                            defaultValue: '{{who}} set disappearing messages to {{duration}}',
+                            who,
+                            duration: t(l.key, { defaultValue: l.defaultValue }),
+                          })
+                        : t('chat.disappearing.offNotice', {
+                            defaultValue: '{{who}} turned off disappearing messages',
+                            who,
+                          })}
+                    </p>
+                  );
+                }
                 // Derive read receipt: own message is "read" once the other
                 // participant's last_read_at is at/after it.
                 const otherRead = otherParticipant?.last_read_at
