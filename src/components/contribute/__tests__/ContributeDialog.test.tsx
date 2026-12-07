@@ -15,6 +15,10 @@ vi.mock('@/components/contribute/AddSomethingBranch', () => ({
 vi.mock('@/components/contribute/ContactBranch', () => ({
   default: () => <div>contact branch</div>,
 }));
+vi.mock('@/hooks/useUserSubmissions', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/hooks/useUserSubmissions')>()),
+  useUserSubmissions: () => ({ data: [] }),
+}));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: null }) }));
 
 import { ContributeDialog } from '../ContributeDialog';

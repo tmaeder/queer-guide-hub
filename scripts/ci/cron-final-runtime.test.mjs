@@ -101,6 +101,27 @@ test('shared snapshot scans retain every metric with duplicate links, inactive l
   const expected=JSON.parse(sql(aggregate(old)));
   const actual=JSON.parse(sql(aggregate(current)));
   assert.deepEqual(actual,expected);
+  sql("alter table marketplace_listings add column source_type text;update marketplace_listings set source_type=case when id in(md5('1')::uuid,md5('2')::uuid,md5('3')::uuid)then 'partner'when id=md5('4')::uuid then ''else 'official'end;update marketplace_listings set description='Healthy product description',department='toys',images=array['image'],merchant_id=42 where id=md5('8')::uuid");
+  const sourceStart=current.indexOf('  SELECT v_snapshot_id,');
+  const sourceEnd=current.indexOf(';',sourceStart);
+  const sourceQuery=current.slice(sourceStart,sourceEnd).replace('SELECT v_snapshot_id,','SELECT ');
+  const expectedSources=JSON.parse(sql(`select jsonb_agg(to_jsonb(metrics))from(${sourceQuery})metrics(source_slug,active_count,defect_count,defect_rate)`));
+  const expectedStats=JSON.parse(sql(aggregate(current)));
+  sql(current);
+  const sourceMigration=readFileSync('supabase/migrations/99991796667941_share_snapshot_source_metrics.sql','utf8');
+  sql(sourceMigration.slice(0,sourceMigration.indexOf('DO $budget$')));
+  const patched=sql("select pg_get_functiondef('public.run_marketplace_quality_snapshot()'::regprocedure)");
+  const query=patched.slice(patched.indexOf('  WITH '),patched.indexOf('  v_stats:='));
+  sql(`create function fixture_snapshot_parts()returns jsonb language plpgsql as $body$declare v_stats jsonb;v_source_stats jsonb;begin ${query}return jsonb_build_object('stats',v_stats,'sources',v_source_stats);end$body$;`);
+  const parts=JSON.parse(sql('select fixture_snapshot_parts()'));
+  assert.deepEqual(parts.stats,expectedStats);
+  const order=rows=>rows.sort((a,b)=>a.source_slug.localeCompare(b.source_slug));
+  assert.deepEqual(order(parts.sources),order(expectedSources));
+  assert.equal(parts.sources.reduce((sum,row)=>sum+row.active_count,0),8);
+  sql("update marketplace_listings set status='inactive'");
+  const empty=JSON.parse(sql('select fixture_snapshot_parts()'));
+  assert.equal(empty.stats.active_total,0);
+  assert.deepEqual(empty.sources,[]);
   assert.equal(actual.active_total,8);
   assert.equal(actual.image_opt_failed,2);
   assert.equal(actual.image_dimensions_missing,1);
@@ -161,3 +182,71 @@ test('gate retry rechecks fresh snapshots after schema-cache stalls and still re
     if(mode==='breached')assert.match(result.stderr,/fixture_gate: 1 > ceiling 0/);
   }
 });
+
+test('programme claims skip unchanged locked editions and retain safety, retirement and URL guards',()=>withIsolatedPostgres(sql=>{
+  sql(`create extension dblink;
+    create table festivals(id uuid primary key,name text,listed boolean default true,merged_into_id uuid,country_id uuid,city_id uuid,website text,city text,country text);
+    create table events(id uuid primary key,festival_id uuid,title text,start_date timestamptz,end_date timestamptz,status text,duplicate_of_id uuid,parent_event_id uuid,website text,timezone text);
+    create table festival_programme_scans(festival_id uuid primary key,edition_id uuid,programme_url text,pending_urls text[]default '{}',visited_urls text[]default '{}',next_scan_at timestamptz default now(),lease_until timestamptz,lease_token uuid,last_status text);
+    create table festival_programme_monitors(festival_id uuid,source_urls text[],retired_at timestamptz);
+    create function location_is_high_risk(uuid,uuid)returns boolean language sql as $$select coalesce($1=md5('unsafe')::uuid,false)$$;
+    insert into festivals select md5(n::text)::uuid,'Festival '||n,true,null,case when n=3 then md5('unsafe')::uuid end,null,case when n=5 then 'https://gayout.com/calendar'else 'https://official.example/programme'end,'City','Country'from generate_series(1,7)n;
+    insert into events select md5('edition-'||n)::uuid,md5(n::text)::uuid,'Edition '||n,now()+interval '1 day',now()+interval '3 days','active',null,null,null,'UTC'from generate_series(1,7)n;
+    insert into festival_programme_scans(festival_id,edition_id,pending_urls,visited_urls,next_scan_at)
+      select festival_id,case when festival_id=md5('7')::uuid then md5('previous-edition')::uuid else id end,array['https://official.example/remaining'],array['https://official.example/visited'],case when festival_id in(md5('3')::uuid,md5('4')::uuid,md5('5')::uuid)then '1970-01-01'::timestamptz else '2020-01-01'end from events where festival_id<>md5('6')::uuid;
+    insert into festival_programme_monitors values(md5('4')::uuid,array['https://official.example/retired'],now());`);
+  sql(latestFunctionDefinition('public.claim_festival_programme_scans','99991796667935'));
+  const withLockedEdition=call=>`set statement_timeout='500ms';
+    select dblink_connect('writer','host='||current_setting('unix_socket_directories')||' dbname=postgres');
+    select dblink_exec('writer','begin');
+    select dblink_exec('writer',$$update festival_programme_scans set last_status='locked'where festival_id=md5('1')::uuid$$);
+    ${call}`;
+  assert.throws(()=>sql(withLockedEdition('select claim_festival_programme_scans(1,null,false);')),/statement timeout/);
+  sql(latestFunctionDefinition('public.claim_festival_programme_scans'));
+  const result=sql(withLockedEdition(`do $check$declare claimed jsonb;begin
+    claimed:=claim_festival_programme_scans(1,null,false);
+    if jsonb_array_length(claimed)<>1 or claimed->0->>'festival_id'<>md5('2')::uuid::text then raise exception 'Wrong unblocked candidate';end if;
+    if (select pending_urls from festival_programme_scans where festival_id=md5('1')::uuid)<>array['https://official.example/remaining']then raise exception 'Unchanged checkpoint erased';end if;
+    end$check$;select dblink_exec('writer','rollback');`));
+  assert.match(result,/ROLLBACK/);
+  assert.equal(sql("select edition_id=md5('edition-7')::uuid and cardinality(pending_urls)=0 and cardinality(visited_urls)=0 from festival_programme_scans where festival_id=md5('7')::uuid"),'t');
+  assert.equal(sql("select count(*)from festival_programme_scans where festival_id=md5('6')::uuid"),'1');
+  const preview=JSON.parse(sql('select claim_festival_programme_scans(100,null,true)'));
+  assert.equal(preview.length,2);
+  for(const row of preview)assert.ok(!['3','4','5'].some(n=>sql(`select md5('${n}')::uuid` )===row.festival_id));
+}));
+
+test('brand cohorts match full findings, preserve governance/waivers and finish without starving inactive prefixes',()=>withIsolatedPostgres(sql=>{
+  sql(`create table marketplace_brands(id uuid primary key,brand_key text,slug text,display_name text,product_count int,story text,profile_resolution jsonb,website text,logo_url text,logo_fetched_at timestamptz,organization_id uuid,ownership_review_status text,ownership_tags text[],evidence text,reviewed_at timestamptz,detection_source text,publication_status text,quality_dimensions jsonb,quality_checked_at timestamptz,updated_at timestamptz);
+    create table marketplace_listings(id uuid,brand_key text,status text,duplicate_of_id uuid);
+    create table entity_quality_findings(entity_type text,entity_id uuid,dimension text,state text,reason_code text,evidence jsonb,source text default 'derived',checked_at timestamptz default now(),waived_at timestamptz,waived_by uuid,waiver_note text,primary key(entity_type,entity_id,dimension));
+    insert into marketplace_brands select md5(n::text)::uuid,'brand-'||n,'brand-'||n,'Brand '||n,case when n<=205 then 1 else 0 end,null,'{}','https://official.example',null,null,null,'pending','{}',null,null,'official',case when n<=205 then 'published'else 'draft'end,'{}',null,now()-interval '1 day'from generate_series(1,207)n;
+    insert into marketplace_listings select id,brand_key,'active',null from marketplace_brands where product_count>0;
+    create table before_brands as select id,to_jsonb(b)-'quality_dimensions'-'quality_checked_at'-'updated_at'content from marketplace_brands b;`);
+  sql(latestFunctionDefinition('public.preserve_terminal_business_finding'));
+  sql('create trigger preserve_terminal before update on entity_quality_findings for each row execute function preserve_terminal_business_finding()');
+  const seed=`insert into entity_quality_findings(entity_type,entity_id,dimension,state,reason_code,evidence,waived_at,waived_by,waiver_note)values
+    ('marketplace_brand',md5('1')::uuid,'editorial','source_unavailable','story_missing_or_thin','{"governance_resolution":"official source exhausted"}',null,null,null),
+    ('marketplace_brand',md5('2')::uuid,'identity','pass','identity_complete','{}','2026-01-01',md5('reviewer')::uuid,'Keep human waiver');`;
+  sql(seed);
+  const old=latestFunctionDefinition('public.refresh_business_brand_quality');
+  const oldBlock=old.slice(old.indexOf('  with actual as ('),old.indexOf('  get diagnostics v_batch=row_count;'));
+  sql(`create function old_brand_batch()returns void language plpgsql as $body$begin ${oldBlock}end$body$;select old_brand_batch();create table expected as select *from entity_quality_findings;truncate entity_quality_findings;${seed}`);
+  sql(old);
+  const migration=readFileSync('supabase/migrations/99991796667938_bound_brand_quality_cohorts.sql','utf8');
+  sql(migration.slice(0,migration.indexOf('DO $restore$')));
+  const patched=sql("select pg_get_functiondef('public.refresh_business_brand_quality()'::regprocedure)");
+  const start=patched.lastIndexOf('  SELECT coalesce(array_agg(id)',patched.indexOf('INTO v_brand_ids'));
+  const brandInsert=patched.slice(start,patched.indexOf('  get diagnostics v_batch=row_count;'));
+  const rollupStart=patched.lastIndexOf('  with d as (',patched.indexOf('  get diagnostics v_brands=row_count;'));
+  const rollup=patched.slice(rollupStart,patched.indexOf('  get diagnostics v_brands=row_count;'));
+  sql(`create function bounded_brand_batch()returns int language plpgsql as $body$declare v_brand_ids uuid[];n int;begin ${brandInsert}${rollup}get diagnostics n=row_count;return n;end$body$;`);
+  assert.equal(sql('select bounded_brand_batch()'),'200');
+  assert.equal(sql('select bounded_brand_batch()'),'5');
+  assert.equal(sql('select bounded_brand_batch()'),'0');
+  const columns='entity_type,entity_id,dimension,state,reason_code,evidence,source,waived_at,waived_by,waiver_note';
+  assert.equal(sql(`select count(*)from((select ${columns} from expected except select ${columns} from entity_quality_findings)union all(select ${columns} from entity_quality_findings except select ${columns} from expected))difference`),'0');
+  assert.equal(sql("select bool_and(to_jsonb(b)-'quality_dimensions'-'quality_checked_at'-'updated_at'=before.content)from marketplace_brands b join before_brands before using(id)"),'t');
+  sql("update marketplace_brands set updated_at=now()+interval '1 second'where id=md5('3')::uuid");
+  assert.equal(sql('select bounded_brand_batch()'),'1');
+}));

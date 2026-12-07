@@ -6736,6 +6736,12 @@
       "uploading": "Import en cours…",
       "analyzing": "Lecture des détails…",
       "analyzingHint": "Cela prend 5 à 10 secondes par fichier."
+    },
+    "status": {
+      "label": "Tes contributions",
+      "inReview": "{{count}} en cours d’examen",
+      "accepted": "{{count}} acceptée(s)",
+      "declined": "{{count}} refusée(s)"
     }
   },
   "a11y": {

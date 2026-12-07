@@ -6,6 +6,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 const auth = vi.hoisted(() => ({ user: null as null | { id: string } }));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: auth.user }) }));
+const navigateFn = vi.hoisted(() => vi.fn());
+vi.mock('@/hooks/useLocalizedNavigate', () => ({ useLocalizedNavigate: () => navigateFn }));
 vi.mock('@/pages/SubmitForm', () => ({
   default: () => <div data-testid="entity-form">Entity form</div>,
 }));
@@ -57,5 +59,20 @@ describe('AddSomethingBranch auth boundary', () => {
 
     await user.click(await screen.findByRole('button', { name: 'scan branch' }));
     expect(onBack).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps a shared link through sign-in', async () => {
+    auth.user = null;
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={['/submit/scan?url=https%3A%2F%2Fx.com%2Fe']}>
+        <AddSomethingBranch initialType="scan" onBack={vi.fn()} />
+      </MemoryRouter>,
+    );
+
+    await user.click(screen.getByRole('button', { name: /Sign in or create an account/i }));
+    expect(navigateFn).toHaveBeenCalledWith(
+      `/auth?redirect=${encodeURIComponent('/submit/scan?url=https%3A%2F%2Fx.com%2Fe')}`,
+    );
   });
 });

@@ -6,6 +6,8 @@ import { Card, CardContent } from '@/components/ui/card';
 import { useAuth } from '@/hooks/useAuth';
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { submissionTypes } from '@/config/submissionRegistry';
+import { shareParams } from '@/lib/sharedFiles';
+import { useLocation } from 'react-router';
 import SubmitForm from '@/pages/SubmitForm';
 
 const FlyerScanBranch = lazy(() => import('./FlyerScanBranch'));
@@ -21,6 +23,7 @@ export default function AddSomethingBranch({ initialType, onBack }: AddSomething
   const { t } = useTranslation();
   const { user } = useAuth();
   const navigate = useLocalizedNavigate();
+  const location = useLocation();
   const [selectedType, setSelectedType] = useState(initialType);
 
   if (!user) {
@@ -48,7 +51,11 @@ export default function AddSomethingBranch({ initialType, onBack }: AddSomething
             <Button
               onClick={() =>
                 navigate(
-                  `/auth?redirect=${encodeURIComponent(initialType ? `/submit/${initialType}` : '/submit')}`,
+                  `/auth?redirect=${encodeURIComponent(
+                    initialType
+                      ? `/submit/${initialType}${initialType === SCAN ? shareParams(location.search) : ''}`
+                      : '/submit',
+                  )}`,
                 )
               }
               className="max-sm:w-full"
