@@ -6732,6 +6732,12 @@
       "uploading": "アップロード中…",
       "analyzing": "詳細を読み取り中…",
       "analyzingHint": "1ファイルあたり5〜10秒かかります。"
+    },
+    "status": {
+      "label": "あなたの投稿",
+      "inReview": "審査中 {{count}}件",
+      "accepted": "承認 {{count}}件",
+      "declined": "却下 {{count}}件"
     }
   },
   "a11y": {

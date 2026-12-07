@@ -194,9 +194,49 @@ self.addEventListener('message', event => {
   }
 });
 
+// Web Share Target (manifest.json share_target, POST multipart). Shared files
+// are parked in SHARE_TARGET_CACHE and picked up by /submit/scan?shared=files
+// (src/lib/sharedFiles.ts reads the same cache name). Text/link-only shares
+// go to the GET /share-target page, which routes links to the scanner.
+const SHARE_TARGET_CACHE = 'share-target-files';
+
+async function handleShareTarget(request) {
+  let form;
+  try {
+    form = await request.formData();
+  } catch {
+    return Response.redirect('/share-target', 303);
+  }
+  const files = form.getAll('files').filter(f => f && typeof f !== 'string' && f.size > 0);
+  if (files.length > 0) {
+    await caches.delete(SHARE_TARGET_CACHE);
+    const cache = await caches.open(SHARE_TARGET_CACHE);
+    await Promise.all(files.slice(0, 10).map((file, i) =>
+      cache.put(`/__shared/${i}`, new Response(file, {
+        headers: {
+          'Content-Type': file.type || 'application/octet-stream',
+          'X-File-Name': encodeURIComponent(file.name || `shared-${i}`),
+        },
+      }))
+    ));
+    return Response.redirect('/submit/scan?shared=files', 303);
+  }
+  const params = new URLSearchParams();
+  for (const key of ['title', 'text', 'url']) {
+    const value = form.get(key);
+    if (typeof value === 'string' && value) params.set(key, value);
+  }
+  return Response.redirect(`/share-target?${params}`, 303);
+}
+
 self.addEventListener('fetch', event => {
   const { request } = event;
   const url = new URL(request.url);
+
+  if (request.method === 'POST' && url.origin === location.origin && url.pathname === '/share-target') {
+    event.respondWith(handleShareTarget(request));
+    return;
+  }
 
   if (request.method !== 'GET') return;
 

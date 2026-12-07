@@ -6732,6 +6732,12 @@
       "uploading": "Subiendo…",
       "analyzing": "Leyendo los detalles…",
       "analyzingHint": "Tarda entre 5 y 10 segundos por archivo."
+    },
+    "status": {
+      "label": "Tus aportaciones",
+      "inReview": "{{count}} en revisión",
+      "accepted": "{{count}} aceptadas",
+      "declined": "{{count}} rechazadas"
     }
   },
   "a11y": {

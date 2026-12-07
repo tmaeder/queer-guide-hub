@@ -6732,6 +6732,12 @@
       "uploading": "Caricamento…",
       "analyzing": "Lettura dei dettagli…",
       "analyzingHint": "Ci vogliono 5–10 secondi per file."
+    },
+    "status": {
+      "label": "I tuoi contributi",
+      "inReview": "{{count}} in revisione",
+      "accepted": "{{count}} accettati",
+      "declined": "{{count}} rifiutati"
     }
   },
   "a11y": {
