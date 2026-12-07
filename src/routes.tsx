@@ -98,6 +98,7 @@ const AdminShell = lazyRetry(() =>
 const AdminDashboard = lazyRetry(() => import('./pages/admin/AdminDashboard'));
 const AdminAnalytics = lazyRetry(() => import('./pages/admin/AdminAnalytics'));
 const AdminUsers = lazyRetry(() => import('./pages/admin/AdminUsers'));
+const AdminTrust = lazyRetry(() => import('./pages/admin/AdminTrust'));
 const AdminKnowledgeEditorial = lazyRetry(() => import('./pages/admin/AdminKnowledgeEditorial'));
 const AdminTaxonomies = lazyRetry(() => import('./pages/admin/AdminTaxonomies'));
 const AdminTags = lazyRetry(() => import('./pages/admin/AdminTags'));
@@ -575,6 +576,7 @@ export const AppRoutes = () => {
 
           {/* System section */}
           <Route path="users" element={<AdminUsers />} />
+          <Route path="trust" element={<AdminTrust />} />
           <Route path="redirects" element={<Navigate to="/admin/content/redirects" replace />} />
           <Route path="email" element={<EmailPlatform />} />
           <Route
