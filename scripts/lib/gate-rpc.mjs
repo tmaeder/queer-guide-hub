@@ -199,7 +199,7 @@ export function stallReason(result) {
  * Cadence is PER RPC and this function does not know it: the four rows written by
  * refresh_gate_snapshots() are refreshed every 10 min (migration 99991794155541),
  * while search_facets_parity_failures is hourly (99991796656726, because its probe
- * measures 65 s). So the log line below reports the caller's freshness LIMIT, which
+ * measures ~55 s per cron.job_run_details). So the log line below reports the caller's freshness LIMIT, which
  * is a fact it has, rather than a cadence it would have to guess.
  *
  * Returns a callRpc-shaped success ({ ok, status, body, data }) when the row
