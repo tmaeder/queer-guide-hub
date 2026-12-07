@@ -98,9 +98,19 @@ const SITEMAPS = [
   { path: '/sitemap-landings.xml', minEntries: 5, kind: 'urlset', maxAgeDays: 14 },
   // Previously absent from this list entirely, so nothing checked them at all.
   // Landmarks is content-limited rather than broken: only 6 landmark rows exist
-  // and 5 are still needs_review, so 1 published URL is the honest number. The
-  // floor is 1 so that losing the last one is still caught.
-  { path: '/sitemap-landmarks.xml', minEntries: 1, kind: 'urlset' },
+  // and 5 are still needs_review. The one reviewed row (the-singing-fountain)
+  // has neither a description nor coordinates, so the minimum-content filter
+  // added to sitemap-landmarks.xml.ts in #6174 correctly drops it: 0 is the
+  // honest count (measured 2026-12-04). The old floor of 1 turned this whole
+  // workflow red every day from 2026-11-28, which hides a real collapse in any
+  // of the other sitemaps behind a known-correct failure. The file also left
+  // the sitemap index on 2026-11-22, so no crawler reads it.
+  //
+  // With a floor of 0 this entry checks only that the URL answers HTTP 200 —
+  // the "floor 0 is no floor" caveat above applies, and is accepted here
+  // because 0 is the true count. Raise it back to 1 when a landmark with a
+  // description or coordinates clears review.
+  { path: '/sitemap-landmarks.xml', minEntries: 0, kind: 'urlset' },
   { path: '/sitemap-milestones.xml', minEntries: 1500, kind: 'urlset' },
   { path: '/sitemap-tag-categories.xml', minEntries: 30, kind: 'urlset' },
   // Marketplace makers, new 2026-09-19. 871 approved brands carry a slug and at

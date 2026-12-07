@@ -1,6 +1,7 @@
 import { type ReactNode, lazy, Suspense, useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
+  Camera,
   Lightbulb,
   ListPlus,
   LockKeyhole,
@@ -18,6 +19,9 @@ const FeedbackForm = lazy(() => import('./FeedbackForm'));
 const CorrectionForm = lazy(() => import('./CorrectionForm'));
 const AddSomethingBranch = lazy(() => import('./AddSomethingBranch'));
 const ContactBranch = lazy(() => import('./ContactBranch'));
+// Kept in sync with AddSomethingBranch's SCAN; not imported so the chooser
+// does not pull the add branch (and SubmitForm) into its chunk.
+const SCAN = 'scan';
 
 export type ContributeBranch = 'chooser' | 'feedback' | 'correction' | 'add' | 'contact';
 
@@ -53,8 +57,10 @@ export function ContributeDialog({
     }
   }, [branch, mode]);
 
-  const title =
-    branch === 'feedback'
+  const scanning = branch === 'add' && activeType === SCAN;
+  const title = scanning
+    ? t('contribute.scan.heading', 'Add from a photo, file or link')
+    : branch === 'feedback'
       ? t('contribute.feedback.heading', 'Report a problem or share an idea')
       : branch === 'correction'
         ? t('contribute.correction.heading', 'Fix something on this page')
@@ -64,8 +70,12 @@ export function ContributeDialog({
             ? t('contribute.chooser.contactTitle', 'Contact the team')
             : t('contribute.title', 'Contribute to Queer Guide');
 
-  const description =
-    branch === 'chooser'
+  const description = scanning
+    ? t(
+        'contribute.chooser.scanBody',
+        'Take a photo, upload images or PDFs, or paste a link. We fill in the details.',
+      )
+    : branch === 'chooser'
       ? t(
           'contribute.subtitle',
           'Share what you noticed, correct a listing or help the guide grow.',
@@ -91,7 +101,15 @@ export function ContributeDialog({
         key={branch}
         className="animate-in fade-in-0 slide-in-from-bottom-1 duration-fast motion-reduce:animate-none"
       >
-        {branch === 'chooser' && <Chooser onChoose={setBranch} />}
+        {branch === 'chooser' && (
+          <Chooser
+            onChoose={setBranch}
+            onScan={() => {
+              setActiveType(SCAN);
+              setBranch('add');
+            }}
+          />
+        )}
         {branch === 'feedback' && (
           <FeedbackForm
             initialCategory={initialFeedbackCategory}
@@ -169,7 +187,13 @@ export function ContributeDialog({
   );
 }
 
-function Chooser({ onChoose }: { onChoose: (branch: ContributeBranch) => void }) {
+function Chooser({
+  onChoose,
+  onScan,
+}: {
+  onChoose: (branch: ContributeBranch) => void;
+  onScan: () => void;
+}) {
   const { t } = useTranslation();
   const { user } = useAuth();
   const choices: Array<{
@@ -218,6 +242,37 @@ function Chooser({ onChoose }: { onChoose: (branch: ContributeBranch) => void })
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <button
+        type="button"
+        onClick={onScan}
+        className="group flex items-center gap-4 rounded-container bg-foreground p-6 text-left text-background shadow-soft transition-all duration-fast hover:-translate-y-0.5 hover:shadow-soft-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:translate-y-0 sm:col-span-2"
+      >
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-background text-foreground">
+          <Camera size={22} aria-hidden="true" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-base font-bold leading-snug">
+            {t('contribute.chooser.scanTitle', 'Add from a photo, file or link')}
+          </span>
+          <span className="mt-1 block text-sm leading-relaxed text-background/75">
+            {t(
+              'contribute.chooser.scanBody',
+              'Take a photo, upload images or PDFs, or paste a link. We fill in the details.',
+            )}
+          </span>
+          {!user && (
+            <span className="mt-2 inline-flex items-center gap-1.5 text-2xs font-semibold text-background/75">
+              <LockKeyhole size={12} aria-hidden="true" />
+              {t('contribute.auth.title', 'Sign in to contribute')}
+            </span>
+          )}
+        </span>
+        <ArrowRight
+          size={18}
+          className="shrink-0 transition-transform duration-fast group-hover:translate-x-1"
+          aria-hidden="true"
+        />
+      </button>
       {choices.map((choice) => {
         const Icon = choice.icon;
         const requiresAuth = choice.branch === 'add';
