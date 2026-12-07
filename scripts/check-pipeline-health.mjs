@@ -5820,17 +5820,17 @@ const DISOWNED_PROSE_CEILING = 380
         const age = Number(sig.oldest_age_seconds ?? 0)
         if (age > 3600) {
           console.error(
-            `✗ the oldest cached review count is ${Math.round(age / 60)} minutes old against a */2 ` +
+            `✗ the oldest cached review count is ${Math.round(age / 60)} minutes old against a */20 ` +
               'cron. The page is serving stale totals and showing no sign of it; check ' +
               'cron.job_run_details for admin_review_counts_refresh.',
           )
           FAILED = true
         } else {
           console.log(`✓ review queue counts cached for all ${active} sources, oldest ${age}s old`)
-          if (age > 600) {
+          if (age > 1500) {
             console.warn(
-              `⚠ oldest cached review count is ${Math.round(age / 60)} min old — more than a few ` +
-                'missed */2 ticks, but inside the gate.',
+              `⚠ oldest cached review count is ${Math.round(age / 60)} min old — at least one ` +
+                'missed */20 tick, but inside the gate.',
             )
           }
         }
