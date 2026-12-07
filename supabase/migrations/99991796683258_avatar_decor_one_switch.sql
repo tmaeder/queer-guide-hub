@@ -12,8 +12,10 @@
 -- "decorate my avatar", which is the same bit flags_on_avatar already exposed.
 -- Whether the member wears a hanky code is still answered only by
 -- intimate_profiles (owner and eligible members) and user_hanky_signals (its own
--- RLS). show_hanky still requires an eligible viewer and an opted-in, approved
--- intimate profile; the client still reads the colours under RLS.
+-- RLS). show_hanky requires the switch, an opted-in, approved intimate profile,
+-- and the viewer to be the owner, or an eligible intimate member who passes the
+-- member's profile_visibility (public/community; friends only for a friend;
+-- private: nobody but the owner). The client still reads the colours under RLS.
 --
 -- Order matters: the carry-over reads hanky_on_avatar, so the column is dropped
 -- after it.
@@ -89,8 +91,12 @@ as $function$
          end,
          coalesce(
            g.viewer is not null
-           and api_private.is_intimate_eligible(g.viewer)
            and g.ps -> 'decorate_avatar' = 'true'::jsonb
+           and (g.is_owner
+                or (api_private.is_intimate_eligible(g.viewer)
+                    and (g.profile_vis = 'public'
+                         or g.profile_vis = 'community'
+                         or (g.profile_vis = 'friends' and g.is_friend))))
            and exists (
              select 1 from public.intimate_profiles ip
               where ip.id = g.user_id
@@ -102,8 +108,9 @@ $function$;
 
 comment on function public.avatar_decor(uuid[]) is
   'Flags and hanky-pin permission for avatars, per viewer. One opt-in, '
-  'privacy_settings.decorate_avatar. Hanky pin only for eligible viewers and an '
-  'approved opted-in intimate profile. Never written into avatar_url.';
+  'privacy_settings.decorate_avatar. Hanky pin only for the owner, or an eligible '
+  'viewer who passes profile_visibility, and an approved opted-in intimate '
+  'profile. Never written into avatar_url.';
 
 revoke all on function public.avatar_decor(uuid[]) from public;
 grant execute on function public.avatar_decor(uuid[]) to anon, authenticated, service_role;

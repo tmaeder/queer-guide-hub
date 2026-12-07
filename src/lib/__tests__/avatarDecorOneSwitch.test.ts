@@ -55,10 +55,19 @@ describe('avatar_decor one-switch migration', () => {
     expect(n).toContain("else '{}'::text[] end");
   });
 
-  it('allows the hanky pin only to an eligible viewer, with the switch, for an approved opted-in wearer', () => {
+  it('allows the hanky pin only to the owner or an eligible viewer passing profile_visibility, for an approved opted-in wearer', () => {
     expect(n).toContain(
-      "coalesce( g.viewer is not null and api_private.is_intimate_eligible(g.viewer) and g.ps -> 'decorate_avatar' = 'true'::jsonb and exists ( select 1 from public.intimate_profiles ip where ip.id = g.user_id and ip.opted_in_at is not null and ip.moderation_status = 'approved'), false)",
+      "coalesce( g.viewer is not null and g.ps -> 'decorate_avatar' = 'true'::jsonb and (g.is_owner or (api_private.is_intimate_eligible(g.viewer) and (g.profile_vis = 'public' or g.profile_vis = 'community' or (g.profile_vis = 'friends' and g.is_friend)))) and exists ( select 1 from public.intimate_profiles ip where ip.id = g.user_id and ip.opted_in_at is not null and ip.moderation_status = 'approved'), false)",
     );
+  });
+
+  it('lets no private profile and no bare friends tier through to anyone but the owner', () => {
+    const hanky = n.slice(n.indexOf('coalesce( g.viewer is not null'));
+    expect(hanky.length).toBeGreaterThan(100);
+    expect(hanky).not.toContain("g.profile_vis = 'private'");
+    expect(hanky).not.toContain("<> 'private'");
+    expect(hanky.match(/g\.profile_vis = 'friends'/g)).toHaveLength(1);
+    expect(hanky).toContain("(g.profile_vis = 'friends' and g.is_friend)");
   });
 
   it('no longer reads either old opt-in', () => {
