@@ -6772,6 +6772,12 @@
       "uploading": "Загрузка…",
       "analyzing": "Считываем детали…",
       "analyzingHint": "Это занимает 5–10 секунд на файл."
+    },
+    "status": {
+      "label": "Ваши материалы",
+      "inReview": "На проверке: {{count}}",
+      "accepted": "Принято: {{count}}",
+      "declined": "Отклонено: {{count}}"
     }
   },
   "a11y": {

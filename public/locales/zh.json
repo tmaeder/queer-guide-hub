@@ -6732,6 +6732,12 @@
       "uploading": "正在上传…",
       "analyzing": "正在读取详细信息…",
       "analyzingHint": "每个文件需要 5–10 秒。"
+    },
+    "status": {
+      "label": "你的提交",
+      "inReview": "审核中 {{count}} 条",
+      "accepted": "已采纳 {{count}} 条",
+      "declined": "未采纳 {{count}} 条"
     }
   },
   "a11y": {

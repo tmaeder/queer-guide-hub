@@ -6732,6 +6732,12 @@
       "uploading": "업로드 중…",
       "analyzing": "세부 정보를 읽는 중…",
       "analyzingHint": "파일당 5~10초가 걸립니다."
+    },
+    "status": {
+      "label": "내 제출",
+      "inReview": "검토 중 {{count}}개",
+      "accepted": "승인 {{count}}개",
+      "declined": "거절 {{count}}개"
     }
   },
   "a11y": {
