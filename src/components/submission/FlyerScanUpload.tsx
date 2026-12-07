@@ -1,7 +1,10 @@
 /**
  * FlyerScanUpload — Camera/upload UI for flyer scanning.
  * Supports multiple files and document formats (images, PDFs, DOCX).
- * Mobile: opens camera directly. Desktop: file picker with drag-and-drop.
+ * Touch devices get two buttons: "Take photo" (camera) and "Choose files"
+ * (photo library, PDFs, documents). A single input with `capture` set opened
+ * the camera only, so phones could never upload an existing file.
+ * Desktop: file picker with drag-and-drop.
  */
 
 import { useRef, useState, useCallback } from 'react';
@@ -44,7 +47,8 @@ export function FlyerScanUpload({
 }: FlyerScanUploadProps) {
   const { t } = useTranslation();
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [, setDragOver] = useState(false);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
+  const [dragOver, setDragOver] = useState(false);
   const [rejectionMessage, setRejectionMessage] = useState<string | null>(null);
   const [urlValue, setUrlValue] = useState('');
   const { toast } = useToast();
@@ -54,7 +58,9 @@ export function FlyerScanUpload({
     if (v && onUrlSubmit) onUrlSubmit(v);
   }, [urlValue, onUrlSubmit]);
 
-  const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+  // Pointer type, not user agent: iPadOS reports a desktop UA.
+  const isTouch =
+    typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches;
 
   const handleFiles = useCallback(
     (fileList: FileList | File[]) => {
@@ -104,7 +110,7 @@ export function FlyerScanUpload({
     if (e.target.files && e.target.files.length > 0) {
       handleFiles(e.target.files);
     }
-    if (fileInputRef.current) fileInputRef.current.value = '';
+    e.target.value = '';
   };
 
   const handleDrop = (e: React.DragEvent) => {
@@ -155,17 +161,21 @@ export function FlyerScanUpload({
   if (scanState === 'uploading' || scanState === 'analyzing') {
     const progressText =
       totalFiles > 1
-        ? `Processing file ${currentFileIndex + 1} of ${totalFiles}...`
+        ? t('contribute.scan.processing', {
+            current: currentFileIndex + 1,
+            total: totalFiles,
+            defaultValue: 'Processing file {{current}} of {{total}}…',
+          })
         : scanState === 'uploading'
-          ? 'Uploading...'
-          : 'Analyzing...';
+          ? t('contribute.scan.uploading', 'Uploading…')
+          : t('contribute.scan.analyzing', 'Reading the details…');
     const pct = ((currentFileIndex + (scanState === 'analyzing' ? 0.5 : 0)) / totalFiles) * 100;
 
     return (
       <Card>
         <CardContent>
           <div className="flex flex-col items-center gap-4 py-2">
-            <TrackLoader size={32} label="Loading" />
+            <TrackLoader size={32} label={progressText} />
             <p className="text-sm font-medium">{progressText}</p>
             {totalFiles > 1 && (
               <div className="w-full h-1 bg-muted rounded-badge overflow-hidden">
@@ -177,7 +187,7 @@ export function FlyerScanUpload({
             )}
             {scanState === 'analyzing' && (
               <p className="text-xs text-muted-foreground">
-                This usually takes 5-10 seconds per file
+                {t('contribute.scan.analyzingHint', 'This takes 5–10 seconds per file.')}
               </p>
             )}
           </div>
@@ -186,15 +196,106 @@ export function FlyerScanUpload({
     );
   }
 
+  const rejection = rejectionMessage && (
+    <div role="alert" aria-live="polite" className="flex items-start gap-2">
+      <AlertCircle size={16} className="mt-0.5 shrink-0 text-destructive" />
+      <p className="text-xs text-destructive">{rejectionMessage}</p>
+    </div>
+  );
+
   return (
     <div className="flex flex-col gap-4">
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept={ACCEPTED_TYPES}
+        multiple
+        onChange={handleInputChange}
+        className="hidden"
+        data-testid="flyer-file-input"
+      />
+      <input
+        ref={cameraInputRef}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        onChange={handleInputChange}
+        className="hidden"
+        data-testid="flyer-camera-input"
+      />
+      {isTouch ? (
+        <div className="grid grid-cols-2 gap-4">
+          <button
+            type="button"
+            onClick={() => cameraInputRef.current?.click()}
+            className="flex min-h-32 flex-col items-center justify-center gap-2 rounded-container bg-foreground px-4 py-6 text-center text-background shadow-soft transition-shadow duration-fast hover:shadow-soft-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          >
+            <Camera size={24} aria-hidden="true" />
+            <span className="text-sm font-bold">
+              {t('contribute.scan.takePhoto', 'Take photo')}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="flex min-h-32 flex-col items-center justify-center gap-2 rounded-container bg-surface-container px-4 py-6 text-center shadow-soft transition-shadow duration-fast hover:shadow-soft-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          >
+            <Upload size={24} aria-hidden="true" />
+            <span className="text-sm font-bold">
+              {t('contribute.scan.chooseFiles', 'Choose files')}
+            </span>
+            <span className="text-2xs text-muted-foreground">
+              {t('contribute.scan.formats', 'JPG, PNG, PDF, DOCX or TXT')}
+            </span>
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => fileInputRef.current?.click()}
+          onDragOver={(e: React.DragEvent) => {
+            e.preventDefault();
+            setDragOver(true);
+          }}
+          onDragLeave={() => setDragOver(false)}
+          onDrop={handleDrop}
+          data-testid="flyer-dropzone"
+          className={`group/drop w-full rounded-container px-6 py-10 text-center shadow-soft transition-all duration-fast hover:bg-surface-container-high hover:shadow-soft-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background ${
+            dragOver ? 'bg-surface-container-high ring-2 ring-ring' : 'bg-surface-container'
+          }`}
+        >
+          <div className="flex flex-col items-center gap-2">
+            <div className="flex h-12 w-12 items-center justify-center rounded-element bg-muted text-foreground transition-colors group-hover/drop:bg-foreground group-hover/drop:text-background">
+              <Upload size={22} aria-hidden="true" />
+            </div>
+            <div>
+              <p className="text-sm font-semibold">
+                {t('contribute.scan.uploadTitle', 'Upload flyers, photos or documents')}
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {t('contribute.scan.uploadBody', 'Drag and drop here, or click to choose files.')}
+              </p>
+            </div>
+            <p className="flex items-center gap-1.5 text-2xs text-muted-foreground">
+              <FileText size={13} aria-hidden="true" className="shrink-0" />
+              {t('contribute.scan.formats', 'JPG, PNG, PDF, DOCX or TXT')}
+            </p>
+          </div>
+        </button>
+      )}
+      {rejection}
       {onUrlSubmit && (
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-2">
+            <div className="h-px flex-1 bg-border" />
+            <span className="text-xs text-muted-foreground">{t('contribute.scan.or', 'or')}</span>
+            <div className="h-px flex-1 bg-border" />
+          </div>
+          <div className="flex items-center gap-2 max-sm:flex-col max-sm:items-stretch">
             <div className="relative flex-1">
               <Link2
                 size={16}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-background/70 pointer-events-none"
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
                 aria-hidden="true"
               />
               <Input
@@ -208,81 +309,20 @@ export function FlyerScanUpload({
                     submitUrl();
                   }
                 }}
-                placeholder="Paste a link — event page, Instagram, venue site, news…"
-                aria-label="Paste a link to scan"
+                placeholder={t(
+                  'contribute.scan.linkPlaceholder',
+                  'Paste a link: event page, Instagram, venue site, news',
+                )}
+                aria-label={t('contribute.scan.linkLabel', 'Paste a link to scan')}
                 className="pl-10"
               />
             </div>
             <Button type="button" onClick={submitUrl} disabled={!urlValue.trim()}>
-              Scan link
+              {t('contribute.scan.scanLink', 'Scan link')}
             </Button>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="h-px flex-1 bg-border" />
-            <span className="text-xs text-muted-foreground">or</span>
-            <div className="h-px flex-1 bg-border" />
           </div>
         </div>
       )}
-      <button
-        type="button"
-        onClick={() => fileInputRef.current?.click()}
-        onDragOver={(e: React.DragEvent) => {
-          e.preventDefault();
-          setDragOver(true);
-        }}
-        onDragLeave={() => setDragOver(false)}
-        onDrop={handleDrop}
-        className="group/drop w-full rounded-container bg-surface-container px-6 py-10 text-center shadow-soft transition-all duration-fast hover:bg-surface-container-high hover:shadow-soft-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background"
-      >
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept={ACCEPTED_TYPES}
-          multiple={!isMobile}
-          capture={isMobile ? 'environment' : undefined}
-          onChange={handleInputChange}
-          className="hidden"
-        />
-        <div className="flex flex-col items-center gap-2">
-          <div className="flex h-12 w-12 items-center justify-center rounded-element bg-muted text-foreground transition-colors group-hover/drop:bg-foreground group-hover/drop:text-background">
-            {isMobile ? (
-              <Camera size={22} aria-hidden="true" />
-            ) : (
-              <Upload size={22} aria-hidden="true" />
-            )}
-          </div>
-          <div>
-            <p className="text-sm font-semibold">
-              {isMobile ? 'Scan a flyer' : 'Upload flyers or documents'}
-            </p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {isMobile
-                ? 'Take a photo or choose files to auto-fill the form'
-                : 'Drag & drop or click to upload images, PDFs, or documents'}
-            </p>
-          </div>
-          {!isMobile && (
-            <p className="flex items-center gap-1.5 text-2xs text-muted-foreground">
-              <FileText size={13} aria-hidden="true" className="shrink-0" />
-              JPG, PNG, PDF, DOCX or TXT
-            </p>
-          )}
-        </div>
-        {rejectionMessage && (
-          // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- role=alert wrapper needs propagation guards to prevent parent button activation
-          <div
-            role="alert"
-            aria-live="polite"
-            className="mt-4 flex items-start justify-center gap-2 text-left"
-            onClick={(e) => e.stopPropagation()}
-            onKeyDown={(e) => e.stopPropagation()}
-          >
-            <AlertCircle size={16} className="mt-0.5 shrink-0 text-destructive" />
-            <p className="text-xs text-destructive">{rejectionMessage}</p>
-          </div>
-        )}
-      </button>
     </div>
   );
 }

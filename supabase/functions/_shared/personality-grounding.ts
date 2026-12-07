@@ -7,8 +7,7 @@
 // never read: a self-reported score has been measured unreliable here twice
 // (tag prose judge, tag relation verifier).
 
-export const TEXT_FIELDS = ['description', 'lgbti_details', 'bio'] as const
-export const COMMUNITY_FIELDS = ['lgbti_details', 'lgbti_connection'] as const
+const COMMUNITY_FIELDS = ['lgbti_details', 'lgbti_connection'] as const
 export const CONNECTIONS = ['community_member', 'activist', 'ally', 'representation'] as const
 export type Connection = (typeof CONNECTIONS)[number]
 
@@ -22,7 +21,7 @@ export const CONNECTION_BASIS: Record<Connection, string> = {
 
 const MIN_QUOTE = 12
 
-export function normalizeText(s: string): string {
+function normalizeText(s: string): string {
   return s
     .normalize('NFKC')
     .replace(/[‘’‚‛′]/g, "'")

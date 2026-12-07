@@ -20,7 +20,7 @@
 import { decodeEntities, stripTagsAndDecode } from './html-entities.ts'
 import { inferEventType } from './berlin-events-parse.ts'
 
-export interface May17Venue {
+interface May17Venue {
   venue?: string | null
   address?: string | null
   city?: string | null

@@ -36,7 +36,10 @@ export default function FlyerScanBranch({ onBack }: { onBack: () => void }) {
               <ArrowLeft size={16} />
               {t('contribute.common.back', 'Back')}
             </Button>
-            <Button onClick={() => navigate('/auth')} className="max-sm:w-full">
+            <Button
+              onClick={() => navigate(`/auth?redirect=${encodeURIComponent('/submit/scan')}`)}
+              className="max-sm:w-full"
+            >
               {t('contribute.auth.cta', 'Sign in or create an account')}
             </Button>
           </div>
