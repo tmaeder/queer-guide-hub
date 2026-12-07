@@ -103,3 +103,9 @@ Found in review:
 11. Cached decor is removed on sign-out and account switch; a missing RPC (PGRST202) is not retried; `hanky_on_avatar` is read in its own query that degrades to "off" if the column is not there yet.
 
 Not built, follow-ups: label wording translated beyond flag names; the viewer's matching hanky colour first; surfaces without a user id at the avatar (inbox, travel-meet, group posts, discovery).
+
+## One switch (2026-12-07)
+
+The owner chose one switch for both decorations: `privacy_settings.decorate_avatar` (absent = off), "Decorate my avatar" in Settings → Privacy. It replaces `privacy_settings.flags_on_avatar` and `intimate_profiles.hanky_on_avatar` (decision 7); migration `99991796683258_avatar_decor_one_switch` carries either old switch over and drops the column.
+
+Storing it in `privacy_settings` reveals only "decorate my avatar", the same bit `flags_on_avatar` already exposed, not hanky participation. The gating is unchanged: the flag ring still follows profile and flags visibility; `show_hanky` still needs an eligible viewer (`api_private.is_intimate_eligible`) and an opted-in, approved intimate profile; colours are still read from `user_hanky_signals` under its own RLS. The hanky card in Settings → Dating now points to the Privacy switch instead of carrying its own, and decision 11's separate `hanky_on_avatar` query is gone.
