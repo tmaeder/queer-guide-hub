@@ -9,6 +9,9 @@ export interface StoredDevice {
   id: string;
   publicKey: string;
   privateKey: CryptoKey;
+  /** ECDSA signing key (non-extractable); missing on devices made before signatures. */
+  signingKey?: CryptoKey;
+  signingPublic?: string;
 }
 
 const DB = 'qg-e2ee';
@@ -53,6 +56,8 @@ export interface Pin {
   verified: boolean;
   /** Set when the contact's keys changed since we pinned them; cleared on acknowledge. */
   changed: boolean;
+  /** Per device public key: the signing key first seen for it (TOFU). */
+  signing?: Record<string, string>;
 }
 
 const pinKey = (me: string) => `qg-e2ee-pins:${me}`;

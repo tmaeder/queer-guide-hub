@@ -14,7 +14,12 @@ export interface ReportContentInput {
    * Messages only: the decrypted text the reporter shares, plus its franking key
    * so the server can verify the text is what the sender sent.
    */
-  evidence?: { content: string; frankingKey?: string };
+  evidence?: {
+    content: string;
+    frankingKey?: string;
+    /** Up to 5 earlier messages the reporter chose to include, each verified the same way. */
+    context?: { messageId: string; content: string; frankingKey?: string }[];
+  };
 }
 
 /**
@@ -33,6 +38,17 @@ export function useReportContent() {
           p_details: details ?? null,
           p_content: input.evidence?.content ?? null,
           p_franking_key: input.evidence?.frankingKey ?? null,
+          // Sent only when chosen, so a plain report also matches the older
+          // 5-argument function during a deploy that lands before the migration.
+          ...(input.evidence?.context?.length
+            ? {
+                p_context: input.evidence.context.map((c) => ({
+                  message_id: c.messageId,
+                  content: c.content,
+                  franking_key: c.frankingKey ?? null,
+                })),
+              }
+            : {}),
         });
         if (error) throw error;
         return data as string;
