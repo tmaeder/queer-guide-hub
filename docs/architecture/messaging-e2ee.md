@@ -89,7 +89,12 @@ substitution").
 ## Known limits
 
 - **Search:** server search only finds legacy plaintext. In-thread search also
-  matches decrypted messages loaded in the view.
+  matches decrypted messages loaded in the view, and inbox search matches
+  decrypted rail previews.
+- **Inbox rail preview:** the browser decrypts each conversation's last message
+  (`decryptPreviews`, `useDecryptedPreviews`). A browser with no device key yet,
+  or without the key for that epoch, shows "Encrypted message". Push
+  notifications stay "🔒 New message": they are built server-side.
 - **History on a new device:** it appears once another participant's client
   runs heal (opens the thread). Signing out revokes the device and erases its
   key.
@@ -113,6 +118,4 @@ substitution").
    conversations.
 4. **Device list in settings:** show and revoke devices.
 5. **Message signatures for groups** (see threat model).
-6. **Rail preview:** decrypt the last message client-side instead of showing
-   "Encrypted message".
 7. **Disappearing messages** (TTL column plus a purge cron).
