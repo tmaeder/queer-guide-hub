@@ -14,7 +14,9 @@ import ShareTarget from '../ShareTarget';
 function renderAt(path: string) {
   return render(
     <MemoryRouter initialEntries={[path]}>
-      <Routes><Route path="/share" element={<ShareTarget />} /></Routes>
+      <Routes>
+        <Route path="/share" element={<ShareTarget />} />
+      </Routes>
     </MemoryRouter>,
   );
 }
@@ -37,8 +39,17 @@ describe('ShareTarget', () => {
     expect(navigateFn).toHaveBeenCalledWith('/search?q=Berlin', { replace: true });
   });
 
-  it('falls back to url when no title or text', () => {
-    renderAt('/share?url=https://x.com');
-    expect(navigateFn).toHaveBeenCalledWith('/search?q=https%3A%2F%2Fx.com', { replace: true });
+  it('opens the scanner for a shared link', () => {
+    renderAt('/share?url=https://x.com/event');
+    expect(navigateFn).toHaveBeenCalledWith('/submit/scan?url=https%3A%2F%2Fx.com%2Fevent', {
+      replace: true,
+    });
+  });
+
+  it('finds a link inside shared text (Android puts it there)', () => {
+    renderAt(`/share?title=Pride&text=${encodeURIComponent('Come along! https://x.com/p.')}`);
+    expect(navigateFn).toHaveBeenCalledWith('/submit/scan?url=https%3A%2F%2Fx.com%2Fp', {
+      replace: true,
+    });
   });
 });

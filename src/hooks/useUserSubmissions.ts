@@ -32,12 +32,27 @@ export function useUserSubmissions(userId: string | null | undefined, enabled: b
           content_type: s.content_type,
           status: s.status,
           submitted_at: s.submitted_at,
-          name:
-            ((payload?.name ?? payload?.title) as string | undefined) ?? null,
+          name: ((payload?.name ?? payload?.title) as string | undefined) ?? null,
           promoted: !!s.promoted_to_id,
           reviewer_notes: s.reviewer_notes ?? null,
         };
       });
     },
   });
+}
+
+/** Review buckets for the Contribute status line. Published counts as accepted. */
+const IN_REVIEW = new Set(['pending', 'needs_info', 'reviewing']);
+const DECLINED = new Set(['rejected', 'duplicate', 'spam']);
+
+export function summarizeSubmissions(submissions: UserSubmission[]) {
+  let inReview = 0;
+  let accepted = 0;
+  let declined = 0;
+  for (const s of submissions) {
+    if (s.promoted || s.status === 'approved') accepted++;
+    else if (DECLINED.has(s.status)) declined++;
+    else if (IN_REVIEW.has(s.status)) inReview++;
+  }
+  return { inReview, accepted, declined };
 }

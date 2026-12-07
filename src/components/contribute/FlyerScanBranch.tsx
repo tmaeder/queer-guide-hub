@@ -1,3 +1,5 @@
+import { useEffect, useRef } from 'react';
+import { useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, LockKeyhole } from '@/components/icons';
 import { Button } from '@/components/ui/button';
@@ -8,11 +10,13 @@ import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { useFlyerScan, type BuiltSubmission } from '@/hooks/useFlyerScan';
 import { FlyerScanUpload } from '@/components/submission/FlyerScanUpload';
 import { FlyerScanResults } from '@/components/submission/FlyerScanResults';
+import { shareParams, takeSharedFiles } from '@/lib/sharedFiles';
 
 export default function FlyerScanBranch({ onBack }: { onBack: () => void }) {
   const { t } = useTranslation();
   const { user } = useAuth();
   const navigate = useLocalizedNavigate();
+  const location = useLocation();
 
   if (!user) {
     return (
@@ -37,7 +41,11 @@ export default function FlyerScanBranch({ onBack }: { onBack: () => void }) {
               {t('contribute.common.back', 'Back')}
             </Button>
             <Button
-              onClick={() => navigate(`/auth?redirect=${encodeURIComponent('/submit/scan')}`)}
+              onClick={() =>
+                navigate(
+                  `/auth?redirect=${encodeURIComponent(`/submit/scan${shareParams(location.search)}`)}`,
+                )
+              }
               className="max-sm:w-full"
             >
               {t('contribute.auth.cta', 'Sign in or create an account')}
@@ -55,6 +63,27 @@ function AuthenticatedFlyerScan({ onBack }: { onBack: () => void }) {
   const { t } = useTranslation();
   const { toast } = useToast();
   const flyerScan = useFlyerScan();
+  const location = useLocation();
+  const navigate = useLocalizedNavigate();
+  const handedOff = useRef(false);
+
+  // Something was shared into the app: start scanning it straight away, and
+  // drop the params so a reload does not scan it twice.
+  const { startScan, startUrlScan } = flyerScan;
+  useEffect(() => {
+    if (handedOff.current || !location.pathname.endsWith('/submit/scan')) return;
+    const params = new URLSearchParams(location.search);
+    const sharedUrl = params.get('url');
+    const sharedFiles = params.get('shared') === 'files';
+    if (!sharedUrl && !sharedFiles) return;
+    handedOff.current = true;
+    navigate('/submit/scan', { replace: true });
+    if (sharedUrl) void startUrlScan(sharedUrl);
+    else
+      void takeSharedFiles().then((files) => {
+        if (files.length > 0) void startScan(files);
+      });
+  }, [location.pathname, location.search, navigate, startScan, startUrlScan]);
 
   const submitBatch = async (rows: BuiltSubmission[]) => {
     try {
