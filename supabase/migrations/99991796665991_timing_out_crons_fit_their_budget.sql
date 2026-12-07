@@ -126,6 +126,20 @@ begin
 end
 $jobs$;
 
+-- gate_snapshots_refresh: 99991796664788 (#6329) moved it to every 30 min,
+-- but check-trust-safety-gates.mjs treats a snapshot older than 30 min as
+-- stale and falls back to a live call that times out under load. Measured:
+-- snapshot 32-33 min old, gate failed. Every 20 min keeps it under ~22 min.
+do $gate$
+begin
+  update public.admin_automations set schedule = '3-59/20 * * * *'
+   where slug = 'gate_snapshots_refresh' and schedule is distinct from '3-59/20 * * * *';
+  perform cron.alter_job(j.jobid, schedule => '3-59/20 * * * *')
+     from cron.job j
+    where j.jobname = 'gate_snapshots_refresh' and j.schedule is distinct from '3-59/20 * * * *';
+end
+$gate$;
+
 do $verify$
 declare v_bad int;
 begin
