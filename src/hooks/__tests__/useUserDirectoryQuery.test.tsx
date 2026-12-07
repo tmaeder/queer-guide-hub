@@ -140,7 +140,7 @@ describe('useUserDirectoryQuery', () => {
     ['newest', 'created_at', false],
     ['oldest', 'created_at', true],
     ['alphabetical', 'display_name', true],
-    ['last_active', 'last_active_at', false],
+    ['match', 'created_at', false],
   ] as const)('sorts by %s → order(%s, ascending=%s)', async (sortBy, col, asc) => {
     withResults({ data: [], error: null });
     run({ sortBy });

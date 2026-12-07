@@ -69,7 +69,7 @@ export const UserDirectoryGrid = ({
             onValueChange={(value) =>
               setFilters((prev) => ({
                 ...prev,
-                sortBy: value as 'newest' | 'oldest' | 'alphabetical' | 'last_active' | 'match',
+                sortBy: value as 'newest' | 'oldest' | 'alphabetical' | 'match',
               }))
             }
           >
@@ -86,7 +86,6 @@ export const UserDirectoryGrid = ({
               <SelectItem value="newest">Newest members</SelectItem>
               <SelectItem value="oldest">Oldest members</SelectItem>
               <SelectItem value="alphabetical">Alphabetical</SelectItem>
-              <SelectItem value="last_active">Last active</SelectItem>
             </SelectContent>
           </Select>
         </div>
