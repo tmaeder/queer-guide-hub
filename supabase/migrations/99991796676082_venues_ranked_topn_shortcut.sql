@@ -42,7 +42,7 @@ declare
   b1 text := E'  v_total bigint;\n  v_cut_created timestamptz;\n  v_only_featured boolean := false;';
   a2 text := E'\n  end if;\n\n  return query';
   b2 text := E'\n  end if;\n\n'
-    || E'  -- top-N shortcut: see 99991796672754_venues_ranked_topn_shortcut\n'
+    || E'  -- top-N shortcut: see 99991796676082_venues_ranked_topn_shortcut\n'
     || E'  if v_q is null and v_category is null and v_city is null and v_city_id is null\n'
     || E'     and v_country_id is null and v_price is null and v_radius_km is null\n'
     || E'     and array_length(v_tags, 1) is null and array_length(v_amenities, 1) is null\n'
