@@ -7,6 +7,7 @@ import {
   Palette,
   Plane,
   Shield,
+  ShieldCheck,
   User,
   UserRound,
 } from '@/components/icons';
@@ -16,7 +17,7 @@ import type { SettingsSection } from '@/lib/profileEditing';
 export const SETTINGS_GROUPS: { label: string; sections: SettingsSection[] }[] = [
   { label: 'You', sections: ['profile', 'body', 'identity', 'dating'] },
   { label: 'Preferences', sections: ['travel', 'notifications', 'display'] },
-  { label: 'Account', sections: ['privacy', 'security', 'data'] },
+  { label: 'Account', sections: ['privacy', 'security', 'verification', 'data'] },
 ];
 
 export const SETTINGS_NAV: Record<SettingsSection, { label: string; icon: typeof User }> = {
@@ -29,5 +30,6 @@ export const SETTINGS_NAV: Record<SettingsSection, { label: string; icon: typeof
   notifications: { label: 'Notifications', icon: Bell },
   travel: { label: 'Travel', icon: Plane },
   display: { label: 'Language & display', icon: Palette },
+  verification: { label: 'Verification', icon: ShieldCheck },
   data: { label: 'Your data', icon: Download },
 };

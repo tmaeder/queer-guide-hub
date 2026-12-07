@@ -3753,6 +3753,10 @@
       "display": {
         "title": "Idioma e exibição",
         "description": "Idioma, moeda, tema e acessibilidade."
+      },
+      "verification": {
+        "title": "Verificação",
+        "description": "Seu nível de autenticidade e no que ele se baseia."
       }
     },
     "groups": {

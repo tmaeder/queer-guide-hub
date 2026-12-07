@@ -3995,6 +3995,10 @@
       "display": {
         "title": "Language & display",
         "description": "Language, currency, theme and accessibility."
+      },
+      "verification": {
+        "title": "Verification",
+        "description": "Your authenticity level and what it is based on."
       }
     },
     "groups": {

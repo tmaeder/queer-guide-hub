@@ -3757,6 +3757,10 @@
       "display": {
         "title": "Langue et affichage",
         "description": "Langue, devise, thème et accessibilité."
+      },
+      "verification": {
+        "title": "Vérification",
+        "description": "Ton niveau d’authenticité et ce sur quoi il repose."
       }
     },
     "groups": {
