@@ -2,7 +2,7 @@ import { supabase } from '@/integrations/supabase/client';
 
 /**
  * Typing indicators on the PRIVATE Realtime channel `typing:<conversationId>`
- * (policies: 99991796666268_private_typing_channels.sql — only participants may
+ * (policies: 99991796670434_private_typing_channels.sql — only participants may
  * join, receive or send). The payload carries the sender's user id only.
  *
  * One channel per conversation, shared by every mounted useMessaging instance
