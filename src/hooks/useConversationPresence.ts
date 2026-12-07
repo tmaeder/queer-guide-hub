@@ -35,7 +35,7 @@ function acquireTopic(
 ): () => void {
   let entry = registry.get(topic);
   if (!entry) {
-    // Private: realtime.messages policies (99991796667029_private_presence_channels)
+    // Private: realtime.messages policies (99991796670457_private_presence_channels)
     // decide who may see and appear on each topic; anon cannot join at all.
     const channel = supabase.channel(topic, {
       config: { private: true, presence: { key: userId } },

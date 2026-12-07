@@ -31,7 +31,7 @@ beforeEach(() => {
   channels.length = 0;
 });
 
-describe('presence channels are private (99991796667029_private_presence_channels)', () => {
+describe('presence channels are private (99991796670457_private_presence_channels)', () => {
   it.each<[string, () => unknown, string]>([
     ['conversation', () => useConversationPresence('c1'), 'presence:conversation:c1'],
     ['global', () => useGlobalPresence(), 'presence:global'],
