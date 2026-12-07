@@ -13,7 +13,7 @@ import { useKinkTaxonomy } from '@/hooks/useKinkTaxonomy';
 import { useKinkVisibilityDraft } from '@/hooks/useKinkVisibilityDraft';
 import { kinkLabel, type KinkTier } from '@/lib/kinks/types';
 
-/** Most private first — the order also breaks ties for the main level. */
+/** Most private first — the order breaks ties for the main level on first load. */
 const TIERS: { value: KinkTier; label: string; hint: string }[] = [
   { value: 'private', label: 'Only me', hint: 'Only you' },
   { value: 'unlocked', label: 'People I unlock', hint: 'Only people you unlock, one by one' },
@@ -21,18 +21,16 @@ const TIERS: { value: KinkTier; label: string; hint: string }[] = [
   { value: 'members', label: 'Members', hint: 'Signed-in 18+ members who also opted in' },
 ];
 
-/** The tier most categories have; a tie goes to the more private tier. */
-function mainTier(tiers: KinkTier[]): KinkTier {
-  let best: KinkTier = 'private';
-  let bestCount = -1;
-  for (const { value } of TIERS) {
-    const count = tiers.filter((t) => t === value).length;
-    if (count > bestCount) {
-      best = value;
-      bestCount = count;
-    }
-  }
-  return best;
+/**
+ * The tier most categories have. A tie keeps the level already shown, so one
+ * exception change never flips the main level; with none shown yet, the more
+ * private tier wins.
+ */
+function mainTier(tiers: KinkTier[], shown: KinkTier | null): KinkTier {
+  const count = (tier: KinkTier) => tiers.filter((t) => t === tier).length;
+  const most = Math.max(...TIERS.map((t) => count(t.value)));
+  if (shown && count(shown) === most) return shown;
+  return TIERS.find((t) => count(t.value) === most)?.value ?? 'private';
 }
 
 function TierSelect({
@@ -74,18 +72,28 @@ export function KinkVisibilityStep({ onDone }: { onDone?: () => void }) {
   const draft = useKinkVisibilityDraft();
   // Categories added via "Add a category" — listed even while still at the main level.
   const [pinned, setPinned] = useState<Set<string>>(new Set());
+  const [shownMain, setShownMain] = useState<KinkTier | null>(null);
 
+  if (draft.loadFailed) {
+    return (
+      <p className="text-sm text-muted-foreground">Could not load your checklist visibility.</p>
+    );
+  }
   if (!taxonomy || !draft.loaded) return null;
 
   const categories = taxonomy.categories;
-  const main = mainTier(categories.map((c) => draft.get(c.id).tier));
+  const main = mainTier(
+    categories.map((c) => draft.get(c.id).tier),
+    shownMain,
+  );
+  if (main !== shownMain) setShownMain(main);
   const differing = categories.filter((c) => draft.get(c.id).tier !== main);
   const listed = categories.filter((c) => draft.get(c.id).tier !== main || pinned.has(c.id));
   const addable = categories.filter((c) => draft.get(c.id).tier === main && !pinned.has(c.id));
 
   const setMain = (tier: KinkTier) => {
     if (tier === main) return;
-    draft.save(
+    void draft.save(
       categories
         .filter((c) => draft.get(c.id).tier === main)
         .map((c) => ({ category_id: c.id, tier })),
@@ -100,7 +108,18 @@ export function KinkVisibilityStep({ onDone }: { onDone?: () => void }) {
         return next;
       });
     }
-    if (tier !== draft.get(categoryId).tier) draft.save([{ category_id: categoryId, tier }]);
+    if (tier !== draft.get(categoryId).tier) void draft.save([{ category_id: categoryId, tier }]);
+  };
+
+  // Dating kink filters join kink_category_visibility, so a category with no row
+  // stops matching. The wizard writes an explicit private row for each before moving on.
+  const handleContinue = async () => {
+    const stored = await draft.save(
+      categories
+        .filter((c) => !draft.has(c.id))
+        .map((c) => ({ category_id: c.id, tier: 'private' as const, include_in_share: false })),
+    );
+    if (stored) onDone?.();
   };
 
   return (
@@ -149,7 +168,11 @@ export function KinkVisibilityStep({ onDone }: { onDone?: () => void }) {
       </details>
 
       {onDone && (
-        <Button onClick={onDone} className="rounded-element">
+        <Button
+          onClick={() => void handleContinue()}
+          disabled={draft.isSaving}
+          className="rounded-element"
+        >
           Continue
         </Button>
       )}
