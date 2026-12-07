@@ -22,10 +22,18 @@
 --     the second scan is skipped. Every 3 hours: ~150 rescores per run against
 --     a batch of 6,000.
 --
+--   gate_snapshots_refresh          was every 10 min (10.7k s, ~80-100 s/run);
+--     PR #6329 moved it to every 30 min. CI accepts a snapshot only while it is
+--     under 30 min old (SNAPSHOT_MAX_AGE_MIN) and the refresh itself takes
+--     ~90 s, so just before each refresh the snapshot is 31-32 min old and
+--     every PR's Critical data-quality gates fall back to the live RPCs, which
+--     hit the 8 s limit (seen on this PR at 18:14). Every 20 min keeps the
+--     worst case at ~22 min: ~5.3k s/day.
+--
 --   admin_review_counts_refresh     */10   4.9k s  ~34 s/run, admin badges
 --     only. Every 20 min; the health warning threshold moves with it.
 --
--- Not changed here: gate_snapshots_refresh, event_venue_link,
+-- Not changed here: event_venue_link,
 -- marketplace_facet_base_refresh, venue_thin_page_recompute and the
 -- quality-dimensions cadence were already slowed by PR #6329 (applied live);
 -- i18n_translation_dispatch (its 15 s average was queueing: the function
@@ -79,6 +87,7 @@ declare
 begin
   for r in
     select * from (values
+      ('gate_snapshots_refresh',         '3-59/20 * * * *'),
       ('admin_review_counts_refresh',    '11-59/20 * * * *'),
       ('event_completeness_recompute',   '35 */3 * * *')
     ) as v(slug, sched)
@@ -111,6 +120,7 @@ begin
   -- exists and still holds another schedule is a failure.
   select count(*) into v_bad
     from (values
+      ('gate_snapshots_refresh',         '3-59/20 * * * *'),
       ('admin_review_counts_refresh',    '11-59/20 * * * *'),
       ('event_completeness_recompute',   '35 */3 * * *')
     ) as v(slug, sched)
