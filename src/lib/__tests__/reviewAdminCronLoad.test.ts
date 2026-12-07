@@ -1,5 +1,5 @@
 /**
- * Guards 99991796678613_review_admin_cron_load.sql.
+ * Guards 99991796679009_review_admin_cron_load.sql.
  *
  * Assertions run on comment-stripped SQL: the header quotes most of the
  * strings checked here, so an unstripped search would pass on prose alone.
@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const FILE = join(process.cwd(), 'supabase/migrations/99991796678613_review_admin_cron_load.sql');
+const FILE = join(process.cwd(), 'supabase/migrations/99991796679009_review_admin_cron_load.sql');
 const sql = readFileSync(FILE, 'utf8')
   .split('\n')
   .filter((l) => !l.trimStart().startsWith('--'))
