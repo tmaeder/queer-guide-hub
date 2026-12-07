@@ -56,7 +56,9 @@ begin
     ) as v(slug, sched)
     left join public.admin_automations a on a.slug = v.slug
     left join cron.job j on j.jobname = v.slug
-   where a.schedule is distinct from v.sched
+   -- A fresh or snapshot database may carry neither row; only a row that
+   -- exists and still holds another schedule is a failure.
+   where (a.slug is not null and a.schedule is distinct from v.sched)
       or (j.jobid is not null and j.schedule is distinct from v.sched);
   if v_bad <> 0 then
     raise exception 'background cron backoff: % schedule(s) not applied', v_bad;
