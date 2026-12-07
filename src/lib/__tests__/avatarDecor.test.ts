@@ -35,7 +35,7 @@ describe('createDecorLoader', () => {
   });
 
   it('splits more than 100 ids into chunks of 100', async () => {
-    const fetchBatch = vi.fn(async () => new Map<string, AvatarDecorData>());
+    const fetchBatch = vi.fn(async (_ids: string[]) => new Map<string, AvatarDecorData>());
     const load = createDecorLoader(fetchBatch);
     await Promise.all(Array.from({ length: 150 }, (_, i) => load(`u${i}`)));
     expect(fetchBatch.mock.calls.map((c) => c[0].length)).toEqual([100, 50]);
