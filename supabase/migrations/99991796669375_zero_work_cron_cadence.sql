@@ -1,4 +1,4 @@
--- Slow down crons that do no work, and stop three from timing out every run.
+-- Slow down crons that do no work.
 --
 -- Measured on prod 2026-12-07 (cron.job_run_details, 24h): cron sessions used
 -- ~422,000 s of DB time a day (~4.9 busy backends on max_parallel_workers=2),
@@ -27,18 +27,10 @@
 --    when the table their claim RPC reads has a row. A guard on an empty
 --    table cannot skip real work.
 --
--- 2. Three SQL jobs that time out on most runs, so their work rolls back:
---
---      source_quality_alerts     32 of 48 runs timed out (~114 s each).
---        It scans 30 days of ingestion_staging (the pipeline_quality_daily
---        view, twice). Its alert fingerprint is per WEEK and its input is
---        per DAY, so it runs once a day, in one scan, with a 290 s budget.
---        Measured single scan: 65 s.
---      refresh_source_reliability 9 of 24 hourly runs timed out. Its inputs
---        are 30-day windows; every 6 hours is fresh enough.
---      marketplace_quality_completion_supervisor 35 of 144 runs timed out
---        (~96 s each). It only ever moves other automations TOWARD their
---        final schedules, and all six already sit there. Hourly.
+-- The three timing-out jobs this PR first covered (source_quality_alerts,
+-- refresh_source_reliability, marketplace_quality_completion_supervisor) are
+-- fixed by 99991796667932_timing_out_crons_fit_their_budget, which landed
+-- first; they are deliberately not touched here.
 --
 -- The registry is canonical: each admin_automations row is updated, and the
 -- live cron job is aligned in the same statement with the wrapped command
@@ -74,15 +66,6 @@ begin
      where slug = r.slug;
   end loop;
 
-  -- source_quality_alerts: give the once-a-day run room to finish.
-  update public.admin_automations
-     set action = jsonb_set(action, '{command}',
-           to_jsonb('SET statement_timeout = ''290s''; SELECT public.generate_source_quality_alerts();'::text)),
-         updated_at = now()
-   where slug = 'source_quality_alerts'
-     and action->>'command' is distinct from
-         'SET statement_timeout = ''290s''; SELECT public.generate_source_quality_alerts();';
-
   -- Schedules, then align each live job with the registry.
   for r in
     select * from (values
@@ -95,10 +78,7 @@ begin
       ('event_description_pending',                 '*/5 * * * *'),
       ('organisation_description_editorial',        '*/15 * * * *'),
       ('github_notifications_poller_5min',          '4-59/15 * * * *'),
-      ('pipeline_dlq_consumer',                     '3-59/15 * * * *'),
-      ('source_quality_alerts',                     '35 5 * * *'),
-      ('refresh_source_reliability',                '17 */6 * * *'),
-      ('marketplace_quality_completion_supervisor', '8 * * * *')
+      ('pipeline_dlq_consumer',                     '3-59/15 * * * *')
     ) as v(slug, sched)
   loop
     update public.admin_automations
@@ -120,77 +100,6 @@ begin
 end
 $patch$;
 
--- One scan of ingestion_staging instead of two over a 90-day view.
--- Same output: per-day p50 per (entity_type, source), median of those over
--- the last 7 days vs days 8..30, alert at a drop of 15 points or more.
-create or replace function public.generate_source_quality_alerts()
-returns integer
-language plpgsql
-set search_path to 'public'
-as $function$
-declare
-  v_count int := 0;
-  rec record;
-begin
-  for rec in
-    with daily as (
-      select (date_trunc('day', created_at))::date as day, entity_type, source_name,
-             count(*)::int as n,
-             percentile_cont(0.50) within group (
-               order by ((enriched_data->>'quality_score')::numeric)::double precision) as score_p50
-        from public.ingestion_staging
-       where created_at >= current_date - 30
-         and enriched_data ? 'quality_score'
-       group by 1, 2, 3
-    ),
-    recent as (
-      select entity_type, source_name,
-             percentile_cont(0.50) within group (order by score_p50) as p50_recent,
-             sum(n)::int as n_recent
-        from daily
-       where day >= current_date - 7
-       group by 1, 2
-      having sum(n) >= 50
-    ),
-    baseline as (
-      select entity_type, source_name,
-             percentile_cont(0.50) within group (order by score_p50) as p50_baseline,
-             sum(n)::int as n_baseline
-        from daily
-       where day < current_date - 8
-       group by 1, 2
-      having sum(n) >= 50
-    )
-    select rt.entity_type, rt.source_name, rt.p50_recent, b.p50_baseline,
-           (b.p50_baseline - rt.p50_recent) as drop_points,
-           rt.n_recent, b.n_baseline
-      from recent rt
-      join baseline b using (entity_type, source_name)
-     where (b.p50_baseline - rt.p50_recent) >= 15
-  loop
-    insert into public.data_ops_alerts(alert_kind, severity, source_slug, detail, fingerprint)
-    values (
-      'source_quality_drop',
-      case when rec.drop_points >= 25 then 'error' else 'warn' end,
-      rec.source_name,
-      jsonb_build_object(
-        'entity_type', rec.entity_type,
-        'p50_recent', rec.p50_recent,
-        'p50_baseline', rec.p50_baseline,
-        'drop_points', rec.drop_points,
-        'n_recent', rec.n_recent,
-        'n_baseline', rec.n_baseline
-      ),
-      'qdrop:' || rec.source_name || ':' || rec.entity_type
-        || ':' || to_char(date_trunc('week', now()), 'IYYY-IW')
-    )
-    on conflict (fingerprint) where acked_at is null do nothing;
-    v_count := v_count + 1;
-  end loop;
-  return v_count;
-end;
-$function$;
-
 do $verify$
 declare v_bad int;
 begin
@@ -207,10 +116,7 @@ begin
       ('event_description_pending',                 '*/5 * * * *'),
       ('organisation_description_editorial',        '*/15 * * * *'),
       ('github_notifications_poller_5min',          '4-59/15 * * * *'),
-      ('pipeline_dlq_consumer',                     '3-59/15 * * * *'),
-      ('source_quality_alerts',                     '35 5 * * *'),
-      ('refresh_source_reliability',                '17 */6 * * *'),
-      ('marketplace_quality_completion_supervisor', '8 * * * *')
+      ('pipeline_dlq_consumer',                     '3-59/15 * * * *')
     ) as v(slug, sched)
     join public.admin_automations a on a.slug = v.slug
     left join cron.job j on j.jobname = a.action->>'jobname'
@@ -234,10 +140,5 @@ begin
     raise exception 'zero-work cron cadence: % redirect guard(s) missing', v_bad;
   end if;
 
-  if position('created_at >= current_date - 30'
-              in regexp_replace(pg_get_functiondef('public.generate_source_quality_alerts()'::regprocedure),
-                                '--[^' || chr(10) || ']*', '', 'g')) = 0 then
-    raise exception 'generate_source_quality_alerts single-scan body not applied';
-  end if;
 end
 $verify$;
