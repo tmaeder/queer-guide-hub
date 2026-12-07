@@ -5,7 +5,6 @@ import {
   arcPath,
   createDecorLoader,
   decorLabel,
-  pinSide,
   ringArcs,
   type AvatarDecorData,
 } from '@/lib/avatarDecor';
@@ -110,15 +109,6 @@ describe('arcPath', () => {
   });
   it('uses the large-arc flag above half a turn', () => {
     expect(arcPath(40, 0, 0.75)).toContain(' 0 1 1 ');
-  });
-});
-
-describe('pinSide', () => {
-  it('combines worn sides', () => {
-    expect(pinSide(['left'])).toBe('left');
-    expect(pinSide(['right', 'right'])).toBe('right');
-    expect(pinSide(['left', 'right'])).toBe('both');
-    expect(pinSide(['both'])).toBe('both');
   });
 });
 

@@ -107,13 +107,6 @@ export function arcPath(r: number, start: number, end: number): string {
   return `M ${x0} ${y0} A ${r} ${r} 0 ${large} 1 ${x1} ${y1}`;
 }
 
-/** One pocket for several colours: left only, right only, or both. */
-export function pinSide(sides: readonly DecorSide[]): DecorSide {
-  const s = new Set(sides);
-  if (s.has('both') || (s.has('left') && s.has('right'))) return 'both';
-  return s.has('right') ? 'right' : 'left';
-}
-
 const SIDE_WORD: Record<DecorSide, string> = { left: 'top', right: 'bottom', both: 'either' };
 
 /** Accessible name for the decoration; colour is never the only cue. */

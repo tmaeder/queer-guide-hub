@@ -9,6 +9,10 @@ vi.mock('@/hooks/useAvatarDecor', () => ({
   useAvatarDecor: () => ({ data: decor }),
 }));
 
+vi.mock('@/components/tags/HankyPocket', () => ({
+  HankyPocket: ({ side }: { side: string }) => <span data-pocket-side={side} />,
+}));
+
 import { AvatarDecor } from '@/components/profile/AvatarDecor';
 
 const child = <span data-testid="face">face</span>;
@@ -71,6 +75,26 @@ describe('AvatarDecor', () => {
     );
     expect(container.querySelector('[data-avatar-pin]')).not.toBeNull();
     expect(screen.getByText(/Hanky: Navy blue/)).toBeInTheDocument();
+  });
+
+  it("folds the pin on the labelled colour's own side, not a union of all sides", () => {
+    decor = {
+      flagIds: [],
+      hanky: [
+        { colorId: 'navy', side: 'left' },
+        { colorId: 'red', side: 'right' },
+      ],
+    };
+    const { container } = render(
+      <AvatarDecor userId="u" size={40}>
+        {child}
+      </AvatarDecor>,
+    );
+    expect(container.querySelector('[data-pocket-side]')).toHaveAttribute(
+      'data-pocket-side',
+      'left',
+    );
+    expect(screen.getByText(/Hanky: Navy blue .*, top/)).toBeInTheDocument();
   });
 
   it('is decorative only below 32px: one flag, no pin, no label', () => {

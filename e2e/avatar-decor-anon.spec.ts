@@ -5,6 +5,10 @@ import { test, expect } from '@playwright/test';
  * show_hanky = false for anon, so the client never even reads
  * user_hanky_signals. The member-card count is the positive control: zero pins
  * on a page that rendered zero members would prove nothing.
+ *
+ * The feature defaults off, so until a member on /meet/members has opted in,
+ * this spec cannot fail. It guards the selector and the zero-pin invariant for
+ * when they do.
  */
 test.use({ storageState: { cookies: [], origins: [] } });
 

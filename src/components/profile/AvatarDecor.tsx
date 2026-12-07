@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { HankyPocket } from '@/components/tags/HankyPocket';
 import { flagById, HANKY_CODE, type PrideFlag } from '@/lib/flags';
-import { arcPath, decorLabel, pinSide, ringArcs } from '@/lib/avatarDecor';
+import { arcPath, decorLabel, ringArcs } from '@/lib/avatarDecor';
 import { useAvatarDecor } from '@/hooks/useAvatarDecor';
 
 const SMALL = 32; // below this: one flag, no pin
@@ -94,7 +94,8 @@ export function AvatarDecor({
         >
           <HankyPocket
             color={hanky[0].entry.hex}
-            side={pinSide(hanky.map((h) => h.side))}
+            // Same colour and side the label names.
+            side={hanky[0].side}
             size={Math.round(size * 0.36)}
           />
         </span>
