@@ -282,7 +282,10 @@ $patch$;
 -- ── postconditions ─────────────────────────────────────────────────────────
 do $verify$
 begin
-  if position('ciphertext' in pg_get_functiondef('public.notify_on_direct_message()'::regprocedure)) = 0 then
+  -- comments stripped: a comment mentioning ciphertext must not satisfy this
+  if position('ciphertext' in regexp_replace(
+       pg_get_functiondef('public.notify_on_direct_message()'::regprocedure),
+       '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     raise exception 'P1: notify_on_direct_message still previews ciphertext rows';
   end if;
   if not exists (select 1 from pg_trigger where tgname = 'trg_messages_e2ee_enforce'
