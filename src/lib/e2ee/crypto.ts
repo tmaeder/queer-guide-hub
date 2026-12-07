@@ -9,11 +9,16 @@
  *                another conversation or epoch (HPKE auth-mode shape, RFC 9180).
  *   message      AES-256-GCM, random 96-bit IV, AAD binds conversation + sender + epoch
  *   files        fresh AES-256-GCM key per file, carried inside the message payload
+ *   signature    ECDSA P-256 / SHA-256 per device, over the message body + its
+ *                context, carried inside the ciphertext. Stops a member who holds
+ *                the shared epoch key from writing as another member.
  *
  * See docs/architecture/messaging-e2ee.md for the threat model.
  */
 
 const ECDH = { name: 'ECDH', namedCurve: 'P-256' } as const;
+const ECDSA = { name: 'ECDSA', namedCurve: 'P-256' } as const;
+const SIGN = { name: 'ECDSA', hash: 'SHA-256' } as const;
 const VERSION = 'qg-e2ee/v1';
 const enc = new TextEncoder();
 const dec = new TextDecoder();
@@ -46,6 +51,28 @@ const rand = (n: number): Bytes => crypto.getRandomValues(new Uint8Array(n));
 
 export function generateDeviceKeyPair(): Promise<CryptoKeyPair> {
   return crypto.subtle.generateKey(ECDH, false, ['deriveBits']) as Promise<CryptoKeyPair>;
+}
+
+export function generateSigningKeyPair(): Promise<CryptoKeyPair> {
+  return crypto.subtle.generateKey(ECDSA, false, ['sign', 'verify']) as Promise<CryptoKeyPair>;
+}
+
+/** What a message signature covers: the AAD context, the signing device and the body. */
+export const signedData = (aad: string, deviceId: string, body: string) =>
+  `${VERSION}|sig|${aad}|${deviceId}|${body}`;
+
+export async function sign(privateKey: CryptoKey, data: string): Promise<string> {
+  return toB64(new Uint8Array(await crypto.subtle.sign(SIGN, privateKey, enc.encode(data))));
+}
+
+/** False for a bad signature or a malformed key; never throws. */
+export async function verify(publicKey: string, data: string, signature: string): Promise<boolean> {
+  try {
+    const key = await crypto.subtle.importKey('raw', fromB64(publicKey), ECDSA, false, ['verify']);
+    return await crypto.subtle.verify(SIGN, key, fromB64(signature), enc.encode(data));
+  } catch {
+    return false;
+  }
 }
 
 export async function exportPublicKey(key: CryptoKey): Promise<string> {
