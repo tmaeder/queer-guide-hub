@@ -100,7 +100,12 @@ substitution").
 ## Known limits
 
 - **Search:** server search only finds legacy plaintext. In-thread search also
-  matches decrypted messages loaded in the view.
+  matches decrypted messages loaded in the view, and inbox search matches
+  decrypted rail previews.
+- **Inbox rail preview:** the browser decrypts each conversation's last message
+  (`decryptPreviews`, `useDecryptedPreviews`). A browser with no device key yet,
+  or without the key for that epoch, shows "Encrypted message". Push
+  notifications stay "🔒 New message": they are built server-side.
 - **History on a new device:** it appears once another participant's client
   runs heal (opens the thread). Signing out revokes the device and erases its
   key.
@@ -118,6 +123,4 @@ substitution").
 1. **Scoped realtime:** the `messages` and `conversation_participants`
    subscriptions are unfiltered, and every participant update refetches all
    conversations.
-2. **Rail preview:** decrypt the last message client-side instead of showing
-   "Encrypted message".
-3. **Disappearing messages** (TTL column plus a purge cron).
+2. **Disappearing messages** (TTL column plus a purge cron).

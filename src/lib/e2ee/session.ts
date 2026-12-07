@@ -520,6 +520,42 @@ export async function decryptRow<
   }
 }
 
+/**
+ * Last-message text for the inbox rail, decrypted here (the server only has
+ * ciphertext). Returns conversation id → text for messages this device can
+ * open. Never registers a device: a browser without a key just keeps the
+ * "Encrypted message" label.
+ */
+export async function decryptPreviews(
+  me: string,
+  conversationIds: string[],
+): Promise<Record<string, string>> {
+  if (!conversationIds.length || !(await loadDevice(me).catch(() => undefined))) return {};
+  const convs =
+    ((await must(
+      untypedFrom('conversations').select('id, last_message_id').in('id', conversationIds),
+    )) as { id: string; last_message_id: string | null }[]) ?? [];
+  const messageIds = convs.map((c) => c.last_message_id).filter((id): id is string => !!id);
+  if (!messageIds.length) return {};
+  const rows =
+    ((await must(
+      untypedFrom('messages')
+        .select(
+          'conversation_id, sender_id, content, ciphertext, key_epoch, metadata, attachments, franking_tag, deleted_at',
+        )
+        .in('id', messageIds),
+    )) as (Parameters<typeof decryptRow>[1] & { deleted_at: string | null })[]) ?? [];
+  const out: Record<string, string> = {};
+  await Promise.all(
+    rows.map(async (row) => {
+      if (row.deleted_at || !row.ciphertext) return;
+      const opened = await decryptRow(me, row);
+      if (opened.e2ee === 'ok' && opened.content) out[row.conversation_id] = opened.content;
+    }),
+  );
+  return out;
+}
+
 const signers = new Map<
   string,
   Promise<{ user_id: string; public_key: string; signing_key: string | null } | null>

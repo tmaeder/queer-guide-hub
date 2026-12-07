@@ -136,6 +136,7 @@ beforeEach(() => {
     e2ee_devices: [],
     e2ee_conversation_epochs: [],
     e2ee_key_wraps: [],
+    messages: [],
   });
   idb.clear();
   localStorage.clear();
@@ -299,6 +300,45 @@ describe('e2ee session', () => {
     await expect(S.revokeOwnDevice('alice', mine.id)).rejects.toThrow(/sign out/);
     await S.revokeOwnDevice('alice', 'old-phone');
     expect((await S.listOwnDevices('alice')).map((d) => d.id)).toEqual([mine.id]);
+  });
+
+  describe('inbox previews', () => {
+    const post = (id: string, sender: string, sealed: object, extra: object = {}) => {
+      db.messages = [
+        ...(db.messages ?? []),
+        { id, ...message(sender, sealed as never), deleted_at: null, ...extra },
+      ];
+      db.conversations[0].last_message_id = id;
+    };
+
+    it('decrypts the last message for the rail', async () => {
+      as('bob');
+      await S.ensureDevice('bob');
+      as('alice');
+      post('m1', 'alice', (await S.encryptMessage('alice', CONV, { c: 'see you at 8' }))!);
+      as('bob');
+      expect(await S.decryptPreviews('bob', [CONV])).toEqual({ [CONV]: 'see you at 8' });
+    });
+
+    it('never registers a device just to show the rail', async () => {
+      as('alice');
+      post('m1', 'alice', (await S.encryptMessage('alice', CONV, { c: 'hi' }))!);
+      const before = db.e2ee_devices.length;
+      as('bob');
+      expect(await S.decryptPreviews('bob', [CONV])).toEqual({});
+      expect(db.e2ee_devices).toHaveLength(before);
+    });
+
+    it('skips a deleted last message', async () => {
+      as('bob');
+      await S.ensureDevice('bob');
+      as('alice');
+      post('m1', 'alice', (await S.encryptMessage('alice', CONV, { c: 'gone' }))!, {
+        deleted_at: 'now',
+      });
+      as('bob');
+      expect(await S.decryptPreviews('bob', [CONV])).toEqual({});
+    });
   });
 
   describe('message signatures', () => {
