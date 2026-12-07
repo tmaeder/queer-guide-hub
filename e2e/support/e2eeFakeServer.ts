@@ -77,6 +77,17 @@ export async function fakeE2EEServer(context: BrowserContext) {
         });
         return route.fulfill({ status: 200, headers: CORS, json: id });
       }
+      if (name === 'e2ee_set_signing_key') {
+        const d = state.e2ee_devices.find((r) => r.id === a.p_device && r.user_id === owner);
+        if (!d || (d.signing_key && d.signing_key !== a.p_signing_key))
+          return route.fulfill({
+            status: 403,
+            headers: CORS,
+            json: { message: 'e2ee_signing_key_not_set' },
+          });
+        d.signing_key = a.p_signing_key;
+        return route.fulfill({ status: 200, headers: CORS, json: null });
+      }
       if (name === 'e2ee_revoke_device') {
         const d = state.e2ee_devices.find((r) => r.id === a.p_device);
         if (d) d.revoked_at = new Date().toISOString();

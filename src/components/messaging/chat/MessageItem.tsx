@@ -48,6 +48,8 @@ interface MessageItemProps {
   onEdit: (message: Message) => void;
   onDelete: (messageId: string) => void;
   onScrollToMessage: (messageId: string) => void;
+  /** Group message with no device signature: anyone in the group could have written it. */
+  unverifiedSender?: boolean;
 }
 
 interface GroupedReaction {
@@ -95,6 +97,7 @@ export const MessageItem = ({
   onEdit,
   onDelete,
   onScrollToMessage,
+  unverifiedSender,
 }: MessageItemProps) => {
   const { t } = useTranslation();
   const [burst, setBurst] = useState<{ emoji: string; id: number } | null>(null);
@@ -229,7 +232,17 @@ export const MessageItem = ({
                       })}
                 </p>
               ) : (
-                <p className="text-sm whitespace-pre-wrap break-words">{message.content}</p>
+                <>
+                  <p className="text-sm whitespace-pre-wrap break-words">{message.content}</p>
+                  {unverifiedSender && (
+                    <p className="text-xs italic opacity-70">
+                      {t('chat.e2ee.unsigned', {
+                        defaultValue:
+                          'Sender not verified: sent without a device signature, so anyone in this group could have written it.',
+                      })}
+                    </p>
+                  )}
+                </>
               )}
             </div>
           )}

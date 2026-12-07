@@ -577,6 +577,9 @@ export const ChatView = ({ conversationId, onBack }: ChatViewProps) => {
                     onEdit={handleEdit}
                     onDelete={deleteMessage}
                     onScrollToMessage={scrollToMessage}
+                    unverifiedSender={
+                      isGroup && !isOwn && message.e2ee === 'ok' && message.signed === false
+                    }
                   />
                 );
               })}

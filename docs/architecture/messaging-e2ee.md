@@ -16,6 +16,7 @@ by the server and stay plaintext.
 | Key wrap | Authenticated ECDH: `HKDF(ECDH(eph,R) ‖ ECDH(S,R))` → AES-GCM. The HKDF info binds both public keys, the ephemeral and `conversation|epoch`. Only the holder of the sender's private key can produce a wrap the recipient accepts, and a wrap cannot be moved to another thread or epoch. (Same shape as HPKE auth mode, RFC 9180.) | `e2ee_key_wraps`, `crypto.ts` |
 | Message | AES-256-GCM over `{content, metadata, attachments}`. AAD binds conversation, sender and epoch. `content` is `''` on the row. | `messages.ciphertext`, `messages.key_epoch` |
 | Photo | Fresh AES-256-GCM key per file. The CDN stores ciphertext (`application/octet-stream`). The file key travels inside the encrypted message. | `useChatImageUpload.ts`, `chatImage.ts` |
+| Signature | ECDSA P-256 signing key per device (private half non-extractable, IndexedDB; public half `e2ee_devices.signing_key`, set once via `e2ee_set_signing_key`). Each message body is signed over `conversation, sender, epoch, device` and the signature travels inside the ciphertext. The recipient checks that the signing device belongs to the sender and that its key matches the one pinned for that device. A bad signature shows as "could not be opened"; an unsigned message in a group shows "Sender not verified". | `crypto.ts` `sign`/`verify`, `session.ts` `verifySender` |
 | Trust | Trust on first use: each contact's device keys are pinned locally. A new key shows a "security code changed" banner. The 60-digit safety number can be compared in person, as in Signal. | `session.ts` pins, `EncryptionStatus.tsx` |
 
 ### Key distribution ("heal")
@@ -82,9 +83,12 @@ substitution").
   plaintext), and read receipts.
 - **A compromised device.** No per-message forward secrecy: an epoch key opens
   that whole epoch. Epochs rotate on every membership or device departure.
-- **Group member impersonation.** Any member can forge a message as another
-  member, because all members share the epoch key. Fix: per-message ECDSA
-  signatures.
+- **Unsigned messages in groups.** Messages from before signatures, or from a
+  device whose key the server has not accepted yet, carry no signature. In
+  groups they are labelled "Sender not verified" rather than refused.
+- **First sight of a signing key.** Signing keys are pinned per device on
+  first use and are not part of the safety number, so a key the server swaps
+  before this browser ever saw that device is not caught.
 
 ## Known limits
 
@@ -112,7 +116,6 @@ substitution").
    subscriptions are unfiltered, and every participant update refetches all
    conversations.
 4. **Device list in settings:** show and revoke devices.
-5. **Message signatures for groups** (see threat model).
-6. **Rail preview:** decrypt the last message client-side instead of showing
+5. **Rail preview:** decrypt the last message client-side instead of showing
    "Encrypted message".
-7. **Disappearing messages** (TTL column plus a purge cron).
+6. **Disappearing messages** (TTL column plus a purge cron).

@@ -44,6 +44,13 @@ async function rpc(name: string, a: Record<string, unknown>) {
     });
     return { data: id, error: null };
   }
+  if (name === 'e2ee_set_signing_key') {
+    const d = db.e2ee_devices.find((r) => r.id === a.p_device && r.user_id === currentUser);
+    if (!d || (d.signing_key && d.signing_key !== a.p_signing_key))
+      return { data: null, error: { message: 'e2ee_signing_key_not_set' } };
+    d.signing_key = a.p_signing_key;
+    return { data: null, error: null };
+  }
   if (name === 'e2ee_revoke_device') {
     const d = db.e2ee_devices.find((r) => r.id === a.p_device);
     if (d) d.revoked_at = 'now';
@@ -92,8 +99,18 @@ vi.mock('../keystore', async (orig) => ({
 }));
 
 const S = await import('../session');
-const { generateDeviceKeyPair, exportPublicKey, newConversationKey, wrapConversationKey } =
-  await import('../crypto');
+const {
+  generateDeviceKeyPair,
+  exportPublicKey,
+  newConversationKey,
+  wrapConversationKey,
+  unwrapConversationKey,
+  encryptJson,
+  messageAad,
+  sign,
+  signedData,
+} = await import('../crypto');
+type Device = import('../keystore').StoredDevice;
 
 const CONV = 'conv-1';
 const as = (u: string) => {
@@ -282,5 +299,105 @@ describe('e2ee session', () => {
     await expect(S.revokeOwnDevice('alice', mine.id)).rejects.toThrow(/sign out/);
     await S.revokeOwnDevice('alice', 'old-phone');
     expect((await S.listOwnDevices('alice')).map((d) => d.id)).toEqual([mine.id]);
+  });
+
+  describe('message signatures', () => {
+    beforeEach(() => {
+      db.conversation_participants.push({ conversation_id: CONV, user_id: 'carol' });
+    });
+
+    it('signs every message; the recipient sees it as signed', async () => {
+      as('bob');
+      await S.ensureDevice('bob');
+      as('alice');
+      const sealed = (await S.encryptMessage('alice', CONV, { c: 'signed hi' }))!;
+      expect(sealed.signed).toBe(true);
+      as('bob');
+      expect(await S.decryptRow('bob', message('alice', sealed))).toMatchObject({
+        content: 'signed hi',
+        e2ee: 'ok',
+        signed: true,
+      });
+    });
+
+    it('a member holding the group key cannot pass a message off as another member', async () => {
+      for (const u of ['bob', 'carol']) {
+        as(u);
+        await S.ensureDevice(u);
+      }
+      as('alice');
+      await S.encryptMessage('alice', CONV, { c: 'real' });
+
+      // Carol unwraps her copy of the epoch key, then writes "as Alice".
+      const carol = idb.get('carol') as Device;
+      const alice = db.e2ee_devices.find((d) => d.user_id === 'alice')!;
+      const wrap = db.e2ee_key_wraps.find((w) => w.recipient_device_id === carol.id)!;
+      const wrapper = db.e2ee_devices.find((d) => d.id === wrap.wrapper_device_id)!;
+      const { key } = await unwrapConversationKey({
+        wrapped: wrap.wrapped_key as string,
+        recipientPrivate: carol.privateKey,
+        recipientPublic: carol.publicKey,
+        senderPublic: wrapper.public_key as string,
+        context: `${CONV}|1`,
+      });
+      const aad = messageAad(CONV, 'alice', 1);
+      const b = JSON.stringify({ c: 'forged' });
+      const forge = async (value: unknown) => ({
+        ...message('alice', { ciphertext: await encryptJson(key, value, aad), key_epoch: 1 }),
+      });
+
+      as('bob');
+      // Unsigned: readable, but marked as not signed.
+      expect(await S.decryptRow('bob', await forge({ c: 'forged' }))).toMatchObject({
+        content: 'forged',
+        signed: false,
+      });
+      // Signed by Carol's own device: that device is not Alice's.
+      const own = {
+        v: 2,
+        b,
+        d: carol.id,
+        s: await sign(carol.signingKey!, signedData(aad, carol.id, b)),
+      };
+      expect((await S.decryptRow('bob', await forge(own))).e2ee).toBe('failed');
+      // Claims Alice's device, but Carol cannot make Alice's signature.
+      const borrowed = {
+        v: 2,
+        b,
+        d: alice.id,
+        s: await sign(carol.signingKey!, signedData(aad, alice.id as string, b)),
+      };
+      expect((await S.decryptRow('bob', await forge(borrowed))).e2ee).toBe('failed');
+    });
+
+    it('a swapped signing key fails the message and flags the contact', async () => {
+      as('bob');
+      await S.ensureDevice('bob');
+      as('alice');
+      const first = (await S.encryptMessage('alice', CONV, { c: 'one' }))!;
+      as('bob');
+      await S.heal('bob', CONV);
+      expect((await S.decryptRow('bob', message('alice', first))).signed).toBe(true);
+
+      // The server replaces Alice's signing key with one it controls.
+      const alice = db.e2ee_devices.find((d) => d.user_id === 'alice')!;
+      alice.signing_key = 'Q'.repeat(87) + '=';
+      as('bob');
+      expect((await S.decryptRow('bob', message('alice', first))).e2ee).toBe('failed');
+      expect(S.getPins('bob').alice.changed).toBe(true);
+    });
+
+    it('gives a device made before signatures a signing key', async () => {
+      as('alice');
+      const old = await S.ensureDevice('alice');
+      const row = db.e2ee_devices.find((d) => d.id === old.id)!;
+      delete row.signing_key;
+      idb.set('alice', { id: old.id, publicKey: old.publicKey, privateKey: old.privateKey });
+      as('alice');
+      const upgraded = await S.ensureDevice('alice');
+      expect(upgraded.id).toBe(old.id);
+      expect(upgraded.signingKey).toBeDefined();
+      expect(row.signing_key).toBe(upgraded.signingPublic);
+    });
   });
 });
