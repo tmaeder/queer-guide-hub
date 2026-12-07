@@ -71,7 +71,7 @@ as $function$
            then g.flags
            else '{}'::text[]
          end,
-         g.viewer is not null and g.ps -> 'hanky_on_avatar' = 'true'::jsonb
+         coalesce(g.viewer is not null and g.ps -> 'hanky_on_avatar' = 'true'::jsonb, false)
     from gated g;
 $function$;
 

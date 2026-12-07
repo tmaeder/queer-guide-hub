@@ -14,6 +14,7 @@ const sql = raw
   .split('\n')
   .map((l) => l.replace(/\s--.*$/, '').replace(/^--.*$/, ''))
   .join('\n');
+const norm = (x: string) => x.replace(/\s+/g, ' ');
 const fn = sql.slice(
   sql.indexOf('function public.avatar_decor('),
   sql.indexOf('revoke all on function public.avatar_decor'),
@@ -50,10 +51,43 @@ describe('avatar_decor migration', () => {
   });
 
   it('never allows the hanky pin for a signed-out viewer', () => {
-    expect(fn).toMatch(/g\.viewer is not null and g\.ps -> 'hanky_on_avatar' = 'true'::jsonb/);
+    expect(fn).toMatch(
+      /coalesce\(g\.viewer is not null and g\.ps -> 'hanky_on_avatar' = 'true'::jsonb, false\)/,
+    );
   });
 
   it('is not executable by PUBLIC', () => {
     expect(sql).toMatch(/revoke all on function public\.avatar_decor\(uuid\[\]\) from public;/);
+  });
+
+  it('denies by default when the opt-in or tiers fail', () => {
+    expect(norm(fn)).toContain("else '{}'::text[] end");
+  });
+
+  it('blocks in both directions, and only for a signed-in viewer', () => {
+    expect(norm(fn)).toContain(
+      "where not exists ( select 1 from public.user_relationships ur where v.id is not null and ur.relationship_type = 'block'",
+    );
+  });
+
+  it('applies the full owner / profile tier / flags tier gate', () => {
+    expect(norm(fn)).toContain(
+      "g.is_owner or ((g.profile_vis = 'public' or (g.profile_vis = 'community' and g.viewer is not null) or (g.profile_vis = 'friends' and g.is_friend)) and (g.flags_vis = 'public' or (g.flags_vis = 'community' and g.viewer is not null) or (g.flags_vis = 'friends' and g.is_friend)))",
+    );
+  });
+
+  it('defines owner and friend only for a signed-in viewer', () => {
+    expect(norm(fn)).toContain('(v.id is not null and v.id = t.user_id) as is_owner');
+    expect(norm(fn)).toContain(
+      '(v.id is not null and v.id <> t.user_id and public.are_friends(v.id, t.user_id)) as is_friend',
+    );
+  });
+
+  it('grants only to anon, authenticated and service_role', () => {
+    const n = norm(sql);
+    expect(n).toContain(
+      'revoke all on function public.avatar_decor(uuid[]) from public; grant execute on function public.avatar_decor(uuid[]) to anon, authenticated, service_role;',
+    );
+    expect(n).not.toContain('to public');
   });
 });
