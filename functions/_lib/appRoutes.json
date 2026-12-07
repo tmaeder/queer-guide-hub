@@ -327,6 +327,7 @@
     "/settings/profile",
     "/settings/security",
     "/settings/travel",
+    "/settings/verification",
     "/share-target",
     "/share/redirect-report/:reportId",
     "/shop",

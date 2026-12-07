@@ -3753,6 +3753,10 @@
       "display": {
         "title": "언어 및 표시",
         "description": "언어, 통화, 테마, 접근성."
+      },
+      "verification": {
+        "title": "인증",
+        "description": "나의 진위 레벨과 그 근거."
       }
     },
     "groups": {

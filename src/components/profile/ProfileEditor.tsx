@@ -20,6 +20,7 @@ import { BasicInfoTab } from '@/components/profile/settings/BasicInfoTab';
 import { IdentityTab } from '@/components/profile/settings/IdentityTab';
 import { PrivacyTab } from '@/components/profile/settings/PrivacyTab';
 import { DangerZone } from '@/components/profile/settings/DangerZone';
+import { VerificationTab } from '@/components/profile/settings/VerificationTab';
 import { ModerationSettings } from '@/components/profile/settings/ModerationSettings';
 import { BlueskyConnect } from '@/components/profile/settings/BlueskyConnect';
 import { KinkVisibilitySettings } from '@/components/kinks/KinkVisibilitySettings';
@@ -68,6 +69,7 @@ const TITLES: Record<ProfileEditorSection, string> = {
   notifications: 'Notifications',
   travel: 'Travel',
   display: 'Language & display',
+  verification: 'Verification',
   data: 'Your data',
   avatar: 'Your avatar',
 };
@@ -82,6 +84,7 @@ const SUBTITLES: Record<ProfileEditorSection, string> = {
   notifications: 'What we send to your device and inbox.',
   travel: 'Preferences that rank places and trips for you, and your booking inbox.',
   display: 'Language, currency, theme and accessibility.',
+  verification: 'Your authenticity level and what it is based on.',
   data: 'Download everything we hold about you, or delete your account.',
   avatar: 'Choose how your profile appears.',
 };
@@ -519,6 +522,8 @@ function ProfileSettingsContent({
         </Card>
         <MessageDevicesSettings />
       </>
+    ) : section === 'verification' ? (
+      <VerificationTab socialAccounts={px?.social_accounts} />
     ) : section === 'notifications' ? (
       <>
         <InboxPostSettings />

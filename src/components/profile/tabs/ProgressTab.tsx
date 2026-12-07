@@ -10,6 +10,7 @@ import { StreaksPanel } from '@/components/profile/progress/StreaksPanel';
 import { LocalSupporterBlock } from '@/components/profile/progress/LocalSupporterBlock';
 import { LeaderboardPanel } from '@/components/profile/progress/LeaderboardPanel';
 import { TrustTierLadder } from '@/components/profile/progress/TrustTierLadder';
+import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { useCommunityScore } from '@/hooks/useCommunityScore';
 
 /** Each section is isolated so one failing gamification query can't blank the tab. */
@@ -93,6 +94,12 @@ export function ProgressTab() {
           <Guarded>
             <TrustTierLadder />
           </Guarded>
+          <p className="text-13 text-muted-foreground">
+            Account authenticity is separate from your tier.{' '}
+            <LocalizedLink to="/settings/verification" className="underline underline-offset-4">
+              See your verification status
+            </LocalizedLink>
+          </p>
         </TabsContent>
       </Tabs>
     </div>

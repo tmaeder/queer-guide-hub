@@ -183,6 +183,11 @@ export function ProfileHeader({
                 {t('profile.verified', 'Verified')}
               </span>
             )}
+            {isOwnProfile && !previewing && (
+              <LocalizedLink to="/settings/verification" className="underline underline-offset-4">
+                {t('profile.verificationStatus', 'Your verification status')}
+              </LocalizedLink>
+            )}
           </div>
         </div>
 
