@@ -31,7 +31,7 @@ export function useTripPresence(tripId: string | undefined): PresentMember[] {
     if (!tripId || !user?.id) return;
 
     // Private: only the trip owner and accepted members may join
-    // (99991796667029_private_presence_channels).
+    // (99991796670457_private_presence_channels).
     const channel = supabase.channel(`trip-presence:${tripId}`, {
       config: { private: true, presence: { key: user.id } },
     });
