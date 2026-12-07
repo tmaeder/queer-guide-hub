@@ -7,6 +7,7 @@ import { startRegistration, startAuthentication } from '@simplewebauthn/browser'
 import { clearTripSnapshots } from '@/utils/offlineTripPack';
 import { clearOfflineMutations } from '@/lib/offline/mutationQueue';
 import { supabase } from '@/integrations/supabase/client';
+import { forgetDevice } from '@/lib/e2ee/session';
 
 /**
  * Metadata forwarded to `auth.users.raw_user_meta_data` at signup.
@@ -352,6 +353,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signOut = async () => {
+    // Revoke this browser's message key and erase it (shared computers): the
+    // next sign-in gets a new device key and history is re-shared to it.
+    if (user) await forgetDevice(user.id).catch(() => undefined);
     await supabase.auth.signOut();
     setHasPasskey(false);
     setPasswordRecovery(false);

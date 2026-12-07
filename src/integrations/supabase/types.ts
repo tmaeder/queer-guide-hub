@@ -12568,12 +12568,15 @@ export type Database = {
       messages: {
         Row: {
           attachments: Json | null
+          ciphertext: string | null
           content: string
           conversation_id: string
           created_at: string
           deleted_at: string | null
           edited_at: string | null
+          franking_tag: string | null
           id: string
+          key_epoch: number | null
           message_type: string | null
           metadata: Json | null
           reply_to_id: string | null
@@ -12582,12 +12585,15 @@ export type Database = {
         }
         Insert: {
           attachments?: Json | null
+          ciphertext?: string | null
           content: string
           conversation_id: string
           created_at?: string
           deleted_at?: string | null
           edited_at?: string | null
+          franking_tag?: string | null
           id?: string
+          key_epoch?: number | null
           message_type?: string | null
           metadata?: Json | null
           reply_to_id?: string | null
@@ -12596,12 +12602,15 @@ export type Database = {
         }
         Update: {
           attachments?: Json | null
+          ciphertext?: string | null
           content?: string
           conversation_id?: string
           created_at?: string
           deleted_at?: string | null
           edited_at?: string | null
+          franking_tag?: string | null
           id?: string
+          key_epoch?: number | null
           message_type?: string | null
           metadata?: Json | null
           reply_to_id?: string | null
