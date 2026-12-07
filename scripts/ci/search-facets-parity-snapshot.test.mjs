@@ -34,8 +34,15 @@ const harness = `
     trigger jsonb,action jsonb,schedule text,enabled boolean,lifecycle_state text default 'active',
     consecutive_failures int default 0,consecutive_partials int default 0,last_run_status text,
     auto_pause_threshold int default 3);
+  -- FAITHFUL TO PROD, and the first draft was not. The real
+  -- admin_automation_effective_command only wraps commands that post over
+  -- net.http_post (the tracked-caller families A and B); a pure-SQL rpc command
+  -- like this one is returned unchanged, exactly as the live
+  -- gate_snapshots_refresh command is. A wrapping stub made an assertion that
+  -- the command must contain admin_automation_run_begin pass here while being
+  -- false on prod -- caught by the rolled-back prod dry run, not by this file.
   create function admin_automation_effective_command(text,text) returns text language sql as $$
-    select 'SELECT admin_automation_run_begin(' || quote_literal($1) || '); ' || $2 $$;
+    select $2 $$;
   create table gate_snapshots(rpc text primary key, result jsonb, computed_at timestamptz,
     duration_ms int, last_attempt_at timestamptz, last_error text);
   -- Controllable stub: 'ok' returns no failures, 'diverge' returns one, 'boom' raises.
@@ -83,12 +90,23 @@ test('parity snapshot: migration registers the hourly cron and the registry row 
       /statement_timeout\s*=\s*'240s'/,
       'the scheduled command must raise the budget well above 90 s',
     );
-    // The wrapper from admin_automation_effective_command must be what is
-    // scheduled, or the run records no admin_automation_runs row.
+    // What is scheduled must be what admin_automation_effective_command derives
+    // from the registry -- which for this pure-SQL command is the command
+    // itself. Run bookkeeping therefore comes from the family-C projector
+    // (admin_automation_project_cron_runs, sampled from cron.job_run_details),
+    // the same as gate_snapshots_refresh. Do NOT "fix" this by asserting a
+    // run_begin wrapper: prod does not add one here.
+    assert.equal(
+      sql(`select j.command = public.admin_automation_effective_command(a.slug, a.action->>'command')
+           from cron.job j join admin_automations a on a.slug=j.jobname
+           where j.jobname='search_facets_parity_snapshot'`),
+      't',
+      'the scheduled command must equal the derived command',
+    );
     assert.match(
       sql(`select command from cron.job where jobname='search_facets_parity_snapshot'`),
-      /admin_automation_run_begin/,
-      'the scheduled command must be the derived, wrapped form',
+      /select public\.refresh_search_facets_parity_snapshot\(\)/i,
+      'the scheduled command must actually call the refresher',
     );
   }));
 

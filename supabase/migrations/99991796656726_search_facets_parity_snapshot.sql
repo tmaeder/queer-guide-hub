@@ -101,6 +101,14 @@ grant execute on function public.refresh_search_facets_parity_snapshot() to serv
 
 -- Registry is canonical; an rpc-only action cannot be recreated by
 -- sync_automations_to_cron, so the command is stored here (99991796583128).
+--
+-- RUN BOOKKEEPING IS FAMILY C. admin_automation_effective_command() wraps only
+-- the commands that post over net.http_post; a pure-SQL rpc command like this
+-- one is returned unchanged, so nothing here carries
+-- admin_automation_run_begin -- verified against prod in a rolled-back dry run
+-- (wrapped=f), and the live gate_snapshots_refresh command is unwrapped for the
+-- same reason. Runs are recorded by admin_automation_project_cron_runs() from
+-- cron.job_run_details. Do not "fix" this by hand-wrapping the command.
 insert into public.admin_automations
   (slug, name, description, managed_by, trigger, action, schedule, enabled,
    lifecycle_state, consecutive_failures, consecutive_partials, last_run_status)
