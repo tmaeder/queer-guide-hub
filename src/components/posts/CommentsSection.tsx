@@ -35,6 +35,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { formatDistanceToNow } from 'date-fns';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { ContentSanitizer } from '@/components/security/ContentSanitizer';
+import { AvatarDecor } from '@/components/profile/AvatarDecor';
 
 interface CommentsSectionProps {
   postId: string;
@@ -87,12 +88,14 @@ const CommentItem = ({ comment, onLike, onUnlike, onDelete, onReply }: CommentIt
   return (
     <>
       <div className="flex gap-4 py-4">
-        <Avatar>
-          <AvatarImage src={comment.profiles?.avatar_url || undefined} />
-          <AvatarFallback>
-            {comment.profiles?.display_name?.charAt(0)?.toUpperCase() || 'U'}
-          </AvatarFallback>
-        </Avatar>
+        <AvatarDecor userId={comment.user_id} size={40}>
+          <Avatar>
+            <AvatarImage src={comment.profiles?.avatar_url || undefined} />
+            <AvatarFallback>
+              {comment.profiles?.display_name?.charAt(0)?.toUpperCase() || 'U'}
+            </AvatarFallback>
+          </Avatar>
+        </AvatarDecor>
 
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">

@@ -12,24 +12,23 @@ export interface HankyVariant {
   colorId: string;
 }
 
-/** The 16 published hanky colours, keyed back to the HANKY_CODE reference rows. */
+/** The published hanky colours, keyed back to the HANKY_CODE reference rows. */
+export async function fetchHankyVariants(): Promise<HankyVariant[]> {
+  const { data, error } = await untypedFrom('cultural_variants')
+    .select('id, cultural_nodes!inner(slug, artifact_kind)')
+    .eq('cultural_nodes.artifact_kind', 'hanky_code');
+  if (error) throw error;
+  return (data ?? []).map((r) => ({
+    variantId: r.id as string,
+    colorId: String((r.cultural_nodes as unknown as { slug: string }).slug).replace(/^hanky-/, ''),
+  }));
+}
+
 export function useHankyVariants() {
   return useQuery({
     queryKey: ['hanky-variants'],
     staleTime: 60 * 60 * 1000,
-    queryFn: async (): Promise<HankyVariant[]> => {
-      const { data, error } = await untypedFrom('cultural_variants')
-        .select('id, cultural_nodes!inner(slug, artifact_kind)')
-        .eq('cultural_nodes.artifact_kind', 'hanky_code');
-      if (error) throw error;
-      return (data ?? []).map((r) => ({
-        variantId: r.id as string,
-        colorId: String((r.cultural_nodes as unknown as { slug: string }).slug).replace(
-          /^hanky-/,
-          '',
-        ),
-      }));
-    },
+    queryFn: fetchHankyVariants,
   });
 }
 

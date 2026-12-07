@@ -68,6 +68,7 @@ vi.mock('@/integrations/supabase/client', () => ({
 vi.mock('@/hooks/useAuth', () => ({ useAuth: useAuthMock }));
 
 import {
+  useMyHankyOnAvatar,
   useMyIntimateProfile,
   useIntimateProfile,
   useIntimateDiscovery,
@@ -112,6 +113,24 @@ describe('useMyIntimateProfile', () => {
     expect(call.table).toBe('intimate_profiles');
     const eq = call.chain.find((s) => s.method === 'eq');
     expect(eq?.args).toEqual(['id', 'u1']);
+  });
+});
+
+describe('useMyHankyOnAvatar', () => {
+  it('reads only hanky_on_avatar for the own row', async () => {
+    withResults({ data: { hanky_on_avatar: true }, error: null });
+    const { result } = renderHook(() => useMyHankyOnAvatar(), { wrapper });
+    await waitFor(() => expect(result.current.data).toBe(true));
+    const call = state.calls[0];
+    expect(call.chain.find((s) => s.method === 'select')?.args).toEqual(['hanky_on_avatar']);
+    expect(call.chain.find((s) => s.method === 'eq')?.args).toEqual(['id', 'u1']);
+  });
+
+  it('reads an error (e.g. the column not deployed yet) as false, not a failure', async () => {
+    withResults({ data: null, error: { message: 'column does not exist' } });
+    const { result } = renderHook(() => useMyHankyOnAvatar(), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.data).toBe(false);
   });
 });
 
