@@ -45,6 +45,12 @@ beforeEach(() => {
 });
 
 describe('fetchAvatarDecorBatch', () => {
+  it('rejects with the PostgREST error itself, code intact', async () => {
+    untypedRpc.mockResolvedValue({ data: null, error: { message: 'x', code: 'PGRST202' } });
+    const fetchBatch = await load();
+    await expect(fetchBatch(['a'])).rejects.toMatchObject({ code: 'PGRST202' });
+  });
+
   it('never queries user_hanky_signals when nobody allows the pin', async () => {
     untypedRpc.mockResolvedValue({
       data: [

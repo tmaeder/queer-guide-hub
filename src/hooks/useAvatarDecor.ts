@@ -32,7 +32,9 @@ export async function fetchAvatarDecorBatch(ids: string[]): Promise<Map<string, 
   const { data, error } = await untypedRpc<
     { user_id: string; flags: string[] | null; show_hanky: boolean }[]
   >('avatar_decor', { p_user_ids: ids });
-  if (error) throw new Error(error.message);
+  // Throw the PostgrestError itself: its `code` (e.g. PGRST202, function missing)
+  // is what the global retry predicate reads to stop retrying.
+  if (error) throw error;
 
   const out = new Map<string, AvatarDecorData>();
   for (const r of data ?? []) out.set(r.user_id, { flagIds: r.flags ?? [], hanky: [] });
