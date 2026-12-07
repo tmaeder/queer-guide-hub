@@ -3763,6 +3763,26 @@
       "you": "Tu",
       "preferences": "Preferenze",
       "account": "Account"
+    },
+    "devices": {
+      "othersRemoved": "Disconnesso ovunque altrove. {{count}} dispositivo/i rimosso/i.",
+      "removed": "Dispositivo rimosso.",
+      "title": "Dispositivi per la crittografia dei messaggi",
+      "body": "Ogni browser che usi per i messaggi ha la sua chiave. Rimuovi quello che non usi più o non riconosci: dopo non riceve chiavi per i nuovi messaggi.",
+      "newDevice": "Al tuo account è stato aggiunto un nuovo dispositivo. Se non sei stato tu, disconnettiti ovunque altrove e cambia la password.",
+      "itWasMe": "Ero io",
+      "loading": "Caricamento dispositivi",
+      "none": "Ancora nessun dispositivo. Un browser riceve una chiave la prima volta che apri Messaggi.",
+      "added": "Aggiunto il {{date}}",
+      "thisBrowser": "Questo browser",
+      "key": "Chiave",
+      "removeOne": "Rimuovi il dispositivo aggiunto il {{date}}",
+      "remove": "Rimuovi",
+      "signOutOthers": "Disconnetti ovunque altrove",
+      "confirmOthersTitle": "Disconnettere ovunque altrove?",
+      "confirmTitle": "Rimuovere questo dispositivo?",
+      "confirmOthersBody": "Tutti gli altri browser vengono disconnessi e la loro chiave dei messaggi rimossa. Solo questo browser resta connesso.",
+      "confirmBody": "Non riceve chiavi per i nuovi messaggi. Se è ancora connesso, può accedere di nuovo e ottenere una nuova chiave: per un dispositivo perso usa Disconnetti ovunque altrove."
     }
   },
   "map": {
@@ -4636,7 +4656,8 @@
     "replyingTo": "In risposta a {{name}}",
     "reply": {
       "action": "Rispondi",
-      "someone": "qualcuno"
+      "someone": "qualcuno",
+      "you": "Tu"
     },
     "emoji": {
       "search": "Cerca emoji",
@@ -4657,7 +4678,8 @@
       "you": "Tu",
       "photo": "Foto",
       "sticker": "Adesivo",
-      "voice": "Messaggio vocale"
+      "voice": "Messaggio vocale",
+      "encrypted": "Messaggio crittografato"
     },
     "streak": "Vi scrivete da {{count}} giorni ✨",
     "vibe": {
@@ -4703,7 +4725,44 @@
       "stickers": "Adesivi",
       "emoji": "Emoji"
     },
-    "newMessages": "Nuovi messaggi · Vai al più recente"
+    "newMessages": "Nuovi messaggi · Vai al più recente",
+    "e2ee": {
+      "button": "Crittografia end-to-end. Verifica i codici di sicurezza",
+      "title": "Crittografia end-to-end",
+      "ownChanged": "Al tuo account è stato aggiunto un nuovo dispositivo. Se non sei stato tu, cambia la password.",
+      "changed": "Il codice di sicurezza di {{name}} è cambiato. Succede quando accede da un nuovo dispositivo.",
+      "verify": "Verifica",
+      "dismiss": "Ignora",
+      "dialogTitle": "Crittografia end-to-end",
+      "dialogBody": "Solo le persone in questa conversazione possono leggerne messaggi e foto. Queer Guide no. Confrontate il codice di sicurezza di persona o in chiamata; se i numeri coincidono, nessuno è in mezzo.",
+      "noKey": "Ancora nessun codice di sicurezza: non ha aperto Queer Guide da quando è iniziata la crittografia.",
+      "unverify": "Verificato. Annulla",
+      "markVerified": "Segna come verificato",
+      "pending": "Messaggio crittografato. Questo dispositivo riceve la chiave la prossima volta che un'altra persona di questa conversazione apre Queer Guide.",
+      "failed": "Impossibile aprire questo messaggio crittografato.",
+      "unsigned": "Mittente non verificato: inviato senza firma del dispositivo, quindi chiunque nel gruppo potrebbe averlo scritto."
+    },
+    "report": "Segnala messaggio",
+    "disappearing": {
+      "on": "Messaggi effimeri: {{duration}}",
+      "title": "Messaggi effimeri",
+      "failed": "Impossibile cambiare il timer dei messaggi",
+      "help": "I nuovi messaggi vengono eliminati per tutti dopo questo tempo. I messaggi già inviati mantengono il loro timer.",
+      "adminOnly": "Solo gli admin del gruppo possono cambiarlo.",
+      "setNotice": "{{who}}: messaggi effimeri impostati su {{duration}}",
+      "offNotice": "{{who}}: messaggi effimeri disattivati",
+      "preview": "Messaggi effimeri modificati",
+      "day": "24 ore",
+      "week": "7 giorni",
+      "quarter": "90 giorni",
+      "off": "Disattivati"
+    },
+    "search": {
+      "title": "Cerca nella conversazione",
+      "placeholder": "Cerca messaggi…",
+      "empty": "Nessun risultato."
+    },
+    "emptyThread": "Ancora nessun messaggio. Inizia la conversazione!"
   },
   "newsDetail": {
     "notFound": "Articolo non trovato",
@@ -7775,5 +7834,9 @@
       "coffee-hands": "Due uomini si tengono per mano sopra un tavolino con tazze di caffè.",
       "metal-cuffs": "Primo piano di mani e polsi tatuati uniti da manette di metallo."
     }
+  },
+  "report": {
+    "messageShareContext": "Questa conversazione è crittografata end-to-end. La tua segnalazione condivide questo messaggio e i {{count}} precedenti con il nostro team di moderazione, nient'altro.",
+    "includeContext": "Includi i {{count}} messaggi precedenti"
   }
 }
