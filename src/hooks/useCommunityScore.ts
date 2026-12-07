@@ -16,7 +16,6 @@ export interface CommunityScoreRow {
   monthly_delta: number;
   level: number;
   domain_breakdown: Partial<Record<CommunityDomain, number>>;
-  last_event_at: string | null;
   updated_at: string;
 }
 
@@ -43,7 +42,6 @@ function emptyRow(userId: string): CommunityScoreRow {
     monthly_delta: 0,
     level: 1,
     domain_breakdown: {},
-    last_event_at: null,
     updated_at: new Date().toISOString(),
   };
 }
@@ -71,8 +69,12 @@ export function useCommunityScore(): {
     }
     setLoading(true);
     (async () => {
+      // Explicit list: members cannot read last_event_at (99991796687127),
+      // and `*` would ask for it.
       const { data } = await untypedFrom('user_community_score')
-        .select('*')
+        .select(
+          'user_id, total_points, weekly_delta, monthly_delta, level, domain_breakdown, updated_at',
+        )
         .eq('user_id', user.id)
         .maybeSingle();
       if (cancelled) return;

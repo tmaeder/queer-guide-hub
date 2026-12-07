@@ -14,7 +14,6 @@ interface PublicScoreRow {
   level: number;
   weekly_delta: number;
   domain_breakdown: Partial<Record<CommunityDomain, number>> | null;
-  last_event_at: string | null;
 }
 
 export interface PublicScoreView {
@@ -25,12 +24,12 @@ export interface PublicScoreView {
   pointsToNext: number;
   weekly_delta: number;
   domain_breakdown: Partial<Record<CommunityDomain, number>>;
-  last_event_at: string | null;
 }
 
 /**
- * Reads another user's Community Score. user_community_score has a public-read
- * RLS policy so this works for both signed-in and anonymous viewers.
+ * Reads another member's Community Score. Signed-in only, and only for members
+ * whose profile the viewer can see (RLS, 99991796687127). When a member was last
+ * active is not part of it.
  */
 export function usePublicCommunityScore(userId: string | null | undefined): {
   score: PublicScoreView | null;
@@ -50,9 +49,7 @@ export function usePublicCommunityScore(userId: string | null | undefined): {
     setLoading(true);
     (async () => {
       const { data } = await untypedFrom('user_community_score')
-        .select(
-          'user_id, total_points, level, weekly_delta, domain_breakdown, last_event_at',
-        )
+        .select('user_id, total_points, level, weekly_delta, domain_breakdown')
         .eq('user_id', userId)
         .maybeSingle();
       if (cancelled) return;
@@ -76,7 +73,6 @@ export function usePublicCommunityScore(userId: string | null | undefined): {
     pointsToNext: pointsToNextLevel(row.total_points, lvl),
     weekly_delta: row.weekly_delta,
     domain_breakdown: row.domain_breakdown ?? {},
-    last_event_at: row.last_event_at,
   };
   return { score: view, loading };
 }
