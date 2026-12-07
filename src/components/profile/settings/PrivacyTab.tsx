@@ -50,6 +50,8 @@ interface PrivacyTabProps {
   showVisibility?: boolean;
   showSecurity?: boolean;
   focusField?: string;
+  /** Only members who wear a hanky code see the avatar-pin switch. */
+  showHankyToggle?: boolean;
 }
 
 function VisibilityRow({
@@ -101,6 +103,7 @@ export function PrivacyTab({
   showVisibility = true,
   showSecurity = true,
   focusField,
+  showHankyToggle = false,
 }: PrivacyTabProps) {
   const ps = formData.privacy_settings;
   useEffect(() => {
@@ -233,6 +236,28 @@ export function PrivacyTab({
                 checked={ps.open_web === true}
                 onChange={(v) => onPrivacyChange('open_web', v)}
               />
+              <SwitchField
+                id="flags_on_avatar"
+                icon={Flag}
+                label="Show my flags on my avatar"
+                description={`Your flags as a ring around your avatar, everywhere it shows. Seen by: ${
+                  VISIBILITY_OPTIONS.find(
+                    (o) => o.value === normalizeVisibility(ps.flags_visibility, 'public'),
+                  )?.label ?? 'Everyone'
+                }.`}
+                checked={ps.flags_on_avatar === true}
+                onChange={(v) => onPrivacyChange('flags_on_avatar', v)}
+              />
+              {showHankyToggle && (
+                <SwitchField
+                  id="hanky_on_avatar"
+                  icon={Flag}
+                  label="Show my hanky pocket on my avatar"
+                  description="A small pocket in your hanky colour on your avatar. Only other opted-in 18+ members see it."
+                  checked={ps.hanky_on_avatar === true}
+                  onChange={(v) => onPrivacyChange('hanky_on_avatar', v)}
+                />
+              )}
             </div>
           </CardContent>
         </Card>

@@ -225,7 +225,8 @@ export function IntimateTab({ dateOfBirth }: { dateOfBirth?: string | null } = {
         <CardHeader>
           <CardTitle icon={Tag}>Your hanky code</CardTitle>
           <p className="text-sm text-muted-foreground">
-            Your pockets set your role: left is top, right is bottom, both is vers.
+            Your pockets set your role: left is top, right is bottom, both is vers. To show your
+            pocket on your avatar, turn it on under Privacy.
           </p>
         </CardHeader>
         <CardContent>
