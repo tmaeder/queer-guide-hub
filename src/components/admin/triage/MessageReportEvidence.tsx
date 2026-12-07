@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { ShieldAlert, ShieldCheck } from '@/components/icons';
 
 interface Evidence {
+  message_id?: string;
   sender_id?: string;
   conversation_id?: string;
   sent_at?: string;
@@ -10,7 +11,16 @@ interface Evidence {
   text?: string | null;
   verified?: boolean;
   verification?: 'franking' | 'server_plaintext' | 'unverified' | 'none';
+  /** Earlier messages the reporter chose to include, oldest first. */
+  context?: Evidence[];
 }
+
+const SHORT: Record<NonNullable<Evidence['verification']>, string> = {
+  franking: 'verified',
+  server_plaintext: 'verified (pre-encryption)',
+  unverified: 'NOT verified',
+  none: 'no text',
+};
 
 const LABEL: Record<NonNullable<Evidence['verification']>, string> = {
   franking: 'Verified: the reporter’s text matches what the sender committed to when sending.',
@@ -29,6 +39,28 @@ export function MessageReportEvidence({ evidence }: { evidence: Evidence }) {
   const Icon = ok ? ShieldCheck : ShieldAlert;
   return (
     <div className="space-y-2 px-4 pt-4 md:px-6">
+      {evidence.context?.length ? (
+        <div className="space-y-1">
+          <p className="text-2xs uppercase tracking-wide text-muted-foreground">
+            Earlier messages, shared by the reporter
+          </p>
+          <ol className="space-y-1">
+            {evidence.context.map((c) => (
+              <li
+                key={c.message_id ?? c.sent_at}
+                className="rounded-element bg-muted/60 px-4 py-2 text-sm"
+              >
+                <p className="whitespace-pre-wrap break-words">{c.text ?? '—'}</p>
+                <p className="text-xs text-muted-foreground">
+                  {c.sender_id === evidence.sender_id ? 'Reported member' : 'Reporter'} ·{' '}
+                  {c.sent_at ? new Date(c.sent_at).toLocaleString() : '—'} ·{' '}
+                  {SHORT[c.verification ?? 'none']}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ) : null}
       <p className="text-2xs uppercase tracking-wide text-muted-foreground">Reported message</p>
       {evidence.text ? (
         <blockquote className="whitespace-pre-wrap break-words rounded-element bg-muted px-4 py-2 text-sm">

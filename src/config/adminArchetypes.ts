@@ -281,6 +281,16 @@ export const ADMIN_ARCHETYPES: AdminArchetypeEntry[] = [
   },
   { path: 'automation', archetype: 'H', title: 'Automations', adopted: true },
   {
+    path: 'trust',
+    archetype: 'H',
+    title: 'Trust & safety',
+    subFrames: ['F'],
+    caveat:
+      'Its Rules tab is a registry of named thresholds; its Suspicious accounts tab is an ' +
+      'F-shaped review list with no thread pane, and the change log is a read-only history.',
+    adopted: true,
+  },
+  {
     path: 'quality',
     archetype: 'H',
     title: 'Quality',
