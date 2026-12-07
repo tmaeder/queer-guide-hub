@@ -25,6 +25,7 @@ import {
   Inbox,
   BarChart3,
   Shield,
+  ShieldAlert,
   Cloud,
   Layers,
   Building,
@@ -377,6 +378,13 @@ export const adminNavSections: AdminNavSection[] = [
         label: 'Users & roles',
         icon: UserCog,
         route: '/admin/users',
+      },
+      {
+        id: 'trust',
+        label: 'Trust & safety',
+        icon: ShieldAlert,
+        route: '/admin/trust',
+        keywords: ['suspicious', 'fake', 'flag', 'vouch', 'authenticity', 'spam'],
       },
       {
         id: 'analytics',
