@@ -5,6 +5,7 @@ import type { Json } from '@/integrations/supabase/types';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { decryptRow, encryptMessage, heal, type E2EEState } from '@/lib/e2ee/session';
+import { sendTyping, subscribeTyping } from '@/lib/typingChannel';
 
 export interface MessageProfile {
   display_name: string | null;
@@ -614,16 +615,7 @@ export const useMessaging = () => {
       setIsTyping((prev) => ({ ...prev, [conversationId]: true }));
 
       try {
-        await supabase.channel(`typing-${conversationId}`).send({
-          type: 'broadcast',
-          event: 'typing',
-          payload: {
-            user_id: user.id,
-            display_name: user.user_metadata?.display_name || user.email,
-            conversation_id: conversationId,
-            timestamp: Date.now(),
-          },
-        });
+        await sendTyping(conversationId, user.id, true);
 
         // Stop typing after 3 seconds
         setTimeout(() => {
@@ -643,14 +635,7 @@ export const useMessaging = () => {
       setIsTyping((prev) => ({ ...prev, [conversationId]: false }));
 
       try {
-        await supabase.channel(`typing-${conversationId}`).send({
-          type: 'broadcast',
-          event: 'stop_typing',
-          payload: {
-            user_id: user.id,
-            conversation_id: conversationId,
-          },
-        });
+        await sendTyping(conversationId, user.id, false);
       } catch (error) {
         console.error('Error stopping typing indicator:', error);
       }
@@ -779,56 +764,43 @@ export const useMessaging = () => {
     };
   }, [user, fetchConversations, instanceId, refreshReactions]);
 
-  // Set up typing indicators for active conversations
+  // Typing indicators: one shared private channel per conversation. The name
+  // comes from the participant list, never from the payload.
   useEffect(() => {
     if (!user) return;
 
-    const channels: { [key: string]: ReturnType<typeof supabase.channel> } = {};
+    const unsubscribes = conversations.map((conversation) =>
+      subscribeTyping(conversation.id, ({ userId, typing }) => {
+        if (userId === user.id) return;
+        const participant = conversation.participants?.find((p) => p.user_id === userId);
+        if (!participant) return; // only members can join; belt and braces
+        const drop = (prev: Record<string, TypingIndicator[]>) => ({
+          ...prev,
+          [conversation.id]: prev[conversation.id]?.filter((t) => t.user_id !== userId) || [],
+        });
+        if (!typing) {
+          setTypingUsers(drop);
+          return;
+        }
+        const indicator: TypingIndicator = {
+          user_id: userId,
+          conversation_id: conversation.id,
+          display_name: participant.profile?.display_name || 'Someone',
+          timestamp: Date.now(),
+        };
+        setTypingUsers((prev) => ({
+          ...prev,
+          [conversation.id]: [
+            ...(prev[conversation.id]?.filter((t) => t.user_id !== userId) || []),
+            indicator,
+          ],
+        }));
+        // Remove typing indicator after 5 seconds
+        setTimeout(() => setTypingUsers(drop), 5000);
+      }),
+    );
 
-    // Set up typing channels for each conversation
-    conversations.forEach((conversation) => {
-      const channel = supabase
-        .channel(`typing-${conversation.id}`)
-        .on('broadcast', { event: 'typing' }, (payload) => {
-          const typingData = payload.payload as TypingIndicator;
-
-          if (typingData.user_id !== user.id) {
-            setTypingUsers((prev) => ({
-              ...prev,
-              [conversation.id]: [
-                ...(prev[conversation.id]?.filter((t) => t.user_id !== typingData.user_id) || []),
-                typingData,
-              ],
-            }));
-
-            // Remove typing indicator after 5 seconds
-            setTimeout(() => {
-              setTypingUsers((prev) => ({
-                ...prev,
-                [conversation.id]:
-                  prev[conversation.id]?.filter((t) => t.user_id !== typingData.user_id) || [],
-              }));
-            }, 5000);
-          }
-        })
-        .on('broadcast', { event: 'stop_typing' }, (payload) => {
-          const { user_id, conversation_id } = payload.payload;
-
-          setTypingUsers((prev) => ({
-            ...prev,
-            [conversation_id]: prev[conversation_id]?.filter((t) => t.user_id !== user_id) || [],
-          }));
-        })
-        .subscribe();
-
-      channels[conversation.id] = channel;
-    });
-
-    return () => {
-      Object.values(channels).forEach((channel) => {
-        supabase.removeChannel(channel);
-      });
-    };
+    return () => unsubscribes.forEach((unsubscribe) => unsubscribe());
   }, [user, conversations]);
 
   // Initial fetch
