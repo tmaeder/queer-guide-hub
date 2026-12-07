@@ -21,7 +21,10 @@ const CONVERSATION = 'e2e00000-0000-4000-8000-0000000000c0';
 const OWNER = process.env.E2E_INBOX_OWNER_ID || 'dfec8c70-5b7d-4e31-bf0e-1fc1521a0720';
 
 /** Topic prefix (without `realtime:`) for each private channel a chat opens. */
-const TOPICS = [['typing', 'typing']] as const;
+const TOPICS = [
+  ['typing', 'typing'],
+  ['presence', 'presence:conversation'],
+] as const;
 
 test.use({ serviceWorkers: 'block' });
 
