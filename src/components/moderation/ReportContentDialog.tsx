@@ -41,6 +41,11 @@ interface ReportContentDialogProps {
   contentId: string;
   /** Author of the content — enables the optional "also block" action. */
   targetUserId?: string | null;
+  /**
+   * Messages only: the decrypted text this report shares with moderators (they
+   * cannot read the encrypted conversation) and its franking key.
+   */
+  evidence?: { content: string; frankingKey?: string };
 }
 
 /**
@@ -54,6 +59,7 @@ export function ReportContentDialog({
   contentType,
   contentId,
   targetUserId,
+  evidence,
 }: ReportContentDialogProps) {
   const { t } = useTranslation();
   const { toast } = useToast();
@@ -72,7 +78,7 @@ export function ReportContentDialog({
   const submit = async () => {
     if (!reason) return;
     try {
-      await report.mutateAsync({ contentType, contentId, reason, details });
+      await report.mutateAsync({ contentType, contentId, reason, details, evidence });
       if (alsoBlock && targetUserId) {
         await blockUser(targetUserId);
       }
@@ -117,6 +123,22 @@ export function ReportContentDialog({
         </DialogHeader>
 
         <div className="flex flex-col gap-4">
+          {contentType === 'message' && (
+            <div className="flex flex-col gap-2">
+              {evidence?.content ? (
+                <blockquote className="max-h-32 overflow-y-auto whitespace-pre-wrap break-words rounded-element bg-muted px-4 py-2 text-sm">
+                  {evidence.content}
+                </blockquote>
+              ) : null}
+              <p className="text-sm text-muted-foreground">
+                {t(
+                  'report.messageShare',
+                  'This conversation is end-to-end encrypted. Your report shares this one message with our moderators, nothing else from the conversation.',
+                )}
+              </p>
+            </div>
+          )}
+
           <div className="flex flex-col gap-2">
             <Label>{t('report.reasonLabel', 'Reason')}</Label>
             <Select value={reason} onValueChange={setReason}>

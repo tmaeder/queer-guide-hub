@@ -1,4 +1,5 @@
-import { uploadPrivateImage, signPrivateImage } from '@/lib/privateImageStorage';
+import { uploadPrivateImage } from '@/lib/privateImageStorage';
+import { encryptBlob } from '@/lib/e2ee/crypto';
 import { useState, useCallback } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
@@ -10,8 +11,10 @@ const MAX_EDGE = 1600;
 export interface ChatImage {
   /** Storage path in the private user-photos bucket; what the message stores. */
   path: string;
-  /** Short-lived signed URL, for the composer preview only. */
+  /** Local object URL of the plaintext, for the composer preview only. */
   url: string;
+  /** AES-256-GCM file key; travels inside the encrypted message payload. */
+  key: string;
   width: number;
   height: number;
 }
@@ -86,10 +89,16 @@ export function useChatImageUpload(conversationId: string) {
       setUploading(true);
       try {
         const { blob, width, height } = await downscaleToWebp(file);
-        const filePath = `${user.id}/chat-media/${conversationId}/${crypto.randomUUID()}.webp`;
-        await uploadPrivateImage('user-photos', filePath, blob);
-        const url = await signPrivateImage('user-photos', filePath);
-        return { path: filePath, url, width, height };
+        // The server and CDN only ever hold ciphertext; the key rides in the
+        // (end-to-end encrypted) message payload.
+        const sealed = await encryptBlob(await blob.arrayBuffer());
+        const filePath = `${user.id}/chat-media/${conversationId}/${crypto.randomUUID()}.bin`;
+        await uploadPrivateImage(
+          'user-photos',
+          filePath,
+          new Blob([sealed.bytes], { type: 'application/octet-stream' }),
+        );
+        return { path: filePath, url: URL.createObjectURL(blob), key: sealed.key, width, height };
       } catch (error) {
         console.error('Chat image upload failed:', error);
         toast({
