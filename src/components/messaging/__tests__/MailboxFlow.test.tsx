@@ -50,6 +50,7 @@ vi.mock('@/hooks/useMailboxDelivery', () => ({
   }),
 }));
 vi.mock('@/hooks/useOnlineHeartbeat', () => ({ useOnlineMembers: () => new Set() }));
+vi.mock('@/hooks/useDecryptedPreviews', () => ({ useDecryptedPreviews: <T,>(items: T) => items }));
 vi.mock('@/hooks/useRailActions', () => ({ useRailActions: () => ({}) }));
 vi.mock('@/components/messaging/VibeEditor', () => ({ VibeEditor: () => <span>Messages</span> }));
 vi.mock('@/components/messaging/ComposeChooser', () => ({
