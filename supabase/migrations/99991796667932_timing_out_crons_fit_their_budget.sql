@@ -126,7 +126,7 @@ begin
 end
 $jobs$;
 
--- gate_snapshots_refresh: 99991796664788 (#6329) moved it to every 30 min,
+-- gate_snapshots_refresh: #6329's first draft moved it to every 30 min (live),
 -- but check-trust-safety-gates.mjs treats a snapshot older than 30 min as
 -- stale and falls back to a live call that times out under load. Measured:
 -- snapshot 32-33 min old, gate failed. Every 20 min keeps it under ~22 min.

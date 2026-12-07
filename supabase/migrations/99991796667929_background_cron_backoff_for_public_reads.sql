@@ -20,7 +20,7 @@
 -- an hour.
 --
 -- review_automatic_resolution and admin_review_queue_top_refresh were in this
--- file's first draft; 99991796664788_slow_idle_review_crons (#6329) backs them
+-- file's first draft; 99991796667718_slow_idle_review_crons (#6329) backs them
 -- off further (every 15 and 10 minutes) and owns them, so they are left out
 -- here rather than set to a faster schedule by whichever migration runs last.
 --
