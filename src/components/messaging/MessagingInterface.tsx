@@ -10,6 +10,7 @@ import { useSearchParams } from 'react-router';
 import { VibeEditor } from '@/components/messaging/VibeEditor';
 import { useInboxFeed, type InboxFilter } from '@/hooks/useInboxFeed';
 import { InboxRailItem } from '@/components/messaging/InboxRailItem';
+import { useDecryptedPreviews } from '@/hooks/useDecryptedPreviews';
 import { useOnlineMembers } from '@/hooks/useOnlineHeartbeat';
 import { useRailActions } from '@/hooks/useRailActions';
 import { MailDetail } from '@/components/messaging/MailDetail';
@@ -48,8 +49,17 @@ export const MessagingInterface = ({
 }: MessagingInterfaceProps = {}) => {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { items, loading, hasNextPage, fetchNextPage, isFetchingNextPage, error, refetch } =
-    useInboxFeed(filter ?? 'all');
+  const {
+    items: feedItems,
+    loading,
+    hasNextPage,
+    fetchNextPage,
+    isFetchingNextPage,
+    error,
+    refetch,
+  } = useInboxFeed(filter ?? 'all');
+  // Encrypted last messages arrive blank; decrypt them so the rail and search see text.
+  const items = useDecryptedPreviews(feedItems);
   const onlineUsers = useOnlineMembers(items.map((item) => item.other_user_id));
   const railActions = useRailActions();
   // A new message or email is written in the reading pane, not in a sheet.

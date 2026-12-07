@@ -1,6 +1,6 @@
 -- Trust & authenticity, phase 1: the authenticity ladder itself.
 --
--- Phase 0 (99991796670989) stored the thresholds and gave admins suspicion
+-- Phase 0 (99991796677612) stored the thresholds and gave admins suspicion
 -- flags. This file makes the thresholds DO something:
 --
 --   1. Closes a hole that would make any activity-based trust meaningless:

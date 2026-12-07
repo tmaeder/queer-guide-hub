@@ -3,7 +3,7 @@
  * suspicious-user flags (`user_risk_flags`).
  *
  * Every read and write goes through a SECURITY DEFINER RPC that checks the
- * caller's role (migration 99991796670989). Both tables carry RLS with no
+ * caller's role (migration 99991796677612). Both tables carry RLS with no
  * policies, so a direct `from()` would return nothing — that is deliberate:
  * a flag must never be readable by the flagged member or anyone else.
  *
@@ -221,7 +221,7 @@ export function useResolveRiskFlag() {
 }
 
 // ---------------------------------------------------------------------------
-// Authenticity ladder (phase 1, migration 99991796674871)
+// Authenticity ladder (phase 1, migration 99991796677616)
 // ---------------------------------------------------------------------------
 
 export const AUTHENTICITY_LEVEL_LABELS: Record<number, string> = {

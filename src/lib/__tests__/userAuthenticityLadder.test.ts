@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { AUTHENTICITY_LEVEL_LABELS, uncomputedMembers } from '@/hooks/useTrustAdmin';
 
-const MIGRATION = '99991796674871_user_authenticity_ladder';
+const MIGRATION = '99991796677616_user_authenticity_ladder';
 const raw = readFileSync(
   resolve(__dirname, `../../../supabase/migrations/${MIGRATION}.sql`),
   'utf8',
