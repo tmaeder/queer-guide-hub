@@ -159,9 +159,10 @@ begin
     raise exception 'P3 failed: email_dispatch_tick cron and registry disagree: %', to_jsonb(v_tick);
   end if;
 
-  -- P4: the reconciler would change nothing for any email row.
+  -- P4: the reconciler would change nothing for these six jobs. Scoped to the
+  -- exact names: other jobs' drift (or a CI database's) is not this file's.
   v_sync := public.sync_automations_to_cron(false);
-  if v_sync::text ~ 'email_' then
+  if v_sync::text ~ '"(email_trip_invitations|email_journey_dispatch|email_outbox_dispatch|email_group_mentions|email_operations|email_dispatch_tick)"' then
     raise exception 'P4 failed: sync_automations_to_cron would act on an email job: %', v_sync;
   end if;
 end
