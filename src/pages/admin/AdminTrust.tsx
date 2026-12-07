@@ -10,7 +10,10 @@ import { TrustConfigEditor } from '@/components/admin/trust/TrustConfigEditor';
 import { useAdminRoles } from '@/hooks/useAdminRoles';
 import {
   RISK_REASON_LABELS,
+  AUTHENTICITY_LEVEL_LABELS,
   falsePositiveRate,
+  uncomputedMembers,
+  useAuthenticityDistribution,
   useTrustConfigAudit,
   useTrustOverview,
   type RiskFlagStatus,
@@ -56,6 +59,37 @@ function Overview() {
           {reasons.map(([r, n]) => `${RISK_REASON_LABELS[r as RiskReason] ?? r} ${n}`).join(' · ')}
         </p>
       )}
+    </div>
+  );
+}
+
+function AuthenticityOverview() {
+  const { data, isLoading, error } = useAuthenticityDistribution();
+  if (isLoading) return <AdminTextSkeleton />;
+  if (error || !data) {
+    return (
+      <p className="m-0 text-13 text-destructive">
+        Could not load levels{error ? `: ${(error as Error).message}` : ''}
+      </p>
+    );
+  }
+  const pending = uncomputedMembers(data);
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+        {[0, 1, 2, 3].map((l) => (
+          <AdminStatTile
+            key={l}
+            label={`Level ${l} · ${AUTHENTICITY_LEVEL_LABELS[l]}`}
+            value={data.levels[String(l)] ?? 0}
+          />
+        ))}
+      </div>
+      <p className="m-0 text-13 text-muted-foreground">
+        {data.vouches} vouches · {data.manual} manual overrides · {data.frozen} frozen ·{' '}
+        {data.would_freeze} would freeze in dry run · {data.liability_locks} vouchers locked
+        {pending > 0 ? ` · ${pending} members not computed yet (hourly batch)` : ''}
+      </p>
     </div>
   );
 }
@@ -109,6 +143,7 @@ export default function AdminTrust() {
       <AdminArchetypeHeader className="mb-0" title="Trust & safety" />
 
       <Overview />
+      <AuthenticityOverview />
 
       <Tabs defaultValue="flags">
         <TabsList>

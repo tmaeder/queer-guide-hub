@@ -28,6 +28,7 @@ import { UserModerationActions } from './UserModerationActions';
 import { UserDangerZone } from './UserDangerZone';
 import { AddRiskFlagForm } from '@/components/admin/trust/AddRiskFlagForm';
 import { RiskFlagList } from '@/components/admin/trust/RiskFlagList';
+import { UserAuthenticityPanel } from '@/components/admin/trust/UserAuthenticityPanel';
 import { X, MapPin, Calendar, Clock, User as UserIcon, Shield, Trash2 } from '@/components/icons';
 import type { Database } from '@/integrations/supabase/types';
 
@@ -385,6 +386,16 @@ export function UserDetailSheet({ user, open, onOpenChange, onUserUpdated }: Use
                   displayName={displayName}
                   onStatusChanged={handleModerationChanged}
                 />
+
+                <section
+                  className="mt-8 flex flex-col gap-4"
+                  aria-labelledby="authenticity-heading"
+                >
+                  <h3 id="authenticity-heading" className="m-0 text-title font-bold">
+                    Authenticity
+                  </h3>
+                  <UserAuthenticityPanel userId={user.user_id} canEdit={isAdmin} />
+                </section>
 
                 <section className="mt-8 flex flex-col gap-4" aria-labelledby="risk-flags-heading">
                   <h3 id="risk-flags-heading" className="m-0 text-title font-bold">

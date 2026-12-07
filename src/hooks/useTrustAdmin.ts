@@ -219,3 +219,86 @@ export function useResolveRiskFlag() {
     onSuccess: invalidate,
   });
 }
+
+// ---------------------------------------------------------------------------
+// Authenticity ladder (phase 1, migration 99991796674871)
+// ---------------------------------------------------------------------------
+
+export const AUTHENTICITY_LEVEL_LABELS: Record<number, string> = {
+  0: 'New',
+  1: 'Active',
+  2: 'Connected',
+  3: 'Vouched',
+};
+
+export interface AuthenticityDistribution {
+  levels: Record<string, number>;
+  computed: number;
+  members: number;
+  manual: number;
+  frozen: number;
+  would_freeze: number;
+  vouches: number;
+  liability_locks: number;
+  oldest_computed_at: string | null;
+}
+
+export interface UserAuthenticity {
+  user_id: string;
+  level: number;
+  computed_level: number;
+  manual_level: number | null;
+  manual_note: string | null;
+  manual_set_at: string | null;
+  frozen: boolean;
+  components: {
+    email_confirmed?: boolean;
+    account_days?: number;
+    active_days_180d?: number;
+    activity_points?: number;
+    qualifying_vouches?: number;
+    independent_circles?: number;
+    verified_actions?: number;
+    flag_freeze?: boolean;
+    would_freeze?: boolean;
+  };
+  level_since: string;
+  computed_at: string | null;
+  vouches_given: number;
+  vouches_received: number;
+  liability_locked_until: string | null;
+}
+
+/** Members never reached by the hourly recompute yet. Never negative. */
+export function uncomputedMembers(d: Pick<AuthenticityDistribution, 'members' | 'computed'>) {
+  return Math.max(0, d.members - d.computed);
+}
+
+export function useAuthenticityDistribution() {
+  return useQuery({
+    queryKey: ['trust-admin', 'authenticity-distribution'],
+    queryFn: () => rpc<AuthenticityDistribution>('trust_authenticity_distribution'),
+  });
+}
+
+/** Null when the member has no row yet (not yet computed). */
+export function useUserAuthenticity(userId: string | null) {
+  return useQuery({
+    queryKey: ['trust-admin', 'user-authenticity', userId],
+    enabled: !!userId,
+    queryFn: () => rpc<UserAuthenticity | null>('trust_user_authenticity', { p_user_id: userId }),
+  });
+}
+
+export function useSetManualLevel() {
+  const invalidate = useInvalidateTrust();
+  return useMutation({
+    mutationFn: (args: { userId: string; level: number | null; note?: string }) =>
+      rpc<number>('trust_set_manual_level', {
+        p_user_id: args.userId,
+        p_level: args.level,
+        p_note: args.note ?? null,
+      }),
+    onSuccess: invalidate,
+  });
+}

@@ -130,8 +130,8 @@ declare
   v_sync jsonb;
 begin
   -- P1: every email dispatcher row that exists is registered under the tick.
-  -- A fresh or snapshot database may carry none of the five rows, so only a
-  -- row that exists and is not registered is a failure.
+  -- A fresh database (CI) may carry none of the five rows; only an existing
+  -- row left outside the tick fails, since its email would stop being sent.
   select count(*) into v_bad from public.admin_automations
    where slug in ('email_trip_invitations', 'email_journey_dispatch', 'email_outbox_dispatch',
                   'email_group_mentions', 'email_operations')
@@ -159,9 +159,10 @@ begin
     raise exception 'P3 failed: email_dispatch_tick cron and registry disagree: %', to_jsonb(v_tick);
   end if;
 
-  -- P4: the reconciler would change nothing for any email row.
+  -- P4: the reconciler would change nothing for these six jobs. Scoped to the
+  -- exact names: other jobs' drift (or a CI database's) is not this file's.
   v_sync := public.sync_automations_to_cron(false);
-  if v_sync::text ~ 'email_' then
+  if v_sync::text ~ '"(email_trip_invitations|email_journey_dispatch|email_outbox_dispatch|email_group_mentions|email_operations|email_dispatch_tick)"' then
     raise exception 'P4 failed: sync_automations_to_cron would act on an email job: %', v_sync;
   end if;
 end
