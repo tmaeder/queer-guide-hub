@@ -96,6 +96,7 @@ describe('reliable composer', () => {
         onClearImage={clear}
         pendingImage={{
           url: '/photo.webp',
+          key: 'test-file-key',
 
           path: 'u1/photo.webp',
           width: 100,

@@ -1,0 +1,251 @@
+/**
+ * Key distribution against an in-memory fake of the server (tables + RPCs).
+ * The fake does NOT enforce RLS or the RPC participant checks: it plays the
+ * role of a server we do not trust, so the client-side checks are what is
+ * under test.
+ */
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+
+type Row = Record<string, unknown>;
+const db: Record<string, Row[]> = {};
+let currentUser = '';
+const idb = new Map<string, unknown>();
+
+function from(table: string) {
+  const filters: ((r: Row) => boolean)[] = [];
+  let single = false;
+  const q = {
+    select: () => q,
+    eq: (c: string, v: unknown) => (filters.push((r) => r[c] === v), q),
+    in: (c: string, vs: unknown[]) => (filters.push((r) => vs.includes(r[c])), q),
+    is: (c: string, v: unknown) => (filters.push((r) => (r[c] ?? null) === v), q),
+    maybeSingle: () => ((single = true), q),
+    then: (res: (v: unknown) => unknown, rej?: (e: unknown) => unknown) => {
+      const rows = (db[table] ?? []).filter((r) => filters.every((f) => f(r)));
+      return Promise.resolve({ data: single ? (rows[0] ?? null) : rows, error: null }).then(
+        res,
+        rej,
+      );
+    },
+  };
+  return q;
+}
+
+let nextId = 0;
+async function rpc(name: string, a: Record<string, unknown>) {
+  if (name === 'e2ee_register_device') {
+    const id = `dev-${++nextId}`;
+    db.e2ee_devices.push({
+      id,
+      user_id: currentUser,
+      public_key: a.p_public_key,
+      revoked_at: null,
+    });
+    return { data: id, error: null };
+  }
+  if (name === 'e2ee_revoke_device') {
+    const d = db.e2ee_devices.find((r) => r.id === a.p_device);
+    if (d) d.revoked_at = 'now';
+    return { data: null, error: null };
+  }
+  const wraps = a.p_wraps as Row[];
+  if (name === 'e2ee_publish_epoch') {
+    const max = Math.max(
+      0,
+      ...db.e2ee_conversation_epochs
+        .filter((e) => e.conversation_id === a.p_conversation)
+        .map((e) => e.epoch as number),
+    );
+    if (a.p_epoch !== max + 1) return { data: null, error: { message: 'e2ee_epoch_conflict' } };
+    db.e2ee_conversation_epochs.push({ conversation_id: a.p_conversation, epoch: a.p_epoch });
+    for (const w of wraps)
+      db.e2ee_key_wraps.push({
+        ...w,
+        conversation_id: a.p_conversation,
+        epoch: a.p_epoch,
+        wrapper_device_id: a.p_device,
+      });
+    return { data: null, error: null };
+  }
+  if (name === 'e2ee_add_wraps') {
+    for (const w of wraps)
+      db.e2ee_key_wraps.push({
+        ...w,
+        conversation_id: a.p_conversation,
+        wrapper_device_id: a.p_device,
+      });
+    return { data: 0, error: null };
+  }
+  throw new Error(`unexpected rpc ${name}`);
+}
+
+vi.mock('@/integrations/supabase/untyped', () => ({
+  untypedFrom: (t: string) => from(t),
+  untypedRpc: (n: string, a: Record<string, unknown>) => rpc(n, a),
+}));
+vi.mock('../keystore', async (orig) => ({
+  ...(await orig<typeof import('../keystore')>()),
+  loadDevice: async (u: string) => idb.get(u),
+  saveDevice: async (u: string, d: unknown) => void idb.set(u, d),
+  deleteDevice: async (u: string) => void idb.delete(u),
+}));
+
+const S = await import('../session');
+const { generateDeviceKeyPair, exportPublicKey, newConversationKey, wrapConversationKey } =
+  await import('../crypto');
+
+const CONV = 'conv-1';
+const as = (u: string) => {
+  currentUser = u;
+  S.__resetE2EE(); // a fresh "browser tab" for this user (device stays in idb)
+};
+const message = (sender: string, sealed: { ciphertext: string; key_epoch: number }) => ({
+  conversation_id: CONV,
+  sender_id: sender,
+  content: '',
+  metadata: null,
+  attachments: null,
+  ...sealed,
+});
+
+beforeEach(() => {
+  Object.assign(db, {
+    conversations: [{ id: CONV, system_kind: null }],
+    conversation_participants: [
+      { conversation_id: CONV, user_id: 'alice' },
+      { conversation_id: CONV, user_id: 'bob' },
+    ],
+    e2ee_devices: [],
+    e2ee_conversation_epochs: [],
+    e2ee_key_wraps: [],
+  });
+  idb.clear();
+  localStorage.clear();
+});
+
+describe('e2ee session', () => {
+  it('first send publishes epoch 1 for every participant device; the other side decrypts', async () => {
+    as('bob');
+    await S.ensureDevice('bob');
+    as('alice');
+    const sealed = (await S.encryptMessage('alice', CONV, { c: 'hi bob', m: { x: 1 } }))!;
+    expect(sealed.key_epoch).toBe(1);
+    expect(sealed.ciphertext).not.toContain('hi bob');
+    expect(db.e2ee_key_wraps).toHaveLength(2);
+
+    as('bob');
+    const got = await S.decryptRow('bob', message('alice', sealed));
+    expect(got).toMatchObject({ content: 'hi bob', metadata: { x: 1 }, e2ee: 'ok' });
+  });
+
+  it('a recipient with no device yet gets the key (and history) once the sender heals', async () => {
+    as('alice');
+    const sealed = (await S.encryptMessage('alice', CONV, { c: 'early' }))!;
+    as('bob');
+    await S.ensureDevice('bob');
+    expect((await S.decryptRow('bob', message('alice', sealed))).e2ee).toBe('pending');
+
+    as('alice');
+    await S.heal('alice', CONV);
+    as('bob');
+    expect(await S.decryptRow('bob', message('alice', sealed))).toMatchObject({
+      content: 'early',
+      e2ee: 'ok',
+    });
+  });
+
+  it('rotates to a new epoch when a member leaves; the leaver gets no new key', async () => {
+    as('bob');
+    await S.ensureDevice('bob');
+    as('alice');
+    await S.encryptMessage('alice', CONV, { c: 'one' });
+    db.conversation_participants = db.conversation_participants.filter((p) => p.user_id !== 'bob');
+    as('alice');
+    const sealed = (await S.encryptMessage('alice', CONV, { c: 'after bob left' }))!;
+    expect(sealed.key_epoch).toBe(2);
+    const bobDevice = db.e2ee_devices.find((d) => d.user_id === 'bob')!.id;
+    expect(
+      db.e2ee_key_wraps.some((w) => w.epoch === 2 && w.recipient_device_id === bobDevice),
+    ).toBe(false);
+  });
+
+  it('rejects a key wrapped by a non-participant (server key substitution) and rotates past it', async () => {
+    as('bob');
+    await S.ensureDevice('bob');
+    as('alice');
+    await S.encryptMessage('alice', CONV, { c: 'one' });
+    const alice = db.e2ee_devices.find((d) => d.user_id === 'alice')!;
+
+    // The server mints a device for an account it controls and hands Alice an
+    // epoch-2 key it knows.
+    const evil = await generateDeviceKeyPair();
+    const evilPub = await exportPublicKey(evil.publicKey);
+    db.e2ee_devices.push({ id: 'evil', user_id: 'server', public_key: evilPub, revoked_at: null });
+    const known = await newConversationKey();
+    db.e2ee_conversation_epochs.push({ conversation_id: CONV, epoch: 2 });
+    db.e2ee_key_wraps.push({
+      conversation_id: CONV,
+      epoch: 2,
+      recipient_device_id: alice.id,
+      wrapper_device_id: 'evil',
+      wrapped_key: await wrapConversationKey({
+        raw: known.raw,
+        senderPrivate: evil.privateKey,
+        senderPublic: evilPub,
+        recipientPublic: alice.public_key as string,
+        context: `${CONV}|2`,
+      }),
+    });
+
+    as('alice');
+    const sealed = (await S.encryptMessage('alice', CONV, { c: 'secret' }))!;
+    expect(sealed.key_epoch).toBe(3); // never encrypts under the injected epoch 2
+  });
+
+  it('flags a contact whose device keys changed (TOFU) until acknowledged', async () => {
+    as('bob');
+    await S.ensureDevice('bob');
+    as('alice');
+    await S.heal('alice', CONV);
+    expect(S.getPins('alice').bob.changed).toBe(false);
+
+    db.e2ee_devices.push({
+      id: 'x',
+      user_id: 'bob',
+      public_key: 'B'.repeat(87) + '=',
+      revoked_at: null,
+    });
+    as('alice');
+    await S.heal('alice', CONV).catch(() => undefined); // fake key cannot be wrapped to; pins update first
+    expect(S.getPins('alice').bob.changed).toBe(true);
+    S.acknowledgeChange('alice', 'bob');
+    expect(S.getPins('alice').bob.changed).toBe(false);
+  });
+
+  it('system threads stay plaintext', async () => {
+    db.conversations[0].system_kind = 'travel_inbox';
+    as('alice');
+    expect(await S.encryptMessage('alice', CONV, { c: 'x' })).toBeNull();
+  });
+
+  it('commits to the text with a franking tag the recipient verifies', async () => {
+    as('bob');
+    await S.ensureDevice('bob');
+    as('alice');
+    const sealed = (await S.encryptMessage('alice', CONV, { c: 'you are next' }))!;
+    expect(sealed.franking_tag).toMatch(/^[A-Za-z0-9+/]{43}=$/);
+
+    as('bob');
+    const row = { ...message('alice', sealed), franking_tag: sealed.franking_tag };
+    const ok = await S.decryptRow('bob', row);
+    expect(ok).toMatchObject({
+      content: 'you are next',
+      e2ee: 'ok',
+      franking_key: sealed.franking_key,
+    });
+
+    // A tag that does not commit to this text: the message must not display.
+    const forged = { ...row, franking_tag: 'A'.repeat(43) + '=' };
+    expect(await S.decryptRow('bob', forged)).toMatchObject({ content: '', e2ee: 'failed' });
+  });
+});
