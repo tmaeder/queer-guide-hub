@@ -12,36 +12,92 @@ import { SwitchField } from './fields';
 import { PasskeyButton } from '@/components/auth/PasskeyButton';
 import type { ProfileFormData } from '@/types/profileForm';
 import {
-  Briefcase,
   Cake,
   Eye,
   Fingerprint,
   Flag,
-  HeartHandshake,
   History,
   KeyRound,
   Link,
-  MapPin,
   PenLine,
-  Plane,
-  Quote,
   Rss,
   Shield,
   User,
-  Users,
   type LucideIcon,
 } from '@/components/icons';
 
-const VISIBILITY_OPTIONS = [
-  { value: 'public', label: 'Public' },
-  { value: 'community', label: 'Community (signed-in members)' },
+type Level = 'public' | 'community' | 'friends' | 'private';
+
+// Low to high exposure.
+const RANK: Record<Level, number> = { private: 0, friends: 1, community: 2, public: 3 };
+
+const LEVEL_OPTIONS: { value: Level; label: string }[] = [
+  { value: 'public', label: 'Everyone' },
+  { value: 'community', label: 'Members' },
   { value: 'friends', label: 'Friends' },
-  { value: 'private', label: 'Private' },
+  { value: 'private', label: 'Only me' },
 ];
 
-function normalizeVisibility(v: string | undefined, fallback: string): string {
-  return v || fallback;
+const CUSTOM = 'custom';
+
+/** Stored tier, with legacy booleans read the way the server reads them. */
+function asLevel(v: unknown, fallback: Level): Level {
+  if (v === true || v === 'true') return 'public';
+  if (v === false || v === 'false') return 'private';
+  return typeof v === 'string' && v in RANK ? (v as Level) : fallback;
 }
+
+const minLevel = (a: Level, b: Level): Level => (RANK[a] <= RANK[b] ? a : b);
+
+/** Fine-tune rows. Picking a level writes it to every key; defaults match the server's. */
+const GROUPS: {
+  id: string;
+  icon: LucideIcon;
+  label: string;
+  description: string;
+  keys: { key: string; fallback: Level }[];
+}[] = [
+  {
+    id: 'about_visibility',
+    icon: User,
+    label: 'About you',
+    description: 'Pronouns, pride flags, location, interests and work',
+    keys: [
+      { key: 'pronouns_visibility', fallback: 'public' },
+      { key: 'flags_visibility', fallback: 'public' },
+      { key: 'location_visibility', fallback: 'public' },
+      { key: 'interests_visibility', fallback: 'community' },
+    ],
+  },
+  {
+    id: 'identity_relationships_visibility',
+    icon: Fingerprint,
+    label: 'Identity & relationships',
+    description: 'Gender, orientation, chosen family, relationship details',
+    keys: [
+      { key: 'identity_visibility', fallback: 'friends' },
+      { key: 'relationships_visibility', fallback: 'friends' },
+    ],
+  },
+  {
+    id: 'activity_group_visibility',
+    icon: PenLine,
+    label: 'Activity',
+    description: 'Posts, reviews and photos; the Travel tab; friends and groups counts',
+    keys: [
+      { key: 'contributions_visibility', fallback: 'public' },
+      { key: 'travel_visibility', fallback: 'public' },
+      { key: 'social_visibility', fallback: 'community' },
+    ],
+  },
+  {
+    id: 'contact_visibility',
+    icon: Link,
+    label: 'Contact',
+    description: 'Website and social links',
+    keys: [{ key: 'contact_visibility', fallback: 'friends' }],
+  },
+];
 
 interface PrivacyTabProps {
   formData: ProfileFormData;
@@ -52,12 +108,13 @@ interface PrivacyTabProps {
   focusField?: string;
 }
 
-function VisibilityRow({
+function LevelSelect({
   id,
   icon: Icon,
   label,
   description,
   value,
+  max,
   onChange,
 }: {
   id: string;
@@ -65,7 +122,9 @@ function VisibilityRow({
   label: string;
   description?: string;
   value: string;
-  onChange: (v: string) => void;
+  /** Highest level offered; levels above it are left out. */
+  max: Level;
+  onChange: (v: Level) => void;
 }) {
   return (
     <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
@@ -78,12 +137,17 @@ function VisibilityRow({
           {description && <p className="text-xs text-muted-foreground">{description}</p>}
         </div>
       </div>
-      <Select value={value} onValueChange={onChange}>
+      <Select value={value} onValueChange={(v) => onChange(v as Level)}>
         <SelectTrigger id={id} className="w-full sm:w-40 sm:shrink-0">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          {VISIBILITY_OPTIONS.map((opt) => (
+          {value === CUSTOM && (
+            <SelectItem value={CUSTOM} disabled>
+              Custom
+            </SelectItem>
+          )}
+          {LEVEL_OPTIONS.filter((o) => RANK[o.value] <= RANK[max]).map((opt) => (
             <SelectItem key={opt.value} value={opt.value}>
               {opt.label}
             </SelectItem>
@@ -102,121 +166,113 @@ export function PrivacyTab({
   showSecurity = true,
   focusField,
 }: PrivacyTabProps) {
-  const ps = formData.privacy_settings;
+  const ps = formData.privacy_settings as unknown as Record<string, unknown>;
   useEffect(() => {
     if (!focusField) return;
-    const control = document.getElementById(focusField);
+    // Old links name a single key; it now lives in a row.
+    const id = GROUPS.find((g) => g.keys.some((k) => k.key === focusField))?.id ?? focusField;
+    const control = document.getElementById(id);
     control?.focus({ preventScroll: true });
     control?.scrollIntoView({ block: 'nearest' });
   }, [focusField]);
 
+  const main = asLevel(ps.profile_visibility, 'public');
+  const onlyMe = main === 'private';
+
+  /** What a row shows: the level every key really gets (capped by main), or Custom. */
+  const groupValue = (keys: { key: string; fallback: Level }[]): string => {
+    const effective = keys.map((k) => minLevel(asLevel(ps[k.key], k.fallback), main));
+    return effective.every((v) => v === effective[0]) ? effective[0] : CUSTOM;
+  };
+
+  // The activity feed's server rule does not check the main level, so show the stored value.
+  const activityOn = asLevel(ps.activity_visibility, 'private') !== 'private';
+  const decorateOn = ps.decorate_avatar === true;
+  const openWebOn = ps.open_web === true;
+
   return (
     <div className="flex flex-col gap-6">
-      {/* Profile Visibility */}
       {showVisibility && (
         <Card>
           <CardHeader>
-            <CardTitle icon={Eye}>Who sees each part of your profile</CardTitle>
+            <CardTitle icon={Eye}>Who can see your profile</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex flex-col gap-4">
-              <VisibilityRow
-                id="profile_visibility"
-                icon={User}
-                label="Whole profile"
-                description="The rows below can only narrow this. Even when private, signed-in members see your username, avatar, mode and join date."
-                value={normalizeVisibility(ps.profile_visibility, 'community')}
-                onChange={(v) => onPrivacyChange('profile_visibility', v)}
-              />
-              <VisibilityRow
-                id="pronouns_visibility"
-                icon={Quote}
-                label="Pronouns"
-                value={normalizeVisibility(ps.pronouns_visibility, 'public')}
-                onChange={(v) => onPrivacyChange('pronouns_visibility', v)}
-              />
-              <VisibilityRow
-                id="flags_visibility"
-                icon={Flag}
-                label="Pride flags"
-                description="Flags on your profile"
-                value={normalizeVisibility(ps.flags_visibility, 'public')}
-                onChange={(v) => onPrivacyChange('flags_visibility', v)}
-              />
-              <VisibilityRow
-                id="location_visibility"
-                icon={MapPin}
-                label="Location"
-                value={normalizeVisibility(ps.location_visibility, 'public')}
-                onChange={(v) => onPrivacyChange('location_visibility', v)}
-              />
-              <VisibilityRow
-                id="contact_visibility"
-                icon={Link}
-                label="Links & contact"
-                description="Website and social links"
-                value={normalizeVisibility(ps.contact_visibility, 'friends')}
-                onChange={(v) => onPrivacyChange('contact_visibility', v)}
-              />
-              <VisibilityRow
-                id="interests_visibility"
-                icon={Briefcase}
-                label="Interests & work"
-                description="Interests, occupation, education"
-                value={normalizeVisibility(ps.interests_visibility, 'community')}
-                onChange={(v) => onPrivacyChange('interests_visibility', v)}
-              />
-              <VisibilityRow
-                id="identity_visibility"
-                icon={Fingerprint}
-                label="Identity"
-                description="Gender, orientation, chosen family"
-                value={normalizeVisibility(ps.identity_visibility, 'community')}
-                onChange={(v) => onPrivacyChange('identity_visibility', v)}
-              />
-              <VisibilityRow
-                id="relationships_visibility"
-                icon={HeartHandshake}
-                label="Relationships"
-                description="Relationship details"
-                value={normalizeVisibility(ps.relationships_visibility, 'community')}
-                onChange={(v) => onPrivacyChange('relationships_visibility', v)}
-              />
-              <VisibilityRow
-                id="travel_visibility"
-                icon={Plane}
-                label="Travel"
-                description="Travel tab; each stat can be hidden on the tab itself"
-                value={normalizeVisibility(ps.travel_visibility, 'public')}
-                onChange={(v) => onPrivacyChange('travel_visibility', v)}
-              />
-              <VisibilityRow
-                id="contributions_visibility"
-                icon={PenLine}
-                label="Contributions"
-                description="Posts, reviews and photos"
-                value={normalizeVisibility(ps.contributions_visibility, 'public')}
-                onChange={(v) => onPrivacyChange('contributions_visibility', v)}
-              />
-              <VisibilityRow
-                id="social_visibility"
-                icon={Users}
-                label="Community summary"
-                description="Friends and groups counts"
-                value={normalizeVisibility(ps.social_visibility, 'community')}
-                onChange={(v) => onPrivacyChange('social_visibility', v)}
-              />
-              <VisibilityRow
-                id="activity_visibility"
-                icon={History}
-                label="Recent activity"
-                description="Recent activity feed (off by default)"
-                value={normalizeVisibility(ps.activity_visibility, 'private')}
-                onChange={(v) => onPrivacyChange('activity_visibility', v)}
-              />
+              <div className="flex flex-col gap-1">
+                <LevelSelect
+                  id="profile_visibility"
+                  icon={User}
+                  label="Your profile"
+                  value={main}
+                  max="public"
+                  onChange={(v) => onPrivacyChange('profile_visibility', v)}
+                />
+                {onlyMe && (
+                  <p className="text-xs text-muted-foreground">
+                    Members still see your username, avatar and join date.
+                  </p>
+                )}
+              </div>
+
+              {!onlyMe && (
+                <section aria-labelledby="privacy-fine-tune" className="flex flex-col gap-4">
+                  <h4 id="privacy-fine-tune" className="text-sm font-medium">
+                    Fine-tune
+                  </h4>
+                  {GROUPS.map((g) => (
+                    <LevelSelect
+                      key={g.id}
+                      id={g.id}
+                      icon={g.icon}
+                      label={g.label}
+                      description={g.description}
+                      value={groupValue(g.keys)}
+                      max={main}
+                      onChange={(v) => g.keys.forEach((k) => onPrivacyChange(k.key, v))}
+                    />
+                  ))}
+                </section>
+              )}
+
               <p className="text-xs text-muted-foreground">
                 Your email and phone number are never shown on your public profile.
               </p>
+              {/* A switch that cannot apply is disabled only while off, so a stale "on" can still be turned off. */}
+              <SwitchField
+                id="activity_visibility"
+                icon={History}
+                label="Show my recent activity"
+                description="Check-ins, event RSVPs, groups you join, trips you start and similar updates, as a feed on your profile. Off by default."
+                checked={activityOn}
+                disabled={onlyMe && !activityOn}
+                note={onlyMe && !activityOn ? 'Only you would see it.' : undefined}
+                onChange={(v) => onPrivacyChange('activity_visibility', v ? 'friends' : 'private')}
+              />
+              <SwitchField
+                id="decorate_avatar"
+                icon={Flag}
+                label="Decorate my avatar"
+                description="Your flags as a ring around your avatar, wherever it shows, to whoever can see your flags. If you wear a hanky code, a pocket on your avatar too — only other opted-in 18+ members see that."
+                checked={decorateOn}
+                disabled={onlyMe && !decorateOn}
+                note={onlyMe && !decorateOn ? 'Only you would see it.' : undefined}
+                onChange={(v) => onPrivacyChange('decorate_avatar', v)}
+              />
+              <SwitchField
+                id="open_web"
+                icon={Rss}
+                label="Open web"
+                description="Publish your public posts as an Atom feed and let fediverse apps find you as @handle@queer.guide. Posts with content warnings are never included."
+                checked={openWebOn}
+                disabled={main !== 'public' && !openWebOn}
+                note={
+                  main !== 'public' && !openWebOn
+                    ? 'Needs your profile set to Everyone.'
+                    : undefined
+                }
+                onChange={(v) => onPrivacyChange('open_web', v)}
+              />
               <SwitchField
                 id="birthday_visibility"
                 icon={Cake}
@@ -224,26 +280,6 @@ export function PrivacyTab({
                 description="Friends see the month and day on their hub calendar. Your birth year and age are never shown."
                 checked={ps.birthday_visibility === 'friends'}
                 onChange={(v) => onPrivacyChange('birthday_visibility', v ? 'friends' : 'private')}
-              />
-              <SwitchField
-                id="open_web"
-                icon={Rss}
-                label="Open web"
-                description="Publish your public posts as an Atom feed and let fediverse apps find you as @handle@queer.guide. Posts with content warnings are never included. Needs a public profile."
-                checked={ps.open_web === true}
-                onChange={(v) => onPrivacyChange('open_web', v)}
-              />
-              <SwitchField
-                id="decorate_avatar"
-                icon={Flag}
-                label="Decorate my avatar"
-                description={`Your flags as a ring around your avatar, wherever it shows. Seen by: ${
-                  VISIBILITY_OPTIONS.find(
-                    (o) => o.value === normalizeVisibility(ps.flags_visibility, 'public'),
-                  )?.label ?? 'Everyone'
-                }. If you wear a hanky code, a pocket on your avatar too — only other opted-in 18+ members see that.`}
-                checked={ps.decorate_avatar === true}
-                onChange={(v) => onPrivacyChange('decorate_avatar', v)}
               />
             </div>
           </CardContent>

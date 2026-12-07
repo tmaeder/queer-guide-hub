@@ -9,6 +9,9 @@ interface SwitchFieldProps {
   checked: boolean;
   onChange: (checked: boolean) => void;
   icon?: LucideIcon;
+  disabled?: boolean;
+  /** Visible line under the description, e.g. why the switch is disabled. */
+  note?: string;
 }
 
 export function SwitchField({
@@ -18,6 +21,8 @@ export function SwitchField({
   checked,
   onChange,
   icon: Icon,
+  disabled,
+  note,
 }: SwitchFieldProps) {
   return (
     <div className="flex items-center justify-between gap-4">
@@ -28,9 +33,10 @@ export function SwitchField({
             <span className="text-sm font-medium">{label}</span>
           </Label>
           {description && <p className="text-xs text-muted-foreground">{description}</p>}
+          {note && <p className="text-xs font-medium">{note}</p>}
         </div>
       </div>
-      <Switch id={id} checked={checked} onCheckedChange={onChange} />
+      <Switch id={id} checked={checked} onCheckedChange={onChange} disabled={disabled} />
     </div>
   );
 }
