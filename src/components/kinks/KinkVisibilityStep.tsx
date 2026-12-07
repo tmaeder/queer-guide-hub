@@ -64,8 +64,8 @@ function TierSelect({
 
 /**
  * Who can see the checklist: one main level plus per-category exceptions.
- * Saves on every change. Share-link choices live with the share links
- * (KinkShareManager), not here.
+ * Saves on every change. `include_in_share` is kept as saved and not edited
+ * here: no UI creates share links since #5463.
  */
 export function KinkVisibilityStep({ onDone }: { onDone?: () => void }) {
   const { i18n } = useTranslation();

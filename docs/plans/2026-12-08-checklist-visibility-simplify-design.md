@@ -22,8 +22,8 @@ page that has nothing to do with creating one.
    exceptions keep theirs.
 4. **Saves automatically**, like the rest of the page. No Save button, no "Set all" bar, no legend paragraph:
    each level's one-line hint sits in its option. One heading.
-5. **Share-link choices move to where a share link is made** (the checklist tool's share step), as one list of
-   category checkboxes there. Settings no longer shows them.
+5. Share-link choices are removed from settings. Share links have had no create/revoke UI since #5463 and
+   kink_share_links has 0 rows, so nothing used them. include_in_share stays in the table, unused.
 6. The line "Your no's and hard limits are never shown to anyone" stays.
 
 ## Not changed
