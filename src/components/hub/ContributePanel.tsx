@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import {
   ArrowLeft,
   ArrowRight,
+  Camera,
   Lightbulb,
   ListPlus,
   MessagesSquare,
@@ -18,8 +19,8 @@ const CorrectionForm = lazy(() => import('@/components/contribute/CorrectionForm
 type View = 'choose' | 'feedback' | 'correction' | 'add';
 
 /**
- * The Hub menu's Contribute tab: the same four ways in as the Contribute
- * window. Reporting and fixing happen right here (the menu sits over the page,
+ * The Hub menu's Contribute tab: the same ways in as the Contribute window,
+ * led by photo / file / link scanning (opens /submit/scan). Reporting and fixing happen right here (the menu sits over the page,
  * so "this page" is still the page you were on); adding opens the type's
  * submission page; contacting the team opens /contact.
  */
@@ -62,6 +63,16 @@ export function ContributePanel({
         </div>
         {view === 'add' ? (
           <div className="grid grid-cols-4 gap-1.5">
+            <LocalizedLink
+              to="/submit/scan"
+              onClick={onNavigate}
+              className="col-span-4 flex min-h-12 items-center justify-center gap-2 rounded-element bg-foreground px-2 py-1.5 text-background no-underline transition-colors hover:bg-foreground/90"
+            >
+              <Camera size={18} aria-hidden />
+              <span className="truncate text-13 font-bold">
+                {t('contribute.chooser.scanTitle', 'Add from a photo, file or link')}
+              </span>
+            </LocalizedLink>
             {submissionTypes.map((type) => {
               const Icon = type.icon;
               const label = t(`contributeForm.types.${type.id}`, type.label);
@@ -107,6 +118,15 @@ export function ContributePanel({
     view?: View;
     to?: string;
   }> = [
+    {
+      icon: Camera,
+      title: t('contribute.chooser.scanTitle', 'Add from a photo, file or link'),
+      body: t(
+        'contribute.chooser.scanBody',
+        'Take a photo, upload images or PDFs, or paste a link. We fill in the details.',
+      ),
+      to: '/submit/scan',
+    },
     {
       icon: Lightbulb,
       title: t('contribute.chooser.feedbackTitle', 'Report a problem or idea'),

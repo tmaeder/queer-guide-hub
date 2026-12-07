@@ -1,7 +1,7 @@
 /** Factual GayOut parsing. No editorial text, reviews, ratings or images. */
 import { parentRefOf } from './jsonld-parent-ref.ts'
 export type GayOutInventory = 'places' | 'events'
-export type GayOutTarget = 'venues' | 'organizations' | 'events'
+type GayOutTarget = 'venues' | 'organizations' | 'events'
 export interface GayOutSeed {
   url: string
   sourceId: string

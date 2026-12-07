@@ -10,7 +10,11 @@ vi.mock('@/pages/SubmitForm', () => ({
   default: () => <div data-testid="entity-form">Entity form</div>,
 }));
 vi.mock('@/components/contribute/FlyerScanBranch', () => ({
-  default: () => <div>scan branch</div>,
+  default: ({ onBack }: { onBack: () => void }) => (
+    <button type="button" onClick={onBack}>
+      scan branch
+    </button>
+  ),
 }));
 
 import AddSomethingBranch from '../AddSomethingBranch';
@@ -37,7 +41,21 @@ describe('AddSomethingBranch auth boundary', () => {
       </MemoryRouter>,
     );
 
-    await user.click(screen.getByRole('button', { name: /Scan a flyer or link/i }));
+    await user.click(screen.getByRole('button', { name: /Add from a photo, file or link/i }));
     expect(await screen.findByText('scan branch')).toBeTruthy();
+  });
+
+  it('opens scanning directly for /submit/scan and Back leaves the branch', async () => {
+    auth.user = { id: 'user-1' };
+    const user = userEvent.setup();
+    const onBack = vi.fn();
+    render(
+      <MemoryRouter>
+        <AddSomethingBranch initialType="scan" onBack={onBack} />
+      </MemoryRouter>,
+    );
+
+    await user.click(await screen.findByRole('button', { name: 'scan branch' }));
+    expect(onBack).toHaveBeenCalledTimes(1);
   });
 });

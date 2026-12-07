@@ -50,7 +50,7 @@ interface FetchedLogo {
  * The batch distinguishes a missing brand from upstream failures so it can
  * mark the former as attempted and retry the latter.
  */
-export type LogoProbeOutcome =
+type LogoProbeOutcome =
   | 'found'
   | 'not_indexed' // 404 with fallback=404 — logo.dev genuinely has no logo
   | 'unauthorized' // 401/403 — the token is missing, wrong or expired
