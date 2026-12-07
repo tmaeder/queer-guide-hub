@@ -32,3 +32,42 @@ begin
     perform cron.alter_job(r.jobid, schedule => r.schedule);
   end loop;
 end $$;
+
+-- Seven admin/quality maintenance jobs at one third of their previous
+-- frequency (measured avg runtime over 3 h in brackets). None feeds a public
+-- page in real time; gate snapshots stay well inside the 1 h staleness limit
+-- the CI gate enforces.
+--   marketplace-quality-dimensions            every 5 -> 15 min (46 s)
+--   marketplace-quality-completion-supervisor every 10 -> 30 min (119 s, 13 of 18 runs timed out)
+--   gate_snapshots_refresh                    every 10 -> 30 min (92 s)
+--   venue_thin_page_recompute                 every 10 -> 30 min (53 s)
+--   search_embeddings_reconcile               every 10 -> 30 min (61 s)
+--   event_venue_link                          every 5 -> 15 min (35 s)
+--   marketplace_facet_base_refresh            every 10 -> 30 min (77 s)
+-- Matched on coalesce(action->>'jobname', slug), as sync_automations_to_cron does.
+with want(jobname, sched) as (values
+  ('marketplace-quality-dimensions', '4-59/15 * * * *'),
+  ('marketplace-quality-completion-supervisor', '8-59/30 * * * *'),
+  ('gate_snapshots_refresh', '3-59/30 * * * *'),
+  ('venue_thin_page_recompute', '*/30 * * * *'),
+  ('search_embeddings_reconcile', '6-59/30 * * * *'),
+  ('event_venue_link', '*/15 * * * *'),
+  ('marketplace_facet_base_refresh', '*/30 * * * *'))
+update public.admin_automations a set schedule = w.sched
+from want w
+where coalesce(a.action->>'jobname', a.slug) = w.jobname and a.schedule is distinct from w.sched;
+
+do $$
+declare r record;
+begin
+  for r in
+    select j.jobid, a.schedule from cron.job j
+    join public.admin_automations a on coalesce(a.action->>'jobname', a.slug) = j.jobname
+    where j.jobname in ('marketplace-quality-dimensions','marketplace-quality-completion-supervisor',
+      'gate_snapshots_refresh','venue_thin_page_recompute','search_embeddings_reconcile',
+      'event_venue_link','marketplace_facet_base_refresh')
+      and j.schedule is distinct from a.schedule
+  loop
+    perform cron.alter_job(r.jobid, schedule => r.schedule);
+  end loop;
+end $$;
