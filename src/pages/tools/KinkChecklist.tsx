@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { useMyIntimateProfile } from '@/hooks/useIntimateProfile';
 import KinkChecklistPanel from '@/components/kinks/KinkChecklistPanel';
+import { KinkShareManager } from '@/components/kinks/KinkShareManager';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { PageLoadingState } from '@/components/layout/PageLoadingState';
 
@@ -67,6 +68,10 @@ export default function KinkChecklist() {
       </header>
 
       <KinkChecklistPanel />
+
+      <section className="mt-12 rounded-container bg-card p-6 shadow-soft">
+        <KinkShareManager />
+      </section>
     </PageContainer>
   );
 }

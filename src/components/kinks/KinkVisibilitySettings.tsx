@@ -11,15 +11,10 @@ export function KinkVisibilitySettings() {
       aria-labelledby="kink-visibility-heading"
       className="flex flex-col gap-4 rounded-container bg-card p-6 shadow-soft"
     >
-      <div>
-        <h3 id="kink-visibility-heading" className="flex items-center gap-2.5 font-semibold">
-          <CheckSquare size={18} aria-hidden className="shrink-0 text-muted-foreground" />
-          Interests & boundaries checklist
-        </h3>
-        <p className="text-sm text-muted-foreground">
-          Who sees each category. Your no's and hard limits are never shown to anyone.
-        </p>
-      </div>
+      <h3 id="kink-visibility-heading" className="flex items-center gap-2.5 font-semibold">
+        <CheckSquare size={18} aria-hidden className="shrink-0 text-muted-foreground" />
+        Interests & boundaries checklist
+      </h3>
       <KinkVisibilityStep />
     </section>
   );
