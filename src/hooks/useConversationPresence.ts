@@ -15,7 +15,7 @@ interface PresenceEntry {
 }
 
 // Ref-counted singleton channels keyed by topic. Multiple hook instances (e.g.
-// useGlobalPresence in both LayoutShell and MessagingInterface) MUST share one
+// two components watching one conversation) MUST share one
 // Supabase channel per topic — subscribing the same topic twice throws
 // "cannot add callbacks after subscribe()" and blanks the consumer via the
 // ErrorBoundary. Presence is inherently shared, so a singleton is also correct.
