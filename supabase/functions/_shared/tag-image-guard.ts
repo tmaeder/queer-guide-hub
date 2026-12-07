@@ -152,7 +152,7 @@ export function corroborates(
  * `crowd`, `march` are absent from PERSON_WORDS on purpose): a Pride march says
  * "this community", not "this person is bisexual".
  */
-export const IDENTITY_CATEGORIES = new Set([
+const IDENTITY_CATEGORIES = new Set([
   'Orientation',
   'Gender',
   'Relationship Structures',

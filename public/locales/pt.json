@@ -6670,8 +6670,8 @@
       "correctionBody": "Diz-nos o que está desatualizado, encerrado ou incorreto.",
       "addTitle": "Adicionar algo novo",
       "addBody": "Envia um espaço, evento, produto, pessoa ou artigo.",
-      "scanTitle": "Digitalizar um folheto ou ligação",
-      "scanBody": "Extrai vários envios de ficheiros ou de uma página web.",
+      "scanTitle": "Adicionar a partir de foto, arquivo ou link",
+      "scanBody": "Tire uma foto, envie imagens ou PDFs, ou cole um link. Nós preenchemos os detalhes.",
       "contactTitle": "Contactar a equipa",
       "contactBody": "Ajuda com a conta, parcerias, imprensa ou outra mensagem privada."
     },
@@ -6715,10 +6715,23 @@
       "heading": "Adicionar algo novo"
     },
     "scan": {
-      "heading": "Digitalizar um folheto ou ligação",
+      "heading": "Adicionar a partir de foto, arquivo ou link",
       "submitted": "{{count}} item enviado",
       "linked": "{{count}} associado a uma entrada existente",
-      "reviewNote": "Os envios são revistos antes da publicação."
+      "reviewNote": "Os envios são revistos antes da publicação.",
+      "takePhoto": "Tirar foto",
+      "chooseFiles": "Escolher arquivos",
+      "formats": "JPG, PNG, PDF, DOCX ou TXT",
+      "uploadTitle": "Enviar flyers, fotos ou documentos",
+      "uploadBody": "Arraste e solte aqui ou clique para escolher arquivos.",
+      "or": "ou",
+      "linkPlaceholder": "Cole um link: página do evento, Instagram, site do local, notícia",
+      "linkLabel": "Cole um link para escanear",
+      "scanLink": "Escanear link",
+      "processing": "Processando arquivo {{current}} de {{total}}…",
+      "uploading": "Enviando…",
+      "analyzing": "Lendo os detalhes…",
+      "analyzingHint": "Leva de 5 a 10 segundos por arquivo."
     }
   },
   "a11y": {

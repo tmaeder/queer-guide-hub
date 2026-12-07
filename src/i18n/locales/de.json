@@ -6670,8 +6670,8 @@
       "correctionBody": "Sag uns, was veraltet, geschlossen oder falsch ist.",
       "addTitle": "Etwas Neues hinzufügen",
       "addBody": "Reiche einen Ort, ein Event, ein Produkt, eine Person oder einen Artikel ein.",
-      "scanTitle": "Flyer oder Link scannen",
-      "scanBody": "Extrahiere mehrere Einreichungen aus Dateien oder einer Webseite.",
+      "scanTitle": "Per Foto, Datei oder Link hinzufügen",
+      "scanBody": "Mach ein Foto, lade Bilder oder PDFs hoch oder füge einen Link ein. Wir füllen die Details aus.",
       "contactTitle": "Team kontaktieren",
       "contactBody": "Kontohilfe, Partnerschaften, Presse oder eine andere private Nachricht."
     },
@@ -6715,10 +6715,23 @@
       "heading": "Etwas Neues hinzufügen"
     },
     "scan": {
-      "heading": "Flyer oder Link scannen",
+      "heading": "Per Foto, Datei oder Link hinzufügen",
       "submitted": "{{count}} Eintrag gesendet",
       "linked": "{{count}} mit einem bestehenden Eintrag verknüpft",
-      "reviewNote": "Einreichungen werden vor der Veröffentlichung geprüft."
+      "reviewNote": "Einreichungen werden vor der Veröffentlichung geprüft.",
+      "takePhoto": "Foto aufnehmen",
+      "chooseFiles": "Dateien auswählen",
+      "formats": "JPG, PNG, PDF, DOCX oder TXT",
+      "uploadTitle": "Flyer, Fotos oder Dokumente hochladen",
+      "uploadBody": "Hierher ziehen oder klicken, um Dateien auszuwählen.",
+      "or": "oder",
+      "linkPlaceholder": "Link einfügen: Eventseite, Instagram, Location-Website, News",
+      "linkLabel": "Link zum Scannen einfügen",
+      "scanLink": "Link scannen",
+      "processing": "Datei {{current}} von {{total}} wird verarbeitet…",
+      "uploading": "Wird hochgeladen…",
+      "analyzing": "Details werden gelesen…",
+      "analyzingHint": "Das dauert 5–10 Sekunden pro Datei."
     }
   },
   "a11y": {

@@ -33,9 +33,17 @@ describe('ContributeDialog branch routing', () => {
     expect(await screen.findByText(branchText)).toBeTruthy();
   });
 
-  it('keeps flyer scanning out of the root chooser', () => {
+  it('leads the root chooser with photo / file / link scanning', async () => {
+    const user = userEvent.setup();
     render(<ContributeDialog mode="page" />);
-    expect(screen.queryByRole('button', { name: /Scan a flyer or link/i })).toBeNull();
+
+    const buttons = screen.getAllByRole('button');
+    expect(buttons[0].textContent).toMatch(/Add from a photo, file or link/i);
+    await user.click(buttons[0]);
+    expect(await screen.findByText('add branch')).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(
+      /Add from a photo, file or link/i,
+    );
   });
 
   it('opens the contact branch directly for the durable /contact wrapper', async () => {
