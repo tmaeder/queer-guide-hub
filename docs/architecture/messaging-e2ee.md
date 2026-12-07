@@ -122,6 +122,31 @@ substitution").
   Reactions have no conversation id, so that feed stays table-wide; the
   client ignores reactions on messages it has not loaded.
 
-## Suggested next steps
+## Disappearing messages
 
-1. **Disappearing messages** (TTL column plus a purge cron).
+A conversation can carry a message timer: off, 24 hours, 7 days or 90 days
+(`conversations.message_ttl_seconds`).
+
+- **Server-stamped expiry.** A BEFORE INSERT trigger sets
+  `messages.expires_at = created_at + timer`. The client cannot set or move
+  it: the insert trigger overrides any value and `messages_guard_update`
+  keeps it on edit. Changing the timer does not touch messages already sent.
+- **Unreadable at once.** The messages SELECT policy hides rows past
+  `expires_at`, so an expired message stops loading and stops arriving
+  over realtime before the purge runs. The open chat drops it on a timer
+  (`useUnexpired`).
+- **Purged.** Cron `purge_expired_messages` (`*/5`, registered in
+  `admin_automations`) hard-deletes expired rows, ciphertext included;
+  reactions cascade, replies keep their row with the original shown as
+  gone (`reply_to_id` is `ON DELETE SET NULL`), and `last_message_id` is
+  re-pointed at the newest surviving message.
+- **Who changes it.** Only through `set_conversation_message_ttl()`: any
+  participant of a direct or match thread, only admins of a group, nobody
+  in a system thread. A direct UPDATE of the column raises
+  `message_ttl_rpc_only` (the conversations UPDATE policy would otherwise let
+  any participant write it). Each change posts a plaintext system notice
+  (`metadata.kind = 'message_ttl'`) so everyone sees who set what.
+- **Not covered.** A reported message keeps its evidence in the report (the
+  reporter shared it on purpose); screenshots and copies are outside our
+  reach; the system notices themselves are plaintext metadata (a duration,
+  never message content).

@@ -26,6 +26,8 @@ export interface Message {
   updated_at: string;
   edited_at: string | null;
   deleted_at: string | null;
+  /** Disappearing messages: server-stamped; the row is gone for everyone after this. */
+  expires_at?: string | null;
   reply_to_id: string | null;
   attachments: Record<string, unknown>[] | null;
   metadata: Record<string, unknown> | null;
@@ -77,6 +79,8 @@ export interface Conversation {
   description: string | null;
   /** Marks a system thread, e.g. 'travel_inbox' for the email-forwarding inbox. */
   system_kind?: string | null;
+  /** Disappearing-message timer in seconds; null = off. */
+  message_ttl_seconds?: number | null;
   participants?: ConversationParticipant[];
   last_message?: Message;
 }
