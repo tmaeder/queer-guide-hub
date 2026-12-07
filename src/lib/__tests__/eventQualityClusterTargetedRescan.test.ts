@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 const migration = readFileSync(
   resolve(
     process.cwd(),
-    'supabase/migrations/99991796663834_event_quality_cluster_targeted_rescan.sql',
+    'supabase/migrations/99991796667716_event_quality_cluster_targeted_rescan.sql',
   ),
   'utf8',
 );

@@ -33,13 +33,13 @@ begin
   end loop;
 end $$;
 
--- Seven admin/quality maintenance jobs at one third of their previous
+-- Six admin/quality maintenance jobs at one third of their previous
 -- frequency (measured avg runtime over 3 h in brackets). None feeds a public
--- page in real time; gate snapshots stay well inside the 1 h staleness limit
--- the CI gate enforces.
+-- page in real time. gate_snapshots_refresh is deliberately NOT here: the CI
+-- gates (scripts/lib/gate-rpc.mjs) reject a snapshot older than 30 min, so its
+-- cadence is owned by 99991796666187_next_tier_cron_load (every 20 min).
 --   marketplace-quality-dimensions            every 5 -> 15 min (46 s)
 --   marketplace-quality-completion-supervisor every 10 -> 30 min (119 s, 13 of 18 runs timed out)
---   gate_snapshots_refresh                    every 10 -> 30 min (92 s)
 --   venue_thin_page_recompute                 every 10 -> 30 min (53 s)
 --   search_embeddings_reconcile               every 10 -> 30 min (61 s)
 --   event_venue_link                          every 5 -> 15 min (35 s)
@@ -48,7 +48,6 @@ end $$;
 with want(jobname, sched) as (values
   ('marketplace-quality-dimensions', '4-59/15 * * * *'),
   ('marketplace-quality-completion-supervisor', '8-59/30 * * * *'),
-  ('gate_snapshots_refresh', '3-59/30 * * * *'),
   ('venue_thin_page_recompute', '*/30 * * * *'),
   ('search_embeddings_reconcile', '6-59/30 * * * *'),
   ('event_venue_link', '*/15 * * * *'),
@@ -64,7 +63,7 @@ begin
     select j.jobid, a.schedule from cron.job j
     join public.admin_automations a on coalesce(a.action->>'jobname', a.slug) = j.jobname
     where j.jobname in ('marketplace-quality-dimensions','marketplace-quality-completion-supervisor',
-      'gate_snapshots_refresh','venue_thin_page_recompute','search_embeddings_reconcile',
+      'venue_thin_page_recompute','search_embeddings_reconcile',
       'event_venue_link','marketplace_facet_base_refresh')
       and j.schedule is distinct from a.schedule
   loop
