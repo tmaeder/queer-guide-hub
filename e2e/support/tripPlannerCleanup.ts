@@ -5,6 +5,11 @@ export const TRIP_PROJECT = 'xqeacpakadqfxjxjcewc';
 export const TRIP_SUPABASE_URL = `https://${TRIP_PROJECT}.supabase.co`;
 export const tripAuthOptions = { persistSession: false, autoRefreshToken: false };
 
+const DISPOSABLE_ID = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
+const DISPOSABLE_EMAIL = /^trip-qa-(owner|viewer)-[a-f0-9]{12}@example\.test$/;
+// Never touch accounts that a run still in progress may be using.
+const STALE_AFTER_MS = 60 * 60 * 1000;
+
 export interface DisposableTripAccount {
   id: string;
   email: string;
@@ -24,6 +29,44 @@ export function recordTripAccount(account: DisposableTripAccount) {
   if (file) appendFileSync(file, JSON.stringify(account) + '\n', { mode: 0o600 });
 }
 
+/**
+ * Erase through `delete-account`, the path real members use. Every account owns
+ * an avatar in `public_image_uploads_r2`, whose foreign key restricts deleting
+ * the auth user until the R2 bytes are purged; only the edge function can do that.
+ */
+async function eraseDisposableAccount(
+  admin: ReturnType<typeof tripFixtureAdmin>,
+  { id, email }: DisposableTripAccount,
+) {
+  const profile = await admin.from('profiles').select('username').eq('user_id', id).maybeSingle();
+  if (profile.error) throw new Error('Could not read the disposable profile');
+
+  // generateLink returns the token without sending an email. The session goes
+  // on a separate client so `admin` keeps its service role.
+  const link = await admin.auth.admin.generateLink({ type: 'magiclink', email });
+  if (link.error || link.data.user?.id !== id)
+    throw new Error('Could not authorize disposable account deletion');
+  const member = tripFixtureAdmin();
+  const verified = await member.auth.verifyOtp({
+    type: 'magiclink',
+    token_hash: link.data.properties.hashed_token,
+  });
+  const session = verified.data.session;
+  if (verified.error || !session || session.user.id !== id)
+    throw new Error('Could not sign in to the disposable account');
+
+  const erased = await member.functions.invoke('delete-account', {
+    // An interrupted earlier attempt may already have removed the profile; the
+    // function then expects the email instead.
+    body: { confirmation: profile.data?.username ?? email },
+    headers: { Authorization: `Bearer ${session.access_token}` },
+  });
+  if (erased.error) {
+    const status = (erased.error as { context?: { status?: number } }).context?.status;
+    throw new Error(`Could not delete disposable account (${status ?? 'no response'})`);
+  }
+}
+
 export async function cleanupTripAccounts(
   admin: ReturnType<typeof tripFixtureAdmin>,
   accounts: DisposableTripAccount[],
@@ -31,10 +74,7 @@ export async function cleanupTripAccounts(
   const errors: unknown[] = [];
   for (const { id, email } of accounts) {
     try {
-      if (
-        !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(id) ||
-        !/^trip-qa-(owner|viewer)-[a-f0-9]{12}@example\.test$/.test(email)
-      ) {
+      if (!DISPOSABLE_ID.test(id) || !DISPOSABLE_EMAIL.test(email)) {
         throw new Error('Invalid disposable trip account record');
       }
       const account = await admin.auth.admin.getUserById(id);
@@ -59,9 +99,7 @@ export async function cleanupTripAccounts(
           throw new Error(`Could not verify cleanup of disposable ${table}`);
         }
       }
-      const removed = await admin.auth.admin.deleteUser(id);
-      if (removed.error && removed.error.status !== 404)
-        throw new Error('Could not delete disposable account');
+      await eraseDisposableAccount(admin, { id, email });
       const remaining = await admin.auth.admin.getUserById(id);
       if (remaining.error?.status !== 404)
         throw new Error('Could not verify disposable account deletion');
@@ -81,4 +119,36 @@ export async function cleanupRecordedTripAccounts() {
     .filter(Boolean)
     .map((line) => JSON.parse(line) as DisposableTripAccount);
   await cleanupTripAccounts(tripFixtureAdmin(), accounts);
+}
+
+/** Remove disposable accounts that earlier runs created but failed to delete. */
+export async function cleanupStaleTripAccounts(admin = tripFixtureAdmin(), now = Date.now()) {
+  const stale: DisposableTripAccount[] = [];
+  const perPage = 200;
+  // Finish listing before deleting, since deletions shift later pages.
+  for (let page = 1; ; page++) {
+    const listed = await admin.auth.admin.listUsers({ page, perPage });
+    if (listed.error) throw new Error('Could not list disposable accounts');
+    for (const user of listed.data.users) {
+      if (
+        user.email &&
+        DISPOSABLE_EMAIL.test(user.email) &&
+        now - Date.parse(user.created_at) > STALE_AFTER_MS
+      ) {
+        stale.push({ id: user.id, email: user.email });
+      }
+    }
+    if (listed.data.users.length < perPage) break;
+  }
+  await cleanupTripAccounts(admin, stale);
+  return stale.length;
+}
+
+export async function reconcileTripAccounts() {
+  const errors: unknown[] = [];
+  await cleanupRecordedTripAccounts().catch((error: unknown) => errors.push(error));
+  await cleanupStaleTripAccounts()
+    .then((count) => console.log(`Removed ${count} stale disposable trip accounts`))
+    .catch((error: unknown) => errors.push(error));
+  if (errors.length) throw new AggregateError(errors, 'Trip account reconciliation failed');
 }
