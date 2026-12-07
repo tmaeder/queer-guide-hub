@@ -7,10 +7,6 @@ import {
 } from '../presence';
 
 describe('channelName', () => {
-  it('returns presence:global for global scope', () => {
-    expect(channelName('global')).toBe('presence:global');
-  });
-
   it('embeds id for group/conversation/discovery', () => {
     expect(channelName('group', 'g1')).toBe('presence:group:g1');
     expect(channelName('conversation', 'c1')).toBe('presence:conversation:c1');
@@ -35,7 +31,6 @@ describe('shouldBroadcast', () => {
   };
 
   it('default visibility means no broadcasts (except conversations)', () => {
-    expect(shouldBroadcast('global', off)).toBe(false);
     expect(shouldBroadcast('group', off)).toBe(false);
     expect(shouldBroadcast('discovery', off)).toBe(false);
     // Conversation participants are always present.
@@ -43,13 +38,12 @@ describe('shouldBroadcast', () => {
   });
 
   it('respects per-scope flags when set', () => {
-    expect(shouldBroadcast('global', on)).toBe(true);
     expect(shouldBroadcast('group', on)).toBe(true);
     expect(shouldBroadcast('discovery', on)).toBe(true);
   });
 
   it('null/undefined visibility means no broadcasts', () => {
-    expect(shouldBroadcast('global', null)).toBe(false);
-    expect(shouldBroadcast('global', undefined)).toBe(false);
+    expect(shouldBroadcast('group', null)).toBe(false);
+    expect(shouldBroadcast('group', undefined)).toBe(false);
   });
 });

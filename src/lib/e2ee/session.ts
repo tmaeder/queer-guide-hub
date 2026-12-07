@@ -480,6 +480,63 @@ export async function deviceKeys(userIds: string[]): Promise<Map<string, string[
   return out;
 }
 
+// ── own devices (settings) ─────────────────────────────────────────────────
+
+export interface OwnDevice {
+  id: string;
+  createdAt: string;
+  /** Short fingerprint of the public key, to tell devices apart. */
+  keyId: string;
+  thisDevice: boolean;
+}
+
+/** Short, readable fingerprint of a public key: 4 groups of 4 hex characters. */
+export async function keyFingerprint(publicKey: string): Promise<string> {
+  const hash = new Uint8Array(
+    await crypto.subtle.digest('SHA-256', new TextEncoder().encode(publicKey)),
+  );
+  const hex = [...hash.slice(0, 8)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  return hex.match(/.{4}/g)!.join(' ').toUpperCase();
+}
+
+/**
+ * The signed-in user's active message devices, newest first. Does NOT register
+ * this browser: visiting settings must not mint a key.
+ */
+export async function listOwnDevices(me: string): Promise<OwnDevice[]> {
+  const [rows, local] = await Promise.all([
+    must(
+      untypedFrom('e2ee_devices')
+        .select('id, public_key, created_at')
+        .eq('user_id', me)
+        .is('revoked_at', null)
+        .order('created_at', { ascending: false }),
+    ),
+    loadDevice(me).catch(() => undefined),
+  ]);
+  return Promise.all(
+    ((rows as { id: string; public_key: string; created_at: string }[]) ?? []).map(async (r) => ({
+      id: r.id,
+      createdAt: r.created_at,
+      keyId: await keyFingerprint(r.public_key),
+      thisDevice: r.id === local?.id,
+    })),
+  );
+}
+
+/**
+ * Revoke one of the user's devices. It stops receiving keys for new messages;
+ * the next key sync in each conversation rotates past it. Revoking this
+ * browser's own device is sign-out's job (forgetDevice), so it is refused here.
+ */
+export async function revokeOwnDevice(me: string, deviceId: string): Promise<void> {
+  const local = await loadDevice(me).catch(() => undefined);
+  if (local?.id === deviceId) throw new Error('use sign out to remove this browser');
+  await must(untypedRpc('e2ee_revoke_device', { p_device: deviceId }));
+  convKeys.clear();
+  notify();
+}
+
 /** Test hook: drop module caches. */
 export function __resetE2EE() {
   devices.clear();
