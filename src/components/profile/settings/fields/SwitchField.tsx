@@ -32,11 +32,28 @@ export function SwitchField({
           <Label htmlFor={id}>
             <span className="text-sm font-medium">{label}</span>
           </Label>
-          {description && <p className="text-xs text-muted-foreground">{description}</p>}
-          {note && <p className="text-xs font-medium">{note}</p>}
+          {description && (
+            <p id={`${id}-description`} className="text-xs text-muted-foreground">
+              {description}
+            </p>
+          )}
+          {note && (
+            <p id={`${id}-note`} className="text-xs font-medium">
+              {note}
+            </p>
+          )}
         </div>
       </div>
-      <Switch id={id} checked={checked} onCheckedChange={onChange} disabled={disabled} />
+      <Switch
+        id={id}
+        checked={checked}
+        onCheckedChange={onChange}
+        disabled={disabled}
+        aria-describedby={
+          [description && `${id}-description`, note && `${id}-note`].filter(Boolean).join(' ') ||
+          undefined
+        }
+      />
     </div>
   );
 }

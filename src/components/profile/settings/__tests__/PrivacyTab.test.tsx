@@ -22,9 +22,16 @@ function withPrivacy(privacy_settings: Record<string, unknown>) {
   return { privacy_settings } as never;
 }
 
-function renderTab(fd: never = formData) {
+function renderTab(fd: never = formData, focusField?: string) {
   const onPrivacyChange = vi.fn();
-  render(<PrivacyTab formData={fd} hasPasskey={false} onPrivacyChange={onPrivacyChange} />);
+  render(
+    <PrivacyTab
+      formData={fd}
+      hasPasskey={false}
+      onPrivacyChange={onPrivacyChange}
+      focusField={focusField}
+    />,
+  );
   return onPrivacyChange;
 }
 
@@ -71,7 +78,9 @@ describe('PrivacyTab', () => {
     expect(screen.getByRole('switch', { name: /decorate my avatar/i })).toBeDisabled();
     expect(screen.getByRole('switch', { name: /open web/i })).toBeDisabled();
     expect(screen.getByText('Needs your profile set to Everyone.')).toBeTruthy();
-    expect(screen.getAllByText('Only you would see it.').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Only you would see it.')).toHaveLength(1); // Decorate only
+    expect(screen.getByText('Not available while your profile is Only me.')).toBeTruthy();
+    expect(screen.getByRole('switch', { name: /show my recent activity/i })).toBeDisabled();
     expect(screen.getByRole('switch', { name: /share birthday/i })).not.toBeDisabled();
   });
 
@@ -125,5 +134,103 @@ describe('PrivacyTab', () => {
     await userEvent.click(within(listbox).getByRole('option', { name: 'Members' }));
     expect(onPrivacyChange).toHaveBeenCalledTimes(3);
     expect(onPrivacyChange).not.toHaveBeenCalledWith('activity_visibility', expect.anything());
+  });
+
+  it.each([
+    [
+      /about you/i,
+      ['pronouns_visibility', 'flags_visibility', 'location_visibility', 'interests_visibility'],
+    ],
+    [/identity & relationships/i, ['identity_visibility', 'relationships_visibility']],
+    [/^activity/i, ['contributions_visibility', 'travel_visibility', 'social_visibility']],
+    [/^contact/i, ['contact_visibility']],
+  ])('row %s writes exactly its keys', async (name, keys) => {
+    const onPrivacyChange = renderTab();
+    const listbox = await openSelect(name);
+    await userEvent.click(within(listbox).getByRole('option', { name: 'Only me' }));
+    expect(onPrivacyChange.mock.calls.map((c) => c[0]).sort()).toEqual([...keys].sort());
+    for (const call of onPrivacyChange.mock.calls) expect(call[1]).toBe('private');
+  });
+
+  it.each([
+    [
+      'contributions_visibility',
+      { travel_visibility: 'public', social_visibility: 'public' },
+      /^activity/i,
+      'Everyone',
+    ],
+    [
+      'travel_visibility',
+      { contributions_visibility: 'public', social_visibility: 'public' },
+      /^activity/i,
+      'Everyone',
+    ],
+    [
+      'social_visibility',
+      { contributions_visibility: 'community', travel_visibility: 'community' },
+      /^activity/i,
+      'Members',
+    ],
+    ['contact_visibility', {}, /^contact/i, 'Friends'],
+  ])('unset %s shows its default', (_key, others, row, shown) => {
+    renderTab(withPrivacy({ profile_visibility: 'public', ...others }));
+    expect(screen.getByRole('combobox', { name: row })).toHaveTextContent(shown);
+  });
+
+  it('reads a legacy boolean on a row key', () => {
+    renderTab(withPrivacy({ profile_visibility: 'public', contact_visibility: 'false' }));
+    expect(screen.getByRole('combobox', { name: /^contact/i })).toHaveTextContent('Only me');
+  });
+
+  it('Open web is disabled at Members, with its reason', () => {
+    renderTab(withPrivacy({ profile_visibility: 'community' }));
+    expect(screen.getByRole('switch', { name: /open web/i })).toBeDisabled();
+    expect(screen.getByText('Needs your profile set to Everyone.')).toBeTruthy();
+  });
+
+  it('Decorate stays enabled when on under Only me, so it can be turned off', () => {
+    renderTab(withPrivacy({ profile_visibility: 'private', decorate_avatar: true }));
+    expect(screen.getByRole('switch', { name: /decorate my avatar/i })).not.toBeDisabled();
+    expect(screen.queryByText('Only you would see it.')).toBeNull();
+  });
+
+  it.each([
+    ['friends', 'Your recent activity is still visible to friends.'],
+    ['community', 'Your recent activity is still visible to members.'],
+    ['public', 'Your recent activity is still visible to members.'],
+  ])('recent activity left at %s under Only me says who still sees it', (level, note) => {
+    renderTab(withPrivacy({ profile_visibility: 'private', activity_visibility: level }));
+    const sw = screen.getByRole('switch', { name: /show my recent activity/i });
+    expect(sw).not.toBeDisabled();
+    expect(sw).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByText(note)).toBeTruthy();
+    expect(sw.getAttribute('aria-describedby')).toContain('activity_visibility-note');
+  });
+
+  it('says when row choices above the main level are kept, and links it to the main select', () => {
+    renderTab(withPrivacy({ profile_visibility: 'friends', contact_visibility: 'public' }));
+    const line = screen.getByText(/fine-tune choices above this level are kept/i);
+    expect(screen.getByRole('combobox', { name: /your profile/i })).toHaveAttribute(
+      'aria-describedby',
+      line.id,
+    );
+  });
+
+  it('does not show the kept line when nothing is above the main level', () => {
+    renderTab();
+    expect(screen.queryByText(/fine-tune choices above this level are kept/i)).toBeNull();
+  });
+
+  it('links the Only me line to the main select', () => {
+    renderTab(withPrivacy({ profile_visibility: 'private' }));
+    const line = screen.getByText(/members still see your username/i);
+    expect(
+      screen.getByRole('combobox', { name: /your profile/i }).getAttribute('aria-describedby'),
+    ).toContain(line.id);
+  });
+
+  it('an old link to a single key focuses the row that holds it', () => {
+    renderTab(formData, 'pronouns_visibility');
+    expect(document.activeElement).toBe(screen.getByRole('combobox', { name: /about you/i }));
   });
 });
