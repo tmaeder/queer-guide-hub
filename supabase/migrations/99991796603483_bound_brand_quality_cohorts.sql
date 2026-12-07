@@ -4,7 +4,7 @@ DO $patch$
 DECLARE source text;code text;patch record;
 BEGIN
  source:=pg_get_functiondef('public.refresh_business_brand_quality()'::regprocedure);
- code:=regexp_replace(source,'--[^'||chr(10)||']*','','g');
+ code:=regexp_replace(pg_get_functiondef('public.refresh_business_brand_quality()'::regprocedure),'--[^'||chr(10)||']*','','g');
  IF position('v_brand_ids uuid[]' IN code)>0 THEN RETURN;END IF;
  FOR patch IN SELECT * FROM (VALUES
 ('v_org_ids uuid[]; v_pending bigint;','v_org_ids uuid[]; v_brand_ids uuid[]; v_pending bigint;'),
