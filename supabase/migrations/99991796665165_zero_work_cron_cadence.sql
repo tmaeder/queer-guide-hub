@@ -235,7 +235,8 @@ begin
   end if;
 
   if position('created_at >= current_date - 30'
-              in pg_get_functiondef('public.generate_source_quality_alerts()'::regprocedure)) = 0 then
+              in regexp_replace(pg_get_functiondef('public.generate_source_quality_alerts()'::regprocedure),
+                                '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     raise exception 'generate_source_quality_alerts single-scan body not applied';
   end if;
 end
