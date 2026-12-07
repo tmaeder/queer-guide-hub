@@ -134,6 +134,8 @@ test('cluster refresh leaves previous snapshot readable until atomic replacement
     create table events(id uuid,description text,images text[],duplicate_of_id uuid);
     create table event_quality_description_clusters(fingerprint text,event_count int,sample text,refreshed_at timestamptz);
     create table event_quality_image_clusters(image_url text,event_count int,refreshed_at timestamptz);
+    create schema api_private;
+    create table api_private.event_quality_cluster_rescan(event_id uuid primary key,queued_at timestamptz not null default now());
     insert into events select md5(n::text)::uuid,'A shared official programme description',array['new-image'],null from generate_series(1,3)n;
     insert into event_quality_description_clusters values('previous',2,'Previous complete snapshot',now());
     insert into event_quality_image_clusters values('previous-image',2,now());`);
