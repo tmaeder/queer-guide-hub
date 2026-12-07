@@ -1,4 +1,5 @@
 import type { BrowserContext, Route } from '@playwright/test';
+import { fakeE2EEServer } from './e2eeFakeServer';
 
 const MESSAGE_ID = 'e2e00000-0000-4000-8000-0000000000f0';
 const OUTBOX_ID = 'e2e00000-0000-4000-8000-0000000000f1';
@@ -29,11 +30,16 @@ export async function preventMessageDelivery(context: BrowserContext, conversati
     reactionRequests: [] as Record<string, unknown>[],
     blockedWrites: [] as string[],
     messageId: MESSAGE_ID,
+    get e2ee() {
+      return e2ee;
+    },
     async finishReads() {
       finishing = true;
       await Promise.all(pendingReads);
     },
   };
+  // Key sync stays in the browser too (no devices/epochs written to prod).
+  const e2ee = await fakeE2EEServer(context);
   let reactions: Record<string, unknown>[] = [];
   let message: Record<string, unknown> | null = null;
   const deny = async (route: Route) => {

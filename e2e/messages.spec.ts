@@ -479,10 +479,18 @@ test.describe('/messages — unified inbox (signed in)', () => {
       timeout: 15_000,
     });
     expect(guard.chatRequests).toHaveLength(1);
+    // End-to-end encryption: the server receives ciphertext only, and the
+    // browser published a key for the thread before sending.
     expect(guard.chatRequests[0]).toMatchObject({
       conversation_id: SEED.conversationId,
-      content: body,
+      content: '',
+      key_epoch: 1,
     });
+    expect(typeof guard.chatRequests[0].ciphertext).toBe('string');
+    expect(JSON.stringify(guard.chatRequests[0])).not.toContain(body);
+    expect(guard.e2ee.rpcCalls).toEqual(
+      expect.arrayContaining(['e2ee_register_device', 'e2ee_publish_epoch']),
+    );
     expect(guard.chatRequests[0].sender_id).toMatch(UUID);
     expect(guard.reactionRequests).toHaveLength(1);
     expect(guard.reactionRequests[0]).toMatchObject({

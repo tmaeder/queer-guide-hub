@@ -97,7 +97,10 @@ export const MessageItem = ({
   const { t } = useTranslation();
   const [burst, setBurst] = useState<{ emoji: string; id: number } | null>(null);
   const isDeleted = !!message.deleted_at;
-  const jumbo = isDeleted ? 0 : message.message_type === 'sticker' ? 2 : jumboTier(message.content);
+  // Encrypted message this device cannot open (yet)
+  const locked = !isDeleted && (message.e2ee === 'pending' || message.e2ee === 'failed');
+  const jumbo =
+    isDeleted || locked ? 0 : message.message_type === 'sticker' ? 2 : jumboTier(message.content);
 
   const react = (emoji: string) => {
     onReaction(message.id, emoji);
@@ -210,6 +213,17 @@ export const MessageItem = ({
               {isDeleted ? (
                 <p className="text-sm italic opacity-70">
                   {t('chat.deleted', { defaultValue: 'Message deleted' })}
+                </p>
+              ) : locked ? (
+                <p className="text-sm italic opacity-70">
+                  {message.e2ee === 'pending'
+                    ? t('chat.e2ee.pending', {
+                        defaultValue:
+                          'Encrypted message. This device gets the key the next time another person in this conversation opens Queer Guide.',
+                      })
+                    : t('chat.e2ee.failed', {
+                        defaultValue: 'This encrypted message could not be opened.',
+                      })}
                 </p>
               ) : (
                 <p className="text-sm whitespace-pre-wrap break-words">{message.content}</p>
