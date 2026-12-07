@@ -49,7 +49,7 @@ vi.mock('@/hooks/useMailboxDelivery', () => ({
     refetch: mocks.receipt,
   }),
 }));
-vi.mock('@/hooks/useConversationPresence', () => ({ useGlobalPresence: () => new Set() }));
+vi.mock('@/hooks/useOnlineHeartbeat', () => ({ useOnlineMembers: () => new Set() }));
 vi.mock('@/hooks/useRailActions', () => ({ useRailActions: () => ({}) }));
 vi.mock('@/components/messaging/VibeEditor', () => ({ VibeEditor: () => <span>Messages</span> }));
 vi.mock('@/components/messaging/ComposeChooser', () => ({

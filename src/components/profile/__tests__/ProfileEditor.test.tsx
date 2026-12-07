@@ -41,6 +41,9 @@ vi.mock('@/components/profile/settings/ModerationSettings', () => ({
   ModerationSettings: () => null,
 }));
 vi.mock('@/components/profile/settings/DangerZone', () => ({ DangerZone: () => null }));
+vi.mock('@/components/profile/settings/MessageDevicesSettings', () => ({
+  MessageDevicesSettings: () => <div>Message devices</div>,
+}));
 vi.mock('@/components/profile/PhotoGallery', () => ({ PhotoGallery: () => null }));
 vi.mock('@/components/kinks/KinkVisibilitySettings', () => ({
   KinkVisibilitySettings: () => null,
@@ -128,6 +131,7 @@ describe('Settings workspace', () => {
     renderAt('/user/u1?edit=security');
     expect(screen.getByRole('heading', { name: 'Sign-in & security' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Username' })).toBeTruthy();
+    expect(screen.getByText('Message devices')).toBeTruthy();
     const password = screen.getByRole('button', { name: 'Change password' });
     expect(password).toHaveAttribute('aria-expanded', 'false');
     fireEvent.click(password);

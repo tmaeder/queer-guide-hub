@@ -26,6 +26,7 @@ import { KinkVisibilitySettings } from '@/components/kinks/KinkVisibilitySetting
 import { PhotoGallery } from '@/components/profile/PhotoGallery';
 import { DisplaySettings } from '@/components/profile/settings/DisplaySettings';
 import { BlockedUsersSettings } from '@/components/profile/settings/BlockedUsersSettings';
+import { MessageDevicesSettings } from '@/components/profile/settings/MessageDevicesSettings';
 import { ContentConsentSettings } from '@/components/profile/settings/ContentConsentSettings';
 import { BodyProfileEditor } from '@/components/profile/BodyProfileEditor';
 import { IntimateTab } from '@/components/profile/IntimateTab';
@@ -516,6 +517,7 @@ function ProfileSettingsContent({
             </Collapsible>
           </CardContent>
         </Card>
+        <MessageDevicesSettings />
       </>
     ) : section === 'notifications' ? (
       <>
