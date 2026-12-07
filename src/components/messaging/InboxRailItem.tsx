@@ -54,7 +54,14 @@ function usePreview(item: InboxItem): string {
       case 'voice':
         return `🎤 ${t('chat.preview.voice', { defaultValue: 'Voice message' })}`;
       default:
-        return item.preview;
+        // Encrypted messages reach the server blank, so there is no preview text.
+        // (last_sender_is_me is null when the thread has no message yet.)
+        return (
+          item.preview ||
+          (item.last_sender_is_me === null
+            ? ''
+            : t('chat.preview.encrypted', { defaultValue: 'Encrypted message' }))
+        );
     }
   })();
   if (item.last_sender_is_me && label) {
