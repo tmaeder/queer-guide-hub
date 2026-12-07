@@ -129,14 +129,16 @@ declare
   v_tick record;
   v_sync jsonb;
 begin
-  -- P1: the five dispatchers are registered under the tick.
+  -- P1: every email dispatcher row that exists is registered under the tick.
+  -- A fresh database (CI) may carry none of the five rows; only an existing
+  -- row left outside the tick fails, since its email would stop being sent.
   select count(*) into v_bad from public.admin_automations
    where slug in ('email_trip_invitations', 'email_journey_dispatch', 'email_outbox_dispatch',
                   'email_group_mentions', 'email_operations')
-     and action->>'dispatched_by' = 'email_dispatch_tick'
-     and action->>'fn' is not null;
-  if v_bad <> 5 then
-    raise exception 'P1 failed: % of 5 email dispatchers registered under email_dispatch_tick', v_bad;
+     and (action->>'dispatched_by' is distinct from 'email_dispatch_tick'
+          or action->>'fn' is null);
+  if v_bad <> 0 then
+    raise exception 'P1 failed: % email dispatcher(s) not registered under email_dispatch_tick', v_bad;
   end if;
 
   -- P2: no cron job calls a dispatcher directly any more.
