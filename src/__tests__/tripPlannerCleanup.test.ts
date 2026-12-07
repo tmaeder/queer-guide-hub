@@ -19,7 +19,10 @@ function fakeClient(
     alive.delete(ID);
     return { data: { success: true }, error: null as unknown };
   });
-  const deleteUser = vi.fn();
+  const deleteUser = vi.fn(async (id: string) => {
+    alive.delete(id);
+    return { error: null as { status: number } | null };
+  });
   const client = {
     auth: {
       admin: {
@@ -103,12 +106,17 @@ describe('disposable trip account cleanup', () => {
     );
   });
 
+  it('finishes the auth delete when delete-account timed out on it', async () => {
+    const { invoke, deleteUser } = fakeClient([{ id: ID, email: EMAIL, created_at: OLD }], 'x');
+    invoke.mockResolvedValueOnce({ data: null as never, error: { context: { status: 500 } } });
+    await expect(cleanupStaleTripAccounts(undefined, NOW)).resolves.toBe(1);
+    expect(deleteUser).toHaveBeenCalledExactlyOnceWith(ID);
+  });
+
   it('fails when the account could not be erased', async () => {
-    const { invoke } = fakeClient([{ id: ID, email: EMAIL, created_at: OLD }], 'x');
-    invoke.mockResolvedValueOnce({
-      data: null as never,
-      error: { context: { status: 500 } },
-    });
+    const { invoke, deleteUser } = fakeClient([{ id: ID, email: EMAIL, created_at: OLD }], 'x');
+    invoke.mockResolvedValueOnce({ data: null as never, error: { context: { status: 500 } } });
+    deleteUser.mockResolvedValueOnce({ error: { status: 500 } });
     await expect(cleanupStaleTripAccounts(undefined, NOW)).rejects.toThrow(
       'Trip regression cleanup failed',
     );
