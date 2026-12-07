@@ -12,6 +12,7 @@ import {
 } from '@/components/icons';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { submissionTypes } from '@/config/submissionRegistry';
+import { SubmissionStatusSummary } from '@/components/contribute/SubmissionStatusSummary';
 
 const FeedbackForm = lazy(() => import('@/components/contribute/FeedbackForm'));
 const CorrectionForm = lazy(() => import('@/components/contribute/CorrectionForm'));
@@ -177,6 +178,7 @@ export function ContributePanel({
 
   return (
     <div className="flex flex-col gap-0.5 px-1.5 py-2">
+      <SubmissionStatusSummary className="mb-1.5 bg-card" onNavigate={onNavigate} />
       {rows.map((row) =>
         row.to ? (
           <LocalizedLink key={row.title} to={row.to} onClick={onNavigate} className={rowClass}>

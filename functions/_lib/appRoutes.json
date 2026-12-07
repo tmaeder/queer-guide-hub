@@ -895,6 +895,7 @@
     "/feeds/u/:handle",
     "/go/:slug",
     "/manifest.json",
+    "/share-target",
     "/sitemap-brands.xml",
     "/sitemap-days.xml",
     "/sitemap-events.xml",

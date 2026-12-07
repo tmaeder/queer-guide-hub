@@ -6750,6 +6750,12 @@
       "uploading": "جارٍ الرفع…",
       "analyzing": "جارٍ قراءة التفاصيل…",
       "analyzingHint": "يستغرق ذلك 5–10 ثوانٍ لكل ملف."
+    },
+    "status": {
+      "label": "مساهماتك",
+      "inReview": "{{count}} قيد المراجعة",
+      "accepted": "{{count}} مقبولة",
+      "declined": "{{count}} مرفوضة"
     }
   },
   "a11y": {
