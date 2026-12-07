@@ -92,9 +92,8 @@ export function usePresenceSet(scope: PresenceScope, id?: string): Set<string> {
 
   const visibility = (profile?.presence_visibility ?? null) as PresenceVisibility | null;
   const broadcast = shouldBroadcast(scope, visibility);
-  const needsId = scope !== 'global';
   const userId = user?.id;
-  const ready = !!userId && (!needsId || !!id);
+  const ready = !!userId && !!id;
 
   // Keyed on the id, not the user object: Supabase hands out a new `user`
   // object on every TOKEN_REFRESHED, and depending on it tore the shared
@@ -113,9 +112,4 @@ export function usePresenceSet(scope: PresenceScope, id?: string): Set<string> {
 /** Presence for an open 1:1/group thread (always-on for participants). */
 export function useConversationPresence(conversationId: string | undefined): Set<string> {
   return usePresenceSet('conversation', conversationId);
-}
-
-/** App-wide presence of users who opted into the global dot. */
-export function useGlobalPresence(): Set<string> {
-  return usePresenceSet('global');
 }

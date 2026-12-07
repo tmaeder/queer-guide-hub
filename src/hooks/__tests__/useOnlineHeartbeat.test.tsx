@@ -48,10 +48,17 @@ describe('useOnlineHeartbeat', () => {
   });
 
   it('calls once and stops when not opted in, so the server clears any old beat', () => {
-    h.profile = { presence_visibility: { global_dot: true } };
+    h.profile = { presence_visibility: { in_groups: true } };
     renderHook(() => useOnlineHeartbeat());
     vi.advanceTimersByTime(HEARTBEAT_INTERVAL_MS * 3);
     expect(h.rpc).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps beating for the global dot too (it is the heartbeat now, not a channel)', () => {
+    h.profile = { presence_visibility: { global_dot: true } };
+    renderHook(() => useOnlineHeartbeat());
+    vi.advanceTimersByTime(HEARTBEAT_INTERVAL_MS * 2);
+    expect(h.rpc).toHaveBeenCalledTimes(3);
   });
 
   it('stops beating after unmount', () => {

@@ -24,7 +24,7 @@ vi.mock('@/hooks/useProfile', () => ({
   useProfile: () => ({ profile: { presence_visibility: { global_dot: true } } }),
 }));
 
-const { useConversationPresence, useGlobalPresence } = await import('../useConversationPresence');
+const { useConversationPresence } = await import('../useConversationPresence');
 const { useTripPresence } = await import('../useTripPresence');
 
 beforeEach(() => {
@@ -34,7 +34,6 @@ beforeEach(() => {
 describe('presence channels are private (99991796667029_private_presence_channels)', () => {
   it.each<[string, () => unknown, string]>([
     ['conversation', () => useConversationPresence('c1'), 'presence:conversation:c1'],
-    ['global', () => useGlobalPresence(), 'presence:global'],
     ['trip', () => useTripPresence('t1'), 'trip-presence:t1'],
   ])('%s presence joins %s privately', (_name, hook, topic) => {
     const { unmount } = renderHook(hook);
