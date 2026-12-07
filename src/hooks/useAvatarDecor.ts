@@ -45,10 +45,11 @@ export async function fetchAvatarDecorBatch(ids: string[]): Promise<Map<string, 
       .select('user_id, variant_id, side')
       .in('user_id', hankyIds)
       .is('revoked_at', null),
-    hankyColorMap(),
+    // Colour-map failure must not cost the member their flag ring either.
+    hankyColorMap().catch(() => null),
   ]);
   // A hanky failure must not cost the member their flag ring.
-  if (signalsError) return out;
+  if (signalsError || !colors) return out;
 
   for (const s of signals ?? []) {
     const colorId = colors.get(s.variant_id as string);

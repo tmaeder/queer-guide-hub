@@ -11,15 +11,23 @@ vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: null }) }));
 /** from().select().in().is() — awaitable at the end; records the .in() args. */
 function signalsQuery(result: { data: unknown; error: unknown }) {
   const inSpy = vi.fn();
+  const selectSpy = vi.fn();
+  const isSpy = vi.fn();
   const chain = {
-    select: () => chain,
+    select: (...args: unknown[]) => {
+      selectSpy(...args);
+      return chain;
+    },
     in: (...args: unknown[]) => {
       inSpy(...args);
       return chain;
     },
-    is: () => Promise.resolve(result),
+    is: (...args: unknown[]) => {
+      isSpy(...args);
+      return Promise.resolve(result);
+    },
   };
-  return { chain, inSpy };
+  return { chain, inSpy, selectSpy, isSpy };
 }
 
 // hankyColorMap() memoises at module level, so each test gets a fresh module.
@@ -60,7 +68,7 @@ describe('fetchAvatarDecorBatch', () => {
       ],
       error: null,
     });
-    const { chain, inSpy } = signalsQuery({
+    const { chain, inSpy, selectSpy, isSpy } = signalsQuery({
       data: [
         { user_id: 'a', variant_id: 'v-navy', side: 'left' },
         { user_id: 'a', variant_id: 'v-black', side: 'right' },
@@ -73,6 +81,8 @@ describe('fetchAvatarDecorBatch', () => {
     expect(untypedFrom).toHaveBeenCalledTimes(1);
     expect(untypedFrom).toHaveBeenCalledWith('user_hanky_signals');
     expect(inSpy).toHaveBeenCalledWith('user_id', ['a']);
+    expect(selectSpy).toHaveBeenCalledWith('user_id, variant_id, side');
+    expect(isSpy).toHaveBeenCalledWith('revoked_at', null);
     expect(out.get('a')!.hanky).toEqual([
       { colorId: 'black', side: 'right' },
       { colorId: 'navy', side: 'left' },
@@ -86,6 +96,21 @@ describe('fetchAvatarDecorBatch', () => {
       error: null,
     });
     untypedFrom.mockReturnValue(signalsQuery({ data: null, error: { message: 'boom' } }).chain);
+    const fetchBatch = await load();
+    const out = await fetchBatch(['a']);
+    expect(out.get('a')).toEqual({ flagIds: ['trans'], hanky: [] });
+  });
+
+  it('keeps the flags when the colour map cannot be loaded', async () => {
+    untypedRpc.mockResolvedValue({
+      data: [{ user_id: 'a', flags: ['trans'], show_hanky: true }],
+      error: null,
+    });
+    untypedFrom.mockReturnValue(
+      signalsQuery({ data: [{ user_id: 'a', variant_id: 'v-black', side: 'left' }], error: null })
+        .chain,
+    );
+    fetchHankyVariants.mockRejectedValue(new Error('variants down'));
     const fetchBatch = await load();
     const out = await fetchBatch(['a']);
     expect(out.get('a')).toEqual({ flagIds: ['trans'], hanky: [] });
