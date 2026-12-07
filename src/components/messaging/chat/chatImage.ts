@@ -1,4 +1,5 @@
 import { signPrivateImage } from '@/lib/privateImageStorage';
+import { decryptBlob } from '@/lib/e2ee/crypto';
 import { useQuery } from '@tanstack/react-query';
 import type { Message } from '@/hooks/useMessaging';
 
@@ -7,6 +8,8 @@ export interface ChatImageAttachment {
   path?: string;
   /** Direct URL (older shape). */
   url?: string;
+  /** File key for an end-to-end encrypted image; the stored bytes are ciphertext. */
+  key?: string;
   width?: number;
   height?: number;
 }
@@ -15,13 +18,20 @@ export interface ChatImageAttachment {
 export function imageAttachment(message: Message): ChatImageAttachment | null {
   const first = message.attachments?.[0];
   if (!first || typeof first !== 'object') return null;
-  const a = first as { url?: unknown; path?: unknown; width?: unknown; height?: unknown };
+  const a = first as {
+    url?: unknown;
+    path?: unknown;
+    key?: unknown;
+    width?: unknown;
+    height?: unknown;
+  };
   const path = typeof a.path === 'string' ? a.path : undefined;
   const url = typeof a.url === 'string' ? a.url : undefined;
   if (!path && !url) return null;
   return {
     path,
     url,
+    key: typeof a.key === 'string' ? a.key : undefined,
     width: typeof a.width === 'number' ? a.width : undefined,
     height: typeof a.height === 'number' ? a.height : undefined,
   };
@@ -30,15 +40,22 @@ export function imageAttachment(message: Message): ChatImageAttachment | null {
 /**
  * Viewable URL for a chat image. Private images are signed on demand (storage
  * RLS lets conversation participants read them); signed URLs last 1 h and are
- * cached for 50 min.
+ * cached for 50 min. Encrypted images (with `key`) are downloaded, decrypted in
+ * the browser and shown from a local blob URL, kept for the session.
  */
 export function useChatImageSrc(image: ChatImageAttachment): string | undefined {
   const { data } = useQuery({
-    queryKey: ['chat-image-url', image.path],
+    queryKey: ['chat-image-url', image.path, !!image.key],
     enabled: !!image.path,
-    staleTime: 50 * 60 * 1000,
+    staleTime: image.key ? Infinity : 50 * 60 * 1000,
+    gcTime: image.key ? Infinity : undefined,
     queryFn: async () => {
-      return signPrivateImage('user-photos', image.path!);
+      const signed = await signPrivateImage('user-photos', image.path!);
+      if (!image.key) return signed;
+      const res = await fetch(signed);
+      if (!res.ok) throw new Error(`chat image ${res.status}`);
+      const plain = await decryptBlob(new Uint8Array(await res.arrayBuffer()), image.key);
+      return URL.createObjectURL(new Blob([plain], { type: 'image/webp' }));
     },
   });
   return image.path ? data : image.url;

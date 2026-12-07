@@ -41,7 +41,8 @@ Deno.serve(async req => {
     if (accessError) throw accessError
     if (allowed !== true) return errorResponse('forbidden', 403, req)
     if (action === 'upload') {
-      const match = typeof body.dataUrl === 'string' && body.dataUrl.match(/^data:(image\/(?:jpeg|png|webp|gif|avif|heic|heif|svg\+xml));base64,([A-Za-z0-9+/=]+)$/)
+      // application/octet-stream: an end-to-end encrypted chat photo (src/lib/e2ee); opaque bytes.
+      const match = typeof body.dataUrl === 'string' && body.dataUrl.match(/^data:(image\/(?:jpeg|png|webp|gif|avif|heic|heif|svg\+xml)|application\/octet-stream);base64,([A-Za-z0-9+/=]+)$/)
       if (!match) return errorResponse('invalid_image', 400, req)
       const raw = atob(match[2])
       if (!raw.length || raw.length > 25 * 1024 * 1024) return errorResponse('image_too_large', 413, req)
