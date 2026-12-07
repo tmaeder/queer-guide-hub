@@ -489,7 +489,11 @@ test.describe('/messages — unified inbox (signed in)', () => {
     expect(typeof guard.chatRequests[0].ciphertext).toBe('string');
     expect(JSON.stringify(guard.chatRequests[0])).not.toContain(body);
     expect(guard.e2ee.rpcCalls).toEqual(
-      expect.arrayContaining(['e2ee_register_device', 'e2ee_publish_epoch']),
+      expect.arrayContaining([
+        'e2ee_register_device',
+        'e2ee_set_signing_key',
+        'e2ee_publish_epoch',
+      ]),
     );
     expect(guard.chatRequests[0].sender_id).toMatch(UUID);
     expect(guard.reactionRequests).toHaveLength(1);

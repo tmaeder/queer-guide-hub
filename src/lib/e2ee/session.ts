@@ -18,10 +18,14 @@ import {
   exportPublicKey,
   frankingTag,
   generateDeviceKeyPair,
+  generateSigningKeyPair,
   messageAad,
   newConversationKey,
   newFrankingKey,
+  sign,
+  signedData,
   unwrapConversationKey,
+  verify,
   wrapConversationKey,
   type ConversationKey,
 } from './crypto';
@@ -57,6 +61,14 @@ export interface E2EEPayload {
   f?: string;
 }
 
+/** Signed envelope: `b` is the JSON of an E2EEPayload, signed by device `d`. */
+interface SignedPayload {
+  v: 2;
+  b: string;
+  d: string;
+  s: string;
+}
+
 const devices = new Map<string, Promise<StoredDevice>>();
 const convKeys = new Map<string, Promise<ConvKeys>>();
 const heals = new Map<string, Promise<boolean>>();
@@ -89,12 +101,13 @@ export function ensureDevice(userId: string): Promise<StoredDevice> {
         .maybeSingle();
       // Only a definite "gone/revoked" answer replaces the key; a network
       // error must not mint a new device (that would orphan our history).
-      if (error || (data && !data.revoked_at)) return stored;
+      if (error) return stored;
+      if (data && !data.revoked_at) return withSigningKey(userId, stored);
     }
     const pair = await generateDeviceKeyPair();
     const publicKey = await exportPublicKey(pair.publicKey);
     const id = await must(untypedRpc<string>('e2ee_register_device', { p_public_key: publicKey }));
-    const device = { id, publicKey, privateKey: pair.privateKey };
+    const device = await withSigningKey(userId, { id, publicKey, privateKey: pair.privateKey });
     await saveDevice(userId, device);
     // Our own new key must not raise "a new device was added to your account".
     const pins = loadPins(userId);
@@ -107,6 +120,28 @@ export function ensureDevice(userId: string): Promise<StoredDevice> {
   devices.set(userId, p);
   p.catch(() => devices.delete(userId));
   return p;
+}
+
+/**
+ * Give a device a signing key (new devices, and devices made before message
+ * signatures). The server must accept the key before we use it, or we would
+ * sign with a key nobody can check. On failure the device sends unsigned and
+ * tries again on the next load.
+ */
+async function withSigningKey(userId: string, d: StoredDevice): Promise<StoredDevice> {
+  if (d.signingKey && d.signingPublic) return d;
+  try {
+    const pair = await generateSigningKeyPair();
+    const signingPublic = await exportPublicKey(pair.publicKey);
+    await must(
+      untypedRpc('e2ee_set_signing_key', { p_device: d.id, p_signing_key: signingPublic }),
+    );
+    const next = { ...d, signingKey: pair.privateKey, signingPublic };
+    await saveDevice(userId, next);
+    return next;
+  } catch {
+    return d;
+  }
 }
 
 /** Sign-out: revoke this browser's device and erase its private key. */
@@ -132,7 +167,7 @@ function updatePins(me: string, byUser: Map<string, string[]>) {
       dirty = true;
     } else if (keys.some((k) => !pin.keys.includes(k))) {
       // A key we never saw: could be a new phone — or a server-inserted key.
-      pins[uid] = { keys, verified: false, changed: true };
+      pins[uid] = { ...pin, keys, verified: false, changed: true };
       dirty = true;
     } else if (pin.keys.length !== keys.length) {
       pins[uid] = { ...pin, keys }; // a device was removed: not an attack vector
@@ -394,18 +429,33 @@ export async function encryptMessage(
   key_epoch: number;
   franking_tag: string;
   franking_key: string;
+  signed: boolean;
 } | null> {
   if (!(await heal(me, convId))) return null;
+  const device = await ensureDevice(me);
   const keys = await loadKeys(me, convId);
   const epoch = keys.current;
   const key = epoch !== null ? keys.epochs.get(epoch) : undefined;
   if (epoch === null || !key) throw new Error('e2ee_no_key');
   const f = newFrankingKey();
+  const aad = messageAad(convId, me, epoch);
+  const inner: E2EEPayload = { ...payload, f };
+  let value: E2EEPayload | SignedPayload = inner;
+  if (device.signingKey) {
+    const b = JSON.stringify(inner);
+    value = {
+      v: 2,
+      b,
+      d: device.id,
+      s: await sign(device.signingKey, signedData(aad, device.id, b)),
+    };
+  }
   return {
-    ciphertext: await encryptJson(key.key, { ...payload, f }, messageAad(convId, me, epoch)),
+    ciphertext: await encryptJson(key.key, value, aad),
     key_epoch: epoch,
     franking_tag: await frankingTag(f, convId, me, payload.c),
     franking_key: f,
+    signed: !!device.signingKey,
   };
 }
 
@@ -422,7 +472,7 @@ export async function decryptRow<
     metadata: Record<string, unknown> | null;
     attachments: Record<string, unknown>[] | null;
   },
->(me: string, row: T): Promise<T & { e2ee?: E2EEState; franking_key?: string }> {
+>(me: string, row: T): Promise<T & { e2ee?: E2EEState; franking_key?: string; signed?: boolean }> {
   if (!row.ciphertext || row.key_epoch == null) return row;
   try {
     let keys = await loadKeys(me, row.conversation_id);
@@ -432,11 +482,20 @@ export async function decryptRow<
     }
     const key = keys.epochs.get(row.key_epoch);
     if (!key) return { ...row, content: '', e2ee: 'pending' };
-    const p = await decryptJson<E2EEPayload>(
-      key.key,
-      row.ciphertext,
-      messageAad(row.conversation_id, row.sender_id, row.key_epoch),
-    );
+    const aad = messageAad(row.conversation_id, row.sender_id, row.key_epoch);
+    const raw = await decryptJson<E2EEPayload | SignedPayload>(key.key, row.ciphertext, aad);
+    let p: E2EEPayload;
+    let signed = false;
+    if ((raw as SignedPayload).v === 2) {
+      const env = raw as SignedPayload;
+      if (!(await verifySender(me, row.sender_id, env.d, signedData(aad, env.d, env.b), env.s))) {
+        return { ...row, content: '', e2ee: 'failed' };
+      }
+      p = JSON.parse(env.b) as E2EEPayload;
+      signed = true;
+    } else {
+      p = raw as E2EEPayload;
+    }
     const content = typeof p.c === 'string' ? p.c : '';
     // A sender whose tag does not match the text could never be reported:
     // treat it like a broken message rather than showing unreportable text.
@@ -453,11 +512,59 @@ export async function decryptRow<
       metadata: p.m ?? null,
       attachments: p.a ?? null,
       franking_key: p.f,
+      signed,
       e2ee: 'ok',
     };
   } catch {
     return { ...row, content: '', e2ee: 'failed' };
   }
+}
+
+const signers = new Map<
+  string,
+  Promise<{ user_id: string; public_key: string; signing_key: string | null } | null>
+>();
+
+/**
+ * Check a message signature: the signing device must belong to the sender and
+ * its key must match the one this browser pinned for that device. A changed
+ * key fails the message and raises "security code changed".
+ */
+async function verifySender(
+  me: string,
+  senderId: string,
+  deviceId: string,
+  data: string,
+  signature: string,
+): Promise<boolean> {
+  let p = signers.get(deviceId);
+  if (!p) {
+    p = must(
+      untypedFrom('e2ee_devices')
+        .select('user_id, public_key, signing_key')
+        .eq('id', deviceId)
+        .maybeSingle(),
+    ) as Promise<{ user_id: string; public_key: string; signing_key: string | null } | null>;
+    signers.set(deviceId, p);
+    p.catch(() => signers.delete(deviceId));
+  }
+  const d = await p;
+  if (!d?.signing_key || d.user_id !== senderId) return false;
+  const pins = loadPins(me);
+  const pin = pins[senderId];
+  const pinned = pin?.signing?.[d.public_key];
+  if (pinned && pinned !== d.signing_key) {
+    pins[senderId] = { ...pin, verified: false, changed: true };
+    savePins(me, pins);
+    notify();
+    return false;
+  }
+  if (!(await verify(d.signing_key, data, signature))) return false;
+  if (pin && !pinned) {
+    pins[senderId] = { ...pin, signing: { ...pin.signing, [d.public_key]: d.signing_key } };
+    savePins(me, pins);
+  }
+  return true;
 }
 
 /** Is this conversation end-to-end encrypted (has a published key)? */
@@ -542,4 +649,5 @@ export function __resetE2EE() {
   devices.clear();
   convKeys.clear();
   heals.clear();
+  signers.clear();
 }
