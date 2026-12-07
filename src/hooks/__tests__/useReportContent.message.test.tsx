@@ -37,4 +37,28 @@ describe('useReportContent — messages', () => {
       p_franking_key: 'fk',
     });
   });
+
+  it('sends earlier messages as p_context only when included', async () => {
+    rpc.mockClear();
+    const { result } = renderHook(() => useReportContent(), { wrapper });
+    result.current.mutate({
+      contentType: 'message',
+      contentId: 'm2',
+      reason: 'Other',
+      evidence: {
+        content: 'x',
+        context: [
+          { messageId: 'm0', content: 'before', frankingKey: 'k0' },
+          { messageId: 'm1', content: 'plain' },
+        ],
+      },
+    });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(rpc.mock.calls[0][1]).toMatchObject({
+      p_context: [
+        { message_id: 'm0', content: 'before', franking_key: 'k0' },
+        { message_id: 'm1', content: 'plain', franking_key: null },
+      ],
+    });
+  });
 });

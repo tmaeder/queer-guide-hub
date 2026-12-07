@@ -48,6 +48,15 @@ interface MessageItemProps {
   onEdit: (message: Message) => void;
   onDelete: (messageId: string) => void;
   onScrollToMessage: (messageId: string) => void;
+  /** Up to 5 readable messages before this one, offered as report context. */
+  reportContext?: () => ReportContextMessage[];
+}
+
+export interface ReportContextMessage {
+  id: string;
+  name: string;
+  content: string;
+  frankingKey?: string;
 }
 
 interface GroupedReaction {
@@ -95,10 +104,12 @@ export const MessageItem = ({
   onEdit,
   onDelete,
   onScrollToMessage,
+  reportContext,
 }: MessageItemProps) => {
   const { t } = useTranslation();
   const [burst, setBurst] = useState<{ emoji: string; id: number } | null>(null);
   const [reporting, setReporting] = useState(false);
+  const [contextMessages, setContextMessages] = useState<ReportContextMessage[]>([]);
   const isDeleted = !!message.deleted_at;
   // Encrypted message this device cannot open (yet)
   const locked = !isDeleted && (message.e2ee === 'pending' || message.e2ee === 'failed');
@@ -310,7 +321,10 @@ export const MessageItem = ({
                     size="sm"
                     className="h-6 w-6 p-0"
                     aria-label={t('chat.report', { defaultValue: 'Report message' })}
-                    onClick={() => setReporting(true)}
+                    onClick={() => {
+                      setContextMessages(reportContext?.() ?? []);
+                      setReporting(true);
+                    }}
                   >
                     <Flag size={13} />
                   </Button>
@@ -365,6 +379,7 @@ export const MessageItem = ({
           open={reporting}
           onOpenChange={setReporting}
           contentType="message"
+          contextMessages={contextMessages}
           contentId={message.id}
           targetUserId={message.sender_id}
           evidence={
