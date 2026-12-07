@@ -29,8 +29,6 @@ export interface PrivacySettings {
   flags_visibility?: string;
   /** Draw chosen flags as a ring on the avatar everywhere it shows (default off). */
   flags_on_avatar?: boolean;
-  /** Draw the worn hanky as a pocket pin on the avatar, for opted-in 18+ viewers (default off). */
-  hanky_on_avatar?: boolean;
   /** Who sees location (default public). */
   location_visibility?: string;
   /** Who sees website + social links (default friends). */

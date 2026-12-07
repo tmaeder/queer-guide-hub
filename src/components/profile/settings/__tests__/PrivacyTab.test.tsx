@@ -35,19 +35,8 @@ describe('PrivacyTab', () => {
     expect(onPrivacyChange).toHaveBeenCalledWith('flags_on_avatar', true);
   });
 
-  it('shows the hanky switch only to hanky wearers', () => {
-    const { rerender } = render(
-      <PrivacyTab formData={formData} hasPasskey={false} onPrivacyChange={vi.fn()} />,
-    );
-    expect(screen.queryByRole('switch', { name: /hanky pocket on my avatar/i })).toBeNull();
-    rerender(
-      <PrivacyTab
-        formData={formData}
-        hasPasskey={false}
-        onPrivacyChange={vi.fn()}
-        showHankyToggle
-      />,
-    );
-    expect(screen.getByRole('switch', { name: /hanky pocket on my avatar/i })).toBeInTheDocument();
+  it('has no hanky switch (that opt-in lives on the intimate profile)', () => {
+    render(<PrivacyTab formData={formData} hasPasskey={false} onPrivacyChange={vi.fn()} />);
+    expect(screen.queryByRole('switch', { name: /hanky/i })).toBeNull();
   });
 });

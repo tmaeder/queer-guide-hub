@@ -17,10 +17,10 @@ export function useMyIntimateProfile() {
     enabled: !!user,
     queryFn: async (): Promise<IntimateProfile | null> => {
       if (!user) return null;
-      // Own row only: whether the presence safety notice was accepted is not
-      // something other members need to read.
+      // Own row only: whether the presence safety notice was accepted, and the
+      // avatar hanky opt-in, are not things other members need to read.
       const { data, error } = await untypedFrom('intimate_profiles')
-        .select(`${SELECT}, presence_safety_acknowledged_at`)
+        .select(`${SELECT}, presence_safety_acknowledged_at, hanky_on_avatar`)
         .eq('id', user.id)
         .maybeSingle();
       if (error) throw error;

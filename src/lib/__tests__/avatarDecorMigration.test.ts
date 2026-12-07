@@ -50,10 +50,24 @@ describe('avatar_decor migration', () => {
     expect(fn).toMatch(/g\.flags_vis = 'community' and g\.viewer is not null/);
   });
 
-  it('never allows the hanky pin for a signed-out viewer', () => {
-    expect(fn).toMatch(
-      /coalesce\(g\.viewer is not null and g\.ps -> 'hanky_on_avatar' = 'true'::jsonb, false\)/,
+  it('keeps the hanky opt-in on intimate_profiles, off by default', () => {
+    expect(norm(sql)).toContain(
+      'alter table public.intimate_profiles add column if not exists hanky_on_avatar boolean not null default false;',
     );
+  });
+
+  it('allows the hanky pin only to an eligible viewer, for an approved opted-in wearer', () => {
+    const n = norm(fn);
+    expect(n).toContain(
+      'coalesce( g.viewer is not null and api_private.is_intimate_eligible(g.viewer)',
+    );
+    expect(n).toContain('ip.id = g.user_id and ip.hanky_on_avatar');
+    expect(n).toContain('ip.opted_in_at is not null');
+    expect(n).toContain("ip.moderation_status = 'approved'), false)");
+  });
+
+  it('never reads the hanky opt-in from privacy_settings (every member can read it)', () => {
+    expect(fn).not.toContain("'hanky_on_avatar'");
   });
 
   it('is not executable by PUBLIC', () => {

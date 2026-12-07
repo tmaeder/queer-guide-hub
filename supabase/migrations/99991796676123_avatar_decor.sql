@@ -6,14 +6,24 @@
 --            privacy_settings.flags_on_avatar = true AND the viewer passes both
 --            profile_visibility and flags_visibility (same tiers as
 --            get_public_profile_safe). Otherwise '{}'.
--- show_hanky true when the member opted in with privacy_settings.hanky_on_avatar
---            and the viewer is signed in. This is permission from the WEARER only;
---            the client still reads user_hanky_signals directly, so RLS
---            user_hanky_signals_members_read decides whether the VIEWER may see
---            any colour. No rule is copied here.
+-- show_hanky true when the member opted in with intimate_profiles.hanky_on_avatar
+--            (their intimate profile opted in and approved) AND the viewer is an
+--            eligible intimate member (api_private.is_intimate_eligible, the same
+--            predicate RLS intimate_profiles_read uses). The opt-in lives on
+--            intimate_profiles, not profiles.privacy_settings: privacy_settings is
+--            readable by every signed-in member, so a flag there would tell all of
+--            them who wears a hanky code. The client still reads user_hanky_signals
+--            directly, so RLS user_hanky_signals_members_read decides which colour
+--            the viewer may see.
 --
 -- A block in either direction returns no row. At most 100 ids are read.
 -- Rendered at view time only; nothing here is ever written into avatar_url.
+
+alter table public.intimate_profiles
+  add column if not exists hanky_on_avatar boolean not null default false;
+
+comment on column public.intimate_profiles.hanky_on_avatar is
+  'Wearer allows their hanky pocket pin on their avatar (avatar_decor). Off by default. Lives here, not in profiles.privacy_settings, because privacy_settings is readable by every signed-in member.';
 
 create or replace function public.avatar_decor(p_user_ids uuid[])
 returns table (user_id uuid, flags text[], show_hanky boolean)
@@ -71,13 +81,22 @@ as $function$
            then g.flags
            else '{}'::text[]
          end,
-         coalesce(g.viewer is not null and g.ps -> 'hanky_on_avatar' = 'true'::jsonb, false)
+         coalesce(
+           g.viewer is not null
+           and api_private.is_intimate_eligible(g.viewer)
+           and exists (
+             select 1 from public.intimate_profiles ip
+              where ip.id = g.user_id
+                and ip.hanky_on_avatar
+                and ip.opted_in_at is not null
+                and ip.moderation_status = 'approved'),
+           false)
     from gated g;
 $function$;
 
 comment on function public.avatar_decor(uuid[]) is
   'Flags and hanky-pin permission for avatars, per viewer. Opt-in only '
-  '(privacy_settings.flags_on_avatar / hanky_on_avatar). Never written into avatar_url.';
+  '(privacy_settings.flags_on_avatar / intimate_profiles.hanky_on_avatar). Never written into avatar_url.';
 
 revoke all on function public.avatar_decor(uuid[]) from public;
 grant execute on function public.avatar_decor(uuid[]) to anon, authenticated, service_role;

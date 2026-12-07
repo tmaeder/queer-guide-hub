@@ -15,10 +15,6 @@ vi.mock('@/hooks/useProfile', () => ({
   useProfile: () => ({ updateProfile: state.updateProfile, refetchProfile: vi.fn() }),
 }));
 vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: vi.fn() }) }));
-vi.mock('@/hooks/useHankySignals', async (orig) => ({
-  ...(await orig<typeof import('@/hooks/useHankySignals')>()),
-  useMyHankySignals: () => ({ data: {} }),
-}));
 vi.mock('@/components/profile/settings/BasicInfoTab', () => ({
   BasicInfoTab: ({
     formData,

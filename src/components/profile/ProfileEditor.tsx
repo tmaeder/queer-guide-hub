@@ -9,7 +9,6 @@ import { Camera, Check, ChevronDown, Hash, Sparkles } from '@/components/icons';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { useAuth } from '@/hooks/useAuth';
 import { useProfile } from '@/hooks/useProfile';
-import { useMyHankySignals } from '@/hooks/useHankySignals';
 import { useToast } from '@/hooks/use-toast';
 import { OptimizedLoader } from '@/components/loading/OptimizedLoader';
 import { ErrorBoundary, SectionErrorFallback } from '@/components/error/ErrorBoundary';
@@ -203,7 +202,6 @@ function ProfileSettingsContent({
   autoFocus = true,
 }: ContentProps) {
   const { t } = useTranslation();
-  const { data: myHanky } = useMyHankySignals();
   const px = profile as ProfileX | null | undefined;
   const [formData, setFormData] = useState<ProfileFormData>(() => initFormData(profile));
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
@@ -433,7 +431,6 @@ function ProfileSettingsContent({
           onPrivacyChange={handlePrivacyChange}
           focusField={focusField}
           showSecurity={false}
-          showHankyToggle={Object.keys(myHanky ?? {}).length > 0}
         />
         <KinkVisibilitySettings />
         <ContentConsentSettings />
