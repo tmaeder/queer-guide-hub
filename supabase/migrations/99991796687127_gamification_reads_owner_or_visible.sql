@@ -51,6 +51,9 @@ grant select (user_id, total_points, weekly_delta, monthly_delta, level,
 do $verify$
 declare
   v_bad text;
+  -- Restore the caller's role, not RESET ROLE: under `db push` that drops back to
+  -- the CLI login role (see 99991796686541).
+  v_role text := current_user;
 begin
   select string_agg(tablename || '.' || policyname, ', ') into v_bad
     from pg_policies
@@ -79,6 +82,6 @@ begin
      from public.user_community_score limit 1;
   perform achievement_slug, earned_at from public.user_achievements limit 1;
   perform * from public.user_gamification limit 1;
-  reset role;
+  execute format('set local role %I', v_role);
 end
 $verify$;
