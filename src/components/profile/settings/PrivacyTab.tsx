@@ -234,16 +234,16 @@ export function PrivacyTab({
                 onChange={(v) => onPrivacyChange('open_web', v)}
               />
               <SwitchField
-                id="flags_on_avatar"
+                id="decorate_avatar"
                 icon={Flag}
-                label="Show my flags on my avatar"
-                description={`Your flags as a ring around your avatar, everywhere it shows. Seen by: ${
+                label="Decorate my avatar"
+                description={`Your flags as a ring around your avatar, wherever it shows. Seen by: ${
                   VISIBILITY_OPTIONS.find(
                     (o) => o.value === normalizeVisibility(ps.flags_visibility, 'public'),
                   )?.label ?? 'Everyone'
-                }.`}
-                checked={ps.flags_on_avatar === true}
-                onChange={(v) => onPrivacyChange('flags_on_avatar', v)}
+                }. If you wear a hanky code, a pocket on your avatar too — only other opted-in 18+ members see that.`}
+                checked={ps.decorate_avatar === true}
+                onChange={(v) => onPrivacyChange('decorate_avatar', v)}
               />
             </div>
           </CardContent>

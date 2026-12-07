@@ -30,31 +30,6 @@ export function useMyIntimateProfile() {
 }
 
 /**
- * Own avatar hanky opt-in, read on its own so a missing column (frontend live
- * before the migration) turns the switch off instead of breaking the whole
- * intimate profile. Any error reads as false. Prefix-invalidated by the upsert
- * via ['intimate-profile', 'me'].
- */
-export function useMyHankyOnAvatar() {
-  const { user } = useAuth();
-  return useQuery({
-    queryKey: ['intimate-profile', 'me', 'hanky-on-avatar', user?.id],
-    enabled: !!user,
-    queryFn: async (): Promise<boolean> => {
-      try {
-        const { data, error } = await untypedFrom('intimate_profiles')
-          .select('hanky_on_avatar')
-          .eq('id', user!.id)
-          .maybeSingle();
-        return !error && data?.hanky_on_avatar === true;
-      } catch {
-        return false;
-      }
-    },
-  });
-}
-
-/**
  * True when the dating layer of `userId`'s profile may be shown to the viewer:
  * the viewer is opted in and RLS (`intimate_profiles_mutual_read`: opted-in,
  * approved, unblocked) returns the target's row. A failed read hides the tab.

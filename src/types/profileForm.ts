@@ -27,8 +27,11 @@ export interface PrivacySettings {
   pronouns_visibility?: string;
   /** Who sees chosen pride flags (default public — same rationale as pronouns). */
   flags_visibility?: string;
-  /** Draw chosen flags as a ring on the avatar everywhere it shows (default off). */
-  flags_on_avatar?: boolean;
+  /**
+   * Decorate the avatar wherever it shows (default off): chosen flags as a ring,
+   * plus a hanky pocket pin for eligible intimate members when one is worn.
+   */
+  decorate_avatar?: boolean;
   /** Who sees location (default public). */
   location_visibility?: string;
   /** Who sees website + social links (default friends). */

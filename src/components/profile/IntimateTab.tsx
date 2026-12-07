@@ -7,7 +7,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import {
   useIntimateKinkTags,
-  useMyHankyOnAvatar,
   useMyIntimateProfile,
   useMyIntimateText,
   useOptOutIntimateProfile,
@@ -17,8 +16,7 @@ import {
 import { FlatFieldGroup } from '@/components/ui/FlatFieldGroup';
 import { Skeleton } from '@/components/ui/skeleton';
 import { HankyCodePicker } from '@/components/intimate/HankyCodePicker';
-import { roleFromHanky, useMyHankySignals } from '@/hooks/useHankySignals';
-import { SwitchField } from '@/components/profile/settings/fields';
+import { roleFromHanky } from '@/hooks/useHankySignals';
 import { IntimateStepFields, type IntimateDraft } from '@/components/intimate/IntimateStepFields';
 import { INTO_TAGS as FALLBACK_INTO } from '@/assets/intimate/options';
 import { getGenitalPictogramSet } from '@/assets/intimate/pictograms';
@@ -53,8 +51,6 @@ export function IntimateTab({ dateOfBirth }: { dateOfBirth?: string | null } = {
   const { data: me, isLoading } = useMyIntimateProfile();
   const { data: existingText } = useMyIntimateText();
   const { data: kinkTags } = useIntimateKinkTags();
-  const { data: worn } = useMyHankySignals();
-  const { data: hankyOnAvatar = false } = useMyHankyOnAvatar();
   const upsert = useUpsertIntimateProfile();
   const setText = useSetIntimateText();
   const optOut = useOptOutIntimateProfile();
@@ -229,7 +225,8 @@ export function IntimateTab({ dateOfBirth }: { dateOfBirth?: string | null } = {
         <CardHeader>
           <CardTitle icon={Tag}>Your hanky code</CardTitle>
           <p className="text-sm text-muted-foreground">
-            Your pockets set your role: left is top, right is bottom, both is vers.
+            Your pockets set your role: left is top, right is bottom, both is vers. To show your
+            pocket on your avatar, turn on Decorate my avatar under Privacy.
           </p>
         </CardHeader>
         <CardContent className="flex flex-col gap-6">
@@ -238,27 +235,6 @@ export function IntimateTab({ dateOfBirth }: { dateOfBirth?: string | null } = {
               onWornChange={(signals) => upsert.mutate({ role: roleFromHanky(signals) })}
             />
           </section>
-          {Object.keys(worn ?? {}).length > 0 && (
-            <SwitchField
-              id="hanky_on_avatar"
-              label="Show my hanky pocket on my avatar"
-              description="A small pocket in your hanky colour on your avatar. Only other opted-in 18+ members see it."
-              checked={hankyOnAvatar}
-              onChange={(v) =>
-                upsert.mutate(
-                  { hanky_on_avatar: v },
-                  {
-                    onError: (e) =>
-                      toast({
-                        title: 'Could not save',
-                        description: String(e),
-                        variant: 'destructive',
-                      }),
-                  },
-                )
-              }
-            />
-          )}
         </CardContent>
       </Card>
 

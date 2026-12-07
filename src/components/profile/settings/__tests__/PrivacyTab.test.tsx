@@ -26,17 +26,13 @@ describe('PrivacyTab', () => {
     expect(container).toBeTruthy();
   });
 
-  it('turns the flag ring on', async () => {
+  it('one switch decorates the avatar (flag ring and hanky pin), off when absent', async () => {
     const onPrivacyChange = vi.fn();
     render(<PrivacyTab formData={formData} hasPasskey={false} onPrivacyChange={onPrivacyChange} />);
-    const sw = screen.getByRole('switch', { name: /show my flags on my avatar/i });
+    const sw = screen.getByRole('switch', { name: /decorate my avatar/i });
     expect(sw).toHaveAttribute('aria-checked', 'false');
     await userEvent.click(sw);
-    expect(onPrivacyChange).toHaveBeenCalledWith('flags_on_avatar', true);
-  });
-
-  it('has no hanky switch (that opt-in lives on the intimate profile)', () => {
-    render(<PrivacyTab formData={formData} hasPasskey={false} onPrivacyChange={vi.fn()} />);
+    expect(onPrivacyChange).toHaveBeenCalledWith('decorate_avatar', true);
     expect(screen.queryByRole('switch', { name: /hanky/i })).toBeNull();
   });
 });
