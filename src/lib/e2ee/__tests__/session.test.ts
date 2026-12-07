@@ -20,6 +20,7 @@ function from(table: string) {
     in: (c: string, vs: unknown[]) => (filters.push((r) => vs.includes(r[c])), q),
     is: (c: string, v: unknown) => (filters.push((r) => (r[c] ?? null) === v), q),
     maybeSingle: () => ((single = true), q),
+    order: () => q,
     then: (res: (v: unknown) => unknown, rej?: (e: unknown) => unknown) => {
       const rows = (db[table] ?? []).filter((r) => filters.every((f) => f(r)));
       return Promise.resolve({ data: single ? (rows[0] ?? null) : rows, error: null }).then(
@@ -247,5 +248,39 @@ describe('e2ee session', () => {
     // A tag that does not commit to this text: the message must not display.
     const forged = { ...row, franking_tag: 'A'.repeat(43) + '=' };
     expect(await S.decryptRow('bob', forged)).toMatchObject({ content: '', e2ee: 'failed' });
+  });
+
+  it('lists own devices without registering this browser, and refuses revoking it', async () => {
+    as('alice');
+    expect(await S.listOwnDevices('alice')).toEqual([]);
+    expect(db.e2ee_devices).toHaveLength(0); // settings never mints a key
+
+    const mine = await S.ensureDevice('alice');
+    db.e2ee_devices.push({
+      id: 'old-phone',
+      user_id: 'alice',
+      public_key: 'B'.repeat(87) + '=',
+      revoked_at: null,
+      created_at: '2026-01-01',
+    });
+    db.e2ee_devices.push({
+      id: 'bobs',
+      user_id: 'bob',
+      public_key: 'C'.repeat(87) + '=',
+      revoked_at: null,
+    });
+    const list = await S.listOwnDevices('alice');
+    expect(list.map((d) => [d.id, d.thisDevice])).toEqual(
+      expect.arrayContaining([
+        [mine.id, true],
+        ['old-phone', false],
+      ]),
+    );
+    expect(list).toHaveLength(2);
+    expect(list[0].keyId).toMatch(/^[0-9A-F]{4}( [0-9A-F]{4}){3}$/);
+
+    await expect(S.revokeOwnDevice('alice', mine.id)).rejects.toThrow(/sign out/);
+    await S.revokeOwnDevice('alice', 'old-phone');
+    expect((await S.listOwnDevices('alice')).map((d) => d.id)).toEqual([mine.id]);
   });
 });
