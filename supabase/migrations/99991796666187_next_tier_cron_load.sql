@@ -44,9 +44,10 @@ declare
 begin
   -- 1. Dirty trigger: stop comparing a generated column.
   v_src := pg_get_functiondef('public.marketplace_mark_quality_dirty()'::regprocedure);
-  if position('NEW.content_rating' in v_src) > 0 then
-    if (length(v_src) - length(replace(v_src, 'NEW.content_rating', ''))) / length('NEW.content_rating') <> 1
-       or (length(v_src) - length(replace(v_src, 'OLD.content_rating', ''))) / length('OLD.content_rating') <> 1 then
+  v_code := regexp_replace(pg_get_functiondef('public.marketplace_mark_quality_dirty()'::regprocedure), '--[^' || chr(10) || ']*', '', 'g');
+  if position('NEW.content_rating' in v_code) > 0 then
+    if (length(v_code) - length(replace(v_code, 'NEW.content_rating', ''))) / length('NEW.content_rating') <> 1
+       or (length(v_code) - length(replace(v_code, 'OLD.content_rating', ''))) / length('OLD.content_rating') <> 1 then
       raise exception 'marketplace_mark_quality_dirty: content_rating not found exactly once per row';
     end if;
     execute replace(replace(v_src, 'NEW.content_rating', 'NEW.subcategory'),
@@ -55,7 +56,7 @@ begin
 
   -- 2. Completeness recompute: skip the pending recount when the batch was not full.
   v_src := pg_get_functiondef('public.run_event_completeness_recompute(integer)'::regprocedure);
-  v_code := regexp_replace(v_src, '--[^' || chr(10) || ']*', '', 'g');
+  v_code := regexp_replace(pg_get_functiondef('public.run_event_completeness_recompute(integer)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g');
   if position('if v_changed >= greatest(p_batch, 0) then' in v_code) = 0 then
     if (length(v_code) - length(replace(v_code, '  select count(*) into v_pending', ''))) / length('  select count(*) into v_pending') <> 1
        or (length(v_code) - length(replace(v_code, 'e.organizer_contact, e.end_date);', ''))) / length('e.organizer_contact, e.end_date);') <> 1 then
@@ -98,11 +99,11 @@ $schedule$;
 do $verify$
 declare v_bad int;
 begin
-  if position('content_rating' in pg_get_functiondef('public.marketplace_mark_quality_dirty()'::regprocedure)) > 0 then
+  if position('content_rating' in regexp_replace(pg_get_functiondef('public.marketplace_mark_quality_dirty()'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) > 0 then
     raise exception 'marketplace_mark_quality_dirty still compares the generated content_rating column';
   end if;
   if position('if v_changed >= greatest(p_batch, 0) then'
-              in pg_get_functiondef('public.run_event_completeness_recompute(integer)'::regprocedure)) = 0 then
+              in regexp_replace(pg_get_functiondef('public.run_event_completeness_recompute(integer)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     raise exception 'run_event_completeness_recompute still recounts pending unconditionally';
   end if;
 
