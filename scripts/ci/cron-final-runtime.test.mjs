@@ -108,7 +108,7 @@ test('shared snapshot scans retain every metric with duplicate links, inactive l
   const expectedSources=JSON.parse(sql(`select jsonb_agg(to_jsonb(metrics))from(${sourceQuery})metrics(source_slug,active_count,defect_count,defect_rate)`));
   const expectedStats=JSON.parse(sql(aggregate(current)));
   sql(current);
-  const sourceMigration=readFileSync('supabase/migrations/99991796604558_share_snapshot_source_metrics.sql','utf8');
+  const sourceMigration=readFileSync('supabase/migrations/99991796666055_share_snapshot_source_metrics.sql','utf8');
   sql(sourceMigration.slice(0,sourceMigration.indexOf('DO $budget$')));
   const patched=sql("select pg_get_functiondef('public.run_marketplace_quality_snapshot()'::regprocedure)");
   const query=patched.slice(patched.indexOf('  WITH '),patched.indexOf('  v_stats:='));
@@ -193,7 +193,7 @@ test('programme claims skip unchanged locked editions and retain safety, retirem
     insert into festival_programme_scans(festival_id,edition_id,pending_urls,visited_urls,next_scan_at)
       select festival_id,case when festival_id=md5('7')::uuid then md5('previous-edition')::uuid else id end,array['https://official.example/remaining'],array['https://official.example/visited'],case when festival_id in(md5('3')::uuid,md5('4')::uuid,md5('5')::uuid)then '1970-01-01'::timestamptz else '2020-01-01'end from events where festival_id<>md5('6')::uuid;
     insert into festival_programme_monitors values(md5('4')::uuid,array['https://official.example/retired'],now());`);
-  sql(latestFunctionDefinition('public.claim_festival_programme_scans','99991796603456'));
+  sql(latestFunctionDefinition('public.claim_festival_programme_scans','99991796666049'));
   const withLockedEdition=call=>`set statement_timeout='500ms';
     select dblink_connect('writer','host='||current_setting('unix_socket_directories')||' dbname=postgres');
     select dblink_exec('writer','begin');
@@ -231,7 +231,7 @@ test('brand cohorts match full findings, preserve governance/waivers and finish 
   const oldBlock=old.slice(old.indexOf('  with actual as ('),old.indexOf('  get diagnostics v_batch=row_count;'));
   sql(`create function old_brand_batch()returns void language plpgsql as $body$begin ${oldBlock}end$body$;select old_brand_batch();create table expected as select *from entity_quality_findings;truncate entity_quality_findings;${seed}`);
   sql(old);
-  const migration=readFileSync('supabase/migrations/99991796603483_bound_brand_quality_cohorts.sql','utf8');
+  const migration=readFileSync('supabase/migrations/99991796666052_bound_brand_quality_cohorts.sql','utf8');
   sql(migration.slice(0,migration.indexOf('DO $restore$')));
   const patched=sql("select pg_get_functiondef('public.refresh_business_brand_quality()'::regprocedure)");
   const start=patched.lastIndexOf('  SELECT coalesce(array_agg(id)',patched.indexOf('INTO v_brand_ids'));
