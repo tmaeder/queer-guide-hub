@@ -11,7 +11,8 @@ import {
   User,
   UserRound,
 } from '@/components/icons';
-import type { SettingsSection } from '@/lib/profileEditing';
+import { useTranslation } from 'react-i18next';
+import type { ProfileEditorSection, SettingsSection } from '@/lib/profileEditing';
 
 /** Settings groups: who you are, how the site works for you, your account. */
 export const SETTINGS_GROUPS: { label: string; sections: SettingsSection[] }[] = [
@@ -33,3 +34,32 @@ export const SETTINGS_NAV: Record<SettingsSection, { label: string; icon: typeof
   verification: { label: 'Verification', icon: ShieldCheck },
   data: { label: 'Your data', icon: Download },
 };
+
+/** Translated section titles (literal keys, so the dead-key check can see them). */
+export function useSettingsSectionTitles(): Record<ProfileEditorSection, string> {
+  const { t } = useTranslation();
+  return {
+    profile: t('settings.sections.profile.title', 'Profile'),
+    identity: t('settings.sections.identity.title', 'Identity'),
+    dating: t('settings.sections.dating.title', 'Dating & 18+'),
+    body: t('settings.sections.body.title', 'Body & about'),
+    privacy: t('settings.sections.privacy.title', 'Privacy & visibility'),
+    security: t('settings.sections.security.title', 'Sign-in & security'),
+    notifications: t('settings.sections.notifications.title', 'Notifications'),
+    travel: t('settings.sections.travel.title', 'Travel'),
+    display: t('settings.sections.display.title', 'Language & display'),
+    verification: t('settings.sections.verification.title', 'Verification'),
+    data: t('settings.sections.data.title', 'Your data'),
+    avatar: t('settings.sections.avatar.title', 'Your avatar'),
+  };
+}
+
+/** Translated group labels, keyed by SETTINGS_GROUPS[].label. */
+export function useSettingsGroupLabels(): Record<string, string> {
+  const { t } = useTranslation();
+  return {
+    You: t('settings.groups.you', 'You'),
+    Preferences: t('settings.groups.preferences', 'Preferences'),
+    Account: t('settings.groups.account', 'Account'),
+  };
+}

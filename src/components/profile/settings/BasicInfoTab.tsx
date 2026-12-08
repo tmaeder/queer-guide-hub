@@ -11,6 +11,7 @@ import { getMinAgeDate, isValidDob } from '@/types/profileForm';
 import type { ProfileFormData } from '@/types/profileForm';
 import type { Profile } from '@/hooks/useProfile';
 import type { User } from '@supabase/supabase-js';
+import { useTranslation } from 'react-i18next';
 
 interface BasicInfoTabProps {
   formData: ProfileFormData;
@@ -29,6 +30,7 @@ export function BasicInfoTab({
   onChange,
   onPronounTagsChange,
 }: BasicInfoTabProps) {
+  const { t } = useTranslation();
   const minAgeDate = getMinAgeDate();
   void user; // kept in the prop contract for sheet parents; avatar moved to the identity card
 
@@ -36,36 +38,42 @@ export function BasicInfoTab({
     <div className="flex flex-col gap-6">
       <Card>
         <CardHeader>
-          <CardTitle icon={UserIcon}>Name</CardTitle>
+          <CardTitle icon={UserIcon}>
+            {t('settings.basicInfo.nameTitle', { defaultValue: 'Name' })}
+          </CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <FormField
               id="first_name"
-              label="First name"
+              label={t('settings.basicInfo.firstName', { defaultValue: 'First name' })}
               value={formData.first_name}
               onChange={(v) => onChange('first_name', v)}
             />
             <FormField
               id="last_name"
-              label="Last name"
+              label={t('settings.basicInfo.lastName', { defaultValue: 'Last name' })}
               value={formData.last_name}
               onChange={(v) => onChange('last_name', v)}
             />
             <FormField
               id="chosen_name"
-              label="Preferred name"
+              label={t('settings.basicInfo.preferredName', { defaultValue: 'Preferred name' })}
               value={formData.chosen_name}
               onChange={(v) => onChange('chosen_name', v)}
-              placeholder="If different"
+              placeholder={t('settings.basicInfo.preferredNamePlaceholder', {
+                defaultValue: 'If different',
+              })}
             />
           </div>
           <FormField
             id="name_pronunciation"
-            label="How to say it"
+            label={t('settings.basicInfo.pronunciation', { defaultValue: 'How to say it' })}
             value={formData.name_pronunciation}
             onChange={(v) => onChange('name_pronunciation', v)}
-            placeholder="e.g. toe-BEE-us"
+            placeholder={t('settings.basicInfo.pronunciationPlaceholder', {
+              defaultValue: 'e.g. toe-BEE-us',
+            })}
           />
         </CardContent>
       </Card>
@@ -74,12 +82,18 @@ export function BasicInfoTab({
           there is no separate display name. */}
       <Card>
         <CardHeader>
-          <CardTitle icon={Quote}>Pronouns</CardTitle>
-          <p className="text-sm text-muted-foreground">Who sees them is set under Privacy.</p>
+          <CardTitle icon={Quote}>
+            {t('settings.basicInfo.pronouns', { defaultValue: 'Pronouns' })}
+          </CardTitle>
+          <p className="text-sm text-muted-foreground">
+            {t('settings.basicInfo.pronounsHint', {
+              defaultValue: 'Who sees them is set under Privacy.',
+            })}
+          </p>
         </CardHeader>
         <CardContent>
           <Label htmlFor="pronouns" className="sr-only">
-            Pronouns
+            {t('settings.basicInfo.pronouns', { defaultValue: 'Pronouns' })}
           </Label>
           <PronounCombobox
             id="pronouns"
@@ -91,16 +105,20 @@ export function BasicInfoTab({
 
       <Card>
         <CardHeader>
-          <CardTitle icon={PenLine}>About me</CardTitle>
+          <CardTitle icon={PenLine}>
+            {t('settings.basicInfo.aboutMe', { defaultValue: 'About me' })}
+          </CardTitle>
         </CardHeader>
         <CardContent>
           <FormField
             id="bio"
-            label="About me"
+            label={t('settings.basicInfo.aboutMe', { defaultValue: 'About me' })}
             hideLabel
             value={formData.bio}
             onChange={(v) => onChange('bio', v)}
-            placeholder="A few lines about you."
+            placeholder={t('settings.basicInfo.aboutMePlaceholder', {
+              defaultValue: 'A few lines about you.',
+            })}
             multiline
             rows={4}
           />
@@ -109,16 +127,22 @@ export function BasicInfoTab({
 
       <Card>
         <CardHeader>
-          <CardTitle icon={ClipboardList}>Details</CardTitle>
+          <CardTitle icon={ClipboardList}>
+            {t('settings.basicInfo.detailsTitle', { defaultValue: 'Details' })}
+          </CardTitle>
         </CardHeader>
         <CardContent className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <LocationAutocomplete
             value={formData.location}
             onChange={(value) => onChange('location', value)}
-            placeholder="City, country"
+            placeholder={t('settings.basicInfo.locationPlaceholder', {
+              defaultValue: 'City, country',
+            })}
           />
           <div className="flex flex-col gap-1">
-            <Label htmlFor="date_of_birth">Date of birth (18+)</Label>
+            <Label htmlFor="date_of_birth">
+              {t('settings.basicInfo.dateOfBirth', { defaultValue: 'Date of birth (18+)' })}
+            </Label>
             <Input
               id="date_of_birth"
               type="date"
@@ -132,17 +156,21 @@ export function BasicInfoTab({
             />
           </div>
           <div className="flex flex-col gap-1">
-            <Label htmlFor="occupation">Occupation</Label>
+            <Label htmlFor="occupation">
+              {t('settings.basicInfo.occupation', { defaultValue: 'Occupation' })}
+            </Label>
             <ProfessionAutocomplete
               id="occupation"
               value={formData.occupation}
               onValueChange={(v) => onChange('occupation', v)}
-              placeholder="Pick one or type your own"
+              placeholder={t('settings.basicInfo.occupationPlaceholder', {
+                defaultValue: 'Pick one or type your own',
+              })}
             />
           </div>
           <FormField
             id="education"
-            label="Education"
+            label={t('settings.basicInfo.education', { defaultValue: 'Education' })}
             value={formData.education}
             onChange={(v) => onChange('education', v)}
           />

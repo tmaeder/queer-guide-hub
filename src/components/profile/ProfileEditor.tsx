@@ -41,6 +41,7 @@ import { UsernamePanel } from '@/components/profile/UsernamePanel';
 import { ChangePasswordPanel } from '@/components/profile/ChangePasswordPanel';
 import { VibesLanguagesEditor } from '@/components/profile/settings/VibesLanguagesEditor';
 import { PreferencesMirrorCard } from '@/components/profile/PreferencesMirrorCard';
+import { useSettingsSectionTitles } from '@/components/profile/settingsNav';
 import { pronounDisplay } from '@/components/ui/pronoun-utils';
 import { initFormData } from '@/types/profileForm';
 import type { ProfileFormData, ComingOutStatus } from '@/types/profileForm';
@@ -61,36 +62,6 @@ interface EditorProps {
   autoFocus?: boolean;
 }
 type ProfileX = Profile & { username?: string | null; username_auto_assigned?: boolean | null };
-const TITLES: Record<ProfileEditorSection, string> = {
-  profile: 'Profile',
-  identity: 'Identity',
-  dating: 'Dating & 18+',
-  body: 'Body & about',
-  privacy: 'Privacy & visibility',
-  security: 'Sign-in & security',
-  notifications: 'Notifications',
-  travel: 'Travel',
-  display: 'Language & display',
-  verification: 'Verification',
-  data: 'Your data',
-  avatar: 'Your avatar',
-};
-const SUBTITLES: Record<ProfileEditorSection, string> = {
-  profile: 'Your vibe, name, pronouns, bio and links. Details save automatically.',
-  identity: 'Gender, orientation, flags, coming out and relationships.',
-  dating:
-    'Choose who you want to meet. Your optional intimate details are shown only to opted-in adults.',
-  body: 'Your build, age band, height and a few lines about you. Part of the 18+ intimate profile.',
-  privacy: 'Who sees each part of your profile. Changes save automatically.',
-  security: 'Your handle, passkey and password.',
-  notifications: 'What we send to your device and inbox.',
-  travel: 'Preferences that rank places and trips for you, and your booking inbox.',
-  display: 'Language, currency, theme and accessibility.',
-  verification: 'Your authenticity level and what it is based on.',
-  data: 'Download everything we hold about you, or delete your account.',
-  avatar: 'Choose how your profile appears.',
-};
-
 /** One contextual editor. Ownership and preview lenses are checked by ProfilePage. */
 export default function ProfileEditor(props: EditorProps) {
   const navigate = useLocalizedNavigate();
@@ -145,6 +116,7 @@ function SaveStatusLine({
   onRetry: () => void;
   onSignIn: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <div
       role="status"
@@ -154,37 +126,39 @@ function SaveStatusLine({
       {status === 'saving' && (
         <>
           <TrackLoader size={14} />
-          <span className="text-muted-foreground">Saving…</span>
+          <span className="text-muted-foreground">{t('settings.editor.saving', 'Saving…')}</span>
         </>
       )}
       {status === 'saved' && (
         <>
           <Check size={14} />
-          <span className="text-muted-foreground">Profile changes saved</span>
+          <span className="text-muted-foreground">
+            {t('settings.editor.saved', 'Profile changes saved')}
+          </span>
         </>
       )}
       {status === 'unsaved' && (
         <Badge variant="outline" className="rounded-badge">
-          Unsaved changes
+          {t('settings.editor.unsaved', 'Unsaved changes')}
         </Badge>
       )}
       {status === 'error' && (
         <div className="flex items-center gap-4">
           <Badge variant="destructive" className="rounded-badge">
-            Save failed
+            {t('settings.editor.saveFailed', 'Save failed')}
           </Badge>
           <Button variant="outline" size="sm" onClick={onRetry}>
-            Retry
+            {t('common.retry', 'Retry')}
           </Button>
         </div>
       )}
       {status === 'auth-error' && (
         <div className="flex items-center gap-4">
           <Badge variant="destructive" className="rounded-badge">
-            Session expired
+            {t('settings.editor.sessionExpired', 'Session expired')}
           </Badge>
           <Button variant="outline" size="sm" onClick={onSignIn}>
-            Sign in
+            {t('common.signIn', 'Sign in')}
           </Button>
         </div>
       )}
@@ -207,6 +181,51 @@ function ProfileSettingsContent({
   autoFocus = true,
 }: ContentProps) {
   const { t } = useTranslation();
+  const titles = useSettingsSectionTitles();
+  const subtitles: Record<ProfileEditorSection, string> = {
+    profile: t(
+      'settings.sections.profile.description',
+      'Your vibe, name, pronouns, bio and links. Details save automatically.',
+    ),
+    identity: t(
+      'settings.sections.identity.description',
+      'Gender, orientation, flags, coming out and relationships.',
+    ),
+    dating: t(
+      'settings.editor.descriptions.dating',
+      'Choose who you want to meet. Your optional intimate details are shown only to opted-in adults.',
+    ),
+    body: t(
+      'settings.editor.descriptions.body',
+      'Your build, age band, height and a few lines about you. Part of the 18+ intimate profile.',
+    ),
+    privacy: t(
+      'settings.sections.privacy.description',
+      'Who sees each part of your profile. Changes save automatically.',
+    ),
+    security: t('settings.sections.security.description', 'Your handle, passkey and password.'),
+    notifications: t(
+      'settings.sections.notifications.description',
+      'What we send to your device and inbox.',
+    ),
+    travel: t(
+      'settings.sections.travel.description',
+      'Preferences that rank places and trips for you, and your booking inbox.',
+    ),
+    display: t(
+      'settings.sections.display.description',
+      'Language, currency, theme and accessibility.',
+    ),
+    verification: t(
+      'settings.sections.verification.description',
+      'Your authenticity level and what it is based on.',
+    ),
+    data: t(
+      'settings.sections.data.description',
+      'Download everything we hold about you, or delete your account.',
+    ),
+    avatar: t('settings.sections.avatar.description', 'Choose how your profile appears.'),
+  };
   const px = profile as ProfileX | null | undefined;
   const [formData, setFormData] = useState<ProfileFormData>(() => initFormData(profile));
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
@@ -276,11 +295,15 @@ function ProfileSettingsContent({
       avatar_auto_assigned: false,
     } as Partial<Profile>);
     if (error) {
-      toast({ title: 'Avatar not saved', description: error, variant: 'destructive' });
+      toast({
+        title: t('settings.editor.avatarNotSaved', 'Avatar not saved'),
+        description: error,
+        variant: 'destructive',
+      });
       return;
     }
     onClose?.();
-    toast({ title: 'Avatar updated' });
+    toast({ title: t('settings.editor.avatarUpdated', 'Avatar updated') });
   };
 
   const handleSave = useCallback(
@@ -323,7 +346,11 @@ function ProfileSettingsContent({
         if (error) {
           setSaveStatus(errorKind === 'auth' ? 'auth-error' : 'error');
           if (!silent) {
-            toast({ title: 'Update failed', description: error, variant: 'destructive' });
+            toast({
+              title: t('settings.editor.updateFailed', 'Update failed'),
+              description: error,
+              variant: 'destructive',
+            });
           }
           return false;
         } else {
@@ -343,7 +370,7 @@ function ProfileSettingsContent({
         saving.current = null;
       }
     },
-    [formData, updateProfile, toast],
+    [formData, updateProfile, toast, t],
   );
 
   // Auto-save with 3s debounce — skip when auth is broken
@@ -380,7 +407,7 @@ function ProfileSettingsContent({
         <Card>
           <CardHeader>
             <CardTitle id="settings-avatar" icon={Camera}>
-              Avatar & profile picture
+              {t('settings.editor.avatarTitle', 'Avatar & profile picture')}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -397,7 +424,9 @@ function ProfileSettingsContent({
         <PhotoGallery userId={user.id} isOwnProfile />
         <Card>
           <CardHeader>
-            <CardTitle icon={Sparkles}>Your vibe & what you’re here for</CardTitle>
+            <CardTitle icon={Sparkles}>
+              {t('settings.editor.vibeTitle', 'Your vibe & what you’re here for')}
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <StatusEditor />
@@ -548,16 +577,14 @@ function ProfileSettingsContent({
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 id="profile-editor-title" className="font-sans text-title font-bold">
-            {t(`settings.sections.${section}.title`, TITLES[section])}
+            {titles[section]}
           </h2>
-          <p className="mt-1 text-13 text-muted-foreground">
-            {t(`settings.sections.${section}.description`, SUBTITLES[section])}
-          </p>
+          <p className="mt-1 text-13 text-muted-foreground">{subtitles[section]}</p>
         </div>
         {onClose && (
           <Button variant="outline" onClick={() => void close()} disabled={saveStatus === 'saving'}>
             <Check className="mr-2 size-4" aria-hidden />
-            {autosaves ? 'Done' : 'Close'}
+            {autosaves ? t('common.done', 'Done') : t('common.close', 'Close')}
           </Button>
         )}
       </header>

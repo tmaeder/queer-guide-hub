@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Ban } from '@/components/icons';
 import { Button } from '@/components/ui/button';
@@ -7,25 +8,33 @@ import { useBlockedUsers } from '@/hooks/useBlockedUsers';
 
 /** The one place to see and undo blocks; blocking itself happens on a profile. */
 export function BlockedUsersSettings() {
+  const { t } = useTranslation();
   const { list, unblock } = useBlockedUsers();
   const people = list.data ?? [];
   return (
     <Card>
       <CardHeader>
-        <CardTitle icon={Ban}>Blocked members</CardTitle>
+        <CardTitle icon={Ban}>{t('settings.blocked.title', 'Blocked members')}</CardTitle>
         <p className="text-sm text-muted-foreground">
-          Members you blocked. Block someone from their profile.
+          {t(
+            'settings.blocked.description',
+            'Members you blocked. Block someone from their profile.',
+          )}
         </p>
       </CardHeader>
       <CardContent>
         {list.isLoading ? (
-          <TrackLoader label="Loading blocked members" />
+          <TrackLoader label={t('settings.blocked.loading', 'Loading blocked members')} />
         ) : people.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No one blocked.</p>
+          <p className="text-sm text-muted-foreground">
+            {t('settings.blocked.empty', 'No one blocked.')}
+          </p>
         ) : (
           <ul className="flex flex-col">
             {people.map((p) => {
-              const name = p.display_name || (p.username ? `@${p.username}` : 'Member');
+              const name =
+                p.display_name ||
+                (p.username ? `@${p.username}` : t('settings.blocked.member', 'Member'));
               return (
                 <li
                   key={p.user_id}
@@ -41,9 +50,9 @@ export function BlockedUsersSettings() {
                     size="sm"
                     disabled={unblock.isPending}
                     onClick={() => unblock.mutate(p.user_id)}
-                    aria-label={`Unblock ${name}`}
+                    aria-label={t('settings.blocked.unblockName', 'Unblock {{name}}', { name })}
                   >
-                    Unblock
+                    {t('settings.blocked.unblock', 'Unblock')}
                   </Button>
                 </li>
               );

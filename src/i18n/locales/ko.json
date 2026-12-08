@@ -2139,7 +2139,12 @@
       "plainStyle": "단순 흑백"
     },
     "usernameNotFound": "이 사용자 이름의 회원이 없습니다",
-    "backToDirectory": "디렉터리로 돌아가기"
+    "backToDirectory": "디렉터리로 돌아가기",
+    "account": {
+      "username": "사용자 이름",
+      "handle": "queer.guide에서 쓰는 나만의 핸들이에요.",
+      "changePassword": "비밀번호 변경"
+    }
   },
   "groups": {
     "title": "그룹",
@@ -3743,8 +3748,7 @@
         "description": "젠더, 지향, 깃발, 커밍아웃, 관계."
       },
       "dating": {
-        "title": "데이팅 및 18+",
-        "description": "선택 사항인 18세 이상 프로필. 함께 참여한 회원에게만 보입니다."
+        "title": "데이팅 및 18+"
       },
       "privacy": {
         "title": "개인정보와 공개 범위",
@@ -3771,8 +3775,7 @@
         "description": "프로필 모습을 고르세요."
       },
       "body": {
-        "title": "몸과 사이즈",
-        "description": "체형, 키, 몸무게, 옷 사이즈. 공유하지 않으면 비공개입니다."
+        "title": "몸과 사이즈"
       },
       "display": {
         "title": "언어 및 표시",
@@ -3906,6 +3909,747 @@
         "label": "새 로그인을 이메일로 알려주기",
         "description": "90일 동안 사용하지 않은 기기에서 내 계정에 로그인하면 알려줘요. 눈에 띄지 않는 알림이 켜져 있으면 이메일에는 'New notification'만 표시돼요."
       }
+    },
+    "identity": {
+      "prideFlagsAria": "프라이드 깃발",
+      "options": {
+        "woman": "여성",
+        "man": "남성",
+        "nonBinary": "논바이너리",
+        "genderfluid": "젠더플루이드",
+        "agender": "에이젠더",
+        "bigender": "바이젠더",
+        "genderqueer": "젠더퀴어",
+        "demigender": "데미젠더",
+        "transgenderWoman": "트랜스젠더 여성",
+        "transgenderMan": "트랜스젠더 남성",
+        "twoSpirit": "투 스피릿",
+        "questioning": "퀘스처닝",
+        "preferNotToSay": "밝히고 싶지 않아요",
+        "other": "기타",
+        "straight": "이성애자",
+        "gay": "게이",
+        "lesbian": "레즈비언",
+        "bisexual": "바이섹슈얼",
+        "pansexual": "팬섹슈얼",
+        "asexual": "에이섹슈얼",
+        "demisexual": "데미섹슈얼",
+        "queer": "퀴어",
+        "chosenFamilyInvolved": "선택한 가족이 있어요",
+        "chosenFamilyBuilding": "선택한 가족을 만들고 있어요",
+        "chosenFamilySeeking": "선택한 가족을 찾고 있어요",
+        "notApplicable": "해당 없음",
+        "out": "커밍아웃했어요",
+        "partiallyOut": "일부에게 커밍아웃했어요",
+        "notOut": "커밍아웃하지 않았어요",
+        "heteroromantic": "헤테로로맨틱",
+        "homoromantic": "호모로맨틱",
+        "biromantic": "바이로맨틱",
+        "panromantic": "팬로맨틱",
+        "aromantic": "에이로맨틱",
+        "demiromantic": "데미로맨틱",
+        "greyromantic": "그레이로맨틱",
+        "queerplatonic": "퀴어플라토닉",
+        "single": "싱글",
+        "taken": "연애 중",
+        "itsComplicated": "복잡해요",
+        "openToExplore": "새로운 관계에 열려 있어요",
+        "monogamous": "모노가미",
+        "polyamorous": "폴리아모리",
+        "relationshipAnarchist": "관계 아나키스트",
+        "openRelationship": "열린 관계",
+        "swinging": "스윙잉",
+        "exploring": "알아가는 중이에요",
+        "yes": "예",
+        "no": "아니요",
+        "selfDiagnosed": "자가 진단"
+      },
+      "notAnswered": "답변 안 함",
+      "identityTitle": "정체성",
+      "genderIdentity": "성별 정체성",
+      "sexualOrientation": "성적 지향",
+      "romanticOrientation": "로맨틱 지향",
+      "flagsTitle": "깃발",
+      "flagsDescription": "프로필에 표시돼요. 최대 {{max}}개까지 가능해요. 누가 볼 수 있는지, 아바타 테두리로 쓸지는 개인정보에서 설정해요.",
+      "comingOutTitle": "커밍아웃",
+      "comingOutDescription": "이 정보는 기본적으로 비공개이며 선택한 사람만 볼 수 있어요.",
+      "comingOutFamily": "가족",
+      "comingOutFriends": "친구",
+      "comingOutWork": "직장 또는 학교",
+      "comingOutPublic": "공개",
+      "relationshipsTitle": "관계",
+      "currentStatus": "현재 상태",
+      "relationshipStyle": "관계 방식",
+      "chosenFamily": "선택한 가족",
+      "disabilityTitle": "장애 및 신경다양성",
+      "disabilityDescription": "선택 사항이에요. 정체성과 함께 같은 개인정보 설정으로 표시돼요.",
+      "disability": "장애",
+      "neurodivergence": "신경다양성",
+      "relationshipsDescription": "데이팅과 친밀감 설정은 <1>데이팅 및 18+</1>에 있어요."
+    },
+    "basicInfo": {
+      "nameTitle": "이름",
+      "firstName": "이름",
+      "lastName": "성",
+      "preferredName": "선호하는 이름",
+      "preferredNamePlaceholder": "다른 경우",
+      "pronunciation": "발음",
+      "pronunciationPlaceholder": "예: toe-BEE-us",
+      "pronouns": "대명사",
+      "pronounsHint": "누가 볼 수 있는지는 개인정보에서 설정해요.",
+      "aboutMe": "소개",
+      "aboutMePlaceholder": "자신에 대해 몇 줄 적어 주세요.",
+      "detailsTitle": "세부 정보",
+      "locationPlaceholder": "도시, 국가",
+      "dateOfBirth": "생년월일 (18세 이상)",
+      "occupation": "직업",
+      "occupationPlaceholder": "하나를 고르거나 직접 입력하세요",
+      "education": "학력"
+    },
+    "vibes": {
+      "options": {
+        "cruisy": "크루징",
+        "artsy": "예술적",
+        "mixed": "혼성",
+        "leather": "레더",
+        "familyFriendly": "가족 친화적",
+        "sober": "술 없는",
+        "kink": "킨크",
+        "drag": "드래그",
+        "intellectual": "지적인",
+        "queerFemme": "퀴어 펨",
+        "transFriendly": "트랜스 친화적",
+        "alternative": "얼터너티브",
+        "cozy": "아늑한",
+        "danceFloor": "댄스 플로어"
+      },
+      "title": "분위기와 언어",
+      "description": "장소와 이벤트 순위를 정하는 데 쓰여요. 누를 때마다 저장돼요.",
+      "vibesHeading": "분위기",
+      "languagesHeading": "사용하는 언어"
+    },
+    "contentConsent": {
+      "title": "쿠키",
+      "label": "쿠키 및 분석",
+      "description": "이 브라우저가 저장하고 측정할 수 있는 항목이에요.",
+      "manage": "관리"
+    },
+    "dating": {
+      "options": {
+        "woman": "여성",
+        "man": "남성",
+        "nonBinary": "논바이너리",
+        "genderfluid": "젠더플루이드",
+        "agender": "에이젠더",
+        "bigender": "바이젠더",
+        "genderqueer": "젠더퀴어",
+        "demigender": "데미젠더",
+        "twoSpirit": "투스피릿",
+        "questioning": "퀘스처닝",
+        "other": "기타",
+        "monogamous": "모노가미",
+        "polyamorous": "폴리아모리",
+        "relationshipAnarchist": "관계 아나키",
+        "openRelationship": "열린 관계",
+        "swinging": "스와핑",
+        "exploring": "탐색 중",
+        "single": "싱글",
+        "taken": "연애 중",
+        "itsComplicated": "복잡해요",
+        "openToExplore": "새로운 경험에 열려 있음",
+        "dates": "데이트",
+        "relationship": "연애",
+        "casual": "가벼운 만남",
+        "queerplatonic": "퀴어플라토닉 관계",
+        "friendship": "우정",
+        "chosenFamily": "선택한 가족",
+        "top": "탑",
+        "bottom": "바텀",
+        "vers": "올",
+        "versTop": "올탑",
+        "versBottom": "올바텀",
+        "side": "사이드",
+        "dom": "돔",
+        "sub": "섭",
+        "switch": "스위치",
+        "oral": "오럴",
+        "anal": "애널",
+        "kissing": "키스",
+        "fisting": "피스팅",
+        "rimming": "리밍",
+        "toys": "토이",
+        "roleplay": "롤플레이",
+        "public": "야외·공공장소",
+        "group": "그룹",
+        "cuddling": "포옹",
+        "massage": "마사지",
+        "sensual": "감각적인",
+        "rough": "거친",
+        "bondage": "본디지",
+        "spanking": "스팽킹",
+        "leather": "레더",
+        "rubber": "러버",
+        "edging": "에징",
+        "tantra": "탄트라",
+        "tickling": "간지럼",
+        "condomsAlways": "콘돔 필수",
+        "askBeforeTouch": "만지기 전에 묻기",
+        "textFirst": "전화 전에 메시지 먼저",
+        "slowPace": "천천히",
+        "stepFreeMeetup": "턱 없는 곳에서 만나기",
+        "quietMeetup": "조용한 곳에서 만나기",
+        "discreetContact": "연락은 비밀스럽게",
+        "noPublicPhotos": "공개 사진 없음",
+        "slim": "슬림",
+        "average": "보통",
+        "athletic": "탄탄한",
+        "muscular": "근육질",
+        "bear": "곰",
+        "chub": "통통",
+        "twink": "트윙크",
+        "otter": "수달",
+        "penis": "페니스",
+        "vagina": "질",
+        "intersex": "인터섹스"
+      },
+      "groups": {
+        "basics": "기본",
+        "relationships": "관계",
+        "intimacy": "친밀감",
+        "communication": "소통과 접근성"
+      },
+      "fields": {
+        "genders": "만나고 싶은 젠더",
+        "ageBands": "나이대",
+        "relationshipStyles": "열려 있는 관계 방식",
+        "relationshipStatuses": "괜찮은 연애 상태",
+        "goals": "함께하고 싶은 관계",
+        "positions": "열려 있는 섹스 포지션",
+        "dynamics": "열려 있는 권력 관계",
+        "activities": "함께하고 싶은 플레이",
+        "protection": "보호 관련 기준",
+        "practices": "필요한 소통, 접근성, 비밀 유지",
+        "bodyTypes": "체형",
+        "genitalia": "신체 구조"
+      },
+      "use": {
+        "identity": "젠더, 관계 답변, 찾는 관계 태그",
+        "interests": "취미와 관심사",
+        "intimate": "친밀한 역할, 관심사, 경계, 신체 답변",
+        "checklist": "관심사와 경계 체크리스트",
+        "hanky": "활성 행키 신호(케미용)",
+        "culture": "플래그와 My Lines(공통 문화에 대한 작은 가산점)",
+        "title": "매칭에 쓸 수 있는 정보",
+        "description": "비공개: 이 답변은 결과 정렬에만 쓰이고 매칭 설명에는 절대 보이지 않아요. 공통 케미는 두 사람 모두 동의해야 해요."
+      },
+      "errors": {
+        "chooseOption": "“{{field}}”에서 하나 이상 선택하세요.",
+        "adult": "데이팅 탐색을 켜려면 만 18세 이상임을 확인해 주세요.",
+        "distance": "1~20,000km 사이의 거리를 선택하세요.",
+        "height": "최소 또는 최대 키를 선택하세요.",
+        "heightRange": "키는 50~300cm 사이여야 해요.",
+        "heightOrder": "최소 키는 최대 키보다 클 수 없어요."
+      },
+      "loading": "매칭 설정을 불러오는 중…",
+      "loadError": "매칭 설정을 불러오지 못했어요.",
+      "tryAgain": "다시 시도",
+      "saved": "저장했어요.",
+      "saveError": "매칭 설정을 저장하지 못했어요. 다시 시도해 주세요.",
+      "legend": "매칭 설정",
+      "discovery": {
+        "title": "데이팅 탐색",
+        "shown": "함께 참여한 회원에게 보여요.",
+        "hidden": "숨겨져 있어요. 설정은 그대로 유지돼요.",
+        "switch": "데이팅 탐색에 나를 표시",
+        "adultConfirmed": "만 18세 이상임을 확인했어요.",
+        "adultConsent": "만 18세 이상이며 데이팅 탐색을 사용할게요",
+        "visibleUntil": "표시 기한",
+        "optional": "(선택)",
+        "visibilityNote": "프로필 공개 범위는 그대로 적용돼요. 비공개 프로필은 숨겨지고, 친구 공개 프로필은 친구에게만 보여요."
+      },
+      "offer": {
+        "title": "열려 있는 것",
+        "description": "데이팅 프로필에 표시돼요.",
+        "goals": "가능한 관계",
+        "practices": "내가 지킬 수 있는 것",
+        "practicesHint": "지킬 수 있는 것을 고르세요. 장애, 신경다양성, 커밍아웃 답변은 이를 추측하는 데 절대 쓰이지 않아요."
+      },
+      "meet": {
+        "title": "만나고 싶은 사람",
+        "description": "필수: 조건에 맞는 사람만 보이고, 상대의 필수 조건도 나에게 적용돼요. 선호: 먼저 보여요. 답하지 않은 항목은 일치로 치지 않아요.",
+        "activeCount": "{{count}}개 설정됨",
+        "noPreferences": "설정 없음",
+        "optionsLabel": "{{label}}: 옵션",
+        "hintAll": "필수일 때는 선택한 모든 옵션을 충족해야 해요.",
+        "hintAny": "선택한 옵션 중 하나만 맞아도 돼요.",
+        "hankyTitle": "행키 코드",
+        "hankyDescription": "필수: 상대가 이 중 하나를 착용해야 해요. 왼쪽 주머니는 주는 쪽이나 탑, 오른쪽은 받는 쪽이나 바텀이에요.",
+        "distance": "거리",
+        "upTo": "최대",
+        "distanceNote": "탐색, 여행 또는 거주 도시 기준의 대략적인 거리예요. 정확한 GPS는 절대 쓰지 않아요.",
+        "height": "키",
+        "minHeight": "최소 키(cm)",
+        "to": "~",
+        "maxHeight": "최대 키(cm)",
+        "signalsNote": "지향 라벨, 대명사, 프라이드 플래그는 끌림을 뜻하지 않아요. 커밍아웃 여부와 건강 정보는 순위에 절대 쓰이지 않아요. 매칭은 어떤 행위에 대한 동의가 아니에요."
+      },
+      "unsaved": "저장하지 않은 변경 사항",
+      "saving": "저장 중…",
+      "save": "매칭 설정 저장",
+      "strength": {
+        "any": "상관없음",
+        "preferred": "선호",
+        "required": "필수"
+      },
+      "importance": "중요도"
+    },
+    "intimate": {
+      "loading": "친밀 프로필을 불러오는 중",
+      "intro": "픽토그램 기반의 노골적인 프로필을 켜서 함께 참여한 회원과 연결하세요. 여행지 훅업, 동네 크루징, 킨크, 또는 사진 기반 앱 대신 프라이버시를 지키는 방법으로 쓸 수 있어요.",
+      "enable": "친밀 프로필 켜기",
+      "sections": {
+        "genitalia": "성기",
+        "anatomy": "신체 구조",
+        "size": "크기",
+        "angle": "각도",
+        "age": "내 나이",
+        "saferSex": "나의 더 안전한 섹스",
+        "text": "소개와 찾는 상대"
+      },
+      "toast": {
+        "saved": "친밀 프로필을 저장했어요",
+        "saveError": "저장하지 못했어요",
+        "shown": "친밀 프로필이 참여한 회원에게 보여요.",
+        "hidden": "친밀 프로필을 숨겼어요. 데이터는 그대로 남아 있어요.",
+        "deleted": "친밀 프로필을 삭제했어요."
+      },
+      "confirmDelete": "친밀 프로필을 영구 삭제할까요? 되돌릴 수 없어요.",
+      "ageFromDob": "(프로필의 생년월일 기준)",
+      "ageHint": "프로필에 생년월일을 추가하면 자동으로 채워져요.",
+      "you": {
+        "title": "나",
+        "description": "다른 참여 회원에게 보이는 나의 정보예요."
+      },
+      "hanky": {
+        "title": "나의 행키 코드",
+        "description": "주머니로 역할이 정해져요. 왼쪽은 탑, 오른쪽은 바텀, 양쪽은 올이에요. 아바타에 주머니를 보이려면 개인정보에서 '아바타 꾸미기'를 켜세요.",
+        "label": "행키 코드"
+      },
+      "words": {
+        "title": "내 말로",
+        "description": "만나고 싶은 상대는 위의 '만나고 싶은 사람'에서 정해요."
+      },
+      "kinks": {
+        "title": "관심사와 경계",
+        "description": "기본값은 비공개예요. 내 거절과 절대 경계는 누구에게도 보이지 않아요."
+      },
+      "saving": "저장 중…",
+      "hide": "숨기기(데이터 유지)",
+      "show": "프로필 표시"
+    },
+    "body": {
+      "loading": "신체 프로필을 불러오는 중",
+      "saved": "신체 정보를 저장했어요",
+      "saveFailed": "저장하지 못했어요",
+      "build": {
+        "title": "체형",
+        "hint": "나와 가장 가까운 그림과 유형을 골라 주세요.",
+        "body": "몸",
+        "figure": "그림",
+        "bodyType": "체형 유형"
+      },
+      "measurements": {
+        "title": "치수",
+        "label": "키와 몸무게",
+        "height": "키 (cm)",
+        "weight": "몸무게 (kg)"
+      },
+      "sizes": {
+        "title": "옷 사이즈",
+        "hint": "쇼핑 목록을 내 사이즈로 거르는 데 쓰여요.",
+        "tops": "상의 및 셔츠",
+        "underwear": "속옷",
+        "trousers": "바지",
+        "trousersPlaceholder": "32/32 또는 EU 48",
+        "shoes": "신발"
+      },
+      "visibility": {
+        "label": "내 프로필에 표시",
+        "hint": "로그인한 멤버만 볼 수 있어요. 끄면 모두 비공개로 유지돼요."
+      },
+      "checks": {
+        "review": "다시 확인해 보세요",
+        "blocked": "저장하기 전에 고쳐 주세요"
+      },
+      "saving": "저장 중…"
+    },
+    "avatar": {
+      "import": {
+        "gravatar": "Gravatar (이메일)",
+        "signIn": "아바타를 가져오려면 다시 로그인해 주세요.",
+        "notFound": "이 핸들의 이미지를 찾지 못했어요.",
+        "failed": "찾기에 실패했어요. 다시 시도해 주세요.",
+        "timeout": "찾기 시간이 초과됐어요. 다시 시도해 주세요.",
+        "privacy": "unavatar.io를 통해 저희 서버에서 찾아요. 여기에 입력한 내용은 기기가 아닌 저희 인프라에서 unavatar.io로 전송되고, 이미지는 저희 서버에 저장돼요.",
+        "source": "가져올 곳",
+        "emailPlaceholder": "이메일 주소",
+        "handlePlaceholder": "핸들 (예: mariposa)",
+        "identifier": "가져올 핸들 또는 이메일",
+        "consent": "Gravatar 이미지를 찾기 위해 이 이메일 주소가 (queer.guide 프록시를 통해) unavatar.io로 전송된다는 걸 이해했어요.",
+        "lookUp": "찾기",
+        "previewAlt": "가져온 아바타 미리보기",
+        "use": "이걸로 할게요",
+        "tryAnother": "다른 것 시도"
+      },
+      "accessory": {
+        "none": "없음",
+        "glasses": "안경",
+        "reading": "돋보기",
+        "shades": "선글라스"
+      },
+      "skin": {
+        "light": "밝은 톤",
+        "yellow": "노란 톤",
+        "brown": "갈색",
+        "red": "붉은 톤",
+        "dark": "어두운 톤",
+        "black": "검은 톤"
+      },
+      "hair": {
+        "black": "검은색",
+        "brown": "갈색",
+        "blonde": "금발",
+        "orange": "주황색",
+        "pink": "분홍색",
+        "blue": "파란색",
+        "white": "흰색"
+      },
+      "notSaved": "아바타를 저장하지 못했어요",
+      "notImage": "이 파일은 이미지가 아니에요.",
+      "tooLarge": "이미지가 너무 커요 (최대 15 MB).",
+      "uploadFailed": "업로드에 실패했어요. 이전 아바타는 그대로예요.",
+      "tabs": {
+        "upload": "업로드",
+        "import": "가져오기",
+        "create": "만들기"
+      },
+      "upload": {
+        "choose": "사진 선택",
+        "hint": "기기에서 잘라서 작은 정사각형으로 업로드돼요",
+        "zoom": "확대",
+        "save": "사진 저장"
+      },
+      "create": {
+        "style": "스타일",
+        "reroll": "다시 뽑기",
+        "styleN": "스타일 {{n}}",
+        "skin": "피부 톤",
+        "hair": "머리 색",
+        "accessory": "액세서리",
+        "use": "이 아바타 쓰기"
+      }
+    },
+    "photos": {
+      "confirmDelete": "이 사진을 삭제할까요?",
+      "loading": "사진을 불러오는 중",
+      "title": "사진",
+      "add": "사진 추가",
+      "uploadTitle": "사진 업로드",
+      "choose": "사진 선택",
+      "previewAlt": "미리보기",
+      "caption": "캡션 (선택)",
+      "captionPlaceholder": "사진에 캡션을 추가하세요...",
+      "upload": "업로드",
+      "emptyOwn": "아직 사진이 없어요. 프로필에서 아바타 옆에 보여요.",
+      "empty": "아직 사진이 없어요.",
+      "open": "사진 열기",
+      "photoAlt": "멤버 사진"
+    },
+    "travelPrefs": {
+      "interests": {
+        "nightlife": "나이트라이프",
+        "culture": "문화",
+        "food": "음식",
+        "nature": "자연",
+        "adventure": "모험",
+        "wellness": "웰니스",
+        "shopping": "쇼핑",
+        "art": "예술",
+        "history": "역사",
+        "beach": "해변",
+        "title": "여행 관심사"
+      },
+      "accommodation": {
+        "hotel": "호텔",
+        "bnb": "B&B / 게스트하우스",
+        "hostel": "호스텔",
+        "apartment": "아파트",
+        "title": "선호하는 숙소"
+      },
+      "accessibility": {
+        "wheelchair": "휠체어",
+        "hearing": "청각",
+        "visual": "시각",
+        "mobility": "이동",
+        "sensory": "감각",
+        "title": "접근성 요구 사항",
+        "help": "추천에서 접근성 좋은 장소와 호텔을 먼저 보여 드려요"
+      },
+      "transport": {
+        "flight": "항공편",
+        "rail": "철도",
+        "bus": "버스",
+        "car": "자동차",
+        "title": "선호하는 교통수단",
+        "help": "여행 교통 제안에서 선호하는 수단을 먼저 보여 드려요"
+      },
+      "budget": {
+        "budget": "저예산",
+        "midRange": "중간",
+        "luxury": "럭셔리",
+        "title": "예산 수준",
+        "help": "호텔과 액티비티 추천을 가격순으로 정렬하는 데 쓰여요"
+      },
+      "style": {
+        "solo": "혼자",
+        "couple": "커플",
+        "group": "그룹",
+        "family": "가족",
+        "title": "여행 스타일"
+      },
+      "toast": {
+        "saved": "여행 설정을 저장했어요",
+        "saveFailed": "저장하지 못했어요"
+      },
+      "safety": {
+        "title": "안전 기준",
+        "help": "추천 여행지의 최소 LGBTQ+ 평등 점수",
+        "any": "전체 (0)",
+        "caution": "주의 (40)",
+        "safe": "안전 (70)",
+        "verySafe": "매우 안전 (100)",
+        "current": "현재: {{value}}. 이 점수보다 낮은 여행지는 추천에서 뒤로 밀려요(숨겨지지는 않아요)"
+      },
+      "homeCity": {
+        "title": "거주 도시",
+        "label": "거주 도시",
+        "help": "항공편, 철도, 버스 링크의 기본 출발지로 쓰여요"
+      },
+      "saving": "저장 중...",
+      "save": "여행 설정 저장"
+    },
+    "dangerZone": {
+      "dialog": {
+        "yourUsername": "내 사용자 이름",
+        "title": "계정을 영구적으로 삭제할까요?",
+        "description": "프로필, 정체성 및 데이팅 데이터, 메시지, 내가 소유한 여행, 사진, 모든 활동이 삭제돼요. 영구적인 작업이며 되돌릴 수 없어요.",
+        "deleting": "계정을 삭제하고 있어요…",
+        "confirm": "영구 삭제",
+        "confirmLabel": "확인하려면 <bold>{{value}}</bold>을(를) 입력하세요"
+      },
+      "export": {
+        "success": "데이터를 다운로드했어요.",
+        "failed": "데이터를 준비하지 못했어요. 다시 시도해 주세요.",
+        "title": "내 데이터 다운로드",
+        "description": "프로필, 활동, 저장한 콘텐츠의 사본을 JSON 파일로 받아요.",
+        "preparing": "데이터를 준비하고 있어요…"
+      },
+      "delete": {
+        "success": "계정을 삭제했어요.",
+        "failed": "계정을 삭제하지 못했어요. 지원팀에 문의해 주세요.",
+        "title": "내 계정 삭제",
+        "description": "계정과 모든 개인 데이터를 영구적으로 삭제해요. 이 작업은 되돌릴 수 없어요."
+      },
+      "title": "내 데이터",
+      "description": "보관 중인 내 모든 데이터의 사본을 다운로드하거나 계정을 영구적으로 삭제하세요."
+    },
+    "bluesky": {
+      "connectFailed": {
+        "title": "Bluesky에 연결하지 못했어요",
+        "description": "핸들을 확인하고 다시 시도해 주세요."
+      },
+      "description": "Bluesky 계정을 연결하면 Queer Guide에서 Bluesky에 게시할 수 있어요. 게시물에 선택하기 전까지는 아무것도 공유되지 않아요. Queer Guide는 Bluesky 비밀번호를 절대 보지 않아요.",
+      "disconnect": "연결 해제",
+      "publishActivity": {
+        "label": "내 활동을 Bluesky에 게시",
+        "help": "공개 체크인, 평가, 참석 응답, 저장한 항목이 Bluesky 계정에 기록되어 누구나 볼 수 있어요. 제한된 장소, 크루징 장소나 사우나, LGBTQ+인 것이 범죄로 처벌되는 장소는 절대 기록하지 않아요. 끄면 새 기록이 생기지 않지만 이미 게시된 기록은 삭제되지 않아요."
+      },
+      "qgHandle": {
+        "label": "Bluesky에서 @{{handle}} 사용",
+        "help": "Queer Guide가 이 이름에 대한 Bluesky 핸들 확인에 응답해요. 끄면 핸들이 바로 작동하지 않아요.",
+        "check": "확인",
+        "verified": "Bluesky가 @{{handle}}을(를) 내 계정으로 인식해요.",
+        "notActive": "아직 활성화되지 않았어요. Bluesky에서 단계를 마친 뒤 다시 확인하세요.",
+        "unavailable": "queer.guide Bluesky 핸들을 쓰려면 사용자 이름이 문자와 숫자로만 이루어져야 해요.",
+        "steps": "Bluesky에서 Settings → Account → Handle → “I have my own domain”을 열고 “No DNS panel”을 선택한 뒤 <bold>{{handle}}</bold>을(를) 입력하세요."
+      },
+      "handle": {
+        "label": "Bluesky 핸들",
+        "opening": "Bluesky를 여는 중…",
+        "connect": "연결"
+      },
+      "connectedAs": "<bold>@{{handle}}</bold>(으)로 연결됨"
+    },
+    "kinkVisibility": {
+      "title": "관심사 및 경계 체크리스트"
+    },
+    "editor": {
+      "saving": "저장 중…",
+      "saved": "프로필 변경 사항을 저장했어요",
+      "unsaved": "저장되지 않은 변경 사항",
+      "saveFailed": "저장하지 못했어요",
+      "sessionExpired": "세션이 만료됐어요",
+      "avatarNotSaved": "아바타를 저장하지 못했어요",
+      "avatarUpdated": "아바타를 업데이트했어요",
+      "updateFailed": "업데이트하지 못했어요",
+      "avatarTitle": "아바타 및 프로필 사진",
+      "vibeTitle": "내 분위기와 여기 온 이유",
+      "descriptions": {
+        "dating": "만나고 싶은 사람을 선택하세요. 선택 사항인 친밀한 정보는 동의한 성인에게만 보여요.",
+        "body": "체형, 연령대, 키, 그리고 나에 대한 몇 줄이에요. 18+ 친밀 프로필의 일부예요."
+      }
+    },
+    "moderation": {
+      "pref": {
+        "hide": "숨기기",
+        "warn": "경고",
+        "show": "표시"
+      },
+      "labels": {
+        "porn": "성인 콘텐츠",
+        "sexual": "선정적",
+        "nudity": "비성적 노출",
+        "graphicMedia": "잔인한 미디어"
+      },
+      "title": "모더레이션",
+      "description": "뮤트한 계정과 단어는 비공개예요. 라벨은 Bluesky와 같은 규칙을 따라요.",
+      "adult": {
+        "label": "성인 콘텐츠 표시",
+        "hint": "만 18세 이상이에요. 18+ 장소, 목록, 페이지와 성인 또는 성적 콘텐츠로 라벨이 붙은 게시물을 보여줘요. 끄면 모든 곳에서 숨겨져요."
+      },
+      "contentLabels": "콘텐츠 라벨",
+      "mutedWords": {
+        "label": "뮤트한 단어와 태그",
+        "placeholder": "단어 또는 #태그",
+        "empty": "아직 뮤트한 단어가 없어요."
+      },
+      "mute": "뮤트",
+      "unmuteWord": "{{word}} 뮤트 해제",
+      "mutedAccounts": {
+        "title": "뮤트한 계정",
+        "empty": "아직 뮤트한 계정이 없어요."
+      },
+      "member": "멤버",
+      "unmute": "뮤트 해제"
+    },
+    "display": {
+      "languageRegion": "언어 및 지역",
+      "language": "언어",
+      "currency": "통화",
+      "currencyHint": "가격이 이 통화로 환산돼요.",
+      "title": "화면",
+      "theme": "테마",
+      "themeHint": "라이트 또는 다크.",
+      "accessibility": "접근성",
+      "accessibilityHint": "이 기기에 저장돼요."
+    },
+    "blocked": {
+      "title": "차단한 멤버",
+      "description": "차단한 멤버예요. 차단은 상대의 프로필에서 할 수 있어요.",
+      "loading": "차단한 멤버를 불러오는 중",
+      "empty": "차단한 사람이 없어요.",
+      "member": "멤버",
+      "unblockName": "{{name}} 차단 해제",
+      "unblock": "차단 해제"
+    },
+    "password": {
+      "tooShort": "비밀번호는 {{min}}자 이상이어야 해요",
+      "weak": "더 강력한 비밀번호를 선택하세요",
+      "mismatch": "두 비밀번호가 일치해야 해요.",
+      "failed": "비밀번호를 업데이트하지 못했어요. 다시 시도해 주세요.",
+      "updated": "비밀번호를 업데이트했어요.",
+      "title": "비밀번호",
+      "hint": "변경해도 다른 곳에서는 로그아웃되지 않아요. 다른 기기는 계속 로그인된 상태예요.",
+      "new": "새 비밀번호",
+      "confirm": "새 비밀번호 확인",
+      "submit": "비밀번호 업데이트"
+    },
+    "mirror": {
+      "title": "내 선호 설정",
+      "description": "장소, 숙소, 여행 순위를 정하는 데 쓰는 정보예요. 여행 선호 설정은 위의 여행 선호 설정에서 수정하고, 여기서는 무엇이든 삭제할 수 있어요.",
+      "empty": "아직 선호 설정이 없어요. <search>검색</search>하거나 <trips>여행</trips>을 계획하면 쌓여요.",
+      "budget": "예산",
+      "forgetBudget": "예산 선호 설정 삭제",
+      "accessibility": "접근성 요구 사항",
+      "forgetNeed": "{{need}} 삭제",
+      "accessibilityHint": "나만 볼 수 있어요. 장소 순위와 배지 표시에 쓰이고, 프로필에는 절대 표시되지 않아요.",
+      "travelPrefs": "여행 선호 설정",
+      "edit": "여행 선호 설정에서 수정"
+    },
+    "email": {
+      "topics": {
+        "newsletter": "뉴스레터",
+        "productUpdates": "제품 업데이트",
+        "events": "이벤트 소식"
+      }
+    },
+    "verification": {
+      "check": {
+        "email_confirmed": "이메일 주소 확인됨",
+        "account_days": "가입한 지 지난 일수",
+        "active_days": "최근 180일 중 활동한 날",
+        "vouches": "나를 보증하는 멤버",
+        "activity_points": "활동 포인트",
+        "circles": "그중 독립적인 그룹",
+        "verified_actions": "인증된 활동 (현장 체크인, 승인된 제출)"
+      },
+      "yes": "예",
+      "no": "아직",
+      "met": "(충족)",
+      "open": "(아직 충족 안 됨)",
+      "level": {
+        "0": "새 회원",
+        "1": "확인됨",
+        "2": "자리 잡음",
+        "3": "신뢰함"
+      },
+      "meaning": {
+        "0": "계정이 새로 만들어졌어요. 이것 때문에 제한되는 건 없고, queer.guide를 쓰면서 레벨이 올라가요.",
+        "1": "이메일이 확인되었고 한동안 활동해 왔어요.",
+        "2": "다른 멤버가 나를 보증하고 꾸준히 참여하고 있어요.",
+        "3": "여러 독립적인 그룹이 나를 보증하고, 인증된 현장 활동이 있어요."
+      },
+      "none": "아직 상태가 없어요. 첫 방문 후에 다시 확인해 주세요.",
+      "levelTitle": "내 신뢰도 레벨",
+      "levelValue": "레벨 {{level}} / 3",
+      "since": "{{date}}부터 이 레벨이에요.",
+      "privacy": "나만 볼 수 있어요. 다른 멤버는 내 레벨을 볼 수 없어요.",
+      "nextTitle": "다음: 레벨 {{level}}",
+      "vouchNote": "보증은 레벨 2 이상인 친구에게서 받아요. 앱에서 보증하는 기능은 아직 없어요.",
+      "recompute": "위의 확인 항목은 최신이에요. 레벨 자체는 정기적으로 업데이트되므로 반영까지 하루 걸릴 수 있어요.",
+      "socialTitle": "연결된 계정",
+      "socialCount": "인증된 연결 계정 {{count}}개",
+      "socialLink": "프로필에서 연결된 계정 인증하기",
+      "tierTitle": "기여 등급",
+      "tierText": "신뢰도와는 별개로, 승인된 제출과 확인된 안전 신고에 따라 등급이 올라가요. 등급은 프로필에 표시돼요.",
+      "tierLink": "등급 진행 상황 보기"
+    },
+    "inbox": {
+      "likes": {
+        "title": "내 게시물의 좋아요",
+        "body": "누군가 내 게시물을 좋아하면 받은함에 표시하기."
+      },
+      "comments": {
+        "title": "내 게시물의 댓글",
+        "body": "누군가 내 게시물에 댓글을 달면 받은함에 표시하기."
+      },
+      "mentions": {
+        "title": "멘션과 답글",
+        "body": "누군가 게시물이나 댓글에서 나를 멘션하거나 내 댓글에 답하면 받은함에 표시하기."
+      },
+      "title": "게시물 알림",
+      "description": "받은함에 표시되는 항목이에요. 이메일은 아래에서 설정해요.",
+      "error": "변경 사항이 저장되지 않았어요. 다시 시도해 주세요."
     }
   },
   "map": {
@@ -4986,7 +5730,10 @@
         "travel_buddies": "여행 친구",
         "locals": "현지인",
         "networking": "네트워킹"
-      }
+      },
+      "travelActive": "{{city}}에 있는 사람들에게 표시 중",
+      "yourCity": "내 여행지",
+      "travelSuggest": "{{city}}에 가시나요? 같은 곳에 가는 사람들이 나를 찾을 수 있게 해 보세요."
     },
     "yourArea": "내 지역",
     "loadingSpaces": "장소 찾는 중…",
@@ -7020,7 +7767,32 @@
       "business_updates": "내가 대표하는 비즈니스의 소유권 및 서비스 업데이트",
       "contributions": "내 기여에 대한 결정",
       "payments": "확인된 결제 확인서가 준비되면"
-    }
+    },
+    "saved": "이메일 설정을 저장했어요",
+    "saveError": "이메일 설정을 저장하지 못했어요. 다시 시도해 주세요.",
+    "title": "이메일 소식",
+    "description": "활동 이메일과 소식을 선택하세요. 계정과 서비스에 관한 필수 이메일은 계속 받을 수 있어요.",
+    "loading": "이메일 설정 불러오는 중…",
+    "loadError": "이메일 설정을 불러오지 못했어요.",
+    "activity": "활동 이메일",
+    "dmDigest": "읽지 않은 메시지 요약을 매일 이메일로 받기",
+    "tripInvites": "여행 초대를 받으면 이메일로 알려주기",
+    "groupMentions": "그룹 게시물에서 멘션되면 이메일로 알려주기",
+    "quietHours": "방해 금지 시간에는 활동 이메일 보류하기",
+    "timezone": "시간대",
+    "quietStart": "방해 금지 시작",
+    "quietEnd": "방해 금지 종료",
+    "activityBudget": "선택 사항인 모든 활동 이메일은 UTC 기준 하루 한 통의 한도를 함께 써요. 계정에 관한 필수 이메일은 계속 받을 수 있어요.",
+    "dmPrivacy": "푸시 알림은 따로 설정해요. 메시지 내용, 그룹 이름, 여행 정보는 앱 안에만 있어요.",
+    "saveDelivery": "활동 이메일 설정 저장",
+    "conflict": "다른 세션에서 이 설정이 바뀌었어요. 저장하기 전에 새로고침하세요.",
+    "reload": "이메일 설정 새로고침",
+    "topics": "뉴스레터와 소식",
+    "availability": "뉴스레터 발송은 아직 지원되지 않아요. 지금 구독을 확인하고 선택을 저장할 수 있어요.",
+    "confirm": "받은편지함을 확인하고 구독을 확정하세요. 확정하지 않은 구독에는 뉴스레터가 가지 않아요.",
+    "save": "이메일 설정 저장",
+    "subscribe": "이메일 구독 신청",
+    "unsubscribe": "소식 구독 해지"
   },
   "intimate": {
     "hanky": {

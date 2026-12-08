@@ -16,6 +16,7 @@ import { useProfile } from '@/hooks/useProfile';
 import { Switch } from '@/components/ui/switch';
 import { useAuth } from '@/hooks/useAuth';
 import { profileEditPath } from '@/lib/profileEditing';
+import { Trans, useTranslation } from 'react-i18next';
 
 /** Settings → Privacy: link a Bluesky account via atproto OAuth. */
 export function BlueskyConnect() {
@@ -26,6 +27,7 @@ export function BlueskyConnect() {
   const [verified, setVerified] = useState<boolean | null>(null);
   const { user } = useAuth();
   const { toast } = useToast();
+  const { t } = useTranslation();
   const [handle, setHandle] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -38,8 +40,15 @@ export function BlueskyConnect() {
     } catch (err) {
       setBusy(false);
       toast({
-        title: 'Could not reach Bluesky',
-        description: err instanceof Error ? err.message : 'Check the handle and try again.',
+        title: t('settings.bluesky.connectFailed.title', {
+          defaultValue: 'Could not reach Bluesky',
+        }),
+        description:
+          err instanceof Error
+            ? err.message
+            : t('settings.bluesky.connectFailed.description', {
+                defaultValue: 'Check the handle and try again.',
+              }),
         variant: 'destructive',
       });
     }
@@ -56,34 +65,45 @@ export function BlueskyConnect() {
       <CardHeader>
         <CardTitle icon={Cloud}>Bluesky</CardTitle>
         <p className="text-sm text-muted-foreground">
-          Connect your Bluesky account to post there from Queer Guide. Nothing is shared until you
-          choose it for a post. Queer Guide never sees your Bluesky password.
+          {t('settings.bluesky.description', {
+            defaultValue:
+              'Connect your Bluesky account to post there from Queer Guide. Nothing is shared until you choose it for a post. Queer Guide never sees your Bluesky password.',
+          })}
         </p>
       </CardHeader>
       <CardContent>
         {identity ? (
           <div className="flex items-center justify-between gap-4">
             <p className="text-sm">
-              Connected as <span className="font-bold">@{identity.handle}</span>
+              <Trans
+                i18nKey="settings.bluesky.connectedAs"
+                defaults="Connected as <bold>@{{handle}}</bold>"
+                values={{ handle: identity.handle }}
+                components={{ bold: <span className="font-bold" /> }}
+              />
             </p>
             <Button
               variant="outline"
               onClick={disconnect}
               disabled={remove.isPending || save.isPending}
             >
-              Disconnect
+              {t('settings.bluesky.disconnect', { defaultValue: 'Disconnect' })}
             </Button>
           </div>
         ) : null}
         {identity && (
           <div className="mt-6 flex items-center justify-between gap-4 border-t border-border pt-4">
             <div>
-              <Label htmlFor="publish-activity">Publish my activity to Bluesky</Label>
+              <Label htmlFor="publish-activity">
+                {t('settings.bluesky.publishActivity.label', {
+                  defaultValue: 'Publish my activity to Bluesky',
+                })}
+              </Label>
               <p className="text-xs text-muted-foreground">
-                Your public check-ins, ratings, RSVPs and saves are written to your Bluesky account,
-                where anyone can read them. Never for gated places, cruising venues or saunas, or
-                places where being LGBTQ+ is criminalised. Turning this off stops new records; it
-                does not delete ones already published.
+                {t('settings.bluesky.publishActivity.help', {
+                  defaultValue:
+                    'Your public check-ins, ratings, RSVPs and saves are written to your Bluesky account, where anyone can read them. Never for gated places, cruising venues or saunas, or places where being LGBTQ+ is criminalised. Turning this off stops new records; it does not delete ones already published.',
+                })}
               </p>
             </div>
             <Switch
@@ -99,10 +119,17 @@ export function BlueskyConnect() {
               <>
                 <div className="flex items-center justify-between gap-4">
                   <div>
-                    <Label htmlFor="use-qg-handle">Use @{qgHandle} on Bluesky</Label>
+                    <Label htmlFor="use-qg-handle">
+                      {t('settings.bluesky.qgHandle.label', {
+                        defaultValue: 'Use @{{handle}} on Bluesky',
+                        handle: qgHandle,
+                      })}
+                    </Label>
                     <p className="text-xs text-muted-foreground">
-                      Queer Guide answers Bluesky&apos;s handle check for this name. Turn it off and
-                      the handle stops working at once.
+                      {t('settings.bluesky.qgHandle.help', {
+                        defaultValue:
+                          "Queer Guide answers Bluesky's handle check for this name. Turn it off and the handle stops working at once.",
+                      })}
                     </p>
                   </div>
                   <Switch
@@ -117,9 +144,12 @@ export function BlueskyConnect() {
                 {identity.use_queer_guide_handle && (
                   <div className="flex flex-col gap-2 text-sm">
                     <p>
-                      In Bluesky, open Settings → Account → Handle → &ldquo;I have my own
-                      domain&rdquo;, choose &ldquo;No DNS panel&rdquo; and enter{' '}
-                      <span className="font-bold">{qgHandle}</span>.
+                      <Trans
+                        i18nKey="settings.bluesky.qgHandle.steps"
+                        defaults="In Bluesky, open Settings → Account → Handle → “I have my own domain”, choose “No DNS panel” and enter <bold>{{handle}}</bold>."
+                        values={{ handle: qgHandle }}
+                        components={{ bold: <span className="font-bold" /> }}
+                      />
                     </p>
                     <div className="flex items-center gap-2">
                       <Button
@@ -129,13 +159,19 @@ export function BlueskyConnect() {
                           setVerified(await handleResolvesTo(qgHandle, identity.did))
                         }
                       >
-                        Check
+                        {t('settings.bluesky.qgHandle.check', { defaultValue: 'Check' })}
                       </Button>
                       {verified !== null && (
                         <span role="status" className="text-xs">
                           {verified
-                            ? `Bluesky resolves @${qgHandle} to your account.`
-                            : 'Not active yet — finish the step in Bluesky, then check again.'}
+                            ? t('settings.bluesky.qgHandle.verified', {
+                                defaultValue: 'Bluesky resolves @{{handle}} to your account.',
+                                handle: qgHandle,
+                              })
+                            : t('settings.bluesky.qgHandle.notActive', {
+                                defaultValue:
+                                  'Not active yet. Finish the step in Bluesky, then check again.',
+                              })}
                         </span>
                       )}
                     </div>
@@ -144,14 +180,19 @@ export function BlueskyConnect() {
               </>
             ) : (
               <p className="text-xs text-muted-foreground">
-                A queer.guide Bluesky handle needs a username made only of letters and numbers.
+                {t('settings.bluesky.qgHandle.unavailable', {
+                  defaultValue:
+                    'A queer.guide Bluesky handle needs a username made only of letters and numbers.',
+                })}
               </p>
             )}
           </div>
         )}
         {identity ? null : (
           <form className="flex flex-col gap-2" onSubmit={connect}>
-            <Label htmlFor="bluesky-handle">Bluesky handle</Label>
+            <Label htmlFor="bluesky-handle">
+              {t('settings.bluesky.handle.label', { defaultValue: 'Bluesky handle' })}
+            </Label>
             <div className="flex gap-2">
               <Input
                 id="bluesky-handle"
@@ -163,7 +204,9 @@ export function BlueskyConnect() {
                 spellCheck={false}
               />
               <Button type="submit" disabled={busy || !handle.trim()}>
-                {busy ? 'Opening Bluesky…' : 'Connect'}
+                {busy
+                  ? t('settings.bluesky.handle.opening', { defaultValue: 'Opening Bluesky…' })
+                  : t('settings.bluesky.handle.connect', { defaultValue: 'Connect' })}
               </Button>
             </div>
           </form>

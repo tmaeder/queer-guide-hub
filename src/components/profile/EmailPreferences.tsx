@@ -24,9 +24,9 @@ import {
   type LucideIcon,
 } from '@/components/icons';
 const topics = [
-  ['newsletter', 'Newsletter', Newspaper],
-  ['product_updates', 'Product updates', Sparkles],
-  ['events', 'Event updates', CalendarDays],
+  ['newsletter', Newspaper],
+  ['product_updates', Sparkles],
+  ['events', CalendarDays],
 ] as const;
 
 /** One checkbox row: icon, label, box on the right. The label is the accessible name. */
@@ -101,27 +101,15 @@ interface DeliveryPreferences {
   version: number;
 }
 const OPERATIONAL = {
-  event_updates: {
-    label: 'Email me schedule changes and reminders for events I joined',
-    icon: Ticket,
-  },
-  trip_updates: {
-    label: 'Email me schedule changes and UTC next-day reminders for my trips',
-    icon: Plane,
-  },
-  group_invitations: { label: 'Email me when I receive a group invitation', icon: Mail },
-  group_requests: { label: 'Email me the outcome of my group join requests', icon: UserPlus },
-  group_comments: { label: 'Email me mentions and replies in my groups', icon: MessageCircle },
-  community_comments: {
-    label: 'Email me mentions and replies in the community',
-    icon: MessageCircle,
-  },
-  business_updates: {
-    label: 'Email me claim and service updates for businesses I represent',
-    icon: Briefcase,
-  },
-  contributions: { label: 'Email me decisions on my contributions', icon: ClipboardCheck },
-  payments: { label: 'Email me when a verified payment confirmation is ready', icon: Wallet },
+  event_updates: Ticket,
+  trip_updates: Plane,
+  group_invitations: Mail,
+  group_requests: UserPlus,
+  group_comments: MessageCircle,
+  community_comments: MessageCircle,
+  business_updates: Briefcase,
+  contributions: ClipboardCheck,
+  payments: Wallet,
 } as const;
 type OperationalTopic = keyof typeof OPERATIONAL;
 const defaultDelivery: DeliveryPreferences = {
@@ -211,15 +199,58 @@ export function EmailPreferences() {
       setBusy(false);
     }
   }
+  const operationalLabels: Record<OperationalTopic, string> = {
+    event_updates: t(
+      'emailPreferences.operational.event_updates',
+      'Email me schedule changes and reminders for events I joined',
+    ),
+    trip_updates: t(
+      'emailPreferences.operational.trip_updates',
+      'Email me schedule changes and UTC next-day reminders for my trips',
+    ),
+    group_invitations: t(
+      'emailPreferences.operational.group_invitations',
+      'Email me when I receive a group invitation',
+    ),
+    group_requests: t(
+      'emailPreferences.operational.group_requests',
+      'Email me the outcome of my group join requests',
+    ),
+    group_comments: t(
+      'emailPreferences.operational.group_comments',
+      'Email me mentions and replies in my groups',
+    ),
+    community_comments: t(
+      'emailPreferences.operational.community_comments',
+      'Email me mentions and replies in the community',
+    ),
+    business_updates: t(
+      'emailPreferences.operational.business_updates',
+      'Email me claim and service updates for businesses I represent',
+    ),
+    contributions: t(
+      'emailPreferences.operational.contributions',
+      'Email me decisions on my contributions',
+    ),
+    payments: t(
+      'emailPreferences.operational.payments',
+      'Email me when a verified payment confirmation is ready',
+    ),
+  };
+  const topicLabels: Record<(typeof topics)[number][0], string> = {
+    newsletter: t('settings.email.topics.newsletter', 'Newsletter'),
+    product_updates: t('settings.email.topics.productUpdates', 'Product updates'),
+    events: t('settings.email.topics.events', 'Event updates'),
+  };
   const operationalRows = (keys: readonly OperationalTopic[]) =>
     keys.map((topic) => {
-      const { label, icon: Icon } = OPERATIONAL[topic];
+      const Icon = OPERATIONAL[topic];
       return (
         <CheckRow
           key={topic}
           id={`email-operation-${topic}`}
           icon={<Icon size={18} />}
-          label={t(`emailPreferences.operational.${topic}`, label)}
+          label={operationalLabels[topic]}
           checked={delivery.operational_topics.includes(topic)}
           onChange={(on) =>
             setDelivery({
@@ -409,12 +440,12 @@ export function EmailPreferences() {
               {t('emailPreferences.topics', 'Newsletters and updates')}
             </p>
             <div className="divide-y divide-border">
-              {topics.map(([value, label, Icon]) => (
+              {topics.map(([value, Icon]) => (
                 <CheckRow
                   key={value}
                   id={`email-topic-${value}`}
                   icon={<Icon size={18} />}
-                  label={t(`emailPreferences.${value}`, label)}
+                  label={topicLabels[value]}
                   checked={selected.includes(value)}
                   onChange={(on) =>
                     setSelected((prev) => (on ? [...prev, value] : prev.filter((x) => x !== value)))

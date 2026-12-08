@@ -16,6 +16,7 @@ import {
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
+import { Trans, useTranslation } from 'react-i18next';
 
 interface DangerZoneProps {
   /** The user's username, re-typed to confirm deletion. Falls back to email. */
@@ -30,6 +31,7 @@ interface DangerZoneProps {
 export function DangerZone({ username }: DangerZoneProps) {
   const { user, signOut } = useAuth();
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   const [exporting, setExporting] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -38,6 +40,9 @@ export function DangerZone({ username }: DangerZoneProps) {
 
   // Re-typed value must match username, or email if no username is set.
   const expected = (username ?? user?.email ?? '').trim();
+  const yourUsername = t('settings.dangerZone.dialog.yourUsername', {
+    defaultValue: 'your username',
+  });
   const canDelete =
     expected.length > 0 && confirmText.trim().toLowerCase() === expected.toLowerCase();
 
@@ -55,10 +60,19 @@ export function DangerZone({ username }: DangerZoneProps) {
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      toast({ title: 'Your data has been downloaded.' });
+      toast({
+        title: t('settings.dangerZone.export.success', {
+          defaultValue: 'Your data has been downloaded.',
+        }),
+      });
     } catch (e) {
       console.error('export failed', e);
-      toast({ title: "Couldn't prepare your data. Please try again.", variant: 'destructive' });
+      toast({
+        title: t('settings.dangerZone.export.failed', {
+          defaultValue: "Couldn't prepare your data. Please try again.",
+        }),
+        variant: 'destructive',
+      });
     } finally {
       setExporting(false);
     }
@@ -72,13 +86,19 @@ export function DangerZone({ username }: DangerZoneProps) {
         body: { confirmation: confirmText.trim() },
       });
       if (error || !data?.success) throw error ?? new Error('Deletion failed');
-      toast({ title: 'Your account has been deleted.' });
+      toast({
+        title: t('settings.dangerZone.delete.success', {
+          defaultValue: 'Your account has been deleted.',
+        }),
+      });
       await signOut();
       window.location.assign('/');
     } catch (e) {
       console.error('delete failed', e);
       toast({
-        title: "Couldn't delete your account. Please contact support.",
+        title: t('settings.dangerZone.delete.failed', {
+          defaultValue: "Couldn't delete your account. Please contact support.",
+        }),
         variant: 'destructive',
       });
       setDeleting(false);
@@ -91,10 +111,13 @@ export function DangerZone({ username }: DangerZoneProps) {
         <div>
           <p className="flex items-center gap-2.5 font-semibold">
             <Database size={18} aria-hidden className="shrink-0 text-muted-foreground" />
-            Your data
+            {t('settings.dangerZone.title', { defaultValue: 'Your data' })}
           </p>
           <p className="text-sm text-muted-foreground">
-            Download a copy of everything we hold about you, or permanently delete your account.
+            {t('settings.dangerZone.description', {
+              defaultValue:
+                'Download a copy of everything we hold about you, or permanently delete your account.',
+            })}
           </p>
         </div>
 
@@ -102,10 +125,13 @@ export function DangerZone({ username }: DangerZoneProps) {
         <div className="flex flex-col gap-2">
           <p className="flex items-center gap-2.5 text-sm font-medium">
             <Package size={18} aria-hidden className="shrink-0 text-muted-foreground" />
-            Download my data
+            {t('settings.dangerZone.export.title', { defaultValue: 'Download my data' })}
           </p>
           <p className="text-sm text-muted-foreground">
-            Get a copy of your profile, activity, and saved content as a JSON file.
+            {t('settings.dangerZone.export.description', {
+              defaultValue:
+                'Get a copy of your profile, activity, and saved content as a JSON file.',
+            })}
           </p>
           <div>
             <Button variant="outline" onClick={handleExport} disabled={exporting}>
@@ -114,7 +140,11 @@ export function DangerZone({ username }: DangerZoneProps) {
               ) : (
                 <Download className="h-4 w-4" />
               )}
-              {exporting ? 'Preparing your data…' : 'Download my data'}
+              {exporting
+                ? t('settings.dangerZone.export.preparing', {
+                    defaultValue: 'Preparing your data…',
+                  })
+                : t('settings.dangerZone.export.title', { defaultValue: 'Download my data' })}
             </Button>
           </div>
         </div>
@@ -123,10 +153,13 @@ export function DangerZone({ username }: DangerZoneProps) {
         <div className="flex flex-col gap-2 pt-6">
           <p className="flex items-center gap-2.5 text-sm font-medium">
             <UserX size={18} aria-hidden className="shrink-0 text-muted-foreground" />
-            Delete my account
+            {t('settings.dangerZone.delete.title', { defaultValue: 'Delete my account' })}
           </p>
           <p className="text-sm text-muted-foreground">
-            Permanently delete your account and all personal data. This cannot be undone.
+            {t('settings.dangerZone.delete.description', {
+              defaultValue:
+                'Permanently delete your account and all personal data. This cannot be undone.',
+            })}
           </p>
           <div>
             <Button
@@ -137,7 +170,7 @@ export function DangerZone({ username }: DangerZoneProps) {
               }}
             >
               <Trash2 className="h-4 w-4" />
-              Delete my account
+              {t('settings.dangerZone.delete.title', { defaultValue: 'Delete my account' })}
             </Button>
           </div>
         </div>
@@ -151,22 +184,33 @@ export function DangerZone({ username }: DangerZoneProps) {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Permanently delete your account?</AlertDialogTitle>
+            <AlertDialogTitle>
+              {t('settings.dangerZone.dialog.title', {
+                defaultValue: 'Permanently delete your account?',
+              })}
+            </AlertDialogTitle>
             <AlertDialogDescription>
-              This deletes your profile, identity and dating data, messages, trips you own, photos,
-              and all your activity. This is permanent and cannot be undone.
+              {t('settings.dangerZone.dialog.description', {
+                defaultValue:
+                  'This deletes your profile, identity and dating data, messages, trips you own, photos, and all your activity. This is permanent and cannot be undone.',
+              })}
             </AlertDialogDescription>
           </AlertDialogHeader>
 
           <div className="flex flex-col gap-2">
             <Label htmlFor="delete-confirm">
-              Type <span className="font-semibold">{expected || 'your username'}</span> to confirm
+              <Trans
+                i18nKey="settings.dangerZone.dialog.confirmLabel"
+                defaults="Type <bold>{{value}}</bold> to confirm"
+                values={{ value: expected || yourUsername }}
+                components={{ bold: <span className="font-semibold" /> }}
+              />
             </Label>
             <Input
               id="delete-confirm"
               value={confirmText}
               onChange={(e) => setConfirmText(e.target.value)}
-              placeholder={expected || 'your username'}
+              placeholder={expected || yourUsername}
               autoComplete="off"
               disabled={deleting}
             />
@@ -174,11 +218,15 @@ export function DangerZone({ username }: DangerZoneProps) {
 
           <AlertDialogFooter>
             <Button variant="outline" onClick={() => setDialogOpen(false)} disabled={deleting}>
-              Cancel
+              {t('common.cancel', 'Cancel')}
             </Button>
             <Button variant="destructive" onClick={handleDelete} disabled={!canDelete || deleting}>
               {deleting ? <TrackLoader size={16} className="mr-2" /> : null}
-              {deleting ? 'Deleting your account…' : 'Delete forever'}
+              {deleting
+                ? t('settings.dangerZone.dialog.deleting', {
+                    defaultValue: 'Deleting your account…',
+                  })
+                : t('settings.dangerZone.dialog.confirm', { defaultValue: 'Delete forever' })}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>
