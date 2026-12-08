@@ -84,6 +84,14 @@ describe('transactional gateway', () => {
     ])
       expect(validateDelivery({ ...valid, ...change }, 'queer.guide')).toBeNull();
   });
+  it('accepts the discreet sending domain only when it is configured', () => {
+    const discreet = { ...valid, from: 'Notifications <noreply@kampa.app>' };
+    expect(validateDelivery(discreet, 'queer.guide')).toBeNull();
+    expect(validateDelivery(discreet, ['queer.guide', ''])).toBeNull();
+    expect(validateDelivery(discreet, ['queer.guide', 'kampa.app'])).toMatchObject({ from: discreet.from });
+    expect(validateDelivery(valid, ['queer.guide', 'kampa.app'])).toMatchObject({ to: valid.to });
+    expect(validateDelivery({ ...valid, from: 'a@other.guide' }, ['queer.guide', 'kampa.app'])).toBeNull();
+  });
   it('returns a durable receipt without submitting again', async () => {
     const s = setup();
     const input = validateDelivery(valid, 'queer.guide')!;

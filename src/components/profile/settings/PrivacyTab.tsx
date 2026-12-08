@@ -12,6 +12,7 @@ import { SwitchField } from './fields';
 import { PasskeyButton } from '@/components/auth/PasskeyButton';
 import type { ProfileFormData } from '@/types/profileForm';
 import {
+  BellOff,
   Cake,
   Eye,
   Fingerprint,
@@ -308,6 +309,14 @@ export function PrivacyTab({
                 description="Friends see the month and day on their hub calendar. Your birth year and age are never shown."
                 checked={ps.birthday_visibility === 'friends'}
                 onChange={(v) => onPrivacyChange('birthday_visibility', v ? 'friends' : 'private')}
+              />
+              <SwitchField
+                id="discreet_notifications"
+                icon={BellOff}
+                label="Discreet notifications"
+                description="Lock-screen notifications and emails say only “New notification”: no names, no message text, and emails come from a neutral sender. Open the app to see what it is."
+                checked={ps.discreet_notifications === true}
+                onChange={(v) => onPrivacyChange('discreet_notifications', v)}
               />
             </div>
           </CardContent>
