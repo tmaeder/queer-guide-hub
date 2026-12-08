@@ -3,7 +3,11 @@ import { qk } from '@/lib/queryKeys';
 import { createContext, lazy, Suspense, useContext, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { User, Session } from '@supabase/supabase-js';
-import { startRegistration, startAuthentication } from '@simplewebauthn/browser';
+import {
+  startRegistration,
+  startAuthentication,
+  bufferToBase64URLString,
+} from '@simplewebauthn/browser';
 import { clearTripSnapshots } from '@/utils/offlineTripPack';
 import { clearOfflineMutations } from '@/lib/offline/mutationQueue';
 import { supabase } from '@/integrations/supabase/client';
@@ -128,6 +132,8 @@ interface AuthContextType {
   /** Open the sign-out dialog, which asks whether this is a shared computer. */
   requestSignOut: () => void;
   enrollPasskey: () => Promise<{ error: unknown }>;
+  /** Revoke every passkey on the account so a new one can be set up. */
+  removePasskey: () => Promise<{ error: unknown }>;
   signInWithPasskey: () => Promise<{ error: unknown }>;
   hasPasskey: boolean;
 }
@@ -474,6 +480,51 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const removePasskey = async () => {
+    try {
+      if (!user || !session) {
+        throw new Error('User must be signed in to remove a passkey');
+      }
+      const { data, error: fnError } = await supabase.functions.invoke(
+        'secure-passkey-operations',
+        {
+          body: { action: 'revoke' },
+          headers: { Authorization: `Bearer ${session.access_token}` },
+        },
+      );
+      if (fnError || !data?.success) {
+        throw await passkeyFnError(fnError, data, 'Failed to remove passkey');
+      }
+      setHasPasskey(false);
+
+      // Tell the device this account has no passkeys left (WebAuthn Signal API,
+      // Safari 26 / Chrome 132+) so it hides the old one. Without the API the
+      // device keeps offering it and sign-in answers "no longer works".
+      const pkc = window.PublicKeyCredential as unknown as
+        | {
+            signalAllAcceptedCredentials?: (o: {
+              rpId: string;
+              userId: string;
+              allAcceptedCredentialIds: string[];
+            }) => Promise<void>;
+          }
+        | undefined;
+      if (data.rpId && pkc?.signalAllAcceptedCredentials) {
+        await pkc
+          .signalAllAcceptedCredentials({
+            rpId: data.rpId,
+            userId: bufferToBase64URLString(new TextEncoder().encode(user.id).buffer),
+            allAcceptedCredentialIds: [],
+          })
+          .catch(() => {});
+      }
+      return { error: null };
+    } catch (error) {
+      console.error('Passkey removal error:', error);
+      return { error };
+    }
+  };
+
   const signInWithPasskey = async () => {
     try {
       if (!window.PublicKeyCredential) {
@@ -563,6 +614,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         signOut,
         requestSignOut,
         enrollPasskey,
+        removePasskey,
         signInWithPasskey,
         hasPasskey,
       }}

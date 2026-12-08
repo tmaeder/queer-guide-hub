@@ -4203,7 +4203,14 @@
       "passkey": {
         "label": "Passkey",
         "on": "You can sign in with your face, fingerprint or device PIN.",
-        "off": "Add one to sign in with your face, fingerprint or device PIN instead of a password."
+        "off": "Add one to sign in with your face, fingerprint or device PIN instead of a password.",
+        "remove": "Remove passkey",
+        "removeTitle": "Remove your passkey?",
+        "removeBody": "You will sign in with your password until you set up a new passkey. No password? Use “Forgot password” on the sign-in page.",
+        "removeConfirm": "Remove",
+        "removed": "Passkey removed",
+        "removedBody": "You can now set up a new one.",
+        "removeFailed": "Passkey not removed"
       },
       "loginAlerts": {
         "label": "Email me about new sign-ins",

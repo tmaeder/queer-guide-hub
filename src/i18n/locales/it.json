@@ -3961,7 +3961,14 @@
       "passkey": {
         "label": "Passkey",
         "on": "Puoi accedere con il volto, l’impronta digitale o il PIN del dispositivo.",
-        "off": "Aggiungine una per accedere con il volto, l’impronta digitale o il PIN del dispositivo invece che con una password."
+        "off": "Aggiungine una per accedere con il volto, l’impronta digitale o il PIN del dispositivo invece che con una password.",
+        "remove": "Rimuovi passkey",
+        "removeTitle": "Rimuovere la passkey?",
+        "removeBody": "Accederai con la password finché non configuri una nuova passkey. Non hai una password? Usa “Password dimenticata” nella pagina di accesso.",
+        "removeConfirm": "Rimuovi",
+        "removed": "Passkey rimossa",
+        "removedBody": "Ora puoi configurarne una nuova.",
+        "removeFailed": "Passkey non rimossa"
       },
       "loginAlerts": {
         "label": "Inviami un’email per i nuovi accessi",

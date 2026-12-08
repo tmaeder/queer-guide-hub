@@ -3961,7 +3961,14 @@
       "passkey": {
         "label": "Chave de acesso",
         "on": "Você pode entrar com seu rosto, sua digital ou o PIN do seu dispositivo.",
-        "off": "Adicione uma para entrar com seu rosto, sua digital ou o PIN do seu dispositivo em vez de uma senha."
+        "off": "Adicione uma para entrar com seu rosto, sua digital ou o PIN do seu dispositivo em vez de uma senha.",
+        "remove": "Remover chave de acesso",
+        "removeTitle": "Remover sua chave de acesso?",
+        "removeBody": "Você entrará com sua senha até configurar uma nova chave de acesso. Não tem senha? Use “Esqueci minha senha” na página de entrada.",
+        "removeConfirm": "Remover",
+        "removed": "Chave de acesso removida",
+        "removedBody": "Agora você pode configurar uma nova.",
+        "removeFailed": "Chave de acesso não removida"
       },
       "loginAlerts": {
         "label": "Me avisar por e-mail sobre novos logins",

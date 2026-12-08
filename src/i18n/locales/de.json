@@ -3961,7 +3961,14 @@
       "passkey": {
         "label": "Passkey",
         "on": "Du kannst dich mit Gesicht, Fingerabdruck oder Geräte-PIN anmelden.",
-        "off": "Füge einen hinzu, um dich statt mit einem Passwort mit Gesicht, Fingerabdruck oder Geräte-PIN anzumelden."
+        "off": "Füge einen hinzu, um dich statt mit einem Passwort mit Gesicht, Fingerabdruck oder Geräte-PIN anzumelden.",
+        "remove": "Passkey entfernen",
+        "removeTitle": "Passkey entfernen?",
+        "removeBody": "Bis du einen neuen Passkey einrichtest, meldest du dich mit deinem Passwort an. Kein Passwort? Nutze „Passwort vergessen“ auf der Anmeldeseite.",
+        "removeConfirm": "Entfernen",
+        "removed": "Passkey entfernt",
+        "removedBody": "Du kannst jetzt einen neuen einrichten.",
+        "removeFailed": "Passkey nicht entfernt"
       },
       "loginAlerts": {
         "label": "Mir bei neuen Anmeldungen eine E-Mail senden",

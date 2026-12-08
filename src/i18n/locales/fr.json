@@ -3965,7 +3965,14 @@
       "passkey": {
         "label": "Clé d’accès",
         "on": "Tu peux te connecter avec ton visage, ton empreinte digitale ou le code PIN de ton appareil.",
-        "off": "Ajoutes-en une pour te connecter avec ton visage, ton empreinte digitale ou le code PIN de ton appareil plutôt qu’avec un mot de passe."
+        "off": "Ajoutes-en une pour te connecter avec ton visage, ton empreinte digitale ou le code PIN de ton appareil plutôt qu’avec un mot de passe.",
+        "remove": "Supprimer la clé d’accès",
+        "removeTitle": "Supprimer votre clé d’accès ?",
+        "removeBody": "Vous vous connecterez avec votre mot de passe jusqu’à ce que vous configuriez une nouvelle clé d’accès. Pas de mot de passe ? Utilisez « Mot de passe oublié » sur la page de connexion.",
+        "removeConfirm": "Supprimer",
+        "removed": "Clé d’accès supprimée",
+        "removedBody": "Vous pouvez maintenant en configurer une nouvelle.",
+        "removeFailed": "Clé d’accès non supprimée"
       },
       "loginAlerts": {
         "label": "M’envoyer un e-mail lors des nouvelles connexions",

@@ -34,7 +34,7 @@ Deno.serve(async (req) => {
     const { action, credentialData, challengeId } = await req.json();
 
     // ---- Authenticated actions (user must be signed in to manage passkeys) ----
-    if (action === 'enroll' || action === 'verify-enrollment') {
+    if (action === 'enroll' || action === 'verify-enrollment' || action === 'revoke') {
       const authHeader = req.headers.get('Authorization');
       if (!authHeader) return json(req, { error: 'Missing authorization header' }, 401);
 
@@ -42,6 +42,37 @@ Deno.serve(async (req) => {
         authHeader.replace('Bearer ', ''),
       );
       if (authError || !user) return json(req, { error: 'Invalid authentication' }, 401);
+
+      if (action === 'revoke') {
+        // Removes every passkey on the account. The rows stay (is_revoked) so
+        // sign-in with a removed passkey answers 403 with its credential id,
+        // which lets the client ask the device to drop it.
+        const { data: revoked, error: revokeError } = await supabase
+          .from('user_passkeys')
+          .update({ is_revoked: true })
+          .eq('user_id', user.id)
+          .eq('is_revoked', false)
+          .select('credential_id');
+        if (revokeError) throw revokeError;
+
+        const { error: unenrollError } = await supabase
+          .from('user_passkey_enrollment')
+          .update({ is_enrolled: false, updated_at: new Date().toISOString() })
+          .eq('user_id', user.id);
+        if (unenrollError) throw unenrollError;
+
+        await supabase.rpc('log_enhanced_security_event', {
+          p_event_type: 'PASSKEY_REVOKED',
+          p_user_id: user.id,
+          p_details: {
+            credential_ids: (revoked ?? []).map((r) => r.credential_id),
+            timestamp: new Date().toISOString(),
+          },
+          p_severity: 'info',
+        });
+
+        return json(req, { success: true, revoked: revoked?.length ?? 0, rpId: RP_ID });
+      }
 
       if (action === 'enroll') {
         // Don't offer to register a credential the user already has.
@@ -144,7 +175,7 @@ Deno.serve(async (req) => {
       await supabase.rpc('log_enhanced_security_event', {
         p_event_type: 'PASSKEY_ENROLLED_SECURE',
         p_user_id: user.id,
-        p_metadata: { credential_id: credential.id, timestamp: new Date().toISOString() },
+        p_details: { credential_id: credential.id, timestamp: new Date().toISOString() },
         p_severity: 'info',
       });
 
@@ -268,7 +299,7 @@ Deno.serve(async (req) => {
       await supabase.rpc('log_enhanced_security_event', {
         p_event_type: 'PASSKEY_SIGNIN_SUCCESS',
         p_user_id: passkey.user_id,
-        p_metadata: { credential_id: credentialData.id, timestamp: new Date().toISOString() },
+        p_details: { credential_id: credentialData.id, timestamp: new Date().toISOString() },
         p_severity: 'info',
       });
 
@@ -282,7 +313,7 @@ Deno.serve(async (req) => {
       await supabase.rpc('log_enhanced_security_event', {
         p_event_type: 'PASSKEY_OPERATION_FAILED',
         p_user_id: null,
-        p_metadata: { error: String(error), timestamp: new Date().toISOString() },
+        p_details: { error: String(error), timestamp: new Date().toISOString() },
         p_severity: 'medium',
       });
     } catch (_logError) {
