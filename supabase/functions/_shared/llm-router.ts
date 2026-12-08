@@ -207,7 +207,7 @@ function excludedCallers(): Set<string> {
  * This is the same lesson as the pg_net reaper's `timed_out` handling: a
  * response that means "not now" must not be filed as "broken".
  */
-type FailureKind = 'rate_limited' | 'exhausted' | 'auth' | 'transient'
+type FailureKind = 'rate_limited' | 'exhausted' | 'auth' | 'transient' | 'model_unavailable'
 
 /**
  * Breaker operations over the SQL RPCs rather than circuit-breaker.ts, which
@@ -255,6 +255,13 @@ function classify(status: number): FailureKind {
   if (status === 429) return 'rate_limited'
   if (status === 401 || status === 403) return 'auth'
   if (status >= 500) return 'transient'
+  // 404/410: THIS MODEL is gone or has no endpoint on this account, not the
+  // provider. Measured 2026-12-08: the strong-tier id reached end of life on
+  // 2026-10-03 and answered 410 on every call; filed as `exhausted` it pushed
+  // the shared llm.nvidia breaker to 2/3 and each trip turned NVIDIA off for
+  // every caller for 900s. Same reasoning as `truncated`: per-model, not
+  // per-provider, so the caller falls back and the warn line names the model.
+  if (status === 404 || status === 410) return 'model_unavailable'
   // 402 and every other non-429 4xx. NVIDIA does not document the status it
   // returns when free credits run out, so this arm is deliberately wide and
   // conservative: an unrecognised client error stops us asking rather than
@@ -464,6 +471,14 @@ export async function tryNvidia(
           `(retry-after=${response.headers.get('retry-after') ?? 'none'}): ${errText}`,
       )
       return { served: false, reason: 'rate_limited' }
+    }
+
+    if (kind === 'model_unavailable') {
+      console.warn(
+        `[llm-router] nvidia model_unavailable for ${opts.callerFn} model=${model} ` +
+          `status=${response.status}: ${errText}`,
+      )
+      return { served: false, reason: kind }
     }
 
     if (kind === 'transient' && attempt === 0) {
