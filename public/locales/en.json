@@ -6804,9 +6804,21 @@
         "title": "Hidden where it is dangerous",
         "description": "In countries that criminalise queer people, venues, events and hotels are shown only to signed-in members. Cruising spots are members-only in every country. Search follows the same rule."
       },
+      "nearby": {
+        "title": "Nearby, never exact",
+        "description": "Showing up nearby is off by default. When you turn it on, your location is blurred to about 750 m, or 2 km in high-risk areas, and clears within an hour."
+      },
+      "profile": {
+        "title": "Your profile, your call",
+        "description": "Member profiles are shown only to signed-in members, never to visitors or search engines. You choose who sees yours. Your email, phone, birth year, accessibility needs and last-online time are never shown. Block anyone, any time."
+      },
       "messages": {
         "title": "Encrypted messages",
-        "description": "Messages between members are end-to-end encrypted in your browser. You see every browser that can read them and can remove any of them. New dating chats delete messages after 7 days unless you change it."
+        "description": "Messages, photos and shared cards are end-to-end encrypted in your browser. We store only scrambled text. Compare a security code, or scan it in person, to check who you are talking to. New dating chats delete messages after 7 days unless you change it."
+      },
+      "report": {
+        "title": "Reports that hold up",
+        "description": "When you report an encrypted message, the report carries proof the message was really sent, plus up to five earlier messages you choose to add. Moderators see only what you report."
       },
       "signin": {
         "title": "Locked-down sign-in",
@@ -6816,9 +6828,9 @@
         "title": "Discreet when you need it",
         "description": "One switch removes names and message text from notifications and emails. A quick-exit button leaves for a weather site in one tap."
       },
-      "profile": {
-        "title": "Your profile, your call",
-        "description": "You choose who sees your profile. Your email, phone, birth year and accessibility needs are never shown. Block anyone, any time."
+      "help": {
+        "title": "Crisis help, quietly",
+        "description": "Crisis and support lines country by country, with numbers you can tap to call, and a button that covers the page at once. Trips to high-risk countries get a safety briefing with three one-tap settings."
       },
       "data": {
         "title": "We keep less",
@@ -8043,6 +8055,10 @@
       "settings_privacy": {
         "label": "Privacy settings",
         "description": "Who sees your profile, discreet notifications, adult content and blocked members."
+      },
+      "settings_verification": {
+        "label": "Verification",
+        "description": "Your authenticity level, what raises it and your verified linked accounts."
       },
       "settings_data": {
         "label": "Your data",

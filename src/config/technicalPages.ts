@@ -121,6 +121,12 @@ export const TECHNICAL_GROUPS: TechnicalGroup[] = [
         spa: true,
       },
       {
+        href: '/settings/verification',
+        label: 'Verification',
+        description: 'Your authenticity level, what raises it and your verified linked accounts.',
+        spa: true,
+      },
+      {
         href: '/settings/data',
         label: 'Your data',
         description: 'Export everything we hold about you, or delete your account yourself.',

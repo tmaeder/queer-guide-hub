@@ -6765,9 +6765,21 @@
         "title": "Masqué là où c’est dangereux",
         "description": "Dans les pays qui criminalisent les personnes queer, les lieux, événements et hôtels ne sont visibles que par les membres connectés. Les lieux de cruising, partout. La recherche suit la même règle."
       },
+      "nearby": {
+        "title": "À proximité, jamais exact",
+        "description": "Apparaître à proximité est désactivé par défaut. Quand tu l'actives, ta position est arrondie à environ 750 m, ou 2 km dans les zones à risque, et s'efface dans l'heure."
+      },
+      "profile": {
+        "title": "Ton profil, ton choix",
+        "description": "Les profils des membres ne sont visibles que par les membres connectés, jamais par les visiteurs ni les moteurs de recherche. Tu choisis qui voit le tien. Ton e-mail, ton téléphone, ton année de naissance, tes besoins d’accessibilité et ta dernière connexion ne sont jamais affichés. Bloque qui tu veux, quand tu veux."
+      },
       "messages": {
         "title": "Messages chiffrés",
-        "description": "Les messages entre membres sont chiffrés de bout en bout dans ton navigateur. Tu vois chaque navigateur qui peut les lire et peux retirer n’importe lequel. Les nouveaux chats de rencontre suppriment les messages après 7 jours, sauf si tu changes ce réglage."
+        "description": "Les messages, photos et cartes partagées sont chiffrés de bout en bout dans ton navigateur. Nous ne stockons que du texte illisible. Compare un code de sécurité, ou scanne-le en personne, pour vérifier à qui tu parles. Les nouveaux chats de rencontre suppriment les messages après 7 jours, sauf si tu changes ce réglage."
+      },
+      "report": {
+        "title": "Des signalements solides",
+        "description": "Quand tu signales un message chiffré, le signalement prouve que le message a bien été envoyé, avec jusqu'à cinq messages précédents que tu choisis d'ajouter. Les modérateur·ices ne voient que ce que tu signales."
       },
       "signin": {
         "title": "Connexion verrouillée",
@@ -6777,9 +6789,9 @@
         "title": "Discret quand il le faut",
         "description": "Un seul interrupteur retire les noms et le texte des messages des notifications et des e-mails. Un bouton de sortie rapide part vers un site météo en un geste."
       },
-      "profile": {
-        "title": "Ton profil, ton choix",
-        "description": "Tu choisis qui voit ton profil. Ton e-mail, ton téléphone, ton année de naissance et tes besoins d’accessibilité ne sont jamais affichés. Bloque qui tu veux, quand tu veux."
+      "help": {
+        "title": "Aide en cas de crise, discrètement",
+        "description": "Des lignes de crise et d'écoute pays par pays, avec des numéros à toucher pour appeler, et un bouton qui masque la page aussitôt. Les voyages vers des pays à risque ont un briefing de sécurité avec trois réglages en un geste."
       },
       "data": {
         "title": "Nous gardons moins",
@@ -8081,6 +8093,10 @@
       "settings_privacy": {
         "label": "Paramètres de confidentialité",
         "description": "Qui voit ton profil, notifications discrètes, contenus pour adultes et membres bloqués."
+      },
+      "settings_verification": {
+        "label": "Vérification",
+        "description": "Ton niveau d'authenticité, ce qui le fait monter et tes comptes liés vérifiés."
       },
       "settings_data": {
         "label": "Tes données",

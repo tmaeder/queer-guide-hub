@@ -6761,9 +6761,21 @@
         "title": "Nascosto dove è pericoloso",
         "description": "Nei paesi che criminalizzano le persone queer, locali, eventi e hotel sono visibili solo ai membri che hanno effettuato l'accesso. I luoghi di cruising ovunque. La ricerca segue la stessa regola."
       },
+      "nearby": {
+        "title": "Vicino, mai esatto",
+        "description": "Comparire nelle vicinanze è disattivato di default. Quando lo attivi, la tua posizione viene arrotondata a circa 750 m, o 2 km nelle aree a rischio, e si cancella entro un'ora."
+      },
+      "profile": {
+        "title": "Il tuo profilo, la tua scelta",
+        "description": "I profili dei membri sono visibili solo ai membri che hanno effettuato l'accesso, mai a visitatori o motori di ricerca. Scegli tu chi vede il tuo. Email, telefono, anno di nascita, esigenze di accessibilità e ultimo accesso non vengono mai mostrati. Blocca chiunque, in qualsiasi momento."
+      },
       "messages": {
         "title": "Messaggi cifrati",
-        "description": "I messaggi tra membri sono cifrati end-to-end nel tuo browser. Vedi ogni browser che può leggerli e puoi rimuoverne uno qualsiasi. Le nuove chat di dating eliminano i messaggi dopo 7 giorni, a meno che tu non lo cambi."
+        "description": "Messaggi, foto e schede condivise sono cifrati end-to-end nel tuo browser. Conserviamo solo testo illeggibile. Confronta un codice di sicurezza, o scansionalo di persona, per verificare con chi stai parlando. Le nuove chat di dating eliminano i messaggi dopo 7 giorni, a meno che tu non lo cambi."
+      },
+      "report": {
+        "title": "Segnalazioni che reggono",
+        "description": "Quando segnali un messaggio cifrato, la segnalazione include la prova che è stato davvero inviato, più fino a cinque messaggi precedenti che scegli tu di aggiungere. I moderatori vedono solo ciò che segnali."
       },
       "signin": {
         "title": "Accesso blindato",
@@ -6773,9 +6785,9 @@
         "title": "Discreto quando serve",
         "description": "Un solo interruttore toglie nomi e testo dei messaggi da notifiche ed email. Un pulsante di uscita rapida passa a un sito meteo con un tocco."
       },
-      "profile": {
-        "title": "Il tuo profilo, la tua scelta",
-        "description": "Scegli tu chi vede il tuo profilo. Email, telefono, anno di nascita ed esigenze di accessibilità non vengono mai mostrati. Blocca chiunque, in qualsiasi momento."
+      "help": {
+        "title": "Aiuto in crisi, con discrezione",
+        "description": "Linee di crisi e di supporto paese per paese, con numeri da toccare per chiamare, e un pulsante che copre subito la pagina. I viaggi nei paesi a rischio hanno un briefing di sicurezza con tre impostazioni da un tocco."
       },
       "data": {
         "title": "Conserviamo meno",
@@ -8077,6 +8089,10 @@
       "settings_privacy": {
         "label": "Impostazioni sulla privacy",
         "description": "Chi vede il tuo profilo, notifiche discrete, contenuti per adulti e membri bloccati."
+      },
+      "settings_verification": {
+        "label": "Verifica",
+        "description": "Il tuo livello di autenticità, cosa lo fa salire e i tuoi account collegati verificati."
       },
       "settings_data": {
         "label": "I tuoi dati",

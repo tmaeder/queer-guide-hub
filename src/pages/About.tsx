@@ -226,12 +226,39 @@ export default function About() {
       ),
     },
     {
+      key: 'nearby',
+      icon: 'near-you',
+      title: t('about.protections.nearby.title', 'Nearby, never exact'),
+      description: t(
+        'about.protections.nearby.description',
+        'Showing up nearby is off by default. When you turn it on, your location is blurred to about 750 m, or 2 km in high-risk areas, and clears within an hour.',
+      ),
+    },
+    {
+      key: 'profile',
+      icon: 'profile',
+      title: t('about.protections.profile.title', 'Your profile, your call'),
+      description: t(
+        'about.protections.profile.description',
+        'Member profiles are shown only to signed-in members, never to visitors or search engines. You choose who sees yours. Your email, phone, birth year, accessibility needs and last-online time are never shown. Block anyone, any time.',
+      ),
+    },
+    {
       key: 'messages',
       icon: 'chat',
       title: t('about.protections.messages.title', 'Encrypted messages'),
       description: t(
         'about.protections.messages.description',
-        'Messages between members are end-to-end encrypted in your browser. You see every browser that can read them and can remove any of them. New dating chats delete messages after 7 days unless you change it.',
+        'Messages, photos and shared cards are end-to-end encrypted in your browser. We store only scrambled text. Compare a security code, or scan it in person, to check who you are talking to. New dating chats delete messages after 7 days unless you change it.',
+      ),
+    },
+    {
+      key: 'report',
+      icon: 'alerts',
+      title: t('about.protections.report.title', 'Reports that hold up'),
+      description: t(
+        'about.protections.report.description',
+        'When you report an encrypted message, the report carries proof the message was really sent, plus up to five earlier messages you choose to add. Moderators see only what you report.',
       ),
     },
     {
@@ -245,7 +272,7 @@ export default function About() {
     },
     {
       key: 'discreet',
-      icon: 'alerts',
+      icon: 'tune',
       title: t('about.protections.discreet.title', 'Discreet when you need it'),
       description: t(
         'about.protections.discreet.description',
@@ -253,12 +280,12 @@ export default function About() {
       ),
     },
     {
-      key: 'profile',
-      icon: 'profile',
-      title: t('about.protections.profile.title', 'Your profile, your call'),
+      key: 'help',
+      icon: 'helpline',
+      title: t('about.protections.help.title', 'Crisis help, quietly'),
       description: t(
-        'about.protections.profile.description',
-        'You choose who sees your profile. Your email, phone, birth year and accessibility needs are never shown. Block anyone, any time.',
+        'about.protections.help.description',
+        'Crisis and support lines country by country, with numbers you can tap to call, and a button that covers the page at once. Trips to high-risk countries get a safety briefing with three one-tap settings.',
       ),
     },
     {

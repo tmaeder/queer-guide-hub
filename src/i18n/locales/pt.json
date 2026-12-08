@@ -6761,9 +6761,21 @@
         "title": "Oculto onde é perigoso",
         "description": "Nos países que criminalizam pessoas queer, locais, eventos e hotéis só aparecem a membros com sessão iniciada. Locais de cruising, em todo o lado. A pesquisa segue a mesma regra."
       },
+      "nearby": {
+        "title": "Perto, nunca exato",
+        "description": "Aparecer por perto está desligado por defeito. Quando o ligas, a tua localização é arredondada a cerca de 750 m, ou 2 km em zonas de risco, e é apagada no prazo de uma hora."
+      },
+      "profile": {
+        "title": "O teu perfil, a tua escolha",
+        "description": "Os perfis de membros só são visíveis para membros com sessão iniciada, nunca para visitantes nem motores de busca. Tu escolhes quem vê o teu. O teu e-mail, telefone, ano de nascimento, necessidades de acessibilidade e última vez online nunca são mostrados. Bloqueia quem quiseres, quando quiseres."
+      },
       "messages": {
         "title": "Mensagens encriptadas",
-        "description": "As mensagens entre membros são encriptadas de ponta a ponta no teu navegador. Vês todos os navegadores que as podem ler e podes remover qualquer um. Os novos chats de encontros apagam as mensagens ao fim de 7 dias, a menos que mudes isso."
+        "description": "Mensagens, fotos e cartões partilhados são encriptados de ponta a ponta no teu navegador. Só guardamos texto ilegível. Compara um código de segurança, ou lê-o pessoalmente, para confirmar com quem estás a falar. Os novos chats de encontros apagam as mensagens ao fim de 7 dias, a menos que mudes isso."
+      },
+      "report": {
+        "title": "Denúncias que se sustentam",
+        "description": "Quando denuncias uma mensagem encriptada, a denúncia leva a prova de que foi mesmo enviada, mais até cinco mensagens anteriores que escolhes juntar. A moderação só vê o que denuncias."
       },
       "signin": {
         "title": "Início de sessão reforçado",
@@ -6773,9 +6785,9 @@
         "title": "Discreto quando precisas",
         "description": "Um só interruptor tira nomes e texto das mensagens das notificações e dos e-mails. Um botão de saída rápida muda para um site de meteorologia com um toque."
       },
-      "profile": {
-        "title": "O teu perfil, a tua escolha",
-        "description": "Tu escolhes quem vê o teu perfil. O teu e-mail, telefone, ano de nascimento e necessidades de acessibilidade nunca são mostrados. Bloqueia quem quiseres, quando quiseres."
+      "help": {
+        "title": "Ajuda em crise, com discrição",
+        "description": "Linhas de crise e de apoio país a país, com números em que tocas para ligar, e um botão que tapa a página de imediato. As viagens a países de risco têm um briefing de segurança com três definições de um toque."
       },
       "data": {
         "title": "Guardamos menos",
@@ -8077,6 +8089,10 @@
       "settings_privacy": {
         "label": "Definições de privacidade",
         "description": "Quem vê o teu perfil, notificações discretas, conteúdo adulto e membros bloqueados."
+      },
+      "settings_verification": {
+        "label": "Verificação",
+        "description": "O teu nível de autenticidade, o que o faz subir e as tuas contas associadas verificadas."
       },
       "settings_data": {
         "label": "Os teus dados",

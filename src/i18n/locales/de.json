@@ -6761,9 +6761,21 @@
         "title": "Verborgen, wo es gefährlich ist",
         "description": "In Ländern, die queere Menschen kriminalisieren, sehen nur angemeldete Mitglieder Orte, Events und Hotels. Cruising-Orte überall. Die Suche folgt derselben Regel."
       },
+      "nearby": {
+        "title": "In der Nähe, nie genau",
+        "description": "In der Nähe sichtbar zu sein ist standardmäßig aus. Wenn du es einschaltest, wird dein Standort auf etwa 750 m gerundet, in Risikogebieten auf 2 km, und nach einer Stunde gelöscht."
+      },
+      "profile": {
+        "title": "Dein Profil, deine Entscheidung",
+        "description": "Mitgliederprofile sehen nur angemeldete Mitglieder, nie Besucher*innen oder Suchmaschinen. Du entscheidest, wer deines sieht. E-Mail, Telefonnummer, Geburtsjahr, Barrierefreiheitsbedürfnisse und wann du zuletzt online warst, werden nie angezeigt. Blockiere jede Person, jederzeit."
+      },
       "messages": {
         "title": "Verschlüsselte Nachrichten",
-        "description": "Nachrichten zwischen Mitgliedern sind in deinem Browser Ende-zu-Ende-verschlüsselt. Du siehst jeden Browser, der sie lesen kann, und kannst jeden entfernen. Neue Dating-Chats löschen Nachrichten nach 7 Tagen, außer du änderst das."
+        "description": "Nachrichten, Fotos und geteilte Karten sind in deinem Browser Ende-zu-Ende-verschlüsselt. Wir speichern nur unlesbaren Text. Vergleiche einen Sicherheitscode oder scanne ihn persönlich, um zu prüfen, mit wem du schreibst. Neue Dating-Chats löschen Nachrichten nach 7 Tagen, außer du änderst das."
+      },
+      "report": {
+        "title": "Meldungen, die halten",
+        "description": "Wenn du eine verschlüsselte Nachricht meldest, enthält die Meldung einen Nachweis, dass sie wirklich gesendet wurde, und bis zu fünf frühere Nachrichten, die du selbst hinzufügst. Moderator*innen sehen nur, was du meldest."
       },
       "signin": {
         "title": "Abgesicherte Anmeldung",
@@ -6773,9 +6785,9 @@
         "title": "Diskret, wenn du es brauchst",
         "description": "Ein Schalter entfernt Namen und Nachrichtentext aus Benachrichtigungen und E-Mails. Ein Schnellausstieg-Button wechselt mit einem Tipp auf eine Wetterseite."
       },
-      "profile": {
-        "title": "Dein Profil, deine Entscheidung",
-        "description": "Du entscheidest, wer dein Profil sieht. E-Mail, Telefonnummer, Geburtsjahr und Barrierefreiheitsbedürfnisse werden nie angezeigt. Blockiere jede Person, jederzeit."
+      "help": {
+        "title": "Krisenhilfe, unauffällig",
+        "description": "Krisen- und Beratungstelefone Land für Land, mit Nummern zum Antippen, und ein Button, der die Seite sofort verdeckt. Reisen in Risikoländer bekommen ein Sicherheitsbriefing mit drei Einstellungen per Fingertipp."
       },
       "data": {
         "title": "Wir speichern weniger",
@@ -8077,6 +8089,10 @@
       "settings_privacy": {
         "label": "Datenschutzeinstellungen",
         "description": "Wer dein Profil sieht, diskrete Benachrichtigungen, Inhalte für Erwachsene und blockierte Mitglieder."
+      },
+      "settings_verification": {
+        "label": "Verifizierung",
+        "description": "Deine Authentizitätsstufe, was sie erhöht, und deine verifizierten verknüpften Konten."
       },
       "settings_data": {
         "label": "Deine Daten",

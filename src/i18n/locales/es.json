@@ -6761,9 +6761,21 @@
         "title": "Oculto donde es peligroso",
         "description": "En los países que criminalizan a las personas queer, los lugares, eventos y hoteles solo se muestran a miembros con sesión iniciada. Los lugares de cruising, en todas partes. La búsqueda sigue la misma regla."
       },
+      "nearby": {
+        "title": "Cerca, nunca exacto",
+        "description": "Aparecer cerca está desactivado por defecto. Cuando lo activas, tu ubicación se redondea a unos 750 m, o 2 km en zonas de riesgo, y se borra en una hora."
+      },
+      "profile": {
+        "title": "Tu perfil, tu decisión",
+        "description": "Los perfiles de miembros solo los ven miembros con sesión iniciada, nunca visitantes ni buscadores. Tú eliges quién ve el tuyo. Tu correo, teléfono, año de nacimiento, necesidades de accesibilidad y última conexión nunca se muestran. Bloquea a quien quieras, cuando quieras."
+      },
       "messages": {
         "title": "Mensajes cifrados",
-        "description": "Los mensajes entre miembros se cifran de extremo a extremo en tu navegador. Ves cada navegador que puede leerlos y puedes quitar cualquiera. Los chats nuevos de citas borran los mensajes a los 7 días, salvo que lo cambies."
+        "description": "Los mensajes, fotos y tarjetas compartidas se cifran de extremo a extremo en tu navegador. Solo guardamos texto ilegible. Compara un código de seguridad, o escanéalo en persona, para comprobar con quién hablas. Los chats nuevos de citas borran los mensajes a los 7 días, salvo que lo cambies."
+      },
+      "report": {
+        "title": "Denuncias que se sostienen",
+        "description": "Cuando denuncias un mensaje cifrado, la denuncia lleva una prueba de que se envió de verdad, junto con hasta cinco mensajes anteriores que tú eliges añadir. La moderación solo ve lo que denuncias."
       },
       "signin": {
         "title": "Inicio de sesión blindado",
@@ -6773,9 +6785,9 @@
         "title": "Discreto cuando lo necesitas",
         "description": "Un solo interruptor quita nombres y texto de los mensajes en notificaciones y correos. Un botón de salida rápida te lleva a una web del tiempo con un toque."
       },
-      "profile": {
-        "title": "Tu perfil, tu decisión",
-        "description": "Tú eliges quién ve tu perfil. Tu correo, teléfono, año de nacimiento y necesidades de accesibilidad nunca se muestran. Bloquea a quien quieras, cuando quieras."
+      "help": {
+        "title": "Ayuda en crisis, con discreción",
+        "description": "Líneas de crisis y apoyo país por país, con números que puedes tocar para llamar, y un botón que tapa la página al instante. Los viajes a países de riesgo incluyen un informe de seguridad con tres ajustes de un toque."
       },
       "data": {
         "title": "Guardamos menos",
@@ -8077,6 +8089,10 @@
       "settings_privacy": {
         "label": "Ajustes de privacidad",
         "description": "Quién ve tu perfil, notificaciones discretas, contenido para adultos y miembros bloqueados."
+      },
+      "settings_verification": {
+        "label": "Verificación",
+        "description": "Tu nivel de autenticidad, qué lo sube y tus cuentas vinculadas verificadas."
       },
       "settings_data": {
         "label": "Tus datos",
