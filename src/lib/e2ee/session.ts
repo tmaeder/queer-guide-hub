@@ -450,6 +450,32 @@ export async function shareMissingKeys(me: string): Promise<number> {
 }
 
 /**
+ * Give a member their first message device at sign-in, not on first opening
+ * messages. Until a member has a device, messages to them are wrapped only for
+ * the sender and stay locked until the sender comes back online. Only when the
+ * account has no active device anywhere: a further browser still registers on
+ * first use, so contacts see no extra "security code changed" for browsers that
+ * never message. Returns true if a device was created.
+ */
+export async function ensureFirstDevice(me: string): Promise<boolean> {
+  try {
+    if (await loadDevice(me)) return false;
+    const { data, error } = await untypedFrom('e2ee_devices')
+      .select('id')
+      .eq('user_id', me)
+      .is('revoked_at', null);
+    // An error is not "no devices": never mint a key on a failed read.
+    if (error || !Array.isArray(data) || data.length > 0) return false;
+    await ensureDevice(me);
+    return true;
+  } catch {
+    // No IndexedDB (some private modes) or the server refused: messaging
+    // handles that when it is opened.
+    return false;
+  }
+}
+
+/**
  * A realtime signal that a conversation's keys changed (a new epoch or a new
  * wrap): drop the cached keys and tell listeners, so locked
  * messages retry now.

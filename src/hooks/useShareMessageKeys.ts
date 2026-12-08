@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
-import { keysChanged, shareMissingKeys } from '@/lib/e2ee/session';
+import { ensureFirstDevice, keysChanged, shareMissingKeys } from '@/lib/e2ee/session';
 
 /** Backstop for missed realtime events: a visible tab checks once a minute. */
 export const SHARE_KEYS_INTERVAL_MS = 60_000;
@@ -24,6 +24,9 @@ export function useShareMessageKeys() {
 
   useEffect(() => {
     if (!userId) return;
+    // A member with no device yet gets one now, so messages sent to them can
+    // be read without the sender coming back online. No-op otherwise.
+    void ensureFirstDevice(userId);
     let cancelled = false;
     let sharing = false;
     let again = false;
