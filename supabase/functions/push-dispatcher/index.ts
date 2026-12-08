@@ -32,7 +32,7 @@ const VAPID_SUBJECT = Deno.env.get('VAPID_SUBJECT') ?? 'mailto:alerts@queer.guid
 
 const corsFor = (req: Request) => ({
   ...getCorsHeaders(req),
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 });
 
@@ -207,6 +207,13 @@ async function handleDm(): Promise<number> {
 Deno.serve(async (req) => {
   const cors = corsFor(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
+  // The VAPID public key is public by design; the browser needs it to subscribe.
+  // Served here so the frontend build does not depend on a copied env var.
+  if (req.method === 'GET') {
+    return new Response(JSON.stringify({ publicKey: VAPID_PUBLIC }), {
+      headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=3600' },
+    });
+  }
   if (req.method !== 'POST') {
     return new Response('method not allowed', { status: 405, headers: cors });
   }
