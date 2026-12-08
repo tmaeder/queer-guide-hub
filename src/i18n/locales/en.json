@@ -960,6 +960,7 @@
       "enrolled": "Passkey added",
       "enrolledBody": "You can now sign in with your face, fingerprint or device PIN.",
       "signInFailed": "Passkey sign-in did not work",
+      "stalePasskey": "This passkey no longer works. Sign in with your password, then set up a new passkey in Settings.",
       "signedIn": "Signed in.",
       "unexpected": "Something went wrong. Try again.",
       "setUp": "Set up a passkey",

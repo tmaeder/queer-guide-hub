@@ -1679,6 +1679,7 @@
       "enrolled": "Llave de acceso añadida",
       "enrolledBody": "Ya puedes iniciar sesión con tu cara, tu huella o el PIN de tu dispositivo.",
       "signInFailed": "No se pudo iniciar sesión con la llave de acceso",
+      "stalePasskey": "Esta llave de acceso ya no funciona. Inicia sesión con tu contraseña y luego configura una nueva en Ajustes.",
       "signedIn": "Sesión iniciada.",
       "unexpected": "Algo salió mal. Inténtalo de nuevo.",
       "setUp": "Configurar una llave de acceso",

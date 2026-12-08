@@ -49,7 +49,11 @@ Deno.serve(async (req) => {
           .from('user_passkeys')
           .select('credential_id, transports')
           .eq('user_id', user.id)
-          .eq('is_revoked', false);
+          .eq('is_revoked', false)
+          // A row with no public key can never verify (pre-WebAuthn-verification
+          // enrollments). Excluding it would make the device refuse to create a
+          // replacement for the same account, leaving the user with no way back.
+          .not('public_key_b64', 'is', null);
 
         const options = await generateRegistrationOptions({
           rpName: RP_NAME,
@@ -186,9 +190,16 @@ Deno.serve(async (req) => {
         .eq('credential_id', credentialData.id)
         .maybeSingle();
 
-      if (passkeyError || !passkey) return json(req, { error: 'Unknown passkey' }, 404);
-      if (passkey.is_revoked) return json(req, { error: 'Passkey revoked' }, 403);
-      if (!passkey.public_key_b64) return json(req, { error: 'Passkey not verifiable' }, 409);
+      // code + credentialId let the client tell the device to forget a passkey
+      // the server will never accept (WebAuthn Signal API).
+      const dead = (error: string, code: string, status: number) =>
+        json(req, { error, code, credentialId: credentialData.id }, status);
+      // A lookup failure is not evidence the credential is unknown — never let
+      // it reach the client's "forget this passkey" path.
+      if (passkeyError) throw passkeyError;
+      if (!passkey) return dead('Unknown passkey', 'unknown_passkey', 404);
+      if (passkey.is_revoked) return dead('Passkey revoked', 'stale_passkey', 403);
+      if (!passkey.public_key_b64) return dead('Passkey not verifiable', 'stale_passkey', 409);
 
       const { data: challengeRow, error: challengeError } = await supabase
         .from('passkey_challenges')
