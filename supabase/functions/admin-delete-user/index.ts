@@ -130,11 +130,18 @@ Deno.serve(async (req) => {
       }
     }
 
-    // Personal-data-free security event, mirroring ACCOUNT_SELF_DELETED.
+    // Personal-data-free security event, mirroring delete-account's. DATA_DELETE
+    // because security_events only accepts listed types and the logger silently
+    // drops anything else; the mode says which operation ran.
     await admin.rpc('log_enhanced_security_event', {
-      p_event_type: mode === 'delete' ? 'ACCOUNT_ADMIN_DELETED' : 'ACCOUNT_ADMIN_ANONYMIZED',
+      p_event_type: 'DATA_DELETE',
       p_user_id: caller.id,
-      p_details: { target_user_id: targetId, result, storage_removed: storageRemoved },
+      p_details: {
+        mode: mode === 'delete' ? 'admin_delete' : 'admin_anonymize',
+        target_user_id: targetId,
+        result,
+        storage_removed: storageRemoved,
+      },
       p_severity: 'warning',
     }).then(undefined, () => {})
 
