@@ -4542,6 +4542,16 @@ export const deployedRedirectManifest = [
     "updatedAt": null
   },
   {
+    "id": "client:locale:%2Fu%2F%3Ausername:Resolved%20by%20UsernameRedirect:UsernameRedirect:0",
+    "source": "/u/:username",
+    "target": "Resolved by UsernameRedirect",
+    "origin": "Client router",
+    "kind": "Client",
+    "statusCode": null,
+    "state": "Enabled",
+    "updatedAt": null
+  },
+  {
     "id": "client:locale:%2Fhelp-hotlines:%2Fhelp:LocalizedRedirect:0",
     "source": "/help-hotlines",
     "target": "/help",
