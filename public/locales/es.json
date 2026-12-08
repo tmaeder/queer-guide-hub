@@ -6761,21 +6761,33 @@
         "title": "Oculto donde es peligroso",
         "description": "En los países que criminalizan a las personas queer, los lugares, eventos y hoteles solo se muestran a miembros con sesión iniciada. Los lugares de cruising, en todas partes. La búsqueda sigue la misma regla."
       },
+      "nearby": {
+        "title": "Cerca, nunca exacto",
+        "description": "Aparecer cerca está desactivado por defecto. Cuando lo activas, tu ubicación se redondea a unos 750 m, o 2 km en zonas de riesgo, y se borra en una hora."
+      },
+      "profile": {
+        "title": "Tu perfil, tu decisión",
+        "description": "Los perfiles de miembros solo los ven miembros con sesión iniciada, nunca visitantes ni buscadores. Tú eliges quién ve el tuyo. Tu correo, teléfono, año de nacimiento, necesidades de accesibilidad y última conexión nunca se muestran. Bloquea a quien quieras, cuando quieras."
+      },
       "messages": {
         "title": "Mensajes cifrados",
-        "description": "Los mensajes entre miembros se cifran de extremo a extremo en tu navegador. Ves cada navegador que puede leerlos y puedes quitar cualquiera. Los chats nuevos de citas borran los mensajes a los 7 días, salvo que lo cambies."
+        "description": "Los mensajes, fotos y tarjetas compartidas se cifran de extremo a extremo en tu navegador y los firma el dispositivo que los envía, así nadie puede escribir haciéndose pasar por otra persona. Solo guardamos texto ilegible. Compara un código de seguridad, o escanéalo en persona, para comprobar con quién hablas. Los mensajes pueden desaparecer a las 24 horas, 7 días o 90 días, y los chats nuevos de citas empiezan en 7 días."
+      },
+      "report": {
+        "title": "Denuncias que se sostienen",
+        "description": "Cuando denuncias un mensaje cifrado, la denuncia lleva una prueba de que se envió de verdad, junto con hasta cinco mensajes anteriores que tú eliges añadir. La moderación solo ve lo que denuncias."
       },
       "signin": {
         "title": "Inicio de sesión blindado",
-        "description": "Passkeys, códigos de dos pasos con códigos de recuperación, una lista de todos los lugares donde tienes la sesión abierta y un correo cuando un dispositivo nuevo inicia sesión."
+        "description": "Inicia sesión con una passkey: tu cara, tu huella o el PIN del dispositivo. Los códigos de dos pasos se comprueban en cada solicitud, no solo al iniciar sesión, con códigos de recuperación y un correo cada vez que se usa uno. Ve cada lugar donde tienes la sesión abierta, cierra sesión en todos los demás y recibe un correo cuando un dispositivo nuevo inicia sesión."
       },
       "discreet": {
         "title": "Discreto cuando lo necesitas",
         "description": "Un solo interruptor quita nombres y texto de los mensajes en notificaciones y correos. Un botón de salida rápida te lleva a una web del tiempo con un toque."
       },
-      "profile": {
-        "title": "Tu perfil, tu decisión",
-        "description": "Tú eliges quién ve tu perfil. Tu correo, teléfono, año de nacimiento y necesidades de accesibilidad nunca se muestran. Bloquea a quien quieras, cuando quieras."
+      "help": {
+        "title": "Ayuda en crisis, con discreción",
+        "description": "Líneas de crisis y apoyo país por país, con números que puedes tocar para llamar, y un botón que tapa la página al instante. Los viajes a países de riesgo incluyen un informe de seguridad con tres ajustes de un toque."
       },
       "data": {
         "title": "Guardamos menos",
@@ -8078,6 +8090,14 @@
         "label": "Ajustes de privacidad",
         "description": "Quién ve tu perfil, notificaciones discretas, contenido para adultos y miembros bloqueados."
       },
+      "settings_verification": {
+        "label": "Verificación",
+        "description": "Tu nivel de autenticidad, qué lo sube y tus cuentas vinculadas verificadas."
+      },
+      "messaging_e2ee": {
+        "label": "Diseño del cifrado de mensajes",
+        "description": "Cómo funcionan el cifrado de extremo a extremo, las firmas y las pruebas de las denuncias, y el modelo de amenazas."
+      },
       "settings_data": {
         "label": "Tus datos",
         "description": "Exporta todo lo que guardamos sobre ti o elimina tu cuenta tú mismo."
@@ -8089,7 +8109,44 @@
     },
     "endOfLine": "Fin de línea",
     "questions": "¿Preguntas sobre la API o los datos?",
-    "contactUs": "Escríbenos"
+    "contactUs": "Escríbenos",
+    "security": {
+      "title": "La seguridad en detalle",
+      "lede": "Qué protege tus mensajes y tu cuenta, y qué no cubre.",
+      "messaging": {
+        "title": "Cifrado de mensajes",
+        "items": {
+          "0": "Los chats privados, de citas y de grupo están cifrados de extremo a extremo. Mensajes, pies de foto, tarjetas compartidas y fotos se cifran en tu navegador, y el servidor solo guarda texto cifrado.",
+          "1": "Cada navegador tiene su propia clave P-256, guardada de forma que ni nuestro propio código puede leerla. Los mensajes usan AES-256-GCM y cada foto tiene su propia clave.",
+          "2": "Cada mensaje lo firma el dispositivo que lo envió, así nadie en un grupo puede escribir haciéndose pasar por otra persona.",
+          "3": "Las claves de tus contactos se guardan la primera vez que habláis. Si una cambia, el chat lo avisa, y puedes comparar un código de seguridad de 60 dígitos o escanear su código QR en persona.",
+          "4": "Las claves cambian cuando un miembro o un dispositivo sale de un chat. Al cerrar sesión se quita el navegador y se borra su clave.",
+          "5": "Las notificaciones push y los correos nunca incluyen el texto de los mensajes.",
+          "6": "Mensajes temporales: 24 horas, 7 días o 90 días. El servidor fija la caducidad y borra definitivamente los mensajes caducados. Los chats nuevos de citas empiezan en 7 días.",
+          "7": "Las denuncias usan message franking: una marca criptográfica demuestra que el remitente escribió exactamente ese texto, así la moderación puede actuar sin leer el chat."
+        }
+      },
+      "signin": {
+        "title": "Inicio de sesión y cuentas",
+        "items": {
+          "0": "Passkeys: inicia sesión con tu cara, tu huella o el PIN del dispositivo. Puedes quitar una passkey y crear otra nueva.",
+          "1": "Códigos de dos pasos de una app de autenticación. Una vez activados, el servidor rechaza cualquier solicitud de una sesión que no haya introducido el código, no solo en la pantalla de inicio de sesión.",
+          "2": "Códigos de recuperación por si pierdes el móvil. Usar uno te envía un correo.",
+          "3": "Una lista de dónde tienes la sesión abierta, por tipo de dispositivo y día, nunca por dirección IP. Cierra una sesión, o todas las demás a la vez.",
+          "4": "Un correo cuando inicia sesión un dispositivo que no has usado en 90 días. Las sesiones inactivas durante 90 días se cierran solas.",
+          "5": "Notificaciones discretas: los avisos en la pantalla de bloqueo y los correos solo dicen «Nueva notificación», desde un remitente neutro."
+        }
+      },
+      "limits": {
+        "title": "Lo que el cifrado no cubre",
+        "items": {
+          "0": "Quién habla con quién y cuándo, las reacciones con emoji y las confirmaciones de lectura no están cifradas.",
+          "1": "Como cualquier app web, depende del código que servimos. Una actualización maliciosa podría leer los mensajes en el navegador.",
+          "2": "Un dispositivo comprometido puede leer todo lo que abren sus claves. No hay secreto hacia adelante por mensaje.",
+          "3": "Los mensajes enviados antes de que empezara el cifrado siguen sin cifrar."
+        }
+      }
+    }
   },
   "festivals": {
     "editionEvents_one": "{{count}} evento",

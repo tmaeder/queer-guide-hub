@@ -6804,21 +6804,33 @@
         "title": "Hidden where it is dangerous",
         "description": "In countries that criminalise queer people, venues, events and hotels are shown only to signed-in members. Cruising spots are members-only in every country. Search follows the same rule."
       },
+      "nearby": {
+        "title": "Nearby, never exact",
+        "description": "Showing up nearby is off by default. When you turn it on, your location is blurred to about 750 m, or 2 km in high-risk areas, and clears within an hour."
+      },
+      "profile": {
+        "title": "Your profile, your call",
+        "description": "Member profiles are shown only to signed-in members, never to visitors or search engines. You choose who sees yours. Your email, phone, birth year, accessibility needs and last-online time are never shown. Block anyone, any time."
+      },
       "messages": {
         "title": "Encrypted messages",
-        "description": "Messages between members are end-to-end encrypted in your browser. You see every browser that can read them and can remove any of them. New dating chats delete messages after 7 days unless you change it."
+        "description": "Messages, photos and shared cards are end-to-end encrypted in your browser and signed by the device that sent them, so no one can write as someone else. We store only scrambled text. Compare a security code, or scan it in person, to check who you are talking to. Messages can disappear after 24 hours, 7 days or 90 days, and new dating chats start at 7 days."
+      },
+      "report": {
+        "title": "Reports that hold up",
+        "description": "When you report an encrypted message, the report carries proof the message was really sent, plus up to five earlier messages you choose to add. Moderators see only what you report."
       },
       "signin": {
         "title": "Locked-down sign-in",
-        "description": "Passkeys, two-factor codes with recovery codes, a list of every place you are signed in, and an email when a new device signs in."
+        "description": "Sign in with a passkey: your face, fingerprint or device PIN. Two-factor codes are checked on every request, not only at sign-in, with recovery codes and an email whenever one is used. See every place you are signed in, sign out everywhere else, and get an email when a new device signs in."
       },
       "discreet": {
         "title": "Discreet when you need it",
         "description": "One switch removes names and message text from notifications and emails. A quick-exit button leaves for a weather site in one tap."
       },
-      "profile": {
-        "title": "Your profile, your call",
-        "description": "You choose who sees your profile. Your email, phone, birth year and accessibility needs are never shown. Block anyone, any time."
+      "help": {
+        "title": "Crisis help, quietly",
+        "description": "Crisis and support lines country by country, with numbers you can tap to call, and a button that covers the page at once. Trips to high-risk countries get a safety briefing with three one-tap settings."
       },
       "data": {
         "title": "We keep less",
@@ -8044,6 +8056,14 @@
         "label": "Privacy settings",
         "description": "Who sees your profile, discreet notifications, adult content and blocked members."
       },
+      "settings_verification": {
+        "label": "Verification",
+        "description": "Your authenticity level, what raises it and your verified linked accounts."
+      },
+      "messaging_e2ee": {
+        "label": "Messaging encryption design",
+        "description": "How the end-to-end encryption, signatures and report proofs work, and the threat model."
+      },
       "settings_data": {
         "label": "Your data",
         "description": "Export everything we hold about you, or delete your account yourself."
@@ -8055,7 +8075,44 @@
     },
     "endOfLine": "End of line",
     "questions": "Questions about the API or the data?",
-    "contactUs": "Contact us"
+    "contactUs": "Contact us",
+    "security": {
+      "title": "Security in detail",
+      "lede": "What protects your messages and your account, and what it does not cover.",
+      "messaging": {
+        "title": "Messaging encryption",
+        "items": {
+          "0": "Direct, dating and group chats are end-to-end encrypted. Messages, captions, shared cards and photos are encrypted in your browser, and the server stores only ciphertext.",
+          "1": "Each browser has its own P-256 key, stored so that not even our own code can read it. Messages use AES-256-GCM, and every photo gets its own key.",
+          "2": "Every message is signed by the device that sent it, so no one in a group can write as someone else.",
+          "3": "Your contacts’ keys are remembered the first time you talk. If one changes, the chat says so, and you can compare a 60-digit security code or scan its QR code in person.",
+          "4": "Keys change whenever a member or a device leaves a chat. Signing out removes the browser and erases its key.",
+          "5": "Push notifications and emails never carry message text.",
+          "6": "Disappearing messages: 24 hours, 7 days or 90 days. The server sets the expiry and deletes expired messages for good. New dating chats start at 7 days.",
+          "7": "Reports use message franking: a cryptographic tag proves the sender wrote that exact text, so moderators can act on a report without reading the chat."
+        }
+      },
+      "signin": {
+        "title": "Sign-in and accounts",
+        "items": {
+          "0": "Passkeys: sign in with your face, fingerprint or device PIN. You can remove a passkey and set up a new one.",
+          "1": "Two-factor codes from an authenticator app. Once you set it up, the server refuses every request from a session that has not entered the code, not only the sign-in screen.",
+          "2": "Recovery codes in case you lose your phone. Using one sends you an email.",
+          "3": "A list of where you are signed in, by device type and day, never by IP address. Sign out one session, or everywhere else at once.",
+          "4": "An email when a device you have not used in 90 days signs in. Sign-ins idle for 90 days end on their own.",
+          "5": "Discreet notifications: lock-screen alerts and emails say only “New notification”, from a neutral sender."
+        }
+      },
+      "limits": {
+        "title": "What encryption does not cover",
+        "items": {
+          "0": "Who talks to whom and when, emoji reactions and read receipts are not encrypted.",
+          "1": "Like every web app, it depends on the code we serve. A malicious update could read messages in the browser.",
+          "2": "A compromised device can read everything its keys open. There is no per-message forward secrecy.",
+          "3": "Messages sent before encryption started stay unencrypted."
+        }
+      }
+    }
   },
   "festivals": {
     "editionEvents_one": "{{count}} event",

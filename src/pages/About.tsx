@@ -226,30 +226,12 @@ export default function About() {
       ),
     },
     {
-      key: 'messages',
-      icon: 'chat',
-      title: t('about.protections.messages.title', 'Encrypted messages'),
+      key: 'nearby',
+      icon: 'near-you',
+      title: t('about.protections.nearby.title', 'Nearby, never exact'),
       description: t(
-        'about.protections.messages.description',
-        'Messages between members are end-to-end encrypted in your browser. You see every browser that can read them and can remove any of them. New dating chats delete messages after 7 days unless you change it.',
-      ),
-    },
-    {
-      key: 'signin',
-      icon: 'key',
-      title: t('about.protections.signin.title', 'Locked-down sign-in'),
-      description: t(
-        'about.protections.signin.description',
-        'Passkeys, two-factor codes with recovery codes, a list of every place you are signed in, and an email when a new device signs in.',
-      ),
-    },
-    {
-      key: 'discreet',
-      icon: 'alerts',
-      title: t('about.protections.discreet.title', 'Discreet when you need it'),
-      description: t(
-        'about.protections.discreet.description',
-        'One switch removes names and message text from notifications and emails. A quick-exit button leaves for a weather site in one tap.',
+        'about.protections.nearby.description',
+        'Showing up nearby is off by default. When you turn it on, your location is blurred to about 750 m, or 2 km in high-risk areas, and clears within an hour.',
       ),
     },
     {
@@ -258,7 +240,52 @@ export default function About() {
       title: t('about.protections.profile.title', 'Your profile, your call'),
       description: t(
         'about.protections.profile.description',
-        'You choose who sees your profile. Your email, phone, birth year and accessibility needs are never shown. Block anyone, any time.',
+        'Member profiles are shown only to signed-in members, never to visitors or search engines. You choose who sees yours. Your email, phone, birth year, accessibility needs and last-online time are never shown. Block anyone, any time.',
+      ),
+    },
+    {
+      key: 'messages',
+      icon: 'chat',
+      title: t('about.protections.messages.title', 'Encrypted messages'),
+      description: t(
+        'about.protections.messages.description',
+        'Messages, photos and shared cards are end-to-end encrypted in your browser and signed by the device that sent them, so no one can write as someone else. We store only scrambled text. Compare a security code, or scan it in person, to check who you are talking to. Messages can disappear after 24 hours, 7 days or 90 days, and new dating chats start at 7 days.',
+      ),
+    },
+    {
+      key: 'report',
+      icon: 'alerts',
+      title: t('about.protections.report.title', 'Reports that hold up'),
+      description: t(
+        'about.protections.report.description',
+        'When you report an encrypted message, the report carries proof the message was really sent, plus up to five earlier messages you choose to add. Moderators see only what you report.',
+      ),
+    },
+    {
+      key: 'signin',
+      icon: 'key',
+      title: t('about.protections.signin.title', 'Locked-down sign-in'),
+      description: t(
+        'about.protections.signin.description',
+        'Sign in with a passkey: your face, fingerprint or device PIN. Two-factor codes are checked on every request, not only at sign-in, with recovery codes and an email whenever one is used. See every place you are signed in, sign out everywhere else, and get an email when a new device signs in.',
+      ),
+    },
+    {
+      key: 'discreet',
+      icon: 'tune',
+      title: t('about.protections.discreet.title', 'Discreet when you need it'),
+      description: t(
+        'about.protections.discreet.description',
+        'One switch removes names and message text from notifications and emails. A quick-exit button leaves for a weather site in one tap.',
+      ),
+    },
+    {
+      key: 'help',
+      icon: 'helpline',
+      title: t('about.protections.help.title', 'Crisis help, quietly'),
+      description: t(
+        'about.protections.help.description',
+        'Crisis and support lines country by country, with numbers you can tap to call, and a button that covers the page at once. Trips to high-risk countries get a safety briefing with three one-tap settings.',
       ),
     },
     {

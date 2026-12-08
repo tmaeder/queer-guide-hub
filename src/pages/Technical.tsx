@@ -6,7 +6,7 @@ import { RouteBullet } from '@/components/transit/RouteBullet';
 import type { Track } from '@/components/transit/routeBulletMap';
 import type { TransitIconName } from '@/components/transit/transitIconPaths';
 import { useMeta } from '@/hooks/useMeta';
-import { TECHNICAL_GROUPS, type TechnicalLink } from '@/config/technicalPages';
+import { SECURITY_DETAILS, TECHNICAL_GROUPS, type TechnicalLink } from '@/config/technicalPages';
 
 // One line per group, the way the legal hub gives each policy its own line.
 const GROUP_LINES: Record<string, { track: Track | 'ink'; icon: TransitIconName }> = {
@@ -18,14 +18,15 @@ const GROUP_LINES: Record<string, { track: Track | 'ink'; icon: TransitIconName 
   tools: { track: 'ink', icon: 'tune' },
 };
 
-const linkKey = (href: string) => href.replace(/^\//, '').replace(/[^a-z0-9]+/gi, '_');
+const linkKey = (link: TechnicalLink) =>
+  link.key ?? link.href.replace(/^\//, '').replace(/[^a-z0-9]+/gi, '_');
 
 const CARD_CLASS =
   'card-lift group flex h-full items-start gap-4 bg-card p-6 text-inherit no-underline rounded-container shadow-soft';
 
 function LinkCard({ link, groupId }: { link: TechnicalLink; groupId: string }) {
   const { t } = useTranslation();
-  const key = linkKey(link.href);
+  const key = linkKey(link);
   const line = GROUP_LINES[groupId];
   const body = (
     <>
@@ -91,6 +92,32 @@ export default function Technical() {
           </ul>
         </section>
       ))}
+
+      <section className="mt-12" aria-labelledby="technical-security">
+        <h2 id="technical-security" className="font-display text-headline leading-tight">
+          {t('technical.security.title', 'Security in detail')}
+        </h2>
+        <p className="mt-2 max-w-2xl text-15 leading-relaxed text-muted-foreground">
+          {t(
+            'technical.security.lede',
+            'What protects your messages and your account, and what it does not cover.',
+          )}
+        </p>
+        <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
+          {SECURITY_DETAILS.map((block) => (
+            <div key={block.id} className="rounded-container bg-card p-6 shadow-soft">
+              <h3 className="text-title font-bold leading-tight">
+                {t(`technical.security.${block.id}.title`, block.title)}
+              </h3>
+              <ul className="mt-4 list-disc space-y-2 pl-4 text-13 leading-relaxed text-muted-foreground">
+                {block.items.map((item, i) => (
+                  <li key={i}>{t(`technical.security.${block.id}.items.${i}`, item)}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
 
       <section className="mt-12 overflow-hidden rounded-container bg-foreground p-6 text-background">
         <p className="text-2xs font-bold uppercase tracking-label text-background/70">
