@@ -3836,6 +3836,76 @@
       "signOut": "Esci",
       "othersOut": "Disconnesso da tutti gli altri dispositivi.",
       "signOutOthers": "Esci da tutti gli altri dispositivi"
+    },
+    "privacy": {
+      "levels": {
+        "public": "Tutti",
+        "community": "Membri",
+        "friends": "Amici",
+        "private": "Solo io",
+        "custom": "Personalizzato"
+      },
+      "groups": {
+        "about": {
+          "label": "Su di te",
+          "description": "Pronomi, bandiere pride, luogo, interessi e lavoro"
+        },
+        "identity": {
+          "label": "Identità e relazioni",
+          "description": "Genere, orientamento, famiglia scelta, dettagli delle relazioni"
+        },
+        "activity": {
+          "label": "Attività",
+          "description": "Post, recensioni e foto; la scheda Viaggi; numero di amici e gruppi"
+        },
+        "contact": {
+          "label": "Contatti",
+          "description": "Sito web e link ai social"
+        }
+      },
+      "activity": {
+        "stillFriends": "La tua attività recente è ancora visibile agli amici.",
+        "stillMembers": "La tua attività recente è ancora visibile ai membri.",
+        "unavailable": "Non disponibile finché il tuo profilo è impostato su «Solo io».",
+        "label": "Mostra la mia attività recente",
+        "description": "Check-in, partecipazioni a eventi, gruppi a cui ti unisci, viaggi che inizi e aggiornamenti simili, come feed sul tuo profilo. Disattivato per impostazione predefinita."
+      },
+      "title": "Chi può vedere il tuo profilo",
+      "yourProfile": "Il tuo profilo",
+      "onlyMeNote": "I membri vedono comunque il tuo nome utente, il tuo avatar e la data di iscrizione.",
+      "keptNote": "Le impostazioni dettagliate sopra questo livello vengono conservate e tornano valide se lo ampli.",
+      "fineTune": "Impostazioni dettagliate",
+      "contactNever": "La tua email e il tuo numero di telefono non vengono mai mostrati sul tuo profilo pubblico.",
+      "decorate": {
+        "label": "Decora il mio avatar",
+        "description": "Le tue bandiere come un anello intorno al tuo avatar, ovunque appaia, per chi può vedere le tue bandiere. Se indossi un hanky code, anche una tasca sul tuo avatar. La vedono solo altri membri maggiorenni che l’hanno attivato.",
+        "onlyYou": "Lo vedresti solo tu."
+      },
+      "openWeb": {
+        "label": "Web aperto",
+        "description": "Pubblica i tuoi post pubblici come feed Atom e permetti alle app del fediverso di trovarti come @handle@queer.guide. I post con avvisi sui contenuti non sono mai inclusi.",
+        "needsEveryone": "Richiede che il tuo profilo sia impostato su «Tutti»."
+      },
+      "birthday": {
+        "label": "Condividi il compleanno con gli amici",
+        "description": "Gli amici vedono mese e giorno nel calendario del loro hub. Il tuo anno di nascita e la tua età non vengono mai mostrati."
+      },
+      "discreet": {
+        "label": "Notifiche discrete",
+        "description": "Le notifiche sulla schermata di blocco e le email dicono solo «New notification»: niente nomi, niente testo dei messaggi, e le email arrivano da un mittente neutro. Apri l’app per vedere di cosa si tratta."
+      },
+      "security": {
+        "title": "Impostazioni di sicurezza"
+      },
+      "passkey": {
+        "label": "Accesso con passkey",
+        "on": "La passkey è attiva per un accesso sicuro",
+        "off": "Aggiungi una passkey per una sicurezza maggiore"
+      },
+      "loginAlerts": {
+        "label": "Inviami un’email per i nuovi accessi",
+        "description": "Quando qualcuno accede al tuo account da un dispositivo che non usi da 90 giorni. Con le notifiche discrete attive, l’email dice solo «New notification»."
+      }
     }
   },
   "map": {

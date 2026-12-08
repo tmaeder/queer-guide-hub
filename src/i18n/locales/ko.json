@@ -3836,6 +3836,76 @@
       "signOut": "로그아웃",
       "othersOut": "다른 모든 기기에서 로그아웃했어요.",
       "signOutOthers": "다른 모든 기기에서 로그아웃"
+    },
+    "privacy": {
+      "levels": {
+        "public": "모두",
+        "community": "멤버",
+        "friends": "친구",
+        "private": "나만",
+        "custom": "사용자 지정"
+      },
+      "groups": {
+        "about": {
+          "label": "나에 대해",
+          "description": "대명사, 프라이드 플래그, 위치, 관심사, 직업"
+        },
+        "identity": {
+          "label": "정체성과 관계",
+          "description": "젠더, 지향, 선택한 가족, 관계 정보"
+        },
+        "activity": {
+          "label": "활동",
+          "description": "게시물, 리뷰, 사진, 여행 탭, 친구 및 그룹 수"
+        },
+        "contact": {
+          "label": "연락처",
+          "description": "웹사이트와 소셜 링크"
+        }
+      },
+      "activity": {
+        "stillFriends": "최근 활동은 여전히 친구에게 보여요.",
+        "stillMembers": "최근 활동은 여전히 멤버에게 보여요.",
+        "unavailable": "프로필이 '나만'으로 설정되어 있는 동안에는 사용할 수 없어요.",
+        "label": "최근 활동 보여주기",
+        "description": "체크인, 이벤트 참석 응답, 가입한 그룹, 시작한 여행 등의 업데이트를 프로필 피드로 보여줘요. 기본값은 꺼짐이에요."
+      },
+      "title": "내 프로필을 볼 수 있는 사람",
+      "yourProfile": "내 프로필",
+      "onlyMeNote": "멤버는 여전히 내 사용자 이름, 아바타, 가입일을 볼 수 있어요.",
+      "keptNote": "이 단계보다 높은 세부 설정은 저장되며, 범위를 넓히면 다시 적용돼요.",
+      "fineTune": "세부 설정",
+      "contactNever": "이메일 주소와 전화번호는 공개 프로필에 절대 표시되지 않아요.",
+      "decorate": {
+        "label": "아바타 꾸미기",
+        "description": "아바타가 표시되는 모든 곳에서, 내 플래그를 볼 수 있는 사람에게 플래그를 아바타 둘레의 링으로 보여줘요. 행키 코드를 착용했다면 아바타에 주머니도 생겨요. 이 기능을 켠 다른 18세 이상 멤버만 볼 수 있어요.",
+        "onlyYou": "나만 볼 수 있어요."
+      },
+      "openWeb": {
+        "label": "오픈 웹",
+        "description": "공개 게시물을 Atom 피드로 게시하고, 페디버스 앱에서 @handle@queer.guide로 나를 찾을 수 있게 해요. 콘텐츠 경고가 있는 게시물은 포함되지 않아요.",
+        "needsEveryone": "프로필을 '모두'로 설정해야 해요."
+      },
+      "birthday": {
+        "label": "친구에게 생일 공유하기",
+        "description": "친구가 허브 캘린더에서 월과 일을 볼 수 있어요. 출생 연도와 나이는 표시되지 않아요."
+      },
+      "discreet": {
+        "label": "눈에 띄지 않는 알림",
+        "description": "잠금 화면 알림과 이메일에는 'New notification'만 표시돼요. 이름이나 메시지 내용은 없고, 이메일은 중립적인 발신자에게서 와요. 무슨 알림인지는 앱을 열어 확인하세요."
+      },
+      "security": {
+        "title": "보안 설정"
+      },
+      "passkey": {
+        "label": "패스키 인증",
+        "on": "안전한 로그인을 위해 패스키가 활성화되어 있어요",
+        "off": "보안을 강화하려면 패스키를 추가하세요"
+      },
+      "loginAlerts": {
+        "label": "새 로그인을 이메일로 알려주기",
+        "description": "90일 동안 사용하지 않은 기기에서 내 계정에 로그인하면 알려줘요. 눈에 띄지 않는 알림이 켜져 있으면 이메일에는 'New notification'만 표시돼요."
+      }
     }
   },
   "map": {
