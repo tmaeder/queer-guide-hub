@@ -2157,6 +2157,11 @@
     },
     "usernameNotFound": "没有使用此用户名的成员",
     "backToDirectory": "返回目录",
+    "account": {
+      "username": "用户名",
+      "handle": "你在 queer.guide 上的唯一用户名。",
+      "changePassword": "修改密码"
+    },
     "follow": "关注",
     "following": "已关注",
     "featuredEvents": "活动",
@@ -2194,7 +2199,8 @@
       "aliasTaken": "该用户名不可用。",
       "saveFailed": "保存失败",
       "signInFull": "登录查看完整主页",
-      "saveContact": "保存联系人"
+      "saveContact": "保存联系人",
+      "aliasPlaceholder": "@用户名"
     }
   },
   "groups": {
@@ -3799,8 +3805,7 @@
         "description": "性别、取向、旗帜、出柜和关系。"
       },
       "dating": {
-        "title": "约会与18+",
-        "description": "可选的18+资料。仅对同样开启的会员可见。"
+        "title": "约会与18+"
       },
       "privacy": {
         "title": "隐私与可见性",
@@ -3827,8 +3832,7 @@
         "description": "选择你的个人资料外观。"
       },
       "body": {
-        "title": "身体与尺码",
-        "description": "体型、身高、体重和服装尺码。除非你分享，否则保持私密。"
+        "title": "身体与尺码"
       },
       "display": {
         "title": "语言与显示",
@@ -3962,6 +3966,747 @@
         "label": "有新登录时给我发邮件",
         "description": "当有人从你 90 天内未使用过的设备登录你的账户时通知你。开启低调通知后，邮件只显示“New notification”。"
       }
+    },
+    "identity": {
+      "prideFlagsAria": "骄傲旗帜",
+      "options": {
+        "woman": "女性",
+        "man": "男性",
+        "nonBinary": "非二元",
+        "genderfluid": "性别流动",
+        "agender": "无性别",
+        "bigender": "双性别",
+        "genderqueer": "性别酷儿",
+        "demigender": "半性别",
+        "transgenderWoman": "跨性别女性",
+        "transgenderMan": "跨性别男性",
+        "twoSpirit": "双灵",
+        "questioning": "探索中",
+        "preferNotToSay": "不愿透露",
+        "other": "其他",
+        "straight": "异性恋",
+        "gay": "男同性恋",
+        "lesbian": "女同性恋",
+        "bisexual": "双性恋",
+        "pansexual": "泛性恋",
+        "asexual": "无性恋",
+        "demisexual": "半性恋",
+        "queer": "酷儿",
+        "chosenFamilyInvolved": "有自选家庭",
+        "chosenFamilyBuilding": "正在建立自选家庭",
+        "chosenFamilySeeking": "在寻找自选家庭",
+        "notApplicable": "不适用",
+        "out": "已出柜",
+        "partiallyOut": "部分出柜",
+        "notOut": "未出柜",
+        "heteroromantic": "异性浪漫",
+        "homoromantic": "同性浪漫",
+        "biromantic": "双性浪漫",
+        "panromantic": "泛性浪漫",
+        "aromantic": "无浪漫倾向",
+        "demiromantic": "半浪漫",
+        "greyromantic": "灰浪漫",
+        "queerplatonic": "酷儿柏拉图式",
+        "single": "单身",
+        "taken": "有伴侣",
+        "itsComplicated": "情况复杂",
+        "openToExplore": "愿意尝试",
+        "monogamous": "一夫一妻制",
+        "polyamorous": "多元恋爱",
+        "relationshipAnarchist": "关系无政府主义者",
+        "openRelationship": "开放式关系",
+        "swinging": "换偶",
+        "exploring": "探索中",
+        "yes": "是",
+        "no": "否",
+        "selfDiagnosed": "自我诊断"
+      },
+      "notAnswered": "未回答",
+      "identityTitle": "身份认同",
+      "genderIdentity": "性别认同",
+      "sexualOrientation": "性取向",
+      "romanticOrientation": "浪漫取向",
+      "flagsTitle": "旗帜",
+      "flagsDescription": "显示在你的个人资料上。最多 {{max}} 个。谁能看到，以及是否环绕你的头像，在隐私中设置。",
+      "comingOutTitle": "出柜",
+      "comingOutDescription": "此信息默认为私密，仅对你选择的人可见。",
+      "comingOutFamily": "家人",
+      "comingOutFriends": "朋友",
+      "comingOutWork": "工作或学校",
+      "comingOutPublic": "公开场合",
+      "relationshipsTitle": "感情关系",
+      "currentStatus": "当前状态",
+      "relationshipStyle": "关系模式",
+      "chosenFamily": "自选家庭",
+      "disabilityTitle": "残障与神经多样性",
+      "disabilityDescription": "可选。与你的身份认同一起显示，使用相同的隐私设置。",
+      "disability": "残障",
+      "neurodivergence": "神经多样性",
+      "relationshipsDescription": "约会与亲密偏好位于<1>约会与18+</1>。"
+    },
+    "basicInfo": {
+      "nameTitle": "姓名",
+      "firstName": "名",
+      "lastName": "姓",
+      "preferredName": "偏好名字",
+      "preferredNamePlaceholder": "如有不同",
+      "pronunciation": "读法",
+      "pronunciationPlaceholder": "例如 toe-BEE-us",
+      "pronouns": "代词",
+      "pronounsHint": "谁能看到在隐私中设置。",
+      "aboutMe": "关于我",
+      "aboutMePlaceholder": "用几句话介绍你自己。",
+      "detailsTitle": "详细信息",
+      "locationPlaceholder": "城市，国家",
+      "dateOfBirth": "出生日期（18岁以上）",
+      "occupation": "职业",
+      "occupationPlaceholder": "选择一个或自行输入",
+      "education": "教育背景"
+    },
+    "vibes": {
+      "options": {
+        "cruisy": "cruising",
+        "artsy": "文艺",
+        "mixed": "混合",
+        "leather": "皮革",
+        "familyFriendly": "适合家庭",
+        "sober": "无酒精",
+        "kink": "Kink",
+        "drag": "变装",
+        "intellectual": "知性",
+        "queerFemme": "酷儿femme",
+        "transFriendly": "跨性别友好",
+        "alternative": "另类",
+        "cozy": "温馨",
+        "danceFloor": "舞池"
+      },
+      "title": "氛围与语言",
+      "description": "用于为你排序地点和活动。点击即保存。",
+      "vibesHeading": "氛围",
+      "languagesHeading": "你会说的语言"
+    },
+    "contentConsent": {
+      "title": "Cookie",
+      "label": "Cookie 与分析",
+      "description": "此浏览器可以存储和统计的内容。",
+      "manage": "管理"
+    },
+    "dating": {
+      "options": {
+        "woman": "女性",
+        "man": "男性",
+        "nonBinary": "非二元",
+        "genderfluid": "性别流动",
+        "agender": "无性别",
+        "bigender": "双性别",
+        "genderqueer": "性别酷儿",
+        "demigender": "半性别",
+        "twoSpirit": "双灵",
+        "questioning": "探索中",
+        "other": "其他",
+        "monogamous": "单偶制",
+        "polyamorous": "多元之爱",
+        "relationshipAnarchist": "关系无政府主义",
+        "openRelationship": "开放式关系",
+        "swinging": "换伴",
+        "exploring": "探索中",
+        "single": "单身",
+        "taken": "有伴侣",
+        "itsComplicated": "一言难尽",
+        "openToExplore": "愿意探索",
+        "dates": "约会",
+        "relationship": "恋爱关系",
+        "casual": "随性亲密",
+        "queerplatonic": "酷儿柏拉图关系",
+        "friendship": "友谊",
+        "chosenFamily": "自选家庭",
+        "top": "1",
+        "bottom": "0",
+        "vers": "0.5",
+        "versTop": "偏1",
+        "versBottom": "偏0",
+        "side": "Side",
+        "dom": "支配方（Dom）",
+        "sub": "顺从方（Sub）",
+        "switch": "Switch（互换）",
+        "oral": "口交",
+        "anal": "肛交",
+        "kissing": "接吻",
+        "fisting": "拳交",
+        "rimming": "舔肛",
+        "toys": "玩具",
+        "roleplay": "角色扮演",
+        "public": "公共场所",
+        "group": "群交",
+        "cuddling": "拥抱依偎",
+        "massage": "按摩",
+        "sensual": "感官",
+        "rough": "粗暴",
+        "bondage": "捆绑",
+        "spanking": "打屁股",
+        "leather": "皮革",
+        "rubber": "橡胶",
+        "edging": "边缘控制",
+        "tantra": "坦特拉",
+        "tickling": "挠痒",
+        "condomsAlways": "必须戴套",
+        "askBeforeTouch": "触碰前先询问",
+        "textFirst": "先发消息再打电话",
+        "slowPace": "慢节奏",
+        "stepFreeMeetup": "在无台阶的地方见面",
+        "quietMeetup": "在安静的地方见面",
+        "discreetContact": "低调联系",
+        "noPublicPhotos": "不公开照片",
+        "slim": "苗条",
+        "average": "普通",
+        "athletic": "健美",
+        "muscular": "肌肉型",
+        "bear": "熊",
+        "chub": "胖胖",
+        "twink": "Twink",
+        "otter": "水獭",
+        "penis": "阴茎",
+        "vagina": "阴道",
+        "intersex": "间性"
+      },
+      "groups": {
+        "basics": "基本",
+        "relationships": "关系",
+        "intimacy": "亲密",
+        "communication": "沟通与无障碍"
+      },
+      "fields": {
+        "genders": "我愿意结识的性别",
+        "ageBands": "年龄段",
+        "relationshipStyles": "我接受的关系模式",
+        "relationshipStatuses": "我接受的感情状态",
+        "goals": "我想建立的关系",
+        "positions": "我接受的性位置",
+        "dynamics": "我接受的权力关系",
+        "activities": "我想一起做的事",
+        "protection": "防护底线",
+        "practices": "我需要的沟通、无障碍和保密方式",
+        "bodyTypes": "体型",
+        "genitalia": "身体构造"
+      },
+      "use": {
+        "identity": "性别、关系回答和寻找标签",
+        "interests": "爱好和兴趣",
+        "intimate": "亲密角色、兴趣、底线和身体信息",
+        "checklist": "兴趣与底线清单",
+        "hanky": "当前的手帕信号，用于默契匹配",
+        "culture": "旗帜和 My Lines，用于共同文化的少量加分",
+        "title": "匹配可以使用的信息",
+        "description": "私密：这些回答用于排序结果，但从不显示在匹配说明中。共同默契需要双方都选择加入。"
+      },
+      "errors": {
+        "chooseOption": "请为“{{field}}”至少选择一个选项。",
+        "adult": "请确认你已年满 18 岁，以开启约会发现。",
+        "distance": "请选择 1 到 20,000 公里之间的距离。",
+        "height": "请选择最低或最高身高。",
+        "heightRange": "身高必须在 50 到 300 厘米之间。",
+        "heightOrder": "最低身高不能超过最高身高。"
+      },
+      "loading": "正在加载匹配偏好…",
+      "loadError": "无法加载匹配偏好。",
+      "tryAgain": "重试",
+      "saved": "已保存。",
+      "saveError": "无法保存匹配偏好，请重试。",
+      "legend": "匹配偏好",
+      "discovery": {
+        "title": "约会发现",
+        "shown": "你会展示给同样选择加入的成员。",
+        "hidden": "你已隐藏，偏好会被保留。",
+        "switch": "在约会发现中显示我",
+        "adultConfirmed": "你已确认年满 18 岁。",
+        "adultConsent": "我已年满 18 岁，并选择使用约会发现",
+        "visibleUntil": "显示至",
+        "optional": "（可选）",
+        "visibilityNote": "你的资料可见性设置仍然有效：私密资料保持隐藏，仅好友可见的资料只展示给好友。"
+      },
+      "offer": {
+        "title": "我愿意接受的",
+        "description": "会显示在你的约会资料上。",
+        "goals": "我愿意建立的关系",
+        "practices": "我能做到的",
+        "practicesHint": "选择你能尊重的事项。我们绝不会用残障、神经多样性或出柜相关的回答来推测这些。"
+      },
+      "meet": {
+        "title": "我想认识的人",
+        "description": "必须：只显示符合条件的人，对方的必须条件也适用于你。优先：优先显示。未填写的回答绝不算作匹配。",
+        "activeCount": "已设置 {{count}} 项",
+        "noPreferences": "无偏好",
+        "optionsLabel": "{{label}}：选项",
+        "hintAll": "设为必须时，所选的每个选项都必须满足。",
+        "hintAny": "符合任一所选选项即可。",
+        "hankyTitle": "手帕暗号",
+        "hankyDescription": "必须：对方需要佩戴其中之一。左口袋代表给予方或 1，右口袋代表接受方或 0。",
+        "distance": "距离",
+        "upTo": "最多",
+        "distanceNote": "从你的发现、旅行或常住城市大致计算，从不使用精确 GPS。",
+        "height": "身高",
+        "minHeight": "最低身高（厘米）",
+        "to": "至",
+        "maxHeight": "最高身高（厘米）",
+        "signalsNote": "性取向标签、代词和骄傲旗从不代表吸引。出柜状态和健康信息从不用于排序。匹配从不等于同意任何行为。"
+      },
+      "unsaved": "未保存的更改",
+      "saving": "正在保存…",
+      "save": "保存匹配偏好",
+      "strength": {
+        "any": "不限",
+        "preferred": "优先",
+        "required": "必须"
+      },
+      "importance": "重要程度"
+    },
+    "intimate": {
+      "loading": "正在加载亲密资料",
+      "intro": "开启一个基于图标的露骨资料，与其他选择加入的用户建立联系：旅行约炮、本地巡游、癖好，或作为注重隐私的照片类应用替代方案。",
+      "enable": "开启亲密资料",
+      "sections": {
+        "genitalia": "生殖器",
+        "anatomy": "身体构造",
+        "size": "尺寸",
+        "angle": "角度",
+        "age": "你的年龄",
+        "saferSex": "你的安全性行为",
+        "text": "关于你和你在找什么"
+      },
+      "toast": {
+        "saved": "亲密资料已保存",
+        "saveError": "无法保存",
+        "shown": "亲密资料已对选择加入的用户可见。",
+        "hidden": "亲密资料已隐藏，你的数据会被保留。",
+        "deleted": "亲密资料已删除。"
+      },
+      "confirmDelete": "永久删除你的亲密资料？此操作无法撤销。",
+      "ageFromDob": "（根据个人资料中的出生日期）",
+      "ageHint": "在个人资料中添加出生日期后，这里会自动填写。",
+      "you": {
+        "title": "你",
+        "description": "你的信息，会展示给其他选择加入的成员。"
+      },
+      "hanky": {
+        "title": "你的手帕暗号",
+        "description": "口袋决定你的角色：左边是 1，右边是 0，两边都戴是 0.5。要在头像上显示口袋，请在“隐私”中开启“装饰我的头像”。",
+        "label": "手帕暗号"
+      },
+      "words": {
+        "title": "用你自己的话",
+        "description": "想认识的人请在上方“我想认识的人”中设置。"
+      },
+      "kinks": {
+        "title": "兴趣与底线",
+        "description": "默认私密。你的拒绝项和硬底线不会向任何人显示。"
+      },
+      "saving": "正在保存…",
+      "hide": "隐藏（保留数据）",
+      "show": "显示资料"
+    },
+    "body": {
+      "loading": "正在加载身体资料",
+      "saved": "身体与简介已保存",
+      "saveFailed": "无法保存",
+      "build": {
+        "title": "体型",
+        "hint": "选择最接近你的形象和类型。",
+        "body": "身体",
+        "figure": "形象",
+        "bodyType": "体型类型"
+      },
+      "measurements": {
+        "title": "尺寸",
+        "label": "身高和体重",
+        "height": "身高 (cm)",
+        "weight": "体重 (kg)"
+      },
+      "sizes": {
+        "title": "服装尺码",
+        "hint": "用于按你的尺码筛选商店商品。",
+        "tops": "上衣和衬衫",
+        "underwear": "内衣",
+        "trousers": "裤子",
+        "trousersPlaceholder": "32/32 或 EU 48",
+        "shoes": "鞋"
+      },
+      "visibility": {
+        "label": "在我的个人资料中显示",
+        "hint": "仅限已登录成员。关闭后全部保持私密。"
+      },
+      "checks": {
+        "review": "建议再看一下",
+        "blocked": "保存前请修正"
+      },
+      "saving": "正在保存…"
+    },
+    "avatar": {
+      "import": {
+        "gravatar": "Gravatar (邮箱)",
+        "signIn": "请重新登录以导入头像。",
+        "notFound": "未找到该账号的图片。",
+        "failed": "查找失败。请重试。",
+        "timeout": "查找超时。请重试。",
+        "privacy": "我们通过自己的服务器经由 unavatar.io 查找。你在此输入的内容由我们的基础设施发送到 unavatar.io，绝不会从你的设备发送，图片会存储在我们的服务器上。",
+        "source": "导入来源",
+        "emailPlaceholder": "邮箱地址",
+        "handlePlaceholder": "账号，例如 mariposa",
+        "identifier": "用于导入的账号或邮箱",
+        "consent": "我了解此邮箱地址将 (通过 queer.guide 代理) 发送到 unavatar.io 以查找 Gravatar 图片。",
+        "lookUp": "查找",
+        "previewAlt": "导入头像预览",
+        "use": "使用此图",
+        "tryAnother": "换一个"
+      },
+      "accessory": {
+        "none": "无",
+        "glasses": "眼镜",
+        "reading": "老花镜",
+        "shades": "墨镜"
+      },
+      "skin": {
+        "light": "浅色",
+        "yellow": "黄色",
+        "brown": "棕色",
+        "red": "红色",
+        "dark": "深色",
+        "black": "黑色"
+      },
+      "hair": {
+        "black": "黑色",
+        "brown": "棕色",
+        "blonde": "金色",
+        "orange": "橙色",
+        "pink": "粉色",
+        "blue": "蓝色",
+        "white": "白色"
+      },
+      "notSaved": "头像未保存",
+      "notImage": "该文件不是图片。",
+      "tooLarge": "图片太大 (最大 15 MB)。",
+      "uploadFailed": "上传失败。你之前的头像未受影响。",
+      "tabs": {
+        "upload": "上传",
+        "import": "导入",
+        "create": "创建"
+      },
+      "upload": {
+        "choose": "选择照片",
+        "hint": "在你的设备上裁剪，以小正方形上传",
+        "zoom": "缩放",
+        "save": "保存照片"
+      },
+      "create": {
+        "style": "风格",
+        "reroll": "随机",
+        "styleN": "风格 {{n}}",
+        "skin": "肤色",
+        "hair": "发色",
+        "accessory": "配饰",
+        "use": "使用此头像"
+      }
+    },
+    "photos": {
+      "confirmDelete": "确定要删除这张照片吗？",
+      "loading": "正在加载照片",
+      "title": "照片",
+      "add": "添加照片",
+      "uploadTitle": "上传照片",
+      "choose": "选择照片",
+      "previewAlt": "预览",
+      "caption": "说明 (可选)",
+      "captionPlaceholder": "为你的照片添加说明...",
+      "upload": "上传",
+      "emptyOwn": "还没有照片。照片会显示在你个人资料中的头像旁边。",
+      "empty": "还没有照片。",
+      "open": "打开照片",
+      "photoAlt": "成员照片"
+    },
+    "travelPrefs": {
+      "interests": {
+        "nightlife": "夜生活",
+        "culture": "文化",
+        "food": "美食",
+        "nature": "自然",
+        "adventure": "探险",
+        "wellness": "养生",
+        "shopping": "购物",
+        "art": "艺术",
+        "history": "历史",
+        "beach": "海滩",
+        "title": "旅行兴趣"
+      },
+      "accommodation": {
+        "hotel": "酒店",
+        "bnb": "民宿 / 家庭旅馆",
+        "hostel": "青年旅舍",
+        "apartment": "公寓",
+        "title": "偏好的住宿"
+      },
+      "accessibility": {
+        "wheelchair": "轮椅",
+        "hearing": "听力",
+        "visual": "视力",
+        "mobility": "行动",
+        "sensory": "感官",
+        "title": "无障碍需求",
+        "help": "我们会在你的推荐中优先显示无障碍场所和酒店"
+      },
+      "transport": {
+        "flight": "飞机",
+        "rail": "铁路",
+        "bus": "巴士",
+        "car": "汽车",
+        "title": "偏好的交通方式",
+        "help": "行程交通建议会优先考虑你偏好的方式"
+      },
+      "budget": {
+        "budget": "经济",
+        "midRange": "中档",
+        "luxury": "豪华",
+        "title": "预算等级",
+        "help": "用于按价格排列酒店和活动推荐"
+      },
+      "style": {
+        "solo": "独自",
+        "couple": "情侣",
+        "group": "团体",
+        "family": "家庭",
+        "title": "旅行方式"
+      },
+      "toast": {
+        "saved": "旅行偏好已保存",
+        "saveFailed": "保存失败"
+      },
+      "safety": {
+        "title": "安全阈值",
+        "help": "推荐目的地的最低 LGBTQ+ 平等评分",
+        "any": "不限 (0)",
+        "caution": "谨慎 (40)",
+        "safe": "安全 (70)",
+        "verySafe": "非常安全 (100)",
+        "current": "当前:{{value}}。低于此分数的目的地会在推荐中排在后面(不会被隐藏)"
+      },
+      "homeCity": {
+        "title": "常住城市",
+        "label": "常住城市",
+        "help": "用作航班、火车和巴士链接的默认出发地"
+      },
+      "saving": "正在保存...",
+      "save": "保存旅行偏好"
+    },
+    "dangerZone": {
+      "dialog": {
+        "yourUsername": "你的用户名",
+        "title": "要永久删除你的账户吗?",
+        "description": "这将删除你的个人资料、身份和约会数据、消息、你拥有的行程、照片以及你的所有动态。此操作是永久性的,无法撤销。",
+        "deleting": "正在删除你的账户…",
+        "confirm": "永久删除",
+        "confirmLabel": "输入 <bold>{{value}}</bold> 以确认"
+      },
+      "export": {
+        "success": "你的数据已下载。",
+        "failed": "无法准备你的数据。请重试。",
+        "title": "下载我的数据",
+        "description": "以 JSON 文件获取你的个人资料、动态和已保存内容的副本。",
+        "preparing": "正在准备你的数据…"
+      },
+      "delete": {
+        "success": "你的账户已删除。",
+        "failed": "无法删除你的账户。请联系支持团队。",
+        "title": "删除我的账户",
+        "description": "永久删除你的账户和所有个人数据。此操作无法撤销。"
+      },
+      "title": "你的数据",
+      "description": "下载我们保存的有关你的所有数据的副本,或永久删除你的账户。"
+    },
+    "bluesky": {
+      "connectFailed": {
+        "title": "无法连接 Bluesky",
+        "description": "请检查用户名后重试。"
+      },
+      "description": "连接你的 Bluesky 账户,即可从 Queer Guide 发帖到 Bluesky。在你为某条帖子选择之前,不会分享任何内容。Queer Guide 永远看不到你的 Bluesky 密码。",
+      "disconnect": "断开连接",
+      "publishActivity": {
+        "label": "将我的动态发布到 Bluesky",
+        "help": "你公开的签到、评分、活动回复和收藏会写入你的 Bluesky 账户,任何人都能看到。受限场所、巡游场所或桑拿,以及 LGBTQ+ 身份会被定罪的地方,永远不会被写入。关闭后将停止生成新记录;已发布的记录不会被删除。"
+      },
+      "qgHandle": {
+        "label": "在 Bluesky 上使用 @{{handle}}",
+        "help": "Queer Guide 会为此名称响应 Bluesky 的用户名验证。关闭后,该用户名会立即失效。",
+        "check": "检查",
+        "verified": "Bluesky 已将 @{{handle}} 解析到你的账户。",
+        "notActive": "尚未生效。请在 Bluesky 中完成该步骤,然后再检查一次。",
+        "unavailable": "queer.guide 的 Bluesky 用户名要求你的用户名只包含字母和数字。",
+        "steps": "在 Bluesky 中打开 Settings → Account → Handle →“I have my own domain”,选择“No DNS panel”并输入 <bold>{{handle}}</bold>。"
+      },
+      "handle": {
+        "label": "Bluesky 用户名",
+        "opening": "正在打开 Bluesky…",
+        "connect": "连接"
+      },
+      "connectedAs": "已连接为 <bold>@{{handle}}</bold>"
+    },
+    "kinkVisibility": {
+      "title": "兴趣与界限清单"
+    },
+    "editor": {
+      "saving": "正在保存…",
+      "saved": "个人资料更改已保存",
+      "unsaved": "未保存的更改",
+      "saveFailed": "保存失败",
+      "sessionExpired": "会话已过期",
+      "avatarNotSaved": "头像未保存",
+      "avatarUpdated": "头像已更新",
+      "updateFailed": "更新失败",
+      "avatarTitle": "头像和个人资料照片",
+      "vibeTitle": "你的氛围和来这里的目的",
+      "descriptions": {
+        "dating": "选择你想认识的人。你可选的私密信息只向已选择加入的成年人显示。",
+        "body": "你的体型、年龄段、身高和几句自我介绍。属于 18+ 私密资料的一部分。"
+      }
+    },
+    "moderation": {
+      "pref": {
+        "hide": "隐藏",
+        "warn": "警告",
+        "show": "显示"
+      },
+      "labels": {
+        "porn": "成人内容",
+        "sexual": "性暗示",
+        "nudity": "非性裸露",
+        "graphicMedia": "血腥暴力内容"
+      },
+      "title": "内容管理",
+      "description": "被静音的账号和词语是私密的。标签遵循与 Bluesky 相同的规则。",
+      "adult": {
+        "label": "显示成人内容",
+        "hint": "我已年满 18 岁。显示 18+ 场所、商品和页面，以及标记为成人或色情的帖子。关闭后将在所有地方隐藏。"
+      },
+      "contentLabels": "内容标签",
+      "mutedWords": {
+        "label": "已静音的词语和标签",
+        "placeholder": "词语或 #标签",
+        "empty": "还没有静音的词语。"
+      },
+      "mute": "静音",
+      "unmuteWord": "取消静音 {{word}}",
+      "mutedAccounts": {
+        "title": "已静音的账号",
+        "empty": "还没有静音的账号。"
+      },
+      "member": "成员",
+      "unmute": "取消静音"
+    },
+    "display": {
+      "languageRegion": "语言和地区",
+      "language": "语言",
+      "currency": "货币",
+      "currencyHint": "价格将换算为此货币。",
+      "title": "显示",
+      "theme": "主题",
+      "themeHint": "浅色或深色。",
+      "accessibility": "无障碍",
+      "accessibilityHint": "保存在此设备上。"
+    },
+    "blocked": {
+      "title": "已屏蔽的成员",
+      "description": "你屏蔽的成员。可在对方的个人资料中屏蔽。",
+      "loading": "正在加载已屏蔽的成员",
+      "empty": "没有屏蔽任何人。",
+      "member": "成员",
+      "unblockName": "取消屏蔽 {{name}}",
+      "unblock": "取消屏蔽"
+    },
+    "password": {
+      "tooShort": "密码至少需要 {{min}} 个字符",
+      "weak": "请选择更强的密码",
+      "mismatch": "两次输入的密码必须一致。",
+      "failed": "无法更新你的密码。请重试。",
+      "updated": "密码已更新。",
+      "title": "密码",
+      "hint": "更改密码不会退出其他登录。其他设备将保持登录状态。",
+      "new": "新密码",
+      "confirm": "确认新密码",
+      "submit": "更新密码"
+    },
+    "mirror": {
+      "title": "你的偏好",
+      "description": "我们用这些信息为你排序地点、住宿和行程。在上方的旅行偏好中编辑旅行偏好，在这里可以删除任何内容。",
+      "empty": "还没有偏好。你<search>搜索</search>或规划<trips>行程</trips>时会逐渐形成。",
+      "budget": "预算",
+      "forgetBudget": "删除预算偏好",
+      "accessibility": "无障碍需求",
+      "forgetNeed": "删除 {{need}}",
+      "accessibilityHint": "只有你能看到这些。我们用它们为你排序和标记地点，绝不会显示在你的个人资料上。",
+      "travelPrefs": "旅行偏好",
+      "edit": "在旅行偏好中编辑"
+    },
+    "email": {
+      "topics": {
+        "newsletter": "新闻通讯",
+        "productUpdates": "产品更新",
+        "events": "活动更新"
+      }
+    },
+    "verification": {
+      "check": {
+        "email_confirmed": "电子邮箱已确认",
+        "account_days": "自加入以来的天数",
+        "active_days": "过去 180 天中的活跃天数",
+        "vouches": "为你担保的成员",
+        "activity_points": "活跃积分",
+        "circles": "其中独立的圈子",
+        "verified_actions": "已验证的行为（现场签到、已通过的投稿）"
+      },
+      "yes": "是",
+      "no": "还没有",
+      "met": "（已满足）",
+      "open": "（尚未满足）",
+      "level": {
+        "0": "新成员",
+        "1": "已确认",
+        "2": "稳定",
+        "3": "可信"
+      },
+      "meaning": {
+        "0": "你的账户是新的。这不会限制任何功能；随着你使用 queer.guide，等级会提升。",
+        "1": "你的电子邮箱已确认，并且你已活跃一段时间。",
+        "2": "其他成员为你担保，并且你经常参与。",
+        "3": "多个独立圈子为你担保，并且你有已验证的现场活动。"
+      },
+      "none": "暂无状态。首次访问后再来看看。",
+      "levelTitle": "你的真实度等级",
+      "levelValue": "第 {{level}} 级，共 3 级",
+      "since": "自 {{date}} 起处于此等级。",
+      "privacy": "只有你能看到这些。其他成员看不到你的等级。",
+      "nextTitle": "下一级：第 {{level}} 级",
+      "vouchNote": "担保来自 2 级或以上的好友。应用内暂时还不能担保。",
+      "recompute": "上方的检查项是最新的。等级本身会定期更新，因此可能需要一天才会同步。",
+      "socialTitle": "已关联的账户",
+      "socialCount": "{{count}} 个已验证的关联账户",
+      "socialLink": "在个人资料中验证关联账户",
+      "tierTitle": "贡献等级",
+      "tierText": "与真实度无关：你的等级会随着被采纳的投稿和经核实的安全报告而提升。它会显示在你的个人资料上。",
+      "tierLink": "查看等级进度"
+    },
+    "inbox": {
+      "likes": {
+        "title": "我的帖子收到的赞",
+        "body": "有人赞了我的帖子时，在收件箱中显示。"
+      },
+      "comments": {
+        "title": "我的帖子收到的评论",
+        "body": "有人评论了我的帖子时，在收件箱中显示。"
+      },
+      "mentions": {
+        "title": "提及和回复",
+        "body": "有人在帖子或评论中提及我，或回复我的评论时，在收件箱中显示。"
+      },
+      "title": "帖子通知",
+      "description": "收件箱中显示的内容。邮件在下方设置。",
+      "error": "此更改未保存。请重试。"
     }
   },
   "map": {
@@ -5042,7 +5787,10 @@
         "travel_buddies": "旅伴",
         "locals": "当地人",
         "networking": "拓展人脉"
-      }
+      },
+      "travelActive": "对 {{city}} 的人可见",
+      "yourCity": "你的目的地",
+      "travelSuggest": "要去 {{city}} 吗？让也要去那里的人找到你。"
     },
     "yourArea": "[ZH] your area",
     "loadingSpaces": "[ZH] Finding places…",
@@ -7076,7 +7824,32 @@
       "business_updates": "我代表的商家的认领和服务更新",
       "contributions": "关于我的贡献的决定",
       "payments": "当已验证的付款确认就绪时"
-    }
+    },
+    "saved": "电子邮件偏好已保存",
+    "saveError": "无法保存电子邮件偏好。请重试。",
+    "title": "电子邮件更新",
+    "description": "选择你的动态邮件和更新。重要的账户和服务邮件仍会发送。",
+    "loading": "正在加载电子邮件偏好…",
+    "loadError": "无法加载电子邮件偏好。",
+    "activity": "动态邮件",
+    "dmDigest": "每天给我发送未读消息摘要",
+    "tripInvites": "收到旅行邀请时给我发邮件",
+    "groupMentions": "在群组帖子中被提及时给我发邮件",
+    "quietHours": "在安静时段暂缓发送动态邮件",
+    "timezone": "时区",
+    "quietStart": "安静时段开始",
+    "quietEnd": "安静时段结束",
+    "activityBudget": "所有可选的动态邮件共享每个 UTC 日一封的上限。重要的账户邮件仍会发送。",
+    "dmPrivacy": "推送通知单独设置。消息内容、群组名称和旅行详情只保留在应用内。",
+    "saveDelivery": "保存动态邮件设置",
+    "conflict": "这些设置已在另一个会话中更改。保存前请重新加载。",
+    "reload": "重新加载邮件设置",
+    "topics": "通讯与更新",
+    "availability": "通讯发送功能尚未开放。你现在可以确认订阅并保存选择。",
+    "confirm": "请查看收件箱并确认订阅。未确认的订阅不会收到通讯。",
+    "save": "保存电子邮件偏好",
+    "subscribe": "申请邮件订阅",
+    "unsubscribe": "退订更新"
   },
   "intimate": {
     "hanky": {

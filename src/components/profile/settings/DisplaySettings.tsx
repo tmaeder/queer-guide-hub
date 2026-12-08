@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Accessibility, Languages, Monitor } from '@/components/icons';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { LanguageSwitcher } from '@/components/i18n/LanguageSwitcher';
@@ -20,27 +21,36 @@ function Row({ label, hint, children }: { label: string; hint?: string; children
 
 /** Language, currency, theme and accessibility: the controls the footer also carries. */
 export function DisplaySettings() {
+  const { t } = useTranslation();
   return (
     <div className="flex flex-col gap-6">
       <Card>
         <CardHeader>
-          <CardTitle icon={Languages}>Language & region</CardTitle>
+          <CardTitle icon={Languages}>
+            {t('settings.display.languageRegion', 'Language & region')}
+          </CardTitle>
         </CardHeader>
         <CardContent>
-          <Row label="Language">
+          <Row label={t('settings.display.language', 'Language')}>
             <LanguageSwitcher />
           </Row>
-          <Row label="Currency" hint="Prices are converted to this currency.">
+          <Row
+            label={t('settings.display.currency', 'Currency')}
+            hint={t('settings.display.currencyHint', 'Prices are converted to this currency.')}
+          >
             <CurrencySelector />
           </Row>
         </CardContent>
       </Card>
       <Card>
         <CardHeader>
-          <CardTitle icon={Monitor}>Display</CardTitle>
+          <CardTitle icon={Monitor}>{t('settings.display.title', 'Display')}</CardTitle>
         </CardHeader>
         <CardContent>
-          <Row label="Theme" hint="Light or dark.">
+          <Row
+            label={t('settings.display.theme', 'Theme')}
+            hint={t('settings.display.themeHint', 'Light or dark.')}
+          >
             <ThemeToggle />
           </Row>
         </CardContent>
@@ -52,9 +62,11 @@ export function DisplaySettings() {
             className="flex items-center gap-2.5 text-lg font-semibold leading-none tracking-tight"
           >
             <Accessibility size={18} aria-hidden className="shrink-0 text-muted-foreground" />
-            Accessibility
+            {t('settings.display.accessibility', 'Accessibility')}
           </h3>
-          <p className="text-sm text-muted-foreground">Saved on this device.</p>
+          <p className="text-sm text-muted-foreground">
+            {t('settings.display.accessibilityHint', 'Saved on this device.')}
+          </p>
         </div>
         <AccessibilityControls />
       </section>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,12 +15,7 @@ import {
 import { ShieldAlert, X } from '@/components/icons';
 import { useMutedProfiles, useSocialModeration } from '@/hooks/useSocialModeration';
 import { useAgeAffirmation } from '@/hooks/useAgeAffirmation';
-import {
-  SELF_LABELS,
-  SELF_LABEL_TEXT,
-  type LabelPreference,
-  type SelfLabel,
-} from '@/lib/atprotoModeration';
+import { SELF_LABELS, type LabelPreference, type SelfLabel } from '@/lib/atprotoModeration';
 
 // Bluesky defaults (DEFAULT_LABEL_SETTINGS), shown before the viewer picks.
 const DEFAULT_PREF: Record<SelfLabel, LabelPreference> = {
@@ -28,10 +24,22 @@ const DEFAULT_PREF: Record<SelfLabel, LabelPreference> = {
   nudity: 'ignore',
   'graphic-media': 'warn',
 };
-const PREF_TEXT: Record<LabelPreference, string> = { hide: 'Hide', warn: 'Warn', ignore: 'Show' };
+const PREFS: LabelPreference[] = ['hide', 'warn', 'ignore'];
 
 /** Mutes, muted words and content-label preferences — Bluesky's moderation model. */
 export function ModerationSettings() {
+  const { t } = useTranslation();
+  const prefText: Record<LabelPreference, string> = {
+    hide: t('settings.moderation.pref.hide', 'Hide'),
+    warn: t('settings.moderation.pref.warn', 'Warn'),
+    ignore: t('settings.moderation.pref.show', 'Show'),
+  };
+  const labelText: Record<SelfLabel, string> = {
+    porn: t('settings.moderation.labels.porn', 'Adult content'),
+    sexual: t('settings.moderation.labels.sexual', 'Sexually suggestive'),
+    nudity: t('settings.moderation.labels.nudity', 'Non-sexual nudity'),
+    'graphic-media': t('settings.moderation.labels.graphicMedia', 'Graphic media'),
+  };
   const m = useSocialModeration();
   const age = useAgeAffirmation();
   // One switch for adult content: the site-wide 18+ affirmation (venues,
@@ -54,18 +62,25 @@ export function ModerationSettings() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle icon={ShieldAlert}>Moderation</CardTitle>
+        <CardTitle icon={ShieldAlert}>{t('settings.moderation.title', 'Moderation')}</CardTitle>
         <p className="text-sm text-muted-foreground">
-          Muted accounts and words are private. Labels follow the same rules as Bluesky.
+          {t(
+            'settings.moderation.description',
+            'Muted accounts and words are private. Labels follow the same rules as Bluesky.',
+          )}
         </p>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <Label htmlFor="adult-content">Show adult content</Label>
+            <Label htmlFor="adult-content">
+              {t('settings.moderation.adult.label', 'Show adult content')}
+            </Label>
             <p className="text-xs text-muted-foreground">
-              I am 18 or older. Shows 18+ venues, listings and pages, and posts labelled adult or
-              sexual. Off hides them everywhere.
+              {t(
+                'settings.moderation.adult.hint',
+                'I am 18 or older. Shows 18+ venues, listings and pages, and posts labelled adult or sexual. Off hides them everywhere.',
+              )}
             </p>
           </div>
           <Switch
@@ -77,10 +92,12 @@ export function ModerationSettings() {
         </div>
 
         <fieldset className="flex flex-col gap-4">
-          <legend className="text-sm font-medium">Content labels</legend>
+          <legend className="text-sm font-medium">
+            {t('settings.moderation.contentLabels', 'Content labels')}
+          </legend>
           {SELF_LABELS.map((l) => (
             <div key={l} className="flex items-center justify-between gap-4">
-              <Label htmlFor={`label-pref-${l}`}>{SELF_LABEL_TEXT[l]}</Label>
+              <Label htmlFor={`label-pref-${l}`}>{labelText[l]}</Label>
               <Select
                 value={m.labelPrefs[l] ?? DEFAULT_PREF[l]}
                 onValueChange={(v) => setPref(l, v as LabelPreference)}
@@ -89,9 +106,9 @@ export function ModerationSettings() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {(Object.keys(PREF_TEXT) as LabelPreference[]).map((p) => (
+                  {PREFS.map((p) => (
                     <SelectItem key={p} value={p}>
-                      {PREF_TEXT[p]}
+                      {prefText[p]}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -101,7 +118,9 @@ export function ModerationSettings() {
         </fieldset>
 
         <div className="flex flex-col gap-2">
-          <Label htmlFor="muted-word">Muted words and tags</Label>
+          <Label htmlFor="muted-word">
+            {t('settings.moderation.mutedWords.label', 'Muted words and tags')}
+          </Label>
           <form
             className="flex gap-2"
             onSubmit={(e) => {
@@ -115,14 +134,16 @@ export function ModerationSettings() {
               value={word}
               maxLength={100}
               onChange={(e) => setWord(e.target.value)}
-              placeholder="Word or #tag"
+              placeholder={t('settings.moderation.mutedWords.placeholder', 'Word or #tag')}
             />
             <Button type="submit" disabled={!word.trim() || m.addMutedWord.isPending}>
-              Mute
+              {t('settings.moderation.mute', 'Mute')}
             </Button>
           </form>
           {m.mutedWords.length === 0 ? (
-            <p className="text-xs text-muted-foreground">No muted words yet.</p>
+            <p className="text-xs text-muted-foreground">
+              {t('settings.moderation.mutedWords.empty', 'No muted words yet.')}
+            </p>
           ) : (
             <ul className="flex flex-wrap gap-2">
               {m.mutedWords.map((w) => (
@@ -131,7 +152,9 @@ export function ModerationSettings() {
                     size="sm"
                     variant="outline"
                     onClick={() => m.removeMutedWord.mutate(w.id)}
-                    aria-label={`Unmute ${w.value}`}
+                    aria-label={t('settings.moderation.unmuteWord', 'Unmute {{word}}', {
+                      word: w.value,
+                    })}
                   >
                     {w.value}
                     <X size={12} className="ml-1" aria-hidden="true" />
@@ -143,19 +166,25 @@ export function ModerationSettings() {
         </div>
 
         <div className="flex flex-col gap-2">
-          <h4 className="text-sm font-medium">Muted accounts</h4>
+          <h4 className="text-sm font-medium">
+            {t('settings.moderation.mutedAccounts.title', 'Muted accounts')}
+          </h4>
           {m.mutedUserIds.length === 0 ? (
-            <p className="text-xs text-muted-foreground">No muted accounts yet.</p>
+            <p className="text-xs text-muted-foreground">
+              {t('settings.moderation.mutedAccounts.empty', 'No muted accounts yet.')}
+            </p>
           ) : (
             <ul className="flex flex-col gap-2">
               {m.mutedUserIds.map((id) => {
                 const p = mutedProfiles.find((x) => x.user_id === id);
-                const name = p?.display_name || (p?.username ? `@${p.username}` : 'Member');
+                const name =
+                  p?.display_name ||
+                  (p?.username ? `@${p.username}` : t('settings.moderation.member', 'Member'));
                 return (
                   <li key={id} className="flex items-center justify-between gap-4">
                     <span className="text-sm">{name}</span>
                     <Button size="sm" variant="outline" onClick={() => m.unmute.mutate(id)}>
-                      Unmute
+                      {t('settings.moderation.unmute', 'Unmute')}
                     </Button>
                   </li>
                 );

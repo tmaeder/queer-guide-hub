@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ArrowUpDown, Dumbbell, Eye, Shirt } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -50,6 +51,7 @@ function SizeChips({
  * into the intimate profile when one exists, so they are edited in one place.
  */
 export function BodyProfileEditor() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { toast } = useToast();
   const { data: body, isLoading } = useBodyProfile(user?.id);
@@ -60,7 +62,11 @@ export function BodyProfileEditor() {
 
   if (isLoading) {
     return (
-      <div className="flex flex-col gap-4 py-4" role="status" aria-label="Loading body profile">
+      <div
+        className="flex flex-col gap-4 py-4"
+        role="status"
+        aria-label={t('settings.body.loading', { defaultValue: 'Loading body profile' })}
+      >
         <Skeleton className="h-5 w-40" />
         <Skeleton className="h-16 w-full rounded-element" />
       </div>
@@ -107,9 +113,13 @@ export function BodyProfileEditor() {
         });
       }
       setDraft({});
-      toast({ title: 'Body & about saved' });
+      toast({ title: t('settings.body.saved', { defaultValue: 'Body & about saved' }) });
     } catch (e) {
-      toast({ title: 'Could not save', description: String(e), variant: 'destructive' });
+      toast({
+        title: t('settings.body.saveFailed', { defaultValue: 'Could not save' }),
+        description: String(e),
+        variant: 'destructive',
+      });
     }
   };
 
@@ -117,12 +127,21 @@ export function BodyProfileEditor() {
     <div className="flex flex-col gap-6">
       <Card>
         <CardHeader>
-          <CardTitle icon={Dumbbell}>Build</CardTitle>
-          <p className="text-sm text-muted-foreground">Pick the figure and type closest to you.</p>
+          <CardTitle icon={Dumbbell}>
+            {t('settings.body.build.title', { defaultValue: 'Build' })}
+          </CardTitle>
+          <p className="text-sm text-muted-foreground">
+            {t('settings.body.build.hint', {
+              defaultValue: 'Pick the figure and type closest to you.',
+            })}
+          </p>
         </CardHeader>
         <CardContent className="flex flex-col gap-6">
-          <section aria-label="Body" className="flex flex-col gap-2">
-            <SubHeading>Figure</SubHeading>
+          <section
+            aria-label={t('settings.body.build.body', { defaultValue: 'Body' })}
+            className="flex flex-col gap-2"
+          >
+            <SubHeading>{t('settings.body.build.figure', { defaultValue: 'Figure' })}</SubHeading>
             <IntimateStepFields
               step="body-pictogram"
               merged={merged}
@@ -134,8 +153,13 @@ export function BodyProfileEditor() {
               setLookingText={noop}
             />
           </section>
-          <section aria-label="Body type" className="flex flex-col gap-2">
-            <SubHeading>Body type</SubHeading>
+          <section
+            aria-label={t('settings.body.build.bodyType', { defaultValue: 'Body type' })}
+            className="flex flex-col gap-2"
+          >
+            <SubHeading>
+              {t('settings.body.build.bodyType', { defaultValue: 'Body type' })}
+            </SubHeading>
             <IntimateStepFields
               step="body-type"
               merged={merged}
@@ -152,11 +176,21 @@ export function BodyProfileEditor() {
 
       <Card>
         <CardHeader>
-          <CardTitle icon={ArrowUpDown}>Measurements</CardTitle>
+          <CardTitle icon={ArrowUpDown}>
+            {t('settings.body.measurements.title', { defaultValue: 'Measurements' })}
+          </CardTitle>
         </CardHeader>
         <CardContent>
-          <section aria-label="Height and weight" className="grid grid-cols-2 gap-4 sm:max-w-md">
-            <FlatField label="Height (cm)" htmlFor="body-height">
+          <section
+            aria-label={t('settings.body.measurements.label', {
+              defaultValue: 'Height and weight',
+            })}
+            className="grid grid-cols-2 gap-4 sm:max-w-md"
+          >
+            <FlatField
+              label={t('settings.body.measurements.height', { defaultValue: 'Height (cm)' })}
+              htmlFor="body-height"
+            >
               <Input
                 id="body-height"
                 type="number"
@@ -168,7 +202,10 @@ export function BodyProfileEditor() {
                 className="rounded-element"
               />
             </FlatField>
-            <FlatField label="Weight (kg)" htmlFor="body-weight">
+            <FlatField
+              label={t('settings.body.measurements.weight', { defaultValue: 'Weight (kg)' })}
+              htmlFor="body-weight"
+            >
               <Input
                 id="body-weight"
                 type="number"
@@ -187,36 +224,55 @@ export function BodyProfileEditor() {
 
       <Card>
         <CardHeader>
-          <CardTitle icon={Shirt}>Clothing sizes</CardTitle>
+          <CardTitle icon={Shirt}>
+            {t('settings.body.sizes.title', { defaultValue: 'Clothing sizes' })}
+          </CardTitle>
           <p className="text-sm text-muted-foreground">
-            Used to filter shop listings to your size.
+            {t('settings.body.sizes.hint', {
+              defaultValue: 'Used to filter shop listings to your size.',
+            })}
           </p>
         </CardHeader>
         <CardContent>
-          <section aria-label="Clothing sizes" className="flex flex-col gap-6">
+          <section
+            aria-label={t('settings.body.sizes.title', { defaultValue: 'Clothing sizes' })}
+            className="flex flex-col gap-6"
+          >
             <div className="flex flex-col gap-2">
-              <SubHeading>Tops & shirts</SubHeading>
+              <SubHeading>
+                {t('settings.body.sizes.tops', { defaultValue: 'Tops & shirts' })}
+              </SubHeading>
               <SizeChips value={merged.size_top} onChange={(v) => set({ size_top: v })} />
             </div>
             <div className="flex flex-col gap-2">
-              <SubHeading>Underwear</SubHeading>
+              <SubHeading>
+                {t('settings.body.sizes.underwear', { defaultValue: 'Underwear' })}
+              </SubHeading>
               <SizeChips
                 value={merged.size_underwear}
                 onChange={(v) => set({ size_underwear: v })}
               />
             </div>
             <div className="grid grid-cols-2 gap-4 sm:max-w-md">
-              <FlatField label="Trousers" htmlFor="body-bottom">
+              <FlatField
+                label={t('settings.body.sizes.trousers', { defaultValue: 'Trousers' })}
+                htmlFor="body-bottom"
+              >
                 <Input
                   id="body-bottom"
                   maxLength={12}
-                  placeholder="32/32 or EU 48"
+                  placeholder={t('settings.body.sizes.trousersPlaceholder', {
+                    defaultValue: '32/32 or EU 48',
+                  })}
                   value={merged.size_bottom ?? ''}
                   onChange={(e) => set({ size_bottom: e.target.value || null })}
                   className="rounded-element"
                 />
               </FlatField>
-              <FlatField label="Shoes" htmlFor="body-shoe">
+              <FlatField
+                label={t('settings.body.sizes.shoes', { defaultValue: 'Shoes' })}
+                htmlFor="body-shoe"
+              >
                 <Input
                   id="body-shoe"
                   maxLength={12}
@@ -239,10 +295,12 @@ export function BodyProfileEditor() {
               className="flex items-center gap-2.5 text-base font-semibold"
             >
               <Eye size={18} aria-hidden className="shrink-0 text-muted-foreground" />
-              Show on my profile
+              {t('settings.body.visibility.label', { defaultValue: 'Show on my profile' })}
             </Label>
             <p className="text-sm text-muted-foreground">
-              Signed-in members only. Off keeps all of this private.
+              {t('settings.body.visibility.hint', {
+                defaultValue: 'Signed-in members only. Off keeps all of this private.',
+              })}
             </p>
           </div>
           <Switch
@@ -255,12 +313,14 @@ export function BodyProfileEditor() {
 
       {checks.length > 0 && (
         <section
-          aria-label="Worth a second look"
+          aria-label={t('settings.body.checks.review', { defaultValue: 'Worth a second look' })}
           className="flex flex-col gap-1.5 rounded-element bg-muted p-4"
           aria-live="polite"
         >
           <h3 className="text-sm font-semibold">
-            {blocked ? 'Fix before saving' : 'Worth a second look'}
+            {blocked
+              ? t('settings.body.checks.blocked', { defaultValue: 'Fix before saving' })
+              : t('settings.body.checks.review', { defaultValue: 'Worth a second look' })}
           </h3>
           <ul className="flex list-disc flex-col gap-1 ps-4 text-sm">
             {checks.map((c) => (
@@ -277,7 +337,7 @@ export function BodyProfileEditor() {
 
       <div className="flex items-center gap-2">
         <Button onClick={onSave} disabled={!dirty || busy || blocked} className="rounded-element">
-          {busy ? 'Saving…' : 'Save'}
+          {busy ? t('settings.body.saving', { defaultValue: 'Saving…' }) : t('common.save', 'Save')}
         </Button>
       </div>
     </div>

@@ -79,6 +79,17 @@ const EXEMPT = {
   'people.members.discoveryOffTitle': 'marketing-verbs',
   'people.members.discoveryOffBody': 'marketing-verbs',
   'people.members.discoveryOffCta': 'marketing-verbs',
+  // Same control on the dating side: "dating discovery" is whether you appear
+  // to other members in dating, and the distance note names that location.
+  'settings.dating.errors.adult': 'marketing-verbs',
+  'settings.dating.discovery.title': 'marketing-verbs',
+  'settings.dating.discovery.switch': 'marketing-verbs',
+  'settings.dating.discovery.adultConsent': 'marketing-verbs',
+  'settings.dating.meet.distanceNote': 'marketing-verbs',
+  // "Open to explore" is a self-description members pick (curious, open to
+  // trying), not marketing copy. Rewording it would change their stated answer.
+  'settings.identity.options.openToExplore': 'marketing-verbs',
+  'settings.dating.options.openToExplore': 'marketing-verbs',
 };
 
 const en = JSON.parse(readFileSync(FILE, 'utf8'));

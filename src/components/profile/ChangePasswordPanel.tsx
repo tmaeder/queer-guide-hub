@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -18,6 +19,7 @@ const MIN_PASSWORD_LEN = 8;
  * itself dead-ended.
  */
 export function ChangePasswordPanel() {
+  const { t } = useTranslation();
   const { updatePassword } = useAuth();
   const { toast } = useToast();
   const [password, setPassword] = useState('');
@@ -29,15 +31,19 @@ export function ChangePasswordPanel() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (password.length < MIN_PASSWORD_LEN) {
-      setError(`Password must be at least ${MIN_PASSWORD_LEN} characters`);
+      setError(
+        t('settings.password.tooShort', 'Password must be at least {{min}} characters', {
+          min: MIN_PASSWORD_LEN,
+        }),
+      );
       return;
     }
     if (score < 2) {
-      setError('Please choose a stronger password');
+      setError(t('settings.password.weak', 'Please choose a stronger password'));
       return;
     }
     if (password !== confirm) {
-      setError('Both passwords must match.');
+      setError(t('settings.password.mismatch', 'Both passwords must match.'));
       return;
     }
     setSaving(true);
@@ -49,20 +55,25 @@ export function ChangePasswordPanel() {
         updateError instanceof Error
           ? updateError.message
           : ((updateError as { message?: string })?.message ?? '');
-      setError(msg || 'Could not update your password. Please try again.');
+      setError(
+        msg || t('settings.password.failed', 'Could not update your password. Please try again.'),
+      );
       return;
     }
     setPassword('');
     setConfirm('');
-    toast({ title: 'Password updated.' });
+    toast({ title: t('settings.password.updated', 'Password updated.') });
   };
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
       <div>
-        <p className="font-semibold">Password</p>
+        <p className="font-semibold">{t('settings.password.title', 'Password')}</p>
         <p className="text-sm text-muted-foreground">
-          Changing this signs out nothing else — other devices stay signed in.
+          {t(
+            'settings.password.hint',
+            'Changing this signs out nothing else. Other devices stay signed in.',
+          )}
         </p>
       </div>
 
@@ -73,7 +84,7 @@ export function ChangePasswordPanel() {
       )}
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="settings-new-password">New password</Label>
+        <Label htmlFor="settings-new-password">{t('settings.password.new', 'New password')}</Label>
         <Input
           id="settings-new-password"
           type="password"
@@ -86,7 +97,9 @@ export function ChangePasswordPanel() {
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="settings-confirm-password">Confirm new password</Label>
+        <Label htmlFor="settings-confirm-password">
+          {t('settings.password.confirm', 'Confirm new password')}
+        </Label>
         <Input
           id="settings-confirm-password"
           type="password"
@@ -99,7 +112,7 @@ export function ChangePasswordPanel() {
 
       <Button type="submit" disabled={saving || !password} className="self-start">
         {saving && <TrackLoader size={16} className="mr-2" />}
-        Update password
+        {t('settings.password.submit', 'Update password')}
       </Button>
     </form>
   );

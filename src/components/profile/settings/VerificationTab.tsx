@@ -12,21 +12,24 @@ import {
   type AuthenticityLevel,
 } from '@/hooks/useMyAuthenticity';
 
-const LEVEL_NAMES = ['New', 'Confirmed', 'Established', 'Trusted'] as const;
-
-const LEVEL_MEANING: Record<number, string> = {
-  0: 'Your account is new. Nothing is limited by this; the level grows as you use queer.guide.',
-  1: 'Your email is confirmed and you have been active for a while.',
-  2: 'Other members vouch for you and you take part regularly.',
-  3: 'Several independent circles vouch for you, and you have verified on-site activity.',
-};
-
 function countVerifiedSocial(accounts: unknown): number {
   return readAccounts(accounts).filter((a) => a.verified && a.verified !== 'unverified').length;
 }
 
 function CheckRow({ check }: { check: AuthenticityCheck }) {
   const { t } = useTranslation();
+  const checkLabel: Record<string, string> = {
+    email_confirmed: t('settings.verification.check.email_confirmed', 'Email address confirmed'),
+    account_days: t('settings.verification.check.account_days', 'Days since you joined'),
+    active_days: t('settings.verification.check.active_days', 'Active days in the last 180 days'),
+    vouches: t('settings.verification.check.vouches', 'Members who vouch for you'),
+    activity_points: t('settings.verification.check.activity_points', 'Activity points'),
+    circles: t('settings.verification.check.circles', 'Independent circles among them'),
+    verified_actions: t(
+      'settings.verification.check.verified_actions',
+      'Verified actions (on-site check-ins, approved submissions)',
+    ),
+  };
   const Icon = check.met ? CheckCircle2 : Circle;
   const value =
     typeof check.current === 'boolean'
@@ -44,7 +47,7 @@ function CheckRow({ check }: { check: AuthenticityCheck }) {
         }
       />
       <span className="min-w-0 flex-1">
-        {t(`settings.verification.check.${check.key}`, check.label)}
+        {checkLabel[check.key] ?? check.label}
         <span className="sr-only">
           {check.met
             ? t('settings.verification.met', '(met)')
@@ -59,6 +62,30 @@ function CheckRow({ check }: { check: AuthenticityCheck }) {
 /** /settings/verification — the member's own authenticity level and what it rests on. */
 export function VerificationTab({ socialAccounts }: { socialAccounts?: unknown }) {
   const { t, i18n } = useTranslation();
+  const levelName = [
+    t('settings.verification.level.0', 'New'),
+    t('settings.verification.level.1', 'Confirmed'),
+    t('settings.verification.level.2', 'Established'),
+    t('settings.verification.level.3', 'Trusted'),
+  ];
+  const levelMeaning = [
+    t(
+      'settings.verification.meaning.0',
+      'Your account is new. Nothing is limited by this; the level grows as you use queer.guide.',
+    ),
+    t(
+      'settings.verification.meaning.1',
+      'Your email is confirmed and you have been active for a while.',
+    ),
+    t(
+      'settings.verification.meaning.2',
+      'Other members vouch for you and you take part regularly.',
+    ),
+    t(
+      'settings.verification.meaning.3',
+      'Several independent circles vouch for you, and you have verified on-site activity.',
+    ),
+  ];
   const { data, isLoading, error, refetch } = useMyAuthenticity();
 
   if (isLoading) return <OptimizedLoader type="profile" />;
@@ -95,13 +122,9 @@ export function VerificationTab({ socialAccounts }: { socialAccounts?: unknown }
                 defaultValue: 'Level {{level}} of 3',
                 level,
               })}
-              <span className="ml-2 font-sans text-title font-bold">
-                · {t(`settings.verification.level.${level}`, LEVEL_NAMES[level])}
-              </span>
+              <span className="ml-2 font-sans text-title font-bold">· {levelName[level]}</span>
             </p>
-            <p className="text-13 text-muted-foreground">
-              {t(`settings.verification.meaning.${level}`, LEVEL_MEANING[level])}
-            </p>
+            <p className="text-13 text-muted-foreground">{levelMeaning[level]}</p>
             {since && level > 0 && (
               <p className="text-13 text-muted-foreground">
                 {t('settings.verification.since', {

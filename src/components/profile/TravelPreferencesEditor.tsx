@@ -65,6 +65,7 @@ import {
   CityCountryAutocomplete,
   type GeoSelection,
 } from '@/components/trips/create/CityCountryAutocomplete';
+import { useTranslation } from 'react-i18next';
 import { qk } from '@/lib/queryKeys';
 
 interface TravelPreferences {
@@ -86,54 +87,6 @@ const DEFAULT_PREFS: TravelPreferences = {
 };
 
 type Option<T extends string = string> = { value: T; label: string; icon: typeof Plane };
-
-const INTERESTS: Option[] = [
-  { value: 'nightlife', label: 'Nightlife', icon: Martini },
-  { value: 'culture', label: 'Culture', icon: Landmark },
-  { value: 'food', label: 'Food', icon: Utensils },
-  { value: 'nature', label: 'Nature', icon: Trees },
-  { value: 'adventure', label: 'Adventure', icon: Mountain },
-  { value: 'wellness', label: 'Wellness', icon: Leaf },
-  { value: 'shopping', label: 'Shopping', icon: ShoppingBag },
-  { value: 'art', label: 'Art', icon: Palette },
-  { value: 'history', label: 'History', icon: BookOpen },
-  { value: 'beach', label: 'Beach', icon: Palmtree },
-];
-
-const ACCOMMODATION_TYPES: Option[] = [
-  { value: 'hotel', label: 'Hotel', icon: Hotel },
-  { value: 'bnb', label: 'B&B / Guesthouse', icon: Coffee },
-  { value: 'hostel', label: 'Hostel', icon: BedDouble },
-  { value: 'apartment', label: 'Apartment', icon: Building },
-];
-
-const ACCESSIBILITY_OPTIONS: Option[] = [
-  { value: 'wheelchair', label: 'Wheelchair', icon: Accessibility },
-  { value: 'hearing', label: 'Hearing', icon: Ear },
-  { value: 'visual', label: 'Visual', icon: Eye },
-  { value: 'mobility', label: 'Mobility', icon: Footprints },
-  { value: 'sensory', label: 'Sensory', icon: Headphones },
-];
-
-const TRANSPORT_OPTIONS: Option<TransportMode>[] = [
-  { value: 'flight', label: 'Flight', icon: Plane },
-  { value: 'rail', label: 'Rail', icon: TrainFront },
-  { value: 'bus', label: 'Bus', icon: BusFront },
-  { value: 'car', label: 'Car', icon: Car },
-];
-
-const BUDGET_OPTIONS: Option[] = [
-  { value: 'budget', label: 'Budget', icon: Wallet },
-  { value: 'mid_range', label: 'Mid-Range', icon: Banknote },
-  { value: 'luxury', label: 'Luxury', icon: Crown },
-];
-
-const STYLE_OPTIONS: Option[] = [
-  { value: 'solo', label: 'Solo', icon: User },
-  { value: 'couple', label: 'Couple', icon: HeartHandshake },
-  { value: 'group', label: 'Group', icon: Users },
-  { value: 'family', label: 'Family', icon: Home },
-];
 
 function Chips<T extends string>({
   options,
@@ -179,6 +132,175 @@ const BUDGET_TO_TIER: Record<string, BudgetTier> = {
 };
 
 export function TravelPreferencesEditor() {
+  const { t } = useTranslation();
+  const INTERESTS: Option[] = [
+    {
+      value: 'nightlife',
+      label: t('settings.travelPrefs.interests.nightlife', { defaultValue: 'Nightlife' }),
+      icon: Martini,
+    },
+    {
+      value: 'culture',
+      label: t('settings.travelPrefs.interests.culture', { defaultValue: 'Culture' }),
+      icon: Landmark,
+    },
+    {
+      value: 'food',
+      label: t('settings.travelPrefs.interests.food', { defaultValue: 'Food' }),
+      icon: Utensils,
+    },
+    {
+      value: 'nature',
+      label: t('settings.travelPrefs.interests.nature', { defaultValue: 'Nature' }),
+      icon: Trees,
+    },
+    {
+      value: 'adventure',
+      label: t('settings.travelPrefs.interests.adventure', { defaultValue: 'Adventure' }),
+      icon: Mountain,
+    },
+    {
+      value: 'wellness',
+      label: t('settings.travelPrefs.interests.wellness', { defaultValue: 'Wellness' }),
+      icon: Leaf,
+    },
+    {
+      value: 'shopping',
+      label: t('settings.travelPrefs.interests.shopping', { defaultValue: 'Shopping' }),
+      icon: ShoppingBag,
+    },
+    {
+      value: 'art',
+      label: t('settings.travelPrefs.interests.art', { defaultValue: 'Art' }),
+      icon: Palette,
+    },
+    {
+      value: 'history',
+      label: t('settings.travelPrefs.interests.history', { defaultValue: 'History' }),
+      icon: BookOpen,
+    },
+    {
+      value: 'beach',
+      label: t('settings.travelPrefs.interests.beach', { defaultValue: 'Beach' }),
+      icon: Palmtree,
+    },
+  ];
+
+  const ACCOMMODATION_TYPES: Option[] = [
+    {
+      value: 'hotel',
+      label: t('settings.travelPrefs.accommodation.hotel', { defaultValue: 'Hotel' }),
+      icon: Hotel,
+    },
+    {
+      value: 'bnb',
+      label: t('settings.travelPrefs.accommodation.bnb', { defaultValue: 'B&B / Guesthouse' }),
+      icon: Coffee,
+    },
+    {
+      value: 'hostel',
+      label: t('settings.travelPrefs.accommodation.hostel', { defaultValue: 'Hostel' }),
+      icon: BedDouble,
+    },
+    {
+      value: 'apartment',
+      label: t('settings.travelPrefs.accommodation.apartment', { defaultValue: 'Apartment' }),
+      icon: Building,
+    },
+  ];
+
+  const ACCESSIBILITY_OPTIONS: Option[] = [
+    {
+      value: 'wheelchair',
+      label: t('settings.travelPrefs.accessibility.wheelchair', { defaultValue: 'Wheelchair' }),
+      icon: Accessibility,
+    },
+    {
+      value: 'hearing',
+      label: t('settings.travelPrefs.accessibility.hearing', { defaultValue: 'Hearing' }),
+      icon: Ear,
+    },
+    {
+      value: 'visual',
+      label: t('settings.travelPrefs.accessibility.visual', { defaultValue: 'Visual' }),
+      icon: Eye,
+    },
+    {
+      value: 'mobility',
+      label: t('settings.travelPrefs.accessibility.mobility', { defaultValue: 'Mobility' }),
+      icon: Footprints,
+    },
+    {
+      value: 'sensory',
+      label: t('settings.travelPrefs.accessibility.sensory', { defaultValue: 'Sensory' }),
+      icon: Headphones,
+    },
+  ];
+
+  const TRANSPORT_OPTIONS: Option<TransportMode>[] = [
+    {
+      value: 'flight',
+      label: t('settings.travelPrefs.transport.flight', { defaultValue: 'Flight' }),
+      icon: Plane,
+    },
+    {
+      value: 'rail',
+      label: t('settings.travelPrefs.transport.rail', { defaultValue: 'Rail' }),
+      icon: TrainFront,
+    },
+    {
+      value: 'bus',
+      label: t('settings.travelPrefs.transport.bus', { defaultValue: 'Bus' }),
+      icon: BusFront,
+    },
+    {
+      value: 'car',
+      label: t('settings.travelPrefs.transport.car', { defaultValue: 'Car' }),
+      icon: Car,
+    },
+  ];
+
+  const BUDGET_OPTIONS: Option[] = [
+    {
+      value: 'budget',
+      label: t('settings.travelPrefs.budget.budget', { defaultValue: 'Budget' }),
+      icon: Wallet,
+    },
+    {
+      value: 'mid_range',
+      label: t('settings.travelPrefs.budget.midRange', { defaultValue: 'Mid-Range' }),
+      icon: Banknote,
+    },
+    {
+      value: 'luxury',
+      label: t('settings.travelPrefs.budget.luxury', { defaultValue: 'Luxury' }),
+      icon: Crown,
+    },
+  ];
+
+  const STYLE_OPTIONS: Option[] = [
+    {
+      value: 'solo',
+      label: t('settings.travelPrefs.style.solo', { defaultValue: 'Solo' }),
+      icon: User,
+    },
+    {
+      value: 'couple',
+      label: t('settings.travelPrefs.style.couple', { defaultValue: 'Couple' }),
+      icon: HeartHandshake,
+    },
+    {
+      value: 'group',
+      label: t('settings.travelPrefs.style.group', { defaultValue: 'Group' }),
+      icon: Users,
+    },
+    {
+      value: 'family',
+      label: t('settings.travelPrefs.style.family', { defaultValue: 'Family' }),
+      icon: Home,
+    },
+  ];
+
   const { user } = useAuth();
   const { toast } = useToast();
   const qc = useQueryClient();
@@ -254,9 +376,15 @@ export function TravelPreferencesEditor() {
       });
 
       qc.invalidateQueries({ queryKey: qk.trip.details() });
-      toast({ title: 'Travel preferences saved' });
+      toast({
+        title: t('settings.travelPrefs.toast.saved', { defaultValue: 'Travel preferences saved' }),
+      });
     } catch (err) {
-      toast({ title: 'Failed to save', description: String(err), variant: 'destructive' });
+      toast({
+        title: t('settings.travelPrefs.toast.saveFailed', { defaultValue: 'Failed to save' }),
+        description: String(err),
+        variant: 'destructive',
+      });
     } finally {
       setSaving(false);
     }
@@ -284,7 +412,7 @@ export function TravelPreferencesEditor() {
           <CardTitle>
             <div className="flex items-center gap-2">
               <DollarSign size={18} />
-              Budget Level
+              {t('settings.travelPrefs.budget.title', { defaultValue: 'Budget Level' })}
             </div>
           </CardTitle>
         </CardHeader>
@@ -301,7 +429,9 @@ export function TravelPreferencesEditor() {
             </SelectContent>
           </Select>
           <p className="text-xs text-muted-foreground mt-2 block">
-            Used to rank hotel and activity recommendations by price
+            {t('settings.travelPrefs.budget.help', {
+              defaultValue: 'Used to rank hotel and activity recommendations by price',
+            })}
           </p>
         </CardContent>
       </Card>
@@ -312,12 +442,16 @@ export function TravelPreferencesEditor() {
           <CardTitle>
             <div className="flex items-center gap-2">
               <Shield size={18} />
-              Safety Threshold
+              {t('settings.travelPrefs.safety.title', { defaultValue: 'Safety Threshold' })}
             </div>
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-sm mb-4">Minimum LGBTQ+ equality score for recommended destinations</p>
+          <p className="text-sm mb-4">
+            {t('settings.travelPrefs.safety.help', {
+              defaultValue: 'Minimum LGBTQ+ equality score for recommended destinations',
+            })}
+          </p>
           <Slider
             value={[prefs.safety_threshold]}
             onValueChange={([v]) => setPrefs((p) => ({ ...p, safety_threshold: v }))}
@@ -326,14 +460,21 @@ export function TravelPreferencesEditor() {
             step={5}
           />
           <div className="flex justify-between text-xs text-muted-foreground mt-2">
-            <span>Any (0)</span>
-            <span>Caution (40)</span>
-            <span>Safe (70)</span>
-            <span>Very Safe (100)</span>
+            <span>{t('settings.travelPrefs.safety.any', { defaultValue: 'Any (0)' })}</span>
+            <span>
+              {t('settings.travelPrefs.safety.caution', { defaultValue: 'Caution (40)' })}
+            </span>
+            <span>{t('settings.travelPrefs.safety.safe', { defaultValue: 'Safe (70)' })}</span>
+            <span>
+              {t('settings.travelPrefs.safety.verySafe', { defaultValue: 'Very Safe (100)' })}
+            </span>
           </div>
           <p className="text-xs text-muted-foreground mt-2 block">
-            Current: {prefs.safety_threshold}. Destinations below this score will be deprioritized
-            in recommendations (not hidden)
+            {t('settings.travelPrefs.safety.current', {
+              defaultValue:
+                'Current: {{value}}. Destinations below this score will be deprioritized in recommendations (not hidden)',
+              value: prefs.safety_threshold,
+            })}
           </p>
         </CardContent>
       </Card>
@@ -344,7 +485,7 @@ export function TravelPreferencesEditor() {
           <CardTitle>
             <div className="flex items-center gap-2">
               <Compass size={18} />
-              Travel Interests
+              {t('settings.travelPrefs.interests.title', { defaultValue: 'Travel Interests' })}
             </div>
           </CardTitle>
         </CardHeader>
@@ -363,7 +504,9 @@ export function TravelPreferencesEditor() {
           <CardTitle>
             <div className="flex items-center gap-2">
               <Home size={18} />
-              Preferred Accommodation
+              {t('settings.travelPrefs.accommodation.title', {
+                defaultValue: 'Preferred Accommodation',
+              })}
             </div>
           </CardTitle>
         </CardHeader>
@@ -382,7 +525,7 @@ export function TravelPreferencesEditor() {
           <CardTitle>
             <div className="flex items-center gap-2">
               <Users size={18} />
-              Travel Style
+              {t('settings.travelPrefs.style.title', { defaultValue: 'Travel Style' })}
             </div>
           </CardTitle>
         </CardHeader>
@@ -401,7 +544,9 @@ export function TravelPreferencesEditor() {
           <CardTitle>
             <div className="flex items-center gap-2">
               <Accessibility size={18} />
-              Accessibility Needs
+              {t('settings.travelPrefs.accessibility.title', {
+                defaultValue: 'Accessibility Needs',
+              })}
             </div>
           </CardTitle>
         </CardHeader>
@@ -412,7 +557,9 @@ export function TravelPreferencesEditor() {
             onToggle={(v) => toggleArrayItem('accessibility_needs', v)}
           />
           <p className="text-xs text-muted-foreground mt-2 block">
-            We'll prioritize accessible venues and hotels in your recommendations
+            {t('settings.travelPrefs.accessibility.help', {
+              defaultValue: "We'll prioritize accessible venues and hotels in your recommendations",
+            })}
           </p>
         </CardContent>
       </Card>
@@ -423,7 +570,7 @@ export function TravelPreferencesEditor() {
           <CardTitle>
             <div className="flex items-center gap-2">
               <Plane size={18} />
-              Preferred Transport
+              {t('settings.travelPrefs.transport.title', { defaultValue: 'Preferred Transport' })}
             </div>
           </CardTitle>
         </CardHeader>
@@ -434,7 +581,9 @@ export function TravelPreferencesEditor() {
             onToggle={toggleTransport}
           />
           <p className="text-xs text-muted-foreground mt-2 block">
-            Trip transport suggestions prioritize your preferred modes
+            {t('settings.travelPrefs.transport.help', {
+              defaultValue: 'Trip transport suggestions prioritize your preferred modes',
+            })}
           </p>
         </CardContent>
       </Card>
@@ -445,7 +594,7 @@ export function TravelPreferencesEditor() {
           <CardTitle>
             <div className="flex items-center gap-2">
               <MapPin size={18} />
-              Home City
+              {t('settings.travelPrefs.homeCity.title', { defaultValue: 'Home City' })}
             </div>
           </CardTitle>
         </CardHeader>
@@ -453,18 +602,22 @@ export function TravelPreferencesEditor() {
           <CityCountryAutocomplete
             value={homeCity}
             onChange={setHomeCity}
-            label="Home city"
+            label={t('settings.travelPrefs.homeCity.label', { defaultValue: 'Home city' })}
             id="travel-prefs-home-city"
           />
           <p className="text-xs text-muted-foreground mt-2 block">
-            Used as the default origin for flight, rail and bus deep-links
+            {t('settings.travelPrefs.homeCity.help', {
+              defaultValue: 'Used as the default origin for flight, rail and bus deep-links',
+            })}
           </p>
         </CardContent>
       </Card>
 
       {/* Save */}
       <Button onClick={save} disabled={saving}>
-        {saving ? 'Saving...' : 'Save Travel Preferences'}
+        {saving
+          ? t('settings.travelPrefs.saving', { defaultValue: 'Saving...' })
+          : t('settings.travelPrefs.save', { defaultValue: 'Save Travel Preferences' })}
       </Button>
     </div>
   );

@@ -235,7 +235,7 @@ export function LinkPageSettings({ username }: { username: string | null }) {
                   value={aliasInput}
                   onChange={(e) => setAliasInput(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && aliasInput.trim() && addAlias()}
-                  placeholder="@handle"
+                  placeholder={t('profile.linkPage.aliasPlaceholder', '@handle')}
                   aria-label={t('profile.linkPage.aliasInput', 'New handle')}
                 />
                 <Button

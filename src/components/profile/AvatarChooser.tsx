@@ -1,5 +1,6 @@
 import { uploadImageToR2 } from '@/lib/uploadImageToR2';
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import Cropper from 'react-easy-crop';
 import { BigHead } from '@bigheads/core';
@@ -29,13 +30,7 @@ const RESOLVE_ENDPOINT = 'https://img.queer.guide/avatar/resolve';
 // Handle-based sources by default; gravatar resolves from an email and sits
 // behind an explicit extra confirm (the identifier reaches unavatar.io from
 // our proxy — never from the browser).
-const IMPORT_SOURCES = [
-  { value: 'github', label: 'GitHub' },
-  { value: 'x', label: 'X / Twitter' },
-  { value: 'instagram', label: 'Instagram' },
-  { value: 'telegram', label: 'Telegram' },
-  { value: 'gravatar', label: 'Gravatar (email)' },
-] as const;
+const IMPORT_SOURCES = ['github', 'x', 'instagram', 'telegram', 'gravatar'] as const;
 
 // Six curated bases — the "style" choice. Skin tone, hair color and accessory
 // are picked separately; everything else comes from the base.
@@ -118,12 +113,7 @@ const HAIR_COLORS: AvatarConfig['hairColor'][] = [
   'blue',
   'white',
 ];
-const ACCESSORIES: Array<{ value: AvatarConfig['accessory']; label: string }> = [
-  { value: 'none', label: 'None' },
-  { value: 'roundGlasses', label: 'Glasses' },
-  { value: 'tinyGlasses', label: 'Reading' },
-  { value: 'shades', label: 'Shades' },
-];
+const ACCESSORIES: AvatarConfig['accessory'][] = ['none', 'roundGlasses', 'tinyGlasses', 'shades'];
 
 const NEUTRAL_BASE: AvatarConfig = {
   accessory: 'none',
@@ -170,9 +160,41 @@ interface AvatarChooserProps {
 }
 
 export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: AvatarChooserProps) {
+  const { t } = useTranslation();
   const { toast } = useToast();
   const { user } = useAuth();
   const [busy, setBusy] = useState(false);
+
+  const sourceLabels: Record<(typeof IMPORT_SOURCES)[number], string> = {
+    github: 'GitHub',
+    x: 'X / Twitter',
+    instagram: 'Instagram',
+    telegram: 'Telegram',
+    gravatar: t('settings.avatar.import.gravatar', { defaultValue: 'Gravatar (email)' }),
+  };
+  const accessoryLabels: Record<string, string> = {
+    none: t('settings.avatar.accessory.none', { defaultValue: 'None' }),
+    roundGlasses: t('settings.avatar.accessory.glasses', { defaultValue: 'Glasses' }),
+    tinyGlasses: t('settings.avatar.accessory.reading', { defaultValue: 'Reading' }),
+    shades: t('settings.avatar.accessory.shades', { defaultValue: 'Shades' }),
+  };
+  const skinLabels: Record<string, string> = {
+    light: t('settings.avatar.skin.light', { defaultValue: 'light' }),
+    yellow: t('settings.avatar.skin.yellow', { defaultValue: 'yellow' }),
+    brown: t('settings.avatar.skin.brown', { defaultValue: 'brown' }),
+    red: t('settings.avatar.skin.red', { defaultValue: 'red' }),
+    dark: t('settings.avatar.skin.dark', { defaultValue: 'dark' }),
+    black: t('settings.avatar.skin.black', { defaultValue: 'black' }),
+  };
+  const hairLabels: Record<string, string> = {
+    black: t('settings.avatar.hair.black', { defaultValue: 'black' }),
+    brown: t('settings.avatar.hair.brown', { defaultValue: 'brown' }),
+    blonde: t('settings.avatar.hair.blonde', { defaultValue: 'blonde' }),
+    orange: t('settings.avatar.hair.orange', { defaultValue: 'orange' }),
+    pink: t('settings.avatar.hair.pink', { defaultValue: 'pink' }),
+    blue: t('settings.avatar.hair.blue', { defaultValue: 'blue' }),
+    white: t('settings.avatar.hair.white', { defaultValue: 'white' }),
+  };
 
   // ---- Upload state
   const [cropSrc, setCropSrc] = useState<string | null>(null);
@@ -201,15 +223,21 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
   );
 
   const fail = (description: string) =>
-    toast({ title: 'Avatar not saved', description, variant: 'destructive' });
+    toast({
+      title: t('settings.avatar.notSaved', { defaultValue: 'Avatar not saved' }),
+      description,
+      variant: 'destructive',
+    });
 
   // ---------- Upload path ----------
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
-    if (!file.type.startsWith('image/')) return fail('That file is not an image.');
-    if (file.size > MAX_SOURCE_BYTES) return fail('Image too large (max 15 MB).');
+    if (!file.type.startsWith('image/'))
+      return fail(t('settings.avatar.notImage', { defaultValue: 'That file is not an image.' }));
+    if (file.size > MAX_SOURCE_BYTES)
+      return fail(t('settings.avatar.tooLarge', { defaultValue: 'Image too large (max 15 MB).' }));
     setCropSrc(URL.createObjectURL(file));
     setCrop({ x: 0, y: 0 });
     setZoom(1);
@@ -226,7 +254,11 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
       setCropSrc(null);
     } catch (err) {
       fail(
-        err instanceof Error ? err.message : 'Upload failed — your previous avatar is untouched.',
+        err instanceof Error
+          ? err.message
+          : t('settings.avatar.uploadFailed', {
+              defaultValue: 'Upload failed. Your previous avatar is untouched.',
+            }),
       );
     } finally {
       setBusy(false);
@@ -242,7 +274,12 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
       const {
         data: { session },
       } = await supabase.auth.getSession();
-      if (!session) throw new Error('Sign in again to import an avatar.');
+      if (!session)
+        throw new Error(
+          t('settings.avatar.import.signIn', {
+            defaultValue: 'Sign in again to import an avatar.',
+          }),
+        );
       const res = await fetch(RESOLVE_ENDPOINT, {
         method: 'POST',
         headers: {
@@ -255,21 +292,25 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
       });
       const body = (await res.json()) as { url?: string; error?: string };
       if (res.status === 404) {
-        setImportError('No image found for that handle.');
+        setImportError(
+          t('settings.avatar.import.notFound', { defaultValue: 'No image found for that handle.' }),
+        );
         return;
       }
       if (!res.ok || !body.url) {
-        setImportError('Lookup failed — try again.');
+        setImportError(
+          t('settings.avatar.import.failed', { defaultValue: 'Lookup failed. Try again.' }),
+        );
         return;
       }
       setImportPreview(body.url);
     } catch (err) {
       setImportError(
         err instanceof Error && err.name === 'TimeoutError'
-          ? 'Lookup timed out — try again.'
+          ? t('settings.avatar.import.timeout', { defaultValue: 'Lookup timed out. Try again.' })
           : err instanceof Error
             ? err.message
-            : 'Lookup failed — try again.',
+            : t('settings.avatar.import.failed', { defaultValue: 'Lookup failed. Try again.' }),
       );
     } finally {
       setBusy(false);
@@ -315,15 +356,21 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
         <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="upload" className="min-w-0 gap-1.5 px-2">
             <Upload size={16} className="hidden shrink-0 @[18rem]:block" />
-            <span className="truncate">Upload</span>
+            <span className="truncate">
+              {t('settings.avatar.tabs.upload', { defaultValue: 'Upload' })}
+            </span>
           </TabsTrigger>
           <TabsTrigger value="import" className="min-w-0 gap-1.5 px-2">
             <Globe size={16} className="hidden shrink-0 @[18rem]:block" />
-            <span className="truncate">Import</span>
+            <span className="truncate">
+              {t('settings.avatar.tabs.import', { defaultValue: 'Import' })}
+            </span>
           </TabsTrigger>
           <TabsTrigger value="create" className="min-w-0 gap-1.5 px-2">
             <Palette size={16} className="hidden shrink-0 @[18rem]:block" />
-            <span className="truncate">Create</span>
+            <span className="truncate">
+              {t('settings.avatar.tabs.create', { defaultValue: 'Create' })}
+            </span>
           </TabsTrigger>
         </TabsList>
 
@@ -333,10 +380,14 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
             <label className="flex flex-col items-center justify-center w-full h-32 border-dashed border-muted-foreground rounded-element cursor-pointer transition-colors hover:bg-muted">
               <Upload size={32} className="mb-2 text-muted-foreground" />
               <p className="text-sm">
-                <span className="font-semibold">Choose a photo</span>
+                <span className="font-semibold">
+                  {t('settings.avatar.upload.choose', { defaultValue: 'Choose a photo' })}
+                </span>
               </p>
               <p className="text-xs text-muted-foreground">
-                Cropped on your device, uploaded as a small square
+                {t('settings.avatar.upload.hint', {
+                  defaultValue: 'Cropped on your device, uploaded as a small square',
+                })}
               </p>
               <input type="file" className="hidden" accept="image/*" onChange={handleFileSelect} />
             </label>
@@ -356,7 +407,7 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
               </div>
               <div className="flex items-center gap-4">
                 <Label htmlFor="avatar-zoom" className="text-xs text-muted-foreground shrink-0">
-                  Zoom
+                  {t('settings.avatar.upload.zoom', { defaultValue: 'Zoom' })}
                 </Label>
                 <input
                   id="avatar-zoom"
@@ -372,7 +423,7 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
               <div className="flex gap-2">
                 <Button onClick={saveCrop} disabled={busy} className="flex-1">
                   {busy && <TrackLoader size={16} className="mr-2" />}
-                  Save photo
+                  {t('settings.avatar.upload.save', { defaultValue: 'Save photo' })}
                 </Button>
                 <Button
                   variant="outline"
@@ -382,7 +433,7 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
                     setCropSrc(null);
                   }}
                 >
-                  Cancel
+                  {t('common.cancel', 'Cancel')}
                 </Button>
               </div>
             </div>
@@ -392,9 +443,10 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
         {/* ---------- Import ---------- */}
         <TabsContent value="import" className="mt-4 flex flex-col gap-4">
           <p className="text-xs text-muted-foreground">
-            We look this up through our own server via unavatar.io. What you type here is sent to
-            unavatar.io from our infrastructure — never from your device — and the image is stored
-            on our servers.
+            {t('settings.avatar.import.privacy', {
+              defaultValue:
+                'We look this up through our own server via unavatar.io. What you type here is sent to unavatar.io from our infrastructure, never from your device, and the image is stored on our servers.',
+            })}
           </p>
           <div className="grid grid-cols-[140px_1fr] gap-2">
             <Select
@@ -406,13 +458,15 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
                 setImportError(null);
               }}
             >
-              <SelectTrigger aria-label="Import source">
+              <SelectTrigger
+                aria-label={t('settings.avatar.import.source', { defaultValue: 'Import source' })}
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 {IMPORT_SOURCES.map((s) => (
-                  <SelectItem key={s.value} value={s.value}>
-                    {s.label}
+                  <SelectItem key={s} value={s}>
+                    {sourceLabels[s]}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -424,10 +478,18 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
                 setImportPreview(null);
                 setImportError(null);
               }}
-              placeholder={needsEmailConfirm ? 'email address' : 'handle, e.g. mariposa'}
+              placeholder={
+                needsEmailConfirm
+                  ? t('settings.avatar.import.emailPlaceholder', { defaultValue: 'email address' })
+                  : t('settings.avatar.import.handlePlaceholder', {
+                      defaultValue: 'handle, e.g. mariposa',
+                    })
+              }
               autoComplete="off"
               spellCheck={false}
-              aria-label="Handle or email to import from"
+              aria-label={t('settings.avatar.import.identifier', {
+                defaultValue: 'Handle or email to import from',
+              })}
             />
           </div>
           {needsEmailConfirm && (
@@ -442,8 +504,10 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
                 className="mt-0.5"
               />
               <span>
-                I understand this email address will be sent to unavatar.io (via the queer.guide
-                proxy) to look up a Gravatar image.
+                {t('settings.avatar.import.consent', {
+                  defaultValue:
+                    'I understand this email address will be sent to unavatar.io (via the queer.guide proxy) to look up a Gravatar image.',
+                })}
               </span>
             </label>
           )}
@@ -458,21 +522,23 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
               disabled={busy || !identifier.trim() || (needsEmailConfirm && !emailConfirmed)}
             >
               {busy && <TrackLoader size={16} className="mr-2" />}
-              Look up
+              {t('settings.avatar.import.lookUp', { defaultValue: 'Look up' })}
             </Button>
           ) : (
             <div className="flex items-center gap-4">
               <img
                 src={importPreview}
-                alt="Imported avatar preview"
+                alt={t('settings.avatar.import.previewAlt', {
+                  defaultValue: 'Imported avatar preview',
+                })}
                 className="w-16 h-16 rounded-full object-cover"
               />
               <div className="flex gap-2">
                 <Button onClick={confirmImport} disabled={busy}>
-                  Use this
+                  {t('settings.avatar.import.use', { defaultValue: 'Use this' })}
                 </Button>
                 <Button variant="outline" disabled={busy} onClick={() => setImportPreview(null)}>
-                  Try another
+                  {t('settings.avatar.import.tryAnother', { defaultValue: 'Try another' })}
                 </Button>
               </div>
             </div>
@@ -483,7 +549,7 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
         <TabsContent value="create" className="mt-4 flex flex-col gap-4">
           <div className="flex items-center justify-between">
             <p className="text-sm font-medium" id="avatar-style-label">
-              Style
+              {t('settings.avatar.create.style', { defaultValue: 'Style' })}
             </p>
             <Button
               type="button"
@@ -496,7 +562,7 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
               }}
             >
               <RefreshCw className="h-4 w-4" />
-              Reroll
+              {t('settings.avatar.create.reroll', { defaultValue: 'Reroll' })}
             </Button>
           </div>
           <div
@@ -510,7 +576,10 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
                 type="button"
                 onClick={() => setStyleIdx(i)}
                 aria-pressed={styleIdx === i}
-                aria-label={`Style ${i + 1}`}
+                aria-label={t('settings.avatar.create.styleN', {
+                  defaultValue: 'Style {{n}}',
+                  n: i + 1,
+                })}
                 className={cn(
                   // min-w-0 / min-h-0: aria-labelled buttons get a global 44px
                   // minimum, which with aspect-square overflowed narrow grids.
@@ -531,7 +600,7 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
           <div className="grid gap-2 @[24rem]:grid-cols-3">
             <div className="flex items-center justify-between gap-2 @[24rem]:flex-col @[24rem]:items-stretch @[24rem]:gap-1">
               <Label htmlFor="avatar-skin" className="text-xs text-muted-foreground">
-                Skin tone
+                {t('settings.avatar.create.skin', { defaultValue: 'Skin tone' })}
               </Label>
               <Select value={skin} onValueChange={(v) => setSkin(v as AvatarConfig['skinTone'])}>
                 <SelectTrigger
@@ -543,7 +612,7 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
                 <SelectContent>
                   {SKIN_TONES.map((s) => (
                     <SelectItem key={s} value={s} className="capitalize">
-                      {s}
+                      {skinLabels[s] ?? s}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -551,7 +620,7 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
             </div>
             <div className="flex items-center justify-between gap-2 @[24rem]:flex-col @[24rem]:items-stretch @[24rem]:gap-1">
               <Label htmlFor="avatar-hair" className="text-xs text-muted-foreground">
-                Hair color
+                {t('settings.avatar.create.hair', { defaultValue: 'Hair color' })}
               </Label>
               <Select
                 value={hairColor}
@@ -566,7 +635,7 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
                 <SelectContent>
                   {HAIR_COLORS.map((h) => (
                     <SelectItem key={h} value={h} className="capitalize">
-                      {h}
+                      {hairLabels[h] ?? h}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -574,7 +643,7 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
             </div>
             <div className="flex items-center justify-between gap-2 @[24rem]:flex-col @[24rem]:items-stretch @[24rem]:gap-1">
               <Label htmlFor="avatar-accessory" className="text-xs text-muted-foreground">
-                Accessory
+                {t('settings.avatar.create.accessory', { defaultValue: 'Accessory' })}
               </Label>
               <Select
                 value={accessory}
@@ -588,8 +657,8 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
                 </SelectTrigger>
                 <SelectContent>
                   {ACCESSORIES.map((a) => (
-                    <SelectItem key={a.value} value={a.value}>
-                      {a.label}
+                    <SelectItem key={a} value={a}>
+                      {accessoryLabels[a] ?? a}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -599,7 +668,7 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
 
           <Button onClick={saveBuilder} disabled={busy}>
             {busy && <TrackLoader size={16} className="mr-2" />}
-            Use this avatar
+            {t('settings.avatar.create.use', { defaultValue: 'Use this avatar' })}
           </Button>
         </TabsContent>
       </Tabs>
