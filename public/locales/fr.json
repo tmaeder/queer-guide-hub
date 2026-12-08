@@ -6756,6 +6756,52 @@
         "title": "Nous soutenir",
         "desc": "Pour que la plateforme reste gratuite pour tout le monde."
       }
+    },
+    "protections": {
+      "kicker": "Sécurité, confidentialité",
+      "title": "Comment nous te protégeons",
+      "lede": "Ce que la plateforme fait par défaut, et ce que tu peux activer.",
+      "gated": {
+        "title": "Masqué là où c’est dangereux",
+        "description": "Dans les pays qui criminalisent les personnes queer, les lieux, événements et hôtels ne sont visibles que par les membres connectés. Les lieux de cruising, partout. La recherche suit la même règle."
+      },
+      "nearby": {
+        "title": "À proximité, jamais exact",
+        "description": "Apparaître à proximité est désactivé par défaut. Quand tu l'actives, ta position est arrondie à environ 750 m, ou 2 km dans les zones à risque, et s'efface dans l'heure."
+      },
+      "profile": {
+        "title": "Ton profil, ton choix",
+        "description": "Les profils des membres ne sont visibles que par les membres connectés, jamais par les visiteurs ni les moteurs de recherche. Tu choisis qui voit le tien. Ton e-mail, ton téléphone, ton année de naissance, tes besoins d’accessibilité et ta dernière connexion ne sont jamais affichés. Bloque qui tu veux, quand tu veux."
+      },
+      "messages": {
+        "title": "Messages chiffrés",
+        "description": "Les messages, photos et cartes partagées sont chiffrés de bout en bout dans ton navigateur et signés par l’appareil qui les envoie, pour que personne ne puisse écrire à la place d’un autre. Nous ne stockons que du texte illisible. Compare un code de sécurité, ou scanne-le en personne, pour vérifier à qui tu parles. Les messages peuvent disparaître après 24 heures, 7 jours ou 90 jours, et les nouveaux chats de rencontre commencent à 7 jours."
+      },
+      "report": {
+        "title": "Des signalements solides",
+        "description": "Quand tu signales un message chiffré, le signalement prouve que le message a bien été envoyé, avec jusqu'à cinq messages précédents que tu choisis d'ajouter. Les modérateur·ices ne voient que ce que tu signales."
+      },
+      "signin": {
+        "title": "Connexion verrouillée",
+        "description": "Connecte-toi avec une passkey : visage, empreinte ou code de l’appareil. Les codes à deux facteurs sont vérifiés à chaque requête, pas seulement à la connexion, avec des codes de récupération et un e-mail dès que l’un d’eux est utilisé. Vois tous les endroits où tu es connecté·e, déconnecte-toi partout ailleurs et reçois un e-mail quand un nouvel appareil se connecte."
+      },
+      "discreet": {
+        "title": "Discret quand il le faut",
+        "description": "Un seul interrupteur retire les noms et le texte des messages des notifications et des e-mails. Un bouton de sortie rapide part vers un site météo en un geste."
+      },
+      "help": {
+        "title": "Aide en cas de crise, discrètement",
+        "description": "Des lignes de crise et d'écoute pays par pays, avec des numéros à toucher pour appeler, et un bouton qui masque la page aussitôt. Les voyages vers des pays à risque ont un briefing de sécurité avec trois réglages en un geste."
+      },
+      "data": {
+        "title": "Nous gardons moins",
+        "description": "Les connexions inactives expirent après 90 jours, les journaux de sécurité sont supprimés après 180, les positions de check-in après 30. Exporte ou supprime ton compte toi-même, à tout moment."
+      },
+      "links": {
+        "privacy": "Politique de confidentialité",
+        "security": "Tes paramètres de sécurité",
+        "help": "Lignes d'écoute et de crise"
+      }
     }
   },
   "tags": {
@@ -7960,15 +8006,16 @@
   },
   "technical": {
     "metaTitle": "Pages techniques | Queer Guide",
-    "metaDescription": "L’API, les données ouvertes, les méthodes, les normes et les outils de Queer Guide au même endroit.",
+    "metaDescription": "L'API Queer Guide, les données ouvertes, les méthodes, la sécurité et la confidentialité, les standards et les outils au même endroit.",
     "title": "Pages techniques",
-    "lede": "L’API, les données ouvertes, les méthodes, les normes et les outils derrière Queer Guide, au même endroit.",
+    "lede": "L'API, les données ouvertes, les méthodes, la sécurité et la confidentialité, les standards et les outils de Queer Guide, au même endroit.",
     "groups": {
       "api": "API et agents",
       "data": "Données ouvertes",
       "methods": "Méthodes et sources",
       "standards": "Normes",
-      "tools": "Outils"
+      "tools": "Outils",
+      "safety": "Sécurité et confidentialité"
     },
     "links": {
       "docs": {
@@ -8030,11 +8077,80 @@
       "app": {
         "label": "Installer l’application",
         "description": "Ajoutez Queer Guide à votre écran d’accueil."
+      },
+      "privacy": {
+        "label": "Politique de confidentialité",
+        "description": "Ce que nous collectons et pourquoi."
+      },
+      "cookies": {
+        "label": "Politique relative aux cookies",
+        "description": "Quels cookies le site dépose, et pourquoi."
+      },
+      "settings_security": {
+        "label": "Paramètres de sécurité",
+        "description": "Passkeys, connexion à deux facteurs avec codes de récupération, sessions ouvertes et navigateurs qui peuvent lire tes messages."
+      },
+      "settings_privacy": {
+        "label": "Paramètres de confidentialité",
+        "description": "Qui voit ton profil, notifications discrètes, contenus pour adultes et membres bloqués."
+      },
+      "settings_verification": {
+        "label": "Vérification",
+        "description": "Ton niveau d'authenticité, ce qui le fait monter et tes comptes liés vérifiés."
+      },
+      "messaging_e2ee": {
+        "label": "Conception du chiffrement des messages",
+        "description": "Comment fonctionnent le chiffrement de bout en bout, les signatures et les preuves de signalement, et le modèle de menace."
+      },
+      "settings_data": {
+        "label": "Tes données",
+        "description": "Exporte tout ce que nous détenons sur toi, ou supprime toi-même ton compte."
+      },
+      "help": {
+        "label": "Lignes d'écoute et de crise",
+        "description": "Lignes d'écoute LGBTQ+ et lignes de crise, pays par pays."
       }
     },
     "endOfLine": "Terminus",
     "questions": "Des questions sur l’API ou les données ?",
-    "contactUs": "Contactez-nous"
+    "contactUs": "Contactez-nous",
+    "security": {
+      "title": "La sécurité en détail",
+      "lede": "Ce qui protège tes messages et ton compte, et ce que cela ne couvre pas.",
+      "messaging": {
+        "title": "Chiffrement des messages",
+        "items": {
+          "0": "Les chats privés, de rencontre et de groupe sont chiffrés de bout en bout. Messages, légendes, cartes partagées et photos sont chiffrés dans ton navigateur, et le serveur ne stocke que du texte chiffré.",
+          "1": "Chaque navigateur a sa propre clé P-256, stockée de sorte que même notre propre code ne peut pas la lire. Les messages utilisent AES-256-GCM, et chaque photo a sa propre clé.",
+          "2": "Chaque message est signé par l’appareil qui l’a envoyé, pour que personne dans un groupe ne puisse écrire à la place d’un autre.",
+          "3": "Les clés de tes contacts sont mémorisées lors de votre premier échange. Si l’une change, le chat l’indique, et tu peux comparer un code de sécurité à 60 chiffres ou scanner son QR code en personne.",
+          "4": "Les clés changent dès qu’un membre ou un appareil quitte un chat. La déconnexion retire le navigateur et efface sa clé.",
+          "5": "Les notifications push et les e-mails ne contiennent jamais le texte des messages.",
+          "6": "Messages éphémères : 24 heures, 7 jours ou 90 jours. Le serveur fixe l’expiration et supprime définitivement les messages expirés. Les nouveaux chats de rencontre commencent à 7 jours.",
+          "7": "Les signalements utilisent le message franking : une empreinte cryptographique prouve que l’expéditeur a écrit exactement ce texte, pour que la modération puisse agir sans lire le chat."
+        }
+      },
+      "signin": {
+        "title": "Connexion et comptes",
+        "items": {
+          "0": "Passkeys : connecte-toi avec ton visage, ton empreinte ou le code de ton appareil. Tu peux retirer une passkey et en créer une nouvelle.",
+          "1": "Codes à deux facteurs depuis une appli d’authentification. Une fois activés, le serveur refuse chaque requête d’une session qui n’a pas saisi le code, pas seulement l’écran de connexion.",
+          "2": "Des codes de récupération si tu perds ton téléphone. En utiliser un t’envoie un e-mail.",
+          "3": "La liste des endroits où tu es connecté·e, par type d’appareil et par jour, jamais par adresse IP. Déconnecte une session, ou toutes les autres d’un coup.",
+          "4": "Un e-mail quand un appareil que tu n’as pas utilisé depuis 90 jours se connecte. Les connexions inactives depuis 90 jours se terminent d’elles-mêmes.",
+          "5": "Notifications discrètes : les alertes d’écran verrouillé et les e-mails disent seulement « Nouvelle notification », depuis un expéditeur neutre."
+        }
+      },
+      "limits": {
+        "title": "Ce que le chiffrement ne couvre pas",
+        "items": {
+          "0": "Qui parle à qui et quand, les réactions emoji et les accusés de lecture ne sont pas chiffrés.",
+          "1": "Comme toute appli web, il dépend du code que nous servons. Une mise à jour malveillante pourrait lire les messages dans le navigateur.",
+          "2": "Un appareil compromis peut lire tout ce que ses clés ouvrent. Il n’y a pas de confidentialité persistante par message.",
+          "3": "Les messages envoyés avant l’arrivée du chiffrement restent non chiffrés."
+        }
+      }
+    }
   },
   "festivals": {
     "editionEvents_one": "{{count}} événement",

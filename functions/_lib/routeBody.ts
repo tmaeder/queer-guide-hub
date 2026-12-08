@@ -21,7 +21,7 @@ import {
   EQUALITY_SCORE_RAW_MAX,
   EQUALITY_SCORE_START,
 } from '../../src/lib/rights/equalityScoreMethod';
-import { TECHNICAL_GROUPS } from '../../src/config/technicalPages';
+import { SECURITY_DETAILS, TECHNICAL_GROUPS } from '../../src/config/technicalPages';
 import { STATIC_ROUTE_META } from './routeMeta';
 import { EQUALITY_TIER_CUTOFFS, EQUALITY_TIER_LABEL } from '../../src/utils/equalityScore';
 
@@ -85,6 +85,7 @@ export const STATIC_ROUTE_BODY: Record<string, RouteBody> = {
       ...TECHNICAL_GROUPS.map(
         (g) => `${g.title}: ${g.links.map((l) => `${l.label} (${l.description})`).join('; ')}`,
       ),
+      ...SECURITY_DETAILS.map((b) => `${b.title}: ${b.items.join(' ')}`),
     ],
     // Only pages with their own edge title: a link to a page that serves the
     // homepage title wastes the crawl (routeMetaContract.test.ts).
@@ -616,12 +617,15 @@ export const STATIC_ROUTE_BODY: Record<string, RouteBody> = {
       'Queer Guide exists because the LGBTQ+ community deserves a resource that is queer-owned, ad-free, tracker-free, and built to last. We are independent — not venture-backed, not advertising-driven, not for sale.',
       'Use Queer Guide to explore LGBTQ+ venues, events, destinations, news and community knowledge. Public information is available without an account; member features have their own sign-in and privacy controls. Contributions and corrections help keep the guide useful. Contact the team to report a problem with a listing, ask about the project, or discuss a contribution.',
       'The platform is run by a small team and a wider network of contributors. Editorial decisions are made by queer people. We publish our funding sources, our moderation policies, and our limits in plain language.',
+      'How we protect you: in countries that criminalise queer people, venues, events and hotels are shown only to signed-in members, and cruising spots are members-only in every country. Member profiles are shown only to signed-in members, never to visitors or search engines, and appearing nearby is off by default; when on, a location is blurred to about 750 m (2 km in high-risk areas) and clears within an hour. Messages, photos and shared cards are end-to-end encrypted, with security codes to check who you are talking to, and a reported message carries proof it was really sent. Sign-in supports passkeys and two-factor codes, with a list of signed-in sessions and an email for each new device. Discreet notifications remove names and message text, and a quick-exit button leaves the site in one tap. Email, phone, birth year, accessibility needs and last-online time are never shown on a profile. Idle sign-ins end after 90 days, security logs are deleted after 180 days and check-in locations after 30. Members can export or delete their account themselves.',
     ],
     links: [
       { href: '/vision', label: 'Our vision' },
       { href: '/values', label: 'Our values' },
       { href: '/press', label: 'Press' },
       { href: '/donate', label: 'Support the project' },
+      { href: '/privacy', label: 'Privacy policy' },
+      { href: '/help', label: 'Crisis and support lines' },
     ],
   },
 

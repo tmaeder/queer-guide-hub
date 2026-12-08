@@ -6752,6 +6752,52 @@
         "title": "Apoie a gente",
         "desc": "Para a plataforma seguir gratuita para todo mundo."
       }
+    },
+    "protections": {
+      "kicker": "Segurança, privacidade",
+      "title": "Como te protegemos",
+      "lede": "O que a plataforma faz por defeito e o que podes ativar.",
+      "gated": {
+        "title": "Oculto onde é perigoso",
+        "description": "Nos países que criminalizam pessoas queer, locais, eventos e hotéis só aparecem a membros com sessão iniciada. Locais de cruising, em todo o lado. A pesquisa segue a mesma regra."
+      },
+      "nearby": {
+        "title": "Perto, nunca exato",
+        "description": "Aparecer por perto está desligado por defeito. Quando o ligas, a tua localização é arredondada a cerca de 750 m, ou 2 km em zonas de risco, e é apagada no prazo de uma hora."
+      },
+      "profile": {
+        "title": "O teu perfil, a tua escolha",
+        "description": "Os perfis de membros só são visíveis para membros com sessão iniciada, nunca para visitantes nem motores de busca. Tu escolhes quem vê o teu. O teu e-mail, telefone, ano de nascimento, necessidades de acessibilidade e última vez online nunca são mostrados. Bloqueia quem quiseres, quando quiseres."
+      },
+      "messages": {
+        "title": "Mensagens encriptadas",
+        "description": "Mensagens, fotos e cartões partilhados são encriptados de ponta a ponta no teu navegador e assinados pelo dispositivo que os envia, para ninguém poder escrever como outra pessoa. Só guardamos texto ilegível. Compara um código de segurança, ou lê-o pessoalmente, para confirmar com quem estás a falar. As mensagens podem desaparecer ao fim de 24 horas, 7 dias ou 90 dias, e os novos chats de encontros começam em 7 dias."
+      },
+      "report": {
+        "title": "Denúncias que se sustentam",
+        "description": "Quando denuncias uma mensagem encriptada, a denúncia leva a prova de que foi mesmo enviada, mais até cinco mensagens anteriores que escolhes juntar. A moderação só vê o que denuncias."
+      },
+      "signin": {
+        "title": "Início de sessão reforçado",
+        "description": "Inicia sessão com uma passkey: cara, impressão digital ou PIN do dispositivo. Os códigos de dois passos são verificados em cada pedido, não só no início de sessão, com códigos de recuperação e um e-mail sempre que um é usado. Vê todos os sítios onde tens sessão iniciada, termina sessão em todos os outros e recebe um e-mail quando um novo dispositivo entra."
+      },
+      "discreet": {
+        "title": "Discreto quando precisas",
+        "description": "Um só interruptor tira nomes e texto das mensagens das notificações e dos e-mails. Um botão de saída rápida muda para um site de meteorologia com um toque."
+      },
+      "help": {
+        "title": "Ajuda em crise, com discrição",
+        "description": "Linhas de crise e de apoio país a país, com números em que tocas para ligar, e um botão que tapa a página de imediato. As viagens a países de risco têm um briefing de segurança com três definições de um toque."
+      },
+      "data": {
+        "title": "Guardamos menos",
+        "description": "Sessões inativas terminam ao fim de 90 dias, os registos de segurança são apagados ao fim de 180 e as localizações de check-in ao fim de 30. Exporta ou elimina a tua conta tu mesmo, quando quiseres."
+      },
+      "links": {
+        "privacy": "Política de privacidade",
+        "security": "As tuas definições de segurança",
+        "help": "Linhas de crise e apoio"
+      }
     }
   },
   "tags": {
@@ -7956,15 +8002,16 @@
   },
   "technical": {
     "metaTitle": "Páginas técnicas | Queer Guide",
-    "metaDescription": "A API, os dados abertos, os métodos, os padrões e as ferramentas do Queer Guide em um só lugar.",
+    "metaDescription": "A API do Queer Guide, dados abertos, métodos, segurança e privacidade, padrões e ferramentas num só lugar.",
     "title": "Páginas técnicas",
-    "lede": "A API, os dados abertos, os métodos, os padrões e as ferramentas por trás do Queer Guide, em um só lugar.",
+    "lede": "A API, os dados abertos, os métodos, a segurança e a privacidade, os padrões e as ferramentas por trás do Queer Guide, num só lugar.",
     "groups": {
       "api": "API e agentes",
       "data": "Dados abertos",
       "methods": "Métodos e fontes",
       "standards": "Padrões",
-      "tools": "Ferramentas"
+      "tools": "Ferramentas",
+      "safety": "Segurança e privacidade"
     },
     "links": {
       "docs": {
@@ -8026,11 +8073,80 @@
       "app": {
         "label": "Instalar o app",
         "description": "Adicione o Queer Guide à tela inicial."
+      },
+      "privacy": {
+        "label": "Política de privacidade",
+        "description": "O que recolhemos e porquê."
+      },
+      "cookies": {
+        "label": "Política de cookies",
+        "description": "Que cookies o site usa e porquê."
+      },
+      "settings_security": {
+        "label": "Definições de segurança",
+        "description": "Passkeys, início de sessão em dois passos com códigos de recuperação, sessões ativas e os navegadores que podem ler as tuas mensagens."
+      },
+      "settings_privacy": {
+        "label": "Definições de privacidade",
+        "description": "Quem vê o teu perfil, notificações discretas, conteúdo adulto e membros bloqueados."
+      },
+      "settings_verification": {
+        "label": "Verificação",
+        "description": "O teu nível de autenticidade, o que o faz subir e as tuas contas associadas verificadas."
+      },
+      "messaging_e2ee": {
+        "label": "Desenho da encriptação de mensagens",
+        "description": "Como funcionam a encriptação de ponta a ponta, as assinaturas e as provas das denúncias, e o modelo de ameaças."
+      },
+      "settings_data": {
+        "label": "Os teus dados",
+        "description": "Exporta tudo o que guardamos sobre ti ou elimina a tua conta tu mesmo."
+      },
+      "help": {
+        "label": "Linhas de crise e apoio",
+        "description": "Linhas de apoio LGBTQ+ e de crise, país a país."
       }
     },
     "endOfLine": "Fim da linha",
     "questions": "Dúvidas sobre a API ou os dados?",
-    "contactUs": "Fale conosco"
+    "contactUs": "Fale conosco",
+    "security": {
+      "title": "Segurança em detalhe",
+      "lede": "O que protege as tuas mensagens e a tua conta, e o que não cobre.",
+      "messaging": {
+        "title": "Encriptação de mensagens",
+        "items": {
+          "0": "Os chats privados, de encontros e de grupo são encriptados de ponta a ponta. Mensagens, legendas, cartões partilhados e fotos são encriptados no teu navegador, e o servidor só guarda texto cifrado.",
+          "1": "Cada navegador tem a sua própria chave P-256, guardada de forma que nem o nosso próprio código a consegue ler. As mensagens usam AES-256-GCM e cada foto tem a sua própria chave.",
+          "2": "Cada mensagem é assinada pelo dispositivo que a enviou, para ninguém num grupo poder escrever como outra pessoa.",
+          "3": "As chaves dos teus contactos ficam guardadas da primeira vez que falam. Se uma mudar, o chat avisa, e podes comparar um código de segurança de 60 dígitos ou ler o seu código QR pessoalmente.",
+          "4": "As chaves mudam sempre que um membro ou um dispositivo sai de um chat. Terminar sessão remove o navegador e apaga a sua chave.",
+          "5": "As notificações push e os e-mails nunca levam o texto das mensagens.",
+          "6": "Mensagens temporárias: 24 horas, 7 dias ou 90 dias. O servidor define a expiração e apaga de vez as mensagens expiradas. Os novos chats de encontros começam em 7 dias.",
+          "7": "As denúncias usam message franking: uma marca criptográfica prova que o remetente escreveu exatamente aquele texto, para a moderação poder agir sem ler o chat."
+        }
+      },
+      "signin": {
+        "title": "Início de sessão e contas",
+        "items": {
+          "0": "Passkeys: inicia sessão com a cara, a impressão digital ou o PIN do dispositivo. Podes remover uma passkey e criar uma nova.",
+          "1": "Códigos de dois passos de uma app de autenticação. Depois de configurados, o servidor recusa qualquer pedido de uma sessão que não tenha introduzido o código, não só no ecrã de início de sessão.",
+          "2": "Códigos de recuperação para o caso de perderes o telemóvel. Usar um envia-te um e-mail.",
+          "3": "Uma lista de onde tens sessão iniciada, por tipo de dispositivo e dia, nunca por endereço IP. Termina uma sessão, ou todas as outras de uma vez.",
+          "4": "Um e-mail quando entra um dispositivo que não usas há 90 dias. As sessões inativas há 90 dias terminam sozinhas.",
+          "5": "Notificações discretas: os alertas no ecrã bloqueado e os e-mails dizem só «Nova notificação», de um remetente neutro."
+        }
+      },
+      "limits": {
+        "title": "O que a encriptação não cobre",
+        "items": {
+          "0": "Quem fala com quem e quando, as reações com emoji e as confirmações de leitura não são encriptadas.",
+          "1": "Como qualquer app web, depende do código que servimos. Uma atualização maliciosa poderia ler as mensagens no navegador.",
+          "2": "Um dispositivo comprometido pode ler tudo o que as suas chaves abrem. Não há sigilo futuro por mensagem.",
+          "3": "As mensagens enviadas antes do início da encriptação continuam sem encriptação."
+        }
+      }
+    }
   },
   "festivals": {
     "editionEvents_one": "{{count}} evento",

@@ -7,16 +7,32 @@
  *      via PushManager, POST the keys to Supabase.
  *   3. User clicks "Turn off" → unsubscribe locally + DELETE the row.
  *
- * The VAPID public key comes from `VITE_VAPID_PUBLIC` at build time. If
- * it's missing, the hook returns `unsupported: true` and the UI should
- * hide push controls — the feature is disabled rather than half-working.
+ * The VAPID public key comes from `VITE_VAPID_PUBLIC` at build time, else
+ * from `GET push-dispatcher` at runtime (the dispatcher holds the matching
+ * private key, so the pair cannot drift). Until a key is known the hook
+ * returns `supported: false` and the UI hides push controls — the feature
+ * is disabled rather than half-working.
  */
 
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 
-const VAPID_PUBLIC = import.meta.env.VITE_VAPID_PUBLIC as string | undefined;
+const BUILD_VAPID_PUBLIC = import.meta.env.VITE_VAPID_PUBLIC as string | undefined;
+let vapidKeyPromise: Promise<string | null> | null = null;
+
+function loadVapidKey(): Promise<string | null> {
+  if (BUILD_VAPID_PUBLIC) return Promise.resolve(BUILD_VAPID_PUBLIC);
+  vapidKeyPromise ??= supabase.functions
+    .invoke<{ publicKey?: string }>('push-dispatcher', { method: 'GET' })
+    .then(({ data }) => data?.publicKey || null)
+    .catch(() => null)
+    .then((key) => {
+      if (!key) vapidKeyPromise = null; // retry on next mount
+      return key;
+    });
+  return vapidKeyPromise;
+}
 
 function urlBase64ToUint8Array(base64: string): Uint8Array {
   const padding = '='.repeat((4 - (base64.length % 4)) % 4);
@@ -50,12 +66,22 @@ export function usePushSubscription(): UsePushSubscriptionReturn {
   const [subscribed, setSubscribed] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [vapidKey, setVapidKey] = useState<string | null>(BUILD_VAPID_PUBLIC ?? null);
 
-  const supported =
-    typeof window !== 'undefined' &&
-    'serviceWorker' in navigator &&
-    'PushManager' in window &&
-    !!VAPID_PUBLIC;
+  const browserSupported =
+    typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window;
+  const supported = browserSupported && !!vapidKey;
+
+  useEffect(() => {
+    if (!browserSupported || vapidKey) return;
+    let cancelled = false;
+    void loadVapidKey().then((key) => {
+      if (!cancelled && key) setVapidKey(key);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [browserSupported, vapidKey]);
 
   useEffect(() => {
     if (!supported) return;
@@ -87,7 +113,7 @@ export function usePushSubscription(): UsePushSubscriptionReturn {
       const reg = await navigator.serviceWorker.ready;
       const sub = await reg.pushManager.subscribe({
         userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC!),
+        applicationServerKey: urlBase64ToUint8Array(vapidKey!),
       });
       const keys = subToKeys(sub);
       const { error: dbError } = await supabase.from('push_subscriptions').upsert(
@@ -107,7 +133,7 @@ export function usePushSubscription(): UsePushSubscriptionReturn {
     } finally {
       setPending(false);
     }
-  }, [supported, user]);
+  }, [supported, user, vapidKey]);
 
   const unsubscribe = useCallback(async () => {
     if (!supported || !user) return;

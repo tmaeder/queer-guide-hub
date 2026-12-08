@@ -6752,6 +6752,52 @@
         "title": "Sostienici",
         "desc": "Perché la piattaforma resti gratuita per tutti."
       }
+    },
+    "protections": {
+      "kicker": "Sicurezza, privacy",
+      "title": "Come ti proteggiamo",
+      "lede": "Cosa fa la piattaforma di default e cosa puoi attivare tu.",
+      "gated": {
+        "title": "Nascosto dove è pericoloso",
+        "description": "Nei paesi che criminalizzano le persone queer, locali, eventi e hotel sono visibili solo ai membri che hanno effettuato l'accesso. I luoghi di cruising ovunque. La ricerca segue la stessa regola."
+      },
+      "nearby": {
+        "title": "Vicino, mai esatto",
+        "description": "Comparire nelle vicinanze è disattivato di default. Quando lo attivi, la tua posizione viene arrotondata a circa 750 m, o 2 km nelle aree a rischio, e si cancella entro un'ora."
+      },
+      "profile": {
+        "title": "Il tuo profilo, la tua scelta",
+        "description": "I profili dei membri sono visibili solo ai membri che hanno effettuato l'accesso, mai a visitatori o motori di ricerca. Scegli tu chi vede il tuo. Email, telefono, anno di nascita, esigenze di accessibilità e ultimo accesso non vengono mai mostrati. Blocca chiunque, in qualsiasi momento."
+      },
+      "messages": {
+        "title": "Messaggi cifrati",
+        "description": "Messaggi, foto e schede condivise sono cifrati end-to-end nel tuo browser e firmati dal dispositivo che li invia, così nessuno può scrivere al posto di un altro. Conserviamo solo testo illeggibile. Confronta un codice di sicurezza, o scansionalo di persona, per verificare con chi stai parlando. I messaggi possono sparire dopo 24 ore, 7 giorni o 90 giorni, e le nuove chat di dating partono da 7 giorni."
+      },
+      "report": {
+        "title": "Segnalazioni che reggono",
+        "description": "Quando segnali un messaggio cifrato, la segnalazione include la prova che è stato davvero inviato, più fino a cinque messaggi precedenti che scegli tu di aggiungere. I moderatori vedono solo ciò che segnali."
+      },
+      "signin": {
+        "title": "Accesso blindato",
+        "description": "Accedi con una passkey: volto, impronta o PIN del dispositivo. I codici a due fattori vengono verificati a ogni richiesta, non solo all'accesso, con codici di recupero e un'email ogni volta che ne usi uno. Vedi tutti i luoghi in cui hai effettuato l'accesso, esci da tutti gli altri e ricevi un'email quando accede un nuovo dispositivo."
+      },
+      "discreet": {
+        "title": "Discreto quando serve",
+        "description": "Un solo interruttore toglie nomi e testo dei messaggi da notifiche ed email. Un pulsante di uscita rapida passa a un sito meteo con un tocco."
+      },
+      "help": {
+        "title": "Aiuto in crisi, con discrezione",
+        "description": "Linee di crisi e di supporto paese per paese, con numeri da toccare per chiamare, e un pulsante che copre subito la pagina. I viaggi nei paesi a rischio hanno un briefing di sicurezza con tre impostazioni da un tocco."
+      },
+      "data": {
+        "title": "Conserviamo meno",
+        "description": "Gli accessi inattivi scadono dopo 90 giorni, i log di sicurezza vengono eliminati dopo 180, le posizioni dei check-in dopo 30. Esporta o elimina il tuo account in autonomia, quando vuoi."
+      },
+      "links": {
+        "privacy": "Informativa sulla privacy",
+        "security": "Le tue impostazioni di sicurezza",
+        "help": "Linee di crisi e supporto"
+      }
     }
   },
   "tags": {
@@ -7956,15 +8002,16 @@
   },
   "technical": {
     "metaTitle": "Pagine tecniche | Queer Guide",
-    "metaDescription": "L’API, i dati aperti, i metodi, gli standard e gli strumenti di Queer Guide in un unico posto.",
+    "metaDescription": "L'API di Queer Guide, dati aperti, metodi, sicurezza e privacy, standard e strumenti in un unico posto.",
     "title": "Pagine tecniche",
-    "lede": "L’API, i dati aperti, i metodi, gli standard e gli strumenti dietro Queer Guide, in un unico posto.",
+    "lede": "L'API, i dati aperti, i metodi, la sicurezza e la privacy, gli standard e gli strumenti di Queer Guide, in un unico posto.",
     "groups": {
       "api": "API e agenti",
       "data": "Dati aperti",
       "methods": "Metodi e fonti",
       "standards": "Standard",
-      "tools": "Strumenti"
+      "tools": "Strumenti",
+      "safety": "Sicurezza e privacy"
     },
     "links": {
       "docs": {
@@ -8026,11 +8073,80 @@
       "app": {
         "label": "Installa l’app",
         "description": "Aggiungi Queer Guide alla schermata Home."
+      },
+      "privacy": {
+        "label": "Informativa sulla privacy",
+        "description": "Cosa raccogliamo e perché."
+      },
+      "cookies": {
+        "label": "Informativa sui cookie",
+        "description": "Quali cookie imposta il sito e perché."
+      },
+      "settings_security": {
+        "label": "Impostazioni di sicurezza",
+        "description": "Passkey, accesso a due fattori con codici di recupero, sessioni attive e i browser che possono leggere i tuoi messaggi."
+      },
+      "settings_privacy": {
+        "label": "Impostazioni sulla privacy",
+        "description": "Chi vede il tuo profilo, notifiche discrete, contenuti per adulti e membri bloccati."
+      },
+      "settings_verification": {
+        "label": "Verifica",
+        "description": "Il tuo livello di autenticità, cosa lo fa salire e i tuoi account collegati verificati."
+      },
+      "messaging_e2ee": {
+        "label": "Progetto della cifratura dei messaggi",
+        "description": "Come funzionano la cifratura end-to-end, le firme e le prove delle segnalazioni, e il modello delle minacce."
+      },
+      "settings_data": {
+        "label": "I tuoi dati",
+        "description": "Esporta tutto ciò che conserviamo su di te o elimina il tuo account in autonomia."
+      },
+      "help": {
+        "label": "Linee di crisi e supporto",
+        "description": "Linee di ascolto LGBTQ+ e linee di crisi, paese per paese."
       }
     },
     "endOfLine": "Capolinea",
     "questions": "Domande sull’API o sui dati?",
-    "contactUs": "Contattaci"
+    "contactUs": "Contattaci",
+    "security": {
+      "title": "La sicurezza nel dettaglio",
+      "lede": "Cosa protegge i tuoi messaggi e il tuo account, e cosa non copre.",
+      "messaging": {
+        "title": "Cifratura dei messaggi",
+        "items": {
+          "0": "Le chat private, di dating e di gruppo sono cifrate end-to-end. Messaggi, didascalie, schede condivise e foto vengono cifrati nel tuo browser, e il server conserva solo testo cifrato.",
+          "1": "Ogni browser ha la propria chiave P-256, conservata in modo che nemmeno il nostro codice possa leggerla. I messaggi usano AES-256-GCM e ogni foto ha la propria chiave.",
+          "2": "Ogni messaggio è firmato dal dispositivo che lo ha inviato, così nessuno in un gruppo può scrivere al posto di un altro.",
+          "3": "Le chiavi dei tuoi contatti vengono memorizzate la prima volta che parlate. Se una cambia, la chat lo segnala, e puoi confrontare un codice di sicurezza di 60 cifre o scansionarne il codice QR di persona.",
+          "4": "Le chiavi cambiano quando un membro o un dispositivo lascia una chat. Uscire dall'account rimuove il browser e cancella la sua chiave.",
+          "5": "Le notifiche push e le email non contengono mai il testo dei messaggi.",
+          "6": "Messaggi a tempo: 24 ore, 7 giorni o 90 giorni. Il server imposta la scadenza ed elimina definitivamente i messaggi scaduti. Le nuove chat di dating partono da 7 giorni.",
+          "7": "Le segnalazioni usano il message franking: un'impronta crittografica dimostra che il mittente ha scritto esattamente quel testo, così i moderatori possono intervenire senza leggere la chat."
+        }
+      },
+      "signin": {
+        "title": "Accesso e account",
+        "items": {
+          "0": "Passkey: accedi con il volto, l'impronta o il PIN del dispositivo. Puoi rimuovere una passkey e crearne una nuova.",
+          "1": "Codici a due fattori da un'app di autenticazione. Una volta attivati, il server rifiuta ogni richiesta di una sessione che non ha inserito il codice, non solo nella schermata di accesso.",
+          "2": "Codici di recupero nel caso perdessi il telefono. Usarne uno ti invia un'email.",
+          "3": "L'elenco dei luoghi in cui hai effettuato l'accesso, per tipo di dispositivo e giorno, mai per indirizzo IP. Chiudi una sessione, o tutte le altre in una volta.",
+          "4": "Un'email quando accede un dispositivo che non usi da 90 giorni. Gli accessi inattivi da 90 giorni terminano da soli.",
+          "5": "Notifiche discrete: gli avvisi sulla schermata di blocco e le email dicono solo «Nuova notifica», da un mittente neutro."
+        }
+      },
+      "limits": {
+        "title": "Cosa non copre la cifratura",
+        "items": {
+          "0": "Chi parla con chi e quando, le reazioni emoji e le conferme di lettura non sono cifrate.",
+          "1": "Come ogni app web, dipende dal codice che serviamo. Un aggiornamento malevolo potrebbe leggere i messaggi nel browser.",
+          "2": "Un dispositivo compromesso può leggere tutto ciò che le sue chiavi aprono. Non c'è forward secrecy per singolo messaggio.",
+          "3": "I messaggi inviati prima dell'arrivo della cifratura restano non cifrati."
+        }
+      }
+    }
   },
   "festivals": {
     "editionEvents_one": "{{count}} evento",
