@@ -322,6 +322,17 @@ Deno.test('403 records a breaker failure — a revoked key must stop the traffic
   })
 })
 
+for (const status of [404, 410]) {
+  Deno.test(`${status} (one model gone) falls back and does NOT trip the breaker`, async () => {
+    await withEnv(CONFIGURED, async () => {
+      const rec = stub(() => new Response('{"title":"Gone"}', { status }))
+      const out = await tryNvidia(REQ, { callerFn: 'x' })
+      assertEquals(out.served === false && out.reason, 'model_unavailable')
+      assertEquals(breakerFailures(rec), 0, 'a retired model must not disable the provider')
+    })
+  })
+}
+
 /**
  * The "free usage is over" arm. NVIDIA does not document the status it returns
  * on exhaustion, so any unrecognised 4xx stops us asking — and the body is

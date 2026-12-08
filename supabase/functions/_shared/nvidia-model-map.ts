@@ -44,7 +44,12 @@ export const NVIDIA_MODEL_DEFAULT = 'nvidia/nemotron-3.5-lightning-30b-a3b'
  * models answer correctly too, but take 15-35s against the 45s per-call ceiling
  * in llm-router.ts — rejected on latency, not on output quality.
  */
-export const NVIDIA_MODEL_STRONG = 'nvidia/nemotron-3-super-120b-a12b'
+export const NVIDIA_MODEL_STRONG = 'nvidia/nemotron-3.5-super-vl-120b-a12b'
+// Was 'nvidia/nemotron-3-super-120b-a12b': end of life 2026-10-03, HTTP 410 on
+// every call since. The 3.5 successor is in /v1/models (read 2026-12-08) but
+// was NOT measured against a real prompt from here (no key locally). If it
+// 404s, llm-router.ts classifies that as model_unavailable and the caller
+// falls back to Cloudflare without tripping the breaker.
 
 /**
  * Cloudflare ids that mean "strong tier".
