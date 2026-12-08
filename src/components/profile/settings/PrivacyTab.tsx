@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/select';
 import { SwitchField } from './fields';
 import { PasskeyButton } from '@/components/auth/PasskeyButton';
+import { RemovePasskeyButton } from './RemovePasskeyButton';
 import type { ProfileFormData } from '@/types/profileForm';
 import {
   BellOff,
@@ -424,6 +425,7 @@ export function PrivacyTab({
                 </p>
               </div>
               <PasskeyButton mode="enroll" />
+              <RemovePasskeyButton />
             </div>
             <div className="mt-4">
               <SwitchField

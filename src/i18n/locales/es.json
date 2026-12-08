@@ -3961,7 +3961,14 @@
       "passkey": {
         "label": "Llave de acceso",
         "on": "Puedes iniciar sesión con tu cara, tu huella o el PIN de tu dispositivo.",
-        "off": "Añade una para iniciar sesión con tu cara, tu huella o el PIN de tu dispositivo en lugar de una contraseña."
+        "off": "Añade una para iniciar sesión con tu cara, tu huella o el PIN de tu dispositivo en lugar de una contraseña.",
+        "remove": "Eliminar llave de acceso",
+        "removeTitle": "¿Eliminar tu llave de acceso?",
+        "removeBody": "Iniciarás sesión con tu contraseña hasta que configures una nueva llave de acceso. ¿No tienes contraseña? Usa «Olvidé mi contraseña» en la página de inicio de sesión.",
+        "removeConfirm": "Eliminar",
+        "removed": "Llave de acceso eliminada",
+        "removedBody": "Ya puedes configurar una nueva.",
+        "removeFailed": "No se eliminó la llave de acceso"
       },
       "loginAlerts": {
         "label": "Avisarme por correo de nuevos inicios de sesión",
