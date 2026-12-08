@@ -59,7 +59,10 @@ Approved 2026-12-08. Three slices, each its own PR, each verified on prod.
   - Settings → Security, enrolled with a QR code and a confirmation code.
   - Sign-in prompts for a code when the account has a verified factor.
   - Turning it off requires a code.
-  - There are no backup codes. Recovery is a passkey or support, and the screen says so.
+  - There are no backup codes.
+- **Revised on 2026-12-08, after mapping the sign-in code:**
+  - **A passkey is not a recovery path.** Passkey sign-in ends in an email one-time code (`secure-passkey-operations` → `verifyOtp`), so it yields an AAL1 session like a password. A member who loses the authenticator signs in, then support removes the factor (`auth.admin.mfa.deleteFactor`). The screen says so.
+  - **Enforced on the server, not only in the app.** `public.mfa_pre_request()` is set as PostgREST's `db_pre_request`, so every API call (tables, views, RPCs, GraphQL) refuses an AAL1 session of an enrolled member. Realtime and Storage bypass PostgREST, so the private tables that stream over realtime, and the private storage buckets, also get a restrictive `mfa_ok()` policy. In the app, `AuthProvider` renders only the code prompt until the session is AAL2.
 - **Sessions list:**
   - A definer RPC over `auth.sessions` scoped to `auth.uid()`.
   - Shows a coarse device label from the user agent and last activity to the day; never shows IP addresses.

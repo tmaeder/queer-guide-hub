@@ -1,12 +1,17 @@
 import { QueryClientContext } from '@tanstack/react-query';
 import { qk } from '@/lib/queryKeys';
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, lazy, Suspense, useContext, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { startRegistration, startAuthentication } from '@simplewebauthn/browser';
 import { clearTripSnapshots } from '@/utils/offlineTripPack';
 import { clearOfflineMutations } from '@/lib/offline/mutationQueue';
 import { supabase } from '@/integrations/supabase/client';
+import { sessionNeedsMfa } from '@/lib/mfa';
+
+const MfaChallenge = lazy(() =>
+  import('@/components/auth/MfaChallenge').then((m) => ({ default: m.MfaChallenge })),
+);
 import { forgetDevice } from '@/lib/e2ee/session';
 
 /**
@@ -174,7 +179,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Pass the event's user id directly — the `user` state set above
       // has not flushed yet, so reading it inside the check would see the
       // previous (often null) value on first sign-in.
-      if (session?.user) {
+      // An enrolled member who has not entered the code yet is refused by the
+      // server, so skip reads until then.
+      if (session?.user && !sessionNeedsMfa(session)) {
         // eslint-disable-next-line react-hooks/immutability -- checkPasskeyEnrollment declared below; auth callback fires after mount, after the binding is initialized.
         checkPasskeyEnrollment(session.user.id);
       } else {
@@ -499,7 +506,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         hasPasskey,
       }}
     >
-      {children}
+      {sessionNeedsMfa(session) ? (
+        <Suspense fallback={null}>
+          <MfaChallenge onSignOut={() => void signOut()} />
+        </Suspense>
+      ) : (
+        children
+      )}
     </AuthContext.Provider>
   );
 }

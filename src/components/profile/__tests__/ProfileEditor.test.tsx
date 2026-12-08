@@ -41,6 +41,12 @@ vi.mock('@/components/profile/settings/ModerationSettings', () => ({
   ModerationSettings: () => null,
 }));
 vi.mock('@/components/profile/settings/DangerZone', () => ({ DangerZone: () => null }));
+vi.mock('@/components/profile/settings/TwoFactorSettings', () => ({
+  TwoFactorSettings: () => <div>Two-factor sign-in</div>,
+}));
+vi.mock('@/components/profile/settings/SignedInSessions', () => ({
+  SignedInSessions: () => <div>Signed-in sessions</div>,
+}));
 vi.mock('@/components/profile/settings/MessageDevicesSettings', () => ({
   MessageDevicesSettings: () => <div>Message devices</div>,
 }));
