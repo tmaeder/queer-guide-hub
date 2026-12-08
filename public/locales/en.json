@@ -1389,7 +1389,20 @@
     "noBio": "{{name}} hasn’t written a bio yet. Say hi and ask.",
     "thisMember": "This member",
     "facts": "About",
-    "contactNote": "Say hi opens a private message now. Add friend sends a request they can accept or ignore."
+    "contactNote": "Say hi opens a private message now. Add friend sends a request they can accept or ignore.",
+    "qr": {
+      "open": "Profile QR code",
+      "title": "Your profile QR code",
+      "description": "Let someone scan this to open your profile. They need to be signed in to see it.",
+      "alt": "QR code linking to your profile",
+      "generating": "Generating…",
+      "downloadPng": "Download PNG",
+      "downloadSvg": "Download SVG",
+      "customise": "Customise",
+      "hideStyle": "Hide style options",
+      "brandStyle": "Queer Guide style",
+      "plainStyle": "Plain black and white"
+    }
   },
   "groups": {
     "title": "Groups",

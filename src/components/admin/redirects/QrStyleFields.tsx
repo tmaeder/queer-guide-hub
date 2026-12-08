@@ -2,24 +2,27 @@ import { useId, useState, type Dispatch, type SetStateAction } from 'react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { readQrLogoFile } from '@/lib/redirects/qrLogos';
-import type { QrStyle } from '@/lib/redirects/qr';
-export function QrStyleFields({
+import type { QrRenderStyle } from '@/lib/redirects/qr';
+export function QrStyleFields<S extends QrRenderStyle>({
   style,
   setStyle,
   disabled = false,
   onBusy,
   allowLogo = true,
+  stationDots = false,
 }: {
-  style: QrStyle;
-  setStyle: Dispatch<SetStateAction<QrStyle>>;
+  style: S;
+  setStyle: Dispatch<SetStateAction<S>>;
   disabled?: boolean;
   onBusy?: (busy: boolean) => void;
   allowLogo?: boolean;
+  /** Render-only dot style; published admin codes cannot use it. */
+  stationDots?: boolean;
 }) {
   const id = useId();
   const [uploadError, setUploadError] = useState('');
   const [reading, setReading] = useState(false);
-  const changeStyle = <K extends keyof QrStyle>(key: K, value: QrStyle[K]) =>
+  const changeStyle = <K extends keyof S>(key: K, value: S[K]) =>
     setStyle((previous) => ({ ...previous, [key]: value }));
   const loadLogo = async (file?: File) => {
     setUploadError('');
@@ -45,11 +48,12 @@ export function QrStyleFields({
             aria-label="QR dots"
             className="h-10 w-full rounded-element border bg-background px-4"
             value={style.dots}
-            onChange={(event) => changeStyle('dots', event.target.value as QrStyle['dots'])}
+            onChange={(event) => changeStyle('dots', event.target.value as S['dots'])}
           >
             <option value="square">Square</option>
             <option value="circle">Circle</option>
             <option value="joined">Joined</option>
+            {stationDots && <option value="station">Station</option>}
           </select>
         </label>
         <label className="space-y-1 text-sm">
@@ -58,7 +62,7 @@ export function QrStyleFields({
             aria-label="QR marker border"
             className="h-10 w-full rounded-element border bg-background px-4"
             value={style.border}
-            onChange={(event) => changeStyle('border', event.target.value as QrStyle['border'])}
+            onChange={(event) => changeStyle('border', event.target.value as S['border'])}
           >
             <option value="square">Square</option>
             <option value="rounded">Rounded</option>
@@ -71,7 +75,7 @@ export function QrStyleFields({
             aria-label="QR marker center"
             className="h-10 w-full rounded-element border bg-background px-4"
             value={style.center}
-            onChange={(event) => changeStyle('center', event.target.value as QrStyle['center'])}
+            onChange={(event) => changeStyle('center', event.target.value as S['center'])}
           >
             <option value="square">Square</option>
             <option value="circle">Circle</option>

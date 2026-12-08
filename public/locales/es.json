@@ -2115,7 +2115,20 @@
     "noBio": "{{name}} aún no ha escrito una bio. Saluda y pregunta.",
     "thisMember": "Este miembro",
     "facts": "Sobre",
-    "contactNote": "Saludar abre un mensaje privado al instante. Añadir amistad envía una solicitud que la otra persona puede aceptar o ignorar."
+    "contactNote": "Saludar abre un mensaje privado al instante. Añadir amistad envía una solicitud que la otra persona puede aceptar o ignorar.",
+    "qr": {
+      "open": "Código QR del perfil",
+      "title": "Tu código QR de perfil",
+      "description": "Deja que alguien lo escanee para abrir tu perfil. Necesita haber iniciado sesión para verlo.",
+      "alt": "Código QR que enlaza a tu perfil",
+      "generating": "Generando…",
+      "downloadPng": "Descargar PNG",
+      "downloadSvg": "Descargar SVG",
+      "customise": "Personalizar",
+      "hideStyle": "Ocultar opciones de estilo",
+      "brandStyle": "Estilo Queer Guide",
+      "plainStyle": "Blanco y negro simple"
+    }
   },
   "groups": {
     "title": "Grupos",

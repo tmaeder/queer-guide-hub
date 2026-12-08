@@ -2119,7 +2119,20 @@
     "noBio": "{{name}} n’a pas encore écrit de bio. Dis bonjour et demande.",
     "thisMember": "Ce membre",
     "facts": "À propos",
-    "contactNote": "« Dire bonjour » ouvre maintenant un message privé. « Ajouter en ami » envoie une demande que la personne peut accepter ou ignorer."
+    "contactNote": "« Dire bonjour » ouvre maintenant un message privé. « Ajouter en ami » envoie une demande que la personne peut accepter ou ignorer.",
+    "qr": {
+      "open": "QR code du profil",
+      "title": "Ton QR code de profil",
+      "description": "Fais scanner ce code pour ouvrir ton profil. La personne doit être connectée pour le voir.",
+      "alt": "QR code menant à ton profil",
+      "generating": "Génération…",
+      "downloadPng": "Télécharger PNG",
+      "downloadSvg": "Télécharger SVG",
+      "customise": "Personnaliser",
+      "hideStyle": "Masquer les options de style",
+      "brandStyle": "Style Queer Guide",
+      "plainStyle": "Noir et blanc simple"
+    }
   },
   "groups": {
     "title": "Groupes",

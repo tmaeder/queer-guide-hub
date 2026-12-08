@@ -2115,7 +2115,20 @@
     "noBio": "{{name}} ainda não escreveu uma bio. Diga oi e pergunte.",
     "thisMember": "Este membro",
     "facts": "Sobre",
-    "contactNote": "Dizer oi abre uma mensagem privada agora. Adicionar amigo envia um pedido que a pessoa pode aceitar ou ignorar."
+    "contactNote": "Dizer oi abre uma mensagem privada agora. Adicionar amigo envia um pedido que a pessoa pode aceitar ou ignorar.",
+    "qr": {
+      "open": "Código QR do perfil",
+      "title": "Seu código QR de perfil",
+      "description": "Deixe alguém escanear para abrir seu perfil. A pessoa precisa estar conectada para vê-lo.",
+      "alt": "Código QR com link para seu perfil",
+      "generating": "Gerando…",
+      "downloadPng": "Baixar PNG",
+      "downloadSvg": "Baixar SVG",
+      "customise": "Personalizar",
+      "hideStyle": "Ocultar opções de estilo",
+      "brandStyle": "Estilo Queer Guide",
+      "plainStyle": "Preto e branco simples"
+    }
   },
   "groups": {
     "title": "Grupos",
