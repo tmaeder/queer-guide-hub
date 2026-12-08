@@ -98,3 +98,6 @@ Slice 1, then 2, then 3. Each slice is complete when its migration has applied o
 - **One "Sign out everywhere else"** (Settings → Security → Your protections) ends sessions and removes message keys together.
 - **Quick exit** returns as an opt-in member setting (`privacy_settings.quick_exit`), shown on every page. It cannot clear browser history and says so.
 - **Discreet notifications** are also offered on push opt-in and on trips to high/critical-risk countries.
+- **Recovery-code use is announced**: an email to the member (neutral form when discreet) and `MFA_RECOVERY_CODE_USED` / `MFA_RECOVERY_RATE_LIMITED` in `security_events` (`99991796755200`).
+- **Match chats disappear after 7 days by default** (`99991796755206`).
+- **"Before you go"** on high/critical-risk trips: discreet notifications, quick exit, and other sign-ins in one card.

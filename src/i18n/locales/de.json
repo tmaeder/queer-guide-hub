@@ -1848,6 +1848,7 @@
       "enrolled": "Passkey hinzugefügt",
       "enrolledBody": "Du kannst dich jetzt mit Gesicht, Fingerabdruck oder Geräte-PIN anmelden.",
       "signInFailed": "Anmeldung mit Passkey hat nicht funktioniert",
+      "stalePasskey": "Dieser Passkey funktioniert nicht mehr. Melde dich mit deinem Passwort an und richte dann in den Einstellungen einen neuen Passkey ein.",
       "signedIn": "Angemeldet.",
       "unexpected": "Etwas ist schiefgelaufen. Versuche es noch einmal.",
       "setUp": "Passkey einrichten",
