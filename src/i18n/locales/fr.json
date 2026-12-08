@@ -3899,12 +3899,12 @@
         "description": "Les notifications sur l’écran verrouillé et les e-mails disent seulement « New notification » : pas de noms, pas de texte de message, et les e-mails viennent d’un expéditeur neutre. Ouvre l’application pour voir de quoi il s’agit."
       },
       "security": {
-        "title": "Paramètres de sécurité"
+        "title": "Connexion"
       },
       "passkey": {
-        "label": "Connexion par clé d’accès",
-        "on": "La clé d’accès est activée pour une connexion sécurisée",
-        "off": "Ajoute une clé d’accès pour renforcer la sécurité"
+        "label": "Clé d’accès",
+        "on": "Tu peux te connecter avec ton visage, ton empreinte digitale ou le code PIN de ton appareil.",
+        "off": "Ajoutes-en une pour te connecter avec ton visage, ton empreinte digitale ou le code PIN de ton appareil plutôt qu’avec un mot de passe."
       },
       "loginAlerts": {
         "label": "M’envoyer un e-mail lors des nouvelles connexions",

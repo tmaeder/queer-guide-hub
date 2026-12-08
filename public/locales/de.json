@@ -3895,12 +3895,12 @@
         "description": "Benachrichtigungen auf dem Sperrbildschirm und E-Mails sagen nur „New notification“: keine Namen, kein Nachrichtentext, und E-Mails kommen von einem neutralen Absender. Öffne die App, um zu sehen, worum es geht."
       },
       "security": {
-        "title": "Sicherheitseinstellungen"
+        "title": "Anmeldung"
       },
       "passkey": {
-        "label": "Passkey-Anmeldung",
-        "on": "Passkey ist für die sichere Anmeldung aktiviert",
-        "off": "Füge einen Passkey für mehr Sicherheit hinzu"
+        "label": "Passkey",
+        "on": "Du kannst dich mit Gesicht, Fingerabdruck oder Geräte-PIN anmelden.",
+        "off": "Füge einen hinzu, um dich statt mit einem Passwort mit Gesicht, Fingerabdruck oder Geräte-PIN anzumelden."
       },
       "loginAlerts": {
         "label": "Mir bei neuen Anmeldungen eine E-Mail senden",

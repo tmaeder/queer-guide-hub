@@ -3895,12 +3895,12 @@
         "description": "Las notificaciones en la pantalla de bloqueo y los correos solo dicen «New notification»: sin nombres, sin texto de mensajes, y los correos llegan desde un remitente neutral. Abre la app para ver de qué se trata."
       },
       "security": {
-        "title": "Configuración de seguridad"
+        "title": "Inicio de sesión"
       },
       "passkey": {
-        "label": "Inicio de sesión con llave de acceso",
-        "on": "La llave de acceso está activada para un inicio de sesión seguro",
-        "off": "Añade una llave de acceso para más seguridad"
+        "label": "Llave de acceso",
+        "on": "Puedes iniciar sesión con tu cara, tu huella o el PIN de tu dispositivo.",
+        "off": "Añade una para iniciar sesión con tu cara, tu huella o el PIN de tu dispositivo en lugar de una contraseña."
       },
       "loginAlerts": {
         "label": "Avisarme por correo de nuevos inicios de sesión",

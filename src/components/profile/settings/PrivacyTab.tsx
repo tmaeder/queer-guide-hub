@@ -398,7 +398,7 @@ export function PrivacyTab({
         <Card>
           <CardHeader>
             <CardTitle icon={Shield}>
-              {t('settings.privacy.security.title', { defaultValue: 'Security Settings' })}
+              {t('settings.privacy.security.title', { defaultValue: 'Signing in' })}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -408,17 +408,18 @@ export function PrivacyTab({
                   <KeyRound size={18} aria-hidden className="shrink-0 text-muted-foreground" />
                   <span className="text-sm font-medium">
                     {t('settings.privacy.passkey.label', {
-                      defaultValue: 'Passkey Authentication',
+                      defaultValue: 'Passkey',
                     })}
                   </span>
                 </Label>
                 <p className="text-xs text-muted-foreground">
                   {hasPasskey
                     ? t('settings.privacy.passkey.on', {
-                        defaultValue: 'Passkey is enabled for secure login',
+                        defaultValue: 'You can sign in with your face, fingerprint or device PIN.',
                       })
                     : t('settings.privacy.passkey.off', {
-                        defaultValue: 'Add a passkey for enhanced security',
+                        defaultValue:
+                          'Add one to sign in with your face, fingerprint or device PIN instead of a password.',
                       })}
                 </p>
               </div>

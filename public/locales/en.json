@@ -4137,12 +4137,12 @@
         "description": "Lock-screen notifications and emails say only “New notification”: no names, no message text, and emails come from a neutral sender. Open the app to see what it is."
       },
       "security": {
-        "title": "Security Settings"
+        "title": "Signing in"
       },
       "passkey": {
-        "label": "Passkey Authentication",
-        "on": "Passkey is enabled for secure login",
-        "off": "Add a passkey for enhanced security"
+        "label": "Passkey",
+        "on": "You can sign in with your face, fingerprint or device PIN.",
+        "off": "Add one to sign in with your face, fingerprint or device PIN instead of a password."
       },
       "loginAlerts": {
         "label": "Email me about new sign-ins",

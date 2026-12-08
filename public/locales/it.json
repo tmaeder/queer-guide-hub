@@ -3895,12 +3895,12 @@
         "description": "Le notifiche sulla schermata di blocco e le email dicono solo «New notification»: niente nomi, niente testo dei messaggi, e le email arrivano da un mittente neutro. Apri l’app per vedere di cosa si tratta."
       },
       "security": {
-        "title": "Impostazioni di sicurezza"
+        "title": "Accesso"
       },
       "passkey": {
-        "label": "Accesso con passkey",
-        "on": "La passkey è attiva per un accesso sicuro",
-        "off": "Aggiungi una passkey per una sicurezza maggiore"
+        "label": "Passkey",
+        "on": "Puoi accedere con il volto, l’impronta digitale o il PIN del dispositivo.",
+        "off": "Aggiungine una per accedere con il volto, l’impronta digitale o il PIN del dispositivo invece che con una password."
       },
       "loginAlerts": {
         "label": "Inviami un’email per i nuovi accessi",

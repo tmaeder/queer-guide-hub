@@ -3895,12 +3895,12 @@
         "description": "As notificações na tela de bloqueio e os e-mails dizem apenas “New notification”: sem nomes, sem texto de mensagens, e os e-mails vêm de um remetente neutro. Abra o app para ver do que se trata."
       },
       "security": {
-        "title": "Configurações de segurança"
+        "title": "Login"
       },
       "passkey": {
-        "label": "Login com chave de acesso",
-        "on": "A chave de acesso está ativada para um login seguro",
-        "off": "Adicione uma chave de acesso para mais segurança"
+        "label": "Chave de acesso",
+        "on": "Você pode entrar com seu rosto, sua digital ou o PIN do seu dispositivo.",
+        "off": "Adicione uma para entrar com seu rosto, sua digital ou o PIN do seu dispositivo em vez de uma senha."
       },
       "loginAlerts": {
         "label": "Me avisar por e-mail sobre novos logins",
