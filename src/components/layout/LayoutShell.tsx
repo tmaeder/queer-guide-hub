@@ -9,6 +9,7 @@ import { TripIntentResume } from '@/components/trips/TripIntentResume';
 import { RecoveryRedirect } from '@/components/auth/RecoveryRedirect';
 import { BreadcrumbBar } from '@/components/breadcrumbs/BreadcrumbBar';
 import { useOnlineHeartbeat } from '@/hooks/useOnlineHeartbeat';
+import { useShareMessageKeys } from '@/hooks/useShareMessageKeys';
 import { useAuth } from '@/hooks/useAuth';
 import { ErrorBoundary } from '@/components/error/ErrorBoundary';
 import { QuickExitFloating } from '@/components/safety/QuickExitFloating';
@@ -101,6 +102,8 @@ export const LayoutShell = ({ children }: { children: React.ReactNode }) => {
   // Online status (friends-only and the global dot): a server-checked
   // heartbeat, not a channel.
   useOnlineHeartbeat();
+  // Message keys for participants' new devices, from any page.
+  useShareMessageKeys();
   // Sticky filter/section bars are transparent over the ground until pinned.
   useStickyGlass(pathname);
 

@@ -426,6 +426,29 @@ async function runHeal(me: string, convId: string, attempt = 0): Promise<boolean
   }
 }
 
+/**
+ * Share keys this browser holds with participant devices that lack them, in
+ * every conversation (not just the open one). A message sent to someone who
+ * had no device yet is wrapped only for the sender; without this the recipient
+ * waited until the sender reopened that exact thread. Never registers a device.
+ * Returns how many conversations were healed.
+ */
+export async function shareMissingKeys(me: string): Promise<number> {
+  const device = await loadDevice(me).catch(() => undefined);
+  if (!device) return 0;
+  const rows =
+    ((await must(
+      untypedRpc<{ conversation_id: string }[]>('e2ee_conversations_to_share', {
+        p_device: device.id,
+      }),
+    )) as { conversation_id: string }[]) ?? [];
+  let healed = 0;
+  for (const { conversation_id } of rows) {
+    if (await heal(me, conversation_id).catch(() => false)) healed++;
+  }
+  return healed;
+}
+
 const devRow = (me: string, d: StoredDevice): DeviceRow => ({
   id: d.id,
   user_id: me,

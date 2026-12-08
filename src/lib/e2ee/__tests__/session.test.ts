@@ -84,6 +84,38 @@ async function rpc(name: string, a: Record<string, unknown>) {
       });
     return { data: 0, error: null };
   }
+  if (name === 'e2ee_conversations_to_share') {
+    // Mirrors the SQL: conversations where this device holds the newest epoch
+    // and an active participant device lacks a wrap of an epoch it holds.
+    const mine = db.e2ee_key_wraps.filter((w) => w.recipient_device_id === a.p_device);
+    const out = new Set<string>();
+    for (const w of mine) {
+      const conv = w.conversation_id as string;
+      const newest = Math.max(
+        ...db.e2ee_conversation_epochs
+          .filter((e) => e.conversation_id === conv)
+          .map((e) => e.epoch as number),
+      );
+      const held = Math.max(
+        ...mine.filter((x) => x.conversation_id === conv).map((x) => x.epoch as number),
+      );
+      if (held !== newest) continue;
+      const users = db.conversation_participants
+        .filter((p) => p.conversation_id === conv)
+        .map((p) => p.user_id);
+      const lacking = db.e2ee_devices.some(
+        (d) =>
+          users.includes(d.user_id) &&
+          !d.revoked_at &&
+          !db.e2ee_key_wraps.some(
+            (x) =>
+              x.conversation_id === conv && x.epoch === w.epoch && x.recipient_device_id === d.id,
+          ),
+      );
+      if (lacking) out.add(conv);
+    }
+    return { data: [...out].map((conversation_id) => ({ conversation_id })), error: null };
+  }
   throw new Error(`unexpected rpc ${name}`);
 }
 
@@ -171,6 +203,31 @@ describe('e2ee session', () => {
       content: 'early',
       e2ee: 'ok',
     });
+  });
+
+  it('shares the key from any page: a first message to a deviceless recipient opens once they appear', async () => {
+    // The 2026-12-08 case: alice sends before bob has a device, bob's new device
+    // opens the thread (publishing epoch 2), alice never reopens that thread.
+    as('alice');
+    const sealed = (await S.encryptMessage('alice', CONV, { c: 'first' }))!;
+    as('bob');
+    await S.heal('bob', CONV);
+    expect((await S.decryptRow('bob', message('alice', sealed))).e2ee).toBe('pending');
+
+    as('alice');
+    expect(await S.shareMissingKeys('alice')).toBe(1);
+    expect(await S.shareMissingKeys('alice')).toBe(0); // nothing left to share
+    as('bob');
+    expect(await S.decryptRow('bob', message('alice', sealed))).toMatchObject({
+      content: 'first',
+      e2ee: 'ok',
+    });
+  });
+
+  it('shareMissingKeys never registers a device on a browser without one', async () => {
+    as('carol');
+    expect(await S.shareMissingKeys('carol')).toBe(0);
+    expect(db.e2ee_devices).toHaveLength(0);
   });
 
   it('rotates to a new epoch when a member leaves; the leaver gets no new key', async () => {

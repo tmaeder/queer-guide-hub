@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useId, useRef } from 'react';
+import { useState, useEffect, useCallback, useId, useMemo, useRef } from 'react';
 import { isMessagingBlockedError, BLOCKED_MESSAGE } from '@/lib/messagingBlocked';
 import { supabase } from '@/integrations/supabase/client';
 import type { Json } from '@/integrations/supabase/types';
@@ -92,6 +92,9 @@ export interface TypingIndicator {
   timestamp: number;
 }
 
+/** How often a visible chat retries messages still waiting for a key. */
+const PENDING_RETRY_MS = 15_000;
+
 /** Messages loaded per page (initial window + each "load older" fetch). */
 const MESSAGE_PAGE_SIZE = 30;
 
@@ -140,6 +143,54 @@ export const useMessaging = () => {
   useEffect(() => {
     loadedIds.current = new Set(Object.values(messages).flatMap((list) => list.map((m) => m.id)));
   }, [messages]);
+
+  // A message sent before this device had a key stays "pending" until another
+  // participant's device shares it (useShareMessageKeys, about once a minute).
+  // Retry while any loaded message waits, so it opens without a reload.
+  const messagesRef = useRef(messages);
+  useEffect(() => {
+    messagesRef.current = messages;
+  }, [messages]);
+  const hasPending = useMemo(
+    () => Object.values(messages).some((list) => list.some((m) => m.e2ee === 'pending')),
+    [messages],
+  );
+  useEffect(() => {
+    if (!user || !hasPending) return;
+    const id = window.setInterval(async () => {
+      if (document.visibilityState !== 'visible') return;
+      // One try per (conversation, epoch): if its first row is still locked the
+      // rest are too, and each try refetches the conversation's keys.
+      const groups = new Map<string, Message[]>();
+      for (const m of Object.values(messagesRef.current).flat()) {
+        if (m.e2ee !== 'pending') continue;
+        const k = `${m.conversation_id}|${m.key_epoch}`;
+        groups.set(k, [...(groups.get(k) ?? []), m]);
+      }
+      const opened = new Map<string, Message>();
+      for (const rows of groups.values()) {
+        const first = await decryptRow(user.id, rows[0]);
+        if (first.e2ee === 'pending') continue;
+        opened.set(first.id, first);
+        for (const r of rows.slice(1)) {
+          const o = await decryptRow(user.id, r);
+          opened.set(o.id, o);
+        }
+      }
+      if (!opened.size) return;
+      setMessages((prev) => {
+        const next: Record<string, Message[]> = {};
+        for (const [cid, list] of Object.entries(prev)) {
+          next[cid] = list.map((m) => {
+            const o = opened.get(m.id);
+            return o ? { ...m, ...o, sender: m.sender, status: m.status } : m;
+          });
+        }
+        return next;
+      });
+    }, PENDING_RETRY_MS);
+    return () => window.clearInterval(id);
+  }, [user, hasPending]);
 
   // Fetch user's conversations
   const fetchConversations = useCallback(async () => {
