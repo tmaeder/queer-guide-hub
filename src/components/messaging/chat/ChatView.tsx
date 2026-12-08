@@ -6,7 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { MessageCircle, Search, X, CalendarClock, Users } from '@/components/icons';
+import { MessageCircle, Search, X, CalendarClock, Users, Lock } from '@/components/icons';
 import { supabase } from '@/integrations/supabase/client';
 import { useMessaging, type Message } from '@/hooks/useMessaging';
 import { useChatImageUpload, type ChatImage } from '@/hooks/useChatImageUpload';
@@ -89,6 +89,21 @@ export const ChatView = ({ conversationId, onBack }: ChatViewProps) => {
 
   const currentMessages = useUnexpired(messages[conversationId] || []);
   const currentMessagesRef = useRef(currentMessages);
+  // Index of the first encrypted message that follows a plaintext user
+  // message (pre-rollout history), or -1. System rows are server-authored and
+  // plaintext by design, so they do not count.
+  const encryptionStartIdx = useMemo(() => {
+    let sawPlain = false;
+    for (let i = 0; i < currentMessages.length; i++) {
+      const m = currentMessages[i];
+      if (m.message_type === 'system') continue;
+      if (m.key_epoch != null || m.e2ee) {
+        return sawPlain ? i : -1;
+      }
+      if (!m.deleted_at) sawPlain = true;
+    }
+    return -1;
+  }, [currentMessages]);
   useEffect(() => {
     currentMessagesRef.current = currentMessages;
   });
@@ -588,67 +603,85 @@ export const ChatView = ({ conversationId, onBack }: ChatViewProps) => {
                   })}
                 </p>
               )}
-              {currentMessages.map((rawMessage) => {
-                const isOwn = rawMessage.sender_id === user?.id;
-                if (
-                  rawMessage.message_type === 'system' &&
-                  rawMessage.metadata?.kind === 'message_ttl'
-                ) {
-                  const seconds = (rawMessage.metadata.seconds as number | null) ?? null;
-                  const who = isOwn
-                    ? t('chat.reply.you', { defaultValue: 'You' })
-                    : rawMessage.sender?.display_name ||
-                      t('chat.reply.someone', { defaultValue: 'Someone' });
-                  const l = ttlLabelKey(seconds);
+              {currentMessages.map((rawMessage, idx) => {
+                const node = (() => {
+                  const isOwn = rawMessage.sender_id === user?.id;
+                  if (
+                    rawMessage.message_type === 'system' &&
+                    rawMessage.metadata?.kind === 'message_ttl'
+                  ) {
+                    const seconds = (rawMessage.metadata.seconds as number | null) ?? null;
+                    const who = isOwn
+                      ? t('chat.reply.you', { defaultValue: 'You' })
+                      : rawMessage.sender?.display_name ||
+                        t('chat.reply.someone', { defaultValue: 'Someone' });
+                    const l = ttlLabelKey(seconds);
+                    return (
+                      <p
+                        key={rawMessage.id}
+                        className="my-4 text-center text-2xs text-muted-foreground"
+                      >
+                        {seconds
+                          ? t('chat.disappearing.setNotice', {
+                              defaultValue: '{{who}} set disappearing messages to {{duration}}',
+                              who,
+                              duration: t(l.key, { defaultValue: l.defaultValue }),
+                            })
+                          : t('chat.disappearing.offNotice', {
+                              defaultValue: '{{who}} turned off disappearing messages',
+                              who,
+                            })}
+                      </p>
+                    );
+                  }
+                  // Derive read receipt: own message is "read" once the other
+                  // participant's last_read_at is at/after it.
+                  const otherRead = otherParticipant?.last_read_at
+                    ? new Date(otherParticipant.last_read_at).getTime()
+                    : 0;
+                  const message =
+                    isOwn &&
+                    otherRead &&
+                    new Date(rawMessage.created_at).getTime() <= otherRead &&
+                    rawMessage.status !== 'sending'
+                      ? { ...rawMessage, status: 'read' as const }
+                      : rawMessage;
                   return (
-                    <p
-                      key={rawMessage.id}
-                      className="my-4 text-center text-2xs text-muted-foreground"
-                    >
-                      {seconds
-                        ? t('chat.disappearing.setNotice', {
-                            defaultValue: '{{who}} set disappearing messages to {{duration}}',
-                            who,
-                            duration: t(l.key, { defaultValue: l.defaultValue }),
-                          })
-                        : t('chat.disappearing.offNotice', {
-                            defaultValue: '{{who}} turned off disappearing messages',
-                            who,
-                          })}
-                    </p>
+                    <MessageItem
+                      key={message.id}
+                      message={message}
+                      isOwn={isOwn}
+                      currentUserId={user?.id}
+                      replyingTo={messageById(message.reply_to_id)}
+                      highlighted={highlightedId === message.id}
+                      onReaction={handleReaction}
+                      onReply={handleReply}
+                      onEdit={handleEdit}
+                      onDelete={deleteMessage}
+                      onScrollToMessage={scrollToMessage}
+                      unverifiedSender={
+                        isGroup && !isOwn && message.e2ee === 'ok' && message.signed === false
+                      }
+                      reportContext={() => reportContextFor(message.id)}
+                    />
                   );
-                }
-                // Derive read receipt: own message is "read" once the other
-                // participant's last_read_at is at/after it.
-                const otherRead = otherParticipant?.last_read_at
-                  ? new Date(otherParticipant.last_read_at).getTime()
-                  : 0;
-                const message =
-                  isOwn &&
-                  otherRead &&
-                  new Date(rawMessage.created_at).getTime() <= otherRead &&
-                  rawMessage.status !== 'sending'
-                    ? { ...rawMessage, status: 'read' as const }
-                    : rawMessage;
-                return (
-                  <MessageItem
-                    key={message.id}
-                    message={message}
-                    isOwn={isOwn}
-                    currentUserId={user?.id}
-                    replyingTo={messageById(message.reply_to_id)}
-                    highlighted={highlightedId === message.id}
-                    onReaction={handleReaction}
-                    onReply={handleReply}
-                    onEdit={handleEdit}
-                    onDelete={deleteMessage}
-                    onScrollToMessage={scrollToMessage}
-                    unverifiedSender={
-                      isGroup && !isOwn && message.e2ee === 'ok' && message.signed === false
-                    }
-                    reportContext={() => reportContextFor(message.id)}
-                  />
-                );
+                })();
+                // Older plaintext messages look identical to encrypted ones,
+                // so mark where encryption began in this chat.
+                if (idx !== encryptionStartIdx) return node;
+                return [
+                  <p
+                    key={`e2ee-start-${rawMessage.id}`}
+                    className="my-4 flex items-center justify-center gap-1.5 text-center text-2xs text-muted-foreground"
+                  >
+                    <Lock size={12} aria-hidden />
+                    {t('chat.e2ee.startedNotice', {
+                      defaultValue:
+                        'Messages above were sent before end-to-end encryption, so Queer Guide can read them. Messages below are encrypted.',
+                    })}
+                  </p>,
+                  node,
+                ];
               })}
 
               <TypingIndicatorRow typingUsers={currentTypingUsers} />

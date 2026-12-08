@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ShieldCheck } from '@/components/icons';
 import { useToast } from '@/hooks/use-toast';
-import { useTwoFactor, type Enrollment } from '@/hooks/useAccountSecurity';
+import { useRecoveryCodes, useTwoFactor, type Enrollment } from '@/hooks/useAccountSecurity';
 
 /** Settings → Security: authenticator-app (TOTP) two-factor sign-in. */
 export function TwoFactorSettings() {
@@ -16,8 +16,12 @@ export function TwoFactorSettings() {
   const { factors, enroll, confirm, remove } = useTwoFactor();
   const [pending, setPending] = useState<Enrollment | null>(null);
   const [code, setCode] = useState('');
+  // Fresh recovery codes, shown once and never stored in the browser.
+  const [codes, setCodes] = useState<string[] | null>(null);
 
   const verified = (factors.data ?? []).find((f) => f.status === 'verified');
+  const { remaining, generate } = useRecoveryCodes(!!verified);
+
   const fail = (e: unknown) =>
     toast({
       title: t('common.error', 'Error'),
@@ -25,6 +29,23 @@ export function TwoFactorSettings() {
       variant: 'destructive',
     });
 
+  const makeCodes = async () => {
+    try {
+      setCodes(await generate.mutateAsync());
+    } catch (e) {
+      fail(e);
+    }
+  };
+
+  const codesText = () =>
+    [
+      t('settings.mfa.codesFileTitle', { defaultValue: 'Queer Guide recovery codes' }),
+      t('settings.mfa.codesFileBody', {
+        defaultValue: 'Each code works once, if you lose your authenticator app.',
+      }),
+      '',
+      ...(codes ?? []),
+    ].join('\n');
   const start = async () => {
     try {
       setPending(await enroll.mutateAsync());
@@ -41,6 +62,8 @@ export function TwoFactorSettings() {
       await confirm.mutateAsync({ factorId: pending.factorId, code: code.trim() });
       setPending(null);
       toast({ title: t('settings.mfa.on', { defaultValue: 'Two-factor sign-in is on.' }) });
+      // The session is AAL2 now, which generating requires.
+      await makeCodes();
     } catch {
       toast({
         title: t('settings.mfa.wrongCode', {
@@ -85,12 +108,84 @@ export function TwoFactorSettings() {
             <p className="text-sm">
               {t('settings.mfa.onSince', { defaultValue: 'Your authenticator app is set up.' })}
             </p>
-            <p className="text-xs text-muted-foreground">
-              {t('settings.mfa.noBackup', {
-                defaultValue:
-                  'There are no backup codes. If you lose the app, contact us and we will remove two-factor sign-in after checking it is you.',
-              })}
-            </p>
+            {codes ? (
+              <div
+                role="region"
+                aria-label={t('settings.mfa.codesTitle', { defaultValue: 'Your recovery codes' })}
+                className="flex flex-col gap-2 rounded-element bg-muted p-4"
+              >
+                <p className="text-sm font-medium">
+                  {t('settings.mfa.codesTitle', { defaultValue: 'Your recovery codes' })}
+                </p>
+                <p className="text-xs">
+                  {t('settings.mfa.codesHelp', {
+                    defaultValue:
+                      'Save these somewhere safe that is not this device, such as a password manager. Each one works once if you lose your authenticator app. They are shown only now.',
+                  })}
+                </p>
+                <ul className="grid grid-cols-2 gap-x-4 gap-y-1 font-mono text-sm tabular-nums">
+                  {codes.map((c) => (
+                    <li key={c}>{c}</li>
+                  ))}
+                </ul>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => void navigator.clipboard?.writeText(codesText())}
+                  >
+                    {t('settings.mfa.codesCopy', { defaultValue: 'Copy' })}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      const url = URL.createObjectURL(
+                        new Blob([codesText()], { type: 'text/plain' }),
+                      );
+                      const a = document.createElement('a');
+                      a.href = url;
+                      a.download = 'recovery-codes.txt';
+                      a.click();
+                      URL.revokeObjectURL(url);
+                    }}
+                  >
+                    {t('settings.mfa.codesDownload', { defaultValue: 'Download' })}
+                  </Button>
+                  <Button size="sm" onClick={() => setCodes(null)}>
+                    {t('settings.mfa.codesSaved', { defaultValue: 'I have saved them' })}
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <p className="text-xs text-muted-foreground">
+                {remaining.data
+                  ? t('settings.mfa.codesLeft', {
+                      defaultValue:
+                        '{{count}} recovery code(s) left. Each works once if you lose your authenticator app.',
+                      count: remaining.data,
+                    })
+                  : t('settings.mfa.codesNone', {
+                      defaultValue:
+                        'No recovery codes. Without one, losing your authenticator app means contacting us to get back in.',
+                    })}
+              </p>
+            )}
+            {!codes && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="self-start"
+                onClick={() => void makeCodes()}
+                loading={generate.isPending}
+              >
+                {remaining.data
+                  ? t('settings.mfa.codesRenew', {
+                      defaultValue: 'Make new recovery codes (old ones stop working)',
+                    })
+                  : t('settings.mfa.codesMake', { defaultValue: 'Make recovery codes' })}
+              </Button>
+            )}
             <Button
               variant="outline"
               className="self-start"

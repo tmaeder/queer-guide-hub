@@ -2,7 +2,6 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 
 const signOutOne = vi.fn(async () => undefined);
-const signOutOthers = vi.fn(async () => undefined);
 vi.mock('@/hooks/useAccountSecurity', () => ({
   useSignedInSessions: () => ({
     list: {
@@ -26,7 +25,6 @@ vi.mock('@/hooks/useAccountSecurity', () => ({
       ],
     },
     signOutOne: { isPending: false, variables: undefined, mutateAsync: signOutOne },
-    signOutOthers: { isPending: false, mutateAsync: signOutOthers },
   }),
 }));
 vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: vi.fn() }) }));
@@ -46,11 +44,10 @@ describe('SignedInSessions', () => {
     expect(container.textContent).not.toMatch(/\b\d{1,3}(\.\d{1,3}){3}\b/);
   });
 
-  it('signs out one session and everywhere else', async () => {
+  it('signs out one session; Sign out everywhere else lives in SecurityOverview', async () => {
     render(<SignedInSessions />);
     fireEvent.click(screen.getByRole('button', { name: /^sign out$/i }));
     await waitFor(() => expect(signOutOne).toHaveBeenCalledWith('s2'));
-    fireEvent.click(screen.getByRole('button', { name: /sign out everywhere else/i }));
-    await waitFor(() => expect(signOutOthers).toHaveBeenCalled());
+    expect(screen.queryByRole('button', { name: /sign out everywhere else/i })).toBeNull();
   });
 });

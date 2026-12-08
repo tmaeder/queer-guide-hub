@@ -44,6 +44,9 @@ vi.mock('@/components/profile/settings/DangerZone', () => ({ DangerZone: () => n
 vi.mock('@/components/profile/settings/TwoFactorSettings', () => ({
   TwoFactorSettings: () => <div>Two-factor sign-in</div>,
 }));
+vi.mock('@/components/profile/settings/SecurityOverview', () => ({
+  SecurityOverview: () => <div>Your protections</div>,
+}));
 vi.mock('@/components/profile/settings/SignedInSessions', () => ({
   SignedInSessions: () => <div>Signed-in sessions</div>,
 }));

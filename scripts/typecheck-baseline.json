@@ -1,6 +1,6 @@
 {
   "project": "tsconfig.app.json",
-  "total": 572,
+  "total": 558,
   "files": {
     "src/assets/intimate/pictograms.tsx": {
       "TS2503": 2
@@ -200,24 +200,10 @@
     "src/components/messaging/__tests__/StartConversationButton.test.tsx": {
       "TS2454": 1
     },
-    "src/components/motion/__tests__/FadeIn.test.tsx": {
-      "TS2339": 2,
-      "TS2604": 1,
-      "TS2700": 1,
-      "TS2786": 1,
-      "TS6133": 1
-    },
     "src/components/motion/__tests__/SlideIn.test.tsx": {
       "TS2503": 1,
       "TS2604": 1,
       "TS2786": 1
-    },
-    "src/components/motion/__tests__/StaggerContainer.test.tsx": {
-      "TS2339": 3,
-      "TS2604": 1,
-      "TS2700": 1,
-      "TS2786": 1,
-      "TS6133": 1
     },
     "src/components/motion/__tests__/StaggerItem.test.tsx": {
       "TS2503": 1,
@@ -528,7 +514,6 @@
       "TS2352": 3
     },
     "src/hooks/useMessaging.tsx": {
-      "TS2345": 1,
       "TS7030": 2
     },
     "src/hooks/useModeration.ts": {

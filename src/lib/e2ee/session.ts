@@ -144,15 +144,31 @@ async function withSigningKey(userId: string, d: StoredDevice): Promise<StoredDe
   }
 }
 
-/** Sign-out: revoke this browser's device and erase its private key. */
+/**
+ * Every sign-out: drop the in-memory device and conversation keys. The stored
+ * private key stays in IndexedDB (non-extractable), so signing back in on this
+ * browser reuses it: no new device, no "security code changed" for contacts.
+ */
+export function clearSessionKeys(userId: string): void {
+  devices.delete(userId);
+  convKeys.clear();
+  heals.clear();
+}
+
+/**
+ * Sign-out on a shared computer: revoke this browser's device and erase its
+ * private key. The next sign-in here makes a new key, which contacts see as a
+ * changed security code, and history comes back only once another participant
+ * re-shares it. So this is opt-in at sign-out, not the default (2026-12-08):
+ * erasing on every sign-out raised that warning for routine use and taught
+ * members to dismiss it.
+ */
 export async function forgetDevice(userId: string): Promise<void> {
   const stored = await loadDevice(userId).catch(() => undefined);
   if (stored)
     await untypedRpc('e2ee_revoke_device', { p_device: stored.id }).catch(() => undefined);
   await deleteDevice(userId).catch(() => undefined);
-  devices.delete(userId);
-  convKeys.clear();
-  heals.clear();
+  clearSessionKeys(userId);
 }
 
 // ── trust (TOFU pins) ──────────────────────────────────────────────────────
@@ -604,6 +620,20 @@ async function verifySender(
 }
 
 /** Is this conversation end-to-end encrypted (has a published key)? */
+/**
+ * Whether this browser can hold a message key at all. False when IndexedDB is
+ * unavailable (some private-browsing modes) or the server refused the device:
+ * new chats from here then go unencrypted, and the chat header says so.
+ */
+export async function canEncrypt(me: string): Promise<boolean> {
+  try {
+    await ensureDevice(me);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function isEncrypted(me: string, convId: string): Promise<boolean> {
   const keys = await loadKeys(me, convId);
   return keys.current !== null;

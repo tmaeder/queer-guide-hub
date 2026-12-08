@@ -1,11 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { listOwnDevices, revokeOwnDevice } from '@/lib/e2ee/session';
 
 /**
  * The signed-in user's end-to-end encryption devices (one per browser), with
- * remove and "sign out everywhere else".
+ * remove.
  */
 export function useMessageDevices() {
   const { user } = useAuth();
@@ -23,20 +22,6 @@ export function useMessageDevices() {
     onSettled: () => qc.invalidateQueries({ queryKey: key }),
   });
 
-  /**
-   * Revoking a key alone does not stop a lost device that is still signed in:
-   * it would just register a new key. So end those sessions too.
-   */
-  const removeAllOthers = useMutation({
-    mutationFn: async () => {
-      const others = (list.data ?? []).filter((d) => !d.thisDevice);
-      for (const d of others) await revokeOwnDevice(user!.id, d.id);
-      const { error } = await supabase.auth.signOut({ scope: 'others' });
-      if (error) throw error;
-      return others.length;
-    },
-    onSettled: () => qc.invalidateQueries({ queryKey: key }),
-  });
-
-  return { list, revoke, removeAllOthers };
+  // "Sign out everywhere else" lives in useSignOutEverywhereElse (useAccountSecurity).
+  return { list, revoke };
 }

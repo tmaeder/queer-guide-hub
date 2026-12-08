@@ -11,6 +11,7 @@ import { BreadcrumbBar } from '@/components/breadcrumbs/BreadcrumbBar';
 import { useOnlineHeartbeat } from '@/hooks/useOnlineHeartbeat';
 import { useAuth } from '@/hooks/useAuth';
 import { ErrorBoundary } from '@/components/error/ErrorBoundary';
+import { QuickExitFloating } from '@/components/safety/QuickExitFloating';
 import { TrackGround } from '@/components/layout/TrackGround';
 import { useStickyGlass } from '@/hooks/useStickyGlass';
 import { lazyOptional } from '@/utils/lazyRetry';
@@ -201,6 +202,12 @@ export const LayoutShell = ({ children }: { children: React.ReactNode }) => {
       {!isAdmin && (
         <ErrorBoundary section="mobile-bottom-nav" fallback={null}>
           <MobileBottomNav />
+        </ErrorBoundary>
+      )}
+      {/* Eager, never lazy: an exit button that waits for a chunk is not one. */}
+      {!isAdmin && (
+        <ErrorBoundary section="quick-exit" fallback={null}>
+          <QuickExitFloating />
         </ErrorBoundary>
       )}
       {/* Belt-and-suspenders: lazyOptional already swallows permanent

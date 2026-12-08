@@ -12,7 +12,10 @@ import { sessionNeedsMfa } from '@/lib/mfa';
 const MfaChallenge = lazy(() =>
   import('@/components/auth/MfaChallenge').then((m) => ({ default: m.MfaChallenge })),
 );
-import { forgetDevice } from '@/lib/e2ee/session';
+const SignOutDialog = lazy(() =>
+  import('@/components/auth/SignOutDialog').then((m) => ({ default: m.SignOutDialog })),
+);
+import { clearSessionKeys, forgetDevice } from '@/lib/e2ee/session';
 
 /**
  * Metadata forwarded to `auth.users.raw_user_meta_data` at signup.
@@ -91,7 +94,14 @@ interface AuthContextType {
   signInWithOAuth: (provider: OAuthProvider) => Promise<{ error: unknown }>;
   resetPassword: (email: string, captchaToken?: string) => Promise<{ error: unknown }>;
   updatePassword: (password: string) => Promise<{ error: unknown }>;
-  signOut: () => Promise<void>;
+  /**
+   * Sign out now. `forgetDevice` also erases this browser's message key
+   * (shared computers). Default true: the callers that do not ask (account
+   * deletion, the two-factor prompt) are the ones that should leave nothing.
+   */
+  signOut: (opts?: { forgetDevice?: boolean }) => Promise<void>;
+  /** Open the sign-out dialog, which asks whether this is a shared computer. */
+  requestSignOut: () => void;
   enrollPasskey: () => Promise<{ error: unknown }>;
   signInWithPasskey: () => Promise<{ error: unknown }>;
   hasPasskey: boolean;
@@ -361,10 +371,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const signOut = async () => {
-    // Revoke this browser's message key and erase it (shared computers): the
-    // next sign-in gets a new device key and history is re-shared to it.
-    if (user) await forgetDevice(user.id).catch(() => undefined);
+  const [signOutPrompt, setSignOutPrompt] = useState(false);
+  const requestSignOut = () => setSignOutPrompt(true);
+
+  const signOut = async (opts?: { forgetDevice?: boolean }) => {
+    // Shared computer: revoke and erase this browser's message key. Own
+    // device: keep it, so the next sign-in here reuses it (see forgetDevice).
+    if (user) {
+      if (opts?.forgetDevice !== false) await forgetDevice(user.id).catch(() => undefined);
+      else clearSessionKeys(user.id);
+    }
     await supabase.auth.signOut();
     setHasPasskey(false);
     setPasswordRecovery(false);
@@ -501,6 +517,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         resetPassword,
         updatePassword,
         signOut,
+        requestSignOut,
         enrollPasskey,
         signInWithPasskey,
         hasPasskey,
@@ -512,6 +529,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         </Suspense>
       ) : (
         children
+      )}
+      {signOutPrompt && (
+        <Suspense fallback={null}>
+          <SignOutDialog
+            onCancel={() => setSignOutPrompt(false)}
+            onConfirm={(shared) => {
+              setSignOutPrompt(false);
+              void signOut({ forgetDevice: shared });
+            }}
+          />
+        </Suspense>
       )}
     </AuthContext.Provider>
   );

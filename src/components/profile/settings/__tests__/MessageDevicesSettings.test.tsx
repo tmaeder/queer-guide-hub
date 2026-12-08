@@ -2,7 +2,6 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 
 const revoke = vi.fn(async () => undefined);
-const removeAllOthers = vi.fn(async () => 1);
 vi.mock('@/hooks/useMessageDevices', () => ({
   useMessageDevices: () => ({
     list: {
@@ -23,7 +22,6 @@ vi.mock('@/hooks/useMessageDevices', () => ({
       ],
     },
     revoke: { isPending: false, mutateAsync: revoke },
-    removeAllOthers: { isPending: false, mutateAsync: removeAllOthers },
   }),
 }));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'me' } }) }));
@@ -47,11 +45,10 @@ describe('MessageDevicesSettings', () => {
     await waitFor(() => expect(revoke).toHaveBeenCalledWith('d2'));
   });
 
-  it('signs out everywhere else after confirming', async () => {
+  // The one combined action lives in SecurityOverview: a second copy here used
+  // to differ from the sessions list's copy, and members could not tell which.
+  it('has no Sign out everywhere else of its own', () => {
     render(<MessageDevicesSettings />);
-    fireEvent.click(screen.getByRole('button', { name: /sign out everywhere else/i }));
-    const buttons = screen.getAllByRole('button', { name: /sign out everywhere else/i });
-    fireEvent.click(buttons[buttons.length - 1]);
-    await waitFor(() => expect(removeAllOthers).toHaveBeenCalled());
+    expect(screen.queryByRole('button', { name: /sign out everywhere else/i })).toBeNull();
   });
 });
