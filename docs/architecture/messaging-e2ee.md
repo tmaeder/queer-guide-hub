@@ -127,6 +127,11 @@ substitution").
 A conversation can carry a message timer: off, 24 hours, 7 days or 90 days
 (`conversations.message_ttl_seconds`).
 
+**Match (dating) threads start at 7 days** (`trg_conversations_default_match_ttl`,
+migration `99991796753098`): only new threads, only when no value was chosen,
+and either participant can change or turn it off. The chat explains the default
+until someone changes it.
+
 - **Server-stamped expiry.** A BEFORE INSERT trigger sets
   `messages.expires_at = created_at + timer`. The client cannot set or move
   it: the insert trigger overrides any value and `messages_guard_update`

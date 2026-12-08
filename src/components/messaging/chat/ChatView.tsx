@@ -29,6 +29,9 @@ import { InChatSubmitSheet } from './InChatSubmitSheet';
 import { useMessageListScroll } from './useMessageListScroll';
 import { useJoyBurstTrigger } from './useJoyBurstTrigger';
 
+/** The timer a new match chat starts with (server-side default). */
+const MATCH_DEFAULT_TTL = 604800;
+
 interface ChatViewProps {
   conversationId: string;
   onBack: () => void;
@@ -578,6 +581,20 @@ export const ChatView = ({ conversationId, onBack }: ChatViewProps) => {
             </div>
           )}
           {isTravelInbox && <TravelInboxAddressBanner />}
+          {/* Match chats start with a 7-day timer (migration
+              99991796753098). Say so until someone changes it, which posts
+              its own notice. */}
+          {conv?.conversation_type === 'match' &&
+            conv.message_ttl_seconds === MATCH_DEFAULT_TTL &&
+            !currentMessages.some((m) => m.metadata?.kind === 'message_ttl') && (
+              <p className="my-4 flex items-center justify-center gap-1.5 text-center text-2xs text-muted-foreground">
+                <CalendarClock size={12} aria-hidden />
+                {t('chat.disappearing.matchDefault', {
+                  defaultValue:
+                    'Messages in match chats disappear after 7 days. Either of you can change this with the timer above.',
+                })}
+              </p>
+            )}
           {currentMessages.length === 0 ? (
             isTravelInbox ? null : (
               <div className="text-center py-8">
