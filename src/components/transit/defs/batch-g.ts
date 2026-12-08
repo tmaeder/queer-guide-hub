@@ -1,4 +1,5 @@
 import { C, G, M, Y, flipX, ring, tinted, type IconDef } from '../iconKit';
+import { rect } from './batch-c';
 
 /** Icon System v2 — batch g of the interface set that replaced lucide-react.
  *  Tools, the rich-text editor toolbar, money and health. */
@@ -33,6 +34,7 @@ const shift = (dx: number, d: string) => xf((x, y) => [x + dx, y], d);
 // Editor glyphs share one weight; `bold` is the only letter drawn heavier,
 // because that weight IS what it means.
 const letter = (d: string) => tinted(d);
+const qrFinder = (x: number, y: number) => rect(x, y, x + 28, y + 28, 6);
 
 const H = `${line(18, 24, 18, 76)} ${line(42, 24, 42, 76)} ${line(18, 50, 42, 50)}`;
 
@@ -486,6 +488,29 @@ export const BATCH_G = {
         ),
         'T',
       ],
+    ],
+  },
+
+  'qr-code': {
+    name: 'QR Code',
+    group: 'Actions',
+    hex: M,
+    t: 'none',
+    use: 'Show or download a scannable code, such as a profile link.',
+    // Grid's rounded squares as the three finders, each with a stop at its
+    // centre; the fourth corner is a scatter of stops — the data.
+    f: [
+      [qrFinder(16, 16), 'T'],
+      [qrFinder(56, 16), 'T'],
+      [qrFinder(16, 56), 'T'],
+    ],
+    l: [
+      ring(30, 30, 2.5),
+      ring(70, 30, 2.5),
+      ring(30, 70, 2.5),
+      ring(62, 62, 2.5),
+      ring(78, 68, 2.5),
+      ring(66, 80, 2.5),
     ],
   },
 } satisfies Record<string, IconDef>;
