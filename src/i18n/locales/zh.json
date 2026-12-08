@@ -2128,7 +2128,9 @@
       "hideStyle": "隐藏样式选项",
       "brandStyle": "Queer Guide 风格",
       "plainStyle": "简洁黑白"
-    }
+    },
+    "usernameNotFound": "没有使用此用户名的成员",
+    "backToDirectory": "返回目录"
   },
   "groups": {
     "title": "群组",

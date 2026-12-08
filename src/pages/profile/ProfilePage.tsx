@@ -3,16 +3,7 @@ import { Navigate, useLocation, useParams, useSearchParams } from 'react-router'
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsTrigger } from '@/components/ui/tabs';
-import {
-  ArrowLeft,
-  Flag,
-  Lock,
-  ScanLine,
-  Settings,
-  Share2,
-  Shield,
-  User,
-} from '@/components/icons';
+import { ArrowLeft, Flag, Lock, QrCode, Settings, Share2, Shield, User } from '@/components/icons';
 import { ProfileQrDialog } from '@/components/profile/ProfileQrDialog';
 import { ProfileHeader } from '@/components/profile/ProfileHeader';
 import { ScrollableTabList } from '@/components/profile/ScrollableTabList';
@@ -352,7 +343,7 @@ export default function ProfilePage() {
                       onClick={() => setQrOpen(true)}
                       aria-label={t('profile.qr.open', 'Profile QR code')}
                     >
-                      <ScanLine size={16} aria-hidden="true" />
+                      <QrCode size={16} aria-hidden="true" />
                     </Button>
                   )}
                   <Button
