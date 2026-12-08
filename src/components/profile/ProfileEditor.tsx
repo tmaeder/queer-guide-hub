@@ -28,6 +28,8 @@ import { PhotoGallery } from '@/components/profile/PhotoGallery';
 import { DisplaySettings } from '@/components/profile/settings/DisplaySettings';
 import { BlockedUsersSettings } from '@/components/profile/settings/BlockedUsersSettings';
 import { MessageDevicesSettings } from '@/components/profile/settings/MessageDevicesSettings';
+import { TwoFactorSettings } from '@/components/profile/settings/TwoFactorSettings';
+import { SignedInSessions } from '@/components/profile/settings/SignedInSessions';
 import { ContentConsentSettings } from '@/components/profile/settings/ContentConsentSettings';
 import { BodyProfileEditor } from '@/components/profile/BodyProfileEditor';
 import { IntimateTab } from '@/components/profile/IntimateTab';
@@ -520,6 +522,8 @@ function ProfileSettingsContent({
             </Collapsible>
           </CardContent>
         </Card>
+        <TwoFactorSettings />
+        <SignedInSessions />
         <MessageDevicesSettings />
       </>
     ) : section === 'verification' ? (

@@ -14,6 +14,7 @@ import type { ProfileFormData } from '@/types/profileForm';
 import {
   BellOff,
   Cake,
+  Mail,
   Eye,
   Fingerprint,
   Flag,
@@ -343,6 +344,16 @@ export function PrivacyTab({
                 </p>
               </div>
               <PasskeyButton mode="enroll" />
+            </div>
+            <div className="mt-4">
+              <SwitchField
+                id="login_alerts"
+                icon={Mail}
+                label="Email me about new sign-ins"
+                description="When your account is signed in to from a device you have not used in 90 days. With discreet notifications on, the email says only “New notification”."
+                checked={ps.login_alerts !== false}
+                onChange={(v) => onPrivacyChange('login_alerts', v)}
+              />
             </div>
           </CardContent>
         </Card>
