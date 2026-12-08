@@ -6771,7 +6771,7 @@
       },
       "messages": {
         "title": "Verschlüsselte Nachrichten",
-        "description": "Nachrichten, Fotos und geteilte Karten sind in deinem Browser Ende-zu-Ende-verschlüsselt. Wir speichern nur unlesbaren Text. Vergleiche einen Sicherheitscode oder scanne ihn persönlich, um zu prüfen, mit wem du schreibst. Neue Dating-Chats löschen Nachrichten nach 7 Tagen, außer du änderst das."
+        "description": "Nachrichten, Fotos und geteilte Karten sind in deinem Browser Ende-zu-Ende-verschlüsselt und vom sendenden Gerät signiert, damit niemand als jemand anderes schreiben kann. Wir speichern nur unlesbaren Text. Vergleiche einen Sicherheitscode oder scanne ihn persönlich, um zu prüfen, mit wem du schreibst. Nachrichten können nach 24 Stunden, 7 Tagen oder 90 Tagen verschwinden, neue Dating-Chats starten mit 7 Tagen."
       },
       "report": {
         "title": "Meldungen, die halten",
@@ -6779,7 +6779,7 @@
       },
       "signin": {
         "title": "Abgesicherte Anmeldung",
-        "description": "Passkeys, Zwei-Faktor-Codes mit Wiederherstellungscodes, eine Liste aller Orte, an denen du angemeldet bist, und eine E-Mail, wenn sich ein neues Gerät anmeldet."
+        "description": "Melde dich mit einem Passkey an: Gesicht, Fingerabdruck oder Geräte-PIN. Zwei-Faktor-Codes werden bei jeder Anfrage geprüft, nicht nur bei der Anmeldung, mit Wiederherstellungscodes und einer E-Mail, sobald einer benutzt wird. Sieh jeden Ort, an dem du angemeldet bist, melde dich überall sonst ab und bekomme eine E-Mail, wenn sich ein neues Gerät anmeldet."
       },
       "discreet": {
         "title": "Diskret, wenn du es brauchst",
@@ -8094,6 +8094,10 @@
         "label": "Verifizierung",
         "description": "Deine Authentizitätsstufe, was sie erhöht, und deine verifizierten verknüpften Konten."
       },
+      "messaging_e2ee": {
+        "label": "Design der Nachrichtenverschlüsselung",
+        "description": "Wie Ende-zu-Ende-Verschlüsselung, Signaturen und Meldungsnachweise funktionieren, und das Bedrohungsmodell."
+      },
       "settings_data": {
         "label": "Deine Daten",
         "description": "Exportiere alles, was wir über dich speichern, oder lösche dein Konto selbst."
@@ -8105,7 +8109,44 @@
     },
     "endOfLine": "Endstation",
     "questions": "Fragen zur API oder zu den Daten?",
-    "contactUs": "Schreib uns"
+    "contactUs": "Schreib uns",
+    "security": {
+      "title": "Sicherheit im Detail",
+      "lede": "Was deine Nachrichten und dein Konto schützt, und was nicht.",
+      "messaging": {
+        "title": "Nachrichtenverschlüsselung",
+        "items": {
+          "0": "Direkt-, Dating- und Gruppenchats sind Ende-zu-Ende-verschlüsselt. Nachrichten, Bildunterschriften, geteilte Karten und Fotos werden in deinem Browser verschlüsselt, der Server speichert nur Chiffretext.",
+          "1": "Jeder Browser hat einen eigenen P-256-Schlüssel, so gespeichert, dass nicht einmal unser eigener Code ihn lesen kann. Nachrichten nutzen AES-256-GCM, jedes Foto bekommt einen eigenen Schlüssel.",
+          "2": "Jede Nachricht ist vom sendenden Gerät signiert, damit niemand in einer Gruppe als jemand anderes schreiben kann.",
+          "3": "Die Schlüssel deiner Kontakte werden beim ersten Gespräch gespeichert. Ändert sich einer, zeigt der Chat das an, und du kannst einen 60-stelligen Sicherheitscode vergleichen oder seinen QR-Code persönlich scannen.",
+          "4": "Schlüssel wechseln, sobald ein Mitglied oder ein Gerät einen Chat verlässt. Beim Abmelden wird der Browser entfernt und sein Schlüssel gelöscht.",
+          "5": "Push-Benachrichtigungen und E-Mails enthalten nie Nachrichtentext.",
+          "6": "Verschwindende Nachrichten: 24 Stunden, 7 Tage oder 90 Tage. Der Server setzt das Ablaufdatum und löscht abgelaufene Nachrichten endgültig. Neue Dating-Chats starten mit 7 Tagen.",
+          "7": "Meldungen nutzen Message Franking: Ein kryptografisches Kennzeichen beweist, dass die Person genau diesen Text geschrieben hat, sodass Moderator*innen handeln können, ohne den Chat zu lesen."
+        }
+      },
+      "signin": {
+        "title": "Anmeldung und Konten",
+        "items": {
+          "0": "Passkeys: Anmelden mit Gesicht, Fingerabdruck oder Geräte-PIN. Du kannst einen Passkey entfernen und einen neuen einrichten.",
+          "1": "Zwei-Faktor-Codes aus einer Authenticator-App. Sobald eingerichtet, lehnt der Server jede Anfrage einer Sitzung ab, die den Code nicht eingegeben hat, nicht nur auf dem Anmeldebildschirm.",
+          "2": "Wiederherstellungscodes, falls du dein Handy verlierst. Wenn du einen benutzt, bekommst du eine E-Mail.",
+          "3": "Eine Liste, wo du angemeldet bist, nach Gerätetyp und Tag, nie nach IP-Adresse. Melde eine Sitzung ab oder alle anderen auf einmal.",
+          "4": "Eine E-Mail, wenn sich ein Gerät anmeldet, das du 90 Tage nicht benutzt hast. Anmeldungen, die 90 Tage ungenutzt sind, enden von selbst.",
+          "5": "Diskrete Benachrichtigungen: Sperrbildschirm-Hinweise und E-Mails sagen nur „Neue Benachrichtigung“, von einem neutralen Absender."
+        }
+      },
+      "limits": {
+        "title": "Was die Verschlüsselung nicht abdeckt",
+        "items": {
+          "0": "Wer wann mit wem schreibt, Emoji-Reaktionen und Lesebestätigungen sind nicht verschlüsselt.",
+          "1": "Wie jede Web-App hängt sie vom Code ab, den wir ausliefern. Ein bösartiges Update könnte Nachrichten im Browser lesen.",
+          "2": "Ein kompromittiertes Gerät kann alles lesen, was seine Schlüssel öffnen. Es gibt keine Forward Secrecy pro Nachricht.",
+          "3": "Nachrichten von vor dem Start der Verschlüsselung bleiben unverschlüsselt."
+        }
+      }
+    }
   },
   "festivals": {
     "editionEvents_one": "{{count}} Veranstaltung",

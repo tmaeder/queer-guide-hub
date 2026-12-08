@@ -249,7 +249,7 @@ export default function About() {
       title: t('about.protections.messages.title', 'Encrypted messages'),
       description: t(
         'about.protections.messages.description',
-        'Messages, photos and shared cards are end-to-end encrypted in your browser. We store only scrambled text. Compare a security code, or scan it in person, to check who you are talking to. New dating chats delete messages after 7 days unless you change it.',
+        'Messages, photos and shared cards are end-to-end encrypted in your browser and signed by the device that sent them, so no one can write as someone else. We store only scrambled text. Compare a security code, or scan it in person, to check who you are talking to. Messages can disappear after 24 hours, 7 days or 90 days, and new dating chats start at 7 days.',
       ),
     },
     {
@@ -267,7 +267,7 @@ export default function About() {
       title: t('about.protections.signin.title', 'Locked-down sign-in'),
       description: t(
         'about.protections.signin.description',
-        'Passkeys, two-factor codes with recovery codes, a list of every place you are signed in, and an email when a new device signs in.',
+        'Sign in with a passkey: your face, fingerprint or device PIN. Two-factor codes are checked on every request, not only at sign-in, with recovery codes and an email whenever one is used. See every place you are signed in, sign out everywhere else, and get an email when a new device signs in.',
       ),
     },
     {

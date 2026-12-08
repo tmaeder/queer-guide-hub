@@ -21,7 +21,7 @@ import {
   EQUALITY_SCORE_RAW_MAX,
   EQUALITY_SCORE_START,
 } from '../../src/lib/rights/equalityScoreMethod';
-import { TECHNICAL_GROUPS } from '../../src/config/technicalPages';
+import { SECURITY_DETAILS, TECHNICAL_GROUPS } from '../../src/config/technicalPages';
 import { STATIC_ROUTE_META } from './routeMeta';
 import { EQUALITY_TIER_CUTOFFS, EQUALITY_TIER_LABEL } from '../../src/utils/equalityScore';
 
@@ -85,6 +85,7 @@ export const STATIC_ROUTE_BODY: Record<string, RouteBody> = {
       ...TECHNICAL_GROUPS.map(
         (g) => `${g.title}: ${g.links.map((l) => `${l.label} (${l.description})`).join('; ')}`,
       ),
+      ...SECURITY_DETAILS.map((b) => `${b.title}: ${b.items.join(' ')}`),
     ],
     // Only pages with their own edge title: a link to a page that serves the
     // homepage title wastes the crawl (routeMetaContract.test.ts).
