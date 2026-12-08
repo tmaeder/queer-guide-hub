@@ -4,7 +4,13 @@ import { supabase } from '@/integrations/supabase/client';
 import type { Json } from '@/integrations/supabase/types';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
-import { decryptRow, encryptMessage, heal, type E2EEState } from '@/lib/e2ee/session';
+import {
+  decryptRow,
+  encryptMessage,
+  heal,
+  onTrustChange,
+  type E2EEState,
+} from '@/lib/e2ee/session';
 import { sendTyping, subscribeTyping } from '@/lib/typingChannel';
 
 export interface MessageProfile {
@@ -145,8 +151,8 @@ export const useMessaging = () => {
   }, [messages]);
 
   // A message sent before this device had a key stays "pending" until another
-  // participant's device shares it (useShareMessageKeys, about once a minute).
-  // Retry while any loaded message waits, so it opens without a reload.
+  // participant's device shares it (useShareMessageKeys). Retry when keys change
+  // and every 15 s while any loaded message waits, so it opens without a reload.
   const messagesRef = useRef(messages);
   useEffect(() => {
     messagesRef.current = messages;
@@ -157,39 +163,62 @@ export const useMessaging = () => {
   );
   useEffect(() => {
     if (!user || !hasPending) return;
-    const id = window.setInterval(async () => {
+    let busy = false;
+    let again = false;
+    let stopped = false;
+    const retry = async (): Promise<void> => {
       if (document.visibilityState !== 'visible') return;
-      // One try per (conversation, epoch): if its first row is still locked the
-      // rest are too, and each try refetches the conversation's keys.
-      const groups = new Map<string, Message[]>();
-      for (const m of Object.values(messagesRef.current).flat()) {
-        if (m.e2ee !== 'pending') continue;
-        const k = `${m.conversation_id}|${m.key_epoch}`;
-        groups.set(k, [...(groups.get(k) ?? []), m]);
+      if (busy) {
+        again = true; // keys changed mid-run: run once more after it
+        return;
       }
-      const opened = new Map<string, Message>();
-      for (const rows of groups.values()) {
-        const first = await decryptRow(user.id, rows[0]);
-        if (first.e2ee === 'pending') continue;
-        opened.set(first.id, first);
-        for (const r of rows.slice(1)) {
-          const o = await decryptRow(user.id, r);
-          opened.set(o.id, o);
+      busy = true;
+      try {
+        // One try per (conversation, epoch): if its first row is still locked the
+        // rest are too, and each try refetches the conversation's keys.
+        const groups = new Map<string, Message[]>();
+        for (const m of Object.values(messagesRef.current).flat()) {
+          if (m.e2ee !== 'pending') continue;
+          const k = `${m.conversation_id}|${m.key_epoch}`;
+          groups.set(k, [...(groups.get(k) ?? []), m]);
+        }
+        const opened = new Map<string, Message>();
+        for (const rows of groups.values()) {
+          const first = await decryptRow(user.id, rows[0]);
+          if (first.e2ee === 'pending') continue;
+          opened.set(first.id, first);
+          for (const r of rows.slice(1)) {
+            const o = await decryptRow(user.id, r);
+            opened.set(o.id, o);
+          }
+        }
+        if (!opened.size) return;
+        setMessages((prev) => {
+          const next: Record<string, Message[]> = {};
+          for (const [cid, list] of Object.entries(prev)) {
+            next[cid] = list.map((m) => {
+              const o = opened.get(m.id);
+              return o ? { ...m, ...o, sender: m.sender, status: m.status } : m;
+            });
+          }
+          return next;
+        });
+      } finally {
+        busy = false;
+        if (again && !stopped) {
+          again = false;
+          void retry();
         }
       }
-      if (!opened.size) return;
-      setMessages((prev) => {
-        const next: Record<string, Message[]> = {};
-        for (const [cid, list] of Object.entries(prev)) {
-          next[cid] = list.map((m) => {
-            const o = opened.get(m.id);
-            return o ? { ...m, ...o, sender: m.sender, status: m.status } : m;
-          });
-        }
-        return next;
-      });
-    }, PENDING_RETRY_MS);
-    return () => window.clearInterval(id);
+    };
+    // Keys changed (realtime, via useShareMessageKeys): retry now.
+    const unsubscribe = onTrustChange(() => void retry());
+    const id = window.setInterval(() => void retry(), PENDING_RETRY_MS);
+    return () => {
+      stopped = true;
+      unsubscribe();
+      window.clearInterval(id);
+    };
   }, [user, hasPending]);
 
   // Fetch user's conversations

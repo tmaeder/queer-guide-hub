@@ -224,6 +224,14 @@ describe('e2ee session', () => {
     });
   });
 
+  it('keysChanged tells listeners, so locked messages retry at once', () => {
+    const fn = vi.fn();
+    const off = S.onTrustChange(fn);
+    S.keysChanged(CONV);
+    expect(fn).toHaveBeenCalledTimes(1);
+    off();
+  });
+
   it('shareMissingKeys never registers a device on a browser without one', async () => {
     as('carol');
     expect(await S.shareMissingKeys('carol')).toBe(0);

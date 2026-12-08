@@ -1,16 +1,22 @@
 import { useEffect } from 'react';
+import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
-import { shareMissingKeys } from '@/lib/e2ee/session';
+import { keysChanged, shareMissingKeys } from '@/lib/e2ee/session';
 
-/** How often a visible tab checks for devices waiting on a message key. */
+/** Backstop for missed realtime events: a visible tab checks once a minute. */
 export const SHARE_KEYS_INTERVAL_MS = 60_000;
+
+/** Counter that makes each subscription run's channel topic unique. */
+let run = 0;
 
 /**
  * Hands message keys to participants' new devices from any page, so "this
  * device gets the key the next time another person in this conversation opens
  * Queer Guide" is true. Mounted once, in LayoutShell.
- * ponytail: polls once a minute while visible; a realtime signal on new
- * devices would make it instant if a minute's wait matters.
+ *
+ * Realtime makes it instant: when another participant's device publishes an
+ * epoch (it opened a thread it had no key for), this tab wraps the older epochs
+ * for it; when a wrap arrives, locked messages retry at once.
  */
 export function useShareMessageKeys() {
   const { user } = useAuth();
@@ -18,16 +24,60 @@ export function useShareMessageKeys() {
 
   useEffect(() => {
     if (!userId) return;
-    const run = () => {
-      if (document.visibilityState !== 'visible') return;
-      shareMissingKeys(userId).catch((e) => console.error('E2EE key share failed:', e));
+    let cancelled = false;
+    let sharing = false;
+    let again = false;
+    const share = () => {
+      // One run at a time; a burst of events collapses into one follow-up run.
+      if (sharing) {
+        again = true;
+        return;
+      }
+      sharing = true;
+      shareMissingKeys(userId)
+        .catch((e) => console.error('E2EE key share failed:', e))
+        .finally(() => {
+          sharing = false;
+          if (again && !cancelled) {
+            again = false;
+            share();
+          }
+        });
     };
-    run();
-    const id = window.setInterval(run, SHARE_KEYS_INTERVAL_MS);
-    document.addEventListener('visibilitychange', run);
+    const poll = () => {
+      if (document.visibilityState === 'visible') share();
+    };
+    poll();
+    const id = window.setInterval(poll, SHARE_KEYS_INTERVAL_MS);
+    document.addEventListener('visibilitychange', poll);
+
+    // RLS limits both tables to this user's conversations. Wraps are not
+    // filtered by device: this tab's device may be created after mount (the
+    // first time messages open), and key changes are rare.
+    const onKeys = (payload: { new: unknown }) =>
+      keysChanged((payload.new as { conversation_id: string }).conversation_id);
+    const channel = supabase
+      .channel(`e2ee-keys:${userId}:${++run}`)
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'e2ee_conversation_epochs' },
+        (payload) => {
+          onKeys(payload);
+          if ((payload.new as { created_by: string }).created_by !== userId) share();
+        },
+      )
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'e2ee_key_wraps' },
+        onKeys,
+      )
+      .subscribe();
+
     return () => {
+      cancelled = true;
       window.clearInterval(id);
-      document.removeEventListener('visibilitychange', run);
+      document.removeEventListener('visibilitychange', poll);
+      void supabase.removeChannel(channel);
     };
   }, [userId]);
 }

@@ -449,6 +449,16 @@ export async function shareMissingKeys(me: string): Promise<number> {
   return healed;
 }
 
+/**
+ * A realtime signal that a conversation's keys changed (a new epoch or a new
+ * wrap): drop the cached keys and tell listeners, so locked
+ * messages retry now.
+ */
+export function keysChanged(convId: string): void {
+  invalidate(convId);
+  notify();
+}
+
 const devRow = (me: string, d: StoredDevice): DeviceRow => ({
   id: d.id,
   user_id: me,
