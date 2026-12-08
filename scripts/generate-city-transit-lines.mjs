@@ -631,7 +631,12 @@ function isUnbuilt(tags = {}) {
 function isNotCityTransit(tags = {}) {
   const name = `${tags.name || ''} ${tags.ref || ''}`;
   if (/\bairport\b|\bterminal\b|people[ -]?mover|\bshuttle\b|sky ?train link/i.test(name)) return true;
-  return tags.usage === 'tourism' || tags.tourism === 'yes';
+  if (tags.usage === 'tourism' || tags.tourism === 'yes') return true;
+  // Heritage and tourist trams are rarely tagged usage=tourism, so read the
+  // name. Deliberately narrow: bare "museum"/"historic" also name real
+  // termini (Melbourne 86 to Melbourne Museum, Munich E7, Sacramento's Gold
+  // Line to Historic Folsom), so only words that describe the LINE count.
+  return /touris|heritage tram|museumtram|museumsbahn/i.test(name);
 }
 
 /**
@@ -667,12 +672,37 @@ function lineKey(tags = {}, id) {
 /** Collapse a mode's relations into one polyline per line identity. */
 function groupLines(elements, city) {
   const lines = new Map();
+  // A relation with no `ref` falls back to its colour, so when the other
+  // direction of the same line DOES carry a ref the two get different keys
+  // and one line takes two track colours (Recife's VLT Cabo, one direction
+  // ref'd, the other only coloured). Pair it with the ref'd line that shares
+  // BOTH its wikidata and its colour — never wikidata alone, which on many
+  // systems names the whole network (Bucharest 1/10, Delhi 3/4, Bochum
+  // 101/106 share one) — and only when exactly one such line exists.
+  const refKeysByIdentity = new Map();
+  for (const rel of elements) {
+    const t = rel.tags || {};
+    const colour = (t.colour || t.color || '').toLowerCase();
+    if (!t.ref || !t.wikidata || !colour) continue;
+    const id = `${t.wikidata}|${colour}`;
+    if (!refKeysByIdentity.has(id)) refKeysByIdentity.set(id, new Set());
+    refKeysByIdentity.get(id).add(lineKey(t, rel.id));
+  }
+  const keyFor = (rel) => {
+    const t = rel.tags || {};
+    const colour = (t.colour || t.color || '').toLowerCase();
+    if (!t.ref && t.wikidata && colour) {
+      const keys = refKeysByIdentity.get(`${t.wikidata}|${colour}`);
+      if (keys?.size === 1) return [...keys][0];
+    }
+    return lineKey(t, rel.id);
+  };
   for (const rel of elements) {
     if (isUnbuilt(rel.tags)) continue;
     const pts = assemble(rel);
     if (pts.length < 3) continue;
     if (isNotCityTransit(rel.tags)) continue;
-    const key = lineKey(rel.tags, rel.id);
+    const key = keyFor(rel);
     const projected = project(pts, city.latitude, city.longitude);
     const len = coreLength(projected) || polyLength(projected);
     const cur = lines.get(key);
