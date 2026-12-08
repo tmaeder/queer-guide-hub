@@ -82,7 +82,7 @@ function line(pts: P[], r = 5, bow = 1.6): string {
   return `${d} ${edge(from, pts[pts.length - 1], bow)}`;
 }
 
-const rect = (x1: number, y1: number, x2: number, y2: number, r = 7) =>
+export const rect = (x1: number, y1: number, x2: number, y2: number, r = 7) =>
   poly(
     [
       [x1, y1],
