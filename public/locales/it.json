@@ -2115,7 +2115,19 @@
     "noBio": "{{name}} non ha ancora scritto una bio. Saluta e chiedi.",
     "thisMember": "Questo membro",
     "facts": "Info",
-    "contactNote": "Saluta apre subito un messaggio privato. Aggiungi amicizia invia una richiesta che l'altra persona può accettare o ignorare."
+    "contactNote": "Saluta apre subito un messaggio privato. Aggiungi amicizia invia una richiesta che l'altra persona può accettare o ignorare.",
+    "qr": {
+      "open": "Codice QR del profilo",
+      "title": "Il tuo codice QR del profilo",
+      "description": "Fai scansionare questo codice per aprire il tuo profilo. Chi lo scansiona deve aver effettuato l’accesso.",
+      "alt": "Codice QR che rimanda al tuo profilo",
+      "generating": "Generazione…",
+      "downloadPng": "Scarica PNG",
+      "downloadSvg": "Scarica SVG",
+      "customise": "Personalizza",
+      "hideStyle": "Nascondi opzioni di stile",
+      "reset": "Ripristina stile standard"
+    }
   },
   "groups": {
     "title": "Gruppi",

@@ -3,7 +3,17 @@ import { Navigate, useLocation, useParams, useSearchParams } from 'react-router'
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsTrigger } from '@/components/ui/tabs';
-import { ArrowLeft, Flag, Lock, Settings, Share2, Shield, User } from '@/components/icons';
+import {
+  ArrowLeft,
+  Flag,
+  Lock,
+  ScanLine,
+  Settings,
+  Share2,
+  Shield,
+  User,
+} from '@/components/icons';
+import { ProfileQrDialog } from '@/components/profile/ProfileQrDialog';
 import { ProfileHeader } from '@/components/profile/ProfileHeader';
 import { ScrollableTabList } from '@/components/profile/ScrollableTabList';
 import { UserRelationshipActions } from '@/components/profile/UserRelationshipActions';
@@ -90,6 +100,7 @@ export default function ProfilePage() {
   const status = isOwnProfile ? ownStatus : othersStatus;
   const [statusPickerOpen, setStatusPickerOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
+  const [qrOpen, setQrOpen] = useState(false);
   const [lens, setLens] = useState<ProfileLens>('you');
 
   const ownView = isOwnProfile && lens === 'you';
@@ -334,6 +345,16 @@ export default function ProfilePage() {
                       </LocalizedLink>
                     </Button>
                   )}
+                  {ownView && (
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      onClick={() => setQrOpen(true)}
+                      aria-label={t('profile.qr.open', 'Profile QR code')}
+                    >
+                      <ScanLine size={16} aria-hidden="true" />
+                    </Button>
+                  )}
                   <Button
                     variant="outline"
                     size="icon"
@@ -492,6 +513,14 @@ export default function ProfilePage() {
         )}
       </div>
       {ownView && <StatusPicker open={statusPickerOpen} onOpenChange={setStatusPickerOpen} />}
+      {ownView && qrOpen && (
+        <ProfileQrDialog
+          userId={profile.user_id}
+          username={profile.username}
+          open={qrOpen}
+          onOpenChange={setQrOpen}
+        />
+      )}
       {!isOwnProfile && user && (
         <ReportContentDialog
           open={reportOpen}

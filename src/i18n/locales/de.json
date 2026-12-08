@@ -2298,7 +2298,19 @@
     "noBio": "{{name}} hat noch keine Bio geschrieben. Sag Hallo und frag nach.",
     "thisMember": "Dieses Mitglied",
     "facts": "Über",
-    "contactNote": "„Hallo sagen“ öffnet jetzt eine private Nachricht. „Freund hinzufügen“ sendet eine Anfrage, die die Person annehmen oder ignorieren kann."
+    "contactNote": "„Hallo sagen“ öffnet jetzt eine private Nachricht. „Freund hinzufügen“ sendet eine Anfrage, die die Person annehmen oder ignorieren kann.",
+    "qr": {
+      "open": "Profil-QR-Code",
+      "title": "Dein Profil-QR-Code",
+      "description": "Lass jemanden diesen Code scannen, um dein Profil zu öffnen. Dafür muss die Person angemeldet sein.",
+      "alt": "QR-Code mit Link zu deinem Profil",
+      "generating": "Wird erstellt…",
+      "downloadPng": "PNG herunterladen",
+      "downloadSvg": "SVG herunterladen",
+      "customise": "Anpassen",
+      "hideStyle": "Stiloptionen ausblenden",
+      "reset": "Auf Standard zurücksetzen"
+    }
   },
   "groups": {
     "title": "Gruppen",

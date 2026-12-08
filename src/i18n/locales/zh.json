@@ -2115,7 +2115,19 @@
     "noBio": "{{name}} 还没有写简介。打个招呼问问吧。",
     "thisMember": "这位成员",
     "facts": "关于",
-    "contactNote": "“打招呼”会立即打开私信。“加好友”会发送请求，对方可以接受或忽略。"
+    "contactNote": "“打招呼”会立即打开私信。“加好友”会发送请求，对方可以接受或忽略。",
+    "qr": {
+      "open": "个人资料二维码",
+      "title": "你的个人资料二维码",
+      "description": "让对方扫描即可打开你的个人资料。对方需登录后才能查看。",
+      "alt": "链接到你个人资料的二维码",
+      "generating": "生成中…",
+      "downloadPng": "下载 PNG",
+      "downloadSvg": "下载 SVG",
+      "customise": "自定义",
+      "hideStyle": "隐藏样式选项",
+      "reset": "恢复标准样式"
+    }
   },
   "groups": {
     "title": "群组",
