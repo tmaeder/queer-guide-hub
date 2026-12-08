@@ -178,7 +178,10 @@ begin
      or has_function_privilege('anon', 'public.mfa_recovery_code_consume(uuid, text)', 'EXECUTE') then
     raise exception 'P2 failed: consume is callable by a client role';
   end if;
-  if position('notify_mfa_recovery_used' in pg_get_functiondef('public.mfa_recovery_code_consume(uuid, text)'::regprocedure)) = 0 then
+  -- Comments stripped: the body's own prose could name the call it should make.
+  if position('notify_mfa_recovery_used' in
+              regexp_replace(pg_get_functiondef('public.mfa_recovery_code_consume(uuid, text)'::regprocedure),
+                             '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     raise exception 'P3 failed: consume does not send the recovery email';
   end if;
 end
