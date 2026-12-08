@@ -6,8 +6,10 @@
  * and the inbox list are what a family member, partner or border officer sees.
  */
 
+// The caller's Supabase client. This module stays SDK-import-free, so the
+// client is untyped here; the one query below is the whole contract.
 // deno-lint-ignore no-explicit-any
-type Db = { from: (t: string) => any };
+type Db = { from: (t: string) => any }; // eslint-disable-line @typescript-eslint/no-explicit-any
 
 export const DISCREET_PUSH = {
   title: 'New notification',
