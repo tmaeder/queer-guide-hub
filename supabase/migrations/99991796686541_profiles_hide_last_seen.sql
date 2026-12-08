@@ -67,6 +67,10 @@ $patch$;
 do $verify$
 declare
   v_bad text;
+  -- `db push` logs in as cli_login_postgres and then SET ROLE postgres; RESET ROLE
+  -- would drop back to the login role, which has no USAGE on public. Restore the
+  -- role we started with instead.
+  v_role text := current_user;
 begin
   select string_agg(r || '.' || c, ', ') into v_bad
     from unnest(array['anon','authenticated']) r
@@ -103,7 +107,7 @@ begin
   perform user_id, display_name, avatar_url, bio, location, website, user_mode,
           is_business, verified_identity, created_at
      from public.profiles order by created_at desc limit 1;
-  reset role;
+  execute format('set local role %I', v_role);
 
   if exists (select 1 from public.profiles_column_exposure()) then
     raise exception 'P6 failed: profiles_column_exposure() reports drift: %',
