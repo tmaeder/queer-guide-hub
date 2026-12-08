@@ -1,6 +1,12 @@
 import { uploadStoredFile, signStoredFile, deleteStoredFile } from '@/lib/privateImageStorage';
 /**
- * Document vault — encrypted travel paperwork in Supabase Storage.
+ * Document vault: travel paperwork in private storage.
+ *
+ * NOT end-to-end encrypted, and copy must not say so. Files go through the
+ * `private-images-r2` edge function to a private bucket; the provider encrypts
+ * them at rest, but the service can read them. Until 2026-12-08 this header
+ * read "encrypted travel paperwork" and the upload dialog "Only you can read
+ * it" - both claims the code did not back.
  *
  * Layout:
  *   `trip-documents/{user_id}/{document_id}.{ext}` — file lives here.

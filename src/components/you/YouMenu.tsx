@@ -43,7 +43,7 @@ export function YouMenuBody({
   besideClose?: boolean;
 }) {
   const { t } = useTranslation();
-  const { user, signOut } = useAuth();
+  const { user, requestSignOut } = useAuth();
   const { profile } = useProfile();
   const { isAdmin, isModerator } = useAdminRoles();
   const [section, setSection] = useState<SettingsSection | null>(null);
@@ -179,7 +179,7 @@ export function YouMenuBody({
           type="button"
           onClick={() => {
             onNavigate();
-            void signOut();
+            requestSignOut();
           }}
           className="ms-auto flex min-h-11 items-center gap-2.5 rounded-element px-2.5 text-13 font-bold text-destructive transition-colors hover:bg-destructive/10"
         >

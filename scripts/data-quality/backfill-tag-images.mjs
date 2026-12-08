@@ -90,7 +90,7 @@ async function invoke(body, timeoutMs = 300000) {
   for (let i = 0; i < 80; i++) {
     await sleep(5000)
     const r = await sql(
-      `select status_code, content, error_msg from net._http_response where id = ${requestId}`,
+      `select status_code, content, error_msg from net._http_response where id = ${requestId} and created > now() - interval '1 hour'`,
     )
     const row = r?.[0]
     if (!row) continue

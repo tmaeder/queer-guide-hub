@@ -87,7 +87,7 @@ async function driveBatch() {
   for (let i = 0; i < 30; i++) {
     await new Promise(r => setTimeout(r, 5000))
     const resp = await sql(
-      `select status_code, left(content, 400) as body from net._http_response where id = ${reqId}`,
+      `select status_code, left(content, 400) as body from net._http_response where id = ${reqId} and created > now() - interval '1 hour'`,
     )
     if (resp.length > 0 && resp[0].status_code != null) return resp[0]
   }

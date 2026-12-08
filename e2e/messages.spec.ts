@@ -504,6 +504,19 @@ test.describe('/messages — unified inbox (signed in)', () => {
     });
   });
 
+  test('chat: disappearing-message timer sends the chosen duration', async ({ page }) => {
+    await gotoSeedConversation(page);
+    await page.getByRole('button', { name: /^disappearing messages/i }).click();
+    await expect(page.getByRole('menuitemradio', { name: 'Off' })).toBeVisible();
+    await page.getByRole('menuitemradio', { name: '7 days' }).click();
+    const guard = deliveryGuards.get(page)!;
+    await expect.poll(() => guard.ttlRequests.length).toBe(1);
+    expect(guard.ttlRequests[0]).toEqual({
+      p_conversation: SEED.conversationId,
+      p_seconds: 604800,
+    });
+  });
+
   test('chat: reply affordance shows the reply banner', async ({ page }) => {
     await gotoSeedConversation(page);
     const bubble = page

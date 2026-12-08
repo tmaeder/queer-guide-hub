@@ -26,6 +26,15 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (_key: string, fallback?: string) => fallback ?? _key }),
 }));
 vi.mock('@/hooks/useMeta', () => ({ useMeta: () => {} }));
+vi.mock('@/hooks/useProfilePage', () => ({
+  useProfilePage: () => ({ data: null }),
+  recordProfileHit: () => {},
+}));
+vi.mock('@/components/profile/ProfileLinkPageParts', () => ({
+  FeaturedEventsList: () => null,
+  ProfileStatsCard: () => null,
+}));
+
 vi.mock('@/hooks/useSecurePublicProfile', () => ({
   useSecurePublicProfile: () => ({
     profile: state.missing ? null : { ...profile, user_id: state.target },

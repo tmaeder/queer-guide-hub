@@ -28,7 +28,7 @@ import {
   User,
   Users,
 } from '@/components/icons';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { PRIDE_FLAGS, flagById } from '@/lib/flags';
 import { FlagSwatch } from '@/components/tags/FlagSwatch';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
@@ -94,82 +94,72 @@ const COMING_OUT_ICONS = {
   not_applicable: icon(Minus),
 };
 
-const GENDER_OPTIONS = [
-  { value: 'woman', label: 'Woman' },
-  { value: 'man', label: 'Man' },
-  { value: 'non_binary', label: 'Non-binary' },
-  { value: 'genderfluid', label: 'Genderfluid' },
-  { value: 'agender', label: 'Agender' },
-  { value: 'bigender', label: 'Bigender' },
-  { value: 'genderqueer', label: 'Genderqueer' },
-  { value: 'demigender', label: 'Demigender' },
-  { value: 'transgender_woman', label: 'Transgender woman' },
-  { value: 'transgender_man', label: 'Transgender man' },
-  { value: 'two_spirit', label: 'Two-Spirit' },
-  { value: 'questioning', label: 'Questioning' },
-  { value: 'prefer_not_to_say', label: 'Prefer not to say' },
-  { value: 'other', label: 'Other' },
+// Stored values only; labels are built (translated) inside the component.
+const GENDER_VALUES = [
+  'woman',
+  'man',
+  'non_binary',
+  'genderfluid',
+  'agender',
+  'bigender',
+  'genderqueer',
+  'demigender',
+  'transgender_woman',
+  'transgender_man',
+  'two_spirit',
+  'questioning',
+  'prefer_not_to_say',
+  'other',
 ];
-
-const ORIENTATION_OPTIONS = [
-  { value: 'straight', label: 'Straight' },
-  { value: 'gay', label: 'Gay' },
-  { value: 'lesbian', label: 'Lesbian' },
-  { value: 'bisexual', label: 'Bisexual' },
-  { value: 'pansexual', label: 'Pansexual' },
-  { value: 'asexual', label: 'Asexual' },
-  { value: 'demisexual', label: 'Demisexual' },
-  { value: 'queer', label: 'Queer' },
-  { value: 'questioning', label: 'Questioning' },
-  { value: 'prefer_not_to_say', label: 'Prefer not to say' },
-  { value: 'other', label: 'Other' },
+const ORIENTATION_VALUES = [
+  'straight',
+  'gay',
+  'lesbian',
+  'bisexual',
+  'pansexual',
+  'asexual',
+  'demisexual',
+  'queer',
+  'questioning',
+  'prefer_not_to_say',
+  'other',
 ];
-
-const CHOSEN_FAMILY_OPTIONS = [
-  { value: 'involved', label: 'Involved in chosen family' },
-  { value: 'building', label: 'Building chosen family' },
-  { value: 'seeking', label: 'Seeking chosen family' },
-  { value: 'not_applicable', label: 'Not applicable' },
-  { value: 'prefer_not_to_say', label: 'Prefer not to say' },
+const CHOSEN_FAMILY_VALUES = [
+  'involved',
+  'building',
+  'seeking',
+  'not_applicable',
+  'prefer_not_to_say',
 ];
-
-const COMING_OUT_OPTIONS = [
-  { value: 'out', label: 'Out' },
-  { value: 'partially_out', label: 'Partially out' },
-  { value: 'not_out', label: 'Not out' },
-  { value: 'not_applicable', label: 'Not applicable' },
+const COMING_OUT_VALUES = ['out', 'partially_out', 'not_out', 'not_applicable'];
+const ROMANTIC_ORIENTATION_VALUES = [
+  'heteroromantic',
+  'homoromantic',
+  'biromantic',
+  'panromantic',
+  'aromantic',
+  'demiromantic',
+  'greyromantic',
+  'queerplatonic',
+  'questioning',
+  'prefer_not_to_say',
+  'other',
 ];
-
-const ROMANTIC_ORIENTATION_OPTIONS = [
-  { value: 'heteroromantic', label: 'Heteroromantic' },
-  { value: 'homoromantic', label: 'Homoromantic' },
-  { value: 'biromantic', label: 'Biromantic' },
-  { value: 'panromantic', label: 'Panromantic' },
-  { value: 'aromantic', label: 'Aromantic' },
-  { value: 'demiromantic', label: 'Demiromantic' },
-  { value: 'greyromantic', label: 'Greyromantic' },
-  { value: 'queerplatonic', label: 'Queerplatonic' },
-  { value: 'questioning', label: 'Questioning' },
-  { value: 'prefer_not_to_say', label: 'Prefer not to say' },
-  { value: 'other', label: 'Other' },
+const RELATIONSHIP_STATUS_VALUES = [
+  'single',
+  'taken',
+  'its_complicated',
+  'open_to_explore',
+  'prefer_not_to_say',
 ];
-
-const RELATIONSHIP_STATUS_OPTIONS = [
-  { value: 'single', label: 'Single' },
-  { value: 'taken', label: 'Taken' },
-  { value: 'its_complicated', label: "It's complicated" },
-  { value: 'open_to_explore', label: 'Open to explore' },
-  { value: 'prefer_not_to_say', label: 'Prefer not to say' },
-];
-
-const RELATIONSHIP_STYLE_OPTIONS = [
-  { value: 'monogamous', label: 'Monogamous' },
-  { value: 'polyamorous', label: 'Polyamorous' },
-  { value: 'relationship_anarchist', label: 'Relationship anarchist' },
-  { value: 'open_relationship', label: 'Open relationship' },
-  { value: 'swinging', label: 'Swinging' },
-  { value: 'exploring', label: 'Exploring' },
-  { value: 'prefer_not_to_say', label: 'Prefer not to say' },
+const RELATIONSHIP_STYLE_VALUES = [
+  'monogamous',
+  'polyamorous',
+  'relationship_anarchist',
+  'open_relationship',
+  'swinging',
+  'exploring',
+  'prefer_not_to_say',
 ];
 
 interface IdentityTabProps {
@@ -203,7 +193,7 @@ function FlagPicker({
     <div
       className="-mx-1 flex snap-x gap-1.5 overflow-x-auto px-1 pb-2"
       role="group"
-      aria-label="Pride flags"
+      aria-label={t('settings.identity.prideFlagsAria', { defaultValue: 'Pride flags' })}
     >
       {PRIDE_FLAGS.filter((flag) => {
         const terms = referenceTaxonomyRows('pride_flag');
@@ -247,56 +237,146 @@ export function IdentityTab({
   onComingOutChange,
   onFlagsChange,
 }: IdentityTabProps) {
+  const { t } = useTranslation();
+  const optionLabels: Record<string, string> = {
+    woman: t('settings.identity.options.woman', { defaultValue: 'Woman' }),
+    man: t('settings.identity.options.man', { defaultValue: 'Man' }),
+    non_binary: t('settings.identity.options.nonBinary', { defaultValue: 'Non-binary' }),
+    genderfluid: t('settings.identity.options.genderfluid', { defaultValue: 'Genderfluid' }),
+    agender: t('settings.identity.options.agender', { defaultValue: 'Agender' }),
+    bigender: t('settings.identity.options.bigender', { defaultValue: 'Bigender' }),
+    genderqueer: t('settings.identity.options.genderqueer', { defaultValue: 'Genderqueer' }),
+    demigender: t('settings.identity.options.demigender', { defaultValue: 'Demigender' }),
+    transgender_woman: t('settings.identity.options.transgenderWoman', {
+      defaultValue: 'Transgender woman',
+    }),
+    transgender_man: t('settings.identity.options.transgenderMan', {
+      defaultValue: 'Transgender man',
+    }),
+    two_spirit: t('settings.identity.options.twoSpirit', { defaultValue: 'Two-Spirit' }),
+    questioning: t('settings.identity.options.questioning', { defaultValue: 'Questioning' }),
+    prefer_not_to_say: t('settings.identity.options.preferNotToSay', {
+      defaultValue: 'Prefer not to say',
+    }),
+    other: t('settings.identity.options.other', { defaultValue: 'Other' }),
+    straight: t('settings.identity.options.straight', { defaultValue: 'Straight' }),
+    gay: t('settings.identity.options.gay', { defaultValue: 'Gay' }),
+    lesbian: t('settings.identity.options.lesbian', { defaultValue: 'Lesbian' }),
+    bisexual: t('settings.identity.options.bisexual', { defaultValue: 'Bisexual' }),
+    pansexual: t('settings.identity.options.pansexual', { defaultValue: 'Pansexual' }),
+    asexual: t('settings.identity.options.asexual', { defaultValue: 'Asexual' }),
+    demisexual: t('settings.identity.options.demisexual', { defaultValue: 'Demisexual' }),
+    queer: t('settings.identity.options.queer', { defaultValue: 'Queer' }),
+    involved: t('settings.identity.options.chosenFamilyInvolved', {
+      defaultValue: 'Involved in chosen family',
+    }),
+    building: t('settings.identity.options.chosenFamilyBuilding', {
+      defaultValue: 'Building chosen family',
+    }),
+    seeking: t('settings.identity.options.chosenFamilySeeking', {
+      defaultValue: 'Seeking chosen family',
+    }),
+    not_applicable: t('settings.identity.options.notApplicable', {
+      defaultValue: 'Not applicable',
+    }),
+    out: t('settings.identity.options.out', { defaultValue: 'Out' }),
+    partially_out: t('settings.identity.options.partiallyOut', { defaultValue: 'Partially out' }),
+    not_out: t('settings.identity.options.notOut', { defaultValue: 'Not out' }),
+    heteroromantic: t('settings.identity.options.heteroromantic', {
+      defaultValue: 'Heteroromantic',
+    }),
+    homoromantic: t('settings.identity.options.homoromantic', { defaultValue: 'Homoromantic' }),
+    biromantic: t('settings.identity.options.biromantic', { defaultValue: 'Biromantic' }),
+    panromantic: t('settings.identity.options.panromantic', { defaultValue: 'Panromantic' }),
+    aromantic: t('settings.identity.options.aromantic', { defaultValue: 'Aromantic' }),
+    demiromantic: t('settings.identity.options.demiromantic', { defaultValue: 'Demiromantic' }),
+    greyromantic: t('settings.identity.options.greyromantic', { defaultValue: 'Greyromantic' }),
+    queerplatonic: t('settings.identity.options.queerplatonic', {
+      defaultValue: 'Queerplatonic',
+    }),
+    single: t('settings.identity.options.single', { defaultValue: 'Single' }),
+    taken: t('settings.identity.options.taken', { defaultValue: 'Taken' }),
+    its_complicated: t('settings.identity.options.itsComplicated', {
+      defaultValue: "It's complicated",
+    }),
+    open_to_explore: t('settings.identity.options.openToExplore', {
+      defaultValue: 'Open to explore',
+    }),
+    monogamous: t('settings.identity.options.monogamous', { defaultValue: 'Monogamous' }),
+    polyamorous: t('settings.identity.options.polyamorous', { defaultValue: 'Polyamorous' }),
+    relationship_anarchist: t('settings.identity.options.relationshipAnarchist', {
+      defaultValue: 'Relationship anarchist',
+    }),
+    open_relationship: t('settings.identity.options.openRelationship', {
+      defaultValue: 'Open relationship',
+    }),
+    swinging: t('settings.identity.options.swinging', { defaultValue: 'Swinging' }),
+    exploring: t('settings.identity.options.exploring', { defaultValue: 'Exploring' }),
+    yes: t('settings.identity.options.yes', { defaultValue: 'Yes' }),
+    no: t('settings.identity.options.no', { defaultValue: 'No' }),
+    self_diagnosed: t('settings.identity.options.selfDiagnosed', {
+      defaultValue: 'Self diagnosed',
+    }),
+  };
+  const options = (values: string[]) =>
+    values.map((value) => ({ value, label: optionLabels[value] ?? value }));
+  // Seed options live in a shared JSON; translate their labels here.
+  const localized = (seed: { value: string; label: string }[]) =>
+    seed.map((o) => ({ ...o, label: optionLabels[o.value] ?? o.label }));
+
   const genderOptions = useClassificationOptions(
     'gender',
-    GENDER_OPTIONS,
+    options(GENDER_VALUES),
     formData.gender_identity,
   );
   const orientationOptions = useClassificationOptions(
     'orientation',
-    ORIENTATION_OPTIONS,
+    options(ORIENTATION_VALUES),
     formData.sexual_orientation,
   );
   const chosen_familyOptions = useClassificationOptions(
     'chosen_family',
-    CHOSEN_FAMILY_OPTIONS,
+    options(CHOSEN_FAMILY_VALUES),
     formData.chosen_family_status,
   );
   const coming_outOptions = useClassificationOptions(
     'coming_out',
-    COMING_OUT_OPTIONS,
+    options(COMING_OUT_VALUES),
     Object.values(formData.coming_out_status),
   );
   const romantic_orientationOptions = useClassificationOptions(
     'romantic_orientation',
-    ROMANTIC_ORIENTATION_OPTIONS,
+    options(ROMANTIC_ORIENTATION_VALUES),
     formData.romantic_orientation,
   );
   const relationship_statusOptions = useClassificationOptions(
     'relationship_status',
-    RELATIONSHIP_STATUS_OPTIONS,
+    options(RELATIONSHIP_STATUS_VALUES),
     formData.current_relationship_status,
   );
   const relationship_styleOptions = useClassificationOptions(
     'relationship_style',
-    RELATIONSHIP_STYLE_OPTIONS,
+    options(RELATIONSHIP_STYLE_VALUES),
     formData.relationship_style,
   );
   const disabilityOptions = useClassificationOptions(
     'profile_disability_status',
-    legacyProfileOptions.profile_disability_status,
+    localized(legacyProfileOptions.profile_disability_status),
     formData.disability_status,
   );
   const neurodivergenceOptions = useClassificationOptions(
     'profile_neurodivergent_status',
-    legacyProfileOptions.profile_neurodivergent_status,
+    localized(legacyProfileOptions.profile_neurodivergent_status),
     formData.neurodivergent_status,
   );
+  const notAnswered = t('settings.identity.notAnswered', { defaultValue: 'Not answered' });
   return (
     <div className="flex flex-col gap-6">
       <Card>
         <CardHeader>
-          <CardTitle icon={Fingerprint}>Identity</CardTitle>
+          <CardTitle icon={Fingerprint}>
+            {t('settings.identity.identityTitle', { defaultValue: 'Identity' })}
+          </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
@@ -304,7 +384,7 @@ export function IdentityTab({
               id="gender_identity"
               fieldIcon={icon(Sparkles)}
               icons={GENDER_FLAGS}
-              label="Gender identity"
+              label={t('settings.identity.genderIdentity', { defaultValue: 'Gender identity' })}
               value={formData.gender_identity}
               onChange={(v) => onChange('gender_identity', v)}
               options={genderOptions}
@@ -313,7 +393,9 @@ export function IdentityTab({
               id="sexual_orientation"
               fieldIcon={icon(Heart)}
               icons={ORIENTATION_FLAGS}
-              label="Sexual orientation"
+              label={t('settings.identity.sexualOrientation', {
+                defaultValue: 'Sexual orientation',
+              })}
               value={formData.sexual_orientation}
               onChange={(v) => onChange('sexual_orientation', v)}
               options={orientationOptions}
@@ -322,7 +404,9 @@ export function IdentityTab({
               id="romantic_orientation"
               fieldIcon={icon(HeartHandshake)}
               icons={ROMANTIC_FLAGS}
-              label="Romantic orientation"
+              label={t('settings.identity.romanticOrientation', {
+                defaultValue: 'Romantic orientation',
+              })}
               value={formData.romantic_orientation}
               onChange={(v) => onChange('romantic_orientation', v)}
               options={romantic_orientationOptions}
@@ -332,9 +416,15 @@ export function IdentityTab({
       </Card>
       <Card>
         <CardHeader>
-          <CardTitle icon={Flag}>Flags</CardTitle>
+          <CardTitle icon={Flag}>
+            {t('settings.identity.flagsTitle', { defaultValue: 'Flags' })}
+          </CardTitle>
           <p className="text-sm text-muted-foreground">
-            Shown on your profile. Up to {MAX_IDENTITY_FLAGS}. Who sees them is set under Privacy.
+            {t('settings.identity.flagsDescription', {
+              defaultValue:
+                'Shown on your profile. Up to {{max}}. Who sees them, and whether they ring your avatar, is set under Privacy.',
+              max: MAX_IDENTITY_FLAGS,
+            })}
           </p>
         </CardHeader>
         <CardContent>
@@ -343,9 +433,14 @@ export function IdentityTab({
       </Card>
       <Card>
         <CardHeader>
-          <CardTitle icon={DoorOpen}>Coming out</CardTitle>
+          <CardTitle icon={DoorOpen}>
+            {t('settings.identity.comingOutTitle', { defaultValue: 'Coming out' })}
+          </CardTitle>
           <p className="text-sm text-muted-foreground">
-            This information is private by default and only visible to people you choose.
+            {t('settings.identity.comingOutDescription', {
+              defaultValue:
+                'This information is private by default and only visible to people you choose.',
+            })}
           </p>
         </CardHeader>
         <CardContent>
@@ -354,8 +449,8 @@ export function IdentityTab({
               id="coming_out_family"
               fieldIcon={icon(Home)}
               icons={COMING_OUT_ICONS}
-              label="Family"
-              placeholder="Not answered"
+              label={t('settings.identity.comingOutFamily', { defaultValue: 'Family' })}
+              placeholder={notAnswered}
               value={formData.coming_out_status.family}
               onChange={(v) => onComingOutChange('family', v)}
               options={coming_outOptions}
@@ -364,8 +459,8 @@ export function IdentityTab({
               id="coming_out_friends"
               fieldIcon={icon(Users)}
               icons={COMING_OUT_ICONS}
-              label="Friends"
-              placeholder="Not answered"
+              label={t('settings.identity.comingOutFriends', { defaultValue: 'Friends' })}
+              placeholder={notAnswered}
               value={formData.coming_out_status.friends}
               onChange={(v) => onComingOutChange('friends', v)}
               options={coming_outOptions}
@@ -375,8 +470,8 @@ export function IdentityTab({
               id="coming_out_work"
               fieldIcon={icon(Briefcase)}
               icons={COMING_OUT_ICONS}
-              label="Work or school"
-              placeholder="Not answered"
+              label={t('settings.identity.comingOutWork', { defaultValue: 'Work or school' })}
+              placeholder={notAnswered}
               value={formData.coming_out_status.work}
               onChange={(v) => onComingOutChange('work', v)}
               options={coming_outOptions}
@@ -385,8 +480,8 @@ export function IdentityTab({
               id="coming_out_public"
               fieldIcon={icon(Globe)}
               icons={COMING_OUT_ICONS}
-              label="Public"
-              placeholder="Not answered"
+              label={t('settings.identity.comingOutPublic', { defaultValue: 'Public' })}
+              placeholder={notAnswered}
               value={formData.coming_out_status.public}
               onChange={(v) => onComingOutChange('public', v)}
               options={coming_outOptions}
@@ -396,13 +491,17 @@ export function IdentityTab({
       </Card>
       <Card>
         <CardHeader>
-          <CardTitle icon={HeartHandshake}>Relationships</CardTitle>
+          <CardTitle icon={HeartHandshake}>
+            {t('settings.identity.relationshipsTitle', { defaultValue: 'Relationships' })}
+          </CardTitle>
           <p className="text-sm text-muted-foreground">
-            Dating and intimacy preferences live in{' '}
-            <LocalizedLink to="/settings/dating" className="underline underline-offset-4">
-              Dating &amp; 18+
-            </LocalizedLink>
-            .
+            <Trans
+              i18nKey="settings.identity.relationshipsDescription"
+              defaults="Dating and intimacy preferences live in <1>Dating & 18+</1>."
+              components={{
+                1: <LocalizedLink to="/settings/dating" className="underline underline-offset-4" />,
+              }}
+            />
           </p>
         </CardHeader>
         <CardContent>
@@ -411,7 +510,7 @@ export function IdentityTab({
               id="current_relationship_status"
               fieldIcon={icon(Heart)}
               icons={RELATIONSHIP_STATUS_ICONS}
-              label="Current status"
+              label={t('settings.identity.currentStatus', { defaultValue: 'Current status' })}
               value={formData.current_relationship_status}
               onChange={(v) => onChange('current_relationship_status', v)}
               options={relationship_statusOptions}
@@ -420,7 +519,9 @@ export function IdentityTab({
               id="relationship_style"
               fieldIcon={icon(Network)}
               icons={RELATIONSHIP_STYLE_ICONS}
-              label="Relationship style"
+              label={t('settings.identity.relationshipStyle', {
+                defaultValue: 'Relationship style',
+              })}
               value={formData.relationship_style}
               onChange={(v) => onChange('relationship_style', v)}
               options={relationship_styleOptions}
@@ -428,7 +529,7 @@ export function IdentityTab({
             <SelectField
               id="chosen_family_status"
               fieldIcon={icon(Users)}
-              label="Chosen family"
+              label={t('settings.identity.chosenFamily', { defaultValue: 'Chosen family' })}
               value={formData.chosen_family_status}
               onChange={(v) => onChange('chosen_family_status', v)}
               options={chosen_familyOptions}
@@ -438,9 +539,15 @@ export function IdentityTab({
       </Card>
       <Card>
         <CardHeader>
-          <CardTitle icon={Accessibility}>Disability & neurodivergence</CardTitle>
+          <CardTitle icon={Accessibility}>
+            {t('settings.identity.disabilityTitle', {
+              defaultValue: 'Disability & neurodivergence',
+            })}
+          </CardTitle>
           <p className="text-sm text-muted-foreground">
-            Optional. Shown with your identity, under the same Privacy setting.
+            {t('settings.identity.disabilityDescription', {
+              defaultValue: 'Optional. Shown with your identity, under the same Privacy setting.',
+            })}
           </p>
         </CardHeader>
         <CardContent>
@@ -448,7 +555,7 @@ export function IdentityTab({
             <SelectField
               id="disability_status"
               fieldIcon={icon(Accessibility)}
-              label="Disability"
+              label={t('settings.identity.disability', { defaultValue: 'Disability' })}
               options={disabilityOptions}
               value={formData.disability_status}
               onChange={(v) => onChange('disability_status', v)}
@@ -456,7 +563,7 @@ export function IdentityTab({
             <SelectField
               id="neurodivergent_status"
               fieldIcon={icon(Lightbulb)}
-              label="Neurodivergence"
+              label={t('settings.identity.neurodivergence', { defaultValue: 'Neurodivergence' })}
               options={neurodivergenceOptions}
               value={formData.neurodivergent_status}
               onChange={(v) => onChange('neurodivergent_status', v)}

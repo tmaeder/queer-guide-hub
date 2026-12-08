@@ -10,6 +10,7 @@ import { fromHeader, getEmailBranding, wrapHtml } from "../_shared/branding.ts";
  */
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.50.5";
 import { isEmailConfigured, sendEmail } from "../_shared/email.ts";
+import { emailFor } from "../_shared/discreet.ts";
 import {
   getCorsHeaders,
   requireInternalOrAdmin,
@@ -78,15 +79,18 @@ Deno.serve(async (req) => {
     const message = unreadMessageEmail(c.unread_count);
     try {
       const branding = await getEmailBranding();
+      const mail = await emailFor(admin, c.user_id, {
+        from: fromHeader(branding),
+        subject: message.subject,
+        html: wrapHtml(message.html, branding),
+        text: message.text,
+      }, "https://queer.guide/messages");
       await sendEmail({
         idempotencyKey: `dm-digest:${c.user_id}:${today}`,
         recipientUserId: c.user_id,
         templateKey: "dm_digest",
-        from: fromHeader(branding),
         to: [c.email],
-        subject: message.subject,
-        html: wrapHtml(message.html, branding),
-        text: message.text,
+        ...mail,
       });
       await admin.from("push_sent").insert({
         user_id: c.user_id,

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
+import { DiscreetModePrompt } from '@/components/safety/DiscreetModePrompt';
 import { usePushSubscription } from '@/hooks/usePushSubscription';
 import { useProfile } from '@/hooks/useProfile';
 
@@ -16,8 +17,7 @@ import { useProfile } from '@/hooks/useProfile';
  */
 export function PushNotificationSettings() {
   const { t } = useTranslation();
-  const { supported, subscribed, pending, subscribe, unsubscribe, error } =
-    usePushSubscription();
+  const { supported, subscribed, pending, subscribe, unsubscribe, error } = usePushSubscription();
   const { profile, updateProfile } = useProfile();
   const dmPushEnabled = Boolean((profile as { dm_push_enabled?: boolean } | null)?.dm_push_enabled);
 
@@ -38,9 +38,7 @@ export function PushNotificationSettings() {
                 'Get a browser notification 30 minutes before each reservation.',
               )}
             </p>
-            {error && (
-              <p className="text-destructive text-13 mb-2">{error}</p>
-            )}
+            {error && <p className="text-destructive text-13 mb-2">{error}</p>}
           </div>
           <Button
             variant={subscribed ? 'outline' : 'default'}
@@ -72,6 +70,17 @@ export function PushNotificationSettings() {
                 >[0])
               }
               aria-label={t('settings.push.dm.title', 'Direct messages')}
+            />
+          </div>
+        )}
+        {subscribed && (
+          <div className="mt-4">
+            <DiscreetModePrompt
+              mode="link"
+              reason={t('safety.discreetPrompt.pushReason', {
+                defaultValue:
+                  'Notifications now show who wrote and what they said, on a screen others may see.',
+              })}
             />
           </div>
         )}

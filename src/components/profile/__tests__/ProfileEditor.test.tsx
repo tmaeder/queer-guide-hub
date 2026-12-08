@@ -41,10 +41,20 @@ vi.mock('@/components/profile/settings/ModerationSettings', () => ({
   ModerationSettings: () => null,
 }));
 vi.mock('@/components/profile/settings/DangerZone', () => ({ DangerZone: () => null }));
+vi.mock('@/components/profile/settings/TwoFactorSettings', () => ({
+  TwoFactorSettings: () => <div>Two-factor sign-in</div>,
+}));
+vi.mock('@/components/profile/settings/SecurityOverview', () => ({
+  SecurityOverview: () => <div>Your protections</div>,
+}));
+vi.mock('@/components/profile/settings/SignedInSessions', () => ({
+  SignedInSessions: () => <div>Signed-in sessions</div>,
+}));
 vi.mock('@/components/profile/settings/MessageDevicesSettings', () => ({
   MessageDevicesSettings: () => <div>Message devices</div>,
 }));
 vi.mock('@/components/profile/PhotoGallery', () => ({ PhotoGallery: () => null }));
+vi.mock('@/components/profile/settings/LinkPageSettings', () => ({ LinkPageSettings: () => null }));
 vi.mock('@/components/kinks/KinkVisibilitySettings', () => ({
   KinkVisibilitySettings: () => null,
 }));

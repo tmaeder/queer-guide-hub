@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 const useMyIntimateProfile = vi.fn();
 const useOptOutIntimateProfile = vi.fn(() => ({ mutateAsync: vi.fn(), isPending: false }));
 const upsertMutate = vi.fn();
+const worn = vi.hoisted(() => ({ current: {} as Record<string, string> }));
 
 vi.mock('@/hooks/useIntimateProfile', () => ({
   useMyIntimateProfile: (...a: unknown[]) => useMyIntimateProfile(...a),
@@ -23,7 +24,7 @@ vi.mock('@/components/intimate/HankyCodePicker', () => ({ HankyCodePicker: () =>
 vi.mock('@/hooks/useHankySignals', () => ({
   roleFromHanky: () => [],
   useHankyVariants: () => ({ data: [] }),
-  useMyHankySignals: () => ({ data: {} }),
+  useMyHankySignals: () => ({ data: worn.current }),
 }));
 vi.mock('@/hooks/useKinkRatings', () => ({ useMyKinkRatings: () => ({ data: new Map() }) }));
 vi.mock('@/hooks/useKinkTaxonomy', () => ({ useKinkTaxonomy: () => ({ data: undefined }) }));
@@ -43,6 +44,8 @@ function wrap(node: React.ReactNode) {
 describe('IntimateTab', () => {
   beforeEach(() => {
     useMyIntimateProfile.mockReset();
+    upsertMutate.mockReset();
+    worn.current = {};
   });
 
   it('shows CTA when not opted-in', () => {
@@ -103,6 +106,18 @@ describe('IntimateTab', () => {
     expect(screen.queryByRole('slider', { name: 'Age band' })).toBeNull();
     expect(screen.getByText('30-34')).toBeInTheDocument();
     expect(upsertMutate).toHaveBeenCalledWith({ age_band: '30-34' });
+  });
+
+  it('has no hanky avatar switch; points to Decorate my avatar under Privacy', () => {
+    const now = new Date().toISOString();
+    useMyIntimateProfile.mockReturnValue({
+      data: { opted_in_at: now, consent_18plus_at: now, genitalia: 'vulva', role: [] },
+      isLoading: false,
+    });
+    worn.current = { 'variant-red': 'left' };
+    render(wrap(<IntimateTab />));
+    expect(screen.queryByRole('switch', { name: /avatar/i })).toBeNull();
+    expect(screen.getByText(/turn on Decorate my avatar under Privacy/)).toBeInTheDocument();
   });
 
   it('shows loading state', () => {

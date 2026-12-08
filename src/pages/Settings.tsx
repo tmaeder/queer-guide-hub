@@ -11,7 +11,12 @@ import { lazyRetry } from '@/utils/lazyRetry';
 import { cn } from '@/lib/utils';
 import { DEFAULT_LOCALE, isSupportedLocale } from '@/i18n/languages';
 import { ArrowLeft, ArrowRight } from '@/components/icons';
-import { SETTINGS_GROUPS as GROUPS, SETTINGS_NAV as NAV } from '@/components/profile/settingsNav';
+import {
+  SETTINGS_GROUPS as GROUPS,
+  SETTINGS_NAV as NAV,
+  useSettingsGroupLabels,
+  useSettingsSectionTitles,
+} from '@/components/profile/settingsNav';
 import {
   isSettingsSection,
   legacySettingsDestination,
@@ -35,7 +40,9 @@ export default function Settings({ section: sectionProp }: { section?: SettingsS
   const [searchParams] = useSearchParams();
   const navigate = useLocalizedNavigate();
   const editorRef = useRef<ProfileEditorHandle>(null);
-  useMeta({ title: 'Settings', noIndex: true });
+  const titles = useSettingsSectionTitles();
+  const groupLabels = useSettingsGroupLabels();
+  useMeta({ title: t('settings.title', 'Settings'), noIndex: true });
 
   if (loading) return <PageLoadingState variant="list" count={3} />;
   const prefix =
@@ -66,7 +73,7 @@ export default function Settings({ section: sectionProp }: { section?: SettingsS
 
   const section: SettingsSection = isSettingsSection(params.section) ? params.section : 'profile';
   const showIndexOnMobile = !params.section;
-  const label = (s: SettingsSection) => t(`settings.sections.${s}.title`, NAV[s].label);
+  const label = (s: SettingsSection) => titles[s];
 
   // Flush any pending autosave before leaving the open section.
   const go = async (event: MouseEvent<HTMLAnchorElement>, target: SettingsSection) => {
@@ -102,7 +109,7 @@ export default function Settings({ section: sectionProp }: { section?: SettingsS
               {GROUPS.map((group) => (
                 <div key={group.label} className="flex flex-col gap-1">
                   <p className="px-4 text-2xs font-bold uppercase tracking-wide text-muted-foreground">
-                    {t(`settings.groups.${group.label.toLowerCase()}`, group.label)}
+                    {groupLabels[group.label] ?? group.label}
                   </p>
                   <ul className="m-0 flex list-none flex-col gap-1 p-0">
                     {group.sections.map((s) => {

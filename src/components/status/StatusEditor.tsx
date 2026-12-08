@@ -142,7 +142,7 @@ function TravelSection({ onDone }: { onDone?: () => void }) {
       <Plane className="h-4 w-4 text-muted-foreground" aria-hidden />
       <span className="text-sm">
         {t('people.intent.travelSuggest', {
-          defaultValue: 'Heading to {{city}} — let others going there find you',
+          defaultValue: 'Heading to {{city}}? Let others going there find you.',
           city: derived?.cityName,
         })}
       </span>

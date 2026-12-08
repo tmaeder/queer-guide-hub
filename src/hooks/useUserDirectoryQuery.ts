@@ -17,7 +17,6 @@ export type Profile = {
   occupation?: string | null;
   education?: string | null;
   created_at?: string | null;
-  last_active_at?: string | null;
   gender_identity?: string | null;
   website?: string | null;
   interests?: string[] | null;
@@ -33,7 +32,7 @@ export interface UserFilters {
   genderIdentity: string;
   isVerified: boolean;
   isBusiness: boolean;
-  sortBy: 'newest' | 'oldest' | 'alphabetical' | 'last_active' | 'match';
+  sortBy: 'newest' | 'oldest' | 'alphabetical' | 'match';
 }
 
 export const defaultUserFilters: UserFilters = {
@@ -92,7 +91,7 @@ export const PROFILE_PAGE_SIZE = 60;
  * the rest of the card sits behind `isAuthed` in UserDirectoryGrid.
  */
 export const ANON_DIRECTORY_COLS =
-  'user_id, display_name, avatar_url, bio, location, website, user_mode, is_business, verified_identity, created_at, last_active_at';
+  'user_id, display_name, avatar_url, bio, location, website, user_mode, is_business, verified_identity, created_at';
 
 /**
  * The anon set plus the fields the signed-in card renders and its filter panel queries.
@@ -103,7 +102,7 @@ export const ANON_DIRECTORY_COLS =
  * cast below. Keep both as plain literals.
  */
 export const AUTHED_DIRECTORY_COLS =
-  'user_id, display_name, avatar_url, bio, location, website, user_mode, is_business, verified_identity, created_at, last_active_at, pronouns, age_range, occupation, education, gender_identity, interests';
+  'user_id, display_name, avatar_url, bio, location, website, user_mode, is_business, verified_identity, created_at, pronouns, age_range, occupation, education, gender_identity, interests';
 
 export function useUserDirectoryQuery({ filters }: UseUserDirectoryQueryArgs) {
   const { user } = useAuth();
@@ -164,12 +163,6 @@ export function useUserDirectoryQuery({ filters }: UseUserDirectoryQueryArgs) {
         case 'alphabetical':
           query = query.order('display_name', { ascending: true, nullsFirst: false });
           break;
-        case 'last_active':
-        case 'match':
-          // 'match' fetches a recent base set, then re-orders by compatibility
-          // below (the RPC ranking is applied post-fetch so all filters hold).
-          query = query.order('last_active_at', { ascending: false, nullsFirst: false });
-          break;
         default:
           query = query.order('created_at', { ascending: false, nullsFirst: false });
       }
@@ -214,8 +207,7 @@ export function useUserDirectoryQuery({ filters }: UseUserDirectoryQueryArgs) {
             filteredData.sort((a, b) =>
               String(a.display_name ?? '').localeCompare(String(b.display_name ?? '')),
             );
-          else if (filters.sortBy !== 'last_active' && filters.sortBy !== 'match')
-            filteredData.sort(byCreated);
+          else if (filters.sortBy !== 'match') filteredData.sort(byCreated);
         }
       }
       if (filters.interests.length > 0) {

@@ -1667,6 +1667,28 @@
     "profileSetup": {
       "usernameBlurb": "Nous en avons choisi un pour toi. Change-le si tu veux, maintenant ou plus tard.",
       "avatarBlurb": "Choisis un avatar. Rien n’est encore public ici."
+    },
+    "mfa": {
+      "wrongCode": "Ce code n’a pas fonctionné. Essaie le code actuel.",
+      "title": "Saisis ton code de connexion",
+      "body": "Ouvre ton application d’authentification et saisis le code à 6 chiffres pour Queer Guide.",
+      "codeLabel": "Code",
+      "verify": "Vérifier",
+      "lost": "Tu as perdu ton application d’authentification ? Déconnecte-toi, puis contacte-nous via la page de contact et nous retirerons la connexion à deux facteurs de ton compte.",
+      "signOut": "Se déconnecter"
+    },
+    "passkeyButton": {
+      "enrollFailed": "Clé d’accès non configurée",
+      "tryAgain": "Réessaie.",
+      "enrolled": "Clé d’accès ajoutée",
+      "enrolledBody": "Tu peux maintenant te connecter avec ton visage, ton empreinte digitale ou le code PIN de ton appareil.",
+      "signInFailed": "La connexion par clé d’accès n’a pas fonctionné",
+      "signedIn": "Connexion réussie.",
+      "unexpected": "Un problème est survenu. Réessaie.",
+      "setUp": "Configurer une clé d’accès",
+      "signIn": "Se connecter avec une clé d’accès",
+      "setUpHint": "Se connecter sans mot de passe",
+      "signInHint": "Avec ton visage, ton empreinte digitale ou le code PIN de ton appareil"
     }
   },
   "onboarding": {
@@ -2119,7 +2141,71 @@
     "noBio": "{{name}} n’a pas encore écrit de bio. Dis bonjour et demande.",
     "thisMember": "Ce membre",
     "facts": "À propos",
-    "contactNote": "« Dire bonjour » ouvre maintenant un message privé. « Ajouter en ami » envoie une demande que la personne peut accepter ou ignorer."
+    "contactNote": "« Dire bonjour » ouvre maintenant un message privé. « Ajouter en ami » envoie une demande que la personne peut accepter ou ignorer.",
+    "qr": {
+      "open": "QR code du profil",
+      "title": "Ton QR code de profil",
+      "description": "Fais scanner ce code pour ouvrir ton profil. Sans compte, la personne voit ta page de liens publique si tu l’as activée.",
+      "alt": "QR code menant à ton profil",
+      "generating": "Génération…",
+      "downloadPng": "Télécharger PNG",
+      "downloadSvg": "Télécharger SVG",
+      "customise": "Personnaliser",
+      "hideStyle": "Masquer les options de style",
+      "brandStyle": "Style Queer Guide",
+      "plainStyle": "Noir et blanc simple",
+      "nfcWrite": "Écrire sur un tag NFC",
+      "nfcWaiting": "Approche un tag NFC du dos de ton téléphone.",
+      "nfcDone": "Tag écrit. Un simple contact ouvre maintenant ton profil.",
+      "nfcFailed": "Impossible d’écrire le tag. Réessaie."
+    },
+    "usernameNotFound": "Aucun membre avec ce nom d’utilisateur",
+    "backToDirectory": "Retour à l’annuaire",
+    "account": {
+      "username": "Nom d’utilisateur·rice",
+      "handle": "Ton identifiant unique sur queer.guide.",
+      "changePassword": "Changer le mot de passe"
+    },
+    "follow": "Suivre",
+    "following": "Abonné·e",
+    "featuredEvents": "Événements",
+    "stats": {
+      "title": "30 derniers jours",
+      "note": "Visible par toi seul·e. Tes propres visites ne sont pas comptées.",
+      "views": "Vues du profil",
+      "clicks": "Clics sur les liens",
+      "scans": "Scans du QR code"
+    },
+    "linkPage": {
+      "title": "Page de liens",
+      "public": "Page de liens publique",
+      "publicHelp": "Toute personne ayant ton lien ou ton QR code voit, sans se connecter, ton avatar, ta bio, les liens réglés sur Public et tes événements mis en avant. Rien d’autre de ton profil.",
+      "needsUsername": "Choisis d’abord un nom d’utilisateur.",
+      "colour": "Couleur du profil",
+      "colourAuto": "Automatique",
+      "colours": {
+        "pink": "Rose",
+        "blue": "Bleu",
+        "green": "Vert",
+        "yellow": "Jaune"
+      },
+      "events": "Événements mis en avant",
+      "eventsHelp": "Jusqu’à 5 événements auxquels tu participes ou que tu as enregistrés. Affichés sur ton profil.",
+      "removeEvent": "Retirer l’événement",
+      "addEvent": "Ajouter un événement",
+      "noEvents": "Aucun événement à venir. Réponds à un événement ou enregistre-le d’abord.",
+      "aliases": "Identifiants supplémentaires",
+      "aliasesHelp": "Jusqu’à 3 @identifiants de plus qui ouvrent ton profil, par exemple le nom que tu utilises ailleurs.",
+      "removeAlias": "Retirer l’identifiant",
+      "aliasInput": "Nouvel identifiant",
+      "addAlias": "Ajouter",
+      "aliasLimit": "Tu peux avoir 3 identifiants supplémentaires.",
+      "aliasTaken": "Cet identifiant n’est pas disponible.",
+      "saveFailed": "Échec de l’enregistrement",
+      "signInFull": "Connecte-toi pour voir le profil complet",
+      "saveContact": "Enregistrer le contact",
+      "aliasPlaceholder": "@identifiant"
+    }
   },
   "groups": {
     "title": "Groupes",
@@ -3723,8 +3809,7 @@
         "description": "Genre, orientation, drapeaux, coming out et relations."
       },
       "dating": {
-        "title": "Rencontres et 18+",
-        "description": "Votre profil 18+ optionnel. Visible uniquement par les membres qui participent aussi."
+        "title": "Rencontres et 18+"
       },
       "privacy": {
         "title": "Confidentialité et visibilité",
@@ -3751,18 +3836,881 @@
         "description": "Choisis l’apparence de ton profil."
       },
       "body": {
-        "title": "Corps & infos",
-        "description": "Silhouette, taille, poids et tailles de vêtements. Privé sauf si vous le partagez."
+        "title": "Corps & infos"
       },
       "display": {
         "title": "Langue et affichage",
         "description": "Langue, devise, thème et accessibilité."
+      },
+      "verification": {
+        "title": "Vérification",
+        "description": "Ton niveau d’authenticité et ce sur quoi il repose."
       }
     },
     "groups": {
       "you": "Vous",
       "preferences": "Préférences",
       "account": "Compte"
+    },
+    "devices": {
+      "othersRemoved": "Déconnecté partout ailleurs. {{count}} appareil(s) supprimé(s).",
+      "removed": "Appareil supprimé.",
+      "title": "Appareils de chiffrement des messages",
+      "body": "Chaque navigateur que tu utilises pour les messages a sa propre clé. Supprime celui que tu n’utilises plus ou que tu ne reconnais pas : il ne reçoit plus de clés pour les nouveaux messages.",
+      "newDevice": "Un nouvel appareil a été ajouté à ton compte. Si ce n’était pas toi, déconnecte-toi partout ailleurs et change ton mot de passe.",
+      "itWasMe": "C’était moi",
+      "loading": "Chargement des appareils",
+      "none": "Aucun appareil pour l’instant. Un navigateur reçoit une clé la première fois que tu ouvres Messages.",
+      "added": "Ajouté le {{date}}",
+      "thisBrowser": "Ce navigateur",
+      "key": "Clé",
+      "removeOne": "Supprimer l’appareil ajouté le {{date}}",
+      "remove": "Supprimer",
+      "signOutOthers": "Se déconnecter partout ailleurs",
+      "confirmOthersTitle": "Se déconnecter partout ailleurs ?",
+      "confirmTitle": "Supprimer cet appareil ?",
+      "confirmOthersBody": "Tous les autres navigateurs sont déconnectés et leur clé de messages est supprimée. Seul ce navigateur reste connecté.",
+      "confirmBody": "Il ne reçoit plus de clés pour les nouveaux messages. S’il est encore connecté, il peut se reconnecter et obtenir une nouvelle clé : pour un appareil perdu, utilise Se déconnecter partout ailleurs."
+    },
+    "mfa": {
+      "on": "La connexion à deux facteurs est activée.",
+      "wrongCode": "Ce code n’a pas fonctionné. Essaie le code actuel.",
+      "off": "La connexion à deux facteurs est désactivée.",
+      "title": "Connexion à deux facteurs",
+      "badgeOn": "Activée",
+      "body": "Après ton mot de passe ou ta clé d’accès, saisis un code issu d’une application d’authentification. Une personne qui connaît ton mot de passe ne peut toujours pas entrer.",
+      "onSince": "Ton application d’authentification est configurée.",
+      "noBackup": "Il n’y a pas de codes de secours. Si tu perds l’application, contacte-nous et nous retirerons la connexion à deux facteurs après avoir vérifié que c’est bien toi.",
+      "turnOff": "Désactiver",
+      "scan": "Scanne ce code avec ton application d’authentification, puis saisis le code à 6 chiffres qu’elle affiche.",
+      "qrAlt": "QR code pour ton application d’authentification",
+      "manual": "Ou saisis cette clé à la main :",
+      "codeLabel": "Code",
+      "confirm": "Activer",
+      "setUp": "Configurer une application d’authentification"
+    },
+    "sessions": {
+      "title": "Où tu es connecté·e",
+      "body": "Déconnecte un appareil que tu n’utilises plus ou que tu ne reconnais pas. Il peut rester connecté jusqu’à une heure.",
+      "loading": "Chargement des connexions",
+      "error": "Impossible de charger tes connexions.",
+      "thisDevice": "Cet appareil",
+      "meta": "Connecté·e {{signedIn}} · dernière activité {{lastActive}}",
+      "signedOut": "Déconnexion effectuée.",
+      "signOut": "Se déconnecter",
+      "othersOut": "Déconnexion effectuée partout ailleurs.",
+      "signOutOthers": "Se déconnecter partout ailleurs"
+    },
+    "privacy": {
+      "levels": {
+        "public": "Tout le monde",
+        "community": "Membres",
+        "friends": "Ami·es",
+        "private": "Moi uniquement",
+        "custom": "Personnalisé"
+      },
+      "groups": {
+        "about": {
+          "label": "À propos de toi",
+          "description": "Pronoms, drapeaux des fiertés, lieu, centres d’intérêt et travail"
+        },
+        "identity": {
+          "label": "Identité et relations",
+          "description": "Genre, orientation, famille choisie, détails de tes relations"
+        },
+        "activity": {
+          "label": "Activité",
+          "description": "Publications, avis et photos ; l’onglet Voyages ; nombre d’ami·es et de groupes"
+        },
+        "contact": {
+          "label": "Contact",
+          "description": "Site web et liens vers les réseaux sociaux"
+        }
+      },
+      "activity": {
+        "stillFriends": "Ton activité récente reste visible par tes ami·es.",
+        "stillMembers": "Ton activité récente reste visible par les membres.",
+        "unavailable": "Indisponible tant que ton profil est sur « Moi uniquement ».",
+        "label": "Afficher mon activité récente",
+        "description": "Check-ins, participations aux événements, groupes que tu rejoins, voyages que tu commences et autres mises à jour similaires, sous forme de fil sur ton profil. Désactivé par défaut."
+      },
+      "title": "Qui peut voir ton profil",
+      "yourProfile": "Ton profil",
+      "onlyMeNote": "Les membres voient toujours ton nom d’utilisateur·rice, ton avatar et ta date d’inscription.",
+      "keptNote": "Les réglages fins au-dessus de ce niveau sont conservés et s’appliquent à nouveau si tu l’élargis.",
+      "fineTune": "Réglages fins",
+      "contactNever": "Ton e-mail et ton numéro de téléphone ne sont jamais affichés sur ton profil public.",
+      "decorate": {
+        "label": "Décorer mon avatar",
+        "description": "Tes drapeaux en anneau autour de ton avatar, partout où il apparaît, pour les personnes qui peuvent voir tes drapeaux. Si tu portes un hanky code, une poche sur ton avatar aussi. Seul·es les autres membres de 18 ans et plus qui l’ont activé la voient.",
+        "onlyYou": "Toi seul·e le verrais."
+      },
+      "openWeb": {
+        "label": "Web ouvert",
+        "description": "Publie tes publications publiques sous forme de flux Atom et permet aux applications du fédivers de te trouver sous @handle@queer.guide. Les publications avec avertissement de contenu ne sont jamais incluses.",
+        "needsEveryone": "Nécessite que ton profil soit sur « Tout le monde »."
+      },
+      "birthday": {
+        "label": "Partager mon anniversaire avec mes ami·es",
+        "description": "Tes ami·es voient le jour et le mois dans le calendrier de leur hub. Ton année de naissance et ton âge ne sont jamais affichés."
+      },
+      "discreet": {
+        "label": "Notifications discrètes",
+        "description": "Les notifications sur l’écran verrouillé et les e-mails disent seulement « New notification » : pas de noms, pas de texte de message, et les e-mails viennent d’un expéditeur neutre. Ouvre l’application pour voir de quoi il s’agit."
+      },
+      "security": {
+        "title": "Connexion"
+      },
+      "passkey": {
+        "label": "Clé d’accès",
+        "on": "Tu peux te connecter avec ton visage, ton empreinte digitale ou le code PIN de ton appareil.",
+        "off": "Ajoutes-en une pour te connecter avec ton visage, ton empreinte digitale ou le code PIN de ton appareil plutôt qu’avec un mot de passe."
+      },
+      "loginAlerts": {
+        "label": "M’envoyer un e-mail lors des nouvelles connexions",
+        "description": "Quand ton compte est utilisé depuis un appareil que tu n’as pas utilisé depuis 90 jours. Avec les notifications discrètes, l’e-mail dit seulement « New notification »."
+      }
+    },
+    "identity": {
+      "prideFlagsAria": "Drapeaux des fiertés",
+      "options": {
+        "woman": "Femme",
+        "man": "Homme",
+        "nonBinary": "Non-binaire",
+        "genderfluid": "Genderfluid",
+        "agender": "Agenre",
+        "bigender": "Bigenre",
+        "genderqueer": "Genderqueer",
+        "demigender": "Demigenre",
+        "transgenderWoman": "Femme trans",
+        "transgenderMan": "Homme trans",
+        "twoSpirit": "Two-Spirit",
+        "questioning": "En questionnement",
+        "preferNotToSay": "Je préfère ne pas le dire",
+        "other": "Autre",
+        "straight": "Hétéro",
+        "gay": "Gay",
+        "lesbian": "Lesbienne",
+        "bisexual": "Bisexuel·le",
+        "pansexual": "Pansexuel·le",
+        "asexual": "Asexuel·le",
+        "demisexual": "Demisexuel·le",
+        "queer": "Queer",
+        "chosenFamilyInvolved": "Membre d’une famille choisie",
+        "chosenFamilyBuilding": "Je construis ma famille choisie",
+        "chosenFamilySeeking": "Je cherche une famille choisie",
+        "notApplicable": "Non applicable",
+        "out": "Out",
+        "partiallyOut": "Partiellement out",
+        "notOut": "Pas out",
+        "heteroromantic": "Hétéroromantique",
+        "homoromantic": "Homoromantique",
+        "biromantic": "Biromantique",
+        "panromantic": "Panromantique",
+        "aromantic": "Aromantique",
+        "demiromantic": "Demiromantique",
+        "greyromantic": "Grisromantique",
+        "queerplatonic": "Queerplatonique",
+        "single": "Célibataire",
+        "taken": "En couple",
+        "itsComplicated": "C’est compliqué",
+        "openToExplore": "Ouvert·e à essayer",
+        "monogamous": "Monogame",
+        "polyamorous": "Polyamoureux·se",
+        "relationshipAnarchist": "Anarchiste relationnel·le",
+        "openRelationship": "Relation ouverte",
+        "swinging": "Échangisme",
+        "exploring": "En exploration",
+        "yes": "Oui",
+        "no": "Non",
+        "selfDiagnosed": "Autodiagnostiqué·e"
+      },
+      "notAnswered": "Non renseigné",
+      "identityTitle": "Identité",
+      "genderIdentity": "Identité de genre",
+      "sexualOrientation": "Orientation sexuelle",
+      "romanticOrientation": "Orientation romantique",
+      "flagsTitle": "Drapeaux",
+      "flagsDescription": "Affichés sur ton profil. Jusqu’à {{max}}. Qui les voit, et s’ils entourent ton avatar, se règle dans Confidentialité.",
+      "comingOutTitle": "Coming out",
+      "comingOutDescription": "Ces informations sont privées par défaut et visibles uniquement par les personnes que tu choisis.",
+      "comingOutFamily": "Famille",
+      "comingOutFriends": "Ami·es",
+      "comingOutWork": "Travail ou études",
+      "comingOutPublic": "Public",
+      "relationshipsTitle": "Relations",
+      "currentStatus": "Situation actuelle",
+      "relationshipStyle": "Type de relation",
+      "chosenFamily": "Famille choisie",
+      "disabilityTitle": "Handicap et neurodivergence",
+      "disabilityDescription": "Facultatif. Affiché avec ton identité, avec le même réglage de confidentialité.",
+      "disability": "Handicap",
+      "neurodivergence": "Neurodivergence",
+      "relationshipsDescription": "Les préférences de rencontre et d’intimité se trouvent dans <1>Rencontres et 18+</1>."
+    },
+    "basicInfo": {
+      "nameTitle": "Nom",
+      "firstName": "Prénom",
+      "lastName": "Nom de famille",
+      "preferredName": "Prénom d’usage",
+      "preferredNamePlaceholder": "Si différent",
+      "pronunciation": "Prononciation",
+      "pronunciationPlaceholder": "ex. toe-BEE-us",
+      "pronouns": "Pronoms",
+      "pronounsHint": "Qui les voit se règle dans Confidentialité.",
+      "aboutMe": "À propos de moi",
+      "aboutMePlaceholder": "Quelques lignes sur toi.",
+      "detailsTitle": "Détails",
+      "locationPlaceholder": "Ville, pays",
+      "dateOfBirth": "Date de naissance (18+)",
+      "occupation": "Profession",
+      "occupationPlaceholder": "Choisis-en une ou saisis la tienne",
+      "education": "Formation"
+    },
+    "vibes": {
+      "options": {
+        "cruisy": "cruising",
+        "artsy": "arty",
+        "mixed": "mixte",
+        "leather": "cuir",
+        "familyFriendly": "familial",
+        "sober": "sans alcool",
+        "kink": "kink",
+        "drag": "drag",
+        "intellectual": "intello",
+        "queerFemme": "queer femme",
+        "transFriendly": "trans friendly",
+        "alternative": "alternatif",
+        "cozy": "cosy",
+        "danceFloor": "dancefloor"
+      },
+      "title": "Ambiances et langues",
+      "description": "Sert à classer les lieux et événements pour toi. Enregistré à chaque appui.",
+      "vibesHeading": "Ambiances",
+      "languagesHeading": "Langues que tu parles"
+    },
+    "contentConsent": {
+      "title": "Cookies",
+      "label": "Cookies et statistiques",
+      "description": "Ce que ce navigateur peut stocker et mesurer.",
+      "manage": "Gérer"
+    },
+    "dating": {
+      "options": {
+        "woman": "Femme",
+        "man": "Homme",
+        "nonBinary": "Non-binaire",
+        "genderfluid": "Genderfluid",
+        "agender": "Agenre",
+        "bigender": "Bigenre",
+        "genderqueer": "Genderqueer",
+        "demigender": "Demigenre",
+        "twoSpirit": "Bispirituel·le",
+        "questioning": "En questionnement",
+        "other": "Autre",
+        "monogamous": "Monogame",
+        "polyamorous": "Polyamour",
+        "relationshipAnarchist": "Anarchie relationnelle",
+        "openRelationship": "Relation ouverte",
+        "swinging": "Échangisme",
+        "exploring": "En exploration",
+        "single": "Célibataire",
+        "taken": "En couple",
+        "itsComplicated": "C’est compliqué",
+        "openToExplore": "Prêt·e à explorer",
+        "dates": "Rendez-vous",
+        "relationship": "Relation",
+        "casual": "Intimité sans engagement",
+        "queerplatonic": "Lien queerplatonique",
+        "friendship": "Amitié",
+        "chosenFamily": "Famille choisie",
+        "top": "Actif",
+        "bottom": "Passif",
+        "vers": "Versatile",
+        "versTop": "Versatile actif",
+        "versBottom": "Versatile passif",
+        "side": "Side",
+        "dom": "Dominant·e",
+        "sub": "Soumis·e",
+        "switch": "Switch",
+        "oral": "Oral",
+        "anal": "Anal",
+        "kissing": "Bisous",
+        "fisting": "Fist",
+        "rimming": "Anulingus",
+        "toys": "Sextoys",
+        "roleplay": "Jeu de rôle",
+        "public": "En public",
+        "group": "À plusieurs",
+        "cuddling": "Câlins",
+        "massage": "Massage",
+        "sensual": "Sensuel",
+        "rough": "Hard",
+        "bondage": "Bondage",
+        "spanking": "Fessée",
+        "leather": "Cuir",
+        "rubber": "Rubber",
+        "edging": "Edging",
+        "tantra": "Tantra",
+        "tickling": "Chatouilles",
+        "condomsAlways": "Préservatif obligatoire",
+        "askBeforeTouch": "Demander avant de toucher",
+        "textFirst": "Écrire avant d’appeler",
+        "slowPace": "Rythme lent",
+        "stepFreeMeetup": "Se voir dans un lieu sans marches",
+        "quietMeetup": "Se voir dans un lieu calme",
+        "discreetContact": "Contact discret",
+        "noPublicPhotos": "Pas de photos publiques",
+        "slim": "Mince",
+        "average": "Moyen",
+        "athletic": "Athlétique",
+        "muscular": "Musclé·e",
+        "bear": "Ours",
+        "chub": "Chub",
+        "twink": "Twink",
+        "otter": "Loutre",
+        "penis": "Pénis",
+        "vagina": "Vagin",
+        "intersex": "Intersexe"
+      },
+      "groups": {
+        "basics": "Bases",
+        "relationships": "Relations",
+        "intimacy": "Intimité",
+        "communication": "Communication et accessibilité"
+      },
+      "fields": {
+        "genders": "Genres que je suis ouvert·e à rencontrer",
+        "ageBands": "Tranches d’âge",
+        "relationshipStyles": "Styles de relation qui m’intéressent",
+        "relationshipStatuses": "Situations amoureuses qui me conviennent",
+        "goals": "Liens que je veux partager",
+        "positions": "Positions sexuelles qui m’intéressent",
+        "dynamics": "Dynamiques de pouvoir qui m’intéressent",
+        "activities": "Pratiques que je veux partager",
+        "protection": "Limites de protection",
+        "practices": "Communication, accessibilité et discrétion dont j’ai besoin",
+        "bodyTypes": "Types de corps",
+        "genitalia": "Anatomie"
+      },
+      "use": {
+        "identity": "Genre, réponses sur les relations et tags de recherche",
+        "interests": "Loisirs et centres d’intérêt",
+        "intimate": "Rôles intimes, envies, limites et réponses sur le corps",
+        "checklist": "Checklist envies et limites",
+        "hanky": "Signaux hanky actifs, pour l’alchimie",
+        "culture": "Drapeaux et My Lines, pour un petit bonus de culture commune",
+        "title": "Ce que le matching peut utiliser",
+        "description": "Privé : ces réponses trient tes résultats mais ne sont jamais montrées dans les explications de match. L’alchimie partagée demande l’accord des deux personnes."
+      },
+      "errors": {
+        "chooseOption": "Choisis au moins une option pour « {{field}} ».",
+        "adult": "Confirme que tu as 18 ans ou plus pour activer la découverte de rencontres.",
+        "distance": "Choisis une distance entre 1 et 20 000 km.",
+        "height": "Choisis une taille minimale ou maximale.",
+        "heightRange": "La taille doit être comprise entre 50 et 300 cm.",
+        "heightOrder": "La taille minimale ne peut pas dépasser la taille maximale."
+      },
+      "loading": "Chargement des préférences de matching…",
+      "loadError": "Impossible de charger les préférences de matching.",
+      "tryAgain": "Réessayer",
+      "saved": "Enregistré.",
+      "saveError": "Impossible d’enregistrer les préférences de matching. Réessaie.",
+      "legend": "Préférences de matching",
+      "discovery": {
+        "title": "Découverte de rencontres",
+        "shown": "Tu es visible par les membres qui ont aussi activé l’option.",
+        "hidden": "Tu es masqué·e. Tes préférences sont conservées.",
+        "switch": "M’afficher dans la découverte de rencontres",
+        "adultConfirmed": "Tu as confirmé avoir 18 ans ou plus.",
+        "adultConsent": "J’ai 18 ans ou plus et je choisis d’utiliser la découverte de rencontres",
+        "visibleUntil": "Visible jusqu’au",
+        "optional": "(facultatif)",
+        "visibilityNote": "La visibilité de ton profil s’applique toujours : un profil privé reste masqué, un profil réservé aux ami·es n’est visible que par les ami·es."
+      },
+      "offer": {
+        "title": "Ce qui m’intéresse",
+        "description": "Affiché sur ton profil de rencontre.",
+        "goals": "Liens pour lesquels je suis disponible",
+        "practices": "Ce que je peux offrir",
+        "practicesHint": "Choisis ce que tu peux respecter. Les réponses sur le handicap, la neurodivergence et le coming out ne servent jamais à le deviner."
+      },
+      "meet": {
+        "title": "Qui je veux rencontrer",
+        "description": "Obligatoire : seulement les personnes qui correspondent, et leurs critères obligatoires s’appliquent aussi à toi. Préféré : elles s’affichent en premier. Une réponse manquante ne compte jamais comme une correspondance.",
+        "activeCount": "{{count}} défini(s)",
+        "noPreferences": "Aucune préférence",
+        "optionsLabel": "{{label}} : options",
+        "hintAll": "Chaque option choisie doit être remplie quand c’est obligatoire.",
+        "hintAny": "N’importe quelle option choisie compte.",
+        "hankyTitle": "Hanky code",
+        "hankyDescription": "Obligatoire : les personnes doivent porter l’un de ces mouchoirs. Poche gauche pour qui donne ou est top, droite pour qui reçoit ou est bottom.",
+        "distance": "Distance",
+        "upTo": "Jusqu’à",
+        "distanceNote": "Depuis ta ville de découverte, de voyage ou de résidence, approximativement. Le GPS exact n’est jamais utilisé.",
+        "height": "Taille",
+        "minHeight": "Taille minimale (cm)",
+        "to": "à",
+        "maxHeight": "Taille maximale (cm)",
+        "signalsNote": "Les labels d’orientation, les pronoms et les drapeaux des fiertés n’impliquent jamais une attirance. Le coming out et les infos de santé ne servent jamais au classement. Un match n’est jamais un consentement à une pratique."
+      },
+      "unsaved": "Modifications non enregistrées",
+      "saving": "Enregistrement…",
+      "save": "Enregistrer les préférences de matching",
+      "strength": {
+        "any": "Peu importe",
+        "preferred": "Préféré",
+        "required": "Obligatoire"
+      },
+      "importance": "importance"
+    },
+    "intimate": {
+      "loading": "Chargement du profil intime",
+      "intro": "Active un profil explicite à base de pictogrammes pour te connecter avec d’autres membres qui l’ont activé : plans en voyage, cruising local, kink, ou une alternative respectueuse de la vie privée aux applis basées sur les photos.",
+      "enable": "Activer le profil intime",
+      "sections": {
+        "genitalia": "Organes génitaux",
+        "anatomy": "Anatomie",
+        "size": "Taille",
+        "angle": "Angle",
+        "age": "Ton âge",
+        "saferSex": "Ton safer sex",
+        "text": "À propos et ce que tu cherches"
+      },
+      "toast": {
+        "saved": "Profil intime enregistré",
+        "saveError": "Enregistrement impossible",
+        "shown": "Profil intime visible par les membres qui l’ont activé.",
+        "hidden": "Profil intime masqué. Tes données sont conservées.",
+        "deleted": "Profil intime supprimé."
+      },
+      "confirmDelete": "Supprimer définitivement ton profil intime ? Cette action est irréversible.",
+      "ageFromDob": "d’après ta date de naissance dans le profil.",
+      "ageHint": "Ajoute ta date de naissance dans le profil et ce champ se remplit tout seul.",
+      "you": {
+        "title": "Toi",
+        "description": "Ce que tu es, tel que montré aux autres membres qui l’ont activé."
+      },
+      "hanky": {
+        "title": "Ton hanky code",
+        "description": "Tes poches définissent ton rôle : gauche pour actif, droite pour passif, les deux pour versatile. Pour montrer ta poche sur ton avatar, active « Décorer mon avatar » dans Confidentialité.",
+        "label": "Hanky code"
+      },
+      "words": {
+        "title": "Avec tes propres mots",
+        "description": "Qui tu veux rencontrer se règle plus haut, dans « Qui je veux rencontrer »."
+      },
+      "kinks": {
+        "title": "Envies et limites",
+        "description": "Privé par défaut. Tes refus et tes limites absolues ne sont jamais montrés à personne."
+      },
+      "saving": "Enregistrement…",
+      "hide": "Masquer (garder les données)",
+      "show": "Afficher le profil"
+    },
+    "body": {
+      "loading": "Chargement du profil corporel",
+      "saved": "Corps et infos enregistrés",
+      "saveFailed": "Enregistrement impossible",
+      "build": {
+        "title": "Silhouette",
+        "hint": "Choisis la silhouette et le type qui te ressemblent le plus.",
+        "body": "Corps",
+        "figure": "Figure",
+        "bodyType": "Type de corps"
+      },
+      "measurements": {
+        "title": "Mensurations",
+        "label": "Taille et poids",
+        "height": "Taille (cm)",
+        "weight": "Poids (kg)"
+      },
+      "sizes": {
+        "title": "Tailles de vêtements",
+        "hint": "Sert à filtrer les articles de la boutique selon ta taille.",
+        "tops": "Hauts et chemises",
+        "underwear": "Sous-vêtements",
+        "trousers": "Pantalons",
+        "trousersPlaceholder": "32/32 ou EU 48",
+        "shoes": "Chaussures"
+      },
+      "visibility": {
+        "label": "Afficher sur mon profil",
+        "hint": "Membres connecté·es uniquement. Désactivé, tout reste privé."
+      },
+      "checks": {
+        "review": "À vérifier",
+        "blocked": "À corriger avant d’enregistrer"
+      },
+      "saving": "Enregistrement…"
+    },
+    "avatar": {
+      "import": {
+        "gravatar": "Gravatar (e-mail)",
+        "signIn": "Connecte-toi à nouveau pour importer un avatar.",
+        "notFound": "Aucune image trouvée pour cet identifiant.",
+        "failed": "La recherche a échoué. Réessaie.",
+        "timeout": "La recherche a expiré. Réessaie.",
+        "privacy": "Nous faisons cette recherche via notre propre serveur avec unavatar.io. Ce que tu saisis ici est envoyé à unavatar.io depuis notre infrastructure, jamais depuis ton appareil, et l’image est stockée sur nos serveurs.",
+        "source": "Source d’import",
+        "emailPlaceholder": "adresse e-mail",
+        "handlePlaceholder": "identifiant, p. ex. mariposa",
+        "identifier": "Identifiant ou e-mail à importer",
+        "consent": "Je comprends que cette adresse e-mail sera envoyée à unavatar.io (via le proxy queer.guide) pour rechercher une image Gravatar.",
+        "lookUp": "Rechercher",
+        "previewAlt": "Aperçu de l’avatar importé",
+        "use": "Utiliser",
+        "tryAnother": "Essayer autre chose"
+      },
+      "accessory": {
+        "none": "Aucun",
+        "glasses": "Lunettes",
+        "reading": "Lunettes de lecture",
+        "shades": "Lunettes de soleil"
+      },
+      "skin": {
+        "light": "clair",
+        "yellow": "jaune",
+        "brown": "brun",
+        "red": "rouge",
+        "dark": "foncé",
+        "black": "noir"
+      },
+      "hair": {
+        "black": "noir",
+        "brown": "brun",
+        "blonde": "blond",
+        "orange": "roux",
+        "pink": "rose",
+        "blue": "bleu",
+        "white": "blanc"
+      },
+      "notSaved": "Avatar non enregistré",
+      "notImage": "Ce fichier n’est pas une image.",
+      "tooLarge": "Image trop volumineuse (15 Mo max.).",
+      "uploadFailed": "Échec de l’envoi. Ton avatar précédent n’a pas changé.",
+      "tabs": {
+        "upload": "Importer",
+        "import": "Récupérer",
+        "create": "Créer"
+      },
+      "upload": {
+        "choose": "Choisis une photo",
+        "hint": "Recadrée sur ton appareil, envoyée en petit carré",
+        "zoom": "Zoom",
+        "save": "Enregistrer la photo"
+      },
+      "create": {
+        "style": "Style",
+        "reroll": "Relancer",
+        "styleN": "Style {{n}}",
+        "skin": "Teint",
+        "hair": "Couleur des cheveux",
+        "accessory": "Accessoire",
+        "use": "Utiliser cet avatar"
+      }
+    },
+    "photos": {
+      "confirmDelete": "Veux-tu vraiment supprimer cette photo ?",
+      "loading": "Chargement des photos",
+      "title": "Photos",
+      "add": "Ajouter une photo",
+      "uploadTitle": "Envoyer une photo",
+      "choose": "Choisir une photo",
+      "previewAlt": "Aperçu",
+      "caption": "Légende (facultatif)",
+      "captionPlaceholder": "Ajoute une légende à ta photo...",
+      "upload": "Envoyer",
+      "emptyOwn": "Aucune photo pour l’instant. Elles s’affichent sur ton profil à côté de ton avatar.",
+      "empty": "Aucune photo pour l’instant.",
+      "open": "Ouvrir la photo",
+      "photoAlt": "Photo de membre"
+    },
+    "travelPrefs": {
+      "interests": {
+        "nightlife": "Vie nocturne",
+        "culture": "Culture",
+        "food": "Gastronomie",
+        "nature": "Nature",
+        "adventure": "Aventure",
+        "wellness": "Bien-être",
+        "shopping": "Shopping",
+        "art": "Art",
+        "history": "Histoire",
+        "beach": "Plage",
+        "title": "Centres d’intérêt en voyage"
+      },
+      "accommodation": {
+        "hotel": "Hôtel",
+        "bnb": "Chambre d’hôtes / Maison d’hôtes",
+        "hostel": "Auberge de jeunesse",
+        "apartment": "Appartement",
+        "title": "Hébergement préféré"
+      },
+      "accessibility": {
+        "wheelchair": "Fauteuil roulant",
+        "hearing": "Audition",
+        "visual": "Vue",
+        "mobility": "Mobilité",
+        "sensory": "Sensoriel",
+        "title": "Besoins d’accessibilité",
+        "help": "Nous mettons en avant les lieux et hôtels accessibles dans tes recommandations"
+      },
+      "transport": {
+        "flight": "Avion",
+        "rail": "Train",
+        "bus": "Bus",
+        "car": "Voiture",
+        "title": "Transports préférés",
+        "help": "Les suggestions de transport privilégient tes modes préférés"
+      },
+      "budget": {
+        "budget": "Économique",
+        "midRange": "Intermédiaire",
+        "luxury": "Luxe",
+        "title": "Niveau de budget",
+        "help": "Sert à classer les recommandations d’hôtels et d’activités selon le prix"
+      },
+      "style": {
+        "solo": "Solo",
+        "couple": "En couple",
+        "group": "En groupe",
+        "family": "En famille",
+        "title": "Style de voyage"
+      },
+      "toast": {
+        "saved": "Préférences de voyage enregistrées",
+        "saveFailed": "Échec de l’enregistrement"
+      },
+      "safety": {
+        "title": "Seuil de sécurité",
+        "help": "Score minimal d’égalité LGBTQ+ pour les destinations recommandées",
+        "any": "Tous (0)",
+        "caution": "Prudence (40)",
+        "safe": "Sûr (70)",
+        "verySafe": "Très sûr (100)",
+        "current": "Actuel : {{value}}. Les destinations sous ce score passent plus bas dans les recommandations (sans être masquées)"
+      },
+      "homeCity": {
+        "title": "Ville de résidence",
+        "label": "Ville de résidence",
+        "help": "Sert de point de départ par défaut pour les liens vers les vols, trains et bus"
+      },
+      "saving": "Enregistrement...",
+      "save": "Enregistrer les préférences de voyage"
+    },
+    "dangerZone": {
+      "dialog": {
+        "yourUsername": "ton nom d’utilisateur",
+        "title": "Supprimer définitivement ton compte ?",
+        "description": "Cela supprime ton profil, tes données d’identité et de rencontres, tes messages, les voyages dont tu es propriétaire, tes photos et toute ton activité. C’est définitif et irréversible.",
+        "deleting": "Suppression de ton compte…",
+        "confirm": "Supprimer définitivement",
+        "confirmLabel": "Saisis <bold>{{value}}</bold> pour confirmer"
+      },
+      "export": {
+        "success": "Tes données ont été téléchargées.",
+        "failed": "Impossible de préparer tes données. Réessaie.",
+        "title": "Télécharger mes données",
+        "description": "Obtiens une copie de ton profil, de ton activité et de tes contenus enregistrés dans un fichier JSON.",
+        "preparing": "Préparation de tes données…"
+      },
+      "delete": {
+        "success": "Ton compte a été supprimé.",
+        "failed": "Impossible de supprimer ton compte. Contacte l’assistance.",
+        "title": "Supprimer mon compte",
+        "description": "Supprime définitivement ton compte et toutes tes données personnelles. Cette action est irréversible."
+      },
+      "title": "Tes données",
+      "description": "Télécharge une copie de tout ce que nous conservons sur toi, ou supprime définitivement ton compte."
+    },
+    "bluesky": {
+      "connectFailed": {
+        "title": "Impossible de joindre Bluesky",
+        "description": "Vérifie l’identifiant et réessaie."
+      },
+      "description": "Connecte ton compte Bluesky pour y publier depuis Queer Guide. Rien n’est partagé tant que tu ne le choisis pas pour une publication. Queer Guide ne voit jamais ton mot de passe Bluesky.",
+      "disconnect": "Déconnecter",
+      "publishActivity": {
+        "label": "Publier mon activité sur Bluesky",
+        "help": "Tes check-ins, notes, participations et enregistrements publics sont écrits sur ton compte Bluesky, où tout le monde peut les lire. Jamais pour les lieux protégés, les lieux de cruising ou les saunas, ni pour les lieux où être LGBTQ+ est criminalisé. Désactiver cette option arrête les nouveaux enregistrements ; cela ne supprime pas ceux déjà publiés."
+      },
+      "qgHandle": {
+        "label": "Utiliser @{{handle}} sur Bluesky",
+        "help": "Queer Guide répond à la vérification d’identifiant de Bluesky pour ce nom. Si tu le désactives, l’identifiant cesse aussitôt de fonctionner.",
+        "check": "Vérifier",
+        "verified": "Bluesky associe @{{handle}} à ton compte.",
+        "notActive": "Pas encore actif. Termine l’étape dans Bluesky, puis vérifie à nouveau.",
+        "unavailable": "Un identifiant Bluesky queer.guide nécessite un nom d’utilisateur composé uniquement de lettres et de chiffres.",
+        "steps": "Dans Bluesky, ouvre Settings → Account → Handle → « I have my own domain », choisis « No DNS panel » et saisis <bold>{{handle}}</bold>."
+      },
+      "handle": {
+        "label": "Identifiant Bluesky",
+        "opening": "Ouverture de Bluesky…",
+        "connect": "Connecter"
+      },
+      "connectedAs": "Connecté·e en tant que <bold>@{{handle}}</bold>"
+    },
+    "kinkVisibility": {
+      "title": "Liste des envies et limites"
+    },
+    "editor": {
+      "saving": "Enregistrement…",
+      "saved": "Modifications du profil enregistrées",
+      "unsaved": "Modifications non enregistrées",
+      "saveFailed": "Échec de l’enregistrement",
+      "sessionExpired": "Session expirée",
+      "avatarNotSaved": "Avatar non enregistré",
+      "avatarUpdated": "Avatar mis à jour",
+      "updateFailed": "Échec de la mise à jour",
+      "avatarTitle": "Avatar et photo de profil",
+      "vibeTitle": "Ton vibe et ce que tu cherches ici",
+      "descriptions": {
+        "dating": "Choisis qui tu veux rencontrer. Tes détails intimes facultatifs ne sont visibles que par les adultes qui l’ont activé.",
+        "body": "Ta silhouette, ta tranche d’âge, ta taille et quelques lignes sur toi. Fait partie du profil intime 18+."
+      }
+    },
+    "moderation": {
+      "pref": {
+        "hide": "Masquer",
+        "warn": "Avertir",
+        "show": "Afficher"
+      },
+      "labels": {
+        "porn": "Contenu pour adultes",
+        "sexual": "Suggestif",
+        "nudity": "Nudité non sexuelle",
+        "graphicMedia": "Contenu choquant"
+      },
+      "title": "Modération",
+      "description": "Les comptes et mots masqués sont privés. Les étiquettes suivent les mêmes règles que Bluesky.",
+      "adult": {
+        "label": "Afficher le contenu pour adultes",
+        "hint": "J’ai 18 ans ou plus. Affiche les lieux, annonces et pages 18+, ainsi que les publications marquées adultes ou sexuelles. Désactivé, ils sont masqués partout."
+      },
+      "contentLabels": "Étiquettes de contenu",
+      "mutedWords": {
+        "label": "Mots et tags masqués",
+        "placeholder": "Mot ou #tag",
+        "empty": "Aucun mot masqué pour l’instant."
+      },
+      "mute": "Masquer",
+      "unmuteWord": "Ne plus masquer {{word}}",
+      "mutedAccounts": {
+        "title": "Comptes masqués",
+        "empty": "Aucun compte masqué pour l’instant."
+      },
+      "member": "Membre",
+      "unmute": "Ne plus masquer"
+    },
+    "display": {
+      "languageRegion": "Langue et région",
+      "language": "Langue",
+      "currency": "Devise",
+      "currencyHint": "Les prix sont convertis dans cette devise.",
+      "title": "Affichage",
+      "theme": "Thème",
+      "themeHint": "Clair ou sombre.",
+      "accessibility": "Accessibilité",
+      "accessibilityHint": "Enregistré sur cet appareil."
+    },
+    "blocked": {
+      "title": "Membres bloqués",
+      "description": "Les membres que tu as bloqués. Bloque quelqu’un depuis son profil.",
+      "loading": "Chargement des membres bloqués",
+      "empty": "Personne n’est bloqué.",
+      "member": "Membre",
+      "unblockName": "Débloquer {{name}}",
+      "unblock": "Débloquer"
+    },
+    "password": {
+      "tooShort": "Le mot de passe doit contenir au moins {{min}} caractères",
+      "weak": "Choisis un mot de passe plus robuste",
+      "mismatch": "Les deux mots de passe doivent correspondre.",
+      "failed": "Impossible de mettre à jour ton mot de passe. Réessaie.",
+      "updated": "Mot de passe mis à jour.",
+      "title": "Mot de passe",
+      "hint": "Ce changement ne déconnecte rien d’autre. Tes autres appareils restent connectés.",
+      "new": "Nouveau mot de passe",
+      "confirm": "Confirme le nouveau mot de passe",
+      "submit": "Mettre à jour le mot de passe"
+    },
+    "mirror": {
+      "title": "Tes préférences",
+      "description": "Ce que nous utilisons pour classer les lieux, hébergements et voyages pour toi. Modifie tes préférences de voyage dans Préférences de voyage ci-dessus ; supprime ce que tu veux ici.",
+      "empty": "Aucune préférence pour l’instant. Elles se construisent quand tu <search>cherches</search> ou planifies des <trips>voyages</trips>.",
+      "budget": "Budget",
+      "forgetBudget": "Oublier la préférence de budget",
+      "accessibility": "Besoins d’accessibilité",
+      "forgetNeed": "Oublier {{need}}",
+      "accessibilityHint": "Toi seul·e les vois. Nous les utilisons pour classer et signaler des lieux pour toi, jamais sur ton profil.",
+      "travelPrefs": "Préférences de voyage",
+      "edit": "Modifier dans Préférences de voyage"
+    },
+    "email": {
+      "topics": {
+        "newsletter": "Newsletter",
+        "productUpdates": "Nouveautés du produit",
+        "events": "Actualités des événements"
+      }
+    },
+    "verification": {
+      "check": {
+        "email_confirmed": "Adresse e-mail confirmée",
+        "account_days": "Jours depuis ton inscription",
+        "active_days": "Jours actifs sur les 180 derniers jours",
+        "vouches": "Membres qui se portent garant·es pour toi",
+        "activity_points": "Points d’activité",
+        "circles": "Cercles indépendants parmi eux",
+        "verified_actions": "Actions vérifiées (check-ins sur place, contributions approuvées)"
+      },
+      "yes": "Oui",
+      "no": "Pas encore",
+      "met": "(rempli)",
+      "open": "(pas encore rempli)",
+      "level": {
+        "0": "Nouveau",
+        "1": "Confirmé",
+        "2": "Établi",
+        "3": "De confiance"
+      },
+      "meaning": {
+        "0": "Ton compte est nouveau. Cela ne limite rien ; le niveau augmente à mesure que tu utilises queer.guide.",
+        "1": "Ton e-mail est confirmé et tu es actif·ve depuis un moment.",
+        "2": "D’autres membres se portent garant·es pour toi et tu participes régulièrement.",
+        "3": "Plusieurs cercles indépendants se portent garants pour toi, et tu as une activité vérifiée sur place."
+      },
+      "none": "Pas encore de statut. Reviens après ta première visite.",
+      "levelTitle": "Ton niveau d’authenticité",
+      "levelValue": "Niveau {{level}} sur 3",
+      "since": "À ce niveau depuis le {{date}}.",
+      "privacy": "Toi seul·e vois cela. Les autres membres ne voient pas ton niveau.",
+      "nextTitle": "Prochaine étape : niveau {{level}}",
+      "vouchNote": "Les garanties viennent d’ami·es de niveau 2 ou plus. Il n’est pas encore possible de se porter garant·e dans l’application.",
+      "recompute": "Les vérifications ci-dessus sont à jour. Ton niveau lui-même est mis à jour régulièrement, cela peut prendre un jour.",
+      "socialTitle": "Comptes liés",
+      "socialCount": "{{count}} comptes liés vérifiés",
+      "socialLink": "Vérifier un compte lié dans ton profil",
+      "tierTitle": "Niveau de contribution",
+      "tierText": "Distinct de l’authenticité : ton niveau augmente avec les contributions acceptées et les signalements de sécurité validés. Il est affiché sur ton profil.",
+      "tierLink": "Voir la progression de ton niveau"
+    },
+    "inbox": {
+      "likes": {
+        "title": "J’aime sur mes publications",
+        "body": "Afficher dans ma boîte de réception quand quelqu’un aime une de mes publications."
+      },
+      "comments": {
+        "title": "Commentaires sur mes publications",
+        "body": "Afficher dans ma boîte de réception quand quelqu’un commente une de mes publications."
+      },
+      "mentions": {
+        "title": "Mentions et réponses",
+        "body": "Afficher dans ma boîte de réception quand quelqu’un me mentionne dans une publication ou un commentaire, ou répond à mon commentaire."
+      },
+      "title": "Notifications de publications",
+      "description": "Ce qui apparaît dans ta boîte de réception. Les e-mails se règlent plus bas.",
+      "error": "Cette modification n’a pas été enregistrée. Réessaie."
     }
   },
   "map": {
@@ -4636,7 +5584,8 @@
     "replyingTo": "En réponse à {{name}}",
     "reply": {
       "action": "Répondre",
-      "someone": "quelqu’un"
+      "someone": "quelqu’un",
+      "you": "Toi"
     },
     "emoji": {
       "search": "Rechercher un emoji",
@@ -4657,7 +5606,8 @@
       "you": "Vous",
       "photo": "Photo",
       "sticker": "Sticker",
-      "voice": "Message vocal"
+      "voice": "Message vocal",
+      "encrypted": "Message chiffré"
     },
     "streak": "Vous discutez depuis {{count}} jours ✨",
     "vibe": {
@@ -4703,7 +5653,44 @@
       "stickers": "Autocollants",
       "emoji": "Emoji"
     },
-    "newMessages": "Nouveaux messages · Aller au plus récent"
+    "newMessages": "Nouveaux messages · Aller au plus récent",
+    "e2ee": {
+      "button": "Chiffré de bout en bout. Vérifier les codes de sécurité",
+      "title": "Chiffré de bout en bout",
+      "ownChanged": "Un nouvel appareil a été ajouté à ton compte. Si ce n’était pas toi, change ton mot de passe.",
+      "changed": "Le code de sécurité de {{name}} a changé. Cela arrive quand la personne se connecte sur un nouvel appareil.",
+      "verify": "Vérifier",
+      "dismiss": "Ignorer",
+      "dialogTitle": "Chiffré de bout en bout",
+      "dialogBody": "Seules les personnes de cette conversation peuvent lire ses messages et photos. Queer Guide ne le peut pas. Comparez le code de sécurité en personne ou lors d’un appel ; si les chiffres correspondent, personne n’est entre vous.",
+      "noKey": "Pas encore de code de sécurité : la personne n’a pas ouvert Queer Guide depuis le début du chiffrement.",
+      "unverify": "Vérifié. Effacer",
+      "markVerified": "Marquer comme vérifié",
+      "pending": "Message chiffré. Cet appareil reçoit la clé la prochaine fois qu’une autre personne de cette conversation ouvre Queer Guide.",
+      "failed": "Ce message chiffré n’a pas pu être ouvert.",
+      "unsigned": "Expéditeur non vérifié : envoyé sans signature d’appareil, donc n’importe qui dans ce groupe aurait pu l’écrire."
+    },
+    "report": "Signaler le message",
+    "disappearing": {
+      "on": "Messages éphémères : {{duration}}",
+      "title": "Messages éphémères",
+      "failed": "Impossible de modifier le minuteur des messages",
+      "help": "Les nouveaux messages sont supprimés pour tout le monde après ce délai. Les messages déjà envoyés gardent leur minuteur.",
+      "adminOnly": "Seuls les admins du groupe peuvent modifier ce réglage.",
+      "setNotice": "{{who}} : messages éphémères réglés sur {{duration}}",
+      "offNotice": "{{who}} : messages éphémères désactivés",
+      "preview": "Messages éphémères modifiés",
+      "day": "24 heures",
+      "week": "7 jours",
+      "quarter": "90 jours",
+      "off": "Désactivé"
+    },
+    "search": {
+      "title": "Rechercher dans la conversation",
+      "placeholder": "Rechercher des messages…",
+      "empty": "Aucun résultat."
+    },
+    "emptyThread": "Aucun message pour l’instant. Lance la conversation !"
   },
   "newsDetail": {
     "notFound": "Article introuvable",
@@ -4804,7 +5791,10 @@
         "travel_buddies": "Compagnons de voyage",
         "locals": "Personnes locales",
         "networking": "Réseautage"
-      }
+      },
+      "travelActive": "Visible par les personnes à {{city}}",
+      "yourCity": "ta destination",
+      "travelSuggest": "Tu vas à {{city}} ? Laisse les personnes qui y vont te trouver."
     },
     "yourArea": "[FR] your area",
     "loadingSpaces": "[FR] Finding places…",
@@ -6838,7 +7828,32 @@
       "business_updates": "Mises à jour de revendication et de service pour les entreprises que je représente",
       "contributions": "Décisions sur mes contributions",
       "payments": "Quand une confirmation de paiement vérifiée est prête"
-    }
+    },
+    "saved": "Préférences e-mail enregistrées",
+    "saveError": "Impossible d’enregistrer les préférences e-mail. Réessaie.",
+    "title": "Mises à jour par e-mail",
+    "description": "Choisis tes e-mails d’activité et tes mises à jour. Les e-mails essentiels liés au compte et au service restent disponibles.",
+    "loading": "Chargement des préférences e-mail…",
+    "loadError": "Les préférences e-mail n’ont pas pu être chargées.",
+    "activity": "E-mails d’activité",
+    "dmDigest": "M’envoyer chaque jour un récapitulatif des messages non lus",
+    "tripInvites": "M’envoyer un e-mail quand je reçois une invitation à un voyage",
+    "groupMentions": "M’envoyer un e-mail quand on me mentionne dans une publication de groupe",
+    "quietHours": "Retenir les e-mails d’activité pendant les heures calmes",
+    "timezone": "Fuseau horaire",
+    "quietStart": "Début des heures calmes",
+    "quietEnd": "Fin des heures calmes",
+    "activityBudget": "Tous les e-mails d’activité facultatifs partagent une limite d’un e-mail par jour UTC. Les e-mails essentiels liés au compte restent disponibles.",
+    "dmPrivacy": "Les notifications push se règlent séparément. Le texte des messages, les noms de groupes et les détails des voyages restent dans l’application.",
+    "saveDelivery": "Enregistrer les réglages des e-mails d’activité",
+    "conflict": "Ces réglages ont été modifiés dans une autre session. Recharge avant d’enregistrer.",
+    "reload": "Recharger les réglages e-mail",
+    "topics": "Newsletters et mises à jour",
+    "availability": "L’envoi des newsletters n’est pas encore disponible. Tu peux confirmer ton abonnement et enregistrer tes choix dès maintenant.",
+    "confirm": "Consulte ta boîte mail et confirme ton abonnement. Les abonnements non confirmés ne reçoivent pas de newsletter.",
+    "save": "Enregistrer les préférences e-mail",
+    "subscribe": "Demander un abonnement par e-mail",
+    "unsubscribe": "Se désabonner des mises à jour"
   },
   "intimate": {
     "hanky": {
@@ -7775,5 +8790,9 @@
       "coffee-hands": "Deux hommes se tiennent la main au-dessus d’une petite table avec des tasses de café.",
       "metal-cuffs": "Gros plan sur des mains et poignets tatoués reliés par des menottes en métal."
     }
+  },
+  "report": {
+    "messageShareContext": "Cette conversation est chiffrée de bout en bout. Ton signalement partage ce message et les {{count}} précédents avec notre équipe de modération, rien d’autre.",
+    "includeContext": "Inclure les {{count}} messages précédents"
   }
 }

@@ -32,6 +32,7 @@ const ObservanceDetail = lazyRetry(() => import('./pages/ObservanceDetail'));
 const Observances = lazyRetry(() => import('./pages/Observances'));
 const CultureSymbols = lazyRetry(() => import('./pages/CultureSymbols'));
 const ProfilePage = lazyRetry(() => import('./pages/profile/ProfilePage'));
+const UsernameRedirect = lazyRetry(() => import('./pages/profile/UsernameRedirect'));
 const SettingsPage = lazyRetry(() => import('./pages/Settings'));
 const VenuePersonalization = lazyRetry(() => import('./pages/onboarding/VenuePersonalization'));
 const Events = lazyRetry(() => import('./pages/Events'));
@@ -1110,6 +1111,7 @@ export const AppRoutes = () => {
           <Route path="settings/notifications" element={<SettingsPage section="notifications" />} />
           <Route path="settings/travel" element={<SettingsPage section="travel" />} />
           <Route path="settings/display" element={<SettingsPage section="display" />} />
+          <Route path="settings/verification" element={<SettingsPage section="verification" />} />
           <Route path="settings/data" element={<SettingsPage section="data" />} />
           <Route path="settings/:section" element={<SettingsPage />} />
           <Route path="profile/settings" element={<SettingsRedirect />} />
@@ -1165,6 +1167,7 @@ export const AppRoutes = () => {
           <Route path="profile/footprint" element={<Navigate to="/me/travel" replace />} />
           <Route path="profile/footprint/:userId/public" element={<FootprintRedirect />} />
           <Route path="user/:userId/:tab?" element={<ProfilePage />} />
+          <Route path="u/:username" element={<UsernameRedirect />} />
           <Route path="sitemap" element={<Sitemap />} />
           <Route path="feedback" element={<FeedbackBoard />} />
           <Route path="help" element={<HelpHotlines />} />

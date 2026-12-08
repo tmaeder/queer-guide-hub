@@ -1,3 +1,4 @@
+import { Trans, useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -24,6 +25,7 @@ interface PreferencesMirrorCardProps {
  * languages. Each row can also be cleared (X) from here.
  */
 export function PreferencesMirrorCard({ profile, onUpdate }: PreferencesMirrorCardProps) {
+  const { t } = useTranslation();
   const p = (profile ?? {}) as Record<string, unknown>;
   const travel = (p.travel_preferences ?? {}) as TravelPrefs;
   const accessibility = Array.isArray(travel.accessibility_needs) ? travel.accessibility_needs : [];
@@ -47,33 +49,34 @@ export function PreferencesMirrorCard({ profile, onUpdate }: PreferencesMirrorCa
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Your preferences</CardTitle>
+        <CardTitle>{t('settings.mirror.title', 'Your preferences')}</CardTitle>
         <p className="text-sm text-muted-foreground">
-          What we use to rank places, stays and trips for you. Edit travel prefs in Travel
-          preferences above; remove anything here.
+          {t(
+            'settings.mirror.description',
+            'What we use to rank places, stays and trips for you. Edit travel prefs in Travel preferences above; remove anything here.',
+          )}
         </p>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {isEmpty && (
           <p className="text-sm text-muted-foreground">
-            No preferences yet. They build up as you{' '}
-            <LocalizedLink to="/search" className="underline underline-offset-4">
-              search
-            </LocalizedLink>{' '}
-            or plan{' '}
-            <LocalizedLink to="/trips" className="underline underline-offset-4">
-              trips
-            </LocalizedLink>
-            .
+            <Trans
+              i18nKey="settings.mirror.empty"
+              defaults="No preferences yet. They build up as you <search>search</search> or plan <trips>trips</trips>."
+              components={{
+                search: <LocalizedLink to="/search" className="underline underline-offset-4" />,
+                trips: <LocalizedLink to="/trips" className="underline underline-offset-4" />,
+              }}
+            />
           </p>
         )}
 
         {travel.budget_level && (
           <div className="flex flex-col gap-2">
             <div className="flex items-baseline justify-between">
-              <p className="text-sm font-medium">Budget</p>
+              <p className="text-sm font-medium">{t('settings.mirror.budget', 'Budget')}</p>
               <LocalizedLink to="/settings/travel" className="text-xs underline underline-offset-4">
-                Edit in Travel preferences
+                {t('settings.mirror.edit', 'Edit in Travel preferences')}
               </LocalizedLink>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -81,7 +84,7 @@ export function PreferencesMirrorCard({ profile, onUpdate }: PreferencesMirrorCa
                 {travel.budget_level.replace('_', ' ')}
                 <button
                   type="button"
-                  aria-label="Forget budget preference"
+                  aria-label={t('settings.mirror.forgetBudget', 'Forget budget preference')}
                   className="rounded-badge p-0.5 hover:bg-accent"
                   onClick={clearBudget}
                 >
@@ -96,10 +99,11 @@ export function PreferencesMirrorCard({ profile, onUpdate }: PreferencesMirrorCa
           <div className="flex flex-col gap-2">
             <div className="flex items-baseline justify-between">
               <p className="text-sm font-medium flex items-center gap-2">
-                <Accessibility size={14} aria-hidden="true" /> Accessibility needs
+                <Accessibility size={14} aria-hidden="true" />{' '}
+                {t('settings.mirror.accessibility', 'Accessibility needs')}
               </p>
               <LocalizedLink to="/settings/travel" className="text-xs underline underline-offset-4">
-                Edit in Travel preferences
+                {t('settings.mirror.edit', 'Edit in Travel preferences')}
               </LocalizedLink>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -108,7 +112,7 @@ export function PreferencesMirrorCard({ profile, onUpdate }: PreferencesMirrorCa
                   {need.replace(/[-_]/g, ' ')}
                   <button
                     type="button"
-                    aria-label={`Forget ${need}`}
+                    aria-label={t('settings.mirror.forgetNeed', 'Forget {{need}}', { need })}
                     className="rounded-badge p-0.5 hover:bg-accent"
                     onClick={() => removeAccessibility(need)}
                   >
@@ -118,8 +122,10 @@ export function PreferencesMirrorCard({ profile, onUpdate }: PreferencesMirrorCa
               ))}
             </div>
             <p className="text-xs text-muted-foreground">
-              Only you see these. We use them to rank and badge places for you — never on your
-              profile.
+              {t(
+                'settings.mirror.accessibilityHint',
+                'Only you see these. We use them to rank and badge places for you, never on your profile.',
+              )}
             </p>
           </div>
         )}
@@ -127,7 +133,9 @@ export function PreferencesMirrorCard({ profile, onUpdate }: PreferencesMirrorCa
         {!isEmpty && (
           <div className="flex flex-wrap gap-2 pt-2">
             <Button asChild variant="outline" size="sm" className="rounded-element">
-              <LocalizedLink to="/settings/travel">Travel preferences</LocalizedLink>
+              <LocalizedLink to="/settings/travel">
+                {t('settings.mirror.travelPrefs', 'Travel preferences')}
+              </LocalizedLink>
             </Button>
           </div>
         )}

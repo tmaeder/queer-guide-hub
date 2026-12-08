@@ -1663,6 +1663,28 @@
     "profileSetup": {
       "usernameBlurb": "こちらで1つ選びました。今でも後からでも変更できます。",
       "avatarBlurb": "アバターを選んでください。ここではまだ何も公開されていません。"
+    },
+    "mfa": {
+      "wrongCode": "このコードは使えませんでした。現在のコードを入力してください。",
+      "title": "サインインコードを入力",
+      "body": "認証アプリを開き、Queer Guide の6桁のコードを入力してください。",
+      "codeLabel": "コード",
+      "verify": "確認",
+      "lost": "認証アプリをなくしましたか？サインアウトしてから、お問い合わせページでご連絡ください。アカウントの2段階サインインを解除します。",
+      "signOut": "サインアウト"
+    },
+    "passkeyButton": {
+      "enrollFailed": "パスキーを設定できませんでした",
+      "tryAgain": "もう一度お試しください。",
+      "enrolled": "パスキーを追加しました",
+      "enrolledBody": "顔、指紋、またはデバイスのPINでサインインできるようになりました。",
+      "signInFailed": "パスキーでサインインできませんでした",
+      "signedIn": "サインインしました。",
+      "unexpected": "問題が発生しました。もう一度お試しください。",
+      "setUp": "パスキーを設定",
+      "signIn": "パスキーでサインイン",
+      "setUpHint": "パスワードなしでサインイン",
+      "signInHint": "顔、指紋、またはデバイスのPINを使用"
     }
   },
   "onboarding": {
@@ -2115,7 +2137,71 @@
     "noBio": "{{name}} さんはまだ自己紹介を書いていません。あいさつして聞いてみましょう。",
     "thisMember": "このメンバー",
     "facts": "プロフィール",
-    "contactNote": "「あいさつ」を押すと、すぐに非公開メッセージが開きます。「友だち追加」は、相手が承認または無視できるリクエストを送ります。"
+    "contactNote": "「あいさつ」を押すと、すぐに非公開メッセージが開きます。「友だち追加」は、相手が承認または無視できるリクエストを送ります。",
+    "qr": {
+      "open": "プロフィールQRコード",
+      "title": "あなたのプロフィールQRコード",
+      "description": "このコードを読み取るとプロフィールが開きます。アカウントがない人には、有効にしていれば公開リンクページが表示されます。",
+      "alt": "プロフィールへのリンクを含むQRコード",
+      "generating": "生成中…",
+      "downloadPng": "PNGをダウンロード",
+      "downloadSvg": "SVGをダウンロード",
+      "customise": "カスタマイズ",
+      "hideStyle": "スタイル設定を隠す",
+      "brandStyle": "Queer Guide スタイル",
+      "plainStyle": "シンプルな白黒",
+      "nfcWrite": "NFCタグに書き込む",
+      "nfcWaiting": "スマートフォンの背面にNFCタグを当ててください。",
+      "nfcDone": "書き込みました。タップするとプロフィールが開きます。",
+      "nfcFailed": "タグに書き込めませんでした。もう一度お試しください。"
+    },
+    "usernameNotFound": "このユーザー名のメンバーはいません",
+    "backToDirectory": "ディレクトリに戻る",
+    "account": {
+      "username": "ユーザー名",
+      "handle": "queer.guide でのあなた専用のハンドルです。",
+      "changePassword": "パスワードを変更"
+    },
+    "follow": "フォロー",
+    "following": "フォロー中",
+    "featuredEvents": "イベント",
+    "stats": {
+      "title": "過去30日間",
+      "note": "あなただけに表示されます。自分の訪問は数えません。",
+      "views": "プロフィール閲覧数",
+      "clicks": "リンクのクリック数",
+      "scans": "QRスキャン数"
+    },
+    "linkPage": {
+      "title": "リンクページ",
+      "public": "公開リンクページ",
+      "publicHelp": "リンクやQRコードを持つ人なら誰でも、サインインせずにアバター、自己紹介、公開に設定したリンク、注目イベントを見られます。プロフィールのその他の内容は表示されません。",
+      "needsUsername": "先にユーザー名を選んでください。",
+      "colour": "プロフィールの色",
+      "colourAuto": "自動",
+      "colours": {
+        "pink": "ピンク",
+        "blue": "ブルー",
+        "green": "グリーン",
+        "yellow": "イエロー"
+      },
+      "events": "注目イベント",
+      "eventsHelp": "参加予定または保存したイベントを最大5件。プロフィールに表示されます。",
+      "removeEvent": "イベントを削除",
+      "addEvent": "イベントを追加",
+      "noEvents": "予定されたイベントはまだありません。まず参加表明か保存をしてください。",
+      "aliases": "追加のハンドル",
+      "aliasesHelp": "プロフィールを開く@ハンドルを最大3つ追加できます。ほかの場所で使っている名前など。",
+      "removeAlias": "ハンドルを削除",
+      "aliasInput": "新しいハンドル",
+      "addAlias": "追加",
+      "aliasLimit": "追加のハンドルは3つまでです。",
+      "aliasTaken": "このハンドルは使用できません。",
+      "saveFailed": "保存できませんでした",
+      "signInFull": "サインインしてプロフィール全体を見る",
+      "saveContact": "連絡先を保存",
+      "aliasPlaceholder": "@ハンドル"
+    }
   },
   "groups": {
     "title": "グループ",
@@ -3719,8 +3805,7 @@
         "description": "ジェンダー、指向、フラッグ、カミングアウト、関係性。"
       },
       "dating": {
-        "title": "出会いと18+",
-        "description": "任意の18歳以上向けプロフィール。参加している会員にのみ表示されます。"
+        "title": "出会いと18+"
       },
       "privacy": {
         "title": "プライバシーと公開範囲",
@@ -3747,18 +3832,881 @@
         "description": "プロフィールの見え方を選びます。"
       },
       "body": {
-        "title": "体とサイズ",
-        "description": "体型、身長、体重、服のサイズ。共有しない限り非公開です。"
+        "title": "体とサイズ"
       },
       "display": {
         "title": "言語と表示",
         "description": "言語、通貨、テーマ、アクセシビリティ。"
+      },
+      "verification": {
+        "title": "認証",
+        "description": "あなたの本人性レベルとその根拠。"
       }
     },
     "groups": {
       "you": "あなた",
       "preferences": "設定",
       "account": "アカウント"
+    },
+    "devices": {
+      "othersRemoved": "他のすべての場所からログアウトしました。{{count}}台のデバイスを削除しました。",
+      "removed": "デバイスを削除しました。",
+      "title": "メッセージ暗号化のデバイス",
+      "body": "メッセージに使うブラウザごとに鍵があります。使っていない、または見覚えのないものを削除すると、新しいメッセージの鍵は届かなくなります。",
+      "newDevice": "アカウントに新しいデバイスが追加されました。心当たりがない場合は、他のすべての場所からログアウトしてパスワードを変更してください。",
+      "itWasMe": "自分です",
+      "loading": "デバイスを読み込み中",
+      "none": "まだデバイスはありません。初めてメッセージを開くとブラウザに鍵が作られます。",
+      "added": "{{date}}に追加",
+      "thisBrowser": "このブラウザ",
+      "key": "鍵",
+      "removeOne": "{{date}}に追加したデバイスを削除",
+      "remove": "削除",
+      "signOutOthers": "他のすべての場所からログアウト",
+      "confirmOthersTitle": "他のすべての場所からログアウトしますか?",
+      "confirmTitle": "このデバイスを削除しますか?",
+      "confirmOthersBody": "他のすべてのブラウザがログアウトされ、メッセージの鍵が削除されます。ログインしたままになるのはこのブラウザだけです。",
+      "confirmBody": "新しいメッセージの鍵は届かなくなります。まだログインしている場合は再ログインで新しい鍵を取得できます。紛失したデバイスには「他のすべての場所からログアウト」を使ってください。"
+    },
+    "mfa": {
+      "on": "2段階サインインがオンになりました。",
+      "wrongCode": "このコードは使えませんでした。現在のコードを入力してください。",
+      "off": "2段階サインインがオフになりました。",
+      "title": "2段階サインイン",
+      "badgeOn": "オン",
+      "body": "パスワードまたはパスキーのあとに、認証アプリのコードを入力します。パスワードを知られても、それだけではサインインできません。",
+      "onSince": "認証アプリは設定済みです。",
+      "noBackup": "バックアップコードはありません。アプリをなくした場合はご連絡ください。ご本人であることを確認したうえで2段階サインインを解除します。",
+      "turnOff": "オフにする",
+      "scan": "認証アプリでこのコードをスキャンし、表示された6桁のコードを入力してください。",
+      "qrAlt": "認証アプリ用のQRコード",
+      "manual": "または、このキーを手入力してください：",
+      "codeLabel": "コード",
+      "confirm": "オンにする",
+      "setUp": "認証アプリを設定"
+    },
+    "sessions": {
+      "title": "サインイン中のデバイス",
+      "body": "使わなくなったデバイスや心当たりのないデバイスからサインアウトします。最大1時間はサインインしたままになる場合があります。",
+      "loading": "サインイン情報を読み込み中",
+      "error": "サインイン情報を読み込めませんでした。",
+      "thisDevice": "このデバイス",
+      "meta": "サインイン {{signedIn}} · 最終アクティブ {{lastActive}}",
+      "signedOut": "サインアウトしました。",
+      "signOut": "サインアウト",
+      "othersOut": "他のすべてのデバイスからサインアウトしました。",
+      "signOutOthers": "他のすべてのデバイスからサインアウト"
+    },
+    "privacy": {
+      "levels": {
+        "public": "全員",
+        "community": "メンバー",
+        "friends": "友達",
+        "private": "自分のみ",
+        "custom": "カスタム"
+      },
+      "groups": {
+        "about": {
+          "label": "あなたについて",
+          "description": "代名詞、プライドフラッグ、場所、興味、仕事"
+        },
+        "identity": {
+          "label": "アイデンティティと関係",
+          "description": "ジェンダー、指向、選んだ家族、関係の詳細"
+        },
+        "activity": {
+          "label": "アクティビティ",
+          "description": "投稿、レビュー、写真、旅行タブ、友達とグループの数"
+        },
+        "contact": {
+          "label": "連絡先",
+          "description": "ウェブサイトとSNSのリンク"
+        }
+      },
+      "activity": {
+        "stillFriends": "最近のアクティビティは引き続き友達に表示されます。",
+        "stillMembers": "最近のアクティビティは引き続きメンバーに表示されます。",
+        "unavailable": "プロフィールが「自分のみ」の間は利用できません。",
+        "label": "最近のアクティビティを表示",
+        "description": "チェックイン、イベントの参加表明、参加したグループ、始めた旅行などの更新を、プロフィールのフィードとして表示します。初期設定はオフです。"
+      },
+      "title": "プロフィールを見られる人",
+      "yourProfile": "あなたのプロフィール",
+      "onlyMeNote": "メンバーには引き続き、ユーザー名、アバター、登録日が表示されます。",
+      "keptNote": "このレベルより上の詳細設定は保存され、範囲を広げると再び適用されます。",
+      "fineTune": "詳細設定",
+      "contactNever": "メールアドレスと電話番号が公開プロフィールに表示されることはありません。",
+      "decorate": {
+        "label": "アバターを飾る",
+        "description": "アバターが表示されるすべての場所で、フラッグを見られる人に、あなたのフラッグをアバターの周りのリングとして表示します。ハンキーコードを身につけている場合はアバターにポケットも付きます。これは機能をオンにした18歳以上の他のメンバーにのみ表示されます。",
+        "onlyYou": "表示されるのはあなただけです。"
+      },
+      "openWeb": {
+        "label": "オープンウェブ",
+        "description": "公開投稿をAtomフィードとして公開し、フェディバースのアプリから @handle@queer.guide であなたを見つけられるようにします。コンテンツ警告付きの投稿は含まれません。",
+        "needsEveryone": "プロフィールを「全員」に設定する必要があります。"
+      },
+      "birthday": {
+        "label": "誕生日を友達と共有",
+        "description": "友達のハブのカレンダーに月と日が表示されます。生まれた年と年齢は表示されません。"
+      },
+      "discreet": {
+        "label": "目立たない通知",
+        "description": "ロック画面の通知とメールには「New notification」とだけ表示されます。名前やメッセージ本文は表示されず、メールは中立的な差出人から届きます。内容はアプリを開いて確認してください。"
+      },
+      "security": {
+        "title": "サインイン"
+      },
+      "passkey": {
+        "label": "パスキー",
+        "on": "顔、指紋、またはデバイスのPINでサインインできます。",
+        "off": "追加すると、パスワードの代わりに顔、指紋、またはデバイスのPINでサインインできます。"
+      },
+      "loginAlerts": {
+        "label": "新しいサインインをメールで通知",
+        "description": "90日間使っていないデバイスからアカウントにサインインがあったときに通知します。目立たない通知がオンの場合、メールには「New notification」とだけ表示されます。"
+      }
+    },
+    "identity": {
+      "prideFlagsAria": "プライドフラッグ",
+      "options": {
+        "woman": "女性",
+        "man": "男性",
+        "nonBinary": "ノンバイナリー",
+        "genderfluid": "ジェンダーフルイド",
+        "agender": "アジェンダー",
+        "bigender": "バイジェンダー",
+        "genderqueer": "ジェンダークィア",
+        "demigender": "デミジェンダー",
+        "transgenderWoman": "トランスジェンダー女性",
+        "transgenderMan": "トランスジェンダー男性",
+        "twoSpirit": "トゥー・スピリット",
+        "questioning": "クエスチョニング",
+        "preferNotToSay": "回答しない",
+        "other": "その他",
+        "straight": "ストレート",
+        "gay": "ゲイ",
+        "lesbian": "レズビアン",
+        "bisexual": "バイセクシュアル",
+        "pansexual": "パンセクシュアル",
+        "asexual": "アセクシュアル",
+        "demisexual": "デミセクシュアル",
+        "queer": "クィア",
+        "chosenFamilyInvolved": "選んだ家族がいる",
+        "chosenFamilyBuilding": "選んだ家族を築いている",
+        "chosenFamilySeeking": "選んだ家族を探している",
+        "notApplicable": "該当なし",
+        "out": "カミングアウト済み",
+        "partiallyOut": "一部にカミングアウト済み",
+        "notOut": "カミングアウトしていない",
+        "heteroromantic": "ヘテロロマンティック",
+        "homoromantic": "ホモロマンティック",
+        "biromantic": "バイロマンティック",
+        "panromantic": "パンロマンティック",
+        "aromantic": "アロマンティック",
+        "demiromantic": "デミロマンティック",
+        "greyromantic": "グレーロマンティック",
+        "queerplatonic": "クィアプラトニック",
+        "single": "シングル",
+        "taken": "パートナーあり",
+        "itsComplicated": "複雑",
+        "openToExplore": "新しい関係に前向き",
+        "monogamous": "モノガミー",
+        "polyamorous": "ポリアモリー",
+        "relationshipAnarchist": "リレーションシップ・アナーキスト",
+        "openRelationship": "オープンな関係",
+        "swinging": "スワッピング",
+        "exploring": "模索中",
+        "yes": "はい",
+        "no": "いいえ",
+        "selfDiagnosed": "自己診断"
+      },
+      "notAnswered": "未回答",
+      "identityTitle": "アイデンティティ",
+      "genderIdentity": "ジェンダーアイデンティティ",
+      "sexualOrientation": "性的指向",
+      "romanticOrientation": "恋愛的指向",
+      "flagsTitle": "フラッグ",
+      "flagsDescription": "プロフィールに表示されます。最大{{max}}個。誰に見せるか、アバターの縁取りにするかはプライバシーで設定します。",
+      "comingOutTitle": "カミングアウト",
+      "comingOutDescription": "この情報はデフォルトで非公開で、あなたが選んだ人にだけ表示されます。",
+      "comingOutFamily": "家族",
+      "comingOutFriends": "友人",
+      "comingOutWork": "職場または学校",
+      "comingOutPublic": "公の場",
+      "relationshipsTitle": "人間関係",
+      "currentStatus": "現在の状況",
+      "relationshipStyle": "関係のスタイル",
+      "chosenFamily": "選んだ家族",
+      "disabilityTitle": "障害とニューロダイバージェンス",
+      "disabilityDescription": "任意です。アイデンティティと一緒に、同じプライバシー設定で表示されます。",
+      "disability": "障害",
+      "neurodivergence": "ニューロダイバージェンス",
+      "relationshipsDescription": "出会いと親密さの設定は<1>出会いと18+</1>にあります。"
+    },
+    "basicInfo": {
+      "nameTitle": "名前",
+      "firstName": "名",
+      "lastName": "姓",
+      "preferredName": "希望する呼び名",
+      "preferredNamePlaceholder": "異なる場合",
+      "pronunciation": "読み方",
+      "pronunciationPlaceholder": "例: toe-BEE-us",
+      "pronouns": "代名詞",
+      "pronounsHint": "誰に見せるかはプライバシーで設定します。",
+      "aboutMe": "自己紹介",
+      "aboutMePlaceholder": "あなたについて数行で。",
+      "detailsTitle": "詳細",
+      "locationPlaceholder": "都市、国",
+      "dateOfBirth": "生年月日（18歳以上）",
+      "occupation": "職業",
+      "occupationPlaceholder": "選ぶか自分で入力",
+      "education": "学歴"
+    },
+    "vibes": {
+      "options": {
+        "cruisy": "クルージング",
+        "artsy": "アート系",
+        "mixed": "ミックス",
+        "leather": "レザー",
+        "familyFriendly": "ファミリー向け",
+        "sober": "ノンアルコール",
+        "kink": "キンク",
+        "drag": "ドラァグ",
+        "intellectual": "知的",
+        "queerFemme": "クィア・フェム",
+        "transFriendly": "トランスフレンドリー",
+        "alternative": "オルタナティブ",
+        "cozy": "くつろげる",
+        "danceFloor": "ダンスフロア"
+      },
+      "title": "雰囲気と言語",
+      "description": "場所やイベントの並び替えに使われます。タップするたびに保存されます。",
+      "vibesHeading": "雰囲気",
+      "languagesHeading": "話せる言語"
+    },
+    "contentConsent": {
+      "title": "Cookie",
+      "label": "Cookieと分析",
+      "description": "このブラウザが保存・計測できる内容。",
+      "manage": "管理"
+    },
+    "dating": {
+      "options": {
+        "woman": "女性",
+        "man": "男性",
+        "nonBinary": "ノンバイナリー",
+        "genderfluid": "ジェンダーフルイド",
+        "agender": "アジェンダー",
+        "bigender": "バイジェンダー",
+        "genderqueer": "ジェンダークィア",
+        "demigender": "デミジェンダー",
+        "twoSpirit": "トゥースピリット",
+        "questioning": "クエスチョニング",
+        "other": "その他",
+        "monogamous": "モノガミー",
+        "polyamorous": "ポリアモリー",
+        "relationshipAnarchist": "リレーションシップ・アナーキー",
+        "openRelationship": "オープンリレーションシップ",
+        "swinging": "スワッピング",
+        "exploring": "模索中",
+        "single": "シングル",
+        "taken": "パートナーあり",
+        "itsComplicated": "複雑",
+        "openToExplore": "探索に前向き",
+        "dates": "デート",
+        "relationship": "恋愛関係",
+        "casual": "カジュアルな関係",
+        "queerplatonic": "クィアプラトニックな関係",
+        "friendship": "友情",
+        "chosenFamily": "選んだ家族",
+        "top": "タチ",
+        "bottom": "ウケ",
+        "vers": "リバ",
+        "versTop": "リバ（タチ寄り）",
+        "versBottom": "リバ（ウケ寄り）",
+        "side": "サイド",
+        "dom": "ドム",
+        "sub": "サブ",
+        "switch": "スイッチ",
+        "oral": "オーラル",
+        "anal": "アナル",
+        "kissing": "キス",
+        "fisting": "フィスト",
+        "rimming": "リミング",
+        "toys": "おもちゃ",
+        "roleplay": "ロールプレイ",
+        "public": "屋外・公共の場",
+        "group": "グループ",
+        "cuddling": "ハグ・添い寝",
+        "massage": "マッサージ",
+        "sensual": "官能的",
+        "rough": "ハード",
+        "bondage": "ボンデージ",
+        "spanking": "スパンキング",
+        "leather": "レザー",
+        "rubber": "ラバー",
+        "edging": "寸止め",
+        "tantra": "タントラ",
+        "tickling": "くすぐり",
+        "condomsAlways": "コンドーム必須",
+        "askBeforeTouch": "触れる前に確認する",
+        "textFirst": "電話の前にメッセージ",
+        "slowPace": "ゆっくりしたペース",
+        "stepFreeMeetup": "段差のない場所で会う",
+        "quietMeetup": "静かな場所で会う",
+        "discreetContact": "連絡は内密に",
+        "noPublicPhotos": "公開写真なし",
+        "slim": "スリム",
+        "average": "普通",
+        "athletic": "アスリート体型",
+        "muscular": "筋肉質",
+        "bear": "熊系",
+        "chub": "ぽっちゃり",
+        "twink": "ツインク",
+        "otter": "カワウソ系",
+        "penis": "ペニス",
+        "vagina": "ヴァギナ",
+        "intersex": "インターセックス"
+      },
+      "groups": {
+        "basics": "基本",
+        "relationships": "関係",
+        "intimacy": "インティマシー",
+        "communication": "コミュニケーションとアクセシビリティ"
+      },
+      "fields": {
+        "genders": "出会いたいジェンダー",
+        "ageBands": "年齢層",
+        "relationshipStyles": "受け入れられる関係のスタイル",
+        "relationshipStatuses": "受け入れられる交際ステータス",
+        "goals": "求めるつながり",
+        "positions": "受け入れられるセックスのポジション",
+        "dynamics": "受け入れられるパワーダイナミクス",
+        "activities": "一緒にしたいこと",
+        "protection": "セーフティの境界",
+        "practices": "必要なコミュニケーション、アクセシビリティ、秘密保持",
+        "bodyTypes": "体型",
+        "genitalia": "身体の構造"
+      },
+      "use": {
+        "identity": "ジェンダー、関係についての回答、探しているもののタグ",
+        "interests": "趣味と関心",
+        "intimate": "インティマシーでの役割、好み、境界、身体についての回答",
+        "checklist": "好みと境界のチェックリスト",
+        "hanky": "アクティブなハンキーシグナル（相性用）",
+        "culture": "フラッグとMy Lines（共通の文化による小さなボーナス）",
+        "title": "マッチングに使ってよい情報",
+        "description": "非公開：これらの回答は結果の並び替えに使われますが、マッチの説明には表示されません。共通の相性は双方が同意した場合のみ使われます。"
+      },
+      "errors": {
+        "chooseOption": "「{{field}}」で少なくとも1つ選んでください。",
+        "adult": "出会い検索を有効にするには、18歳以上であることを確認してください。",
+        "distance": "1〜20,000 kmの距離を選んでください。",
+        "height": "最低身長か最高身長を選んでください。",
+        "heightRange": "身長は50〜300 cmで入力してください。",
+        "heightOrder": "最低身長は最高身長を超えられません。"
+      },
+      "loading": "マッチング設定を読み込んでいます…",
+      "loadError": "マッチング設定を読み込めませんでした。",
+      "tryAgain": "もう一度試す",
+      "saved": "保存しました。",
+      "saveError": "マッチング設定を保存できませんでした。もう一度お試しください。",
+      "legend": "マッチング設定",
+      "discovery": {
+        "title": "出会い検索",
+        "shown": "同じく参加しているメンバーに表示されます。",
+        "hidden": "非表示になっています。設定は保持されます。",
+        "switch": "出会い検索に表示する",
+        "adultConfirmed": "18歳以上であることを確認済みです。",
+        "adultConsent": "18歳以上で、出会い検索を利用します",
+        "visibleUntil": "表示期限",
+        "optional": "（任意）",
+        "visibilityNote": "プロフィールの公開範囲は引き続き適用されます。非公開のプロフィールは表示されず、友達限定のプロフィールは友達にだけ表示されます。"
+      },
+      "offer": {
+        "title": "受け入れていること",
+        "description": "出会いプロフィールに表示されます。",
+        "goals": "応じられるつながり",
+        "practices": "配慮できること",
+        "practicesHint": "尊重できることを選んでください。障害、ニューロダイバージェンス、カミングアウトについての回答から推測することはありません。"
+      },
+      "meet": {
+        "title": "出会いたい人",
+        "description": "必須：条件に合う人だけ。相手の必須条件もあなたに適用されます。優先：先に表示されます。未回答の項目は一致とみなされません。",
+        "activeCount": "{{count}}件設定済み",
+        "noPreferences": "設定なし",
+        "optionsLabel": "{{label}}：選択肢",
+        "hintAll": "必須の場合、選んだすべての選択肢を満たす必要があります。",
+        "hintAny": "選んだ選択肢のどれかに当てはまれば対象です。",
+        "hankyTitle": "ハンキーコード",
+        "hankyDescription": "必須：相手はこのいずれかを身につけている必要があります。左ポケットは与える側・タチ、右ポケットは受ける側・ウケです。",
+        "distance": "距離",
+        "upTo": "最大",
+        "distanceNote": "検索・旅行・居住都市からのおおよその距離です。正確なGPSは使いません。",
+        "height": "身長",
+        "minHeight": "最低身長（cm）",
+        "to": "〜",
+        "maxHeight": "最高身長（cm）",
+        "signalsNote": "指向のラベル、代名詞、プライドフラッグが惹かれることを意味することはありません。カミングアウトの状況や健康情報はランキングに使われません。マッチは行為への同意ではありません。"
+      },
+      "unsaved": "未保存の変更",
+      "saving": "保存中…",
+      "save": "マッチング設定を保存",
+      "strength": {
+        "any": "指定なし",
+        "preferred": "優先",
+        "required": "必須"
+      },
+      "importance": "重要度"
+    },
+    "intimate": {
+      "loading": "インティメイトプロフィールを読み込み中",
+      "intro": "ピクトグラムで表す露骨なプロフィールを有効にして、同じく参加しているユーザーとつながれます。旅先でのフックアップ、地元のクルージング、キンク、または写真ベースのアプリに代わるプライバシー重視の選択肢として使えます。",
+      "enable": "インティメイトプロフィールを有効にする",
+      "sections": {
+        "genitalia": "性器",
+        "anatomy": "身体の構造",
+        "size": "サイズ",
+        "angle": "角度",
+        "age": "年齢",
+        "saferSex": "あなたのセーファーセックス",
+        "text": "自己紹介と探している相手"
+      },
+      "toast": {
+        "saved": "インティメイトプロフィールを保存しました",
+        "saveError": "保存できませんでした",
+        "shown": "インティメイトプロフィールは参加しているユーザーに表示されます。",
+        "hidden": "インティメイトプロフィールを非表示にしました。データは保持されます。",
+        "deleted": "インティメイトプロフィールを削除しました。"
+      },
+      "confirmDelete": "インティメイトプロフィールを完全に削除しますか？元に戻せません。",
+      "ageFromDob": "（プロフィールの生年月日から）",
+      "ageHint": "プロフィールに生年月日を追加すると、自動で入力されます。",
+      "you": {
+        "title": "あなた",
+        "description": "他の参加メンバーに表示される、あなたについての情報です。"
+      },
+      "hanky": {
+        "title": "あなたのハンキーコード",
+        "description": "ポケットで役割が決まります。左はタチ、右はウケ、両方はリバです。アバターにポケットを表示するには、プライバシーで「アバターを飾る」をオンにしてください。",
+        "label": "ハンキーコード"
+      },
+      "words": {
+        "title": "自分の言葉で",
+        "description": "出会いたい相手は、上の「出会いたい人」で設定します。"
+      },
+      "kinks": {
+        "title": "好みと境界",
+        "description": "初期設定は非公開です。NGや絶対NGは誰にも表示されません。"
+      },
+      "saving": "保存中…",
+      "hide": "非表示（データは保持）",
+      "show": "プロフィールを表示"
+    },
+    "body": {
+      "loading": "体型プロフィールを読み込み中",
+      "saved": "体型と基本情報を保存しました",
+      "saveFailed": "保存できませんでした",
+      "build": {
+        "title": "体格",
+        "hint": "自分に最も近いフィギュアとタイプを選んでください。",
+        "body": "体",
+        "figure": "フィギュア",
+        "bodyType": "体型タイプ"
+      },
+      "measurements": {
+        "title": "サイズ",
+        "label": "身長と体重",
+        "height": "身長 (cm)",
+        "weight": "体重 (kg)"
+      },
+      "sizes": {
+        "title": "服のサイズ",
+        "hint": "ショップの商品をあなたのサイズで絞り込むために使います。",
+        "tops": "トップス・シャツ",
+        "underwear": "下着",
+        "trousers": "パンツ",
+        "trousersPlaceholder": "32/32 または EU 48",
+        "shoes": "靴"
+      },
+      "visibility": {
+        "label": "プロフィールに表示",
+        "hint": "サインイン中のメンバーのみ。オフにするとすべて非公開になります。"
+      },
+      "checks": {
+        "review": "確認してください",
+        "blocked": "保存前に修正してください"
+      },
+      "saving": "保存中…"
+    },
+    "avatar": {
+      "import": {
+        "gravatar": "Gravatar (メール)",
+        "signIn": "アバターをインポートするには再度サインインしてください。",
+        "notFound": "このハンドルの画像は見つかりませんでした。",
+        "failed": "検索に失敗しました。もう一度お試しください。",
+        "timeout": "検索がタイムアウトしました。もう一度お試しください。",
+        "privacy": "unavatar.io を使い、当社のサーバー経由で検索します。ここに入力した内容は端末からではなく当社のインフラから unavatar.io に送信され、画像は当社のサーバーに保存されます。",
+        "source": "インポート元",
+        "emailPlaceholder": "メールアドレス",
+        "handlePlaceholder": "ハンドル (例: mariposa)",
+        "identifier": "インポート元のハンドルまたはメール",
+        "consent": "Gravatar 画像を検索するため、このメールアドレスが (queer.guide のプロキシ経由で) unavatar.io に送信されることを理解しました。",
+        "lookUp": "検索",
+        "previewAlt": "インポートしたアバターのプレビュー",
+        "use": "これを使う",
+        "tryAnother": "別のものを試す"
+      },
+      "accessory": {
+        "none": "なし",
+        "glasses": "メガネ",
+        "reading": "老眼鏡",
+        "shades": "サングラス"
+      },
+      "skin": {
+        "light": "明るい",
+        "yellow": "黄色",
+        "brown": "茶色",
+        "red": "赤",
+        "dark": "暗い",
+        "black": "黒"
+      },
+      "hair": {
+        "black": "黒",
+        "brown": "茶色",
+        "blonde": "金髪",
+        "orange": "オレンジ",
+        "pink": "ピンク",
+        "blue": "青",
+        "white": "白"
+      },
+      "notSaved": "アバターは保存されませんでした",
+      "notImage": "このファイルは画像ではありません。",
+      "tooLarge": "画像が大きすぎます (最大 15 MB)。",
+      "uploadFailed": "アップロードに失敗しました。以前のアバターは変更されていません。",
+      "tabs": {
+        "upload": "アップロード",
+        "import": "インポート",
+        "create": "作成"
+      },
+      "upload": {
+        "choose": "写真を選択",
+        "hint": "端末上で切り抜き、小さな正方形としてアップロードされます",
+        "zoom": "ズーム",
+        "save": "写真を保存"
+      },
+      "create": {
+        "style": "スタイル",
+        "reroll": "ランダム",
+        "styleN": "スタイル {{n}}",
+        "skin": "肌の色",
+        "hair": "髪の色",
+        "accessory": "アクセサリー",
+        "use": "このアバターを使う"
+      }
+    },
+    "photos": {
+      "confirmDelete": "この写真を削除してもよろしいですか？",
+      "loading": "写真を読み込み中",
+      "title": "写真",
+      "add": "写真を追加",
+      "uploadTitle": "写真をアップロード",
+      "choose": "写真を選択",
+      "previewAlt": "プレビュー",
+      "caption": "キャプション (任意)",
+      "captionPlaceholder": "写真にキャプションを追加...",
+      "upload": "アップロード",
+      "emptyOwn": "まだ写真はありません。プロフィールのアバターの横に表示されます。",
+      "empty": "まだ写真はありません。",
+      "open": "写真を開く",
+      "photoAlt": "メンバーの写真"
+    },
+    "travelPrefs": {
+      "interests": {
+        "nightlife": "ナイトライフ",
+        "culture": "カルチャー",
+        "food": "グルメ",
+        "nature": "自然",
+        "adventure": "アドベンチャー",
+        "wellness": "ウェルネス",
+        "shopping": "ショッピング",
+        "art": "アート",
+        "history": "歴史",
+        "beach": "ビーチ",
+        "title": "旅行の関心"
+      },
+      "accommodation": {
+        "hotel": "ホテル",
+        "bnb": "B&B / ゲストハウス",
+        "hostel": "ホステル",
+        "apartment": "アパートメント",
+        "title": "希望する宿泊先"
+      },
+      "accessibility": {
+        "wheelchair": "車いす",
+        "hearing": "聴覚",
+        "visual": "視覚",
+        "mobility": "移動",
+        "sensory": "感覚",
+        "title": "アクセシビリティのニーズ",
+        "help": "おすすめではバリアフリーの施設やホテルを優先します"
+      },
+      "transport": {
+        "flight": "飛行機",
+        "rail": "鉄道",
+        "bus": "バス",
+        "car": "車",
+        "title": "希望する交通手段",
+        "help": "旅行の交通手段の提案では希望する手段を優先します"
+      },
+      "budget": {
+        "budget": "節約",
+        "midRange": "中価格帯",
+        "luxury": "ラグジュアリー",
+        "title": "予算レベル",
+        "help": "ホテルやアクティビティのおすすめを価格順に並べるのに使われます"
+      },
+      "style": {
+        "solo": "ひとり",
+        "couple": "カップル",
+        "group": "グループ",
+        "family": "家族",
+        "title": "旅行スタイル"
+      },
+      "toast": {
+        "saved": "旅行の設定を保存しました",
+        "saveFailed": "保存できませんでした"
+      },
+      "safety": {
+        "title": "安全性のしきい値",
+        "help": "おすすめする目的地のLGBTQ+平等スコアの最低値",
+        "any": "すべて (0)",
+        "caution": "注意 (40)",
+        "safe": "安全 (70)",
+        "verySafe": "非常に安全 (100)",
+        "current": "現在: {{value}}。このスコアを下回る目的地はおすすめで下位に表示されます(非表示にはなりません)"
+      },
+      "homeCity": {
+        "title": "居住都市",
+        "label": "居住都市",
+        "help": "航空券、鉄道、バスのリンクで既定の出発地として使われます"
+      },
+      "saving": "保存中...",
+      "save": "旅行の設定を保存"
+    },
+    "dangerZone": {
+      "dialog": {
+        "yourUsername": "あなたのユーザー名",
+        "title": "アカウントを完全に削除しますか?",
+        "description": "プロフィール、アイデンティティとデーティングのデータ、メッセージ、あなたが所有する旅行、写真、すべてのアクティビティが削除されます。この削除は完全なもので、元に戻せません。",
+        "deleting": "アカウントを削除しています…",
+        "confirm": "完全に削除",
+        "confirmLabel": "確認のため <bold>{{value}}</bold> と入力してください"
+      },
+      "export": {
+        "success": "データをダウンロードしました。",
+        "failed": "データを準備できませんでした。もう一度お試しください。",
+        "title": "データをダウンロード",
+        "description": "プロフィール、アクティビティ、保存したコンテンツのコピーをJSONファイルで取得します。",
+        "preparing": "データを準備しています…"
+      },
+      "delete": {
+        "success": "アカウントを削除しました。",
+        "failed": "アカウントを削除できませんでした。サポートにお問い合わせください。",
+        "title": "アカウントを削除",
+        "description": "アカウントとすべての個人データを完全に削除します。この操作は元に戻せません。"
+      },
+      "title": "あなたのデータ",
+      "description": "当サービスが保持しているあなたの全データのコピーをダウンロードするか、アカウントを完全に削除します。"
+    },
+    "bluesky": {
+      "connectFailed": {
+        "title": "Blueskyに接続できませんでした",
+        "description": "ハンドルを確認して、もう一度お試しください。"
+      },
+      "description": "Blueskyアカウントを連携すると、Queer GuideからBlueskyに投稿できます。投稿に選ぶまで何も共有されません。Queer GuideがあなたのBlueskyのパスワードを見ることはありません。",
+      "disconnect": "連携を解除",
+      "publishActivity": {
+        "label": "アクティビティをBlueskyに公開",
+        "help": "公開のチェックイン、評価、出欠の返信、保存はBlueskyアカウントに書き込まれ、誰でも読めます。ゲート付きの場所、クルージングスポットやサウナ、LGBTQ+であることが犯罪とされる場所については一切書き込まれません。オフにすると新しい記録は作成されなくなりますが、公開済みの記録は削除されません。"
+      },
+      "qgHandle": {
+        "label": "Blueskyで@{{handle}}を使う",
+        "help": "Queer GuideがこのハンドルについてBlueskyの確認に応答します。オフにすると、ハンドルはすぐに使えなくなります。",
+        "check": "確認",
+        "verified": "Blueskyは@{{handle}}をあなたのアカウントとして認識しています。",
+        "notActive": "まだ有効になっていません。Blueskyで手順を完了してから、もう一度確認してください。",
+        "unavailable": "queer.guideのBlueskyハンドルには、英字と数字だけのユーザー名が必要です。",
+        "steps": "Blueskyで Settings → Account → Handle → 「I have my own domain」を開き、「No DNS panel」を選んで <bold>{{handle}}</bold> と入力してください。"
+      },
+      "handle": {
+        "label": "Blueskyのハンドル",
+        "opening": "Blueskyを開いています…",
+        "connect": "連携"
+      },
+      "connectedAs": "<bold>@{{handle}}</bold> として連携中"
+    },
+    "kinkVisibility": {
+      "title": "興味とバウンダリーのチェックリスト"
+    },
+    "editor": {
+      "saving": "保存中…",
+      "saved": "プロフィールの変更を保存しました",
+      "unsaved": "未保存の変更",
+      "saveFailed": "保存できませんでした",
+      "sessionExpired": "セッションの有効期限が切れました",
+      "avatarNotSaved": "アバターを保存できませんでした",
+      "avatarUpdated": "アバターを更新しました",
+      "updateFailed": "更新できませんでした",
+      "avatarTitle": "アバターとプロフィール写真",
+      "vibeTitle": "あなたの雰囲気と目的",
+      "descriptions": {
+        "dating": "会いたい相手を選びます。任意の親密な情報は、オプトインした成人にのみ表示されます。",
+        "body": "体型、年齢層、身長、自己紹介の数行。18+の親密なプロフィールの一部です。"
+      }
+    },
+    "moderation": {
+      "pref": {
+        "hide": "非表示",
+        "warn": "警告",
+        "show": "表示"
+      },
+      "labels": {
+        "porn": "成人向けコンテンツ",
+        "sexual": "性的に示唆的",
+        "nudity": "性的でないヌード",
+        "graphicMedia": "過激なメディア"
+      },
+      "title": "モデレーション",
+      "description": "ミュートしたアカウントや単語は非公開です。ラベルは Bluesky と同じルールに従います。",
+      "adult": {
+        "label": "成人向けコンテンツを表示",
+        "hint": "18歳以上です。18+の会場、出品、ページと、成人向けまたは性的とラベル付けされた投稿を表示します。オフにするとすべての場所で非表示になります。"
+      },
+      "contentLabels": "コンテンツラベル",
+      "mutedWords": {
+        "label": "ミュートした単語とタグ",
+        "placeholder": "単語または #タグ",
+        "empty": "ミュートした単語はまだありません。"
+      },
+      "mute": "ミュート",
+      "unmuteWord": "{{word}} のミュートを解除",
+      "mutedAccounts": {
+        "title": "ミュートしたアカウント",
+        "empty": "ミュートしたアカウントはまだありません。"
+      },
+      "member": "メンバー",
+      "unmute": "ミュート解除"
+    },
+    "display": {
+      "languageRegion": "言語と地域",
+      "language": "言語",
+      "currency": "通貨",
+      "currencyHint": "価格はこの通貨に換算されます。",
+      "title": "表示",
+      "theme": "テーマ",
+      "themeHint": "ライトまたはダーク。",
+      "accessibility": "アクセシビリティ",
+      "accessibilityHint": "このデバイスに保存されます。"
+    },
+    "blocked": {
+      "title": "ブロックしたメンバー",
+      "description": "ブロックしたメンバーです。ブロックは各メンバーのプロフィールから行います。",
+      "loading": "ブロックしたメンバーを読み込み中",
+      "empty": "ブロックしたメンバーはいません。",
+      "member": "メンバー",
+      "unblockName": "{{name}} のブロックを解除",
+      "unblock": "ブロック解除"
+    },
+    "password": {
+      "tooShort": "パスワードは {{min}} 文字以上にしてください",
+      "weak": "より強力なパスワードを選んでください",
+      "mismatch": "両方のパスワードが一致している必要があります。",
+      "failed": "パスワードを更新できませんでした。もう一度お試しください。",
+      "updated": "パスワードを更新しました。",
+      "title": "パスワード",
+      "hint": "変更しても他のサインインは解除されません。他のデバイスはサインインしたままです。",
+      "new": "新しいパスワード",
+      "confirm": "新しいパスワードを確認",
+      "submit": "パスワードを更新"
+    },
+    "mirror": {
+      "title": "あなたの設定",
+      "description": "場所、宿泊先、旅行の順位付けに使う情報です。旅行の設定は上の旅行の設定で編集し、ここでは何でも削除できます。",
+      "empty": "まだ設定はありません。<search>検索</search>したり<trips>旅行</trips>を計画したりすると蓄積されます。",
+      "budget": "予算",
+      "forgetBudget": "予算の設定を削除",
+      "accessibility": "アクセシビリティのニーズ",
+      "forgetNeed": "{{need}} を削除",
+      "accessibilityHint": "これはあなただけに表示されます。場所の順位付けとバッジ表示に使い、プロフィールには表示しません。",
+      "travelPrefs": "旅行の設定",
+      "edit": "旅行の設定で編集"
+    },
+    "email": {
+      "topics": {
+        "newsletter": "ニュースレター",
+        "productUpdates": "製品のアップデート",
+        "events": "イベントのお知らせ"
+      }
+    },
+    "verification": {
+      "check": {
+        "email_confirmed": "メールアドレス確認済み",
+        "account_days": "登録してからの日数",
+        "active_days": "過去180日間のアクティブ日数",
+        "vouches": "あなたを保証しているメンバー",
+        "activity_points": "アクティビティポイント",
+        "circles": "そのうちの独立したつながり",
+        "verified_actions": "確認済みのアクション（現地でのチェックイン、承認された投稿）"
+      },
+      "yes": "はい",
+      "no": "まだ",
+      "met": "（達成）",
+      "open": "（未達成）",
+      "level": {
+        "0": "新規",
+        "1": "確認済み",
+        "2": "定着",
+        "3": "信頼"
+      },
+      "meaning": {
+        "0": "アカウントは新しい状態です。これで制限されることはありません。queer.guide を使うにつれてレベルが上がります。",
+        "1": "メールアドレスが確認済みで、しばらく活動しています。",
+        "2": "他のメンバーがあなたを保証しており、定期的に参加しています。",
+        "3": "複数の独立したつながりがあなたを保証しており、確認済みの現地での活動があります。"
+      },
+      "none": "まだステータスはありません。初回の訪問後にもう一度確認してください。",
+      "levelTitle": "あなたの信頼性レベル",
+      "levelValue": "レベル {{level}} / 3",
+      "since": "{{date}} からこのレベルです。",
+      "privacy": "これはあなたにだけ表示されます。他のメンバーにはレベルは表示されません。",
+      "nextTitle": "次：レベル {{level}}",
+      "vouchNote": "保証はレベル2以上の友達から受けられます。アプリ内での保証はまだできません。",
+      "recompute": "上のチェックは最新です。レベル自体は定期的に更新されるため、反映まで1日かかることがあります。",
+      "socialTitle": "リンクしたアカウント",
+      "socialCount": "確認済みのリンクアカウント {{count}} 件",
+      "socialLink": "プロフィールでリンクしたアカウントを確認",
+      "tierTitle": "貢献ティア",
+      "tierText": "信頼性とは別に、承認された投稿と確認済みの安全報告に応じてティアが上がります。ティアはプロフィールに表示されます。",
+      "tierLink": "ティアの進捗を見る"
+    },
+    "inbox": {
+      "likes": {
+        "title": "自分の投稿へのいいね",
+        "body": "誰かが自分の投稿にいいねしたら受信箱に表示する。"
+      },
+      "comments": {
+        "title": "自分の投稿へのコメント",
+        "body": "誰かが自分の投稿にコメントしたら受信箱に表示する。"
+      },
+      "mentions": {
+        "title": "メンションと返信",
+        "body": "投稿やコメントでメンションされたとき、または自分のコメントに返信があったときに受信箱に表示する。"
+      },
+      "title": "投稿の通知",
+      "description": "受信箱に表示される内容です。メールは下で設定します。",
+      "error": "変更を保存できませんでした。もう一度お試しください。"
     }
   },
   "map": {
@@ -4632,7 +5580,8 @@
     "replyingTo": "{{name}} に返信",
     "reply": {
       "action": "返信",
-      "someone": "誰か"
+      "someone": "誰か",
+      "you": "あなた"
     },
     "emoji": {
       "search": "絵文字を検索",
@@ -4653,7 +5602,8 @@
       "you": "あなた",
       "photo": "写真",
       "sticker": "スタンプ",
-      "voice": "ボイスメッセージ"
+      "voice": "ボイスメッセージ",
+      "encrypted": "暗号化されたメッセージ"
     },
     "streak": "お二人は {{count}} 日間チャットしています ✨",
     "vibe": {
@@ -4699,7 +5649,44 @@
       "stickers": "ステッカー",
       "emoji": "絵文字"
     },
-    "newMessages": "新しいメッセージ · 最新に移動"
+    "newMessages": "新しいメッセージ · 最新に移動",
+    "e2ee": {
+      "button": "エンドツーエンド暗号化。セキュリティコードを確認",
+      "title": "エンドツーエンド暗号化",
+      "ownChanged": "アカウントに新しいデバイスが追加されました。心当たりがない場合はパスワードを変更してください。",
+      "changed": "{{name}}さんのセキュリティコードが変わりました。新しいデバイスでログインすると変わります。",
+      "verify": "確認",
+      "dismiss": "閉じる",
+      "dialogTitle": "エンドツーエンド暗号化",
+      "dialogBody": "この会話のメッセージと写真を読めるのは参加者だけです。Queer Guide には読めません。セキュリティコードを対面か通話で照合し、数字が一致すれば第三者はいません。",
+      "noKey": "まだセキュリティコードがありません:暗号化の開始後、相手が Queer Guide を開いていません。",
+      "unverify": "確認済み。解除",
+      "markVerified": "確認済みにする",
+      "pending": "暗号化されたメッセージ。この会話の他の参加者が次に Queer Guide を開くと、このデバイスに鍵が届きます。",
+      "failed": "この暗号化されたメッセージを開けませんでした。",
+      "unsigned": "送信者未確認:デバイス署名なしで送信されたため、グループの誰でも書けた可能性があります。"
+    },
+    "report": "メッセージを報告",
+    "disappearing": {
+      "on": "消えるメッセージ:{{duration}}",
+      "title": "消えるメッセージ",
+      "failed": "メッセージのタイマーを変更できませんでした",
+      "help": "新しいメッセージはこの時間が過ぎると全員から削除されます。送信済みのメッセージは元のタイマーのままです。",
+      "adminOnly": "変更できるのはグループの管理者だけです。",
+      "setNotice": "{{who}}:消えるメッセージを{{duration}}に設定",
+      "offNotice": "{{who}}:消えるメッセージをオフにしました",
+      "preview": "消えるメッセージが変更されました",
+      "day": "24時間",
+      "week": "7日",
+      "quarter": "90日",
+      "off": "オフ"
+    },
+    "search": {
+      "title": "会話内を検索",
+      "placeholder": "メッセージを検索…",
+      "empty": "一致するものはありません。"
+    },
+    "emptyThread": "まだメッセージはありません。会話を始めましょう!"
   },
   "newsDetail": {
     "notFound": "記事が見つかりません",
@@ -4800,7 +5787,10 @@
         "travel_buddies": "旅の仲間",
         "locals": "現地の人",
         "networking": "ネットワーキング"
-      }
+      },
+      "travelActive": "{{city}} の人に表示中",
+      "yourCity": "目的地",
+      "travelSuggest": "{{city}} に行きますか？同じ場所に行く人があなたを見つけられるようにしましょう。"
     },
     "yourArea": "[JA] your area",
     "loadingSpaces": "[JA] Finding places…",
@@ -6834,7 +7824,32 @@
       "business_updates": "代表しているビジネスの申請とサービスの更新",
       "contributions": "投稿に関する決定",
       "payments": "確認済みの支払い確認が届いたとき"
-    }
+    },
+    "saved": "メール設定を保存しました",
+    "saveError": "メール設定を保存できませんでした。もう一度お試しください。",
+    "title": "メールでのお知らせ",
+    "description": "アクティビティメールとお知らせを選んでください。アカウントとサービスに関する重要なメールは引き続き届きます。",
+    "loading": "メール設定を読み込み中…",
+    "loadError": "メール設定を読み込めませんでした。",
+    "activity": "アクティビティメール",
+    "dmDigest": "未読メッセージのまとめを毎日メールで受け取る",
+    "tripInvites": "旅行に招待されたらメールで知らせる",
+    "groupMentions": "グループ投稿でメンションされたらメールで知らせる",
+    "quietHours": "静かな時間帯はアクティビティメールを保留する",
+    "timezone": "タイムゾーン",
+    "quietStart": "静かな時間帯の開始",
+    "quietEnd": "静かな時間帯の終了",
+    "activityBudget": "任意のアクティビティメールはすべて、UTCで1日1通までの上限を共有します。アカウントに関する重要なメールは引き続き届きます。",
+    "dmPrivacy": "プッシュ通知は別に設定します。メッセージ本文、グループ名、旅行の詳細はアプリ内にとどまります。",
+    "saveDelivery": "アクティビティメールの設定を保存",
+    "conflict": "この設定は別のセッションで変更されました。保存する前に再読み込みしてください。",
+    "reload": "メール設定を再読み込み",
+    "topics": "ニュースレターとお知らせ",
+    "availability": "ニュースレターの配信はまだ利用できません。購読の確認と選択の保存は今すぐできます。",
+    "confirm": "受信トレイを確認して購読を確定してください。確定していない購読にはニュースレターが届きません。",
+    "save": "メール設定を保存",
+    "subscribe": "メールの購読を申し込む",
+    "unsubscribe": "お知らせの購読を解除"
   },
   "intimate": {
     "hanky": {
@@ -7771,5 +8786,9 @@
       "coffee-hands": "コーヒーカップのある小さなテーブル越しに手をつなぐ二人の男性。",
       "metal-cuffs": "金属製の手錠でつながれた、タトゥーのある手と手首のクローズアップ。"
     }
+  },
+  "report": {
+    "messageShareContext": "この会話はエンドツーエンドで暗号化されています。報告で共有されるのはこのメッセージと直前の{{count}}件だけで、モデレーターにのみ届きます。",
+    "includeContext": "直前の{{count}}件のメッセージを含める"
   }
 }

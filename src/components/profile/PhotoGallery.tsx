@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import {
   Dialog,
@@ -24,6 +25,7 @@ interface PhotoGalleryProps {
 }
 
 export function PhotoGallery({ userId, isOwnProfile, hideWhenEmpty }: PhotoGalleryProps) {
+  const { t } = useTranslation();
   const { photos, isLoading, uploadPhoto, deletePhoto, updateCaption, getSignedPhotoUrl } =
     useUserPhotos(userId);
   const ALLOWED_IMAGE_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
@@ -106,7 +108,13 @@ export function PhotoGallery({ userId, isOwnProfile, hideWhenEmpty }: PhotoGalle
   };
 
   const handleDeletePhoto = async (photoId: string) => {
-    if (window.confirm('Are you sure you want to delete this photo?')) {
+    if (
+      window.confirm(
+        t('settings.photos.confirmDelete', {
+          defaultValue: 'Are you sure you want to delete this photo?',
+        }),
+      )
+    ) {
       await deletePhoto.mutateAsync(photoId);
     }
   };
@@ -126,7 +134,11 @@ export function PhotoGallery({ userId, isOwnProfile, hideWhenEmpty }: PhotoGalle
     return (
       <Card>
         <CardContent className="p-6">
-          <div className="h-32" role="status" aria-label="Loading photos" />
+          <div
+            className="h-32"
+            role="status"
+            aria-label={t('settings.photos.loading', { defaultValue: 'Loading photos' })}
+          />
         </CardContent>
       </Card>
     );
@@ -140,7 +152,9 @@ export function PhotoGallery({ userId, isOwnProfile, hideWhenEmpty }: PhotoGalle
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <Camera className="h-5 w-5 text-muted-foreground" />
-            <h3 className="text-lg font-semibold leading-none tracking-tight">Photos</h3>
+            <h3 className="text-lg font-semibold leading-none tracking-tight">
+              {t('settings.photos.title', { defaultValue: 'Photos' })}
+            </h3>
             {photos && photos.length > 0 && <Badge variant="secondary">{photos.length}</Badge>}
           </div>
           {isOwnProfile && (
@@ -148,16 +162,20 @@ export function PhotoGallery({ userId, isOwnProfile, hideWhenEmpty }: PhotoGalle
               <DialogTrigger asChild>
                 <Button size="sm" variant="outline">
                   <Plus className="h-4 w-4" />
-                  Add photo
+                  {t('settings.photos.add', { defaultValue: 'Add photo' })}
                 </Button>
               </DialogTrigger>
               <DialogContent>
                 <DialogHeader>
-                  <DialogTitle>Upload Photo</DialogTitle>
+                  <DialogTitle>
+                    {t('settings.photos.uploadTitle', { defaultValue: 'Upload Photo' })}
+                  </DialogTitle>
                 </DialogHeader>
                 <div className="flex flex-col gap-4">
                   <div>
-                    <Label htmlFor="photo-upload">Choose Photo</Label>
+                    <Label htmlFor="photo-upload">
+                      {t('settings.photos.choose', { defaultValue: 'Choose Photo' })}
+                    </Label>
                     <div className="mt-2">
                       <Input
                         id="photo-upload"
@@ -174,19 +192,23 @@ export function PhotoGallery({ userId, isOwnProfile, hideWhenEmpty }: PhotoGalle
                         {previewUrl && (
                           <img
                             src={previewUrl}
-                            alt="Preview"
+                            alt={t('settings.photos.previewAlt', { defaultValue: 'Preview' })}
                             className="w-full h-48 object-cover rounded-element"
                           />
                         )}
                       </div>
 
                       <div>
-                        <Label htmlFor="caption">Caption (optional)</Label>
+                        <Label htmlFor="caption">
+                          {t('settings.photos.caption', { defaultValue: 'Caption (optional)' })}
+                        </Label>
                         <Textarea
                           id="caption"
                           value={caption}
                           onChange={(e) => setCaption(e.target.value)}
-                          placeholder="Add a caption to your photo..."
+                          placeholder={t('settings.photos.captionPlaceholder', {
+                            defaultValue: 'Add a caption to your photo...',
+                          })}
                           className="mt-1"
                         />
                       </div>
@@ -202,7 +224,7 @@ export function PhotoGallery({ userId, isOwnProfile, hideWhenEmpty }: PhotoGalle
                         setCaption('');
                       }}
                     >
-                      Cancel
+                      {t('common.cancel', 'Cancel')}
                     </Button>
                     <Button
                       onClick={handleUpload}
@@ -213,7 +235,7 @@ export function PhotoGallery({ userId, isOwnProfile, hideWhenEmpty }: PhotoGalle
                       ) : (
                         <Upload className="w-4 h-4 mr-2" />
                       )}
-                      Upload
+                      {t('settings.photos.upload', { defaultValue: 'Upload' })}
                     </Button>
                   </div>
                 </div>
@@ -227,8 +249,10 @@ export function PhotoGallery({ userId, isOwnProfile, hideWhenEmpty }: PhotoGalle
             <ImageIcon className="h-8 w-8 shrink-0 text-muted-foreground" />
             <p className="text-sm text-muted-foreground">
               {isOwnProfile
-                ? 'No photos yet. They show on your profile beside your avatar.'
-                : 'No photos yet.'}
+                ? t('settings.photos.emptyOwn', {
+                    defaultValue: 'No photos yet. They show on your profile beside your avatar.',
+                  })
+                : t('settings.photos.empty', { defaultValue: 'No photos yet.' })}
             </p>
           </div>
         ) : (
@@ -238,7 +262,9 @@ export function PhotoGallery({ userId, isOwnProfile, hideWhenEmpty }: PhotoGalle
                 <button
                   type="button"
                   className="aspect-square overflow-hidden rounded-element bg-muted cursor-pointer w-full p-0 border-0 block"
-                  aria-label={photo.caption || 'Open photo'}
+                  aria-label={
+                    photo.caption || t('settings.photos.open', { defaultValue: 'Open photo' })
+                  }
                   onClick={async () => {
                     const existing = signedUrls[photo.storage_path];
                     if (existing) {
@@ -251,7 +277,9 @@ export function PhotoGallery({ userId, isOwnProfile, hideWhenEmpty }: PhotoGalle
                 >
                   <img
                     src={signedUrls[photo.storage_path] || ''}
-                    alt={photo.caption || 'User photo'}
+                    alt={
+                      photo.caption || t('settings.photos.photoAlt', { defaultValue: 'User photo' })
+                    }
                     className="w-full h-full object-cover transition-transform group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100">
@@ -271,14 +299,14 @@ export function PhotoGallery({ userId, isOwnProfile, hideWhenEmpty }: PhotoGalle
                         />
                         <div className="flex gap-2">
                           <Button size="sm" onClick={() => handleSaveCaption(photo.id)}>
-                            Save
+                            {t('common.save', 'Save')}
                           </Button>
                           <Button
                             size="sm"
                             variant="outline"
                             onClick={() => setEditingCaption(null)}
                           >
-                            Cancel
+                            {t('common.cancel', 'Cancel')}
                           </Button>
                         </div>
                       </div>

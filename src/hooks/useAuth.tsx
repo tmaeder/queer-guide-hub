@@ -1,13 +1,21 @@
 import { QueryClientContext } from '@tanstack/react-query';
 import { qk } from '@/lib/queryKeys';
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, lazy, Suspense, useContext, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { startRegistration, startAuthentication } from '@simplewebauthn/browser';
 import { clearTripSnapshots } from '@/utils/offlineTripPack';
 import { clearOfflineMutations } from '@/lib/offline/mutationQueue';
 import { supabase } from '@/integrations/supabase/client';
-import { forgetDevice } from '@/lib/e2ee/session';
+import { sessionNeedsMfa } from '@/lib/mfa';
+
+const MfaChallenge = lazy(() =>
+  import('@/components/auth/MfaChallenge').then((m) => ({ default: m.MfaChallenge })),
+);
+const SignOutDialog = lazy(() =>
+  import('@/components/auth/SignOutDialog').then((m) => ({ default: m.SignOutDialog })),
+);
+import { clearSessionKeys, forgetDevice } from '@/lib/e2ee/session';
 
 /**
  * Metadata forwarded to `auth.users.raw_user_meta_data` at signup.
@@ -86,7 +94,14 @@ interface AuthContextType {
   signInWithOAuth: (provider: OAuthProvider) => Promise<{ error: unknown }>;
   resetPassword: (email: string, captchaToken?: string) => Promise<{ error: unknown }>;
   updatePassword: (password: string) => Promise<{ error: unknown }>;
-  signOut: () => Promise<void>;
+  /**
+   * Sign out now. `forgetDevice` also erases this browser's message key
+   * (shared computers). Default true: the callers that do not ask (account
+   * deletion, the two-factor prompt) are the ones that should leave nothing.
+   */
+  signOut: (opts?: { forgetDevice?: boolean }) => Promise<void>;
+  /** Open the sign-out dialog, which asks whether this is a shared computer. */
+  requestSignOut: () => void;
   enrollPasskey: () => Promise<{ error: unknown }>;
   signInWithPasskey: () => Promise<{ error: unknown }>;
   hasPasskey: boolean;
@@ -132,6 +147,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (event === 'INITIAL_SESSION') void clearTripSnapshots();
       if (previousAccount && previousAccount !== nextAccount) {
         queryClient?.removeQueries({ queryKey: qk.trip.all() });
+        // Decor the previous viewer was allowed to see (hanky pins) must not linger.
+        queryClient?.removeQueries({ queryKey: ['avatar-decor'] });
         void clearTripSnapshots(previousAccount);
         void clearOfflineMutations(previousAccount).catch(() => {});
       }
@@ -172,7 +189,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Pass the event's user id directly — the `user` state set above
       // has not flushed yet, so reading it inside the check would see the
       // previous (often null) value on first sign-in.
-      if (session?.user) {
+      // An enrolled member who has not entered the code yet is refused by the
+      // server, so skip reads until then.
+      if (session?.user && !sessionNeedsMfa(session)) {
         // eslint-disable-next-line react-hooks/immutability -- checkPasskeyEnrollment declared below; auth callback fires after mount, after the binding is initialized.
         checkPasskeyEnrollment(session.user.id);
       } else {
@@ -352,10 +371,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const signOut = async () => {
-    // Revoke this browser's message key and erase it (shared computers): the
-    // next sign-in gets a new device key and history is re-shared to it.
-    if (user) await forgetDevice(user.id).catch(() => undefined);
+  const [signOutPrompt, setSignOutPrompt] = useState(false);
+  const requestSignOut = () => setSignOutPrompt(true);
+
+  const signOut = async (opts?: { forgetDevice?: boolean }) => {
+    // Shared computer: revoke and erase this browser's message key. Own
+    // device: keep it, so the next sign-in here reuses it (see forgetDevice).
+    if (user) {
+      if (opts?.forgetDevice !== false) await forgetDevice(user.id).catch(() => undefined);
+      else clearSessionKeys(user.id);
+    }
     await supabase.auth.signOut();
     setHasPasskey(false);
     setPasswordRecovery(false);
@@ -492,12 +517,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         resetPassword,
         updatePassword,
         signOut,
+        requestSignOut,
         enrollPasskey,
         signInWithPasskey,
         hasPasskey,
       }}
     >
-      {children}
+      {sessionNeedsMfa(session) ? (
+        <Suspense fallback={null}>
+          <MfaChallenge onSignOut={() => void signOut()} />
+        </Suspense>
+      ) : (
+        children
+      )}
+      {signOutPrompt && (
+        <Suspense fallback={null}>
+          <SignOutDialog
+            onCancel={() => setSignOutPrompt(false)}
+            onConfirm={(shared) => {
+              setSignOutPrompt(false);
+              void signOut({ forgetDevice: shared });
+            }}
+          />
+        </Suspense>
+      )}
     </AuthContext.Provider>
   );
 }

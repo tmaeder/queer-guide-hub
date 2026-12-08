@@ -40,7 +40,8 @@ try {
   process.exit(1);
 }
 
-const res = spawnSync(process.execPath, [tsc, '-p', PROJECT, '--noEmit', '--pretty', 'false'], {
+// The default heap OOMed on CI runners (3 of 5 runs, 2026-12-08).
+const res = spawnSync(process.execPath, ['--max-old-space-size=6144', tsc, '-p', PROJECT, '--noEmit', '--pretty', 'false'], {
   cwd: root,
   encoding: 'utf8',
   maxBuffer: 256 * 1024 * 1024,

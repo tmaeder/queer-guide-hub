@@ -27,6 +27,11 @@ export interface PrivacySettings {
   pronouns_visibility?: string;
   /** Who sees chosen pride flags (default public — same rationale as pronouns). */
   flags_visibility?: string;
+  /**
+   * Decorate the avatar wherever it shows (default off): chosen flags as a ring,
+   * plus a hanky pocket pin for eligible intimate members when one is worn.
+   */
+  decorate_avatar?: boolean;
   /** Who sees location (default public). */
   location_visibility?: string;
   /** Who sees website + social links (default friends). */
@@ -39,6 +44,12 @@ export interface PrivacySettings {
    * open_web_posts; only effective while profile_visibility is public.
    */
   open_web?: boolean;
+  /** Lock-screen pushes and emails name no one and quote nothing (default off). */
+  discreet_notifications?: boolean;
+  /** Email on a sign-in from a device unused for 90 days (default on). */
+  login_alerts?: boolean;
+  /** Show the quick-exit button on every page (default off). */
+  quick_exit?: boolean;
   /**
    * Whether accepted friends see your birthday (month + day ONLY — the year
    * and age are never exposed) on their hub calendar. 'friends' | 'private',

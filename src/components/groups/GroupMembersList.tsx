@@ -31,6 +31,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { useGroupMemberManagement } from '@/hooks/useGroupMemberManagement';
+import { AvatarDecor } from '@/components/profile/AvatarDecor';
 
 interface GroupMember {
   user_id: string;
@@ -93,12 +94,14 @@ export function GroupMembersList({
           <CardContent>
             <div className="flex items-center justify-between p-4">
               <div className="flex items-center gap-4">
-                <Avatar>
-                  <AvatarImage src={member.profiles.avatar_url || undefined} />
-                  <AvatarFallback>
-                    {member.profiles.display_name.charAt(0).toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
+                <AvatarDecor userId={member.user_id} size={40}>
+                  <Avatar>
+                    <AvatarImage src={member.profiles.avatar_url || undefined} />
+                    <AvatarFallback>
+                      {member.profiles.display_name.charAt(0).toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                </AvatarDecor>
                 <div className="flex flex-col gap-1">
                   <p className="text-sm font-medium">{member.profiles.display_name}</p>
                   <div className="flex items-center gap-2">

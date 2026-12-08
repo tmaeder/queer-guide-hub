@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ToggleChip } from '@/components/ui/ToggleChip';
+import { useTranslation } from 'react-i18next';
 import { SPOKEN_LANGUAGES, VIBES, vibeLabel } from '@/lib/searchVibes';
 import type { Profile } from '@/hooks/useProfile';
 
@@ -21,6 +22,27 @@ export function VibesLanguagesEditor({
   profile: Profile | null | undefined;
   onUpdate: (updates: Record<string, unknown>) => Promise<unknown>;
 }) {
+  const { t } = useTranslation();
+  const vibeLabels: Record<string, string> = {
+    cruisy: t('settings.vibes.options.cruisy', { defaultValue: 'cruisy' }),
+    artsy: t('settings.vibes.options.artsy', { defaultValue: 'artsy' }),
+    mixed: t('settings.vibes.options.mixed', { defaultValue: 'mixed' }),
+    leather: t('settings.vibes.options.leather', { defaultValue: 'leather' }),
+    'family-friendly': t('settings.vibes.options.familyFriendly', {
+      defaultValue: 'family friendly',
+    }),
+    sober: t('settings.vibes.options.sober', { defaultValue: 'sober' }),
+    kink: t('settings.vibes.options.kink', { defaultValue: 'kink' }),
+    drag: t('settings.vibes.options.drag', { defaultValue: 'drag' }),
+    intellectual: t('settings.vibes.options.intellectual', { defaultValue: 'intellectual' }),
+    'queer-femme': t('settings.vibes.options.queerFemme', { defaultValue: 'queer femme' }),
+    'trans-friendly': t('settings.vibes.options.transFriendly', {
+      defaultValue: 'trans friendly',
+    }),
+    alternative: t('settings.vibes.options.alternative', { defaultValue: 'alternative' }),
+    cozy: t('settings.vibes.options.cozy', { defaultValue: 'cozy' }),
+    'dance-floor': t('settings.vibes.options.danceFloor', { defaultValue: 'dance floor' }),
+  };
   const p = (profile ?? {}) as Record<string, unknown>;
   // Local copies so a tap shows at once; the saved row catches up on refetch.
   const [vibes, setVibes] = useState<string[] | null>(null);
@@ -34,15 +56,17 @@ export function VibesLanguagesEditor({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Vibes & languages</CardTitle>
+        <CardTitle>{t('settings.vibes.title', { defaultValue: 'Vibes & languages' })}</CardTitle>
         <p className="text-sm text-muted-foreground">
-          Used to rank places and events for you. Saved as you tap.
+          {t('settings.vibes.description', {
+            defaultValue: 'Used to rank places and events for you. Saved as you tap.',
+          })}
         </p>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
         <section aria-labelledby="settings-vibes" className="flex flex-col gap-2">
           <h4 id="settings-vibes" className="text-sm font-medium">
-            Vibes
+            {t('settings.vibes.vibesHeading', { defaultValue: 'Vibes' })}
           </h4>
           <div role="group" aria-labelledby="settings-vibes" className="flex flex-wrap gap-1.5">
             {VIBES.map((v) => (
@@ -55,14 +79,16 @@ export function VibesLanguagesEditor({
                   void onUpdate({ interests: next });
                 }}
               >
-                <span className="capitalize">{vibeLabel(v)}</span>
+                <span className="inline-block first-letter:uppercase">
+                  {vibeLabels[v] ?? vibeLabel(v)}
+                </span>
               </ToggleChip>
             ))}
           </div>
         </section>
         <section aria-labelledby="settings-langs" className="flex flex-col gap-2">
           <h4 id="settings-langs" className="text-sm font-medium">
-            Languages you speak
+            {t('settings.vibes.languagesHeading', { defaultValue: 'Languages you speak' })}
           </h4>
           <div role="group" aria-labelledby="settings-langs" className="flex flex-wrap gap-1.5">
             {SPOKEN_LANGUAGES.map((l) => (

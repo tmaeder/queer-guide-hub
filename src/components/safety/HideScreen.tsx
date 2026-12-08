@@ -42,6 +42,17 @@ export function HideScreen() {
 
   // Escape restores the page as well as a click. Someone who hit the button
   // because a person walked in should not have to find a target to get back.
+  // The tab title names the site too; a cover that leaves "Queer Guide" in
+  // the tab strip is not a cover. Restored when the page comes back.
+  useEffect(() => {
+    if (!hidden) return;
+    const title = document.title;
+    document.title = '';
+    return () => {
+      document.title = title;
+    };
+  }, [hidden]);
+
   useEffect(() => {
     if (!hidden) return;
     const onKey = (e: KeyboardEvent) => {

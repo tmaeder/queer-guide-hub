@@ -410,6 +410,7 @@ export const Plus = iconFor('plus', 'Plus');
 export const Power = iconFor('plug', 'Power');
 export const Presentation = iconFor('chart', 'Presentation');
 export const Puzzle = iconFor('box', 'Puzzle');
+export const QrCode = iconFor('qr-code', 'QrCode');
 export const Quote = iconFor('quote', 'Quote');
 export const Radio = iconFor('music', 'Radio');
 export const Rainbow = iconFor('rainbow', 'Rainbow');

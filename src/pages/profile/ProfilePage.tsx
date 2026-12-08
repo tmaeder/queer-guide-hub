@@ -1,9 +1,10 @@
-import { Suspense, useState, useRef } from 'react';
+import { Suspense, useEffect, useState, useRef } from 'react';
 import { Navigate, useLocation, useParams, useSearchParams } from 'react-router';
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsTrigger } from '@/components/ui/tabs';
-import { ArrowLeft, Flag, Lock, Settings, Share2, Shield, User } from '@/components/icons';
+import { ArrowLeft, Flag, Lock, QrCode, Settings, Share2, Shield, User } from '@/components/icons';
+import { ProfileQrDialog } from '@/components/profile/ProfileQrDialog';
 import { ProfileHeader } from '@/components/profile/ProfileHeader';
 import { ScrollableTabList } from '@/components/profile/ScrollableTabList';
 import { UserRelationshipActions } from '@/components/profile/UserRelationshipActions';
@@ -38,6 +39,8 @@ import type { ProfileEditorHandle } from '@/components/profile/ProfileEditor';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { AvatarDisplay } from '@/components/profile/AvatarDisplay';
 import { USER_MODE_LABELS } from '@/lib/userMode';
+import { recordProfileHit, useProfilePage } from '@/hooks/useProfilePage';
+import { FeaturedEventsList, ProfileStatsCard } from '@/components/profile/ProfileLinkPageParts';
 
 const ProfileEditor = lazyRetry(() => import('@/components/profile/ProfileEditor'));
 
@@ -90,9 +93,15 @@ export default function ProfilePage() {
   const status = isOwnProfile ? ownStatus : othersStatus;
   const [statusPickerOpen, setStatusPickerOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
+  const [qrOpen, setQrOpen] = useState(false);
   const [lens, setLens] = useState<ProfileLens>('you');
 
   const ownView = isOwnProfile && lens === 'you';
+  const profilePage = useProfilePage(user ? targetUserId : undefined);
+  const viewed = !!profile && !isOwnProfile && !(profile as Record<string, unknown>).locked;
+  useEffect(() => {
+    if (viewed && targetUserId) recordProfileHit(targetUserId, 'view');
+  }, [viewed, targetUserId]);
   // The 18+ layer exists only between opted-in members, and never in the
   // owner's audience previews.
   const datingVisible = useDatingLayerVisible(targetUserId) && (!isOwnProfile || ownView);
@@ -325,6 +334,10 @@ export default function ProfilePage() {
               onEditStatus={() => setStatusPickerOpen(true)}
               onEditAvatar={() => void openEditor('avatar')}
               previewing={isOwnProfile && !ownView}
+              theme={profilePage.data?.theme}
+              onLinkClick={
+                isOwnProfile ? undefined : (url) => recordProfileHit(profile.user_id, 'link', url)
+              }
               tools={
                 <>
                   {ownView && (
@@ -332,6 +345,16 @@ export default function ProfilePage() {
                       <LocalizedLink to="/settings" aria-label={t('settings.title', 'Settings')}>
                         <Settings size={16} aria-hidden="true" />
                       </LocalizedLink>
+                    </Button>
+                  )}
+                  {ownView && (
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      onClick={() => setQrOpen(true)}
+                      aria-label={t('profile.qr.open', 'Profile QR code')}
+                    >
+                      <QrCode size={16} aria-hidden="true" />
                     </Button>
                   )}
                   <Button
@@ -403,6 +426,16 @@ export default function ProfilePage() {
 
               <TabsContent value="overview" className="mt-6">
                 <h2 className="sr-only">{t('profile.tabs.overview', 'Overview')}</h2>
+                {ownView && (
+                  <div className="mb-6">
+                    <ProfileStatsCard />
+                  </div>
+                )}
+                {(ownView || !isOwnProfile) && (
+                  <div className="mb-6 empty:hidden">
+                    <FeaturedEventsList ids={profilePage.data?.event_ids} />
+                  </div>
+                )}
                 <OverviewTab
                   profile={profile as unknown as Record<string, unknown>}
                   isOwnProfile={isOwnProfile}
@@ -492,6 +525,14 @@ export default function ProfilePage() {
         )}
       </div>
       {ownView && <StatusPicker open={statusPickerOpen} onOpenChange={setStatusPickerOpen} />}
+      {ownView && qrOpen && (
+        <ProfileQrDialog
+          userId={profile.user_id}
+          username={profile.username}
+          open={qrOpen}
+          onOpenChange={setQrOpen}
+        />
+      )}
       {!isOwnProfile && user && (
         <ReportContentDialog
           open={reportOpen}

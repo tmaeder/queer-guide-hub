@@ -53,6 +53,10 @@ function usePreview(item: InboxItem): string {
         return t('chat.preview.sticker', { defaultValue: 'Sticker' });
       case 'voice':
         return `🎤 ${t('chat.preview.voice', { defaultValue: 'Voice message' })}`;
+      case 'system':
+        return t('chat.disappearing.preview', {
+          defaultValue: 'Disappearing messages changed',
+        });
       default:
         // Encrypted messages reach the server blank, so there is no preview text.
         // (last_sender_is_me is null when the thread has no message yet.)

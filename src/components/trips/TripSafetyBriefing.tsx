@@ -14,6 +14,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { useTripSafety, worstCountryOf, type TripSafetyReport } from '@/hooks/useTripSafety';
+import { DiscreetModePrompt } from '@/components/safety/DiscreetModePrompt';
 import { useRiskVisual } from '@/hooks/useRiskVisual';
 import { TripNewsSection } from './TripNewsSection';
 import { AiSafetyNarrativeCard } from './AiSafetyNarrativeCard';
@@ -82,6 +83,18 @@ export function TripSafetyBriefing({
   return (
     <div>
       <RiskSnapshot report={report} />
+
+      {(report.overallRisk === 'high' || report.overallRisk === 'critical') && (
+        <div className="mb-4">
+          <DiscreetModePrompt
+            mode="toggle"
+            reason={t('safety.discreetPrompt.tripReason', {
+              defaultValue:
+                'This trip includes a country where being queer can be prosecuted. With this on, lock-screen notifications and emails name no one and quote nothing.',
+            })}
+          />
+        </div>
+      )}
 
       {tripId && <AiSafetyNarrativeCard tripId={tripId} canGenerate={canGenerate} />}
 

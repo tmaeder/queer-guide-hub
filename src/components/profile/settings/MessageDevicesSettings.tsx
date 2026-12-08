@@ -26,8 +26,8 @@ export function MessageDevicesSettings() {
   const { t, i18n } = useTranslation();
   const { toast } = useToast();
   const { user } = useAuth();
-  const { list, revoke, removeAllOthers } = useMessageDevices();
-  const [confirm, setConfirm] = useState<OwnDevice | 'others' | null>(null);
+  const { list, revoke } = useMessageDevices();
+  const [confirm, setConfirm] = useState<OwnDevice | null>(null);
   const [newDevice, setNewDevice] = useState(() =>
     user ? !!getPins(user.id)[user.id]?.changed : false,
   );
@@ -38,7 +38,6 @@ export function MessageDevicesSettings() {
   }, [user]);
 
   const devices = list.data ?? [];
-  const others = devices.filter((d) => !d.thisDevice);
   const date = (iso: string) =>
     new Intl.DateTimeFormat(i18n?.language, { dateStyle: 'medium' }).format(new Date(iso));
 
@@ -46,15 +45,7 @@ export function MessageDevicesSettings() {
     const target = confirm;
     setConfirm(null);
     try {
-      if (target === 'others') {
-        const n = await removeAllOthers.mutateAsync();
-        toast({
-          title: t('settings.devices.othersRemoved', {
-            defaultValue: 'Signed out everywhere else. Removed {{count}} device(s).',
-            count: n,
-          }),
-        });
-      } else if (target) {
+      if (target) {
         await revoke.mutateAsync(target.id);
         toast({ title: t('settings.devices.removed', { defaultValue: 'Device removed.' }) });
       }
@@ -90,7 +81,7 @@ export function MessageDevicesSettings() {
             <span className="flex-1">
               {t('settings.devices.newDevice', {
                 defaultValue:
-                  'A new device was added to your account. If it was not you, sign out everywhere else and change your password.',
+                  'A new device was added to your account. If it was not you, use Sign out everywhere else under Your protections and change your password.',
               })}
             </span>
             <Button size="sm" variant="ghost" onClick={() => acknowledgeChange(user.id, user.id)}>
@@ -149,47 +140,25 @@ export function MessageDevicesSettings() {
             ))}
           </ul>
         )}
-
-        {others.length > 0 && (
-          <Button
-            variant="outline"
-            className="self-start"
-            disabled={removeAllOthers.isPending}
-            onClick={() => setConfirm('others')}
-          >
-            {t('settings.devices.signOutOthers', { defaultValue: 'Sign out everywhere else' })}
-          </Button>
-        )}
       </CardContent>
 
       <AlertDialog open={confirm !== null} onOpenChange={(o) => !o && setConfirm(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {confirm === 'others'
-                ? t('settings.devices.confirmOthersTitle', {
-                    defaultValue: 'Sign out everywhere else?',
-                  })
-                : t('settings.devices.confirmTitle', { defaultValue: 'Remove this device?' })}
+              {t('settings.devices.confirmTitle', { defaultValue: 'Remove this device?' })}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              {confirm === 'others'
-                ? t('settings.devices.confirmOthersBody', {
-                    defaultValue:
-                      'Every other browser is signed out and its message key removed. Only this browser stays signed in.',
-                  })
-                : t('settings.devices.confirmBody', {
-                    defaultValue:
-                      'It gets no keys for new messages. If it is still signed in, it can sign in again and get a new key: use Sign out everywhere else for a lost device.',
-                  })}
+              {t('settings.devices.confirmBody', {
+                defaultValue:
+                  'It gets no keys for new messages. If it is still signed in, it can sign in again and get a new key: use Sign out everywhere else under Your protections for a lost device.',
+              })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t('common.cancel', 'Cancel')}</AlertDialogCancel>
             <AlertDialogAction onClick={() => void run()}>
-              {confirm === 'others'
-                ? t('settings.devices.signOutOthers', { defaultValue: 'Sign out everywhere else' })
-                : t('settings.devices.remove', { defaultValue: 'Remove' })}
+              {t('settings.devices.remove', { defaultValue: 'Remove' })}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

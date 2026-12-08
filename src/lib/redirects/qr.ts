@@ -1,10 +1,11 @@
-import { renderQrSvg, type QrStyle } from './qrRender';
+import { renderQrSvg, type QrRenderStyle } from './qrRender';
 export {
   DEFAULT_QR_STYLE,
   qrStyleError,
   renderQrSvg,
   qrTrackingUrl,
   type QrStyle,
+  type QrRenderStyle,
 } from './qrRender';
 
 async function qrCanvas(svg: string) {
@@ -22,7 +23,7 @@ async function qrCanvas(svg: string) {
 }
 
 /** Try the eight standard masks and verify the actual raster before offering exports. */
-export async function generateQr(url: string, style: QrStyle, signal?: AbortSignal) {
+export async function generateQr(url: string, style: QrRenderStyle, signal?: AbortSignal) {
   signal?.throwIfAborted();
   const { default: decode } = await import('jsqr');
   for (let mask = 0; mask < 8; mask++) {

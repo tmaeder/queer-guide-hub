@@ -1,5 +1,8 @@
 -- Contract tests for the column-level SELECT allowlists on public.profiles —
--- BOTH roles since 20510101100000: anon (21 columns) and authenticated (38).
+-- BOTH roles since 20510101100000: anon (19 columns) and authenticated.
+-- last_seen_at / last_active_at left BOTH allowlists in 99991796686541: when a member
+-- was last online is theirs to share through presence_visibility, not a column a
+-- stranger reads off the row.
 -- Run via: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f profiles_column_grants.sql
 -- (after 20260816120000_profiles_anon_column_grants.sql has been applied).
 --
@@ -23,12 +26,13 @@ do $$
 declare
   expected text[] := array[
     'id','user_id','username','display_name','avatar_url','website','user_mode',
-    'is_business','verified_identity','bio','location','created_at','last_active_at',
-    'last_seen_at','status_emoji','status_text','status_expires_at','availability_tags',
+    'is_business','verified_identity','bio','location','created_at',
+    'status_emoji','status_text','status_expires_at','availability_tags',
     'dnd_until','travel_mode','presence_visibility'
   ];
   granted  text[];
   sensitive text[] := array[
+    'last_seen_at','last_active_at',
     'email','phone','date_of_birth','emergency_contact_name','emergency_contact_phone',
     'gender_identity','sexual_orientation','kink_interests','kink_experience_level',
     'bdsm_role','sexual_health_status','income_range','immigration_status',
@@ -106,7 +110,7 @@ begin
 
   -- the members directory, exactly as src/hooks/useUserDirectoryQuery.ts issues it
   perform user_id, display_name, avatar_url, bio, location, website, user_mode,
-          is_business, verified_identity, created_at, last_active_at
+          is_business, verified_identity, created_at
      from public.profiles order by created_at desc limit 60;
 
   -- its anon-visible search box (bio/location are granted for this and nothing else)
@@ -211,7 +215,7 @@ do $$
 declare
   expected text[] := array[
     'availability_tags','avatar_url','bio','created_at','display_name','dnd_until','id',
-    'is_business','last_active_at','last_seen_at','location','presence_visibility',
+    'is_business','location','presence_visibility',
     'status_emoji','status_expires_at','status_text','travel_mode','user_id','user_mode',
     'username','verified_identity','website','age_range','education','gender_identity',
     'has_children','has_pets','interests','occupation','pronouns','relationship_status',
@@ -220,7 +224,8 @@ declare
     'vibe_emoji','vibe_text','vibe_expires_at'
   ];
   granted text[];
-  sensitive text[] := array['email','phone','phone_encrypted','date_of_birth',
+  sensitive text[] := array['last_seen_at','last_active_at',
+    'email','phone','phone_encrypted','date_of_birth',
     'kink_interests','kink_experience_level','verified_email','verified_phone',
     'emergency_contact_phone','emergency_contact_phone_encrypted'];
   leaked text;
