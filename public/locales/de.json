@@ -2311,7 +2311,9 @@
       "hideStyle": "Stiloptionen ausblenden",
       "brandStyle": "Queer-Guide-Stil",
       "plainStyle": "Schlicht schwarz-weiß"
-    }
+    },
+    "usernameNotFound": "Kein Mitglied mit diesem Benutzernamen",
+    "backToDirectory": "Zurück zum Verzeichnis"
   },
   "groups": {
     "title": "Gruppen",

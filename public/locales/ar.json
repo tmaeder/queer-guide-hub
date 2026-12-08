@@ -2134,7 +2134,9 @@
       "hideStyle": "إخفاء خيارات النمط",
       "brandStyle": "نمط Queer Guide",
       "plainStyle": "أبيض وأسود بسيط"
-    }
+    },
+    "usernameNotFound": "لا يوجد عضو بهذا الاسم",
+    "backToDirectory": "العودة إلى الدليل"
   },
   "groups": {
     "title": "المجموعات",

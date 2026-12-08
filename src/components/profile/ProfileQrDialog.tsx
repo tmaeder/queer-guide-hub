@@ -16,6 +16,7 @@ import {
   qrStyleError,
   type QrRenderStyle as QrStyle,
 } from '@/lib/redirects/qr';
+import { M, ink, paper } from '@/components/transit/iconKit';
 
 const storageKey = (userId: string) => `qg:profile-qr-style:${userId}`;
 
@@ -32,13 +33,10 @@ const QUEER_GUIDE_QR_STYLE: QrStyle = {
   center: 'circle',
   // Q keeps a profile link at version 6: one alignment ring instead of six.
   level: 'Q',
-  // QR ink/paper/track are exported artifact colours, independent of the theme.
-  // eslint-disable-next-line no-restricted-syntax
-  foreground: '#111111',
-  // eslint-disable-next-line no-restricted-syntax
-  background: '#FAFAF5',
-  // eslint-disable-next-line no-restricted-syntax
-  markerCenters: ['#FF1F8F', '#FF1F8F', '#FF1F8F'],
+  // The brand palette, drift-tested against src/index.css.
+  foreground: ink,
+  background: paper,
+  markerCenters: [M, M, M],
 };
 
 /** A "Q" in the display face (Anton) as a PNG data URL — the QR logo slot takes PNG/JPG only. */
@@ -48,11 +46,9 @@ async function brandMark() {
   canvas.width = canvas.height = 160;
   const context = canvas.getContext('2d');
   if (!context) throw new Error('Canvas is unavailable.');
-  // eslint-disable-next-line no-restricted-syntax
-  context.fillStyle = '#FAFAF5';
+  context.fillStyle = paper;
   context.fillRect(0, 0, 160, 160);
-  // eslint-disable-next-line no-restricted-syntax
-  context.fillStyle = '#111111';
+  context.fillStyle = ink;
   // Size from the glyph's measured bounds (tail included) so it fits, never clipped.
   context.font = '100px Anton';
   const probe = context.measureText('Q');
@@ -93,8 +89,9 @@ function saveStyle(userId: string, style: QrStyle | null) {
   }
 }
 
-function profileQrUrl(userId: string, origin = window.location.origin) {
-  return `${origin}/user/${userId}`;
+/** The @username URL when there is one (readable, survives a 90-day rename); else the id. */
+function profileQrUrl(userId: string, username?: string | null, origin = window.location.origin) {
+  return username ? `${origin}/u/${username}` : `${origin}/user/${userId}`;
 }
 
 function download(href: string, name: string) {
@@ -130,7 +127,7 @@ export function ProfileQrDialog({
   });
   // A failed mark still gives the brand look, just without the logo.
   const style = custom ?? { ...QUEER_GUIDE_QR_STYLE, logo: mark.data };
-  const url = profileQrUrl(userId);
+  const url = profileQrUrl(userId, username);
   const error = qrStyleError(style);
   const choose = (next: QrStyle | null) => {
     setCustom(next);

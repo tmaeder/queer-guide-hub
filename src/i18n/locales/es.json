@@ -2128,7 +2128,9 @@
       "hideStyle": "Ocultar opciones de estilo",
       "brandStyle": "Estilo Queer Guide",
       "plainStyle": "Blanco y negro simple"
-    }
+    },
+    "usernameNotFound": "Ningún miembro con este nombre de usuario",
+    "backToDirectory": "Volver al directorio"
   },
   "groups": {
     "title": "Grupos",

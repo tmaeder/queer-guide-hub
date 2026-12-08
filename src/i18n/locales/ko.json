@@ -2128,7 +2128,9 @@
       "hideStyle": "스타일 옵션 숨기기",
       "brandStyle": "Queer Guide 스타일",
       "plainStyle": "단순 흑백"
-    }
+    },
+    "usernameNotFound": "이 사용자 이름의 회원이 없습니다",
+    "backToDirectory": "디렉터리로 돌아가기"
   },
   "groups": {
     "title": "그룹",
