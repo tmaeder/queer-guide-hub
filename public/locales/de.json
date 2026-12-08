@@ -3836,6 +3836,76 @@
       "signOut": "Abmelden",
       "othersOut": "Überall sonst abgemeldet.",
       "signOutOthers": "Überall sonst abmelden"
+    },
+    "privacy": {
+      "levels": {
+        "public": "Alle",
+        "community": "Mitglieder",
+        "friends": "Freund*innen",
+        "private": "Nur ich",
+        "custom": "Individuell"
+      },
+      "groups": {
+        "about": {
+          "label": "Über dich",
+          "description": "Pronomen, Pride-Flaggen, Ort, Interessen und Beruf"
+        },
+        "identity": {
+          "label": "Identität & Beziehungen",
+          "description": "Geschlecht, Orientierung, Wahlfamilie, Beziehungsdetails"
+        },
+        "activity": {
+          "label": "Aktivität",
+          "description": "Beiträge, Bewertungen und Fotos; der Reise-Tab; Anzahl Freund*innen und Gruppen"
+        },
+        "contact": {
+          "label": "Kontakt",
+          "description": "Website und Social-Media-Links"
+        }
+      },
+      "activity": {
+        "stillFriends": "Deine letzten Aktivitäten sind weiterhin für Freund*innen sichtbar.",
+        "stillMembers": "Deine letzten Aktivitäten sind weiterhin für Mitglieder sichtbar.",
+        "unavailable": "Nicht verfügbar, solange dein Profil auf „Nur ich“ steht.",
+        "label": "Meine letzten Aktivitäten zeigen",
+        "description": "Check-ins, Event-Zusagen, Gruppen, denen du beitrittst, Reisen, die du beginnst, und ähnliche Updates als Feed auf deinem Profil. Standardmäßig aus."
+      },
+      "title": "Wer dein Profil sehen kann",
+      "yourProfile": "Dein Profil",
+      "onlyMeNote": "Mitglieder sehen weiterhin deinen Benutzernamen, deinen Avatar und dein Beitrittsdatum.",
+      "keptNote": "Feineinstellungen über dieser Stufe bleiben gespeichert und gelten wieder, wenn du sie erweiterst.",
+      "fineTune": "Feineinstellungen",
+      "contactNever": "Deine E-Mail-Adresse und Telefonnummer werden nie auf deinem öffentlichen Profil angezeigt.",
+      "decorate": {
+        "label": "Meinen Avatar schmücken",
+        "description": "Deine Flaggen als Ring um deinen Avatar, überall wo er erscheint, für alle, die deine Flaggen sehen dürfen. Wenn du einen Hanky-Code trägst, auch eine Tasche an deinem Avatar. Die sehen nur andere Mitglieder ab 18, die das aktiviert haben.",
+        "onlyYou": "Nur du würdest ihn sehen."
+      },
+      "openWeb": {
+        "label": "Offenes Web",
+        "description": "Veröffentlicht deine öffentlichen Beiträge als Atom-Feed und lässt Fediverse-Apps dich als @handle@queer.guide finden. Beiträge mit Inhaltswarnungen sind nie enthalten.",
+        "needsEveryone": "Dafür muss dein Profil auf „Alle“ stehen."
+      },
+      "birthday": {
+        "label": "Geburtstag mit Freund*innen teilen",
+        "description": "Freund*innen sehen Monat und Tag in ihrem Hub-Kalender. Dein Geburtsjahr und Alter werden nie angezeigt."
+      },
+      "discreet": {
+        "label": "Diskrete Benachrichtigungen",
+        "description": "Benachrichtigungen auf dem Sperrbildschirm und E-Mails sagen nur „New notification“: keine Namen, kein Nachrichtentext, und E-Mails kommen von einem neutralen Absender. Öffne die App, um zu sehen, worum es geht."
+      },
+      "security": {
+        "title": "Anmeldung"
+      },
+      "passkey": {
+        "label": "Passkey",
+        "on": "Du kannst dich mit Gesicht, Fingerabdruck oder Geräte-PIN anmelden.",
+        "off": "Füge einen hinzu, um dich statt mit einem Passwort mit Gesicht, Fingerabdruck oder Geräte-PIN anzumelden."
+      },
+      "loginAlerts": {
+        "label": "Mir bei neuen Anmeldungen eine E-Mail senden",
+        "description": "Wenn sich jemand von einem Gerät bei deinem Konto anmeldet, das du seit 90 Tagen nicht benutzt hast. Mit diskreten Benachrichtigungen sagt die E-Mail nur „New notification“."
+      }
     }
   },
   "map": {

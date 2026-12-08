@@ -3836,6 +3836,76 @@
       "signOut": "Cerrar sesión",
       "othersOut": "Sesión cerrada en todos los demás dispositivos.",
       "signOutOthers": "Cerrar sesión en los demás dispositivos"
+    },
+    "privacy": {
+      "levels": {
+        "public": "Todo el mundo",
+        "community": "Miembros",
+        "friends": "Amistades",
+        "private": "Solo yo",
+        "custom": "Personalizado"
+      },
+      "groups": {
+        "about": {
+          "label": "Sobre ti",
+          "description": "Pronombres, banderas del orgullo, ubicación, intereses y trabajo"
+        },
+        "identity": {
+          "label": "Identidad y relaciones",
+          "description": "Género, orientación, familia elegida, detalles de tus relaciones"
+        },
+        "activity": {
+          "label": "Actividad",
+          "description": "Publicaciones, reseñas y fotos; la pestaña Viajes; número de amistades y grupos"
+        },
+        "contact": {
+          "label": "Contacto",
+          "description": "Sitio web y enlaces a redes sociales"
+        }
+      },
+      "activity": {
+        "stillFriends": "Tu actividad reciente sigue visible para tus amistades.",
+        "stillMembers": "Tu actividad reciente sigue visible para los miembros.",
+        "unavailable": "No disponible mientras tu perfil esté en «Solo yo».",
+        "label": "Mostrar mi actividad reciente",
+        "description": "Check-ins, confirmaciones a eventos, grupos a los que te unes, viajes que empiezas y novedades similares, como un feed en tu perfil. Desactivado por defecto."
+      },
+      "title": "Quién puede ver tu perfil",
+      "yourProfile": "Tu perfil",
+      "onlyMeNote": "Los miembros siguen viendo tu nombre de usuario, tu avatar y tu fecha de registro.",
+      "keptNote": "Los ajustes finos por encima de este nivel se guardan y vuelven a aplicarse si lo amplías.",
+      "fineTune": "Ajustes finos",
+      "contactNever": "Tu correo electrónico y tu número de teléfono nunca se muestran en tu perfil público.",
+      "decorate": {
+        "label": "Decorar mi avatar",
+        "description": "Tus banderas como un anillo alrededor de tu avatar, dondequiera que aparezca, para quien pueda ver tus banderas. Si llevas un código de pañuelos, también un bolsillo en tu avatar. Solo lo ven otros miembros mayores de 18 que lo hayan activado.",
+        "onlyYou": "Solo lo verías tú."
+      },
+      "openWeb": {
+        "label": "Web abierta",
+        "description": "Publica tus publicaciones públicas como un feed Atom y deja que las apps del fediverso te encuentren como @handle@queer.guide. Las publicaciones con advertencias de contenido nunca se incluyen.",
+        "needsEveryone": "Requiere que tu perfil esté en «Todo el mundo»."
+      },
+      "birthday": {
+        "label": "Compartir mi cumpleaños con mis amistades",
+        "description": "Tus amistades ven el mes y el día en el calendario de su hub. Tu año de nacimiento y tu edad nunca se muestran."
+      },
+      "discreet": {
+        "label": "Notificaciones discretas",
+        "description": "Las notificaciones en la pantalla de bloqueo y los correos solo dicen «New notification»: sin nombres, sin texto de mensajes, y los correos llegan desde un remitente neutral. Abre la app para ver de qué se trata."
+      },
+      "security": {
+        "title": "Inicio de sesión"
+      },
+      "passkey": {
+        "label": "Llave de acceso",
+        "on": "Puedes iniciar sesión con tu cara, tu huella o el PIN de tu dispositivo.",
+        "off": "Añade una para iniciar sesión con tu cara, tu huella o el PIN de tu dispositivo en lugar de una contraseña."
+      },
+      "loginAlerts": {
+        "label": "Avisarme por correo de nuevos inicios de sesión",
+        "description": "Cuando alguien inicia sesión en tu cuenta desde un dispositivo que no has usado en 90 días. Con las notificaciones discretas activadas, el correo solo dice «New notification»."
+      }
     }
   },
   "map": {

@@ -4078,6 +4078,76 @@
       "signOut": "Sign out",
       "othersOut": "Signed out everywhere else.",
       "signOutOthers": "Sign out everywhere else"
+    },
+    "privacy": {
+      "levels": {
+        "public": "Everyone",
+        "community": "Members",
+        "friends": "Friends",
+        "private": "Only me",
+        "custom": "Custom"
+      },
+      "groups": {
+        "about": {
+          "label": "About you",
+          "description": "Pronouns, pride flags, location, interests and work"
+        },
+        "identity": {
+          "label": "Identity & relationships",
+          "description": "Gender, orientation, chosen family, relationship details"
+        },
+        "activity": {
+          "label": "Activity",
+          "description": "Posts, reviews and photos; the Travel tab; friends and groups counts"
+        },
+        "contact": {
+          "label": "Contact",
+          "description": "Website and social links"
+        }
+      },
+      "activity": {
+        "stillFriends": "Your recent activity is still visible to friends.",
+        "stillMembers": "Your recent activity is still visible to members.",
+        "unavailable": "Not available while your profile is Only me.",
+        "label": "Show my recent activity",
+        "description": "Check-ins, event RSVPs, groups you join, trips you start and similar updates, as a feed on your profile. Off by default."
+      },
+      "title": "Who can see your profile",
+      "yourProfile": "Your profile",
+      "onlyMeNote": "Members still see your username, avatar and join date.",
+      "keptNote": "Fine-tune choices above this level are kept and apply again if you widen it.",
+      "fineTune": "Fine-tune",
+      "contactNever": "Your email and phone number are never shown on your public profile.",
+      "decorate": {
+        "label": "Decorate my avatar",
+        "description": "Your flags as a ring around your avatar, wherever it shows, to whoever can see your flags. If you wear a hanky code, a pocket on your avatar too. Only other opted-in 18+ members see that.",
+        "onlyYou": "Only you would see it."
+      },
+      "openWeb": {
+        "label": "Open web",
+        "description": "Publish your public posts as an Atom feed and let fediverse apps find you as @handle@queer.guide. Posts with content warnings are never included.",
+        "needsEveryone": "Needs your profile set to Everyone."
+      },
+      "birthday": {
+        "label": "Share birthday with friends",
+        "description": "Friends see the month and day on their hub calendar. Your birth year and age are never shown."
+      },
+      "discreet": {
+        "label": "Discreet notifications",
+        "description": "Lock-screen notifications and emails say only “New notification”: no names, no message text, and emails come from a neutral sender. Open the app to see what it is."
+      },
+      "security": {
+        "title": "Signing in"
+      },
+      "passkey": {
+        "label": "Passkey",
+        "on": "You can sign in with your face, fingerprint or device PIN.",
+        "off": "Add one to sign in with your face, fingerprint or device PIN instead of a password."
+      },
+      "loginAlerts": {
+        "label": "Email me about new sign-ins",
+        "description": "When your account is signed in to from a device you have not used in 90 days. With discreet notifications on, the email says only “New notification”."
+      }
     }
   },
   "map": {

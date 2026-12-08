@@ -3836,6 +3836,76 @@
       "signOut": "退出登录",
       "othersOut": "已在其他所有设备上退出登录。",
       "signOutOthers": "在其他所有设备上退出登录"
+    },
+    "privacy": {
+      "levels": {
+        "public": "所有人",
+        "community": "成员",
+        "friends": "好友",
+        "private": "仅自己",
+        "custom": "自定义"
+      },
+      "groups": {
+        "about": {
+          "label": "关于你",
+          "description": "代词、骄傲旗帜、所在地、兴趣和工作"
+        },
+        "identity": {
+          "label": "身份与关系",
+          "description": "性别、性取向、选择的家人、关系详情"
+        },
+        "activity": {
+          "label": "动态",
+          "description": "帖子、评价和照片；旅行标签页；好友和群组数量"
+        },
+        "contact": {
+          "label": "联系方式",
+          "description": "网站和社交媒体链接"
+        }
+      },
+      "activity": {
+        "stillFriends": "你的最近动态仍对好友可见。",
+        "stillMembers": "你的最近动态仍对成员可见。",
+        "unavailable": "你的个人资料设为“仅自己”时不可用。",
+        "label": "显示我的最近动态",
+        "description": "签到、活动回复、加入的群组、开始的旅行及类似更新，以动态形式显示在你的个人资料上。默认关闭。"
+      },
+      "title": "谁可以查看你的个人资料",
+      "yourProfile": "你的个人资料",
+      "onlyMeNote": "成员仍可看到你的用户名、头像和加入日期。",
+      "keptNote": "高于此级别的细分设置会被保留，扩大范围后将重新生效。",
+      "fineTune": "细分设置",
+      "contactNever": "你的电子邮箱和电话号码绝不会显示在公开个人资料上。",
+      "decorate": {
+        "label": "装饰我的头像",
+        "description": "在头像出现的任何地方，向能看到你旗帜的人，以头像周围的圆环显示你的旗帜。如果你佩戴手帕暗号，头像上还会有一个口袋。只有开启此功能的其他 18 岁以上成员能看到。",
+        "onlyYou": "只有你能看到。"
+      },
+      "openWeb": {
+        "label": "开放网络",
+        "description": "将你的公开帖子发布为 Atom 订阅源，并让联邦宇宙应用通过 @handle@queer.guide 找到你。带有内容警告的帖子不会被包含。",
+        "needsEveryone": "需要将你的个人资料设为“所有人”。"
+      },
+      "birthday": {
+        "label": "与好友分享生日",
+        "description": "好友会在他们的中心日历中看到月和日。你的出生年份和年龄绝不会显示。"
+      },
+      "discreet": {
+        "label": "低调通知",
+        "description": "锁屏通知和电子邮件只显示“New notification”：没有名字，没有消息内容，电子邮件来自中性发件人。打开应用查看具体内容。"
+      },
+      "security": {
+        "title": "登录"
+      },
+      "passkey": {
+        "label": "通行密钥",
+        "on": "你可以用面容、指纹或设备 PIN 码登录。",
+        "off": "添加后，你可以用面容、指纹或设备 PIN 码代替密码登录。"
+      },
+      "loginAlerts": {
+        "label": "有新登录时给我发邮件",
+        "description": "当有人从你 90 天内未使用过的设备登录你的账户时通知你。开启低调通知后，邮件只显示“New notification”。"
+      }
     }
   },
   "map": {

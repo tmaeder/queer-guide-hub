@@ -3840,6 +3840,76 @@
       "signOut": "Se déconnecter",
       "othersOut": "Déconnexion effectuée partout ailleurs.",
       "signOutOthers": "Se déconnecter partout ailleurs"
+    },
+    "privacy": {
+      "levels": {
+        "public": "Tout le monde",
+        "community": "Membres",
+        "friends": "Ami·es",
+        "private": "Moi uniquement",
+        "custom": "Personnalisé"
+      },
+      "groups": {
+        "about": {
+          "label": "À propos de toi",
+          "description": "Pronoms, drapeaux des fiertés, lieu, centres d’intérêt et travail"
+        },
+        "identity": {
+          "label": "Identité et relations",
+          "description": "Genre, orientation, famille choisie, détails de tes relations"
+        },
+        "activity": {
+          "label": "Activité",
+          "description": "Publications, avis et photos ; l’onglet Voyages ; nombre d’ami·es et de groupes"
+        },
+        "contact": {
+          "label": "Contact",
+          "description": "Site web et liens vers les réseaux sociaux"
+        }
+      },
+      "activity": {
+        "stillFriends": "Ton activité récente reste visible par tes ami·es.",
+        "stillMembers": "Ton activité récente reste visible par les membres.",
+        "unavailable": "Indisponible tant que ton profil est sur « Moi uniquement ».",
+        "label": "Afficher mon activité récente",
+        "description": "Check-ins, participations aux événements, groupes que tu rejoins, voyages que tu commences et autres mises à jour similaires, sous forme de fil sur ton profil. Désactivé par défaut."
+      },
+      "title": "Qui peut voir ton profil",
+      "yourProfile": "Ton profil",
+      "onlyMeNote": "Les membres voient toujours ton nom d’utilisateur·rice, ton avatar et ta date d’inscription.",
+      "keptNote": "Les réglages fins au-dessus de ce niveau sont conservés et s’appliquent à nouveau si tu l’élargis.",
+      "fineTune": "Réglages fins",
+      "contactNever": "Ton e-mail et ton numéro de téléphone ne sont jamais affichés sur ton profil public.",
+      "decorate": {
+        "label": "Décorer mon avatar",
+        "description": "Tes drapeaux en anneau autour de ton avatar, partout où il apparaît, pour les personnes qui peuvent voir tes drapeaux. Si tu portes un hanky code, une poche sur ton avatar aussi. Seul·es les autres membres de 18 ans et plus qui l’ont activé la voient.",
+        "onlyYou": "Toi seul·e le verrais."
+      },
+      "openWeb": {
+        "label": "Web ouvert",
+        "description": "Publie tes publications publiques sous forme de flux Atom et permet aux applications du fédivers de te trouver sous @handle@queer.guide. Les publications avec avertissement de contenu ne sont jamais incluses.",
+        "needsEveryone": "Nécessite que ton profil soit sur « Tout le monde »."
+      },
+      "birthday": {
+        "label": "Partager mon anniversaire avec mes ami·es",
+        "description": "Tes ami·es voient le jour et le mois dans le calendrier de leur hub. Ton année de naissance et ton âge ne sont jamais affichés."
+      },
+      "discreet": {
+        "label": "Notifications discrètes",
+        "description": "Les notifications sur l’écran verrouillé et les e-mails disent seulement « New notification » : pas de noms, pas de texte de message, et les e-mails viennent d’un expéditeur neutre. Ouvre l’application pour voir de quoi il s’agit."
+      },
+      "security": {
+        "title": "Connexion"
+      },
+      "passkey": {
+        "label": "Clé d’accès",
+        "on": "Tu peux te connecter avec ton visage, ton empreinte digitale ou le code PIN de ton appareil.",
+        "off": "Ajoutes-en une pour te connecter avec ton visage, ton empreinte digitale ou le code PIN de ton appareil plutôt qu’avec un mot de passe."
+      },
+      "loginAlerts": {
+        "label": "M’envoyer un e-mail lors des nouvelles connexions",
+        "description": "Quand ton compte est utilisé depuis un appareil que tu n’as pas utilisé depuis 90 jours. Avec les notifications discrètes, l’e-mail dit seulement « New notification »."
+      }
     }
   },
   "map": {

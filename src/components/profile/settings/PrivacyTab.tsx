@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import {
@@ -33,12 +34,7 @@ type Level = 'public' | 'community' | 'friends' | 'private';
 // Low to high exposure.
 const RANK: Record<Level, number> = { private: 0, friends: 1, community: 2, public: 3 };
 
-const LEVEL_OPTIONS: { value: Level; label: string }[] = [
-  { value: 'public', label: 'Everyone' },
-  { value: 'community', label: 'Members' },
-  { value: 'friends', label: 'Friends' },
-  { value: 'private', label: 'Only me' },
-];
+const LEVELS: Level[] = ['public', 'community', 'friends', 'private'];
 
 const CUSTOM = 'custom';
 
@@ -55,15 +51,11 @@ const minLevel = (a: Level, b: Level): Level => (RANK[a] <= RANK[b] ? a : b);
 const GROUPS: {
   id: string;
   icon: LucideIcon;
-  label: string;
-  description: string;
   keys: { key: string; fallback: Level }[];
 }[] = [
   {
     id: 'about_visibility',
     icon: User,
-    label: 'About you',
-    description: 'Pronouns, pride flags, location, interests and work',
     keys: [
       { key: 'pronouns_visibility', fallback: 'public' },
       { key: 'flags_visibility', fallback: 'public' },
@@ -74,8 +66,6 @@ const GROUPS: {
   {
     id: 'identity_relationships_visibility',
     icon: Fingerprint,
-    label: 'Identity & relationships',
-    description: 'Gender, orientation, chosen family, relationship details',
     keys: [
       { key: 'identity_visibility', fallback: 'friends' },
       { key: 'relationships_visibility', fallback: 'friends' },
@@ -84,8 +74,6 @@ const GROUPS: {
   {
     id: 'activity_group_visibility',
     icon: PenLine,
-    label: 'Activity',
-    description: 'Posts, reviews and photos; the Travel tab; friends and groups counts',
     keys: [
       { key: 'contributions_visibility', fallback: 'public' },
       { key: 'travel_visibility', fallback: 'public' },
@@ -95,8 +83,6 @@ const GROUPS: {
   {
     id: 'contact_visibility',
     icon: Link,
-    label: 'Contact',
-    description: 'Website and social links',
     keys: [{ key: 'contact_visibility', fallback: 'friends' }],
   },
 ];
@@ -131,6 +117,13 @@ function LevelSelect({
   /** Ids of lines that describe this control. */
   describedBy?: string;
 }) {
+  const { t } = useTranslation();
+  const levelLabel: Record<Level, string> = {
+    public: t('settings.privacy.levels.public', { defaultValue: 'Everyone' }),
+    community: t('settings.privacy.levels.community', { defaultValue: 'Members' }),
+    friends: t('settings.privacy.levels.friends', { defaultValue: 'Friends' }),
+    private: t('settings.privacy.levels.private', { defaultValue: 'Only me' }),
+  };
   return (
     <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
       <div className="flex min-w-0 gap-2.5">
@@ -153,12 +146,12 @@ function LevelSelect({
         <SelectContent>
           {value === CUSTOM && (
             <SelectItem value={CUSTOM} disabled>
-              Custom
+              {t('settings.privacy.levels.custom', { defaultValue: 'Custom' })}
             </SelectItem>
           )}
-          {LEVEL_OPTIONS.filter((o) => RANK[o.value] <= RANK[max]).map((opt) => (
-            <SelectItem key={opt.value} value={opt.value}>
-              {opt.label}
+          {LEVELS.filter((l) => RANK[l] <= RANK[max]).map((l) => (
+            <SelectItem key={l} value={l}>
+              {levelLabel[l]}
             </SelectItem>
           ))}
         </SelectContent>
@@ -175,6 +168,35 @@ export function PrivacyTab({
   showSecurity = true,
   focusField,
 }: PrivacyTabProps) {
+  const { t } = useTranslation();
+  const groupText: Record<string, { label: string; description: string }> = {
+    about_visibility: {
+      label: t('settings.privacy.groups.about.label', { defaultValue: 'About you' }),
+      description: t('settings.privacy.groups.about.description', {
+        defaultValue: 'Pronouns, pride flags, location, interests and work',
+      }),
+    },
+    identity_relationships_visibility: {
+      label: t('settings.privacy.groups.identity.label', {
+        defaultValue: 'Identity & relationships',
+      }),
+      description: t('settings.privacy.groups.identity.description', {
+        defaultValue: 'Gender, orientation, chosen family, relationship details',
+      }),
+    },
+    activity_group_visibility: {
+      label: t('settings.privacy.groups.activity.label', { defaultValue: 'Activity' }),
+      description: t('settings.privacy.groups.activity.description', {
+        defaultValue: 'Posts, reviews and photos; the Travel tab; friends and groups counts',
+      }),
+    },
+    contact_visibility: {
+      label: t('settings.privacy.groups.contact.label', { defaultValue: 'Contact' }),
+      description: t('settings.privacy.groups.contact.description', {
+        defaultValue: 'Website and social links',
+      }),
+    },
+  };
   const ps = formData.privacy_settings as unknown as Record<string, unknown>;
   useEffect(() => {
     if (!focusField) return;
@@ -205,8 +227,16 @@ export function PrivacyTab({
   const activityNote = !onlyMe
     ? undefined
     : activityOn
-      ? `Your recent activity is still visible to ${activityLevel === 'friends' ? 'friends' : 'members'}.`
-      : 'Not available while your profile is Only me.';
+      ? activityLevel === 'friends'
+        ? t('settings.privacy.activity.stillFriends', {
+            defaultValue: 'Your recent activity is still visible to friends.',
+          })
+        : t('settings.privacy.activity.stillMembers', {
+            defaultValue: 'Your recent activity is still visible to members.',
+          })
+      : t('settings.privacy.activity.unavailable', {
+          defaultValue: 'Not available while your profile is Only me.',
+        });
   const decorateOn = ps.decorate_avatar === true;
   const openWebOn = ps.open_web === true;
 
@@ -215,7 +245,9 @@ export function PrivacyTab({
       {showVisibility && (
         <Card>
           <CardHeader>
-            <CardTitle icon={Eye}>Who can see your profile</CardTitle>
+            <CardTitle icon={Eye}>
+              {t('settings.privacy.title', { defaultValue: 'Who can see your profile' })}
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex flex-col gap-4">
@@ -223,7 +255,7 @@ export function PrivacyTab({
                 <LevelSelect
                   id="profile_visibility"
                   icon={User}
-                  label="Your profile"
+                  label={t('settings.privacy.yourProfile', { defaultValue: 'Your profile' })}
                   value={main}
                   max="public"
                   onChange={(v) => onPrivacyChange('profile_visibility', v)}
@@ -235,12 +267,17 @@ export function PrivacyTab({
                 />
                 {onlyMe && (
                   <p id="profile_visibility-only-me" className="text-xs text-muted-foreground">
-                    Members still see your username, avatar and join date.
+                    {t('settings.privacy.onlyMeNote', {
+                      defaultValue: 'Members still see your username, avatar and join date.',
+                    })}
                   </p>
                 )}
                 {keptAbove && (
                   <p id="profile_visibility-kept" className="text-xs text-muted-foreground">
-                    Fine-tune choices above this level are kept and apply again if you widen it.
+                    {t('settings.privacy.keptNote', {
+                      defaultValue:
+                        'Fine-tune choices above this level are kept and apply again if you widen it.',
+                    })}
                   </p>
                 )}
               </div>
@@ -248,15 +285,15 @@ export function PrivacyTab({
               {!onlyMe && (
                 <section aria-labelledby="privacy-fine-tune" className="flex flex-col gap-4">
                   <h4 id="privacy-fine-tune" className="text-sm font-medium">
-                    Fine-tune
+                    {t('settings.privacy.fineTune', { defaultValue: 'Fine-tune' })}
                   </h4>
                   {GROUPS.map((g) => (
                     <LevelSelect
                       key={g.id}
                       id={g.id}
                       icon={g.icon}
-                      label={g.label}
-                      description={g.description}
+                      label={groupText[g.id].label}
+                      description={groupText[g.id].description}
                       value={groupValue(g.keys)}
                       max={main}
                       onChange={(v) => g.keys.forEach((k) => onPrivacyChange(k.key, v))}
@@ -266,14 +303,22 @@ export function PrivacyTab({
               )}
 
               <p className="text-xs text-muted-foreground">
-                Your email and phone number are never shown on your public profile.
+                {t('settings.privacy.contactNever', {
+                  defaultValue:
+                    'Your email and phone number are never shown on your public profile.',
+                })}
               </p>
               {/* A switch that cannot apply is disabled only while off, so a stale "on" can still be turned off. */}
               <SwitchField
                 id="activity_visibility"
                 icon={History}
-                label="Show my recent activity"
-                description="Check-ins, event RSVPs, groups you join, trips you start and similar updates, as a feed on your profile. Off by default."
+                label={t('settings.privacy.activity.label', {
+                  defaultValue: 'Show my recent activity',
+                })}
+                description={t('settings.privacy.activity.description', {
+                  defaultValue:
+                    'Check-ins, event RSVPs, groups you join, trips you start and similar updates, as a feed on your profile. Off by default.',
+                })}
                 checked={activityOn}
                 disabled={onlyMe && !activityOn}
                 note={activityNote}
@@ -282,23 +327,37 @@ export function PrivacyTab({
               <SwitchField
                 id="decorate_avatar"
                 icon={Flag}
-                label="Decorate my avatar"
-                description="Your flags as a ring around your avatar, wherever it shows, to whoever can see your flags. If you wear a hanky code, a pocket on your avatar too — only other opted-in 18+ members see that."
+                label={t('settings.privacy.decorate.label', { defaultValue: 'Decorate my avatar' })}
+                description={t('settings.privacy.decorate.description', {
+                  defaultValue:
+                    'Your flags as a ring around your avatar, wherever it shows, to whoever can see your flags. If you wear a hanky code, a pocket on your avatar too. Only other opted-in 18+ members see that.',
+                })}
                 checked={decorateOn}
                 disabled={onlyMe && !decorateOn}
-                note={onlyMe && !decorateOn ? 'Only you would see it.' : undefined}
+                note={
+                  onlyMe && !decorateOn
+                    ? t('settings.privacy.decorate.onlyYou', {
+                        defaultValue: 'Only you would see it.',
+                      })
+                    : undefined
+                }
                 onChange={(v) => onPrivacyChange('decorate_avatar', v)}
               />
               <SwitchField
                 id="open_web"
                 icon={Rss}
-                label="Open web"
-                description="Publish your public posts as an Atom feed and let fediverse apps find you as @handle@queer.guide. Posts with content warnings are never included."
+                label={t('settings.privacy.openWeb.label', { defaultValue: 'Open web' })}
+                description={t('settings.privacy.openWeb.description', {
+                  defaultValue:
+                    'Publish your public posts as an Atom feed and let fediverse apps find you as @handle@queer.guide. Posts with content warnings are never included.',
+                })}
                 checked={openWebOn}
                 disabled={main !== 'public' && !openWebOn}
                 note={
                   main !== 'public' && !openWebOn
-                    ? 'Needs your profile set to Everyone.'
+                    ? t('settings.privacy.openWeb.needsEveryone', {
+                        defaultValue: 'Needs your profile set to Everyone.',
+                      })
                     : undefined
                 }
                 onChange={(v) => onPrivacyChange('open_web', v)}
@@ -306,16 +365,26 @@ export function PrivacyTab({
               <SwitchField
                 id="birthday_visibility"
                 icon={Cake}
-                label="Share birthday with friends"
-                description="Friends see the month and day on their hub calendar. Your birth year and age are never shown."
+                label={t('settings.privacy.birthday.label', {
+                  defaultValue: 'Share birthday with friends',
+                })}
+                description={t('settings.privacy.birthday.description', {
+                  defaultValue:
+                    'Friends see the month and day on their hub calendar. Your birth year and age are never shown.',
+                })}
                 checked={ps.birthday_visibility === 'friends'}
                 onChange={(v) => onPrivacyChange('birthday_visibility', v ? 'friends' : 'private')}
               />
               <SwitchField
                 id="discreet_notifications"
                 icon={BellOff}
-                label="Discreet notifications"
-                description="Lock-screen notifications and emails say only “New notification”: no names, no message text, and emails come from a neutral sender. Open the app to see what it is."
+                label={t('settings.privacy.discreet.label', {
+                  defaultValue: 'Discreet notifications',
+                })}
+                description={t('settings.privacy.discreet.description', {
+                  defaultValue:
+                    'Lock-screen notifications and emails say only “New notification”: no names, no message text, and emails come from a neutral sender. Open the app to see what it is.',
+                })}
                 checked={ps.discreet_notifications === true}
                 onChange={(v) => onPrivacyChange('discreet_notifications', v)}
               />
@@ -328,19 +397,30 @@ export function PrivacyTab({
       {showSecurity && (
         <Card>
           <CardHeader>
-            <CardTitle icon={Shield}>Security Settings</CardTitle>
+            <CardTitle icon={Shield}>
+              {t('settings.privacy.security.title', { defaultValue: 'Signing in' })}
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
               <div>
                 <Label className="flex items-center gap-2.5">
                   <KeyRound size={18} aria-hidden className="shrink-0 text-muted-foreground" />
-                  <span className="text-sm font-medium">Passkey Authentication</span>
+                  <span className="text-sm font-medium">
+                    {t('settings.privacy.passkey.label', {
+                      defaultValue: 'Passkey',
+                    })}
+                  </span>
                 </Label>
                 <p className="text-xs text-muted-foreground">
                   {hasPasskey
-                    ? 'Passkey is enabled for secure login'
-                    : 'Add a passkey for enhanced security'}
+                    ? t('settings.privacy.passkey.on', {
+                        defaultValue: 'You can sign in with your face, fingerprint or device PIN.',
+                      })
+                    : t('settings.privacy.passkey.off', {
+                        defaultValue:
+                          'Add one to sign in with your face, fingerprint or device PIN instead of a password.',
+                      })}
                 </p>
               </div>
               <PasskeyButton mode="enroll" />
@@ -349,8 +429,13 @@ export function PrivacyTab({
               <SwitchField
                 id="login_alerts"
                 icon={Mail}
-                label="Email me about new sign-ins"
-                description="When your account is signed in to from a device you have not used in 90 days. With discreet notifications on, the email says only “New notification”."
+                label={t('settings.privacy.loginAlerts.label', {
+                  defaultValue: 'Email me about new sign-ins',
+                })}
+                description={t('settings.privacy.loginAlerts.description', {
+                  defaultValue:
+                    'When your account is signed in to from a device you have not used in 90 days. With discreet notifications on, the email says only “New notification”.',
+                })}
                 checked={ps.login_alerts !== false}
                 onChange={(v) => onPrivacyChange('login_alerts', v)}
               />
