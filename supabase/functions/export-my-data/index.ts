@@ -82,7 +82,9 @@ Deno.serve(async (req) => {
     }
 
     await admin.rpc('log_enhanced_security_event', {
-      p_event_type: 'DATA_EXPORTED',
+      // The allowed type is DATA_EXPORT; anything not in
+      // valid_security_event_types is silently dropped.
+      p_event_type: 'DATA_EXPORT',
       p_user_id: user.id,
       p_details: {},
       p_severity: 'info',
