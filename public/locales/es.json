@@ -2141,7 +2141,7 @@
     "qr": {
       "open": "Código QR del perfil",
       "title": "Tu código QR de perfil",
-      "description": "Deja que alguien lo escanee para abrir tu perfil. Necesita haber iniciado sesión para verlo.",
+      "description": "Deja que alguien escanee esto para abrir tu perfil. Sin cuenta, verá tu página pública de enlaces si la activaste.",
       "alt": "Código QR que enlaza a tu perfil",
       "generating": "Generando…",
       "downloadPng": "Descargar PNG",
@@ -2149,10 +2149,53 @@
       "customise": "Personalizar",
       "hideStyle": "Ocultar opciones de estilo",
       "brandStyle": "Estilo Queer Guide",
-      "plainStyle": "Blanco y negro simple"
+      "plainStyle": "Blanco y negro simple",
+      "nfcWrite": "Escribir en etiqueta NFC",
+      "nfcWaiting": "Acerca una etiqueta NFC a la parte trasera de tu teléfono.",
+      "nfcDone": "Etiqueta escrita. Ahora un toque abre tu perfil.",
+      "nfcFailed": "No se pudo escribir la etiqueta. Inténtalo de nuevo."
     },
     "usernameNotFound": "Ningún miembro con este nombre de usuario",
-    "backToDirectory": "Volver al directorio"
+    "backToDirectory": "Volver al directorio",
+    "follow": "Seguir",
+    "following": "Siguiendo",
+    "featuredEvents": "Eventos",
+    "stats": {
+      "title": "Últimos 30 días",
+      "note": "Solo tú lo ves. Tus propias visitas no cuentan.",
+      "views": "Visitas al perfil",
+      "clicks": "Clics en enlaces",
+      "scans": "Escaneos del QR"
+    },
+    "linkPage": {
+      "title": "Página de enlaces",
+      "public": "Página pública de enlaces",
+      "publicHelp": "Cualquiera con tu enlace o código QR ve, sin iniciar sesión, tu avatar, tu bio, los enlaces marcados como Públicos y tus eventos destacados. Nada más de tu perfil.",
+      "needsUsername": "Elige primero un nombre de usuario.",
+      "colour": "Color del perfil",
+      "colourAuto": "Automático",
+      "colours": {
+        "pink": "Rosa",
+        "blue": "Azul",
+        "green": "Verde",
+        "yellow": "Amarillo"
+      },
+      "events": "Eventos destacados",
+      "eventsHelp": "Hasta 5 eventos a los que vas o que guardaste. Se muestran en tu perfil.",
+      "removeEvent": "Quitar evento",
+      "addEvent": "Añadir un evento",
+      "noEvents": "Aún no hay eventos próximos. Confirma asistencia o guarda uno primero.",
+      "aliases": "Identificadores adicionales",
+      "aliasesHelp": "Hasta 3 @identificadores más que abren tu perfil, por ejemplo el nombre que usas en otros sitios.",
+      "removeAlias": "Quitar identificador",
+      "aliasInput": "Nuevo identificador",
+      "addAlias": "Añadir",
+      "aliasLimit": "Puedes tener 3 identificadores adicionales.",
+      "aliasTaken": "Ese identificador no está disponible.",
+      "saveFailed": "No se pudo guardar",
+      "signInFull": "Inicia sesión para ver el perfil completo",
+      "saveContact": "Guardar contacto"
+    }
   },
   "groups": {
     "title": "Grupos",

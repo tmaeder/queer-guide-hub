@@ -2324,7 +2324,7 @@
     "qr": {
       "open": "Profil-QR-Code",
       "title": "Dein Profil-QR-Code",
-      "description": "Lass jemanden diesen Code scannen, um dein Profil zu öffnen. Dafür muss die Person angemeldet sein.",
+      "description": "Lass jemanden diesen Code scannen, um dein Profil zu öffnen. Ohne Konto sieht die Person deine öffentliche Linkseite, falls du sie aktiviert hast.",
       "alt": "QR-Code mit Link zu deinem Profil",
       "generating": "Wird erstellt…",
       "downloadPng": "PNG herunterladen",
@@ -2332,10 +2332,53 @@
       "customise": "Anpassen",
       "hideStyle": "Stiloptionen ausblenden",
       "brandStyle": "Queer-Guide-Stil",
-      "plainStyle": "Schlicht schwarz-weiß"
+      "plainStyle": "Schlicht schwarz-weiß",
+      "nfcWrite": "Auf NFC-Tag schreiben",
+      "nfcWaiting": "Halte einen NFC-Tag an die Rückseite deines Handys.",
+      "nfcDone": "Tag beschrieben. Ein Tippen öffnet jetzt dein Profil.",
+      "nfcFailed": "Der Tag konnte nicht beschrieben werden. Versuch es noch einmal."
     },
     "usernameNotFound": "Kein Mitglied mit diesem Benutzernamen",
-    "backToDirectory": "Zurück zum Verzeichnis"
+    "backToDirectory": "Zurück zum Verzeichnis",
+    "follow": "Folgen",
+    "following": "Folge ich",
+    "featuredEvents": "Events",
+    "stats": {
+      "title": "Letzte 30 Tage",
+      "note": "Nur du siehst das. Deine eigenen Besuche zählen nicht.",
+      "views": "Profilaufrufe",
+      "clicks": "Link-Klicks",
+      "scans": "QR-Scans"
+    },
+    "linkPage": {
+      "title": "Linkseite",
+      "public": "Öffentliche Linkseite",
+      "publicHelp": "Alle mit deinem Link oder QR-Code sehen ohne Anmeldung deinen Avatar, deine Bio, auf Öffentlich gestellte Links und hervorgehobene Events. Sonst nichts aus deinem Profil.",
+      "needsUsername": "Wähle zuerst einen Benutzernamen.",
+      "colour": "Profilfarbe",
+      "colourAuto": "Automatisch",
+      "colours": {
+        "pink": "Pink",
+        "blue": "Blau",
+        "green": "Grün",
+        "yellow": "Gelb"
+      },
+      "events": "Hervorgehobene Events",
+      "eventsHelp": "Bis zu 5 Events, an denen du teilnimmst oder die du gespeichert hast. Erscheinen auf deinem Profil.",
+      "removeEvent": "Event entfernen",
+      "addEvent": "Event hinzufügen",
+      "noEvents": "Noch keine kommenden Events. Sag zuerst bei einem zu oder speichere eins.",
+      "aliases": "Weitere Handles",
+      "aliasesHelp": "Bis zu 3 weitere @Handles, die dein Profil öffnen, zum Beispiel der Name, den du anderswo nutzt.",
+      "removeAlias": "Handle entfernen",
+      "aliasInput": "Neues Handle",
+      "addAlias": "Hinzufügen",
+      "aliasLimit": "Du kannst 3 weitere Handles haben.",
+      "aliasTaken": "Dieses Handle ist nicht verfügbar.",
+      "saveFailed": "Speichern fehlgeschlagen",
+      "signInFull": "Melde dich an, um das ganze Profil zu sehen",
+      "saveContact": "Kontakt speichern"
+    }
   },
   "groups": {
     "title": "Gruppen",

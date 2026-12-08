@@ -2141,7 +2141,7 @@
     "qr": {
       "open": "프로필 QR 코드",
       "title": "내 프로필 QR 코드",
-      "description": "상대방이 이 코드를 스캔하면 내 프로필이 열립니다. 보려면 로그인해야 합니다.",
+      "description": "이 코드를 스캔하면 프로필이 열립니다. 계정이 없는 사람은 켜 둔 경우 공개 링크 페이지를 봅니다.",
       "alt": "내 프로필로 연결되는 QR 코드",
       "generating": "생성 중…",
       "downloadPng": "PNG 다운로드",
@@ -2149,10 +2149,53 @@
       "customise": "사용자 지정",
       "hideStyle": "스타일 옵션 숨기기",
       "brandStyle": "Queer Guide 스타일",
-      "plainStyle": "단순 흑백"
+      "plainStyle": "단순 흑백",
+      "nfcWrite": "NFC 태그에 쓰기",
+      "nfcWaiting": "휴대폰 뒷면에 NFC 태그를 대세요.",
+      "nfcDone": "태그에 썼습니다. 이제 탭하면 프로필이 열립니다.",
+      "nfcFailed": "태그에 쓰지 못했습니다. 다시 시도하세요."
     },
     "usernameNotFound": "이 사용자 이름의 회원이 없습니다",
-    "backToDirectory": "디렉터리로 돌아가기"
+    "backToDirectory": "디렉터리로 돌아가기",
+    "follow": "팔로우",
+    "following": "팔로잉",
+    "featuredEvents": "이벤트",
+    "stats": {
+      "title": "최근 30일",
+      "note": "나만 볼 수 있습니다. 내 방문은 집계되지 않습니다.",
+      "views": "프로필 조회수",
+      "clicks": "링크 클릭수",
+      "scans": "QR 스캔수"
+    },
+    "linkPage": {
+      "title": "링크 페이지",
+      "public": "공개 링크 페이지",
+      "publicHelp": "링크나 QR 코드가 있는 누구나 로그인하지 않고 아바타, 소개, 공개로 설정한 링크, 추천 이벤트를 볼 수 있습니다. 프로필의 다른 내용은 보이지 않습니다.",
+      "needsUsername": "먼저 사용자 이름을 정하세요.",
+      "colour": "프로필 색상",
+      "colourAuto": "자동",
+      "colours": {
+        "pink": "핑크",
+        "blue": "블루",
+        "green": "그린",
+        "yellow": "옐로"
+      },
+      "events": "추천 이벤트",
+      "eventsHelp": "참석하거나 저장한 이벤트를 최대 5개까지. 프로필에 표시됩니다.",
+      "removeEvent": "이벤트 삭제",
+      "addEvent": "이벤트 추가",
+      "noEvents": "예정된 이벤트가 아직 없습니다. 먼저 참석 의사를 밝히거나 저장하세요.",
+      "aliases": "추가 핸들",
+      "aliasesHelp": "프로필을 여는 @핸들을 최대 3개 더 추가할 수 있습니다. 다른 곳에서 쓰는 이름 등.",
+      "removeAlias": "핸들 삭제",
+      "aliasInput": "새 핸들",
+      "addAlias": "추가",
+      "aliasLimit": "추가 핸들은 3개까지입니다.",
+      "aliasTaken": "사용할 수 없는 핸들입니다.",
+      "saveFailed": "저장하지 못했습니다",
+      "signInFull": "로그인하고 전체 프로필 보기",
+      "saveContact": "연락처 저장"
+    }
   },
   "groups": {
     "title": "그룹",

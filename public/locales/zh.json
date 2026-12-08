@@ -2141,7 +2141,7 @@
     "qr": {
       "open": "个人资料二维码",
       "title": "你的个人资料二维码",
-      "description": "让对方扫描即可打开你的个人资料。对方需登录后才能查看。",
+      "description": "让对方扫描即可打开你的主页。没有账号的人会看到你的公开链接页（如果你已开启）。",
       "alt": "链接到你个人资料的二维码",
       "generating": "生成中…",
       "downloadPng": "下载 PNG",
@@ -2149,10 +2149,53 @@
       "customise": "自定义",
       "hideStyle": "隐藏样式选项",
       "brandStyle": "Queer Guide 风格",
-      "plainStyle": "简洁黑白"
+      "plainStyle": "简洁黑白",
+      "nfcWrite": "写入 NFC 标签",
+      "nfcWaiting": "将 NFC 标签贴近手机背面。",
+      "nfcDone": "已写入。现在轻触即可打开你的主页。",
+      "nfcFailed": "无法写入标签。请重试。"
     },
     "usernameNotFound": "没有使用此用户名的成员",
-    "backToDirectory": "返回目录"
+    "backToDirectory": "返回目录",
+    "follow": "关注",
+    "following": "已关注",
+    "featuredEvents": "活动",
+    "stats": {
+      "title": "过去 30 天",
+      "note": "仅你可见。你自己的访问不计入。",
+      "views": "主页浏览",
+      "clicks": "链接点击",
+      "scans": "二维码扫描"
+    },
+    "linkPage": {
+      "title": "链接页",
+      "public": "公开链接页",
+      "publicHelp": "任何拥有你的链接或二维码的人，无需登录即可看到你的头像、简介、设为公开的链接和精选活动。不会显示主页的其他内容。",
+      "needsUsername": "请先选择用户名。",
+      "colour": "主页颜色",
+      "colourAuto": "自动",
+      "colours": {
+        "pink": "粉色",
+        "blue": "蓝色",
+        "green": "绿色",
+        "yellow": "黄色"
+      },
+      "events": "精选活动",
+      "eventsHelp": "最多 5 个你要参加或已收藏的活动，会显示在你的主页上。",
+      "removeEvent": "移除活动",
+      "addEvent": "添加活动",
+      "noEvents": "还没有即将举行的活动。请先报名或收藏一个。",
+      "aliases": "额外用户名",
+      "aliasesHelp": "最多再添加 3 个可打开你主页的 @用户名，例如你在别处使用的名字。",
+      "removeAlias": "移除用户名",
+      "aliasInput": "新用户名",
+      "addAlias": "添加",
+      "aliasLimit": "最多可以有 3 个额外用户名。",
+      "aliasTaken": "该用户名不可用。",
+      "saveFailed": "保存失败",
+      "signInFull": "登录查看完整主页",
+      "saveContact": "保存联系人"
+    }
   },
   "groups": {
     "title": "群组",
