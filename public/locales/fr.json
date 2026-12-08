@@ -1676,6 +1676,19 @@
       "verify": "Vérifier",
       "lost": "Tu as perdu ton application d’authentification ? Déconnecte-toi, puis contacte-nous via la page de contact et nous retirerons la connexion à deux facteurs de ton compte.",
       "signOut": "Se déconnecter"
+    },
+    "passkeyButton": {
+      "enrollFailed": "Clé d’accès non configurée",
+      "tryAgain": "Réessaie.",
+      "enrolled": "Clé d’accès ajoutée",
+      "enrolledBody": "Tu peux maintenant te connecter avec ton visage, ton empreinte digitale ou le code PIN de ton appareil.",
+      "signInFailed": "La connexion par clé d’accès n’a pas fonctionné",
+      "signedIn": "Connexion réussie.",
+      "unexpected": "Un problème est survenu. Réessaie.",
+      "setUp": "Configurer une clé d’accès",
+      "signIn": "Se connecter avec une clé d’accès",
+      "setUpHint": "Se connecter sans mot de passe",
+      "signInHint": "Avec ton visage, ton empreinte digitale ou le code PIN de ton appareil"
     }
   },
   "onboarding": {

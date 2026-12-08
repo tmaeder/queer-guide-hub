@@ -1672,6 +1672,19 @@
       "verify": "Verificar",
       "lost": "Perdeu seu app autenticador? Saia da conta e fale com a gente pela página de contato; vamos remover o login em duas etapas da sua conta.",
       "signOut": "Sair"
+    },
+    "passkeyButton": {
+      "enrollFailed": "Chave de acesso não configurada",
+      "tryAgain": "Tente de novo.",
+      "enrolled": "Chave de acesso adicionada",
+      "enrolledBody": "Agora você pode entrar com seu rosto, sua digital ou o PIN do seu dispositivo.",
+      "signInFailed": "Não foi possível entrar com a chave de acesso",
+      "signedIn": "Você entrou.",
+      "unexpected": "Algo deu errado. Tente de novo.",
+      "setUp": "Configurar uma chave de acesso",
+      "signIn": "Entrar com uma chave de acesso",
+      "setUpHint": "Entre sem senha",
+      "signInHint": "Com seu rosto, sua digital ou o PIN do seu dispositivo"
     }
   },
   "onboarding": {

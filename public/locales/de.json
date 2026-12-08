@@ -1841,6 +1841,19 @@
       "verify": "Bestätigen",
       "lost": "Authenticator-App verloren? Melde dich ab und kontaktiere uns über die Kontaktseite. Wir entfernen dann die Zwei-Faktor-Anmeldung von deinem Konto.",
       "signOut": "Abmelden"
+    },
+    "passkeyButton": {
+      "enrollFailed": "Passkey nicht eingerichtet",
+      "tryAgain": "Versuche es noch einmal.",
+      "enrolled": "Passkey hinzugefügt",
+      "enrolledBody": "Du kannst dich jetzt mit Gesicht, Fingerabdruck oder Geräte-PIN anmelden.",
+      "signInFailed": "Anmeldung mit Passkey hat nicht funktioniert",
+      "signedIn": "Angemeldet.",
+      "unexpected": "Etwas ist schiefgelaufen. Versuche es noch einmal.",
+      "setUp": "Passkey einrichten",
+      "signIn": "Mit Passkey anmelden",
+      "setUpHint": "Ohne Passwort anmelden",
+      "signInHint": "Mit Gesicht, Fingerabdruck oder Geräte-PIN"
     }
   },
   "onboarding": {

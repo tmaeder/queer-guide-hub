@@ -1672,6 +1672,19 @@
       "verify": "Verificar",
       "lost": "¿Perdiste tu app de autenticación? Cierra sesión y escríbenos desde la página de contacto; quitaremos el inicio de sesión en dos pasos de tu cuenta.",
       "signOut": "Cerrar sesión"
+    },
+    "passkeyButton": {
+      "enrollFailed": "Llave de acceso no configurada",
+      "tryAgain": "Inténtalo de nuevo.",
+      "enrolled": "Llave de acceso añadida",
+      "enrolledBody": "Ya puedes iniciar sesión con tu cara, tu huella o el PIN de tu dispositivo.",
+      "signInFailed": "No se pudo iniciar sesión con la llave de acceso",
+      "signedIn": "Sesión iniciada.",
+      "unexpected": "Algo salió mal. Inténtalo de nuevo.",
+      "setUp": "Configurar una llave de acceso",
+      "signIn": "Iniciar sesión con una llave de acceso",
+      "setUpHint": "Inicia sesión sin contraseña",
+      "signInHint": "Con tu cara, tu huella o el PIN de tu dispositivo"
     }
   },
   "onboarding": {
