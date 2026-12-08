@@ -41,6 +41,9 @@ create policy share_prefs_select_own on public.user_footprint_share_prefs
 do $verify$
 declare
   v_bad text;
+  -- Restore the caller's role, not RESET ROLE: under `db push` that drops back to
+  -- the CLI login role (see 99991796686541).
+  v_role text := current_user;
 begin
   select string_agg(tablename || '.' || policyname, ', ') into v_bad
     from pg_policies
@@ -66,6 +69,6 @@ begin
   if exists (select 1 from public.user_footprint_share_prefs) then
     raise exception 'P3 failed: anon can read share preferences';
   end if;
-  reset role;
+  execute format('set local role %I', v_role);
 end
 $verify$;
