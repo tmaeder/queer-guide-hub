@@ -38,9 +38,11 @@ Deno.serve(async (req) => {
     });
     if (rlError || allowed === false) {
       await supabase.rpc('log_enhanced_security_event', {
-        p_event_type: 'RATE_LIMIT_CALENDAR_TOKEN',
+        // RATE_LIMIT_EXCEEDED: security_events only accepts listed types, and the
+        // logger silently drops anything else.
+        p_event_type: 'RATE_LIMIT_EXCEEDED',
         p_user_id: user.id,
-        p_metadata: { user_id: user.id },
+        p_details: { endpoint: 'calendar-token' },
         p_severity: 'medium'
       });
       return new Response(JSON.stringify({ error: 'Too many requests' }), {
