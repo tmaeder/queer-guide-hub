@@ -247,10 +247,10 @@ begin
     )
   );
   if public.resolve_profile_field_visibility(ps, 'pronouns_visibility', 'pronouns_public', 'public') = 'public' then
-    v_v_out := v_out || jsonb_build_object('pronouns', prof.pronouns);
+    v_out := v_out || jsonb_build_object('pronouns', prof.pronouns);
   end if;
   if public.resolve_profile_field_visibility(ps, 'flags_visibility', 'flags_public', 'public') = 'public' then
-    v_v_out := v_out || jsonb_build_object('identity_flags', to_jsonb(coalesce(prof.identity_flags, '{}'::text[])));
+    v_out := v_out || jsonb_build_object('identity_flags', to_jsonb(coalesce(prof.identity_flags, '{}'::text[])));
   end if;
   return v_out;
 end;
