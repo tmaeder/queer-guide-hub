@@ -55,6 +55,22 @@ describe('PrivacyTab', () => {
     expect(screen.queryByRole('switch', { name: /hanky/i })).toBeNull();
   });
 
+  it('discreet notifications: off when absent, writes a boolean', async () => {
+    const onPrivacyChange = renderTab();
+    const sw = screen.getByRole('switch', { name: /discreet notifications/i });
+    expect(sw).toHaveAttribute('aria-checked', 'false');
+    await userEvent.click(sw);
+    expect(onPrivacyChange).toHaveBeenCalledWith('discreet_notifications', true);
+  });
+
+  it('discreet notifications: shows on when stored true', () => {
+    renderTab(withPrivacy({ profile_visibility: 'public', discreet_notifications: true }));
+    expect(screen.getByRole('switch', { name: /discreet notifications/i })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+  });
+
   it('the main question offers four levels and writes profile_visibility', async () => {
     const onPrivacyChange = renderTab();
     const listbox = await openSelect(/your profile/i);

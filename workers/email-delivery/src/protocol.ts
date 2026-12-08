@@ -15,7 +15,9 @@ export interface Receipt {
   retryAfterSeconds?: number;
 }
 const address = /^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/;
-export function validateDelivery(raw: unknown, domain: string): DeliveryInput | null {
+/** `domain` is the sending domain, or the list of allowed ones (main + discreet). */
+export function validateDelivery(raw: unknown, domain: string | string[]): DeliveryInput | null {
+  const domains = (Array.isArray(domain) ? domain : [domain]).map((d) => d.toLowerCase()).filter(Boolean);
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const r = raw as Record<string, unknown>;
   if (typeof r.id !== 'string' || !/^[a-f0-9-]{36}$/i.test(r.id) || r.category !== 'transactional')
@@ -24,7 +26,7 @@ export function validateDelivery(raw: unknown, domain: string): DeliveryInput | 
   const fromAddress = r.from.match(/<([^<>]+)>$/)?.[1] ?? r.from;
   if (
     !address.test(fromAddress) ||
-    fromAddress.split('@')[1].toLowerCase() !== domain.toLowerCase()
+    !domains.includes(fromAddress.split('@')[1].toLowerCase())
   )
     return null;
   if (typeof r.to !== 'string' || !address.test(r.to) || r.to.length > 254) return null;

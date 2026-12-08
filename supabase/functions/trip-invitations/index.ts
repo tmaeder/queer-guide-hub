@@ -7,6 +7,7 @@ import {
 import { isEmailConfigured } from "../_shared/email.ts";
 import { tripInvitationEmail } from "../_shared/email-activity.ts";
 import { fromHeader, getEmailBranding, wrapHtml } from "../_shared/branding.ts";
+import { emailFor } from "../_shared/discreet.ts";
 import {
   parseTripInvitationRequest,
   validInvitationId,
@@ -53,15 +54,18 @@ Deno.serve(async (req: Request) => {
         message = tripInvitationEmail();
       let queued = 0, skipped = 0;
       for (const c of candidates.data ?? []) {
+        const mail = await emailFor(db, c.user_id, {
+          from: fromHeader(branding),
+          subject: message.subject,
+          html: wrapHtml(message.html, branding),
+          text: message.text,
+        }, "https://queer.guide/trips/invitations");
         const r = await db.rpc("email_trip_invitation_enqueue", {
           p_source: c.source_id,
           p_payload: {
             category: "transactional",
-            from: fromHeader(branding),
             to: c.recipient,
-            subject: message.subject,
-            html: wrapHtml(message.html, branding),
-            text: message.text,
+            ...mail,
             headers: {},
           },
         });
