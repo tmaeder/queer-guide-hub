@@ -7,8 +7,8 @@ const strip = (p: string) =>
     .filter((l) => !l.trim().startsWith('--'))
     .join('\n');
 
-describe('recovery-code alerts (99991796753016)', () => {
-  const sql = strip('supabase/migrations/99991796753016_mfa_recovery_alerts.sql');
+describe('recovery-code alerts (99991796755200)', () => {
+  const sql = strip('supabase/migrations/99991796755200_mfa_recovery_alerts.sql');
 
   it('widens the event list from the LIVE constraint, never a hand-written list', () => {
     expect(sql).toMatch(/pg_get_constraintdef\(oid\) into v_def/);
@@ -41,8 +41,8 @@ describe('recovery-code alerts (99991796753016)', () => {
   });
 });
 
-describe('match chats disappear by default (99991796753098)', () => {
-  const sql = strip('supabase/migrations/99991796753098_match_chats_disappear_by_default.sql');
+describe('match chats disappear by default (99991796755206)', () => {
+  const sql = strip('supabase/migrations/99991796755206_match_chats_disappear_by_default.sql');
 
   it('sets 7 days on new match threads only, and never overrides a chosen value', () => {
     expect(sql).toMatch(

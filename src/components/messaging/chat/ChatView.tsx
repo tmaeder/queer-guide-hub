@@ -582,7 +582,7 @@ export const ChatView = ({ conversationId, onBack }: ChatViewProps) => {
           )}
           {isTravelInbox && <TravelInboxAddressBanner />}
           {/* Match chats start with a 7-day timer (migration
-              99991796753098). Say so until someone changes it, which posts
+              99991796755206). Say so until someone changes it, which posts
               its own notice. */}
           {conv?.conversation_type === 'match' &&
             conv.message_ttl_seconds === MATCH_DEFAULT_TTL &&

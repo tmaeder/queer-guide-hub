@@ -128,7 +128,7 @@ A conversation can carry a message timer: off, 24 hours, 7 days or 90 days
 (`conversations.message_ttl_seconds`).
 
 **Match (dating) threads start at 7 days** (`trg_conversations_default_match_ttl`,
-migration `99991796753098`): only new threads, only when no value was chosen,
+migration `99991796755206`): only new threads, only when no value was chosen,
 and either participant can change or turn it off. The chat explains the default
 until someone changes it.
 
