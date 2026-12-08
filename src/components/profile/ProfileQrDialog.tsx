@@ -91,8 +91,14 @@ function saveStyle(userId: string, style: QrStyle | null) {
 
 /** The @username URL when there is one (readable, survives a 90-day rename); else the id. */
 function profileQrUrl(userId: string, username?: string | null, origin = window.location.origin) {
-  return username ? `${origin}/u/${username}` : `${origin}/user/${userId}`;
+  return username ? `${origin}/u/${username}?qr=1` : `${origin}/user/${userId}?qr=1`;
 }
+
+/** Web NFC (Android Chrome): write the profile URL so a tap on the tag opens it. */
+type NdefWriter = {
+  write: (message: { records: { recordType: 'url'; data: string }[] }) => Promise<void>;
+};
+const nfcSupported = () => typeof window !== 'undefined' && 'NDEFReader' in window;
 
 function download(href: string, name: string) {
   const anchor = document.createElement('a');
@@ -118,6 +124,17 @@ export function ProfileQrDialog({
   const [custom, setCustom] = useState<QrStyle | null>(() => loadStyle(userId));
   const [customising, setCustomising] = useState(false);
   const [logoBusy, setLogoBusy] = useState(false);
+  const [nfc, setNfc] = useState<'idle' | 'waiting' | 'done' | 'failed'>('idle');
+  const writeNfc = async () => {
+    setNfc('waiting');
+    try {
+      const Reader = (window as unknown as { NDEFReader: new () => NdefWriter }).NDEFReader;
+      await new Reader().write({ records: [{ recordType: 'url', data: url }] });
+      setNfc('done');
+    } catch {
+      setNfc('failed');
+    }
+  };
   const mark = useQuery({
     queryKey: ['qr-brand-mark'],
     queryFn: brandMark,
@@ -154,7 +171,7 @@ export function ProfileQrDialog({
           <DialogDescription>
             {t(
               'profile.qr.description',
-              'Let someone scan this to open your profile. They need to be signed in to see it.',
+              'Let someone scan this to open your profile. Without an account they see your public link page if you turned it on.',
             )}
           </DialogDescription>
         </DialogHeader>
@@ -179,6 +196,15 @@ export function ProfileQrDialog({
               {error ?? (qr.error as Error).message}
             </p>
           )}
+          {nfc !== 'idle' && (
+            <p role="status" className="text-sm text-muted-foreground">
+              {nfc === 'waiting'
+                ? t('profile.qr.nfcWaiting', 'Hold an NFC tag to the back of your phone.')
+                : nfc === 'done'
+                  ? t('profile.qr.nfcDone', 'Tag written. A tap now opens your profile.')
+                  : t('profile.qr.nfcFailed', 'Could not write the tag. Try again.')}
+            </p>
+          )}
           <div className="flex flex-wrap justify-center gap-2">
             <Button
               disabled={!qr.data}
@@ -199,6 +225,11 @@ export function ProfileQrDialog({
             >
               {t('profile.qr.downloadSvg', 'Download SVG')}
             </Button>
+            {nfcSupported() && (
+              <Button variant="outline" disabled={nfc === 'waiting'} onClick={writeNfc}>
+                {t('profile.qr.nfcWrite', 'Write to NFC tag')}
+              </Button>
+            )}
             <Button variant="ghost" onClick={() => setCustomising((value) => !value)}>
               {customising
                 ? t('profile.qr.hideStyle', 'Hide style options')

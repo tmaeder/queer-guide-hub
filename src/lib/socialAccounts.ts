@@ -20,6 +20,22 @@ export interface SocialAccount {
   /** Adult/creator/dating platform — outing-risk. Set at add time, drives safe
    *  defaults (community visibility, no avatar fetch, no verify/embed) + 18+ badge. */
   sensitive?: boolean;
+  /** Owner-written label shown instead of the platform name. */
+  title?: string | null;
+  /** Section heading this link sits under; consecutive links share one heading. */
+  section?: string | null;
+}
+
+/** Split links into runs under their section heading, keeping stored order. */
+export function groupBySection(accounts: SocialAccount[]) {
+  const groups: { section: string; accounts: SocialAccount[] }[] = [];
+  for (const account of accounts) {
+    const section = account.section?.trim() ?? '';
+    const last = groups[groups.length - 1];
+    if (last && last.section === section) last.accounts.push(account);
+    else groups.push({ section, accounts: [account] });
+  }
+  return groups;
 }
 
 /** Ensure a URL has a scheme. */

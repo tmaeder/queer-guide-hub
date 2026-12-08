@@ -138,6 +138,12 @@ export function SocialLinksManager({
   const setVisibility = (index: number, visibility: AccountVisibility) =>
     setAccounts((prev) => prev.map((a, i) => (i === index ? { ...a, visibility } : a)));
 
+  const setText = (index: number, field: 'title' | 'section', value: string) =>
+    setAccounts((prev) =>
+      prev.map((a, i) => (i === index ? { ...a, [field]: value.slice(0, 60) || null } : a)),
+    );
+  const sections = [...new Set(accounts.map((a) => a.section?.trim()).filter(Boolean))];
+
   const [verifyingUrl, setVerifyingUrl] = useState<string | null>(null);
   const backlink = user ? `https://queer.guide/user/${user.id}` : '';
 
@@ -286,126 +292,150 @@ export function SocialLinksManager({
             </div>
           )}
 
+          <datalist id="social-link-sections">
+            {sections.map((section) => (
+              <option key={section} value={section} />
+            ))}
+          </datalist>
           {accounts.length > 0 && (
             <ul className="flex flex-col gap-2">
               {accounts.map((account, index) => (
                 <li
                   key={`${account.url}-${index}`}
-                  className="flex items-center gap-2 rounded-element px-2 py-2 bg-surface-container"
+                  className="flex flex-col gap-2 rounded-element px-2 py-2 bg-surface-container"
                 >
-                  <Avatar style={{ width: 32, height: 32 }}>
-                    {account.avatar_url ? (
-                      <AvatarImage src={account.avatar_url} alt={account.platform} />
-                    ) : null}
-                    <AvatarFallback className="bg-muted">
-                      <Globe style={{ width: 16, height: 16 }} />
-                    </AvatarFallback>
-                  </Avatar>
-                  <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="flex items-center gap-1 text-sm font-medium truncate">
-                      {account.platform}
-                      {account.verified === 'verified' && (
-                        <BadgeCheck size={14} className="text-foreground" aria-label="Verified" />
-                      )}
-                      {account.verified === 'linked' && (
-                        <ShieldCheck
-                          size={14}
-                          className="text-muted-foreground"
-                          aria-label="Self-linked"
-                        />
-                      )}
-                      {(account.sensitive || isSensitivePlatform(account.platform)) && (
-                        <span
-                          className="inline-flex items-center gap-1 rounded-badge bg-muted px-1 text-2xs text-muted-foreground"
-                          aria-label="Sensitive — 18+"
-                        >
-                          <EyeOff size={11} />
-                          18+
-                        </span>
-                      )}
+                  <div className="flex items-center gap-2">
+                    <Avatar style={{ width: 32, height: 32 }}>
+                      {account.avatar_url ? (
+                        <AvatarImage src={account.avatar_url} alt={account.platform} />
+                      ) : null}
+                      <AvatarFallback className="bg-muted">
+                        <Globe style={{ width: 16, height: 16 }} />
+                      </AvatarFallback>
+                    </Avatar>
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <span className="flex items-center gap-1 text-sm font-medium truncate">
+                        {account.title?.trim() || account.platform}
+                        {account.verified === 'verified' && (
+                          <BadgeCheck size={14} className="text-foreground" aria-label="Verified" />
+                        )}
+                        {account.verified === 'linked' && (
+                          <ShieldCheck
+                            size={14}
+                            className="text-muted-foreground"
+                            aria-label="Self-linked"
+                          />
+                        )}
+                        {(account.sensitive || isSensitivePlatform(account.platform)) && (
+                          <span
+                            className="inline-flex items-center gap-1 rounded-badge bg-muted px-1 text-2xs text-muted-foreground"
+                            aria-label="Sensitive — 18+"
+                          >
+                            <EyeOff size={11} />
+                            18+
+                          </span>
+                        )}
+                      </span>
+                      <span className="text-xs text-muted-foreground truncate">
+                        {displayHandle(account)}
+                      </span>
                     </span>
-                    <span className="text-xs text-muted-foreground truncate">
-                      {displayHandle(account)}
-                    </span>
-                  </span>
-                  <Select
-                    value={account.visibility ?? 'public'}
-                    onValueChange={(v) => setVisibility(index, v as AccountVisibility)}
-                  >
-                    <SelectTrigger
-                      className="h-8 w-28 hidden sm:flex"
-                      aria-label="Who can see this"
+                    <Select
+                      value={account.visibility ?? 'public'}
+                      onValueChange={(v) => setVisibility(index, v as AccountVisibility)}
                     >
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="public">Public</SelectItem>
-                      <SelectItem value="community">Community</SelectItem>
-                      <SelectItem value="friends">Friends</SelectItem>
-                      <SelectItem value="private">Private</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  {!(account.sensitive || isSensitivePlatform(account.platform)) && (
+                      <SelectTrigger
+                        className="h-8 w-28 hidden sm:flex"
+                        aria-label="Who can see this"
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="public">Public</SelectItem>
+                        <SelectItem value="community">Community</SelectItem>
+                        <SelectItem value="friends">Friends</SelectItem>
+                        <SelectItem value="private">Private</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    {!(account.sensitive || isSensitivePlatform(account.platform)) && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={verifyingUrl === account.url || account.verified === 'verified'}
+                        onClick={() => verify(account)}
+                      >
+                        {account.verified === 'verified'
+                          ? 'Verified'
+                          : verifyingUrl === account.url
+                            ? 'Checking…'
+                            : 'Verify'}
+                      </Button>
+                    )}
                     <Button
                       type="button"
-                      variant="outline"
-                      size="sm"
-                      disabled={verifyingUrl === account.url || account.verified === 'verified'}
-                      onClick={() => verify(account)}
+                      variant="ghost"
+                      size="icon"
+                      aria-label={account.featured ? 'Featured' : 'Make featured'}
+                      aria-pressed={account.featured}
+                      onClick={() => setFeatured(index)}
                     >
-                      {account.verified === 'verified'
-                        ? 'Verified'
-                        : verifyingUrl === account.url
-                          ? 'Checking…'
-                          : 'Verify'}
+                      <Star
+                        size={16}
+                        className={
+                          account.featured
+                            ? 'fill-foreground text-foreground'
+                            : 'text-muted-foreground'
+                        }
+                      />
                     </Button>
-                  )}
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    aria-label={account.featured ? 'Featured' : 'Make featured'}
-                    aria-pressed={account.featured}
-                    onClick={() => setFeatured(index)}
-                  >
-                    <Star
-                      size={16}
-                      className={
-                        account.featured
-                          ? 'fill-foreground text-foreground'
-                          : 'text-muted-foreground'
-                      }
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Move up"
+                      disabled={index === 0}
+                      onClick={() => move(index, -1)}
+                    >
+                      <ArrowUp size={16} />
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Move down"
+                      disabled={index === accounts.length - 1}
+                      onClick={() => move(index, 1)}
+                    >
+                      <ArrowDown size={16} />
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Remove"
+                      onClick={() => removeAt(index)}
+                    >
+                      <Trash2 size={16} />
+                    </Button>
+                  </div>
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <Input
+                      value={account.title ?? ''}
+                      onChange={(e) => setText(index, 'title', e.target.value)}
+                      placeholder="Title (optional)"
+                      aria-label="Link title"
+                      className="h-8"
                     />
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    aria-label="Move up"
-                    disabled={index === 0}
-                    onClick={() => move(index, -1)}
-                  >
-                    <ArrowUp size={16} />
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    aria-label="Move down"
-                    disabled={index === accounts.length - 1}
-                    onClick={() => move(index, 1)}
-                  >
-                    <ArrowDown size={16} />
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    aria-label="Remove"
-                    onClick={() => removeAt(index)}
-                  >
-                    <Trash2 size={16} />
-                  </Button>
+                    <Input
+                      value={account.section ?? ''}
+                      onChange={(e) => setText(index, 'section', e.target.value)}
+                      placeholder="Section heading (optional)"
+                      aria-label="Section heading"
+                      list="social-link-sections"
+                      className="h-8"
+                    />
+                  </div>
                 </li>
               ))}
             </ul>

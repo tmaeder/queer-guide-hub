@@ -5,6 +5,7 @@ import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { LinkPageSettings } from '@/components/profile/settings/LinkPageSettings';
 import { Camera, Check, ChevronDown, Hash, Sparkles } from '@/components/icons';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { useAuth } from '@/hooks/useAuth';
@@ -411,6 +412,7 @@ function ProfileSettingsContent({
           onPronounTagsChange={handlePronounTagsChange}
           onPrivacyChange={handlePrivacyChange}
         />
+        <LinkPageSettings username={username} />
       </>
     ) : section === 'identity' ? (
       <>

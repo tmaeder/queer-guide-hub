@@ -1402,7 +1402,7 @@
     "qr": {
       "open": "Profile QR code",
       "title": "Your profile QR code",
-      "description": "Let someone scan this to open your profile. They need to be signed in to see it.",
+      "description": "Let someone scan this to open your profile. Without an account they see your public link page if you turned it on.",
       "alt": "QR code linking to your profile",
       "generating": "Generating…",
       "downloadPng": "Download PNG",
@@ -1410,10 +1410,53 @@
       "customise": "Customise",
       "hideStyle": "Hide style options",
       "brandStyle": "Queer Guide style",
-      "plainStyle": "Plain black and white"
+      "plainStyle": "Plain black and white",
+      "nfcWrite": "Write to NFC tag",
+      "nfcWaiting": "Hold an NFC tag to the back of your phone.",
+      "nfcDone": "Tag written. A tap now opens your profile.",
+      "nfcFailed": "Could not write the tag. Try again."
     },
     "usernameNotFound": "No member with this username",
-    "backToDirectory": "Back to directory"
+    "backToDirectory": "Back to directory",
+    "follow": "Follow",
+    "following": "Following",
+    "featuredEvents": "Events",
+    "stats": {
+      "title": "Last 30 days",
+      "note": "Only you see this. Your own visits are not counted.",
+      "views": "Profile views",
+      "clicks": "Link clicks",
+      "scans": "QR scans"
+    },
+    "linkPage": {
+      "title": "Link page",
+      "public": "Public link page",
+      "publicHelp": "Lets anyone with your link or QR code see your avatar, bio, links set to Public and featured events, without signing in. Nothing else on your profile.",
+      "needsUsername": "Choose a username first.",
+      "colour": "Profile colour",
+      "colourAuto": "Automatic",
+      "colours": {
+        "pink": "Pink",
+        "blue": "Blue",
+        "green": "Green",
+        "yellow": "Yellow"
+      },
+      "events": "Featured events",
+      "eventsHelp": "Up to 5 events you are going to or saved. Shown on your profile.",
+      "removeEvent": "Remove event",
+      "addEvent": "Add an event",
+      "noEvents": "No upcoming events yet. RSVP or save one first.",
+      "aliases": "Extra handles",
+      "aliasesHelp": "Up to 3 more @handles that open your profile, for example the name you use elsewhere.",
+      "removeAlias": "Remove handle",
+      "aliasInput": "New handle",
+      "addAlias": "Add",
+      "aliasLimit": "You can have 3 extra handles.",
+      "aliasTaken": "That handle is not available.",
+      "saveFailed": "Could not save",
+      "signInFull": "Sign in to see the full profile",
+      "saveContact": "Save contact"
+    }
   },
   "groups": {
     "title": "Groups",

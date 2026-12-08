@@ -12,6 +12,13 @@ vi.mock('@/components/messaging/StartConversationButton', () => ({
 }));
 const auth = vi.hoisted(() => ({ user: { id: 'viewer' } as { id: string } | null }));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: auth.user }) }));
+vi.mock('@/hooks/useFollows', () => ({
+  useFollows: () => ({
+    isFollowing: () => false,
+    follow: { mutate: () => {}, isPending: false },
+    unfollow: { mutate: () => {}, isPending: false },
+  }),
+}));
 vi.mock('@/components/profile/AvatarDisplay', () => ({ AvatarDisplay: () => <span>avatar</span> }));
 
 import { ProfileHeader } from '../ProfileHeader';
