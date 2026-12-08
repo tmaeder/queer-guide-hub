@@ -272,6 +272,8 @@ export default tseslint.config(
       // Deterministic avatar SVG fallback — monochrome dark-gray steps; concrete
       // hex is required by the SVG data-URI (CSS vars don't resolve there).
       'src/lib/avatar.ts',
+      // Exported QR code colours (PNG/canvas, theme-independent).
+      'src/lib/qrArtifactColors.ts',
       // OG/recap PNG generated via canvas — hex literals are required by the canvas API.
       // NOTE: `src/components/map/**` used to be listed here (and in the P4
       // block below). Because flat config replaces no-restricted-syntax
@@ -559,6 +561,8 @@ export default tseslint.config(
       'src/components/transit/iconKit.ts',
       'src/components/transit/defs/**',
       'src/lib/avatar.ts',
+      // Exported QR code colours (PNG/canvas, theme-independent).
+      'src/lib/qrArtifactColors.ts',
       // Locked drug-interaction risk scale — see the note in the block above.
       'src/lib/substanceRisk.ts',
       // Locked STI transmission risk scale — see the note in the block above.

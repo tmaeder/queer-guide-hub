@@ -10,6 +10,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { QrStyleFields } from '@/components/admin/redirects/QrStyleFields';
+import { QR_INK, QR_MARKER, QR_PAPER } from '@/lib/qrArtifactColors';
 import {
   DEFAULT_QR_STYLE,
   generateQr,
@@ -33,12 +34,9 @@ const QUEER_GUIDE_QR_STYLE: QrStyle = {
   // Q keeps a profile link at version 6: one alignment ring instead of six.
   level: 'Q',
   // QR ink/paper/track are exported artifact colours, independent of the theme.
-  // eslint-disable-next-line no-restricted-syntax
-  foreground: '#111111',
-  // eslint-disable-next-line no-restricted-syntax
-  background: '#FAFAF5',
-  // eslint-disable-next-line no-restricted-syntax
-  markerCenters: ['#FF1F8F', '#FF1F8F', '#FF1F8F'],
+  foreground: QR_INK,
+  background: QR_PAPER,
+  markerCenters: [QR_MARKER, QR_MARKER, QR_MARKER],
 };
 
 /** A "Q" in the display face (Anton) as a PNG data URL — the QR logo slot takes PNG/JPG only. */
@@ -48,11 +46,9 @@ async function brandMark() {
   canvas.width = canvas.height = 160;
   const context = canvas.getContext('2d');
   if (!context) throw new Error('Canvas is unavailable.');
-  // eslint-disable-next-line no-restricted-syntax
-  context.fillStyle = '#FAFAF5';
+  context.fillStyle = QR_PAPER;
   context.fillRect(0, 0, 160, 160);
-  // eslint-disable-next-line no-restricted-syntax
-  context.fillStyle = '#111111';
+  context.fillStyle = QR_INK;
   // Size from the glyph's measured bounds (tail included) so it fits, never clipped.
   context.font = '100px Anton';
   const probe = context.measureText('Q');
