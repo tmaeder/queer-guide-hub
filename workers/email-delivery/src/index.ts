@@ -129,7 +129,9 @@ export default {
       }
       const input = validateDelivery(
         JSON.parse(new TextDecoder().decode(bytes)),
-        env.SENDER_DOMAIN,
+        // DISCREET_SENDER_DOMAIN: neutral domain for discreet-notification mail;
+        // empty until it is onboarded to Email Sending.
+        [env.SENDER_DOMAIN, env.DISCREET_SENDER_DOMAIN ?? ''],
       );
       if (!input) return json({ error: 'Invalid transactional message' }, 400);
       return json(await env.DELIVERIES.get(env.DELIVERIES.idFromName(input.id)).submit(input));

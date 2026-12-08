@@ -2,6 +2,7 @@ import { parseGroupMentionRequest } from "../_shared/email-group-mention.ts";
 import { isEmailConfigured } from "../_shared/email.ts";
 import { groupMentionEmail } from "../_shared/email-activity.ts";
 import { fromHeader, getEmailBranding, wrapHtml } from "../_shared/branding.ts";
+import { emailFor } from "../_shared/discreet.ts";
 import {
   getCorsHeaders,
   getServiceClient,
@@ -59,15 +60,18 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const message = groupMentionEmail();
     let queued = 0, skipped = 0;
     for (const candidate of candidates.data ?? []) {
+      const mail = await emailFor(db, candidate.user_id, {
+        from: fromHeader(branding),
+        subject: message.subject,
+        html: wrapHtml(message.html, branding),
+        text: message.text,
+      }, "https://queer.guide/meet/groups");
       const result = await db.rpc("email_group_mention_enqueue", {
         p_source: candidate.source_id,
         p_payload: {
           category: "transactional",
-          from: fromHeader(branding),
           to: candidate.recipient,
-          subject: message.subject,
-          html: wrapHtml(message.html, branding),
-          text: message.text,
+          ...mail,
           headers: {},
         },
       });
