@@ -2199,7 +2199,8 @@
       "aliasTaken": "사용할 수 없는 핸들입니다.",
       "saveFailed": "저장하지 못했습니다",
       "signInFull": "로그인하고 전체 프로필 보기",
-      "saveContact": "연락처 저장"
+      "saveContact": "연락처 저장",
+      "aliasPlaceholder": "@핸들"
     }
   },
   "groups": {

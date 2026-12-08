@@ -2199,7 +2199,8 @@
       "aliasTaken": "Esse identificador não está disponível.",
       "saveFailed": "Não foi possível salvar",
       "signInFull": "Entre para ver o perfil completo",
-      "saveContact": "Salvar contato"
+      "saveContact": "Salvar contato",
+      "aliasPlaceholder": "@usuário"
     }
   },
   "groups": {

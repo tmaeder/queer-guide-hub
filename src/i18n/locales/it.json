@@ -2199,7 +2199,8 @@
       "aliasTaken": "Questo handle non è disponibile.",
       "saveFailed": "Salvataggio non riuscito",
       "signInFull": "Accedi per vedere il profilo completo",
-      "saveContact": "Salva contatto"
+      "saveContact": "Salva contatto",
+      "aliasPlaceholder": "@handle"
     }
   },
   "groups": {

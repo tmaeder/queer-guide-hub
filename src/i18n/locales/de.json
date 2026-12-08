@@ -2382,7 +2382,8 @@
       "aliasTaken": "Dieses Handle ist nicht verfügbar.",
       "saveFailed": "Speichern fehlgeschlagen",
       "signInFull": "Melde dich an, um das ganze Profil zu sehen",
-      "saveContact": "Kontakt speichern"
+      "saveContact": "Kontakt speichern",
+      "aliasPlaceholder": "@handle"
     }
   },
   "groups": {

@@ -2205,7 +2205,8 @@
       "aliasTaken": "هذا المعرّف غير متاح.",
       "saveFailed": "تعذّر الحفظ",
       "signInFull": "سجّل الدخول لرؤية الملف الكامل",
-      "saveContact": "حفظ جهة الاتصال"
+      "saveContact": "حفظ جهة الاتصال",
+      "aliasPlaceholder": "@المعرّف"
     }
   },
   "groups": {

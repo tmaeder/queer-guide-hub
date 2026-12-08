@@ -2203,7 +2203,8 @@
       "aliasTaken": "Cet identifiant n’est pas disponible.",
       "saveFailed": "Échec de l’enregistrement",
       "signInFull": "Connecte-toi pour voir le profil complet",
-      "saveContact": "Enregistrer le contact"
+      "saveContact": "Enregistrer le contact",
+      "aliasPlaceholder": "@identifiant"
     }
   },
   "groups": {

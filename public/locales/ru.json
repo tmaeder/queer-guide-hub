@@ -2231,7 +2231,8 @@
       "aliasTaken": "Это имя недоступно.",
       "saveFailed": "Не удалось сохранить",
       "signInFull": "Войдите, чтобы увидеть весь профиль",
-      "saveContact": "Сохранить контакт"
+      "saveContact": "Сохранить контакт",
+      "aliasPlaceholder": "@хендл"
     }
   },
   "groups": {

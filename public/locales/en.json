@@ -1473,7 +1473,8 @@
       "aliasTaken": "That handle is not available.",
       "saveFailed": "Could not save",
       "signInFull": "Sign in to see the full profile",
-      "saveContact": "Save contact"
+      "saveContact": "Save contact",
+      "aliasPlaceholder": "@handle"
     }
   },
   "groups": {

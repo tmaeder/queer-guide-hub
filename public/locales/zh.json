@@ -2199,7 +2199,8 @@
       "aliasTaken": "该用户名不可用。",
       "saveFailed": "保存失败",
       "signInFull": "登录查看完整主页",
-      "saveContact": "保存联系人"
+      "saveContact": "保存联系人",
+      "aliasPlaceholder": "@用户名"
     }
   },
   "groups": {

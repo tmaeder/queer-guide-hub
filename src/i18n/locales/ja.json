@@ -2199,7 +2199,8 @@
       "aliasTaken": "このハンドルは使用できません。",
       "saveFailed": "保存できませんでした",
       "signInFull": "サインインしてプロフィール全体を見る",
-      "saveContact": "連絡先を保存"
+      "saveContact": "連絡先を保存",
+      "aliasPlaceholder": "@ハンドル"
     }
   },
   "groups": {
