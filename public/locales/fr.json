@@ -1667,6 +1667,15 @@
     "profileSetup": {
       "usernameBlurb": "Nous en avons choisi un pour toi. Change-le si tu veux, maintenant ou plus tard.",
       "avatarBlurb": "Choisis un avatar. Rien n’est encore public ici."
+    },
+    "mfa": {
+      "wrongCode": "Ce code n’a pas fonctionné. Essaie le code actuel.",
+      "title": "Saisis ton code de connexion",
+      "body": "Ouvre ton application d’authentification et saisis le code à 6 chiffres pour Queer Guide.",
+      "codeLabel": "Code",
+      "verify": "Vérifier",
+      "lost": "Tu as perdu ton application d’authentification ? Déconnecte-toi, puis contacte-nous via la page de contact et nous retirerons la connexion à deux facteurs de ton compte.",
+      "signOut": "Se déconnecter"
     }
   },
   "onboarding": {
@@ -3802,6 +3811,35 @@
       "confirmTitle": "Supprimer cet appareil ?",
       "confirmOthersBody": "Tous les autres navigateurs sont déconnectés et leur clé de messages est supprimée. Seul ce navigateur reste connecté.",
       "confirmBody": "Il ne reçoit plus de clés pour les nouveaux messages. S’il est encore connecté, il peut se reconnecter et obtenir une nouvelle clé : pour un appareil perdu, utilise Se déconnecter partout ailleurs."
+    },
+    "mfa": {
+      "on": "La connexion à deux facteurs est activée.",
+      "wrongCode": "Ce code n’a pas fonctionné. Essaie le code actuel.",
+      "off": "La connexion à deux facteurs est désactivée.",
+      "title": "Connexion à deux facteurs",
+      "badgeOn": "Activée",
+      "body": "Après ton mot de passe ou ta clé d’accès, saisis un code issu d’une application d’authentification. Une personne qui connaît ton mot de passe ne peut toujours pas entrer.",
+      "onSince": "Ton application d’authentification est configurée.",
+      "noBackup": "Il n’y a pas de codes de secours. Si tu perds l’application, contacte-nous et nous retirerons la connexion à deux facteurs après avoir vérifié que c’est bien toi.",
+      "turnOff": "Désactiver",
+      "scan": "Scanne ce code avec ton application d’authentification, puis saisis le code à 6 chiffres qu’elle affiche.",
+      "qrAlt": "QR code pour ton application d’authentification",
+      "manual": "Ou saisis cette clé à la main :",
+      "codeLabel": "Code",
+      "confirm": "Activer",
+      "setUp": "Configurer une application d’authentification"
+    },
+    "sessions": {
+      "title": "Où tu es connecté·e",
+      "body": "Déconnecte un appareil que tu n’utilises plus ou que tu ne reconnais pas. Il peut rester connecté jusqu’à une heure.",
+      "loading": "Chargement des connexions",
+      "error": "Impossible de charger tes connexions.",
+      "thisDevice": "Cet appareil",
+      "meta": "Connecté·e {{signedIn}} · dernière activité {{lastActive}}",
+      "signedOut": "Déconnexion effectuée.",
+      "signOut": "Se déconnecter",
+      "othersOut": "Déconnexion effectuée partout ailleurs.",
+      "signOutOthers": "Se déconnecter partout ailleurs"
     }
   },
   "map": {

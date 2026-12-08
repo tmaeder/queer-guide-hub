@@ -944,6 +944,15 @@
     "profileSetup": {
       "usernameBlurb": "We picked one for you. Change it if you like, or change it again later.",
       "avatarBlurb": "Pick an avatar. Nothing here is public yet."
+    },
+    "mfa": {
+      "wrongCode": "That code did not work. Try the current one.",
+      "title": "Enter your sign-in code",
+      "body": "Open your authenticator app and enter the 6-digit code for Queer Guide.",
+      "codeLabel": "Code",
+      "verify": "Verify",
+      "lost": "Lost your authenticator app? Sign out, then contact us through the contact page and we will remove two-factor sign-in from your account.",
+      "signOut": "Sign out"
     }
   },
   "onboarding": {
@@ -4040,6 +4049,35 @@
       "confirmTitle": "Remove this device?",
       "confirmOthersBody": "Every other browser is signed out and its message key removed. Only this browser stays signed in.",
       "confirmBody": "It gets no keys for new messages. If it is still signed in, it can sign in again and get a new key: use Sign out everywhere else for a lost device."
+    },
+    "mfa": {
+      "on": "Two-factor sign-in is on.",
+      "wrongCode": "That code did not work. Try the current one.",
+      "off": "Two-factor sign-in is off.",
+      "title": "Two-factor sign-in",
+      "badgeOn": "On",
+      "body": "After your password or passkey, enter a code from an authenticator app. Someone who learns your password still cannot get in.",
+      "onSince": "Your authenticator app is set up.",
+      "noBackup": "There are no backup codes. If you lose the app, contact us and we will remove two-factor sign-in after checking it is you.",
+      "turnOff": "Turn off",
+      "scan": "Scan this code with your authenticator app, then enter the 6-digit code it shows.",
+      "qrAlt": "QR code for your authenticator app",
+      "manual": "Or enter this key by hand:",
+      "codeLabel": "Code",
+      "confirm": "Turn on",
+      "setUp": "Set up an authenticator app"
+    },
+    "sessions": {
+      "title": "Where you're signed in",
+      "body": "Sign out a device you no longer use or do not recognise. It may stay signed in for up to an hour.",
+      "loading": "Loading sign-ins",
+      "error": "Could not load your sign-ins.",
+      "thisDevice": "This device",
+      "meta": "Signed in {{signedIn}} · last active {{lastActive}}",
+      "signedOut": "Signed out.",
+      "signOut": "Sign out",
+      "othersOut": "Signed out everywhere else.",
+      "signOutOthers": "Sign out everywhere else"
     }
   },
   "map": {
