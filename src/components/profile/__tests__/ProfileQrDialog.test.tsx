@@ -14,6 +14,7 @@ vi.mock('@/lib/redirects/qr', async (importOriginal) => ({
 }));
 
 afterEach(() => {
+  vi.mocked(generateQr).mockClear();
   vi.restoreAllMocks();
   localStorage.clear();
 });
@@ -44,14 +45,28 @@ describe('ProfileQrDialog', () => {
     expect(downloads).toEqual(['queer-guide-sam-qr.png', 'queer-guide-sam-qr.svg']);
   });
 
-  it('remembers a valid custom style and ignores a corrupt saved one', async () => {
+  it('defaults to the Queer Guide look, ignoring a corrupt saved style', async () => {
     localStorage.setItem('qg:profile-qr-style:user-1', '{"dots":"nonsense"}');
     renderDialog();
     await screen.findByRole('img', { name: /qr code/i });
-    expect(vi.mocked(generateQr).mock.calls.at(-1)?.[1].dots).toBe('square');
+    const style = vi.mocked(generateQr).mock.calls.at(-1)![1];
+    expect(style).toMatchObject({
+      dots: 'station',
+      level: 'Q',
+      markerCenters: ['#FF1F8F', '#FF1F8F', '#FF1F8F'],
+    });
+  });
+
+  it('remembers a custom style and returns to the brand look', async () => {
+    renderDialog();
+    await screen.findByRole('img', { name: /qr code/i });
     fireEvent.click(screen.getByRole('button', { name: 'Customise' }));
     fireEvent.change(screen.getByLabelText('QR dots'), { target: { value: 'circle' } });
     await waitFor(() => expect(vi.mocked(generateQr).mock.calls.at(-1)?.[1].dots).toBe('circle'));
     expect(JSON.parse(localStorage.getItem('qg:profile-qr-style:user-1')!).dots).toBe('circle');
+    fireEvent.click(screen.getByRole('button', { name: 'Queer Guide style' }));
+    // The brand code was generated first and is served from cache.
+    expect(screen.getByLabelText('QR dots')).toHaveValue('station');
+    expect(localStorage.getItem('qg:profile-qr-style:user-1')).toBeNull();
   });
 });

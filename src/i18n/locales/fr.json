@@ -2130,7 +2130,8 @@
       "downloadSvg": "Télécharger SVG",
       "customise": "Personnaliser",
       "hideStyle": "Masquer les options de style",
-      "reset": "Rétablir le style standard"
+      "brandStyle": "Style Queer Guide",
+      "plainStyle": "Noir et blanc simple"
     }
   },
   "groups": {

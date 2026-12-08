@@ -1400,7 +1400,8 @@
       "downloadSvg": "Download SVG",
       "customise": "Customise",
       "hideStyle": "Hide style options",
-      "reset": "Reset to standard"
+      "brandStyle": "Queer Guide style",
+      "plainStyle": "Plain black and white"
     }
   },
   "groups": {

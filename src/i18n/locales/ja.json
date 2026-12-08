@@ -2126,7 +2126,8 @@
       "downloadSvg": "SVGをダウンロード",
       "customise": "カスタマイズ",
       "hideStyle": "スタイル設定を隠す",
-      "reset": "標準に戻す"
+      "brandStyle": "Queer Guide スタイル",
+      "plainStyle": "シンプルな白黒"
     }
   },
   "groups": {

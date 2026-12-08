@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type Dispatch, type SetStateAction } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -10,12 +10,68 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { QrStyleFields } from '@/components/admin/redirects/QrStyleFields';
-import { DEFAULT_QR_STYLE, generateQr, qrStyleError, type QrStyle } from '@/lib/redirects/qr';
+import {
+  DEFAULT_QR_STYLE,
+  generateQr,
+  qrStyleError,
+  type QrRenderStyle as QrStyle,
+} from '@/lib/redirects/qr';
 
 const storageKey = (userId: string) => `qg:profile-qr-style:${userId}`;
 
-/** Saved per browser: the look of a personal QR code is a convenience, not account data. */
-function loadStyle(userId: string): QrStyle {
+/**
+ * Brand look: small ink station dots on paper, finders as station rings with a
+ * pink track-colour centre,
+ * a Q in the middle. One accent only: green and yellow centres
+ * are too light to scan reliably (measured), and the brand allows one track
+ * colour per context anyway.
+ */
+const QUEER_GUIDE_QR_STYLE: QrStyle = {
+  dots: 'station',
+  border: 'circle',
+  center: 'circle',
+  // Q keeps a profile link at version 6: one alignment ring instead of six.
+  level: 'Q',
+  // QR ink/paper/track are exported artifact colours, independent of the theme.
+  // eslint-disable-next-line no-restricted-syntax
+  foreground: '#111111',
+  // eslint-disable-next-line no-restricted-syntax
+  background: '#FAFAF5',
+  // eslint-disable-next-line no-restricted-syntax
+  markerCenters: ['#FF1F8F', '#FF1F8F', '#FF1F8F'],
+};
+
+/** A "Q" in the display face (Anton) as a PNG data URL — the QR logo slot takes PNG/JPG only. */
+async function brandMark() {
+  await document.fonts.load('100px Anton');
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 160;
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('Canvas is unavailable.');
+  // eslint-disable-next-line no-restricted-syntax
+  context.fillStyle = '#FAFAF5';
+  context.fillRect(0, 0, 160, 160);
+  // eslint-disable-next-line no-restricted-syntax
+  context.fillStyle = '#111111';
+  // Size from the glyph's measured bounds (tail included) so it fits, never clipped.
+  context.font = '100px Anton';
+  const probe = context.measureText('Q');
+  const size =
+    (100 * 136) / (probe.actualBoundingBoxAscent + probe.actualBoundingBoxDescent || 100);
+  context.font = `${size}px Anton`;
+  const glyph = context.measureText('Q');
+  context.textAlign = 'center';
+  context.textBaseline = 'alphabetic';
+  context.fillText(
+    'Q',
+    80,
+    80 + (glyph.actualBoundingBoxAscent - glyph.actualBoundingBoxDescent) / 2,
+  );
+  return canvas.toDataURL('image/png');
+}
+
+/** Saved per browser: the look of a personal QR code is a convenience, not account data. Null = brand look. */
+function loadStyle(userId: string): QrStyle | null {
   try {
     const raw = localStorage.getItem(storageKey(userId));
     if (raw) {
@@ -23,14 +79,15 @@ function loadStyle(userId: string): QrStyle {
       if (!qrStyleError(saved)) return saved;
     }
   } catch {
-    // unavailable or corrupt storage: fall back to the standard look
+    // unavailable or corrupt storage: fall back to the brand look
   }
-  return DEFAULT_QR_STYLE;
+  return null;
 }
 
-function saveStyle(userId: string, style: QrStyle) {
+function saveStyle(userId: string, style: QrStyle | null) {
   try {
-    localStorage.setItem(storageKey(userId), JSON.stringify(style));
+    if (style) localStorage.setItem(storageKey(userId), JSON.stringify(style));
+    else localStorage.removeItem(storageKey(userId));
   } catch {
     // a logo over the storage quota just isn't remembered
   }
@@ -61,22 +118,31 @@ export function ProfileQrDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const { t } = useTranslation();
-  const [style, setStyleState] = useState<QrStyle>(() => loadStyle(userId));
+  const [custom, setCustom] = useState<QrStyle | null>(() => loadStyle(userId));
   const [customising, setCustomising] = useState(false);
   const [logoBusy, setLogoBusy] = useState(false);
+  const mark = useQuery({
+    queryKey: ['qr-brand-mark'],
+    queryFn: brandMark,
+    enabled: open && !custom,
+    staleTime: Infinity,
+    retry: false,
+  });
+  // A failed mark still gives the brand look, just without the logo.
+  const style = custom ?? { ...QUEER_GUIDE_QR_STYLE, logo: mark.data };
   const url = profileQrUrl(userId);
   const error = qrStyleError(style);
-  const setStyle: typeof setStyleState = (value) =>
-    setStyleState((previous) => {
-      const next = typeof value === 'function' ? value(previous) : value;
-      if (!qrStyleError(next)) saveStyle(userId, next);
-      return next;
-    });
+  const choose = (next: QrStyle | null) => {
+    setCustom(next);
+    if (!next || !qrStyleError(next)) saveStyle(userId, next);
+  };
+  const setStyle: Dispatch<SetStateAction<QrStyle>> = (value) =>
+    choose(typeof value === 'function' ? value(style) : value);
 
   const qr = useQuery({
     queryKey: ['profile-qr', url, style],
     queryFn: ({ signal }) => generateQr(url, style, signal),
-    enabled: open && !error && !logoBusy,
+    enabled: open && !error && !logoBusy && (!!custom || !mark.isPending),
     staleTime: Infinity,
     gcTime: 60000,
     retry: false,
@@ -145,10 +211,15 @@ export function ProfileQrDialog({
         </div>
         {customising && (
           <div className="space-y-4 border-t border-border pt-4">
-            <QrStyleFields style={style} setStyle={setStyle} onBusy={setLogoBusy} />
-            <Button variant="ghost" size="sm" onClick={() => setStyle(DEFAULT_QR_STYLE)}>
-              {t('profile.qr.reset', 'Reset to standard')}
-            </Button>
+            <QrStyleFields style={style} setStyle={setStyle} onBusy={setLogoBusy} stationDots />
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" size="sm" onClick={() => choose(null)}>
+                {t('profile.qr.brandStyle', 'Queer Guide style')}
+              </Button>
+              <Button variant="ghost" size="sm" onClick={() => choose(DEFAULT_QR_STYLE)}>
+                {t('profile.qr.plainStyle', 'Plain black and white')}
+              </Button>
+            </div>
           </div>
         )}
       </DialogContent>

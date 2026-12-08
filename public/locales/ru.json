@@ -2158,7 +2158,8 @@
       "downloadSvg": "Скачать SVG",
       "customise": "Настроить",
       "hideStyle": "Скрыть настройки стиля",
-      "reset": "Сбросить на стандартный"
+      "brandStyle": "Стиль Queer Guide",
+      "plainStyle": "Простой чёрно-белый"
     }
   },
   "groups": {

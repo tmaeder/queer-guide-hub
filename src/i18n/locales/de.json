@@ -2309,7 +2309,8 @@
       "downloadSvg": "SVG herunterladen",
       "customise": "Anpassen",
       "hideStyle": "Stiloptionen ausblenden",
-      "reset": "Auf Standard zurücksetzen"
+      "brandStyle": "Queer-Guide-Stil",
+      "plainStyle": "Schlicht schwarz-weiß"
     }
   },
   "groups": {

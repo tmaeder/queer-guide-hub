@@ -2126,7 +2126,8 @@
       "downloadSvg": "下载 SVG",
       "customise": "自定义",
       "hideStyle": "隐藏样式选项",
-      "reset": "恢复标准样式"
+      "brandStyle": "Queer Guide 风格",
+      "plainStyle": "简洁黑白"
     }
   },
   "groups": {

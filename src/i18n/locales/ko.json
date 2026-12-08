@@ -2126,7 +2126,8 @@
       "downloadSvg": "SVG 다운로드",
       "customise": "사용자 지정",
       "hideStyle": "스타일 옵션 숨기기",
-      "reset": "기본값으로 재설정"
+      "brandStyle": "Queer Guide 스타일",
+      "plainStyle": "단순 흑백"
     }
   },
   "groups": {
