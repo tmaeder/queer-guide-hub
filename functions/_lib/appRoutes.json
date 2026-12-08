@@ -371,6 +371,7 @@
     "/trips/inbox",
     "/trips/invitations",
     "/trips/shared/:token",
+    "/u/:username",
     "/user/:userId/:tab?",
     "/users",
     "/users/:slug",

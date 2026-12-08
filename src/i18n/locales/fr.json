@@ -2132,7 +2132,9 @@
       "hideStyle": "Masquer les options de style",
       "brandStyle": "Style Queer Guide",
       "plainStyle": "Noir et blanc simple"
-    }
+    },
+    "usernameNotFound": "Aucun membre avec ce nom d’utilisateur",
+    "backToDirectory": "Retour à l’annuaire"
   },
   "groups": {
     "title": "Groupes",

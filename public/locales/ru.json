@@ -2160,7 +2160,9 @@
       "hideStyle": "Скрыть настройки стиля",
       "brandStyle": "Стиль Queer Guide",
       "plainStyle": "Простой чёрно-белый"
-    }
+    },
+    "usernameNotFound": "Нет участника с таким именем пользователя",
+    "backToDirectory": "Назад к каталогу"
   },
   "groups": {
     "title": "Группы",

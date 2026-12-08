@@ -1402,7 +1402,9 @@
       "hideStyle": "Hide style options",
       "brandStyle": "Queer Guide style",
       "plainStyle": "Plain black and white"
-    }
+    },
+    "usernameNotFound": "No member with this username",
+    "backToDirectory": "Back to directory"
   },
   "groups": {
     "title": "Groups",

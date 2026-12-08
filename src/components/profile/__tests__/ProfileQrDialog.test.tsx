@@ -27,7 +27,7 @@ const renderDialog = () =>
   );
 
 describe('ProfileQrDialog', () => {
-  it('encodes the profile URL and downloads PNG and SVG', async () => {
+  it('encodes the @username URL and downloads PNG and SVG', async () => {
     const downloads: string[] = [];
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
       this: HTMLAnchorElement,
@@ -39,7 +39,7 @@ describe('ProfileQrDialog', () => {
       'src',
       'data:image/png;base64,cXI=',
     );
-    expect(vi.mocked(generateQr).mock.calls[0][0]).toBe(`${window.location.origin}/user/user-1`);
+    expect(vi.mocked(generateQr).mock.calls[0][0]).toBe(`${window.location.origin}/u/sam`);
     fireEvent.click(screen.getByRole('button', { name: 'Download PNG' }));
     fireEvent.click(screen.getByRole('button', { name: 'Download SVG' }));
     expect(downloads).toEqual(['queer-guide-sam-qr.png', 'queer-guide-sam-qr.svg']);

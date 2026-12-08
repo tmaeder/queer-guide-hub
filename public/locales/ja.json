@@ -2128,7 +2128,9 @@
       "hideStyle": "スタイル設定を隠す",
       "brandStyle": "Queer Guide スタイル",
       "plainStyle": "シンプルな白黒"
-    }
+    },
+    "usernameNotFound": "このユーザー名のメンバーはいません",
+    "backToDirectory": "ディレクトリに戻る"
   },
   "groups": {
     "title": "グループ",
