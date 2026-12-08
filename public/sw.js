@@ -457,7 +457,11 @@ self.addEventListener('push', event => {
     icon: '/icons/icon-192.png',
     badge: '/icons/icon-96.png',
     vibrate: [100, 50, 100],
-    data: payload.data || {},
+    // push-dispatcher sends { title, body, url, tag } flat; the tag collapses
+    // repeat pushes for one conversation/reservation into one notification.
+    tag: payload.tag,
+    renotify: !!payload.tag,
+    data: { ...(payload.data || {}), url: payload.url || payload.data?.url || '/' },
     actions: payload.actions || []
   };
 
