@@ -6796,6 +6796,40 @@
         "description": "Always changing, always listening. Built on what you tell us."
       }
     },
+    "protections": {
+      "kicker": "Safety, security, privacy",
+      "title": "How we protect you",
+      "lede": "What the platform does by default, and what you can switch on.",
+      "gated": {
+        "title": "Hidden where it is dangerous",
+        "description": "In countries that criminalise queer people, venues, events and hotels are shown only to signed-in members. Cruising spots are members-only in every country. Search follows the same rule."
+      },
+      "messages": {
+        "title": "Encrypted messages",
+        "description": "Messages between members are end-to-end encrypted in your browser. You see every browser that can read them and can remove any of them. New dating chats delete messages after 7 days unless you change it."
+      },
+      "signin": {
+        "title": "Locked-down sign-in",
+        "description": "Passkeys, two-factor codes with recovery codes, a list of every place you are signed in, and an email when a new device signs in."
+      },
+      "discreet": {
+        "title": "Discreet when you need it",
+        "description": "One switch removes names and message text from notifications and emails. A quick-exit button leaves for a weather site in one tap."
+      },
+      "profile": {
+        "title": "Your profile, your call",
+        "description": "You choose who sees your profile. Your email, phone, birth year and accessibility needs are never shown. Block anyone, any time."
+      },
+      "data": {
+        "title": "We keep less",
+        "description": "Idle sign-ins end after 90 days, security logs are deleted after 180, check-in locations after 30. Export or delete your account yourself, any time."
+      },
+      "links": {
+        "privacy": "Privacy policy",
+        "security": "Your security settings",
+        "help": "Crisis and support lines"
+      }
+    },
     "people": {
       "kicker": "Who runs it",
       "title": "The people behind it"
@@ -7922,13 +7956,14 @@
   },
   "technical": {
     "metaTitle": "Technical pages | Queer Guide",
-    "metaDescription": "The Queer Guide API, open data, methods, standards and tools in one place.",
+    "metaDescription": "The Queer Guide API, open data, methods, safety and privacy, standards and tools in one place.",
     "title": "Technical pages",
-    "lede": "The API, open data, methods, standards and tools behind Queer Guide, in one place.",
+    "lede": "The API, open data, methods, safety and privacy, standards and tools behind Queer Guide, in one place.",
     "groups": {
       "api": "API and agents",
       "data": "Open data",
       "methods": "Methods and sources",
+      "safety": "Safety, security and privacy",
       "standards": "Standards",
       "tools": "Tools"
     },
@@ -7992,6 +8027,30 @@
       "app": {
         "label": "Install the app",
         "description": "Add Queer Guide to your home screen."
+      },
+      "privacy": {
+        "label": "Privacy policy",
+        "description": "What we collect and why."
+      },
+      "cookies": {
+        "label": "Cookie policy",
+        "description": "Which cookies the site sets, and why."
+      },
+      "settings_security": {
+        "label": "Security settings",
+        "description": "Passkeys, two-factor sign-in with recovery codes, signed-in sessions and the browsers that can read your messages."
+      },
+      "settings_privacy": {
+        "label": "Privacy settings",
+        "description": "Who sees your profile, discreet notifications, adult content and blocked members."
+      },
+      "settings_data": {
+        "label": "Your data",
+        "description": "Export everything we hold about you, or delete your account yourself."
+      },
+      "help": {
+        "label": "Crisis and support lines",
+        "description": "LGBTQ+ helplines and crisis lines, country by country."
       }
     },
     "endOfLine": "End of line",

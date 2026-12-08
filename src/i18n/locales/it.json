@@ -6752,6 +6752,40 @@
         "title": "Sostienici",
         "desc": "Perché la piattaforma resti gratuita per tutti."
       }
+    },
+    "protections": {
+      "kicker": "Sicurezza, privacy",
+      "title": "Come ti proteggiamo",
+      "lede": "Cosa fa la piattaforma di default e cosa puoi attivare tu.",
+      "gated": {
+        "title": "Nascosto dove è pericoloso",
+        "description": "Nei paesi che criminalizzano le persone queer, locali, eventi e hotel sono visibili solo ai membri che hanno effettuato l'accesso. I luoghi di cruising ovunque. La ricerca segue la stessa regola."
+      },
+      "messages": {
+        "title": "Messaggi cifrati",
+        "description": "I messaggi tra membri sono cifrati end-to-end nel tuo browser. Vedi ogni browser che può leggerli e puoi rimuoverne uno qualsiasi. Le nuove chat di dating eliminano i messaggi dopo 7 giorni, a meno che tu non lo cambi."
+      },
+      "signin": {
+        "title": "Accesso blindato",
+        "description": "Passkey, codici a due fattori con codici di recupero, l'elenco di tutti i luoghi in cui hai effettuato l'accesso e un'email quando accede un nuovo dispositivo."
+      },
+      "discreet": {
+        "title": "Discreto quando serve",
+        "description": "Un solo interruttore toglie nomi e testo dei messaggi da notifiche ed email. Un pulsante di uscita rapida passa a un sito meteo con un tocco."
+      },
+      "profile": {
+        "title": "Il tuo profilo, la tua scelta",
+        "description": "Scegli tu chi vede il tuo profilo. Email, telefono, anno di nascita ed esigenze di accessibilità non vengono mai mostrati. Blocca chiunque, in qualsiasi momento."
+      },
+      "data": {
+        "title": "Conserviamo meno",
+        "description": "Gli accessi inattivi scadono dopo 90 giorni, i log di sicurezza vengono eliminati dopo 180, le posizioni dei check-in dopo 30. Esporta o elimina il tuo account in autonomia, quando vuoi."
+      },
+      "links": {
+        "privacy": "Informativa sulla privacy",
+        "security": "Le tue impostazioni di sicurezza",
+        "help": "Linee di crisi e supporto"
+      }
     }
   },
   "tags": {
@@ -7956,15 +7990,16 @@
   },
   "technical": {
     "metaTitle": "Pagine tecniche | Queer Guide",
-    "metaDescription": "L’API, i dati aperti, i metodi, gli standard e gli strumenti di Queer Guide in un unico posto.",
+    "metaDescription": "L'API di Queer Guide, dati aperti, metodi, sicurezza e privacy, standard e strumenti in un unico posto.",
     "title": "Pagine tecniche",
-    "lede": "L’API, i dati aperti, i metodi, gli standard e gli strumenti dietro Queer Guide, in un unico posto.",
+    "lede": "L'API, i dati aperti, i metodi, la sicurezza e la privacy, gli standard e gli strumenti di Queer Guide, in un unico posto.",
     "groups": {
       "api": "API e agenti",
       "data": "Dati aperti",
       "methods": "Metodi e fonti",
       "standards": "Standard",
-      "tools": "Strumenti"
+      "tools": "Strumenti",
+      "safety": "Sicurezza e privacy"
     },
     "links": {
       "docs": {
@@ -8026,6 +8061,30 @@
       "app": {
         "label": "Installa l’app",
         "description": "Aggiungi Queer Guide alla schermata Home."
+      },
+      "privacy": {
+        "label": "Informativa sulla privacy",
+        "description": "Cosa raccogliamo e perché."
+      },
+      "cookies": {
+        "label": "Informativa sui cookie",
+        "description": "Quali cookie imposta il sito e perché."
+      },
+      "settings_security": {
+        "label": "Impostazioni di sicurezza",
+        "description": "Passkey, accesso a due fattori con codici di recupero, sessioni attive e i browser che possono leggere i tuoi messaggi."
+      },
+      "settings_privacy": {
+        "label": "Impostazioni sulla privacy",
+        "description": "Chi vede il tuo profilo, notifiche discrete, contenuti per adulti e membri bloccati."
+      },
+      "settings_data": {
+        "label": "I tuoi dati",
+        "description": "Esporta tutto ciò che conserviamo su di te o elimina il tuo account in autonomia."
+      },
+      "help": {
+        "label": "Linee di crisi e supporto",
+        "description": "Linee di ascolto LGBTQ+ e linee di crisi, paese per paese."
       }
     },
     "endOfLine": "Capolinea",

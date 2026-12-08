@@ -6752,6 +6752,40 @@
         "title": "Apoie a gente",
         "desc": "Para a plataforma seguir gratuita para todo mundo."
       }
+    },
+    "protections": {
+      "kicker": "Segurança, privacidade",
+      "title": "Como te protegemos",
+      "lede": "O que a plataforma faz por defeito e o que podes ativar.",
+      "gated": {
+        "title": "Oculto onde é perigoso",
+        "description": "Nos países que criminalizam pessoas queer, locais, eventos e hotéis só aparecem a membros com sessão iniciada. Locais de cruising, em todo o lado. A pesquisa segue a mesma regra."
+      },
+      "messages": {
+        "title": "Mensagens encriptadas",
+        "description": "As mensagens entre membros são encriptadas de ponta a ponta no teu navegador. Vês todos os navegadores que as podem ler e podes remover qualquer um. Os novos chats de encontros apagam as mensagens ao fim de 7 dias, a menos que mudes isso."
+      },
+      "signin": {
+        "title": "Início de sessão reforçado",
+        "description": "Passkeys, códigos de dois passos com códigos de recuperação, uma lista de todos os sítios onde tens sessão iniciada e um e-mail quando um novo dispositivo entra."
+      },
+      "discreet": {
+        "title": "Discreto quando precisas",
+        "description": "Um só interruptor tira nomes e texto das mensagens das notificações e dos e-mails. Um botão de saída rápida muda para um site de meteorologia com um toque."
+      },
+      "profile": {
+        "title": "O teu perfil, a tua escolha",
+        "description": "Tu escolhes quem vê o teu perfil. O teu e-mail, telefone, ano de nascimento e necessidades de acessibilidade nunca são mostrados. Bloqueia quem quiseres, quando quiseres."
+      },
+      "data": {
+        "title": "Guardamos menos",
+        "description": "Sessões inativas terminam ao fim de 90 dias, os registos de segurança são apagados ao fim de 180 e as localizações de check-in ao fim de 30. Exporta ou elimina a tua conta tu mesmo, quando quiseres."
+      },
+      "links": {
+        "privacy": "Política de privacidade",
+        "security": "As tuas definições de segurança",
+        "help": "Linhas de crise e apoio"
+      }
     }
   },
   "tags": {
@@ -7956,15 +7990,16 @@
   },
   "technical": {
     "metaTitle": "Páginas técnicas | Queer Guide",
-    "metaDescription": "A API, os dados abertos, os métodos, os padrões e as ferramentas do Queer Guide em um só lugar.",
+    "metaDescription": "A API do Queer Guide, dados abertos, métodos, segurança e privacidade, padrões e ferramentas num só lugar.",
     "title": "Páginas técnicas",
-    "lede": "A API, os dados abertos, os métodos, os padrões e as ferramentas por trás do Queer Guide, em um só lugar.",
+    "lede": "A API, os dados abertos, os métodos, a segurança e a privacidade, os padrões e as ferramentas por trás do Queer Guide, num só lugar.",
     "groups": {
       "api": "API e agentes",
       "data": "Dados abertos",
       "methods": "Métodos e fontes",
       "standards": "Padrões",
-      "tools": "Ferramentas"
+      "tools": "Ferramentas",
+      "safety": "Segurança e privacidade"
     },
     "links": {
       "docs": {
@@ -8026,6 +8061,30 @@
       "app": {
         "label": "Instalar o app",
         "description": "Adicione o Queer Guide à tela inicial."
+      },
+      "privacy": {
+        "label": "Política de privacidade",
+        "description": "O que recolhemos e porquê."
+      },
+      "cookies": {
+        "label": "Política de cookies",
+        "description": "Que cookies o site usa e porquê."
+      },
+      "settings_security": {
+        "label": "Definições de segurança",
+        "description": "Passkeys, início de sessão em dois passos com códigos de recuperação, sessões ativas e os navegadores que podem ler as tuas mensagens."
+      },
+      "settings_privacy": {
+        "label": "Definições de privacidade",
+        "description": "Quem vê o teu perfil, notificações discretas, conteúdo adulto e membros bloqueados."
+      },
+      "settings_data": {
+        "label": "Os teus dados",
+        "description": "Exporta tudo o que guardamos sobre ti ou elimina a tua conta tu mesmo."
+      },
+      "help": {
+        "label": "Linhas de crise e apoio",
+        "description": "Linhas de apoio LGBTQ+ e de crise, país a país."
       }
     },
     "endOfLine": "Fim da linha",

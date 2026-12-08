@@ -91,6 +91,50 @@ export const TECHNICAL_GROUPS: TechnicalGroup[] = [
     ],
   },
   {
+    id: 'safety',
+    title: 'Safety, security and privacy',
+    links: [
+      {
+        href: '/privacy',
+        label: 'Privacy policy',
+        description: 'What we collect and why.',
+        spa: true,
+      },
+      {
+        href: '/cookies',
+        label: 'Cookie policy',
+        description: 'Which cookies the site sets, and why.',
+        spa: true,
+      },
+      {
+        href: '/settings/security',
+        label: 'Security settings',
+        description:
+          'Passkeys, two-factor sign-in with recovery codes, signed-in sessions and the browsers that can read your messages.',
+        spa: true,
+      },
+      {
+        href: '/settings/privacy',
+        label: 'Privacy settings',
+        description:
+          'Who sees your profile, discreet notifications, adult content and blocked members.',
+        spa: true,
+      },
+      {
+        href: '/settings/data',
+        label: 'Your data',
+        description: 'Export everything we hold about you, or delete your account yourself.',
+        spa: true,
+      },
+      {
+        href: '/help',
+        label: 'Crisis and support lines',
+        description: 'LGBTQ+ helplines and crisis lines, country by country.',
+        spa: true,
+      },
+    ],
+  },
+  {
     id: 'standards',
     title: 'Standards',
     links: [

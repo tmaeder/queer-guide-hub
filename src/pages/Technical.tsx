@@ -13,6 +13,7 @@ const GROUP_LINES: Record<string, { track: Track | 'ink'; icon: TransitIconName 
   api: { track: 'blue', icon: 'share' },
   data: { track: 'green', icon: 'library' },
   methods: { track: 'yellow', icon: 'scales' },
+  safety: { track: 'pink', icon: 'key' },
   standards: { track: 'pink', icon: 'documents' },
   tools: { track: 'ink', icon: 'tune' },
 };
@@ -57,7 +58,7 @@ export default function Technical() {
     title: t('technical.metaTitle', 'Technical pages | Queer Guide'),
     description: t(
       'technical.metaDescription',
-      'The Queer Guide API, open data, methods, standards and tools in one place.',
+      'The Queer Guide API, open data, methods, safety and privacy, standards and tools in one place.',
     ),
   });
 
@@ -70,7 +71,7 @@ export default function Technical() {
         <p className="mt-4 max-w-2xl text-body-lg text-muted-foreground">
           {t(
             'technical.lede',
-            'The API, open data, methods, standards and tools behind Queer Guide, in one place.',
+            'The API, open data, methods, safety and privacy, standards and tools behind Queer Guide, in one place.',
           )}
         </p>
       </header>
