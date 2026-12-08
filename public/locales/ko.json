@@ -1672,6 +1672,19 @@
       "verify": "확인",
       "lost": "인증 앱을 잃어버렸나요? 로그아웃한 다음 문의 페이지로 연락해 주세요. 계정에서 2단계 로그인을 해제해 드릴게요.",
       "signOut": "로그아웃"
+    },
+    "passkeyButton": {
+      "enrollFailed": "패스키를 설정하지 못했어요",
+      "tryAgain": "다시 시도해 주세요.",
+      "enrolled": "패스키를 추가했어요",
+      "enrolledBody": "이제 얼굴, 지문 또는 기기 PIN으로 로그인할 수 있어요.",
+      "signInFailed": "패스키로 로그인하지 못했어요",
+      "signedIn": "로그인했어요.",
+      "unexpected": "문제가 생겼어요. 다시 시도해 주세요.",
+      "setUp": "패스키 설정",
+      "signIn": "패스키로 로그인",
+      "setUpHint": "비밀번호 없이 로그인",
+      "signInHint": "얼굴, 지문 또는 기기 PIN 사용"
     }
   },
   "onboarding": {

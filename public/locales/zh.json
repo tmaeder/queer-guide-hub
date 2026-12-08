@@ -1672,6 +1672,19 @@
       "verify": "验证",
       "lost": "身份验证器应用丢失了？请先退出登录，然后通过联系页面联系我们，我们会为你的账户移除两步登录。",
       "signOut": "退出登录"
+    },
+    "passkeyButton": {
+      "enrollFailed": "未设置通行密钥",
+      "tryAgain": "请重试。",
+      "enrolled": "已添加通行密钥",
+      "enrolledBody": "现在你可以用面容、指纹或设备 PIN 码登录。",
+      "signInFailed": "通行密钥登录失败",
+      "signedIn": "已登录。",
+      "unexpected": "出了点问题。请重试。",
+      "setUp": "设置通行密钥",
+      "signIn": "使用通行密钥登录",
+      "setUpHint": "无需密码即可登录",
+      "signInHint": "使用面容、指纹或设备 PIN 码"
     }
   },
   "onboarding": {

@@ -953,6 +953,19 @@
       "verify": "Verify",
       "lost": "Lost your authenticator app? Sign out, then contact us through the contact page and we will remove two-factor sign-in from your account.",
       "signOut": "Sign out"
+    },
+    "passkeyButton": {
+      "enrollFailed": "Passkey not set up",
+      "tryAgain": "Try again.",
+      "enrolled": "Passkey added",
+      "enrolledBody": "You can now sign in with your face, fingerprint or device PIN.",
+      "signInFailed": "Passkey sign-in did not work",
+      "signedIn": "Signed in.",
+      "unexpected": "Something went wrong. Try again.",
+      "setUp": "Set up a passkey",
+      "signIn": "Sign in with a passkey",
+      "setUpHint": "Sign in without a password",
+      "signInHint": "Use your face, fingerprint or device PIN"
     }
   },
   "onboarding": {
