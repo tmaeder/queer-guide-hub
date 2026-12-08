@@ -35,6 +35,11 @@ vi.mock('@/integrations/supabase/client', () => ({
   },
 }));
 
+vi.mock('@simplewebauthn/browser', () => ({
+  startRegistration: vi.fn(),
+  startAuthentication: vi.fn().mockResolvedValue({ id: 'cred-1' }),
+}));
+
 import { AuthProvider, useAuth } from '../useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import type { ReactNode } from 'react';
@@ -245,5 +250,45 @@ describe('useAuth — security logging', () => {
     for (const call of logCalls) {
       expect(JSON.stringify(call[1])).not.toContain('victim@example.com');
     }
+  });
+});
+
+describe('signInWithPasskey with a credential the server rejects', () => {
+  it('reads the function body, not the generic non-2xx message, and tells the device to forget it', async () => {
+    const signal = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(window, 'PublicKeyCredential', {
+      configurable: true,
+      value: { signalUnknownCredential: signal },
+    });
+    vi.mocked(supabase.functions.invoke)
+      .mockResolvedValueOnce({
+        data: { options: { challenge: 'c', rpId: 'queer.guide' }, challengeId: 'ch-1' },
+        error: null,
+      } as never)
+      .mockResolvedValueOnce({
+        data: null,
+        error: {
+          message: 'Edge Function returned a non-2xx status code',
+          context: new Response(
+            JSON.stringify({
+              error: 'Passkey not verifiable',
+              code: 'stale_passkey',
+              credentialId: 'cred-1',
+            }),
+            { status: 409 },
+          ),
+        },
+      } as never);
+
+    const { result } = renderHook(() => useAuth(), { wrapper });
+    let out: { error: unknown } = { error: null };
+    await act(async () => {
+      out = await result.current.signInWithPasskey();
+    });
+
+    const err = out.error as { message: string; code?: string };
+    expect(err.message).toBe('Passkey not verifiable');
+    expect(err.code).toBe('stale_passkey');
+    expect(signal).toHaveBeenCalledWith({ rpId: 'queer.guide', credentialId: 'cred-1' });
   });
 });

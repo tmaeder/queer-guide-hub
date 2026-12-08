@@ -1683,6 +1683,7 @@
       "enrolled": "Clé d’accès ajoutée",
       "enrolledBody": "Tu peux maintenant te connecter avec ton visage, ton empreinte digitale ou le code PIN de ton appareil.",
       "signInFailed": "La connexion par clé d’accès n’a pas fonctionné",
+      "stalePasskey": "Cette clé d'accès ne fonctionne plus. Connecte-toi avec ton mot de passe, puis crée une nouvelle clé d'accès dans les Paramètres.",
       "signedIn": "Connexion réussie.",
       "unexpected": "Un problème est survenu. Réessaie.",
       "setUp": "Configurer une clé d’accès",

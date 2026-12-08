@@ -1679,6 +1679,7 @@
       "enrolled": "Passkey aggiunta",
       "enrolledBody": "Ora puoi accedere con il volto, l’impronta digitale o il PIN del dispositivo.",
       "signInFailed": "L’accesso con passkey non è riuscito",
+      "stalePasskey": "Questa passkey non funziona più. Accedi con la password, poi configura una nuova passkey nelle Impostazioni.",
       "signedIn": "Accesso effettuato.",
       "unexpected": "Qualcosa è andato storto. Riprova.",
       "setUp": "Configura una passkey",

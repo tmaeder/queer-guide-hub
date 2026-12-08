@@ -1679,6 +1679,7 @@
       "enrolled": "Chave de acesso adicionada",
       "enrolledBody": "Agora você pode entrar com seu rosto, sua digital ou o PIN do seu dispositivo.",
       "signInFailed": "Não foi possível entrar com a chave de acesso",
+      "stalePasskey": "Esta chave de acesso já não funciona. Entre com a sua senha e depois configure uma nova chave de acesso nas Configurações.",
       "signedIn": "Você entrou.",
       "unexpected": "Algo deu errado. Tente de novo.",
       "setUp": "Configurar uma chave de acesso",

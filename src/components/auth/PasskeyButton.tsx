@@ -41,12 +41,18 @@ export const PasskeyButton = ({ mode, variant = 'outline' }: PasskeyButtonProps)
       } else {
         const { error } = await signInWithPasskey();
         if (error) {
+          const code = (error as { code?: string }).code;
           toast({
             title: t('auth.passkeyButton.signInFailed', {
               defaultValue: 'Passkey sign-in did not work',
             }),
             description:
-              error.message || t('auth.passkeyButton.tryAgain', { defaultValue: 'Try again.' }),
+              code === 'unknown_passkey' || code === 'stale_passkey'
+                ? t('auth.passkeyButton.stalePasskey', {
+                    defaultValue:
+                      'This passkey no longer works. Sign in with your password, then set up a new passkey in Settings.',
+                  })
+                : error.message || t('auth.passkeyButton.tryAgain', { defaultValue: 'Try again.' }),
             variant: 'destructive',
           });
         } else {

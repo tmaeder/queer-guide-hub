@@ -37,6 +37,31 @@ interface SignUpMetadata {
 
 type OAuthProvider = 'google' | 'apple';
 
+export type PasskeyError = Error & { code?: string; credentialId?: string };
+
+/**
+ * `supabase.functions.invoke` replaces a non-2xx response with a generic
+ * "Edge Function returned a non-2xx status code"; the function's own
+ * `{ error, code }` body is only on `error.context` (the Response).
+ */
+async function passkeyFnError(fnError: unknown, data: unknown, fallback: string) {
+  let body = data as { error?: string; code?: string; credentialId?: string } | null;
+  const ctx = (fnError as { context?: Response } | null)?.context;
+  if (ctx && typeof ctx.clone === 'function') {
+    try {
+      body = await ctx.clone().json();
+    } catch {
+      /* non-JSON body — keep the generic message */
+    }
+  }
+  const err: PasskeyError = new Error(
+    body?.error || (fnError as Error | null)?.message || fallback,
+  );
+  err.code = body?.code;
+  err.credentialId = body?.credentialId;
+  return err;
+}
+
 // Survives an in-SPA navigation between the recovery landing URL and
 // /auth/reset-password. sessionStorage (not localStorage) so a recovery
 // intent never outlives the tab that started it.
@@ -419,7 +444,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         },
       );
       if (enrollError || !enrollData?.options) {
-        throw new Error(enrollError?.message || 'Failed to initiate passkey enrollment');
+        throw await passkeyFnError(
+          enrollError,
+          enrollData,
+          'Failed to initiate passkey enrollment',
+        );
       }
 
       // 2. Create the credential via the WebAuthn API.
@@ -434,9 +463,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         },
       );
       if (verifyError || !verifyData?.success) {
-        throw new Error(
-          verifyError?.message || verifyData?.error || 'Failed to verify passkey enrollment',
-        );
+        throw await passkeyFnError(verifyError, verifyData, 'Failed to verify passkey enrollment');
       }
 
       setHasPasskey(true);
@@ -465,7 +492,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         { body: { action: 'authenticate' } },
       );
       if (authError || !authData?.options || !authData?.challengeId) {
-        throw new Error(authError?.message || 'Failed to initiate passkey authentication');
+        throw await passkeyFnError(
+          authError,
+          authData,
+          'Failed to initiate passkey authentication',
+        );
       }
 
       // 2. Produce the assertion.
@@ -483,9 +514,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         },
       );
       if (verifyError || !verifyData?.success || !verifyData?.email || !verifyData?.otp) {
-        throw new Error(
-          verifyError?.message || verifyData?.error || 'Passkey authentication failed',
-        );
+        const err = await passkeyFnError(verifyError, verifyData, 'Passkey authentication failed');
+        // The server will never accept this credential. Ask the device to drop
+        // it (WebAuthn Signal API, Safari 26 / Chrome 132+) so it stops being
+        // offered; browsers without the API simply keep it.
+        const pkc = window.PublicKeyCredential as unknown as {
+          signalUnknownCredential?: (o: { rpId: string; credentialId: string }) => Promise<void>;
+        };
+        if (err.credentialId && authData.options.rpId && pkc.signalUnknownCredential) {
+          await pkc
+            .signalUnknownCredential({
+              rpId: authData.options.rpId,
+              credentialId: err.credentialId,
+            })
+            .catch(() => {});
+        }
+        throw err;
       }
 
       // 4. Exchange the OTP for a real Supabase session. This fires

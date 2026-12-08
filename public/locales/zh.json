@@ -1679,6 +1679,7 @@
       "enrolled": "已添加通行密钥",
       "enrolledBody": "现在你可以用面容、指纹或设备 PIN 码登录。",
       "signInFailed": "通行密钥登录失败",
+      "stalePasskey": "此通行密钥已失效。请先用密码登录，然后在设置中创建新的通行密钥。",
       "signedIn": "已登录。",
       "unexpected": "出了点问题。请重试。",
       "setUp": "设置通行密钥",
