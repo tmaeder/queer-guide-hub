@@ -1672,6 +1672,19 @@
       "verify": "Verifica",
       "lost": "Hai perso l’app di autenticazione? Esci, poi contattaci dalla pagina dei contatti e rimuoveremo l’accesso a due fattori dal tuo account.",
       "signOut": "Esci"
+    },
+    "passkeyButton": {
+      "enrollFailed": "Passkey non configurata",
+      "tryAgain": "Riprova.",
+      "enrolled": "Passkey aggiunta",
+      "enrolledBody": "Ora puoi accedere con il volto, l’impronta digitale o il PIN del dispositivo.",
+      "signInFailed": "L’accesso con passkey non è riuscito",
+      "signedIn": "Accesso effettuato.",
+      "unexpected": "Qualcosa è andato storto. Riprova.",
+      "setUp": "Configura una passkey",
+      "signIn": "Accedi con una passkey",
+      "setUpHint": "Accedi senza password",
+      "signInHint": "Con il volto, l’impronta digitale o il PIN del dispositivo"
     }
   },
   "onboarding": {
