@@ -1672,6 +1672,19 @@
       "verify": "確認",
       "lost": "認証アプリをなくしましたか？サインアウトしてから、お問い合わせページでご連絡ください。アカウントの2段階サインインを解除します。",
       "signOut": "サインアウト"
+    },
+    "passkeyButton": {
+      "enrollFailed": "パスキーを設定できませんでした",
+      "tryAgain": "もう一度お試しください。",
+      "enrolled": "パスキーを追加しました",
+      "enrolledBody": "顔、指紋、またはデバイスのPINでサインインできるようになりました。",
+      "signInFailed": "パスキーでサインインできませんでした",
+      "signedIn": "サインインしました。",
+      "unexpected": "問題が発生しました。もう一度お試しください。",
+      "setUp": "パスキーを設定",
+      "signIn": "パスキーでサインイン",
+      "setUpHint": "パスワードなしでサインイン",
+      "signInHint": "顔、指紋、またはデバイスのPINを使用"
     }
   },
   "onboarding": {
@@ -2128,7 +2141,7 @@
     "qr": {
       "open": "プロフィールQRコード",
       "title": "あなたのプロフィールQRコード",
-      "description": "相手にスキャンしてもらうとプロフィールが開きます。閲覧にはサインインが必要です。",
+      "description": "このコードを読み取るとプロフィールが開きます。アカウントがない人には、有効にしていれば公開リンクページが表示されます。",
       "alt": "プロフィールへのリンクを含むQRコード",
       "generating": "生成中…",
       "downloadPng": "PNGをダウンロード",
@@ -2136,7 +2149,11 @@
       "customise": "カスタマイズ",
       "hideStyle": "スタイル設定を隠す",
       "brandStyle": "Queer Guide スタイル",
-      "plainStyle": "シンプルな白黒"
+      "plainStyle": "シンプルな白黒",
+      "nfcWrite": "NFCタグに書き込む",
+      "nfcWaiting": "スマートフォンの背面にNFCタグを当ててください。",
+      "nfcDone": "書き込みました。タップするとプロフィールが開きます。",
+      "nfcFailed": "タグに書き込めませんでした。もう一度お試しください。"
     },
     "usernameNotFound": "このユーザー名のメンバーはいません",
     "backToDirectory": "ディレクトリに戻る",
@@ -2144,6 +2161,45 @@
       "username": "ユーザー名",
       "handle": "queer.guide でのあなた専用のハンドルです。",
       "changePassword": "パスワードを変更"
+    },
+    "follow": "フォロー",
+    "following": "フォロー中",
+    "featuredEvents": "イベント",
+    "stats": {
+      "title": "過去30日間",
+      "note": "あなただけに表示されます。自分の訪問は数えません。",
+      "views": "プロフィール閲覧数",
+      "clicks": "リンクのクリック数",
+      "scans": "QRスキャン数"
+    },
+    "linkPage": {
+      "title": "リンクページ",
+      "public": "公開リンクページ",
+      "publicHelp": "リンクやQRコードを持つ人なら誰でも、サインインせずにアバター、自己紹介、公開に設定したリンク、注目イベントを見られます。プロフィールのその他の内容は表示されません。",
+      "needsUsername": "先にユーザー名を選んでください。",
+      "colour": "プロフィールの色",
+      "colourAuto": "自動",
+      "colours": {
+        "pink": "ピンク",
+        "blue": "ブルー",
+        "green": "グリーン",
+        "yellow": "イエロー"
+      },
+      "events": "注目イベント",
+      "eventsHelp": "参加予定または保存したイベントを最大5件。プロフィールに表示されます。",
+      "removeEvent": "イベントを削除",
+      "addEvent": "イベントを追加",
+      "noEvents": "予定されたイベントはまだありません。まず参加表明か保存をしてください。",
+      "aliases": "追加のハンドル",
+      "aliasesHelp": "プロフィールを開く@ハンドルを最大3つ追加できます。ほかの場所で使っている名前など。",
+      "removeAlias": "ハンドルを削除",
+      "aliasInput": "新しいハンドル",
+      "addAlias": "追加",
+      "aliasLimit": "追加のハンドルは3つまでです。",
+      "aliasTaken": "このハンドルは使用できません。",
+      "saveFailed": "保存できませんでした",
+      "signInFull": "サインインしてプロフィール全体を見る",
+      "saveContact": "連絡先を保存"
     }
   },
   "groups": {

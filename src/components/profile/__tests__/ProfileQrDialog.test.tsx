@@ -39,7 +39,7 @@ describe('ProfileQrDialog', () => {
       'src',
       'data:image/png;base64,cXI=',
     );
-    expect(vi.mocked(generateQr).mock.calls[0][0]).toBe(`${window.location.origin}/u/sam`);
+    expect(vi.mocked(generateQr).mock.calls[0][0]).toBe(`${window.location.origin}/u/sam?qr=1`);
     fireEvent.click(screen.getByRole('button', { name: 'Download PNG' }));
     fireEvent.click(screen.getByRole('button', { name: 'Download SVG' }));
     expect(downloads).toEqual(['queer-guide-sam-qr.png', 'queer-guide-sam-qr.svg']);

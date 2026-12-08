@@ -1676,6 +1676,19 @@
       "verify": "Vérifier",
       "lost": "Tu as perdu ton application d’authentification ? Déconnecte-toi, puis contacte-nous via la page de contact et nous retirerons la connexion à deux facteurs de ton compte.",
       "signOut": "Se déconnecter"
+    },
+    "passkeyButton": {
+      "enrollFailed": "Clé d’accès non configurée",
+      "tryAgain": "Réessaie.",
+      "enrolled": "Clé d’accès ajoutée",
+      "enrolledBody": "Tu peux maintenant te connecter avec ton visage, ton empreinte digitale ou le code PIN de ton appareil.",
+      "signInFailed": "La connexion par clé d’accès n’a pas fonctionné",
+      "signedIn": "Connexion réussie.",
+      "unexpected": "Un problème est survenu. Réessaie.",
+      "setUp": "Configurer une clé d’accès",
+      "signIn": "Se connecter avec une clé d’accès",
+      "setUpHint": "Se connecter sans mot de passe",
+      "signInHint": "Avec ton visage, ton empreinte digitale ou le code PIN de ton appareil"
     }
   },
   "onboarding": {
@@ -2132,7 +2145,7 @@
     "qr": {
       "open": "QR code du profil",
       "title": "Ton QR code de profil",
-      "description": "Fais scanner ce code pour ouvrir ton profil. La personne doit être connectée pour le voir.",
+      "description": "Fais scanner ce code pour ouvrir ton profil. Sans compte, la personne voit ta page de liens publique si tu l’as activée.",
       "alt": "QR code menant à ton profil",
       "generating": "Génération…",
       "downloadPng": "Télécharger PNG",
@@ -2140,7 +2153,11 @@
       "customise": "Personnaliser",
       "hideStyle": "Masquer les options de style",
       "brandStyle": "Style Queer Guide",
-      "plainStyle": "Noir et blanc simple"
+      "plainStyle": "Noir et blanc simple",
+      "nfcWrite": "Écrire sur un tag NFC",
+      "nfcWaiting": "Approche un tag NFC du dos de ton téléphone.",
+      "nfcDone": "Tag écrit. Un simple contact ouvre maintenant ton profil.",
+      "nfcFailed": "Impossible d’écrire le tag. Réessaie."
     },
     "usernameNotFound": "Aucun membre avec ce nom d’utilisateur",
     "backToDirectory": "Retour à l’annuaire",
@@ -2148,6 +2165,45 @@
       "username": "Nom d’utilisateur·rice",
       "handle": "Ton identifiant unique sur queer.guide.",
       "changePassword": "Changer le mot de passe"
+    },
+    "follow": "Suivre",
+    "following": "Abonné·e",
+    "featuredEvents": "Événements",
+    "stats": {
+      "title": "30 derniers jours",
+      "note": "Visible par toi seul·e. Tes propres visites ne sont pas comptées.",
+      "views": "Vues du profil",
+      "clicks": "Clics sur les liens",
+      "scans": "Scans du QR code"
+    },
+    "linkPage": {
+      "title": "Page de liens",
+      "public": "Page de liens publique",
+      "publicHelp": "Toute personne ayant ton lien ou ton QR code voit, sans se connecter, ton avatar, ta bio, les liens réglés sur Public et tes événements mis en avant. Rien d’autre de ton profil.",
+      "needsUsername": "Choisis d’abord un nom d’utilisateur.",
+      "colour": "Couleur du profil",
+      "colourAuto": "Automatique",
+      "colours": {
+        "pink": "Rose",
+        "blue": "Bleu",
+        "green": "Vert",
+        "yellow": "Jaune"
+      },
+      "events": "Événements mis en avant",
+      "eventsHelp": "Jusqu’à 5 événements auxquels tu participes ou que tu as enregistrés. Affichés sur ton profil.",
+      "removeEvent": "Retirer l’événement",
+      "addEvent": "Ajouter un événement",
+      "noEvents": "Aucun événement à venir. Réponds à un événement ou enregistre-le d’abord.",
+      "aliases": "Identifiants supplémentaires",
+      "aliasesHelp": "Jusqu’à 3 @identifiants de plus qui ouvrent ton profil, par exemple le nom que tu utilises ailleurs.",
+      "removeAlias": "Retirer l’identifiant",
+      "aliasInput": "Nouvel identifiant",
+      "addAlias": "Ajouter",
+      "aliasLimit": "Tu peux avoir 3 identifiants supplémentaires.",
+      "aliasTaken": "Cet identifiant n’est pas disponible.",
+      "saveFailed": "Échec de l’enregistrement",
+      "signInFull": "Connecte-toi pour voir le profil complet",
+      "saveContact": "Enregistrer le contact"
     }
   },
   "groups": {

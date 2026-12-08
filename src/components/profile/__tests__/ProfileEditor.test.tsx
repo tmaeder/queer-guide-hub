@@ -51,6 +51,7 @@ vi.mock('@/components/profile/settings/MessageDevicesSettings', () => ({
   MessageDevicesSettings: () => <div>Message devices</div>,
 }));
 vi.mock('@/components/profile/PhotoGallery', () => ({ PhotoGallery: () => null }));
+vi.mock('@/components/profile/settings/LinkPageSettings', () => ({ LinkPageSettings: () => null }));
 vi.mock('@/components/kinks/KinkVisibilitySettings', () => ({
   KinkVisibilitySettings: () => null,
 }));

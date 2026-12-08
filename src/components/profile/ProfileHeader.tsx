@@ -19,6 +19,7 @@ import { trackForUser, type Track } from '@/components/transit/routeBulletMap';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/useAuth';
 import { AvatarDecor } from '@/components/profile/AvatarDecor';
+import { useFollows } from '@/hooks/useFollows';
 
 // Static strings so Tailwind keeps them.
 const BAND: Record<Track, string> = {
@@ -66,6 +67,10 @@ interface ProfileHeaderProps {
   onEditAvatar?: () => void;
   /** Icon buttons (settings, share, report) placed beside the primary action. */
   tools?: ReactNode;
+  /** Colour the member chose; else one derived from their id. */
+  theme?: Track | null;
+  /** Visitor opened one of the links (profile stats). */
+  onLinkClick?: (url: string) => void;
 }
 
 function formatJoined(dateString: string) {
@@ -80,9 +85,12 @@ export function ProfileHeader({
   onEditStatus,
   onEditAvatar,
   tools,
+  theme,
+  onLinkClick,
 }: ProfileHeaderProps) {
   const { t } = useTranslation();
   const { user } = useAuth();
+  const { isFollowing, follow, unfollow } = useFollows();
   const showContact = !isOwnProfile && !previewing && !!user;
   const username = profile.username as string | undefined;
   // The @username handle is the single visible identity. display_name mirrors it;
@@ -100,7 +108,7 @@ export function ProfileHeader({
       status.travel ||
       (status.tags?.length ?? 0) > 0);
 
-  const track = trackForUser(String(profile.user_id ?? ''));
+  const track = theme ?? trackForUser(String(profile.user_id ?? ''));
   const avatar = (
     <AvatarDecor userId={profile.user_id as string} size={104}>
       <AvatarDisplay
@@ -221,6 +229,20 @@ export function ProfileHeader({
                 label={t('profile.sayHi', 'Say hi')}
               />
               <UserRelationshipActions targetUserId={profile.user_id as string} />
+              <Button
+                variant="outline"
+                aria-pressed={isFollowing(profile.user_id as string)}
+                disabled={follow.isPending || unfollow.isPending}
+                onClick={() =>
+                  (isFollowing(profile.user_id as string) ? unfollow : follow).mutate(
+                    profile.user_id as string,
+                  )
+                }
+              >
+                {isFollowing(profile.user_id as string)
+                  ? t('profile.following', 'Following')
+                  : t('profile.follow', 'Follow')}
+              </Button>
             </div>
             <p className="max-w-2xl text-13 text-muted-foreground">
               {t(
@@ -254,6 +276,7 @@ export function ProfileHeader({
           <SocialAccountsDisplay
             socialAccounts={profile.social_accounts}
             socialLinks={socialLinks}
+            onLinkClick={onLinkClick}
           />
         )}
       </div>

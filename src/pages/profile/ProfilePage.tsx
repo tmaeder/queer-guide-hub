@@ -1,4 +1,4 @@
-import { Suspense, useState, useRef } from 'react';
+import { Suspense, useEffect, useState, useRef } from 'react';
 import { Navigate, useLocation, useParams, useSearchParams } from 'react-router';
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { Button } from '@/components/ui/button';
@@ -39,6 +39,8 @@ import type { ProfileEditorHandle } from '@/components/profile/ProfileEditor';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { AvatarDisplay } from '@/components/profile/AvatarDisplay';
 import { USER_MODE_LABELS } from '@/lib/userMode';
+import { recordProfileHit, useProfilePage } from '@/hooks/useProfilePage';
+import { FeaturedEventsList, ProfileStatsCard } from '@/components/profile/ProfileLinkPageParts';
 
 const ProfileEditor = lazyRetry(() => import('@/components/profile/ProfileEditor'));
 
@@ -95,6 +97,11 @@ export default function ProfilePage() {
   const [lens, setLens] = useState<ProfileLens>('you');
 
   const ownView = isOwnProfile && lens === 'you';
+  const profilePage = useProfilePage(user ? targetUserId : undefined);
+  const viewed = !!profile && !isOwnProfile && !(profile as Record<string, unknown>).locked;
+  useEffect(() => {
+    if (viewed && targetUserId) recordProfileHit(targetUserId, 'view');
+  }, [viewed, targetUserId]);
   // The 18+ layer exists only between opted-in members, and never in the
   // owner's audience previews.
   const datingVisible = useDatingLayerVisible(targetUserId) && (!isOwnProfile || ownView);
@@ -327,6 +334,10 @@ export default function ProfilePage() {
               onEditStatus={() => setStatusPickerOpen(true)}
               onEditAvatar={() => void openEditor('avatar')}
               previewing={isOwnProfile && !ownView}
+              theme={profilePage.data?.theme}
+              onLinkClick={
+                isOwnProfile ? undefined : (url) => recordProfileHit(profile.user_id, 'link', url)
+              }
               tools={
                 <>
                   {ownView && (
@@ -415,6 +426,16 @@ export default function ProfilePage() {
 
               <TabsContent value="overview" className="mt-6">
                 <h2 className="sr-only">{t('profile.tabs.overview', 'Overview')}</h2>
+                {ownView && (
+                  <div className="mb-6">
+                    <ProfileStatsCard />
+                  </div>
+                )}
+                {(ownView || !isOwnProfile) && (
+                  <div className="mb-6 empty:hidden">
+                    <FeaturedEventsList ids={profilePage.data?.event_ids} />
+                  </div>
+                )}
                 <OverviewTab
                   profile={profile as unknown as Record<string, unknown>}
                   isOwnProfile={isOwnProfile}
