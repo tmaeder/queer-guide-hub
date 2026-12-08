@@ -1,7 +1,8 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { Button } from '@/components/ui/button';
-import { Fingerprint} from '@/components/icons';
+import { Fingerprint } from '@/components/icons';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 
@@ -10,13 +11,11 @@ interface PasskeyButtonProps {
   variant?: 'default' | 'outline' | 'secondary' | 'ghost';
 }
 
-export const PasskeyButton = ({
-  mode,
-  variant = 'outline'
-}: PasskeyButtonProps) => {
+export const PasskeyButton = ({ mode, variant = 'outline' }: PasskeyButtonProps) => {
   const [isLoading, setIsLoading] = useState(false);
   const { enrollPasskey, signInWithPasskey, hasPasskey } = useAuth();
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   const handlePasskeyAction = async () => {
     setIsLoading(true);
@@ -26,36 +25,41 @@ export const PasskeyButton = ({
         const { error } = await enrollPasskey();
         if (error) {
           toast({
-            title: "Passkey Setup Failed",
-            description: error.message || "Failed to set up passkey. Please try again.",
-            variant: "destructive",
+            title: t('auth.passkeyButton.enrollFailed', { defaultValue: 'Passkey not set up' }),
+            description:
+              error.message || t('auth.passkeyButton.tryAgain', { defaultValue: 'Try again.' }),
+            variant: 'destructive',
           });
         } else {
           toast({
-            title: "Passkey Setup Complete",
-            description: "Your passkey has been successfully set up for passwordless sign-in.",
+            title: t('auth.passkeyButton.enrolled', { defaultValue: 'Passkey added' }),
+            description: t('auth.passkeyButton.enrolledBody', {
+              defaultValue: 'You can now sign in with your face, fingerprint or device PIN.',
+            }),
           });
         }
       } else {
         const { error } = await signInWithPasskey();
         if (error) {
           toast({
-            title: "Passkey Sign-in Failed",
-            description: error.message || "Failed to sign in with passkey. Please try again.",
-            variant: "destructive",
+            title: t('auth.passkeyButton.signInFailed', {
+              defaultValue: 'Passkey sign-in did not work',
+            }),
+            description:
+              error.message || t('auth.passkeyButton.tryAgain', { defaultValue: 'Try again.' }),
+            variant: 'destructive',
           });
         } else {
-          toast({
-            title: "Passkey Authentication",
-            description: "Passkey authentication completed successfully.",
-          });
+          toast({ title: t('auth.passkeyButton.signedIn', { defaultValue: 'Signed in.' }) });
         }
       }
     } catch (_error) {
       toast({
-        title: "Error",
-        description: "An unexpected error occurred. Please try again.",
-        variant: "destructive",
+        title: t('common.error', 'Error'),
+        description: t('auth.passkeyButton.unexpected', {
+          defaultValue: 'Something went wrong. Try again.',
+        }),
+        variant: 'destructive',
       });
     } finally {
       setIsLoading(false);
@@ -66,13 +70,17 @@ export const PasskeyButton = ({
     return null;
   }
 
-  const buttonText = mode === 'enroll'
-    ? 'Set up Passkey'
-    : 'Sign in with Passkey';
+  const buttonText =
+    mode === 'enroll'
+      ? t('auth.passkeyButton.setUp', { defaultValue: 'Set up a passkey' })
+      : t('auth.passkeyButton.signIn', { defaultValue: 'Sign in with a passkey' });
 
-  const buttonDescription = mode === 'enroll'
-    ? 'Enable passwordless sign-in'
-    : 'Use your device biometrics';
+  const buttonDescription =
+    mode === 'enroll'
+      ? t('auth.passkeyButton.setUpHint', { defaultValue: 'Sign in without a password' })
+      : t('auth.passkeyButton.signInHint', {
+          defaultValue: 'Use your face, fingerprint or device PIN',
+        });
 
   return (
     <div className="flex flex-col gap-2">
@@ -89,9 +97,7 @@ export const PasskeyButton = ({
         )}
         {buttonText}
       </Button>
-      <span className="text-xs text-muted-foreground text-center">
-        {buttonDescription}
-      </span>
+      <span className="text-xs text-muted-foreground text-center">{buttonDescription}</span>
     </div>
   );
 };
