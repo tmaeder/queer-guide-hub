@@ -10,6 +10,7 @@ const h = vi.hoisted(() => ({
   user: { id: 'me' } as { id: string } | null,
   handlers: {} as Record<string, Handler>,
   share: vi.fn(() => Promise.resolve(0)),
+  firstDevice: vi.fn(() => Promise.resolve(false)),
   keysChanged: vi.fn(),
   removeChannel: vi.fn(),
 }));
@@ -18,6 +19,7 @@ vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: h.user }) }));
 vi.mock('@/lib/e2ee/session', () => ({
   shareMissingKeys: h.share,
   keysChanged: h.keysChanged,
+  ensureFirstDevice: h.firstDevice,
 }));
 vi.mock('@/integrations/supabase/client', () => {
   const channel = {
@@ -41,13 +43,20 @@ describe('useShareMessageKeys', () => {
     h.share.mockClear();
     h.keysChanged.mockClear();
     h.removeChannel.mockClear();
+    h.firstDevice.mockClear();
   });
   afterEach(() => vi.useRealTimers());
+
+  it('gives a member with no device one on sign-in', () => {
+    renderHook(() => useShareMessageKeys());
+    expect(h.firstDevice).toHaveBeenCalledWith('me');
+  });
 
   it('does nothing when signed out', () => {
     h.user = null;
     renderHook(() => useShareMessageKeys());
     expect(h.share).not.toHaveBeenCalled();
+    expect(h.firstDevice).not.toHaveBeenCalled();
     expect(h.handlers).toEqual({});
   });
 

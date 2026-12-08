@@ -238,6 +238,29 @@ describe('e2ee session', () => {
     expect(db.e2ee_devices).toHaveLength(0);
   });
 
+  it('ensureFirstDevice gives a member with no device one at sign-in, so a first message is readable at once', async () => {
+    as('bob');
+    expect(await S.ensureFirstDevice('bob')).toBe(true);
+    expect(await S.ensureFirstDevice('bob')).toBe(false); // this browser has it now
+    as('alice');
+    const sealed = (await S.encryptMessage('alice', CONV, { c: 'hi' }))!;
+    as('bob');
+    // No share round-trip: Alice wrapped the key for Bob's device when she sent.
+    expect(await S.decryptRow('bob', message('alice', sealed))).toMatchObject({
+      content: 'hi',
+      e2ee: 'ok',
+    });
+  });
+
+  it('ensureFirstDevice leaves a further browser alone when the member already has a device', async () => {
+    as('bob');
+    await S.ensureDevice('bob');
+    idb.delete('bob'); // a second browser: nothing stored locally
+    as('bob');
+    expect(await S.ensureFirstDevice('bob')).toBe(false);
+    expect(db.e2ee_devices.filter((d) => d.user_id === 'bob')).toHaveLength(1);
+  });
+
   it('rotates to a new epoch when a member leaves; the leaver gets no new key', async () => {
     as('bob');
     await S.ensureDevice('bob');
