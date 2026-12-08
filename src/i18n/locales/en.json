@@ -5728,7 +5728,7 @@
       "verify": "Verify",
       "dismiss": "Dismiss",
       "dialogTitle": "End-to-end encrypted",
-      "dialogBody": "Only the people in this conversation can read its messages and photos. Queer Guide cannot. Compare the security code with each person in person or on a call; if the numbers match, nobody is in between.",
+      "dialogBody": "Only the people in this conversation can read its messages and photos. Queer Guide cannot. To check that nobody is in between, scan each other’s code in person, or compare the numbers on a call.",
       "noKey": "No security code yet: they have not opened Queer Guide since encryption started.",
       "unverify": "Verified. Clear",
       "markVerified": "Mark as verified",

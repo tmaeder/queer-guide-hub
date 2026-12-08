@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
-import { Lock, ShieldAlert, ShieldCheck } from '@/components/icons';
+import { Lock, QrCode, ShieldAlert, ShieldCheck, Unlock } from '@/components/icons';
 import {
   acknowledgeChange,
+  canEncrypt,
   deviceKeys,
   getPins,
   isEncrypted,
@@ -12,6 +13,146 @@ import {
   setVerified,
 } from '@/lib/e2ee/session';
 import { safetyNumber } from '@/lib/e2ee/crypto';
+import { safetyQrPayload } from '@/lib/e2ee/safetyQr';
+import { lazyRetry } from '@/utils/lazyRetry';
+
+const SafetyCodeScanner = lazyRetry(() =>
+  import('./SafetyCodeScanner').then((m) => ({ default: m.SafetyCodeScanner })),
+);
+
+/** The safety number as a QR code, drawn in the browser (no network). */
+function SafetyQr({ number, label }: { number: string; label: string }) {
+  const [src, setSrc] = useState<string | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    void import('qrcode')
+      .then((m) => m.default.toDataURL(safetyQrPayload(number), { margin: 1, width: 192 }))
+      .then((url) => !cancelled && setSrc(url))
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [number]);
+  if (!src) return null;
+  // The QR is an artifact on a white field by design (scanners need contrast);
+  // it does not take theme colours.
+  return (
+    <img
+      src={src}
+      alt={label}
+      width={192}
+      height={192}
+      className="rounded-element bg-logo-plate p-2"
+    />
+  );
+}
+
+/** One contact's row: number, QR, scan, and the manual fallback. */
+function PersonCode({
+  me,
+  person,
+  number,
+  verified,
+}: {
+  me: string;
+  person: Person;
+  number: string | null | undefined;
+  verified: boolean;
+}) {
+  const { t } = useTranslation();
+  const [scanning, setScanning] = useState(false);
+  const [result, setResult] = useState<'match' | 'mismatch' | null>(null);
+  const onResult = useCallback(
+    (r: 'match' | 'mismatch') => {
+      setScanning(false);
+      setResult(r);
+      if (r === 'match') setVerified(me, person.userId, true);
+    },
+    [me, person.userId],
+  );
+  const onCancel = useCallback(() => setScanning(false), []);
+
+  return (
+    <li className="space-y-2">
+      <p className="flex items-center gap-2 font-medium">
+        {person.name}
+        {verified && (
+          <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+            <ShieldCheck size={14} aria-hidden />
+            {t('chat.e2ee.verified', 'Verified')}
+          </span>
+        )}
+      </p>
+      {number === null ? (
+        <p className="text-sm">
+          {t('chat.e2ee.noKey', {
+            defaultValue:
+              'No security code yet: they have not opened Queer Guide since encryption started.',
+          })}
+        </p>
+      ) : number === undefined ? (
+        <p className="font-mono text-sm">…</p>
+      ) : (
+        <>
+          <p className="font-mono text-sm tabular-nums tracking-wide break-words">{number}</p>
+          {scanning ? (
+            <Suspense fallback={null}>
+              <SafetyCodeScanner expected={number} onResult={onResult} onCancel={onCancel} />
+            </Suspense>
+          ) : (
+            <details className="text-sm">
+              <summary className="cursor-pointer font-medium">
+                {t('chat.e2ee.showQr', { defaultValue: 'Show my code to scan' })}
+              </summary>
+              <div className="pt-2">
+                <SafetyQr
+                  number={number}
+                  label={t('chat.e2ee.qrAlt', {
+                    defaultValue: 'Security code with {{name}} as a QR code',
+                    name: person.name,
+                  })}
+                />
+              </div>
+            </details>
+          )}
+          {result === 'match' && (
+            <p role="status" className="text-sm font-medium">
+              {t('chat.e2ee.scanMatch', {
+                defaultValue: 'The codes match. {{name}} is marked as verified.',
+                name: person.name,
+              })}
+            </p>
+          )}
+          {result === 'mismatch' && (
+            <p role="alert" className="text-sm font-medium text-destructive">
+              {t('chat.e2ee.scanMismatch', {
+                defaultValue:
+                  'The codes do not match. One of you may have a new device, or someone may be between you. Do not mark them verified; check again in person.',
+              })}
+            </p>
+          )}
+          <div className="flex flex-wrap gap-2">
+            {!scanning && (
+              <Button size="sm" variant="outline" onClick={() => setScanning(true)}>
+                <QrCode size={14} aria-hidden className="me-1.5" />
+                {t('chat.e2ee.scan', { defaultValue: 'Scan their code' })}
+              </Button>
+            )}
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => setVerified(me, person.userId, !verified)}
+            >
+              {verified
+                ? t('chat.e2ee.unverify', { defaultValue: 'Verified. Clear' })
+                : t('chat.e2ee.markVerified', { defaultValue: 'Mark as verified' })}
+            </Button>
+          </div>
+        </>
+      )}
+    </li>
+  );
+}
 
 interface Person {
   userId: string;
@@ -37,7 +178,9 @@ function usePins(me: string) {
 export function EncryptionStatus({ me, conversationId, others }: Props) {
   const { t } = useTranslation();
   const pins = usePins(me);
-  const [encrypted, setEncrypted] = useState(false);
+  // null until known: no icon flashes before the first check resolves.
+  const [encrypted, setEncrypted] = useState<boolean | null>(null);
+  const [keyless, setKeyless] = useState(false);
   const [open, setOpen] = useState(false);
   const [numbers, setNumbers] = useState<Record<string, string | null>>({});
   const otherIds = others.map((o) => o.userId).join(',');
@@ -45,7 +188,14 @@ export function EncryptionStatus({ me, conversationId, others }: Props) {
   useEffect(() => {
     let cancelled = false;
     isEncrypted(me, conversationId)
-      .then((v) => !cancelled && setEncrypted(v))
+      .then(async (v) => {
+        if (cancelled) return;
+        setEncrypted(v);
+        if (!v) {
+          const ok = await canEncrypt(me);
+          if (!cancelled) setKeyless(!ok);
+        }
+      })
       .catch(() => undefined);
     return () => {
       cancelled = true;
@@ -72,7 +222,47 @@ export function EncryptionStatus({ me, conversationId, others }: Props) {
     };
   }, [open, me, otherIds]);
 
-  if (!encrypted) return null;
+  if (encrypted === null) return null;
+
+  // Not encrypted: say so. A missing icon used to be the only signal, which
+  // looks the same as "still loading" and the same as nothing at all.
+  if (!encrypted) {
+    return (
+      <>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="rounded-element p-0"
+          style={{ height: 36, width: 36 }}
+          onClick={() => setOpen(true)}
+          aria-label={t('chat.e2ee.plainButton', {
+            defaultValue: 'Not end-to-end encrypted. Learn more',
+          })}
+          title={t('chat.e2ee.plainTitle', { defaultValue: 'Not end-to-end encrypted' })}
+        >
+          <Unlock size={16} />
+        </Button>
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogContent className="max-w-md">
+            <DialogTitle>
+              {t('chat.e2ee.plainTitle', { defaultValue: 'Not end-to-end encrypted' })}
+            </DialogTitle>
+            <DialogDescription>
+              {keyless
+                ? t('chat.e2ee.plainKeyless', {
+                    defaultValue:
+                      'This browser cannot store a message key, so messages you send from here are not end-to-end encrypted. Private-browsing windows often block it. Use a normal window or another device for anything sensitive.',
+                  })
+                : t('chat.e2ee.plainPending', {
+                    defaultValue:
+                      'Encryption starts once this chat has a key, usually within moments of opening it. Until then, Queer Guide can read messages sent here.',
+                  })}
+            </DialogDescription>
+          </DialogContent>
+        </Dialog>
+      </>
+    );
+  }
 
   const changed = others.filter((o) => pins[o.userId]?.changed);
   const ownChanged = pins[me]?.changed;
@@ -137,37 +327,19 @@ export function EncryptionStatus({ me, conversationId, others }: Props) {
           <DialogDescription>
             {t('chat.e2ee.dialogBody', {
               defaultValue:
-                'Only the people in this conversation can read its messages and photos. Queer Guide cannot. Compare the security code with each person in person or on a call; if the numbers match, nobody is in between.',
+                'Only the people in this conversation can read its messages and photos. Queer Guide cannot. To check that nobody is in between, scan each other’s code in person, or compare the numbers on a call.',
             })}
           </DialogDescription>
-          <ul className="space-y-4">
-            {others.map((o) => {
-              const verified = !!pins[o.userId]?.verified;
-              return (
-                <li key={o.userId} className="space-y-2">
-                  <p className="font-medium">{o.name}</p>
-                  <p className="font-mono text-sm tabular-nums tracking-wide break-words">
-                    {numbers[o.userId] === null
-                      ? t('chat.e2ee.noKey', {
-                          defaultValue:
-                            'No security code yet: they have not opened Queer Guide since encryption started.',
-                        })
-                      : (numbers[o.userId] ?? '…')}
-                  </p>
-                  {numbers[o.userId] !== null && (
-                    <Button
-                      size="sm"
-                      variant={verified ? 'ghost' : 'outline'}
-                      onClick={() => setVerified(me, o.userId, !verified)}
-                    >
-                      {verified
-                        ? t('chat.e2ee.unverify', { defaultValue: 'Verified. Clear' })
-                        : t('chat.e2ee.markVerified', { defaultValue: 'Mark as verified' })}
-                    </Button>
-                  )}
-                </li>
-              );
-            })}
+          <ul className="space-y-6">
+            {others.map((o) => (
+              <PersonCode
+                key={o.userId}
+                me={me}
+                person={o}
+                number={numbers[o.userId]}
+                verified={!!pins[o.userId]?.verified}
+              />
+            ))}
           </ul>
         </DialogContent>
       </Dialog>

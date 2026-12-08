@@ -11,9 +11,8 @@ import { useSignedInSessions } from '@/hooks/useAccountSecurity';
 export function SignedInSessions() {
   const { t, i18n } = useTranslation();
   const { toast } = useToast();
-  const { list, signOutOne, signOutOthers } = useSignedInSessions();
+  const { list, signOutOne } = useSignedInSessions();
   const sessions = list.data ?? [];
-  const others = sessions.filter((s) => !s.is_current);
   const date = (iso: string) =>
     new Intl.DateTimeFormat(i18n?.language, { dateStyle: 'medium' }).format(new Date(iso));
 
@@ -39,7 +38,7 @@ export function SignedInSessions() {
         <p className="text-sm text-muted-foreground">
           {t('settings.sessions.body', {
             defaultValue:
-              'Sign out a device you no longer use or do not recognise. It may stay signed in for up to an hour.',
+              'Sign out a device you no longer use or do not recognise. It may stay signed in for up to an hour, and it keeps its message key: for a lost device, use Sign out everywhere else under Your protections.',
           })}
         </p>
       </CardHeader>
@@ -94,21 +93,6 @@ export function SignedInSessions() {
               </li>
             ))}
           </ul>
-        )}
-        {others.length > 0 && (
-          <Button
-            variant="outline"
-            className="self-start"
-            loading={signOutOthers.isPending}
-            onClick={() =>
-              run(
-                () => signOutOthers.mutateAsync(),
-                t('settings.sessions.othersOut', { defaultValue: 'Signed out everywhere else.' }),
-              )
-            }
-          >
-            {t('settings.sessions.signOutOthers', { defaultValue: 'Sign out everywhere else' })}
-          </Button>
         )}
       </CardContent>
     </Card>

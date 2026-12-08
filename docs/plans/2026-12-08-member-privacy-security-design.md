@@ -90,3 +90,11 @@ Approved 2026-12-08. Three slices, each its own PR, each verified on prod.
 ## Order
 
 Slice 1, then 2, then 3. Each slice is complete when its migration has applied on prod (checked by name in `schema_migrations`) and its behaviour has been verified there.
+
+## Follow-up (2026-12-08): security in the UX
+
+- **Recovery codes** replace "support removes the factor": 10 one-time codes made at enrolment (`99991796712710_mfa_recovery_codes.sql`, edge function `mfa-recover`). Support stays the fallback for a member with no codes.
+- **Sign-out keeps the message key** unless the member ticks "shared or public computer". Erasing it on every sign-out raised "security code changed" for every contact on routine use.
+- **One "Sign out everywhere else"** (Settings → Security → Your protections) ends sessions and removes message keys together.
+- **Quick exit** returns as an opt-in member setting (`privacy_settings.quick_exit`), shown on every page. It cannot clear browser history and says so.
+- **Discreet notifications** are also offered on push opt-in and on trips to high/critical-risk countries.

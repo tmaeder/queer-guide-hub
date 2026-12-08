@@ -21,21 +21,12 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import {
-  useUploadDocument,
-  type DocType,
-} from '@/hooks/useTripDocuments';
+import { useUploadDocument, type DocType } from '@/hooks/useTripDocuments';
 import { supabase } from '@/integrations/supabase/client';
 
 const MAX_FILE_BYTES = 25 * 1024 * 1024; // 25 MB — enough for a passport scan, generous for PDFs.
 
-const ALLOWED_MIME = [
-  'application/pdf',
-  'image/jpeg',
-  'image/png',
-  'image/heic',
-  'image/webp',
-];
+const ALLOWED_MIME = ['application/pdf', 'image/jpeg', 'image/png', 'image/heic', 'image/webp'];
 
 const DOC_TYPES: ReadonlyArray<{ value: DocType; labelKey: string; defaultLabel: string }> = [
   { value: 'passport', labelKey: 'docs.type.passport', defaultLabel: 'Passport' },
@@ -210,7 +201,7 @@ export function AddDocumentDialog({ open, onClose, tripId, defaultType }: Props)
           <DialogDescription>
             {t(
               'docs.upload.description',
-              'Stored privately. Only you can read it; trip co-members see attached docs.',
+              'Stored privately: only you can open it, and trip members can open documents you attach to a trip. It is not end-to-end encrypted, so Queer Guide could open it if required to.',
             )}
           </DialogDescription>
         </DialogHeader>
@@ -271,7 +262,11 @@ export function AddDocumentDialog({ open, onClose, tripId, defaultType }: Props)
 
           <div className="flex flex-col gap-1.5">
             <Label>{t('docs.upload.typeLabel', 'Document type')}</Label>
-            <Select value={docType} onValueChange={(v) => setDocType(v as DocType)} disabled={upload.isPending}>
+            <Select
+              value={docType}
+              onValueChange={(v) => setDocType(v as DocType)}
+              disabled={upload.isPending}
+            >
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>

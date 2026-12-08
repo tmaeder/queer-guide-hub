@@ -5,10 +5,16 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 // is reported by vitest even when the caller catches it.
 const calls: string[] = [];
 let outcome: 'ok' | 'wrong' = 'ok';
+let recoveryOutcome = 'ok';
+const recoveryCalls: string[] = [];
 vi.mock('@/hooks/useAccountSecurity', () => ({
   verifyTwoFactorCode: async (code: string) => {
     calls.push(code);
     if (outcome === 'wrong') throw new Error('Invalid TOTP code');
+  },
+  redeemRecoveryCode: async (code: string) => {
+    recoveryCalls.push(code);
+    return recoveryOutcome;
   },
 }));
 
@@ -39,5 +45,25 @@ describe('MfaChallenge', () => {
     render(<MfaChallenge onSignOut={onSignOut} />);
     fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
     expect(onSignOut).toHaveBeenCalled();
+  });
+
+  it('takes a recovery code instead of the app code', async () => {
+    recoveryOutcome = 'ok';
+    render(<MfaChallenge onSignOut={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: /use a recovery code/i }));
+    const input = screen.getByLabelText('Recovery code');
+    fireEvent.change(input, { target: { value: 'abcde-fghjk' } });
+    expect(input).toHaveValue('ABCDE-FGHJK');
+    fireEvent.click(screen.getByRole('button', { name: 'Verify' }));
+    await waitFor(() => expect(recoveryCalls.at(-1)).toBe('ABCDE-FGHJK'));
+  });
+
+  it('says when recovery is rate limited', async () => {
+    recoveryOutcome = 'rate_limited';
+    render(<MfaChallenge onSignOut={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: /use a recovery code/i }));
+    fireEvent.change(screen.getByLabelText('Recovery code'), { target: { value: 'ABCDEFGHJK' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Verify' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/try again in an hour/i);
   });
 });

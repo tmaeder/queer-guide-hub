@@ -31,6 +31,7 @@ import { BlockedUsersSettings } from '@/components/profile/settings/BlockedUsers
 import { MessageDevicesSettings } from '@/components/profile/settings/MessageDevicesSettings';
 import { TwoFactorSettings } from '@/components/profile/settings/TwoFactorSettings';
 import { SignedInSessions } from '@/components/profile/settings/SignedInSessions';
+import { SecurityOverview } from '@/components/profile/settings/SecurityOverview';
 import { ContentConsentSettings } from '@/components/profile/settings/ContentConsentSettings';
 import { BodyProfileEditor } from '@/components/profile/BodyProfileEditor';
 import { IntimateTab } from '@/components/profile/IntimateTab';
@@ -508,6 +509,11 @@ function ProfileSettingsContent({
       </>
     ) : section === 'security' ? (
       <>
+        <SecurityOverview
+          privacy={formData.privacy_settings ?? {}}
+          hasPasskey={hasPasskey}
+          onPrivacyChange={handlePrivacyChange}
+        />
         <Card>
           <CardContent className="flex flex-col gap-4 pt-6">
             <div>
