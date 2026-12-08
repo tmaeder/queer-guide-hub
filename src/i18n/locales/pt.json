@@ -1663,6 +1663,15 @@
     "profileSetup": {
       "usernameBlurb": "Escolhemos um para você. Mude se quiser, agora ou depois.",
       "avatarBlurb": "Escolha um avatar. Nada aqui é público ainda."
+    },
+    "mfa": {
+      "wrongCode": "Esse código não funcionou. Tente o atual.",
+      "title": "Digite seu código de acesso",
+      "body": "Abra seu app autenticador e digite o código de 6 dígitos do Queer Guide.",
+      "codeLabel": "Código",
+      "verify": "Verificar",
+      "lost": "Perdeu seu app autenticador? Saia da conta e fale com a gente pela página de contato; vamos remover o login em duas etapas da sua conta.",
+      "signOut": "Sair"
     }
   },
   "onboarding": {
@@ -3798,6 +3807,35 @@
       "confirmTitle": "Remover este dispositivo?",
       "confirmOthersBody": "Todos os outros navegadores são desconectados e a chave de mensagens deles é removida. Só este navegador continua conectado.",
       "confirmBody": "Ele não recebe chaves para novas mensagens. Se ainda estiver conectado, pode entrar de novo e obter uma nova chave: para um dispositivo perdido, use Sair de todos os outros lugares."
+    },
+    "mfa": {
+      "on": "O login em duas etapas está ativado.",
+      "wrongCode": "Esse código não funcionou. Tente o atual.",
+      "off": "O login em duas etapas está desativado.",
+      "title": "Login em duas etapas",
+      "badgeOn": "Ativado",
+      "body": "Depois da sua senha ou chave de acesso, digite um código de um app autenticador. Quem descobrir sua senha ainda assim não consegue entrar.",
+      "onSince": "Seu app autenticador está configurado.",
+      "noBackup": "Não há códigos de backup. Se você perder o app, fale com a gente e vamos remover o login em duas etapas depois de confirmar que é você.",
+      "turnOff": "Desativar",
+      "scan": "Escaneie este código com seu app autenticador e depois digite o código de 6 dígitos que ele mostrar.",
+      "qrAlt": "Código QR para seu app autenticador",
+      "manual": "Ou digite esta chave manualmente:",
+      "codeLabel": "Código",
+      "confirm": "Ativar",
+      "setUp": "Configurar um app autenticador"
+    },
+    "sessions": {
+      "title": "Onde você está conectado",
+      "body": "Desconecte um dispositivo que você não usa mais ou não reconhece. Ele pode continuar conectado por até uma hora.",
+      "loading": "Carregando acessos",
+      "error": "Não foi possível carregar seus acessos.",
+      "thisDevice": "Este dispositivo",
+      "meta": "Conectado {{signedIn}} · ativo pela última vez {{lastActive}}",
+      "signedOut": "Desconectado.",
+      "signOut": "Sair",
+      "othersOut": "Desconectado de todos os outros lugares.",
+      "signOutOthers": "Sair de todos os outros lugares"
     }
   },
   "map": {

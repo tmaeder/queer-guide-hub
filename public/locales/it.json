@@ -1663,6 +1663,15 @@
     "profileSetup": {
       "usernameBlurb": "Ne abbiamo scelto uno per te. Cambialo se vuoi, ora o più avanti.",
       "avatarBlurb": "Scegli un avatar. Qui non c’è ancora nulla di pubblico."
+    },
+    "mfa": {
+      "wrongCode": "Quel codice non ha funzionato. Prova quello attuale.",
+      "title": "Inserisci il tuo codice di accesso",
+      "body": "Apri la tua app di autenticazione e inserisci il codice a 6 cifre per Queer Guide.",
+      "codeLabel": "Codice",
+      "verify": "Verifica",
+      "lost": "Hai perso l’app di autenticazione? Esci, poi contattaci dalla pagina dei contatti e rimuoveremo l’accesso a due fattori dal tuo account.",
+      "signOut": "Esci"
     }
   },
   "onboarding": {
@@ -3798,6 +3807,35 @@
       "confirmTitle": "Rimuovere questo dispositivo?",
       "confirmOthersBody": "Tutti gli altri browser vengono disconnessi e la loro chiave dei messaggi rimossa. Solo questo browser resta connesso.",
       "confirmBody": "Non riceve chiavi per i nuovi messaggi. Se è ancora connesso, può accedere di nuovo e ottenere una nuova chiave: per un dispositivo perso usa Disconnetti ovunque altrove."
+    },
+    "mfa": {
+      "on": "L’accesso a due fattori è attivo.",
+      "wrongCode": "Quel codice non ha funzionato. Prova quello attuale.",
+      "off": "L’accesso a due fattori è disattivato.",
+      "title": "Accesso a due fattori",
+      "badgeOn": "Attivo",
+      "body": "Dopo la password o la passkey, inserisci un codice da un’app di autenticazione. Chi scopre la tua password non può comunque entrare.",
+      "onSince": "La tua app di autenticazione è configurata.",
+      "noBackup": "Non ci sono codici di backup. Se perdi l’app, contattaci e rimuoveremo l’accesso a due fattori dopo aver verificato che sei tu.",
+      "turnOff": "Disattiva",
+      "scan": "Scansiona questo codice con la tua app di autenticazione, poi inserisci il codice a 6 cifre che mostra.",
+      "qrAlt": "Codice QR per la tua app di autenticazione",
+      "manual": "Oppure inserisci questa chiave a mano:",
+      "codeLabel": "Codice",
+      "confirm": "Attiva",
+      "setUp": "Configura un’app di autenticazione"
+    },
+    "sessions": {
+      "title": "Dove hai effettuato l’accesso",
+      "body": "Disconnetti un dispositivo che non usi più o che non riconosci. Potrebbe restare connesso fino a un’ora.",
+      "loading": "Caricamento degli accessi",
+      "error": "Impossibile caricare i tuoi accessi.",
+      "thisDevice": "Questo dispositivo",
+      "meta": "Accesso {{signedIn}} · ultima attività {{lastActive}}",
+      "signedOut": "Disconnesso.",
+      "signOut": "Esci",
+      "othersOut": "Disconnesso da tutti gli altri dispositivi.",
+      "signOutOthers": "Esci da tutti gli altri dispositivi"
     }
   },
   "map": {

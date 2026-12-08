@@ -1832,6 +1832,15 @@
     "profileSetup": {
       "usernameBlurb": "Wir haben einen für dich ausgesucht. Ändere ihn, wenn du magst, auch später noch.",
       "avatarBlurb": "Wähle einen Avatar. Hier ist noch nichts öffentlich."
+    },
+    "mfa": {
+      "wrongCode": "Dieser Code hat nicht funktioniert. Versuche den aktuellen.",
+      "title": "Gib deinen Anmeldecode ein",
+      "body": "Öffne deine Authenticator-App und gib den 6-stelligen Code für Queer Guide ein.",
+      "codeLabel": "Code",
+      "verify": "Bestätigen",
+      "lost": "Authenticator-App verloren? Melde dich ab und kontaktiere uns über die Kontaktseite. Wir entfernen dann die Zwei-Faktor-Anmeldung von deinem Konto.",
+      "signOut": "Abmelden"
     }
   },
   "onboarding": {
@@ -3798,6 +3807,35 @@
       "confirmTitle": "Dieses Gerät entfernen?",
       "confirmOthersBody": "Alle anderen Browser werden abgemeldet und ihre Nachrichtenschlüssel entfernt. Nur dieser Browser bleibt angemeldet.",
       "confirmBody": "Es erhält keine Schlüssel für neue Nachrichten. Ist es noch angemeldet, kann es sich neu anmelden und einen neuen Schlüssel erhalten: Nutze für ein verlorenes Gerät „Überall sonst abmelden“."
+    },
+    "mfa": {
+      "on": "Zwei-Faktor-Anmeldung ist aktiviert.",
+      "wrongCode": "Dieser Code hat nicht funktioniert. Versuche den aktuellen.",
+      "off": "Zwei-Faktor-Anmeldung ist deaktiviert.",
+      "title": "Zwei-Faktor-Anmeldung",
+      "badgeOn": "An",
+      "body": "Nach deinem Passwort oder Passkey gibst du einen Code aus einer Authenticator-App ein. Wer dein Passwort kennt, kommt trotzdem nicht hinein.",
+      "onSince": "Deine Authenticator-App ist eingerichtet.",
+      "noBackup": "Es gibt keine Backup-Codes. Wenn du die App verlierst, kontaktiere uns. Wir entfernen die Zwei-Faktor-Anmeldung, nachdem wir geprüft haben, dass du es bist.",
+      "turnOff": "Ausschalten",
+      "scan": "Scanne diesen Code mit deiner Authenticator-App und gib dann den 6-stelligen Code ein, den sie anzeigt.",
+      "qrAlt": "QR-Code für deine Authenticator-App",
+      "manual": "Oder gib diesen Schlüssel von Hand ein:",
+      "codeLabel": "Code",
+      "confirm": "Einschalten",
+      "setUp": "Authenticator-App einrichten"
+    },
+    "sessions": {
+      "title": "Wo du angemeldet bist",
+      "body": "Melde ein Gerät ab, das du nicht mehr nutzt oder nicht erkennst. Es kann bis zu einer Stunde angemeldet bleiben.",
+      "loading": "Anmeldungen werden geladen",
+      "error": "Deine Anmeldungen konnten nicht geladen werden.",
+      "thisDevice": "Dieses Gerät",
+      "meta": "Angemeldet {{signedIn}} · zuletzt aktiv {{lastActive}}",
+      "signedOut": "Abgemeldet.",
+      "signOut": "Abmelden",
+      "othersOut": "Überall sonst abgemeldet.",
+      "signOutOthers": "Überall sonst abmelden"
     }
   },
   "map": {

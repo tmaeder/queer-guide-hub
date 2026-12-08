@@ -1663,6 +1663,15 @@
     "profileSetup": {
       "usernameBlurb": "Elegimos uno por ti. Cámbialo si quieres, ahora o más adelante.",
       "avatarBlurb": "Elige un avatar. Nada de esto es público todavía."
+    },
+    "mfa": {
+      "wrongCode": "Ese código no funcionó. Prueba con el actual.",
+      "title": "Introduce tu código de inicio de sesión",
+      "body": "Abre tu app de autenticación e introduce el código de 6 dígitos de Queer Guide.",
+      "codeLabel": "Código",
+      "verify": "Verificar",
+      "lost": "¿Perdiste tu app de autenticación? Cierra sesión y escríbenos desde la página de contacto; quitaremos el inicio de sesión en dos pasos de tu cuenta.",
+      "signOut": "Cerrar sesión"
     }
   },
   "onboarding": {
@@ -3798,6 +3807,35 @@
       "confirmTitle": "¿Eliminar este dispositivo?",
       "confirmOthersBody": "Se cierra la sesión en todos los demás navegadores y se elimina su clave de mensajes. Solo este navegador sigue con la sesión iniciada.",
       "confirmBody": "No recibe claves para mensajes nuevos. Si sigue con la sesión iniciada, puede volver a entrar y obtener una clave nueva: para un dispositivo perdido usa Cerrar sesión en todos los demás sitios."
+    },
+    "mfa": {
+      "on": "El inicio de sesión en dos pasos está activado.",
+      "wrongCode": "Ese código no funcionó. Prueba con el actual.",
+      "off": "El inicio de sesión en dos pasos está desactivado.",
+      "title": "Inicio de sesión en dos pasos",
+      "badgeOn": "Activado",
+      "body": "Después de tu contraseña o llave de acceso, introduce un código de una app de autenticación. Quien conozca tu contraseña seguirá sin poder entrar.",
+      "onSince": "Tu app de autenticación está configurada.",
+      "noBackup": "No hay códigos de respaldo. Si pierdes la app, escríbenos y quitaremos el inicio de sesión en dos pasos después de comprobar que eres tú.",
+      "turnOff": "Desactivar",
+      "scan": "Escanea este código con tu app de autenticación y luego introduce el código de 6 dígitos que muestre.",
+      "qrAlt": "Código QR para tu app de autenticación",
+      "manual": "O introduce esta clave a mano:",
+      "codeLabel": "Código",
+      "confirm": "Activar",
+      "setUp": "Configurar una app de autenticación"
+    },
+    "sessions": {
+      "title": "Dónde has iniciado sesión",
+      "body": "Cierra la sesión de un dispositivo que ya no usas o que no reconoces. Puede seguir conectado hasta una hora.",
+      "loading": "Cargando inicios de sesión",
+      "error": "No se pudieron cargar tus inicios de sesión.",
+      "thisDevice": "Este dispositivo",
+      "meta": "Sesión iniciada {{signedIn}} · última actividad {{lastActive}}",
+      "signedOut": "Sesión cerrada.",
+      "signOut": "Cerrar sesión",
+      "othersOut": "Sesión cerrada en todos los demás dispositivos.",
+      "signOutOthers": "Cerrar sesión en los demás dispositivos"
     }
   },
   "map": {
