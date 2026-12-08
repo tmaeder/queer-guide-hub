@@ -110,9 +110,11 @@ Deno.serve(async (req) => {
 
     // Proof-of-deletion audit (contains no personal data).
     await admin.rpc('log_enhanced_security_event', {
-      p_event_type: 'ACCOUNT_SELF_DELETED',
+      // security_events only accepts listed types (valid_security_event_types)
+      // and the logger silently drops anything else.
+      p_event_type: 'DATA_DELETE',
       p_user_id: user.id,
-      p_details: { counts, storage_removed: storageRemoved },
+      p_details: { mode: 'self', counts, storage_removed: storageRemoved },
       p_severity: 'warning',
     }).then(undefined, () => {})
 
