@@ -89,21 +89,21 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
   madrid: {
     mode: 'subway',
     lines: [
-      { track: 'pink', ref: 'L1', d: 'M 81 57 L 112 88 L 80 56 L 80 36 L 86 30 L 93 30' },
+      { track: 'pink', ref: 'L1', d: 'M 81 60 L 110 89 L 79 58 L 79 38 L 85 32 L 92 32' },
       {
         track: 'blue',
         ref: 'L6',
-        d: 'M 74 50 L 66 58 L 76 48 L 69 41 L 83 41 L 90 48 L 90 63 L 76 63 L 68 55',
+        d: 'M 74 53 L 66 61 L 76 51 L 69 44 L 82 44 L 89 51 L 89 65 L 76 65 L 68 57',
       },
       {
         track: 'green',
         ref: 'L9',
-        d: 'M 68 26 L 71 23 L 71 35 L 80 35 L 80 58 L 108 58 L 143 93 L 159 93 L 166 100',
+        d: 'M 68 30 L 71 27 L 71 38 L 80 38 L 80 60 L 107 60 L 140 93 L 155 93 L 161 99',
       },
-      { track: 'yellow', ref: 'L10', d: 'M 83 11 L 83 23 L 79 27 L 79 42 L 70 51 L 62 51 L 34 79' },
+      { track: 'yellow', ref: 'L10', d: 'M 82 11 L 82 40 L 74 48 L 67 48 L 40 75' },
     ],
-    interchange: { x: 80, y: 36 },
-    crop: { x: 30, y: 7, w: 140, h: 97 },
+    interchange: { x: 82, y: 40 },
+    crop: { x: 36, y: 7, w: 129, h: 96 },
   },
   barcelona: {
     mode: 'subway',
@@ -145,7 +145,7 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
       {
         track: 'yellow',
         ref: '53',
-        d: 'M 142 69 L 129 56 L 121 64 L 118 64 L 94 40 L 94 35 L 92 33',
+        d: 'M 92 33 L 94 35 L 94 40 L 118 64 L 121 64 L 129 56 L 142 69',
       },
     ],
     interchange: { x: 99, y: 64 },
@@ -180,22 +180,22 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
       {
         track: 'pink',
         ref: 'MRT-BL',
-        d: 'M 74 55 L 74 48 L 86 36 L 102 36 L 102 58 L 90 46 L 81 55 L 70 55',
+        d: 'M 72 56 L 72 49 L 83 38 L 98 38 L 98 60 L 87 49 L 78 58 L 67 58',
       },
       {
         track: 'blue',
         ref: 'สุขุมวิท',
-        d: 'M 113 82 L 113 100 L 113 69 L 94 50 L 129 15 L 134 15',
+        d: 'M 104 64 L 104 83 L 112 91 L 112 99 L 112 62 L 97 47 L 131 13 L 136 13',
       },
-      { track: 'green', ref: 'สีลม', d: 'M 93 55 L 96 55 L 92 59 L 82 59 L 78 63 L 75 63 L 75 61' },
+      { track: 'green', ref: 'สีลม', d: 'M 89 57 L 92 57 L 88 61 L 79 61 L 76 64 L 73 64 L 72 63' },
       {
         track: 'yellow',
         ref: 'MRT Purple',
-        d: 'M 66 10 L 66 15 L 93 15 L 93 16 L 91 18 L 96 23 L 96 28',
+        d: 'M 64 12 L 64 17 L 89 17 L 89 18 L 87 20 L 92 25 L 92 30',
       },
     ],
-    interchange: { x: 94, y: 50 },
-    crop: { x: 62, y: 6, w: 76, h: 98 },
+    interchange: { x: 78, y: 58 },
+    crop: { x: 60, y: 8, w: 80, h: 95 },
   },
   'tel-aviv': {
     mode: 'light_rail',
@@ -224,27 +224,27 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     lines: [
       {
         track: 'pink',
-        ref: 'Vermelha',
-        d: 'M 160 37 L 160 30 L 150 30 L 139 41 L 139 64 L 139 47 L 148 47 L 123 72 L 100 72',
+        ref: 'Azul',
+        d: 'M 150 86 L 138 98 L 112 72 L 101 72 L 91 62 L 72 62 L 72 53 L 46 53 L 41 58',
       },
       {
         track: 'blue',
         ref: 'Amarela',
-        d: 'M 110 51 L 110 62 L 118 62 L 118 78 L 106 90 L 106 22 L 95 22 L 95 13',
+        d: 'M 102 10 L 102 21 L 114 21 L 114 45 L 107 52 L 114 59 L 123 59 L 123 76 L 110 89',
       },
       {
         track: 'green',
-        ref: 'Azul',
-        d: 'M 138 87 L 127 98 L 104 75 L 94 75 L 85 66 L 68 66 L 68 58 L 45 58 L 40 63',
+        ref: 'Vermelha',
+        d: 'M 119 76 L 145 76 L 150 71 L 150 46 L 160 46 L 160 34 L 158 32 L 147 32 L 135 44',
       },
       {
         track: 'yellow',
         ref: 'Verde',
-        d: 'M 122 89 L 122 96 L 117 96 L 127 86 L 127 55 L 111 39 L 97 39',
+        d: 'M 98 36 L 114 36 L 133 55 L 133 90 L 130 93 L 130 100 L 124 100',
       },
     ],
-    interchange: { x: 100, y: 72 },
-    crop: { x: 36, y: 9, w: 128, h: 93 },
+    interchange: { x: 123, y: 76 },
+    crop: { x: 37, y: 6, w: 127, h: 98 },
   },
   'buenos-aires': {
     mode: 'subway',
@@ -267,13 +267,13 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
       {
         track: 'pink',
         ref: '1',
-        d: 'M 106 64 L 106 17 L 106 100 L 106 86 L 89 69 L 89 35 L 79 35 L 79 24 L 65 10',
+        d: 'M 105 64 L 105 17 L 105 100 L 105 86 L 88 69 L 88 35 L 78 35 L 78 24 L 64 10',
       },
-      { track: 'blue', ref: '2', d: 'M 159 63 L 154 68 L 154 83 L 148 89 L 47 89 L 42 94' },
-      { track: 'green', ref: '4', d: 'M 124 29 L 131 29 L 102 29' },
+      { track: 'blue', ref: '2', d: 'M 158 63 L 153 68 L 153 83 L 147 89 L 47 89 L 42 94' },
+      { track: 'green', ref: '4', d: 'M 123 29 L 130 29 L 101 29' },
     ],
-    interchange: { x: 89, y: 69 },
-    crop: { x: 38, y: 6, w: 125, h: 98 },
+    interchange: { x: 88, y: 69 },
+    crop: { x: 38, y: 6, w: 124, h: 98 },
   },
   montreal: {
     mode: 'subway',
@@ -375,7 +375,7 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
       {
         track: 'blue',
         ref: 'Piccadilly',
-        d: 'M 37 54 L 56 35 L 73 52 L 73 70 L 98 70 L 109 59 L 109 36 L 86 13',
+        d: 'M 86 14 L 109 37 L 109 60 L 98 71 L 73 71 L 73 53 L 56 36 L 37 55',
       },
       {
         track: 'green',
@@ -436,6 +436,11 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
         ref: 'L2',
         d: 'M 151 83 L 145 83 L 145 73 L 136 64 L 136 52 L 126 42 L 126 14 L 128 12',
       },
+      {
+        track: 'yellow',
+        ref: 'LX',
+        d: 'M 141 48 L 141 44 L 140 43 L 136 43 L 130 37 L 130 36 L 131 35',
+      },
     ],
     interchange: { x: 136, y: 48 },
     crop: { x: 46, y: 8, w: 109, h: 94 },
@@ -484,38 +489,38 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
       {
         track: 'yellow',
         ref: 'M4',
-        d: 'M 117 12 L 106 23 L 113 30 L 113 38 L 98 53 L 98 69 L 93 69 L 83 59',
+        d: 'M 117 11 L 106 22 L 113 29 L 113 37 L 98 52 L 98 69 L 93 69 L 83 59',
       },
     ],
     interchange: { x: 111, y: 42 },
-    crop: { x: 60, y: 8, w: 81, h: 95 },
+    crop: { x: 60, y: 7, w: 81, h: 96 },
   },
   stockholm: {
     mode: 'subway',
     lines: [
       {
         track: 'pink',
-        ref: '18',
-        d: 'M 155 100 L 141 86 L 141 18 L 131 28 L 72 28 L 59 15 L 46 15',
+        ref: 'Gul linje till Älvsjö',
+        d: 'M 118 31 L 118 53 L 128 63 L 113 78 L 128 63 L 118 53 L 118 31 L 118 57 L 101 74',
       },
       {
         track: 'blue',
-        ref: '19',
-        d: 'M 52 16 L 62 16 L 74 28 L 133 28 L 144 17 L 144 53 L 120 77 L 109 77',
+        ref: '18',
+        d: 'M 154 97 L 141 84 L 141 20 L 131 30 L 75 30 L 63 18 L 51 18',
       },
       {
         track: 'green',
-        ref: 'Gul linje till Älvsjö',
-        d: 'M 119 34 L 119 57 L 129 67 L 113 83 L 129 67 L 119 57 L 119 34 L 119 62 L 106 75',
+        ref: '19',
+        d: 'M 48 21 L 57 21 L 68 32 L 123 32 L 133 22 L 133 56 L 111 78 L 100 78',
       },
       {
         track: 'yellow',
         ref: '17',
-        d: 'M 154 71 L 154 49 L 140 49 L 140 13 L 130 23 L 71 23 L 58 10 L 45 10',
+        d: 'M 150 70 L 150 49 L 137 49 L 137 15 L 127 25 L 71 25 L 59 13 L 47 13',
       },
     ],
-    interchange: { x: 141, y: 18 },
-    crop: { x: 41, y: 6, w: 118, h: 98 },
+    interchange: { x: 118, y: 31 },
+    crop: { x: 43, y: 9, w: 115, h: 92 },
   },
   brussels: {
     mode: 'subway',
@@ -599,6 +604,33 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     interchange: { x: 70, y: 19 },
     crop: { x: 36, y: 6, w: 129, h: 98 },
   },
+  chongqing: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '15',
+        d: 'M 49 11 L 20 40 L 184 40 L 184 49 L 127 49 L 107 69 L 87 49 L 45 49 L 16 78',
+      },
+      {
+        track: 'blue',
+        ref: '9',
+        d: 'M 112 48 L 84 76 L 73 76 L 73 82 L 111 82 L 111 70 L 127 54 L 127 20',
+      },
+      {
+        track: 'green',
+        ref: '10',
+        d: 'M 107 97 L 107 28 L 100 21 L 107 28 L 135 28 L 103 60 L 103 91 L 96 98',
+      },
+      {
+        track: 'yellow',
+        ref: '环',
+        d: 'M 75 99 L 87 87 L 114 87 L 114 63 L 103 63 L 103 56 L 79 56 L 79 91',
+      },
+    ],
+    interchange: { x: 127, y: 49 },
+    crop: { x: 12, y: 7, w: 176, h: 96 },
+  },
   'new-delhi': {
     mode: 'subway',
     lines: [
@@ -649,6 +681,19 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     interchange: { x: 82, y: 64 },
     crop: { x: 57, y: 7, w: 86, h: 97 },
   },
+  manila: {
+    mode: 'light_rail',
+    lines: [
+      { track: 'pink', ref: '1', d: 'M 107 10 L 83 10 L 83 72 L 79 76 L 79 90 L 82 93 L 82 100' },
+      {
+        track: 'blue',
+        ref: '3',
+        d: 'M 96 75 L 105 75 L 116 64 L 116 58 L 121 53 L 121 43 L 100 22',
+      },
+    ],
+    interchange: { x: 79, y: 76 },
+    crop: { x: 75, y: 6, w: 50, h: 98 },
+  },
   seoul: {
     mode: 'subway',
     lines: [
@@ -668,23 +713,10 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     interchange: { x: 129, y: 75 },
     crop: { x: 24, y: 7, w: 153, h: 96 },
   },
-  manila: {
-    mode: 'light_rail',
-    lines: [
-      { track: 'pink', ref: '1', d: 'M 107 11 L 83 11 L 83 72 L 79 76 L 79 90 L 82 93 L 82 100' },
-      {
-        track: 'blue',
-        ref: '3',
-        d: 'M 96 76 L 105 76 L 116 65 L 116 59 L 121 54 L 121 44 L 100 23',
-      },
-    ],
-    interchange: { x: 79, y: 76 },
-    crop: { x: 75, y: 7, w: 50, h: 97 },
-  },
   's-o-paulo': {
     mode: 'subway',
     lines: [
-      { track: 'pink', ref: '1', d: 'M 94 12 L 84 22 L 84 35 L 79 40 L 79 62 L 84 67 L 84 98' },
+      { track: 'pink', ref: '1', d: 'M 84 99 L 84 68 L 79 63 L 79 41 L 85 35 L 85 22 L 95 12' },
       {
         track: 'blue',
         ref: '3',
@@ -693,8 +725,8 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
       { track: 'green', ref: '2', d: 'M 51 52 L 65 52 L 84 71 L 88 71 L 91 74 L 98 74 L 106 66' },
       { track: 'yellow', ref: '4', d: 'M 38 64 L 53 49 L 67 49 L 86 30' },
     ],
-    interchange: { x: 84, y: 35 },
-    crop: { x: 34, y: 8, w: 133, h: 94 },
+    interchange: { x: 85, y: 35 },
+    crop: { x: 34, y: 8, w: 133, h: 95 },
   },
   beijing: {
     mode: 'subway',
@@ -760,32 +792,82 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     interchange: { x: 76, y: 25 },
     crop: { x: 62, y: 7, w: 76, h: 96 },
   },
+  guangzhou: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '4',
+        d: 'M 114 32 L 104 42 L 129 67 L 129 76 L 152 99 L 159 99 L 162 96',
+      },
+      {
+        track: 'blue',
+        ref: '7',
+        d: 'M 82 61 L 85 64 L 89 60 L 89 54 L 92 51 L 119 51 L 119 41 L 127 33 L 127 11',
+      },
+      {
+        track: 'green',
+        ref: '11',
+        d: 'M 105 31 L 105 21 L 88 21 L 76 33 L 83 40 L 87 36 L 105 36',
+      },
+      { track: 'yellow', ref: 'F2', d: 'M 38 52 L 38 48 L 65 48 L 67 50 L 71 50 L 79 42 L 87 42' },
+    ],
+    interchange: { x: 83, y: 40 },
+    crop: { x: 34, y: 7, w: 132, h: 96 },
+  },
   kolkata: {
     mode: 'subway',
     lines: [
       {
         track: 'pink',
         ref: 'Blue',
-        d: 'M 93 11 L 106 11 L 106 28 L 86 48 L 86 86 L 99 99 L 109 99 L 109 97',
+        d: 'M 87 13 L 100 13 L 100 29 L 81 48 L 81 84 L 94 97 L 103 97 L 103 95',
       },
       {
         track: 'blue',
-        ref: 'Blue Line (Kavi Subhash → Dakshineshwar)',
-        d: 'M 113 98 L 113 100 L 103 100 L 90 87 L 90 49 L 110 29 L 110 12 L 97 12',
+        ref: 'Green',
+        d: 'M 85 58 L 85 51 L 80 46 L 89 55 L 92 52 L 109 52 L 109 46 L 113 42 L 118 47',
       },
       {
         track: 'green',
-        ref: 'Green',
-        d: 'M 86 57 L 86 49 L 79 49 L 89 59 L 92 56 L 110 56 L 110 50 L 115 45 L 121 51',
+        ref: 'Orange',
+        d: 'M 101 99 L 98 96 L 98 95 L 103 90 L 103 81 L 98 76 L 98 67 L 100 65',
       },
       {
         track: 'yellow',
-        ref: 'Orange',
-        d: 'M 112 93 L 109 90 L 109 89 L 115 83 L 115 74 L 110 69 L 110 60 L 112 58',
+        ref: 'Yellow',
+        d: 'M 121 12 L 121 14 L 117 18 L 112 18 L 109 21 L 105 17 L 105 15',
       },
     ],
-    interchange: { x: 86, y: 48 },
-    crop: { x: 75, y: 7, w: 50, h: 97 },
+    interchange: { x: 100, y: 13 },
+    crop: { x: 76, y: 8, w: 49, h: 95 },
+  },
+  istanbul: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'M1A',
+        d: 'M 109 84 L 93 68 L 86 68 L 83 65 L 83 91 L 61 91 L 55 97 L 55 100',
+      },
+      {
+        track: 'blue',
+        ref: 'M2',
+        d: 'M 112 88 L 128 72 L 128 58 L 137 49 L 137 32 L 142 27 L 142 13 L 145 10',
+      },
+      {
+        track: 'green',
+        ref: 'M7',
+        d: 'M 55 61 L 65 61 L 79 47 L 85 47 L 88 44 L 94 50 L 112 50 L 118 56 L 123 56',
+      },
+      {
+        track: 'yellow',
+        ref: 'M1B',
+        d: 'M 66 69 L 68 67 L 77 67 L 83 61 L 87 65 L 87 59 L 87 63 L 94 63 L 110 79',
+      },
+    ],
+    interchange: { x: 109, y: 84 },
+    crop: { x: 51, y: 6, w: 98, h: 98 },
   },
   tehran: {
     mode: 'subway',
@@ -810,55 +892,22 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     interchange: { x: 126, y: 28 },
     crop: { x: 47, y: 6, w: 107, h: 98 },
   },
-  istanbul: {
+  'thanh-ph-h-ch-minh': {
     mode: 'subway',
     lines: [
       {
         track: 'pink',
-        ref: 'M5',
-        d: 'M 186 95 L 172 95 L 157 80 L 111 80 L 104 87 L 93 76 L 85 76 L 165 76',
+        ref: 'L1',
+        d: 'M 100 71 L 106 65 L 128 65 L 131 62 L 131 50 L 170 11 L 91 90',
       },
       {
         track: 'blue',
-        ref: 'M1A',
-        d: 'M 65 82 L 51 68 L 44 68 L 41 65 L 41 88 L 20 88 L 15 93 L 15 96',
-      },
-      {
-        track: 'green',
-        ref: 'M2',
-        d: 'M 58 88 L 73 73 L 73 60 L 81 52 L 81 36 L 86 31 L 86 18 L 89 15',
-      },
-      {
-        track: 'yellow',
-        ref: 'M7',
-        d: 'M 15 53 L 24 53 L 37 40 L 43 40 L 46 37 L 51 42 L 68 42 L 74 48 L 79 48',
+        ref: 'L2',
+        d: 'M 50 59 L 50 69 L 80 99 L 82 99 L 39 56 L 35 60 L 31 60 L 39 60 L 43 64',
       },
     ],
-    interchange: { x: 81, y: 52 },
-    crop: { x: 11, y: 11, w: 179, h: 89 },
-  },
-  guangzhou: {
-    mode: 'subway',
-    lines: [
-      {
-        track: 'pink',
-        ref: '4',
-        d: 'M 114 32 L 104 42 L 129 67 L 129 76 L 152 99 L 159 99 L 162 96',
-      },
-      {
-        track: 'blue',
-        ref: '7',
-        d: 'M 82 61 L 85 64 L 89 60 L 89 54 L 92 51 L 119 51 L 119 41 L 127 33 L 127 11',
-      },
-      {
-        track: 'green',
-        ref: '11',
-        d: 'M 105 31 L 105 21 L 88 21 L 76 33 L 83 40 L 87 36 L 105 36',
-      },
-      { track: 'yellow', ref: 'F2', d: 'M 38 52 L 38 48 L 65 48 L 67 50 L 71 50 L 79 42 L 87 42' },
-    ],
-    interchange: { x: 83, y: 40 },
-    crop: { x: 34, y: 7, w: 132, h: 96 },
+    interchange: { x: 131, y: 62 },
+    crop: { x: 27, y: 7, w: 147, h: 96 },
   },
   'rio-de-janeiro': {
     mode: 'subway',
@@ -884,22 +933,22 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
       {
         track: 'pink',
         ref: '12',
-        d: 'M 61 11 L 53 19 L 46 19 L 46 33 L 53 40 L 53 49 L 81 77 L 81 89 L 71 99',
+        d: 'M 40 16 L 33 23 L 26 23 L 26 37 L 33 44 L 33 52 L 59 78 L 59 90 L 50 99',
       },
-      { track: 'blue', ref: '13', d: 'M 94 78 L 94 56 L 90 52 L 90 38 L 90 90 L 93 93' },
+      { track: 'blue', ref: '13', d: 'M 76 97 L 73 94 L 73 31 L 68 26 L 62 26 L 56 20 L 56 11' },
       {
         track: 'green',
-        ref: '2',
-        d: 'M 97 82 L 97 86 L 89 86 L 89 95 L 103 81 L 117 81 L 121 85 L 155 85',
+        ref: '2;8',
+        d: 'M 73 90 L 64 90 L 64 99 L 77 86 L 109 86 L 120 75 L 139 75 L 148 66 L 175 66',
       },
       {
         track: 'yellow',
         ref: '7',
-        d: 'M 135 68 L 144 68 L 131 68 L 131 80 L 122 80 L 111 69 L 97 69 L 97 62 L 105 62',
+        d: 'M 111 69 L 119 69 L 107 69 L 107 81 L 98 81 L 87 70 L 74 70 L 74 64 L 81 64',
       },
     ],
-    interchange: { x: 94, y: 78 },
-    crop: { x: 42, y: 7, w: 117, h: 96 },
+    interchange: { x: 59, y: 90 },
+    crop: { x: 22, y: 7, w: 157, h: 96 },
   },
   moscow: {
     mode: 'subway',
@@ -938,27 +987,33 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
         d: 'M 79 88 L 91 76 L 91 69 L 93 69 L 93 43 L 91 41 L 85 41 L 85 32 L 64 11',
       },
       { track: 'green', ref: 'Yellow', d: 'M 126 100 L 124 98 L 124 93 L 101 70 L 86 70 L 86 69' },
+      { track: 'yellow', ref: 'Pink', d: 'M 101 61 L 101 69 L 102 70 L 102 82' },
     ],
     interchange: { x: 91, y: 69 },
     crop: { x: 52, y: 7, w: 97, h: 97 },
   },
-  bangalore: {
+  wuhan: {
     mode: 'subway',
     lines: [
       {
         track: 'pink',
-        ref: 'Purple',
-        d: 'M 56 80 L 79 57 L 79 48 L 108 48 L 124 32 L 136 44 L 145 35',
+        ref: '12',
+        d: 'M 125 56 L 115 46 L 102 46 L 93 55 L 93 65 L 82 76 L 101 95 L 101 59',
+      },
+      { track: 'blue', ref: '3', d: 'M 103 62 L 95 62 L 95 65 L 71 89 L 107 53 L 107 44 L 102 39' },
+      {
+        track: 'green',
+        ref: '1',
+        d: 'M 93 55 L 105 43 L 105 33 L 105 60 L 94 71 L 88 71 L 74 57 L 67 57 L 67 45',
       },
       {
-        track: 'blue',
-        ref: 'Green',
-        d: 'M 79 88 L 91 76 L 91 69 L 93 69 L 93 43 L 91 41 L 85 41 L 85 32 L 64 11',
+        track: 'yellow',
+        ref: '2',
+        d: 'M 87 16 L 91 12 L 86 17 L 106 37 L 97 37 L 97 57 L 121 81 L 133 81 L 133 99',
       },
-      { track: 'green', ref: 'Yellow', d: 'M 126 100 L 124 98 L 124 93 L 101 70 L 86 70 L 86 69' },
     ],
-    interchange: { x: 91, y: 69 },
-    crop: { x: 52, y: 7, w: 97, h: 97 },
+    interchange: { x: 101, y: 59 },
+    crop: { x: 63, y: 8, w: 74, h: 95 },
   },
   'delhi-in-6u0by': {
     mode: 'subway',
@@ -979,6 +1034,46 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     interchange: { x: 102, y: 65 },
     crop: { x: 43, y: 8, w: 115, h: 95 },
   },
+  bogota: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'Línea 1',
+        d: 'M 80 43 L 119 82 L 119 45 L 119 81 L 84 46 L 142 46 L 106 82 L 91 67 L 124 100',
+      },
+      {
+        track: 'blue',
+        ref: 'Línea 2',
+        d: 'M 146 53 L 125 32 L 133 24 L 120 11 L 114 11 L 120 11 L 133 24 L 125 32 L 146 53',
+      },
+      {
+        track: 'green',
+        ref: 'Línea 3',
+        d: 'M 136 48 L 107 77 L 61 77 L 61 88 L 54 81 L 112 81 L 142 51',
+      },
+    ],
+    interchange: { x: 142, y: 51 },
+    crop: { x: 50, y: 7, w: 100, h: 97 },
+  },
+  chennai: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '2A',
+        d: 'M 169 16 L 150 16 L 145 11 L 128 11 L 128 22 L 137 31 L 137 73 L 110 100',
+      },
+      {
+        track: 'blue',
+        ref: '2',
+        d: 'M 171 21 L 152 21 L 147 16 L 130 16 L 130 27 L 142 27 L 142 79 L 140 81',
+      },
+      { track: 'green', ref: '4', d: 'M 29 49 L 84 49 L 86 47 L 102 47 L 107 42 L 124 42' },
+    ],
+    interchange: { x: 169, y: 16 },
+    crop: { x: 25, y: 7, w: 150, h: 97 },
+  },
   lima: {
     mode: 'subway',
     lines: [
@@ -987,46 +1082,6 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     ],
     interchange: { x: 86, y: 34 },
     crop: { x: 82, y: 6, w: 37, h: 98 },
-  },
-  chennai: {
-    mode: 'subway',
-    lines: [
-      {
-        track: 'pink',
-        ref: '2A',
-        d: 'M 129 16 L 110 16 L 105 11 L 88 11 L 88 22 L 97 31 L 97 73 L 70 100',
-      },
-      {
-        track: 'blue',
-        ref: '2',
-        d: 'M 131 21 L 112 21 L 107 16 L 90 16 L 90 27 L 102 27 L 102 79 L 100 81',
-      },
-    ],
-    interchange: { x: 129, y: 16 },
-    crop: { x: 66, y: 7, w: 69, h: 97 },
-  },
-  'untitled-34': {
-    mode: 'subway',
-    lines: [
-      { track: 'pink', ref: '3', d: 'M 105 75 L 105 92 L 137 92 L 79 34 L 58 34 L 47 45 L 30 28' },
-      {
-        track: 'blue',
-        ref: '5',
-        d: 'M 165 61 L 170 66 L 161 57 L 147 71 L 99 71 L 80 90 L 61 90 L 46 75',
-      },
-      {
-        track: 'green',
-        ref: '4',
-        d: 'M 152 11 L 129 34 L 122 27 L 110 39 L 110 55 L 102 63 L 102 70 L 91 70 L 91 99',
-      },
-      {
-        track: 'yellow',
-        ref: '2',
-        d: 'M 95 69 L 114 69 L 132 87 L 72 87 L 72 77 L 82 67 L 101 67',
-      },
-    ],
-    interchange: { x: 102, y: 70 },
-    crop: { x: 26, y: 7, w: 148, h: 96 },
   },
   chicago: {
     mode: 'subway',
@@ -1055,148 +1110,43 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     interchange: { x: 129, y: 46 },
     crop: { x: 61, y: 7, w: 78, h: 97 },
   },
-  'ciudad-de-mexico': {
+  changchun: {
     mode: 'subway',
     lines: [
-      {
-        track: 'pink',
-        ref: '12',
-        d: 'M 142 98 L 137 93 L 120 93 L 116 89 L 103 89 L 103 77 L 84 77 L 81 74 L 68 74',
-      },
+      { track: 'pink', ref: '2', d: 'M 34 72 L 34 58 L 48 44 L 93 44 L 96 41 L 171 41' },
       {
         track: 'blue',
-        ref: '8',
-        d: 'M 102 60 L 97 55 L 91 55 L 91 41 L 106 56 L 106 74 L 115 74 L 124 83',
+        ref: '6',
+        d: 'M 30 62 L 40 52 L 68 80 L 68 87 L 95 87 L 100 92 L 106 92 L 106 99 L 131 99',
       },
-      {
-        track: 'green',
-        ref: '1',
-        d: 'M 88 47 L 96 47 L 99 44 L 112 57 L 112 54 L 69 54 L 64 59 L 58 59',
-      },
-      { track: 'yellow', ref: '7', d: 'M 73 77 L 73 32 L 71 30 L 71 21 L 66 16 L 66 13' },
-    ],
-    interchange: { x: 103, y: 77 },
-    crop: { x: 54, y: 9, w: 92, h: 93 },
-  },
-  'distrito-federal': {
-    mode: 'subway',
-    lines: [
-      {
-        track: 'pink',
-        ref: '1',
-        d: 'M 103 42 L 113 42 L 116 39 L 132 55 L 132 51 L 80 51 L 73 58 L 66 58',
-      },
-      {
-        track: 'blue',
-        ref: '3',
-        d: 'M 87 99 L 87 94 L 84 91 L 84 85 L 98 71 L 98 54 L 100 52 L 100 25 L 113 12',
-      },
-      {
-        track: 'green',
-        ref: '8',
-        d: 'M 111 67 L 104 60 L 97 60 L 97 43 L 115 61 L 115 84 L 125 84 L 135 94',
-      },
+      { track: 'green', ref: '1', d: 'M 80 12 L 80 92' },
       {
         track: 'yellow',
-        ref: '2',
-        d: 'M 65 29 L 66 28 L 81 28 L 89 36 L 105 36 L 105 83 L 107 83',
-      },
-    ],
-    interchange: { x: 132, y: 51 },
-    crop: { x: 61, y: 8, w: 78, h: 95 },
-  },
-  greenwich: {
-    mode: 'subway',
-    lines: [
-      {
-        track: 'pink',
-        ref: 'Piccadilly',
-        d: 'M 11 47 L 17 47 L 23 41 L 36 41 L 55 60 L 55 67 L 59 71 L 72 71',
-      },
-      {
-        track: 'blue',
-        ref: 'District',
-        d: 'M 190 61 L 151 61 L 147 57 L 105 57 L 97 65 L 69 65 L 60 74',
-      },
-      {
-        track: 'green',
-        ref: 'Central',
-        d: 'M 63 65 L 65 67 L 96 67 L 101 62 L 111 62 L 124 49 L 142 49 L 142 37',
-      },
-      {
-        track: 'yellow',
-        ref: 'Victoria',
-        d: 'M 118 30 L 108 30 L 100 38 L 100 48 L 92 56 L 92 67 L 96 71 L 96 78 L 98 80',
-      },
-    ],
-    interchange: { x: 97, y: 65 },
-    crop: { x: 7, y: 26, w: 187, h: 58 },
-  },
-  'new-york-city': {
-    mode: 'light_rail',
-    lines: [
-      {
-        track: 'pink',
-        ref: 'HBLR',
-        d: 'M 170 12 L 185 27 L 145 67 L 153 67 L 153 92 L 135 92 L 128 99 L 104 99',
-      },
-      {
-        track: 'blue',
-        ref: 'NLR',
-        d: 'M 24 19 L 37 19 L 31 25 L 31 31 L 22 40 L 22 54 L 26 58 L 26 63 L 37 74',
-      },
-      {
-        track: 'green',
         ref: '7',
-        d: 'M 34 67 L 19 67 L 19 62 L 15 58 L 15 44 L 24 35 L 24 29 L 30 23 L 17 23',
+        d: 'M 34 59 L 54 59 L 61 52 L 65 56 L 113 56 L 114 55 L 114 42',
       },
     ],
-    interchange: { x: 31, y: 25 },
-    crop: { x: 11, y: 8, w: 178, h: 95 },
+    interchange: { x: 34, y: 58 },
+    crop: { x: 26, y: 8, w: 149, h: 95 },
   },
-  'greater-london': {
+  kunming: {
     mode: 'subway',
     lines: [
       {
         track: 'pink',
-        ref: 'Central',
-        d: 'M 62 60 L 68 54 L 78 64 L 122 64 L 130 56 L 127 53 L 133 47 L 151 47 L 151 34',
+        ref: '4',
+        d: 'M 126 98 L 108 98 L 98 88 L 101 85 L 101 51 L 84 34 L 59 34 L 59 28',
       },
       {
         track: 'blue',
-        ref: 'Circle',
-        d: 'M 82 74 L 82 68 L 87 63 L 107 63 L 116 72 L 91 72 L 86 67 L 91 62',
+        ref: '5',
+        d: 'M 94 32 L 89 37 L 80 37 L 80 49 L 68 61 L 72 65 L 78 65 L 78 77 L 84 83',
       },
-      {
-        track: 'green',
-        ref: 'Jubilee',
-        d: 'M 50 37 L 59 46 L 59 55 L 84 55 L 99 70 L 130 70 L 133 67 L 133 54',
-      },
-      {
-        track: 'yellow',
-        ref: 'Northern',
-        d: 'M 83 12 L 89 18 L 89 29 L 102 42 L 102 57 L 114 57 L 114 64 L 83 95 L 83 99',
-      },
+      { track: 'green', ref: '3', d: 'M 102 48 L 78 48 L 75 45 L 59 45 L 48 56 L 48 64' },
+      { track: 'yellow', ref: '6', d: 'M 95 43 L 93 43 L 103 43 L 110 36 L 129 36 L 153 12' },
     ],
-    interchange: { x: 62, y: 60 },
-    crop: { x: 46, y: 8, w: 109, h: 95 },
-  },
-  'kuala-lumpur': {
-    mode: 'subway',
-    lines: [
-      {
-        track: 'pink',
-        ref: '12',
-        d: 'M 75 27 L 75 18 L 86 18 L 92 12 L 110 30 L 110 73 L 96 87 L 96 99',
-      },
-      {
-        track: 'blue',
-        ref: '9',
-        d: 'M 126 82 L 126 60 L 119 53 L 119 34 L 104 34 L 98 40 L 90 32 L 79 32 L 79 25',
-      },
-    ],
-    interchange: { x: 75, y: 27 },
-    crop: { x: 71, y: 8, w: 59, h: 95 },
+    interchange: { x: 102, y: 48 },
+    crop: { x: 44, y: 8, w: 113, h: 94 },
   },
   baghdad: {
     mode: 'subway',
@@ -1221,6 +1171,23 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     interchange: { x: 72, y: 16 },
     crop: { x: 49, y: 7, w: 103, h: 96 },
   },
+  'kuala-lumpur': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '12',
+        d: 'M 75 27 L 75 18 L 86 18 L 92 12 L 110 30 L 110 73 L 96 87 L 96 99',
+      },
+      {
+        track: 'blue',
+        ref: '9',
+        d: 'M 126 82 L 126 60 L 119 53 L 119 34 L 104 34 L 98 40 L 90 32 L 79 32 L 79 25',
+      },
+    ],
+    interchange: { x: 75, y: 27 },
+    crop: { x: 71, y: 8, w: 59, h: 95 },
+  },
   hanoi: {
     mode: 'subway',
     lines: [
@@ -1236,26 +1203,22 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
       {
         track: 'pink',
         ref: 'TML',
-        d: 'M 25 33 L 47 11 L 70 11 L 136 77 L 154 59 L 139 44 L 168 15 L 175 15',
+        d: 'M 25 34 L 47 12 L 70 12 L 136 78 L 154 60 L 139 45 L 168 16 L 175 16',
       },
       {
         track: 'blue',
         ref: 'KTL',
-        d: 'M 142 73 L 136 73 L 136 60 L 149 60 L 155 66 L 155 74 L 166 85 L 171 80',
+        d: 'M 142 74 L 136 74 L 136 61 L 149 61 L 155 67 L 155 75 L 166 86 L 171 81',
       },
-      {
-        track: 'green',
-        ref: 'ISL',
-        d: 'M 103 95 L 130 95 L 140 85 L 148 93 L 154 93 L 156 95 L 152 99',
-      },
+      { track: 'green', ref: 'ISL', d: 'M 99 95 L 132 95 L 135 92 L 155 92 L 157 94 L 153 98' },
       {
         track: 'yellow',
         ref: 'TWL',
-        d: 'M 129 86 L 133 86 L 133 63 L 126 56 L 115 56 L 112 53 L 112 44 L 105 37',
+        d: 'M 129 87 L 133 87 L 133 64 L 126 57 L 115 57 L 112 54 L 112 45 L 105 38',
       },
     ],
-    interchange: { x: 136, y: 77 },
-    crop: { x: 21, y: 7, w: 158, h: 96 },
+    interchange: { x: 136, y: 78 },
+    crop: { x: 21, y: 8, w: 158, h: 94 },
   },
   houston: {
     mode: 'light_rail',
@@ -1279,6 +1242,25 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     interchange: { x: 100, y: 50 },
     crop: { x: 66, y: 7, w: 68, h: 97 },
   },
+  santiago: {
+    mode: 'subway',
+    lines: [
+      { track: 'pink', ref: 'L5', d: 'M 121 70 L 113 62 L 113 31 L 73 31 L 73 43 L 64 52 L 64 59' },
+      {
+        track: 'blue',
+        ref: 'L2',
+        d: 'M 102 33 L 107 33 L 107 13 L 105 11 L 105 51 L 107 53 L 107 100',
+      },
+      { track: 'green', ref: 'L3', d: 'M 137 52 L 104 52 L 104 29 L 95 20 L 95 13 L 80 13' },
+      {
+        track: 'yellow',
+        ref: 'L6',
+        d: 'M 117 39 L 112 44 L 96 44 L 94 46 L 91 46 L 123 46 L 123 28 L 124 27',
+      },
+    ],
+    interchange: { x: 102, y: 33 },
+    crop: { x: 60, y: 7, w: 81, h: 97 },
+  },
   taipei: {
     mode: 'subway',
     lines: [
@@ -1290,7 +1272,7 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
       {
         track: 'blue',
         ref: 'BL',
-        d: 'M 164 33 L 150 33 L 144 39 L 102 39 L 96 45 L 79 45 L 54 70 L 54 81 L 39 96',
+        d: 'M 165 33 L 151 33 L 145 39 L 103 39 L 97 45 L 80 45 L 55 70 L 55 81 L 40 96',
       },
       {
         track: 'green',
@@ -1306,70 +1288,32 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     interchange: { x: 100, y: 45 },
     crop: { x: 28, y: 7, w: 145, h: 96 },
   },
-  riyadh: {
-    mode: 'subway',
-    lines: [
-      { track: 'pink', ref: '6', d: 'M 83 31 L 83 29 L 100 12 L 106 18 L 114 10 L 142 38 L 82 38' },
-      {
-        track: 'blue',
-        ref: '1',
-        d: 'M 125 88 L 132 95 L 121 84 L 117 88 L 114 85 L 114 68 L 83 37 L 83 15 L 83 37',
-      },
-      {
-        track: 'green',
-        ref: '3',
-        d: 'M 142 36 L 115 63 L 115 73 L 105 83 L 94 83 L 77 100 L 73 96 L 59 96',
-      },
-      {
-        track: 'yellow',
-        ref: '2',
-        d: 'M 83 48 L 85 46 L 97 46 L 124 19 L 128 19 L 137 10 L 140 13 L 141 13',
-      },
-    ],
-    interchange: { x: 83, y: 31 },
-    crop: { x: 55, y: 6, w: 91, h: 98 },
-  },
-  santiago: {
-    mode: 'subway',
-    lines: [
-      { track: 'pink', ref: 'L5', d: 'M 112 72 L 105 65 L 105 37 L 70 37 L 70 48 L 62 56 L 62 63' },
-      {
-        track: 'blue',
-        ref: 'L2',
-        d: 'M 97 38 L 101 38 L 101 20 L 100 19 L 100 55 L 102 57 L 102 100',
-      },
-      { track: 'green', ref: 'L3', d: 'M 128 55 L 98 55 L 98 35 L 90 27 L 90 21 L 76 21' },
-      { track: 'yellow', ref: 'L7', d: 'M 70 27 L 70 35 L 108 35 L 121 22 L 128 22 L 139 11' },
-    ],
-    interchange: { x: 105, y: 37 },
-    crop: { x: 58, y: 7, w: 85, h: 97 },
-  },
   'washington-d-c': {
     mode: 'subway',
     lines: [
       {
         track: 'pink',
         ref: 'B',
-        d: 'M 136 67 L 109 67 L 105 71 L 86 71 L 96 81 L 96 92 L 75 92 L 69 98',
+        d: 'M 136 66 L 109 66 L 105 70 L 86 70 L 96 80 L 96 91 L 75 91 L 69 97',
       },
       {
         track: 'blue',
         ref: 'Y',
-        d: 'M 85 98 L 93 90 L 93 79 L 99 73 L 99 59 L 104 54 L 112 54 L 120 46 L 120 35',
+        d: 'M 85 98 L 93 90 L 93 78 L 99 72 L 99 58 L 104 53 L 112 53 L 120 45 L 120 34',
       },
       {
         track: 'green',
         ref: 'R',
-        d: 'M 64 13 L 79 28 L 79 59 L 82 59 L 92 69 L 98 69 L 98 59 L 83 44 L 83 26',
+        d: 'M 83 26 L 83 43 L 98 58 L 98 68 L 92 68 L 82 58 L 79 58 L 79 27 L 64 12',
       },
       {
         track: 'yellow',
         ref: 'G',
-        d: 'M 123 37 L 123 48 L 105 48 L 99 54 L 99 69 L 104 69 L 104 79 L 110 73 L 118 81',
+        d: 'M 123 36 L 123 47 L 105 47 L 99 53 L 99 68 L 104 68 L 104 78 L 110 72 L 118 80',
       },
     ],
-    interchange: { x: 99, y: 73 },
-    crop: { x: 60, y: 9, w: 80, h: 93 },
+    interchange: { x: 99, y: 72 },
+    crop: { x: 60, y: 8, w: 80, h: 94 },
   },
   philadelphia: {
     mode: 'subway',
@@ -1379,7 +1323,7 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
         ref: 'L',
         d: 'M 64 42 L 65 41 L 66 42 L 100 42 L 100 38 L 102 36 L 102 27 L 118 11',
       },
-      { track: 'blue', ref: 'B1', d: 'M 97 70 L 97 14 L 98 14 L 99 15 L 100 15 L 100 14' },
+      { track: 'blue', ref: 'B1', d: 'M 97 69 L 97 14 L 98 14 L 99 15 L 100 15 L 100 14' },
       {
         track: 'green',
         ref: 'PATCO',
@@ -1396,26 +1340,53 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
       {
         track: 'pink',
         ref: 'NSL',
-        d: 'M 39 54 L 47 46 L 47 11 L 86 11 L 93 18 L 93 34 L 110 51 L 110 82 L 126 98',
+        d: 'M 48 51 L 48 11 L 83 11 L 90 18 L 90 32 L 105 47 L 105 75 L 120 90',
       },
       {
         track: 'blue',
-        ref: 'DTL',
-        d: 'M 80 31 L 80 52 L 109 81 L 109 94 L 103 88 L 122 69 L 152 69 L 152 59 L 162 69',
+        ref: 'TEL',
+        d: 'M 146 78 L 111 78 L 111 89 L 93 71 L 103 61 L 94 52 L 102 44 L 74 16',
       },
       {
         track: 'green',
-        ref: 'TEL',
-        d: 'M 147 87 L 108 87 L 108 100 L 88 80 L 100 68 L 90 58 L 99 49 L 67 17',
+        ref: 'CCL',
+        d: 'M 98 91 L 98 100 L 84 100 L 69 85 L 100 54 L 122 54 L 122 66 L 111 77',
       },
       {
         track: 'yellow',
-        ref: 'CCL',
-        d: 'M 105 89 L 105 100 L 90 100 L 74 84 L 108 50 L 132 50 L 132 63 L 120 75',
+        ref: 'DTL',
+        d: 'M 80 25 L 80 44 L 106 70 L 106 82 L 100 76 L 117 59 L 144 59 L 144 50 L 153 59',
       },
     ],
-    interchange: { x: 108, y: 87 },
-    crop: { x: 35, y: 7, w: 131, h: 97 },
+    interchange: { x: 105, y: 47 },
+    crop: { x: 44, y: 7, w: 113, h: 97 },
+  },
+  yangon: {
+    mode: 'light_rail',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'Circular',
+        d: 'M 82 59 L 70 59 L 70 12 L 82 12 L 87 17 L 84 20 L 84 63',
+      },
+      {
+        track: 'blue',
+        ref: 'Thilawa',
+        d: 'M 117 91 L 124 98 L 116 90 L 124 82 L 124 69 L 112 57 L 116 53 L 105 42 L 83 64',
+      },
+      {
+        track: 'green',
+        ref: 'Eastern University',
+        d: 'M 126 80 L 108 62 L 112 58 L 101 47 L 79 69',
+      },
+      {
+        track: 'yellow',
+        ref: 'Ywar Thar Gyi',
+        d: 'M 130 14 L 97 47 L 105 39 L 105 36 L 94 47 L 94 53 L 91 56 L 88 56',
+      },
+    ],
+    interchange: { x: 82, y: 59 },
+    crop: { x: 66, y: 8, w: 68, h: 94 },
   },
   ankara: {
     mode: 'subway',
@@ -1435,33 +1406,6 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     ],
     interchange: { x: 144, y: 65 },
     crop: { x: 32, y: 7, w: 136, h: 97 },
-  },
-  yangon: {
-    mode: 'light_rail',
-    lines: [
-      {
-        track: 'pink',
-        ref: 'Circular',
-        d: 'M 82 58 L 70 58 L 70 11 L 82 11 L 87 16 L 84 19 L 84 62',
-      },
-      {
-        track: 'blue',
-        ref: 'Thilawa',
-        d: 'M 123 69 L 123 83 L 115 91 L 123 99 L 123 65 L 112 54 L 116 50 L 105 39 L 83 61',
-      },
-      {
-        track: 'green',
-        ref: 'Eastern University',
-        d: 'M 120 73 L 127 80 L 106 59 L 110 55 L 99 44 L 77 66',
-      },
-      {
-        track: 'yellow',
-        ref: 'Ywar Thar Gyi',
-        d: 'M 130 13 L 97 46 L 105 38 L 105 35 L 94 46 L 94 52 L 91 55 L 88 55',
-      },
-    ],
-    interchange: { x: 82, y: 58 },
-    crop: { x: 66, y: 7, w: 68, h: 96 },
   },
   'saint-petersburg': {
     mode: 'subway',
@@ -1492,21 +1436,21 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
       {
         track: 'pink',
         ref: '3',
-        d: 'M 92 44 L 85 44 L 85 54 L 74 54 L 87 67 L 107 67 L 107 41 L 102 36 L 97 41',
+        d: 'M 106 71 L 106 45 L 101 40 L 87 40 L 87 50 L 76 50 L 89 63 L 110 63',
       },
       {
         track: 'blue',
         ref: '2',
-        d: 'M 77 12 L 77 23 L 83 29 L 83 40 L 87 44 L 91 40 L 109 58 L 126 58',
+        d: 'M 76 12 L 76 23 L 82 29 L 82 40 L 86 44 L 90 40 L 108 58 L 125 58',
       },
       {
         track: 'green',
         ref: '1',
-        d: 'M 113 43 L 106 43 L 88 61 L 88 86 L 89 87 L 89 90 L 95 96 L 92 99',
+        d: 'M 112 43 L 105 43 L 87 61 L 87 86 L 88 87 L 88 90 L 94 96 L 91 99',
       },
     ],
-    interchange: { x: 92, y: 44 },
-    crop: { x: 70, y: 8, w: 60, h: 95 },
+    interchange: { x: 106, y: 45 },
+    crop: { x: 72, y: 8, w: 57, h: 95 },
   },
   caracas: {
     mode: 'subway',
@@ -1514,28 +1458,45 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
       {
         track: 'pink',
         ref: 'L1',
-        d: 'M 159 38 L 148 38 L 138 28 L 122 28 L 115 21 L 101 21 L 92 12 L 92 18 L 88 18',
+        d: 'M 159 37 L 148 37 L 138 27 L 122 27 L 115 20 L 101 20 L 92 11 L 92 17 L 88 17',
       },
-      { track: 'blue', ref: 'L4', d: 'M 117 23 L 115 21 L 98 21 L 70 49 L 70 57 L 73 60 L 79 60' },
-      { track: 'green', ref: 'L2', d: 'M 98 17 L 98 19 L 69 48 L 69 57 L 78 57' },
-      { track: 'yellow', ref: 'T1', d: 'M 43 99 L 41 97 L 41 94 L 49 86 L 49 77 L 60 66 L 60 60' },
+      { track: 'blue', ref: 'L4', d: 'M 117 22 L 115 20 L 98 20 L 70 48 L 70 56 L 73 59 L 79 59' },
+      { track: 'green', ref: 'L2', d: 'M 98 16 L 98 18 L 69 47 L 69 56 L 78 56' },
+      {
+        track: 'yellow',
+        ref: 'T1',
+        d: 'M 58 57 L 56 59 L 59 62 L 59 67 L 50 76 L 50 85 L 42 93 L 42 97 L 44 99',
+      },
     ],
-    interchange: { x: 101, y: 21 },
-    crop: { x: 37, y: 8, w: 126, h: 95 },
+    interchange: { x: 101, y: 20 },
+    crop: { x: 38, y: 7, w: 125, h: 96 },
   },
   guadalajara: {
     mode: 'light_rail',
     lines: [
-      { track: 'pink', ref: 'TL-1', d: 'M 90 48 L 104 34 L 104 11' },
-      { track: 'blue', ref: 'TL-2', d: 'M 124 35 L 123 35 L 122 34 L 100 34' },
+      { track: 'pink', ref: 'TL-1', d: 'M 88 48 L 102 34 L 102 11' },
+      { track: 'blue', ref: 'TL-2', d: 'M 125 36 L 124 36 L 123 35 L 101 35' },
       {
         track: 'green',
         ref: 'TL-4',
-        d: 'M 104 58 L 104 63 L 87 80 L 87 89 L 84 92 L 84 95 L 80 99 L 78 97 L 77 97',
+        d: 'M 102 58 L 102 63 L 85 80 L 85 89 L 82 92 L 82 95 L 78 99 L 76 97 L 75 97',
       },
     ],
-    interchange: { x: 104, y: 34 },
-    crop: { x: 73, y: 7, w: 55, h: 96 },
+    interchange: { x: 102, y: 34 },
+    crop: { x: 71, y: 7, w: 58, h: 96 },
+  },
+  'addis-ababa': {
+    mode: 'light_rail',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'S-N',
+        d: 'M 55 14 L 58 11 L 54 15 L 40 15 L 40 35 L 62 35 L 62 96 L 58 100',
+      },
+      { track: 'blue', ref: 'E-W', d: 'M 34 33 L 79 33 L 86 26 L 166 26' },
+    ],
+    interchange: { x: 40, y: 35 },
+    crop: { x: 30, y: 7, w: 140, h: 97 },
   },
   alexandria: {
     mode: 'tram',
@@ -1566,14 +1527,13 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
       {
         track: 'pink',
         ref: 'B',
-        d: 'M 37 11 L 40 11 L 40 14 L 45 14 L 45 40 L 54 40 L 55 41 L 55 100',
+        d: 'M 37 11 L 39 11 L 39 14 L 44 14 L 44 40 L 53 40 L 54 41 L 54 100',
       },
-      { track: 'blue', ref: 'A', d: 'M 164 81 L 114 81 L 106 73 L 106 69 L 101 64 L 56 64' },
-      { track: 'green', ref: 'DPH 3rd', d: 'M 50 69 L 54 69 L 54 68 L 50 68' },
-      { track: 'yellow', ref: 'DPH 5th', d: 'M 55 61 L 59 61 L 59 60 L 55 60' },
+      { track: 'blue', ref: 'A', d: 'M 56 64 L 100 64 L 105 69 L 105 73 L 113 81 L 163 81' },
+      { track: 'green', ref: 'DPH', d: 'M 51 68 L 50 68 L 50 69 L 54 69 L 54 68 L 51 68' },
     ],
     interchange: { x: 56, y: 64 },
-    crop: { x: 33, y: 7, w: 135, h: 97 },
+    crop: { x: 33, y: 7, w: 134, h: 97 },
   },
   monterrey: {
     mode: 'subway',
@@ -1592,25 +1552,29 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
   rome: {
     mode: 'subway',
     lines: [
-      { track: 'pink', ref: 'B', d: 'M 86 41 L 91 46 L 86 41 L 84 43 L 110 17 L 122 17 L 126 13' },
+      {
+        track: 'pink',
+        ref: 'B',
+        d: 'M 89 44 L 94 49 L 88 43 L 86 45 L 91 40 L 91 26 L 102 15 L 119 15 L 124 10',
+      },
       {
         track: 'blue',
         ref: 'A',
-        d: 'M 129 51 L 106 28 L 106 21 L 102 21 L 98 17 L 89 17 L 84 22 L 80 18',
+        d: 'M 131 49 L 107 25 L 107 18 L 102 18 L 98 14 L 88 14 L 83 19 L 79 15',
       },
       {
         track: 'green',
         ref: 'C',
-        d: 'M 98 30 L 96 28 L 99 31 L 117 31 L 119 33 L 119 38 L 163 38',
+        d: 'M 97 26 L 95 24 L 99 28 L 118 28 L 121 31 L 121 36 L 168 36',
       },
       {
         track: 'yellow',
         ref: 'Metromare',
-        d: 'M 48 98 L 38 88 L 38 82 L 62 58 L 73 58 L 93 38 L 93 26',
+        d: 'M 44 100 L 33 89 L 33 83 L 59 57 L 71 57 L 92 36 L 92 23',
       },
     ],
-    interchange: { x: 110, y: 17 },
-    crop: { x: 34, y: 9, w: 133, h: 93 },
+    interchange: { x: 91, y: 26 },
+    crop: { x: 29, y: 6, w: 143, h: 98 },
   },
   'medell-n': {
     mode: 'subway',
@@ -1684,44 +1648,22 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
       {
         track: 'pink',
         ref: 'DT;Z;TS;TN',
-        d: 'M 80 12 L 80 47 L 84 51 L 84 57 L 78 57 L 55 80 L 94 41',
+        d: 'M 81 12 L 81 47 L 85 51 L 85 57 L 79 57 L 56 80 L 95 41',
       },
       {
         track: 'blue',
         ref: 'KS-AE',
-        d: 'M 146 57 L 144 55 L 100 55 L 89 66 L 89 74 L 93 74 L 93 52',
+        d: 'M 146 55 L 100 55 L 91 64 L 91 75 L 96 75 L 96 54 L 84 66',
       },
       {
         track: 'green',
         ref: 'B',
-        d: 'M 54 99 L 57 96 L 65 96 L 69 92 L 66 89 L 66 83 L 63 83 L 63 81 L 61 79',
+        d: 'M 55 99 L 58 96 L 66 96 L 70 92 L 67 89 L 67 83 L 64 83 L 64 81 L 62 79',
       },
-      { track: 'yellow', ref: 'Al', d: 'M 86 74 L 84 74 L 82 72 L 82 63 L 88 57 L 89 57' },
+      { track: 'yellow', ref: 'Al', d: 'M 87 74 L 85 74 L 83 72 L 83 63 L 89 57 L 90 57' },
     ],
-    interchange: { x: 84, y: 57 },
-    crop: { x: 50, y: 8, w: 100, h: 95 },
-  },
-  dubai: {
-    mode: 'subway',
-    lines: [
-      {
-        track: 'pink',
-        ref: 'Red1',
-        d: 'M 125 20 L 140 20 L 125 20 L 125 17 L 121 17 L 67 71 L 77 81 L 77 97',
-      },
-      {
-        track: 'blue',
-        ref: 'Red2',
-        d: 'M 125 25 L 140 25 L 125 25 L 125 22 L 121 22 L 61 82 L 61 98',
-      },
-      {
-        track: 'green',
-        ref: 'Green',
-        d: 'M 116 21 L 120 25 L 123 25 L 126 28 L 113 15 L 116 12 L 119 15 L 131 15 L 140 24',
-      },
-    ],
-    interchange: { x: 125, y: 20 },
-    crop: { x: 57, y: 8, w: 87, h: 94 },
+    interchange: { x: 85, y: 57 },
+    crop: { x: 51, y: 8, w: 99, h: 95 },
   },
   casablanca: {
     mode: 'tram',
@@ -1756,21 +1698,43 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
       {
         track: 'pink',
         ref: '2',
-        d: 'M 128 55 L 122 61 L 113 61 L 113 69 L 106 69 L 101 64 L 82 64 L 82 12',
+        d: 'M 90 10 L 81 19 L 81 63 L 101 63 L 106 68 L 113 68 L 113 60 L 128 60',
       },
       {
         track: 'blue',
         ref: '3',
-        d: 'M 88 51 L 104 51 L 104 56 L 107 59 L 107 62 L 114 62 L 93 41 L 91 43 L 82 43',
+        d: 'M 89 53 L 105 53 L 105 58 L 108 61 L 108 64 L 115 64 L 94 43 L 92 45 L 84 45',
       },
       {
         track: 'green',
         ref: '1',
-        d: 'M 103 27 L 103 73 L 94 82 L 89 77 L 84 82 L 77 82 L 77 94 L 72 99',
+        d: 'M 104 30 L 104 74 L 95 83 L 90 78 L 85 83 L 78 83 L 78 95 L 73 100',
       },
     ],
-    interchange: { x: 113, y: 61 },
-    crop: { x: 68, y: 8, w: 64, h: 95 },
+    interchange: { x: 106, y: 68 },
+    crop: { x: 69, y: 6, w: 63, h: 98 },
+  },
+  dubai: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'Red1',
+        d: 'M 125 20 L 140 20 L 125 20 L 125 17 L 121 17 L 67 71 L 77 81 L 77 97',
+      },
+      {
+        track: 'blue',
+        ref: 'Red2',
+        d: 'M 125 25 L 140 25 L 125 25 L 125 22 L 121 22 L 61 82 L 61 98',
+      },
+      {
+        track: 'green',
+        ref: 'Green',
+        d: 'M 116 21 L 120 25 L 123 25 L 126 28 L 113 15 L 116 12 L 119 15 L 131 15 L 140 24',
+      },
+    ],
+    interchange: { x: 125, y: 20 },
+    crop: { x: 57, y: 8, w: 87, h: 94 },
   },
   'santo-domingo': {
     mode: 'subway',
@@ -1815,15 +1779,20 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
   'pune-in-u6fuy': {
     mode: 'subway',
     lines: [
-      { track: 'pink', ref: '1', d: 'M 82 68 L 82 31 L 63 12 L 103 52 L 103 74 L 108 79 L 108 98' },
+      {
+        track: 'pink',
+        ref: '1',
+        d: 'M 121 68 L 121 31 L 102 12 L 142 52 L 142 74 L 147 79 L 147 98',
+      },
       {
         track: 'blue',
         ref: '2',
-        d: 'M 70 89 L 80 89 L 84 93 L 104 73 L 114 73 L 123 64 L 137 64 L 137 53',
+        d: 'M 109 89 L 119 89 L 123 93 L 143 73 L 153 73 L 162 64 L 176 64 L 176 53',
       },
+      { track: 'green', ref: '3', d: 'M 25 40 L 40 25 L 71 25 L 71 37 L 79 37 L 79 44 L 120 85' },
     ],
-    interchange: { x: 103, y: 74 },
-    crop: { x: 59, y: 8, w: 82, h: 94 },
+    interchange: { x: 142, y: 74 },
+    crop: { x: 21, y: 8, w: 159, h: 94 },
   },
   naples: {
     mode: 'subway',
@@ -1851,6 +1820,33 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     ],
     interchange: { x: 79, y: 76 },
     crop: { x: 75, y: 6, w: 50, h: 98 },
+  },
+  incheon: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '4',
+        d: 'M 138 29 L 130 37 L 130 52 L 124 52 L 124 76 L 101 99 L 86 99 L 75 88',
+      },
+      {
+        track: 'blue',
+        ref: '인천1',
+        d: 'M 74 42 L 78 42 L 85 49 L 82 52 L 82 63 L 77 68 L 77 77 L 68 86 L 63 81',
+      },
+      {
+        track: 'green',
+        ref: '1',
+        d: 'M 89 68 L 87 68 L 90 68 L 93 65 L 100 65 L 106 59 L 112 59 L 115 56',
+      },
+      {
+        track: 'yellow',
+        ref: '7',
+        d: 'M 136 12 L 136 49 L 127 58 L 123 58 L 118 53 L 109 62 L 102 55 L 79 55',
+      },
+    ],
+    interchange: { x: 82, y: 52 },
+    crop: { x: 59, y: 8, w: 83, h: 95 },
   },
   kyiv: {
     mode: 'subway',
@@ -1911,18 +1907,18 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
       {
         track: 'pink',
         ref: 'T',
-        d: 'M 122 92 L 105 75 L 105 57 L 100 57 L 103 54 L 110 54 L 122 42',
+        d: 'M 127 81 L 104 58 L 104 33 L 97 33 L 101 29 L 111 29 L 128 12',
       },
-      { track: 'blue', ref: 'M', d: 'M 103 12 L 103 71 L 109 71 L 109 95 L 105 99' },
-      { track: 'green', ref: 'C', d: 'M 122 64 L 92 64 L 75 81 L 72 78 L 72 76' },
+      { track: 'blue', ref: 'C', d: 'M 134 39 L 93 39 L 71 61 L 67 57 L 67 54' },
+      { track: 'green', ref: 'M', d: 'M 97 15 L 97 34 L 95 36 L 95 62 L 103 62 L 103 94 L 98 99' },
       {
         track: 'yellow',
         ref: 'N',
-        d: 'M 128 48 L 124 52 L 124 54 L 112 54 L 111 55 L 111 61 L 98 61 L 98 64',
+        d: 'M 134 23 L 129 28 L 129 30 L 113 30 L 112 31 L 112 39 L 94 39 L 94 44',
       },
     ],
-    interchange: { x: 105, y: 75 },
-    crop: { x: 68, y: 8, w: 64, h: 95 },
+    interchange: { x: 95, y: 36 },
+    crop: { x: 63, y: 8, w: 75, h: 95 },
   },
   manchester: {
     mode: 'tram',
@@ -2077,6 +2073,38 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     interchange: { x: 39, y: 80 },
     crop: { x: 8, y: 22, w: 184, h: 67 },
   },
+  daegu: {
+    mode: 'subway',
+    lines: [
+      { track: 'pink', ref: '1', d: 'M 184 11 L 159 36 L 106 36 L 98 44 L 84 44 L 84 62 L 47 99' },
+      { track: 'blue', ref: '2', d: 'M 16 49 L 22 43 L 33 54 L 117 54 L 131 68 L 164 68' },
+    ],
+    interchange: { x: 98, y: 44 },
+    crop: { x: 12, y: 7, w: 176, h: 96 },
+  },
+  ghaziabad: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '8',
+        d: 'M 85 93 L 82 96 L 79 93 L 73 99 L 57 99 L 57 97 L 53 93 L 53 83',
+      },
+      {
+        track: 'blue',
+        ref: 'Delhi–Meerut RapidX',
+        d: 'M 83 90 L 89 90 L 93 86 L 93 80 L 99 74 L 104 74 L 153 25 L 153 12',
+      },
+      { track: 'green', ref: '1', d: 'M 57 74 L 61 78 L 64 78 L 67 81 L 103 81' },
+      {
+        track: 'yellow',
+        ref: '3',
+        d: 'M 95 84 L 95 91 L 90 96 L 80 86 L 76 86 L 65 75 L 47 75 L 54 82 L 54 86',
+      },
+    ],
+    interchange: { x: 85, y: 93 },
+    crop: { x: 43, y: 8, w: 114, h: 95 },
+  },
   algiers: {
     mode: 'tram',
     lines: [
@@ -2133,19 +2161,15 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     lines: [
       {
         track: 'pink',
-        ref: '2',
-        d: 'M 166 44 L 166 75 L 166 35 L 142 11 L 65 88 L 46 69 L 72 43 L 110 43',
-      },
-      {
-        track: 'blue',
         ref: '1',
-        d: 'M 185 49 L 185 80 L 185 45 L 169 29 L 123 29 L 92 60 L 92 84 L 77 99',
+        d: 'M 188 41 L 188 74 L 188 37 L 171 20 L 122 20 L 89 53 L 89 79 L 73 95',
       },
-      { track: 'green', ref: '3', d: 'M 49 46 L 54 46 L 54 51 L 58 55 L 27 24 L 24 24 L 16 32' },
-      { track: 'yellow', ref: '2B', d: 'M 93 73 L 93 71 L 94 70 L 115 70' },
+      { track: 'blue', ref: '2', d: 'M 43 69 L 48 74 L 63 74 L 41 74 L 41 44 L 65 20 L 105 20' },
+      { track: 'green', ref: '3', d: 'M 48 40 L 53 40 L 53 45 L 57 49 L 23 15 L 20 15 L 12 23' },
+      { track: 'yellow', ref: '2B', d: 'M 91 69 L 91 67 L 93 65 L 114 65' },
     ],
-    interchange: { x: 65, y: 88 },
-    crop: { x: 12, y: 7, w: 177, h: 96 },
+    interchange: { x: 122, y: 20 },
+    crop: { x: 8, y: 11, w: 184, h: 88 },
   },
   tunis: {
     mode: 'light_rail',
@@ -2175,13 +2199,26 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     lines: [
       {
         track: 'pink',
-        ref: 'R',
-        d: 'M 90 12 L 90 38 L 83 45 L 83 51 L 87 55 L 83 59 L 83 78 L 104 99',
+        ref: 'A',
+        d: 'M 29 88 L 29 66 L 40 55 L 40 35 L 59 16 L 112 16 L 131 35 L 156 10 L 172 26',
       },
-      { track: 'blue', ref: 'O', d: 'M 79 73 L 81 75 L 83 73 L 118 73 L 121 76' },
+      {
+        track: 'blue',
+        ref: 'LB',
+        d: 'M 116 100 L 124 100 L 137 87 L 110 87 L 113 84 L 109 80 L 102 80 L 102 77 L 97 72',
+      },
     ],
-    interchange: { x: 83, y: 78 },
-    crop: { x: 75, y: 8, w: 50, h: 95 },
+    interchange: { x: 59, y: 16 },
+    crop: { x: 25, y: 6, w: 151, h: 98 },
+  },
+  'jakarta-selatan': {
+    mode: 'subway',
+    lines: [
+      { track: 'pink', ref: 'TB', d: 'M 160 33 L 122 33 L 108 19 L 69 19 L 69 10 L 57 10 L 57 15' },
+      { track: 'blue', ref: 'M', d: 'M 41 100 L 56 100 L 56 63 L 68 51 L 68 38' },
+    ],
+    interchange: { x: 69, y: 19 },
+    crop: { x: 37, y: 6, w: 127, h: 98 },
   },
   bucharest: {
     mode: 'subway',
@@ -2189,36 +2226,31 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
       {
         track: 'pink',
         ref: 'M1',
-        d: 'M 135 48 L 128 48 L 128 62 L 116 62 L 109 69 L 79 39 L 83 35 L 116 35 L 116 55',
+        d: 'M 134 47 L 127 47 L 127 60 L 116 60 L 110 66 L 83 39 L 86 36 L 117 36 L 117 54',
       },
       {
         track: 'blue',
         ref: 'M2',
-        d: 'M 104 59 L 104 47 L 100 43 L 100 31 L 110 21 L 110 63 L 105 68 L 137 100',
+        d: 'M 104 53 L 104 42 L 99 37 L 99 26 L 113 26 L 113 66 L 109 70 L 139 100',
       },
       {
         track: 'green',
         ref: 'M3',
-        d: 'M 80 51 L 57 51 L 54 54 L 82 54 L 86 50 L 108 72 L 115 65 L 147 65',
+        d: 'M 81 50 L 60 50 L 57 53 L 84 53 L 88 49 L 108 69 L 114 63 L 144 63',
       },
-      { track: 'yellow', ref: 'M4', d: 'M 70 10 L 82 22 L 82 23 L 96 37' },
+      { track: 'yellow', ref: 'M4', d: 'M 73 10 L 85 22 L 85 23 L 98 36' },
     ],
-    interchange: { x: 109, y: 69 },
-    crop: { x: 50, y: 6, w: 101, h: 98 },
+    interchange: { x: 110, y: 66 },
+    crop: { x: 53, y: 6, w: 95, h: 98 },
   },
   minsk: {
     mode: 'subway',
     lines: [
-      { track: 'pink', ref: '1', d: 'M 100 55 L 144 11 L 98 57 L 98 64 L 94 68 L 90 64 L 68 86' },
-      { track: 'blue', ref: '2', d: 'M 129 63 L 149 83 L 126 60 L 112 60 L 100 48 L 52 48' },
-      {
-        track: 'green',
-        ref: '3',
-        d: 'M 90 61 L 90 58 L 93 55 L 93 63 L 97 67 L 97 81 L 92 86 L 92 100',
-      },
+      { track: 'pink', ref: '1', d: 'M 99 64 L 153 10 L 98 65 L 98 73 L 93 78 L 88 73 L 61 100' },
+      { track: 'blue', ref: '2', d: 'M 134 72 L 158 96 L 130 68 L 113 68 L 99 54 L 42 54' },
     ],
-    interchange: { x: 98, y: 57 },
-    crop: { x: 48, y: 7, w: 105, h: 97 },
+    interchange: { x: 98, y: 73 },
+    crop: { x: 38, y: 6, w: 124, h: 98 },
   },
   'sapporo-jp-mbpft': {
     mode: 'subway',
@@ -2233,29 +2265,6 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     ],
     interchange: { x: 101, y: 44 },
     crop: { x: 52, y: 7, w: 97, h: 97 },
-  },
-  wien: {
-    mode: 'subway',
-    lines: [
-      { track: 'pink', ref: 'U1', d: 'M 126 11 L 124 13 L 124 22 L 93 53 L 93 91 L 98 96' },
-      {
-        track: 'blue',
-        ref: 'U6',
-        d: 'M 105 24 L 105 30 L 98 37 L 89 37 L 82 44 L 82 64 L 79 67 L 79 99',
-      },
-      {
-        track: 'green',
-        ref: 'U2',
-        d: 'M 145 44 L 145 39 L 135 39 L 116 58 L 108 50 L 91 50 L 86 55 L 91 60',
-      },
-      {
-        track: 'yellow',
-        ref: 'U4',
-        d: 'M 90 23 L 90 32 L 104 46 L 100 50 L 96 50 L 84 62 L 55 62',
-      },
-    ],
-    interchange: { x: 93, y: 53 },
-    crop: { x: 51, y: 7, w: 98, h: 96 },
   },
   'panama-city': {
     mode: 'subway',
@@ -2289,6 +2298,19 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     interchange: { x: 62, y: 88 },
     crop: { x: 50, y: 8, w: 101, h: 95 },
   },
+  warsaw: {
+    mode: 'subway',
+    lines: [
+      { track: 'pink', ref: 'M1', d: 'M 116 100 L 102 86 L 102 76 L 99 73 L 99 27 L 82 10' },
+      {
+        track: 'blue',
+        ref: 'M2',
+        d: 'M 72 44 L 88 44 L 92 48 L 116 48 L 116 40 L 128 28 L 124 24 L 115 24',
+      },
+    ],
+    interchange: { x: 99, y: 73 },
+    crop: { x: 68, y: 6, w: 64, h: 98 },
+  },
   sharjah: {
     mode: 'subway',
     lines: [
@@ -2317,31 +2339,18 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
       {
         track: 'pink',
         ref: 'M3',
-        d: 'M 97 13 L 93 13 L 90 16 L 90 51 L 86 55 L 86 67 L 117 98 L 133 98',
+        d: 'M 96 13 L 92 13 L 89 16 L 89 51 L 85 55 L 85 67 L 116 98 L 132 98',
       },
-      { track: 'blue', ref: 'M2', d: 'M 135 66 L 92 66 L 90 64 L 90 57 L 79 57 L 76 60 L 76 65' },
-      { track: 'green', ref: 'M4', d: 'M 66 90 L 79 90 L 79 80 L 97 62' },
+      { track: 'blue', ref: 'M2', d: 'M 135 66 L 91 66 L 89 64 L 89 57 L 78 57 L 75 60 L 75 65' },
+      { track: 'green', ref: 'M4', d: 'M 65 90 L 78 90 L 78 80 L 96 62' },
       {
         track: 'yellow',
         ref: 'M1',
-        d: 'M 83 60 L 84 59 L 86 59 L 86 57 L 100 43 L 102 43 L 104 41 L 106 41',
+        d: 'M 82 60 L 83 59 L 85 59 L 85 57 L 99 43 L 101 43 L 103 41 L 105 41',
       },
     ],
-    interchange: { x: 86, y: 55 },
-    crop: { x: 62, y: 9, w: 77, h: 93 },
-  },
-  warsaw: {
-    mode: 'subway',
-    lines: [
-      { track: 'pink', ref: 'M1', d: 'M 116 100 L 102 86 L 102 76 L 99 73 L 99 27 L 82 10' },
-      {
-        track: 'blue',
-        ref: 'M2',
-        d: 'M 72 44 L 88 44 L 92 48 L 116 48 L 116 40 L 128 28 L 124 24 L 115 24',
-      },
-    ],
-    interchange: { x: 99, y: 73 },
-    crop: { x: 68, y: 6, w: 64, h: 98 },
+    interchange: { x: 85, y: 55 },
+    crop: { x: 61, y: 9, w: 78, h: 93 },
   },
   marseille: {
     mode: 'subway',
@@ -2362,26 +2371,26 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
       {
         track: 'pink',
         ref: '9L',
-        d: 'M 162 94 L 169 87 L 119 37 L 89 67 L 66 44 L 66 53 L 31 53 L 18 66',
+        d: 'M 148 85 L 154 79 L 114 39 L 90 63 L 72 45 L 72 52 L 44 52 L 34 62',
       },
       {
         track: 'blue',
         ref: '7L',
-        d: 'M 183 70 L 137 24 L 100 61 L 77 38 L 77 47 L 42 47 L 31 58 L 36 63',
+        d: 'M 167 66 L 130 29 L 100 59 L 82 41 L 82 48 L 54 48 L 45 57 L 49 61',
       },
       {
         track: 'green',
-        ref: '11',
-        d: 'M 28 65 L 23 60 L 34 49 L 69 49 L 69 40 L 92 63 L 122 33 L 108 19 L 116 11',
+        ref: '9',
+        d: 'M 139 99 L 145 93 L 121 69 L 121 51 L 110 40 L 92 40 L 83 49 L 48 49 L 37 60',
       },
       {
         track: 'yellow',
-        ref: '14',
-        d: 'M 181 78 L 138 35 L 132 41 L 132 63 L 162 93 L 162 100 L 156 100',
+        ref: '11',
+        d: 'M 46 55 L 42 51 L 51 42 L 79 42 L 79 34 L 97 52 L 121 28 L 110 17 L 116 11',
       },
     ],
-    interchange: { x: 31, y: 53 },
-    crop: { x: 14, y: 7, w: 173, h: 97 },
+    interchange: { x: 44, y: 52 },
+    crop: { x: 30, y: 7, w: 141, h: 96 },
   },
   porto: {
     mode: 'light_rail',
@@ -2474,6 +2483,59 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     interchange: { x: 109, y: 36 },
     crop: { x: 82, y: 8, w: 36, h: 95 },
   },
+  shiraz: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '1',
+        d: 'M 65 11 L 56 20 L 69 20 L 77 28 L 77 39 L 89 51 L 96 51 L 144 99',
+      },
+      { track: 'blue', ref: '2', d: 'M 87 68 L 87 85 L 86 86 L 83 86 L 110 59' },
+    ],
+    interchange: { x: 77, y: 39 },
+    crop: { x: 52, y: 7, w: 96, h: 96 },
+  },
+  sofia: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'M4',
+        d: 'M 152 51 L 134 69 L 134 79 L 129 79 L 100 50 L 100 43 L 66 43 L 55 32 L 60 27',
+      },
+      {
+        track: 'blue',
+        ref: 'M1',
+        d: 'M 137 99 L 137 82 L 111 56 L 111 49 L 77 49 L 66 38 L 71 33',
+      },
+      {
+        track: 'green',
+        ref: 'M3',
+        d: 'M 49 56 L 62 56 L 66 60 L 80 60 L 89 51 L 107 51 L 120 38 L 131 38',
+      },
+      { track: 'yellow', ref: 'M2', d: 'M 99 77 L 99 37 L 93 31 L 93 26 L 78 11 L 76 11 L 73 14' },
+    ],
+    interchange: { x: 134, y: 79 },
+    crop: { x: 45, y: 7, w: 111, h: 96 },
+  },
+  helsinki: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'M1',
+        d: 'M 16 72 L 28 84 L 68 44 L 85 61 L 103 61 L 120 44 L 138 44 L 151 31 L 184 31',
+      },
+      {
+        track: 'blue',
+        ref: 'M2',
+        d: 'M 178 27 L 166 27 L 166 43 L 124 43 L 108 59 L 90 59 L 80 49 L 80 38 L 73 45',
+      },
+    ],
+    interchange: { x: 68, y: 44 },
+    crop: { x: 12, y: 23, w: 176, h: 65 },
+  },
   munich: {
     mode: 'subway',
     lines: [
@@ -2496,46 +2558,6 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     ],
     interchange: { x: 94, y: 74 },
     crop: { x: 59, y: 8, w: 83, h: 95 },
-  },
-  helsinki: {
-    mode: 'subway',
-    lines: [
-      {
-        track: 'pink',
-        ref: 'M1',
-        d: 'M 16 72 L 28 84 L 68 44 L 85 61 L 103 61 L 120 44 L 138 44 L 151 31 L 184 31',
-      },
-      {
-        track: 'blue',
-        ref: 'M2',
-        d: 'M 178 27 L 166 27 L 166 43 L 124 43 L 108 59 L 90 59 L 80 49 L 80 38 L 73 45',
-      },
-    ],
-    interchange: { x: 68, y: 44 },
-    crop: { x: 12, y: 23, w: 176, h: 65 },
-  },
-  sofia: {
-    mode: 'subway',
-    lines: [
-      {
-        track: 'pink',
-        ref: 'M4',
-        d: 'M 152 51 L 134 69 L 134 79 L 129 79 L 100 50 L 100 43 L 66 43 L 55 32 L 60 27',
-      },
-      {
-        track: 'blue',
-        ref: 'M1',
-        d: 'M 137 99 L 137 82 L 111 56 L 111 49 L 77 49 L 66 38 L 71 33',
-      },
-      {
-        track: 'green',
-        ref: 'M3',
-        d: 'M 49 56 L 62 56 L 66 60 L 80 60 L 89 51 L 107 51 L 120 38 L 131 38',
-      },
-      { track: 'yellow', ref: 'M2', d: 'M 99 76 L 99 36 L 93 30 L 93 26 L 78 11 L 76 11 L 73 14' },
-    ],
-    interchange: { x: 134, y: 79 },
-    crop: { x: 45, y: 7, w: 111, h: 96 },
   },
   'yekaterinburg-ru-kr6fr': {
     mode: 'tram',
@@ -2570,13 +2592,13 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
       {
         track: 'pink',
         ref: 'TL-4',
-        d: 'M 106 56 L 106 61 L 87 80 L 87 90 L 84 93 L 84 96 L 80 100 L 78 98 L 77 98',
+        d: 'M 106 57 L 106 62 L 88 80 L 88 89 L 85 92 L 85 95 L 81 99 L 79 97 L 78 97',
       },
-      { track: 'blue', ref: 'TL-1', d: 'M 92 50 L 108 34 L 108 10' },
-      { track: 'green', ref: 'TL-2', d: 'M 96 37 L 121 37 L 122 38 L 123 38' },
+      { track: 'blue', ref: 'TL-1', d: 'M 108 12 L 108 35 L 93 50' },
+      { track: 'green', ref: 'TL-2', d: 'M 122 39 L 121 39 L 120 38 L 97 38' },
     ],
-    interchange: { x: 84, y: 93 },
-    crop: { x: 73, y: 6, w: 54, h: 98 },
+    interchange: { x: 85, y: 92 },
+    crop: { x: 74, y: 8, w: 52, h: 95 },
   },
   adelaide: {
     mode: 'tram',
@@ -2649,31 +2671,49 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     lines: [
       {
         track: 'pink',
-        ref: '1 Холодногірсько-заводська',
+        ref: '1 Холодногірсько-Заводська',
         d: 'M 55 61 L 68 61 L 80 73 L 144 73 L 161 90 L 50 90 L 40 100',
       },
       {
         track: 'blue',
-        ref: 'Метро Олексіївська лінія: Метробудівникі',
+        ref: '3 Олексіївська',
         d: 'M 85 87 L 85 74 L 68 57 L 68 32 L 62 26 L 62 10',
       },
       {
         track: 'green',
         ref: '2 Салтівська',
-        d: 'M 71 65 L 66 60 L 69 57 L 75 57 L 80 62 L 110 62 L 129 43',
+        d: 'M 67 68 L 64 65 L 64 61 L 67 58 L 111 58 L 129 40',
       },
     ],
     interchange: { x: 68, y: 61 },
     crop: { x: 36, y: 6, w: 129, h: 98 },
   },
   novosibirsk: {
-    mode: 'subway',
+    mode: 'tram',
     lines: [
-      { track: 'pink', ref: '1', d: 'M 70 99 L 73 99 L 107 65 L 107 61 L 94 48 L 94 11' },
-      { track: 'blue', ref: '2', d: 'M 80 39 L 79 40 L 88 31 L 128 31 L 131 34' },
+      {
+        track: 'pink',
+        ref: '18',
+        d: 'M 71 88 L 71 70 L 95 70 L 89 76 L 89 100 L 101 100 L 71 70 L 78 70',
+      },
+      {
+        track: 'blue',
+        ref: '15',
+        d: 'M 74 92 L 79 87 L 79 72 L 96 72 L 90 78 L 90 89 L 105 89 L 111 83 L 88 60',
+      },
+      {
+        track: 'green',
+        ref: '10',
+        d: 'M 87 88 L 66 88 L 66 74 L 86 94 L 101 94 L 107 88 L 101 94 L 90 83',
+      },
+      {
+        track: 'yellow',
+        ref: '14',
+        d: 'M 130 39 L 121 48 L 99 26 L 115 10 L 119 14 L 115 18 L 121 24 L 123 22 L 135 34',
+      },
     ],
-    interchange: { x: 107, y: 61 },
-    crop: { x: 66, y: 7, w: 69, h: 96 },
+    interchange: { x: 71, y: 88 },
+    crop: { x: 62, y: 6, w: 77, h: 98 },
   },
   'san-diego': {
     mode: 'light_rail',
@@ -2692,29 +2732,6 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     ],
     interchange: { x: 88, y: 59 },
     crop: { x: 68, y: 6, w: 65, h: 98 },
-  },
-  mailand: {
-    mode: 'subway',
-    lines: [
-      {
-        track: 'pink',
-        ref: 'M2',
-        d: 'M 170 13 L 146 37 L 107 37 L 86 58 L 71 58 L 57 72 L 57 87 L 61 91',
-      },
-      {
-        track: 'blue',
-        ref: 'M1',
-        d: 'M 30 32 L 30 40 L 57 67 L 67 67 L 71 71 L 83 59 L 83 30 L 88 25',
-      },
-      { track: 'green', ref: 'M3', d: 'M 57 40 L 78 61 L 68 71 L 68 74 L 92 98 L 94 96' },
-      {
-        track: 'yellow',
-        ref: 'M4',
-        d: 'M 109 68 L 96 68 L 91 63 L 76 63 L 71 68 L 68 68 L 62 62 L 49 75 L 49 79',
-      },
-    ],
-    interchange: { x: 67, y: 67 },
-    crop: { x: 26, y: 9, w: 148, h: 93 },
   },
   'antalya-tr-irc3w': {
     mode: 'tram',
@@ -2780,6 +2797,23 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     interchange: { x: 85, y: 67 },
     crop: { x: 55, y: 9, w: 91, h: 92 },
   },
+  oran: {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: "Tramway d'Oran Retour",
+        d: 'M 87 20 L 38 20 L 38 31 L 103 96 L 103 10 L 154 10 L 162 18 L 154 26 L 160 32',
+      },
+      {
+        track: 'blue',
+        ref: "Tramway d'Oran Aller",
+        d: 'M 106 100 L 52 46 L 52 19 L 111 19 L 119 11 L 153 11 L 161 19 L 153 27 L 159 33',
+      },
+    ],
+    interchange: { x: 103, y: 96 },
+    crop: { x: 34, y: 6, w: 132, h: 98 },
+  },
   prague: {
     mode: 'subway',
     lines: [
@@ -2798,23 +2832,6 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     interchange: { x: 88, y: 60 },
     crop: { x: 16, y: 7, w: 169, h: 97 },
   },
-  oran: {
-    mode: 'tram',
-    lines: [
-      {
-        track: 'pink',
-        ref: "Tramway d'Oran Retour",
-        d: 'M 87 20 L 38 20 L 38 31 L 103 96 L 103 10 L 154 10 L 162 18 L 154 26 L 160 32',
-      },
-      {
-        track: 'blue',
-        ref: "Tramway d'Oran Aller",
-        d: 'M 106 100 L 52 46 L 52 19 L 111 19 L 119 11 L 153 11 L 161 19 L 153 27 L 159 33',
-      },
-    ],
-    interchange: { x: 103, y: 96 },
-    crop: { x: 34, y: 6, w: 132, h: 98 },
-  },
   tbilisi: {
     mode: 'subway',
     lines: [
@@ -2826,11 +2843,80 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
       {
         track: 'blue',
         ref: '2',
-        d: 'M 104 74 L 104 70 L 102 68 L 100 68 L 100 73 L 97 76 L 93 76 L 87 70 L 56 70',
+        d: 'M 104 68 L 104 64 L 102 62 L 100 62 L 100 67 L 97 70 L 93 70 L 87 64 L 56 64',
       },
     ],
     interchange: { x: 105, y: 72 },
     crop: { x: 52, y: 8, w: 97, h: 94 },
+  },
+  hiroshima: {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: '2',
+        d: 'M 153 34 L 151 36 L 123 36 L 98 61 L 72 61 L 56 77 L 56 89 L 46 99 L 134 11',
+      },
+      {
+        track: 'blue',
+        ref: '1',
+        d: 'M 148 36 L 148 45 L 155 52 L 155 68 L 151 68 L 151 33 L 148 36 L 139 36',
+      },
+      {
+        track: 'green',
+        ref: 'L',
+        d: 'M 139 39 L 139 48 L 143 52 L 139 48 L 139 39 L 150 39 L 151 40 L 141 50 L 138 47',
+      },
+      {
+        track: 'yellow',
+        ref: '7',
+        d: 'M 136 22 L 136 31 L 143 31 L 143 40 L 148 45 L 151 45 L 151 60 L 146 60',
+      },
+    ],
+    interchange: { x: 151, y: 40 },
+    crop: { x: 42, y: 7, w: 117, h: 96 },
+  },
+  chelyabinsk: {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: '18',
+        d: 'M 106 28 L 106 32 L 100 38 L 100 63 L 109 63 L 109 85 L 122 98',
+      },
+      {
+        track: 'blue',
+        ref: '22',
+        d: 'M 81 61 L 106 61 L 106 69 L 115 69 L 115 83 L 121 89 L 121 93 L 126 98',
+      },
+      {
+        track: 'green',
+        ref: '19',
+        d: 'M 75 71 L 79 67 L 98 67 L 98 42 L 105 35 L 110 40 L 113 37',
+      },
+      {
+        track: 'yellow',
+        ref: '14',
+        d: 'M 81 63 L 85 59 L 104 59 L 104 34 L 111 27 L 105 21 L 113 13 L 118 18',
+      },
+    ],
+    interchange: { x: 106, y: 32 },
+    crop: { x: 71, y: 9, w: 59, h: 93 },
+  },
+  guarulhos: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '3',
+        d: 'M 67 27 L 70 27 L 84 41 L 145 41 L 151 47 L 155 47 L 158 50 L 164 50',
+      },
+      { track: 'blue', ref: '2', d: 'M 62 53 L 76 53 L 95 72 L 99 72 L 102 75 L 109 75 L 117 67' },
+      { track: 'green', ref: '4', d: 'M 37 76 L 52 61 L 66 61 L 85 42' },
+      { track: 'yellow', ref: '1', d: 'M 103 12 L 93 22 L 93 35 L 87 41 L 87 63 L 92 68 L 92 99' },
+    ],
+    interchange: { x: 84, y: 41 },
+    crop: { x: 33, y: 8, w: 135, h: 95 },
   },
   omsk: {
     mode: 'tram',
@@ -2896,6 +2982,23 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     ],
     interchange: { x: 92, y: 74 },
     crop: { x: 7, y: 11, w: 187, h: 88 },
+  },
+  thessaloniki: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '2',
+        d: 'M 102 65 L 102 72 L 97 77 L 97 86 L 111 100 L 111 37 L 85 11',
+      },
+      {
+        track: 'blue',
+        ref: '1',
+        d: 'M 106 69 L 109 72 L 115 72 L 107 64 L 107 48 L 112 43 L 112 36 L 86 10',
+      },
+    ],
+    interchange: { x: 102, y: 65 },
+    crop: { x: 81, y: 6, w: 38, h: 98 },
   },
   'krasnoyarsk-ru-9pdvf': {
     mode: 'tram',
@@ -2984,6 +3087,50 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     ],
     interchange: { x: 84, y: 48 },
     crop: { x: 63, y: 8, w: 75, h: 94 },
+  },
+  perm: {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: '7',
+        d: 'M 139 65 L 134 70 L 129 65 L 129 38 L 79 38 L 82 35 L 80 33 L 51 33',
+      },
+      {
+        track: 'blue',
+        ref: '12',
+        d: 'M 62 99 L 96 65 L 96 49 L 100 49 L 100 42 L 108 42 L 109 43 L 126 26 L 126 43',
+      },
+      {
+        track: 'green',
+        ref: '11',
+        d: 'M 141 22 L 125 38 L 107 38 L 114 45 L 108 51 L 91 51 L 91 67 L 80 78',
+      },
+      {
+        track: 'yellow',
+        ref: '8',
+        d: 'M 150 11 L 134 27 L 116 27 L 123 34 L 120 37 L 126 43 L 120 49 L 120 79',
+      },
+    ],
+    interchange: { x: 129, y: 38 },
+    crop: { x: 47, y: 7, w: 107, h: 96 },
+  },
+  'th-c': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'L1',
+        d: 'M 100 71 L 106 65 L 128 65 L 131 62 L 131 50 L 170 11 L 91 90',
+      },
+      {
+        track: 'blue',
+        ref: 'L2',
+        d: 'M 50 59 L 50 69 L 80 99 L 82 99 L 39 56 L 35 60 L 31 60 L 39 60 L 43 64',
+      },
+    ],
+    interchange: { x: 131, y: 62 },
+    crop: { x: 27, y: 7, w: 147, h: 96 },
   },
   'volgograd-ru-2xv46': {
     mode: 'light_rail',
@@ -3077,22 +3224,27 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     interchange: { x: 100, y: 47 },
     crop: { x: 64, y: 7, w: 73, h: 97 },
   },
-  austin: {
+  jerusalem: {
     mode: 'light_rail',
     lines: [
       {
         track: 'pink',
-        ref: 'Blue',
-        d: 'M 117 18 L 86 49 L 86 69 L 107 90 L 110 87 L 114 91 L 114 96',
+        ref: 'L1',
+        d: 'M 68 79 L 82 79 L 103 58 L 121 58 L 121 29 L 129 29 L 129 17 L 133 13',
       },
       {
         track: 'blue',
-        ref: 'Orange Line',
-        d: 'M 80 100 L 80 84 L 90 74 L 90 52 L 118 24 L 118 10 L 121 10',
+        ref: 'L4',
+        d: 'M 102 98 L 95 98 L 95 93 L 93 95 L 103 95 L 103 62 L 109 56 L 112 56',
+      },
+      {
+        track: 'green',
+        ref: 'L3',
+        d: 'M 90 88 L 90 85 L 97 85 L 98 84 L 98 66 L 104 60 L 112 60 L 118 66 L 120 64',
       },
     ],
-    interchange: { x: 86, y: 49 },
-    crop: { x: 76, y: 6, w: 49, h: 98 },
+    interchange: { x: 103, y: 58 },
+    crop: { x: 64, y: 9, w: 73, h: 93 },
   },
   natal: {
     mode: 'light_rail',
@@ -3144,26 +3296,26 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
       {
         track: 'pink',
         ref: 'EWL',
-        d: 'M 170 64 L 170 73 L 180 83 L 131 83 L 117 97 L 67 47 L 26 47 L 14 35',
+        d: 'M 167 63 L 167 72 L 176 81 L 130 81 L 116 95 L 69 48 L 31 48 L 19 36',
       },
       {
         track: 'blue',
         ref: 'NSL',
-        d: 'M 64 54 L 72 46 L 72 10 L 113 10 L 121 18 L 121 34 L 138 51 L 138 83 L 155 100',
+        d: 'M 72 56 L 72 12 L 110 12 L 117 19 L 117 34 L 133 50 L 133 80 L 149 96',
       },
       {
         track: 'green',
         ref: 'TEL',
-        d: 'M 173 87 L 132 87 L 132 100 L 111 79 L 123 67 L 113 57 L 122 48 L 89 15',
+        d: 'M 169 86 L 130 86 L 130 98 L 110 78 L 121 67 L 111 57 L 119 49 L 88 18',
       },
       {
         track: 'yellow',
         ref: 'DTL',
-        d: 'M 101 25 L 101 47 L 131 77 L 131 90 L 124 83 L 144 63 L 176 63 L 176 52 L 186 62',
+        d: 'M 101 26 L 101 47 L 129 75 L 129 88 L 123 82 L 142 63 L 172 63 L 172 53 L 182 63',
       },
     ],
-    interchange: { x: 131, y: 83 },
-    crop: { x: 10, y: 6, w: 180, h: 98 },
+    interchange: { x: 130, y: 81 },
+    crop: { x: 15, y: 8, w: 171, h: 94 },
   },
   chengdu: {
     mode: 'subway',
@@ -3227,16 +3379,16 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
   cochabamba: {
     mode: 'light_rail',
     lines: [
-      { track: 'pink', ref: 'V', d: 'M 147 33 L 147 40 L 143 40 L 128 25 L 18 25 L 11 32 L 11 85' },
-      { track: 'blue', ref: 'R', d: 'M 185 82 L 189 86 L 158 55 L 158 35' },
+      { track: 'pink', ref: 'V', d: 'M 15 81 L 15 33 L 22 26 L 126 26 L 140 40 L 143 40 L 143 34' },
+      { track: 'blue', ref: 'R', d: 'M 181 80 L 185 84 L 157 56 L 157 38' },
       {
         track: 'green',
         ref: 'A',
-        d: 'M 130 46 L 125 51 L 133 43 L 138 43 L 142 39 L 149 46 L 153 46 L 153 47 L 153 40',
+        d: 'M 127 45 L 122 50 L 129 43 L 134 43 L 138 39 L 145 46 L 149 46 L 149 47 L 149 41',
       },
     ],
-    interchange: { x: 147, y: 40 },
-    crop: { x: 7, y: 21, w: 186, h: 69 },
+    interchange: { x: 140, y: 40 },
+    crop: { x: 11, y: 22, w: 178, h: 66 },
   },
   edmonton: {
     mode: 'light_rail',
@@ -3293,44 +3445,33 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
       {
         track: 'pink',
         ref: '74',
-        d: 'M 62 88 L 77 88 L 77 81 L 48 52 L 103 52 L 115 40 L 109 34 L 115 28',
+        d: 'M 50 100 L 69 100 L 69 91 L 31 53 L 31 45 L 107 45 L 122 30 L 114 22 L 121 15',
       },
-      { track: 'blue', ref: '10', d: 'M 67 87 L 61 87 L 56 82 L 71 67 L 64 60 L 64 50 L 168 50' },
       {
-        track: 'green',
-        ref: '50',
-        d: 'M 44 92 L 49 87 L 61 99 L 73 99 L 73 78 L 32 37 L 47 37 L 54 30',
+        track: 'blue',
+        ref: '16',
+        d: 'M 33 47 L 62 47 L 62 28 L 77 13 L 97 13 L 113 29 L 135 29 L 148 42 L 178 42',
       },
+      { track: 'green', ref: '70', d: 'M 43 100 L 32 89 L 50 71 L 50 62 L 60 52 L 60 43 L 179 43' },
       {
         track: 'yellow',
-        ref: '22',
-        d: 'M 51 99 L 51 84 L 45 84 L 45 71 L 54 62 L 54 50 L 73 50 L 111 12',
+        ref: '7',
+        d: 'M 35 89 L 42 82 L 56 96 L 72 96 L 72 70 L 21 19 L 40 19 L 49 10',
       },
     ],
-    interchange: { x: 51, y: 84 },
-    crop: { x: 28, y: 8, w: 144, h: 95 },
+    interchange: { x: 69, y: 100 },
+    crop: { x: 17, y: 6, w: 166, h: 98 },
   },
   'frankfurt-germany': {
     mode: 'subway',
     lines: [
-      { track: 'pink', ref: 'U2', d: 'M 93 11 L 109 27 L 94 42 L 109 57 L 109 85 L 115 91' },
-      { track: 'blue', ref: 'U3', d: 'M 64 25 L 56 25 L 77 25 L 111 59 L 111 94 L 117 100' },
-      { track: 'green', ref: 'U7', d: 'M 85 64 L 112 91 L 124 91 L 145 70' },
-      { track: 'yellow', ref: 'U1', d: 'M 100 60 L 94 54 L 94 43 L 108 57 L 108 85 L 114 91' },
+      { track: 'pink', ref: 'U2', d: 'M 93 12 L 109 28 L 94 43 L 108 57 L 108 83 L 114 89' },
+      { track: 'blue', ref: 'U3', d: 'M 59 25 L 78 25 L 81 28 L 78 31 L 107 60 L 107 93 L 112 98' },
+      { track: 'green', ref: 'U7', d: 'M 86 62 L 112 88 L 123 88 L 142 69' },
+      { track: 'yellow', ref: 'U1', d: 'M 100 59 L 95 54 L 95 43 L 107 55 L 107 82 L 113 88' },
     ],
-    interchange: { x: 115, y: 91 },
-    crop: { x: 52, y: 7, w: 97, h: 97 },
-  },
-  'ota-jp-ojgxd': {
-    mode: 'subway',
-    lines: [
-      { track: 'pink', ref: 'S', d: 'M 126 97 L 110 81 L 110 68 L 89 47 L 45 47 L 11 13' },
-      { track: 'blue', ref: 'T', d: 'M 190 68 L 186 68 L 167 87 L 132 87 L 114 69 L 83 69' },
-      { track: 'green', ref: 'Y', d: 'M 59 22 L 101 64 L 101 77 L 115 77 L 127 89 L 133 89' },
-      { track: 'yellow', ref: 'M', d: 'M 108 48 L 125 65 L 125 76 L 117 76 L 112 71 L 72 71' },
-    ],
-    interchange: { x: 110, y: 68 },
-    crop: { x: 7, y: 9, w: 187, h: 92 },
+    interchange: { x: 108, y: 57 },
+    crop: { x: 55, y: 8, w: 91, h: 94 },
   },
   's-o-bernardo-do-campo': {
     mode: 'subway',
@@ -3348,28 +3489,64 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
       {
         track: 'green',
         ref: '1',
-        d: 'M 127 12 L 117 22 L 117 35 L 112 40 L 112 62 L 117 67 L 117 98',
+        d: 'M 127 12 L 117 22 L 117 35 L 111 41 L 111 63 L 116 68 L 116 99',
       },
     ],
     interchange: { x: 119, y: 66 },
-    crop: { x: 50, y: 8, w: 100, h: 94 },
+    crop: { x: 50, y: 8, w: 100, h: 95 },
+  },
+  kumamoto: {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'B',
+        d: 'M 164 98 L 126 98 L 71 43 L 61 53 L 47 53 L 47 40 L 44 37 L 44 11',
+      },
+      {
+        track: 'blue',
+        ref: 'A',
+        d: 'M 35 87 L 35 76 L 49 62 L 58 62 L 58 54 L 62 54 L 72 44 L 128 100 L 166 100',
+      },
+    ],
+    interchange: { x: 164, y: 98 },
+    crop: { x: 31, y: 7, w: 139, h: 97 },
   },
   seattle: {
     mode: 'light_rail',
     lines: [
       {
         track: 'pink',
-        ref: '2 Line',
+        ref: '2',
         d: 'M 93 15 L 93 45 L 88 50 L 90 52 L 107 52 L 107 46 L 113 40 L 113 34',
       },
       {
         track: 'blue',
-        ref: '1 Line',
+        ref: '1',
         d: 'M 96 100 L 96 75 L 99 72 L 99 53 L 95 53 L 95 47 L 100 42 L 100 11',
       },
     ],
     interchange: { x: 93, y: 45 },
     crop: { x: 84, y: 7, w: 33, h: 97 },
+  },
+  osasco: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '3',
+        d: 'M 74 24 L 76 24 L 90 38 L 148 38 L 153 43 L 156 43 L 159 46 L 165 46',
+      },
+      {
+        track: 'blue',
+        ref: '5',
+        d: 'M 100 68 L 97 71 L 87 71 L 61 97 L 52 97 L 52 92 L 47 87 L 35 99',
+      },
+      { track: 'green', ref: '4', d: 'M 45 71 L 59 57 L 72 57 L 90 39' },
+      { track: 'yellow', ref: '6', d: 'M 77 32 L 67 22 L 67 12' },
+    ],
+    interchange: { x: 90, y: 38 },
+    crop: { x: 31, y: 8, w: 138, h: 95 },
   },
   'okayama-jp-7gqfi': {
     mode: 'tram',
@@ -3424,32 +3601,66 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     interchange: { x: 154, y: 36 },
     crop: { x: 43, y: 8, w: 115, h: 95 },
   },
-  'washington-us-6cos0': {
+  chimalhuacan: {
     mode: 'subway',
     lines: [
       {
         track: 'pink',
-        ref: 'B',
-        d: 'M 161 55 L 124 55 L 118 61 L 92 61 L 105 74 L 105 90 L 76 90 L 67 99',
+        ref: '12',
+        d: 'M 140 100 L 132 92 L 106 92 L 99 85 L 79 85 L 79 67 L 49 67 L 45 63 L 25 63',
       },
       {
         track: 'blue',
-        ref: 'Y',
-        d: 'M 90 97 L 100 87 L 100 71 L 109 62 L 109 43 L 116 36 L 127 36 L 137 26 L 137 11',
+        ref: '8',
+        d: 'M 77 40 L 69 32 L 60 32 L 60 10 L 83 33 L 83 62 L 96 62 L 109 75',
       },
-      {
-        track: 'green',
-        ref: 'G',
-        d: 'M 130 84 L 119 73 L 111 81 L 111 67 L 104 67 L 104 47 L 112 39 L 136 39 L 136 24',
-      },
-      {
-        track: 'yellow',
-        ref: 'O',
-        d: 'M 40 55 L 51 55 L 62 44 L 74 56 L 107 56 L 107 62 L 120 62 L 150 32',
-      },
+      { track: 'green', ref: 'A', d: 'M 112 30 L 110 32 L 110 35 L 149 74 L 169 74 L 175 80' },
     ],
-    interchange: { x: 100, y: 71 },
-    crop: { x: 36, y: 7, w: 129, h: 96 },
+    interchange: { x: 79, y: 85 },
+    crop: { x: 21, y: 6, w: 158, h: 98 },
+  },
+  'jaboat-o': {
+    mode: 'subway',
+    lines: [
+      { track: 'pink', ref: '2', d: 'M 56 59 L 72 59 L 84 47 L 112 47 L 114 45 L 136 45 L 138 43' },
+      { track: 'blue', ref: 'Sul', d: 'M 121 99 L 132 88 L 132 42 L 137 37 L 143 37 L 145 35' },
+      { track: 'green', ref: '1', d: 'M 71 12 L 80 21 L 80 48 L 87 55 L 138 55 L 140 53' },
+    ],
+    interchange: { x: 84, y: 47 },
+    crop: { x: 52, y: 8, w: 97, h: 95 },
+  },
+  'tlalpan-mexico-d-f': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '1',
+        d: 'M 86 37 L 95 37 L 98 34 L 112 48 L 112 45 L 65 45 L 59 51 L 53 51',
+      },
+      {
+        track: 'blue',
+        ref: '12',
+        d: 'M 147 100 L 141 94 L 123 94 L 118 89 L 104 89 L 104 76 L 83 76 L 80 73 L 66 73',
+      },
+      { track: 'green', ref: '9', d: 'M 116 49 L 112 53 L 93 53 L 98 53 L 66 53 L 65 54 L 63 54' },
+      { track: 'yellow', ref: '4', d: 'M 99 48 L 99 11 L 100 10 L 100 24 L 100 19' },
+    ],
+    interchange: { x: 112, y: 48 },
+    crop: { x: 49, y: 6, w: 102, h: 98 },
+  },
+  tlaquepaque: {
+    mode: 'light_rail',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'TL-4',
+        d: 'M 106 57 L 106 62 L 88 80 L 88 89 L 85 92 L 85 95 L 81 99 L 79 97 L 78 97',
+      },
+      { track: 'blue', ref: 'TL-1', d: 'M 94 50 L 109 35 L 109 12' },
+      { track: 'green', ref: 'TL-2', d: 'M 97 38 L 121 38 L 122 39 L 123 39' },
+    ],
+    interchange: { x: 85, y: 92 },
+    crop: { x: 74, y: 8, w: 53, h: 95 },
   },
   'san-jose-del-monte': {
     mode: 'light_rail',
@@ -3517,10 +3728,43 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
         d: 'M 100 69 L 98 71 L 89 71 L 63 97 L 55 97 L 55 92 L 50 87 L 38 99',
       },
       { track: 'green', ref: '2', d: 'M 116 65 L 108 73 L 101 73 L 98 70 L 94 70 L 75 51 L 62 51' },
-      { track: 'yellow', ref: '1', d: 'M 109 11 L 99 21 L 99 33 L 94 38 L 94 59 L 98 63 L 98 92' },
+      { track: 'yellow', ref: '1', d: 'M 109 11 L 99 21 L 99 33 L 94 38 L 94 58 L 98 62 L 98 91' },
     ],
     interchange: { x: 90, y: 38 },
     crop: { x: 34, y: 7, w: 133, h: 96 },
+  },
+  'catia-la-mar': {
+    mode: 'subway',
+    lines: [
+      { track: 'pink', ref: 'L4', d: 'M 109 24 L 79 24 L 32 71 L 32 84 L 17 99' },
+      { track: 'blue', ref: 'L2', d: 'M 95 12 L 44 63 L 44 76 L 29 91' },
+      {
+        track: 'green',
+        ref: 'L1',
+        d: 'M 183 61 L 165 61 L 148 44 L 122 44 L 110 32 L 87 32 L 72 17 L 72 27 L 66 27',
+      },
+    ],
+    interchange: { x: 32, y: 71 },
+    crop: { x: 13, y: 8, w: 174, h: 95 },
+  },
+  tlalnepantla: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '8',
+        d: 'M 92 73 L 86 67 L 79 67 L 79 51 L 96 68 L 96 89 L 106 89 L 116 99',
+      },
+      {
+        track: 'blue',
+        ref: 'B',
+        d: 'M 79 50 L 93 50 L 95 52 L 97 52 L 97 55 L 115 37 L 118 37 L 144 11',
+      },
+      { track: 'green', ref: '4', d: 'M 90 74 L 90 35 L 91 34 L 91 49 L 91 44' },
+      { track: 'yellow', ref: '6', d: 'M 101 19 L 79 19 L 76 22 L 57 22 L 56 21 L 56 18' },
+    ],
+    interchange: { x: 92, y: 73 },
+    crop: { x: 52, y: 7, w: 96, h: 96 },
   },
   portland: {
     mode: 'light_rail',
@@ -3528,26 +3772,22 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
       {
         track: 'pink',
         ref: 'Blue',
-        d: 'M 13 43 L 38 43 L 63 68 L 72 59 L 106 59 L 110 55 L 188 55',
+        d: 'M 13 41 L 38 41 L 63 66 L 72 57 L 106 57 L 110 53 L 188 53',
       },
       {
         track: 'blue',
-        ref: 'Green',
-        d: 'M 105 58 L 105 50 L 120 50 L 125 55 L 130 50 L 137 50 L 137 92',
+        ref: 'Orange',
+        d: 'M 104 52 L 104 60 L 106 60 L 108 62 L 111 59 L 114 62 L 114 89 L 117 92',
       },
       {
         track: 'green',
-        ref: 'Orange',
-        d: 'M 98 57 L 98 65 L 100 65 L 102 67 L 105 64 L 108 67 L 108 94 L 111 97',
-      },
-      {
-        track: 'yellow',
         ref: 'Yellow',
-        d: 'M 104 53 L 104 45 L 106 45 L 107 44 L 101 38 L 101 23 L 100 22 L 100 13',
+        d: 'M 99 59 L 99 51 L 101 51 L 102 50 L 96 44 L 96 29 L 95 28 L 95 19',
       },
+      { track: 'yellow', ref: 'Green', d: 'M 135 85 L 135 74 L 138 71 L 138 54 L 139 53 L 139 43' },
     ],
-    interchange: { x: 105, y: 58 },
-    crop: { x: 9, y: 9, w: 183, h: 92 },
+    interchange: { x: 104, y: 52 },
+    crop: { x: 9, y: 15, w: 183, h: 81 },
   },
   rotterdam: {
     mode: 'subway',
@@ -3560,7 +3800,7 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
       {
         track: 'blue',
         ref: 'C',
-        d: 'M 93 100 L 106 87 L 106 73 L 111 68 L 118 68 L 124 74 L 132 66 L 143 66 L 152 57',
+        d: 'M 93 100 L 106 87 L 106 73 L 111 68 L 118 68 L 124 74 L 132 66 L 143 66 L 151 58',
       },
       {
         track: 'green',
@@ -3574,7 +3814,34 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
       },
     ],
     interchange: { x: 118, y: 68 },
-    crop: { x: 45, y: 6, w: 111, h: 98 },
+    crop: { x: 45, y: 6, w: 110, h: 98 },
+  },
+  'od-1': {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: '16',
+        d: 'M 14 21 L 58 21 L 58 44 L 73 59 L 81 51 L 81 89 L 91 79 L 127 79',
+      },
+      {
+        track: 'blue',
+        ref: '8',
+        d: 'M 145 70 L 145 67 L 153 67 L 160 60 L 82 60 L 66 44 L 66 21 L 26 21',
+      },
+      {
+        track: 'green',
+        ref: '10B',
+        d: 'M 186 90 L 180 90 L 177 87 L 177 67 L 64 67 L 56 75 L 43 75 L 32 86',
+      },
+      {
+        track: 'yellow',
+        ref: '2',
+        d: 'M 26 22 L 92 22 L 92 56 L 94 56 L 94 80 L 96 80 L 97 81 L 129 81',
+      },
+    ],
+    interchange: { x: 91, y: 79 },
+    crop: { x: 10, y: 17, w: 180, h: 77 },
   },
   'palermo-it-r4rei': {
     mode: 'tram',
@@ -3618,50 +3885,37 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     interchange: { x: 92, y: 74 },
     crop: { x: 56, y: 6, w: 88, h: 98 },
   },
-  athen: {
-    mode: 'subway',
-    lines: [
-      {
-        track: 'pink',
-        ref: 'Μ3',
-        d: 'M 151 69 L 143 77 L 133 77 L 133 27 L 121 27 L 91 57 L 62 57 L 49 70 L 49 79',
-      },
-      {
-        track: 'blue',
-        ref: 'Μ1',
-        d: 'M 56 73 L 64 73 L 83 54 L 83 45 L 80 42 L 80 32 L 92 20 L 103 20 L 113 10',
-      },
-      {
-        track: 'green',
-        ref: 'Μ2',
-        d: 'M 79 100 L 79 70 L 75 66 L 81 60 L 76 55 L 76 48 L 68 48 L 63 43',
-      },
-    ],
-    interchange: { x: 121, y: 27 },
-    crop: { x: 45, y: 6, w: 110, h: 98 },
-  },
   riga: {
     mode: 'tram',
     lines: [
       {
         track: 'pink',
         ref: '1',
-        d: 'M 44 59 L 48 63 L 58 63 L 58 68 L 72 68 L 85 81 L 123 43 L 156 43',
+        d: 'M 51 54 L 55 58 L 64 58 L 64 62 L 76 62 L 87 73 L 121 39 L 150 39',
       },
       {
         track: 'blue',
         ref: '8',
-        d: 'M 71 53 L 71 67 L 78 74 L 102 74 L 92 64 L 92 56 L 96 56 L 96 12',
+        d: 'M 76 49 L 76 61 L 82 67 L 103 67 L 94 58 L 94 51 L 98 51 L 98 12',
       },
-      { track: 'green', ref: '5', d: 'M 86 15 L 86 59 L 82 59 L 96 73 L 87 82 L 70 65 L 75 60' },
+      { track: 'green', ref: '5', d: 'M 89 15 L 89 54 L 85 54 L 97 66 L 89 74 L 75 60 L 79 56' },
       {
         track: 'yellow',
         ref: '14',
-        d: 'M 136 99 L 113 76 L 98 76 L 94 72 L 94 69 L 85 78 L 68 61 L 73 56',
+        d: 'M 145 98 L 116 69 L 103 69 L 99 65 L 91 73 L 77 59 L 81 55',
       },
     ],
-    interchange: { x: 70, y: 65 },
-    crop: { x: 40, y: 8, w: 120, h: 95 },
+    interchange: { x: 76, y: 62 },
+    crop: { x: 47, y: 8, w: 107, h: 94 },
+  },
+  guadalupe: {
+    mode: 'subway',
+    lines: [
+      { track: 'pink', ref: '2', d: 'M 90 53 L 90 99 L 91 100 L 97 100 L 97 14' },
+      { track: 'blue', ref: '1', d: 'M 58 59 L 63 64 L 63 92 L 65 94 L 142 94 L 59 11 L 79 31' },
+    ],
+    interchange: { x: 91, y: 100 },
+    crop: { x: 54, y: 7, w: 92, h: 97 },
   },
   'wroc-aw': {
     mode: 'tram',
@@ -3741,26 +3995,26 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
       {
         track: 'pink',
         ref: 'Blue',
-        d: 'M 93 11 L 106 11 L 106 28 L 86 48 L 86 86 L 99 99 L 109 99 L 109 97',
+        d: 'M 87 13 L 100 13 L 100 29 L 81 48 L 81 84 L 94 97 L 103 97 L 103 95',
       },
       {
         track: 'blue',
-        ref: 'Blue Line (Kavi Subhash → Dakshineshwar)',
-        d: 'M 113 98 L 113 100 L 103 100 L 90 87 L 90 49 L 110 29 L 110 12 L 97 12',
+        ref: 'Green',
+        d: 'M 85 57 L 85 50 L 80 45 L 89 54 L 92 51 L 109 51 L 109 45 L 113 41 L 118 46',
       },
       {
         track: 'green',
-        ref: 'Green',
-        d: 'M 86 57 L 86 49 L 79 49 L 89 59 L 92 56 L 110 56 L 110 50 L 115 45 L 121 51',
+        ref: 'Orange',
+        d: 'M 101 99 L 98 96 L 98 95 L 103 90 L 103 81 L 98 76 L 98 67 L 100 65',
       },
       {
         track: 'yellow',
-        ref: 'Orange',
-        d: 'M 112 93 L 109 90 L 109 89 L 115 83 L 115 74 L 110 69 L 110 60 L 112 58',
+        ref: 'Yellow',
+        d: 'M 121 12 L 121 14 L 117 18 L 112 18 L 109 21 L 105 17 L 105 15',
       },
     ],
-    interchange: { x: 86, y: 48 },
-    crop: { x: 75, y: 7, w: 50, h: 97 },
+    interchange: { x: 100, y: 13 },
+    crop: { x: 76, y: 8, w: 49, h: 95 },
   },
   'irkutsk-ru-no1ql': {
     mode: 'tram',
@@ -3768,26 +4022,26 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
       {
         track: 'pink',
         ref: '5',
-        d: 'M 94 57 L 82 45 L 72 55 L 109 92 L 188 92 L 167 92 L 150 75 L 125 75 L 93 43',
+        d: 'M 94 56 L 82 44 L 72 54 L 109 91 L 188 91 L 167 91 L 150 74 L 126 74 L 94 42',
       },
       {
         track: 'blue',
         ref: '1',
-        d: 'M 92 84 L 108 84 L 108 51 L 87 30 L 61 56 L 37 32 L 16 32 L 16 96',
+        d: 'M 93 84 L 109 84 L 109 51 L 88 30 L 62 56 L 38 32 L 17 32 L 17 96',
       },
       {
         track: 'green',
         ref: '4a',
-        d: 'M 164 21 L 114 21 L 105 12 L 60 57 L 49 46 L 46 46 L 34 34 L 12 34 L 12 48',
+        d: 'M 165 21 L 115 21 L 106 12 L 61 57 L 50 46 L 47 46 L 35 34 L 13 34 L 13 48',
       },
       {
         track: 'yellow',
         ref: '6',
-        d: 'M 100 85 L 100 49 L 88 37 L 98 27 L 119 48 L 119 81 L 143 81 L 160 98 L 181 98',
+        d: 'M 100 85 L 100 49 L 88 37 L 98 27 L 119 48 L 119 81 L 144 81 L 161 98 L 182 98',
       },
     ],
-    interchange: { x: 61, y: 56 },
-    crop: { x: 8, y: 8, w: 184, h: 94 },
+    interchange: { x: 62, y: 56 },
+    crop: { x: 9, y: 8, w: 183, h: 94 },
   },
   'duesseldorf-de-35gxl': {
     mode: 'subway',
@@ -3844,6 +4098,23 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     ],
     interchange: { x: 83, y: 51 },
     crop: { x: 69, y: 7, w: 63, h: 97 },
+  },
+  kagoshima: {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: '1',
+        d: 'M 78 99 L 113 64 L 113 37 L 110 34 L 115 29 L 115 23 L 120 18',
+      },
+      {
+        track: 'blue',
+        ref: '2',
+        d: 'M 123 12 L 118 17 L 118 23 L 106 35 L 106 58 L 111 63 L 112 62',
+      },
+    ],
+    interchange: { x: 113, y: 64 },
+    crop: { x: 74, y: 8, w: 53, h: 95 },
   },
   'essen-de-xhe5v': {
     mode: 'subway',
@@ -3991,25 +4262,68 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
   'bahcelievler-tr-ayg6z': {
     mode: 'subway',
     lines: [
-      { track: 'pink', ref: 'M11', d: 'M 95 57 L 88 50 L 88 41 L 58 11 L 45 11 L 45 19 L 54 28' },
+      {
+        track: 'pink',
+        ref: 'M4',
+        d: 'M 141 98 L 139 100 L 95 56 L 91 60 L 160 60 L 154 60 L 148 66',
+      },
       {
         track: 'blue',
-        ref: 'M4',
-        d: 'M 106 76 L 109 73 L 128 92 L 138 92 L 145 99 L 152 92 L 156 92',
+        ref: 'M5',
+        d: 'M 151 57 L 158 57 L 149 57 L 140 48 L 113 48 L 109 52 L 102 45 L 98 45',
       },
       {
         track: 'green',
         ref: 'M1A',
-        d: 'M 89 74 L 83 68 L 80 68 L 79 67 L 79 78 L 70 78 L 68 80 L 68 81',
+        d: 'M 77 52 L 68 43 L 64 43 L 62 41 L 62 55 L 50 55 L 47 58 L 47 60',
       },
       {
         track: 'yellow',
-        ref: 'M5',
-        d: 'M 145 68 L 141 64 L 120 64 L 117 67 L 115 65 L 112 65 L 110 63 L 107 63',
+        ref: 'M3',
+        d: 'M 59 54 L 61 54 L 61 46 L 51 36 L 51 28 L 45 22 L 45 11 L 40 16 L 40 11',
       },
     ],
-    interchange: { x: 58, y: 11 },
-    crop: { x: 41, y: 7, w: 119, h: 96 },
+    interchange: { x: 160, y: 60 },
+    crop: { x: 36, y: 7, w: 128, h: 97 },
+  },
+  bello: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'A',
+        d: 'M 114 11 L 109 16 L 109 28 L 102 35 L 102 40 L 105 43 L 105 81 L 86 100',
+      },
+      {
+        track: 'blue',
+        ref: 'B',
+        d: 'M 89 44 L 90 45 L 93 45 L 95 43 L 98 43 L 100 45 L 104 45 L 106 47 L 110 47',
+      },
+    ],
+    interchange: { x: 102, y: 40 },
+    crop: { x: 82, y: 7, w: 36, h: 97 },
+  },
+  'genoa-it-hzfdh': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'Metropolitana',
+        d: 'M 41 27 L 74 60 L 86 48 L 99 61 L 99 79 L 103 83 L 119 67 L 134 67 L 138 71',
+      },
+      {
+        track: 'blue',
+        ref: 'Prolungamento Sampierdarena',
+        d: 'M 68 58 L 66 60 L 61 60 L 57 64 L 13 64 L 69 64 L 72 61',
+      },
+      {
+        track: 'green',
+        ref: 'Prolungamento Levante',
+        d: 'M 140 83 L 138 81 L 141 84 L 158 84 L 162 80 L 176 80 L 187 69',
+      },
+    ],
+    interchange: { x: 74, y: 60 },
+    crop: { x: 9, y: 23, w: 182, h: 65 },
   },
   'sheffield-gb-j9mht': {
     mode: 'tram',
@@ -4043,27 +4357,27 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     lines: [
       {
         track: 'pink',
-        ref: '4',
-        d: 'M 126 95 L 126 88 L 108 70 L 108 61 L 89 42 L 67 42 L 52 27 L 52 10',
+        ref: '7',
+        d: 'M 135 27 L 106 56 L 100 56 L 105 61 L 105 73 L 100 68 L 68 68',
       },
       {
         track: 'blue',
-        ref: '7',
-        d: 'M 144 32 L 107 69 L 110 72 L 107 75 L 102 70 L 89 70 L 84 65 L 79 70 L 72 70',
+        ref: '4',
+        d: 'M 128 96 L 128 89 L 110 71 L 110 62 L 91 43 L 69 43 L 54 28 L 54 11',
       },
       {
         track: 'green',
         ref: '6',
-        d: 'M 131 100 L 131 93 L 137 87 L 129 79 L 129 71 L 114 71 L 107 64 L 95 76 L 88 76',
+        d: 'M 129 100 L 129 93 L 135 87 L 127 79 L 127 71 L 112 71 L 105 64 L 93 76 L 86 76',
       },
       {
         track: 'yellow',
         ref: '2',
-        d: 'M 149 89 L 137 89 L 109 61 L 106 64 L 96 64 L 96 67 L 87 67',
+        d: 'M 147 89 L 135 89 L 107 61 L 104 64 L 94 64 L 94 67 L 85 67',
       },
     ],
-    interchange: { x: 107, y: 69 },
-    crop: { x: 48, y: 6, w: 105, h: 98 },
+    interchange: { x: 105, y: 61 },
+    crop: { x: 50, y: 7, w: 101, h: 97 },
   },
   'the-hague': {
     mode: 'tram',
@@ -4092,33 +4406,6 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     interchange: { x: 61, y: 27 },
     crop: { x: 32, y: 9, w: 137, h: 93 },
   },
-  lisboa: {
-    mode: 'subway',
-    lines: [
-      {
-        track: 'pink',
-        ref: 'Vermelha',
-        d: 'M 160 36 L 160 29 L 150 29 L 139 40 L 139 63 L 139 46 L 148 46 L 123 71 L 100 71',
-      },
-      {
-        track: 'blue',
-        ref: 'Amarela',
-        d: 'M 110 51 L 110 62 L 118 62 L 118 78 L 106 90 L 106 22 L 95 22 L 95 13',
-      },
-      {
-        track: 'green',
-        ref: 'Azul',
-        d: 'M 138 87 L 127 98 L 104 75 L 94 75 L 85 66 L 68 66 L 68 58 L 45 58 L 40 63',
-      },
-      {
-        track: 'yellow',
-        ref: 'Verde',
-        d: 'M 122 89 L 122 96 L 117 96 L 127 86 L 127 55 L 111 39 L 97 39',
-      },
-    ],
-    interchange: { x: 100, y: 71 },
-    crop: { x: 36, y: 9, w: 128, h: 93 },
-  },
   'bremen-de-srecc': {
     mode: 'tram',
     lines: [
@@ -4146,18 +4433,82 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     interchange: { x: 88, y: 65 },
     crop: { x: 52, y: 7, w: 96, h: 96 },
   },
-  'poznan-pl-d7pzi': {
-    mode: 'light_rail',
+  samarkand: {
+    mode: 'tram',
+    lines: [
+      { track: 'pink', ref: '1', d: 'M 72 10 L 72 41 L 64 49 L 64 77 L 58 77 L 58 99 L 59 100' },
+      {
+        track: 'blue',
+        ref: '2',
+        d: 'M 81 11 L 81 15 L 91 15 L 101 25 L 110 25 L 122 37 L 130 37 L 142 49 L 142 48',
+      },
+    ],
+    interchange: { x: 64, y: 77 },
+    crop: { x: 54, y: 6, w: 92, h: 98 },
+  },
+  tomsk: {
+    mode: 'tram',
     lines: [
       {
         track: 'pink',
-        ref: 'PKM3',
-        d: 'M 137 11 L 137 34 L 125 46 L 125 62 L 97 90 L 80 90 L 80 100 L 63 100',
+        ref: '1',
+        d: 'M 85 10 L 85 26 L 77 34 L 77 79 L 96 79 L 96 63 L 110 63 L 110 65 L 118 65',
       },
-      { track: 'blue', ref: 'Kolejka Parkowa Maltanka: Zwierzyniec =>', d: 'M 129 66 L 128 65' },
+      {
+        track: 'blue',
+        ref: '5',
+        d: 'M 100 95 L 99 95 L 97 93 L 105 85 L 100 80 L 100 64 L 80 64 L 80 58',
+      },
+      {
+        track: 'green',
+        ref: '2',
+        d: 'M 95 100 L 94 100 L 92 98 L 92 97 L 100 89 L 95 84 L 76 84 L 76 62',
+      },
+      {
+        track: 'yellow',
+        ref: '4',
+        d: 'M 124 61 L 121 61 L 121 60 L 102 60 L 102 76 L 107 81 L 99 89 L 101 91',
+      },
     ],
-    interchange: { x: 125, y: 62 },
-    crop: { x: 59, y: 7, w: 82, h: 97 },
+    interchange: { x: 96, y: 79 },
+    crop: { x: 72, y: 6, w: 56, h: 98 },
+  },
+  apodaca: {
+    mode: 'subway',
+    lines: [
+      { track: 'pink', ref: '1', d: 'M 61 53 L 66 58 L 66 85 L 68 87 L 140 87 L 63 10 L 82 29' },
+      {
+        track: 'blue',
+        ref: '3',
+        d: 'M 111 98 L 109 100 L 104 100 L 113 100 L 113 78 L 127 64 L 98 93',
+      },
+      { track: 'green', ref: '2', d: 'M 93 53 L 93 96 L 94 97 L 100 97 L 100 17' },
+    ],
+    interchange: { x: 104, y: 100 },
+    crop: { x: 57, y: 6, w: 87, h: 98 },
+  },
+  'poznan-pl-d7pzi': {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: '10',
+        d: 'M 109 33 L 109 49 L 115 49 L 115 34 L 93 56 L 104 45 L 104 90 L 104 20',
+      },
+      { track: 'blue', ref: '14', d: 'M 95 66 L 96 67 L 97 66 L 97 12 L 97 76 L 91 82 L 106 67' },
+      {
+        track: 'green',
+        ref: '17',
+        d: 'M 75 91 L 101 65 L 114 65 L 114 74 L 126 86 L 116 96 L 111 91 L 103 99 L 103 67',
+      },
+      {
+        track: 'yellow',
+        ref: '7',
+        d: 'M 85 59 L 89 59 L 89 78 L 119 78 L 119 53 L 97 53 L 110 40 L 110 33 L 107 33',
+      },
+    ],
+    interchange: { x: 109, y: 33 },
+    crop: { x: 71, y: 8, w: 59, h: 95 },
   },
   antwerp: {
     mode: 'tram',
@@ -4168,7 +4519,7 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
         d: 'M 132 98 L 108 98 L 85 75 L 91 69 L 91 58 L 99 50 L 99 40 L 114 25',
       },
       { track: 'blue', ref: '10', d: 'M 143 54 L 113 54 L 106 61 L 93 61 L 57 97' },
-      { track: 'green', ref: '2', d: 'M 114 26 L 100 40 L 100 50 L 92 58 L 92 69 L 73 88 L 59 88' },
+      { track: 'green', ref: '2', d: 'M 114 25 L 100 39 L 100 49 L 92 57 L 92 68 L 73 87 L 59 87' },
       {
         track: 'yellow',
         ref: '6',
@@ -4176,25 +4527,6 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
       },
     ],
     interchange: { x: 91, y: 58 },
-    crop: { x: 53, y: 9, w: 94, h: 93 },
-  },
-  antwerpen: {
-    mode: 'tram',
-    lines: [
-      {
-        track: 'pink',
-        ref: 'A3',
-        d: 'M 131 98 L 107 98 L 84 75 L 90 69 L 90 58 L 98 50 L 98 40 L 113 25',
-      },
-      { track: 'blue', ref: '10', d: 'M 143 54 L 113 54 L 106 61 L 93 61 L 57 97' },
-      { track: 'green', ref: '2', d: 'M 113 25 L 99 39 L 99 49 L 91 57 L 91 68 L 72 87 L 58 87' },
-      {
-        track: 'yellow',
-        ref: '6',
-        d: 'M 76 82 L 76 76 L 92 60 L 92 49 L 98 49 L 103 44 L 103 36 L 96 29 L 96 13',
-      },
-    ],
-    interchange: { x: 90, y: 58 },
     crop: { x: 53, y: 9, w: 94, h: 93 },
   },
   sacramento: {
@@ -4211,20 +4543,33 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     interchange: { x: 59, y: 55 },
     crop: { x: 49, y: 6, w: 102, h: 98 },
   },
-  hanover: {
+  'atizapan-de-zaragoza': {
     mode: 'subway',
     lines: [
-      { track: 'pink', ref: 'U3', d: 'M 75 23 L 67 23 L 88 23 L 122 57 L 122 92 L 128 98' },
-      { track: 'blue', ref: 'U2', d: 'M 112 12 L 128 28 L 113 43 L 128 58 L 128 86 L 134 92' },
-      { track: 'green', ref: 'U1', d: 'M 111 67 L 105 61 L 105 50 L 119 64 L 119 92 L 125 98' },
       {
-        track: 'yellow',
-        ref: 'U8',
-        d: 'M 112 33 L 105 40 L 124 59 L 124 78 L 127 81 L 127 87 L 133 93',
+        track: 'pink',
+        ref: '3',
+        d: 'M 72 98 L 72 94 L 69 91 L 69 86 L 81 74 L 81 60 L 82 59 L 82 36 L 94 24',
       },
+      {
+        track: 'blue',
+        ref: 'B',
+        d: 'M 85 46 L 98 46 L 100 48 L 102 48 L 102 51 L 118 35 L 121 35 L 144 12',
+      },
+      { track: 'green', ref: '7', d: 'M 65 95 L 65 48 L 63 46 L 63 36 L 57 30 L 57 27' },
+      { track: 'yellow', ref: '6', d: 'M 106 18 L 86 18 L 83 21 L 66 21 L 65 20 L 65 17' },
     ],
-    interchange: { x: 124, y: 59 },
-    crop: { x: 63, y: 8, w: 75, h: 94 },
+    interchange: { x: 69, y: 91 },
+    crop: { x: 53, y: 8, w: 95, h: 94 },
+  },
+  'ciudad-lopez-mateos': {
+    mode: 'subway',
+    lines: [
+      { track: 'pink', ref: '7', d: 'M 77 100 L 77 38 L 75 36 L 75 23 L 68 16 L 68 12' },
+      { track: 'blue', ref: '6', d: 'M 78 11 L 78 16 L 100 16 L 104 12 L 133 12' },
+    ],
+    interchange: { x: 75, y: 23 },
+    crop: { x: 64, y: 7, w: 73, h: 97 },
   },
   'nuernberg-de-bx8d2': {
     mode: 'subway',
@@ -4244,8 +4589,25 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     interchange: { x: 106, y: 49 },
     crop: { x: 54, y: 6, w: 93, h: 98 },
   },
+  'cuautitlan-izcalli': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '3',
+        d: 'M 80 99 L 80 94 L 77 91 L 77 86 L 90 73 L 90 57 L 91 56 L 91 31 L 103 19',
+      },
+      {
+        track: 'blue',
+        ref: '5',
+        d: 'M 103 11 L 103 26 L 116 39 L 120 39 L 122 41 L 122 44 L 117 49 L 124 56',
+      },
+    ],
+    interchange: { x: 90, y: 73 },
+    crop: { x: 73, y: 7, w: 55, h: 96 },
+  },
   'hannover-de-vxbl5': {
-    mode: 'tram',
+    mode: 'light_rail',
     lines: [
       { track: 'pink', ref: '1', d: 'M 138 99 L 138 90 L 95 47 L 98 44 L 95 41 L 95 18 L 100 18' },
       {
@@ -4298,27 +4660,27 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     lines: [
       {
         track: 'pink',
-        ref: '7',
-        d: 'M 33 20 L 51 20 L 75 44 L 106 44 L 106 35 L 118 47 L 172 47 L 186 33 L 186 50',
+        ref: '11',
+        d: 'M 113 100 L 113 77 L 107 71 L 107 50 L 110 50 L 110 31 L 90 11 L 36 11',
       },
       {
         track: 'blue',
-        ref: 'N17',
-        d: 'M 24 74 L 84 74 L 104 54 L 117 54 L 127 44 L 136 53 L 143 46 L 175 46 L 188 33',
+        ref: '7',
+        d: 'M 56 32 L 69 32 L 86 49 L 127 49 L 132 44 L 155 44 L 165 34 L 165 46',
       },
       {
         track: 'green',
-        ref: '1',
-        d: 'M 13 73 L 73 73 L 105 41 L 113 49 L 131 49 L 143 37 L 134 28 L 145 17',
+        ref: 'N17',
+        d: 'M 44 75 L 74 75 L 74 70 L 86 70 L 105 51 L 123 51 L 128 46 L 151 46 L 160 37',
       },
       {
         track: 'yellow',
-        ref: '15',
-        d: 'M 161 94 L 113 46 L 113 31 L 113 40 L 85 40 L 54 71 L 46 71 L 40 65',
+        ref: '11E',
+        d: 'M 56 24 L 112 24 L 112 37 L 114 39 L 114 44 L 111 44 L 111 65 L 115 69 L 115 88',
       },
     ],
-    interchange: { x: 118, y: 47 },
-    crop: { x: 9, y: 13, w: 183, h: 85 },
+    interchange: { x: 107, y: 50 },
+    crop: { x: 32, y: 7, w: 137, h: 97 },
   },
   geneva: {
     mode: 'tram',
@@ -4326,26 +4688,22 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
       {
         track: 'pink',
         ref: '14',
-        d: 'M 36 19 L 31 24 L 39 32 L 98 32 L 98 40 L 86 40 L 48 78 L 18 78',
+        d: 'M 32 21 L 27 26 L 35 34 L 91 34 L 91 41 L 80 41 L 44 77 L 15 77',
       },
-      {
-        track: 'blue',
-        ref: '18',
-        d: 'M 15 35 L 103 35 L 103 65 L 100 68 L 100 76 L 85 91 L 85 83',
-      },
+      { track: 'blue', ref: '18', d: 'M 13 36 L 96 36 L 96 65 L 93 68 L 93 75 L 79 89 L 79 81' },
       {
         track: 'green',
         ref: '17',
-        d: 'M 85 78 L 89 78 L 99 68 L 99 53 L 141 53 L 148 60 L 186 60',
+        d: 'M 78 78 L 82 78 L 91 69 L 91 55 L 131 55 L 138 62 L 182 62 L 187 67',
       },
       {
         track: 'yellow',
         ref: '12',
-        d: 'M 164 52 L 152 52 L 145 45 L 102 45 L 102 62 L 96 68 L 96 76 L 85 87',
+        d: 'M 154 53 L 143 53 L 136 46 L 95 46 L 95 62 L 89 68 L 89 75 L 78 86',
       },
     ],
-    interchange: { x: 103, y: 65 },
-    crop: { x: 11, y: 15, w: 179, h: 80 },
+    interchange: { x: 93, y: 68 },
+    crop: { x: 9, y: 17, w: 182, h: 76 },
   },
   atlanta: {
     mode: 'subway',
@@ -4423,6 +4781,88 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     interchange: { x: 68, y: 51 },
     crop: { x: 31, y: 8, w: 138, h: 95 },
   },
+  'kad-koey': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'M4',
+        d: 'M 145 97 L 142 100 L 89 47 L 85 51 L 169 51 L 162 51 L 154 59',
+      },
+      {
+        track: 'blue',
+        ref: 'M5',
+        d: 'M 90 32 L 95 32 L 98 35 L 103 35 L 107 39 L 112 34 L 145 34 L 156 45 L 167 45',
+      },
+      {
+        track: 'green',
+        ref: 'M7',
+        d: 'M 32 21 L 39 21 L 48 12 L 52 12 L 54 10 L 58 14 L 70 14 L 74 18 L 78 18',
+      },
+      {
+        track: 'yellow',
+        ref: 'M8',
+        d: 'M 115 46 L 112 46 L 110 48 L 115 53 L 115 43 L 124 43 L 130 37 L 130 30 L 125 25',
+      },
+    ],
+    interchange: { x: 85, y: 51 },
+    crop: { x: 28, y: 6, w: 145, h: 98 },
+  },
+  niteroi: {
+    mode: 'subway',
+    lines: [
+      { track: 'pink', ref: '4', d: 'M 92 99 L 95 99 L 105 89 L 138 89 L 139 88' },
+      {
+        track: 'blue',
+        ref: '1',
+        d: 'M 142 91 L 142 86 L 147 81 L 147 73 L 150 70 L 150 58 L 147 55 L 125 55 L 121 59',
+      },
+      {
+        track: 'green',
+        ref: '2',
+        d: 'M 138 70 L 138 52 L 135 49 L 110 49 L 100 39 L 78 39 L 50 11',
+      },
+    ],
+    interchange: { x: 138, y: 89 },
+    crop: { x: 46, y: 7, w: 108, h: 96 },
+  },
+  'general-escobedo': {
+    mode: 'subway',
+    lines: [
+      { track: 'pink', ref: '1', d: 'M 63 51 L 68 56 L 68 81 L 70 83 L 138 83 L 65 10 L 82 27' },
+      { track: 'blue', ref: '2', d: 'M 99 48 L 99 89 L 100 90 L 106 90 L 106 14' },
+      { track: 'green', ref: '3', d: 'M 98 100 L 102 100 L 105 97 L 105 74 L 120 59' },
+    ],
+    interchange: { x: 70, y: 83 },
+    crop: { x: 59, y: 6, w: 83, h: 98 },
+  },
+  laval: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '1',
+        d: 'M 104 99 L 113 90 L 119 90 L 119 80 L 111 72 L 132 51 L 127 46 L 127 11',
+      },
+      {
+        track: 'blue',
+        ref: '2',
+        d: 'M 80 43 L 75 38 L 60 38 L 106 38 L 126 58 L 110 74 L 101 74 L 72 45',
+      },
+      {
+        track: 'green',
+        ref: '5',
+        d: 'M 89 76 L 89 72 L 98 63 L 98 59 L 94 55 L 94 53 L 107 40 L 107 37',
+      },
+      {
+        track: 'yellow',
+        ref: '4',
+        d: 'M 128 56 L 129 57 L 134 57 L 141 50 L 141 47 L 130 58 L 128 56',
+      },
+    ],
+    interchange: { x: 111, y: 72 },
+    crop: { x: 56, y: 7, w: 89, h: 96 },
+  },
   zuerich: {
     mode: 'tram',
     lines: [
@@ -4449,6 +4889,20 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     ],
     interchange: { x: 101, y: 65 },
     crop: { x: 65, y: 8, w: 70, h: 95 },
+  },
+  'tonala-1': {
+    mode: 'light_rail',
+    lines: [
+      { track: 'pink', ref: 'TL-1', d: 'M 88 48 L 102 34 L 102 11' },
+      { track: 'blue', ref: 'TL-2', d: 'M 125 36 L 124 36 L 123 35 L 101 35' },
+      {
+        track: 'green',
+        ref: 'TL-4',
+        d: 'M 102 58 L 102 63 L 85 80 L 85 89 L 82 92 L 82 95 L 78 99 L 76 97 L 75 97',
+      },
+    ],
+    interchange: { x: 102, y: 34 },
+    crop: { x: 71, y: 7, w: 58, h: 96 },
   },
   oakland: {
     mode: 'subway',
@@ -4504,29 +4958,6 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     interchange: { x: 134, y: 13 },
     crop: { x: 44, y: 8, w: 113, h: 94 },
   },
-  bratislava: {
-    mode: 'tram',
-    lines: [
-      { track: 'pink', ref: '4', d: 'M 69 29 L 69 62 L 74 67 L 102 67 L 102 63 L 139 26' },
-      {
-        track: 'blue',
-        ref: '3',
-        d: 'M 99 100 L 99 80 L 106 73 L 106 63 L 103 60 L 116 47 L 116 35 L 141 10',
-      },
-      {
-        track: 'green',
-        ref: '9',
-        d: 'M 59 55 L 70 66 L 76 66 L 80 70 L 95 70 L 105 60 L 108 63 L 131 63',
-      },
-      {
-        track: 'yellow',
-        ref: '1',
-        d: 'M 101 65 L 104 65 L 102 63 L 102 62 L 99 62 L 104 57 L 100 53 L 100 51',
-      },
-    ],
-    interchange: { x: 102, y: 63 },
-    crop: { x: 55, y: 6, w: 90, h: 98 },
-  },
   tallinn: {
     mode: 'tram',
     lines: [
@@ -4553,6 +4984,29 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     ],
     interchange: { x: 122, y: 49 },
     crop: { x: 41, y: 6, w: 119, h: 98 },
+  },
+  bratislava: {
+    mode: 'tram',
+    lines: [
+      { track: 'pink', ref: '4', d: 'M 69 30 L 69 62 L 74 67 L 102 67 L 102 63 L 139 26' },
+      {
+        track: 'blue',
+        ref: '3',
+        d: 'M 99 100 L 99 80 L 106 73 L 106 63 L 103 60 L 116 47 L 116 35 L 141 10',
+      },
+      {
+        track: 'green',
+        ref: '9',
+        d: 'M 59 55 L 70 66 L 76 66 L 80 70 L 95 70 L 105 60 L 108 63 L 131 63',
+      },
+      {
+        track: 'yellow',
+        ref: '1',
+        d: 'M 101 65 L 104 65 L 102 63 L 102 62 L 99 62 L 104 57 L 100 53 L 100 51',
+      },
+    ],
+    interchange: { x: 102, y: 63 },
+    crop: { x: 55, y: 6, w: 90, h: 98 },
   },
   minneapolis: {
     mode: 'light_rail',
@@ -4646,40 +5100,26 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
       {
         track: 'pink',
         ref: '富山地方鉄道富山市内軌道線',
-        d: 'M 106 99 L 81 74 L 100 74 L 100 82 L 86 68 L 95 77 L 101 71 L 101 97 L 101 69',
+        d: 'M 105 93 L 82 70 L 100 70 L 100 78 L 87 65 L 96 74 L 102 68 L 102 93 L 102 67',
       },
       {
         track: 'blue',
         ref: '富山地方鉄道 富山駅北 - 岩瀬浜',
-        d: 'M 103 69 L 105 67 L 112 67 L 112 33 L 112 67 L 112 25 L 119 18 L 119 15',
+        d: 'M 104 66 L 106 64 L 112 64 L 112 32 L 112 64 L 112 24 L 119 17 L 119 14',
       },
       {
         track: 'green',
-        ref: '富山地方鉄道富山港線',
-        d: 'M 113 18 L 113 21 L 106 28 L 106 70 L 99 70 L 97 72',
+        ref: '2',
+        d: 'M 93 71 L 93 76 L 97 72 L 99 74 L 99 99 L 99 78 L 95 78 L 88 71',
       },
       {
         track: 'yellow',
-        ref: '5',
-        d: 'M 118 13 L 118 11 L 118 14 L 111 21 L 111 63 L 107 63 L 105 61 L 103 63',
+        ref: '6',
+        d: 'M 118 14 L 118 12 L 118 15 L 111 22 L 111 62 L 104 62 L 98 68 L 98 62',
       },
     ],
-    interchange: { x: 103, y: 69 },
-    crop: { x: 77, y: 7, w: 46, h: 96 },
-  },
-  'panama-pa-h1ky7': {
-    mode: 'subway',
-    lines: [
-      { track: 'pink', ref: 'L1', d: 'M 52 31 L 63 42 L 63 60 L 55 68 L 55 83 L 39 99 L 33 93' },
-      { track: 'blue', ref: 'L2', d: 'M 167 11 L 148 11 L 115 44 L 102 44 L 88 58 L 81 58' },
-      {
-        track: 'green',
-        ref: 'Ramal línea 2 : Aeropuerto → Corredor Su',
-        d: 'M 126 40 L 128 40 L 130 42 L 120 42',
-      },
-    ],
-    interchange: { x: 115, y: 44 },
-    crop: { x: 29, y: 7, w: 142, h: 96 },
+    interchange: { x: 100, y: 70 },
+    crop: { x: 78, y: 8, w: 45, h: 95 },
   },
   sarajevo: {
     mode: 'tram',
@@ -4692,44 +5132,46 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     interchange: { x: 17, y: 75 },
     crop: { x: 9, y: 31, w: 182, h: 49 },
   },
-  dayrah: {
+  'carapicu-ba': {
     mode: 'subway',
     lines: [
       {
         track: 'pink',
-        ref: 'Red1',
-        d: 'M 125 20 L 140 20 L 125 20 L 125 17 L 121 17 L 67 71 L 77 81 L 77 97',
+        ref: '5',
+        d: 'M 122 65 L 119 68 L 108 68 L 79 97 L 70 97 L 70 91 L 64 85 L 50 99',
       },
       {
         track: 'blue',
-        ref: 'Red2',
-        d: 'M 125 25 L 140 25 L 125 25 L 125 22 L 121 22 L 61 82 L 61 98',
+        ref: '2',
+        d: 'M 90 44 L 105 44 L 126 65 L 130 65 L 133 68 L 141 68 L 150 59',
       },
-      {
-        track: 'green',
-        ref: 'Green',
-        d: 'M 116 21 L 120 25 L 123 25 L 126 28 L 113 15 L 116 12 L 119 15 L 131 15 L 140 24',
-      },
+      { track: 'green', ref: '6', d: 'M 95 33 L 85 23 L 85 12' },
     ],
-    interchange: { x: 125, y: 20 },
-    crop: { x: 57, y: 8, w: 87, h: 94 },
+    interchange: { x: 122, y: 65 },
+    crop: { x: 46, y: 8, w: 108, h: 95 },
   },
-  christchurch: {
-    mode: 'tram',
+  'aurora-1': {
+    mode: 'light_rail',
     lines: [
       {
         track: 'pink',
-        ref: 'City Heritage Tram Loop',
-        d: 'M 50 22 L 50 17 L 36 17 L 36 12 L 53 12 L 53 16 L 46 16 L 51 21',
+        ref: 'E',
+        d: 'M 117 99 L 117 77 L 88 48 L 79 48 L 73 42 L 73 27 L 71 25 L 75 21',
       },
       {
         track: 'blue',
-        ref: 'Ferrymead Heritage Tramway',
-        d: 'M 156 93 L 156 98 L 155 97 L 155 93 L 162 93 L 162 86 L 164 86 L 153 97 L 162 88',
+        ref: 'R',
+        d: 'M 121 96 L 121 84 L 106 69 L 126 49 L 126 38 L 129 38 L 129 26 L 119 16',
       },
+      {
+        track: 'green',
+        ref: 'H',
+        d: 'M 80 28 L 76 32 L 76 47 L 82 53 L 91 53 L 104 66 L 123 47 L 123 41',
+      },
+      { track: 'yellow', ref: 'L', d: 'M 82 11 L 82 12 L 77 17' },
     ],
-    interchange: { x: 53, y: 12 },
-    crop: { x: 32, y: 8, w: 136, h: 94 },
+    interchange: { x: 117, y: 99 },
+    crop: { x: 67, y: 7, w: 66, h: 96 },
   },
   'bochum-de-cjyua': {
     mode: 'subway',
@@ -4767,6 +5209,24 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     interchange: { x: 170, y: 92 },
     crop: { x: 8, y: 12, w: 184, h: 86 },
   },
+  xico: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '8',
+        d: 'M 73 38 L 65 30 L 56 30 L 56 10 L 78 32 L 78 60 L 91 60 L 104 73',
+      },
+      { track: 'blue', ref: 'A', d: 'M 115 27 L 113 29 L 113 31 L 150 68 L 168 68 L 174 74' },
+      {
+        track: 'green',
+        ref: '12',
+        d: 'M 133 100 L 126 93 L 102 93 L 96 87 L 77 87 L 77 70 L 49 70 L 45 66 L 26 66',
+      },
+    ],
+    interchange: { x: 78, y: 32 },
+    crop: { x: 22, y: 6, w: 156, h: 98 },
+  },
   'new-orleans': {
     mode: 'tram',
     lines: [
@@ -4792,26 +5252,26 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
       {
         track: 'pink',
         ref: '1',
-        d: 'M 35 40 L 41 34 L 51 44 L 78 44 L 78 67 L 110 67 L 116 61 L 67 12',
+        d: 'M 50 36 L 60 26 L 66 32 L 83 32 L 83 46 L 103 46 L 107 42 L 77 12',
       },
       {
         track: 'blue',
         ref: '8',
-        d: 'M 72 89 L 72 98 L 94 98 L 115 77 L 154 77 L 161 70 L 161 61 L 175 47 L 181 53',
+        d: 'M 82 63 L 82 68 L 96 68 L 109 55 L 133 55 L 137 51 L 137 45 L 146 36 L 150 40',
       },
       {
         track: 'green',
-        ref: '3',
-        d: 'M 19 47 L 27 47 L 27 36 L 35 36 L 46 47 L 88 47 L 103 62 L 115 50 L 131 50',
+        ref: '10',
+        d: 'M 71 42 L 88 42 L 102 56 L 126 56 L 130 52 L 130 47 L 132 45',
       },
       {
         track: 'yellow',
-        ref: '10',
-        d: 'M 63 47 L 91 47 L 114 70 L 152 70 L 159 63 L 159 55 L 163 51',
+        ref: '2',
+        d: 'M 120 39 L 115 39 L 113 37 L 113 40 L 108 45 L 108 48 L 106 50 L 99 50 L 99 99',
       },
     ],
-    interchange: { x: 35, y: 40 },
-    crop: { x: 15, y: 8, w: 170, h: 94 },
+    interchange: { x: 106, y: 50 },
+    crop: { x: 46, y: 8, w: 108, h: 95 },
   },
   'utrecht-nl-psk47': {
     mode: 'light_rail',
@@ -4854,6 +5314,63 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     interchange: { x: 24, y: 43 },
     crop: { x: 8, y: 20, w: 185, h: 71 },
   },
+  vinnytsia: {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: '6',
+        d: 'M 178 47 L 178 30 L 156 30 L 156 50 L 147 59 L 13 59 L 28 44',
+      },
+      { track: 'blue', ref: '2', d: 'M 45 48 L 29 64 L 29 69 L 108 69 L 124 53 L 47 53' },
+      { track: 'green', ref: '4', d: 'M 168 48 L 168 31 L 147 31 L 147 51 L 138 60 L 20 60' },
+      {
+        track: 'yellow',
+        ref: '1',
+        d: 'M 187 37 L 187 20 L 165 20 L 165 40 L 156 49 L 117 49 L 75 91',
+      },
+    ],
+    interchange: { x: 156, y: 50 },
+    crop: { x: 9, y: 16, w: 182, h: 79 },
+  },
+  ixtapaluca: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '12',
+        d: 'M 143 98 L 134 89 L 104 89 L 96 81 L 73 81 L 73 60 L 39 60 L 34 55 L 11 55',
+      },
+      { track: 'blue', ref: 'A', d: 'M 116 13 L 114 15 L 114 18 L 160 64 L 182 64 L 190 72' },
+    ],
+    interchange: { x: 73, y: 81 },
+    crop: { x: 7, y: 9, w: 187, h: 93 },
+  },
+  avellaneda: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'E',
+        d: 'M 155 41 L 163 49 L 163 61 L 148 76 L 148 81 L 78 81 L 69 90 L 60 90 L 51 99',
+      },
+      { track: 'blue', ref: 'A', d: 'M 60 93 L 73 93 L 110 56 L 123 56 L 125 54 L 170 54' },
+      { track: 'green', ref: 'B', d: 'M 172 47 L 87 47 L 72 32 L 44 32 L 42 30 L 38 30 L 29 21' },
+      { track: 'yellow', ref: 'H', d: 'M 141 12 L 131 22 L 131 91 L 117 91 L 113 95' },
+    ],
+    interchange: { x: 69, y: 90 },
+    crop: { x: 25, y: 8, w: 151, h: 95 },
+  },
+  olinda: {
+    mode: 'subway',
+    lines: [
+      { track: 'pink', ref: '1', d: 'M 74 11 L 83 20 L 83 45 L 89 51 L 138 51 L 140 49' },
+      { track: 'blue', ref: '2', d: 'M 61 60 L 76 60 L 88 48 L 115 48 L 117 46 L 138 46 L 140 44' },
+      { track: 'green', ref: 'Sul', d: 'M 136 39 L 134 41 L 128 41 L 123 46 L 123 89 L 113 99' },
+    ],
+    interchange: { x: 83, y: 45 },
+    crop: { x: 57, y: 7, w: 87, h: 96 },
+  },
   'keelung-tw-x6yyx': {
     mode: 'subway',
     lines: [
@@ -4871,68 +5388,94 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     interchange: { x: 88, y: 45 },
     crop: { x: 22, y: 6, w: 156, h: 98 },
   },
-  nizza: {
+  'florence-italy': {
     mode: 'tram',
     lines: [
-      { track: 'pink', ref: 'L3', d: 'M 48 38 L 48 89 L 58 99 L 68 99 L 111 56 L 134 56 L 141 63' },
+      {
+        track: 'pink',
+        ref: 'T4',
+        d: 'M 94 74 L 77 57 L 67 57 L 66 56 L 50 56 L 82 56 L 79 53 L 96 70',
+      },
       {
         track: 'blue',
-        ref: 'L1',
-        d: 'M 130 11 L 130 32 L 135 32 L 135 63 L 144 54 L 144 40 L 153 40 L 153 20 L 146 20',
+        ref: 'T3.2.2 ( Piazza della Libertà - Rovezzan',
+        d: 'M 137 76 L 141 72 L 151 72 L 138 72 L 127 61 L 144 78 L 140 82 L 148 82 L 124 58',
+      },
+      { track: 'green', ref: 'T1', d: 'M 98 55 L 92 61 L 102 71 L 102 79 L 98 75 L 76 75 L 53 98' },
+      {
+        track: 'yellow',
+        ref: 'T2.2 ( Aeroporto - Sesto Fiorentino )',
+        d: 'M 75 13 L 79 17 L 74 22 L 79 27 L 82 24 L 88 30 L 76 42 L 76 21',
       },
     ],
-    interchange: { x: 141, y: 63 },
-    crop: { x: 44, y: 7, w: 113, h: 96 },
+    interchange: { x: 94, y: 74 },
+    crop: { x: 46, y: 9, w: 109, h: 93 },
+  },
+  konak: {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'T2',
+        d: 'M 150 67 L 134 67 L 124 77 L 120 77 L 110 87 L 98 87 L 90 95 L 80 95 L 80 99',
+      },
+      {
+        track: 'blue',
+        ref: 'T1',
+        d: 'M 120 48 L 112 56 L 108 56 L 97 45 L 97 42 L 92 37 L 83 37 L 76 30',
+      },
+      {
+        track: 'green',
+        ref: 'T3',
+        d: 'M 51 15 L 59 15 L 67 23 L 73 23 L 75 25 L 72 28 L 57 28 L 57 12 L 53 12',
+      },
+    ],
+    interchange: { x: 76, y: 30 },
+    crop: { x: 47, y: 8, w: 107, h: 95 },
+  },
+  caucaia: {
+    mode: 'light_rail',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'Oeste',
+        d: 'M 28 28 L 28 57 L 61 90 L 90 61 L 90 46 L 124 12 L 170 12',
+      },
+      {
+        track: 'blue',
+        ref: '5',
+        d: 'M 159 91 L 160 90 L 169 90 L 159 90 L 159 93 L 164 98 L 173 98',
+      },
+    ],
+    interchange: { x: 90, y: 61 },
+    crop: { x: 24, y: 8, w: 153, h: 94 },
   },
   'sar-yer': {
     mode: 'subway',
     lines: [
       {
         track: 'pink',
-        ref: 'M5',
-        d: 'M 186 94 L 172 94 L 157 79 L 111 79 L 104 86 L 93 75 L 85 75 L 164 75',
+        ref: 'M1A',
+        d: 'M 61 82 L 47 68 L 40 68 L 37 65 L 37 88 L 17 88 L 12 93 L 12 96',
       },
       {
         track: 'blue',
-        ref: 'M1A',
-        d: 'M 65 81 L 51 67 L 44 67 L 41 64 L 41 87 L 20 87 L 15 92 L 15 95',
+        ref: 'M2',
+        d: 'M 96 14 L 92 18 L 92 29 L 87 34 L 87 50 L 79 58 L 79 71 L 65 85',
       },
       {
         track: 'green',
-        ref: 'M2',
-        d: 'M 89 15 L 85 19 L 85 30 L 80 35 L 80 51 L 72 59 L 72 72 L 57 87',
-      },
-      {
-        track: 'yellow',
         ref: 'M1B',
-        d: 'M 21 66 L 23 64 L 31 64 L 36 59 L 40 63 L 40 57 L 40 60 L 47 60 L 61 74',
+        d: 'M 17 76 L 19 74 L 27 74 L 32 69 L 36 73 L 36 67 L 36 70 L 43 70 L 57 84',
       },
-    ],
-    interchange: { x: 44, y: 67 },
-    crop: { x: 11, y: 11, w: 179, h: 88 },
-  },
-  shinjuku: {
-    mode: 'subway',
-    lines: [
-      {
-        track: 'pink',
-        ref: 'DT;Z;TS;TN',
-        d: 'M 102 10 L 102 57 L 107 62 L 107 69 L 99 69 L 68 100 L 120 48',
-      },
-      {
-        track: 'blue',
-        ref: 'E',
-        d: 'M 99 77 L 111 77 L 111 82 L 105 82 L 103 80 L 99 80 L 99 75 L 94 70',
-      },
-      { track: 'green', ref: 'TJ', d: 'M 58 32 L 60 34 L 60 45 L 65 50 L 69 50 L 86 67' },
       {
         track: 'yellow',
-        ref: 'JL',
-        d: 'M 114 61 L 122 61 L 126 57 L 126 54 L 133 47 L 140 47 L 143 44',
+        ref: 'M5',
+        d: 'M 177 92 L 189 92 L 174 92 L 159 77 L 114 77 L 107 84 L 96 73 L 89 73',
       },
     ],
-    interchange: { x: 99, y: 69 },
-    crop: { x: 54, y: 6, w: 93, h: 98 },
+    interchange: { x: 61, y: 82 },
+    crop: { x: 8, y: 10, w: 185, h: 90 },
   },
   'alicante-es-3mzpw': {
     mode: 'tram',
@@ -4956,15 +5499,15 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
   nice: {
     mode: 'tram',
     lines: [
-      { track: 'pink', ref: 'L2', d: 'M 50 89 L 54 89 L 64 99 L 74 99 L 117 56 L 140 56 L 147 63' },
+      { track: 'pink', ref: 'L3', d: 'M 48 38 L 48 89 L 58 99 L 68 99 L 111 56 L 134 56 L 141 63' },
       {
         track: 'blue',
         ref: 'L1',
-        d: 'M 127 12 L 127 33 L 132 33 L 132 64 L 141 55 L 141 41 L 150 41 L 150 21 L 143 21',
+        d: 'M 130 11 L 130 32 L 135 32 L 135 63 L 144 54 L 144 40 L 153 40 L 153 20 L 146 20',
       },
     ],
-    interchange: { x: 140, y: 56 },
-    crop: { x: 46, y: 8, w: 108, h: 95 },
+    interchange: { x: 141, y: 63 },
+    crop: { x: 44, y: 7, w: 113, h: 96 },
   },
   'bilbao-es-tlwm6': {
     mode: 'subway',
@@ -4978,57 +5521,96 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
       {
         track: 'green',
         ref: 'L3',
-        d: 'M 116 79 L 118 81 L 116 83 L 116 85 L 121 80 L 124 83 L 131 83 L 131 88',
+        d: 'M 116 79 L 118 81 L 116 83 L 116 85 L 121 80 L 124 83 L 131 83 L 132 84 L 132 87',
       },
     ],
     interchange: { x: 116, y: 79 },
     crop: { x: 56, y: 8, w: 88, h: 94 },
   },
-  'nakano-jp-n6m27': {
+  paulista: {
+    mode: 'subway',
+    lines: [
+      { track: 'pink', ref: '1', d: 'M 74 11 L 83 20 L 83 45 L 89 51 L 138 51 L 140 49' },
+      { track: 'blue', ref: '2', d: 'M 61 60 L 76 60 L 88 48 L 115 48 L 117 46 L 138 46 L 140 44' },
+      { track: 'green', ref: 'Sul', d: 'M 136 40 L 134 42 L 128 42 L 123 47 L 123 90 L 113 100' },
+    ],
+    interchange: { x: 138, y: 46 },
+    crop: { x: 57, y: 7, w: 87, h: 97 },
+  },
+  'los-teques': {
     mode: 'subway',
     lines: [
       {
         track: 'pink',
-        ref: 'DT;Z;TS;TN',
-        d: 'M 109 10 L 109 57 L 114 62 L 114 69 L 106 69 L 75 100 L 126 49',
+        ref: 'T1',
+        d: 'M 77 59 L 75 61 L 78 64 L 78 68 L 69 77 L 69 86 L 62 93 L 62 96 L 64 98',
       },
-      {
-        track: 'blue',
-        ref: 'TS',
-        d: 'M 111 33 L 117 39 L 117 66 L 120 69 L 118 71 L 120 73 L 120 77 L 120 38',
-      },
-      {
-        track: 'green',
-        ref: 'E',
-        d: 'M 95 73 L 100 78 L 100 83 L 104 83 L 106 85 L 112 85 L 112 80 L 100 80',
-      },
-      {
-        track: 'yellow',
-        ref: 'OT',
-        d: 'M 93 78 L 100 78 L 102 76 L 91 87 L 95 83 L 96 83 L 93 83 L 92 84 L 94 82',
-      },
+      { track: 'blue', ref: 'L4', d: 'M 138 16 L 120 16 L 91 45 L 91 53 L 81 63' },
+      { track: 'green', ref: 'L2', d: 'M 120 13 L 91 42 L 91 50 L 81 60' },
     ],
-    interchange: { x: 114, y: 62 },
-    crop: { x: 71, y: 6, w: 59, h: 98 },
+    interchange: { x: 77, y: 59 },
+    crop: { x: 58, y: 9, w: 84, h: 93 },
   },
   'bielefeld-de-jqije': {
     mode: 'subway',
     lines: [
-      { track: 'pink', ref: '2', d: 'M 103 69 L 93 69 L 84 60 L 84 42 L 110 42 L 136 16 L 148 16' },
+      { track: 'pink', ref: '2', d: 'M 106 63 L 97 63 L 89 55 L 89 39 L 111 39 L 133 17 L 144 17' },
       {
         track: 'blue',
-        ref: '4',
-        d: 'M 122 83 L 107 68 L 107 64 L 91 64 L 91 61 L 87 61 L 87 49 L 76 49 L 53 26',
+        ref: '1',
+        d: 'M 89 98 L 69 78 L 86 61 L 91 61 L 92 60 L 92 47 L 101 38 L 101 23',
       },
       {
         track: 'green',
-        ref: '1',
-        d: 'M 65 99 L 66 98 L 54 86 L 74 66 L 80 66 L 81 65 L 81 50 L 91 40 L 91 23',
+        ref: '4',
+        d: 'M 117 78 L 104 65 L 104 62 L 90 62 L 90 59 L 87 59 L 87 48 L 77 48 L 57 28',
       },
-      { track: 'yellow', ref: '3', d: 'M 90 54 L 84 54 L 84 43 L 78 37 L 78 11' },
+      { track: 'yellow', ref: '3', d: 'M 95 49 L 90 49 L 90 39 L 85 34 L 85 12' },
     ],
-    interchange: { x: 84, y: 60 },
-    crop: { x: 49, y: 7, w: 103, h: 96 },
+    interchange: { x: 89, y: 55 },
+    crop: { x: 53, y: 8, w: 95, h: 94 },
+  },
+  bydgoszcz: {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: '11A',
+        d: 'M 85 69 L 69 69 L 59 79 L 59 92 L 88 92 L 88 82 L 126 44 L 171 44 L 190 25',
+      },
+      { track: 'blue', ref: '11', d: 'M 177 13 L 93 97 L 64 97 L 64 84 L 74 74 L 91 74' },
+      { track: 'green', ref: '3', d: 'M 178 30 L 178 43 L 167 54 L 127 54 L 96 85 L 11 85' },
+      { track: 'yellow', ref: '10A', d: 'M 183 22 L 183 35 L 172 46 L 132 46 L 101 77 L 16 77' },
+    ],
+    interchange: { x: 171, y: 44 },
+    crop: { x: 7, y: 9, w: 187, h: 92 },
+  },
+  'cluj-napoca': {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: '102',
+        d: 'M 36 99 L 47 88 L 47 76 L 75 48 L 75 30 L 85 30 L 103 12 L 149 12',
+      },
+      {
+        track: 'blue',
+        ref: '101',
+        d: 'M 31 98 L 42 87 L 42 75 L 49 75 L 60 64 L 75 64 L 78 61 L 78 43 L 77 43',
+      },
+      {
+        track: 'green',
+        ref: '100',
+        d: 'M 81 40 L 90 40 L 90 34 L 93 31 L 93 25 L 101 17 L 147 17',
+      },
+      {
+        track: 'yellow',
+        ref: '102L',
+        d: 'M 163 17 L 163 15 L 149 15 L 169 15 L 168 14 L 164 14 L 163 15',
+      },
+    ],
+    interchange: { x: 149, y: 12 },
+    crop: { x: 27, y: 8, w: 146, h: 95 },
   },
   'nottingham-gb-04sfx': {
     mode: 'tram',
@@ -5048,27 +5630,63 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     lines: [
       {
         track: 'pink',
-        ref: 'M5',
-        d: 'M 189 92 L 176 92 L 162 78 L 120 78 L 114 84 L 104 74 L 97 74 L 170 74',
+        ref: 'M1A',
+        d: 'M 97 76 L 84 63 L 78 63 L 75 60 L 75 81 L 56 81 L 51 86 L 51 88',
       },
       {
         track: 'blue',
-        ref: 'M1A',
-        d: 'M 79 80 L 66 67 L 60 67 L 57 64 L 57 85 L 38 85 L 33 90 L 33 92',
+        ref: 'M2',
+        d: 'M 100 80 L 114 66 L 114 54 L 121 47 L 121 32 L 126 27 L 126 15 L 129 12',
       },
       {
         track: 'green',
-        ref: 'M2',
-        d: 'M 72 85 L 85 72 L 85 60 L 92 53 L 92 38 L 97 33 L 97 21 L 100 18',
+        ref: 'M9',
+        d: 'M 27 50 L 39 50 L 41 52 L 41 61 L 46 66 L 46 88 L 51 88 L 55 92 L 59 92',
       },
       {
         track: 'yellow',
-        ref: 'M9',
-        d: 'M 11 45 L 22 45 L 24 47 L 24 56 L 29 61 L 29 83 L 34 83 L 38 87 L 42 87',
+        ref: 'M8',
+        d: 'M 153 90 L 150 90 L 148 92 L 154 98 L 154 86 L 165 86 L 173 78 L 173 69 L 166 62',
       },
     ],
-    interchange: { x: 38, y: 85 },
-    crop: { x: 7, y: 14, w: 186, h: 82 },
+    interchange: { x: 97, y: 76 },
+    crop: { x: 23, y: 8, w: 154, h: 94 },
+  },
+  'saint-paul': {
+    mode: 'light_rail',
+    lines: [
+      {
+        track: 'pink',
+        ref: '902',
+        d: 'M 154 46 L 151 46 L 146 41 L 106 41 L 87 22 L 86 23 L 71 23 L 59 11',
+      },
+      {
+        track: 'blue',
+        ref: '901',
+        d: 'M 80 100 L 88 100 L 88 86 L 95 86 L 100 81 L 100 71 L 47 18',
+      },
+    ],
+    interchange: { x: 87, y: 22 },
+    crop: { x: 43, y: 7, w: 115, h: 97 },
+  },
+  bonn: {
+    mode: 'tram',
+    lines: [
+      { track: 'pink', ref: '66', d: 'M 143 100 L 124 81 L 120 85 L 113 78 L 110 78 L 131 57' },
+      {
+        track: 'blue',
+        ref: '7',
+        d: 'M 57 20 L 59 18 L 80 18 L 80 15 L 92 15 L 107 30 L 107 35 L 105 37',
+      },
+      {
+        track: 'green',
+        ref: '16',
+        d: 'M 76 10 L 76 28 L 81 28 L 94 41 L 85 50 L 100 65 L 100 75 L 112 75 L 126 89',
+      },
+      { track: 'yellow', ref: '67', d: 'M 137 54 L 120 71 L 115 71 L 116 72 L 117 72 L 131 86' },
+    ],
+    interchange: { x: 112, y: 75 },
+    crop: { x: 53, y: 6, w: 94, h: 98 },
   },
   'mannheim-de-3hr06': {
     mode: 'tram',
@@ -5076,26 +5694,22 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
       {
         track: 'pink',
         ref: '5',
-        d: 'M 189 20 L 189 91 L 175 91 L 144 60 L 116 60 L 116 66 L 149 33 L 176 33',
+        d: 'M 189 18 L 189 93 L 175 93 L 142 60 L 113 60 L 113 66 L 148 31 L 176 31',
       },
       {
         track: 'blue',
         ref: '4',
-        d: 'M 129 32 L 126 35 L 133 35 L 114 54 L 83 54 L 73 64 L 58 64 L 58 71 L 20 71',
+        d: 'M 127 30 L 124 33 L 131 33 L 111 53 L 78 53 L 67 64 L 52 64 L 52 72 L 12 72',
       },
       {
         track: 'green',
-        ref: '9',
-        d: 'M 122 56 L 101 56 L 96 61 L 75 61 L 65 71 L 50 71 L 50 78 L 12 78',
-      },
-      {
-        track: 'yellow',
         ref: '4A',
-        d: 'M 123 33 L 123 48 L 119 48 L 116 51 L 116 55 L 113 52 L 85 52 L 82 55',
+        d: 'M 127 42 L 114 55 L 110 55 L 106 59 L 106 63 L 103 60 L 74 60 L 71 63',
       },
+      { track: 'yellow', ref: '1', d: 'M 113 31 L 113 37 L 118 42 L 118 63 L 145 90' },
     ],
-    interchange: { x: 116, y: 55 },
-    crop: { x: 8, y: 16, w: 185, h: 79 },
+    interchange: { x: 113, y: 60 },
+    crop: { x: 8, y: 14, w: 185, h: 83 },
   },
   graz: {
     mode: 'tram',
@@ -5103,26 +5717,26 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
       {
         track: 'pink',
         ref: '1',
-        d: 'M 136 11 L 115 32 L 115 48 L 106 57 L 101 52 L 72 52 L 66 46 L 69 43',
+        d: 'M 67 37 L 64 40 L 70 46 L 101 46 L 106 51 L 117 40 L 117 18 L 123 12 L 137 12',
       },
       {
         track: 'blue',
-        ref: '5',
-        d: 'M 89 100 L 91 100 L 91 87 L 95 83 L 95 70 L 106 70 L 106 44 L 93 31 L 93 22',
+        ref: '6',
+        d: 'M 123 58 L 119 58 L 115 62 L 115 57 L 105 47 L 88 47 L 85 50 L 85 35 L 121 71',
       },
       {
         track: 'green',
-        ref: '4',
-        d: 'M 65 77 L 65 62 L 88 62 L 108 82 L 114 82 L 117 85 L 114 88 L 117 88',
+        ref: '5',
+        d: 'M 84 98 L 87 98 L 87 84 L 91 80 L 91 67 L 103 67 L 103 40 L 89 26 L 89 16',
       },
       {
         track: 'yellow',
-        ref: '16',
-        d: 'M 79 36 L 79 50 L 93 50 L 99 56 L 105 56 L 112 63 L 128 63 L 132 67 L 136 67',
+        ref: '4',
+        d: 'M 71 63 L 71 47 L 95 47 L 117 69 L 123 69 L 126 72 L 123 75 L 126 75',
       },
     ],
-    interchange: { x: 106, y: 57 },
-    crop: { x: 61, y: 7, w: 79, h: 97 },
+    interchange: { x: 70, y: 46 },
+    crop: { x: 60, y: 8, w: 81, h: 94 },
   },
   pittsburgh: {
     mode: 'light_rail',
@@ -5145,6 +5759,21 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     ],
     interchange: { x: 96, y: 59 },
     crop: { x: 83, y: 8, w: 35, h: 95 },
+  },
+  'san-bernardo': {
+    mode: 'subway',
+    lines: [
+      { track: 'pink', ref: 'L5', d: 'M 118 61 L 111 54 L 111 27 L 77 27 L 77 37 L 70 44 L 70 50' },
+      { track: 'blue', ref: 'L4', d: 'M 123 22 L 131 30 L 131 98' },
+      {
+        track: 'green',
+        ref: 'L2',
+        d: 'M 100 89 L 100 48 L 98 46 L 98 31 L 102 31 L 102 13 L 101 12',
+      },
+      { track: 'yellow', ref: 'L4A', d: 'M 100 64 L 118 64 L 125 57' },
+    ],
+    interchange: { x: 118, y: 61 },
+    crop: { x: 66, y: 8, w: 69, h: 94 },
   },
   'nantes-france': {
     mode: 'light_rail',
@@ -5216,33 +5845,6 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     ],
     interchange: { x: 85, y: 71 },
     crop: { x: 58, y: 7, w: 85, h: 97 },
-  },
-  strassburg: {
-    mode: 'tram',
-    lines: [
-      {
-        track: 'pink',
-        ref: 'A',
-        d: 'M 85 98 L 88 95 L 100 95 L 100 57 L 91 48 L 88 51 L 81 44 L 66 44 L 61 39',
-      },
-      {
-        track: 'blue',
-        ref: 'B',
-        d: 'M 76 78 L 89 78 L 89 67 L 95 61 L 95 48 L 106 48 L 106 18 L 100 12',
-      },
-      {
-        track: 'green',
-        ref: 'E',
-        d: 'M 98 98 L 98 63 L 104 63 L 109 58 L 101 50 L 101 42 L 117 42 L 117 34',
-      },
-      {
-        track: 'yellow',
-        ref: 'D',
-        d: 'M 139 54 L 139 50 L 123 50 L 117 56 L 106 56 L 89 39 L 74 39 L 69 44',
-      },
-    ],
-    interchange: { x: 100, y: 95 },
-    crop: { x: 57, y: 8, w: 86, h: 94 },
   },
   'jersey-city': {
     mode: 'subway',
@@ -5325,45 +5927,54 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     interchange: { x: 87, y: 49 },
     crop: { x: 63, y: 7, w: 74, h: 97 },
   },
-  'city-of-nottingham': {
-    mode: 'tram',
-    lines: [
-      { track: 'pink', ref: '1', d: 'M 81 12 L 81 80 L 94 80 L 108 66 L 119 66 L 96 43 L 96 18' },
-      {
-        track: 'blue',
-        ref: '2',
-        d: 'M 93 47 L 99 47 L 104 52 L 104 56 L 116 68 L 116 91 L 111 91 L 111 98 L 107 98',
-      },
-    ],
-    interchange: { x: 119, y: 66 },
-    crop: { x: 77, y: 8, w: 46, h: 94 },
-  },
   'katowice-pl-uwlux': {
     mode: 'tram',
     lines: [
       {
         track: 'pink',
         ref: 'T7',
-        d: 'M 35 25 L 33 27 L 41 35 L 41 64 L 56 79 L 76 79 L 85 88 L 111 88',
+        d: 'M 38 25 L 36 27 L 45 36 L 45 68 L 61 84 L 83 84 L 93 94 L 122 94',
       },
       {
         track: 'blue',
-        ref: 'T15',
-        d: 'M 88 87 L 116 87 L 122 81 L 131 90 L 162 59 L 174 59 L 170 63 L 164 63',
+        ref: 'T11',
+        d: 'M 117 87 L 87 87 L 87 81 L 76 81 L 58 63 L 58 54 L 23 54 L 19 58',
       },
       {
         track: 'green',
-        ref: 'T9',
-        d: 'M 27 20 L 16 31 L 16 55 L 10 61 L 10 77 L 28 77 L 33 72 L 39 72 L 51 84',
+        ref: 'T15',
+        d: 'M 92 97 L 123 97 L 129 91 L 138 100 L 172 66 L 185 66 L 180 71 L 173 71',
       },
       {
         track: 'yellow',
-        ref: 'T27',
-        d: 'M 138 29 L 144 29 L 144 64 L 137 71 L 158 71 L 166 63 L 179 63 L 190 52',
+        ref: 'T9',
+        d: 'M 35 11 L 23 23 L 23 49 L 16 56 L 16 74 L 36 74 L 41 69 L 48 69 L 61 82',
       },
     ],
-    interchange: { x: 85, y: 88 },
-    crop: { x: 6, y: 16, w: 188, h: 78 },
+    interchange: { x: 45, y: 68 },
+    crop: { x: 12, y: 7, w: 177, h: 97 },
+  },
+  plano: {
+    mode: 'light_rail',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'ORANGE',
+        d: 'M 83 58 L 99 74 L 101 74 L 102 73 L 102 67 L 108 61 L 108 46 L 112 42',
+      },
+      {
+        track: 'blue',
+        ref: 'RED',
+        d: 'M 128 12 L 128 27 L 114 41 L 114 57 L 108 63 L 108 68 L 105 71 L 108 74',
+      },
+      {
+        track: 'green',
+        ref: 'GREEN',
+        d: 'M 121 99 L 116 94 L 116 87 L 105 76 L 98 76 L 82 60 L 82 36 L 72 26',
+      },
+    ],
+    interchange: { x: 101, y: 74 },
+    crop: { x: 68, y: 8, w: 64, h: 95 },
   },
   'karlsruhe-de-i0jl7': {
     mode: 'light_rail',
@@ -5420,23 +6031,23 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     lines: [
       {
         track: 'pink',
-        ref: '19',
-        d: 'M 76 10 L 76 36 L 121 36 L 121 95 L 57 31 L 95 69 L 95 90 L 73 68 L 103 98',
-      },
-      {
-        track: 'blue',
         ref: '9',
-        d: 'M 98 49 L 61 49 L 135 49 L 100 49 L 138 49 L 129 40 L 113 56 L 129 40 L 129 52',
+        d: 'M 91 36 L 56 36 L 127 36 L 94 36 L 131 36 L 123 28 L 108 43 L 123 28 L 123 40',
       },
-      { track: 'green', ref: '4', d: 'M 136 97 L 136 72 L 143 65 L 128 50 L 61 50 L 61 25' },
+      { track: 'blue', ref: '4', d: 'M 139 80 L 139 56 L 145 50 L 131 36 L 67 36 L 67 12' },
+      {
+        track: 'green',
+        ref: '19',
+        d: 'M 102 99 L 119 82 L 104 67 L 114 57 L 105 48 L 62 48 L 62 24',
+      },
       {
         track: 'yellow',
         ref: '3',
-        d: 'M 58 47 L 112 47 L 121 56 L 111 66 L 108 63 L 108 89 L 97 100',
+        d: 'M 59 34 L 110 34 L 119 43 L 109 53 L 106 50 L 106 75 L 96 85',
       },
     ],
-    interchange: { x: 61, y: 49 },
-    crop: { x: 53, y: 6, w: 94, h: 98 },
+    interchange: { x: 105, y: 48 },
+    crop: { x: 52, y: 8, w: 97, h: 95 },
   },
   'wiesbaden-de-v4159': {
     mode: 'tram',
@@ -5465,6 +6076,19 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     interchange: { x: 80, y: 79 },
     crop: { x: 51, y: 8, w: 99, h: 94 },
   },
+  'embu-das-artes': {
+    mode: 'subway',
+    lines: [
+      { track: 'pink', ref: '4', d: 'M 73 53 L 92 34 L 111 34 L 135 10' },
+      {
+        track: 'blue',
+        ref: '5',
+        d: 'M 146 56 L 142 60 L 128 60 L 91 97 L 79 97 L 79 90 L 72 83 L 55 100',
+      },
+    ],
+    interchange: { x: 111, y: 34 },
+    crop: { x: 51, y: 6, w: 99, h: 98 },
+  },
   'chula-vista': {
     mode: 'light_rail',
     lines: [
@@ -5478,41 +6102,73 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     interchange: { x: 90, y: 63 },
     crop: { x: 67, y: 6, w: 66, h: 98 },
   },
+  'tabo-o-da-serra': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '2',
+        d: 'M 82 25 L 101 25 L 128 52 L 134 52 L 138 56 L 148 56 L 159 45',
+      },
+      {
+        track: 'blue',
+        ref: '5',
+        d: 'M 133 54 L 129 58 L 115 58 L 78 95 L 66 95 L 66 88 L 59 81 L 42 98',
+      },
+      { track: 'green', ref: '4', d: 'M 120 13 L 96 37 L 78 37 L 59 56' },
+    ],
+    interchange: { x: 128, y: 52 },
+    crop: { x: 38, y: 9, w: 125, h: 93 },
+  },
   'montpellier-france': {
     mode: 'tram',
     lines: [
       {
         track: 'pink',
-        ref: '5',
-        d: 'M 83 49 L 65 49 L 65 57 L 47 57 L 82 57 L 82 21 L 87 21 L 87 15 L 90 12',
-      },
-      {
-        track: 'blue',
         ref: '2',
-        d: 'M 112 12 L 121 21 L 121 31 L 91 31 L 91 62 L 87 58 L 87 71 L 76 82 L 67 82',
+        d: 'M 106 15 L 115 24 L 115 34 L 85 34 L 85 65 L 81 61 L 81 74 L 70 85 L 61 85',
       },
-      { track: 'green', ref: '3', d: 'M 154 99 L 113 58 L 71 58 L 71 50 L 64 57 L 53 57' },
+      { track: 'blue', ref: '3', d: 'M 158 100 L 117 59 L 75 59 L 75 51 L 68 58 L 57 58' },
+      {
+        track: 'green',
+        ref: '1',
+        d: 'M 113 65 L 97 65 L 97 57 L 88 57 L 88 48 L 74 34 L 50 34 L 42 42 L 42 54',
+      },
       {
         track: 'yellow',
-        ref: '1',
-        d: 'M 120 53 L 104 53 L 104 45 L 95 45 L 95 36 L 81 22 L 57 22 L 49 30 L 49 42',
+        ref: '5',
+        d: 'M 50 57 L 59 57 L 65 63 L 65 55 L 83 55 L 83 19 L 88 19 L 88 13 L 91 10',
       },
     ],
-    interchange: { x: 65, y: 57 },
-    crop: { x: 43, y: 8, w: 115, h: 95 },
+    interchange: { x: 68, y: 58 },
+    crop: { x: 38, y: 6, w: 124, h: 98 },
   },
-  moenchengladbach: {
+  'ia-i': {
     mode: 'tram',
     lines: [
-      { track: 'pink', ref: '042', d: 'M 150 12 L 150 44 L 109 44 L 109 53 L 94 68 L 94 82' },
+      {
+        track: 'pink',
+        ref: '1',
+        d: 'M 46 12 L 89 55 L 115 55 L 102 68 L 102 82 L 151 82 L 151 60 L 77 60 L 35 18',
+      },
       {
         track: 'blue',
-        ref: '041',
-        d: 'M 51 68 L 52 67 L 69 67 L 73 63 L 103 63 L 103 73 L 102 74 L 127 99 L 135 99',
+        ref: 'Tram 13: Copou => Tătărași => Podu Roș =',
+        d: 'M 39 18 L 82 61 L 155 61 L 155 83 L 106 83 L 106 69 L 119 56 L 93 56 L 51 14',
+      },
+      {
+        track: 'green',
+        ref: '7',
+        d: 'M 176 99 L 101 99 L 93 91 L 93 80 L 107 66 L 102 61 L 65 61 L 46 42 L 24 42',
+      },
+      {
+        track: 'yellow',
+        ref: '11',
+        d: 'M 33 45 L 58 45 L 78 65 L 78 83 L 94 99 L 105 88 L 144 88 L 159 73 L 139 53',
       },
     ],
-    interchange: { x: 109, y: 53 },
-    crop: { x: 47, y: 8, w: 107, h: 95 },
+    interchange: { x: 102, y: 68 },
+    crop: { x: 20, y: 8, w: 160, h: 95 },
   },
   'bordeaux-france': {
     mode: 'tram',
@@ -5537,28 +6193,58 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     interchange: { x: 119, y: 56 },
     crop: { x: 48, y: 8, w: 105, h: 95 },
   },
+  moenchengladbach: {
+    mode: 'tram',
+    lines: [
+      { track: 'pink', ref: '042', d: 'M 150 12 L 150 44 L 109 44 L 109 53 L 94 68 L 94 82' },
+      {
+        track: 'blue',
+        ref: '041',
+        d: 'M 51 68 L 52 67 L 69 67 L 73 63 L 103 63 L 103 73 L 102 74 L 127 99 L 135 99',
+      },
+    ],
+    interchange: { x: 109, y: 53 },
+    crop: { x: 47, y: 8, w: 107, h: 95 },
+  },
+  parnamirim: {
+    mode: 'light_rail',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'Norte',
+        d: 'M 78 10 L 92 10 L 103 21 L 109 21 L 109 30 L 113 34 L 111 36 L 111 41 L 118 41',
+      },
+      {
+        track: 'blue',
+        ref: 'Sul',
+        d: 'M 123 41 L 115 49 L 115 72 L 118 72 L 118 75 L 120 75 L 120 100',
+      },
+    ],
+    interchange: { x: 118, y: 41 },
+    crop: { x: 74, y: 6, w: 53, h: 98 },
+  },
   gent: {
     mode: 'tram',
     lines: [
       {
         track: 'pink',
         ref: 'T3',
-        d: 'M 111 67 L 90 46 L 73 46 L 78 51 L 78 62 L 90 74 L 90 88 L 79 99',
+        d: 'M 114 66 L 92 44 L 74 44 L 79 49 L 79 61 L 92 74 L 92 89 L 81 100',
       },
-      {
-        track: 'blue',
-        ref: 'T1',
-        d: 'M 116 66 L 95 45 L 80 45 L 78 47 L 81 50 L 81 76 L 77 80 L 73 76',
-      },
+      { track: 'blue', ref: 'T2', d: 'M 133 79 L 90 36 L 84 36 L 84 31 L 77 24 L 77 18 L 83 12' },
       {
         track: 'green',
-        ref: 'T4',
-        d: 'M 84 37 L 90 31 L 90 22 L 73 39 L 73 63 L 77 67 L 74 70 L 83 79',
+        ref: 'T1',
+        d: 'M 67 80 L 71 84 L 76 79 L 76 51 L 71 46 L 88 46 L 88 54 L 99 65',
       },
-      { track: 'yellow', ref: 'T2', d: 'M 128 74 L 88 34 L 82 34 L 82 29 L 75 22 L 75 16 L 80 11' },
+      {
+        track: 'yellow',
+        ref: 'T4',
+        d: 'M 91 25 L 97 19 L 97 10 L 79 28 L 79 39 L 83 43 L 79 47 L 79 54',
+      },
     ],
-    interchange: { x: 111, y: 67 },
-    crop: { x: 69, y: 7, w: 63, h: 96 },
+    interchange: { x: 74, y: 44 },
+    crop: { x: 63, y: 6, w: 74, h: 98 },
   },
   'venice-italy': {
     mode: 'tram',
@@ -5592,158 +6278,96 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     interchange: { x: 118, y: 46 },
     crop: { x: 66, y: 7, w: 69, h: 96 },
   },
-  'minato-city-jp-aac3n': {
+  khimki: {
     mode: 'subway',
     lines: [
       {
         track: 'pink',
-        ref: 'KS-AE',
-        d: 'M 162 67 L 159 64 L 100 64 L 85 79 L 85 90 L 91 90 L 91 61',
+        ref: '3',
+        d: 'M 68 24 L 79 35 L 76 38 L 86 48 L 115 48 L 121 42 L 133 42 L 133 37',
       },
-      {
-        track: 'blue',
-        ref: 'SI',
-        d: 'M 71 72 L 60 72 L 52 64 L 51 65 L 46 60 L 46 55 L 41 55 L 38 52',
-      },
+      { track: 'blue', ref: '9', d: 'M 111 98 L 111 52 L 114 49 L 105 40 L 113 32 L 108 27' },
       {
         track: 'green',
-        ref: 'E',
-        d: 'M 71 78 L 83 78 L 83 83 L 77 83 L 75 81 L 71 81 L 71 76 L 66 71',
-      },
-      { track: 'yellow', ref: 'DT;Z;TS;TN', d: 'M 49 100 L 80 69 L 88 69 L 88 62 L 83 57 L 83 10' },
-    ],
-    interchange: { x: 85, y: 79 },
-    crop: { x: 34, y: 6, w: 132, h: 98 },
-  },
-  hull: {
-    mode: 'subway',
-    lines: [
-      {
-        track: 'pink',
-        ref: 'Central',
-        d: 'M 134 30 L 134 46 L 111 46 L 104 53 L 108 57 L 97 68 L 41 68 L 28 55 L 20 63',
-      },
-      {
-        track: 'blue',
-        ref: 'Circle',
-        d: 'M 45 79 L 45 72 L 51 66 L 76 66 L 88 78 L 56 78 L 49 71 L 56 64',
-      },
-      {
-        track: 'green',
-        ref: 'District',
-        d: 'M 189 70 L 139 70 L 133 64 L 78 64 L 68 74 L 31 74 L 19 86',
+        ref: '10',
+        d: 'M 97 12 L 97 27 L 109 39 L 109 47 L 116 54 L 112 58 L 123 69 L 123 87',
       },
       {
         track: 'yellow',
-        ref: 'Jubilee',
-        d: 'M 11 25 L 22 36 L 22 47 L 54 47 L 73 66 L 113 66 L 117 62 L 117 46',
+        ref: '2',
+        d: 'M 93 13 L 93 31 L 115 53 L 115 68 L 124 77 L 131 77 L 131 72',
       },
     ],
-    interchange: { x: 76, y: 66 },
-    crop: { x: 7, y: 21, w: 186, h: 69 },
+    interchange: { x: 111, y: 52 },
+    crop: { x: 64, y: 8, w: 73, h: 94 },
   },
   'augsburg-de-z4rnf': {
     mode: 'tram',
     lines: [
-      { track: 'pink', ref: '3', d: 'M 95 90 L 95 97 L 98 100 L 98 30 L 92 24' },
       {
-        track: 'blue',
+        track: 'pink',
         ref: '2',
-        d: 'M 108 65 L 108 33 L 103 28 L 105 26 L 105 19 L 75 19 L 75 24',
+        d: 'M 104 58 L 104 29 L 100 25 L 101 24 L 101 17 L 74 17 L 74 21',
       },
+      { track: 'blue', ref: '3', d: 'M 98 31 L 101 31 L 101 35 L 103 35 L 103 99 L 104 98' },
       {
         track: 'green',
         ref: '6',
-        d: 'M 70 28 L 80 28 L 80 30 L 96 30 L 96 34 L 105 34 L 111 40 L 130 40',
+        d: 'M 74 26 L 82 26 L 82 28 L 96 28 L 96 32 L 104 32 L 109 37 L 126 37',
       },
       {
         track: 'yellow',
         ref: '1',
-        d: 'M 129 23 L 117 11 L 111 17 L 105 17 L 105 20 L 89 36 L 84 36 L 86 38',
+        d: 'M 127 22 L 116 11 L 111 16 L 105 16 L 105 19 L 91 33 L 87 33 L 89 35',
       },
     ],
-    interchange: { x: 98, y: 30 },
-    crop: { x: 66, y: 7, w: 68, h: 97 },
+    interchange: { x: 104, y: 29 },
+    crop: { x: 70, y: 7, w: 61, h: 96 },
   },
-  'l-hospitalet-de-llobregat-es-xau0d': {
-    mode: 'subway',
+  irving: {
+    mode: 'light_rail',
     lines: [
-      {
-        track: 'pink',
-        ref: 'L9S',
-        d: 'M 72 100 L 67 95 L 80 82 L 80 73 L 86 79 L 96 69 L 87 60 L 87 49',
-      },
+      { track: 'pink', ref: 'BLUE', d: 'M 140 41 L 104 41 L 104 50 L 87 67 L 92 72 L 92 99' },
       {
         track: 'blue',
-        ref: 'L5',
-        d: 'M 76 62 L 86 52 L 100 52 L 122 30 L 118 26 L 111 26 L 111 30 L 108 27',
+        ref: 'RED',
+        d: 'M 109 12 L 109 27 L 95 41 L 95 70 L 92 73 L 97 78 L 89 86 L 78 86',
       },
       {
         track: 'green',
-        ref: 'L3',
-        d: 'M 110 19 L 94 35 L 113 54 L 103 54 L 99 50 L 96 50 L 93 47 L 87 47',
+        ref: 'GREEN',
+        d: 'M 61 25 L 71 35 L 71 58 L 79 66 L 79 69 L 82 72 L 82 77 L 85 74 L 90 74',
       },
       {
         track: 'yellow',
-        ref: 'L1',
-        d: 'M 91 61 L 93 59 L 86 52 L 106 52 L 119 39 L 119 20 L 122 17 L 122 11 L 133 11',
+        ref: 'ORANGE',
+        d: 'M 72 51 L 88 67 L 90 67 L 91 66 L 91 61 L 97 55 L 97 40 L 101 36',
       },
     ],
-    interchange: { x: 87, y: 49 },
-    crop: { x: 63, y: 7, w: 74, h: 97 },
+    interchange: { x: 92, y: 72 },
+    crop: { x: 57, y: 8, w: 87, h: 95 },
   },
-  ghent: {
-    mode: 'subway',
+  'rishon-lezion': {
+    mode: 'light_rail',
     lines: [
       {
         track: 'pink',
-        ref: '5',
-        d: 'M 25 91 L 43 91 L 80 54 L 87 54 L 104 71 L 134 71 L 134 99 L 153 99',
+        ref: 'R3',
+        d: 'M 48 41 L 65 41 L 79 27 L 91 27 L 99 19 L 119 19 L 119 10 L 132 10',
       },
       {
         track: 'blue',
-        ref: '6',
-        d: 'M 95 12 L 103 12 L 103 33 L 74 62 L 92 80 L 104 68 L 104 52 L 84 32',
+        ref: 'R1',
+        d: 'M 168 28 L 88 28 L 74 42 L 54 42 L 54 64 L 44 74 L 54 84 L 45 93',
       },
       {
         track: 'green',
-        ref: '1',
-        d: 'M 176 64 L 168 56 L 164 60 L 149 60 L 135 74 L 100 74 L 83 57 L 76 57 L 76 67',
-      },
-      {
-        track: 'yellow',
-        ref: '2',
-        d: 'M 90 29 L 110 49 L 110 64 L 100 74 L 95 74 L 78 57 L 78 49 L 86 41',
+        ref: 'R2',
+        d: 'M 133 20 L 118 35 L 76 35 L 62 49 L 43 49 L 43 71 L 33 81 L 43 91 L 34 100',
       },
     ],
-    interchange: { x: 104, y: 71 },
-    crop: { x: 21, y: 8, w: 159, h: 95 },
-  },
-  venedig: {
-    mode: 'tram',
-    lines: [
-      { track: 'pink', ref: 'T1', d: 'M 127 11 L 93 11 L 81 23 L 101 43 L 101 55 L 145 99' },
-      {
-        track: 'blue',
-        ref: 'T2',
-        d: 'M 56 58 L 55 58 L 57 58 L 57 63 L 60 63 L 60 40 L 68 40 L 80 28 L 83 28',
-      },
-    ],
-    interchange: { x: 81, y: 23 },
-    crop: { x: 51, y: 7, w: 98, h: 96 },
-  },
-  venezia: {
-    mode: 'tram',
-    lines: [
-      { track: 'pink', ref: 'T1', d: 'M 127 11 L 93 11 L 81 23 L 101 43 L 101 55 L 145 99' },
-      {
-        track: 'blue',
-        ref: 'T2',
-        d: 'M 56 57 L 55 57 L 57 57 L 57 62 L 60 62 L 60 39 L 68 39 L 80 27 L 83 27',
-      },
-    ],
-    interchange: { x: 81, y: 23 },
-    crop: { x: 51, y: 7, w: 98, h: 96 },
+    interchange: { x: 91, y: 27 },
+    crop: { x: 29, y: 6, w: 143, h: 98 },
   },
   beykoz: {
     mode: 'subway',
@@ -5751,17 +6375,17 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
       {
         track: 'pink',
         ref: 'M5',
-        d: 'M 167 78 L 148 78 L 128 58 L 68 58 L 59 67 L 44 52 L 34 52 L 138 52',
+        d: 'M 148 77 L 163 77 L 144 77 L 125 58 L 69 58 L 60 67 L 46 53 L 37 53',
       },
-      { track: 'blue', ref: 'M6', d: 'M 52 10 L 49 10 L 44 15 L 36 15' },
+      { track: 'blue', ref: 'M6', d: 'M 53 12 L 50 12 L 45 17 L 38 17' },
       {
         track: 'green',
         ref: 'M8',
-        d: 'M 73 100 L 73 95 L 68 90 L 71 87 L 92 87 L 103 76 L 103 64 L 93 54',
+        d: 'M 74 88 L 70 88 L 67 91 L 75 99 L 75 83 L 90 83 L 101 72 L 101 60 L 92 51',
       },
     ],
-    interchange: { x: 59, y: 67 },
-    crop: { x: 30, y: 6, w: 141, h: 98 },
+    interchange: { x: 69, y: 58 },
+    crop: { x: 33, y: 8, w: 134, h: 95 },
   },
   'city-of-westminster-gb-9eccg': {
     mode: 'subway',
@@ -5855,41 +6479,63 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
       {
         track: 'pink',
         ref: 'B',
-        d: 'M 37 11 L 40 11 L 40 14 L 45 14 L 45 40 L 54 40 L 55 41 L 55 100',
+        d: 'M 38 11 L 40 11 L 40 14 L 45 14 L 45 40 L 54 40 L 55 41 L 55 100',
       },
-      { track: 'blue', ref: 'A', d: 'M 164 82 L 114 82 L 106 74 L 106 70 L 101 65 L 56 65' },
-      { track: 'green', ref: 'DPH 3rd', d: 'M 50 70 L 54 70 L 54 69 L 50 69' },
-      { track: 'yellow', ref: 'DPH 5th', d: 'M 55 62 L 59 62 L 59 61 L 55 61' },
+      { track: 'blue', ref: 'A', d: 'M 163 82 L 114 82 L 106 74 L 106 70 L 101 65 L 57 65' },
+      { track: 'green', ref: 'DPH', d: 'M 52 69 L 51 69 L 51 70 L 55 70 L 55 69 L 52 69' },
     ],
-    interchange: { x: 56, y: 65 },
-    crop: { x: 33, y: 7, w: 135, h: 97 },
+    interchange: { x: 57, y: 65 },
+    crop: { x: 34, y: 7, w: 133, h: 97 },
   },
-  'freiburg-im-breisgau': {
+  trafford: {
     mode: 'tram',
     lines: [
       {
         track: 'pink',
-        ref: '3',
-        d: 'M 61 67 L 61 59 L 65 59 L 72 52 L 81 52 L 92 63 L 102 63 L 102 12',
+        ref: 'Bury - Manchester Piccadilly',
+        d: 'M 82 11 L 73 20 L 98 45 L 98 49 L 95 52 L 99 56',
       },
-      {
-        track: 'blue',
-        ref: '1',
-        d: 'M 77 21 L 77 31 L 70 38 L 94 62 L 106 62 L 106 66 L 109 69 L 140 69',
-      },
+      { track: 'blue', ref: 'Altrincham – Bury', d: 'M 92 14 L 83 23 L 102 42 L 102 55 L 62 95' },
       {
         track: 'green',
-        ref: '4',
-        d: 'M 97 37 L 86 48 L 92 54 L 88 58 L 98 68 L 98 76 L 88 76 L 77 87 L 68 87',
+        ref: 'Piccadilly - Altrincham',
+        d: 'M 98 64 L 96 62 L 93 65 L 89 65 L 78 76 L 78 83 L 68 93 L 68 99',
       },
       {
         track: 'yellow',
-        ref: '2',
-        d: 'M 112 34 L 98 48 L 96 46 L 92 50 L 103 61 L 103 89 L 112 98',
+        ref: 'Shaw and Crompton - East Didsbury',
+        d: 'M 101 82 L 87 68 L 87 60 L 103 44 L 117 44 L 128 33 L 138 33 L 138 18',
       },
     ],
-    interchange: { x: 102, y: 63 },
-    crop: { x: 57, y: 8, w: 87, h: 94 },
+    interchange: { x: 98, y: 45 },
+    crop: { x: 58, y: 7, w: 84, h: 96 },
+  },
+  loures: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'Azul',
+        d: 'M 150 86 L 138 98 L 112 72 L 101 72 L 91 62 L 72 62 L 72 53 L 46 53 L 41 58',
+      },
+      {
+        track: 'blue',
+        ref: 'Amarela',
+        d: 'M 102 10 L 102 21 L 114 21 L 114 45 L 107 52 L 114 59 L 123 59 L 123 76 L 110 89',
+      },
+      {
+        track: 'green',
+        ref: 'Vermelha',
+        d: 'M 119 76 L 145 76 L 150 71 L 150 46 L 160 46 L 160 34 L 158 32 L 147 32 L 135 44',
+      },
+      {
+        track: 'yellow',
+        ref: 'Verde',
+        d: 'M 98 36 L 114 36 L 133 55 L 133 90 L 130 93 L 130 100 L 124 100',
+      },
+    ],
+    interchange: { x: 123, y: 76 },
+    crop: { x: 37, y: 6, w: 127, h: 98 },
   },
   'magdeburg-de-c6x2e': {
     mode: 'tram',
@@ -5914,32 +6560,84 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     interchange: { x: 90, y: 70 },
     crop: { x: 75, y: 8, w: 50, h: 94 },
   },
-  'shibuya-japan': {
+  maracanau: {
+    mode: 'light_rail',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'Parangaba-Mucuripe',
+        d: 'M 180 10 L 122 68 L 101 68 L 95 62 L 70 87 L 21 87',
+      },
+      { track: 'blue', ref: '5', d: 'M 49 91 L 51 89 L 62 89 L 49 89 L 49 93 L 56 100 L 67 100' },
+    ],
+    interchange: { x: 95, y: 62 },
+    crop: { x: 17, y: 6, w: 167, h: 98 },
+  },
+  craiova: {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: '102',
+        d: 'M 149 93 L 140 84 L 140 69 L 110 69 L 106 65 L 97 65 L 45 13',
+      },
+      {
+        track: 'blue',
+        ref: '101',
+        d: 'M 83 44 L 83 49 L 104 70 L 113 70 L 117 74 L 147 74 L 147 88 L 156 97',
+      },
+      {
+        track: 'green',
+        ref: '100',
+        d: 'M 143 79 L 143 78 L 114 78 L 110 74 L 101 74 L 92 65 L 92 66',
+      },
+    ],
+    interchange: { x: 110, y: 69 },
+    crop: { x: 41, y: 9, w: 119, h: 92 },
+  },
+  badalona: {
     mode: 'subway',
     lines: [
       {
         track: 'pink',
-        ref: 'KS-AE',
-        d: 'M 157 72 L 154 69 L 95 69 L 80 84 L 80 95 L 86 95 L 86 66',
+        ref: 'L9S',
+        d: 'M 72 100 L 67 95 L 80 82 L 80 73 L 86 79 L 96 69 L 87 60 L 87 49',
       },
       {
         track: 'blue',
-        ref: 'E',
-        d: 'M 72 80 L 84 80 L 84 85 L 78 85 L 76 83 L 72 83 L 72 78 L 67 73',
+        ref: 'L4',
+        d: 'M 120 16 L 120 32 L 114 38 L 114 46 L 119 51 L 122 48 L 122 44 L 133 33 L 128 28',
       },
       {
         track: 'green',
-        ref: 'OT',
-        d: 'M 54 89 L 61 89 L 63 87 L 52 98 L 56 94 L 57 94 L 54 94 L 53 95 L 55 93',
+        ref: 'L3',
+        d: 'M 110 19 L 94 35 L 113 54 L 103 54 L 99 50 L 96 50 L 93 47 L 87 47',
       },
       {
         track: 'yellow',
-        ref: 'DT;Z;TS;TN',
-        d: 'M 78 10 L 78 57 L 83 62 L 83 69 L 75 69 L 44 100 L 96 48',
+        ref: 'L1',
+        d: 'M 133 11 L 122 11 L 122 17 L 119 20 L 119 39 L 106 52 L 86 52 L 93 59 L 91 61',
       },
     ],
-    interchange: { x: 80, y: 84 },
-    crop: { x: 40, y: 6, w: 121, h: 98 },
+    interchange: { x: 87, y: 49 },
+    crop: { x: 63, y: 7, w: 74, h: 97 },
+  },
+  'fremont-1': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'Orange',
+        d: 'M 80 12 L 84 12 L 90 18 L 92 18 L 92 29 L 133 70 L 133 99',
+      },
+      {
+        track: 'blue',
+        ref: 'Green',
+        d: 'M 68 39 L 74 33 L 74 28 L 79 23 L 88 23 L 131 66 L 131 95',
+      },
+    ],
+    interchange: { x: 90, y: 18 },
+    crop: { x: 64, y: 8, w: 73, h: 95 },
   },
   'lille-france': {
     mode: 'subway',
@@ -5957,6 +6655,33 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     ],
     interchange: { x: 89, y: 83 },
     crop: { x: 58, y: 7, w: 85, h: 97 },
+  },
+  'halle-saale': {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: '5',
+        d: 'M 123 95 L 118 100 L 107 89 L 95 89 L 102 82 L 102 27 L 92 27 L 84 19',
+      },
+      {
+        track: 'blue',
+        ref: '3',
+        d: 'M 100 45 L 100 40 L 98 40 L 98 35 L 101 35 L 101 14 L 97 10 L 97 36',
+      },
+      {
+        track: 'green',
+        ref: '16',
+        d: 'M 95 49 L 94 49 L 94 44 L 92 44 L 92 39 L 95 39 L 95 28 L 77 28 L 91 42',
+      },
+      {
+        track: 'yellow',
+        ref: '2',
+        d: 'M 99 41 L 99 36 L 97 36 L 97 31 L 103 31 L 103 17 L 99 21 L 80 21',
+      },
+    ],
+    interchange: { x: 100, y: 40 },
+    crop: { x: 73, y: 6, w: 54, h: 98 },
   },
   krefeld: {
     mode: 'subway',
@@ -5984,33 +6709,6 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     ],
     interchange: { x: 118, y: 84 },
     crop: { x: 66, y: 8, w: 69, h: 95 },
-  },
-  'kosice-sk-4q3k3': {
-    mode: 'light_rail',
-    lines: [
-      {
-        track: 'pink',
-        ref: 'R2',
-        d: 'M 130 60 L 118 48 L 107 48 L 107 40 L 102 35 L 86 51 L 86 83 L 77 92 L 80 95',
-      },
-      {
-        track: 'blue',
-        ref: 'R3',
-        d: 'M 107 12 L 114 19 L 107 19 L 103 23 L 103 36 L 87 52 L 87 84 L 78 93 L 81 96',
-      },
-      {
-        track: 'green',
-        ref: 'R4',
-        d: 'M 99 18 L 104 23 L 101 23 L 96 28 L 96 39 L 80 55 L 80 87 L 71 96 L 74 99',
-      },
-      {
-        track: 'yellow',
-        ref: 'R8',
-        d: 'M 114 52 L 114 44 L 110 44 L 110 36 L 105 31 L 89 47 L 89 79 L 80 88 L 83 91',
-      },
-    ],
-    interchange: { x: 77, y: 92 },
-    crop: { x: 67, y: 8, w: 67, h: 95 },
   },
   burnaby: {
     mode: 'subway',
@@ -6041,7 +6739,7 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
       {
         track: 'blue',
         ref: '53',
-        d: 'M 77 71 L 105 71 L 118 58 L 101 41 L 130 41 L 135 36 L 141 42 L 141 93 L 146 98',
+        d: 'M 87 81 L 107 81 L 119 69 L 119 57 L 102 40 L 137 40 L 137 95 L 142 100',
       },
       {
         track: 'green',
@@ -6054,7 +6752,7 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
         d: 'M 124 47 L 127 44 L 127 30 L 134 23 L 140 29 L 140 63 L 150 73',
       },
     ],
-    interchange: { x: 127, y: 30 },
+    interchange: { x: 108, y: 83 },
     crop: { x: 47, y: 6, w: 107, h: 98 },
   },
   'freiburg-de-rmir8': {
@@ -6062,54 +6760,40 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     lines: [
       {
         track: 'pink',
-        ref: '3',
-        d: 'M 61 67 L 61 59 L 65 59 L 72 52 L 81 52 L 92 63 L 102 63 L 102 12',
+        ref: '2',
+        d: 'M 110 11 L 110 36 L 104 42 L 110 36 L 92 54 L 102 64 L 102 91 L 111 100',
       },
       {
         track: 'blue',
-        ref: '1',
-        d: 'M 77 22 L 77 32 L 70 39 L 94 63 L 106 63 L 106 67 L 109 70 L 140 70',
+        ref: '3',
+        d: 'M 69 63 L 69 55 L 72 55 L 79 48 L 88 48 L 99 59 L 108 59 L 108 10',
       },
       {
         track: 'green',
-        ref: '4',
-        d: 'M 96 37 L 85 48 L 91 54 L 87 58 L 97 68 L 97 76 L 87 76 L 76 87 L 67 87',
+        ref: '1',
+        d: 'M 74 21 L 74 31 L 67 38 L 90 61 L 102 61 L 102 65 L 105 68 L 134 68',
       },
       {
         track: 'yellow',
-        ref: '2',
-        d: 'M 111 34 L 97 48 L 95 46 L 91 50 L 102 61 L 102 89 L 111 98',
+        ref: '4',
+        d: 'M 104 24 L 93 35 L 99 41 L 95 45 L 105 55 L 105 62 L 95 62 L 84 73 L 75 73',
       },
     ],
-    interchange: { x: 102, y: 63 },
-    crop: { x: 57, y: 8, w: 87, h: 94 },
+    interchange: { x: 102, y: 64 },
+    crop: { x: 63, y: 6, w: 75, h: 98 },
   },
-  'longgang-cn-ry9gl': {
-    mode: 'subway',
+  oakville: {
+    mode: 'tram',
     lines: [
       {
         track: 'pink',
-        ref: '8',
-        d: 'M 37 99 L 25 99 L 47 77 L 82 77 L 93 66 L 113 66 L 122 57 L 151 57',
+        ref: '501;301',
+        d: 'M 14 66 L 50 66 L 50 40 L 55 35 L 115 35 L 116 36 L 186 36',
       },
-      {
-        track: 'blue',
-        ref: '2',
-        d: 'M 154 58 L 125 58 L 116 67 L 96 67 L 85 78 L 50 78 L 41 87 L 41 99 L 30 99',
-      },
-      {
-        track: 'green',
-        ref: '10',
-        d: 'M 69 79 L 69 52 L 71 50 L 85 50 L 85 38 L 88 35 L 58 65 L 58 79',
-      },
-      {
-        track: 'yellow',
-        ref: '16',
-        d: 'M 120 47 L 120 42 L 124 38 L 124 12 L 141 12 L 157 28 L 175 28',
-      },
+      { track: 'blue', ref: '507', d: 'M 56 52 L 57 53 L 57 58 L 53 62 L 53 74 L 51 76 L 16 76' },
     ],
-    interchange: { x: 37, y: 99 },
-    crop: { x: 21, y: 8, w: 158, h: 95 },
+    interchange: { x: 50, y: 66 },
+    crop: { x: 10, y: 31, w: 180, h: 49 },
   },
   'erfurt-de-1m40t': {
     mode: 'tram',
@@ -6122,12 +6806,12 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
       {
         track: 'blue',
         ref: '4',
-        d: 'M 40 68 L 44 64 L 90 64 L 90 72 L 101 72 L 135 38 L 141 44 L 136 49',
+        d: 'M 40 68 L 44 64 L 89 64 L 89 72 L 100 72 L 134 38 L 140 44 L 135 49',
       },
       {
         track: 'green',
         ref: '2',
-        d: 'M 65 89 L 79 75 L 91 75 L 102 64 L 112 74 L 112 89 L 138 89 L 131 96',
+        d: 'M 64 89 L 79 74 L 91 74 L 102 63 L 112 73 L 112 88 L 138 88 L 131 95',
       },
       {
         track: 'yellow',
@@ -6135,8 +6819,23 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
         d: 'M 72 11 L 85 24 L 92 17 L 96 21 L 103 21 L 103 47 L 117 61 L 112 66 L 112 79',
       },
     ],
-    interchange: { x: 112, y: 74 },
+    interchange: { x: 112, y: 73 },
     crop: { x: 36, y: 7, w: 128, h: 96 },
+  },
+  lanus: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'E',
+        d: 'M 150 38 L 158 46 L 158 58 L 143 73 L 143 78 L 73 78 L 64 87 L 55 87 L 46 96',
+      },
+      { track: 'blue', ref: 'A', d: 'M 55 90 L 68 90 L 105 53 L 118 53 L 120 51 L 165 51' },
+      { track: 'green', ref: 'H', d: 'M 131 17 L 121 27 L 121 96 L 107 96 L 103 100' },
+      { track: 'yellow', ref: 'B', d: 'M 172 37 L 87 37 L 72 22 L 44 22 L 42 20 L 38 20 L 29 11' },
+    ],
+    interchange: { x: 64, y: 87 },
+    crop: { x: 25, y: 7, w: 151, h: 97 },
   },
   'santa-cruz-de-tenerife-es-atq7n': {
     mode: 'tram',
@@ -6228,24 +6927,31 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     interchange: { x: 100, y: 25 },
     crop: { x: 64, y: 7, w: 73, h: 97 },
   },
-  favoriten: {
-    mode: 'subway',
+  sobral: {
+    mode: 'light_rail',
+    lines: [
+      { track: 'pink', ref: 'Norte', d: 'M 126 16 L 126 31 L 104 53 L 86 53 L 52 19 L 52 11' },
+      {
+        track: 'blue',
+        ref: 'Sul',
+        d: 'M 86 78 L 86 82 L 104 64 L 104 54 L 122 54 L 133 65 L 133 83 L 149 99',
+      },
+    ],
+    interchange: { x: 104, y: 53 },
+    crop: { x: 48, y: 7, w: 105, h: 96 },
+  },
+  debrecen: {
+    mode: 'tram',
     lines: [
       {
         track: 'pink',
-        ref: 'U6',
-        d: 'M 101 21 L 101 27 L 94 34 L 85 34 L 78 41 L 78 63 L 75 66 L 75 100',
+        ref: '2',
+        d: 'M 100 100 L 100 66 L 88 66 L 88 11 L 82 17 L 103 38 L 103 63 L 115 63 L 115 97',
       },
-      { track: 'blue', ref: 'U1', d: 'M 131 10 L 129 12 L 129 21 L 97 53 L 97 94 L 102 99' },
-      { track: 'green', ref: 'U4', d: 'M 85 30 L 85 39 L 99 53 L 95 57 L 91 57 L 78 70 L 47 70' },
-      {
-        track: 'yellow',
-        ref: 'U2',
-        d: 'M 154 33 L 154 28 L 143 28 L 122 49 L 114 41 L 96 41 L 90 47 L 95 52',
-      },
+      { track: 'blue', ref: '1', d: 'M 118 97 L 118 11 L 107 22 L 115 30 L 115 99' },
     ],
-    interchange: { x: 97, y: 53 },
-    crop: { x: 43, y: 6, w: 115, h: 98 },
+    interchange: { x: 115, y: 97 },
+    crop: { x: 78, y: 7, w: 44, h: 97 },
   },
   charleroi: {
     mode: 'light_rail',
@@ -6266,45 +6972,49 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     interchange: { x: 142, y: 83 },
     crop: { x: 10, y: 8, w: 181, h: 94 },
   },
+  'salt-lake-city-united-states': {
+    mode: 'light_rail',
+    lines: [
+      {
+        track: 'pink',
+        ref: '703',
+        d: 'M 83 98 L 80 95 L 80 89 L 104 65 L 104 17 L 106 15 L 119 15 L 119 11',
+      },
+      {
+        track: 'blue',
+        ref: '701',
+        d: 'M 108 18 L 110 16 L 113 16 L 113 21 L 111 21 L 111 69 L 115 73 L 115 94 L 121 100',
+      },
+    ],
+    interchange: { x: 104, y: 17 },
+    crop: { x: 76, y: 7, w: 49, h: 97 },
+  },
   'rostock-de-he41q': {
     mode: 'tram',
     lines: [
       {
         track: 'pink',
         ref: '1',
-        d: 'M 73 11 L 73 45 L 81 53 L 76 58 L 101 83 L 108 76 L 108 64 L 97 64',
+        d: 'M 71 11 L 71 45 L 79 53 L 74 58 L 99 83 L 106 76 L 106 64 L 95 64',
       },
       {
         track: 'blue',
         ref: '5',
-        d: 'M 74 17 L 74 51 L 82 59 L 77 64 L 87 74 L 109 74 L 95 88 L 95 100',
+        d: 'M 72 17 L 72 51 L 80 59 L 75 64 L 85 74 L 107 74 L 93 88 L 93 100',
       },
       {
         track: 'green',
-        ref: '3',
-        d: 'M 82 88 L 82 83 L 101 83 L 101 91 L 105 91 L 117 79 L 117 68 L 124 75 L 127 72',
+        ref: '2',
+        d: 'M 119 65 L 113 71 L 113 79 L 99 93 L 98 92 L 98 84 L 91 77 L 85 77 L 76 68',
       },
       {
         track: 'yellow',
-        ref: '2',
-        d: 'M 126 57 L 120 63 L 120 71 L 106 85 L 105 84 L 105 76 L 98 69 L 92 69 L 83 60',
+        ref: '4',
+        d: 'M 130 63 L 127 66 L 120 59 L 118 61 L 118 68 L 113 73 L 103 73 L 103 88 L 94 88',
       },
     ],
-    interchange: { x: 101, y: 83 },
-    crop: { x: 69, y: 7, w: 62, h: 97 },
-  },
-  'glendale-united-states': {
-    mode: 'subway',
-    lines: [
-      {
-        track: 'pink',
-        ref: 'B',
-        d: 'M 50 12 L 66 28 L 66 35 L 83 52 L 118 52 L 118 81 L 136 99 L 144 91 L 150 91',
-      },
-      { track: 'blue', ref: 'D', d: 'M 55 86 L 116 86 L 129 99 L 137 91 L 141 91 L 143 93' },
-    ],
-    interchange: { x: 118, y: 81 },
-    crop: { x: 46, y: 8, w: 108, h: 95 },
+    interchange: { x: 106, y: 76 },
+    crop: { x: 67, y: 7, w: 67, h: 97 },
   },
   'holon-il-j7b7x': {
     mode: 'light_rail',
@@ -6327,6 +7037,28 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     ],
     interchange: { x: 45, y: 45 },
     crop: { x: 30, y: 7, w: 141, h: 97 },
+  },
+  prato: {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'T4',
+        d: 'M 121 99 L 94 72 L 79 72 L 77 70 L 52 70 L 100 70 L 95 65 L 121 91',
+      },
+      {
+        track: 'blue',
+        ref: 'T2.2 ( Aeroporto - Sesto Fiorentino )',
+        d: 'M 91 11 L 97 17 L 89 25 L 96 32 L 100 28 L 110 38 L 91 57 L 91 25',
+      },
+      {
+        track: 'green',
+        ref: 'T2',
+        d: 'M 142 98 L 149 91 L 133 91 L 133 97 L 131 97 L 124 90 L 124 83 L 89 48',
+      },
+    ],
+    interchange: { x: 121, y: 91 },
+    crop: { x: 48, y: 7, w: 105, h: 96 },
   },
   'kassel-de-f87c7': {
     mode: 'tram',
@@ -6378,19 +7110,4637 @@ export const CITY_NETWORKS: Record<string, CityNetwork> = {
     interchange: { x: 90, y: 81 },
     crop: { x: 8, y: 8, w: 184, h: 95 },
   },
+  'pak-kret': {
+    mode: 'subway',
+    lines: [
+      { track: 'pink', ref: 'สุขุมวิท', d: 'M 117 22 L 127 12 L 132 12 L 93 51 L 110 68 L 110 99' },
+      {
+        track: 'blue',
+        ref: 'MRT Purple',
+        d: 'M 69 16 L 69 21 L 96 21 L 96 22 L 94 24 L 99 29 L 99 34',
+      },
+      {
+        track: 'green',
+        ref: 'MRT-BL',
+        d: 'M 74 61 L 74 54 L 86 42 L 102 42 L 102 64 L 90 52 L 81 61 L 70 61',
+      },
+    ],
+    interchange: { x: 93, y: 51 },
+    crop: { x: 65, y: 8, w: 71, h: 95 },
+  },
+  pilsen: {
+    mode: 'tram',
+    lines: [
+      { track: 'pink', ref: '2', d: 'M 55 56 L 64 65 L 121 65 L 121 79 L 125 75 L 145 95' },
+      {
+        track: 'blue',
+        ref: '4',
+        d: 'M 82 99 L 85 96 L 101 96 L 106 91 L 106 52 L 94 40 L 94 31 L 110 15',
+      },
+      {
+        track: 'green',
+        ref: '1',
+        d: 'M 112 12 L 113 13 L 113 24 L 94 43 L 102 51 L 102 63 L 115 63 L 115 74 L 134 93',
+      },
+      { track: 'yellow', ref: '4X', d: 'M 102 56 L 115 56 L 115 67 L 134 86 L 138 82 L 139 82' },
+    ],
+    interchange: { x: 106, y: 52 },
+    crop: { x: 51, y: 8, w: 98, h: 95 },
+  },
   sacaba: {
     mode: 'light_rail',
     lines: [
-      { track: 'pink', ref: 'V', d: 'M 153 31 L 153 38 L 149 38 L 134 23 L 18 23 L 11 30 L 11 85' },
+      { track: 'pink', ref: 'V', d: 'M 13 80 L 13 29 L 20 22 L 130 22 L 145 37 L 149 37 L 149 30' },
       {
         track: 'blue',
         ref: 'A',
-        d: 'M 142 41 L 137 46 L 145 38 L 151 38 L 155 34 L 162 41 L 166 41 L 166 42 L 166 35',
+        d: 'M 138 40 L 133 45 L 141 37 L 146 37 L 150 33 L 157 40 L 161 40 L 161 41 L 161 34',
       },
-      { track: 'green', ref: 'R', d: 'M 186 84 L 190 88 L 159 57 L 159 37' },
+      { track: 'green', ref: 'R', d: 'M 183 83 L 188 88 L 157 57 L 157 37' },
     ],
-    interchange: { x: 155, y: 34 },
-    crop: { x: 7, y: 19, w: 187, h: 73 },
+    interchange: { x: 145, y: 37 },
+    crop: { x: 9, y: 18, w: 183, h: 74 },
+  },
+  tempe: {
+    mode: 'light_rail',
+    lines: [
+      { track: 'pink', ref: 'A', d: 'M 53 69 L 97 69 L 102 74 L 102 78 L 110 86 L 160 86' },
+      {
+        track: 'blue',
+        ref: 'B',
+        d: 'M 58 100 L 58 41 L 57 40 L 48 40 L 48 14 L 43 14 L 43 11 L 41 11',
+      },
+    ],
+    interchange: { x: 102, y: 78 },
+    crop: { x: 37, y: 7, w: 127, h: 97 },
+  },
+  guri: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '5',
+        d: 'M 148 55 L 152 59 L 145 52 L 133 64 L 93 64 L 77 80 L 61 80 L 48 67',
+      },
+      {
+        track: 'blue',
+        ref: '4',
+        d: 'M 95 80 L 95 62 L 104 62 L 104 56 L 111 49 L 111 36 L 121 26 L 127 32 L 147 12',
+      },
+      {
+        track: 'green',
+        ref: '7',
+        d: 'M 112 27 L 112 79 L 99 79 L 91 87 L 84 80 L 74 80 L 65 89 L 57 81',
+      },
+      {
+        track: 'yellow',
+        ref: '8',
+        d: 'M 132 98 L 139 91 L 123 75 L 135 63 L 135 46 L 139 42 L 134 37',
+      },
+    ],
+    interchange: { x: 133, y: 64 },
+    crop: { x: 44, y: 8, w: 112, h: 94 },
+  },
+  'aguas-santas': {
+    mode: 'light_rail',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'F',
+        d: 'M 131 89 L 131 84 L 127 84 L 116 95 L 99 78 L 94 83 L 89 83 L 89 80',
+      },
+      {
+        track: 'blue',
+        ref: 'C',
+        d: 'M 119 54 L 113 60 L 113 68 L 102 79 L 102 83 L 117 98 L 119 96',
+      },
+      {
+        track: 'green',
+        ref: 'B',
+        d: 'M 69 20 L 77 28 L 77 39 L 98 60 L 98 85 L 111 98 L 117 98 L 117 93',
+      },
+      {
+        track: 'yellow',
+        ref: 'Bx',
+        d: 'M 74 12 L 82 20 L 82 31 L 103 52 L 103 77 L 116 90 L 122 90 L 122 85',
+      },
+    ],
+    interchange: { x: 116, y: 95 },
+    crop: { x: 65, y: 8, w: 70, h: 94 },
+  },
+  aiseau: {
+    mode: 'light_rail',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'M3',
+        d: 'M 133 85 L 137 85 L 144 78 L 144 73 L 135 73 L 135 17 L 142 10',
+      },
+      {
+        track: 'blue',
+        ref: 'M4',
+        d: 'M 140 88 L 145 88 L 151 82 L 151 77 L 153 79 L 156 76 L 164 76 L 173 67 L 183 67',
+      },
+      { track: 'green', ref: 'M2', d: 'M 17 86 L 24 93 L 30 87 L 138 87 L 138 100 L 132 100' },
+      { track: 'yellow', ref: 'M1', d: 'M 138 92 L 143 92 L 143 79 L 35 79 L 29 85 L 22 78' },
+    ],
+    interchange: { x: 140, y: 88 },
+    crop: { x: 13, y: 6, w: 174, h: 98 },
+  },
+  'alboraia-alboraya': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '3',
+        d: 'M 102 27 L 109 34 L 112 34 L 113 33 L 113 23 L 118 18 L 118 16',
+      },
+      {
+        track: 'blue',
+        ref: '1',
+        d: 'M 103 15 L 109 21 L 109 28 L 116 35 L 111 40 L 106 40 L 106 66 L 98 74 L 98 98',
+      },
+      {
+        track: 'green',
+        ref: '2',
+        d: 'M 82 13 L 82 16 L 92 26 L 94 26 L 102 34 L 107 34 L 107 40 L 102 45 L 96 45',
+      },
+      { track: 'yellow', ref: '9', d: 'M 90 16 L 103 29 L 111 29 L 112 30 L 113 29 L 113 25' },
+    ],
+    interchange: { x: 109, y: 34 },
+    crop: { x: 78, y: 9, w: 44, h: 93 },
+  },
+  alcantarilla: {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'L1',
+        d: 'M 112 11 L 112 27 L 146 61 L 146 97 L 137 97 L 101 61 L 74 61 L 74 42 L 62 54',
+      },
+      {
+        track: 'blue',
+        ref: 'L',
+        d: 'M 91 60 L 87 60 L 85 62 L 85 69 L 75 79 L 68 79 L 55 92 L 55 99',
+      },
+    ],
+    interchange: { x: 137, y: 97 },
+    crop: { x: 51, y: 7, w: 99, h: 96 },
+  },
+  alcobendas: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'L7',
+        d: 'M 124 66 L 126 64 L 115 64 L 108 57 L 100 57 L 96 53 L 77 53 L 77 33',
+      },
+      {
+        track: 'blue',
+        ref: 'L8',
+        d: 'M 119 44 L 115 40 L 122 47 L 122 49 L 109 49 L 105 45 L 100 50 L 96 50 L 92 54',
+      },
+      {
+        track: 'green',
+        ref: 'L3',
+        d: 'M 79 100 L 75 96 L 77 94 L 84 94 L 84 73 L 82 73 L 82 69 L 76 63',
+      },
+      {
+        track: 'yellow',
+        ref: 'L10',
+        d: 'M 110 10 L 107 13 L 103 13 L 101 15 L 106 20 L 100 20 L 95 25 L 88 25 L 88 28',
+      },
+    ],
+    interchange: { x: 96, y: 53 },
+    crop: { x: 71, y: 6, w: 59, h: 98 },
+  },
+  alcorcon: {
+    mode: 'subway',
+    lines: [
+      { track: 'pink', ref: 'L12', d: 'M 63 73 L 78 88 L 67 99 L 46 99 L 31 84 L 31 74 L 49 74' },
+      {
+        track: 'blue',
+        ref: 'L9',
+        d: 'M 82 21 L 85 18 L 85 28 L 93 28 L 93 48 L 118 48 L 149 79 L 163 79 L 169 85',
+      },
+      {
+        track: 'green',
+        ref: 'L7',
+        d: 'M 74 13 L 74 36 L 95 36 L 100 41 L 110 41 L 118 49 L 131 49 L 128 52',
+      },
+      {
+        track: 'yellow',
+        ref: 'L8',
+        d: 'M 122 17 L 117 12 L 125 20 L 125 23 L 110 23 L 106 19 L 100 25 L 95 25 L 91 29',
+      },
+    ],
+    interchange: { x: 93, y: 28 },
+    crop: { x: 27, y: 8, w: 146, h: 95 },
+  },
+  aldaia: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '1',
+        d: 'M 91 99 L 91 75 L 99 67 L 99 41 L 104 41 L 109 36 L 102 29 L 102 22 L 96 16',
+      },
+      {
+        track: 'blue',
+        ref: '2',
+        d: 'M 99 44 L 105 44 L 110 39 L 110 33 L 105 33 L 97 25 L 95 25 L 85 15 L 85 12',
+      },
+      { track: 'green', ref: '9', d: 'M 82 26 L 95 39 L 103 39 L 104 40 L 105 39 L 105 35' },
+      {
+        track: 'yellow',
+        ref: '3',
+        d: 'M 102 25 L 109 32 L 112 32 L 113 31 L 113 21 L 118 16 L 118 14',
+      },
+    ],
+    interchange: { x: 109, y: 36 },
+    crop: { x: 78, y: 8, w: 44, h: 95 },
+  },
+  alella: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'L5',
+        d: 'M 42 98 L 59 81 L 82 81 L 119 44 L 112 37 L 101 37 L 101 44 L 96 39',
+      },
+      {
+        track: 'blue',
+        ref: 'L4',
+        d: 'M 119 21 L 119 47 L 109 57 L 109 71 L 118 80 L 123 75 L 123 68 L 141 50 L 132 41',
+      },
+      {
+        track: 'green',
+        ref: 'L9N',
+        d: 'M 118 46 L 122 46 L 122 35 L 131 35 L 131 28 L 136 23 L 125 12 L 122 12 L 122 15',
+      },
+      {
+        track: 'yellow',
+        ref: 'L2',
+        d: 'M 158 17 L 146 29 L 135 29 L 112 52 L 117 57 L 106 68 L 106 74 L 110 78',
+      },
+    ],
+    interchange: { x: 119, y: 44 },
+    crop: { x: 38, y: 8, w: 124, h: 94 },
+  },
+  allschwil: {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: '10',
+        d: 'M 46 95 L 56 85 L 86 85 L 86 65 L 108 43 L 126 61 L 126 79 L 122 83',
+      },
+      {
+        track: 'blue',
+        ref: '11',
+        d: 'M 103 31 L 116 44 L 114 46 L 124 56 L 124 62 L 119 67 L 119 76 L 112 83 L 112 99',
+      },
+      {
+        track: 'green',
+        ref: '6',
+        d: 'M 90 45 L 95 45 L 100 40 L 107 40 L 112 45 L 112 38 L 139 11',
+      },
+      {
+        track: 'yellow',
+        ref: '14',
+        d: 'M 155 66 L 143 66 L 113 36 L 113 32 L 117 28 L 117 24 L 113 24',
+      },
+    ],
+    interchange: { x: 112, y: 45 },
+    crop: { x: 42, y: 7, w: 117, h: 96 },
+  },
+  'alphen-aan-den-rijn': {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: '3',
+        d: 'M 84 92 L 84 89 L 88 89 L 86 91 L 71 91 L 63 83 L 54 83 L 52 81 L 45 88',
+      },
+      {
+        track: 'blue',
+        ref: '4',
+        d: 'M 92 95 L 96 91 L 94 89 L 91 92 L 76 92 L 68 84 L 57 84 L 50 91',
+      },
+      {
+        track: 'green',
+        ref: '34',
+        d: 'M 45 90 L 50 85 L 52 87 L 61 87 L 69 95 L 84 95 L 87 92 L 89 94 L 85 98',
+      },
+      {
+        track: 'yellow',
+        ref: '25',
+        d: 'M 141 40 L 138 37 L 138 28 L 142 28 L 146 24 L 146 15 L 147 15 L 147 12 L 155 12',
+      },
+    ],
+    interchange: { x: 88, y: 89 },
+    crop: { x: 41, y: 8, w: 118, h: 94 },
+  },
+  amadora: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'Azul',
+        d: 'M 150 86 L 138 98 L 112 72 L 101 72 L 91 62 L 72 62 L 72 53 L 46 53 L 41 58',
+      },
+      {
+        track: 'blue',
+        ref: 'Amarela',
+        d: 'M 102 10 L 102 21 L 114 21 L 114 45 L 107 52 L 114 59 L 123 59 L 123 76 L 110 89',
+      },
+      {
+        track: 'green',
+        ref: 'Vermelha',
+        d: 'M 119 75 L 145 75 L 150 70 L 150 45 L 160 45 L 160 33 L 158 31 L 147 31 L 135 43',
+      },
+      {
+        track: 'yellow',
+        ref: 'Verde',
+        d: 'M 98 36 L 114 36 L 133 55 L 133 90 L 130 93 L 130 100 L 124 100',
+      },
+    ],
+    interchange: { x: 123, y: 76 },
+    crop: { x: 37, y: 6, w: 127, h: 98 },
+  },
+  ancon: {
+    mode: 'subway',
+    lines: [
+      { track: 'pink', ref: 'L1', d: 'M 52 32 L 63 43 L 63 61 L 55 69 L 55 84 L 39 100 L 33 94' },
+      { track: 'blue', ref: 'L2', d: 'M 167 11 L 148 11 L 115 44 L 102 44 L 88 58 L 81 58' },
+      {
+        track: 'green',
+        ref: 'Ramal línea 2 : Aeropuerto → Corredor Su',
+        d: 'M 126 41 L 128 41 L 130 43 L 120 43',
+      },
+    ],
+    interchange: { x: 115, y: 44 },
+    crop: { x: 29, y: 7, w: 142, h: 97 },
+  },
+  arroyomolinos: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'L12',
+        d: 'M 118 39 L 152 73 L 126 99 L 78 99 L 45 66 L 45 42 L 86 42',
+      },
+      {
+        track: 'blue',
+        ref: 'L11',
+        d: 'M 155 12 L 150 12 L 143 19 L 139 19 L 137 17 L 134 17 L 124 27 L 115 27 L 112 24',
+      },
+    ],
+    interchange: { x: 78, y: 99 },
+    crop: { x: 41, y: 8, w: 118, h: 95 },
+  },
+  ate: {
+    mode: 'subway',
+    lines: [
+      { track: 'pink', ref: 'L1', d: 'M 101 10 L 90 21 L 90 30 L 86 34 L 86 71 L 115 100' },
+      { track: 'blue', ref: 'L2', d: 'M 103 39 L 107 35 L 114 35' },
+    ],
+    interchange: { x: 86, y: 34 },
+    crop: { x: 82, y: 6, w: 37, h: 98 },
+  },
+  'bad-rappenau': {
+    mode: 'light_rail',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'S42',
+        d: 'M 96 38 L 101 43 L 138 43 L 142 47 L 147 47 L 153 53 L 153 68 L 151 68',
+      },
+      {
+        track: 'blue',
+        ref: 'S41',
+        d: 'M 146 17 L 143 20 L 141 18 L 141 22 L 148 29 L 148 45 L 157 54 L 157 69 L 155 69',
+      },
+      {
+        track: 'green',
+        ref: 'S4',
+        d: 'M 189 61 L 169 81 L 111 81 L 103 73 L 91 85 L 72 85 L 63 94 L 12 94',
+      },
+    ],
+    interchange: { x: 147, y: 47 },
+    crop: { x: 8, y: 13, w: 185, h: 85 },
+  },
+  'bak-rkoey': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'M2',
+        d: 'M 117 82 L 131 68 L 131 56 L 139 48 L 139 33 L 144 28 L 144 15 L 147 12',
+      },
+      {
+        track: 'blue',
+        ref: 'M9',
+        d: 'M 53 48 L 65 48 L 68 51 L 68 60 L 73 65 L 73 88 L 78 88 L 82 92 L 87 92',
+      },
+      {
+        track: 'green',
+        ref: 'M3',
+        d: 'M 81 98 L 85 98 L 85 85 L 70 70 L 70 57 L 61 48 L 61 31 L 53 39 L 53 31',
+      },
+      {
+        track: 'yellow',
+        ref: 'M1A',
+        d: 'M 122 75 L 108 61 L 102 61 L 99 58 L 99 80 L 80 80 L 75 85 L 75 87',
+      },
+    ],
+    interchange: { x: 65, y: 48 },
+    crop: { x: 49, y: 8, w: 102, h: 94 },
+  },
+  barakaldo: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'L2',
+        d: 'M 82 55 L 67 40 L 84 57 L 84 70 L 92 70 L 103 81 L 116 81 L 129 94 L 125 98',
+      },
+      { track: 'blue', ref: 'L1', d: 'M 133 99 L 85 51 L 85 41 L 78 34 L 88 24 L 105 24 L 105 12' },
+      {
+        track: 'green',
+        ref: 'L3',
+        d: 'M 112 84 L 113 85 L 111 87 L 111 89 L 115 85 L 118 88 L 124 88 L 125 89 L 125 91',
+      },
+    ],
+    interchange: { x: 82, y: 55 },
+    crop: { x: 63, y: 8, w: 74, h: 95 },
+  },
+  'barbera-del-valles': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'L9S',
+        d: 'M 67 99 L 62 94 L 74 82 L 74 73 L 80 79 L 90 69 L 81 60 L 81 49',
+      },
+      {
+        track: 'blue',
+        ref: 'L2',
+        d: 'M 139 17 L 132 24 L 125 24 L 111 38 L 114 41 L 107 48 L 107 52 L 109 54',
+      },
+      {
+        track: 'green',
+        ref: 'L9N',
+        d: 'M 111 33 L 113 33 L 113 26 L 119 26 L 119 22 L 122 19 L 116 13 L 114 13 L 114 15',
+      },
+      {
+        track: 'yellow',
+        ref: 'L3',
+        d: 'M 109 11 L 93 27 L 112 46 L 102 46 L 98 42 L 95 42 L 92 39 L 86 39',
+      },
+    ],
+    interchange: { x: 125, y: 24 },
+    crop: { x: 58, y: 7, w: 85, h: 96 },
+  },
+  'barreiro-e-lavradio': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'Vermelha',
+        d: 'M 120 69 L 143 69 L 147 65 L 147 43 L 156 43 L 156 33 L 154 31 L 144 31 L 133 42',
+      },
+      {
+        track: 'blue',
+        ref: 'Verde',
+        d: 'M 124 100 L 129 100 L 129 94 L 132 91 L 132 60 L 116 44 L 102 44',
+      },
+      {
+        track: 'green',
+        ref: 'Azul',
+        d: 'M 143 86 L 132 97 L 109 74 L 99 74 L 90 65 L 73 65 L 73 57 L 50 57 L 45 62',
+      },
+      {
+        track: 'yellow',
+        ref: 'Amarela',
+        d: 'M 103 11 L 103 20 L 114 20 L 114 41 L 107 48 L 113 54 L 121 54 L 121 69 L 110 80',
+      },
+    ],
+    interchange: { x: 120, y: 69 },
+    crop: { x: 41, y: 7, w: 119, h: 97 },
+  },
+  bethania: {
+    mode: 'subway',
+    lines: [
+      { track: 'pink', ref: 'L1', d: 'M 52 31 L 63 42 L 63 60 L 55 68 L 55 83 L 39 99 L 33 93' },
+      { track: 'blue', ref: 'L2', d: 'M 167 11 L 148 11 L 115 44 L 102 44 L 88 58 L 81 58' },
+    ],
+    interchange: { x: 55, y: 68 },
+    crop: { x: 29, y: 7, w: 142, h: 96 },
+  },
+  'bethnal-green': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'Central',
+        d: 'M 21 61 L 28 54 L 41 67 L 97 67 L 108 56 L 104 52 L 111 45 L 134 45 L 134 29',
+      },
+      {
+        track: 'blue',
+        ref: 'Circle',
+        d: 'M 45 79 L 45 72 L 51 66 L 76 66 L 88 78 L 56 78 L 49 71 L 56 64',
+      },
+      {
+        track: 'green',
+        ref: 'District',
+        d: 'M 189 70 L 139 70 L 133 64 L 78 64 L 68 74 L 31 74 L 19 86',
+      },
+      {
+        track: 'yellow',
+        ref: 'Jubilee',
+        d: 'M 11 25 L 22 36 L 22 47 L 54 47 L 73 66 L 113 66 L 117 62 L 117 46',
+      },
+    ],
+    interchange: { x: 76, y: 66 },
+    crop: { x: 7, y: 21, w: 186, h: 69 },
+  },
+  beylikduezue: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'M1A',
+        d: 'M 120 88 L 111 79 L 107 79 L 105 77 L 105 91 L 93 91 L 90 94 L 90 96',
+      },
+      {
+        track: 'blue',
+        ref: 'M3',
+        d: 'M 101 98 L 103 98 L 103 90 L 93 80 L 93 72 L 88 67 L 88 56 L 83 61 L 83 56',
+      },
+      {
+        track: 'green',
+        ref: 'M9',
+        d: 'M 73 71 L 80 71 L 82 73 L 82 79 L 85 82 L 85 96 L 88 96 L 91 99 L 94 99',
+      },
+      {
+        track: 'yellow',
+        ref: 'M11',
+        d: 'M 76 85 L 76 54 L 84 46 L 67 29 L 67 11 L 94 11 L 123 40 L 123 52 L 133 62',
+      },
+    ],
+    interchange: { x: 105, y: 91 },
+    crop: { x: 63, y: 7, w: 74, h: 96 },
+  },
+  'beyo-lu': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'M1A',
+        d: 'M 110 84 L 94 68 L 87 68 L 84 65 L 84 91 L 62 91 L 56 97 L 56 100',
+      },
+      {
+        track: 'blue',
+        ref: 'M2',
+        d: 'M 112 88 L 128 72 L 128 58 L 137 49 L 137 32 L 142 27 L 142 13 L 145 10',
+      },
+      {
+        track: 'green',
+        ref: 'M7',
+        d: 'M 55 61 L 65 61 L 79 47 L 85 47 L 88 44 L 94 50 L 112 50 L 118 56 L 123 56',
+      },
+      {
+        track: 'yellow',
+        ref: 'M1B',
+        d: 'M 66 69 L 68 67 L 77 67 L 83 61 L 87 65 L 87 59 L 87 63 L 94 63 L 110 79',
+      },
+    ],
+    interchange: { x: 110, y: 84 },
+    crop: { x: 51, y: 6, w: 98, h: 98 },
+  },
+  bilthoven: {
+    mode: 'light_rail',
+    lines: [
+      {
+        track: 'pink',
+        ref: '21',
+        d: 'M 56 99 L 46 89 L 74 89 L 74 62 L 86 50 L 86 23 L 97 12 L 121 36 L 143 14',
+      },
+      {
+        track: 'blue',
+        ref: '20',
+        d: 'M 75 96 L 75 67 L 92 50 L 92 23 L 103 12 L 126 35 L 138 23 L 154 23 L 149 18',
+      },
+      {
+        track: 'green',
+        ref: '22',
+        d: 'M 96 19 L 116 39 L 118 37 L 118 29 L 123 24 L 139 24 L 139 20 L 136 20',
+      },
+    ],
+    interchange: { x: 121, y: 36 },
+    crop: { x: 42, y: 8, w: 116, h: 95 },
+  },
+  'boadilla-del-monte': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'L6',
+        d: 'M 104 46 L 97 53 L 105 45 L 100 40 L 111 40 L 116 45 L 116 56 L 105 56 L 99 50',
+      },
+      {
+        track: 'blue',
+        ref: 'L5',
+        d: 'M 95 55 L 93 57 L 96 60 L 104 60 L 111 53 L 111 48 L 116 43 L 128 43 L 141 30',
+      },
+      { track: 'green', ref: 'L12', d: 'M 89 76 L 102 89 L 92 99 L 73 99 L 60 86 L 60 77 L 76 77' },
+      { track: 'yellow', ref: 'L10', d: 'M 114 12 L 114 36 L 107 43 L 101 43 L 79 65' },
+    ],
+    interchange: { x: 111, y: 40 },
+    crop: { x: 56, y: 8, w: 89, h: 95 },
+  },
+  bornem: {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: '2',
+        d: 'M 136 16 L 118 34 L 118 46 L 107 57 L 107 71 L 83 95 L 66 95',
+      },
+      {
+        track: 'blue',
+        ref: '6',
+        d: 'M 86 100 L 86 92 L 107 71 L 107 57 L 114 57 L 121 50 L 121 40 L 112 31 L 112 11',
+      },
+      { track: 'green', ref: '4', d: 'M 112 91 L 93 72 L 93 66 L 90 66 L 78 78 L 78 87 L 65 100' },
+      {
+        track: 'yellow',
+        ref: '1',
+        d: 'M 87 80 L 87 76 L 101 62 L 101 45 L 106 45 L 106 11 L 105 11',
+      },
+    ],
+    interchange: { x: 118, y: 46 },
+    crop: { x: 61, y: 7, w: 79, h: 97 },
+  },
+  boskoop: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'E',
+        d: 'M 67 10 L 75 10 L 100 35 L 100 70 L 96 74 L 108 86 L 108 100',
+      },
+      {
+        track: 'blue',
+        ref: 'A',
+        d: 'M 131 66 L 134 66 L 134 82 L 132 84 L 117 84 L 106 95 L 97 86',
+      },
+    ],
+    interchange: { x: 108, y: 100 },
+    crop: { x: 63, y: 6, w: 75, h: 98 },
+  },
+  bothell: {
+    mode: 'light_rail',
+    lines: [
+      {
+        track: 'pink',
+        ref: '1',
+        d: 'M 88 100 L 88 75 L 91 72 L 91 53 L 87 53 L 87 47 L 92 42 L 92 11',
+      },
+      {
+        track: 'blue',
+        ref: '2',
+        d: 'M 113 37 L 113 43 L 108 48 L 108 54 L 91 54 L 89 52 L 94 47 L 94 17',
+      },
+    ],
+    interchange: { x: 91, y: 53 },
+    crop: { x: 83, y: 7, w: 34, h: 97 },
+  },
+  brill: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'B',
+        d: 'M 36 17 L 74 55 L 97 55 L 113 39 L 126 52 L 137 41 L 153 41 L 153 21 L 163 11',
+      },
+      {
+        track: 'blue',
+        ref: 'A',
+        d: 'M 161 25 L 165 25 L 165 42 L 162 45 L 146 45 L 135 56 L 125 46',
+      },
+      {
+        track: 'green',
+        ref: 'C',
+        d: 'M 163 33 L 152 44 L 137 44 L 126 55 L 108 55 L 102 61 L 102 82 L 85 99',
+      },
+      {
+        track: 'yellow',
+        ref: 'D',
+        d: 'M 130 36 L 139 45 L 139 63 L 132 63 L 123 72 L 109 72 L 94 87',
+      },
+    ],
+    interchange: { x: 137, y: 41 },
+    crop: { x: 32, y: 7, w: 137, h: 96 },
+  },
+  bueyuekcekmece: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'M11',
+        d: 'M 135 64 L 125 54 L 125 42 L 95 12 L 66 12 L 66 31 L 84 49 L 76 57 L 76 89',
+      },
+      {
+        track: 'blue',
+        ref: 'M3',
+        d: 'M 104 99 L 106 99 L 106 90 L 96 80 L 96 72 L 90 66 L 90 55 L 85 60 L 85 55',
+      },
+    ],
+    interchange: { x: 66, y: 12 },
+    crop: { x: 62, y: 8, w: 77, h: 95 },
+  },
+  'calera-de-tango': {
+    mode: 'subway',
+    lines: [
+      { track: 'pink', ref: 'L5', d: 'M 125 68 L 117 60 L 117 29 L 77 29 L 77 41 L 68 50 L 68 57' },
+      { track: 'blue', ref: 'L4A', d: 'M 104 78 L 124 78 L 132 70' },
+      {
+        track: 'green',
+        ref: 'L2',
+        d: 'M 104 100 L 104 52 L 102 50 L 102 33 L 107 33 L 107 12 L 105 10',
+      },
+    ],
+    interchange: { x: 77, y: 29 },
+    crop: { x: 64, y: 6, w: 72, h: 98 },
+  },
+  candelaria: {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'L1',
+        d: 'M 165 71 L 165 56 L 134 56 L 91 99 L 76 99 L 76 68 L 30 22 L 30 10',
+      },
+      {
+        track: 'blue',
+        ref: 'Tranvía Línea 1: La Trinidad → Intercamb',
+        d: 'M 34 11 L 34 23 L 80 69 L 80 100 L 95 100 L 139 56 L 170 56 L 170 71',
+      },
+    ],
+    interchange: { x: 165, y: 71 },
+    crop: { x: 26, y: 6, w: 148, h: 98 },
+  },
+  'casteddu-cagliari': {
+    mode: 'light_rail',
+    lines: [
+      {
+        track: 'pink',
+        ref: '1',
+        d: 'M 72 98 L 77 93 L 74 90 L 84 80 L 84 60 L 97 47 L 89 47 L 82 40 L 80 40',
+      },
+      { track: 'blue', ref: '2', d: 'M 128 12 L 128 15 L 97 46 L 89 46 L 81 38 L 80 39' },
+    ],
+    interchange: { x: 97, y: 47 },
+    crop: { x: 68, y: 8, w: 64, h: 94 },
+  },
+  castellbisbal: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'L1',
+        d: 'M 131 10 L 119 10 L 119 16 L 116 19 L 116 39 L 103 52 L 83 52 L 90 59 L 88 61',
+      },
+      {
+        track: 'blue',
+        ref: 'L9S',
+        d: 'M 76 100 L 70 94 L 83 81 L 83 71 L 89 77 L 100 66 L 91 57 L 91 45',
+      },
+      {
+        track: 'green',
+        ref: 'L3',
+        d: 'M 110 13 L 93 30 L 113 50 L 103 50 L 99 46 L 96 46 L 93 43 L 86 43',
+      },
+      {
+        track: 'yellow',
+        ref: 'L10S',
+        d: 'M 93 46 L 93 49 L 91 51 L 91 52 L 100 52 L 106 58 L 96 68',
+      },
+    ],
+    interchange: { x: 103, y: 52 },
+    crop: { x: 66, y: 6, w: 69, h: 98 },
+  },
+  castelldefels: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'L1',
+        d: 'M 133 11 L 121 11 L 121 17 L 118 20 L 118 41 L 104 55 L 82 55 L 90 63 L 88 65',
+      },
+      {
+        track: 'blue',
+        ref: 'L5',
+        d: 'M 75 63 L 86 52 L 101 52 L 126 27 L 121 22 L 113 22 L 113 26 L 110 23',
+      },
+      {
+        track: 'green',
+        ref: 'L10S',
+        d: 'M 89 56 L 89 59 L 86 62 L 86 64 L 96 64 L 103 71 L 93 81',
+      },
+      {
+        track: 'yellow',
+        ref: 'L9S',
+        d: 'M 89 43 L 89 55 L 99 65 L 88 76 L 82 70 L 82 80 L 68 94 L 74 100',
+      },
+    ],
+    interchange: { x: 86, y: 52 },
+    crop: { x: 64, y: 7, w: 73, h: 97 },
+  },
+  'castelo-da-maia': {
+    mode: 'light_rail',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'B',
+        d: 'M 70 11 L 79 20 L 79 32 L 101 54 L 101 81 L 114 94 L 120 94 L 120 89',
+      },
+      {
+        track: 'blue',
+        ref: 'Bx',
+        d: 'M 74 12 L 83 21 L 83 33 L 105 55 L 105 82 L 118 95 L 124 95 L 124 90',
+      },
+      {
+        track: 'green',
+        ref: 'F',
+        d: 'M 131 92 L 131 87 L 126 87 L 114 99 L 97 82 L 92 87 L 87 87 L 87 84',
+      },
+      {
+        track: 'yellow',
+        ref: 'C',
+        d: 'M 118 48 L 112 54 L 112 62 L 101 73 L 101 77 L 117 93 L 119 91',
+      },
+    ],
+    interchange: { x: 101, y: 81 },
+    crop: { x: 66, y: 7, w: 69, h: 96 },
+  },
+  central: {
+    mode: 'subway',
+    lines: [
+      { track: 'pink', ref: 'TCL', d: 'M 21 95 L 63 53 L 109 53 L 128 72 L 128 94 L 20 94' },
+      {
+        track: 'blue',
+        ref: 'TML',
+        d: 'M 13 37 L 39 11 L 66 11 L 143 88 L 164 67 L 146 49 L 178 17 L 187 17',
+      },
+      {
+        track: 'green',
+        ref: 'KTL',
+        d: 'M 137 86 L 130 86 L 130 71 L 146 71 L 153 78 L 153 87 L 166 100 L 172 94',
+      },
+      {
+        track: 'yellow',
+        ref: 'TWL',
+        d: 'M 99 39 L 108 48 L 108 58 L 112 62 L 125 62 L 133 70 L 133 94 L 130 97 L 125 97',
+      },
+    ],
+    interchange: { x: 128, y: 72 },
+    crop: { x: 9, y: 7, w: 182, h: 97 },
+  },
+  'cerdanyola-del-valles': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'L9S',
+        d: 'M 77 100 L 72 95 L 85 82 L 85 72 L 91 78 L 101 68 L 92 59 L 92 48',
+      },
+      {
+        track: 'blue',
+        ref: 'L4',
+        d: 'M 125 15 L 125 31 L 119 37 L 119 45 L 125 51 L 128 48 L 128 43 L 139 32 L 134 27',
+      },
+      {
+        track: 'green',
+        ref: 'L8',
+        d: 'M 61 66 L 61 69 L 63 71 L 82 71 L 88 65 L 90 67 L 92 67 L 103 56',
+      },
+      {
+        track: 'yellow',
+        ref: 'L3',
+        d: 'M 120 10 L 104 26 L 123 45 L 113 45 L 109 41 L 106 41 L 103 38 L 96 38',
+      },
+    ],
+    interchange: { x: 85, y: 72 },
+    crop: { x: 57, y: 6, w: 86, h: 98 },
+  },
+  'charneca-de-caparica': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'Vermelha',
+        d: 'M 120 58 L 149 58 L 154 53 L 154 26 L 165 26 L 165 13 L 163 11 L 150 11 L 136 25',
+      },
+      {
+        track: 'blue',
+        ref: 'Azul',
+        d: 'M 156 76 L 143 89 L 114 60 L 102 60 L 91 49 L 70 49 L 70 40 L 41 40 L 35 46',
+      },
+      {
+        track: 'green',
+        ref: 'Verde',
+        d: 'M 90 29 L 109 29 L 129 49 L 129 88 L 125 92 L 125 100 L 119 100',
+      },
+    ],
+    interchange: { x: 165, y: 26 },
+    crop: { x: 31, y: 7, w: 138, h: 97 },
+  },
+  chatelet: {
+    mode: 'light_rail',
+    lines: [
+      { track: 'pink', ref: 'M2', d: 'M 14 82 L 21 89 L 27 83 L 142 83 L 142 97 L 136 97' },
+      { track: 'blue', ref: 'M1', d: 'M 140 98 L 146 98 L 146 84 L 31 84 L 25 90 L 18 83' },
+      {
+        track: 'green',
+        ref: 'M3',
+        d: 'M 140 13 L 140 28 L 136 32 L 136 81 L 146 81 L 146 86 L 139 93 L 134 93',
+      },
+      {
+        track: 'yellow',
+        ref: 'M4',
+        d: 'M 140 84 L 146 84 L 153 77 L 153 71 L 155 73 L 158 70 L 167 70 L 177 60 L 187 60',
+      },
+    ],
+    interchange: { x: 142, y: 83 },
+    crop: { x: 10, y: 9, w: 181, h: 93 },
+  },
+  ciudadela: {
+    mode: 'subway',
+    lines: [
+      { track: 'pink', ref: 'B', d: 'M 172 38 L 87 38 L 72 23 L 44 23 L 42 21 L 38 21 L 29 12' },
+      { track: 'blue', ref: 'A', d: 'M 58 87 L 71 87 L 108 50 L 121 50 L 123 48 L 168 48' },
+      {
+        track: 'green',
+        ref: 'E',
+        d: 'M 47 98 L 56 89 L 65 89 L 74 80 L 144 80 L 144 75 L 159 60 L 159 48 L 151 40',
+      },
+      {
+        track: 'yellow',
+        ref: 'C',
+        d: 'M 149 75 L 149 71 L 151 69 L 151 43 L 152 42 L 155 42 L 155 30 L 161 24',
+      },
+    ],
+    interchange: { x: 58, y: 87 },
+    crop: { x: 25, y: 8, w: 151, h: 94 },
+  },
+  conchal: {
+    mode: 'subway',
+    lines: [
+      { track: 'pink', ref: 'L5', d: 'M 115 67 L 108 60 L 108 31 L 71 31 L 71 42 L 63 50 L 63 57' },
+      { track: 'blue', ref: 'L3', d: 'M 137 48 L 106 48 L 106 26 L 97 17 L 97 11 L 83 11' },
+      { track: 'green', ref: 'L2', d: 'M 91 35 L 96 35 L 96 16 L 95 15 L 95 52 L 97 54 L 97 99' },
+      {
+        track: 'yellow',
+        ref: 'L6',
+        d: 'M 111 39 L 107 43 L 92 43 L 90 45 L 87 45 L 118 45 L 118 28 L 119 27',
+      },
+    ],
+    interchange: { x: 108, y: 31 },
+    crop: { x: 59, y: 7, w: 82, h: 96 },
+  },
+  coslada: {
+    mode: 'subway',
+    lines: [
+      { track: 'pink', ref: 'L1', d: 'M 60 58 L 93 91 L 59 57 L 59 35 L 66 28 L 74 28' },
+      {
+        track: 'blue',
+        ref: 'L9',
+        d: 'M 53 21 L 56 18 L 56 31 L 66 31 L 66 56 L 96 56 L 133 93 L 150 93 L 157 100',
+      },
+      {
+        track: 'green',
+        ref: 'L7',
+        d: 'M 44 11 L 44 39 L 69 39 L 75 45 L 87 45 L 97 55 L 112 55 L 109 58',
+      },
+      {
+        track: 'yellow',
+        ref: 'L8',
+        d: 'M 102 19 L 96 13 L 105 22 L 105 25 L 87 25 L 82 20 L 75 27 L 69 27 L 64 32',
+      },
+    ],
+    interchange: { x: 59, y: 35 },
+    crop: { x: 40, y: 7, w: 121, h: 97 },
+  },
+  'costa-da-caparica': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'Vermelha',
+        d: 'M 123 64 L 155 64 L 161 58 L 161 27 L 174 27 L 174 13 L 172 11 L 158 11 L 143 26',
+      },
+      {
+        track: 'blue',
+        ref: 'Azul',
+        d: 'M 163 84 L 148 99 L 115 66 L 101 66 L 89 54 L 65 54 L 65 43 L 32 43 L 26 49',
+      },
+    ],
+    interchange: { x: 174, y: 27 },
+    crop: { x: 22, y: 7, w: 156, h: 96 },
+  },
+  cotia: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '5',
+        d: 'M 146 55 L 142 59 L 128 59 L 91 96 L 79 96 L 79 89 L 72 82 L 55 99',
+      },
+      { track: 'blue', ref: '4', d: 'M 82 54 L 101 35 L 120 35 L 144 11' },
+    ],
+    interchange: { x: 79, y: 96 },
+    crop: { x: 51, y: 7, w: 99, h: 96 },
+  },
+  cuauhtemoc: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '1',
+        d: 'M 100 39 L 110 39 L 113 36 L 129 52 L 129 48 L 77 48 L 70 55 L 63 55',
+      },
+      {
+        track: 'blue',
+        ref: '8',
+        d: 'M 115 61 L 108 54 L 101 54 L 101 37 L 119 55 L 119 78 L 129 78 L 139 88',
+      },
+      {
+        track: 'green',
+        ref: '3',
+        d: 'M 79 99 L 79 94 L 76 91 L 76 85 L 90 71 L 90 54 L 92 52 L 92 25 L 105 12',
+      },
+      {
+        track: 'yellow',
+        ref: '2',
+        d: 'M 104 80 L 102 80 L 102 33 L 86 33 L 78 25 L 63 25 L 62 26',
+      },
+    ],
+    interchange: { x: 101, y: 37 },
+    crop: { x: 58, y: 8, w: 85, h: 95 },
+  },
+  dalkey: {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'Luas Green Line',
+        d: 'M 148 99 L 140 91 L 117 91 L 117 81 L 99 63 L 99 23 L 93 23 L 81 11',
+      },
+      {
+        track: 'blue',
+        ref: 'Luas Red Line',
+        d: 'M 58 68 L 53 63 L 63 53 L 56 46 L 71 31 L 87 31 L 87 24 L 105 24',
+      },
+    ],
+    interchange: { x: 99, y: 63 },
+    crop: { x: 49, y: 7, w: 103, h: 96 },
+  },
+  deinze: {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'T3',
+        d: 'M 115 66 L 93 44 L 75 44 L 80 49 L 80 61 L 93 74 L 93 89 L 82 100',
+      },
+      {
+        track: 'blue',
+        ref: 'T1',
+        d: 'M 74 77 L 78 81 L 83 76 L 83 48 L 78 43 L 95 43 L 95 51 L 106 62',
+      },
+      { track: 'green', ref: 'T2', d: 'M 128 82 L 85 39 L 79 39 L 79 34 L 72 27 L 72 21 L 78 15' },
+      {
+        track: 'yellow',
+        ref: 'T4',
+        d: 'M 92 25 L 98 19 L 98 10 L 80 28 L 80 39 L 84 43 L 80 47 L 80 54',
+      },
+    ],
+    interchange: { x: 78, y: 43 },
+    crop: { x: 68, y: 6, w: 64, h: 98 },
+  },
+  diadema: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '5',
+        d: 'M 57 99 L 69 87 L 74 92 L 74 97 L 83 97 L 111 69 L 121 69 L 124 66',
+      },
+      {
+        track: 'blue',
+        ref: '1',
+        d: 'M 136 12 L 126 22 L 126 35 L 120 41 L 120 63 L 125 68 L 125 99',
+      },
+      {
+        track: 'green',
+        ref: '2',
+        d: 'M 88 51 L 102 51 L 121 70 L 125 70 L 128 73 L 135 73 L 143 65',
+      },
+    ],
+    interchange: { x: 121, y: 69 },
+    crop: { x: 53, y: 8, w: 94, h: 95 },
+  },
+  dilbeek: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '5',
+        d: 'M 152 99 L 134 99 L 134 71 L 104 71 L 87 54 L 80 54 L 44 90 L 25 90',
+      },
+      {
+        track: 'blue',
+        ref: '6',
+        d: 'M 96 12 L 104 12 L 104 33 L 75 62 L 93 80 L 105 68 L 105 52 L 85 32',
+      },
+      {
+        track: 'green',
+        ref: '1',
+        d: 'M 176 65 L 168 57 L 164 61 L 149 61 L 135 75 L 100 75 L 83 58 L 76 58 L 76 68',
+      },
+      {
+        track: 'yellow',
+        ref: '2',
+        d: 'M 90 30 L 110 50 L 110 65 L 100 75 L 95 75 L 78 58 L 78 50 L 86 42',
+      },
+    ],
+    interchange: { x: 104, y: 71 },
+    crop: { x: 21, y: 8, w: 159, h: 95 },
+  },
+  'east-hertfordshire': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'Central',
+        d: 'M 178 12 L 178 32 L 143 67 L 146 70 L 136 80 L 85 80 L 81 76 L 22 76',
+      },
+      {
+        track: 'blue',
+        ref: 'Piccadilly',
+        d: 'M 29 81 L 50 60 L 69 79 L 69 99 L 97 99 L 109 87 L 109 62 L 83 36',
+      },
+    ],
+    interchange: { x: 136, y: 80 },
+    crop: { x: 18, y: 8, w: 164, h: 95 },
+  },
+  edegem: {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'A3',
+        d: 'M 137 98 L 109 98 L 82 71 L 89 64 L 89 51 L 99 41 L 99 30 L 116 13',
+      },
+      { track: 'blue', ref: '10', d: 'M 150 46 L 115 46 L 107 54 L 92 54 L 50 96' },
+      { track: 'green', ref: '2', d: 'M 118 12 L 101 29 L 101 40 L 91 50 L 91 63 L 69 85 L 53 85' },
+      {
+        track: 'yellow',
+        ref: 'A9',
+        d: 'M 145 38 L 125 38 L 125 25 L 116 34 L 106 34 L 96 44 L 96 57 L 102 63 L 108 63',
+      },
+    ],
+    interchange: { x: 92, y: 54 },
+    crop: { x: 46, y: 8, w: 108, h: 94 },
+  },
+  'el-puig-de-santa-maria': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '2',
+        d: 'M 90 96 L 107 96 L 120 83 L 120 67 L 107 67 L 85 45 L 80 45 L 54 19 L 54 12',
+      },
+      {
+        track: 'blue',
+        ref: '7',
+        d: 'M 98 96 L 101 99 L 101 94 L 115 94 L 123 86 L 126 86 L 134 78 L 140 84',
+      },
+      {
+        track: 'green',
+        ref: '5',
+        d: 'M 94 73 L 95 73 L 103 81 L 122 81 L 124 83 L 128 79 L 134 85',
+      },
+      {
+        track: 'yellow',
+        ref: '3',
+        d: 'M 105 56 L 124 75 L 131 75 L 134 72 L 134 45 L 147 32 L 147 26',
+      },
+    ],
+    interchange: { x: 120, y: 83 },
+    crop: { x: 50, y: 8, w: 101, h: 95 },
+  },
+  erandio: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'L1',
+        d: 'M 101 16 L 101 11 L 101 23 L 84 23 L 74 33 L 74 52 L 122 100',
+      },
+      {
+        track: 'blue',
+        ref: 'L2',
+        d: 'M 84 56 L 69 41 L 86 58 L 86 71 L 94 71 L 105 82 L 118 82 L 131 95 L 127 99',
+      },
+      {
+        track: 'green',
+        ref: 'L3',
+        d: 'M 110 83 L 111 84 L 109 86 L 109 88 L 113 84 L 116 87 L 122 87 L 123 88 L 123 90',
+      },
+    ],
+    interchange: { x: 122, y: 100 },
+    crop: { x: 65, y: 7, w: 70, h: 97 },
+  },
+  'erps-kwerps': {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: '7',
+        d: 'M 90 85 L 100 85 L 115 70 L 115 62 L 92 39 L 92 28 L 83 19 L 79 23 L 75 19',
+      },
+      { track: 'blue', ref: '10', d: 'M 107 11 L 113 11 L 113 17 L 93 37 L 93 50 L 80 63 L 95 78' },
+      {
+        track: 'green',
+        ref: '8',
+        d: 'M 125 59 L 125 93 L 118 100 L 109 100 L 96 87 L 93 90 L 81 78',
+      },
+      {
+        track: 'yellow',
+        ref: '92',
+        d: 'M 105 99 L 101 95 L 92 95 L 87 90 L 87 64 L 84 61 L 88 57 L 88 29',
+      },
+    ],
+    interchange: { x: 90, y: 85 },
+    crop: { x: 71, y: 7, w: 58, h: 97 },
+  },
+  'esplugues-de-llobregat': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'L9S',
+        d: 'M 72 100 L 67 95 L 80 82 L 80 73 L 86 79 L 96 69 L 87 60 L 87 49',
+      },
+      {
+        track: 'blue',
+        ref: 'L1',
+        d: 'M 91 66 L 93 64 L 86 57 L 106 57 L 119 44 L 119 25 L 122 22 L 122 16 L 133 16',
+      },
+      {
+        track: 'green',
+        ref: 'L5',
+        d: 'M 70 65 L 80 55 L 94 55 L 116 33 L 112 29 L 105 29 L 105 33 L 102 30',
+      },
+      {
+        track: 'yellow',
+        ref: 'L3',
+        d: 'M 114 11 L 98 27 L 117 46 L 107 46 L 103 42 L 100 42 L 97 39 L 91 39',
+      },
+    ],
+    interchange: { x: 96, y: 69 },
+    crop: { x: 63, y: 7, w: 74, h: 97 },
+  },
+  essene: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '5',
+        d: 'M 25 91 L 43 91 L 80 54 L 87 54 L 104 71 L 134 71 L 134 99 L 153 99',
+      },
+      {
+        track: 'blue',
+        ref: '6',
+        d: 'M 95 12 L 103 12 L 103 33 L 74 62 L 92 80 L 104 68 L 104 52 L 84 32',
+      },
+      {
+        track: 'green',
+        ref: '1',
+        d: 'M 176 65 L 168 57 L 164 61 L 149 61 L 135 75 L 100 75 L 83 58 L 76 58 L 76 68',
+      },
+      {
+        track: 'yellow',
+        ref: '2',
+        d: 'M 90 30 L 110 50 L 110 65 L 100 75 L 95 75 L 78 58 L 78 50 L 86 42',
+      },
+    ],
+    interchange: { x: 104, y: 71 },
+    crop: { x: 21, y: 8, w: 159, h: 95 },
+  },
+  everberg: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '5',
+        d: 'M 17 92 L 36 92 L 75 53 L 82 53 L 100 71 L 132 71 L 132 100 L 153 100',
+      },
+      {
+        track: 'blue',
+        ref: '6',
+        d: 'M 91 10 L 100 10 L 100 32 L 70 62 L 89 81 L 101 69 L 101 52 L 80 31',
+      },
+      {
+        track: 'green',
+        ref: '2',
+        d: 'M 81 36 L 102 57 L 102 73 L 91 84 L 86 84 L 68 66 L 68 57 L 77 48',
+      },
+      {
+        track: 'yellow',
+        ref: '1',
+        d: 'M 76 58 L 76 49 L 83 49 L 101 67 L 138 67 L 153 52 L 169 52 L 174 47 L 183 56',
+      },
+    ],
+    interchange: { x: 100, y: 71 },
+    crop: { x: 13, y: 6, w: 174, h: 98 },
+  },
+  farciennes: {
+    mode: 'light_rail',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'M3',
+        d: 'M 140 12 L 140 26 L 136 30 L 136 76 L 146 76 L 146 81 L 139 88 L 135 88',
+      },
+      { track: 'blue', ref: 'M1', d: 'M 140 96 L 145 96 L 145 83 L 36 83 L 30 89 L 23 82' },
+      { track: 'green', ref: 'M2', d: 'M 17 85 L 24 92 L 30 86 L 139 86 L 139 99 L 133 99' },
+      {
+        track: 'yellow',
+        ref: 'M4',
+        d: 'M 140 81 L 145 81 L 151 75 L 151 70 L 153 72 L 156 69 L 164 69 L 173 60 L 183 60',
+      },
+    ],
+    interchange: { x: 140, y: 81 },
+    crop: { x: 13, y: 8, w: 174, h: 95 },
+  },
+  fatih: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'M1A',
+        d: 'M 90 72 L 78 60 L 72 60 L 70 58 L 70 78 L 53 78 L 48 83 L 48 85',
+      },
+      {
+        track: 'blue',
+        ref: 'M7',
+        d: 'M 53 53 L 61 53 L 72 42 L 77 42 L 79 40 L 83 44 L 97 44 L 102 49 L 106 49',
+      },
+      {
+        track: 'green',
+        ref: 'M8',
+        d: 'M 136 93 L 133 93 L 131 95 L 136 100 L 136 89 L 146 89 L 153 82 L 153 74 L 147 68',
+      },
+      {
+        track: 'yellow',
+        ref: 'M2',
+        d: 'M 92 71 L 104 59 L 104 48 L 111 41 L 111 28 L 115 24 L 115 13 L 117 11',
+      },
+    ],
+    interchange: { x: 90, y: 72 },
+    crop: { x: 44, y: 7, w: 113, h: 97 },
+  },
+  'fayt-lez-manage': {
+    mode: 'light_rail',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'M3',
+        d: 'M 158 10 L 158 25 L 154 29 L 154 78 L 164 78 L 164 83 L 157 90 L 152 90',
+      },
+      { track: 'blue', ref: 'M2', d: 'M 36 84 L 43 91 L 49 85 L 163 85 L 163 99 L 157 99' },
+      { track: 'green', ref: 'M1', d: 'M 41 88 L 48 95 L 54 89 L 161 89 L 161 100' },
+    ],
+    interchange: { x: 163, y: 85 },
+    crop: { x: 32, y: 6, w: 136, h: 98 },
+  },
+  'flore-ti': {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: '102',
+        d: 'M 36 99 L 47 88 L 47 76 L 75 48 L 75 30 L 85 30 L 103 12 L 149 12',
+      },
+      {
+        track: 'blue',
+        ref: '101',
+        d: 'M 31 97 L 42 86 L 42 74 L 49 74 L 60 63 L 75 63 L 78 60 L 78 42 L 77 42',
+      },
+      {
+        track: 'green',
+        ref: '100',
+        d: 'M 80 40 L 89 40 L 89 34 L 92 31 L 92 25 L 100 17 L 146 17',
+      },
+      {
+        track: 'yellow',
+        ref: '102L',
+        d: 'M 163 17 L 163 15 L 149 15 L 169 15 L 168 14 L 164 14 L 163 15',
+      },
+    ],
+    interchange: { x: 149, y: 12 },
+    crop: { x: 27, y: 8, w: 146, h: 95 },
+  },
+  'frankenberg-sachsen': {
+    mode: 'light_rail',
+    lines: [
+      { track: 'pink', ref: 'C15', d: 'M 132 14 L 119 27 L 119 32 L 122 35 L 109 35 L 109 46' },
+      {
+        track: 'blue',
+        ref: 'C14',
+        d: 'M 116 11 L 116 32 L 111 37 L 111 49 L 109 51 L 115 57 L 115 66 L 105 66 L 97 74',
+      },
+      {
+        track: 'green',
+        ref: 'C13',
+        d: 'M 69 100 L 97 72 L 110 72 L 110 63 L 104 57 L 104 46 L 92 46 L 85 39',
+      },
+      {
+        track: 'yellow',
+        ref: 'C11',
+        d: 'M 107 40 L 107 49 L 109 51 L 109 55 L 92 55 L 90 57 L 90 62',
+      },
+    ],
+    interchange: { x: 109, y: 46 },
+    crop: { x: 65, y: 7, w: 71, h: 97 },
+  },
+  funza: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'Línea 1',
+        d: 'M 80 43 L 119 82 L 119 45 L 119 81 L 84 46 L 142 46 L 106 82 L 91 67 L 124 100',
+      },
+      {
+        track: 'blue',
+        ref: 'Línea 2',
+        d: 'M 146 52 L 125 31 L 133 23 L 120 10 L 114 10 L 120 10 L 133 23 L 125 31 L 146 52',
+      },
+      {
+        track: 'green',
+        ref: 'Línea 3',
+        d: 'M 136 48 L 107 77 L 61 77 L 61 88 L 54 81 L 112 81 L 142 51',
+      },
+    ],
+    interchange: { x: 142, y: 51 },
+    crop: { x: 50, y: 6, w: 100, h: 98 },
+  },
+  gatineau: {
+    mode: 'light_rail',
+    lines: [
+      {
+        track: 'pink',
+        ref: '1',
+        d: 'M 75 30 L 92 13 L 102 23 L 104 23 L 108 19 L 118 19 L 125 12',
+      },
+      { track: 'blue', ref: '2', d: 'M 110 98 L 124 84 L 124 75 L 88 39 L 88 33 L 76 21' },
+    ],
+    interchange: { x: 104, y: 23 },
+    crop: { x: 71, y: 8, w: 58, h: 94 },
+  },
+  gava: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'L3',
+        d: 'M 125 11 L 108 28 L 127 47 L 117 47 L 113 43 L 110 43 L 107 40 L 100 40',
+      },
+      {
+        track: 'blue',
+        ref: 'L9S',
+        d: 'M 103 47 L 103 58 L 112 67 L 102 77 L 96 71 L 96 81 L 83 94 L 89 100',
+      },
+      {
+        track: 'green',
+        ref: 'L10S',
+        d: 'M 100 55 L 100 58 L 98 60 L 98 61 L 107 61 L 113 67 L 104 76',
+      },
+      {
+        track: 'yellow',
+        ref: 'L8',
+        d: 'M 73 56 L 73 59 L 75 61 L 94 61 L 100 55 L 102 57 L 104 57 L 115 46',
+      },
+    ],
+    interchange: { x: 103, y: 58 },
+    crop: { x: 69, y: 7, w: 62, h: 97 },
+  },
+  gerpinnes: {
+    mode: 'light_rail',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'M4',
+        d: 'M 135 88 L 140 88 L 146 82 L 146 77 L 148 79 L 151 76 L 159 76 L 167 68 L 176 68',
+      },
+      { track: 'blue', ref: 'M2', d: 'M 31 84 L 37 90 L 42 85 L 143 85 L 143 97 L 138 97' },
+      { track: 'green', ref: 'M1', d: 'M 132 100 L 137 100 L 137 88 L 36 88 L 31 93 L 25 87' },
+      {
+        track: 'yellow',
+        ref: 'M3',
+        d: 'M 136 81 L 140 81 L 146 75 L 146 70 L 137 70 L 137 17 L 143 11',
+      },
+    ],
+    interchange: { x: 140, y: 88 },
+    crop: { x: 21, y: 7, w: 159, h: 97 },
+  },
+  getafe: {
+    mode: 'subway',
+    lines: [
+      { track: 'pink', ref: 'L12', d: 'M 61 70 L 77 86 L 65 98 L 43 98 L 28 83 L 28 72 L 47 72' },
+      {
+        track: 'blue',
+        ref: 'L9',
+        d: 'M 81 16 L 84 13 L 84 24 L 93 24 L 93 45 L 119 45 L 151 77 L 166 77 L 172 83',
+      },
+      { track: 'green', ref: 'L1', d: 'M 85 50 L 114 79 L 84 49 L 84 31 L 90 25 L 97 25' },
+      {
+        track: 'yellow',
+        ref: 'L2',
+        d: 'M 83 37 L 83 25 L 83 37 L 91 37 L 97 31 L 102 31 L 107 36 L 115 36',
+      },
+    ],
+    interchange: { x: 97, y: 25 },
+    crop: { x: 24, y: 9, w: 152, h: 93 },
+  },
+  getxo: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'L1',
+        d: 'M 101 16 L 101 11 L 101 23 L 84 23 L 74 33 L 74 52 L 122 100',
+      },
+      {
+        track: 'blue',
+        ref: 'L2',
+        d: 'M 84 56 L 69 41 L 86 58 L 86 71 L 94 71 L 105 82 L 118 82 L 131 95 L 127 99',
+      },
+      {
+        track: 'green',
+        ref: 'L3',
+        d: 'M 110 83 L 111 84 L 109 86 L 109 88 L 113 84 L 116 87 L 122 87 L 123 88 L 123 90',
+      },
+    ],
+    interchange: { x: 122, y: 100 },
+    crop: { x: 65, y: 7, w: 70, h: 97 },
+  },
+  gondomar: {
+    mode: 'light_rail',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'F',
+        d: 'M 137 59 L 137 50 L 129 50 L 109 70 L 80 41 L 72 49 L 64 49 L 64 44',
+      },
+      {
+        track: 'blue',
+        ref: 'D',
+        d: 'M 118 99 L 118 97 L 114 93 L 108 93 L 108 63 L 113 58 L 107 52 L 109 50',
+      },
+      { track: 'green', ref: 'E', d: 'M 74 15 L 74 16 L 78 12 L 78 48 L 105 75 L 109 75 L 109 66' },
+      {
+        track: 'yellow',
+        ref: 'A',
+        d: 'M 71 42 L 67 42 L 70 45 L 78 45 L 86 37 L 114 65 L 118 65 L 118 56',
+      },
+    ],
+    interchange: { x: 109, y: 66 },
+    crop: { x: 60, y: 8, w: 81, h: 95 },
+  },
+  greenwich: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'Piccadilly',
+        d: 'M 11 47 L 17 47 L 23 41 L 36 41 L 55 60 L 55 67 L 59 71 L 72 71',
+      },
+      {
+        track: 'blue',
+        ref: 'District',
+        d: 'M 190 61 L 151 61 L 147 57 L 105 57 L 97 65 L 69 65 L 60 74',
+      },
+      {
+        track: 'green',
+        ref: 'Central',
+        d: 'M 63 65 L 65 67 L 96 67 L 101 62 L 111 62 L 124 49 L 142 49 L 142 37',
+      },
+      {
+        track: 'yellow',
+        ref: 'Victoria',
+        d: 'M 118 30 L 108 30 L 100 38 L 100 48 L 92 56 L 92 67 L 96 71 L 96 78 L 98 80',
+      },
+    ],
+    interchange: { x: 97, y: 65 },
+    crop: { x: 7, y: 26, w: 187, h: 58 },
+  },
+  'greve-strand': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'M3',
+        d: 'M 94 37 L 94 55 L 112 37 L 112 28 L 104 20 L 104 10 L 82 10 L 89 17 L 82 24',
+      },
+      {
+        track: 'blue',
+        ref: 'M2',
+        d: 'M 140 80 L 140 50 L 127 50 L 111 34 L 101 34 L 97 38 L 62 38',
+      },
+      {
+        track: 'green',
+        ref: 'M1',
+        d: 'M 103 100 L 103 58 L 108 53 L 108 41 L 100 33 L 96 37 L 61 37',
+      },
+    ],
+    interchange: { x: 94, y: 37 },
+    crop: { x: 57, y: 6, w: 87, h: 98 },
+  },
+  haasdonk: {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'A3',
+        d: 'M 126 96 L 98 96 L 71 69 L 78 62 L 78 49 L 88 39 L 88 28 L 105 11',
+      },
+      {
+        track: 'blue',
+        ref: 'A9',
+        d: 'M 135 42 L 115 42 L 115 29 L 106 38 L 96 38 L 86 48 L 86 61 L 92 67 L 98 67',
+      },
+      {
+        track: 'green',
+        ref: '7',
+        d: 'M 99 100 L 71 72 L 71 62 L 69 60 L 69 51 L 65 47 L 65 42 L 66 43',
+      },
+      {
+        track: 'yellow',
+        ref: '24',
+        d: 'M 118 52 L 102 52 L 95 45 L 78 45 L 78 34 L 76 34 L 76 25',
+      },
+    ],
+    interchange: { x: 98, y: 96 },
+    crop: { x: 61, y: 7, w: 78, h: 97 },
+  },
+  hellevoetsluis: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'C',
+        d: 'M 87 97 L 107 77 L 107 55 L 115 47 L 126 47 L 135 56 L 148 43 L 165 43 L 178 30',
+      },
+      {
+        track: 'blue',
+        ref: 'D',
+        d: 'M 94 100 L 111 83 L 127 83 L 137 73 L 145 73 L 145 52 L 135 42',
+      },
+      {
+        track: 'green',
+        ref: 'B',
+        d: 'M 23 16 L 68 61 L 95 61 L 113 43 L 128 58 L 141 45 L 160 45 L 160 22 L 172 10',
+      },
+    ],
+    interchange: { x: 115, y: 47 },
+    crop: { x: 19, y: 6, w: 163, h: 98 },
+  },
+  'henderson-massey': {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'Waitākere Tramline',
+        d: 'M 26 63 L 13 76 L 16 73 L 16 72 L 15 71 L 17 69 L 31 69',
+      },
+      {
+        track: 'blue',
+        ref: 'Western Springs Tramway',
+        d: 'M 187 43 L 181 43 L 181 36 L 179 34 L 179 42 L 179 39 L 175 35',
+      },
+    ],
+    interchange: { x: 16, y: 72 },
+    crop: { x: 9, y: 30, w: 182, h: 50 },
+  },
+  'hoan-ki-m': {
+    mode: 'subway',
+    lines: [
+      { track: 'pink', ref: 'T2A', d: 'M 76 98 L 127 47 L 127 39 L 134 32 L 134 23' },
+      { track: 'blue', ref: 'T3', d: 'M 66 12 L 72 18 L 115 18 L 120 23' },
+    ],
+    interchange: { x: 127, y: 39 },
+    crop: { x: 62, y: 8, w: 76, h: 94 },
+  },
+  hoofddorp: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '50',
+        d: 'M 144 100 L 130 100 L 103 73 L 92 73 L 82 63 L 56 63 L 56 16 L 61 11',
+      },
+      { track: 'blue', ref: '51', d: 'M 68 11 L 63 16 L 63 64 L 88 64 L 98 74 L 107 74 L 107 34' },
+    ],
+    interchange: { x: 103, y: 73 },
+    crop: { x: 52, y: 7, w: 96, h: 97 },
+  },
+  hounslow: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'Northern',
+        d: 'M 89 100 L 119 70 L 119 63 L 108 63 L 108 49 L 96 37 L 96 27 L 91 22',
+      },
+      {
+        track: 'blue',
+        ref: 'Piccadilly',
+        d: 'M 50 61 L 66 45 L 81 60 L 81 75 L 103 75 L 112 66 L 112 47 L 92 27',
+      },
+      {
+        track: 'green',
+        ref: 'Central',
+        d: 'M 43 61 L 89 61 L 89 65 L 129 65 L 137 57 L 134 54 L 162 26 L 162 11',
+      },
+      {
+        track: 'yellow',
+        ref: 'Metropolitan',
+        d: 'M 122 63 L 116 63 L 112 59 L 104 59 L 97 52 L 83 52 L 71 40 L 53 40 L 39 54',
+      },
+    ],
+    interchange: { x: 108, y: 63 },
+    crop: { x: 35, y: 7, w: 131, h: 97 },
+  },
+  houten: {
+    mode: 'light_rail',
+    lines: [
+      {
+        track: 'pink',
+        ref: '21',
+        d: 'M 148 12 L 125 35 L 100 10 L 89 21 L 89 49 L 76 62 L 76 90 L 47 90 L 57 100',
+      },
+      {
+        track: 'blue',
+        ref: '22',
+        d: 'M 103 13 L 125 35 L 127 33 L 127 25 L 133 19 L 150 19 L 150 14 L 146 14',
+      },
+      {
+        track: 'green',
+        ref: '20',
+        d: 'M 70 100 L 70 70 L 88 52 L 88 24 L 100 12 L 124 36 L 136 24 L 153 24 L 148 19',
+      },
+    ],
+    interchange: { x: 125, y: 35 },
+    crop: { x: 43, y: 6, w: 114, h: 98 },
+  },
+  'huixquilucan-de-degollado': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '12',
+        d: 'M 144 98 L 139 93 L 122 93 L 118 89 L 105 89 L 105 77 L 86 77 L 83 74 L 70 74',
+      },
+      {
+        track: 'blue',
+        ref: '1',
+        d: 'M 97 44 L 105 44 L 108 41 L 121 54 L 121 51 L 78 51 L 73 56 L 67 56',
+      },
+      { track: 'green', ref: '2', d: 'M 93 84 L 91 84 L 91 44 L 77 44 L 70 37 L 57 37 L 56 38' },
+      { track: 'yellow', ref: '7', d: 'M 76 77 L 76 31 L 74 29 L 74 20 L 69 15 L 69 12' },
+    ],
+    interchange: { x: 97, y: 44 },
+    crop: { x: 52, y: 8, w: 96, h: 94 },
+  },
+  itague: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'A',
+        d: 'M 93 95 L 88 100 L 107 81 L 107 45 L 104 42 L 104 16 L 109 11',
+      },
+      {
+        track: 'blue',
+        ref: 'B',
+        d: 'M 91 49 L 92 50 L 95 50 L 97 48 L 100 48 L 102 50 L 106 50 L 108 52 L 112 52',
+      },
+    ],
+    interchange: { x: 107, y: 45 },
+    crop: { x: 84, y: 7, w: 32, h: 97 },
+  },
+  jaegersborg: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'M3',
+        d: 'M 99 40 L 99 60 L 118 41 L 118 31 L 110 23 L 110 12 L 87 12 L 95 20 L 87 28',
+      },
+      {
+        track: 'blue',
+        ref: 'M4',
+        d: 'M 125 10 L 112 23 L 121 32 L 121 41 L 104 58 L 104 78 L 98 78 L 86 66',
+      },
+      {
+        track: 'green',
+        ref: 'M2',
+        d: 'M 142 90 L 142 57 L 128 57 L 111 40 L 101 40 L 97 44 L 58 44',
+      },
+      {
+        track: 'yellow',
+        ref: 'M1',
+        d: 'M 114 100 L 114 55 L 120 49 L 120 37 L 111 28 L 107 32 L 68 32',
+      },
+    ],
+    interchange: { x: 118, y: 41 },
+    crop: { x: 54, y: 6, w: 92, h: 98 },
+  },
+  kallo: {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: '6',
+        d: 'M 76 82 L 76 76 L 92 60 L 92 49 L 98 49 L 103 44 L 103 36 L 96 29 L 96 13',
+      },
+      {
+        track: 'blue',
+        ref: '2',
+        d: 'M 122 18 L 108 32 L 108 42 L 100 50 L 100 61 L 81 80 L 68 80',
+      },
+      {
+        track: 'green',
+        ref: 'A3',
+        d: 'M 132 98 L 108 98 L 85 75 L 91 69 L 91 58 L 99 50 L 99 40 L 114 25',
+      },
+      { track: 'yellow', ref: '1', d: 'M 81 66 L 81 63 L 92 52 L 92 39 L 96 39 L 96 12 L 95 12' },
+    ],
+    interchange: { x: 98, y: 49 },
+    crop: { x: 64, y: 8, w: 72, h: 94 },
+  },
+  kolbotn: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '5',
+        d: 'M 86 32 L 99 45 L 77 67 L 104 94 L 104 57 L 74 57 L 74 87 L 93 87 L 168 12',
+      },
+      {
+        track: 'blue',
+        ref: '2',
+        d: 'M 161 66 L 178 66 L 161 66 L 128 99 L 112 83 L 87 83 L 52 48 L 35 48 L 22 61',
+      },
+      {
+        track: 'green',
+        ref: 'Furusetbanen',
+        d: 'M 127 88 L 162 53 L 170 61 L 133 98 L 136 98 L 169 65 L 177 73',
+      },
+      { track: 'yellow', ref: '1', d: 'M 48 15 L 35 15 L 35 27 L 48 40 L 61 40 L 95 74 L 132 74' },
+    ],
+    interchange: { x: 128, y: 99 },
+    crop: { x: 18, y: 8, w: 164, h: 95 },
+  },
+  'koog-aan-de-zaan': {
+    mode: 'subway',
+    lines: [
+      { track: 'pink', ref: '51', d: 'M 105 36 L 105 72 L 97 72 L 88 63 L 65 63 L 65 21 L 69 17' },
+      { track: 'blue', ref: '52', d: 'M 120 11 L 98 33 L 98 61 L 97 62 L 89 62' },
+      {
+        track: 'green',
+        ref: '50',
+        d: 'M 140 100 L 127 100 L 103 76 L 93 76 L 84 67 L 60 67 L 60 25 L 64 21',
+      },
+    ],
+    interchange: { x: 88, y: 63 },
+    crop: { x: 56, y: 7, w: 88, h: 97 },
+  },
+  kraainem: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '6',
+        d: 'M 89 11 L 97 11 L 97 32 L 68 61 L 86 79 L 98 67 L 98 51 L 78 31',
+      },
+      {
+        track: 'blue',
+        ref: '5',
+        d: 'M 27 91 L 45 91 L 82 54 L 89 54 L 106 71 L 136 71 L 136 99 L 155 99',
+      },
+      {
+        track: 'green',
+        ref: '1',
+        d: 'M 174 64 L 166 56 L 162 60 L 147 60 L 133 74 L 98 74 L 81 57 L 74 57 L 74 67',
+      },
+      {
+        track: 'yellow',
+        ref: '2',
+        d: 'M 88 29 L 108 49 L 108 64 L 98 74 L 93 74 L 76 57 L 76 49 L 84 41',
+      },
+    ],
+    interchange: { x: 81, y: 57 },
+    crop: { x: 23, y: 7, w: 155, h: 96 },
+  },
+  kwintsheul: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'C',
+        d: 'M 93 100 L 104 89 L 104 76 L 109 71 L 115 71 L 120 76 L 127 69 L 137 69 L 145 61',
+      },
+      {
+        track: 'blue',
+        ref: 'A',
+        d: 'M 143 56 L 145 56 L 145 68 L 143 70 L 132 70 L 124 78 L 117 71',
+      },
+      {
+        track: 'green',
+        ref: 'B',
+        d: 'M 55 55 L 81 81 L 96 81 L 106 71 L 115 80 L 123 72 L 134 72 L 134 59 L 141 52',
+      },
+      {
+        track: 'yellow',
+        ref: 'E',
+        d: 'M 98 11 L 103 11 L 121 29 L 121 55 L 118 58 L 127 67 L 127 77',
+      },
+    ],
+    interchange: { x: 127, y: 69 },
+    crop: { x: 51, y: 7, w: 98, h: 97 },
+  },
+  'la-pobla-de-vallbona': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '2',
+        d: 'M 86 10 L 86 12 L 96 22 L 98 22 L 106 30 L 111 30 L 111 36 L 106 41 L 100 41',
+      },
+      { track: 'blue', ref: '9', d: 'M 94 22 L 106 34 L 113 34 L 114 35 L 115 34 L 115 30' },
+      {
+        track: 'green',
+        ref: '1',
+        d: 'M 99 20 L 105 26 L 105 33 L 111 39 L 106 44 L 101 44 L 101 69 L 93 77 L 93 100',
+      },
+    ],
+    interchange: { x: 96, y: 22 },
+    crop: { x: 82, y: 6, w: 37, h: 98 },
+  },
+  leefdaal: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '5',
+        d: 'M 11 72 L 31 72 L 73 30 L 81 30 L 100 49 L 134 49 L 134 81 L 156 81',
+      },
+      {
+        track: 'blue',
+        ref: '1',
+        d: 'M 75 41 L 75 31 L 83 31 L 102 50 L 142 50 L 158 34 L 175 34 L 180 29 L 190 39',
+      },
+    ],
+    interchange: { x: 73, y: 30 },
+    crop: { x: 7, y: 25, w: 187, h: 60 },
+  },
+  leernes: {
+    mode: 'light_rail',
+    lines: [
+      { track: 'pink', ref: 'M2', d: 'M 14 82 L 21 89 L 27 83 L 142 83 L 142 97 L 136 97' },
+      { track: 'blue', ref: 'M1', d: 'M 140 98 L 146 98 L 146 84 L 31 84 L 25 90 L 18 83' },
+      {
+        track: 'green',
+        ref: 'M3',
+        d: 'M 140 12 L 140 27 L 136 31 L 136 80 L 146 80 L 146 85 L 139 92 L 134 92',
+      },
+      {
+        track: 'yellow',
+        ref: 'M4',
+        d: 'M 140 83 L 146 83 L 153 76 L 153 70 L 155 72 L 158 69 L 167 69 L 177 59 L 187 59',
+      },
+    ],
+    interchange: { x: 142, y: 83 },
+    crop: { x: 10, y: 8, w: 181, h: 94 },
+  },
+  leeuwergem: {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'T3',
+        d: 'M 111 65 L 89 43 L 71 43 L 76 48 L 76 60 L 89 73 L 89 88 L 78 99',
+      },
+      { track: 'blue', ref: 'T2', d: 'M 130 78 L 87 35 L 81 35 L 81 30 L 74 23 L 74 17 L 80 11' },
+    ],
+    interchange: { x: 76, y: 60 },
+    crop: { x: 67, y: 7, w: 67, h: 96 },
+  },
+  lexmond: {
+    mode: 'light_rail',
+    lines: [
+      {
+        track: 'pink',
+        ref: '21',
+        d: 'M 56 99 L 46 89 L 74 89 L 74 62 L 86 50 L 86 23 L 97 12 L 121 36 L 143 14',
+      },
+      {
+        track: 'blue',
+        ref: '20',
+        d: 'M 75 96 L 75 67 L 92 50 L 92 23 L 103 12 L 126 35 L 138 23 L 154 23 L 149 18',
+      },
+    ],
+    interchange: { x: 74, y: 62 },
+    crop: { x: 42, y: 8, w: 116, h: 95 },
+  },
+  liedekerke: {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: '82',
+        d: 'M 69 30 L 77 38 L 88 38 L 88 47 L 99 47 L 99 56 L 74 81 L 81 88 L 81 98',
+      },
+      {
+        track: 'blue',
+        ref: '81',
+        d: 'M 67 66 L 79 54 L 100 54 L 95 59 L 104 68 L 130 68 L 137 61 L 143 61',
+      },
+      { track: 'green', ref: '9', d: 'M 87 14 L 87 12 L 74 12 L 79 17 L 79 23 L 90 34 L 57 34' },
+    ],
+    interchange: { x: 88, y: 38 },
+    crop: { x: 53, y: 8, w: 94, h: 94 },
+  },
+  lijnden: {
+    mode: 'subway',
+    lines: [
+      { track: 'pink', ref: '51', d: 'M 61 11 L 56 16 L 56 60 L 80 60 L 89 69 L 97 69 L 97 32' },
+      {
+        track: 'blue',
+        ref: '50',
+        d: 'M 62 12 L 57 17 L 57 61 L 82 61 L 91 70 L 101 70 L 126 95 L 140 95',
+      },
+      { track: 'green', ref: '52', d: 'M 106 10 L 84 32 L 84 60 L 83 61 L 74 61' },
+      {
+        track: 'yellow',
+        ref: '54',
+        d: 'M 97 37 L 99 39 L 99 44 L 102 47 L 102 69 L 133 100 L 144 100',
+      },
+    ],
+    interchange: { x: 80, y: 60 },
+    crop: { x: 52, y: 6, w: 96, h: 98 },
+  },
+  lillestrom: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '3',
+        d: 'M 142 100 L 142 59 L 109 59 L 98 48 L 86 48 L 62 72 L 40 72 L 34 66',
+      },
+      {
+        track: 'blue',
+        ref: '1',
+        d: 'M 142 79 L 133 70 L 143 60 L 113 60 L 91 38 L 83 38 L 75 30 L 75 22 L 83 22',
+      },
+      {
+        track: 'green',
+        ref: 'Furusetbanen',
+        d: 'M 133 63 L 155 41 L 160 46 L 136 70 L 138 70 L 160 48 L 165 53',
+      },
+      {
+        track: 'yellow',
+        ref: '4',
+        d: 'M 138 80 L 129 71 L 139 61 L 110 61 L 99 50 L 113 36 L 127 50 L 166 11',
+      },
+    ],
+    interchange: { x: 142, y: 59 },
+    crop: { x: 30, y: 7, w: 140, h: 97 },
+  },
+  lochristi: {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'T3',
+        d: 'M 115 66 L 93 44 L 75 44 L 80 49 L 80 61 L 93 74 L 93 89 L 82 100',
+      },
+      { track: 'blue', ref: 'T2', d: 'M 134 79 L 91 36 L 85 36 L 85 31 L 78 24 L 78 18 L 84 12' },
+      {
+        track: 'green',
+        ref: 'T1',
+        d: 'M 67 80 L 71 84 L 76 79 L 76 51 L 71 46 L 88 46 L 88 54 L 99 65',
+      },
+      {
+        track: 'yellow',
+        ref: 'T4',
+        d: 'M 91 26 L 97 20 L 97 11 L 79 29 L 79 40 L 83 44 L 79 48 L 79 55',
+      },
+    ],
+    interchange: { x: 75, y: 44 },
+    crop: { x: 63, y: 7, w: 75, h: 97 },
+  },
+  'los-olivos': {
+    mode: 'subway',
+    lines: [
+      { track: 'pink', ref: 'L1', d: 'M 101 10 L 90 21 L 90 30 L 86 34 L 86 71 L 115 100' },
+      { track: 'blue', ref: 'L2', d: 'M 103 39 L 107 35 L 114 35' },
+    ],
+    interchange: { x: 86, y: 34 },
+    crop: { x: 82, y: 6, w: 37, h: 98 },
+  },
+  machelen: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '6',
+        d: 'M 89 11 L 97 11 L 97 32 L 68 61 L 86 79 L 98 67 L 98 51 L 78 31',
+      },
+      {
+        track: 'blue',
+        ref: '5',
+        d: 'M 27 91 L 45 91 L 82 54 L 89 54 L 106 71 L 136 71 L 136 99 L 155 99',
+      },
+      {
+        track: 'green',
+        ref: '1',
+        d: 'M 174 64 L 166 56 L 162 60 L 147 60 L 133 74 L 98 74 L 81 57 L 74 57 L 74 67',
+      },
+      {
+        track: 'yellow',
+        ref: '2',
+        d: 'M 87 29 L 107 49 L 107 64 L 97 74 L 92 74 L 75 57 L 75 49 L 83 41',
+      },
+    ],
+    interchange: { x: 81, y: 57 },
+    crop: { x: 23, y: 7, w: 155, h: 96 },
+  },
+  maia: {
+    mode: 'light_rail',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'B',
+        d: 'M 70 11 L 79 20 L 79 32 L 101 54 L 101 81 L 114 94 L 120 94 L 120 89',
+      },
+      {
+        track: 'blue',
+        ref: 'Bx',
+        d: 'M 74 12 L 83 21 L 83 33 L 105 55 L 105 82 L 118 95 L 124 95 L 124 90',
+      },
+      {
+        track: 'green',
+        ref: 'F',
+        d: 'M 131 93 L 131 88 L 126 88 L 114 100 L 97 83 L 92 88 L 87 88 L 87 85',
+      },
+      {
+        track: 'yellow',
+        ref: 'C',
+        d: 'M 118 48 L 112 54 L 112 62 L 101 73 L 101 77 L 117 93 L 119 91',
+      },
+    ],
+    interchange: { x: 101, y: 81 },
+    crop: { x: 66, y: 7, w: 69, h: 97 },
+  },
+  majadahonda: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'L7',
+        d: 'M 79 12 L 79 44 L 109 44 L 116 51 L 130 51 L 142 63 L 160 63 L 156 67',
+      },
+      { track: 'blue', ref: 'L10', d: 'M 98 13 L 98 52 L 87 63 L 77 63 L 41 99' },
+    ],
+    interchange: { x: 130, y: 51 },
+    crop: { x: 37, y: 8, w: 127, h: 95 },
+  },
+  maltepe: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'M4',
+        d: 'M 137 97 L 135 99 L 102 66 L 91 66 L 88 69 L 151 69 L 146 69 L 140 75',
+      },
+      {
+        track: 'blue',
+        ref: 'M1A',
+        d: 'M 78 56 L 70 48 L 66 48 L 64 46 L 64 58 L 53 58 L 50 61 L 50 62',
+      },
+      {
+        track: 'green',
+        ref: 'M5',
+        d: 'M 84 55 L 88 55 L 90 57 L 94 57 L 97 60 L 101 56 L 126 56 L 134 64 L 142 64',
+      },
+      {
+        track: 'yellow',
+        ref: 'M2',
+        d: 'M 76 52 L 84 44 L 84 37 L 88 33 L 88 24 L 91 21 L 91 14 L 93 12',
+      },
+    ],
+    interchange: { x: 78, y: 56 },
+    crop: { x: 46, y: 8, w: 109, h: 95 },
+  },
+  marylebone: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'Piccadilly',
+        d: 'M 83 32 L 102 51 L 102 69 L 93 78 L 73 78 L 73 63 L 60 50 L 44 66',
+      },
+      {
+        track: 'blue',
+        ref: 'Northern',
+        d: 'M 88 99 L 88 96 L 91 96 L 115 72 L 115 65 L 105 65 L 77 37',
+      },
+      {
+        track: 'green',
+        ref: 'Jubilee',
+        d: 'M 60 49 L 68 57 L 68 64 L 89 64 L 102 77 L 129 77 L 131 75 L 131 64',
+      },
+      {
+        track: 'yellow',
+        ref: 'Central',
+        d: 'M 157 12 L 157 26 L 132 51 L 135 54 L 128 61 L 91 61 L 88 58 L 45 58',
+      },
+    ],
+    interchange: { x: 102, y: 69 },
+    crop: { x: 40, y: 8, w: 121, h: 95 },
+  },
+  masamagrell: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '1',
+        d: 'M 92 98 L 92 74 L 100 66 L 100 40 L 105 40 L 110 35 L 103 28 L 103 21 L 97 15',
+      },
+      {
+        track: 'blue',
+        ref: '3',
+        d: 'M 104 29 L 111 36 L 114 36 L 115 35 L 115 25 L 120 20 L 120 18',
+      },
+      {
+        track: 'green',
+        ref: '2',
+        d: 'M 94 45 L 100 45 L 105 40 L 105 34 L 100 34 L 92 26 L 90 26 L 80 16 L 80 13',
+      },
+      { track: 'yellow', ref: '9', d: 'M 88 16 L 101 29 L 109 29 L 110 30 L 111 29 L 111 25' },
+    ],
+    interchange: { x: 110, y: 35 },
+    crop: { x: 76, y: 9, w: 48, h: 93 },
+  },
+  matosinhos: {
+    mode: 'light_rail',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'B',
+        d: 'M 70 11 L 79 20 L 79 32 L 101 54 L 101 81 L 114 94 L 120 94 L 120 89',
+      },
+      {
+        track: 'blue',
+        ref: 'Bx',
+        d: 'M 74 12 L 83 21 L 83 33 L 105 55 L 105 82 L 118 95 L 124 95 L 124 90',
+      },
+      {
+        track: 'green',
+        ref: 'F',
+        d: 'M 87 84 L 87 87 L 92 87 L 97 82 L 114 99 L 126 87 L 131 87 L 131 92',
+      },
+      {
+        track: 'yellow',
+        ref: 'C',
+        d: 'M 118 47 L 112 53 L 112 61 L 101 72 L 101 76 L 117 92 L 119 90',
+      },
+    ],
+    interchange: { x: 101, y: 81 },
+    crop: { x: 66, y: 7, w: 69, h: 96 },
+  },
+  meckenheim: {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: '68',
+        d: 'M 89 71 L 97 79 L 104 79 L 108 83 L 109 83 L 116 90 L 119 87 L 121 87',
+      },
+      {
+        track: 'blue',
+        ref: '16',
+        d: 'M 128 90 L 115 77 L 104 77 L 104 68 L 90 54 L 99 45 L 87 33 L 82 33 L 82 16',
+      },
+      { track: 'green', ref: '63', d: 'M 122 100 L 122 99 L 109 86 L 99 86 L 98 85 L 98 84' },
+      {
+        track: 'yellow',
+        ref: '18',
+        d: 'M 99 10 L 92 10 L 72 30 L 72 51 L 83 62 L 93 62 L 100 69 L 112 69',
+      },
+    ],
+    interchange: { x: 97, y: 79 },
+    crop: { x: 68, y: 6, w: 64, h: 98 },
+  },
+  meilen: {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: '50',
+        d: 'M 121 51 L 113 43 L 104 52 L 100 52 L 95 57 L 95 95 L 74 74 L 40 74',
+      },
+      {
+        track: 'blue',
+        ref: '12',
+        d: 'M 125 11 L 119 11 L 127 19 L 115 31 L 115 48 L 151 48 L 161 58 L 154 65 L 148 65',
+      },
+      {
+        track: 'green',
+        ref: '51',
+        d: 'M 49 77 L 60 77 L 70 87 L 74 83 L 91 100 L 91 83 L 103 71 L 103 55 L 109 49',
+      },
+      {
+        track: 'yellow',
+        ref: '17',
+        d: 'M 93 67 L 100 74 L 100 89 L 98 91 L 81 74 L 62 74 L 58 70 L 54 74 L 48 68',
+      },
+    ],
+    interchange: { x: 113, y: 43 },
+    crop: { x: 36, y: 7, w: 129, h: 97 },
+  },
+  meise: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '6',
+        d: 'M 101 13 L 111 13 L 111 39 L 75 75 L 98 98 L 113 83 L 113 63 L 88 38',
+      },
+      {
+        track: 'blue',
+        ref: '2',
+        d: 'M 100 41 L 125 66 L 125 86 L 113 98 L 107 98 L 85 76 L 85 66 L 95 56',
+      },
+    ],
+    interchange: { x: 98, y: 98 },
+    crop: { x: 71, y: 9, w: 58, h: 93 },
+  },
+  melsele: {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: '6',
+        d: 'M 74 82 L 74 76 L 90 60 L 90 49 L 96 49 L 101 44 L 101 36 L 94 29 L 94 13',
+      },
+      { track: 'blue', ref: '10', d: 'M 143 50 L 113 50 L 106 57 L 93 57 L 57 93' },
+      {
+        track: 'green',
+        ref: 'A3',
+        d: 'M 112 25 L 97 40 L 97 50 L 88 59 L 88 70 L 82 76 L 105 99 L 129 99',
+      },
+      {
+        track: 'yellow',
+        ref: '2',
+        d: 'M 120 12 L 105 27 L 105 37 L 96 46 L 96 57 L 77 76 L 63 76',
+      },
+    ],
+    interchange: { x: 93, y: 57 },
+    crop: { x: 53, y: 8, w: 94, h: 95 },
+  },
+  miratejo: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'Azul',
+        d: 'M 145 80 L 133 92 L 108 67 L 98 67 L 89 58 L 71 58 L 71 50 L 46 50 L 41 55',
+      },
+      {
+        track: 'blue',
+        ref: 'Verde',
+        d: 'M 97 39 L 113 39 L 130 56 L 130 89 L 127 92 L 127 98 L 122 98',
+      },
+      {
+        track: 'green',
+        ref: 'Amarela',
+        d: 'M 95 13 L 95 23 L 106 23 L 106 45 L 99 52 L 105 58 L 114 58 L 114 74 L 102 86',
+      },
+      {
+        track: 'yellow',
+        ref: 'Vermelha',
+        d: 'M 121 62 L 145 62 L 149 58 L 149 35 L 159 35 L 159 24 L 157 22 L 146 22 L 134 34',
+      },
+    ],
+    interchange: { x: 133, y: 92 },
+    crop: { x: 37, y: 9, w: 126, h: 93 },
+  },
+  'mollet-del-valles': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'L9N',
+        d: 'M 107 41 L 111 41 L 111 31 L 120 31 L 120 24 L 124 20 L 114 10 L 112 10 L 112 13',
+      },
+      {
+        track: 'blue',
+        ref: 'L1',
+        d: 'M 128 24 L 111 24 L 111 33 L 107 37 L 107 66 L 87 86 L 57 86 L 68 97 L 65 100',
+      },
+      {
+        track: 'green',
+        ref: 'L10N',
+        d: 'M 134 33 L 131 30 L 120 30 L 117 33 L 110 33 L 108 35 L 108 44 L 104 44',
+      },
+      {
+        track: 'yellow',
+        ref: 'L2',
+        d: 'M 144 18 L 133 29 L 123 29 L 101 51 L 106 56 L 96 66 L 96 72 L 99 75',
+      },
+    ],
+    interchange: { x: 107, y: 41 },
+    crop: { x: 53, y: 6, w: 95, h: 98 },
+  },
+  'mong-kok': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'TML',
+        d: 'M 50 56 L 65 41 L 80 41 L 124 85 L 136 73 L 126 63 L 145 44 L 150 44',
+      },
+      {
+        track: 'blue',
+        ref: 'EAL',
+        d: 'M 95 12 L 99 16 L 112 16 L 121 25 L 121 35 L 136 50 L 119 67 L 119 94 L 114 99',
+      },
+      {
+        track: 'green',
+        ref: 'KTL',
+        d: 'M 123 86 L 119 86 L 119 77 L 128 77 L 132 81 L 132 86 L 140 94 L 144 90',
+      },
+      { track: 'yellow', ref: 'TCL', d: 'M 60 86 L 84 62 L 111 62 L 122 73 L 122 85 L 60 85' },
+    ],
+    interchange: { x: 124, y: 85 },
+    crop: { x: 46, y: 8, w: 108, h: 95 },
+  },
+  monster: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'B',
+        d: 'M 56 76 L 78 98 L 93 83 L 105 95 L 116 84 L 130 84 L 134 80 L 134 64 L 144 54',
+      },
+      {
+        track: 'blue',
+        ref: 'E',
+        d: 'M 78 10 L 86 10 L 111 35 L 111 70 L 107 74 L 119 86 L 119 100',
+      },
+    ],
+    interchange: { x: 116, y: 84 },
+    crop: { x: 52, y: 6, w: 96, h: 98 },
+  },
+  'montcada-i-reixac': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'L3',
+        d: 'M 116 10 L 88 38 L 120 70 L 103 70 L 96 63 L 91 63 L 86 58 L 75 58',
+      },
+      {
+        track: 'blue',
+        ref: 'L4',
+        d: 'M 126 12 L 126 39 L 116 49 L 116 63 L 125 72 L 130 67 L 130 59 L 148 41 L 139 32',
+      },
+      {
+        track: 'green',
+        ref: 'L1',
+        d: 'M 142 17 L 123 17 L 123 27 L 119 31 L 119 63 L 98 84 L 65 84 L 77 96 L 73 100',
+      },
+      {
+        track: 'yellow',
+        ref: 'L5',
+        d: 'M 52 87 L 69 70 L 92 70 L 130 32 L 122 24 L 110 24 L 110 31 L 105 26',
+      },
+    ],
+    interchange: { x: 120, y: 70 },
+    crop: { x: 48, y: 6, w: 104, h: 98 },
+  },
+  'montigny-le-tilleul': {
+    mode: 'light_rail',
+    lines: [
+      { track: 'pink', ref: 'M2', d: 'M 14 82 L 21 89 L 27 83 L 142 83 L 142 97 L 136 97' },
+      { track: 'blue', ref: 'M1', d: 'M 140 98 L 146 98 L 146 84 L 31 84 L 25 90 L 18 83' },
+      {
+        track: 'green',
+        ref: 'M3',
+        d: 'M 139 13 L 139 28 L 135 32 L 135 81 L 145 81 L 145 86 L 138 93 L 133 93',
+      },
+      {
+        track: 'yellow',
+        ref: 'M4',
+        d: 'M 140 84 L 146 84 L 153 77 L 153 71 L 155 73 L 158 70 L 167 70 L 177 60 L 187 60',
+      },
+    ],
+    interchange: { x: 142, y: 83 },
+    crop: { x: 10, y: 9, w: 181, h: 93 },
+  },
+  moreira: {
+    mode: 'light_rail',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'B',
+        d: 'M 70 11 L 79 20 L 79 32 L 101 54 L 101 81 L 114 94 L 120 94 L 120 89',
+      },
+      {
+        track: 'blue',
+        ref: 'Bx',
+        d: 'M 74 12 L 83 21 L 83 33 L 105 55 L 105 82 L 118 95 L 124 95 L 124 90',
+      },
+      {
+        track: 'green',
+        ref: 'F',
+        d: 'M 131 92 L 131 87 L 126 87 L 114 99 L 97 82 L 92 87 L 87 87 L 87 84',
+      },
+      {
+        track: 'yellow',
+        ref: 'C',
+        d: 'M 118 48 L 112 54 L 112 62 L 101 73 L 101 77 L 117 93 L 119 91',
+      },
+    ],
+    interchange: { x: 101, y: 81 },
+    crop: { x: 66, y: 7, w: 69, h: 96 },
+  },
+  'morlanwelz-mariemont': {
+    mode: 'light_rail',
+    lines: [
+      { track: 'pink', ref: 'M2', d: 'M 14 82 L 21 89 L 27 83 L 141 83 L 141 97 L 135 97' },
+      { track: 'blue', ref: 'M1', d: 'M 29 84 L 36 91 L 42 85 L 149 85 L 149 96' },
+      {
+        track: 'green',
+        ref: 'M3',
+        d: 'M 138 13 L 138 28 L 134 32 L 134 81 L 144 81 L 144 86 L 137 93 L 132 93',
+      },
+      {
+        track: 'yellow',
+        ref: 'M4',
+        d: 'M 139 84 L 145 84 L 152 77 L 152 71 L 154 73 L 157 70 L 166 70 L 176 60 L 186 60',
+      },
+    ],
+    interchange: { x: 144, y: 86 },
+    crop: { x: 10, y: 9, w: 180, h: 92 },
+  },
+  mosquera: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'Línea 1',
+        d: 'M 80 43 L 119 82 L 119 45 L 119 81 L 84 46 L 142 46 L 106 82 L 91 67 L 124 100',
+      },
+      {
+        track: 'blue',
+        ref: 'Línea 2',
+        d: 'M 146 53 L 125 32 L 133 24 L 120 11 L 114 11 L 120 11 L 133 24 L 125 32 L 146 53',
+      },
+      {
+        track: 'green',
+        ref: 'Línea 3',
+        d: 'M 136 49 L 107 78 L 61 78 L 61 89 L 54 82 L 112 82 L 142 52',
+      },
+    ],
+    interchange: { x: 142, y: 52 },
+    crop: { x: 50, y: 7, w: 100, h: 97 },
+  },
+  mostoles: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'L12',
+        d: 'M 88 67 L 107 86 L 93 100 L 67 100 L 49 82 L 49 69 L 72 69',
+      },
+      {
+        track: 'blue',
+        ref: 'L6',
+        d: 'M 112 32 L 103 41 L 114 30 L 106 22 L 121 22 L 129 30 L 129 46 L 114 46 L 105 37',
+      },
+      {
+        track: 'green',
+        ref: 'L5',
+        d: 'M 88 44 L 85 47 L 90 52 L 101 52 L 110 43 L 110 36 L 117 29 L 134 29 L 152 11',
+      },
+      {
+        track: 'yellow',
+        ref: 'L3',
+        d: 'M 114 74 L 108 68 L 111 65 L 121 65 L 121 35 L 118 35 L 118 29 L 110 21',
+      },
+    ],
+    interchange: { x: 114, y: 30 },
+    crop: { x: 45, y: 7, w: 111, h: 97 },
+  },
+  museros: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '1',
+        d: 'M 86 99 L 86 74 L 94 66 L 94 39 L 99 39 L 105 33 L 98 26 L 98 19 L 92 13',
+      },
+      {
+        track: 'blue',
+        ref: '7',
+        d: 'M 97 41 L 98 42 L 98 40 L 103 40 L 106 37 L 107 37 L 110 34 L 112 36',
+      },
+      { track: 'green', ref: '5', d: 'M 90 34 L 93 37 L 101 37 L 102 38 L 103 37 L 105 39' },
+      {
+        track: 'yellow',
+        ref: '3',
+        d: 'M 98 23 L 105 30 L 108 30 L 109 29 L 109 19 L 114 14 L 114 12',
+      },
+    ],
+    interchange: { x: 105, y: 33 },
+    crop: { x: 82, y: 8, w: 36, h: 95 },
+  },
+  nacka: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'Gul linje till Älvsjö',
+        d: 'M 119 31 L 119 54 L 129 64 L 113 80 L 129 64 L 119 54 L 119 31 L 119 59 L 101 77',
+      },
+      {
+        track: 'blue',
+        ref: '18',
+        d: 'M 51 17 L 61 17 L 73 29 L 132 29 L 143 18 L 143 86 L 157 100',
+      },
+      {
+        track: 'green',
+        ref: '19',
+        d: 'M 44 20 L 54 20 L 66 32 L 125 32 L 136 21 L 136 57 L 112 81 L 101 81',
+      },
+      {
+        track: 'yellow',
+        ref: '17',
+        d: 'M 152 72 L 152 50 L 138 50 L 138 14 L 128 24 L 69 24 L 56 11 L 43 11',
+      },
+    ],
+    interchange: { x: 113, y: 80 },
+    crop: { x: 39, y: 7, w: 122, h: 97 },
+  },
+  'naucalpan-de-juarez': {
+    mode: 'subway',
+    lines: [
+      { track: 'pink', ref: '7', d: 'M 80 94 L 80 42 L 78 40 L 78 29 L 72 23 L 72 20' },
+      {
+        track: 'blue',
+        ref: '5',
+        d: 'M 108 13 L 108 28 L 121 41 L 125 41 L 127 43 L 127 46 L 122 51 L 129 58',
+      },
+      { track: 'green', ref: '4', d: 'M 111 69 L 111 31 L 112 30 L 112 45 L 112 40' },
+      {
+        track: 'yellow',
+        ref: '3',
+        d: 'M 112 17 L 99 30 L 99 55 L 98 56 L 98 72 L 85 85 L 85 90 L 88 93 L 88 98',
+      },
+    ],
+    interchange: { x: 108, y: 13 },
+    crop: { x: 68, y: 9, w: 65, h: 93 },
+  },
+  nezahualcoyotl: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '8',
+        d: 'M 98 72 L 92 66 L 85 66 L 85 50 L 102 67 L 102 88 L 112 88 L 122 98',
+      },
+      {
+        track: 'blue',
+        ref: '1',
+        d: 'M 92 54 L 101 54 L 104 51 L 119 66 L 119 63 L 69 63 L 63 69 L 57 69',
+      },
+      {
+        track: 'green',
+        ref: 'B',
+        d: 'M 144 13 L 118 39 L 115 39 L 97 57 L 97 54 L 95 54 L 93 52 L 79 52',
+      },
+      { track: 'yellow', ref: '7', d: 'M 67 94 L 67 41 L 65 39 L 65 28 L 59 22 L 59 19' },
+    ],
+    interchange: { x: 92, y: 54 },
+    crop: { x: 53, y: 9, w: 95, h: 93 },
+  },
+  'nieuw-vennep': {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: '25',
+        d: 'M 85 98 L 75 88 L 75 61 L 86 61 L 98 49 L 98 21 L 102 21 L 102 12 L 126 12',
+      },
+      { track: 'blue', ref: '6', d: 'M 107 23 L 107 49 L 95 61 L 85 61 L 83 63 L 83 69' },
+    ],
+    interchange: { x: 86, y: 61 },
+    crop: { x: 71, y: 8, w: 59, h: 94 },
+  },
+  nootdorp: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'B',
+        d: 'M 50 46 L 78 74 L 95 74 L 107 62 L 117 72 L 125 64 L 137 64 L 137 49 L 145 41',
+      },
+      {
+        track: 'blue',
+        ref: 'C',
+        d: 'M 93 100 L 106 87 L 106 73 L 111 68 L 118 68 L 124 74 L 132 66 L 143 66 L 151 58',
+      },
+      {
+        track: 'green',
+        ref: 'E',
+        d: 'M 90 10 L 96 10 L 116 30 L 116 58 L 113 61 L 123 71 L 123 82',
+      },
+      {
+        track: 'yellow',
+        ref: 'D',
+        d: 'M 95 96 L 106 85 L 116 85 L 122 79 L 127 79 L 127 66 L 121 60',
+      },
+    ],
+    interchange: { x: 118, y: 68 },
+    crop: { x: 46, y: 6, w: 109, h: 98 },
+  },
+  odivelas: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'Azul',
+        d: 'M 150 86 L 138 98 L 112 72 L 101 72 L 91 62 L 72 62 L 72 53 L 46 53 L 41 58',
+      },
+      {
+        track: 'blue',
+        ref: 'Amarela',
+        d: 'M 103 10 L 103 21 L 115 21 L 115 45 L 108 52 L 115 59 L 124 59 L 124 76 L 111 89',
+      },
+      {
+        track: 'green',
+        ref: 'Vermelha',
+        d: 'M 119 76 L 145 76 L 150 71 L 150 46 L 160 46 L 160 34 L 158 32 L 147 32 L 135 44',
+      },
+      {
+        track: 'yellow',
+        ref: 'Verde',
+        d: 'M 99 36 L 115 36 L 134 55 L 134 90 L 131 93 L 131 100 L 125 100',
+      },
+    ],
+    interchange: { x: 124, y: 76 },
+    crop: { x: 37, y: 6, w: 127, h: 98 },
+  },
+  oeiras: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'Azul',
+        d: 'M 142 78 L 131 89 L 108 66 L 98 66 L 89 57 L 72 57 L 72 49 L 49 49 L 44 54',
+      },
+      {
+        track: 'blue',
+        ref: 'Amarela',
+        d: 'M 100 12 L 100 21 L 111 21 L 111 42 L 104 49 L 110 55 L 118 55 L 118 70 L 107 81',
+      },
+      {
+        track: 'green',
+        ref: 'Verde',
+        d: 'M 93 42 L 107 42 L 123 58 L 123 89 L 120 92 L 120 98 L 115 98',
+      },
+      {
+        track: 'yellow',
+        ref: 'Vermelha',
+        d: 'M 120 61 L 143 61 L 147 57 L 147 35 L 156 35 L 156 25 L 154 23 L 144 23 L 133 34',
+      },
+    ],
+    interchange: { x: 123, y: 58 },
+    crop: { x: 40, y: 8, w: 120, h: 94 },
+  },
+  oradea: {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: '3N',
+        d: 'M 106 54 L 106 23 L 103 23 L 113 23 L 113 60 L 117 64 L 117 78 L 133 94',
+      },
+      {
+        track: 'blue',
+        ref: '4N',
+        d: 'M 88 23 L 96 23 L 96 18 L 106 28 L 117 28 L 117 83 L 133 99',
+      },
+      {
+        track: 'green',
+        ref: '3R',
+        d: 'M 129 97 L 116 84 L 116 66 L 112 62 L 112 55 L 87 55 L 87 29 L 87 43',
+      },
+      {
+        track: 'yellow',
+        ref: '8',
+        d: 'M 68 36 L 68 47 L 75 54 L 99 30 L 99 20 L 91 12 L 91 17 L 83 17',
+      },
+    ],
+    interchange: { x: 103, y: 23 },
+    crop: { x: 64, y: 8, w: 73, h: 95 },
+  },
+  ossendrecht: {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: '6',
+        d: 'M 83 100 L 83 92 L 104 71 L 104 57 L 111 57 L 118 50 L 118 40 L 108 30 L 108 10',
+      },
+      {
+        track: 'blue',
+        ref: '1',
+        d: 'M 88 86 L 88 82 L 102 68 L 102 51 L 107 51 L 107 16 L 106 16',
+      },
+    ],
+    interchange: { x: 104, y: 71 },
+    crop: { x: 79, y: 6, w: 43, h: 98 },
+  },
+  overijse: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '6',
+        d: 'M 87 11 L 96 11 L 96 33 L 66 63 L 85 82 L 97 70 L 97 53 L 76 32',
+      },
+      {
+        track: 'blue',
+        ref: '2',
+        d: 'M 87 36 L 108 57 L 108 73 L 97 84 L 92 84 L 74 66 L 74 57 L 83 48',
+      },
+      {
+        track: 'green',
+        ref: '1',
+        d: 'M 72 69 L 72 60 L 79 60 L 97 78 L 134 78 L 149 63 L 165 63 L 170 58 L 179 67',
+      },
+      {
+        track: 'yellow',
+        ref: '5',
+        d: 'M 21 91 L 40 91 L 79 52 L 86 52 L 104 70 L 136 70 L 136 99 L 157 99',
+      },
+    ],
+    interchange: { x: 108, y: 73 },
+    crop: { x: 17, y: 7, w: 166, h: 96 },
+  },
+  paiporta: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '1',
+        d: 'M 91 99 L 91 75 L 99 67 L 99 41 L 104 41 L 109 36 L 102 29 L 102 22 L 96 16',
+      },
+      {
+        track: 'blue',
+        ref: '2',
+        d: 'M 99 43 L 105 43 L 110 38 L 110 32 L 105 32 L 97 24 L 95 24 L 85 14 L 85 11',
+      },
+      { track: 'green', ref: '9', d: 'M 82 25 L 95 38 L 103 38 L 104 39 L 105 38 L 105 34' },
+      {
+        track: 'yellow',
+        ref: '3',
+        d: 'M 102 25 L 109 32 L 112 32 L 113 31 L 113 21 L 118 16 L 118 14',
+      },
+    ],
+    interchange: { x: 109, y: 36 },
+    crop: { x: 78, y: 7, w: 44, h: 96 },
+  },
+  'parets-del-valles': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'L1',
+        d: 'M 128 16 L 109 16 L 109 26 L 105 30 L 105 62 L 84 83 L 51 83 L 63 95 L 59 99',
+      },
+      {
+        track: 'blue',
+        ref: 'L3',
+        d: 'M 104 14 L 76 42 L 108 74 L 91 74 L 84 67 L 79 67 L 74 62 L 63 62',
+      },
+      {
+        track: 'green',
+        ref: 'L4',
+        d: 'M 103 18 L 103 45 L 93 55 L 93 69 L 102 78 L 107 73 L 107 65 L 125 47 L 116 38',
+      },
+      {
+        track: 'yellow',
+        ref: 'L2',
+        d: 'M 101 73 L 97 69 L 97 62 L 108 51 L 103 46 L 126 23 L 137 23 L 149 11',
+      },
+    ],
+    interchange: { x: 104, y: 14 },
+    crop: { x: 47, y: 7, w: 106, h: 96 },
+  },
+  paterna: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '2',
+        d: 'M 95 45 L 101 45 L 106 40 L 106 34 L 101 34 L 93 26 L 91 26 L 81 16 L 81 13',
+      },
+      {
+        track: 'blue',
+        ref: '3',
+        d: 'M 103 33 L 110 40 L 113 40 L 114 39 L 114 29 L 119 24 L 119 22',
+      },
+      { track: 'green', ref: '9', d: 'M 82 28 L 95 41 L 103 41 L 104 42 L 105 41 L 105 37' },
+      {
+        track: 'yellow',
+        ref: '1',
+        d: 'M 99 15 L 105 21 L 105 28 L 112 35 L 107 40 L 102 40 L 102 66 L 94 74 L 94 98',
+      },
+    ],
+    interchange: { x: 106, y: 40 },
+    crop: { x: 77, y: 9, w: 46, h: 93 },
+  },
+  pinto: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'L12',
+        d: 'M 105 61 L 127 83 L 110 100 L 79 100 L 57 78 L 57 62 L 84 62',
+      },
+      {
+        track: 'blue',
+        ref: 'L3',
+        d: 'M 135 73 L 128 66 L 131 63 L 143 63 L 143 28 L 139 28 L 139 21 L 129 11',
+      },
+    ],
+    interchange: { x: 79, y: 100 },
+    crop: { x: 53, y: 7, w: 94, h: 97 },
+  },
+  pirque: {
+    mode: 'subway',
+    lines: [
+      { track: 'pink', ref: 'L5', d: 'M 118 64 L 111 57 L 111 32 L 78 32 L 78 42 L 71 49 L 71 55' },
+      { track: 'blue', ref: 'L4', d: 'M 130 100 L 130 35 L 123 28' },
+      { track: 'green', ref: 'L4A', d: 'M 120 68 L 113 75 L 95 75' },
+      {
+        track: 'yellow',
+        ref: 'L2',
+        d: 'M 105 84 L 105 44 L 103 42 L 103 28 L 107 28 L 107 11 L 106 10',
+      },
+    ],
+    interchange: { x: 118, y: 64 },
+    crop: { x: 67, y: 6, w: 67, h: 98 },
+  },
+  'pont-de-loup': {
+    mode: 'light_rail',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'M3',
+        d: 'M 140 12 L 140 26 L 136 30 L 136 76 L 146 76 L 146 81 L 139 88 L 135 88',
+      },
+      { track: 'blue', ref: 'M2', d: 'M 23 82 L 30 89 L 36 83 L 145 83 L 145 96 L 139 96' },
+      { track: 'green', ref: 'M1', d: 'M 134 99 L 139 99 L 139 86 L 30 86 L 24 92 L 17 85' },
+      {
+        track: 'yellow',
+        ref: 'M4',
+        d: 'M 140 82 L 145 82 L 151 76 L 151 71 L 153 73 L 156 70 L 164 70 L 173 61 L 183 61',
+      },
+    ],
+    interchange: { x: 146, y: 81 },
+    crop: { x: 13, y: 8, w: 174, h: 95 },
+  },
+  portmarnock: {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'Luas Green Line',
+        d: 'M 93 11 L 105 23 L 112 23 L 112 64 L 130 82 L 130 92 L 152 92 L 160 100',
+      },
+      {
+        track: 'blue',
+        ref: 'Luas Red Line',
+        d: 'M 41 78 L 47 78 L 69 56 L 62 49 L 77 34 L 93 34 L 93 27 L 121 27',
+      },
+    ],
+    interchange: { x: 130, y: 82 },
+    crop: { x: 37, y: 7, w: 127, h: 97 },
+  },
+  portugalete: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'L1',
+        d: 'M 101 16 L 101 11 L 101 23 L 84 23 L 74 33 L 74 52 L 122 100',
+      },
+      {
+        track: 'blue',
+        ref: 'L2',
+        d: 'M 84 56 L 69 41 L 86 58 L 86 71 L 94 71 L 105 82 L 118 82 L 131 95 L 127 99',
+      },
+      {
+        track: 'green',
+        ref: 'L3',
+        d: 'M 111 84 L 112 85 L 110 87 L 110 89 L 114 85 L 117 88 L 123 88 L 124 89 L 124 91',
+      },
+    ],
+    interchange: { x: 122, y: 100 },
+    crop: { x: 65, y: 7, w: 70, h: 97 },
+  },
+  'povoa-de-varzim': {
+    mode: 'light_rail',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'C',
+        d: 'M 119 51 L 113 57 L 113 65 L 102 76 L 102 80 L 118 96 L 120 94',
+      },
+      {
+        track: 'blue',
+        ref: 'B',
+        d: 'M 128 90 L 128 95 L 122 95 L 109 82 L 109 55 L 87 33 L 87 21 L 78 12',
+      },
+      {
+        track: 'green',
+        ref: 'Bx',
+        d: 'M 122 93 L 122 98 L 116 98 L 103 85 L 103 58 L 81 36 L 81 24 L 72 15',
+      },
+    ],
+    interchange: { x: 118, y: 96 },
+    crop: { x: 68, y: 8, w: 64, h: 94 },
+  },
+  'pozuelo-de-alarcon': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'L6',
+        d: 'M 60 53 L 51 62 L 63 50 L 55 42 L 70 42 L 78 50 L 78 66 L 63 66 L 54 57',
+      },
+      { track: 'blue', ref: 'L10', d: 'M 75 10 L 75 45 L 65 55 L 57 55 L 26 86' },
+      {
+        track: 'green',
+        ref: 'L5',
+        d: 'M 42 65 L 39 68 L 44 73 L 55 73 L 64 64 L 64 57 L 71 50 L 88 50 L 106 32',
+      },
+      {
+        track: 'yellow',
+        ref: 'L9',
+        d: 'M 64 18 L 68 14 L 68 27 L 78 27 L 78 53 L 110 53 L 149 92 L 167 92 L 175 100',
+      },
+    ],
+    interchange: { x: 60, y: 53 },
+    crop: { x: 22, y: 6, w: 157, h: 98 },
+  },
+  presles: {
+    mode: 'light_rail',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'M4',
+        d: 'M 138 84 L 143 84 L 149 78 L 149 73 L 151 75 L 154 72 L 163 72 L 172 63 L 182 63',
+      },
+      {
+        track: 'blue',
+        ref: 'M3',
+        d: 'M 145 12 L 145 26 L 141 30 L 141 76 L 151 76 L 151 81 L 144 88 L 140 88',
+      },
+      { track: 'green', ref: 'M2', d: 'M 18 84 L 25 91 L 31 85 L 140 85 L 140 98 L 134 98' },
+      { track: 'yellow', ref: 'M1', d: 'M 140 90 L 145 90 L 145 77 L 36 77 L 30 83 L 23 76' },
+    ],
+    interchange: { x: 144, y: 88 },
+    crop: { x: 14, y: 8, w: 172, h: 94 },
+  },
+  pucol: {
+    mode: 'subway',
+    lines: [
+      { track: 'pink', ref: '9', d: 'M 82 14 L 96 28 L 104 28 L 105 29 L 106 28 L 106 23' },
+      {
+        track: 'blue',
+        ref: '3',
+        d: 'M 102 23 L 109 30 L 112 30 L 113 29 L 113 19 L 118 14 L 118 12',
+      },
+      {
+        track: 'green',
+        ref: '1',
+        d: 'M 87 99 L 87 74 L 95 66 L 95 39 L 100 39 L 106 33 L 99 26 L 99 19 L 93 13',
+      },
+    ],
+    interchange: { x: 104, y: 28 },
+    crop: { x: 78, y: 8, w: 44, h: 95 },
+  },
+  pudahuel: {
+    mode: 'subway',
+    lines: [
+      { track: 'pink', ref: 'L4', d: 'M 116 29 L 123 36 L 123 100' },
+      {
+        track: 'blue',
+        ref: 'L2',
+        d: 'M 100 36 L 104 36 L 104 19 L 103 18 L 103 51 L 104 52 L 104 91',
+      },
+      {
+        track: 'green',
+        ref: 'L5',
+        d: 'M 112 69 L 106 63 L 106 38 L 74 38 L 74 48 L 67 55 L 67 61',
+      },
+      { track: 'yellow', ref: 'L3', d: 'M 133 43 L 106 43 L 106 25 L 98 17 L 98 11 L 86 11' },
+    ],
+    interchange: { x: 106, y: 38 },
+    crop: { x: 63, y: 7, w: 74, h: 97 },
+  },
+  'puente-alto': {
+    mode: 'subway',
+    lines: [
+      { track: 'pink', ref: 'L3', d: 'M 123 45 L 96 45 L 96 27 L 89 20 L 89 15 L 77 15' },
+      {
+        track: 'blue',
+        ref: 'L6',
+        d: 'M 107 43 L 103 47 L 90 47 L 89 48 L 87 48 L 112 48 L 112 34 L 113 33',
+      },
+      { track: 'green', ref: 'L4', d: 'M 107 31 L 114 38 L 114 100' },
+      { track: 'yellow', ref: 'L2', d: 'M 97 80 L 97 43 L 95 41 L 95 28 L 99 28 L 99 12 L 98 11' },
+    ],
+    interchange: { x: 96, y: 45 },
+    crop: { x: 73, y: 7, w: 54, h: 97 },
+  },
+  'quart-de-poblet': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '2',
+        d: 'M 97 42 L 103 42 L 108 37 L 108 31 L 103 31 L 95 23 L 93 23 L 83 13 L 83 10',
+      },
+      {
+        track: 'blue',
+        ref: '1',
+        d: 'M 97 100 L 97 76 L 105 68 L 105 42 L 110 42 L 115 37 L 108 30 L 108 23 L 102 17',
+      },
+      { track: 'green', ref: '9', d: 'M 107 34 L 107 38 L 106 39 L 105 38 L 98 38 L 84 24' },
+      {
+        track: 'yellow',
+        ref: '7',
+        d: 'M 102 38 L 103 39 L 103 37 L 108 37 L 111 34 L 112 34 L 115 31 L 117 33',
+      },
+    ],
+    interchange: { x: 103, y: 42 },
+    crop: { x: 79, y: 6, w: 42, h: 98 },
+  },
+  'queen-s-gate': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'Northern',
+        d: 'M 91 98 L 91 94 L 96 94 L 128 62 L 128 53 L 115 53 L 78 16',
+      },
+      {
+        track: 'blue',
+        ref: 'Piccadilly',
+        d: 'M 96 13 L 120 37 L 120 61 L 108 73 L 81 73 L 81 54 L 63 36 L 42 57',
+      },
+      {
+        track: 'green',
+        ref: 'Circle',
+        d: 'M 89 76 L 89 70 L 95 64 L 117 64 L 128 75 L 100 75 L 94 69 L 100 63',
+      },
+      {
+        track: 'yellow',
+        ref: 'Jubilee',
+        d: 'M 66 24 L 76 34 L 76 44 L 104 44 L 121 61 L 156 61 L 159 58 L 159 44',
+      },
+    ],
+    interchange: { x: 120, y: 61 },
+    crop: { x: 38, y: 9, w: 125, h: 93 },
+  },
+  'rae-vald': {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'T4',
+        d: 'M 95 97 L 98 97 L 98 66 L 104 60 L 120 76 L 124 72 L 131 79 L 131 90',
+      },
+      {
+        track: 'blue',
+        ref: 'T6',
+        d: 'M 99 97 L 102 97 L 102 66 L 107 61 L 123 77 L 127 73 L 135 81 L 147 81',
+      },
+      { track: 'green', ref: 'T3', d: 'M 90 97 L 90 99 L 92 97 L 92 73 L 102 63 L 124 63' },
+      {
+        track: 'yellow',
+        ref: 'T2',
+        d: 'M 135 89 L 135 78 L 128 71 L 124 75 L 110 61 L 110 48 L 89 48 L 53 12',
+      },
+    ],
+    interchange: { x: 107, y: 61 },
+    crop: { x: 49, y: 8, w: 102, h: 95 },
+  },
+  ranst: {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: '2',
+        d: 'M 136 16 L 118 34 L 118 46 L 107 57 L 107 71 L 83 95 L 66 95',
+      },
+      {
+        track: 'blue',
+        ref: '6',
+        d: 'M 86 100 L 86 92 L 107 71 L 107 57 L 114 57 L 121 50 L 121 40 L 112 31 L 112 11',
+      },
+      { track: 'green', ref: '4', d: 'M 112 91 L 93 72 L 93 66 L 90 66 L 78 78 L 78 87 L 65 100' },
+      {
+        track: 'yellow',
+        ref: '1',
+        d: 'M 87 80 L 87 76 L 101 62 L 101 45 L 106 45 L 106 11 L 105 11',
+      },
+    ],
+    interchange: { x: 118, y: 46 },
+    crop: { x: 61, y: 7, w: 79, h: 97 },
+  },
+  recoleta: {
+    mode: 'subway',
+    lines: [
+      { track: 'pink', ref: 'L5', d: 'M 121 70 L 113 62 L 113 31 L 73 31 L 73 43 L 64 52 L 64 59' },
+      {
+        track: 'blue',
+        ref: 'L2',
+        d: 'M 103 33 L 108 33 L 108 13 L 106 11 L 106 51 L 108 53 L 108 100',
+      },
+      { track: 'green', ref: 'L3', d: 'M 137 52 L 104 52 L 104 29 L 95 20 L 95 13 L 80 13' },
+      {
+        track: 'yellow',
+        ref: 'L6',
+        d: 'M 117 39 L 112 44 L 96 44 L 94 46 L 91 46 L 123 46 L 123 28 L 124 27',
+      },
+    ],
+    interchange: { x: 108, y: 33 },
+    crop: { x: 60, y: 7, w: 81, h: 97 },
+  },
+  renca: {
+    mode: 'subway',
+    lines: [
+      { track: 'pink', ref: 'L4', d: 'M 113 29 L 120 36 L 120 100' },
+      { track: 'blue', ref: 'L5', d: 'M 115 66 L 109 60 L 109 35 L 77 35 L 77 45 L 70 52 L 70 58' },
+      { track: 'green', ref: 'L2', d: 'M 91 39 L 95 39 L 95 22 L 94 21 L 94 54 L 95 55 L 95 94' },
+      { track: 'yellow', ref: 'L3', d: 'M 83 11 L 95 11 L 95 17 L 103 25 L 103 43 L 130 43' },
+    ],
+    interchange: { x: 95, y: 22 },
+    crop: { x: 66, y: 7, w: 68, h: 97 },
+  },
+  'rincon-de-la-victoria': {
+    mode: 'light_rail',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'L1',
+        d: 'M 74 12 L 21 12 L 116 12 L 135 31 L 150 31 L 167 14 L 179 14',
+      },
+      {
+        track: 'blue',
+        ref: 'L2',
+        d: 'M 175 29 L 173 27 L 178 22 L 172 28 L 165 28 L 160 33 L 164 37 L 120 81 L 120 98',
+      },
+    ],
+    interchange: { x: 135, y: 31 },
+    crop: { x: 17, y: 8, w: 166, h: 94 },
+  },
+  'rio-de-mouro': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'Amarela',
+        d: 'M 94 11 L 94 20 L 105 20 L 105 41 L 98 48 L 104 54 L 112 54 L 112 69 L 101 80',
+      },
+      {
+        track: 'blue',
+        ref: 'Vermelha',
+        d: 'M 118 66 L 141 66 L 145 62 L 145 40 L 154 40 L 154 30 L 152 28 L 142 28 L 131 39',
+      },
+      {
+        track: 'green',
+        ref: 'Verde',
+        d: 'M 90 43 L 104 43 L 120 59 L 120 90 L 117 93 L 117 99 L 112 99',
+      },
+      {
+        track: 'yellow',
+        ref: 'Azul',
+        d: 'M 46 49 L 50 45 L 73 45 L 73 53 L 90 53 L 99 62 L 109 62 L 132 85 L 143 74',
+      },
+    ],
+    interchange: { x: 105, y: 41 },
+    crop: { x: 42, y: 7, w: 116, h: 96 },
+  },
+  ripollet: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'L9S',
+        d: 'M 72 100 L 67 95 L 80 82 L 80 72 L 86 78 L 96 68 L 87 59 L 87 48',
+      },
+      {
+        track: 'blue',
+        ref: 'L4',
+        d: 'M 120 14 L 120 30 L 114 36 L 114 44 L 120 50 L 123 47 L 123 42 L 134 31 L 129 26',
+      },
+      {
+        track: 'green',
+        ref: 'L8',
+        d: 'M 56 65 L 56 68 L 58 70 L 77 70 L 83 64 L 85 66 L 87 66 L 98 55',
+      },
+      {
+        track: 'yellow',
+        ref: 'L2',
+        d: 'M 115 47 L 113 45 L 113 41 L 120 34 L 117 31 L 131 17 L 138 17 L 145 10',
+      },
+    ],
+    interchange: { x: 80, y: 72 },
+    crop: { x: 52, y: 6, w: 97, h: 98 },
+  },
+  'rivas-vaciamadrid': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'L6',
+        d: 'M 66 48 L 57 57 L 68 46 L 61 39 L 75 39 L 82 46 L 82 62 L 68 62 L 59 53',
+      },
+      {
+        track: 'blue',
+        ref: 'L9',
+        d: 'M 70 21 L 73 18 L 73 30 L 83 30 L 83 55 L 113 55 L 150 92 L 167 92 L 174 99',
+      },
+      { track: 'green', ref: 'L10', d: 'M 73 12 L 73 45 L 64 54 L 56 54 L 26 84' },
+      { track: 'yellow', ref: 'L1', d: 'M 79 53 L 112 86 L 78 52 L 78 30 L 85 23 L 93 23' },
+    ],
+    interchange: { x: 57, y: 57 },
+    crop: { x: 22, y: 8, w: 156, h: 95 },
+  },
+  rixensart: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '5',
+        d: 'M 11 72 L 31 72 L 73 30 L 81 30 L 100 49 L 134 49 L 134 81 L 156 81',
+      },
+      {
+        track: 'blue',
+        ref: '1',
+        d: 'M 189 38 L 180 29 L 175 34 L 158 34 L 142 50 L 102 50 L 83 31 L 75 31 L 75 42',
+      },
+    ],
+    interchange: { x: 73, y: 30 },
+    crop: { x: 7, y: 25, w: 186, h: 60 },
+  },
+  rodovre: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'M3',
+        d: 'M 94 42 L 94 59 L 111 42 L 111 34 L 104 27 L 104 18 L 84 18 L 91 25 L 84 32',
+      },
+      {
+        track: 'blue',
+        ref: 'M2',
+        d: 'M 137 81 L 137 53 L 125 53 L 111 39 L 102 39 L 98 43 L 65 43',
+      },
+      {
+        track: 'green',
+        ref: 'M1',
+        d: 'M 103 99 L 103 61 L 108 56 L 108 46 L 101 39 L 97 43 L 64 43',
+      },
+      {
+        track: 'yellow',
+        ref: 'M4',
+        d: 'M 117 11 L 106 22 L 113 29 L 113 37 L 98 52 L 98 69 L 93 69 L 83 59',
+      },
+    ],
+    interchange: { x: 111, y: 42 },
+    crop: { x: 60, y: 7, w: 81, h: 96 },
+  },
+  romford: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'Jubilee',
+        d: 'M 121 62 L 121 74 L 118 77 L 89 77 L 75 63 L 52 63 L 52 55 L 44 47',
+      },
+      {
+        track: 'blue',
+        ref: 'Victoria',
+        d: 'M 93 99 L 93 91 L 89 87 L 89 75 L 95 69 L 95 59 L 103 51 L 112 51',
+      },
+      {
+        track: 'green',
+        ref: 'District',
+        d: 'M 173 78 L 137 78 L 133 74 L 94 74 L 87 81 L 61 81 L 52 90',
+      },
+      {
+        track: 'yellow',
+        ref: 'Central',
+        d: 'M 27 61 L 73 61 L 73 65 L 113 65 L 121 57 L 118 54 L 146 26 L 146 11',
+      },
+    ],
+    interchange: { x: 89, y: 77 },
+    crop: { x: 23, y: 7, w: 154, h: 96 },
+  },
+  rossendale: {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'Rochdale - East Didsbury',
+        d: 'M 106 84 L 89 67 L 103 53 L 116 53 L 126 43 L 134 43 L 134 21 L 123 10',
+      },
+      {
+        track: 'blue',
+        ref: 'Rochdale Town Centre - East Didsbury',
+        d: 'M 127 11 L 138 22 L 138 44 L 130 44 L 120 54 L 107 54 L 93 68 L 110 85',
+      },
+      { track: 'green', ref: 'Altrincham – Bury', d: 'M 89 30 L 81 38 L 97 54 L 97 65 L 62 100' },
+      {
+        track: 'yellow',
+        ref: 'Bury - Manchester Piccadilly',
+        d: 'M 93 20 L 85 28 L 91 34 L 91 41 L 103 53 L 103 56 L 100 59 L 103 62',
+      },
+    ],
+    interchange: { x: 103, y: 53 },
+    crop: { x: 58, y: 6, w: 84, h: 98 },
+  },
+  rumst: {
+    mode: 'tram',
+    lines: [
+      { track: 'pink', ref: '10', d: 'M 151 49 L 116 49 L 108 57 L 93 57 L 50 100' },
+      {
+        track: 'blue',
+        ref: '2',
+        d: 'M 128 13 L 111 30 L 111 42 L 101 52 L 101 65 L 79 87 L 63 87',
+      },
+      {
+        track: 'green',
+        ref: '6',
+        d: 'M 72 92 L 72 85 L 91 66 L 91 53 L 98 53 L 104 47 L 104 37 L 95 28 L 95 10',
+      },
+      {
+        track: 'yellow',
+        ref: 'A9',
+        d: 'M 151 42 L 131 42 L 131 29 L 121 39 L 111 39 L 101 49 L 101 62 L 107 68 L 113 68',
+      },
+    ],
+    interchange: { x: 101, y: 52 },
+    crop: { x: 46, y: 6, w: 109, h: 98 },
+  },
+  sabaneta: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'A',
+        d: 'M 93 95 L 88 100 L 107 81 L 107 45 L 104 42 L 104 16 L 109 11',
+      },
+      {
+        track: 'blue',
+        ref: 'B',
+        d: 'M 91 49 L 92 50 L 95 50 L 97 48 L 100 48 L 102 50 L 106 50 L 108 52 L 112 52',
+      },
+    ],
+    interchange: { x: 107, y: 45 },
+    crop: { x: 84, y: 7, w: 32, h: 97 },
+  },
+  'san-antonio-de-los-altos': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'L1',
+        d: 'M 153 40 L 143 40 L 134 31 L 119 31 L 112 24 L 99 24 L 91 16 L 91 22 L 87 22',
+      },
+      {
+        track: 'blue',
+        ref: 'T1',
+        d: 'M 62 63 L 60 65 L 63 68 L 63 72 L 55 80 L 55 88 L 48 95 L 48 98 L 50 100',
+      },
+      { track: 'green', ref: 'L4', d: 'M 109 26 L 92 26 L 66 52 L 66 59 L 58 67' },
+      { track: 'yellow', ref: 'L2', d: 'M 104 11 L 76 39 L 76 46 L 68 54' },
+    ],
+    interchange: { x: 66, y: 59 },
+    crop: { x: 44, y: 7, w: 113, h: 97 },
+  },
+  'san-fernando-de-henares': {
+    mode: 'subway',
+    lines: [
+      { track: 'pink', ref: 'L10', d: 'M 76 12 L 76 43 L 67 52 L 59 52 L 31 80' },
+      {
+        track: 'blue',
+        ref: 'L9',
+        d: 'M 71 25 L 74 22 L 74 34 L 83 34 L 83 57 L 111 57 L 146 92 L 162 92 L 169 99',
+      },
+      { track: 'green', ref: 'L1', d: 'M 75 62 L 106 93 L 74 61 L 74 41 L 80 35 L 87 35' },
+      {
+        track: 'yellow',
+        ref: 'L3',
+        d: 'M 73 90 L 67 84 L 70 81 L 79 81 L 79 54 L 76 54 L 76 48 L 69 41',
+      },
+    ],
+    interchange: { x: 76, y: 43 },
+    crop: { x: 27, y: 8, w: 146, h: 95 },
+  },
+  'san-juan-de-lurigancho': {
+    mode: 'subway',
+    lines: [
+      { track: 'pink', ref: 'L1', d: 'M 101 10 L 90 21 L 90 30 L 86 34 L 86 71 L 115 100' },
+      { track: 'blue', ref: 'L2', d: 'M 103 39 L 107 35 L 114 35' },
+    ],
+    interchange: { x: 86, y: 34 },
+    crop: { x: 82, y: 6, w: 37, h: 98 },
+  },
+  'san-nicolas-de-los-garza': {
+    mode: 'subway',
+    lines: [
+      { track: 'pink', ref: '1', d: 'M 63 52 L 68 57 L 68 82 L 70 84 L 138 84 L 65 11 L 82 28' },
+      { track: 'blue', ref: '2', d: 'M 99 49 L 99 90 L 100 91 L 106 91 L 106 15' },
+      {
+        track: 'green',
+        ref: '3',
+        d: 'M 104 98 L 103 99 L 98 99 L 106 99 L 106 78 L 120 64 L 93 91',
+      },
+    ],
+    interchange: { x: 70, y: 84 },
+    crop: { x: 59, y: 7, w: 83, h: 96 },
+  },
+  'san-pedro-atocpan': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '8',
+        d: 'M 88 40 L 80 32 L 71 32 L 71 12 L 93 34 L 93 62 L 106 62 L 119 75',
+      },
+      {
+        track: 'blue',
+        ref: '12',
+        d: 'M 154 99 L 147 92 L 123 92 L 117 86 L 98 86 L 98 69 L 70 69 L 66 65 L 47 65',
+      },
+    ],
+    interchange: { x: 93, y: 34 },
+    crop: { x: 43, y: 8, w: 115, h: 95 },
+  },
+  'san-sebastian-de-los-reyes': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'L7',
+        d: 'M 78 40 L 78 66 L 102 66 L 107 71 L 118 71 L 127 80 L 141 80 L 138 83',
+      },
+      {
+        track: 'blue',
+        ref: 'L6',
+        d: 'M 83 80 L 75 88 L 86 77 L 79 70 L 93 70 L 100 77 L 100 92 L 86 92 L 78 84',
+      },
+      {
+        track: 'green',
+        ref: 'L5',
+        d: 'M 63 92 L 60 95 L 64 99 L 74 99 L 83 90 L 83 83 L 89 77 L 104 77 L 120 61',
+      },
+      {
+        track: 'yellow',
+        ref: 'L10',
+        d: 'M 120 11 L 116 15 L 111 15 L 108 18 L 114 24 L 106 24 L 99 31 L 90 31 L 90 35',
+      },
+    ],
+    interchange: { x: 78, y: 66 },
+    crop: { x: 56, y: 7, w: 89, h: 96 },
+  },
+  'sant-adria-de-besos': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'L3',
+        d: 'M 117 12 L 89 40 L 121 72 L 104 72 L 97 65 L 92 65 L 87 60 L 76 60',
+      },
+      {
+        track: 'blue',
+        ref: 'L1',
+        d: 'M 80 99 L 84 95 L 72 83 L 105 83 L 126 62 L 126 30 L 130 26 L 130 16 L 149 16',
+      },
+      {
+        track: 'green',
+        ref: 'L4',
+        d: 'M 120 17 L 120 44 L 110 54 L 110 68 L 119 77 L 124 72 L 124 64 L 142 46 L 133 37',
+      },
+      {
+        track: 'yellow',
+        ref: 'L5',
+        d: 'M 52 89 L 69 72 L 92 72 L 130 34 L 122 26 L 110 26 L 110 33 L 105 28',
+      },
+    ],
+    interchange: { x: 130, y: 34 },
+    crop: { x: 48, y: 8, w: 105, h: 95 },
+  },
+  'sant-andreu-de-la-barca': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'L9S',
+        d: 'M 80 99 L 74 93 L 87 80 L 87 70 L 93 76 L 104 65 L 95 56 L 95 44',
+      },
+      {
+        track: 'blue',
+        ref: 'L5',
+        d: 'M 83 60 L 94 49 L 109 49 L 133 25 L 128 20 L 121 20 L 121 24 L 118 21',
+      },
+      {
+        track: 'green',
+        ref: 'L3',
+        d: 'M 119 12 L 102 29 L 122 49 L 112 49 L 108 45 L 105 45 L 102 42 L 95 42',
+      },
+      {
+        track: 'yellow',
+        ref: 'L8',
+        d: 'M 67 54 L 67 57 L 70 60 L 89 60 L 95 54 L 98 57 L 100 57 L 112 45',
+      },
+    ],
+    interchange: { x: 95, y: 44 },
+    crop: { x: 63, y: 8, w: 74, h: 95 },
+  },
+  'sant-boi-de-llobregat': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'L9S',
+        d: 'M 78 99 L 73 94 L 86 81 L 86 72 L 92 78 L 102 68 L 93 59 L 93 48',
+      },
+      {
+        track: 'blue',
+        ref: 'L3',
+        d: 'M 98 43 L 104 43 L 107 46 L 110 46 L 114 50 L 124 50 L 105 31 L 121 15',
+      },
+      {
+        track: 'green',
+        ref: 'L8',
+        d: 'M 62 66 L 62 69 L 64 71 L 83 71 L 89 65 L 91 67 L 93 67 L 104 56',
+      },
+      {
+        track: 'yellow',
+        ref: 'L1',
+        d: 'M 96 61 L 98 59 L 91 52 L 111 52 L 124 39 L 124 20 L 127 17 L 127 11 L 138 11',
+      },
+    ],
+    interchange: { x: 86, y: 72 },
+    crop: { x: 58, y: 7, w: 84, h: 96 },
+  },
+  'sant-feliu-de-llobregat': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'L9S',
+        d: 'M 72 99 L 67 94 L 80 81 L 80 72 L 86 78 L 96 68 L 87 59 L 87 48',
+      },
+      {
+        track: 'blue',
+        ref: 'L5',
+        d: 'M 108 27 L 111 30 L 111 26 L 118 26 L 122 30 L 100 52 L 86 52 L 76 62',
+      },
+      {
+        track: 'green',
+        ref: 'L3',
+        d: 'M 110 18 L 94 34 L 113 53 L 103 53 L 99 49 L 96 49 L 93 46 L 87 46',
+      },
+      {
+        track: 'yellow',
+        ref: 'L1',
+        d: 'M 91 61 L 93 59 L 86 52 L 106 52 L 119 39 L 119 20 L 122 17 L 122 11 L 133 11',
+      },
+    ],
+    interchange: { x: 87, y: 48 },
+    crop: { x: 63, y: 7, w: 74, h: 96 },
+  },
+  'santa-coloma-de-gramenet': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'L3',
+        d: 'M 116 10 L 88 38 L 120 70 L 103 70 L 96 63 L 91 63 L 86 58 L 75 58',
+      },
+      {
+        track: 'blue',
+        ref: 'L4',
+        d: 'M 126 12 L 126 39 L 116 49 L 116 63 L 125 72 L 130 67 L 130 59 L 148 41 L 139 32',
+      },
+      {
+        track: 'green',
+        ref: 'L1',
+        d: 'M 142 17 L 123 17 L 123 27 L 119 31 L 119 63 L 98 84 L 65 84 L 77 96 L 73 100',
+      },
+      {
+        track: 'yellow',
+        ref: 'L5',
+        d: 'M 52 87 L 69 70 L 92 70 L 130 32 L 122 24 L 110 24 L 110 31 L 105 26',
+      },
+    ],
+    interchange: { x: 120, y: 70 },
+    crop: { x: 48, y: 6, w: 104, h: 98 },
+  },
+  'santa-perpetua-de-mogoda': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'L2',
+        d: 'M 101 77 L 98 74 L 98 68 L 108 58 L 103 53 L 123 33 L 133 33 L 143 23',
+      },
+      {
+        track: 'blue',
+        ref: 'L9N',
+        d: 'M 116 43 L 120 43 L 120 33 L 128 33 L 128 26 L 132 22 L 122 12 L 120 12 L 120 15',
+      },
+      {
+        track: 'green',
+        ref: 'L1',
+        d: 'M 125 27 L 109 27 L 109 36 L 105 40 L 105 68 L 87 86 L 58 86 L 68 96 L 65 99',
+      },
+      {
+        track: 'yellow',
+        ref: 'L3',
+        d: 'M 106 17 L 82 41 L 110 69 L 95 69 L 89 63 L 85 63 L 81 59 L 72 59',
+      },
+    ],
+    interchange: { x: 98, y: 74 },
+    crop: { x: 54, y: 8, w: 93, h: 95 },
+  },
+  'santiago-de-surco': {
+    mode: 'subway',
+    lines: [
+      { track: 'pink', ref: 'L1', d: 'M 101 10 L 90 21 L 90 30 L 86 34 L 86 71 L 115 100' },
+      { track: 'blue', ref: 'L2', d: 'M 104 39 L 108 35 L 115 35' },
+    ],
+    interchange: { x: 86, y: 34 },
+    crop: { x: 82, y: 6, w: 37, h: 98 },
+  },
+  'santo-antonio-da-charneca': {
+    mode: 'light_rail',
+    lines: [
+      {
+        track: 'pink',
+        ref: '1',
+        d: 'M 132 12 L 132 15 L 109 38 L 109 47 L 116 47 L 128 59 L 128 93',
+      },
+      {
+        track: 'blue',
+        ref: '3',
+        d: 'M 62 52 L 80 52 L 82 54 L 92 54 L 101 45 L 110 45 L 138 17 L 138 12',
+      },
+      {
+        track: 'green',
+        ref: '2',
+        d: 'M 127 98 L 127 65 L 115 53 L 108 53 L 106 51 L 93 51 L 89 55',
+      },
+    ],
+    interchange: { x: 109, y: 47 },
+    crop: { x: 58, y: 8, w: 84, h: 94 },
+  },
+  'santos-lugares': {
+    mode: 'subway',
+    lines: [
+      { track: 'pink', ref: 'B', d: 'M 143 64 L 92 64 L 83 55 L 66 55 L 65 54 L 62 54 L 57 49' },
+      { track: 'blue', ref: 'H', d: 'M 125 48 L 119 54 L 119 97 L 110 97 L 108 99' },
+      { track: 'green', ref: 'A', d: 'M 70 97 L 78 97 L 100 75 L 108 75 L 109 74 L 137 74' },
+      { track: 'yellow', ref: 'D', d: 'M 68 12 L 107 51 L 107 55 L 117 55 L 126 64' },
+    ],
+    interchange: { x: 119, y: 54 },
+    crop: { x: 53, y: 8, w: 94, h: 95 },
+  },
+  'santpoort-noord': {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: '1',
+        d: 'M 10 65 L 22 77 L 49 50 L 95 50 L 95 38 L 118 38 L 143 63 L 165 63 L 190 38',
+      },
+      {
+        track: 'blue',
+        ref: '13',
+        d: 'M 104 61 L 104 48 L 137 48 L 129 40 L 80 40 L 80 34 L 36 34',
+      },
+    ],
+    interchange: { x: 95, y: 38 },
+    crop: { x: 6, y: 30, w: 188, h: 51 },
+  },
+  schilde: {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'A3',
+        d: 'M 137 99 L 110 99 L 84 73 L 91 66 L 91 54 L 100 45 L 100 34 L 116 18',
+      },
+      {
+        track: 'blue',
+        ref: 'A9',
+        d: 'M 145 47 L 126 47 L 126 35 L 117 44 L 108 44 L 99 53 L 99 65 L 104 70 L 110 70',
+      },
+      {
+        track: 'green',
+        ref: '6',
+        d: 'M 71 89 L 71 82 L 89 64 L 89 52 L 95 52 L 101 46 L 101 37 L 93 29 L 93 12',
+      },
+      { track: 'yellow', ref: '10', d: 'M 148 44 L 115 44 L 107 52 L 93 52 L 53 92' },
+    ],
+    interchange: { x: 95, y: 52 },
+    crop: { x: 49, y: 8, w: 103, h: 95 },
+  },
+  seixal: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'Vermelha',
+        d: 'M 121 58 L 150 58 L 155 53 L 155 26 L 166 26 L 166 13 L 164 11 L 151 11 L 137 25',
+      },
+      {
+        track: 'blue',
+        ref: 'Azul',
+        d: 'M 156 76 L 143 89 L 114 60 L 102 60 L 91 49 L 70 49 L 70 40 L 41 40 L 35 46',
+      },
+      {
+        track: 'green',
+        ref: 'Verde',
+        d: 'M 90 29 L 109 29 L 129 49 L 129 88 L 125 92 L 125 100 L 119 100',
+      },
+    ],
+    interchange: { x: 166, y: 26 },
+    crop: { x: 31, y: 7, w: 139, h: 97 },
+  },
+  'sheung-wan': {
+    mode: 'subway',
+    lines: [
+      { track: 'pink', ref: 'TCL', d: 'M 21 95 L 63 53 L 109 53 L 128 72 L 128 94 L 20 94' },
+      {
+        track: 'blue',
+        ref: 'TML',
+        d: 'M 187 16 L 178 16 L 145 49 L 163 67 L 142 88 L 65 11 L 39 11 L 13 37',
+      },
+      {
+        track: 'green',
+        ref: 'KTL',
+        d: 'M 137 86 L 130 86 L 130 71 L 146 71 L 153 78 L 153 87 L 166 100 L 172 94',
+      },
+      {
+        track: 'yellow',
+        ref: 'TWL',
+        d: 'M 99 39 L 108 48 L 108 58 L 112 62 L 125 62 L 133 70 L 133 94 L 130 97 L 125 97',
+      },
+    ],
+    interchange: { x: 128, y: 72 },
+    crop: { x: 9, y: 7, w: 182, h: 97 },
+  },
+  silla: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '1',
+        d: 'M 99 15 L 105 21 L 105 28 L 112 35 L 107 40 L 102 40 L 102 66 L 94 74 L 94 98',
+      },
+      {
+        track: 'blue',
+        ref: '7',
+        d: 'M 104 42 L 105 43 L 105 41 L 110 41 L 113 38 L 114 38 L 117 35 L 119 37',
+      },
+      {
+        track: 'green',
+        ref: '2',
+        d: 'M 96 45 L 102 45 L 107 40 L 107 34 L 102 34 L 94 26 L 92 26 L 82 16 L 82 13',
+      },
+      { track: 'yellow', ref: '5', d: 'M 102 27 L 105 30 L 113 30 L 114 31 L 115 30 L 117 32' },
+    ],
+    interchange: { x: 112, y: 35 },
+    crop: { x: 78, y: 9, w: 45, h: 93 },
+  },
+  'sint-agatha-rode': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '5',
+        d: 'M 11 72 L 31 72 L 73 30 L 81 30 L 100 49 L 134 49 L 134 81 L 156 81',
+      },
+      {
+        track: 'blue',
+        ref: '1',
+        d: 'M 189 38 L 180 29 L 175 34 L 158 34 L 142 50 L 102 50 L 83 31 L 75 31 L 75 42',
+      },
+    ],
+    interchange: { x: 73, y: 30 },
+    crop: { x: 7, y: 25, w: 186, h: 60 },
+  },
+  soacha: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'Línea 1',
+        d: 'M 67 11 L 126 70 L 126 15 L 126 70 L 73 17 L 161 17 L 106 72 L 83 49 L 134 100',
+      },
+      {
+        track: 'blue',
+        ref: 'Línea 3',
+        d: 'M 161 15 L 116 60 L 45 60 L 45 77 L 34 66 L 122 66 L 167 21',
+      },
+    ],
+    interchange: { x: 126, y: 70 },
+    crop: { x: 30, y: 7, w: 141, h: 97 },
+  },
+  southwark: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'District',
+        d: 'M 80 98 L 80 70 L 90 70 L 99 61 L 109 61 L 113 57 L 145 57 L 148 60',
+      },
+      {
+        track: 'blue',
+        ref: 'Northern',
+        d: 'M 80 100 L 115 65 L 115 57 L 103 57 L 103 41 L 89 27 L 89 16 L 83 10',
+      },
+      {
+        track: 'green',
+        ref: 'Circle',
+        d: 'M 74 72 L 74 66 L 79 61 L 100 61 L 110 71 L 83 71 L 78 66 L 84 60',
+      },
+      {
+        track: 'yellow',
+        ref: 'Jubilee',
+        d: 'M 52 24 L 61 33 L 61 42 L 88 42 L 104 58 L 137 58 L 140 55 L 140 41',
+      },
+    ],
+    interchange: { x: 99, y: 61 },
+    crop: { x: 48, y: 6, w: 104, h: 98 },
+  },
+  'st-albans': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'Northern',
+        d: 'M 109 99 L 142 66 L 142 59 L 131 59 L 131 44 L 118 31 L 118 20 L 113 15',
+      },
+      { track: 'blue', ref: 'Bakerloo', d: 'M 136 68 L 125 57 L 120 62 L 115 57 L 105 57 L 82 34' },
+      {
+        track: 'green',
+        ref: 'Metropolitan',
+        d: 'M 64 11 L 58 17 L 62 21 L 62 32 L 74 44 L 84 44 L 96 56 L 112 56 L 119 63',
+      },
+    ],
+    interchange: { x: 120, y: 62 },
+    crop: { x: 54, y: 7, w: 92, h: 96 },
+  },
+  stabroek: {
+    mode: 'tram',
+    lines: [
+      { track: 'pink', ref: '10', d: 'M 168 32 L 120 32 L 109 43 L 89 43 L 32 100' },
+      {
+        track: 'blue',
+        ref: 'A9',
+        d: 'M 167 28 L 140 28 L 140 11 L 127 24 L 113 24 L 99 38 L 99 56 L 107 64 L 115 64',
+      },
+      { track: 'green', ref: '4', d: 'M 102 73 L 79 50 L 79 43 L 75 43 L 60 58 L 60 69 L 44 85' },
+      {
+        track: 'yellow',
+        ref: '7',
+        d: 'M 124 99 L 86 61 L 86 47 L 84 45 L 84 33 L 79 28 L 79 22 L 80 23',
+      },
+    ],
+    interchange: { x: 84, y: 45 },
+    crop: { x: 28, y: 7, w: 144, h: 97 },
+  },
+  steenokkerzeel: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '1',
+        d: 'M 80 60 L 80 52 L 86 52 L 102 68 L 135 68 L 148 55 L 162 55 L 166 51 L 174 59',
+      },
+      {
+        track: 'blue',
+        ref: '6',
+        d: 'M 96 13 L 104 13 L 104 33 L 77 60 L 94 77 L 105 66 L 105 51 L 86 32',
+      },
+      {
+        track: 'green',
+        ref: '5',
+        d: 'M 27 91 L 44 91 L 79 56 L 86 56 L 102 72 L 130 72 L 130 98 L 148 98',
+      },
+      { track: 'yellow', ref: '2', d: 'M 79 41 L 79 58 L 95 74 L 98 74 L 109 63 L 109 48 L 90 29' },
+    ],
+    interchange: { x: 80, y: 60 },
+    crop: { x: 23, y: 9, w: 155, h: 93 },
+  },
+  'strombeek-bever': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '5',
+        d: 'M 151 98 L 133 98 L 133 70 L 103 70 L 86 53 L 79 53 L 43 89 L 24 89',
+      },
+      {
+        track: 'blue',
+        ref: '6',
+        d: 'M 95 12 L 103 12 L 103 33 L 74 62 L 92 80 L 104 68 L 104 52 L 84 32',
+      },
+      {
+        track: 'green',
+        ref: '1',
+        d: 'M 176 64 L 168 56 L 164 60 L 149 60 L 135 74 L 100 74 L 83 57 L 76 57 L 76 67',
+      },
+      {
+        track: 'yellow',
+        ref: '2',
+        d: 'M 90 29 L 110 49 L 110 64 L 100 74 L 95 74 L 78 57 L 78 49 L 86 41',
+      },
+    ],
+    interchange: { x: 103, y: 70 },
+    crop: { x: 20, y: 8, w: 160, h: 94 },
+  },
+  svartskog: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '5',
+        d: 'M 84 31 L 97 44 L 75 66 L 102 93 L 102 56 L 72 56 L 72 86 L 91 86 L 166 11',
+      },
+      {
+        track: 'blue',
+        ref: '2',
+        d: 'M 160 66 L 177 66 L 160 66 L 127 99 L 111 83 L 86 83 L 51 48 L 34 48 L 21 61',
+      },
+      {
+        track: 'green',
+        ref: 'Holmenkollbanen',
+        d: 'M 61 49 L 61 63 L 61 35 L 46 35 L 32 21 L 48 21 L 36 33 L 55 52 L 55 81',
+      },
+      {
+        track: 'yellow',
+        ref: 'Furusetbanen',
+        d: 'M 130 80 L 165 45 L 173 53 L 136 90 L 139 90 L 172 57 L 180 65',
+      },
+    ],
+    interchange: { x: 91, y: 86 },
+    crop: { x: 17, y: 7, w: 167, h: 96 },
+  },
+  talagante: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'L2',
+        d: 'M 102 33 L 107 33 L 107 12 L 105 10 L 105 50 L 107 52 L 107 100',
+      },
+      {
+        track: 'blue',
+        ref: 'L6',
+        d: 'M 122 45 L 117 50 L 101 50 L 99 52 L 96 52 L 129 52 L 129 33 L 130 32',
+      },
+      { track: 'green', ref: 'L4A', d: 'M 99 84 L 119 84 L 127 76' },
+      {
+        track: 'yellow',
+        ref: 'L5',
+        d: 'M 71 56 L 71 49 L 80 40 L 80 28 L 120 28 L 120 59 L 128 67',
+      },
+    ],
+    interchange: { x: 105, y: 50 },
+    crop: { x: 67, y: 6, w: 67, h: 98 },
+  },
+  torrent: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '1',
+        d: 'M 93 99 L 93 75 L 101 67 L 101 41 L 106 41 L 111 36 L 104 29 L 104 22 L 98 16',
+      },
+      {
+        track: 'blue',
+        ref: '2',
+        d: 'M 101 44 L 107 44 L 112 39 L 112 33 L 107 33 L 99 25 L 97 25 L 87 15 L 87 12',
+      },
+      { track: 'green', ref: '9', d: 'M 84 26 L 97 39 L 105 39 L 106 40 L 107 39 L 107 35' },
+      {
+        track: 'yellow',
+        ref: '7',
+        d: 'M 102 39 L 103 40 L 103 38 L 108 38 L 111 35 L 112 35 L 115 32 L 117 34',
+      },
+    ],
+    interchange: { x: 101, y: 41 },
+    crop: { x: 80, y: 8, w: 41, h: 95 },
+  },
+  'tres-cantos': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'L9',
+        d: 'M 67 26 L 70 23 L 70 35 L 79 35 L 79 58 L 107 58 L 142 93 L 158 93 L 165 100',
+      },
+      { track: 'blue', ref: 'L1', d: 'M 81 62 L 112 93 L 80 61 L 80 41 L 86 35 L 93 35' },
+      {
+        track: 'green',
+        ref: 'L7',
+        d: 'M 62 19 L 62 45 L 86 45 L 91 50 L 102 50 L 111 59 L 125 59 L 122 62',
+      },
+      { track: 'yellow', ref: 'L10', d: 'M 79 11 L 79 42 L 70 51 L 63 51 L 35 79' },
+    ],
+    interchange: { x: 79, y: 58 },
+    crop: { x: 31, y: 7, w: 138, h: 97 },
+  },
+  trofa: {
+    mode: 'light_rail',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'B',
+        d: 'M 73 10 L 82 19 L 82 31 L 104 53 L 104 80 L 117 93 L 123 93 L 123 88',
+      },
+      {
+        track: 'blue',
+        ref: 'Bx',
+        d: 'M 77 11 L 86 20 L 86 32 L 108 54 L 108 81 L 121 94 L 127 94 L 127 89',
+      },
+      {
+        track: 'green',
+        ref: 'C',
+        d: 'M 116 55 L 110 61 L 110 69 L 99 80 L 99 84 L 115 100 L 117 98',
+      },
+      { track: 'yellow', ref: 'E', d: 'M 104 57 L 104 58 L 106 56 L 106 77 L 119 90' },
+    ],
+    interchange: { x: 104, y: 80 },
+    crop: { x: 69, y: 6, w: 62, h: 98 },
+  },
+  'uccle-ukkel': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '5',
+        d: 'M 25 90 L 43 90 L 80 53 L 87 53 L 104 70 L 134 70 L 134 98 L 154 98',
+      },
+      {
+        track: 'blue',
+        ref: '6',
+        d: 'M 96 12 L 104 12 L 104 33 L 75 62 L 93 80 L 105 68 L 105 52 L 85 32',
+      },
+      {
+        track: 'green',
+        ref: '1',
+        d: 'M 176 64 L 168 56 L 164 60 L 149 60 L 135 74 L 100 74 L 83 57 L 76 57 L 76 67',
+      },
+      {
+        track: 'yellow',
+        ref: '2',
+        d: 'M 90 29 L 110 49 L 110 64 L 100 74 L 95 74 L 78 57 L 78 49 L 86 41',
+      },
+    ],
+    interchange: { x: 104, y: 70 },
+    crop: { x: 21, y: 8, w: 159, h: 94 },
+  },
+  ueskuedar: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'M2',
+        d: 'M 56 59 L 66 49 L 66 40 L 71 35 L 71 25 L 74 22 L 74 13 L 76 11',
+      },
+      {
+        track: 'blue',
+        ref: 'M5',
+        d: 'M 137 67 L 145 67 L 135 67 L 125 57 L 95 57 L 90 62 L 82 54 L 77 54',
+      },
+      {
+        track: 'green',
+        ref: 'M8',
+        d: 'M 102 56 L 107 61 L 107 67 L 101 73 L 90 73 L 88 75 L 91 78 L 91 81',
+      },
+      {
+        track: 'yellow',
+        ref: 'M4',
+        d: 'M 83 51 L 79 55 L 83 51 L 132 100 L 123 91 L 132 100 L 145 87',
+      },
+    ],
+    interchange: { x: 82, y: 54 },
+    crop: { x: 52, y: 7, w: 97, h: 97 },
+  },
+  valongo: {
+    mode: 'light_rail',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'C',
+        d: 'M 111 52 L 105 58 L 105 66 L 94 77 L 94 81 L 109 96 L 111 94',
+      },
+      {
+        track: 'blue',
+        ref: 'F',
+        d: 'M 131 90 L 131 85 L 127 85 L 116 96 L 99 79 L 94 84 L 89 84 L 89 81',
+      },
+      {
+        track: 'green',
+        ref: 'E',
+        d: 'M 111 95 L 111 100 L 109 100 L 93 84 L 93 63 L 91 65 L 91 64',
+      },
+      {
+        track: 'yellow',
+        ref: 'B',
+        d: 'M 118 84 L 118 89 L 112 89 L 99 76 L 99 51 L 78 30 L 78 19 L 70 11',
+      },
+    ],
+    interchange: { x: 111, y: 94 },
+    crop: { x: 66, y: 7, w: 69, h: 97 },
+  },
+  'velsen-zuid': {
+    mode: 'subway',
+    lines: [
+      { track: 'pink', ref: '52', d: 'M 112 10 L 90 32 L 90 60 L 89 61 L 80 61' },
+      {
+        track: 'blue',
+        ref: '50',
+        d: 'M 144 100 L 131 100 L 105 74 L 95 74 L 85 64 L 60 64 L 60 20 L 64 16',
+      },
+      { track: 'green', ref: '51', d: 'M 99 40 L 99 77 L 91 77 L 81 67 L 57 67 L 57 23 L 62 18' },
+    ],
+    interchange: { x: 85, y: 64 },
+    crop: { x: 53, y: 6, w: 95, h: 98 },
+  },
+  'victoria-1': {
+    mode: 'subway',
+    lines: [
+      { track: 'pink', ref: 'B', d: 'M 172 91 L 87 91 L 72 76 L 44 76 L 42 74 L 38 74 L 29 65' },
+      { track: 'blue', ref: 'D', d: 'M 48 13 L 112 77 L 112 84 L 129 84 L 143 98' },
+    ],
+    interchange: { x: 44, y: 76 },
+    crop: { x: 25, y: 9, w: 151, h: 93 },
+  },
+  'vila-do-conde': {
+    mode: 'light_rail',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'C',
+        d: 'M 119 52 L 113 58 L 113 66 L 102 77 L 102 81 L 118 97 L 120 95',
+      },
+      {
+        track: 'blue',
+        ref: 'B',
+        d: 'M 128 90 L 128 95 L 122 95 L 109 82 L 109 55 L 87 33 L 87 21 L 78 12',
+      },
+      {
+        track: 'green',
+        ref: 'Bx',
+        d: 'M 122 93 L 122 98 L 116 98 L 103 85 L 103 58 L 81 36 L 81 24 L 72 15',
+      },
+    ],
+    interchange: { x: 118, y: 97 },
+    crop: { x: 68, y: 8, w: 64, h: 94 },
+  },
+  'vila-nova-de-gaia': {
+    mode: 'light_rail',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'D',
+        d: 'M 112 100 L 112 98 L 108 94 L 102 94 L 102 62 L 107 57 L 101 51 L 104 48',
+      },
+      {
+        track: 'blue',
+        ref: 'F',
+        d: 'M 63 43 L 63 48 L 72 48 L 80 40 L 111 71 L 132 50 L 140 50 L 140 59',
+      },
+      { track: 'green', ref: 'E', d: 'M 71 13 L 71 14 L 75 10 L 75 47 L 103 75 L 107 75 L 107 66' },
+      {
+        track: 'yellow',
+        ref: 'A',
+        d: 'M 66 40 L 61 40 L 65 44 L 74 44 L 82 36 L 112 66 L 117 66 L 117 57',
+      },
+    ],
+    interchange: { x: 72, y: 48 },
+    crop: { x: 57, y: 6, w: 87, h: 98 },
+  },
+  viladecans: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'L9S',
+        d: 'M 72 100 L 66 94 L 79 81 L 79 71 L 85 77 L 96 66 L 87 57 L 87 45',
+      },
+      {
+        track: 'blue',
+        ref: 'L4',
+        d: 'M 121 10 L 121 27 L 115 33 L 115 42 L 121 48 L 124 45 L 124 40 L 135 29 L 129 23',
+      },
+      {
+        track: 'green',
+        ref: 'L2',
+        d: 'M 110 52 L 108 50 L 108 46 L 115 39 L 112 36 L 127 21 L 134 21 L 142 13',
+      },
+      {
+        track: 'yellow',
+        ref: 'L8',
+        d: 'M 104 45 L 92 57 L 90 57 L 87 54 L 81 60 L 61 60 L 58 57 L 58 54',
+      },
+    ],
+    interchange: { x: 87, y: 57 },
+    crop: { x: 54, y: 6, w: 92, h: 98 },
+  },
+  'villaviciosa-de-odon': {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'L6',
+        d: 'M 104 44 L 97 51 L 105 43 L 100 38 L 111 38 L 116 43 L 116 54 L 105 54 L 99 48',
+      },
+      {
+        track: 'blue',
+        ref: 'L5',
+        d: 'M 95 54 L 93 56 L 96 59 L 104 59 L 111 52 L 111 47 L 116 42 L 128 42 L 141 29',
+      },
+      { track: 'green', ref: 'L12', d: 'M 89 75 L 102 88 L 92 98 L 73 98 L 60 85 L 60 76 L 76 76' },
+      { track: 'yellow', ref: 'L10', d: 'M 81 68 L 113 36 L 113 12' },
+    ],
+    interchange: { x: 97, y: 51 },
+    crop: { x: 56, y: 8, w: 89, h: 94 },
+  },
+  vogelenzang: {
+    mode: 'tram',
+    lines: [
+      { track: 'pink', ref: '1', d: 'M 19 74 L 29 84 L 53 60 L 94 60 L 94 49 L 167 49 L 189 27' },
+      {
+        track: 'blue',
+        ref: '17',
+        d: 'M 17 58 L 39 58 L 44 63 L 91 63 L 91 52 L 112 52 L 118 58 L 124 58 L 148 34',
+      },
+      {
+        track: 'green',
+        ref: '27',
+        d: 'M 85 69 L 86 68 L 85 69 L 38 69 L 33 64 L 29 64 L 29 66 L 11 66',
+      },
+    ],
+    interchange: { x: 94, y: 60 },
+    crop: { x: 7, y: 23, w: 186, h: 65 },
+  },
+  wervik: {
+    mode: 'tram',
+    lines: [
+      { track: 'pink', ref: 'R', d: 'M 64 98 L 64 88 L 84 68 L 114 68 L 142 40' },
+      { track: 'blue', ref: 'T', d: 'M 123 11 L 123 22 L 85 60 L 85 70 L 60 95 L 60 98 L 58 100' },
+    ],
+    interchange: { x: 64, y: 98 },
+    crop: { x: 54, y: 7, w: 92, h: 97 },
+  },
+  westmalle: {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'A3',
+        d: 'M 137 98 L 109 98 L 82 71 L 89 64 L 89 51 L 99 41 L 99 30 L 116 13',
+      },
+      { track: 'blue', ref: '10', d: 'M 50 96 L 92 54 L 107 54 L 115 46 L 150 46' },
+      { track: 'green', ref: '2', d: 'M 118 12 L 101 29 L 101 40 L 91 50 L 91 63 L 69 85 L 53 85' },
+      {
+        track: 'yellow',
+        ref: 'A9',
+        d: 'M 108 63 L 102 63 L 97 58 L 97 45 L 107 35 L 117 35 L 126 26 L 126 39 L 145 39',
+      },
+    ],
+    interchange: { x: 89, y: 51 },
+    crop: { x: 46, y: 8, w: 108, h: 94 },
+  },
+  wetteren: {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'T3',
+        d: 'M 117 65 L 93 41 L 74 41 L 79 46 L 79 59 L 92 72 L 92 88 L 80 100',
+      },
+      {
+        track: 'blue',
+        ref: 'T1',
+        d: 'M 73 75 L 77 79 L 82 74 L 82 44 L 77 39 L 95 39 L 95 48 L 107 60',
+      },
+      { track: 'green', ref: 'T2', d: 'M 131 82 L 85 36 L 78 36 L 78 30 L 70 22 L 70 16 L 76 10' },
+    ],
+    interchange: { x: 77, y: 39 },
+    crop: { x: 66, y: 6, w: 69, h: 98 },
+  },
+  wettingen: {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: '50',
+        d: 'M 177 40 L 170 33 L 162 41 L 158 41 L 154 45 L 154 77 L 137 60 L 109 60',
+      },
+      {
+        track: 'blue',
+        ref: '20',
+        d: 'M 23 11 L 66 54 L 66 61 L 74 61 L 74 58 L 92 58 L 105 71 L 112 71',
+      },
+      {
+        track: 'green',
+        ref: '8',
+        d: 'M 175 79 L 167 87 L 164 84 L 149 99 L 149 92 L 135 78 L 142 71 L 129 71',
+      },
+      {
+        track: 'yellow',
+        ref: '51',
+        d: 'M 120 54 L 130 54 L 139 63 L 142 60 L 156 74 L 156 60 L 166 50 L 166 37 L 171 32',
+      },
+    ],
+    interchange: { x: 170, y: 33 },
+    crop: { x: 19, y: 7, w: 162, h: 96 },
+  },
+  woerden: {
+    mode: 'light_rail',
+    lines: [
+      {
+        track: 'pink',
+        ref: '21',
+        d: 'M 143 14 L 121 36 L 97 12 L 86 23 L 86 50 L 74 62 L 74 89 L 46 89 L 56 99',
+      },
+      {
+        track: 'blue',
+        ref: '20',
+        d: 'M 75 96 L 75 67 L 92 50 L 92 23 L 103 12 L 126 35 L 138 23 L 154 23 L 149 18',
+      },
+      {
+        track: 'green',
+        ref: '22',
+        d: 'M 95 19 L 115 39 L 117 37 L 117 29 L 122 24 L 138 24 L 138 20 L 135 20',
+      },
+    ],
+    interchange: { x: 121, y: 36 },
+    crop: { x: 42, y: 8, w: 116, h: 95 },
+  },
+  wormerveer: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '50',
+        d: 'M 144 100 L 130 100 L 103 73 L 92 73 L 82 63 L 56 63 L 56 16 L 61 11',
+      },
+      { track: 'blue', ref: '51', d: 'M 68 11 L 63 16 L 63 64 L 88 64 L 98 74 L 107 74 L 107 34' },
+    ],
+    interchange: { x: 103, y: 73 },
+    crop: { x: 52, y: 7, w: 96, h: 97 },
+  },
+  zaventem: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: '6',
+        d: 'M 90 12 L 98 12 L 98 32 L 71 59 L 88 76 L 99 65 L 99 50 L 80 31',
+      },
+      {
+        track: 'blue',
+        ref: '1',
+        d: 'M 82 61 L 82 53 L 88 53 L 104 69 L 137 69 L 150 56 L 164 56 L 168 52 L 176 60',
+      },
+      {
+        track: 'green',
+        ref: '5',
+        d: 'M 25 91 L 42 91 L 77 56 L 84 56 L 100 72 L 128 72 L 128 98 L 146 98',
+      },
+      { track: 'yellow', ref: '2', d: 'M 78 40 L 78 57 L 94 73 L 97 73 L 108 62 L 108 47 L 89 28' },
+    ],
+    interchange: { x: 82, y: 61 },
+    crop: { x: 21, y: 8, w: 159, h: 94 },
+  },
+  zeytinburnu: {
+    mode: 'subway',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'M1A',
+        d: 'M 133 75 L 115 57 L 107 57 L 103 53 L 103 83 L 77 83 L 70 90 L 70 93',
+      },
+      {
+        track: 'blue',
+        ref: 'M7',
+        d: 'M 75 44 L 87 44 L 103 28 L 111 28 L 114 25 L 121 32 L 142 32 L 149 39 L 155 39',
+      },
+      {
+        track: 'green',
+        ref: 'M3',
+        d: 'M 83 100 L 88 100 L 88 82 L 68 62 L 68 45 L 56 33 L 56 10 L 45 21 L 45 10',
+      },
+      {
+        track: 'yellow',
+        ref: 'M1B',
+        d: 'M 82 58 L 84 56 L 94 56 L 101 49 L 106 54 L 106 47 L 106 51 L 115 51 L 133 69',
+      },
+    ],
+    interchange: { x: 133, y: 75 },
+    crop: { x: 41, y: 6, w: 118, h: 98 },
+  },
+  zwaanshoek: {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: '25',
+        d: 'M 92 99 L 83 90 L 83 68 L 92 68 L 102 58 L 102 34 L 105 34 L 105 27 L 125 27',
+      },
+      { track: 'blue', ref: '1', d: 'M 75 27 L 79 31 L 87 23 L 101 23 L 101 19 L 126 19 L 134 11' },
+      {
+        track: 'green',
+        ref: '17',
+        d: 'M 66 25 L 74 25 L 76 27 L 93 27 L 93 23 L 100 23 L 102 25 L 104 25 L 112 17',
+      },
+      {
+        track: 'yellow',
+        ref: '13',
+        d: 'M 100 19 L 100 15 L 110 15 L 108 13 L 93 13 L 93 11 L 79 11',
+      },
+    ],
+    interchange: { x: 101, y: 23 },
+    crop: { x: 62, y: 7, w: 76, h: 96 },
+  },
+  zwijndrecht: {
+    mode: 'tram',
+    lines: [
+      {
+        track: 'pink',
+        ref: 'A3',
+        d: 'M 138 99 L 111 99 L 85 73 L 92 66 L 92 54 L 101 45 L 101 34 L 117 18',
+      },
+      { track: 'blue', ref: '2', d: 'M 124 14 L 108 30 L 108 41 L 99 50 L 99 62 L 77 84 L 62 84' },
+      {
+        track: 'green',
+        ref: '6',
+        d: 'M 71 89 L 71 82 L 89 64 L 89 52 L 95 52 L 101 46 L 101 37 L 93 29 L 93 12',
+      },
+      { track: 'yellow', ref: '10', d: 'M 148 44 L 115 44 L 107 52 L 93 52 L 53 92' },
+    ],
+    interchange: { x: 95, y: 52 },
+    crop: { x: 49, y: 8, w: 103, h: 95 },
   },
 };
 

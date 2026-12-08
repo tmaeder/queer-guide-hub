@@ -53,7 +53,7 @@ describe('cityNetworkGeometry', () => {
       'copenhagen',
       'vienna',
       'brussels',
-      'lisboa',
+      'lisbon',
     ];
     const missing = CONTROLS.filter((slug) => !(slug in CITY_NETWORKS));
     expect(missing, `control cities with no geometry: ${missing.join(', ')}`).toEqual([]);
