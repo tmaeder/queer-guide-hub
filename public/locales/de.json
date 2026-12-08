@@ -6752,6 +6752,40 @@
         "title": "Unterstütz uns",
         "desc": "Damit die Plattform für alle kostenlos bleibt."
       }
+    },
+    "protections": {
+      "kicker": "Sicherheit, Datenschutz",
+      "title": "So schützen wir dich",
+      "lede": "Was die Plattform standardmäßig tut und was du einschalten kannst.",
+      "gated": {
+        "title": "Verborgen, wo es gefährlich ist",
+        "description": "In Ländern, die queere Menschen kriminalisieren, sehen nur angemeldete Mitglieder Orte, Events und Hotels. Cruising-Orte überall. Die Suche folgt derselben Regel."
+      },
+      "messages": {
+        "title": "Verschlüsselte Nachrichten",
+        "description": "Nachrichten zwischen Mitgliedern sind in deinem Browser Ende-zu-Ende-verschlüsselt. Du siehst jeden Browser, der sie lesen kann, und kannst jeden entfernen. Neue Dating-Chats löschen Nachrichten nach 7 Tagen, außer du änderst das."
+      },
+      "signin": {
+        "title": "Abgesicherte Anmeldung",
+        "description": "Passkeys, Zwei-Faktor-Codes mit Wiederherstellungscodes, eine Liste aller Orte, an denen du angemeldet bist, und eine E-Mail, wenn sich ein neues Gerät anmeldet."
+      },
+      "discreet": {
+        "title": "Diskret, wenn du es brauchst",
+        "description": "Ein Schalter entfernt Namen und Nachrichtentext aus Benachrichtigungen und E-Mails. Ein Schnellausstieg-Button wechselt mit einem Tipp auf eine Wetterseite."
+      },
+      "profile": {
+        "title": "Dein Profil, deine Entscheidung",
+        "description": "Du entscheidest, wer dein Profil sieht. E-Mail, Telefonnummer, Geburtsjahr und Barrierefreiheitsbedürfnisse werden nie angezeigt. Blockiere jede Person, jederzeit."
+      },
+      "data": {
+        "title": "Wir speichern weniger",
+        "description": "Inaktive Anmeldungen enden nach 90 Tagen, Sicherheitsprotokolle werden nach 180 Tagen gelöscht, Check-in-Standorte nach 30. Exportiere oder lösche dein Konto jederzeit selbst."
+      },
+      "links": {
+        "privacy": "Datenschutzerklärung",
+        "security": "Deine Sicherheitseinstellungen",
+        "help": "Krisen- und Beratungsstellen"
+      }
     }
   },
   "tags": {
@@ -7956,15 +7990,16 @@
   },
   "technical": {
     "metaTitle": "Technische Seiten | Queer Guide",
-    "metaDescription": "API, offene Daten, Methoden, Standards und Tools von Queer Guide an einem Ort.",
+    "metaDescription": "Die Queer-Guide-API, offene Daten, Methoden, Sicherheit und Datenschutz, Standards und Tools an einem Ort.",
     "title": "Technische Seiten",
-    "lede": "Die API, offenen Daten, Methoden, Standards und Tools hinter Queer Guide an einem Ort.",
+    "lede": "Die API, offene Daten, Methoden, Sicherheit und Datenschutz, Standards und Tools hinter Queer Guide an einem Ort.",
     "groups": {
       "api": "API und Agents",
       "data": "Offene Daten",
       "methods": "Methoden und Quellen",
       "standards": "Standards",
-      "tools": "Tools"
+      "tools": "Tools",
+      "safety": "Sicherheit und Datenschutz"
     },
     "links": {
       "docs": {
@@ -8026,6 +8061,30 @@
       "app": {
         "label": "App installieren",
         "description": "Queer Guide zum Startbildschirm hinzufügen."
+      },
+      "privacy": {
+        "label": "Datenschutzerklärung",
+        "description": "Was wir erheben und warum."
+      },
+      "cookies": {
+        "label": "Cookie-Richtlinie",
+        "description": "Welche Cookies die Website setzt und warum."
+      },
+      "settings_security": {
+        "label": "Sicherheitseinstellungen",
+        "description": "Passkeys, Zwei-Faktor-Anmeldung mit Wiederherstellungscodes, angemeldete Sitzungen und die Browser, die deine Nachrichten lesen können."
+      },
+      "settings_privacy": {
+        "label": "Datenschutzeinstellungen",
+        "description": "Wer dein Profil sieht, diskrete Benachrichtigungen, Inhalte für Erwachsene und blockierte Mitglieder."
+      },
+      "settings_data": {
+        "label": "Deine Daten",
+        "description": "Exportiere alles, was wir über dich speichern, oder lösche dein Konto selbst."
+      },
+      "help": {
+        "label": "Krisen- und Beratungsstellen",
+        "description": "LGBTQ+-Beratungs- und Krisentelefone, Land für Land."
       }
     },
     "endOfLine": "Endstation",

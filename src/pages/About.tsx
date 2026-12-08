@@ -205,6 +205,74 @@ export default function About() {
   ];
 
   /**
+   * What the platform does to protect people, stated as shipped behaviour.
+   * Every line names something a reader can check: a gate, a setting, a
+   * retention period. Keep it that way. A vague "we take your privacy
+   * seriously" is the claim this section exists to replace.
+   */
+  const protections: {
+    key: string;
+    icon: TransitIconName;
+    title: string;
+    description: string;
+  }[] = [
+    {
+      key: 'gated',
+      icon: 'compass',
+      title: t('about.protections.gated.title', 'Hidden where it is dangerous'),
+      description: t(
+        'about.protections.gated.description',
+        'In countries that criminalise queer people, venues, events and hotels are shown only to signed-in members. Cruising spots are members-only in every country. Search follows the same rule.',
+      ),
+    },
+    {
+      key: 'messages',
+      icon: 'chat',
+      title: t('about.protections.messages.title', 'Encrypted messages'),
+      description: t(
+        'about.protections.messages.description',
+        'Messages between members are end-to-end encrypted in your browser. You see every browser that can read them and can remove any of them. New dating chats delete messages after 7 days unless you change it.',
+      ),
+    },
+    {
+      key: 'signin',
+      icon: 'key',
+      title: t('about.protections.signin.title', 'Locked-down sign-in'),
+      description: t(
+        'about.protections.signin.description',
+        'Passkeys, two-factor codes with recovery codes, a list of every place you are signed in, and an email when a new device signs in.',
+      ),
+    },
+    {
+      key: 'discreet',
+      icon: 'alerts',
+      title: t('about.protections.discreet.title', 'Discreet when you need it'),
+      description: t(
+        'about.protections.discreet.description',
+        'One switch removes names and message text from notifications and emails. A quick-exit button leaves for a weather site in one tap.',
+      ),
+    },
+    {
+      key: 'profile',
+      icon: 'profile',
+      title: t('about.protections.profile.title', 'Your profile, your call'),
+      description: t(
+        'about.protections.profile.description',
+        'You choose who sees your profile. Your email, phone, birth year and accessibility needs are never shown. Block anyone, any time.',
+      ),
+    },
+    {
+      key: 'data',
+      icon: 'documents',
+      title: t('about.protections.data.title', 'We keep less'),
+      description: t(
+        'about.protections.data.description',
+        'Idle sign-ins end after 90 days, security logs are deleted after 180, check-in locations after 30. Export or delete your account yourself, any time.',
+      ),
+    },
+  ];
+
+  /**
    * Who actually runs this.
    *
    * The previous version of this array described three standing corps of
@@ -780,6 +848,53 @@ export default function About() {
               <p className="mt-2 text-15 leading-relaxed text-muted-foreground">
                 {value.description}
               </p>
+            </li>
+          ))}
+        </ul>
+      </PageContainer>
+
+      {/* Safety, security and privacy */}
+      <PageContainer as="section" flush className="pb-16 md:pb-24" id="protections">
+        <SectionHead
+          kicker={t('about.protections.kicker', 'Safety, security, privacy')}
+          title={t('about.protections.title', 'How we protect you')}
+          lede={t(
+            'about.protections.lede',
+            'What the platform does by default, and what you can switch on.',
+          )}
+        />
+        <ul className="m-0 mt-8 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
+          {protections.map((item) => (
+            <li
+              key={item.key}
+              className="flex h-full flex-col rounded-container bg-card p-6 shadow-soft md:p-8"
+            >
+              <span
+                aria-hidden="true"
+                className="grid h-14 w-14 place-items-center rounded-full bg-muted text-foreground"
+              >
+                <TransitIcon name={item.icon} size={28} />
+              </span>
+              <h3 className="mt-6 text-title font-bold leading-tight">{item.title}</h3>
+              <p className="mt-2 text-15 leading-relaxed text-muted-foreground">
+                {item.description}
+              </p>
+            </li>
+          ))}
+        </ul>
+        <ul className="m-0 mt-6 flex list-none flex-wrap gap-x-6 gap-y-2 p-0 text-15 font-bold">
+          {[
+            { to: '/privacy', label: t('about.protections.links.privacy', 'Privacy policy') },
+            {
+              to: '/settings/security',
+              label: t('about.protections.links.security', 'Your security settings'),
+            },
+            { to: '/help', label: t('about.protections.links.help', 'Crisis and support lines') },
+          ].map((link) => (
+            <li key={link.to}>
+              <LocalizedLink to={link.to} className="text-foreground">
+                {link.label}
+              </LocalizedLink>
             </li>
           ))}
         </ul>

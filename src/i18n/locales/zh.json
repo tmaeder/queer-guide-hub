@@ -6752,6 +6752,40 @@
         "title": "支持我们",
         "desc": "让平台对所有人保持免费。"
       }
+    },
+    "protections": {
+      "kicker": "安全、保障、隐私",
+      "title": "我们如何保护你",
+      "lede": "平台默认做的事，以及你可以开启的功能。",
+      "gated": {
+        "title": "危险之处不公开",
+        "description": "在将酷儿入罪的国家，场所、活动和酒店仅向已登录成员显示。巡游地点在所有地方都如此。搜索遵循同一规则。"
+      },
+      "messages": {
+        "title": "加密消息",
+        "description": "成员之间的消息在你的浏览器中端到端加密。你能看到每个可以读取消息的浏览器，并可移除其中任何一个。新的约会聊天默认在 7 天后删除消息，除非你更改设置。"
+      },
+      "signin": {
+        "title": "牢靠的登录",
+        "description": "通行密钥、带恢复代码的两步验证码、所有已登录位置的列表，以及新设备登录时的邮件提醒。"
+      },
+      "discreet": {
+        "title": "需要时保持低调",
+        "description": "一个开关即可从通知和邮件中去掉姓名和消息内容。快速退出按钮一按即跳转到天气网站。"
+      },
+      "profile": {
+        "title": "你的资料，你做主",
+        "description": "你决定谁能看到你的资料。你的邮箱、电话、出生年份和无障碍需求从不显示。随时屏蔽任何人。"
+      },
+      "data": {
+        "title": "我们保存得更少",
+        "description": "闲置登录 90 天后结束，安全日志 180 天后删除，签到位置 30 天后删除。你可随时自行导出或删除账户。"
+      },
+      "links": {
+        "privacy": "隐私政策",
+        "security": "你的安全设置",
+        "help": "危机与支持热线"
+      }
     }
   },
   "tags": {
@@ -7956,15 +7990,16 @@
   },
   "technical": {
     "metaTitle": "技术页面 | Queer Guide",
-    "metaDescription": "Queer Guide 的 API、开放数据、方法、标准和工具，集中在一处。",
+    "metaDescription": "Queer Guide 的 API、开放数据、方法、安全与隐私、标准和工具，集中在一处。",
     "title": "技术页面",
-    "lede": "支撑 Queer Guide 的 API、开放数据、方法、标准和工具，集中在一处。",
+    "lede": "Queer Guide 的 API、开放数据、方法、安全与隐私、标准和工具，集中在一处。",
     "groups": {
       "api": "API 与智能体",
       "data": "开放数据",
       "methods": "方法与来源",
       "standards": "标准",
-      "tools": "工具"
+      "tools": "工具",
+      "safety": "安全、保障与隐私"
     },
     "links": {
       "docs": {
@@ -8026,6 +8061,30 @@
       "app": {
         "label": "安装应用",
         "description": "将 Queer Guide 添加到主屏幕。"
+      },
+      "privacy": {
+        "label": "隐私政策",
+        "description": "我们收集什么，以及为什么。"
+      },
+      "cookies": {
+        "label": "Cookie 政策",
+        "description": "网站设置哪些 Cookie，以及为什么。"
+      },
+      "settings_security": {
+        "label": "安全设置",
+        "description": "通行密钥、带恢复代码的两步登录、已登录的会话，以及可以读取你消息的浏览器。"
+      },
+      "settings_privacy": {
+        "label": "隐私设置",
+        "description": "谁能看到你的资料、低调通知、成人内容和已屏蔽的成员。"
+      },
+      "settings_data": {
+        "label": "你的数据",
+        "description": "导出我们保存的关于你的全部数据，或自行删除账户。"
+      },
+      "help": {
+        "label": "危机与支持热线",
+        "description": "按国家列出的 LGBTQ+ 求助热线和危机热线。"
       }
     },
     "endOfLine": "终点站",
