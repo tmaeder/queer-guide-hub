@@ -101,6 +101,11 @@ jobs:
           # shipped with no error reporting (the Pages env var of the same name
           # only reaches Functions, not this GitHub-side build).
           VITE_SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+          # Online membership of Verein Querverbindung (/verein join form,
+          # /settings/membership, /admin/verein). Off unless the repository
+          # variable is exactly "true"; the edge functions have their own switch
+          # (Supabase secret ASSOCIATION_MEMBERSHIP_ENABLED).
+          VITE_ASSOCIATION_MEMBERSHIP: ${{ vars.VITE_ASSOCIATION_MEMBERSHIP || 'false' }}
 
       # The build that is live right now, before this one replaces it. The
       # smoke step diffs it against dist/ and purges every NEW chunk, on every
