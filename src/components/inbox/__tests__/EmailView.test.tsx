@@ -7,6 +7,9 @@ import { EmailView } from '../EmailView';
 
 const sign = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/privateImageStorage', () => ({ signPrivateImage: sign }));
+vi.mock('../PdfPreview', () => ({
+  default: ({ path }: { path: string }) => <div data-testid="pdf-preview">{path}</div>,
+}));
 
 describe('EmailView', () => {
   it('renders email', () => {
@@ -70,5 +73,30 @@ describe('EmailView', () => {
       'https://img.queer.guide/private/mailbox-attachments/x?sig',
     );
     vi.unstubAllGlobals();
+  });
+
+  it('offers a preview for stored PDFs only and toggles it', async () => {
+    const email = {
+      id: 'e4',
+      from_address: 'a@b.com',
+      to_address: 'x@y.com',
+      subject: 'Docs',
+      body_html: null,
+      body_text: 'attached',
+      email_date: new Date().toISOString(),
+      attachments: [
+        { filename: 'ticket.pdf', size: 2048, path: 'u/e4/0' },
+        { filename: 'photo.jpg', size: 2048, path: 'u/e4/1' },
+        { filename: 'old.pdf', size: 2048 },
+      ],
+    } as never;
+    render(<EmailView email={email} />);
+    const previews = screen.getAllByRole('button', { name: /^Preview/ });
+    expect(previews).toHaveLength(1);
+    fireEvent.click(previews[0]!);
+    expect((await screen.findByTestId('pdf-preview')).textContent).toBe('u/e4/0');
+    expect(previews[0]!.getAttribute('aria-expanded')).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: /^Hide preview/ }));
+    expect(screen.queryByTestId('pdf-preview')).toBeNull();
   });
 });
