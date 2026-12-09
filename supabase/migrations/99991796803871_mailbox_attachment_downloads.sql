@@ -106,7 +106,9 @@ grant execute on function public.mailbox_attachment_orphans(int) to service_role
 
 do $verify$
 declare
-  v_src text := pg_get_functiondef('public.can_access_private_image(text,text,text)'::regprocedure);
+  v_src text := regexp_replace(
+    pg_get_functiondef('public.can_access_private_image(text,text,text)'::regprocedure),
+    '--[^' || chr(10) || ']*', '', 'g');
 begin
   if position('when ''mailbox-attachments'' then' in v_src) = 0 then
     raise exception 'mailbox branch missing from can_access_private_image';
