@@ -58,6 +58,10 @@ describe('safermix/sonar glossary pass', () => {
     expect(merge).toContain("('the-come-down','comedown')");
     expect(merge).toContain("('mixing-substances','polydrug-use')");
     expect(merge).toContain('public.merge_tag_concept(v_tgt, v_src');
+    // the redirect sequence is realigned before the merge trigger inserts into it
+    const seq = sql.indexOf("setval('public.tag_slug_redirects_id_seq'");
+    expect(seq).toBeGreaterThan(-1);
+    expect(seq).toBeLessThan(sql.indexOf('do $merge$'));
     // the loser's primary is demoted first, or the inherited row hits one_primary_per_tag
     expect(merge.indexOf('is_primary = false')).toBeLessThan(merge.indexOf('merge_tag_concept'));
   });

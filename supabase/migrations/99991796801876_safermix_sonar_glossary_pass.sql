@@ -71,6 +71,15 @@ where slug = 'polydrug-use' and status = 'active'
   and long_description is not null
   and long_description not ilike '%Combinations with known serious risk%';
 
+-- The merge trigger inserts into tag_slug_redirects, whose id comes from a
+-- sequence. In a database rebuilt from migrations (CI's "Critical paths") that
+-- sequence lags behind rows inserted with explicit ids, and the first insert
+-- fails on tag_slug_redirects_pkey. Realign it first, exactly as
+-- 99991792821318 does. On prod this is a no-op.
+select setval('public.tag_slug_redirects_id_seq',
+              greatest((select coalesce(max(id), 1) from public.tag_slug_redirects),
+                       (select last_value from public.tag_slug_redirects_id_seq)));
+
 do $merge$
 declare
   r record;
