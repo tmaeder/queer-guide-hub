@@ -1,5 +1,6 @@
-/** Sections of the /settings page, in display order. */
-export const SETTINGS_SECTIONS = [
+import { ASSOCIATION_MEMBERSHIP_ENABLED } from '@/lib/featureFlags';
+
+const ALL_SETTINGS_SECTIONS = [
   'profile',
   'body',
   'identity',
@@ -11,8 +12,15 @@ export const SETTINGS_SECTIONS = [
   'security',
   'verification',
   'data',
+  'membership',
 ] as const;
-export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
+export type SettingsSection = (typeof ALL_SETTINGS_SECTIONS)[number];
+
+/** Sections of the /settings page, in display order. `membership` exists only
+ * while the association-membership flag is on. */
+export const SETTINGS_SECTIONS: readonly SettingsSection[] = ASSOCIATION_MEMBERSHIP_ENABLED
+  ? ALL_SETTINGS_SECTIONS
+  : ALL_SETTINGS_SECTIONS.filter((s) => s !== 'membership');
 
 /** Editors belong to the authenticated owner. `avatar` is the one editor that
  * stays inline on the profile page; everything else lives at /settings. */
