@@ -32,6 +32,7 @@ import { MessageDevicesSettings } from '@/components/profile/settings/MessageDev
 import { TwoFactorSettings } from '@/components/profile/settings/TwoFactorSettings';
 import { SignedInSessions } from '@/components/profile/settings/SignedInSessions';
 import { SecurityOverview } from '@/components/profile/settings/SecurityOverview';
+import { BackupKeySettings } from '@/components/security/BackupKeySettings';
 import { ContentConsentSettings } from '@/components/profile/settings/ContentConsentSettings';
 import { BodyProfileEditor } from '@/components/profile/BodyProfileEditor';
 import { IntimateTab } from '@/components/profile/IntimateTab';
@@ -562,6 +563,7 @@ function ProfileSettingsContent({
         <TwoFactorSettings />
         <SignedInSessions />
         <MessageDevicesSettings />
+        <BackupKeySettings />
       </>
     ) : section === 'verification' ? (
       <VerificationTab socialAccounts={px?.social_accounts} />

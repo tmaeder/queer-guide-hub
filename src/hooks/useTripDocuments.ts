@@ -2,11 +2,14 @@ import { uploadStoredFile, signStoredFile, deleteStoredFile } from '@/lib/privat
 /**
  * Document vault: travel paperwork in private storage.
  *
- * NOT end-to-end encrypted, and copy must not say so. Files go through the
- * `private-images-r2` edge function to a private bucket; the provider encrypts
- * them at rest, but the service can read them. Until 2026-12-08 this header
- * read "encrypted travel paperwork" and the upload dialog "Only you can read
- * it" - both claims the code did not back.
+ * Two kinds, and copy must say which one a document is:
+ *  - PERSONAL documents (trip_id IS NULL) uploaded while the member's backup
+ *    key is unlocked are END-TO-END ENCRYPTED: a fresh file key per document,
+ *    wrapped by the backup key (src/lib/e2ee/backupKey.ts). Storage holds only
+ *    ciphertext; Queer Guide cannot open them. `e2ee_version` = 1.
+ *  - Everything else (trip-attached documents, which trip members must be
+ *    able to open, and personal documents uploaded without a backup key) is
+ *    stored privately but NOT end-to-end encrypted: the service can read it.
  *
  * Layout:
  *   `trip-documents/{user_id}/{document_id}.{ext}` — file lives here.
@@ -22,8 +25,13 @@ import { uploadStoredFile, signStoredFile, deleteStoredFile } from '@/lib/privat
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { untypedFrom } from '@/integrations/supabase/untyped';
 import { useAuth } from '@/hooks/useAuth';
 import { qk } from '@/lib/queryKeys';
+import { decryptFile, encryptFile } from '@/lib/e2ee/backupKey';
+
+/** What an encrypted object is stored as, whatever the original type. */
+const CIPHERTEXT_MIME = 'application/octet-stream';
 
 export type DocType =
   | 'passport'
@@ -50,7 +58,18 @@ export interface TripDocument {
   notes: string | null;
   created_at: string;
   updated_at: string;
+  /** 1 = end-to-end encrypted with the owner's backup key. */
+  e2ee_version?: number | null;
+  e2ee_key?: string | null;
+  e2ee_iv?: string | null;
 }
+
+export const isEncryptedDocument = (doc: Pick<TripDocument, 'e2ee_version'>) =>
+  doc.e2ee_version === 1;
+
+/** The content type the STORED object has: ciphertext for encrypted documents. */
+const storedMime = (doc: Pick<TripDocument, 'e2ee_version' | 'mime_type'>) =>
+  isEncryptedDocument(doc) ? CIPHERTEXT_MIME : doc.mime_type;
 
 const KEY = (userId: string | undefined, scope: 'personal' | 'trip', tripId?: string) =>
   qk.trip.documentsScoped(userId, scope, tripId);
@@ -91,6 +110,12 @@ export interface UploadInput {
   trip_id?: string | null;
   country_id?: string | null;
   notes?: string | null;
+  /**
+   * The unlocked backup key. Given for a PERSONAL document, the file is
+   * encrypted in the browser before upload. Ignored for trip documents, which
+   * trip members must be able to open.
+   */
+  backupKey?: CryptoKey | null;
 }
 
 export function useUploadDocument() {
@@ -106,14 +131,24 @@ export function useUploadDocument() {
       const ext = input.file.name.split('.').pop()?.toLowerCase() ?? 'bin';
       const storagePath = `${user.id}/${id}.${ext}`;
 
-      await uploadStoredFile('trip-documents', storagePath, input.file);
+      const tripId = input.trip_id ?? null;
+      const encrypted =
+        tripId === null && input.backupKey
+          ? await encryptFile(input.backupKey, await input.file.arrayBuffer(), id)
+          : null;
+      const body = encrypted ? new Blob([encrypted.bytes], { type: CIPHERTEXT_MIME }) : input.file;
+      await uploadStoredFile('trip-documents', storagePath, body);
 
-      const { data, error } = await supabase
-        .from('trip_documents')
+      // Untyped: the e2ee_* columns are newer than the generated types
+      // (migration 99991796805329).
+      const { data, error } = await untypedFrom('trip_documents')
         .insert({
+          e2ee_version: encrypted ? 1 : null,
+          e2ee_key: encrypted?.wrappedKey ?? null,
+          e2ee_iv: encrypted?.iv ?? null,
           id,
           user_id: user.id,
-          trip_id: input.trip_id ?? null,
+          trip_id: tripId,
           doc_type: input.doc_type,
           title: input.title,
           storage_path: storagePath,
@@ -128,10 +163,10 @@ export function useUploadDocument() {
 
       if (error) {
         // Roll back the upload so we don't leak orphan blobs.
-        await deleteStoredFile('trip-documents', storagePath, input.file.type);
+        await deleteStoredFile('trip-documents', storagePath, body.type);
         throw error;
       }
-      return data as TripDocument;
+      return data as unknown as TripDocument;
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: qk.trip.documentsFor(user?.id) });
@@ -150,7 +185,7 @@ export function useDeleteDocument() {
       // to a missing object, which the UI handles via a "missing file" state).
       // The reverse order would leave a row pointing at a deleted blob if the
       // storage call fails.
-      await deleteStoredFile('trip-documents', doc.storage_path, doc.mime_type);
+      await deleteStoredFile('trip-documents', doc.storage_path, storedMime(doc));
 
       const { error } = await supabase.from('trip_documents').delete().eq('id', doc.id);
       if (error) throw error;
@@ -163,8 +198,44 @@ export function useDeleteDocument() {
 
 /**
  * Mint a 5-minute signed URL for downloading. The Storage bucket is
- * private — anonymous URLs never work.
+ * private — anonymous URLs never work. For an encrypted document this is the
+ * CIPHERTEXT: use openDocument().
  */
 export async function getDocumentDownloadUrl(doc: TripDocument): Promise<string | null> {
-  return signStoredFile('trip-documents', doc.storage_path, doc.mime_type, 300).catch(() => null);
+  return signStoredFile('trip-documents', doc.storage_path, storedMime(doc), 300).catch(() => null);
+}
+
+export class DocumentLockedError extends Error {
+  constructor() {
+    super('backup_key_locked');
+  }
+}
+
+/**
+ * A URL the browser can open. Plain documents: the signed URL. Encrypted
+ * documents: fetched, decrypted here with the backup key, and handed back as
+ * a same-origin blob: URL that is revoked after a minute. Throws
+ * DocumentLockedError when the key is needed and not unlocked on this device.
+ */
+export async function openDocument(
+  doc: TripDocument,
+  backupKey: CryptoKey | null,
+): Promise<string | null> {
+  const url = await getDocumentDownloadUrl(doc);
+  if (!url || !isEncryptedDocument(doc)) return url;
+  if (!backupKey) throw new DocumentLockedError();
+  const res = await fetch(url);
+  if (!res.ok) return null;
+  const plain = await decryptFile(
+    backupKey,
+    new Uint8Array(await res.arrayBuffer()),
+    doc.e2ee_iv!,
+    doc.e2ee_key!,
+    doc.id,
+  );
+  const blobUrl = URL.createObjectURL(
+    new Blob([plain], { type: doc.mime_type || 'application/octet-stream' }),
+  );
+  setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
+  return blobUrl;
 }

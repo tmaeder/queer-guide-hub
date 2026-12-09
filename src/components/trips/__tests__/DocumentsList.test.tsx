@@ -18,8 +18,15 @@ vi.mock('react-i18next', () => ({
 vi.mock('@/hooks/useTripDocuments', () => ({
   useTripDocuments: useDocsMock,
   useDeleteDocument: useDeleteMock,
-  getDocumentDownloadUrl: dlUrlMock,
+  // The list opens documents through openDocument (decrypts encrypted ones).
+  openDocument: (doc: unknown) => dlUrlMock(doc),
+  isEncryptedDocument: (d: { e2ee_version?: number | null }) => d.e2ee_version === 1,
+  DocumentLockedError: class extends Error {},
 }));
+vi.mock('@/hooks/useBackupKey', () => ({
+  useBackupKey: () => ({ status: { data: { state: 'none', key: null, passkeyWraps: [] } } }),
+}));
+vi.mock('@/components/security/BackupKeyUnlock', () => ({ BackupKeyUnlock: () => null }));
 vi.mock('@/hooks/use-toast', () => ({ useToast: useToastMock }));
 vi.mock('@/utils/docExpiry', () => ({
   expiryStatus: () => 'ok',

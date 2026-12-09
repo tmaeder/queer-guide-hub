@@ -103,6 +103,11 @@ Deno.serve(async (req) => {
             residentKey: 'required',
             userVerification: 'required',
           },
+          // Ask for the PRF extension at creation: some authenticators only
+          // allow PRF on credentials created with it, and the backup key
+          // (src/lib/e2ee/passkeyPrf.ts) uses PRF to unlock on a new device.
+          // An authenticator without PRF ignores it.
+          extensions: { prf: {} } as Record<string, unknown>,
           timeout: 60000,
         });
 
