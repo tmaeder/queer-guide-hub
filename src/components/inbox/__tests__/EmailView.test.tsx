@@ -1,9 +1,12 @@
 /**
  * @vitest-environment jsdom
  */
-import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, it, expect, vi } from 'vitest';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { EmailView } from '../EmailView';
+
+const sign = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/privateImageStorage', () => ({ signPrivateImage: sign }));
 
 describe('EmailView', () => {
   it('renders email', () => {
@@ -23,7 +26,7 @@ describe('EmailView', () => {
     expect(container).toBeTruthy();
   });
 
-  it('lists attachment names and sizes without a download affordance', () => {
+  it('lists metadata-only attachments without a download button', () => {
     const email = {
       id: 'e2',
       from_address: 'a@b.com',
@@ -38,5 +41,34 @@ describe('EmailView', () => {
     expect(screen.getByText('ticket.pdf')).toBeTruthy();
     expect(screen.getByText('20 KB')).toBeTruthy();
     expect(screen.queryByRole('link')).toBeNull();
+    expect(screen.queryByRole('button', { name: /download/i })).toBeNull();
+    expect(screen.getByText(/were not stored/)).toBeTruthy();
+  });
+
+  it('downloads a stored attachment through a fresh signed link', async () => {
+    sign.mockResolvedValue('https://img.queer.guide/private/mailbox-attachments/x?sig');
+    const assign = vi.fn();
+    vi.stubGlobal('location', { ...window.location, assign });
+    const email = {
+      id: 'e3',
+      from_address: 'a@b.com',
+      to_address: 'x@y.com',
+      subject: 'Tickets',
+      body_html: null,
+      body_text: 'see attached',
+      email_date: new Date().toISOString(),
+      attachments: [
+        { filename: 'ticket.pdf', mimeType: 'application/pdf', size: 20480, path: 'u/e3/0' },
+      ],
+    } as never;
+    render(<EmailView email={email} />);
+    expect(screen.queryByText(/were not stored/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /^Download/ }));
+    await waitFor(() => expect(assign).toHaveBeenCalled());
+    expect(sign).toHaveBeenCalledWith('mailbox-attachments', 'u/e3/0', 300);
+    expect(assign).toHaveBeenCalledWith(
+      'https://img.queer.guide/private/mailbox-attachments/x?sig',
+    );
+    vi.unstubAllGlobals();
   });
 });

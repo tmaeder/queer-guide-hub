@@ -151,6 +151,53 @@ export class SupabaseClient {
     return rows[0]!;
   }
 
+  /** Bytes of mail attachments stored for this owner in the last 24 hours. */
+  async attachmentBytes24h(ownerId: string): Promise<number> {
+    const r = await fetch(`${this.url}/rest/v1/rpc/mailbox_attachment_bytes_24h`, {
+      method: 'POST',
+      headers: this.headers(),
+      body: JSON.stringify({ p_owner: ownerId }),
+    });
+    if (!r.ok) throw new Error(`attachmentBytes24h: ${r.status} ${await r.text()}`);
+    return Number(await r.json()) || 0;
+  }
+
+  /** Register a stored attachment; returns the registry id (its R2 key suffix). */
+  async insertAttachment(row: {
+    name: string;
+    owner_id: string;
+    content_type: string;
+    size_bytes: number;
+  }): Promise<string> {
+    const r = await fetch(`${this.url}/rest/v1/private_images_r2?select=id`, {
+      method: 'POST',
+      headers: this.headers({ prefer: 'return=representation' }),
+      body: JSON.stringify({ bucket_id: 'mailbox-attachments', ...row }),
+    });
+    if (!r.ok) throw new Error(`insertAttachment: ${r.status} ${await r.text()}`);
+    const rows = (await r.json()) as Array<{ id: string }>;
+    return rows[0]!.id;
+  }
+
+  async deleteAttachment(id: string): Promise<void> {
+    const r = await fetch(
+      `${this.url}/rest/v1/private_images_r2?id=eq.${encodeURIComponent(id)}&bucket_id=eq.mailbox-attachments`,
+      { method: 'DELETE', headers: this.headers() },
+    );
+    if (!r.ok) throw new Error(`deleteAttachment: ${r.status} ${await r.text()}`);
+  }
+
+  /** Stored attachments whose email is gone or soft-deleted. */
+  async attachmentOrphans(limit: number): Promise<Array<{ id: string; name: string }>> {
+    const r = await fetch(`${this.url}/rest/v1/rpc/mailbox_attachment_orphans`, {
+      method: 'POST',
+      headers: this.headers(),
+      body: JSON.stringify({ p_limit: limit }),
+    });
+    if (!r.ok) throw new Error(`attachmentOrphans: ${r.status} ${await r.text()}`);
+    return (await r.json()) as Array<{ id: string; name: string }>;
+  }
+
   /** Post the item as a pending itinerary card in the user's Travel Inbox thread. */
   async postItem(itemId: string): Promise<void> {
     const r = await fetch(`${this.url}/rest/v1/rpc/travel_inbox_post_item`, {

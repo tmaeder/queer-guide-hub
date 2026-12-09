@@ -88,11 +88,17 @@ export async function handlePrivateImage(
     body = stored?.body ?? null;
   }
   if (!object) return reply(404);
+  // Mail attachments come from strangers: always a download, never rendered.
+  const stored = object.httpMetadata?.contentDisposition;
+  const disposition = key.startsWith('mailbox-attachments/')
+    ? stored?.startsWith('attachment') ? stored : 'attachment'
+    : stored;
   return new Response(body, {
     headers: {
       ...responseHeaders,
       'Content-Type': object.httpMetadata?.contentType || 'application/octet-stream',
       'Content-Length': String(object.size),
+      ...(disposition ? { 'Content-Disposition': disposition } : {}),
     },
   });
 }

@@ -28,5 +28,15 @@ binding = "AI"
 #   SUPABASE_SERVICE_ROLE_KEY - service-role key (bypasses RLS, server-only)
 #   INBOX_ENCRYPTION_KEY      - 32-byte base64 AES-GCM key (shared with trip-inbox)
 
+# Mail attachments: the same private bucket image-cdn serves signed, owner-only
+# downloads from (keys mailbox-attachments/<private_images_r2.id>).
+[[r2_buckets]]
+binding = "PRIVATE_IMAGES"
+bucket_name = "queer-guide-private-images"
+
+# Hourly: delete attachment files whose email was purged or deleted.
+[triggers]
+crons = ["23 * * * *"]
+
 [observability]
 enabled = true

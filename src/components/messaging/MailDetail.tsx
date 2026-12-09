@@ -84,6 +84,7 @@ export function MailDetail({ emailId }: { emailId: string }) {
     <ScrollArea className="h-full [&_[data-radix-scroll-area-viewport]>div]:!block">
       <div className="flex flex-col gap-4 p-4">
         <EmailView
+          key={email.id}
           email={email}
           delivery={
             delivery.enabled
