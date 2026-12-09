@@ -20,20 +20,18 @@ import {
   type MembershipKategorie,
 } from '@/hooks/useAssociationMembership';
 import { ASSOCIATION_MEMBERSHIP_ENABLED } from '@/lib/featureFlags';
-import NotFound from '@/pages/NotFound';
 
-/** /verein — join the Queer Guide association (Art. 4 of the statutes). */
+/**
+ * /verein — portrait of Verein Querverbindung, the association behind Queer Guide.
+ * The portrait is public; the join form (statutes Art. 4) appears only while the
+ * membership flag is on.
+ */
 export default function Verein() {
-  if (!ASSOCIATION_MEMBERSHIP_ENABLED) return <NotFound />;
-  return <VereinPage />;
-}
-
-function VereinPage() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const [params] = useSearchParams();
-  const settings = useAssociationSettings();
-  const mine = useMyMembership(!!user);
+  const settings = useAssociationSettings(ASSOCIATION_MEMBERSHIP_ENABLED);
+  const mine = useMyMembership(ASSOCIATION_MEMBERSHIP_ENABLED && !!user);
   const apply = useApplyForMembership();
 
   const [kategorie, setKategorie] = useState<MembershipKategorie>('aktiv');
@@ -41,7 +39,13 @@ function VereinPage() {
   const [orgName, setOrgName] = useState('');
   const [consent, setConsent] = useState(false);
 
-  useMeta({ title: t('verein.title', 'Join the association'), noIndex: true });
+  useMeta({
+    title: t('verein.metaTitle', 'Verein Querverbindung — the association behind Queer Guide'),
+    description: t(
+      'verein.metaDescription',
+      'Queer Guide is run by Verein Querverbindung, a non-commercial association under Swiss law based in the canton of Zurich.',
+    ),
+  });
 
   const s = settings.data;
   const fee = !s
@@ -79,30 +83,64 @@ function VereinPage() {
       <div className="flex flex-col gap-10">
         <header>
           <p className="text-2xs font-bold uppercase tracking-wide text-muted-foreground">
-            {t('verein.eyebrow', 'Association')}
+            {t('verein.eyebrow', 'The association behind Queer Guide')}
           </p>
           <h1 className="mt-2 font-display text-headline leading-tight md:text-display">
-            {t('verein.title', 'Join the association')}
+            Verein Querverbindung
           </h1>
           <p className="mt-4 text-body-lg text-muted-foreground">
             {t(
               'verein.intro',
-              'Queer Guide is run by an association under Swiss law (Art. 60 ff. ZGB), based in the canton of Zurich. Members carry the platform and, as active members, vote at the general assembly.',
+              'Queer Guide is run by Verein Querverbindung, an association under Swiss law (Art. 60 ff. ZGB) based in the canton of Zurich. The association carries the platform and is responsible for running it.',
             )}
           </p>
         </header>
+
+        <section className="flex flex-col gap-2">
+          <h2 className="text-title font-bold">{t('verein.whyTitle', 'Why a separate name')}</h2>
+          <p className="text-15 text-muted-foreground">
+            {t(
+              'verein.why',
+              'Queer Guide is the platform and the brand. The legal entity carries a neutral name on purpose: a membership fee or a donation shows up on bank and card statements, and those statements should not out anyone. Statements read "QUERVERBINDUNG BEITRAG".',
+            )}
+          </p>
+        </section>
+
+        <section className="flex flex-col gap-2">
+          <h2 className="text-title font-bold">{t('verein.orgTitle', 'How it is organised')}</h2>
+          <ul className="flex flex-col gap-2 pl-4 text-15 text-muted-foreground">
+            <li>
+              {t(
+                'verein.orgGv',
+                'The general assembly is the highest body. Active members vote there; it can meet online and decide in writing or electronically.',
+              )}
+            </li>
+            <li>
+              {t(
+                'verein.orgBoard',
+                'The board runs the association, decides on fee reductions and waivers, and keeps the member register.',
+              )}
+            </li>
+            <li>
+              {t(
+                'verein.orgMoney',
+                'The association is funded by membership fees and donations. Queer Guide has no ads, no paywall and no premium tier.',
+              )}
+            </li>
+          </ul>
+        </section>
 
         {params.get('status') === 'success' && (
           <p role="status" className="rounded-container bg-card p-6">
             {t(
               'verein.paid',
-              'Payment received. Your application is with the board; you will see the decision in your settings.',
+              'Payment received. You are a member of Verein Querverbindung. The board can revoke a new admission within 30 days; the fee is then refunded in full.',
             )}
           </p>
         )}
 
         <section className="flex flex-col gap-4">
-          <h2 className="text-title font-bold">{t('verein.categories', 'Categories')}</h2>
+          <h2 className="text-title font-bold">{t('verein.categories', 'Membership')}</h2>
           <div className="grid gap-4 md:grid-cols-2">
             <div className="rounded-container bg-card p-6">
               <p className="font-bold">{t('verein.aktiv', 'Active member')}</p>
@@ -134,14 +172,24 @@ function VereinPage() {
           <p className="text-15 text-muted-foreground">
             {t(
               'verein.privacy',
-              'The member register is confidential. No member list is published. Your name is shown only if you consent, and you can withdraw that consent at any time. The payment provider receives your email address only; the payment reads "QG Verein Beitrag".',
+              'The member register is confidential. No member list is published. Your name is shown only if you consent, and you can withdraw that consent at any time. The payment provider receives your email address only. Bank and card statements read "QUERVERBINDUNG BEITRAG", never "queer".',
             )}
           </p>
         </section>
 
         <section className="flex flex-col gap-4">
-          <h2 className="text-title font-bold">{t('verein.applyTitle', 'Apply')}</h2>
-          {!user ? (
+          <h2 className="text-title font-bold">{t('verein.applyTitle', 'Join')}</h2>
+          {!ASSOCIATION_MEMBERSHIP_ENABLED ? (
+            <p className="text-15 text-muted-foreground">
+              {t(
+                'verein.joinSoon',
+                'Online membership opens soon. Until then you can support Queer Guide with a donation.',
+              )}{' '}
+              <LocalizedLink to="/donate" className="font-bold">
+                {t('verein.donate', 'Donate')}
+              </LocalizedLink>
+            </p>
+          ) : !user ? (
             <p>
               <LocalizedLink to="/auth?redirect=%2Fverein" className="font-bold">
                 {t('verein.signIn', 'Sign in to apply')}
@@ -245,7 +293,7 @@ function VereinPage() {
                   <p className="text-13 text-muted-foreground">
                     {t(
                       'verein.decisionHint',
-                      'The board decides on admission. You can resign at any time with effect at the end of the fiscal year.',
+                      'Membership starts with your first payment. The board can revoke a new admission within 30 days without giving reasons; you then get the fee back in full. You can resign at any time with effect at the end of the fiscal year.',
                     )}
                   </p>
                 </div>

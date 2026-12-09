@@ -595,6 +595,7 @@ export const LEGAL_META_ROUTES = [
   '/legal',
   '/privacy',
   '/terms',
+  '/verein',
 ] as const;
 
 export const LEGAL_ITEMS: NavItem[] = [

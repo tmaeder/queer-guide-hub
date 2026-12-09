@@ -1,11 +1,15 @@
 import { assertEquals } from 'jsr:@std/assert';
 import {
   canApply,
+  canRevoke,
   eventBelongsToRow,
+  isMembershipEvent,
   fiscalYearEnd,
   invoicePaidThrough,
   isMembershipEnabled,
   MEMBERSHIP_METADATA_KIND,
+  MEMBERSHIP_PRODUCT_NAME,
+  MEMBERSHIP_STATEMENT_DESCRIPTOR,
   membershipFee,
   membershipIdFromMetadata,
   type MembershipRow,
@@ -20,7 +24,7 @@ const AT = '2026-12-09T10:00:00.000Z';
 const NEXT_YEAR = '2027-12-09T10:00:00.000Z';
 const row = (o: Partial<MembershipRow> = {}): MembershipRow => ({
   status: 'pending',
-  approved_at: null,
+  admitted_at: null,
   paid_through: null,
   jahresbeitrag_cents: 5000,
   ...o,
@@ -62,6 +66,7 @@ Deno.test('canApply blocks a second live membership only', () => {
   assertEquals(canApply({ status: 'pending', stripe_subscription_id: null }), true);
   assertEquals(canApply({ status: 'cancelled', stripe_subscription_id: 'sub' }), true);
   assertEquals(canApply({ status: 'rejected', stripe_subscription_id: null }), true);
+  assertEquals(canApply({ status: 'revoked', stripe_subscription_id: null }), false);
 });
 
 Deno.test('fiscalYearEnd: calendar year and a shifted year', () => {
@@ -71,26 +76,43 @@ Deno.test('fiscalYearEnd: calendar year and a shifted year', () => {
   assertEquals(fiscalYearEnd(new Date('2028-02-10T00:00:00Z'), 2).toISOString(), '2028-02-29T23:59:59.000Z');
 });
 
-Deno.test('payment alone never admits a pending applicant', () => {
+Deno.test('the first paid fee is the admission (Art. 4 Abs. 2)', () => {
   const p = onPaymentSucceeded(row(), { at: AT, paidThrough: NEXT_YEAR, customerId: 'cus', subscriptionId: 'sub' });
-  assertEquals(p.status, undefined);
+  assertEquals(p.status, 'active');
+  assertEquals(p.admitted_at, AT);
   assertEquals(p.paid_through, NEXT_YEAR);
   assertEquals(p.stripe_customer_id, 'cus');
   assertEquals(p.stripe_subscription_id, 'sub');
 });
 
-Deno.test('payment activates an applicant the board already approved', () => {
-  assertEquals(onPaymentSucceeded(row({ approved_at: AT }), { at: AT, paidThrough: NEXT_YEAR }).status, 'active');
+Deno.test('a repeated first-payment event keeps the original admission date', () => {
+  const earlier = '2026-12-01T00:00:00.000Z';
+  const p = onPaymentSucceeded(row({ admitted_at: earlier }), { at: AT, paidThrough: NEXT_YEAR });
+  assertEquals(p.admitted_at, undefined);
 });
 
-Deno.test('a successful renewal revives a lapsed member', () => {
-  assertEquals(onPaymentSucceeded(row({ status: 'lapsed', approved_at: AT }), { at: AT, paidThrough: NEXT_YEAR }).status, 'active');
+Deno.test('a successful renewal revives a lapsed member without moving the admission date', () => {
+  const p = onPaymentSucceeded(row({ status: 'lapsed', admitted_at: AT }), { at: AT, paidThrough: NEXT_YEAR });
+  assertEquals(p.status, 'active');
+  assertEquals(p.admitted_at, undefined);
 });
 
-Deno.test('payment events never resurrect rejected or cancelled rows', () => {
-  for (const status of ['rejected', 'cancelled'] as const) {
-    assertEquals(onPaymentSucceeded(row({ status, approved_at: AT }), { at: AT, paidThrough: NEXT_YEAR }).status, undefined);
+Deno.test('payment events never resurrect rejected, revoked or cancelled rows', () => {
+  for (const status of ['rejected', 'revoked', 'cancelled'] as const) {
+    assertEquals(onPaymentSucceeded(row({ status, admitted_at: AT }), { at: AT, paidThrough: NEXT_YEAR }).status, undefined);
   }
+});
+
+Deno.test('revocation only within the window after admission (Art. 4 Abs. 3)', () => {
+  const now = new Date('2026-12-31T00:00:00.000Z');
+  const admitted = (iso: string) => row({ status: 'active', admitted_at: iso });
+  assertEquals(canRevoke(admitted('2026-12-01T00:00:00.000Z'), now, 30), true); // day 30
+  assertEquals(canRevoke(admitted('2026-11-30T23:00:00.000Z'), now, 30), false); // day 30 + 1h
+  assertEquals(canRevoke(row({ status: 'lapsed', admitted_at: '2026-12-20T00:00:00.000Z' }), now, 30), true);
+  for (const status of ['pending', 'cancelled', 'rejected', 'revoked'] as const) {
+    assertEquals(canRevoke(row({ status, admitted_at: '2026-12-20T00:00:00.000Z' }), now, 30), false);
+  }
+  assertEquals(canRevoke(row({ status: 'active', admitted_at: null }), now, 30), false);
 });
 
 Deno.test('paid_through only moves forward (out-of-order events)', () => {
@@ -105,11 +127,12 @@ Deno.test('payment failure lapses an active member, nothing else', () => {
   }
 });
 
-Deno.test('subscription end cancels, except a rejected or already-cancelled row', () => {
+Deno.test('subscription end cancels, except a rejected, revoked or already-cancelled row', () => {
   for (const status of ['pending', 'active', 'lapsed'] as const) {
     assertEquals(onSubscriptionEnded(row({ status }), AT).status, 'cancelled');
   }
   assertEquals(onSubscriptionEnded(row({ status: 'rejected' }), AT), {});
+  assertEquals(onSubscriptionEnded(row({ status: 'revoked' }), AT), {});
   assertEquals(onSubscriptionEnded(row({ status: 'cancelled' }), AT), {});
 });
 
@@ -141,4 +164,22 @@ Deno.test('events from an older subscription do not move a re-application', () =
   assertEquals(eventBelongsToRow('sub_new', 'sub_new'), true);
   assertEquals(eventBelongsToRow(null, 'sub_new'), true);
   assertEquals(eventBelongsToRow('sub_new', null), true);
+});
+
+Deno.test('nothing that reaches a bank or card statement says "queer"', () => {
+  assertEquals(MEMBERSHIP_STATEMENT_DESCRIPTOR, 'QUERVERBINDUNG BEITRAG');
+  assertEquals(MEMBERSHIP_STATEMENT_DESCRIPTOR.length <= 22, true); // Stripe card limit
+  for (const text of [MEMBERSHIP_STATEMENT_DESCRIPTOR, MEMBERSHIP_PRODUCT_NAME, MEMBERSHIP_METADATA_KIND]) {
+    assertEquals(/queer|\bqg\b/i.test(text), false, text);
+  }
+});
+
+Deno.test('membership events are told apart from donations by our marker only', () => {
+  const m = { kind: MEMBERSHIP_METADATA_KIND, membership_id: 'm1' };
+  assertEquals(isMembershipEvent({ type: 'checkout.session.completed', data: { object: { metadata: m } } }), true);
+  assertEquals(isMembershipEvent({ type: 'invoice.paid', data: { object: { subscription_details: { metadata: m } } } }), true);
+  assertEquals(isMembershipEvent({ type: 'customer.subscription.deleted', data: { object: { metadata: m } } }), true);
+  // a donation subscription carries donor metadata, never our marker
+  assertEquals(isMembershipEvent({ type: 'invoice.paid', data: { object: { subscription_details: { metadata: { donor_name: 'x' } } } } }), false);
+  assertEquals(isMembershipEvent({ type: 'invoice.paid', data: { object: {} } }), false);
 });

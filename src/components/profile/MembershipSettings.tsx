@@ -25,7 +25,7 @@ import {
 
 const fmtDate = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString() : null);
 
-/** /settings/membership — the member's own view of their association membership. */
+/** /settings/membership — the member's own view of their membership of Verein Querverbindung. */
 export default function MembershipSettings() {
   const { t } = useTranslation();
   const { data: m, isLoading } = useMyMembership();
@@ -34,18 +34,22 @@ export default function MembershipSettings() {
   const consent = useSetMembershipConsent();
 
   const statusLabel: Record<MembershipStatus, string> = {
-    pending: t('membership.status.pending', 'Application with the board'),
+    pending:
+      m?.beitrag_modus === 'erlassen'
+        ? t('membership.status.pendingWaiver', 'Fee waiver request with the board')
+        : t('membership.status.pending', 'Waiting for your first payment'),
     active: t('membership.status.active', 'Member'),
     lapsed: t('membership.status.lapsed', 'Payment failed'),
     cancelled: t('membership.status.cancelled', 'Ended'),
     rejected: t('membership.status.rejected', 'Not admitted'),
+    revoked: t('membership.status.revoked', 'Admission revoked, fee refunded'),
   };
 
   if (isLoading) return null;
   if (!m) {
     return (
       <p>
-        {t('membership.none', 'You are not a member of the association.')}{' '}
+        {t('membership.none', 'You are not a member of Verein Querverbindung.')}{' '}
         <LocalizedLink to="/verein" className="font-bold">
           {t('membership.join', 'Join')}
         </LocalizedLink>

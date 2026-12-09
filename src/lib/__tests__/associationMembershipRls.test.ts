@@ -74,6 +74,17 @@ describe('association_memberships privacy contract', () => {
     }
   });
 
+  it('enforces the revocation window inside the RPC, not only in the UI', () => {
+    const fn = statements.slice(
+      statements.indexOf('create or replace function public.association_membership_decide'),
+    );
+    const body = fn.slice(0, fn.indexOf('$fn$;', fn.indexOf('$fn$') + 4));
+    expect(body).toMatch(
+      /v_row\.admitted_at < now\(\) - make_interval\(days => v_days\) then raise exception/,
+    );
+    expect(body).toContain("set status = 'revoked'");
+  });
+
   it('keeps identity out of the inbox view', () => {
     const view = statements.slice(
       statements.indexOf('create or replace view public.triage_src_association_membership'),
