@@ -24,7 +24,16 @@ const fmtDate = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(
 export default function AdminVerein() {
   const { data, isLoading, error } = useBoardMemberships();
   if (!ASSOCIATION_MEMBERSHIP_ENABLED) {
-    return <p>Association membership is switched off (VITE_ASSOCIATION_MEMBERSHIP).</p>;
+    // Keep the page heading in the off state: every admin route renders exactly
+    // one <h1> (e2e/a11y-admin.spec.ts asserts it, with the flag off in CI).
+    return (
+      <div className="flex flex-col gap-8">
+        <AdminPageHeader title="Association members" />
+        <p className="text-muted-foreground">
+          Association membership is switched off (VITE_ASSOCIATION_MEMBERSHIP).
+        </p>
+      </div>
+    );
   }
 
   const pending = (data ?? []).filter((r) => r.status === 'pending' && !r.approved_at);
