@@ -40,7 +40,6 @@ Deno.test('flag is off unless explicitly "true"', () => {
 Deno.test('fee comes from settings, never from the client', () => {
   assertEquals(membershipFee('aktiv', 'standard', SETTINGS), 5000);
   assertEquals(membershipFee('foerder', 'standard', SETTINGS), 10000);
-  assertEquals(membershipFee('foerder', 'reduziert', SETTINGS), 2000);
   assertEquals(membershipFee('aktiv', 'erlassen', SETTINGS), 0);
 });
 
@@ -57,7 +56,32 @@ Deno.test('parseApplication validates category, mode and organisation', () => {
     beitrag_modus: 'standard',
     organisation_name: 'ACME',
     consent_public_name: false, // only literal true counts as consent
+    amount_cents: null,
+    organization_id: null,
   });
+});
+
+Deno.test('an organisation link is a supporting membership with a real uuid', () => {
+  const id = '06d8a697-3db2-4947-a6a6-8be7a1e216a7';
+  const p = parseApplication({ kategorie: 'foerder', organization_id: id });
+  assertEquals(p.ok && p.organization_id, id);
+  assertEquals(parseApplication({ kategorie: 'aktiv', organization_id: id }).ok, false);
+  assertEquals(parseApplication({ kategorie: 'foerder', organization_id: 'pink-cross' }).ok, false);
+});
+
+Deno.test('supporting members choose an amount: at least the minimum, any amount above', () => {
+  assertEquals(membershipFee('foerder', 'standard', SETTINGS), 10000);
+  assertEquals(membershipFee('foerder', 'standard', SETTINGS, 25000), 25000);
+  assertEquals(membershipFee('foerder', 'standard', SETTINGS, 5000), 10000); // never below
+  assertEquals(membershipFee('aktiv', 'standard', SETTINGS, 99999), 5000); // ignored for active
+  const p = parseApplication({ kategorie: 'foerder', amount_cents: 25000 });
+  assertEquals(p.ok && p.amount_cents, 25000);
+  for (const bad of [0, -100, 100.5, '20000', 1_000_001]) {
+    assertEquals(parseApplication({ kategorie: 'foerder', amount_cents: bad }).ok, false);
+  }
+  assertEquals(parseApplication({ kategorie: 'foerder', beitrag_modus: 'reduziert' }).ok, false);
+  // an amount sent for an active member is ignored, not an error
+  assertEquals(parseApplication({ kategorie: 'aktiv', amount_cents: 25000 }).ok && true, true);
 });
 
 Deno.test('canApply blocks a second live membership only', () => {

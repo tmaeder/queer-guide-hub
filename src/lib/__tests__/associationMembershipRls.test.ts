@@ -13,6 +13,7 @@ import { describe, expect, it } from 'vitest';
 const FILES = [
   '99991796834374_association_memberships.sql',
   '99991796837458_association_membership_revocation.sql',
+  '99991796843089_association_membership_organization.sql',
 ];
 const strip = (raw: string) => {
   const sql = raw
