@@ -118,7 +118,7 @@ export const MessageItem = ({
   followed,
 }: MessageItemProps) => {
   const { t } = useTranslation();
-  const [burst, setBurst] = useState<{ emoji: string; id: number } | null>(null);
+  const [burst, setBurst] = useState<string | null>(null);
   const [reporting, setReporting] = useState(false);
   const [contextMessages, setContextMessages] = useState<ReportContextMessage[]>([]);
   const isDeleted = !!message.deleted_at;
@@ -129,7 +129,7 @@ export const MessageItem = ({
 
   const react = (emoji: string) => {
     onReaction(message.id, emoji);
-    setBurst({ emoji, id: Date.now() });
+    setBurst(emoji);
   };
 
   const grouped = groupReactions(message, currentUserId);
@@ -159,7 +159,7 @@ export const MessageItem = ({
         )}
 
         <div className="relative">
-          {burst && <ReactionBurst emoji={burst.emoji} onDone={() => setBurst(null)} />}
+          {burst && <ReactionBurst emoji={burst} onDone={() => setBurst(null)} />}
 
           {/* Hover toolbar: floats above the bubble so it reserves no space. */}
           {!isDeleted && (
