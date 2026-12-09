@@ -186,10 +186,7 @@ const GHB =
   '<h2>Timing</h2><p>GHB usually takes effect after 10–20 minutes. Redosing is the usual route to a G overdose.</p>';
 
 const blocks = (s: string) =>
-  Array.from(
-    s.matchAll(/<(p|h2)>(.*?)<\/\1>/gs),
-    (m) => `${m[1]}: ${m[2].replace(/<[^>]+>/g, '')}`,
-  );
+  Array.from(s.matchAll(/<(p|h2)>(.*?)<\/\1>/gs), (m) => `${m[1]}: ${m[2]}`);
 
 describe('HTML bodies', () => {
   const expected = [
@@ -215,7 +212,9 @@ describe('HTML bodies', () => {
       { surfaceForm: 'Timing', slug: 'timing' },
     ];
     const out = paragraphsHtmlLinked(GHB, vocab);
-    expect(blocks(out)).toEqual(expected);
+    // Only the first paragraph carries a link (first mention only); the rest,
+    // headings included, must be byte-identical to the unlinked rendering.
+    expect(blocks(out).slice(1)).toEqual(expected.slice(1));
     expect(out).toContain('<h2>Timing</h2>');
     expect(out).toContain('<h2>Overdose is a medical emergency</h2>');
     // First mention in PROSE is linked, inside the first paragraph.
