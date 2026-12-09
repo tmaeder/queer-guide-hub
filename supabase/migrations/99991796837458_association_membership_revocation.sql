@@ -212,8 +212,9 @@ begin
   if to_regprocedure('public.association_membership_decide(uuid,text,text,text)') is not null then
     raise exception 'P1 failed: old association_membership_decide signature still exists';
   end if;
-  if position('has_role_jwt' in pg_get_functiondef(
-       'public.association_membership_decide(uuid,text,text)'::regprocedure)) = 0 then
+  if position('has_role_jwt' in regexp_replace(pg_get_functiondef(
+       'public.association_membership_decide(uuid,text,text)'::regprocedure),
+       '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     raise exception 'P1 failed: association_membership_decide is not role-gated';
   end if;
   -- P2 anon reaches no membership data; members still cannot write controlled columns
