@@ -236,7 +236,8 @@ export const MessagingInterface = ({
         {/* Rail header */}
         <div>
           <div className="flex items-center justify-between px-4 pb-2 pt-4">
-            <VibeEditor />
+            {/* A vibe is chat presence; mail has no use for it. */}
+            {filter === 'mail' ? <span /> : <VibeEditor />}
             <ComposeChooser
               onNewMessage={() => compose('message')}
               onNewEmail={() => compose('email')}
