@@ -487,11 +487,13 @@ function JoinSection({
           <p className="max-w-prose text-body-lg">
             {t(
               'verein.joinSoon',
-              'Online membership opens soon. Until then you can support Queer Guide with a donation.',
+              'Online membership opens soon. Until then you can apply in writing: send us a message and the board gets back to you.',
             )}
           </p>
           <Button asChild>
-            <LocalizedLink to="/donate">{t('verein.donate', 'Donate')}</LocalizedLink>
+            <LocalizedLink to="/contact">
+              {t('verein.applyInWriting', 'Apply by message')}
+            </LocalizedLink>
           </Button>
         </div>
       ) : !user ? (
