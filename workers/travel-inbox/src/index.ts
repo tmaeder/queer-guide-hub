@@ -57,7 +57,7 @@ export async function storeAttachments(
 ): Promise<Map<number, string>> {
   const paths = new Map<number, string>();
   if (!attachments.length) return paths;
-  let budgetBytes = 0;
+  let budgetBytes: number;
   try {
     budgetBytes = Math.max(0, DAILY_OWNER_BYTES - (await sb.attachmentBytes24h(ownerId)));
   } catch (err) {

@@ -113,7 +113,7 @@ export function classifyAttachment(filename: string | null | undefined, bytes: U
       ok = startsWith(bytes, [0x50, 0x4b, 0x03, 0x04]);
       break;
     case 'ics': {
-      ok = isPlainText(bytes) && /^﻿?\s*BEGIN:VCALENDAR/i.test(new TextDecoder().decode(bytes.subarray(0, 256)));
+      ok = isPlainText(bytes) && /^\uFEFF?\s*BEGIN:VCALENDAR/i.test(new TextDecoder().decode(bytes.subarray(0, 256)));
       break;
     }
     default:
@@ -124,8 +124,9 @@ export function classifyAttachment(filename: string | null | undefined, bytes: U
 
 /** Filename safe for storage and a Content-Disposition header. */
 export function safeFilename(name: string | null | undefined, fallbackExt: string): string {
-  const cleaned = (name ?? '')
-    .replace(/[\u0000-\u001f\u007f"\\/]/g, '')
+  const cleaned = [...(name ?? '')]
+    .filter((c) => c.charCodeAt(0) > 31 && c.charCodeAt(0) !== 127 && !'"\\/'.includes(c))
+    .join('')
     .replace(/\s+/g, ' ')
     .trim()
     .slice(-150);
