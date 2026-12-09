@@ -1,12 +1,15 @@
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { useState } from 'react';
-import { Reply, Trash2, Archive, FileText, Download } from '@/components/icons';
+import { lazy, Suspense, useState } from 'react';
+import { Reply, Trash2, Archive, FileText, Download, Eye } from '@/components/icons';
 import { signPrivateImage } from '@/lib/privateImageStorage';
 import { useTranslation } from 'react-i18next';
 import { sanitizeInboundEmail } from '@/lib/sanitize';
 import type { MailboxEmail } from '@/hooks/useMailbox';
 import { EmailDeliveryStatus, type EmailDeliveryState } from './EmailDeliveryStatus';
+
+// pdf.js only loads when someone opens a preview.
+const PdfPreview = lazy(() => import('./PdfPreview'));
 
 interface EmailViewProps {
   email: MailboxEmail;
@@ -24,9 +27,15 @@ export const EmailView = ({ email, onReply, onDelete, onArchive, delivery }: Ema
   // The inbound worker (workers/travel-inbox) stores allowed files in private R2
   // and sets `path`; older mail and refused files keep metadata only.
   const attachments =
-    (email.attachments as Array<{ filename?: string | null; size?: number; path?: string }>) || [];
+    (email.attachments as Array<{
+      filename?: string | null;
+      mimeType?: string | null;
+      size?: number;
+      path?: string;
+    }>) || [];
   const someNotStored = attachments.some((att) => !att.path);
   const [downloading, setDownloading] = useState<number | null>(null);
+  const [previewing, setPreviewing] = useState<number | null>(null);
   const [downloadFailed, setDownloadFailed] = useState(false);
 
   // Fresh 5-minute link per click; the CDN answers with Content-Disposition: attachment.
@@ -137,26 +146,63 @@ export const EmailView = ({ email, onReply, onDelete, onArchive, delivery }: Ema
               {attachments.map((att, idx) => {
                 const name =
                   att.filename || t('inbox.mail.attachment', { defaultValue: 'Attachment' });
+                // Stored files were classified by extension (workers/travel-inbox).
+                const previewable = !!att.path && /\.pdf$/i.test(att.filename ?? '');
+                const open = previewing === idx;
                 return (
-                  <div key={idx} className="flex items-center gap-2 rounded-element bg-muted p-2">
-                    <FileText className="h-4 w-4 text-muted-foreground" aria-hidden />
-                    <p className="flex-1 truncate text-sm">{name}</p>
-                    <span className="text-xs text-muted-foreground">
-                      {att.size ? `${Math.max(1, Math.round(att.size / 1024))} KB` : ''}
-                    </span>
-                    {att.path && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        disabled={downloading !== null}
-                        onClick={() => void download(idx, att.path!)}
-                        aria-label={t('inbox.mail.downloadAttachment', {
-                          defaultValue: 'Download {{name}}',
-                          name,
-                        })}
-                      >
-                        <Download className="h-4 w-4" aria-hidden />
-                      </Button>
+                  <div key={idx} className="rounded-element bg-muted p-2">
+                    <div className="flex items-center gap-2">
+                      <FileText className="h-4 w-4 text-muted-foreground" aria-hidden />
+                      <p className="flex-1 truncate text-sm">{name}</p>
+                      <span className="text-xs text-muted-foreground">
+                        {att.size ? `${Math.max(1, Math.round(att.size / 1024))} KB` : ''}
+                      </span>
+                      {previewable && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          aria-expanded={open}
+                          onClick={() => setPreviewing(open ? null : idx)}
+                          aria-label={t(
+                            open ? 'inbox.mail.hidePreview' : 'inbox.mail.showPreview',
+                            {
+                              defaultValue: open ? 'Hide preview of {{name}}' : 'Preview {{name}}',
+                              name,
+                            },
+                          )}
+                        >
+                          <Eye className="h-4 w-4" aria-hidden />
+                        </Button>
+                      )}
+                      {att.path && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          disabled={downloading !== null}
+                          onClick={() => void download(idx, att.path!)}
+                          aria-label={t('inbox.mail.downloadAttachment', {
+                            defaultValue: 'Download {{name}}',
+                            name,
+                          })}
+                        >
+                          <Download className="h-4 w-4" aria-hidden />
+                        </Button>
+                      )}
+                    </div>
+                    {open && att.path && (
+                      <div className="mt-2">
+                        <Suspense
+                          fallback={
+                            <p className="text-xs text-muted-foreground">
+                              {t('inbox.mail.previewLoading', {
+                                defaultValue: 'Loading preview…',
+                              })}
+                            </p>
+                          }
+                        >
+                          <PdfPreview path={att.path} filename={name} />
+                        </Suspense>
+                      </div>
                     )}
                   </div>
                 );
