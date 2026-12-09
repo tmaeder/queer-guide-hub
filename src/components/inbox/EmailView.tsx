@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Reply, Trash2, Archive, Download } from '@/components/icons';
+import { Reply, Trash2, Archive, FileText } from '@/components/icons';
 import { useTranslation } from 'react-i18next';
 import { sanitizeInboundEmail } from '@/lib/sanitize';
 import type { MailboxEmail } from '@/hooks/useMailbox';
@@ -19,8 +19,10 @@ export const EmailView = ({ email, onReply, onDelete, onArchive, delivery }: Ema
   const sent = new Date(email.email_date);
   const sanitizedHtml = email.body_html ? sanitizeInboundEmail(email.body_html) : null;
 
+  // The inbound worker (workers/travel-inbox) keeps attachment metadata only,
+  // never the file, so there is nothing to download.
   const attachments =
-    (email.attachments as Array<{ name: string; url: string; size?: number }>) || [];
+    (email.attachments as Array<{ filename?: string | null; size?: number }>) || [];
 
   return (
     <Card className="overflow-hidden">
@@ -98,15 +100,21 @@ export const EmailView = ({ email, onReply, onDelete, onArchive, delivery }: Ema
                 count: attachments.length,
               })}
             </p>
+            <p className="mb-2 text-xs text-muted-foreground">
+              {t('inbox.mail.attachmentsNotStored', {
+                defaultValue:
+                  'Attachments are not stored, only their names. Ask the sender to share the files another way.',
+              })}
+            </p>
             <div className="space-y-1">
               {attachments.map((att, idx) => (
-                <div key={idx} className="flex items-center gap-2 p-2 bg-muted">
-                  <Download className="h-4 w-4 text-muted-foreground" />
-                  <p className="text-sm truncate flex-1">
+                <div key={idx} className="flex items-center gap-2 rounded-element bg-muted p-2">
+                  <FileText className="h-4 w-4 text-muted-foreground" aria-hidden />
+                  <p className="flex-1 truncate text-sm">
                     {att.filename || t('inbox.mail.attachment', { defaultValue: 'Attachment' })}
                   </p>
                   <span className="text-xs text-muted-foreground">
-                    {att.size_bytes ? `${Math.round(att.size_bytes / 1024)}KB` : ''}
+                    {att.size ? `${Math.max(1, Math.round(att.size / 1024))} KB` : ''}
                   </span>
                 </div>
               ))}
