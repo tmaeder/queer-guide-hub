@@ -39,6 +39,8 @@ export async function handleMembershipCheckout(req: Request, body: Record<string
   if (!canApply(existing)) return errorResponse("You already have a membership", 409, req);
 
   const fee = membershipFee(app.kategorie, app.beitrag_modus, settings);
+  // Every membership is paid; a zero fee here is a settings error, not a free membership.
+  if (fee <= 0) throw new Error("association_settings: membership fee must be positive");
   const now = new Date().toISOString();
   const { data: row, error } = await db.from("association_memberships").upsert({
     user_id: user.id,
@@ -64,9 +66,6 @@ export async function handleMembershipCheckout(req: Request, body: Record<string
     updated_at: now,
   }, { onConflict: "user_id" }).select("id").single();
   if (error || !row) throw new Error("Failed to record membership application");
-
-  // A waiver request (Art. 3) involves no payment: the board decides.
-  if (fee === 0) return jsonResponse({ url: null, applied: true }, 200, req);
 
   // Data minimisation: Stripe gets the email and an opaque id — no name, no category.
   const metadata = { kind: MEMBERSHIP_METADATA_KIND, membership_id: row.id };

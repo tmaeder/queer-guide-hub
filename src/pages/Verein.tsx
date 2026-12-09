@@ -21,6 +21,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/hooks/useAuth';
+import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { useMeta } from '@/hooks/useMeta';
 import {
   formatChf,
@@ -35,6 +36,42 @@ import { ASSOCIATION_MEMBERSHIP_ENABLED } from '@/lib/featureFlags';
 import { cn } from '@/lib/utils';
 
 const IMAGES = EDITORIAL_IMAGES.verein;
+
+/**
+ * A visitor without an account fills in the membership form first, then signs up.
+ * Their choices wait here (this browser only, one day) so that after sign-up and
+ * onboarding they land back on /verein one click away from payment.
+ */
+const INTENT_KEY = 'qv-membership-intent';
+const JOIN_RETURN = '/verein?continue=1#join';
+type MembershipIntent = {
+  kategorie: MembershipKategorie;
+  modus: Exclude<BeitragModus, 'erlassen'>;
+  orgName: string;
+  consent: boolean;
+  at: number;
+};
+function readIntent(): MembershipIntent | null {
+  try {
+    const raw = localStorage.getItem(INTENT_KEY);
+    if (!raw) return null;
+    const v = JSON.parse(raw) as MembershipIntent;
+    if (Date.now() - v.at > 86_400_000) return null;
+    if (v.kategorie !== 'aktiv' && v.kategorie !== 'foerder') return null;
+    if (v.modus !== 'standard' && v.modus !== 'reduziert') return null;
+    return v;
+  } catch {
+    return null;
+  }
+}
+function writeIntent(v: MembershipIntent | null) {
+  try {
+    if (v) localStorage.setItem(INTENT_KEY, JSON.stringify(v));
+    else localStorage.removeItem(INTENT_KEY);
+  } catch {
+    // storage unavailable: the visitor simply chooses again after sign-up
+  }
+}
 
 /**
  * /verein — portrait of Verein Querverbindung, the association behind Queer Guide.
@@ -71,7 +108,7 @@ export default function Verein() {
       title: t('verein.orgBoardTitle', 'Board'),
       text: t(
         'verein.orgBoard',
-        'Runs the association, decides on fee reductions and waivers, and keeps the member register.',
+        'Runs the association, can revoke a new admission within 30 days, and keeps the member register.',
       ),
     },
     {
@@ -245,7 +282,7 @@ export default function Verein() {
             <p className="text-15 text-muted-foreground">
               {t(
                 'verein.reducedNote',
-                'Reduced fee {{fee}} per year. If you cannot pay at all, ask for a waiver; the board decides.',
+                'Reduced fee for people on a low income: {{fee}} per year.',
                 { fee: formatChf(s.fee_reduziert_cents) },
               )}
             </p>
@@ -255,7 +292,7 @@ export default function Verein() {
             {[
               t(
                 'verein.step1',
-                'Apply and pay the first annual fee. With the payment you are a member.',
+                'Choose your membership, create your account (or sign in) and pay the first annual fee. With the payment you are a member.',
               ),
               t(
                 'verein.step2',
@@ -440,26 +477,37 @@ function JoinSection({
 }) {
   const { t } = useTranslation();
   const { user } = useAuth();
+  const navigate = useLocalizedNavigate();
+  const [params] = useSearchParams();
   const mine = useMyMembership(ASSOCIATION_MEMBERSHIP_ENABLED && !!user);
   const apply = useApplyForMembership();
-  const [kategorie, setKategorie] = useState<MembershipKategorie>('aktiv');
-  const [modus, setModus] = useState<BeitragModus>('standard');
-  const [orgName, setOrgName] = useState('');
-  const [consent, setConsent] = useState(false);
+  const [intent] = useState(readIntent);
+  const [kategorie, setKategorie] = useState<MembershipKategorie>(intent?.kategorie ?? 'aktiv');
+  // Every membership is tied to an account and a paid fee: no waiver option online.
+  const [modus, setModus] = useState<Exclude<BeitragModus, 'erlassen'>>(
+    intent?.modus ?? 'standard',
+  );
+  const [orgName, setOrgName] = useState(intent?.orgName ?? '');
+  const [consent, setConsent] = useState(intent?.consent ?? false);
+  const resumed = !!user && !!intent && params.get('continue') === '1';
 
   const s = settings;
   const fee = !s
     ? null
-    : modus === 'erlassen'
-      ? 0
-      : modus === 'reduziert'
-        ? s.fee_reduziert_cents
-        : kategorie === 'aktiv'
-          ? s.fee_aktiv_cents
-          : s.fee_foerder_cents;
+    : modus === 'reduziert'
+      ? s.fee_reduziert_cents
+      : kategorie === 'aktiv'
+        ? s.fee_aktiv_cents
+        : s.fee_foerder_cents;
   const live = mine.data && ['pending', 'active', 'lapsed'].includes(mine.data.status);
 
   const submit = async () => {
+    if (!user) {
+      // Account first: keep the choices, go through sign-up, come back here to pay.
+      writeIntent({ kategorie, modus, orgName, consent, at: Date.now() });
+      navigate(`/auth?mode=signup&redirect=${encodeURIComponent(JOIN_RETURN)}`);
+      return;
+    }
     try {
       const res = await apply.mutateAsync({
         kategorie,
@@ -467,11 +515,9 @@ function JoinSection({
         organisation_name: kategorie === 'foerder' && orgName.trim() ? orgName.trim() : undefined,
         consent_public_name: consent,
       });
-      if (res.url) window.location.href = res.url;
-      else
-        toast.success(
-          t('verein.waiverSent', 'Application sent. The board will decide on the fee waiver.'),
-        );
+      if (!res.url) throw new Error('no checkout');
+      writeIntent(null);
+      window.location.href = res.url;
     } catch {
       toast.error(t('verein.error', 'Something went wrong. Please try again.'));
     }
@@ -487,25 +533,16 @@ function JoinSection({
           <p className="max-w-prose text-body-lg">
             {t(
               'verein.joinSoon',
-              'Online membership opens soon. Until then you can apply in writing: send us a message and the board gets back to you.',
+              'Online membership opens soon. You join with your Queer Guide account and pay the annual fee online.',
             )}
           </p>
-          <Button asChild>
-            <LocalizedLink to="/contact">
-              {t('verein.applyInWriting', 'Apply by message')}
-            </LocalizedLink>
-          </Button>
-        </div>
-      ) : !user ? (
-        <div className="flex flex-col items-start gap-4 rounded-container bg-card p-6 md:p-10">
-          <p className="max-w-prose text-body-lg">
-            {t('verein.signInText', 'You need a Queer Guide account to apply.')}
-          </p>
-          <Button asChild>
-            <LocalizedLink to="/auth?redirect=%2Fverein%23join">
-              {t('verein.signIn', 'Sign in to apply')}
-            </LocalizedLink>
-          </Button>
+          {!user && (
+            <Button asChild>
+              <LocalizedLink to="/auth?mode=signup&redirect=%2Fverein%23join">
+                {t('verein.createAccount', 'Create your account')}
+              </LocalizedLink>
+            </Button>
+          )}
         </div>
       ) : live ? (
         <div className="flex flex-col items-start gap-4 rounded-container bg-card p-6 md:p-10">
@@ -517,99 +554,124 @@ function JoinSection({
           </Button>
         </div>
       ) : (
-        <div className="grid gap-8 rounded-container bg-card p-6 shadow-soft md:p-10 lg:grid-cols-[1fr_minmax(0,20rem)]">
-          <div className="flex flex-col gap-8">
-            <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
-              <legend className="mb-2 text-15 font-bold">{t('verein.category', 'Category')}</legend>
-              <div className="flex flex-wrap gap-2">
-                {(['aktiv', 'foerder'] as const).map((k) => (
-                  <OptionTile
-                    key={k}
-                    name="kategorie"
-                    value={k}
-                    checked={kategorie === k}
-                    onChange={() => setKategorie(k)}
-                  >
-                    {k === 'aktiv'
-                      ? t('verein.aktiv', 'Active member')
-                      : t('verein.foerder', 'Supporting member')}
-                  </OptionTile>
-                ))}
-              </div>
-            </fieldset>
+        <div className="flex flex-col gap-4">
+          {resumed && (
+            <p
+              role="status"
+              className="flex items-start gap-2 rounded-container bg-card p-4 text-15"
+            >
+              <Check size={16} aria-hidden="true" className="mt-1 shrink-0" />
+              {t(
+                'verein.resumed',
+                'Your account is ready. Check your choices and continue to payment.',
+              )}
+            </p>
+          )}
+          <div className="grid gap-8 rounded-container bg-card p-6 shadow-soft md:p-10 lg:grid-cols-[1fr_minmax(0,20rem)]">
+            <div className="flex flex-col gap-8">
+              <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+                <legend className="mb-2 text-15 font-bold">
+                  {t('verein.category', 'Category')}
+                </legend>
+                <div className="flex flex-wrap gap-2">
+                  {(['aktiv', 'foerder'] as const).map((k) => (
+                    <OptionTile
+                      key={k}
+                      name="kategorie"
+                      value={k}
+                      checked={kategorie === k}
+                      onChange={() => setKategorie(k)}
+                    >
+                      {k === 'aktiv'
+                        ? t('verein.aktiv', 'Active member')
+                        : t('verein.foerder', 'Supporting member')}
+                    </OptionTile>
+                  ))}
+                </div>
+              </fieldset>
 
-            {kategorie === 'foerder' && (
-              <div className="max-w-form">
-                <Label htmlFor="verein-org">
-                  {t('verein.orgName', 'Organisation (optional, if you join as a legal person)')}
-                </Label>
-                <Input
-                  id="verein-org"
-                  maxLength={200}
-                  value={orgName}
-                  onChange={(e) => setOrgName(e.target.value)}
-                  className="mt-1"
+              {kategorie === 'foerder' && (
+                <div className="max-w-form">
+                  <Label htmlFor="verein-org">
+                    {t('verein.orgName', 'Organisation (optional, if you join as a legal person)')}
+                  </Label>
+                  <Input
+                    id="verein-org"
+                    maxLength={200}
+                    value={orgName}
+                    onChange={(e) => setOrgName(e.target.value)}
+                    className="mt-1"
+                  />
+                </div>
+              )}
+
+              <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+                <legend className="mb-2 text-15 font-bold">{t('verein.fee', 'Annual fee')}</legend>
+                <div className="flex flex-wrap gap-2">
+                  {(['standard', 'reduziert'] as const).map((m) => (
+                    <OptionTile
+                      key={m}
+                      name="beitrag_modus"
+                      value={m}
+                      checked={modus === m}
+                      onChange={() => setModus(m)}
+                    >
+                      {m === 'standard'
+                        ? t('verein.feeStandard', 'Standard fee')
+                        : t('verein.feeReduced', 'Reduced fee')}
+                    </OptionTile>
+                  ))}
+                </div>
+              </fieldset>
+
+              <label className="flex items-start gap-2">
+                <Checkbox
+                  checked={consent}
+                  onCheckedChange={(v) => setConsent(v === true)}
+                  aria-describedby="verein-consent-hint"
                 />
-              </div>
-            )}
-
-            <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
-              <legend className="mb-2 text-15 font-bold">{t('verein.fee', 'Annual fee')}</legend>
-              <div className="flex flex-wrap gap-2">
-                {(['standard', 'reduziert', 'erlassen'] as const).map((m) => (
-                  <OptionTile
-                    key={m}
-                    name="beitrag_modus"
-                    value={m}
-                    checked={modus === m}
-                    onChange={() => setModus(m)}
-                  >
-                    {m === 'standard'
-                      ? t('verein.feeStandard', 'Standard fee')
-                      : m === 'reduziert'
-                        ? t('verein.feeReduced', 'Reduced fee')
-                        : t('verein.feeWaived', 'Ask for a waiver')}
-                  </OptionTile>
-                ))}
-              </div>
-            </fieldset>
-
-            <label className="flex items-start gap-2">
-              <Checkbox
-                checked={consent}
-                onCheckedChange={(v) => setConsent(v === true)}
-                aria-describedby="verein-consent-hint"
-              />
-              <span>
-                {t('verein.consent', 'The association may name me as a member.')}
-                <span id="verein-consent-hint" className="block text-13 text-muted-foreground">
-                  {t(
-                    'verein.consentHint',
-                    'Optional. Without it your membership stays confidential.',
-                  )}
+                <span>
+                  {t('verein.consent', 'The association may name me as a member.')}
+                  <span id="verein-consent-hint" className="block text-13 text-muted-foreground">
+                    {t(
+                      'verein.consentHint',
+                      'Optional. Without it your membership stays confidential.',
+                    )}
+                  </span>
                 </span>
-              </span>
-            </label>
-          </div>
+              </label>
+            </div>
 
-          <aside className="flex flex-col gap-4 rounded-container bg-background p-6">
-            <p className="text-2xs font-bold uppercase tracking-wide text-muted-foreground">
-              {t('verein.summary', 'Your membership')}
-            </p>
-            <p className="font-display text-display">
-              {fee === null ? '—' : fee === 0 ? t('verein.waived', 'Waived') : formatChf(fee)}
-            </p>
-            <p className="text-13 text-muted-foreground">
-              {fee === 0
-                ? t('verein.waiverHint', 'The board decides on the waiver. No payment now.')
-                : t('verein.payHint', 'Per year. Card or other methods offered at checkout.')}
-            </p>
-            <Button onClick={submit} disabled={apply.isPending || fee === null} className="w-full">
-              {fee === 0
-                ? t('verein.submitWaiver', 'Send application')
-                : t('verein.submitPay', 'Apply and pay')}
-            </Button>
-          </aside>
+            <aside className="flex flex-col gap-4 rounded-container bg-background p-6">
+              <p className="text-2xs font-bold uppercase tracking-wide text-muted-foreground">
+                {t('verein.summary', 'Your membership')}
+              </p>
+              <p className="font-display text-display">{fee === null ? '—' : formatChf(fee)}</p>
+              <p className="text-13 text-muted-foreground">
+                {t('verein.payHint', 'Per year. Card or other methods offered at checkout.')}
+              </p>
+              <Button onClick={submit} disabled={apply.isPending || !fee} className="w-full">
+                {user
+                  ? t('verein.submitPay', 'Apply and pay')
+                  : t('verein.submitSignup', 'Create account and continue to payment')}
+              </Button>
+              {!user && (
+                <p className="text-13 text-muted-foreground">
+                  {t('verein.haveAccount', 'Already have an account?')}{' '}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      writeIntent({ kategorie, modus, orgName, consent, at: Date.now() });
+                      navigate(`/auth?redirect=${encodeURIComponent(JOIN_RETURN)}`);
+                    }}
+                    className="min-h-0 font-bold text-foreground underline underline-offset-4"
+                  >
+                    {t('verein.signInInstead', 'Sign in')}
+                  </button>
+                </p>
+              )}
+            </aside>
+          </div>
         </div>
       )}
     </section>
