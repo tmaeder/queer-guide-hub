@@ -28,7 +28,16 @@ function startApplication() {
     // Pages already supplies useful introductory text and navigation. Give
     // that document one rendering opportunity before enhancing it with React.
     // No delay is needed for an empty development shell or a background tab.
-    requestAnimationFrame(() => requestAnimationFrame(() => void loadApplication()));
+    // Some webviews and embedded panes report 'visible' yet never deliver
+    // animation frames, so the timeout guarantees the app still boots once.
+    let started = false;
+    const start = () => {
+      if (started) return;
+      started = true;
+      void loadApplication();
+    };
+    requestAnimationFrame(() => requestAnimationFrame(start));
+    setTimeout(start, 250);
   } else {
     void loadApplication();
   }
