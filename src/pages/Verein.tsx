@@ -650,7 +650,11 @@ function JoinSection({
               <p className="text-13 text-muted-foreground">
                 {t('verein.payHint', 'Per year. Card or other methods offered at checkout.')}
               </p>
-              <Button onClick={submit} disabled={apply.isPending || !fee} className="w-full">
+              <Button
+                onClick={submit}
+                disabled={apply.isPending || !fee}
+                className="h-auto min-h-11 w-full whitespace-normal py-2 text-center"
+              >
                 {user
                   ? t('verein.submitPay', 'Apply and pay')
                   : t('verein.submitSignup', 'Create account and continue to payment')}
