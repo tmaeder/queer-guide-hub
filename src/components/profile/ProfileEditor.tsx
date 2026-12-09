@@ -230,7 +230,7 @@ function ProfileSettingsContent({
     ),
     membership: t(
       'settings.sections.membership.description',
-      'Your membership of the Queer Guide association: status, invoices, resignation.',
+      'Your membership of Verein Querverbindung: status, invoices, resignation.',
     ),
     avatar: t('settings.sections.avatar.description', 'Choose how your profile appears.'),
   };

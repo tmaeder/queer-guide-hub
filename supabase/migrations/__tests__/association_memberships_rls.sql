@@ -7,7 +7,7 @@
 --   2 a member reads only their own row
 --   3 a member may change consent_public_name and nothing else
 --   4 a member cannot insert or delete
---   5 the board (admin) reads every row and decides through the RPC
+--   5 the board (admin) reads every row, confirms waivers, revokes only within 30 days
 --   6 a non-admin cannot call the board RPCs
 --   7 the triage view carries no identity
 
@@ -85,7 +85,7 @@ begin
 
   -- 6. non-admin board RPCs
   begin
-    perform public.association_membership_decide(a_row, 'approve');
+    perform public.association_membership_decide(a_row, 'revoke');
     raise exception 'FAIL 6: member could decide';
   exception when insufficient_privilege then null;
   end;
@@ -95,22 +95,45 @@ begin
   exception when insufficient_privilege then null;
   end;
 
-  -- 5. board
+  -- 5. board (Art. 4 Abs. 2-3)
   perform set_config('request.jwt.claims',
-    json_build_object('sub', board, 'role', 'authenticated',
-                      'user_role', 'admin', 'app_metadata', json_build_object('role', 'admin'))::text, true);
-  if not public.has_role_jwt('admin'::public.app_role) then
-    raise notice 'SKIP 5: has_role_jwt does not read these claims in this environment';
-  else
-    select count(*) into n from public.association_memberships;
-    if n < 2 then raise exception 'FAIL 5: board sees % rows', n; end if;
-    -- unpaid applicant: approved but stays pending until payment
-    select status into st from public.association_membership_decide(a_row, 'approve');
-    if st <> 'pending' then raise exception 'FAIL 5: unpaid approval should stay pending, got %', st; end if;
-    -- paid applicant: approval admits
-    select status into st from public.association_membership_decide(b_row, 'approve');
-    if st <> 'active' then raise exception 'FAIL 5: paid approval should be active, got %', st; end if;
-  end if;
+    json_build_object('sub', board, 'role', 'authenticated', 'user_role', 'admin')::text, true);
+  select count(*) into n from public.association_memberships;
+  if n < 2 then raise exception 'FAIL 5: board sees % rows', n; end if;
+
+  -- a waiver request is confirmed by the board -> active, admitted now
+  perform set_config('role', 'postgres', true);
+  update public.association_memberships set beitrag_modus = 'erlassen', jahresbeitrag_cents = 0
+   where id = a_row;
+  perform set_config('role', 'authenticated', true);
+  select status into st from public.association_membership_decide(a_row, 'confirm');
+  if st <> 'active' then raise exception 'FAIL 5: waiver confirmation should admit, got %', st; end if;
+
+  -- an admission inside the window can be revoked ...
+  perform set_config('role', 'postgres', true);
+  update public.association_memberships set status = 'active', admitted_at = now() - interval '29 days'
+   where id = b_row;
+  perform set_config('role', 'authenticated', true);
+  select status into st from public.association_membership_decide(b_row, 'revoke');
+  if st <> 'revoked' then raise exception 'FAIL 5: revoke inside window, got %', st; end if;
+
+  -- ... one outside it cannot
+  perform set_config('role', 'postgres', true);
+  update public.association_memberships set status = 'active', admitted_at = now() - interval '31 days',
+         revoked_at = null where id = b_row;
+  perform set_config('role', 'authenticated', true);
+  begin
+    perform public.association_membership_decide(b_row, 'revoke');
+    raise exception 'FAIL 5: revoke allowed after the window';
+  exception when invalid_parameter_value then null;
+  end;
+
+  -- a paid admission is never "rejected"; only pending applications are
+  begin
+    perform public.association_membership_decide(b_row, 'reject');
+    raise exception 'FAIL 5: an admitted member was rejected';
+  exception when invalid_parameter_value then null;
+  end;
 
   -- 7. the inbox view has no name, email or user id
   perform set_config('role', 'postgres', true);

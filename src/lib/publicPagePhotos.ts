@@ -221,6 +221,31 @@ export const PUBLIC_PHOTOS = {
     'lush-green-forest-landscape-in-summer',
     'A green forest beneath a blue summer sky.',
   ),
+  // Verein Querverbindung portrait (/verein). Playful, everyday, no parade imagery.
+  vereinHero: pexels(
+    7035345,
+    'RDNE Stock project',
+    'fashion-art-summer-friends',
+    'Two friends laughing and pulling faces in front of a brightly painted wall.',
+  ),
+  vereinAssembly: pexels(
+    5036258,
+    'cottonbro studio',
+    'man-in-green-sweater-sitting-beside-woman-in-red-and-white-stripe-shirt',
+    'Friends lounging together on a patterned sofa.',
+  ),
+  vereinBoard: pexels(
+    6784700,
+    'RDNE Stock project',
+    'fashion-art-creative-relaxation',
+    'Two people sitting on a pink sofa in a pastel-coloured room.',
+  ),
+  vereinMembers: pexels(
+    6785013,
+    'RDNE Stock project',
+    'fashion-sunglasses-people-art',
+    'Two friends in sunglasses taking a selfie outdoors on a sunny day.',
+  ),
 } satisfies Record<string, PublicPagePhoto>;
 
 const PAGE_PHOTOS: Record<string, PublicPagePhoto> = {

@@ -3,11 +3,11 @@ import { supabase } from '@/integrations/supabase/client';
 
 export type MembershipKategorie = 'aktiv' | 'foerder';
 export type BeitragModus = 'standard' | 'reduziert' | 'erlassen';
-export type MembershipStatus = 'pending' | 'active' | 'lapsed' | 'cancelled' | 'rejected';
+export type MembershipStatus =
+  'pending' | 'active' | 'lapsed' | 'cancelled' | 'rejected' | 'revoked';
 
 export interface AssociationSettings {
-  admission_mode: 'manual' | 'auto_after_objection_period';
-  objection_days: number;
+  revocation_days: number;
   fee_aktiv_cents: number;
   fee_foerder_cents: number;
   fee_reduziert_cents: number;
@@ -23,7 +23,7 @@ export interface MyMembership {
   organisation_name: string | null;
   consent_public_name: boolean;
   paid_through: string | null;
-  approved_at: string | null;
+  admitted_at: string | null;
   applied_at: string;
   ends_at: string | null;
   stripe_customer_id: string | null;
@@ -43,9 +43,12 @@ export interface BoardMembershipRow {
   paid_through: string | null;
   last_payment_at: string | null;
   applied_at: string;
-  approved_at: string | null;
+  admitted_at: string | null;
+  revocable_until: string | null;
   decision_note: string | null;
   ends_at: string | null;
+  revoked_at: string | null;
+  refunded_at: string | null;
   has_subscription: boolean;
 }
 
@@ -68,14 +71,15 @@ async function invokeOrThrow<T>(fn: string, body: Record<string, unknown>): Prom
   return data as T;
 }
 
-export function useAssociationSettings() {
+export function useAssociationSettings(enabled = true) {
   return useQuery({
     queryKey: ['association-settings'],
+    enabled,
     queryFn: async (): Promise<AssociationSettings | null> => {
       const { data, error } = await supabase
         .from('association_settings' as never)
         .select(
-          'admission_mode, objection_days, fee_aktiv_cents, fee_foerder_cents, fee_reduziert_cents, fiscal_year_end_month',
+          'revocation_days, fee_aktiv_cents, fee_foerder_cents, fee_reduziert_cents, fiscal_year_end_month',
         )
         .eq('id', true)
         .maybeSingle();
@@ -95,7 +99,7 @@ export function useMyMembership(enabled = true) {
       const { data, error } = await supabase
         .from('association_memberships' as never)
         .select(
-          'id, kategorie, status, beitrag_modus, jahresbeitrag_cents, organisation_name, consent_public_name, paid_through, approved_at, applied_at, ends_at, stripe_customer_id',
+          'id, kategorie, status, beitrag_modus, jahresbeitrag_cents, organisation_name, consent_public_name, paid_through, admitted_at, applied_at, ends_at, stripe_customer_id',
         )
         .maybeSingle();
       if (error) throw error;
@@ -170,12 +174,7 @@ export function useBoardMemberships() {
 export function useDecideMembership() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (input: {
-      id: string;
-      decision: 'approve' | 'reject';
-      note?: string;
-      beitrag_modus?: BeitragModus;
-    }) =>
+    mutationFn: (input: { id: string; decision: 'confirm' | 'reject' | 'revoke'; note?: string }) =>
       invokeOrThrow<{ status: MembershipStatus }>('association-membership', {
         action: 'decide',
         ...input,

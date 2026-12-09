@@ -40,7 +40,7 @@ export const VENUES_V2_ENABLED = (() => {
 // VITE_TRAVEL_HUB_V2 / ?ff=travel_hub_v2 are now inert and can be dropped from
 // any environment that still sets them.
 
-// ASSOCIATION_MEMBERSHIP_ENABLED — online membership of the Queer Guide association
+// ASSOCIATION_MEMBERSHIP_ENABLED — online membership of Verein Querverbindung, the association behind Queer Guide
 // (/verein, /settings/membership, /admin/verein). OFF by default: membership fees
 // must go to the association's own Stripe account, which does not exist yet.
 // Set VITE_ASSOCIATION_MEMBERSHIP=true together with the edge-function env
