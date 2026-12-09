@@ -21,7 +21,22 @@ const slice = (from: string, to: string) => {
   return sql.slice(s, e);
 };
 
-const TIMING = ['ghb', 'mdma', 'ketamine', 'cocaine', 'amphetamine', 'mephedrone', '2c-b'];
+const TIMING = [
+  'ghb',
+  'mdma',
+  'ketamine',
+  'cocaine',
+  'amphetamine',
+  'mephedrone',
+  '2c-b',
+  'lsd',
+  'psilocybin',
+  'cannabis',
+  'methamphetamine',
+  'dmt',
+  'poppers',
+  'nitrous-oxide',
+];
 
 describe('safermix/sonar glossary pass', () => {
   it('appends timing sections and never overwrites a body', () => {
@@ -59,19 +74,29 @@ describe('safermix/sonar glossary pass', () => {
       expect(aliases).not.toContain(`'${refused}'`);
     const verify = slice('do $verify$', '$verify$;');
     expect(verify).toMatch(/if v <> 0 then raise exception 'P6 failed/);
-    expect(verify).toMatch(/if v <> 10 then raise exception 'P5 failed/);
+    expect(verify).toMatch(/if v <> 13 then raise exception 'P5 failed/);
+  });
+
+  it('warns about HIV boosters on chemsex and antiretroviral, and keeps PEP at 72 hours', () => {
+    const c = slice("where slug = 'chemsex'", ';');
+    expect(sql).toContain('<h2>HIV medicines and party drugs</h2>');
+    expect(c).toContain("not ilike '%HIV medicines and party drugs%'");
+    expect(sql).toMatch(/where slug = 'antiretroviral' and status = 'active'/);
+    expect(sql).not.toMatch(/48 hours|48 Stunden/);
   });
 
   it('postconditions are hard and count the reached state', () => {
     const verify = slice('do $verify$', '$verify$;');
     // assert the CONDITION, not only the raise: `if false then raise ...` keeps the text
     const conds: Array<[string, number]> = [
-      ['P1', 7],
-      ['P2', 7],
+      ['P1', 14],
+      ['P2', 14],
       ['P3', 2],
       ['P4', 1],
-      ['P5', 10],
+      ['P5', 13],
       ['P6', 0],
+      ['P7', 2],
+      ['P8', 1],
     ];
     for (const [p, n] of conds)
       expect(verify).toMatch(new RegExp(`if v <> ${n} then raise exception '${p} failed`));

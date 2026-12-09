@@ -1,4 +1,4 @@
--- SaferMix + SONAR Berlin comparison pass (2026-12-09).
+-- SaferMix + SONAR Berlin + rave it safe comparison pass (2026-12-09).
 --
 -- Sources compared against the knowledge base:
 --   * https://safermix.info/en/  -- SONAR Berlin's drug-combination checker.
@@ -9,6 +9,10 @@
 --   * https://safer-nightlife.berlin/en/substanzen_/  (16 substance pages)
 --   * https://safer-nightlife.berlin/en/themen/       (10 topic pages)
 --   * https://safer-nightlife.berlin/en/safer-use/
+--   * https://www.raveitsafe.ch/angebotsdetails/substanzen-a-z/ (33 pages),
+--     .../mischkonsum/ and .../safe-use/ (CONTACT Nightlife, Bern). A first
+--     raveitsafe pass ran on 2026-09-08 (20360101101300-101500); this one
+--     re-reads the 33 detail pages for facts rather than headwords.
 --
 -- VALIDATION, no write needed:
 --   * substance_interactions: all 421 SaferMix/TripSit pairs measured against
@@ -17,17 +21,23 @@
 --     pregabalin+tramadol) are held by FRANK at a HIGHER risk grade, and the
 --     unique pair index lets one source hold a pair -- so there is no gap.
 --     SONAR's interaction-type layer has no column to land in and is not imported.
---   * All 16 SONAR substances exist as active, indexable glossary rows with
---     prose. No body contradicts the source. What the bodies lack is the timing
---     a reader needs to avoid the classic redosing overdose (PART B).
+--   * All 16 SONAR substances and all 33 raveitsafe A-Z entries resolve to an
+--     active glossary row or an approved alias (mda/mdea -> mda-mdea-mbdb,
+--     nachtschattendrogen -> deliriants). No body contradicts either source.
 --
--- The source itself is noisy and was NOT copied: the ketamine page opens with a
--- sentence from the speed page ("Synthetic stimulant, usually with lactose"),
--- and the amphetamine page carries ketamine's German detection and risk text.
--- Only facts that agree with standard harm-reduction references are used, in our
--- own wording. Mg doses and the "0.5 l of water per hour" rule are deliberately
--- NOT added: the mdma body already says hydration has no universal formula, and
--- street purity makes a mg figure misleading.
+-- BOTH SOURCES CONTAIN ERRORS, which is why every timing below is taken only
+-- where the two agree, and widened to cover both where they differ:
+--   * SONAR's ketamine page opens with a sentence from the speed page, and its
+--     amphetamine page carries ketamine's German detection and risk text.
+--   * raveitsafe says PEP must start within 48 hours and has "considerable side
+--     effects". Current guidance is 72 hours (our `pep` row says so) and modern
+--     regimens are generally well tolerated. Not imported.
+--   * Where the two disagree, the wider range is used: MDMA onset can take up to
+--     90 minutes (raveitsafe) rather than 45 (SONAR); amphetamine lasts 4-12
+--     hours, not 4-6; 2C-B 4-8 hours, not 4-6.
+-- Mg doses and fixed water rules (SONAR 0.5 l/h, raveitsafe 3 dl/h) are
+-- deliberately NOT added: the mdma body already says hydration has no universal
+-- formula, and street purity makes a mg figure misleading.
 --
 -- Refused aliases (ordinary words or names; an approved alias is an
 -- auto-tagging rule): snappers, mandy, charlie/charly, snow, nexus, venus, bees,
@@ -43,7 +53,8 @@ select set_config('app.actor', 'migration:99991796801876_safermix_sonar_glossary
 --   the-come-down     -> comedown       (two rows for one word)
 --   mixing-substances -> polydrug-use   (one concept; polydrug-use is the article)
 -- The loser's useful content is carried onto the winner first, so the merge
--- loses nothing a reader could see.
+-- loses nothing a reader could see. The polydrug-use section also takes the two
+-- raveitsafe Mischkonsum rules that are about timing.
 -- ---------------------------------------------------------------------------
 
 update unified_tags
@@ -55,7 +66,7 @@ where slug = 'comedown' and status = 'active'
 
 update unified_tags
 set long_description = long_description
-  || '<h2>Combinations with known serious risk</h2><p>Depressants such as GHB/GBL, alcohol, benzodiazepines and opioids together suppress breathing far more than any one alone. MDMA combined with MAO inhibitors or some antidepressants can cause serotonin syndrome. Poppers with erection medicines such as sildenafil or tadalafil can cause a dangerous drop in blood pressure. A stimulant masks how drunk or sedated someone is, which makes it easy to take more of the depressant.</p>'
+  || '<h2>Combinations with known serious risk</h2><p>Depressants such as GHB/GBL, alcohol, benzodiazepines and opioids together suppress breathing far more than any one alone. MDMA combined with MAO inhibitors or some antidepressants can cause serotonin syndrome. Poppers with erection medicines such as sildenafil or tadalafil can cause a dangerous drop in blood pressure. A stimulant masks how drunk or sedated someone is, which makes it easy to take more of the depressant.</p><p>If substances are combined anyway, wait until the first has reached its full effect before adding another; drugs take very different times to peak. Using a stimulant to put off a comedown, or a sedative to get through one, usually prolongs it and adds its own risks.</p>'
 where slug = 'polydrug-use' and status = 'active'
   and long_description is not null
   and long_description not ilike '%Combinations with known serious risk%';
@@ -79,22 +90,29 @@ end
 $merge$;
 
 -- ---------------------------------------------------------------------------
--- PART B -- timing sections on seven substance bodies. Onset, duration and the
--- redosing wait are what SONAR leads with and what our bodies left out. Each is
--- APPENDED, never rewritten, and guarded so a re-run or a concurrent edit is a
--- no-op rather than a second copy.
+-- PART B -- timing sections on fourteen substance bodies. Onset, duration and
+-- the redosing wait are what both sources lead with and what our bodies left
+-- out. Each is APPENDED, never rewritten, and guarded so a re-run or a
+-- concurrent edit is a no-op rather than a second copy.
 -- ---------------------------------------------------------------------------
 
 create temporary table _timing (slug text primary key, body text not null) on commit drop;
 
 insert into _timing (slug, body) values
-('ghb', '<h2>Timing</h2><p>GHB usually takes effect after 10–20 minutes and lasts roughly 1.5–4 hours. GBL acts faster, often within 5–10 minutes, and is considerably stronger, so an amount of GBL cannot be treated like the same amount of GHB. G is corrosive and is always taken well diluted. Redosing is the usual route to a G overdose: wait at least two hours, ideally longer, before taking more, and note down times and amounts.</p>'),
-('mdma', '<h2>Timing</h2><p>Swallowed MDMA usually takes effect after 20–45 minutes. Snorted, it acts within minutes and more intensely, and it irritates the nose. Taking more because nothing seems to be happening yet is a common cause of overdose: wait at least two hours before any top-up. Harm-reduction services recommend leaving several weeks between occasions.</p>'),
-('ketamine', '<h2>Timing</h2><p>Snorted, ketamine takes effect after about 5–15 minutes and lasts roughly 45–60 minutes; swallowed, it is slower and lasts longer. S-ketamine (esketamine) is roughly twice as potent as the usual form. White powders look alike, so label them: mistaking ketamine for a stimulant, or the reverse, means taking an unintended dose of a very different drug.</p>'),
-('cocaine', '<h2>Timing</h2><p>Snorted cocaine acts within a few minutes and its effects usually fade within 30–90 minutes, which encourages repeated doses and adds up the strain on the heart. Street cocaine is often cut with other substances, including levamisole, a veterinary medicine that can damage white blood cells; a numbing feeling does not show purity. Shared straws or banknotes can transmit hepatitis C.</p>'),
-('amphetamine', '<h2>Timing</h2><p>Snorted amphetamine takes effect within about 2–10 minutes; swallowed, it takes 30–60 minutes. Effects usually last 4–6 hours and can last much longer, so a late dose delays sleep well into the next day. When swallowing, wait at least 90 minutes before deciding whether to take more.</p>'),
+('ghb', '<h2>Timing</h2><p>GHB usually takes effect after 10–20 minutes and lasts roughly 1.5–3 hours, sometimes longer. GBL acts faster, often within 5–10 minutes, and is considerably stronger, so an amount of GBL cannot be treated like the same amount of GHB. G is corrosive and is always taken well diluted. Redosing is the usual route to a G overdose: wait at least two hours, ideally longer, before taking more, and note down times and amounts.</p>'),
+('mdma', '<h2>Timing</h2><p>Swallowed MDMA usually takes effect after 30–45 minutes, but in some people only after up to 90 minutes. Snorted, it acts within minutes and more intensely, and it irritates the nose. Taking more because nothing seems to be happening yet is a common cause of overdose: wait at least two hours before any top-up. Harm-reduction services recommend leaving several weeks between occasions.</p>'),
+('ketamine', '<h2>Timing</h2><p>Snorted, ketamine takes effect after about 5–15 minutes; swallowed, after 15–20 minutes or more. Effects last from about 30 minutes to a few hours, depending on the amount and route. S-ketamine (esketamine) is roughly twice as potent as the usual form. White powders look alike, so label them: mistaking ketamine for a stimulant, or the reverse, means taking an unintended dose of a very different drug.</p>'),
+('cocaine', '<h2>Timing</h2><p>Snorted cocaine acts within a few minutes and its effects usually fade within 30–90 minutes; smoked or injected, it acts within seconds and fades within about 20 minutes. The short duration encourages repeated doses, which adds up the strain on the heart. Street cocaine is often cut with other substances, including levamisole, a veterinary medicine that can damage white blood cells; a numbing feeling does not show purity. Shared straws or banknotes can transmit hepatitis C.</p>'),
+('amphetamine', '<h2>Timing</h2><p>Snorted amphetamine takes effect within about 2–10 minutes; swallowed, it takes 30–60 minutes. Effects usually last around 4–12 hours depending on the amount, so a late dose delays sleep well into the next day. When swallowing, wait at least 90 minutes before deciding whether to take more.</p>'),
 ('mephedrone', '<h2>Timing</h2><p>Swallowed, mephedrone usually acts after 10–30 minutes and lasts around 3–5 hours; snorted, it acts within minutes and wears off sooner, typically within 1–4 hours. The short duration drives a strong urge to redose. Waiting at least two hours between doses, and setting a limit beforehand, reduces the risk of a long binge.</p>'),
-('2c-b', '<h2>Timing</h2><p>Swallowed 2C-B usually takes effect after 20–30 minutes, peaks after about 1–1.5 hours and lasts around 4–6 hours. Snorting needs a far smaller amount for the same effect, acts within minutes and is often painful. Because the onset is slow, taking more before the first amount has fully taken effect is a common cause of overwhelming experiences.</p>');
+('2c-b', '<h2>Timing</h2><p>Swallowed 2C-B usually takes effect after 20–60 minutes, peaks after about 1–1.5 hours and lasts around 4–8 hours. Snorting needs a far smaller amount for the same effect, acts within minutes and is often painful. Because the onset is slow, taking more before the first amount has fully taken effect is a common cause of overwhelming experiences.</p>'),
+('lsd', '<h2>Timing</h2><p>LSD usually takes effect after 30–60 minutes and lasts around 8–12 hours, so a trip started at night runs well into the next day. Taking more because the first amount seems weak is a common cause of difficult experiences; plan for the whole duration, including getting home.</p>'),
+('psilocybin', '<h2>Timing</h2><p>Mushrooms usually take effect after about 30 minutes, sometimes up to an hour, and effects last around 3–6 hours depending on the species and preparation. Wait for the full effect before deciding to take more.</p>'),
+('cannabis', '<h2>Timing</h2><p>Smoked or vaped, cannabis acts within minutes and the main effects last 1–2 hours. Eaten, it takes 30 minutes to 2 hours to start and can last 6 hours or much longer. Taking a second edible because the first has not worked yet is the classic cause of an overwhelming experience.</p>'),
+('methamphetamine', '<h2>Timing</h2><p>Smoked, methamphetamine acts within seconds; snorted after about 10–20 minutes; swallowed after 30–45 minutes. Effects are long, often 8–24 hours and sometimes longer, because the body breaks it down slowly. A dose late in a session means a very long time without sleep, which adds to the risk of psychosis and overheating.</p>'),
+('dmt', '<h2>Timing</h2><p>Smoked or vaporised, DMT acts within seconds and the main experience lasts about 10–20 minutes. Taken orally as ayahuasca, it starts after roughly an hour and lasts several hours. Sit or lie down before smoking it: the onset is too fast to get to safety afterwards.</p>'),
+('poppers', '<h2>Timing</h2><p>Poppers act within seconds of inhaling and the effect lasts only one to a few minutes. That short window tempts repeated sniffing in quick succession, which adds up the drop in blood pressure and the lack of oxygen.</p>'),
+('nitrous-oxide', '<h2>Timing</h2><p>Nitrous oxide acts within seconds and the effect fades within about 30 seconds to a few minutes. Inhale sitting down, never from a mask or bag over the head, and take breaks to breathe normal air between balloons; repeated use in quick succession is what deprives the body of oxygen.</p>');
 
 update unified_tags u
 set long_description = u.long_description || t.body
@@ -105,7 +123,33 @@ where u.slug = t.slug
   and u.long_description not ilike '%<h2>Timing</h2>%';
 
 -- ---------------------------------------------------------------------------
--- PART C -- one missing concept. SONAR's "Safer Hearing" topic: the glossary
+-- PART C -- HIV medicines and party drugs. raveitsafe's GHB page warns that
+-- HIV protease inhibitors can strengthen GHB to life-threatening levels; SONAR
+-- lists "boosted HIV therapy" as a special risk for MDMA and mephedrone. Our
+-- corpus said nothing about it -- not on `chemsex`, not on `antiretroviral`,
+-- and no substance_interactions row involves an HIV medicine. On a queer
+-- platform this is the single most relevant interaction in the whole source
+-- set. The mechanism is the pharmacokinetic boosters ritonavir and cobicistat,
+-- which slow the breakdown of many drugs; PrEP (tenofovir/emtricitabine) is not
+-- a booster and is not affected.
+-- ---------------------------------------------------------------------------
+
+update unified_tags
+set long_description = long_description
+  || '<h2>HIV medicines and party drugs</h2><p>Some HIV treatments contain a booster, ritonavir or cobicistat, which slows the breakdown of many other drugs. With a booster, MDMA, methamphetamine, mephedrone, ketamine, GHB/GBL and erection medicines such as sildenafil can reach much higher levels than expected, and deaths have been reported. Anyone on boosted HIV treatment should start with a much smaller amount and check combinations with an HIV clinic or an interaction checker such as hiv-druginteractions.org. PrEP made of tenofovir and emtricitabine does not contain a booster and has no relevant interactions with these drugs.</p>'
+where slug = 'chemsex' and status = 'active'
+  and long_description is not null
+  and long_description not ilike '%HIV medicines and party drugs%';
+
+update unified_tags
+set long_description = long_description
+  || ' Some regimens include a booster, ritonavir or cobicistat, that raises the level of other drugs in the body, including MDMA, methamphetamine, ketamine, GHB/GBL and erection medicines; check combinations with the HIV clinic.'
+where slug = 'antiretroviral' and status = 'active'
+  and long_description is not null
+  and long_description not ilike '%ritonavir or cobicistat%';
+
+-- ---------------------------------------------------------------------------
+-- PART D -- one missing concept. SONAR's "Safer Hearing" topic: the glossary
 -- had no row for hearing protection, tinnitus or earplugs under any spelling.
 -- Created unpublished (utility, seo_indexable=false), like every creation in
 -- this series. All three category representations are set by hand, because
@@ -134,7 +178,7 @@ where t.slug = 'hearing-protection'
   and not exists (select 1 from tag_category_assignments x where x.tag_id = t.id and x.is_primary);
 
 -- ---------------------------------------------------------------------------
--- PART D -- aliases. Approved, because display, auto-tagging and the search
+-- PART E -- aliases. Approved, because display, auto-tagging and the search
 -- bridge are all approved-only. Two existing `auto` rows are promoted: Lachgas
 -- (German for nitrous oxide) and XTC (retyped as the abbreviation it is).
 -- ---------------------------------------------------------------------------
@@ -152,7 +196,10 @@ insert into _new_aliases (alias_slug, alias_name, canonical, atype) values
   ('esketamine', 'Esketamine', 'ketamine', 'covers'),
   ('s-ketamine', 'S-Ketamine', 'ketamine', 'covers'),
   ('shrooms', 'Shrooms', 'psilocybin', 'synonym'),
-  ('psilocybe', 'Psilocybe', 'psilocybin', 'covers');
+  ('psilocybe', 'Psilocybe', 'psilocybin', 'covers'),
+  ('protease-inhibitors', 'Protease Inhibitors', 'antiretroviral', 'covers'),
+  ('ritonavir', 'Ritonavir', 'antiretroviral', 'covers'),
+  ('cobicistat', 'Cobicistat', 'antiretroviral', 'covers');
 
 insert into tag_aliases (canonical_tag_id, alias_name, alias_slug, alias_type, review_status)
 select t.id, a.alias_name, a.alias_slug, a.atype, 'approved'
@@ -176,16 +223,18 @@ do $verify$
 declare v int;
 begin
   select count(*) into v from unified_tags
-   where slug in ('ghb','mdma','ketamine','cocaine','amphetamine','mephedrone','2c-b')
+   where slug in ('ghb','mdma','ketamine','cocaine','amphetamine','mephedrone','2c-b',
+                  'lsd','psilocybin','cannabis','methamphetamine','dmt','poppers','nitrous-oxide')
      and status = 'active'
      and (select count(*) from regexp_matches(long_description, '<h2>Timing</h2>', 'g')) = 1;
-  if v <> 7 then raise exception 'P1 failed: % of 7 bodies carry exactly one Timing section', v; end if;
+  if v <> 14 then raise exception 'P1 failed: % of 14 bodies carry exactly one Timing section', v; end if;
 
   -- the appended section must not have replaced the existing body
   select count(*) into v from unified_tags
-   where slug in ('ghb','mdma','ketamine','cocaine','amphetamine','mephedrone','2c-b')
+   where slug in ('ghb','mdma','ketamine','cocaine','amphetamine','mephedrone','2c-b',
+                  'lsd','psilocybin','cannabis','methamphetamine','dmt','poppers','nitrous-oxide')
      and position('<h2>Timing</h2>' in long_description) > 400;
-  if v <> 7 then raise exception 'P2 failed: % of 7 bodies kept their original text before Timing', v; end if;
+  if v <> 14 then raise exception 'P2 failed: % of 14 bodies kept their original text before Timing', v; end if;
 
   select count(*) into v from unified_tags
    where (slug, status) in (('the-come-down','merged'), ('mixing-substances','merged'))
@@ -201,13 +250,24 @@ begin
 
   select count(*) into v from tag_aliases a join unified_tags t on t.id = a.canonical_tag_id and t.status = 'active'
    where a.review_status = 'approved'
-     and a.alias_slug in ('safer-hearing','earplugs','come-down','keta','esketamine','s-ketamine','shrooms','psilocybe','lachgas','xtc');
-  if v <> 10 then raise exception 'P5 failed: % of 10 aliases approved on an active canonical', v; end if;
+     and a.alias_slug in ('safer-hearing','earplugs','come-down','keta','esketamine','s-ketamine','shrooms','psilocybe',
+                          'protease-inhibitors','ritonavir','cobicistat','lachgas','xtc');
+  if v <> 13 then raise exception 'P5 failed: % of 13 aliases approved on an active canonical', v; end if;
 
   select count(*) into v from tag_aliases
    where alias_slug in ('snappers','mandy','charlie','charly','snow','nexus','venus','bees','tusi')
      and review_status = 'approved';
   if v <> 0 then raise exception 'P6 failed: a refused ordinary-word alias is approved'; end if;
+
+  select count(*) into v from unified_tags
+   where (slug = 'chemsex' and long_description ilike '%<h2>HIV medicines and party drugs</h2>%')
+      or (slug = 'antiretroviral' and long_description ilike '%ritonavir or cobicistat%');
+  if v <> 2 then raise exception 'P7 failed: % of 2 rows carry the HIV booster warning', v; end if;
+
+  -- the outdated 48-hour PEP window from the source must not have entered the corpus
+  select count(*) into v from unified_tags
+   where slug = 'pep' and long_description ilike '%72 hours%';
+  if v <> 1 then raise exception 'P8 failed: pep no longer states the 72-hour window'; end if;
 end
 $verify$;
 
