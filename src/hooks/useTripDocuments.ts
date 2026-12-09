@@ -140,7 +140,7 @@ export function useUploadDocument() {
       await uploadStoredFile('trip-documents', storagePath, body);
 
       // Untyped: the e2ee_* columns are newer than the generated types
-      // (migration 99991796805329).
+      // (migration 99991796837174).
       const { data, error } = await untypedFrom('trip_documents')
         .insert({
           e2ee_version: encrypted ? 1 : null,

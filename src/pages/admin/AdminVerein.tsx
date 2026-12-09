@@ -38,7 +38,16 @@ export default function AdminVerein() {
   const { data, isLoading, error } = useBoardMemberships();
   const [now] = useState(() => Date.now());
   if (!ASSOCIATION_MEMBERSHIP_ENABLED) {
-    return <p>Association membership is switched off (VITE_ASSOCIATION_MEMBERSHIP).</p>;
+    // Keep the page heading in the off state: every admin route renders exactly
+    // one <h1> (e2e/a11y-admin.spec.ts asserts it, with the flag off in CI).
+    return (
+      <div className="flex flex-col gap-8">
+        <AdminPageHeader title="Association members" />
+        <p className="text-muted-foreground">
+          Association membership is switched off (VITE_ASSOCIATION_MEMBERSHIP).
+        </p>
+      </div>
+    );
   }
 
   const rows = data ?? [];
