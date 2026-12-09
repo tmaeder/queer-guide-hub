@@ -22,6 +22,13 @@ import { callWorkersAi, type AiBinding } from './workersai';
 import { bytesToPgHex, encryptBody } from './crypto';
 import { SupabaseClient } from './supabase';
 import { buildMailboxRow, capText } from './mailbox';
+import {
+  contentDisposition,
+  DAILY_OWNER_BYTES,
+  DEFAULT_CAPS,
+  planAttachments,
+  type InboundAttachment,
+} from './attachments';
 
 export interface Env {
   INBOX_DOMAIN: string; // "queer.guide"
@@ -33,6 +40,64 @@ export interface Env {
   SUPABASE_SERVICE_ROLE_KEY: string;
   INBOX_ENCRYPTION_KEY: string;
   AI: AiBinding;
+  /** Private R2 bucket shared with image-cdn, which serves signed downloads. */
+  PRIVATE_IMAGES?: R2Bucket;
+}
+
+/**
+ * Store the allowed attachments in R2 and return registry names by index.
+ * Best effort: a failed file just stays metadata-only.
+ */
+export async function storeAttachments(
+  bucket: R2Bucket,
+  sb: SupabaseClient,
+  ownerId: string,
+  emailId: string,
+  attachments: InboundAttachment[],
+): Promise<Map<number, string>> {
+  const paths = new Map<number, string>();
+  if (!attachments.length) return paths;
+  let budgetBytes: number;
+  try {
+    budgetBytes = Math.max(0, DAILY_OWNER_BYTES - (await sb.attachmentBytes24h(ownerId)));
+  } catch (err) {
+    console.error('attachment budget check failed', err);
+    return paths;
+  }
+  for (const plan of planAttachments(attachments, { ...DEFAULT_CAPS, budgetBytes })) {
+    const name = `${ownerId}/${emailId}/${plan.index}`;
+    let id: string | null = null;
+    try {
+      id = await sb.insertAttachment({
+        name,
+        owner_id: ownerId,
+        content_type: plan.contentType,
+        size_bytes: plan.bytes.byteLength,
+      });
+      await bucket.put(`mailbox-attachments/${id}`, plan.bytes, {
+        httpMetadata: {
+          contentType: plan.contentType,
+          contentDisposition: contentDisposition(plan.filename),
+        },
+      });
+      paths.set(plan.index, name);
+    } catch (err) {
+      console.error('attachment store failed', err);
+      if (id) await sb.deleteAttachment(id).catch(() => undefined);
+    }
+  }
+  return paths;
+}
+
+/** Delete R2 files whose email was purged or deleted, then their registry rows. */
+export async function sweepAttachments(bucket: R2Bucket, sb: SupabaseClient): Promise<number> {
+  let removed = 0;
+  for (const orphan of await sb.attachmentOrphans(200)) {
+    await bucket.delete(`mailbox-attachments/${orphan.id}`);
+    await sb.deleteAttachment(orphan.id);
+    removed++;
+  }
+  return removed;
 }
 
 // Role mailboxes / impersonation handles that must never be treated as a user
@@ -90,6 +155,15 @@ async function readStream(stream: ReadableStream<Uint8Array>): Promise<Uint8Arra
 }
 
 export default {
+  async scheduled(_controller: ScheduledController, env: Env): Promise<void> {
+    if (!env.PRIVATE_IMAGES) return;
+    const removed = await sweepAttachments(
+      env.PRIVATE_IMAGES,
+      new SupabaseClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY),
+    );
+    if (removed) console.log(`swept ${removed} mail attachments`);
+  },
+
   async email(
     message: {
       to: string;
@@ -199,12 +273,23 @@ export default {
             .catch(() => null);
           if (existing) return;
         }
+        const emailId = crypto.randomUUID();
+        const attachmentPaths = env.PRIVATE_IMAGES
+          ? await storeAttachments(
+              env.PRIVATE_IMAGES,
+              sb,
+              userId,
+              emailId,
+              (mime.attachments ?? []).slice(0, 20),
+            )
+          : undefined;
         const row = buildMailboxRow(mime, {
           ownerId: userId,
           toAddress: message.to.toLowerCase(),
           envelopeFrom: message.from,
           maxBodyChars: Number(env.MAILBOX_MAX_BODY_CHARS || '262144'),
           nowIso: new Date().toISOString(),
+          attachmentPaths,
         });
         // Inherit the parent thread when this replies to a known message.
         let threadId: string | null = null;
@@ -219,6 +304,7 @@ export default {
           }
         }
         await sb.insertMailboxEmail({
+          id: emailId,
           ...row,
           thread_id: threadId,
           in_reply_to_email_id: inReplyToEmailId,

@@ -50,7 +50,8 @@ export interface MailboxEmailRow {
   body_text: string | null;
   body_html: string | null;
   snippet: string | null;
-  attachments: Array<{ filename: string | null; mimeType: string | null; size: number }>;
+  /** `path` is set when the file is stored (private_images_r2 name). */
+  attachments: Array<{ filename: string | null; mimeType: string | null; size: number; path?: string }>;
   status: 'delivered';
   folder: 'inbox';
   message_id_header: string | null;
@@ -68,6 +69,8 @@ export function buildMailboxRow(
     envelopeFrom: string;
     maxBodyChars: number;
     nowIso: string;
+    /** Registry name per attachment index, for the files that were stored. */
+    attachmentPaths?: ReadonlyMap<number, string>;
   },
 ): MailboxEmailRow {
   const bodyText = capText(parsed.text ?? null, opts.maxBodyChars);
@@ -83,12 +86,16 @@ export function buildMailboxRow(
     body_text: bodyText,
     body_html: bodyHtml,
     snippet: makeSnippet(bodyText ?? stripHtmlText(bodyHtml ?? '')),
-    // Attachment CONTENT is not stored in Phase 1 (disk guard) — metadata only.
-    attachments: (parsed.attachments ?? []).slice(0, 20).map((a) => ({
-      filename: a.filename ?? null,
-      mimeType: a.mimeType ?? null,
-      size: typeof a.content === 'string' ? a.content.length : (a.content?.byteLength ?? 0),
-    })),
+    // Bytes live in R2 (see attachments.ts); the row keeps metadata + the path.
+    attachments: (parsed.attachments ?? []).slice(0, 20).map((a, index) => {
+      const path = opts.attachmentPaths?.get(index);
+      return {
+        filename: a.filename ?? null,
+        mimeType: a.mimeType ?? null,
+        size: typeof a.content === 'string' ? a.content.length : (a.content?.byteLength ?? 0),
+        ...(path ? { path } : {}),
+      };
+    }),
     status: 'delivered',
     folder: 'inbox',
     message_id_header: parsed.messageId ?? null,

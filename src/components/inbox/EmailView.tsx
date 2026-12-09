@@ -1,6 +1,8 @@
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Reply, Trash2, Archive, FileText } from '@/components/icons';
+import { useState } from 'react';
+import { Reply, Trash2, Archive, FileText, Download } from '@/components/icons';
+import { signPrivateImage } from '@/lib/privateImageStorage';
 import { useTranslation } from 'react-i18next';
 import { sanitizeInboundEmail } from '@/lib/sanitize';
 import type { MailboxEmail } from '@/hooks/useMailbox';
@@ -19,10 +21,26 @@ export const EmailView = ({ email, onReply, onDelete, onArchive, delivery }: Ema
   const sent = new Date(email.email_date);
   const sanitizedHtml = email.body_html ? sanitizeInboundEmail(email.body_html) : null;
 
-  // The inbound worker (workers/travel-inbox) keeps attachment metadata only,
-  // never the file, so there is nothing to download.
+  // The inbound worker (workers/travel-inbox) stores allowed files in private R2
+  // and sets `path`; older mail and refused files keep metadata only.
   const attachments =
-    (email.attachments as Array<{ filename?: string | null; size?: number }>) || [];
+    (email.attachments as Array<{ filename?: string | null; size?: number; path?: string }>) || [];
+  const someNotStored = attachments.some((att) => !att.path);
+  const [downloading, setDownloading] = useState<number | null>(null);
+  const [downloadFailed, setDownloadFailed] = useState(false);
+
+  // Fresh 5-minute link per click; the CDN answers with Content-Disposition: attachment.
+  const download = async (idx: number, path: string) => {
+    setDownloading(idx);
+    setDownloadFailed(false);
+    try {
+      window.location.assign(await signPrivateImage('mailbox-attachments', path, 300));
+    } catch {
+      setDownloadFailed(true);
+    } finally {
+      setDownloading(null);
+    }
+  };
 
   return (
     <Card className="overflow-hidden">
@@ -100,24 +118,49 @@ export const EmailView = ({ email, onReply, onDelete, onArchive, delivery }: Ema
                 count: attachments.length,
               })}
             </p>
-            <p className="mb-2 text-xs text-muted-foreground">
-              {t('inbox.mail.attachmentsNotStored', {
-                defaultValue:
-                  'Attachments are not stored, only their names. Ask the sender to share the files another way.',
-              })}
-            </p>
+            {someNotStored && (
+              <p className="mb-2 text-xs text-muted-foreground">
+                {t('inbox.mail.attachmentsNotStored', {
+                  defaultValue:
+                    'Files without a download button were not stored, only their names. We keep PDFs, images, calendar invites, text and Office files up to 4 MB.',
+                })}
+              </p>
+            )}
+            {downloadFailed && (
+              <p role="alert" className="mb-2 text-xs text-destructive">
+                {t('inbox.mail.attachmentDownloadFailed', {
+                  defaultValue: 'Download failed. Try again.',
+                })}
+              </p>
+            )}
             <div className="space-y-1">
-              {attachments.map((att, idx) => (
-                <div key={idx} className="flex items-center gap-2 rounded-element bg-muted p-2">
-                  <FileText className="h-4 w-4 text-muted-foreground" aria-hidden />
-                  <p className="flex-1 truncate text-sm">
-                    {att.filename || t('inbox.mail.attachment', { defaultValue: 'Attachment' })}
-                  </p>
-                  <span className="text-xs text-muted-foreground">
-                    {att.size ? `${Math.max(1, Math.round(att.size / 1024))} KB` : ''}
-                  </span>
-                </div>
-              ))}
+              {attachments.map((att, idx) => {
+                const name =
+                  att.filename || t('inbox.mail.attachment', { defaultValue: 'Attachment' });
+                return (
+                  <div key={idx} className="flex items-center gap-2 rounded-element bg-muted p-2">
+                    <FileText className="h-4 w-4 text-muted-foreground" aria-hidden />
+                    <p className="flex-1 truncate text-sm">{name}</p>
+                    <span className="text-xs text-muted-foreground">
+                      {att.size ? `${Math.max(1, Math.round(att.size / 1024))} KB` : ''}
+                    </span>
+                    {att.path && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        disabled={downloading !== null}
+                        onClick={() => void download(idx, att.path!)}
+                        aria-label={t('inbox.mail.downloadAttachment', {
+                          defaultValue: 'Download {{name}}',
+                          name,
+                        })}
+                      >
+                        <Download className="h-4 w-4" aria-hidden />
+                      </Button>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
         </>

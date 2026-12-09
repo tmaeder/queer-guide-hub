@@ -38,6 +38,23 @@ async function signed(expires = Math.floor(Date.now() / 1000) + 60, sourceKey = 
 }
 afterEach(() => vi.restoreAllMocks());
 describe('private R2 images', () => {
+  it('serves mail attachments as downloads even when stored without a disposition', async () => {
+    const mailKey = 'mailbox-attachments/12345678-1234-1234-1234-123456789abc';
+    const { bucket, env } = fixture();
+    for (const [stored, expected] of [
+      [undefined, 'attachment'],
+      ['inline', 'attachment'],
+      ['attachment; filename="a.pdf"', 'attachment; filename="a.pdf"'],
+    ] as const) {
+      const meta = { size: 4, httpMetadata: { contentType: 'application/pdf', contentDisposition: stored } };
+      bucket.get.mockResolvedValueOnce({ ...meta, body: new Uint8Array([1, 2, 3, 4]) });
+      const response = await worker.fetch(new Request(await signed(undefined, mailKey)), env, context);
+      expect(response.status).toBe(200);
+      expect(response.headers.get('Content-Disposition')).toBe(expected);
+      expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff');
+    }
+  });
+
   it('denies unsigned requests without reading R2', async () => {
     const { bucket, env } = fixture();
     const response = await worker.fetch(
