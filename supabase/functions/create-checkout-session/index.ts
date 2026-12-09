@@ -2,6 +2,7 @@ import { UUID } from "../_shared/redirect-api.ts";
 import { LEGACY_REDIRECT_WORKSPACE } from "../_shared/redirect-workspace.ts";
 import Stripe from "https://esm.sh/stripe@17?target=deno";
 import { corsResponse, jsonResponse, errorResponse, getServiceClient, trustedOrigin } from "../_shared/supabase-client.ts";
+import { handleMembershipCheckout } from "./membership.ts";
 
 const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!, { apiVersion: "2024-12-18.acacia" });
 
@@ -26,6 +27,9 @@ Deno.serve(async (req) => {
       return errorResponse("Too many requests. Please try again later.", 429, req);
     }
 
+    const body = await req.json();
+    if (body?.kind === "membership") return await handleMembershipCheckout(req, body);
+
     const {
       amount,
       currency = "usd",
@@ -36,7 +40,7 @@ Deno.serve(async (req) => {
       message,
       is_anonymous = false,
       qg_click_id,
-    } = await req.json();
+    } = body;
 
     // Stripe zero-decimal currencies (amount IS the charge, no minor units)
     const ZERO_DECIMAL = new Set([
