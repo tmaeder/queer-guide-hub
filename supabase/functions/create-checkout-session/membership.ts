@@ -1,12 +1,14 @@
 // Membership mode of create-checkout-session: an annual CHF subscription on the
-// association's Stripe account. The application row is written here as 'pending';
-// admission is the board's decision (or the objection period, see the migration).
+// account of Verein Querverbindung. The row is written here as 'pending'; the first
+// paid fee admits (statutes Art. 4 Abs. 2), a waiver request waits for the board.
 import { associationStripe } from "../_shared/association-stripe.ts";
 import {
   canApply,
   isMembershipEnabled,
   MEMBERSHIP_METADATA_KIND,
   MEMBERSHIP_PRODUCT_NAME,
+  MEMBERSHIP_PRODUCT_ID,
+  MEMBERSHIP_STATEMENT_DESCRIPTOR,
   membershipFee,
   parseApplication,
 } from "../_shared/association-membership.ts";
@@ -46,9 +48,13 @@ export async function handleMembershipCheckout(req: Request, body: Record<string
     organisation_name: app.organisation_name,
     consent_public_name: app.consent_public_name,
     status: "pending",
+    admitted_at: null,
     approved_by: null,
     approved_at: null,
+    decided_by: null,
     decided_at: null,
+    revoked_at: null,
+    refunded_at: null,
     decision_note: null,
     cancel_requested_at: null,
     ends_at: null,
@@ -65,7 +71,9 @@ export async function handleMembershipCheckout(req: Request, body: Record<string
   // Data minimisation: Stripe gets the email and an opaque id — no name, no category.
   const metadata = { kind: MEMBERSHIP_METADATA_KIND, membership_id: row.id };
   const origin = trustedOrigin(req);
-  const session = await associationStripe().checkout.sessions.create({
+  const stripe = associationStripe();
+  await ensureMembershipProduct(stripe);
+  const session = await stripe.checkout.sessions.create({
     mode: "subscription",
     // No payment_method_types: the account's Dashboard settings decide, so TWINT
     // appears wherever Stripe offers it for CHF subscriptions on this account.
@@ -75,7 +83,7 @@ export async function handleMembershipCheckout(req: Request, body: Record<string
     line_items: [{
       price_data: {
         currency: "chf",
-        product_data: { name: MEMBERSHIP_PRODUCT_NAME },
+        product: MEMBERSHIP_PRODUCT_ID,
         unit_amount: fee,
         recurring: { interval: "year" },
       },
@@ -89,4 +97,28 @@ export async function handleMembershipCheckout(req: Request, body: Record<string
   });
 
   return jsonResponse({ url: session.url }, 200, req);
+}
+
+/**
+ * The statement descriptor lives on the Product (Stripe uses it for subscription
+ * payments). A fixed id makes this a one-time create; later calls only retrieve it.
+ * "QUERVERBINDUNG BEITRAG": nothing on a bank or card statement may say "queer".
+ */
+async function ensureMembershipProduct(stripe: ReturnType<typeof associationStripe>): Promise<void> {
+  try {
+    const product = await stripe.products.retrieve(MEMBERSHIP_PRODUCT_ID);
+    if (product.statement_descriptor !== MEMBERSHIP_STATEMENT_DESCRIPTOR || product.name !== MEMBERSHIP_PRODUCT_NAME) {
+      await stripe.products.update(MEMBERSHIP_PRODUCT_ID, {
+        name: MEMBERSHIP_PRODUCT_NAME,
+        statement_descriptor: MEMBERSHIP_STATEMENT_DESCRIPTOR,
+      });
+    }
+  } catch (err) {
+    if ((err as { statusCode?: number }).statusCode !== 404) throw err;
+    await stripe.products.create({
+      id: MEMBERSHIP_PRODUCT_ID,
+      name: MEMBERSHIP_PRODUCT_NAME,
+      statement_descriptor: MEMBERSHIP_STATEMENT_DESCRIPTOR,
+    });
+  }
 }

@@ -16,7 +16,7 @@ import {
 } from "../_shared/association-membership.ts";
 
 type Row = MembershipRow & { id: string; stripe_subscription_id: string | null };
-const COLS = "id, status, approved_at, paid_through, jahresbeitrag_cents, stripe_subscription_id";
+const COLS = "id, status, admitted_at, paid_through, jahresbeitrag_cents, stripe_subscription_id";
 
 async function findRow(
   db: SupabaseClient,

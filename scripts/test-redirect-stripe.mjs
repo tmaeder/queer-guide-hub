@@ -251,6 +251,8 @@ try {
       '_shared/redirect-api.ts',
       '_shared/redirect-stripe.ts',
       'stripe-webhook/helpers.ts',
+      '_shared/association-membership.ts',
+      'stripe-webhook/membership.ts',
       'stripe-webhook/index.ts',
     ]
       .map(source)

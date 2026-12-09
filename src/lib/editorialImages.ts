@@ -50,7 +50,7 @@ const unsplash = (id: string) =>
   `https://images.unsplash.com/${id}?w=1920&q=80&auto=format&fit=crop`;
 
 export const EDITORIAL_IMAGES: Record<
-  'about' | 'contact' | 'donate' | 'legal' | 'terms' | 'accessibility',
+  'about' | 'contact' | 'donate' | 'legal' | 'terms' | 'accessibility' | 'verein',
   EditorialPageImages
 > = {
   about: {
@@ -95,6 +95,11 @@ export const EDITORIAL_IMAGES: Record<
   donate: {
     hero: PUBLIC_PHOTOS.community,
     extras: [PUBLIC_PHOTOS.code, PUBLIC_PHOTOS.teamwork, PUBLIC_PHOTOS.pride],
+  },
+  verein: {
+    hero: PUBLIC_PHOTOS.vereinHero,
+    // General assembly, board, members and donors — in that order.
+    extras: [PUBLIC_PHOTOS.vereinAssembly, PUBLIC_PHOTOS.vereinBoard, PUBLIC_PHOTOS.vereinMembers],
   },
   legal: {
     hero: {

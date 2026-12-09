@@ -9,6 +9,7 @@ import {
   isRenewalInvoice,
 } from "./helpers.ts";
 import { handleMembershipEvent } from "./membership.ts";
+import { isMembershipEvent } from "../_shared/association-membership.ts";
 
 const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!, {
   apiVersion: "2024-12-18.acacia",
@@ -49,9 +50,9 @@ Deno.serve(async (req) => {
 
   const supabase = getServiceClient();
 
-  // Membership events are only trusted from the association account, and never
-  // touch the donations table.
-  if (fromAssociation) {
+  // Membership events never touch the donations table. While membership shares the
+  // platform account, they are recognised by the metadata marker we set.
+  if (fromAssociation || isMembershipEvent(event)) {
     try {
       await handleMembershipEvent(supabase, event);
     } catch (err) {

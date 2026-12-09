@@ -1,7 +1,9 @@
-// Association membership actions that need the association's Stripe account:
+// Membership actions that need the Stripe account of Verein Querverbindung:
 //   portal  -> Stripe customer portal link (invoices, payment method)
 //   resign  -> Art. 5: one click; subscription ends with the fiscal year
-//   decide  -> board (admin) approves or rejects; a rejection cancels the subscription
+//   decide  -> board (admin): confirm a fee waiver, reject a pending application, or
+//              revoke an admission within the window (Art. 4 Abs. 3) — revoking
+//              refunds every paid fee in full and ends the subscription at once.
 // Closed (404) while ASSOCIATION_MEMBERSHIP_ENABLED is not "true".
 import { associationStripe } from "../_shared/association-stripe.ts";
 import {
@@ -35,23 +37,33 @@ Deno.serve(async (req) => {
     const action = body?.action;
 
     if (action === "decide") {
-      // The RPC checks the board role from the caller's own JWT.
+      // The RPC checks the board role and the revocation window from the caller's JWT.
       const { data: row, error } = await getUserClient(req).rpc("association_membership_decide", {
         p_id: body.id,
         p_decision: body.decision,
         p_note: typeof body.note === "string" ? body.note.slice(0, 1000) : null,
-        p_beitrag_modus: body.beitrag_modus ?? null,
       });
       if (error) return errorResponse(error.message, error.code === "42501" ? 403 : 400, req);
-      if (row?.status === "rejected" && row.stripe_subscription_id) {
-        // Refunds stay a manual board decision in the Stripe Dashboard.
-        await associationStripe().subscriptions.cancel(row.stripe_subscription_id);
+
+      if (row?.status === "revoked" && row.stripe_subscription_id && !row.refunded_at) {
+        try {
+          await refundAndEnd(row.stripe_subscription_id);
+        } catch (err) {
+          console.error("association-membership refund failed:", err);
+          // The revocation stands; repeating "revoke" retries only the refund.
+          return errorResponse("Admission revoked, but the refund failed. Try again.", 502, req);
+        }
+        const { error: upd } = await db.from("association_memberships")
+          .update({ refunded_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+          .eq("id", row.id);
+        if (upd) throw new Error("Refunded, but failed to record it");
+        return jsonResponse({ status: row.status, refunded: true }, 200, req);
       }
       return jsonResponse({ status: row?.status }, 200, req);
     }
 
     const { data: row } = await db.from("association_memberships")
-      .select("id, status, approved_at, paid_through, jahresbeitrag_cents, stripe_customer_id, stripe_subscription_id")
+      .select("id, status, admitted_at, paid_through, jahresbeitrag_cents, stripe_customer_id, stripe_subscription_id")
       .eq("user_id", user.id).maybeSingle();
     if (!row) return errorResponse("No membership", 404, req);
 
@@ -74,7 +86,7 @@ Deno.serve(async (req) => {
 
       if (row.stripe_subscription_id) {
         if (row.status === "pending") {
-          // Not admitted yet: withdraw the application outright.
+          // Not admitted yet (no fee paid): withdraw the application outright.
           await associationStripe().subscriptions.cancel(row.stripe_subscription_id);
         } else {
           await associationStripe().subscriptions.update(row.stripe_subscription_id, {
@@ -94,3 +106,29 @@ Deno.serve(async (req) => {
     return errorResponse("Internal server error", 500, req);
   }
 });
+
+/**
+ * Art. 4 Abs. 3: paid fees are refunded in full. Idempotency keys per invoice make a
+ * retry after a partial failure safe — Stripe returns the earlier refund instead of
+ * refunding twice.
+ */
+async function refundAndEnd(subscriptionId: string): Promise<void> {
+  const stripe = associationStripe();
+  const invoices = await stripe.invoices.list({ subscription: subscriptionId, status: "paid", limit: 100 });
+  for (const invoice of invoices.data) {
+    if (invoice.amount_paid <= 0) continue;
+    const charge = typeof invoice.charge === "string" ? invoice.charge : invoice.charge?.id;
+    const paymentIntent = typeof invoice.payment_intent === "string"
+      ? invoice.payment_intent
+      : invoice.payment_intent?.id;
+    if (!charge && !paymentIntent) throw new Error(`invoice ${invoice.id} has no payment to refund`);
+    await stripe.refunds.create(
+      charge ? { charge } : { payment_intent: paymentIntent! },
+      { idempotencyKey: `qv-revoke-${invoice.id}` },
+    );
+  }
+  const sub = await stripe.subscriptions.retrieve(subscriptionId);
+  if (sub.status !== "canceled") {
+    await stripe.subscriptions.cancel(subscriptionId, { prorate: false, invoice_now: false });
+  }
+}
