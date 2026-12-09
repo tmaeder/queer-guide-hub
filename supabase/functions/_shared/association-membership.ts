@@ -70,7 +70,7 @@ export type ParsedApplication =
   | {
       ok: true;
       kategorie: Kategorie;
-      beitrag_modus: BeitragModus;
+      beitrag_modus: Exclude<BeitragModus, 'erlassen'>;
       organisation_name: string | null;
       consent_public_name: boolean;
     }
@@ -82,7 +82,8 @@ export function parseApplication(input: ApplicationInput): ParsedApplication {
     return { ok: false, error: 'kategorie must be aktiv or foerder' };
   }
   const modus = input.beitrag_modus ?? 'standard';
-  if (modus !== 'standard' && modus !== 'reduziert' && modus !== 'erlassen') {
+  // A membership is always tied to an account and a paid fee: no waiver online.
+  if (modus !== 'standard' && modus !== 'reduziert') {
     return { ok: false, error: 'invalid beitrag_modus' };
   }
   const org =

@@ -47,6 +47,8 @@ Deno.test('fee comes from settings, never from the client', () => {
 Deno.test('parseApplication validates category, mode and organisation', () => {
   assertEquals(parseApplication({ kategorie: 'x' }).ok, false);
   assertEquals(parseApplication({ kategorie: 'aktiv', beitrag_modus: 'free' }).ok, false);
+  // every membership is paid: a waiver cannot be requested online
+  assertEquals(parseApplication({ kategorie: 'aktiv', beitrag_modus: 'erlassen' }).ok, false);
   assertEquals(parseApplication({ kategorie: 'aktiv', organisation_name: 'ACME' }).ok, false);
   const ok = parseApplication({ kategorie: 'foerder', organisation_name: ' ACME ', consent_public_name: 'yes' });
   assertEquals(ok, {
