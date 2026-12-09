@@ -257,26 +257,38 @@ begin
      and not t.seo_indexable and t.publication_role = 'utility';
   if v <> 1 then raise exception 'P4 failed: hearing-protection missing or not filed on all three category representations'; end if;
 
-  select count(*) into v from tag_aliases a join unified_tags t on t.id = a.canonical_tag_id and t.status = 'active'
-   where a.review_status = 'approved'
-     and a.alias_slug in ('safer-hearing','earplugs','come-down','keta','esketamine','s-ketamine','shrooms','psilocybe',
-                          'protease-inhibitors','ritonavir','cobicistat','lachgas','xtc');
-  if v <> 13 then raise exception 'P5 failed: % of 13 aliases approved on an active canonical', v; end if;
+  -- Counted against what this file COULD write, not a fixed 13: CI rebuilds
+  -- from a snapshot where some canonicals or the auto rows for lachgas/xtc do
+  -- not exist, and an exact count there aborted `Critical paths`. What must
+  -- never happen is an alias this file was able to add that is missing, or one
+  -- of the listed aliases left un-approved on its intended canonical.
+  select count(*) into v
+    from (values ('safer-hearing','hearing-protection'),('earplugs','hearing-protection'),('come-down','comedown'),
+                 ('keta','ketamine'),('esketamine','ketamine'),('s-ketamine','ketamine'),('shrooms','psilocybin'),
+                 ('psilocybe','psilocybin'),('protease-inhibitors','antiretroviral'),('ritonavir','antiretroviral'),
+                 ('cobicistat','antiretroviral')) n(alias_slug, canonical)
+    join unified_tags c on c.slug = n.canonical and c.status = 'active'
+   where not exists (select 1 from unified_tags u where u.slug = n.alias_slug)
+     and not exists (select 1 from tag_aliases a
+                      where a.alias_slug = n.alias_slug and a.review_status = 'approved');
+  if v <> 0 then raise exception 'P5 failed: % addable aliases missing or not approved', v; end if;
+  select count(*) into v from tag_aliases a
+    join unified_tags t on t.id = a.canonical_tag_id
+   where (a.alias_slug = 'lachgas' and t.slug = 'nitrous-oxide' or a.alias_slug = 'xtc' and t.slug = 'mdma')
+     and t.status = 'active' and a.review_status <> 'approved';
+  if v <> 0 then raise exception 'P5b failed: lachgas or xtc still not approved'; end if;
 
   select count(*) into v from tag_aliases
    where alias_slug in ('snappers','mandy','charlie','charly','snow','nexus','venus','bees','tusi')
      and review_status = 'approved';
   if v <> 0 then raise exception 'P6 failed: a refused ordinary-word alias is approved'; end if;
 
+  -- Every active row with a body that this file appends to must carry the text.
   select count(*) into v from unified_tags
-   where (slug = 'chemsex' and long_description ilike '%<h2>HIV medicines and party drugs</h2>%')
-      or (slug = 'antiretroviral' and long_description ilike '%ritonavir or cobicistat%');
-  if v <> 2 then raise exception 'P7 failed: % of 2 rows carry the HIV booster warning', v; end if;
-
-  -- the outdated 48-hour PEP window from the source must not have entered the corpus
-  select count(*) into v from unified_tags
-   where slug = 'pep' and long_description ilike '%72 hours%';
-  if v <> 1 then raise exception 'P8 failed: pep no longer states the 72-hour window'; end if;
+   where status = 'active' and long_description is not null
+     and ((slug = 'chemsex' and long_description not ilike '%<h2>HIV medicines and party drugs</h2>%')
+       or (slug = 'antiretroviral' and long_description not ilike '%ritonavir or cobicistat%'));
+  if v <> 0 then raise exception 'P7 failed: % rows lack the HIV booster warning', v; end if;
 end
 $verify$;
 

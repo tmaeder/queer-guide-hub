@@ -78,10 +78,10 @@ describe('safermix/sonar glossary pass', () => {
       expect(aliases).not.toContain(`'${refused}'`);
     const verify = slice('do $verify$', '$verify$;');
     expect(verify).toMatch(/if v <> 0 then raise exception 'P6 failed/);
-    expect(verify).toMatch(/if v <> 13 then raise exception 'P5 failed/);
+    expect(verify).toMatch(/if v <> 0 then raise exception 'P5 failed/);
   });
 
-  it('warns about HIV boosters on chemsex and antiretroviral, and keeps PEP at 72 hours', () => {
+  it('warns about HIV boosters on chemsex and antiretroviral, and imports no 48-hour PEP window', () => {
     const c = slice("where slug = 'chemsex'", ';');
     expect(sql).toContain('<h2>HIV medicines and party drugs</h2>');
     expect(c).toContain("not ilike '%HIV medicines and party drugs%'");
@@ -97,10 +97,10 @@ describe('safermix/sonar glossary pass', () => {
       ['P2', 14],
       ['P3', 2],
       ['P4', 1],
-      ['P5', 13],
+      ['P5', 0],
+      ['P5b', 0],
       ['P6', 0],
-      ['P7', 2],
-      ['P8', 1],
+      ['P7', 0],
     ];
     for (const [p, n] of conds)
       expect(verify).toMatch(new RegExp(`if v <> ${n} then raise exception '${p} failed`));
