@@ -45,7 +45,7 @@ export const EmailView = ({ email, onReply, onDelete, onArchive, delivery }: Ema
   return (
     <Card className="overflow-hidden">
       <div className="p-4 pb-4 sm:p-6 sm:pb-4">
-        <h2 className="mb-2 break-words text-base font-bold">{email.subject}</h2>
+        <h2 className="mb-2 break-words font-sans text-base font-bold">{email.subject}</h2>
         <div className="flex justify-between items-start flex-wrap gap-2">
           <div className="min-w-0 break-words">
             <p className="text-sm font-semibold">{email.from_name || email.from_address}</p>

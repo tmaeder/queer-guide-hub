@@ -1,0 +1,37 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+const bootstrapLoaded = vi.fn();
+
+vi.mock('@/index.css', () => ({}));
+vi.mock('@/utils/assetHeal', () => ({ healBootAssets: vi.fn() }));
+vi.mock('@/lib/r2ImageGuard', () => ({ installR2ImageGuard: vi.fn() }));
+vi.mock('@/initialRoute', () => ({ preloadInitialRoute: vi.fn() }));
+vi.mock('@/app-bootstrap', () => {
+  bootstrapLoaded();
+  return {};
+});
+
+describe('main boot', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    document.body.innerHTML = '';
+  });
+
+  it('imports the app even when animation frames never fire', async () => {
+    document.body.innerHTML = '<div id="root"><p>prerendered</p></div>';
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    // Fake timers would also fake requestAnimationFrame; keep it stubbed to never fire.
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
+    const raf = vi.fn();
+    vi.stubGlobal('requestAnimationFrame', raf);
+
+    await import('@/main');
+    expect(raf).toHaveBeenCalled();
+    expect(bootstrapLoaded).not.toHaveBeenCalled();
+
+    await vi.advanceTimersByTimeAsync(250);
+    vi.useRealTimers();
+    await vi.waitFor(() => expect(bootstrapLoaded).toHaveBeenCalledTimes(1));
+  });
+});
