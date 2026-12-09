@@ -9,13 +9,16 @@ import {
   Download,
   AlertTriangle,
   Clock,
+  Lock,
 } from '@/components/icons';
 import { useTranslation } from 'react-i18next';
 import { format } from 'date-fns';
 import {
   useTripDocuments,
   useDeleteDocument,
-  getDocumentDownloadUrl,
+  openDocument,
+  isEncryptedDocument,
+  DocumentLockedError,
   type TripDocument,
   type DocType,
 } from '@/hooks/useTripDocuments';
@@ -28,6 +31,8 @@ import { Badge } from '@/components/ui/badge';
 import { openPendingWindow } from '@/lib/openPendingWindow';
 import { useToast } from '@/hooks/use-toast';
 import { AddDocumentDialog } from './AddDocumentDialog';
+import { useBackupKey } from '@/hooks/useBackupKey';
+import { BackupKeyUnlock } from '@/components/security/BackupKeyUnlock';
 import {
   Dialog,
   DialogContent,
@@ -58,7 +63,10 @@ const ICON_BY_TYPE: Record<DocType, typeof FileText> = {
   other: FileText,
 };
 
-const EXPIRY_BADGE_VARIANT: Record<ExpiryLevel, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+const EXPIRY_BADGE_VARIANT: Record<
+  ExpiryLevel,
+  'default' | 'secondary' | 'destructive' | 'outline'
+> = {
   ok: 'outline',
   warning: 'secondary',
   urgent: 'destructive',
@@ -73,12 +81,25 @@ export function DocumentsList({ tripId, embedded = false, readOnly = false }: Pr
 
   const [addOpen, setAddOpen] = useState(false);
   const [deleteCandidate, setDeleteCandidate] = useState<TripDocument | null>(null);
+  // An encrypted document the member tried to open while the key was locked.
+  const [unlockFor, setUnlockFor] = useState<TripDocument | null>(null);
+  const backupKey = useBackupKey().status.data?.key ?? null;
 
   const handleDownload = async (doc: TripDocument) => {
     // Open the tab now, inside the click: Safari blocks a window.open() that
     // runs after the await below, because the click's user activation is gone.
     const pending = openPendingWindow();
-    const url = await getDocumentDownloadUrl(doc);
+    let url: string | null;
+    try {
+      url = await openDocument(doc, backupKey);
+    } catch (err) {
+      pending.close();
+      if (err instanceof DocumentLockedError) {
+        setUnlockFor(doc);
+        return;
+      }
+      url = null;
+    }
     if (!url) {
       pending.close();
       toast({
@@ -190,8 +211,17 @@ export function DocumentsList({ tripId, embedded = false, readOnly = false }: Pr
                         <Badge variant="secondary" className="capitalize">
                           {t(`docs.type.${doc.doc_type}`, doc.doc_type.replace('_', ' '))}
                         </Badge>
+                        {isEncryptedDocument(doc) && (
+                          <Badge variant="outline" className="inline-flex items-center gap-1">
+                            <Lock size={12} aria-hidden />
+                            {t('docs.list.encrypted', 'End-to-end encrypted')}
+                          </Badge>
+                        )}
                         {label && (
-                          <Badge variant={EXPIRY_BADGE_VARIANT[status.level]} className="inline-flex items-center gap-1">
+                          <Badge
+                            variant={EXPIRY_BADGE_VARIANT[status.level]}
+                            className="inline-flex items-center gap-1"
+                          >
                             {status.level === 'expired' || status.level === 'urgent' ? (
                               <AlertTriangle size={12} />
                             ) : (
@@ -202,9 +232,7 @@ export function DocumentsList({ tripId, embedded = false, readOnly = false }: Pr
                         )}
                       </div>
                       {doc.notes && (
-                        <p className="text-13 text-muted-foreground mt-0.5">
-                          {doc.notes}
-                        </p>
+                        <p className="text-13 text-muted-foreground mt-0.5">{doc.notes}</p>
                       )}
                       <p className="text-xs2 text-muted-foreground mt-0.5">
                         {t('docs.list.uploaded', 'Uploaded')}{' '}
@@ -241,10 +269,29 @@ export function DocumentsList({ tripId, embedded = false, readOnly = false }: Pr
 
       <AddDocumentDialog open={addOpen} onClose={() => setAddOpen(false)} tripId={tripId} />
 
-      <Dialog
-        open={!!deleteCandidate}
-        onOpenChange={(open) => !open && setDeleteCandidate(null)}
-      >
+      <Dialog open={!!unlockFor} onOpenChange={(open) => !open && setUnlockFor(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t('docs.unlock.title', 'Unlock your backup key')}</DialogTitle>
+            <DialogDescription>
+              {t(
+                'docs.unlock.body',
+                'This document is end-to-end encrypted. Unlock your backup key on this device to open it.',
+              )}
+            </DialogDescription>
+          </DialogHeader>
+          <BackupKeyUnlock
+            onUnlocked={() => {
+              setUnlockFor(null);
+              toast({
+                title: t('docs.unlock.done', 'Unlocked. Open the document again.'),
+              });
+            }}
+          />
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!deleteCandidate} onOpenChange={(open) => !open && setDeleteCandidate(null)}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{t('docs.delete.title', 'Delete document?')}</DialogTitle>

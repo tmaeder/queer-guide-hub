@@ -20,6 +20,7 @@ const SignOutDialog = lazy(() =>
   import('@/components/auth/SignOutDialog').then((m) => ({ default: m.SignOutDialog })),
 );
 import { clearSessionKeys, forgetDevice } from '@/lib/e2ee/session';
+import { forgetBackupKey } from '@/lib/e2ee/backupKey';
 
 /**
  * Metadata forwarded to `auth.users.raw_user_meta_data` at signup.
@@ -409,8 +410,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Shared computer: revoke and erase this browser's message key. Own
     // device: keep it, so the next sign-in here reuses it (see forgetDevice).
     if (user) {
-      if (opts?.forgetDevice !== false) await forgetDevice(user.id).catch(() => undefined);
-      else clearSessionKeys(user.id);
+      if (opts?.forgetDevice !== false) {
+        await forgetDevice(user.id).catch(() => undefined);
+        // The backup key unlocks the document vault: a shared computer keeps neither.
+        await forgetBackupKey(user.id);
+      } else clearSessionKeys(user.id);
     }
     await supabase.auth.signOut();
     setHasPasskey(false);

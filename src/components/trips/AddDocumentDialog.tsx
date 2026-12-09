@@ -22,6 +22,9 @@ import {
 } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { useUploadDocument, type DocType } from '@/hooks/useTripDocuments';
+import { useBackupKey } from '@/hooks/useBackupKey';
+import { BackupKeyUnlock } from '@/components/security/BackupKeyUnlock';
+import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { supabase } from '@/integrations/supabase/client';
 
 const MAX_FILE_BYTES = 25 * 1024 * 1024; // 25 MB — enough for a passport scan, generous for PDFs.
@@ -63,6 +66,13 @@ export function AddDocumentDialog({ open, onClose, tripId, defaultType }: Props)
   const [expiry, setExpiry] = useState('');
   const [notes, setNotes] = useState('');
   const [extracting, setExtracting] = useState(false);
+
+  // Personal documents are end-to-end encrypted when the backup key is
+  // unlocked here. Trip documents never are: trip members must open them.
+  const backup = useBackupKey().status.data;
+  const personal = tripId === null;
+  const willEncrypt = personal && backup?.state === 'unlocked';
+  const keyLocked = personal && backup?.state === 'locked';
 
   const reset = () => {
     setFile(null);
@@ -114,6 +124,8 @@ export function AddDocumentDialog({ open, onClose, tripId, defaultType }: Props)
   const autoFill = async () => {
     if (!file || extracting) return;
     if (!file.type.startsWith('image/')) return;
+    // Auto-fill reads the image on our servers: never for an encrypted document.
+    if (willEncrypt) return;
     setExtracting(true);
     try {
       const buf = await file.arrayBuffer();
@@ -167,7 +179,7 @@ export function AddDocumentDialog({ open, onClose, tripId, defaultType }: Props)
   };
 
   const submit = () => {
-    if (!file || !title.trim() || upload.isPending) return;
+    if (!file || !title.trim() || upload.isPending || keyLocked) return;
     upload.mutate(
       {
         file,
@@ -176,6 +188,7 @@ export function AddDocumentDialog({ open, onClose, tripId, defaultType }: Props)
         expiry_date: expiry || null,
         trip_id: tripId,
         notes: notes.trim() || null,
+        backupKey: willEncrypt ? (backup?.key ?? null) : null,
       },
       {
         onSuccess: () => {
@@ -199,11 +212,37 @@ export function AddDocumentDialog({ open, onClose, tripId, defaultType }: Props)
         <DialogHeader>
           <DialogTitle>{t('docs.upload.title', 'Add document')}</DialogTitle>
           <DialogDescription>
-            {t(
-              'docs.upload.description',
-              'Stored privately: only you can open it, and trip members can open documents you attach to a trip. It is not end-to-end encrypted, so Queer Guide could open it if required to.',
-            )}
+            {!personal
+              ? t(
+                  'docs.upload.descriptionTrip',
+                  'Stored privately and shared with this trip’s members. Not end-to-end encrypted, so Queer Guide could open it if required to.',
+                )
+              : willEncrypt
+                ? t(
+                    'docs.upload.descriptionEncrypted',
+                    'End-to-end encrypted: the file is encrypted in your browser with your backup key, so only you can open it. Queer Guide cannot. The title, type, expiry date and notes are not encrypted.',
+                  )
+                : keyLocked
+                  ? t(
+                      'docs.upload.descriptionLocked',
+                      'Unlock your backup key to store this document end-to-end encrypted.',
+                    )
+                  : t(
+                      'docs.upload.descriptionPlain',
+                      'Stored privately, but not end-to-end encrypted: Queer Guide could open it if required to.',
+                    )}
           </DialogDescription>
+          {personal && backup?.state === 'none' && (
+            <p className="text-sm">
+              <LocalizedLink to="/settings/security">
+                {t(
+                  'docs.upload.setUpBackupKey',
+                  'Set up a backup key to encrypt your personal documents',
+                )}
+              </LocalizedLink>
+            </p>
+          )}
+          {keyLocked && <BackupKeyUnlock />}
         </DialogHeader>
 
         <div className="flex flex-col gap-4 mt-2">
@@ -233,7 +272,7 @@ export function AddDocumentDialog({ open, onClose, tripId, defaultType }: Props)
                 <span className="text-xs text-muted-foreground">
                   {(file.size / 1024 / 1024).toFixed(2)} MB
                 </span>
-                {file.type.startsWith('image/') && (
+                {file.type.startsWith('image/') && !willEncrypt && (
                   <Button
                     variant="ghost"
                     size="sm"
@@ -314,7 +353,7 @@ export function AddDocumentDialog({ open, onClose, tripId, defaultType }: Props)
           <Button
             variant="brand"
             onClick={submit}
-            disabled={!file || !title.trim() || upload.isPending}
+            disabled={!file || !title.trim() || upload.isPending || keyLocked}
           >
             {upload.isPending
               ? t('docs.upload.uploading', 'Uploading…')
