@@ -218,3 +218,16 @@ export function useOrganisationSuggestions(query: string) {
     },
   });
 }
+
+/** After Stripe checkout: ask the server to confirm the paid session with Stripe and admit. */
+export function useConfirmMembershipPayment() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (sessionId: string) =>
+      invokeOrThrow<{ status: MembershipStatus; confirmed: boolean }>('association-membership', {
+        action: 'confirm',
+        session_id: sessionId,
+      }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['my-association-membership'] }),
+  });
+}

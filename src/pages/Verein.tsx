@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -26,6 +26,7 @@ import { useMeta } from '@/hooks/useMeta';
 import {
   formatChf,
   useApplyForMembership,
+  useConfirmMembershipPayment,
   useAssociationSettings,
   useMyMembership,
   useOrganisationSuggestions,
@@ -194,16 +195,7 @@ export default function Verein() {
         </EditorialHero>
 
         {params.get('status') === 'success' && (
-          <p
-            role="status"
-            className="flex items-start gap-4 rounded-container bg-card p-6 text-body-lg shadow-soft"
-          >
-            <Check size={20} aria-hidden="true" className="mt-1 shrink-0" />
-            {t(
-              'verein.paid',
-              'Payment received. You are a member of Verein Querverbindung. The board can revoke a new admission within 30 days; the fee is then refunded in full.',
-            )}
-          </p>
+          <PaymentReturn sessionId={params.get('session_id')} />
         )}
 
         <section className="flex flex-col gap-8">
@@ -841,5 +833,45 @@ function OrganisationField({
         </ul>
       )}
     </div>
+  );
+}
+
+/**
+ * Back from Stripe checkout. The payment is confirmed with Stripe directly, so the
+ * member is admitted even if the webhook is slow or missing.
+ */
+function PaymentReturn({ sessionId }: { sessionId: string | null }) {
+  const { t } = useTranslation();
+  const { user } = useAuth();
+  const confirm = useConfirmMembershipPayment();
+  const asked = useRef(false);
+
+  useEffect(() => {
+    if (asked.current || !user || !sessionId) return;
+    asked.current = true;
+    confirm.mutate(sessionId);
+  }, [user, sessionId, confirm]);
+
+  const admitted = confirm.data?.status === 'active';
+  const waiting = confirm.isPending || (!confirm.data && !confirm.isError);
+
+  return (
+    <p
+      role="status"
+      className="flex items-start gap-4 rounded-container bg-card p-6 text-body-lg shadow-soft"
+    >
+      <Check size={20} aria-hidden="true" className="mt-1 shrink-0" />
+      {admitted
+        ? t(
+            'verein.paid',
+            'Payment received. You are a member of Verein Querverbindung. The board can revoke a new admission within 30 days; the fee is then refunded in full.',
+          )
+        : waiting
+          ? t('verein.confirming', 'Payment received. Confirming your membership…')
+          : t(
+              'verein.confirmLater',
+              'Payment received. Your membership will show in your settings once Stripe confirms it.',
+            )}
+    </p>
   );
 }

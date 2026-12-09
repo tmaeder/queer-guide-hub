@@ -285,3 +285,24 @@ export function isMembershipEvent(event: {
     membershipIdFromMetadata(o.subscription_details?.metadata ?? null) !== null
   );
 }
+
+/**
+ * Does this Stripe Checkout session prove a paid first fee for this membership?
+ * Used when the member returns from checkout, independent of webhook delivery.
+ */
+export function checkoutSessionAdmits(
+  session: {
+    status?: string | null;
+    payment_status?: string | null;
+    mode?: string | null;
+    metadata?: Record<string, string> | null;
+  },
+  membershipId: string,
+): boolean {
+  return (
+    session.mode === 'subscription' &&
+    session.status === 'complete' &&
+    session.payment_status === 'paid' &&
+    membershipIdFromMetadata(session.metadata) === membershipId
+  );
+}

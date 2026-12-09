@@ -2,6 +2,7 @@ import { assertEquals } from 'jsr:@std/assert';
 import {
   canApply,
   canRevoke,
+  checkoutSessionAdmits,
   eventBelongsToRow,
   isMembershipEvent,
   fiscalYearEnd,
@@ -208,4 +209,14 @@ Deno.test('membership events are told apart from donations by our marker only', 
   // a donation subscription carries donor metadata, never our marker
   assertEquals(isMembershipEvent({ type: 'invoice.paid', data: { object: { subscription_details: { metadata: { donor_name: 'x' } } } } }), false);
   assertEquals(isMembershipEvent({ type: 'invoice.paid', data: { object: {} } }), false);
+});
+
+Deno.test('a returning member is admitted only by their own paid, completed session', () => {
+  const ok = { mode: 'subscription', status: 'complete', payment_status: 'paid', metadata: { kind: MEMBERSHIP_METADATA_KIND, membership_id: 'm1' } };
+  assertEquals(checkoutSessionAdmits(ok, 'm1'), true);
+  assertEquals(checkoutSessionAdmits(ok, 'm2'), false); // someone else's session
+  assertEquals(checkoutSessionAdmits({ ...ok, payment_status: 'unpaid' }, 'm1'), false);
+  assertEquals(checkoutSessionAdmits({ ...ok, status: 'open' }, 'm1'), false);
+  assertEquals(checkoutSessionAdmits({ ...ok, mode: 'payment' }, 'm1'), false); // a donation
+  assertEquals(checkoutSessionAdmits({ ...ok, metadata: { membership_id: 'm1' } }, 'm1'), false); // no marker
 });

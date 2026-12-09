@@ -7,6 +7,9 @@
 // Closed (404) while ASSOCIATION_MEMBERSHIP_ENABLED is not "true".
 import { associationStripe } from "../_shared/association-stripe.ts";
 import {
+  checkoutSessionAdmits,
+  eventBelongsToRow,
+  onPaymentSucceeded,
   fiscalYearEnd,
   isMembershipEnabled,
   type MembershipRow,
@@ -66,6 +69,39 @@ Deno.serve(async (req) => {
       .select("id, status, admitted_at, paid_through, jahresbeitrag_cents, stripe_customer_id, stripe_subscription_id")
       .eq("user_id", user.id).maybeSingle();
     if (!row) return errorResponse("No membership", 404, req);
+
+    if (action === "confirm") {
+      // The member is back from Stripe checkout: ask Stripe whether that session is
+      // paid and admit on it. Same rules as the webhook, so whichever arrives first wins.
+      const sessionId = typeof body.session_id === "string" ? body.session_id : "";
+      if (!/^cs_[A-Za-z0-9_]+$/.test(sessionId)) return errorResponse("Invalid session", 400, req);
+      const session = await associationStripe().checkout.sessions.retrieve(sessionId, {
+        expand: ["subscription"],
+      });
+      if (!checkoutSessionAdmits(session, row.id)) {
+        return jsonResponse({ status: row.status, confirmed: false }, 200, req);
+      }
+      const sub = session.subscription && typeof session.subscription !== "string"
+        ? session.subscription
+        : null;
+      const subscriptionId = sub?.id ?? (typeof session.subscription === "string" ? session.subscription : null);
+      if (!eventBelongsToRow(row.stripe_subscription_id, subscriptionId)) {
+        return jsonResponse({ status: row.status, confirmed: false }, 200, req);
+      }
+      const paidThrough = sub?.current_period_end
+        ? new Date(sub.current_period_end * 1000).toISOString()
+        : null;
+      const patch = onPaymentSucceeded(row as MembershipRow, {
+        at: new Date().toISOString(),
+        paidThrough,
+        customerId: typeof session.customer === "string" ? session.customer : session.customer?.id ?? null,
+        subscriptionId,
+      });
+      const { data: updated, error } = await db.from("association_memberships").update(patch)
+        .eq("id", row.id).select("status").single();
+      if (error) throw new Error("Failed to record the confirmed payment");
+      return jsonResponse({ status: updated.status, confirmed: true }, 200, req);
+    }
 
     if (action === "portal") {
       if (!row.stripe_customer_id) return errorResponse("No payment account", 409, req);
