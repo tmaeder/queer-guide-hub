@@ -28,8 +28,10 @@ import {
   useApplyForMembership,
   useAssociationSettings,
   useMyMembership,
+  useOrganisationSuggestions,
   type BeitragModus,
   type MembershipKategorie,
+  type OrganisationSuggestion,
 } from '@/hooks/useAssociationMembership';
 import { EDITORIAL_IMAGES } from '@/lib/editorialImages';
 import { ASSOCIATION_MEMBERSHIP_ENABLED } from '@/lib/featureFlags';
@@ -48,6 +50,10 @@ type MembershipIntent = {
   kategorie: MembershipKategorie;
   modus: Exclude<BeitragModus, 'erlassen'>;
   orgName: string;
+  /** An existing organisation record the supporting member chose from the suggestions. */
+  orgId?: string;
+  /** Supporting members: their chosen annual amount in CHF. */
+  amountChf?: number;
   consent: boolean;
   at: number;
 };
@@ -270,7 +276,11 @@ export default function Verein() {
             />
             <CategoryCard
               title={t('verein.foerder', 'Supporting member')}
-              fee={s ? formatChf(s.fee_foerder_cents) : null}
+              fee={
+                s
+                  ? t('verein.fromFee', 'from {{fee}}', { fee: formatChf(s.fee_foerder_cents) })
+                  : null
+              }
               perYear={t('verein.perYear', 'per year')}
               points={[
                 t('verein.foerderWho', 'For natural and legal persons'),
@@ -282,7 +292,7 @@ export default function Verein() {
             <p className="text-15 text-muted-foreground">
               {t(
                 'verein.reducedNote',
-                'Reduced fee for people on a low income: {{fee}} per year.',
+                'Active members on a low income pay a reduced fee of {{fee}} per year. Supporting members choose their own amount.',
                 { fee: formatChf(s.fee_reduziert_cents) },
               )}
             </p>
@@ -488,30 +498,57 @@ function JoinSection({
     intent?.modus ?? 'standard',
   );
   const [orgName, setOrgName] = useState(intent?.orgName ?? '');
+  const [orgId, setOrgId] = useState<string | null>(intent?.orgId ?? null);
   const [consent, setConsent] = useState(intent?.consent ?? false);
+  // Supporting members choose their amount (whole francs, at least the minimum).
+  const [amountChf, setAmountChf] = useState<string>(
+    intent?.amountChf ? String(intent.amountChf) : '',
+  );
   const resumed = !!user && !!intent && params.get('continue') === '1';
 
   const s = settings;
+  const minSupportChf = s ? s.fee_foerder_cents / 100 : null;
+  const chosenChf = Number(amountChf);
+  const supportValid =
+    kategorie !== 'foerder' ||
+    amountChf === '' ||
+    (Number.isInteger(chosenChf) &&
+      minSupportChf !== null &&
+      chosenChf >= minSupportChf &&
+      chosenChf <= 10000);
   const fee = !s
     ? null
-    : modus === 'reduziert'
-      ? s.fee_reduziert_cents
-      : kategorie === 'aktiv'
-        ? s.fee_aktiv_cents
-        : s.fee_foerder_cents;
+    : kategorie === 'foerder'
+      ? amountChf !== '' && supportValid
+        ? chosenChf * 100
+        : s.fee_foerder_cents
+      : modus === 'reduziert'
+        ? s.fee_reduziert_cents
+        : s.fee_aktiv_cents;
+  const intentNow = (): MembershipIntent => ({
+    kategorie,
+    modus: kategorie === 'foerder' ? 'standard' : modus,
+    orgName,
+    orgId: kategorie === 'foerder' ? (orgId ?? undefined) : undefined,
+    consent,
+    amountChf: kategorie === 'foerder' && fee ? fee / 100 : undefined,
+    at: Date.now(),
+  });
   const live = mine.data && ['pending', 'active', 'lapsed'].includes(mine.data.status);
 
   const submit = async () => {
     if (!user) {
       // Account first: keep the choices, go through sign-up, come back here to pay.
-      writeIntent({ kategorie, modus, orgName, consent, at: Date.now() });
+      writeIntent(intentNow());
       navigate(`/auth?mode=signup&redirect=${encodeURIComponent(JOIN_RETURN)}`);
       return;
     }
     try {
       const res = await apply.mutateAsync({
         kategorie,
-        beitrag_modus: modus,
+        beitrag_modus: kategorie === 'foerder' ? 'standard' : modus,
+        amount_cents: kategorie === 'foerder' && fee ? fee : undefined,
+        organization_id: kategorie === 'foerder' && orgId ? orgId : undefined,
         organisation_name: kategorie === 'foerder' && orgName.trim() ? orgName.trim() : undefined,
         consent_public_name: consent,
       });
@@ -591,38 +628,77 @@ function JoinSection({
               </fieldset>
 
               {kategorie === 'foerder' && (
-                <div className="max-w-form">
-                  <Label htmlFor="verein-org">
-                    {t('verein.orgName', 'Organisation (optional, if you join as a legal person)')}
-                  </Label>
-                  <Input
-                    id="verein-org"
-                    maxLength={200}
-                    value={orgName}
-                    onChange={(e) => setOrgName(e.target.value)}
-                    className="mt-1"
-                  />
-                </div>
+                <OrganisationField
+                  name={orgName}
+                  linkedId={orgId}
+                  onType={(v) => {
+                    setOrgName(v);
+                    setOrgId(null);
+                  }}
+                  onPick={(o) => {
+                    setOrgName(o.title);
+                    setOrgId(o.id);
+                  }}
+                />
               )}
 
-              <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
-                <legend className="mb-2 text-15 font-bold">{t('verein.fee', 'Annual fee')}</legend>
-                <div className="flex flex-wrap gap-2">
-                  {(['standard', 'reduziert'] as const).map((m) => (
-                    <OptionTile
-                      key={m}
-                      name="beitrag_modus"
-                      value={m}
-                      checked={modus === m}
-                      onChange={() => setModus(m)}
-                    >
-                      {m === 'standard'
-                        ? t('verein.feeStandard', 'Standard fee')
-                        : t('verein.feeReduced', 'Reduced fee')}
-                    </OptionTile>
-                  ))}
+              {kategorie === 'foerder' ? (
+                <div className="max-w-form">
+                  <Label htmlFor="verein-amount" className="text-15 font-bold">
+                    {t('verein.amountLabel', 'Your annual amount (CHF)')}
+                  </Label>
+                  <Input
+                    id="verein-amount"
+                    type="number"
+                    inputMode="numeric"
+                    min={minSupportChf ?? undefined}
+                    max={10000}
+                    step={1}
+                    placeholder={minSupportChf ? String(minSupportChf) : undefined}
+                    value={amountChf}
+                    onChange={(e) => setAmountChf(e.target.value)}
+                    aria-invalid={!supportValid}
+                    aria-describedby="verein-amount-hint"
+                    className="mt-1"
+                  />
+                  <p
+                    id="verein-amount-hint"
+                    className={cn(
+                      'mt-1 text-13',
+                      supportValid ? 'text-muted-foreground' : 'text-destructive',
+                    )}
+                  >
+                    {t(
+                      'verein.amountHint',
+                      'At least {{min}}, in whole francs. Any amount above is welcome.',
+                      {
+                        min: minSupportChf ? formatChf(minSupportChf * 100) : '',
+                      },
+                    )}
+                  </p>
                 </div>
-              </fieldset>
+              ) : (
+                <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+                  <legend className="mb-2 text-15 font-bold">
+                    {t('verein.fee', 'Annual fee')}
+                  </legend>
+                  <div className="flex flex-wrap gap-2">
+                    {(['standard', 'reduziert'] as const).map((m) => (
+                      <OptionTile
+                        key={m}
+                        name="beitrag_modus"
+                        value={m}
+                        checked={modus === m}
+                        onChange={() => setModus(m)}
+                      >
+                        {m === 'standard'
+                          ? t('verein.feeStandard', 'Standard fee')
+                          : t('verein.feeReduced', 'Reduced fee')}
+                      </OptionTile>
+                    ))}
+                  </div>
+                </fieldset>
+              )}
 
               <label className="flex items-start gap-2">
                 <Checkbox
@@ -650,7 +726,11 @@ function JoinSection({
               <p className="text-13 text-muted-foreground">
                 {t('verein.payHint', 'Per year. Card or other methods offered at checkout.')}
               </p>
-              <Button onClick={submit} disabled={apply.isPending || !fee} className="w-full">
+              <Button
+                onClick={submit}
+                disabled={apply.isPending || !fee || !supportValid}
+                className="h-auto min-h-11 w-full whitespace-normal py-2 text-center"
+              >
                 {user
                   ? t('verein.submitPay', 'Apply and pay')
                   : t('verein.submitSignup', 'Create account and continue to payment')}
@@ -661,7 +741,7 @@ function JoinSection({
                   <button
                     type="button"
                     onClick={() => {
-                      writeIntent({ kategorie, modus, orgName, consent, at: Date.now() });
+                      writeIntent(intentNow());
                       navigate(`/auth?redirect=${encodeURIComponent(JOIN_RETURN)}`);
                     }}
                     className="min-h-0 font-bold text-foreground underline underline-offset-4"
@@ -675,5 +755,90 @@ function JoinSection({
         </div>
       )}
     </section>
+  );
+}
+
+/**
+ * Organisation name with suggestions from the organisations already on Queer Guide.
+ * Picking one links the membership to that record; free text stays possible for an
+ * organisation that is not listed yet.
+ */
+function OrganisationField({
+  name,
+  linkedId,
+  onType,
+  onPick,
+}: {
+  name: string;
+  linkedId: string | null;
+  onType: (value: string) => void;
+  onPick: (org: OrganisationSuggestion) => void;
+}) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const { data: suggestions = [] } = useOrganisationSuggestions(linkedId ? '' : name);
+  const showList = open && !linkedId && name.trim().length >= 2 && suggestions.length > 0;
+
+  return (
+    <div className="relative max-w-form">
+      <Label htmlFor="verein-org">
+        {t('verein.orgName', 'Organisation (optional, if you join as a legal person)')}
+      </Label>
+      <Input
+        id="verein-org"
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded={showList}
+        aria-controls="verein-org-list"
+        autoComplete="off"
+        maxLength={200}
+        value={name}
+        onChange={(e) => {
+          onType(e.target.value);
+          setOpen(true);
+        }}
+        onFocus={() => setOpen(true)}
+        onBlur={() => setTimeout(() => setOpen(false), 150)}
+        className="mt-1"
+      />
+      {linkedId ? (
+        <p className="mt-1 flex items-center gap-2 text-13 text-muted-foreground">
+          <Check size={14} aria-hidden="true" />
+          {t('verein.orgLinked', 'Linked to the organisation on Queer Guide')}
+        </p>
+      ) : (
+        name.trim().length >= 2 && (
+          <p className="mt-1 text-13 text-muted-foreground">
+            {t('verein.orgHint', 'Pick your organisation if it is listed, or keep typing.')}
+          </p>
+        )
+      )}
+      {showList && (
+        <ul
+          id="verein-org-list"
+          role="listbox"
+          className="absolute z-20 mt-1 w-full overflow-hidden rounded-element bg-card p-1 shadow-soft-lg"
+        >
+          {suggestions.map((o) => (
+            <li key={o.id} role="option" aria-selected={false}>
+              <button
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => {
+                  onPick(o);
+                  setOpen(false);
+                }}
+                className="flex min-h-11 w-full items-center justify-between gap-4 rounded-element px-4 py-2 text-left text-15 hover:bg-surface-container-high focus-visible:bg-surface-container-high focus-visible:outline-none"
+              >
+                <span className="font-bold">{o.title}</span>
+                <span className="text-13 text-muted-foreground">
+                  {[o.city, o.country].filter(Boolean).join(', ')}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }

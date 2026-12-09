@@ -1,4 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { fetchAutocomplete } from '@/lib/searchClient';
 import { supabase } from '@/integrations/supabase/client';
 
 export type MembershipKategorie = 'aktiv' | 'foerder';
@@ -39,6 +40,8 @@ export interface BoardMembershipRow {
   beitrag_modus: BeitragModus;
   jahresbeitrag_cents: number;
   organisation_name: string | null;
+  organization_id: string | null;
+  organization_slug: string | null;
   consent_public_name: boolean;
   paid_through: string | null;
   last_payment_at: string | null;
@@ -57,6 +60,10 @@ export interface MembershipApplication {
   beitrag_modus: BeitragModus;
   organisation_name?: string;
   consent_public_name: boolean;
+  /** Supporting members: chosen annual amount in Rappen (minimum enforced server-side). */
+  amount_cents?: number;
+  /** Supporting members joining as an existing organisation record. */
+  organization_id?: string;
 }
 
 /** CHF amount from Rappen, e.g. 5000 -> "CHF 50". */
@@ -180,5 +187,34 @@ export function useDecideMembership() {
         ...input,
       }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['association-board-memberships'] }),
+  });
+}
+
+export interface OrganisationSuggestion {
+  id: string;
+  title: string;
+  city: string | null;
+  country: string | null;
+  slug: string | null;
+}
+
+/** Existing organisations matching what a supporting member types (public search index). */
+export function useOrganisationSuggestions(query: string) {
+  const q = query.trim();
+  return useQuery({
+    queryKey: ['association-org-suggestions', q],
+    enabled: q.length >= 2,
+    placeholderData: keepPreviousData,
+    staleTime: 60_000,
+    queryFn: async ({ signal }): Promise<OrganisationSuggestion[]> => {
+      const hits = await fetchAutocomplete(q, ['organization'], 6, signal);
+      return hits.map((h) => ({
+        id: h.id,
+        title: String(h.title ?? h.name ?? ''),
+        city: typeof h.city === 'string' ? h.city : null,
+        country: typeof h.country === 'string' ? h.country : null,
+        slug: typeof h.slug === 'string' ? h.slug : null,
+      }));
+    },
   });
 }

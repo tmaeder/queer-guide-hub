@@ -49,14 +49,25 @@ export function isMembershipEnabled(env: (k: string) => string | undefined): boo
 }
 
 /** The fee is decided server-side; the client only picks category and mode. */
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Upper bound for a self-chosen supporting amount (CHF 10,000) — a typo guard. */
+export const MAX_SUPPORTING_CENTS = 1_000_000;
+
+/**
+ * The fee is decided server-side. Active members pay the fixed (or reduced) fee.
+ * Supporting members choose their amount; `fee_foerder_cents` is the minimum.
+ */
 export function membershipFee(
   kategorie: Kategorie,
   modus: BeitragModus,
   s: AssociationSettings,
+  chosenCents?: number | null,
 ): number {
   if (modus === 'erlassen') return 0;
+  if (kategorie === 'foerder') return Math.max(s.fee_foerder_cents, chosenCents ?? 0);
   if (modus === 'reduziert') return s.fee_reduziert_cents;
-  return kategorie === 'aktiv' ? s.fee_aktiv_cents : s.fee_foerder_cents;
+  return s.fee_aktiv_cents;
 }
 
 export interface ApplicationInput {
@@ -64,6 +75,8 @@ export interface ApplicationInput {
   beitrag_modus?: unknown;
   organisation_name?: unknown;
   consent_public_name?: unknown;
+  amount_cents?: unknown;
+  organization_id?: unknown;
 }
 
 export type ParsedApplication =
@@ -73,6 +86,10 @@ export type ParsedApplication =
       beitrag_modus: Exclude<BeitragModus, 'erlassen'>;
       organisation_name: string | null;
       consent_public_name: boolean;
+      /** Supporting members only: the amount they chose (minimum checked against settings). */
+      amount_cents: number | null;
+      /** Supporting members: an existing organisation record they join as (verified server-side). */
+      organization_id: string | null;
     }
   | { ok: false; error: string };
 
@@ -91,12 +108,29 @@ export function parseApplication(input: ApplicationInput): ParsedApplication {
   if (org && kategorie !== 'foerder') {
     return { ok: false, error: 'only supporting members can join as an organisation' };
   }
+  const orgId = typeof input.organization_id === 'string' ? input.organization_id : null;
+  if (orgId !== null && (kategorie !== 'foerder' || !UUID_RE.test(orgId))) {
+    return { ok: false, error: 'invalid organization_id' };
+  }
+  if (kategorie === 'foerder' && modus === 'reduziert') {
+    return { ok: false, error: 'supporting members choose their own amount' };
+  }
+  let amount: number | null = null;
+  if (kategorie === 'foerder' && input.amount_cents != null) {
+    const a = input.amount_cents;
+    if (typeof a !== 'number' || !Number.isInteger(a) || a <= 0 || a > MAX_SUPPORTING_CENTS) {
+      return { ok: false, error: 'invalid amount' };
+    }
+    amount = a;
+  }
   return {
     ok: true,
     kategorie,
     beitrag_modus: modus,
     organisation_name: org || null,
     consent_public_name: input.consent_public_name === true,
+    amount_cents: amount,
+    organization_id: orgId,
   };
 }
 

@@ -38,7 +38,19 @@ export async function handleMembershipCheckout(req: Request, body: Record<string
   if (settingsError || !settings) throw new Error("association_settings missing");
   if (!canApply(existing)) return errorResponse("You already have a membership", 409, req);
 
-  const fee = membershipFee(app.kategorie, app.beitrag_modus, settings);
+  if (app.amount_cents != null && app.amount_cents < settings.fee_foerder_cents) {
+    return errorResponse("Supporting membership starts at the minimum amount", 400, req);
+  }
+  const fee = membershipFee(app.kategorie, app.beitrag_modus, settings, app.amount_cents);
+
+  // A linked organisation must exist and be visible; its own name is what the board sees.
+  let organisationName = app.organisation_name;
+  if (app.organization_id) {
+    const { data: org } = await db.from("organizations").select("id, name")
+      .eq("id", app.organization_id).eq("safety_gated", false).maybeSingle();
+    if (!org) return errorResponse("Organisation not found", 400, req);
+    organisationName = org.name;
+  }
   // Every membership is paid; a zero fee here is a settings error, not a free membership.
   if (fee <= 0) throw new Error("association_settings: membership fee must be positive");
   const now = new Date().toISOString();
@@ -47,7 +59,8 @@ export async function handleMembershipCheckout(req: Request, body: Record<string
     kategorie: app.kategorie,
     beitrag_modus: app.beitrag_modus,
     jahresbeitrag_cents: fee,
-    organisation_name: app.organisation_name,
+    organisation_name: organisationName,
+    organization_id: app.organization_id,
     consent_public_name: app.consent_public_name,
     status: "pending",
     admitted_at: null,

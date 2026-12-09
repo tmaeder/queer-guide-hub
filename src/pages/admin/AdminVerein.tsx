@@ -111,7 +111,8 @@ export default function AdminVerein() {
                 <tr key={r.id} className="border-t border-border">
                   <td className="p-2">
                     {r.display_name ?? r.email}
-                    {r.organisation_name ? ` (${r.organisation_name})` : ''}
+                    {r.organisation_name ? ' · ' : ''}
+                    {r.organisation_name && <OrgName row={r} />}
                   </td>
                   <td className="p-2">{r.kategorie}</td>
                   <td className="p-2">
@@ -159,7 +160,8 @@ function Decision({ row, kind }: { row: BoardMembershipRow; kind: 'waiver' | 're
       <div>
         <p className="font-bold">
           {row.display_name ?? row.email}
-          {row.organisation_name ? ` · ${row.organisation_name}` : ''}
+          {row.organisation_name ? ' · ' : ''}
+          {row.organisation_name && <OrgName row={row} />}
         </p>
         <p className="text-13 text-muted-foreground">
           {row.email} · {row.kategorie} ·{' '}
@@ -223,4 +225,16 @@ function Decision({ row, kind }: { row: BoardMembershipRow; kind: 'waiver' | 're
       </div>
     </div>
   );
+}
+
+/** Organisation as typed, or a link when it points at an existing organisation record. */
+function OrgName({ row }: { row: BoardMembershipRow }) {
+  if (row.organization_slug) {
+    return (
+      <a href={`/organizations/${row.organization_slug}`} target="_blank" rel="noreferrer">
+        {row.organisation_name}
+      </a>
+    );
+  }
+  return <>{row.organisation_name} (not linked)</>;
 }
