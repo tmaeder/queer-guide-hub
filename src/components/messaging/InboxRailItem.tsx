@@ -22,6 +22,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import type { InboxItem } from '@/hooks/useInboxFeed';
+import { railTime } from '@/lib/railTime';
 
 const KIND_ICON = {
   chat: MessageCircle,
@@ -90,14 +91,7 @@ export function InboxRailItem({
   const { t, i18n } = useTranslation();
   const date = new Date(item.ts);
   const validDate = !Number.isNaN(date.getTime());
-  const timestamp = validDate
-    ? new Intl.DateTimeFormat(i18n?.language, {
-        month: 'short',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      }).format(date)
-    : '';
+  const timestamp = validDate ? railTime(date, new Date(), i18n?.language) : '';
   const isChat = item.kind === 'chat';
   const isMatch = isChat && item.subtype === 'match';
   const Icon = KIND_ICON[item.kind];
@@ -107,7 +101,7 @@ export function InboxRailItem({
   return (
     <div
       className={cn(
-        'group relative flex w-full items-start gap-2 border-b border-border-hairline p-4 text-left transition-colors hover:bg-muted/50 md:p-4',
+        'group relative flex w-full items-start gap-2 border-b border-border-hairline p-4 text-left transition-colors hover:bg-muted/50',
         item.unread && 'bg-muted/30',
         active && 'bg-muted',
       )}
@@ -148,7 +142,7 @@ export function InboxRailItem({
           </span>
         )}
         <span className="min-w-0 flex-1">
-          <span className="flex items-center justify-between gap-2">
+          <span className="flex items-baseline justify-between gap-2">
             <span
               className={cn(
                 'flex min-w-0 items-center gap-1 truncate text-15',
@@ -170,6 +164,28 @@ export function InboxRailItem({
                 </span>
               )}
             </span>
+            {validDate && (
+              <time
+                dateTime={item.ts}
+                title={date.toLocaleString(i18n?.language)}
+                className={cn(
+                  'shrink-0 text-2xs tabular-nums',
+                  item.unread ? 'font-semibold text-foreground' : 'text-muted-foreground',
+                )}
+              >
+                {timestamp}
+              </time>
+            )}
+          </span>
+          <span className="mt-1 flex items-center justify-between gap-2">
+            <span
+              className={cn(
+                'min-w-0 truncate text-13',
+                item.unread ? 'font-medium text-foreground' : 'text-muted-foreground',
+              )}
+            >
+              {preview}
+            </span>
             {item.unread &&
               (item.unread_count > 0 ? (
                 <span
@@ -190,23 +206,6 @@ export function InboxRailItem({
                 />
               ))}
           </span>
-          <span
-            className={cn(
-              'mt-1 block truncate text-13',
-              item.unread ? 'font-medium text-foreground' : 'text-muted-foreground',
-            )}
-          >
-            {preview}
-          </span>
-          {validDate && (
-            <time
-              dateTime={item.ts}
-              title={date.toLocaleString(i18n?.language)}
-              className="mt-1 block text-2xs tabular-nums text-muted-foreground"
-            >
-              {timestamp}
-            </time>
-          )}
         </span>
       </button>
 

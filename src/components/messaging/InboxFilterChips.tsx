@@ -61,13 +61,13 @@ export function InboxFilterChips({
   return (
     <div className="min-w-0 space-y-2">
       <Tabs value={primary} onValueChange={(next) => onChange(next as InboxFilter)}>
-        <div className="overflow-x-auto">
+        <div className="no-scrollbar overflow-x-auto">
           <TabsList
             aria-label={t('inbox.filter.categories', { defaultValue: 'Inbox categories' })}
             className="h-auto min-w-max"
           >
             {filters.map(({ key, label }) => (
-              <TabsTrigger key={key} value={key} className="min-h-11">
+              <TabsTrigger key={key} value={key} className="min-h-11 px-2.5 sm:px-4">
                 {label}
                 {badge(key)}
               </TabsTrigger>
@@ -79,7 +79,7 @@ export function InboxFilterChips({
         <div
           role="group"
           aria-label={t('inbox.filter.context', { defaultValue: 'Filter this category' })}
-          className="flex gap-1 overflow-x-auto"
+          className="no-scrollbar flex gap-1 overflow-x-auto"
         >
           {lenses.map(({ key, label }) => (
             <button

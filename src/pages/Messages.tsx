@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { AuthGate } from '@/components/layout/AuthGate';
@@ -38,6 +38,28 @@ export default function Messages() {
     if (wantsPeople) navigate('/meet', { replace: true });
   }, [wantsPeople, navigate]);
 
+  // The inbox fills the viewport below its own top edge, which moves with the
+  // breadcrumb, the title row and the filter's second row. Measured, not a
+  // constant: a constant cut the card off on desktop and ran it under the
+  // phone dock.
+  const [pane, setPane] = useState<HTMLDivElement | null>(null);
+  useLayoutEffect(() => {
+    if (!pane) return;
+    const publish = () =>
+      pane.style.setProperty(
+        '--inbox-top',
+        `${Math.round(pane.getBoundingClientRect().top + window.scrollY)}px`,
+      );
+    publish();
+    const observer = new ResizeObserver(publish);
+    if (pane.previousElementSibling) observer.observe(pane.previousElementSibling);
+    window.addEventListener('resize', publish);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', publish);
+    };
+  }, [pane]);
+
   const setFilter = (next: InboxFilter) => {
     const params = new URLSearchParams(searchParams);
     if (next === 'all') params.delete('filter');
@@ -59,19 +81,19 @@ export default function Messages() {
             </h1>
             <InboxFilterChips value={filter} onChange={setFilter} />
           </div>
-          {/* Fill the viewport below the pinned header; on phones also clear
-              the floating dock. min-h keeps the split usable on short screens. */}
-          <MessagingInterface
-            filter={filter}
-            search={searchParams.get('q') ?? ''}
-            onSearchChange={(value) => {
-              const next = new URLSearchParams(searchParams);
-              if (value) next.set('q', value);
-              else next.delete('q');
-              setSearchParams(next, { replace: true });
-            }}
-            className="h-[calc(100dvh-var(--header-pinned-bottom)-12rem)] min-h-80 md:h-[calc(100dvh-var(--header-pinned-bottom)-8rem)]"
-          />
+          <div ref={setPane}>
+            <MessagingInterface
+              filter={filter}
+              search={searchParams.get('q') ?? ''}
+              onSearchChange={(value) => {
+                const next = new URLSearchParams(searchParams);
+                if (value) next.set('q', value);
+                else next.delete('q');
+                setSearchParams(next, { replace: true });
+              }}
+              className="h-[calc(100dvh-var(--inbox-top,14rem)-var(--dock-clearance,0px)-1rem)] min-h-80"
+            />
+          </div>
         </div>
       </AuthGate>
     </PageContainer>

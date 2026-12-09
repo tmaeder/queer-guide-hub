@@ -18,6 +18,7 @@ vi.mock('react-i18next', () => ({
 }));
 
 import { InboxRailItem } from '../InboxRailItem';
+import { railTime } from '@/lib/railTime';
 
 const baseItem: InboxItem = {
   id: 'conv_1',
@@ -49,5 +50,30 @@ describe('InboxRailItem — match indicator', () => {
       <InboxRailItem item={{ ...baseItem, subtype: 'match' }} active={false} onSelect={() => {}} />,
     );
     expect(screen.getByText('Match')).toBeTruthy();
+  });
+});
+
+describe('railTime', () => {
+  const now = new Date(2026, 11, 9, 15, 0);
+  const fmt = (o: Intl.DateTimeFormatOptions, d: Date) =>
+    new Intl.DateTimeFormat('en', o).format(d);
+
+  it('shows the time for today', () => {
+    const d = new Date(2026, 11, 9, 8, 5);
+    expect(railTime(d, now, 'en')).toBe(fmt({ hour: 'numeric', minute: '2-digit' }, d));
+  });
+
+  it('shows the weekday within the last week', () => {
+    const d = new Date(2026, 11, 3, 23, 0);
+    expect(railTime(d, now, 'en')).toBe(fmt({ weekday: 'short' }, d));
+  });
+
+  it('shows month and day earlier this year', () => {
+    const d = new Date(2026, 11, 2, 12, 0);
+    expect(railTime(d, now, 'en')).toBe('Dec 2');
+  });
+
+  it('adds the year for older items', () => {
+    expect(railTime(new Date(2025, 0, 5), now, 'en')).toBe('Jan 5, 2025');
   });
 });

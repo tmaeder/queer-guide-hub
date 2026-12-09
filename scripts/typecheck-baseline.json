@@ -1,6 +1,6 @@
 {
   "project": "tsconfig.app.json",
-  "total": 558,
+  "total": 555,
   "files": {
     "src/assets/intimate/pictograms.tsx": {
       "TS2503": 2
@@ -176,9 +176,6 @@
     },
     "src/components/hotels/__tests__/HotelFilters.test.tsx": {
       "TS2322": 1
-    },
-    "src/components/inbox/EmailView.tsx": {
-      "TS2339": 3
     },
     "src/components/map/EntityMap.impl.tsx": {
       "TS2322": 6,
