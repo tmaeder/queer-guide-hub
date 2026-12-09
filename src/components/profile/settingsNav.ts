@@ -10,15 +10,25 @@ import {
   ShieldCheck,
   User,
   UserRound,
+  Users,
 } from '@/components/icons';
 import { useTranslation } from 'react-i18next';
-import type { ProfileEditorSection, SettingsSection } from '@/lib/profileEditing';
+import {
+  SETTINGS_SECTIONS,
+  type ProfileEditorSection,
+  type SettingsSection,
+} from '@/lib/profileEditing';
 
 /** Settings groups: who you are, how the site works for you, your account. */
 export const SETTINGS_GROUPS: { label: string; sections: SettingsSection[] }[] = [
   { label: 'You', sections: ['profile', 'body', 'identity', 'dating'] },
   { label: 'Preferences', sections: ['travel', 'notifications', 'display'] },
-  { label: 'Account', sections: ['privacy', 'security', 'verification', 'data'] },
+  {
+    label: 'Account',
+    sections: ['privacy', 'security', 'verification', 'data', 'membership'].filter((s) =>
+      SETTINGS_SECTIONS.includes(s as SettingsSection),
+    ) as SettingsSection[],
+  },
 ];
 
 export const SETTINGS_NAV: Record<SettingsSection, { label: string; icon: typeof User }> = {
@@ -33,6 +43,7 @@ export const SETTINGS_NAV: Record<SettingsSection, { label: string; icon: typeof
   display: { label: 'Language & display', icon: Palette },
   verification: { label: 'Verification', icon: ShieldCheck },
   data: { label: 'Your data', icon: Download },
+  membership: { label: 'Association', icon: Users },
 };
 
 /** Translated section titles (literal keys, so the dead-key check can see them). */
@@ -50,6 +61,7 @@ export function useSettingsSectionTitles(): Record<ProfileEditorSection, string>
     display: t('settings.sections.display.title', 'Language & display'),
     verification: t('settings.sections.verification.title', 'Verification'),
     data: t('settings.sections.data.title', 'Your data'),
+    membership: t('settings.sections.membership.title', 'Association'),
     avatar: t('settings.sections.avatar.title', 'Your avatar'),
   };
 }

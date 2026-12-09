@@ -21,6 +21,7 @@ import { BasicInfoTab } from '@/components/profile/settings/BasicInfoTab';
 import { IdentityTab } from '@/components/profile/settings/IdentityTab';
 import { PrivacyTab } from '@/components/profile/settings/PrivacyTab';
 import { DangerZone } from '@/components/profile/settings/DangerZone';
+import MembershipSettings from '@/components/profile/MembershipSettings';
 import { VerificationTab } from '@/components/profile/settings/VerificationTab';
 import { ModerationSettings } from '@/components/profile/settings/ModerationSettings';
 import { BlueskyConnect } from '@/components/profile/settings/BlueskyConnect';
@@ -226,6 +227,10 @@ function ProfileSettingsContent({
     data: t(
       'settings.sections.data.description',
       'Download everything we hold about you, or delete your account.',
+    ),
+    membership: t(
+      'settings.sections.membership.description',
+      'Your membership of the Queer Guide association: status, invoices, resignation.',
     ),
     avatar: t('settings.sections.avatar.description', 'Choose how your profile appears.'),
   };
@@ -567,6 +572,8 @@ function ProfileSettingsContent({
       </>
     ) : section === 'verification' ? (
       <VerificationTab socialAccounts={px?.social_accounts} />
+    ) : section === 'membership' ? (
+      <MembershipSettings />
     ) : section === 'notifications' ? (
       <>
         <InboxPostSettings />

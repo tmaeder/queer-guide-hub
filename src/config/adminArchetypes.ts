@@ -164,6 +164,12 @@ export const ADMIN_ARCHETYPES: AdminArchetypeEntry[] = [
   },
   { path: 'content/organizations', archetype: 'A', title: 'Organisations', adopted: true },
   { path: 'business', archetype: 'A', title: 'Organisations', adopted: true },
+  {
+    path: 'verein',
+    archetype: 'A',
+    title: 'Association members',
+    caveat: 'Confidential member register; admission decisions inline, behind a feature flag.',
+  },
   { path: 'audit', archetype: 'A', title: 'Audit log', adopted: true },
   {
     path: 'media',

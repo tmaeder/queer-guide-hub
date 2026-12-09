@@ -516,6 +516,8 @@ export const ADMIN_ROUTE_ROLE_OVERRIDES: Record<string, AdminRole> = {
   '/admin/editorial-tools': 'admin',
   '/admin/settings': 'moderator',
   '/admin/business': 'admin',
+  // Confidential member register (statutes Art. 13): the board only.
+  '/admin/verein': 'admin',
   // Controlled vocabularies — the tier the "Vocabularies" nav row intends.
   '/admin/content/venue_services': 'moderator',
   '/admin/content/event_types': 'moderator',

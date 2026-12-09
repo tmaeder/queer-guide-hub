@@ -137,6 +137,7 @@ const STATIC_PAGES = new Set([
   'Contact',
   'Donate',
   'ExtensionInstall',
+  'Verein',
   'FeedbackBoard',
   'NotFound',
   'Page',

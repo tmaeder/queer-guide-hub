@@ -8,11 +8,14 @@ import {
   buildRenewalDonation,
   isRenewalInvoice,
 } from "./helpers.ts";
+import { handleMembershipEvent } from "./membership.ts";
 
 const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!, {
   apiVersion: "2024-12-18.acacia",
 });
 const webhookSecret = Deno.env.get("STRIPE_WEBHOOK_SECRET")!;
+// The association (Verein) has its own Stripe account and so its own endpoint secret.
+const associationWebhookSecret = Deno.env.get("STRIPE_ASSOCIATION_WEBHOOK_SECRET");
 const cryptoProvider = Stripe.createSubtleCryptoProvider();
 
 Deno.serve(async (req) => {
@@ -27,21 +30,40 @@ Deno.serve(async (req) => {
     return new Response("Missing stripe-signature header", { status: 400 });
   }
 
+  const verify = (secret: string) =>
+    stripe.webhooks.constructEventAsync(body, signature, secret, undefined, cryptoProvider);
   let event: Stripe.Event;
+  let fromAssociation = false;
   try {
-    event = await stripe.webhooks.constructEventAsync(
-      body,
-      signature,
-      webhookSecret,
-      undefined,
-      cryptoProvider,
-    );
+    event = await verify(webhookSecret);
   } catch (err) {
-    console.error("Webhook signature verification failed:", err);
-    return new Response("Invalid signature", { status: 400 });
+    try {
+      if (!associationWebhookSecret) throw err;
+      event = await verify(associationWebhookSecret);
+      fromAssociation = true;
+    } catch (err2) {
+      console.error("Webhook signature verification failed:", err2);
+      return new Response("Invalid signature", { status: 400 });
+    }
   }
 
   const supabase = getServiceClient();
+
+  // Membership events are only trusted from the association account, and never
+  // touch the donations table.
+  if (fromAssociation) {
+    try {
+      await handleMembershipEvent(supabase, event);
+    } catch (err) {
+      console.error("Membership webhook processing error:", err);
+      reportApiError("stripe-webhook", err, { endpoint: "/functions/v1/stripe-webhook" });
+      return new Response("Webhook processing failed", { status: 500 });
+    }
+    return new Response(JSON.stringify({ received: true }), {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
 
   const track = async (conversion: ConversionInput | null) => {
     if (!conversion) return;

@@ -149,6 +149,7 @@ const AdminFeedback = lazyRetry(() => import('./pages/admin/feedback'));
 const AdminNotFound = lazyRetry(() => import('./pages/admin/AdminNotFound'));
 const AdminAffiliate = lazyRetry(() => import('./pages/admin/AdminAffiliate'));
 const AdminBusiness = lazyRetry(() => import('./pages/admin/AdminBusiness'));
+const AdminVerein = lazyRetry(() => import('./pages/admin/AdminVerein'));
 const OrganisationsWorkspace = lazyRetry(() => import('./pages/admin/OrganisationsWorkspace'));
 
 // CMS components rendered as admin views
@@ -212,6 +213,7 @@ const TripWorkspace = lazyRetry(() => import('./pages/trips/TripWorkspace'));
 const SharedTripPage = lazyRetry(() => import('./pages/trips/SharedTripPage'));
 const TripSubrouteRedirect = lazyRetry(() => import('./pages/trips/TripSubrouteRedirect'));
 const Donate = lazyRetry(() => import('./pages/Donate'));
+const Verein = lazyRetry(() => import('./pages/Verein'));
 const Technical = lazyRetry(() => import('./pages/Technical'));
 const Sitemap = lazyRetry(() => import('./pages/Sitemap'));
 const ContributePage = lazyRetry(() => import('./pages/ContributePage'));
@@ -447,6 +449,7 @@ export const AppRoutes = () => {
           />
           <Route path="business" element={<AdminBusiness />} />
           <Route path="business/:id" element={<AdminBusiness />} />
+          <Route path="verein" element={<AdminVerein />} />
           <Route path="maps" element={<Navigate to="/admin" replace />} />
           <Route path="security" element={<SecurityMonitoringDashboard />} />
           <Route path="cloudflare" element={<CloudflareDashboard />} />
@@ -965,6 +968,7 @@ export const AppRoutes = () => {
           <Route path="ressources" element={<Navigate to="/tags" replace />} />
           <Route path="ressources/:tagName" element={<Navigate to="/tags" replace />} />
           <Route path="donate" element={<Donate />} />
+          <Route path="verein" element={<Verein />} />
           <Route path="about-hub" element={<CMSRoutePage slug="about-hub" />} />
           <Route path="about" element={<About />} />
           <Route path="technical" element={<Technical />} />
@@ -1113,6 +1117,7 @@ export const AppRoutes = () => {
           <Route path="settings/display" element={<SettingsPage section="display" />} />
           <Route path="settings/verification" element={<SettingsPage section="verification" />} />
           <Route path="settings/data" element={<SettingsPage section="data" />} />
+          <Route path="settings/membership" element={<SettingsPage section="membership" />} />
           <Route path="settings/:section" element={<SettingsPage />} />
           <Route path="profile/settings" element={<SettingsRedirect />} />
           {/* Legacy People routes preserve inbound links while Hub remains
