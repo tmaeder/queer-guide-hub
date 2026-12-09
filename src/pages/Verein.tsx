@@ -87,7 +87,7 @@ function writeIntent(v: MembershipIntent | null) {
 export default function Verein() {
   const { t } = useTranslation();
   const [params] = useSearchParams();
-  const settings = useAssociationSettings(ASSOCIATION_MEMBERSHIP_ENABLED);
+  const settings = useAssociationSettings();
   const s = settings.data;
 
   useMeta({
@@ -276,11 +276,8 @@ export default function Verein() {
             />
             <CategoryCard
               title={t('verein.foerder', 'Supporting member')}
-              fee={
-                s
-                  ? t('verein.fromFee', 'from {{fee}}', { fee: formatChf(s.fee_foerder_cents) })
-                  : null
-              }
+              prefix={t('verein.from', 'from')}
+              fee={s ? formatChf(s.fee_foerder_cents) : null}
               perYear={t('verein.perYear', 'per year')}
               points={[
                 t('verein.foerderWho', 'For natural and legal persons'),
@@ -414,11 +411,14 @@ function StatementPreview({ caption }: { caption: string }) {
 
 function CategoryCard({
   title,
+  prefix,
   fee,
   perYear,
   points,
 }: {
   title: string;
+  /** Small word before the amount, e.g. "from". */
+  prefix?: string;
   fee: string | null;
   perYear: string;
   points: string[];
@@ -428,6 +428,7 @@ function CategoryCard({
       <p className="text-title font-bold">{title}</p>
       {fee && (
         <p>
+          {prefix && <span className="text-15 text-muted-foreground">{prefix} </span>}
           <span className="font-display text-display">{fee}</span>{' '}
           <span className="text-15 text-muted-foreground">{perYear}</span>
         </p>
