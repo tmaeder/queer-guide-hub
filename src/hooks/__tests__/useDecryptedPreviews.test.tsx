@@ -1,12 +1,17 @@
 import { describe, it, expect, vi } from 'vitest';
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import type { InboxItem } from '../useInboxFeed';
 
 const decryptPreviews = vi.fn(async (_me: string, _ids: string[]) => ({ c1: 'hello' }));
+const keyListeners = new Set<() => void>();
 vi.mock('@/lib/e2ee/session', () => ({
   decryptPreviews: (me: string, ids: string[]) => decryptPreviews(me, ids),
+  onTrustChange: (fn: () => void) => {
+    keyListeners.add(fn);
+    return () => keyListeners.delete(fn);
+  },
 }));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'me' } }) }));
 
@@ -49,5 +54,16 @@ describe('useDecryptedPreviews', () => {
     await waitFor(() => expect(result.current[0].preview).toBe('hello'));
     expect(decryptPreviews).toHaveBeenCalledWith('me', ['c1']);
     expect(result.current.slice(1)).toEqual(items.slice(1));
+  });
+
+  it('re-decrypts when a key arrives after the first attempt', async () => {
+    decryptPreviews.mockResolvedValueOnce({} as { c1: string });
+    const items = [item({ id: 'conv_c9', ts: '2026-12-08T10:00:00Z' })];
+    decryptPreviews.mockResolvedValue({ c9: 'unlocked' } as never);
+    const { result } = renderHook(() => useDecryptedPreviews(items), { wrapper });
+    await waitFor(() => expect(decryptPreviews).toHaveBeenCalledWith('me', ['c9']));
+    expect(result.current[0].preview).toBe('');
+    act(() => keyListeners.forEach((fn) => fn()));
+    await waitFor(() => expect(result.current[0].preview).toBe('unlocked'));
   });
 });

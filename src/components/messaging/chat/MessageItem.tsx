@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { cn } from '@/lib/utils';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -53,6 +54,10 @@ interface MessageItemProps {
   unverifiedSender?: boolean;
   /** Up to 5 readable messages before this one, offered as report context. */
   reportContext?: () => ReportContextMessage[];
+  /** Same sender as the message above, minutes apart: no repeated name and avatar. */
+  continued?: boolean;
+  /** The next message continues this run: no timestamp row, tight spacing. */
+  followed?: boolean;
 }
 
 export interface ReportContextMessage {
@@ -109,6 +114,8 @@ export const MessageItem = ({
   onScrollToMessage,
   unverifiedSender,
   reportContext,
+  continued,
+  followed,
 }: MessageItemProps) => {
   const { t } = useTranslation();
   const [burst, setBurst] = useState<{ emoji: string; id: number } | null>(null);
@@ -126,15 +133,18 @@ export const MessageItem = ({
   };
 
   const grouped = groupReactions(message, currentUserId);
+  // A run shows one timestamp, under its last message. Keep it wherever it
+  // carries more than the time: an edit, or a message still sending.
+  const showFooter = !followed || !!message.edited_at || message.status === 'sending' || isDeleted;
 
   return (
     <div
       id={`msg-${message.id}`}
       style={{ justifyContent: isOwn ? 'flex-end' : 'flex-start' }}
-      className="group flex mb-4"
+      className={cn('group flex', followed ? 'mb-1' : 'mb-4')}
     >
       <div style={{ maxWidth: '70%', order: isOwn ? 2 : 1 }}>
-        {!isOwn && (
+        {!isOwn && !continued && (
           <div className="flex items-center gap-2 mb-1">
             <AvatarDecor userId={message.sender_id} size={24}>
               <Avatar style={{ height: 24, width: 24 }}>
@@ -150,6 +160,92 @@ export const MessageItem = ({
 
         <div className="relative">
           {burst && <ReactionBurst emoji={burst.emoji} onDone={() => setBurst(null)} />}
+
+          {/* Hover toolbar: floats above the bubble so it reserves no space. */}
+          {!isDeleted && (
+            <div
+              className={cn(
+                'pointer-events-none absolute bottom-full z-10 mb-1 flex w-max max-w-[calc(100vw-2rem)] flex-wrap items-center rounded-element bg-card opacity-0 shadow-soft transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 focus-within:pointer-events-auto focus-within:opacity-100',
+                isOwn ? 'right-0' : 'left-0',
+              )}
+            >
+              {QUICK_REACTIONS.map((emoji) => (
+                <button
+                  key={emoji}
+                  type="button"
+                  onClick={() => react(emoji)}
+                  className="flex min-h-11 min-w-11 items-center justify-center rounded-badge text-sm transition-colors hover:bg-muted"
+                >
+                  {emoji}
+                </button>
+              ))}
+              <EmojiPicker
+                onSelect={react}
+                side="top"
+                align={isOwn ? 'end' : 'start'}
+                trigger={
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-6 w-6 p-0"
+                    aria-label={t('chat.react', { defaultValue: 'React' })}
+                  >
+                    <Smile size={13} />
+                  </Button>
+                }
+              />
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-6 w-6 p-0"
+                aria-label={t('chat.reply.action', { defaultValue: 'Reply' })}
+                onClick={() => onReply(message)}
+              >
+                <Reply size={13} />
+              </Button>
+              {isOwn && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-6 w-6 p-0"
+                      aria-label={t('common.more', { defaultValue: 'More' })}
+                    >
+                      <MoreVertical size={13} />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onClick={() => onEdit(message)}>
+                      <Pencil size={14} className="mr-2" />
+                      {t('common.edit', { defaultValue: 'Edit' })}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() => onDelete(message.id)}
+                      className="text-destructive focus:text-destructive"
+                    >
+                      <Trash2 size={14} className="mr-2" />
+                      {t('common.delete', { defaultValue: 'Delete' })}
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
+              {!isOwn && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-6 w-6 p-0"
+                  aria-label={t('chat.report', { defaultValue: 'Report message' })}
+                  onClick={() => {
+                    setContextMessages(reportContext?.() ?? []);
+                    setReporting(true);
+                  }}
+                >
+                  <Flag size={13} />
+                </Button>
+              )}
+            </div>
+          )}
 
           {/* Quoted reply stub */}
           {replyingTo && !isDeleted && (
@@ -261,11 +357,8 @@ export const MessageItem = ({
             </div>
           )}
 
-          <div
-            style={{ alignItems: 'center', justifyContent: 'space-between' }}
-            className="flex mt-1"
-          >
-            <div className="flex items-center gap-2">
+          {showFooter && (
+            <div className={cn('mt-1 flex items-center gap-2', isOwn && 'justify-end')}>
               <span className="text-xs text-muted-foreground">
                 {formatDistanceToNow(new Date(message.created_at), { addSuffix: true })}
               </span>
@@ -275,93 +368,6 @@ export const MessageItem = ({
                 </span>
               )}
               {isOwn && <MessageStatusIcon status={message.status} />}
-            </div>
-
-            {/* Hover actions: react / reply / (own) edit-delete */}
-            {!isDeleted && (
-              <div className="flex items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
-                <EmojiPicker
-                  onSelect={react}
-                  side="top"
-                  align={isOwn ? 'end' : 'start'}
-                  trigger={
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-6 w-6 p-0"
-                      aria-label={t('chat.react', { defaultValue: 'React' })}
-                    >
-                      <Smile size={13} />
-                    </Button>
-                  }
-                />
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-6 w-6 p-0"
-                  aria-label={t('chat.reply.action', { defaultValue: 'Reply' })}
-                  onClick={() => onReply(message)}
-                >
-                  <Reply size={13} />
-                </Button>
-                {isOwn && (
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="h-6 w-6 p-0"
-                        aria-label={t('common.more', { defaultValue: 'More' })}
-                      >
-                        <MoreVertical size={13} />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem onClick={() => onEdit(message)}>
-                        <Pencil size={14} className="mr-2" />
-                        {t('common.edit', { defaultValue: 'Edit' })}
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={() => onDelete(message.id)}
-                        className="text-destructive focus:text-destructive"
-                      >
-                        <Trash2 size={14} className="mr-2" />
-                        {t('common.delete', { defaultValue: 'Delete' })}
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                )}
-                {!isOwn && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-6 w-6 p-0"
-                    aria-label={t('chat.report', { defaultValue: 'Report message' })}
-                    onClick={() => {
-                      setContextMessages(reportContext?.() ?? []);
-                      setReporting(true);
-                    }}
-                  >
-                    <Flag size={13} />
-                  </Button>
-                )}
-              </div>
-            )}
-          </div>
-
-          {/* Quick-react bar on hover */}
-          {!isDeleted && (
-            <div className="mt-1 flex gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
-              {QUICK_REACTIONS.map((emoji) => (
-                <button
-                  key={emoji}
-                  type="button"
-                  onClick={() => react(emoji)}
-                  className="flex h-7 w-7 min-h-11 min-w-11 items-center justify-center rounded-badge text-sm transition-colors hover:bg-muted"
-                >
-                  {emoji}
-                </button>
-              ))}
             </div>
           )}
 

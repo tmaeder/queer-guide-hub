@@ -15,6 +15,7 @@ import { DisappearingTimer } from './DisappearingTimer';
 import { useUnexpired } from '@/hooks/useDisappearingMessages';
 import { ttlLabelKey } from '@/lib/messaging/disappearing';
 import type { ReportContextMessage } from './MessageItem';
+import { sameRun } from '@/lib/messageRuns';
 import { useAuth } from '@/hooks/useAuth';
 import { IntimateMatchThread } from '@/components/messaging/IntimateMatchThread';
 import { JoyBurst } from '@/components/messaging/JoyBurst';
@@ -680,6 +681,13 @@ export const ChatView = ({ conversationId, onBack }: ChatViewProps) => {
                         isGroup && !isOwn && message.e2ee === 'ok' && message.signed === false
                       }
                       reportContext={() => reportContextFor(message.id)}
+                      continued={
+                        idx !== encryptionStartIdx && sameRun(currentMessages[idx - 1], rawMessage)
+                      }
+                      followed={
+                        idx + 1 !== encryptionStartIdx &&
+                        sameRun(rawMessage, currentMessages[idx + 1])
+                      }
                     />
                   );
                 })();
