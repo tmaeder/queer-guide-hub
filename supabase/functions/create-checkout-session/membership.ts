@@ -104,7 +104,9 @@ export async function handleMembershipCheckout(req: Request, body: Record<string
     metadata,
     subscription_data: { metadata, description: MEMBERSHIP_PRODUCT_NAME },
     client_reference_id: row.id,
-    success_url: `${origin}/verein?status=success`,
+    // The return confirms the payment with Stripe directly (association-membership
+    // action 'confirm'), so admission does not depend on webhook delivery.
+    success_url: `${origin}/verein?status=success&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${origin}/verein?status=cancel`,
   });
 
