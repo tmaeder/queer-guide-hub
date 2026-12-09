@@ -279,17 +279,43 @@ const arrayField = (row: Record<string, unknown>, k: string): unknown[] | undefi
  * Each returned paragraph is already whitespace-collapsed, so no `\n` survives
  * inside one — `paragraphsHtmlLinked` relies on that to rejoin them safely.
  */
-function splitParagraphs(text: string): string[] {
-  return stripHtml(text)
+type ProseBlock = { heading: boolean; text: string };
+
+/** Marks a paragraph that came from an HTML heading; never survives rendering. */
+const HEADING_MARK = '\u0001';
+
+/**
+ * HTML BODIES KEEP THEIR BLOCKS. ~5k `unified_tags.long_description` rows are
+ * stored as `<p>…</p><h2>…</h2><p>…</p>` with NO newline between elements, so
+ * stripping tags alone glued every heading onto the sentences either side of
+ * it — Googlebot read "…dangerous overdose.Overdose is a medical emergencyDo
+ * not mix G…" on /tags/ghb while the SPA showed real headings. Headings become
+ * their own block (rendered `<h2>`), and `<p>`/`<br>` become breaks, before
+ * the plain-text rules below run; a body with no tags is untouched.
+ */
+function splitParagraphs(text: string): ProseBlock[] {
+  const blocked = text
+    .replace(
+      /<h[1-6]\b[^>]*>([\s\S]*?)<\/h[1-6]\s*>/gi,
+      (_, inner: string) => `\n\n${HEADING_MARK}${collapseWs(stripHtml(inner))}\n\n`,
+    )
+    .replace(/<\/?p\b[^>]*>/gi, '\n\n')
+    .replace(/<br\s*\/?>/gi, '\n');
+  return stripHtml(blocked)
     .replace(/\r\n?/g, '\n')
     .split(/\n\s*\n|(?<=[.!?:"'’”)\]])[ \t]*\n|(?<=[^\s,;])[ \t]*\n[ \t]*(?=[\p{Lu}0-9])/u)
     .map(collapseWs)
-    .filter(Boolean);
+    .map((p) =>
+      p.startsWith(HEADING_MARK)
+        ? { heading: true, text: collapseWs(p.slice(1)) }
+        : { heading: false, text: p },
+    )
+    .filter((b) => b.text);
 }
 
 export function paragraphsHtml(text: string): string {
   return splitParagraphs(text)
-    .map((p) => `<p>${escape(p)}</p>`)
+    .map((b) => (b.heading ? `<h2>${escape(b.text)}</h2>` : `<p>${escape(b.text)}</p>`))
     .join('\n      ');
 }
 
@@ -333,8 +359,11 @@ export function paragraphsHtmlLinked(
 ): string {
   if (vocabulary.length === 0) return paragraphsHtml(text);
 
-  const paras = splitParagraphs(text);
-  if (paras.length === 0) return '';
+  const blocks = splitParagraphs(text);
+  if (blocks.length === 0) return '';
+  // Headings are never linked — the SPA's TagWikiContent skips H1-H6 — so the
+  // matcher sees prose only, and first-mention-only counts prose only too.
+  const paras = blocks.filter((b) => !b.heading).map((b) => b.text);
   const segments = segmentGlossaryText(paras.join('\n\n'), vocabulary, options);
 
   const paragraphs: string[][] = [[]];
@@ -360,10 +389,12 @@ export function paragraphsHtmlLinked(
     });
   }
 
-  return paragraphs
-    .map((parts) => parts.join('').trim())
-    .filter(Boolean)
-    .map((body) => `<p>${body}</p>`)
+  // One body per prose block, in order: every block is non-empty after
+  // `collapseWs`, so no group here can come out empty.
+  const bodies = paras.length ? paragraphs.map((parts) => parts.join('').trim()) : [];
+  let next = 0;
+  return blocks
+    .map((b) => (b.heading ? `<h2>${escape(b.text)}</h2>` : `<p>${bodies[next++] ?? ''}</p>`))
     .join('\n      ');
 }
 
@@ -2995,7 +3026,7 @@ async function marketplaceListingDetail(
               .join(' · ')}</p>`
           : ''
       }
-      ${description ? paragraphsHtml(stripHtml(description)) : ''}
+      ${description ? paragraphsHtml(description) : ''}
     </article>
     <nav aria-label="Site sections">
       <ul>
@@ -3094,7 +3125,7 @@ async function organizationDetail(
     <article>
       <h1>${escape(name)}</h1>
       ${hook ? `<p><em>${escape(hook)}</em></p>` : ''}
-      ${paragraphsHtml(stripHtml(text))}
+      ${paragraphsHtml(text)}
       ${website ? `<p><a href="${escape(website)}" rel="nofollow noopener">${escape(name)} website</a></p>` : ''}
     </article>
     <nav aria-label="Site sections">

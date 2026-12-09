@@ -20,7 +20,7 @@
  * judged against the corpus rather than against invented prose.
  */
 import { describe, it, expect } from 'vitest';
-import { paragraphsHtml } from './detail';
+import { paragraphsHtml, paragraphsHtmlLinked } from './detail';
 
 const paras = (s: string) => Array.from(s.matchAll(/<p>(.*?)<\/p>/gs), (m) => m[1]);
 
@@ -174,5 +174,64 @@ describe('paragraphsHtml', () => {
     const out = paragraphsHtml('<b>Bar</b> & grill.\n\nOpen "late" <today>');
     expect(paras(out)).toEqual(['Bar &amp; grill.', 'Open &quot;late&quot;']);
     expect(out).not.toContain('<b>');
+  });
+});
+
+// prod: unified_tags.long_description for /tags/ghb (2026-12-09), abridged only
+// by cutting sentences — the element layout, with NO newline between blocks, is
+// verbatim and is what the defect depends on.
+const GHB =
+  '<p>GHB, or gamma hydroxybutyrate, is a depressant. A small change in the amount taken can cause a dangerous overdose.</p>' +
+  '<h2>Overdose is a medical emergency</h2><p>Do not mix G with alcohol or other depressants.</p>' +
+  '<h2>Timing</h2><p>GHB usually takes effect after 10–20 minutes. Redosing is the usual route to a G overdose.</p>';
+
+const blocks = (s: string) =>
+  Array.from(
+    s.matchAll(/<(p|h2)>(.*?)<\/\1>/gs),
+    (m) => `${m[1]}: ${m[2].replace(/<[^>]+>/g, '')}`,
+  );
+
+describe('HTML bodies', () => {
+  const expected = [
+    'p: GHB, or gamma hydroxybutyrate, is a depressant. A small change in the amount taken can cause a dangerous overdose.',
+    'h2: Overdose is a medical emergency',
+    'p: Do not mix G with alcohol or other depressants.',
+    'h2: Timing',
+    'p: GHB usually takes effect after 10–20 minutes. Redosing is the usual route to a G overdose.',
+  ];
+
+  it('keeps headings and paragraph boundaries instead of gluing them together', () => {
+    const out = paragraphsHtml(GHB);
+    expect(blocks(out)).toEqual(expected);
+    expect(out).not.toContain('overdose.Overdose');
+    expect(out).not.toContain('TimingGHB');
+  });
+
+  it('keeps them in the glossary-linked variant, and never links inside a heading', () => {
+    // The SPA's TagWikiContent skips H1-H6, so a link in a crawler heading would
+    // be a link no human is served.
+    const vocab = [
+      { surfaceForm: 'overdose', slug: 'overdose' },
+      { surfaceForm: 'Timing', slug: 'timing' },
+    ];
+    const out = paragraphsHtmlLinked(GHB, vocab);
+    expect(blocks(out)).toEqual(expected);
+    expect(out).toContain('<h2>Timing</h2>');
+    expect(out).toContain('<h2>Overdose is a medical emergency</h2>');
+    // First mention in PROSE is linked, inside the first paragraph.
+    expect(out).toMatch(/<p>[^<]*dangerous <a href="\/tags\/overdose"[^>]*>overdose<\/a>\.<\/p>/);
+  });
+
+  it('escapes heading text and drops empty headings', () => {
+    const out = paragraphsHtml('<h2>Bars &amp; "clubs"</h2><h2>  </h2><p>Text.</p>');
+    expect(out).toBe('<h2>Bars &amp;amp; &quot;clubs&quot;</h2>\n      <p>Text.</p>');
+  });
+
+  it('handles CRLF between HTML blocks', () => {
+    expect(blocks(paragraphsHtml('<p>One.</p>\r\n<h2>Two</h2>\r\n<p>Three</p>'))).toEqual([
+      'p: One.',
+      'h2: Two',
+      'p: Three',
+    ]);
   });
 });
