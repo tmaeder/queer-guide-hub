@@ -510,13 +510,28 @@ Deno.test('inferEventType: a cruise is a cruise, cruising is still fetish', () =
   assertEquals(inferEventType('Cruising Night im Darkroom'), 'fetish')
   assertEquals(inferEventType('Cruising Bar Abend'), 'fetish')
   assertEquals(inferEventType('Cruisen im Tiergarten'), 'fetish')
-  // An explicit fetish format on a boat stays readable as a cruise: the boat
-  // is the format, and the fetish word stays in the text and tags.
-  assertEquals(inferEventType('Leather Cruise on the Spree'), 'cruise')
+  // A fetish party on a boat is a fetish event (migration 99991796899616:
+  // 'cruise' means a multi-day voyage). This line asserted 'cruise' before.
+  assertEquals(inferEventType('Leather Cruise on the Spree'), 'fetish')
   // The guided-tour rung still wins over both.
   assertEquals(inferEventType('Öffentliche Führung: Cruising the Countryside'), 'exhibition')
   // A bike "cruiser" ride is not a fetish event any more.
   assertEquals(inferEventType('Monthly Cruiser Ride') === 'fetish', false)
+})
+
+Deno.test('inferEventType: a boat party is a party, a voyage is a cruise', () => {
+  // Real rows from the 2026-12-10 cleanup of event_type 'cruise'.
+  assertEquals(inferEventType('Bear Booze Cruise'), 'party')
+  assertEquals(inferEventType('Sydney Harbour Sunset Cruise'), 'party')
+  assertEquals(inferEventType('Atlantis Cruise Sail Away Party'), 'party')
+  assertEquals(inferEventType('Bootsparty auf der Spree'), 'party')
+  assertEquals(inferEventType('FOLSOM EUROPE Fetish Boat'), 'fetish')
+  assertEquals(inferEventType('RubWeek #6 : River Seine Cruise by Jungle Juice'), 'fetish')
+  // Voyages keep their type.
+  assertEquals(inferEventType('VACAYA Caribbean Gay Cruise 2027'), 'cruise')
+  assertEquals(inferEventType('2027 Norwegian Fjords Luxury Cruise'), 'cruise')
+  // A club named after cruise control is not a boat.
+  assertEquals(inferEventType('CRUISE CONTROL') === 'cruise', false)
 })
 
 Deno.test('inferEventType: every verdict is in the events_event_type_check vocabulary', () => {
