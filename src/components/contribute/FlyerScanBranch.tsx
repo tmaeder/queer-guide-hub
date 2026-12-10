@@ -9,6 +9,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { useFlyerScan, type BuiltSubmission } from '@/hooks/useFlyerScan';
 import { FlyerScanUpload } from '@/components/submission/FlyerScanUpload';
+import { stagingControls } from '@/components/submission/stagingControls';
 import { FlyerScanResults } from '@/components/submission/FlyerScanResults';
 import { shareParams, takeSharedFiles } from '@/lib/sharedFiles';
 
@@ -62,14 +63,16 @@ export default function FlyerScanBranch({ onBack }: { onBack: () => void }) {
 function AuthenticatedFlyerScan({ onBack }: { onBack: () => void }) {
   const { t } = useTranslation();
   const { toast } = useToast();
-  const flyerScan = useFlyerScan();
+  // Persisted: a phone that discards the tab mid-scan comes back to it.
+  const flyerScan = useFlyerScan({ persist: 'contribute' });
   const location = useLocation();
   const navigate = useLocalizedNavigate();
   const handedOff = useRef(false);
 
-  // Something was shared into the app: start scanning it straight away, and
-  // drop the params so a reload does not scan it twice.
-  const { startScan, startUrlScan } = flyerScan;
+  // Something was shared into the app: a link is scanned straight away, files
+  // are staged (so front and back can be combined). The params are dropped so
+  // a reload does not add them twice.
+  const { addFiles, startUrlScan } = flyerScan;
   useEffect(() => {
     if (handedOff.current || !location.pathname.endsWith('/submit/scan')) return;
     const params = new URLSearchParams(location.search);
@@ -81,9 +84,9 @@ function AuthenticatedFlyerScan({ onBack }: { onBack: () => void }) {
     if (sharedUrl) void startUrlScan(sharedUrl);
     else
       void takeSharedFiles().then((files) => {
-        if (files.length > 0) void startScan(files);
+        if (files.length > 0) addFiles(files);
       });
-  }, [location.pathname, location.search, navigate, startScan, startUrlScan]);
+  }, [location.pathname, location.search, navigate, addFiles, startUrlScan]);
 
   const submitBatch = async (rows: BuiltSubmission[]) => {
     try {
@@ -125,9 +128,10 @@ function AuthenticatedFlyerScan({ onBack }: { onBack: () => void }) {
         error={flyerScan.error}
         currentFileIndex={flyerScan.currentFileIndex}
         totalFiles={flyerScan.totalFiles}
-        onFilesSelected={flyerScan.startScan}
+        onFilesSelected={(files) => flyerScan.addFiles(files)}
         onUrlSubmit={flyerScan.startUrlScan}
         onReset={flyerScan.reset}
+        staging={stagingControls(flyerScan)}
       >
         {flyerScan.results.length > 0 && (
           <FlyerScanResults
