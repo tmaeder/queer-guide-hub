@@ -144,7 +144,16 @@ const EVENT_TYPE_LADDER: Array<[RegExp, string]> = [
   // `cruis` first filed it as a fetish event.
   [/\bführung\b|guided tour|\brundgang\b|vernissage/i, 'exhibition'],
   [/\bpride\b|\bcsd\b|christopher street/i, 'pride'],
-  [/fetisch|fetish|leder\b|leather|rubber|kink|bdsm|cruis|darkroom|sexparty|naked|nackt/i, 'fetish'],
+  // A cruise is a boat trip, and it must be read before the fetish rung below.
+  // That rung used to match the bare stem `cruis` (meant for "cruising"), which
+  // also matches "cruise": 16 Olivia / Ladies Touch voyages from qcal, among
+  // them "2027 Greek Isles with Lesbos Cruise", were published as fetish
+  // events. Mirrors the cruise arm of SQL `infer_event_type`, which already
+  // sits ahead of its fetish arm.
+  [/\bcruises?\b|kreuzfahrt|riverboat|river boat/i, 'cruise'],
+  // `cruising|cruisen`, not the stem `cruis`: the stem also matched "cruise"
+  // and "cruiser" (a bike ride), neither of which is a fetish format.
+  [/fetisch|fetish|leder\b|leather|rubber|kink|bdsm|cruising|cruisen|darkroom|sexparty|naked|nackt/i, 'fetish'],
   [/\bdrag\b|travestie|tunte|queen[s]?\b/i, 'drag'],
   [/kabarett|cabaret/i, 'comedy'],
   [/\bfilm\b|kino|cinema|movie|dokumentation/i, 'film'],
