@@ -358,6 +358,7 @@ export const ChatView = ({ conversationId, onBack }: ChatViewProps) => {
 
   // Queer-joy burst when a new match thread gets its first message.
   const { joy, setJoy } = useJoyBurstTrigger(conv?.conversation_type, currentMessages.length);
+  const [e2eeBannerEl, setE2eeBannerEl] = useState<HTMLDivElement | null>(null);
 
   return (
     <div className="relative flex h-full min-h-0 flex-1 flex-col">
@@ -442,6 +443,7 @@ export const ChatView = ({ conversationId, onBack }: ChatViewProps) => {
               <EncryptionStatus
                 me={user.id}
                 conversationId={conversationId}
+                bannerContainer={e2eeBannerEl}
                 others={(conv?.participants ?? [])
                   .filter((p) => p.user_id !== user.id)
                   .map((p) => ({
@@ -541,6 +543,10 @@ export const ChatView = ({ conversationId, onBack }: ChatViewProps) => {
           </div>
         )}
       </div>
+
+      {/* Slot for the encryption "security code changed" banner, in normal
+          flow so it pushes the messages down instead of covering them. */}
+      <div ref={setE2eeBannerEl} className="shrink-0" />
 
       {/* Free-to-meet ribbon — 1:1 concept, not shown for groups */}
       {!isGroup && (otherAvailable || selfAvailable) && (
