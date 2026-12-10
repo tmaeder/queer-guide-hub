@@ -8,8 +8,9 @@
  * light accept-check. Import this only from the flyer-scan flow.
  */
 
+import type { PDFPageProxy } from 'pdfjs-dist';
 import { UploadErrorException, makeUploadError } from './uploadErrors';
-import { MAX_FILE_SIZE_BYTES, type ExtractedContent } from './fileExtractors';
+import { MAX_FILE_SIZE_BYTES, MAX_PAGES_PER_SCAN, type ExtractedContent } from './fileExtractors';
 
 const unreadable = (reason: string) =>
   new UploadErrorException(makeUploadError('UNREADABLE_FILE', reason));
@@ -79,7 +80,7 @@ async function extractPdf(file: File): Promise<ExtractedContent> {
     const page = await pdf.getPage(i);
     const content = await page.getTextContent();
     const pageText = content.items
-      .map((item: { str?: string }) => (item.str || ''))
+      .map((item: { str?: string }) => item.str || '')
       .join(' ')
       .trim();
     if (pageText) textParts.push(pageText);
@@ -91,8 +92,18 @@ async function extractPdf(file: File): Promise<ExtractedContent> {
     return { mode: 'text', text: fullText, fileName: file.name };
   }
 
-  // Scanned PDF — render first page to image
-  const page = await pdf.getPage(1);
+  // Scanned PDF — render each page (up to the per-scan cap) to an image, so a
+  // two-sided flyer saved as a PDF is read front AND back in one scan.
+  const renderCount = Math.min(pdf.numPages, MAX_PAGES_PER_SCAN);
+  const blobs: Blob[] = [];
+  for (let i = 1; i <= renderCount; i++) {
+    blobs.push(await renderPdfPage(await pdf.getPage(i)));
+  }
+
+  return { mode: 'image', imageBlob: blobs[0], imageBlobs: blobs, fileName: file.name };
+}
+
+async function renderPdfPage(page: PDFPageProxy): Promise<Blob> {
   const viewport = page.getViewport({ scale: 1 });
   const scale = Math.min(MAX_IMAGE_DIM / viewport.width, MAX_IMAGE_DIM / viewport.height, 1);
   const scaledViewport = page.getViewport({ scale });
@@ -105,15 +116,13 @@ async function extractPdf(file: File): Promise<ExtractedContent> {
 
   await page.render({ canvasContext: ctx, viewport: scaledViewport }).promise;
 
-  const blob = await new Promise<Blob>((resolve, reject) => {
+  return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob(
       (b) => (b ? resolve(b) : reject(unreadable('PDF page render failed'))),
       'image/jpeg',
       JPEG_QUALITY,
     );
   });
-
-  return { mode: 'image', imageBlob: blob, fileName: file.name };
 }
 
 // ── DOCX extraction (lazy-loaded) ─────────────────────────────────────
