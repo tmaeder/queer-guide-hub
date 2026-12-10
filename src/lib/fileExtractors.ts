@@ -14,8 +14,13 @@ export interface ExtractedContent {
   mode: 'image' | 'text';
   text?: string;
   imageBlob?: Blob;
+  /** Every rendered page of a scanned (image-only) PDF; `imageBlob` is the first. */
+  imageBlobs?: Blob[];
   fileName: string;
 }
+
+/** Pages (images) one flyer can carry into a single scan — analyze-flyer's cap. */
+export const MAX_PAGES_PER_SCAN = 5;
 
 export const MAX_FILE_SIZE_BYTES = MAX_UPLOAD_BYTES;
 

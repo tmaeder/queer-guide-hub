@@ -8,10 +8,15 @@ import { supabase } from '@/integrations/supabase/client';
  * (e.g. 'tag-images', 'personalities', 'flyer-scans', 'feedback-screenshots').
  * Returns the public token-free URL.
  */
-export async function uploadImageToR2(file: Blob, prefix: string): Promise<string> {
+export async function uploadImageToR2(
+  file: Blob,
+  prefix: string,
+  opts: { signal?: AbortSignal } = {},
+): Promise<string> {
   const dataUrl = await blobToDataUrl(file);
   const { data, error } = await supabase.functions.invoke('upload-image-r2', {
     body: { dataUrl, prefix },
+    signal: opts.signal,
   });
   if (error) throw error;
   const url = (data as { url?: string } | null)?.url;
