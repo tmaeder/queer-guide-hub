@@ -39,6 +39,13 @@ describe('event editor tasks', () => {
     expect(panel?.description).toBeTruthy();
   });
 
+  it('shows the cruise panel only for cruise events', () => {
+    const panel = eventContentType.extraPanels?.find((p) => p.id === 'cruise');
+    expect(panel?.group).toBe('location');
+    expect(panel?.visibleWhen?.({ event_type: 'cruise' })).toBe(true);
+    expect(panel?.visibleWhen?.({ event_type: 'party' })).toBe(false);
+  });
+
   it('shows the recurrence pattern only when it applies or holds data', () => {
     const visible = field('recurrence_pattern').visibleWhen!;
     expect(visible({ is_recurring: false })).toBe(false);

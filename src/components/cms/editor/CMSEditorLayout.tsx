@@ -403,7 +403,9 @@ function CMSEditorBody({
         : 'hsl(var(--destructive))';
 
   const visiblePanels = (config.extraPanels ?? []).filter(
-    (p) => contentType !== 'guides' || p.id !== 'quest' || state.data.format === 'quest',
+    (p) =>
+      (contentType !== 'guides' || p.id !== 'quest' || state.data.format === 'quest') &&
+      (!p.visibleWhen || p.visibleWhen(state.data)),
   );
   const tabPanels = visiblePanels.filter((p) => p.group === state.activeGroup);
   const accordionPanels = visiblePanels.filter((p) => !p.group);
