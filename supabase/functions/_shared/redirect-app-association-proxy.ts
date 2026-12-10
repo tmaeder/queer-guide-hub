@@ -17,6 +17,7 @@ export const FIRST_PARTY_APP = {
   // Static web routes under the app's prefixes that the app has no screen for.
   exclude: [
     '/city/compare',
+    '/events/cruises',
     '/events/guides',
     '/events/guides/*',
     '/venues/events',

@@ -154,6 +154,7 @@
     "/europe",
     "/events",
     "/events/:slug",
+    "/events/cruises",
     "/events/guides",
     "/events/guides/:slug",
     "/explore/connections",

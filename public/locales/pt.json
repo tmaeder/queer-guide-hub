@@ -1853,6 +1853,52 @@
         "criminalized": "Relações entre pessoas do mesmo sexo são crime em {{country}}.",
         "ports": "Portos: {{ports}}.",
         "countryLink": "Leis em {{country}}"
+      },
+      "nightsShort": "{{n}} noites",
+      "riskPorts": "Portos com risco legal: {{n}}",
+      "priceFrom": "A partir de {{price}}",
+      "filters": {
+        "label": "Filtrar cruzeiros",
+        "anyMonth": "Qualquer mês",
+        "anyRegion": "Qualquer região",
+        "anyType": "Qualquer tipo",
+        "anyCrowd": "Qualquer público",
+        "anyLength": "Qualquer duração",
+        "hideSoldOut": "Ocultar esgotados"
+      },
+      "length": {
+        "short": "Até 5 noites",
+        "week": "6 a 10 noites",
+        "long": "11 noites ou mais"
+      },
+      "region": {
+        "caribbean": "Caribe",
+        "mexico_central_america": "México e América Central",
+        "south_america": "América do Sul",
+        "north_america": "América do Norte",
+        "alaska": "Alasca",
+        "northern_europe": "Norte da Europa",
+        "mediterranean": "Mediterrâneo",
+        "river_europe": "Rios da Europa",
+        "river_other": "Outros rios",
+        "asia": "Ásia",
+        "australia_new_zealand": "Austrália e Nova Zelândia",
+        "south_pacific": "Pacífico Sul",
+        "africa_middle_east": "África e Oriente Médio",
+        "antarctica": "Antártida",
+        "transoceanic": "Travessias oceânicas",
+        "other": "Outros"
+      },
+      "page": {
+        "title": "Cruzeiros queer",
+        "metaDescription": "Cruzeiros gays, lésbicos e LGBTQ+ com navio, roteiro, portos e a situação legal em cada porto.",
+        "opening": "Navios fretados por inteiro e grupos para viajantes gays, lésbicas e LGBTQ+. Cada partida indica navio, roteiro e a situação legal em cada porto.",
+        "error": "Não foi possível carregar os cruzeiros.",
+        "empty": "Ainda não há cruzeiros.",
+        "emptyHint": "As partidas são adicionadas quando os organizadores as anunciam.",
+        "emptyFiltered": "Nenhuma partida corresponde a estes filtros.",
+        "clearFilters": "Limpar filtros",
+        "count": "Partidas: {{n}}"
       }
     }
   },
@@ -2787,7 +2833,8 @@
         "rights": "Direitos e sociedade",
         "safety": "Segurança e apoio",
         "places": "Lugares"
-      }
+      },
+      "cruises": "Cruzeiros"
     },
     "intents": {
       "knowledge": {
@@ -3295,7 +3342,8 @@
         "book": "[PT] Getting there",
         "bookKicker": "[PT] Flights and stays",
         "safety": "[PT] Know before you go",
-        "safetyKicker": "[PT] The legal picture"
+        "safetyKicker": "[PT] The legal picture",
+        "cruises": "Cruzeiros"
       },
       "map": {
         "fullMap": "[PT] Full map with venues and filters",
@@ -3314,7 +3362,10 @@
         "empty": "[PT] No destinations match this filter."
       },
       "collections": "[PT] Collections",
-      "trending": "[PT] Trending now"
+      "trending": "[PT] Trending now",
+      "cruises": {
+        "all": "Todos os cruzeiros queer"
+      }
     },
     "marketplace": {
       "title": "Marketplace",

@@ -3,10 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { ShieldAlert } from '@/components/icons';
 import { CruisePortSafety } from '@/components/events/CruisePortSafety';
+import { EntityMap, type EntityMapMarker } from '@/components/map/EntityMap';
 import {
   formatPortTime,
   isStatusStale,
   portRiskKind,
+  routeCoordinates,
   type CruisePort,
   type CruiseSailing,
 } from '@/lib/cruise';
@@ -80,6 +82,26 @@ export function EventCruiseItinerary({
     ),
   ]);
 
+  // One pin per port, in calling order; a port visited twice (round trip)
+  // gets one pin. Cancelled calls and sea days have no pin.
+  const routeLine = routeCoordinates(sailing.ports);
+  const seen = new Set<string>();
+  const routeMarkers: EntityMapMarker[] = [];
+  for (const p of sailing.ports) {
+    if (p.is_sea_day || p.status === 'cancelled' || !p.city) continue;
+    if (p.city.latitude == null || p.city.longitude == null || seen.has(p.city.id)) continue;
+    seen.add(p.city.id);
+    routeMarkers.push({
+      id: p.city.id,
+      lat: Number(p.city.latitude),
+      lng: Number(p.city.longitude),
+      name: p.city.name,
+      subtitle: p.country?.name,
+      type: 'cities',
+      linkTo: p.city.slug ? `/city/${p.city.slug}` : undefined,
+    });
+  }
+
   const portLine = (p: CruisePort) => {
     if (p.is_sea_day) return t('events.cruise.seaDay', 'At sea');
     if (!p.city) return null;
@@ -117,6 +139,17 @@ export function EventCruiseItinerary({
       </dl>
 
       <CruisePortSafety ports={sailing.ports} />
+
+      {routeLine.length > 1 && (
+        <EntityMap
+          center={routeLine[0]}
+          zoom={4}
+          height={280}
+          markers={routeMarkers}
+          line={routeLine}
+          className="w-full"
+        />
+      )}
 
       {sailing.ports.length > 0 && (
         <ol

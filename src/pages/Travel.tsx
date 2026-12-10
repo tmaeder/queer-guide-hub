@@ -1,10 +1,11 @@
-import { Compass, Flag, MapPin, Sparkles } from '@/components/icons';
+import { Compass, Flag, MapPin, Ship, Sparkles } from '@/components/icons';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMeta } from '@/hooks/useMeta';
 import { PageIntro } from '@/components/layout/PageIntro';
 import { IntentPageLayout } from '@/components/intent/IntentPageLayout';
 import { PrideScroller } from '@/components/travel/PrideScroller';
+import { CruisesRail } from '@/components/travel/CruisesRail';
 import { VillagesRail } from '@/components/travel/VillagesRail';
 import { DiscoverableTripsRail } from '@/components/travel/DiscoverableTripsRail';
 import { TravelCoverStory } from '@/components/travel/TravelCoverStory';
@@ -96,6 +97,12 @@ export default function Travel() {
       icon: Flag,
       label: t('pages.travel.sections.pride', 'Pride season'),
       content: <PrideScroller />,
+    },
+    {
+      id: 'cruises',
+      icon: Ship,
+      label: t('pages.travel.sections.cruises', 'Cruises'),
+      content: <CruisesRail />,
     },
   ];
 

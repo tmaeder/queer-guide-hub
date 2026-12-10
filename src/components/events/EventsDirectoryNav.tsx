@@ -1,11 +1,11 @@
 import { useTranslation } from 'react-i18next';
-import { Calendar, Flag } from '@/components/icons';
+import { Calendar, Flag, Ship } from '@/components/icons';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { useSearchParams } from 'react-router';
 import { sharedDiscoveryParams } from '@/utils/eventsQueryString';
 import { cn } from '@/lib/utils';
 
-export function EventsDirectoryNav({ active }: { active: 'events' | 'festivals' }) {
+export function EventsDirectoryNav({ active }: { active: 'events' | 'festivals' | 'cruises' }) {
   const { t } = useTranslation();
   const [params] = useSearchParams();
   const shared = sharedDiscoveryParams(params).toString();
@@ -22,6 +22,12 @@ export function EventsDirectoryNav({ active }: { active: 'events' | 'festivals' 
             to: '/festivals',
             label: t('header.nav.festivals', 'Festivals'),
             Icon: Flag,
+          },
+          {
+            id: 'cruises',
+            to: '/events/cruises',
+            label: t('header.nav.cruises', 'Cruises'),
+            Icon: Ship,
           },
         ] as const
       ).map(({ id, to, label, Icon }) => (

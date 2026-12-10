@@ -1857,6 +1857,52 @@
         "criminalized": "Les relations entre personnes de même sexe sont pénalisées en {{country}}.",
         "ports": "Escales : {{ports}}.",
         "countryLink": "Lois : {{country}}"
+      },
+      "nightsShort": "{{n}} nuits",
+      "riskPorts": "Escales à risque juridique : {{n}}",
+      "priceFrom": "À partir de {{price}}",
+      "filters": {
+        "label": "Filtrer les croisières",
+        "anyMonth": "Tous les mois",
+        "anyRegion": "Toutes les régions",
+        "anyType": "Tous les types",
+        "anyCrowd": "Tous les publics",
+        "anyLength": "Toutes les durées",
+        "hideSoldOut": "Masquer les complets"
+      },
+      "length": {
+        "short": "Jusqu’à 5 nuits",
+        "week": "6 à 10 nuits",
+        "long": "11 nuits ou plus"
+      },
+      "region": {
+        "caribbean": "Caraïbes",
+        "mexico_central_america": "Mexique et Amérique centrale",
+        "south_america": "Amérique du Sud",
+        "north_america": "Amérique du Nord",
+        "alaska": "Alaska",
+        "northern_europe": "Europe du Nord",
+        "mediterranean": "Méditerranée",
+        "river_europe": "Fleuves d’Europe",
+        "river_other": "Autres fleuves",
+        "asia": "Asie",
+        "australia_new_zealand": "Australie et Nouvelle-Zélande",
+        "south_pacific": "Pacifique Sud",
+        "africa_middle_east": "Afrique et Moyen-Orient",
+        "antarctica": "Antarctique",
+        "transoceanic": "Traversées océaniques",
+        "other": "Autres"
+      },
+      "page": {
+        "title": "Croisières queer",
+        "metaDescription": "Croisières gays, lesbiennes et LGBTQ+ avec navire, itinéraire, escales et situation juridique à chaque escale.",
+        "opening": "Navires entièrement affrétés et groupes accompagnés pour voyageurs gays, lesbiennes et LGBTQ+. Chaque départ indique le navire, l’itinéraire et la situation juridique à chaque escale.",
+        "error": "Impossible de charger les croisières.",
+        "empty": "Pas encore de croisières.",
+        "emptyHint": "Les départs sont ajoutés dès que les organisateurs les annoncent.",
+        "emptyFiltered": "Aucun départ ne correspond à ces filtres.",
+        "clearFilters": "Effacer les filtres",
+        "count": "Départs : {{n}}"
       }
     }
   },
@@ -2791,7 +2837,8 @@
         "rights": "Droits et société",
         "safety": "Sécurité et soutien",
         "places": "Lieux"
-      }
+      },
+      "cruises": "Croisières"
     },
     "intents": {
       "knowledge": {
@@ -3299,7 +3346,8 @@
         "book": "[FR] Getting there",
         "bookKicker": "[FR] Flights and stays",
         "safety": "[FR] Know before you go",
-        "safetyKicker": "[FR] The legal picture"
+        "safetyKicker": "[FR] The legal picture",
+        "cruises": "Croisières"
       },
       "map": {
         "fullMap": "[FR] Full map with venues and filters",
@@ -3318,7 +3366,10 @@
         "empty": "[FR] No destinations match this filter."
       },
       "collections": "[FR] Collections",
-      "trending": "[FR] Trending now"
+      "trending": "[FR] Trending now",
+      "cruises": {
+        "all": "Toutes les croisières queer"
+      }
     },
     "marketplace": {
       "title": "Marché",
