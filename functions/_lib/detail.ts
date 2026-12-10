@@ -3206,7 +3206,7 @@ const RESERVED_DETAIL_SLUGS: Record<string, ReadonlySet<string>> = {
     'resources',
     'travel',
   ]),
-  events: new Set(['guides']),
+  events: new Set(['guides', 'cruises']),
   news: new Set(['all', 'me']),
   // /city/compare — the two-city comparison tool, not a city slug.
   city: new Set(['compare']),

@@ -1853,6 +1853,52 @@
         "criminalized": "{{country}}에서는 동성 관계가 범죄로 처벌됩니다.",
         "ports": "기항지: {{ports}}.",
         "countryLink": "{{country}}의 법률"
+      },
+      "nightsShort": "{{n}}박",
+      "riskPorts": "법적 위험이 있는 기항지: {{n}}",
+      "priceFrom": "{{price}}부터",
+      "filters": {
+        "label": "크루즈 필터",
+        "anyMonth": "모든 달",
+        "anyRegion": "모든 지역",
+        "anyType": "모든 유형",
+        "anyCrowd": "모든 대상",
+        "anyLength": "모든 기간",
+        "hideSoldOut": "매진 숨기기"
+      },
+      "length": {
+        "short": "5박 이하",
+        "week": "6~10박",
+        "long": "11박 이상"
+      },
+      "region": {
+        "caribbean": "카리브해",
+        "mexico_central_america": "멕시코·중앙아메리카",
+        "south_america": "남아메리카",
+        "north_america": "북아메리카",
+        "alaska": "알래스카",
+        "northern_europe": "북유럽",
+        "mediterranean": "지중해",
+        "river_europe": "유럽의 강",
+        "river_other": "기타 강",
+        "asia": "아시아",
+        "australia_new_zealand": "호주·뉴질랜드",
+        "south_pacific": "남태평양",
+        "africa_middle_east": "아프리카·중동",
+        "antarctica": "남극",
+        "transoceanic": "대양 횡단",
+        "other": "기타"
+      },
+      "page": {
+        "title": "퀴어 크루즈",
+        "metaDescription": "선박, 항로, 기항지와 각 기항지의 법적 상황을 담은 게이·레즈비언·LGBTQ+ 크루즈.",
+        "opening": "게이, 레즈비언, LGBTQ+ 여행자를 위한 선박 전체 전세와 단체 여행. 각 항해마다 선박, 항로, 각 기항지의 법적 상황을 안내합니다.",
+        "error": "크루즈를 불러오지 못했습니다.",
+        "empty": "아직 크루즈가 없습니다.",
+        "emptyHint": "주최 측이 발표하면 항해가 추가됩니다.",
+        "emptyFiltered": "이 필터에 맞는 항해가 없습니다.",
+        "clearFilters": "필터 지우기",
+        "count": "항해: {{n}}"
       }
     }
   },
@@ -2787,7 +2833,8 @@
         "rights": "권리와 사회",
         "safety": "안전과 지원",
         "places": "장소"
-      }
+      },
+      "cruises": "크루즈"
     },
     "intents": {
       "knowledge": {
@@ -3295,7 +3342,8 @@
         "book": "가는 방법",
         "bookKicker": "항공편과 숙소",
         "safety": "떠나기 전에 알아 두세요",
-        "safetyKicker": "법적 상황"
+        "safetyKicker": "법적 상황",
+        "cruises": "크루즈"
       },
       "map": {
         "fullMap": "장소와 필터가 있는 전체 지도",
@@ -3314,7 +3362,10 @@
         "empty": "이 필터에 맞는 여행지가 없어요."
       },
       "collections": "모음",
-      "trending": "지금 인기"
+      "trending": "지금 인기",
+      "cruises": {
+        "all": "모든 퀴어 크루즈"
+      }
     },
     "marketplace": {
       "title": "마켓플레이스",

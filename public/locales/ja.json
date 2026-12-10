@@ -1853,6 +1853,52 @@
         "criminalized": "{{country}}では同性間の関係が犯罪とされています。",
         "ports": "寄港地: {{ports}}。",
         "countryLink": "{{country}}の法律"
+      },
+      "nightsShort": "{{n}}泊",
+      "riskPorts": "法的リスクのある寄港地: {{n}}",
+      "priceFrom": "{{price}}から",
+      "filters": {
+        "label": "クルーズを絞り込む",
+        "anyMonth": "すべての月",
+        "anyRegion": "すべての地域",
+        "anyType": "すべての種類",
+        "anyCrowd": "すべての対象",
+        "anyLength": "すべての長さ",
+        "hideSoldOut": "満室を非表示"
+      },
+      "length": {
+        "short": "5泊まで",
+        "week": "6〜10泊",
+        "long": "11泊以上"
+      },
+      "region": {
+        "caribbean": "カリブ海",
+        "mexico_central_america": "メキシコ・中米",
+        "south_america": "南米",
+        "north_america": "北米",
+        "alaska": "アラスカ",
+        "northern_europe": "北ヨーロッパ",
+        "mediterranean": "地中海",
+        "river_europe": "ヨーロッパの川",
+        "river_other": "その他の川",
+        "asia": "アジア",
+        "australia_new_zealand": "オーストラリア・ニュージーランド",
+        "south_pacific": "南太平洋",
+        "africa_middle_east": "アフリカ・中東",
+        "antarctica": "南極",
+        "transoceanic": "大洋横断",
+        "other": "その他"
+      },
+      "page": {
+        "title": "クィア・クルーズ",
+        "metaDescription": "船、航路、寄港地、各寄港地の法的状況がわかるゲイ・レズビアン・LGBTQ+のクルーズ。",
+        "opening": "ゲイ、レズビアン、LGBTQ+の旅行者向けの船全体チャーターとグループツアー。各航海の船、航路、各寄港地の法的状況を掲載しています。",
+        "error": "クルーズを読み込めませんでした。",
+        "empty": "クルーズはまだありません。",
+        "emptyHint": "主催者が発表すると航海が追加されます。",
+        "emptyFiltered": "この条件に合う航海はありません。",
+        "clearFilters": "フィルターを解除",
+        "count": "航海: {{n}}"
       }
     }
   },
@@ -2787,7 +2833,8 @@
         "rights": "権利と社会",
         "safety": "安全とサポート",
         "places": "場所"
-      }
+      },
+      "cruises": "クルーズ"
     },
     "intents": {
       "knowledge": {
@@ -3295,7 +3342,8 @@
         "book": "[JA] Getting there",
         "bookKicker": "[JA] Flights and stays",
         "safety": "[JA] Know before you go",
-        "safetyKicker": "[JA] The legal picture"
+        "safetyKicker": "[JA] The legal picture",
+        "cruises": "クルーズ"
       },
       "map": {
         "fullMap": "[JA] Full map with venues and filters",
@@ -3314,7 +3362,10 @@
         "empty": "[JA] No destinations match this filter."
       },
       "collections": "[JA] Collections",
-      "trending": "[JA] Trending now"
+      "trending": "[JA] Trending now",
+      "cruises": {
+        "all": "すべてのクィア・クルーズ"
+      }
     },
     "marketplace": {
       "title": "マーケットプレイス",

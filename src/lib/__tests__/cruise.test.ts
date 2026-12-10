@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  EMPTY_CRUISE_FILTERS,
+  cruiseFiltersToParams,
+  cruiseListArgs,
+  parseCruiseFilters,
+  routeCoordinates,
+  upcomingMonths,
   formatPortTime,
   isStatusStale,
   portCountryWarnings,
@@ -101,5 +107,73 @@ describe('formatPortTime / isStatusStale', () => {
     expect(isStatusStale(null, now)).toBe(true);
     expect(isStatusStale('2026-12-01T00:00:00Z', now)).toBe(true);
     expect(isStatusStale('2027-01-20T00:00:00Z', now)).toBe(false);
+  });
+});
+
+describe('cruise list filters', () => {
+  it('round-trips through the URL and drops off-vocabulary values', () => {
+    const f = parseCruiseFilters(
+      new URLSearchParams(
+        'month=2027-02&region=caribbean&crowd=women&length=week&available=1&type=bogus',
+      ),
+    );
+    expect(f).toEqual({
+      month: '2027-02',
+      region: 'caribbean',
+      type: null,
+      crowd: 'women',
+      length: 'week',
+      hideSoldOut: true,
+    });
+    expect(parseCruiseFilters(cruiseFiltersToParams(f))).toEqual(f);
+    expect(parseCruiseFilters(new URLSearchParams('month=2027-13')).month).toBeNull();
+  });
+
+  it('turns a month into a date window that never starts in the past', () => {
+    const args = cruiseListArgs({ ...EMPTY_CRUISE_FILTERS, month: '2027-02' }, '2027-02-10');
+    expect(args.p_from).toBe('2027-02-10');
+    expect(args.p_to).toBe('2027-02-28');
+    const later = cruiseListArgs({ ...EMPTY_CRUISE_FILTERS, month: '2027-06' }, '2027-02-10');
+    expect([later.p_from, later.p_to]).toEqual(['2027-06-01', '2027-06-30']);
+  });
+
+  it('maps length buckets to night ranges', () => {
+    const at = (length: 'short' | 'week' | 'long') =>
+      cruiseListArgs({ ...EMPTY_CRUISE_FILTERS, length }, '2027-01-01');
+    expect([at('short').p_min_nights, at('short').p_max_nights]).toEqual([null, 5]);
+    expect([at('week').p_min_nights, at('week').p_max_nights]).toEqual([6, 10]);
+    expect([at('long').p_min_nights, at('long').p_max_nights]).toEqual([11, null]);
+  });
+
+  it('lists upcoming months from the current one', () => {
+    expect(upcomingMonths(new Date('2026-11-15T00:00:00Z'), 3)).toEqual([
+      '2026-11',
+      '2026-12',
+      '2027-01',
+    ]);
+  });
+});
+
+describe('routeCoordinates', () => {
+  it('keeps called ports with coordinates, in order', () => {
+    const c = (name: string, lat: number | null, lng: number | null) => ({
+      id: name,
+      name,
+      slug: name,
+      latitude: lat,
+      longitude: lng,
+    });
+    expect(
+      routeCoordinates([
+        port({ seq: 1, city: c('A', 26, -80) }),
+        port({ seq: 2, is_sea_day: true }),
+        port({ seq: 3, city: c('B', 18, -77), status: 'cancelled' }),
+        port({ seq: 4, city: c('C', null, null) }),
+        port({ seq: 5, city: c('D', 20, -86) }),
+      ]),
+    ).toEqual([
+      [-80, 26],
+      [-86, 20],
+    ]);
   });
 });

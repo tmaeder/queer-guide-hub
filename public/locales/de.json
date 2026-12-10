@@ -2036,6 +2036,52 @@
         "criminalized": "Gleichgeschlechtliche Beziehungen sind in {{country}} strafbar.",
         "ports": "Häfen: {{ports}}.",
         "countryLink": "Gesetze in {{country}}"
+      },
+      "nightsShort": "{{n}} Nächte",
+      "riskPorts": "Häfen mit rechtlichem Risiko: {{n}}",
+      "priceFrom": "Ab {{price}}",
+      "filters": {
+        "label": "Kreuzfahrten filtern",
+        "anyMonth": "Jeder Monat",
+        "anyRegion": "Jede Region",
+        "anyType": "Jede Art",
+        "anyCrowd": "Jedes Publikum",
+        "anyLength": "Jede Länge",
+        "hideSoldOut": "Ausgebuchte ausblenden"
+      },
+      "length": {
+        "short": "Bis 5 Nächte",
+        "week": "6 bis 10 Nächte",
+        "long": "11 Nächte oder mehr"
+      },
+      "region": {
+        "caribbean": "Karibik",
+        "mexico_central_america": "Mexiko und Mittelamerika",
+        "south_america": "Südamerika",
+        "north_america": "Nordamerika",
+        "alaska": "Alaska",
+        "northern_europe": "Nordeuropa",
+        "mediterranean": "Mittelmeer",
+        "river_europe": "Flüsse in Europa",
+        "river_other": "Andere Flüsse",
+        "asia": "Asien",
+        "australia_new_zealand": "Australien und Neuseeland",
+        "south_pacific": "Südpazifik",
+        "africa_middle_east": "Afrika und Naher Osten",
+        "antarctica": "Antarktis",
+        "transoceanic": "Ozeanüberquerungen",
+        "other": "Sonstige"
+      },
+      "page": {
+        "title": "Queere Kreuzfahrten",
+        "metaDescription": "Schwule, lesbische und LGBTQ+-Kreuzfahrten mit Schiff, Route, Häfen und der Rechtslage in jedem Hafen.",
+        "opening": "Vollcharter und Gruppenreisen für schwule, lesbische und LGBTQ+-Reisende. Jede Abfahrt nennt Schiff, Route und die Rechtslage in jedem Hafen.",
+        "error": "Kreuzfahrten konnten nicht geladen werden.",
+        "empty": "Noch keine Kreuzfahrten.",
+        "emptyHint": "Abfahrten kommen dazu, sobald Veranstalter sie ankündigen.",
+        "emptyFiltered": "Keine Abfahrt passt zu diesen Filtern.",
+        "clearFilters": "Filter zurücksetzen",
+        "count": "Abfahrten: {{n}}"
       }
     }
   },
@@ -2787,7 +2833,8 @@
         "rights": "Rechte & Gesellschaft",
         "safety": "Sicherheit & Unterstützung",
         "places": "Orte"
-      }
+      },
+      "cruises": "Kreuzfahrten"
     },
     "intents": {
       "knowledge": {
@@ -3295,7 +3342,8 @@
         "book": "[DE] Getting there",
         "bookKicker": "[DE] Flights and stays",
         "safety": "[DE] Know before you go",
-        "safetyKicker": "[DE] The legal picture"
+        "safetyKicker": "[DE] The legal picture",
+        "cruises": "Kreuzfahrten"
       },
       "map": {
         "fullMap": "[DE] Full map with venues and filters",
@@ -3314,7 +3362,10 @@
         "empty": "[DE] No destinations match this filter."
       },
       "collections": "[DE] Collections",
-      "trending": "[DE] Trending now"
+      "trending": "[DE] Trending now",
+      "cruises": {
+        "all": "Alle queeren Kreuzfahrten"
+      }
     },
     "marketplace": {
       "title": "Marktplatz",

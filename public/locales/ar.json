@@ -1859,6 +1859,52 @@
         "criminalized": "العلاقات المثلية مُجرَّمة في {{country}}.",
         "ports": "الموانئ: {{ports}}.",
         "countryLink": "القوانين في {{country}}"
+      },
+      "nightsShort": "{{n}} ليالٍ",
+      "riskPorts": "موانئ فيها خطر قانوني: {{n}}",
+      "priceFrom": "ابتداءً من {{price}}",
+      "filters": {
+        "label": "تصفية الرحلات البحرية",
+        "anyMonth": "أي شهر",
+        "anyRegion": "أي منطقة",
+        "anyType": "أي نوع",
+        "anyCrowd": "أي جمهور",
+        "anyLength": "أي مدة",
+        "hideSoldOut": "إخفاء المحجوز بالكامل"
+      },
+      "length": {
+        "short": "حتى 5 ليالٍ",
+        "week": "من 6 إلى 10 ليالٍ",
+        "long": "11 ليلة أو أكثر"
+      },
+      "region": {
+        "caribbean": "الكاريبي",
+        "mexico_central_america": "المكسيك وأمريكا الوسطى",
+        "south_america": "أمريكا الجنوبية",
+        "north_america": "أمريكا الشمالية",
+        "alaska": "ألاسكا",
+        "northern_europe": "شمال أوروبا",
+        "mediterranean": "البحر المتوسط",
+        "river_europe": "أنهار أوروبا",
+        "river_other": "أنهار أخرى",
+        "asia": "آسيا",
+        "australia_new_zealand": "أستراليا ونيوزيلندا",
+        "south_pacific": "جنوب المحيط الهادئ",
+        "africa_middle_east": "أفريقيا والشرق الأوسط",
+        "antarctica": "القارة القطبية الجنوبية",
+        "transoceanic": "عبور المحيطات",
+        "other": "أخرى"
+      },
+      "page": {
+        "title": "رحلات بحرية كويرية",
+        "metaDescription": "رحلات بحرية للمثليين والمثليات ومجتمع الميم مع السفينة والمسار والموانئ والوضع القانوني في كل ميناء.",
+        "opening": "استئجار سفن كاملة ورحلات جماعية للمسافرين المثليين والمثليات ومجتمع الميم. كل رحلة تذكر السفينة والمسار والوضع القانوني في كل ميناء.",
+        "error": "تعذّر تحميل الرحلات البحرية.",
+        "empty": "لا توجد رحلات بحرية بعد.",
+        "emptyHint": "تُضاف الرحلات عندما يعلن المنظمون عنها.",
+        "emptyFiltered": "لا توجد رحلة تطابق هذه المرشحات.",
+        "clearFilters": "مسح المرشحات",
+        "count": "الرحلات: {{n}}"
       }
     }
   },
@@ -2797,7 +2843,8 @@
         "rights": "الحقوق والمجتمع",
         "safety": "السلامة والدعم",
         "places": "الأماكن"
-      }
+      },
+      "cruises": "رحلات بحرية"
     },
     "intents": {
       "knowledge": {
@@ -3313,7 +3360,8 @@
         "book": "[AR] Getting there",
         "bookKicker": "[AR] Flights and stays",
         "safety": "[AR] Know before you go",
-        "safetyKicker": "[AR] The legal picture"
+        "safetyKicker": "[AR] The legal picture",
+        "cruises": "رحلات بحرية"
       },
       "map": {
         "fullMap": "[AR] Full map with venues and filters",
@@ -3332,7 +3380,10 @@
         "empty": "[AR] No destinations match this filter."
       },
       "collections": "[AR] Collections",
-      "trending": "[AR] Trending now"
+      "trending": "[AR] Trending now",
+      "cruises": {
+        "all": "كل الرحلات البحرية الكويرية"
+      }
     },
     "marketplace": {
       "title": "السوق",

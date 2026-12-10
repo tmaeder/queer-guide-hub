@@ -1853,6 +1853,52 @@
         "criminalized": "在{{country}}，同性关系属于犯罪。",
         "ports": "港口：{{ports}}。",
         "countryLink": "{{country}}的法律"
+      },
+      "nightsShort": "{{n}} 晚",
+      "riskPorts": "有法律风险的港口：{{n}}",
+      "priceFrom": "{{price}} 起",
+      "filters": {
+        "label": "筛选邮轮",
+        "anyMonth": "任意月份",
+        "anyRegion": "任意地区",
+        "anyType": "任意类型",
+        "anyCrowd": "任意人群",
+        "anyLength": "任意时长",
+        "hideSoldOut": "隐藏已售罄"
+      },
+      "length": {
+        "short": "5 晚以内",
+        "week": "6 至 10 晚",
+        "long": "11 晚及以上"
+      },
+      "region": {
+        "caribbean": "加勒比海",
+        "mexico_central_america": "墨西哥和中美洲",
+        "south_america": "南美洲",
+        "north_america": "北美洲",
+        "alaska": "阿拉斯加",
+        "northern_europe": "北欧",
+        "mediterranean": "地中海",
+        "river_europe": "欧洲河流",
+        "river_other": "其他河流",
+        "asia": "亚洲",
+        "australia_new_zealand": "澳大利亚和新西兰",
+        "south_pacific": "南太平洋",
+        "africa_middle_east": "非洲和中东",
+        "antarctica": "南极洲",
+        "transoceanic": "跨洋航行",
+        "other": "其他"
+      },
+      "page": {
+        "title": "酷儿邮轮",
+        "metaDescription": "面向男同、女同和 LGBTQ+ 的邮轮航次，列出船只、航线、港口及每个港口的法律状况。",
+        "opening": "面向男同、女同和 LGBTQ+ 旅行者的整船包租和团体出行。每个航次都列出船只、航线和每个港口的法律状况。",
+        "error": "无法加载邮轮。",
+        "empty": "暂无邮轮。",
+        "emptyHint": "主办方公布后会添加航次。",
+        "emptyFiltered": "没有符合这些筛选条件的航次。",
+        "clearFilters": "清除筛选",
+        "count": "航次：{{n}}"
       }
     }
   },
@@ -2787,7 +2833,8 @@
         "rights": "权利与社会",
         "safety": "安全与支持",
         "places": "地点"
-      }
+      },
+      "cruises": "邮轮"
     },
     "intents": {
       "knowledge": {
@@ -3295,7 +3342,8 @@
         "book": "[ZH] Getting there",
         "bookKicker": "[ZH] Flights and stays",
         "safety": "[ZH] Know before you go",
-        "safetyKicker": "[ZH] The legal picture"
+        "safetyKicker": "[ZH] The legal picture",
+        "cruises": "邮轮"
       },
       "map": {
         "fullMap": "[ZH] Full map with venues and filters",
@@ -3314,7 +3362,10 @@
         "empty": "[ZH] No destinations match this filter."
       },
       "collections": "[ZH] Collections",
-      "trending": "[ZH] Trending now"
+      "trending": "[ZH] Trending now",
+      "cruises": {
+        "all": "所有酷儿邮轮"
+      }
     },
     "marketplace": {
       "title": "市集",

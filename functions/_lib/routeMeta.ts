@@ -375,6 +375,11 @@ export const STATIC_ROUTE_META: Record<string, RouteMeta> = {
   // which is Object.keys(STATIC_ROUTE_META).filter(isIndexable), omitted them
   // entirely. A route missing from this table is invisible to the sitemap and
   // duplicates the homepage title; keep new public routes in sync with it.
+  '/events/cruises': {
+    title: 'Gay and LGBTQ+ Cruises | Queer Guide',
+    description:
+      'Queer cruise sailings with ship, route, ports and the legal situation for LGBTQ+ travellers at every port of call.',
+  },
   '/guides': {
     title: 'LGBTQ+ Guides, Lists and Quests | Queer Guide',
     description:
