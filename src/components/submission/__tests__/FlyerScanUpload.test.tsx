@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { FlyerScanUpload } from '../FlyerScanUpload';
+import type { StagingControls } from '../stagingControls';
 
 const toastMock = vi.fn();
 vi.mock('@/hooks/use-toast', () => ({
@@ -179,5 +180,105 @@ describe('FlyerScanUpload — touch devices', () => {
     const pdf = makeFile('flyer.pdf', 'application/pdf');
     fireChange(screen.getByTestId('flyer-file-input') as HTMLInputElement, [pdf]);
     expect(onFilesSelected).toHaveBeenCalledWith([pdf]);
+  });
+});
+
+describe('FlyerScanUpload — multi-page staging', () => {
+  const original = window.matchMedia;
+  beforeEach(() => {
+    toastMock.mockClear();
+    window.matchMedia = ((query: string) => ({
+      matches: query === '(pointer: coarse)',
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })) as unknown as typeof window.matchMedia;
+  });
+  afterEach(() => {
+    window.matchMedia = original;
+  });
+
+  function renderStaging(overrides: Partial<StagingControls> = {}) {
+    const staging: StagingControls = {
+      groups: [
+        {
+          id: 'g1',
+          scanId: 's1',
+          pages: [
+            {
+              id: 'p1',
+              fileName: 'front.jpg',
+              mode: 'image',
+              previewUrl: null,
+              status: 'ready',
+              imageUrl: 'https://img.queer.guide/1.jpg',
+            },
+          ],
+        },
+      ],
+      groupProgress: {},
+      connection: 'ok',
+      failedGroups: 0,
+      restored: false,
+      onAddFiles: vi.fn(() => ({ added: 1, overflow: 0 })),
+      onRemovePage: vi.fn(),
+      onRetryPage: vi.fn(),
+      onMerge: vi.fn(),
+      onSplit: vi.fn(),
+      onScan: vi.fn(),
+      onRetry: vi.fn(),
+      onBackToStaging: vi.fn(),
+      ...overrides,
+    };
+    render(
+      <FlyerScanUpload
+        scanState="staging"
+        error={null}
+        currentFileIndex={0}
+        totalFiles={0}
+        onFilesSelected={vi.fn()}
+        onReset={vi.fn()}
+        staging={staging}
+      />,
+    );
+    return staging;
+  }
+
+  it('shows the staged page and scans on demand', () => {
+    const staging = renderStaging();
+    expect(screen.getAllByTestId('scan-page')).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Scan' }));
+    expect(staging.onScan).toHaveBeenCalledTimes(1);
+  });
+
+  it('adds a photo of the back side to the SAME flyer', () => {
+    const staging = renderStaging();
+    fireEvent.click(screen.getByRole('button', { name: /^Add page$/ }));
+    const back = makeFile('back.jpg', 'image/jpeg');
+    fireChange(screen.getByTestId('flyer-camera-input') as HTMLInputElement, [back]);
+    expect(staging.onAddFiles).toHaveBeenCalledWith([back], { groupId: 'g1' });
+  });
+
+  it('adds another flyer as a new group', () => {
+    const staging = renderStaging();
+    fireEvent.click(screen.getByRole('button', { name: /Add another flyer/ }));
+    const other = makeFile('other.jpg', 'image/jpeg');
+    fireChange(screen.getByTestId('flyer-file-input') as HTMLInputElement, [other]);
+    expect(staging.onAddFiles).toHaveBeenCalledWith([other], { groupId: undefined });
+  });
+
+  it('removes a page', () => {
+    const staging = renderStaging();
+    fireEvent.click(screen.getByRole('button', { name: /Remove page 1/ }));
+    expect(staging.onRemovePage).toHaveBeenCalledWith('p1');
+  });
+
+  it('warns when a flyer would get more pages than allowed', () => {
+    renderStaging({ onAddFiles: vi.fn(() => ({ added: 0, overflow: 2 })) });
+    fireEvent.click(screen.getByRole('button', { name: /^Add page$/ }));
+    fireChange(screen.getByTestId('flyer-camera-input') as HTMLInputElement, [
+      makeFile('x.jpg', 'image/jpeg'),
+    ]);
+    expect(toastMock).toHaveBeenCalled();
   });
 });

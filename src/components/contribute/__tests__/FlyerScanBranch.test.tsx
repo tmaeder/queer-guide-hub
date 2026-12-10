@@ -4,7 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const scan = vi.hoisted(() => ({
-  startScan: vi.fn(),
+  addFiles: vi.fn(),
   startUrlScan: vi.fn(),
   navigate: vi.fn(),
   files: [] as File[],
@@ -19,7 +19,7 @@ vi.mock('@/hooks/useFlyerScan', () => ({
     currentFileIndex: 0,
     totalFiles: 0,
     results: [],
-    startScan: scan.startScan,
+    addFiles: scan.addFiles,
     startUrlScan: scan.startUrlScan,
     reset: vi.fn(),
     submitBatch: vi.fn(),
@@ -46,7 +46,7 @@ function renderAt(path: string) {
 
 describe('FlyerScanBranch share hand-off', () => {
   beforeEach(() => {
-    scan.startScan.mockReset();
+    scan.addFiles.mockReset();
     scan.startUrlScan.mockReset();
     scan.navigate.mockReset();
     scan.files = [];
@@ -59,10 +59,10 @@ describe('FlyerScanBranch share hand-off', () => {
     expect(scan.navigate).toHaveBeenCalledWith('/submit/scan', { replace: true });
   });
 
-  it('scans files the service worker parked', async () => {
+  it('stages files the service worker parked, so front and back can be combined', async () => {
     scan.files = [new File(['x'], 'flyer.jpg', { type: 'image/jpeg' })];
     renderAt('/submit/scan?shared=files');
-    await waitFor(() => expect(scan.startScan).toHaveBeenCalledWith(scan.files));
+    await waitFor(() => expect(scan.addFiles).toHaveBeenCalledWith(scan.files));
   });
 
   it('ignores share params on other pages', () => {
