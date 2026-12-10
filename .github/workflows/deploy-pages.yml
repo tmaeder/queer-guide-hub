@@ -244,9 +244,24 @@ jobs:
           }
 
           verify_build before
+          # Failure screenshots (playwright.config: screenshot only-on-failure)
+          # land in smoke-reports/ so the next step can upload them; without
+          # them a one-off failure here cannot be explained after the fact.
           npx --no-install playwright test e2e/icon-proportions.spec.ts \
-            --project=chromium --no-deps --workers=1 --retries=0 --reporter=list
+            --project=chromium --no-deps --workers=1 --retries=0 --reporter=list \
+            --output=smoke-reports/test-results
           verify_build after
+
+      - name: Upload icon and navigation smoke screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        timeout-minutes: 1
+        continue-on-error: true
+        with:
+          name: production-smoke-${{ github.run_id }}-${{ github.run_attempt }}
+          path: smoke-reports/
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Verify production crawler HTML and private inbox realtime
         if: ${{ !cancelled() && steps.pages_deploy.outcome == 'success' }}
