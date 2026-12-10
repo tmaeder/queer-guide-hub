@@ -43,7 +43,19 @@ interface AnalyzeRequest {
   hint_country?: string
   /** Internal cron re-scan: attribute the scan to this user (requires X-Internal-Secret). */
   as_user_id?: string
+  /**
+   * Client idempotency key. A phone that lost the response (screen locked,
+   * tunnel) retries with the same id and gets the stored result back instead
+   * of a second scan — and a second charge against the hourly limit.
+   */
+  client_scan_id?: string
+  /** The images are the front/back or pages of ONE flyer: merge, don't split. */
+  pages_belong_together?: boolean
 }
+
+const CLIENT_SCAN_ID_RE = /^[A-Za-z0-9-]{8,64}$/
+/** How far back a retried scan id is honoured. */
+const REPLAY_WINDOW_MS = 24 * 3600_000
 
 const MAX_IMAGES_PER_SCAN = 5
 
@@ -102,6 +114,11 @@ interface VenueCandidate {
 
 // ── Vision Pass (CF AI) ───────────────────────────────────────────────────
 
+// The Meta licence only has to be accepted once per account. Sending "agree"
+// before EVERY scan cost a full vision round trip per flyer; now it is sent
+// only when Cloudflare says it is missing (error 5016), then remembered.
+let metaLicenseAgreed = false
+
 async function ensureMetaLicense(cfToken: string): Promise<void> {
   try {
     await fetch(CF_VISION_URL, {
@@ -109,14 +126,37 @@ async function ensureMetaLicense(cfToken: string): Promise<void> {
       headers: { 'Authorization': `Bearer ${cfToken}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ prompt: 'agree' }),
     })
+    metaLicenseAgreed = true
     console.log('Meta license agreement sent')
   } catch (e) {
     console.log('Meta license agreement attempt:', e)
   }
 }
 
+const VISION_TIMEOUT_MS = 45_000
+
+/** Vision with the two recoveries worth doing in-function: a missing licence
+ *  (accept, retry) and one transient upstream failure (5xx / timeout). */
 async function visionDescribe(imageBase64: string, cfToken: string): Promise<string> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await visionDescribeOnce(imageBase64, cfToken)
+    } catch (e) {
+      const msg = (e as Error).message || ''
+      if (/5016|agree/i.test(msg) && !metaLicenseAgreed) {
+        await ensureMetaLicense(cfToken)
+        continue
+      }
+      const transient = /CF Vision API error: 5\d\d|timed? ?out|abort|network/i.test(msg)
+      if (attempt >= 2 || !transient) throw e
+      console.warn('Vision attempt failed, retrying once:', msg)
+    }
+  }
+}
+
+async function visionDescribeOnce(imageBase64: string, cfToken: string): Promise<string> {
   const response = await fetch(CF_VISION_URL, {
+    signal: AbortSignal.timeout(VISION_TIMEOUT_MS),
     method: 'POST',
     headers: {
       'Authorization': `Bearer ${cfToken}`,
@@ -158,7 +198,9 @@ Be thorough and precise. Transcribe all text exactly as shown.`,
   if (!response.ok) {
     const err = await response.text()
     console.error('CF Vision error:', err)
-    throw new Error(`CF Vision API error: ${response.status}`)
+    // Carry Cloudflare's code (5016 = licence not accepted) so the caller can react.
+    const licence = /5016|agree/i.test(err) ? ' (5016 agree)' : ''
+    throw new Error(`CF Vision API error: ${response.status}${licence}`)
   }
 
   const data = await response.json()
@@ -835,7 +877,19 @@ Deno.serve(async (req) => {
     const supabase = createClient(supabaseUrl, supabaseServiceKey)
 
     // Parse request first so internal callers (refresh-watched-urls cron) can pass as_user_id.
-    const { image_url, image_urls, text, page_url, hint_city, hint_country, as_user_id }: AnalyzeRequest = await req.json()
+    const {
+      image_url,
+      image_urls,
+      text,
+      page_url,
+      hint_city,
+      hint_country,
+      as_user_id,
+      client_scan_id,
+      pages_belong_together,
+    }: AnalyzeRequest = await req.json()
+    const clientScanId =
+      typeof client_scan_id === 'string' && CLIENT_SCAN_ID_RE.test(client_scan_id) ? client_scan_id : null
 
     // Auth: a user JWT (interactive scan) OR a valid internal secret + as_user_id
     // (cron re-scan of a watched URL, attributed to the watch owner — no per-user
@@ -851,6 +905,28 @@ Deno.serve(async (req) => {
       const { data: { user }, error: authError } = await supabase.auth.getUser(token)
       if (authError || !user) return errorResponse('Invalid authorization', 401, req)
       userId = user.id
+    }
+
+    // A retry of a scan that already finished: answer from the stored result.
+    // Checked before the rate limit, so a lost response never costs a scan.
+    if (clientScanId) {
+      const { data: prior } = await supabase
+        .from('flyer_scans')
+        .select('id, raw_extraction')
+        .eq('user_id', userId)
+        .eq('raw_extraction->>client_scan_id', clientScanId)
+        .gte('created_at', new Date(Date.now() - REPLAY_WINDOW_MS).toISOString())
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle()
+      const stored = (prior?.raw_extraction as { response?: Record<string, unknown> } | null)?.response
+      if (prior && stored) {
+        console.log(`Replaying scan ${prior.id} for client_scan_id ${clientScanId}`)
+        return jsonResponse({ ...stored, scan_id: prior.id, replayed: true }, 200, req)
+      }
+    }
+
+    if (!internal || !as_user_id) {
       const withinLimit = await checkRateLimit(userId, supabase)
       if (!withinLimit) return errorResponse('Rate limit exceeded (20 scans/hour)', 429, req)
     }
@@ -906,19 +982,35 @@ Deno.serve(async (req) => {
       console.log(`Text input length: ${contentForStructuring.length}`)
     } else {
       console.log('Pass 1: CF AI Vision analysis...')
-      await ensureMetaLicense(cfToken)
-      const descriptions: string[] = []
-      for (let i = 0; i < urls.length; i++) {
-        try {
-          const b64 = await fetchImageAsBase64(urls[i])
-          const desc = await visionDescribe(b64, cfToken)
-          descriptions.push(urls.length > 1 ? `--- IMAGE ${i + 1}/${urls.length} ---\n${desc}` : desc)
-        } catch (e) {
-          console.error(`Vision failed for image ${i + 1}:`, e)
-          descriptions.push(`--- IMAGE ${i + 1}/${urls.length} (failed) ---`)
-        }
+      // All pages in parallel: a front + back scan takes as long as its slowest
+      // page, not the sum. Order is preserved for the page labels.
+      const label = pages_belong_together && urls.length > 1 ? 'PAGE' : 'IMAGE'
+      const descriptions = await Promise.all(
+        urls.map(async (url, i) => {
+          try {
+            const desc = await visionDescribe(await fetchImageAsBase64(url), cfToken)
+            return urls.length > 1 ? `--- ${label} ${i + 1}/${urls.length} ---\n${desc}` : desc
+          } catch (e) {
+            console.error(`Vision failed for image ${i + 1}:`, e)
+            return `--- ${label} ${i + 1}/${urls.length} (failed) ---`
+          }
+        }),
+      )
+      if (descriptions.every((d) => d.endsWith('(failed) ---')) && !textInput) {
+        throw new Error('vision failed for every image')
       }
-      contentForStructuring = descriptions.join('\n\n')
+      const parts: string[] = []
+      if (pages_belong_together && urls.length > 1) {
+        parts.push(
+          `NOTE: The ${urls.length} pages below are the front/back or consecutive pages of ONE flyer or document. ` +
+            'Read them together: details that appear on different pages (title, date, venue, address, prices, links) ' +
+            'belong to the same item(s). Do not create a separate item just because information is on another page.',
+        )
+      }
+      parts.push(...descriptions)
+      // A document staged with the photos (e.g. a DOCX programme) rides along.
+      if (textInput) parts.push(`--- TEXT FROM AN ACCOMPANYING DOCUMENT ---\n${textInput.slice(0, MAX_STRUCTURE_CHARS)}`)
+      contentForStructuring = parts.join('\n\n')
       console.log('Combined vision description length:', contentForStructuring.length)
     }
 
@@ -987,6 +1079,14 @@ Deno.serve(async (req) => {
 
     const processingTime = Date.now() - startTime
     const primaryItem = itemsWithMatches[0]
+    const responseBody = {
+      items: itemsWithMatches,
+      raw_text: extraction.raw_text,
+      language: extraction.language,
+      // OG image of a scanned page, so the form can prefill a preview image.
+      image_url: urls[0] || pageImageUrl || null,
+      processing_time_ms: processingTime,
+    }
 
     // Step 4: Store audit row
     const { data: scanRow, error: insertError } = await supabase
@@ -999,6 +1099,9 @@ Deno.serve(async (req) => {
           vision_description: isTextMode ? null : contentForStructuring,
           image_urls: urls,
           structured: extraction,
+          client_scan_id: clientScanId,
+          // Kept so a retry with the same client_scan_id can be answered as-is.
+          response: clientScanId ? responseBody : undefined,
         },
         matched_venue_id: primaryItem.matches.venue_candidates[0]?.id || null,
         matched_city_id: primaryItem.matches.city?.id || null,
@@ -1020,15 +1123,7 @@ Deno.serve(async (req) => {
 
     console.log(`Analysis complete in ${processingTime}ms — ${itemsWithMatches.length} item(s)`)
 
-    return jsonResponse({
-      scan_id: scanRow?.id || null,
-      items: itemsWithMatches,
-      raw_text: extraction.raw_text,
-      language: extraction.language,
-      // OG image of a scanned page, so the form can prefill a preview image.
-      image_url: urls[0] || pageImageUrl || null,
-      processing_time_ms: processingTime,
-    }, 200, req)
+    return jsonResponse({ scan_id: scanRow?.id || null, ...responseBody }, 200, req)
   } catch (error) {
     console.error('analyze-flyer error:', error)
     if (error instanceof PageUnreadableError) {

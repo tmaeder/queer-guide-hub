@@ -1,8 +1,15 @@
 import { useTranslation } from 'react-i18next';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+} from '@/components/ui/sheet';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useFlyerScan, type BuiltSubmission } from '@/hooks/useFlyerScan';
 import { FlyerScanUpload } from '@/components/submission/FlyerScanUpload';
+import { stagingControls } from '@/components/submission/stagingControls';
 import { FlyerScanResults } from '@/components/submission/FlyerScanResults';
 import { useMessaging } from '@/hooks/useMessaging';
 import { useAuth } from '@/hooks/useAuth';
@@ -105,9 +112,10 @@ export function InChatSubmitSheet({ open, onOpenChange, conversationId }: InChat
           error={flyerScan.error}
           currentFileIndex={flyerScan.currentFileIndex}
           totalFiles={flyerScan.totalFiles}
-          onFilesSelected={flyerScan.startScan}
+          onFilesSelected={(files) => flyerScan.addFiles(files)}
           onUrlSubmit={flyerScan.startUrlScan}
           onReset={flyerScan.reset}
+          staging={stagingControls(flyerScan)}
         >
           {flyerScan.results.length > 0 && (
             <FlyerScanResults
