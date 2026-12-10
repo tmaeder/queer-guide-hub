@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { motion, useMotionValue, useTransform, useReducedMotion, type PanInfo } from 'motion/react';
-import { Heart, X } from '@/components/icons';
+import { Heart, UserRound, X } from '@/components/icons';
+import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { Button } from '@/components/ui/button';
+import { deckBodyLine, tileMeta } from '@/lib/intimate/tileMeta';
 import { cn } from '@/lib/utils';
 
 export interface SwipeableCard {
@@ -22,6 +24,18 @@ interface SwipeDeckProps {
 }
 
 const SWIPE_THRESHOLD_PX = 90;
+
+/**
+ * Arrow keys only drive the deck when focus is not in something that uses
+ * them itself: the filter search box, a slider, an open menu.
+ */
+function keyBelongsToControl(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  if (target.isContentEditable) return true;
+  if (target.closest('input, textarea, select, [role="slider"], [role="dialog"], [role="menu"]'))
+    return true;
+  return false;
+}
 
 /**
  * Card-stack discovery UI. Top card is interactive: drag horizontally to
@@ -49,6 +63,7 @@ export function SwipeDeck({ cards, onLike, onPass, className }: SwipeDeckProps) 
   useEffect(() => {
     if (!topId) return;
     const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || keyBelongsToControl(e.target)) return;
       if (e.key === 'ArrowLeft') {
         onPass(topId);
       } else if (e.key === 'ArrowRight') {
@@ -73,71 +88,86 @@ export function SwipeDeck({ cards, onLike, onPass, className }: SwipeDeckProps) 
     return (
       <div
         className={cn(
-          'flex h-96 items-center justify-center rounded-container bg-surface-container p-6 text-center text-sm text-muted-foreground',
+          'mx-auto flex aspect-[4/5] w-full max-w-sm flex-col items-center justify-center gap-4 rounded-container bg-surface-container p-6 text-center',
           className,
         )}
       >
-        No more profiles. Try widening filters or come back later.
+        <p className="text-title font-bold">No one left in your deck.</p>
+        <p className="text-13 text-muted-foreground">
+          New people appear as they join. Widening a filter shows more now.
+        </p>
       </div>
     );
   }
 
   const visible = cards.slice(0, 3);
+  const top = cards[0];
+  const topName = top.display_name ?? 'Member';
 
   return (
-    <div className={cn('flex flex-col items-center gap-6', className)}>
-      <div className="relative h-[480px] w-full max-w-sm">
+    <div className={cn('flex flex-col items-center gap-4', className)}>
+      <p className="text-13 text-muted-foreground tabular-nums" aria-live="polite">
+        {cards.length} {cards.length === 1 ? 'person' : 'people'} left
+      </p>
+
+      {/* The stack is a fixed 4:5 box so the cards can be absolutely stacked
+          without a magic pixel height; the photo takes what the text leaves. */}
+      <div className="relative aspect-[4/5] w-full max-w-sm">
         {visible.map((card, i) => {
           const isTop = i === 0;
+          const name = card.display_name ?? 'Member';
+          const meta = tileMeta(card);
+          const body = deckBodyLine(card);
           return (
             <motion.div
               key={card.id}
               className={cn(
-                'absolute inset-0 flex flex-col gap-4 overflow-hidden rounded-container bg-card p-4 select-none',
+                'absolute inset-0 flex flex-col overflow-hidden rounded-container bg-card select-none',
                 isTop ? 'cursor-grab active:cursor-grabbing' : 'pointer-events-none',
               )}
               style={isTop ? { x, rotate, zIndex: 10 } : { zIndex: 10 - i }}
-              animate={isTop ? undefined : reduced ? undefined : { scale: 1 - i * 0.03, y: i * 8 }}
+              // A card that moves up to the top must settle back to full size;
+              // leaving `animate` undefined kept it at its background scale.
+              animate={reduced ? undefined : { scale: 1 - i * 0.04, y: i * 12 }}
               drag={isTop ? 'x' : false}
               dragConstraints={{ left: 0, right: 0 }}
               dragElastic={0.8}
               onDragEnd={isTop ? onDragEnd : undefined}
               aria-hidden={!isTop}
             >
-              {card.avatar_url ? (
-                <img
-                  src={card.avatar_url}
-                  alt=""
-                  className="aspect-square w-full rounded-element object-cover"
-                  draggable={false}
-                />
-              ) : (
-                <div className="aspect-square w-full rounded-element bg-muted" />
-              )}
-              <div className="flex-1 min-w-0">
-                <p className="text-lg font-semibold truncate">{card.display_name ?? 'Anon'}</p>
-                <p className="text-13 text-muted-foreground truncate">
-                  {[card.age_band, card.body_type, card.height_cm ? `${card.height_cm}cm` : null]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </p>
-                {card.role?.length ? (
-                  <p className="mt-1 text-13 text-muted-foreground truncate">
-                    {card.role.join(', ')}
-                  </p>
-                ) : null}
+              <div className="relative min-h-0 flex-1 bg-surface-container">
+                {card.avatar_url ? (
+                  <img
+                    src={card.avatar_url}
+                    alt=""
+                    className="h-full w-full object-cover"
+                    draggable={false}
+                  />
+                ) : (
+                  <div
+                    className="flex h-full w-full items-center justify-center text-display font-bold text-muted-foreground"
+                    aria-hidden
+                  >
+                    {name.charAt(0).toUpperCase()}
+                  </div>
+                )}
+              </div>
+              <div className="flex min-w-0 flex-col gap-0.5 px-4 pb-4 pt-2">
+                <p className="truncate text-title font-bold">{name}</p>
+                <p className="min-h-5 truncate text-13 text-muted-foreground">{meta}</p>
+                <p className="min-h-5 truncate text-13 text-muted-foreground">{body}</p>
               </div>
               {isTop && (
                 <>
                   <motion.div
                     style={{ opacity: likeOpacity }}
-                    className="pointer-events-none absolute top-4 right-4 rounded-badge bg-background/90 px-2.5 py-1 text-sm font-bold uppercase tracking-wider shadow-soft"
+                    className="pointer-events-none absolute left-4 top-4 rounded-badge bg-foreground px-2.5 py-1 text-sm font-bold uppercase tracking-wider text-background"
                   >
                     Like
                   </motion.div>
                   <motion.div
                     style={{ opacity: passOpacity }}
-                    className="pointer-events-none absolute top-4 left-4 rounded-badge bg-background/90 px-2.5 py-1 text-sm font-bold uppercase tracking-wider shadow-soft"
+                    className="pointer-events-none absolute right-4 top-4 rounded-badge bg-card px-2.5 py-1 text-sm font-bold uppercase tracking-wider shadow-soft"
                   >
                     Pass
                   </motion.div>
@@ -152,27 +182,34 @@ export function SwipeDeck({ cards, onLike, onPass, className }: SwipeDeckProps) 
         <Button
           type="button"
           variant="soft"
-          size="lg"
           onClick={() => topId && onPass(topId)}
-          aria-label="Pass"
-          className="rounded-element h-14 w-14 p-0"
+          aria-label={`Pass on ${topName}`}
+          className="h-14 w-14 rounded-full p-0 shadow-soft [&_svg]:size-6"
         >
-          <X className="h-6 w-6" aria-hidden />
+          <X aria-hidden />
+        </Button>
+        <Button
+          variant="soft"
+          asChild
+          className="h-11 w-11 rounded-full p-0"
+          aria-label={`Open ${topName}'s profile`}
+        >
+          <LocalizedLink to={`/user/${top.id}/dating`}>
+            <UserRound aria-hidden />
+          </LocalizedLink>
         </Button>
         <Button
           type="button"
-          variant="default"
-          size="lg"
           onClick={() => topId && onLike(topId)}
-          aria-label="Like"
-          className="rounded-element h-14 w-14 p-0"
+          aria-label={`Like ${topName}`}
+          className="h-14 w-14 rounded-full p-0 shadow-soft [&_svg]:size-6"
         >
-          <Heart className="h-6 w-6" aria-hidden />
+          <Heart className="fill-track-pink" aria-hidden />
         </Button>
       </div>
 
-      <p className="text-13 text-muted-foreground" aria-live="polite">
-        Drag the card, or use ← / → arrows
+      <p className="hidden text-13 text-muted-foreground sm:block">
+        Drag the card, or press ← to pass and → to like.
       </p>
     </div>
   );
