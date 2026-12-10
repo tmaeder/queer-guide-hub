@@ -25,7 +25,10 @@ const sql = stripComments(
 
 describe('EVENT_TYPE_LADDER: cruise before fetish', () => {
   const cruiseRung = ladder.indexOf("'cruise']");
-  const fetishRung = ladder.indexOf("'fetish']");
+  // The ladder's own fetish rung, after the cruise rung. Since 99991796899616 a
+  // fetish-on-a-boat rung (`[BOAT_FETISH, 'fetish']`) sits before the cruise
+  // rung, so the first `'fetish']` is no longer this one.
+  const fetishRung = ladder.indexOf("'fetish']", cruiseRung);
 
   it('has a cruise rung ahead of the fetish rung', () => {
     expect(cruiseRung).toBeGreaterThan(0);
