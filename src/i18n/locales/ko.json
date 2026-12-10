@@ -1741,7 +1741,8 @@
         "where": "오시는 길",
         "going": "참석자",
         "programmeSiblings": "나머지 프로그램",
-        "programme": "프로그램"
+        "programme": "프로그램",
+        "itinerary": "일정"
       },
       "calendar": "달력",
       "moreOptions": "더 보기",
@@ -1800,6 +1801,59 @@
       "cancelled": "취소됨",
       "ended": "종료됨",
       "ongoing": "진행 중"
+    },
+    "cruise": {
+      "itinerary": "일정",
+      "day": "{{n}}일차",
+      "seaDay": "해상 일정",
+      "departs": "출항 {{time}}",
+      "arrives": "입항 {{time}}",
+      "overnight": "정박 1박",
+      "portCancelled": "취소됨",
+      "portSubstituted": "대체 기항지",
+      "portRisk": "법적 위험",
+      "statusAsOf": "({{date}} 기준)",
+      "statusStale": "(마지막 확인 {{date}}, 주최 측에 문의하세요)",
+      "fact": {
+        "ship": "선박",
+        "cruiseLine": "크루즈 선사",
+        "operator": "주최",
+        "nights": "박 수",
+        "type": "유형",
+        "crowd": "대상",
+        "disembark": "하선지",
+        "booking": "예약"
+      },
+      "sailingType": {
+        "full_charter": "선박 전체 전세",
+        "hosted_group": "일반 크루즈의 단체",
+        "river_charter": "리버 크루즈 전세",
+        "river_group": "리버 크루즈 단체",
+        "small_ship": "소형 선박 단체"
+      },
+      "crowd": {
+        "mostly_men": "주로 남성",
+        "women": "여성",
+        "bears": "베어",
+        "mixed": "LGBTQ+ 혼성",
+        "families": "LGBTQ+ 가족",
+        "mature_men": "주로 중장년 남성"
+      },
+      "status": {
+        "on_sale": "판매 중",
+        "limited": "객실 소수 남음",
+        "sold_out": "매진",
+        "waitlist": "대기자 명단"
+      },
+      "safety": {
+        "heading": "퀴어에게 법적 위험이 있는 기항지",
+        "intro": "하선하기 전에 국가 페이지를 확인하세요.",
+        "deathConfirmed": "{{country}}에서는 동성 관계가 사형에 처해질 수 있습니다.",
+        "deathPossible": "{{country}}에서는 동성 관계에 대한 사형을 배제할 수 없습니다.",
+        "criminalized": "{{country}}에서는 동성 관계가 범죄로 처벌됩니다.",
+        "ports": "기항지: {{ports}}.",
+        "countryLink": "{{country}}의 법률"
+      }
     }
   },
   "venues": {

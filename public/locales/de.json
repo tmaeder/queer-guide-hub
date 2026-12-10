@@ -1924,7 +1924,8 @@
         "where": "Anfahrt",
         "going": "Wer kommt",
         "programmeSiblings": "Restliches Programm",
-        "programme": "Programm"
+        "programme": "Programm",
+        "itinerary": "Reiseplan"
       },
       "calendar": "Kalender",
       "moreOptions": "Weitere Optionen",
@@ -1983,6 +1984,59 @@
       "cancelled": "Abgesagt",
       "ended": "Vorbei",
       "ongoing": "Läuft gerade"
+    },
+    "cruise": {
+      "itinerary": "Reiseplan",
+      "day": "Tag {{n}}",
+      "seaDay": "Auf See",
+      "departs": "Abfahrt {{time}}",
+      "arrives": "Ankunft {{time}}",
+      "overnight": "Übernachtung",
+      "portCancelled": "Abgesagt",
+      "portSubstituted": "Ersatzhafen",
+      "portRisk": "Rechtliches Risiko",
+      "statusAsOf": "(Stand {{date}})",
+      "statusStale": "(zuletzt geprüft {{date}}, beim Veranstalter nachfragen)",
+      "fact": {
+        "ship": "Schiff",
+        "cruiseLine": "Reederei",
+        "operator": "Veranstalter",
+        "nights": "Nächte",
+        "type": "Art",
+        "crowd": "Publikum",
+        "disembark": "Endet in",
+        "booking": "Buchung"
+      },
+      "sailingType": {
+        "full_charter": "Vollcharter",
+        "hosted_group": "Gruppe auf regulärer Fahrt",
+        "river_charter": "Fluss-Charter",
+        "river_group": "Gruppe auf Flusskreuzfahrt",
+        "small_ship": "Kleinschiff-Gruppe"
+      },
+      "crowd": {
+        "mostly_men": "Überwiegend Männer",
+        "women": "Frauen",
+        "bears": "Bears",
+        "mixed": "Gemischt LGBTQ+",
+        "families": "LGBTQ+-Familien",
+        "mature_men": "Überwiegend ältere Männer"
+      },
+      "status": {
+        "on_sale": "Buchbar",
+        "limited": "Wenige Kabinen frei",
+        "sold_out": "Ausgebucht",
+        "waitlist": "Warteliste"
+      },
+      "safety": {
+        "heading": "Häfen mit rechtlichem Risiko für queere Menschen",
+        "intro": "Lies die Länderseite, bevor du an Land gehst.",
+        "deathConfirmed": "In {{country}} können gleichgeschlechtliche Beziehungen mit der Todesstrafe belegt werden.",
+        "deathPossible": "In {{country}} ist die Todesstrafe für gleichgeschlechtliche Beziehungen nicht ausgeschlossen.",
+        "criminalized": "Gleichgeschlechtliche Beziehungen sind in {{country}} strafbar.",
+        "ports": "Häfen: {{ports}}.",
+        "countryLink": "Gesetze in {{country}}"
+      }
     }
   },
   "venues": {

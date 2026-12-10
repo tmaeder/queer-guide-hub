@@ -1741,7 +1741,8 @@
         "where": "アクセス",
         "going": "参加者",
         "programmeSiblings": "プログラムの残り",
-        "programme": "プログラム"
+        "programme": "プログラム",
+        "itinerary": "旅程"
       },
       "calendar": "カレンダー",
       "moreOptions": "その他の操作",
@@ -1800,6 +1801,59 @@
       "cancelled": "中止",
       "ended": "終了",
       "ongoing": "開催中"
+    },
+    "cruise": {
+      "itinerary": "旅程",
+      "day": "{{n}}日目",
+      "seaDay": "終日航海",
+      "departs": "出港 {{time}}",
+      "arrives": "入港 {{time}}",
+      "overnight": "停泊",
+      "portCancelled": "中止",
+      "portSubstituted": "代替港",
+      "portRisk": "法的リスク",
+      "statusAsOf": "（{{date}}時点）",
+      "statusStale": "（最終確認 {{date}}、主催者に確認してください）",
+      "fact": {
+        "ship": "船",
+        "cruiseLine": "クルーズ会社",
+        "operator": "主催",
+        "nights": "泊数",
+        "type": "種類",
+        "crowd": "対象",
+        "disembark": "下船地",
+        "booking": "予約"
+      },
+      "sailingType": {
+        "full_charter": "船全体チャーター",
+        "hosted_group": "通常クルーズ上のグループ",
+        "river_charter": "リバークルーズ・チャーター",
+        "river_group": "リバークルーズのグループ",
+        "small_ship": "小型船グループ"
+      },
+      "crowd": {
+        "mostly_men": "主に男性",
+        "women": "女性",
+        "bears": "ベア",
+        "mixed": "LGBTQ+ミックス",
+        "families": "LGBTQ+ファミリー",
+        "mature_men": "主に年配の男性"
+      },
+      "status": {
+        "on_sale": "販売中",
+        "limited": "残りわずか",
+        "sold_out": "満室",
+        "waitlist": "キャンセル待ち"
+      },
+      "safety": {
+        "heading": "クィアの人に法的リスクがある寄港地",
+        "intro": "上陸する前に国のページを確認してください。",
+        "deathConfirmed": "{{country}}では同性間の関係に死刑が科される可能性があります。",
+        "deathPossible": "{{country}}では同性間の関係に対する死刑を否定できません。",
+        "criminalized": "{{country}}では同性間の関係が犯罪とされています。",
+        "ports": "寄港地: {{ports}}。",
+        "countryLink": "{{country}}の法律"
+      }
     }
   },
   "venues": {

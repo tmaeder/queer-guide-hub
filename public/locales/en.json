@@ -1022,7 +1022,8 @@
         "where": "Getting there",
         "going": "Who's going",
         "programmeSiblings": "Rest of the programme",
-        "programme": "Programme"
+        "programme": "Programme",
+        "itinerary": "Itinerary"
       },
       "calendar": "Calendar",
       "moreOptions": "More options",
@@ -1081,6 +1082,59 @@
       "cancelled": "Cancelled",
       "ended": "Ended",
       "ongoing": "On now"
+    },
+    "cruise": {
+      "itinerary": "Itinerary",
+      "day": "Day {{n}}",
+      "seaDay": "At sea",
+      "departs": "Departs {{time}}",
+      "arrives": "Arrives {{time}}",
+      "overnight": "Overnight",
+      "portCancelled": "Cancelled",
+      "portSubstituted": "Replacement port",
+      "portRisk": "Legal risk",
+      "statusAsOf": "(as of {{date}})",
+      "statusStale": "(last checked {{date}}, ask the operator)",
+      "fact": {
+        "ship": "Ship",
+        "cruiseLine": "Cruise line",
+        "operator": "Organised by",
+        "nights": "Nights",
+        "type": "Type",
+        "crowd": "Crowd",
+        "disembark": "Ends in",
+        "booking": "Booking"
+      },
+      "sailingType": {
+        "full_charter": "Full-ship charter",
+        "hosted_group": "Group on a regular sailing",
+        "river_charter": "River charter",
+        "river_group": "Group on a river cruise",
+        "small_ship": "Small-ship group"
+      },
+      "crowd": {
+        "mostly_men": "Mostly men",
+        "women": "Women",
+        "bears": "Bears",
+        "mixed": "Mixed LGBTQ+",
+        "families": "LGBTQ+ families",
+        "mature_men": "Mostly older men"
+      },
+      "status": {
+        "on_sale": "On sale",
+        "limited": "Few cabins left",
+        "sold_out": "Sold out",
+        "waitlist": "Waitlist"
+      },
+      "safety": {
+        "heading": "Ports with legal risk for queer people",
+        "intro": "Read the country page before going ashore.",
+        "deathConfirmed": "Same-sex relations can carry the death penalty in {{country}}.",
+        "deathPossible": "In {{country}} the death penalty for same-sex relations cannot be ruled out.",
+        "criminalized": "Same-sex relations are criminalized in {{country}}.",
+        "ports": "Ports: {{ports}}.",
+        "countryLink": "Laws in {{country}}"
+      }
     }
   },
   "venues": {
