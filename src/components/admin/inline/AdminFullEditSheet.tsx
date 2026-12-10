@@ -127,12 +127,14 @@ export function AdminFullEditSheet({
                 </AccordionContent>
               </AccordionItem>
             ))}
-            {(config.extraPanels ?? []).map((panel) => (
-              <AccordionItem key={`panel:${panel.id}`} value={`panel:${panel.id}`}>
-                <AccordionTrigger>{panel.label}</AccordionTrigger>
-                <AccordionContent>{panel.render(contentId)}</AccordionContent>
-              </AccordionItem>
-            ))}
+            {(config.extraPanels ?? [])
+              .filter((panel) => !panel.visibleWhen || panel.visibleWhen(data))
+              .map((panel) => (
+                <AccordionItem key={`panel:${panel.id}`} value={`panel:${panel.id}`}>
+                  <AccordionTrigger>{panel.label}</AccordionTrigger>
+                  <AccordionContent>{panel.render(contentId)}</AccordionContent>
+                </AccordionItem>
+              ))}
 
             {/* Pipeline & audit, for EVERY content type rather than as an
                 `extraPanels` entry on each config. Declaring it per type would

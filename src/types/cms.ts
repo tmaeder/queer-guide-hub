@@ -437,6 +437,12 @@ export interface ContentTypeConfig {
     persistence?: 'independent';
     /** One-line explanation of what the panel is for (shown under its title). */
     description?: string;
+    /**
+     * Show the panel only when this returns true for the record's current
+     * values (e.g. cruise details only for event_type 'cruise'). Same contract
+     * as a field's `visibleWhen`.
+     */
+    visibleWhen?: (values: Record<string, unknown>) => boolean;
   }>;
   /**
    * Per-type tab names. The generic "Basic Info" / "Details" labels hide the
