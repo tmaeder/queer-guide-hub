@@ -4,11 +4,12 @@ import { render, screen, fireEvent } from '@testing-library/react';
 const e2ee = vi.hoisted(() => ({
   encrypted: false,
   canEncrypt: true,
+  pins: {} as Record<string, { changed?: boolean; verified?: boolean }>,
 }));
 vi.mock('@/lib/e2ee/session', () => ({
   isEncrypted: async () => e2ee.encrypted,
   canEncrypt: async () => e2ee.canEncrypt,
-  getPins: () => ({}),
+  getPins: () => e2ee.pins,
   onTrustChange: () => () => undefined,
   acknowledgeChange: vi.fn(),
   setVerified: vi.fn(),
@@ -22,6 +23,7 @@ const props = { me: 'me', conversationId: 'c1', others: [{ userId: 'u2', name: '
 beforeEach(() => {
   e2ee.encrypted = false;
   e2ee.canEncrypt = true;
+  e2ee.pins = {};
 });
 
 // A missing icon used to be the only sign a chat was not encrypted, which looks
@@ -46,5 +48,22 @@ describe('EncryptionStatus', () => {
     expect(
       await screen.findByRole('button', { name: /^end-to-end encrypted/i }),
     ).toBeInTheDocument();
+  });
+
+  // The banner was absolutely positioned under the header and covered the
+  // first messages (the header is a stacking context, so the message list
+  // painted over it). It now renders into a slot in the chat's normal flow.
+  it('renders the new-device banner into the slot, not over the header', async () => {
+    e2ee.encrypted = true;
+    e2ee.pins = { me: { changed: true } };
+    const slot = document.createElement('div');
+    document.body.appendChild(slot);
+    const { container } = render(<EncryptionStatus {...props} bannerContainer={slot} />);
+    const banner = await screen.findByRole('status');
+    expect(banner).toHaveTextContent(/new device was added to your account/i);
+    expect(slot).toContainElement(banner);
+    expect(container).not.toContainElement(banner);
+    expect(banner.className).not.toMatch(/\babsolute\b/);
+    slot.remove();
   });
 });
