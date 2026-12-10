@@ -2,6 +2,8 @@
 
 Queer Guide handles sensitive data: location traces for LGBTQ+ travelers in jurisdictions where being out is dangerous, account credentials, payment metadata, and user submissions. We take security reports seriously.
 
+Queer Guide is operated by Verein Querverbindung, Zurich, Switzerland.
+
 ## Supported versions
 
 Only the latest commit on `main` (deployed to [queer.guide](https://queer.guide)) is supported. There are no maintained release branches.
@@ -15,7 +17,10 @@ Only the latest commit on `main` (deployed to [queer.guide](https://queer.guide)
 
 **Please do not open a public GitHub issue for security reports.**
 
-Email: **security@queer.guide** (or **tmaeder@me.com** if the security alias bounces).
+Report privately through either channel:
+
+- GitHub: **Security → Report a vulnerability** (private vulnerability reporting) in this repository
+- Email: **security@queer.guide** (or **tmaeder@me.com** if the security alias bounces)
 
 If the issue is urgent (active exploitation, credential leak, PII exposure), put `URGENT` in the subject.
 
@@ -24,6 +29,8 @@ Please include:
 - Steps to reproduce (URL, account role, payload, etc.).
 - Impact — what an attacker could do.
 - Your name/handle if you'd like to be credited.
+
+Do not include other members' personal data in your report beyond what is needed to show the problem, and do not keep any data you came across.
 
 ## What to expect
 
