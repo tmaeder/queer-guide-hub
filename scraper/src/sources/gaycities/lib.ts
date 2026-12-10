@@ -588,13 +588,40 @@ export const EVENT_TYPE_VOCAB = [
  * Rule of thumb for anything added here: a genre word (music, art, dance) is weaker
  * evidence than a format word (party, festival, workshop), so it belongs further down.
  */
+const BOAT_WORD =
+  /\b(cruises?|sail\w*|charters?|boats?|yachts?|barge|ship|harbou?r|riverboat|kreuzfahrt|croisi\w*|kryssning|sea|seas|seine)\b/i;
+const BOAT_PARTY_WORD =
+  /\b(booze|sunset|sunrise|moonlight|midnight|boat (party|ride)|yacht party|sail ?away|sailway|bon voyage|pre-?cruise|after ?party|welcome party|happy hour|party|parties|circuit|harbou?r|lake|seine|spree|pier|catamaran|love boat|on (the|a) boat|brunch|lunch|whisky|sailors?|seamen|djs?|bootsparty|dampfer\w*)\b|\sw\/|\s@\s/i;
+const BOAT_FETISH_WORD = /fetish|leather|rubber|rubweek|\bkink|\bpup/i;
+const NOT_A_BOAT = /cruise control|cruise terminal|cruising for art|parade float/i;
+/** Title-only AND of several regexes (RegExp has no AND), minus NOT_A_BOAT. */
+const allOf = (...parts: RegExp[]) =>
+  new RegExp(
+    `^(?![\\s\\S]*(?:${NOT_A_BOAT.source}))` +
+      parts.map((p) => `(?=[\\s\\S]*(?:${p.source}))`).join(''),
+    'i',
+  );
+// The SQL verdict keeps a fetish-titled VOYAGE ("7 nights") as a cruise; a title alone
+// cannot see that, and every fetish boat in the corpus was a party, so the title wins.
+const BOAT_FETISH = allOf(BOAT_WORD, BOAT_FETISH_WORD);
+const BOAT_PARTY = allOf(BOAT_WORD, BOAT_PARTY_WORD);
+const CRUISE_TITLE = allOf(/\b(cruises?|sailing|charter|riverboat|kreuzfahrt)\b/);
+
 /** [pattern, event_type, titleOnly?] — titleOnly rules ignore the description. */
 const EVENT_TYPE_RULES: Array<[RegExp, string, boolean?]> = [
   // Identity / community formats — the most specific signals we have.
   [/\bpride\b|christopher street day|\bcsd\b/i, 'pride'],
   [/\bdrag\b/i, 'drag'],
   // Named formats.
-  [/\bcruise\b|\bsailing\b|\bcharter\b/i, 'cruise'],
+  // A "cruise" is a multi-day voyage, and only the TITLE may say so. Until
+  // migration 99991796899616 this rule read the description too, so "your
+  // Cruise Director", "a hot cruise bar" and "booze & cruise party" typed bar
+  // nights as voyages, and a harbour booze cruise was filed beside an
+  // Atlantis charter. A boat in the title plus a party word is a party (or a
+  // fetish party). Mirrors public.cruise_type_verdict.
+  [BOAT_FETISH, 'fetish', true],
+  [BOAT_PARTY, 'party', true],
+  [CRUISE_TITLE, 'cruise', true],
   [/comedy|stand-?up|improv/i, 'comedy'],
   [/film|movie|cinema|screening/i, 'film'],
   [/theatre|theater|musical|opera/i, 'theater'],

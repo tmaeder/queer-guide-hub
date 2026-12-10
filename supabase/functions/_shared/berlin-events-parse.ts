@@ -127,6 +127,14 @@ export function berlinIso(date: string, time: string | null): string | null {
 
 // ------------------------------------------------------------ event type
 
+const BOAT_WORD =
+  '\\b(?:cruises?|sail\\w*|boats?|boot\\w*|yachts?|barge|ship|schiff\\w*|dampfer\\w*|harbou?r|riverboat|kreuzfahrt)\\b'
+const BOAT_PARTY_WORD =
+  '\\b(?:booze|sunset|sunrise|moonlight|midnight|sail ?away|bon voyage|pre-?cruise|after ?party|welcome party|happy hour|party|parties|circuit|harbou?r|lake|seine|spree|pier|catamaran|love boat|brunch|sailors?|djs?|bootsparty|sonnenuntergang|rave)\\b'
+const BOAT_FETISH_WORD = 'fetisch|fetish|leder\\b|leather|rubber|rubweek|\\bkink|\\bpup'
+const BOAT_FETISH = new RegExp(`^(?=[\\s\\S]*${BOAT_WORD})(?=[\\s\\S]*(?:${BOAT_FETISH_WORD}))`, 'i')
+const BOAT_PARTY = new RegExp(`^(?=[\\s\\S]*${BOAT_WORD})(?=[\\s\\S]*${BOAT_PARTY_WORD})`, 'i')
+
 /**
  * `events_event_type_check` vocabulary, keyword-laddered over title +
  * description + any source-supplied badge/tag words. First hit wins, so the
@@ -150,7 +158,13 @@ const EVENT_TYPE_LADDER: Array<[RegExp, string]> = [
   // them "2027 Greek Isles with Lesbos Cruise", were published as fetish
   // events. Mirrors the cruise arm of SQL `infer_event_type`, which already
   // sits ahead of its fetish arm.
-  [/\bcruises?\b|kreuzfahrt|riverboat|river boat/i, 'cruise'],
+  // A boat in the title plus a party word is a boat party (or a fetish party
+  // on a boat), not a voyage: "Sunset Cruise", "Bootsparty", "Fetish Boat".
+  // These two rungs sit before the cruise rung. Mirrors
+  // public.cruise_type_verdict (migration 99991796899616).
+  [BOAT_FETISH, 'fetish'],
+  [BOAT_PARTY, 'party'],
+  [/^(?![\s\S]*(?:cruise control|cruise terminal|parade float))[\s\S]*(?:\bcruises?\b|kreuzfahrt|riverboat|river boat)/i, 'cruise'],
   // `cruising|cruisen`, not the stem `cruis`: the stem also matched "cruise"
   // and "cruiser" (a bike ride), neither of which is a fetish format.
   [/fetisch|fetish|leder\b|leather|rubber|kink|bdsm|cruising|cruisen|darkroom|sexparty|naked|nackt/i, 'fetish'],

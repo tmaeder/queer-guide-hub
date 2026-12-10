@@ -545,3 +545,28 @@ describe('normalizeGcEvent dead image hosts', () => {
     expect(norm.images).toEqual(['https://']);
   });
 });
+
+// Migration 99991796899616: 'cruise' is a multi-day voyage and only the title
+// may say so. Every fixture is a real row from the 2026-12-10 cleanup.
+describe('mapEventType cruise is a voyage, not a mention', () => {
+  it('keeps voyages', () => {
+    expect(mapEventType('RSVP 2016 Caribbean Cruise', 'an all-new gay and lesbian Caribbean cruise')).toBe('cruise');
+    expect(mapEventType('Gay Sailing Cruise Mykonos')).toBe('cruise');
+    expect(mapEventType('2027 Balkans on the Danube Riverboat Cruise')).toBe('cruise');
+  });
+  it('a description mentioning cruise does not make a voyage', () => {
+    expect(mapEventType('STEAM', 'check your clothes and cruise about in a towel')).not.toBe('cruise');
+    expect(mapEventType('BRUTUS', 'With your Cruise Director RYAN HEFFINGTON')).not.toBe('cruise');
+    expect(mapEventType('Honcho @ The Eagle', 'a hot cruise bar and back room')).not.toBe('cruise');
+  });
+  it('a boat party is a party, a fetish boat a fetish event', () => {
+    expect(mapEventType('Bear Booze Cruise')).toBe('party');
+    expect(mapEventType('Sydney Harbour Sunset Cruise')).toBe('party');
+    expect(mapEventType('THE BIG GAY BOAT', 'the BIG GAY BOAT PARTY')).not.toBe('cruise');
+    expect(mapEventType('FOLSOM EUROPE Fetish Boat')).toBe('fetish');
+    expect(mapEventType('RW#4 Fetish Cruise on La Seine')).toBe('fetish');
+  });
+  it('a club named after cruising is not a boat', () => {
+    expect(mapEventType('CRUISE CONTROL')).not.toBe('cruise');
+  });
+});
