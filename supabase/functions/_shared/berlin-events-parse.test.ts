@@ -499,6 +499,26 @@ Deno.test('inferEventTypeLayered: a guided tour outranks the words in its subjec
   )
 })
 
+Deno.test('inferEventType: a cruise is a cruise, cruising is still fetish', () => {
+  // Real qcal titles that the bare `cruis` stem filed as fetish.
+  assertEquals(inferEventType('2027 Greek Isles with Lesbos Cruise', 'hosted by Olivia Travel'), 'cruise')
+  assertEquals(inferEventType('2027 Balkans on the Danube Riverboat Cruise'), 'cruise')
+  assertEquals(inferEventType('2027 Amsterdam to Switzerland Riverboat Cruise'), 'cruise')
+  assertEquals(inferEventType('Alaska Cruise', 'An 8-day Alaska cruise event'), 'cruise')
+  assertEquals(inferEventType('Queere Kreuzfahrt auf der Donau'), 'cruise')
+  // The cruising sense keeps its fetish label, in English and German.
+  assertEquals(inferEventType('Cruising Night im Darkroom'), 'fetish')
+  assertEquals(inferEventType('Cruising Bar Abend'), 'fetish')
+  assertEquals(inferEventType('Cruisen im Tiergarten'), 'fetish')
+  // An explicit fetish format on a boat stays readable as a cruise: the boat
+  // is the format, and the fetish word stays in the text and tags.
+  assertEquals(inferEventType('Leather Cruise on the Spree'), 'cruise')
+  // The guided-tour rung still wins over both.
+  assertEquals(inferEventType('Öffentliche Führung: Cruising the Countryside'), 'exhibition')
+  // A bike "cruiser" ride is not a fetish event any more.
+  assertEquals(inferEventType('Monthly Cruiser Ride') === 'fetish', false)
+})
+
 Deno.test('inferEventType: every verdict is in the events_event_type_check vocabulary', () => {
   const VOCAB = new Set([
     'party', 'festival', 'pride', 'fetish', 'community', 'meetup', 'conference',
