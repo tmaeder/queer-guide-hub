@@ -324,20 +324,25 @@ export default function IntimateDiscovery({
           onPass={(id) => passMutation.mutate(id)}
         />
       ) : (
-        <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
-          {rankedCards.map((c) => (
-            <DatingTile
-              key={c.user_id}
-              card={c}
-              hankyMatch={(hankyMatchById.get(c.user_id)?.size ?? 0) > 0}
-              liked={likedSet.has(c.user_id)}
-              matched={matchedSet.has(c.user_id)}
-              pending={likeMutation.isPending}
-              onLike={() => likeMutation.mutate(c.user_id)}
-              now={now}
-            />
-          ))}
-        </ul>
+        <>
+          <p className="mb-4 text-13 text-muted-foreground">
+            Everyone here meets mutual requirements.
+          </p>
+          <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
+            {rankedCards.map((c) => (
+              <DatingTile
+                key={c.user_id}
+                card={c}
+                hankyMatch={(hankyMatchById.get(c.user_id)?.size ?? 0) > 0}
+                liked={likedSet.has(c.user_id)}
+                matched={matchedSet.has(c.user_id)}
+                pending={likeMutation.isPending}
+                onLike={() => likeMutation.mutate(c.user_id)}
+                now={now}
+              />
+            ))}
+          </ul>
+        </>
       )}
     </DiscoveryShell>
   );
@@ -375,7 +380,7 @@ function DatingTile({
               src={card.avatar_url}
               alt=""
               loading="lazy"
-              className="h-full w-full object-contain p-2"
+              className="h-full w-full object-cover"
             />
           ) : (
             <div
@@ -385,7 +390,6 @@ function DatingTile({
               {name.charAt(0).toUpperCase()}
             </div>
           )}
-          <span className="text-2xs text-muted-foreground">Meets mutual requirements</span>
         </div>
         <div className="flex min-w-0 flex-col gap-0.5 p-2">
           <span className="flex min-w-0 items-center gap-1.5 text-13 font-bold">
@@ -412,21 +416,26 @@ function DatingTile({
         className="absolute inset-0 rounded-container no-underline focus-visible:ring-2 focus-visible:ring-ring"
       />
       {matched ? (
-        <span className="absolute right-2 top-2 z-10 rounded-badge bg-foreground px-1.5 py-0.5 text-2xs font-bold uppercase text-background">
+        <span className="absolute right-1.5 top-1.5 z-10 rounded-badge bg-foreground px-1.5 py-0.5 text-2xs font-bold uppercase text-background">
           Match
         </span>
       ) : (
         <Button
           type="button"
           size="icon"
-          variant={liked ? 'default' : 'soft'}
+          variant="ghost"
           onClick={onLike}
           disabled={liked || pending}
           aria-pressed={liked}
           aria-label={liked ? `Liked ${name}` : `Like ${name}`}
-          className="absolute right-2 top-2 z-10 h-9 w-9 rounded-full"
+          // 44px hit area, 32px visible disc: a full-size disc covers half a
+          // three-column phone tile. A liked heart stays at full strength
+          // instead of the dimmed disabled look.
+          className="absolute right-0 top-0 z-10 rounded-full hover:bg-transparent disabled:opacity-100"
         >
-          <Heart size={16} className={liked ? 'fill-current' : undefined} aria-hidden />
+          <span className="flex size-8 items-center justify-center rounded-full bg-card/90 shadow-soft">
+            <Heart size={16} className={liked ? 'fill-track-pink' : undefined} aria-hidden />
+          </span>
         </Button>
       )}
     </li>
