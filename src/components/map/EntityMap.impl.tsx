@@ -78,8 +78,16 @@ export interface EntityMapProps {
    * filter "only visited" / "hide visited" (persisted in localStorage).
    */
   visitedLookup?: VisitedPlaceLookup;
+  /**
+   * Optional route drawn as one line under the pins, in order, as
+   * [lng, lat] pairs (e.g. a cruise itinerary). Fewer than two points draws
+   * nothing.
+   */
+  line?: [number, number][];
 }
 
+const ROUTE_SOURCE = 'entity-route';
+const ROUTE_LAYER = 'entity-route-line';
 const PRIMARY_MARKER_SOURCE = 'entity-primary';
 const NEARBY_SOURCE = 'entity-nearby';
 const PRIMARY_LAYER = 'entity-primary-circle';
@@ -95,6 +103,7 @@ const EntityMapInner = ({
   className,
   scrollZoom = false,
   visitedLookup,
+  line,
 }: EntityMapProps) => {
   const navigate = useLocalizedNavigate();
   const { toast } = useToast();
@@ -300,6 +309,55 @@ const EntityMapInner = ({
    * the next `styledata` and apply then; it is never dropped, because a
    * dropped source is a map with no pins on it.
    */
+  // Keyed by value so a new array with the same points does not re-run the effect.
+  const lineKey = line && line.length > 1 ? JSON.stringify(line) : '';
+  useEffect(() => {
+    const instance = mapRef.current;
+    if (!instance || !mapReady) return;
+    return applyWhenStyleReady(instance, (map) => {
+      const coords: [number, number][] = lineKey ? JSON.parse(lineKey) : [];
+      const data: GeoJSON.FeatureCollection = {
+        type: 'FeatureCollection',
+        features:
+          coords.length > 1
+            ? [
+                {
+                  type: 'Feature',
+                  properties: {},
+                  geometry: { type: 'LineString', coordinates: coords },
+                },
+              ]
+            : [],
+      };
+      const existing = map.getSource(ROUTE_SOURCE) as GeoJSONSource | undefined;
+      if (existing) {
+        existing.setData(data);
+        return;
+      }
+      if (coords.length < 2) return;
+      map.addSource(ROUTE_SOURCE, { type: 'geojson', data });
+      // Under the pins when they already exist; the marker effect adds its
+      // layers on top otherwise, because it runs after this one.
+      map.addLayer(
+        {
+          id: ROUTE_LAYER,
+          type: 'line',
+          source: ROUTE_SOURCE,
+          layout: { 'line-join': 'round', 'line-cap': 'round' },
+          paint: { 'line-color': ink(0.7), 'line-width': 2, 'line-dasharray': [2, 2] },
+        },
+        map.getLayer(NEARBY_LAYER)
+          ? NEARBY_LAYER
+          : map.getLayer(PRIMARY_LAYER)
+            ? PRIMARY_LAYER
+            : undefined,
+      );
+      const bounds = new maplibregl.LngLatBounds();
+      coords.forEach((c) => bounds.extend(c));
+      map.fitBounds(bounds, { padding: 50, maxZoom: 8, duration: 0 });
+    });
+  }, [lineKey, mapReady]);
+
   useEffect(() => {
     const instance = mapRef.current;
     if (!instance || !mapReady) return;
@@ -452,13 +510,19 @@ const EntityMapInner = ({
 
       // Fit bounds if we have multiple markers
       const allMarkers = [...primary, ...nearby];
-      if (allMarkers.length > 1) {
+      const routePoints: [number, number][] = lineKey ? JSON.parse(lineKey) : [];
+      if (allMarkers.length + routePoints.length > 1) {
         const bounds = new maplibregl.LngLatBounds();
         allMarkers.forEach((m) => bounds.extend([m.lng, m.lat]));
-        map.fitBounds(bounds, { padding: 50, maxZoom: 15, duration: 0 });
+        routePoints.forEach((c) => bounds.extend(c));
+        map.fitBounds(bounds, {
+          padding: 50,
+          maxZoom: routePoints.length > 1 ? 8 : 15,
+          duration: 0,
+        });
       }
     });
-  }, [primary, nearby, mapReady, showPopup, isVisitedMarker]);
+  }, [primary, nearby, mapReady, showPopup, isVisitedMarker, lineKey]);
 
   return (
     <div

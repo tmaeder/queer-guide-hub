@@ -41,6 +41,9 @@ vi.mock('@/hooks/useLegacyTravelParams', () => ({ useLegacyTravelParams: () => l
 vi.mock('@/components/travel/PrideScroller', () => ({
   PrideScroller: () => <div data-testid="pride" />,
 }));
+vi.mock('@/components/travel/CruisesRail', () => ({
+  CruisesRail: () => <div data-testid="cruises" />,
+}));
 vi.mock('@/components/travel/VillagesRail', () => ({
   VillagesRail: () => <div data-testid="villages" />,
 }));
@@ -174,6 +177,7 @@ describe('Travel page (Travelling intent)', () => {
     expect(screen.getByTestId('go-now')).toBeInTheDocument();
     expect(screen.getByTestId('villages')).toBeInTheDocument();
     expect(screen.getByTestId('pride')).toBeInTheDocument();
+    expect(screen.getByTestId('cruises')).toBeInTheDocument();
   });
 
   it('holds the trip finder back while an old booking link is translated', () => {

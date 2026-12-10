@@ -1,7 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/useAuth';
 import { untypedRpc } from '@/integrations/supabase/untyped';
-import type { CruiseSailing } from '@/lib/cruise';
+import {
+  cruiseListArgs,
+  type CruiseList,
+  type CruiseListFilters,
+  type CruiseSailing,
+} from '@/lib/cruise';
 
 /**
  * Cruise data for one event (get_cruise_sailing). The RPC runs as the caller,
@@ -23,6 +28,24 @@ export function useCruiseSailing(eventId: string | undefined, enabled: boolean) 
       });
       if (error) throw new Error(error.message);
       return data;
+    },
+  });
+}
+
+/** Upcoming sailings for /events/cruises (list_cruises). */
+export function useCruiseList(filters: CruiseListFilters) {
+  const { user } = useAuth();
+  const today = new Date().toISOString().slice(0, 10);
+  return useQuery({
+    queryKey: ['cruise-list', filters, today, user?.id ?? 'anon'],
+    staleTime: 15 * 60 * 1000,
+    queryFn: async () => {
+      const { data, error } = await untypedRpc<CruiseList>(
+        'list_cruises',
+        cruiseListArgs(filters, today),
+      );
+      if (error) throw new Error(error.message);
+      return data ?? { total: 0, items: [] };
     },
   });
 }

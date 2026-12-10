@@ -1885,6 +1885,52 @@
         "criminalized": "Однополые отношения криминализированы в стране {{country}}.",
         "ports": "Порты: {{ports}}.",
         "countryLink": "Законы: {{country}}"
+      },
+      "nightsShort": "Ночей: {{n}}",
+      "riskPorts": "Портов с правовым риском: {{n}}",
+      "priceFrom": "От {{price}}",
+      "filters": {
+        "label": "Фильтр круизов",
+        "anyMonth": "Любой месяц",
+        "anyRegion": "Любой регион",
+        "anyType": "Любой тип",
+        "anyCrowd": "Любая аудитория",
+        "anyLength": "Любая длительность",
+        "hideSoldOut": "Скрыть распроданные"
+      },
+      "length": {
+        "short": "До 5 ночей",
+        "week": "От 6 до 10 ночей",
+        "long": "11 ночей и более"
+      },
+      "region": {
+        "caribbean": "Карибы",
+        "mexico_central_america": "Мексика и Центральная Америка",
+        "south_america": "Южная Америка",
+        "north_america": "Северная Америка",
+        "alaska": "Аляска",
+        "northern_europe": "Северная Европа",
+        "mediterranean": "Средиземноморье",
+        "river_europe": "Реки Европы",
+        "river_other": "Другие реки",
+        "asia": "Азия",
+        "australia_new_zealand": "Австралия и Новая Зеландия",
+        "south_pacific": "Южная часть Тихого океана",
+        "africa_middle_east": "Африка и Ближний Восток",
+        "antarctica": "Антарктида",
+        "transoceanic": "Трансокеанские рейсы",
+        "other": "Другое"
+      },
+      "page": {
+        "title": "Квир-круизы",
+        "metaDescription": "Гей-, лесби- и ЛГБТК+ круизы с судном, маршрутом, портами и правовой ситуацией в каждом порту.",
+        "opening": "Полные чартеры и группы для геев, лесбиянок и ЛГБТК+ путешественников. Для каждого рейса указаны судно, маршрут и правовая ситуация в каждом порту.",
+        "error": "Не удалось загрузить круизы.",
+        "empty": "Круизов пока нет.",
+        "emptyHint": "Рейсы добавляются, когда организаторы их объявляют.",
+        "emptyFiltered": "Ни один рейс не подходит под эти фильтры.",
+        "clearFilters": "Сбросить фильтры",
+        "count": "Рейсов: {{n}}"
       }
     }
   },
@@ -2819,7 +2865,8 @@
         "rights": "Права и общество",
         "safety": "Безопасность и поддержка",
         "places": "Места"
-      }
+      },
+      "cruises": "Круизы"
     },
     "intents": {
       "knowledge": {
@@ -3335,7 +3382,8 @@
         "book": "[RU] Getting there",
         "bookKicker": "[RU] Flights and stays",
         "safety": "[RU] Know before you go",
-        "safetyKicker": "[RU] The legal picture"
+        "safetyKicker": "[RU] The legal picture",
+        "cruises": "Круизы"
       },
       "map": {
         "fullMap": "[RU] Full map with venues and filters",
@@ -3354,7 +3402,10 @@
         "empty": "[RU] No destinations match this filter."
       },
       "collections": "[RU] Collections",
-      "trending": "[RU] Trending now"
+      "trending": "[RU] Trending now",
+      "cruises": {
+        "all": "Все квир-круизы"
+      }
     },
     "marketplace": {
       "title": "Маркетплейс",

@@ -4,6 +4,14 @@ import { renderWithProviders, expectNoNestedInteractive } from '@/test/test-util
 import { EventCruiseItinerary } from '@/components/events/EventCruiseItinerary';
 import type { CruiseSailing } from '@/lib/cruise';
 
+const mapProps = vi.hoisted(() => ({ last: null as null | Record<string, unknown> }));
+vi.mock('@/components/map/EntityMap', () => ({
+  EntityMap: (props: Record<string, unknown>) => {
+    mapProps.last = props;
+    return <div data-testid="route-map" />;
+  },
+}));
+
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string, def?: unknown, vars?: Record<string, unknown>) => {
@@ -144,5 +152,35 @@ describe('EventCruiseItinerary', () => {
   it('nests no interactive elements', () => {
     const { container } = renderWithProviders(<EventCruiseItinerary sailing={sailing} />);
     expectNoNestedInteractive(container);
+  });
+
+  it('draws the route through called ports with coordinates, skipping cancelled calls', () => {
+    const at = (i: number, lat: number, lng: number) => ({
+      ...sailing.ports[i],
+      city: { ...sailing.ports[i].city!, latitude: lat, longitude: lng },
+    });
+    renderWithProviders(
+      <EventCruiseItinerary
+        sailing={{
+          ...sailing,
+          ports: [at(0, 26.1, -80.1), sailing.ports[1], at(2, 18.4, -77.1), at(3, 31.2, 29.9)],
+        }}
+      />,
+    );
+    expect(screen.getByTestId('route-map')).toBeTruthy();
+    expect(mapProps.last?.line).toEqual([
+      [-80.1, 26.1],
+      [-77.1, 18.4],
+    ]);
+    expect((mapProps.last?.markers as Array<{ name: string }>).map((m) => m.name)).toEqual([
+      'Fort Lauderdale',
+      'Ocho Rios',
+    ]);
+  });
+
+  it('draws no map without coordinates', () => {
+    mapProps.last = null;
+    renderWithProviders(<EventCruiseItinerary sailing={sailing} />);
+    expect(screen.queryByTestId('route-map')).toBeNull();
   });
 });

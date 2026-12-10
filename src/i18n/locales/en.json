@@ -1134,6 +1134,52 @@
         "criminalized": "Same-sex relations are criminalized in {{country}}.",
         "ports": "Ports: {{ports}}.",
         "countryLink": "Laws in {{country}}"
+      },
+      "nightsShort": "{{n}} nights",
+      "riskPorts": "Ports with legal risk: {{n}}",
+      "priceFrom": "From {{price}}",
+      "filters": {
+        "label": "Filter cruises",
+        "anyMonth": "Any month",
+        "anyRegion": "Any region",
+        "anyType": "Any type",
+        "anyCrowd": "Any crowd",
+        "anyLength": "Any length",
+        "hideSoldOut": "Hide sold out"
+      },
+      "length": {
+        "short": "Up to 5 nights",
+        "week": "6 to 10 nights",
+        "long": "11 nights or more"
+      },
+      "region": {
+        "caribbean": "Caribbean",
+        "mexico_central_america": "Mexico and Central America",
+        "south_america": "South America",
+        "north_america": "North America",
+        "alaska": "Alaska",
+        "northern_europe": "Northern Europe",
+        "mediterranean": "Mediterranean",
+        "river_europe": "European rivers",
+        "river_other": "Other rivers",
+        "asia": "Asia",
+        "australia_new_zealand": "Australia and New Zealand",
+        "south_pacific": "South Pacific",
+        "africa_middle_east": "Africa and Middle East",
+        "antarctica": "Antarctica",
+        "transoceanic": "Ocean crossings",
+        "other": "Other"
+      },
+      "page": {
+        "title": "Queer cruises",
+        "metaDescription": "Gay, lesbian and LGBTQ+ cruise sailings with ships, routes, ports and legal risk at each port.",
+        "opening": "Full-ship charters and hosted groups for gay, lesbian and LGBTQ+ travellers. Each sailing lists its ship, route and the legal situation at every port.",
+        "error": "Cruises could not be loaded.",
+        "empty": "No cruises yet.",
+        "emptyHint": "Sailings are added as operators announce them.",
+        "emptyFiltered": "No sailing matches these filters.",
+        "clearFilters": "Clear filters",
+        "count": "Sailings: {{n}}"
       }
     }
   },
@@ -3033,7 +3079,8 @@
         "rights": "Rights & society",
         "safety": "Safety & support",
         "places": "Places"
-      }
+      },
+      "cruises": "Cruises"
     },
     "intents": {
       "knowledge": {
@@ -3468,7 +3515,8 @@
         "book": "Getting there",
         "bookKicker": "Flights and stays",
         "safety": "Know before you go",
-        "safetyKicker": "The legal picture"
+        "safetyKicker": "The legal picture",
+        "cruises": "Cruises"
       },
       "map": {
         "fullMap": "Full map with venues and filters",
@@ -3556,6 +3604,9 @@
       },
       "plan": {
         "switchTrip": "Switch active trip"
+      },
+      "cruises": {
+        "all": "All queer cruises"
       }
     },
     "marketplace": {

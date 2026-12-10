@@ -126,3 +126,190 @@ export function isStatusStale(checkedAt: string | null, now: Date, days = 30): b
   if (Number.isNaN(t)) return true;
   return now.getTime() - t > days * 24 * 60 * 60 * 1000;
 }
+
+// ---------------------------------------------------------------- list
+
+export const CRUISE_REGIONS = [
+  'caribbean',
+  'mexico_central_america',
+  'south_america',
+  'north_america',
+  'alaska',
+  'northern_europe',
+  'mediterranean',
+  'river_europe',
+  'river_other',
+  'asia',
+  'australia_new_zealand',
+  'south_pacific',
+  'africa_middle_east',
+  'antarctica',
+  'transoceanic',
+  'other',
+] as const;
+export type CruiseRegion = (typeof CRUISE_REGIONS)[number];
+
+export const CRUISE_SAILING_TYPES: readonly CruiseSailingType[] = [
+  'full_charter',
+  'hosted_group',
+  'river_charter',
+  'river_group',
+  'small_ship',
+];
+
+export const CRUISE_CROWDS: readonly CruiseCrowd[] = [
+  'mostly_men',
+  'women',
+  'bears',
+  'mixed',
+  'families',
+  'mature_men',
+];
+
+export const CRUISE_LENGTHS = ['short', 'week', 'long'] as const;
+export type CruiseLength = (typeof CRUISE_LENGTHS)[number];
+
+const LENGTH_NIGHTS: Record<CruiseLength, [number | null, number | null]> = {
+  short: [null, 5],
+  week: [6, 10],
+  long: [11, null],
+};
+
+export interface CruiseListFilters {
+  /** 'YYYY-MM': sailings that start in that month. */
+  month: string | null;
+  region: CruiseRegion | null;
+  type: CruiseSailingType | null;
+  crowd: CruiseCrowd | null;
+  length: CruiseLength | null;
+  hideSoldOut: boolean;
+}
+
+export const EMPTY_CRUISE_FILTERS: CruiseListFilters = {
+  month: null,
+  region: null,
+  type: null,
+  crowd: null,
+  length: null,
+  hideSoldOut: false,
+};
+
+const pick = <T extends string>(allowed: readonly T[], v: string | null): T | null =>
+  v && (allowed as readonly string[]).includes(v) ? (v as T) : null;
+
+/** Read filters from the URL, dropping anything off-vocabulary. */
+export function parseCruiseFilters(params: URLSearchParams): CruiseListFilters {
+  const month = params.get('month');
+  return {
+    month: month && /^\d{4}-(0[1-9]|1[0-2])$/.test(month) ? month : null,
+    region: pick(CRUISE_REGIONS, params.get('region')),
+    type: pick(CRUISE_SAILING_TYPES, params.get('type')),
+    crowd: pick(CRUISE_CROWDS, params.get('crowd')),
+    length: pick(CRUISE_LENGTHS, params.get('length')),
+    hideSoldOut: params.get('available') === '1',
+  };
+}
+
+export function cruiseFiltersToParams(f: CruiseListFilters): URLSearchParams {
+  const p = new URLSearchParams();
+  if (f.month) p.set('month', f.month);
+  if (f.region) p.set('region', f.region);
+  if (f.type) p.set('type', f.type);
+  if (f.crowd) p.set('crowd', f.crowd);
+  if (f.length) p.set('length', f.length);
+  if (f.hideSoldOut) p.set('available', '1');
+  return p;
+}
+
+/** Arguments for the list_cruises RPC. `today` is 'YYYY-MM-DD'. */
+export function cruiseListArgs(f: CruiseListFilters, today: string, limit = 60) {
+  let from = today;
+  let to: string | null = null;
+  if (f.month) {
+    const [y, m] = f.month.split('-').map(Number);
+    const first = `${f.month}-01`;
+    const last = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
+    from = first > today ? first : today;
+    to = last;
+  }
+  const [minN, maxN] = f.length ? LENGTH_NIGHTS[f.length] : [null, null];
+  return {
+    p_from: from,
+    p_to: to,
+    p_region: f.region,
+    p_sailing_type: f.type,
+    p_crowd: f.crowd,
+    p_min_nights: minN,
+    p_max_nights: maxN,
+    p_hide_sold_out: f.hideSoldOut,
+    p_limit: limit,
+    p_offset: 0,
+  };
+}
+
+/** The next `count` months as 'YYYY-MM', starting with the month of `now`. */
+export function upcomingMonths(now: Date, count = 18): string[] {
+  const out: string[] = [];
+  for (let i = 0; i < count; i++) {
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + i, 1));
+    out.push(d.toISOString().slice(0, 7));
+  }
+  return out;
+}
+
+export interface CruiseListItem {
+  event_id: string;
+  slug: string;
+  title: string;
+  start_date: string;
+  end_date: string | null;
+  price_min: number | null;
+  currency: string | null;
+  ticket_url: string | null;
+  image: string | null;
+  ship_name: string | null;
+  cruise_line: string | null;
+  sailing_type: CruiseSailingType;
+  crowd: CruiseCrowd;
+  nights: number | null;
+  region: CruiseRegion;
+  booking_status: CruiseBookingStatus;
+  status_checked_at: string | null;
+  organization: { id: string; name: string; slug: string | null } | null;
+  departure_city: string | null;
+  return_city: string | null;
+  route: string[];
+  high_risk_ports: number;
+}
+
+export interface CruiseList {
+  total: number;
+  items: CruiseListItem[];
+}
+
+/** Port coordinates in calling order, for the route line. */
+export function routeCoordinates(ports: CruisePort[]): [number, number][] {
+  return ports
+    .filter(
+      (p) =>
+        !p.is_sea_day &&
+        p.status !== 'cancelled' &&
+        p.city?.latitude != null &&
+        p.city?.longitude != null,
+    )
+    .map((p) => [Number(p.city!.longitude), Number(p.city!.latitude)]);
+}
+
+/** "14 – 21 Feb 2027" in the reader's locale; dates are calendar days. */
+export function formatSailingDates(start: string, end: string | null, locale: string): string {
+  const fmt = new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+  const s = new Date(start);
+  if (!end) return fmt.format(s);
+  const e = new Date(end);
+  return fmt.formatRange ? fmt.formatRange(s, e) : `${fmt.format(s)} – ${fmt.format(e)}`;
+}
