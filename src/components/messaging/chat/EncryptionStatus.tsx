@@ -1,4 +1,5 @@
 import { Suspense, useCallback, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -163,6 +164,15 @@ interface Props {
   me: string;
   conversationId: string;
   others: Person[];
+  /**
+   * Where the "security code changed" banner goes. The banner used to be
+   * absolutely positioned under the header, which put it on top of the first
+   * messages: the header's backdrop-filter makes it a stacking context, so the
+   * message list painted over the banner and both were unreadable. Rendering
+   * it into a slot in the chat's normal flow pushes the messages down instead.
+   * Without a slot it renders in place.
+   */
+  bannerContainer?: HTMLElement | null;
 }
 
 function usePins(me: string) {
@@ -175,7 +185,7 @@ function usePins(me: string) {
  * Header lock + safety-number dialog + "security code changed" banner for an
  * end-to-end encrypted thread. Renders nothing until the thread has a key.
  */
-export function EncryptionStatus({ me, conversationId, others }: Props) {
+export function EncryptionStatus({ me, conversationId, others, bannerContainer }: Props) {
   const { t } = useTranslation();
   const pins = usePins(me);
   // null until known: no icon flashes before the first check resolves.
@@ -269,6 +279,43 @@ export function EncryptionStatus({ me, conversationId, others }: Props) {
   const allVerified = others.length > 0 && others.every((o) => pins[o.userId]?.verified);
   const Icon = changed.length || ownChanged ? ShieldAlert : allVerified ? ShieldCheck : Lock;
 
+  const banner =
+    changed.length > 0 || ownChanged ? (
+      <div
+        role="status"
+        className="mx-2 mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-container bg-card px-4 py-2 text-sm shadow-soft"
+      >
+        <ShieldAlert size={16} aria-hidden className="shrink-0" />
+        <span className="min-w-0 flex-1 basis-48">
+          {ownChanged
+            ? t('chat.e2ee.ownChanged', {
+                defaultValue:
+                  'A new device was added to your account. If it was not you, change your password.',
+              })
+            : t('chat.e2ee.changed', {
+                defaultValue:
+                  "{{name}}'s security code changed. This happens when they sign in on a new device.",
+                name: changed.map((c) => c.name).join(', '),
+              })}
+        </span>
+        <div className="ms-auto flex shrink-0 items-center gap-2">
+          <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
+            {t('chat.e2ee.verify', { defaultValue: 'Verify' })}
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              changed.forEach((c) => acknowledgeChange(me, c.userId));
+              if (ownChanged) acknowledgeChange(me, me);
+            }}
+          >
+            {t('chat.e2ee.dismiss', { defaultValue: 'Dismiss' })}
+          </Button>
+        </div>
+      </div>
+    ) : null;
+
   return (
     <>
       <Button
@@ -285,39 +332,7 @@ export function EncryptionStatus({ me, conversationId, others }: Props) {
         <Icon size={16} />
       </Button>
 
-      {(changed.length > 0 || ownChanged) && (
-        <div
-          role="status"
-          className="absolute left-0 right-0 top-full z-10 flex flex-wrap items-center gap-2 border-b bg-background px-4 py-2 text-sm"
-        >
-          <ShieldAlert size={16} aria-hidden />
-          <span className="flex-1">
-            {ownChanged
-              ? t('chat.e2ee.ownChanged', {
-                  defaultValue:
-                    'A new device was added to your account. If it was not you, change your password.',
-                })
-              : t('chat.e2ee.changed', {
-                  defaultValue:
-                    "{{name}}'s security code changed. This happens when they sign in on a new device.",
-                  name: changed.map((c) => c.name).join(', '),
-                })}
-          </span>
-          <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
-            {t('chat.e2ee.verify', { defaultValue: 'Verify' })}
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => {
-              changed.forEach((c) => acknowledgeChange(me, c.userId));
-              if (ownChanged) acknowledgeChange(me, me);
-            }}
-          >
-            {t('chat.e2ee.dismiss', { defaultValue: 'Dismiss' })}
-          </Button>
-        </div>
-      )}
+      {banner && (bannerContainer ? createPortal(banner, bannerContainer) : banner)}
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-md">
