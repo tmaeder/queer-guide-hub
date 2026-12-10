@@ -103,12 +103,17 @@ comment on function public.cruise_type_verdict(text, text, timestamptz, timestam
 do $seal$
 declare
   v_src   text := pg_get_functiondef('public.infer_event_type(text,text)'::regprocedure);
+  -- Count on a comment-free copy, so a comment quoting the old arm cannot make
+  -- the exactly-once test pass or fail; the patch itself keeps the comments.
+  v_code  text := regexp_replace(pg_get_functiondef('public.infer_event_type(text,text)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g');
   v_from1 text := $a$WHEN txt ~ '\mcruise\M|\msailing\M|\mcharter\M'$a$;
   v_to1   text := $a$WHEN t ~ '\mcruises?\M|\msailing\M|\mcharter\M|riverboat|kreuzfahrt|\mboats?\M|\myachts?\M' AND public.cruise_type_verdict(p_title, p_description, null, null) <> 'misfire'$a$;
   v_from2 text := $a$THEN 'cruise'$a$;
   v_to2   text := $a$THEN public.cruise_type_verdict(p_title, p_description, null, null)$a$;
 begin
-  if (length(v_src) - length(replace(v_src, v_from1, ''))) / length(v_from1) <> 1
+  if (length(v_code) - length(replace(v_code, v_from1, ''))) / length(v_from1) <> 1
+     or (length(v_code) - length(replace(v_code, v_from2, ''))) / length(v_from2) <> 1
+     or (length(v_src) - length(replace(v_src, v_from1, ''))) / length(v_from1) <> 1
      or (length(v_src) - length(replace(v_src, v_from2, ''))) / length(v_from2) <> 1 then
     raise notice 'cruise_type_cleanup: infer_event_type cruise arm not found as expected, seal skipped (postconditions still check behaviour)';
     return;
