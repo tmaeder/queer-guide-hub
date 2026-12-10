@@ -1741,7 +1741,8 @@
         "where": "交通",
         "going": "参加者",
         "programmeSiblings": "其余日程",
-        "programme": "日程"
+        "programme": "日程",
+        "itinerary": "行程"
       },
       "calendar": "日历",
       "moreOptions": "更多选项",
@@ -1800,6 +1801,59 @@
       "cancelled": "已取消",
       "ended": "已结束",
       "ongoing": "正在进行"
+    },
+    "cruise": {
+      "itinerary": "行程",
+      "day": "第 {{n}} 天",
+      "seaDay": "海上航行",
+      "departs": "{{time}} 离港",
+      "arrives": "{{time}} 抵港",
+      "overnight": "港口过夜",
+      "portCancelled": "已取消",
+      "portSubstituted": "替代港口",
+      "portRisk": "法律风险",
+      "statusAsOf": "（截至 {{date}}）",
+      "statusStale": "（最后核实于 {{date}}，请向主办方确认）",
+      "fact": {
+        "ship": "船只",
+        "cruiseLine": "邮轮公司",
+        "operator": "主办方",
+        "nights": "晚数",
+        "type": "类型",
+        "crowd": "人群",
+        "disembark": "终点",
+        "booking": "预订"
+      },
+      "sailingType": {
+        "full_charter": "整船包租",
+        "hosted_group": "普通航次上的团体",
+        "river_charter": "内河包船",
+        "river_group": "内河邮轮团体",
+        "small_ship": "小型船团体"
+      },
+      "crowd": {
+        "mostly_men": "以男性为主",
+        "women": "女性",
+        "bears": "熊族",
+        "mixed": "LGBTQ+ 混合",
+        "families": "LGBTQ+ 家庭",
+        "mature_men": "以年长男性为主"
+      },
+      "status": {
+        "on_sale": "在售",
+        "limited": "舱位不多",
+        "sold_out": "已售罄",
+        "waitlist": "候补"
+      },
+      "safety": {
+        "heading": "对酷儿有法律风险的停靠港",
+        "intro": "上岸前请阅读国家页面。",
+        "deathConfirmed": "在{{country}}，同性关系可能被判处死刑。",
+        "deathPossible": "在{{country}}，不能排除对同性关系判处死刑。",
+        "criminalized": "在{{country}}，同性关系属于犯罪。",
+        "ports": "港口：{{ports}}。",
+        "countryLink": "{{country}}的法律"
+      }
     }
   },
   "venues": {

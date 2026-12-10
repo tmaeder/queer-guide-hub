@@ -1741,7 +1741,8 @@
         "where": "Come arrivare",
         "going": "Chi partecipa",
         "programmeSiblings": "Resto del programma",
-        "programme": "Programma"
+        "programme": "Programma",
+        "itinerary": "Itinerario"
       },
       "calendar": "Calendario",
       "moreOptions": "Altre opzioni",
@@ -1800,6 +1801,59 @@
       "cancelled": "Annullato",
       "ended": "Terminato",
       "ongoing": "In corso"
+    },
+    "cruise": {
+      "itinerary": "Itinerario",
+      "day": "Giorno {{n}}",
+      "seaDay": "In navigazione",
+      "departs": "Partenza {{time}}",
+      "arrives": "Arrivo {{time}}",
+      "overnight": "Notte in porto",
+      "portCancelled": "Annullato",
+      "portSubstituted": "Porto sostitutivo",
+      "portRisk": "Rischio legale",
+      "statusAsOf": "(al {{date}})",
+      "statusStale": "(ultimo controllo {{date}}, chiedi all’organizzatore)",
+      "fact": {
+        "ship": "Nave",
+        "cruiseLine": "Compagnia",
+        "operator": "Organizzato da",
+        "nights": "Notti",
+        "type": "Tipo",
+        "crowd": "Pubblico",
+        "disembark": "Termina a",
+        "booking": "Prenotazione"
+      },
+      "sailingType": {
+        "full_charter": "Nave interamente noleggiata",
+        "hosted_group": "Gruppo su una crociera normale",
+        "river_charter": "Crociera fluviale noleggiata",
+        "river_group": "Gruppo su crociera fluviale",
+        "small_ship": "Gruppo su piccola nave"
+      },
+      "crowd": {
+        "mostly_men": "Soprattutto uomini",
+        "women": "Donne",
+        "bears": "Bears",
+        "mixed": "LGBTQ+ misto",
+        "families": "Famiglie LGBTQ+",
+        "mature_men": "Soprattutto uomini maturi"
+      },
+      "status": {
+        "on_sale": "In vendita",
+        "limited": "Poche cabine",
+        "sold_out": "Esaurito",
+        "waitlist": "Lista d’attesa"
+      },
+      "safety": {
+        "heading": "Porti con rischio legale per le persone queer",
+        "intro": "Leggi la pagina del paese prima di scendere a terra.",
+        "deathConfirmed": "In {{country}} i rapporti tra persone dello stesso sesso possono essere puniti con la pena di morte.",
+        "deathPossible": "In {{country}} non si può escludere la pena di morte per i rapporti tra persone dello stesso sesso.",
+        "criminalized": "I rapporti tra persone dello stesso sesso sono reato in {{country}}.",
+        "ports": "Porti: {{ports}}.",
+        "countryLink": "Leggi in {{country}}"
+      }
     }
   },
   "venues": {

@@ -49,6 +49,8 @@ import { ErrorState } from '@/components/ui/EmptyState';
 import { ProgrammeCoverage } from '@/components/events/ProgrammeCoverage';
 import { EventProgramme } from '@/components/events/EventProgramme';
 import { useEventProgramme } from '@/hooks/useEventProgramme';
+import { useCruiseSailing } from '@/hooks/useCruises';
+import { EventCruiseItinerary } from '@/components/events/EventCruiseItinerary';
 import { programmeLd } from '@/lib/eventProgrammeLd';
 import { ProvenanceLine } from '@/components/transit/ProvenanceLine';
 import { SingleSectionList, SingleRouteRail } from '@/components/transit/SingleSections';
@@ -123,6 +125,10 @@ export default function EventDetail() {
     isError: programmeError,
     refetch: retryProgramme,
   } = useEventProgramme(event?.id, !!event);
+  // Only `cruise` events can carry a sailing, so no other event page pays for
+  // the request. A cruise event with no cruise_sailings row (boat parties, and
+  // the mislabelled rows the type still holds) renders no itinerary section.
+  const { data: cruiseSailing } = useCruiseSailing(event?.id, event?.event_type === 'cruise');
   const programmeChildren = programme?.children ?? [];
   const isProgrammeChild = !!event?.parent_event_id;
   const siblings = isProgrammeChild
@@ -377,6 +383,11 @@ export default function EventDetail() {
     ? singleSections([
         ...leadSections,
         {
+          id: 'itinerary',
+          title: t('events.detail.section.itinerary', 'Itinerary'),
+          content: cruiseSailing ? <EventCruiseItinerary sailing={cruiseSailing} /> : null,
+        },
+        {
           id: 'where',
           title: t('events.detail.section.where', 'Getting there'),
           content: hasEventWhereContent(event) ? (
@@ -571,7 +582,7 @@ export default function EventDetail() {
               label={t('events.detail.sections', 'Sections')}
             />
             <div
-              className={`grid items-start gap-6 ${sections.length > 1 ? 'lg:grid-cols-2' : ''} [&>#programme]:lg:col-span-2`}
+              className={`grid items-start gap-6 ${sections.length > 1 ? 'lg:grid-cols-2' : ''} [&>#programme]:lg:col-span-2 [&>#itinerary]:lg:col-span-2`}
             >
               <SingleSectionList sections={sections} />
             </div>

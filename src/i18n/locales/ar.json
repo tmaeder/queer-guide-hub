@@ -1747,7 +1747,8 @@
         "where": "الوصول",
         "going": "من سيحضر",
         "programmeSiblings": "بقية البرنامج",
-        "programme": "البرنامج"
+        "programme": "البرنامج",
+        "itinerary": "خط الرحلة"
       },
       "calendar": "التقويم",
       "moreOptions": "خيارات إضافية",
@@ -1806,6 +1807,59 @@
       "cancelled": "أُلغي",
       "ended": "انتهى",
       "ongoing": "جارٍ الآن"
+    },
+    "cruise": {
+      "itinerary": "خط الرحلة",
+      "day": "اليوم {{n}}",
+      "seaDay": "في البحر",
+      "departs": "المغادرة {{time}}",
+      "arrives": "الوصول {{time}}",
+      "overnight": "مبيت في الميناء",
+      "portCancelled": "ملغى",
+      "portSubstituted": "ميناء بديل",
+      "portRisk": "خطر قانوني",
+      "statusAsOf": "(حتى {{date}})",
+      "statusStale": "(آخر تحقق {{date}}، اسأل المنظّم)",
+      "fact": {
+        "ship": "السفينة",
+        "cruiseLine": "شركة الرحلات",
+        "operator": "المنظّم",
+        "nights": "عدد الليالي",
+        "type": "النوع",
+        "crowd": "الجمهور",
+        "disembark": "تنتهي في",
+        "booking": "الحجز"
+      },
+      "sailingType": {
+        "full_charter": "استئجار السفينة بالكامل",
+        "hosted_group": "مجموعة على رحلة عادية",
+        "river_charter": "استئجار رحلة نهرية",
+        "river_group": "مجموعة على رحلة نهرية",
+        "small_ship": "مجموعة على سفينة صغيرة"
+      },
+      "crowd": {
+        "mostly_men": "رجال في الغالب",
+        "women": "نساء",
+        "bears": "بيرز",
+        "mixed": "مجتمع ميم مختلط",
+        "families": "عائلات مجتمع ميم",
+        "mature_men": "رجال أكبر سنًا في الغالب"
+      },
+      "status": {
+        "on_sale": "متاح للحجز",
+        "limited": "كبائن قليلة متبقية",
+        "sold_out": "نفدت الأماكن",
+        "waitlist": "قائمة الانتظار"
+      },
+      "safety": {
+        "heading": "موانئ فيها خطر قانوني على الكوير",
+        "intro": "اقرأ صفحة البلد قبل النزول إلى البر.",
+        "deathConfirmed": "في {{country}} قد يُعاقب على العلاقات المثلية بالإعدام.",
+        "deathPossible": "في {{country}} لا يمكن استبعاد عقوبة الإعدام على العلاقات المثلية.",
+        "criminalized": "العلاقات المثلية مُجرَّمة في {{country}}.",
+        "ports": "الموانئ: {{ports}}.",
+        "countryLink": "القوانين في {{country}}"
+      }
     }
   },
   "venues": {
