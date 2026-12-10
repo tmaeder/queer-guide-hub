@@ -9,6 +9,7 @@ import {
   isSupportedLocale,
 } from '@/i18n/languages';
 import type { SupportedLocale } from '@/i18n/languages';
+import { setLocaleChoice } from '@/i18n/localeChoice';
 
 export function LanguageSwitcher() {
   const { i18n, t } = useTranslation();
@@ -41,6 +42,9 @@ export function LanguageSwitcher() {
     const newPath =
       newLocale === DEFAULT_LOCALE ? pathWithoutLocale : `/${newLocale}${pathWithoutLocale}`;
 
+    // Before navigating: LocaleRouter redirects an unprefixed path to the saved
+    // choice, so switching to English must replace the old choice first.
+    setLocaleChoice(newLocale);
     i18n.changeLanguage(newLocale);
     navigate(newPath + location.search, { replace: true });
   };

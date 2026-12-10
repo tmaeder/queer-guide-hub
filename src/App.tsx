@@ -11,6 +11,7 @@ import { AppRoutes } from './routes';
 import { ExternalNavigationNotice } from '@/components/routing/ExternalNavigationNotice';
 import { RedirectAttribution } from '@/components/tracking/RedirectAttribution';
 import { ErrorBoundary } from '@/components/error/ErrorBoundary';
+import { AccountLocaleSync } from '@/hooks/useAccountLocaleSync';
 
 const App = () => (
   <ErrorBoundary section="app-root">
@@ -20,6 +21,7 @@ const App = () => (
             directly under the router so it sees every location change,
             including ones that never reach LayoutShell's subtree. */}
         <ScrollManager />
+        <AccountLocaleSync />
         <RedirectAttribution />
         <ExternalNavigationNotice />
         <ActiveTripProvider>
