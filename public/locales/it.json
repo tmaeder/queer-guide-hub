@@ -3827,7 +3827,8 @@
       "signInToBrowse": "Accedi per esplorare",
       "filtersLabel": "Filtri membri",
       "signedOutEmptyTitle": "Accedi per vedere i membri",
-      "signedOutEmptyBody": "I profili dei membri sono visibili dopo l'accesso."
+      "signedOutEmptyBody": "I profili dei membri sono visibili dopo l'accesso.",
+      "ageFilterHint": "Compaiono solo i membri che mostrano la loro età sul profilo."
     },
     "friends": {
       "eyebrow": "Community",

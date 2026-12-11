@@ -3831,7 +3831,8 @@
       "signInToBrowse": "Connectez-vous pour explorer",
       "filtersLabel": "Filtres des membres",
       "signedOutEmptyTitle": "Connectez-vous pour voir les membres",
-      "signedOutEmptyBody": "Les profils des membres sont visibles une fois connecté·e."
+      "signedOutEmptyBody": "Les profils des membres sont visibles une fois connecté·e.",
+      "ageFilterHint": "Seuls les membres qui affichent leur âge sur leur profil apparaissent."
     },
     "friends": {
       "eyebrow": "Communauté",

@@ -3827,7 +3827,8 @@
       "signInToBrowse": "Inicie sessão para explorar",
       "filtersLabel": "Filtros de membros",
       "signedOutEmptyTitle": "Inicie sessão para ver os membros",
-      "signedOutEmptyBody": "Os perfis dos membros ficam visíveis depois de iniciar sessão."
+      "signedOutEmptyBody": "Os perfis dos membros ficam visíveis depois de iniciar sessão.",
+      "ageFilterHint": "Só aparecem membros que mostram a idade no perfil."
     },
     "friends": {
       "eyebrow": "Comunidade",

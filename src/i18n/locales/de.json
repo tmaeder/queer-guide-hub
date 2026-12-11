@@ -3827,7 +3827,8 @@
       "signInToBrowse": "Zum Stöbern anmelden",
       "filtersLabel": "Mitgliederfilter",
       "signedOutEmptyTitle": "Melde dich an, um Mitglieder zu sehen",
-      "signedOutEmptyBody": "Mitgliederprofile sind sichtbar, sobald du angemeldet bist."
+      "signedOutEmptyBody": "Mitgliederprofile sind sichtbar, sobald du angemeldet bist.",
+      "ageFilterHint": "Es erscheinen nur Mitglieder, die ihr Alter im Profil zeigen."
     },
     "friends": {
       "eyebrow": "Community",

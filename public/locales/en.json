@@ -3996,7 +3996,8 @@
       "signInToBrowse": "Sign in to browse",
       "filtersLabel": "Member filters",
       "signedOutEmptyTitle": "Sign in to see members",
-      "signedOutEmptyBody": "Member profiles are visible once you sign in."
+      "signedOutEmptyBody": "Member profiles are visible once you sign in.",
+      "ageFilterHint": "Only members who show their age on their profile match."
     },
     "friends": {
       "eyebrow": "Community",

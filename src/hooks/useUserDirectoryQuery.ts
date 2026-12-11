@@ -51,6 +51,18 @@ export const defaultUserFilters: UserFilters = {
 };
 
 export const ageRanges = ['18-25', '26-35', '36-45', '46-55', '56-65', '65+'];
+
+/** '26-35' -> {min:26,max:35}, '65+' -> {min:65,max:null}; null for 'all' or anything unknown. */
+export function parseAgeRange(
+  range: string | undefined,
+): { min: number; max: number | null } | null {
+  if (!range || range === 'all') return null;
+  const plus = /^(\d+)\+$/.exec(range);
+  if (plus) return { min: Number(plus[1]), max: null };
+  const span = /^(\d+)-(\d+)$/.exec(range);
+  if (span) return { min: Number(span[1]), max: Number(span[2]) };
+  return null;
+}
 export const educationLevels = [
   'High School',
   'Some College',
@@ -134,8 +146,18 @@ export function useUserDirectoryQuery({ filters }: UseUserDirectoryQueryArgs) {
         query = query.ilike('location', `%${filters.location}%`);
       }
 
-      if (filters.ageRange && filters.ageRange !== 'all') {
-        query = query.eq('age_range', filters.ageRange);
+      // Age filters on the real age. Only members who opted in to showing it
+      // can match; member_ids_by_age applies the same audience rule as the card.
+      const ageBounds = parseAgeRange(filters.ageRange);
+      if (ageBounds) {
+        if (!user) return [];
+        const { data: ids, error: idsError } = await untypedRpc<string[]>('member_ids_by_age', {
+          p_min_age: ageBounds.min,
+          p_max_age: ageBounds.max,
+        });
+        if (idsError) throw new Error(`Failed to load profiles: ${idsError.message}`);
+        if (!ids || ids.length === 0) return [];
+        query = query.in('user_id', ids);
       }
 
       if (filters.occupation) {

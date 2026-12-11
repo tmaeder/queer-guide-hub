@@ -3845,7 +3845,8 @@
       "signInToBrowse": "سجّل الدخول للتصفح",
       "filtersLabel": "عوامل تصفية الأعضاء",
       "signedOutEmptyTitle": "سجّل الدخول لرؤية الأعضاء",
-      "signedOutEmptyBody": "تظهر ملفات الأعضاء بعد تسجيل الدخول."
+      "signedOutEmptyBody": "تظهر ملفات الأعضاء بعد تسجيل الدخول.",
+      "ageFilterHint": "يظهر فقط الأعضاء الذين يعرضون أعمارهم في ملفاتهم الشخصية."
     },
     "friends": {
       "eyebrow": "المجتمع",

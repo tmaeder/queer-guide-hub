@@ -3827,7 +3827,8 @@
       "signInToBrowse": "サインインして閲覧",
       "filtersLabel": "メンバーの絞り込み",
       "signedOutEmptyTitle": "ログインしてメンバーを見る",
-      "signedOutEmptyBody": "メンバーのプロフィールはログインすると表示されます。"
+      "signedOutEmptyBody": "メンバーのプロフィールはログインすると表示されます。",
+      "ageFilterHint": "プロフィールに年齢を表示しているメンバーのみが表示されます。"
     },
     "friends": {
       "eyebrow": "コミュニティ",

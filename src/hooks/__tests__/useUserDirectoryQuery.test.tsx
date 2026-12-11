@@ -55,6 +55,7 @@ import {
   educationLevels,
   genderIdentities,
   commonInterests,
+  parseAgeRange,
 } from '../useUserDirectoryQuery';
 
 function withResults(...r: MockResult[]) {
@@ -206,6 +207,41 @@ describe('useUserDirectoryQuery', () => {
       const byId = Object.fromEntries(result.current.data!.map((p) => [p.user_id, p]));
       expect(byId.u1.age).toBe(34);
       expect(byId.u2).not.toHaveProperty('age');
+    });
+  });
+
+  describe('useUserDirectoryQuery: age filter', () => {
+    it('parses the age options', () => {
+      expect(parseAgeRange('26-35')).toEqual({ min: 26, max: 35 });
+      expect(parseAgeRange('65+')).toEqual({ min: 65, max: null });
+      expect(parseAgeRange('all')).toBeNull();
+      expect(parseAgeRange('nonsense')).toBeNull();
+    });
+
+    it('filters on the real age through member_ids_by_age, never on age_range', async () => {
+      state.rpc.member_ids_by_age = ['u1', 'u3'];
+      withResults({ data: [{ user_id: 'u1' }, { user_id: 'u3' }], error: null });
+      const { result } = renderHook(
+        () => useUserDirectoryQuery({ filters: { ...defaultUserFilters, ageRange: '26-35' } }),
+        { wrapper },
+      );
+      await waitFor(() => expect(result.current.data).toBeDefined());
+      const call = state.rpcCalls.find((c) => c.fn === 'member_ids_by_age');
+      expect(call?.args).toEqual({ p_min_age: 26, p_max_age: 35 });
+      const chain = state.calls[0].chain;
+      const inCall = chain.find((c) => c.method === 'in');
+      expect(inCall?.args).toEqual(['user_id', ['u1', 'u3']]);
+      expect(chain.some((c) => c.method === 'eq' && c.args[0] === 'age_range')).toBe(false);
+    });
+
+    it('returns nobody when no opted-in member is in the range', async () => {
+      state.rpc.member_ids_by_age = [];
+      const { result } = renderHook(
+        () => useUserDirectoryQuery({ filters: { ...defaultUserFilters, ageRange: '65+' } }),
+        { wrapper },
+      );
+      await waitFor(() => expect(result.current.data).toBeDefined());
+      expect(result.current.data).toEqual([]);
     });
   });
 });
