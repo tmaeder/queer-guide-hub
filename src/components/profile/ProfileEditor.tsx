@@ -15,6 +15,7 @@ import { ErrorBoundary, SectionErrorFallback } from '@/components/error/ErrorBou
 import { TravelForwardingSettings } from '@/components/profile/TravelForwardingSettings';
 import { NewsletterSettings } from '@/components/profile/NewsletterSettings';
 import { NotificationsGrid } from '@/components/profile/settings/NotificationsGrid';
+import { SaveBar, SaveBarProvider } from '@/components/profile/settings/SaveBar';
 import { BasicInfoTab } from '@/components/profile/settings/BasicInfoTab';
 import { IdentityTab } from '@/components/profile/settings/IdentityTab';
 import { PrivacyTab } from '@/components/profile/settings/PrivacyTab';
@@ -488,11 +489,14 @@ function ProfileSettingsContent({
         />
       </>
     ) : section === 'dating' ? (
-      <div className="flex flex-col gap-6">
-        <DatingStatus />
-        <DatingMatchingEditor />
-        <IntimateTab dateOfBirth={formData.date_of_birth} />
-      </div>
+      <SaveBarProvider>
+        <div className="flex flex-col gap-6">
+          <DatingStatus />
+          <DatingMatchingEditor />
+          <IntimateTab dateOfBirth={formData.date_of_birth} />
+          <SaveBar />
+        </div>
+      </SaveBarProvider>
     ) : section === 'body' ? (
       <BodyProfileEditor />
     ) : section === 'privacy' ? (

@@ -25,6 +25,7 @@ vi.mock('@/components/intimate/HankyCodePicker', () => ({
   ),
 }));
 import { DatingMatchingEditor } from '../DatingMatchingEditor';
+import { SaveBar, SaveBarProvider } from '../SaveBar';
 
 beforeEach(() => {
   query.mockReturnValue({ data: structuredClone(DEFAULT_MATCHING_SETTINGS), isLoading: false });
@@ -35,7 +36,10 @@ beforeEach(() => {
 const mount = () =>
   render(
     <MemoryRouter>
-      <DatingMatchingEditor />
+      <SaveBarProvider>
+        <DatingMatchingEditor />
+        <SaveBar />
+      </SaveBarProvider>
     </MemoryRouter>,
   );
 
@@ -61,16 +65,16 @@ describe('DatingMatchingEditor', () => {
     expect(screen.getByRole('switch', { name: 'Show me in dating discovery' })).toBeTruthy();
     expect(screen.getByText('I am 18 or older and choose to use dating discovery')).toBeTruthy();
     // Nothing to save yet: no save bar at all.
-    expect(screen.queryByRole('button', { name: 'Save matching preferences' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Save changes' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Dates' }));
-    expect(screen.getByText('Unsaved changes')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Save matching preferences' })).toBeEnabled();
+    expect(screen.getByRole('status')).toHaveTextContent(/Unsaved changes/);
+    expect(screen.getByRole('button', { name: 'Save changes' })).toBeEnabled();
   });
 
   it('requires adult affirmation before enabling discovery', async () => {
     mount();
     fireEvent.click(screen.getByLabelText('Show me in dating discovery'));
-    fireEvent.click(screen.getByRole('button', { name: 'Save matching preferences' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Affirm that you are 18 or older');
     expect(save).not.toHaveBeenCalled();
   });
@@ -78,10 +82,10 @@ describe('DatingMatchingEditor', () => {
     mount();
     setMust('Age ranges');
     expect(save).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: 'Save matching preferences' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Choose at least one option');
     fireEvent.click(screen.getByRole('button', { name: '30-34' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Save matching preferences' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(save).toHaveBeenCalledOnce());
     expect(save.mock.calls[0][0].rules.age_bands).toEqual({
       strength: 'required',
@@ -95,7 +99,7 @@ describe('DatingMatchingEditor', () => {
     mount();
     setMust('Age ranges');
     fireEvent.click(screen.getByRole('button', { name: '30-34' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Save matching preferences' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(screen.getByText('Network unavailable')).toBeInTheDocument());
     expect(
       within(screen.getByRole('radiogroup', { name: 'Age ranges: importance' })).getByRole(
@@ -109,9 +113,7 @@ describe('DatingMatchingEditor', () => {
     query.mockReturnValue({ data: undefined, error: new Error('Offline'), refetch: vi.fn() });
     mount();
     expect(screen.getByRole('alert')).toHaveTextContent('could not be loaded');
-    expect(
-      screen.queryByRole('button', { name: 'Save matching preferences' }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Save changes' })).not.toBeInTheDocument();
   });
   it('edits the hanky must in Intimacy and saves it without touching the rules', async () => {
     intimate.me = {
@@ -121,7 +123,7 @@ describe('DatingMatchingEditor', () => {
     mount();
     fireEvent.click(screen.getByRole('button', { name: /^Intimacy/ }));
     fireEvent.click(screen.getByRole('button', { name: 'pick red left' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Save matching preferences' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(intimate.upsert).toHaveBeenCalledOnce());
     // Only hanky stays in seeking; genitals live in the rules now.
     expect(intimate.upsert.mock.calls[0][0]).toEqual({
