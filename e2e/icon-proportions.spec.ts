@@ -52,7 +52,10 @@ for (const width of [1100, 1440]) {
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/en/tags/rights-by-country', { waitUntil: 'domcontentloaded' });
+    // A page whose <h1> renders without waiting for data. This tests the header,
+    // and a tag page's <h1> waits on a chain of database requests: one slow
+    // database moment failed the deploy smoke on 2026-12-11 with the nav fine.
+    await page.goto('/en/about', { waitUntil: 'domcontentloaded' });
     await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeVisible({
       timeout: 20_000,
     });

@@ -174,4 +174,21 @@ describe('ProfileHeader', () => {
     expect(screen.queryByText(/Say hi opens/)).toBeNull();
     auth.user = { id: 'viewer' };
   });
+
+  it('lists the age only when the profile carries one, never the date of birth', () => {
+    const { rerender } = render(
+      <MemoryRouter>
+        <ProfileHeader profile={profile} isOwnProfile={false} />
+      </MemoryRouter>,
+    );
+    // No i18n instance in this suite, so the {{age}} placeholder is not filled.
+    expect(screen.getByRole('list', { name: 'About' }).textContent).not.toMatch(/years/);
+    rerender(
+      <MemoryRouter>
+        <ProfileHeader profile={{ ...profile, age: 34 }} isOwnProfile={false} />
+      </MemoryRouter>,
+    );
+    const stops = screen.getByRole('list', { name: 'About' });
+    expect(stops.textContent).toMatch(/years/);
+  });
 });

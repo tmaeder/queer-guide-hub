@@ -54,6 +54,21 @@ describe('PrivacyTab', () => {
   });
 
   // The switch lives in Security only; Privacy says its state and links there.
+  it('similar members: implied (locked on) while the profile is visible to members', () => {
+    renderTab();
+    const sw = screen.getByRole('switch', { name: /members with things in common/i });
+    expect(sw).toHaveAttribute('aria-checked', 'true');
+    expect(sw).toBeDisabled();
+  });
+
+  it('similar members: opt-in for a private profile, writes a boolean', async () => {
+    const onPrivacyChange = renderTab(withPrivacy({ profile_visibility: 'private' }));
+    const sw = screen.getByRole('switch', { name: /members with things in common/i });
+    expect(sw).toHaveAttribute('aria-checked', 'false');
+    await userEvent.click(sw);
+    expect(onPrivacyChange).toHaveBeenCalledWith('show_in_similar', true);
+  });
+
   it('discreet notifications: states off when absent and links to Security, with no switch', () => {
     renderTab();
     expect(screen.getByText(/Discreet notifications are off\./)).toBeInTheDocument();
@@ -246,5 +261,25 @@ describe('PrivacyTab', () => {
   it('an old link to a single key focuses the row that holds it', () => {
     renderTab(formData, 'pronouns_visibility');
     expect(document.activeElement).toBe(screen.getByRole('combobox', { name: /about you/i }));
+  });
+
+  it('friends: list, number only or hide; defaults to number only', async () => {
+    const onPrivacyChange = renderTab();
+    expect(screen.getByRole('combobox', { name: /show friends as/i })).toHaveTextContent(
+      'Number only',
+    );
+    const listbox = await openSelect(/show friends as/i);
+    expect(optionNames(listbox)).toEqual(['List', 'Number only', 'Hide']);
+    await userEvent.click(within(listbox).getByRole('option', { name: 'Hide' }));
+    expect(onPrivacyChange).toHaveBeenCalledWith('friends_display', 'hidden');
+  });
+
+  it('groups: list, number only or hide; defaults to list', async () => {
+    const onPrivacyChange = renderTab(withPrivacy({ profile_visibility: 'public' }));
+    expect(screen.getByRole('combobox', { name: /show groups as/i })).toHaveTextContent('List');
+    const listbox = await openSelect(/show groups as/i);
+    expect(optionNames(listbox)).toEqual(['List', 'Number only', 'Hide']);
+    await userEvent.click(within(listbox).getByRole('option', { name: 'Number only' }));
+    expect(onPrivacyChange).toHaveBeenCalledWith('groups_display', 'count');
   });
 });

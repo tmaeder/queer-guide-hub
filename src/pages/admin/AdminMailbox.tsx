@@ -678,7 +678,7 @@ export default function AdminMailbox() {
 
       {isLoading ? (
         <AdminTextSkeleton lines={2} />
-      ) : filtered.length === 0 && !(tab === 'inbox' && isAdmin) ? (
+      ) : filtered.length === 0 && !(isAdmin && (tab === 'inbox' || tab === 'archive')) ? (
         <p className="text-13 text-muted-foreground">No messages.</p>
       ) : (
         <ul className="flex flex-col gap-2">

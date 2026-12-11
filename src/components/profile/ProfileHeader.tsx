@@ -13,11 +13,11 @@ import { StatusBar } from '@/components/status/StatusBar';
 import { FlagBanner } from '@/components/profile/FlagBanner';
 import { HANKY_CODE, knownFlags } from '@/lib/flags';
 import { publicDisplayName } from '@/lib/displayName';
-import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { useTranslation } from 'react-i18next';
 import type { UserStatus } from '@/hooks/useStatus';
 import { TRACK_BG, trackForUser, type Track } from '@/components/transit/routeBulletMap';
 import { cn } from '@/lib/utils';
+import { ageFromDob } from '@/lib/intimate/ageBand';
 import { useAuth } from '@/hooks/useAuth';
 import { HankyLine } from '@/components/profile/HankyLine';
 import { useAvatarDecor } from '@/hooks/useAvatarDecor';
@@ -134,10 +134,17 @@ export function ProfileHeader({
     />
   );
 
+  // Visitors get `age` from get_public_profile_safe only when the member opted
+  // in; the owner's own row carries date_of_birth instead (never sent to others).
+  const age =
+    typeof profile.age === 'number'
+      ? profile.age
+      : ageFromDob(profile.date_of_birth as string | undefined);
+
   const meta = (
     [
       [UserRound, profile.pronouns as string | undefined],
-      [Cake, profile.age_range as string | undefined],
+      [Cake, age !== null ? t('profile.age', '{{age}} years', { age }) : undefined],
       [MapPin, profile.location ? shortLocation(profile.location as string) : undefined],
       [
         Calendar,
@@ -198,16 +205,7 @@ export function ProfileHeader({
           </div>
 
           {(isOwnProfile || previewing) && (
-            <div className="flex flex-wrap items-center gap-2">
-              {isOwnProfile && (
-                <Button asChild>
-                  <LocalizedLink to="/settings/profile">
-                    {t('profile.editProfile', 'Edit profile')}
-                  </LocalizedLink>
-                </Button>
-              )}
-              {tools}
-            </div>
+            <div className="flex flex-wrap items-center gap-2">{tools}</div>
           )}
         </div>
 

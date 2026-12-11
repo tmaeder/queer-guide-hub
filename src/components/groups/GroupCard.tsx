@@ -6,7 +6,18 @@ import { Image } from '@/components/ui/Image';
 import { StationBadge } from '@/components/ui/StationBadge';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
-import { Users, Lock, UserPlus, UserMinus, Settings } from '@/components/icons';
+import { Users, Lock, UserPlus, UserMinus, Settings, ArrowRight } from '@/components/icons';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { Group } from '@/hooks/useGroups';
 import { PageLoadingState } from '@/components/layout/PageLoadingState';
 import { JoyBurst } from '@/components/messaging/JoyBurst';
@@ -24,6 +35,11 @@ interface GroupCardProps {
   isJoining?: boolean;
   isLeaving?: boolean;
   isRequesting?: boolean;
+  /**
+   * `mine` is the My Groups tab: the user is already a member, so the card's
+   * main action opens the group and leaving sits behind a confirmation.
+   */
+  variant?: 'directory' | 'mine';
 }
 
 export const GroupCard = ({
@@ -37,6 +53,7 @@ export const GroupCard = ({
   isJoining,
   isLeaving,
   isRequesting,
+  variant = 'directory',
 }: GroupCardProps) => {
   // Queer-joy burst on a successful join — same monochrome confetti toolkit
   // as /messages' match celebration, extended to Groups (2026-07 hub
@@ -55,6 +72,13 @@ export const GroupCard = ({
   }
 
   const canManage = group.user_role === 'admin' || group.user_role === 'moderator';
+  // "member" is implied on a member's own list, so only the elevated roles earn a badge.
+  const roleLabel =
+    group.user_role === 'admin'
+      ? t('groupCard.role.admin', 'Admin')
+      : group.user_role === 'moderator'
+        ? t('groupCard.role.moderator', 'Moderator')
+        : null;
 
   return (
     <Card className="group relative flex h-full flex-col overflow-hidden">
@@ -113,9 +137,9 @@ export const GroupCard = ({
                       : t('groupCard.members', 'members')}
                   </p>
                 </div>
-                {group.user_role && (
+                {roleLabel && (
                   <Badge variant="secondary" className="border-0">
-                    <span className="text-xs">{group.user_role}</span>
+                    <span className="text-xs">{roleLabel}</span>
                   </Badge>
                 )}
                 {!group.is_member && group.has_pending_request && (
@@ -170,7 +194,48 @@ export const GroupCard = ({
         {/* One labelled action, pinned to the card bottom so a row of cards lines up.
             The title is the link to the group; a second arrow button duplicated it. */}
         <div className="mt-auto flex gap-2">
-          {!isAuthenticated ? (
+          {variant === 'mine' && group.is_member ? (
+            <>
+              <Button asChild size="sm" className="gap-2">
+                <LocalizedLink to={`/meet/groups/${group.id}`} className="no-underline">
+                  {t('groupCard.open', 'Open group')}
+                  <ArrowRight size={16} aria-hidden />
+                </LocalizedLink>
+              </Button>
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button variant="ghost" size="sm" className="gap-2" disabled={isLeaving}>
+                    <UserMinus size={16} aria-hidden />
+                    {isLeaving ? t('groupCard.leaving', 'Leaving…') : t('groupCard.leave', 'Leave')}
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>
+                      {t('groupCard.leaveConfirmTitle', 'Leave {{name}}?', { name: group.name })}
+                    </AlertDialogTitle>
+                    <AlertDialogDescription>
+                      {group.is_private
+                        ? t(
+                            'groupCard.leaveConfirmPrivate',
+                            'This group is private. To come back, you need to request to join again.',
+                          )
+                        : t(
+                            'groupCard.leaveConfirmPublic',
+                            'You stop getting its posts and meetups. You can join again anytime.',
+                          )}
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>{t('common.cancel', 'Cancel')}</AlertDialogCancel>
+                    <AlertDialogAction onClick={() => onLeave?.(group.id)}>
+                      {t('groupCard.leave', 'Leave')}
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </>
+          ) : !isAuthenticated ? (
             <Button asChild size="sm" variant="outline" className="gap-2">
               <LocalizedLink
                 to={`/auth?redirect=${encodeURIComponent(pathname + search)}`}

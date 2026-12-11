@@ -462,7 +462,8 @@
     "saved": "Gespeichert",
     "share": "Teilen",
     "showMore": "Mehr anzeigen",
-    "saving": "Wird gespeichert"
+    "saving": "Wird gespeichert",
+    "filters": "Filter"
   },
   "navigation": {
     "home": "Startseite",
@@ -2401,11 +2402,13 @@
       "travel": "Reisen",
       "activity": "Aktivität",
       "dating": "Dating",
-      "groups": "Gruppen"
+      "groups": "Gruppen",
+      "friends": "Freunde"
     },
     "share": "Profil teilen",
     "report": "Profil melden",
     "joined": "Dabei seit {{date}}",
+    "age": "{{age}} Jahre",
     "editAvatar": "Avatar ändern",
     "lensHidden": "Dieses Profil ist in dieser Ansicht nicht sichtbar. Wechsle zu „Du“, um weiter zu bearbeiten.",
     "sections": "Profilbereiche",
@@ -2516,7 +2519,15 @@
       }
     },
     "moreActions": "Weitere Aktionen",
-    "shareShort": "Teilen"
+    "shareShort": "Teilen",
+    "friends": {
+      "hidden": "Freunde bei dieser Sichtbarkeit ausgeblendet.",
+      "countNone": "Noch keine Freunde.",
+      "countOne": "1 Freund*in.",
+      "countMany": "{{count}} Freund*innen.",
+      "noneListed": "Keine Freund*innen zum Anzeigen.",
+      "previewNote": "Andere sehen nur Freund*innen, die ihnen ihre eigenen Freunde zeigen."
+    }
   },
   "groups": {
     "title": "Gruppen",
@@ -2531,6 +2542,17 @@
     "private": "Privat",
     "public": "Öffentlich",
     "invite": "Einladen",
+    "invitationReview": {
+      "title": "Gruppeneinladungen",
+      "description": "Sieh dir eine Einladung an, bevor du beitrittst. Das Öffnen dieser Liste nimmt keine Einladung an.",
+      "loading": "Einladungen werden geladen…",
+      "error": "Einladungen konnten nicht geladen werden.",
+      "empty": "Du hast keine offenen Gruppeneinladungen.",
+      "reviewNamed": "Einladung zu {{name}} ansehen",
+      "review": "Einladung ansehen",
+      "previous": "Vorherige Einladungen",
+      "next": "Nächste Einladungen"
+    },
     "inviteFriends": {
       "cta": "Freunde einladen",
       "title": "Freunde einladen",
@@ -3694,7 +3716,30 @@
       "noPopular": "Noch keine beliebten Gruppen verfügbar.",
       "eyebrow": "Community",
       "opening": {
-        "signIn": "Anmelden, um beizutreten"
+        "signIn": "Anmelden, um beizutreten",
+        "subtitle": "Finde eine queere Gruppe, komm zu einem Treffen oder starte etwas Eigenes.",
+        "meetup": "Nächstes Gruppentreffen",
+        "meetupError": "Gruppentreffen konnten nicht geladen werden.",
+        "retry": "Erneut versuchen"
+      },
+      "searchPlaceholder": "Gruppen suchen",
+      "noMatchTitle": "Keine Gruppe passt zu deiner Suche",
+      "noMatchDescription": "Versuch ein anderes Stichwort oder setz die Filter zurück.",
+      "clearFilters": "Filter zurücksetzen",
+      "forYou": "Für dich",
+      "forYouEmptyTitle": "Noch keine Vorschläge",
+      "forYouEmptyDescription": "Tritt ein oder zwei Gruppen bei, dann erscheinen hier Vorschläge.",
+      "featured": "Empfohlen",
+      "allGroups": "Alle Gruppen",
+      "mine": {
+        "signInTitle": "Melde dich an, um deine Gruppen zu sehen",
+        "signInDescription": "Nach der Anmeldung stehen hier deine Gruppen, die Gruppen, die du leitest, und deine offenen Beitrittsanfragen.",
+        "signIn": "Anmelden",
+        "emptyTitle": "Du bist noch in keiner Gruppe.",
+        "emptyDescription": "Tritt einer Gruppe bei, um ihre Beiträge und Treffen hier zu sehen, oder gründe deine eigene.",
+        "run": "Gruppen, die du leitest",
+        "member": "Mitglied in",
+        "requested": "Wartet auf Freigabe"
       }
     },
     "groupDetail": {
@@ -3855,7 +3900,8 @@
       "signInToBrowse": "Zum Stöbern anmelden",
       "filtersLabel": "Mitgliederfilter",
       "signedOutEmptyTitle": "Melde dich an, um Mitglieder zu sehen",
-      "signedOutEmptyBody": "Mitgliederprofile sind sichtbar, sobald du angemeldet bist."
+      "signedOutEmptyBody": "Mitgliederprofile sind sichtbar, sobald du angemeldet bist.",
+      "ageFilterHint": "Es erscheinen nur Mitglieder, die ihr Alter im Profil zeigen."
     },
     "friends": {
       "eyebrow": "Community",
@@ -4135,7 +4181,20 @@
         "change": "In Anmeldung & Sicherheit ändern"
       },
       "groupWhoSees": "Wer dich sieht",
-      "groupWhatYouSee": "Was du siehst"
+      "groupWhatYouSee": "Was du siehst",
+      "friendsDisplay": {
+        "label": "Freunde anzeigen als",
+        "description": "Sichtbar für alle, die deine Aktivität sehen dürfen. Freund*innen erscheinen nur bei Leuten, denen sie ihre eigenen Freunde zeigen."
+      },
+      "groupsDisplay": {
+        "label": "Gruppen anzeigen als",
+        "description": "Sichtbar für alle, die deine Aktivität sehen dürfen. Private Gruppen sehen nur ihre Mitglieder."
+      },
+      "display": {
+        "list": "Liste",
+        "count": "Nur Anzahl",
+        "hidden": "Ausblenden"
+      }
     },
     "identity": {
       "prideFlagsAria": "Pride-Flaggen",
@@ -4229,9 +4288,20 @@
       "detailsTitle": "Details",
       "locationPlaceholder": "Stadt, Land",
       "dateOfBirth": "Geburtsdatum (18+)",
+      "showAge": "Mein Alter im Profil anzeigen",
+      "showAgeHint": "Nur das Alter wird gezeigt, nie dein Geburtsdatum.",
       "occupation": "Beruf",
       "occupationPlaceholder": "Wähle einen aus oder gib deinen eigenen ein",
-      "education": "Ausbildung"
+      "education": "Ausbildung",
+      "languages": "Sprachen, die ich spreche",
+      "languagesPlaceholder": "Sprachen hinzufügen",
+      "languagesSearch": "Sprachen suchen…",
+      "languagesCommon": "Häufig",
+      "languagesAll": "Alle Sprachen",
+      "languagesSelected": "Ausgewählte Sprachen",
+      "languagesRemove": "{{name}} entfernen",
+      "languagesLimit": "Bis zu {{count}} Sprachen.",
+      "languagesNoMatch": "Kein Treffer."
     },
     "vibes": {
       "options": {
@@ -4250,10 +4320,8 @@
         "cozy": "gemütlich",
         "danceFloor": "Tanzfläche"
       },
-      "title": "Vibes & Sprachen",
       "description": "Wird genutzt, um Orte und Events für dich zu sortieren. Wird beim Tippen gespeichert.",
-      "vibesHeading": "Vibes",
-      "languagesHeading": "Sprachen, die du sprichst"
+      "vibesHeading": "Vibes"
     },
     "contentConsent": {
       "title": "Cookies",
@@ -4814,6 +4882,8 @@
       "yes": "Ja",
       "no": "Noch nicht",
       "met": "(erfüllt)",
+      "progress": "{{current}} von {{required}}",
+      "atLeast": "{{current}} (mind. {{required}})",
       "open": "(noch nicht erfüllt)",
       "level": {
         "0": "Neu",
@@ -9187,5 +9257,29 @@
   "meetPeople": {
     "datingLede": "Mitglieder mit Opt-in, ab 18.",
     "datingFilter": "Dating"
+  },
+  "groupCard": {
+    "role": {
+      "admin": "Admin",
+      "moderator": "Moderation"
+    },
+    "private": "Private Gruppe",
+    "member": "Mitglied",
+    "members": "Mitglieder",
+    "pending": "Ausstehend",
+    "manage": "Gruppeneinstellungen verwalten",
+    "more": "weitere",
+    "open": "Gruppe öffnen",
+    "leave": "Verlassen",
+    "leaving": "Wird verlassen…",
+    "leaveConfirmTitle": "{{name}} verlassen?",
+    "leaveConfirmPrivate": "Diese Gruppe ist privat. Um zurückzukommen, musst du erneut eine Beitrittsanfrage stellen.",
+    "leaveConfirmPublic": "Du bekommst keine Beiträge und Treffen mehr von ihr. Du kannst jederzeit wieder beitreten.",
+    "signInToJoin": "Zum Beitreten anmelden",
+    "requested": "Angefragt",
+    "requesting": "Wird angefragt…",
+    "requestToJoin": "Beitritt anfragen",
+    "join": "Beitreten",
+    "joining": "Wird beigetreten…"
   }
 }

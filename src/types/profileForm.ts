@@ -19,6 +19,13 @@ export interface PrivacySettings {
   contributions_visibility?: string;
   /** public | community | private — who sees friends/groups counts (default community). */
   social_visibility?: string;
+  /**
+   * What the profile shows about friends, to whoever social_visibility allows:
+   * 'count' | 'hidden' (default count). No friend list exists — it would out the friends.
+   */
+  friends_display?: string;
+  /** What the profile shows about groups: 'list' | 'count' | 'hidden' (default list). */
+  groups_display?: string;
   /** public | community | friends | private — who sees the recent-activity feed (default private). */
   activity_visibility?: string;
   // Per-field gates — source of truth for get_public_profile_safe (string model,
@@ -34,6 +41,12 @@ export interface PrivacySettings {
   decorate_avatar?: boolean;
   /** Who sees location (default public). */
   location_visibility?: string;
+  /**
+   * Show the age (never the date of birth) on the profile: 'public' = shown to
+   * everyone who may see the profile, anything else = hidden (default). An
+   * explicit opt-in, deliberately left out of the Privacy tab's grouped levels.
+   */
+  age_visibility?: string;
   /** Who sees website + social links (default friends). */
   contact_visibility?: string;
   /** Who sees interests, occupation, education (default community). */
@@ -44,6 +57,11 @@ export interface PrivacySettings {
    * open_web_posts; only effective while profile_visibility is public.
    */
   open_web?: boolean;
+  /**
+   * Listed in similar_members for signed-in members with things in common
+   * (default off). Implied while profile_visibility is public or community.
+   */
+  show_in_similar?: boolean;
   /** Lock-screen pushes and emails name no one and quote nothing (default off). */
   discreet_notifications?: boolean;
   /** Email on a sign-in from a device unused for 90 days (default on). */
@@ -122,6 +140,7 @@ const DEFAULT_PRIVACY: PrivacySettings = {
   contact_visibility: 'friends',
   interests_visibility: 'community',
   birthday_visibility: 'private',
+  age_visibility: 'private',
 };
 
 function str(val: unknown): string {
