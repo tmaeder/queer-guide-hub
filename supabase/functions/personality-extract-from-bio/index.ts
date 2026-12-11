@@ -19,7 +19,7 @@
 // Auth: X-Webhook-Secret (cron) or admin/service-role. Body:
 //   { batch_size?, dry_run?, model? }
 
-import { getServiceClient, jsonResponse, errorResponse, corsResponse } from '../_shared/supabase-client.ts'
+import { getServiceClient, jsonResponse, errorResponse, corsResponse, requireInternalOrAdmin } from '../_shared/supabase-client.ts'
 import { hasValidWebhookSecret } from '../_shared/webhook-auth.ts'
 import { chatCompletion } from '../_shared/openai-client.ts'
 import { withCircuitBreaker, CircuitOpenError } from '../_shared/circuit-breaker.ts'
@@ -88,8 +88,13 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return corsResponse(req)
   const supabase = getServiceClient()
 
-  // Fail-closed: no literal fallback secret — WEBHOOK_SECRET must be set.
-  if (!hasValidWebhookSecret(req, 'WEBHOOK_SECRET')) return errorResponse('Unauthorized', 401, req)
+  // Fail-closed: no literal fallback secret. The webhook secret, or else the
+  // internal secret / an admin (what job-runner sends), as in
+  // personality-link-adult-profiles.
+  if (!hasValidWebhookSecret(req, 'WEBHOOK_SECRET')) {
+    const auth = await requireInternalOrAdmin(req, supabase)
+    if (auth instanceof Response) return auth
+  }
 
   try {
     const body = await req.json().catch(() => ({}))
