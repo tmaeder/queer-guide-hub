@@ -2365,7 +2365,46 @@
       }
     },
     "moreActions": "Другие действия",
-    "shareShort": "Поделиться"
+    "shareShort": "Поделиться",
+    "social": {
+      "friends_one": "друг",
+      "friends_few": "друга",
+      "friends_many": "друзей",
+      "friends_other": "друзей",
+      "groups_one": "группа",
+      "groups_few": "группы",
+      "groups_many": "групп",
+      "groups_other": "групп",
+      "posts_one": "пост",
+      "posts_few": "поста",
+      "posts_many": "постов",
+      "posts_other": "постов",
+      "mutual": "{{count}} общих",
+      "summary": "Сводка сообщества"
+    },
+    "trustTier": {
+      "aria": "Уровень доверия: {{label}}. {{description}}",
+      "visitor": {
+        "label": "Гость",
+        "description": "Вошедший участник. Уровни отражают вклад, а не проверку личности."
+      },
+      "local": {
+        "label": "Местный",
+        "description": "Добавлял принятые материалы или сигналы безопасности."
+      },
+      "scout": {
+        "label": "Разведчик",
+        "description": "Надёжный участник. Может отмечать места как лично посещённые."
+      },
+      "steward": {
+        "label": "Смотритель",
+        "description": "Проверенные материалы быстрее проходят модерацию."
+      },
+      "guardian": {
+        "label": "Хранитель",
+        "description": "Выдаётся командой. Ранний доступ к новым функциям."
+      }
+    }
   },
   "groups": {
     "title": "Группы",
@@ -4478,7 +4517,68 @@
       "hide": "Скрыть (сохранить данные)",
       "show": "Показать профиль",
       "unsavedLabel": "Интимный профиль",
-      "saveFailed": "Интимный профиль не сохранён: {{reason}}"
+      "saveFailed": "Интимный профиль не сохранён: {{reason}}",
+      "fields": {
+        "aboutMe": "Обо мне (необязательно)",
+        "aboutMePlaceholder": "Пара строк о себе.",
+        "lookingFor": "Кого ищу (необязательно)",
+        "lookingForPlaceholder": "Чего тебе хочется сейчас?",
+        "sizeCm": "Размер (см)",
+        "heightCm": "Рост (см)",
+        "notSet": "Не указано",
+        "ageBand": "Возрастная группа",
+        "angle": "Угол {{label}}",
+        "selectOne": "Выбери один вариант"
+      },
+      "options": {
+        "penis": "Пенис",
+        "vagina": "Вагина",
+        "intersex": "Интерсекс",
+        "prefer_not_to_say": "Предпочитаю не говорить",
+        "slim": "стройный",
+        "average": "средний",
+        "athletic": "спортивный",
+        "muscular": "мускулистый",
+        "bear": "медведь",
+        "chub": "полный",
+        "twink": "twink",
+        "otter": "выдра",
+        "top": "top",
+        "bottom": "bottom",
+        "vers": "vers",
+        "vers-top": "vers-top",
+        "vers-bottom": "vers-bottom",
+        "side": "side",
+        "switch": "switch",
+        "dom": "dom",
+        "sub": "sub",
+        "oral": "oral",
+        "anal": "anal",
+        "kissing": "поцелуи",
+        "fisting": "fisting",
+        "rimming": "rimming",
+        "toys": "игрушки",
+        "roleplay": "ролевые игры",
+        "public": "в публичных местах",
+        "group": "групповой",
+        "cuddling": "обнимашки",
+        "massage": "массаж",
+        "sensual": "чувственный",
+        "rough": "жёсткий",
+        "bondage": "bondage",
+        "spanking": "spanking",
+        "leather": "кожа",
+        "rubber": "латекс",
+        "edging": "edging",
+        "tantra": "tantra",
+        "tickling": "щекотка",
+        "condoms_always": "всегда с презервативом",
+        "condoms_sometimes": "иногда с презервативом",
+        "prep": "PrEP",
+        "doxypep": "DoxyPEP",
+        "undetectable": "неопределяемая нагрузка",
+        "tested_recently": "недавно тестировался"
+      }
     },
     "body": {
       "loading": "Загрузка профиля тела",
@@ -6030,7 +6130,16 @@
   },
   "status": {
     "lookingFor": "В поиске",
-    "lookingForHint": "Помогает ранжировать людей для вас. Не отображается в профиле."
+    "lookingForHint": "Помогает ранжировать людей для вас. Не отображается в профиле.",
+    "availability": {
+      "chat": "Готов пообщаться",
+      "coffee": "Кофе",
+      "meet": "Встретиться",
+      "advice": "Нужен совет",
+      "venue-buddy": "Компания для заведения",
+      "event-buddy": "Компания для события",
+      "open-to-msg": "Открыт для сообщений"
+    }
   },
   "people": {
     "intent": {

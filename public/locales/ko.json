@@ -2333,7 +2333,40 @@
       }
     },
     "moreActions": "더 보기",
-    "shareShort": "공유"
+    "shareShort": "공유",
+    "social": {
+      "friends_one": "친구",
+      "friends_other": "친구",
+      "groups_one": "그룹",
+      "groups_other": "그룹",
+      "posts_one": "게시물",
+      "posts_other": "게시물",
+      "mutual": "공통 {{count}}명",
+      "summary": "커뮤니티 요약"
+    },
+    "trustTier": {
+      "aria": "신뢰 등급: {{label}}. {{description}}",
+      "visitor": {
+        "label": "방문자",
+        "description": "로그인한 회원. 등급은 기여도를 반영하며 신원 확인이 아닙니다."
+      },
+      "local": {
+        "label": "로컬",
+        "description": "승인된 제출이나 안전 신호를 기여했습니다."
+      },
+      "scout": {
+        "label": "스카우트",
+        "description": "신뢰할 수 있는 기여자. 직접 방문한 장소를 표시할 수 있습니다."
+      },
+      "steward": {
+        "label": "스튜어드",
+        "description": "검토된 기여는 모더레이션을 빠르게 통과합니다."
+      },
+      "guardian": {
+        "label": "가디언",
+        "description": "운영진이 부여. 새 기능을 먼저 이용할 수 있습니다."
+      }
+    }
   },
   "groups": {
     "title": "그룹",
@@ -4438,7 +4471,68 @@
       "hide": "숨기기(데이터 유지)",
       "show": "프로필 표시",
       "unsavedLabel": "친밀 프로필",
-      "saveFailed": "친밀한 프로필을 저장하지 못했습니다: {{reason}}"
+      "saveFailed": "친밀한 프로필을 저장하지 못했습니다: {{reason}}",
+      "fields": {
+        "aboutMe": "자기소개 (선택)",
+        "aboutMePlaceholder": "자신에 대해 몇 줄 적어 주세요.",
+        "lookingFor": "찾는 것 (선택)",
+        "lookingForPlaceholder": "지금 무엇에 끌리나요?",
+        "sizeCm": "크기 (cm)",
+        "heightCm": "키 (cm)",
+        "notSet": "설정 안 함",
+        "ageBand": "연령대",
+        "angle": "각도 {{label}}",
+        "selectOne": "하나 선택"
+      },
+      "options": {
+        "penis": "페니스",
+        "vagina": "질",
+        "intersex": "인터섹스",
+        "prefer_not_to_say": "밝히고 싶지 않음",
+        "slim": "마른",
+        "average": "보통",
+        "athletic": "운동형",
+        "muscular": "근육형",
+        "bear": "곰",
+        "chub": "통통",
+        "twink": "트윙크",
+        "otter": "오터",
+        "top": "top",
+        "bottom": "bottom",
+        "vers": "vers",
+        "vers-top": "vers-top",
+        "vers-bottom": "vers-bottom",
+        "side": "side",
+        "switch": "switch",
+        "dom": "dom",
+        "sub": "sub",
+        "oral": "oral",
+        "anal": "anal",
+        "kissing": "키스",
+        "fisting": "fisting",
+        "rimming": "rimming",
+        "toys": "토이",
+        "roleplay": "롤플레이",
+        "public": "야외",
+        "group": "그룹",
+        "cuddling": "포옹",
+        "massage": "마사지",
+        "sensual": "관능적",
+        "rough": "거친",
+        "bondage": "bondage",
+        "spanking": "spanking",
+        "leather": "가죽",
+        "rubber": "러버",
+        "edging": "edging",
+        "tantra": "tantra",
+        "tickling": "간지럼",
+        "condoms_always": "항상 콘돔",
+        "condoms_sometimes": "가끔 콘돔",
+        "prep": "PrEP",
+        "doxypep": "DoxyPEP",
+        "undetectable": "미검출",
+        "tested_recently": "최근 검사"
+      }
     },
     "body": {
       "loading": "신체 프로필을 불러오는 중",
@@ -5990,7 +6084,16 @@
   },
   "status": {
     "lookingFor": "찾고 있는 것",
-    "lookingForHint": "추천 순위에 반영돼요. 프로필에는 표시되지 않아요."
+    "lookingForHint": "추천 순위에 반영돼요. 프로필에는 표시되지 않아요.",
+    "availability": {
+      "chat": "채팅 가능",
+      "coffee": "커피",
+      "meet": "만남",
+      "advice": "조언 필요",
+      "venue-buddy": "장소 동행",
+      "event-buddy": "이벤트 동행",
+      "open-to-msg": "메시지 환영"
+    }
   },
   "people": {
     "intent": {

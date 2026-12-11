@@ -2333,7 +2333,40 @@
       }
     },
     "moreActions": "Mais ações",
-    "shareShort": "Compartilhar"
+    "shareShort": "Compartilhar",
+    "social": {
+      "friends_one": "amizade",
+      "friends_other": "amizades",
+      "groups_one": "grupo",
+      "groups_other": "grupos",
+      "posts_one": "publicação",
+      "posts_other": "publicações",
+      "mutual": "{{count}} em comum",
+      "summary": "Resumo da comunidade"
+    },
+    "trustTier": {
+      "aria": "Nível de confiança: {{label}}. {{description}}",
+      "visitor": {
+        "label": "Visitante",
+        "description": "Membro conectado. Os níveis refletem contribuições, não uma verificação de identidade."
+      },
+      "local": {
+        "label": "Local",
+        "description": "Contribuiu com envios aceitos ou sinais de segurança."
+      },
+      "scout": {
+        "label": "Explorador",
+        "description": "Colaborador de confiança. Pode marcar locais como visitados pessoalmente."
+      },
+      "steward": {
+        "label": "Zelador",
+        "description": "Contribuições revisadas passam mais rápido pela moderação."
+      },
+      "guardian": {
+        "label": "Guardião",
+        "description": "Concedido pela equipe. Acesso antecipado a novos recursos."
+      }
+    }
   },
   "groups": {
     "title": "Grupos",
@@ -4438,7 +4471,68 @@
       "hide": "Ocultar (manter dados)",
       "show": "Mostrar perfil",
       "unsavedLabel": "Perfil íntimo",
-      "saveFailed": "O perfil íntimo não foi guardado: {{reason}}"
+      "saveFailed": "O perfil íntimo não foi guardado: {{reason}}",
+      "fields": {
+        "aboutMe": "Sobre mim (opcional)",
+        "aboutMePlaceholder": "Algumas linhas sobre você.",
+        "lookingFor": "O que procuro (opcional)",
+        "lookingForPlaceholder": "O que você está a fim agora?",
+        "sizeCm": "Tamanho (cm)",
+        "heightCm": "Altura (cm)",
+        "notSet": "Não definido",
+        "ageBand": "Faixa etária",
+        "angle": "Ângulo {{label}}",
+        "selectOne": "Escolha uma opção"
+      },
+      "options": {
+        "penis": "Penis",
+        "vagina": "Vagina",
+        "intersex": "Intersexo",
+        "prefer_not_to_say": "Prefiro não dizer",
+        "slim": "magro",
+        "average": "médio",
+        "athletic": "atlético",
+        "muscular": "musculoso",
+        "bear": "urso",
+        "chub": "chub",
+        "twink": "twink",
+        "otter": "lontra",
+        "top": "top",
+        "bottom": "bottom",
+        "vers": "vers",
+        "vers-top": "vers-top",
+        "vers-bottom": "vers-bottom",
+        "side": "side",
+        "switch": "switch",
+        "dom": "dom",
+        "sub": "sub",
+        "oral": "oral",
+        "anal": "anal",
+        "kissing": "beijos",
+        "fisting": "fisting",
+        "rimming": "rimming",
+        "toys": "brinquedos",
+        "roleplay": "roleplay",
+        "public": "em público",
+        "group": "em grupo",
+        "cuddling": "carinho",
+        "massage": "massagem",
+        "sensual": "sensual",
+        "rough": "pegada forte",
+        "bondage": "bondage",
+        "spanking": "spanking",
+        "leather": "couro",
+        "rubber": "látex",
+        "edging": "edging",
+        "tantra": "tantra",
+        "tickling": "cócegas",
+        "condoms_always": "sempre camisinha",
+        "condoms_sometimes": "às vezes camisinha",
+        "prep": "PrEP",
+        "doxypep": "DoxyPEP",
+        "undetectable": "indetectável",
+        "tested_recently": "testado recentemente"
+      }
     },
     "body": {
       "loading": "Carregando perfil corporal",
@@ -5990,7 +6084,16 @@
   },
   "status": {
     "lookingFor": "Procurando",
-    "lookingForHint": "Ajuda a ordenar pessoas para você. Não aparece no seu perfil."
+    "lookingForHint": "Ajuda a ordenar pessoas para você. Não aparece no seu perfil.",
+    "availability": {
+      "chat": "A fim de conversar",
+      "coffee": "Café",
+      "meet": "Encontrar",
+      "advice": "Preciso de conselho",
+      "venue-buddy": "Companhia para um local",
+      "event-buddy": "Companhia para um evento",
+      "open-to-msg": "Aberto a mensagens"
+    }
   },
   "people": {
     "intent": {

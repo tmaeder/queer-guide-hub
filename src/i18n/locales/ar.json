@@ -2339,7 +2339,40 @@
       }
     },
     "moreActions": "المزيد من الإجراءات",
-    "shareShort": "مشاركة"
+    "shareShort": "مشاركة",
+    "social": {
+      "friends_one": "صديق",
+      "friends_other": "أصدقاء",
+      "groups_one": "مجموعة",
+      "groups_other": "مجموعات",
+      "posts_one": "منشور",
+      "posts_other": "منشورات",
+      "mutual": "{{count}} مشترك",
+      "summary": "ملخص المجتمع"
+    },
+    "trustTier": {
+      "aria": "مستوى الثقة: {{label}}. {{description}}",
+      "visitor": {
+        "label": "زائر",
+        "description": "عضو مسجّل الدخول. تعكس المستويات المساهمات، وليست تحققًا من الهوية."
+      },
+      "local": {
+        "label": "محلي",
+        "description": "ساهم بمشاركات مقبولة أو إشارات أمان."
+      },
+      "scout": {
+        "label": "مستكشف",
+        "description": "مساهم موثوق. يمكنه تعليم الأماكن كأماكن زارها شخصيًا."
+      },
+      "steward": {
+        "label": "مشرف",
+        "description": "المساهمات المراجعة تمر أسرع عبر الإشراف."
+      },
+      "guardian": {
+        "label": "حارس",
+        "description": "يمنحه الفريق. وصول مبكر إلى الميزات الجديدة."
+      }
+    }
   },
   "groups": {
     "title": "المجموعات",
@@ -4456,7 +4489,68 @@
       "hide": "إخفاء (مع الاحتفاظ بالبيانات)",
       "show": "إظهار الملف",
       "unsavedLabel": "الملف الحميم",
-      "saveFailed": "لم يُحفظ الملف الحميم: {{reason}}"
+      "saveFailed": "لم يُحفظ الملف الحميم: {{reason}}",
+      "fields": {
+        "aboutMe": "عنّي (اختياري)",
+        "aboutMePlaceholder": "بضعة أسطر عنك.",
+        "lookingFor": "ما أبحث عنه (اختياري)",
+        "lookingForPlaceholder": "ما الذي يستهويك الآن؟",
+        "sizeCm": "الحجم (سم)",
+        "heightCm": "الطول (سم)",
+        "notSet": "غير محدد",
+        "ageBand": "الفئة العمرية",
+        "angle": "الزاوية {{label}}",
+        "selectOne": "اختر خيارًا واحدًا"
+      },
+      "options": {
+        "penis": "قضيب",
+        "vagina": "مهبل",
+        "intersex": "ثنائي الجنس",
+        "prefer_not_to_say": "أفضّل عدم الإفصاح",
+        "slim": "نحيف",
+        "average": "متوسط",
+        "athletic": "رياضي",
+        "muscular": "مفتول العضلات",
+        "bear": "دب",
+        "chub": "ممتلئ",
+        "twink": "twink",
+        "otter": "قضاعة",
+        "top": "top",
+        "bottom": "bottom",
+        "vers": "vers",
+        "vers-top": "vers-top",
+        "vers-bottom": "vers-bottom",
+        "side": "side",
+        "switch": "switch",
+        "dom": "dom",
+        "sub": "sub",
+        "oral": "oral",
+        "anal": "anal",
+        "kissing": "تقبيل",
+        "fisting": "fisting",
+        "rimming": "rimming",
+        "toys": "ألعاب",
+        "roleplay": "لعب أدوار",
+        "public": "في العلن",
+        "group": "جماعي",
+        "cuddling": "عناق",
+        "massage": "تدليك",
+        "sensual": "حسّي",
+        "rough": "عنيف",
+        "bondage": "bondage",
+        "spanking": "spanking",
+        "leather": "جلد",
+        "rubber": "لاتكس",
+        "edging": "edging",
+        "tantra": "tantra",
+        "tickling": "دغدغة",
+        "condoms_always": "واقٍ دائمًا",
+        "condoms_sometimes": "واقٍ أحيانًا",
+        "prep": "PrEP",
+        "doxypep": "DoxyPEP",
+        "undetectable": "غير قابل للكشف",
+        "tested_recently": "فحص حديث"
+      }
     },
     "body": {
       "loading": "جارٍ تحميل ملف الجسم",
@@ -6008,7 +6102,16 @@
   },
   "status": {
     "lookingFor": "أبحث عن",
-    "lookingForHint": "يساعد في ترتيب الأشخاص لك. لا يظهر في ملفك الشخصي."
+    "lookingForHint": "يساعد في ترتيب الأشخاص لك. لا يظهر في ملفك الشخصي.",
+    "availability": {
+      "chat": "متاح للدردشة",
+      "coffee": "قهوة",
+      "meet": "لقاء",
+      "advice": "أحتاج نصيحة",
+      "venue-buddy": "رفيق لمكان",
+      "event-buddy": "رفيق لفعالية",
+      "open-to-msg": "منفتح على الرسائل"
+    }
   },
   "people": {
     "intent": {

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { MapPin, Moon } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import { AVAILABILITY_TAG_LABELS, type UserStatus } from '@/hooks/useStatus';
@@ -26,6 +27,7 @@ function travelLabel(travel: UserStatus['travel']): string | null {
 }
 
 export function StatusBar({ status, compact = false, className, onClick }: StatusBarProps) {
+  const { t: tr } = useTranslation();
   if (!status) return null;
 
   const hasContent =
@@ -108,7 +110,10 @@ export function StatusBar({ status, compact = false, className, onClick }: Statu
               key={t}
               className="rounded-badge px-2 py-0.5 text-13 text-muted-foreground bg-surface-container"
             >
-              {AVAILABILITY_TAG_LABELS[t as keyof typeof AVAILABILITY_TAG_LABELS] ?? t}
+              {tr(`status.availability.${t}`, {
+                defaultValue:
+                  AVAILABILITY_TAG_LABELS[t as keyof typeof AVAILABILITY_TAG_LABELS] ?? t,
+              })}
             </span>
           ))}
         </div>

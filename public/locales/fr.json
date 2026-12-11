@@ -2337,7 +2337,40 @@
       }
     },
     "moreActions": "Plus d’actions",
-    "shareShort": "Partager"
+    "shareShort": "Partager",
+    "social": {
+      "friends_one": "ami·e",
+      "friends_other": "ami·es",
+      "groups_one": "groupe",
+      "groups_other": "groupes",
+      "posts_one": "publication",
+      "posts_other": "publications",
+      "mutual": "{{count}} en commun",
+      "summary": "Résumé communautaire"
+    },
+    "trustTier": {
+      "aria": "Niveau de confiance : {{label}}. {{description}}",
+      "visitor": {
+        "label": "Visiteur·se",
+        "description": "Membre connecté·e. Les niveaux reflètent les contributions, pas une vérification d’identité."
+      },
+      "local": {
+        "label": "Local·e",
+        "description": "A contribué des soumissions acceptées ou des signalements de sécurité."
+      },
+      "scout": {
+        "label": "Éclaireur·se",
+        "description": "Contributeur·rice de confiance. Peut marquer des lieux comme visités personnellement."
+      },
+      "steward": {
+        "label": "Intendant·e",
+        "description": "Les contributions vérifiées passent plus vite en modération."
+      },
+      "guardian": {
+        "label": "Gardien·ne",
+        "description": "Attribué par l’équipe. Accès anticipé aux nouvelles fonctionnalités."
+      }
+    }
   },
   "groups": {
     "title": "Groupes",
@@ -4442,7 +4475,68 @@
       "hide": "Masquer (garder les données)",
       "show": "Afficher le profil",
       "unsavedLabel": "Profil intime",
-      "saveFailed": "Le profil intime n’a pas été enregistré : {{reason}}"
+      "saveFailed": "Le profil intime n’a pas été enregistré : {{reason}}",
+      "fields": {
+        "aboutMe": "À propos de moi (facultatif)",
+        "aboutMePlaceholder": "Quelques lignes sur toi.",
+        "lookingFor": "Ce que je recherche (facultatif)",
+        "lookingForPlaceholder": "Qu’est-ce qui te tente en ce moment ?",
+        "sizeCm": "Taille (cm)",
+        "heightCm": "Taille (cm)",
+        "notSet": "Non défini",
+        "ageBand": "Tranche d’âge",
+        "angle": "Angle {{label}}",
+        "selectOne": "Choisis une option"
+      },
+      "options": {
+        "penis": "Penis",
+        "vagina": "Vagina",
+        "intersex": "Intersexe",
+        "prefer_not_to_say": "Je préfère ne pas répondre",
+        "slim": "mince",
+        "average": "moyen",
+        "athletic": "athlétique",
+        "muscular": "musclé",
+        "bear": "ours",
+        "chub": "chub",
+        "twink": "twink",
+        "otter": "loutre",
+        "top": "top",
+        "bottom": "bottom",
+        "vers": "vers",
+        "vers-top": "vers-top",
+        "vers-bottom": "vers-bottom",
+        "side": "side",
+        "switch": "switch",
+        "dom": "dom",
+        "sub": "sub",
+        "oral": "oral",
+        "anal": "anal",
+        "kissing": "bisous",
+        "fisting": "fisting",
+        "rimming": "rimming",
+        "toys": "jouets",
+        "roleplay": "jeu de rôle",
+        "public": "en public",
+        "group": "en groupe",
+        "cuddling": "câlins",
+        "massage": "massage",
+        "sensual": "sensuel",
+        "rough": "brutal",
+        "bondage": "bondage",
+        "spanking": "spanking",
+        "leather": "cuir",
+        "rubber": "latex",
+        "edging": "edging",
+        "tantra": "tantra",
+        "tickling": "chatouilles",
+        "condoms_always": "toujours avec préservatif",
+        "condoms_sometimes": "parfois avec préservatif",
+        "prep": "PrEP",
+        "doxypep": "DoxyPEP",
+        "undetectable": "indétectable",
+        "tested_recently": "testé récemment"
+      }
     },
     "body": {
       "loading": "Chargement du profil corporel",
@@ -5994,7 +6088,16 @@
   },
   "status": {
     "lookingFor": "À la recherche de",
-    "lookingForHint": "Aide à classer les personnes pour toi. Pas visible sur ton profil."
+    "lookingForHint": "Aide à classer les personnes pour toi. Pas visible sur ton profil.",
+    "availability": {
+      "chat": "Partant·e pour discuter",
+      "coffee": "Café",
+      "meet": "Se rencontrer",
+      "advice": "Besoin de conseils",
+      "venue-buddy": "Accompagnant·e pour un lieu",
+      "event-buddy": "Accompagnant·e pour un événement",
+      "open-to-msg": "Ouvert·e aux messages"
+    }
   },
   "people": {
     "intent": {

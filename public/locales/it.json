@@ -2333,7 +2333,40 @@
       }
     },
     "moreActions": "Altre azioni",
-    "shareShort": "Condividi"
+    "shareShort": "Condividi",
+    "social": {
+      "friends_one": "amicizia",
+      "friends_other": "amicizie",
+      "groups_one": "gruppo",
+      "groups_other": "gruppi",
+      "posts_one": "post",
+      "posts_other": "post",
+      "mutual": "{{count}} in comune",
+      "summary": "Riepilogo community"
+    },
+    "trustTier": {
+      "aria": "Livello di fiducia: {{label}}. {{description}}",
+      "visitor": {
+        "label": "Visitatore",
+        "description": "Membro registrato. I livelli riflettono i contributi, non una verifica d’identità."
+      },
+      "local": {
+        "label": "Locale",
+        "description": "Ha contribuito con segnalazioni accettate o segnali di sicurezza."
+      },
+      "scout": {
+        "label": "Esploratore",
+        "description": "Collaboratore affidabile. Può segnare i luoghi come visitati di persona."
+      },
+      "steward": {
+        "label": "Custode",
+        "description": "I contributi revisionati passano più velocemente in moderazione."
+      },
+      "guardian": {
+        "label": "Guardiano",
+        "description": "Assegnato dallo staff. Accesso anticipato alle nuove funzioni."
+      }
+    }
   },
   "groups": {
     "title": "Gruppi",
@@ -4438,7 +4471,68 @@
       "hide": "Nascondi (mantieni i dati)",
       "show": "Mostra profilo",
       "unsavedLabel": "Profilo intimo",
-      "saveFailed": "Il profilo intimo non è stato salvato: {{reason}}"
+      "saveFailed": "Il profilo intimo non è stato salvato: {{reason}}",
+      "fields": {
+        "aboutMe": "Su di me (facoltativo)",
+        "aboutMePlaceholder": "Qualche riga su di te.",
+        "lookingFor": "Cosa cerco (facoltativo)",
+        "lookingForPlaceholder": "Cosa ti va in questo momento?",
+        "sizeCm": "Misura (cm)",
+        "heightCm": "Altezza (cm)",
+        "notSet": "Non impostato",
+        "ageBand": "Fascia d’età",
+        "angle": "Angolo {{label}}",
+        "selectOne": "Scegli un’opzione"
+      },
+      "options": {
+        "penis": "Penis",
+        "vagina": "Vagina",
+        "intersex": "Intersex",
+        "prefer_not_to_say": "Preferisco non dirlo",
+        "slim": "magro",
+        "average": "nella media",
+        "athletic": "atletico",
+        "muscular": "muscoloso",
+        "bear": "orso",
+        "chub": "chub",
+        "twink": "twink",
+        "otter": "lontra",
+        "top": "top",
+        "bottom": "bottom",
+        "vers": "vers",
+        "vers-top": "vers-top",
+        "vers-bottom": "vers-bottom",
+        "side": "side",
+        "switch": "switch",
+        "dom": "dom",
+        "sub": "sub",
+        "oral": "oral",
+        "anal": "anal",
+        "kissing": "baci",
+        "fisting": "fisting",
+        "rimming": "rimming",
+        "toys": "giocattoli",
+        "roleplay": "gioco di ruolo",
+        "public": "in pubblico",
+        "group": "di gruppo",
+        "cuddling": "coccole",
+        "massage": "massaggio",
+        "sensual": "sensuale",
+        "rough": "duro",
+        "bondage": "bondage",
+        "spanking": "spanking",
+        "leather": "pelle",
+        "rubber": "lattice",
+        "edging": "edging",
+        "tantra": "tantra",
+        "tickling": "solletico",
+        "condoms_always": "sempre preservativo",
+        "condoms_sometimes": "a volte preservativo",
+        "prep": "PrEP",
+        "doxypep": "DoxyPEP",
+        "undetectable": "non rilevabile",
+        "tested_recently": "test recente"
+      }
     },
     "body": {
       "loading": "Caricamento del profilo fisico",
@@ -5990,7 +6084,16 @@
   },
   "status": {
     "lookingFor": "In cerca di",
-    "lookingForHint": "Aiuta a ordinare le persone per te. Non visibile sul tuo profilo."
+    "lookingForHint": "Aiuta a ordinare le persone per te. Non visibile sul tuo profilo.",
+    "availability": {
+      "chat": "Disponibile per due chiacchiere",
+      "coffee": "Caffè",
+      "meet": "Incontrarsi",
+      "advice": "Mi serve un consiglio",
+      "venue-buddy": "Compagnia per un locale",
+      "event-buddy": "Compagnia per un evento",
+      "open-to-msg": "Aperto ai messaggi"
+    }
   },
   "people": {
     "intent": {

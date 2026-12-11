@@ -1616,7 +1616,40 @@
       }
     },
     "moreActions": "More actions",
-    "shareShort": "Share"
+    "shareShort": "Share",
+    "social": {
+      "friends_one": "friend",
+      "friends_other": "friends",
+      "groups_one": "group",
+      "groups_other": "groups",
+      "posts_one": "post",
+      "posts_other": "posts",
+      "mutual": "{{count}} mutual",
+      "summary": "Community summary"
+    },
+    "trustTier": {
+      "aria": "Trust tier: {{label}}. {{description}}",
+      "visitor": {
+        "label": "Visitor",
+        "description": "Signed-in member. Tiers reflect contributions, not an identity check."
+      },
+      "local": {
+        "label": "Local",
+        "description": "Has contributed accepted submissions or safety signals."
+      },
+      "scout": {
+        "label": "Scout",
+        "description": "Trusted contributor. Can mark venues personally visited."
+      },
+      "steward": {
+        "label": "Steward",
+        "description": "Reviewed contributions fast-track through moderation."
+      },
+      "guardian": {
+        "label": "Guardian",
+        "description": "Granted by staff. Early access to new features."
+      }
+    }
   },
   "groups": {
     "title": "Groups",
@@ -4689,7 +4722,68 @@
       "hide": "Hide (keep data)",
       "show": "Show profile",
       "unsavedLabel": "Intimate profile",
-      "saveFailed": "Intimate profile did not save: {{reason}}"
+      "saveFailed": "Intimate profile did not save: {{reason}}",
+      "fields": {
+        "aboutMe": "About me (optional)",
+        "aboutMePlaceholder": "A few lines about you.",
+        "lookingFor": "Looking for (optional)",
+        "lookingForPlaceholder": "What are you into right now?",
+        "sizeCm": "Size (cm)",
+        "heightCm": "Height (cm)",
+        "notSet": "Not set",
+        "ageBand": "Age band",
+        "angle": "Angle {{label}}",
+        "selectOne": "Select one"
+      },
+      "options": {
+        "penis": "Penis",
+        "vagina": "Vagina",
+        "intersex": "Intersex",
+        "prefer_not_to_say": "Prefer not to say",
+        "slim": "slim",
+        "average": "average",
+        "athletic": "athletic",
+        "muscular": "muscular",
+        "bear": "bear",
+        "chub": "chub",
+        "twink": "twink",
+        "otter": "otter",
+        "top": "top",
+        "bottom": "bottom",
+        "vers": "vers",
+        "vers-top": "vers-top",
+        "vers-bottom": "vers-bottom",
+        "side": "side",
+        "switch": "switch",
+        "dom": "dom",
+        "sub": "sub",
+        "oral": "oral",
+        "anal": "anal",
+        "kissing": "kissing",
+        "fisting": "fisting",
+        "rimming": "rimming",
+        "toys": "toys",
+        "roleplay": "roleplay",
+        "public": "public",
+        "group": "group",
+        "cuddling": "cuddling",
+        "massage": "massage",
+        "sensual": "sensual",
+        "rough": "rough",
+        "bondage": "bondage",
+        "spanking": "spanking",
+        "leather": "leather",
+        "rubber": "rubber",
+        "edging": "edging",
+        "tantra": "tantra",
+        "tickling": "tickling",
+        "condoms_always": "condoms always",
+        "condoms_sometimes": "condoms sometimes",
+        "prep": "prep",
+        "doxypep": "doxypep",
+        "undetectable": "undetectable",
+        "tested_recently": "tested recently"
+      }
     },
     "body": {
       "loading": "Loading body profile",
@@ -6058,7 +6152,16 @@
   },
   "status": {
     "lookingFor": "Looking for",
-    "lookingForHint": "Helps rank people for you. Not shown on your profile."
+    "lookingForHint": "Helps rank people for you. Not shown on your profile.",
+    "availability": {
+      "chat": "Up for a chat",
+      "coffee": "Coffee",
+      "meet": "Meet up",
+      "advice": "Need advice",
+      "venue-buddy": "Venue buddy",
+      "event-buddy": "Event buddy",
+      "open-to-msg": "Open to messages"
+    }
   },
   "people": {
     "intent": {

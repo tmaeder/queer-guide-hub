@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { X } from '@/components/icons';
 import {
@@ -160,6 +161,7 @@ function SwitchRow({
 }
 
 export function StatusPicker({ open, onOpenChange }: StatusPickerProps) {
+  const { t: tr } = useTranslation();
   const { status, setStatus } = useStatus();
   const [form, setForm] = useState<FormState>(toForm(status));
   const [saving, setSaving] = useState(false);
@@ -297,7 +299,7 @@ export function StatusPicker({ open, onOpenChange }: StatusPickerProps) {
             <div className="flex flex-wrap gap-2">
               {AVAILABILITY_TAGS.map((t) => (
                 <ToggleChip key={t} pressed={form.tags.has(t)} onPressedChange={() => toggleTag(t)}>
-                  {AVAILABILITY_TAG_LABELS[t]}
+                  {tr(`status.availability.${t}`, { defaultValue: AVAILABILITY_TAG_LABELS[t] })}
                 </ToggleChip>
               ))}
             </div>

@@ -2333,7 +2333,40 @@
       }
     },
     "moreActions": "その他の操作",
-    "shareShort": "共有"
+    "shareShort": "共有",
+    "social": {
+      "friends_one": "友達",
+      "friends_other": "友達",
+      "groups_one": "グループ",
+      "groups_other": "グループ",
+      "posts_one": "投稿",
+      "posts_other": "投稿",
+      "mutual": "共通 {{count}}",
+      "summary": "コミュニティ概要"
+    },
+    "trustTier": {
+      "aria": "信頼レベル：{{label}}。{{description}}",
+      "visitor": {
+        "label": "ビジター",
+        "description": "ログイン中のメンバー。レベルは貢献を表し、本人確認ではありません。"
+      },
+      "local": {
+        "label": "ローカル",
+        "description": "承認された投稿や安全情報を提供しています。"
+      },
+      "scout": {
+        "label": "スカウト",
+        "description": "信頼できる貢献者。訪れた場所に印を付けられます。"
+      },
+      "steward": {
+        "label": "スチュワード",
+        "description": "審査済みの貢献はモデレーションを優先的に通過します。"
+      },
+      "guardian": {
+        "label": "ガーディアン",
+        "description": "スタッフが付与。新機能を先行利用できます。"
+      }
+    }
   },
   "groups": {
     "title": "グループ",
@@ -4438,7 +4471,68 @@
       "hide": "非表示（データは保持）",
       "show": "プロフィールを表示",
       "unsavedLabel": "親密なプロフィール",
-      "saveFailed": "インティメイトプロフィールを保存できませんでした：{{reason}}"
+      "saveFailed": "インティメイトプロフィールを保存できませんでした：{{reason}}",
+      "fields": {
+        "aboutMe": "自己紹介（任意）",
+        "aboutMePlaceholder": "自分について数行で。",
+        "lookingFor": "探しているもの（任意）",
+        "lookingForPlaceholder": "今どんな気分？",
+        "sizeCm": "サイズ（cm）",
+        "heightCm": "身長（cm）",
+        "notSet": "未設定",
+        "ageBand": "年齢層",
+        "angle": "角度 {{label}}",
+        "selectOne": "1つ選択"
+      },
+      "options": {
+        "penis": "ペニス",
+        "vagina": "ヴァギナ",
+        "intersex": "インターセックス",
+        "prefer_not_to_say": "回答しない",
+        "slim": "細身",
+        "average": "標準",
+        "athletic": "アスリート体型",
+        "muscular": "筋肉質",
+        "bear": "熊系",
+        "chub": "ぽっちゃり",
+        "twink": "トゥインク",
+        "otter": "オッター",
+        "top": "top",
+        "bottom": "bottom",
+        "vers": "vers",
+        "vers-top": "vers-top",
+        "vers-bottom": "vers-bottom",
+        "side": "side",
+        "switch": "switch",
+        "dom": "dom",
+        "sub": "sub",
+        "oral": "oral",
+        "anal": "anal",
+        "kissing": "キス",
+        "fisting": "fisting",
+        "rimming": "rimming",
+        "toys": "おもちゃ",
+        "roleplay": "ロールプレイ",
+        "public": "屋外",
+        "group": "複数人",
+        "cuddling": "ハグ",
+        "massage": "マッサージ",
+        "sensual": "官能的",
+        "rough": "激しめ",
+        "bondage": "bondage",
+        "spanking": "spanking",
+        "leather": "レザー",
+        "rubber": "ラバー",
+        "edging": "edging",
+        "tantra": "tantra",
+        "tickling": "くすぐり",
+        "condoms_always": "コンドーム必須",
+        "condoms_sometimes": "コンドーム時々",
+        "prep": "PrEP",
+        "doxypep": "DoxyPEP",
+        "undetectable": "検出限界以下",
+        "tested_recently": "最近検査済み"
+      }
     },
     "body": {
       "loading": "体型プロフィールを読み込み中",
@@ -5990,7 +6084,16 @@
   },
   "status": {
     "lookingFor": "探しているもの",
-    "lookingForHint": "あなたへのおすすめ順に反映されます。プロフィールには表示されません。"
+    "lookingForHint": "あなたへのおすすめ順に反映されます。プロフィールには表示されません。",
+    "availability": {
+      "chat": "チャットOK",
+      "coffee": "コーヒー",
+      "meet": "会える",
+      "advice": "相談したい",
+      "venue-buddy": "お店の同行",
+      "event-buddy": "イベントの同行",
+      "open-to-msg": "メッセージ歓迎"
+    }
   },
   "people": {
     "intent": {

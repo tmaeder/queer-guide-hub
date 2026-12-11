@@ -1,4 +1,5 @@
 import { Eye, MapPin, Compass, Shield, ShieldCheck } from '@/components/icons';
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { usePublicTier, type TrustTier } from '@/hooks/useTrustTier';
@@ -23,7 +24,7 @@ const DESCRIPTION: Record<TrustTier, string> = {
   // Tiers count contributions. None of them is an identity check or vetting.
   visitor: 'Signed-in member. Tiers reflect contributions, not an identity check.',
   local: 'Has contributed accepted submissions or safety signals.',
-  scout: 'Trusted contributor — can mark venues personally visited.',
+  scout: 'Trusted contributor. Can mark venues personally visited.',
   steward: 'Reviewed contributions fast-track through moderation.',
   guardian: 'Granted by staff. Early access to new features.',
 };
@@ -36,10 +37,15 @@ type Props = {
 };
 
 export function TrustTierBadge({ userId, tier, showLabel = false, className }: Props) {
+  const { t } = useTranslation();
   const { data } = usePublicTier(tier ? null : userId);
   const resolved: TrustTier = tier ?? data ?? 'visitor';
   if (resolved === 'visitor' && !showLabel) return null;
   const Icon = ICONS[resolved];
+  const label = t(`profile.trustTier.${resolved}.label`, { defaultValue: LABEL[resolved] });
+  const description = t(`profile.trustTier.${resolved}.description`, {
+    defaultValue: DESCRIPTION[resolved],
+  });
 
   return (
     <TooltipProvider delayDuration={200}>
@@ -54,16 +60,20 @@ export function TrustTierBadge({ userId, tier, showLabel = false, className }: P
               'inline-flex min-h-0 items-center gap-1 rounded-badge text-foreground/80',
               className,
             )}
-            aria-label={`Trust tier: ${LABEL[resolved]}. ${DESCRIPTION[resolved]}`}
+            aria-label={t('profile.trustTier.aria', {
+              defaultValue: 'Trust tier: {{label}}. {{description}}',
+              label,
+              description,
+            })}
           >
             <Icon className="h-3.5 w-3.5" aria-hidden />
-            {showLabel && <span className="text-xs font-medium">{LABEL[resolved]}</span>}
+            {showLabel && <span className="text-xs font-medium">{label}</span>}
           </button>
         </TooltipTrigger>
         <TooltipContent side="top">
           <div className="text-xs">
-            <div className="font-semibold">{LABEL[resolved]}</div>
-            <div className="text-muted-foreground">{DESCRIPTION[resolved]}</div>
+            <div className="font-semibold">{label}</div>
+            <div className="text-muted-foreground">{description}</div>
           </div>
         </TooltipContent>
       </Tooltip>

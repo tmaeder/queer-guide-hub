@@ -2516,7 +2516,40 @@
       }
     },
     "moreActions": "Weitere Aktionen",
-    "shareShort": "Teilen"
+    "shareShort": "Teilen",
+    "social": {
+      "friends_one": "Freund:in",
+      "friends_other": "Freund:innen",
+      "groups_one": "Gruppe",
+      "groups_other": "Gruppen",
+      "posts_one": "Beitrag",
+      "posts_other": "Beiträge",
+      "mutual": "{{count}} gemeinsam",
+      "summary": "Community-Übersicht"
+    },
+    "trustTier": {
+      "aria": "Vertrauensstufe: {{label}}. {{description}}",
+      "visitor": {
+        "label": "Besucher:in",
+        "description": "Angemeldetes Mitglied. Stufen spiegeln Beiträge wider, keine Identitätsprüfung."
+      },
+      "local": {
+        "label": "Lokal",
+        "description": "Hat angenommene Einreichungen oder Sicherheitshinweise beigetragen."
+      },
+      "scout": {
+        "label": "Scout",
+        "description": "Vertrauenswürdige:r Mitwirkende:r – kann Orte als persönlich besucht markieren."
+      },
+      "steward": {
+        "label": "Steward",
+        "description": "Geprüfte Beiträge laufen schneller durch die Moderation."
+      },
+      "guardian": {
+        "label": "Guardian",
+        "description": "Vom Team vergeben. Früher Zugang zu neuen Funktionen."
+      }
+    }
   },
   "groups": {
     "title": "Gruppen",
@@ -4438,7 +4471,68 @@
       "hide": "Verbergen (Daten behalten)",
       "show": "Profil anzeigen",
       "unsavedLabel": "Intimes Profil",
-      "saveFailed": "Intimprofil wurde nicht gespeichert: {{reason}}"
+      "saveFailed": "Intimprofil wurde nicht gespeichert: {{reason}}",
+      "fields": {
+        "aboutMe": "Über mich (optional)",
+        "aboutMePlaceholder": "Ein paar Zeilen über dich.",
+        "lookingFor": "Was ich suche (optional)",
+        "lookingForPlaceholder": "Worauf hast du gerade Lust?",
+        "sizeCm": "Größe (cm)",
+        "heightCm": "Körpergröße (cm)",
+        "notSet": "Nicht festgelegt",
+        "ageBand": "Altersgruppe",
+        "angle": "Winkel {{label}}",
+        "selectOne": "Eine Option auswählen"
+      },
+      "options": {
+        "penis": "Penis",
+        "vagina": "Vagina",
+        "intersex": "Intergeschlechtlich",
+        "prefer_not_to_say": "Keine Angabe",
+        "slim": "schlank",
+        "average": "durchschnittlich",
+        "athletic": "sportlich",
+        "muscular": "muskulös",
+        "bear": "Bär",
+        "chub": "Chub",
+        "twink": "Twink",
+        "otter": "Otter",
+        "top": "Top",
+        "bottom": "Bottom",
+        "vers": "Vers",
+        "vers-top": "Vers-Top",
+        "vers-bottom": "Vers-Bottom",
+        "side": "Side",
+        "switch": "Switch",
+        "dom": "Dom",
+        "sub": "Sub",
+        "oral": "Oral",
+        "anal": "Anal",
+        "kissing": "Küssen",
+        "fisting": "Fisting",
+        "rimming": "Rimming",
+        "toys": "Toys",
+        "roleplay": "Rollenspiel",
+        "public": "Öffentlich",
+        "group": "Gruppe",
+        "cuddling": "Kuscheln",
+        "massage": "Massage",
+        "sensual": "Sinnlich",
+        "rough": "Hart",
+        "bondage": "Bondage",
+        "spanking": "Spanking",
+        "leather": "Leder",
+        "rubber": "Rubber",
+        "edging": "Edging",
+        "tantra": "Tantra",
+        "tickling": "Kitzeln",
+        "condoms_always": "Immer Kondome",
+        "condoms_sometimes": "Manchmal Kondome",
+        "prep": "PrEP",
+        "doxypep": "DoxyPEP",
+        "undetectable": "Nicht nachweisbar",
+        "tested_recently": "Kürzlich getestet"
+      }
     },
     "body": {
       "loading": "Körperprofil wird geladen",
@@ -5990,7 +6084,16 @@
   },
   "status": {
     "lookingFor": "Auf der Suche nach",
-    "lookingForHint": "Hilft, Leute für dich zu sortieren. Nicht in deinem Profil sichtbar."
+    "lookingForHint": "Hilft, Leute für dich zu sortieren. Nicht in deinem Profil sichtbar.",
+    "availability": {
+      "chat": "Lust auf einen Chat",
+      "coffee": "Kaffee",
+      "meet": "Treffen",
+      "advice": "Brauche Rat",
+      "venue-buddy": "Begleitung für Locations",
+      "event-buddy": "Begleitung für Events",
+      "open-to-msg": "Offen für Nachrichten"
+    }
   },
   "people": {
     "intent": {
