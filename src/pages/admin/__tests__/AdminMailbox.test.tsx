@@ -93,7 +93,7 @@ describe('Staff messages public inbox', () => {
     expect(screen.getByText('Private body Zürich 🌈 <script>literal</script>')).toBeVisible();
     expect(document.querySelector('script')).toBeNull();
     expect(mocks.eq).toHaveBeenCalledWith('ai_extraction->>source', 'public_admin_email');
-    fireEvent.click(screen.getByRole('button', { name: 'Sent', exact: true }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sent' }));
     expect(screen.queryByRole('region', { name: 'Public email' })).not.toBeInTheDocument();
   });
 
