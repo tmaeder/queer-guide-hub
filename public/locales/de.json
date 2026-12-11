@@ -5481,7 +5481,8 @@
       "mute": "Stummschalten",
       "unmute": "Stummschaltung aufheben",
       "markRead": "Als gelesen markieren",
-      "archive": "Archivieren"
+      "archive": "Archivieren",
+      "delete": "Löschen"
     },
     "search": "Suchen",
     "searchEmpty": "Keine Treffer.",
@@ -5578,7 +5579,17 @@
     "olderError": "Ältere Einträge konnten nicht geladen werden. Versuche es unten erneut.",
     "searchFailed": "Die Suche ist nicht verfügbar. Angezeigt werden Treffer aus geladenen Einträgen.",
     "groupTag": "Gruppe",
-    "back": "Zurück zum Posteingang"
+    "back": "Zurück zum Posteingang",
+    "deleteRead": {
+      "action": "Gelesene löschen",
+      "title": "Alle gelesenen Alerts löschen?",
+      "body": "Gelesene Alerts werden endgültig entfernt. Ungelesene Alerts und SOS-Alerts bleiben.",
+      "confirm": "Löschen",
+      "done": "Alerts gelöscht: {{count}}",
+      "failed": "Alerts konnten nicht gelöscht werden."
+    },
+    "deleteAlert": "{{title}} löschen",
+    "deleteAlertFailed": "Der Alert konnte nicht gelöscht werden."
   },
   "extension": {
     "signInGate": {

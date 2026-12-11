@@ -5481,7 +5481,8 @@
       "mute": "Silenciar",
       "unmute": "Reactivar",
       "markRead": "Marcar como leído",
-      "archive": "Archivar"
+      "archive": "Archivar",
+      "delete": "Eliminar"
     },
     "search": "Buscar",
     "searchEmpty": "Sin resultados.",
@@ -5578,7 +5579,17 @@
     "olderError": "No se pudieron cargar los elementos anteriores. Inténtalo de nuevo abajo.",
     "searchFailed": "La búsqueda no está disponible. Se muestran coincidencias entre los elementos cargados.",
     "groupTag": "Grupo",
-    "back": "Volver a la bandeja de entrada"
+    "back": "Volver a la bandeja de entrada",
+    "deleteRead": {
+      "action": "Eliminar leídas",
+      "title": "¿Eliminar todas las alertas leídas?",
+      "body": "Las alertas leídas se eliminan para siempre. Las no leídas y las alertas SOS se mantienen.",
+      "confirm": "Eliminar",
+      "done": "Alertas eliminadas: {{count}}",
+      "failed": "No se pudieron eliminar las alertas."
+    },
+    "deleteAlert": "Eliminar {{title}}",
+    "deleteAlertFailed": "No se pudo eliminar la alerta."
   },
   "extension": {
     "signInGate": {

@@ -44,6 +44,7 @@ const items = [
 vi.mock('@/hooks/useInboxFeed', () => ({
   useInboxFeed: () => ({ items, loading: false, unreadCount: 2 }),
 }));
+vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'u1' } }) }));
 vi.mock('@/hooks/useLocalizedNavigate', () => ({ useLocalizedNavigate: () => vi.fn() }));
 vi.mock('@/integrations/supabase/untyped', () => ({
   untypedRpc: vi.fn().mockResolvedValue({ data: null, error: null }),

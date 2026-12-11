@@ -5481,7 +5481,8 @@
       "mute": "Silenzia",
       "unmute": "Riattiva",
       "markRead": "Segna come letto",
-      "archive": "Archivia"
+      "archive": "Archivia",
+      "delete": "Elimina"
     },
     "search": "Cerca",
     "searchEmpty": "Nessun risultato.",
@@ -5578,7 +5579,17 @@
     "olderError": "Impossibile caricare gli elementi precedenti. Riprova qui sotto.",
     "searchFailed": "La ricerca non è disponibile. Vengono mostrate le corrispondenze tra gli elementi caricati.",
     "groupTag": "Gruppo",
-    "back": "Torna alla posta in arrivo"
+    "back": "Torna alla posta in arrivo",
+    "deleteRead": {
+      "action": "Elimina lette",
+      "title": "Eliminare tutti gli avvisi letti?",
+      "body": "Gli avvisi letti vengono rimossi definitivamente. Gli avvisi non letti e gli avvisi SOS restano.",
+      "confirm": "Elimina",
+      "done": "Avvisi eliminati: {{count}}",
+      "failed": "Impossibile eliminare gli avvisi."
+    },
+    "deleteAlert": "Elimina {{title}}",
+    "deleteAlertFailed": "Impossibile eliminare l’avviso."
   },
   "extension": {
     "signInGate": {

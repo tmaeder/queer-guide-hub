@@ -5485,7 +5485,8 @@
       "mute": "Désactiver les notifications",
       "unmute": "Réactiver",
       "markRead": "Marquer comme lu",
-      "archive": "Archiver"
+      "archive": "Archiver",
+      "delete": "Supprimer"
     },
     "search": "Rechercher",
     "searchEmpty": "Aucun résultat.",
@@ -5582,7 +5583,17 @@
     "olderError": "Impossible de charger les éléments précédents. Réessayez ci-dessous.",
     "searchFailed": "La recherche est indisponible. Les résultats proviennent des éléments déjà chargés.",
     "groupTag": "Groupe",
-    "back": "Retour à la boîte de réception"
+    "back": "Retour à la boîte de réception",
+    "deleteRead": {
+      "action": "Supprimer les lues",
+      "title": "Supprimer toutes les alertes lues ?",
+      "body": "Les alertes lues sont supprimées définitivement. Les alertes non lues et les alertes SOS restent.",
+      "confirm": "Supprimer",
+      "done": "Alertes supprimées : {{count}}",
+      "failed": "Impossible de supprimer les alertes."
+    },
+    "deleteAlert": "Supprimer {{title}}",
+    "deleteAlertFailed": "Impossible de supprimer l’alerte."
   },
   "extension": {
     "signInGate": {

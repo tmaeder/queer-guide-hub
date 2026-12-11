@@ -25,6 +25,12 @@ vi.mock('@/hooks/useInboxFeed', () => ({
     refetch: h.refetch,
   }),
 }));
+vi.mock('@/hooks/useInboxAlertActions', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/hooks/useInboxAlertActions')>()),
+  useMarkAlertRead: () => ({ mutate: vi.fn() }),
+  useDeleteAlert: () => ({ mutate: vi.fn() }),
+  useDeleteReadAlerts: () => ({ mutate: vi.fn(), isPending: false }),
+}));
 vi.mock('@/hooks/useOnlineHeartbeat', () => ({ useOnlineMembers: () => new Set() }));
 vi.mock('@/hooks/useDecryptedPreviews', () => ({ useDecryptedPreviews: <T,>(items: T) => items }));
 vi.mock('@/hooks/useRailActions', () => ({ useRailActions: () => ({ markRead: h.read }) }));

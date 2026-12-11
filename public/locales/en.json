@@ -417,7 +417,8 @@
       "mute": "Mute",
       "unmute": "Unmute",
       "markRead": "Mark as read",
-      "archive": "Archive"
+      "archive": "Archive",
+      "delete": "Delete"
     },
     "search": "Search",
     "searchEmpty": "No matches.",
@@ -514,7 +515,17 @@
     "olderError": "Older items could not be loaded. Try again below.",
     "searchFailed": "Search is unavailable. Showing matches from loaded items.",
     "groupTag": "Group",
-    "back": "Back to inbox"
+    "back": "Back to inbox",
+    "deleteRead": {
+      "action": "Delete read",
+      "title": "Delete all read alerts?",
+      "body": "Read alerts are removed for good. Unread alerts and SOS alerts stay.",
+      "confirm": "Delete",
+      "done": "Alerts deleted: {{count}}",
+      "failed": "Alerts could not be deleted."
+    },
+    "deleteAlert": "Delete {{title}}",
+    "deleteAlertFailed": "The alert could not be deleted."
   },
   "eventTypes": {
     "party": "Party",

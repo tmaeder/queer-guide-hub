@@ -5481,7 +5481,8 @@
       "mute": "음소거",
       "unmute": "음소거 해제",
       "markRead": "읽음 표시",
-      "archive": "보관"
+      "archive": "보관",
+      "delete": "삭제"
     },
     "search": "검색",
     "searchEmpty": "일치 항목 없음.",
@@ -5578,7 +5579,17 @@
     "olderError": "이전 항목을 불러올 수 없습니다. 아래에서 다시 시도하세요.",
     "searchFailed": "검색을 사용할 수 없습니다. 불러온 항목에서 일치하는 결과를 표시합니다.",
     "groupTag": "그룹",
-    "back": "받은편지함으로 돌아가기"
+    "back": "받은편지함으로 돌아가기",
+    "deleteRead": {
+      "action": "읽은 알림 삭제",
+      "title": "읽은 알림을 모두 삭제할까요?",
+      "body": "읽은 알림은 영구적으로 삭제됩니다. 읽지 않은 알림과 SOS 알림은 남습니다.",
+      "confirm": "삭제",
+      "done": "삭제된 알림: {{count}}",
+      "failed": "알림을 삭제하지 못했습니다."
+    },
+    "deleteAlert": "{{title}} 삭제",
+    "deleteAlertFailed": "알림을 삭제하지 못했습니다."
   },
   "extension": {
     "signInGate": {

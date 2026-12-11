@@ -5481,7 +5481,8 @@
       "mute": "ミュート",
       "unmute": "ミュート解除",
       "markRead": "既読にする",
-      "archive": "アーカイブ"
+      "archive": "アーカイブ",
+      "delete": "削除"
     },
     "search": "検索",
     "searchEmpty": "一致なし。",
@@ -5578,7 +5579,17 @@
     "olderError": "過去の項目を読み込めませんでした。下からもう一度お試しください。",
     "searchFailed": "検索を利用できません。読み込み済みの項目から一致する結果を表示しています。",
     "groupTag": "グループ",
-    "back": "受信トレイに戻る"
+    "back": "受信トレイに戻る",
+    "deleteRead": {
+      "action": "既読を削除",
+      "title": "既読のアラートをすべて削除しますか？",
+      "body": "既読のアラートは完全に削除されます。未読のアラートとSOSアラートは残ります。",
+      "confirm": "削除",
+      "done": "削除したアラート: {{count}}",
+      "failed": "アラートを削除できませんでした。"
+    },
+    "deleteAlert": "{{title}}を削除",
+    "deleteAlertFailed": "アラートを削除できませんでした。"
   },
   "extension": {
     "signInGate": {
