@@ -97,7 +97,7 @@ as $$
 $$;
 
 comment on function public.nearby_map_points(double precision, double precision, double precision, integer) is
-  'Venue and event map pins in a box around a point. SECURITY DEFINER so the coordinate index works for anon; applies the venues/events SELECT policies itself (99991796981912).';
+  'Venue and event map pins in a box around a point. SECURITY DEFINER so the coordinate index works for anon; applies the venues/events SELECT policies itself (99991796985423).';
 
 revoke all on function public.nearby_map_points(double precision, double precision, double precision, integer) from public;
 grant execute on function public.nearby_map_points(double precision, double precision, double precision, integer) to anon, authenticated;

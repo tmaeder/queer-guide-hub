@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 /**
- * Guards 99991796981912_nearby_map_points_rpc.sql. The RPC is SECURITY DEFINER
+ * Guards 99991796985423_nearby_map_points_rpc.sql. The RPC is SECURITY DEFINER
  * so the coordinate index works for anon, which means it must apply the
  * venues/events SELECT policies itself. Dropping any rule here would show
  * safety-gated places, or cruising venues, to signed-out visitors.
@@ -12,7 +12,7 @@ import { join } from 'node:path';
 const ROOT = join(__dirname, '../../..');
 const raw = (() => {
   const dir = join(ROOT, 'supabase/migrations');
-  const f = readdirSync(dir).find((n) => n.startsWith('99991796981912'));
+  const f = readdirSync(dir).find((n) => n.startsWith('99991796985423'));
   if (!f) throw new Error('migration missing');
   return readFileSync(join(dir, f), 'utf8');
 })();
