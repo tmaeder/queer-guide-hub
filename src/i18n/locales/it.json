@@ -3821,7 +3821,9 @@
       "upsellTitle": "Scopri tutta la community",
       "upsellBody": "Qui sono elencati i profili pubblici. Accedi per vedere biografie, luoghi, interessi e avviare una conversazione.",
       "signInToBrowse": "Accedi per esplorare",
-      "filtersLabel": "Filtri membri"
+      "filtersLabel": "Filtri membri",
+      "signedOutEmptyTitle": "Accedi per vedere i membri",
+      "signedOutEmptyBody": "I profili dei membri sono visibili dopo l'accesso."
     },
     "friends": {
       "eyebrow": "Community",

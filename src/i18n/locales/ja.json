@@ -3821,7 +3821,9 @@
       "upsellTitle": "コミュニティ全体を見る",
       "upsellBody": "公開プロフィールが一覧表示されます。サインインすると、自己紹介・場所・興味を見たり、会話を始めたりできます。",
       "signInToBrowse": "サインインして閲覧",
-      "filtersLabel": "メンバーの絞り込み"
+      "filtersLabel": "メンバーの絞り込み",
+      "signedOutEmptyTitle": "ログインしてメンバーを見る",
+      "signedOutEmptyBody": "メンバーのプロフィールはログインすると表示されます。"
     },
     "friends": {
       "eyebrow": "コミュニティ",

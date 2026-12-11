@@ -3821,7 +3821,9 @@
       "upsellTitle": "查看完整社区",
       "upsellBody": "这里列出公开资料。登录后可查看简介、位置、兴趣并开始对话。",
       "signInToBrowse": "登录后浏览",
-      "filtersLabel": "成员筛选"
+      "filtersLabel": "成员筛选",
+      "signedOutEmptyTitle": "登录后查看成员",
+      "signedOutEmptyBody": "登录后即可查看成员资料。"
     },
     "friends": {
       "eyebrow": "社区",
