@@ -1,0 +1,104 @@
+# Job runtime
+
+One queue, one runner, one record per run, for scheduled work that calls an
+edge function.
+
+## Why
+
+A scheduled edge-function job used to cross four layers, and none of them
+knew the outcome:
+
+```
+admin_automations  ->  pg_cron  ->  pg_net http_post  ->  edge function
+```
+
+pg_cron reports success when the HTTP request is *queued*. The response
+lands in `net._http_response` (kept ~6h, ids reissued since 2026-10-12), and
+a `*/5` reaper matches it back by request id inside a time window. Measured
+on the 14 `ev_fill_*` event sources over the 14 days before the runtime:
+
+| | before |
+|---|---|
+| runs closed `partial` (outcome unknown) | ~22% |
+| recorded duration, average | ~5.7 hours (reaper lag, not work) |
+
+## How it works
+
+```
+pg_cron ──► job_enqueue_automation(slug)          pure SQL, exact
+              │  inserts runtime_jobs row + admin_automation_runs row ('running')
+              ▼
+job_runtime_tick (every minute, only if a job is due)
+              │  wakes the job-runner edge function
+              ▼
+job-runner ──► job_claim()  ──► POST /functions/v1/<fn>  ──► WAIT ──► job_finish()
+                                                              │
+                         admin_automation_runs row closed ◄───┘
+                         (existing trigger: consecutive_failures, auto-pause)
+```
+
+- **The runner waits for the answer**, so status, duration and counts are
+  known when the work ends. No pg_net hop, no response matching.
+- **The existing bookkeeping is reused, not duplicated.** `job_finish`
+  closes the run row the enqueue opened. Its BEFORE trigger drives
+  `consecutive_failures` and auto-pause exactly as before. The admin console
+  and health script need no changes.
+- **Outcome rules** (`_shared/job-runtime/outcome.ts`):
+  - 2xx succeeds, unless the body says `success:false`.
+  - 5xx fails and may be retried; 4xx fails and is not retried.
+  - A gateway 504 `IDLE_TIMEOUT`, or the runner giving up waiting, is
+    `partial` (outcome unknown). That never counts toward auto-pause.
+- **A dead worker loses nothing silently.** Each claimed job holds a lease
+  (timeout + 120s). When it expires, `job_claim` requeues the job if it has
+  attempts left, otherwise closes it `partial`. A late answer from the dead
+  worker is kept on the job row as evidence and never overwrites the outcome.
+- **No double runs.** A firing while the previous run of the same
+  automation is still queued or running is recorded as a skipped `partial`.
+- **Security.** A job payload names only a function, never a URL. The runner
+  builds `${SUPABASE_URL}/functions/v1/<name>` and sends the internal secret
+  only there. A CHECK constraint enforces the name shape. Every runtime
+  function is service_role only.
+
+## Moving an automation onto the runtime
+
+```sql
+select public.job_runtime_adopt_invoke_automation('<slug>', '<function-name>');
+```
+
+This reads `body` and `timeout_milliseconds` out of the live command, keeps
+the original under `action.legacy_command`, writes `action.job`, and points
+both the registry and the live cron at the enqueue. A command that does not
+post exactly once to that function is skipped and reported, never guessed.
+
+Rollback, per automation:
+
+```sql
+select public.job_runtime_revert_automation('<slug>');
+```
+
+The kill switch is unchanged: `admin_automations.enabled = false` makes the
+enqueue return without creating a job, on the next firing.
+
+## Watching it
+
+`job_runtime_signals()` (service_role) is checked by
+`scripts/check-pipeline-health.mjs` (rules in
+`scripts/lib/job-runtime-signals.mjs`). It fails when:
+
+- a due job waits more than 15 minutes (the runner is not draining);
+- leases expired and were never reaped;
+- a runtime-managed automation is scheduled with anything but the enqueue;
+- jobs exist but the tick is disabled.
+
+Per-job failures only warn there, because auto-pause already acts on them.
+
+## Status and next steps
+
+- **Live:** the 14 `ev_fill_*` event sources
+  (`99991797004764_job_runtime_event_sources.sql`).
+- **Next:** adopt the rest of the HTTP-dispatching automations, family by
+  family, comparing each family's partial rate and duration before and after.
+- **Later:**
+  - Run `_shared/job-runtime/runner.ts` in a long-lived process. Nothing in
+    it depends on the edge runtime, which would remove the 400s wall clock.
+  - Move stage logic in-process instead of calling it over HTTP.
