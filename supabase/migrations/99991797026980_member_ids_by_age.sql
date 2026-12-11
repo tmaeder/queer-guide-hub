@@ -3,7 +3,7 @@
 -- age_range was never written by any editor, so the filter matched nobody.
 -- This returns the ids of members whose derived age falls in
 -- [p_min_age, p_max_age] (p_max_age NULL = no upper bound), restricted to the
--- members member_ages (99991797022872) would show an age for: opted in via
+-- members member_ages (99991797026976) would show an age for: opted in via
 -- privacy_settings.age_visibility = 'public' and visible to this viewer.
 -- The audience rule lives in member_ages only; this function narrows by date
 -- of birth and then asks member_ages, so the two cannot drift.
