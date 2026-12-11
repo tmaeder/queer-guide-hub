@@ -86,6 +86,9 @@ export function codeOnly(src: string): string {
   return out.join('')
 }
 
+/** Escape every RegExp metacharacter, backslash included. */
+const escapeRegExp = (v: string) => v.replace(/[\\^$.*+?()[\]{}|/]/g, '\\$&')
+
 /** Index just past the `)` that closes the `(` at `open`, or -1. */
 function closeParen(s: string, open: number): number {
   let depth = 0
@@ -142,7 +145,7 @@ export function findBooleanReads(src: string, skip: ReadonlySet<string> = new Se
     }
     if (name) {
       const rest = s.slice(end === -1 ? at : end)
-      if (new RegExp(`\\b${name.replace(/\$/g, '\\$')}\\s+instanceof\\s+Response\\b`).test(rest)) continue
+      if (new RegExp(`\\b${escapeRegExp(name)}\\s+instanceof\\s+Response\\b`).test(rest)) continue
       flag(`result stored in \`${name}\` but never checked with \`${name} instanceof Response\``)
       continue
     }
