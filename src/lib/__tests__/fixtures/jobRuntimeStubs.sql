@@ -128,3 +128,11 @@ $function$;
 -- Shape of public.prideplaces_scan_runs (99991795026479), reduced to the columns read here.
 create table public.prideplaces_scan_runs (
   id uuid primary key, status text not null, lease_until timestamptz, created_at timestamptz not null default now());
+
+-- The ingestion backstop gates (production reads the per-domain queue and its
+-- controls), reduced to a switch: a domain listed here is closed.
+create table public.test_backstop_closed (domain text primary key);
+create function public.ingestion_domain_backstop_allowed(p_domain text) returns boolean
+language sql as $$ select not exists (select 1 from public.test_backstop_closed where domain = p_domain) $$;
+create function public.city_ingestion_backstop_allowed() returns boolean
+language sql as $$ select not exists (select 1 from public.test_backstop_closed where domain = 'city') $$;
