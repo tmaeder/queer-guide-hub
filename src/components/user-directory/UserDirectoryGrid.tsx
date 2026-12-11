@@ -20,6 +20,25 @@ import { PersonPhoto, PersonTile } from '@/components/people/PersonTile';
 const TAG =
   'inline-flex min-h-6 items-center gap-1 rounded-badge px-1.5 text-2xs font-semibold text-foreground';
 
+/** One muted icon line under the name: place, occupation. */
+const DetailLine = ({
+  icon: Icon,
+  label,
+  value,
+}: {
+  icon: typeof MapPin;
+  label: string;
+  value: string;
+}) => (
+  <span className="flex min-w-0 items-center gap-1 text-xs leading-4 text-muted-foreground">
+    <Icon size={12} className="shrink-0" aria-hidden />
+    <span className="sr-only">{label}: </span>
+    <span className="truncate" title={value}>
+      {value}
+    </span>
+  </span>
+);
+
 interface UserDirectoryGridProps {
   profiles: Profile[] | undefined;
   filters: UserFilters;
@@ -86,14 +105,16 @@ export const UserDirectoryGrid = ({
 
       {hasProfiles && (
         // The same tile and grid as the Dating list, so turning the Dating
-        // filter on or off keeps the page's shape. Details beyond name,
-        // pronouns, age and place are on the profile, one tap away.
+        // filter on or off keeps the page's shape. The tile shows name, gender,
+        // pronouns, age, place and occupation; the rest is on the profile.
         <ul className="m-0 grid list-none grid-cols-3 gap-2 p-0 sm:grid-cols-4 lg:grid-cols-6">
           {profiles.map((profile) => {
             const dating = !!datingIds?.has(profile.user_id);
             const name = profile.display_name || 'Anonymous member';
             const meta = isAuthed
-              ? [profile.pronouns, profile.age_range].filter(Boolean).join(' · ')
+              ? [profile.gender_identity, profile.pronouns, profile.age_range]
+                  .filter(Boolean)
+                  .join(' · ')
               : '';
 
             return (
@@ -134,10 +155,10 @@ export const UserDirectoryGrid = ({
                 }
               >
                 {isAuthed && profile.location && (
-                  <span className="flex min-w-0 items-center gap-1 text-xs leading-4 text-muted-foreground">
-                    <MapPin size={12} className="shrink-0" aria-hidden />
-                    <span className="truncate">{profile.location}</span>
-                  </span>
+                  <DetailLine icon={MapPin} label="Location" value={profile.location} />
+                )}
+                {isAuthed && profile.occupation && (
+                  <DetailLine icon={Briefcase} label="Occupation" value={profile.occupation} />
                 )}
                 {(dating || profile.is_business) && (
                   <div className="flex flex-wrap items-center gap-1">
