@@ -37,6 +37,7 @@ const MIG_M = resolve(
 const MIG_N = resolve(ROOT, 'supabase/migrations/99991797020874_job_runtime_ops_refreshes.sql');
 const MIG_O = resolve(ROOT, 'supabase/migrations/99991797021105_job_runtime_member_messaging.sql');
 const MIG_P = resolve(ROOT, 'supabase/migrations/99991797021687_job_runtime_repair_backfills.sql');
+const MIG_Q = resolve(ROOT, 'supabase/migrations/99991797021885_job_runtime_dag_engine.sql');
 const STUBS = resolve(__dirname, 'fixtures/jobRuntimeStubs.sql');
 
 let db: PGlite;
@@ -312,6 +313,12 @@ beforeAll(async () => {
         250000,
       ),
     ],
+    // DAG engine (99991797021885): the sole stepper for every pipeline.
+    [
+      'workflow_dispatcher_1min',
+      'workflow-dispatcher',
+      legacyCommand('workflow-dispatcher', '{"action":"dispatch"}', 55000),
+    ],
     // Posts once per running scan row with a per-row body (99991797014286).
     [
       'prideplaces_scan_continue',
@@ -347,6 +354,7 @@ beforeAll(async () => {
   const n = readFileSync(MIG_N, 'utf8');
   const o = readFileSync(MIG_O, 'utf8');
   const pp = readFileSync(MIG_P, 'utf8');
+  const q = readFileSync(MIG_Q, 'utf8');
   await db.query(
     `update public.admin_automations set conditions = '{"voice":"compact"}' where slug = 'city_agentic_enrich'`,
   );
@@ -366,6 +374,7 @@ beforeAll(async () => {
   await db.exec(n);
   await db.exec(o);
   await db.exec(pp);
+  await db.exec(q);
   // Applied twice on purpose: a migration must compose with itself.
   await db.exec(a);
   await db.exec(b);
@@ -383,6 +392,7 @@ beforeAll(async () => {
   await db.exec(n);
   await db.exec(o);
   await db.exec(pp);
+  await db.exec(q);
 }, 60_000);
 
 afterAll(async () => {
@@ -693,6 +703,16 @@ describe('adoption', () => {
       function: 'logo-quality-repair',
       body: { table: 'all', batch_size: 4, source_repair: true },
       timeout_ms: 250000,
+    });
+  });
+
+  it('runs the DAG dispatcher ahead of the default priority', async () => {
+    expect((await automation('workflow_dispatcher_1min')).action.job).toEqual({
+      kind: 'invoke_function',
+      function: 'workflow-dispatcher',
+      body: { action: 'dispatch' },
+      timeout_ms: 55000,
+      priority: 10,
     });
   });
 

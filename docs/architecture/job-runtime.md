@@ -195,6 +195,11 @@ Per-job failures only warn there, because auto-pause already acts on them.
     `marketplace_variant_backfill`, `outxout_official_dates_continue`,
     `outxout_official_dates_weekly`. `review_jev` stays on cron: its body
     carries the cron run's own `run_id`, so it is not a literal body.
+  - the DAG engine's scheduled entry points
+    (`99991797021885_job_runtime_dag_engine.sql`): `workflow_dispatcher_1min`
+    (priority 10; the only consumer of `pipeline_steps`, so the stepper for
+    every DAG) and `lavenderatlas_weekly_sync`. A dispatcher firing while the
+    previous dispatch is still open is skipped rather than run beside it.
 - Every target must accept the internal secret the runner sends.
   `_tests/job-runtime-targets-accept-internal-secret.test.ts` reads every
   function a job runtime migration names and fails if its source never
