@@ -1112,8 +1112,12 @@ export function buildSubmissionRow(item: FlyerScanItem, opts: BuildRowOpts = {})
   if (selectedVenueId) {
     const venue = matches.venue_candidates.find((v) => v.id === selectedVenueId);
     if (venue) {
-      if (type === 'event') data.venue_name = venue.name;
-      else data.name = venue.name;
+      if (type === 'event') {
+        data.venue_name = venue.name;
+        // The commit step links the event to this venue and takes its city and
+        // country from it; without the id only the address reached the event.
+        data.venue_id = venue.id;
+      } else data.name = venue.name;
       data.address = venue.address;
       data.city = venue.city;
       if (venue.city_id) data.city_id = venue.city_id;
@@ -1210,6 +1214,13 @@ export function buildSubmissionRow(item: FlyerScanItem, opts: BuildRowOpts = {})
   if (!selectedVenueId) {
     if (matches.city?.id) data.city_id = matches.city.id;
     if (matches.country?.id) data.country_id = matches.country.id;
+    // pipeline-validate reads the city TEXT, not city_id: an event whose city
+    // was matched but never extracted as text (a hint_city scan) was rejected
+    // as having no location. Write the matched name when nothing else did.
+    const typed = typeof data.city === 'string' ? data.city.trim() : '';
+    if (!typed && matches.city?.name && (type === 'event' || isVenueLike)) {
+      data.city = matches.city.name;
+    }
   }
 
   // Tags: explicit selection, else the preselected suggestions.

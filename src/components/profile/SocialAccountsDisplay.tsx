@@ -16,6 +16,33 @@ interface SocialAccountsDisplayProps {
   socialLinks?: Record<string, unknown> | null;
   /** Called with the link URL when a visitor opens it (profile stats). */
   onLinkClick?: (url: string) => void;
+  /** `cards` for the link page; `chips` for one compact row on the profile. */
+  variant?: 'cards' | 'chips';
+}
+
+function AccountChip({ account, onClick }: { account: SocialAccount; onClick?: () => void }) {
+  const handle = displayHandle(account);
+  const name = account.title?.trim() || account.display_name || handle;
+  const sensitive = account.sensitive || isSensitivePlatform(account.platform);
+  return (
+    <a
+      href={account.url}
+      target="_blank"
+      onClick={onClick}
+      rel={sensitive ? 'noopener noreferrer nofollow' : 'noopener noreferrer'}
+      aria-label={`${name} on ${account.platform}`}
+      className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-border-hairline bg-background py-1.5 pl-2.5 pr-4 text-13 font-bold text-foreground no-underline transition-colors hover:border-foreground hover:bg-muted"
+    >
+      <PlatformIcon platform={account.platform} />
+      <span className="truncate">{name}</span>
+      <VerifiedMarker status={account.verified} />
+      {sensitive && (
+        <span className="text-2xs font-bold text-muted-foreground" aria-label="Sensitive — 18+">
+          18+
+        </span>
+      )}
+    </a>
+  );
 }
 
 const ICONS: Record<string, React.ComponentType<{ style?: React.CSSProperties }>> = {
@@ -105,9 +132,26 @@ export function SocialAccountsDisplay({
   socialAccounts,
   socialLinks,
   onLinkClick,
+  variant = 'cards',
 }: SocialAccountsDisplayProps) {
   const accounts = readAccounts(socialAccounts, socialLinks);
   if (accounts.length === 0) return null;
+
+  if (variant === 'chips') {
+    const ordered = [...accounts].sort((a, b) => Number(!!b.featured) - Number(!!a.featured));
+    return (
+      <ul aria-label="Links" className="flex flex-wrap gap-2">
+        {ordered.map((account, i) => (
+          <li key={`${account.platform}-${account.url}-${i}`} className="max-w-full">
+            <AccountChip
+              account={account}
+              onClick={onLinkClick && (() => onLinkClick(account.url))}
+            />
+          </li>
+        ))}
+      </ul>
+    );
+  }
 
   // With sections the stored order is the layout; without, featured goes first.
   const grouped = accounts.some((a) => a.section?.trim());

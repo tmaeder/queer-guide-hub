@@ -2271,7 +2271,8 @@
       "note": "나만 볼 수 있습니다. 내 방문은 집계되지 않습니다.",
       "views": "프로필 조회수",
       "clicks": "링크 클릭수",
-      "scans": "QR 스캔수"
+      "scans": "QR 스캔수",
+      "topLinks": "가장 많이 클릭된 링크"
     },
     "linkPage": {
       "title": "링크 페이지",
@@ -2302,7 +2303,37 @@
       "signInFull": "로그인하고 전체 프로필 보기",
       "saveContact": "연락처 저장",
       "aliasPlaceholder": "@핸들"
-    }
+    },
+    "flagInfo": {
+      "more": "이 깃발에 대해 더 알아보기"
+    },
+    "hankyInfo": {
+      "more": "행키 코드에 대해 더 알아보기"
+    },
+    "submissions": {
+      "empty": "아직 제출한 항목이 없습니다.",
+      "notPublished": "게시되지 않음:",
+      "status": {
+        "published": "게시됨",
+        "approved": "승인됨",
+        "processing": "처리 중",
+        "pending": "대기 중",
+        "reviewing": "검토 중",
+        "needs_info": "정보 부족",
+        "rejected": "거절됨",
+        "duplicate": "중복",
+        "spam": "스팸"
+      },
+      "reasons": {
+        "E_NO_LOCATION": "장소가 입력되지 않았습니다. 장소, 주소 또는 도시를 추가하세요.",
+        "E_MISSING_START_DATE": "시작 날짜가 입력되지 않았습니다.",
+        "E_TITLE_TOO_SHORT": "제목이 너무 짧습니다.",
+        "E_ENTITY_TYPE_MISMATCH": "제출할 때 선택한 유형과 맞지 않는 것 같습니다.",
+        "generic": "자동 검사를 통과하지 못했습니다."
+      }
+    },
+    "moreActions": "더 보기",
+    "shareShort": "공유"
   },
   "groups": {
     "title": "그룹",
@@ -2938,6 +2969,7 @@
       "messages": "메시지",
       "you": "내 정보",
       "menuTitle": "전체 섹션",
+      "overview": "개요",
       "menuDescription": "원하는 섹션으로 이동하고 언어나 테마를 변경하세요.",
       "hubDescription": "메시지, 계획, 사람들, 저장한 항목.",
       "trips": "내 여행",
@@ -3791,7 +3823,10 @@
       "visible": "표시됨",
       "upsellTitle": "전체 커뮤니티 보기",
       "upsellBody": "공개 프로필이 여기에 표시돼요. 로그인하면 소개, 위치, 관심사를 보고 대화를 시작할 수 있어요.",
-      "signInToBrowse": "로그인하고 둘러보기"
+      "signInToBrowse": "로그인하고 둘러보기",
+      "filtersLabel": "회원 필터",
+      "signedOutEmptyTitle": "로그인하고 회원 보기",
+      "signedOutEmptyBody": "회원 프로필은 로그인하면 볼 수 있습니다."
     },
     "friends": {
       "eyebrow": "커뮤니티",
@@ -3878,14 +3913,10 @@
   },
   "settings": {
     "push": {
-      "title": "여행 알림",
+      "title": "이 기기의 푸시 알림",
       "body": "각 예약 30분 전과 여권 또는 비자 만료일이 다가올 때 브라우저 알림을 받아요.",
       "turnOn": "켜기",
-      "turnOff": "끄기",
-      "dm": {
-        "title": "다이렉트 메시지",
-        "body": "누군가 메시지를 보내면 알림."
-      }
+      "turnOff": "끄기"
     },
     "forwarding": {
       "title": "내 queer.guide 전자 우편 주소",
@@ -3898,13 +3929,10 @@
     "viewProfile": "내 프로필 보기",
     "sectionsLabel": "설정 섹션",
     "allSettings": "전체 설정",
-    "travel": {
-      "reviewSearch": "검색 설정 검토"
-    },
     "sections": {
       "profile": {
         "title": "프로필",
-        "description": "분위기, 이름, 대명사, 소개, 링크. 자동으로 저장됩니다."
+        "description": "바이브, 사용자 이름, 이름, 대명사, 소개, 링크. 자동으로 저장돼요."
       },
       "identity": {
         "title": "정체성",
@@ -3915,23 +3943,23 @@
       },
       "privacy": {
         "title": "개인정보와 공개 범위",
-        "description": "프로필의 각 부분을 누가 볼지. 자동으로 저장됩니다."
+        "description": "프로필의 각 부분을 누가 볼 수 있는지, 그리고 내가 무엇을 보는지. 자동으로 저장돼요."
       },
       "security": {
         "title": "로그인과 보안",
-        "description": "핸들, 패스키, 비밀번호."
+        "description": "핸들, 로그인 방법, 로그인된 기기, 안전 설정."
       },
       "notifications": {
         "title": "알림",
-        "description": "기기와 메일로 보내는 내용."
+        "description": "받은편지함, 이 기기, 이메일로 오는 알림."
       },
       "travel": {
         "title": "여행",
         "description": "장소와 여행 순위를 정하는 선호와 예약 메일함."
       },
       "data": {
-        "title": "내 데이터",
-        "description": "저장된 모든 정보를 내려받거나 계정을 삭제하세요."
+        "title": "내 계정",
+        "description": "내 신뢰 등급, 우리가 가진 모든 데이터 다운로드, 계정 삭제."
       },
       "avatar": {
         "title": "내 아바타",
@@ -3943,10 +3971,6 @@
       "display": {
         "title": "언어 및 표시",
         "description": "언어, 통화, 테마, 접근성."
-      },
-      "verification": {
-        "title": "인증",
-        "description": "나의 진위 레벨과 그 근거."
       }
     },
     "groups": {
@@ -3992,7 +4016,7 @@
       "setUp": "인증 앱 설정"
     },
     "sessions": {
-      "title": "로그인된 기기",
+      "title": "로그인 기록",
       "body": "더 이상 쓰지 않거나 알아볼 수 없는 기기에서 로그아웃하세요. 최대 1시간 동안 로그인 상태가 유지될 수 있어요.",
       "loading": "로그인 기록 불러오는 중",
       "error": "로그인 기록을 불러오지 못했어요.",
@@ -4060,9 +4084,6 @@
         "label": "눈에 띄지 않는 알림",
         "description": "잠금 화면 알림과 이메일에는 'New notification'만 표시돼요. 이름이나 메시지 내용은 없고, 이메일은 중립적인 발신자에게서 와요. 무슨 알림인지는 앱을 열어 확인하세요."
       },
-      "security": {
-        "title": "로그인"
-      },
       "passkey": {
         "label": "패스키",
         "on": "얼굴, 지문 또는 기기 PIN으로 로그인할 수 있어요.",
@@ -4078,7 +4099,14 @@
       "loginAlerts": {
         "label": "새 로그인을 이메일로 알려주기",
         "description": "90일 동안 사용하지 않은 기기에서 내 계정에 로그인하면 알려줘요. 눈에 띄지 않는 알림이 켜져 있으면 이메일에는 'New notification'만 표시돼요."
-      }
+      },
+      "discreetStatus": {
+        "on": "조용한 알림이 켜져 있어요.",
+        "off": "조용한 알림이 꺼져 있어요.",
+        "change": "로그인 및 보안에서 변경"
+      },
+      "groupWhoSees": "나를 볼 수 있는 사람",
+      "groupWhatYouSee": "내가 보는 것"
     },
     "identity": {
       "prideFlagsAria": "프라이드 깃발",
@@ -4323,7 +4351,6 @@
       "loading": "매칭 설정을 불러오는 중…",
       "loadError": "매칭 설정을 불러오지 못했어요.",
       "tryAgain": "다시 시도",
-      "saved": "저장했어요.",
       "saveError": "매칭 설정을 저장하지 못했어요. 다시 시도해 주세요.",
       "legend": "매칭 설정",
       "discovery": {
@@ -4363,9 +4390,6 @@
         "maxHeight": "최대 키(cm)",
         "signalsNote": "지향 라벨, 대명사, 프라이드 플래그는 끌림을 뜻하지 않아요. 커밍아웃 여부와 건강 정보는 순위에 절대 쓰이지 않아요. 매칭은 어떤 행위에 대한 동의가 아니에요."
       },
-      "unsaved": "저장하지 않은 변경 사항",
-      "saving": "저장 중…",
-      "save": "매칭 설정 저장",
       "strength": {
         "any": "상관없음",
         "preferred": "선호",
@@ -4387,8 +4411,6 @@
         "text": "소개와 찾는 상대"
       },
       "toast": {
-        "saved": "친밀 프로필을 저장했어요",
-        "saveError": "저장하지 못했어요",
         "shown": "친밀 프로필이 참여한 회원에게 보여요.",
         "hidden": "친밀 프로필을 숨겼어요. 데이터는 그대로 남아 있어요.",
         "deleted": "친밀 프로필을 삭제했어요."
@@ -4413,9 +4435,10 @@
         "title": "관심사와 경계",
         "description": "기본값은 비공개예요. 내 거절과 절대 경계는 누구에게도 보이지 않아요."
       },
-      "saving": "저장 중…",
       "hide": "숨기기(데이터 유지)",
-      "show": "프로필 표시"
+      "show": "프로필 표시",
+      "unsavedLabel": "친밀 프로필",
+      "saveFailed": "친밀한 프로필을 저장하지 못했습니다: {{reason}}"
     },
     "body": {
       "loading": "신체 프로필을 불러오는 중",
@@ -4587,10 +4610,6 @@
         "family": "가족",
         "title": "여행 스타일"
       },
-      "toast": {
-        "saved": "여행 설정을 저장했어요",
-        "saveFailed": "저장하지 못했어요"
-      },
       "safety": {
         "title": "안전 기준",
         "help": "추천 여행지의 최소 LGBTQ+ 평등 점수",
@@ -4603,10 +4622,12 @@
       "homeCity": {
         "title": "거주 도시",
         "label": "거주 도시",
-        "help": "항공편, 철도, 버스 링크의 기본 출발지로 쓰여요"
+        "help": "항공편, 철도, 버스 링크의 기본 출발지로 쓰여요",
+        "suggested": "프로필 주소에서 제안된 도시입니다. 아직 저장되지 않았습니다.",
+        "keep": "거주 도시로 저장"
       },
-      "saving": "저장 중...",
-      "save": "여행 설정 저장"
+      "saved": "저장했습니다.",
+      "saveFailed": "마지막 변경 사항이 저장되지 않았습니다."
     },
     "dangerZone": {
       "dialog": {
@@ -4676,7 +4697,7 @@
       "vibeTitle": "내 분위기와 여기 온 이유",
       "descriptions": {
         "dating": "만나고 싶은 사람을 선택하세요. 선택 사항인 친밀한 정보는 동의한 성인에게만 보여요.",
-        "body": "체형, 연령대, 키, 그리고 나에 대한 몇 줄이에요. 18+ 친밀 프로필의 일부예요."
+        "body": "체형, 키, 몸무게, 신체 치수, 옷 사이즈예요. 프로필에 표시하지 않으면 비공개예요. 숍에서는 내 사이즈로 상품을 걸러 줘요."
       }
     },
     "moderation": {
@@ -4744,18 +4765,6 @@
       "confirm": "새 비밀번호 확인",
       "submit": "비밀번호 업데이트"
     },
-    "mirror": {
-      "title": "내 선호 설정",
-      "description": "장소, 숙소, 여행 순위를 정하는 데 쓰는 정보예요. 여행 선호 설정은 위의 여행 선호 설정에서 수정하고, 여기서는 무엇이든 삭제할 수 있어요.",
-      "empty": "아직 선호 설정이 없어요. <search>검색</search>하거나 <trips>여행</trips>을 계획하면 쌓여요.",
-      "budget": "예산",
-      "forgetBudget": "예산 선호 설정 삭제",
-      "accessibility": "접근성 요구 사항",
-      "forgetNeed": "{{need}} 삭제",
-      "accessibilityHint": "나만 볼 수 있어요. 장소 순위와 배지 표시에 쓰이고, 프로필에는 절대 표시되지 않아요.",
-      "travelPrefs": "여행 선호 설정",
-      "edit": "여행 선호 설정에서 수정"
-    },
     "email": {
       "topics": {
         "newsletter": "뉴스레터",
@@ -4806,20 +4815,98 @@
     },
     "inbox": {
       "likes": {
-        "title": "내 게시물의 좋아요",
-        "body": "누군가 내 게시물을 좋아하면 받은함에 표시하기."
+        "title": "내 게시물의 좋아요"
       },
       "comments": {
-        "title": "내 게시물의 댓글",
-        "body": "누군가 내 게시물에 댓글을 달면 받은함에 표시하기."
+        "title": "내 게시물의 댓글"
       },
       "mentions": {
-        "title": "멘션과 답글",
-        "body": "누군가 게시물이나 댓글에서 나를 멘션하거나 내 댓글에 답하면 받은함에 표시하기."
+        "title": "멘션과 답글"
       },
-      "title": "게시물 알림",
-      "description": "받은함에 표시되는 항목이에요. 이메일은 아래에서 설정해요.",
       "error": "변경 사항이 저장되지 않았어요. 다시 시도해 주세요."
+    },
+    "leave": {
+      "title": "저장하지 않고 나갈까요?",
+      "body": "저장하지 않은 변경 사항이 있어요: {{sections}}.",
+      "stay": "계속 편집",
+      "discard": "저장하지 않고 나가기"
+    },
+    "security": {
+      "overview": {
+        "title": "안전하게 지내기"
+      },
+      "methods": {
+        "title": "로그인 방법",
+        "password": "비밀번호"
+      },
+      "where": {
+        "title": "로그인된 곳"
+      }
+    },
+    "alsoShared": {
+      "title": "함께 공유되는 것",
+      "description": "이 페이지가 아닌 각 항목 옆에서 설정해요.",
+      "body": "체형과 사이즈",
+      "linkPage": "링크 페이지",
+      "intimate": "친밀 프로필",
+      "dating": "데이팅 탐색",
+      "members": "회원",
+      "onlyMe": "나만",
+      "anyoneWithLink": "링크가 있는 누구나",
+      "off": "꺼짐",
+      "notSetUp": "설정 안 됨",
+      "optedInAdults": "참여한 18세 이상 회원",
+      "hidden": "숨김",
+      "optedInMembers": "함께 참여한 회원",
+      "change": "변경"
+    },
+    "datingStatus": {
+      "discoveryOn": "데이팅 탐색: 켜짐, 함께 참여한 회원에게 표시돼요.",
+      "discoveryOff": "데이팅 탐색: 꺼짐.",
+      "intimateNone": "친밀 프로필: 설정 안 됨.",
+      "intimateOn": "친밀 프로필: 참여한 18세 이상 회원에게 표시돼요.",
+      "intimateOff": "친밀 프로필: 숨김."
+    },
+    "notifications": {
+      "caption": "이벤트와 채널별 알림",
+      "cellLabel": "{{event}}: {{channel}}",
+      "channels": {
+        "inbox": "받은편지함",
+        "push": "이 기기",
+        "email": "이메일"
+      },
+      "groups": {
+        "posts": "내 게시물"
+      },
+      "rows": {
+        "messages": "새 메시지",
+        "messagesHint": "이메일로는 읽지 않은 메시지를 하루에 한 번 모아서 보냅니다.",
+        "reminders": "예약 및 서류 알림",
+        "tripInvites": "여행 초대",
+        "tripUpdates": "내 여행 변경 사항",
+        "eventUpdates": "참여한 이벤트 변경 사항",
+        "groupMentions": "그룹 게시물에서 언급됨",
+        "groupComments": "내 그룹의 답글",
+        "communityComments": "커뮤니티의 답글",
+        "groupInvitations": "그룹 초대",
+        "groupRequests": "가입 요청에 대한 답변",
+        "business": "내가 대표하는 비즈니스",
+        "contributions": "내 기여에 대한 결정",
+        "payments": "결제 확인"
+      },
+      "push": {
+        "on": "켜짐. 위에서 받을 알림을 고르세요.",
+        "off": "꺼짐. \"이 기기\" 열을 쓰려면 켜세요."
+      },
+      "quietInvalid": "조용한 시간은 시작과 종료 시각이 달라야 합니다. 아직 저장되지 않았습니다.",
+      "emailLoadError": "이메일 설정을 불러오지 못해 지금은 \"이메일\" 열을 쓸 수 없습니다.",
+      "conflict": "다른 세션에서 이메일 설정이 바뀌었습니다. 다시 불러왔으니 변경을 한 번 더 해 주세요.",
+      "saved": "저장했습니다."
+    },
+    "saveBar": {
+      "unsaved": "저장되지 않은 변경 사항: {{parts}}",
+      "saved": "저장했습니다.",
+      "save": "변경 사항 저장"
     }
   },
   "map": {
@@ -5481,7 +5568,8 @@
       "mute": "음소거",
       "unmute": "음소거 해제",
       "markRead": "읽음 표시",
-      "archive": "보관"
+      "archive": "보관",
+      "delete": "삭제"
     },
     "search": "검색",
     "searchEmpty": "일치 항목 없음.",
@@ -5578,7 +5666,17 @@
     "olderError": "이전 항목을 불러올 수 없습니다. 아래에서 다시 시도하세요.",
     "searchFailed": "검색을 사용할 수 없습니다. 불러온 항목에서 일치하는 결과를 표시합니다.",
     "groupTag": "그룹",
-    "back": "받은편지함으로 돌아가기"
+    "back": "받은편지함으로 돌아가기",
+    "deleteRead": {
+      "action": "읽은 알림 삭제",
+      "title": "읽은 알림을 모두 삭제할까요?",
+      "body": "읽은 알림은 영구적으로 삭제됩니다. 읽지 않은 알림과 SOS 알림은 남습니다.",
+      "confirm": "삭제",
+      "done": "삭제된 알림: {{count}}",
+      "failed": "알림을 삭제하지 못했습니다."
+    },
+    "deleteAlert": "{{title}} 삭제",
+    "deleteAlertFailed": "알림을 삭제하지 못했습니다."
   },
   "extension": {
     "signInGate": {
@@ -5768,6 +5866,8 @@
       "title": "종단 간 암호화",
       "ownChanged": "계정에 새 기기가 추가되었습니다. 본인이 아니라면 비밀번호를 변경하세요.",
       "changed": "{{name}}님의 보안 코드가 바뀌었습니다. 새 기기에서 로그인하면 바뀝니다.",
+      "ownChangedShort": "계정에 새 기기가 추가되었습니다. 본인이 아니라면 비밀번호를 변경하세요.",
+      "changedShort": "{{name}}님의 보안 코드가 변경되었습니다.",
       "verify": "확인",
       "dismiss": "닫기",
       "dialogTitle": "종단 간 암호화",
@@ -7621,7 +7721,6 @@
       "profiles": "프로필",
       "map": "지도",
       "allCities": "모든 도시 보기",
-      "profilesIntro": "참여 중인 18세 이상 회원. 프로필을 눌러 자세히 보기.",
       "mapIntro": "등록된 크루징 장소와 회원이 라이브 중인 대략적인 지역."
     },
     "layers": {
@@ -7638,10 +7737,9 @@
     "eyebrow": "비공개 · 로그인한 성인",
     "intro": "나열된 모든 크루징 장소와 참여를 선택한 데이팅 프로필을 한눈에 보세요. 사람은 대략적인 도시 단위로만 나타나고, 장소는 등록된 좌표를 사용해요.",
     "safety": {
-      "guide": "크루징 가이드 읽기",
-      "health": "성 건강 가이드",
-      "healthLead": "또는",
-      "body": "상호 동의가 필요해요. 공유되는 장소는 참여하지 않는 사람들에게도 여전히 속해 있어요. 현지 법을 확인하고, 사생활을 보호하고, 빠져나갈 방법을 준비해 두세요."
+      "short": "서로 동의한 상태에서 만나고, 현지 법을 확인하고, 빠져나올 방법을 준비하세요.",
+      "guideShort": "크루징 가이드",
+      "healthShort": "성 건강"
     },
     "loading": "비공개 크루징 가이드 여는 중",
     "tabs": {
@@ -8029,11 +8127,8 @@
     },
     "saved": "이메일 설정을 저장했어요",
     "saveError": "이메일 설정을 저장하지 못했어요. 다시 시도해 주세요.",
-    "title": "이메일 소식",
-    "description": "활동 이메일과 소식을 선택하세요. 계정과 서비스에 관한 필수 이메일은 계속 받을 수 있어요.",
     "loading": "이메일 설정 불러오는 중…",
     "loadError": "이메일 설정을 불러오지 못했어요.",
-    "activity": "활동 이메일",
     "dmDigest": "읽지 않은 메시지 요약을 매일 이메일로 받기",
     "tripInvites": "여행 초대를 받으면 이메일로 알려주기",
     "groupMentions": "그룹 게시물에서 멘션되면 이메일로 알려주기",
@@ -8043,9 +8138,6 @@
     "quietEnd": "방해 금지 종료",
     "activityBudget": "선택 사항인 모든 활동 이메일은 UTC 기준 하루 한 통의 한도를 함께 써요. 계정에 관한 필수 이메일은 계속 받을 수 있어요.",
     "dmPrivacy": "푸시 알림은 따로 설정해요. 메시지 내용, 그룹 이름, 여행 정보는 앱 안에만 있어요.",
-    "saveDelivery": "활동 이메일 설정 저장",
-    "conflict": "다른 세션에서 이 설정이 바뀌었어요. 저장하기 전에 새로고침하세요.",
-    "reload": "이메일 설정 새로고침",
     "topics": "뉴스레터와 소식",
     "availability": "뉴스레터 발송은 아직 지원되지 않아요. 지금 구독을 확인하고 선택을 저장할 수 있어요.",
     "confirm": "받은편지함을 확인하고 구독을 확정하세요. 확정하지 않은 구독에는 뉴스레터가 가지 않아요.",
@@ -9062,5 +9154,9 @@
   "report": {
     "messageShareContext": "이 대화는 종단 간 암호화되어 있습니다. 신고 시 이 메시지와 이전 {{count}}개만 모더레이터와 공유되며 그 외에는 공유되지 않습니다.",
     "includeContext": "이전 메시지 {{count}}개 포함"
+  },
+  "meetPeople": {
+    "datingLede": "참여를 선택한 18세 이상 회원.",
+    "datingFilter": "데이트"
   }
 }

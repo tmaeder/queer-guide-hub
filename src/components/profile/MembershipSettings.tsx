@@ -25,7 +25,7 @@ import {
 
 const fmtDate = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString() : null);
 
-/** /settings/membership — the member's own view of their membership of Verein Querverbindung. */
+/** Settings → Your account (/settings/data): the member's own view of their membership of Verein Querverbindung. */
 export default function MembershipSettings() {
   const { t } = useTranslation();
   const { data: m, isLoading } = useMyMembership();

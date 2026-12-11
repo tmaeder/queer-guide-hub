@@ -15,6 +15,9 @@ interface StartConversationButtonProps {
   iconOnly?: boolean;
   /** Visible text; defaults to "Send DM". */
   label?: string;
+  /** With iconOnly: a 32px paper disc inside the 44px target, for use over a
+   *  photo (the People tile's corner, beside the dating like heart). */
+  disc?: boolean;
 }
 
 export const StartConversationButton = ({
@@ -24,6 +27,7 @@ export const StartConversationButton = ({
   size = 'sm',
   iconOnly = false,
   label = 'Send DM',
+  disc = false,
 }: StartConversationButtonProps) => {
   const { user } = useAuth();
   const { startConversation } = useMessaging();
@@ -66,15 +70,21 @@ export const StartConversationButton = ({
   if (iconOnly) {
     return (
       <Button
-        variant={variant}
+        variant={disc ? 'ghost' : variant}
         size="icon"
-        className="rounded-full"
+        className={disc ? 'rounded-full hover:bg-transparent' : 'rounded-full'}
         onClick={handleStartConversation}
         disabled={loading}
         aria-label={`Message ${userName || 'member'}`}
         title={`Message ${userName || 'member'}`}
       >
-        <MessageCircle size={18} aria-hidden />
+        {disc ? (
+          <span className="flex size-8 items-center justify-center rounded-full bg-card/90 shadow-soft">
+            <MessageCircle size={16} aria-hidden />
+          </span>
+        ) : (
+          <MessageCircle size={18} aria-hidden />
+        )}
       </Button>
     );
   }

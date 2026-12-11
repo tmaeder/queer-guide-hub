@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { SubSection } from './fields';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -21,7 +21,7 @@ import { useMessageDevices } from '@/hooks/useMessageDevices';
 import { acknowledgeChange, getPins, onTrustChange } from '@/lib/e2ee/session';
 import type { OwnDevice } from '@/lib/e2ee/session';
 
-/** Settings → Sign-in & security: the browsers that can read your messages. */
+/** Settings → Security → Where you're signed in: the browsers that can read your messages. */
 export function MessageDevicesSettings() {
   const { t, i18n } = useTranslation();
   const { toast } = useToast();
@@ -59,88 +59,81 @@ export function MessageDevicesSettings() {
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle icon={Lock}>
-          {t('settings.devices.title', { defaultValue: 'Message encryption devices' })}
-        </CardTitle>
+    <SubSection
+      icon={Lock}
+      title={t('settings.devices.title', { defaultValue: 'Message encryption devices' })}
+      description={t('settings.devices.body', {
+        defaultValue:
+          'Each browser you use for messages has its own key. Remove one you no longer use or do not recognise: it gets no keys for new messages after that.',
+      })}
+    >
+      {newDevice && user && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center gap-2 rounded-element bg-muted px-4 py-2 text-sm"
+        >
+          <ShieldAlert size={16} aria-hidden />
+          <span className="flex-1">
+            {t('settings.devices.newDevice', {
+              defaultValue:
+                'A new device was added to your account. If it was not you, use Sign out everywhere else above and change your password.',
+            })}
+          </span>
+          <Button size="sm" variant="ghost" onClick={() => acknowledgeChange(user.id, user.id)}>
+            {t('settings.devices.itWasMe', { defaultValue: 'It was me' })}
+          </Button>
+        </div>
+      )}
+
+      {list.isLoading ? (
+        <TrackLoader label={t('settings.devices.loading', { defaultValue: 'Loading devices' })} />
+      ) : devices.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          {t('settings.devices.body', {
-            defaultValue:
-              'Each browser you use for messages has its own key. Remove one you no longer use or do not recognise: it gets no keys for new messages after that.',
+          {t('settings.devices.none', {
+            defaultValue: 'No devices yet. A browser gets a key the first time you open Messages.',
           })}
         </p>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        {newDevice && user && (
-          <div
-            role="status"
-            className="flex flex-wrap items-center gap-2 rounded-element bg-muted px-4 py-2 text-sm"
-          >
-            <ShieldAlert size={16} aria-hidden />
-            <span className="flex-1">
-              {t('settings.devices.newDevice', {
-                defaultValue:
-                  'A new device was added to your account. If it was not you, use Sign out everywhere else under Your protections and change your password.',
-              })}
-            </span>
-            <Button size="sm" variant="ghost" onClick={() => acknowledgeChange(user.id, user.id)}>
-              {t('settings.devices.itWasMe', { defaultValue: 'It was me' })}
-            </Button>
-          </div>
-        )}
-
-        {list.isLoading ? (
-          <TrackLoader label={t('settings.devices.loading', { defaultValue: 'Loading devices' })} />
-        ) : devices.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            {t('settings.devices.none', {
-              defaultValue:
-                'No devices yet. A browser gets a key the first time you open Messages.',
-            })}
-          </p>
-        ) : (
-          <ul className="flex flex-col">
-            {devices.map((d) => (
-              <li
-                key={d.id}
-                className="flex items-center gap-4 border-b border-border py-2 last:border-b-0"
-              >
-                <div className="min-w-0 flex-1">
-                  <p className="flex items-center gap-2 text-sm font-medium">
-                    {t('settings.devices.added', {
-                      defaultValue: 'Added {{date}}',
-                      date: date(d.createdAt),
-                    })}
-                    {d.thisDevice && (
-                      <Badge variant="outline">
-                        {t('settings.devices.thisBrowser', { defaultValue: 'This browser' })}
-                      </Badge>
-                    )}
-                  </p>
-                  <p className="font-mono text-xs text-muted-foreground">
-                    {t('settings.devices.key', { defaultValue: 'Key' })} {d.keyId}
-                  </p>
-                </div>
-                {!d.thisDevice && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={revoke.isPending}
-                    onClick={() => setConfirm(d)}
-                    aria-label={t('settings.devices.removeOne', {
-                      defaultValue: 'Remove device added {{date}}',
-                      date: date(d.createdAt),
-                    })}
-                  >
-                    {t('settings.devices.remove', { defaultValue: 'Remove' })}
-                  </Button>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-      </CardContent>
+      ) : (
+        <ul className="flex flex-col">
+          {devices.map((d) => (
+            <li
+              key={d.id}
+              className="flex items-center gap-4 border-b border-border py-2 last:border-b-0"
+            >
+              <div className="min-w-0 flex-1">
+                <p className="flex items-center gap-2 text-sm font-medium">
+                  {t('settings.devices.added', {
+                    defaultValue: 'Added {{date}}',
+                    date: date(d.createdAt),
+                  })}
+                  {d.thisDevice && (
+                    <Badge variant="outline">
+                      {t('settings.devices.thisBrowser', { defaultValue: 'This browser' })}
+                    </Badge>
+                  )}
+                </p>
+                <p className="font-mono text-xs text-muted-foreground">
+                  {t('settings.devices.key', { defaultValue: 'Key' })} {d.keyId}
+                </p>
+              </div>
+              {!d.thisDevice && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={revoke.isPending}
+                  onClick={() => setConfirm(d)}
+                  aria-label={t('settings.devices.removeOne', {
+                    defaultValue: 'Remove device added {{date}}',
+                    date: date(d.createdAt),
+                  })}
+                >
+                  {t('settings.devices.remove', { defaultValue: 'Remove' })}
+                </Button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
 
       <AlertDialog open={confirm !== null} onOpenChange={(o) => !o && setConfirm(null)}>
         <AlertDialogContent>
@@ -151,7 +144,7 @@ export function MessageDevicesSettings() {
             <AlertDialogDescription>
               {t('settings.devices.confirmBody', {
                 defaultValue:
-                  'It gets no keys for new messages. If it is still signed in, it can sign in again and get a new key: use Sign out everywhere else under Your protections for a lost device.',
+                  'It gets no keys for new messages. If it is still signed in, it can sign in again and get a new key: use Sign out everywhere else above for a lost device.',
               })}
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -163,6 +156,6 @@ export function MessageDevicesSettings() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </Card>
+    </SubSection>
   );
 }

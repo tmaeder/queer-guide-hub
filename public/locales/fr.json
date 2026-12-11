@@ -2275,7 +2275,8 @@
       "note": "Visible par toi seul·e. Tes propres visites ne sont pas comptées.",
       "views": "Vues du profil",
       "clicks": "Clics sur les liens",
-      "scans": "Scans du QR code"
+      "scans": "Scans du QR code",
+      "topLinks": "Liens les plus cliqués"
     },
     "linkPage": {
       "title": "Page de liens",
@@ -2306,7 +2307,37 @@
       "signInFull": "Connecte-toi pour voir le profil complet",
       "saveContact": "Enregistrer le contact",
       "aliasPlaceholder": "@identifiant"
-    }
+    },
+    "flagInfo": {
+      "more": "En savoir plus sur ce drapeau"
+    },
+    "hankyInfo": {
+      "more": "En savoir plus sur le hanky code"
+    },
+    "submissions": {
+      "empty": "Aucune proposition pour l’instant.",
+      "notPublished": "Non publié :",
+      "status": {
+        "published": "publié",
+        "approved": "accepté",
+        "processing": "en traitement",
+        "pending": "en attente",
+        "reviewing": "en cours d’examen",
+        "needs_info": "infos manquantes",
+        "rejected": "refusé",
+        "duplicate": "doublon",
+        "spam": "indésirable"
+      },
+      "reasons": {
+        "E_NO_LOCATION": "Aucun lieu n’a été indiqué. Ajoute un établissement, une adresse ou une ville.",
+        "E_MISSING_START_DATE": "Aucune date de début n’a été indiquée.",
+        "E_TITLE_TOO_SHORT": "Le titre est trop court.",
+        "E_ENTITY_TYPE_MISMATCH": "Cela ne correspond pas au type sous lequel tu l’as proposé.",
+        "generic": "Une vérification automatique a échoué."
+      }
+    },
+    "moreActions": "Plus d’actions",
+    "shareShort": "Partager"
   },
   "groups": {
     "title": "Groupes",
@@ -2942,6 +2973,7 @@
       "messages": "Messages",
       "you": "Profil",
       "menuTitle": "Toutes les sections",
+      "overview": "Vue d’ensemble",
       "menuDescription": "Accédez à n’importe quelle section, changez de langue ou de thème.",
       "hubDescription": "Vos messages, projets, contacts et éléments enregistrés.",
       "trips": "Mes voyages",
@@ -3795,7 +3827,10 @@
       "visible": "visibles",
       "upsellTitle": "Voir toute la communauté",
       "upsellBody": "Les profils publics sont listés ici. Connectez-vous pour voir les bios, lieux, centres d’intérêt et démarrer une conversation.",
-      "signInToBrowse": "Connectez-vous pour explorer"
+      "signInToBrowse": "Connectez-vous pour explorer",
+      "filtersLabel": "Filtres des membres",
+      "signedOutEmptyTitle": "Connectez-vous pour voir les membres",
+      "signedOutEmptyBody": "Les profils des membres sont visibles une fois connecté·e."
     },
     "friends": {
       "eyebrow": "Communauté",
@@ -3882,14 +3917,10 @@
   },
   "settings": {
     "push": {
-      "title": "Rappels de voyage",
+      "title": "Notifications push sur cet appareil",
       "body": "Recevez une notification 30 minutes avant chaque réservation, et à l’approche de l’expiration du passeport ou du visa.",
       "turnOn": "Activer",
-      "turnOff": "Désactiver",
-      "dm": {
-        "title": "Messages directs",
-        "body": "Me prévenir quand quelqu’un m’envoie un message."
-      }
+      "turnOff": "Désactiver"
     },
     "forwarding": {
       "title": "[FR] Your queer.guide email",
@@ -3902,13 +3933,10 @@
     "viewProfile": "Voir ton profil",
     "sectionsLabel": "Sections des paramètres",
     "allSettings": "Tous les paramètres",
-    "travel": {
-      "reviewSearch": "Revoir les préférences de recherche"
-    },
     "sections": {
       "profile": {
         "title": "Profil",
-        "description": "Ton vibe, ton nom, tes pronoms, ta bio et tes liens. Enregistrement automatique."
+        "description": "Ton vibe, ton nom d’utilisateur, ton nom, tes pronoms, ta bio et tes liens. Enregistrement automatique."
       },
       "identity": {
         "title": "Identité",
@@ -3919,23 +3947,23 @@
       },
       "privacy": {
         "title": "Confidentialité et visibilité",
-        "description": "Qui voit chaque partie de ton profil. Enregistrement automatique."
+        "description": "Qui voit chaque partie de ton profil, et ce que tu vois. Enregistrement automatique."
       },
       "security": {
         "title": "Connexion et sécurité",
-        "description": "Ton identifiant, ta clé d’accès et ton mot de passe."
+        "description": "Ton identifiant, ta façon de te connecter, les appareils connectés et les options de sécurité."
       },
       "notifications": {
         "title": "Notifications",
-        "description": "Ce que nous envoyons sur ton appareil et dans ta boîte mail."
+        "description": "Ce qui arrive dans ta boîte de réception, sur cet appareil et par e-mail."
       },
       "travel": {
         "title": "Voyages",
         "description": "Préférences qui classent lieux et voyages pour toi, et ta boîte de réservations."
       },
       "data": {
-        "title": "Tes données",
-        "description": "Télécharge tout ce que nous avons sur toi, ou supprime ton compte."
+        "title": "Ton compte",
+        "description": "Ton niveau d’authenticité, le téléchargement de tout ce que nous conservons sur toi et la suppression de ton compte."
       },
       "avatar": {
         "title": "Ton avatar",
@@ -3947,10 +3975,6 @@
       "display": {
         "title": "Langue et affichage",
         "description": "Langue, devise, thème et accessibilité."
-      },
-      "verification": {
-        "title": "Vérification",
-        "description": "Ton niveau d’authenticité et ce sur quoi il repose."
       }
     },
     "groups": {
@@ -3996,7 +4020,7 @@
       "setUp": "Configurer une application d’authentification"
     },
     "sessions": {
-      "title": "Où tu es connecté·e",
+      "title": "Connexions",
       "body": "Déconnecte un appareil que tu n’utilises plus ou que tu ne reconnais pas. Il peut rester connecté jusqu’à une heure.",
       "loading": "Chargement des connexions",
       "error": "Impossible de charger tes connexions.",
@@ -4064,9 +4088,6 @@
         "label": "Notifications discrètes",
         "description": "Les notifications sur l’écran verrouillé et les e-mails disent seulement « New notification » : pas de noms, pas de texte de message, et les e-mails viennent d’un expéditeur neutre. Ouvre l’application pour voir de quoi il s’agit."
       },
-      "security": {
-        "title": "Connexion"
-      },
       "passkey": {
         "label": "Clé d’accès",
         "on": "Tu peux te connecter avec ton visage, ton empreinte digitale ou le code PIN de ton appareil.",
@@ -4082,7 +4103,14 @@
       "loginAlerts": {
         "label": "M’envoyer un e-mail lors des nouvelles connexions",
         "description": "Quand ton compte est utilisé depuis un appareil que tu n’as pas utilisé depuis 90 jours. Avec les notifications discrètes, l’e-mail dit seulement « New notification »."
-      }
+      },
+      "discreetStatus": {
+        "on": "Les notifications discrètes sont activées.",
+        "off": "Les notifications discrètes sont désactivées.",
+        "change": "Modifier dans Connexion et sécurité"
+      },
+      "groupWhoSees": "Qui te voit",
+      "groupWhatYouSee": "Ce que tu vois"
     },
     "identity": {
       "prideFlagsAria": "Drapeaux des fiertés",
@@ -4327,7 +4355,6 @@
       "loading": "Chargement des préférences de matching…",
       "loadError": "Impossible de charger les préférences de matching.",
       "tryAgain": "Réessayer",
-      "saved": "Enregistré.",
       "saveError": "Impossible d’enregistrer les préférences de matching. Réessaie.",
       "legend": "Préférences de matching",
       "discovery": {
@@ -4367,9 +4394,6 @@
         "maxHeight": "Taille maximale (cm)",
         "signalsNote": "Les labels d’orientation, les pronoms et les drapeaux des fiertés n’impliquent jamais une attirance. Le coming out et les infos de santé ne servent jamais au classement. Un match n’est jamais un consentement à une pratique."
       },
-      "unsaved": "Modifications non enregistrées",
-      "saving": "Enregistrement…",
-      "save": "Enregistrer les préférences de matching",
       "strength": {
         "any": "Peu importe",
         "preferred": "Préféré",
@@ -4391,8 +4415,6 @@
         "text": "À propos et ce que tu cherches"
       },
       "toast": {
-        "saved": "Profil intime enregistré",
-        "saveError": "Enregistrement impossible",
         "shown": "Profil intime visible par les membres qui l’ont activé.",
         "hidden": "Profil intime masqué. Tes données sont conservées.",
         "deleted": "Profil intime supprimé."
@@ -4417,9 +4439,10 @@
         "title": "Envies et limites",
         "description": "Privé par défaut. Tes refus et tes limites absolues ne sont jamais montrés à personne."
       },
-      "saving": "Enregistrement…",
       "hide": "Masquer (garder les données)",
-      "show": "Afficher le profil"
+      "show": "Afficher le profil",
+      "unsavedLabel": "Profil intime",
+      "saveFailed": "Le profil intime n’a pas été enregistré : {{reason}}"
     },
     "body": {
       "loading": "Chargement du profil corporel",
@@ -4591,10 +4614,6 @@
         "family": "En famille",
         "title": "Style de voyage"
       },
-      "toast": {
-        "saved": "Préférences de voyage enregistrées",
-        "saveFailed": "Échec de l’enregistrement"
-      },
       "safety": {
         "title": "Seuil de sécurité",
         "help": "Score minimal d’égalité LGBTQ+ pour les destinations recommandées",
@@ -4607,10 +4626,12 @@
       "homeCity": {
         "title": "Ville de résidence",
         "label": "Ville de résidence",
-        "help": "Sert de point de départ par défaut pour les liens vers les vols, trains et bus"
+        "help": "Sert de point de départ par défaut pour les liens vers les vols, trains et bus",
+        "suggested": "Suggéré d’après l’adresse de ton profil. Pas encore enregistré.",
+        "keep": "Enregistrer comme ville d’origine"
       },
-      "saving": "Enregistrement...",
-      "save": "Enregistrer les préférences de voyage"
+      "saved": "Enregistré.",
+      "saveFailed": "Ta dernière modification n’a pas été enregistrée."
     },
     "dangerZone": {
       "dialog": {
@@ -4680,7 +4701,7 @@
       "vibeTitle": "Ton vibe et ce que tu cherches ici",
       "descriptions": {
         "dating": "Choisis qui tu veux rencontrer. Tes détails intimes facultatifs ne sont visibles que par les adultes qui l’ont activé.",
-        "body": "Ta silhouette, ta tranche d’âge, ta taille et quelques lignes sur toi. Fait partie du profil intime 18+."
+        "body": "Ta silhouette, ta taille, ton poids, tes mensurations et tes tailles de vêtements. Privé sauf si tu l’affiches sur ton profil. La boutique utilise tes tailles pour filtrer les articles."
       }
     },
     "moderation": {
@@ -4748,18 +4769,6 @@
       "confirm": "Confirme le nouveau mot de passe",
       "submit": "Mettre à jour le mot de passe"
     },
-    "mirror": {
-      "title": "Tes préférences",
-      "description": "Ce que nous utilisons pour classer les lieux, hébergements et voyages pour toi. Modifie tes préférences de voyage dans Préférences de voyage ci-dessus ; supprime ce que tu veux ici.",
-      "empty": "Aucune préférence pour l’instant. Elles se construisent quand tu <search>cherches</search> ou planifies des <trips>voyages</trips>.",
-      "budget": "Budget",
-      "forgetBudget": "Oublier la préférence de budget",
-      "accessibility": "Besoins d’accessibilité",
-      "forgetNeed": "Oublier {{need}}",
-      "accessibilityHint": "Toi seul·e les vois. Nous les utilisons pour classer et signaler des lieux pour toi, jamais sur ton profil.",
-      "travelPrefs": "Préférences de voyage",
-      "edit": "Modifier dans Préférences de voyage"
-    },
     "email": {
       "topics": {
         "newsletter": "Newsletter",
@@ -4810,20 +4819,98 @@
     },
     "inbox": {
       "likes": {
-        "title": "J’aime sur mes publications",
-        "body": "Afficher dans ma boîte de réception quand quelqu’un aime une de mes publications."
+        "title": "J’aime sur mes publications"
       },
       "comments": {
-        "title": "Commentaires sur mes publications",
-        "body": "Afficher dans ma boîte de réception quand quelqu’un commente une de mes publications."
+        "title": "Commentaires sur mes publications"
       },
       "mentions": {
-        "title": "Mentions et réponses",
-        "body": "Afficher dans ma boîte de réception quand quelqu’un me mentionne dans une publication ou un commentaire, ou répond à mon commentaire."
+        "title": "Mentions et réponses"
       },
-      "title": "Notifications de publications",
-      "description": "Ce qui apparaît dans ta boîte de réception. Les e-mails se règlent plus bas.",
       "error": "Cette modification n’a pas été enregistrée. Réessaie."
+    },
+    "leave": {
+      "title": "Quitter sans enregistrer ?",
+      "body": "Tu as des modifications non enregistrées dans : {{sections}}.",
+      "stay": "Continuer à modifier",
+      "discard": "Quitter sans enregistrer"
+    },
+    "security": {
+      "overview": {
+        "title": "Rester en sécurité"
+      },
+      "methods": {
+        "title": "Méthodes de connexion",
+        "password": "Mot de passe"
+      },
+      "where": {
+        "title": "Où tu es connecté·e"
+      }
+    },
+    "alsoShared": {
+      "title": "Aussi partagé",
+      "description": "Se règle à côté des informations concernées, hors de cette page.",
+      "body": "Corps et tailles",
+      "linkPage": "Page de liens",
+      "intimate": "Profil intime",
+      "dating": "Découverte de rencontres",
+      "members": "Membres",
+      "onlyMe": "Moi seulement",
+      "anyoneWithLink": "Toute personne ayant le lien",
+      "off": "Désactivé",
+      "notSetUp": "Non configuré",
+      "optedInAdults": "Membres 18+ participants",
+      "hidden": "Masqué",
+      "optedInMembers": "Membres qui participent aussi",
+      "change": "Modifier"
+    },
+    "datingStatus": {
+      "discoveryOn": "Découverte de rencontres : activée, visible par les membres qui participent aussi.",
+      "discoveryOff": "Découverte de rencontres : désactivée.",
+      "intimateNone": "Profil intime : non configuré.",
+      "intimateOn": "Profil intime : visible par les membres 18+ participants.",
+      "intimateOff": "Profil intime : masqué."
+    },
+    "notifications": {
+      "caption": "Notifications par événement et par canal",
+      "cellLabel": "{{event}} : {{channel}}",
+      "channels": {
+        "inbox": "Boîte de réception",
+        "push": "Cet appareil",
+        "email": "E-mail"
+      },
+      "groups": {
+        "posts": "Tes publications"
+      },
+      "rows": {
+        "messages": "Nouveaux messages",
+        "messagesHint": "Par e-mail, un récapitulatif quotidien des messages non lus.",
+        "reminders": "Rappels de réservations et de documents",
+        "tripInvites": "Invitations à des voyages",
+        "tripUpdates": "Changements de mes voyages",
+        "eventUpdates": "Changements des événements que j’ai rejoints",
+        "groupMentions": "Mentionné·e dans une publication de groupe",
+        "groupComments": "Réponses dans mes groupes",
+        "communityComments": "Réponses dans la communauté",
+        "groupInvitations": "Invitations à des groupes",
+        "groupRequests": "Réponses à mes demandes d’adhésion",
+        "business": "Entreprises que je représente",
+        "contributions": "Décisions sur mes contributions",
+        "payments": "Confirmations de paiement"
+      },
+      "push": {
+        "on": "Activé. Choisis ci-dessus ce qui arrive.",
+        "off": "Désactivé. Active-le pour utiliser la colonne Cet appareil."
+      },
+      "quietInvalid": "Les heures calmes doivent avoir un début et une fin différents. Pas encore enregistré.",
+      "emailLoadError": "Les réglages e-mail n’ont pas pu être chargés ; la colonne E-mail est désactivée pour l’instant.",
+      "conflict": "Tes réglages e-mail ont changé dans une autre session. Ils sont rechargés ; refais ta modification.",
+      "saved": "Enregistré."
+    },
+    "saveBar": {
+      "unsaved": "Modifications non enregistrées : {{parts}}",
+      "saved": "Enregistré.",
+      "save": "Enregistrer les modifications"
     }
   },
   "map": {
@@ -5485,7 +5572,8 @@
       "mute": "Désactiver les notifications",
       "unmute": "Réactiver",
       "markRead": "Marquer comme lu",
-      "archive": "Archiver"
+      "archive": "Archiver",
+      "delete": "Supprimer"
     },
     "search": "Rechercher",
     "searchEmpty": "Aucun résultat.",
@@ -5582,7 +5670,17 @@
     "olderError": "Impossible de charger les éléments précédents. Réessayez ci-dessous.",
     "searchFailed": "La recherche est indisponible. Les résultats proviennent des éléments déjà chargés.",
     "groupTag": "Groupe",
-    "back": "Retour à la boîte de réception"
+    "back": "Retour à la boîte de réception",
+    "deleteRead": {
+      "action": "Supprimer les lues",
+      "title": "Supprimer toutes les alertes lues ?",
+      "body": "Les alertes lues sont supprimées définitivement. Les alertes non lues et les alertes SOS restent.",
+      "confirm": "Supprimer",
+      "done": "Alertes supprimées : {{count}}",
+      "failed": "Impossible de supprimer les alertes."
+    },
+    "deleteAlert": "Supprimer {{title}}",
+    "deleteAlertFailed": "Impossible de supprimer l’alerte."
   },
   "extension": {
     "signInGate": {
@@ -5772,6 +5870,8 @@
       "title": "Chiffré de bout en bout",
       "ownChanged": "Un nouvel appareil a été ajouté à ton compte. Si ce n’était pas toi, change ton mot de passe.",
       "changed": "Le code de sécurité de {{name}} a changé. Cela arrive quand la personne se connecte sur un nouvel appareil.",
+      "ownChangedShort": "Nouvel appareil ajouté à ton compte. Ce n'était pas toi ? Change ton mot de passe.",
+      "changedShort": "Le code de sécurité de {{name}} a changé.",
       "verify": "Vérifier",
       "dismiss": "Ignorer",
       "dialogTitle": "Chiffré de bout en bout",
@@ -7625,7 +7725,6 @@
       "profiles": "Profils",
       "map": "Carte",
       "allCities": "Afficher toutes les villes",
-      "profilesIntro": "Membres participants, 18+. Touchez un profil pour en voir plus.",
       "mapIntro": "Lieux de drague répertoriés et zones approximatives où des membres sont en direct."
     },
     "layers": {
@@ -7641,10 +7740,9 @@
     "title": "Carte du cruising queer",
     "loading": "Ouverture du guide privé cruising",
     "safety": {
-      "guide": "Lire le guide cruising",
-      "health": "guide de santé sexuelle",
-      "healthLead": "ou consulter le",
-      "body": "Un consentement mutuel est requis. Les places partagées appartiennent toujours aux non-participants. Vérifiez la législation locale, protégez votre vie privée et conservez un plan de sortie."
+      "short": "Rencontrez-vous avec consentement, vérifiez la loi locale et prévoyez une porte de sortie.",
+      "guideShort": "Guide du cruising",
+      "healthShort": "Santé sexuelle"
     },
     "intro": "Trouvez tous les lieux cruising répertoriés et les profils de rencontres activés dans une seule vue. Les gens n'apparaissent que sous forme de zones urbaines approximatives ; les spots utilisent leurs coordonnées répertoriées.",
     "eyebrow": "Privé · adultes connectés",
@@ -8033,11 +8131,8 @@
     },
     "saved": "Préférences e-mail enregistrées",
     "saveError": "Impossible d’enregistrer les préférences e-mail. Réessaie.",
-    "title": "Mises à jour par e-mail",
-    "description": "Choisis tes e-mails d’activité et tes mises à jour. Les e-mails essentiels liés au compte et au service restent disponibles.",
     "loading": "Chargement des préférences e-mail…",
     "loadError": "Les préférences e-mail n’ont pas pu être chargées.",
-    "activity": "E-mails d’activité",
     "dmDigest": "M’envoyer chaque jour un récapitulatif des messages non lus",
     "tripInvites": "M’envoyer un e-mail quand je reçois une invitation à un voyage",
     "groupMentions": "M’envoyer un e-mail quand on me mentionne dans une publication de groupe",
@@ -8047,9 +8142,6 @@
     "quietEnd": "Fin des heures calmes",
     "activityBudget": "Tous les e-mails d’activité facultatifs partagent une limite d’un e-mail par jour UTC. Les e-mails essentiels liés au compte restent disponibles.",
     "dmPrivacy": "Les notifications push se règlent séparément. Le texte des messages, les noms de groupes et les détails des voyages restent dans l’application.",
-    "saveDelivery": "Enregistrer les réglages des e-mails d’activité",
-    "conflict": "Ces réglages ont été modifiés dans une autre session. Recharge avant d’enregistrer.",
-    "reload": "Recharger les réglages e-mail",
     "topics": "Newsletters et mises à jour",
     "availability": "L’envoi des newsletters n’est pas encore disponible. Tu peux confirmer ton abonnement et enregistrer tes choix dès maintenant.",
     "confirm": "Consulte ta boîte mail et confirme ton abonnement. Les abonnements non confirmés ne reçoivent pas de newsletter.",
@@ -9066,5 +9158,9 @@
   "report": {
     "messageShareContext": "Cette conversation est chiffrée de bout en bout. Ton signalement partage ce message et les {{count}} précédents avec notre équipe de modération, rien d’autre.",
     "includeContext": "Inclure les {{count}} messages précédents"
+  },
+  "meetPeople": {
+    "datingLede": "Membres inscrits, 18 ans et plus.",
+    "datingFilter": "Rencontres"
   }
 }

@@ -15,6 +15,7 @@ import { coerceLgbtiConnection } from '../_shared/lgbti-connection.ts'
 import { resolveContentType } from '../_shared/content-registry.ts'
 import { extractSocialUrlsFromText, normalizeSocialLinks, detectPlatform, canonicalizeUrl } from '../_shared/social.ts'
 import { normalizeVenueCategory } from '../_shared/venue-category.ts'
+import { isValidTimeZone } from '../_shared/submission-event-time.ts'
 import {
   isKnownPlaceholderPersonalityImage,
   normalizeLegacyPersonalityFields,
@@ -179,6 +180,8 @@ function guessEntityType(t: string | null): string {
   return resolveContentType(t)?.entityType ?? t.replace(/s$/, '')
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
 function normalizeItem(raw: Record<string, unknown>, entityType: string): Record<string, unknown> {
   const n: Record<string, unknown> = {
     entity_type: entityType,
@@ -290,6 +293,16 @@ function normalizeItem(raw: Record<string, unknown>, entityType: string): Record
       n.category =
         entityType === 'venue' ? normalizeVenueCategory(rawCategory) : rawCategory.toLowerCase()
     }
+  }
+
+  // Community event submissions: keep the venue and time zone. The scan results
+  // screen and source-community-submissions set our own venue id and the
+  // place's time zone; commit_event_staging_item reads both from here, and
+  // without them the event was published unlinked from its venue, city and
+  // country. Only community rows: another source's venue_id is its own id.
+  if (entityType === 'event' && raw._submission_id) {
+    if (typeof raw.venue_id === 'string' && UUID_RE.test(raw.venue_id)) n.venue_id = raw.venue_id
+    if (isValidTimeZone(raw.timezone)) n.timezone = raw.timezone
   }
 
   // Accommodation-aware enrichment (hotels/B&Bs).

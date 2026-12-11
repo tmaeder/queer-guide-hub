@@ -4,11 +4,11 @@ import { useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { PageContainer } from '@/components/layout/PageContainer';
-import { getActiveMeetModule, MEET_MODULES } from '@/config/meetModules';
+import { getActiveMeetModule, MEET_PRIMARY_MODULES } from '@/config/meetModules';
 import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/lib/utils';
 
-/** One task-level row. Travel is meetup context; Nearby is a People view. */
+/** One task-level row. Travel is meetup context; Nearby and Dating are People views. */
 export function MeetNav({ className }: { className?: string }) {
   const { t } = useTranslation();
   const { pathname, search } = useLocation();
@@ -21,11 +21,8 @@ export function MeetNav({ className }: { className?: string }) {
       ?.querySelectorAll('[aria-current="page"]')
       .forEach((item) => item.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
   }, [active]);
-  const modules = MEET_MODULES.filter(
-    (m) => !['travel', 'nearby'].includes(m.id) && (!m.signedInOnly || user),
-  );
-  const activeId =
-    active?.id === 'travel' ? 'people' : active?.id === 'nearby' ? 'members' : active?.id;
+  const modules = MEET_PRIMARY_MODULES.filter((m) => !m.signedInOnly || user);
+  const activeId = active?.parent ?? active?.id;
 
   return (
     <nav

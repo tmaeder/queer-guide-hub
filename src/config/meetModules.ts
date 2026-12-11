@@ -16,7 +16,9 @@ import { trimTrailingSlashes } from '@/lib/trimTrailingSlashes';
  * (docs/plans/2026-11-22-hub-meet-ia-design.md).
  *
  * Paths are static so the optional /:locale? parent cannot mis-capture a
- * segment. The travel and nearby IDs remain compatible routes, not primary tabs.
+ * segment. Modules with a `parent` are routes inside another tab: they are
+ * not in the primary row, and the parent tab is lit while they are open.
+ * Dating is a view of People (docs/plans/2026-12-11-meet-people-dating-merge-design.md).
  */
 export type MeetModuleId = 'people' | 'members' | 'groups' | 'travel' | 'nearby' | 'dating';
 
@@ -28,6 +30,8 @@ export interface MeetModule {
   defaultLabel: string;
   /** Hidden from signed-out visitors (Dating is sign-in gated). */
   signedInOnly?: boolean;
+  /** The primary tab this route belongs to. Absent = a primary tab itself. */
+  parent?: MeetModuleId;
 }
 
 export const MEET_MODULES: MeetModule[] = [
@@ -58,6 +62,7 @@ export const MEET_MODULES: MeetModule[] = [
     icon: Plane,
     labelKey: 'people.tabs.travel',
     defaultLabel: 'Travel buddies',
+    parent: 'people',
   },
   {
     id: 'nearby',
@@ -65,6 +70,7 @@ export const MEET_MODULES: MeetModule[] = [
     icon: MapPinned,
     labelKey: 'people.tabs.nearby',
     defaultLabel: 'Nearby',
+    parent: 'members',
   },
   {
     id: 'dating',
@@ -73,8 +79,12 @@ export const MEET_MODULES: MeetModule[] = [
     labelKey: 'people.tabs.dating',
     defaultLabel: 'Dating',
     signedInOnly: true,
+    parent: 'members',
   },
 ];
+
+/** The tabs in the Meet bar, in order. */
+export const MEET_PRIMARY_MODULES = MEET_MODULES.filter((m) => !m.parent);
 
 export function getActiveMeetModule(pathname: string) {
   const path = trimTrailingSlashes(stripLocale(pathname));

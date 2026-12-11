@@ -63,6 +63,8 @@ export function useInboxBadge(): number {
         { event: '*', schema: 'public', table: 'reservations', filter: `user_id=eq.${user.id}` },
         () => {
           void queryClient.invalidateQueries({ queryKey: KEY(user.id) });
+          // The Hub's Plans tab badge reads the ids (usePlansBadge).
+          void queryClient.invalidateQueries({ queryKey: ['inbox-orphan-ids', user.id] });
         },
       )
       .subscribe();

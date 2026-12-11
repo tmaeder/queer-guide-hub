@@ -209,7 +209,8 @@ export function stallReason(result) {
  * on null, so a stopped
  * cron degrades to the old live behaviour, not to a pass.
  */
-export const SNAPSHOT_MAX_AGE_MIN = 30
+// gate_snapshots_refresh runs hourly (99991796979417): one cycle plus margin.
+export const SNAPSHOT_MAX_AGE_MIN = 90
 
 export async function readGateSnapshot(base, key, rpc, maxAgeMin = SNAPSHOT_MAX_AGE_MIN) {
   const res = await callRpc(

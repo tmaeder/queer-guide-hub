@@ -17,15 +17,18 @@ import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import type { PrideFlag } from '@/lib/flags';
 
-const W = 500;
-const H = 300;
+export const FLAG_W = 500;
+export const FLAG_H = 300;
+const W = FLAG_W;
+const H = FLAG_H;
 
 /** Classic heart via two circles + a square rotated 45° is fiddly in raw
  *  paths; this is a single cubic-bezier heart normalized to a 100×100 box. */
 const HEART_PATH =
   'M50 88 C20 64 4 46 4 28 C4 12 16 2 29 2 C38 2 46 7 50 15 C54 7 62 2 71 2 C84 2 96 12 96 28 C96 46 80 64 50 88 Z';
 
-function Overlay({ flag }: { flag: PrideFlag }) {
+/** The flag's non-stripe design, in the 500×300 field. Exported for FlagBanner. */
+export function FlagOverlayShape({ flag }: { flag: PrideFlag }) {
   const o = flag.overlay;
   if (!o) return null;
   switch (o.kind) {
@@ -126,7 +129,7 @@ export function FlagSwatch({
           fill={stripe.hex}
         />
       ))}
-      <Overlay flag={flag} />
+      <FlagOverlayShape flag={flag} />
     </svg>
   );
 }

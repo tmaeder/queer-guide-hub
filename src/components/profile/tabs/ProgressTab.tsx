@@ -96,7 +96,7 @@ export function ProgressTab() {
           </Guarded>
           <p className="text-13 text-muted-foreground">
             Account authenticity is separate from your tier.{' '}
-            <LocalizedLink to="/settings/verification" className="underline underline-offset-4">
+            <LocalizedLink to="/settings/data" className="underline underline-offset-4">
               See your verification status
             </LocalizedLink>
           </p>
