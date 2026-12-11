@@ -25,6 +25,7 @@ const MIG_E = resolve(
 );
 const MIG_F = resolve(ROOT, 'supabase/migrations/99991797009704_job_runtime_truth_engines.sql');
 const MIG_G = resolve(ROOT, 'supabase/migrations/99991797009877_job_runtime_images_logos.sql');
+const MIG_H = resolve(ROOT, 'supabase/migrations/99991797010708_job_runtime_news_processing.sql');
 const STUBS = resolve(__dirname, 'fixtures/jobRuntimeStubs.sql');
 
 let db: PGlite;
@@ -146,6 +147,16 @@ beforeAll(async () => {
       'backfill-cities-images',
       legacyCommand('backfill-cities-images', '{"batch_size":50}', 120000),
     ],
+    // News post-processing (99991797010708).
+    [
+      'news_geo_link_sweep',
+      'geo-link-content',
+      legacyCommand(
+        'geo-link-content',
+        '{"content_type":"news_articles","batch":true,"batch_limit":300}',
+        60000,
+      ),
+    ],
     // Posts once per running scan row with a per-row body (99991797009132).
     [
       'prideplaces_scan_continue',
@@ -172,6 +183,7 @@ beforeAll(async () => {
   const e = readFileSync(MIG_E, 'utf8');
   const f = readFileSync(MIG_F, 'utf8');
   const g = readFileSync(MIG_G, 'utf8');
+  const h = readFileSync(MIG_H, 'utf8');
   await db.query(
     `update public.admin_automations set conditions = '{"voice":"compact"}' where slug = 'city_agentic_enrich'`,
   );
@@ -182,6 +194,7 @@ beforeAll(async () => {
   await db.exec(e);
   await db.exec(f);
   await db.exec(g);
+  await db.exec(h);
   // Applied twice on purpose: a migration must compose with itself.
   await db.exec(a);
   await db.exec(b);
@@ -190,6 +203,7 @@ beforeAll(async () => {
   await db.exec(e);
   await db.exec(f);
   await db.exec(g);
+  await db.exec(h);
 }, 60_000);
 
 afterAll(async () => {
@@ -335,6 +349,15 @@ describe('adoption', () => {
       );
       await db.query(`delete from public.runtime_jobs where id = $1`, [id]);
     }
+  });
+
+  it('adopts the news post-processing jobs', async () => {
+    expect((await automation('news_geo_link_sweep')).action.job).toEqual({
+      kind: 'invoke_function',
+      function: 'geo-link-content',
+      body: { content_type: 'news_articles', batch: true, batch_limit: 300 },
+      timeout_ms: 60000,
+    });
   });
 
   it('refuses a body_fn outside the job_body_ prefix', async () => {

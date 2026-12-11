@@ -14,13 +14,17 @@ admin_automations  ->  pg_cron  ->  pg_net http_post  ->  edge function
 
 pg_cron reports success when the HTTP request is *queued*. The response
 lands in `net._http_response` (kept ~6h, ids reissued since 2026-10-12), and
-a `*/5` reaper matches it back by request id inside a time window. Measured
-on the 14 `ev_fill_*` event sources over the 14 days before the runtime:
+a `*/5` reaper matches it back by request id inside a time window. When that
+matching breaks, outcomes are lost in bulk. Between 2026-12-04 and 12-07 it
+did: across the 44 automations adopted by 2026-12-11 (event sources, source
+fills, truth engines, images and logos), 1,585 runs closed "no response
+recorded". From 12-08 to 12-11, 81 of their 2,475 runs (3%) closed
+`partial`: 78 pg_cron startup timeouts, which the runtime does not change
+(the enqueue is still a cron job), and 3 pg_net client-side timeouts.
 
-| | before |
-|---|---|
-| runs closed `partial` (outcome unknown) | ~22% |
-| recorded duration, average | ~5.7 hours (reaper lag, not work) |
+An earlier version of this page quoted "~22% partial, ~5.7 hours average
+duration" for the event sources as a steady state. Both figures came from
+that four-day window.
 
 ## How it works
 
@@ -107,8 +111,7 @@ Per-job failures only warn there, because auto-pause already acts on them.
     (`mp_fill_etsy`, `mp_fill_shopify`, `mp_fill_ohmyfantasy`), community
     submissions (`cm_fill_community`) and `source_aids_ch`,
     `source_observance_events`, `source_tripsit`
-    (`99991797007167_job_runtime_source_fills.sql`). Before: 21 of 134 runs
-    closed `partial` over 14 days.
+    (`99991797007167_job_runtime_source_fills.sql`).
   - the scanners `news_fill_rss` and `festival_programme_scan` (every
     minute, priority 10 so a batch of daily fills cannot hold them back) and
     the weekly `prideplaces_weekly_sync`
@@ -129,14 +132,16 @@ Per-job failures only warn there, because auto-pause already acts on them.
     `event_liveness_checker`, `event_corroboration`, `city_factual_backfill`,
     `city_qid_gap_link`, `city_corroboration`, `city_agentic_enrich`,
     `hotel_agentic_enrich`, `hotel_liveness_checker`, `existence_deep_probe`.
-    Before: 488 of 2,317 runs closed `partial` over 14 days. These functions
+    These functions
     take a webhook secret or, failing that, the internal secret the runner
     sends.
   - images and logos (`99991797009877_job_runtime_images_logos.sql`):
     `marketplace_image_mirror`, `marketplace_image_upscale`,
     `image_phash_backfill`, `venue_image_metadata`, the four `enrich_logos_*`
-    jobs, `country_image_health` and `backfill-cities-images`. Before: 1,057
-    of 5,775 runs closed `partial` over 14 days.
+    jobs, `country_image_health` and `backfill-cities-images`.
+  - news post-processing (`99991797010708_job_runtime_news_processing.sql`):
+    `news_podcast_text`, `news_fulltext_backfill`, `news_geo_link_sweep`,
+    `news_link_checker`.
 - **Next:** adopt the rest of the HTTP-dispatching automations, family by
   family, comparing each family's partial rate and duration before and after.
 - **Later:**

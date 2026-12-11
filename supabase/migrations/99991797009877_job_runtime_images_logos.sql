@@ -11,9 +11,10 @@
 --   country_image_health         country-image-health           daily
 --   backfill-cities-images       backfill-cities-images         daily
 --
--- Measured over the 14 days before this migration: 5,775 runs, 1,057 of them
--- closed 'partial' (outcome unknown, 18%), and recorded durations averaged
--- 4.7 to 5.6 hours for calls bounded at 55 seconds to about 4 minutes.
+-- Measured 2026-11-27..12-11: 6,084 runs, 1,058 closed 'partial', 992 of them
+-- in 2026-12-04..07, when the reaper recorded no response for most pg_net
+-- requests and the outcome was lost. Since 12-08, 48 of 1,544 runs closed
+-- partial. The gain is that an outcome no longer depends on the reaper.
 --
 -- Each function gates on requireInternalOrAdmin or requireAdmin, and both
 -- accept the internal secret the runner sends. Every body is a jsonb literal

@@ -11,10 +11,10 @@
 --   hotel_liveness_checker   hotel-liveness-checker   daily
 --   existence_deep_probe     existence-deep-probe     daily
 --
--- Measured over the 14 days before this migration: 2,317 runs, 488 of them
--- closed 'partial' (outcome unknown, 21%), and recorded durations averaged
--- 4.7 to 6.0 hours for calls bounded at 2 to 4 minutes -- the reaper-lag shape
--- the earlier families had. existence_deep_probe closed partial on 8 of 14.
+-- Measured 2026-11-27..12-11: 2,361 runs, 488 closed 'partial', 479 of them
+-- in 2026-12-04..07, when the reaper recorded no response for most pg_net
+-- requests and the outcome was lost. Since 12-08, 5 of 739 runs closed
+-- partial. The gain is that an outcome no longer depends on the reaper.
 --
 -- Every one of these functions accepts the internal secret when its own
 -- webhook secret is absent (hasValidWebhookSecret, then requireInternalOrAdmin),

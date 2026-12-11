@@ -11,10 +11,12 @@
 --   source_aids_ch, source_observance_events,          singletons
 --   source_tripsit
 --
--- Measured over the 14 days before this migration: of 134 runs, 21 closed
--- 'partial' (outcome unknown, 16%), and recorded durations averaged hours for
--- functions that run in about two minutes -- the same reaper-lag shape the
--- event sources had.
+-- Measured 2026-11-27..12-11: 463 runs, 104 closed 'partial'. 74 of those are
+-- 2026-12-04..07, when the reaper recorded no response for most pg_net
+-- requests and the outcome was lost. Since 12-08, 25 of 137 runs closed
+-- partial, all pg_cron startup timeouts (23 of them cm_fill_community), which
+-- the runtime does not change: the enqueue is still a cron job. What it
+-- changes is that an outcome no longer depends on the reaper.
 --
 -- NOT IN THIS FAMILY: the every-minute scanners news_fill_rss,
 -- festival_programme_scan and prideplaces_scan_continue (and its weekly
