@@ -4312,6 +4312,26 @@ export const deployedRedirectManifest = [
     "updatedAt": null
   },
   {
+    "id": "client:locale:%2Fsettings%2Fverification:%2Fsettings%2Fdata:LocalizedRedirect:0",
+    "source": "/settings/verification",
+    "target": "/settings/data",
+    "origin": "Client router",
+    "kind": "Client",
+    "statusCode": null,
+    "state": "Enabled",
+    "updatedAt": null
+  },
+  {
+    "id": "client:locale:%2Fsettings%2Fmembership:%2Fsettings%2Fdata:LocalizedRedirect:0",
+    "source": "/settings/membership",
+    "target": "/settings/data",
+    "origin": "Client router",
+    "kind": "Client",
+    "statusCode": null,
+    "state": "Enabled",
+    "updatedAt": null
+  },
+  {
     "id": "client:locale:%2Fprofile%2Fsettings:Profile%20settings%20(depends%20on%20signed-in%20user%20and%20section):SettingsRedirect:0",
     "source": "/profile/settings",
     "target": "Profile settings (depends on signed-in user and section)",
