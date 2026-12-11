@@ -47,9 +47,13 @@ $patch$;
 -- Postconditions.
 do $verify$
 declare
-  v_src text := pg_get_functiondef('api_private.get_public_profile_safe(uuid)'::regprocedure);
+  -- Comments stripped: the patch's own comment names age_visibility, so an
+  -- unstripped search would pass with the gate deleted.
+  v_src text := regexp_replace(
+    pg_get_functiondef('api_private.get_public_profile_safe(uuid)'::regprocedure),
+    '--[^' || chr(10) || ']*', '', 'g');
 begin
-  if position('age_visibility' in v_src) = 0 then
+  if position($q$privacy_settings ->> 'age_visibility' = 'public'$q$ in v_src) = 0 then
     raise exception 'get_public_profile_safe does not gate the age on age_visibility';
   end if;
   if v_src ~* $re$'date_of_birth'\s*,\s*profile_record$re$ then
