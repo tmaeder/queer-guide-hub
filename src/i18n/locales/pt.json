@@ -3821,7 +3821,9 @@
       "upsellTitle": "Ver toda a comunidade",
       "upsellBody": "Os perfis públicos são listados aqui. Inicie sessão para ver biografias, localizações, interesses e iniciar uma conversa.",
       "signInToBrowse": "Inicie sessão para explorar",
-      "filtersLabel": "Filtros de membros"
+      "filtersLabel": "Filtros de membros",
+      "signedOutEmptyTitle": "Inicie sessão para ver os membros",
+      "signedOutEmptyBody": "Os perfis dos membros ficam visíveis depois de iniciar sessão."
     },
     "friends": {
       "eyebrow": "Comunidade",

@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  */
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { expectNoNestedInteractive } from '@/test/test-utils';
 import { UserDirectoryGrid } from '../UserDirectoryGrid';
@@ -63,9 +63,35 @@ describe('UserDirectoryGrid', () => {
     expect(screen.getByText('A')).toBeInTheDocument(); // initial when there is no photo
   });
 
-  it('renders the empty state', () => {
-    renderGrid([]);
+  it('tells a signed-out visitor to sign in, not that there are no members', () => {
+    // Members' profiles are signed-in-only (RLS), so an empty list for a
+    // visitor is not "no members".
+    const onSignIn = vi.fn();
+    render(
+      <MemoryRouter>
+        <UserDirectoryGrid
+          profiles={[]}
+          filters={defaultUserFilters}
+          setFilters={vi.fn()}
+          activeFiltersCount={0}
+          isAuthed={false}
+          clearAllFilters={vi.fn()}
+          onSignIn={onSignIn}
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText('Sign in to see members')).toBeInTheDocument();
+    expect(screen.getByText('Member profiles are visible once you sign in.')).toBeInTheDocument();
+    expect(screen.queryByText(/no members found/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/no public profiles/i)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(onSignIn).toHaveBeenCalled();
+  });
+
+  it('renders the signed-in empty state', () => {
+    renderGrid([], { isAuthed: true });
     expect(screen.getByText(/no members found/i)).toBeInTheDocument();
+    expect(screen.queryByText('Sign in to see members')).not.toBeInTheDocument();
   });
 
   it('renders display names and counts people', () => {

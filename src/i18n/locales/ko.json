@@ -3821,7 +3821,9 @@
       "upsellTitle": "전체 커뮤니티 보기",
       "upsellBody": "공개 프로필이 여기에 표시돼요. 로그인하면 소개, 위치, 관심사를 보고 대화를 시작할 수 있어요.",
       "signInToBrowse": "로그인하고 둘러보기",
-      "filtersLabel": "회원 필터"
+      "filtersLabel": "회원 필터",
+      "signedOutEmptyTitle": "로그인하고 회원 보기",
+      "signedOutEmptyBody": "회원 프로필은 로그인하면 볼 수 있습니다."
     },
     "friends": {
       "eyebrow": "커뮤니티",
