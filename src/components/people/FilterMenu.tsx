@@ -3,6 +3,7 @@ import { ChevronDown, X } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
+import { humanizeFilterValue } from '@/lib/humanizeFilterValue';
 
 /**
  * The People page's filter toolbar: one row of menu buttons whose options
@@ -13,10 +14,6 @@ import { cn } from '@/lib/utils';
  */
 
 export type FilterIcon = ComponentType<{ className?: string; 'aria-hidden'?: boolean }>;
-
-export function humanizeFilterValue(value: string) {
-  return value.replace(/[-_]/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
-}
 
 /** The row of menu buttons. One scrolling line on phones, wraps when there is room. */
 export function FilterMenuRow({ children }: { children: ReactNode }) {
