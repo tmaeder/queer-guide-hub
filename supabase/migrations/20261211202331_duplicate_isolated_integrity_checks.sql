@@ -1,17 +1,3 @@
--- RECOVERED FROM PROD BY scripts/recover-migration-drift.mjs.
---
--- Applied to prod as version 20261211202331 with no repo file — the signature of
--- MCP `apply_migration`, which stamps a version and commits nothing. An applied
--- version with no file fails migration-versions on every PR in the repo and
--- makes `db push` refuse to run.
---
--- Reconstructed from `schema_migrations.statements`, which holds the PARSED
--- statements: trailing semicolons are stripped (re-added here) and any original
--- comment header is NOT recorded, so the reasoning that accompanied this
--- migration is lost. Verified by md5 against a server-computed digest.
---
--- Never re-run: `db push` matches on version and skips an applied one. The file
--- exists so history is complete and a rebuild from zero works.
 -- Rotate independent integrity checks; one slow check cannot block the rest.
 -- Use set-based anti joins rather than a correlated CASE per entity.
 -- Independent integrity checks do not reuse duplicate candidate heuristics.
@@ -65,4 +51,3 @@ grant execute on function public.run_content_identity_audit() to authenticated,s
 
 update public.admin_automations set schedule='3-59/5 * * * *',enabled=true,lifecycle_state='active',consecutive_failures=0 where slug='content_identity_audit';
 select cron.schedule('content_identity_audit','3-59/5 * * * *',$job$set statement_timeout='45s';select public.run_content_identity_audit();$job$);
-;

@@ -1,17 +1,3 @@
--- RECOVERED FROM PROD BY scripts/recover-migration-drift.mjs.
---
--- Applied to prod as version 20261211200518 with no repo file — the signature of
--- MCP `apply_migration`, which stamps a version and commits nothing. An applied
--- version with no file fails migration-versions on every PR in the repo and
--- makes `db push` refuse to run.
---
--- Reconstructed from `schema_migrations.statements`, which holds the PARSED
--- statements: trailing semicolons are stripped (re-added here) and any original
--- comment header is NOT recorded, so the reasoning that accompanied this
--- migration is lost. Verified by md5 against a server-computed digest.
---
--- Never re-run: `db push` matches on version and skips an applied one. The file
--- exists so history is complete and a rebuild from zero works.
 -- Independent integrity checks do not reuse duplicate candidate heuristics.
 create function public.run_content_identity_audit() returns jsonb
 language plpgsql security definer set search_path='' set jit='off' as $$
@@ -123,4 +109,3 @@ insert into public.admin_automations(slug,name,description,managed_by,enabled,tr
  on conflict(slug) do update set action=excluded.action,schedule=excluded.schedule;
 select cron.schedule('content_identity_audit','23 3 * * *',$job$set statement_timeout='90s';select public.run_content_identity_audit();$job$);
 select cron.schedule('multilingual_event_review','13,43 * * * *',$job$set statement_timeout='45s';select public.review_multilingual_event_batch();$job$);
-;
