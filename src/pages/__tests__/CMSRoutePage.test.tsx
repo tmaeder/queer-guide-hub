@@ -72,7 +72,9 @@ describe('CMSRoutePage', () => {
     ]) {
       expect(hrefs).toContain(slug);
     }
-    expect(hrefs.some((h) => h?.startsWith('https://github.com'))).toBe(false);
+    // Every one of these links is on queer.guide now, none on GitHub.
+    const hosts = hrefs.map((h) => new URL(h ?? '', 'https://queer.guide').hostname);
+    expect(hosts).not.toContain('github.com');
     expect(screen.getByRole('link', { name: 'Verein Querverbindung' })).toHaveAttribute(
       'href',
       '/verein',
