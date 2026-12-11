@@ -359,17 +359,17 @@ declare
   v_src text;
 begin
   -- Both RPCs route through the gate.
-  v_src := pg_get_functiondef('public.get_user_social_counts(uuid)'::regprocedure);
+  v_src := regexp_replace(pg_get_functiondef('public.get_user_social_counts(uuid)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g');
   if position('api_private.profile_social_access' in v_src) = 0 then
     raise exception 'get_user_social_counts must use api_private.profile_social_access';
   end if;
-  v_src := pg_get_functiondef('api_private.get_user_groups(uuid)'::regprocedure);
+  v_src := regexp_replace(pg_get_functiondef('api_private.get_user_groups(uuid)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g');
   if position('api_private.profile_social_access' in v_src) = 0
      or position('groups_display' in v_src) = 0 then
     raise exception 'get_user_groups must check profile_social_access and groups_display';
   end if;
 
-  v_src := pg_get_functiondef('public.get_user_friends(uuid)'::regprocedure);
+  v_src := regexp_replace(pg_get_functiondef('public.get_user_friends(uuid)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g');
   if position('api_private.profile_social_access(f.friend_id)' in v_src) = 0 then
     raise exception 'get_user_friends must check each friend''s own consent';
   end if;
