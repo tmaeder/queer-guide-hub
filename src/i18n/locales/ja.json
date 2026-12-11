@@ -9094,11 +9094,7 @@
     "includeContext": "直前の{{count}}件のメッセージを含める"
   },
   "meetPeople": {
-    "views": {
-      "label": "人の表示",
-      "everyone": "全員",
-      "dating": "デート"
-    },
-    "datingLede": "参加を選んだ18歳以上のメンバー。"
+    "datingLede": "参加を選んだ18歳以上のメンバー。",
+    "datingFilter": "デート"
   }
 }

@@ -15,11 +15,27 @@ import { humanizeFilterValue } from '@/lib/humanizeFilterValue';
 
 export type FilterIcon = ComponentType<{ className?: string; 'aria-hidden'?: boolean }>;
 
-/** The row of menu buttons. One scrolling line on phones, wraps when there is room. */
-export function FilterMenuRow({ children }: { children: ReactNode }) {
+/**
+ * The row of menu buttons. One scrolling line on phones, wraps when there is
+ * room. `leading` (the Dating toggle) goes first, set off by a rule, because
+ * it changes which list the other filters act on.
+ */
+export function FilterMenuRow({
+  leading,
+  children,
+}: {
+  leading?: ReactNode;
+  children?: ReactNode;
+}) {
   // The py/-my pair keeps focus rings from being clipped by the scroll container.
   return (
     <div className="no-scrollbar -my-1 flex items-center gap-2 overflow-x-auto py-1 sm:flex-wrap sm:overflow-visible">
+      {leading && (
+        <>
+          {leading}
+          {children && <span aria-hidden className="h-6 w-px shrink-0 bg-foreground/20" />}
+        </>
+      )}
       {children}
     </div>
   );
@@ -65,10 +81,15 @@ interface FilterTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   icon?: FilterIcon;
   count: number;
   summary?: string;
+  /** False for a toggle that opens no menu. */
+  chevron?: boolean;
 }
 
 export const FilterTrigger = forwardRef<HTMLButtonElement, FilterTriggerProps>(
-  function FilterTrigger({ label, icon: Icon, count, summary, className, ...props }, ref) {
+  function FilterTrigger(
+    { label, icon: Icon, count, summary, chevron = true, className, ...props },
+    ref,
+  ) {
     return (
       <Button
         ref={ref}
@@ -90,7 +111,9 @@ export const FilterTrigger = forwardRef<HTMLButtonElement, FilterTriggerProps>(
             {count}
           </span>
         )}
-        <ChevronDown className="h-3.5 w-3.5 transition-transform duration-fast" aria-hidden />
+        {chevron && (
+          <ChevronDown className="h-3.5 w-3.5 transition-transform duration-fast" aria-hidden />
+        )}
       </Button>
     );
   },

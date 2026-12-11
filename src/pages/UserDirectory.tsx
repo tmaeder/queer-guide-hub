@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, type ReactNode } from 'react';
 import { useLocation } from 'react-router';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -20,9 +20,12 @@ import { PageHeader } from '@/components/layout/PageHeader';
 const UserDirectory = ({
   embedded = false,
   initialLocation,
+  leading,
 }: {
   embedded?: boolean;
   initialLocation?: string;
+  /** Goes first in the filter row: the Dating toggle on /meet/members. */
+  leading?: ReactNode;
 }) => {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -113,6 +116,7 @@ const UserDirectory = ({
         activeFiltersCount={activeFiltersCount}
         clearAllFilters={clearAllFilters}
         isAuthed={!!user}
+        leading={leading}
       />
 
       {isLoading ? (

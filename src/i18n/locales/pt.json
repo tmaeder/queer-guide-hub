@@ -9094,11 +9094,7 @@
     "includeContext": "Incluir as {{count}} mensagens anteriores"
   },
   "meetPeople": {
-    "views": {
-      "label": "Vista de pessoas",
-      "everyone": "Todos",
-      "dating": "Encontros"
-    },
-    "datingLede": "Membros que aderiram, maiores de 18."
+    "datingLede": "Membros que aderiram, maiores de 18.",
+    "datingFilter": "Encontros"
   }
 }

@@ -31,13 +31,19 @@ import { PersonPhoto, PersonTile } from '@/components/people/PersonTile';
 import { useKinkTaxonomy } from '@/hooks/useKinkTaxonomy';
 import { IntimateDiscoveryFilters } from '@/components/intimate/IntimateDiscoveryFilters';
 import { buildInterestOptions } from '@/lib/intimate/discoveryFilters';
+import { FilterMenuRow } from '@/components/people/FilterMenu';
 
 export default function IntimateDiscovery({
   embedded = false,
   cityIdOverride,
+  leading,
 }: {
   embedded?: boolean;
   cityIdOverride?: string;
+  /** Goes first in the filter row: the Dating toggle on the People page. It
+   *  also shows in the loading, error and not-opted-in states, so the reader
+   *  can always switch back to everyone. */
+  leading?: ReactNode;
 }) {
   const { data: me, isLoading } = useMyIntimateProfile();
   const {
@@ -166,9 +172,16 @@ export default function IntimateDiscovery({
     }
   });
 
+  const leadingRow = leading ? (
+    <div className="mb-6">
+      <FilterMenuRow leading={leading} />
+    </div>
+  ) : null;
+
   if (isLoading || loadingSettings) {
     return (
       <DiscoveryShell embedded={embedded}>
+        {leadingRow}
         <PageLoadingState count={4} label="Loading your discovery line" />
       </DiscoveryShell>
     );
@@ -177,17 +190,22 @@ export default function IntimateDiscovery({
   if (settingsError)
     return (
       <DiscoveryShell embedded={embedded}>
+        {leadingRow}
         <p role="alert">Matching settings could not be loaded. Please reload to try again.</p>
       </DiscoveryShell>
     );
   if (!(matchingSettings?.user_id ? matchingSettings.dating_enabled : me?.opted_in_at)) {
     return (
-      <DiscoveryShell embedded={embedded} form className="text-center">
+      <DiscoveryShell embedded={embedded} form>
         {!embedded && <h1 className="mb-4 text-2xl">Dating</h1>}
-        <p className="mb-6 text-muted-foreground">
-          Enable dating discovery and choose who you want to meet. An intimate profile is optional.
-        </p>
-        <Button onClick={() => navigate('/settings/dating')}>Set matching preferences</Button>
+        {leadingRow}
+        <div className="flex flex-col items-start gap-4">
+          <p className="m-0 text-muted-foreground">
+            Turn on dating to see who matches you. You choose who you want to meet; an intimate
+            profile is optional.
+          </p>
+          <Button onClick={() => navigate('/settings/dating')}>Set matching preferences</Button>
+        </div>
       </DiscoveryShell>
     );
   }
@@ -210,6 +228,7 @@ export default function IntimateDiscovery({
           onBodiesChange={setBodies}
           hanky={hanky}
           onHankyChange={setHanky}
+          leading={leading}
         />
         {/* One results bar under the filters: how many, then the view and
             profile controls. On phones the secondary controls drop their text

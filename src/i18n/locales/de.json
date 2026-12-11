@@ -9094,11 +9094,7 @@
     "includeContext": "Die {{count}} Nachrichten davor einschließen"
   },
   "meetPeople": {
-    "views": {
-      "label": "Personen-Ansicht",
-      "everyone": "Alle",
-      "dating": "Dating"
-    },
-    "datingLede": "Mitglieder mit Opt-in, ab 18."
+    "datingLede": "Mitglieder mit Opt-in, ab 18.",
+    "datingFilter": "Dating"
   }
 }

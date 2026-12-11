@@ -2,6 +2,7 @@
  * @vitest-environment jsdom
  */
 import { fireEvent, render, screen } from '@testing-library/react';
+import type { ReactNode } from 'react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -26,7 +27,7 @@ vi.mock('react-i18next', () => ({
       const messages: Record<string, string> = {
         'people.tabs.dating': 'Dating',
         'header.nav.people': 'People',
-        'cruising.openMap': 'Live map',
+        'meetCompany.map': 'Live map',
         'cruising.views.allCities': 'Show all cities',
       };
       return messages[key] ?? key;
@@ -34,8 +35,11 @@ vi.mock('react-i18next', () => ({
   }),
 }));
 vi.mock('@/pages/intimate/IntimateDiscovery', () => ({
-  default: ({ cityIdOverride }: { cityIdOverride?: string }) => (
-    <div>dating discovery {cityIdOverride}</div>
+  default: ({ cityIdOverride, leading }: { cityIdOverride?: string; leading?: ReactNode }) => (
+    <div>
+      {leading}
+      <div>dating discovery {cityIdOverride}</div>
+    </div>
   ),
 }));
 
@@ -52,6 +56,7 @@ function renderPage(path = '/meet/dating') {
       <Routes>
         <Route path="/meet/dating" element={<Cruising />} />
         <Route path="/meet/nearby" element={<Where />} />
+        <Route path="/meet/members" element={<Where />} />
         <Route path="/auth" element={<div>sign in screen</div>} />
       </Routes>
     </MemoryRouter>,
@@ -76,17 +81,20 @@ describe('Cruising (/meet/dating)', () => {
     expect(screen.getByText('sign in screen')).toBeInTheDocument();
   });
 
-  it('is the Dating view of People: People heading, view switch, dating profiles only', () => {
-    renderPage();
+  it('is People with the Dating filter on: one heading, the toggle pressed, dating profiles only', () => {
+    renderPage('/meet/dating?cityId=c1');
     expect(screen.getByRole('heading', { level: 1, name: 'People' })).toBeInTheDocument();
-    const views = screen.getByRole('navigation', { name: 'meetPeople.views.label' });
-    expect(views).toBeInTheDocument();
-    expect(
-      screen.getAllByRole('link').find((a) => a.getAttribute('href') === '/meet/members'),
-    ).toBeDefined();
     expect(screen.getByText(/^dating discovery/)).toBeInTheDocument();
     expect(screen.queryByRole('tab')).toBeNull();
-    expect(screen.getByRole('link', { name: 'Live map' })).toHaveAttribute('href', '/meet/nearby');
+    expect(screen.getByRole('link', { name: 'Live map' })).toHaveAttribute(
+      'href',
+      '/meet/nearby?cityId=c1',
+    );
+    const toggle = screen.getByRole('button', { name: 'meetPeople.datingFilter' });
+    expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    // Turning it off goes back to everyone, keeping the city.
+    fireEvent.click(toggle);
+    expect(screen.getByTestId('where').textContent).toBe('/meet/members?cityId=c1');
   });
 
   it('filters to a city from a dating area on the map, and clears it', () => {
