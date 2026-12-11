@@ -4,6 +4,8 @@
  * remove. Adding new watches happens from /submit after a URL scan.
  */
 
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
@@ -12,11 +14,20 @@ import { useToast } from '@/hooks/use-toast';
 import { useWatchedUrls } from '@/hooks/useWatchedUrls';
 import { Skeleton } from '@/components/ui/skeleton';
 
-function freqLabel(min: number): string {
-  if (min % 10080 === 0) return `every ${min / 10080}w`;
-  if (min % 1440 === 0) return `every ${min / 1440}d`;
-  if (min % 60 === 0) return `every ${min / 60}h`;
-  return `every ${min}m`;
+function freqLabel(min: number, t: TFunction): string {
+  if (min % 10080 === 0) {
+    const count = min / 10080;
+    return t('profile.watches.everyWeeks', { count, defaultValue: `every ${count}w` });
+  }
+  if (min % 1440 === 0) {
+    const count = min / 1440;
+    return t('profile.watches.everyDays', { count, defaultValue: `every ${count}d` });
+  }
+  if (min % 60 === 0) {
+    const count = min / 60;
+    return t('profile.watches.everyHours', { count, defaultValue: `every ${count}h` });
+  }
+  return t('profile.watches.everyMinutes', { count: min, defaultValue: `every ${min}m` });
 }
 
 function host(url: string): string {
@@ -28,12 +39,17 @@ function host(url: string): string {
 }
 
 export function WatchedSitesList() {
+  const { t, i18n } = useTranslation();
   const { toast } = useToast();
   const { watches, isLoading, toggleWatch, removeWatch } = useWatchedUrls();
 
   if (isLoading) {
     return (
-      <div className="flex flex-col gap-2" role="status" aria-label="Loading watched sites">
+      <div
+        className="flex flex-col gap-2"
+        role="status"
+        aria-label={t('profile.watches.loading', { defaultValue: 'Loading watched sites' })}
+      >
         <Skeleton animation={false} className="h-16 w-full rounded-element" />
         <Skeleton animation={false} className="h-16 w-full rounded-element" />
       </div>
@@ -42,8 +58,10 @@ export function WatchedSitesList() {
   if (watches.length === 0) {
     return (
       <p className="text-13 text-muted-foreground">
-        No watched sites yet. Scan a link on the Submit page, then choose “Watch this site” to
-        auto-import new content.
+        {t('profile.watches.empty', {
+          defaultValue:
+            'No watched sites yet. Scan a link on the Submit page, then choose “Watch this site” to auto-import new content.',
+        })}
       </p>
     );
   }
@@ -66,16 +84,23 @@ export function WatchedSitesList() {
               <ExternalLink size={12} className="shrink-0 text-muted-foreground" />
             </div>
             <p className="text-xs text-muted-foreground">
-              {freqLabel(w.frequency_minutes)}
+              {freqLabel(w.frequency_minutes, t)}
+              {' · '}
               {w.last_checked_at
-                ? ` · checked ${new Date(w.last_checked_at).toLocaleDateString()}`
-                : ' · not checked yet'}
+                ? t('profile.watches.checked', {
+                    date: new Date(w.last_checked_at).toLocaleDateString(i18n.language),
+                    defaultValue: `checked ${new Date(w.last_checked_at).toLocaleDateString(i18n.language)}`,
+                  })
+                : t('profile.watches.notChecked', { defaultValue: 'not checked yet' })}
               {w.imported_count > 0 && (
                 <>
                   {' '}
                   ·{' '}
                   <Badge variant="secondary" className="ml-2">
-                    {w.imported_count} imported
+                    {t('profile.watches.imported', {
+                      count: w.imported_count,
+                      defaultValue: `${w.imported_count} imported`,
+                    })}
                   </Badge>
                 </>
               )}
@@ -84,17 +109,26 @@ export function WatchedSitesList() {
           <Switch
             checked={w.is_active}
             onCheckedChange={(v) => toggleWatch.mutate({ id: w.id, is_active: v })}
-            aria-label={w.is_active ? 'Pause watching' : 'Resume watching'}
+            aria-label={
+              w.is_active
+                ? t('profile.watches.pause', { defaultValue: 'Pause watching' })
+                : t('profile.watches.resume', { defaultValue: 'Resume watching' })
+            }
           />
           <Button
             variant="ghost"
             size="icon"
-            aria-label="Remove watch"
+            aria-label={t('profile.watches.remove', { defaultValue: 'Remove watch' })}
             onClick={async () => {
               try {
                 await removeWatch.mutateAsync(w.id);
               } catch {
-                toast({ title: 'Could not remove watch', variant: 'destructive' });
+                toast({
+                  title: t('profile.watches.removeFailed', {
+                    defaultValue: 'Could not remove watch',
+                  }),
+                  variant: 'destructive',
+                });
               }
             }}
           >

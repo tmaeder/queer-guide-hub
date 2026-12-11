@@ -2403,7 +2403,8 @@
       "activity": "Aktivität",
       "dating": "Dating",
       "groups": "Gruppen",
-      "friends": "Freunde"
+      "friends": "Freunde",
+      "posts": "Beiträge"
     },
     "share": "Profil teilen",
     "report": "Profil melden",
@@ -2560,6 +2561,232 @@
         "label": "Guardian",
         "description": "Vom Team vergeben. Früher Zugang zu neuen Funktionen."
       }
+    },
+    "page": {
+      "metaTitle": "Profil",
+      "shareTitle": "Profil von {{name}}",
+      "shareTitleAnon": "Ein Profil auf queer.guide",
+      "shareText": "{{name}} auf queer.guide",
+      "shareTextAnon": "Ein Profil auf queer.guide",
+      "linkCopied": "Link kopiert",
+      "linkCopiedBody": "Profil-Link in die Zwischenablage kopiert",
+      "shareThis": "Dieses Profil teilen",
+      "notFound": "Profil nicht gefunden",
+      "notFoundBody": "Dieses Profil gibt es nicht oder es wurde entfernt.",
+      "memberFallback": "Mitglied",
+      "joined": "Dabei seit {{date}}",
+      "lockedFriends": "Der Rest dieses Profils ist nur für Freund:innen sichtbar.",
+      "lockedPrivate": "Der Rest dieses Profils ist privat.",
+      "private": "Privates Profil",
+      "privateBody": "Dieses Mitglied hat sein Profil auf privat gestellt.",
+      "backToDirectory": "Zurück zum Verzeichnis",
+      "anonymous": "Anonymes Mitglied"
+    },
+    "relationship": {
+      "unblock": "Blockierung aufheben",
+      "cancelRequest": "Anfrage zurückziehen",
+      "accept": "Annehmen",
+      "reject": "Ablehnen",
+      "friends": "Befreundet",
+      "unfriend": "Freundschaft beenden",
+      "block": "Blockieren",
+      "addFriend": "Als Freund:in hinzufügen",
+      "sendRequest": "Freundschaftsanfrage senden",
+      "blockUser": "Mitglied blockieren"
+    },
+    "viewAs": {
+      "groupLabel": "Profil ansehen als",
+      "label": "Ansehen als",
+      "lens": {
+        "you": "Du",
+        "community": "Community",
+        "public": "Öffentlich"
+      }
+    },
+    "avatarAlt": "Avatar",
+    "links": {
+      "onPlatform": "{{name}} auf {{platform}}",
+      "sensitive": "Sensibel, ab 18",
+      "verified": "Verifiziertes Konto",
+      "selfLinked": "Selbst verknüpftes Konto",
+      "label": "Links"
+    },
+    "about": {
+      "empty": "Hier steht noch nichts über dich.",
+      "addDetails": "Angaben ergänzen",
+      "or": "oder",
+      "identity": "Identität",
+      "title": "Über mich",
+      "edit": "Bearbeiten",
+      "work": "Arbeit",
+      "studied": "Studium",
+      "speaks": "Spricht",
+      "gender": "Geschlecht",
+      "orientation": "Orientierung",
+      "relationship": "Beziehung",
+      "website": "Website",
+      "phone": "Telefon",
+      "into": "Interessen",
+      "editIdentity": "Identität bearbeiten",
+      "whoCanSee": "Wer das sehen kann",
+      "adminAccess": "Admin-Zugriff",
+      "adminNotice": "Admin-Zugriff: Der Zugriff auf diese sensiblen Angaben wird protokolliert und aus Sicherheitsgründen überwacht."
+    },
+    "activity": {
+      "empty": "Noch keine Aktivität.",
+      "title": "Letzte Aktivität",
+      "points": "+{{count}} Pkt.",
+      "justNow": "gerade eben",
+      "events": {
+        "venue_checkin": "In einem Ort eingecheckt",
+        "venue_first_visit_bonus": "Einen neuen Ort besucht",
+        "marketplace_favorite_added": "Ein Shop-Angebot gespeichert",
+        "marketplace_review_posted": "Eine Shop-Bewertung geschrieben",
+        "marketplace_guide_completed": "Einen Shop-Guide abgeschlossen",
+        "profile_completion_milestone": "Profil-Meilenstein",
+        "profile_field_filled": "Ein Profilfeld ausgefüllt",
+        "contribution_submission_accepted": "Einreichung angenommen",
+        "contribution_endorsement_received": "Eine Empfehlung erhalten",
+        "group_joined": "Einer Gruppe beigetreten",
+        "group_post_created": "In einer Gruppe gepostet",
+        "social_friend_accepted": "Neue Freundschaft",
+        "event_rsvp": "Für ein Event zugesagt",
+        "trip_created": "Eine Reise begonnen"
+      }
+    },
+    "gaps": {
+      "later": "Später",
+      "username": {
+        "title": "Sichere dir deinen @Nutzernamen",
+        "body": "Dein fester Name für Erwähnungen und deinen Profil-Link.",
+        "cta": "Jetzt sichern"
+      },
+      "avatar": {
+        "title": "Mach deinen Avatar zu deinem",
+        "body": "Wir haben dir einen Start-Look gegeben. Lade ein Foto hoch, importiere eins oder gestalte deinen eigenen.",
+        "cta": "Avatar wählen"
+      },
+      "pronouns": {
+        "title": "Pronomen hinzufügen",
+        "body": "Freiwillig, dauert 30 Sekunden. Du entscheidest, wer sie sieht.",
+        "cta": "Pronomen hinzufügen"
+      },
+      "travel": {
+        "title": "Reisen auf dich abstimmen",
+        "body": "Leg Budget, Sicherheit und Interessen fest, damit Reisen und Orte für dich sortiert werden.",
+        "cta": "Vorlieben festlegen"
+      }
+    },
+    "bodyCard": {
+      "build": "Statur",
+      "height": "Größe",
+      "weight": "Gewicht",
+      "top": "Oberteil",
+      "trousers": "Hose",
+      "shoes": "Schuhe",
+      "underwear": "Unterwäsche",
+      "title": "Körper & Größen"
+    },
+    "contributions": {
+      "hidden": "Beiträge sind bei dieser Sichtbarkeit verborgen.",
+      "privacySettings": "Datenschutz-Einstellungen",
+      "onlyYou": "Nur für dich sichtbar.",
+      "watchesHint": "Websites, die wir regelmäßig auf neue Inhalte zum Importieren prüfen. Nur für dich sichtbar.",
+      "stars": "{{rating}} von 5 Sternen",
+      "noReviews": "Noch keine Bewertungen.",
+      "kindVenue": "Ort",
+      "kindMarketplace": "Shop",
+      "reviews": "Bewertungen",
+      "submissions": "Einreichungen",
+      "watches": "Beobachtete Websites"
+    },
+    "watches": {
+      "everyWeeks": "alle {{count}} Wo.",
+      "everyDays": "alle {{count}} T.",
+      "everyHours": "alle {{count}} Std.",
+      "everyMinutes": "alle {{count}} Min.",
+      "loading": "Beobachtete Websites werden geladen",
+      "empty": "Noch keine beobachteten Websites. Scanne einen Link auf der Einreichen-Seite und wähle dann „Diese Website beobachten“, um neue Inhalte automatisch zu importieren.",
+      "checked": "geprüft am {{date}}",
+      "notChecked": "noch nicht geprüft",
+      "imported": "{{count}} importiert",
+      "pause": "Beobachtung pausieren",
+      "resume": "Beobachtung fortsetzen",
+      "remove": "Beobachtung entfernen",
+      "removeFailed": "Beobachtung konnte nicht entfernt werden"
+    },
+    "travel": {
+      "private": "Dieser Reise-Fußabdruck ist privat.",
+      "unknownCity": "Unbekannte Stadt",
+      "planTrip": "Reise planen",
+      "atlas": "Atlas",
+      "badges": "Abzeichen",
+      "heatmap": "Jahres-Heatmap",
+      "fromTrips": "Aus deinen Reisen",
+      "tripFallback": "Reise",
+      "fromTrip": "aus Reise: {{title}}",
+      "cityCompletion": "Städte-Fortschritt",
+      "shareNote": "Andere sehen nur die Statistiken, die du oben freigibst.",
+      "saveNudge_one": "Du hast {{count}} Ort gespeichert. Mach eine Reise daraus.",
+      "saveNudge_other": "Du hast {{count}} Orte gespeichert. Mach eine Reise daraus.",
+      "saved": "Gespeichert",
+      "allSaved": "Alles Gespeicherte",
+      "nothingSaved": "Noch nichts gespeichert.",
+      "savedKind": {
+        "venues": "Orte",
+        "events": "Events",
+        "cities": "Städte",
+        "shop": "Shop-Artikel",
+        "news": "News"
+      },
+      "preferences": "Reise-Vorlieben",
+      "visibility": "Sichtbarkeit der Reisen"
+    },
+    "dating": {
+      "thisMember": "dieses Mitglied",
+      "interested": "Gefällt dir {{name}}?",
+      "meetsRequirements": "Erfüllt die gegenseitigen Anforderungen. Ein Match ist eine Einladung zum Gespräch, nie eine Zustimmung zu einer Handlung.",
+      "age": "Alter",
+      "build": "Statur",
+      "height": "Größe",
+      "role": "Rolle",
+      "size": "Größe",
+      "ownHint": "So sehen andere Mitglieder dein Dating-Profil.",
+      "edit": "Dating-Profil bearbeiten",
+      "atAGlance": "Auf einen Blick",
+      "into": "Steht auf",
+      "saferSex": "Safer Sex",
+      "notFilled": "{{name}} hat noch kein Dating-Profil ausgefüllt.",
+      "hanky": "Hanky-Code",
+      "matched": "Du und {{name}} habt ein Match",
+      "matchedHint": "Ihr habt euch gegenseitig geliked. Sag Hallo.",
+      "likeHint": "Like die Person. Liked sie dich zurück, ist es ein Match und ihr seht es beide unter euren Matches.",
+      "message": "Nachricht",
+      "kinkList": "Kink-Liste",
+      "kinkOwn": "Jede Kategorie ist für die Leute sichtbar, die du in deiner Checkliste ausgewählt hast.",
+      "kinkShared": "Was {{name}} mit dir teilt.",
+      "kinkNotShared": "{{name}} hat die Kink-Liste nicht mit dir geteilt. Teile deine oder frag nach einem Vergleich: Der Vergleich zeigt nur, was ihr beide mögt.",
+      "fillChecklist": "Checkliste ausfüllen"
+    },
+    "groups": {
+      "hidden": "Gruppen sind bei dieser Sichtbarkeit verborgen.",
+      "countNone": "In keiner öffentlichen Gruppe.",
+      "countOne": "Mitglied in 1 Gruppe.",
+      "countMany": "Mitglied in {{count}} Gruppen.",
+      "ownEmptyTitle": "Du bist noch keiner Gruppe beigetreten",
+      "emptyTitle": "Noch keine Gruppen",
+      "ownEmptyDescription": "Finde eine Community, die zu dir passt.",
+      "emptyDescription": "Dieses Mitglied ist keiner öffentlichen Gruppe beigetreten.",
+      "find": "Gruppen finden",
+      "manage": "Meine Gruppen verwalten"
+    },
+    "privacySettings": "Datenschutz-Einstellungen",
+    "posts": {
+      "latest": "Neueste Beiträge",
+      "all": "Alle Beiträge",
+      "hidden": "Beiträge sind bei dieser Sichtbarkeit verborgen.",
+      "privacy": "Datenschutz-Einstellungen",
+      "openFeed": "Community-Feed öffnen"
     }
   },
   "groups": {
@@ -4557,10 +4784,10 @@
         "vagina": "Vagina",
         "intersex": "Intergeschlechtlich",
         "prefer_not_to_say": "Keine Angabe",
-        "slim": "schlank",
-        "average": "durchschnittlich",
-        "athletic": "sportlich",
-        "muscular": "muskulös",
+        "slim": "Schlank",
+        "average": "Durchschnittlich",
+        "athletic": "Sportlich",
+        "muscular": "Muskulös",
         "bear": "Bär",
         "chub": "Chub",
         "twink": "Twink",

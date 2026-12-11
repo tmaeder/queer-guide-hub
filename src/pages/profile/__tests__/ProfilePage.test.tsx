@@ -23,7 +23,11 @@ const profile = {
   privacy_settings: { profile_visibility: 'public', pronouns_visibility: 'private' },
 };
 vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (_key: string, fallback?: string) => fallback ?? _key }),
+  useTranslation: () => ({
+    t: (_key: string, fallback?: string | { defaultValue?: string }) =>
+      (typeof fallback === 'string' ? fallback : fallback?.defaultValue) ?? _key,
+    i18n: { language: 'en' },
+  }),
 }));
 vi.mock('@/hooks/useMeta', () => ({ useMeta: () => {} }));
 vi.mock('@/hooks/useProfilePage', () => ({

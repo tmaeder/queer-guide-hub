@@ -53,7 +53,7 @@ function Row({
 /** Everything the member wrote about themselves, as one card of facts. */
 export function SecureProfileViewer({ profile, isOwnProfile, onEdit }: SecureProfileViewerProps) {
   const { isAdmin } = useAdminRoles();
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   if (!profile) return null;
 
@@ -84,13 +84,13 @@ export function SecureProfileViewer({ profile, isOwnProfile, onEdit }: SecurePro
   if (!hasFacts && !interests) {
     return isOwnProfile ? (
       <p className="rounded-container bg-card p-6 text-muted-foreground shadow-soft">
-        Nothing about you here yet.{' '}
+        {t('profile.about.empty', { defaultValue: 'Nothing about you here yet.' })}{' '}
         <LocalizedLink to="/settings/profile" className="underline underline-offset-4">
-          Add details
+          {t('profile.about.addDetails', { defaultValue: 'Add details' })}
         </LocalizedLink>{' '}
-        or{' '}
+        {t('profile.about.or', { defaultValue: 'or' })}{' '}
         <LocalizedLink to="/settings/identity" className="underline underline-offset-4">
-          identity
+          {t('profile.about.identity', { defaultValue: 'identity' })}
         </LocalizedLink>
         .
       </p>
@@ -100,10 +100,12 @@ export function SecureProfileViewer({ profile, isOwnProfile, onEdit }: SecurePro
   return (
     <Card className="flex flex-col gap-4 p-6">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="font-sans text-title font-bold">About</h2>
+        <h2 className="font-sans text-title font-bold">
+          {t('profile.about.title', { defaultValue: 'About' })}
+        </h2>
         {isOwnProfile && onEdit && (
           <Button variant="ghost" size="sm" onClick={() => onEdit('profile', 'occupation')}>
-            Edit
+            {t('profile.about.edit', { defaultValue: 'Edit' })}
           </Button>
         )}
       </div>
@@ -111,17 +113,20 @@ export function SecureProfileViewer({ profile, isOwnProfile, onEdit }: SecurePro
       {hasFacts && (
         <dl className="m-0 flex flex-col">
           {occupation && (
-            <Row icon={Briefcase} label="Work">
+            <Row icon={Briefcase} label={t('profile.about.work', { defaultValue: 'Work' })}>
               {occupation}
             </Row>
           )}
           {education && (
-            <Row icon={GraduationCap} label="Studied">
+            <Row
+              icon={GraduationCap}
+              label={t('profile.about.studied', { defaultValue: 'Studied' })}
+            >
               {education}
             </Row>
           )}
           {languages.length > 0 && (
-            <Row icon={Languages} label="Speaks">
+            <Row icon={Languages} label={t('profile.about.speaks', { defaultValue: 'Speaks' })}>
               {languages.map((code) => languageName(code, locale)).join(', ')}
             </Row>
           )}
@@ -129,22 +134,28 @@ export function SecureProfileViewer({ profile, isOwnProfile, onEdit }: SecurePro
               when the profile's identity/relationships visibility allows this
               viewer. */}
           {genderIdentity && (
-            <Row icon={UserRound} label="Gender">
+            <Row icon={UserRound} label={t('profile.about.gender', { defaultValue: 'Gender' })}>
               {genderIdentity}
             </Row>
           )}
           {sexualOrientation && (
-            <Row icon={Sparkles} label="Orientation">
+            <Row
+              icon={Sparkles}
+              label={t('profile.about.orientation', { defaultValue: 'Orientation' })}
+            >
               {sexualOrientation}
             </Row>
           )}
           {relationshipStatus && (
-            <Row icon={Heart} label="Relationship">
+            <Row
+              icon={Heart}
+              label={t('profile.about.relationship', { defaultValue: 'Relationship' })}
+            >
               {relationshipStatus}
             </Row>
           )}
           {website && (
-            <Row icon={Globe} label="Website">
+            <Row icon={Globe} label={t('profile.about.website', { defaultValue: 'Website' })}>
               <a
                 href={website}
                 target="_blank"
@@ -156,7 +167,7 @@ export function SecureProfileViewer({ profile, isOwnProfile, onEdit }: SecurePro
             </Row>
           )}
           {phone && (
-            <Row icon={Phone} label="Phone">
+            <Row icon={Phone} label={t('profile.about.phone', { defaultValue: 'Phone' })}>
               {phone}
             </Row>
           )}
@@ -165,7 +176,9 @@ export function SecureProfileViewer({ profile, isOwnProfile, onEdit }: SecurePro
 
       {interests && (
         <div className="flex flex-col gap-2">
-          <h3 className="text-2xs font-bold uppercase tracking-wide text-muted-foreground">Into</h3>
+          <h3 className="text-2xs font-bold uppercase tracking-wide text-muted-foreground">
+            {t('profile.about.into', { defaultValue: 'Into' })}
+          </h3>
           <ul className="flex flex-wrap gap-2">
             {interests.map((interest, index) => (
               <li
@@ -186,14 +199,14 @@ export function SecureProfileViewer({ profile, isOwnProfile, onEdit }: SecurePro
             className="min-h-0 underline underline-offset-4 hover:text-foreground"
             onClick={() => onEdit('identity')}
           >
-            Edit identity
+            {t('profile.about.editIdentity', { defaultValue: 'Edit identity' })}
           </button>
           <button
             type="button"
             className="min-h-0 underline underline-offset-4 hover:text-foreground"
             onClick={() => onEdit('privacy', 'identity_visibility')}
           >
-            Who can see this
+            {t('profile.about.whoCanSee', { defaultValue: 'Who can see this' })}
           </button>
         </p>
       )}
@@ -201,11 +214,13 @@ export function SecureProfileViewer({ profile, isOwnProfile, onEdit }: SecurePro
       {hasSensitive && !isOwnProfile && isAdmin && (
         <div className="flex flex-col gap-2 rounded-element border border-destructive bg-destructive/10 p-4">
           <Badge variant="destructive" className="w-fit">
-            Admin Access
+            {t('profile.about.adminAccess', { defaultValue: 'Admin access' })}
           </Badge>
           <p className="text-sm font-medium text-destructive">
-            Admin Access: This sensitive information is logged and monitored for security
-            compliance.
+            {t('profile.about.adminNotice', {
+              defaultValue:
+                'Admin access: this sensitive information is logged and monitored for security compliance.',
+            })}
           </p>
         </div>
       )}

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { UserPlus, UserMinus, Shield, ShieldCheck, Check, X } from '@/components/icons';
 import { useUserRelationships } from '@/hooks/useUserRelationships';
@@ -7,14 +8,18 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from '@/components/ui/dropdown-menu';
 
 interface UserRelationshipActionsProps {
   targetUserId: string;
   compact?: boolean;
 }
 
-export function UserRelationshipActions({ targetUserId, compact = false }: UserRelationshipActionsProps) {
+export function UserRelationshipActions({
+  targetUserId,
+  compact = false,
+}: UserRelationshipActionsProps) {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const {
     addFriend,
@@ -23,7 +28,7 @@ export function UserRelationshipActions({ targetUserId, compact = false }: UserR
     acceptFriendRequest,
     rejectFriendRequest,
     getRelationshipStatus,
-    loading
+    loading,
   } = useUserRelationships();
 
   // Don't show actions for the current user
@@ -36,43 +41,51 @@ export function UserRelationshipActions({ targetUserId, compact = false }: UserR
   const handleAddFriend = () => addFriend(targetUserId);
   const handleBlock = () => blockUser(targetUserId);
   const handleRemove = () => removeRelationship(targetUserId);
-  const handleAccept = () => relationshipStatus?.relationship && acceptFriendRequest(relationshipStatus.relationship.id);
-  const handleReject = () => relationshipStatus?.relationship && rejectFriendRequest(relationshipStatus.relationship.id);
+  const handleAccept = () =>
+    relationshipStatus?.relationship && acceptFriendRequest(relationshipStatus.relationship.id);
+  const handleReject = () =>
+    relationshipStatus?.relationship && rejectFriendRequest(relationshipStatus.relationship.id);
 
   // If user is blocked, show unblock option
   if (relationshipStatus?.type === 'block' && relationshipStatus.direction === 'sent') {
     return (
       <Button
         variant="destructive"
-        size={compact ? "sm" : "default"}
+        size={compact ? 'sm' : 'default'}
         onClick={handleRemove}
         disabled={loading}
-
       >
         <ShieldCheck size={16} />
-        Unblock
+        {t('profile.relationship.unblock', { defaultValue: 'Unblock' })}
       </Button>
     );
   }
 
   // If there's a pending friend request sent by current user
-  if (relationshipStatus?.type === 'friend' && relationshipStatus.direction === 'sent' && relationshipStatus.status === 'pending') {
+  if (
+    relationshipStatus?.type === 'friend' &&
+    relationshipStatus.direction === 'sent' &&
+    relationshipStatus.status === 'pending'
+  ) {
     return (
       <Button
         variant="outline"
-        size={compact ? "sm" : "default"}
+        size={compact ? 'sm' : 'default'}
         onClick={handleRemove}
         disabled={loading}
-
       >
         <UserMinus size={16} />
-        Cancel Request
+        {t('profile.relationship.cancelRequest', { defaultValue: 'Cancel request' })}
       </Button>
     );
   }
 
   // If there's a pending friend request received by current user
-  if (relationshipStatus?.type === 'friend' && relationshipStatus.direction === 'received' && relationshipStatus.status === 'pending') {
+  if (
+    relationshipStatus?.type === 'friend' &&
+    relationshipStatus.direction === 'received' &&
+    relationshipStatus.status === 'pending'
+  ) {
     if (compact) {
       return (
         <div className="flex gap-1">
@@ -81,6 +94,7 @@ export function UserRelationshipActions({ targetUserId, compact = false }: UserR
             size="sm"
             onClick={handleAccept}
             disabled={loading}
+            aria-label={t('profile.relationship.accept', { defaultValue: 'Accept' })}
           >
             <Check size={16} />
           </Button>
@@ -89,6 +103,7 @@ export function UserRelationshipActions({ targetUserId, compact = false }: UserR
             size="sm"
             onClick={handleReject}
             disabled={loading}
+            aria-label={t('profile.relationship.reject', { defaultValue: 'Reject' })}
           >
             <X size={16} />
           </Button>
@@ -100,11 +115,11 @@ export function UserRelationshipActions({ targetUserId, compact = false }: UserR
       <div className="flex gap-2">
         <Button variant="default" onClick={handleAccept} disabled={loading}>
           <Check size={16} />
-          Accept
+          {t('profile.relationship.accept', { defaultValue: 'Accept' })}
         </Button>
         <Button variant="outline" onClick={handleReject} disabled={loading}>
           <X size={16} />
-          Reject
+          {t('profile.relationship.reject', { defaultValue: 'Reject' })}
         </Button>
       </div>
     );
@@ -115,24 +130,19 @@ export function UserRelationshipActions({ targetUserId, compact = false }: UserR
     return (
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button
-            variant="outline"
-            size={compact ? "sm" : "default"}
-            disabled={loading}
-
-          >
+          <Button variant="outline" size={compact ? 'sm' : 'default'} disabled={loading}>
             <UserMinus size={16} />
-            Friends
+            {t('profile.relationship.friends', { defaultValue: 'Friends' })}
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent>
           <DropdownMenuItem onClick={handleRemove}>
             <UserMinus size={16} className="mr-2" />
-            Unfriend
+            {t('profile.relationship.unfriend', { defaultValue: 'Unfriend' })}
           </DropdownMenuItem>
           <DropdownMenuItem onClick={handleBlock}>
             <Shield size={16} className="mr-2" />
-            Block
+            {t('profile.relationship.block', { defaultValue: 'Block' })}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -143,24 +153,19 @@ export function UserRelationshipActions({ targetUserId, compact = false }: UserR
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button
-          variant="default"
-          size={compact ? "sm" : "default"}
-          disabled={loading}
-
-        >
+        <Button variant="default" size={compact ? 'sm' : 'default'} disabled={loading}>
           <UserPlus size={16} />
-          Add Friend
+          {t('profile.relationship.addFriend', { defaultValue: 'Add friend' })}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent>
         <DropdownMenuItem onClick={handleAddFriend}>
           <UserPlus size={16} className="mr-2" />
-          Send Friend Request
+          {t('profile.relationship.sendRequest', { defaultValue: 'Send friend request' })}
         </DropdownMenuItem>
         <DropdownMenuItem onClick={handleBlock}>
           <Shield size={16} className="mr-2" />
-          Block User
+          {t('profile.relationship.blockUser', { defaultValue: 'Block user' })}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
