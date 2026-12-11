@@ -38,7 +38,7 @@ describe('SocialSummaryRow', () => {
     renderRow();
     expect(screen.getByText('12')).toBeInTheDocument();
     expect(screen.getByText('friends')).toBeInTheDocument();
-    expect(screen.getByText('3 mutual')).toBeInTheDocument();
+    expect(screen.getByText(/3 mutual/)).toBeInTheDocument();
   });
 
   it('hides the mutual line when there are none or it does not apply', () => {

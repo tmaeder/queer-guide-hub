@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import type { ProfileEditorSection } from '@/lib/profileEditing';
 import { SecureProfileViewer } from '@/components/profile/SecureProfileViewer';
-import { SocialSummaryRow } from '@/components/profile/SocialSummaryRow';
 import { ActivityStrip } from '@/components/profile/ActivityStrip';
 import { GapPromptCard } from '@/components/profile/GapPromptCard';
 import { PhotoGallery } from '@/components/profile/PhotoGallery';
@@ -20,6 +19,10 @@ interface OverviewTabProps {
   onEdit?: (section: ProfileEditorSection, privacyField?: string) => void;
   /** The inline avatar editor, when open. */
   editor?: ReactNode;
+  /** Owner-only figures, at the top of the side column. */
+  stats?: ReactNode;
+  /** Events the member chose to feature. */
+  events?: ReactNode;
 }
 
 export function OverviewTab({
@@ -29,6 +32,8 @@ export function OverviewTab({
   onPostsClick,
   onEdit,
   editor,
+  stats,
+  events,
 }: OverviewTabProps) {
   const { t } = useTranslation();
   const ownView = isOwnProfile && lens === 'you';
@@ -36,11 +41,6 @@ export function OverviewTab({
   // One nudge at most, and only when it names a specific gap.
   const hasGap = ownView && !editor && getProfileGap(profile) !== null;
   const privacy = (profile.privacy_settings ?? {}) as Record<string, unknown>;
-  const socialVisible = sectionVisible(
-    privacy.social_visibility as string | undefined,
-    isOwnProfile ? lens : 'community',
-    'community',
-  );
 
   // Other profiles rely on the activity RPC's server gate. The owner's
   // audience preview must not use the owner's privileged activity response.
@@ -61,64 +61,67 @@ export function OverviewTab({
       {ownView && editor}
       {hasGap && <GapPromptCard profile={profile} />}
 
-      {/* Most members never write a bio; say so instead of an empty page.
-          The header carries the Say hi button. */}
-      {!isOwnProfile && !profile.bio && (
-        <p className="text-body-lg text-muted-foreground">
-          {t('profile.noBio', '{{name}} hasn’t written a bio yet. Say hi and ask.', {
-            name: handle ?? t('profile.thisMember', 'This member'),
-          })}
-        </p>
-      )}
+      {/* Two columns on wide screens: what the member does on the left, the
+          facts about them on the right. The facts column collapses away when
+          it has nothing in it, so a sparse profile stays one column. */}
+      <div className="grid gap-6 lg:items-start lg:has-[>aside>*]:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="flex min-w-0 flex-col gap-6">
+          {/* Most members never write a bio; say so instead of an empty page.
+              The header carries the Say hi button. */}
+          {!isOwnProfile && !profile.bio && (
+            <p className="rounded-container border border-dashed border-border p-6 text-body-lg text-muted-foreground">
+              {t('profile.noBio', '{{name}} hasn’t written a bio yet. Say hi and ask.', {
+                name: handle ?? t('profile.thisMember', 'This member'),
+              })}
+            </p>
+          )}
 
-      {photosVisible && (
-        <PhotoGallery userId={profile.user_id as string} isOwnProfile={ownView} hideWhenEmpty />
-      )}
+          {photosVisible && (
+            <PhotoGallery userId={profile.user_id as string} isOwnProfile={ownView} hideWhenEmpty />
+          )}
 
-      {socialVisible && (
-        <SocialSummaryRow
-          userId={profile.user_id as string}
-          isOwnProfile={ownView}
-          onPostsClick={onPostsClick}
-        />
-      )}
+          {events}
 
-      {/* The newest posts, so a profile reads as someone active; the rest
-          live on the Posts tab. Absent when there are none. */}
-      {photosVisible && (
-        <UserPostsList
-          userId={profile.user_id as string}
-          isOwnProfile={ownView}
-          limit={2}
-          heading={
-            <div className="flex items-baseline justify-between gap-4">
-              <h3 className="font-sans text-title font-bold">
-                {t('profile.posts.latest', 'Latest posts')}
-              </h3>
-              {onPostsClick && (
-                <Button variant="ghost" size="sm" onClick={onPostsClick}>
-                  {t('profile.posts.all', 'All posts')}
-                </Button>
-              )}
-            </div>
-          }
-        />
-      )}
+          {/* The newest posts, so a profile reads as someone active; the rest
+              live on the Posts tab. Absent when there are none. */}
+          {photosVisible && (
+            <UserPostsList
+              userId={profile.user_id as string}
+              isOwnProfile={ownView}
+              limit={2}
+              heading={
+                <div className="flex items-baseline justify-between gap-4">
+                  <h3 className="font-sans text-title font-bold">
+                    {t('profile.posts.latest', 'Latest posts')}
+                  </h3>
+                  {onPostsClick && (
+                    <Button variant="ghost" size="sm" onClick={onPostsClick}>
+                      {t('profile.posts.all', 'All posts')}
+                    </Button>
+                  )}
+                </div>
+              }
+            />
+          )}
 
-      {/* Absent when empty, for everyone: absence reads as "nothing yet" or
-          "not shared", which an empty card only restated. */}
-      {activityVisible && <ActivityStrip userId={profile.user_id as string} hideWhenEmpty />}
+          {/* Absent when empty, for everyone: absence reads as "nothing yet" or
+              "not shared", which an empty card only restated. */}
+          {activityVisible && <ActivityStrip userId={profile.user_id as string} hideWhenEmpty />}
+        </div>
 
-      <BodyProfileCard
-        userId={profile.user_id as string}
-        ownerLens={isOwnProfile ? lens : undefined}
-      />
-
-      <SecureProfileViewer
-        profile={isOwnProfile ? previewFilterProfile(profile, lens) : profile}
-        isOwnProfile={ownView}
-        onEdit={ownView ? onEdit : undefined}
-      />
+        <aside className="flex min-w-0 flex-col gap-6 empty:hidden">
+          {stats}
+          <SecureProfileViewer
+            profile={isOwnProfile ? previewFilterProfile(profile, lens) : profile}
+            isOwnProfile={ownView}
+            onEdit={ownView ? onEdit : undefined}
+          />
+          <BodyProfileCard
+            userId={profile.user_id as string}
+            ownerLens={isOwnProfile ? lens : undefined}
+          />
+        </aside>
+      </div>
     </div>
   );
 }

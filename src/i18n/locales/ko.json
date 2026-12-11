@@ -2271,7 +2271,8 @@
       "note": "나만 볼 수 있습니다. 내 방문은 집계되지 않습니다.",
       "views": "프로필 조회수",
       "clicks": "링크 클릭수",
-      "scans": "QR 스캔수"
+      "scans": "QR 스캔수",
+      "topLinks": "가장 많이 클릭된 링크"
     },
     "linkPage": {
       "title": "링크 페이지",
@@ -2330,7 +2331,9 @@
         "E_ENTITY_TYPE_MISMATCH": "제출할 때 선택한 유형과 맞지 않는 것 같습니다.",
         "generic": "자동 검사를 통과하지 못했습니다."
       }
-    }
+    },
+    "moreActions": "더 보기",
+    "shareShort": "공유"
   },
   "groups": {
     "title": "그룹",

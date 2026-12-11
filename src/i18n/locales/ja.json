@@ -2271,7 +2271,8 @@
       "note": "あなただけに表示されます。自分の訪問は数えません。",
       "views": "プロフィール閲覧数",
       "clicks": "リンクのクリック数",
-      "scans": "QRスキャン数"
+      "scans": "QRスキャン数",
+      "topLinks": "クリック数の多いリンク"
     },
     "linkPage": {
       "title": "リンクページ",
@@ -2330,7 +2331,9 @@
         "E_ENTITY_TYPE_MISMATCH": "投稿時に選んだ種類と一致していないようです。",
         "generic": "自動チェックに通りませんでした。"
       }
-    }
+    },
+    "moreActions": "その他の操作",
+    "shareShort": "共有"
   },
   "groups": {
     "title": "グループ",

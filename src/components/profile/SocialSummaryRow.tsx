@@ -1,85 +1,89 @@
-import { Users, UsersRound, MessageSquare } from '@/components/icons';
+import { Fragment } from 'react';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { useSocialSummary } from '@/hooks/useSocialSummary';
+import { cn } from '@/lib/utils';
 
 interface SocialSummaryRowProps {
   userId: string;
   isOwnProfile: boolean;
   onPostsClick?: () => void;
+  className?: string;
 }
 
-/** Friends / groups / posts counts on the profile Overview. Counts link to their surfaces. */
-export function SocialSummaryRow({ userId, isOwnProfile, onPostsClick }: SocialSummaryRowProps) {
+/**
+ * Friends / groups / posts as one line of counts under the member's name.
+ * Counts link to their surfaces; zero counts are left out.
+ */
+export function SocialSummaryRow({
+  userId,
+  isOwnProfile,
+  onPostsClick,
+  className,
+}: SocialSummaryRowProps) {
   const { data } = useSocialSummary(userId);
 
   const items = [
     {
-      icon: Users,
+      key: 'friends',
       label: data?.friends === 1 ? 'friend' : 'friends',
       count: data?.friends ?? 0,
       note: data?.mutual ? `${data.mutual} mutual` : undefined,
       to: isOwnProfile ? '/hub/friends' : undefined,
     },
     {
-      icon: UsersRound,
+      key: 'groups',
       label: data?.groups === 1 ? 'group' : 'groups',
       count: data?.groups ?? 0,
-      note: undefined,
       to: isOwnProfile ? '/meet/groups?tab=mine' : undefined,
     },
     {
-      icon: MessageSquare,
+      key: 'posts',
       label: data?.posts === 1 ? 'post' : 'posts',
       count: data?.posts ?? 0,
-      note: undefined,
       onClick: onPostsClick,
     },
-  ];
+  ].filter((item) => item.count > 0);
 
-  // Three zero tiles say nothing; hide the row until there is a count to show.
-  if (!data || items.every((item) => item.count === 0)) return null;
+  if (!data || items.length === 0) return null;
+
+  const cls =
+    'inline-flex min-h-0 items-baseline gap-1 rounded-badge text-15 text-muted-foreground no-underline';
+  const linkCls = 'hover:text-foreground hover:underline underline-offset-4';
 
   return (
-    <div className="grid grid-cols-3 gap-2" aria-label="Community summary">
-      {items.map(({ icon: Icon, label, count, note, to, onClick }) => {
+    <p
+      aria-label="Community summary"
+      className={cn('flex flex-wrap items-baseline gap-x-2 gap-y-1', className)}
+    >
+      {items.map(({ key, label, count, note, to, onClick }, i) => {
         const inner = (
           <>
-            <Icon size={16} className="text-muted-foreground" aria-hidden />
-            <span className="text-base font-semibold tabular-nums">{count}</span>
-            <span className="text-13 text-muted-foreground">{label}</span>
-            {note && <span className="text-xs2 text-muted-foreground">{note}</span>}
+            <span className="font-bold tabular-nums text-foreground">{count}</span>
+            <span>{label}</span>
+            {note && <span className="text-13">— {note}</span>}
           </>
         );
-        const cls = 'flex flex-col items-center gap-1 rounded-element bg-card p-4';
-        if (to) {
-          return (
-            <LocalizedLink
-              key={label}
-              to={to}
-              className={`${cls} hover:bg-muted/30 transition-colors`}
-            >
-              {inner}
-            </LocalizedLink>
-          );
-        }
-        if (onClick) {
-          return (
-            <button
-              key={label}
-              type="button"
-              onClick={onClick}
-              className={`${cls} hover:bg-muted/30 transition-colors`}
-            >
-              {inner}
-            </button>
-          );
-        }
         return (
-          <div key={label} className={cls}>
-            {inner}
-          </div>
+          <Fragment key={key}>
+            {i > 0 && (
+              <span aria-hidden="true" className="text-muted-foreground">
+                ·
+              </span>
+            )}
+            {to ? (
+              <LocalizedLink to={to} className={cn(cls, linkCls)}>
+                {inner}
+              </LocalizedLink>
+            ) : onClick ? (
+              <button type="button" onClick={onClick} className={cn(cls, linkCls)}>
+                {inner}
+              </button>
+            ) : (
+              <span className={cls}>{inner}</span>
+            )}
+          </Fragment>
         );
       })}
-    </div>
+    </p>
   );
 }

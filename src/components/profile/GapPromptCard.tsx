@@ -2,7 +2,6 @@ import { profileEditPath, profileEditorSection } from '@/lib/profileEditing';
 import { useState } from 'react';
 import { AtSign, Sparkles, Luggage } from '@/components/icons';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { getProfileGap, dismissPrompt } from '@/lib/profileGaps';
 
@@ -29,41 +28,40 @@ export function GapPromptCard({ profile }: GapPromptCardProps) {
   };
 
   return (
-    <Card className="rounded-container bg-surface-container">
-      <CardContent className="pt-6 flex items-start gap-4">
-        <div className="w-10 h-10 rounded-element bg-muted flex items-center justify-center shrink-0">
-          {prompt.kind === 'username' ? (
-            <AtSign size={18} aria-hidden="true" />
-          ) : prompt.kind === 'travel' ? (
-            <Luggage size={18} aria-hidden="true" />
-          ) : (
-            <Sparkles size={18} aria-hidden="true" />
-          )}
-        </div>
-        <div className="flex-1">
-          <p className="font-semibold">{prompt.title}</p>
-          <p className="text-13 text-muted-foreground">{prompt.body}</p>
-          <div className="flex gap-2 mt-4">
-            <Button
-              size="sm"
-              className="rounded-element"
-              onClick={() => navigate(profileEditPath(profile.user_id as string, profileEditorSection(prompt.section) ?? 'profile'))}
-            >
-              {prompt.cta}
-            </Button>
-            {prompt.kind !== 'username' && (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="rounded-element"
-                onClick={() => dismiss(prompt.kind)}
-              >
-                Later
-              </Button>
-            )}
-          </div>
-        </div>
-      </CardContent>
-    </Card>
+    <div className="flex flex-wrap items-center gap-4 rounded-container border border-dashed border-border p-4">
+      <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted">
+        {prompt.kind === 'username' ? (
+          <AtSign size={18} aria-hidden="true" />
+        ) : prompt.kind === 'travel' ? (
+          <Luggage size={18} aria-hidden="true" />
+        ) : (
+          <Sparkles size={18} aria-hidden="true" />
+        )}
+      </div>
+      <div className="min-w-0 flex-1 basis-48">
+        <p className="font-bold">{prompt.title}</p>
+        <p className="text-13 text-muted-foreground">{prompt.body}</p>
+      </div>
+      <div className="ms-auto flex gap-2">
+        {prompt.kind !== 'username' && (
+          <Button variant="ghost" size="sm" onClick={() => dismiss(prompt.kind)}>
+            Later
+          </Button>
+        )}
+        <Button
+          size="sm"
+          onClick={() =>
+            navigate(
+              profileEditPath(
+                profile.user_id as string,
+                profileEditorSection(prompt.section) ?? 'profile',
+              ),
+            )
+          }
+        >
+          {prompt.cta}
+        </Button>
+      </div>
+    </div>
   );
 }

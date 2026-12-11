@@ -2271,7 +2271,8 @@
       "note": "仅你可见。你自己的访问不计入。",
       "views": "主页浏览",
       "clicks": "链接点击",
-      "scans": "二维码扫描"
+      "scans": "二维码扫描",
+      "topLinks": "点击最多的链接"
     },
     "linkPage": {
       "title": "链接页",
@@ -2330,7 +2331,9 @@
         "E_ENTITY_TYPE_MISMATCH": "这似乎与你提交时选择的类型不符。",
         "generic": "未通过自动检查。"
       }
-    }
+    },
+    "moreActions": "更多操作",
+    "shareShort": "分享"
   },
   "groups": {
     "title": "群组",

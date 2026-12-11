@@ -2454,7 +2454,8 @@
       "note": "Nur du siehst das. Deine eigenen Besuche zählen nicht.",
       "views": "Profilaufrufe",
       "clicks": "Link-Klicks",
-      "scans": "QR-Scans"
+      "scans": "QR-Scans",
+      "topLinks": "Meistgeklickte Links"
     },
     "linkPage": {
       "title": "Linkseite",
@@ -2513,7 +2514,9 @@
         "E_ENTITY_TYPE_MISMATCH": "Das passt nicht zu dem Typ, als den du es eingereicht hast.",
         "generic": "Es hat eine automatische Prüfung nicht bestanden."
       }
-    }
+    },
+    "moreActions": "Weitere Aktionen",
+    "shareShort": "Teilen"
   },
   "groups": {
     "title": "Gruppen",
