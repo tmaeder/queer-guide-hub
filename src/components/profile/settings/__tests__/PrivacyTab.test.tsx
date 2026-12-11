@@ -248,10 +248,13 @@ describe('PrivacyTab', () => {
     expect(document.activeElement).toBe(screen.getByRole('combobox', { name: /about you/i }));
   });
 
-  it('friends: number only or hide, never a list; defaults to number only', async () => {
+  it('friends: list, number only or hide; defaults to number only', async () => {
     const onPrivacyChange = renderTab();
+    expect(screen.getByRole('combobox', { name: /show friends as/i })).toHaveTextContent(
+      'Number only',
+    );
     const listbox = await openSelect(/show friends as/i);
-    expect(optionNames(listbox)).toEqual(['Number only', 'Hide']);
+    expect(optionNames(listbox)).toEqual(['List', 'Number only', 'Hide']);
     await userEvent.click(within(listbox).getByRole('option', { name: 'Hide' }));
     expect(onPrivacyChange).toHaveBeenCalledWith('friends_display', 'hidden');
   });

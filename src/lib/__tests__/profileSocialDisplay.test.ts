@@ -13,7 +13,8 @@ describe('profileSocialDisplay', () => {
 
   it('reads valid choices and ignores anything else', () => {
     expect(friendsDisplay({ friends_display: 'hidden' })).toBe('hidden');
-    expect(friendsDisplay({ friends_display: 'list' })).toBe('count');
+    expect(friendsDisplay({ friends_display: 'list' })).toBe('list');
+    expect(friendsDisplay({ friends_display: 'everyone' })).toBe('count');
     expect(groupsDisplay({ groups_display: 'count' })).toBe('count');
     expect(groupsDisplay({ groups_display: 'hidden' })).toBe('hidden');
     expect(groupsDisplay({ groups_display: 'everything' })).toBe('list');
@@ -40,7 +41,7 @@ describe(`migration ${MIGRATION}`, () => {
   const groups = fn('api_private.get_user_groups');
 
   it('the gate uses the same defaults as the client', () => {
-    expect(gate).toMatch(/v_fd not in \('count', 'hidden'\) then v_fd := 'count'/);
+    expect(gate).toMatch(/v_fd not in \('list', 'count', 'hidden'\) then v_fd := 'count'/);
     expect(gate).toMatch(/v_gd not in \('list', 'count', 'hidden'\) then v_gd := 'list'/);
   });
 
@@ -76,5 +77,27 @@ describe(`migration ${MIGRATION}`, () => {
     expect(sql).not.toMatch(
       /grant execute on function api_private\.profile_social_access\(uuid\) to (anon|authenticated)/,
     );
+  });
+
+  it('friend list: empty unless the member lists friends', () => {
+    const friends = fn('public.get_user_friends');
+    expect(friends).toMatch(/api_private\.profile_social_access\(p_user_id\)/);
+    expect(friends).toMatch(
+      /not v_full and v_access ->> 'friends_display' <> 'list' then\s+return '\[\]'::jsonb;/,
+    );
+  });
+
+  it('friend list: each friend must consent, and blocks and test accounts are left out', () => {
+    const friends = fn('public.get_user_friends');
+    // The friend's own gate decides whether this viewer may see them listed.
+    expect(friends).toMatch(
+      /api_private\.profile_social_access\(f\.friend_id\) ->> 'friends_display',\s+'hidden'\) <> 'hidden'/,
+    );
+    expect(friends).toMatch(/b\.user_id = v_viewer and b\.target_user_id = f\.friend_id/);
+    expect(friends).toMatch(/b\.user_id = p_user_id and b\.target_user_id = f\.friend_id/);
+    expect(friends).toMatch(/not api_private\.test_account_hidden\(f\.friend_id\)/);
+    // Names and avatars only, capped.
+    expect(friends).toMatch(/limit 200/);
+    expect(friends).not.toMatch(/'email'|'phone'|date_of_birth/);
   });
 });

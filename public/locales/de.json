@@ -2401,7 +2401,8 @@
       "travel": "Reisen",
       "activity": "Aktivität",
       "dating": "Dating",
-      "groups": "Gruppen"
+      "groups": "Gruppen",
+      "friends": "Freunde"
     },
     "share": "Profil teilen",
     "report": "Profil melden",
@@ -2516,7 +2517,15 @@
       }
     },
     "moreActions": "Weitere Aktionen",
-    "shareShort": "Teilen"
+    "shareShort": "Teilen",
+    "friends": {
+      "hidden": "Freunde bei dieser Sichtbarkeit ausgeblendet.",
+      "countNone": "Noch keine Freunde.",
+      "countOne": "1 Freund*in.",
+      "countMany": "{{count}} Freund*innen.",
+      "noneListed": "Keine Freund*innen zum Anzeigen.",
+      "previewNote": "Andere sehen nur Freund*innen, die ihnen ihre eigenen Freunde zeigen."
+    }
   },
   "groups": {
     "title": "Gruppen",
@@ -4109,7 +4118,7 @@
       "groupWhatYouSee": "Was du siehst",
       "friendsDisplay": {
         "label": "Freunde anzeigen als",
-        "description": "Sichtbar für alle, die deine Aktivität sehen dürfen. Deine Freunde werden nie mit Namen aufgelistet."
+        "description": "Sichtbar für alle, die deine Aktivität sehen dürfen. Freund*innen erscheinen nur bei Leuten, denen sie ihre eigenen Freunde zeigen."
       },
       "groupsDisplay": {
         "label": "Gruppen anzeigen als",

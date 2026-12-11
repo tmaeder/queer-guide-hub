@@ -8,7 +8,7 @@ import type { ProfileLens } from '@/lib/profileLens';
 import { useAuth } from '@/hooks/useAuth';
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { useUserGroups } from '@/hooks/useUserGroups';
-import { useProfileGroupsDisplay } from '@/hooks/useProfileGroupsDisplay';
+import { useProfileSocialDisplay } from '@/hooks/useProfileSocialDisplay';
 import { useGroups, type Group } from '@/hooks/useGroups';
 import { useTranslation } from 'react-i18next';
 
@@ -42,7 +42,7 @@ export function GroupsTab({
   } = useGroups();
 
   // What the member chose to show (list / count / hidden), for this viewer.
-  const display = useProfileGroupsDisplay(userId, isOwnProfile, lens, privacySettings);
+  const display = useProfileSocialDisplay(userId, isOwnProfile, lens, privacySettings).groups;
   if (display.mode === 'hidden') {
     return (
       <p className="py-8 text-center text-13 text-muted-foreground">

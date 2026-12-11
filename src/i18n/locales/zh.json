@@ -2218,7 +2218,8 @@
       "travel": "旅行",
       "activity": "动态",
       "dating": "约会",
-      "groups": "群组"
+      "groups": "群组",
+      "friends": "好友"
     },
     "share": "分享个人资料",
     "report": "举报个人资料",
@@ -2333,7 +2334,15 @@
       }
     },
     "moreActions": "更多操作",
-    "shareShort": "分享"
+    "shareShort": "分享",
+    "friends": {
+      "hidden": "在此可见范围内好友已隐藏。",
+      "countNone": "还没有好友。",
+      "countOne": "1 位好友。",
+      "countMany": "{{count}} 位好友。",
+      "noneListed": "没有可显示的好友。",
+      "previewNote": "其他人只能看到愿意向他们展示自己好友的好友。"
+    }
   },
   "groups": {
     "title": "群组",
@@ -4109,7 +4118,7 @@
       "groupWhatYouSee": "你会看到什么",
       "friendsDisplay": {
         "label": "好友显示方式",
-        "description": "对可查看你动态的人显示。好友姓名永远不会被列出。"
+        "description": "对可查看你动态的人显示。好友只会显示给其允许查看自己好友的人。"
       },
       "groupsDisplay": {
         "label": "群组显示方式",

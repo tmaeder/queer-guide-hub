@@ -351,7 +351,7 @@ export function PrivacyTab({ formData, onPrivacyChange, focusField }: PrivacyTab
                   })}
                   description={t('settings.privacy.friendsDisplay.description', {
                     defaultValue:
-                      'Shown to whoever can see your Activity. Your friends are never listed by name.',
+                      'Shown to whoever can see your Activity. A friend is only listed to people they let see their own friends.',
                   })}
                   value={friendsDisplay(ps)}
                   options={FRIENDS_DISPLAYS.map((v) => ({ value: v, label: displayLabel[v] }))}

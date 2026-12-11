@@ -93,6 +93,9 @@ vi.mock('@/components/profile/tabs/TravelTab', () => ({
 vi.mock('@/hooks/useFootprintStats', () => ({
   usePublicFootprint: () => ({ shared: state.travelShared, isLoading: false }),
 }));
+vi.mock('@/hooks/useUserFriends', () => ({
+  useUserFriends: () => ({ friends: [], isLoading: false }),
+}));
 vi.mock('@/hooks/useUserGroups', () => ({
   useUserGroups: () => ({ groups: [], isLoading: false }),
 }));

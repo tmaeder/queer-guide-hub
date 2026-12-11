@@ -2218,7 +2218,8 @@
       "travel": "여행",
       "activity": "활동",
       "dating": "데이팅",
-      "groups": "그룹"
+      "groups": "그룹",
+      "friends": "친구"
     },
     "share": "프로필 공유",
     "report": "프로필 신고",
@@ -2333,7 +2334,15 @@
       }
     },
     "moreActions": "더 보기",
-    "shareShort": "공유"
+    "shareShort": "공유",
+    "friends": {
+      "hidden": "이 공개 범위에서는 친구가 숨겨집니다.",
+      "countNone": "아직 친구가 없습니다.",
+      "countOne": "친구 1명.",
+      "countMany": "친구 {{count}}명.",
+      "noneListed": "표시할 친구가 없습니다.",
+      "previewNote": "다른 사람에게는 자기 친구를 보여주는 친구만 표시됩니다."
+    }
   },
   "groups": {
     "title": "그룹",
@@ -4109,7 +4118,7 @@
       "groupWhatYouSee": "내가 보는 것",
       "friendsDisplay": {
         "label": "친구 표시 방식",
-        "description": "내 활동을 볼 수 있는 사람에게 표시됩니다. 친구 이름은 절대 목록으로 표시되지 않습니다."
+        "description": "내 활동을 볼 수 있는 사람에게 표시됩니다. 친구는 자신의 친구 목록을 보여주는 사람에게만 표시됩니다."
       },
       "groupsDisplay": {
         "label": "그룹 표시 방식",

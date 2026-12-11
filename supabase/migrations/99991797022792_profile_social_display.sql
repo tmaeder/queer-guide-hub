@@ -11,10 +11,17 @@
 --
 -- Two new privacy_settings keys say what is shown (owners already write the
 -- privacy_settings column; no grant changes):
---   friends_display  'count' | 'hidden'          default 'count'
---   groups_display   'list'  | 'count' | 'hidden' default 'list'
--- There is no friend LIST: a list of names would out the friends, not just the
--- member. The defaults reproduce today's behaviour.
+--   friends_display  'list' | 'count' | 'hidden'  default 'count'
+--   groups_display   'list' | 'count' | 'hidden'  default 'list'
+-- The defaults reproduce today's behaviour.
+--
+-- A friend list names OTHER people, and showing that two members are friends
+-- can out the friend. So get_user_friends lists a friend only when that friend
+-- would let this viewer see their own friends: their profile_visibility,
+-- social_visibility and friends_display <> 'hidden' all allow it (the same gate
+-- applied to the friend), and nobody involved has blocked anyone. A friend who
+-- keeps their connections private is left out of everyone else's list; the
+-- count still includes them.
 --
 -- social_visibility still decides who sees any of it.
 --
@@ -61,7 +68,7 @@ begin
   v_is_admin := public.has_role_jwt('admin'::public.app_role);
 
   v_fd := v_ps ->> 'friends_display';
-  if v_fd is null or v_fd not in ('count', 'hidden') then v_fd := 'count'; end if;
+  if v_fd is null or v_fd not in ('list', 'count', 'hidden') then v_fd := 'count'; end if;
   v_gd := v_ps ->> 'groups_display';
   if v_gd is null or v_gd not in ('list', 'count', 'hidden') then v_gd := 'list'; end if;
 
@@ -262,6 +269,90 @@ begin
 end;
 $function$;
 
+-- ── 4. Friend list: only when the member lists friends, and only friends who
+--       let this viewer see their own connections ─────────────────────────────
+create or replace function public.get_user_friends(p_user_id uuid)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path to ''
+as $function$
+declare
+  v_viewer uuid := auth.uid();
+  v_access jsonb;
+  v_full   boolean;
+begin
+  v_access := api_private.profile_social_access(p_user_id);
+  if v_access is null then
+    return '[]'::jsonb;
+  end if;
+  v_full := (v_access ->> 'full')::boolean;
+  if not v_full and v_access ->> 'friends_display' <> 'list' then
+    return '[]'::jsonb;
+  end if;
+
+  return (
+    with owner_friends as (
+      select distinct
+             case when ur.user_id = p_user_id then ur.target_user_id else ur.user_id end as friend_id
+        from public.user_relationships ur
+       where ur.relationship_type = 'friend'
+         and ur.status = 'accepted'
+         and (ur.user_id = p_user_id or ur.target_user_id = p_user_id)
+    ),
+    listed as (
+      select f.friend_id
+        from owner_friends f
+       where not exists (
+               select 1 from public.user_relationships b
+                where b.relationship_type = 'block'
+                  and ((b.user_id = p_user_id and b.target_user_id = f.friend_id)
+                    or (b.user_id = f.friend_id and b.target_user_id = p_user_id))
+             )
+         and not api_private.test_account_hidden(f.friend_id)
+         -- Viewer and friend have not blocked each other.
+         and (v_viewer is null
+              or v_viewer = f.friend_id
+              or not exists (
+                select 1 from public.user_relationships b
+                 where b.relationship_type = 'block'
+                   and ((b.user_id = v_viewer and b.target_user_id = f.friend_id)
+                     or (b.user_id = f.friend_id and b.target_user_id = v_viewer))
+              ))
+         -- The friend's consent: they would let this viewer see their own
+         -- friends. The owner viewing their own list sees everyone.
+         and (v_viewer = p_user_id
+              or coalesce(
+                   api_private.profile_social_access(f.friend_id) ->> 'friends_display',
+                   'hidden') <> 'hidden')
+    )
+    select coalesce(jsonb_agg(jsonb_build_object(
+             'user_id',      p.user_id,
+             'display_name', p.display_name,
+             'username',     p.username,
+             'avatar_url',   p.avatar_url
+           ) order by lower(coalesce(p.display_name, p.username, '')), p.user_id), '[]'::jsonb)
+      from (
+        select p.user_id, p.display_name, p.username, p.avatar_url
+          from listed l
+          join public.profiles p on p.user_id = l.friend_id
+         order by lower(coalesce(p.display_name, p.username, '')), p.user_id
+         limit 200
+      ) p
+  );
+end;
+$function$;
+
+comment on function public.get_user_friends(uuid) is
+  'Friends shown on a member''s profile: empty unless the viewer may see the '
+  'member''s friends and the member lists them. Lists only friends who would '
+  'let this viewer see their own friends (consent), never blocked or hidden '
+  'test accounts. Up to 200, by name.';
+
+revoke all on function public.get_user_friends(uuid) from public;
+grant execute on function public.get_user_friends(uuid) to anon, authenticated, service_role;
+
 -- ── 4. Postconditions ───────────────────────────────────────────────────────
 do $verify$
 declare
@@ -278,12 +369,18 @@ begin
     raise exception 'get_user_groups must check profile_social_access and groups_display';
   end if;
 
-  -- All three stay SECURITY DEFINER (they read rows RLS would hide).
+  v_src := pg_get_functiondef('public.get_user_friends(uuid)'::regprocedure);
+  if position('api_private.profile_social_access(f.friend_id)' in v_src) = 0 then
+    raise exception 'get_user_friends must check each friend''s own consent';
+  end if;
+
+  -- All stay SECURITY DEFINER (they read rows RLS would hide).
   if exists (
     select 1 from pg_proc
      where oid in ('api_private.profile_social_access(uuid)'::regprocedure,
                    'public.get_user_social_counts(uuid)'::regprocedure,
-                   'api_private.get_user_groups(uuid)'::regprocedure)
+                   'api_private.get_user_groups(uuid)'::regprocedure,
+                   'public.get_user_friends(uuid)'::regprocedure)
        and not prosecdef
   ) then
     raise exception 'profile social functions must be SECURITY DEFINER';
@@ -307,6 +404,9 @@ begin
   end if;
   if api_private.get_user_groups('00000000-0000-0000-0000-000000000000'::uuid) <> '[]'::jsonb then
     raise exception 'get_user_groups must return [] for an unknown user';
+  end if;
+  if public.get_user_friends('00000000-0000-0000-0000-000000000000'::uuid) <> '[]'::jsonb then
+    raise exception 'get_user_friends must return [] for an unknown user';
   end if;
 end
 $verify$;

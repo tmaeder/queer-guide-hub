@@ -129,7 +129,7 @@ export default function ProfilePage() {
   const visitorId = isOwnProfile ? undefined : targetUserId;
   const footprint = usePublicFootprint(visitorId);
   const groups = useUserGroups(visitorId);
-  // Groups the member shows as a count only are not in the list above.
+  // Friends and groups the member shows (as a list or a number) also fill the tab.
   const socialSummary = useSocialSummary(visitorId);
   const reviews = useUserReviews(visitorId);
   const posts = useUserPostCount(visitorId);
@@ -140,7 +140,11 @@ export default function ProfilePage() {
     groups.isLoading ||
     reviews.isLoading ||
     socialSummary.isLoading ||
-    groups.groups.length + (socialSummary.data?.groups ?? 0) + (reviews.data?.length ?? 0) > 0;
+    groups.groups.length +
+      (socialSummary.data?.groups ?? 0) +
+      (socialSummary.data?.friends ?? 0) +
+      (reviews.data?.length ?? 0) >
+      0;
   const editSection = ownView && searchParams.get('edit') === 'avatar' ? 'avatar' : null;
   const tab: ProfileTab =
     (TABS as readonly string[]).includes(params.tab ?? '') &&

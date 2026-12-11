@@ -6,17 +6,18 @@
  * 99991797022792_profile_social_display.sql) reads the same keys with the same
  * defaults — keep the two in sync.
  *
- * There is no friend list on purpose: a list of names would out the friends.
+ * A friend list names other people, so the server lists only friends who would
+ * let the viewer see their own friends (get_user_friends).
  */
-export type FriendsDisplay = 'count' | 'hidden';
+export type FriendsDisplay = 'list' | 'count' | 'hidden';
 export type GroupsDisplay = 'list' | 'count' | 'hidden';
 
-export const FRIENDS_DISPLAYS: readonly FriendsDisplay[] = ['count', 'hidden'];
+export const FRIENDS_DISPLAYS: readonly FriendsDisplay[] = ['list', 'count', 'hidden'];
 export const GROUPS_DISPLAYS: readonly GroupsDisplay[] = ['list', 'count', 'hidden'];
 
 export function friendsDisplay(ps: Record<string, unknown> | null | undefined): FriendsDisplay {
   const v = ps?.friends_display;
-  return v === 'hidden' ? 'hidden' : 'count';
+  return v === 'list' || v === 'hidden' ? v : 'count';
 }
 
 export function groupsDisplay(ps: Record<string, unknown> | null | undefined): GroupsDisplay {

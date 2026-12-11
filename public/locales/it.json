@@ -2218,7 +2218,8 @@
       "travel": "Viaggi",
       "activity": "Attività",
       "dating": "Incontri",
-      "groups": "Gruppi"
+      "groups": "Gruppi",
+      "friends": "Amicizie"
     },
     "share": "Condividi profilo",
     "report": "Segnala profilo",
@@ -2333,7 +2334,15 @@
       }
     },
     "moreActions": "Altre azioni",
-    "shareShort": "Condividi"
+    "shareShort": "Condividi",
+    "friends": {
+      "hidden": "Amicizie nascoste a questa visibilità.",
+      "countNone": "Ancora nessuna amicizia.",
+      "countOne": "1 amicizia.",
+      "countMany": "{{count}} amicizie.",
+      "noneListed": "Nessuna amicizia da mostrare.",
+      "previewNote": "Gli altri vedono solo le amicizie che mostrano loro le proprie amicizie."
+    }
   },
   "groups": {
     "title": "Gruppi",
@@ -4109,7 +4118,7 @@
       "groupWhatYouSee": "Cosa vedi",
       "friendsDisplay": {
         "label": "Mostra le amicizie come",
-        "description": "Visibile a chi può vedere la tua attività. Le tue amicizie non vengono mai elencate per nome."
+        "description": "Visibile a chi può vedere la tua attività. Un'amicizia compare solo a chi può vedere le sue amicizie."
       },
       "groupsDisplay": {
         "label": "Mostra i gruppi come",
