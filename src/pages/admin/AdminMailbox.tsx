@@ -3,7 +3,13 @@ import { TrackLoader } from '@/components/transit/TrackLoader';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Mail, Send, Trash2, Plus } from '@/components/icons';
 import { toast } from 'sonner';
-import { untypedFrom } from '@/integrations/supabase/untyped';
+import { untypedFrom, untypedRpc } from '@/integrations/supabase/untyped';
+import {
+  StaffReplyDialog,
+  StaffReplyHistory,
+  type StaffReply,
+  type StaffReplyTarget,
+} from '@/components/admin/StaffReplyDialog';
 import { useAuth } from '@/hooks/useAuth';
 import { useAdminRoles } from '@/hooks/useAdminRoles';
 import { Button } from '@/components/ui/button';
@@ -55,12 +61,20 @@ interface PublicEmail {
   body_text: string | null;
   received_at: string;
   channel?: string;
+  source_type?: 'email' | 'contact' | 'report';
+  source_id?: string;
+  reply_address?: string;
+  can_reply?: boolean;
+  ai_extraction?: { reply_to?: string };
 }
 
 interface StaffUser {
   user_id: string;
   name: string;
 }
+
+const validReplyAddress = (value: string) =>
+  /^[^\s<>@,;]+@[^\s<>@,;]+\.[^\s<>@,;]+$/.test(value) && value.length <= 254;
 
 type Tab = 'inbox' | 'sent' | 'drafts';
 
@@ -105,6 +119,8 @@ export default function AdminMailbox() {
   const qc = useQueryClient();
   const [tab, setTab] = useState<Tab>('inbox');
   const [composeOpen, setComposeOpen] = useState(false);
+  const [replyTarget, setReplyTarget] = useState<StaffReplyTarget | null>(null);
+  const [internalReply, setInternalReply] = useState<AdminMessage | null>(null);
 
   const key = ['admin-messages', uid];
 
@@ -128,12 +144,15 @@ export default function AdminMailbox() {
     refetchInterval: 30_000,
     queryFn: async () => {
       const { data, error } = await untypedFrom('email_ingestions')
-        .select('id, from_address, to_address, subject, body_text, received_at')
+        .select('id, from_address, to_address, subject, body_text, received_at, ai_extraction')
         .eq('ai_extraction->>source', 'public_admin_email')
         .order('received_at', { ascending: false })
         .limit(200);
       if (error) throw error;
-      return (data ?? []) as PublicEmail[];
+      return ((data ?? []) as PublicEmail[]).map((email) => {
+        const address = email.ai_extraction?.reply_to || email.from_address;
+        return { ...email, reply_address: address, can_reply: validReplyAddress(address) };
+      });
     },
   });
 
@@ -158,6 +177,10 @@ export default function AdminMailbox() {
         }>
       ).map((form): PublicEmail => ({
         id: `contact-${form.id}`,
+        source_type: 'contact',
+        source_id: form.id,
+        reply_address: form.email,
+        can_reply: validReplyAddress(form.email),
         from_address: `${form.name} <${form.email}>`,
         to_address: '',
         subject: `Contact: ${form.category}`,
@@ -174,7 +197,7 @@ export default function AdminMailbox() {
     refetchInterval: 30_000,
     queryFn: async () => {
       const { data, error } = await untypedFrom('community_submissions')
-        .select('id, content_type, data, submitted_at')
+        .select('id, content_type, data, submitted_at, submitted_by')
         .in('content_type', ['feedback', 'correction'])
         .order('submitted_at', { ascending: false })
         .limit(200);
@@ -185,16 +208,36 @@ export default function AdminMailbox() {
           content_type: string;
           data: Record<string, unknown>;
           submitted_at: string;
+          submitted_by?: string | null;
         }>
       ).map((form): PublicEmail => ({
         id: `report-${form.id}`,
-        from_address: String(form.data.contact_email || 'Anonymous'),
+        source_type: 'report',
+        source_id: form.id,
+        reply_address: String(
+          form.data?.contact_email || (form.submitted_by ? 'Submitter account email' : ''),
+        ),
+        can_reply: !!(form.data?.contact_email || form.submitted_by),
+        from_address: String(
+          form.data?.contact_email || (form.submitted_by ? 'Registered member' : 'Anonymous'),
+        ),
         to_address: '',
-        subject: String(form.data.title || 'Report'),
-        body_text: String(form.data.description || form.data.message || ''),
+        subject: String(form.data?.title || 'Report'),
+        body_text: String(form.data?.description || form.data?.message || ''),
         received_at: form.submitted_at,
-        channel: `${form.content_type === 'correction' ? 'Correction' : 'Feedback'} form · ${String(form.data.category || 'other')}`,
+        channel: `${form.content_type === 'correction' ? 'Correction' : 'Feedback'} form · ${String(form.data?.category || 'other')}`,
       }));
+    },
+  });
+
+  const replies = useQuery({
+    queryKey: ['staff-message-replies', uid],
+    enabled: !!uid && isAdmin,
+    refetchInterval: 15_000,
+    queryFn: async () => {
+      const { data, error } = await untypedRpc<StaffReply[]>('staff_reply_list');
+      if (error) throw error;
+      return data ?? [];
     },
   });
 
@@ -339,6 +382,36 @@ export default function AdminMailbox() {
                     <p className="mt-4 whitespace-pre-wrap break-words text-13">
                       {email.body_text || '(empty message)'}
                     </p>
+                    <StaffReplyHistory
+                      replies={(replies.data ?? []).filter(
+                        (reply) =>
+                          reply.source_type === (email.source_type ?? 'email') &&
+                          reply.source_id === (email.source_id ?? email.id),
+                      )}
+                    />
+                    {email.can_reply !== false ? (
+                      <Button
+                        size="sm"
+                        className="mt-4"
+                        onClick={() =>
+                          setReplyTarget({
+                            source_type: email.source_type ?? 'email',
+                            source_id: email.source_id ?? email.id,
+                            subject: email.subject,
+                            reply_address:
+                              email.reply_address ||
+                              email.ai_extraction?.reply_to ||
+                              email.from_address,
+                          })
+                        }
+                      >
+                        Reply
+                      </Button>
+                    ) : (
+                      <p className="mt-4 text-13 text-muted-foreground">
+                        No reply address supplied.
+                      </p>
+                    )}
                   </details>
                 </li>
               ))}
@@ -347,6 +420,47 @@ export default function AdminMailbox() {
             <AdminEmpty noun="incoming messages" />
           )}
         </section>
+      )}
+
+      {isAdmin && replies.isError && (
+        <p role="alert" className="text-13 text-destructive">
+          Could not load reply history. Refresh before sending another reply.
+        </p>
+      )}
+      {tab === 'sent' && isAdmin && (
+        <section aria-label="Sent email replies">
+          <h2 className="text-13 font-semibold">Email replies</h2>
+          <StaffReplyHistory
+            replies={(replies.data ?? []).filter((reply) => reply.sender_id === uid)}
+          />
+        </section>
+      )}
+      {replyTarget && (
+        <StaffReplyDialog
+          key={`${replyTarget.source_type}-${replyTarget.source_id}`}
+          target={replyTarget}
+          onClose={() => setReplyTarget(null)}
+          onSaved={() => qc.invalidateQueries({ queryKey: ['staff-message-replies', uid] })}
+        />
+      )}
+      {internalReply && (
+        <ComposeDialog
+          key={internalReply.id}
+          open
+          onOpenChange={(open) => {
+            if (!open) setInternalReply(null);
+          }}
+          staff={staff ?? []}
+          senderId={uid}
+          onSent={() => qc.invalidateQueries({ queryKey: key })}
+          initialRecipient={internalReply.sender_id}
+          initialSubject={
+            /^re:/i.test(internalReply.subject ?? '')
+              ? (internalReply.subject ?? '')
+              : `Re: ${internalReply.subject || 'your message'}`
+          }
+          threadId={internalReply.thread_id ?? internalReply.id}
+        />
       )}
 
       {isLoading ? (
@@ -394,6 +508,19 @@ export default function AdminMailbox() {
                     <p className="mt-1 whitespace-pre-wrap text-13 text-muted-foreground">
                       {m.body}
                     </p>
+                    {tab === 'inbox' && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="mt-2"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          setInternalReply(m);
+                        }}
+                      >
+                        Reply
+                      </Button>
+                    )}
                   </div>
                   <Button
                     size="sm"
@@ -423,15 +550,21 @@ function ComposeDialog({
   staff,
   senderId,
   onSent,
+  initialRecipient = '',
+  initialSubject = '',
+  threadId,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
   staff: StaffUser[];
   senderId: string;
   onSent: () => void;
+  initialRecipient?: string;
+  initialSubject?: string;
+  threadId?: string;
 }) {
-  const [recipient, setRecipient] = useState('');
-  const [subject, setSubject] = useState('');
+  const [recipient, setRecipient] = useState(initialRecipient);
+  const [subject, setSubject] = useState(initialSubject);
   const [body, setBody] = useState('');
 
   const send = useMutation({
@@ -443,6 +576,7 @@ function ComposeDialog({
         subject: subject.trim() || null,
         body: body.trim(),
         is_draft: asDraft,
+        ...(threadId ? { thread_id: threadId } : {}),
       });
       if (error) throw error;
     },
@@ -459,14 +593,16 @@ function ComposeDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogTrigger asChild>
-        <Button size="sm">
-          <Plus className="mr-1 h-4 w-4" /> New message
-        </Button>
-      </DialogTrigger>
+      {!initialRecipient && (
+        <DialogTrigger asChild>
+          <Button size="sm">
+            <Plus className="mr-1 h-4 w-4" /> New message
+          </Button>
+        </DialogTrigger>
+      )}
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>New message</DialogTitle>
+          <DialogTitle>{initialRecipient ? 'Reply to staff message' : 'New message'}</DialogTitle>
         </DialogHeader>
         <div className="flex flex-col gap-2">
           <Select value={recipient} onValueChange={setRecipient}>
