@@ -200,11 +200,22 @@ Per-job failures only warn there, because auto-pause already acts on them.
     (priority 10; the only consumer of `pipeline_steps`, so the stepper for
     every DAG) and `lavenderatlas_weekly_sync`. A dispatcher firing while the
     previous dispatch is still open is skipped rather than run beside it.
+  - the two fan-out commands, split (`99991797022327_job_runtime_fanout_split.sql`).
+    A runtime job is one call, so `news_orphan_reclaim` (two functions per
+    firing) keeps `pipeline-enrich-news` and gains `news_quality_reclaim` for
+    `pipeline-quality-enhance`, and `classify_new_content` (one call per
+    table) keeps `venues` and gains `classify_new_content_events`,
+    `_personalities` and `_marketplace`. Each part keeps its parent's
+    schedule. A postcondition refuses a half-split, which would drop a call
+    or make one twice. Rolling back means reverting the parent and disabling
+    its parts.
 - Every target must accept the internal secret the runner sends.
   `_tests/job-runtime-targets-accept-internal-secret.test.ts` reads every
   function a job runtime migration names and fails if its source never
   reaches `requireInternalOrAdmin`, `requireAdmin` or `hasInternalSecret`, or
-  if it has no source in the repository.
+  if it has no source in the repository. It reads the function's files and,
+  one level deep, the `_shared` modules they import, since some functions
+  authenticate through a shared server (`serveEnrichment`).
 - **Next:** adopt the rest of the HTTP-dispatching automations, family by
   family, comparing each family's partial rate and duration before and after.
 - **Later:**

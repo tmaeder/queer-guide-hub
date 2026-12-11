@@ -38,6 +38,7 @@ const MIG_N = resolve(ROOT, 'supabase/migrations/99991797020874_job_runtime_ops_
 const MIG_O = resolve(ROOT, 'supabase/migrations/99991797021105_job_runtime_member_messaging.sql');
 const MIG_P = resolve(ROOT, 'supabase/migrations/99991797021687_job_runtime_repair_backfills.sql');
 const MIG_Q = resolve(ROOT, 'supabase/migrations/99991797021885_job_runtime_dag_engine.sql');
+const MIG_R = resolve(ROOT, 'supabase/migrations/99991797022327_job_runtime_fanout_split.sql');
 const STUBS = resolve(__dirname, 'fixtures/jobRuntimeStubs.sql');
 
 let db: PGlite;
@@ -266,11 +267,24 @@ beforeAll(async () => {
         55000,
       ),
     ],
-    // Posts once per table: four jobs in one command, so never adopted.
+    // Posts once per table: four calls in one command. The adopt function
+    // refuses it; 99991797022327 splits it into one row per table.
     [
       'classify_new_content',
       'backfill-llm-enrich',
+      `SELECT net.http_post(url := 'https://x.supabase.co/functions/v1/backfill-llm-enrich', body := jsonb_build_object('target', t, 'batch_size', 10), timeout_milliseconds := 120000) FROM unnest(ARRAY['venues','events','personalities','marketplace']) AS t`,
+    ],
+    // The same fan-out shape on a row no migration names: stays on cron.
+    [
+      'fanout_probe',
+      'backfill-llm-enrich',
       `SELECT net.http_post(url := 'https://x.supabase.co/functions/v1/backfill-llm-enrich', body := jsonb_build_object('target', t, 'batch_size', 10), timeout_milliseconds := 120000) FROM unnest(ARRAY['venues','events']) AS t`,
+    ],
+    // Two functions in one statement; 99991797022327 splits it.
+    [
+      'news_orphan_reclaim',
+      'pipeline-enrich-news',
+      `SELECT public.automation_http_post(url := 'https://x.supabase.co/functions/v1/pipeline-enrich-news', body := '{"batch_size":20,"concurrency":4}'::jsonb, timeout_milliseconds := 60000), public.automation_http_post(url := 'https://x.supabase.co/functions/v1/pipeline-quality-enhance', body := '{"batch_size":24,"concurrency":6}'::jsonb, timeout_milliseconds := 170000);`,
     ],
     // Ops refreshes (99991797020874).
     [
@@ -355,6 +369,7 @@ beforeAll(async () => {
   const o = readFileSync(MIG_O, 'utf8');
   const pp = readFileSync(MIG_P, 'utf8');
   const q = readFileSync(MIG_Q, 'utf8');
+  const rr = readFileSync(MIG_R, 'utf8');
   await db.query(
     `update public.admin_automations set conditions = '{"voice":"compact"}' where slug = 'city_agentic_enrich'`,
   );
@@ -375,6 +390,7 @@ beforeAll(async () => {
   await db.exec(o);
   await db.exec(pp);
   await db.exec(q);
+  await db.exec(rr);
   // Applied twice on purpose: a migration must compose with itself.
   await db.exec(a);
   await db.exec(b);
@@ -393,6 +409,7 @@ beforeAll(async () => {
   await db.exec(o);
   await db.exec(pp);
   await db.exec(q);
+  await db.exec(rr);
 }, 60_000);
 
 afterAll(async () => {
@@ -663,10 +680,70 @@ describe('adoption', () => {
 
   it('refuses a command that posts once per table', async () => {
     const r = await one(
-      `select public.job_runtime_adopt_invoke_automation('classify_new_content', 'backfill-llm-enrich') out`,
+      `select public.job_runtime_adopt_invoke_automation('fanout_probe', 'backfill-llm-enrich') out`,
     );
     expect(r.out).toBe('skipped: body is not a literal jsonb');
-    expect('job' in (await automation('classify_new_content')).action).toBe(false);
+    expect('job' in (await automation('fanout_probe')).action).toBe(false);
+  });
+
+  it('splits the per-table classify fan-out into one job per table', async () => {
+    const parent = await automation('classify_new_content');
+    expect(parent.action.job.body).toEqual({ target: 'venues', batch_size: 10 });
+    expect(parent.action.legacy_command).toContain('unnest(ARRAY');
+    for (const target of ['events', 'personalities', 'marketplace']) {
+      const part = await automation(`classify_new_content_${target}`);
+      expect(part.schedule).toBe(parent.schedule);
+      expect(part.action.job).toEqual({
+        kind: 'invoke_function',
+        function: 'backfill-llm-enrich',
+        body: { target, batch_size: 10 },
+        timeout_ms: 120000,
+      });
+      const cron = await one(`select command from cron.job where jobname = $1`, [
+        `classify-new-content-${target}`,
+      ]);
+      expect(cron.command).toBe(part.action.command);
+    }
+  });
+
+  it('splits the two-function news reclaim into two jobs', async () => {
+    const enrich = await automation('news_orphan_reclaim');
+    expect(enrich.action.job).toEqual({
+      kind: 'invoke_function',
+      function: 'pipeline-enrich-news',
+      body: { batch_size: 20, concurrency: 4 },
+      timeout_ms: 60000,
+    });
+    const quality = await automation('news_quality_reclaim');
+    expect(quality.schedule).toBe(enrich.schedule);
+    expect(quality.action.job).toEqual({
+      kind: 'invoke_function',
+      function: 'pipeline-quality-enhance',
+      body: { batch_size: 24, concurrency: 6 },
+      timeout_ms: 170000,
+    });
+  });
+
+  it('refuses a half-split: a parent on the runtime without its parts', async () => {
+    const mig = readFileSync(
+      resolve(ROOT, 'supabase/migrations/99991797022327_job_runtime_fanout_split.sql'),
+      'utf8',
+    );
+    const verify = mig.slice(mig.indexOf('do $verify$'));
+    await db.query(`delete from public.admin_automations where slug = 'news_quality_reclaim'`);
+    await expect(db.exec(verify)).rejects.toThrow(/P2 failed: news_orphan_reclaim/);
+    // Put it back by re-running the split: the parent is on the runtime, so the
+    // split refuses to redo it, and the row has to be restored by hand.
+    await db.query(
+      `insert into public.admin_automations (slug, name, enabled, schedule, action)
+       select 'news_quality_reclaim', 'news_quality_reclaim', true, schedule,
+         jsonb_build_object('type','cron','jobname','news_quality_reclaim',
+           'command','select public.job_enqueue_automation(''news_quality_reclaim'')',
+           'job', jsonb_build_object('kind','invoke_function','function','pipeline-quality-enhance',
+             'body','{"batch_size":24,"concurrency":6}'::jsonb,'timeout_ms',170000))
+       from public.admin_automations where slug = 'news_orphan_reclaim'`,
+    );
+    await db.exec(verify);
   });
 
   it('adopts an ops refresh', async () => {

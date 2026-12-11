@@ -33,13 +33,24 @@ Deno.test('every job runtime target accepts the internal secret', async () => {
   const refused: string[] = []
   const missing: string[] = []
   for (const fn of [...targets].sort()) {
-    // Auth may live beside index.ts (source-prideplaces checks it in runtime.ts).
+    // Auth may live beside index.ts (source-prideplaces checks it in runtime.ts)
+    // or in a shared server the function imports (pipeline-enrich-news is
+    // serveEnrichment from _shared/enrichment-driver.ts), so read the
+    // function's files and, one level deep, the _shared modules they import.
     let src = ''
     try {
       for await (const f of Deno.readDir(`${fnRoot}/${fn}`)) {
         if (f.isFile && f.name.endsWith('.ts') && !f.name.endsWith('.test.ts')) {
           src += await Deno.readTextFile(`${fnRoot}/${fn}/${f.name}`)
         }
+      }
+      const shared = new Set(
+        [...src.matchAll(/from\s+'\.\.\/_shared\/([a-z0-9/_-]+\.ts)'/g)].map((m) => m[1]),
+      )
+      // supabase-client.ts DEFINES the helpers; importing it proves nothing.
+      shared.delete('supabase-client.ts')
+      for (const rel of shared) {
+        src += await Deno.readTextFile(`${fnRoot}/_shared/${rel}`).catch(() => '')
       }
     } catch {
       // No source in the repository: its auth cannot be checked, so the
