@@ -2369,6 +2369,35 @@
       "review": "Ver convite",
       "previous": "Convites anteriores",
       "next": "Próximos convites"
+    },
+    "inviteFriends": {
+      "cta": "Convidar amigos",
+      "title": "Convidar amigos",
+      "subtitle": "Escolhe amigos para convidar ou partilha um link.",
+      "search": "Pesquisar amigos…",
+      "noFriends": "Ainda não há amigos para convidar.",
+      "noMatch": "Nenhum amigo encontrado.",
+      "sending": "A enviar…",
+      "send": "Enviar {{count}} convites",
+      "shareLink": "Partilhar um link de convite",
+      "createLink": "Criar link de convite",
+      "linkError": "Não foi possível criar o link de convite"
+    },
+    "collections": {
+      "title": "Coleções",
+      "ariaLabel": "Coleções do grupo",
+      "loading": "A carregar coleções",
+      "empty": "Ainda não há coleções.",
+      "emptyMemberHint": "Cria uma para guardar em conjunto locais, eventos, anúncios e viagens.",
+      "new": "Nova coleção",
+      "dialogDescription": "Um espaço partilhado para os locais, eventos, anúncios e viagens que importam a este grupo.",
+      "nameLabel": "Nome",
+      "namePlaceholder": "Favoritos do fim de semana",
+      "descriptionLabel": "Descrição (opcional)",
+      "loadingItems": "A carregar itens",
+      "itemsEmpty": "Ainda não há itens.",
+      "itemsEmptyMemberHint": "Usa a ação «Adicionar à coleção do grupo» em qualquer local, evento, anúncio ou viagem.",
+      "remove": "Remover"
     }
   },
   "messaging": {
