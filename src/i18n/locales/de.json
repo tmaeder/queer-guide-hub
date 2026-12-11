@@ -5855,6 +5855,8 @@
       "title": "Ende-zu-Ende-verschlüsselt",
       "ownChanged": "Deinem Konto wurde ein neues Gerät hinzugefügt. Wenn du das nicht warst, ändere dein Passwort.",
       "changed": "Der Sicherheitscode von {{name}} hat sich geändert. Das passiert, wenn sich die Person auf einem neuen Gerät anmeldet.",
+      "ownChangedShort": "Neues Gerät in deinem Konto. Warst du das nicht? Ändere dein Passwort.",
+      "changedShort": "Der Sicherheitscode von {{name}} hat sich geändert.",
       "verify": "Prüfen",
       "dismiss": "Ausblenden",
       "dialogTitle": "Ende-zu-Ende-verschlüsselt",

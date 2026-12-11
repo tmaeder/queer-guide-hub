@@ -155,6 +155,9 @@ function PersonCode({
   );
 }
 
+/** How long the security-code banner stays up before hiding itself. */
+const BANNER_MS = 6000;
+
 interface Person {
   userId: string;
   name: string;
@@ -194,6 +197,19 @@ export function EncryptionStatus({ me, conversationId, others, bannerContainer }
   const [open, setOpen] = useState(false);
   const [numbers, setNumbers] = useState<Record<string, string | null>>({});
   const otherIds = others.map((o) => o.userId).join(',');
+  // Which banner (by the set of changed codes) has already timed out, and
+  // whether the pointer or keyboard focus is holding it open.
+  const [hiddenKey, setHiddenKey] = useState<string | null>(null);
+  // Held per banner, so a banner that vanished under the pointer (dismissed,
+  // or verified in the dialog) cannot leave the next one stuck open.
+  const [heldKey, setHeldKey] = useState<string | null>(null);
+  const liveKey = (() => {
+    if (!encrypted) return null;
+    const ids = others.filter((o) => pins[o.userId]?.changed).map((o) => o.userId);
+    const own = pins[me]?.changed;
+    return ids.length || own ? `${own ? 'me|' : ''}${ids.join(',')}` : null;
+  })();
+  const held = liveKey !== null && heldKey === liveKey;
 
   useEffect(() => {
     let cancelled = false;
@@ -231,6 +247,12 @@ export function EncryptionStatus({ me, conversationId, others, bannerContainer }
       cancelled = true;
     };
   }, [open, me, otherIds]);
+
+  useEffect(() => {
+    if (!liveKey || held || hiddenKey === liveKey) return;
+    const id = window.setTimeout(() => setHiddenKey(liveKey), BANNER_MS);
+    return () => window.clearTimeout(id);
+  }, [liveKey, held, hiddenKey]);
 
   if (encrypted === null) return null;
 
@@ -279,40 +301,51 @@ export function EncryptionStatus({ me, conversationId, others, bannerContainer }
   const allVerified = others.length > 0 && others.every((o) => pins[o.userId]?.verified);
   const Icon = changed.length || ownChanged ? ShieldAlert : allVerified ? ShieldCheck : Lock;
 
+  // The banner shows for a few seconds and then hides itself. Hiding is NOT
+  // acknowledging: the header shield stays in its alert state until the
+  // change is verified or dismissed, and the banner returns the next time the
+  // chat opens (or at once if another code changes). Hover or keyboard focus
+  // holds it open so nobody loses it mid-read.
   const banner =
-    changed.length > 0 || ownChanged ? (
+    liveKey && hiddenKey !== liveKey ? (
       <div
         role="status"
-        className="mx-2 mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-container bg-card px-4 py-2 text-sm shadow-soft"
+        onMouseEnter={() => setHeldKey(liveKey)}
+        onMouseLeave={() => setHeldKey(null)}
+        onFocus={() => setHeldKey(liveKey)}
+        onBlur={() => setHeldKey(null)}
+        className="mx-2 mt-1 flex items-center gap-2 rounded-element bg-card ps-3 text-13 shadow-soft"
       >
-        <ShieldAlert size={16} aria-hidden className="shrink-0" />
-        <span className="min-w-0 flex-1 basis-48">
+        <ShieldAlert size={14} aria-hidden className="shrink-0" />
+        <span className="min-w-0 flex-1 line-clamp-2">
           {ownChanged
-            ? t('chat.e2ee.ownChanged', {
-                defaultValue:
-                  'A new device was added to your account. If it was not you, change your password.',
+            ? t('chat.e2ee.ownChangedShort', {
+                defaultValue: 'New device added to your account. Not you? Change your password.',
               })
-            : t('chat.e2ee.changed', {
-                defaultValue:
-                  "{{name}}'s security code changed. This happens when they sign in on a new device.",
+            : t('chat.e2ee.changedShort', {
+                defaultValue: "{{name}}'s security code changed.",
                 name: changed.map((c) => c.name).join(', '),
               })}
         </span>
-        <div className="ms-auto flex shrink-0 items-center gap-2">
-          <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
-            {t('chat.e2ee.verify', { defaultValue: 'Verify' })}
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => {
-              changed.forEach((c) => acknowledgeChange(me, c.userId));
-              if (ownChanged) acknowledgeChange(me, me);
-            }}
-          >
-            {t('chat.e2ee.dismiss', { defaultValue: 'Dismiss' })}
-          </Button>
-        </div>
+        <Button
+          size="sm"
+          variant="ghost"
+          className="shrink-0 px-2 font-medium underline underline-offset-2"
+          onClick={() => setOpen(true)}
+        >
+          {t('chat.e2ee.verify', { defaultValue: 'Verify' })}
+        </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          className="shrink-0 px-2 text-muted-foreground"
+          onClick={() => {
+            changed.forEach((c) => acknowledgeChange(me, c.userId));
+            if (ownChanged) acknowledgeChange(me, me);
+          }}
+        >
+          {t('chat.e2ee.dismiss', { defaultValue: 'Dismiss' })}
+        </Button>
       </div>
     ) : null;
 

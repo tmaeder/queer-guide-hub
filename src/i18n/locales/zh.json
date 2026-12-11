@@ -5855,6 +5855,8 @@
       "title": "端到端加密",
       "ownChanged": "你的账户添加了新设备。如果不是你本人操作，请修改密码。",
       "changed": "{{name}} 的安全码已变更。对方在新设备上登录时会发生这种情况。",
+      "ownChangedShort": "你的账户添加了新设备。不是你本人？请修改密码。",
+      "changedShort": "{{name}} 的安全码已更改。",
       "verify": "验证",
       "dismiss": "关闭",
       "dialogTitle": "端到端加密",

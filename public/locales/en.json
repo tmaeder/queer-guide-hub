@@ -5923,6 +5923,8 @@
       "title": "End-to-end encrypted",
       "ownChanged": "A new device was added to your account. If it was not you, change your password.",
       "changed": "{{name}}'s security code changed. This happens when they sign in on a new device.",
+      "ownChangedShort": "New device added to your account. Not you? Change your password.",
+      "changedShort": "{{name}}'s security code changed.",
       "verify": "Verify",
       "dismiss": "Dismiss",
       "dialogTitle": "End-to-end encrypted",

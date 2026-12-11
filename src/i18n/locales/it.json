@@ -5855,6 +5855,8 @@
       "title": "Crittografia end-to-end",
       "ownChanged": "Al tuo account è stato aggiunto un nuovo dispositivo. Se non sei stato tu, cambia la password.",
       "changed": "Il codice di sicurezza di {{name}} è cambiato. Succede quando accede da un nuovo dispositivo.",
+      "ownChangedShort": "Nuovo dispositivo aggiunto al tuo account. Non sei stato tu? Cambia la password.",
+      "changedShort": "Il codice di sicurezza di {{name}} è cambiato.",
       "verify": "Verifica",
       "dismiss": "Ignora",
       "dialogTitle": "Crittografia end-to-end",
