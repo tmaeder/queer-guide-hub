@@ -36,18 +36,24 @@
 do $patch$
 declare
   v_src  text := pg_get_functiondef('public.claim_ingestion_domain_queue()'::regprocedure);
+  -- Anchors are counted in the CODE (comments stripped) and replaced in the
+  -- full definition, so the live function keeps its comments. Requiring the
+  -- same count in both refuses an anchor that a comment also contains.
+  v_code text := regexp_replace(pg_get_functiondef('public.claim_ingestion_domain_queue()'::regprocedure), '--[^' || chr(10) || ']*', '', 'g');
   v_prio constant text := 'coalesce(s.source_type LIKE ''community%'',false) DESC,';
   v_a    constant text := 'ORDER BY c.last_claimed_at NULLS FIRST,q.enqueued_at,q.staging_id LIMIT 1';
   v_b    constant text := 'ORDER BY q.enqueued_at,q.staging_id LIMIT v_control.batch_size';
 begin
-  if position(v_prio in v_src) > 0 then
+  if position(v_prio in v_code) > 0 then
     raise notice 'claim_ingestion_domain_queue already prioritises community rows';
     return;
   end if;
-  if (length(v_src) - length(replace(v_src, v_a, ''))) / length(v_a) <> 1 then
+  if (length(v_code) - length(replace(v_code, v_a, ''))) / length(v_a) <> 1
+     or (length(v_src) - length(replace(v_src, v_a, ''))) / length(v_a) <> 1 then
     raise exception 'claim_ingestion_domain_queue: first-pick ORDER BY anchor not found exactly once';
   end if;
-  if (length(v_src) - length(replace(v_src, v_b, ''))) / length(v_b) <> 1 then
+  if (length(v_code) - length(replace(v_code, v_b, ''))) / length(v_b) <> 1
+     or (length(v_src) - length(replace(v_src, v_b, ''))) / length(v_b) <> 1 then
     raise exception 'claim_ingestion_domain_queue: batch ORDER BY anchor not found exactly once';
   end if;
   v_src := replace(v_src, v_a,
@@ -76,8 +82,11 @@ begin
          public.admin_automation_effective_command(slug, action->>'command')
     into v_job, v_cmd
     from public.admin_automations where slug = 'cm_fill_community';
+  -- Soft precondition: a fresh or CI database may not carry the registry
+  -- row. Nothing to schedule there, and nothing to assert below.
   if v_cmd is null then
-    raise exception 'cm_fill_community has no command';
+    raise notice 'cm_fill_community has no registry row or command; not scheduled';
+    return;
   end if;
   perform cron.schedule(v_job, '*/10 * * * *', v_cmd);
 end
@@ -100,13 +109,15 @@ on conflict (staging_id) do nothing;
 -- Postconditions
 -- ---------------------------------------------------------------------------
 do $verify$
-declare v_src text := pg_get_functiondef('public.claim_ingestion_domain_queue()'::regprocedure);
+declare v_src text := regexp_replace(pg_get_functiondef('public.claim_ingestion_domain_queue()'::regprocedure), '--[^' || chr(10) || ']*', '', 'g');
 begin
   if (length(v_src) - length(replace(v_src, 'coalesce(s.source_type LIKE ''community%'',false) DESC', '')))
      / length('coalesce(s.source_type LIKE ''community%'',false) DESC') <> 2 then
     raise exception 'P1 failed: community priority not in both claim ORDER BYs';
   end if;
-  if not exists (select 1 from cron.job j join public.admin_automations a
+  if exists (select 1 from public.admin_automations
+              where slug = 'cm_fill_community' and action->>'command' is not null)
+     and not exists (select 1 from cron.job j join public.admin_automations a
                    on j.jobname = coalesce(a.action->>'jobname', a.slug)
                   where a.slug = 'cm_fill_community' and a.enabled and j.active
                     and j.schedule = '*/10 * * * *'

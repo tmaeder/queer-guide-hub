@@ -76,6 +76,20 @@ describe('community submissions fast lane', () => {
     expect(ins).toContain('on conflict (staging_id) do nothing');
   });
 
+  it('is soft on a missing registry row (CI snapshots have none)', () => {
+    const sched = statements.slice(statements.indexOf('do $sched$'));
+    expect(sched).toMatch(/if v_cmd is null then\s+raise notice[^;]+;\s+return;/);
+    expect(sched.slice(0, sched.indexOf('$sched$;'))).not.toMatch(/raise exception/);
+    expect(verify).toMatch(
+      /if exists \(select 1 from public\.admin_automations\s+where slug = 'cm_fill_community'/,
+    );
+  });
+
+  it('strips comments before searching function definitions', () => {
+    expect(statements).toMatch(/v_code text := regexp_replace\(pg_get_functiondef/);
+    expect(verify).toMatch(/v_src text := regexp_replace\(pg_get_functiondef/);
+  });
+
   it('postconditions raise on each failure', () => {
     expect(verify.match(/raise exception 'P[123] failed/g)?.length).toBe(3);
     expect(verify).toMatch(/\) <> 2 then\s+raise exception 'P1 failed/);
