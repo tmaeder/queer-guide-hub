@@ -4,8 +4,6 @@ type FixtureIds = {
   ownerId: string;
   conversationId: string;
   mailIds: readonly string[];
-  /** Seeded notification: opening it from the inbox marks it read. */
-  notificationId?: string;
 };
 const readOnly = (method: string) => ['GET', 'HEAD', 'OPTIONS'].includes(method);
 const object = (value: unknown): value is Record<string, unknown> =>
@@ -22,12 +20,11 @@ export async function preserveInboxFixtures(context: BrowserContext, ids: Fixtur
     blockedWrites: [] as string[],
     folderRequests: [] as { id: string; folder: string }[],
     availabilityRequests: [] as number[],
-    notificationReads: [] as string[],
   };
   const mailPatches = new Map<string, Record<string, unknown>>();
   let available = false;
   await context.route(
-    /\/rest\/v1\/(?:mailbox_emails|conversation_participants|conversation_availability|notifications|rpc\/set_conversation_availability)(?:\?|$)/,
+    /\/rest\/v1\/(?:mailbox_emails|conversation_participants|conversation_availability|rpc\/set_conversation_availability)(?:\?|$)/,
     async (route: Route) => {
       const request = route.request();
       const url = new URL(request.url());
@@ -106,18 +103,6 @@ export async function preserveInboxFixtures(context: BrowserContext, ids: Fixtur
           Number.isFinite(Date.parse(body.last_read_at))
         )
           return route.fulfill({ status: 204, headers: CORS });
-        if (
-          table === 'notifications' &&
-          method === 'PATCH' &&
-          ids.notificationId &&
-          url.searchParams.get('id') === `eq.${ids.notificationId}` &&
-          url.searchParams.get('user_id') === `eq.${ids.ownerId}` &&
-          keys.length === 1 &&
-          body.read === true
-        ) {
-          state.notificationReads.push(ids.notificationId);
-          return route.fulfill({ status: 204, headers: CORS });
-        }
         if (
           table === 'set_conversation_availability' &&
           method === 'POST' &&

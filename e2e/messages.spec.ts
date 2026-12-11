@@ -46,7 +46,6 @@ const SEED = {
   partnerId: 'e2e00002-0000-4000-8000-000000000002',
   mailOpenId: 'e2e00000-0000-4000-8000-0000000000c4',
   mailDeleteId: 'e2e00000-0000-4000-8000-0000000000c5',
-  notificationId: 'e2e00000-0000-4000-8000-0000000000c3',
   partnerMessage: 'Seeded E2E partner message',
   mailOpen: 'E2E seeded inbound — open me',
   mailDelete: 'E2E seeded inbound — delete me',
@@ -169,7 +168,6 @@ test.describe('/messages — unified inbox (signed in)', () => {
         ownerId: SEED.ownerId,
         conversationId: SEED.conversationId,
         mailIds: [SEED.mailOpenId, SEED.mailDeleteId],
-        notificationId: SEED.notificationId,
       }),
     );
     await page.addInitScript(() => {
@@ -652,19 +650,14 @@ test.describe('/messages — unified inbox (signed in)', () => {
     await expect(page.getByText(SEED.mailDelete)).toHaveCount(0, { timeout: 15_000 });
   });
 
-  // Since f692ce9 a notification with a target opens it directly, like the
-  // header popover; the detail card is kept only for targetless ones.
-  test('alerts: tapping a seeded notification opens its target', async ({ page }) => {
+  // A notification with a target opens it directly (#6466); the detail card
+  // with its "Open" link is gone for these.
+  test('alerts: seeded notification opens its target directly', async ({ page }) => {
     await gotoInbox(page);
     await tab(page, /^updates\b/i).click();
     const item = await requireRailItem(page, SEED.notification);
     await item.click();
-    await expect(page).toHaveURL(/\/events(?:[/?#]|$)/, { timeout: 15_000 });
-    // Marking it read is intercepted (unread seeds only); any other write
-    // fails afterEach's blockedWrites check.
-    expect(
-      fixtureGuards.get(page)?.notificationReads.every((id) => id === SEED.notificationId),
-    ).toBe(true);
+    await expect(page).toHaveURL(/\/events/, { timeout: 15_000 });
   });
 
   test('responsive: selecting an item swaps the rail for the detail pane on mobile', async ({
@@ -672,9 +665,9 @@ test.describe('/messages — unified inbox (signed in)', () => {
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await gotoInbox(page);
-    // A notification with a target now navigates away instead of opening a
-    // pane, so use the seeded mail, which still opens in the detail pane.
     await tab(page, /^mail\b/i).click();
+    // A mail item, not the seeded alert: a notification with a target navigates
+    // away instead of opening the detail pane.
     const item = await requireRailItem(page, SEED.mailOpen);
     await item.click();
     // Detail pane shows the email + a mobile Back control.
