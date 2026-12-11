@@ -20,6 +20,7 @@ import { COUNTRY_ALIASES } from '../_shared/geo-normalize.ts'
 import { buildTagSuggestions } from '../_shared/scan-tags.ts'
 import { mergeExtractedItems } from '../_shared/scan-merge.ts'
 import { inheritPageVenueLocation } from '../_shared/scan-page-venue.ts'
+import { sameNightDuplicates, type DatedCandidate } from '../_shared/scan-event-duplicates.ts'
 
 /** A pasted link could not be read server-side (bot-blocked, JS-only, non-HTML,
  *  empty). Surfaced as a 422 so the client shows actionable copy instead of a 500. */
@@ -648,12 +649,23 @@ async function checkEventDuplicates(
 
   const dups = await findDuplicates('event', title, supabase)
   if (dups.length > 0) {
-    return dups.map((d) => ({
-      id: d.id,
-      title: d.title,
-      start_date: d.start_date ?? '',
-      score: d.title_sim ?? d.vec_sim ?? 0.6,
-    }))
+    // find_duplicates matches on title only and returns no dates; a recurring
+    // night matched all its past editions. Keep only the same night.
+    const { data: dated } = await supabase
+      .from('events')
+      .select('id, start_date')
+      .in('id', dups.map((d) => d.id))
+    const startById = new Map(((dated ?? []) as DatedCandidate[]).map((e) => [e.id, e.start_date]))
+    const sameNight = sameNightDuplicates(
+      dups.map((d) => ({
+        id: d.id as string,
+        title: d.title as string,
+        start_date: startById.get(d.id) ?? null,
+        score: d.title_sim ?? d.vec_sim ?? 0.6,
+      })),
+      startDate,
+    )
+    if (sameNight.length > 0) return sameNight.map((d) => ({ ...d, start_date: d.start_date ?? '' }))
   }
 
   // Fallback: title + date proximity check
