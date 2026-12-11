@@ -5855,6 +5855,8 @@
       "title": "Criptografia de ponta a ponta",
       "ownChanged": "Um novo dispositivo foi adicionado à sua conta. Se não foi você, altere sua senha.",
       "changed": "O código de segurança de {{name}} mudou. Isso acontece quando a pessoa entra em um novo dispositivo.",
+      "ownChangedShort": "Novo dispositivo adicionado à sua conta. Não foi você? Altere sua senha.",
+      "changedShort": "O código de segurança de {{name}} mudou.",
       "verify": "Verificar",
       "dismiss": "Dispensar",
       "dialogTitle": "Criptografia de ponta a ponta",

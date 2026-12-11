@@ -5855,6 +5855,8 @@
       "title": "Cifrado de extremo a extremo",
       "ownChanged": "Se añadió un dispositivo nuevo a tu cuenta. Si no fuiste tú, cambia tu contraseña.",
       "changed": "El código de seguridad de {{name}} cambió. Esto pasa cuando inicia sesión en un dispositivo nuevo.",
+      "ownChangedShort": "Se añadió un dispositivo nuevo a tu cuenta. ¿No fuiste tú? Cambia tu contraseña.",
+      "changedShort": "El código de seguridad de {{name}} cambió.",
       "verify": "Verificar",
       "dismiss": "Descartar",
       "dialogTitle": "Cifrado de extremo a extremo",

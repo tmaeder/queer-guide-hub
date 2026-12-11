@@ -5859,6 +5859,8 @@
       "title": "Chiffré de bout en bout",
       "ownChanged": "Un nouvel appareil a été ajouté à ton compte. Si ce n’était pas toi, change ton mot de passe.",
       "changed": "Le code de sécurité de {{name}} a changé. Cela arrive quand la personne se connecte sur un nouvel appareil.",
+      "ownChangedShort": "Nouvel appareil ajouté à ton compte. Ce n'était pas toi ? Change ton mot de passe.",
+      "changedShort": "Le code de sécurité de {{name}} a changé.",
       "verify": "Vérifier",
       "dismiss": "Ignorer",
       "dialogTitle": "Chiffré de bout en bout",
