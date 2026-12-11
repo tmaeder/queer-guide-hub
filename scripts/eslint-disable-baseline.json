@@ -388,7 +388,6 @@
       "react-refresh/only-export-components": 1
     },
     "src/components/status/StatusPicker.tsx": {
-      "react-hooks/purity": 1,
       "react-hooks/set-state-in-effect": 1
     },
     "src/components/tags/__tests__/TagRelationshipGraph.test.tsx": {
