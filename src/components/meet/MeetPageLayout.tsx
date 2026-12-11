@@ -48,8 +48,14 @@ export function MeetPageLayout({
               )}
             </div>
           )}
+          {/* On a phone the actions take their own row under the title, so a
+              page with one action and a page with two look the same. */}
           {opening ??
-            (actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>)}
+            (actions && (
+              <div className="flex basis-full flex-wrap items-center gap-2 sm:basis-auto">
+                {actions}
+              </div>
+            ))}
         </header>
         {children}
       </PageContainer>

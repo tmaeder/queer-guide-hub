@@ -48,13 +48,31 @@ vi.mock('@/components/security/BackupKeySettings', () => ({
   BackupKeySettings: () => <div>Backup key</div>,
 }));
 vi.mock('@/components/profile/settings/SecurityOverview', () => ({
-  SecurityOverview: () => <div>Your protections</div>,
+  SecurityOverview: ({
+    onPrivacyChange,
+  }: {
+    onPrivacyChange: (field: string, value: boolean) => void;
+  }) => (
+    <div>
+      Your protections
+      <button type="button" onClick={() => onPrivacyChange('quick_exit', true)}>
+        Quick exit button
+      </button>
+    </div>
+  ),
 }));
-vi.mock('@/components/profile/settings/SignedInSessions', () => ({
-  SignedInSessions: () => <div>Signed-in sessions</div>,
+vi.mock('@/components/profile/settings/AlsoShared', () => ({
+  AlsoShared: () => <div>Also shared</div>,
 }));
-vi.mock('@/components/profile/settings/MessageDevicesSettings', () => ({
-  MessageDevicesSettings: () => <div>Message devices</div>,
+vi.mock('@/components/profile/settings/DatingStatus', () => ({
+  DatingStatus: () => <p>Dating status</p>,
+}));
+vi.mock('@/components/profile/settings/WhereSignedIn', () => ({
+  WhereSignedIn: () => <div>Where you're signed in</div>,
+}));
+vi.mock('@/components/auth/PasskeyButton', () => ({ PasskeyButton: () => null }));
+vi.mock('@/components/profile/settings/RemovePasskeyButton', () => ({
+  RemovePasskeyButton: () => null,
 }));
 vi.mock('@/components/profile/PhotoGallery', () => ({ PhotoGallery: () => null }));
 vi.mock('@/components/profile/settings/LinkPageSettings', () => ({ LinkPageSettings: () => null }));
@@ -84,8 +102,11 @@ vi.mock('@/components/profile/ChangePasswordPanel', () => ({
   ChangePasswordPanel: () => <input aria-label="New password" />,
 }));
 vi.mock('@/components/profile/EmailPreferences', () => ({ EmailPreferences: () => null }));
-vi.mock('@/components/profile/PreferencesMirrorCard', () => ({
-  PreferencesMirrorCard: () => null,
+vi.mock('@/components/profile/settings/VibesLanguagesEditor', () => ({
+  VibesLanguagesEditor: () => <div>Vibes & languages</div>,
+}));
+vi.mock('@/components/profile/settings/VerificationTab', () => ({
+  VerificationTab: () => <div>Authenticity level</div>,
 }));
 vi.mock('@/components/profile/TravelForwardingSettings', () => ({
   TravelForwardingSettings: () => null,
@@ -140,16 +161,52 @@ describe('Settings workspace', () => {
     expect(screen.getByText(editor)).toBeTruthy();
   });
 
-  it('keeps sign-in controls together and opens the password form on demand', () => {
+  it('shows security as four cards and opens the password form on demand', () => {
     renderAt('/user/u1?edit=security');
     expect(screen.getByRole('heading', { name: 'Sign-in & security' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Username' })).toBeTruthy();
-    expect(screen.getByText('Message devices')).toBeTruthy();
+    expect(screen.getByText('Your protections')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Sign-in methods' })).toBeTruthy();
+    expect(screen.getByText('Two-factor sign-in')).toBeTruthy();
+    expect(screen.getByText("Where you're signed in")).toBeTruthy();
+    expect(screen.getByText('Backup key')).toBeTruthy();
+    // The handle moved to Profile, next to the name.
+    expect(screen.queryByRole('heading', { name: 'Username' })).toBeNull();
     const password = screen.getByRole('button', { name: 'Change password' });
     expect(password).toHaveAttribute('aria-expanded', 'false');
     fireEvent.click(password);
     expect(password).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByRole('textbox', { name: 'New password' })).toBeVisible();
+  });
+
+  it('puts the username in Profile, where a link to the field can reach it', () => {
+    renderAt('/user/u1?edit=profile');
+    expect(screen.getByRole('heading', { name: 'Username' })).toBeTruthy();
+    expect(document.getElementById('settings-username')).toBeTruthy();
+  });
+
+  it('shows vibes and languages on Travel without a disclosure, and no mirror card', () => {
+    renderAt('/user/u1?edit=travel');
+    expect(screen.getByText('Vibes & languages')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Review search preferences' })).toBeNull();
+  });
+
+  it('holds verification and the data tools in Your account', () => {
+    renderAt('/user/u1?edit=data');
+    expect(screen.getByRole('heading', { name: 'Your account' })).toBeTruthy();
+    expect(screen.getByText('Authenticity level')).toBeTruthy();
+  });
+
+  it('splits privacy into who sees you and what you see', () => {
+    renderAt('/user/u1?edit=privacy');
+    const who = screen.getByRole('region', { name: 'Who sees you' });
+    expect(who).toHaveTextContent('Privacy editor');
+    expect(who).toHaveTextContent('Also shared');
+    expect(screen.getByRole('region', { name: 'What you see' })).toBeTruthy();
+  });
+
+  it('opens Dating with its status line', () => {
+    renderAt('/user/u1?edit=dating');
+    expect(screen.getByText('Dating status')).toBeTruthy();
   });
 
   it('maps the retired account section onto sign-in & security', () => {
@@ -180,6 +237,28 @@ describe('Settings workspace', () => {
     expect(state.updateProfile).toHaveBeenCalledTimes(1);
     expect(state.updateProfile).toHaveBeenCalledWith(
       expect.objectContaining({ bio: 'My updated bio' }),
+    );
+    // No control edits these; writing the values loaded with the page would
+    // overwrite a change made elsewhere since.
+    const payload = state.updateProfile.mock.calls[0][0];
+    expect(payload).not.toHaveProperty('phone');
+    expect(payload).not.toHaveProperty('website');
+    expect(payload).not.toHaveProperty('age_range');
+    expect(screen.getByRole('status')).toHaveTextContent('Profile changes saved');
+  });
+
+  it('shows that a security switch was saved', async () => {
+    vi.useFakeTimers();
+    renderAt('/user/u1?edit=security');
+    fireEvent.click(screen.getByRole('button', { name: 'Quick exit button' }));
+    expect(screen.getByRole('status')).toHaveTextContent('Unsaved changes');
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3000);
+    });
+    expect(state.updateProfile).toHaveBeenCalledWith(
+      expect.objectContaining({
+        privacy_settings: expect.objectContaining({ quick_exit: true }),
+      }),
     );
     expect(screen.getByRole('status')).toHaveTextContent('Profile changes saved');
   });

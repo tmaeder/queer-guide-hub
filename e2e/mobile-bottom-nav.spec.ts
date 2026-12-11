@@ -132,13 +132,21 @@ test.describe('Mobile bottom navigation', () => {
     // "All sections" — this asserted "Explore Queer Guide", a heading the
     // product stopped rendering). What this case is actually named for is the
     // route list below, so assert that and let the copy team own the copy.
-    // Intents lead; the browse layer stays reachable beneath them.
-    // /meet appears TWICE by design — once as the "Meet people" intent and
-    // once in the browse grid beneath it — so these must not be strict.
-    await expect(sheet.locator('a[href$="/going-out"]').first()).toBeVisible();
-    await expect(sheet.locator('a[href$="/meet"]').first()).toBeVisible();
-    await expect(sheet.locator('a[href$="/venues"]').first()).toBeVisible();
-    await expect(sheet.locator('a[href$="/events"]').first()).toBeVisible();
+    // Each intent is a collapsed line whose sections open beneath it, so the
+    // sheet fits one phone screen; a line's sections are one tap away.
+    const goingOut = sheet.getByRole('button', { name: /^Going out/ });
+    await expect(goingOut).toHaveAttribute('aria-expanded', 'false');
+    await goingOut.click();
+    await expect(goingOut).toHaveAttribute('aria-expanded', 'true');
+    await expect(sheet.locator('a[href$="/going-out"]')).toBeVisible();
+    await expect(sheet.locator('a[href$="/venues"]')).toBeVisible();
+    await expect(sheet.locator('a[href$="/events"]')).toBeVisible();
+    await sheet.getByRole('button', { name: /^Meet/ }).click();
+    await expect(sheet.locator('a[href$="/meet"]')).toBeVisible();
+    // Support is pinned to the sheet's foot, visible with every line closed.
+    await sheet.getByRole('button', { name: /^Meet/ }).click();
+    await expect(sheet.locator('a[href$="/help"]')).toBeVisible();
+    await expect(sheet.locator('a[href$="/help"]')).toBeInViewport();
   });
 
   test('tapping a hub destination navigates and closes the sheet', async ({ page }) => {
@@ -146,7 +154,8 @@ test.describe('Mobile bottom navigation', () => {
     await tab(page, TABS.explore).click();
     const sheet = page.getByRole('dialog');
     await expect(sheet).toBeVisible();
-    await sheet.locator('a[href$="/venues"]').first().click();
+    await sheet.getByRole('button', { name: /^Going out/ }).click();
+    await sheet.locator('a[href$="/venues"]').click();
 
     await expect(page).toHaveURL(/\/venues\/?$/);
     await expect(page.getByRole('dialog')).toHaveCount(0);

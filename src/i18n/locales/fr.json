@@ -2306,6 +2306,34 @@
       "signInFull": "Connecte-toi pour voir le profil complet",
       "saveContact": "Enregistrer le contact",
       "aliasPlaceholder": "@identifiant"
+    },
+    "flagInfo": {
+      "more": "En savoir plus sur ce drapeau"
+    },
+    "hankyInfo": {
+      "more": "En savoir plus sur le hanky code"
+    },
+    "submissions": {
+      "empty": "Aucune proposition pour l’instant.",
+      "notPublished": "Non publié :",
+      "status": {
+        "published": "publié",
+        "approved": "accepté",
+        "processing": "en traitement",
+        "pending": "en attente",
+        "reviewing": "en cours d’examen",
+        "needs_info": "infos manquantes",
+        "rejected": "refusé",
+        "duplicate": "doublon",
+        "spam": "indésirable"
+      },
+      "reasons": {
+        "E_NO_LOCATION": "Aucun lieu n’a été indiqué. Ajoute un établissement, une adresse ou une ville.",
+        "E_MISSING_START_DATE": "Aucune date de début n’a été indiquée.",
+        "E_TITLE_TOO_SHORT": "Le titre est trop court.",
+        "E_ENTITY_TYPE_MISMATCH": "Cela ne correspond pas au type sous lequel tu l’as proposé.",
+        "generic": "Une vérification automatique a échoué."
+      }
     }
   },
   "groups": {
@@ -2942,6 +2970,7 @@
       "messages": "Messages",
       "you": "Profil",
       "menuTitle": "Toutes les sections",
+      "overview": "Vue d’ensemble",
       "menuDescription": "Accédez à n’importe quelle section, changez de langue ou de thème.",
       "hubDescription": "Vos messages, projets, contacts et éléments enregistrés.",
       "trips": "Mes voyages",
@@ -3795,7 +3824,8 @@
       "visible": "visibles",
       "upsellTitle": "Voir toute la communauté",
       "upsellBody": "Les profils publics sont listés ici. Connectez-vous pour voir les bios, lieux, centres d’intérêt et démarrer une conversation.",
-      "signInToBrowse": "Connectez-vous pour explorer"
+      "signInToBrowse": "Connectez-vous pour explorer",
+      "filtersLabel": "Filtres des membres"
     },
     "friends": {
       "eyebrow": "Communauté",
@@ -3882,7 +3912,7 @@
   },
   "settings": {
     "push": {
-      "title": "Rappels de voyage",
+      "title": "Notifications push sur cet appareil",
       "body": "Recevez une notification 30 minutes avant chaque réservation, et à l’approche de l’expiration du passeport ou du visa.",
       "turnOn": "Activer",
       "turnOff": "Désactiver",
@@ -3902,13 +3932,10 @@
     "viewProfile": "Voir ton profil",
     "sectionsLabel": "Sections des paramètres",
     "allSettings": "Tous les paramètres",
-    "travel": {
-      "reviewSearch": "Revoir les préférences de recherche"
-    },
     "sections": {
       "profile": {
         "title": "Profil",
-        "description": "Ton vibe, ton nom, tes pronoms, ta bio et tes liens. Enregistrement automatique."
+        "description": "Ton vibe, ton nom d’utilisateur, ton nom, tes pronoms, ta bio et tes liens. Enregistrement automatique."
       },
       "identity": {
         "title": "Identité",
@@ -3919,11 +3946,11 @@
       },
       "privacy": {
         "title": "Confidentialité et visibilité",
-        "description": "Qui voit chaque partie de ton profil. Enregistrement automatique."
+        "description": "Qui voit chaque partie de ton profil, et ce que tu vois. Enregistrement automatique."
       },
       "security": {
         "title": "Connexion et sécurité",
-        "description": "Ton identifiant, ta clé d’accès et ton mot de passe."
+        "description": "Ton identifiant, ta façon de te connecter, les appareils connectés et les options de sécurité."
       },
       "notifications": {
         "title": "Notifications",
@@ -3934,8 +3961,8 @@
         "description": "Préférences qui classent lieux et voyages pour toi, et ta boîte de réservations."
       },
       "data": {
-        "title": "Tes données",
-        "description": "Télécharge tout ce que nous avons sur toi, ou supprime ton compte."
+        "title": "Ton compte",
+        "description": "Ton niveau d’authenticité, le téléchargement de tout ce que nous conservons sur toi et la suppression de ton compte."
       },
       "avatar": {
         "title": "Ton avatar",
@@ -3947,10 +3974,6 @@
       "display": {
         "title": "Langue et affichage",
         "description": "Langue, devise, thème et accessibilité."
-      },
-      "verification": {
-        "title": "Vérification",
-        "description": "Ton niveau d’authenticité et ce sur quoi il repose."
       }
     },
     "groups": {
@@ -3996,7 +4019,7 @@
       "setUp": "Configurer une application d’authentification"
     },
     "sessions": {
-      "title": "Où tu es connecté·e",
+      "title": "Connexions",
       "body": "Déconnecte un appareil que tu n’utilises plus ou que tu ne reconnais pas. Il peut rester connecté jusqu’à une heure.",
       "loading": "Chargement des connexions",
       "error": "Impossible de charger tes connexions.",
@@ -4064,9 +4087,6 @@
         "label": "Notifications discrètes",
         "description": "Les notifications sur l’écran verrouillé et les e-mails disent seulement « New notification » : pas de noms, pas de texte de message, et les e-mails viennent d’un expéditeur neutre. Ouvre l’application pour voir de quoi il s’agit."
       },
-      "security": {
-        "title": "Connexion"
-      },
       "passkey": {
         "label": "Clé d’accès",
         "on": "Tu peux te connecter avec ton visage, ton empreinte digitale ou le code PIN de ton appareil.",
@@ -4082,7 +4102,14 @@
       "loginAlerts": {
         "label": "M’envoyer un e-mail lors des nouvelles connexions",
         "description": "Quand ton compte est utilisé depuis un appareil que tu n’as pas utilisé depuis 90 jours. Avec les notifications discrètes, l’e-mail dit seulement « New notification »."
-      }
+      },
+      "discreetStatus": {
+        "on": "Les notifications discrètes sont activées.",
+        "off": "Les notifications discrètes sont désactivées.",
+        "change": "Modifier dans Connexion et sécurité"
+      },
+      "groupWhoSees": "Qui te voit",
+      "groupWhatYouSee": "Ce que tu vois"
     },
     "identity": {
       "prideFlagsAria": "Drapeaux des fiertés",
@@ -4419,7 +4446,8 @@
       },
       "saving": "Enregistrement…",
       "hide": "Masquer (garder les données)",
-      "show": "Afficher le profil"
+      "show": "Afficher le profil",
+      "unsavedLabel": "Profil intime"
     },
     "body": {
       "loading": "Chargement du profil corporel",
@@ -4680,7 +4708,7 @@
       "vibeTitle": "Ton vibe et ce que tu cherches ici",
       "descriptions": {
         "dating": "Choisis qui tu veux rencontrer. Tes détails intimes facultatifs ne sont visibles que par les adultes qui l’ont activé.",
-        "body": "Ta silhouette, ta tranche d’âge, ta taille et quelques lignes sur toi. Fait partie du profil intime 18+."
+        "body": "Ta silhouette, ta taille, ton poids, tes mensurations et tes tailles de vêtements. Privé sauf si tu l’affiches sur ton profil. La boutique utilise tes tailles pour filtrer les articles."
       }
     },
     "moderation": {
@@ -4748,18 +4776,6 @@
       "confirm": "Confirme le nouveau mot de passe",
       "submit": "Mettre à jour le mot de passe"
     },
-    "mirror": {
-      "title": "Tes préférences",
-      "description": "Ce que nous utilisons pour classer les lieux, hébergements et voyages pour toi. Modifie tes préférences de voyage dans Préférences de voyage ci-dessus ; supprime ce que tu veux ici.",
-      "empty": "Aucune préférence pour l’instant. Elles se construisent quand tu <search>cherches</search> ou planifies des <trips>voyages</trips>.",
-      "budget": "Budget",
-      "forgetBudget": "Oublier la préférence de budget",
-      "accessibility": "Besoins d’accessibilité",
-      "forgetNeed": "Oublier {{need}}",
-      "accessibilityHint": "Toi seul·e les vois. Nous les utilisons pour classer et signaler des lieux pour toi, jamais sur ton profil.",
-      "travelPrefs": "Préférences de voyage",
-      "edit": "Modifier dans Préférences de voyage"
-    },
     "email": {
       "topics": {
         "newsletter": "Newsletter",
@@ -4824,6 +4840,48 @@
       "title": "Notifications de publications",
       "description": "Ce qui apparaît dans ta boîte de réception. Les e-mails se règlent plus bas.",
       "error": "Cette modification n’a pas été enregistrée. Réessaie."
+    },
+    "leave": {
+      "title": "Quitter sans enregistrer ?",
+      "body": "Tu as des modifications non enregistrées dans : {{sections}}.",
+      "stay": "Continuer à modifier",
+      "discard": "Quitter sans enregistrer"
+    },
+    "security": {
+      "overview": {
+        "title": "Rester en sécurité"
+      },
+      "methods": {
+        "title": "Méthodes de connexion",
+        "password": "Mot de passe"
+      },
+      "where": {
+        "title": "Où tu es connecté·e"
+      }
+    },
+    "alsoShared": {
+      "title": "Aussi partagé",
+      "description": "Se règle à côté des informations concernées, hors de cette page.",
+      "body": "Corps et tailles",
+      "linkPage": "Page de liens",
+      "intimate": "Profil intime",
+      "dating": "Découverte de rencontres",
+      "members": "Membres",
+      "onlyMe": "Moi seulement",
+      "anyoneWithLink": "Toute personne ayant le lien",
+      "off": "Désactivé",
+      "notSetUp": "Non configuré",
+      "optedInAdults": "Membres 18+ participants",
+      "hidden": "Masqué",
+      "optedInMembers": "Membres qui participent aussi",
+      "change": "Modifier"
+    },
+    "datingStatus": {
+      "discoveryOn": "Découverte de rencontres : activée, visible par les membres qui participent aussi.",
+      "discoveryOff": "Découverte de rencontres : désactivée.",
+      "intimateNone": "Profil intime : non configuré.",
+      "intimateOn": "Profil intime : visible par les membres 18+ participants.",
+      "intimateOff": "Profil intime : masqué."
     }
   },
   "map": {
@@ -7636,7 +7694,6 @@
       "profiles": "Profils",
       "map": "Carte",
       "allCities": "Afficher toutes les villes",
-      "profilesIntro": "Membres participants, 18+. Touchez un profil pour en voir plus.",
       "mapIntro": "Lieux de drague répertoriés et zones approximatives où des membres sont en direct."
     },
     "layers": {
@@ -7652,10 +7709,9 @@
     "title": "Carte du cruising queer",
     "loading": "Ouverture du guide privé cruising",
     "safety": {
-      "guide": "Lire le guide cruising",
-      "health": "guide de santé sexuelle",
-      "healthLead": "ou consulter le",
-      "body": "Un consentement mutuel est requis. Les places partagées appartiennent toujours aux non-participants. Vérifiez la législation locale, protégez votre vie privée et conservez un plan de sortie."
+      "short": "Rencontrez-vous avec consentement, vérifiez la loi locale et prévoyez une porte de sortie.",
+      "guideShort": "Guide du cruising",
+      "healthShort": "Santé sexuelle"
     },
     "intro": "Trouvez tous les lieux cruising répertoriés et les profils de rencontres activés dans une seule vue. Les gens n'apparaissent que sous forme de zones urbaines approximatives ; les spots utilisent leurs coordonnées répertoriées.",
     "eyebrow": "Privé · adultes connectés",
@@ -9077,5 +9133,9 @@
   "report": {
     "messageShareContext": "Cette conversation est chiffrée de bout en bout. Ton signalement partage ce message et les {{count}} précédents avec notre équipe de modération, rien d’autre.",
     "includeContext": "Inclure les {{count}} messages précédents"
+  },
+  "meetPeople": {
+    "datingLede": "Membres inscrits, 18 ans et plus.",
+    "datingFilter": "Rencontres"
   }
 }

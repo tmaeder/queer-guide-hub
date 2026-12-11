@@ -1,7 +1,6 @@
 import { Navigate, useSearchParams } from 'react-router';
-import { MapPin, ShieldCheck } from '@/components/icons';
+import { ShieldCheck } from '@/components/icons';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { PageLoadingState } from '@/components/layout/PageLoadingState';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
@@ -9,11 +8,13 @@ import { useAuth } from '@/hooks/useAuth';
 import { useMeta } from '@/hooks/useMeta';
 import IntimateDiscovery from '@/pages/intimate/IntimateDiscovery';
 import { PeopleLocationError } from '@/components/people/PeopleDiscoveryState';
-import { readPeopleContext, peopleContextHref } from '@/lib/peopleContext';
+import { readPeopleContext } from '@/lib/peopleContext';
 import { useIntentLocation } from '@/hooks/useIntentLocation';
 import { MeetPageLayout } from '@/components/meet/MeetPageLayout';
 import { MeetNavBar } from '@/components/meet/MeetNav';
 import { MeetSignInPrompt } from '@/components/meet/MeetSignInPrompt';
+import { DatingToggle } from '@/components/people/DatingToggle';
+import { PeopleHeaderActions } from '@/components/people/PeopleHeaderActions';
 
 /** The map moved to /meet/nearby; old map links keep their layers. */
 function movedMapTarget(params: URLSearchParams): string | null {
@@ -28,7 +29,10 @@ function movedMapTarget(params: URLSearchParams): string | null {
 }
 
 /**
- * /meet/dating — opted-in dating profiles, 18+. The live map (people, dating
+ * /meet/dating — People with the Dating filter on: opted-in dating profiles,
+ * 18+. Same page frame as /meet/members, and the Dating toggle in the filter
+ * row moves between them; it never shares the directory's data
+ * (docs/plans/2026-12-11-meet-people-dating-merge-design.md). The live map (people, dating
  * areas, cruising spots) lives on /meet/nearby; a dating area there links
  * back here filtered to its city (`?city=<id>&in=<name>`).
  */
@@ -78,38 +82,27 @@ export default function Cruising() {
 
   return (
     <MeetPageLayout
-      title={t('people.tabs.dating', 'Dating')}
-      description={t(
-        'cruising.views.profilesIntro',
-        'Opted-in members, 18+. Tap a profile to see more.',
-      )}
-      actions={
-        <Button variant="outline" asChild>
-          <LocalizedLink to={peopleContextHref('/meet/nearby', context)}>
-            <MapPin size={16} aria-hidden />
-            {t('cruising.openMap', 'Live map')}
-          </LocalizedLink>
-        </Button>
-      }
+      title={t('header.nav.people', 'People')}
+      description={t('meetPeople.datingLede', 'Opted-in members, 18+.')}
+      actions={<PeopleHeaderActions />}
     >
-      <div className="flex items-start gap-2 text-xs text-muted-foreground">
+      {/* One line of safety, with both guides one tap away. The full advice
+          lives in the guides; repeating it here pushed the first profile
+          below the fold on a phone. */}
+      <p className="mb-6 flex items-start gap-2 text-xs text-muted-foreground">
         <ShieldCheck className="mt-0.5 shrink-0" size={14} aria-hidden />
-        <p>
-          {t('cruising.safety.body')}{' '}
-          <LocalizedLink to="/tags/cruising" className="font-semibold underline underline-offset-4">
-            {t('cruising.safety.guide')}
-          </LocalizedLink>{' '}
-          {t('cruising.safety.healthLead')}{' '}
-          <LocalizedLink
-            to="/tags/sti-guide"
-            className="font-semibold underline underline-offset-4"
-          >
-            {t('cruising.safety.health')}
+        <span>
+          {t('cruising.safety.short', 'Meet with consent, check local law and keep an exit plan.')}{' '}
+          <LocalizedLink to="/tags/cruising" className="font-semibold text-foreground">
+            {t('cruising.safety.guideShort', 'Cruising guide')}
           </LocalizedLink>
-          .
-        </p>
-      </div>
-      <div className="mt-6">
+          {' · '}
+          <LocalizedLink to="/tags/sti-guide" className="font-semibold text-foreground">
+            {t('cruising.safety.healthShort', 'Sexual health')}
+          </LocalizedLink>
+        </span>
+      </p>
+      <div>
         {cityId ? (
           <p className="mb-4 flex flex-wrap items-center gap-x-2 text-13 text-muted-foreground">
             {cityName
@@ -131,7 +124,11 @@ export default function Cruising() {
         ) : place.error ? (
           <PeopleLocationError retry={place.retry} />
         ) : (
-          <IntimateDiscovery embedded cityIdOverride={cityId ?? undefined} />
+          <IntimateDiscovery
+            embedded
+            cityIdOverride={cityId ?? undefined}
+            leading={<DatingToggle on />}
+          />
         )}
       </div>
     </MeetPageLayout>

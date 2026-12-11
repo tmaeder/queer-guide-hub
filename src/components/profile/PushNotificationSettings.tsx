@@ -8,12 +8,12 @@ import { usePushSubscription } from '@/hooks/usePushSubscription';
 import { useProfile } from '@/hooks/useProfile';
 
 /**
- * Push-notification toggle row in Profile Settings → Travel.
+ * Push notifications for this device, in Settings → Notifications.
  *
- * Two reminder types today: 30 min before a trip reservation, and 30/7
- * days before a trip-document expires. Opt-in only, one click to enable
- * or disable. Hidden entirely when the browser doesn't support PushManager
- * or when VAPID isn't configured.
+ * Turning push on enables the trip reminders (30 min before a reservation,
+ * 30/7 days before a trip document expires); once on, a second switch adds
+ * direct messages. Opt-in only. Hidden entirely when the browser doesn't
+ * support PushManager or when VAPID isn't configured.
  */
 export function PushNotificationSettings() {
   const { t } = useTranslation();
@@ -31,7 +31,9 @@ export function PushNotificationSettings() {
             {subscribed ? <Bell size={18} /> : <BellOff size={18} />}
           </div>
           <div className="flex-1 min-w-0">
-            <p className="font-bold">{t('settings.push.title', 'Travel reminders')}</p>
+            <p className="font-bold">
+              {t('settings.push.title', 'Push notifications on this device')}
+            </p>
             <p className="text-muted-foreground text-sm mb-2">
               {t(
                 'settings.push.body',

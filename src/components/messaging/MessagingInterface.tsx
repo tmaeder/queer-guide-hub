@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { MessageCircle, ChevronLeft, Search, X } from '@/components/icons';
 import { useAuth } from '@/hooks/useAuth';
+import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { useSearchParams } from 'react-router';
 import { VibeEditor } from '@/components/messaging/VibeEditor';
 import { useInboxFeed, type InboxFilter } from '@/hooks/useInboxFeed';
@@ -31,6 +32,7 @@ import { mailboxSelection } from '@/lib/mailboxSelection';
 import { useDeleteAlert, useMarkAlertRead, canDeleteAlert } from '@/hooks/useInboxAlertActions';
 import { DeleteReadAlertsButton } from '@/components/notifications/DeleteReadAlertsButton';
 import { useToast } from '@/hooks/use-toast';
+import { hasNotificationTarget } from '@/lib/notificationTarget';
 
 export interface MessagingInterfaceProps {
   /**
@@ -112,8 +114,16 @@ export const MessagingInterface = ({
   const markAlertRead = useMarkAlertRead();
   const deleteAlert = useDeleteAlert();
   const { toast } = useToast();
+  const navigate = useLocalizedNavigate();
   const handleSelect: typeof selectItem = (item) => {
     setComposing(null);
+    // A notification with somewhere to go opens it, like the header popover.
+    // The detail card only repeated the title above a button to the same page.
+    if (item.kind === 'notification' && hasNotificationTarget(item.open_target)) {
+      markAlertRead.mutate(item);
+      navigate(item.open_target);
+      return;
+    }
     selectItem(item);
     if (item.kind === 'chat' && item.unread)
       void railActions.markRead(item.id.replace('conv_', ''));

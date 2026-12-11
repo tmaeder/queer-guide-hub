@@ -86,6 +86,10 @@ const EXEMPT = {
   'settings.dating.discovery.switch': 'marketing-verbs',
   'settings.dating.discovery.adultConsent': 'marketing-verbs',
   'settings.dating.meet.distanceNote': 'marketing-verbs',
+  // The Privacy summary and the Dating status line name that same control.
+  'settings.alsoShared.dating': 'marketing-verbs',
+  'settings.datingStatus.discoveryOn': 'marketing-verbs',
+  'settings.datingStatus.discoveryOff': 'marketing-verbs',
   // "Open to explore" is a self-description members pick (curious, open to
   // trying), not marketing copy. Rewording it would change their stated answer.
   'settings.identity.options.openToExplore': 'marketing-verbs',

@@ -93,6 +93,17 @@ describe('IntimateDiscovery', () => {
     expect(screen.getByRole('button', { name: 'Set matching preferences' })).toBeInTheDocument();
   });
 
+  it('keeps the Dating toggle reachable when not opted in, so the reader can switch back', () => {
+    state.me = null;
+    render(
+      <MemoryRouter>
+        <IntimateDiscovery embedded leading={<button type="button">Dating toggle</button>} />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('button', { name: 'Dating toggle' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Set matching preferences' })).toBeInTheDocument();
+  });
+
   it('shows people as tiles that open the dating tab, with a like button each', () => {
     state.cards = [card('a', 'Sam'), card('b', 'Kai'), card('c', 'Lio')];
     state.liked = ['b'];
@@ -103,8 +114,8 @@ describe('IntimateDiscovery', () => {
     expect(screen.getByText('3 people')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Sam' }).getAttribute('href')).toBe('/user/a/dating');
     expect(screen.queryByText('42%')).not.toBeInTheDocument();
-    // Said once above the grid, not repeated on every tile.
-    expect(screen.getAllByText(/meets mutual requirements/i)).toHaveLength(1);
+    // Said once, on the count line, not repeated on every tile.
+    expect(screen.getAllByText(/meet mutual requirements/i)).toHaveLength(1);
     expect(screen.getByRole('button', { name: 'Like Sam' })).toHaveAttribute(
       'aria-pressed',
       'false',

@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, type ReactNode } from 'react';
 import { useLocation } from 'react-router';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -20,9 +20,12 @@ import { PageHeader } from '@/components/layout/PageHeader';
 const UserDirectory = ({
   embedded = false,
   initialLocation,
+  leading,
 }: {
   embedded?: boolean;
   initialLocation?: string;
+  /** Goes first in the filter row: the Dating toggle on /meet/members. */
+  leading?: ReactNode;
 }) => {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -32,8 +35,6 @@ const UserDirectory = ({
     ...defaultUserFilters,
     location: initialLocation ?? '',
   });
-  const [showFilters, setShowFilters] = useState(false);
-  const [interestsOpen, setInterestsOpen] = useState(false);
 
   const activeFiltersCount = useMemo(() => {
     let count = 0;
@@ -59,15 +60,6 @@ const UserDirectory = ({
 
   const clearAllFilters = () => {
     setFilters(defaultUserFilters);
-  };
-
-  const handleInterestToggle = (interest: string) => {
-    setFilters((prev) => ({
-      ...prev,
-      interests: prev.interests.includes(interest)
-        ? prev.interests.filter((i) => i !== interest)
-        : [...prev.interests, interest],
-    }));
   };
 
   const memberCount = profiles?.length ?? 0;
@@ -121,14 +113,10 @@ const UserDirectory = ({
       <UserDirectoryFilters
         filters={filters}
         setFilters={setFilters}
-        showFilters={showFilters}
-        setShowFilters={setShowFilters}
-        interestsOpen={interestsOpen}
-        setInterestsOpen={setInterestsOpen}
         activeFiltersCount={activeFiltersCount}
         clearAllFilters={clearAllFilters}
-        handleInterestToggle={handleInterestToggle}
         isAuthed={!!user}
+        leading={leading}
       />
 
       {isLoading ? (

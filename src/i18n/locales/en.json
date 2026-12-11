@@ -284,7 +284,6 @@
       "profiles": "Profiles",
       "map": "Map",
       "allCities": "Show all cities",
-      "profilesIntro": "Opted-in members, 18+. Tap a profile to see more.",
       "mapIntro": "Listed cruising places and approximate areas where members are live."
     },
     "meta": {
@@ -302,10 +301,9 @@
       "spots": "Spots"
     },
     "safety": {
-      "body": "Mutual consent is required. Shared places still belong to non-participants. Check local law, protect your privacy, and keep an exit plan.",
-      "guide": "Read the cruising guide",
-      "healthLead": "or review the",
-      "health": "sexual-health guide"
+      "short": "Meet with consent, check local law and keep an exit plan.",
+      "guideShort": "Cruising guide",
+      "healthShort": "Sexual health"
     },
     "tabs": {
       "label": "Cruising results",
@@ -1587,6 +1585,34 @@
       "signInFull": "Sign in to see the full profile",
       "saveContact": "Save contact",
       "aliasPlaceholder": "@handle"
+    },
+    "flagInfo": {
+      "more": "More about this flag"
+    },
+    "hankyInfo": {
+      "more": "More about the hanky code"
+    },
+    "submissions": {
+      "empty": "No submissions yet.",
+      "notPublished": "Not published:",
+      "status": {
+        "published": "published",
+        "approved": "approved",
+        "processing": "processing",
+        "pending": "pending",
+        "reviewing": "in review",
+        "needs_info": "needs info",
+        "rejected": "rejected",
+        "duplicate": "duplicate",
+        "spam": "spam"
+      },
+      "reasons": {
+        "E_NO_LOCATION": "No location was given. Add a venue, an address or a city.",
+        "E_MISSING_START_DATE": "No start date was given.",
+        "E_TITLE_TOO_SHORT": "The title is too short.",
+        "E_ENTITY_TYPE_MISMATCH": "This does not look like the type you submitted it as.",
+        "generic": "It failed an automatic check."
+      }
     }
   },
   "groups": {
@@ -3192,6 +3218,7 @@
       "messages": "Messages",
       "you": "You",
       "menuTitle": "All sections",
+      "overview": "Overview",
       "menuDescription": "Jump to any section, switch language or theme.",
       "hubDescription": "Your messages, plans, people and saved things.",
       "trips": "My Trips",
@@ -3962,7 +3989,8 @@
       "visible": "visible",
       "upsellTitle": "See the full community",
       "upsellBody": "Public profiles are listed here. Sign in to see bios, locations, interests, and to start a conversation.",
-      "signInToBrowse": "Sign in to browse"
+      "signInToBrowse": "Sign in to browse",
+      "filtersLabel": "Member filters"
     },
     "friends": {
       "eyebrow": "Community",
@@ -4131,7 +4159,7 @@
   },
   "settings": {
     "push": {
-      "title": "Travel reminders",
+      "title": "Push notifications on this device",
       "body": "Get a browser notification 30 minutes before each reservation, and again when passport or visa dates get close.",
       "turnOn": "Turn on",
       "turnOff": "Turn off",
@@ -4151,13 +4179,10 @@
     "viewProfile": "View your profile",
     "sectionsLabel": "Settings sections",
     "allSettings": "All settings",
-    "travel": {
-      "reviewSearch": "Review search preferences"
-    },
     "sections": {
       "profile": {
         "title": "Profile",
-        "description": "Your vibe, name, pronouns, bio and links. Details save automatically."
+        "description": "Your vibe, username, name, pronouns, bio and links. Details save automatically."
       },
       "identity": {
         "title": "Identity",
@@ -4168,11 +4193,11 @@
       },
       "privacy": {
         "title": "Privacy & visibility",
-        "description": "Who sees each part of your profile. Changes save automatically."
+        "description": "Who sees each part of your profile, and what you see. Changes save automatically."
       },
       "security": {
         "title": "Sign-in & security",
-        "description": "Your handle, passkey and password."
+        "description": "Your handle, how you sign in, where you are signed in, and safety switches."
       },
       "notifications": {
         "title": "Notifications",
@@ -4183,8 +4208,8 @@
         "description": "Preferences that rank places and trips for you, and your booking inbox."
       },
       "data": {
-        "title": "Your data",
-        "description": "Download everything we hold about you, or delete your account."
+        "title": "Your account",
+        "description": "Your authenticity level, a download of everything we hold about you, and deleting your account."
       },
       "avatar": {
         "title": "Your avatar",
@@ -4196,10 +4221,6 @@
       "display": {
         "title": "Language & display",
         "description": "Language, currency, theme and accessibility."
-      },
-      "verification": {
-        "title": "Verification",
-        "description": "Your authenticity level and what it is based on."
       }
     },
     "groups": {
@@ -4245,7 +4266,7 @@
       "setUp": "Set up an authenticator app"
     },
     "sessions": {
-      "title": "Where you're signed in",
+      "title": "Sign-ins",
       "body": "Sign out a device you no longer use or do not recognise. It may stay signed in for up to an hour.",
       "loading": "Loading sign-ins",
       "error": "Could not load your sign-ins.",
@@ -4313,9 +4334,6 @@
         "label": "Discreet notifications",
         "description": "Lock-screen notifications and emails say only “New notification”: no names, no message text, and emails come from a neutral sender. Open the app to see what it is."
       },
-      "security": {
-        "title": "Signing in"
-      },
       "passkey": {
         "label": "Passkey",
         "on": "You can sign in with your face, fingerprint or device PIN.",
@@ -4331,7 +4349,14 @@
       "loginAlerts": {
         "label": "Email me about new sign-ins",
         "description": "When your account is signed in to from a device you have not used in 90 days. With discreet notifications on, the email says only “New notification”."
-      }
+      },
+      "discreetStatus": {
+        "on": "Discreet notifications are on.",
+        "off": "Discreet notifications are off.",
+        "change": "Change in Sign-in & security"
+      },
+      "groupWhoSees": "Who sees you",
+      "groupWhatYouSee": "What you see"
     },
     "identity": {
       "prideFlagsAria": "Pride flags",
@@ -4668,7 +4693,8 @@
       },
       "saving": "Saving…",
       "hide": "Hide (keep data)",
-      "show": "Show profile"
+      "show": "Show profile",
+      "unsavedLabel": "Intimate profile"
     },
     "body": {
       "loading": "Loading body profile",
@@ -4929,7 +4955,7 @@
       "vibeTitle": "Your vibe & what you’re here for",
       "descriptions": {
         "dating": "Choose who you want to meet. Your optional intimate details are shown only to opted-in adults.",
-        "body": "Your build, age band, height and a few lines about you. Part of the 18+ intimate profile."
+        "body": "Your build, height, weight, measurements and clothing sizes. Private unless you show them on your profile. The shop uses your sizes to filter listings."
       }
     },
     "moderation": {
@@ -4997,18 +5023,6 @@
       "confirm": "Confirm new password",
       "submit": "Update password"
     },
-    "mirror": {
-      "title": "Your preferences",
-      "description": "What we use to rank places, stays and trips for you. Edit travel prefs in Travel preferences above; remove anything here.",
-      "empty": "No preferences yet. They build up as you <search>search</search> or plan <trips>trips</trips>.",
-      "budget": "Budget",
-      "forgetBudget": "Forget budget preference",
-      "accessibility": "Accessibility needs",
-      "forgetNeed": "Forget {{need}}",
-      "accessibilityHint": "Only you see these. We use them to rank and badge places for you, never on your profile.",
-      "travelPrefs": "Travel preferences",
-      "edit": "Edit in Travel preferences"
-    },
     "email": {
       "topics": {
         "newsletter": "Newsletter",
@@ -5073,6 +5087,48 @@
       "title": "Post notifications",
       "description": "What shows up in your inbox. Email is set below.",
       "error": "That change did not save. Try again."
+    },
+    "leave": {
+      "title": "Leave without saving?",
+      "body": "You have unsaved changes in: {{sections}}.",
+      "stay": "Keep editing",
+      "discard": "Leave without saving"
+    },
+    "security": {
+      "overview": {
+        "title": "Staying safe"
+      },
+      "methods": {
+        "title": "Sign-in methods",
+        "password": "Password"
+      },
+      "where": {
+        "title": "Where you're signed in"
+      }
+    },
+    "alsoShared": {
+      "title": "Also shared",
+      "description": "Set next to their own details, outside this page.",
+      "body": "Body & sizes",
+      "linkPage": "Link page",
+      "intimate": "Intimate profile",
+      "dating": "Dating discovery",
+      "members": "Members",
+      "onlyMe": "Only me",
+      "anyoneWithLink": "Anyone with the link",
+      "off": "Off",
+      "notSetUp": "Not set up",
+      "optedInAdults": "Opted-in 18+ members",
+      "hidden": "Hidden",
+      "optedInMembers": "Members who also opted in",
+      "change": "Change"
+    },
+    "datingStatus": {
+      "discoveryOn": "Dating discovery: on, shown to members who also opted in.",
+      "discoveryOff": "Dating discovery: off.",
+      "intimateNone": "Intimate profile: not set up.",
+      "intimateOn": "Intimate profile: visible to opted-in 18+ members.",
+      "intimateOff": "Intimate profile: hidden."
     }
   },
   "map": {
@@ -9039,5 +9095,9 @@
   "report": {
     "messageShareContext": "This conversation is end-to-end encrypted. Your report shares this message and the {{count}} before it with our moderators, nothing else.",
     "includeContext": "Include the {{count}} messages before this one"
+  },
+  "meetPeople": {
+    "datingLede": "Opted-in members, 18+.",
+    "datingFilter": "Dating"
   }
 }

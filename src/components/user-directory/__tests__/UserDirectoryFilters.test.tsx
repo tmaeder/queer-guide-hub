@@ -1,56 +1,80 @@
 /**
  * @vitest-environment jsdom
  */
-import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, it, expect } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
+import { useState } from 'react';
 import { UserDirectoryFilters } from '../UserDirectoryFilters';
-import { defaultUserFilters } from '@/hooks/useUserDirectoryQuery';
+import { defaultUserFilters, type UserFilters } from '@/hooks/useUserDirectoryQuery';
+
+function Harness({ isAuthed, initial }: { isAuthed: boolean; initial?: Partial<UserFilters> }) {
+  const [filters, setFilters] = useState<UserFilters>({ ...defaultUserFilters, ...initial });
+  const count =
+    (filters.location ? 1 : 0) +
+    (filters.ageRange !== 'all' ? 1 : 0) +
+    (filters.interests.length ? 1 : 0) +
+    (filters.isVerified ? 1 : 0);
+  return (
+    <MemoryRouter>
+      <UserDirectoryFilters
+        filters={filters}
+        setFilters={setFilters}
+        activeFiltersCount={count}
+        clearAllFilters={() => setFilters(defaultUserFilters)}
+        isAuthed={isAuthed}
+      />
+      <output data-testid="state">{JSON.stringify(filters)}</output>
+    </MemoryRouter>
+  );
+}
+
+const state = () => JSON.parse(screen.getByTestId('state').textContent || '{}') as UserFilters;
 
 describe('UserDirectoryFilters', () => {
-  function renderFilters(overrides: Partial<Parameters<typeof UserDirectoryFilters>[0]> = {}) {
-    return render(
-      <MemoryRouter>
-        <UserDirectoryFilters
-          filters={defaultUserFilters}
-          setFilters={vi.fn()}
-          showFilters={false}
-          setShowFilters={vi.fn()}
-          interestsOpen={false}
-          setInterestsOpen={vi.fn()}
-          activeFiltersCount={0}
-          clearAllFilters={vi.fn()}
-          handleInterestToggle={vi.fn()}
-          isAuthed={false}
-          {...overrides}
-        />
-      </MemoryRouter>,
-    );
-  }
-
   it('renders the search input', () => {
-    renderFilters();
+    render(<Harness isAuthed={false} />);
     expect(screen.getByLabelText(/search members/i)).toBeInTheDocument();
   });
 
-  it('does not offer the filter toggle or panel to anonymous visitors', () => {
-    // The panel needs an account; a toggle that opened nothing was a dead button.
-    renderFilters({ showFilters: true, isAuthed: false });
-    expect(screen.queryByRole('button', { name: /filters/i })).not.toBeInTheDocument();
-    expect(screen.queryByText('Location')).not.toBeInTheDocument();
+  it('gives anonymous visitors search only: the filters need an account', () => {
+    render(<Harness isAuthed={false} />);
+    for (const name of ['Location', 'Age', 'Gender', 'Interests', 'More']) {
+      expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
+    }
   });
 
-  it('shows advanced filters when toggled and authed', () => {
-    renderFilters({ showFilters: true, isAuthed: true });
-    expect(screen.getByRole('button', { name: 'Filters' })).toHaveAttribute(
-      'aria-expanded',
-      'true',
+  it('uses the same menu-button row as the Dating view', () => {
+    render(<Harness isAuthed />);
+    for (const name of ['Location', 'Age', 'Gender', 'Interests', 'More']) {
+      expect(screen.getByRole('button', { name })).toBeInTheDocument();
+    }
+    // No open-panel toggle any more.
+    expect(screen.queryByRole('button', { name: /^Filters/ })).not.toBeInTheDocument();
+  });
+
+  it('picks one age range, shows it as a chip, and removes it from the chip', () => {
+    render(<Harness isAuthed />);
+    fireEvent.click(screen.getByRole('button', { name: 'Age' }));
+    fireEvent.click(screen.getByRole('button', { name: '26-35' }));
+    expect(state().ageRange).toBe('26-35');
+    fireEvent.click(screen.getByRole('button', { name: '36-45' }));
+    expect(state().ageRange).toBe('36-45');
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
+    fireEvent.click(screen.getByRole('button', { name: 'Remove 36-45 filter' }));
+    expect(state().ageRange).toBe('all');
+  });
+
+  it('lists every active filter as a chip and clears them all', () => {
+    render(
+      <Harness isAuthed initial={{ location: 'Berlin', interests: ['Art'], isVerified: true }} />,
     );
-    expect(screen.getByText('Location')).toBeInTheDocument();
-  });
-
-  it('shows the active filter count on the labelled toggle', () => {
-    renderFilters({ activeFiltersCount: 3, isAuthed: true });
-    expect(screen.getByRole('button', { name: 'Filters (3)' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Remove Berlin filter' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Remove Art filter' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Remove Verified profiles filter' }),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear all' }));
+    expect(state()).toEqual(defaultUserFilters);
   });
 });

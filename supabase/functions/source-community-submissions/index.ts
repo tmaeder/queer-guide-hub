@@ -1,5 +1,12 @@
 import { getServiceClient, jsonResponse, errorResponse, corsResponse, requireInternalOrAdmin } from '../_shared/supabase-client.ts'
 import { withErrorReporting } from '../_shared/report-api-error.ts'
+import {
+  pickCorroboratedVenue,
+  submissionHasLocation,
+  venueLocationFields,
+  type RankedCandidate,
+  type VenueRow,
+} from '../_shared/submission-venue-resolve.ts'
 
 // Stages pending community_submissions (including flyer scan results) into
 // ingestion_staging so they flow through the full pipeline.
@@ -20,6 +27,55 @@ const TARGET_TABLE: Record<string, string> = {
 const INGESTIBLE_CONTENT_TYPES = Object.keys(TARGET_TABLE)
 // Rows per staging INSERT; see the chunking note at the insert below.
 const STAGE_CHUNK = 10
+
+type ServiceClient = ReturnType<typeof getServiceClient>
+
+/**
+ * An event that names a venue but carries no address, city or coordinates is
+ * rejected by pipeline-validate (E_NO_LOCATION). Resolve the name to a known
+ * venue — only when a second signal corroborates it, see
+ * _shared/submission-venue-resolve.ts — and fill the location a manual venue
+ * pick would have written. Returns null when nothing is filled.
+ */
+async function resolveVenueLocation(
+  supabase: ServiceClient,
+  data: Record<string, unknown>,
+  sourceUrl: unknown,
+): Promise<{ fields: Record<string, unknown>; venueId: string; signal: string } | { reason: string }> {
+  const name = typeof data.venue_name === 'string' ? data.venue_name.trim() : ''
+  if (name.length < 2) return { reason: 'no_venue_name' }
+  const { data: ranked, error } = await supabase.rpc('find_venue_duplicate_candidates', {
+    p_name: name,
+    p_phone_e164: null,
+    p_email: null,
+    p_website_domain: null,
+    p_lat: null,
+    p_lng: null,
+    p_city_id: null,
+    p_limit: 5,
+    p_address: null,
+    p_city: null,
+    p_country: null,
+  })
+  if (error || !Array.isArray(ranked) || ranked.length === 0) return { reason: error ? 'rpc_error' : 'no_candidate' }
+  const scores = new Map<string, number>()
+  for (const r of ranked as { venue_id: string; score: number | string }[]) {
+    if (r.venue_id && !scores.has(r.venue_id)) scores.set(r.venue_id, Number(r.score))
+  }
+  const { data: rows } = await supabase
+    .from('venues')
+    .select('id, name, address, postal_code, city, city_id, country_id, latitude, longitude, website')
+    .in('id', [...scores.keys()])
+    .is('duplicate_of_id', null)
+    .is('closed_at', null)
+  const candidates: RankedCandidate[] = ((rows ?? []) as VenueRow[]).map((venue) => ({
+    venue,
+    score: scores.get(venue.id) ?? 0,
+  }))
+  const out = pickCorroboratedVenue(candidates, data, sourceUrl)
+  if (!out.venue) return { reason: out.reason }
+  return { fields: venueLocationFields(out.venue), venueId: out.venue.id, signal: out.signal }
+}
 
 Deno.serve(withErrorReporting('source-community-submissions', async (req) => {
   if (req.method === 'OPTIONS') return corsResponse(req)
@@ -67,10 +123,28 @@ Deno.serve(withErrorReporting('source-community-submissions', async (req) => {
     const stagingRows: Record<string, unknown>[] = []
     const stagedIds: string[] = []
 
+    const venueResolve = { resolved: 0, unresolved: {} as Record<string, number> }
+
     for (const row of rows) {
       // INGESTIBLE_CONTENT_TYPES filter guarantees a match; defensive fallback
       // just so a future content_type addition doesn't silently misroute.
       const targetTable = TARGET_TABLE[row.content_type ?? ''] ?? 'events'
+      let data = (row.data as Record<string, unknown>) ?? {}
+      if (targetTable === 'events' && !submissionHasLocation(data)) {
+        const r = await resolveVenueLocation(supabase, data, row.source_url)
+        if ('fields' in r) {
+          data = { ...data, ...r.fields, _venue_resolved: { venue_id: r.venueId, signal: r.signal } }
+          venueResolve.resolved++
+          // Keep the submission in step, so the submitter sees the location
+          // the event was published with.
+          if (!dryRun) {
+            const { error: updErr } = await supabase.from('community_submissions').update({ data }).eq('id', row.id)
+            if (updErr) console.error('failed to save resolved venue on submission:', updErr.message)
+          }
+        } else {
+          venueResolve.unresolved[r.reason] = (venueResolve.unresolved[r.reason] ?? 0) + 1
+        }
+      }
       // Enrichment: the submitter linked this to an existing entity. Preset the
       // dedup match + force review so the commit_*_staging_batch merge path
       // updates that entity on admin approval (never auto-commits a new record).
@@ -97,7 +171,7 @@ Deno.serve(withErrorReporting('source-community-submissions', async (req) => {
         target_table:    targetTable,
         ...enrichFields,
         raw_data:        {
-          ...((row.data as Record<string, unknown>) ?? {}),
+          ...data,
           _submission_id:  row.id,
           _submitted_by:   row.submitted_by,
           _flyer_scan_id:  row.flyer_scan_id ?? null,
@@ -166,6 +240,9 @@ Deno.serve(withErrorReporting('source-community-submissions', async (req) => {
       items_succeeded: dryRun ? 0 : succeeded,
       items_failed:    dryRun ? 0 : stagingRows.length - succeeded,
       ...(chunkErrors.length ? { errors: chunkErrors.slice(0, 3) } : {}),
+      // Events that had only a venue name: how many got a corroborated
+      // location, and why the rest did not (they will be rejected).
+      venue_resolve: venueResolve,
       dry_run: dryRun,
     }, 200, req)
   } catch (err) {

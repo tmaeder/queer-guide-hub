@@ -791,6 +791,16 @@
       "localized": true,
       "preserveQuery": true
     },
+    "/settings/verification": {
+      "to": "/settings/data",
+      "localized": true,
+      "preserveQuery": true
+    },
+    "/settings/membership": {
+      "to": "/settings/data",
+      "localized": true,
+      "preserveQuery": true
+    },
     "/people": {
       "to": "/meet",
       "localized": true,
@@ -893,6 +903,7 @@
     "/api/track",
     "/api/v1/pages",
     "/api/v1/pages/*",
+    "/api/v1/personality-editorial",
     "/api/v1/styleguide/prompt",
     "/brand/tokens.css",
     "/brand/tokens.json",

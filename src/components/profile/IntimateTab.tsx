@@ -1,3 +1,4 @@
+import { useUnsavedChanges } from '@/lib/unsavedChanges';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { CheckSquare, PenLine, Tag, User, type LucideIcon } from '@/components/icons';
 import { lazyRetry } from '@/utils/lazyRetry';
@@ -81,6 +82,12 @@ export function IntimateTab({ dateOfBirth }: { dateOfBirth?: string | null } = {
     setAboutText(existingText.about_intimate ?? '');
     setLookingText(existingText.looking_for ?? '');
   }
+  const dirty = Object.keys(draft).length > 0 || textDirty;
+  useUnsavedChanges(
+    'intimate-profile',
+    t('settings.intimate.unsavedLabel', { defaultValue: 'Intimate profile' }),
+    dirty,
+  );
 
   if (isLoading) {
     return (
@@ -140,7 +147,6 @@ export function IntimateTab({ dateOfBirth }: { dateOfBirth?: string | null } = {
   const kinkVocab: readonly string[] = kinkTags?.length
     ? kinkTags.map((t) => t.slug)
     : (FALLBACK_INTO as readonly string[]);
-  const dirty = Object.keys(draft).length > 0 || textDirty;
   const busy = upsert.isPending || setText.isPending || optOut.isPending;
 
   const save = async () => {

@@ -129,7 +129,12 @@ test.describe('cruising guide', () => {
     await expect(page.getByRole('link', { name: 'Place details' }).first()).toBeVisible();
 
     await page.goto('/meet/dating');
-    await expect(page.getByRole('heading', { name: 'Dating', exact: true })).toBeVisible();
+    // Dating is a filter on People (2026-12-11): one People heading, the toggle pressed.
+    await expect(page.getByRole('heading', { level: 1, name: 'People', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Dating', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
     // Filters are menu buttons; their options render in a popover (a portal,
     // so outside the filters region).
     const filters = page.getByRole('region', { name: 'Discovery filters' });
