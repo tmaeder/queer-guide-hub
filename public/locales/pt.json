@@ -3942,7 +3942,7 @@
       },
       "privacy": {
         "title": "Privacidade e visibilidade",
-        "description": "Quem vê cada parte do teu perfil. As alterações guardam-se automaticamente."
+        "description": "Quem vê cada parte do seu perfil e o que você vê. As alterações são salvas automaticamente."
       },
       "security": {
         "title": "Início de sessão e segurança",
@@ -4103,7 +4103,9 @@
         "on": "As notificações discretas estão ativadas.",
         "off": "As notificações discretas estão desativadas.",
         "change": "Alterar em Login e segurança"
-      }
+      },
+      "groupWhoSees": "Quem vê você",
+      "groupWhatYouSee": "O que você vê"
     },
     "identity": {
       "prideFlagsAria": "Bandeiras do orgulho",
@@ -4852,6 +4854,30 @@
       "where": {
         "title": "Onde você está conectado"
       }
+    },
+    "alsoShared": {
+      "title": "Também compartilhado",
+      "description": "Definido junto aos próprios dados, fora desta página.",
+      "body": "Corpo e tamanhos",
+      "linkPage": "Página de links",
+      "intimate": "Perfil íntimo",
+      "dating": "Descoberta de encontros",
+      "members": "Membros",
+      "onlyMe": "Só eu",
+      "anyoneWithLink": "Qualquer pessoa com o link",
+      "off": "Desativado",
+      "notSetUp": "Não configurado",
+      "optedInAdults": "Membros 18+ participantes",
+      "hidden": "Oculto",
+      "optedInMembers": "Membros que também participam",
+      "change": "Alterar"
+    },
+    "datingStatus": {
+      "discoveryOn": "Descoberta de encontros: ativada, visível para membros que também participam.",
+      "discoveryOff": "Descoberta de encontros: desativada.",
+      "intimateNone": "Perfil íntimo: não configurado.",
+      "intimateOn": "Perfil íntimo: visível para membros 18+ participantes.",
+      "intimateOff": "Perfil íntimo: oculto."
     }
   },
   "map": {

@@ -4182,7 +4182,7 @@
       },
       "privacy": {
         "title": "Privacy & visibility",
-        "description": "Who sees each part of your profile. Changes save automatically."
+        "description": "Who sees each part of your profile, and what you see. Changes save automatically."
       },
       "security": {
         "title": "Sign-in & security",
@@ -4343,7 +4343,9 @@
         "on": "Discreet notifications are on.",
         "off": "Discreet notifications are off.",
         "change": "Change in Sign-in & security"
-      }
+      },
+      "groupWhoSees": "Who sees you",
+      "groupWhatYouSee": "What you see"
     },
     "identity": {
       "prideFlagsAria": "Pride flags",
@@ -5092,6 +5094,30 @@
       "where": {
         "title": "Where you're signed in"
       }
+    },
+    "alsoShared": {
+      "title": "Also shared",
+      "description": "Set next to their own details, outside this page.",
+      "body": "Body & sizes",
+      "linkPage": "Link page",
+      "intimate": "Intimate profile",
+      "dating": "Dating discovery",
+      "members": "Members",
+      "onlyMe": "Only me",
+      "anyoneWithLink": "Anyone with the link",
+      "off": "Off",
+      "notSetUp": "Not set up",
+      "optedInAdults": "Opted-in 18+ members",
+      "hidden": "Hidden",
+      "optedInMembers": "Members who also opted in",
+      "change": "Change"
+    },
+    "datingStatus": {
+      "discoveryOn": "Dating discovery: on, shown to members who also opted in.",
+      "discoveryOff": "Dating discovery: off.",
+      "intimateNone": "Intimate profile: not set up.",
+      "intimateOn": "Intimate profile: visible to opted-in 18+ members.",
+      "intimateOff": "Intimate profile: hidden."
     }
   },
   "map": {

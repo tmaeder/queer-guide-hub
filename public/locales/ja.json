@@ -3942,7 +3942,7 @@
       },
       "privacy": {
         "title": "プライバシーと公開範囲",
-        "description": "プロフィールの各部分を誰が見られるか。自動で保存されます。"
+        "description": "プロフィールの各部分を誰が見られるか、そしてあなたに何が表示されるか。自動で保存されます。"
       },
       "security": {
         "title": "ログインとセキュリティ",
@@ -4103,7 +4103,9 @@
         "on": "控えめな通知はオンです。",
         "off": "控えめな通知はオフです。",
         "change": "サインインとセキュリティで変更"
-      }
+      },
+      "groupWhoSees": "あなたを見られる人",
+      "groupWhatYouSee": "あなたに表示されるもの"
     },
     "identity": {
       "prideFlagsAria": "プライドフラッグ",
@@ -4852,6 +4854,30 @@
       "where": {
         "title": "サインイン中の端末"
       }
+    },
+    "alsoShared": {
+      "title": "ほかに共有しているもの",
+      "description": "それぞれの項目の横で設定します（このページの外）。",
+      "body": "体型とサイズ",
+      "linkPage": "リンクページ",
+      "intimate": "親密なプロフィール",
+      "dating": "デート検索",
+      "members": "メンバー",
+      "onlyMe": "自分のみ",
+      "anyoneWithLink": "リンクを知っている全員",
+      "off": "オフ",
+      "notSetUp": "未設定",
+      "optedInAdults": "参加している18歳以上のメンバー",
+      "hidden": "非表示",
+      "optedInMembers": "同じく参加しているメンバー",
+      "change": "変更"
+    },
+    "datingStatus": {
+      "discoveryOn": "デート検索：オン（同じく参加しているメンバーに表示）。",
+      "discoveryOff": "デート検索：オフ。",
+      "intimateNone": "親密なプロフィール：未設定。",
+      "intimateOn": "親密なプロフィール：参加している18歳以上のメンバーに表示。",
+      "intimateOff": "親密なプロフィール：非表示。"
     }
   },
   "map": {

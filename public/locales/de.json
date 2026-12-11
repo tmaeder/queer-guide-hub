@@ -3942,7 +3942,7 @@
       },
       "privacy": {
         "title": "Privatsphäre & Sichtbarkeit",
-        "description": "Wer welchen Teil deines Profils sieht. Änderungen werden automatisch gespeichert."
+        "description": "Wer welchen Teil deines Profils sieht und was du siehst. Änderungen werden automatisch gespeichert."
       },
       "security": {
         "title": "Anmeldung & Sicherheit",
@@ -4103,7 +4103,9 @@
         "on": "Diskrete Benachrichtigungen sind an.",
         "off": "Diskrete Benachrichtigungen sind aus.",
         "change": "In Anmeldung & Sicherheit ändern"
-      }
+      },
+      "groupWhoSees": "Wer dich sieht",
+      "groupWhatYouSee": "Was du siehst"
     },
     "identity": {
       "prideFlagsAria": "Pride-Flaggen",
@@ -4852,6 +4854,30 @@
       "where": {
         "title": "Wo du angemeldet bist"
       }
+    },
+    "alsoShared": {
+      "title": "Ebenfalls geteilt",
+      "description": "Wird bei den jeweiligen Angaben eingestellt, nicht auf dieser Seite.",
+      "body": "Körper & Größen",
+      "linkPage": "Link-Seite",
+      "intimate": "Intimes Profil",
+      "dating": "Dating-Entdeckung",
+      "members": "Mitglieder",
+      "onlyMe": "Nur ich",
+      "anyoneWithLink": "Alle mit dem Link",
+      "off": "Aus",
+      "notSetUp": "Nicht eingerichtet",
+      "optedInAdults": "Teilnehmende Mitglieder ab 18",
+      "hidden": "Verborgen",
+      "optedInMembers": "Mitglieder, die ebenfalls teilnehmen",
+      "change": "Ändern"
+    },
+    "datingStatus": {
+      "discoveryOn": "Dating-Entdeckung: an, sichtbar für Mitglieder, die ebenfalls teilnehmen.",
+      "discoveryOff": "Dating-Entdeckung: aus.",
+      "intimateNone": "Intimes Profil: nicht eingerichtet.",
+      "intimateOn": "Intimes Profil: sichtbar für teilnehmende Mitglieder ab 18.",
+      "intimateOff": "Intimes Profil: verborgen."
     }
   },
   "map": {

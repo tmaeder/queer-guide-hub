@@ -61,6 +61,12 @@ vi.mock('@/components/profile/settings/SecurityOverview', () => ({
     </div>
   ),
 }));
+vi.mock('@/components/profile/settings/AlsoShared', () => ({
+  AlsoShared: () => <div>Also shared</div>,
+}));
+vi.mock('@/components/profile/settings/DatingStatus', () => ({
+  DatingStatus: () => <p>Dating status</p>,
+}));
 vi.mock('@/components/profile/settings/WhereSignedIn', () => ({
   WhereSignedIn: () => <div>Where you're signed in</div>,
 }));
@@ -188,6 +194,19 @@ describe('Settings workspace', () => {
     renderAt('/user/u1?edit=data');
     expect(screen.getByRole('heading', { name: 'Your account' })).toBeTruthy();
     expect(screen.getByText('Authenticity level')).toBeTruthy();
+  });
+
+  it('splits privacy into who sees you and what you see', () => {
+    renderAt('/user/u1?edit=privacy');
+    const who = screen.getByRole('region', { name: 'Who sees you' });
+    expect(who).toHaveTextContent('Privacy editor');
+    expect(who).toHaveTextContent('Also shared');
+    expect(screen.getByRole('region', { name: 'What you see' })).toBeTruthy();
+  });
+
+  it('opens Dating with its status line', () => {
+    renderAt('/user/u1?edit=dating');
+    expect(screen.getByText('Dating status')).toBeTruthy();
   });
 
   it('maps the retired account section onto sign-in & security', () => {

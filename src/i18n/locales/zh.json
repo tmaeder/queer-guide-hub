@@ -3942,7 +3942,7 @@
       },
       "privacy": {
         "title": "隐私与可见性",
-        "description": "谁能看到你资料的各个部分。更改自动保存。"
+        "description": "谁能看到你资料的各个部分，以及你会看到什么。更改会自动保存。"
       },
       "security": {
         "title": "登录与安全",
@@ -4103,7 +4103,9 @@
         "on": "低调通知已开启。",
         "off": "低调通知已关闭。",
         "change": "在登录与安全中更改"
-      }
+      },
+      "groupWhoSees": "谁能看到你",
+      "groupWhatYouSee": "你会看到什么"
     },
     "identity": {
       "prideFlagsAria": "骄傲旗帜",
@@ -4852,6 +4854,30 @@
       "where": {
         "title": "已登录的位置"
       }
+    },
+    "alsoShared": {
+      "title": "其他共享内容",
+      "description": "在各自的资料旁设置，不在此页面。",
+      "body": "身体与尺码",
+      "linkPage": "链接页面",
+      "intimate": "私密资料",
+      "dating": "约会发现",
+      "members": "成员",
+      "onlyMe": "仅自己",
+      "anyoneWithLink": "任何拥有链接的人",
+      "off": "关闭",
+      "notSetUp": "未设置",
+      "optedInAdults": "已加入的 18+ 成员",
+      "hidden": "隐藏",
+      "optedInMembers": "同样加入的成员",
+      "change": "更改"
+    },
+    "datingStatus": {
+      "discoveryOn": "约会发现：已开启，同样加入的成员可以看到你。",
+      "discoveryOff": "约会发现：已关闭。",
+      "intimateNone": "私密资料：未设置。",
+      "intimateOn": "私密资料：已加入的 18+ 成员可见。",
+      "intimateOff": "私密资料：隐藏。"
     }
   },
   "map": {
