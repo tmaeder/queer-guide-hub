@@ -21,7 +21,7 @@
 -- NOT IN THIS FAMILY: the every-minute scanners news_fill_rss,
 -- festival_programme_scan and prideplaces_scan_continue (and its weekly
 -- kick-off prideplaces_weekly_sync). They need a faster tick to keep their
--- cadence and move separately in 99991797008909 and 99991797009132.
+-- cadence and move separately in 99991797014285 and 99991797014286.
 --
 -- Three of these commands build their body with
 -- jsonb_build_object('triggered_by', 'cron') instead of a jsonb literal, which

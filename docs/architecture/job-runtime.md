@@ -111,41 +111,41 @@ Per-job failures only warn there, because auto-pause already acts on them.
     (`mp_fill_etsy`, `mp_fill_shopify`, `mp_fill_ohmyfantasy`), community
     submissions (`cm_fill_community`) and `source_aids_ch`,
     `source_observance_events`, `source_tripsit`
-    (`99991797007167_job_runtime_source_fills.sql`).
+    (`99991797014272_job_runtime_source_fills.sql`).
   - the scanners `news_fill_rss` and `festival_programme_scan` (every
     minute, priority 10 so a batch of daily fills cannot hold them back) and
     the weekly `prideplaces_weekly_sync`
-    (`99991797008909_job_runtime_scanners.sql`). Each call takes a few
+    (`99991797014285_job_runtime_scanners.sql`). Each call takes a few
     seconds (p90 4.6s and 6.5s), so one open job per automation does not slow
     them. The same migration moved the tick from every minute to every 30
     seconds: with a one-minute tick, a job enqueued just after the tick waits
     a minute, and the next minute's enqueue is skipped, halving the scan rate.
   - `prideplaces_scan_continue`
-    (`99991797009132_job_runtime_prideplaces_continue.sql`). It advances a
+    (`99991797014286_job_runtime_prideplaces_continue.sql`). It advances a
     running weekly scan a few businesses per minute, so its body needs that
     scan's `run_id`. The job spec carries `body_fn`: a `job_body_*()` SQL
     function whose jsonb result is merged over the static body on each
     firing. `job_body_prideplaces_continue()` returns the oldest running scan
     whose lease is free, or NULL. On NULL nothing is enqueued and no run row
     is written, as the old conditional post issued no request.
-  - the truth engines (`99991797009704_job_runtime_truth_engines.sql`):
+  - the truth engines (`99991797014288_job_runtime_truth_engines.sql`):
     `event_liveness_checker`, `event_corroboration`, `city_factual_backfill`,
     `city_qid_gap_link`, `city_corroboration`, `city_agentic_enrich`,
     `hotel_agentic_enrich`, `hotel_liveness_checker`, `existence_deep_probe`.
     These functions
     take a webhook secret or, failing that, the internal secret the runner
     sends.
-  - images and logos (`99991797009877_job_runtime_images_logos.sql`):
+  - images and logos (`99991797014289_job_runtime_images_logos.sql`):
     `marketplace_image_mirror`, `marketplace_image_upscale`,
     `image_phash_backfill`, `venue_image_metadata`, the four `enrich_logos_*`
     jobs, `country_image_health` and `backfill-cities-images`.
-  - news post-processing (`99991797010708_job_runtime_news_processing.sql`):
+  - news post-processing (`99991797014290_job_runtime_news_processing.sql`):
     `news_podcast_text`, `news_fulltext_backfill`, `news_geo_link_sweep`,
     `news_link_checker`.
-  - link and source checkers (`99991797011842_job_runtime_link_checkers.sql`):
+  - link and source checkers (`99991797014291_job_runtime_link_checkers.sql`):
     `venue_url_checker`, `marketplace_link_checker`, `refresh_watched_urls`,
     `personality_refresh`, `personality_source_verify`.
-  - the redirect service (`99991797012071_job_runtime_redirect_service.sql`):
+  - the redirect service (`99991797014292_job_runtime_redirect_service.sql`):
     `redirect_domain_provisioner`, `redirect_domain_instruction_mail`,
     `redirect_webhooks_dispatch`, `redirect_access_notifications`,
     `redirect_qr_assets_cleanup`.

@@ -17,17 +17,17 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 const ROOT = resolve(__dirname, '../../..');
 const MIG_A = resolve(ROOT, 'supabase/migrations/99991797004762_job_runtime.sql');
 const MIG_B = resolve(ROOT, 'supabase/migrations/99991797004764_job_runtime_event_sources.sql');
-const MIG_C = resolve(ROOT, 'supabase/migrations/99991797007167_job_runtime_source_fills.sql');
-const MIG_D = resolve(ROOT, 'supabase/migrations/99991797008909_job_runtime_scanners.sql');
+const MIG_C = resolve(ROOT, 'supabase/migrations/99991797014272_job_runtime_source_fills.sql');
+const MIG_D = resolve(ROOT, 'supabase/migrations/99991797014285_job_runtime_scanners.sql');
 const MIG_E = resolve(
   ROOT,
-  'supabase/migrations/99991797009132_job_runtime_prideplaces_continue.sql',
+  'supabase/migrations/99991797014286_job_runtime_prideplaces_continue.sql',
 );
-const MIG_F = resolve(ROOT, 'supabase/migrations/99991797009704_job_runtime_truth_engines.sql');
-const MIG_G = resolve(ROOT, 'supabase/migrations/99991797009877_job_runtime_images_logos.sql');
-const MIG_H = resolve(ROOT, 'supabase/migrations/99991797010708_job_runtime_news_processing.sql');
-const MIG_I = resolve(ROOT, 'supabase/migrations/99991797011842_job_runtime_link_checkers.sql');
-const MIG_J = resolve(ROOT, 'supabase/migrations/99991797012071_job_runtime_redirect_service.sql');
+const MIG_F = resolve(ROOT, 'supabase/migrations/99991797014288_job_runtime_truth_engines.sql');
+const MIG_G = resolve(ROOT, 'supabase/migrations/99991797014289_job_runtime_images_logos.sql');
+const MIG_H = resolve(ROOT, 'supabase/migrations/99991797014290_job_runtime_news_processing.sql');
+const MIG_I = resolve(ROOT, 'supabase/migrations/99991797014291_job_runtime_link_checkers.sql');
+const MIG_J = resolve(ROOT, 'supabase/migrations/99991797014292_job_runtime_redirect_service.sql');
 const STUBS = resolve(__dirname, 'fixtures/jobRuntimeStubs.sql');
 
 let db: PGlite;
@@ -79,7 +79,7 @@ beforeAll(async () => {
       'source-something-else',
       legacyCommand('source-something-else', '{"batch_size":60}', 150000),
     ],
-    // Second family (99991797007167).
+    // Second family (99991797014272).
     [
       'vn_fill_osm',
       'source-osm-venue',
@@ -106,7 +106,7 @@ beforeAll(async () => {
         120000,
       ),
     ],
-    // Third family (99991797008909): the per-minute scanners.
+    // Third family (99991797014285): the per-minute scanners.
     [
       'news_fill_rss',
       'source-rss-news',
@@ -117,7 +117,7 @@ beforeAll(async () => {
       'source-prideplaces',
       legacyCommand('source-prideplaces', '{"action":"start","batch_size":4}', 115000),
     ],
-    // Truth engines (99991797009704).
+    // Truth engines (99991797014288).
     [
       'city_qid_gap_link',
       'city-factual-backfill',
@@ -132,7 +132,7 @@ beforeAll(async () => {
       'city-agentic-enrich',
       legacyCommand('city-agentic-enrich', '{"batch_limit": 5}', 120000),
     ],
-    // Images and logos (99991797009877): two automations share enrich-logos,
+    // Images and logos (99991797014289): two automations share enrich-logos,
     // and one slug carries hyphens.
     [
       'enrich_logos_venues',
@@ -149,7 +149,7 @@ beforeAll(async () => {
       'backfill-cities-images',
       legacyCommand('backfill-cities-images', '{"batch_size":50}', 120000),
     ],
-    // News post-processing (99991797010708).
+    // News post-processing (99991797014290).
     [
       'news_geo_link_sweep',
       'geo-link-content',
@@ -159,19 +159,19 @@ beforeAll(async () => {
         60000,
       ),
     ],
-    // Link and source checkers (99991797011842): one posts an empty body.
+    // Link and source checkers (99991797014291): one posts an empty body.
     [
       'refresh_watched_urls',
       'refresh-watched-urls',
       legacyCommand('refresh-watched-urls', '{}', 55000),
     ],
-    // Redirect service (99991797012071).
+    // Redirect service (99991797014292).
     [
       'redirect_webhooks_dispatch',
       'redirect-webhooks-dispatch',
       legacyCommand('redirect-webhooks-dispatch', '{}', 60000),
     ],
-    // Posts once per running scan row with a per-row body (99991797009132).
+    // Posts once per running scan row with a per-row body (99991797014286).
     [
       'prideplaces_scan_continue',
       'source-prideplaces',

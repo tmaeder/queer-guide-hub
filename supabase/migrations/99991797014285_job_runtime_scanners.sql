@@ -24,7 +24,7 @@
 --
 -- NOT HERE: prideplaces_scan_continue. Its command posts once per running
 -- scan row with that row's run_id in the body, so it is not one fixed call;
--- 99991797009132 adopts it with a per-firing body function.
+-- 99991797014286 adopts it with a per-firing body function.
 --
 -- ROLLBACK, per scanner: select public.job_runtime_revert_automation('<slug>');
 -- and for the tick: update public.admin_automations set schedule = '* * * * *'

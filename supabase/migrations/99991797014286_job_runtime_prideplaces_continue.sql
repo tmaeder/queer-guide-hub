@@ -1,7 +1,7 @@
 -- Fourth step on the job runtime: prideplaces_scan_continue.
 --
 -- A Pride Places scan is started weekly by prideplaces_weekly_sync (on the
--- runtime since 99991797008909) and then advanced every minute, a few
+-- runtime since 99991797014285) and then advanced every minute, a few
 -- businesses at a time, until it completes; the last completed scans took up
 -- to about four hours. The legacy command posts once per running scan row whose
 -- lease is free, with that row's run_id in the body, and posts nothing when no
