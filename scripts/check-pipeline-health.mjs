@@ -7,6 +7,7 @@
 
 import { classifyParkedQueue } from './lib/geo-address-queue.mjs'
 import { privacyRetentionProblems } from './lib/privacy-retention.mjs'
+import { replicationSlotProblems, searchTriggerScopeProblems } from './lib/db-load-signals.mjs'
 
 const BASE = process.env.SUPABASE_URL
 const KEY  = process.env.SUPABASE_SERVICE_ROLE_KEY
@@ -6534,6 +6535,36 @@ const DISOWNED_PROSE_CEILING = 380
     if (problems.length) FAILED = true;
     else console.log('✓ privacy retention: nothing kept past its rule');
   }
+}
+
+// ── Replication slots and search-trigger scope (99991796977641) ─────
+// Retained WAL per replication slot (max_slot_wal_keep_size is 3 GB; past it
+// the slot is invalidated) and, for every value-scoped search trigger, any
+// column the live indexer reads that the trigger does not compare. Rules in
+// scripts/lib/db-load-signals.mjs. A 404 means the migration is not applied
+// yet; it warns rather than fails because this runs from main against the
+// live database. Any other non-200 fails: a broken probe is not a clean one.
+for (const [rpc, check] of [
+  ['replication_slot_signals', replicationSlotProblems],
+  ['search_trigger_scope_signals', searchTriggerScopeProblems],
+]) {
+  const res = await fetch(`${BASE}/rest/v1/rpc/${rpc}`, {
+    method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: '{}',
+  });
+  if (res.status === 404) {
+    console.warn(`⚠ ${rpc} → HTTP 404 — sentinel not deployed (migration 99991796977641). This is absence of a check, not absence of problems.`);
+    continue;
+  }
+  if (!res.ok) {
+    console.error(`✗ ${rpc} → HTTP ${res.status} — the check could not run`);
+    FAILED = true;
+    continue;
+  }
+  const { errors, warnings } = check(await res.json());
+  for (const w of warnings) console.warn(`⚠ ${rpc}: ${w}`);
+  for (const e of errors) console.error(`✗ ${rpc}: ${e}`);
+  if (errors.length) FAILED = true;
+  else console.log(`✓ ${rpc}: ok`);
 }
 
 if (FAILED) {
