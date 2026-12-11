@@ -71,7 +71,7 @@ describe('fetchTripSuggestionCities', () => {
 });
 
 describe('fetchTripMapVenues', () => {
-  it('adds latitude/longitude not-null filters and limit 50', async () => {
+  it('filters mapped venues and paginates without a 50-place cap', async () => {
     withResults({ data: [{ id: 'v1' }], error: null });
     await fetchTripMapVenues(['c1']);
 
@@ -81,20 +81,22 @@ describe('fetchTripMapVenues', () => {
       'latitude',
       'longitude',
     ]);
-    expect(call.chain.find((s) => s.method === 'limit')?.args).toEqual([50]);
+    expect(call.chain.find((s) => s.method === 'range')?.args).toEqual([0, 999]);
   });
 });
 
 describe('fetchTripMapEvents', () => {
-  it('applies date-range gte/lte when provided', async () => {
+  it('includes ongoing events overlapping the trip date range', async () => {
     withResults({ data: [], error: null });
     await fetchTripMapEvents(['c1'], '2026-06-01', '2026-06-30');
 
     const call = state.calls[0];
-    const gte = call.chain.find((s) => s.method === 'gte');
-    const lte = call.chain.find((s) => s.method === 'lte');
-    expect(gte?.args).toEqual(['start_date', '2026-06-01']);
-    expect(lte?.args).toEqual(['start_date', '2026-06-30']);
+    const overlap = call.chain.find((s) => s.method === 'or');
+    const lte = call.chain.find((s) => s.method === 'lt');
+    expect(overlap?.args).toEqual([
+      'end_date.gte.2026-06-01,and(end_date.is.null,start_date.gte.2026-06-01)',
+    ]);
+    expect(lte?.args).toEqual(['start_date', '2026-07-01T00:00:00.000Z']);
   });
 
   it('omits gte/lte when dates not given', async () => {
@@ -103,10 +105,17 @@ describe('fetchTripMapEvents', () => {
 
     const call = state.calls[0];
     expect(call.chain.some((s) => s.method === 'gte')).toBe(false);
-    expect(call.chain.some((s) => s.method === 'lte')).toBe(false);
+    expect(call.chain.some((s) => s.method === 'lt')).toBe(false);
   });
 
   it('returns [] for empty city list', async () => {
     expect(await fetchTripMapEvents([], undefined, undefined)).toEqual([]);
   });
+});
+
+it('loads venues beyond the API page boundary', async () => {
+  const firstPage = Array.from({ length: 1000 }, (_, id) => ({ id: String(id) }));
+  withResults({ data: firstPage, error: null }, { data: [{ id: 'last' }], error: null });
+  expect(await fetchTripMapVenues(['c1'])).toHaveLength(1001);
+  expect(state.calls[1].chain.find((step) => step.method === 'range')?.args).toEqual([1000, 1999]);
 });

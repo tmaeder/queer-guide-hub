@@ -10,6 +10,13 @@ import {
   type StaffReply,
   type StaffReplyTarget,
 } from '@/components/admin/StaffReplyDialog';
+import {
+  selectStaffInboxRows,
+  staffInboxPriority,
+  staffInboxSortOptions,
+  type StaffInboxSort,
+  type StaffInboxStatus,
+} from '@/lib/staffInbox';
 import { useAuth } from '@/hooks/useAuth';
 import { useAdminRoles } from '@/hooks/useAdminRoles';
 import { Button } from '@/components/ui/button';
@@ -65,6 +72,8 @@ interface PublicEmail {
   source_id?: string;
   reply_address?: string;
   can_reply?: boolean;
+  category?: string;
+  completed?: boolean;
   ai_extraction?: { reply_to?: string };
 }
 
@@ -76,7 +85,7 @@ interface StaffUser {
 const validReplyAddress = (value: string) =>
   /^[^\s<>@,;]+@[^\s<>@,;]+\.[^\s<>@,;]+$/.test(value) && value.length <= 254;
 
-type Tab = 'inbox' | 'sent' | 'drafts';
+type Tab = 'inbox' | 'sent' | 'drafts' | 'archive';
 
 function TabButton({
   id,
@@ -122,6 +131,28 @@ export default function AdminMailbox() {
   const [replyTarget, setReplyTarget] = useState<StaffReplyTarget | null>(null);
   const [internalReply, setInternalReply] = useState<AdminMessage | null>(null);
 
+  const [search, setSearch] = useState('');
+  const [sourceFilter, setSourceFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [sort, setSort] = useState<StaffInboxSort>(() => {
+    try {
+      const saved = localStorage.getItem('staff-inbox-sort');
+      return staffInboxSortOptions.includes(saved as StaffInboxSort)
+        ? (saved as StaffInboxSort)
+        : 'auto';
+    } catch {
+      return 'auto';
+    }
+  });
+  const filters = { search, source: sourceFilter, status: statusFilter, sort };
+  const changeSort = (value: string) => {
+    setSort(value as StaffInboxSort);
+    try {
+      localStorage.setItem('staff-inbox-sort', value);
+    } catch {
+      /* Storage may be disabled. */
+    }
+  };
   const key = ['admin-messages', uid];
 
   const { data: messages, isLoading } = useQuery({
@@ -186,6 +217,7 @@ export default function AdminMailbox() {
         subject: `Contact: ${form.category}`,
         body_text: form.message,
         received_at: form.created_at,
+        category: form.category,
         channel: `Contact form · ${form.category}`,
       }));
     },
@@ -197,7 +229,7 @@ export default function AdminMailbox() {
     refetchInterval: 30_000,
     queryFn: async () => {
       const { data, error } = await untypedFrom('community_submissions')
-        .select('id, content_type, data, submitted_at, submitted_by')
+        .select('id, content_type, data, submitted_at, submitted_by, feedback_status')
         .in('content_type', ['feedback', 'correction'])
         .order('submitted_at', { ascending: false })
         .limit(200);
@@ -209,9 +241,12 @@ export default function AdminMailbox() {
           data: Record<string, unknown>;
           submitted_at: string;
           submitted_by?: string | null;
+          feedback_status?: string;
         }>
       ).map((form): PublicEmail => ({
         id: `report-${form.id}`,
+        completed: form.feedback_status === 'done',
+        category: String(form.data?.category || 'other'),
         source_type: 'report',
         source_id: form.id,
         reply_address: String(
@@ -241,12 +276,69 @@ export default function AdminMailbox() {
     },
   });
 
-  const incoming = [
+  const archives = useQuery({
+    queryKey: ['staff-message-archives', uid],
+    enabled: !!uid && isAdmin,
+    refetchInterval: 30_000,
+    queryFn: async () => {
+      const { data, error } =
+        await untypedFrom('staff_message_archives').select('source_type, source_id');
+      if (error) throw error;
+      return (data ?? []) as Array<{ source_type: string; source_id: string }>;
+    },
+  });
+  const archiveKeys = new Set(
+    (archives.data ?? []).map((item) => `${item.source_type}:${item.source_id}`),
+  );
+  const allIncoming = [
     ...(publicMail.data ?? []),
     ...(contactForms.data ?? []),
     ...(reportForms.data ?? []),
-  ].sort((a, b) => Date.parse(b.received_at) - Date.parse(a.received_at));
-  const intakeQueries = [publicMail, contactForms, reportForms];
+  ].map((email) => {
+    const source = email.source_type ?? 'email';
+    const sourceId = email.source_id ?? email.id;
+    const completed = email.completed || archiveKeys.has(`${source}:${sourceId}`);
+    const answered = (replies.data ?? []).some(
+      (reply) =>
+        reply.source_type === source &&
+        reply.source_id === sourceId &&
+        ['accepted', 'delivered'].includes(reply.delivery_status),
+    );
+    return {
+      ...email,
+      source,
+      sourceId,
+      sender: email.from_address,
+      subject: email.subject ?? '',
+      body: email.body_text ?? '',
+      category: email.category ?? '',
+      address: email.to_address,
+      date: email.received_at,
+      status: (completed ? 'completed' : answered ? 'answered' : 'open') as StaffInboxStatus,
+    };
+  });
+  const incoming = selectStaffInboxRows(
+    allIncoming.filter((row) =>
+      tab === 'archive' ? row.status === 'completed' : row.status !== 'completed',
+    ),
+    filters,
+  );
+  const intakeQueries = [publicMail, contactForms, reportForms, archives];
+  const archiveMessage = useMutation({
+    mutationFn: async (message: { source: string; sourceId: string; restore: boolean }) => {
+      const { error } = await untypedRpc('staff_message_archive', {
+        p_source_type: message.source,
+        p_source_id: message.sourceId,
+        p_restore: message.restore,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['staff-message-archives', uid] });
+      qc.invalidateQueries({ queryKey: ['admin-report-forms', uid] });
+    },
+    onError: () => toast.error('Could not update archive. Try again.'),
+  });
 
   // Staff directory for the recipient picker (two-step: roles → profiles).
   const { data: staff } = useQuery({
@@ -278,11 +370,33 @@ export default function AdminMailbox() {
   const nameOf = (id: string) => staff?.find((s) => s.user_id === id)?.name ?? id.slice(0, 8);
 
   const filtered = useMemo(() => {
-    const rows = messages ?? [];
+    if (tab === 'archive') return [];
+    const rows = selectStaffInboxRows(
+      (messages ?? []).map((message) => ({
+        ...message,
+        sender:
+          staff?.find((person) => person.user_id === message.sender_id)?.name ?? message.sender_id,
+        subject: message.subject ?? '',
+        body: message.body,
+        source: 'internal',
+        category: '',
+        address: '',
+        date: message.created_at,
+        status: (messages ?? []).some(
+          (reply) =>
+            reply.sender_id === uid &&
+            !reply.is_draft &&
+            reply.thread_id === (message.thread_id ?? message.id),
+        )
+          ? ('answered' as const)
+          : ('open' as const),
+      })),
+      { search, source: sourceFilter, status: statusFilter, sort },
+    );
     if (tab === 'inbox') return rows.filter((m) => m.recipient_id === uid && !m.is_draft);
     if (tab === 'sent') return rows.filter((m) => m.sender_id === uid && !m.is_draft);
     return rows.filter((m) => m.sender_id === uid && m.is_draft);
-  }, [messages, tab, uid]);
+  }, [messages, tab, uid, staff, search, sourceFilter, statusFilter, sort]);
 
   const unread = useMemo(
     () =>
@@ -332,9 +446,66 @@ export default function AdminMailbox() {
         <TabButton id="inbox" label="Inbox" badge={unread} activeTab={tab} onSelect={setTab} />
         <TabButton id="sent" label="Sent" activeTab={tab} onSelect={setTab} />
         <TabButton id="drafts" label="Drafts" activeTab={tab} onSelect={setTab} />
+        {isAdmin && <TabButton id="archive" label="Archive" activeTab={tab} onSelect={setTab} />}
       </div>
 
-      {tab === 'inbox' && isAdmin && (
+      <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4" aria-label="Message filters">
+        <Input
+          aria-label="Search messages"
+          placeholder="Search messages…"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+        />
+        <Select value={sort} onValueChange={changeSort}>
+          <SelectTrigger aria-label="Sort messages">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="auto">Automatic priority</SelectItem>
+            <SelectItem value="newest">Newest first</SelectItem>
+            <SelectItem value="oldest">Oldest first</SelectItem>
+            <SelectItem value="sender">Sender A–Z</SelectItem>
+            <SelectItem value="subject">Subject A–Z</SelectItem>
+            <SelectItem value="source">Source A–Z</SelectItem>
+          </SelectContent>
+        </Select>
+        <Select value={sourceFilter} onValueChange={setSourceFilter}>
+          <SelectTrigger aria-label="Filter by source">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All sources</SelectItem>
+            <SelectItem value="email">Email</SelectItem>
+            <SelectItem value="contact">Contact forms</SelectItem>
+            <SelectItem value="report">Feedback / corrections</SelectItem>
+            <SelectItem value="internal">Internal messages</SelectItem>
+          </SelectContent>
+        </Select>
+        <Select value={statusFilter} onValueChange={setStatusFilter}>
+          <SelectTrigger aria-label="Filter by status">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All statuses</SelectItem>
+            <SelectItem value="open">Unanswered</SelectItem>
+            <SelectItem value="answered">Answered</SelectItem>
+            <SelectItem value="completed">Completed</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+      {sort === 'auto' && (
+        <p className="text-13 text-muted-foreground">
+          Safety and legal first, then bugs. Unanswered before answered; oldest first within each
+          priority.
+        </p>
+      )}
+      <p role="status" className="text-13 text-muted-foreground">
+        {tab === 'sent'
+          ? ''
+          : `${(tab === 'inbox' || tab === 'archive' ? incoming.length : 0) + filtered.length} messages match`}
+      </p>
+
+      {(tab === 'inbox' || tab === 'archive') && isAdmin && (
         <section aria-label="Public email and contact forms" className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-13 font-semibold">Public email and contact forms</h2>
@@ -368,6 +539,18 @@ export default function AdminMailbox() {
                   <details>
                     <summary className="cursor-pointer break-words text-13 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
                       <span className="font-semibold">{email.subject || '(no subject)'}</span>
+                      <Badge variant="secondary" className="ml-2">
+                        {email.status === 'completed'
+                          ? 'Completed'
+                          : email.status === 'answered'
+                            ? 'Answered'
+                            : 'Unanswered'}
+                      </Badge>
+                      {staffInboxPriority(email) < 2 && (
+                        <Badge variant="outline" className="ml-2">
+                          {staffInboxPriority(email) === 0 ? 'Safety / legal' : 'Bug'}
+                        </Badge>
+                      )}
                       <span className="mt-1 block text-muted-foreground">
                         From: {email.from_address} · {email.channel ? 'Via' : 'To'}:{' '}
                         {email.channel ?? email.to_address}
@@ -382,6 +565,21 @@ export default function AdminMailbox() {
                     <p className="mt-4 whitespace-pre-wrap break-words text-13">
                       {email.body_text || '(empty message)'}
                     </p>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="mt-4 mr-2"
+                      disabled={archiveMessage.isPending || archives.isError}
+                      onClick={() =>
+                        archiveMessage.mutate({
+                          source: email.source,
+                          sourceId: email.sourceId,
+                          restore: tab === 'archive',
+                        })
+                      }
+                    >
+                      {tab === 'archive' ? 'Restore to inbox' : 'Archive message'}
+                    </Button>
                     <StaffReplyHistory
                       replies={(replies.data ?? []).filter(
                         (reply) =>
@@ -431,7 +629,22 @@ export default function AdminMailbox() {
         <section aria-label="Sent email replies">
           <h2 className="text-13 font-semibold">Email replies</h2>
           <StaffReplyHistory
-            replies={(replies.data ?? []).filter((reply) => reply.sender_id === uid)}
+            replies={selectStaffInboxRows(
+              (replies.data ?? [])
+                .filter((reply) => reply.sender_id === uid)
+                .map((reply) => ({
+                  ...reply,
+                  sender: reply.recipient,
+                  source: reply.source_type,
+                  category: '',
+                  address: reply.from_address,
+                  date: reply.created_at,
+                  status: (['accepted', 'delivered'].includes(reply.delivery_status)
+                    ? 'answered'
+                    : 'open') as StaffInboxStatus,
+                })),
+              filters,
+            )}
           />
         </section>
       )}
