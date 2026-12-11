@@ -2421,7 +2421,6 @@
     "noBio": "{{name}} hat noch keine Bio geschrieben. Sag Hallo und frag nach.",
     "thisMember": "Dieses Mitglied",
     "facts": "Über",
-    "flagsLabel": "Flaggen: {{names}}",
     "contactNote": "„Hallo sagen“ öffnet jetzt eine private Nachricht. „Freund hinzufügen“ sendet eine Anfrage, die die Person annehmen oder ignorieren kann.",
     "qr": {
       "open": "Profil-QR-Code",
@@ -2486,6 +2485,12 @@
       "signInFull": "Melde dich an, um das ganze Profil zu sehen",
       "saveContact": "Kontakt speichern",
       "aliasPlaceholder": "@handle"
+    },
+    "flagInfo": {
+      "more": "Mehr über diese Flagge"
+    },
+    "hankyInfo": {
+      "more": "Mehr über den Hanky-Code"
     }
   },
   "groups": {
@@ -2939,6 +2944,7 @@
       "messages": "Nachrichten",
       "you": "Profil",
       "menuTitle": "Alle Bereiche",
+      "overview": "Übersicht",
       "menuDescription": "Zu jedem Bereich springen, Sprache oder Design wechseln.",
       "hubDescription": "Deine Nachrichten, Pläne, Leute und Gespeichertes.",
       "trips": "Meine Reisen",

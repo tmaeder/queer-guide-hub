@@ -2238,7 +2238,6 @@
     "noBio": "{{name}} non ha ancora scritto una bio. Saluta e chiedi.",
     "thisMember": "Questo membro",
     "facts": "Info",
-    "flagsLabel": "Bandiere: {{names}}",
     "contactNote": "Saluta apre subito un messaggio privato. Aggiungi amicizia invia una richiesta che l'altra persona può accettare o ignorare.",
     "qr": {
       "open": "Codice QR del profilo",
@@ -2303,6 +2302,12 @@
       "signInFull": "Accedi per vedere il profilo completo",
       "saveContact": "Salva contatto",
       "aliasPlaceholder": "@handle"
+    },
+    "flagInfo": {
+      "more": "Di più su questa bandiera"
+    },
+    "hankyInfo": {
+      "more": "Di più sull’hanky code"
     }
   },
   "groups": {
@@ -2939,6 +2944,7 @@
       "messages": "Messaggi",
       "you": "Profilo",
       "menuTitle": "Tutte le sezioni",
+      "overview": "Panoramica",
       "menuDescription": "Vai a qualsiasi sezione, cambia lingua o tema.",
       "hubDescription": "I tuoi messaggi, programmi, contatti ed elementi salvati.",
       "trips": "I miei viaggi",

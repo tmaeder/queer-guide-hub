@@ -1512,7 +1512,6 @@
     "noBio": "{{name}} hasn’t written a bio yet. Say hi and ask.",
     "thisMember": "This member",
     "facts": "About",
-    "flagsLabel": "Flags: {{names}}",
     "contactNote": "Say hi opens a private message now. Add friend sends a request they can accept or ignore.",
     "qr": {
       "open": "Profile QR code",
@@ -1577,6 +1576,12 @@
       "signInFull": "Sign in to see the full profile",
       "saveContact": "Save contact",
       "aliasPlaceholder": "@handle"
+    },
+    "flagInfo": {
+      "more": "More about this flag"
+    },
+    "hankyInfo": {
+      "more": "More about the hanky code"
     }
   },
   "groups": {
@@ -3182,6 +3187,7 @@
       "messages": "Messages",
       "you": "You",
       "menuTitle": "All sections",
+      "overview": "Overview",
       "menuDescription": "Jump to any section, switch language or theme.",
       "hubDescription": "Your messages, plans, people and saved things.",
       "trips": "My Trips",

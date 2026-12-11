@@ -2238,7 +2238,6 @@
     "noBio": "{{name}} 还没有写简介。打个招呼问问吧。",
     "thisMember": "这位成员",
     "facts": "关于",
-    "flagsLabel": "旗帜：{{names}}",
     "contactNote": "“打招呼”会立即打开私信。“加好友”会发送请求，对方可以接受或忽略。",
     "qr": {
       "open": "个人资料二维码",
@@ -2303,6 +2302,12 @@
       "signInFull": "登录查看完整主页",
       "saveContact": "保存联系人",
       "aliasPlaceholder": "@用户名"
+    },
+    "flagInfo": {
+      "more": "了解这面旗帜"
+    },
+    "hankyInfo": {
+      "more": "了解手帕暗号"
     }
   },
   "groups": {
@@ -2939,6 +2944,7 @@
       "messages": "消息",
       "you": "我的",
       "menuTitle": "全部板块",
+      "overview": "概览",
       "menuDescription": "跳转到任意板块，切换语言或主题。",
       "hubDescription": "你的消息、计划、联系人和收藏。",
       "trips": "我的行程",
