@@ -2238,6 +2238,7 @@
     "noBio": "{{name}} non ha ancora scritto una bio. Saluta e chiedi.",
     "thisMember": "Questo membro",
     "facts": "Info",
+    "flagsLabel": "Bandiere: {{names}}",
     "contactNote": "Saluta apre subito un messaggio privato. Aggiungi amicizia invia una richiesta che l'altra persona può accettare o ignorare.",
     "qr": {
       "open": "Codice QR del profilo",

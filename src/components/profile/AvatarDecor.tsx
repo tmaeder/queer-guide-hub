@@ -16,18 +16,21 @@ const SMALL = 32; // below this: one flag, no pin
 export function AvatarDecor({
   userId,
   size,
+  ring = true,
   children,
 }: {
   userId: string | null | undefined;
   /** Rendered avatar diameter in px. */
   size: number;
+  /** False where the flags are already shown another way (the profile banner). */
+  ring?: boolean;
   children: ReactNode;
 }) {
   const { t } = useTranslation();
   const { data } = useAvatarDecor(userId);
   const small = size < SMALL;
 
-  const flags = (data?.flagIds ?? [])
+  const flags = (ring ? (data?.flagIds ?? []) : [])
     .map((id) => flagById(id))
     .filter((f): f is PrideFlag => !!f)
     .slice(0, small ? 1 : 3);
