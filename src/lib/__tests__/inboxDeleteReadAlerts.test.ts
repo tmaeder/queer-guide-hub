@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const MIGRATION = '99991796938578_inbox_delete_read_alerts';
+const MIGRATION = '99991796982096_inbox_delete_read_alerts';
 const raw = readFileSync(join(process.cwd(), 'supabase/migrations', `${MIGRATION}.sql`), 'utf8');
 // Comments quote the rules; assert against the statements only.
 const sql = raw.replace(/--[^\n]*/g, '');
