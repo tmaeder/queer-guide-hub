@@ -377,7 +377,7 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
         {/* ---------- Upload ---------- */}
         <TabsContent value="upload" className="mt-4 flex flex-col gap-4">
           {!cropSrc ? (
-            <label className="flex flex-col items-center justify-center w-full h-32 border-dashed border-muted-foreground rounded-element cursor-pointer transition-colors hover:bg-muted">
+            <label className="relative flex flex-col items-center justify-center w-full h-32 border border-dashed border-muted-foreground rounded-element cursor-pointer transition-colors hover:bg-muted">
               <Upload size={32} className="mb-2 text-muted-foreground" />
               <p className="text-sm">
                 <span className="font-semibold">
@@ -389,7 +389,16 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
                   defaultValue: 'Cropped on your device, uploaded as a small square',
                 })}
               </p>
-              <input type="file" className="hidden" accept="image/*" onChange={handleFileSelect} />
+              {/* Covers the label and stays tappable rather than `display:none`: iOS
+                  Safari does not reliably forward a label tap to a hidden file input,
+                  and this is the one file input in the app with no ref.click() behind
+                  it. Reported as "Profilbild nicht uploadbar" from iPhone Safari. */}
+              <input
+                type="file"
+                className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                accept="image/*"
+                onChange={handleFileSelect}
+              />
             </label>
           ) : (
             <div className="flex flex-col gap-4">
