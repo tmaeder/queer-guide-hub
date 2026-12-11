@@ -165,9 +165,9 @@ export default function TripPlannerPage() {
 
   const safetyAlert = useMemo(() => (trip ? hasSafetyWarnings(trip) : false), [trip]);
   const phase = trip ? getTripPhase(trip) : 'plan';
-  const hasMappedPlaces = trip?.trip_places.some(
-    (place) => place.latitude != null && place.longitude != null,
-  );
+  const hasMappedPlaces =
+    !!trip?.primary_city_id ||
+    trip?.trip_places.some((place) => place.latitude != null && place.longitude != null);
   const section: TripWorkspaceSection | 'all' = AMBIENT_TRIP_WORKSPACE_ENABLED
     ? getTripWorkspaceSection(searchParams, phase)
     : 'all';
@@ -362,6 +362,7 @@ export default function TripPlannerPage() {
               <aside className="min-w-0" aria-label={t('trips.map.tripMap', 'Trip map')}>
                 <div className="sticky top-[calc(var(--header-pinned-bottom)+7rem)] h-[32rem] overflow-hidden rounded-container bg-surface-container">
                   <TripMap
+                    primaryCityId={trip.primary_city_id}
                     places={trip.trip_places}
                     days={trip.trip_days}
                     startDate={trip.start_date ?? undefined}
