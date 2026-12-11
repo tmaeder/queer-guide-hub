@@ -1543,7 +1543,8 @@
       "note": "Only you see this. Your own visits are not counted.",
       "views": "Profile views",
       "clicks": "Link clicks",
-      "scans": "QR scans"
+      "scans": "QR scans",
+      "topLinks": "Most-clicked links"
     },
     "linkPage": {
       "title": "Link page",
@@ -1602,7 +1603,9 @@
         "E_ENTITY_TYPE_MISMATCH": "This does not look like the type you submitted it as.",
         "generic": "It failed an automatic check."
       }
-    }
+    },
+    "moreActions": "More actions",
+    "shareShort": "Share"
   },
   "groups": {
     "title": "Groups",

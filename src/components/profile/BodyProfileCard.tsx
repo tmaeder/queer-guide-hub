@@ -34,13 +34,15 @@ export function BodyProfileCard({
   if (!shown.length) return null;
 
   return (
-    <Card className="flex flex-col gap-2 p-4">
-      <h2 className="text-title font-bold">Body & sizes</h2>
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm sm:grid-cols-4">
+    <Card className="flex flex-col gap-4 p-6">
+      <h2 className="font-sans text-title font-bold">Body & sizes</h2>
+      <dl className="m-0 grid grid-cols-3 gap-2">
         {shown.map(([label, value]) => (
-          <div key={label} className="flex flex-col">
-            <dt className="text-2xs uppercase tracking-wide text-muted-foreground">{label}</dt>
-            <dd className="capitalize">{value}</dd>
+          <div key={label} className="flex flex-col rounded-element bg-muted px-2 py-2 text-center">
+            <dt className="text-2xs font-bold uppercase tracking-wide text-muted-foreground">
+              {label}
+            </dt>
+            <dd className="m-0 text-15 font-bold first-letter:uppercase">{value}</dd>
           </div>
         ))}
       </dl>

@@ -2275,7 +2275,8 @@
       "note": "Visible par toi seul·e. Tes propres visites ne sont pas comptées.",
       "views": "Vues du profil",
       "clicks": "Clics sur les liens",
-      "scans": "Scans du QR code"
+      "scans": "Scans du QR code",
+      "topLinks": "Liens les plus cliqués"
     },
     "linkPage": {
       "title": "Page de liens",
@@ -2334,7 +2335,9 @@
         "E_ENTITY_TYPE_MISMATCH": "Cela ne correspond pas au type sous lequel tu l’as proposé.",
         "generic": "Une vérification automatique a échoué."
       }
-    }
+    },
+    "moreActions": "Plus d’actions",
+    "shareShort": "Partager"
   },
   "groups": {
     "title": "Groupes",

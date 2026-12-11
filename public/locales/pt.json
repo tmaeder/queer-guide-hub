@@ -2271,7 +2271,8 @@
       "note": "Só você vê isto. Suas próprias visitas não contam.",
       "views": "Visitas ao perfil",
       "clicks": "Cliques em links",
-      "scans": "Leituras do QR"
+      "scans": "Leituras do QR",
+      "topLinks": "Links mais clicados"
     },
     "linkPage": {
       "title": "Página de links",
@@ -2330,7 +2331,9 @@
         "E_ENTITY_TYPE_MISMATCH": "Não parece ser do tipo com que o enviaste.",
         "generic": "Não passou numa verificação automática."
       }
-    }
+    },
+    "moreActions": "Mais ações",
+    "shareShort": "Compartilhar"
   },
   "groups": {
     "title": "Grupos",

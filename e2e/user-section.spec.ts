@@ -114,7 +114,9 @@ test.describe('user section — signed in', () => {
 
   test('a signed-in visitor can open the report dialog', async ({ page }) => {
     await page.goto(`/user/${OTHER_USER}`);
-    await page.getByRole('button', { name: 'Report profile' }).click({ timeout: 20_000 });
+    // Share and Report live in the "More actions" menu beside the contact buttons.
+    await page.getByRole('button', { name: 'More actions' }).click({ timeout: 20_000 });
+    await page.getByRole('menuitem', { name: 'Report profile' }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toHaveCount(0);
