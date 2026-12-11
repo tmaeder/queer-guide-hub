@@ -40,12 +40,15 @@ describe('CMSRoutePage', () => {
     expect(robotsContent()).toBe('noindex,nofollow');
   });
 
-  it('links the licence and governance documents and names the operator on the legal hub', () => {
+  it('lists the licence and governance pages once, in their own section, and names the operator', () => {
+    const child = (slug: string, title: string) => ({ slug, title, subtitle: null });
     useCMSPageMock.mockReturnValue({
       data: {
         page: { slug: 'legal', title: 'Legal Hub', subtitle: null, body_html: '' },
         parent: null,
-        children: [],
+        // The governance pages are children of /legal too; they must not also
+        // appear as cards among the policies.
+        children: [child('terms', 'Terms of Service'), child('governance', 'Governance')],
         notFound: false,
       },
       isLoading: false,
@@ -55,39 +58,26 @@ describe('CMSRoutePage', () => {
         <CMSRoutePage slug="legal" />
       </MemoryRouter>,
     );
-    const repo = 'https://github.com/tmaeder/queer-guide-hub/blob/main/';
-    const hrefs = screen
-      .getAllByRole('link')
-      .map((a) => a.getAttribute('href') ?? '')
-      .filter((h) => h.startsWith(repo))
-      .map((h) => h.slice(repo.length));
-    expect(hrefs).toEqual([
-      'LICENSE',
-      'DATA-LICENSE.md',
-      'TRADEMARKS.md',
-      'CODE_OF_CONDUCT.md',
-      'SECURITY.md',
-      'GOVERNANCE.md',
-      'CONTRIBUTING.md',
-    ]);
+    const hrefs = screen.getAllByRole('link').map((a) => a.getAttribute('href'));
+    expect(hrefs.filter((h) => h === '/governance')).toHaveLength(1);
+    expect(hrefs).toContain('/terms');
+    for (const slug of [
+      '/code-licence',
+      '/data-licence',
+      '/trademarks',
+      '/code-of-conduct',
+      '/security-policy',
+      '/governance',
+      '/contributing',
+    ]) {
+      expect(hrefs).toContain(slug);
+    }
+    // Every one of these links is on queer.guide now, none on GitHub.
+    const hosts = hrefs.map((h) => new URL(h ?? '', 'https://queer.guide').hostname);
+    expect(hosts).not.toContain('github.com');
     expect(screen.getByRole('link', { name: 'Verein Querverbindung' })).toHaveAttribute(
       'href',
       '/verein',
     );
-  });
-
-  it('every linked repository document exists', async () => {
-    const { existsSync } = await import('node:fs');
-    for (const f of [
-      'LICENSE',
-      'DATA-LICENSE.md',
-      'TRADEMARKS.md',
-      'CODE_OF_CONDUCT.md',
-      'SECURITY.md',
-      'GOVERNANCE.md',
-      'CONTRIBUTING.md',
-    ]) {
-      expect(existsSync(f), f).toBe(true);
-    }
   });
 });

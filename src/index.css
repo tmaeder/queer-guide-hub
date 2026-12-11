@@ -2643,6 +2643,17 @@ label a:hover {
   padding-left: 1.25rem;
   margin-bottom: 1rem;
 }
+/* Tailwind's preflight sets `list-style: none` on every list. The padding
+   above kept the indent, so prose lists rendered indented with no marker. */
+.qg-cms-body ul {
+  list-style-type: disc;
+}
+.qg-cms-body ol {
+  list-style-type: decimal;
+}
+.qg-cms-body ul ul {
+  list-style-type: circle;
+}
 .qg-cms-body li {
   margin-bottom: 0.5rem;
 }
