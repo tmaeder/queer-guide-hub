@@ -1,41 +1,23 @@
 import React from 'react';
-import { Card, CardContent } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
 import { useTranslation } from 'react-i18next';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from '@/components/ui/command';
-import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
-  Search,
-  MapPin,
-  Calendar,
-  Users,
-  Filter,
-  X,
-  ChevronDown,
-  Check,
   Briefcase,
-  GraduationCap,
+  Cake,
+  MapPin,
+  Search,
+  SlidersHorizontal,
   Sparkles,
-  TrendingUp,
+  Users,
 } from '@/components/icons';
+import {
+  ActiveFilterChips,
+  FilterMenuRow,
+  FilterPopover,
+  InlineMultiSelect,
+  type FilterChip,
+} from '@/components/people/FilterMenu';
 import {
   UserFilters,
   ageRanges,
@@ -47,360 +29,216 @@ import {
 interface UserDirectoryFiltersProps {
   filters: UserFilters;
   setFilters: React.Dispatch<React.SetStateAction<UserFilters>>;
-  showFilters: boolean;
-  setShowFilters: (v: boolean) => void;
-  interestsOpen: boolean;
-  setInterestsOpen: (v: boolean) => void;
   activeFiltersCount: number;
   clearAllFilters: () => void;
-  handleInterestToggle: (interest: string) => void;
   isAuthed: boolean;
 }
 
-const labelCls = 'text-sm font-medium flex items-center gap-2';
+const asIs = (value: string) => value;
+const VERIFIED = 'Verified profiles';
+const BUSINESS = 'Business accounts';
 
+/**
+ * The Everyone view's toolbar: search, then the same menu-button row the
+ * Dating view uses (src/components/people/FilterMenu.tsx). Filters need an
+ * account (their columns are not readable by anon), so visitors get search
+ * only, as before.
+ */
 export const UserDirectoryFilters = ({
   filters,
   setFilters,
-  showFilters,
-  setShowFilters,
-  interestsOpen,
-  setInterestsOpen,
   activeFiltersCount,
   clearAllFilters,
-  handleInterestToggle,
   isAuthed,
 }: UserDirectoryFiltersProps) => {
   const { t } = useTranslation();
+  const set = <K extends keyof UserFilters>(key: K, value: UserFilters[K]) =>
+    setFilters((prev) => ({ ...prev, [key]: value }));
+  const one = (value: string) => (value && value !== 'all' ? [value] : []);
+
+  const moreCount =
+    (filters.occupation ? 1 : 0) +
+    (filters.education && filters.education !== 'all' ? 1 : 0) +
+    (filters.isVerified ? 1 : 0) +
+    (filters.isBusiness ? 1 : 0);
+
+  const chips: FilterChip[] = [
+    filters.location && {
+      key: 'location',
+      label: filters.location,
+      remove: () => set('location', ''),
+    },
+    filters.ageRange &&
+      filters.ageRange !== 'all' && {
+        key: 'age',
+        label: filters.ageRange,
+        remove: () => set('ageRange', 'all'),
+      },
+    filters.genderIdentity &&
+      filters.genderIdentity !== 'all' && {
+        key: 'gender',
+        label: filters.genderIdentity,
+        remove: () => set('genderIdentity', 'all'),
+      },
+    ...filters.interests.map((interest) => ({
+      key: `interest:${interest}`,
+      label: interest,
+      remove: () =>
+        set(
+          'interests',
+          filters.interests.filter((i) => i !== interest),
+        ),
+    })),
+    filters.occupation && {
+      key: 'occupation',
+      label: filters.occupation,
+      remove: () => set('occupation', ''),
+    },
+    filters.education &&
+      filters.education !== 'all' && {
+        key: 'education',
+        label: filters.education,
+        remove: () => set('education', 'all'),
+      },
+    filters.isVerified && {
+      key: 'verified',
+      label: VERIFIED,
+      remove: () => set('isVerified', false),
+    },
+    filters.isBusiness && {
+      key: 'business',
+      label: BUSINESS,
+      remove: () => set('isBusiness', false),
+    },
+  ].filter(Boolean) as FilterChip[];
+
   return (
-    <div>
-      <CardContent className="p-0">
-        <div className="flex flex-col gap-4">
-          <div className="flex min-w-0 gap-2">
-            <div className="relative min-w-0 flex-1">
-              <Search
-                aria-hidden
-                className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"
-              />
-              <Input
-                placeholder="Search by name, bio, or location…"
-                value={filters.searchQuery}
-                onChange={(e) => setFilters((prev) => ({ ...prev, searchQuery: e.target.value }))}
-                className="pl-10 h-12 text-base"
-                aria-label="Search members"
-              />
-            </div>
-            {/* The panel needs an account, so the toggle would open nothing for visitors. */}
-            {isAuthed && (
-              <div className="flex gap-2">
-                {/* Same shape as the Groups filter: a labelled outline button, not a bare icon. */}
-                <Button
-                  variant="outline"
-                  onClick={() => setShowFilters(!showFilters)}
-                  className="h-12 gap-2"
-                  aria-expanded={showFilters}
-                >
-                  <Filter size={16} aria-hidden />
-                  {t('common.filters', 'Filters')}
-                  {activeFiltersCount > 0 && ` (${activeFiltersCount})`}
-                </Button>
+    <section
+      aria-label={t('pages.members.filtersLabel', 'Member filters')}
+      className="flex min-w-0 flex-col gap-2"
+    >
+      <div className="relative min-w-0">
+        <Search
+          aria-hidden
+          className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+        />
+        <Input
+          placeholder="Search by name, bio, or location…"
+          value={filters.searchQuery}
+          onChange={(e) => set('searchQuery', e.target.value)}
+          className="h-12 pl-10 text-base"
+          aria-label="Search members"
+        />
+      </div>
+
+      {isAuthed && (
+        <>
+          <FilterMenuRow>
+            <FilterPopover
+              label="Location"
+              icon={MapPin}
+              count={filters.location ? 1 : 0}
+              summary={filters.location || undefined}
+            >
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="member-filter-location" className="text-xs text-muted-foreground">
+                  City or region
+                </Label>
+                <Input
+                  id="member-filter-location"
+                  value={filters.location}
+                  onChange={(e) => set('location', e.target.value)}
+                />
               </div>
-            )}
-          </div>
-
-          {showFilters && isAuthed && (
-            <Card>
-              <CardContent className="p-6">
-                <div className="flex flex-col gap-6">
-                  {/* The "Filters" button above names this panel; a second heading repeated it. */}
-                  {activeFiltersCount > 0 && (
-                    <div className="flex justify-end">
-                      <Button variant="ghost" size="sm" onClick={clearAllFilters} className="gap-2">
-                        <X size={16} aria-hidden />
-                        {t('common.clearAll', 'Clear all')} ({activeFiltersCount})
-                      </Button>
-                    </div>
-                  )}
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    <div className="flex flex-col gap-2">
-                      <Label className={labelCls}>
-                        <MapPin size={14} />
-                        Location
-                      </Label>
-                      <Input
-                        placeholder="City or region"
-                        value={filters.location}
-                        onChange={(e) =>
-                          setFilters((prev) => ({ ...prev, location: e.target.value }))
-                        }
-                      />
-                    </div>
-
-                    <div className="flex flex-col gap-2">
-                      <Label className={labelCls}>
-                        <Calendar size={14} />
-                        Age range
-                      </Label>
-                      <Select
-                        value={filters.ageRange}
-                        onValueChange={(value) =>
-                          setFilters((prev) => ({ ...prev, ageRange: value }))
-                        }
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select age range" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="all">All ages</SelectItem>
-                          {ageRanges.map((range) => (
-                            <SelectItem key={range} value={range}>
-                              {range}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    <div className="flex flex-col gap-2">
-                      <Label className={labelCls}>
-                        <Briefcase size={14} />
-                        Occupation
-                      </Label>
-                      <Input
-                        placeholder="Enter occupation"
-                        value={filters.occupation}
-                        onChange={(e) =>
-                          setFilters((prev) => ({ ...prev, occupation: e.target.value }))
-                        }
-                      />
-                    </div>
-
-                    <div className="flex flex-col gap-2">
-                      <Label className={labelCls}>
-                        <GraduationCap size={14} />
-                        Education
-                      </Label>
-                      <Select
-                        value={filters.education}
-                        onValueChange={(value) =>
-                          setFilters((prev) => ({ ...prev, education: value }))
-                        }
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select education" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="all">Any education</SelectItem>
-                          {educationLevels.map((level) => (
-                            <SelectItem key={level} value={level}>
-                              {level}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    <div className="flex flex-col gap-2">
-                      <Label className={labelCls}>
-                        <Users size={14} />
-                        Gender identity
-                      </Label>
-                      <Select
-                        value={filters.genderIdentity}
-                        onValueChange={(value) =>
-                          setFilters((prev) => ({ ...prev, genderIdentity: value }))
-                        }
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select gender" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="all">Any gender</SelectItem>
-                          {genderIdentities.map((gender) => (
-                            <SelectItem key={gender} value={gender}>
-                              {gender}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col gap-2">
-                    <Label className={labelCls}>
-                      <Sparkles size={14} />
-                      Interests
-                    </Label>
-                    <Popover open={interestsOpen} onOpenChange={setInterestsOpen}>
-                      <PopoverTrigger asChild>
-                        <Button
-                          variant="soft"
-                          role="combobox"
-                          aria-expanded={interestsOpen}
-                          className="w-full justify-between font-normal"
-                        >
-                          {filters.interests.length > 0
-                            ? `${filters.interests.length} interest${filters.interests.length !== 1 ? 's' : ''} selected`
-                            : 'Select interests…'}
-                          <ChevronDown className="ml-2 h-4 w-4 shrink-0 text-muted-foreground" />
-                        </Button>
-                      </PopoverTrigger>
-                      <PopoverContent className="p-0 w-[--radix-popover-trigger-width]">
-                        <Command>
-                          <CommandInput placeholder="Search interests..." />
-                          <CommandList>
-                            <CommandEmpty>No interests found.</CommandEmpty>
-                            <CommandGroup>
-                              {commonInterests.map((interest) => {
-                                const selected = filters.interests.includes(interest);
-                                return (
-                                  <CommandItem
-                                    key={interest}
-                                    value={interest}
-                                    onSelect={() => handleInterestToggle(interest)}
-                                  >
-                                    <Check
-                                      className={`mr-2 h-4 w-4 ${selected ? 'opacity-100' : 'opacity-0'}`}
-                                    />
-                                    {interest}
-                                  </CommandItem>
-                                );
-                              })}
-                            </CommandGroup>
-                          </CommandList>
-                        </Command>
-                      </PopoverContent>
-                    </Popover>
-                    {filters.interests.length > 0 && (
-                      <div className="flex flex-wrap gap-2 mt-2">
-                        {filters.interests.map((interest) => (
-                          <Badge key={interest} variant="soft" className="gap-1">
-                            <Sparkles size={12} />
-                            {interest}
-                            <button
-                              type="button"
-                              onClick={() => handleInterestToggle(interest)}
-                              className="cursor-pointer"
-                              aria-label={`Remove ${interest}`}
-                            >
-                              <X size={12} />
-                            </button>
-                          </Badge>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div className="flex items-center gap-2">
-                      <Checkbox
-                        id="verified"
-                        checked={filters.isVerified}
-                        onCheckedChange={(checked) =>
-                          setFilters((prev) => ({ ...prev, isVerified: !!checked }))
-                        }
-                      />
-                      <Label htmlFor="verified" className="text-sm">
-                        Verified profiles
-                      </Label>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Checkbox
-                        id="business"
-                        checked={filters.isBusiness}
-                        onCheckedChange={(checked) =>
-                          setFilters((prev) => ({ ...prev, isBusiness: !!checked }))
-                        }
-                      />
-                      <Label htmlFor="business" className="text-sm">
-                        Business accounts
-                      </Label>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col gap-2">
-                    <Label className={labelCls}>
-                      <TrendingUp size={14} />
-                      Sort by
-                    </Label>
-                    <Select
-                      value={filters.sortBy}
-                      onValueChange={(value) =>
-                        setFilters((prev) => ({
-                          ...prev,
-                          sortBy: value as 'newest' | 'oldest' | 'alphabetical' | 'match',
-                        }))
-                      }
-                    >
-                      <SelectTrigger className="w-full sm:w-56">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="match">Best match</SelectItem>
-                        <SelectItem value="newest">Newest members</SelectItem>
-                        <SelectItem value="oldest">Oldest members</SelectItem>
-                        <SelectItem value="alphabetical">Alphabetical</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
+            </FilterPopover>
+            <FilterPopover
+              label="Age"
+              icon={Cake}
+              count={one(filters.ageRange).length}
+              summary={one(filters.ageRange)[0]}
+            >
+              <InlineMultiSelect
+                label="Age range"
+                values={ageRanges}
+                selected={one(filters.ageRange)}
+                onChange={(v) => set('ageRange', v[0] ?? 'all')}
+                single
+                format={asIs}
+              />
+            </FilterPopover>
+            <FilterPopover
+              label="Gender"
+              icon={Users}
+              count={one(filters.genderIdentity).length}
+              summary={one(filters.genderIdentity)[0]}
+            >
+              <InlineMultiSelect
+                label="Gender identity"
+                values={genderIdentities}
+                selected={one(filters.genderIdentity)}
+                onChange={(v) => set('genderIdentity', v[0] ?? 'all')}
+                single
+                format={asIs}
+              />
+            </FilterPopover>
+            <FilterPopover label="Interests" icon={Sparkles} count={filters.interests.length} wide>
+              <InlineMultiSelect
+                label="Interests"
+                values={commonInterests}
+                selected={filters.interests}
+                onChange={(v) => set('interests', v)}
+                format={asIs}
+              />
+            </FilterPopover>
+            <FilterPopover label="More" icon={SlidersHorizontal} count={moreCount} wide>
+              <div className="flex flex-col gap-4">
+                <div className="flex flex-col gap-2">
+                  <Label
+                    htmlFor="member-filter-occupation"
+                    className="flex items-center gap-1.5 text-xs text-muted-foreground"
+                  >
+                    <Briefcase size={12} aria-hidden />
+                    Occupation
+                  </Label>
+                  <Input
+                    id="member-filter-occupation"
+                    value={filters.occupation}
+                    onChange={(e) => set('occupation', e.target.value)}
+                  />
                 </div>
-              </CardContent>
-            </Card>
-          )}
-
-          {activeFiltersCount > 0 && !showFilters && (
-            <div className="flex flex-wrap gap-2 items-center justify-center p-4 bg-muted rounded-element">
-              <span className="text-sm font-medium text-muted-foreground inline-flex items-center gap-2">
-                <Filter size={14} />
-                Active filters:
-              </span>
-              {filters.location && (
-                <Badge variant="soft" className="gap-1">
-                  <MapPin size={12} />
-                  {filters.location}
-                  <button
-                    type="button"
-                    aria-label="Remove location filter"
-                    onClick={() => setFilters((prev) => ({ ...prev, location: '' }))}
-                    className="cursor-pointer"
-                  >
-                    <X size={12} />
-                  </button>
-                </Badge>
-              )}
-              {filters.ageRange && filters.ageRange !== 'all' && (
-                <Badge variant="soft" className="gap-1">
-                  <Calendar size={12} />
-                  {filters.ageRange}
-                  <button
-                    type="button"
-                    aria-label="Remove age filter"
-                    onClick={() => setFilters((prev) => ({ ...prev, ageRange: 'all' }))}
-                    className="cursor-pointer"
-                  >
-                    <X size={12} />
-                  </button>
-                </Badge>
-              )}
-              {filters.interests.map((interest) => (
-                <Badge key={interest} variant="soft" className="gap-1">
-                  <Sparkles size={12} />
-                  {interest}
-                  <button
-                    type="button"
-                    aria-label={`Remove ${interest}`}
-                    onClick={() => handleInterestToggle(interest)}
-                    className="cursor-pointer"
-                  >
-                    <X size={12} />
-                  </button>
-                </Badge>
-              ))}
-            </div>
-          )}
-        </div>
-      </CardContent>
-    </div>
+                <InlineMultiSelect
+                  label="Education"
+                  values={educationLevels}
+                  selected={one(filters.education)}
+                  onChange={(v) => set('education', v[0] ?? 'all')}
+                  single
+                  format={asIs}
+                />
+                <InlineMultiSelect
+                  label="Show only"
+                  values={[VERIFIED, BUSINESS]}
+                  selected={[
+                    ...(filters.isVerified ? [VERIFIED] : []),
+                    ...(filters.isBusiness ? [BUSINESS] : []),
+                  ]}
+                  onChange={(v) =>
+                    setFilters((prev) => ({
+                      ...prev,
+                      isVerified: v.includes(VERIFIED),
+                      isBusiness: v.includes(BUSINESS),
+                    }))
+                  }
+                  format={asIs}
+                />
+              </div>
+            </FilterPopover>
+          </FilterMenuRow>
+          <ActiveFilterChips
+            chips={activeFiltersCount > 0 ? chips : []}
+            onClearAll={clearAllFilters}
+          />
+        </>
+      )}
+    </section>
   );
 };

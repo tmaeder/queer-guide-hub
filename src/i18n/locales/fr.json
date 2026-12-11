@@ -3796,7 +3796,8 @@
       "visible": "visibles",
       "upsellTitle": "Voir toute la communauté",
       "upsellBody": "Les profils publics sont listés ici. Connectez-vous pour voir les bios, lieux, centres d’intérêt et démarrer une conversation.",
-      "signInToBrowse": "Connectez-vous pour explorer"
+      "signInToBrowse": "Connectez-vous pour explorer",
+      "filtersLabel": "Filtres des membres"
     },
     "friends": {
       "eyebrow": "Communauté",

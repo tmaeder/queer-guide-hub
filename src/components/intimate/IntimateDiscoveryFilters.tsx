@@ -1,17 +1,6 @@
-import { forwardRef, useMemo, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { useMemo, useState } from 'react';
 import * as SliderPrimitive from '@radix-ui/react-slider';
-import {
-  ArrowLeftRight,
-  Cake,
-  Check,
-  ChevronDown,
-  Flame,
-  Palette,
-  Search,
-  UserRound,
-  X,
-} from '@/components/icons';
-import type { ComponentType } from 'react';
+import { ArrowLeftRight, Cake, Check, Flame, Palette, Search, UserRound } from '@/components/icons';
 import { Link } from 'react-router';
 import { AGE_BANDS, BODY_TYPES, ROLES } from '@/assets/intimate/options';
 import { Button } from '@/components/ui/button';
@@ -27,6 +16,14 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { ageBandsFromRange, type InterestOption } from '@/lib/intimate/discoveryFilters';
 import { cn } from '@/lib/utils';
 import { HankyCodePicker } from '@/components/intimate/HankyCodePicker';
+import {
+  ActiveFilterChips,
+  FilterMenuRow,
+  FilterPopover,
+  FilterTrigger,
+  InlineMultiSelect,
+  humanizeFilterValue as humanize,
+} from '@/components/people/FilterMenu';
 
 type Pocket = 'left' | 'right' | 'both';
 
@@ -37,10 +34,6 @@ function ageRangeFromBands(bands: string[]): [number, number] {
     .filter((index) => index >= 0);
   if (!indices.length) return [0, AGE_BANDS.length - 1];
   return [Math.min(...indices), Math.max(...indices)];
-}
-
-function humanize(value: string) {
-  return value.replace(/[-_]/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
 function ageRangeLabel(bands: string[]) {
@@ -129,9 +122,8 @@ export function IntimateDiscoveryFilters({
   return (
     <section aria-label="Discovery filters" className="flex min-w-0 flex-col gap-2">
       {/* One scrolling line on phones so five menus don't stack into three
-          rows above the grid; wraps once there is room. The py/-my pair keeps
-          focus rings from being clipped by the scroll container. */}
-      <div className="no-scrollbar -my-1 flex items-center gap-2 overflow-x-auto py-1 sm:flex-wrap sm:overflow-visible">
+          rows above the grid; wraps once there is room. */}
+      <FilterMenuRow>
         <FilterPopover label="Role" icon={ArrowLeftRight} count={roles.length}>
           <InlineMultiSelect
             label="Role"
@@ -177,153 +169,10 @@ export function IntimateDiscoveryFilters({
             />
           </FilterPopover>
         )}
-      </div>
+      </FilterMenuRow>
 
-      {activeCount > 0 && (
-        <div
-          className="no-scrollbar -my-1 flex items-center gap-1.5 overflow-x-auto py-1"
-          aria-label="Active filters"
-        >
-          {chips.map((chip) => (
-            <button
-              key={chip.key}
-              type="button"
-              onClick={chip.remove}
-              className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-element bg-surface-container px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              aria-label={`Remove ${chip.label} filter`}
-            >
-              {chip.label}
-              <X className="h-3 w-3" aria-hidden />
-            </button>
-          ))}
-          <button
-            type="button"
-            onClick={clearAll}
-            className="min-h-8 shrink-0 px-2 text-xs font-semibold underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            Clear all
-          </button>
-        </div>
-      )}
+      <ActiveFilterChips chips={activeCount > 0 ? chips : []} onClearAll={clearAll} />
     </section>
-  );
-}
-
-/** One filter as a button with its options in a popover, so the grid starts high. */
-type IconType = ComponentType<{ className?: string; 'aria-hidden'?: boolean }>;
-
-function FilterPopover({
-  label,
-  icon,
-  count,
-  summary,
-  wide = false,
-  children,
-}: {
-  label: string;
-  icon: IconType;
-  count: number;
-  summary?: string;
-  wide?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <Popover>
-      <PopoverTrigger asChild>
-        <FilterTrigger label={label} icon={icon} count={count} summary={summary} />
-      </PopoverTrigger>
-      <PopoverContent
-        align="start"
-        className={cn(
-          'p-4',
-          wide ? 'w-[min(32rem,calc(100vw-2rem))]' : 'w-[min(22rem,calc(100vw-2rem))]',
-        )}
-      >
-        {children}
-      </PopoverContent>
-    </Popover>
-  );
-}
-
-interface FilterTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  label: string;
-  /** Decorative; the label stays the accessible name. */
-  icon?: IconType;
-  count: number;
-  summary?: string;
-}
-
-const FilterTrigger = forwardRef<HTMLButtonElement, FilterTriggerProps>(function FilterTrigger(
-  { label, icon: Icon, count, summary, className, ...props },
-  ref,
-) {
-  return (
-    <Button
-      ref={ref}
-      variant="ghost"
-      size="sm"
-      // 44px tall (the Button's own target-size floor); shrink-0 so a
-      // trigger keeps its width inside the scrolling phone row.
-      className={cn(
-        'shrink-0 gap-1.5 bg-surface-container px-4 text-13 font-semibold hover:bg-surface-container-high [&[data-state=open]>svg:last-child]:rotate-180',
-        count > 0 && 'bg-foreground text-background hover:bg-foreground/90 hover:text-background',
-        className,
-      )}
-      {...props}
-    >
-      {Icon && <Icon className="h-3.5 w-3.5" aria-hidden />}
-      <span>{summary ?? label}</span>
-      {count > 0 && !summary && (
-        <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-background px-1 text-2xs font-bold tabular-nums text-foreground">
-          {count}
-        </span>
-      )}
-      <ChevronDown className="h-3.5 w-3.5 transition-transform duration-fast" aria-hidden />
-    </Button>
-  );
-});
-
-function InlineMultiSelect({
-  label,
-  values,
-  selected,
-  onChange,
-}: {
-  label: string;
-  values: readonly string[];
-  selected: string[];
-  onChange: (values: string[]) => void;
-}) {
-  const toggleValue = (value: string) =>
-    onChange(
-      selected.includes(value)
-        ? selected.filter((selectedValue) => selectedValue !== value)
-        : [...selected, value],
-    );
-
-  return (
-    <div role="group" aria-label={label} className="flex flex-col gap-2">
-      <span className="text-xs font-medium text-muted-foreground">{label}</span>
-      <div className="flex flex-wrap gap-1.5">
-        {values.map((value) => {
-          const checked = selected.includes(value);
-          return (
-            <button
-              key={value}
-              type="button"
-              onClick={() => toggleValue(value)}
-              className={cn(
-                'min-h-8 shrink-0 rounded-element bg-surface-container px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                checked && 'bg-foreground text-background hover:bg-foreground/90',
-              )}
-              aria-pressed={checked}
-            >
-              {humanize(value)}
-            </button>
-          );
-        })}
-      </div>
-    </div>
   );
 }
 

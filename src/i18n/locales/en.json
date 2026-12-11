@@ -3952,7 +3952,8 @@
       "visible": "visible",
       "upsellTitle": "See the full community",
       "upsellBody": "Public profiles are listed here. Sign in to see bios, locations, interests, and to start a conversation.",
-      "signInToBrowse": "Sign in to browse"
+      "signInToBrowse": "Sign in to browse",
+      "filtersLabel": "Member filters"
     },
     "friends": {
       "eyebrow": "Community",
