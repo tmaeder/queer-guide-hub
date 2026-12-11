@@ -55,6 +55,21 @@ describe('PrivacyTab', () => {
     expect(screen.queryByRole('switch', { name: /hanky/i })).toBeNull();
   });
 
+  it('similar members: implied (locked on) while the profile is visible to members', () => {
+    renderTab();
+    const sw = screen.getByRole('switch', { name: /members with things in common/i });
+    expect(sw).toHaveAttribute('aria-checked', 'true');
+    expect(sw).toBeDisabled();
+  });
+
+  it('similar members: opt-in for a private profile, writes a boolean', async () => {
+    const onPrivacyChange = renderTab(withPrivacy({ profile_visibility: 'private' }));
+    const sw = screen.getByRole('switch', { name: /members with things in common/i });
+    expect(sw).toHaveAttribute('aria-checked', 'false');
+    await userEvent.click(sw);
+    expect(onPrivacyChange).toHaveBeenCalledWith('show_in_similar', true);
+  });
+
   it('discreet notifications: off when absent, writes a boolean', async () => {
     const onPrivacyChange = renderTab();
     const sw = screen.getByRole('switch', { name: /discreet notifications/i });
