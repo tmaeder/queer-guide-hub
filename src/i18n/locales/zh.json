@@ -462,7 +462,8 @@
     "saved": "已保存",
     "share": "分享",
     "showMore": "显示更多",
-    "saving": "正在保存"
+    "saving": "正在保存",
+    "filters": "筛选"
   },
   "navigation": {
     "home": "首页",
@@ -2347,7 +2348,18 @@
     "rules": "群组规则",
     "private": "私密",
     "public": "公开",
-    "invite": "邀请"
+    "invite": "邀请",
+    "invitationReview": {
+      "title": "群组邀请",
+      "description": "加入前先查看邀请。打开此列表不会接受任何邀请。",
+      "loading": "正在加载邀请…",
+      "error": "无法加载邀请。",
+      "empty": "你没有待处理的群组邀请。",
+      "reviewNamed": "查看 {{name}} 的邀请",
+      "review": "查看邀请",
+      "previous": "上一组邀请",
+      "next": "下一组邀请"
+    }
   },
   "messaging": {
     "messages": "消息",
@@ -3665,7 +3677,30 @@
       "noPopular": "暂无热门小组。",
       "eyebrow": "社区",
       "opening": {
-        "signIn": "登录后加入"
+        "signIn": "登录后加入",
+        "subtitle": "找到一个酷儿群组，参加聚会，或者自己发起一个。",
+        "meetup": "下一次群组聚会",
+        "meetupError": "无法加载群组聚会。",
+        "retry": "重试"
+      },
+      "searchPlaceholder": "搜索群组",
+      "noMatchTitle": "没有符合搜索的群组",
+      "noMatchDescription": "换个关键词或清除筛选条件。",
+      "clearFilters": "清除筛选",
+      "forYou": "为你推荐",
+      "forYouEmptyTitle": "暂无推荐",
+      "forYouEmptyDescription": "加入一两个群组后，推荐会显示在这里。",
+      "featured": "精选",
+      "allGroups": "全部群组",
+      "mine": {
+        "signInTitle": "登录查看你的群组",
+        "signInDescription": "登录后，这里会列出你的群组、你管理的群组以及待处理的加入申请。",
+        "signIn": "登录",
+        "emptyTitle": "你还没有加入任何群组。",
+        "emptyDescription": "加入群组后，它的帖子和聚会会显示在这里，你也可以自己创建。",
+        "run": "你管理的群组",
+        "member": "已加入",
+        "requested": "等待批准"
       }
     },
     "groupDetail": {
@@ -9158,5 +9193,29 @@
   "meetPeople": {
     "datingLede": "已选择加入的成员，18岁以上。",
     "datingFilter": "约会"
+  },
+  "groupCard": {
+    "role": {
+      "admin": "管理员",
+      "moderator": "版主"
+    },
+    "private": "私密群组",
+    "member": "名成员",
+    "members": "名成员",
+    "pending": "待处理",
+    "manage": "管理群组设置",
+    "more": "个",
+    "open": "打开群组",
+    "leave": "退出",
+    "leaving": "正在退出…",
+    "leaveConfirmTitle": "退出 {{name}}？",
+    "leaveConfirmPrivate": "这是私密群组。想回来需要重新申请加入。",
+    "leaveConfirmPublic": "你将不再收到它的帖子和聚会。随时可以重新加入。",
+    "signInToJoin": "登录后加入",
+    "requested": "已申请",
+    "requesting": "正在申请…",
+    "requestToJoin": "申请加入",
+    "join": "加入",
+    "joining": "正在加入…"
   }
 }

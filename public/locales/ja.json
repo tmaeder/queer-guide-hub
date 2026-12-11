@@ -462,7 +462,8 @@
     "saved": "保存済み",
     "share": "共有",
     "showMore": "もっと見る",
-    "saving": "保存中"
+    "saving": "保存中",
+    "filters": "フィルター"
   },
   "navigation": {
     "home": "ホーム",
@@ -2347,7 +2348,18 @@
     "rules": "グループルール",
     "private": "非公開",
     "public": "公開",
-    "invite": "招待"
+    "invite": "招待",
+    "invitationReview": {
+      "title": "グループへの招待",
+      "description": "参加する前に招待内容を確認してください。この一覧を開いても招待は承認されません。",
+      "loading": "招待を読み込み中…",
+      "error": "招待を読み込めませんでした。",
+      "empty": "保留中のグループ招待はありません。",
+      "reviewNamed": "{{name}}への招待を確認",
+      "review": "招待を確認",
+      "previous": "前の招待",
+      "next": "次の招待"
+    }
   },
   "messaging": {
     "messages": "メッセージ",
@@ -3665,7 +3677,30 @@
       "noPopular": "人気のグループはまだありません。",
       "eyebrow": "コミュニティ",
       "opening": {
-        "signIn": "サインインして参加"
+        "signIn": "サインインして参加",
+        "subtitle": "クィアのグループを見つけて、集まりに参加するか、自分で始めましょう。",
+        "meetup": "次のグループの集まり",
+        "meetupError": "グループの集まりを読み込めませんでした。",
+        "retry": "再試行"
+      },
+      "searchPlaceholder": "グループを検索",
+      "noMatchTitle": "検索に一致するグループはありません",
+      "noMatchDescription": "別のキーワードを試すか、フィルターを解除してください。",
+      "clearFilters": "フィルターを解除",
+      "forYou": "あなたへ",
+      "forYouEmptyTitle": "まだおすすめはありません",
+      "forYouEmptyDescription": "グループに参加すると、ここにおすすめが表示されます。",
+      "featured": "注目",
+      "allGroups": "すべてのグループ",
+      "mine": {
+        "signInTitle": "ログインして自分のグループを表示",
+        "signInDescription": "ログインすると、参加中のグループ、管理しているグループ、承認待ちの参加リクエストがここに表示されます。",
+        "signIn": "ログイン",
+        "emptyTitle": "まだどのグループにも参加していません。",
+        "emptyDescription": "グループに参加すると投稿や集まりがここに表示されます。自分で作ることもできます。",
+        "run": "管理しているグループ",
+        "member": "参加中",
+        "requested": "承認待ち"
       }
     },
     "groupDetail": {
@@ -9158,5 +9193,29 @@
   "meetPeople": {
     "datingLede": "参加を選んだ18歳以上のメンバー。",
     "datingFilter": "デート"
+  },
+  "groupCard": {
+    "role": {
+      "admin": "管理者",
+      "moderator": "モデレーター"
+    },
+    "private": "非公開グループ",
+    "member": "メンバー",
+    "members": "メンバー",
+    "pending": "保留中",
+    "manage": "グループ設定を管理",
+    "more": "件",
+    "open": "グループを開く",
+    "leave": "退出",
+    "leaving": "退出中…",
+    "leaveConfirmTitle": "{{name}}から退出しますか？",
+    "leaveConfirmPrivate": "このグループは非公開です。戻るには再度参加をリクエストする必要があります。",
+    "leaveConfirmPublic": "投稿や集まりの通知が届かなくなります。いつでも再参加できます。",
+    "signInToJoin": "ログインして参加",
+    "requested": "リクエスト済み",
+    "requesting": "リクエスト中…",
+    "requestToJoin": "参加をリクエスト",
+    "join": "参加",
+    "joining": "参加中…"
   }
 }

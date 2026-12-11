@@ -462,7 +462,8 @@
     "saved": "Salvo",
     "share": "Compartilhar",
     "showMore": "Mostrar mais",
-    "saving": "Salvando"
+    "saving": "Salvando",
+    "filters": "Filtros"
   },
   "navigation": {
     "home": "Início",
@@ -2347,7 +2348,18 @@
     "rules": "Regras do Grupo",
     "private": "Privado",
     "public": "Público",
-    "invite": "Convidar"
+    "invite": "Convidar",
+    "invitationReview": {
+      "title": "Convites de grupos",
+      "description": "Veja um convite antes de decidir entrar. Abrir esta lista não aceita nenhum convite.",
+      "loading": "Carregando convites…",
+      "error": "Não foi possível carregar os convites.",
+      "empty": "Você não tem convites pendentes.",
+      "reviewNamed": "Ver convite para {{name}}",
+      "review": "Ver convite",
+      "previous": "Convites anteriores",
+      "next": "Próximos convites"
+    }
   },
   "messaging": {
     "messages": "Mensagens",
@@ -3665,7 +3677,30 @@
       "noPopular": "Ainda não há grupos populares disponíveis.",
       "eyebrow": "Comunidade",
       "opening": {
-        "signIn": "Entre para participar"
+        "signIn": "Entre para participar",
+        "subtitle": "Encontre um grupo queer, vá a um encontro ou crie algo seu.",
+        "meetup": "Próximo encontro de grupo",
+        "meetupError": "Não foi possível carregar os encontros dos grupos.",
+        "retry": "Tentar novamente"
+      },
+      "searchPlaceholder": "Pesquisar grupos",
+      "noMatchTitle": "Nenhum grupo corresponde à sua pesquisa",
+      "noMatchDescription": "Tente outra palavra-chave ou limpe os filtros.",
+      "clearFilters": "Limpar filtros",
+      "forYou": "Para você",
+      "forYouEmptyTitle": "Ainda sem sugestões",
+      "forYouEmptyDescription": "Entre em um ou dois grupos e as sugestões aparecem aqui.",
+      "featured": "Destaques",
+      "allGroups": "Todos os grupos",
+      "mine": {
+        "signInTitle": "Entre para ver seus grupos",
+        "signInDescription": "Depois de entrar, aqui aparecem seus grupos, os que você administra e seus pedidos pendentes.",
+        "signIn": "Entrar",
+        "emptyTitle": "Você ainda não entrou em nenhum grupo.",
+        "emptyDescription": "Entre em um grupo para ver aqui as publicações e encontros, ou crie o seu.",
+        "run": "Grupos que você administra",
+        "member": "Membro de",
+        "requested": "Aguardando aprovação"
       }
     },
     "groupDetail": {
@@ -9158,5 +9193,29 @@
   "meetPeople": {
     "datingLede": "Membros que aderiram, maiores de 18.",
     "datingFilter": "Encontros"
+  },
+  "groupCard": {
+    "role": {
+      "admin": "Admin",
+      "moderator": "Moderação"
+    },
+    "private": "Grupo privado",
+    "member": "membro",
+    "members": "membros",
+    "pending": "Pendente",
+    "manage": "Gerenciar configurações do grupo",
+    "more": "mais",
+    "open": "Abrir grupo",
+    "leave": "Sair",
+    "leaving": "Saindo…",
+    "leaveConfirmTitle": "Sair de {{name}}?",
+    "leaveConfirmPrivate": "Este grupo é privado. Para voltar, você precisará pedir para entrar de novo.",
+    "leaveConfirmPublic": "Você deixa de receber as publicações e encontros. Pode entrar de novo quando quiser.",
+    "signInToJoin": "Entre para participar",
+    "requested": "Solicitado",
+    "requesting": "Solicitando…",
+    "requestToJoin": "Pedir para entrar",
+    "join": "Entrar",
+    "joining": "Entrando…"
   }
 }

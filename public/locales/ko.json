@@ -462,7 +462,8 @@
     "saved": "저장됨",
     "share": "공유",
     "showMore": "더 보기",
-    "saving": "저장 중"
+    "saving": "저장 중",
+    "filters": "필터"
   },
   "navigation": {
     "home": "홈",
@@ -2347,7 +2348,18 @@
     "rules": "그룹 규칙",
     "private": "비공개",
     "public": "공개",
-    "invite": "초대"
+    "invite": "초대",
+    "invitationReview": {
+      "title": "그룹 초대",
+      "description": "가입하기 전에 초대를 확인하세요. 이 목록을 열어도 초대가 수락되지 않습니다.",
+      "loading": "초대를 불러오는 중…",
+      "error": "초대를 불러오지 못했습니다.",
+      "empty": "대기 중인 그룹 초대가 없습니다.",
+      "reviewNamed": "{{name}} 초대 확인",
+      "review": "초대 확인",
+      "previous": "이전 초대",
+      "next": "다음 초대"
+    }
   },
   "messaging": {
     "messages": "메시지",
@@ -3665,7 +3677,30 @@
       "noPopular": "아직 인기 그룹이 없어요.",
       "eyebrow": "커뮤니티",
       "opening": {
-        "signIn": "로그인하고 가입하기"
+        "signIn": "로그인하고 가입하기",
+        "subtitle": "퀴어 그룹을 찾고, 모임에 참여하거나 직접 시작하세요.",
+        "meetup": "다음 그룹 모임",
+        "meetupError": "그룹 모임을 불러오지 못했습니다.",
+        "retry": "다시 시도"
+      },
+      "searchPlaceholder": "그룹 검색",
+      "noMatchTitle": "검색과 일치하는 그룹이 없습니다",
+      "noMatchDescription": "다른 키워드를 시도하거나 필터를 지우세요.",
+      "clearFilters": "필터 지우기",
+      "forYou": "추천",
+      "forYouEmptyTitle": "아직 추천이 없습니다",
+      "forYouEmptyDescription": "그룹에 가입하면 여기에 추천이 표시됩니다.",
+      "featured": "추천 그룹",
+      "allGroups": "모든 그룹",
+      "mine": {
+        "signInTitle": "로그인하고 내 그룹 보기",
+        "signInDescription": "로그인하면 내 그룹, 운영 중인 그룹, 대기 중인 가입 요청이 여기에 표시됩니다.",
+        "signIn": "로그인",
+        "emptyTitle": "아직 가입한 그룹이 없습니다.",
+        "emptyDescription": "그룹에 가입하면 게시물과 모임이 여기에 표시됩니다. 직접 만들 수도 있습니다.",
+        "run": "운영 중인 그룹",
+        "member": "가입한 그룹",
+        "requested": "승인 대기 중"
       }
     },
     "groupDetail": {
@@ -9158,5 +9193,29 @@
   "meetPeople": {
     "datingLede": "참여를 선택한 18세 이상 회원.",
     "datingFilter": "데이트"
+  },
+  "groupCard": {
+    "role": {
+      "admin": "관리자",
+      "moderator": "모더레이터"
+    },
+    "private": "비공개 그룹",
+    "member": "멤버",
+    "members": "멤버",
+    "pending": "대기 중",
+    "manage": "그룹 설정 관리",
+    "more": "개 더",
+    "open": "그룹 열기",
+    "leave": "나가기",
+    "leaving": "나가는 중…",
+    "leaveConfirmTitle": "{{name}}에서 나갈까요?",
+    "leaveConfirmPrivate": "비공개 그룹입니다. 다시 들어오려면 가입을 다시 요청해야 합니다.",
+    "leaveConfirmPublic": "게시물과 모임 소식을 더 이상 받지 않습니다. 언제든 다시 가입할 수 있습니다.",
+    "signInToJoin": "로그인하고 가입",
+    "requested": "요청됨",
+    "requesting": "요청 중…",
+    "requestToJoin": "가입 요청",
+    "join": "가입",
+    "joining": "가입 중…"
   }
 }

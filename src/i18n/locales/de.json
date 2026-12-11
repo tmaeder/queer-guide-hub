@@ -462,7 +462,8 @@
     "saved": "Gespeichert",
     "share": "Teilen",
     "showMore": "Mehr anzeigen",
-    "saving": "Wird gespeichert"
+    "saving": "Wird gespeichert",
+    "filters": "Filter"
   },
   "navigation": {
     "home": "Startseite",
@@ -2530,7 +2531,18 @@
     "rules": "Gruppenregeln",
     "private": "Privat",
     "public": "Öffentlich",
-    "invite": "Einladen"
+    "invite": "Einladen",
+    "invitationReview": {
+      "title": "Gruppeneinladungen",
+      "description": "Sieh dir eine Einladung an, bevor du beitrittst. Das Öffnen dieser Liste nimmt keine Einladung an.",
+      "loading": "Einladungen werden geladen…",
+      "error": "Einladungen konnten nicht geladen werden.",
+      "empty": "Du hast keine offenen Gruppeneinladungen.",
+      "reviewNamed": "Einladung zu {{name}} ansehen",
+      "review": "Einladung ansehen",
+      "previous": "Vorherige Einladungen",
+      "next": "Nächste Einladungen"
+    }
   },
   "messaging": {
     "messages": "Nachrichten",
@@ -3665,7 +3677,30 @@
       "noPopular": "Noch keine beliebten Gruppen verfügbar.",
       "eyebrow": "Community",
       "opening": {
-        "signIn": "Anmelden, um beizutreten"
+        "signIn": "Anmelden, um beizutreten",
+        "subtitle": "Finde eine queere Gruppe, komm zu einem Treffen oder starte etwas Eigenes.",
+        "meetup": "Nächstes Gruppentreffen",
+        "meetupError": "Gruppentreffen konnten nicht geladen werden.",
+        "retry": "Erneut versuchen"
+      },
+      "searchPlaceholder": "Gruppen suchen",
+      "noMatchTitle": "Keine Gruppe passt zu deiner Suche",
+      "noMatchDescription": "Versuch ein anderes Stichwort oder setz die Filter zurück.",
+      "clearFilters": "Filter zurücksetzen",
+      "forYou": "Für dich",
+      "forYouEmptyTitle": "Noch keine Vorschläge",
+      "forYouEmptyDescription": "Tritt ein oder zwei Gruppen bei, dann erscheinen hier Vorschläge.",
+      "featured": "Empfohlen",
+      "allGroups": "Alle Gruppen",
+      "mine": {
+        "signInTitle": "Melde dich an, um deine Gruppen zu sehen",
+        "signInDescription": "Nach der Anmeldung stehen hier deine Gruppen, die Gruppen, die du leitest, und deine offenen Beitrittsanfragen.",
+        "signIn": "Anmelden",
+        "emptyTitle": "Du bist noch in keiner Gruppe.",
+        "emptyDescription": "Tritt einer Gruppe bei, um ihre Beiträge und Treffen hier zu sehen, oder gründe deine eigene.",
+        "run": "Gruppen, die du leitest",
+        "member": "Mitglied in",
+        "requested": "Wartet auf Freigabe"
       }
     },
     "groupDetail": {
@@ -9158,5 +9193,29 @@
   "meetPeople": {
     "datingLede": "Mitglieder mit Opt-in, ab 18.",
     "datingFilter": "Dating"
+  },
+  "groupCard": {
+    "role": {
+      "admin": "Admin",
+      "moderator": "Moderation"
+    },
+    "private": "Private Gruppe",
+    "member": "Mitglied",
+    "members": "Mitglieder",
+    "pending": "Ausstehend",
+    "manage": "Gruppeneinstellungen verwalten",
+    "more": "weitere",
+    "open": "Gruppe öffnen",
+    "leave": "Verlassen",
+    "leaving": "Wird verlassen…",
+    "leaveConfirmTitle": "{{name}} verlassen?",
+    "leaveConfirmPrivate": "Diese Gruppe ist privat. Um zurückzukommen, musst du erneut eine Beitrittsanfrage stellen.",
+    "leaveConfirmPublic": "Du bekommst keine Beiträge und Treffen mehr von ihr. Du kannst jederzeit wieder beitreten.",
+    "signInToJoin": "Zum Beitreten anmelden",
+    "requested": "Angefragt",
+    "requesting": "Wird angefragt…",
+    "requestToJoin": "Beitritt anfragen",
+    "join": "Beitreten",
+    "joining": "Wird beigetreten…"
   }
 }
