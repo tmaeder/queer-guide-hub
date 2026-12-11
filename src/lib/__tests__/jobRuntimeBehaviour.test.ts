@@ -20,7 +20,10 @@ const MIG_B = resolve(ROOT, 'supabase/migrations/99991797004764_job_runtime_even
 const STUBS = resolve(__dirname, 'fixtures/jobRuntimeStubs.sql');
 
 let db: PGlite;
-type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+/** A JSON row read by known field names; leaves are passed to expect(), Number() or String(). */
+interface Row {
+  readonly [key: string]: Row;
+}
 const one = async (q: string, p: unknown[] = []): Promise<Row> =>
   ((await db.query(q, p)).rows[0] ?? {}) as Row;
 const all = async (q: string, p: unknown[] = []): Promise<Row[]> =>
@@ -101,7 +104,9 @@ describe('adoption', () => {
   it('schedules the tick in tracked form', async () => {
     const t = await one(`select command from cron.job where jobname = 'job_runtime_tick'`);
     expect(
-      t.command.startsWith("SELECT public.admin_automation_run_begin('job_runtime_tick', 1);"),
+      String(t.command).startsWith(
+        "SELECT public.admin_automation_run_begin('job_runtime_tick', 1);",
+      ),
     ).toBe(true);
     expect(t.command).toContain('WHERE EXISTS');
   });
@@ -275,7 +280,9 @@ describe('signals and rollback', () => {
     expect(a.action.command).toContain('net.http_post');
     const cron = await one(`select command from cron.job where jobname = 'ev-fill-qcal'`);
     expect(
-      cron.command.startsWith("SELECT public.admin_automation_run_begin('ev_fill_qcal', 1);"),
+      String(cron.command).startsWith(
+        "SELECT public.admin_automation_run_begin('ev_fill_qcal', 1);",
+      ),
     ).toBe(true);
   });
 });

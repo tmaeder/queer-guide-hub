@@ -515,7 +515,10 @@ $sched$;
 -- ---------------------------------------------------------------------------
 do $verify$
 declare
-  v_src text := pg_get_functiondef('public.admin_automation_reap_runs(integer)'::regprocedure);
+  -- Comments stripped first: the live reaper's comments must not satisfy P1.
+  v_src text := regexp_replace(
+    pg_get_functiondef('public.admin_automation_reap_runs(integer)'::regprocedure),
+    '--[^' || chr(10) || ']*', '', 'g');
   v_cmd text;
 begin
   if position($s$?| array['pipeline_run_id','job_id']$s$ in v_src) = 0 then
