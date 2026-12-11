@@ -19,7 +19,7 @@
 -- NOT IN THIS FAMILY: the every-minute scanners news_fill_rss,
 -- festival_programme_scan and prideplaces_scan_continue (and its weekly
 -- kick-off prideplaces_weekly_sync). They need a faster tick to keep their
--- cadence and move separately in 99991797008909.
+-- cadence and move separately in 99991797008909 and 99991797009132.
 --
 -- Three of these commands build their body with
 -- jsonb_build_object('triggered_by', 'cron') instead of a jsonb literal, which
@@ -166,20 +166,13 @@ begin
     raise exception 'P1 failed: runtime-managed source fills not in their adopted state: %', v_bad;
   end if;
 
-  -- P2: prideplaces_scan_continue posts once per running scan row with a
-  -- per-row body, so it stays on its legacy path (see 99991797008909).
-  if exists (select 1 from public.admin_automations
-             where slug = 'prideplaces_scan_continue' and action ? 'job') then
-    raise exception 'P2 failed: prideplaces_scan_continue was moved onto the runtime';
-  end if;
-
-  -- P3: the expression arm evaluates only a matched literal expression.
+  -- P2: the expression arm evaluates only a matched literal expression.
   v_src := regexp_replace(
     pg_get_functiondef('public.job_runtime_adopt_invoke_automation(text,text)'::regprocedure),
     '--[^' || chr(10) || ']*', '', 'g');
   if position('if v_expr is not null then' in v_src) = 0
      or position('execute ''select ('' || v_expr || '')::text'' into v_body' in v_src) = 0 then
-    raise exception 'P3 failed: adopt function no longer guards the expression arm';
+    raise exception 'P2 failed: adopt function no longer guards the expression arm';
   end if;
 end
 $verify$;

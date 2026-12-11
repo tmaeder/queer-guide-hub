@@ -117,9 +117,14 @@ Per-job failures only warn there, because auto-pause already acts on them.
     them. The same migration moved the tick from every minute to every 30
     seconds: with a one-minute tick, a job enqueued just after the tick waits
     a minute, and the next minute's enqueue is skipped, halving the scan rate.
-- **Not adopted:** `prideplaces_scan_continue`. It posts once per running
-  scan row, with that row's `run_id` in the body, and only while a scan is
-  running. That is not one fixed call, so it needs its own job kind.
+  - `prideplaces_scan_continue`
+    (`99991797009132_job_runtime_prideplaces_continue.sql`). It advances a
+    running weekly scan a few businesses per minute, so its body needs that
+    scan's `run_id`. The job spec carries `body_fn`: a `job_body_*()` SQL
+    function whose jsonb result is merged over the static body on each
+    firing. `job_body_prideplaces_continue()` returns the oldest running scan
+    whose lease is free, or NULL. On NULL nothing is enqueued and no run row
+    is written, as the old conditional post issued no request.
 - **Next:** adopt the rest of the HTTP-dispatching automations, family by
   family, comparing each family's partial rate and duration before and after.
 - **Later:**

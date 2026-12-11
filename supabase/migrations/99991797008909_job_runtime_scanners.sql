@@ -22,10 +22,9 @@
 -- The two every-minute scanners get priority 10 (the default is 100), so a
 -- batch of daily fills due in the same minute cannot hold them back.
 --
--- NOT ADOPTED: prideplaces_scan_continue. Its command posts once per running
--- scan row with that row's run_id in the body, and only when such a row
--- exists, so it is not one fixed call. The adopt function would refuse it
--- (its body is not a literal), and P2 below keeps it on its legacy path.
+-- NOT HERE: prideplaces_scan_continue. Its command posts once per running
+-- scan row with that row's run_id in the body, so it is not one fixed call;
+-- 99991797009132 adopts it with a per-firing body function.
 --
 -- ROLLBACK, per scanner: select public.job_runtime_revert_automation('<slug>');
 -- and for the tick: update public.admin_automations set schedule = '* * * * *'
@@ -98,20 +97,14 @@ begin
     raise exception 'P1 failed: scanners not in their adopted state: %', v_bad;
   end if;
 
-  -- P2: the per-row continuation stays on its legacy path (see the header).
-  if exists (select 1 from public.admin_automations
-             where slug = 'prideplaces_scan_continue' and action ? 'job') then
-    raise exception 'P2 failed: prideplaces_scan_continue was moved onto the runtime';
-  end if;
-
-  -- P3: the tick runs every 30 seconds in the registry, and in pg_cron when enabled.
+  -- P2: the tick runs every 30 seconds in the registry, and in pg_cron when enabled.
   if exists (
     select 1 from public.admin_automations a
     left join cron.job j on j.jobname = coalesce(a.action->>'jobname', a.slug)
     where a.slug = 'job_runtime_tick'
       and (a.schedule <> '30 seconds' or (a.enabled and j.schedule is distinct from '30 seconds'))
   ) then
-    raise exception 'P3 failed: job_runtime_tick is not on a 30-second schedule';
+    raise exception 'P2 failed: job_runtime_tick is not on a 30-second schedule';
   end if;
 end
 $verify$;

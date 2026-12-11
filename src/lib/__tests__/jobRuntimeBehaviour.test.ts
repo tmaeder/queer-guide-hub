@@ -19,6 +19,10 @@ const MIG_A = resolve(ROOT, 'supabase/migrations/99991797004762_job_runtime.sql'
 const MIG_B = resolve(ROOT, 'supabase/migrations/99991797004764_job_runtime_event_sources.sql');
 const MIG_C = resolve(ROOT, 'supabase/migrations/99991797007167_job_runtime_source_fills.sql');
 const MIG_D = resolve(ROOT, 'supabase/migrations/99991797008909_job_runtime_scanners.sql');
+const MIG_E = resolve(
+  ROOT,
+  'supabase/migrations/99991797009132_job_runtime_prideplaces_continue.sql',
+);
 const STUBS = resolve(__dirname, 'fixtures/jobRuntimeStubs.sql');
 
 let db: PGlite;
@@ -108,7 +112,7 @@ beforeAll(async () => {
       'source-prideplaces',
       legacyCommand('source-prideplaces', '{"action":"start","batch_size":4}', 115000),
     ],
-    // Posts once per running scan row with a per-row body: never adopted.
+    // Posts once per running scan row with a per-row body (99991797009132).
     [
       'prideplaces_scan_continue',
       'source-prideplaces',
@@ -131,15 +135,18 @@ beforeAll(async () => {
   const b = readFileSync(MIG_B, 'utf8');
   const c = readFileSync(MIG_C, 'utf8');
   const d = readFileSync(MIG_D, 'utf8');
+  const e = readFileSync(MIG_E, 'utf8');
   await db.exec(a);
   await db.exec(b);
   await db.exec(c);
   await db.exec(d);
+  await db.exec(e);
   // Applied twice on purpose: a migration must compose with itself.
   await db.exec(a);
   await db.exec(b);
   await db.exec(c);
   await db.exec(d);
+  await db.exec(e);
 }, 60_000);
 
 afterAll(async () => {
@@ -200,10 +207,63 @@ describe('adoption', () => {
     expect('priority' in weekly.action.job).toBe(false);
   });
 
-  it('keeps the per-row prideplaces continuation on its legacy path', async () => {
+  it('adopts the prideplaces continuation with a per-firing body', async () => {
     const a = await automation('prideplaces_scan_continue');
-    expect('job' in a.action).toBe(false);
-    expect(a.action.command).toContain('net.http_post');
+    expect(a.action.job).toEqual({
+      kind: 'invoke_function',
+      function: 'source-prideplaces',
+      body: { action: 'continue', batch_size: 4 },
+      body_fn: 'job_body_prideplaces_continue',
+      timeout_ms: 115000,
+    });
+    expect(a.action.legacy_command).toContain('prideplaces_scan_runs');
+    const cron = await one(
+      `select command from cron.job where jobname = 'prideplaces-scan-continue'`,
+    );
+    expect(cron.command).toBe("select public.job_enqueue_automation('prideplaces_scan_continue')");
+  });
+
+  it('enqueues nothing while no scan is waiting, and the oldest free scan when one is', async () => {
+    const runs = async () =>
+      Number(
+        (
+          await one(
+            `select count(*) n from public.admin_automation_runs where automation_slug = 'prideplaces_scan_continue'`,
+          )
+        ).n,
+      );
+    const before = await runs();
+    expect(await enqueue('prideplaces_scan_continue')).toBeNull();
+    await db.query(`insert into public.prideplaces_scan_runs (id, status, lease_until, created_at) values
+      ('00000000-0000-4000-8000-000000000001', 'running', now() + interval '5 minutes', now() - interval '2 hours'),
+      ('00000000-0000-4000-8000-000000000002', 'running', null, now() - interval '1 hour'),
+      ('00000000-0000-4000-8000-000000000003', 'running', now() - interval '1 minute', now()),
+      ('00000000-0000-4000-8000-000000000004', 'completed', null, now() - interval '3 hours')`);
+    const id = await enqueue('prideplaces_scan_continue');
+    expect(id).not.toBeNull();
+    const job = await one(`select payload from public.runtime_jobs where id = $1`, [id]);
+    expect(job.payload.body).toEqual({
+      action: 'continue',
+      batch_size: 4,
+      run_id: '00000000-0000-4000-8000-000000000002',
+    });
+    expect(await runs()).toBe(before + 1);
+    await db.query(
+      `delete from public.admin_automation_runs where id = (select automation_run_id from public.runtime_jobs where id = $1)`,
+      [id],
+    );
+    await db.query(`delete from public.runtime_jobs where id = $1`, [id]);
+    await db.query(`delete from public.prideplaces_scan_runs`);
+  });
+
+  it('refuses a body_fn outside the job_body_ prefix', async () => {
+    await db.query(
+      `update public.admin_automations set action = jsonb_set(action, '{job,body_fn}', '"pg_sleep"') where slug = 'prideplaces_scan_continue'`,
+    );
+    await expect(enqueue('prideplaces_scan_continue')).rejects.toThrow(/outside job_body_/);
+    await db.query(
+      `update public.admin_automations set action = jsonb_set(action, '{job,body_fn}', '"job_body_prideplaces_continue"') where slug = 'prideplaces_scan_continue'`,
+    );
   });
 
   it('gives a scanner job its priority, so it is claimed first', async () => {
