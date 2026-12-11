@@ -57,6 +57,36 @@ describe('ProfileHeader', () => {
     expect(screen.getByRole('button', { name: 'Say hi' })).toBeTruthy();
   });
 
+  it('uses the member’s flags as the banner instead of the colour band', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <ProfileHeader
+          profile={{ ...profile, identity_flags: ['rainbow-pride', 'transgender-pride'] }}
+          isOwnProfile={false}
+        />
+      </MemoryRouter>,
+    );
+    expect(container.querySelector('[data-track]')).toBeNull();
+    const banner = screen.getByRole('img', { name: /^Flags: / });
+    expect(banner).toHaveAttribute('data-flag-banner');
+    expect(banner.children).toHaveLength(2);
+    // Banner only: no separate chip row repeating the names.
+    expect(screen.queryByText('Rainbow Pride Flag')).toBeNull();
+  });
+
+  it('keeps the colour band when no known flag is shown', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <ProfileHeader
+          profile={{ ...profile, identity_flags: ['not-a-flag'] }}
+          isOwnProfile={false}
+        />
+      </MemoryRouter>,
+    );
+    expect(container.querySelector('[data-track]')).not.toBeNull();
+    expect(container.querySelector('[data-flag-banner]')).toBeNull();
+  });
+
   it('puts who the member is before the contact actions and explains them', () => {
     auth.user = { id: 'viewer' };
     render(
