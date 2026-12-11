@@ -10,6 +10,7 @@ const h = vi.hoisted(() => ({
   refetch: vi.fn(),
   read: vi.fn(),
   readNotif: vi.fn(),
+  markAlert: vi.fn(),
   navigate: vi.fn(),
 }));
 vi.mock('@/hooks/useFriendIds', () => ({ useOnlineFriends: () => null }));
@@ -26,6 +27,12 @@ vi.mock('@/hooks/useInboxFeed', () => ({
     fetchNextPage: h.fetch,
     refetch: h.refetch,
   }),
+}));
+vi.mock('@/hooks/useInboxAlertActions', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/hooks/useInboxAlertActions')>()),
+  useMarkAlertRead: () => ({ mutate: h.markAlert }),
+  useDeleteAlert: () => ({ mutate: vi.fn() }),
+  useDeleteReadAlerts: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 vi.mock('@/hooks/useOnlineHeartbeat', () => ({ useOnlineMembers: () => new Set() }));
 vi.mock('@/hooks/useDecryptedPreviews', () => ({ useDecryptedPreviews: <T,>(items: T) => items }));
@@ -86,7 +93,7 @@ describe('notification taps', () => {
     setup('alerts');
     fireEvent.click(screen.getByText('26 submissions published'));
     expect(h.navigate).toHaveBeenCalledWith('/me/contributions');
-    expect(h.readNotif).toHaveBeenCalledWith('abc');
+    expect(h.markAlert).toHaveBeenCalledWith(expect.objectContaining({ id: 'notif_abc' }));
   });
   it('keeps the detail pane for a notification with nowhere to go', () => {
     h.items = [{ ...item('notif_x', 'notification', false), open_target: '#' }];

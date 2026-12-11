@@ -650,14 +650,14 @@ test.describe('/messages — unified inbox (signed in)', () => {
     await expect(page.getByText(SEED.mailDelete)).toHaveCount(0, { timeout: 15_000 });
   });
 
-  test('alerts: seeded notification shows its Open action', async ({ page }) => {
+  // A notification with a target opens it directly (#6466); the detail card
+  // with its "Open" link is gone for these.
+  test('alerts: seeded notification opens its target directly', async ({ page }) => {
     await gotoInbox(page);
     await tab(page, /^updates\b/i).click();
     const item = await requireRailItem(page, SEED.notification);
     await item.click();
-    const open = page.getByRole('link', { name: /^open$/i });
-    await expect(open).toBeVisible({ timeout: 15_000 });
-    await expect(open).toHaveAttribute('href', /\/events/);
+    await expect(page).toHaveURL(/\/events/, { timeout: 15_000 });
   });
 
   test('responsive: selecting an item swaps the rail for the detail pane on mobile', async ({
@@ -665,15 +665,17 @@ test.describe('/messages — unified inbox (signed in)', () => {
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await gotoInbox(page);
-    await tab(page, /^updates\b/i).click();
-    const item = await requireRailItem(page, SEED.notification);
+    await tab(page, /^mail\b/i).click();
+    // A mail item, not the seeded alert: a notification with a target navigates
+    // away instead of opening the detail pane.
+    const item = await requireRailItem(page, SEED.mailOpen);
     await item.click();
-    // Detail pane shows the notification + a mobile Back control.
+    // Detail pane shows the email + a mobile Back control.
     // Exact match avoids colliding with the global "Contribute to Queer Guide" FAB (…back).
     const back = page.getByRole('button', { name: 'Back', exact: true });
     await expect(back).toBeVisible({ timeout: 15_000 });
     await back.click();
     // Rail returns: the filter tabs are visible again.
-    await expect(tab(page, /^updates\b/i)).toBeVisible();
+    await expect(tab(page, /^mail\b/i)).toBeVisible();
   });
 });
