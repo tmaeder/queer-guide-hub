@@ -4785,6 +4785,8 @@
       "yes": "Sim",
       "no": "Ainda não",
       "met": "(cumprido)",
+      "progress": "{{current}} de {{required}}",
+      "atLeast": "{{current}} (mín. {{required}})",
       "open": "(ainda não cumprido)",
       "level": {
         "0": "Novo",

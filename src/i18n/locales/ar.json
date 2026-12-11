@@ -4803,6 +4803,8 @@
       "yes": "نعم",
       "no": "ليس بعد",
       "met": "(تحقق)",
+      "progress": "{{current}} من {{required}}",
+      "atLeast": "{{current}} (الحد الأدنى {{required}})",
       "open": "(لم يتحقق بعد)",
       "level": {
         "0": "جديد",

@@ -4785,6 +4785,8 @@
       "yes": "はい",
       "no": "まだ",
       "met": "（達成）",
+      "progress": "{{current}} / {{required}}",
+      "atLeast": "{{current}}（最低 {{required}}）",
       "open": "（未達成）",
       "level": {
         "0": "新規",

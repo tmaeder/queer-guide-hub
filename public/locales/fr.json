@@ -4789,6 +4789,8 @@
       "yes": "Oui",
       "no": "Pas encore",
       "met": "(rempli)",
+      "progress": "{{current}} sur {{required}}",
+      "atLeast": "{{current}} (min. {{required}})",
       "open": "(pas encore rempli)",
       "level": {
         "0": "Nouveau",

@@ -36,7 +36,15 @@ function CheckRow({ check }: { check: AuthenticityCheck }) {
       ? check.current
         ? t('settings.verification.yes', 'Yes')
         : t('settings.verification.no', 'Not yet')
-      : `${check.current} / ${check.required}`;
+      : check.met
+        ? t('settings.verification.atLeast', '{{current}} (min. {{required}})', {
+            current: check.current,
+            required: check.required,
+          })
+        : t('settings.verification.progress', '{{current}} of {{required}}', {
+            current: check.current,
+            required: check.required,
+          });
   return (
     <li className="flex items-start gap-2.5 py-2">
       <Icon
