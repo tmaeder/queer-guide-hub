@@ -650,30 +650,30 @@ test.describe('/messages — unified inbox (signed in)', () => {
     await expect(page.getByText(SEED.mailDelete)).toHaveCount(0, { timeout: 15_000 });
   });
 
-  test('alerts: seeded notification shows its Open action', async ({ page }) => {
+  test('alerts: a seeded notification opens its target', async ({ page }) => {
+    // Since f692ce945 a notification with a target opens it directly, like the
+    // header popover; the detail card is only for notifications without one.
     await gotoInbox(page);
     await tab(page, /^updates\b/i).click();
     const item = await requireRailItem(page, SEED.notification);
     await item.click();
-    const open = page.getByRole('link', { name: /^open$/i });
-    await expect(open).toBeVisible({ timeout: 15_000 });
-    await expect(open).toHaveAttribute('href', /\/events/);
+    await expect(page).toHaveURL(/\/events/, { timeout: 15_000 });
   });
 
   test('responsive: selecting an item swaps the rail for the detail pane on mobile', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await gotoInbox(page);
-    await tab(page, /^updates\b/i).click();
-    const item = await requireRailItem(page, SEED.notification);
+    // A seeded mail: notifications with a target no longer open a detail pane.
+    await gotoMailRail(page);
+    const item = await requireRailItem(page, SEED.mailOpen);
     await item.click();
-    // Detail pane shows the notification + a mobile Back control.
+    // Detail pane shows the mail + a mobile Back control.
     // Exact match avoids colliding with the global "Contribute to Queer Guide" FAB (…back).
     const back = page.getByRole('button', { name: 'Back', exact: true });
     await expect(back).toBeVisible({ timeout: 15_000 });
     await back.click();
     // Rail returns: the filter tabs are visible again.
-    await expect(tab(page, /^updates\b/i)).toBeVisible();
+    await expect(tab(page, /^mail\b/i)).toBeVisible();
   });
 });
