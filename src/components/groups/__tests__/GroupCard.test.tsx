@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 
 vi.mock('@/components/layout/PageLoadingState', () => ({
@@ -242,5 +242,50 @@ describe('GroupCard', () => {
       </MemoryRouter>,
     );
     expect(screen.getByText('Private group · Zurich')).toBeInTheDocument();
+  });
+
+  describe('mine variant', () => {
+    const G = (o: Record<string, unknown>) =>
+      makeGroup({ is_member: true, user_role: 'member', ...o }) as unknown as React.ComponentProps<
+        typeof GroupCard
+      >['group'];
+
+    it('leads with Open group and keeps Leave behind a confirmation', () => {
+      const onLeave = vi.fn();
+      render(
+        <MemoryRouter>
+          <GroupCard group={G({})} variant="mine" onLeave={onLeave} />
+        </MemoryRouter>,
+      );
+      expect(screen.getByRole('link', { name: 'Open group' })).toHaveAttribute(
+        'href',
+        '/meet/groups/g-1',
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Leave' }));
+      expect(onLeave).not.toHaveBeenCalled();
+      const dialog = screen.getByRole('alertdialog');
+      // The test env has no i18next instance, so interpolation is not applied here.
+      expect(dialog).toHaveTextContent(/You can join again anytime/);
+      fireEvent.click(
+        screen.getAllByRole('button', { name: 'Leave' }).find((b) => dialog.contains(b))!,
+      );
+      expect(onLeave).toHaveBeenCalledWith('g-1');
+    });
+
+    it('does not badge a plain member, but labels admins', () => {
+      const { rerender } = render(
+        <MemoryRouter>
+          <GroupCard group={G({})} variant="mine" />
+        </MemoryRouter>,
+      );
+      expect(screen.queryByText('member')).toBeNull();
+      rerender(
+        <MemoryRouter>
+          <GroupCard group={G({ user_role: 'admin' })} variant="mine" />
+        </MemoryRouter>,
+      );
+      expect(screen.getByText('Admin')).toBeInTheDocument();
+      expect(screen.queryByText('admin')).toBeNull();
+    });
   });
 });

@@ -730,7 +730,8 @@
     "saved": "Saved",
     "share": "Share",
     "showMore": "Show more",
-    "saving": "Saving"
+    "saving": "Saving",
+    "filters": "Filters"
   },
   "navigation": {
     "home": "Home",
@@ -1630,7 +1631,18 @@
     "rules": "Group Rules",
     "private": "Private",
     "public": "Public",
-    "invite": "Invite"
+    "invite": "Invite",
+    "invitationReview": {
+      "title": "Group invitations",
+      "description": "Review an invitation before choosing to join. Opening this list does not accept an invitation.",
+      "loading": "Loading invitations…",
+      "error": "Invitations could not load.",
+      "empty": "You have no pending group invitations.",
+      "reviewNamed": "Review invitation to {{name}}",
+      "review": "Review invitation",
+      "previous": "Previous invitations",
+      "next": "Next invitations"
+    }
   },
   "messaging": {
     "messages": "Messages",
@@ -3916,7 +3928,30 @@
       "mostPopular": "Most Popular Groups",
       "noPopular": "No popular groups available yet.",
       "opening": {
-        "signIn": "Sign in to join"
+        "signIn": "Sign in to join",
+        "subtitle": "Find a queer group, show up to a meetup, or start something of your own.",
+        "meetup": "Next group meetup",
+        "meetupError": "We couldn’t load group meetups.",
+        "retry": "Try again"
+      },
+      "searchPlaceholder": "Search groups",
+      "noMatchTitle": "No groups match your search",
+      "noMatchDescription": "Try a different keyword or clear your filters.",
+      "clearFilters": "Clear filters",
+      "forYou": "For you",
+      "forYouEmptyTitle": "No suggestions yet",
+      "forYouEmptyDescription": "Join a group or two and suggestions show up here.",
+      "featured": "Featured",
+      "allGroups": "All groups",
+      "mine": {
+        "signInTitle": "Sign in to see your groups",
+        "signInDescription": "Your groups, the ones you run and your open join requests are listed here once you sign in.",
+        "signIn": "Sign in",
+        "emptyTitle": "You have not joined a group yet.",
+        "emptyDescription": "Join a group to see its posts and meetups here, or start your own.",
+        "run": "Groups you run",
+        "member": "Member of",
+        "requested": "Waiting for approval"
       }
     },
     "groupDetail": {
@@ -9133,5 +9168,29 @@
   "meetPeople": {
     "datingLede": "Opted-in members, 18+.",
     "datingFilter": "Dating"
+  },
+  "groupCard": {
+    "role": {
+      "admin": "Admin",
+      "moderator": "Moderator"
+    },
+    "private": "Private group",
+    "member": "member",
+    "members": "members",
+    "pending": "Pending",
+    "manage": "Manage group settings",
+    "more": "more",
+    "open": "Open group",
+    "leave": "Leave",
+    "leaving": "Leaving…",
+    "leaveConfirmTitle": "Leave {{name}}?",
+    "leaveConfirmPrivate": "This group is private. To come back, you need to request to join again.",
+    "leaveConfirmPublic": "You stop getting its posts and meetups. You can join again anytime.",
+    "signInToJoin": "Sign in to join",
+    "requested": "Requested",
+    "requesting": "Requesting…",
+    "requestToJoin": "Request to join",
+    "join": "Join",
+    "joining": "Joining…"
   }
 }

@@ -1,5 +1,5 @@
 import { PublicPagePhoto } from '@/components/editorial/PublicPagePhoto';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, type ReactNode } from 'react';
 import { useLocation, useSearchParams } from 'react-router';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { GroupCard } from '@/components/groups/GroupCard';
@@ -12,11 +12,47 @@ import { useGroups } from '@/hooks/useGroups';
 import { useRecommendedGroups } from '@/hooks/useRecommendedGroups';
 import { useAuth } from '@/hooks/useAuth';
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
-import { Users, Search, TrendingUp, Sparkles, Star } from '@/components/icons';
+import {
+  Users,
+  Search,
+  TrendingUp,
+  Sparkles,
+  Star,
+  Shield,
+  Clock,
+  LogIn,
+} from '@/components/icons';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useTranslation } from 'react-i18next';
 import { PageContainer } from '@/components/layout/PageContainer';
+
+const GRID = 'grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4';
+
+/** A titled grid on the My Groups tab; renders nothing when it has no groups. */
+function MyGroupsSection({
+  title,
+  icon,
+  count,
+  children,
+}: {
+  title: string;
+  icon: ReactNode;
+  count: number;
+  children: ReactNode;
+}) {
+  if (count === 0) return null;
+  return (
+    <section className="flex flex-col gap-4">
+      <h2 className="flex items-center gap-2 font-sans text-title font-bold">
+        {icon}
+        {title}
+        <span className="tabular-nums text-muted-foreground">{count}</span>
+      </h2>
+      <div className={GRID}>{children}</div>
+    </section>
+  );
+}
 
 export default function Groups() {
   const { t } = useTranslation();
@@ -26,6 +62,7 @@ export default function Groups() {
     groups,
     userGroups,
     isLoading,
+    isLoadingUserGroups,
     createGroup,
     isCreating,
     joinGroup,
@@ -35,14 +72,22 @@ export default function Groups() {
     leaveGroup,
     isLeaving,
   } = useGroups();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { pathname } = useLocation();
-  // /my-groups redirects here with ?tab=mine — land on the My Groups tab.
-  const mine = searchParams.get('tab') === 'mine' && !!user;
-  const [selectedTab, setSelectedTab] = useState<string | null>(null);
+  // The tab lives in the URL (?tab=mine | ?tab=popular) so reload and shared
+  // links keep it; /my-groups redirects here with ?tab=mine.
+  const tabParam = searchParams.get('tab');
+  const wantsMine = tabParam === 'mine';
   const activeTab =
-    (selectedTab === 'my-groups' && !user ? null : selectedTab) ??
-    (mine ? 'my-groups' : 'discover');
+    wantsMine && user ? 'my-groups' : tabParam === 'popular' ? 'popular' : 'discover';
+  const setActiveTab = (value: string) => {
+    const next = new URLSearchParams(searchParams);
+    if (value === 'my-groups') next.set('tab', 'mine');
+    else if (value === 'popular') next.set('tab', 'popular');
+    else next.delete('tab');
+    setSearchParams(next, { replace: true });
+  };
+  const signInHref = `/auth?redirect=${encodeURIComponent(pathname + (searchParams.size ? `?${searchParams}` : ''))}`;
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilters, setActiveFilters] = useState<string[]>([]);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
@@ -107,6 +152,22 @@ export default function Groups() {
     [groups],
   );
 
+  const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name);
+  const runGroups = useMemo(
+    () =>
+      userGroups.filter((g) => g.user_role === 'admin' || g.user_role === 'moderator').sort(byName),
+    [userGroups],
+  );
+  const memberGroups = useMemo(
+    () =>
+      userGroups.filter((g) => g.user_role !== 'admin' && g.user_role !== 'moderator').sort(byName),
+    [userGroups],
+  );
+  const requestedGroups = useMemo(
+    () => groups.filter((g) => g.has_pending_request && !g.is_member).sort(byName),
+    [groups],
+  );
+
   const railHandlers = {
     isAuthenticated: !!user,
     onJoin: joinGroup,
@@ -134,7 +195,7 @@ export default function Groups() {
           </div>
           <PublicPagePhoto slug="meet/groups" className="my-0 [&_img]:aspect-[8/5]" />
         </div>
-        {!mine && <GroupDiscoveryOpening />}
+        {activeTab === 'discover' && <GroupDiscoveryOpening />}
         {/* Signed out, every group card carries its own "Sign in to join", so a
             header copy of it only repeated the cards. The empty state keeps one. */}
         {user && (
@@ -150,47 +211,47 @@ export default function Groups() {
       </header>
       <GroupInvitationReview />
 
+      {wantsMine && !user && (
+        <EmptyState
+          icon={LogIn}
+          title={t('pages.groups.mine.signInTitle', 'Sign in to see your groups')}
+          description={t(
+            'pages.groups.mine.signInDescription',
+            'Your groups, your admin roles and your open join requests are listed here once you sign in.',
+          )}
+          mood="neutral"
+          primaryAction={{
+            label: t('pages.groups.mine.signIn', 'Sign in'),
+            onClick: () => navigate(signInHref),
+          }}
+        />
+      )}
+
       <Tabs
         id="group-directory"
         tabIndex={-1}
         value={activeTab}
-        onValueChange={setSelectedTab}
+        onValueChange={setActiveTab}
         className="flex scroll-mt-28 flex-col gap-6"
       >
-        <TabsList
-          style={{ width: '100%', gridTemplateColumns: user ? 'repeat(3, 1fr)' : 'repeat(2, 1fr)' }}
-          className="grid"
-        >
-          <TabsTrigger
-            value="discover"
-            style={{ alignItems: 'center', gap: '0.5rem' }}
-            className="flex font-bold"
-          >
-            <Search size={16} /> {t('pages.groups.discover', 'Find groups')}
+        <TabsList className={`grid w-full ${user ? 'grid-cols-3' : 'grid-cols-2'}`}>
+          <TabsTrigger value="discover" className="flex items-center gap-2">
+            <Search size={16} aria-hidden /> {t('pages.groups.discover', 'Find groups')}
           </TabsTrigger>
           {user && (
-            <TabsTrigger
-              value="my-groups"
-              style={{ alignItems: 'center', gap: '0.5rem' }}
-              className="flex"
-            >
-              <Users size={16} /> {t('pages.groups.myGroups', 'My Groups')} ({userGroups.length})
+            <TabsTrigger value="my-groups" className="flex items-center gap-2">
+              <Users size={16} aria-hidden /> {t('pages.groups.myGroups', 'My Groups')}
+              {userGroups.length > 0 && (
+                <span className="tabular-nums text-muted-foreground">{userGroups.length}</span>
+              )}
             </TabsTrigger>
           )}
-          <TabsTrigger
-            value="popular"
-            style={{ alignItems: 'center', gap: '0.5rem' }}
-            className="flex"
-          >
-            <TrendingUp size={16} /> {t('pages.groups.popular', 'Popular')}
+          <TabsTrigger value="popular" className="flex items-center gap-2">
+            <TrendingUp size={16} aria-hidden /> {t('pages.groups.popular', 'Popular')}
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent
-          value="discover"
-          style={{ flexDirection: 'column', gap: '1.5rem' }}
-          className="flex"
-        >
+        <TabsContent value="discover" className="flex flex-col gap-6">
           <GroupFilters
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
@@ -202,7 +263,7 @@ export default function Groups() {
 
           {hasActiveFilters ? (
             isLoading ? (
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+              <div className={GRID}>
                 {Array.from({ length: 6 }).map((_, i) => (
                   <GroupCard key={i} loading />
                 ))}
@@ -226,7 +287,7 @@ export default function Groups() {
                 }}
               />
             ) : (
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+              <div className={GRID}>
                 {filteredGroups.map((group) => (
                   <GroupCard
                     key={group.id}
@@ -243,7 +304,7 @@ export default function Groups() {
               </div>
             )
           ) : isLoading ? (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            <div className={GRID}>
               {Array.from({ length: 6 }).map((_, i) => (
                 <GroupCard key={i} loading />
               ))}
@@ -265,10 +326,7 @@ export default function Groups() {
                     }
                   : {
                       label: t('common.signIn', 'Sign in'),
-                      onClick: () =>
-                        navigate(
-                          `/auth?redirect=${encodeURIComponent(pathname + (searchParams.size ? `?${searchParams}` : ''))}`,
-                        ),
+                      onClick: () => navigate(signInHref),
                     }
               }
             />
@@ -285,10 +343,10 @@ export default function Groups() {
                     recsEmpty ? (
                       <EmptyState
                         icon={Sparkles}
-                        title={t('pages.groups.forYouEmptyTitle', 'Nothing tailored yet')}
+                        title={t('pages.groups.forYouEmptyTitle', 'No suggestions yet')}
                         description={t(
                           'pages.groups.forYouEmptyDescription',
-                          "Join a group or two and we'll start finding your people.",
+                          'Join a group or two and suggestions show up here.',
                         )}
                         mood="encouraging"
                       />
@@ -311,7 +369,7 @@ export default function Groups() {
                   <Users className="h-5 w-5 text-foreground" aria-hidden />
                   {t('pages.groups.allGroups', 'All groups')}
                 </h2>
-                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                <div className={GRID}>
                   {groups.map((group) => (
                     <GroupCard
                       key={group.id}
@@ -331,58 +389,91 @@ export default function Groups() {
           )}
         </TabsContent>
 
-        <TabsContent
-          value="my-groups"
-          style={{ flexDirection: 'column', gap: '1.5rem' }}
-          className="flex"
-        >
-          {userGroups.length === 0 ? (
+        <TabsContent value="my-groups" className="flex flex-col gap-6">
+          {isLoadingUserGroups ? (
+            <div className={GRID}>
+              {Array.from({ length: 4 }).map((_, i) => (
+                <GroupCard key={i} loading />
+              ))}
+            </div>
+          ) : userGroups.length === 0 && requestedGroups.length === 0 ? (
             <EmptyState
               icon={Users}
-              title={t('pages.groups.emptyTitle', 'No groups here yet')}
+              title={t('pages.groups.mine.emptyTitle', 'You have not joined a group yet.')}
               description={t(
-                'pages.groups.emptyDescription',
-                'Be the spark — create the first group and bring people together.',
+                'pages.groups.mine.emptyDescription',
+                'Join a group to see its posts and meetups here, or start your own.',
               )}
               mood="encouraging"
               primaryAction={{
+                label: t('pages.groups.discover', 'Find groups'),
+                onClick: () => setActiveTab('discover'),
+              }}
+              secondaryAction={{
                 label: t('pages.groups.createGroup', 'Create a Group'),
                 onClick: () => setCreateOpen(true),
               }}
             />
           ) : (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-              {userGroups.map((group) => (
-                <GroupCard
-                  key={group.id}
-                  group={group}
-                  onLeave={leaveGroup}
-                  isLeaving={isLeaving}
-                />
-              ))}
-            </div>
+            <>
+              <MyGroupsSection
+                title={t('pages.groups.mine.run', 'Groups you run')}
+                icon={<Shield className="h-5 w-5" aria-hidden />}
+                count={runGroups.length}
+              >
+                {runGroups.map((group) => (
+                  <GroupCard
+                    key={group.id}
+                    group={group}
+                    variant="mine"
+                    onLeave={leaveGroup}
+                    isLeaving={isLeaving}
+                  />
+                ))}
+              </MyGroupsSection>
+              <MyGroupsSection
+                title={t('pages.groups.mine.member', 'Member of')}
+                icon={<Users className="h-5 w-5" aria-hidden />}
+                count={memberGroups.length}
+              >
+                {memberGroups.map((group) => (
+                  <GroupCard
+                    key={group.id}
+                    group={group}
+                    variant="mine"
+                    onLeave={leaveGroup}
+                    isLeaving={isLeaving}
+                  />
+                ))}
+              </MyGroupsSection>
+              <MyGroupsSection
+                title={t('pages.groups.mine.requested', 'Waiting for approval')}
+                icon={<Clock className="h-5 w-5" aria-hidden />}
+                count={requestedGroups.length}
+              >
+                {requestedGroups.map((group) => (
+                  <GroupCard key={group.id} group={group} />
+                ))}
+              </MyGroupsSection>
+            </>
           )}
         </TabsContent>
 
-        <TabsContent
-          value="popular"
-          style={{ flexDirection: 'column', gap: '1.5rem' }}
-          className="flex"
-        >
+        <TabsContent value="popular" className="flex flex-col gap-6">
           <Card>
             <CardHeader>
-              <CardTitle style={{ alignItems: 'center', gap: '0.5rem' }} className="flex">
-                <TrendingUp size={20} />
-                {t('pages.groups.mostPopularGroups', 'Most Popular Groups')}
+              <CardTitle className="flex items-center gap-2">
+                <TrendingUp size={20} aria-hidden />
+                {t('pages.groups.mostPopular', 'Most popular groups')}
               </CardTitle>
             </CardHeader>
             <CardContent>
               {popularGroups.length === 0 ? (
-                <p className="text-center text-muted-foreground py-8">
-                  {t('pages.groups.noPopularYet', 'No popular groups available yet.')}
+                <p className="py-8 text-center text-muted-foreground">
+                  {t('pages.groups.noPopular', 'No popular groups yet.')}
                 </p>
               ) : (
-                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                <div className={GRID}>
                   {popularGroups.map((group) => (
                     <GroupCard
                       key={group.id}

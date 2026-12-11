@@ -462,7 +462,8 @@
     "saved": "Enregistré",
     "share": "Partager",
     "showMore": "Afficher plus",
-    "saving": "Enregistrement"
+    "saving": "Enregistrement",
+    "filters": "Filtres"
   },
   "navigation": {
     "home": "Accueil",
@@ -2351,7 +2352,18 @@
     "rules": "Règles du groupe",
     "private": "Privé",
     "public": "Public",
-    "invite": "Inviter"
+    "invite": "Inviter",
+    "invitationReview": {
+      "title": "Invitations de groupes",
+      "description": "Consulte une invitation avant de décider de rejoindre. Ouvrir cette liste n’accepte aucune invitation.",
+      "loading": "Chargement des invitations…",
+      "error": "Impossible de charger les invitations.",
+      "empty": "Tu n’as aucune invitation en attente.",
+      "reviewNamed": "Voir l’invitation à {{name}}",
+      "review": "Voir l’invitation",
+      "previous": "Invitations précédentes",
+      "next": "Invitations suivantes"
+    }
   },
   "messaging": {
     "messages": "Messages",
@@ -3669,7 +3681,30 @@
       "noPopular": "Pas encore de groupes populaires.",
       "eyebrow": "Communauté",
       "opening": {
-        "signIn": "Connectez-vous pour rejoindre"
+        "signIn": "Connectez-vous pour rejoindre",
+        "subtitle": "Trouve un groupe queer, viens à une rencontre ou lance ton propre groupe.",
+        "meetup": "Prochaine rencontre de groupe",
+        "meetupError": "Impossible de charger les rencontres de groupes.",
+        "retry": "Réessayer"
+      },
+      "searchPlaceholder": "Rechercher des groupes",
+      "noMatchTitle": "Aucun groupe ne correspond à ta recherche",
+      "noMatchDescription": "Essaie un autre mot-clé ou réinitialise les filtres.",
+      "clearFilters": "Réinitialiser les filtres",
+      "forYou": "Pour toi",
+      "forYouEmptyTitle": "Pas encore de suggestions",
+      "forYouEmptyDescription": "Rejoins un ou deux groupes et des suggestions apparaîtront ici.",
+      "featured": "À la une",
+      "allGroups": "Tous les groupes",
+      "mine": {
+        "signInTitle": "Connecte-toi pour voir tes groupes",
+        "signInDescription": "Une fois connecté·e, tu trouveras ici tes groupes, ceux que tu gères et tes demandes en attente.",
+        "signIn": "Se connecter",
+        "emptyTitle": "Tu n’as encore rejoint aucun groupe.",
+        "emptyDescription": "Rejoins un groupe pour voir ici ses posts et rencontres, ou crée le tien.",
+        "run": "Groupes que tu gères",
+        "member": "Membre de",
+        "requested": "En attente de validation"
       }
     },
     "groupDetail": {
@@ -9171,5 +9206,29 @@
   "meetPeople": {
     "datingLede": "Membres inscrits, 18 ans et plus.",
     "datingFilter": "Rencontres"
+  },
+  "groupCard": {
+    "role": {
+      "admin": "Admin",
+      "moderator": "Modération"
+    },
+    "private": "Groupe privé",
+    "member": "membre",
+    "members": "membres",
+    "pending": "En attente",
+    "manage": "Gérer les paramètres du groupe",
+    "more": "de plus",
+    "open": "Ouvrir le groupe",
+    "leave": "Quitter",
+    "leaving": "Départ…",
+    "leaveConfirmTitle": "Quitter {{name}} ?",
+    "leaveConfirmPrivate": "Ce groupe est privé. Pour revenir, tu devras redemander à le rejoindre.",
+    "leaveConfirmPublic": "Tu ne recevras plus ses posts ni ses rencontres. Tu peux revenir quand tu veux.",
+    "signInToJoin": "Connecte-toi pour rejoindre",
+    "requested": "Demandé",
+    "requesting": "Demande…",
+    "requestToJoin": "Demander à rejoindre",
+    "join": "Rejoindre",
+    "joining": "Adhésion…"
   }
 }
