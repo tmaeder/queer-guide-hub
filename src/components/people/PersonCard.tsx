@@ -5,7 +5,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { CardHoverEffect } from '@/components/effects/CardHoverEffect';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import type { PeopleMatchShared } from '@/hooks/usePeopleDiscovery';
+import type { SimilarReason } from '@/hooks/useSimilarMembers';
 import { SignalChips } from './SignalChips';
+import { ReasonChips } from './ReasonChips';
 
 export interface PersonCardData {
   userId: string;
@@ -13,6 +15,11 @@ export interface PersonCardData {
   avatarUrl?: string | null;
   score?: number;
   shared?: PeopleMatchShared;
+  /**
+   * Named reasons from similar_members. When present they replace the signal
+   * chips, and no percentage is shown — the reasons ARE the explanation.
+   */
+  reasons?: SimilarReason[];
   /** Both viewer and member are opted in to dating (RLS-checked by the caller). */
   dating?: boolean;
 }
@@ -89,7 +96,11 @@ export const PersonCard = memo(function PersonCard({
                 })}
               </div>
             ) : null}
-            <SignalChips shared={person.shared} className="mt-1.5" max={2} />
+            {person.reasons ? (
+              <ReasonChips reasons={person.reasons} className="mt-1.5" max={3} />
+            ) : (
+              <SignalChips shared={person.shared} className="mt-1.5" max={2} />
+            )}
             {person.dating && (
               <LocalizedLink
                 to={`/user/${person.userId}/dating`}

@@ -20,6 +20,7 @@ import { getTripPhase, phaseStatusText } from '@/components/trips/tripPhase';
 import { resolveTripTitle } from '@/components/trips/tripTitle';
 import { useOnlineFriends } from '@/hooks/useFriendIds';
 import { OnlineFriendsStrip } from '@/components/community/OnlineFriendsStrip';
+import { SimilarMembersRail } from '@/components/people/SimilarMembersRail';
 
 interface ProfileRow {
   user_id: string;
@@ -309,6 +310,9 @@ export function OverviewModule() {
           )}
         </>
       )}
+
+      {/* Members with things in common — renders only when there are people. */}
+      {!loading && <SimilarMembersRail variant="compact" />}
     </div>
   );
 }

@@ -733,6 +733,9 @@
     "src/lib/__tests__/siblingMigrationCollisions.test.ts": {
       "@ts-expect-error": 1
     },
+    "src/lib/redirects/flyer.ts": {
+      "no-restricted-syntax": 1
+    },
     "src/lib/redirects/qrRender.ts": {
       "no-restricted-syntax": 2
     },
