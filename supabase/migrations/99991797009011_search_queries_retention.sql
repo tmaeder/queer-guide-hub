@@ -34,6 +34,12 @@ begin
 end
 $patch$;
 
+-- Restate the original access rule (99991796691347): clients must not run the
+-- purge. Re-executing the definition keeps the ACL on production, but an
+-- environment restored without privileges (the CI snapshot) would otherwise
+-- leave it callable by PUBLIC.
+revoke all on function public.run_privacy_retention_purge(integer) from public, anon, authenticated;
+
 create or replace function public.privacy_retention_signals()
 returns jsonb
 language sql
