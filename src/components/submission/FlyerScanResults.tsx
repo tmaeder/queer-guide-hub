@@ -16,6 +16,11 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { AlertTriangle, Check, ChevronDown, ChevronUp, FileText, Link2, X } from '@/components/icons';
 import { WatchSiteControl } from '@/components/submission/WatchSiteControl';
 import {
+  corroboratedVenueId,
+  eventLacksLocation,
+  eventStartsInPast,
+} from '@/lib/scanSubmissionChecks';
+import {
   buildSubmissionRow,
   TABLE_BY_DETECTED,
   type BuiltSubmission,
@@ -121,9 +126,31 @@ function makeDraft(item: FlyerScanItem): ItemDraft {
     included: named && !exactDup,
     type: item.detected_type,
     tags: (item.tag_suggestions ?? []).filter((tg) => tg.preselected).map((tg) => tg.slug),
+    // A venue matched by name AND city is picked for the user, so its address
+    // travels with the event.
+    selectedVenueId: corroboratedVenueId(item),
     enrich: null,
     edits: {},
   };
+}
+
+function buildRowFor(item: FlyerScanItem, result: FlyerScanResult, d: ItemDraft): BuiltSubmission {
+  return buildSubmissionRow(item, {
+    imageUrl: result.image_url,
+    typeOverride: d.type,
+    selectedVenueId: d.selectedVenueId,
+    selectedTagSlugs: d.tags,
+    enrich: d.enrich,
+    edits: d.edits,
+  });
+}
+
+/** What would get this item rejected, in plain words. Empty when it is fine. */
+function itemProblems(row: BuiltSubmission): string[] {
+  const out: string[] = [];
+  if (eventLacksLocation(row)) out.push('No location: add a city or choose a venue');
+  if (eventStartsInPast(row)) out.push('Start date is in the past: check the year');
+  return out;
 }
 
 // ── Per-item review row ───────────────────────────────────────────────
@@ -146,6 +173,10 @@ function ItemRow({
   update: (patch: Partial<ItemDraft>) => void;
 }) {
   const dups = useMemo(() => itemDuplicates(item), [item]);
+  const problems = useMemo(
+    () => itemProblems(buildRowFor(item, result, draft)),
+    [item, result, draft],
+  );
   const editable = EDITABLE[draft.type];
   const editableKeys = new Set(editable.map((e) => e.key));
   const suggestions = item.tag_suggestions ?? [];
@@ -200,6 +231,17 @@ function ItemRow({
           )}
         </button>
       </div>
+
+      {problems.length > 0 && (
+        <ul className="px-4 pb-2 -mt-2 flex flex-col gap-0.5" data-testid="scan-item-problems">
+          {problems.map((p) => (
+            <li key={p} className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <AlertTriangle size={12} className="shrink-0" aria-hidden="true" />
+              {p}
+            </li>
+          ))}
+        </ul>
+      )}
 
       {expanded && (
         <div className="px-4 pb-4 flex flex-col gap-4">
@@ -388,6 +430,9 @@ export function FlyerScanResults({ results, onSubmitBatch, onDismiss }: FlyerSca
 
   const multipleFiles = results.length > 1;
   const includedCount = Object.values(drafts).filter((d) => d.included).length;
+  const noLocationCount = allItems.filter(
+    (a) => drafts[a.key]?.included && eventLacksLocation(buildRowFor(a.item, a.result, drafts[a.key])),
+  ).length;
   // A pasted-link scan stores the URL in source_file — offer to watch it.
   const watchUrl = results.find((r) => /^https?:\/\//i.test(r.source_file))?.source_file;
 
@@ -410,17 +455,7 @@ export function FlyerScanResults({ results, onSubmitBatch, onDismiss }: FlyerSca
   const handleSubmit = async () => {
     const rows: BuiltSubmission[] = allItems
       .filter((a) => drafts[a.key]?.included)
-      .map((a) => {
-        const d = drafts[a.key];
-        return buildSubmissionRow(a.item, {
-          imageUrl: a.result.image_url,
-          typeOverride: d.type,
-          selectedVenueId: d.selectedVenueId,
-          selectedTagSlugs: d.tags,
-          enrich: d.enrich,
-          edits: d.edits,
-        });
-      });
+      .map((a) => buildRowFor(a.item, a.result, drafts[a.key]));
     if (rows.length === 0) return;
     setSubmitting(true);
     try {
@@ -466,6 +501,14 @@ export function FlyerScanResults({ results, onSubmitBatch, onDismiss }: FlyerSca
         )}
 
         <div className="sticky bottom-0 mt-4 pt-4 bg-background">
+          {noLocationCount > 0 && (
+            <p className="text-xs mb-2 flex items-center gap-1.5" data-testid="scan-no-location-summary">
+              <AlertTriangle size={12} className="shrink-0" aria-hidden="true" />
+              {noLocationCount === 1
+                ? '1 event has no location and will be rejected. Add a city or choose a venue.'
+                : `${noLocationCount} events have no location and will be rejected. Add a city or choose a venue.`}
+            </p>
+          )}
           <Button
             onClick={handleSubmit}
             disabled={includedCount === 0 || submitting}
