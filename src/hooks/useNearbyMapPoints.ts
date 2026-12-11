@@ -9,6 +9,7 @@
 import { calculateDistanceKm } from '@/utils/calculateDistance';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { untypedRpc } from '@/integrations/supabase/untyped';
 import { LAYER_COLORS } from '@/hooks/useExploreMapData';
 import type { EntityMapMarker } from '@/components/map/EntityMap';
 
@@ -51,7 +52,7 @@ async function fetchNearby(o: NearbyOpts): Promise<EntityMapMarker[]> {
   // events with no end_date: keep if they started within the last 12h
   const graceIso = new Date(Date.now() - 12 * 3_600_000).toISOString();
 
-  const bbox = <T,>(q: T): T =>
+  const bbox = <T>(q: T): T =>
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (q as any)
       .gte('latitude', minLat)
@@ -62,19 +63,47 @@ async function fetchNearby(o: NearbyOpts): Promise<EntityMapMarker[]> {
       .not('longitude', 'is', null)
       .limit(perType);
 
-  const venuesQ = bbox(supabase.from('venues').select('id, slug, name, latitude, longitude'));
-  const eventsQ = bbox(
-    supabase
-      .from('events')
-      .select('id, slug, title, latitude, longitude, end_date, start_date')
-      .eq('status', 'active')
-      .or(`end_date.gte.${nowIso},and(end_date.is.null,start_date.gte.${graceIso})`),
-  );
   const hotelsQ = bbox(supabase.from('hotels').select('id, slug, name, latitude, longitude'));
 
-  const [venues, events, hotels] = await Promise.all([
-    venuesQ.then((r) => (r.data ?? []) as Row[]).catch(() => [] as Row[]),
-    eventsQ.then((r) => (r.data ?? []) as Row[]).catch(() => [] as Row[]),
+  // Venues and events come from one indexed RPC. Read through PostgREST, their
+  // NUMERIC coordinates cannot use the coordinate index under RLS (numeric
+  // comparisons are not leakproof), so every anon box scanned the table:
+  // 0.3–3 s per detail page. The RPC applies the same visibility rules.
+  const fromRpc = async (): Promise<{ venues: Row[]; events: Row[] } | null> => {
+    const { data, error } = await untypedRpc<Array<Row & { kind: string }>>('nearby_map_points', {
+      p_lat: lat,
+      p_lng: lng,
+      p_radius_km: radiusKm,
+      p_per_type: perType,
+    });
+    if (error || !Array.isArray(data)) return null;
+    return {
+      venues: data.filter((r) => r.kind === 'venue'),
+      events: data.filter((r) => r.kind === 'event'),
+    };
+  };
+
+  // Fallback while the RPC is not deployed: the original direct reads.
+  const direct = async (): Promise<{ venues: Row[]; events: Row[] }> => {
+    const venuesQ = bbox(supabase.from('venues').select('id, slug, name, latitude, longitude'));
+    const eventsQ = bbox(
+      supabase
+        .from('events')
+        .select('id, slug, title, latitude, longitude, end_date, start_date')
+        .eq('status', 'active')
+        .or(`end_date.gte.${nowIso},and(end_date.is.null,start_date.gte.${graceIso})`),
+    );
+    const [venues, events] = await Promise.all([
+      venuesQ.then((r) => (r.data ?? []) as Row[]).catch(() => [] as Row[]),
+      eventsQ.then((r) => (r.data ?? []) as Row[]).catch(() => [] as Row[]),
+    ]);
+    return { venues, events };
+  };
+
+  const [{ venues, events }, hotels] = await Promise.all([
+    fromRpc()
+      .catch(() => null)
+      .then((r) => r ?? direct()),
     hotelsQ.then((r) => (r.data ?? []) as Row[]).catch(() => [] as Row[]),
   ]);
 
