@@ -22,7 +22,7 @@ describe('SecureProfileViewer', () => {
     expect(container).toBeTruthy();
   });
 
-  it('shows spoken languages by name, and hides the About card when there are none', () => {
+  it('shows spoken languages by name, and no row when there are none', () => {
     const { getByText, queryByText, rerender } = render(
       <MemoryRouter>
         <SecureProfileViewer
@@ -31,7 +31,7 @@ describe('SecureProfileViewer', () => {
         />
       </MemoryRouter>,
     );
-    expect(getByText('Languages')).toBeTruthy();
+    expect(getByText('Speaks')).toBeTruthy();
     expect(getByText('German, Swedish')).toBeTruthy();
     rerender(
       <MemoryRouter>
@@ -41,6 +41,6 @@ describe('SecureProfileViewer', () => {
         />
       </MemoryRouter>,
     );
-    expect(queryByText('Languages')).toBeNull();
+    expect(queryByText('Speaks')).toBeNull();
   });
 });

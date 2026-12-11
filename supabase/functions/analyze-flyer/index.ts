@@ -19,6 +19,8 @@ import { extractContent, type ExtractResult } from '../_shared/extract-client.ts
 import { COUNTRY_ALIASES } from '../_shared/geo-normalize.ts'
 import { buildTagSuggestions } from '../_shared/scan-tags.ts'
 import { mergeExtractedItems } from '../_shared/scan-merge.ts'
+import { inheritPageVenueLocation } from '../_shared/scan-page-venue.ts'
+import { sameNightDuplicates, type DatedCandidate } from '../_shared/scan-event-duplicates.ts'
 
 /** A pasted link could not be read server-side (bot-blocked, JS-only, non-HTML,
  *  empty). Surfaced as a 422 so the client shows actionable copy instead of a 500. */
@@ -400,7 +402,12 @@ async function structureExtraction(
     chunks.map((c) => structureChunk(c, supabase, isTextMode, hintText, source)),
   )
 
-  const merged = mergeExtractedItems(results.flatMap((r) => r.items), MAX_ITEMS)
+  // A venue's own agenda page states its address once; events naming that
+  // venue inherit it, or every one of them is rejected for having no location.
+  const { items: merged, inherited } = inheritPageVenueLocation(
+    mergeExtractedItems(results.flatMap((r) => r.items), MAX_ITEMS),
+  )
+  if (inherited > 0) console.log(`Page venue location inherited by ${inherited} event(s)`)
   const raw_text = results.find((r) => r.raw_text)?.raw_text || ''
   const language = results.find((r) => r.language && r.language !== 'en')?.language || 'en'
 
@@ -562,49 +569,61 @@ async function matchVenues(
   if (!venueName || venueName.trim().length < 2) return []
 
   const name = venueName.trim()
+  const columns = 'id, name, address, city, city_id, country_id, latitude, longitude'
 
-  // Use pg_trgm similarity search
-  let sql = `
-    SELECT id, name, address, city, city_id, country_id, latitude, longitude,
-           similarity(name, $1) as score
-    FROM venues
-    WHERE similarity(name, $1) > 0.3
-  `
-  const params: string[] = [name]
-
-  if (cityId) {
-    sql += ` AND city_id = $2`
-    params.push(cityId)
-  }
-
-  sql += ` ORDER BY score DESC LIMIT 5`
-
-  const { data, error } = await supabase.rpc('execute_raw_sql', {
-    query_text: sql,
-    query_params: params,
+  // The shared venue matcher (despaced / core-token / trigram name arms, merged
+  // duplicates excluded). This replaced a call to an `execute_raw_sql` RPC that
+  // never existed, so every scan fell through to a substring ilike — which can't
+  // match "Lab-oratory" to "Lab.Oratory".
+  const { data: ranked, error } = await supabase.rpc('find_venue_duplicate_candidates', {
+    p_name: name,
+    p_phone_e164: null,
+    p_email: null,
+    p_website_domain: null,
+    p_lat: null,
+    p_lng: null,
+    p_city_id: cityId,
+    p_limit: 10,
+    p_address: null,
+    p_city: null,
+    p_country: null,
   })
 
-  // Fallback: if the RPC doesn't exist, use a simpler approach
-  if (error) {
-    console.log('Raw SQL RPC not available, using ilike fallback')
-    let query = supabase
-      .from('venues')
-      .select('id, name, address, city, city_id, country_id, latitude, longitude')
-      .ilike('name', `%${name}%`)
-      .limit(5)
-
+  if (!error && Array.isArray(ranked)) {
+    const scoreById = new Map<string, number>()
+    for (const r of ranked as { venue_id: string; score: number | string }[]) {
+      const s = Number(r.score)
+      if (r.venue_id && Number.isFinite(s) && s > 0.3 && !scoreById.has(r.venue_id)) scoreById.set(r.venue_id, s)
+    }
+    if (scoreById.size === 0) return []
+    let query = supabase.from('venues').select(columns).in('id', [...scoreById.keys()]).is('duplicate_of_id', null)
     if (cityId) query = query.eq('city_id', cityId)
-
-    const { data: fallbackData } = await query
+    const { data: rows } = await query
     // deno-lint-ignore no-explicit-any
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    return (fallbackData || []).map((v: any) => ({
-      ...v,
-      score: v.name.toLowerCase() === name.toLowerCase() ? 1.0 : 0.5,
-    }))
+    return ((rows || []) as any[])
+      .map((v) => ({ ...v, score: scoreById.get(v.id) ?? 0 }))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 5)
   }
 
-  return data || []
+  console.log('find_venue_duplicate_candidates failed, using ilike fallback:', error?.message)
+  let query = supabase
+    .from('venues')
+    .select(columns)
+    .ilike('name', `%${name}%`)
+    .is('duplicate_of_id', null)
+    .limit(5)
+
+  if (cityId) query = query.eq('city_id', cityId)
+
+  const { data: fallbackData } = await query
+  // deno-lint-ignore no-explicit-any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return (fallbackData || []).map((v: any) => ({
+    ...v,
+    score: v.name.toLowerCase() === name.toLowerCase() ? 1.0 : 0.5,
+  }))
 }
 
 /** Shared duplicate matcher: trigram + vector over search_documents via find_duplicates RPC. */
@@ -630,12 +649,23 @@ async function checkEventDuplicates(
 
   const dups = await findDuplicates('event', title, supabase)
   if (dups.length > 0) {
-    return dups.map((d) => ({
-      id: d.id,
-      title: d.title,
-      start_date: d.start_date ?? '',
-      score: d.title_sim ?? d.vec_sim ?? 0.6,
-    }))
+    // find_duplicates matches on title only and returns no dates; a recurring
+    // night matched all its past editions. Keep only the same night.
+    const { data: dated } = await supabase
+      .from('events')
+      .select('id, start_date')
+      .in('id', dups.map((d) => d.id))
+    const startById = new Map(((dated ?? []) as DatedCandidate[]).map((e) => [e.id, e.start_date]))
+    const sameNight = sameNightDuplicates(
+      dups.map((d) => ({
+        id: d.id as string,
+        title: d.title as string,
+        start_date: startById.get(d.id) ?? null,
+        score: d.title_sim ?? d.vec_sim ?? 0.6,
+      })),
+      startDate,
+    )
+    if (sameNight.length > 0) return sameNight.map((d) => ({ ...d, start_date: d.start_date ?? '' }))
   }
 
   // Fallback: title + date proximity check

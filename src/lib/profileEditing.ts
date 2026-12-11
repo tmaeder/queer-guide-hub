@@ -1,6 +1,7 @@
-import { ASSOCIATION_MEMBERSHIP_ENABLED } from '@/lib/featureFlags';
-
-const ALL_SETTINGS_SECTIONS = [
+/** Sections of the /settings page, in display order. `data` ("Your account")
+ * also holds verification and, while the association flag is on, membership:
+ * neither had a setting of its own to justify a section. */
+export const SETTINGS_SECTIONS = [
   'profile',
   'body',
   'identity',
@@ -10,17 +11,9 @@ const ALL_SETTINGS_SECTIONS = [
   'display',
   'privacy',
   'security',
-  'verification',
   'data',
-  'membership',
 ] as const;
-export type SettingsSection = (typeof ALL_SETTINGS_SECTIONS)[number];
-
-/** Sections of the /settings page, in display order. `membership` exists only
- * while the association-membership flag is on. */
-export const SETTINGS_SECTIONS: readonly SettingsSection[] = ASSOCIATION_MEMBERSHIP_ENABLED
-  ? ALL_SETTINGS_SECTIONS
-  : ALL_SETTINGS_SECTIONS.filter((s) => s !== 'membership');
+export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
 
 /** Editors belong to the authenticated owner. `avatar` is the one editor that
  * stays inline on the profile page; everything else lives at /settings. */
@@ -40,11 +33,12 @@ const LEGACY_SECTIONS: Record<string, ProfileEditorSection> = {
   visibility: 'privacy',
   account: 'security',
   security: 'security',
-  username: 'security',
+  username: 'profile',
   password: 'security',
-  verification: 'verification',
-  verify: 'verification',
-  authenticity: 'verification',
+  verification: 'data',
+  verify: 'data',
+  authenticity: 'data',
+  membership: 'data',
   notifications: 'notifications',
   email: 'notifications',
   travel: 'travel',

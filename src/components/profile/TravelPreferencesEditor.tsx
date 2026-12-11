@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ToggleChip } from '@/components/ui/ToggleChip';
@@ -53,7 +53,6 @@ import {
   guessHomeCityFromProfile,
   saveProfileTravelPreferences,
 } from '@/hooks/useTravelPreferencesEditor';
-import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
 import {
   useUserTravelPreferences,
@@ -302,16 +301,27 @@ export function TravelPreferencesEditor() {
   ];
 
   const { user } = useAuth();
-  const { toast } = useToast();
   const qc = useQueryClient();
   const [prefs, setPrefs] = useState<TravelPreferences>(DEFAULT_PREFS);
-  const [saving, setSaving] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [preferredTransport, setPreferredTransport] = useState<TransportMode[]>([]);
   const [homeCity, setHomeCity] = useState<GeoSelection | null>(null);
+  // A home city pre-filled from the profile address is a suggestion: it is not
+  // saved with other changes until the member confirms it or picks another.
+  const [homeCitySuggested, setHomeCitySuggested] = useState(false);
+  const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
 
   const { data: travelPrefs } = useUserTravelPreferences();
   const updateTravelPrefs = useUpdateUserTravelPreferences();
+
+  // The values the next save sends. Kept in a ref so a debounced or unmount
+  // save never sends an older render's values.
+  const latest = useRef({ prefs, preferredTransport, homeCity, homeCitySuggested });
+  useEffect(() => {
+    latest.current = { prefs, preferredTransport, homeCity, homeCitySuggested };
+  });
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const inFlight = useRef(false);
 
   useEffect(() => {
     if (!user) return;
@@ -331,9 +341,12 @@ export function TravelPreferencesEditor() {
   }, [user]);
 
   // Hydrate transport + home city from user_travel_preferences
+  // Only once: after that, this editor's own saves are what changed the row,
+  // and re-reading it mid-edit would undo a tap made while a save was running.
+  const hydrated = useRef(false);
   useEffect(() => {
-    if (!travelPrefs) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- effect synchronizes state with external props/data; React Compiler can't infer the sync direction. Documented exemption from the eslint.config.js staged-ratchet plan.
+    if (!travelPrefs || hydrated.current) return;
+    hydrated.current = true;
     setPreferredTransport(travelPrefs.preferred_transport ?? []);
     if (travelPrefs.home_city_id && !homeCity) {
       (async () => {
@@ -344,50 +357,83 @@ export function TravelPreferencesEditor() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [travelPrefs]);
 
-  // No home city saved yet: prefill from the profile address. Not saved until Save.
+  // No home city saved yet: suggest one from the profile address.
   useEffect(() => {
     if (!user || homeCity || travelPrefs === undefined || travelPrefs?.home_city_id) return;
     let live = true;
     guessHomeCityFromProfile(user.id).then((city) => {
-      if (live && city) setHomeCity((cur) => cur ?? city);
+      if (live && city) {
+        setHomeCity((cur) => cur ?? city);
+        setHomeCitySuggested(true);
+      }
     });
     return () => {
       live = false;
     };
   }, [user, travelPrefs, homeCity]);
 
+  const saveNow = async () => {
+    if (!user) return;
+    if (timer.current) {
+      clearTimeout(timer.current);
+      timer.current = null;
+    }
+    const v = latest.current;
+    inFlight.current = true;
+    setStatus('saving');
+    try {
+      await saveProfileTravelPreferences(user.id, v.prefs);
+      const city = v.homeCitySuggested ? null : v.homeCity;
+      await updateTravelPrefs.mutateAsync({
+        budget_tier: BUDGET_TO_TIER[v.prefs.budget_level] ?? null,
+        preferred_transport: v.preferredTransport,
+        home_city_id: city?.cityId ?? null,
+        home_country_id: city?.countryId ?? null,
+      });
+      void qc.invalidateQueries({ queryKey: qk.trip.details() });
+      void qc.invalidateQueries({ queryKey: ['has-travel-prefs'] });
+      setStatus('saved');
+    } catch {
+      setStatus('error');
+    } finally {
+      inFlight.current = false;
+    }
+  };
+  const saveRef = useRef(saveNow);
+  useEffect(() => {
+    saveRef.current = saveNow;
+  });
+
+  // Every change saves shortly after the last edit, so a run of chip taps or a
+  // slider drag is one write.
+  const scheduleSave = () => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => void saveRef.current(), 800);
+  };
+
+  // Leaving the section (or closing the sheet) sends what is still waiting.
+  useEffect(
+    () => () => {
+      if (timer.current) void saveRef.current();
+    },
+    [],
+  );
+  // Closing the tab cannot wait for a save, so ask first.
+  useEffect(() => {
+    const warn = (e: BeforeUnloadEvent) => {
+      if (!timer.current && !inFlight.current) return;
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, []);
+
   const toggleTransport = (mode: TransportMode) => {
     setPreferredTransport((prev) =>
       prev.includes(mode) ? prev.filter((m) => m !== mode) : [...prev, mode],
     );
-  };
-
-  const save = async () => {
-    if (!user) return;
-    setSaving(true);
-    try {
-      await saveProfileTravelPreferences(user.id, prefs);
-
-      await updateTravelPrefs.mutateAsync({
-        budget_tier: BUDGET_TO_TIER[prefs.budget_level] ?? null,
-        preferred_transport: preferredTransport,
-        home_city_id: homeCity?.cityId ?? null,
-        home_country_id: homeCity?.countryId ?? null,
-      });
-
-      qc.invalidateQueries({ queryKey: qk.trip.details() });
-      toast({
-        title: t('settings.travelPrefs.toast.saved', { defaultValue: 'Travel preferences saved' }),
-      });
-    } catch (err) {
-      toast({
-        title: t('settings.travelPrefs.toast.saveFailed', { defaultValue: 'Failed to save' }),
-        description: String(err),
-        variant: 'destructive',
-      });
-    } finally {
-      setSaving(false);
-    }
+    scheduleSave();
   };
 
   const toggleArrayItem = (
@@ -400,6 +446,7 @@ export function TravelPreferencesEditor() {
         ? prev[key].filter((v) => v !== value)
         : [...prev[key], value],
     }));
+    scheduleSave();
   };
 
   if (!loaded) return null;
@@ -419,7 +466,10 @@ export function TravelPreferencesEditor() {
         <CardContent>
           <Select
             value={prefs.budget_level}
-            onValueChange={(v) => setPrefs((p) => ({ ...p, budget_level: v }))}
+            onValueChange={(v) => {
+              setPrefs((p) => ({ ...p, budget_level: v }));
+              scheduleSave();
+            }}
           >
             <SelectTrigger>
               <SelectValue />
@@ -454,7 +504,10 @@ export function TravelPreferencesEditor() {
           </p>
           <Slider
             value={[prefs.safety_threshold]}
-            onValueChange={([v]) => setPrefs((p) => ({ ...p, safety_threshold: v }))}
+            onValueChange={([v]) => {
+              setPrefs((p) => ({ ...p, safety_threshold: v }));
+              scheduleSave();
+            }}
             min={0}
             max={100}
             step={5}
@@ -601,10 +654,34 @@ export function TravelPreferencesEditor() {
         <CardContent>
           <CityCountryAutocomplete
             value={homeCity}
-            onChange={setHomeCity}
+            onChange={(city) => {
+              setHomeCity(city);
+              setHomeCitySuggested(false);
+              scheduleSave();
+            }}
             label={t('settings.travelPrefs.homeCity.label', { defaultValue: 'Home city' })}
             id="travel-prefs-home-city"
           />
+          {homeCitySuggested && homeCity && (
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-13">
+              <span>
+                {t('settings.travelPrefs.homeCity.suggested', {
+                  defaultValue: 'Suggested from your profile address. Not saved yet.',
+                })}
+              </span>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setHomeCitySuggested(false);
+                  scheduleSave();
+                }}
+              >
+                {t('settings.travelPrefs.homeCity.keep', { defaultValue: 'Save as home city' })}
+              </Button>
+            </div>
+          )}
           <p className="text-xs text-muted-foreground mt-2 block">
             {t('settings.travelPrefs.homeCity.help', {
               defaultValue: 'Used as the default origin for flight, rail and bus deep-links',
@@ -613,12 +690,25 @@ export function TravelPreferencesEditor() {
         </CardContent>
       </Card>
 
-      {/* Save */}
-      <Button onClick={save} disabled={saving}>
-        {saving
-          ? t('settings.travelPrefs.saving', { defaultValue: 'Saving...' })
-          : t('settings.travelPrefs.save', { defaultValue: 'Save Travel Preferences' })}
-      </Button>
+      {/* Saves as you go; one line says where that stands. */}
+      {status === 'error' ? (
+        <div role="alert" className="flex flex-wrap items-center gap-4 text-13 text-destructive">
+          {t('settings.travelPrefs.saveFailed', {
+            defaultValue: 'Your last change did not save.',
+          })}
+          <Button type="button" size="sm" variant="outline" onClick={() => void saveNow()}>
+            {t('common.retry', 'Retry')}
+          </Button>
+        </div>
+      ) : (
+        <p role="status" aria-live="polite" className="min-h-5 text-13 text-muted-foreground">
+          {status === 'saving'
+            ? t('common.saving', 'Saving…')
+            : status === 'saved'
+              ? t('settings.travelPrefs.saved', { defaultValue: 'Saved.' })
+              : ''}
+        </p>
+      )}
     </div>
   );
 }

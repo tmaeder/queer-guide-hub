@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  */
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 const items = [
@@ -43,7 +43,9 @@ const items = [
 
 vi.mock('@/hooks/useInboxFeed', () => ({
   useInboxFeed: () => ({ items, loading: false, unreadCount: 2 }),
+  useInboxUnreadCounts: () => ({ alerts: 2 }),
 }));
+vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'u1' } }) }));
 vi.mock('@/hooks/useLocalizedNavigate', () => ({ useLocalizedNavigate: () => vi.fn() }));
 vi.mock('@/integrations/supabase/untyped', () => ({
   untypedRpc: vi.fn().mockResolvedValue({ data: null, error: null }),
@@ -57,6 +59,7 @@ vi.mock('@/components/routing/LocalizedLink', () => ({
 }));
 
 import { SignalPanel } from '../SignalPanel';
+import { untypedRpc } from '@/integrations/supabase/untyped';
 
 const renderPanel = () => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -105,6 +108,20 @@ describe('SignalPanel', () => {
     // colour-blindness; the sr-only label carries it for screen readers.
     expect(within(unreadRow).getByText('Unread')).toBeInTheDocument();
     expect(within(readRow).queryByText('Unread')).not.toBeInTheDocument();
+  });
+
+  it('marks alerts read when the panel is opened, so the badge clears', async () => {
+    vi.mocked(untypedRpc).mockClear();
+    renderPanel();
+    await waitFor(() => expect(untypedRpc).toHaveBeenCalledWith('mark_all_alerts_read'));
+    expect(untypedRpc).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the rows that were new on this open marked as new', () => {
+    renderPanel();
+    const row = screen.getByText('Doors in 2 hours').closest('button')!;
+    expect(within(row).getByText('Unread')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /mark all read/i })).not.toBeInTheDocument();
   });
 
   it('links out to notification settings', () => {

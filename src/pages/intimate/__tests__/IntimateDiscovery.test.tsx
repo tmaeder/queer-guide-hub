@@ -46,6 +46,7 @@ vi.mock('@/hooks/useNearMe', () => ({ useNearMe: () => ({ liveStatus: null }) })
 vi.mock('@/components/people/LivePresenceControl', () => ({ LivePresenceControl: () => null }));
 
 import IntimateDiscovery from '../IntimateDiscovery';
+import { tileMeta } from '@/lib/intimate/tileMeta';
 
 const card = (id: string, name: string, extra: Record<string, unknown> = {}) => ({
   user_id: id,
@@ -76,10 +77,30 @@ beforeEach(() => {
   state.ranked = [];
 });
 
+describe('tileMeta', () => {
+  it('puts role first, spaces compound roles and uses an en dash for the age band', () => {
+    expect(tileMeta({ role: ['vers-top'], age_band: '25-29' })).toBe('Vers top · 25–29');
+    expect(tileMeta({ role: ['top', 'vers'], age_band: null })).toBe('Top, vers');
+    expect(tileMeta({ role: [], age_band: '18' })).toBe('18');
+    expect(tileMeta({ role: [], age_band: null })).toBe('');
+  });
+});
+
 describe('IntimateDiscovery', () => {
   it('asks a member who is not opted in to get started', () => {
     state.me = null;
     renderPage();
+    expect(screen.getByRole('button', { name: 'Set matching preferences' })).toBeInTheDocument();
+  });
+
+  it('keeps the Dating toggle reachable when not opted in, so the reader can switch back', () => {
+    state.me = null;
+    render(
+      <MemoryRouter>
+        <IntimateDiscovery embedded leading={<button type="button">Dating toggle</button>} />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('button', { name: 'Dating toggle' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Set matching preferences' })).toBeInTheDocument();
   });
 
@@ -93,8 +114,8 @@ describe('IntimateDiscovery', () => {
     expect(screen.getByText('3 people')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Sam' }).getAttribute('href')).toBe('/user/a/dating');
     expect(screen.queryByText('42%')).not.toBeInTheDocument();
-    // Said once above the grid, not repeated on every tile.
-    expect(screen.getAllByText(/meets mutual requirements/i)).toHaveLength(1);
+    // Said once, on the count line, not repeated on every tile.
+    expect(screen.getAllByText(/meet mutual requirements/i)).toHaveLength(1);
     expect(screen.getByRole('button', { name: 'Like Sam' })).toHaveAttribute(
       'aria-pressed',
       'false',

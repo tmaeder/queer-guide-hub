@@ -2,15 +2,13 @@
  * @vitest-environment jsdom
  */
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { expectNoNestedInteractive } from '@/test/test-utils';
 import { UserDirectoryGrid } from '../UserDirectoryGrid';
 import { defaultUserFilters, type Profile } from '@/hooks/useUserDirectoryQuery';
 
-vi.mock('@/components/profile/AvatarDecor', () => ({
-  AvatarDecor: ({ children }: { children: React.ReactNode }) => children,
-}));
+vi.mock('@/components/people/PhotoDecor', () => ({ PhotoDecor: () => null }));
 
 const marks = vi.hoisted(() => ({ ids: new Set<string>() }));
 vi.mock('@/hooks/useIntimateProfile', () => ({
@@ -49,33 +47,54 @@ describe('UserDirectoryGrid', () => {
       { isAuthed: true },
     );
     expectNoNestedInteractive(container);
-    const links = screen.getAllByRole('link', { name: /dating/i });
+    const links = screen.getAllByRole('link', { name: /^dating$/i });
     expect(links).toHaveLength(1);
     expect(links[0].getAttribute('href')).toBe('/user/u2/dating');
     marks.ids = new Set();
   });
 
-  // Each card used to wrap its whole body in the profile link, so the "Visit
-  // website" anchor and the message button rendered inside it — invalid HTML
-  // and axe `nested-interactive` (serious, WCAG 4.1.2). The card link is now an
-  // overlay sibling; the two controls sit above it with `z-10`.
-  it('keeps the website link and message button out of the card link', () => {
-    const { container } = renderGrid(
-      [{ user_id: 'u1', display_name: 'Alex', website: 'https://example.com' }],
-      { isAuthed: true },
-    );
+  it('uses the photo tile: card link and message button side by side, not nested', () => {
+    const { container } = renderGrid([{ user_id: 'u1', display_name: 'Alex' }], {
+      isAuthed: true,
+    });
     expectNoNestedInteractive(container);
-    expect(screen.getByRole('link', { name: 'Alex' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /^website$/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Alex' })).toHaveAttribute('href', '/user/u1');
     expect(screen.getByRole('button', { name: 'Message' })).toBeInTheDocument();
+    expect(screen.getByText('A')).toBeInTheDocument(); // initial when there is no photo
   });
 
-  it('renders the empty state', () => {
-    renderGrid([]);
+  it('tells a signed-out visitor to sign in, not that there are no members', () => {
+    // Members' profiles are signed-in-only (RLS), so an empty list for a
+    // visitor is not "no members".
+    const onSignIn = vi.fn();
+    render(
+      <MemoryRouter>
+        <UserDirectoryGrid
+          profiles={[]}
+          filters={defaultUserFilters}
+          setFilters={vi.fn()}
+          activeFiltersCount={0}
+          isAuthed={false}
+          clearAllFilters={vi.fn()}
+          onSignIn={onSignIn}
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText('Sign in to see members')).toBeInTheDocument();
+    expect(screen.getByText('Member profiles are visible once you sign in.')).toBeInTheDocument();
+    expect(screen.queryByText(/no members found/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/no public profiles/i)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(onSignIn).toHaveBeenCalled();
+  });
+
+  it('renders the signed-in empty state', () => {
+    renderGrid([], { isAuthed: true });
     expect(screen.getByText(/no members found/i)).toBeInTheDocument();
+    expect(screen.queryByText('Sign in to see members')).not.toBeInTheDocument();
   });
 
-  it('renders display name and pluralizes the count', () => {
+  it('renders display names and counts people', () => {
     renderGrid(
       [
         { user_id: 'u1', display_name: 'Alex' },
@@ -85,24 +104,42 @@ describe('UserDirectoryGrid', () => {
     );
     expect(screen.getByText('Alex')).toBeInTheDocument();
     expect(screen.getByText('Sam')).toBeInTheDocument();
-    expect(screen.getByText(/2 members/)).toBeInTheDocument();
+    expect(screen.getByText('2 people')).toBeInTheDocument();
   });
 
-  it('hides bio and details for anonymous visitors', () => {
-    renderGrid(
-      [
-        {
-          user_id: 'u1',
-          display_name: 'Alex',
-          bio: 'Loves hiking',
-          location: 'Berlin',
-        },
-      ],
-      { isAuthed: false },
-    );
+  it('shows gender, pronouns, age, place and occupation to members, and none of it to visitors', () => {
+    const profile = {
+      user_id: 'u1',
+      display_name: 'Alex',
+      pronouns: 'they/them',
+      age_range: '26-35',
+      location: 'Berlin',
+      gender_identity: 'Non-binary',
+      occupation: 'Nurse',
+    };
+    const { unmount } = renderGrid([profile], { isAuthed: true });
+    expect(screen.getByText('Non-binary · they/them · 26-35')).toBeInTheDocument();
+    expect(screen.getByText('Berlin')).toBeInTheDocument();
+    expect(screen.getByText('Nurse')).toBeInTheDocument();
+    unmount();
+    renderGrid([profile], { isAuthed: false });
     expect(screen.getByText('Alex')).toBeInTheDocument();
-    expect(screen.queryByText('Loves hiking')).not.toBeInTheDocument();
+    expect(screen.queryByText(/they\/them/)).not.toBeInTheDocument();
     expect(screen.queryByText('Berlin')).not.toBeInTheDocument();
+    expect(screen.queryByText('Nurse')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Non-binary/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Message' })).not.toBeInTheDocument();
+  });
+
+  it('marks verified and business accounts', () => {
+    renderGrid(
+      [{ user_id: 'u1', display_name: 'Bar Fado', verified_identity: true, is_business: true }],
+      {
+        isAuthed: true,
+      },
+    );
+    expect(screen.getByRole('img', { name: 'Verified' })).toBeInTheDocument();
+    expect(screen.getByText('Business')).toBeInTheDocument();
   });
 
   it('returns null-safe when profiles is undefined', () => {

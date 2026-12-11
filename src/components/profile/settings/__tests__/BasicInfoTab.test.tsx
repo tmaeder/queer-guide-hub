@@ -31,7 +31,11 @@ describe('BasicInfoTab', () => {
             date_of_birth: '',
             occupation: '',
             education: '',
-            privacy_settings: { profile_visibility: 'public', email_visible: false, phone_visible: false },
+            privacy_settings: {
+              profile_visibility: 'public',
+              email_visible: false,
+              phone_visible: false,
+            },
             social_links: {},
           } as never
         }
@@ -43,5 +47,37 @@ describe('BasicInfoTab', () => {
       />,
     );
     expect(container).toBeTruthy();
+  });
+
+  it('shows the spoken-languages field in Details, with the saved languages', () => {
+    const { getByLabelText, getByText } = render(
+      <BasicInfoTab
+        formData={
+          {
+            first_name: '',
+            last_name: '',
+            chosen_name: '',
+            pronouns: '',
+            pronoun_tags: [],
+            name_pronunciation: '',
+            bio: '',
+            location: '',
+            date_of_birth: '',
+            occupation: '',
+            education: '',
+            languages: ['de', 'sv'],
+            privacy_settings: {},
+            social_links: {},
+          } as never
+        }
+        profile={{} as never}
+        user={{ id: 'u1' } as never}
+        onChange={vi.fn()}
+        onPronounTagsChange={vi.fn()}
+        onLanguagesChange={vi.fn()}
+      />,
+    );
+    expect(getByLabelText('Languages I speak')).toBeTruthy();
+    expect(getByText('German, Swedish')).toBeTruthy();
   });
 });

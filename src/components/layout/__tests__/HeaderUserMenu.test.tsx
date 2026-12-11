@@ -52,6 +52,6 @@ describe('Header user menu', () => {
     expect(hrefs).not.toContain('/hub');
     expect(hrefs).not.toContain('/hub/friends');
     expect(within(menu).getByRole('button', { name: 'Notifications' })).toBeInTheDocument();
-    expect(within(menu).getByRole('button', { name: 'Your data' })).toBeInTheDocument();
+    expect(within(menu).getByRole('button', { name: 'Your account' })).toBeInTheDocument();
   });
 });

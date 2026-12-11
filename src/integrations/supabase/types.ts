@@ -24921,11 +24921,11 @@ export type Database = {
           id: string
           is_anonymized: boolean | null
           is_public: boolean | null
-          latitude: number
+          latitude: number | null
           location_precision: string | null
           location_shared_with: Json | null
           location_visibility: string | null
-          longitude: number
+          longitude: number | null
           user_id: string
           venue_id: string
         }
@@ -24939,11 +24939,11 @@ export type Database = {
           id?: string
           is_anonymized?: boolean | null
           is_public?: boolean | null
-          latitude: number
+          latitude?: number | null
           location_precision?: string | null
           location_shared_with?: Json | null
           location_visibility?: string | null
-          longitude: number
+          longitude?: number | null
           user_id: string
           venue_id: string
         }
@@ -24957,11 +24957,11 @@ export type Database = {
           id?: string
           is_anonymized?: boolean | null
           is_public?: boolean | null
-          latitude?: number
+          latitude?: number | null
           location_precision?: string | null
           location_shared_with?: Json | null
           location_visibility?: string | null
-          longitude?: number
+          longitude?: number | null
           user_id?: string
           venue_id?: string
         }

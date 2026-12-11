@@ -12,6 +12,10 @@ Use Queer Guide to discover LGBTQ+ places and events, research destinations, and
 
 The read-only REST endpoints below are free to access without an account, API key, trial or sales conversation. They do not write data or return member profiles, messages or private trip plans. No separate REST sandbox or API-key generation is required for these reads. Member actions in the app and authenticated MCP require sign-in. There is no published write API in this specification.
 
+## Terms of use
+
+The [Terms of Service](https://queer.guide/terms) apply to the REST API, the MCP servers, the CLI and Markdown responses. You may read public content, and let an AI assistant read it to answer an individual question if it links the Queer Guide source page. Without written permission, you may not download, scrape or mirror the database or substantial parts of it, or use the API as a database export; use Queer Guide content to build or feed a competing directory, map or app; use it to train, fine-tune or evaluate AI or machine-learning models; redistribute it commercially, except as a licence stated for that content allows; combine it with other data to identify, track or profile people; access member content, profiles, messages, dating information or trip plans by automated means; or bypass sign-in, consent, age or location gates, rate limits or other technical protections. Editorial texts are licensed under CC BY-NC-SA 4.0 unless marked otherwise, and data from other sources keeps its original licence, as set out in the [data and content licence](https://github.com/tmaeder/queer-guide-hub/blob/main/DATA-LICENSE.md). Non-profits, researchers and journalists can ask for wider access through the [Contact page](https://queer.guide/contact).
+
 ## REST endpoints
 
 The same public content endpoints are available at https://queer.guide and https://api.queer.guide. The API hostname root returns discovery links; /openapi.json describes the content contract. The API hostname also accepts the existing POST /search search contract. Each path on the API hostname uses the search service’s existing per-IP fixed-minute quota (60 by default, 120 for autocomplete), with RateLimit fields and Retry-After on 429. The main website’s introductory REST endpoints retain their existing access policy.
@@ -96,7 +100,7 @@ Optional [donations](https://queer.guide/donate) support the platform; a donatio
 
 ## API usage
 
-Use public reads responsibly, cache responses and honor throttling. There is no separate hosted sandbox: the documented introductory read endpoints can be tried without changing data. For corrections or questions about access, [contact Queer Guide](https://queer.guide/contact).
+Free access is not unrestricted use. The [Terms of Service](https://queer.guide/terms) apply: bulk export or mirroring, use for a competing directory or app, training AI models and commercial redistribution need our written permission, except where a licence stated for the content allows it. Cache responses and honor throttling. There is no separate hosted sandbox: the documented introductory read endpoints can be tried without changing data. For corrections or questions about access, [contact Queer Guide](https://queer.guide/contact).
 `;
 
 export const PUBLIC_DOCUMENTS: Record<

@@ -6,17 +6,16 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { LinkPageSettings } from '@/components/profile/settings/LinkPageSettings';
-import { Camera, Check, ChevronDown, Hash, Sparkles } from '@/components/icons';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Camera, Check, Hash, Sparkles, Users } from '@/components/icons';
 import { useAuth } from '@/hooks/useAuth';
 import { useProfile } from '@/hooks/useProfile';
 import { useToast } from '@/hooks/use-toast';
 import { OptimizedLoader } from '@/components/loading/OptimizedLoader';
 import { ErrorBoundary, SectionErrorFallback } from '@/components/error/ErrorBoundary';
 import { TravelForwardingSettings } from '@/components/profile/TravelForwardingSettings';
-import { EmailPreferences } from '@/components/profile/EmailPreferences';
-import { InboxPostSettings } from '@/components/profile/InboxPostSettings';
-import { PushNotificationSettings } from '@/components/profile/PushNotificationSettings';
+import { NewsletterSettings } from '@/components/profile/NewsletterSettings';
+import { NotificationsGrid } from '@/components/profile/settings/NotificationsGrid';
+import { SaveBar, SaveBarProvider } from '@/components/profile/settings/SaveBar';
 import { BasicInfoTab } from '@/components/profile/settings/BasicInfoTab';
 import { IdentityTab } from '@/components/profile/settings/IdentityTab';
 import { PrivacyTab } from '@/components/profile/settings/PrivacyTab';
@@ -29,9 +28,11 @@ import { KinkVisibilitySettings } from '@/components/kinks/KinkVisibilitySetting
 import { PhotoGallery } from '@/components/profile/PhotoGallery';
 import { DisplaySettings } from '@/components/profile/settings/DisplaySettings';
 import { BlockedUsersSettings } from '@/components/profile/settings/BlockedUsersSettings';
-import { MessageDevicesSettings } from '@/components/profile/settings/MessageDevicesSettings';
-import { TwoFactorSettings } from '@/components/profile/settings/TwoFactorSettings';
-import { SignedInSessions } from '@/components/profile/settings/SignedInSessions';
+import { SignInMethods } from '@/components/profile/settings/SignInMethods';
+import { WhereSignedIn } from '@/components/profile/settings/WhereSignedIn';
+import { AlsoShared } from '@/components/profile/settings/AlsoShared';
+import { DatingStatus } from '@/components/profile/settings/DatingStatus';
+import { SettingsGroup } from '@/components/profile/settings/SettingsGroup';
 import { SecurityOverview } from '@/components/profile/settings/SecurityOverview';
 import { BackupKeySettings } from '@/components/security/BackupKeySettings';
 import { ContentConsentSettings } from '@/components/profile/settings/ContentConsentSettings';
@@ -42,10 +43,9 @@ import { TravelPreferencesEditor } from '@/components/profile/TravelPreferencesE
 import { StatusEditor } from '@/components/status/StatusEditor';
 import { AvatarChooser, type AvatarSaveData } from '@/components/profile/AvatarChooser';
 import { UsernamePanel } from '@/components/profile/UsernamePanel';
-import { ChangePasswordPanel } from '@/components/profile/ChangePasswordPanel';
 import { VibesEditor } from '@/components/profile/settings/VibesEditor';
 import { cleanLanguageCodes } from '@/lib/spokenLanguages';
-import { PreferencesMirrorCard } from '@/components/profile/PreferencesMirrorCard';
+import { ASSOCIATION_MEMBERSHIP_ENABLED } from '@/lib/featureFlags';
 import { useSettingsSectionTitles } from '@/components/profile/settingsNav';
 import { pronounDisplay } from '@/components/ui/pronoun-utils';
 import { initFormData } from '@/types/profileForm';
@@ -190,7 +190,7 @@ function ProfileSettingsContent({
   const subtitles: Record<ProfileEditorSection, string> = {
     profile: t(
       'settings.sections.profile.description',
-      'Your vibe, name, pronouns, bio and links. Details save automatically.',
+      'Your vibe, username, name, pronouns, bio and links. Details save automatically.',
     ),
     identity: t(
       'settings.sections.identity.description',
@@ -202,13 +202,16 @@ function ProfileSettingsContent({
     ),
     body: t(
       'settings.editor.descriptions.body',
-      'Your build, age band, height and a few lines about you. Part of the 18+ intimate profile.',
+      'Your build, height, weight, measurements and clothing sizes. Private unless you show them on your profile. The shop uses your sizes to filter listings.',
     ),
     privacy: t(
       'settings.sections.privacy.description',
-      'Who sees each part of your profile. Changes save automatically.',
+      'Who sees each part of your profile, and what you see. Changes save automatically.',
     ),
-    security: t('settings.sections.security.description', 'Your handle, passkey and password.'),
+    security: t(
+      'settings.sections.security.description',
+      'Your handle, how you sign in, where you are signed in, and safety switches.',
+    ),
     notifications: t(
       'settings.sections.notifications.description',
       'What we send to your device and inbox.',
@@ -221,17 +224,9 @@ function ProfileSettingsContent({
       'settings.sections.display.description',
       'Language, currency, theme and accessibility.',
     ),
-    verification: t(
-      'settings.sections.verification.description',
-      'Your authenticity level and what it is based on.',
-    ),
     data: t(
       'settings.sections.data.description',
-      'Download everything we hold about you, or delete your account.',
-    ),
-    membership: t(
-      'settings.sections.membership.description',
-      'Your membership of Verein Querverbindung: status, invoices, resignation.',
+      'Your authenticity level, a download of everything we hold about you, and deleting your account.',
     ),
     avatar: t('settings.sections.avatar.description', 'Choose how your profile appears.'),
   };
@@ -327,6 +322,8 @@ function ProfileSettingsContent({
       setSaveStatus('saving');
       const request = (async () => {
         // display_name is a derived mirror of username (DB trigger) — never written here.
+        // Nor are phone, website and age_range: no control edits them, so writing the
+        // values loaded with the page would overwrite a change made elsewhere since.
         const { error, errorKind } = await updateProfile({
           first_name: formData.first_name,
           last_name: formData.last_name,
@@ -337,10 +334,7 @@ function ProfileSettingsContent({
           // Filter to the known vocabulary on save — TS is the vocabulary, the
           // DB only caps cardinality.
           identity_flags: formData.identity_flags.slice(0, 8),
-          phone: formData.phone,
-          website: formData.website,
           date_of_birth: formData.date_of_birth || null,
-          age_range: formData.age_range,
           gender_identity: formData.gender_identity,
           sexual_orientation: formData.sexual_orientation,
           occupation: formData.occupation,
@@ -415,7 +409,14 @@ function ProfileSettingsContent({
     if (!hasUnsavedChanges || (await handleSave(false))) onClose?.();
   };
   const username = px?.username ?? null;
-  const autosaves = section === 'profile' || section === 'identity' || section === 'privacy';
+  // Sections whose controls write the autosaving form. Security is one: its
+  // discreet-notifications, quick-exit and sign-in-alert switches are
+  // privacy_settings, so they autosave too and must show that they did.
+  const autosaves =
+    section === 'profile' ||
+    section === 'identity' ||
+    section === 'privacy' ||
+    section === 'security';
   const editor =
     section === 'profile' ? (
       <>
@@ -447,6 +448,34 @@ function ProfileSettingsContent({
             <StatusEditor />
           </CardContent>
         </Card>
+        <Card>
+          <CardContent className="pt-6">
+            <section
+              id="settings-username"
+              tabIndex={-1}
+              aria-labelledby="settings-username-title"
+              className="flex flex-col gap-4 outline-none"
+            >
+              <div>
+                <h3
+                  id="settings-username-title"
+                  className="flex items-center gap-2.5 font-semibold"
+                >
+                  <Hash size={18} aria-hidden className="shrink-0 text-muted-foreground" />
+                  {t('profile.account.username', 'Username')}
+                </h3>
+                <p className="text-13 text-muted-foreground">
+                  {t('profile.account.handle', 'Your unique queer.guide handle.')}
+                </p>
+              </div>
+              <UsernamePanel
+                username={username}
+                autoAssigned={px?.username_auto_assigned ?? false}
+                onChanged={() => void refetchProfile()}
+              />
+            </section>
+          </CardContent>
+        </Card>
         <BasicInfoTab
           formData={formData}
           profile={profile}
@@ -468,26 +497,33 @@ function ProfileSettingsContent({
         />
       </>
     ) : section === 'dating' ? (
-      <div className="flex flex-col gap-6">
-        <DatingMatchingEditor />
-        <IntimateTab dateOfBirth={formData.date_of_birth} />
-      </div>
+      <SaveBarProvider>
+        <div className="flex flex-col gap-6">
+          <DatingStatus />
+          <DatingMatchingEditor />
+          <IntimateTab dateOfBirth={formData.date_of_birth} />
+          <SaveBar />
+        </div>
+      </SaveBarProvider>
     ) : section === 'body' ? (
       <BodyProfileEditor />
     ) : section === 'privacy' ? (
       <>
-        <PrivacyTab
-          formData={formData}
-          hasPasskey={hasPasskey}
-          onPrivacyChange={handlePrivacyChange}
-          focusField={focusField}
-          showSecurity={false}
-        />
-        <KinkVisibilitySettings />
-        <ContentConsentSettings />
-        <BlockedUsersSettings />
-        <ModerationSettings />
-        <BlueskyConnect />
+        <SettingsGroup label={t('settings.privacy.groupWhoSees', 'Who sees you')}>
+          <PrivacyTab
+            formData={formData}
+            onPrivacyChange={handlePrivacyChange}
+            focusField={focusField}
+          />
+          <AlsoShared />
+          <KinkVisibilitySettings />
+          <BlueskyConnect />
+          <ContentConsentSettings />
+        </SettingsGroup>
+        <SettingsGroup label={t('settings.privacy.groupWhatYouSee', 'What you see')}>
+          <ModerationSettings />
+          <BlockedUsersSettings />
+        </SettingsGroup>
       </>
     ) : section === 'display' ? (
       <DisplaySettings />
@@ -501,92 +537,41 @@ function ProfileSettingsContent({
     ) : section === 'travel' ? (
       <>
         <TravelPreferencesEditor />
+        <VibesEditor profile={profile} onUpdate={(u) => updateProfile(u as Partial<Profile>)} />
         <TravelForwardingSettings username={username} />
-        <Collapsible>
-          <CollapsibleTrigger asChild>
-            <Button variant="ghost" className="group justify-between">
-              {t('settings.travel.reviewSearch', 'Review search preferences')}
-              <ChevronDown className="ml-2 size-4 group-data-[state=open]:rotate-180" aria-hidden />
-            </Button>
-          </CollapsibleTrigger>
-          <CollapsibleContent className="mt-4">
-            <VibesEditor profile={profile} onUpdate={(u) => updateProfile(u as Partial<Profile>)} />
-            <PreferencesMirrorCard
-              profile={profile}
-              onUpdate={(u) => updateProfile(u as Partial<Profile>)}
-            />
-          </CollapsibleContent>
-        </Collapsible>
       </>
     ) : section === 'security' ? (
       <>
         <SecurityOverview
           privacy={formData.privacy_settings ?? {}}
-          hasPasskey={hasPasskey}
           onPrivacyChange={handlePrivacyChange}
         />
-        <Card>
-          <CardContent className="flex flex-col gap-4 pt-6">
-            <div>
-              <h3 className="flex items-center gap-2.5 font-semibold">
-                <Hash size={18} aria-hidden className="shrink-0 text-muted-foreground" />
-                {t('profile.account.username', 'Username')}
-              </h3>
-              <p className="text-13 text-muted-foreground">
-                {t('profile.account.handle', 'Your unique queer.guide handle.')}
-              </p>
-            </div>
-            <UsernamePanel
-              username={username}
-              autoAssigned={px?.username_auto_assigned ?? false}
-              onChanged={() => void refetchProfile()}
-            />
-          </CardContent>
-        </Card>
-        <PrivacyTab
-          formData={formData}
-          hasPasskey={hasPasskey}
-          onPrivacyChange={handlePrivacyChange}
-          showVisibility={false}
-        />
-        <Card>
-          <CardContent className="pt-6">
-            <Collapsible>
-              <CollapsibleTrigger asChild>
-                <Button
-                  variant="ghost"
-                  className="group -mx-4 w-[calc(100%+2rem)] justify-between whitespace-normal text-start"
-                >
-                  {t('profile.account.changePassword', 'Change password')}
-                  <ChevronDown
-                    className="size-4 shrink-0 group-data-[state=open]:rotate-180"
-                    aria-hidden="true"
-                  />
-                </Button>
-              </CollapsibleTrigger>
-              <CollapsibleContent forceMount className="mt-4 data-[state=closed]:hidden">
-                <ChangePasswordPanel />
-              </CollapsibleContent>
-            </Collapsible>
-          </CardContent>
-        </Card>
-        <TwoFactorSettings />
-        <SignedInSessions />
-        <MessageDevicesSettings />
+        <SignInMethods hasPasskey={hasPasskey} />
+        <WhereSignedIn />
         <BackupKeySettings />
       </>
-    ) : section === 'verification' ? (
-      <VerificationTab socialAccounts={px?.social_accounts} />
-    ) : section === 'membership' ? (
-      <MembershipSettings />
     ) : section === 'notifications' ? (
       <>
-        <InboxPostSettings />
-        <PushNotificationSettings />
-        <EmailPreferences />
+        <NotificationsGrid />
+        <NewsletterSettings />
       </>
     ) : (
-      <DangerZone username={username} />
+      <>
+        <VerificationTab socialAccounts={px?.social_accounts} />
+        {ASSOCIATION_MEMBERSHIP_ENABLED && (
+          <Card>
+            <CardHeader>
+              <CardTitle icon={Users}>
+                {t('settings.sections.membership.title', 'Association')}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <MembershipSettings />
+            </CardContent>
+          </Card>
+        )}
+        <DangerZone username={username} />
+      </>
     );
   return (
     <section

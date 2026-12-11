@@ -79,6 +79,19 @@ describe('IntimateDiscoveryFilters', () => {
     expect(screen.getByRole('button', { name: 'Top' })).toHaveAttribute('aria-pressed', 'false');
   });
 
+  it('offers Clear all beside the active filters only once one is set', () => {
+    render(<Harness />);
+    expect(screen.queryByRole('button', { name: 'Clear all' })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Role' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Top' }));
+    const active = screen.getByLabelText('Active filters');
+    expect(active).toContainElement(screen.getByRole('button', { name: 'Clear all' }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear all' }));
+    expect(screen.queryByLabelText('Active filters')).not.toBeInTheDocument();
+  });
+
   it('searches and selects grouped kink interests', () => {
     render(<Harness />);
 

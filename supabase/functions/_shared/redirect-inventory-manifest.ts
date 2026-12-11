@@ -172,6 +172,76 @@ export const deployedRedirectManifest = [
     "updatedAt": null
   },
   {
+    "id": "static:%2Fp%2Fcode-licence:%2Fcode-licence:301:0",
+    "source": "/p/code-licence",
+    "target": "/code-licence",
+    "origin": "public/_redirects",
+    "kind": "Static",
+    "statusCode": 301,
+    "state": "Enabled",
+    "updatedAt": null
+  },
+  {
+    "id": "static:%2Fp%2Fdata-licence:%2Fdata-licence:301:0",
+    "source": "/p/data-licence",
+    "target": "/data-licence",
+    "origin": "public/_redirects",
+    "kind": "Static",
+    "statusCode": 301,
+    "state": "Enabled",
+    "updatedAt": null
+  },
+  {
+    "id": "static:%2Fp%2Ftrademarks:%2Ftrademarks:301:0",
+    "source": "/p/trademarks",
+    "target": "/trademarks",
+    "origin": "public/_redirects",
+    "kind": "Static",
+    "statusCode": 301,
+    "state": "Enabled",
+    "updatedAt": null
+  },
+  {
+    "id": "static:%2Fp%2Fcode-of-conduct:%2Fcode-of-conduct:301:0",
+    "source": "/p/code-of-conduct",
+    "target": "/code-of-conduct",
+    "origin": "public/_redirects",
+    "kind": "Static",
+    "statusCode": 301,
+    "state": "Enabled",
+    "updatedAt": null
+  },
+  {
+    "id": "static:%2Fp%2Fsecurity-policy:%2Fsecurity-policy:301:0",
+    "source": "/p/security-policy",
+    "target": "/security-policy",
+    "origin": "public/_redirects",
+    "kind": "Static",
+    "statusCode": 301,
+    "state": "Enabled",
+    "updatedAt": null
+  },
+  {
+    "id": "static:%2Fp%2Fgovernance:%2Fgovernance:301:0",
+    "source": "/p/governance",
+    "target": "/governance",
+    "origin": "public/_redirects",
+    "kind": "Static",
+    "statusCode": 301,
+    "state": "Enabled",
+    "updatedAt": null
+  },
+  {
+    "id": "static:%2Fp%2Fcontributing:%2Fcontributing:301:0",
+    "source": "/p/contributing",
+    "target": "/contributing",
+    "origin": "public/_redirects",
+    "kind": "Static",
+    "statusCode": 301,
+    "state": "Enabled",
+    "updatedAt": null
+  },
+  {
     "id": "static:%2Fp%2Faccessibility:%2Faccessibility:301:0",
     "source": "/p/accessibility",
     "target": "/accessibility",
@@ -4305,6 +4375,26 @@ export const deployedRedirectManifest = [
     "id": "client:locale:%2Fsettings%2Fintimate:%2Fsettings%2Fdating:LocalizedRedirect:0",
     "source": "/settings/intimate",
     "target": "/settings/dating",
+    "origin": "Client router",
+    "kind": "Client",
+    "statusCode": null,
+    "state": "Enabled",
+    "updatedAt": null
+  },
+  {
+    "id": "client:locale:%2Fsettings%2Fverification:%2Fsettings%2Fdata:LocalizedRedirect:0",
+    "source": "/settings/verification",
+    "target": "/settings/data",
+    "origin": "Client router",
+    "kind": "Client",
+    "statusCode": null,
+    "state": "Enabled",
+    "updatedAt": null
+  },
+  {
+    "id": "client:locale:%2Fsettings%2Fmembership:%2Fsettings%2Fdata:LocalizedRedirect:0",
+    "source": "/settings/membership",
+    "target": "/settings/data",
     "origin": "Client router",
     "kind": "Client",
     "statusCode": null,

@@ -1,3 +1,5 @@
+import { useUnsavedChanges } from '@/lib/unsavedChanges';
+import { useSaveBarPart } from './settings/saveBarContext';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { CheckSquare, PenLine, Tag, User, type LucideIcon } from '@/components/icons';
 import { lazyRetry } from '@/utils/lazyRetry';
@@ -81,6 +83,38 @@ export function IntimateTab({ dateOfBirth }: { dateOfBirth?: string | null } = {
     setAboutText(existingText.about_intimate ?? '');
     setLookingText(existingText.looking_for ?? '');
   }
+  const dirty = Object.keys(draft).length > 0 || textDirty;
+  useUnsavedChanges(
+    'intimate-profile',
+    t('settings.intimate.unsavedLabel', { defaultValue: 'Intimate profile' }),
+    dirty,
+  );
+
+  // Saved by the Dating section's one Save bar. Resolves to an error, or null.
+  const save = async (): Promise<string | null> => {
+    try {
+      if (Object.keys(draft).length) await upsert.mutateAsync(draft);
+      if (textDirty)
+        await setText.mutateAsync({
+          aboutIntimate: aboutText.trim() || null,
+          lookingFor: lookingText.trim() || null,
+        });
+      setDraft({});
+      setTextDirty(false);
+      return null;
+    } catch (e) {
+      return t('settings.intimate.saveFailed', {
+        defaultValue: 'Intimate profile did not save: {{reason}}',
+        reason: e instanceof Error ? e.message : String(e),
+      });
+    }
+  };
+  useSaveBarPart(
+    'intimate-profile',
+    t('settings.intimate.unsavedLabel', { defaultValue: 'Intimate profile' }),
+    dirty,
+    save,
+  );
 
   if (isLoading) {
     return (
@@ -140,30 +174,7 @@ export function IntimateTab({ dateOfBirth }: { dateOfBirth?: string | null } = {
   const kinkVocab: readonly string[] = kinkTags?.length
     ? kinkTags.map((t) => t.slug)
     : (FALLBACK_INTO as readonly string[]);
-  const dirty = Object.keys(draft).length > 0 || textDirty;
   const busy = upsert.isPending || setText.isPending || optOut.isPending;
-
-  const save = async () => {
-    try {
-      if (Object.keys(draft).length) await upsert.mutateAsync(draft);
-      if (textDirty)
-        await setText.mutateAsync({
-          aboutIntimate: aboutText.trim() || null,
-          lookingFor: lookingText.trim() || null,
-        });
-      setDraft({});
-      setTextDirty(false);
-      toast({
-        title: t('settings.intimate.toast.saved', { defaultValue: 'Intimate profile saved' }),
-      });
-    } catch (e) {
-      toast({
-        title: t('settings.intimate.toast.saveError', { defaultValue: 'Could not save' }),
-        description: String(e),
-        variant: 'destructive',
-      });
-    }
-  };
 
   const show = async () => {
     await upsert.mutateAsync({ opted_in_at: new Date().toISOString() });
@@ -335,11 +346,6 @@ export function IntimateTab({ dateOfBirth }: { dateOfBirth?: string | null } = {
       )}
 
       <div className="flex flex-wrap items-center gap-2">
-        <Button onClick={save} disabled={!dirty || busy} className="rounded-element">
-          {upsert.isPending || setText.isPending
-            ? t('settings.intimate.saving', { defaultValue: 'Saving…' })
-            : t('common.save', 'Save')}
-        </Button>
         <Button
           variant="ghost"
           onClick={visible ? hide : show}

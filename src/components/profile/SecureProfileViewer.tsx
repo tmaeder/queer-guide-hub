@@ -1,10 +1,11 @@
+import type { ComponentType, ReactNode } from 'react';
 import type { ProfileEditorSection } from '@/lib/profileEditing';
 import { Button } from '@/components/ui/button';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { useAdminRoles } from '@/hooks/useAdminRoles';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { useTranslation } from 'react-i18next';
+import { Card } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import {
   Briefcase,
   GraduationCap,
@@ -12,7 +13,8 @@ import {
   Globe,
   Languages,
   Phone,
-  Shield,
+  Sparkles,
+  UserRound,
 } from '@/components/icons';
 import { cleanLanguageCodes, languageName } from '@/lib/spokenLanguages';
 
@@ -22,12 +24,33 @@ interface SecureProfileViewerProps {
   onEdit?: (section: ProfileEditorSection, privacyField?: string) => void;
 }
 
+type IconType = ComponentType<{ size?: number; className?: string; 'aria-hidden'?: boolean }>;
+
+function Row({
+  icon: Icon,
+  label,
+  children,
+}: {
+  icon: IconType;
+  label: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex items-start gap-4 border-b border-border-hairline py-2 last:border-b-0">
+      <Icon size={16} className="mt-0.5 shrink-0 text-muted-foreground" aria-hidden />
+      <dt className="w-28 shrink-0 text-13 text-muted-foreground">{label}</dt>
+      <dd className="m-0 min-w-0 break-words text-15 font-bold">{children}</dd>
+    </div>
+  );
+}
+
 // Visibility is enforced server-side: for other users' profiles the data comes
 // from get_public_profile_safe, which only includes a field when the viewer is
 // allowed to see it (per-field *_public flags, identity/relationships section
 // visibility, friends checks). Presence of a value IS the authorization — the
 // old client-side PrivacyGuard re-check ran against privacy_settings the RPC
 // never returned, so permitted fields were never rendered for other viewers.
+/** Everything the member wrote about themselves, as one card of facts. */
 export function SecureProfileViewer({ profile, isOwnProfile, onEdit }: SecureProfileViewerProps) {
   const { isAdmin } = useAdminRoles();
   const { i18n } = useTranslation();
@@ -51,16 +74,16 @@ export function SecureProfileViewer({ profile, isOwnProfile, onEdit }: SecurePro
       ? (profile.interests as string[])
       : null;
 
+  const hasSensitive = genderIdentity || sexualOrientation || relationshipStatus;
   const languages = cleanLanguageCodes(profile.languages);
   const locale = i18n.resolvedLanguage ?? 'en';
-
-  const hasAbout = occupation || education || interests || languages.length > 0;
-  const hasSensitive = genderIdentity || sexualOrientation || relationshipStatus;
+  const hasFacts =
+    occupation || education || languages.length > 0 || website || phone || hasSensitive;
 
   // Empty sections are noise: the owner gets one prompt, visitors get nothing.
-  if (!hasAbout && !(website || phone) && !hasSensitive) {
+  if (!hasFacts && !interests) {
     return isOwnProfile ? (
-      <p className="rounded-container bg-card p-6 text-muted-foreground">
+      <p className="rounded-container bg-card p-6 text-muted-foreground shadow-soft">
         Nothing about you here yet.{' '}
         <LocalizedLink to="/settings/profile" className="underline underline-offset-4">
           Add details
@@ -75,212 +98,117 @@ export function SecureProfileViewer({ profile, isOwnProfile, onEdit }: SecurePro
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      {/* Basic Information */}
-      {hasAbout && (
-        <Card>
-          <CardHeader>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <CardTitle>About</CardTitle>
-              {isOwnProfile && onEdit && (
-                <div className="flex gap-2">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => onEdit('privacy', 'interests_visibility')}
-                  >
-                    Visibility
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => onEdit('profile', 'occupation')}
-                  >
-                    Edit
-                  </Button>
-                </div>
-              )}
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="flex flex-col gap-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {occupation && (
-                  <div className="flex items-center gap-4">
-                    <Briefcase className="h-5 w-5 text-muted-foreground" />
-                    <div>
-                      <p className="text-sm font-medium">Occupation</p>
-                      <p className="text-sm text-muted-foreground">{occupation}</p>
-                    </div>
-                  </div>
-                )}
+    <Card className="flex flex-col gap-4 p-6">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="font-sans text-title font-bold">About</h2>
+        {isOwnProfile && onEdit && (
+          <Button variant="ghost" size="sm" onClick={() => onEdit('profile', 'occupation')}>
+            Edit
+          </Button>
+        )}
+      </div>
 
-                {education && (
-                  <div className="flex items-center gap-4">
-                    <GraduationCap className="h-5 w-5 text-muted-foreground" />
-                    <div>
-                      <p className="text-sm font-medium">Education</p>
-                      <p className="text-sm text-muted-foreground">{education}</p>
-                    </div>
-                  </div>
-                )}
-
-                {languages.length > 0 && (
-                  <div className="flex items-center gap-4 md:col-span-2">
-                    <Languages className="h-5 w-5 text-muted-foreground" />
-                    <div>
-                      <p className="text-sm font-medium">Languages</p>
-                      <p className="text-sm text-muted-foreground">
-                        {languages.map((code) => languageName(code, locale)).join(', ')}
-                      </p>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {interests && (
-                <div className="flex flex-col gap-4">
-                  <div>
-                    <p className="text-base font-medium mb-2">Interests</p>
-                    <div className="flex flex-wrap gap-2">
-                      {interests.map((interest, index) => (
-                        <Badge key={index} variant="secondary">
-                          {interest}
-                        </Badge>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-          </CardContent>
-        </Card>
+      {hasFacts && (
+        <dl className="m-0 flex flex-col">
+          {occupation && (
+            <Row icon={Briefcase} label="Work">
+              {occupation}
+            </Row>
+          )}
+          {education && (
+            <Row icon={GraduationCap} label="Studied">
+              {education}
+            </Row>
+          )}
+          {languages.length > 0 && (
+            <Row icon={Languages} label="Speaks">
+              {languages.map((code) => languageName(code, locale)).join(', ')}
+            </Row>
+          )}
+          {/* Identity & relationship details — the server only returns these
+              when the profile's identity/relationships visibility allows this
+              viewer. */}
+          {genderIdentity && (
+            <Row icon={UserRound} label="Gender">
+              {genderIdentity}
+            </Row>
+          )}
+          {sexualOrientation && (
+            <Row icon={Sparkles} label="Orientation">
+              {sexualOrientation}
+            </Row>
+          )}
+          {relationshipStatus && (
+            <Row icon={Heart} label="Relationship">
+              {relationshipStatus}
+            </Row>
+          )}
+          {website && (
+            <Row icon={Globe} label="Website">
+              <a
+                href={website}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-bold underline underline-offset-4"
+              >
+                {website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}
+              </a>
+            </Row>
+          )}
+          {phone && (
+            <Row icon={Phone} label="Phone">
+              {phone}
+            </Row>
+          )}
+        </dl>
       )}
 
-      {/* Contact Information */}
-      {(website || phone) && (
-        <Card>
-          <CardHeader>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <CardTitle>Contact Information</CardTitle>
-              {isOwnProfile && onEdit && (
-                <div className="flex gap-2">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => onEdit('privacy', 'contact_visibility')}
-                  >
-                    Visibility
-                  </Button>
-                  <Button variant="outline" size="sm" onClick={() => onEdit('profile')}>
-                    Edit
-                  </Button>
-                </div>
-              )}
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="flex flex-col gap-4">
-              {website && (
-                <div className="flex items-center gap-4">
-                  <Globe className="h-5 w-5 text-muted-foreground" />
-                  <div>
-                    <p className="text-sm font-medium">Website</p>
-                    <a
-                      href={website}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-primary hover:underline"
-                    >
-                      {website}
-                    </a>
-                  </div>
-                </div>
-              )}
-
-              {phone && (
-                <div className="flex items-center gap-4">
-                  <Phone className="h-5 w-5 text-muted-foreground" />
-                  <div>
-                    <p className="text-sm font-medium">Phone</p>
-                    <p className="text-sm text-muted-foreground">{phone}</p>
-                  </div>
-                </div>
-              )}
-            </div>
-          </CardContent>
-        </Card>
+      {interests && (
+        <div className="flex flex-col gap-2">
+          <h3 className="text-2xs font-bold uppercase tracking-wide text-muted-foreground">Into</h3>
+          <ul className="flex flex-wrap gap-2">
+            {interests.map((interest, index) => (
+              <li
+                key={`${interest}-${index}`}
+                className="rounded-full bg-muted px-2.5 py-1 text-13 font-bold"
+              >
+                {interest}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
 
-      {/* Identity & relationship details — server only returns these when the
-          profile's identity/relationships visibility allows this viewer */}
-      {hasSensitive && (
-        <Card>
-          <CardHeader>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <CardTitle>
-                <div className="flex items-center gap-2">
-                  <Shield className="h-5 w-5" />
-                  Identity & relationships
-                  {!isOwnProfile && isAdmin && <Badge variant="destructive">Admin Access</Badge>}
-                </div>
-              </CardTitle>
-              {isOwnProfile && onEdit && (
-                <div className="flex gap-2">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => onEdit('privacy', 'identity_visibility')}
-                  >
-                    Visibility
-                  </Button>
-                  <Button variant="outline" size="sm" onClick={() => onEdit('identity')}>
-                    Edit
-                  </Button>
-                </div>
-              )}
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="flex flex-col gap-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {genderIdentity && (
-                  <div>
-                    <p className="text-sm font-medium">Gender Identity</p>
-                    <p className="text-sm text-muted-foreground">{genderIdentity}</p>
-                  </div>
-                )}
-
-                {sexualOrientation && (
-                  <div>
-                    <p className="text-sm font-medium">Sexual Orientation</p>
-                    <p className="text-sm text-muted-foreground">{sexualOrientation}</p>
-                  </div>
-                )}
-
-                {relationshipStatus && (
-                  <div className="flex items-center gap-4">
-                    <Heart className="h-5 w-5 text-muted-foreground" />
-                    <div>
-                      <p className="text-sm font-medium">Relationship Status</p>
-                      <p className="text-sm text-muted-foreground">{relationshipStatus}</p>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {!isOwnProfile && isAdmin && (
-                <div className="border mt-4 p-4 bg-destructive/10 border-destructive rounded-element">
-                  <p className="text-sm text-destructive font-medium">
-                    Admin Access: This sensitive information is logged and monitored for security
-                    compliance.
-                  </p>
-                </div>
-              )}
-            </div>
-          </CardContent>
-        </Card>
+      {isOwnProfile && onEdit && (
+        <p className="flex flex-wrap gap-x-4 gap-y-1 text-13 text-muted-foreground">
+          <button
+            type="button"
+            className="min-h-0 underline underline-offset-4 hover:text-foreground"
+            onClick={() => onEdit('identity')}
+          >
+            Edit identity
+          </button>
+          <button
+            type="button"
+            className="min-h-0 underline underline-offset-4 hover:text-foreground"
+            onClick={() => onEdit('privacy', 'identity_visibility')}
+          >
+            Who can see this
+          </button>
+        </p>
       )}
-    </div>
+
+      {hasSensitive && !isOwnProfile && isAdmin && (
+        <div className="flex flex-col gap-2 rounded-element border border-destructive bg-destructive/10 p-4">
+          <Badge variant="destructive" className="w-fit">
+            Admin Access
+          </Badge>
+          <p className="text-sm font-medium text-destructive">
+            Admin Access: This sensitive information is logged and monitored for security
+            compliance.
+          </p>
+        </div>
+      )}
+    </Card>
   );
 }

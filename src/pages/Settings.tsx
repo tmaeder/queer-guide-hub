@@ -1,4 +1,4 @@
-import { Suspense, useRef, type MouseEvent } from 'react';
+import { Suspense, useRef, useState, type MouseEvent } from 'react';
 import { Navigate, useLocation, useParams, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { PageContainer } from '@/components/layout/PageContainer';
@@ -23,6 +23,17 @@ import {
   type SettingsSection,
 } from '@/lib/profileEditing';
 import type { ProfileEditorHandle } from '@/components/profile/ProfileEditor';
+import { unsavedChangeLabels } from '@/lib/unsavedChanges';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 const ProfileEditor = lazyRetry(() => import('@/components/profile/ProfileEditor'));
 
@@ -40,6 +51,8 @@ export default function Settings({ section: sectionProp }: { section?: SettingsS
   const [searchParams] = useSearchParams();
   const navigate = useLocalizedNavigate();
   const editorRef = useRef<ProfileEditorHandle>(null);
+  // Where the member was going when a card still held unsaved changes.
+  const [leaving, setLeaving] = useState<{ to: string; labels: string[] } | null>(null);
   const titles = useSettingsSectionTitles();
   const groupLabels = useSettingsGroupLabels();
   useMeta({ title: t('settings.title', 'Settings'), noIndex: true });
@@ -75,12 +88,18 @@ export default function Settings({ section: sectionProp }: { section?: SettingsS
   const showIndexOnMobile = !params.section;
   const label = (s: SettingsSection) => titles[s];
 
-  // Flush any pending autosave before leaving the open section.
-  const go = async (event: MouseEvent<HTMLAnchorElement>, target: SettingsSection) => {
+  // Flush the autosaving profile form, then ask before discarding a card's
+  // unsaved draft (cards with their own Save button register in unsavedChanges).
+  const go = async (event: MouseEvent<HTMLAnchorElement>, to: string) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
     event.preventDefault();
     if (editorRef.current && !(await editorRef.current.savePending())) return;
-    navigate(`/settings/${target}`);
+    const labels = unsavedChangeLabels();
+    if (labels.length) {
+      setLeaving({ to, labels });
+      return;
+    }
+    navigate(to);
   };
 
   return (
@@ -120,7 +139,7 @@ export default function Settings({ section: sectionProp }: { section?: SettingsS
                         <li key={s}>
                           <LocalizedLink
                             to={`/settings/${s}`}
-                            onClick={(e) => void go(e, s)}
+                            onClick={(e) => void go(e, `/settings/${s}`)}
                             aria-current={activeDesktop ? 'page' : undefined}
                             className={cn(
                               'flex min-h-11 items-center gap-2 rounded-element px-4 text-15 font-bold no-underline transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
@@ -146,6 +165,7 @@ export default function Settings({ section: sectionProp }: { section?: SettingsS
           <div className={cn('min-w-0', showIndexOnMobile && 'hidden md:block')}>
             <LocalizedLink
               to="/settings"
+              onClick={(e) => void go(e, '/settings')}
               className="mb-4 inline-flex min-h-11 items-center gap-2 text-13 font-bold no-underline md:hidden"
             >
               <ArrowLeft size={16} aria-hidden="true" />
@@ -163,6 +183,33 @@ export default function Settings({ section: sectionProp }: { section?: SettingsS
           </div>
         </div>
       </div>
+      <AlertDialog open={leaving !== null} onOpenChange={(open) => !open && setLeaving(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {t('settings.leave.title', 'Leave without saving?')}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {t('settings.leave.body', {
+                defaultValue: 'You have unsaved changes in: {{sections}}.',
+                sections: leaving?.labels.join(', ') ?? '',
+              })}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t('settings.leave.stay', 'Keep editing')}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                const to = leaving?.to;
+                setLeaving(null);
+                if (to) navigate(to);
+              }}
+            >
+              {t('settings.leave.discard', 'Leave without saving')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </PageContainer>
   );
 }

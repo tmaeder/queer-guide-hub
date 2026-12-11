@@ -1,34 +1,23 @@
 import {
   Bell,
-  Download,
   Fingerprint,
   Heart,
   KeyRound,
   Palette,
   Plane,
   Shield,
-  ShieldCheck,
   User,
+  UserCog,
   UserRound,
-  Users,
 } from '@/components/icons';
 import { useTranslation } from 'react-i18next';
-import {
-  SETTINGS_SECTIONS,
-  type ProfileEditorSection,
-  type SettingsSection,
-} from '@/lib/profileEditing';
+import type { ProfileEditorSection, SettingsSection } from '@/lib/profileEditing';
 
 /** Settings groups: who you are, how the site works for you, your account. */
 export const SETTINGS_GROUPS: { label: string; sections: SettingsSection[] }[] = [
   { label: 'You', sections: ['profile', 'body', 'identity', 'dating'] },
   { label: 'Preferences', sections: ['travel', 'notifications', 'display'] },
-  {
-    label: 'Account',
-    sections: ['privacy', 'security', 'verification', 'data', 'membership'].filter((s) =>
-      SETTINGS_SECTIONS.includes(s as SettingsSection),
-    ) as SettingsSection[],
-  },
+  { label: 'Account', sections: ['privacy', 'security', 'data'] },
 ];
 
 export const SETTINGS_NAV: Record<SettingsSection, { label: string; icon: typeof User }> = {
@@ -41,9 +30,7 @@ export const SETTINGS_NAV: Record<SettingsSection, { label: string; icon: typeof
   notifications: { label: 'Notifications', icon: Bell },
   travel: { label: 'Travel', icon: Plane },
   display: { label: 'Language & display', icon: Palette },
-  verification: { label: 'Verification', icon: ShieldCheck },
-  data: { label: 'Your data', icon: Download },
-  membership: { label: 'Association', icon: Users },
+  data: { label: 'Your account', icon: UserCog },
 };
 
 /** Translated section titles (literal keys, so the dead-key check can see them). */
@@ -59,9 +46,7 @@ export function useSettingsSectionTitles(): Record<ProfileEditorSection, string>
     notifications: t('settings.sections.notifications.title', 'Notifications'),
     travel: t('settings.sections.travel.title', 'Travel'),
     display: t('settings.sections.display.title', 'Language & display'),
-    verification: t('settings.sections.verification.title', 'Verification'),
-    data: t('settings.sections.data.title', 'Your data'),
-    membership: t('settings.sections.membership.title', 'Association'),
+    data: t('settings.sections.data.title', 'Your account'),
     avatar: t('settings.sections.avatar.title', 'Your avatar'),
   };
 }

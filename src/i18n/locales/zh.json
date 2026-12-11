@@ -2271,7 +2271,8 @@
       "note": "仅你可见。你自己的访问不计入。",
       "views": "主页浏览",
       "clicks": "链接点击",
-      "scans": "二维码扫描"
+      "scans": "二维码扫描",
+      "topLinks": "点击最多的链接"
     },
     "linkPage": {
       "title": "链接页",
@@ -2302,7 +2303,37 @@
       "signInFull": "登录查看完整主页",
       "saveContact": "保存联系人",
       "aliasPlaceholder": "@用户名"
-    }
+    },
+    "flagInfo": {
+      "more": "了解这面旗帜"
+    },
+    "hankyInfo": {
+      "more": "了解手帕暗号"
+    },
+    "submissions": {
+      "empty": "还没有提交内容。",
+      "notPublished": "未发布：",
+      "status": {
+        "published": "已发布",
+        "approved": "已接受",
+        "processing": "处理中",
+        "pending": "待处理",
+        "reviewing": "审核中",
+        "needs_info": "缺少信息",
+        "rejected": "已拒绝",
+        "duplicate": "重复",
+        "spam": "垃圾信息"
+      },
+      "reasons": {
+        "E_NO_LOCATION": "未提供地点。请添加场所、地址或城市。",
+        "E_MISSING_START_DATE": "未提供开始日期。",
+        "E_TITLE_TOO_SHORT": "标题太短。",
+        "E_ENTITY_TYPE_MISMATCH": "这似乎与你提交时选择的类型不符。",
+        "generic": "未通过自动检查。"
+      }
+    },
+    "moreActions": "更多操作",
+    "shareShort": "分享"
   },
   "groups": {
     "title": "群组",
@@ -2938,6 +2969,7 @@
       "messages": "消息",
       "you": "我的",
       "menuTitle": "全部板块",
+      "overview": "概览",
       "menuDescription": "跳转到任意板块，切换语言或主题。",
       "hubDescription": "你的消息、计划、联系人和收藏。",
       "trips": "我的行程",
@@ -3791,7 +3823,10 @@
       "visible": "可见",
       "upsellTitle": "查看完整社区",
       "upsellBody": "这里列出公开资料。登录后可查看简介、位置、兴趣并开始对话。",
-      "signInToBrowse": "登录后浏览"
+      "signInToBrowse": "登录后浏览",
+      "filtersLabel": "成员筛选",
+      "signedOutEmptyTitle": "登录后查看成员",
+      "signedOutEmptyBody": "登录后即可查看成员资料。"
     },
     "friends": {
       "eyebrow": "社区",
@@ -3878,14 +3913,10 @@
   },
   "settings": {
     "push": {
-      "title": "旅行提醒",
+      "title": "此设备上的推送通知",
       "body": "在每次预订前 30 分钟收到浏览器通知，以及护照或签证即将到期时再次提醒。",
       "turnOn": "开启",
-      "turnOff": "关闭",
-      "dm": {
-        "title": "私信",
-        "body": "有人给我发消息时通知我。"
-      }
+      "turnOff": "关闭"
     },
     "forwarding": {
       "title": "[ZH] Your queer.guide email",
@@ -3898,13 +3929,10 @@
     "viewProfile": "查看你的个人资料",
     "sectionsLabel": "设置分区",
     "allSettings": "全部设置",
-    "travel": {
-      "reviewSearch": "查看搜索偏好"
-    },
     "sections": {
       "profile": {
         "title": "个人资料",
-        "description": "你的状态、名字、代词、简介和链接。自动保存。"
+        "description": "你的氛围、用户名、名字、代词、简介和链接。资料会自动保存。"
       },
       "identity": {
         "title": "身份",
@@ -3915,23 +3943,23 @@
       },
       "privacy": {
         "title": "隐私与可见性",
-        "description": "谁能看到你资料的各个部分。更改自动保存。"
+        "description": "谁能看到你资料的各个部分，以及你会看到什么。更改会自动保存。"
       },
       "security": {
         "title": "登录与安全",
-        "description": "你的用户名、通行密钥和密码。"
+        "description": "你的用户名、登录方式、已登录的设备，以及安全开关。"
       },
       "notifications": {
         "title": "通知",
-        "description": "我们发送到你设备和邮箱的内容。"
+        "description": "会送到收件箱、此设备和邮箱的通知。"
       },
       "travel": {
         "title": "旅行",
         "description": "为你排序地点和行程的偏好，以及你的预订邮箱。"
       },
       "data": {
-        "title": "你的数据",
-        "description": "下载我们保存的关于你的所有数据，或删除账户。"
+        "title": "你的账户",
+        "description": "你的真实性等级、下载我们保存的关于你的全部数据，以及删除账户。"
       },
       "avatar": {
         "title": "你的头像",
@@ -3943,10 +3971,6 @@
       "display": {
         "title": "语言与显示",
         "description": "语言、货币、主题和无障碍。"
-      },
-      "verification": {
-        "title": "验证",
-        "description": "你的真实性等级及其依据。"
       }
     },
     "groups": {
@@ -3992,7 +4016,7 @@
       "setUp": "设置身份验证器应用"
     },
     "sessions": {
-      "title": "你的登录设备",
+      "title": "登录记录",
       "body": "退出你不再使用或无法识别的设备。该设备最多可能在一小时内保持登录状态。",
       "loading": "正在加载登录记录",
       "error": "无法加载你的登录记录。",
@@ -4060,9 +4084,6 @@
         "label": "低调通知",
         "description": "锁屏通知和电子邮件只显示“New notification”：没有名字，没有消息内容，电子邮件来自中性发件人。打开应用查看具体内容。"
       },
-      "security": {
-        "title": "登录"
-      },
       "passkey": {
         "label": "通行密钥",
         "on": "你可以用面容、指纹或设备 PIN 码登录。",
@@ -4078,7 +4099,14 @@
       "loginAlerts": {
         "label": "有新登录时给我发邮件",
         "description": "当有人从你 90 天内未使用过的设备登录你的账户时通知你。开启低调通知后，邮件只显示“New notification”。"
-      }
+      },
+      "discreetStatus": {
+        "on": "低调通知已开启。",
+        "off": "低调通知已关闭。",
+        "change": "在登录与安全中更改"
+      },
+      "groupWhoSees": "谁能看到你",
+      "groupWhatYouSee": "你会看到什么"
     },
     "identity": {
       "prideFlagsAria": "骄傲旗帜",
@@ -4330,7 +4358,6 @@
       "loading": "正在加载匹配偏好…",
       "loadError": "无法加载匹配偏好。",
       "tryAgain": "重试",
-      "saved": "已保存。",
       "saveError": "无法保存匹配偏好，请重试。",
       "legend": "匹配偏好",
       "discovery": {
@@ -4370,9 +4397,6 @@
         "maxHeight": "最高身高（厘米）",
         "signalsNote": "性取向标签、代词和骄傲旗从不代表吸引。出柜状态和健康信息从不用于排序。匹配从不等于同意任何行为。"
       },
-      "unsaved": "未保存的更改",
-      "saving": "正在保存…",
-      "save": "保存匹配偏好",
       "strength": {
         "any": "不限",
         "preferred": "优先",
@@ -4394,8 +4418,6 @@
         "text": "关于你和你在找什么"
       },
       "toast": {
-        "saved": "亲密资料已保存",
-        "saveError": "无法保存",
         "shown": "亲密资料已对选择加入的用户可见。",
         "hidden": "亲密资料已隐藏，你的数据会被保留。",
         "deleted": "亲密资料已删除。"
@@ -4420,9 +4442,10 @@
         "title": "兴趣与底线",
         "description": "默认私密。你的拒绝项和硬底线不会向任何人显示。"
       },
-      "saving": "正在保存…",
       "hide": "隐藏（保留数据）",
-      "show": "显示资料"
+      "show": "显示资料",
+      "unsavedLabel": "私密资料",
+      "saveFailed": "私密资料未保存：{{reason}}"
     },
     "body": {
       "loading": "正在加载身体资料",
@@ -4594,10 +4617,6 @@
         "family": "家庭",
         "title": "旅行方式"
       },
-      "toast": {
-        "saved": "旅行偏好已保存",
-        "saveFailed": "保存失败"
-      },
       "safety": {
         "title": "安全阈值",
         "help": "推荐目的地的最低 LGBTQ+ 平等评分",
@@ -4610,10 +4629,12 @@
       "homeCity": {
         "title": "常住城市",
         "label": "常住城市",
-        "help": "用作航班、火车和巴士链接的默认出发地"
+        "help": "用作航班、火车和巴士链接的默认出发地",
+        "suggested": "根据你的个人资料地址推荐，尚未保存。",
+        "keep": "保存为常住城市"
       },
-      "saving": "正在保存...",
-      "save": "保存旅行偏好"
+      "saved": "已保存。",
+      "saveFailed": "你的上一次更改未保存。"
     },
     "dangerZone": {
       "dialog": {
@@ -4683,7 +4704,7 @@
       "vibeTitle": "你的氛围和来这里的目的",
       "descriptions": {
         "dating": "选择你想认识的人。你可选的私密信息只向已选择加入的成年人显示。",
-        "body": "你的体型、年龄段、身高和几句自我介绍。属于 18+ 私密资料的一部分。"
+        "body": "你的体型、身高、体重、身体尺寸和衣服尺码。除非你在个人资料中显示，否则仅自己可见。商店会用你的尺码筛选商品。"
       }
     },
     "moderation": {
@@ -4751,18 +4772,6 @@
       "confirm": "确认新密码",
       "submit": "更新密码"
     },
-    "mirror": {
-      "title": "你的偏好",
-      "description": "我们用这些信息为你排序地点、住宿和行程。在上方的旅行偏好中编辑旅行偏好，在这里可以删除任何内容。",
-      "empty": "还没有偏好。你<search>搜索</search>或规划<trips>行程</trips>时会逐渐形成。",
-      "budget": "预算",
-      "forgetBudget": "删除预算偏好",
-      "accessibility": "无障碍需求",
-      "forgetNeed": "删除 {{need}}",
-      "accessibilityHint": "只有你能看到这些。我们用它们为你排序和标记地点，绝不会显示在你的个人资料上。",
-      "travelPrefs": "旅行偏好",
-      "edit": "在旅行偏好中编辑"
-    },
     "email": {
       "topics": {
         "newsletter": "新闻通讯",
@@ -4813,20 +4822,98 @@
     },
     "inbox": {
       "likes": {
-        "title": "我的帖子收到的赞",
-        "body": "有人赞了我的帖子时，在收件箱中显示。"
+        "title": "我的帖子收到的赞"
       },
       "comments": {
-        "title": "我的帖子收到的评论",
-        "body": "有人评论了我的帖子时，在收件箱中显示。"
+        "title": "我的帖子收到的评论"
       },
       "mentions": {
-        "title": "提及和回复",
-        "body": "有人在帖子或评论中提及我，或回复我的评论时，在收件箱中显示。"
+        "title": "提及和回复"
       },
-      "title": "帖子通知",
-      "description": "收件箱中显示的内容。邮件在下方设置。",
       "error": "此更改未保存。请重试。"
+    },
+    "leave": {
+      "title": "不保存就离开？",
+      "body": "以下部分有未保存的更改：{{sections}}。",
+      "stay": "继续编辑",
+      "discard": "不保存就离开"
+    },
+    "security": {
+      "overview": {
+        "title": "保持安全"
+      },
+      "methods": {
+        "title": "登录方式",
+        "password": "密码"
+      },
+      "where": {
+        "title": "已登录的位置"
+      }
+    },
+    "alsoShared": {
+      "title": "其他共享内容",
+      "description": "在各自的资料旁设置，不在此页面。",
+      "body": "身体与尺码",
+      "linkPage": "链接页面",
+      "intimate": "私密资料",
+      "dating": "约会发现",
+      "members": "成员",
+      "onlyMe": "仅自己",
+      "anyoneWithLink": "任何拥有链接的人",
+      "off": "关闭",
+      "notSetUp": "未设置",
+      "optedInAdults": "已加入的 18+ 成员",
+      "hidden": "隐藏",
+      "optedInMembers": "同样加入的成员",
+      "change": "更改"
+    },
+    "datingStatus": {
+      "discoveryOn": "约会发现：已开启，同样加入的成员可以看到你。",
+      "discoveryOff": "约会发现：已关闭。",
+      "intimateNone": "私密资料：未设置。",
+      "intimateOn": "私密资料：已加入的 18+ 成员可见。",
+      "intimateOff": "私密资料：隐藏。"
+    },
+    "notifications": {
+      "caption": "按事件和渠道划分的通知",
+      "cellLabel": "{{event}}：{{channel}}",
+      "channels": {
+        "inbox": "收件箱",
+        "push": "此设备",
+        "email": "邮件"
+      },
+      "groups": {
+        "posts": "你的帖子"
+      },
+      "rows": {
+        "messages": "新消息",
+        "messagesHint": "邮件每天汇总一次未读消息。",
+        "reminders": "预订和证件提醒",
+        "tripInvites": "行程邀请",
+        "tripUpdates": "我的行程变更",
+        "eventUpdates": "我参加的活动变更",
+        "groupMentions": "在群组帖子中被提及",
+        "groupComments": "我的群组中的回复",
+        "communityComments": "社区中的回复",
+        "groupInvitations": "群组邀请",
+        "groupRequests": "我的加入申请的结果",
+        "business": "我代表的商家",
+        "contributions": "关于我的贡献的决定",
+        "payments": "付款确认"
+      },
+      "push": {
+        "on": "已开启。在上方选择接收哪些通知。",
+        "off": "已关闭。开启后才能使用\"此设备\"一栏。"
+      },
+      "quietInvalid": "安静时段的开始和结束时间必须不同。尚未保存。",
+      "emailLoadError": "无法加载邮件设置，因此\"邮件\"一栏暂时无法使用。",
+      "conflict": "你的邮件设置已在另一个会话中更改。已重新加载，请再改一次。",
+      "saved": "已保存。"
+    },
+    "saveBar": {
+      "unsaved": "未保存的更改：{{parts}}",
+      "saved": "已保存。",
+      "save": "保存更改"
     }
   },
   "map": {
@@ -5488,7 +5575,8 @@
       "mute": "静音",
       "unmute": "取消静音",
       "markRead": "标为已读",
-      "archive": "归档"
+      "archive": "归档",
+      "delete": "删除"
     },
     "search": "搜索",
     "searchEmpty": "无匹配结果。",
@@ -5585,7 +5673,17 @@
     "olderError": "无法加载更早的内容。请在下方重试。",
     "searchFailed": "搜索暂不可用。当前显示已加载内容中的匹配结果。",
     "groupTag": "群组",
-    "back": "返回收件箱"
+    "back": "返回收件箱",
+    "deleteRead": {
+      "action": "删除已读",
+      "title": "删除所有已读提醒？",
+      "body": "已读提醒将被永久删除。未读提醒和 SOS 提醒会保留。",
+      "confirm": "删除",
+      "done": "已删除提醒：{{count}}",
+      "failed": "无法删除提醒。"
+    },
+    "deleteAlert": "删除{{title}}",
+    "deleteAlertFailed": "无法删除该提醒。"
   },
   "extension": {
     "signInGate": {
@@ -5775,6 +5873,8 @@
       "title": "端到端加密",
       "ownChanged": "你的账户添加了新设备。如果不是你本人操作，请修改密码。",
       "changed": "{{name}} 的安全码已变更。对方在新设备上登录时会发生这种情况。",
+      "ownChangedShort": "你的账户添加了新设备。不是你本人？请修改密码。",
+      "changedShort": "{{name}} 的安全码已更改。",
       "verify": "验证",
       "dismiss": "关闭",
       "dialogTitle": "端到端加密",
@@ -7628,7 +7728,6 @@
       "profiles": "资料",
       "map": "地图",
       "allCities": "显示所有城市",
-      "profilesIntro": "已开启资料的18+会员。点击资料查看更多。",
       "mapIntro": "已收录的巡游地点，以及会员在线的大致区域。"
     },
     "layers": {
@@ -7646,10 +7745,9 @@
     },
     "intro": "在一个视图中查找所有列出的 寻欢 地点和选择加入的约会资料。人们仅以大致的城市区域出现；点使用其列出的坐标。",
     "safety": {
-      "body": "需要双方同意。共享位置仍然属于非参与者。检查当地法律，保护您的隐私，并制定退出计划。",
-      "guide": "阅读 寻欢 指南",
-      "health": "性健康指南",
-      "healthLead": "或查看"
+      "short": "在双方同意下见面，了解当地法律，并准备好脱身方案。",
+      "guideShort": "巡游指南",
+      "healthShort": "性健康"
     },
     "tabs": {
       "label": "寻欢 结果",
@@ -8036,11 +8134,8 @@
     },
     "saved": "电子邮件偏好已保存",
     "saveError": "无法保存电子邮件偏好。请重试。",
-    "title": "电子邮件更新",
-    "description": "选择你的动态邮件和更新。重要的账户和服务邮件仍会发送。",
     "loading": "正在加载电子邮件偏好…",
     "loadError": "无法加载电子邮件偏好。",
-    "activity": "动态邮件",
     "dmDigest": "每天给我发送未读消息摘要",
     "tripInvites": "收到旅行邀请时给我发邮件",
     "groupMentions": "在群组帖子中被提及时给我发邮件",
@@ -8050,9 +8145,6 @@
     "quietEnd": "安静时段结束",
     "activityBudget": "所有可选的动态邮件共享每个 UTC 日一封的上限。重要的账户邮件仍会发送。",
     "dmPrivacy": "推送通知单独设置。消息内容、群组名称和旅行详情只保留在应用内。",
-    "saveDelivery": "保存动态邮件设置",
-    "conflict": "这些设置已在另一个会话中更改。保存前请重新加载。",
-    "reload": "重新加载邮件设置",
     "topics": "通讯与更新",
     "availability": "通讯发送功能尚未开放。你现在可以确认订阅并保存选择。",
     "confirm": "请查看收件箱并确认订阅。未确认的订阅不会收到通讯。",
@@ -9069,5 +9161,9 @@
   "report": {
     "messageShareContext": "这个对话是端到端加密的。你的举报只会把这条消息和之前的 {{count}} 条分享给我们的审核团队。",
     "includeContext": "包含之前的 {{count}} 条消息"
+  },
+  "meetPeople": {
+    "datingLede": "已选择加入的成员，18岁以上。",
+    "datingFilter": "约会"
   }
 }

@@ -14,7 +14,8 @@
     "react-dom": "^19.3.1"
   },
   "overrides": {
-    "rollup": "2.80.0"
+    "rollup": "2.80.0",
+    "css-what@<8.1.0": "^8.1.0"
   },
   "devDependencies": {
     "@crxjs/vite-plugin": "^3.0.0",

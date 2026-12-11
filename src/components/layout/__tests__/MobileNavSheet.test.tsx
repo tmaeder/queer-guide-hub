@@ -32,11 +32,11 @@ vi.mock('@/components/auth/AuthDialog', () => ({ AuthDialog: () => null }));
 
 import { MobileNavSheet } from '../MobileNavSheet';
 
-function renderSheet(open = true, onOpenChange = vi.fn()) {
+function renderSheet(open = true, onOpenChange = vi.fn(), path = '/') {
   return {
     onOpenChange,
     ...render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={[path]}>
         <MobileNavSheet open={open} onOpenChange={onOpenChange} />
       </MemoryRouter>,
     ),
@@ -99,5 +99,58 @@ describe('MobileNavSheet', () => {
     expect(new Set(hrefs).size).toBe(hrefs.length);
     expect(hrefs).toContain('/history');
     expect(hrefs).toContain('/organizations');
+  });
+
+  // Lines are collapsed so the sheet fits a phone screen; the reader's own
+  // line opens. /events is a Going-out station but not one of that intent's
+  // activePrefixes, which is exactly the case the station match exists for.
+  it('opens the line the reader is on, and only that one', () => {
+    renderSheet(true, vi.fn(), '/events');
+    const goingOut = screen.getByRole('button', { name: /^Going out/ });
+    expect(goingOut).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: /^Travel/ })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
+    const events = document.querySelector('a[href="/events"]') as HTMLAnchorElement;
+    expect(events).toHaveAttribute('aria-current', 'page');
+    expect(events).toBeVisible();
+    expect(document.querySelector('a[href="/hotels"]')).not.toBeVisible();
+  });
+
+  it('toggles a line open and closed, one at a time', () => {
+    window.requestAnimationFrame = (cb: FrameRequestCallback) => (cb(0), 0);
+    Element.prototype.scrollIntoView = vi.fn();
+    renderSheet(true, vi.fn(), '/events');
+    const travel = screen.getByRole('button', { name: /^Travel/ });
+    fireEvent.click(travel);
+    expect(travel).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: /^Going out/ })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
+    expect(document.querySelector('a[href="/hotels"]')).toBeVisible();
+    fireEvent.click(travel);
+    expect(travel).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  // An intent whose own page is not one of its sections gets an Overview
+  // station; where a section IS that page (Meet → Meetups) it is not repeated.
+  it('adds the intent page as a station only when no section already is it', () => {
+    renderSheet(true);
+    expect(document.querySelector('a[href="/going-out"]')).not.toBeNull();
+    expect(document.querySelectorAll('a[href="/meet"]')).toHaveLength(1);
+  });
+
+  it('renders a one-station line as a plain link, not a disclosure', () => {
+    renderSheet(true);
+    expect(screen.queryByRole('button', { name: /^News/ })).toBeNull();
+    expect(screen.getByRole('link', { name: 'News' })).toHaveAttribute('href', '/news');
+  });
+
+  it('keeps support visible with every line collapsed', () => {
+    renderSheet(true);
+    expect(document.querySelector('a[href="/help"]')).toBeVisible();
+    expect(document.querySelector('a[href="/organizations"]')).toBeVisible();
   });
 });

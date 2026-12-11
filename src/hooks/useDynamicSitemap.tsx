@@ -50,6 +50,13 @@ export function useDynamicSitemap() {
         { label: 'Privacy Policy', to: '/privacy' },
         { label: 'Cookie Policy', to: '/cookies' },
         { label: 'DMCA', to: '/dmca' },
+        { label: 'Code Licence', to: '/code-licence' },
+        { label: 'Data and Content Licence', to: '/data-licence' },
+        { label: 'Trademark Policy', to: '/trademarks' },
+        { label: 'Code of Conduct', to: '/code-of-conduct' },
+        { label: 'Security Policy', to: '/security-policy' },
+        { label: 'Governance', to: '/governance' },
+        { label: 'Contributing', to: '/contributing' },
         { label: 'Accessibility', to: '/accessibility' },
       ];
 

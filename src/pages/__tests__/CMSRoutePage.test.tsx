@@ -17,7 +17,11 @@ function robotsContent() {
 describe('CMSRoutePage', () => {
   it('renders without crashing', () => {
     useCMSPageMock.mockReturnValue({ data: null, isLoading: false });
-    const { container } = render(<MemoryRouter><CMSRoutePage slug="about" /></MemoryRouter>);
+    const { container } = render(
+      <MemoryRouter>
+        <CMSRoutePage slug="about" />
+      </MemoryRouter>,
+    );
     expect(container).toBeTruthy();
   });
 
@@ -27,8 +31,53 @@ describe('CMSRoutePage', () => {
     // resolved — an unknown fixed route shipped the default title with a
     // live self-referential canonical and no robots tag.
     useCMSPageMock.mockReturnValue({ data: { page: null, notFound: true }, isLoading: false });
-    render(<MemoryRouter><CMSRoutePage slug="not-a-real-route" /></MemoryRouter>);
+    render(
+      <MemoryRouter>
+        <CMSRoutePage slug="not-a-real-route" />
+      </MemoryRouter>,
+    );
     expect(screen.getByText(/Page Not Found/i)).toBeInTheDocument();
     expect(robotsContent()).toBe('noindex,nofollow');
+  });
+
+  it('lists the licence and governance pages once, in their own section, and names the operator', () => {
+    const child = (slug: string, title: string) => ({ slug, title, subtitle: null });
+    useCMSPageMock.mockReturnValue({
+      data: {
+        page: { slug: 'legal', title: 'Legal Hub', subtitle: null, body_html: '' },
+        parent: null,
+        // The governance pages are children of /legal too; they must not also
+        // appear as cards among the policies.
+        children: [child('terms', 'Terms of Service'), child('governance', 'Governance')],
+        notFound: false,
+      },
+      isLoading: false,
+    });
+    render(
+      <MemoryRouter>
+        <CMSRoutePage slug="legal" />
+      </MemoryRouter>,
+    );
+    const hrefs = screen.getAllByRole('link').map((a) => a.getAttribute('href'));
+    expect(hrefs.filter((h) => h === '/governance')).toHaveLength(1);
+    expect(hrefs).toContain('/terms');
+    for (const slug of [
+      '/code-licence',
+      '/data-licence',
+      '/trademarks',
+      '/code-of-conduct',
+      '/security-policy',
+      '/governance',
+      '/contributing',
+    ]) {
+      expect(hrefs).toContain(slug);
+    }
+    // Every one of these links is on queer.guide now, none on GitHub.
+    const hosts = hrefs.map((h) => new URL(h ?? '', 'https://queer.guide').hostname);
+    expect(hosts).not.toContain('github.com');
+    expect(screen.getByRole('link', { name: 'Verein Querverbindung' })).toHaveAttribute(
+      'href',
+      '/verein',
+    );
   });
 });

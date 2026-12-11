@@ -987,6 +987,13 @@ export const AppRoutes = () => {
           <Route path="privacy" element={<CMSRoutePage slug="privacy" />} />
           <Route path="cookies" element={<CMSRoutePage slug="cookies" />} />
           <Route path="dmca" element={<CMSRoutePage slug="dmca" />} />
+          <Route path="code-licence" element={<CMSRoutePage slug="code-licence" />} />
+          <Route path="data-licence" element={<CMSRoutePage slug="data-licence" />} />
+          <Route path="trademarks" element={<CMSRoutePage slug="trademarks" />} />
+          <Route path="code-of-conduct" element={<CMSRoutePage slug="code-of-conduct" />} />
+          <Route path="security-policy" element={<CMSRoutePage slug="security-policy" />} />
+          <Route path="governance" element={<CMSRoutePage slug="governance" />} />
+          <Route path="contributing" element={<CMSRoutePage slug="contributing" />} />
           <Route path="news" element={<News />} />
           {/* Shows and episodes. An EPISODE keeps its /news/:slug
               page — 8,000+ of those URLs are already indexed, so a
@@ -1117,9 +1124,9 @@ export const AppRoutes = () => {
           <Route path="settings/notifications" element={<SettingsPage section="notifications" />} />
           <Route path="settings/travel" element={<SettingsPage section="travel" />} />
           <Route path="settings/display" element={<SettingsPage section="display" />} />
-          <Route path="settings/verification" element={<SettingsPage section="verification" />} />
+          <Route path="settings/verification" element={<LocalizedRedirect to="/settings/data" />} />
           <Route path="settings/data" element={<SettingsPage section="data" />} />
-          <Route path="settings/membership" element={<SettingsPage section="membership" />} />
+          <Route path="settings/membership" element={<LocalizedRedirect to="/settings/data" />} />
           <Route path="settings/:section" element={<SettingsPage />} />
           <Route path="profile/settings" element={<SettingsRedirect />} />
           {/* Legacy People routes preserve inbound links while Hub remains
