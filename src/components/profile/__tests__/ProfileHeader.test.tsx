@@ -24,9 +24,10 @@ vi.mock('@/components/profile/AvatarDisplay', () => ({ AvatarDisplay: () => <spa
 import { ProfileHeader } from '../ProfileHeader';
 import { trackForUser } from '@/components/transit/routeBulletMap';
 
-vi.mock('@/components/profile/AvatarDecor', () => ({
-  AvatarDecor: ({ children }: { children: React.ReactNode }) => children,
+const decor = vi.hoisted(() => ({
+  data: { flagIds: [] as string[], hanky: [] as { colorId: string; side: string }[] },
 }));
+vi.mock('@/hooks/useAvatarDecor', () => ({ useAvatarDecor: () => ({ data: decor.data }) }));
 
 const profile = {
   user_id: 'c7aef91f-774e-45d4-88ba-898994f76a36',
@@ -85,6 +86,43 @@ describe('ProfileHeader', () => {
     );
     expect(container.querySelector('[data-track]')).not.toBeNull();
     expect(container.querySelector('[data-flag-banner]')).toBeNull();
+  });
+
+  it('lines every worn hanky colour up under the banner, not on the avatar', () => {
+    decor.data = {
+      flagIds: ['rainbow-pride'],
+      hanky: [
+        { colorId: 'black', side: 'left' },
+        { colorId: 'red', side: 'right' },
+      ],
+    };
+    const { container } = render(
+      <MemoryRouter>
+        <ProfileHeader
+          profile={{ ...profile, identity_flags: ['rainbow-pride'] }}
+          isOwnProfile={false}
+        />
+      </MemoryRouter>,
+    );
+    decor.data = { flagIds: [], hanky: [] };
+    const line = screen.getByRole('list', { name: 'Hanky code' });
+    expect(line.querySelectorAll('li')).toHaveLength(2);
+    expect(line.textContent).toContain('Black');
+    expect(line.textContent).toContain('Left');
+    // The line follows the banner and comes before the avatar row.
+    const banner = container.querySelector('[data-flag-banner]')!;
+    expect(banner.compareDocumentPosition(line) & 4).toBeTruthy();
+    expect(container.querySelector('[data-avatar-pin]')).toBeNull();
+    expect(container.querySelector('[data-avatar-ring]')).toBeNull();
+  });
+
+  it('shows no hanky line when the viewer may see none', () => {
+    render(
+      <MemoryRouter>
+        <ProfileHeader profile={profile} isOwnProfile={false} />
+      </MemoryRouter>,
+    );
+    expect(screen.queryByRole('list', { name: 'Hanky code' })).toBeNull();
   });
 
   it('puts who the member is before the contact actions and explains them', () => {
