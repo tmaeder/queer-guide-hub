@@ -3906,13 +3906,10 @@
     "viewProfile": "Ver tu perfil",
     "sectionsLabel": "Secciones de configuración",
     "allSettings": "Toda la configuración",
-    "travel": {
-      "reviewSearch": "Revisar preferencias de búsqueda"
-    },
     "sections": {
       "profile": {
         "title": "Perfil",
-        "description": "Tu vibe, nombre, pronombres, bio y enlaces. Los datos se guardan automáticamente."
+        "description": "Tu vibe, nombre de usuario, nombre, pronombres, bio y enlaces. Los datos se guardan solos."
       },
       "identity": {
         "title": "Identidad",
@@ -3938,8 +3935,8 @@
         "description": "Preferencias que ordenan lugares y viajes para ti, y tu buzón de reservas."
       },
       "data": {
-        "title": "Tus datos",
-        "description": "Descarga todo lo que guardamos sobre ti o elimina tu cuenta."
+        "title": "Tu cuenta",
+        "description": "Tu nivel de autenticidad, una descarga de todo lo que guardamos sobre ti y la eliminación de tu cuenta."
       },
       "avatar": {
         "title": "Tu avatar",
@@ -3951,10 +3948,6 @@
       "display": {
         "title": "Idioma y pantalla",
         "description": "Idioma, moneda, tema y accesibilidad."
-      },
-      "verification": {
-        "title": "Verificación",
-        "description": "Tu nivel de autenticidad y en qué se basa."
       }
     },
     "groups": {
@@ -4000,7 +3993,7 @@
       "setUp": "Configurar una app de autenticación"
     },
     "sessions": {
-      "title": "Dónde has iniciado sesión",
+      "title": "Inicios de sesión",
       "body": "Cierra la sesión de un dispositivo que ya no usas o que no reconoces. Puede seguir conectado hasta una hora.",
       "loading": "Cargando inicios de sesión",
       "error": "No se pudieron cargar tus inicios de sesión.",
@@ -4068,9 +4061,6 @@
         "label": "Notificaciones discretas",
         "description": "Las notificaciones en la pantalla de bloqueo y los correos solo dicen «New notification»: sin nombres, sin texto de mensajes, y los correos llegan desde un remitente neutral. Abre la app para ver de qué se trata."
       },
-      "security": {
-        "title": "Inicio de sesión"
-      },
       "passkey": {
         "label": "Llave de acceso",
         "on": "Puedes iniciar sesión con tu cara, tu huella o el PIN de tu dispositivo.",
@@ -4086,6 +4076,11 @@
       "loginAlerts": {
         "label": "Avisarme por correo de nuevos inicios de sesión",
         "description": "Cuando alguien inicia sesión en tu cuenta desde un dispositivo que no has usado en 90 días. Con las notificaciones discretas activadas, el correo solo dice «New notification»."
+      },
+      "discreetStatus": {
+        "on": "Las notificaciones discretas están activadas.",
+        "off": "Las notificaciones discretas están desactivadas.",
+        "change": "Cambiar en Inicio de sesión y seguridad"
       }
     },
     "identity": {
@@ -4753,18 +4748,6 @@
       "confirm": "Confirma la nueva contraseña",
       "submit": "Actualizar contraseña"
     },
-    "mirror": {
-      "title": "Tus preferencias",
-      "description": "Lo que usamos para ordenar lugares, alojamientos y viajes para ti. Edita tus preferencias de viaje en Preferencias de viaje arriba; aquí puedes quitar cualquier cosa.",
-      "empty": "Aún no hay preferencias. Se van creando cuando <search>buscas</search> o planificas <trips>viajes</trips>.",
-      "budget": "Presupuesto",
-      "forgetBudget": "Olvidar la preferencia de presupuesto",
-      "accessibility": "Necesidades de accesibilidad",
-      "forgetNeed": "Olvidar {{need}}",
-      "accessibilityHint": "Solo tú las ves. Las usamos para ordenar y marcar lugares para ti, nunca en tu perfil.",
-      "travelPrefs": "Preferencias de viaje",
-      "edit": "Editar en Preferencias de viaje"
-    },
     "email": {
       "topics": {
         "newsletter": "Boletín",
@@ -4835,6 +4818,18 @@
       "body": "Tienes cambios sin guardar en: {{sections}}.",
       "stay": "Seguir editando",
       "discard": "Salir sin guardar"
+    },
+    "security": {
+      "overview": {
+        "title": "Mantenerte a salvo"
+      },
+      "methods": {
+        "title": "Métodos de inicio de sesión",
+        "password": "Contraseña"
+      },
+      "where": {
+        "title": "Dónde tienes la sesión iniciada"
+      }
     }
   },
   "map": {

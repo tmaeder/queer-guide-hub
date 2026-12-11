@@ -3906,13 +3906,10 @@
     "viewProfile": "Vedi il tuo profilo",
     "sectionsLabel": "Sezioni delle impostazioni",
     "allSettings": "Tutte le impostazioni",
-    "travel": {
-      "reviewSearch": "Rivedi le preferenze di ricerca"
-    },
     "sections": {
       "profile": {
         "title": "Profilo",
-        "description": "Vibe, nome, pronomi, bio e link. I dati si salvano automaticamente."
+        "description": "Il tuo vibe, nome utente, nome, pronomi, bio e link. I dati si salvano da soli."
       },
       "identity": {
         "title": "Identità",
@@ -3938,8 +3935,8 @@
         "description": "Preferenze che ordinano luoghi e viaggi per te, e la casella delle prenotazioni."
       },
       "data": {
-        "title": "I tuoi dati",
-        "description": "Scarica tutto ciò che conserviamo su di te o elimina il tuo account."
+        "title": "Il tuo account",
+        "description": "Il tuo livello di autenticità, il download di tutto ciò che conserviamo su di te e l’eliminazione dell’account."
       },
       "avatar": {
         "title": "Il tuo avatar",
@@ -3951,10 +3948,6 @@
       "display": {
         "title": "Lingua e visualizzazione",
         "description": "Lingua, valuta, tema e accessibilità."
-      },
-      "verification": {
-        "title": "Verifica",
-        "description": "Il tuo livello di autenticità e su cosa si basa."
       }
     },
     "groups": {
@@ -4000,7 +3993,7 @@
       "setUp": "Configura un’app di autenticazione"
     },
     "sessions": {
-      "title": "Dove hai effettuato l’accesso",
+      "title": "Accessi",
       "body": "Disconnetti un dispositivo che non usi più o che non riconosci. Potrebbe restare connesso fino a un’ora.",
       "loading": "Caricamento degli accessi",
       "error": "Impossibile caricare i tuoi accessi.",
@@ -4068,9 +4061,6 @@
         "label": "Notifiche discrete",
         "description": "Le notifiche sulla schermata di blocco e le email dicono solo «New notification»: niente nomi, niente testo dei messaggi, e le email arrivano da un mittente neutro. Apri l’app per vedere di cosa si tratta."
       },
-      "security": {
-        "title": "Accesso"
-      },
       "passkey": {
         "label": "Passkey",
         "on": "Puoi accedere con il volto, l’impronta digitale o il PIN del dispositivo.",
@@ -4086,6 +4076,11 @@
       "loginAlerts": {
         "label": "Inviami un’email per i nuovi accessi",
         "description": "Quando qualcuno accede al tuo account da un dispositivo che non usi da 90 giorni. Con le notifiche discrete attive, l’email dice solo «New notification»."
+      },
+      "discreetStatus": {
+        "on": "Le notifiche discrete sono attive.",
+        "off": "Le notifiche discrete sono disattivate.",
+        "change": "Modifica in Accesso e sicurezza"
       }
     },
     "identity": {
@@ -4753,18 +4748,6 @@
       "confirm": "Conferma la nuova password",
       "submit": "Aggiorna password"
     },
-    "mirror": {
-      "title": "Le tue preferenze",
-      "description": "Ciò che usiamo per ordinare luoghi, alloggi e viaggi per te. Modifica le preferenze di viaggio in Preferenze di viaggio qui sopra; qui puoi rimuovere qualsiasi cosa.",
-      "empty": "Ancora nessuna preferenza. Si formano quando <search>cerchi</search> o pianifichi <trips>viaggi</trips>.",
-      "budget": "Budget",
-      "forgetBudget": "Dimentica la preferenza di budget",
-      "accessibility": "Esigenze di accessibilità",
-      "forgetNeed": "Dimentica {{need}}",
-      "accessibilityHint": "Le vedi solo tu. Le usiamo per ordinare e segnalare i luoghi per te, mai sul tuo profilo.",
-      "travelPrefs": "Preferenze di viaggio",
-      "edit": "Modifica in Preferenze di viaggio"
-    },
     "email": {
       "topics": {
         "newsletter": "Newsletter",
@@ -4835,6 +4818,18 @@
       "body": "Hai modifiche non salvate in: {{sections}}.",
       "stay": "Continua a modificare",
       "discard": "Esci senza salvare"
+    },
+    "security": {
+      "overview": {
+        "title": "Restare al sicuro"
+      },
+      "methods": {
+        "title": "Metodi di accesso",
+        "password": "Password"
+      },
+      "where": {
+        "title": "Dove hai effettuato l’accesso"
+      }
     }
   },
   "map": {

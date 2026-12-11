@@ -3906,13 +3906,10 @@
     "viewProfile": "내 프로필 보기",
     "sectionsLabel": "설정 섹션",
     "allSettings": "전체 설정",
-    "travel": {
-      "reviewSearch": "검색 설정 검토"
-    },
     "sections": {
       "profile": {
         "title": "프로필",
-        "description": "분위기, 이름, 대명사, 소개, 링크. 자동으로 저장됩니다."
+        "description": "바이브, 사용자 이름, 이름, 대명사, 소개, 링크. 자동으로 저장돼요."
       },
       "identity": {
         "title": "정체성",
@@ -3938,8 +3935,8 @@
         "description": "장소와 여행 순위를 정하는 선호와 예약 메일함."
       },
       "data": {
-        "title": "내 데이터",
-        "description": "저장된 모든 정보를 내려받거나 계정을 삭제하세요."
+        "title": "내 계정",
+        "description": "내 신뢰 등급, 우리가 가진 모든 데이터 다운로드, 계정 삭제."
       },
       "avatar": {
         "title": "내 아바타",
@@ -3951,10 +3948,6 @@
       "display": {
         "title": "언어 및 표시",
         "description": "언어, 통화, 테마, 접근성."
-      },
-      "verification": {
-        "title": "인증",
-        "description": "나의 진위 레벨과 그 근거."
       }
     },
     "groups": {
@@ -4000,7 +3993,7 @@
       "setUp": "인증 앱 설정"
     },
     "sessions": {
-      "title": "로그인된 기기",
+      "title": "로그인 기록",
       "body": "더 이상 쓰지 않거나 알아볼 수 없는 기기에서 로그아웃하세요. 최대 1시간 동안 로그인 상태가 유지될 수 있어요.",
       "loading": "로그인 기록 불러오는 중",
       "error": "로그인 기록을 불러오지 못했어요.",
@@ -4068,9 +4061,6 @@
         "label": "눈에 띄지 않는 알림",
         "description": "잠금 화면 알림과 이메일에는 'New notification'만 표시돼요. 이름이나 메시지 내용은 없고, 이메일은 중립적인 발신자에게서 와요. 무슨 알림인지는 앱을 열어 확인하세요."
       },
-      "security": {
-        "title": "로그인"
-      },
       "passkey": {
         "label": "패스키",
         "on": "얼굴, 지문 또는 기기 PIN으로 로그인할 수 있어요.",
@@ -4086,6 +4076,11 @@
       "loginAlerts": {
         "label": "새 로그인을 이메일로 알려주기",
         "description": "90일 동안 사용하지 않은 기기에서 내 계정에 로그인하면 알려줘요. 눈에 띄지 않는 알림이 켜져 있으면 이메일에는 'New notification'만 표시돼요."
+      },
+      "discreetStatus": {
+        "on": "조용한 알림이 켜져 있어요.",
+        "off": "조용한 알림이 꺼져 있어요.",
+        "change": "로그인 및 보안에서 변경"
       }
     },
     "identity": {
@@ -4753,18 +4748,6 @@
       "confirm": "새 비밀번호 확인",
       "submit": "비밀번호 업데이트"
     },
-    "mirror": {
-      "title": "내 선호 설정",
-      "description": "장소, 숙소, 여행 순위를 정하는 데 쓰는 정보예요. 여행 선호 설정은 위의 여행 선호 설정에서 수정하고, 여기서는 무엇이든 삭제할 수 있어요.",
-      "empty": "아직 선호 설정이 없어요. <search>검색</search>하거나 <trips>여행</trips>을 계획하면 쌓여요.",
-      "budget": "예산",
-      "forgetBudget": "예산 선호 설정 삭제",
-      "accessibility": "접근성 요구 사항",
-      "forgetNeed": "{{need}} 삭제",
-      "accessibilityHint": "나만 볼 수 있어요. 장소 순위와 배지 표시에 쓰이고, 프로필에는 절대 표시되지 않아요.",
-      "travelPrefs": "여행 선호 설정",
-      "edit": "여행 선호 설정에서 수정"
-    },
     "email": {
       "topics": {
         "newsletter": "뉴스레터",
@@ -4835,6 +4818,18 @@
       "body": "저장하지 않은 변경 사항이 있어요: {{sections}}.",
       "stay": "계속 편집",
       "discard": "저장하지 않고 나가기"
+    },
+    "security": {
+      "overview": {
+        "title": "안전하게 지내기"
+      },
+      "methods": {
+        "title": "로그인 방법",
+        "password": "비밀번호"
+      },
+      "where": {
+        "title": "로그인된 곳"
+      }
     }
   },
   "map": {

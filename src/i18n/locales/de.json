@@ -3906,13 +3906,10 @@
     "viewProfile": "Dein Profil ansehen",
     "sectionsLabel": "Einstellungsbereiche",
     "allSettings": "Alle Einstellungen",
-    "travel": {
-      "reviewSearch": "Suchpräferenzen prüfen"
-    },
     "sections": {
       "profile": {
         "title": "Profil",
-        "description": "Vibe, Name, Pronomen, Bio und Links. Angaben werden automatisch gespeichert."
+        "description": "Vibe, Benutzername, Name, Pronomen, Bio und Links. Angaben werden automatisch gespeichert."
       },
       "identity": {
         "title": "Identität",
@@ -3938,8 +3935,8 @@
         "description": "Präferenzen, nach denen Orte und Reisen für dich sortiert werden, und dein Buchungs-Postfach."
       },
       "data": {
-        "title": "Deine Daten",
-        "description": "Lade alles herunter, was wir über dich speichern, oder lösche dein Konto."
+        "title": "Dein Konto",
+        "description": "Deine Echtheitsstufe, ein Download aller Daten, die wir über dich speichern, und das Löschen deines Kontos."
       },
       "avatar": {
         "title": "Dein Avatar",
@@ -3951,10 +3948,6 @@
       "display": {
         "title": "Sprache & Anzeige",
         "description": "Sprache, Währung, Design und Barrierefreiheit."
-      },
-      "verification": {
-        "title": "Verifizierung",
-        "description": "Deine Echtheits-Stufe und worauf sie beruht."
       }
     },
     "groups": {
@@ -4000,7 +3993,7 @@
       "setUp": "Authenticator-App einrichten"
     },
     "sessions": {
-      "title": "Wo du angemeldet bist",
+      "title": "Anmeldungen",
       "body": "Melde ein Gerät ab, das du nicht mehr nutzt oder nicht erkennst. Es kann bis zu einer Stunde angemeldet bleiben.",
       "loading": "Anmeldungen werden geladen",
       "error": "Deine Anmeldungen konnten nicht geladen werden.",
@@ -4068,9 +4061,6 @@
         "label": "Diskrete Benachrichtigungen",
         "description": "Benachrichtigungen auf dem Sperrbildschirm und E-Mails sagen nur „New notification“: keine Namen, kein Nachrichtentext, und E-Mails kommen von einem neutralen Absender. Öffne die App, um zu sehen, worum es geht."
       },
-      "security": {
-        "title": "Anmeldung"
-      },
       "passkey": {
         "label": "Passkey",
         "on": "Du kannst dich mit Gesicht, Fingerabdruck oder Geräte-PIN anmelden.",
@@ -4086,6 +4076,11 @@
       "loginAlerts": {
         "label": "Mir bei neuen Anmeldungen eine E-Mail senden",
         "description": "Wenn sich jemand von einem Gerät bei deinem Konto anmeldet, das du seit 90 Tagen nicht benutzt hast. Mit diskreten Benachrichtigungen sagt die E-Mail nur „New notification“."
+      },
+      "discreetStatus": {
+        "on": "Diskrete Benachrichtigungen sind an.",
+        "off": "Diskrete Benachrichtigungen sind aus.",
+        "change": "In Anmeldung & Sicherheit ändern"
       }
     },
     "identity": {
@@ -4753,18 +4748,6 @@
       "confirm": "Neues Passwort bestätigen",
       "submit": "Passwort aktualisieren"
     },
-    "mirror": {
-      "title": "Deine Präferenzen",
-      "description": "Damit ordnen wir Orte, Unterkünfte und Reisen für dich. Bearbeite Reisepräferenzen oben unter Reisepräferenzen; entfernen kannst du hier alles.",
-      "empty": "Noch keine Präferenzen. Sie entstehen, wenn du <search>suchst</search> oder <trips>Reisen</trips> planst.",
-      "budget": "Budget",
-      "forgetBudget": "Budgetpräferenz entfernen",
-      "accessibility": "Bedürfnisse zur Barrierefreiheit",
-      "forgetNeed": "{{need}} entfernen",
-      "accessibilityHint": "Nur du siehst diese Angaben. Wir nutzen sie, um Orte für dich zu ordnen und zu kennzeichnen, nie auf deinem Profil.",
-      "travelPrefs": "Reisepräferenzen",
-      "edit": "In Reisepräferenzen bearbeiten"
-    },
     "email": {
       "topics": {
         "newsletter": "Newsletter",
@@ -4835,6 +4818,18 @@
       "body": "Du hast ungespeicherte Änderungen in: {{sections}}.",
       "stay": "Weiter bearbeiten",
       "discard": "Ohne Speichern verlassen"
+    },
+    "security": {
+      "overview": {
+        "title": "Sicher bleiben"
+      },
+      "methods": {
+        "title": "Anmeldemethoden",
+        "password": "Passwort"
+      },
+      "where": {
+        "title": "Wo du angemeldet bist"
+      }
     }
   },
   "map": {

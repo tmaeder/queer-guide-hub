@@ -149,6 +149,9 @@ describe('settings page', () => {
     ['/settings?section=account', '/settings/security'],
     ['/settings?tab=dating', '/settings/dating'],
     ['/settings/account', '/settings/security'],
+    ['/settings/verification', '/settings/data'],
+    ['/settings?section=membership', '/settings/data'],
+    ['/settings?section=username', '/settings/profile'],
   ])('maps the legacy %s link to %s', async (source, target) => {
     renderAt(source);
     await waitFor(() => expect(screen.getByTestId('location').textContent).toBe(target));
