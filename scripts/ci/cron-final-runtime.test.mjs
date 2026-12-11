@@ -169,7 +169,7 @@ test('gate retry rechecks fresh snapshots after schema-cache stalls and still re
         if(path.pathname.endsWith('/gate_snapshots')){
           if(release&&++snapshots===1)return new Response('{"code":"PGRST002"}',{status:503});
           const result=[{gate:'fixture_gate',severity:'critical',failures:mode==='breached'?1:0,detail:{}}];
-          return Response.json([{result,computed_at:new Date(Date.now()-(mode==='stale'?3600000:0)).toISOString(),last_error:null}]);
+          return Response.json([{result,computed_at:new Date(Date.now()-(mode==='stale'?7200000:0)).toISOString(),last_error:null}]);
         }
         live++;return new Response('{"code":"57014"}',{status:500});
       };
