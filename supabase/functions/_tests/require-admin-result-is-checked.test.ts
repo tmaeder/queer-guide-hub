@@ -49,8 +49,9 @@ Deno.test('no function reads requireAdmin() as a boolean', async () => {
 
 Deno.test('requireAdmin returns a truthy Response for an unauthenticated request', async () => {
   const req = new Request('https://example.test/fn', { method: 'POST' })
-  // deno-lint-ignore no-explicit-any
-  const result = await requireAdmin(req, {} as any)
+  // No auth header, so requireAdmin answers before it touches the client.
+  const client = {} as unknown as Parameters<typeof requireAdmin>[1]
+  const result = await requireAdmin(req, client)
   assert(result instanceof Response)
   assertEquals(result.status, 401)
   // The whole defect: this is truthy, so `if (!result)` never rejects.
