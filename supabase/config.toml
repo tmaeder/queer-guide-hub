@@ -805,6 +805,11 @@ verify_jwt = false
 [functions.event-description-cleanup]
 verify_jwt = false
 
+# Recovered from the deployed bundle (v16); the handler gates on
+# requireInternalOrAdmin (internal cron secret or verified admin).
+[functions.organisation-description-cleanup]
+verify_jwt = false
+
 # Verified admins/internal callers or a short-lived hashed repair session.
 [functions.logo-review-ops]
 verify_jwt = false
