@@ -4785,6 +4785,8 @@
       "yes": "是",
       "no": "还没有",
       "met": "（已满足）",
+      "progress": "{{current}} / {{required}}",
+      "atLeast": "{{current}}（至少 {{required}}）",
       "open": "（尚未满足）",
       "level": {
         "0": "新成员",

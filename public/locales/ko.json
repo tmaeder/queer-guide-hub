@@ -4785,6 +4785,8 @@
       "yes": "예",
       "no": "아직",
       "met": "(충족)",
+      "progress": "{{current}} / {{required}}",
+      "atLeast": "{{current}} (최소 {{required}})",
       "open": "(아직 충족 안 됨)",
       "level": {
         "0": "새 회원",

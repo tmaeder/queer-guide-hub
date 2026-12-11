@@ -4825,6 +4825,8 @@
       "yes": "Да",
       "no": "Пока нет",
       "met": "(выполнено)",
+      "progress": "{{current}} из {{required}}",
+      "atLeast": "{{current}} (мин. {{required}})",
       "open": "(пока не выполнено)",
       "level": {
         "0": "Новый",

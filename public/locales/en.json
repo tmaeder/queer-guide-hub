@@ -5036,6 +5036,8 @@
       "yes": "Yes",
       "no": "Not yet",
       "met": "(met)",
+      "progress": "{{current}} of {{required}}",
+      "atLeast": "{{current}} (min. {{required}})",
       "open": "(not met yet)",
       "level": {
         "0": "New",
