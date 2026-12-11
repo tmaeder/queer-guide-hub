@@ -3824,7 +3824,9 @@
       "upsellTitle": "Die ganze Community sehen",
       "upsellBody": "Hier sind öffentliche Profile gelistet. Melde dich an, um Bios, Orte und Interessen zu sehen und ein Gespräch zu beginnen.",
       "signInToBrowse": "Zum Stöbern anmelden",
-      "filtersLabel": "Mitgliederfilter"
+      "filtersLabel": "Mitgliederfilter",
+      "signedOutEmptyTitle": "Melde dich an, um Mitglieder zu sehen",
+      "signedOutEmptyBody": "Mitgliederprofile sind sichtbar, sobald du angemeldet bist."
     },
     "friends": {
       "eyebrow": "Community",
@@ -4349,7 +4351,6 @@
       "loading": "Matching-Einstellungen werden geladen…",
       "loadError": "Matching-Einstellungen konnten nicht geladen werden.",
       "tryAgain": "Erneut versuchen",
-      "saved": "Gespeichert.",
       "saveError": "Matching-Einstellungen konnten nicht gespeichert werden. Bitte versuche es erneut.",
       "legend": "Matching-Einstellungen",
       "discovery": {
@@ -4389,9 +4390,6 @@
         "maxHeight": "Maximalgröße (cm)",
         "signalsNote": "Orientierungs-Labels, Pronomen und Pride-Flaggen bedeuten nie Anziehung. Coming-out-Status und Gesundheitsangaben sind nie Ranking-Signale. Ein Match ist nie eine Zustimmung zu einer Aktivität."
       },
-      "unsaved": "Ungespeicherte Änderungen",
-      "saving": "Wird gespeichert…",
-      "save": "Matching-Einstellungen speichern",
       "strength": {
         "any": "Egal",
         "preferred": "Bevorzugt",
@@ -4413,8 +4411,6 @@
         "text": "Über dich und was du suchst"
       },
       "toast": {
-        "saved": "Intimes Profil gespeichert",
-        "saveError": "Speichern fehlgeschlagen",
         "shown": "Intimes Profil für angemeldete Mitglieder sichtbar.",
         "hidden": "Intimes Profil verborgen. Deine Daten bleiben erhalten.",
         "deleted": "Intimes Profil gelöscht."
@@ -4439,10 +4435,10 @@
         "title": "Interessen & Grenzen",
         "description": "Standardmäßig privat. Deine Neins und Tabus werden niemandem angezeigt."
       },
-      "saving": "Wird gespeichert…",
       "hide": "Verbergen (Daten behalten)",
       "show": "Profil anzeigen",
-      "unsavedLabel": "Intimes Profil"
+      "unsavedLabel": "Intimes Profil",
+      "saveFailed": "Intimprofil wurde nicht gespeichert: {{reason}}"
     },
     "body": {
       "loading": "Körperprofil wird geladen",
@@ -4614,10 +4610,6 @@
         "family": "Familie",
         "title": "Reisestil"
       },
-      "toast": {
-        "saved": "Reisevorlieben gespeichert",
-        "saveFailed": "Speichern fehlgeschlagen"
-      },
       "safety": {
         "title": "Sicherheitsschwelle",
         "help": "Mindestwert beim LGBTQ+-Gleichstellungsindex für empfohlene Reiseziele",
@@ -4630,10 +4622,12 @@
       "homeCity": {
         "title": "Heimatstadt",
         "label": "Heimatstadt",
-        "help": "Wird als Standard-Abfahrtsort für Flug-, Bahn- und Buslinks verwendet"
+        "help": "Wird als Standard-Abfahrtsort für Flug-, Bahn- und Buslinks verwendet",
+        "suggested": "Vorschlag aus deiner Profiladresse. Noch nicht gespeichert.",
+        "keep": "Als Heimatstadt speichern"
       },
-      "saving": "Wird gespeichert...",
-      "save": "Reisevorlieben speichern"
+      "saved": "Gespeichert.",
+      "saveFailed": "Deine letzte Änderung wurde nicht gespeichert."
     },
     "dangerZone": {
       "dialog": {
@@ -4908,6 +4902,11 @@
       "emailLoadError": "E-Mail-Einstellungen konnten nicht geladen werden, daher ist die Spalte „E-Mail“ vorerst aus.",
       "conflict": "Deine E-Mail-Einstellungen wurden in einer anderen Sitzung geändert. Sie sind neu geladen; nimm deine Änderung noch einmal vor.",
       "saved": "Gespeichert."
+    },
+    "saveBar": {
+      "unsaved": "Nicht gespeicherte Änderungen: {{parts}}",
+      "saved": "Gespeichert.",
+      "save": "Änderungen speichern"
     }
   },
   "map": {

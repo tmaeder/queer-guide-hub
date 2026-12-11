@@ -3824,7 +3824,9 @@
       "upsellTitle": "Scopri tutta la community",
       "upsellBody": "Qui sono elencati i profili pubblici. Accedi per vedere biografie, luoghi, interessi e avviare una conversazione.",
       "signInToBrowse": "Accedi per esplorare",
-      "filtersLabel": "Filtri membri"
+      "filtersLabel": "Filtri membri",
+      "signedOutEmptyTitle": "Accedi per vedere i membri",
+      "signedOutEmptyBody": "I profili dei membri sono visibili dopo l'accesso."
     },
     "friends": {
       "eyebrow": "Community",
@@ -4349,7 +4351,6 @@
       "loading": "Caricamento delle preferenze di abbinamento…",
       "loadError": "Impossibile caricare le preferenze di abbinamento.",
       "tryAgain": "Riprova",
-      "saved": "Salvato.",
       "saveError": "Impossibile salvare le preferenze di abbinamento. Riprova.",
       "legend": "Preferenze di abbinamento",
       "discovery": {
@@ -4389,9 +4390,6 @@
         "maxHeight": "Altezza massima (cm)",
         "signalsNote": "Etichette di orientamento, pronomi e bandiere pride non implicano mai attrazione. Coming out e informazioni sulla salute non sono mai criteri di ordinamento. Un match non è mai consenso a una pratica."
       },
-      "unsaved": "Modifiche non salvate",
-      "saving": "Salvataggio…",
-      "save": "Salva le preferenze di abbinamento",
       "strength": {
         "any": "Indifferente",
         "preferred": "Preferito",
@@ -4413,8 +4411,6 @@
         "text": "Su di te e cosa cerchi"
       },
       "toast": {
-        "saved": "Profilo intimo salvato",
-        "saveError": "Impossibile salvare",
         "shown": "Profilo intimo visibile ai membri che l’hanno attivato.",
         "hidden": "Profilo intimo nascosto. I tuoi dati restano salvati.",
         "deleted": "Profilo intimo eliminato."
@@ -4439,10 +4435,10 @@
         "title": "Interessi e limiti",
         "description": "Privato per impostazione predefinita. I tuoi no e i tuoi limiti invalicabili non vengono mai mostrati a nessuno."
       },
-      "saving": "Salvataggio…",
       "hide": "Nascondi (mantieni i dati)",
       "show": "Mostra profilo",
-      "unsavedLabel": "Profilo intimo"
+      "unsavedLabel": "Profilo intimo",
+      "saveFailed": "Il profilo intimo non è stato salvato: {{reason}}"
     },
     "body": {
       "loading": "Caricamento del profilo fisico",
@@ -4614,10 +4610,6 @@
         "family": "In famiglia",
         "title": "Stile di viaggio"
       },
-      "toast": {
-        "saved": "Preferenze di viaggio salvate",
-        "saveFailed": "Salvataggio non riuscito"
-      },
       "safety": {
         "title": "Soglia di sicurezza",
         "help": "Punteggio minimo di uguaglianza LGBTQ+ per le destinazioni consigliate",
@@ -4630,10 +4622,12 @@
       "homeCity": {
         "title": "Città di residenza",
         "label": "Città di residenza",
-        "help": "Usata come partenza predefinita nei link per voli, treni e autobus"
+        "help": "Usata come partenza predefinita nei link per voli, treni e autobus",
+        "suggested": "Suggerita dall’indirizzo del tuo profilo. Non ancora salvata.",
+        "keep": "Salva come città di residenza"
       },
-      "saving": "Salvataggio...",
-      "save": "Salva preferenze di viaggio"
+      "saved": "Salvato.",
+      "saveFailed": "La tua ultima modifica non è stata salvata."
     },
     "dangerZone": {
       "dialog": {
@@ -4908,6 +4902,11 @@
       "emailLoadError": "Non è stato possibile caricare le impostazioni email, quindi la colonna Email è disattivata per ora.",
       "conflict": "Le tue impostazioni email sono cambiate in un’altra sessione. Sono state ricaricate; ripeti la modifica.",
       "saved": "Salvato."
+    },
+    "saveBar": {
+      "unsaved": "Modifiche non salvate: {{parts}}",
+      "saved": "Salvato.",
+      "save": "Salva modifiche"
     }
   },
   "map": {

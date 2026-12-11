@@ -31,12 +31,18 @@ vi.mock('@/hooks/useKinkTaxonomy', () => ({ useKinkTaxonomy: () => ({ data: unde
 vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: vi.fn() }) }));
 
 import { IntimateTab } from '../IntimateTab';
+import { SaveBar, SaveBarProvider } from '../settings/SaveBar';
 
 function wrap(node: React.ReactNode) {
   const qc = new QueryClient();
   return (
     <MemoryRouter>
-      <QueryClientProvider client={qc}>{node}</QueryClientProvider>
+      <QueryClientProvider client={qc}>
+        <SaveBarProvider>
+          {node}
+          <SaveBar />
+        </SaveBarProvider>
+      </QueryClientProvider>
     </MemoryRouter>
   );
 }
@@ -75,7 +81,10 @@ describe('IntimateTab', () => {
     expect(screen.getByRole('slider', { name: 'Age band' })).toBeInTheDocument();
     // Size/angle only apply to a penis.
     expect(screen.queryByRole('region', { name: 'Size' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+    // Saving goes through the Dating section's one Save bar, which stays away
+    // until something changes.
+    expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Save changes' })).toBeNull();
     expect(screen.getByRole('button', { name: /Hide/ })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Delete' })).toBeInTheDocument();
   });

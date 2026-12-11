@@ -1112,8 +1112,12 @@ export function buildSubmissionRow(item: FlyerScanItem, opts: BuildRowOpts = {})
   if (selectedVenueId) {
     const venue = matches.venue_candidates.find((v) => v.id === selectedVenueId);
     if (venue) {
-      if (type === 'event') data.venue_name = venue.name;
-      else data.name = venue.name;
+      if (type === 'event') {
+        data.venue_name = venue.name;
+        // The commit step links the event to this venue and takes its city and
+        // country from it; without the id only the address reached the event.
+        data.venue_id = venue.id;
+      } else data.name = venue.name;
       data.address = venue.address;
       data.city = venue.city;
       if (venue.city_id) data.city_id = venue.city_id;

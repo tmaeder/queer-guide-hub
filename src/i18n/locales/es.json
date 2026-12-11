@@ -3824,7 +3824,9 @@
       "upsellTitle": "Ver toda la comunidad",
       "upsellBody": "Aquí se muestran los perfiles públicos. Inicia sesión para ver biografías, ubicaciones, intereses y empezar una conversación.",
       "signInToBrowse": "Inicia sesión para explorar",
-      "filtersLabel": "Filtros de miembros"
+      "filtersLabel": "Filtros de miembros",
+      "signedOutEmptyTitle": "Inicia sesión para ver a los miembros",
+      "signedOutEmptyBody": "Los perfiles de los miembros se ven al iniciar sesión."
     },
     "friends": {
       "eyebrow": "Comunidad",
@@ -4349,7 +4351,6 @@
       "loading": "Cargando preferencias de coincidencia…",
       "loadError": "No se pudieron cargar las preferencias de coincidencia.",
       "tryAgain": "Intentar de nuevo",
-      "saved": "Guardado.",
       "saveError": "No se pudieron guardar las preferencias de coincidencia. Inténtalo de nuevo.",
       "legend": "Preferencias de coincidencia",
       "discovery": {
@@ -4389,9 +4390,6 @@
         "maxHeight": "Altura máxima (cm)",
         "signalsNote": "Las etiquetas de orientación, los pronombres y las banderas del orgullo nunca implican atracción. La salida del clóset y la información de salud nunca sirven para ordenar resultados. Una coincidencia nunca es consentimiento para una práctica."
       },
-      "unsaved": "Cambios sin guardar",
-      "saving": "Guardando…",
-      "save": "Guardar preferencias de coincidencia",
       "strength": {
         "any": "Cualquiera",
         "preferred": "Preferido",
@@ -4413,8 +4411,6 @@
         "text": "Sobre ti y lo que buscas"
       },
       "toast": {
-        "saved": "Perfil íntimo guardado",
-        "saveError": "No se pudo guardar",
         "shown": "Perfil íntimo visible para quienes lo activaron.",
         "hidden": "Perfil íntimo oculto. Tus datos se conservan.",
         "deleted": "Perfil íntimo eliminado."
@@ -4439,10 +4435,10 @@
         "title": "Intereses y límites",
         "description": "Privado por defecto. Tus noes y límites infranqueables nunca se muestran a nadie."
       },
-      "saving": "Guardando…",
       "hide": "Ocultar (conservar datos)",
       "show": "Mostrar perfil",
-      "unsavedLabel": "Perfil íntimo"
+      "unsavedLabel": "Perfil íntimo",
+      "saveFailed": "El perfil íntimo no se guardó: {{reason}}"
     },
     "body": {
       "loading": "Cargando perfil corporal",
@@ -4614,10 +4610,6 @@
         "family": "En familia",
         "title": "Estilo de viaje"
       },
-      "toast": {
-        "saved": "Preferencias de viaje guardadas",
-        "saveFailed": "No se pudo guardar"
-      },
       "safety": {
         "title": "Umbral de seguridad",
         "help": "Puntuación mínima de igualdad LGBTQ+ para los destinos recomendados",
@@ -4630,10 +4622,12 @@
       "homeCity": {
         "title": "Ciudad de residencia",
         "label": "Ciudad de residencia",
-        "help": "Se usa como origen predeterminado en los enlaces de vuelos, trenes y autobuses"
+        "help": "Se usa como origen predeterminado en los enlaces de vuelos, trenes y autobuses",
+        "suggested": "Sugerida a partir de la dirección de tu perfil. Aún no guardada.",
+        "keep": "Guardar como ciudad de origen"
       },
-      "saving": "Guardando...",
-      "save": "Guardar preferencias de viaje"
+      "saved": "Guardado.",
+      "saveFailed": "Tu último cambio no se guardó."
     },
     "dangerZone": {
       "dialog": {
@@ -4908,6 +4902,11 @@
       "emailLoadError": "No se pudieron cargar los ajustes de correo, así que la columna Correo está desactivada por ahora.",
       "conflict": "Tus ajustes de correo cambiaron en otra sesión. Se han recargado; vuelve a hacer el cambio.",
       "saved": "Guardado."
+    },
+    "saveBar": {
+      "unsaved": "Cambios sin guardar: {{parts}}",
+      "saved": "Guardado.",
+      "save": "Guardar cambios"
     }
   },
   "map": {
