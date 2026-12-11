@@ -1,5 +1,4 @@
 import React from 'react';
-import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
@@ -26,6 +25,7 @@ import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import type { Profile, UserFilters } from '@/hooks/useUserDirectoryQuery';
 import { useDatingMarks } from '@/hooks/useIntimateProfile';
 import { AvatarDecor } from '@/components/profile/AvatarDecor';
+import { PersonTile } from '@/components/people/PersonTile';
 
 interface UserDirectoryGridProps {
   profiles: Profile[] | undefined;
@@ -118,101 +118,89 @@ export const UserDirectoryGrid = ({
               : [];
 
             return (
-              <li key={profile.user_id} className="group relative h-full">
-                <Card className="flex h-full flex-col gap-4 p-4 transition-colors group-hover:bg-muted/40">
-                  <div className="flex items-center gap-4">
-                    <div className="relative shrink-0">
-                      <AvatarDecor userId={profile.user_id} size={56}>
-                        <Avatar className="h-14 w-14">
-                          <AvatarImage src={profile.avatar_url || undefined} alt="" />
-                          <AvatarFallback className="bg-foreground text-background text-lg font-semibold">
-                            {name.charAt(0).toUpperCase()}
-                          </AvatarFallback>
-                        </Avatar>
-                      </AvatarDecor>
-                      {profile.verified_identity && (
-                        <span
-                          aria-label="Verified"
-                          className="absolute -bottom-0.5 -right-0.5 inline-flex h-5 w-5 items-center justify-center rounded-full border-2 border-card bg-foreground text-background"
-                        >
-                          <Check size={10} />
-                        </span>
-                      )}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <h3 className="truncate text-title font-bold">{name}</h3>
-                      {meta.length > 0 && (
-                        <p className="truncate text-13 text-muted-foreground">{meta.join(' · ')}</p>
-                      )}
-                    </div>
-                    {isAuthed && (
-                      <div className="relative z-10 shrink-0">
-                        <StartConversationButton
-                          userId={profile.user_id}
-                          userName={name}
-                          variant="soft"
-                          iconOnly
-                        />
-                      </div>
+              <PersonTile
+                key={profile.user_id}
+                layout="row"
+                name={name}
+                href={`/user/${profile.user_id}`}
+                meta={meta.length > 0 ? meta.join(' · ') : null}
+                media={
+                  <>
+                    <AvatarDecor userId={profile.user_id} size={56}>
+                      <Avatar className="h-14 w-14">
+                        <AvatarImage src={profile.avatar_url || undefined} alt="" />
+                        <AvatarFallback className="bg-foreground text-background text-lg font-semibold">
+                          {name.charAt(0).toUpperCase()}
+                        </AvatarFallback>
+                      </Avatar>
+                    </AvatarDecor>
+                    {profile.verified_identity && (
+                      <span
+                        aria-label="Verified"
+                        className="absolute -bottom-0.5 -right-0.5 inline-flex h-5 w-5 items-center justify-center rounded-full border-2 border-card bg-foreground text-background"
+                      >
+                        <Check size={10} />
+                      </span>
                     )}
-                  </div>
+                  </>
+                }
+                corner={
+                  isAuthed ? (
+                    <StartConversationButton
+                      userId={profile.user_id}
+                      userName={name}
+                      variant="soft"
+                      iconOnly
+                    />
+                  ) : undefined
+                }
+              >
+                {isAuthed && profile.bio && (
+                  <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+                    {profile.bio}
+                  </p>
+                )}
 
-                  {isAuthed && profile.bio && (
-                    <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">
-                      {profile.bio}
-                    </p>
-                  )}
-
-                  {(chips.length > 0 || profile.is_business || dating) && (
-                    <div className="flex flex-wrap gap-1.5">
-                      {dating && (
-                        <LocalizedLink
-                          to={`/user/${profile.user_id}/dating`}
-                          className="relative z-10 no-underline"
-                        >
-                          <Badge variant="soft" className="gap-1 text-xs">
-                            <Heart size={12} aria-hidden />
-                            Dating
-                          </Badge>
-                        </LocalizedLink>
-                      )}
-                      {profile.is_business && (
+                {(chips.length > 0 || profile.is_business || dating) && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {dating && (
+                      <LocalizedLink
+                        to={`/user/${profile.user_id}/dating`}
+                        className="relative z-10 no-underline"
+                      >
                         <Badge variant="soft" className="gap-1 text-xs">
-                          <Briefcase size={12} aria-hidden />
-                          Business
+                          <Heart size={12} aria-hidden />
+                          Dating
                         </Badge>
-                      )}
-                      {chips.slice(0, 4).map(({ icon: Icon, label }) => (
-                        <Badge key={label} variant="soft" className="max-w-full gap-1 text-xs">
-                          {Icon && <Icon size={12} aria-hidden />}
-                          <span className="truncate">{label}</span>
-                        </Badge>
-                      ))}
-                    </div>
-                  )}
+                      </LocalizedLink>
+                    )}
+                    {profile.is_business && (
+                      <Badge variant="soft" className="gap-1 text-xs">
+                        <Briefcase size={12} aria-hidden />
+                        Business
+                      </Badge>
+                    )}
+                    {chips.slice(0, 4).map(({ icon: Icon, label }) => (
+                      <Badge key={label} variant="soft" className="max-w-full gap-1 text-xs">
+                        {Icon && <Icon size={12} aria-hidden />}
+                        <span className="truncate">{label}</span>
+                      </Badge>
+                    ))}
+                  </div>
+                )}
 
-                  {profile.website && (
-                    <a
-                      href={profile.website}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="relative z-10 mt-auto inline-flex items-center gap-1 self-start text-sm font-medium text-foreground"
-                    >
-                      Website
-                      <ExternalLink size={12} aria-hidden />
-                    </a>
-                  )}
-                </Card>
-                {/* Card-wide click target. Overlay sibling (not a wrapper) so the
-                    card's website link and message button are never nested inside
-                    an <a>. `no-underline` is load-bearing: `li a:not(.no-underline)`
-                    in index.css forces position:relative. */}
-                <LocalizedLink
-                  to={`/user/${profile.user_id}`}
-                  aria-label={name}
-                  className="absolute inset-0 rounded-container no-underline focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                />
-              </li>
+                {profile.website && (
+                  <a
+                    href={profile.website}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="relative z-10 mt-auto inline-flex items-center gap-1 self-start text-sm font-medium text-foreground"
+                  >
+                    Website
+                    <ExternalLink size={12} aria-hidden />
+                  </a>
+                )}
+              </PersonTile>
             );
           })}
         </ul>
