@@ -13,6 +13,8 @@ vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'viewer-1' } }
 const state = vi.hoisted(() => ({
   results: [] as MockResult[],
   calls: [] as Array<{ table: string; chain: Array<{ method: string; args: unknown[] }> }>,
+  rpc: {} as Record<string, unknown>,
+  rpcCalls: [] as Array<{ fn: string; args: unknown }>,
 }));
 
 vi.mock('@/integrations/supabase/client', () => ({
@@ -39,7 +41,10 @@ vi.mock('@/integrations/supabase/client', () => ({
       );
       return builder;
     },
-    rpc: () => Promise.resolve({ data: [], error: null }),
+    rpc(fn: string, args: unknown) {
+      state.rpcCalls.push({ fn, args });
+      return Promise.resolve({ data: state.rpc[fn] ?? [], error: null });
+    },
   },
 }));
 
@@ -64,6 +69,8 @@ function wrapper({ children }: { children: ReactNode }) {
 beforeEach(() => {
   state.results.length = 0;
   state.calls.length = 0;
+  state.rpc = {};
+  state.rpcCalls.length = 0;
 });
 
 describe('Static constants', () => {
@@ -176,4 +183,29 @@ describe('useUserDirectoryQuery', () => {
     await waitFor(() => expect(result.current.isError).toBe(true), { timeout: 8000 });
     expect((result.current.error as Error).message).toMatch(/Failed to load profiles/);
   }, 10000);
+
+  describe('useUserDirectoryQuery: ages', () => {
+    it('asks member_ages for the listed members and attaches only the ages it returns', async () => {
+      state.rpc.member_ages = [{ user_id: 'u1', age: 34 }];
+      withResults({
+        data: [
+          { user_id: 'u1', display_name: 'Alice' },
+          { user_id: 'u2', display_name: 'Bo' },
+        ],
+        error: null,
+      });
+      const { result } = renderHook(
+        () => useUserDirectoryQuery({ filters: { ...defaultUserFilters } }),
+        { wrapper },
+      );
+      await waitFor(() => expect(result.current.data).toBeDefined());
+      const call = state.rpcCalls.find((c) => c.fn === 'member_ages');
+      expect((call?.args as { p_user_ids: string[] }).p_user_ids).toEqual(
+        expect.arrayContaining(['u1', 'u2']),
+      );
+      const byId = Object.fromEntries(result.current.data!.map((p) => [p.user_id, p]));
+      expect(byId.u1.age).toBe(34);
+      expect(byId.u2).not.toHaveProperty('age');
+    });
+  });
 });

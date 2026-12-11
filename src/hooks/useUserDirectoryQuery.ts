@@ -9,6 +9,8 @@ export type Profile = {
   avatar_url?: string | null;
   pronouns?: string | null;
   age_range?: string | null;
+  /** Whole years, from member_ages: only for members who opted in and whose profile the viewer may see. */
+  age?: number | null;
   verified_identity?: boolean | null;
   user_mode?: string | null;
   is_business?: boolean | null;
@@ -236,6 +238,21 @@ export function useUserDirectoryQuery({ filters }: UseUserDirectoryQueryArgs) {
           );
           const at = (id: string) => rankIndex.get(id) ?? Number.MAX_SAFE_INTEGER;
           filteredData = [...filteredData].sort((a, b) => at(a.user_id) - at(b.user_id));
+        }
+      }
+
+      // Ages for the cards. date_of_birth is not selectable here, so member_ages
+      // derives the age server-side, only for members who opted in and whose
+      // full profile this viewer may see. A failure just leaves ages off.
+      if (user && filteredData.length > 0) {
+        const { data: ages, error: agesError } = await untypedRpc<
+          { user_id: string; age: number }[]
+        >('member_ages', { p_user_ids: filteredData.map((p) => p.user_id) });
+        if (!agesError && ages && ages.length > 0) {
+          const ageById = new Map(ages.map((a) => [a.user_id, a.age]));
+          filteredData = filteredData.map((p) =>
+            ageById.has(p.user_id) ? { ...p, age: ageById.get(p.user_id) } : p,
+          );
         }
       }
 

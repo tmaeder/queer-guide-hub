@@ -112,7 +112,13 @@ export const UserDirectoryGrid = ({
             const dating = !!datingIds?.has(profile.user_id);
             const name = profile.display_name || 'Anonymous member';
             const meta = isAuthed
-              ? [profile.gender_identity, profile.pronouns, profile.age_range]
+              ? [
+                  profile.gender_identity,
+                  profile.pronouns,
+                  typeof profile.age === 'number'
+                    ? t('profile.age', '{{age}} years', { age: profile.age })
+                    : null,
+                ]
                   .filter(Boolean)
                   .join(' · ')
               : '';

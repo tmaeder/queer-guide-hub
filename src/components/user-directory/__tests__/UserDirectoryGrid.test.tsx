@@ -112,13 +112,14 @@ describe('UserDirectoryGrid', () => {
       user_id: 'u1',
       display_name: 'Alex',
       pronouns: 'they/them',
-      age_range: '26-35',
+      age: 34,
       location: 'Berlin',
       gender_identity: 'Non-binary',
       occupation: 'Nurse',
     };
     const { unmount } = renderGrid([profile], { isAuthed: true });
-    expect(screen.getByText('Non-binary · they/them · 26-35')).toBeInTheDocument();
+    // No i18n instance in this suite, so the {{age}} placeholder stays unfilled.
+    expect(screen.getByText(/^Non-binary · they\/them · .*years$/)).toBeInTheDocument();
     expect(screen.getByText('Berlin')).toBeInTheDocument();
     expect(screen.getByText('Nurse')).toBeInTheDocument();
     unmount();
@@ -145,5 +146,13 @@ describe('UserDirectoryGrid', () => {
   it('returns null-safe when profiles is undefined', () => {
     renderGrid(undefined);
     expect(screen.queryByText(/no members found/i)).not.toBeInTheDocument();
+  });
+
+  it('leaves the age out when member_ages gave none', () => {
+    renderGrid([{ user_id: 'u1', display_name: 'Alex', pronouns: 'they/them' }], {
+      isAuthed: true,
+    });
+    expect(screen.getByText('they/them')).toBeInTheDocument();
+    expect(screen.queryByText(/years/)).not.toBeInTheDocument();
   });
 });
