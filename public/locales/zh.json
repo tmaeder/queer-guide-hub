@@ -5568,7 +5568,8 @@
       "mute": "静音",
       "unmute": "取消静音",
       "markRead": "标为已读",
-      "archive": "归档"
+      "archive": "归档",
+      "delete": "删除"
     },
     "search": "搜索",
     "searchEmpty": "无匹配结果。",
@@ -5665,7 +5666,17 @@
     "olderError": "无法加载更早的内容。请在下方重试。",
     "searchFailed": "搜索暂不可用。当前显示已加载内容中的匹配结果。",
     "groupTag": "群组",
-    "back": "返回收件箱"
+    "back": "返回收件箱",
+    "deleteRead": {
+      "action": "删除已读",
+      "title": "删除所有已读提醒？",
+      "body": "已读提醒将被永久删除。未读提醒和 SOS 提醒会保留。",
+      "confirm": "删除",
+      "done": "已删除提醒：{{count}}",
+      "failed": "无法删除提醒。"
+    },
+    "deleteAlert": "删除{{title}}",
+    "deleteAlertFailed": "无法删除该提醒。"
   },
   "extension": {
     "signInGate": {
