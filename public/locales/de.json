@@ -3885,7 +3885,7 @@
   },
   "settings": {
     "push": {
-      "title": "Reiseerinnerungen",
+      "title": "Push-Benachrichtigungen auf diesem Gerät",
       "body": "Erhalte eine Browser-Benachrichtigung 30 Minuten vor jeder Reservierung und erneut, wenn ein Pass- oder Visum-Datum näher rückt.",
       "turnOn": "Einschalten",
       "turnOff": "Ausschalten",
@@ -3926,7 +3926,7 @@
       },
       "security": {
         "title": "Anmeldung & Sicherheit",
-        "description": "Dein Handle, Passkey und Passwort."
+        "description": "Dein Handle, wie du dich anmeldest, wo du angemeldet bist, und Schutzschalter."
       },
       "notifications": {
         "title": "Benachrichtigungen",
@@ -4422,7 +4422,8 @@
       },
       "saving": "Wird gespeichert…",
       "hide": "Verbergen (Daten behalten)",
-      "show": "Profil anzeigen"
+      "show": "Profil anzeigen",
+      "unsavedLabel": "Intimes Profil"
     },
     "body": {
       "loading": "Körperprofil wird geladen",
@@ -4683,7 +4684,7 @@
       "vibeTitle": "Dein Vibe & wofür du hier bist",
       "descriptions": {
         "dating": "Wähle, wen du treffen möchtest. Deine optionalen intimen Angaben sehen nur Erwachsene, die sich dafür entschieden haben.",
-        "body": "Dein Körperbau, deine Altersgruppe, deine Größe und ein paar Zeilen über dich. Teil des intimen 18+-Profils."
+        "body": "Dein Körperbau, deine Größe, dein Gewicht, deine Maße und Kleidergrößen. Privat, außer du zeigst sie in deinem Profil. Der Shop filtert Angebote nach deinen Größen."
       }
     },
     "moderation": {
@@ -4827,6 +4828,12 @@
       "title": "Benachrichtigungen zu Beiträgen",
       "description": "Was in deinem Posteingang erscheint. E-Mails stellst du weiter unten ein.",
       "error": "Diese Änderung wurde nicht gespeichert. Versuche es noch einmal."
+    },
+    "leave": {
+      "title": "Ohne Speichern verlassen?",
+      "body": "Du hast ungespeicherte Änderungen in: {{sections}}.",
+      "stay": "Weiter bearbeiten",
+      "discard": "Ohne Speichern verlassen"
     }
   },
   "map": {

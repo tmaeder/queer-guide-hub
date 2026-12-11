@@ -201,13 +201,16 @@ function ProfileSettingsContent({
     ),
     body: t(
       'settings.editor.descriptions.body',
-      'Your build, age band, height and a few lines about you. Part of the 18+ intimate profile.',
+      'Your build, height, weight, measurements and clothing sizes. Private unless you show them on your profile. The shop uses your sizes to filter listings.',
     ),
     privacy: t(
       'settings.sections.privacy.description',
       'Who sees each part of your profile. Changes save automatically.',
     ),
-    security: t('settings.sections.security.description', 'Your handle, passkey and password.'),
+    security: t(
+      'settings.sections.security.description',
+      'Your handle, how you sign in, where you are signed in, and safety switches.',
+    ),
     notifications: t(
       'settings.sections.notifications.description',
       'What we send to your device and inbox.',
@@ -321,6 +324,8 @@ function ProfileSettingsContent({
       setSaveStatus('saving');
       const request = (async () => {
         // display_name is a derived mirror of username (DB trigger) — never written here.
+        // Nor are phone, website and age_range: no control edits them, so writing the
+        // values loaded with the page would overwrite a change made elsewhere since.
         const { error, errorKind } = await updateProfile({
           first_name: formData.first_name,
           last_name: formData.last_name,
@@ -331,10 +336,7 @@ function ProfileSettingsContent({
           // Filter to the known vocabulary on save — TS is the vocabulary, the
           // DB only caps cardinality.
           identity_flags: formData.identity_flags.slice(0, 8),
-          phone: formData.phone,
-          website: formData.website,
           date_of_birth: formData.date_of_birth || null,
-          age_range: formData.age_range,
           gender_identity: formData.gender_identity,
           sexual_orientation: formData.sexual_orientation,
           occupation: formData.occupation,
@@ -408,7 +410,14 @@ function ProfileSettingsContent({
     if (!hasUnsavedChanges || (await handleSave(false))) onClose?.();
   };
   const username = px?.username ?? null;
-  const autosaves = section === 'profile' || section === 'identity' || section === 'privacy';
+  // Sections whose controls write the autosaving form. Security is one: its
+  // discreet-notifications, quick-exit and sign-in-alert switches are
+  // privacy_settings, so they autosave too and must show that they did.
+  const autosaves =
+    section === 'profile' ||
+    section === 'identity' ||
+    section === 'privacy' ||
+    section === 'security';
   const editor =
     section === 'profile' ? (
       <>

@@ -3885,7 +3885,7 @@
   },
   "settings": {
     "push": {
-      "title": "Recordatorios de viaje",
+      "title": "Notificaciones push en este dispositivo",
       "body": "Recibe una notificación 30 minutos antes de cada reserva y cuando el pasaporte o visado esté por vencer.",
       "turnOn": "Activar",
       "turnOff": "Desactivar",
@@ -3926,7 +3926,7 @@
       },
       "security": {
         "title": "Inicio de sesión y seguridad",
-        "description": "Tu usuario, passkey y contraseña."
+        "description": "Tu usuario, cómo inicias sesión, dónde tienes la sesión iniciada e interruptores de seguridad."
       },
       "notifications": {
         "title": "Notificaciones",
@@ -4422,7 +4422,8 @@
       },
       "saving": "Guardando…",
       "hide": "Ocultar (conservar datos)",
-      "show": "Mostrar perfil"
+      "show": "Mostrar perfil",
+      "unsavedLabel": "Perfil íntimo"
     },
     "body": {
       "loading": "Cargando perfil corporal",
@@ -4683,7 +4684,7 @@
       "vibeTitle": "Tu vibe y lo que buscas aquí",
       "descriptions": {
         "dating": "Elige a quién quieres conocer. Tus detalles íntimos opcionales solo se muestran a personas adultas que lo hayan activado.",
-        "body": "Tu complexión, tu rango de edad, tu estatura y unas líneas sobre ti. Forma parte del perfil íntimo 18+."
+        "body": "Tu complexión, tu estatura, tu peso, tus medidas y tus tallas de ropa. Privado salvo que lo muestres en tu perfil. La tienda usa tus tallas para filtrar productos."
       }
     },
     "moderation": {
@@ -4827,6 +4828,12 @@
       "title": "Notificaciones de publicaciones",
       "description": "Lo que aparece en tu bandeja. El correo se configura más abajo.",
       "error": "Ese cambio no se guardó. Inténtalo de nuevo."
+    },
+    "leave": {
+      "title": "¿Salir sin guardar?",
+      "body": "Tienes cambios sin guardar en: {{sections}}.",
+      "stay": "Seguir editando",
+      "discard": "Salir sin guardar"
     }
   },
   "map": {

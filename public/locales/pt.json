@@ -3885,7 +3885,7 @@
   },
   "settings": {
     "push": {
-      "title": "Lembretes de viagem",
+      "title": "Notificações push neste dispositivo",
       "body": "Receba uma notificação 30 minutos antes de cada reserva e quando o passaporte ou visto estiver próximo do vencimento.",
       "turnOn": "Ativar",
       "turnOff": "Desativar",
@@ -3926,7 +3926,7 @@
       },
       "security": {
         "title": "Início de sessão e segurança",
-        "description": "O teu identificador, passkey e palavra-passe."
+        "description": "Seu identificador, como você entra, onde está conectado e opções de segurança."
       },
       "notifications": {
         "title": "Notificações",
@@ -4422,7 +4422,8 @@
       },
       "saving": "Salvando…",
       "hide": "Ocultar (manter dados)",
-      "show": "Mostrar perfil"
+      "show": "Mostrar perfil",
+      "unsavedLabel": "Perfil íntimo"
     },
     "body": {
       "loading": "Carregando perfil corporal",
@@ -4683,7 +4684,7 @@
       "vibeTitle": "Sua vibe e o que você busca aqui",
       "descriptions": {
         "dating": "Escolha quem você quer conhecer. Seus detalhes íntimos opcionais aparecem só para adultos que optaram por isso.",
-        "body": "Seu tipo físico, faixa etária, altura e algumas linhas sobre você. Parte do perfil íntimo 18+."
+        "body": "Seu tipo físico, altura, peso, medidas e tamanhos de roupa. Privado, a menos que você mostre no perfil. A loja usa seus tamanhos para filtrar os produtos."
       }
     },
     "moderation": {
@@ -4827,6 +4828,12 @@
       "title": "Notificações de posts",
       "description": "O que aparece na sua caixa de entrada. O e-mail é configurado mais abaixo.",
       "error": "Essa alteração não foi salva. Tente de novo."
+    },
+    "leave": {
+      "title": "Sair sem salvar?",
+      "body": "Você tem alterações não salvas em: {{sections}}.",
+      "stay": "Continuar editando",
+      "discard": "Sair sem salvar"
     }
   },
   "map": {
