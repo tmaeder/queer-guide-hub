@@ -425,12 +425,18 @@ async function tagLinkedContentHtml(env: Env, tagId: string, tagName: string): P
   const today = new Date().toISOString().slice(0, 10);
 
   const idsFor = async (entityType: string): Promise<string[]> => {
+    // Order by entity_id, never fetchRows' default id: the (tag_id, entity_id,
+    // entity_type) unique index then answers it directly. Ordered by id, Postgres
+    // walked the primary key and filtered. For `drag` (10 venues among 545k
+    // assignments) that took 23 s, hit PostgREST's 8 s timeout, and held every
+    // /tags/drag document for 8 s. Measured 2026-12-11: 23 s → 16 ms.
     const rows = await fetchRows(
       env,
       'unified_tag_assignments',
       'entity_id',
       `tag_id=eq.${tagId}&entity_type=eq.${entityType}`,
       ASSIGNMENT_FETCH,
+      'entity_id.asc',
     ).catch(() => []);
     return rows.map((r) => stringField(r, 'entity_id')).filter((v): v is string => Boolean(v));
   };

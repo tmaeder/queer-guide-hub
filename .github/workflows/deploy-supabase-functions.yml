@@ -128,7 +128,7 @@ jobs:
       # Catch entrypoint parse/type failures before replacing a live function.
       - name: Check enrichment and Foursquare entrypoints
         working-directory: supabase/functions
-        run: deno check --node-modules-dir=none enrich-venue/index.ts source-foursquare/index.ts source-foursquare-free/index.ts
+        run: deno check --node-modules-dir=none enrich-venue/index.ts source-foursquare/index.ts source-foursquare-free/index.ts organisation-description-cleanup/index.ts
 
       - name: Install Supabase CLI
         uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3
@@ -235,7 +235,7 @@ jobs:
           # Known narrowly shared modules have explicit consumers. Deploy them
           # without replacing unrelated, independently running importers.
           SHARED_CHANGED=$(git diff --name-only "$DIFF_BASE" HEAD | grep '^supabase/functions/_shared/' | grep -Ev '\.(test|spec)\.ts$' || true)
-          GLOBAL_SHARED_CHANGED=$(printf '%s\n' "$SHARED_CHANGED" | grep -Ev '^supabase/functions/_shared/(gayout-executor|pipeline-message|city-wikidata-match|redirect-inventory-manifest|logo-quality|logo-quality-worker|event-description)\.ts$' | sed '/^$/d' || true)
+          GLOBAL_SHARED_CHANGED=$(printf '%s\n' "$SHARED_CHANGED" | grep -Ev '^supabase/functions/_shared/(gayout-executor|pipeline-message|city-wikidata-match|redirect-inventory-manifest|logo-quality|logo-quality-worker|event-description|organisation-description)\.ts$' | sed '/^$/d' || true)
           # Other shared runtime modules retain the conservative full deploy.
           if [ "$REDEPLOY_ALL" = "true" ] || [ "${FORCE_REDEPLOY_ALL:-}" = "true" ] || [ -n "$GLOBAL_SHARED_CHANGED" ]; then
             echo "Redeploying every function (manual trigger, undetermined diff base, or shared code changed)."
@@ -258,8 +258,14 @@ jobs:
             CHANGED=$(printf '%s\nlogo-quality-repair\nenrich-logos\nlogo-review-ops\n' "$CHANGED" | sed '/^$/d' | sort -u)
           fi
 
+          # organisation-description imports event-description, so a change to
+          # either must redeploy organisation-description-cleanup too.
           if printf '%s\n' "$SHARED_CHANGED" | grep -Eq '^supabase/functions/_shared/event-description\.ts$'; then
-            CHANGED=$(printf '%s\nevent-description-cleanup\n' "$CHANGED" | sed '/^$/d' | sort -u)
+            CHANGED=$(printf '%s\nevent-description-cleanup\norganisation-description-cleanup\n' "$CHANGED" | sed '/^$/d' | sort -u)
+          fi
+
+          if printf '%s\n' "$SHARED_CHANGED" | grep -Eq '^supabase/functions/_shared/organisation-description\.ts$'; then
+            CHANGED=$(printf '%s\norganisation-description-cleanup\n' "$CHANGED" | sed '/^$/d' | sort -u)
           fi
 
           # Generated redirect definitions are read only by redirect-api,

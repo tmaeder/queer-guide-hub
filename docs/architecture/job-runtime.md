@@ -149,6 +149,80 @@ Per-job failures only warn there, because auto-pause already acts on them.
     `redirect_domain_provisioner`, `redirect_domain_instruction_mail`,
     `redirect_webhooks_dispatch`, `redirect_access_notifications`,
     `redirect_qr_assets_cleanup`.
+  - content repair (`99991797023709_job_runtime_content_repair.sql`):
+    `event_description_editorial`, `event_description_pending`,
+    `entity_location_completion`, `geo_address_drain`,
+    `venue_geocode_reverse`, `venue_geocode_forward`. Their bodies use number
+    and boolean values (`'batch_size',20`, `'source_repair',true`), so the
+    adopt function's expression arm now accepts number, boolean and null
+    literals beside quoted strings. A value that is anything else (a function
+    call, a cast, a concatenation, a subselect) still fails the match.
+    `organisation_description_*` stay on cron: production runs an
+    `organisation-description-cleanup` function with no source in the repo,
+    so its auth cannot be checked.
+  - the ingestion stage drains (`99991797023711_job_runtime_stage_drains.sql`):
+    `news_drain_validate`, `news_drain_dedup`, `city_drain_normalize`,
+    `city_drain_validate`, `city_drain_dedup`, `mp_drain_quality`,
+    `mp_drain_relevance_backlog`, `mp_drain_relevance_fresh`,
+    `pipeline_dlq_consumer`, `pipeline_geo_validate`. The first eight are
+    backstops: their old command posted only while
+    `ingestion_domain_backstop_allowed('<domain>')` or
+    `city_ingestion_backstop_allowed()` held. The gate moves into a `body_fn`
+    per domain (`job_body_backstop_news`, `_marketplace`, `_city`) that
+    returns `{}` while the backstop is open and NULL while it is closed, so a
+    closed backstop enqueues nothing, as before.
+  - the LLM and enrichment workers
+    (`99991797023712_job_runtime_enrichment_workers.sql`):
+    `tag_enrichment_sweep`, `tag_prose_pass`, `personality_adult_links`,
+    `personality_extract_from_bio`, `village_agentic_enrich`,
+    `wf_enrich_country_stats`. `classify_new_content` stays on cron: it posts
+    once per table, so it is four jobs, not one.
+  - internal ops and reference-data refreshes
+    (`99991797023713_job_runtime_ops_refreshes.sql`):
+    `github_notifications_poller_5min`, `shared_mobility_refresh`, the three
+    `feedback_*` sweeps, `sync_supabase_advisors_hourly`, `tgeu_tmm_import`,
+    `airport_service_refresh`.
+  - member messaging and social posting
+    (`99991797023715_job_runtime_member_messaging.sql`): `push_realtime`,
+    `push_doc_expiry`, `dm_digest`, `trip_nudges_daily`, `bluesky_bot_post`,
+    `bluesky_mentions`. These run at most once: a claim increments
+    `attempts`, and with the default `max_attempts = 1` neither an expired
+    lease nor a failure is ever requeued, so a lost run closes `partial` and
+    is never sent again. A postcondition fails if one of them is given
+    retries.
+  - repair and backfill workers
+    (`99991797023716_job_runtime_repair_backfills.sql`): `logo_quality_repair`,
+    `marketplace_variant_backfill`, `outxout_official_dates_continue`,
+    `outxout_official_dates_weekly`. `review_jev` stays on cron: its body
+    carries the cron run's own `run_id`, so it is not a literal body.
+  - the DAG engine's scheduled entry points
+    (`99991797023718_job_runtime_dag_engine.sql`): `workflow_dispatcher_1min`
+    (priority 10; the only consumer of `pipeline_steps`, so the stepper for
+    every DAG) and `lavenderatlas_weekly_sync`. A dispatcher firing while the
+    previous dispatch is still open is skipped rather than run beside it.
+  - the two fan-out commands, split (`99991797022327_job_runtime_fanout_split.sql`).
+    A runtime job is one call, so `news_orphan_reclaim` (two functions per
+    firing) keeps `pipeline-enrich-news` and gains `news_quality_reclaim` for
+    `pipeline-quality-enhance`, and `classify_new_content` (one call per
+    table) keeps `venues` and gains `classify_new_content_events`,
+    `_personalities` and `_marketplace`. Each part keeps its parent's
+    schedule. A postcondition refuses a half-split, which would drop a call
+    or make one twice. Rolling back means reverting the parent and disabling
+    its parts.
+  - `review_jev` (`99991797022651_job_runtime_review_jev.sql`). Its cron
+    passed the run row's id in the body, and `review-automation` closes that
+    row itself with its own status, counts and reason. On the runtime it
+    reads the id from the `X-Automation-Run-Id` header job-runner sends
+    (`review-automation/run-id.ts`). `job_finish` closes a run row only while
+    `finished_at` is null, so the function's outcome is kept and `job_finish`
+    fills in only when the function never reached its own update.
+- Every target must accept the internal secret the runner sends.
+  `_tests/job-runtime-targets-accept-internal-secret.test.ts` reads every
+  function a job runtime migration names and fails if its source never
+  reaches `requireInternalOrAdmin`, `requireAdmin` or `hasInternalSecret`, or
+  if it has no source in the repository. It reads the function's files and,
+  one level deep, the `_shared` modules they import, since some functions
+  authenticate through a shared server (`serveEnrichment`).
 - **Next:** adopt the rest of the HTTP-dispatching automations, family by
   family, comparing each family's partial rate and duration before and after.
 - **Later:**

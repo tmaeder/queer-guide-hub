@@ -13,7 +13,6 @@ import { StatusBar } from '@/components/status/StatusBar';
 import { FlagBanner } from '@/components/profile/FlagBanner';
 import { HANKY_CODE, knownFlags } from '@/lib/flags';
 import { publicDisplayName } from '@/lib/displayName';
-import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { useTranslation } from 'react-i18next';
 import type { UserStatus } from '@/hooks/useStatus';
 import { TRACK_BG, trackForUser, type Track } from '@/components/transit/routeBulletMap';
@@ -206,16 +205,7 @@ export function ProfileHeader({
           </div>
 
           {(isOwnProfile || previewing) && (
-            <div className="flex flex-wrap items-center gap-2">
-              {isOwnProfile && (
-                <Button asChild>
-                  <LocalizedLink to="/settings/profile">
-                    {t('profile.editProfile', 'Edit profile')}
-                  </LocalizedLink>
-                </Button>
-              )}
-              {tools}
-            </div>
+            <div className="flex flex-wrap items-center gap-2">{tools}</div>
           )}
         </div>
 

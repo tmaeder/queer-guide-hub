@@ -32,7 +32,19 @@ const callGates = () =>
     body: '{}',
   })
 
-let res = await callGates()
+// THE SNAPSHOT IS READ FIRST (2026-12-11, 99991797022242). The hourly
+// gate_snapshots_refresh cron computes this function with a 240s budget, the
+// same way it already serves release_gate_checks below. readGateSnapshot()
+// returns null when the row is missing, older than 90 minutes or its last
+// refresh failed, and the function is then called live exactly as before, so a
+// snapshot can only make this gate faster, never laxer.
+//
+// Why it is needed even after 99991797011897's cheaper arm applies: on
+// 2026-12-11 a 1M-row generate_series took 6,056 ms on prod (CPU starved by a
+// concurrent bulk dedup cleanup), and the cheaper arm still measured 2.9-3.8s
+// against the 8s service_role ceiling. Its floor is ~45k block touches, so no
+// equivalent SQL leaves real headroom while the instance is that loaded.
+let res = (await readGateSnapshot(BASE, KEY, 'trust_safety_gate_status')) ?? (await callGates())
 
 // A gate script has THREE outcomes and only two are about the gate: it passed,
 // it was breached, or IT WAS NEVER EVALUATED. The third must read as neither of
@@ -93,7 +105,8 @@ if (notEvaluated(res)) {
   )
   await new Promise((r) => setTimeout(r, RETRY_DELAY_MS))
   const t0 = Date.now()
-  res = await callGates()
+  // A snapshot may have landed during the delay (the refresh runs at :33).
+  res = (await readGateSnapshot(BASE, KEY, 'trust_safety_gate_status')) ?? (await callGates())
   console.warn(
     `⚠ retry ${res.ok ? 'SUCCEEDED' : 'FAILED'} after ${Date.now() - t0}ms. If it FAILED, the ` +
       'database was busy for >30s or the function has genuinely regressed — measure it on a quiet ' +
@@ -159,8 +172,8 @@ if (failedHigh.length > 0) {
 // under the 8s statement_timeout PostgREST inherits from `authenticator`. Both
 // reasons, and the measurements behind them, are in that file's header.
 //
-// Everything left in this script is a table count that answers in well under a
-// second, which is what keeps this a required check.
+// Everything left in this script is a table count. Both RPCs are normally read
+// from gate_snapshots; the live fallback is what has to fit the 8s ceiling.
 
 if (failedCritical.length > 0) {
   const names = failedCritical.map((g) => g.gate)

@@ -10,6 +10,8 @@ const state = vi.hoisted(() => ({
   matches: [] as Array<{ id: string }>,
 }));
 
+// The similar-members rail has its own suite; here it is out of scope.
+vi.mock('@/components/people/SimilarMembersRail', () => ({ SimilarMembersRail: () => null }));
 vi.mock('@/hooks/useFriendIds', () => ({ useOnlineFriends: () => null }));
 vi.mock('@/hooks/useStartDirectConversation', () => ({
   useStartDirectConversation: () => ({ start: vi.fn(), pendingId: null }),
