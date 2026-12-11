@@ -3,7 +3,7 @@
 -- The directory reads profiles directly under RLS, and date_of_birth is not a
 -- column `authenticated` may select (it is never-public PII). This returns
 -- only the derived age, for exactly the members get_public_profile_safe would
--- give it to (99991797019168):
+-- give it to (99991797025779):
 --   * the member opted in: privacy_settings.age_visibility = 'public', and
 --   * the viewer may see the full profile: profile_visibility public, or
 --     community for a signed-in viewer, or friends for a friend.
