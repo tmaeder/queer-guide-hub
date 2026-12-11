@@ -4352,7 +4352,6 @@
       "loading": "Chargement des préférences de matching…",
       "loadError": "Impossible de charger les préférences de matching.",
       "tryAgain": "Réessayer",
-      "saved": "Enregistré.",
       "saveError": "Impossible d’enregistrer les préférences de matching. Réessaie.",
       "legend": "Préférences de matching",
       "discovery": {
@@ -4392,9 +4391,6 @@
         "maxHeight": "Taille maximale (cm)",
         "signalsNote": "Les labels d’orientation, les pronoms et les drapeaux des fiertés n’impliquent jamais une attirance. Le coming out et les infos de santé ne servent jamais au classement. Un match n’est jamais un consentement à une pratique."
       },
-      "unsaved": "Modifications non enregistrées",
-      "saving": "Enregistrement…",
-      "save": "Enregistrer les préférences de matching",
       "strength": {
         "any": "Peu importe",
         "preferred": "Préféré",
@@ -4416,8 +4412,6 @@
         "text": "À propos et ce que tu cherches"
       },
       "toast": {
-        "saved": "Profil intime enregistré",
-        "saveError": "Enregistrement impossible",
         "shown": "Profil intime visible par les membres qui l’ont activé.",
         "hidden": "Profil intime masqué. Tes données sont conservées.",
         "deleted": "Profil intime supprimé."
@@ -4442,10 +4436,10 @@
         "title": "Envies et limites",
         "description": "Privé par défaut. Tes refus et tes limites absolues ne sont jamais montrés à personne."
       },
-      "saving": "Enregistrement…",
       "hide": "Masquer (garder les données)",
       "show": "Afficher le profil",
-      "unsavedLabel": "Profil intime"
+      "unsavedLabel": "Profil intime",
+      "saveFailed": "Le profil intime n’a pas été enregistré : {{reason}}"
     },
     "body": {
       "loading": "Chargement du profil corporel",
@@ -4617,10 +4611,6 @@
         "family": "En famille",
         "title": "Style de voyage"
       },
-      "toast": {
-        "saved": "Préférences de voyage enregistrées",
-        "saveFailed": "Échec de l’enregistrement"
-      },
       "safety": {
         "title": "Seuil de sécurité",
         "help": "Score minimal d’égalité LGBTQ+ pour les destinations recommandées",
@@ -4633,10 +4623,12 @@
       "homeCity": {
         "title": "Ville de résidence",
         "label": "Ville de résidence",
-        "help": "Sert de point de départ par défaut pour les liens vers les vols, trains et bus"
+        "help": "Sert de point de départ par défaut pour les liens vers les vols, trains et bus",
+        "suggested": "Suggéré d’après l’adresse de ton profil. Pas encore enregistré.",
+        "keep": "Enregistrer comme ville d’origine"
       },
-      "saving": "Enregistrement...",
-      "save": "Enregistrer les préférences de voyage"
+      "saved": "Enregistré.",
+      "saveFailed": "Ta dernière modification n’a pas été enregistrée."
     },
     "dangerZone": {
       "dialog": {
@@ -4911,6 +4903,11 @@
       "emailLoadError": "Les réglages e-mail n’ont pas pu être chargés ; la colonne E-mail est désactivée pour l’instant.",
       "conflict": "Tes réglages e-mail ont changé dans une autre session. Ils sont rechargés ; refais ta modification.",
       "saved": "Enregistré."
+    },
+    "saveBar": {
+      "unsaved": "Modifications non enregistrées : {{parts}}",
+      "saved": "Enregistré.",
+      "save": "Enregistrer les modifications"
     }
   },
   "map": {

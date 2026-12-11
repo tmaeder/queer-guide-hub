@@ -4588,7 +4588,6 @@
       "loading": "Loading matching preferences…",
       "loadError": "Matching preferences could not be loaded.",
       "tryAgain": "Try again",
-      "saved": "Saved.",
       "saveError": "Could not save matching preferences. Please try again.",
       "legend": "Matching preferences",
       "discovery": {
@@ -4628,9 +4627,6 @@
         "maxHeight": "Maximum height (cm)",
         "signalsNote": "Orientation labels, pronouns and pride flags never imply attraction. Coming-out status and health information are never ranking signals. A match is never consent to an activity."
       },
-      "unsaved": "Unsaved changes",
-      "saving": "Saving…",
-      "save": "Save matching preferences",
       "strength": {
         "any": "Any",
         "preferred": "Prefer",
@@ -4652,8 +4648,6 @@
         "text": "About and looking for"
       },
       "toast": {
-        "saved": "Intimate profile saved",
-        "saveError": "Could not save",
         "shown": "Intimate profile visible to opted-in users.",
         "hidden": "Intimate profile hidden. Your data is preserved.",
         "deleted": "Intimate profile deleted."
@@ -4678,10 +4672,10 @@
         "title": "Interests & boundaries",
         "description": "Private by default. Your no's and hard limits are never shown to anyone."
       },
-      "saving": "Saving…",
       "hide": "Hide (keep data)",
       "show": "Show profile",
-      "unsavedLabel": "Intimate profile"
+      "unsavedLabel": "Intimate profile",
+      "saveFailed": "Intimate profile did not save: {{reason}}"
     },
     "body": {
       "loading": "Loading body profile",
@@ -4853,10 +4847,6 @@
         "family": "Family",
         "title": "Travel Style"
       },
-      "toast": {
-        "saved": "Travel preferences saved",
-        "saveFailed": "Failed to save"
-      },
       "safety": {
         "title": "Safety Threshold",
         "help": "Minimum LGBTQ+ equality score for recommended destinations",
@@ -4869,10 +4859,12 @@
       "homeCity": {
         "title": "Home City",
         "label": "Home city",
-        "help": "Used as the default origin for flight, rail and bus deep-links"
+        "help": "Used as the default origin for flight, rail and bus deep-links",
+        "suggested": "Suggested from your profile address. Not saved yet.",
+        "keep": "Save as home city"
       },
-      "saving": "Saving...",
-      "save": "Save Travel Preferences"
+      "saved": "Saved.",
+      "saveFailed": "Your last change did not save."
     },
     "dangerZone": {
       "dialog": {
@@ -5147,6 +5139,11 @@
       "emailLoadError": "Email settings could not load, so the Email column is off for now.",
       "conflict": "Your email settings changed in another session. They are reloaded; make your change again.",
       "saved": "Saved."
+    },
+    "saveBar": {
+      "unsaved": "Unsaved changes: {{parts}}",
+      "saved": "Saved.",
+      "save": "Save changes"
     }
   },
   "map": {
