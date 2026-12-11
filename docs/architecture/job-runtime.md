@@ -132,6 +132,11 @@ Per-job failures only warn there, because auto-pause already acts on them.
     Before: 488 of 2,317 runs closed `partial` over 14 days. These functions
     take a webhook secret or, failing that, the internal secret the runner
     sends.
+  - images and logos (`99991797009877_job_runtime_images_logos.sql`):
+    `marketplace_image_mirror`, `marketplace_image_upscale`,
+    `image_phash_backfill`, `venue_image_metadata`, the four `enrich_logos_*`
+    jobs, `country_image_health` and `backfill-cities-images`. Before: 1,057
+    of 5,775 runs closed `partial` over 14 days.
 - **Next:** adopt the rest of the HTTP-dispatching automations, family by
   family, comparing each family's partial rate and duration before and after.
 - **Later:**

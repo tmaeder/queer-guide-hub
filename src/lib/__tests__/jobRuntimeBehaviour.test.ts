@@ -24,6 +24,7 @@ const MIG_E = resolve(
   'supabase/migrations/99991797009132_job_runtime_prideplaces_continue.sql',
 );
 const MIG_F = resolve(ROOT, 'supabase/migrations/99991797009704_job_runtime_truth_engines.sql');
+const MIG_G = resolve(ROOT, 'supabase/migrations/99991797009877_job_runtime_images_logos.sql');
 const STUBS = resolve(__dirname, 'fixtures/jobRuntimeStubs.sql');
 
 let db: PGlite;
@@ -128,6 +129,23 @@ beforeAll(async () => {
       'city-agentic-enrich',
       legacyCommand('city-agentic-enrich', '{"batch_limit": 5}', 120000),
     ],
+    // Images and logos (99991797009877): two automations share enrich-logos,
+    // and one slug carries hyphens.
+    [
+      'enrich_logos_venues',
+      'enrich-logos',
+      legacyCommand('enrich-logos', '{"table": "venues", "batch_size": 100}', 250000),
+    ],
+    [
+      'enrich_logos_events',
+      'enrich-logos',
+      legacyCommand('enrich-logos', '{"table": "events", "batch_size": 100}', 250000),
+    ],
+    [
+      'backfill-cities-images',
+      'backfill-cities-images',
+      legacyCommand('backfill-cities-images', '{"batch_size":50}', 120000),
+    ],
     // Posts once per running scan row with a per-row body (99991797009132).
     [
       'prideplaces_scan_continue',
@@ -153,6 +171,7 @@ beforeAll(async () => {
   const d = readFileSync(MIG_D, 'utf8');
   const e = readFileSync(MIG_E, 'utf8');
   const f = readFileSync(MIG_F, 'utf8');
+  const g = readFileSync(MIG_G, 'utf8');
   await db.query(
     `update public.admin_automations set conditions = '{"voice":"compact"}' where slug = 'city_agentic_enrich'`,
   );
@@ -162,6 +181,7 @@ beforeAll(async () => {
   await db.exec(d);
   await db.exec(e);
   await db.exec(f);
+  await db.exec(g);
   // Applied twice on purpose: a migration must compose with itself.
   await db.exec(a);
   await db.exec(b);
@@ -169,6 +189,7 @@ beforeAll(async () => {
   await db.exec(d);
   await db.exec(e);
   await db.exec(f);
+  await db.exec(g);
 }, 60_000);
 
 afterAll(async () => {
@@ -290,6 +311,30 @@ describe('adoption', () => {
     expect(city.action.job.function).toBe('city-agentic-enrich');
     // The voice lever lives in conditions and survives adoption.
     expect(city.conditions).toEqual({ voice: 'compact' });
+  });
+
+  it('adopts the image and logo jobs, keeping each body apart on a shared function', async () => {
+    const venues = await automation('enrich_logos_venues');
+    const events = await automation('enrich_logos_events');
+    expect(venues.action.job.function).toBe('enrich-logos');
+    expect(venues.action.job.body).toEqual({ table: 'venues', batch_size: 100 });
+    expect(events.action.job.body).toEqual({ table: 'events', batch_size: 100 });
+    const cities = await automation('backfill-cities-images');
+    expect(cities.action.command).toBe(
+      "select public.job_enqueue_automation('backfill-cities-images')",
+    );
+    // One open job per automation, not per function: both logo jobs can be open at once.
+    const v = await enqueue('enrich_logos_venues');
+    const e = await enqueue('enrich_logos_events');
+    expect(v).not.toBeNull();
+    expect(e).not.toBeNull();
+    for (const id of [v, e]) {
+      await db.query(
+        `delete from public.admin_automation_runs where id = (select automation_run_id from public.runtime_jobs where id = $1)`,
+        [id],
+      );
+      await db.query(`delete from public.runtime_jobs where id = $1`, [id]);
+    }
   });
 
   it('refuses a body_fn outside the job_body_ prefix', async () => {
