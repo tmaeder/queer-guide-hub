@@ -3946,7 +3946,7 @@
       },
       "privacy": {
         "title": "Confidentialité et visibilité",
-        "description": "Qui voit chaque partie de ton profil. Enregistrement automatique."
+        "description": "Qui voit chaque partie de ton profil, et ce que tu vois. Enregistrement automatique."
       },
       "security": {
         "title": "Connexion et sécurité",
@@ -4107,7 +4107,9 @@
         "on": "Les notifications discrètes sont activées.",
         "off": "Les notifications discrètes sont désactivées.",
         "change": "Modifier dans Connexion et sécurité"
-      }
+      },
+      "groupWhoSees": "Qui te voit",
+      "groupWhatYouSee": "Ce que tu vois"
     },
     "identity": {
       "prideFlagsAria": "Drapeaux des fiertés",
@@ -4856,6 +4858,30 @@
       "where": {
         "title": "Où tu es connecté·e"
       }
+    },
+    "alsoShared": {
+      "title": "Aussi partagé",
+      "description": "Se règle à côté des informations concernées, hors de cette page.",
+      "body": "Corps et tailles",
+      "linkPage": "Page de liens",
+      "intimate": "Profil intime",
+      "dating": "Découverte de rencontres",
+      "members": "Membres",
+      "onlyMe": "Moi seulement",
+      "anyoneWithLink": "Toute personne ayant le lien",
+      "off": "Désactivé",
+      "notSetUp": "Non configuré",
+      "optedInAdults": "Membres 18+ participants",
+      "hidden": "Masqué",
+      "optedInMembers": "Membres qui participent aussi",
+      "change": "Modifier"
+    },
+    "datingStatus": {
+      "discoveryOn": "Découverte de rencontres : activée, visible par les membres qui participent aussi.",
+      "discoveryOff": "Découverte de rencontres : désactivée.",
+      "intimateNone": "Profil intime : non configuré.",
+      "intimateOn": "Profil intime : visible par les membres 18+ participants.",
+      "intimateOff": "Profil intime : masqué."
     }
   },
   "map": {
