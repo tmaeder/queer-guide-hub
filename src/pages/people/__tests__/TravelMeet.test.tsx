@@ -29,6 +29,8 @@ const mocks = vi.hoisted(() => ({
     hasUnknownDestination: false,
   },
 }));
+// The similar-members rail has its own suite; here it is out of scope.
+vi.mock('@/components/people/SimilarMembersRail', () => ({ SimilarMembersRail: () => null }));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: mocks.user, loading: false }) }));
 vi.mock('@/hooks/useAgeAffirmation', () => ({
   useAgeAffirmation: () => ({ affirmed: mocks.adult, checking: false }),

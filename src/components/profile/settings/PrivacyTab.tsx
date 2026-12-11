@@ -23,6 +23,7 @@ import {
   PenLine,
   Rss,
   User,
+  Users,
   type LucideIcon,
 } from '@/components/icons';
 
@@ -226,6 +227,9 @@ export function PrivacyTab({ formData, onPrivacyChange, focusField }: PrivacyTab
         });
   const decorateOn = ps.decorate_avatar === true;
   const openWebOn = ps.open_web === true;
+  // Profiles visible to members are already in the similar-members list.
+  const similarImplied = main === 'public' || main === 'community';
+  const similarOn = similarImplied || ps.show_in_similar === true;
 
   return (
     <div className="flex flex-col gap-6">
@@ -346,6 +350,27 @@ export function PrivacyTab({ formData, onPrivacyChange, focusField }: PrivacyTab
                   : undefined
               }
               onChange={(v) => onPrivacyChange('open_web', v)}
+            />
+            <SwitchField
+              id="show_in_similar"
+              icon={Users}
+              label={t('settings.privacy.similar.label', {
+                defaultValue: 'Show me to members with things in common',
+              })}
+              description={t('settings.privacy.similar.description', {
+                defaultValue:
+                  'Signed-in members who share vibes, languages, hobbies, a home city, groups or events with you see your name, avatar and what you share. Places, events and trips only ever show as a number. Off by default.',
+              })}
+              checked={similarOn}
+              disabled={similarImplied}
+              note={
+                similarImplied
+                  ? t('settings.privacy.similar.implied', {
+                      defaultValue: 'On while members can see your profile.',
+                    })
+                  : undefined
+              }
+              onChange={(v) => onPrivacyChange('show_in_similar', v)}
             />
             <SwitchField
               id="birthday_visibility"
