@@ -54,6 +54,21 @@ describe('PrivacyTab', () => {
   });
 
   // The switch lives in Security only; Privacy says its state and links there.
+  it('similar members: implied (locked on) while the profile is visible to members', () => {
+    renderTab();
+    const sw = screen.getByRole('switch', { name: /members with things in common/i });
+    expect(sw).toHaveAttribute('aria-checked', 'true');
+    expect(sw).toBeDisabled();
+  });
+
+  it('similar members: opt-in for a private profile, writes a boolean', async () => {
+    const onPrivacyChange = renderTab(withPrivacy({ profile_visibility: 'private' }));
+    const sw = screen.getByRole('switch', { name: /members with things in common/i });
+    expect(sw).toHaveAttribute('aria-checked', 'false');
+    await userEvent.click(sw);
+    expect(onPrivacyChange).toHaveBeenCalledWith('show_in_similar', true);
+  });
+
   it('discreet notifications: states off when absent and links to Security, with no switch', () => {
     renderTab();
     expect(screen.getByText(/Discreet notifications are off\./)).toBeInTheDocument();
