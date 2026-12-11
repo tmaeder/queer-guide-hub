@@ -1,4 +1,3 @@
--- Recovered verbatim from the live migration ledger; already applied to production.
 -- Empty tag unions remain arrays; never write SQL NULL to required tags.
 CREATE OR REPLACE FUNCTION public.merge_gap_patch(entity_type text, survivor jsonb, donor jsonb)
  RETURNS jsonb
@@ -55,5 +54,3 @@ BEGIN
 END;
 $function$
 ;
-
-

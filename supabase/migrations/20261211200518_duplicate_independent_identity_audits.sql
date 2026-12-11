@@ -1,4 +1,3 @@
--- Recovered verbatim from the live migration ledger; already applied to production.
 -- Independent integrity checks do not reuse duplicate candidate heuristics.
 create function public.run_content_identity_audit() returns jsonb
 language plpgsql security definer set search_path='' set jit='off' as $$
@@ -110,5 +109,3 @@ insert into public.admin_automations(slug,name,description,managed_by,enabled,tr
  on conflict(slug) do update set action=excluded.action,schedule=excluded.schedule;
 select cron.schedule('content_identity_audit','23 3 * * *',$job$set statement_timeout='90s';select public.run_content_identity_audit();$job$);
 select cron.schedule('multilingual_event_review','13,43 * * * *',$job$set statement_timeout='45s';select public.review_multilingual_event_batch();$job$);
-
-

@@ -1,4 +1,3 @@
--- Recovered verbatim from the live migration ledger; already applied to production.
 -- Rotate independent integrity checks; one slow check cannot block the rest.
 -- Use set-based anti joins rather than a correlated CASE per entity.
 -- Independent integrity checks do not reuse duplicate candidate heuristics.
@@ -52,5 +51,3 @@ grant execute on function public.run_content_identity_audit() to authenticated,s
 
 update public.admin_automations set schedule='3-59/5 * * * *',enabled=true,lifecycle_state='active',consecutive_failures=0 where slug='content_identity_audit';
 select cron.schedule('content_identity_audit','3-59/5 * * * *',$job$set statement_timeout='45s';select public.run_content_identity_audit();$job$);
-
-

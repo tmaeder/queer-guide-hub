@@ -1,4 +1,3 @@
--- Recovered verbatim from the live migration ledger; already applied to production.
 -- Push anchor predicates through venue lookups instead of materializing every venue per tick.
 create index content_identity_global_name on api_private.content_identity_cache(entity_type,country_id,name_key);
 create index content_identity_core on api_private.content_identity_cache(entity_type,city_id,core_tokens);
@@ -553,6 +552,4 @@ begin
     'scope',case when p_type='event' or nullif(current_setting('app.dedup_anchor_ids',true),'') is not null then 'bounded_batch' else 'full' end);
 end; $function$
 ;
-
-
 

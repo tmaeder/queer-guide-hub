@@ -1,4 +1,3 @@
--- Recovered verbatim from the live migration ledger; already applied to production.
 -- Match indexed identity keys before reading candidate metadata. Cross-city candidates require physical identity evidence.
 -- Parse UUID cursor array once per query, not once per candidate row.
 CREATE OR REPLACE FUNCTION api_private.run_dedup_truth_sweep(p_type text, p_mode text DEFAULT 'queue_only'::text, p_merge_cap integer DEFAULT 300)
@@ -494,5 +493,3 @@ end; $function$
 
 
 alter function api_private.run_dedup_truth_sweep(text,text,integer) set jit='off';
-
-

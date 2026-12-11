@@ -1,4 +1,3 @@
--- Recovered verbatim from the live migration ledger; already applied to production.
 -- Staged candidate hints cannot bypass current identity proof. Provider aliases remain authoritative.
 do $patch$ declare definition text; old_block text:=$old$  IF v_existing_id IS NULL AND v_stage.dedup_match_id IS NOT NULL
      AND coalesce(v_stage.dedup_match_table,'venues') = 'venues'
@@ -41,5 +40,3 @@ delete from api_private.event_verified_title_aliases v using public.entity_merge
  where v.source_audit_id=m.id and a.id=m.keep_id and b.id=m.drop_id
  and not coalesce((a.venue_id is not null and a.venue_id=b.venue_id)
  or (nullif(public.dedup_despace(a.venue_name),'') is not null and public.dedup_despace(a.venue_name)=public.dedup_despace(b.venue_name)),false);
-
-

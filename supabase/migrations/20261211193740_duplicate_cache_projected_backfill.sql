@@ -1,4 +1,3 @@
--- Recovered verbatim from the live migration ledger; already applied to production.
 -- Read identity fields only; avoid expanding images and translated content during backfill.
 create or replace function api_private.backfill_content_identity(kind text,batch_size integer default 1000) returns integer
 language plpgsql set search_path='' set jit='off' as $fn$
@@ -28,5 +27,3 @@ begin
  get diagnostics count_written=row_count;
  return count_written;
 end $fn$;
-
-

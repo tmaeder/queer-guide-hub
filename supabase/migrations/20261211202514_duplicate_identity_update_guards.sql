@@ -1,4 +1,3 @@
--- Recovered verbatim from the live migration ledger; already applied to production.
 create or replace function api_private.guard_content_insert() returns trigger language plpgsql security definer set search_path='' as $$
 declare kind text:=case TG_TABLE_NAME when 'events' then 'event' else 'venue' end;existing uuid;d jsonb:=to_jsonb(NEW);
 begin
@@ -12,5 +11,3 @@ begin
 end$$;
 create trigger zzzzzzzz_content_identity_update_guard before update of name,city_id,country_id,address,phone_e164,platform_ids,data_source,external_id on public.venues for each row execute function api_private.guard_content_insert();
 create trigger zzzzzzzz_content_identity_update_guard before update of title,city_id,country_id,start_date,end_date,venue_id,venue_name,edition,parent_event_id,date_status,data_source,external_id on public.events for each row execute function api_private.guard_content_insert();
-
-

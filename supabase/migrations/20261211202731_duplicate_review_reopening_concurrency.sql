@@ -1,4 +1,3 @@
--- Recovered verbatim from the live migration ledger; already applied to production.
 create or replace function api_private.dedup_pair_blocked(kind text,a uuid,b uuid) returns boolean language plpgsql set search_path='' as $$
 declare q public.dedup_review_queue;fingerprint text;
 begin
@@ -28,5 +27,3 @@ do $patch$ declare definition text;begin
     end;$new$);
  execute definition;
 end $patch$;
-
-

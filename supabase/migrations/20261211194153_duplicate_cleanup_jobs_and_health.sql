@@ -1,4 +1,3 @@
--- Recovered verbatim from the live migration ledger; already applied to production.
 
 create function public.run_content_dedup_batch(p_type text,p_batch_size integer default 1000,p_merge_cap integer default 20,p_dry_run boolean default false)
 returns jsonb language plpgsql security definer set search_path='' set jit='off' as $$
@@ -184,5 +183,3 @@ BEGIN
 END;
 $function$
 ;
-
-

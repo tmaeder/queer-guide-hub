@@ -1,4 +1,3 @@
--- Recovered verbatim from the live migration ledger; already applied to production.
 -- Reject unrelated simultaneous titles before expensive identity evaluation.
 create or replace function api_private.event_identity_pairs()
 returns table(a_id uuid,b_id uuid,a_title text,b_title text,is_auto boolean,conf numeric,reason text,dm double precision,
@@ -37,5 +36,3 @@ language sql stable set search_path='' as $$
 $$;
 
 alter function api_private.run_dedup_truth_sweep(text,text,integer) set jit='off';
-
-

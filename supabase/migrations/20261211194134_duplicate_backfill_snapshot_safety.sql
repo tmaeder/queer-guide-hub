@@ -1,4 +1,3 @@
--- Recovered verbatim from the live migration ledger; already applied to production.
 -- Lock source rows before populating cache; concurrent merges cannot resurrect stale identities.
 -- Read identity fields only; avoid expanding images and translated content during backfill.
 create or replace function api_private.backfill_content_identity(kind text,batch_size integer default 1000) returns integer
@@ -29,5 +28,3 @@ begin
  get diagnostics count_written=row_count;
  return count_written;
 end $fn$;
-
-

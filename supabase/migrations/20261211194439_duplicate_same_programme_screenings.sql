@@ -1,4 +1,3 @@
--- Recovered verbatim from the live migration ledger; already applied to production.
 CREATE OR REPLACE FUNCTION api_private.event_identity_reason_base_20261211(a jsonb, b jsonb)
  RETURNS text
  LANGUAGE plpgsql
@@ -111,6 +110,4 @@ begin
   return 'event_identity_review';
 end $function$
 ;
-
-
 

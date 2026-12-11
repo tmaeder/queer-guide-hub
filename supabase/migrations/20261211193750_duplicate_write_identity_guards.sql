@@ -1,4 +1,3 @@
--- Recovered verbatim from the live migration ledger; already applied to production.
 
 create function api_private.same_venue_premises(a jsonb,b jsonb) returns boolean language plpgsql immutable set search_path='' as $$
 declare sa text:=public.dedup_street_key(a->>'address');sb text:=public.dedup_street_key(b->>'address');
@@ -1582,5 +1581,3 @@ BEGIN
     'resolved_stale', v_resolved_stale, 'skipped', v_skipped);
 END $function$
 ;
-
-

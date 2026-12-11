@@ -1,4 +1,3 @@
--- Recovered verbatim from the live migration ledger; already applied to production.
 -- Keep scan progress outside managed automation configuration. Unknown coverage is not a failed check.
 -- Rotate independent integrity checks; one slow check cannot block the rest.
 -- Use set-based anti joins rather than a correlated CASE per entity.
@@ -53,7 +52,5 @@ declare metrics jsonb;result jsonb;run_id bigint;automation_id uuid;saved_condit
 end$$;
 revoke all on function public.run_content_identity_audit() from public,anon;
 grant execute on function public.run_content_identity_audit() to authenticated,service_role;
-
-
 
 

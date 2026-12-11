@@ -1,4 +1,3 @@
--- Recovered verbatim from the live migration ledger; already applied to production.
 -- Parse UUID cursor array once per query, not once per candidate row.
 CREATE OR REPLACE FUNCTION api_private.run_dedup_truth_sweep(p_type text, p_mode text DEFAULT 'queue_only'::text, p_merge_cap integer DEFAULT 300)
  RETURNS jsonb
@@ -576,5 +575,3 @@ language sql stable set search_path='' as $$
 $$;
 
 alter function api_private.run_dedup_truth_sweep(text,text,integer) set jit='off';
-
-

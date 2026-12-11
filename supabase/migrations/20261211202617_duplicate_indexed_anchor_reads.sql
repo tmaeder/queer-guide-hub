@@ -1,4 +1,3 @@
--- Recovered verbatim from the live migration ledger; already applied to production.
 -- Use indexable UUID equality for bounded anchor reads; avoid full-cache OR scans.
 -- Match indexed identity keys before reading candidate metadata. Cross-city candidates require physical identity evidence.
 -- Parse UUID cursor array once per query, not once per candidate row.
@@ -533,5 +532,3 @@ language sql stable set search_path='' as $$
 $$;
 
 alter function api_private.run_dedup_truth_sweep(text,text,integer) set jit='off';
-
-

@@ -1,4 +1,3 @@
--- Recovered verbatim from the live migration ledger; already applied to production.
 -- Use set-based anti joins rather than a correlated CASE per entity.
 -- Independent integrity checks do not reuse duplicate candidate heuristics.
 create or replace function public.run_content_identity_audit() returns jsonb
@@ -44,6 +43,4 @@ declare metrics jsonb;result jsonb;run_id bigint;automation_id uuid;begin
 end$$;
 revoke all on function public.run_content_identity_audit() from public,anon;
 grant execute on function public.run_content_identity_audit() to authenticated,service_role;
-
-
 

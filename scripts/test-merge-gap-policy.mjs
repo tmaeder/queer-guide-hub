@@ -35,9 +35,10 @@ function latestDefinition(name, before) {
     // before concatenating definitions rather than returning an empty slice.
     const terminator = source.indexOf(';', end + header[1].length);
     const definition = terminator < 0 ? source.slice(start).trimEnd() + ';' : source.slice(start, terminator + 1);
-    // Recovered live definitions can sort before the policy's future-dated
-    // filename while already containing its one-time transformation.
-    if (before && /\b(?:v_gap_before|merge_gap_patch)\b/i.test(definition)) continue;
+    // Filename order is not age order: a migration applied through MCP is
+    // stamped with a YYYYMMDD version that sorts below 9999… files written
+    // earlier. Skip any definition that already carries the policy.
+    if (before && definition.includes('merge_gap_patch')) continue;
     return definition;
   }
   throw new Error('Missing function ' + name);
