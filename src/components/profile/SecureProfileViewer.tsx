@@ -3,6 +3,7 @@ import type { ProfileEditorSection } from '@/lib/profileEditing';
 import { Button } from '@/components/ui/button';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { useAdminRoles } from '@/hooks/useAdminRoles';
+import { useTranslation } from 'react-i18next';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -10,10 +11,12 @@ import {
   GraduationCap,
   Heart,
   Globe,
+  Languages,
   Phone,
   Sparkles,
   UserRound,
 } from '@/components/icons';
+import { cleanLanguageCodes, languageName } from '@/lib/spokenLanguages';
 
 interface SecureProfileViewerProps {
   profile: Record<string, unknown>;
@@ -50,6 +53,7 @@ function Row({
 /** Everything the member wrote about themselves, as one card of facts. */
 export function SecureProfileViewer({ profile, isOwnProfile, onEdit }: SecureProfileViewerProps) {
   const { isAdmin } = useAdminRoles();
+  const { i18n } = useTranslation();
 
   if (!profile) return null;
 
@@ -71,7 +75,10 @@ export function SecureProfileViewer({ profile, isOwnProfile, onEdit }: SecurePro
       : null;
 
   const hasSensitive = genderIdentity || sexualOrientation || relationshipStatus;
-  const hasFacts = occupation || education || website || phone || hasSensitive;
+  const languages = cleanLanguageCodes(profile.languages);
+  const locale = i18n.resolvedLanguage ?? 'en';
+  const hasFacts =
+    occupation || education || languages.length > 0 || website || phone || hasSensitive;
 
   // Empty sections are noise: the owner gets one prompt, visitors get nothing.
   if (!hasFacts && !interests) {
@@ -111,6 +118,11 @@ export function SecureProfileViewer({ profile, isOwnProfile, onEdit }: SecurePro
           {education && (
             <Row icon={GraduationCap} label="Studied">
               {education}
+            </Row>
+          )}
+          {languages.length > 0 && (
+            <Row icon={Languages} label="Speaks">
+              {languages.map((code) => languageName(code, locale)).join(', ')}
             </Row>
           )}
           {/* Identity & relationship details — the server only returns these

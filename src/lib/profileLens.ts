@@ -96,6 +96,7 @@ export function previewFilterProfile(
     out.interests = profile.interests;
     out.occupation = profile.occupation;
     out.education = profile.education;
+    out.languages = profile.languages;
   }
   if (tierVisible((ps.identity_visibility as string) ?? 'friends', lens)) {
     out.gender_identity = profile.gender_identity;

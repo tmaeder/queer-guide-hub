@@ -7,6 +7,7 @@ import { LocationAutocomplete } from '@/components/ui/location-autocomplete';
 import { PronounCombobox } from '@/components/ui/pronoun-combobox';
 import { ProfessionAutocomplete } from '@/components/ui/profession-autocomplete';
 import { FormField } from './fields';
+import { SpokenLanguagesField } from './SpokenLanguagesField';
 import { getMinAgeDate, isValidDob } from '@/types/profileForm';
 import type { ProfileFormData } from '@/types/profileForm';
 import type { Profile } from '@/hooks/useProfile';
@@ -19,6 +20,8 @@ interface BasicInfoTabProps {
   user: User;
   onChange: (field: string, value: string) => void;
   onPronounTagsChange: (tags: string[]) => void;
+  /** Spoken languages (profiles.languages, ISO codes). */
+  onLanguagesChange?: (codes: string[]) => void;
   /** Unused since pronoun visibility moved to Privacy; kept for existing callers. */
   onPrivacyChange?: (field: string, value: string | boolean) => void;
 }
@@ -29,6 +32,7 @@ export function BasicInfoTab({
   user,
   onChange,
   onPronounTagsChange,
+  onLanguagesChange,
 }: BasicInfoTabProps) {
   const { t } = useTranslation();
   const minAgeDate = getMinAgeDate();
@@ -174,6 +178,18 @@ export function BasicInfoTab({
             value={formData.education}
             onChange={(v) => onChange('education', v)}
           />
+          {onLanguagesChange && (
+            <div className="flex flex-col gap-1 md:col-span-2">
+              <Label htmlFor="spoken_languages">
+                {t('settings.basicInfo.languages', { defaultValue: 'Languages I speak' })}
+              </Label>
+              <SpokenLanguagesField
+                id="spoken_languages"
+                value={formData.languages ?? []}
+                onValueChange={onLanguagesChange}
+              />
+            </div>
+          )}
         </CardContent>
       </Card>
 

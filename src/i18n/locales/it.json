@@ -4202,7 +4202,16 @@
       "dateOfBirth": "Data di nascita (18+)",
       "occupation": "Professione",
       "occupationPlaceholder": "Scegline una o scrivi la tua",
-      "education": "Istruzione"
+      "education": "Istruzione",
+      "languages": "Lingue che parlo",
+      "languagesPlaceholder": "Aggiungi lingue",
+      "languagesSearch": "Cerca lingue…",
+      "languagesCommon": "Comuni",
+      "languagesAll": "Tutte le lingue",
+      "languagesSelected": "Lingue selezionate",
+      "languagesRemove": "Rimuovi {{name}}",
+      "languagesLimit": "Fino a {{count}} lingue.",
+      "languagesNoMatch": "Nessun risultato."
     },
     "vibes": {
       "options": {
@@ -4221,10 +4230,8 @@
         "cozy": "accogliente",
         "danceFloor": "pista da ballo"
       },
-      "title": "Atmosfere e lingue",
       "description": "Serve a ordinare luoghi ed eventi per te. Si salva a ogni tocco.",
-      "vibesHeading": "Atmosfere",
-      "languagesHeading": "Lingue che parli"
+      "vibesHeading": "Atmosfere"
     },
     "contentConsent": {
       "title": "Cookie",

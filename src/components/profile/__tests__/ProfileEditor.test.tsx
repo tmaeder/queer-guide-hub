@@ -186,9 +186,11 @@ describe('Settings workspace', () => {
     expect(document.getElementById('settings-username')).toBeTruthy();
   });
 
-  it('shows vibes and languages on Travel without a disclosure, and no mirror card', () => {
+  it('shows vibes on Travel without a disclosure, and no mirror card', () => {
     renderAt('/user/u1?edit=travel');
-    expect(screen.getByText('Vibes & languages')).toBeVisible();
+    expect(screen.getByText('Vibes')).toBeVisible();
+    // Spoken languages moved to the Details card of the profile section.
+    expect(screen.queryByText('Languages I speak')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Review search preferences' })).toBeNull();
   });
 
