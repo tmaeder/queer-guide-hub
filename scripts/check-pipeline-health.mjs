@@ -8,6 +8,7 @@
 import { classifyParkedQueue } from './lib/geo-address-queue.mjs'
 import { privacyRetentionProblems } from './lib/privacy-retention.mjs'
 import { replicationSlotProblems, searchTriggerScopeProblems } from './lib/db-load-signals.mjs'
+import { jobRuntimeProblems } from './lib/job-runtime-signals.mjs'
 
 // The admin review refreshes run hourly (99991796979417). One missed tick plus
 // the ~60 s run is tolerated; two missed ticks fail.
@@ -6569,6 +6570,29 @@ for (const [rpc, check] of [
   for (const e of errors) console.error(`✗ ${rpc}: ${e}`);
   if (errors.length) FAILED = true;
   else console.log(`✓ ${rpc}: ok`);
+}
+
+// ── Job runtime (99991797004762) ────────────────────────────────────
+// Automations carrying action.job are run by the job-runner edge function
+// instead of pg_cron -> pg_net. Per-job failures already reach auto-pause via
+// the run row; this checks the runtime itself is draining. 404 = migration not
+// applied yet (this runs from main against the live database), so it warns.
+{
+  const res = await fetch(`${BASE}/rest/v1/rpc/job_runtime_signals`, {
+    method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: '{}',
+  });
+  if (res.status === 404) {
+    console.warn('⚠ job_runtime_signals → HTTP 404 — sentinel not deployed (migration 99991797004762). This is absence of a check, not absence of problems.');
+  } else if (!res.ok) {
+    console.error(`✗ job_runtime_signals → HTTP ${res.status} — the check could not run`);
+    FAILED = true;
+  } else {
+    const { errors, warnings } = jobRuntimeProblems(await res.json());
+    for (const w of warnings) console.warn(`⚠ job runtime: ${w}`);
+    for (const e of errors) console.error(`✗ job runtime: ${e}`);
+    if (errors.length) FAILED = true;
+    else console.log('✓ job runtime: draining');
+  }
 }
 
 if (FAILED) {

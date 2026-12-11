@@ -1,3 +1,17 @@
+-- RECOVERED FROM PROD BY scripts/recover-migration-drift.mjs.
+--
+-- Applied to prod as version 20261211185242 with no repo file — the signature of
+-- MCP `apply_migration`, which stamps a version and commits nothing. An applied
+-- version with no file fails migration-versions on every PR in the repo and
+-- makes `db push` refuse to run.
+--
+-- Reconstructed from `schema_migrations.statements`, which holds the PARSED
+-- statements: trailing semicolons are stripped (re-added here) and any original
+-- comment header is NOT recorded, so the reasoning that accompanied this
+-- migration is lost. Verified by md5 against a server-computed digest.
+--
+-- Never re-run: `db push` matches on version and skips an applied one. The file
+-- exists so history is complete and a rebuild from zero works.
 -- Preserve byte-identical normalization, avoiding per-row search-path plan invalidation.
 CREATE OR REPLACE FUNCTION public.dedup_despace(p text)
  RETURNS text
@@ -62,3 +76,4 @@ alter function api_private.backfill_content_identity(text,integer) set jit='off'
 alter function api_private.run_dedup_truth_sweep(text,text,integer) set jit='off';
 -- The provider key has no unqualified references and can be inlined safely.
 alter function api_private.provider_identity_key(text) reset search_path;
+;

@@ -298,6 +298,35 @@ export const STATIC_ROUTE_META: Record<string, RouteMeta> = {
     description:
       'How to report copyright infringement on Queer Guide and how we respond to takedown notices.',
   },
+  '/code-licence': {
+    title: 'Code Licence | Queer Guide',
+    description: 'The source code of Queer Guide is free software under the GNU AGPL-3.0.',
+  },
+  '/data-licence': {
+    title: 'Data and Content Licence | Queer Guide',
+    description: 'What you may reuse from Queer Guide, and under which licence.',
+  },
+  '/trademarks': {
+    title: 'Trademark Policy | Queer Guide',
+    description: 'When you may use the Queer Guide name and logo.',
+  },
+  '/code-of-conduct': {
+    title: 'Code of Conduct | Queer Guide',
+    description:
+      'How we treat each other in the Queer Guide community, and how to report a violation.',
+  },
+  '/security-policy': {
+    title: 'Security Policy | Queer Guide',
+    description: 'How to report a security vulnerability in Queer Guide privately.',
+  },
+  '/governance': {
+    title: 'Governance | Queer Guide',
+    description: 'Who decides what in the Queer Guide project, and how.',
+  },
+  '/contributing': {
+    title: 'Contributing | Queer Guide',
+    description: 'How to contribute code, data and translations to Queer Guide.',
+  },
   '/accessibility': {
     title: 'Accessibility Statement | Queer Guide',
     description:

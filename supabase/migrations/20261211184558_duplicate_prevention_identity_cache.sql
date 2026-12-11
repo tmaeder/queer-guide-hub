@@ -1,3 +1,17 @@
+-- RECOVERED FROM PROD BY scripts/recover-migration-drift.mjs.
+--
+-- Applied to prod as version 20261211184558 with no repo file — the signature of
+-- MCP `apply_migration`, which stamps a version and commits nothing. An applied
+-- version with no file fails migration-versions on every PR in the repo and
+-- makes `db push` refuse to run.
+--
+-- Reconstructed from `schema_migrations.statements`, which holds the PARSED
+-- statements: trailing semicolons are stripped (re-added here) and any original
+-- comment header is NOT recorded, so the reasoning that accompanied this
+-- migration is lost. Verified by md5 against a server-computed digest.
+--
+-- Never re-run: `db push` matches on version and skips an applied one. The file
+-- exists so history is complete and a rebuild from zero works.
 create function api_private.provider_identity_key(source text) returns text language sql immutable set search_path='' as $$
  select case when k ~ '^google(_places|_maps|maps)?$' then 'google' when k ~ '^open_?street_?map$|^osm$' then 'osm' else k end
  from (select regexp_replace(lower(btrim(coalesce(source,''))),'[^a-z0-9]+','_','g') k) normalized
@@ -661,3 +675,4 @@ begin
     'chain_skipped', v_chained, 'merge_error', v_first_error,
     'scope',case when p_type='event' or nullif(current_setting('app.dedup_anchor_ids',true),'') is not null then 'bounded_batch' else 'full' end);
 end; $function$
+;
