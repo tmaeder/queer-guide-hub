@@ -110,6 +110,10 @@ declare
   v_n     int;
   v_total int := 0;
   v_def   text;
+  -- db push runs as a login role that SET ROLEs to postgres, so `reset role`
+  -- would drop to that login role (no access to schema public). Switch back
+  -- to the role we started as instead.
+  v_me    text := current_user;
 begin
   -- P1. Parity with RLS as anon, at points dense and sparse. The RPC's rows
   -- must equal what anon could read through the table policies.
@@ -136,7 +140,7 @@ begin
          and e.status = 'active'
          and (e.end_date >= now() or (e.end_date is null and e.start_date >= now() - interval '12 hours'))
     ) x;
-    reset role;
+    execute format('set local role %I', v_me);
     -- Only compare when neither side hit the per-type cap of 100.
     if cardinality(v_rls) < 100 and v_rpc is distinct from v_rls then
       raise exception 'P1 failed at (%, %): nearby_map_points returned % rows, anon RLS allows % — the RPC no longer matches the table policies',

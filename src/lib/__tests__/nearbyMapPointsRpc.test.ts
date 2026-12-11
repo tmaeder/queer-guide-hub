@@ -67,6 +67,11 @@ describe('nearby_map_points RPC', () => {
 
   it('verifies parity with anon RLS and raises on drift', () => {
     expect(verify).toContain('set local role anon;');
+    // db push SET ROLEs from a login role, so `reset role` would land on a role
+    // with no access to schema public and abort the push (2026-12-11).
+    expect(verify).not.toMatch(/\breset role\b/);
+    expect(verify).toContain('v_me    text := current_user;');
+    expect(verify).toContain("execute format('set local role %I', v_me);");
     expect(verify).toMatch(/v_rpc is distinct from v_rls then\s+raise exception 'P1 failed/);
     expect(verify).toMatch(/raise exception 'P2 failed: PUBLIC still holds EXECUTE/);
     expect(verify).toMatch(/raise exception 'P3 failed/);
