@@ -1430,14 +1430,12 @@ Deno.serve(async (req) => {
 
   try {
     const supabase = getServiceClient()
-    // requireAdmin RETURNS a 401/403 Response on failure rather than throwing,
-    // and a Response is truthy, so only `instanceof Response` can tell them apart.
-    const isAdmin = await requireAdmin(req, supabase).then(r => !(r instanceof Response), () => false)
     // Fail-closed: no literal fallback secret — WEBHOOK_SECRET must be set.
-    const isWebhook = hasValidWebhookSecret(req, 'WEBHOOK_SECRET')
-
-    if (!isAdmin && !isWebhook) {
-      return errorResponse('Unauthorized', 401, req)
+    // requireAdmin returns a Response on failure, and a Response is truthy, so
+    // its result must be checked with instanceof, never read as a boolean.
+    if (!hasValidWebhookSecret(req, 'WEBHOOK_SECRET')) {
+      const auth = await requireAdmin(req, supabase)
+      if (auth instanceof Response) return auth
     }
 
     const body = await req.json().catch(() => ({}))
