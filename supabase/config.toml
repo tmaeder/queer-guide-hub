@@ -812,3 +812,7 @@ verify_jwt = false
 # Official programme discovery; internal-secret/service-role/admin authentication.
 [functions.source-festival-programme]
 verify_jwt = false
+
+[functions.reply-to-staff-message]
+# Handler verifies the user JWT and requires the admin role before any read/send.
+verify_jwt = false
