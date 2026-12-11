@@ -4124,7 +4124,20 @@
         "change": "التغيير في تسجيل الدخول والأمان"
       },
       "groupWhoSees": "من يراك",
-      "groupWhatYouSee": "ما الذي تراه"
+      "groupWhatYouSee": "ما الذي تراه",
+      "friendsDisplay": {
+        "label": "عرض الأصدقاء",
+        "description": "يظهر لمن يمكنه رؤية نشاطك. لا تُعرض أسماء أصدقائك أبدًا."
+      },
+      "groupsDisplay": {
+        "label": "عرض المجموعات",
+        "description": "يظهر لمن يمكنه رؤية نشاطك. لا تُعرض المجموعات الخاصة إلا لأعضائها."
+      },
+      "display": {
+        "list": "قائمة",
+        "count": "العدد فقط",
+        "hidden": "إخفاء"
+      }
     },
     "identity": {
       "prideFlagsAria": "أعلام الفخر",

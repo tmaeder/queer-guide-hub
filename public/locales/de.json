@@ -4106,7 +4106,20 @@
         "change": "In Anmeldung & Sicherheit ändern"
       },
       "groupWhoSees": "Wer dich sieht",
-      "groupWhatYouSee": "Was du siehst"
+      "groupWhatYouSee": "Was du siehst",
+      "friendsDisplay": {
+        "label": "Freunde anzeigen als",
+        "description": "Sichtbar für alle, die deine Aktivität sehen dürfen. Deine Freunde werden nie mit Namen aufgelistet."
+      },
+      "groupsDisplay": {
+        "label": "Gruppen anzeigen als",
+        "description": "Sichtbar für alle, die deine Aktivität sehen dürfen. Private Gruppen sehen nur ihre Mitglieder."
+      },
+      "display": {
+        "list": "Liste",
+        "count": "Nur Anzahl",
+        "hidden": "Ausblenden"
+      }
     },
     "identity": {
       "prideFlagsAria": "Pride-Flaggen",

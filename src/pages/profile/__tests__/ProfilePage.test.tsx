@@ -96,6 +96,9 @@ vi.mock('@/hooks/useFootprintStats', () => ({
 vi.mock('@/hooks/useUserGroups', () => ({
   useUserGroups: () => ({ groups: [], isLoading: false }),
 }));
+vi.mock('@/hooks/useSocialSummary', () => ({
+  useSocialSummary: () => ({ data: undefined, isLoading: false }),
+}));
 vi.mock('@/hooks/useUserReviews', () => ({
   useUserReviews: () => ({ data: [], isLoading: false }),
 }));

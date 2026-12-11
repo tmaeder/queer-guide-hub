@@ -4,10 +4,11 @@ import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Users } from '@/components/icons';
-import { sectionVisible, type ProfileLens } from '@/lib/profileLens';
+import type { ProfileLens } from '@/lib/profileLens';
 import { useAuth } from '@/hooks/useAuth';
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { useUserGroups } from '@/hooks/useUserGroups';
+import { useProfileGroupsDisplay } from '@/hooks/useProfileGroupsDisplay';
 import { useGroups, type Group } from '@/hooks/useGroups';
 import { useTranslation } from 'react-i18next';
 
@@ -40,12 +41,9 @@ export function GroupsTab({
     isLeaving,
   } = useGroups();
 
-  const visible = sectionVisible(
-    privacySettings.groups_visibility as string | undefined,
-    isOwnProfile ? lens : 'community',
-    'public',
-  );
-  if (!visible) {
+  // What the member chose to show (list / count / hidden), for this viewer.
+  const display = useProfileGroupsDisplay(userId, isOwnProfile, lens, privacySettings);
+  if (display.mode === 'hidden') {
     return (
       <p className="py-8 text-center text-13 text-muted-foreground">
         {t('profile.groups.hidden', 'Groups hidden at this visibility.')}{' '}
@@ -57,8 +55,28 @@ export function GroupsTab({
       </p>
     );
   }
+  if (display.mode === 'count') {
+    const n = display.count ?? 0;
+    return (
+      <p className="text-15 text-muted-foreground">
+        {n === 0
+          ? t('profile.groups.countNone', 'Not in any public groups.')
+          : n === 1
+            ? t('profile.groups.countOne', 'Member of 1 group.')
+            : t('profile.groups.countMany', {
+                count: n,
+                defaultValue: 'Member of {{count}} groups.',
+              })}{' '}
+        {isOwnProfile && (
+          <LocalizedLink to={profileEditPath(userId, 'privacy')} className="underline">
+            {t('profile.privacySettings', 'Privacy settings')}
+          </LocalizedLink>
+        )}
+      </p>
+    );
+  }
 
-  if (isLoading) {
+  if (isLoading || display.mode === undefined) {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {Array.from({ length: 3 }).map((_, i) => (

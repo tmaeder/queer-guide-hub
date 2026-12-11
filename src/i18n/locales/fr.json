@@ -4110,7 +4110,20 @@
         "change": "Modifier dans Connexion et sécurité"
       },
       "groupWhoSees": "Qui te voit",
-      "groupWhatYouSee": "Ce que tu vois"
+      "groupWhatYouSee": "Ce que tu vois",
+      "friendsDisplay": {
+        "label": "Afficher les ami·es",
+        "description": "Visible par les personnes qui peuvent voir ton activité. Tes ami·es ne sont jamais listé·es par leur nom."
+      },
+      "groupsDisplay": {
+        "label": "Afficher les groupes",
+        "description": "Visible par les personnes qui peuvent voir ton activité. Les groupes privés ne sont listés qu'à leurs membres."
+      },
+      "display": {
+        "list": "Liste",
+        "count": "Nombre seulement",
+        "hidden": "Masquer"
+      }
     },
     "identity": {
       "prideFlagsAria": "Drapeaux des fiertés",

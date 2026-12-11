@@ -4357,7 +4357,20 @@
         "change": "Change in Sign-in & security"
       },
       "groupWhoSees": "Who sees you",
-      "groupWhatYouSee": "What you see"
+      "groupWhatYouSee": "What you see",
+      "friendsDisplay": {
+        "label": "Show friends as",
+        "description": "Shown to whoever can see your Activity. Your friends are never listed by name."
+      },
+      "groupsDisplay": {
+        "label": "Show groups as",
+        "description": "Shown to whoever can see your Activity. Private groups are only listed to their members."
+      },
+      "display": {
+        "list": "List",
+        "count": "Number only",
+        "hidden": "Hide"
+      }
     },
     "identity": {
       "prideFlagsAria": "Pride flags",

@@ -4106,7 +4106,20 @@
         "change": "サインインとセキュリティで変更"
       },
       "groupWhoSees": "あなたを見られる人",
-      "groupWhatYouSee": "あなたに表示されるもの"
+      "groupWhatYouSee": "あなたに表示されるもの",
+      "friendsDisplay": {
+        "label": "友達の表示",
+        "description": "アクティビティを見られる人に表示されます。友達の名前が一覧表示されることはありません。"
+      },
+      "groupsDisplay": {
+        "label": "グループの表示",
+        "description": "アクティビティを見られる人に表示されます。非公開グループはそのメンバーにのみ表示されます。"
+      },
+      "display": {
+        "list": "一覧",
+        "count": "数のみ",
+        "hidden": "非表示"
+      }
     },
     "identity": {
       "prideFlagsAria": "プライドフラッグ",

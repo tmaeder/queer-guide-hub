@@ -4106,7 +4106,20 @@
         "change": "在登录与安全中更改"
       },
       "groupWhoSees": "谁能看到你",
-      "groupWhatYouSee": "你会看到什么"
+      "groupWhatYouSee": "你会看到什么",
+      "friendsDisplay": {
+        "label": "好友显示方式",
+        "description": "对可查看你动态的人显示。好友姓名永远不会被列出。"
+      },
+      "groupsDisplay": {
+        "label": "群组显示方式",
+        "description": "对可查看你动态的人显示。私密群组仅对其成员列出。"
+      },
+      "display": {
+        "list": "列表",
+        "count": "仅显示数量",
+        "hidden": "隐藏"
+      }
     },
     "identity": {
       "prideFlagsAria": "骄傲旗帜",

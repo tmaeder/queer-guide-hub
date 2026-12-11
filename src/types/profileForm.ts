@@ -19,6 +19,13 @@ export interface PrivacySettings {
   contributions_visibility?: string;
   /** public | community | private — who sees friends/groups counts (default community). */
   social_visibility?: string;
+  /**
+   * What the profile shows about friends, to whoever social_visibility allows:
+   * 'count' | 'hidden' (default count). No friend list exists — it would out the friends.
+   */
+  friends_display?: string;
+  /** What the profile shows about groups: 'list' | 'count' | 'hidden' (default list). */
+  groups_display?: string;
   /** public | community | friends | private — who sees the recent-activity feed (default private). */
   activity_visibility?: string;
   // Per-field gates — source of truth for get_public_profile_safe (string model,

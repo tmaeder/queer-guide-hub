@@ -13,6 +13,12 @@ import { SwitchField } from './fields';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import type { ProfileFormData } from '@/types/profileForm';
 import {
+  FRIENDS_DISPLAYS,
+  GROUPS_DISPLAYS,
+  friendsDisplay,
+  groupsDisplay,
+} from '@/lib/profileSocialDisplay';
+import {
   BellOff,
   Cake,
   Eye,
@@ -23,6 +29,8 @@ import {
   PenLine,
   Rss,
   User,
+  Users,
+  UsersRound,
   type LucideIcon,
 } from '@/components/icons';
 
@@ -154,6 +162,51 @@ function LevelSelect({
   );
 }
 
+/** One "what to show" choice: a label and a small fixed list of options. */
+function ChoiceSelect<T extends string>({
+  id,
+  icon: Icon,
+  label,
+  description,
+  value,
+  options,
+  onChange,
+}: {
+  id: string;
+  icon: LucideIcon;
+  label: string;
+  description?: string;
+  value: T;
+  options: readonly { value: T; label: string }[];
+  onChange: (v: T) => void;
+}) {
+  return (
+    <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+      <div className="flex min-w-0 gap-2.5">
+        <Icon size={18} aria-hidden className="mt-px shrink-0 text-muted-foreground" />
+        <div className="min-w-0">
+          <Label htmlFor={id}>
+            <span className="text-sm font-medium">{label}</span>
+          </Label>
+          {description && <p className="text-xs text-muted-foreground">{description}</p>}
+        </div>
+      </div>
+      <Select value={value} onValueChange={(v) => onChange(v as T)}>
+        <SelectTrigger id={id} className="w-full sm:w-40 sm:shrink-0">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {options.map((o) => (
+            <SelectItem key={o.value} value={o.value}>
+              {o.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  );
+}
+
 export function PrivacyTab({ formData, onPrivacyChange, focusField }: PrivacyTabProps) {
   const { t } = useTranslation();
   const groupText: Record<string, { label: string; description: string }> = {
@@ -183,6 +236,11 @@ export function PrivacyTab({ formData, onPrivacyChange, focusField }: PrivacyTab
         defaultValue: 'Website and social links',
       }),
     },
+  };
+  const displayLabel: Record<'list' | 'count' | 'hidden', string> = {
+    list: t('settings.privacy.display.list', { defaultValue: 'List' }),
+    count: t('settings.privacy.display.count', { defaultValue: 'Number only' }),
+    hidden: t('settings.privacy.display.hidden', { defaultValue: 'Hide' }),
   };
   const ps = formData.privacy_settings as unknown as Record<string, unknown>;
   useEffect(() => {
@@ -285,6 +343,34 @@ export function PrivacyTab({ formData, onPrivacyChange, focusField }: PrivacyTab
                     onChange={(v) => g.keys.forEach((k) => onPrivacyChange(k.key, v))}
                   />
                 ))}
+                <ChoiceSelect
+                  id="friends_display"
+                  icon={UsersRound}
+                  label={t('settings.privacy.friendsDisplay.label', {
+                    defaultValue: 'Show friends as',
+                  })}
+                  description={t('settings.privacy.friendsDisplay.description', {
+                    defaultValue:
+                      'Shown to whoever can see your Activity. Your friends are never listed by name.',
+                  })}
+                  value={friendsDisplay(ps)}
+                  options={FRIENDS_DISPLAYS.map((v) => ({ value: v, label: displayLabel[v] }))}
+                  onChange={(v) => onPrivacyChange('friends_display', v)}
+                />
+                <ChoiceSelect
+                  id="groups_display"
+                  icon={Users}
+                  label={t('settings.privacy.groupsDisplay.label', {
+                    defaultValue: 'Show groups as',
+                  })}
+                  description={t('settings.privacy.groupsDisplay.description', {
+                    defaultValue:
+                      'Shown to whoever can see your Activity. Private groups are only listed to their members.',
+                  })}
+                  value={groupsDisplay(ps)}
+                  options={GROUPS_DISPLAYS.map((v) => ({ value: v, label: displayLabel[v] }))}
+                  onChange={(v) => onPrivacyChange('groups_display', v)}
+                />
               </section>
             )}
 

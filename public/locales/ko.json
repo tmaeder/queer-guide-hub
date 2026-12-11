@@ -4106,7 +4106,20 @@
         "change": "로그인 및 보안에서 변경"
       },
       "groupWhoSees": "나를 볼 수 있는 사람",
-      "groupWhatYouSee": "내가 보는 것"
+      "groupWhatYouSee": "내가 보는 것",
+      "friendsDisplay": {
+        "label": "친구 표시 방식",
+        "description": "내 활동을 볼 수 있는 사람에게 표시됩니다. 친구 이름은 절대 목록으로 표시되지 않습니다."
+      },
+      "groupsDisplay": {
+        "label": "그룹 표시 방식",
+        "description": "내 활동을 볼 수 있는 사람에게 표시됩니다. 비공개 그룹은 해당 멤버에게만 표시됩니다."
+      },
+      "display": {
+        "list": "목록",
+        "count": "숫자만",
+        "hidden": "숨기기"
+      }
     },
     "identity": {
       "prideFlagsAria": "프라이드 깃발",

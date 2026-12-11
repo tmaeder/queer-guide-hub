@@ -4106,7 +4106,20 @@
         "change": "Alterar em Login e segurança"
       },
       "groupWhoSees": "Quem vê você",
-      "groupWhatYouSee": "O que você vê"
+      "groupWhatYouSee": "O que você vê",
+      "friendsDisplay": {
+        "label": "Mostrar amizades como",
+        "description": "Visível para quem pode ver sua atividade. Suas amizades nunca são listadas pelo nome."
+      },
+      "groupsDisplay": {
+        "label": "Mostrar grupos como",
+        "description": "Visível para quem pode ver sua atividade. Grupos privados só aparecem para seus membros."
+      },
+      "display": {
+        "list": "Lista",
+        "count": "Só o número",
+        "hidden": "Ocultar"
+      }
     },
     "identity": {
       "prideFlagsAria": "Bandeiras do orgulho",

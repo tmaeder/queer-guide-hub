@@ -4106,7 +4106,20 @@
         "change": "Modifica in Accesso e sicurezza"
       },
       "groupWhoSees": "Chi ti vede",
-      "groupWhatYouSee": "Cosa vedi"
+      "groupWhatYouSee": "Cosa vedi",
+      "friendsDisplay": {
+        "label": "Mostra le amicizie come",
+        "description": "Visibile a chi può vedere la tua attività. Le tue amicizie non vengono mai elencate per nome."
+      },
+      "groupsDisplay": {
+        "label": "Mostra i gruppi come",
+        "description": "Visibile a chi può vedere la tua attività. I gruppi privati sono elencati solo ai loro membri."
+      },
+      "display": {
+        "list": "Elenco",
+        "count": "Solo il numero",
+        "hidden": "Nascondi"
+      }
     },
     "identity": {
       "prideFlagsAria": "Bandiere del Pride",
