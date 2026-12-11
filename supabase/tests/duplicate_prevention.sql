@@ -15,6 +15,8 @@ begin
  perform pg_temp.check_true(api_private.resolve_content_identity('venue',b||'{"address":"456 Proof Street"}') is null,'name alone insufficient');
  perform api_private.cache_content_identity('venue',b||'{"address":"456 Proof Street"}');
  perform pg_temp.check_true(not api_private.venue_pair_auto_eligible(first_id,second_id,'shared_domain'),'shared domain cannot auto merge branches');
+ perform set_config('app.dedup_anchor_ids',array[first_id,second_id]::text,true);
+ perform public.run_dedup_truth_sweep('venue','dry_run',0);
  fingerprint:=api_private.dedup_pair_fingerprint('venue',first_id,second_id);
  perform api_private.cache_content_identity('venue',a||'{"quality_score":99}');
  perform pg_temp.check_true(fingerprint=api_private.dedup_pair_fingerprint('venue',first_id,second_id),'rescoring keeps fingerprint');
