@@ -209,6 +209,13 @@ Per-job failures only warn there, because auto-pause already acts on them.
     schedule. A postcondition refuses a half-split, which would drop a call
     or make one twice. Rolling back means reverting the parent and disabling
     its parts.
+  - `review_jev` (`99991797022651_job_runtime_review_jev.sql`). Its cron
+    passed the run row's id in the body, and `review-automation` closes that
+    row itself with its own status, counts and reason. On the runtime it
+    reads the id from the `X-Automation-Run-Id` header job-runner sends
+    (`review-automation/run-id.ts`). `job_finish` closes a run row only while
+    `finished_at` is null, so the function's outcome is kept and `job_finish`
+    fills in only when the function never reached its own update.
 - Every target must accept the internal secret the runner sends.
   `_tests/job-runtime-targets-accept-internal-secret.test.ts` reads every
   function a job runtime migration names and fails if its source never

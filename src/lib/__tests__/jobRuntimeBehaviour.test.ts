@@ -39,6 +39,7 @@ const MIG_O = resolve(ROOT, 'supabase/migrations/99991797021105_job_runtime_memb
 const MIG_P = resolve(ROOT, 'supabase/migrations/99991797021687_job_runtime_repair_backfills.sql');
 const MIG_Q = resolve(ROOT, 'supabase/migrations/99991797021885_job_runtime_dag_engine.sql');
 const MIG_R = resolve(ROOT, 'supabase/migrations/99991797022327_job_runtime_fanout_split.sql');
+const MIG_S = resolve(ROOT, 'supabase/migrations/99991797022651_job_runtime_review_jev.sql');
 const STUBS = resolve(__dirname, 'fixtures/jobRuntimeStubs.sql');
 
 let db: PGlite;
@@ -333,6 +334,12 @@ beforeAll(async () => {
       'workflow-dispatcher',
       legacyCommand('workflow-dispatcher', '{"action":"dispatch"}', 55000),
     ],
+    // review_jev (99991797022651): the run id rode in the body from a DO block.
+    [
+      'review_jev',
+      'review-automation',
+      `do $dispatch$declare v_run_id bigint;begin select 1 into v_run_id; if v_run_id is not null then perform public.automation_http_post(url:='https://x.supabase.co/functions/v1/review-automation', body:=jsonb_build_object('batch',8,'dry_run',false,'run_id',v_run_id),timeout_milliseconds:=240000); end if;end $dispatch$;`,
+    ],
     // Posts once per running scan row with a per-row body (99991797014286).
     [
       'prideplaces_scan_continue',
@@ -370,6 +377,7 @@ beforeAll(async () => {
   const pp = readFileSync(MIG_P, 'utf8');
   const q = readFileSync(MIG_Q, 'utf8');
   const rr = readFileSync(MIG_R, 'utf8');
+  const ss = readFileSync(MIG_S, 'utf8');
   await db.query(
     `update public.admin_automations set conditions = '{"voice":"compact"}' where slug = 'city_agentic_enrich'`,
   );
@@ -391,6 +399,7 @@ beforeAll(async () => {
   await db.exec(pp);
   await db.exec(q);
   await db.exec(rr);
+  await db.exec(ss);
   // Applied twice on purpose: a migration must compose with itself.
   await db.exec(a);
   await db.exec(b);
@@ -410,6 +419,7 @@ beforeAll(async () => {
   await db.exec(pp);
   await db.exec(q);
   await db.exec(rr);
+  await db.exec(ss);
 }, 60_000);
 
 afterAll(async () => {
@@ -791,6 +801,17 @@ describe('adoption', () => {
       timeout_ms: 55000,
       priority: 10,
     });
+  });
+
+  it('adopts review_jev with a fixed body, never a dry run', async () => {
+    const a = await automation('review_jev');
+    expect(a.action.job).toEqual({
+      kind: 'invoke_function',
+      function: 'review-automation',
+      body: { batch: 8, dry_run: false },
+      timeout_ms: 240000,
+    });
+    expect(a.action.legacy_command).toContain("'run_id',v_run_id");
   });
 
   it('refuses a body_fn outside the job_body_ prefix', async () => {
