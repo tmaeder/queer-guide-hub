@@ -125,6 +125,13 @@ Per-job failures only warn there, because auto-pause already acts on them.
     firing. `job_body_prideplaces_continue()` returns the oldest running scan
     whose lease is free, or NULL. On NULL nothing is enqueued and no run row
     is written, as the old conditional post issued no request.
+  - the truth engines (`99991797009704_job_runtime_truth_engines.sql`):
+    `event_liveness_checker`, `event_corroboration`, `city_factual_backfill`,
+    `city_qid_gap_link`, `city_corroboration`, `city_agentic_enrich`,
+    `hotel_agentic_enrich`, `hotel_liveness_checker`, `existence_deep_probe`.
+    Before: 488 of 2,317 runs closed `partial` over 14 days. These functions
+    take a webhook secret or, failing that, the internal secret the runner
+    sends.
 - **Next:** adopt the rest of the HTTP-dispatching automations, family by
   family, comparing each family's partial rate and duration before and after.
 - **Later:**

@@ -23,6 +23,7 @@ const MIG_E = resolve(
   ROOT,
   'supabase/migrations/99991797009132_job_runtime_prideplaces_continue.sql',
 );
+const MIG_F = resolve(ROOT, 'supabase/migrations/99991797009704_job_runtime_truth_engines.sql');
 const STUBS = resolve(__dirname, 'fixtures/jobRuntimeStubs.sql');
 
 let db: PGlite;
@@ -112,6 +113,21 @@ beforeAll(async () => {
       'source-prideplaces',
       legacyCommand('source-prideplaces', '{"action":"start","batch_size":4}', 115000),
     ],
+    // Truth engines (99991797009704).
+    [
+      'city_qid_gap_link',
+      'city-factual-backfill',
+      legacyCommand(
+        'city-factual-backfill',
+        '{"phase":"link","scope":"qid_gap","batch_limit":20}',
+        240000,
+      ),
+    ],
+    [
+      'city_agentic_enrich',
+      'city-agentic-enrich',
+      legacyCommand('city-agentic-enrich', '{"batch_limit": 5}', 120000),
+    ],
     // Posts once per running scan row with a per-row body (99991797009132).
     [
       'prideplaces_scan_continue',
@@ -136,17 +152,23 @@ beforeAll(async () => {
   const c = readFileSync(MIG_C, 'utf8');
   const d = readFileSync(MIG_D, 'utf8');
   const e = readFileSync(MIG_E, 'utf8');
+  const f = readFileSync(MIG_F, 'utf8');
+  await db.query(
+    `update public.admin_automations set conditions = '{"voice":"compact"}' where slug = 'city_agentic_enrich'`,
+  );
   await db.exec(a);
   await db.exec(b);
   await db.exec(c);
   await db.exec(d);
   await db.exec(e);
+  await db.exec(f);
   // Applied twice on purpose: a migration must compose with itself.
   await db.exec(a);
   await db.exec(b);
   await db.exec(c);
   await db.exec(d);
   await db.exec(e);
+  await db.exec(f);
 }, 60_000);
 
 afterAll(async () => {
@@ -254,6 +276,20 @@ describe('adoption', () => {
     );
     await db.query(`delete from public.runtime_jobs where id = $1`, [id]);
     await db.query(`delete from public.prideplaces_scan_runs`);
+  });
+
+  it('adopts the truth engines and keeps the voice lever', async () => {
+    const qid = await automation('city_qid_gap_link');
+    expect(qid.action.job).toEqual({
+      kind: 'invoke_function',
+      function: 'city-factual-backfill',
+      body: { phase: 'link', scope: 'qid_gap', batch_limit: 20 },
+      timeout_ms: 240000,
+    });
+    const city = await automation('city_agentic_enrich');
+    expect(city.action.job.function).toBe('city-agentic-enrich');
+    // The voice lever lives in conditions and survives adoption.
+    expect(city.conditions).toEqual({ voice: 'compact' });
   });
 
   it('refuses a body_fn outside the job_body_ prefix', async () => {
