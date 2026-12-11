@@ -91,11 +91,13 @@ test.describe('user section — signed in', () => {
     const names = (await tabs.allInnerTexts()).map((n) => n.trim());
     expect(names.slice(0, 4)).toEqual(['Overview', 'Posts', 'Travel', 'Activity']);
     expect(names.slice(4).every((n) => n === 'Dating')).toBe(true);
-    await expect(page.getByRole('link', { name: 'Edit profile' })).toHaveAttribute(
+    // One way into settings: the gear. "Edit profile" duplicated it (on desktop
+    // /settings opens the profile section) and was removed.
+    await expect(page.getByRole('link', { name: 'Edit profile' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Settings', exact: true })).toHaveAttribute(
       'href',
-      /\/settings\/profile$/,
+      /\/settings$/,
     );
-    await expect(page.getByRole('link', { name: 'Settings', exact: true })).toBeVisible();
     await expect(page.getByRole('group', { name: 'View profile as' })).toBeVisible();
   });
 
