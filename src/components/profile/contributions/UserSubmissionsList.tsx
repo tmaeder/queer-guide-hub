@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
+import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/hooks/useAuth';
+import { usePublishedSubmissionLinks } from '@/hooks/usePublishedSubmissionLinks';
 import { useSubmissionRejectionReasons } from '@/hooks/useSubmissionRejectionReasons';
 import { useUserSubmissions } from '@/hooks/useUserSubmissions';
 import { describeRejection } from '@/lib/submissionRejectionReasons';
@@ -14,6 +16,7 @@ export function UserSubmissionsList() {
   const { data: submissions = [], isLoading } = useUserSubmissions(user?.id, true);
   const hasRejected = submissions.some((s) => !s.promoted && s.status === 'rejected');
   const { data: reasons = {} } = useSubmissionRejectionReasons(!!user?.id && hasRejected);
+  const { data: liveLinks = {} } = usePublishedSubmissionLinks(submissions);
 
   if (isLoading) {
     return <div className="h-20 rounded-container bg-card" />;
@@ -28,7 +31,15 @@ export function UserSubmissionsList() {
         <li key={s.id} className="flex flex-col gap-1 rounded-element bg-card px-4 py-2">
           <div className="flex items-center justify-between gap-4">
             <div className="min-w-0">
-              <p className="text-sm font-medium truncate">{s.name ?? s.content_type}</p>
+              <p className="text-sm font-medium truncate">
+                {s.promoted_to_id && liveLinks[s.promoted_to_id] ? (
+                  <LocalizedLink to={liveLinks[s.promoted_to_id]}>
+                    {s.name ?? s.content_type}
+                  </LocalizedLink>
+                ) : (
+                  (s.name ?? s.content_type)
+                )}
+              </p>
               <p className="text-2xs uppercase tracking-wider text-muted-foreground">
                 {t(`contributeForm.types.${s.content_type}`, { defaultValue: s.content_type })} ·{' '}
                 {new Date(s.submitted_at).toLocaleDateString(i18n.language)}
