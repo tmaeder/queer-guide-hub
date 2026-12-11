@@ -34,7 +34,12 @@ function latestDefinition(name, before) {
     // Recovered pg_get_functiondef output can have that shape; terminate it
     // before concatenating definitions rather than returning an empty slice.
     const terminator = source.indexOf(';', end + header[1].length);
-    return terminator < 0 ? source.slice(start).trimEnd() + ';' : source.slice(start, terminator + 1);
+    const definition = terminator < 0 ? source.slice(start).trimEnd() + ';' : source.slice(start, terminator + 1);
+    // Filename order is not age order: a migration applied through MCP is
+    // stamped with a YYYYMMDD version that sorts below 9999… files written
+    // earlier. Skip any definition that already carries the policy.
+    if (before && definition.includes('merge_gap_patch')) continue;
+    return definition;
   }
   throw new Error('Missing function ' + name);
 }
