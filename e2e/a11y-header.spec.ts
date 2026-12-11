@@ -11,6 +11,15 @@ test.use(REDUCED_MOTION);
 
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
+// The two specs below assert ENGLISH accessible names ("Search", "Search Queer
+// Guide"). When admin credentials are set, every spec runs signed in as the
+// shared CI admin, and the app follows that account's saved language
+// (profiles.preferences.locale) by redirecting to /<locale>/. On 2026-12-11 the
+// account was set to German, so the header read "Suchen" and both specs failed
+// on every PR at once while production was fine. Run them signed out: they test
+// the public header, with the browser language pinned to English.
+const SIGNED_OUT = { storageState: { cookies: [], origins: [] }, locale: 'en-US' };
+
 test.describe('Header a11y', () => {
   test.setTimeout(120_000);
 
@@ -31,6 +40,7 @@ test.describe('Header a11y', () => {
 
 test.describe('Search a11y wiring', () => {
   test.setTimeout(120_000);
+  test.use(SIGNED_OUT);
 
   test('the open search panel IS the element the input points at', async ({ page }) => {
     // `aria-controls` and the panel id are set in two different places, so they
@@ -61,6 +71,7 @@ test.describe('Search a11y wiring', () => {
 
 test.describe('Header mobile a11y', () => {
   test.setTimeout(120_000);
+  test.use(SIGNED_OUT);
 
   test('no hamburger drawer; search opens the discovery hub', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });

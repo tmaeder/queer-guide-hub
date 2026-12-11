@@ -82,3 +82,63 @@ constraint on `fingerprint` and are silently ignored.
 - Trusted-sender list is currently `config.email_trusted_senders`
   (free-form). Convert to a typed table when the partner programme
   ships.
+
+## Public contact mail routing (2026-12-11)
+
+The apex Cloudflare catch-all runs `queer-guide-worker-travel-inbox`. Its
+`PUBLIC_ADMIN_LOCAL_PARTS` list routes public role addresses to the existing
+Staff messages → Inbox (`/admin/postfach`), before
+username resolution. This includes every address found in published CMS pages
+and translations: accessibility, bugs, dmca, hello, legal, partnerships, press,
+privacy, safety, security, support, and values. Contact, info and standard
+operational aliases are also covered. Plus tags and case variants resolve to
+the same canonical role address.
+
+`info@queer.guide` has an explicit Cloudflare rule targeting this same worker.
+`ingest@queer.guide` retains its separate `email-ingest` extraction worker.
+Personal user addresses and trip subdomain routes retain their existing flows.
+
+Staff messages reads the existing admin-only records directly, including earlier
+deliveries, and refreshes every 30 seconds. Email history remains available for
+operational inspection at `/admin/pipelines?tab=sources&sub=email`.
+
+Role messages are stored in admin-only `email_ingestions` with
+`status='no_content'`: this means no event/venue extraction, not an empty email.
+Sender, recipient, subject, text and HTML are retained. Original MIME, including
+attachments, is stored privately at `admin-inbound-email/<id>.eml` in the
+`queer-guide-private-images` R2 bucket. Its path and attachment metadata appear
+in `ai_extraction`. Storage/database failures propagate for SMTP retry. Stable
+IDs deduplicate retries separately for each recipient. The 5 MB message cap and
+60 messages per sender/recipient/hour protect intake.
+
+Verification: 69 worker tests and TypeScript passed. Real SMTP checks from an
+external mailbox delivered to all 14 published/contact addresses, confirmed in
+production `email_ingestions`, each with a private original-message path.
+Worker deployment: `6e1feffa-94e3-42a0-9cc5-b5416ff91863`.
+
+### Contact forms in Staff messages
+
+Staff messages → Inbox also reads `contact_submissions` and user feedback or
+correction records from `community_submissions`, with separate queries so one
+source failing does not hide the others. This covers `/contact`, the shared
+“Contact the team” launcher, and legacy safety/bug contact links that open the
+feedback form. All categories and historical submissions are included. These
+records remain in their existing tables and review workflows; displaying them
+requires no notification email or copied rows. All three intake queries are
+admin-only and refresh every 30 seconds.
+
+### Replies from Staff messages
+
+The Reply control sends through `reply-to-staff-message`. The handler verifies
+the user JWT and admin role; clients submit only source type, source ID, reply
+body and a stable request UUID. `staff_reply_prepare` resolves the recipient
+from the stored email/contact/report, chooses the original public mailbox as
+sender for emails (support@ for forms), and atomically records the reply with
+the durable email outbox. A repeated UUID cannot change content or enqueue a
+second delivery. New inbound emails retain Reply-To and Message-ID metadata.
+
+Replies appear below the original message and in Sent, with the outbox's actual
+delivery status. Queued/uncertain delivery is shown as pending, never as sent.
+Authenticated reports can use the submitter's verified account email. Anonymous
+reports without an email explicitly show no reply address. Internal staff
+replies use the existing admin_messages thread and recipient checks.

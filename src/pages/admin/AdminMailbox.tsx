@@ -3,8 +3,22 @@ import { TrackLoader } from '@/components/transit/TrackLoader';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Mail, Send, Trash2, Plus } from '@/components/icons';
 import { toast } from 'sonner';
-import { untypedFrom } from '@/integrations/supabase/untyped';
+import { untypedFrom, untypedRpc } from '@/integrations/supabase/untyped';
+import {
+  StaffReplyDialog,
+  StaffReplyHistory,
+  type StaffReply,
+  type StaffReplyTarget,
+} from '@/components/admin/StaffReplyDialog';
+import {
+  selectStaffInboxRows,
+  staffInboxPriority,
+  staffInboxSortOptions,
+  type StaffInboxSort,
+  type StaffInboxStatus,
+} from '@/lib/staffInbox';
 import { useAuth } from '@/hooks/useAuth';
+import { useAdminRoles } from '@/hooks/useAdminRoles';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -25,10 +39,11 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { AdminArchetypeHeader } from '@/components/admin/frames/AdminArchetypeHeader';
+import { AdminEmpty } from '@/components/admin/primitives/AdminEmpty';
 import { AdminTextSkeleton } from '@/components/admin/primitives/AdminLoading';
 
 /**
- * Postfach — internal admin-to-admin messaging, ported from the PHP tool.
+ * Staff inbox for public contact emails and internal admin-to-admin messages.
  * Separate from the user-facing /messages DM system. Inbox / Sent / Drafts,
  * compose to another staff member, mark read, delete.
  */
@@ -45,12 +60,32 @@ interface AdminMessage {
   created_at: string;
 }
 
+interface PublicEmail {
+  id: string;
+  from_address: string;
+  to_address: string;
+  subject: string | null;
+  body_text: string | null;
+  received_at: string;
+  channel?: string;
+  source_type?: 'email' | 'contact' | 'report';
+  source_id?: string;
+  reply_address?: string;
+  can_reply?: boolean;
+  category?: string;
+  completed?: boolean;
+  ai_extraction?: { reply_to?: string };
+}
+
 interface StaffUser {
   user_id: string;
   name: string;
 }
 
-type Tab = 'inbox' | 'sent' | 'drafts';
+const validReplyAddress = (value: string) =>
+  /^[^\s<>@,;]+@[^\s<>@,;]+\.[^\s<>@,;]+$/.test(value) && value.length <= 254;
+
+type Tab = 'inbox' | 'sent' | 'drafts' | 'archive';
 
 function TabButton({
   id,
@@ -88,11 +123,36 @@ function TabButton({
 
 export default function AdminMailbox() {
   const { user } = useAuth();
+  const { isAdmin } = useAdminRoles();
   const uid = user?.id ?? '';
   const qc = useQueryClient();
   const [tab, setTab] = useState<Tab>('inbox');
   const [composeOpen, setComposeOpen] = useState(false);
+  const [replyTarget, setReplyTarget] = useState<StaffReplyTarget | null>(null);
+  const [internalReply, setInternalReply] = useState<AdminMessage | null>(null);
 
+  const [search, setSearch] = useState('');
+  const [sourceFilter, setSourceFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [sort, setSort] = useState<StaffInboxSort>(() => {
+    try {
+      const saved = localStorage.getItem('staff-inbox-sort');
+      return staffInboxSortOptions.includes(saved as StaffInboxSort)
+        ? (saved as StaffInboxSort)
+        : 'auto';
+    } catch {
+      return 'auto';
+    }
+  });
+  const filters = { search, source: sourceFilter, status: statusFilter, sort };
+  const changeSort = (value: string) => {
+    setSort(value as StaffInboxSort);
+    try {
+      localStorage.setItem('staff-inbox-sort', value);
+    } catch {
+      /* Storage may be disabled. */
+    }
+  };
   const key = ['admin-messages', uid];
 
   const { data: messages, isLoading } = useQuery({
@@ -109,6 +169,177 @@ export default function AdminMailbox() {
     },
   });
 
+  const publicMail = useQuery({
+    queryKey: ['admin-public-emails', uid],
+    enabled: !!uid && isAdmin,
+    refetchInterval: 30_000,
+    queryFn: async () => {
+      const { data, error } = await untypedFrom('email_ingestions')
+        .select('id, from_address, to_address, subject, body_text, received_at, ai_extraction')
+        .eq('ai_extraction->>source', 'public_admin_email')
+        .order('received_at', { ascending: false })
+        .limit(200);
+      if (error) throw error;
+      return ((data ?? []) as PublicEmail[]).map((email) => {
+        const address = email.ai_extraction?.reply_to || email.from_address;
+        return { ...email, reply_address: address, can_reply: validReplyAddress(address) };
+      });
+    },
+  });
+
+  const contactForms = useQuery({
+    queryKey: ['admin-contact-forms', uid],
+    enabled: !!uid && isAdmin,
+    refetchInterval: 30_000,
+    queryFn: async () => {
+      const { data, error } = await untypedFrom('contact_submissions')
+        .select('id, name, email, category, message, created_at')
+        .order('created_at', { ascending: false })
+        .limit(200);
+      if (error) throw error;
+      return (
+        (data ?? []) as Array<{
+          id: string;
+          name: string;
+          email: string;
+          category: string;
+          message: string;
+          created_at: string;
+        }>
+      ).map((form): PublicEmail => ({
+        id: `contact-${form.id}`,
+        source_type: 'contact',
+        source_id: form.id,
+        reply_address: form.email,
+        can_reply: validReplyAddress(form.email),
+        from_address: `${form.name} <${form.email}>`,
+        to_address: '',
+        subject: `Contact: ${form.category}`,
+        body_text: form.message,
+        received_at: form.created_at,
+        category: form.category,
+        channel: `Contact form · ${form.category}`,
+      }));
+    },
+  });
+
+  const reportForms = useQuery({
+    queryKey: ['admin-report-forms', uid],
+    enabled: !!uid && isAdmin,
+    refetchInterval: 30_000,
+    queryFn: async () => {
+      const { data, error } = await untypedFrom('community_submissions')
+        .select('id, content_type, data, submitted_at, submitted_by, feedback_status')
+        .in('content_type', ['feedback', 'correction'])
+        .order('submitted_at', { ascending: false })
+        .limit(200);
+      if (error) throw error;
+      return (
+        (data ?? []) as Array<{
+          id: string;
+          content_type: string;
+          data: Record<string, unknown>;
+          submitted_at: string;
+          submitted_by?: string | null;
+          feedback_status?: string;
+        }>
+      ).map((form): PublicEmail => ({
+        id: `report-${form.id}`,
+        completed: form.feedback_status === 'done',
+        category: String(form.data?.category || 'other'),
+        source_type: 'report',
+        source_id: form.id,
+        reply_address: String(
+          form.data?.contact_email || (form.submitted_by ? 'Submitter account email' : ''),
+        ),
+        can_reply: !!(form.data?.contact_email || form.submitted_by),
+        from_address: String(
+          form.data?.contact_email || (form.submitted_by ? 'Registered member' : 'Anonymous'),
+        ),
+        to_address: '',
+        subject: String(form.data?.title || 'Report'),
+        body_text: String(form.data?.description || form.data?.message || ''),
+        received_at: form.submitted_at,
+        channel: `${form.content_type === 'correction' ? 'Correction' : 'Feedback'} form · ${String(form.data?.category || 'other')}`,
+      }));
+    },
+  });
+
+  const replies = useQuery({
+    queryKey: ['staff-message-replies', uid],
+    enabled: !!uid && isAdmin,
+    refetchInterval: 15_000,
+    queryFn: async () => {
+      const { data, error } = await untypedRpc<StaffReply[]>('staff_reply_list');
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  const archives = useQuery({
+    queryKey: ['staff-message-archives', uid],
+    enabled: !!uid && isAdmin,
+    refetchInterval: 30_000,
+    queryFn: async () => {
+      const { data, error } =
+        await untypedFrom('staff_message_archives').select('source_type, source_id');
+      if (error) throw error;
+      return (data ?? []) as Array<{ source_type: string; source_id: string }>;
+    },
+  });
+  const archiveKeys = new Set(
+    (archives.data ?? []).map((item) => `${item.source_type}:${item.source_id}`),
+  );
+  const allIncoming = [
+    ...(publicMail.data ?? []),
+    ...(contactForms.data ?? []),
+    ...(reportForms.data ?? []),
+  ].map((email) => {
+    const source = email.source_type ?? 'email';
+    const sourceId = email.source_id ?? email.id;
+    const completed = email.completed || archiveKeys.has(`${source}:${sourceId}`);
+    const answered = (replies.data ?? []).some(
+      (reply) =>
+        reply.source_type === source &&
+        reply.source_id === sourceId &&
+        ['accepted', 'delivered'].includes(reply.delivery_status),
+    );
+    return {
+      ...email,
+      source,
+      sourceId,
+      sender: email.from_address,
+      subject: email.subject ?? '',
+      body: email.body_text ?? '',
+      category: email.category ?? '',
+      address: email.to_address,
+      date: email.received_at,
+      status: (completed ? 'completed' : answered ? 'answered' : 'open') as StaffInboxStatus,
+    };
+  });
+  const incoming = selectStaffInboxRows(
+    allIncoming.filter((row) =>
+      tab === 'archive' ? row.status === 'completed' : row.status !== 'completed',
+    ),
+    filters,
+  );
+  const intakeQueries = [publicMail, contactForms, reportForms, archives];
+  const archiveMessage = useMutation({
+    mutationFn: async (message: { source: string; sourceId: string; restore: boolean }) => {
+      const { error } = await untypedRpc('staff_message_archive', {
+        p_source_type: message.source,
+        p_source_id: message.sourceId,
+        p_restore: message.restore,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['staff-message-archives', uid] });
+      qc.invalidateQueries({ queryKey: ['admin-report-forms', uid] });
+    },
+    onError: () => toast.error('Could not update archive. Try again.'),
+  });
+
   // Staff directory for the recipient picker (two-step: roles → profiles).
   const { data: staff } = useQuery({
     queryKey: ['admin-staff-directory'],
@@ -117,29 +348,55 @@ export default function AdminMailbox() {
         .select('user_id, role')
         .in('role', ['admin', 'moderator', 'editor']);
       if (rErr) throw rErr;
-      const ids = [...new Set((roles ?? []).map((r: { user_id: string }) => r.user_id))];
+      const ids = [...new Set((roles ?? []).map((r) => String(r.user_id)))];
       if (ids.length === 0) return [] as StaffUser[];
       const { data: profiles, error: pErr } = await untypedFrom('profiles')
         .select('user_id, display_name, username')
         .in('user_id', ids);
       if (pErr) throw pErr;
-      return (profiles ?? []).map(
-        (p: { user_id: string; display_name: string | null; username: string | null }) => ({
-          user_id: p.user_id,
-          name: p.display_name || p.username || p.user_id.slice(0, 8),
-        }),
-      ) as StaffUser[];
+      return (
+        (profiles ?? []) as Array<{
+          user_id: string;
+          display_name: string | null;
+          username: string | null;
+        }>
+      ).map((p) => ({
+        user_id: p.user_id,
+        name: p.display_name || p.username || p.user_id.slice(0, 8),
+      })) as StaffUser[];
     },
   });
 
   const nameOf = (id: string) => staff?.find((s) => s.user_id === id)?.name ?? id.slice(0, 8);
 
   const filtered = useMemo(() => {
-    const rows = messages ?? [];
+    if (tab === 'archive') return [];
+    const rows = selectStaffInboxRows(
+      (messages ?? []).map((message) => ({
+        ...message,
+        sender:
+          staff?.find((person) => person.user_id === message.sender_id)?.name ?? message.sender_id,
+        subject: message.subject ?? '',
+        body: message.body,
+        source: 'internal',
+        category: '',
+        address: '',
+        date: message.created_at,
+        status: (messages ?? []).some(
+          (reply) =>
+            reply.sender_id === uid &&
+            !reply.is_draft &&
+            reply.thread_id === (message.thread_id ?? message.id),
+        )
+          ? ('answered' as const)
+          : ('open' as const),
+      })),
+      { search, source: sourceFilter, status: statusFilter, sort },
+    );
     if (tab === 'inbox') return rows.filter((m) => m.recipient_id === uid && !m.is_draft);
     if (tab === 'sent') return rows.filter((m) => m.sender_id === uid && !m.is_draft);
     return rows.filter((m) => m.sender_id === uid && m.is_draft);
-  }, [messages, tab, uid]);
+  }, [messages, tab, uid, staff, search, sourceFilter, statusFilter, sort]);
 
   const unread = useMemo(
     () =>
@@ -189,11 +446,239 @@ export default function AdminMailbox() {
         <TabButton id="inbox" label="Inbox" badge={unread} activeTab={tab} onSelect={setTab} />
         <TabButton id="sent" label="Sent" activeTab={tab} onSelect={setTab} />
         <TabButton id="drafts" label="Drafts" activeTab={tab} onSelect={setTab} />
+        {isAdmin && <TabButton id="archive" label="Archive" activeTab={tab} onSelect={setTab} />}
       </div>
+
+      <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4" aria-label="Message filters">
+        <Input
+          aria-label="Search messages"
+          placeholder="Search messages…"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+        />
+        <Select value={sort} onValueChange={changeSort}>
+          <SelectTrigger aria-label="Sort messages">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="auto">Automatic priority</SelectItem>
+            <SelectItem value="newest">Newest first</SelectItem>
+            <SelectItem value="oldest">Oldest first</SelectItem>
+            <SelectItem value="sender">Sender A–Z</SelectItem>
+            <SelectItem value="subject">Subject A–Z</SelectItem>
+            <SelectItem value="source">Source A–Z</SelectItem>
+          </SelectContent>
+        </Select>
+        <Select value={sourceFilter} onValueChange={setSourceFilter}>
+          <SelectTrigger aria-label="Filter by source">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All sources</SelectItem>
+            <SelectItem value="email">Email</SelectItem>
+            <SelectItem value="contact">Contact forms</SelectItem>
+            <SelectItem value="report">Feedback / corrections</SelectItem>
+            <SelectItem value="internal">Internal messages</SelectItem>
+          </SelectContent>
+        </Select>
+        <Select value={statusFilter} onValueChange={setStatusFilter}>
+          <SelectTrigger aria-label="Filter by status">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All statuses</SelectItem>
+            <SelectItem value="open">Unanswered</SelectItem>
+            <SelectItem value="answered">Answered</SelectItem>
+            <SelectItem value="completed">Completed</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+      {sort === 'auto' && (
+        <p className="text-13 text-muted-foreground">
+          Safety and legal first, then bugs. Unanswered before answered; oldest first within each
+          priority.
+        </p>
+      )}
+      <p role="status" className="text-13 text-muted-foreground">
+        {tab === 'sent'
+          ? ''
+          : `${(tab === 'inbox' || tab === 'archive' ? incoming.length : 0) + filtered.length} messages match`}
+      </p>
+
+      {(tab === 'inbox' || tab === 'archive') && isAdmin && (
+        <section aria-label="Public email and contact forms" className="flex flex-col gap-2">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-13 font-semibold">Public email and contact forms</h2>
+            <Button
+              size="sm"
+              variant="ghost"
+              disabled={intakeQueries.some((query) => query.isFetching)}
+              onClick={() => intakeQueries.forEach((query) => query.refetch())}
+            >
+              Refresh inbox
+            </Button>
+          </div>
+          {intakeQueries.some((query) => query.isError) && (
+            <div role="alert" className="text-13">
+              <p>Could not load all incoming messages.</p>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => intakeQueries.forEach((query) => query.refetch())}
+              >
+                Retry inbox
+              </Button>
+            </div>
+          )}
+          {intakeQueries.some((query) => query.isLoading) ? (
+            <AdminTextSkeleton lines={2} />
+          ) : incoming.length ? (
+            <ul className="flex flex-col divide-y divide-border">
+              {incoming.map((email) => (
+                <li key={email.id} className="min-w-0 py-4">
+                  <details>
+                    <summary className="cursor-pointer break-words text-13 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
+                      <span className="font-semibold">{email.subject || '(no subject)'}</span>
+                      <Badge variant="secondary" className="ml-2">
+                        {email.status === 'completed'
+                          ? 'Completed'
+                          : email.status === 'answered'
+                            ? 'Answered'
+                            : 'Unanswered'}
+                      </Badge>
+                      {staffInboxPriority(email) < 2 && (
+                        <Badge variant="outline" className="ml-2">
+                          {staffInboxPriority(email) === 0 ? 'Safety / legal' : 'Bug'}
+                        </Badge>
+                      )}
+                      <span className="mt-1 block text-muted-foreground">
+                        From: {email.from_address} · {email.channel ? 'Via' : 'To'}:{' '}
+                        {email.channel ?? email.to_address}
+                      </span>
+                      <time
+                        className="mt-1 block text-muted-foreground"
+                        dateTime={email.received_at}
+                      >
+                        {new Date(email.received_at).toLocaleString()}
+                      </time>
+                    </summary>
+                    <p className="mt-4 whitespace-pre-wrap break-words text-13">
+                      {email.body_text || '(empty message)'}
+                    </p>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="mt-4 mr-2"
+                      disabled={archiveMessage.isPending || archives.isError}
+                      onClick={() =>
+                        archiveMessage.mutate({
+                          source: email.source,
+                          sourceId: email.sourceId,
+                          restore: tab === 'archive',
+                        })
+                      }
+                    >
+                      {tab === 'archive' ? 'Restore to inbox' : 'Archive message'}
+                    </Button>
+                    <StaffReplyHistory
+                      replies={(replies.data ?? []).filter(
+                        (reply) =>
+                          reply.source_type === (email.source_type ?? 'email') &&
+                          reply.source_id === (email.source_id ?? email.id),
+                      )}
+                    />
+                    {email.can_reply !== false ? (
+                      <Button
+                        size="sm"
+                        className="mt-4"
+                        onClick={() =>
+                          setReplyTarget({
+                            source_type: email.source_type ?? 'email',
+                            source_id: email.source_id ?? email.id,
+                            subject: email.subject,
+                            reply_address:
+                              email.reply_address ||
+                              email.ai_extraction?.reply_to ||
+                              email.from_address,
+                          })
+                        }
+                      >
+                        Reply
+                      </Button>
+                    ) : (
+                      <p className="mt-4 text-13 text-muted-foreground">
+                        No reply address supplied.
+                      </p>
+                    )}
+                  </details>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <AdminEmpty noun="incoming messages" />
+          )}
+        </section>
+      )}
+
+      {isAdmin && replies.isError && (
+        <p role="alert" className="text-13 text-destructive">
+          Could not load reply history. Refresh before sending another reply.
+        </p>
+      )}
+      {tab === 'sent' && isAdmin && (
+        <section aria-label="Sent email replies">
+          <h2 className="text-13 font-semibold">Email replies</h2>
+          <StaffReplyHistory
+            replies={selectStaffInboxRows(
+              (replies.data ?? [])
+                .filter((reply) => reply.sender_id === uid)
+                .map((reply) => ({
+                  ...reply,
+                  sender: reply.recipient,
+                  source: reply.source_type,
+                  category: '',
+                  address: reply.from_address,
+                  date: reply.created_at,
+                  status: (['accepted', 'delivered'].includes(reply.delivery_status)
+                    ? 'answered'
+                    : 'open') as StaffInboxStatus,
+                })),
+              filters,
+            )}
+          />
+        </section>
+      )}
+      {replyTarget && (
+        <StaffReplyDialog
+          key={`${replyTarget.source_type}-${replyTarget.source_id}`}
+          target={replyTarget}
+          onClose={() => setReplyTarget(null)}
+          onSaved={() => qc.invalidateQueries({ queryKey: ['staff-message-replies', uid] })}
+        />
+      )}
+      {internalReply && (
+        <ComposeDialog
+          key={internalReply.id}
+          open
+          onOpenChange={(open) => {
+            if (!open) setInternalReply(null);
+          }}
+          staff={staff ?? []}
+          senderId={uid}
+          onSent={() => qc.invalidateQueries({ queryKey: key })}
+          initialRecipient={internalReply.sender_id}
+          initialSubject={
+            /^re:/i.test(internalReply.subject ?? '')
+              ? (internalReply.subject ?? '')
+              : `Re: ${internalReply.subject || 'your message'}`
+          }
+          threadId={internalReply.thread_id ?? internalReply.id}
+        />
+      )}
 
       {isLoading ? (
         <AdminTextSkeleton lines={2} />
-      ) : filtered.length === 0 ? (
+      ) : filtered.length === 0 && !(tab === 'inbox' && isAdmin) ? (
         <p className="text-13 text-muted-foreground">No messages.</p>
       ) : (
         <ul className="flex flex-col gap-2">
@@ -236,6 +721,19 @@ export default function AdminMailbox() {
                     <p className="mt-1 whitespace-pre-wrap text-13 text-muted-foreground">
                       {m.body}
                     </p>
+                    {tab === 'inbox' && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="mt-2"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          setInternalReply(m);
+                        }}
+                      >
+                        Reply
+                      </Button>
+                    )}
                   </div>
                   <Button
                     size="sm"
@@ -265,15 +763,21 @@ function ComposeDialog({
   staff,
   senderId,
   onSent,
+  initialRecipient = '',
+  initialSubject = '',
+  threadId,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
   staff: StaffUser[];
   senderId: string;
   onSent: () => void;
+  initialRecipient?: string;
+  initialSubject?: string;
+  threadId?: string;
 }) {
-  const [recipient, setRecipient] = useState('');
-  const [subject, setSubject] = useState('');
+  const [recipient, setRecipient] = useState(initialRecipient);
+  const [subject, setSubject] = useState(initialSubject);
   const [body, setBody] = useState('');
 
   const send = useMutation({
@@ -285,6 +789,7 @@ function ComposeDialog({
         subject: subject.trim() || null,
         body: body.trim(),
         is_draft: asDraft,
+        ...(threadId ? { thread_id: threadId } : {}),
       });
       if (error) throw error;
     },
@@ -301,14 +806,16 @@ function ComposeDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogTrigger asChild>
-        <Button size="sm">
-          <Plus className="mr-1 h-4 w-4" /> New message
-        </Button>
-      </DialogTrigger>
+      {!initialRecipient && (
+        <DialogTrigger asChild>
+          <Button size="sm">
+            <Plus className="mr-1 h-4 w-4" /> New message
+          </Button>
+        </DialogTrigger>
+      )}
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>New message</DialogTitle>
+          <DialogTitle>{initialRecipient ? 'Reply to staff message' : 'New message'}</DialogTitle>
         </DialogHeader>
         <div className="flex flex-col gap-2">
           <Select value={recipient} onValueChange={setRecipient}>

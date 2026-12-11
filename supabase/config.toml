@@ -761,6 +761,10 @@ verify_jwt = false
 [functions.review-automation]
 verify_jwt = false
 
+# Job runtime worker; authenticates the internal secret / admin itself (requireInternalOrAdmin).
+[functions.job-runner]
+verify_jwt = false
+
 # Fixed synthetic validation fixtures; same internal-secret/admin handler authentication.
 [functions.jev-validation]
 verify_jwt = false
@@ -801,10 +805,19 @@ verify_jwt = false
 [functions.event-description-cleanup]
 verify_jwt = false
 
+# Recovered from the deployed bundle (v16); the handler gates on
+# requireInternalOrAdmin (internal cron secret or verified admin).
+[functions.organisation-description-cleanup]
+verify_jwt = false
+
 # Verified admins/internal callers or a short-lived hashed repair session.
 [functions.logo-review-ops]
 verify_jwt = false
 
 # Official programme discovery; internal-secret/service-role/admin authentication.
 [functions.source-festival-programme]
+verify_jwt = false
+
+[functions.reply-to-staff-message]
+# Handler verifies the user JWT and requires the admin role before any read/send.
 verify_jwt = false

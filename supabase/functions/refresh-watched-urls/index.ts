@@ -1,4 +1,4 @@
-import { getServiceClient, corsResponse } from '../_shared/supabase-client.ts'
+import { getServiceClient, corsResponse, requireInternalOrAdmin } from '../_shared/supabase-client.ts'
 import { extractContent, type ExtractResult } from '../_shared/extract-client.ts'
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.50.5'
 import { safeErrCode } from '../_shared/safe-error.ts'
@@ -31,6 +31,13 @@ type WatchRow = {
  * false-positived on ads/timestamps and would spam imports.
  *
  * Triggered every 15 min by pg_cron (job 135). Service-role scoped.
+ *
+ * AUTH: config.toml sets verify_jwt = false so pg_cron can reach this without
+ * a user JWT, which means the platform checks nothing. The handler gates
+ * itself with requireInternalOrAdmin BEFORE any read: X-Internal-Secret (the
+ * cron), a service-role bearer (job-runner), or an admin user. Without the
+ * gate an anonymous POST crawled users' watched URLs and spent analyze-flyer
+ * LLM budget on demand.
  */
 
 const CONTENT_TYPE: Record<string, string> = {
@@ -82,6 +89,9 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return corsResponse(req)
 
   const supabase = getServiceClient()
+  const auth = await requireInternalOrAdmin(req, supabase)
+  if (auth instanceof Response) return auth
+
   const supabaseUrl = Deno.env.get('SUPABASE_URL')!
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
   const internalSecret = Deno.env.get('INTERNAL_INVOKE_SECRET')
