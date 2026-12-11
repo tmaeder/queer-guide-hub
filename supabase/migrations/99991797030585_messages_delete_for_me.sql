@@ -74,15 +74,22 @@ declare
   v_re text := 'WHERE cp\.user_id = p_user(\s+)AND COALESCE\(cp\.is_archived, false\) = false';
   v_marker text := 'cp.cleared_at IS NULL OR c.last_message_at > cp.cleared_at';
   v_src text := pg_get_functiondef(v_fn::regprocedure);
+  -- Decisions read the body without comments, so a comment quoting the marker
+  -- or the anchor cannot fake "already patched" or a second match.
+  v_code text := regexp_replace(pg_get_functiondef(v_fn::regprocedure), '--[^' || chr(10) || ']*', '', 'g');
   v_n int;
 begin
-  if position(v_marker in v_src) > 0 then
+  if position(v_marker in v_code) > 0 then
     raise notice '%: already patched', v_fn;
     return;
   end if;
-  v_n := regexp_count(v_src, v_re);
+  v_n := regexp_count(v_code, v_re);
   if v_n <> 1 then
     raise exception '%: chat anchor matched % times, expected 1', v_fn, v_n;
+  end if;
+  -- The replace runs on the full body; make sure no comment carries the anchor too.
+  if regexp_count(v_src, v_re) <> 1 then
+    raise exception '%: chat anchor also appears in a comment', v_fn;
   end if;
   execute regexp_replace(
     v_src,
