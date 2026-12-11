@@ -161,7 +161,7 @@ export function buildFlyerDocument(opts: {
 *{box-sizing:border-box;margin:0}
 body{font-family:SG,sans-serif;color:${PRINT.ink};-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .sheet{width:210mm;height:297mm;display:grid;grid-template-columns:105mm 105mm;grid-template-rows:148.5mm 148.5mm;position:relative}
-.sheet::before,.sheet::after{content:"";position:absolute;border:0 dashed ${PRINT.cutLine}}
+.sheet::before,.sheet::after{content:"";position:absolute;z-index:1;border:0 dashed ${PRINT.cutLine}}
 .sheet::before{left:105mm;top:0;bottom:0;border-left-width:.2mm}
 .sheet::after{top:148.5mm;left:0;right:0;border-top-width:.2mm}
 .single{width:111mm;height:154mm;padding:3mm;background:${PRINT.paper}}
