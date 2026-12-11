@@ -3942,7 +3942,7 @@
       },
       "privacy": {
         "title": "개인정보와 공개 범위",
-        "description": "프로필의 각 부분을 누가 볼지. 자동으로 저장됩니다."
+        "description": "프로필의 각 부분을 누가 볼 수 있는지, 그리고 내가 무엇을 보는지. 자동으로 저장돼요."
       },
       "security": {
         "title": "로그인과 보안",
@@ -4103,7 +4103,9 @@
         "on": "조용한 알림이 켜져 있어요.",
         "off": "조용한 알림이 꺼져 있어요.",
         "change": "로그인 및 보안에서 변경"
-      }
+      },
+      "groupWhoSees": "나를 볼 수 있는 사람",
+      "groupWhatYouSee": "내가 보는 것"
     },
     "identity": {
       "prideFlagsAria": "프라이드 깃발",
@@ -4852,6 +4854,30 @@
       "where": {
         "title": "로그인된 곳"
       }
+    },
+    "alsoShared": {
+      "title": "함께 공유되는 것",
+      "description": "이 페이지가 아닌 각 항목 옆에서 설정해요.",
+      "body": "체형과 사이즈",
+      "linkPage": "링크 페이지",
+      "intimate": "친밀 프로필",
+      "dating": "데이팅 탐색",
+      "members": "회원",
+      "onlyMe": "나만",
+      "anyoneWithLink": "링크가 있는 누구나",
+      "off": "꺼짐",
+      "notSetUp": "설정 안 됨",
+      "optedInAdults": "참여한 18세 이상 회원",
+      "hidden": "숨김",
+      "optedInMembers": "함께 참여한 회원",
+      "change": "변경"
+    },
+    "datingStatus": {
+      "discoveryOn": "데이팅 탐색: 켜짐, 함께 참여한 회원에게 표시돼요.",
+      "discoveryOff": "데이팅 탐색: 꺼짐.",
+      "intimateNone": "친밀 프로필: 설정 안 됨.",
+      "intimateOn": "친밀 프로필: 참여한 18세 이상 회원에게 표시돼요.",
+      "intimateOff": "친밀 프로필: 숨김."
     }
   },
   "map": {
