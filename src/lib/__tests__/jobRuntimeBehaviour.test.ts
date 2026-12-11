@@ -17,6 +17,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 const ROOT = resolve(__dirname, '../../..');
 const MIG_A = resolve(ROOT, 'supabase/migrations/99991797004762_job_runtime.sql');
 const MIG_B = resolve(ROOT, 'supabase/migrations/99991797004764_job_runtime_event_sources.sql');
+const MIG_C = resolve(ROOT, 'supabase/migrations/99991797007167_job_runtime_source_fills.sql');
 const STUBS = resolve(__dirname, 'fixtures/jobRuntimeStubs.sql');
 
 let db: PGlite;
@@ -43,22 +44,63 @@ const automation = (slug: string) =>
   one(`select * from public.admin_automations where slug = $1`, [slug]);
 
 function legacyCommand(fn: string, body: string, timeout: number) {
-  return `\n  SELECT net.http_post(\n    url := 'https://x.supabase.co/functions/v1/${fn}',\n    headers := jsonb_build_object('Content-Type','application/json'),\n    body := '${body}'::jsonb,\n    timeout_milliseconds := ${timeout}\n  );\n`;
+  return commandWithBody(fn, `'${body}'::jsonb`, timeout);
+}
+
+/** A legacy command whose body is an arbitrary SQL expression. */
+function commandWithBody(fn: string, bodySql: string, timeout: number) {
+  return `\n  SELECT net.http_post(\n    url := 'https://x.supabase.co/functions/v1/${fn}',\n    headers := jsonb_build_object('Content-Type','application/json'),\n    body := ${bodySql},\n    timeout_milliseconds := ${timeout}\n  );\n`;
 }
 
 beforeAll(async () => {
   db = await PGlite.create();
   await db.exec(readFileSync(STUBS, 'utf8'));
-  const seeds: [string, string, string, number][] = [
-    ['ev_fill_haz_ch', 'source-haz-ch', '{"batch_size":500}', 120000],
-    ['ev_fill_qcal', 'source-qcal', '{"batch_size":400}', 400000],
-    ['ev_fill_may17', 'source-may17', '{}', 120000],
+  const seeds: [string, string, string][] = [
+    [
+      'ev_fill_haz_ch',
+      'source-haz-ch',
+      legacyCommand('source-haz-ch', '{"batch_size":500}', 120000),
+    ],
+    ['ev_fill_qcal', 'source-qcal', legacyCommand('source-qcal', '{"batch_size":400}', 400000)],
+    ['ev_fill_may17', 'source-may17', legacyCommand('source-may17', '{}', 120000)],
     // Drifted: posts to a function the adoption list does not name for it.
-    ['ev_fill_gay_ch', 'source-something-else', '{"batch_size":60}', 150000],
+    [
+      'ev_fill_gay_ch',
+      'source-something-else',
+      legacyCommand('source-something-else', '{"batch_size":60}', 150000),
+    ],
+    // Second family (99991797007167).
+    [
+      'vn_fill_osm',
+      'source-osm-venue',
+      legacyCommand('source-osm-venue', '{"batch_size":120}', 120000),
+    ],
+    [
+      'source_tripsit',
+      'source-tripsit',
+      commandWithBody('source-tripsit', "jsonb_build_object('triggered_by', 'cron')", 55000),
+    ],
+    // A non-literal argument: must be refused, never evaluated.
+    [
+      'source_aids_ch',
+      'source-aids-ch',
+      commandWithBody('source-aids-ch', "jsonb_build_object('who', current_user)", 55000),
+    ],
+    // A literal object followed by more expression: must be refused.
+    [
+      'source_observance_events',
+      'source-observance-events',
+      commandWithBody(
+        'source-observance-events',
+        "jsonb_build_object('a', 'b') || (select jsonb_build_object('n', count(*)) from cron.job)",
+        120000,
+      ),
+    ],
+    // A per-minute scanner: stays on its legacy path.
+    ['news_fill_rss', 'source-rss-news', legacyCommand('source-rss-news', '{}', 150000)],
   ];
-  for (const [slug, fn, body, timeout] of seeds) {
+  for (const [slug, , cmd] of seeds) {
     const jobname = slug.replace(/_/g, '-');
-    const cmd = legacyCommand(fn, body, timeout);
     await db.query(
       `insert into public.admin_automations (slug, name, enabled, schedule, action)
        values ($1, $1, true, '25 2 * * *', jsonb_build_object('type','cron','jobname',$2::text,'command',$3::text))`,
@@ -71,11 +113,14 @@ beforeAll(async () => {
   }
   const a = readFileSync(MIG_A, 'utf8');
   const b = readFileSync(MIG_B, 'utf8');
+  const c = readFileSync(MIG_C, 'utf8');
   await db.exec(a);
   await db.exec(b);
+  await db.exec(c);
   // Applied twice on purpose: a migration must compose with itself.
   await db.exec(a);
   await db.exec(b);
+  await db.exec(c);
 }, 60_000);
 
 afterAll(async () => {
@@ -99,6 +144,31 @@ describe('adoption', () => {
 
   it('skips a command that does not post to the named function', async () => {
     expect('job' in (await automation('ev_fill_gay_ch')).action).toBe(false);
+  });
+
+  it('adopts a source fill whose body is jsonb_build_object over literals', async () => {
+    const a = await automation('source_tripsit');
+    expect(a.action.job).toEqual({
+      kind: 'invoke_function',
+      function: 'source-tripsit',
+      body: { triggered_by: 'cron' },
+      timeout_ms: 55000,
+    });
+    const cron = await one(`select command from cron.job where jobname = 'source-tripsit'`);
+    expect(cron.command).toBe("select public.job_enqueue_automation('source_tripsit')");
+    expect((await automation('vn_fill_osm')).action.job.body).toEqual({ batch_size: 120 });
+  });
+
+  it('refuses a body expression that is not literals only', async () => {
+    for (const slug of ['source_aids_ch', 'source_observance_events']) {
+      const a = await automation(slug);
+      expect('job' in a.action).toBe(false);
+      expect(a.action.command).toContain('net.http_post');
+    }
+  });
+
+  it('leaves the per-minute scanners on their legacy path', async () => {
+    expect('job' in (await automation('news_fill_rss')).action).toBe(false);
   });
 
   it('schedules the tick in tracked form', async () => {

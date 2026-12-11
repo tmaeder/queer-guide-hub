@@ -70,6 +70,11 @@ the original under `action.legacy_command`, writes `action.job`, and points
 both the registry and the live cron at the enqueue. A command that does not
 post exactly once to that function is skipped and reported, never guessed.
 
+The body must be a jsonb literal (`body := '{...}'::jsonb`) or
+`jsonb_build_object(...)` over string literals only (`'triggered_by', 'cron'`).
+Any other expression is skipped: the runtime stores the body once and replays
+it, so a body that is computed at each firing cannot be moved as-is.
+
 Rollback, per automation:
 
 ```sql
@@ -94,8 +99,22 @@ Per-job failures only warn there, because auto-pause already acts on them.
 
 ## Status and next steps
 
-- **Live:** the 14 `ev_fill_*` event sources
-  (`99991797004764_job_runtime_event_sources.sql`).
+- **Live:**
+  - the 14 `ev_fill_*` event sources
+    (`99991797004764_job_runtime_event_sources.sql`);
+  - 11 other source fills: venues (`vn_fill_osm`, `vn_fill_gaybasel`,
+    `vn_fill_restrooms`), cities (`city_fill_geonames`), marketplace
+    (`mp_fill_etsy`, `mp_fill_shopify`, `mp_fill_ohmyfantasy`), community
+    submissions (`cm_fill_community`) and `source_aids_ch`,
+    `source_observance_events`, `source_tripsit`
+    (`99991797007167_job_runtime_source_fills.sql`). Before: 21 of 134 runs
+    closed `partial` over 14 days.
+- **Held back:** the every-minute scanners `news_fill_rss`,
+  `festival_programme_scan`, `prideplaces_scan_continue` (and
+  `prideplaces_weekly_sync`). pg_net lets them overlap today; the runtime
+  allows one open job per automation, so it would serialise them and record
+  each skipped minute as `partial`. Moving them is a behaviour change that
+  needs its own measurement.
 - **Next:** adopt the rest of the HTTP-dispatching automations, family by
   family, comparing each family's partial rate and duration before and after.
 - **Later:**
