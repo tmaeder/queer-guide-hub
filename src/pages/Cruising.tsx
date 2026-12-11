@@ -83,12 +83,9 @@ export default function Cruising() {
     <MeetPageLayout
       title={t('header.nav.people', 'People')}
       switcher={<PeopleViewSwitch view="dating" />}
-      description={t(
-        'cruising.views.profilesIntro',
-        'Opted-in members, 18+. Tap a profile to see more.',
-      )}
+      description={t('meetPeople.datingLede', 'Opted-in members, 18+.')}
       actions={
-        <Button variant="outline" asChild>
+        <Button variant="outline" size="sm" asChild>
           <LocalizedLink to={peopleContextHref('/meet/nearby', context)}>
             <MapPin size={16} aria-hidden />
             {t('cruising.openMap', 'Live map')}
@@ -96,24 +93,23 @@ export default function Cruising() {
         </Button>
       }
     >
-      <div className="flex items-start gap-2 text-xs text-muted-foreground">
+      {/* One line of safety, with both guides one tap away. The full advice
+          lives in the guides; repeating it here pushed the first profile
+          below the fold on a phone. */}
+      <p className="mb-6 flex items-start gap-2 text-xs text-muted-foreground">
         <ShieldCheck className="mt-0.5 shrink-0" size={14} aria-hidden />
-        <p>
-          {t('cruising.safety.body')}{' '}
-          <LocalizedLink to="/tags/cruising" className="font-semibold underline underline-offset-4">
-            {t('cruising.safety.guide')}
-          </LocalizedLink>{' '}
-          {t('cruising.safety.healthLead')}{' '}
-          <LocalizedLink
-            to="/tags/sti-guide"
-            className="font-semibold underline underline-offset-4"
-          >
-            {t('cruising.safety.health')}
+        <span>
+          {t('cruising.safety.short', 'Meet with consent, check local law and keep an exit plan.')}{' '}
+          <LocalizedLink to="/tags/cruising" className="font-semibold text-foreground">
+            {t('cruising.safety.guideShort', 'Cruising guide')}
           </LocalizedLink>
-          .
-        </p>
-      </div>
-      <div className="mt-6">
+          {' · '}
+          <LocalizedLink to="/tags/sti-guide" className="font-semibold text-foreground">
+            {t('cruising.safety.healthShort', 'Sexual health')}
+          </LocalizedLink>
+        </span>
+      </p>
+      <div>
         {cityId ? (
           <p className="mb-4 flex flex-wrap items-center gap-x-2 text-13 text-muted-foreground">
             {cityName
