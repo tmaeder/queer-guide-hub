@@ -1582,6 +1582,28 @@
     },
     "hankyInfo": {
       "more": "More about the hanky code"
+    },
+    "submissions": {
+      "empty": "No submissions yet.",
+      "notPublished": "Not published:",
+      "status": {
+        "published": "published",
+        "approved": "approved",
+        "processing": "processing",
+        "pending": "pending",
+        "reviewing": "in review",
+        "needs_info": "needs info",
+        "rejected": "rejected",
+        "duplicate": "duplicate",
+        "spam": "spam"
+      },
+      "reasons": {
+        "E_NO_LOCATION": "No location was given. Add a venue, an address or a city.",
+        "E_MISSING_START_DATE": "No start date was given.",
+        "E_TITLE_TOO_SHORT": "The title is too short.",
+        "E_ENTITY_TYPE_MISMATCH": "This does not look like the type you submitted it as.",
+        "generic": "It failed an automatic check."
+      }
     }
   },
   "groups": {

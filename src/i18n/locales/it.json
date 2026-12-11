@@ -2308,6 +2308,28 @@
     },
     "hankyInfo": {
       "more": "Di più sull’hanky code"
+    },
+    "submissions": {
+      "empty": "Ancora nessuna segnalazione.",
+      "notPublished": "Non pubblicato:",
+      "status": {
+        "published": "pubblicato",
+        "approved": "accettato",
+        "processing": "in elaborazione",
+        "pending": "in attesa",
+        "reviewing": "in revisione",
+        "needs_info": "mancano informazioni",
+        "rejected": "rifiutato",
+        "duplicate": "duplicato",
+        "spam": "indesiderato"
+      },
+      "reasons": {
+        "E_NO_LOCATION": "Non è stato indicato alcun luogo. Aggiungi un locale, un indirizzo o una città.",
+        "E_MISSING_START_DATE": "Non è stata indicata alcuna data di inizio.",
+        "E_TITLE_TOO_SHORT": "Il titolo è troppo corto.",
+        "E_ENTITY_TYPE_MISMATCH": "Non sembra del tipo con cui l’hai inviato.",
+        "generic": "Non ha superato un controllo automatico."
+      }
     }
   },
   "groups": {

@@ -2491,6 +2491,28 @@
     },
     "hankyInfo": {
       "more": "Mehr über den Hanky-Code"
+    },
+    "submissions": {
+      "empty": "Noch keine Einreichungen.",
+      "notPublished": "Nicht veröffentlicht:",
+      "status": {
+        "published": "veröffentlicht",
+        "approved": "angenommen",
+        "processing": "in Bearbeitung",
+        "pending": "ausstehend",
+        "reviewing": "in Prüfung",
+        "needs_info": "Angaben fehlen",
+        "rejected": "abgelehnt",
+        "duplicate": "doppelt",
+        "spam": "Spam"
+      },
+      "reasons": {
+        "E_NO_LOCATION": "Es wurde kein Ort angegeben. Füge einen Veranstaltungsort, eine Adresse oder eine Stadt hinzu.",
+        "E_MISSING_START_DATE": "Es wurde kein Startdatum angegeben.",
+        "E_TITLE_TOO_SHORT": "Der Titel ist zu kurz.",
+        "E_ENTITY_TYPE_MISMATCH": "Das passt nicht zu dem Typ, als den du es eingereicht hast.",
+        "generic": "Es hat eine automatische Prüfung nicht bestanden."
+      }
     }
   },
   "groups": {

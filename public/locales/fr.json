@@ -2312,6 +2312,28 @@
     },
     "hankyInfo": {
       "more": "En savoir plus sur le hanky code"
+    },
+    "submissions": {
+      "empty": "Aucune proposition pour l’instant.",
+      "notPublished": "Non publié :",
+      "status": {
+        "published": "publié",
+        "approved": "accepté",
+        "processing": "en traitement",
+        "pending": "en attente",
+        "reviewing": "en cours d’examen",
+        "needs_info": "infos manquantes",
+        "rejected": "refusé",
+        "duplicate": "doublon",
+        "spam": "indésirable"
+      },
+      "reasons": {
+        "E_NO_LOCATION": "Aucun lieu n’a été indiqué. Ajoute un établissement, une adresse ou une ville.",
+        "E_MISSING_START_DATE": "Aucune date de début n’a été indiquée.",
+        "E_TITLE_TOO_SHORT": "Le titre est trop court.",
+        "E_ENTITY_TYPE_MISMATCH": "Cela ne correspond pas au type sous lequel tu l’as proposé.",
+        "generic": "Une vérification automatique a échoué."
+      }
     }
   },
   "groups": {
