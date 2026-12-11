@@ -121,6 +121,18 @@ describe('AvatarChooser upload affordance', () => {
     expect(DROPZONE_CLASS).toMatch(/(^|\s)border(\s|$)|\bborder-(2|4|8)\b|\bborder-\[[\d.]+px\]/);
   });
 
+  // A width alone is NOT enough, which is only visible in a browser: an
+  // UNLAYERED de-caging rule in index.css forces
+  // `border-color: transparent !important` on everything carrying `border`,
+  // excepting only `border-input`, `border-track-ring` and `.transit-marker`.
+  // Measured on prod: `border border-dashed border-muted-foreground` computes to
+  // 1px rgba(0,0,0,0) — a width with nothing to see. jsdom applies no Tailwind,
+  // so the token is asserted here and the computed colour was verified live.
+  it('uses a border colour the de-caging rule does not blank', () => {
+    expect(DROPZONE_CLASS).toMatch(/\bborder-input\b/);
+    expect(DROPZONE_CLASS).not.toMatch(/\bborder-muted-foreground\b/);
+  });
+
   // The input keeps its accessible name from the wrapping label's text, which
   // is the only name it has — it carries no aria-label of its own.
   it('keeps the file input labelled by the dropzone text', async () => {

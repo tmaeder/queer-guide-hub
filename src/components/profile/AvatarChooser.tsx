@@ -376,8 +376,17 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
 
         {/* ---------- Upload ---------- */}
         <TabsContent value="upload" className="mt-4 flex flex-col gap-4">
+          {/* The dropzone takes `border-input`, NOT `border-muted-foreground`: an
+              UNLAYERED de-caging rule in index.css forces
+              `border-color: transparent !important` on everything carrying
+              `border`, and its only exceptions are `border-input`,
+              `border-track-ring` and `.transit-marker`. Measured on prod,
+              `border border-dashed border-muted-foreground` computes to 1px
+              rgba(0,0,0,0) — a width with nothing to see. A dropzone wrapping a
+              file input is a form control, which is the sanctioned
+              `border-input` case (4.29:1 on the page, 4.67:1 on a card). */}
           {!cropSrc ? (
-            <label className="relative flex flex-col items-center justify-center w-full h-32 border border-dashed border-muted-foreground rounded-element cursor-pointer transition-colors hover:bg-muted">
+            <label className="relative flex flex-col items-center justify-center w-full h-32 border border-dashed border-input rounded-element cursor-pointer transition-colors hover:bg-muted">
               <Upload size={32} className="mb-2 text-muted-foreground" />
               <p className="text-sm">
                 <span className="font-semibold">
