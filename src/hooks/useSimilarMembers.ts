@@ -4,7 +4,7 @@ import { useAuth } from '@/hooks/useAuth';
 
 /**
  * "Members with things in common" — wraps the `similar_members` RPC
- * (migration 99991797014781). The viewer is always the signed-in user; the
+ * (migration 99991797023988). The viewer is always the signed-in user; the
  * RPC reads auth.uid() and returns nothing without one.
  *
  * Reasons are what the server is willing to NAME. Places, events and trips
