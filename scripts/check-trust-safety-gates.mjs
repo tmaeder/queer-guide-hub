@@ -61,6 +61,15 @@ let res = await callGates()
 // comment below — that what is left "answers in well under a second" — was
 // re-measured and still holds, so nothing here needs optimising.
 //
+// THAT STOPPED BEING TRUE BY 2026-12-11. pg_stat_statements: 2,130 calls, mean
+// 2.4s, max 8.0s; on #6477 the call AND this retry both hit 57014. The cost had
+// grown into the dup_integrity arm, which hashed the whole venues and
+// news_articles primary keys through index-only scans on a stale visibility map
+// (98k blocks, ~95k of them that arm). 99991797011897 probes each distinct
+// parent once and sets enable_indexonlyscan = off: same rows, verified in one
+// snapshot, arm blocks 95k -> 61k, venues arm ~2x and news arm ~5-25x faster on
+// the same starved instance. Contention still matters, so the retry stays.
+//
 // Deliberately LOUD, and the retry count stays at ONE. A retry that quietly
 // succeeds is how a function creeps back toward the ceiling unnoticed.
 //
