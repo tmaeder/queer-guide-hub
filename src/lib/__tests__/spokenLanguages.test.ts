@@ -67,7 +67,7 @@ describe('public profile languages', () => {
     const sql = readFileSync(
       resolve(
         __dirname,
-        '../../../supabase/migrations/99991797018684_profile_public_languages.sql',
+        '../../../supabase/migrations/99991797028109_profile_public_languages.sql',
       ),
       'utf8',
     );
