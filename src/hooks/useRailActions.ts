@@ -4,7 +4,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 
 /**
- * Per-user rail actions on a conversation (pin / mute / archive / mark-read).
+ * Per-user rail actions on a conversation (pin / mute / archive / mark-read),
+ * plus marking a notification read when the rail opens it.
  * All write the caller's own conversation_participants row — covered by the
  * existing self-update RLS — and invalidate the inbox feed to refresh.
  */
@@ -36,11 +37,27 @@ export function useRailActions() {
   );
 
   return {
-    togglePin: (conversationId: string, next: boolean) => update(conversationId, { is_pinned: next }),
-    toggleMute: (conversationId: string, next: boolean) => update(conversationId, { is_muted: next }),
+    togglePin: (conversationId: string, next: boolean) =>
+      update(conversationId, { is_pinned: next }),
+    toggleMute: (conversationId: string, next: boolean) =>
+      update(conversationId, { is_muted: next }),
     toggleArchive: (conversationId: string, next: boolean) =>
       update(conversationId, { is_archived: next }),
     markRead: (conversationId: string) =>
       update(conversationId, { last_read_at: new Date().toISOString() }),
+    /** Mark one notification read (`notifications` self-update RLS). */
+    markNotificationRead: async (notificationId: string) => {
+      if (!user) return;
+      const { error } = await supabase
+        .from('notifications')
+        .update({ read: true })
+        .eq('id', notificationId)
+        .eq('user_id', user.id);
+      if (error) {
+        console.error('mark notification read failed', error);
+        return;
+      }
+      invalidate();
+    },
   };
 }
