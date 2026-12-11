@@ -9063,5 +9063,12 @@
   "report": {
     "messageShareContext": "この会話はエンドツーエンドで暗号化されています。報告で共有されるのはこのメッセージと直前の{{count}}件だけで、モデレーターにのみ届きます。",
     "includeContext": "直前の{{count}}件のメッセージを含める"
+  },
+  "meetPeople": {
+    "views": {
+      "label": "人の表示",
+      "everyone": "全員",
+      "dating": "デート"
+    }
   }
 }

@@ -9063,5 +9063,12 @@
   "report": {
     "messageShareContext": "이 대화는 종단 간 암호화되어 있습니다. 신고 시 이 메시지와 이전 {{count}}개만 모더레이터와 공유되며 그 외에는 공유되지 않습니다.",
     "includeContext": "이전 메시지 {{count}}개 포함"
+  },
+  "meetPeople": {
+    "views": {
+      "label": "사람 보기",
+      "everyone": "모두",
+      "dating": "데이트"
+    }
   }
 }

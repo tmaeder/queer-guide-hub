@@ -25,6 +25,7 @@ vi.mock('react-i18next', () => ({
       if (key === 'cruising.cityFilter') return `around ${v?.city}`;
       const messages: Record<string, string> = {
         'people.tabs.dating': 'Dating',
+        'header.nav.people': 'People',
         'cruising.openMap': 'Live map',
         'cruising.views.allCities': 'Show all cities',
       };
@@ -75,9 +76,14 @@ describe('Cruising (/meet/dating)', () => {
     expect(screen.getByText('sign in screen')).toBeInTheDocument();
   });
 
-  it('shows dating profiles only, with a link to the live map', () => {
+  it('is the Dating view of People: People heading, view switch, dating profiles only', () => {
     renderPage();
-    expect(screen.getByRole('heading', { name: 'Dating' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'People' })).toBeInTheDocument();
+    const views = screen.getByRole('navigation', { name: 'meetPeople.views.label' });
+    expect(views).toBeInTheDocument();
+    expect(
+      screen.getAllByRole('link').find((a) => a.getAttribute('href') === '/meet/members'),
+    ).toBeDefined();
     expect(screen.getByText(/^dating discovery/)).toBeInTheDocument();
     expect(screen.queryByRole('tab')).toBeNull();
     expect(screen.getByRole('link', { name: 'Live map' })).toHaveAttribute('href', '/meet/nearby');

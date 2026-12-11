@@ -1,0 +1,86 @@
+# Meet: one People page with an Everyone / Dating switch (design, 2026-12-11)
+
+Requested by the user on 2026-12-11: `/meet/members` and `/meet/dating` feel
+redundant; merge and simplify without losing functionality.
+
+## What was measured
+
+- Production has 25 profiles. All 25 have an intimate profile with
+  `opted_in_at`, so the two pages list the same people today.
+- Only 2 of the 25 have `dating_matching_settings.dating_enabled`, which is
+  what the strict mutual dating predicate reads. For most viewers the Dating
+  list is close to empty. 2 likes, 0 matches.
+- Both pages already use `MeetPageLayout`, the same city context
+  (`readPeopleContext` + `useIntentLocation`), the same "Live map" action and
+  a people grid. They differ in nav tab, header, filter shape and card.
+
+## What must stay separate
+
+Dating discovery is filtered on the server in both directions
+(`dating_private.pair_ok`) before ranking, and
+`docs/plans/2026-11-24-strict-mutual-dating-design.md` forbids falling back to
+generic discovery. It is 18+, signed-in only and `noindex`. The member
+directory is public and indexable. So the PAGE merges and the DATA does not:
+no shared query, no shared route, no shared empty or error state.
+
+## Target
+
+| | Everyone | Dating |
+|---|---|---|
+| URL | `/meet/members` (indexable, unchanged) | `/meet/dating` (noindex, unchanged) |
+| Who sees the switch option | everyone | signed-in members only |
+| Query | `useUserDirectoryQuery` | `useIntimateDiscovery` (strict mutual) |
+| Card links to | `/user/:id` | `/user/:id/dating` |
+| Actions | Live map, Connections | Live map, Go live (dating audience), Grid/Deck, Edit dating profile, matches |
+| Filters | search, location, age, gender, interests, more (occupation, education, verified, business) | role, age, body, into, hanky |
+
+- **Navigation.** The Meet bar becomes Meetups · People · Groups. Dating
+  leaves the primary row and stays a registered Meet destination, so the
+  People tab is lit on `/meet/dating` and on the onboarding page. Registry:
+  `parent` on `MEET_MODULES` (travel → people, nearby → members, dating →
+  members) replaces the hard-coded id list in `MeetNav`.
+- **Switch.** One link pair under the page title, `Everyone | Dating`, with
+  `aria-current`. It is navigation between two URLs, not tabs. Explicit
+  city/trip/event context travels with it (`peopleContextHref`). Signed-out
+  visitors never see it; signed-out `/meet/dating` keeps `MeetSignInPrompt`.
+- **Header.** One compact header for both views: title "People", subtitle
+  per view, actions per view. The editorial photo opening on Everyone is
+  dropped so the header does not jump when switching. The dating safety line
+  stays Dating-only.
+- **Toolbar.** Members adopts the menu-button filter row Dating already has.
+  The menu primitives (`FilterMenu`, trigger, multi-select, chip row) move to
+  `src/components/people/FilterMenu.tsx` and both filter components use them.
+  Signed-out visitors keep search only, as today.
+- **Card.** One `PersonTile` shell (avatar, name, meta line, overlay link,
+  corner action slot, badge slot). Everyone fills it with interests chips,
+  message button and the "Dating" mark; Dating fills it with the like heart,
+  match badge, hanky match and "active now". Deck stays Dating-only.
+- **Filters across a switch.** Not carried. The two vocabularies differ
+  (members `ageRange` vs dating age bands) and a dating filter must never
+  appear in Everyone. City context is the only state that crosses, and it
+  already travels in the URL.
+
+## Phases (one PR, four commits)
+
+1. Navigation and switch: registry `parent`, `MeetNav`, `PeopleViewSwitch`,
+   shared header via `MeetPageLayout`'s `switcher` slot; `Community` and
+   `Cruising` render through it.
+2. Shared toolbar: extract the menu primitives; rewrite
+   `UserDirectoryFilters` as a menu row with an active-chip row.
+3. Shared card: `PersonTile`; `UserDirectoryGrid` and `DatingTile` use it.
+4. Copy and meta, then verification.
+
+## Not done, on purpose
+
+- Nearby stays a map action. It publishes live location and has its own
+  consent step; a third view would blur browsing and broadcasting.
+- No database change, no new query, no redirect.
+
+## Verification
+
+- `npm test` (MeetNav, Cruising, UserDirectory*, IntimateDiscovery*,
+  hubModules, meetRedirects), `npm run typecheck`, `npm run lint`, build.
+- Signed-out: no switch, no Dating tab, `/meet/dating` shows the sign-in
+  prompt with h1 "Dating".
+- Signed-in: one lit People tab on both URLs, switch keeps `?city=`.
+- e2e specs that assert the dating h1 are updated to the new "People" h1.

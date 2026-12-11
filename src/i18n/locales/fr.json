@@ -9067,5 +9067,12 @@
   "report": {
     "messageShareContext": "Cette conversation est chiffrée de bout en bout. Ton signalement partage ce message et les {{count}} précédents avec notre équipe de modération, rien d’autre.",
     "includeContext": "Inclure les {{count}} messages précédents"
+  },
+  "meetPeople": {
+    "views": {
+      "label": "Vue des personnes",
+      "everyone": "Tout le monde",
+      "dating": "Rencontres"
+    }
   }
 }

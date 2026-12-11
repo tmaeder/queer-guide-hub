@@ -14,6 +14,7 @@ import { useIntentLocation } from '@/hooks/useIntentLocation';
 import { MeetPageLayout } from '@/components/meet/MeetPageLayout';
 import { MeetNavBar } from '@/components/meet/MeetNav';
 import { MeetSignInPrompt } from '@/components/meet/MeetSignInPrompt';
+import { PeopleViewSwitch } from '@/components/meet/PeopleViewSwitch';
 
 /** The map moved to /meet/nearby; old map links keep their layers. */
 function movedMapTarget(params: URLSearchParams): string | null {
@@ -28,7 +29,9 @@ function movedMapTarget(params: URLSearchParams): string | null {
 }
 
 /**
- * /meet/dating — opted-in dating profiles, 18+. The live map (people, dating
+ * /meet/dating — the Dating view of People: opted-in dating profiles, 18+.
+ * It shares the People frame and switch with /meet/members but never its
+ * data (docs/plans/2026-12-11-meet-people-dating-merge-design.md). The live map (people, dating
  * areas, cruising spots) lives on /meet/nearby; a dating area there links
  * back here filtered to its city (`?city=<id>&in=<name>`).
  */
@@ -78,7 +81,8 @@ export default function Cruising() {
 
   return (
     <MeetPageLayout
-      title={t('people.tabs.dating', 'Dating')}
+      title={t('header.nav.people', 'People')}
+      switcher={<PeopleViewSwitch view="dating" />}
       description={t(
         'cruising.views.profilesIntro',
         'Opted-in members, 18+. Tap a profile to see more.',

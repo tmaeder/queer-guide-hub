@@ -9063,5 +9063,12 @@
   "report": {
     "messageShareContext": "Diese Unterhaltung ist Ende-zu-Ende-verschlüsselt. Deine Meldung teilt diese Nachricht und die {{count}} davor mit unserem Moderationsteam, sonst nichts.",
     "includeContext": "Die {{count}} Nachrichten davor einschließen"
+  },
+  "meetPeople": {
+    "views": {
+      "label": "Personen-Ansicht",
+      "everyone": "Alle",
+      "dating": "Dating"
+    }
   }
 }

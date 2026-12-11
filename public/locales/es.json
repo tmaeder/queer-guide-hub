@@ -9063,5 +9063,12 @@
   "report": {
     "messageShareContext": "Esta conversación tiene cifrado de extremo a extremo. Tu denuncia comparte este mensaje y los {{count}} anteriores con nuestro equipo de moderación, nada más.",
     "includeContext": "Incluir los {{count}} mensajes anteriores"
+  },
+  "meetPeople": {
+    "views": {
+      "label": "Vista de personas",
+      "everyone": "Todos",
+      "dating": "Citas"
+    }
   }
 }

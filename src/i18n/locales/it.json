@@ -9063,5 +9063,12 @@
   "report": {
     "messageShareContext": "Questa conversazione è crittografata end-to-end. La tua segnalazione condivide questo messaggio e i {{count}} precedenti con il nostro team di moderazione, nient'altro.",
     "includeContext": "Includi i {{count}} messaggi precedenti"
+  },
+  "meetPeople": {
+    "views": {
+      "label": "Vista persone",
+      "everyone": "Tutti",
+      "dating": "Incontri"
+    }
   }
 }

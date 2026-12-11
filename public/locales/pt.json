@@ -9063,5 +9063,12 @@
   "report": {
     "messageShareContext": "Esta conversa tem criptografia de ponta a ponta. Sua denúncia compartilha esta mensagem e as {{count}} anteriores com nossa equipe de moderação, nada mais.",
     "includeContext": "Incluir as {{count}} mensagens anteriores"
+  },
+  "meetPeople": {
+    "views": {
+      "label": "Vista de pessoas",
+      "everyone": "Todos",
+      "dating": "Encontros"
+    }
   }
 }

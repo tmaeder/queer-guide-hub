@@ -9029,5 +9029,12 @@
   "report": {
     "messageShareContext": "This conversation is end-to-end encrypted. Your report shares this message and the {{count}} before it with our moderators, nothing else.",
     "includeContext": "Include the {{count}} messages before this one"
+  },
+  "meetPeople": {
+    "views": {
+      "label": "People view",
+      "everyone": "Everyone",
+      "dating": "Dating"
+    }
   }
 }
