@@ -54,6 +54,7 @@ interface PublicEmail {
   subject: string | null;
   body_text: string | null;
   received_at: string;
+  channel?: string;
 }
 
 interface StaffUser {
@@ -135,6 +136,74 @@ export default function AdminMailbox() {
       return (data ?? []) as PublicEmail[];
     },
   });
+
+  const contactForms = useQuery({
+    queryKey: ['admin-contact-forms', uid],
+    enabled: !!uid && isAdmin,
+    refetchInterval: 30_000,
+    queryFn: async () => {
+      const { data, error } = await untypedFrom('contact_submissions')
+        .select('id, name, email, category, message, created_at')
+        .order('created_at', { ascending: false })
+        .limit(200);
+      if (error) throw error;
+      return (data ?? []).map(
+        (form: {
+          id: string;
+          name: string;
+          email: string;
+          category: string;
+          message: string;
+          created_at: string;
+        }): PublicEmail => ({
+          id: `contact-${form.id}`,
+          from_address: `${form.name} <${form.email}>`,
+          to_address: '',
+          subject: `Contact: ${form.category}`,
+          body_text: form.message,
+          received_at: form.created_at,
+          channel: `Contact form · ${form.category}`,
+        }),
+      );
+    },
+  });
+
+  const reportForms = useQuery({
+    queryKey: ['admin-report-forms', uid],
+    enabled: !!uid && isAdmin,
+    refetchInterval: 30_000,
+    queryFn: async () => {
+      const { data, error } = await untypedFrom('community_submissions')
+        .select('id, content_type, data, submitted_at')
+        .in('content_type', ['feedback', 'correction'])
+        .order('submitted_at', { ascending: false })
+        .limit(200);
+      if (error) throw error;
+      return (data ?? []).map(
+        (form: {
+          id: string;
+          content_type: string;
+          data: Record<string, unknown>;
+          submitted_at: string;
+        }): PublicEmail => ({
+          id: `report-${form.id}`,
+          from_address: String(form.data.contact_email || 'Anonymous'),
+          to_address: '',
+          subject: String(form.data.title || 'Report'),
+          body_text: String(form.data.description || form.data.message || ''),
+          received_at: form.submitted_at,
+          channel: `${form.content_type === 'correction' ? 'Correction' : 'Feedback'} form · ${String(form.data.category || 'other')}`,
+        }),
+      );
+    },
+  });
+
+  const incoming = [
+    ...(publicMail.data ?? []),
+    ...(contactForms.data ?? []),
+    ...(reportForms.data ?? []),
+  ].sort((a, b) => Date.parse(b.received_at) - Date.parse(a.received_at));
+  const intakeQueries = [publicMail, contactForms, reportForms];
 
   // Staff directory for the recipient picker (two-step: roles → profiles).
   const { data: staff } = useQuery({
@@ -219,36 +288,42 @@ export default function AdminMailbox() {
       </div>
 
       {tab === 'inbox' && isAdmin && (
-        <section aria-label="Public email" className="flex flex-col gap-2">
+        <section aria-label="Public email and contact forms" className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-13 font-semibold">Public email</h2>
+            <h2 className="text-13 font-semibold">Public email and contact forms</h2>
             <Button
               size="sm"
               variant="ghost"
-              disabled={publicMail.isFetching}
-              onClick={() => publicMail.refetch()}
+              disabled={intakeQueries.some((query) => query.isFetching)}
+              onClick={() => intakeQueries.forEach((query) => query.refetch())}
             >
-              Refresh emails
+              Refresh inbox
             </Button>
           </div>
-          {publicMail.isLoading ? (
-            <AdminTextSkeleton lines={2} />
-          ) : publicMail.isError ? (
+          {intakeQueries.some((query) => query.isError) && (
             <div role="alert" className="text-13">
-              <p>Could not load public emails.</p>
-              <Button size="sm" variant="outline" onClick={() => publicMail.refetch()}>
-                Retry emails
+              <p>Could not load all incoming messages.</p>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => intakeQueries.forEach((query) => query.refetch())}
+              >
+                Retry inbox
               </Button>
             </div>
-          ) : publicMail.data?.length ? (
+          )}
+          {intakeQueries.some((query) => query.isLoading) ? (
+            <AdminTextSkeleton lines={2} />
+          ) : incoming.length ? (
             <ul className="flex flex-col divide-y divide-border">
-              {publicMail.data.map((email) => (
+              {incoming.map((email) => (
                 <li key={email.id} className="min-w-0 py-4">
                   <details>
                     <summary className="cursor-pointer break-words text-13 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
                       <span className="font-semibold">{email.subject || '(no subject)'}</span>
                       <span className="mt-1 block text-muted-foreground">
-                        From: {email.from_address} · To: {email.to_address}
+                        From: {email.from_address} · {email.channel ? 'Via' : 'To'}:{' '}
+                        {email.channel ?? email.to_address}
                       </span>
                       <time
                         className="mt-1 block text-muted-foreground"
@@ -265,7 +340,7 @@ export default function AdminMailbox() {
               ))}
             </ul>
           ) : (
-            <AdminEmpty noun="public emails" />
+            <AdminEmpty noun="incoming messages" />
           )}
         </section>
       )}

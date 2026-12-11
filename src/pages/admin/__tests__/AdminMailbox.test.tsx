@@ -7,6 +7,8 @@ import AdminMailbox from '../AdminMailbox';
 const mocks = vi.hoisted(() => ({
   isAdmin: true,
   emails: vi.fn(),
+  forms: vi.fn(),
+  reports: vi.fn(),
   from: vi.fn(),
   eq: vi.fn(),
 }));
@@ -40,6 +42,8 @@ function mount() {
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.isAdmin = true;
+  mocks.forms.mockResolvedValue({ data: [], error: null });
+  mocks.reports.mockResolvedValue({ data: [], error: null });
   mocks.emails.mockResolvedValue({
     data: [
       {
@@ -62,24 +66,28 @@ beforeEach(() => {
               return { order: () => ({ limit: mocks.emails }) };
             },
           }
-        : table === 'admin_messages'
-          ? {
-              order: async () => ({
-                data: [
-                  {
-                    id: 'internal-1',
-                    sender_id: 'staff-2',
-                    recipient_id: 'staff-1',
-                    subject: 'Internal message',
-                    body: 'Staff conversation',
-                    is_draft: false,
-                    is_read: true,
-                  },
-                ],
-                error: null,
-              }),
-            }
-          : { in: async () => ({ data: [], error: null }) },
+        : table === 'contact_submissions'
+          ? { order: () => ({ limit: mocks.forms }) }
+          : table === 'community_submissions'
+            ? { in: () => ({ order: () => ({ limit: mocks.reports }) }) }
+            : table === 'admin_messages'
+              ? {
+                  order: async () => ({
+                    data: [
+                      {
+                        id: 'internal-1',
+                        sender_id: 'staff-2',
+                        recipient_id: 'staff-1',
+                        subject: 'Internal message',
+                        body: 'Staff conversation',
+                        is_draft: false,
+                        is_read: true,
+                      },
+                    ],
+                    error: null,
+                  }),
+                }
+              : { in: async () => ({ data: [], error: null }) },
   }));
 });
 
@@ -94,7 +102,9 @@ describe('Staff messages public inbox', () => {
     expect(document.querySelector('script')).toBeNull();
     expect(mocks.eq).toHaveBeenCalledWith('ai_extraction->>source', 'public_admin_email');
     fireEvent.click(screen.getByRole('button', { name: 'Sent' }));
-    expect(screen.queryByRole('region', { name: 'Public email' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('region', { name: 'Public email and contact forms' }),
+    ).not.toBeInTheDocument();
   });
 
   it('keeps public mail admin-only', async () => {
@@ -102,16 +112,86 @@ describe('Staff messages public inbox', () => {
     mount();
     expect(await screen.findByText('Internal message')).toBeVisible();
     expect(mocks.emails).not.toHaveBeenCalled();
-    expect(screen.queryByRole('region', { name: 'Public email' })).not.toBeInTheDocument();
+    expect(mocks.forms).not.toHaveBeenCalled();
+    expect(mocks.reports).not.toHaveBeenCalled();
+    expect(
+      screen.queryByRole('region', { name: 'Public email and contact forms' }),
+    ).not.toBeInTheDocument();
   });
 
   it('shows retryable errors while keeping internal messages visible', async () => {
     mocks.emails.mockResolvedValueOnce({ data: null, error: new Error('offline') });
     mount();
-    expect(await screen.findByRole('alert')).toHaveTextContent('Could not load public emails.');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Could not load all incoming messages.',
+    );
     expect(screen.getByText('Internal message')).toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: 'Retry emails' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Retry inbox' }));
     expect(await screen.findByText('Public DMCA message')).toBeVisible();
     await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
+  });
+});
+
+describe('Staff messages contact forms', () => {
+  it.each(['support', 'partnerships', 'safety', 'legal', 'accessibility', 'other'])(
+    'shows historical %s contact submissions without depending on email delivery',
+    async (category) => {
+      mocks.forms.mockResolvedValue({
+        data: [
+          {
+            id: 'form-1',
+            name: 'Visitor',
+            email: 'visitor@example.com',
+            category,
+            message: 'Historical contact message',
+            created_at: '2026-01-01T10:00:00Z',
+          },
+        ],
+        error: null,
+      });
+      mount();
+      const summary = await screen.findByText(`Contact: ${category}`);
+      expect(
+        screen.getByText(`From: Visitor <visitor@example.com> · Via: Contact form · ${category}`),
+      ).toBeVisible();
+      fireEvent.click(summary);
+      expect(screen.getByText('Historical contact message')).toBeVisible();
+      expect(screen.getByText('Public DMCA message')).toBeVisible();
+    },
+  );
+
+  it.each(['safety', 'bug', 'correction'])(
+    'shows %s report forms with contact email and body',
+    async (category) => {
+      mocks.reports.mockResolvedValue({
+        data: [
+          {
+            id: 'report-1',
+            content_type: category === 'correction' ? 'correction' : 'feedback',
+            data: {
+              title: 'Report from contact page',
+              category,
+              description: 'Private report details',
+              contact_email: 'reporter@example.com',
+            },
+            submitted_at: '2026-12-11T18:00:00Z',
+          },
+        ],
+        error: null,
+      });
+      mount();
+      const summary = await screen.findByText('Report from contact page');
+      fireEvent.click(summary);
+      expect(screen.getByText('Private report details')).toBeVisible();
+      expect(screen.getByText(/From: reporter@example.com/)).toBeVisible();
+    },
+  );
+
+  it('keeps delivered email visible when contact storage fails', async () => {
+    mocks.forms.mockResolvedValue({ data: null, error: new Error('offline') });
+    mount();
+    expect(await screen.findByRole('alert')).toBeVisible();
+    expect(screen.getByText('Public DMCA message')).toBeVisible();
+    expect(screen.queryByText('No incoming messages yet.')).not.toBeInTheDocument();
   });
 });

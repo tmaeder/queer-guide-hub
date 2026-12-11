@@ -115,3 +115,14 @@ Verification: 69 worker tests and TypeScript passed. Real SMTP checks from an
 external mailbox delivered to all 14 published/contact addresses, confirmed in
 production `email_ingestions`, each with a private original-message path.
 Worker deployment: `6e1feffa-94e3-42a0-9cc5-b5416ff91863`.
+
+### Contact forms in Staff messages
+
+Staff messages → Inbox also reads `contact_submissions` and user feedback or
+correction records from `community_submissions`, with separate queries so one
+source failing does not hide the others. This covers `/contact`, the shared
+“Contact the team” launcher, and legacy safety/bug contact links that open the
+feedback form. All categories and historical submissions are included. These
+records remain in their existing tables and review workflows; displaying them
+requires no notification email or copied rows. All three intake queries are
+admin-only and refresh every 30 seconds.
