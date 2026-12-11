@@ -22,8 +22,8 @@ import {
   FilterPopover,
   FilterTrigger,
   InlineMultiSelect,
-  humanizeFilterValue as humanize,
 } from '@/components/people/FilterMenu';
+import { humanizeFilterValue as humanize } from '@/lib/humanizeFilterValue';
 
 type Pocket = 'left' | 'right' | 'both';
 

@@ -84,3 +84,25 @@ no shared query, no shared route, no shared empty or error state.
   prompt with h1 "Dating".
 - Signed-in: one lit People tab on both URLs, switch keeps `?city=`.
 - e2e specs that assert the dating h1 are updated to the new "People" h1.
+
+## Built (2026-12-11)
+
+- Step 1: `MEET_MODULES[].parent`, `MEET_PRIMARY_MODULES`, `PeopleViewSwitch`,
+  `MeetPageLayout` `switcher` slot. Signed-in `/meet/dating` h1 is now
+  "People"; signed-out `/meet/dating` keeps the "Dating" sign-in prompt.
+- Step 2: `components/people/FilterMenu.tsx` (row, popover trigger,
+  pressable options with a `single` mode, active chips). Members filters
+  are Location · Age · Gender · Interests · More; the chip row now lists all
+  eight filter kinds (it previously showed three). Sort stays on the
+  results bar.
+- Step 3: `components/people/PersonTile.tsx` with `photo` (Dating) and
+  `row` (Everyone) layouts. The row layout keeps the round avatar because
+  `AvatarDecor` draws the member's flag ring and hanky pocket around a
+  circle; a square photo would drop it.
+- Step 4: translations for the switch and filter region in all 11 locales,
+  page tests for both views, e2e `cruising-guide.spec.ts` updated to the
+  People heading.
+
+Measured while building: 0 of 25 profiles have a bio or website, so the
+row card's bio and Website line render for nobody today. They stay, since
+the editor writes both.
