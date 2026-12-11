@@ -103,42 +103,43 @@ const COMMON_REQUESTS: { label: string; to: string }[] = [
   { label: 'What happens to a suspended account', to: '/terms#account-termination' },
 ];
 
-/** The licence and governance documents. They live in the public repository,
- *  not the CMS, and are the same files the README links. */
-const REPO_BLOB = 'https://github.com/tmaeder/queer-guide-hub/blob/main';
-const REPO_DOCS: { label: string; detail: string; file: string }[] = [
+/** The licence and governance documents. Each is a CMS page under /legal,
+ *  converted from the file of the same name in the public repository. They
+ *  get their own section on the hub instead of a card among the policies. */
+const REPO_DOCS: { label: string; detail: string; slug: string }[] = [
   {
     label: 'Code licence',
     detail: 'The source code is free software under the GNU AGPL-3.0.',
-    file: 'LICENSE',
+    slug: 'code-licence',
   },
   {
     label: 'Data and content licence',
     detail: 'What you may reuse, and under which licence.',
-    file: 'DATA-LICENSE.md',
+    slug: 'data-licence',
   },
   {
     label: 'Trademark policy',
     detail: 'When you may use the Queer Guide name and logo.',
-    file: 'TRADEMARKS.md',
+    slug: 'trademarks',
   },
   {
     label: 'Code of Conduct',
     detail: 'How we treat each other, and how to report a violation.',
-    file: 'CODE_OF_CONDUCT.md',
+    slug: 'code-of-conduct',
   },
   {
     label: 'Security policy',
     detail: 'How to report a vulnerability privately.',
-    file: 'SECURITY.md',
+    slug: 'security-policy',
   },
-  { label: 'Governance', detail: 'Who decides what, and how.', file: 'GOVERNANCE.md' },
+  { label: 'Governance', detail: 'Who decides what, and how.', slug: 'governance' },
   {
     label: 'Contributing',
     detail: 'How to contribute code, data and translations.',
-    file: 'CONTRIBUTING.md',
+    slug: 'contributing',
   },
 ];
+const REPO_DOC_SLUGS = new Set(REPO_DOCS.map((d) => d.slug));
 
 // ── Main component ──────────────────────────────────────────────────────────
 export default function CMSRoutePage({ slug }: CMSRoutePageProps) {
@@ -213,6 +214,7 @@ export default function CMSRoutePage({ slug }: CMSRoutePageProps) {
               Cookies and Copyright ahead of Terms — the document you accept
               first should be the one you meet first. */}
           {[...childPages]
+            .filter((child) => !REPO_DOC_SLUGS.has(child.slug))
             .sort((a, b) => legalOrder(a.slug) - legalOrder(b.slug))
             .map((child) => (
               <PageIndexCard key={child.slug} page={child} />
@@ -265,16 +267,16 @@ export default function CMSRoutePage({ slug }: CMSRoutePageProps) {
           aria-labelledby="repo-docs"
         >
           <p className="text-2xs font-bold uppercase tracking-label text-muted-foreground">
-            Public repository
+            The project
           </p>
           <h2 id="repo-docs" className="mt-1 font-display text-headline leading-tight">
             Licences and governance
           </h2>
           <ul className="mt-6 grid grid-cols-1 gap-2 md:grid-cols-2">
             {REPO_DOCS.map((d) => (
-              <li key={d.file}>
-                <a
-                  href={`${REPO_BLOB}/${d.file}`}
+              <li key={d.slug}>
+                <LocalizedLink
+                  to={`/${d.slug}`}
                   className="group flex min-h-14 items-center justify-between gap-4 rounded-element bg-muted px-4 py-2 text-inherit no-underline transition-colors hover:bg-foreground hover:text-background"
                 >
                   <span className="min-w-0">
@@ -286,7 +288,7 @@ export default function CMSRoutePage({ slug }: CMSRoutePageProps) {
                     aria-hidden
                     className="shrink-0 transition-transform group-hover:translate-x-0.5 rtl:rotate-180"
                   />
-                </a>
+                </LocalizedLink>
               </li>
             ))}
           </ul>
