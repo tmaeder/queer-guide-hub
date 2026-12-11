@@ -34,3 +34,7 @@ Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in `.env` using the notes i
 | [`mobile/`](mobile/)       | Native mobile app                                        |
 
 See the [documentation index](docs/README.md) for architecture, design, testing, and operations. For vulnerability reporting, see the [security policy](SECURITY.md).
+
+## License
+
+The source code is licensed under the [GNU Affero General Public License v3.0](LICENSE). Content and data shown on queer.guide follow [DATA-LICENSE.md](DATA-LICENSE.md). The name and logo are covered by [TRADEMARKS.md](TRADEMARKS.md). To contribute, read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
