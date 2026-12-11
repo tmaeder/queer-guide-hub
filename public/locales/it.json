@@ -4165,6 +4165,10 @@
         "list": "Elenco",
         "count": "Solo il numero",
         "hidden": "Nascondi"
+      },
+      "readReceipts": {
+        "label": "Conferme di lettura",
+        "description": "Nei messaggi diretti, le altre persone vedono quando hai letto i loro messaggi. Se lo disattivi, non vedrai nemmeno quando hanno letto i tuoi."
       }
     },
     "identity": {

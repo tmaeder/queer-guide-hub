@@ -4165,6 +4165,10 @@
         "list": "Lista",
         "count": "Solo el número",
         "hidden": "Ocultar"
+      },
+      "readReceipts": {
+        "label": "Confirmaciones de lectura",
+        "description": "En los mensajes directos, otras personas ven cuándo has leído sus mensajes. Si lo desactivas, tampoco verás cuándo han leído los tuyos."
       }
     },
     "identity": {
