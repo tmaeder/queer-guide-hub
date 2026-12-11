@@ -21,7 +21,7 @@ describe('profileSocialDisplay', () => {
   });
 });
 
-const MIGRATION = '99991797022792_profile_social_display';
+const MIGRATION = '99991797025820_profile_social_display';
 const raw = readFileSync(resolve(process.cwd(), `supabase/migrations/${MIGRATION}.sql`), 'utf8');
 // The header quotes what it describes; assert against code only.
 const sql = raw

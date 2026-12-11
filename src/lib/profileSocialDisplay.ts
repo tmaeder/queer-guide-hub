@@ -3,7 +3,7 @@
  *
  * Who may see it is privacy_settings.social_visibility; WHAT is shown is these
  * two keys. The server (api_private.profile_social_access in
- * 99991797022792_profile_social_display.sql) reads the same keys with the same
+ * 99991797025820_profile_social_display.sql) reads the same keys with the same
  * defaults — keep the two in sync.
  *
  * A friend list names other people, so the server lists only friends who would
