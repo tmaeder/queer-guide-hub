@@ -118,14 +118,14 @@ export const TECHNICAL_GROUPS: TechnicalGroup[] = [
       {
         href: '/settings/privacy',
         label: 'Privacy settings',
-        description:
-          'Who sees your profile, discreet notifications, adult content and blocked members.',
+        description: 'Who sees your profile, adult content, muted words and blocked members.',
         spa: true,
       },
       {
-        href: '/settings/verification',
-        label: 'Verification',
-        description: 'Your authenticity level, what raises it and your verified linked accounts.',
+        href: '/settings/data',
+        label: 'Your account',
+        description:
+          'Your authenticity level and what raises it, a download of your data, and deleting your account.',
         spa: true,
       },
       {
@@ -134,12 +134,6 @@ export const TECHNICAL_GROUPS: TechnicalGroup[] = [
         label: 'Messaging encryption design',
         description:
           'How the end-to-end encryption, signatures and report proofs work, and the threat model.',
-      },
-      {
-        href: '/settings/data',
-        label: 'Your data',
-        description: 'Export everything we hold about you, or delete your account yourself.',
-        spa: true,
       },
       {
         href: '/help',

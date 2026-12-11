@@ -61,11 +61,12 @@ vi.mock('@/components/profile/settings/SecurityOverview', () => ({
     </div>
   ),
 }));
-vi.mock('@/components/profile/settings/SignedInSessions', () => ({
-  SignedInSessions: () => <div>Signed-in sessions</div>,
+vi.mock('@/components/profile/settings/WhereSignedIn', () => ({
+  WhereSignedIn: () => <div>Where you're signed in</div>,
 }));
-vi.mock('@/components/profile/settings/MessageDevicesSettings', () => ({
-  MessageDevicesSettings: () => <div>Message devices</div>,
+vi.mock('@/components/auth/PasskeyButton', () => ({ PasskeyButton: () => null }));
+vi.mock('@/components/profile/settings/RemovePasskeyButton', () => ({
+  RemovePasskeyButton: () => null,
 }));
 vi.mock('@/components/profile/PhotoGallery', () => ({ PhotoGallery: () => null }));
 vi.mock('@/components/profile/settings/LinkPageSettings', () => ({ LinkPageSettings: () => null }));
@@ -95,8 +96,11 @@ vi.mock('@/components/profile/ChangePasswordPanel', () => ({
   ChangePasswordPanel: () => <input aria-label="New password" />,
 }));
 vi.mock('@/components/profile/EmailPreferences', () => ({ EmailPreferences: () => null }));
-vi.mock('@/components/profile/PreferencesMirrorCard', () => ({
-  PreferencesMirrorCard: () => null,
+vi.mock('@/components/profile/settings/VibesLanguagesEditor', () => ({
+  VibesLanguagesEditor: () => <div>Vibes & languages</div>,
+}));
+vi.mock('@/components/profile/settings/VerificationTab', () => ({
+  VerificationTab: () => <div>Authenticity level</div>,
 }));
 vi.mock('@/components/profile/TravelForwardingSettings', () => ({
   TravelForwardingSettings: () => null,
@@ -151,16 +155,39 @@ describe('Settings workspace', () => {
     expect(screen.getByText(editor)).toBeTruthy();
   });
 
-  it('keeps sign-in controls together and opens the password form on demand', () => {
+  it('shows security as four cards and opens the password form on demand', () => {
     renderAt('/user/u1?edit=security');
     expect(screen.getByRole('heading', { name: 'Sign-in & security' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Username' })).toBeTruthy();
-    expect(screen.getByText('Message devices')).toBeTruthy();
+    expect(screen.getByText('Your protections')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Sign-in methods' })).toBeTruthy();
+    expect(screen.getByText('Two-factor sign-in')).toBeTruthy();
+    expect(screen.getByText("Where you're signed in")).toBeTruthy();
+    expect(screen.getByText('Backup key')).toBeTruthy();
+    // The handle moved to Profile, next to the name.
+    expect(screen.queryByRole('heading', { name: 'Username' })).toBeNull();
     const password = screen.getByRole('button', { name: 'Change password' });
     expect(password).toHaveAttribute('aria-expanded', 'false');
     fireEvent.click(password);
     expect(password).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByRole('textbox', { name: 'New password' })).toBeVisible();
+  });
+
+  it('puts the username in Profile, where a link to the field can reach it', () => {
+    renderAt('/user/u1?edit=profile');
+    expect(screen.getByRole('heading', { name: 'Username' })).toBeTruthy();
+    expect(document.getElementById('settings-username')).toBeTruthy();
+  });
+
+  it('shows vibes and languages on Travel without a disclosure, and no mirror card', () => {
+    renderAt('/user/u1?edit=travel');
+    expect(screen.getByText('Vibes & languages')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Review search preferences' })).toBeNull();
+  });
+
+  it('holds verification and the data tools in Your account', () => {
+    renderAt('/user/u1?edit=data');
+    expect(screen.getByRole('heading', { name: 'Your account' })).toBeTruthy();
+    expect(screen.getByText('Authenticity level')).toBeTruthy();
   });
 
   it('maps the retired account section onto sign-in & security', () => {

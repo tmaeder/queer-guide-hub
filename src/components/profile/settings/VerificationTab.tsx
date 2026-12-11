@@ -59,7 +59,7 @@ function CheckRow({ check }: { check: AuthenticityCheck }) {
   );
 }
 
-/** /settings/verification — the member's own authenticity level and what it rests on. */
+/** Settings → Your account (/settings/data): the member's own authenticity level and what it rests on. */
 export function VerificationTab({ socialAccounts }: { socialAccounts?: unknown }) {
   const { t, i18n } = useTranslation();
   const levelName = [

@@ -4168,13 +4168,10 @@
     "viewProfile": "View your profile",
     "sectionsLabel": "Settings sections",
     "allSettings": "All settings",
-    "travel": {
-      "reviewSearch": "Review search preferences"
-    },
     "sections": {
       "profile": {
         "title": "Profile",
-        "description": "Your vibe, name, pronouns, bio and links. Details save automatically."
+        "description": "Your vibe, username, name, pronouns, bio and links. Details save automatically."
       },
       "identity": {
         "title": "Identity",
@@ -4200,8 +4197,8 @@
         "description": "Preferences that rank places and trips for you, and your booking inbox."
       },
       "data": {
-        "title": "Your data",
-        "description": "Download everything we hold about you, or delete your account."
+        "title": "Your account",
+        "description": "Your authenticity level, a download of everything we hold about you, and deleting your account."
       },
       "avatar": {
         "title": "Your avatar",
@@ -4213,10 +4210,6 @@
       "display": {
         "title": "Language & display",
         "description": "Language, currency, theme and accessibility."
-      },
-      "verification": {
-        "title": "Verification",
-        "description": "Your authenticity level and what it is based on."
       }
     },
     "groups": {
@@ -4262,7 +4255,7 @@
       "setUp": "Set up an authenticator app"
     },
     "sessions": {
-      "title": "Where you're signed in",
+      "title": "Sign-ins",
       "body": "Sign out a device you no longer use or do not recognise. It may stay signed in for up to an hour.",
       "loading": "Loading sign-ins",
       "error": "Could not load your sign-ins.",
@@ -4330,9 +4323,6 @@
         "label": "Discreet notifications",
         "description": "Lock-screen notifications and emails say only “New notification”: no names, no message text, and emails come from a neutral sender. Open the app to see what it is."
       },
-      "security": {
-        "title": "Signing in"
-      },
       "passkey": {
         "label": "Passkey",
         "on": "You can sign in with your face, fingerprint or device PIN.",
@@ -4348,6 +4338,11 @@
       "loginAlerts": {
         "label": "Email me about new sign-ins",
         "description": "When your account is signed in to from a device you have not used in 90 days. With discreet notifications on, the email says only “New notification”."
+      },
+      "discreetStatus": {
+        "on": "Discreet notifications are on.",
+        "off": "Discreet notifications are off.",
+        "change": "Change in Sign-in & security"
       }
     },
     "identity": {
@@ -5015,18 +5010,6 @@
       "confirm": "Confirm new password",
       "submit": "Update password"
     },
-    "mirror": {
-      "title": "Your preferences",
-      "description": "What we use to rank places, stays and trips for you. Edit travel prefs in Travel preferences above; remove anything here.",
-      "empty": "No preferences yet. They build up as you <search>search</search> or plan <trips>trips</trips>.",
-      "budget": "Budget",
-      "forgetBudget": "Forget budget preference",
-      "accessibility": "Accessibility needs",
-      "forgetNeed": "Forget {{need}}",
-      "accessibilityHint": "Only you see these. We use them to rank and badge places for you, never on your profile.",
-      "travelPrefs": "Travel preferences",
-      "edit": "Edit in Travel preferences"
-    },
     "email": {
       "topics": {
         "newsletter": "Newsletter",
@@ -5097,6 +5080,18 @@
       "body": "You have unsaved changes in: {{sections}}.",
       "stay": "Keep editing",
       "discard": "Leave without saving"
+    },
+    "security": {
+      "overview": {
+        "title": "Staying safe"
+      },
+      "methods": {
+        "title": "Sign-in methods",
+        "password": "Password"
+      },
+      "where": {
+        "title": "Where you're signed in"
+      }
     }
   },
   "map": {
