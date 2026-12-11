@@ -17,6 +17,13 @@ export const FIXED_CMS_ROUTE_SLUGS: readonly string[] = [
   'privacy',
   'cookies',
   'dmca',
+  'code-licence',
+  'data-licence',
+  'trademarks',
+  'code-of-conduct',
+  'security-policy',
+  'governance',
+  'contributing',
   'accessibility',
 ];
 
