@@ -14,13 +14,17 @@ admin_automations  ->  pg_cron  ->  pg_net http_post  ->  edge function
 
 pg_cron reports success when the HTTP request is *queued*. The response
 lands in `net._http_response` (kept ~6h, ids reissued since 2026-10-12), and
-a `*/5` reaper matches it back by request id inside a time window. Measured
-on the 14 `ev_fill_*` event sources over the 14 days before the runtime:
+a `*/5` reaper matches it back by request id inside a time window. When that
+matching breaks, outcomes are lost in bulk. Between 2026-12-04 and 12-07 it
+did: across the 44 automations adopted by 2026-12-11 (event sources, source
+fills, truth engines, images and logos), 1,585 runs closed "no response
+recorded". From 12-08 to 12-11, 81 of their 2,475 runs (3%) closed
+`partial`: 78 pg_cron startup timeouts, which the runtime does not change
+(the enqueue is still a cron job), and 3 pg_net client-side timeouts.
 
-| | before |
-|---|---|
-| runs closed `partial` (outcome unknown) | ~22% |
-| recorded duration, average | ~5.7 hours (reaper lag, not work) |
+An earlier version of this page quoted "~22% partial, ~5.7 hours average
+duration" for the event sources as a steady state. Both figures came from
+that four-day window.
 
 ## How it works
 
@@ -28,7 +32,7 @@ on the 14 `ev_fill_*` event sources over the 14 days before the runtime:
 pg_cron ──► job_enqueue_automation(slug)          pure SQL, exact
               │  inserts runtime_jobs row + admin_automation_runs row ('running')
               ▼
-job_runtime_tick (every minute, only if a job is due)
+job_runtime_tick (every 30 seconds, only if a job is due)
               │  wakes the job-runner edge function
               ▼
 job-runner ──► job_claim()  ──► POST /functions/v1/<fn>  ──► WAIT ──► job_finish()
@@ -70,6 +74,11 @@ the original under `action.legacy_command`, writes `action.job`, and points
 both the registry and the live cron at the enqueue. A command that does not
 post exactly once to that function is skipped and reported, never guessed.
 
+The body must be a jsonb literal (`body := '{...}'::jsonb`) or
+`jsonb_build_object(...)` over string literals only (`'triggered_by', 'cron'`).
+Any other expression is skipped: the runtime stores the body once and replays
+it, so a body that is computed at each firing cannot be moved as-is.
+
 Rollback, per automation:
 
 ```sql
@@ -94,8 +103,52 @@ Per-job failures only warn there, because auto-pause already acts on them.
 
 ## Status and next steps
 
-- **Live:** the 14 `ev_fill_*` event sources
-  (`99991797004764_job_runtime_event_sources.sql`).
+- **Live:**
+  - the 14 `ev_fill_*` event sources
+    (`99991797004764_job_runtime_event_sources.sql`);
+  - 11 other source fills: venues (`vn_fill_osm`, `vn_fill_gaybasel`,
+    `vn_fill_restrooms`), cities (`city_fill_geonames`), marketplace
+    (`mp_fill_etsy`, `mp_fill_shopify`, `mp_fill_ohmyfantasy`), community
+    submissions (`cm_fill_community`) and `source_aids_ch`,
+    `source_observance_events`, `source_tripsit`
+    (`99991797014272_job_runtime_source_fills.sql`).
+  - the scanners `news_fill_rss` and `festival_programme_scan` (every
+    minute, priority 10 so a batch of daily fills cannot hold them back) and
+    the weekly `prideplaces_weekly_sync`
+    (`99991797014285_job_runtime_scanners.sql`). Each call takes a few
+    seconds (p90 4.6s and 6.5s), so one open job per automation does not slow
+    them. The same migration moved the tick from every minute to every 30
+    seconds: with a one-minute tick, a job enqueued just after the tick waits
+    a minute, and the next minute's enqueue is skipped, halving the scan rate.
+  - `prideplaces_scan_continue`
+    (`99991797014286_job_runtime_prideplaces_continue.sql`). It advances a
+    running weekly scan a few businesses per minute, so its body needs that
+    scan's `run_id`. The job spec carries `body_fn`: a `job_body_*()` SQL
+    function whose jsonb result is merged over the static body on each
+    firing. `job_body_prideplaces_continue()` returns the oldest running scan
+    whose lease is free, or NULL. On NULL nothing is enqueued and no run row
+    is written, as the old conditional post issued no request.
+  - the truth engines (`99991797014288_job_runtime_truth_engines.sql`):
+    `event_liveness_checker`, `event_corroboration`, `city_factual_backfill`,
+    `city_qid_gap_link`, `city_corroboration`, `city_agentic_enrich`,
+    `hotel_agentic_enrich`, `hotel_liveness_checker`, `existence_deep_probe`.
+    These functions
+    take a webhook secret or, failing that, the internal secret the runner
+    sends.
+  - images and logos (`99991797014289_job_runtime_images_logos.sql`):
+    `marketplace_image_mirror`, `marketplace_image_upscale`,
+    `image_phash_backfill`, `venue_image_metadata`, the four `enrich_logos_*`
+    jobs, `country_image_health` and `backfill-cities-images`.
+  - news post-processing (`99991797014290_job_runtime_news_processing.sql`):
+    `news_podcast_text`, `news_fulltext_backfill`, `news_geo_link_sweep`,
+    `news_link_checker`.
+  - link and source checkers (`99991797014291_job_runtime_link_checkers.sql`):
+    `venue_url_checker`, `marketplace_link_checker`, `refresh_watched_urls`,
+    `personality_refresh`, `personality_source_verify`.
+  - the redirect service (`99991797014292_job_runtime_redirect_service.sql`):
+    `redirect_domain_provisioner`, `redirect_domain_instruction_mail`,
+    `redirect_webhooks_dispatch`, `redirect_access_notifications`,
+    `redirect_qr_assets_cleanup`.
 - **Next:** adopt the rest of the HTTP-dispatching automations, family by
   family, comparing each family's partial rate and duration before and after.
 - **Later:**

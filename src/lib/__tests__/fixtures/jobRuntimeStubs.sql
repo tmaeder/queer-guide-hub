@@ -124,3 +124,7 @@ BEGIN
   RETURN jsonb_build_object('finalized', n);
 END;
 $function$;
+
+-- Shape of public.prideplaces_scan_runs (99991795026479), reduced to the columns read here.
+create table public.prideplaces_scan_runs (
+  id uuid primary key, status text not null, lease_until timestamptz, created_at timestamptz not null default now());
