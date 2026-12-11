@@ -167,12 +167,6 @@ export function FriendsPanel() {
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
-        <Badge variant="secondary" className="border-0">
-          <div className="flex items-center gap-2">
-            <Users size={16} />
-            {friends.length} {t('pages.friends.title', 'Friends')}
-          </div>
-        </Badge>
       </div>
 
       <Tabs defaultValue={initialTab} style={{ width: '100%' }}>
