@@ -48,7 +48,7 @@ export function PersonTile({
       <Name
         className={cn(
           'm-0 flex min-w-0 items-center gap-1.5 font-bold',
-          layout === 'photo' ? 'text-13 leading-5' : 'text-title',
+          layout === 'photo' ? 'text-13 leading-5' : 'text-title leading-tight',
         )}
       >
         {active && (
@@ -61,12 +61,15 @@ export function PersonTile({
         <span className="truncate">{name}</span>
       </Name>
       {active && <span className="sr-only">Active now</span>}
-      {/* Always rendered in the photo layout so every tile in a row ends level. */}
+      {/* Always rendered in the photo layout so a tile without meta keeps its
+          shape. It wraps to two lines rather than truncating: on a three-column
+          phone grid "Vers top · 30–34" was cut to "Vers top · 30–…", hiding the
+          age. Tiles in a grid row stretch to one height, so they still end level. */}
       {(meta || layout === 'photo') && (
         <span
           className={cn(
-            'truncate text-muted-foreground',
-            layout === 'photo' ? 'min-h-4 text-xs leading-4' : 'text-13',
+            'text-muted-foreground',
+            layout === 'photo' ? 'line-clamp-2 min-h-4 text-xs leading-4' : 'truncate text-13',
           )}
         >
           {meta}
@@ -85,11 +88,13 @@ export function PersonTile({
         </Card>
       ) : (
         <Card className="flex h-full flex-col gap-4 p-4 transition-colors group-hover:bg-muted/40">
-          <div className={cn('flex items-center gap-4', corner && 'pr-10')}>
+          <div className={cn('flex items-center gap-4', corner && 'pr-12')}>
             <div className="relative shrink-0">{media}</div>
-            <div className="flex min-w-0 flex-1 flex-col">{nameLine}</div>
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5">{nameLine}</div>
           </div>
-          {children}
+          {/* Body sections sit closer to each other than to the header; the
+              last one can push itself to the bottom with mt-auto. */}
+          {children && <div className="flex flex-1 flex-col gap-2">{children}</div>}
         </Card>
       )}
       <LocalizedLink

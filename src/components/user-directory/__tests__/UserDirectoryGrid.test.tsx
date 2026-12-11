@@ -66,7 +66,7 @@ describe('UserDirectoryGrid', () => {
     );
     expectNoNestedInteractive(container);
     expect(screen.getByRole('link', { name: 'Alex' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /^website$/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /example\.com/ })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Message' })).toBeInTheDocument();
   });
 
@@ -108,5 +108,39 @@ describe('UserDirectoryGrid', () => {
   it('returns null-safe when profiles is undefined', () => {
     renderGrid(undefined);
     expect(screen.queryByText(/no members found/i)).not.toBeInTheDocument();
+  });
+
+  it('shows a website by its host, and never links a non-http address', () => {
+    renderGrid(
+      [
+        { user_id: 'u1', display_name: 'Alex', website: 'www.example.org/about' },
+        { user_id: 'u2', display_name: 'Sam', website: 'javascript:alert(1)' },
+      ],
+      { isAuthed: true },
+    );
+    const site = screen.getByRole('link', { name: /example\.org/ });
+    expect(site).toHaveAttribute('href', 'https://www.example.org/about');
+    expect(
+      screen.getAllByRole('link').some((a) => /javascript/i.test(a.getAttribute('href') ?? '')),
+    ).toBe(false);
+  });
+
+  it('keeps the name line short: pronouns and age only, joined date in the footer', () => {
+    renderGrid(
+      [
+        {
+          user_id: 'u1',
+          display_name: 'Alex',
+          pronouns: 'they/them',
+          age_range: '26-35',
+          location: 'Berlin',
+          created_at: '2026-03-02T00:00:00Z',
+        },
+      ],
+      { isAuthed: true },
+    );
+    expect(screen.getByText('they/them · 26-35')).toBeInTheDocument();
+    expect(screen.getByText(/^Joined /)).toBeInTheDocument();
+    expect(screen.getByText('Berlin')).toBeInTheDocument();
   });
 });

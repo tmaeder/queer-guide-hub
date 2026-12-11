@@ -49,11 +49,20 @@ export function MeetPageLayout({
               {description && (
                 <p className="max-w-reading text-body text-muted-foreground">{description}</p>
               )}
-              {switcher && <div className="pt-2">{switcher}</div>}
             </div>
           )}
           {opening ??
-            (actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>)}
+            (actions && !switcher && (
+              <div className="flex flex-wrap items-center gap-2">{actions}</div>
+            ))}
+          {/* With a view switch, the page actions share its row instead of
+              taking a row of their own above the content. */}
+          {switcher && !opening && (
+            <div className="flex w-full flex-wrap items-center justify-between gap-2">
+              {switcher}
+              {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+            </div>
+          )}
         </header>
         {children}
       </PageContainer>
