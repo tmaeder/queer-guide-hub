@@ -6163,6 +6163,63 @@
       "venue-buddy": "场所同伴",
       "event-buddy": "活动同伴",
       "open-to-msg": "欢迎私信"
+    },
+    "picker": {
+      "title": "设置状态",
+      "description": "在下方选择可见范围之前，只有你能看到。",
+      "pickEmoji": "选择表情",
+      "changeEmoji": "表情：{{emoji}}。更改",
+      "text": "状态文字",
+      "textPlaceholder": "你在做什么？",
+      "removeText": "删除状态文字和表情",
+      "clearAfter": "清除时间",
+      "clearAfterLabel": "状态清除时间",
+      "clearsAt": "将于 {{time}} 清除",
+      "openTo": "可以",
+      "whoCanSee": "谁能看到",
+      "nobody": "目前没人能看到。至少开启一项才能分享你的状态。",
+      "shownIn_one": "在 {{count}} 处显示。",
+      "shownIn_other": "在 {{count}} 处显示。",
+      "modes": "模式",
+      "dnd": "勿扰",
+      "dndHint": "暂停通知",
+      "dndFor": "勿扰时长",
+      "dndUntil": "开启至 {{time}}",
+      "travelling": "旅行中",
+      "travellingHint": "显示你正在访问的城市",
+      "city": "城市",
+      "cityPlaceholder": "例如 柏林",
+      "until": "截止日期（选填）",
+      "clear": "清除状态",
+      "save": "保存",
+      "saveFailed": "无法保存你的状态。请重试。",
+      "duration": {
+        "oneHour": "1 小时",
+        "fourHours": "4 小时",
+        "today": "今天",
+        "dontClear": "不清除",
+        "untilTomorrow": "明天之前"
+      },
+      "audience": {
+        "to_friends": {
+          "label": "好友",
+          "hint": "在线时"
+        },
+        "in_groups": {
+          "label": "我所在群组的成员"
+        },
+        "in_directory": {
+          "label": "我的个人资料和成员目录"
+        },
+        "in_discovery": {
+          "label": "发现",
+          "hint": "仅在你使用时"
+        },
+        "global_dot": {
+          "label": "头像上的在线圆点",
+          "hint": "所有已登录成员可见"
+        }
+      }
     }
   },
   "people": {

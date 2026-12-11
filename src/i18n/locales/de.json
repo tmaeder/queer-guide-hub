@@ -6163,6 +6163,63 @@
       "venue-buddy": "Begleitung für Locations",
       "event-buddy": "Begleitung für Events",
       "open-to-msg": "Offen für Nachrichten"
+    },
+    "picker": {
+      "title": "Status festlegen",
+      "description": "Nur du siehst ihn, bis du unten auswählst, wer ihn sehen darf.",
+      "pickEmoji": "Emoji auswählen",
+      "changeEmoji": "Emoji: {{emoji}}. Ändern",
+      "text": "Statustext",
+      "textPlaceholder": "Was machst du gerade?",
+      "removeText": "Statustext und Emoji entfernen",
+      "clearAfter": "Löschen nach",
+      "clearAfterLabel": "Status löschen nach",
+      "clearsAt": "Wird {{time}} gelöscht",
+      "openTo": "Offen für",
+      "whoCanSee": "Wer das sehen kann",
+      "nobody": "Noch niemand. Schalte mindestens eine Option ein, um deinen Status zu teilen.",
+      "shownIn_one": "An {{count}} Stelle sichtbar.",
+      "shownIn_other": "An {{count}} Stellen sichtbar.",
+      "modes": "Modi",
+      "dnd": "Nicht stören",
+      "dndHint": "Pausiert Benachrichtigungen",
+      "dndFor": "Nicht stören für",
+      "dndUntil": "An bis {{time}}",
+      "travelling": "Auf Reisen",
+      "travellingHint": "Zeigt die Stadt, die du besuchst",
+      "city": "Stadt",
+      "cityPlaceholder": "z. B. Berlin",
+      "until": "Bis (optional)",
+      "clear": "Status löschen",
+      "save": "Speichern",
+      "saveFailed": "Dein Status konnte nicht gespeichert werden. Versuch es noch einmal.",
+      "duration": {
+        "oneHour": "1 Stunde",
+        "fourHours": "4 Stunden",
+        "today": "Heute",
+        "dontClear": "Nicht löschen",
+        "untilTomorrow": "Bis morgen"
+      },
+      "audience": {
+        "to_friends": {
+          "label": "Freund:innen",
+          "hint": "Solange du online bist"
+        },
+        "in_groups": {
+          "label": "Leute in meinen Gruppen"
+        },
+        "in_directory": {
+          "label": "Mein Profil und das Mitgliederverzeichnis"
+        },
+        "in_discovery": {
+          "label": "Leute treffen",
+          "hint": "Nur wenn du es nutzt"
+        },
+        "global_dot": {
+          "label": "Online-Punkt an meinem Avatar",
+          "hint": "Für alle angemeldeten Mitglieder sichtbar"
+        }
+      }
     }
   },
   "people": {

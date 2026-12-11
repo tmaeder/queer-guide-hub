@@ -6163,6 +6163,63 @@
       "venue-buddy": "Compañía para un local",
       "event-buddy": "Compañía para un evento",
       "open-to-msg": "Abierto a mensajes"
+    },
+    "picker": {
+      "title": "Define tu estado",
+      "description": "Solo tú lo ves hasta que elijas quién puede verlo, abajo.",
+      "pickEmoji": "Elige un emoji",
+      "changeEmoji": "Emoji: {{emoji}}. Cambiar",
+      "text": "Texto del estado",
+      "textPlaceholder": "¿Qué estás haciendo?",
+      "removeText": "Quitar texto y emoji del estado",
+      "clearAfter": "Borrar después de",
+      "clearAfterLabel": "Borrar estado después de",
+      "clearsAt": "Se borra {{time}}",
+      "openTo": "Abierto a",
+      "whoCanSee": "Quién puede verlo",
+      "nobody": "Nadie todavía. Activa al menos una opción para compartir tu estado.",
+      "shownIn_one": "Visible en {{count}} lugar.",
+      "shownIn_other": "Visible en {{count}} lugares.",
+      "modes": "Modos",
+      "dnd": "No molestar",
+      "dndHint": "Pausa las notificaciones",
+      "dndFor": "No molestar durante",
+      "dndUntil": "Activo hasta {{time}}",
+      "travelling": "De viaje",
+      "travellingHint": "Muestra la ciudad que visitas",
+      "city": "Ciudad",
+      "cityPlaceholder": "p. ej., Berlín",
+      "until": "Hasta (opcional)",
+      "clear": "Borrar estado",
+      "save": "Guardar",
+      "saveFailed": "No se pudo guardar tu estado. Inténtalo de nuevo.",
+      "duration": {
+        "oneHour": "1 hora",
+        "fourHours": "4 horas",
+        "today": "Hoy",
+        "dontClear": "No borrar",
+        "untilTomorrow": "Hasta mañana"
+      },
+      "audience": {
+        "to_friends": {
+          "label": "Amistades",
+          "hint": "Mientras estés en línea"
+        },
+        "in_groups": {
+          "label": "Gente de mis grupos"
+        },
+        "in_directory": {
+          "label": "Mi perfil y el directorio de miembros"
+        },
+        "in_discovery": {
+          "label": "Descubrir",
+          "hint": "Solo si lo usas"
+        },
+        "global_dot": {
+          "label": "Punto en línea en mi avatar",
+          "hint": "Lo ven todos los miembros con sesión iniciada"
+        }
+      }
     }
   },
   "people": {

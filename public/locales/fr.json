@@ -6167,6 +6167,63 @@
       "venue-buddy": "Accompagnant·e pour un lieu",
       "event-buddy": "Accompagnant·e pour un événement",
       "open-to-msg": "Ouvert·e aux messages"
+    },
+    "picker": {
+      "title": "Définir ton statut",
+      "description": "Toi seul·e le vois jusqu’à ce que tu choisisses qui peut le voir, ci-dessous.",
+      "pickEmoji": "Choisir un emoji",
+      "changeEmoji": "Emoji : {{emoji}}. Modifier",
+      "text": "Texte du statut",
+      "textPlaceholder": "Que fais-tu en ce moment ?",
+      "removeText": "Supprimer le texte et l’emoji",
+      "clearAfter": "Effacer après",
+      "clearAfterLabel": "Effacer le statut après",
+      "clearsAt": "S’efface {{time}}",
+      "openTo": "Ouvert·e à",
+      "whoCanSee": "Qui peut voir ceci",
+      "nobody": "Personne pour l’instant. Active au moins une option pour partager ton statut.",
+      "shownIn_one": "Visible à {{count}} endroit.",
+      "shownIn_other": "Visible à {{count}} endroits.",
+      "modes": "Modes",
+      "dnd": "Ne pas déranger",
+      "dndHint": "Met les notifications en pause",
+      "dndFor": "Ne pas déranger pendant",
+      "dndUntil": "Activé jusqu’à {{time}}",
+      "travelling": "En voyage",
+      "travellingHint": "Affiche la ville que tu visites",
+      "city": "Ville",
+      "cityPlaceholder": "p. ex. Berlin",
+      "until": "Jusqu’au (facultatif)",
+      "clear": "Effacer le statut",
+      "save": "Enregistrer",
+      "saveFailed": "Impossible d’enregistrer ton statut. Réessaie.",
+      "duration": {
+        "oneHour": "1 heure",
+        "fourHours": "4 heures",
+        "today": "Aujourd’hui",
+        "dontClear": "Ne pas effacer",
+        "untilTomorrow": "Jusqu’à demain"
+      },
+      "audience": {
+        "to_friends": {
+          "label": "Ami·es",
+          "hint": "Pendant que tu es en ligne"
+        },
+        "in_groups": {
+          "label": "Membres de mes groupes"
+        },
+        "in_directory": {
+          "label": "Mon profil et l’annuaire des membres"
+        },
+        "in_discovery": {
+          "label": "Découverte",
+          "hint": "Seulement si tu l’utilises"
+        },
+        "global_dot": {
+          "label": "Point en ligne sur mon avatar",
+          "hint": "Visible par tous les membres connectés"
+        }
+      }
     }
   },
   "people": {

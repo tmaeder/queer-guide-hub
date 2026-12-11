@@ -6231,6 +6231,63 @@
       "venue-buddy": "Venue buddy",
       "event-buddy": "Event buddy",
       "open-to-msg": "Open to messages"
+    },
+    "picker": {
+      "title": "Set your status",
+      "description": "Only you see it until you choose who can, below.",
+      "pickEmoji": "Pick an emoji",
+      "changeEmoji": "Emoji: {{emoji}}. Change",
+      "text": "Status text",
+      "textPlaceholder": "What are you up to?",
+      "removeText": "Remove status text and emoji",
+      "clearAfter": "Clear after",
+      "clearAfterLabel": "Clear status after",
+      "clearsAt": "Clears {{time}}",
+      "openTo": "Open to",
+      "whoCanSee": "Who can see this",
+      "nobody": "Nobody yet. Turn on at least one to share your status.",
+      "shownIn_one": "Shown in {{count}} place.",
+      "shownIn_other": "Shown in {{count}} places.",
+      "modes": "Modes",
+      "dnd": "Do not disturb",
+      "dndHint": "Pauses notifications",
+      "dndFor": "Do not disturb for",
+      "dndUntil": "On until {{time}}",
+      "travelling": "Travelling",
+      "travellingHint": "Show the city you are visiting",
+      "city": "City",
+      "cityPlaceholder": "e.g. Berlin",
+      "until": "Until (optional)",
+      "clear": "Clear status",
+      "save": "Save",
+      "saveFailed": "Could not save your status. Try again.",
+      "duration": {
+        "oneHour": "1 hour",
+        "fourHours": "4 hours",
+        "today": "Today",
+        "dontClear": "Don't clear",
+        "untilTomorrow": "Until tomorrow"
+      },
+      "audience": {
+        "to_friends": {
+          "label": "Friends",
+          "hint": "While you are online"
+        },
+        "in_groups": {
+          "label": "People in my groups"
+        },
+        "in_directory": {
+          "label": "My profile and the member directory"
+        },
+        "in_discovery": {
+          "label": "Meet people",
+          "hint": "Only if you use it"
+        },
+        "global_dot": {
+          "label": "Online dot on my avatar",
+          "hint": "Seen by every signed-in member"
+        }
+      }
     }
   },
   "people": {

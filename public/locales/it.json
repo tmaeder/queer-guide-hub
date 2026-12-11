@@ -6163,6 +6163,63 @@
       "venue-buddy": "Compagnia per un locale",
       "event-buddy": "Compagnia per un evento",
       "open-to-msg": "Aperto ai messaggi"
+    },
+    "picker": {
+      "title": "Imposta il tuo stato",
+      "description": "Lo vedi solo tu finché non scegli chi può vederlo, qui sotto.",
+      "pickEmoji": "Scegli un’emoji",
+      "changeEmoji": "Emoji: {{emoji}}. Cambia",
+      "text": "Testo dello stato",
+      "textPlaceholder": "Cosa stai facendo?",
+      "removeText": "Rimuovi testo ed emoji",
+      "clearAfter": "Cancella dopo",
+      "clearAfterLabel": "Cancella lo stato dopo",
+      "clearsAt": "Si cancella {{time}}",
+      "openTo": "Disponibile per",
+      "whoCanSee": "Chi può vederlo",
+      "nobody": "Ancora nessuno. Attiva almeno un’opzione per condividere il tuo stato.",
+      "shownIn_one": "Visibile in {{count}} posto.",
+      "shownIn_other": "Visibile in {{count}} posti.",
+      "modes": "Modalità",
+      "dnd": "Non disturbare",
+      "dndHint": "Mette in pausa le notifiche",
+      "dndFor": "Non disturbare per",
+      "dndUntil": "Attivo fino a {{time}}",
+      "travelling": "In viaggio",
+      "travellingHint": "Mostra la città che stai visitando",
+      "city": "Città",
+      "cityPlaceholder": "es. Berlino",
+      "until": "Fino al (facoltativo)",
+      "clear": "Cancella stato",
+      "save": "Salva",
+      "saveFailed": "Impossibile salvare il tuo stato. Riprova.",
+      "duration": {
+        "oneHour": "1 ora",
+        "fourHours": "4 ore",
+        "today": "Oggi",
+        "dontClear": "Non cancellare",
+        "untilTomorrow": "Fino a domani"
+      },
+      "audience": {
+        "to_friends": {
+          "label": "Amicizie",
+          "hint": "Mentre sei online"
+        },
+        "in_groups": {
+          "label": "Persone nei miei gruppi"
+        },
+        "in_directory": {
+          "label": "Il mio profilo e l’elenco dei membri"
+        },
+        "in_discovery": {
+          "label": "Scopri",
+          "hint": "Solo se lo usi"
+        },
+        "global_dot": {
+          "label": "Puntino online sul mio avatar",
+          "hint": "Visibile a tutti i membri registrati"
+        }
+      }
     }
   },
   "people": {

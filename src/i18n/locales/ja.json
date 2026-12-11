@@ -6163,6 +6163,63 @@
       "venue-buddy": "お店の同行",
       "event-buddy": "イベントの同行",
       "open-to-msg": "メッセージ歓迎"
+    },
+    "picker": {
+      "title": "ステータスを設定",
+      "description": "下で公開範囲を選ぶまでは自分にしか見えません。",
+      "pickEmoji": "絵文字を選ぶ",
+      "changeEmoji": "絵文字：{{emoji}}。変更",
+      "text": "ステータステキスト",
+      "textPlaceholder": "今何してる？",
+      "removeText": "テキストと絵文字を削除",
+      "clearAfter": "消去まで",
+      "clearAfterLabel": "ステータスを消去するまで",
+      "clearsAt": "{{time}}に消去",
+      "openTo": "対応可能",
+      "whoCanSee": "公開範囲",
+      "nobody": "まだ誰にも見えません。ステータスを共有するには1つ以上オンにしてください。",
+      "shownIn_one": "{{count}}か所に表示。",
+      "shownIn_other": "{{count}}か所に表示。",
+      "modes": "モード",
+      "dnd": "おやすみモード",
+      "dndHint": "通知を一時停止",
+      "dndFor": "おやすみモードの期間",
+      "dndUntil": "{{time}}までオン",
+      "travelling": "旅行中",
+      "travellingHint": "訪問中の都市を表示",
+      "city": "都市",
+      "cityPlaceholder": "例：ベルリン",
+      "until": "終了日（任意）",
+      "clear": "ステータスを消去",
+      "save": "保存",
+      "saveFailed": "ステータスを保存できませんでした。もう一度お試しください。",
+      "duration": {
+        "oneHour": "1時間",
+        "fourHours": "4時間",
+        "today": "今日",
+        "dontClear": "消去しない",
+        "untilTomorrow": "明日まで"
+      },
+      "audience": {
+        "to_friends": {
+          "label": "友達",
+          "hint": "オンライン中のみ"
+        },
+        "in_groups": {
+          "label": "所属グループのメンバー"
+        },
+        "in_directory": {
+          "label": "プロフィールとメンバー一覧"
+        },
+        "in_discovery": {
+          "label": "ディスカバリー",
+          "hint": "利用している場合のみ"
+        },
+        "global_dot": {
+          "label": "アバターのオンライン表示",
+          "hint": "ログイン中の全メンバーに表示"
+        }
+      }
     }
   },
   "people": {

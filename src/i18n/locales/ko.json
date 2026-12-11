@@ -6163,6 +6163,63 @@
       "venue-buddy": "장소 동행",
       "event-buddy": "이벤트 동행",
       "open-to-msg": "메시지 환영"
+    },
+    "picker": {
+      "title": "상태 설정",
+      "description": "아래에서 공개 대상을 고르기 전까지는 나만 볼 수 있어요.",
+      "pickEmoji": "이모지 선택",
+      "changeEmoji": "이모지: {{emoji}}. 변경",
+      "text": "상태 텍스트",
+      "textPlaceholder": "지금 뭐 하고 있나요?",
+      "removeText": "상태 텍스트와 이모지 지우기",
+      "clearAfter": "지우기 시점",
+      "clearAfterLabel": "상태 지우기 시점",
+      "clearsAt": "{{time}}에 지워짐",
+      "openTo": "가능한 것",
+      "whoCanSee": "공개 대상",
+      "nobody": "아직 아무도 볼 수 없어요. 상태를 공유하려면 하나 이상 켜 주세요.",
+      "shownIn_one": "{{count}}곳에 표시됨.",
+      "shownIn_other": "{{count}}곳에 표시됨.",
+      "modes": "모드",
+      "dnd": "방해 금지",
+      "dndHint": "알림을 일시 중지해요",
+      "dndFor": "방해 금지 시간",
+      "dndUntil": "{{time}}까지 켜짐",
+      "travelling": "여행 중",
+      "travellingHint": "방문 중인 도시를 보여 줘요",
+      "city": "도시",
+      "cityPlaceholder": "예: 베를린",
+      "until": "종료일 (선택)",
+      "clear": "상태 지우기",
+      "save": "저장",
+      "saveFailed": "상태를 저장하지 못했어요. 다시 시도해 주세요.",
+      "duration": {
+        "oneHour": "1시간",
+        "fourHours": "4시간",
+        "today": "오늘",
+        "dontClear": "지우지 않음",
+        "untilTomorrow": "내일까지"
+      },
+      "audience": {
+        "to_friends": {
+          "label": "친구",
+          "hint": "온라인일 때"
+        },
+        "in_groups": {
+          "label": "내 그룹 멤버"
+        },
+        "in_directory": {
+          "label": "내 프로필과 회원 목록"
+        },
+        "in_discovery": {
+          "label": "디스커버리",
+          "hint": "사용하는 경우에만"
+        },
+        "global_dot": {
+          "label": "아바타의 온라인 표시",
+          "hint": "로그인한 모든 회원에게 보임"
+        }
+      }
     }
   },
   "people": {

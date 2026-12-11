@@ -6181,6 +6181,63 @@
       "venue-buddy": "رفيق لمكان",
       "event-buddy": "رفيق لفعالية",
       "open-to-msg": "منفتح على الرسائل"
+    },
+    "picker": {
+      "title": "حدّد حالتك",
+      "description": "لا يراها أحد غيرك حتى تختار أدناه من يمكنه رؤيتها.",
+      "pickEmoji": "اختر رمزًا تعبيريًا",
+      "changeEmoji": "الرمز: {{emoji}}. تغيير",
+      "text": "نص الحالة",
+      "textPlaceholder": "ماذا تفعل الآن؟",
+      "removeText": "إزالة نص الحالة والرمز",
+      "clearAfter": "المسح بعد",
+      "clearAfterLabel": "مسح الحالة بعد",
+      "clearsAt": "تُمسح {{time}}",
+      "openTo": "منفتح على",
+      "whoCanSee": "من يمكنه رؤية هذا",
+      "nobody": "لا أحد بعد. فعّل خيارًا واحدًا على الأقل لمشاركة حالتك.",
+      "shownIn_one": "تظهر في مكان واحد.",
+      "shownIn_other": "تظهر في {{count}} أماكن.",
+      "modes": "الأوضاع",
+      "dnd": "عدم الإزعاج",
+      "dndHint": "يوقف الإشعارات مؤقتًا",
+      "dndFor": "عدم الإزعاج لمدة",
+      "dndUntil": "مفعّل حتى {{time}}",
+      "travelling": "مسافر",
+      "travellingHint": "يعرض المدينة التي تزورها",
+      "city": "المدينة",
+      "cityPlaceholder": "مثلًا برلين",
+      "until": "حتى (اختياري)",
+      "clear": "مسح الحالة",
+      "save": "حفظ",
+      "saveFailed": "تعذّر حفظ حالتك. حاول مرة أخرى.",
+      "duration": {
+        "oneHour": "ساعة واحدة",
+        "fourHours": "4 ساعات",
+        "today": "اليوم",
+        "dontClear": "عدم المسح",
+        "untilTomorrow": "حتى الغد"
+      },
+      "audience": {
+        "to_friends": {
+          "label": "الأصدقاء",
+          "hint": "أثناء اتصالك"
+        },
+        "in_groups": {
+          "label": "أشخاص في مجموعاتي"
+        },
+        "in_directory": {
+          "label": "ملفي الشخصي ودليل الأعضاء"
+        },
+        "in_discovery": {
+          "label": "الاستكشاف",
+          "hint": "فقط إذا كنت تستخدمه"
+        },
+        "global_dot": {
+          "label": "نقطة الاتصال على صورتي الرمزية",
+          "hint": "يراها كل عضو مسجّل الدخول"
+        }
+      }
     }
   },
   "people": {

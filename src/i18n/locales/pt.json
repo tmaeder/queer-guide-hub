@@ -6163,6 +6163,63 @@
       "venue-buddy": "Companhia para um local",
       "event-buddy": "Companhia para um evento",
       "open-to-msg": "Aberto a mensagens"
+    },
+    "picker": {
+      "title": "Defina seu status",
+      "description": "Só você vê até escolher quem pode ver, abaixo.",
+      "pickEmoji": "Escolher um emoji",
+      "changeEmoji": "Emoji: {{emoji}}. Alterar",
+      "text": "Texto do status",
+      "textPlaceholder": "O que você está fazendo?",
+      "removeText": "Remover texto e emoji do status",
+      "clearAfter": "Limpar depois de",
+      "clearAfterLabel": "Limpar status depois de",
+      "clearsAt": "Será limpo {{time}}",
+      "openTo": "Aberto a",
+      "whoCanSee": "Quem pode ver isto",
+      "nobody": "Ninguém ainda. Ative pelo menos uma opção para compartilhar seu status.",
+      "shownIn_one": "Visível em {{count}} lugar.",
+      "shownIn_other": "Visível em {{count}} lugares.",
+      "modes": "Modos",
+      "dnd": "Não perturbe",
+      "dndHint": "Pausa as notificações",
+      "dndFor": "Não perturbe por",
+      "dndUntil": "Ativo até {{time}}",
+      "travelling": "Viajando",
+      "travellingHint": "Mostra a cidade que você está visitando",
+      "city": "Cidade",
+      "cityPlaceholder": "ex.: Berlim",
+      "until": "Até (opcional)",
+      "clear": "Limpar status",
+      "save": "Salvar",
+      "saveFailed": "Não foi possível salvar seu status. Tente novamente.",
+      "duration": {
+        "oneHour": "1 hora",
+        "fourHours": "4 horas",
+        "today": "Hoje",
+        "dontClear": "Não limpar",
+        "untilTomorrow": "Até amanhã"
+      },
+      "audience": {
+        "to_friends": {
+          "label": "Amizades",
+          "hint": "Enquanto você estiver online"
+        },
+        "in_groups": {
+          "label": "Pessoas nos meus grupos"
+        },
+        "in_directory": {
+          "label": "Meu perfil e o diretório de membros"
+        },
+        "in_discovery": {
+          "label": "Descobrir",
+          "hint": "Só se você usar"
+        },
+        "global_dot": {
+          "label": "Ponto online no meu avatar",
+          "hint": "Visto por todos os membros conectados"
+        }
+      }
     }
   },
   "people": {
