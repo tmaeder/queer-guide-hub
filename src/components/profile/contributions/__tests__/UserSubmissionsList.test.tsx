@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createInstance } from 'i18next';
@@ -14,6 +15,8 @@ const submissions = [
     submitted_at: '2026-12-10',
     name: 'Auto rejected',
     promoted: false,
+    promoted_to_id: null,
+    promoted_to_table: null,
     reviewer_notes: null,
   },
   {
@@ -23,6 +26,8 @@ const submissions = [
     submitted_at: '2026-12-10',
     name: 'Human rejected',
     promoted: false,
+    promoted_to_id: null,
+    promoted_to_table: null,
     reviewer_notes: 'Already listed.',
   },
   {
@@ -32,6 +37,8 @@ const submissions = [
     submitted_at: '2026-12-10',
     name: 'Live',
     promoted: true,
+    promoted_to_id: 'ev1',
+    promoted_to_table: 'events',
     reviewer_notes: null,
   },
 ];
@@ -48,6 +55,15 @@ vi.mock('@/hooks/useSubmissionRejectionReasons', () => ({
       c: [{ code: 'E_NO_LOCATION', title: 'No location of any kind' }],
     },
   }),
+}));
+
+vi.mock('@/hooks/usePublishedSubmissionLinks', () => ({
+  usePublishedSubmissionLinks: () => ({ data: { ev1: '/events/live-party' } }),
+}));
+vi.mock('@/components/routing/LocalizedLink', () => ({
+  LocalizedLink: ({ to, children }: { to: string; children: ReactNode }) => (
+    <a href={to}>{children}</a>
+  ),
 }));
 
 import { UserSubmissionsList } from '../UserSubmissionsList';
@@ -78,6 +94,15 @@ describe('UserSubmissionsList rejection reasons', () => {
     renderList();
     expect(screen.getByText('Not published:')).toBeInTheDocument();
     expect(screen.getAllByText(/No location was given/)).toHaveLength(1);
+  });
+
+  it('links a published submission to its live page and leaves the rest unlinked', () => {
+    renderList();
+    expect(screen.getByRole('link', { name: 'Live' })).toHaveAttribute(
+      'href',
+      '/events/live-party',
+    );
+    expect(screen.queryByRole('link', { name: 'Auto rejected' })).toBeNull();
   });
 
   it('prefers the reviewer note over the automatic check', () => {

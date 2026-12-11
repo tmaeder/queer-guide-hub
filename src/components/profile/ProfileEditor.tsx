@@ -13,9 +13,9 @@ import { useToast } from '@/hooks/use-toast';
 import { OptimizedLoader } from '@/components/loading/OptimizedLoader';
 import { ErrorBoundary, SectionErrorFallback } from '@/components/error/ErrorBoundary';
 import { TravelForwardingSettings } from '@/components/profile/TravelForwardingSettings';
-import { EmailPreferences } from '@/components/profile/EmailPreferences';
-import { InboxPostSettings } from '@/components/profile/InboxPostSettings';
-import { PushNotificationSettings } from '@/components/profile/PushNotificationSettings';
+import { NewsletterSettings } from '@/components/profile/NewsletterSettings';
+import { NotificationsGrid } from '@/components/profile/settings/NotificationsGrid';
+import { SaveBar, SaveBarProvider } from '@/components/profile/settings/SaveBar';
 import { BasicInfoTab } from '@/components/profile/settings/BasicInfoTab';
 import { IdentityTab } from '@/components/profile/settings/IdentityTab';
 import { PrivacyTab } from '@/components/profile/settings/PrivacyTab';
@@ -489,11 +489,14 @@ function ProfileSettingsContent({
         />
       </>
     ) : section === 'dating' ? (
-      <div className="flex flex-col gap-6">
-        <DatingStatus />
-        <DatingMatchingEditor />
-        <IntimateTab dateOfBirth={formData.date_of_birth} />
-      </div>
+      <SaveBarProvider>
+        <div className="flex flex-col gap-6">
+          <DatingStatus />
+          <DatingMatchingEditor />
+          <IntimateTab dateOfBirth={formData.date_of_birth} />
+          <SaveBar />
+        </div>
+      </SaveBarProvider>
     ) : section === 'body' ? (
       <BodyProfileEditor />
     ) : section === 'privacy' ? (
@@ -544,9 +547,8 @@ function ProfileSettingsContent({
       </>
     ) : section === 'notifications' ? (
       <>
-        <InboxPostSettings />
-        <PushNotificationSettings />
-        <EmailPreferences />
+        <NotificationsGrid />
+        <NewsletterSettings />
       </>
     ) : (
       <>

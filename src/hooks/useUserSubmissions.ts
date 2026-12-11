@@ -8,6 +8,9 @@ export interface UserSubmission {
   submitted_at: string;
   name: string | null;
   promoted: boolean;
+  /** Live record the submission became, when published. */
+  promoted_to_id: string | null;
+  promoted_to_table: string | null;
   reviewer_notes: string | null;
 }
 
@@ -20,7 +23,9 @@ export function useUserSubmissions(userId: string | null | undefined, enabled: b
     queryFn: async (): Promise<UserSubmission[]> => {
       const { data, error } = await supabase
         .from('community_submissions')
-        .select('id, content_type, status, submitted_at, data, promoted_to_id, reviewer_notes')
+        .select(
+          'id, content_type, status, submitted_at, data, promoted_to_id, promoted_to_table, reviewer_notes',
+        )
         .eq('submitted_by', userId!)
         .order('submitted_at', { ascending: false })
         .limit(50);
@@ -34,6 +39,8 @@ export function useUserSubmissions(userId: string | null | undefined, enabled: b
           submitted_at: s.submitted_at,
           name: ((payload?.name ?? payload?.title) as string | undefined) ?? null,
           promoted: !!s.promoted_to_id,
+          promoted_to_id: s.promoted_to_id ?? null,
+          promoted_to_table: s.promoted_to_table ?? null,
           reviewer_notes: s.reviewer_notes ?? null,
         };
       });

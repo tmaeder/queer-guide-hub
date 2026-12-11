@@ -1,5 +1,5 @@
 {
-  "total": 399,
+  "total": 397,
   "files": {
     "src/components/admin/CloudflareDashboard.tsx": {
       "react-hooks/set-state-in-effect": 1
@@ -346,12 +346,8 @@
     "src/components/profile/AvatarQuickPick.tsx": {
       "react-hooks/exhaustive-deps": 1
     },
-    "src/components/profile/EmailPreferences.tsx": {
-      "react-hooks/set-state-in-effect": 1
-    },
     "src/components/profile/TravelPreferencesEditor.tsx": {
-      "react-hooks/exhaustive-deps": 1,
-      "react-hooks/set-state-in-effect": 1
+      "react-hooks/exhaustive-deps": 1
     },
     "src/components/profile/tabs/SavedTab.tsx": {
       "react-hooks/exhaustive-deps": 1,
@@ -391,7 +387,6 @@
       "react-refresh/only-export-components": 1
     },
     "src/components/status/StatusPicker.tsx": {
-      "react-hooks/purity": 1,
       "react-hooks/set-state-in-effect": 1
     },
     "src/components/tags/__tests__/TagRelationshipGraph.test.tsx": {

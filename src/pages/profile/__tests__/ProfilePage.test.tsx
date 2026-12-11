@@ -233,11 +233,12 @@ describe('contextual profile editing', () => {
     expect(screen.queryByTestId('editor')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Change avatar' })).toBeNull();
   });
-  it('lets a signed-in visitor report the profile', () => {
+  it('lets a signed-in visitor report the profile from the more menu', async () => {
     state.target = 'u2';
     renderAt('/user/u2');
-    fireEvent.click(screen.getByRole('button', { name: 'Report profile' }));
-    expect(screen.getByText('Report dialog')).toBeTruthy();
+    fireEvent.keyDown(screen.getByRole('button', { name: 'More actions' }), { key: 'Enter' });
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Report profile' }));
+    expect(await screen.findByText('Report dialog')).toBeTruthy();
   });
   it('opens the avatar editor in place', async () => {
     renderAt('/user/u1');

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import {
@@ -19,6 +20,25 @@ import { PersonPhoto, PersonTile } from '@/components/people/PersonTile';
 const TAG =
   'inline-flex min-h-6 items-center gap-1 rounded-badge px-1.5 text-2xs font-semibold text-foreground';
 
+/** One muted icon line under the name: place, occupation. */
+const DetailLine = ({
+  icon: Icon,
+  label,
+  value,
+}: {
+  icon: typeof MapPin;
+  label: string;
+  value: string;
+}) => (
+  <span className="flex min-w-0 items-center gap-1 text-xs leading-4 text-muted-foreground">
+    <Icon size={12} className="shrink-0" aria-hidden />
+    <span className="sr-only">{label}: </span>
+    <span className="truncate" title={value}>
+      {value}
+    </span>
+  </span>
+);
+
 interface UserDirectoryGridProps {
   profiles: Profile[] | undefined;
   filters: UserFilters;
@@ -26,6 +46,8 @@ interface UserDirectoryGridProps {
   activeFiltersCount: number;
   isAuthed: boolean;
   clearAllFilters: () => void;
+  /** Signed-out empty state: where the Sign in button goes. */
+  onSignIn?: () => void;
 }
 
 export const UserDirectoryGrid = ({
@@ -35,7 +57,9 @@ export const UserDirectoryGrid = ({
   activeFiltersCount,
   isAuthed,
   clearAllFilters,
+  onSignIn,
 }: UserDirectoryGridProps) => {
+  const { t } = useTranslation();
   const hasProfiles = !!profiles && profiles.length > 0;
   const { data: datingIds } = useDatingMarks(
     isAuthed ? (profiles ?? []).map((p) => p.user_id) : [],
@@ -81,14 +105,16 @@ export const UserDirectoryGrid = ({
 
       {hasProfiles && (
         // The same tile and grid as the Dating list, so turning the Dating
-        // filter on or off keeps the page's shape. Details beyond name,
-        // pronouns, age and place are on the profile, one tap away.
+        // filter on or off keeps the page's shape. The tile shows name, gender,
+        // pronouns, age, place and occupation; the rest is on the profile.
         <ul className="m-0 grid list-none grid-cols-3 gap-2 p-0 sm:grid-cols-4 lg:grid-cols-6">
           {profiles.map((profile) => {
             const dating = !!datingIds?.has(profile.user_id);
             const name = profile.display_name || 'Anonymous member';
             const meta = isAuthed
-              ? [profile.pronouns, profile.age_range].filter(Boolean).join(' · ')
+              ? [profile.gender_identity, profile.pronouns, profile.age_range]
+                  .filter(Boolean)
+                  .join(' · ')
               : '';
 
             return (
@@ -129,10 +155,10 @@ export const UserDirectoryGrid = ({
                 }
               >
                 {isAuthed && profile.location && (
-                  <span className="flex min-w-0 items-center gap-1 text-xs leading-4 text-muted-foreground">
-                    <MapPin size={12} className="shrink-0" aria-hidden />
-                    <span className="truncate">{profile.location}</span>
-                  </span>
+                  <DetailLine icon={MapPin} label="Location" value={profile.location} />
+                )}
+                {isAuthed && profile.occupation && (
+                  <DetailLine icon={Briefcase} label="Occupation" value={profile.occupation} />
                 )}
                 {(dating || profile.is_business) && (
                   <div className="flex flex-wrap items-center gap-1">
@@ -165,14 +191,35 @@ export const UserDirectoryGrid = ({
         </ul>
       )}
 
-      {profiles && profiles.length === 0 && (
+      {profiles && profiles.length === 0 && !isAuthed && !filters.searchQuery && (
+        // Member profiles are readable by signed-in members only (RLS on
+        // profiles: anon sees profile_visibility = 'public', and members choose
+        // "community"). So an empty list here means "sign in to see them", not
+        // "there are no members" — the old copy said the second.
+        <section role="status" className="flex flex-col items-start gap-4 py-8">
+          <div className="flex flex-col gap-2">
+            <h2 className="text-xl font-semibold text-foreground">
+              {t('pages.members.signedOutEmptyTitle', 'Sign in to see members')}
+            </h2>
+            <p className="max-w-reading text-muted-foreground">
+              {t(
+                'pages.members.signedOutEmptyBody',
+                'Member profiles are visible once you sign in.',
+              )}
+            </p>
+          </div>
+          {onSignIn && <Button onClick={onSignIn}>{t('auth.signIn', 'Sign in')}</Button>}
+        </section>
+      )}
+
+      {profiles && profiles.length === 0 && (isAuthed || !!filters.searchQuery) && (
         <section role="status" className="flex flex-col items-start gap-4 py-8">
           <div className="flex flex-col gap-2">
             <h2 className="text-xl font-semibold text-foreground">No members found</h2>
             <p className="text-muted-foreground max-w-reading">
               {filters.searchQuery || activeFiltersCount > 0
                 ? 'Try adjusting your search terms or filters.'
-                : 'No public profiles yet. Sign in and complete your profile to be the first.'}
+                : 'No member profiles to show yet.'}
             </p>
           </div>
           {(filters.searchQuery || activeFiltersCount > 0) && (

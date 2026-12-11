@@ -7,6 +7,7 @@ import {
   type RankedCandidate,
   type VenueRow,
 } from '../_shared/submission-venue-resolve.ts'
+import { isNaiveDateTime, isValidTimeZone, localizeSubmissionTimes } from '../_shared/submission-event-time.ts'
 
 // Stages pending community_submissions (including flyer scan results) into
 // ingestion_staging so they flow through the full pipeline.
@@ -77,6 +78,36 @@ async function resolveVenueLocation(
   return { fields: venueLocationFields(out.venue), venueId: out.venue.id, signal: out.signal }
 }
 
+/**
+ * The event's time zone and country code, from its venue or city. Scans submit
+ * times without an offset and the submission carries `country_id`, not the
+ * country text commit_event_staging_item resolves cities with, so both come
+ * from the place the event is at. Country-level time zones are not used: a
+ * country spanning several zones (the US) would get the wrong one.
+ */
+async function resolveEventPlace(
+  supabase: ServiceClient,
+  data: Record<string, unknown>,
+): Promise<{ timezone: string | null; countryCode: string | null }> {
+  let cityId = typeof data.city_id === 'string' && data.city_id ? data.city_id : null
+  if (!cityId && typeof data.venue_id === 'string' && data.venue_id) {
+    const { data: v } = await supabase.from('venues').select('city_id').eq('id', data.venue_id).maybeSingle()
+    cityId = (v as { city_id: string | null } | null)?.city_id ?? null
+  }
+  if (!cityId) return { timezone: null, countryCode: null }
+  const { data: c } = await supabase
+    .from('cities')
+    .select('timezone, countries(code)')
+    .eq('id', cityId)
+    .maybeSingle()
+  const row = c as { timezone: string | null; countries: { code: string | null } | null } | null
+  const tz = row?.timezone ?? null
+  return {
+    timezone: isValidTimeZone(tz) ? tz : null,
+    countryCode: row?.countries?.code ? row.countries.code.toUpperCase() : null,
+  }
+}
+
 Deno.serve(withErrorReporting('source-community-submissions', async (req) => {
   if (req.method === 'OPTIONS') return corsResponse(req)
   const _auth = await requireInternalOrAdmin(req, getServiceClient()); if (_auth instanceof Response) return _auth
@@ -124,6 +155,9 @@ Deno.serve(withErrorReporting('source-community-submissions', async (req) => {
     const stagedIds: string[] = []
 
     const venueResolve = { resolved: 0, unresolved: {} as Record<string, number> }
+    // Naive scan times rewritten in the event's own time zone, and those left
+    // as they were because no zone was found (they are then read as UTC).
+    const eventTimes = { localized: 0, no_timezone: 0 }
 
     for (const row of rows) {
       // INGESTIBLE_CONTENT_TYPES filter guarantees a match; defensive fallback
@@ -144,6 +178,23 @@ Deno.serve(withErrorReporting('source-community-submissions', async (req) => {
         } else {
           venueResolve.unresolved[r.reason] = (venueResolve.unresolved[r.reason] ?? 0) + 1
         }
+      }
+      if (targetTable === 'events' && (isNaiveDateTime(data.start_date) || isNaiveDateTime(data.end_date) || !data.country)) {
+        const tzKnown = isValidTimeZone(data.timezone) ? (data.timezone as string) : null
+        const place = await resolveEventPlace(supabase, data)
+        const tz = tzKnown ?? place.timezone
+        const patch: Record<string, unknown> = {}
+        if (!data.country && place.countryCode) patch.country = place.countryCode
+        if (isNaiveDateTime(data.start_date) || isNaiveDateTime(data.end_date)) {
+          const times = tz ? localizeSubmissionTimes(data, tz) : null
+          if (times) {
+            Object.assign(patch, times)
+            eventTimes.localized++
+          } else {
+            eventTimes.no_timezone++
+          }
+        }
+        if (Object.keys(patch).length) data = { ...data, ...patch }
       }
       // Enrichment: the submitter linked this to an existing entity. Preset the
       // dedup match + force review so the commit_*_staging_batch merge path
@@ -243,6 +294,7 @@ Deno.serve(withErrorReporting('source-community-submissions', async (req) => {
       // Events that had only a venue name: how many got a corroborated
       // location, and why the rest did not (they will be rejected).
       venue_resolve: venueResolve,
+      event_times: eventTimes,
       dry_run: dryRun,
     }, 200, req)
   } catch (err) {

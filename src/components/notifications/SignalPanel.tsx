@@ -1,5 +1,5 @@
-import { useMemo, type ReactNode } from 'react';
-import { ArrowRight, Bell, CheckCheck, Settings, Trash2 } from '@/components/icons';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { ArrowRight, Bell, Settings, Trash2 } from '@/components/icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
@@ -7,7 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { RouteBullet } from '@/components/transit/RouteBullet';
 import { TrackSwatch } from '@/components/transit/TrackSwatch';
 import { untypedRpc } from '@/integrations/supabase/untyped';
-import { useInboxFeed, type InboxItem } from '@/hooks/useInboxFeed';
+import { useInboxFeed, useInboxUnreadCounts, type InboxItem } from '@/hooks/useInboxFeed';
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import {
@@ -280,20 +280,46 @@ export function SignalPanel({
   const markRead = useMarkAlertRead();
   const deleteAlert = useDeleteAlert();
 
+  const alertsUnread = useInboxUnreadCounts().alerts;
+
+  // Opening the panel counts as checking it: the alerts are marked read on
+  // open, so the tab badge and the header count clear. What was new on THIS
+  // open is kept, so its rows still say "New" and carry a dot until the panel
+  // closes; the next open shows them as read.
+  const [seenOnOpen, setSeenOnOpen] = useState<Set<string> | null>(null);
+  if (seenOnOpen === null && !loading) {
+    setSeenOnOpen(new Set(items.filter((i) => i.unread).map((i) => i.id)));
+  }
+  const isNew = (i: InboxItem) => i.unread || (seenOnOpen?.has(i.id) ?? false);
+
   const rows = useMemo(
-    () => items.filter((i) => !SAFETY_SUBTYPES.has(i.subtype)).slice(0, 3),
-    [items],
+    () =>
+      items
+        .filter((i) => !SAFETY_SUBTYPES.has(i.subtype))
+        .slice(0, 3)
+        .map((i) => (!i.unread && seenOnOpen?.has(i.id) ? { ...i, unread: true } : i)),
+    [items, seenOnOpen],
   );
   const unread = rows.filter((i) => i.unread);
   const earlier = rows.filter((i) => !i.unread);
-  const unreadTotal = items.filter((i) => i.unread).length;
+  const unreadTotal = items.filter(isNew).length;
   const hasDeletable = items.some(canDeleteAlert);
 
-  const markAllRead = async () => {
-    await untypedRpc('mark_all_alerts_read');
-    void queryClient.invalidateQueries({ queryKey: ['inbox-feed'] });
-    void queryClient.invalidateQueries({ queryKey: ['inbox-unread'] });
-  };
+  // `mark_all_alerts_read` never clears an `sos` notice (rule 1), so only call
+  // it when something other than safety is unread. The count covers alerts
+  // beyond the three rows shown, which is what the badge counts too.
+  const safetyUnread = items.filter((i) => i.unread && SAFETY_SUBTYPES.has(i.subtype)).length;
+  const hasClearable =
+    alertsUnread > safetyUnread || items.some((i) => i.unread && !SAFETY_SUBTYPES.has(i.subtype));
+  const markedOnOpen = useRef(false);
+  useEffect(() => {
+    if (loading || markedOnOpen.current || !hasClearable) return;
+    markedOnOpen.current = true;
+    void untypedRpc('mark_all_alerts_read').then(() => {
+      void queryClient.invalidateQueries({ queryKey: ['inbox-feed'] });
+      void queryClient.invalidateQueries({ queryKey: ['inbox-unread'] });
+    });
+  }, [loading, hasClearable, queryClient]);
 
   return (
     <div className="w-full">
@@ -316,19 +342,7 @@ export function SignalPanel({
             </span>
           )}
         </div>
-        <div className="flex items-center gap-1">
-          {hasDeletable && <DeleteReadAlertsButton />}
-          {unreadTotal > 0 && (
-            <button
-              type="button"
-              onClick={markAllRead}
-              className="inline-flex min-h-8 items-center gap-1 rounded-badge px-2 text-xs font-bold text-muted-foreground transition-colors hover:bg-surface-container hover:text-foreground"
-            >
-              <CheckCheck size={14} aria-hidden />
-              {t('inbox.markAllRead', { defaultValue: 'Mark all read' })}
-            </button>
-          )}
-        </div>
+        {hasDeletable && <DeleteReadAlertsButton />}
       </div>
 
       {/* Rule 1 — above the list, on ink, never a row. */}

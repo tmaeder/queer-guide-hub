@@ -45,6 +45,7 @@ const items = [
 const rpc = vi.fn().mockResolvedValue({ data: 3, error: null });
 vi.mock('@/hooks/useInboxFeed', () => ({
   useInboxFeed: () => ({ items, loading: false, unreadCount: 1 }),
+  useInboxUnreadCounts: () => ({ alerts: 1 }),
 }));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'u1' } }) }));
 vi.mock('@/hooks/useLocalizedNavigate', () => ({ useLocalizedNavigate: () => vi.fn() }));

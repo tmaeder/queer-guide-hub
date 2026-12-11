@@ -3,7 +3,24 @@ import { Navigate, useLocation, useParams, useSearchParams } from 'react-router'
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsTrigger } from '@/components/ui/tabs';
-import { ArrowLeft, Flag, Lock, QrCode, Settings, Share2, Shield, User } from '@/components/icons';
+import {
+  ArrowLeft,
+  Flag,
+  Lock,
+  MoreHorizontal,
+  QrCode,
+  Settings,
+  Share2,
+  Shield,
+  User,
+} from '@/components/icons';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { SocialSummaryRow } from '@/components/profile/SocialSummaryRow';
 import { ProfileQrDialog } from '@/components/profile/ProfileQrDialog';
 import { ProfileHeader } from '@/components/profile/ProfileHeader';
 import { ScrollableTabList } from '@/components/profile/ScrollableTabList';
@@ -302,6 +319,11 @@ export default function ProfilePage() {
   }
 
   const privacySettings = (profile.privacy_settings ?? {}) as Record<string, unknown>;
+  const socialVisible = sectionVisible(
+    privacySettings.social_visibility as string | undefined,
+    isOwnProfile ? lens : 'community',
+    'community',
+  );
   const lensVisible =
     ownView ||
     !isOwnProfile ||
@@ -314,13 +336,6 @@ export default function ProfilePage() {
   return (
     <PageContainer>
       <div className="flex min-w-0 flex-col gap-6">
-        {!isOwnProfile && (
-          <Button variant="ghost" onClick={() => navigate(-1)} className="-ms-2 self-start">
-            <ArrowLeft size={16} className="mr-2" aria-hidden="true" />
-            {t('common.back', 'Back')}
-          </Button>
-        )}
-
         {lensVisible ? (
           <>
             <ProfileHeader
@@ -338,44 +353,71 @@ export default function ProfilePage() {
               onLinkClick={
                 isOwnProfile ? undefined : (url) => recordProfileHit(profile.user_id, 'link', url)
               }
+              summary={
+                socialVisible && (
+                  <SocialSummaryRow
+                    userId={profile.user_id}
+                    isOwnProfile={ownView}
+                    onPostsClick={postsVisible ? () => void setTab('posts') : undefined}
+                  />
+                )
+              }
               tools={
-                <>
-                  {ownView && (
-                    <Button variant="outline" size="icon" asChild>
-                      <LocalizedLink to="/settings" aria-label={t('settings.title', 'Settings')}>
-                        <Settings size={16} aria-hidden="true" />
-                      </LocalizedLink>
-                    </Button>
-                  )}
-                  {ownView && (
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      onClick={() => setQrOpen(true)}
-                      aria-label={t('profile.qr.open', 'Profile QR code')}
-                    >
-                      <QrCode size={16} aria-hidden="true" />
-                    </Button>
-                  )}
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={handleShare}
-                    aria-label={t('profile.share', 'Share profile')}
-                  >
-                    <Share2 size={16} aria-hidden="true" />
-                  </Button>
-                  {!isOwnProfile && (
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      onClick={() => setReportOpen(true)}
-                      aria-label={t('profile.report', 'Report profile')}
-                    >
-                      <Flag size={16} aria-hidden="true" />
-                    </Button>
-                  )}
-                </>
+                isOwnProfile ? (
+                  <>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="outline" className="px-2.5 sm:px-4">
+                          <Share2 size={16} className="sm:mr-2" aria-hidden="true" />
+                          <span className="sr-only sm:not-sr-only">
+                            {t('profile.shareShort', 'Share')}
+                          </span>
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onSelect={() => void handleShare()}>
+                          <Share2 size={16} className="mr-2" aria-hidden="true" />
+                          {t('profile.share', 'Share profile')}
+                        </DropdownMenuItem>
+                        {ownView && (
+                          <DropdownMenuItem onSelect={() => setQrOpen(true)}>
+                            <QrCode size={16} className="mr-2" aria-hidden="true" />
+                            {t('profile.qr.open', 'Profile QR code')}
+                          </DropdownMenuItem>
+                        )}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                    {ownView && (
+                      <Button variant="outline" size="icon" asChild>
+                        <LocalizedLink to="/settings" aria-label={t('settings.title', 'Settings')}>
+                          <Settings size={16} aria-hidden="true" />
+                        </LocalizedLink>
+                      </Button>
+                    )}
+                  </>
+                ) : (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={t('profile.moreActions', 'More actions')}
+                      >
+                        <MoreHorizontal size={18} aria-hidden="true" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem onSelect={() => void handleShare()}>
+                        <Share2 size={16} className="mr-2" aria-hidden="true" />
+                        {t('profile.share', 'Share profile')}
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onSelect={() => setReportOpen(true)}>
+                        <Flag size={16} className="mr-2" aria-hidden="true" />
+                        {t('profile.report', 'Report profile')}
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                )
               }
             />
 
@@ -426,17 +468,13 @@ export default function ProfilePage() {
 
               <TabsContent value="overview" className="mt-6">
                 <h2 className="sr-only">{t('profile.tabs.overview', 'Overview')}</h2>
-                {ownView && (
-                  <div className="mb-6">
-                    <ProfileStatsCard />
-                  </div>
-                )}
-                {(ownView || !isOwnProfile) && (
-                  <div className="mb-6 empty:hidden">
-                    <FeaturedEventsList ids={profilePage.data?.event_ids} />
-                  </div>
-                )}
                 <OverviewTab
+                  stats={ownView ? <ProfileStatsCard /> : undefined}
+                  events={
+                    ownView || !isOwnProfile ? (
+                      <FeaturedEventsList ids={profilePage.data?.event_ids} />
+                    ) : undefined
+                  }
                   profile={profile as unknown as Record<string, unknown>}
                   isOwnProfile={isOwnProfile}
                   lens={lens}
