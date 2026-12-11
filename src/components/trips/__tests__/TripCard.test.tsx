@@ -8,11 +8,10 @@ import type { Trip, TripMember } from '@/hooks/useTrips';
 const navigateSpy = vi.fn();
 const deleteMutateSpy = vi.fn();
 const toastSpy = vi.fn();
+const authUser = vi.hoisted(() => ({ current: { id: 'user-1' } as { id: string } | null }));
 
 vi.mock('react-router', async () => {
-  const actual = await vi.importActual<typeof import('react-router')>(
-    'react-router',
-  );
+  const actual = await vi.importActual<typeof import('react-router')>('react-router');
   return {
     ...actual,
     useNavigate: () => navigateSpy,
@@ -33,7 +32,12 @@ vi.mock('react-i18next', () => ({
   }),
 }));
 
+vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: authUser.current }) }));
+
 vi.mock('@/hooks/useTrips', () => ({
+  canDeleteTrip: (trip: { owner_id: string }, userId?: string | null) =>
+    Boolean(userId) && trip.owner_id === userId,
+  TripNotDeletedError: class TripNotDeletedError extends Error {},
   useTripMutations: () => ({
     deleteTrip: {
       mutate: deleteMutateSpy,
@@ -108,16 +112,12 @@ describe('TripCard', () => {
     });
 
     it('renders the completed status badge', () => {
-      renderWithProviders(
-        <TripCard trip={makeTrip({ status: 'completed' })} />,
-      );
+      renderWithProviders(<TripCard trip={makeTrip({ status: 'completed' })} />);
       expect(screen.getByText('trips.status.completed')).toBeInTheDocument();
     });
 
     it('renders the archived status badge', () => {
-      renderWithProviders(
-        <TripCard trip={makeTrip({ status: 'archived' })} />,
-      );
+      renderWithProviders(<TripCard trip={makeTrip({ status: 'archived' })} />);
       expect(screen.getByText('trips.status.archived')).toBeInTheDocument();
     });
   });
@@ -138,9 +138,7 @@ describe('TripCard', () => {
     });
 
     it('shows "from date" when only a start date is set', () => {
-      renderWithProviders(
-        <TripCard trip={makeTrip({ start_date: '2026-06-20' })} />,
-      );
+      renderWithProviders(<TripCard trip={makeTrip({ start_date: '2026-06-20' })} />);
       expect(screen.getByText(/trips\.card\.fromDate/)).toBeInTheDocument();
     });
 
@@ -152,21 +150,13 @@ describe('TripCard', () => {
 
   describe('Counts pill', () => {
     it('renders the place/day counts pill when counts are non-zero', () => {
-      renderWithProviders(
-        <TripCard trip={makeTrip({ place_count: 5, day_count: 4 })} />,
-      );
-      expect(
-        screen.getByText(/trips\.card\.placeCount:5/),
-      ).toBeInTheDocument();
+      renderWithProviders(<TripCard trip={makeTrip({ place_count: 5, day_count: 4 })} />);
+      expect(screen.getByText(/trips\.card\.placeCount:5/)).toBeInTheDocument();
     });
 
     it('hides the counts pill when both counts are zero', () => {
-      renderWithProviders(
-        <TripCard trip={makeTrip({ place_count: 0, day_count: 0 })} />,
-      );
-      expect(
-        screen.queryByText(/trips\.card\.placeCount/),
-      ).not.toBeInTheDocument();
+      renderWithProviders(<TripCard trip={makeTrip({ place_count: 0, day_count: 0 })} />);
+      expect(screen.queryByText(/trips\.card\.placeCount/)).not.toBeInTheDocument();
     });
   });
 
@@ -192,31 +182,21 @@ describe('TripCard', () => {
           profiles: { display_name: 'Bob', avatar_url: null },
         },
       ];
-      renderWithProviders(
-        <TripCard
-          trip={makeTrip({ member_count: 2, trip_members: members })}
-        />,
-      );
+      renderWithProviders(<TripCard trip={makeTrip({ member_count: 2, trip_members: members })} />);
       expect(screen.getByText('A')).toBeInTheDocument();
       expect(screen.getByText('B')).toBeInTheDocument();
     });
 
     it('shows member count text when no avatar details are available', () => {
-      renderWithProviders(
-        <TripCard trip={makeTrip({ member_count: 3, trip_members: [] })} />,
-      );
-      expect(
-        screen.getByText(/trips\.card\.memberCount:3/),
-      ).toBeInTheDocument();
+      renderWithProviders(<TripCard trip={makeTrip({ member_count: 3, trip_members: [] })} />);
+      expect(screen.getByText(/trips\.card\.memberCount:3/)).toBeInTheDocument();
     });
   });
 
   describe('Navigation', () => {
     it('navigates to the trip detail when the card is clicked', () => {
       renderWithProviders(<TripCard trip={makeTrip({ id: 'trip-42' })} />);
-      fireEvent.click(
-        screen.getByRole('link', { name: /trips\.card\.ariaLabel/ }),
-      );
+      fireEvent.click(screen.getByRole('link', { name: /trips\.card\.ariaLabel/ }));
       expect(navigateSpy.mock.calls[0][0]).toBe('/trips/trip-42');
     });
 
@@ -251,9 +231,7 @@ describe('TripCard', () => {
   describe('Menu', () => {
     it('does not navigate when the menu button is clicked', () => {
       renderWithProviders(<TripCard trip={makeTrip()} />);
-      fireEvent.click(
-        screen.getByRole('button', { name: /trips\.card\.menuAria/ }),
-      );
+      fireEvent.click(screen.getByRole('button', { name: /trips\.card\.menuAria/ }));
       expect(navigateSpy).not.toHaveBeenCalled();
     });
 
@@ -270,6 +248,20 @@ describe('TripCard', () => {
       );
     });
 
+    it('hides delete from members who are not the owner', async () => {
+      authUser.current = { id: 'someone-else' };
+      try {
+        renderWithProviders(<TripCard trip={makeTrip()} />);
+        const menuBtn = screen.getByRole('button', { name: /trips\.card\.menuAria/ });
+        fireEvent.pointerDown(menuBtn, { button: 0, pointerType: 'mouse' });
+        fireEvent.click(menuBtn);
+        await waitFor(() => expect(screen.getByText('trips.card.edit')).toBeInTheDocument());
+        expect(screen.queryByText('trips.card.delete')).not.toBeInTheDocument();
+      } finally {
+        authUser.current = { id: 'user-1' };
+      }
+    });
+
     it('fires deleteTrip.mutate when the user confirms deletion', async () => {
       renderWithProviders(<TripCard trip={makeTrip({ id: 'trip-42' })} />);
       const menuBtn = screen.getByRole('button', { name: /trips\.card\.menuAria/ });
@@ -280,7 +272,9 @@ describe('TripCard', () => {
 
       // After the confirm dialog opens, there are two "trips.card.delete" nodes:
       // the menu item (background, aria-hidden) and the confirm button (foreground).
-      await waitFor(() => expect(screen.getByText(/trips\.card\.deleteConfirm/)).toBeInTheDocument());
+      await waitFor(() =>
+        expect(screen.getByText(/trips\.card\.deleteConfirm/)).toBeInTheDocument(),
+      );
       const deleteNodes = screen.getAllByText('trips.card.delete');
       const confirm = deleteNodes.find((node) => {
         const dialogRoot = node.closest('[role="dialog"]');
@@ -288,10 +282,7 @@ describe('TripCard', () => {
       });
       expect(confirm).toBeTruthy();
       fireEvent.click(confirm!);
-      expect(deleteMutateSpy).toHaveBeenCalledWith(
-        'trip-42',
-        expect.any(Object),
-      );
+      expect(deleteMutateSpy).toHaveBeenCalledWith('trip-42', expect.any(Object));
     });
   });
 });

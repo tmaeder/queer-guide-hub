@@ -51,6 +51,11 @@ export interface PrivacySettings {
    * open_web_posts; only effective while profile_visibility is public.
    */
   open_web?: boolean;
+  /**
+   * Listed in similar_members for signed-in members with things in common
+   * (default off). Implied while profile_visibility is public or community.
+   */
+  show_in_similar?: boolean;
   /** Lock-screen pushes and emails name no one and quote nothing (default off). */
   discreet_notifications?: boolean;
   /** Email on a sign-in from a device unused for 90 days (default on). */
