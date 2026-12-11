@@ -46,6 +46,15 @@
         "client-sdk/*.ts",
         "workers/_shared/*.ts",
 
+        // Workers with no package.json of their own run on root dependencies,
+        // so the `workers/*` workspace below never sees them. Without these
+        // lines knip reported jpeg-js, pngjs and @types/pngjs (redirect-qr)
+        // as unused root dependencies.
+        "workers/redirect-qr/index.ts",
+        "workers/redirect-domains/index.ts",
+        "workers/atproto-handles/src/index.ts",
+        "workers/atproto-handles/src/*.test.ts",
+
         // Supabase Deno edge functions: one directory per function, always
         // index.ts. Deployed by the Supabase CLI, never imported.
         "supabase/functions/*/index.ts",
@@ -60,6 +69,9 @@
         "eslint-rules/*.js",
         "client-sdk/*.ts",
         "workers/_shared/*.ts",
+        "workers/redirect-qr/*.ts",
+        "workers/redirect-domains/*.ts",
+        "workers/atproto-handles/src/*.ts",
         "supabase/functions/**/*.ts"
       ],
       "ignoreDependencies": [
