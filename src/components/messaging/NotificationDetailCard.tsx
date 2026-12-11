@@ -1,10 +1,19 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from 'react-i18next';
-import { Map, CalendarClock, FileCheck, FileX, FileQuestion, Share2 } from '@/components/icons';
+import {
+  Map,
+  CalendarClock,
+  FileCheck,
+  FileX,
+  FileQuestion,
+  Share2,
+  Trash2,
+} from '@/components/icons';
 import { ShareEntityDialog } from '@/components/messaging/ShareEntityDialog';
 import { useSubmissionNotifMeta, type SubmissionNotifMeta } from '@/hooks/useSubmissionNotifMeta';
 import type { InboxItem } from '@/hooks/useInboxFeed';
+import { canDeleteAlert } from '@/hooks/useInboxAlertActions';
 
 function notifIcon(subtype: string, meta?: SubmissionNotifMeta | null) {
   if (subtype === 'trip_nudge') return <Map size={32} className="text-muted-foreground" />;
@@ -29,7 +38,14 @@ function actionLabel(subtype: string, t: (k: string, o: object) => string) {
   return t('inbox.notification.open', { defaultValue: 'Open' });
 }
 
-export function NotificationDetailCard({ item }: { item: InboxItem }) {
+export function NotificationDetailCard({
+  item,
+  onDelete,
+}: {
+  item: InboxItem;
+  /** Delete this alert; shown only when it is read and not `sos`. */
+  onDelete?: (item: InboxItem) => void;
+}) {
   const { t } = useTranslation();
   const [shareOpen, setShareOpen] = useState(false);
   const { data: meta } = useSubmissionNotifMeta(item);
@@ -82,6 +98,12 @@ export function NotificationDetailCard({ item }: { item: InboxItem }) {
           <a href="/me/contributions">
             {t('inbox.notification.allSubmissions', { defaultValue: 'All my submissions' })}
           </a>
+        </Button>
+      )}
+      {onDelete && canDeleteAlert(item) && (
+        <Button variant="outline" onClick={() => onDelete(item)}>
+          <Trash2 size={14} className="mr-1.5" />
+          {t('inbox.action.delete', { defaultValue: 'Delete' })}
         </Button>
       )}
     </div>
