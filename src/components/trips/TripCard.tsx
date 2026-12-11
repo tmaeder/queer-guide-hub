@@ -26,18 +26,12 @@ import {
 import { useActiveTrip } from '@/hooks/useActiveTrip';
 import { phaseStatusText, getTripPhase } from './tripPhase';
 import { resolveTripTitle } from './tripTitle';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/hooks/useAuth';
 import type { Trip, TripMember } from '@/hooks/useTrips';
-import { useTripMutations } from '@/hooks/useTrips';
+import { canDeleteTrip } from '@/hooks/useTrips';
+import { TripDeleteDialog } from './TripDeleteDialog';
 import { cn } from '@/lib/utils';
 
 interface Props {
@@ -63,12 +57,13 @@ function safetyLevelFromScore(score: number | null | undefined): SafetyLevel | n
 export function TripCard({ trip }: Props) {
   const { t } = useTranslation();
   const navigate = useLocalizedNavigate();
-  const { deleteTrip } = useTripMutations();
+  const { user } = useAuth();
   const { toast } = useToast();
   const { activeTrip, setActiveTripId } = useActiveTrip();
   const [deleteOpen, setDeleteOpen] = useState(false);
 
   const isActive = activeTrip?.id === trip.id;
+  const canDelete = canDeleteTrip(trip, user?.id);
   const displayTitle = resolveTripTitle(trip, t);
   const phase = getTripPhase(trip);
   const phaseStatus = phaseStatusText(trip, undefined, t);
@@ -128,26 +123,6 @@ export function TripCard({ trip }: Props) {
 
   const handleDeleteClick = () => {
     setDeleteOpen(true);
-  };
-
-  const handleConfirmDelete = () => {
-    deleteTrip.mutate(trip.id, {
-      onSuccess: () => {
-        toast({
-          title: t('trips.toast.deleted'),
-          description: t('trips.toast.deletedDescription', { title: displayTitle }),
-        });
-        setDeleteOpen(false);
-      },
-      onError: (err) => {
-        toast({
-          title: t('trips.toast.error'),
-          description: err.message,
-          variant: 'destructive',
-        });
-        setDeleteOpen(false);
-      },
-    });
   };
 
   const members = trip.trip_members || [];
@@ -230,9 +205,11 @@ export function TripCard({ trip }: Props) {
                   ? t('trips.card.unpin', 'Unpin from active')
                   : t('trips.card.pin', 'Set as active trip')}
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={handleDeleteClick} className="text-destructive">
-                {t('trips.card.delete')}
-              </DropdownMenuItem>
+              {canDelete && (
+                <DropdownMenuItem onClick={handleDeleteClick} className="text-destructive">
+                  {t('trips.card.delete')}
+                </DropdownMenuItem>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
         </CardImage>
@@ -324,28 +301,12 @@ export function TripCard({ trip }: Props) {
         </CardContent>
       </Card>
 
-      <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t('trips.card.deleteTitle')}</DialogTitle>
-            <DialogDescription>
-              {t('trips.card.deleteConfirm', { title: displayTitle })}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setDeleteOpen(false)}>
-              {t('trips.card.cancel')}
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={handleConfirmDelete}
-              disabled={deleteTrip.isPending}
-            >
-              {deleteTrip.isPending ? t('trips.card.deleting') : t('trips.card.delete')}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <TripDeleteDialog
+        tripId={trip.id}
+        title={displayTitle}
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+      />
     </>
   );
 }
