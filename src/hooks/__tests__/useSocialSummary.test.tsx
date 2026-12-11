@@ -32,25 +32,40 @@ describe('useSocialSummary', () => {
   beforeEach(() => {
     rpc.mockReset();
     from.mockReset();
-    from.mockImplementation((table: string) => headCount(table === 'group_memberships' ? 2 : 7));
+    from.mockImplementation(() => headCount(7));
   });
 
   it('reads friends and mutual from the RPC, not from user_relationships', async () => {
-    rpc.mockResolvedValue({ data: { friends: 42, mutual: 4 }, error: null });
+    rpc.mockResolvedValue({
+      data: { friends: 42, mutual: 4, groups: 2, friends_display: 'count', groups_display: 'list' },
+      error: null,
+    });
     const { result } = renderHook(() => useSocialSummary('u1'), { wrapper });
     await waitFor(() => expect(result.current.data).toBeDefined());
 
     expect(rpc).toHaveBeenCalledWith('get_user_social_counts', { p_user_id: 'u1' });
     expect(from).not.toHaveBeenCalledWith('user_relationships');
-    expect(result.current.data).toEqual({ friends: 42, mutual: 4, groups: 2, posts: 7 });
+    // Groups come from the RPC too: a direct group_memberships count skips the
+    // member's privacy choice.
+    expect(from).not.toHaveBeenCalledWith('group_memberships');
+    expect(result.current.data).toEqual({
+      friends: 42,
+      mutual: 4,
+      groups: 2,
+      posts: 7,
+      friendsDisplay: 'count',
+      groupsDisplay: 'list',
+    });
   });
 
-  it('treats a NULL RPC answer (not allowed to see) as zero friends', async () => {
+  it('treats a NULL RPC answer (not allowed to see) as no counts', async () => {
     rpc.mockResolvedValue({ data: null, error: null });
     const { result } = renderHook(() => useSocialSummary('u1'), { wrapper });
     await waitFor(() => expect(result.current.data).toBeDefined());
 
-    expect(result.current.data?.friends).toBe(0);
+    expect(result.current.data?.friends).toBeNull();
+    expect(result.current.data?.groups).toBeNull();
     expect(result.current.data?.mutual).toBeNull();
+    expect(result.current.data?.groupsDisplay).toBeNull();
   });
 });

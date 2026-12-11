@@ -39,8 +39,15 @@ type Props = {
 export function TrustTierBadge({ userId, tier, showLabel = false, className }: Props) {
   const { t } = useTranslation();
   const { data } = usePublicTier(tier ? null : userId);
-  const resolved: TrustTier = tier ?? data ?? 'visitor';
-  if (resolved === 'visitor' && !showLabel) return null;
+  const resolved = tier ?? data;
+  // Nothing while the tier is loading or unreadable: a fallback label would
+  // show the lowest tier for a read failure.
+  if (!resolved) return null;
+  // The lowest tier is never shown on someone's profile. "Visitor" next to a
+  // name reads as "this person is just visiting", not "no accepted
+  // contributions yet". Callers that pass `tier` explicitly (the tier ladder)
+  // still get it, with showLabel.
+  if (resolved === 'visitor' && (!tier || !showLabel)) return null;
   const Icon = ICONS[resolved];
   const label = t(`profile.trustTier.${resolved}.label`, { defaultValue: LABEL[resolved] });
   const description = t(`profile.trustTier.${resolved}.description`, {

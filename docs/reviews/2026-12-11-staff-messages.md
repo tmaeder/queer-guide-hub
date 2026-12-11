@@ -15,3 +15,7 @@ Final live database check: zero open feedback/correction reports; 157 completed 
 Staff messages controls: automatic category/mailbox-based priority (safety/legal, bugs, other), unanswered before answered, oldest within priority; manual date/sender/subject/source ordering; combined text/source/status filters; successful delivery required for Answered; reversible admin-only Archive.
 
 Validation: 31 frontend tests; rollback-only SQL archive idempotency/restore/authorization tests; ESLint; typecheck ratchet passes with 553 existing errors and no new errors; production build; live Chrome sorting/search/source filters, archive/restore and fixes. Live deployment: https://4c95204d.queer-guide.pages.dev (build `4a85ab27cd8d1f111ade06690733ca9c9e8aad92`).
+
+## Contact follow-up
+
+Rechecked all four original contact messages against live records. BRUSH UP explicitly requested a reply with its listing link and update instructions; publishing the listing did not complete that correspondence. Restored the December 3 contact to Inbox for reply, retaining the December 2 duplicate in Archive. No contact replies sent. Corrected the Archive footer so external archived messages are not followed by an unrelated “No messages.” internal-mail empty state; regression test reproduces the bug before the fix and passes afterwards.

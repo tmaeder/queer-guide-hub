@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ToggleChip } from '@/components/ui/ToggleChip';
 import { useTranslation } from 'react-i18next';
-import { SPOKEN_LANGUAGES, VIBES, vibeLabel } from '@/lib/searchVibes';
+import { VIBES, vibeLabel } from '@/lib/searchVibes';
 import type { Profile } from '@/hooks/useProfile';
 
 function asList(value: unknown): string[] {
@@ -12,10 +12,10 @@ function asList(value: unknown): string[] {
 }
 
 /**
- * Vibes (profiles.interests) and spoken languages (profiles.languages). Both
- * were only editable in /onboarding/search. Each tap saves.
+ * Vibes (profiles.interests). Each tap saves. Spoken languages
+ * (profiles.languages) moved to the Details card of the profile section.
  */
-export function VibesLanguagesEditor({
+export function VibesEditor({
   profile,
   onUpdate,
 }: {
@@ -46,9 +46,7 @@ export function VibesLanguagesEditor({
   const p = (profile ?? {}) as Record<string, unknown>;
   // Local copies so a tap shows at once; the saved row catches up on refetch.
   const [vibes, setVibes] = useState<string[] | null>(null);
-  const [langs, setLangs] = useState<string[] | null>(null);
   const currentVibes = vibes ?? asList(p.interests);
-  const currentLangs = langs ?? asList(p.languages);
 
   const toggle = (list: string[], v: string) =>
     list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
@@ -56,7 +54,7 @@ export function VibesLanguagesEditor({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t('settings.vibes.title', { defaultValue: 'Vibes & languages' })}</CardTitle>
+        <CardTitle>{t('settings.vibes.vibesHeading', { defaultValue: 'Vibes' })}</CardTitle>
         <p className="text-sm text-muted-foreground">
           {t('settings.vibes.description', {
             defaultValue: 'Used to rank places and events for you. Saved as you tap.',
@@ -64,11 +62,12 @@ export function VibesLanguagesEditor({
         </p>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
-        <section aria-labelledby="settings-vibes" className="flex flex-col gap-2">
-          <h4 id="settings-vibes" className="text-sm font-medium">
-            {t('settings.vibes.vibesHeading', { defaultValue: 'Vibes' })}
-          </h4>
-          <div role="group" aria-labelledby="settings-vibes" className="flex flex-wrap gap-1.5">
+        <section className="flex flex-col gap-2">
+          <div
+            role="group"
+            aria-label={t('settings.vibes.vibesHeading', { defaultValue: 'Vibes' })}
+            className="flex flex-wrap gap-1.5"
+          >
             {VIBES.map((v) => (
               <ToggleChip
                 key={v}
@@ -82,26 +81,6 @@ export function VibesLanguagesEditor({
                 <span className="inline-block first-letter:uppercase">
                   {vibeLabels[v] ?? vibeLabel(v)}
                 </span>
-              </ToggleChip>
-            ))}
-          </div>
-        </section>
-        <section aria-labelledby="settings-langs" className="flex flex-col gap-2">
-          <h4 id="settings-langs" className="text-sm font-medium">
-            {t('settings.vibes.languagesHeading', { defaultValue: 'Languages you speak' })}
-          </h4>
-          <div role="group" aria-labelledby="settings-langs" className="flex flex-wrap gap-1.5">
-            {SPOKEN_LANGUAGES.map((l) => (
-              <ToggleChip
-                key={l.code}
-                pressed={currentLangs.includes(l.code)}
-                onPressedChange={() => {
-                  const next = toggle(currentLangs, l.code);
-                  setLangs(next);
-                  void onUpdate({ languages: next });
-                }}
-              >
-                <span lang={l.code}>{l.label}</span>
               </ToggleChip>
             ))}
           </div>

@@ -462,7 +462,8 @@
     "saved": "已保存",
     "share": "分享",
     "showMore": "显示更多",
-    "saving": "正在保存"
+    "saving": "正在保存",
+    "filters": "筛选"
   },
   "navigation": {
     "home": "首页",
@@ -2218,11 +2219,13 @@
       "travel": "旅行",
       "activity": "动态",
       "dating": "约会",
-      "groups": "群组"
+      "groups": "群组",
+      "friends": "好友"
     },
     "share": "分享个人资料",
     "report": "举报个人资料",
     "joined": "{{date}} 加入",
+    "age": "{{age}}岁",
     "editAvatar": "更换头像",
     "lensHidden": "此视图下看不到该资料。切换到“你”以继续编辑。",
     "sections": "个人资料分区",
@@ -2334,6 +2337,14 @@
     },
     "moreActions": "更多操作",
     "shareShort": "分享",
+    "friends": {
+      "hidden": "在此可见范围内好友已隐藏。",
+      "countNone": "还没有好友。",
+      "countOne": "1 位好友。",
+      "countMany": "{{count}} 位好友。",
+      "noneListed": "没有可显示的好友。",
+      "previewNote": "其他人只能看到愿意向他们展示自己好友的好友。"
+    },
     "social": {
       "friends_one": "好友",
       "friends_other": "好友",
@@ -2380,7 +2391,18 @@
     "rules": "群组规则",
     "private": "私密",
     "public": "公开",
-    "invite": "邀请"
+    "invite": "邀请",
+    "invitationReview": {
+      "title": "群组邀请",
+      "description": "加入前先查看邀请。打开此列表不会接受任何邀请。",
+      "loading": "正在加载邀请…",
+      "error": "无法加载邀请。",
+      "empty": "你没有待处理的群组邀请。",
+      "reviewNamed": "查看 {{name}} 的邀请",
+      "review": "查看邀请",
+      "previous": "上一组邀请",
+      "next": "下一组邀请"
+    }
   },
   "messaging": {
     "messages": "消息",
@@ -3698,7 +3720,30 @@
       "noPopular": "暂无热门小组。",
       "eyebrow": "社区",
       "opening": {
-        "signIn": "登录后加入"
+        "signIn": "登录后加入",
+        "subtitle": "找到一个酷儿群组，参加聚会，或者自己发起一个。",
+        "meetup": "下一次群组聚会",
+        "meetupError": "无法加载群组聚会。",
+        "retry": "重试"
+      },
+      "searchPlaceholder": "搜索群组",
+      "noMatchTitle": "没有符合搜索的群组",
+      "noMatchDescription": "换个关键词或清除筛选条件。",
+      "clearFilters": "清除筛选",
+      "forYou": "为你推荐",
+      "forYouEmptyTitle": "暂无推荐",
+      "forYouEmptyDescription": "加入一两个群组后，推荐会显示在这里。",
+      "featured": "精选",
+      "allGroups": "全部群组",
+      "mine": {
+        "signInTitle": "登录查看你的群组",
+        "signInDescription": "登录后，这里会列出你的群组、你管理的群组以及待处理的加入申请。",
+        "signIn": "登录",
+        "emptyTitle": "你还没有加入任何群组。",
+        "emptyDescription": "加入群组后，它的帖子和聚会会显示在这里，你也可以自己创建。",
+        "run": "你管理的群组",
+        "member": "已加入",
+        "requested": "等待批准"
       }
     },
     "groupDetail": {
@@ -3859,7 +3904,8 @@
       "signInToBrowse": "登录后浏览",
       "filtersLabel": "成员筛选",
       "signedOutEmptyTitle": "登录后查看成员",
-      "signedOutEmptyBody": "登录后即可查看成员资料。"
+      "signedOutEmptyBody": "登录后即可查看成员资料。",
+      "ageFilterHint": "只显示在个人资料中公开年龄的成员。"
     },
     "friends": {
       "eyebrow": "社区",
@@ -4139,7 +4185,20 @@
         "change": "在登录与安全中更改"
       },
       "groupWhoSees": "谁能看到你",
-      "groupWhatYouSee": "你会看到什么"
+      "groupWhatYouSee": "你会看到什么",
+      "friendsDisplay": {
+        "label": "好友显示方式",
+        "description": "对可查看你动态的人显示。好友只会显示给其允许查看自己好友的人。"
+      },
+      "groupsDisplay": {
+        "label": "群组显示方式",
+        "description": "对可查看你动态的人显示。私密群组仅对其成员列出。"
+      },
+      "display": {
+        "list": "列表",
+        "count": "仅显示数量",
+        "hidden": "隐藏"
+      }
     },
     "identity": {
       "prideFlagsAria": "骄傲旗帜",
@@ -4233,9 +4292,20 @@
       "detailsTitle": "详细信息",
       "locationPlaceholder": "城市，国家",
       "dateOfBirth": "出生日期（18岁以上）",
+      "showAge": "在个人资料中显示我的年龄",
+      "showAgeHint": "只显示年龄，不显示出生日期。",
       "occupation": "职业",
       "occupationPlaceholder": "选择一个或自行输入",
-      "education": "教育背景"
+      "education": "教育背景",
+      "languages": "我会说的语言",
+      "languagesPlaceholder": "添加语言",
+      "languagesSearch": "搜索语言…",
+      "languagesCommon": "常用",
+      "languagesAll": "所有语言",
+      "languagesSelected": "已选语言",
+      "languagesRemove": "移除{{name}}",
+      "languagesLimit": "最多 {{count}} 种语言。",
+      "languagesNoMatch": "没有匹配项。"
     },
     "vibes": {
       "options": {
@@ -4254,10 +4324,8 @@
         "cozy": "温馨",
         "danceFloor": "舞池"
       },
-      "title": "氛围与语言",
       "description": "用于为你排序地点和活动。点击即保存。",
-      "vibesHeading": "氛围",
-      "languagesHeading": "你会说的语言"
+      "vibesHeading": "氛围"
     },
     "contentConsent": {
       "title": "Cookie",
@@ -4879,6 +4947,8 @@
       "yes": "是",
       "no": "还没有",
       "met": "（已满足）",
+      "progress": "{{current}} / {{required}}",
+      "atLeast": "{{current}}（至少 {{required}}）",
       "open": "（尚未满足）",
       "level": {
         "0": "新成员",
@@ -9261,5 +9331,29 @@
   "meetPeople": {
     "datingLede": "已选择加入的成员，18岁以上。",
     "datingFilter": "约会"
+  },
+  "groupCard": {
+    "role": {
+      "admin": "管理员",
+      "moderator": "版主"
+    },
+    "private": "私密群组",
+    "member": "名成员",
+    "members": "名成员",
+    "pending": "待处理",
+    "manage": "管理群组设置",
+    "more": "个",
+    "open": "打开群组",
+    "leave": "退出",
+    "leaving": "正在退出…",
+    "leaveConfirmTitle": "退出 {{name}}？",
+    "leaveConfirmPrivate": "这是私密群组。想回来需要重新申请加入。",
+    "leaveConfirmPublic": "你将不再收到它的帖子和聚会。随时可以重新加入。",
+    "signInToJoin": "登录后加入",
+    "requested": "已申请",
+    "requesting": "正在申请…",
+    "requestToJoin": "申请加入",
+    "join": "加入",
+    "joining": "正在加入…"
   }
 }

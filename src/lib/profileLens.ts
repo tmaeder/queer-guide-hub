@@ -1,3 +1,5 @@
+import { ageFromDob } from '@/lib/intimate/ageBand';
+
 /** Viewer lenses for the profile. 'you' = owner view; the others preview/enforce visibility. */
 export type ProfileLens = 'you' | 'community' | 'public';
 
@@ -68,6 +70,12 @@ export function previewFilterProfile(
     user_mode: profile.user_mode,
     privacy_settings: ps,
   };
+  // Age (never the date of birth) is an explicit opt-in; the RPC returns it to
+  // anyone who may see the profile, so both preview lenses show it.
+  if (ps.age_visibility === 'public') {
+    const age = ageFromDob(profile.date_of_birth as string | undefined);
+    if (age !== null) out.age = age;
+  }
   if (tierVisible(resolveFieldVis(ps, 'location_visibility', 'location_public', 'public'), lens)) {
     out.location = profile.location;
   }
@@ -96,6 +104,7 @@ export function previewFilterProfile(
     out.interests = profile.interests;
     out.occupation = profile.occupation;
     out.education = profile.education;
+    out.languages = profile.languages;
   }
   if (tierVisible((ps.identity_visibility as string) ?? 'friends', lens)) {
     out.gender_identity = profile.gender_identity;

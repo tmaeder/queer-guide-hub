@@ -8,17 +8,25 @@ interface SocialSummaryRowProps {
   userId: string;
   isOwnProfile: boolean;
   onPostsClick?: () => void;
+  /**
+   * Owner preview of another audience: drop what the owner chose not to show.
+   * Visitors need no flag — the RPC already returns NULL for a hidden count.
+   */
+  hideFriends?: boolean;
+  hideGroups?: boolean;
   className?: string;
 }
 
 /**
  * Friends / groups / posts as one line of counts under the member's name.
- * Counts link to their surfaces; zero counts are left out.
+ * Counts link to their surfaces; zero and hidden counts are left out.
  */
 export function SocialSummaryRow({
   userId,
   isOwnProfile,
   onPostsClick,
+  hideFriends = false,
+  hideGroups = false,
   className,
 }: SocialSummaryRowProps) {
   const { t } = useTranslation();
@@ -31,7 +39,7 @@ export function SocialSummaryRow({
         count: data?.friends ?? 0,
         defaultValue: data?.friends === 1 ? 'friend' : 'friends',
       }),
-      count: data?.friends ?? 0,
+      count: hideFriends ? 0 : (data?.friends ?? 0),
       note: data?.mutual
         ? t('profile.social.mutual', { count: data.mutual, defaultValue: `${data.mutual} mutual` })
         : undefined,
@@ -43,7 +51,7 @@ export function SocialSummaryRow({
         count: data?.groups ?? 0,
         defaultValue: data?.groups === 1 ? 'group' : 'groups',
       }),
-      count: data?.groups ?? 0,
+      count: hideGroups ? 0 : (data?.groups ?? 0),
       to: isOwnProfile ? '/meet/groups?tab=mine' : undefined,
     },
     {

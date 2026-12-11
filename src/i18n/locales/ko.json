@@ -462,7 +462,8 @@
     "saved": "저장됨",
     "share": "공유",
     "showMore": "더 보기",
-    "saving": "저장 중"
+    "saving": "저장 중",
+    "filters": "필터"
   },
   "navigation": {
     "home": "홈",
@@ -2218,11 +2219,13 @@
       "travel": "여행",
       "activity": "활동",
       "dating": "데이팅",
-      "groups": "그룹"
+      "groups": "그룹",
+      "friends": "친구"
     },
     "share": "프로필 공유",
     "report": "프로필 신고",
     "joined": "{{date}} 가입",
+    "age": "{{age}}세",
     "editAvatar": "아바타 변경",
     "lensHidden": "이 보기에서는 프로필이 보이지 않습니다. 계속 편집하려면 나로 전환하세요.",
     "sections": "프로필 섹션",
@@ -2334,6 +2337,14 @@
     },
     "moreActions": "더 보기",
     "shareShort": "공유",
+    "friends": {
+      "hidden": "이 공개 범위에서는 친구가 숨겨집니다.",
+      "countNone": "아직 친구가 없습니다.",
+      "countOne": "친구 1명.",
+      "countMany": "친구 {{count}}명.",
+      "noneListed": "표시할 친구가 없습니다.",
+      "previewNote": "다른 사람에게는 자기 친구를 보여주는 친구만 표시됩니다."
+    },
     "social": {
       "friends_one": "친구",
       "friends_other": "친구",
@@ -2380,7 +2391,18 @@
     "rules": "그룹 규칙",
     "private": "비공개",
     "public": "공개",
-    "invite": "초대"
+    "invite": "초대",
+    "invitationReview": {
+      "title": "그룹 초대",
+      "description": "가입하기 전에 초대를 확인하세요. 이 목록을 열어도 초대가 수락되지 않습니다.",
+      "loading": "초대를 불러오는 중…",
+      "error": "초대를 불러오지 못했습니다.",
+      "empty": "대기 중인 그룹 초대가 없습니다.",
+      "reviewNamed": "{{name}} 초대 확인",
+      "review": "초대 확인",
+      "previous": "이전 초대",
+      "next": "다음 초대"
+    }
   },
   "messaging": {
     "messages": "메시지",
@@ -3698,7 +3720,30 @@
       "noPopular": "아직 인기 그룹이 없어요.",
       "eyebrow": "커뮤니티",
       "opening": {
-        "signIn": "로그인하고 가입하기"
+        "signIn": "로그인하고 가입하기",
+        "subtitle": "퀴어 그룹을 찾고, 모임에 참여하거나 직접 시작하세요.",
+        "meetup": "다음 그룹 모임",
+        "meetupError": "그룹 모임을 불러오지 못했습니다.",
+        "retry": "다시 시도"
+      },
+      "searchPlaceholder": "그룹 검색",
+      "noMatchTitle": "검색과 일치하는 그룹이 없습니다",
+      "noMatchDescription": "다른 키워드를 시도하거나 필터를 지우세요.",
+      "clearFilters": "필터 지우기",
+      "forYou": "추천",
+      "forYouEmptyTitle": "아직 추천이 없습니다",
+      "forYouEmptyDescription": "그룹에 가입하면 여기에 추천이 표시됩니다.",
+      "featured": "추천 그룹",
+      "allGroups": "모든 그룹",
+      "mine": {
+        "signInTitle": "로그인하고 내 그룹 보기",
+        "signInDescription": "로그인하면 내 그룹, 운영 중인 그룹, 대기 중인 가입 요청이 여기에 표시됩니다.",
+        "signIn": "로그인",
+        "emptyTitle": "아직 가입한 그룹이 없습니다.",
+        "emptyDescription": "그룹에 가입하면 게시물과 모임이 여기에 표시됩니다. 직접 만들 수도 있습니다.",
+        "run": "운영 중인 그룹",
+        "member": "가입한 그룹",
+        "requested": "승인 대기 중"
       }
     },
     "groupDetail": {
@@ -3859,7 +3904,8 @@
       "signInToBrowse": "로그인하고 둘러보기",
       "filtersLabel": "회원 필터",
       "signedOutEmptyTitle": "로그인하고 회원 보기",
-      "signedOutEmptyBody": "회원 프로필은 로그인하면 볼 수 있습니다."
+      "signedOutEmptyBody": "회원 프로필은 로그인하면 볼 수 있습니다.",
+      "ageFilterHint": "프로필에 나이를 표시한 회원만 표시됩니다."
     },
     "friends": {
       "eyebrow": "커뮤니티",
@@ -4139,7 +4185,20 @@
         "change": "로그인 및 보안에서 변경"
       },
       "groupWhoSees": "나를 볼 수 있는 사람",
-      "groupWhatYouSee": "내가 보는 것"
+      "groupWhatYouSee": "내가 보는 것",
+      "friendsDisplay": {
+        "label": "친구 표시 방식",
+        "description": "내 활동을 볼 수 있는 사람에게 표시됩니다. 친구는 자신의 친구 목록을 보여주는 사람에게만 표시됩니다."
+      },
+      "groupsDisplay": {
+        "label": "그룹 표시 방식",
+        "description": "내 활동을 볼 수 있는 사람에게 표시됩니다. 비공개 그룹은 해당 멤버에게만 표시됩니다."
+      },
+      "display": {
+        "list": "목록",
+        "count": "숫자만",
+        "hidden": "숨기기"
+      }
     },
     "identity": {
       "prideFlagsAria": "프라이드 깃발",
@@ -4233,9 +4292,20 @@
       "detailsTitle": "세부 정보",
       "locationPlaceholder": "도시, 국가",
       "dateOfBirth": "생년월일 (18세 이상)",
+      "showAge": "프로필에 내 나이 표시",
+      "showAgeHint": "나이만 표시되며 생년월일은 표시되지 않습니다.",
       "occupation": "직업",
       "occupationPlaceholder": "하나를 고르거나 직접 입력하세요",
-      "education": "학력"
+      "education": "학력",
+      "languages": "사용하는 언어",
+      "languagesPlaceholder": "언어 추가",
+      "languagesSearch": "언어 검색…",
+      "languagesCommon": "자주 쓰는 언어",
+      "languagesAll": "모든 언어",
+      "languagesSelected": "선택한 언어",
+      "languagesRemove": "{{name}} 삭제",
+      "languagesLimit": "최대 {{count}}개 언어까지.",
+      "languagesNoMatch": "결과 없음."
     },
     "vibes": {
       "options": {
@@ -4254,10 +4324,8 @@
         "cozy": "아늑한",
         "danceFloor": "댄스 플로어"
       },
-      "title": "분위기와 언어",
       "description": "장소와 이벤트 순위를 정하는 데 쓰여요. 누를 때마다 저장돼요.",
-      "vibesHeading": "분위기",
-      "languagesHeading": "사용하는 언어"
+      "vibesHeading": "분위기"
     },
     "contentConsent": {
       "title": "쿠키",
@@ -4879,6 +4947,8 @@
       "yes": "예",
       "no": "아직",
       "met": "(충족)",
+      "progress": "{{current}} / {{required}}",
+      "atLeast": "{{current}} (최소 {{required}})",
       "open": "(아직 충족 안 됨)",
       "level": {
         "0": "새 회원",
@@ -9261,5 +9331,29 @@
   "meetPeople": {
     "datingLede": "참여를 선택한 18세 이상 회원.",
     "datingFilter": "데이트"
+  },
+  "groupCard": {
+    "role": {
+      "admin": "관리자",
+      "moderator": "모더레이터"
+    },
+    "private": "비공개 그룹",
+    "member": "멤버",
+    "members": "멤버",
+    "pending": "대기 중",
+    "manage": "그룹 설정 관리",
+    "more": "개 더",
+    "open": "그룹 열기",
+    "leave": "나가기",
+    "leaving": "나가는 중…",
+    "leaveConfirmTitle": "{{name}}에서 나갈까요?",
+    "leaveConfirmPrivate": "비공개 그룹입니다. 다시 들어오려면 가입을 다시 요청해야 합니다.",
+    "leaveConfirmPublic": "게시물과 모임 소식을 더 이상 받지 않습니다. 언제든 다시 가입할 수 있습니다.",
+    "signInToJoin": "로그인하고 가입",
+    "requested": "요청됨",
+    "requesting": "요청 중…",
+    "requestToJoin": "가입 요청",
+    "join": "가입",
+    "joining": "가입 중…"
   }
 }

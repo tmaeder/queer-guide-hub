@@ -462,7 +462,8 @@
     "saved": "Salvato",
     "share": "Condividi",
     "showMore": "Mostra altro",
-    "saving": "Salvataggio"
+    "saving": "Salvataggio",
+    "filters": "Filtri"
   },
   "navigation": {
     "home": "Home",
@@ -2218,11 +2219,13 @@
       "travel": "Viaggi",
       "activity": "Attività",
       "dating": "Incontri",
-      "groups": "Gruppi"
+      "groups": "Gruppi",
+      "friends": "Amicizie"
     },
     "share": "Condividi profilo",
     "report": "Segnala profilo",
     "joined": "Iscritto da {{date}}",
+    "age": "{{age}} anni",
     "editAvatar": "Cambia avatar",
     "lensHidden": "Questo profilo non è visibile in questa vista. Passa a Tu per continuare.",
     "sections": "Sezioni del profilo",
@@ -2334,6 +2337,14 @@
     },
     "moreActions": "Altre azioni",
     "shareShort": "Condividi",
+    "friends": {
+      "hidden": "Amicizie nascoste a questa visibilità.",
+      "countNone": "Ancora nessuna amicizia.",
+      "countOne": "1 amicizia.",
+      "countMany": "{{count}} amicizie.",
+      "noneListed": "Nessuna amicizia da mostrare.",
+      "previewNote": "Gli altri vedono solo le amicizie che mostrano loro le proprie amicizie."
+    },
     "social": {
       "friends_one": "amicizia",
       "friends_other": "amicizie",
@@ -2380,7 +2391,18 @@
     "rules": "Regole del gruppo",
     "private": "Privato",
     "public": "Pubblico",
-    "invite": "Invita"
+    "invite": "Invita",
+    "invitationReview": {
+      "title": "Inviti ai gruppi",
+      "description": "Controlla un invito prima di decidere. Aprire questa lista non accetta nessun invito.",
+      "loading": "Caricamento inviti…",
+      "error": "Impossibile caricare gli inviti.",
+      "empty": "Non hai inviti in attesa.",
+      "reviewNamed": "Vedi invito a {{name}}",
+      "review": "Vedi invito",
+      "previous": "Inviti precedenti",
+      "next": "Inviti successivi"
+    }
   },
   "messaging": {
     "messages": "Messaggi",
@@ -3698,7 +3720,30 @@
       "noPopular": "Ancora nessun gruppo popolare disponibile.",
       "eyebrow": "Community",
       "opening": {
-        "signIn": "Accedi per iscriverti"
+        "signIn": "Accedi per iscriverti",
+        "subtitle": "Trova un gruppo queer, partecipa a un incontro o crea qualcosa di tuo.",
+        "meetup": "Prossimo incontro di gruppo",
+        "meetupError": "Impossibile caricare gli incontri dei gruppi.",
+        "retry": "Riprova"
+      },
+      "searchPlaceholder": "Cerca gruppi",
+      "noMatchTitle": "Nessun gruppo corrisponde alla ricerca",
+      "noMatchDescription": "Prova un’altra parola chiave o azzera i filtri.",
+      "clearFilters": "Azzera filtri",
+      "forYou": "Per te",
+      "forYouEmptyTitle": "Ancora nessun suggerimento",
+      "forYouEmptyDescription": "Unisciti a uno o due gruppi e qui compariranno dei suggerimenti.",
+      "featured": "In evidenza",
+      "allGroups": "Tutti i gruppi",
+      "mine": {
+        "signInTitle": "Accedi per vedere i tuoi gruppi",
+        "signInDescription": "Dopo l’accesso qui trovi i tuoi gruppi, quelli che gestisci e le richieste in attesa.",
+        "signIn": "Accedi",
+        "emptyTitle": "Non fai ancora parte di nessun gruppo.",
+        "emptyDescription": "Unisciti a un gruppo per vedere qui post e incontri, oppure creane uno tuo.",
+        "run": "Gruppi che gestisci",
+        "member": "Membro di",
+        "requested": "In attesa di approvazione"
       }
     },
     "groupDetail": {
@@ -3859,7 +3904,8 @@
       "signInToBrowse": "Accedi per esplorare",
       "filtersLabel": "Filtri membri",
       "signedOutEmptyTitle": "Accedi per vedere i membri",
-      "signedOutEmptyBody": "I profili dei membri sono visibili dopo l'accesso."
+      "signedOutEmptyBody": "I profili dei membri sono visibili dopo l'accesso.",
+      "ageFilterHint": "Compaiono solo i membri che mostrano la loro età sul profilo."
     },
     "friends": {
       "eyebrow": "Community",
@@ -4139,7 +4185,20 @@
         "change": "Modifica in Accesso e sicurezza"
       },
       "groupWhoSees": "Chi ti vede",
-      "groupWhatYouSee": "Cosa vedi"
+      "groupWhatYouSee": "Cosa vedi",
+      "friendsDisplay": {
+        "label": "Mostra le amicizie come",
+        "description": "Visibile a chi può vedere la tua attività. Un'amicizia compare solo a chi può vedere le sue amicizie."
+      },
+      "groupsDisplay": {
+        "label": "Mostra i gruppi come",
+        "description": "Visibile a chi può vedere la tua attività. I gruppi privati sono elencati solo ai loro membri."
+      },
+      "display": {
+        "list": "Elenco",
+        "count": "Solo il numero",
+        "hidden": "Nascondi"
+      }
     },
     "identity": {
       "prideFlagsAria": "Bandiere del Pride",
@@ -4233,9 +4292,20 @@
       "detailsTitle": "Dettagli",
       "locationPlaceholder": "Città, paese",
       "dateOfBirth": "Data di nascita (18+)",
+      "showAge": "Mostra la mia età sul profilo",
+      "showAgeHint": "Viene mostrata solo la tua età, mai la data di nascita.",
       "occupation": "Professione",
       "occupationPlaceholder": "Scegline una o scrivi la tua",
-      "education": "Istruzione"
+      "education": "Istruzione",
+      "languages": "Lingue che parlo",
+      "languagesPlaceholder": "Aggiungi lingue",
+      "languagesSearch": "Cerca lingue…",
+      "languagesCommon": "Comuni",
+      "languagesAll": "Tutte le lingue",
+      "languagesSelected": "Lingue selezionate",
+      "languagesRemove": "Rimuovi {{name}}",
+      "languagesLimit": "Fino a {{count}} lingue.",
+      "languagesNoMatch": "Nessun risultato."
     },
     "vibes": {
       "options": {
@@ -4254,10 +4324,8 @@
         "cozy": "accogliente",
         "danceFloor": "pista da ballo"
       },
-      "title": "Atmosfere e lingue",
       "description": "Serve a ordinare luoghi ed eventi per te. Si salva a ogni tocco.",
-      "vibesHeading": "Atmosfere",
-      "languagesHeading": "Lingue che parli"
+      "vibesHeading": "Atmosfere"
     },
     "contentConsent": {
       "title": "Cookie",
@@ -4879,6 +4947,8 @@
       "yes": "Sì",
       "no": "Non ancora",
       "met": "(soddisfatto)",
+      "progress": "{{current}} su {{required}}",
+      "atLeast": "{{current}} (min. {{required}})",
       "open": "(non ancora soddisfatto)",
       "level": {
         "0": "Nuovo",
@@ -9261,5 +9331,29 @@
   "meetPeople": {
     "datingLede": "Membri che hanno aderito, 18+.",
     "datingFilter": "Incontri"
+  },
+  "groupCard": {
+    "role": {
+      "admin": "Admin",
+      "moderator": "Moderatore"
+    },
+    "private": "Gruppo privato",
+    "member": "membro",
+    "members": "membri",
+    "pending": "In attesa",
+    "manage": "Gestisci impostazioni del gruppo",
+    "more": "altri",
+    "open": "Apri gruppo",
+    "leave": "Esci",
+    "leaving": "Uscita…",
+    "leaveConfirmTitle": "Uscire da {{name}}?",
+    "leaveConfirmPrivate": "Questo gruppo è privato. Per rientrare dovrai chiedere di nuovo l’accesso.",
+    "leaveConfirmPublic": "Non riceverai più i suoi post e incontri. Puoi rientrare quando vuoi.",
+    "signInToJoin": "Accedi per unirti",
+    "requested": "Richiesto",
+    "requesting": "Richiesta…",
+    "requestToJoin": "Chiedi di unirti",
+    "join": "Unisciti",
+    "joining": "Iscrizione…"
   }
 }
