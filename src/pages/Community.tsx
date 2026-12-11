@@ -69,7 +69,7 @@ export default function Community({ tab }: { tab?: CommunityTab }) {
         switcher={<PeopleViewSwitch view="everyone" />}
         actions={
           <>
-            <Button asChild variant="outline">
+            <Button asChild variant="outline" size="sm">
               <LocalizedLink to={peopleContextHref('/meet/nearby', context)}>
                 {t('meetCompany.map', 'Live map')}
               </LocalizedLink>

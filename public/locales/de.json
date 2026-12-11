@@ -2491,6 +2491,28 @@
     },
     "hankyInfo": {
       "more": "Mehr über den Hanky-Code"
+    },
+    "submissions": {
+      "empty": "Noch keine Einreichungen.",
+      "notPublished": "Nicht veröffentlicht:",
+      "status": {
+        "published": "veröffentlicht",
+        "approved": "angenommen",
+        "processing": "in Bearbeitung",
+        "pending": "ausstehend",
+        "reviewing": "in Prüfung",
+        "needs_info": "Angaben fehlen",
+        "rejected": "abgelehnt",
+        "duplicate": "doppelt",
+        "spam": "Spam"
+      },
+      "reasons": {
+        "E_NO_LOCATION": "Es wurde kein Ort angegeben. Füge einen Veranstaltungsort, eine Adresse oder eine Stadt hinzu.",
+        "E_MISSING_START_DATE": "Es wurde kein Startdatum angegeben.",
+        "E_TITLE_TOO_SHORT": "Der Titel ist zu kurz.",
+        "E_ENTITY_TYPE_MISMATCH": "Das passt nicht zu dem Typ, als den du es eingereicht hast.",
+        "generic": "Es hat eine automatische Prüfung nicht bestanden."
+      }
     }
   },
   "groups": {
@@ -7631,7 +7653,6 @@
       "profiles": "Profile",
       "map": "Karte",
       "allCities": "Alle Städte zeigen",
-      "profilesIntro": "Opted-in Mitglieder, ab 18. Tippe auf ein Profil für mehr.",
       "mapIntro": "Gelistete Cruising-Orte und ungefähre Bereiche, in denen Mitglieder live sind."
     },
     "layers": {
@@ -7649,10 +7670,9 @@
     "eyebrow": "Privat · Angemeldete Erwachsene",
     "intro": "Finden Sie alle aufgelisteten Cruising-Orte und angemeldeten Dating-Profile in einer Ansicht. Menschen erscheinen nur als ungefähre Stadtgebiete; Spots verwenden ihre aufgelisteten Koordinaten.",
     "safety": {
-      "body": "Es ist eine gegenseitige Zustimmung erforderlich. Geteilte Plätze gehören weiterhin Nichtteilnehmern. Informieren Sie sich über die örtlichen Gesetze, schützen Sie Ihre Privatsphäre und erstellen Sie einen Ausstiegsplan.",
-      "guide": "Lesen Sie den Cruising-Leitfaden",
-      "health": "Leitfaden zur sexuellen Gesundheit",
-      "healthLead": "oder überprüfen Sie die"
+      "short": "Triff dich nur einvernehmlich, prüfe die lokalen Gesetze und plane einen Ausweg.",
+      "guideShort": "Cruising-Guide",
+      "healthShort": "Sexuelle Gesundheit"
     },
     "tabs": {
       "spots": "Alle Spots",
@@ -9078,6 +9098,7 @@
       "label": "Personen-Ansicht",
       "everyone": "Alle",
       "dating": "Dating"
-    }
+    },
+    "datingLede": "Mitglieder mit Opt-in, ab 18."
   }
 }

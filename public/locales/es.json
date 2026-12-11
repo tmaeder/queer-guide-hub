@@ -2308,6 +2308,28 @@
     },
     "hankyInfo": {
       "more": "Más sobre el código del pañuelo"
+    },
+    "submissions": {
+      "empty": "Todavía no hay envíos.",
+      "notPublished": "No publicado:",
+      "status": {
+        "published": "publicado",
+        "approved": "aceptado",
+        "processing": "en proceso",
+        "pending": "pendiente",
+        "reviewing": "en revisión",
+        "needs_info": "faltan datos",
+        "rejected": "rechazado",
+        "duplicate": "duplicado",
+        "spam": "correo basura"
+      },
+      "reasons": {
+        "E_NO_LOCATION": "No se indicó ningún lugar. Añade un local, una dirección o una ciudad.",
+        "E_MISSING_START_DATE": "No se indicó ninguna fecha de inicio.",
+        "E_TITLE_TOO_SHORT": "El título es demasiado corto.",
+        "E_ENTITY_TYPE_MISMATCH": "No parece del tipo con el que lo enviaste.",
+        "generic": "No superó una comprobación automática."
+      }
     }
   },
   "groups": {
@@ -7631,7 +7653,6 @@
       "profiles": "Perfiles",
       "map": "Mapa",
       "allCities": "Mostrar todas las ciudades",
-      "profilesIntro": "Miembros que participan, 18+. Toca un perfil para ver más.",
       "mapIntro": "Lugares de cruising y zonas aproximadas donde hay miembros en vivo."
     },
     "layers": {
@@ -7649,10 +7670,9 @@
     },
     "title": "Mapa queer de cruising",
     "safety": {
-      "health": "guía de salud sexual",
-      "body": "Se requiere consentimiento mutuo. Los lugares compartidos siguen perteneciendo a los no participantes. Consulte las leyes locales, proteja su privacidad y mantenga un plan de salida.",
-      "healthLead": "o revisar el",
-      "guide": "Lea la guía cruising"
+      "short": "Queda con consentimiento, revisa la ley local y ten un plan de salida.",
+      "guideShort": "Guía de cruising",
+      "healthShort": "Salud sexual"
     },
     "search": {
       "placeholder": "Buscar lugares, ciudades o países",
@@ -9078,6 +9098,7 @@
       "label": "Vista de personas",
       "everyone": "Todos",
       "dating": "Citas"
-    }
+    },
+    "datingLede": "Miembros que lo activaron, mayores de 18."
   }
 }

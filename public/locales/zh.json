@@ -2308,6 +2308,28 @@
     },
     "hankyInfo": {
       "more": "了解手帕暗号"
+    },
+    "submissions": {
+      "empty": "还没有提交内容。",
+      "notPublished": "未发布：",
+      "status": {
+        "published": "已发布",
+        "approved": "已接受",
+        "processing": "处理中",
+        "pending": "待处理",
+        "reviewing": "审核中",
+        "needs_info": "缺少信息",
+        "rejected": "已拒绝",
+        "duplicate": "重复",
+        "spam": "垃圾信息"
+      },
+      "reasons": {
+        "E_NO_LOCATION": "未提供地点。请添加场所、地址或城市。",
+        "E_MISSING_START_DATE": "未提供开始日期。",
+        "E_TITLE_TOO_SHORT": "标题太短。",
+        "E_ENTITY_TYPE_MISMATCH": "这似乎与你提交时选择的类型不符。",
+        "generic": "未通过自动检查。"
+      }
     }
   },
   "groups": {
@@ -7631,7 +7653,6 @@
       "profiles": "资料",
       "map": "地图",
       "allCities": "显示所有城市",
-      "profilesIntro": "已开启资料的18+会员。点击资料查看更多。",
       "mapIntro": "已收录的巡游地点，以及会员在线的大致区域。"
     },
     "layers": {
@@ -7649,10 +7670,9 @@
     },
     "intro": "在一个视图中查找所有列出的 寻欢 地点和选择加入的约会资料。人们仅以大致的城市区域出现；点使用其列出的坐标。",
     "safety": {
-      "body": "需要双方同意。共享位置仍然属于非参与者。检查当地法律，保护您的隐私，并制定退出计划。",
-      "guide": "阅读 寻欢 指南",
-      "health": "性健康指南",
-      "healthLead": "或查看"
+      "short": "在双方同意下见面，了解当地法律，并准备好脱身方案。",
+      "guideShort": "巡游指南",
+      "healthShort": "性健康"
     },
     "tabs": {
       "label": "寻欢 结果",
@@ -9078,6 +9098,7 @@
       "label": "人员视图",
       "everyone": "所有人",
       "dating": "约会"
-    }
+    },
+    "datingLede": "已选择加入的成员，18岁以上。"
   }
 }

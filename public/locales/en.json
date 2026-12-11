@@ -284,7 +284,6 @@
       "profiles": "Profiles",
       "map": "Map",
       "allCities": "Show all cities",
-      "profilesIntro": "Opted-in members, 18+. Tap a profile to see more.",
       "mapIntro": "Listed cruising places and approximate areas where members are live."
     },
     "meta": {
@@ -302,10 +301,9 @@
       "spots": "Spots"
     },
     "safety": {
-      "body": "Mutual consent is required. Shared places still belong to non-participants. Check local law, protect your privacy, and keep an exit plan.",
-      "guide": "Read the cruising guide",
-      "healthLead": "or review the",
-      "health": "sexual-health guide"
+      "short": "Meet with consent, check local law and keep an exit plan.",
+      "guideShort": "Cruising guide",
+      "healthShort": "Sexual health"
     },
     "tabs": {
       "label": "Cruising results",
@@ -1582,6 +1580,28 @@
     },
     "hankyInfo": {
       "more": "More about the hanky code"
+    },
+    "submissions": {
+      "empty": "No submissions yet.",
+      "notPublished": "Not published:",
+      "status": {
+        "published": "published",
+        "approved": "approved",
+        "processing": "processing",
+        "pending": "pending",
+        "reviewing": "in review",
+        "needs_info": "needs info",
+        "rejected": "rejected",
+        "duplicate": "duplicate",
+        "spam": "spam"
+      },
+      "reasons": {
+        "E_NO_LOCATION": "No location was given. Add a venue, an address or a city.",
+        "E_MISSING_START_DATE": "No start date was given.",
+        "E_TITLE_TOO_SHORT": "The title is too short.",
+        "E_ENTITY_TYPE_MISMATCH": "This does not look like the type you submitted it as.",
+        "generic": "It failed an automatic check."
+      }
     }
   },
   "groups": {
@@ -9044,6 +9064,7 @@
       "label": "People view",
       "everyone": "Everyone",
       "dating": "Dating"
-    }
+    },
+    "datingLede": "Opted-in members, 18+."
   }
 }

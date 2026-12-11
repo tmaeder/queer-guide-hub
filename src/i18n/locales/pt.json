@@ -2308,6 +2308,28 @@
     },
     "hankyInfo": {
       "more": "Mais sobre o código do lenço"
+    },
+    "submissions": {
+      "empty": "Ainda não há envios.",
+      "notPublished": "Não publicado:",
+      "status": {
+        "published": "publicado",
+        "approved": "aceite",
+        "processing": "em processamento",
+        "pending": "pendente",
+        "reviewing": "em análise",
+        "needs_info": "faltam dados",
+        "rejected": "rejeitado",
+        "duplicate": "duplicado",
+        "spam": "indesejado"
+      },
+      "reasons": {
+        "E_NO_LOCATION": "Não foi indicado nenhum local. Adiciona um espaço, uma morada ou uma cidade.",
+        "E_MISSING_START_DATE": "Não foi indicada nenhuma data de início.",
+        "E_TITLE_TOO_SHORT": "O título é demasiado curto.",
+        "E_ENTITY_TYPE_MISMATCH": "Não parece ser do tipo com que o enviaste.",
+        "generic": "Não passou numa verificação automática."
+      }
     }
   },
   "groups": {
@@ -7631,7 +7653,6 @@
       "profiles": "Perfis",
       "map": "Mapa",
       "allCities": "Mostrar todas as cidades",
-      "profilesIntro": "Membros participantes, 18+. Toque num perfil para ver mais.",
       "mapIntro": "Locais de cruising e áreas aproximadas onde há membros ao vivo."
     },
     "layers": {
@@ -7654,10 +7675,9 @@
       "label": "Resultados cruising"
     },
     "safety": {
-      "healthLead": "ou revise o",
-      "health": "guia de saúde sexual",
-      "guide": "Leia o guia cruising",
-      "body": "É necessário consentimento mútuo. Os lugares partilhados continuam a pertencer a não participantes. Verifique a legislação local, proteja sua privacidade e mantenha um plano de saída."
+      "short": "Encontre-se com consentimento, verifique a lei local e tenha um plano de saída.",
+      "guideShort": "Guia de cruising",
+      "healthShort": "Saúde sexual"
     },
     "selectedArea_one": "Mostrando perfis de namoro em torno de {{city}}. A bolha representa a pessoa ativa {{count}} sem revelar as posições exatas.",
     "search": {
@@ -9078,6 +9098,7 @@
       "label": "Vista de pessoas",
       "everyone": "Todos",
       "dating": "Encontros"
-    }
+    },
+    "datingLede": "Membros que aderiram, maiores de 18."
   }
 }

@@ -2308,6 +2308,28 @@
     },
     "hankyInfo": {
       "more": "Di più sull’hanky code"
+    },
+    "submissions": {
+      "empty": "Ancora nessuna segnalazione.",
+      "notPublished": "Non pubblicato:",
+      "status": {
+        "published": "pubblicato",
+        "approved": "accettato",
+        "processing": "in elaborazione",
+        "pending": "in attesa",
+        "reviewing": "in revisione",
+        "needs_info": "mancano informazioni",
+        "rejected": "rifiutato",
+        "duplicate": "duplicato",
+        "spam": "indesiderato"
+      },
+      "reasons": {
+        "E_NO_LOCATION": "Non è stato indicato alcun luogo. Aggiungi un locale, un indirizzo o una città.",
+        "E_MISSING_START_DATE": "Non è stata indicata alcuna data di inizio.",
+        "E_TITLE_TOO_SHORT": "Il titolo è troppo corto.",
+        "E_ENTITY_TYPE_MISMATCH": "Non sembra del tipo con cui l’hai inviato.",
+        "generic": "Non ha superato un controllo automatico."
+      }
     }
   },
   "groups": {
@@ -7631,7 +7653,6 @@
       "profiles": "Profili",
       "map": "Mappa",
       "allCities": "Mostra tutte le città",
-      "profilesIntro": "Membri che partecipano, 18+. Tocca un profilo per vedere di più.",
       "mapIntro": "Luoghi di cruising e zone approssimative dove ci sono membri live."
     },
     "layers": {
@@ -7647,10 +7668,9 @@
     "loading": "Apertura della guida privata cruising",
     "eyebrow": "Privato · adulti registrati",
     "safety": {
-      "guide": "Leggi la guida cruising",
-      "body": "È richiesto il consenso reciproco. I luoghi condivisi appartengono ancora ai non partecipanti. Controlla la legge locale, proteggi la tua privacy e mantieni un piano di uscita.",
-      "healthLead": "o rivedi il",
-      "health": "guida alla salute sessuale"
+      "short": "Incontratevi con consenso, verifica la legge locale e tieni un piano di uscita.",
+      "guideShort": "Guida al cruising",
+      "healthShort": "Salute sessuale"
     },
     "title": "Mappa del cruising queer",
     "intro": "Trova tutti i luoghi cruising elencati e i profili di incontri attivati ​​in un'unica visualizzazione. Le persone appaiono solo come aree approssimative della città; gli spot utilizzano le coordinate elencate.",
@@ -9078,6 +9098,7 @@
       "label": "Vista persone",
       "everyone": "Tutti",
       "dating": "Incontri"
-    }
+    },
+    "datingLede": "Membri che hanno aderito, 18+."
   }
 }
