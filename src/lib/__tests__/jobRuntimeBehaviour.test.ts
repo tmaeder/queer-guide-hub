@@ -27,6 +27,7 @@ const MIG_F = resolve(ROOT, 'supabase/migrations/99991797009704_job_runtime_trut
 const MIG_G = resolve(ROOT, 'supabase/migrations/99991797009877_job_runtime_images_logos.sql');
 const MIG_H = resolve(ROOT, 'supabase/migrations/99991797010708_job_runtime_news_processing.sql');
 const MIG_I = resolve(ROOT, 'supabase/migrations/99991797011842_job_runtime_link_checkers.sql');
+const MIG_J = resolve(ROOT, 'supabase/migrations/99991797012071_job_runtime_redirect_service.sql');
 const STUBS = resolve(__dirname, 'fixtures/jobRuntimeStubs.sql');
 
 let db: PGlite;
@@ -164,6 +165,12 @@ beforeAll(async () => {
       'refresh-watched-urls',
       legacyCommand('refresh-watched-urls', '{}', 55000),
     ],
+    // Redirect service (99991797012071).
+    [
+      'redirect_webhooks_dispatch',
+      'redirect-webhooks-dispatch',
+      legacyCommand('redirect-webhooks-dispatch', '{}', 60000),
+    ],
     // Posts once per running scan row with a per-row body (99991797009132).
     [
       'prideplaces_scan_continue',
@@ -192,6 +199,7 @@ beforeAll(async () => {
   const g = readFileSync(MIG_G, 'utf8');
   const h = readFileSync(MIG_H, 'utf8');
   const i = readFileSync(MIG_I, 'utf8');
+  const j = readFileSync(MIG_J, 'utf8');
   await db.query(
     `update public.admin_automations set conditions = '{"voice":"compact"}' where slug = 'city_agentic_enrich'`,
   );
@@ -204,6 +212,7 @@ beforeAll(async () => {
   await db.exec(g);
   await db.exec(h);
   await db.exec(i);
+  await db.exec(j);
   // Applied twice on purpose: a migration must compose with itself.
   await db.exec(a);
   await db.exec(b);
@@ -214,6 +223,7 @@ beforeAll(async () => {
   await db.exec(g);
   await db.exec(h);
   await db.exec(i);
+  await db.exec(j);
 }, 60_000);
 
 afterAll(async () => {
@@ -377,6 +387,20 @@ describe('adoption', () => {
       body: {},
       timeout_ms: 55000,
     });
+  });
+
+  it('adopts the redirect service jobs', async () => {
+    const a = await automation('redirect_webhooks_dispatch');
+    expect(a.action.job).toEqual({
+      kind: 'invoke_function',
+      function: 'redirect-webhooks-dispatch',
+      body: {},
+      timeout_ms: 60000,
+    });
+    const cron = await one(
+      `select command from cron.job where jobname = 'redirect-webhooks-dispatch'`,
+    );
+    expect(cron.command).toBe(a.action.command);
   });
 
   it('refuses a body_fn outside the job_body_ prefix', async () => {

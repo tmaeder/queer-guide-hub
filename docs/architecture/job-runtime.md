@@ -145,6 +145,10 @@ Per-job failures only warn there, because auto-pause already acts on them.
   - link and source checkers (`99991797011842_job_runtime_link_checkers.sql`):
     `venue_url_checker`, `marketplace_link_checker`, `refresh_watched_urls`,
     `personality_refresh`, `personality_source_verify`.
+  - the redirect service (`99991797012071_job_runtime_redirect_service.sql`):
+    `redirect_domain_provisioner`, `redirect_domain_instruction_mail`,
+    `redirect_webhooks_dispatch`, `redirect_access_notifications`,
+    `redirect_qr_assets_cleanup`.
 - **Next:** adopt the rest of the HTTP-dispatching automations, family by
   family, comparing each family's partial rate and duration before and after.
 - **Later:**
