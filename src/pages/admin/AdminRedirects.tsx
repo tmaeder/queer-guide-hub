@@ -29,6 +29,7 @@ import {
 } from '@/lib/redirects/inventory';
 import { publicSourceUrl } from '@/lib/redirects/linkTools';
 import { RedirectLinkBuilder } from '@/components/admin/redirects/RedirectLinkBuilder';
+import { RedirectFlyerBuilder } from '@/components/admin/redirects/RedirectFlyerBuilder';
 import { RedirectQrDialog } from '@/components/admin/redirects/RedirectQrDialog';
 import { RedirectTrackingDialog } from '@/components/admin/redirects/RedirectTrackingDialog';
 import { RedirectWorkspaceDialog } from '@/components/admin/redirects/RedirectWorkspaceDialog';
@@ -87,6 +88,7 @@ export default function AdminRedirects() {
   const [analyticsOpen, setAnalyticsOpen] = useState(false);
   const [conversionOpen, setConversionOpen] = useState(false);
   const [workspaceOpen, setWorkspaceOpen] = useState(false);
+  const [flyerOpen, setFlyerOpen] = useState(false);
   const [organization, setOrganization] = useState<InventoryRedirect | null>(null);
   const [policyLink, setPolicyLink] = useState<InventoryRedirect | null>(null);
   const domainFilter = canonicalInventoryDomain(searchParams.get('domain') ?? '');
@@ -194,6 +196,9 @@ export default function AdminRedirects() {
       </Button>
       <Button variant="outline" size="sm" onClick={() => setWorkspaceOpen(true)}>
         Folders, tags &amp; templates
+      </Button>
+      <Button variant="outline" size="sm" onClick={() => setFlyerOpen(true)}>
+        Print flyers
       </Button>
       <Button variant="outline" size="sm" onClick={() => setLinkSeed({ row: null })}>
         Create tracked link
@@ -690,6 +695,7 @@ export default function AdminRedirects() {
           </div>
         </>
       )}
+      {flyerOpen && <RedirectFlyerBuilder onClose={() => setFlyerOpen(false)} />}
       {linkSeed && (
         <RedirectLinkBuilder
           seed={linkSeed.row}
