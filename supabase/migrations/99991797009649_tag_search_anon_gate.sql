@@ -16,12 +16,14 @@
 -- So the term's name and description reach anyone. Signed-in members keep
 -- seeing it, as RLS allows.
 --
--- Three parts, each idempotent:
+-- Four parts, each idempotent:
 --   1. a 'tag' branch in set_search_document_safety_gated(), patched in place
 --      (the 99991796219881 pattern) so other branches stay as they are live;
 --   2. is_sensitive and verification_status added to trg_search_documents_tag's
 --      UPDATE OF list, or a tag marked sensitive would never be reindexed;
---   3. a batched backfill of existing tag rows.
+--   3. search_documents_sync() rewrites the flag at once when the gate flips,
+--      instead of waiting for the queued reindex;
+--   4. a batched backfill of existing tag rows.
 
 select pg_advisory_xact_lock(hashtext('search_reindex_drain'));
 
@@ -66,6 +68,31 @@ begin
   end if;
 end $trigger$;
 
+-- 2b. Gate immediately. search_documents_sync() only enqueues a reindex, and
+-- the drain can lag (hours when the queue is backed up), so a term marked
+-- sensitive would stay in anon search until then. Mirror the 99991796219881
+-- marketplace block: when the gate flips, rewrite the flag on the spot. The
+-- BEFORE trigger re-derives it from unified_tags, which already shows NEW.
+do $sync$
+declare d text;
+begin
+  select pg_get_functiondef('public.search_documents_sync()'::regprocedure) into d;
+  if position('tag_is_anon_gated' in d) = 0 then
+    if position(E'  begin\n    insert into public.search_reindex_queue' in d) = 0 then
+      raise exception 'tag_search_anon_gate: unexpected search_documents_sync body';
+    end if;
+    execute replace(d, E'  begin\n    insert into public.search_reindex_queue',
+         E'  if tg_argv[0]=''tag'' and tg_op=''UPDATE'' then\n'
+      || E'    if public.tag_is_anon_gated(new.is_sensitive, new.verification_status)\n'
+      || E'       is distinct from public.tag_is_anon_gated(old.is_sensitive, old.verification_status) then\n'
+      || E'      update public.search_documents\n'
+      || E'         set safety_gated = public.tag_is_anon_gated(new.is_sensitive, new.verification_status)\n'
+      || E'       where entity_type=''tag'' and entity_id=new.id;\n'
+      || E'    end if;\n  end if;\n'
+      || E'  begin\n    insert into public.search_reindex_queue');
+  end if;
+end $sync$;
+
 -- 3. Backfill. Only gated rows can be wrong (no tag row was ever gated before),
 -- and an UPDATE fires the BEFORE trigger, which re-derives the flag itself.
 do $backfill$
@@ -105,6 +132,12 @@ begin
    where tgrelid = 'public.unified_tags'::regclass and tgname = 'trg_search_documents_tag';
   if d is null or position('is_sensitive' in d) = 0 or position('verification_status' in d) = 0 then
     raise exception 'tag_search_anon_gate P2: tag search trigger does not fire on the gate columns: %', d;
+  end if;
+
+  select pg_get_functiondef('public.search_documents_sync()'::regprocedure) into d;
+  if position('tag_is_anon_gated(new.is_sensitive' in d) = 0
+     or position('insert into public.search_reindex_queue' in d) = 0 then
+    raise exception 'tag_search_anon_gate P2b: search_documents_sync does not gate tags immediately';
   end if;
 
   -- P3: no anon-gated term is visible to anon search.

@@ -58,6 +58,27 @@ describe('99991797009649 tag search anon gate', () => {
     expect(trig).toMatch(/execute v_new/);
   });
 
+  it('gates at once in search_documents_sync, without waiting for the drain', () => {
+    const s = block('sync');
+    expect(s).toMatch(/pg_get_functiondef\('public\.search_documents_sync\(\)'/);
+    // Inserted before the enqueue, which must survive the replace.
+    expect(s).toMatch(
+      /replace\(d, E' {2}begin\\n {4}insert into public\.search_reindex_queue',[\s\S]*E' {2}begin\\n {4}insert into public\.search_reindex_queue'\)/,
+    );
+    expect(s).toMatch(/tg_argv\[0\]=''tag'' and tg_op=''UPDATE''/);
+    expect(s).toMatch(
+      /tag_is_anon_gated\(new\.is_sensitive, new\.verification_status\)\\n'\s*\|\| E' {7}is distinct from public\.tag_is_anon_gated\(old\.is_sensitive, old\.verification_status\)/,
+    );
+    expect(s).toMatch(
+      /set safety_gated = public\.tag_is_anon_gated\(new\.is_sensitive, new\.verification_status\)/,
+    );
+    expect(s).toMatch(/where entity_type=''tag'' and entity_id=new\.id/);
+    const v = block('verify');
+    expect(v).toMatch(
+      /if position\('tag_is_anon_gated\(new\.is_sensitive' in d\) = 0[\s\S]{0,120}then\s+raise exception 'tag_search_anon_gate P2b/,
+    );
+  });
+
   it('backfills only gated rows, in bounded batches', () => {
     const bf = block('backfill');
     expect(bf).toMatch(/set safety_gated = true/);
