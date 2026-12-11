@@ -2369,6 +2369,35 @@
       "review": "Vedi invito",
       "previous": "Inviti precedenti",
       "next": "Inviti successivi"
+    },
+    "inviteFriends": {
+      "cta": "Invita amici",
+      "title": "Invita amici",
+      "subtitle": "Scegli gli amici da invitare o condividi un link.",
+      "search": "Cerca amici…",
+      "noFriends": "Ancora nessun amico da invitare.",
+      "noMatch": "Nessun amico trovato.",
+      "sending": "Invio…",
+      "send": "Invia {{count}} inviti",
+      "shareLink": "Condividi un link di invito",
+      "createLink": "Crea link di invito",
+      "linkError": "Impossibile creare il link di invito"
+    },
+    "collections": {
+      "title": "Raccolte",
+      "ariaLabel": "Raccolte del gruppo",
+      "loading": "Caricamento raccolte",
+      "empty": "Ancora nessuna raccolta.",
+      "emptyMemberHint": "Creane una per salvare insieme luoghi, eventi, annunci e viaggi.",
+      "new": "Nuova raccolta",
+      "dialogDescription": "Uno spazio condiviso per i luoghi, gli eventi, gli annunci e i viaggi che contano per questo gruppo.",
+      "nameLabel": "Nome",
+      "namePlaceholder": "Preferiti del weekend",
+      "descriptionLabel": "Descrizione (facoltativa)",
+      "loadingItems": "Caricamento elementi",
+      "itemsEmpty": "Ancora nessun elemento.",
+      "itemsEmptyMemberHint": "Usa l’azione «Aggiungi alla raccolta del gruppo» su qualsiasi luogo, evento, annuncio o viaggio.",
+      "remove": "Rimuovi"
     }
   },
   "messaging": {
