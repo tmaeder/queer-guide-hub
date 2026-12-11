@@ -13,7 +13,12 @@ const must = (result: { error: { message: string } | null }) => { if (result.err
 Deno.serve(async req => {
   if (req.method === 'OPTIONS') return corsResponse(req)
   const db = getServiceClient()
-  if (!hasValidWebhookSecret(req, 'WEBHOOK_SECRET') && !await requireAdmin(req, db).catch(() => false)) return errorResponse('Unauthorized', 401, req)
+  // requireAdmin returns a Response on failure, which is truthy: it must be
+  // checked with instanceof, never read as a boolean. A thrown lookup fails closed.
+  if (!hasValidWebhookSecret(req, 'WEBHOOK_SECRET')) {
+    const auth = await requireAdmin(req, db).catch(() => errorResponse('Unauthorized', 401, req))
+    if (auth instanceof Response) return auth
+  }
   const request = await req.json().catch(() => ({}))
   const bulk = request.bulk === true
   const budgetMs = bulk ? 100000 : 40000
