@@ -4346,7 +4346,6 @@
       "loading": "正在加载匹配偏好…",
       "loadError": "无法加载匹配偏好。",
       "tryAgain": "重试",
-      "saved": "已保存。",
       "saveError": "无法保存匹配偏好，请重试。",
       "legend": "匹配偏好",
       "discovery": {
@@ -4386,9 +4385,6 @@
         "maxHeight": "最高身高（厘米）",
         "signalsNote": "性取向标签、代词和骄傲旗从不代表吸引。出柜状态和健康信息从不用于排序。匹配从不等于同意任何行为。"
       },
-      "unsaved": "未保存的更改",
-      "saving": "正在保存…",
-      "save": "保存匹配偏好",
       "strength": {
         "any": "不限",
         "preferred": "优先",
@@ -4410,8 +4406,6 @@
         "text": "关于你和你在找什么"
       },
       "toast": {
-        "saved": "亲密资料已保存",
-        "saveError": "无法保存",
         "shown": "亲密资料已对选择加入的用户可见。",
         "hidden": "亲密资料已隐藏，你的数据会被保留。",
         "deleted": "亲密资料已删除。"
@@ -4436,10 +4430,10 @@
         "title": "兴趣与底线",
         "description": "默认私密。你的拒绝项和硬底线不会向任何人显示。"
       },
-      "saving": "正在保存…",
       "hide": "隐藏（保留数据）",
       "show": "显示资料",
-      "unsavedLabel": "私密资料"
+      "unsavedLabel": "私密资料",
+      "saveFailed": "私密资料未保存：{{reason}}"
     },
     "body": {
       "loading": "正在加载身体资料",
@@ -4611,10 +4605,6 @@
         "family": "家庭",
         "title": "旅行方式"
       },
-      "toast": {
-        "saved": "旅行偏好已保存",
-        "saveFailed": "保存失败"
-      },
       "safety": {
         "title": "安全阈值",
         "help": "推荐目的地的最低 LGBTQ+ 平等评分",
@@ -4627,10 +4617,12 @@
       "homeCity": {
         "title": "常住城市",
         "label": "常住城市",
-        "help": "用作航班、火车和巴士链接的默认出发地"
+        "help": "用作航班、火车和巴士链接的默认出发地",
+        "suggested": "根据你的个人资料地址推荐，尚未保存。",
+        "keep": "保存为常住城市"
       },
-      "saving": "正在保存...",
-      "save": "保存旅行偏好"
+      "saved": "已保存。",
+      "saveFailed": "你的上一次更改未保存。"
     },
     "dangerZone": {
       "dialog": {
@@ -4905,6 +4897,11 @@
       "emailLoadError": "无法加载邮件设置，因此\"邮件\"一栏暂时无法使用。",
       "conflict": "你的邮件设置已在另一个会话中更改。已重新加载，请再改一次。",
       "saved": "已保存。"
+    },
+    "saveBar": {
+      "unsaved": "未保存的更改：{{parts}}",
+      "saved": "已保存。",
+      "save": "保存更改"
     }
   },
   "map": {
