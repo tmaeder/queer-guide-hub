@@ -49,6 +49,12 @@ begin
  begin
   perform public.staff_reply_list(); raise exception 'nonadmin read accepted';
  exception when insufficient_privilege then null; end;
+ update public.community_submissions set data='{"title":"Service-role member reply"}',content_type='feedback' where id=report_id;
+ perform set_config('app.reply_test_actor',actor::text,true);
+ perform set_config('app.reply_test_report',report_id::text,true);
 end $$;
+set local role service_role;
+select public.staff_reply_prepare(current_setting('app.reply_test_actor')::uuid,gen_random_uuid(),
+ 'report',current_setting('app.reply_test_report')::uuid,'Service role must resolve verified member address');
 rollback;
 select 'staff reply SQL checks passed; all fixtures rolled back' as verification;
