@@ -111,6 +111,19 @@ setup('authenticate as admin', async ({ page, request }) => {
     await new Promise((r) => setTimeout(r, 5_000 * attempt));
   }
 
+  // Clear any site language saved on this SHARED account before a spec runs.
+  // Signing in applies the account's saved language (useAccountLocaleSync), so
+  // one spec that used the language switcher while signed in turned every later
+  // run on every PR German, and specs asserting English labels failed far from
+  // the cause (2026-12-11). Specs that switch language run signed out; this
+  // heals the account whatever wrote it.
+  await clearSavedLocale(
+    request,
+    url,
+    key,
+    session as { access_token?: string; user?: { id?: string } },
+  );
+
   // Seed the session before any app code runs, so the SPA boots signed in
   // rather than rendering /auth and redirecting.
   const ref = new URL(url).hostname.split('.')[0];
@@ -137,5 +150,52 @@ setup('authenticate as admin', async ({ page, request }) => {
       'or supabase-js no longer reads this storage key/shape.',
   ).toBe(true);
 
+  // POSITIVE CONTROL for the reset above: the admin session renders English,
+  // which every spec's labels assume.
+  const lang = await page.evaluate(() => document.documentElement.lang);
+  expect(
+    lang.startsWith('en'),
+    `The admin session renders in "${lang}", not English. A language is saved ` +
+      'on the shared E2E account (profiles.preferences.locale) and was not cleared.',
+  ).toBe(true);
+
   await page.context().storageState({ path: ADMIN_STORAGE_STATE });
 });
+
+/**
+ * Remove `preferences.locale` from the signed-in account. The own row is read
+ * through get_my_profile() (authenticated holds only a column allowlist on
+ * profiles) and written without returning a representation, which would need
+ * SELECT on every column.
+ */
+async function clearSavedLocale(
+  request: import('@playwright/test').APIRequestContext,
+  url: string,
+  key: string,
+  session: { access_token?: string; user?: { id?: string } },
+): Promise<void> {
+  const token = session.access_token;
+  const userId = session.user?.id;
+  if (!token || !userId) throw new Error('Admin session has no access token or user id.');
+  const headers = { apikey: key, Authorization: `Bearer ${token}` };
+
+  const read = await request.post(`${url}/rest/v1/rpc/get_my_profile`, {
+    headers: { ...headers, 'Content-Type': 'application/json' },
+    data: {},
+    timeout: 20_000,
+  });
+  if (!read.ok()) throw new Error(`Reading the admin profile failed: HTTP ${read.status()}.`);
+  const rows = (await read.json()) as Array<{ preferences?: Record<string, unknown> | null }>;
+  const prefs = rows[0]?.preferences ?? null;
+  if (!prefs || !('locale' in prefs)) return;
+
+  const { locale: _locale, ...rest } = prefs;
+  const write = await request.patch(`${url}/rest/v1/profiles?user_id=eq.${userId}`, {
+    headers: { ...headers, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+    data: { preferences: rest },
+    timeout: 20_000,
+  });
+  if (!write.ok()) {
+    throw new Error(`Clearing the saved language failed: HTTP ${write.status()}.`);
+  }
+}

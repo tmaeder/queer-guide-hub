@@ -23,6 +23,14 @@ import { test, expect } from '@playwright/test';
 // needs adding here.
 const LANGUAGE_SWITCHER = /select language|sprache wählen/i;
 
+// SIGNED OUT, deliberately. Since the site language is saved to the account
+// (useAccountLocaleSync), using the switcher while signed in writes
+// `profiles.preferences.locale`. CI signs every spec in as ONE shared admin
+// account, so this test, which ends on German, switched that account to
+// German and every later run on every PR rendered in German: the header
+// specs then could not find "Search" (2026-12-11).
+test.use({ storageState: { cookies: [], origins: [] } });
+
 test.describe('@p3-9 /help language switcher round-trip', () => {
   test('DE → EN → DE on /help', async ({ page }) => {
     await page.goto('/de/help');
