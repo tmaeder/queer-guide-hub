@@ -10,6 +10,7 @@ export const RETENTION_RULES = [
   ['oldest_cms_audit', 180, 'cms_audit_log'],
   ['oldest_import_audit', 180, 'import_audit_log'],
   ['oldest_signup_funnel_event', 90, 'signup_funnel_events'],
+  ['oldest_search_query', 90, 'search_queries'],
 ]
 
 const DAY = 86400e3

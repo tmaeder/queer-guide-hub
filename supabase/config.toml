@@ -761,6 +761,10 @@ verify_jwt = false
 [functions.review-automation]
 verify_jwt = false
 
+# Job runtime worker; authenticates the internal secret / admin itself (requireInternalOrAdmin).
+[functions.job-runner]
+verify_jwt = false
+
 # Fixed synthetic validation fixtures; same internal-secret/admin handler authentication.
 [functions.jev-validation]
 verify_jwt = false
