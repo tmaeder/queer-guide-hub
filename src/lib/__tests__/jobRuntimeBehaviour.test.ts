@@ -1,0 +1,288 @@
+/**
+ * Behaviour of the job runtime migrations, run verbatim against PGlite.
+ *
+ * The stubs (fixtures/jobRuntimeStubs.sql) carry production copies of the run
+ * row's BEFORE trigger and of admin_automation_effective_command, so these
+ * tests exercise the real interaction: a finished job must drive
+ * consecutive_failures and auto-pause through the existing trigger, and an
+ * enqueue command must never be wrapped as an HTTP dispatcher.
+ *
+ * The cases share one database and run in order; each states what it relies on.
+ */
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { PGlite } from '@electric-sql/pglite';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+const ROOT = resolve(__dirname, '../../..');
+const MIG_A = resolve(ROOT, 'supabase/migrations/99991797004762_job_runtime.sql');
+const MIG_B = resolve(ROOT, 'supabase/migrations/99991797004764_job_runtime_event_sources.sql');
+const STUBS = resolve(__dirname, 'fixtures/jobRuntimeStubs.sql');
+
+let db: PGlite;
+/** A JSON row read by known field names; leaves are passed to expect(), Number() or String(). */
+interface Row {
+  readonly [key: string]: Row;
+}
+const one = async (q: string, p: unknown[] = []): Promise<Row> =>
+  ((await db.query(q, p)).rows[0] ?? {}) as Row;
+const all = async (q: string, p: unknown[] = []): Promise<Row[]> =>
+  (await db.query(q, p)).rows as Row[];
+const enqueue = async (slug: string) =>
+  (await one(`select public.job_enqueue_automation($1) id`, [slug])).id;
+const claim = (worker = 'w1', limit = 4, cap?: number) =>
+  cap == null
+    ? all(`select * from public.job_claim($1, $2)`, [worker, limit])
+    : all(`select * from public.job_claim($1, $2, $3)`, [worker, limit, cap]);
+const runOf = (jobId: unknown) =>
+  one(
+    `select r.* from public.admin_automation_runs r join public.runtime_jobs j on j.automation_run_id = r.id where j.id = $1`,
+    [jobId],
+  );
+const automation = (slug: string) =>
+  one(`select * from public.admin_automations where slug = $1`, [slug]);
+
+function legacyCommand(fn: string, body: string, timeout: number) {
+  return `\n  SELECT net.http_post(\n    url := 'https://x.supabase.co/functions/v1/${fn}',\n    headers := jsonb_build_object('Content-Type','application/json'),\n    body := '${body}'::jsonb,\n    timeout_milliseconds := ${timeout}\n  );\n`;
+}
+
+beforeAll(async () => {
+  db = await PGlite.create();
+  await db.exec(readFileSync(STUBS, 'utf8'));
+  const seeds: [string, string, string, number][] = [
+    ['ev_fill_haz_ch', 'source-haz-ch', '{"batch_size":500}', 120000],
+    ['ev_fill_qcal', 'source-qcal', '{"batch_size":400}', 400000],
+    ['ev_fill_may17', 'source-may17', '{}', 120000],
+    // Drifted: posts to a function the adoption list does not name for it.
+    ['ev_fill_gay_ch', 'source-something-else', '{"batch_size":60}', 150000],
+  ];
+  for (const [slug, fn, body, timeout] of seeds) {
+    const jobname = slug.replace(/_/g, '-');
+    const cmd = legacyCommand(fn, body, timeout);
+    await db.query(
+      `insert into public.admin_automations (slug, name, enabled, schedule, action)
+       values ($1, $1, true, '25 2 * * *', jsonb_build_object('type','cron','jobname',$2::text,'command',$3::text))`,
+      [slug, jobname, cmd],
+    );
+    await db.query(
+      `select cron.schedule($1, '25 2 * * *', public.admin_automation_effective_command($2, $3))`,
+      [jobname, slug, cmd],
+    );
+  }
+  const a = readFileSync(MIG_A, 'utf8');
+  const b = readFileSync(MIG_B, 'utf8');
+  await db.exec(a);
+  await db.exec(b);
+  // Applied twice on purpose: a migration must compose with itself.
+  await db.exec(a);
+  await db.exec(b);
+}, 60_000);
+
+afterAll(async () => {
+  await db?.close();
+});
+
+describe('adoption', () => {
+  it('derives the job spec from the live command and keeps it for rollback', async () => {
+    const a = await automation('ev_fill_haz_ch');
+    expect(a.action.job).toEqual({
+      kind: 'invoke_function',
+      function: 'source-haz-ch',
+      body: { batch_size: 500 },
+      timeout_ms: 120000,
+    });
+    expect(a.action.legacy_command).toContain('net.http_post');
+    expect(a.action.command).toBe("select public.job_enqueue_automation('ev_fill_haz_ch')");
+    const cron = await one(`select command from cron.job where jobname = 'ev-fill-haz-ch'`);
+    expect(cron.command).toBe(a.action.command);
+  });
+
+  it('skips a command that does not post to the named function', async () => {
+    expect('job' in (await automation('ev_fill_gay_ch')).action).toBe(false);
+  });
+
+  it('schedules the tick in tracked form', async () => {
+    const t = await one(`select command from cron.job where jobname = 'job_runtime_tick'`);
+    expect(
+      String(t.command).startsWith(
+        "SELECT public.admin_automation_run_begin('job_runtime_tick', 1);",
+      ),
+    ).toBe(true);
+    expect(t.command).toContain('WHERE EXISTS');
+  });
+});
+
+describe('a successful run', () => {
+  let jobId: unknown;
+
+  it('enqueues a job and an open run row the reaper leaves alone', async () => {
+    jobId = await enqueue('ev_fill_haz_ch');
+    expect(jobId).not.toBeNull();
+    const run = await runOf(jobId);
+    expect(run.status).toBe('running');
+    expect(Number(run.summary.job_id)).toBe(Number(jobId));
+    expect((await one(`select public.admin_automation_reap_runs() r`)).r.finalized).toBe(0);
+  });
+
+  it('records a second firing as a skip instead of running twice', async () => {
+    expect(await enqueue('ev_fill_haz_ch')).toBeNull();
+    const n = await one(
+      `select count(*)::int n from public.admin_automation_runs where summary->>'skipped' = 'previous_still_open'`,
+    );
+    expect(n.n).toBe(1);
+  });
+
+  it('hands the job to exactly one worker', async () => {
+    const c = await claim('w1');
+    expect(c.map((j) => Number(j.id))).toEqual([Number(jobId)]);
+    expect(c[0].payload.function).toBe('source-haz-ch');
+    expect(await claim('w2')).toEqual([]);
+  });
+
+  it('refuses a report from a worker that does not own the job', async () => {
+    const r = await one(`select public.job_finish($1, 'intruder', 'failed', null, 'x') r`, [jobId]);
+    expect(r.r.reason).toBe('not_owner');
+  });
+
+  it('closes the run row with real counts and duration, through the existing trigger', async () => {
+    await db.query(
+      `select public.job_finish($1, 'w1', 'succeeded', '{"success":true}'::jsonb, null, 9, 3, 4321)`,
+      [jobId],
+    );
+    const run = await runOf(jobId);
+    expect(run.status).toBe('success');
+    expect([run.items_examined, run.items_changed, run.summary.duration_ms]).toEqual([9, 3, 4321]);
+    expect((await automation('ev_fill_haz_ch')).last_run_status).toBe('success');
+    const again = await one(`select public.job_finish($1, 'w1', 'failed', null, 'dup') r`, [jobId]);
+    expect(again.r.finished).toBe(false);
+  });
+});
+
+describe('failures', () => {
+  it('three real failures auto-pause the automation, and a paused one enqueues nothing', async () => {
+    for (let i = 0; i < 3; i++) {
+      const id = await enqueue('ev_fill_haz_ch');
+      expect(id).not.toBeNull();
+      const [c] = await claim('w1');
+      await db.query(
+        `select public.job_finish($1, 'w1', 'failed', null, 'HTTP 401', null, null, 10, false)`,
+        [c.id],
+      );
+    }
+    const a = await automation('ev_fill_haz_ch');
+    expect([a.enabled, a.lifecycle_state, a.consecutive_failures]).toEqual([
+      false,
+      'auto_paused',
+      3,
+    ]);
+    expect(await enqueue('ev_fill_haz_ch')).toBeNull();
+    expect(
+      (await one(`select count(*)::int n from public.runtime_jobs where status = 'queued'`)).n,
+    ).toBe(0);
+  });
+
+  it('retries with backoff, keeps the run open, and counts one job as one failure', async () => {
+    await db.query(
+      `update public.admin_automations set action = jsonb_set(action, '{job,max_attempts}', '2') where slug = 'ev_fill_qcal'`,
+    );
+    const id = await enqueue('ev_fill_qcal');
+    const [c] = await claim('w1');
+    expect(c.lease_seconds).toBe(520);
+    const r = await one(
+      `select public.job_finish($1, 'w1', 'failed', null, 'HTTP 503', null, null, 5, true) r`,
+      [id],
+    );
+    expect(r.r.requeued).toBe(true);
+    const j = await one(
+      `select status, run_after > now() + interval '50 seconds' later from public.runtime_jobs where id = $1`,
+      [id],
+    );
+    expect([j.status, j.later]).toEqual(['queued', true]);
+    expect((await runOf(id)).status).toBe('running');
+    await db.query(`update public.runtime_jobs set run_after = now() where id = $1`, [id]);
+    const [c2] = await claim('w1');
+    expect(c2.attempts).toBe(2);
+    const r2 = await one(
+      `select public.job_finish($1, 'w1', 'failed', null, 'HTTP 503', null, null, 5, true) r`,
+      [id],
+    );
+    expect(r2.r.finished).toBe(true);
+    expect((await automation('ev_fill_qcal')).consecutive_failures).toBe(1);
+  });
+
+  it('an expired lease closes partial, does not count, and keeps the late answer', async () => {
+    const id = await enqueue('ev_fill_may17');
+    await claim('dead-worker');
+    await db.query(
+      `update public.runtime_jobs set lease_until = now() - interval '1 minute' where id = $1`,
+      [id],
+    );
+    await claim('w1');
+    const run = await runOf(id);
+    expect((await one(`select status from public.runtime_jobs where id = $1`, [id])).status).toBe(
+      'partial',
+    );
+    expect([run.status, run.summary.lease_expired]).toEqual(['partial', true]);
+    expect((await automation('ev_fill_may17')).consecutive_failures).toBe(0);
+    const late = await one(
+      `select public.job_finish($1, 'dead-worker', 'succeeded', '{"success":true}'::jsonb) r`,
+      [id],
+    );
+    expect(late.r.finished).toBe(false);
+    const j = await one(`select result from public.runtime_jobs where id = $1`, [id]);
+    expect(j.result.late_report.status).toBe('succeeded');
+  });
+});
+
+describe('limits and access', () => {
+  it('respects the running cap', async () => {
+    await db.query(
+      `insert into public.runtime_jobs (kind, payload) select 'invoke_function', '{"function":"source-x"}' from generate_series(1, 20)`,
+    );
+    expect(await claim('w1', 50, 5)).toHaveLength(5);
+  });
+
+  it('rejects a payload that names another host', async () => {
+    await expect(
+      db.query(
+        `insert into public.runtime_jobs (kind, payload) values ('invoke_function', '{"function":"evil.example.com/x"}')`,
+      ),
+    ).rejects.toThrow();
+  });
+
+  it('is reachable only by service_role', async () => {
+    const g = await one(`select
+      has_function_privilege('anon', 'public.job_claim(text,integer,integer)', 'execute') a,
+      has_function_privilege('authenticated', 'public.job_enqueue_automation(text)', 'execute') b,
+      has_table_privilege('anon', 'public.runtime_jobs', 'select') c,
+      has_function_privilege('service_role', 'public.job_finish(bigint,text,text,jsonb,text,integer,integer,integer,boolean)', 'execute') d`);
+    expect([g.a, g.b, g.c, g.d]).toEqual([false, false, false, true]);
+  });
+});
+
+describe('signals and rollback', () => {
+  it('reports an automation scheduled outside the runtime', async () => {
+    expect((await one(`select public.job_runtime_signals() s`)).s.managed_not_enqueuing).toEqual(
+      [],
+    );
+    await db.query(`update cron.job set command = 'select 1' where jobname = 'ev-fill-qcal'`);
+    expect((await one(`select public.job_runtime_signals() s`)).s.managed_not_enqueuing).toContain(
+      'ev_fill_qcal',
+    );
+  });
+
+  it('reverts registry and cron to the legacy command', async () => {
+    expect((await one(`select public.job_runtime_revert_automation('ev_fill_qcal') r`)).r).toBe(
+      'reverted',
+    );
+    const a = await automation('ev_fill_qcal');
+    expect('job' in a.action).toBe(false);
+    expect(a.action.command).toContain('net.http_post');
+    const cron = await one(`select command from cron.job where jobname = 'ev-fill-qcal'`);
+    expect(
+      String(cron.command).startsWith(
+        "SELECT public.admin_automation_run_begin('ev_fill_qcal', 1);",
+      ),
+    ).toBe(true);
+  });
+});
