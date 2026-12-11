@@ -18,6 +18,7 @@ const ROOT = resolve(__dirname, '../../..');
 const MIG_A = resolve(ROOT, 'supabase/migrations/99991797004762_job_runtime.sql');
 const MIG_B = resolve(ROOT, 'supabase/migrations/99991797004764_job_runtime_event_sources.sql');
 const MIG_C = resolve(ROOT, 'supabase/migrations/99991797007167_job_runtime_source_fills.sql');
+const MIG_D = resolve(ROOT, 'supabase/migrations/99991797008909_job_runtime_scanners.sql');
 const STUBS = resolve(__dirname, 'fixtures/jobRuntimeStubs.sql');
 
 let db: PGlite;
@@ -96,8 +97,23 @@ beforeAll(async () => {
         120000,
       ),
     ],
-    // A per-minute scanner: stays on its legacy path.
-    ['news_fill_rss', 'source-rss-news', legacyCommand('source-rss-news', '{}', 150000)],
+    // Third family (99991797008909): the per-minute scanners.
+    [
+      'news_fill_rss',
+      'source-rss-news',
+      legacyCommand('source-rss-news', '{"max_feeds_per_run":1}', 150000),
+    ],
+    [
+      'prideplaces_weekly_sync',
+      'source-prideplaces',
+      legacyCommand('source-prideplaces', '{"action":"start","batch_size":4}', 115000),
+    ],
+    // Posts once per running scan row with a per-row body: never adopted.
+    [
+      'prideplaces_scan_continue',
+      'source-prideplaces',
+      `select net.http_post(url := 'https://x.supabase.co/functions/v1/source-prideplaces', body := jsonb_build_object('action','continue','run_id',r.id), timeout_milliseconds := 115000) from public.prideplaces_scan_runs r where r.status = 'running'`,
+    ],
   ];
   for (const [slug, , cmd] of seeds) {
     const jobname = slug.replace(/_/g, '-');
@@ -114,13 +130,16 @@ beforeAll(async () => {
   const a = readFileSync(MIG_A, 'utf8');
   const b = readFileSync(MIG_B, 'utf8');
   const c = readFileSync(MIG_C, 'utf8');
+  const d = readFileSync(MIG_D, 'utf8');
   await db.exec(a);
   await db.exec(b);
   await db.exec(c);
+  await db.exec(d);
   // Applied twice on purpose: a migration must compose with itself.
   await db.exec(a);
   await db.exec(b);
   await db.exec(c);
+  await db.exec(d);
 }, 60_000);
 
 afterAll(async () => {
@@ -167,8 +186,35 @@ describe('adoption', () => {
     }
   });
 
-  it('leaves the per-minute scanners on their legacy path', async () => {
-    expect('job' in (await automation('news_fill_rss')).action).toBe(false);
+  it('adopts the per-minute scanner ahead of the default priority', async () => {
+    const a = await automation('news_fill_rss');
+    expect(a.action.job).toEqual({
+      kind: 'invoke_function',
+      function: 'source-rss-news',
+      body: { max_feeds_per_run: 1 },
+      timeout_ms: 150000,
+      priority: 10,
+    });
+    const weekly = await automation('prideplaces_weekly_sync');
+    expect(weekly.action.job.body).toEqual({ action: 'start', batch_size: 4 });
+    expect('priority' in weekly.action.job).toBe(false);
+  });
+
+  it('keeps the per-row prideplaces continuation on its legacy path', async () => {
+    const a = await automation('prideplaces_scan_continue');
+    expect('job' in a.action).toBe(false);
+    expect(a.action.command).toContain('net.http_post');
+  });
+
+  it('gives a scanner job its priority, so it is claimed first', async () => {
+    const id = await enqueue('news_fill_rss');
+    const job = await one(`select priority from public.runtime_jobs where id = $1`, [id]);
+    expect(Number(job.priority)).toBe(10);
+    await db.query(
+      `delete from public.admin_automation_runs where id = (select automation_run_id from public.runtime_jobs where id = $1)`,
+      [id],
+    );
+    await db.query(`delete from public.runtime_jobs where id = $1`, [id]);
   });
 
   it('schedules the tick in tracked form', async () => {
@@ -179,6 +225,11 @@ describe('adoption', () => {
       ),
     ).toBe(true);
     expect(t.command).toContain('WHERE EXISTS');
+    const tick = await one(
+      `select a.schedule reg, j.schedule live from public.admin_automations a
+       join cron.job j on j.jobname = 'job_runtime_tick' where a.slug = 'job_runtime_tick'`,
+    );
+    expect(tick).toEqual({ reg: '30 seconds', live: '30 seconds' });
   });
 });
 

@@ -16,13 +16,10 @@
 -- functions that run in about two minutes -- the same reaper-lag shape the
 -- event sources had.
 --
--- DELIBERATELY NOT IN THIS FAMILY: the every-minute scanners news_fill_rss,
+-- NOT IN THIS FAMILY: the every-minute scanners news_fill_rss,
 -- festival_programme_scan and prideplaces_scan_continue (and its weekly
--- kick-off prideplaces_weekly_sync). Today pg_net fires them every minute
--- whether or not the previous call has finished, so they overlap; the runtime
--- would serialise them (one open job per automation) and record each skipped
--- minute as a 'partial' run. That is a behaviour change on the busiest ingest
--- paths and wants its own measurement, not a side effect of this one.
+-- kick-off prideplaces_weekly_sync). They need a faster tick to keep their
+-- cadence and move separately in 99991797008909.
 --
 -- Three of these commands build their body with
 -- jsonb_build_object('triggered_by', 'cron') instead of a jsonb literal, which
@@ -169,14 +166,11 @@ begin
     raise exception 'P1 failed: runtime-managed source fills not in their adopted state: %', v_bad;
   end if;
 
-  -- P2: the per-minute scanners stay on their legacy path (see the header).
-  select string_agg(slug, ', ') into v_bad
-  from public.admin_automations
-  where slug in ('news_fill_rss','festival_programme_scan',
-                 'prideplaces_scan_continue','prideplaces_weekly_sync')
-    and action ? 'job';
-  if v_bad is not null then
-    raise exception 'P2 failed: per-minute scanners moved onto the runtime: %', v_bad;
+  -- P2: prideplaces_scan_continue posts once per running scan row with a
+  -- per-row body, so it stays on its legacy path (see 99991797008909).
+  if exists (select 1 from public.admin_automations
+             where slug = 'prideplaces_scan_continue' and action ? 'job') then
+    raise exception 'P2 failed: prideplaces_scan_continue was moved onto the runtime';
   end if;
 
   -- P3: the expression arm evaluates only a matched literal expression.

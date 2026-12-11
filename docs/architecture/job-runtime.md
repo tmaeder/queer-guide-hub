@@ -28,7 +28,7 @@ on the 14 `ev_fill_*` event sources over the 14 days before the runtime:
 pg_cron ──► job_enqueue_automation(slug)          pure SQL, exact
               │  inserts runtime_jobs row + admin_automation_runs row ('running')
               ▼
-job_runtime_tick (every minute, only if a job is due)
+job_runtime_tick (every 30 seconds, only if a job is due)
               │  wakes the job-runner edge function
               ▼
 job-runner ──► job_claim()  ──► POST /functions/v1/<fn>  ──► WAIT ──► job_finish()
@@ -109,12 +109,17 @@ Per-job failures only warn there, because auto-pause already acts on them.
     `source_observance_events`, `source_tripsit`
     (`99991797007167_job_runtime_source_fills.sql`). Before: 21 of 134 runs
     closed `partial` over 14 days.
-- **Held back:** the every-minute scanners `news_fill_rss`,
-  `festival_programme_scan`, `prideplaces_scan_continue` (and
-  `prideplaces_weekly_sync`). pg_net lets them overlap today; the runtime
-  allows one open job per automation, so it would serialise them and record
-  each skipped minute as `partial`. Moving them is a behaviour change that
-  needs its own measurement.
+  - the scanners `news_fill_rss` and `festival_programme_scan` (every
+    minute, priority 10 so a batch of daily fills cannot hold them back) and
+    the weekly `prideplaces_weekly_sync`
+    (`99991797008909_job_runtime_scanners.sql`). Each call takes a few
+    seconds (p90 4.6s and 6.5s), so one open job per automation does not slow
+    them. The same migration moved the tick from every minute to every 30
+    seconds: with a one-minute tick, a job enqueued just after the tick waits
+    a minute, and the next minute's enqueue is skipped, halving the scan rate.
+- **Not adopted:** `prideplaces_scan_continue`. It posts once per running
+  scan row, with that row's `run_id` in the body, and only while a scan is
+  running. That is not one fixed call, so it needs its own job kind.
 - **Next:** adopt the rest of the HTTP-dispatching automations, family by
   family, comparing each family's partial rate and duration before and after.
 - **Later:**
