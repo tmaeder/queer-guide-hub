@@ -34,7 +34,11 @@ function latestDefinition(name, before) {
     // Recovered pg_get_functiondef output can have that shape; terminate it
     // before concatenating definitions rather than returning an empty slice.
     const terminator = source.indexOf(';', end + header[1].length);
-    return terminator < 0 ? source.slice(start).trimEnd() + ';' : source.slice(start, terminator + 1);
+    const definition = terminator < 0 ? source.slice(start).trimEnd() + ';' : source.slice(start, terminator + 1);
+    // Recovered live definitions can sort before the policy's future-dated
+    // filename while already containing its one-time transformation.
+    if (before && /\b(?:v_gap_before|merge_gap_patch)\b/i.test(definition)) continue;
+    return definition;
   }
   throw new Error('Missing function ' + name);
 }
