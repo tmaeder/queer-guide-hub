@@ -107,22 +107,27 @@ describe('UserDirectoryGrid', () => {
     expect(screen.getByText('2 people')).toBeInTheDocument();
   });
 
-  it('shows pronouns, age and place to members, and none of it to visitors', () => {
+  it('shows gender, pronouns, age, place and occupation to members, and none of it to visitors', () => {
     const profile = {
       user_id: 'u1',
       display_name: 'Alex',
       pronouns: 'they/them',
       age_range: '26-35',
       location: 'Berlin',
+      gender_identity: 'Non-binary',
+      occupation: 'Nurse',
     };
     const { unmount } = renderGrid([profile], { isAuthed: true });
-    expect(screen.getByText('they/them · 26-35')).toBeInTheDocument();
+    expect(screen.getByText('Non-binary · they/them · 26-35')).toBeInTheDocument();
     expect(screen.getByText('Berlin')).toBeInTheDocument();
+    expect(screen.getByText('Nurse')).toBeInTheDocument();
     unmount();
     renderGrid([profile], { isAuthed: false });
     expect(screen.getByText('Alex')).toBeInTheDocument();
-    expect(screen.queryByText('they/them · 26-35')).not.toBeInTheDocument();
+    expect(screen.queryByText(/they\/them/)).not.toBeInTheDocument();
     expect(screen.queryByText('Berlin')).not.toBeInTheDocument();
+    expect(screen.queryByText('Nurse')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Non-binary/)).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Message' })).not.toBeInTheDocument();
   });
 
