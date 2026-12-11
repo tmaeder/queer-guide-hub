@@ -46,6 +46,7 @@ const SEED = {
   partnerId: 'e2e00002-0000-4000-8000-000000000002',
   mailOpenId: 'e2e00000-0000-4000-8000-0000000000c4',
   mailDeleteId: 'e2e00000-0000-4000-8000-0000000000c5',
+  notificationId: 'e2e00000-0000-4000-8000-0000000000c3',
   partnerMessage: 'Seeded E2E partner message',
   mailOpen: 'E2E seeded inbound — open me',
   mailDelete: 'E2E seeded inbound — delete me',
@@ -168,6 +169,7 @@ test.describe('/messages — unified inbox (signed in)', () => {
         ownerId: SEED.ownerId,
         conversationId: SEED.conversationId,
         mailIds: [SEED.mailOpenId, SEED.mailDeleteId],
+        notificationId: SEED.notificationId,
       }),
     );
     await page.addInitScript(() => {
@@ -650,14 +652,19 @@ test.describe('/messages — unified inbox (signed in)', () => {
     await expect(page.getByText(SEED.mailDelete)).toHaveCount(0, { timeout: 15_000 });
   });
 
-  test('alerts: seeded notification shows its Open action', async ({ page }) => {
+  // Since f692ce9 a notification with a target opens it directly, like the
+  // header popover; the detail card is kept only for targetless ones.
+  test('alerts: tapping a seeded notification opens its target', async ({ page }) => {
     await gotoInbox(page);
     await tab(page, /^updates\b/i).click();
     const item = await requireRailItem(page, SEED.notification);
     await item.click();
-    const open = page.getByRole('link', { name: /^open$/i });
-    await expect(open).toBeVisible({ timeout: 15_000 });
-    await expect(open).toHaveAttribute('href', /\/events/);
+    await expect(page).toHaveURL(/\/events(?:[/?#]|$)/, { timeout: 15_000 });
+    // Marking it read is intercepted (unread seeds only); any other write
+    // fails afterEach's blockedWrites check.
+    expect(
+      fixtureGuards.get(page)?.notificationReads.every((id) => id === SEED.notificationId),
+    ).toBe(true);
   });
 
   test('responsive: selecting an item swaps the rail for the detail pane on mobile', async ({
@@ -665,15 +672,17 @@ test.describe('/messages — unified inbox (signed in)', () => {
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await gotoInbox(page);
-    await tab(page, /^updates\b/i).click();
-    const item = await requireRailItem(page, SEED.notification);
+    // A notification with a target now navigates away instead of opening a
+    // pane, so use the seeded mail, which still opens in the detail pane.
+    await tab(page, /^mail\b/i).click();
+    const item = await requireRailItem(page, SEED.mailOpen);
     await item.click();
-    // Detail pane shows the notification + a mobile Back control.
+    // Detail pane shows the email + a mobile Back control.
     // Exact match avoids colliding with the global "Contribute to Queer Guide" FAB (…back).
     const back = page.getByRole('button', { name: 'Back', exact: true });
     await expect(back).toBeVisible({ timeout: 15_000 });
     await back.click();
     // Rail returns: the filter tabs are visible again.
-    await expect(tab(page, /^updates\b/i)).toBeVisible();
+    await expect(tab(page, /^mail\b/i)).toBeVisible();
   });
 });
