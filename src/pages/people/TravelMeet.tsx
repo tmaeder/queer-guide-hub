@@ -15,6 +15,7 @@ import {
   type GeoSelection,
 } from '@/components/trips/create/CityCountryAutocomplete';
 import { MeetOpportunities } from '@/components/meet/MeetOpportunities';
+import { SimilarMembersRail } from '@/components/people/SimilarMembersRail';
 import { TravelMeetCard } from '@/components/travel-meet/TravelMeetCard';
 import {
   TravelMeetComposer,
@@ -420,6 +421,7 @@ export function TravelMeetExperience({ resolvedCityId }: { resolvedCityId?: stri
       }
     >
       <div className="flex flex-col gap-8">
+        {user && <SimilarMembersRail variant="full" />}
         {notice && (
           <p role="status" className="rounded-element bg-surface-container p-4">
             {notice}
