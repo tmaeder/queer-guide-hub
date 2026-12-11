@@ -82,3 +82,32 @@ constraint on `fingerprint` and are silently ignored.
 - Trusted-sender list is currently `config.email_trusted_senders`
   (free-form). Convert to a typed table when the partner programme
   ships.
+
+## Public contact mail routing (2026-12-11)
+
+The apex Cloudflare catch-all runs `queer-guide-worker-travel-inbox`. Its
+`PUBLIC_ADMIN_LOCAL_PARTS` list routes public role addresses to the existing
+admin Email Ingestions screen (`/admin/pipelines?tab=sources&sub=email`), before
+username resolution. This includes every address found in published CMS pages
+and translations: accessibility, bugs, dmca, hello, legal, partnerships, press,
+privacy, safety, security, support, and values. Contact, info and standard
+operational aliases are also covered. Plus tags and case variants resolve to
+the same canonical role address.
+
+`info@queer.guide` has an explicit Cloudflare rule targeting this same worker.
+`ingest@queer.guide` retains its separate `email-ingest` extraction worker.
+Personal user addresses and trip subdomain routes retain their existing flows.
+
+Role messages are stored in admin-only `email_ingestions` with
+`status='no_content'`: this means no event/venue extraction, not an empty email.
+Sender, recipient, subject, text and HTML are retained. Original MIME, including
+attachments, is stored privately at `admin-inbound-email/<id>.eml` in the
+`queer-guide-private-images` R2 bucket. Its path and attachment metadata appear
+in `ai_extraction`. Storage/database failures propagate for SMTP retry. Stable
+IDs deduplicate retries separately for each recipient. The 5 MB message cap and
+60 messages per sender/recipient/hour protect intake.
+
+Verification: 69 worker tests and TypeScript passed. Real SMTP checks from an
+external mailbox delivered to all 14 published/contact addresses, confirmed in
+production `email_ingestions`, each with a private original-message path.
+Worker deployment: `6e1feffa-94e3-42a0-9cc5-b5416ff91863`.

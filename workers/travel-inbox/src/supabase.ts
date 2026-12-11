@@ -22,13 +22,14 @@ export class SupabaseClient {
     };
   }
 
-  async countRecentTestMail(recipient: string): Promise<number> {
+  async countRecentTestMail(recipient: string, sender?: string): Promise<number> {
     const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
     const query = new URLSearchParams({
       select: 'id',
       to_address: `eq.${recipient}`,
       received_at: `gte.${since}`,
     });
+    if (sender) query.set('from_address', `eq.${sender}`);
     const response = await fetch(`${this.url}/rest/v1/email_ingestions?${query}`, {
       method: 'HEAD',
       headers: this.headers({ prefer: 'count=exact' }),
@@ -46,6 +47,8 @@ export class SupabaseClient {
     from_address: string;
     subject: string;
     body_text: string | null;
+    body_html?: string | null;
+    ai_extraction?: Record<string, unknown>;
   }): Promise<void> {
     const response = await fetch(`${this.url}/rest/v1/email_ingestions`, {
       method: 'POST',

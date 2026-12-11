@@ -11,9 +11,9 @@
  * Because the address is guessable, NOTHING auto-commits: every booking lands
  * as 'pending' and the user Approves / Rejects it in the feed.
  *
- * Role mailboxes (submit@, tip@, press@, bug@, feedback@, …) are handled by
- * their own Email Routing rules and never reach this catch-all worker; we also
- * hard-drop them here as defense in depth. Unknown/reserved local-parts are
+ * Public role addresses are stored in the admin Email Ingestions inbox without
+ * AI extraction. The original MIME is retained in private R2 storage.
+ * Unknown/reserved local-parts are
  * dropped silently — we never bounce, to avoid leaking which usernames exist.
  */
 
@@ -104,7 +104,23 @@ export async function sweepAttachments(bucket: R2Bucket, sb: SupabaseClient): Pr
 // inbox even if an email somehow reaches this worker. Reserved usernames have
 // no profile, so `user_id_for_username` already returns null for them — this is
 // belt-and-suspenders plus it skips a needless DB round-trip.
+export const PUBLIC_ADMIN_LOCAL_PARTS = [
+  'abuse', 'accessibility', 'admin', 'bug', 'bugs', 'contact', 'dmca',
+  'feedback', 'hello', 'help', 'info', 'legal', 'partnerships', 'press',
+  'privacy', 'safety', 'security', 'submit', 'support', 'tip', 'values',
+  'postmaster', 'webmaster',
+] as const;
+
+export function publicAdminAddress(address: string, domain: string): string | null {
+  const match = address.trim().toLowerCase().match(/^([^@+]+)(?:\+[^@]*)?@([^@]+)$/);
+  if (!match || match[2] !== domain.toLowerCase()) return null;
+  return (PUBLIC_ADMIN_LOCAL_PARTS as readonly string[]).includes(match[1]!)
+    ? `${match[1]}@${domain.toLowerCase()}`
+    : null;
+}
+
 const RESERVED_LOCAL_PARTS = new Set([
+  ...PUBLIC_ADMIN_LOCAL_PARTS,
   'submit', 'tip', 'press', 'bug', 'feedback', 'info', 'hello', 'contact',
   'support', 'admin', 'noreply', 'no-reply', 'postmaster', 'hostmaster',
   'webmaster', 'abuse', 'mail', 'security', 'root', 'system', 'api', 'help',
@@ -175,32 +191,43 @@ export default {
     env: Env,
     _ctx: ExecutionContext,
   ): Promise<void> {
+    const adminAddress = publicAdminAddress(message.to, env.INBOX_DOMAIN);
     const isAdminTestMail = message.to.trim().toLowerCase() === ADMIN_TEST_ADDRESS;
+    const adminRecipient = adminAddress ?? ADMIN_TEST_ADDRESS;
     const username = extractLocalPart(message.to, env.INBOX_DOMAIN);
-    if (!username && !isAdminTestMail) return; // drop silently
+    if (!username && !isAdminTestMail && !adminAddress) return; // drop silently
 
     const maxRaw = Number(env.MAILBOX_MAX_RAW_BYTES || '5242880');
-    if (typeof message.rawSize === 'number' && message.rawSize > maxRaw) return;
+    if (typeof message.rawSize === 'number' && message.rawSize > maxRaw) {
+      if (adminAddress) message.setReject?.('Message exceeds 5 MB limit');
+      return;
+    }
 
     const sb = new SupabaseClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
 
-    if (isAdminTestMail) {
-      const recent = await sb.countRecentTestMail(ADMIN_TEST_ADDRESS);
-      if (recent >= Number(env.MAILBOX_HOURLY_LIMIT || '60')) return;
+    if (isAdminTestMail || adminAddress) {
+      const recent = await sb.countRecentTestMail(
+        adminRecipient, adminAddress ? message.from : undefined,
+      );
+      if (recent >= Number(env.MAILBOX_HOURLY_LIMIT || '60')) {
+        if (adminAddress) throw new Error('Admin email sender rate limit reached; retry later');
+        return;
+      }
 
       const raw = await readStream(message.raw);
-      if (raw.byteLength > maxRaw) return;
+      if (raw.byteLength > maxRaw) {
+        if (adminAddress) message.setReject?.('Message exceeds 5 MB limit');
+        return;
+      }
 
       const mime = await PostalMime.parse(raw);
       const envelopeFrom = message.from.trim();
       // The Message-ID stays stable even when a retry adds new transport headers.
       const digest = await crypto.subtle.digest(
         'SHA-256',
-        mime.messageId
-          ? new TextEncoder().encode(
-              JSON.stringify([ADMIN_TEST_ADDRESS, envelopeFrom, mime.messageId]),
-            )
-          : raw,
+        new TextEncoder().encode(JSON.stringify([
+          adminRecipient, envelopeFrom, mime.messageId || new TextDecoder().decode(raw),
+        ])),
       );
       const hex = bytesToPgHex(new Uint8Array(digest)).slice(2, 34);
       const id = [
@@ -210,9 +237,30 @@ export default {
         hex.slice(16, 20),
         hex.slice(20),
       ].join('-');
+      const rawPath = adminAddress ? `admin-inbound-email/${id}.eml` : null;
+      if (rawPath) {
+        if (!env.PRIVATE_IMAGES) throw new Error('Private email storage unavailable');
+        await env.PRIVATE_IMAGES.put(rawPath, raw, {
+          httpMetadata: { contentType: 'message/rfc822' },
+        });
+      }
       await sb.insertTestMail({
         id,
-        to_address: ADMIN_TEST_ADDRESS,
+        to_address: adminRecipient,
+        ...(adminAddress ? {
+          body_html: mime.html?.replace(/\0/g, '') || null,
+          ai_extraction: {
+            source: 'public_admin_email',
+            envelope_to: message.to,
+            raw_storage_path: rawPath,
+            attachments: mime.attachments.map((attachment) => ({
+              filename: attachment.filename, content_type: attachment.mimeType,
+              size_bytes: typeof attachment.content === 'string'
+                ? new TextEncoder().encode(attachment.content).byteLength
+                : attachment.content.byteLength,
+            })),
+          },
+        } : {}),
         from_address: envelopeFrom,
         subject: mime.subject?.trim().replace(/\0/g, '').slice(0, 998) || '(no subject)',
         body_text: capText(
