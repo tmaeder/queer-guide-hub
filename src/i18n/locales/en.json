@@ -4151,11 +4151,7 @@
       "title": "Push notifications on this device",
       "body": "Get a browser notification 30 minutes before each reservation, and again when passport or visa dates get close.",
       "turnOn": "Turn on",
-      "turnOff": "Turn off",
-      "dm": {
-        "title": "Direct messages",
-        "body": "Notify me when someone sends me a message."
-      }
+      "turnOff": "Turn off"
     },
     "forwarding": {
       "title": "Your queer.guide email",
@@ -4190,7 +4186,7 @@
       },
       "notifications": {
         "title": "Notifications",
-        "description": "What we send to your device and inbox."
+        "description": "What reaches your inbox, this device and your email."
       },
       "travel": {
         "title": "Travel",
@@ -5062,19 +5058,14 @@
     },
     "inbox": {
       "likes": {
-        "title": "Likes on my posts",
-        "body": "Show in my inbox when someone likes a post of mine."
+        "title": "Likes on my posts"
       },
       "comments": {
-        "title": "Comments on my posts",
-        "body": "Show in my inbox when someone comments on a post of mine."
+        "title": "Comments on my posts"
       },
       "mentions": {
-        "title": "Mentions and replies",
-        "body": "Show in my inbox when someone mentions me in a post or comment, or replies to my comment."
+        "title": "Mentions and replies"
       },
-      "title": "Post notifications",
-      "description": "What shows up in your inbox. Email is set below.",
       "error": "That change did not save. Try again."
     },
     "leave": {
@@ -5118,6 +5109,42 @@
       "intimateNone": "Intimate profile: not set up.",
       "intimateOn": "Intimate profile: visible to opted-in 18+ members.",
       "intimateOff": "Intimate profile: hidden."
+    },
+    "notifications": {
+      "caption": "Notifications by event and channel",
+      "cellLabel": "{{event}}: {{channel}}",
+      "channels": {
+        "inbox": "Inbox",
+        "push": "This device",
+        "email": "Email"
+      },
+      "groups": {
+        "posts": "Your posts"
+      },
+      "rows": {
+        "messages": "New messages",
+        "messagesHint": "Email is one daily digest of unread messages.",
+        "reminders": "Reservation and document reminders",
+        "tripInvites": "Trip invitations",
+        "tripUpdates": "Changes to my trips",
+        "eventUpdates": "Changes to events I joined",
+        "groupMentions": "Mentioned in a group post",
+        "groupComments": "Replies in my groups",
+        "communityComments": "Replies in the community",
+        "groupInvitations": "Group invitations",
+        "groupRequests": "Answers to my join requests",
+        "business": "Businesses I represent",
+        "contributions": "Decisions on my contributions",
+        "payments": "Payment confirmations"
+      },
+      "push": {
+        "on": "On. Choose what comes through above.",
+        "off": "Off. Turn it on to use the This device column."
+      },
+      "quietInvalid": "Quiet hours need different start and end times. Not saved yet.",
+      "emailLoadError": "Email settings could not load, so the Email column is off for now.",
+      "conflict": "Your email settings changed in another session. They are reloaded; make your change again.",
+      "saved": "Saved."
     }
   },
   "map": {
@@ -8051,11 +8078,8 @@
     },
     "saved": "Email preferences saved",
     "saveError": "Could not save email preferences. Please retry.",
-    "title": "Email updates",
-    "description": "Choose your activity emails and updates. Essential account and service emails remain available.",
     "loading": "Loading email preferences…",
     "loadError": "Email preferences could not load.",
-    "activity": "Activity emails",
     "dmDigest": "Email me a daily unread-message digest",
     "tripInvites": "Email me when I receive a trip invitation",
     "groupMentions": "Email me when I am mentioned in a group post",
@@ -8065,9 +8089,6 @@
     "quietEnd": "Quiet hours end",
     "activityBudget": "All optional activity emails share a limit of one email per UTC day. Essential account emails remain available.",
     "dmPrivacy": "Push notifications are controlled separately. Message text, group names and trip details stay in the app.",
-    "saveDelivery": "Save activity email settings",
-    "conflict": "These settings changed in another session. Reload before saving.",
-    "reload": "Reload email settings",
     "topics": "Newsletters and updates",
     "availability": "Newsletter delivery is not available yet. You can confirm your subscription and save your choices now.",
     "confirm": "Check your inbox and confirm your subscription. Unconfirmed subscriptions receive no newsletters.",

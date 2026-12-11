@@ -3911,11 +3911,7 @@
       "title": "此设备上的推送通知",
       "body": "在每次预订前 30 分钟收到浏览器通知，以及护照或签证即将到期时再次提醒。",
       "turnOn": "开启",
-      "turnOff": "关闭",
-      "dm": {
-        "title": "私信",
-        "body": "有人给我发消息时通知我。"
-      }
+      "turnOff": "关闭"
     },
     "forwarding": {
       "title": "[ZH] Your queer.guide email",
@@ -3950,7 +3946,7 @@
       },
       "notifications": {
         "title": "通知",
-        "description": "我们发送到你设备和邮箱的内容。"
+        "description": "会送到收件箱、此设备和邮箱的通知。"
       },
       "travel": {
         "title": "旅行",
@@ -4822,19 +4818,14 @@
     },
     "inbox": {
       "likes": {
-        "title": "我的帖子收到的赞",
-        "body": "有人赞了我的帖子时，在收件箱中显示。"
+        "title": "我的帖子收到的赞"
       },
       "comments": {
-        "title": "我的帖子收到的评论",
-        "body": "有人评论了我的帖子时，在收件箱中显示。"
+        "title": "我的帖子收到的评论"
       },
       "mentions": {
-        "title": "提及和回复",
-        "body": "有人在帖子或评论中提及我，或回复我的评论时，在收件箱中显示。"
+        "title": "提及和回复"
       },
-      "title": "帖子通知",
-      "description": "收件箱中显示的内容。邮件在下方设置。",
       "error": "此更改未保存。请重试。"
     },
     "leave": {
@@ -4878,6 +4869,42 @@
       "intimateNone": "私密资料：未设置。",
       "intimateOn": "私密资料：已加入的 18+ 成员可见。",
       "intimateOff": "私密资料：隐藏。"
+    },
+    "notifications": {
+      "caption": "按事件和渠道划分的通知",
+      "cellLabel": "{{event}}：{{channel}}",
+      "channels": {
+        "inbox": "收件箱",
+        "push": "此设备",
+        "email": "邮件"
+      },
+      "groups": {
+        "posts": "你的帖子"
+      },
+      "rows": {
+        "messages": "新消息",
+        "messagesHint": "邮件每天汇总一次未读消息。",
+        "reminders": "预订和证件提醒",
+        "tripInvites": "行程邀请",
+        "tripUpdates": "我的行程变更",
+        "eventUpdates": "我参加的活动变更",
+        "groupMentions": "在群组帖子中被提及",
+        "groupComments": "我的群组中的回复",
+        "communityComments": "社区中的回复",
+        "groupInvitations": "群组邀请",
+        "groupRequests": "我的加入申请的结果",
+        "business": "我代表的商家",
+        "contributions": "关于我的贡献的决定",
+        "payments": "付款确认"
+      },
+      "push": {
+        "on": "已开启。在上方选择接收哪些通知。",
+        "off": "已关闭。开启后才能使用\"此设备\"一栏。"
+      },
+      "quietInvalid": "安静时段的开始和结束时间必须不同。尚未保存。",
+      "emailLoadError": "无法加载邮件设置，因此\"邮件\"一栏暂时无法使用。",
+      "conflict": "你的邮件设置已在另一个会话中更改。已重新加载，请再改一次。",
+      "saved": "已保存。"
     }
   },
   "map": {
@@ -8085,11 +8112,8 @@
     },
     "saved": "电子邮件偏好已保存",
     "saveError": "无法保存电子邮件偏好。请重试。",
-    "title": "电子邮件更新",
-    "description": "选择你的动态邮件和更新。重要的账户和服务邮件仍会发送。",
     "loading": "正在加载电子邮件偏好…",
     "loadError": "无法加载电子邮件偏好。",
-    "activity": "动态邮件",
     "dmDigest": "每天给我发送未读消息摘要",
     "tripInvites": "收到旅行邀请时给我发邮件",
     "groupMentions": "在群组帖子中被提及时给我发邮件",
@@ -8099,9 +8123,6 @@
     "quietEnd": "安静时段结束",
     "activityBudget": "所有可选的动态邮件共享每个 UTC 日一封的上限。重要的账户邮件仍会发送。",
     "dmPrivacy": "推送通知单独设置。消息内容、群组名称和旅行详情只保留在应用内。",
-    "saveDelivery": "保存动态邮件设置",
-    "conflict": "这些设置已在另一个会话中更改。保存前请重新加载。",
-    "reload": "重新加载邮件设置",
     "topics": "通讯与更新",
     "availability": "通讯发送功能尚未开放。你现在可以确认订阅并保存选择。",
     "confirm": "请查看收件箱并确认订阅。未确认的订阅不会收到通讯。",

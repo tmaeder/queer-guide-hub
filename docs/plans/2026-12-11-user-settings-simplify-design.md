@@ -177,7 +177,12 @@ tier progress), membership (when the flag is on), download your data, delete acc
 
 ## Phases
 
-Status: P0 shipped in #6457. P1 in progress. The Account section keeps the `/settings/data` slug:
+Status: P0 shipped in #6457, P1 in #6462, the P2 overviews (Also shared, the Privacy split, the Dating
+status line) in #6464. P2 Notifications table: this PR. Two changes from the table above: sign-in
+alerts stay in Security's "Staying safe" (a safety switch, and Notifications does not save
+`privacy_settings`), and newsletters keep a button, because subscribing sends a confirmation email and
+must be one deliberate action. Still to do in P2: save-on-change in Travel, one Save bar on Dating.
+P1 note: The Account section keeps the `/settings/data` slug:
 `/settings/account` already redirects to Security for old username/password links, so reusing that
 name would send those links to the wrong place.
 
