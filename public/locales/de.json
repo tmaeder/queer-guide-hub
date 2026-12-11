@@ -2406,6 +2406,7 @@
     "share": "Profil teilen",
     "report": "Profil melden",
     "joined": "Dabei seit {{date}}",
+    "age": "{{age}} Jahre",
     "editAvatar": "Avatar ändern",
     "lensHidden": "Dieses Profil ist in dieser Ansicht nicht sichtbar. Wechsle zu „Du“, um weiter zu bearbeiten.",
     "sections": "Profilbereiche",
@@ -4200,6 +4201,8 @@
       "detailsTitle": "Details",
       "locationPlaceholder": "Stadt, Land",
       "dateOfBirth": "Geburtsdatum (18+)",
+      "showAge": "Mein Alter im Profil anzeigen",
+      "showAgeHint": "Nur das Alter wird gezeigt, nie dein Geburtsdatum.",
       "occupation": "Beruf",
       "occupationPlaceholder": "Wähle einen aus oder gib deinen eigenen ein",
       "education": "Ausbildung"

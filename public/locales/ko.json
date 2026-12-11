@@ -2223,6 +2223,7 @@
     "share": "프로필 공유",
     "report": "프로필 신고",
     "joined": "{{date}} 가입",
+    "age": "{{age}}세",
     "editAvatar": "아바타 변경",
     "lensHidden": "이 보기에서는 프로필이 보이지 않습니다. 계속 편집하려면 나로 전환하세요.",
     "sections": "프로필 섹션",
@@ -4200,6 +4201,8 @@
       "detailsTitle": "세부 정보",
       "locationPlaceholder": "도시, 국가",
       "dateOfBirth": "생년월일 (18세 이상)",
+      "showAge": "프로필에 내 나이 표시",
+      "showAgeHint": "나이만 표시되며 생년월일은 표시되지 않습니다.",
       "occupation": "직업",
       "occupationPlaceholder": "하나를 고르거나 직접 입력하세요",
       "education": "학력"

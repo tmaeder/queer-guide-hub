@@ -2223,6 +2223,7 @@
     "share": "Partilhar perfil",
     "report": "Denunciar perfil",
     "joined": "Aderiu em {{date}}",
+    "age": "{{age}} anos",
     "editAvatar": "Mudar avatar",
     "lensHidden": "Este perfil não está visível nesta vista. Muda para Tu para continuar.",
     "sections": "Secções do perfil",
@@ -4200,6 +4201,8 @@
       "detailsTitle": "Detalhes",
       "locationPlaceholder": "Cidade, país",
       "dateOfBirth": "Data de nascimento (18+)",
+      "showAge": "Mostrar minha idade no perfil",
+      "showAgeHint": "Só a sua idade aparece, nunca a data de nascimento.",
       "occupation": "Profissão",
       "occupationPlaceholder": "Escolha uma ou digite a sua",
       "education": "Formação"

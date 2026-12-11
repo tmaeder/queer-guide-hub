@@ -2223,6 +2223,7 @@
     "share": "分享个人资料",
     "report": "举报个人资料",
     "joined": "{{date}} 加入",
+    "age": "{{age}}岁",
     "editAvatar": "更换头像",
     "lensHidden": "此视图下看不到该资料。切换到“你”以继续编辑。",
     "sections": "个人资料分区",
@@ -4200,6 +4201,8 @@
       "detailsTitle": "详细信息",
       "locationPlaceholder": "城市，国家",
       "dateOfBirth": "出生日期（18岁以上）",
+      "showAge": "在个人资料中显示我的年龄",
+      "showAgeHint": "只显示年龄，不显示出生日期。",
       "occupation": "职业",
       "occupationPlaceholder": "选择一个或自行输入",
       "education": "教育背景"

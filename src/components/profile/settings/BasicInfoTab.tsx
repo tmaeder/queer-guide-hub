@@ -2,6 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ClipboardList, PenLine, Quote, User as UserIcon } from '@/components/icons';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Checkbox } from '@/components/ui/checkbox';
 import { SocialLinksManager } from '@/components/profile/SocialLinksManager';
 import { LocationAutocomplete } from '@/components/ui/location-autocomplete';
 import { PronounCombobox } from '@/components/ui/pronoun-combobox';
@@ -19,7 +20,7 @@ interface BasicInfoTabProps {
   user: User;
   onChange: (field: string, value: string) => void;
   onPronounTagsChange: (tags: string[]) => void;
-  /** Unused since pronoun visibility moved to Privacy; kept for existing callers. */
+  /** Writes privacy_settings keys (used for the age opt-in under the date of birth). */
   onPrivacyChange?: (field: string, value: string | boolean) => void;
 }
 
@@ -29,6 +30,7 @@ export function BasicInfoTab({
   user,
   onChange,
   onPronounTagsChange,
+  onPrivacyChange,
 }: BasicInfoTabProps) {
   const { t } = useTranslation();
   const minAgeDate = getMinAgeDate();
@@ -154,6 +156,31 @@ export function BasicInfoTab({
               max={minAgeDate.toISOString().split('T')[0]}
               min="1900-01-01"
             />
+            <label
+              htmlFor="show_age"
+              className="mt-1 flex items-start gap-2 text-sm aria-disabled:opacity-60"
+              aria-disabled={!formData.date_of_birth}
+            >
+              <Checkbox
+                id="show_age"
+                className="mt-0.5"
+                checked={
+                  !!formData.date_of_birth && formData.privacy_settings?.age_visibility === 'public'
+                }
+                disabled={!formData.date_of_birth || !onPrivacyChange}
+                onCheckedChange={(c) =>
+                  onPrivacyChange?.('age_visibility', c === true ? 'public' : 'private')
+                }
+              />
+              <span>
+                {t('settings.basicInfo.showAge', { defaultValue: 'Show my age on my profile' })}
+                <span className="block text-13 text-muted-foreground">
+                  {t('settings.basicInfo.showAgeHint', {
+                    defaultValue: 'Only your age is shown, never your date of birth.',
+                  })}
+                </span>
+              </span>
+            </label>
           </div>
           <div className="flex flex-col gap-1">
             <Label htmlFor="occupation">

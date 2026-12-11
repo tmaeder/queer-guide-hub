@@ -22,6 +22,8 @@ interface PublicProfileData {
   privacy_settings?: Record<string, unknown>;
   verified_identity?: boolean;
   age_range?: string;
+  /** Whole years; only present when the member opted in (privacy_settings.age_visibility). */
+  age?: number;
   phone?: string;
   gender_identity?: string;
   sexual_orientation?: string;
@@ -65,7 +67,7 @@ export function useSecurePublicProfile(targetUserId?: string) {
 
       // For public profiles, use the secure function
       const { data, error } = await supabase.rpc('get_public_profile_safe', {
-        target_user_id: userId
+        target_user_id: userId,
       });
 
       if (error) {
@@ -97,10 +99,10 @@ export function useSecurePublicProfile(targetUserId?: string) {
 
   const canViewSensitiveField = (fieldName: string) => {
     if (!profile || !user) return false;
-    
+
     // Users can always see their own data
     if (profile.user_id === user.id) return true;
-    
+
     // Check privacy settings for the specific field
     const privacyField = `${fieldName}_public`;
     return profile.privacy_settings?.[privacyField] === true;
@@ -112,6 +114,6 @@ export function useSecurePublicProfile(targetUserId?: string) {
     error,
     canViewSensitiveField,
     refetchProfile: () => fetchSecureProfile(targetUserId),
-    isOwnProfile: user?.id === targetUserId
+    isOwnProfile: user?.id === targetUserId,
   };
 }

@@ -2227,6 +2227,7 @@
     "share": "Partager le profil",
     "report": "Signaler le profil",
     "joined": "Membre depuis {{date}}",
+    "age": "{{age}} ans",
     "editAvatar": "Changer d’avatar",
     "lensHidden": "Ce profil n’est pas visible dans cette vue. Passe sur Toi pour continuer.",
     "sections": "Sections du profil",
@@ -4204,6 +4205,8 @@
       "detailsTitle": "Détails",
       "locationPlaceholder": "Ville, pays",
       "dateOfBirth": "Date de naissance (18+)",
+      "showAge": "Afficher mon âge sur mon profil",
+      "showAgeHint": "Seul ton âge est affiché, jamais ta date de naissance.",
       "occupation": "Profession",
       "occupationPlaceholder": "Choisis-en une ou saisis la tienne",
       "education": "Formation"

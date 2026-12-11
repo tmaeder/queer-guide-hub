@@ -1506,6 +1506,7 @@
     "share": "Share profile",
     "report": "Report profile",
     "joined": "Joined {{date}}",
+    "age": "{{age}} years",
     "editAvatar": "Change avatar",
     "lensHidden": "This profile isn’t visible in this view. Switch to You to continue editing.",
     "sections": "Profile sections",
@@ -4451,6 +4452,8 @@
       "detailsTitle": "Details",
       "locationPlaceholder": "City, country",
       "dateOfBirth": "Date of birth (18+)",
+      "showAge": "Show my age on my profile",
+      "showAgeHint": "Only your age is shown, never your date of birth.",
       "occupation": "Occupation",
       "occupationPlaceholder": "Pick one or type your own",
       "education": "Education"

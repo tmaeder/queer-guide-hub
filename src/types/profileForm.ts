@@ -34,6 +34,12 @@ export interface PrivacySettings {
   decorate_avatar?: boolean;
   /** Who sees location (default public). */
   location_visibility?: string;
+  /**
+   * Show the age (never the date of birth) on the profile: 'public' = shown to
+   * everyone who may see the profile, anything else = hidden (default). An
+   * explicit opt-in, deliberately left out of the Privacy tab's grouped levels.
+   */
+  age_visibility?: string;
   /** Who sees website + social links (default friends). */
   contact_visibility?: string;
   /** Who sees interests, occupation, education (default community). */
@@ -122,6 +128,7 @@ const DEFAULT_PRIVACY: PrivacySettings = {
   contact_visibility: 'friends',
   interests_visibility: 'community',
   birthday_visibility: 'private',
+  age_visibility: 'private',
 };
 
 function str(val: unknown): string {

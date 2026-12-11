@@ -2223,6 +2223,7 @@
     "share": "プロフィールを共有",
     "report": "プロフィールを報告",
     "joined": "{{date}}に参加",
+    "age": "{{age}}歳",
     "editAvatar": "アバターを変更",
     "lensHidden": "この表示ではプロフィールは見えません。「あなた」に切り替えて編集を続けてください。",
     "sections": "プロフィールのセクション",
@@ -4200,6 +4201,8 @@
       "detailsTitle": "詳細",
       "locationPlaceholder": "都市、国",
       "dateOfBirth": "生年月日（18歳以上）",
+      "showAge": "プロフィールに年齢を表示する",
+      "showAgeHint": "表示されるのは年齢だけで、生年月日は表示されません。",
       "occupation": "職業",
       "occupationPlaceholder": "選ぶか自分で入力",
       "education": "学歴"
