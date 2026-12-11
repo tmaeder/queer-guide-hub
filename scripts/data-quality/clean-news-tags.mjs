@@ -17,7 +17,7 @@
 //
 // IMPORTANT — disk-constrained DB: news search_documents do NOT index tags
 // (search_documents_index_news builds tsv/facets from title/category/excerpt
-// only), so the AFTER trigger trg_search_documents_news can be safely disabled
+// only), so the AFTER UPDATE trigger trg_search_documents_news_upd can be safely disabled
 // for the duration to avoid churning the search_documents/HNSW table. Pass
 // --disable-search-trigger to do that (recommended for the initial full pass);
 // the script re-enables it, reindexes any rows touched during the window, and
@@ -85,7 +85,7 @@ if (!AUDIT_ONLY) {
   let windowStart
   if (DISABLE_TRG) {
     const [r] = await sql(
-      `ALTER TABLE public.news_articles DISABLE TRIGGER trg_search_documents_news; SELECT now() AS t;`,
+      `ALTER TABLE public.news_articles DISABLE TRIGGER trg_search_documents_news_upd; SELECT now() AS t;`,
     )
     windowStart = r.t
     console.log(`search trigger disabled at ${windowStart}`)
@@ -104,7 +104,7 @@ if (!AUDIT_ONLY) {
     console.log(`done — ${total} articles normalized`)
   } finally {
     if (DISABLE_TRG) {
-      await sql(`ALTER TABLE public.news_articles ENABLE TRIGGER trg_search_documents_news;`)
+      await sql(`ALTER TABLE public.news_articles ENABLE TRIGGER trg_search_documents_news_upd;`)
       const [r] = await sql(`
         SELECT count(*) AS reindexed FROM (
           SELECT public.search_documents_index_news(n.id)
