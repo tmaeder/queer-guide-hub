@@ -41,6 +41,11 @@ export function StationRing({
           ? 'h-4 w-4'
           : 'inline-flex h-6 w-6 items-center justify-center text-2xs font-bold leading-none tabular-nums',
         onInk ? 'border-background' : 'border-track-ring',
+        // An achromatic station's rim flips with the mode: `--track-ring` is
+        // ink in both modes (right for a track fill, whose colour is
+        // identity), so on a dark surface an open or done ring vanished and
+        // only a filled marker showed. A typed ring keeps its ink rim.
+        !onInk && state !== 'typed' && 'dark:border-foreground',
         state === 'open' &&
           (onInk ? 'bg-foreground text-background' : 'bg-background text-foreground'),
         // Type on a track fill is ink in both modes, like the ring.
