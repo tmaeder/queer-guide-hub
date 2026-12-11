@@ -2402,7 +2402,8 @@
       "travel": "Reisen",
       "activity": "Aktivität",
       "dating": "Dating",
-      "groups": "Gruppen"
+      "groups": "Gruppen",
+      "friends": "Freunde"
     },
     "share": "Profil teilen",
     "report": "Profil melden",
@@ -2518,7 +2519,15 @@
       }
     },
     "moreActions": "Weitere Aktionen",
-    "shareShort": "Teilen"
+    "shareShort": "Teilen",
+    "friends": {
+      "hidden": "Freunde bei dieser Sichtbarkeit ausgeblendet.",
+      "countNone": "Noch keine Freunde.",
+      "countOne": "1 Freund*in.",
+      "countMany": "{{count}} Freund*innen.",
+      "noneListed": "Keine Freund*innen zum Anzeigen.",
+      "previewNote": "Andere sehen nur Freund*innen, die ihnen ihre eigenen Freunde zeigen."
+    }
   },
   "groups": {
     "title": "Gruppen",
@@ -4143,7 +4152,20 @@
         "change": "In Anmeldung & Sicherheit ändern"
       },
       "groupWhoSees": "Wer dich sieht",
-      "groupWhatYouSee": "Was du siehst"
+      "groupWhatYouSee": "Was du siehst",
+      "friendsDisplay": {
+        "label": "Freunde anzeigen als",
+        "description": "Sichtbar für alle, die deine Aktivität sehen dürfen. Freund*innen erscheinen nur bei Leuten, denen sie ihre eigenen Freunde zeigen."
+      },
+      "groupsDisplay": {
+        "label": "Gruppen anzeigen als",
+        "description": "Sichtbar für alle, die deine Aktivität sehen dürfen. Private Gruppen sehen nur ihre Mitglieder."
+      },
+      "display": {
+        "list": "Liste",
+        "count": "Nur Anzahl",
+        "hidden": "Ausblenden"
+      }
     },
     "identity": {
       "prideFlagsAria": "Pride-Flaggen",

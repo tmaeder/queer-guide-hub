@@ -1502,7 +1502,8 @@
       "travel": "Travel",
       "activity": "Activity",
       "dating": "Dating",
-      "groups": "Groups"
+      "groups": "Groups",
+      "friends": "Friends"
     },
     "share": "Share profile",
     "report": "Report profile",
@@ -1618,7 +1619,15 @@
       }
     },
     "moreActions": "More actions",
-    "shareShort": "Share"
+    "shareShort": "Share",
+    "friends": {
+      "hidden": "Friends hidden at this visibility.",
+      "countNone": "No friends yet.",
+      "countOne": "1 friend.",
+      "countMany": "{{count}} friends.",
+      "noneListed": "No friends to show.",
+      "previewNote": "Others only see friends who share their own friends with them."
+    }
   },
   "groups": {
     "title": "Groups",
@@ -4394,7 +4403,20 @@
         "change": "Change in Sign-in & security"
       },
       "groupWhoSees": "Who sees you",
-      "groupWhatYouSee": "What you see"
+      "groupWhatYouSee": "What you see",
+      "friendsDisplay": {
+        "label": "Show friends as",
+        "description": "Shown to whoever can see your Activity. A friend is only listed to people they let see their own friends."
+      },
+      "groupsDisplay": {
+        "label": "Show groups as",
+        "description": "Shown to whoever can see your Activity. Private groups are only listed to their members."
+      },
+      "display": {
+        "list": "List",
+        "count": "Number only",
+        "hidden": "Hide"
+      }
     },
     "identity": {
       "prideFlagsAria": "Pride flags",

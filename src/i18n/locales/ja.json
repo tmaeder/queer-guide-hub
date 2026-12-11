@@ -2219,7 +2219,8 @@
       "travel": "旅行",
       "activity": "アクティビティ",
       "dating": "出会い",
-      "groups": "グループ"
+      "groups": "グループ",
+      "friends": "友達"
     },
     "share": "プロフィールを共有",
     "report": "プロフィールを報告",
@@ -2335,7 +2336,15 @@
       }
     },
     "moreActions": "その他の操作",
-    "shareShort": "共有"
+    "shareShort": "共有",
+    "friends": {
+      "hidden": "この公開範囲では友達は非表示です。",
+      "countNone": "まだ友達はいません。",
+      "countOne": "友達 1 人。",
+      "countMany": "友達 {{count}} 人。",
+      "noneListed": "表示できる友達はいません。",
+      "previewNote": "他の人には、その人に自分の友達を見せている友達だけが表示されます。"
+    }
   },
   "groups": {
     "title": "グループ",
@@ -4143,7 +4152,20 @@
         "change": "サインインとセキュリティで変更"
       },
       "groupWhoSees": "あなたを見られる人",
-      "groupWhatYouSee": "あなたに表示されるもの"
+      "groupWhatYouSee": "あなたに表示されるもの",
+      "friendsDisplay": {
+        "label": "友達の表示",
+        "description": "アクティビティを見られる人に表示されます。友達は、その友達が自分の友達を見せている相手にだけ表示されます。"
+      },
+      "groupsDisplay": {
+        "label": "グループの表示",
+        "description": "アクティビティを見られる人に表示されます。非公開グループはそのメンバーにのみ表示されます。"
+      },
+      "display": {
+        "list": "一覧",
+        "count": "数のみ",
+        "hidden": "非表示"
+      }
     },
     "identity": {
       "prideFlagsAria": "プライドフラッグ",

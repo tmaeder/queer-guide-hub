@@ -2223,7 +2223,8 @@
       "travel": "Voyages",
       "activity": "Activité",
       "dating": "Rencontres",
-      "groups": "Groupes"
+      "groups": "Groupes",
+      "friends": "Ami·es"
     },
     "share": "Partager le profil",
     "report": "Signaler le profil",
@@ -2339,7 +2340,15 @@
       }
     },
     "moreActions": "Plus d’actions",
-    "shareShort": "Partager"
+    "shareShort": "Partager",
+    "friends": {
+      "hidden": "Ami·es masqué·es à ce niveau de visibilité.",
+      "countNone": "Pas encore d'ami·es.",
+      "countOne": "1 ami·e.",
+      "countMany": "{{count}} ami·es.",
+      "noneListed": "Aucun·e ami·e à afficher.",
+      "previewNote": "Les autres ne voient que les ami·es qui leur montrent leurs propres ami·es."
+    }
   },
   "groups": {
     "title": "Groupes",
@@ -4147,7 +4156,20 @@
         "change": "Modifier dans Connexion et sécurité"
       },
       "groupWhoSees": "Qui te voit",
-      "groupWhatYouSee": "Ce que tu vois"
+      "groupWhatYouSee": "Ce que tu vois",
+      "friendsDisplay": {
+        "label": "Afficher les ami·es",
+        "description": "Visible par les personnes qui peuvent voir ton activité. Un·e ami·e n'apparaît que pour les personnes à qui iel montre ses propres ami·es."
+      },
+      "groupsDisplay": {
+        "label": "Afficher les groupes",
+        "description": "Visible par les personnes qui peuvent voir ton activité. Les groupes privés ne sont listés qu'à leurs membres."
+      },
+      "display": {
+        "list": "Liste",
+        "count": "Nombre seulement",
+        "hidden": "Masquer"
+      }
     },
     "identity": {
       "prideFlagsAria": "Drapeaux des fiertés",
