@@ -11,6 +11,7 @@ import {
   Archive,
   CheckCheck,
   MoreVertical,
+  Trash2,
 } from '@/components/icons';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
@@ -23,6 +24,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import type { InboxItem } from '@/hooks/useInboxFeed';
 import { railTime } from '@/lib/railTime';
+import { canDeleteAlert } from '@/hooks/useInboxAlertActions';
 
 const KIND_ICON = {
   chat: MessageCircle,
@@ -81,12 +83,15 @@ export function InboxRailItem({
   onSelect,
   online,
   actions,
+  onDeleteAlert,
 }: {
   item: InboxItem;
   active: boolean;
   onSelect: (item: InboxItem) => void;
   online?: boolean;
   actions?: RailActions;
+  /** Delete a read alert. Only offered where `canDeleteAlert` holds. */
+  onDeleteAlert?: (item: InboxItem) => void;
 }) {
   const { t, i18n } = useTranslation();
   const date = new Date(item.ts);
@@ -250,6 +255,26 @@ export function InboxRailItem({
             <DropdownMenuItem onClick={() => actions.toggleArchive(conversationId, true)}>
               <Archive className="mr-2 h-4 w-4" />
               {t('inbox.action.archive', { defaultValue: 'Archive' })}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
+
+      {onDeleteAlert && canDeleteAlert(item) && (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-element text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              aria-label={t('common.more', { defaultValue: 'More' })}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <MoreVertical className="h-4 w-4" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
+            <DropdownMenuItem onClick={() => onDeleteAlert(item)}>
+              <Trash2 className="mr-2 h-4 w-4" />
+              {t('inbox.action.delete', { defaultValue: 'Delete' })}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ArrowRight, Bell, Settings } from '@/components/icons';
+import { ArrowRight, Bell, Settings, Trash2 } from '@/components/icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
@@ -10,6 +10,13 @@ import { untypedRpc } from '@/integrations/supabase/untyped';
 import { useInboxFeed, useInboxUnreadCounts, type InboxItem } from '@/hooks/useInboxFeed';
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
+import {
+  SAFETY_ALERT_SUBTYPES,
+  canDeleteAlert,
+  useDeleteAlert,
+  useMarkAlertRead,
+} from '@/hooks/useInboxAlertActions';
+import { DeleteReadAlertsButton } from './DeleteReadAlertsButton';
 
 /**
  * Signal — the bell popover ("Header and Footer.dc.html", panel 05).
@@ -90,7 +97,7 @@ const SIGNAL_ENTITY: Record<string, string> = {
 /** The one subtype that is safety-class. Kept as a set rather than an equality
  *  test so adding a second class (a venue advisory, say) is one entry and not
  *  a second code path. */
-const SAFETY_SUBTYPES = new Set(['sos']);
+const SAFETY_SUBTYPES = SAFETY_ALERT_SUBTYPES;
 
 /** Terse, LOCALISED stamp for the right edge of a row: "12 min", "1 hr",
  *  "1 day". Two things it is deliberately NOT:
@@ -161,17 +168,21 @@ function Bullet({ item }: { item: InboxItem }) {
 export function SignalRow({
   item,
   onSelect,
+  onDelete,
 }: {
   item: InboxItem;
   onSelect: (i: InboxItem) => void;
+  /** Shown only for read, deletable alerts. A sibling of the row button,
+   *  never nested in it (WCAG 4.1.2, nested-interactive). */
+  onDelete?: (i: InboxItem) => void;
 }) {
   const { t, i18n } = useTranslation();
-  return (
+  const row = (
     <button
       type="button"
       onClick={() => onSelect(item)}
       className={cn(
-        'flex w-full items-start gap-2.5 rounded-element px-2.5 py-2.5 text-left transition-colors hover:bg-surface-container',
+        'flex w-full min-w-0 items-start gap-2.5 rounded-element px-2.5 py-2.5 text-left transition-colors hover:bg-surface-container',
         item.unread && 'bg-surface-container/60',
       )}
     >
@@ -203,6 +214,20 @@ export function SignalRow({
         </span>
       </span>
     </button>
+  );
+  if (!onDelete || !canDeleteAlert(item)) return row;
+  return (
+    <div className="flex items-center gap-0.5">
+      {row}
+      <button
+        type="button"
+        onClick={() => onDelete(item)}
+        aria-label={t('inbox.deleteAlert', { title: item.title, defaultValue: 'Delete {{title}}' })}
+        className="flex min-h-9 min-w-9 shrink-0 items-center justify-center rounded-badge text-muted-foreground transition-colors hover:bg-surface-container hover:text-foreground"
+      >
+        <Trash2 size={14} aria-hidden />
+      </button>
+    </div>
   );
 }
 
@@ -252,6 +277,8 @@ export function SignalPanel({
   const { items, loading } = useInboxFeed('alerts');
   const navigate = useLocalizedNavigate();
   const queryClient = useQueryClient();
+  const markRead = useMarkAlertRead();
+  const deleteAlert = useDeleteAlert();
 
   const alertsUnread = useInboxUnreadCounts().alerts;
 
@@ -276,6 +303,7 @@ export function SignalPanel({
   const unread = rows.filter((i) => i.unread);
   const earlier = rows.filter((i) => !i.unread);
   const unreadTotal = items.filter(isNew).length;
+  const hasDeletable = items.some(canDeleteAlert);
 
   // `mark_all_alerts_read` never clears an `sos` notice (rule 1), so only call
   // it when something other than safety is unread. The count covers alerts
@@ -314,6 +342,7 @@ export function SignalPanel({
             </span>
           )}
         </div>
+        {hasDeletable && <DeleteReadAlertsButton />}
       </div>
 
       {/* Rule 1 — above the list, on ink, never a row. */}
@@ -352,9 +381,11 @@ export function SignalPanel({
                     key={item.id}
                     item={item}
                     onSelect={(i) => {
+                      markRead.mutate(i);
                       onNavigate?.();
                       navigate(i.open_target);
                     }}
+                    onDelete={(i) => deleteAlert.mutate(i)}
                   />
                 ))}
               </section>
