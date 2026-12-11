@@ -3911,11 +3911,7 @@
       "title": "Notificações push neste dispositivo",
       "body": "Receba uma notificação 30 minutos antes de cada reserva e quando o passaporte ou visto estiver próximo do vencimento.",
       "turnOn": "Ativar",
-      "turnOff": "Desativar",
-      "dm": {
-        "title": "Mensagens diretas",
-        "body": "Avisar-me quando alguém me enviar uma mensagem."
-      }
+      "turnOff": "Desativar"
     },
     "forwarding": {
       "title": "[PT] Your queer.guide email",
@@ -3950,7 +3946,7 @@
       },
       "notifications": {
         "title": "Notificações",
-        "description": "O que enviamos para o teu dispositivo e email."
+        "description": "O que chega à tua caixa de entrada, a este dispositivo e ao teu email."
       },
       "travel": {
         "title": "Viagens",
@@ -4822,19 +4818,14 @@
     },
     "inbox": {
       "likes": {
-        "title": "Curtidas nos meus posts",
-        "body": "Mostrar na minha caixa de entrada quando alguém curtir um post meu."
+        "title": "Curtidas nos meus posts"
       },
       "comments": {
-        "title": "Comentários nos meus posts",
-        "body": "Mostrar na minha caixa de entrada quando alguém comentar um post meu."
+        "title": "Comentários nos meus posts"
       },
       "mentions": {
-        "title": "Menções e respostas",
-        "body": "Mostrar na minha caixa de entrada quando alguém me mencionar em um post ou comentário, ou responder ao meu comentário."
+        "title": "Menções e respostas"
       },
-      "title": "Notificações de posts",
-      "description": "O que aparece na sua caixa de entrada. O e-mail é configurado mais abaixo.",
       "error": "Essa alteração não foi salva. Tente de novo."
     },
     "leave": {
@@ -4878,6 +4869,42 @@
       "intimateNone": "Perfil íntimo: não configurado.",
       "intimateOn": "Perfil íntimo: visível para membros 18+ participantes.",
       "intimateOff": "Perfil íntimo: oculto."
+    },
+    "notifications": {
+      "caption": "Notificações por evento e canal",
+      "cellLabel": "{{event}}: {{channel}}",
+      "channels": {
+        "inbox": "Caixa de entrada",
+        "push": "Este dispositivo",
+        "email": "Email"
+      },
+      "groups": {
+        "posts": "As tuas publicações"
+      },
+      "rows": {
+        "messages": "Novas mensagens",
+        "messagesHint": "Por email chega um resumo diário das mensagens não lidas.",
+        "reminders": "Lembretes de reservas e documentos",
+        "tripInvites": "Convites para viagens",
+        "tripUpdates": "Alterações nas minhas viagens",
+        "eventUpdates": "Alterações em eventos a que aderi",
+        "groupMentions": "Menção numa publicação de grupo",
+        "groupComments": "Respostas nos meus grupos",
+        "communityComments": "Respostas na comunidade",
+        "groupInvitations": "Convites para grupos",
+        "groupRequests": "Respostas aos meus pedidos de adesão",
+        "business": "Negócios que represento",
+        "contributions": "Decisões sobre as minhas contribuições",
+        "payments": "Confirmações de pagamento"
+      },
+      "push": {
+        "on": "Ativado. Escolhe acima o que chega.",
+        "off": "Desativado. Ativa-o para usar a coluna Este dispositivo."
+      },
+      "quietInvalid": "As horas de silêncio precisam de início e fim diferentes. Ainda não guardado.",
+      "emailLoadError": "Não foi possível carregar as definições de email, por isso a coluna Email está desativada por agora.",
+      "conflict": "As tuas definições de email mudaram noutra sessão. Foram recarregadas; faz a alteração de novo.",
+      "saved": "Guardado."
     }
   },
   "map": {
@@ -8085,11 +8112,8 @@
     },
     "saved": "Preferências de e-mail salvas",
     "saveError": "Não foi possível salvar as preferências de e-mail. Tente de novo.",
-    "title": "Atualizações por e-mail",
-    "description": "Escolha seus e-mails de atividade e atualizações. E-mails essenciais da conta e do serviço continuam disponíveis.",
     "loading": "Carregando preferências de e-mail…",
     "loadError": "Não foi possível carregar as preferências de e-mail.",
-    "activity": "E-mails de atividade",
     "dmDigest": "Me envie um resumo diário de mensagens não lidas",
     "tripInvites": "Me envie um e-mail quando eu receber um convite para uma viagem",
     "groupMentions": "Me envie um e-mail quando eu for mencionado em um post de grupo",
@@ -8099,9 +8123,6 @@
     "quietEnd": "Fim do horário de silêncio",
     "activityBudget": "Todos os e-mails de atividade opcionais compartilham um limite de um e-mail por dia UTC. E-mails essenciais da conta continuam disponíveis.",
     "dmPrivacy": "As notificações push são controladas separadamente. O texto das mensagens, os nomes dos grupos e os detalhes das viagens ficam no app.",
-    "saveDelivery": "Salvar configurações de e-mails de atividade",
-    "conflict": "Essas configurações mudaram em outra sessão. Recarregue antes de salvar.",
-    "reload": "Recarregar configurações de e-mail",
     "topics": "Newsletters e atualizações",
     "availability": "O envio de newsletters ainda não está disponível. Você já pode confirmar sua inscrição e salvar suas escolhas.",
     "confirm": "Confira sua caixa de entrada e confirme sua inscrição. Inscrições não confirmadas não recebem newsletters.",

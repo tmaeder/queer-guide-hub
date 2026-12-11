@@ -3911,11 +3911,7 @@
       "title": "Push-Benachrichtigungen auf diesem Gerät",
       "body": "Erhalte eine Browser-Benachrichtigung 30 Minuten vor jeder Reservierung und erneut, wenn ein Pass- oder Visum-Datum näher rückt.",
       "turnOn": "Einschalten",
-      "turnOff": "Ausschalten",
-      "dm": {
-        "title": "Direktnachrichten",
-        "body": "Benachrichtige mich, wenn mir jemand eine Nachricht sendet."
-      }
+      "turnOff": "Ausschalten"
     },
     "forwarding": {
       "title": "[DE] Your queer.guide email",
@@ -3950,7 +3946,7 @@
       },
       "notifications": {
         "title": "Benachrichtigungen",
-        "description": "Was wir an dein Gerät und dein Postfach senden."
+        "description": "Was in deinem Postfach, auf diesem Gerät und per E-Mail ankommt."
       },
       "travel": {
         "title": "Reisen",
@@ -4822,19 +4818,14 @@
     },
     "inbox": {
       "likes": {
-        "title": "Likes auf meine Beiträge",
-        "body": "In meinem Posteingang anzeigen, wenn jemand einen Beitrag von mir liked."
+        "title": "Likes auf meine Beiträge"
       },
       "comments": {
-        "title": "Kommentare zu meinen Beiträgen",
-        "body": "In meinem Posteingang anzeigen, wenn jemand einen Beitrag von mir kommentiert."
+        "title": "Kommentare zu meinen Beiträgen"
       },
       "mentions": {
-        "title": "Erwähnungen und Antworten",
-        "body": "In meinem Posteingang anzeigen, wenn mich jemand in einem Beitrag oder Kommentar erwähnt oder auf meinen Kommentar antwortet."
+        "title": "Erwähnungen und Antworten"
       },
-      "title": "Benachrichtigungen zu Beiträgen",
-      "description": "Was in deinem Posteingang erscheint. E-Mails stellst du weiter unten ein.",
       "error": "Diese Änderung wurde nicht gespeichert. Versuche es noch einmal."
     },
     "leave": {
@@ -4878,6 +4869,42 @@
       "intimateNone": "Intimes Profil: nicht eingerichtet.",
       "intimateOn": "Intimes Profil: sichtbar für teilnehmende Mitglieder ab 18.",
       "intimateOff": "Intimes Profil: verborgen."
+    },
+    "notifications": {
+      "caption": "Benachrichtigungen nach Ereignis und Kanal",
+      "cellLabel": "{{event}}: {{channel}}",
+      "channels": {
+        "inbox": "Postfach",
+        "push": "Dieses Gerät",
+        "email": "E-Mail"
+      },
+      "groups": {
+        "posts": "Deine Beiträge"
+      },
+      "rows": {
+        "messages": "Neue Nachrichten",
+        "messagesHint": "Per E-Mail kommt eine tägliche Zusammenfassung ungelesener Nachrichten.",
+        "reminders": "Erinnerungen an Reservierungen und Dokumente",
+        "tripInvites": "Reiseeinladungen",
+        "tripUpdates": "Änderungen an meinen Reisen",
+        "eventUpdates": "Änderungen an Events, denen ich beigetreten bin",
+        "groupMentions": "In einem Gruppenbeitrag erwähnt",
+        "groupComments": "Antworten in meinen Gruppen",
+        "communityComments": "Antworten in der Community",
+        "groupInvitations": "Gruppeneinladungen",
+        "groupRequests": "Antworten auf meine Beitrittsanfragen",
+        "business": "Unternehmen, die ich vertrete",
+        "contributions": "Entscheidungen zu meinen Beiträgen",
+        "payments": "Zahlungsbestätigungen"
+      },
+      "push": {
+        "on": "An. Oben wählst du, was ankommt.",
+        "off": "Aus. Schalte es ein, um die Spalte „Dieses Gerät“ zu nutzen."
+      },
+      "quietInvalid": "Ruhezeiten brauchen unterschiedliche Start- und Endzeiten. Noch nicht gespeichert.",
+      "emailLoadError": "E-Mail-Einstellungen konnten nicht geladen werden, daher ist die Spalte „E-Mail“ vorerst aus.",
+      "conflict": "Deine E-Mail-Einstellungen wurden in einer anderen Sitzung geändert. Sie sind neu geladen; nimm deine Änderung noch einmal vor.",
+      "saved": "Gespeichert."
     }
   },
   "map": {
@@ -8085,11 +8112,8 @@
     },
     "saved": "E-Mail-Einstellungen gespeichert",
     "saveError": "E-Mail-Einstellungen konnten nicht gespeichert werden. Versuche es noch einmal.",
-    "title": "E-Mail-Updates",
-    "description": "Wähle deine Aktivitäts-E-Mails und Updates. Wichtige Konto- und Service-E-Mails bleiben verfügbar.",
     "loading": "E-Mail-Einstellungen werden geladen…",
     "loadError": "E-Mail-Einstellungen konnten nicht geladen werden.",
-    "activity": "Aktivitäts-E-Mails",
     "dmDigest": "Schick mir eine tägliche Zusammenfassung ungelesener Nachrichten",
     "tripInvites": "Schick mir eine E-Mail, wenn ich zu einer Reise eingeladen werde",
     "groupMentions": "Schick mir eine E-Mail, wenn ich in einem Gruppenbeitrag erwähnt werde",
@@ -8099,9 +8123,6 @@
     "quietEnd": "Ende der Ruhezeiten",
     "activityBudget": "Alle optionalen Aktivitäts-E-Mails teilen sich ein Limit von einer E-Mail pro UTC-Tag. Wichtige Konto-E-Mails bleiben verfügbar.",
     "dmPrivacy": "Push-Benachrichtigungen werden separat gesteuert. Nachrichtentexte, Gruppennamen und Reisedetails bleiben in der App.",
-    "saveDelivery": "Einstellungen für Aktivitäts-E-Mails speichern",
-    "conflict": "Diese Einstellungen wurden in einer anderen Sitzung geändert. Lade neu, bevor du speicherst.",
-    "reload": "E-Mail-Einstellungen neu laden",
     "topics": "Newsletter und Updates",
     "availability": "Der Newsletter-Versand ist noch nicht verfügbar. Du kannst dein Abo jetzt bestätigen und deine Auswahl speichern.",
     "confirm": "Prüfe dein Postfach und bestätige dein Abo. Unbestätigte Abos erhalten keine Newsletter.",
