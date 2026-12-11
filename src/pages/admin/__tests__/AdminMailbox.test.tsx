@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import AdminMailbox from '../AdminMailbox';
 
@@ -11,6 +11,8 @@ const mocks = vi.hoisted(() => ({
   reports: vi.fn(),
   from: vi.fn(),
   eq: vi.fn(),
+  rpc: vi.fn(),
+  invoke: vi.fn(),
 }));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'staff-1' } }) }));
 vi.mock('@/hooks/useAdminRoles', () => ({ useAdminRoles: () => ({ isAdmin: mocks.isAdmin }) }));
@@ -28,7 +30,13 @@ vi.mock('@/components/admin/frames/AdminArchetypeHeader', () => ({
     </header>
   ),
 }));
-vi.mock('@/integrations/supabase/untyped', () => ({ untypedFrom: mocks.from }));
+vi.mock('@/integrations/supabase/untyped', () => ({
+  untypedFrom: mocks.from,
+  untypedRpc: mocks.rpc,
+}));
+vi.mock('@/integrations/supabase/client', () => ({
+  supabase: { functions: { invoke: mocks.invoke } },
+}));
 
 function mount() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -41,7 +49,10 @@ function mount() {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  localStorage.clear();
   mocks.isAdmin = true;
+  mocks.rpc.mockResolvedValue({ data: [], error: null });
+  mocks.invoke.mockResolvedValue({ data: { saved: true, sent: true }, error: null });
   mocks.forms.mockResolvedValue({ data: [], error: null });
   mocks.reports.mockResolvedValue({ data: [], error: null });
   mocks.emails.mockResolvedValue({
@@ -59,35 +70,37 @@ beforeEach(() => {
   });
   mocks.from.mockImplementation((table: string) => ({
     select: () =>
-      table === 'email_ingestions'
-        ? {
-            eq: (...args: unknown[]) => {
-              mocks.eq(...args);
-              return { order: () => ({ limit: mocks.emails }) };
-            },
-          }
-        : table === 'contact_submissions'
-          ? { order: () => ({ limit: mocks.forms }) }
-          : table === 'community_submissions'
-            ? { in: () => ({ order: () => ({ limit: mocks.reports }) }) }
-            : table === 'admin_messages'
-              ? {
-                  order: async () => ({
-                    data: [
-                      {
-                        id: 'internal-1',
-                        sender_id: 'staff-2',
-                        recipient_id: 'staff-1',
-                        subject: 'Internal message',
-                        body: 'Staff conversation',
-                        is_draft: false,
-                        is_read: true,
-                      },
-                    ],
-                    error: null,
-                  }),
-                }
-              : { in: async () => ({ data: [], error: null }) },
+      table === 'staff_message_archives'
+        ? Promise.resolve({ data: [], error: null })
+        : table === 'email_ingestions'
+          ? {
+              eq: (...args: unknown[]) => {
+                mocks.eq(...args);
+                return { order: () => ({ limit: mocks.emails }) };
+              },
+            }
+          : table === 'contact_submissions'
+            ? { order: () => ({ limit: mocks.forms }) }
+            : table === 'community_submissions'
+              ? { in: () => ({ order: () => ({ limit: mocks.reports }) }) }
+              : table === 'admin_messages'
+                ? {
+                    order: async () => ({
+                      data: [
+                        {
+                          id: 'internal-1',
+                          sender_id: 'staff-2',
+                          recipient_id: 'staff-1',
+                          subject: 'Internal message',
+                          body: 'Staff conversation',
+                          is_draft: false,
+                          is_read: true,
+                        },
+                      ],
+                      error: null,
+                    }),
+                  }
+                : { in: async () => ({ data: [], error: null }) },
   }));
 });
 
@@ -193,5 +206,134 @@ describe('Staff messages contact forms', () => {
     expect(await screen.findByRole('alert')).toBeVisible();
     expect(screen.getByText('Public DMCA message')).toBeVisible();
     expect(screen.queryByText('No incoming messages yet.')).not.toBeInTheDocument();
+  });
+});
+
+describe('direct staff inbox replies', () => {
+  it('sends a public email reply using only its source identity and preserves failed draft for retry', async () => {
+    mocks.invoke.mockResolvedValueOnce({
+      data: null,
+      error: { context: { json: async () => ({ error: 'Temporary failure' }) } },
+    });
+    mount();
+    const subject = await screen.findByText('Public DMCA message');
+    fireEvent.click(subject);
+    fireEvent.click(within(subject.closest('li')!).getByRole('button', { name: 'Reply' }));
+    const body = screen.getByRole('textbox', { name: 'Reply message' });
+    fireEvent.change(body, { target: { value: 'Private direct response' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send reply' }));
+    expect(await screen.findByText('Temporary failure')).toBeVisible();
+    expect(body).toHaveValue('Private direct response');
+    expect(body).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Retry reply' }));
+    await waitFor(() => expect(mocks.invoke).toHaveBeenCalledTimes(2));
+    expect(mocks.invoke.mock.calls[0]).toEqual(mocks.invoke.mock.calls[1]);
+    expect(mocks.invoke.mock.calls[0][1].body).toEqual({
+      source_type: 'email',
+      source_id: 'mail-1',
+      body: 'Private direct response',
+      request_id: expect.any(String),
+    });
+  });
+
+  it('shows recipient-specific reply history in the thread and Sent', async () => {
+    mocks.rpc.mockResolvedValue({
+      data: [
+        {
+          id: 'reply-1',
+          source_type: 'email',
+          source_id: 'mail-1',
+          sender_id: 'staff-1',
+          recipient: 'sender@example.com',
+          body: 'Saved outgoing reply',
+          created_at: '2026-12-11T18:00:00Z',
+          delivery_status: 'delivered',
+        },
+      ],
+      error: null,
+    });
+    mount();
+    fireEvent.click(await screen.findByText('Public DMCA message'));
+    expect(await screen.findByText('Saved outgoing reply')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Sent' }));
+    expect(screen.getByText('Saved outgoing reply')).toBeVisible();
+  });
+
+  it('explains anonymous reports without a reply address', async () => {
+    mocks.reports.mockResolvedValue({
+      data: [
+        {
+          id: 'anonymous',
+          content_type: 'feedback',
+          data: { title: 'Anonymous report', description: 'No email supplied' },
+          submitted_at: '2026-12-11T18:00:00Z',
+        },
+      ],
+      error: null,
+    });
+    mount();
+    const subject = await screen.findByText('Anonymous report');
+    fireEvent.click(subject);
+    expect(screen.getByText('No reply address supplied.')).toBeVisible();
+    expect(
+      within(subject.closest('li')!).queryByRole('button', { name: 'Reply' }),
+    ).not.toBeInTheDocument();
+  });
+});
+
+describe('staff inbox triage controls', () => {
+  it('moves completed reports to Archive and keeps search scoped to visible messages', async () => {
+    mocks.reports.mockResolvedValue({
+      data: [
+        {
+          id: 'done-1',
+          content_type: 'feedback',
+          feedback_status: 'done',
+          data: { title: 'Resolved old bug', description: 'Fixed' },
+          submitted_at: '2026-12-01',
+        },
+      ],
+      error: null,
+    });
+    mount();
+    await screen.findByText('Public DMCA message');
+    expect(screen.queryByText('Resolved old bug')).not.toBeInTheDocument();
+    fireEvent.change(screen.getByRole('textbox', { name: 'Search messages' }), {
+      target: { value: 'missing' },
+    });
+    expect(screen.queryByText('Public DMCA message')).not.toBeInTheDocument();
+    fireEvent.change(screen.getByRole('textbox', { name: 'Search messages' }), {
+      target: { value: '' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Archive' }));
+    const title = await screen.findByText('Resolved old bug');
+    fireEvent.click(title);
+    fireEvent.click(within(title.closest('li')!).getByRole('button', { name: 'Restore to inbox' }));
+    await waitFor(() =>
+      expect(mocks.rpc).toHaveBeenCalledWith('staff_message_archive', {
+        p_source_type: 'report',
+        p_source_id: 'done-1',
+        p_restore: true,
+      }),
+    );
+  });
+  it('marks only successful deliveries answered, leaving failed replies unanswered', async () => {
+    mocks.rpc.mockResolvedValue({
+      data: [
+        {
+          id: 'reply-1',
+          source_type: 'email',
+          source_id: 'mail-1',
+          delivery_status: 'failed',
+          created_at: '2026-12-11',
+          recipient: 'sender@example.com',
+          body: 'failed reply',
+        },
+      ],
+      error: null,
+    });
+    mount();
+    const title = await screen.findByText('Public DMCA message');
+    expect(within(title.closest('li')!).getByText('Unanswered')).toBeVisible();
   });
 });
