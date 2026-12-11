@@ -26,6 +26,8 @@ const statements = sql.slice(0, sql.indexOf('do $verify$'));
 const verify = sql.slice(sql.indexOf('do $verify$'));
 const health = readFileSync(join(ROOT, 'scripts/check-pipeline-health.mjs'), 'utf8');
 
+const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 const JOBS: Record<string, string> = {
   review_worklist_refresh: '19 * * * *',
   admin_review_queue_top_refresh: '7 * * * *',
@@ -37,7 +39,7 @@ describe('admin refreshes run hourly', () => {
   it('moves all four jobs to an hourly schedule', () => {
     for (const [slug, schedule] of Object.entries(JOBS)) {
       expect(statements).toContain(`('${slug}',`);
-      expect(statements).toMatch(new RegExp(`'${slug}',\\s+'${schedule.replace(/\*/g, '\\*')}'`));
+      expect(statements).toMatch(new RegExp(`'${slug}',\\s+'${escapeRegExp(schedule)}'`));
     }
   });
 
