@@ -1,10 +1,10 @@
-import { useCallback, useId, useState, type ComponentType } from 'react';
+import { useCallback, useEffect, useId, useState, type ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 import { HUB_MODULES, type HubModuleId } from '@/config/hubModules';
 import { MessagesPeek } from '@/components/notifications/MessagesPeek';
 import { SafetyNotices, SignalPanel } from '@/components/notifications/SignalPanel';
 import { useInboxUnreadCounts } from '@/hooks/useInboxFeed';
-import { useInboxBadge } from '@/hooks/useInboxBadge';
+import { usePlansBadge } from '@/hooks/usePlansBadge';
 import { Bell, MessageCircle, MessageSquarePlus, type LucideIcon } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import { ContributePanel } from './ContributePanel';
@@ -54,12 +54,17 @@ export function HubPanel({
   );
   const { t } = useTranslation();
   const counts = useInboxUnreadCounts();
-  const tripCount = useInboxBadge();
+  // Counts only reservations the user has not seen yet, so the badge clears
+  // once the Plans tab is opened (the Alerts badge clears in SignalPanel).
+  const { count: tripCount, acknowledge: acknowledgePlans } = usePlansBadge();
   const alertCount = counts.alerts;
   const messageCount = Math.max(counts.all - counts.alerts, 0);
   // Always opens on Messages; the badges on the other tabs say where else to look.
   const [tab, setTab] = useState<TabId>('messages');
   const idBase = useId();
+  useEffect(() => {
+    if (tab === 'plans' && tripCount > 0) acknowledgePlans();
+  }, [tab, tripCount, acknowledgePlans]);
 
   const tabs: { id: TabId; label: string; icon: LucideIcon; count: number }[] = [
     {

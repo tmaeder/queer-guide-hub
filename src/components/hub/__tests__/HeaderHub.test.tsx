@@ -18,6 +18,9 @@ vi.mock('@/hooks/useFriendIds', () => ({ useOnlineFriendIds: () => h.online }));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'u-1' } }) }));
 vi.mock('@/hooks/useProfile', () => ({ useProfile: () => ({ profile: null }) }));
 vi.mock('@/hooks/useInboxBadge', () => ({ useInboxBadge: () => 0 }));
+vi.mock('@/hooks/usePlansBadge', () => ({
+  usePlansBadge: () => ({ count: 0, acknowledge: () => {} }),
+}));
 vi.mock('@/components/people/GoLiveSwitch', () => ({ GoLiveSwitch: () => null }));
 vi.mock('@/components/status/StatusEditor', () => ({ StatusEditor: () => null }));
 vi.mock('@/components/notifications/MessagesPeek', () => ({
