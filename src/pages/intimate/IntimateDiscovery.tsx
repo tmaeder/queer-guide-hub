@@ -22,6 +22,7 @@ import { cn } from '@/lib/utils';
 import type { IntimateDiscoveryCard } from '@/lib/intimate/types';
 import { useMyHankySignals } from '@/hooks/useHankySignals';
 import { hankyMatches } from '@/lib/intimate/hankyChecks';
+import { tileMeta } from '@/lib/intimate/tileMeta';
 import { SwipeDeck, type SwipeableCard } from '@/components/intimate/SwipeDeck';
 import { useToast } from '@/hooks/use-toast';
 import { JoyBurst } from '@/components/messaging/JoyBurst';
@@ -370,7 +371,7 @@ function DatingTile({
 }) {
   const name = card.display_name ?? 'Member';
   const active = !!card.last_active_at && now - new Date(card.last_active_at).getTime() < ACTIVE_MS;
-  const meta = [card.age_band, card.role?.join('/')].filter(Boolean).join(' · ');
+  const meta = tileMeta(card);
   return (
     <li className="group relative">
       <Card className="flex h-full flex-col overflow-hidden p-0 transition-colors group-hover:bg-muted/40">
@@ -390,9 +391,15 @@ function DatingTile({
               {name.charAt(0).toUpperCase()}
             </div>
           )}
+          {hankyMatch && (
+            <span className="absolute bottom-1.5 left-1.5 rounded-badge bg-card/90 px-1.5 py-0.5 text-2xs font-bold uppercase tracking-wide shadow-soft">
+              Hanky match
+            </span>
+          )}
         </div>
-        <div className="flex min-w-0 flex-col gap-0.5 p-2">
-          <span className="flex min-w-0 items-center gap-1.5 text-13 font-bold">
+        {/* Always two lines (name, meta) so every tile in a row ends level. */}
+        <div className="flex min-w-0 flex-col gap-0.5 px-2 pb-2 pt-1.5">
+          <span className="flex min-w-0 items-center gap-1.5 text-13 font-bold leading-5">
             {active && (
               <span
                 className="h-2 w-2 shrink-0 rounded-full bg-foreground"
@@ -403,10 +410,7 @@ function DatingTile({
             <span className="truncate">{name}</span>
           </span>
           {active && <span className="sr-only">Active now</span>}
-          {meta && <span className="truncate text-xs text-muted-foreground">{meta}</span>}
-          {hankyMatch && (
-            <span className="text-2xs font-bold uppercase tracking-wide">Hanky match</span>
-          )}
+          <span className="min-h-4 truncate text-xs leading-4 text-muted-foreground">{meta}</span>
         </div>
       </Card>
       {/* Card-wide link: overlay sibling, never a wrapper (nested-interactive). */}

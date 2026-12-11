@@ -107,6 +107,15 @@ export function IntimateDiscoveryFilters({
       label: humanize(value),
       remove: () => onBodiesChange(bodies.filter((body) => body !== value)),
     })),
+    ...(hankyCount && onHankyChange
+      ? [
+          {
+            key: 'hanky',
+            label: `${hankyCount} hanky ${hankyCount === 1 ? 'colour' : 'colours'}`,
+            remove: () => onHankyChange({}),
+          },
+        ]
+      : []),
   ];
 
   const clearAll = () => {
@@ -118,8 +127,11 @@ export function IntimateDiscoveryFilters({
   };
 
   return (
-    <section aria-label="Discovery filters" className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-center gap-2">
+    <section aria-label="Discovery filters" className="flex min-w-0 flex-col gap-2">
+      {/* One scrolling line on phones so five menus don't stack into three
+          rows above the grid; wraps once there is room. The py/-my pair keeps
+          focus rings from being clipped by the scroll container. */}
+      <div className="no-scrollbar -my-1 flex items-center gap-2 overflow-x-auto py-1 sm:flex-wrap sm:overflow-visible">
         <FilterPopover label="Role" icon={ArrowLeftRight} count={roles.length}>
           <InlineMultiSelect
             label="Role"
@@ -165,15 +177,13 @@ export function IntimateDiscoveryFilters({
             />
           </FilterPopover>
         )}
-        {activeCount > 0 && (
-          <Button variant="ghost" size="sm" className="h-9 px-2.5" onClick={clearAll}>
-            Clear all
-          </Button>
-        )}
       </div>
 
-      {chips.length > 0 && (
-        <div className="flex gap-1.5 overflow-x-auto pb-1" aria-label="Active filters">
+      {activeCount > 0 && (
+        <div
+          className="no-scrollbar -my-1 flex items-center gap-1.5 overflow-x-auto py-1"
+          aria-label="Active filters"
+        >
           {chips.map((chip) => (
             <button
               key={chip.key}
@@ -186,6 +196,13 @@ export function IntimateDiscoveryFilters({
               <X className="h-3 w-3" aria-hidden />
             </button>
           ))}
+          <button
+            type="button"
+            onClick={clearAll}
+            className="min-h-8 shrink-0 px-2 text-xs font-semibold underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            Clear all
+          </button>
         </div>
       )}
     </section>
@@ -245,8 +262,10 @@ const FilterTrigger = forwardRef<HTMLButtonElement, FilterTriggerProps>(function
       ref={ref}
       variant="ghost"
       size="sm"
+      // 44px tall (the Button's own target-size floor); shrink-0 so a
+      // trigger keeps its width inside the scrolling phone row.
       className={cn(
-        'h-9 gap-1.5 bg-surface-container px-2.5 font-medium hover:bg-surface-container-high',
+        'shrink-0 gap-1.5 bg-surface-container px-4 text-13 font-semibold hover:bg-surface-container-high [&[data-state=open]>svg:last-child]:rotate-180',
         count > 0 && 'bg-foreground text-background hover:bg-foreground/90 hover:text-background',
         className,
       )}
@@ -254,8 +273,12 @@ const FilterTrigger = forwardRef<HTMLButtonElement, FilterTriggerProps>(function
     >
       {Icon && <Icon className="h-3.5 w-3.5" aria-hidden />}
       <span>{summary ?? label}</span>
-      {count > 0 && !summary && <span className="tabular-nums">{count}</span>}
-      <ChevronDown className="h-3.5 w-3.5" aria-hidden />
+      {count > 0 && !summary && (
+        <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-background px-1 text-2xs font-bold tabular-nums text-foreground">
+          {count}
+        </span>
+      )}
+      <ChevronDown className="h-3.5 w-3.5 transition-transform duration-fast" aria-hidden />
     </Button>
   );
 });

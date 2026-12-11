@@ -46,6 +46,7 @@ vi.mock('@/hooks/useNearMe', () => ({ useNearMe: () => ({ liveStatus: null }) })
 vi.mock('@/components/people/LivePresenceControl', () => ({ LivePresenceControl: () => null }));
 
 import IntimateDiscovery from '../IntimateDiscovery';
+import { tileMeta } from '@/lib/intimate/tileMeta';
 
 const card = (id: string, name: string, extra: Record<string, unknown> = {}) => ({
   user_id: id,
@@ -74,6 +75,15 @@ beforeEach(() => {
   state.liked = [];
   state.matches = [];
   state.ranked = [];
+});
+
+describe('tileMeta', () => {
+  it('puts role first, spaces compound roles and uses an en dash for the age band', () => {
+    expect(tileMeta({ role: ['vers-top'], age_band: '25-29' })).toBe('Vers top · 25–29');
+    expect(tileMeta({ role: ['top', 'vers'], age_band: null })).toBe('Top, vers');
+    expect(tileMeta({ role: [], age_band: '18' })).toBe('18');
+    expect(tileMeta({ role: [], age_band: null })).toBe('');
+  });
 });
 
 describe('IntimateDiscovery', () => {
