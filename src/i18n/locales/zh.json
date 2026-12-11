@@ -9076,5 +9076,12 @@
   "report": {
     "messageShareContext": "这个对话是端到端加密的。你的举报只会把这条消息和之前的 {{count}} 条分享给我们的审核团队。",
     "includeContext": "包含之前的 {{count}} 条消息"
+  },
+  "meetPeople": {
+    "views": {
+      "label": "人员视图",
+      "everyone": "所有人",
+      "dating": "约会"
+    }
   }
 }

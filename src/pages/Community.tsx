@@ -1,4 +1,3 @@
-import { PublicPagePhoto } from '@/components/editorial/PublicPagePhoto';
 import { Suspense } from 'react';
 import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -14,6 +13,7 @@ import { lazyRetry } from '@/utils/lazyRetry';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { HubNavBar } from '@/components/hub/HubNavBar';
 import { MeetNavBar } from '@/components/meet/MeetNav';
+import { PeopleViewSwitch } from '@/components/meet/PeopleViewSwitch';
 import { useMeta } from '@/hooks/useMeta';
 
 // Each route renders one existing standalone surface. Suspense mounts only the
@@ -66,7 +66,7 @@ export default function Community({ tab }: { tab?: CommunityTab }) {
     return (
       <MeetPageLayout
         title={t('header.nav.people', 'People')}
-        opening={<PublicPagePhoto slug="meet/members" className="my-0 [&_img]:aspect-[8/5]" />}
+        switcher={<PeopleViewSwitch view="everyone" />}
         actions={
           <>
             <Button asChild variant="outline">

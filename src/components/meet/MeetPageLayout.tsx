@@ -11,6 +11,7 @@ export function MeetPageLayout({
   actions,
   opening,
   illustration,
+  switcher,
   children,
 }: {
   title: ReactNode;
@@ -19,6 +20,8 @@ export function MeetPageLayout({
   /** An editorial opening, as used on the main discovery pages. */
   opening?: ReactNode;
   illustration?: ReactNode;
+  /** A view switch under the title (People: Everyone / Dating). */
+  switcher?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -46,6 +49,7 @@ export function MeetPageLayout({
               {description && (
                 <p className="max-w-reading text-body text-muted-foreground">{description}</p>
               )}
+              {switcher && <div className="pt-2">{switcher}</div>}
             </div>
           )}
           {opening ??
