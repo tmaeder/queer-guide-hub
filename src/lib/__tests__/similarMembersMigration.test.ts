@@ -5,7 +5,7 @@ import { join } from 'node:path';
 // similar_members names WHY two members match. The outing-safety rules live in
 // the SQL, so they are asserted on the comment-stripped source: the header
 // quotes every rule, and an unstripped search would pass with a rule deleted.
-const MIGRATION = '99991796995158_similar_members';
+const MIGRATION = '99991797014781_similar_members';
 const sql = readFileSync(join(__dirname, `../../../supabase/migrations/${MIGRATION}.sql`), 'utf8')
   .split('\n')
   .filter((l) => !l.trim().startsWith('--'))
