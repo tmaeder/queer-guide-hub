@@ -77,7 +77,7 @@ export function NotificationDetailCard({ item }: { item: InboxItem }) {
           />
         </>
       )}
-      {item.subtype === 'submission_update' && (
+      {item.subtype === 'submission_update' && item.open_target !== '/me/contributions' && (
         <Button variant="outline" asChild>
           <a href="/me/contributions">
             {t('inbox.notification.allSubmissions', { defaultValue: 'All my submissions' })}
