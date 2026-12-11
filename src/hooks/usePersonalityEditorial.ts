@@ -8,6 +8,28 @@ import { baseLanguage, type PersonalityEditorial } from '@/lib/personalityEditor
 // cover the whole list: the database work grew with every page loaded.
 const CHUNK_SIZE = 24;
 
+/**
+ * The same rows from the edge-cached endpoint (functions/api/v1/
+ * personality-editorial.ts), shared between visitors for 10 minutes. Returns
+ * null on any failure, including local dev where the endpoint does not exist,
+ * so the caller falls back to the RPC.
+ */
+async function fetchEdgeCached(
+  ids: string[],
+  language: string,
+): Promise<PersonalityEditorial[] | null> {
+  try {
+    const qs = new URLSearchParams({ ids: ids.join(','), lang: language });
+    const res = await fetch(`/api/v1/personality-editorial?${qs}`);
+    if (!res.ok || !(res.headers.get('content-type') ?? '').includes('application/json'))
+      return null;
+    const rows = await res.json();
+    return Array.isArray(rows) ? (rows as PersonalityEditorial[]) : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Editorial overlay for the given personalities; locale changes refetch. */
 export function usePersonalityEditorial(ids: string[]) {
   const { i18n } = useTranslation();
@@ -23,6 +45,8 @@ export function usePersonalityEditorial(ids: string[]) {
       staleTime: 60_000,
       retry: false,
       queryFn: async () => {
+        const cached = await fetchEdgeCached(chunk, language);
+        if (cached) return cached;
         const { data, error } = await untypedRpc<PersonalityEditorial[]>(
           'personality_public_editorial',
           { p_ids: chunk, p_lang: language },
