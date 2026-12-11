@@ -13,7 +13,10 @@ const must = (result: { error: { message: string } | null }) => { if (result.err
 Deno.serve(async req => {
   if (req.method === 'OPTIONS') return corsResponse(req)
   const db = getServiceClient()
-  if (!hasValidWebhookSecret(req, 'WEBHOOK_SECRET') && !await requireAdmin(req, db).catch(() => false)) return errorResponse('Unauthorized', 401, req)
+  // requireAdmin RETURNS a 401/403 Response on failure rather than throwing,
+  // and a Response is truthy, so only `instanceof Response` can tell them apart.
+  const isAdmin = await requireAdmin(req, db).then(r => !(r instanceof Response), () => false)
+  if (!hasValidWebhookSecret(req, 'WEBHOOK_SECRET') && !isAdmin) return errorResponse('Unauthorized', 401, req)
   const request = await req.json().catch(() => ({}))
   const bulk = request.bulk === true
   const budgetMs = bulk ? 100000 : 40000

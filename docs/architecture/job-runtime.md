@@ -149,6 +149,17 @@ Per-job failures only warn there, because auto-pause already acts on them.
     `redirect_domain_provisioner`, `redirect_domain_instruction_mail`,
     `redirect_webhooks_dispatch`, `redirect_access_notifications`,
     `redirect_qr_assets_cleanup`.
+  - content repair (`99991797018532_job_runtime_content_repair.sql`):
+    `event_description_editorial`, `event_description_pending`,
+    `entity_location_completion`, `geo_address_drain`,
+    `venue_geocode_reverse`, `venue_geocode_forward`. Their bodies use number
+    and boolean values (`'batch_size',20`, `'source_repair',true`), so the
+    adopt function's expression arm now accepts number, boolean and null
+    literals beside quoted strings. A value that is anything else (a function
+    call, a cast, a concatenation, a subselect) still fails the match.
+    `organisation_description_*` stay on cron: production runs an
+    `organisation-description-cleanup` function with no source in the repo,
+    so its auth cannot be checked.
 - **Next:** adopt the rest of the HTTP-dispatching automations, family by
   family, comparing each family's partial rate and duration before and after.
 - **Later:**

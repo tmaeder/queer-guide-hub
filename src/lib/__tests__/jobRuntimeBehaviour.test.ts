@@ -28,6 +28,7 @@ const MIG_G = resolve(ROOT, 'supabase/migrations/99991797014289_job_runtime_imag
 const MIG_H = resolve(ROOT, 'supabase/migrations/99991797014290_job_runtime_news_processing.sql');
 const MIG_I = resolve(ROOT, 'supabase/migrations/99991797014291_job_runtime_link_checkers.sql');
 const MIG_J = resolve(ROOT, 'supabase/migrations/99991797014292_job_runtime_redirect_service.sql');
+const MIG_K = resolve(ROOT, 'supabase/migrations/99991797018532_job_runtime_content_repair.sql');
 const STUBS = resolve(__dirname, 'fixtures/jobRuntimeStubs.sql');
 
 let db: PGlite;
@@ -171,6 +172,34 @@ beforeAll(async () => {
       'redirect-webhooks-dispatch',
       legacyCommand('redirect-webhooks-dispatch', '{}', 60000),
     ],
+    // Content repair (99991797018532): bodies built from number and boolean
+    // literals, one command guarded by `where exists`, one already carrying
+    // its run-begin prefix in the registry.
+    [
+      'event_description_editorial',
+      'event-description-cleanup',
+      `select net.http_post(url:='https://x.supabase.co/functions/v1/event-description-cleanup', headers:=jsonb_build_object('Content-Type','application/json'), body:=jsonb_build_object('stage','editorial','batch_size',20,'source_repair',true),timeout_milliseconds:=60000) where exists(select 1 from public.admin_automations where slug='event_description_editorial' and enabled);`,
+    ],
+    [
+      'geo_address_drain',
+      'backfill-venue-cities',
+      "SELECT public.admin_automation_run_begin('geo_address_drain', 1); " +
+        commandWithBody(
+          'backfill-venue-cities',
+          "jsonb_build_object('mode', 'postal', 'batch_size', 5)",
+          120000,
+        ),
+    ],
+    // A function call in a value position: must still be refused.
+    [
+      'venue_geocode_reverse',
+      'backfill-venue-cities',
+      commandWithBody(
+        'backfill-venue-cities',
+        "jsonb_build_object('mode', 'reverse_city', 'batch_size', nullif(40, 0))",
+        55000,
+      ),
+    ],
     // Posts once per running scan row with a per-row body (99991797014286).
     [
       'prideplaces_scan_continue',
@@ -200,6 +229,7 @@ beforeAll(async () => {
   const h = readFileSync(MIG_H, 'utf8');
   const i = readFileSync(MIG_I, 'utf8');
   const j = readFileSync(MIG_J, 'utf8');
+  const k = readFileSync(MIG_K, 'utf8');
   await db.query(
     `update public.admin_automations set conditions = '{"voice":"compact"}' where slug = 'city_agentic_enrich'`,
   );
@@ -213,6 +243,7 @@ beforeAll(async () => {
   await db.exec(h);
   await db.exec(i);
   await db.exec(j);
+  await db.exec(k);
   // Applied twice on purpose: a migration must compose with itself.
   await db.exec(a);
   await db.exec(b);
@@ -224,6 +255,7 @@ beforeAll(async () => {
   await db.exec(h);
   await db.exec(i);
   await db.exec(j);
+  await db.exec(k);
 }, 60_000);
 
 afterAll(async () => {
@@ -401,6 +433,26 @@ describe('adoption', () => {
       `select command from cron.job where jobname = 'redirect-webhooks-dispatch'`,
     );
     expect(cron.command).toBe(a.action.command);
+  });
+
+  it('keeps number and boolean literals typed in a content repair body', async () => {
+    const a = await automation('event_description_editorial');
+    expect(a.action.job).toEqual({
+      kind: 'invoke_function',
+      function: 'event-description-cleanup',
+      body: { stage: 'editorial', batch_size: 20, source_repair: true },
+      timeout_ms: 60000,
+    });
+    expect(a.action.legacy_command).toContain('where exists');
+    const geo = await automation('geo_address_drain');
+    expect(geo.action.job.body).toEqual({ mode: 'postal', batch_size: 5 });
+    expect(geo.action.command).toBe("select public.job_enqueue_automation('geo_address_drain')");
+  });
+
+  it('still refuses a function call in a value position', async () => {
+    const a = await automation('venue_geocode_reverse');
+    expect('job' in a.action).toBe(false);
+    expect(a.action.command).toContain('nullif(40, 0)');
   });
 
   it('refuses a body_fn outside the job_body_ prefix', async () => {
