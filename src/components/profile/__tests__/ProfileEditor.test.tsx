@@ -101,7 +101,9 @@ vi.mock('@/components/profile/UsernamePanel', () => ({ UsernamePanel: () => null
 vi.mock('@/components/profile/ChangePasswordPanel', () => ({
   ChangePasswordPanel: () => <input aria-label="New password" />,
 }));
-vi.mock('@/components/profile/EmailPreferences', () => ({ EmailPreferences: () => null }));
+vi.mock('@/components/profile/NewsletterSettings', () => ({
+  NewsletterSettings: () => <section aria-label="Newsletters and updates" />,
+}));
 vi.mock('@/components/profile/settings/VibesLanguagesEditor', () => ({
   VibesLanguagesEditor: () => <div>Vibes & languages</div>,
 }));
@@ -111,8 +113,8 @@ vi.mock('@/components/profile/settings/VerificationTab', () => ({
 vi.mock('@/components/profile/TravelForwardingSettings', () => ({
   TravelForwardingSettings: () => null,
 }));
-vi.mock('@/components/profile/PushNotificationSettings', () => ({
-  PushNotificationSettings: () => null,
+vi.mock('@/components/profile/settings/NotificationsGrid', () => ({
+  NotificationsGrid: () => <table aria-label="Notifications by event and channel" />,
 }));
 vi.mock('@/components/trips/DocumentsList', () => ({ DocumentsList: () => null }));
 
@@ -202,6 +204,12 @@ describe('Settings workspace', () => {
     expect(who).toHaveTextContent('Privacy editor');
     expect(who).toHaveTextContent('Also shared');
     expect(screen.getByRole('region', { name: 'What you see' })).toBeTruthy();
+  });
+
+  it('puts notifications in one table, with newsletters beside it', () => {
+    renderAt('/user/u1?edit=notifications');
+    expect(screen.getByRole('table', { name: 'Notifications by event and channel' })).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Newsletters and updates' })).toBeTruthy();
   });
 
   it('opens Dating with its status line', () => {
