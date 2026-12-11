@@ -2224,6 +2224,7 @@
     "share": "Compartir perfil",
     "report": "Denunciar perfil",
     "joined": "Se unió en {{date}}",
+    "age": "{{age}} años",
     "editAvatar": "Cambiar avatar",
     "lensHidden": "Este perfil no es visible en esta vista. Cambia a Tú para seguir editando.",
     "sections": "Secciones del perfil",
@@ -3861,7 +3862,8 @@
       "signInToBrowse": "Inicia sesión para explorar",
       "filtersLabel": "Filtros de miembros",
       "signedOutEmptyTitle": "Inicia sesión para ver a los miembros",
-      "signedOutEmptyBody": "Los perfiles de los miembros se ven al iniciar sesión."
+      "signedOutEmptyBody": "Los perfiles de los miembros se ven al iniciar sesión.",
+      "ageFilterHint": "Solo aparecen los miembros que muestran su edad en su perfil."
     },
     "friends": {
       "eyebrow": "Comunidad",
@@ -4235,6 +4237,8 @@
       "detailsTitle": "Detalles",
       "locationPlaceholder": "Ciudad, país",
       "dateOfBirth": "Fecha de nacimiento (18+)",
+      "showAge": "Mostrar mi edad en mi perfil",
+      "showAgeHint": "Solo se muestra tu edad, nunca tu fecha de nacimiento.",
       "occupation": "Ocupación",
       "occupationPlaceholder": "Elige una o escribe la tuya",
       "education": "Formación",
