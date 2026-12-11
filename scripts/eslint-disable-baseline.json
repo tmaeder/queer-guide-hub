@@ -1,5 +1,5 @@
 {
-  "total": 399,
+  "total": 398,
   "files": {
     "src/components/admin/CloudflareDashboard.tsx": {
       "react-hooks/set-state-in-effect": 1
@@ -345,9 +345,6 @@
     },
     "src/components/profile/AvatarQuickPick.tsx": {
       "react-hooks/exhaustive-deps": 1
-    },
-    "src/components/profile/EmailPreferences.tsx": {
-      "react-hooks/set-state-in-effect": 1
     },
     "src/components/profile/TravelPreferencesEditor.tsx": {
       "react-hooks/exhaustive-deps": 1,
