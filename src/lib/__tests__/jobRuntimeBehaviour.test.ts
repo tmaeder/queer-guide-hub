@@ -30,6 +30,10 @@ const MIG_I = resolve(ROOT, 'supabase/migrations/99991797014291_job_runtime_link
 const MIG_J = resolve(ROOT, 'supabase/migrations/99991797014292_job_runtime_redirect_service.sql');
 const MIG_K = resolve(ROOT, 'supabase/migrations/99991797018532_job_runtime_content_repair.sql');
 const MIG_L = resolve(ROOT, 'supabase/migrations/99991797019455_job_runtime_stage_drains.sql');
+const MIG_M = resolve(
+  ROOT,
+  'supabase/migrations/99991797020639_job_runtime_enrichment_workers.sql',
+);
 const STUBS = resolve(__dirname, 'fixtures/jobRuntimeStubs.sql');
 
 let db: PGlite;
@@ -239,6 +243,31 @@ beforeAll(async () => {
       'pipeline-dlq-consumer',
       legacyCommand('pipeline-dlq-consumer', '{"limit":50}', 55000),
     ],
+    // Enrichment workers (99991797020639): two sweeps share one function.
+    [
+      'tag_enrichment_sweep',
+      'tag-enrichment-sweep',
+      commandWithBody(
+        'tag-enrichment-sweep',
+        "jsonb_build_object('batch_limit', 15, 'cat_limit', 20, 'triggered_by', 'cron')",
+        55000,
+      ),
+    ],
+    [
+      'tag_prose_pass',
+      'tag-enrichment-sweep',
+      commandWithBody(
+        'tag-enrichment-sweep',
+        "jsonb_build_object('mode', 'prose', 'batch_limit', 10, 'triggered_by', 'cron')",
+        55000,
+      ),
+    ],
+    // Posts once per table: four jobs in one command, so never adopted.
+    [
+      'classify_new_content',
+      'backfill-llm-enrich',
+      `SELECT net.http_post(url := 'https://x.supabase.co/functions/v1/backfill-llm-enrich', body := jsonb_build_object('target', t, 'batch_size', 10), timeout_milliseconds := 120000) FROM unnest(ARRAY['venues','events']) AS t`,
+    ],
     // Posts once per running scan row with a per-row body (99991797014286).
     [
       'prideplaces_scan_continue',
@@ -270,6 +299,7 @@ beforeAll(async () => {
   const j = readFileSync(MIG_J, 'utf8');
   const k = readFileSync(MIG_K, 'utf8');
   const l = readFileSync(MIG_L, 'utf8');
+  const m = readFileSync(MIG_M, 'utf8');
   await db.query(
     `update public.admin_automations set conditions = '{"voice":"compact"}' where slug = 'city_agentic_enrich'`,
   );
@@ -285,6 +315,7 @@ beforeAll(async () => {
   await db.exec(j);
   await db.exec(k);
   await db.exec(l);
+  await db.exec(m);
   // Applied twice on purpose: a migration must compose with itself.
   await db.exec(a);
   await db.exec(b);
@@ -298,6 +329,7 @@ beforeAll(async () => {
   await db.exec(j);
   await db.exec(k);
   await db.exec(l);
+  await db.exec(m);
 }, 60_000);
 
 afterAll(async () => {
@@ -546,6 +578,32 @@ describe('adoption', () => {
       body: { limit: 50 },
       timeout_ms: 55000,
     });
+  });
+
+  it('keeps the two tag sweeps apart on one function', async () => {
+    const fill = await automation('tag_enrichment_sweep');
+    const prose = await automation('tag_prose_pass');
+    expect(fill.action.job).toEqual({
+      kind: 'invoke_function',
+      function: 'tag-enrichment-sweep',
+      body: { batch_limit: 15, cat_limit: 20, triggered_by: 'cron' },
+      timeout_ms: 55000,
+    });
+    expect(prose.action.job.body).toEqual({ mode: 'prose', batch_limit: 10, triggered_by: 'cron' });
+    const a = await enqueue('tag_enrichment_sweep');
+    const b = await enqueue('tag_prose_pass');
+    expect(a).not.toBeNull();
+    expect(b).not.toBeNull();
+    expect(a).not.toBe(b);
+    await db.query(`delete from public.runtime_jobs where id in ($1, $2)`, [a, b]);
+  });
+
+  it('refuses a command that posts once per table', async () => {
+    const r = await one(
+      `select public.job_runtime_adopt_invoke_automation('classify_new_content', 'backfill-llm-enrich') out`,
+    );
+    expect(r.out).toBe('skipped: body is not a literal jsonb');
+    expect('job' in (await automation('classify_new_content')).action).toBe(false);
   });
 
   it('refuses a body_fn outside the job_body_ prefix', async () => {

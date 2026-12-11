@@ -171,6 +171,17 @@ Per-job failures only warn there, because auto-pause already acts on them.
     per domain (`job_body_backstop_news`, `_marketplace`, `_city`) that
     returns `{}` while the backstop is open and NULL while it is closed, so a
     closed backstop enqueues nothing, as before.
+  - the LLM and enrichment workers
+    (`99991797020639_job_runtime_enrichment_workers.sql`):
+    `tag_enrichment_sweep`, `tag_prose_pass`, `personality_adult_links`,
+    `personality_extract_from_bio`, `village_agentic_enrich`,
+    `wf_enrich_country_stats`. `classify_new_content` stays on cron: it posts
+    once per table, so it is four jobs, not one.
+- Every target must accept the internal secret the runner sends.
+  `_tests/job-runtime-targets-accept-internal-secret.test.ts` reads every
+  function a job runtime migration names and fails if its source never
+  reaches `requireInternalOrAdmin`, `requireAdmin` or `hasInternalSecret`, or
+  if it has no source in the repository.
 - **Next:** adopt the rest of the HTTP-dispatching automations, family by
   family, comparing each family's partial rate and duration before and after.
 - **Later:**
