@@ -3,7 +3,7 @@ begin;
 set local jit=off;
 create function pg_temp.check_true(ok boolean,label text) returns void language plpgsql as $$begin if ok is distinct from true then raise exception 'FAILED: %',label;end if;end$$;
 do $$
-declare a jsonb; b jsonb; answer uuid; first_id uuid:=gen_random_uuid();second_id uuid:=gen_random_uuid();city uuid:=gen_random_uuid();fingerprint text;
+declare a jsonb; b jsonb; answer uuid; first_id uuid:=gen_random_uuid();second_id uuid:=gen_random_uuid();city uuid:=gen_random_uuid();fingerprint text;blocked boolean:=false;
 begin
  a:=jsonb_build_object('id',first_id,'name','Proof Identity Hall','title','Proof Screening','city_id',city,'address','123 Proof Street','country_id',gen_random_uuid(),'start_date','2027-02-18T19:30:00Z','venue_id',gen_random_uuid(),'review_status','approved','data_source','proof-source','external_id','one');
  b:=a||jsonb_build_object('id',second_id,'external_id','two');
@@ -38,9 +38,16 @@ begin
  perform api_private.cache_content_identity('venue',b||'{"address":"789 Changed Street"}');
  perform pg_temp.check_true(not api_private.dedup_pair_blocked('venue',first_id,second_id),'changed evidence reopens');
  perform pg_temp.check_true(exists(select 1 from public.dedup_review_queue where keep_id=first_id and status='open' and jsonb_array_length(decision_history)>=2),'previous decisions retained');
+ insert into public.dedup_review_queue(id,entity_type,keep_id,drop_id,confidence,reason,status,cluster,reviewer_note) values(gen_random_uuid(),'venue',first_id,second_id,0.7,'historical','rejected','{}','inconclusive prior observation');
+ perform pg_temp.check_true(not api_private.dedup_pair_blocked('venue',first_id,second_id),'existing open pair prevents duplicate reopen');
  update public.dedup_review_queue set status='rejected',reviewer_note='human-distinct: different branches' where keep_id=first_id;
  perform api_private.cache_content_identity('venue',b||'{"address":"123 Proof Street"}');
  perform pg_temp.check_true(api_private.dedup_pair_blocked('venue',first_id,second_id),'human exclusions preserved');
+ insert into public.dedup_review_queue(id,entity_type,keep_id,drop_id,confidence,reason,status,cluster) values(gen_random_uuid(),'venue',first_id,second_id,0.99,'same_street_address','open','{"auto_eligible":true}');
+ perform public.run_dedup_review_autoapprove(0.8,200);
+ perform pg_temp.check_true(exists(select 1 from public.dedup_review_queue where keep_id=first_id and drop_id=second_id and status='open'),'human exclusion vetoes other open observations');
+ begin perform api_private.resolve_content_identity('venue',a||jsonb_build_object('id',gen_random_uuid()));exception when unique_violation then blocked:=true;end;
+ perform pg_temp.check_true(blocked,'ambiguous identity held for review');
  perform pg_temp.check_true(public.merge_gap_patch('event','{"tags":[],"review_status":"approved"}','{"tags":[],"review_status":"approved"}')='{}'::jsonb,'empty tag union stays array');
  perform pg_temp.check_true(public.merge_gap_patch('event','{"tags":["one"],"review_status":"approved"}','{"tags":["two"],"review_status":"approved"}')->'tags'='["one","two"]'::jsonb,'tag union preserves both');
  perform pg_temp.check_true(not has_function_privilege('anon','api_private.resolve_content_identity(text,jsonb)','EXECUTE'),'private resolver inaccessible');
