@@ -24,7 +24,7 @@ E'  delete from public.search_queries where ctid in (\n'
 '    select ctid from public.search_queries where created_at < now() - interval ''90 days'' limit 50000);\n'
 '  get diagnostics n = row_count; out := out || jsonb_build_object(''search_queries'', n);\n\n';
 begin
-  if position('public.search_queries' in v_src) > 0 then
+  if position('public.search_queries' in regexp_replace(v_src, '--[^' || chr(10) || ']*', '', 'g')) > 0 then
     return; -- already patched
   end if;
   if (length(v_src) - length(replace(v_src, v_anchor, ''))) / length(v_anchor) <> 1 then
@@ -58,7 +58,9 @@ grant execute on function public.privacy_retention_signals() to service_role;
 
 do $verify$
 begin
-  if position('public.search_queries' in pg_get_functiondef('public.run_privacy_retention_purge(integer)'::regprocedure)) = 0 then
+  if position('public.search_queries' in regexp_replace(
+       pg_get_functiondef('public.run_privacy_retention_purge(integer)'::regprocedure),
+       '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     raise exception 'run_privacy_retention_purge does not purge search_queries';
   end if;
   if not (public.privacy_retention_signals() ? 'oldest_search_query') then
