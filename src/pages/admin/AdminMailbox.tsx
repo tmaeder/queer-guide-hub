@@ -5,6 +5,7 @@ import { Mail, Send, Trash2, Plus } from '@/components/icons';
 import { toast } from 'sonner';
 import { untypedFrom } from '@/integrations/supabase/untyped';
 import { useAuth } from '@/hooks/useAuth';
+import { useAdminRoles } from '@/hooks/useAdminRoles';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -25,10 +26,11 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { AdminArchetypeHeader } from '@/components/admin/frames/AdminArchetypeHeader';
+import { AdminEmpty } from '@/components/admin/primitives/AdminEmpty';
 import { AdminTextSkeleton } from '@/components/admin/primitives/AdminLoading';
 
 /**
- * Postfach — internal admin-to-admin messaging, ported from the PHP tool.
+ * Staff inbox for public contact emails and internal admin-to-admin messages.
  * Separate from the user-facing /messages DM system. Inbox / Sent / Drafts,
  * compose to another staff member, mark read, delete.
  */
@@ -43,6 +45,15 @@ interface AdminMessage {
   is_read: boolean;
   is_draft: boolean;
   created_at: string;
+}
+
+interface PublicEmail {
+  id: string;
+  from_address: string;
+  to_address: string;
+  subject: string | null;
+  body_text: string | null;
+  received_at: string;
 }
 
 interface StaffUser {
@@ -88,6 +99,7 @@ function TabButton({
 
 export default function AdminMailbox() {
   const { user } = useAuth();
+  const { isAdmin } = useAdminRoles();
   const uid = user?.id ?? '';
   const qc = useQueryClient();
   const [tab, setTab] = useState<Tab>('inbox');
@@ -106,6 +118,21 @@ export default function AdminMailbox() {
         .order('created_at', { ascending: false });
       if (error) throw error;
       return (data ?? []) as AdminMessage[];
+    },
+  });
+
+  const publicMail = useQuery({
+    queryKey: ['admin-public-emails', uid],
+    enabled: !!uid && isAdmin,
+    refetchInterval: 30_000,
+    queryFn: async () => {
+      const { data, error } = await untypedFrom('email_ingestions')
+        .select('id, from_address, to_address, subject, body_text, received_at')
+        .eq('ai_extraction->>source', 'public_admin_email')
+        .order('received_at', { ascending: false })
+        .limit(200);
+      if (error) throw error;
+      return (data ?? []) as PublicEmail[];
     },
   });
 
@@ -191,9 +218,61 @@ export default function AdminMailbox() {
         <TabButton id="drafts" label="Drafts" activeTab={tab} onSelect={setTab} />
       </div>
 
+      {tab === 'inbox' && isAdmin && (
+        <section aria-label="Public email" className="flex flex-col gap-2">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-13 font-semibold">Public email</h2>
+            <Button
+              size="sm"
+              variant="ghost"
+              disabled={publicMail.isFetching}
+              onClick={() => publicMail.refetch()}
+            >
+              Refresh emails
+            </Button>
+          </div>
+          {publicMail.isLoading ? (
+            <AdminTextSkeleton lines={2} />
+          ) : publicMail.isError ? (
+            <div role="alert" className="text-13">
+              <p>Could not load public emails.</p>
+              <Button size="sm" variant="outline" onClick={() => publicMail.refetch()}>
+                Retry emails
+              </Button>
+            </div>
+          ) : publicMail.data?.length ? (
+            <ul className="flex flex-col divide-y divide-border">
+              {publicMail.data.map((email) => (
+                <li key={email.id} className="min-w-0 py-4">
+                  <details>
+                    <summary className="cursor-pointer break-words text-13 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
+                      <span className="font-semibold">{email.subject || '(no subject)'}</span>
+                      <span className="mt-1 block text-muted-foreground">
+                        From: {email.from_address} · To: {email.to_address}
+                      </span>
+                      <time
+                        className="mt-1 block text-muted-foreground"
+                        dateTime={email.received_at}
+                      >
+                        {new Date(email.received_at).toLocaleString()}
+                      </time>
+                    </summary>
+                    <p className="mt-4 whitespace-pre-wrap break-words text-13">
+                      {email.body_text || '(empty message)'}
+                    </p>
+                  </details>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <AdminEmpty noun="public emails" />
+          )}
+        </section>
+      )}
+
       {isLoading ? (
         <AdminTextSkeleton lines={2} />
-      ) : filtered.length === 0 ? (
+      ) : filtered.length === 0 && !(tab === 'inbox' && isAdmin) ? (
         <p className="text-13 text-muted-foreground">No messages.</p>
       ) : (
         <ul className="flex flex-col gap-2">

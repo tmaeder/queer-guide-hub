@@ -87,7 +87,7 @@ constraint on `fingerprint` and are silently ignored.
 
 The apex Cloudflare catch-all runs `queer-guide-worker-travel-inbox`. Its
 `PUBLIC_ADMIN_LOCAL_PARTS` list routes public role addresses to the existing
-admin Email Ingestions screen (`/admin/pipelines?tab=sources&sub=email`), before
+Staff messages → Inbox (`/admin/postfach`), before
 username resolution. This includes every address found in published CMS pages
 and translations: accessibility, bugs, dmca, hello, legal, partnerships, press,
 privacy, safety, security, support, and values. Contact, info and standard
@@ -97,6 +97,10 @@ the same canonical role address.
 `info@queer.guide` has an explicit Cloudflare rule targeting this same worker.
 `ingest@queer.guide` retains its separate `email-ingest` extraction worker.
 Personal user addresses and trip subdomain routes retain their existing flows.
+
+Staff messages reads the existing admin-only records directly, including earlier
+deliveries, and refreshes every 30 seconds. Email history remains available for
+operational inspection at `/admin/pipelines?tab=sources&sub=email`.
 
 Role messages are stored in admin-only `email_ingestions` with
 `status='no_content'`: this means no event/venue extraction, not an empty email.
