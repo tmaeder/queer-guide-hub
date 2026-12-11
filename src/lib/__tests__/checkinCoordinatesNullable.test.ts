@@ -6,7 +6,7 @@ const purge = strip(
   readFileSync('supabase/migrations/99991796691347_privacy_retention_purge.sql', 'utf8'),
 );
 const fix = strip(
-  readFileSync('supabase/migrations/99991796931837_checkin_coordinates_nullable.sql', 'utf8'),
+  readFileSync('supabase/migrations/99991796984488_checkin_coordinates_nullable.sql', 'utf8'),
 );
 
 describe('privacy purge can clear check-in coordinates', () => {
