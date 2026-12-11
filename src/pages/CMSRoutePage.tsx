@@ -103,6 +103,43 @@ const COMMON_REQUESTS: { label: string; to: string }[] = [
   { label: 'What happens to a suspended account', to: '/terms#account-termination' },
 ];
 
+/** The licence and governance documents. They live in the public repository,
+ *  not the CMS, and are the same files the README links. */
+const REPO_BLOB = 'https://github.com/tmaeder/queer-guide-hub/blob/main';
+const REPO_DOCS: { label: string; detail: string; file: string }[] = [
+  {
+    label: 'Code licence',
+    detail: 'The source code is free software under the GNU AGPL-3.0.',
+    file: 'LICENSE',
+  },
+  {
+    label: 'Data and content licence',
+    detail: 'What you may reuse, and under which licence.',
+    file: 'DATA-LICENSE.md',
+  },
+  {
+    label: 'Trademark policy',
+    detail: 'When you may use the Queer Guide name and logo.',
+    file: 'TRADEMARKS.md',
+  },
+  {
+    label: 'Code of Conduct',
+    detail: 'How we treat each other, and how to report a violation.',
+    file: 'CODE_OF_CONDUCT.md',
+  },
+  {
+    label: 'Security policy',
+    detail: 'How to report a vulnerability privately.',
+    file: 'SECURITY.md',
+  },
+  { label: 'Governance', detail: 'Who decides what, and how.', file: 'GOVERNANCE.md' },
+  {
+    label: 'Contributing',
+    detail: 'How to contribute code, data and translations.',
+    file: 'CONTRIBUTING.md',
+  },
+];
+
 // ── Main component ──────────────────────────────────────────────────────────
 export default function CMSRoutePage({ slug }: CMSRoutePageProps) {
   const { t } = useTranslation();
@@ -223,9 +260,48 @@ export default function CMSRoutePage({ slug }: CMSRoutePageProps) {
           </ul>
         </section>
 
+        <section
+          className="mt-8 rounded-panel bg-card p-6 shadow-soft md:p-8"
+          aria-labelledby="repo-docs"
+        >
+          <p className="text-2xs font-bold uppercase tracking-label text-muted-foreground">
+            Public repository
+          </p>
+          <h2 id="repo-docs" className="mt-1 font-display text-headline leading-tight">
+            Licences and governance
+          </h2>
+          <ul className="mt-6 grid grid-cols-1 gap-2 md:grid-cols-2">
+            {REPO_DOCS.map((d) => (
+              <li key={d.file}>
+                <a
+                  href={`${REPO_BLOB}/${d.file}`}
+                  className="group flex min-h-14 items-center justify-between gap-4 rounded-element bg-muted px-4 py-2 text-inherit no-underline transition-colors hover:bg-foreground hover:text-background"
+                >
+                  <span className="min-w-0">
+                    <span className="block text-15 font-bold">{d.label}</span>
+                    <span className="block text-13 opacity-80">{d.detail}</span>
+                  </span>
+                  <ArrowRight
+                    size={16}
+                    aria-hidden
+                    className="shrink-0 transition-transform group-hover:translate-x-0.5 rtl:rotate-180"
+                  />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         <section className="mt-8 overflow-hidden rounded-container bg-foreground p-6 text-background">
           <p className="text-2xs font-bold uppercase tracking-label text-background/70">
             End of line
+          </p>
+          <p className="mt-2 text-13 leading-relaxed text-background/80">
+            Queer Guide is operated by{' '}
+            <LocalizedLink to="/verein" className="font-bold text-background">
+              Verein Querverbindung
+            </LocalizedLink>
+            , an association under Swiss law with its seat in Zurich.
           </p>
           <p className="mt-2 text-13 leading-relaxed text-background/80">
             Questions? We're real humans at{' '}
