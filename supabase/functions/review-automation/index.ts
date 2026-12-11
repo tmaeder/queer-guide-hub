@@ -8,6 +8,7 @@ import { sourceUrl } from './evidence.ts'
 import { ProviderError } from './provider.ts'
 import { STATE_VERSION } from './state.ts'
 import { callJev, createJevBudget, JevBudgetDeferred, JevBudgetError, type JevRequest } from '../_shared/jev-client.ts'
+import { automationRunId } from './run-id.ts'
 
 type Job = { case_id: string; lease_token: string; queue_type: string; outcome?: { reason?: string } }
 async function evaluate(body: JevRequest, db: ReturnType<typeof getServiceClient>, account: string) {
@@ -66,7 +67,7 @@ Deno.serve(async req => {
     if (error) console.error('Jev automation status failed:', error.message)
   }
   try {
-    runId = Number.isSafeInteger(body.run_id) ? body.run_id : null
+    runId = automationRunId(body, req)
     if (body.probe === true) {
       const answer = await evaluate({ model: Deno.env.get('JEV_MODEL') || Deno.env.get('TYPESAFE_MODEL') || 'jev-1.14.0', state: 'Synthetic integration test only: 2 + 2 = 4.', questions: { answer: { type: 'choice', instructions: 'Is the arithmetic statement correct?', criteria: { correct: 'The arithmetic is correct.', incorrect: 'The arithmetic is incorrect.' } } } }, db, account)
       const probe = answer as { model?: string; answers?: { answer?: { choice?: string } } }
