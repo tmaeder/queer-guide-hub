@@ -147,24 +147,24 @@ export default function AdminMailbox() {
         .order('created_at', { ascending: false })
         .limit(200);
       if (error) throw error;
-      return (data ?? []).map(
-        (form: {
+      return (
+        (data ?? []) as Array<{
           id: string;
           name: string;
           email: string;
           category: string;
           message: string;
           created_at: string;
-        }): PublicEmail => ({
-          id: `contact-${form.id}`,
-          from_address: `${form.name} <${form.email}>`,
-          to_address: '',
-          subject: `Contact: ${form.category}`,
-          body_text: form.message,
-          received_at: form.created_at,
-          channel: `Contact form · ${form.category}`,
-        }),
-      );
+        }>
+      ).map((form): PublicEmail => ({
+        id: `contact-${form.id}`,
+        from_address: `${form.name} <${form.email}>`,
+        to_address: '',
+        subject: `Contact: ${form.category}`,
+        body_text: form.message,
+        received_at: form.created_at,
+        channel: `Contact form · ${form.category}`,
+      }));
     },
   });
 
@@ -179,22 +179,22 @@ export default function AdminMailbox() {
         .order('submitted_at', { ascending: false })
         .limit(200);
       if (error) throw error;
-      return (data ?? []).map(
-        (form: {
+      return (
+        (data ?? []) as Array<{
           id: string;
           content_type: string;
           data: Record<string, unknown>;
           submitted_at: string;
-        }): PublicEmail => ({
-          id: `report-${form.id}`,
-          from_address: String(form.data.contact_email || 'Anonymous'),
-          to_address: '',
-          subject: String(form.data.title || 'Report'),
-          body_text: String(form.data.description || form.data.message || ''),
-          received_at: form.submitted_at,
-          channel: `${form.content_type === 'correction' ? 'Correction' : 'Feedback'} form · ${String(form.data.category || 'other')}`,
-        }),
-      );
+        }>
+      ).map((form): PublicEmail => ({
+        id: `report-${form.id}`,
+        from_address: String(form.data.contact_email || 'Anonymous'),
+        to_address: '',
+        subject: String(form.data.title || 'Report'),
+        body_text: String(form.data.description || form.data.message || ''),
+        received_at: form.submitted_at,
+        channel: `${form.content_type === 'correction' ? 'Correction' : 'Feedback'} form · ${String(form.data.category || 'other')}`,
+      }));
     },
   });
 
@@ -213,18 +213,22 @@ export default function AdminMailbox() {
         .select('user_id, role')
         .in('role', ['admin', 'moderator', 'editor']);
       if (rErr) throw rErr;
-      const ids = [...new Set((roles ?? []).map((r: { user_id: string }) => r.user_id))];
+      const ids = [...new Set((roles ?? []).map((r) => String(r.user_id)))];
       if (ids.length === 0) return [] as StaffUser[];
       const { data: profiles, error: pErr } = await untypedFrom('profiles')
         .select('user_id, display_name, username')
         .in('user_id', ids);
       if (pErr) throw pErr;
-      return (profiles ?? []).map(
-        (p: { user_id: string; display_name: string | null; username: string | null }) => ({
-          user_id: p.user_id,
-          name: p.display_name || p.username || p.user_id.slice(0, 8),
-        }),
-      ) as StaffUser[];
+      return (
+        (profiles ?? []) as Array<{
+          user_id: string;
+          display_name: string | null;
+          username: string | null;
+        }>
+      ).map((p) => ({
+        user_id: p.user_id,
+        name: p.display_name || p.username || p.user_id.slice(0, 8),
+      })) as StaffUser[];
     },
   });
 
