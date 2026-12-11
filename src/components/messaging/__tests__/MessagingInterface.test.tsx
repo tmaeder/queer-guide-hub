@@ -9,6 +9,9 @@ const h = vi.hoisted(() => ({
   fetch: vi.fn(),
   refetch: vi.fn(),
   read: vi.fn(),
+  readNotif: vi.fn(),
+  markAlert: vi.fn(),
+  navigate: vi.fn(),
 }));
 vi.mock('@/hooks/useFriendIds', () => ({ useOnlineFriends: () => null }));
 vi.mock('@/hooks/useStartDirectConversation', () => ({
@@ -25,9 +28,18 @@ vi.mock('@/hooks/useInboxFeed', () => ({
     refetch: h.refetch,
   }),
 }));
+vi.mock('@/hooks/useInboxAlertActions', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/hooks/useInboxAlertActions')>()),
+  useMarkAlertRead: () => ({ mutate: h.markAlert }),
+  useDeleteAlert: () => ({ mutate: vi.fn() }),
+  useDeleteReadAlerts: () => ({ mutate: vi.fn(), isPending: false }),
+}));
 vi.mock('@/hooks/useOnlineHeartbeat', () => ({ useOnlineMembers: () => new Set() }));
 vi.mock('@/hooks/useDecryptedPreviews', () => ({ useDecryptedPreviews: <T,>(items: T) => items }));
-vi.mock('@/hooks/useRailActions', () => ({ useRailActions: () => ({ markRead: h.read }) }));
+vi.mock('@/hooks/useRailActions', () => ({
+  useRailActions: () => ({ markRead: h.read, markNotificationRead: h.readNotif }),
+}));
+vi.mock('@/hooks/useLocalizedNavigate', () => ({ useLocalizedNavigate: () => h.navigate }));
 vi.mock('@/components/messaging/VibeEditor', () => ({ VibeEditor: () => null }));
 vi.mock('@/components/messaging/RecipientPicker', () => ({ RecipientPicker: () => null }));
 vi.mock('@/components/inbox/ComposeEmail', () => ({ ComposeEmail: () => null }));
@@ -69,6 +81,28 @@ function setup(filter: 'all' | 'chats' | 'matches' | 'groups' | 'alerts' = 'all'
     </MemoryRouter>,
   );
 }
+describe('notification taps', () => {
+  it('opens a notification target directly and marks it read', () => {
+    h.items = [
+      {
+        ...item('notif_abc', 'notification', true, 'submission_update'),
+        title: '26 submissions published',
+        open_target: '/me/contributions',
+      },
+    ];
+    setup('alerts');
+    fireEvent.click(screen.getByText('26 submissions published'));
+    expect(h.navigate).toHaveBeenCalledWith('/me/contributions');
+    expect(h.markAlert).toHaveBeenCalledWith(expect.objectContaining({ id: 'notif_abc' }));
+  });
+  it('keeps the detail pane for a notification with nowhere to go', () => {
+    h.items = [{ ...item('notif_x', 'notification', false), open_target: '#' }];
+    setup('alerts');
+    fireEvent.click(screen.getByText('notif_x'));
+    expect(h.navigate).not.toHaveBeenCalled();
+    expect(h.readNotif).not.toHaveBeenCalled();
+  });
+});
 describe('unified inbox behavior', () => {
   it('escapes the app stacking context on mobile and restores the same workspace on resize', () => {
     let mobile = true;

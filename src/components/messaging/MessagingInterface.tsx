@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { MessageCircle, ChevronLeft, Search, X } from '@/components/icons';
 import { useAuth } from '@/hooks/useAuth';
+import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { useSearchParams } from 'react-router';
 import { VibeEditor } from '@/components/messaging/VibeEditor';
 import { useInboxFeed, type InboxFilter } from '@/hooks/useInboxFeed';
@@ -28,6 +29,10 @@ import { useInboxSelection } from '@/components/messaging/chat/useInboxSelection
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { Button } from '@/components/ui/button';
 import { mailboxSelection } from '@/lib/mailboxSelection';
+import { useDeleteAlert, useMarkAlertRead, canDeleteAlert } from '@/hooks/useInboxAlertActions';
+import { DeleteReadAlertsButton } from '@/components/notifications/DeleteReadAlertsButton';
+import { useToast } from '@/hooks/use-toast';
+import { hasNotificationTarget } from '@/lib/notificationTarget';
 
 export interface MessagingInterfaceProps {
   /**
@@ -106,11 +111,33 @@ export const MessagingInterface = ({
     handleSelect: selectItem,
     handleBack: clearSelection,
   } = useInboxSelection(filter, items, searchParams, setSearchParams);
+  const markAlertRead = useMarkAlertRead();
+  const deleteAlert = useDeleteAlert();
+  const { toast } = useToast();
+  const navigate = useLocalizedNavigate();
   const handleSelect: typeof selectItem = (item) => {
     setComposing(null);
+    // A notification with somewhere to go opens it, like the header popover.
+    // The detail card only repeated the title above a button to the same page.
+    if (item.kind === 'notification' && hasNotificationTarget(item.open_target)) {
+      markAlertRead.mutate(item);
+      navigate(item.open_target);
+      return;
+    }
     selectItem(item);
     if (item.kind === 'chat' && item.unread)
       void railActions.markRead(item.id.replace('conv_', ''));
+    if (item.kind === 'notification') markAlertRead.mutate(item);
+  };
+  const handleDeleteAlert = (item: (typeof items)[number]) => {
+    if (selected?.id === item.id) clearSelection();
+    deleteAlert.mutate(item, {
+      onError: () =>
+        toast({
+          title: t('inbox.deleteAlertFailed', { defaultValue: 'The alert could not be deleted.' }),
+          variant: 'destructive',
+        }),
+    });
   };
   const handleBack = () => {
     setComposing(null);
@@ -291,6 +318,7 @@ export const MessagingInterface = ({
           >
             {t('inbox.unread', { defaultValue: 'Unread' })}
           </Button>
+          {filter === 'alerts' && <DeleteReadAlertsButton disabled={!items.some(canDeleteAlert)} />}
           <span className="text-2xs text-muted-foreground" role="status">
             {t('inbox.visibleCount', {
               defaultValue: '{{count}} shown',
@@ -372,6 +400,7 @@ export const MessagingInterface = ({
                   onSelect={handleSelect}
                   online={item.other_user_id ? onlineUsers.has(item.other_user_id) : false}
                   actions={railActions}
+                  onDeleteAlert={handleDeleteAlert}
                 />
               ))}
             </div>
@@ -462,7 +491,7 @@ export const MessagingInterface = ({
         ) : selected?.kind === 'trip_email' ? (
           <TripEmailThread key={selected.id} itemId={selected.id.replace('tripmail_', '')} />
         ) : selected?.kind === 'notification' ? (
-          <NotificationDetailCard item={selected} />
+          <NotificationDetailCard item={selected} onDelete={handleDeleteAlert} />
         ) : (
           <div className="flex flex-1 items-center justify-center">
             <div className="px-4 text-center">

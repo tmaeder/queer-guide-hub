@@ -106,3 +106,33 @@ no shared query, no shared route, no shared empty or error state.
 Measured while building: 0 of 25 profiles have a bio or website, so the
 row card's bio and Website line render for nobody today. They stay, since
 the editor writes both.
+
+## Revision: one list, Dating as a filter (2026-12-11, same day)
+
+The user asked for one view of all members with dating as a feature within
+it, instead of two views behind a switch. Built that way; the Everyone |
+Dating switch (`PeopleViewSwitch`, `MeetPageLayout`'s `switcher` slot) is
+removed.
+
+- **Dating is a toggle**, first in the filter row and set off by a rule
+  (`DatingToggle`, `aria-pressed`). Signed-in members only. It still moves
+  between the two URLs (`/meet/members` off, `/meet/dating` on) because the
+  lists are two queries with different rules: dating stays strict mutual,
+  18+ and noindex, and never falls back to the directory. Explicit
+  city/trip context travels with it; filters do not (different
+  vocabularies). Old links, the live map's dating-area links and the
+  signed-out `/meet/dating` sign-in prompt are unchanged.
+- **Same header in both states**: title People, the same actions (Live
+  map, Connections; `PeopleHeaderActions`), which take their own row on a
+  phone. Dating adds only its one-line safety note.
+- **One card**: both lists use the square-photo `PersonTile` on the same
+  3/4/6-column grid, so toggling keeps the page's shape. Members' flags and
+  worn hanky move from the avatar ring onto the photo (`PhotoDecor`, same
+  `useAvatarDecor` source and spoken label); verified is a mark on the
+  photo; the message button sits in the corner where Dating has the heart.
+- **What moved off the member card**: bio, occupation, education, gender,
+  website, "Joined" and what they are here for. All are on the profile one
+  tap away, and the filters still use them. Measured: 0 of 25 profiles have
+  a bio or website today.
+- **Not opted in**: Dating on shows the toggle (so you can switch back) and
+  a short prompt to set matching preferences.

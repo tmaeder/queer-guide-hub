@@ -88,31 +88,31 @@ export function ActivityStrip({ className, limit = 8, userId, hideWhenEmpty }: A
 
   return (
     <section
-      className={cn('rounded-container bg-card p-4', className)}
+      className={cn('rounded-container bg-card p-6 shadow-soft', className)}
       aria-label="Recent activity"
     >
-      <div className="flex items-baseline justify-between mb-4">
-        <h3 className="text-sm font-medium text-foreground">Recent activity</h3>
-        <span className="text-13 text-muted-foreground">last {events.length}</span>
-      </div>
-      <ol className="space-y-2">
+      <h3 className="mb-4 font-sans text-title font-bold">Recent activity</h3>
+      {/* A vertical line with each event as a stop on it. */}
+      <ol className="relative flex flex-col gap-4 before:absolute before:bottom-2 before:left-4 before:-translate-x-1/2 before:top-2 before:w-0.5 before:bg-border">
         {events.map((ev) => {
           const Icon = ICON_MAP[eventIcon(ev.event_type)] ?? Activity;
           return (
-            <li key={ev.id} className="flex items-start gap-2">
-              <Icon className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
-              <div className="min-w-0 flex-1">
-                <div className="flex items-baseline justify-between gap-2">
-                  <p className="truncate text-sm text-foreground">{eventLabel(ev.event_type)}</p>
-                  <span className="shrink-0 text-13 tabular-nums text-muted-foreground">
-                    {relativeTime(ev.created_at)}
-                  </span>
-                </div>
-                {ev.points_delta > 0 && (
-                  <p className="text-13 text-muted-foreground tabular-nums">
-                    +{ev.points_delta} pts
-                  </p>
-                )}
+            <li key={ev.id} className="relative flex items-start gap-4">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-full border-2 border-foreground bg-card">
+                <Icon className="h-4 w-4" aria-hidden />
+              </span>
+              <div className="flex min-w-0 flex-1 items-baseline justify-between gap-2 pt-1">
+                <p className="truncate text-15 text-foreground">
+                  {eventLabel(ev.event_type)}
+                  {ev.points_delta > 0 && (
+                    <span className="ms-2 text-13 font-bold tabular-nums text-muted-foreground">
+                      +{ev.points_delta} pts
+                    </span>
+                  )}
+                </p>
+                <span className="shrink-0 text-13 tabular-nums text-muted-foreground">
+                  {relativeTime(ev.created_at)}
+                </span>
               </div>
             </li>
           );

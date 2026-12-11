@@ -3,7 +3,7 @@ import { shortLocation } from '@/lib/shortLocation';
 import { Button } from '@/components/ui/button';
 import { AvatarDisplay } from '@/components/profile/AvatarDisplay';
 import type { AvatarConfig } from '@/components/profile/avatarConfig';
-import { Cake, Calendar, Camera, Check, MapPin, UserRound } from '@/components/icons';
+import { Cake, Calendar, Camera, Check, MapPin, Plus, UserRound } from '@/components/icons';
 import { StartConversationButton } from '@/components/messaging/StartConversationButton';
 import { TrustTierBadge } from '@/components/profile/TrustTierBadge';
 import { UserRelationshipActions } from '@/components/profile/UserRelationshipActions';
@@ -16,44 +16,46 @@ import { publicDisplayName } from '@/lib/displayName';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { useTranslation } from 'react-i18next';
 import type { UserStatus } from '@/hooks/useStatus';
-import { trackForUser, type Track } from '@/components/transit/routeBulletMap';
+import { TRACK_BG, trackForUser, type Track } from '@/components/transit/routeBulletMap';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/useAuth';
 import { HankyLine } from '@/components/profile/HankyLine';
 import { useAvatarDecor } from '@/hooks/useAvatarDecor';
 import { useFollows } from '@/hooks/useFollows';
+import { ProfileRouteBand } from '@/components/profile/ProfileRouteBand';
 
-// Static strings so Tailwind keeps them.
-const BAND: Record<Track, string> = {
-  pink: 'bg-track-pink',
-  blue: 'bg-track-blue',
-  green: 'bg-track-green',
-  yellow: 'bg-track-yellow',
-};
 type IconType = ComponentType<{ size?: number; 'aria-hidden'?: boolean | 'true' }>;
 
-/** A fact as a stop on the member's line: its icon in a disc of their track colour. */
+/** A fact as a station on the member's line: its icon in a disc of their track
+ *  colour, joined to the stop before it by a short stretch of the same line. */
 function Stop({
   track,
   icon: Icon,
+  first,
   children,
 }: {
   track: Track;
   icon: IconType;
+  first: boolean;
   children: ReactNode;
 }) {
   return (
-    <li className="inline-flex items-center gap-2 rounded-badge bg-muted py-1 pl-1 pr-4 text-15 font-bold">
-      <span
-        aria-hidden="true"
-        className={cn(
-          'flex size-6 shrink-0 items-center justify-center rounded-full border border-track-ring text-track-ring',
-          BAND[track],
-        )}
-      >
-        <Icon size={14} aria-hidden="true" />
+    <li className="flex items-center">
+      {!first && (
+        <span aria-hidden="true" className={cn('h-1.5 w-4 shrink-0 sm:w-6', TRACK_BG[track])} />
+      )}
+      <span className="inline-flex items-center gap-2 rounded-full bg-muted py-1 pl-1 pr-4 text-15 font-bold">
+        <span
+          aria-hidden="true"
+          className={cn(
+            'flex size-7 shrink-0 items-center justify-center rounded-full border-2 border-track-ring text-track-ring',
+            TRACK_BG[track],
+          )}
+        >
+          <Icon size={14} aria-hidden="true" />
+        </span>
+        {children}
       </span>
-      {children}
     </li>
   );
 }
@@ -67,8 +69,11 @@ interface ProfileHeaderProps {
   status?: UserStatus | null;
   onEditStatus?: () => void;
   onEditAvatar?: () => void;
-  /** Icon buttons (settings, share, report) placed beside the primary action. */
+  /** Secondary controls (share, settings, report). Owners get them beside Edit
+   *  profile; visitors at the end of the contact row. */
   tools?: ReactNode;
+  /** One line of community counts, shown under the name. */
+  summary?: ReactNode;
   /** Colour the member chose; else one derived from their id. */
   theme?: Track | null;
   /** Visitor opened one of the links (profile stats). */
@@ -87,6 +92,7 @@ export function ProfileHeader({
   onEditStatus,
   onEditAvatar,
   tools,
+  summary,
   theme,
   onLinkClick,
 }: ProfileHeaderProps) {
@@ -150,12 +156,12 @@ export function ProfileHeader({
       className="overflow-hidden rounded-container bg-card shadow-soft"
     >
       {/* The top band: the member's pride flags when they show any, else
-          their line in its track colour, with the avatar as the station
-          sitting on it. */}
+          their line running across a plate in their track colour, with the
+          avatar as the station it starts from. */}
       {hasFlags ? (
-        <FlagBanner flagIds={flagIds} className="h-24 md:h-32" />
+        <FlagBanner flagIds={flagIds} className="h-28 md:h-36" />
       ) : (
-        <div aria-hidden="true" data-track={track} className={cn('h-20 md:h-24', BAND[track])} />
+        <ProfileRouteBand track={track} className="h-28 md:h-36" />
       )}
       {/* Hanky pockets hang in a line under the band, on the right; the left
           padding keeps them clear of the avatar that overlaps this row.
@@ -170,7 +176,7 @@ export function ProfileHeader({
             hanky.length > 0 ? '-mt-20' : '-mt-14',
           )}
         >
-          <div className="relative shrink-0 rounded-full border-[3px] border-foreground bg-card">
+          <div className="relative shrink-0 rounded-full border-4 border-card bg-card shadow-soft">
             {isOwnProfile && onEditAvatar ? (
               <button
                 type="button"
@@ -181,7 +187,7 @@ export function ProfileHeader({
                 {avatar}
                 <span
                   aria-hidden="true"
-                  className="absolute -bottom-0.5 -right-0.5 flex size-8 items-center justify-center rounded-full bg-foreground text-background ring-4 ring-card"
+                  className="absolute -bottom-0.5 -right-0.5 flex size-8 items-center justify-center rounded-full bg-foreground text-background ring-4 ring-card transition-transform group-hover:scale-110"
                 >
                   <Camera size={14} />
                 </span>
@@ -191,42 +197,70 @@ export function ProfileHeader({
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {isOwnProfile && (
-              <Button asChild>
-                <LocalizedLink to="/settings/profile">
-                  {t('profile.editProfile', 'Edit profile')}
-                </LocalizedLink>
-              </Button>
-            )}
-            {tools}
-          </div>
+          {(isOwnProfile || previewing) && (
+            <div className="flex flex-wrap items-center gap-2">
+              {isOwnProfile && (
+                <Button asChild>
+                  <LocalizedLink to="/settings/profile">
+                    {t('profile.editProfile', 'Edit profile')}
+                  </LocalizedLink>
+                </Button>
+              )}
+              {tools}
+            </div>
+          )}
         </div>
 
         <div className="flex min-w-0 flex-col gap-2">
-          <h1 className="break-words font-display text-headline leading-none md:text-display">
-            {displayName}
-          </h1>
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-13 text-muted-foreground">
-            <TrustTierBadge userId={profile.user_id as string} showLabel />
-            {!!profile.verified_identity && (
-              <span className="inline-flex items-center gap-1 font-bold text-foreground">
-                <Check size={14} aria-hidden="true" />
-                {t('profile.verified', 'Verified')}
-              </span>
-            )}
-            {isOwnProfile && !previewing && (
-              <LocalizedLink to="/settings/data" className="underline underline-offset-4">
-                {t('profile.verificationStatus', 'Your verification status')}
-              </LocalizedLink>
-            )}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <h1 className="min-w-0 break-words font-display text-headline leading-none md:text-display">
+              {displayName}
+            </h1>
+            <div className="flex flex-wrap items-center gap-2 text-13">
+              <TrustTierBadge
+                userId={profile.user_id as string}
+                showLabel
+                className="bg-muted px-2 py-1"
+              />
+              {!!profile.verified_identity && (
+                <span className="inline-flex items-center gap-1 rounded-badge bg-foreground px-2 py-1 text-xs font-bold text-background">
+                  <Check size={12} aria-hidden="true" />
+                  {t('profile.verified', 'Verified')}
+                </span>
+              )}
+            </div>
           </div>
+          {summary}
         </div>
 
+        {/* The status reads as something the member is saying: a speech
+            bubble whose tight corner points back up at their name. */}
+        {hasStatus ? (
+          <StatusBar
+            status={status ?? undefined}
+            onClick={isOwnProfile ? onEditStatus : undefined}
+            className="w-fit max-w-2xl rounded-container rounded-tl-badge bg-muted px-4 py-2"
+          />
+        ) : (
+          isOwnProfile && (
+            <button
+              type="button"
+              onClick={onEditStatus}
+              className="inline-flex w-fit min-h-0 items-center gap-1.5 rounded-container rounded-tl-badge border border-dashed border-border px-4 py-2 text-sm text-muted-foreground hover:border-foreground hover:text-foreground"
+            >
+              <Plus size={14} aria-hidden="true" />
+              {t('profile.setStatus', 'Set a status…')}
+            </button>
+          )
+        )}
+
         {meta.length > 0 && (
-          <ul aria-label={t('profile.facts', 'About')} className="flex flex-wrap gap-2">
-            {meta.map(([icon, text]) => (
-              <Stop key={text} track={track} icon={icon}>
+          <ul
+            aria-label={t('profile.facts', 'About')}
+            className="flex flex-wrap items-center gap-y-2"
+          >
+            {meta.map(([icon, text], i) => (
+              <Stop key={text} track={track} icon={icon} first={i === 0}>
                 {text}
               </Stop>
             ))}
@@ -234,7 +268,18 @@ export function ProfileHeader({
         )}
 
         {!!profile.bio && (
-          <p className="max-w-2xl text-body-lg text-foreground">{profile.bio as string}</p>
+          <p className="max-w-2xl whitespace-pre-line text-body-lg text-foreground">
+            {profile.bio as string}
+          </p>
+        )}
+
+        {socialAccounts.length > 0 && (
+          <SocialAccountsDisplay
+            socialAccounts={profile.social_accounts}
+            socialLinks={socialLinks}
+            onLinkClick={onLinkClick}
+            variant="chips"
+          />
         )}
 
         {/* Contact comes after who the person is. The note states the real
@@ -242,7 +287,7 @@ export function ProfileHeader({
             open a DM unless either has blocked the other; a friend request
             waits for them to accept. */}
         {showContact && (
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-2 border-t border-border-hairline pt-4">
             <div className="flex flex-wrap items-center gap-2">
               <StartConversationButton
                 userId={profile.user_id as string}
@@ -250,7 +295,6 @@ export function ProfileHeader({
                 variant="default"
                 label={t('profile.sayHi', 'Say hi')}
               />
-              <UserRelationshipActions targetUserId={profile.user_id as string} />
               <Button
                 variant="outline"
                 aria-pressed={isFollowing(profile.user_id as string)}
@@ -265,6 +309,8 @@ export function ProfileHeader({
                   ? t('profile.following', 'Following')
                   : t('profile.follow', 'Follow')}
               </Button>
+              <UserRelationshipActions targetUserId={profile.user_id as string} />
+              {tools && <div className="ms-auto flex items-center gap-2">{tools}</div>}
             </div>
             <p className="max-w-2xl text-13 text-muted-foreground">
               {t(
@@ -274,32 +320,8 @@ export function ProfileHeader({
             </p>
           </div>
         )}
-
-        {(hasStatus || isOwnProfile) && (
-          <div className="max-w-2xl">
-            {hasStatus ? (
-              <StatusBar
-                status={status ?? undefined}
-                onClick={isOwnProfile ? onEditStatus : undefined}
-              />
-            ) : (
-              <button
-                type="button"
-                onClick={onEditStatus}
-                className="rounded-badge text-sm text-muted-foreground underline-offset-4 hover:underline"
-              >
-                {t('profile.setStatus', 'Set a status…')}
-              </button>
-            )}
-          </div>
-        )}
-
-        {socialAccounts.length > 0 && (
-          <SocialAccountsDisplay
-            socialAccounts={profile.social_accounts}
-            socialLinks={socialLinks}
-            onLinkClick={onLinkClick}
-          />
+        {!showContact && !isOwnProfile && !previewing && tools && (
+          <div className="flex justify-end gap-2">{tools}</div>
         )}
       </div>
     </section>

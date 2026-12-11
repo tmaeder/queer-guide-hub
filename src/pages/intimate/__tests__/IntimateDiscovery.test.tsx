@@ -93,6 +93,17 @@ describe('IntimateDiscovery', () => {
     expect(screen.getByRole('button', { name: 'Set matching preferences' })).toBeInTheDocument();
   });
 
+  it('keeps the Dating toggle reachable when not opted in, so the reader can switch back', () => {
+    state.me = null;
+    render(
+      <MemoryRouter>
+        <IntimateDiscovery embedded leading={<button type="button">Dating toggle</button>} />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('button', { name: 'Dating toggle' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Set matching preferences' })).toBeInTheDocument();
+  });
+
   it('shows people as tiles that open the dating tab, with a like button each', () => {
     state.cards = [card('a', 'Sam'), card('b', 'Kai'), card('c', 'Lio')];
     state.liked = ['b'];

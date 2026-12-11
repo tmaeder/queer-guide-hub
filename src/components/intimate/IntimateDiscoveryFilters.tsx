@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import * as SliderPrimitive from '@radix-ui/react-slider';
 import { ArrowLeftRight, Cake, Check, Flame, Palette, Search, UserRound } from '@/components/icons';
 import { Link } from 'react-router';
@@ -58,6 +58,8 @@ interface IntimateDiscoveryFiltersProps {
   /** Sought hanky colours, keyed by variant id → the pocket they wear it in. */
   hanky?: Record<string, Pocket>;
   onHankyChange?: (value: Record<string, Pocket>) => void;
+  /** Goes first in the filter row: the Dating toggle. */
+  leading?: ReactNode;
 }
 
 export function IntimateDiscoveryFilters({
@@ -73,6 +75,7 @@ export function IntimateDiscoveryFilters({
   onBodiesChange,
   hanky = {},
   onHankyChange,
+  leading,
 }: IntimateDiscoveryFiltersProps) {
   const hankyCount = Object.keys(hanky).length;
   const activeCount =
@@ -123,7 +126,7 @@ export function IntimateDiscoveryFilters({
     <section aria-label="Discovery filters" className="flex min-w-0 flex-col gap-2">
       {/* One scrolling line on phones so five menus don't stack into three
           rows above the grid; wraps once there is room. */}
-      <FilterMenuRow>
+      <FilterMenuRow leading={leading}>
         <FilterPopover label="Role" icon={ArrowLeftRight} count={roles.length}>
           <InlineMultiSelect
             label="Role"

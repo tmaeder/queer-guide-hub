@@ -2271,7 +2271,8 @@
       "note": "Solo tú lo ves. Tus propias visitas no cuentan.",
       "views": "Visitas al perfil",
       "clicks": "Clics en enlaces",
-      "scans": "Escaneos del QR"
+      "scans": "Escaneos del QR",
+      "topLinks": "Enlaces más visitados"
     },
     "linkPage": {
       "title": "Página de enlaces",
@@ -2330,7 +2331,9 @@
         "E_ENTITY_TYPE_MISMATCH": "No parece del tipo con el que lo enviaste.",
         "generic": "No superó una comprobación automática."
       }
-    }
+    },
+    "moreActions": "Más acciones",
+    "shareShort": "Compartir"
   },
   "groups": {
     "title": "Grupos",
@@ -3821,7 +3824,9 @@
       "upsellTitle": "Ver toda la comunidad",
       "upsellBody": "Aquí se muestran los perfiles públicos. Inicia sesión para ver biografías, ubicaciones, intereses y empezar una conversación.",
       "signInToBrowse": "Inicia sesión para explorar",
-      "filtersLabel": "Filtros de miembros"
+      "filtersLabel": "Filtros de miembros",
+      "signedOutEmptyTitle": "Inicia sesión para ver a los miembros",
+      "signedOutEmptyBody": "Los perfiles de los miembros se ven al iniciar sesión."
     },
     "friends": {
       "eyebrow": "Comunidad",
@@ -3911,11 +3916,7 @@
       "title": "Notificaciones push en este dispositivo",
       "body": "Recibe una notificación 30 minutos antes de cada reserva y cuando el pasaporte o visado esté por vencer.",
       "turnOn": "Activar",
-      "turnOff": "Desactivar",
-      "dm": {
-        "title": "Mensajes directos",
-        "body": "Avísame cuando alguien me envíe un mensaje."
-      }
+      "turnOff": "Desactivar"
     },
     "forwarding": {
       "title": "[ES] Your queer.guide email",
@@ -3942,7 +3943,7 @@
       },
       "privacy": {
         "title": "Privacidad y visibilidad",
-        "description": "Quién ve cada parte de tu perfil. Los cambios se guardan automáticamente."
+        "description": "Quién ve cada parte de tu perfil y qué ves tú. Los cambios se guardan solos."
       },
       "security": {
         "title": "Inicio de sesión y seguridad",
@@ -3950,7 +3951,7 @@
       },
       "notifications": {
         "title": "Notificaciones",
-        "description": "Lo que enviamos a tu dispositivo y a tu correo."
+        "description": "Lo que llega a tu bandeja, a este dispositivo y a tu correo."
       },
       "travel": {
         "title": "Viajes",
@@ -4103,7 +4104,9 @@
         "on": "Las notificaciones discretas están activadas.",
         "off": "Las notificaciones discretas están desactivadas.",
         "change": "Cambiar en Inicio de sesión y seguridad"
-      }
+      },
+      "groupWhoSees": "Quién te ve",
+      "groupWhatYouSee": "Qué ves"
     },
     "identity": {
       "prideFlagsAria": "Banderas del orgullo",
@@ -4348,7 +4351,6 @@
       "loading": "Cargando preferencias de coincidencia…",
       "loadError": "No se pudieron cargar las preferencias de coincidencia.",
       "tryAgain": "Intentar de nuevo",
-      "saved": "Guardado.",
       "saveError": "No se pudieron guardar las preferencias de coincidencia. Inténtalo de nuevo.",
       "legend": "Preferencias de coincidencia",
       "discovery": {
@@ -4388,9 +4390,6 @@
         "maxHeight": "Altura máxima (cm)",
         "signalsNote": "Las etiquetas de orientación, los pronombres y las banderas del orgullo nunca implican atracción. La salida del clóset y la información de salud nunca sirven para ordenar resultados. Una coincidencia nunca es consentimiento para una práctica."
       },
-      "unsaved": "Cambios sin guardar",
-      "saving": "Guardando…",
-      "save": "Guardar preferencias de coincidencia",
       "strength": {
         "any": "Cualquiera",
         "preferred": "Preferido",
@@ -4412,8 +4411,6 @@
         "text": "Sobre ti y lo que buscas"
       },
       "toast": {
-        "saved": "Perfil íntimo guardado",
-        "saveError": "No se pudo guardar",
         "shown": "Perfil íntimo visible para quienes lo activaron.",
         "hidden": "Perfil íntimo oculto. Tus datos se conservan.",
         "deleted": "Perfil íntimo eliminado."
@@ -4438,10 +4435,10 @@
         "title": "Intereses y límites",
         "description": "Privado por defecto. Tus noes y límites infranqueables nunca se muestran a nadie."
       },
-      "saving": "Guardando…",
       "hide": "Ocultar (conservar datos)",
       "show": "Mostrar perfil",
-      "unsavedLabel": "Perfil íntimo"
+      "unsavedLabel": "Perfil íntimo",
+      "saveFailed": "El perfil íntimo no se guardó: {{reason}}"
     },
     "body": {
       "loading": "Cargando perfil corporal",
@@ -4613,10 +4610,6 @@
         "family": "En familia",
         "title": "Estilo de viaje"
       },
-      "toast": {
-        "saved": "Preferencias de viaje guardadas",
-        "saveFailed": "No se pudo guardar"
-      },
       "safety": {
         "title": "Umbral de seguridad",
         "help": "Puntuación mínima de igualdad LGBTQ+ para los destinos recomendados",
@@ -4629,10 +4622,12 @@
       "homeCity": {
         "title": "Ciudad de residencia",
         "label": "Ciudad de residencia",
-        "help": "Se usa como origen predeterminado en los enlaces de vuelos, trenes y autobuses"
+        "help": "Se usa como origen predeterminado en los enlaces de vuelos, trenes y autobuses",
+        "suggested": "Sugerida a partir de la dirección de tu perfil. Aún no guardada.",
+        "keep": "Guardar como ciudad de origen"
       },
-      "saving": "Guardando...",
-      "save": "Guardar preferencias de viaje"
+      "saved": "Guardado.",
+      "saveFailed": "Tu último cambio no se guardó."
     },
     "dangerZone": {
       "dialog": {
@@ -4820,19 +4815,14 @@
     },
     "inbox": {
       "likes": {
-        "title": "Me gusta en mis publicaciones",
-        "body": "Mostrar en mi bandeja cuando a alguien le guste una publicación mía."
+        "title": "Me gusta en mis publicaciones"
       },
       "comments": {
-        "title": "Comentarios en mis publicaciones",
-        "body": "Mostrar en mi bandeja cuando alguien comente una publicación mía."
+        "title": "Comentarios en mis publicaciones"
       },
       "mentions": {
-        "title": "Menciones y respuestas",
-        "body": "Mostrar en mi bandeja cuando alguien me mencione en una publicación o un comentario, o responda a mi comentario."
+        "title": "Menciones y respuestas"
       },
-      "title": "Notificaciones de publicaciones",
-      "description": "Lo que aparece en tu bandeja. El correo se configura más abajo.",
       "error": "Ese cambio no se guardó. Inténtalo de nuevo."
     },
     "leave": {
@@ -4852,6 +4842,71 @@
       "where": {
         "title": "Dónde tienes la sesión iniciada"
       }
+    },
+    "alsoShared": {
+      "title": "También compartido",
+      "description": "Se configura junto a sus propios datos, fuera de esta página.",
+      "body": "Cuerpo y tallas",
+      "linkPage": "Página de enlaces",
+      "intimate": "Perfil íntimo",
+      "dating": "Descubrimiento de citas",
+      "members": "Miembros",
+      "onlyMe": "Solo yo",
+      "anyoneWithLink": "Cualquiera con el enlace",
+      "off": "Desactivado",
+      "notSetUp": "Sin configurar",
+      "optedInAdults": "Miembros 18+ que participan",
+      "hidden": "Oculto",
+      "optedInMembers": "Miembros que también participan",
+      "change": "Cambiar"
+    },
+    "datingStatus": {
+      "discoveryOn": "Descubrimiento de citas: activado, visible para miembros que también participan.",
+      "discoveryOff": "Descubrimiento de citas: desactivado.",
+      "intimateNone": "Perfil íntimo: sin configurar.",
+      "intimateOn": "Perfil íntimo: visible para miembros 18+ que participan.",
+      "intimateOff": "Perfil íntimo: oculto."
+    },
+    "notifications": {
+      "caption": "Notificaciones por evento y canal",
+      "cellLabel": "{{event}}: {{channel}}",
+      "channels": {
+        "inbox": "Bandeja",
+        "push": "Este dispositivo",
+        "email": "Correo"
+      },
+      "groups": {
+        "posts": "Tus publicaciones"
+      },
+      "rows": {
+        "messages": "Mensajes nuevos",
+        "messagesHint": "Por correo llega un resumen diario de mensajes sin leer.",
+        "reminders": "Recordatorios de reservas y documentos",
+        "tripInvites": "Invitaciones a viajes",
+        "tripUpdates": "Cambios en mis viajes",
+        "eventUpdates": "Cambios en eventos a los que me uní",
+        "groupMentions": "Mención en una publicación de grupo",
+        "groupComments": "Respuestas en mis grupos",
+        "communityComments": "Respuestas en la comunidad",
+        "groupInvitations": "Invitaciones a grupos",
+        "groupRequests": "Respuestas a mis solicitudes de ingreso",
+        "business": "Negocios que represento",
+        "contributions": "Decisiones sobre mis aportaciones",
+        "payments": "Confirmaciones de pago"
+      },
+      "push": {
+        "on": "Activado. Elige arriba qué llega.",
+        "off": "Desactivado. Actívalo para usar la columna Este dispositivo."
+      },
+      "quietInvalid": "Las horas de silencio necesitan una hora de inicio y de fin distintas. Aún no se ha guardado.",
+      "emailLoadError": "No se pudieron cargar los ajustes de correo, así que la columna Correo está desactivada por ahora.",
+      "conflict": "Tus ajustes de correo cambiaron en otra sesión. Se han recargado; vuelve a hacer el cambio.",
+      "saved": "Guardado."
+    },
+    "saveBar": {
+      "unsaved": "Cambios sin guardar: {{parts}}",
+      "saved": "Guardado.",
+      "save": "Guardar cambios"
     }
   },
   "map": {
@@ -5513,7 +5568,8 @@
       "mute": "Silenciar",
       "unmute": "Reactivar",
       "markRead": "Marcar como leído",
-      "archive": "Archivar"
+      "archive": "Archivar",
+      "delete": "Eliminar"
     },
     "search": "Buscar",
     "searchEmpty": "Sin resultados.",
@@ -5610,7 +5666,17 @@
     "olderError": "No se pudieron cargar los elementos anteriores. Inténtalo de nuevo abajo.",
     "searchFailed": "La búsqueda no está disponible. Se muestran coincidencias entre los elementos cargados.",
     "groupTag": "Grupo",
-    "back": "Volver a la bandeja de entrada"
+    "back": "Volver a la bandeja de entrada",
+    "deleteRead": {
+      "action": "Eliminar leídas",
+      "title": "¿Eliminar todas las alertas leídas?",
+      "body": "Las alertas leídas se eliminan para siempre. Las no leídas y las alertas SOS se mantienen.",
+      "confirm": "Eliminar",
+      "done": "Alertas eliminadas: {{count}}",
+      "failed": "No se pudieron eliminar las alertas."
+    },
+    "deleteAlert": "Eliminar {{title}}",
+    "deleteAlertFailed": "No se pudo eliminar la alerta."
   },
   "extension": {
     "signInGate": {
@@ -5800,6 +5866,8 @@
       "title": "Cifrado de extremo a extremo",
       "ownChanged": "Se añadió un dispositivo nuevo a tu cuenta. Si no fuiste tú, cambia tu contraseña.",
       "changed": "El código de seguridad de {{name}} cambió. Esto pasa cuando inicia sesión en un dispositivo nuevo.",
+      "ownChangedShort": "Se añadió un dispositivo nuevo a tu cuenta. ¿No fuiste tú? Cambia tu contraseña.",
+      "changedShort": "El código de seguridad de {{name}} cambió.",
       "verify": "Verificar",
       "dismiss": "Descartar",
       "dialogTitle": "Cifrado de extremo a extremo",
@@ -8059,11 +8127,8 @@
     },
     "saved": "Preferencias de correo guardadas",
     "saveError": "No se pudieron guardar las preferencias de correo. Inténtalo de nuevo.",
-    "title": "Novedades por correo",
-    "description": "Elige tus correos de actividad y novedades. Los correos esenciales de la cuenta y del servicio siguen disponibles.",
     "loading": "Cargando preferencias de correo…",
     "loadError": "No se pudieron cargar las preferencias de correo.",
-    "activity": "Correos de actividad",
     "dmDigest": "Enviarme un resumen diario de mensajes sin leer",
     "tripInvites": "Enviarme un correo cuando reciba una invitación a un viaje",
     "groupMentions": "Enviarme un correo cuando me mencionen en una publicación de grupo",
@@ -8073,9 +8138,6 @@
     "quietEnd": "Fin de las horas de silencio",
     "activityBudget": "Todos los correos de actividad opcionales comparten un límite de un correo por día UTC. Los correos esenciales de la cuenta siguen disponibles.",
     "dmPrivacy": "Las notificaciones push se gestionan por separado. El texto de los mensajes, los nombres de grupos y los detalles de los viajes se quedan en la app.",
-    "saveDelivery": "Guardar ajustes de correos de actividad",
-    "conflict": "Estos ajustes cambiaron en otra sesión. Recarga antes de guardar.",
-    "reload": "Recargar ajustes de correo",
     "topics": "Boletines y novedades",
     "availability": "El envío de boletines todavía no está disponible. Ya puedes confirmar tu suscripción y guardar tus opciones.",
     "confirm": "Revisa tu bandeja de entrada y confirma tu suscripción. Las suscripciones sin confirmar no reciben boletines.",
@@ -9094,11 +9156,7 @@
     "includeContext": "Incluir los {{count}} mensajes anteriores"
   },
   "meetPeople": {
-    "views": {
-      "label": "Vista de personas",
-      "everyone": "Todos",
-      "dating": "Citas"
-    },
-    "datingLede": "Miembros que lo activaron, mayores de 18."
+    "datingLede": "Miembros que lo activaron, mayores de 18.",
+    "datingFilter": "Citas"
   }
 }

@@ -1,11 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { X } from '@/components/icons';
 import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
@@ -13,6 +12,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
+import { ToggleChip } from '@/components/ui/ToggleChip';
+import { EmojiPicker } from '@/components/messaging/EmojiPicker';
 import {
   AVAILABILITY_TAGS,
   AVAILABILITY_TAG_LABELS,
@@ -22,296 +23,410 @@ import {
   type AvailabilityTag,
   type UserStatus,
 } from '@/hooks/useStatus';
-import type { PresenceVisibility } from '@/lib/presence';
+import { DEFAULT_PRESENCE_VISIBILITY, type PresenceVisibility } from '@/lib/presence';
 import { cn } from '@/lib/utils';
+import { resolveDuration, type Duration } from '@/lib/statusDuration';
 
 interface StatusPickerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
-const DND_PRESETS: { label: string; hours: number | null }[] = [
-  { label: '1 hour', hours: 1 },
-  { label: '4 hours', hours: 4 },
-  { label: 'Until tomorrow', hours: 24 },
-  { label: 'Off', hours: null },
+const EXPIRY_CHOICES: { value: Duration; label: string }[] = [
+  { value: '1h', label: '1 hour' },
+  { value: '4h', label: '4 hours' },
+  { value: 'day', label: 'Today' },
+  { value: 'never', label: "Don't clear" },
 ];
 
-const EXPIRY_PRESETS: { label: string; hours: number | null }[] = [
-  { label: '1 h', hours: 1 },
-  { label: '4 h', hours: 4 },
-  { label: '1 day', hours: 24 },
-  { label: 'No expiry', hours: null },
+const DND_CHOICES: { value: Duration; label: string }[] = [
+  { value: '1h', label: '1 hour' },
+  { value: '4h', label: '4 hours' },
+  { value: 'tomorrow', label: 'Until tomorrow' },
 ];
 
-function hoursFromNow(h: number | null): string | null {
-  if (h === null) return null;
-  return new Date(Date.now() + h * 3600_000).toISOString();
+/** Who can see the status. Order = most private first. */
+const AUDIENCES: { key: keyof PresenceVisibility; label: string; hint?: string }[] = [
+  { key: 'to_friends', label: 'Friends', hint: 'While you are online' },
+  { key: 'in_groups', label: 'People in my groups' },
+  { key: 'in_directory', label: 'My profile and the member directory' },
+  { key: 'in_discovery', label: 'Discovery', hint: 'Only if you use it' },
+  { key: 'global_dot', label: 'Online dot on my avatar', hint: 'Seen by every signed-in member' },
+];
+
+function isFuture(iso: string | null | undefined): iso is string {
+  return Boolean(iso) && new Date(iso as string).getTime() > Date.now();
+}
+
+function formatUntil(iso: string): string {
+  const d = new Date(iso);
+  const sameDay = d.toDateString() === new Date().toDateString();
+  return sameDay
+    ? d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
+    : d.toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
 }
 
 interface FormState {
   emoji: string;
   text: string;
-  expiresAt: string | null;
+  expiry: Duration;
   tags: Set<string>;
-  dndUntil: string | null;
+  dnd: Duration;
+  travelling: boolean;
   travel: TravelMode;
   visibility: PresenceVisibility;
 }
 
 function toForm(s: UserStatus | null): FormState {
+  const hasTravel = Boolean(s?.travel?.city_name || s?.travel?.city_id);
   return {
     emoji: s?.emoji ?? '',
     text: s?.text ?? '',
-    expiresAt: s?.expiresAt ?? null,
+    expiry: isFuture(s?.expiresAt) ? 'keep' : 'never',
     tags: new Set(s?.tags ?? []),
-    dndUntil: s?.dndUntil ?? null,
+    dnd: isFuture(s?.dndUntil) ? 'keep' : 'off',
+    travelling: hasTravel,
     travel: s?.travel ?? {},
-    visibility: s?.visibility ?? {
-      global_dot: false,
-      in_directory: false,
-      in_groups: false,
-      in_discovery: false,
-      to_friends: false,
-    },
+    visibility: { ...DEFAULT_PRESENCE_VISIBILITY, ...(s?.visibility ?? {}) },
   };
+}
+
+/** Single-choice chip row (radio semantics; ToggleChip is multi-select). */
+function ChoiceChips({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: { value: Duration; label: string }[];
+  value: Duration;
+  onChange: (v: Duration) => void;
+}) {
+  return (
+    <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-2">
+      {options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          role="radio"
+          aria-checked={value === o.value}
+          onClick={() => onChange(o.value)}
+          className={cn(
+            'inline-flex min-h-8 items-center rounded-badge px-2.5 py-1 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            value === o.value
+              ? 'bg-foreground text-background'
+              : 'bg-muted text-foreground hover:bg-surface-container-high',
+          )}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="space-y-2">
+      <h3 className="text-sm font-bold">{title}</h3>
+      {children}
+    </section>
+  );
+}
+
+function SwitchRow({
+  id,
+  label,
+  hint,
+  checked,
+  onCheckedChange,
+}: {
+  id: string;
+  label: string;
+  hint?: string;
+  checked: boolean;
+  onCheckedChange: (checked: boolean) => void;
+}) {
+  return (
+    <div className="flex min-h-10 items-center justify-between gap-4">
+      <Label htmlFor={id} className="flex flex-col gap-0.5 text-sm font-normal">
+        <span>{label}</span>
+        {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
+      </Label>
+      <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} />
+    </div>
+  );
 }
 
 export function StatusPicker({ open, onOpenChange }: StatusPickerProps) {
   const { status, setStatus } = useStatus();
   const [form, setForm] = useState<FormState>(toForm(status));
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!open) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- effect synchronizes state with external props/data; React Compiler can't infer the sync direction. Documented exemption from the eslint.config.js staged-ratchet plan.
-    if (open) setForm(toForm(status));
+    setForm(toForm(status));
+    setError(null);
   }, [open, status]);
 
-  const toggleTag = (t: AvailabilityTag) => {
-    const next = new Set(form.tags);
-    if (next.has(t)) next.delete(t);
-    else next.add(t);
-    setForm((f) => ({ ...f, tags: next }));
-  };
+  const update = (patch: Partial<FormState>) => setForm((f) => ({ ...f, ...patch }));
 
-  const onSave = async () => {
+  const toggleTag = (t: AvailabilityTag) =>
+    setForm((f) => {
+      const tags = new Set(f.tags);
+      if (tags.has(t)) tags.delete(t);
+      else tags.add(t);
+      return { ...f, tags };
+    });
+
+  const hasMessage = Boolean(form.emoji.trim() || form.text.trim());
+  const hasSavedStatus = Boolean(
+    status?.emoji ||
+    status?.text ||
+    status?.tags.length ||
+    isFuture(status?.dndUntil) ||
+    status?.travel?.city_name,
+  );
+  const audienceCount = useMemo(
+    () => AUDIENCES.filter((a) => form.visibility[a.key]).length,
+    [form.visibility],
+  );
+
+  const run = async (patch: StatusUpdate) => {
     setSaving(true);
-    const patch: StatusUpdate = {
-      emoji: form.emoji.trim() || null,
-      text: form.text.trim() || null,
-      expiresAt: form.expiresAt,
-      tags: Array.from(form.tags),
-      dndUntil: form.dndUntil,
-      travel: form.travel.city_name || form.travel.city_id || form.travel.note ? form.travel : null,
-      visibility: form.visibility,
-    };
+    setError(null);
     const res = await setStatus(patch);
     setSaving(false);
-    if (!res.error) onOpenChange(false);
+    if (res.error) setError('Could not save your status. Try again.');
+    else onOpenChange(false);
   };
+
+  const onSave = () => {
+    const city = form.travel.city_name?.trim();
+    void run({
+      emoji: form.emoji.trim() || null,
+      text: form.text.trim() || null,
+      expiresAt: hasMessage ? resolveDuration(form.expiry, status?.expiresAt ?? null) : null,
+      tags: Array.from(form.tags),
+      dndUntil: resolveDuration(form.dnd, status?.dndUntil ?? null),
+      travel: form.travelling && city ? { ...form.travel, city_name: city } : null,
+      visibility: form.visibility,
+    });
+  };
+
+  const onClear = () =>
+    void run({
+      emoji: null,
+      text: null,
+      expiresAt: null,
+      tags: [],
+      dndUntil: null,
+      travel: null,
+    });
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
+      <DialogContent className="flex max-h-[90dvh] flex-col gap-0 overflow-hidden p-0">
+        <DialogHeader className="px-6 pb-4 pt-6 pr-12 text-left">
           <DialogTitle>Set your status</DialogTitle>
-          <DialogDescription>
-            Status fields are private by default. Toggle visibility per surface.
-          </DialogDescription>
+          <DialogDescription>Only you see it until you choose who can, below.</DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-6">
+        <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-6 pb-6">
+          {/* 1 — the status itself */}
           <section className="space-y-2">
-            <div className="grid grid-cols-[80px_1fr] gap-2">
-              <Input
-                aria-label="Status emoji"
-                value={form.emoji}
-                onChange={(e) => setForm((f) => ({ ...f, emoji: e.target.value.slice(0, 8) }))}
-                maxLength={8}
-                placeholder="😊"
-                className="text-center text-lg"
-              />
-              <Input
-                aria-label="Status text"
-                value={form.text}
-                onChange={(e) => setForm((f) => ({ ...f, text: e.target.value.slice(0, 60) }))}
-                maxLength={60}
-                placeholder="What's up?"
-              />
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {EXPIRY_PRESETS.map((p) => (
-                <Button
-                  key={p.label}
-                  variant={
-                    (p.hours === null && form.expiresAt === null) ||
-                    (p.hours !== null && form.expiresAt && p.label === '1 h' ? false : false)
-                      ? 'default'
-                      : 'outline'
-                  }
-                  size="sm"
-                  type="button"
-                  onClick={() => setForm((f) => ({ ...f, expiresAt: hoursFromNow(p.hours) }))}
-                >
-                  Clear in {p.label}
-                </Button>
-              ))}
-            </div>
-          </section>
-
-          <section className="space-y-2">
-            <Label>Available for</Label>
-            <div className="flex flex-wrap gap-2">
-              {AVAILABILITY_TAGS.map((t) => (
-                <button
-                  key={t}
-                  type="button"
-                  onClick={() => toggleTag(t)}
-                  className={cn(
-                    'rounded-badge px-2.5 py-1 text-13 bg-surface-container',
-                    form.tags.has(t)
-                      ? 'bg-foreground text-background'
-                      : 'text-muted-foreground hover:bg-muted/40',
-                  )}
-                >
-                  {AVAILABILITY_TAG_LABELS[t]}
-                </button>
-              ))}
-            </div>
-          </section>
-
-          <section className="space-y-2">
-            <div className="flex items-center justify-between">
-              <Label htmlFor="dnd-switch">Do not disturb</Label>
-              <Switch
-                id="dnd-switch"
-                // eslint-disable-next-line react-hooks/purity -- read-only check against current time for a toggle; second-of-resolution staleness is acceptable.
-                checked={form.dndUntil !== null && new Date(form.dndUntil).getTime() > Date.now()}
-                onCheckedChange={(checked) =>
-                  setForm((f) => ({
-                    ...f,
-                    dndUntil: checked ? hoursFromNow(4) : null,
-                  }))
+            <div className="flex items-center gap-2">
+              <EmojiPicker
+                side="bottom"
+                align="start"
+                onSelect={(emoji) => update({ emoji })}
+                trigger={
+                  <button
+                    type="button"
+                    aria-label={form.emoji ? `Emoji: ${form.emoji}. Change` : 'Pick an emoji'}
+                    className="flex size-11 shrink-0 items-center justify-center rounded-element border border-input bg-background text-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    {form.emoji || <span aria-hidden>🙂</span>}
+                  </button>
                 }
               />
-            </div>
-            {form.dndUntil && (
-              <div className="flex flex-wrap gap-2">
-                {DND_PRESETS.map((p) => (
-                  <Button
-                    key={p.label}
+              <div className="relative flex-1">
+                <Input
+                  aria-label="Status text"
+                  value={form.text}
+                  onChange={(e) => update({ text: e.target.value.slice(0, 60) })}
+                  maxLength={60}
+                  placeholder="What are you up to?"
+                  className={cn(hasMessage && 'pr-10')}
+                />
+                {hasMessage && (
+                  <button
                     type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setForm((f) => ({ ...f, dndUntil: hoursFromNow(p.hours) }))}
+                    aria-label="Remove status text and emoji"
+                    onClick={() => update({ emoji: '', text: '' })}
+                    className="absolute right-1 top-1/2 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    {p.label}
-                  </Button>
-                ))}
+                    <X className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
+            </div>
+            {hasMessage && (
+              <div className="flex flex-wrap items-center gap-2 ">
+                <span className="text-xs text-muted-foreground">Clear after</span>
+                <ChoiceChips
+                  label="Clear status after"
+                  options={EXPIRY_CHOICES}
+                  value={form.expiry}
+                  onChange={(expiry) => update({ expiry })}
+                />
+                {form.expiry === 'keep' && status?.expiresAt && (
+                  <span className="text-xs text-muted-foreground">
+                    Clears {formatUntil(status.expiresAt)}
+                  </span>
+                )}
               </div>
             )}
           </section>
 
-          <section className="space-y-2">
-            <Label>Travel mode</Label>
-            <Input
-              aria-label="Travel — city"
-              value={form.travel.city_name ?? ''}
-              onChange={(e) =>
-                setForm((f) => ({
-                  ...f,
-                  travel: { ...f.travel, city_name: e.target.value || undefined },
-                }))
-              }
-              placeholder="Visiting which city?"
-            />
-            <div className="grid grid-cols-[1fr_auto] gap-2">
-              <Input
-                type="date"
-                aria-label="Travel — until"
-                value={form.travel.until ? form.travel.until.slice(0, 10) : ''}
-                onChange={(e) =>
-                  setForm((f) => ({
-                    ...f,
-                    travel: {
-                      ...f.travel,
-                      until: e.target.value ? new Date(e.target.value).toISOString() : undefined,
-                    },
-                  }))
-                }
-              />
-              {(form.travel.city_name || form.travel.until) && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setForm((f) => ({ ...f, travel: {} }))}
-                >
-                  <X className="h-4 w-4" />
-                  Clear
-                </Button>
-              )}
+          {/* 2 — what you're open to */}
+          <Section title="Open to">
+            <div className="flex flex-wrap gap-2">
+              {AVAILABILITY_TAGS.map((t) => (
+                <ToggleChip key={t} pressed={form.tags.has(t)} onPressedChange={() => toggleTag(t)}>
+                  {AVAILABILITY_TAG_LABELS[t]}
+                </ToggleChip>
+              ))}
             </div>
-          </section>
+          </Section>
 
-          <section className="space-y-2 rounded-element p-4 bg-surface-container">
-            <Label>Who can see this</Label>
-            <p className="text-13 text-muted-foreground">
-              Status defaults to invisible. Choose where it shows up.
+          {/* 3 — who sees it */}
+          <Section title="Who can see this">
+            <p className="text-xs text-muted-foreground">
+              {audienceCount === 0
+                ? 'Nobody yet. Turn on at least one to share your status.'
+                : `Shown in ${audienceCount} ${audienceCount === 1 ? 'place' : 'places'}.`}
             </p>
-            {(
-              [
-                ['to_friends', 'My friends, when I am online'],
-                ['in_directory', 'On your public profile and in the user directory'],
-                ['global_dot', 'Show a presence dot anywhere your avatar appears'],
-                ['in_groups', 'Other members of your groups'],
-                ['in_discovery', 'Discovery / cruising (if enabled)'],
-              ] as const
-            ).map(([key, label]) => (
-              <div key={key} className="flex items-center justify-between gap-2">
-                <Label htmlFor={`vis-${key}`} className="text-sm font-normal">
-                  {label}
-                </Label>
-                <Switch
-                  id={`vis-${key}`}
-                  checked={Boolean(form.visibility[key])}
+            <div className="divide-y divide-border">
+              {AUDIENCES.map((a) => (
+                <SwitchRow
+                  key={a.key}
+                  id={`vis-${a.key}`}
+                  label={a.label}
+                  hint={a.hint}
+                  checked={Boolean(form.visibility[a.key])}
                   onCheckedChange={(checked) =>
-                    setForm((f) => ({
-                      ...f,
-                      visibility: { ...f.visibility, [key]: checked },
-                    }))
+                    update({ visibility: { ...form.visibility, [a.key]: checked } })
                   }
                 />
+              ))}
+            </div>
+          </Section>
+
+          {/* 4 — modes */}
+          <Section title="Modes">
+            <div className="divide-y divide-border">
+              <div className="space-y-2 pb-2">
+                <SwitchRow
+                  id="dnd-switch"
+                  label="Do not disturb"
+                  hint="Pauses notifications"
+                  checked={form.dnd !== 'off'}
+                  onCheckedChange={(checked) => update({ dnd: checked ? '4h' : 'off' })}
+                />
+                {form.dnd !== 'off' && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <ChoiceChips
+                      label="Do not disturb for"
+                      options={DND_CHOICES}
+                      value={form.dnd}
+                      onChange={(dnd) => update({ dnd })}
+                    />
+                    {form.dnd === 'keep' && status?.dndUntil && (
+                      <span className="text-xs text-muted-foreground">
+                        On until {formatUntil(status.dndUntil)}
+                      </span>
+                    )}
+                  </div>
+                )}
               </div>
-            ))}
-          </section>
+
+              <div className="space-y-2 pt-2">
+                <SwitchRow
+                  id="travel-switch"
+                  label="Travelling"
+                  hint="Show the city you are visiting"
+                  checked={form.travelling}
+                  onCheckedChange={(travelling) => update({ travelling })}
+                />
+                {form.travelling && (
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="travel-city" className="text-xs text-muted-foreground">
+                        City
+                      </Label>
+                      <Input
+                        id="travel-city"
+                        value={form.travel.city_name ?? ''}
+                        onChange={(e) =>
+                          update({
+                            travel: { ...form.travel, city_name: e.target.value || undefined },
+                          })
+                        }
+                        placeholder="e.g. Berlin"
+                      />
+                    </div>
+                    <div className="min-w-0 space-y-1.5">
+                      <Label htmlFor="travel-until" className="text-xs text-muted-foreground">
+                        Until (optional)
+                      </Label>
+                      <Input
+                        id="travel-until"
+                        type="date"
+                        className="w-full min-w-0 appearance-none"
+                        value={form.travel.until ? form.travel.until.slice(0, 10) : ''}
+                        onChange={(e) =>
+                          update({
+                            travel: {
+                              ...form.travel,
+                              until: e.target.value
+                                ? new Date(e.target.value).toISOString()
+                                : undefined,
+                            },
+                          })
+                        }
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </Section>
         </div>
 
-        <DialogFooter className="gap-2">
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={async () => {
-              setSaving(true);
-              await setStatus({
-                emoji: null,
-                text: null,
-                expiresAt: null,
-                tags: [],
-                dndUntil: null,
-                travel: null,
-              });
-              setSaving(false);
-              onOpenChange(false);
-            }}
-          >
-            Clear status
-          </Button>
-          <Button type="button" onClick={onSave} disabled={saving}>
-            {saving && <TrackLoader size={16} />}
-            Save
-          </Button>
-        </DialogFooter>
+        <div className="flex flex-col gap-2 border-t border-border-hairline px-6 py-4">
+          {error && (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          )}
+          <div className="flex items-center justify-between gap-2">
+            {hasSavedStatus ? (
+              <Button type="button" variant="ghost" onClick={onClear} disabled={saving}>
+                Clear status
+              </Button>
+            ) : (
+              <span />
+            )}
+            <Button type="button" onClick={onSave} disabled={saving}>
+              {saving && <TrackLoader size={16} />}
+              Save
+            </Button>
+          </div>
+        </div>
       </DialogContent>
     </Dialog>
   );

@@ -13,9 +13,9 @@ import { useToast } from '@/hooks/use-toast';
 import { OptimizedLoader } from '@/components/loading/OptimizedLoader';
 import { ErrorBoundary, SectionErrorFallback } from '@/components/error/ErrorBoundary';
 import { TravelForwardingSettings } from '@/components/profile/TravelForwardingSettings';
-import { EmailPreferences } from '@/components/profile/EmailPreferences';
-import { InboxPostSettings } from '@/components/profile/InboxPostSettings';
-import { PushNotificationSettings } from '@/components/profile/PushNotificationSettings';
+import { NewsletterSettings } from '@/components/profile/NewsletterSettings';
+import { NotificationsGrid } from '@/components/profile/settings/NotificationsGrid';
+import { SaveBar, SaveBarProvider } from '@/components/profile/settings/SaveBar';
 import { BasicInfoTab } from '@/components/profile/settings/BasicInfoTab';
 import { IdentityTab } from '@/components/profile/settings/IdentityTab';
 import { PrivacyTab } from '@/components/profile/settings/PrivacyTab';
@@ -30,6 +30,9 @@ import { DisplaySettings } from '@/components/profile/settings/DisplaySettings';
 import { BlockedUsersSettings } from '@/components/profile/settings/BlockedUsersSettings';
 import { SignInMethods } from '@/components/profile/settings/SignInMethods';
 import { WhereSignedIn } from '@/components/profile/settings/WhereSignedIn';
+import { AlsoShared } from '@/components/profile/settings/AlsoShared';
+import { DatingStatus } from '@/components/profile/settings/DatingStatus';
+import { SettingsGroup } from '@/components/profile/settings/SettingsGroup';
 import { SecurityOverview } from '@/components/profile/settings/SecurityOverview';
 import { BackupKeySettings } from '@/components/security/BackupKeySettings';
 import { ContentConsentSettings } from '@/components/profile/settings/ContentConsentSettings';
@@ -202,7 +205,7 @@ function ProfileSettingsContent({
     ),
     privacy: t(
       'settings.sections.privacy.description',
-      'Who sees each part of your profile. Changes save automatically.',
+      'Who sees each part of your profile, and what you see. Changes save automatically.',
     ),
     security: t(
       'settings.sections.security.description',
@@ -486,24 +489,33 @@ function ProfileSettingsContent({
         />
       </>
     ) : section === 'dating' ? (
-      <div className="flex flex-col gap-6">
-        <DatingMatchingEditor />
-        <IntimateTab dateOfBirth={formData.date_of_birth} />
-      </div>
+      <SaveBarProvider>
+        <div className="flex flex-col gap-6">
+          <DatingStatus />
+          <DatingMatchingEditor />
+          <IntimateTab dateOfBirth={formData.date_of_birth} />
+          <SaveBar />
+        </div>
+      </SaveBarProvider>
     ) : section === 'body' ? (
       <BodyProfileEditor />
     ) : section === 'privacy' ? (
       <>
-        <PrivacyTab
-          formData={formData}
-          onPrivacyChange={handlePrivacyChange}
-          focusField={focusField}
-        />
-        <KinkVisibilitySettings />
-        <ContentConsentSettings />
-        <BlockedUsersSettings />
-        <ModerationSettings />
-        <BlueskyConnect />
+        <SettingsGroup label={t('settings.privacy.groupWhoSees', 'Who sees you')}>
+          <PrivacyTab
+            formData={formData}
+            onPrivacyChange={handlePrivacyChange}
+            focusField={focusField}
+          />
+          <AlsoShared />
+          <KinkVisibilitySettings />
+          <BlueskyConnect />
+          <ContentConsentSettings />
+        </SettingsGroup>
+        <SettingsGroup label={t('settings.privacy.groupWhatYouSee', 'What you see')}>
+          <ModerationSettings />
+          <BlockedUsersSettings />
+        </SettingsGroup>
       </>
     ) : section === 'display' ? (
       <DisplaySettings />
@@ -535,9 +547,8 @@ function ProfileSettingsContent({
       </>
     ) : section === 'notifications' ? (
       <>
-        <InboxPostSettings />
-        <PushNotificationSettings />
-        <EmailPreferences />
+        <NotificationsGrid />
+        <NewsletterSettings />
       </>
     ) : (
       <>

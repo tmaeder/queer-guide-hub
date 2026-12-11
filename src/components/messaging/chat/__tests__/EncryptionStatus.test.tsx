@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, act } from '@testing-library/react';
 
 const e2ee = vi.hoisted(() => ({
   encrypted: false,
@@ -60,10 +60,43 @@ describe('EncryptionStatus', () => {
     document.body.appendChild(slot);
     const { container } = render(<EncryptionStatus {...props} bannerContainer={slot} />);
     const banner = await screen.findByRole('status');
-    expect(banner).toHaveTextContent(/new device was added to your account/i);
+    expect(banner).toHaveTextContent(/new device added to your account/i);
     expect(slot).toContainElement(banner);
     expect(container).not.toContainElement(banner);
     expect(banner.className).not.toMatch(/\babsolute\b/);
     slot.remove();
+  });
+
+  // The banner hides itself after a few seconds. Hiding must not acknowledge
+  // the change: the header shield keeps its alert state.
+  it('hides the banner after a few seconds without acknowledging the change', async () => {
+    e2ee.encrypted = true;
+    e2ee.pins = { u2: { changed: true } };
+    const session = await import('@/lib/e2ee/session');
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    render(<EncryptionStatus {...props} />);
+    try {
+      expect(await screen.findByRole('status')).toHaveTextContent(/security code changed/);
+      act(() => vi.advanceTimersByTime(6100));
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(session.acknowledgeChange).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: /^end-to-end encrypted/i })).toBeInTheDocument();
+  });
+
+  it('stays open while the pointer is on it', async () => {
+    e2ee.encrypted = true;
+    e2ee.pins = { u2: { changed: true } };
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    render(<EncryptionStatus {...props} />);
+    try {
+      fireEvent.mouseEnter(await screen.findByRole('status'));
+      act(() => vi.advanceTimersByTime(10_000));
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(screen.getByRole('status')).toBeInTheDocument();
   });
 });

@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, type ReactNode } from 'react';
 import { useLocation } from 'react-router';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -20,9 +20,12 @@ import { PageHeader } from '@/components/layout/PageHeader';
 const UserDirectory = ({
   embedded = false,
   initialLocation,
+  leading,
 }: {
   embedded?: boolean;
   initialLocation?: string;
+  /** Goes first in the filter row: the Dating toggle on /meet/members. */
+  leading?: ReactNode;
 }) => {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -60,6 +63,13 @@ const UserDirectory = ({
   };
 
   const memberCount = profiles?.length ?? 0;
+  const signIn = () =>
+    navigate(`/auth?redirect=${encodeURIComponent(location.pathname + location.search)}`);
+  // Signed out with nothing readable: the empty state carries the one sign-in
+  // prompt, so the note and the search (which cannot find members a visitor
+  // may not read) step aside.
+  const signedOutEmpty =
+    !user && !isLoading && !isError && memberCount === 0 && !filters.searchQuery;
 
   const Container = embedded ? 'div' : PageContainer;
   return (
@@ -87,7 +97,7 @@ const UserDirectory = ({
         </PageHeader>
       )}
 
-      {!user && (
+      {!user && !signedOutEmpty && (
         // A contained note, so it does not read as a second header action beside "Live map".
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-element bg-surface-container p-4 text-sm">
           <p className="max-w-reading text-muted-foreground">
@@ -96,24 +106,22 @@ const UserDirectory = ({
               'Browse public profiles. Sign in for more details and to start a conversation.',
             )}
           </p>
-          <Button
-            size="sm"
-            onClick={() =>
-              navigate(`/auth?redirect=${encodeURIComponent(location.pathname + location.search)}`)
-            }
-          >
+          <Button size="sm" onClick={signIn}>
             {t('pages.members.signInToBrowse', 'Sign in to browse')}
           </Button>
         </div>
       )}
 
-      <UserDirectoryFilters
-        filters={filters}
-        setFilters={setFilters}
-        activeFiltersCount={activeFiltersCount}
-        clearAllFilters={clearAllFilters}
-        isAuthed={!!user}
-      />
+      {!signedOutEmpty && (
+        <UserDirectoryFilters
+          filters={filters}
+          setFilters={setFilters}
+          activeFiltersCount={activeFiltersCount}
+          clearAllFilters={clearAllFilters}
+          isAuthed={!!user}
+          leading={leading}
+        />
+      )}
 
       {isLoading ? (
         <PageLoadingState count={6} />
@@ -139,6 +147,7 @@ const UserDirectory = ({
           activeFiltersCount={activeFiltersCount}
           isAuthed={!!user}
           clearAllFilters={clearAllFilters}
+          onSignIn={signIn}
         />
       )}
     </Container>

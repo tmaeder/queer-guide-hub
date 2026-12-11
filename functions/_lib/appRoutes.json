@@ -791,6 +791,16 @@
       "localized": true,
       "preserveQuery": true
     },
+    "/settings/verification": {
+      "to": "/settings/data",
+      "localized": true,
+      "preserveQuery": true
+    },
+    "/settings/membership": {
+      "to": "/settings/data",
+      "localized": true,
+      "preserveQuery": true
+    },
     "/people": {
       "to": "/meet",
       "localized": true,

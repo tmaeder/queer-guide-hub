@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Card } from '@/components/ui/card';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { cn } from '@/lib/utils';
+import { PhotoDecor } from '@/components/people/PhotoDecor';
 
 /**
  * One person in a People grid, shared by the Everyone (member directory) and
@@ -14,10 +15,11 @@ import { cn } from '@/lib/utils';
  * (axe nested-interactive, WCAG 4.1.2). `no-underline` on it is load-bearing:
  * `li a:not(.no-underline)` in index.css forces position:relative.
  *
- * Each view supplies its own media and extras:
- * - `photo` (Dating): a square photo on top, compact name and meta.
- * - `row` (Everyone): a round avatar beside the name (it carries the member's
- *   flag ring), then badges, bio and links below.
+ * Layouts:
+ * - `photo`: a square photo on top, compact name and meta. The People list
+ *   uses it with Dating on and off, so the card looks the same in both
+ *   (2026-12-11); only the extras differ.
+ * - `row`: a round avatar beside the name, for roomier lists.
  */
 export function PersonTile({
   name,
@@ -83,8 +85,10 @@ export function PersonTile({
       {layout === 'photo' ? (
         <Card className="flex h-full flex-col overflow-hidden p-0 transition-colors group-hover:bg-muted/40">
           {media}
-          <div className="flex min-w-0 flex-col gap-0.5 px-2 pb-2 pt-1.5">{nameLine}</div>
-          {children}
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5 px-2 pb-2 pt-1.5">
+            {nameLine}
+            {children && <div className="mt-1 flex min-w-0 flex-col gap-1.5">{children}</div>}
+          </div>
         </Card>
       ) : (
         <Card className="flex h-full flex-col gap-4 p-4 transition-colors group-hover:bg-muted/40">
@@ -118,11 +122,17 @@ export function PersonPhoto({
   name,
   src,
   badge,
+  decorUserId,
+  mark,
 }: {
   name: string;
   src?: string | null;
   /** A short label over the bottom-left of the photo. */
   badge?: ReactNode;
+  /** Draws this member's flags and hanky in the top-left corner. */
+  decorUserId?: string;
+  /** A small round mark in the bottom-right corner (verified). */
+  mark?: ReactNode;
 }) {
   return (
     <div className="relative aspect-square bg-surface-container">
@@ -136,11 +146,13 @@ export function PersonPhoto({
           {name.charAt(0).toUpperCase()}
         </div>
       )}
+      {decorUserId && <PhotoDecor userId={decorUserId} />}
       {badge && (
         <span className="absolute bottom-1.5 left-1.5 rounded-badge bg-card/90 px-1.5 py-0.5 text-2xs font-bold uppercase tracking-wide shadow-soft">
           {badge}
         </span>
       )}
+      {mark && <span className="absolute bottom-1.5 right-1.5">{mark}</span>}
     </div>
   );
 }

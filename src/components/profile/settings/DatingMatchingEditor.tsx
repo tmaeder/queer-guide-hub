@@ -1,4 +1,5 @@
 import { useUnsavedChanges } from '@/lib/unsavedChanges';
+import { useSaveBarPart } from './saveBarContext';
 import { useState, type ComponentType, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -252,7 +253,6 @@ export function DatingMatchingEditor() {
   // Hanky colours someone must wear. Stored with the intimate profile
   // (dating_prefs.seeking.hanky), which the server applies as a must.
   const [hankyDraft, setHankyDraft] = useState<Record<string, HankySide> | null>(null);
-  const [feedback, setFeedback] = useState('');
   const settings = draft ?? data;
   const dirty = draft !== null || hankyDraft !== null;
   useUnsavedChanges(
@@ -347,6 +347,38 @@ export function DatingMatchingEditor() {
     return fixed[message] ?? message;
   };
 
+  // Saved by the section's one Save bar. Resolves to an error message, or null.
+  const submit = async (): Promise<string | null> => {
+    if (!settings) return null;
+    const validationError = matchingSettingsError(settings);
+    if (validationError) return errorText(validationError);
+    try {
+      if (draft) await save.mutateAsync(settings);
+      if (hankyDraft) {
+        // `seeking` now holds hanky only: genitals, age and body types live in
+        // the rules above, so older keys are dropped rather than left unseen.
+        await upsertIntimate.mutateAsync({
+          dating_prefs: { ...(intimate?.dating_prefs ?? {}), seeking: { hanky: hankyDraft } },
+        });
+      }
+      setDraft(null);
+      setHankyDraft(null);
+      return null;
+    } catch (e) {
+      return e instanceof Error
+        ? e.message
+        : t('settings.dating.saveError', {
+            defaultValue: 'Could not save matching preferences. Please try again.',
+          });
+    }
+  };
+  useSaveBarPart(
+    'dating-matching',
+    t('settings.dating.legend', { defaultValue: 'Matching preferences' }),
+    dirty,
+    submit,
+  );
+
   if (isLoading)
     return (
       <p role="status">
@@ -376,44 +408,13 @@ export function DatingMatchingEditor() {
     if (side) next[variantId] = side;
     else delete next[variantId];
     setHankyDraft(next);
-    setFeedback('');
   };
   const change = (patch: Partial<DatingMatchingSettings>) => {
     setDraft({ ...settings, ...patch });
-    setFeedback('');
   };
   const ruleChange = (key: MatchingField, strength: PreferenceStrength, values: string[]) => {
     change({ rules: { ...settings.rules, [key]: { strength, values } } });
   };
-  const submit = async () => {
-    const validationError = matchingSettingsError(settings);
-    if (validationError) {
-      setFeedback(errorText(validationError));
-      return;
-    }
-    try {
-      if (draft) await save.mutateAsync(settings);
-      if (hankyDraft) {
-        // `seeking` now holds hanky only: genitals, age and body types live in
-        // the rules above, so older keys are dropped rather than left unseen.
-        await upsertIntimate.mutateAsync({
-          dating_prefs: { ...(intimate?.dating_prefs ?? {}), seeking: { hanky: hankyDraft } },
-        });
-      }
-      setDraft(null);
-      setHankyDraft(null);
-      setFeedback(t('settings.dating.saved', { defaultValue: 'Saved.' }));
-    } catch (e) {
-      setFeedback(
-        e instanceof Error
-          ? e.message
-          : t('settings.dating.saveError', {
-              defaultValue: 'Could not save matching preferences. Please try again.',
-            }),
-      );
-    }
-  };
-  const invalid = !!matchingSettingsError(settings);
 
   return (
     <fieldset disabled={save.isPending || upsertIntimate.isPending} className="flex flex-col gap-6">
@@ -758,31 +759,6 @@ export function DatingMatchingEditor() {
           ))}
         </ul>
       </Panel>
-
-      {/* Save stays in reach on a long page, and only appears when there is
-          something to save or to report. The right padding keeps the button
-          clear of the floating + button. */}
-      {(dirty || feedback) && (
-        <div className="sticky bottom-[var(--settings-sticky-bottom,6rem)] z-10 flex flex-wrap items-center justify-between gap-4 rounded-container bg-card py-4 pl-6 pr-20 shadow-soft-lg md:bottom-[var(--settings-sticky-bottom,1rem)]">
-          <p
-            role={feedback && (save.isError || invalid) ? 'alert' : 'status'}
-            className="text-sm font-bold"
-          >
-            {feedback || t('settings.dating.unsaved', { defaultValue: 'Unsaved changes' })}
-          </p>
-          {dirty && (
-            <Button
-              type="button"
-              onClick={submit}
-              disabled={save.isPending || upsertIntimate.isPending}
-            >
-              {save.isPending || upsertIntimate.isPending
-                ? t('settings.dating.saving', { defaultValue: 'Saving…' })
-                : t('settings.dating.save', { defaultValue: 'Save matching preferences' })}
-            </Button>
-          )}
-        </div>
-      )}
     </fieldset>
   );
 }

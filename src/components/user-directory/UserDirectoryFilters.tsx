@@ -32,6 +32,8 @@ interface UserDirectoryFiltersProps {
   activeFiltersCount: number;
   clearAllFilters: () => void;
   isAuthed: boolean;
+  /** Goes first in the filter row: the Dating toggle. */
+  leading?: React.ReactNode;
 }
 
 const asIs = (value: string) => value;
@@ -50,6 +52,7 @@ export const UserDirectoryFilters = ({
   activeFiltersCount,
   clearAllFilters,
   isAuthed,
+  leading,
 }: UserDirectoryFiltersProps) => {
   const { t } = useTranslation();
   const set = <K extends keyof UserFilters>(key: K, value: UserFilters[K]) =>
@@ -133,7 +136,7 @@ export const UserDirectoryFilters = ({
 
       {isAuthed && (
         <>
-          <FilterMenuRow>
+          <FilterMenuRow leading={leading}>
             <FilterPopover
               label="Location"
               icon={MapPin}

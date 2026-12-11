@@ -61,6 +61,12 @@ vi.mock('@/components/profile/settings/SecurityOverview', () => ({
     </div>
   ),
 }));
+vi.mock('@/components/profile/settings/AlsoShared', () => ({
+  AlsoShared: () => <div>Also shared</div>,
+}));
+vi.mock('@/components/profile/settings/DatingStatus', () => ({
+  DatingStatus: () => <p>Dating status</p>,
+}));
 vi.mock('@/components/profile/settings/WhereSignedIn', () => ({
   WhereSignedIn: () => <div>Where you're signed in</div>,
 }));
@@ -95,7 +101,9 @@ vi.mock('@/components/profile/UsernamePanel', () => ({ UsernamePanel: () => null
 vi.mock('@/components/profile/ChangePasswordPanel', () => ({
   ChangePasswordPanel: () => <input aria-label="New password" />,
 }));
-vi.mock('@/components/profile/EmailPreferences', () => ({ EmailPreferences: () => null }));
+vi.mock('@/components/profile/NewsletterSettings', () => ({
+  NewsletterSettings: () => <section aria-label="Newsletters and updates" />,
+}));
 vi.mock('@/components/profile/settings/VibesLanguagesEditor', () => ({
   VibesLanguagesEditor: () => <div>Vibes & languages</div>,
 }));
@@ -105,8 +113,8 @@ vi.mock('@/components/profile/settings/VerificationTab', () => ({
 vi.mock('@/components/profile/TravelForwardingSettings', () => ({
   TravelForwardingSettings: () => null,
 }));
-vi.mock('@/components/profile/PushNotificationSettings', () => ({
-  PushNotificationSettings: () => null,
+vi.mock('@/components/profile/settings/NotificationsGrid', () => ({
+  NotificationsGrid: () => <table aria-label="Notifications by event and channel" />,
 }));
 vi.mock('@/components/trips/DocumentsList', () => ({ DocumentsList: () => null }));
 
@@ -188,6 +196,25 @@ describe('Settings workspace', () => {
     renderAt('/user/u1?edit=data');
     expect(screen.getByRole('heading', { name: 'Your account' })).toBeTruthy();
     expect(screen.getByText('Authenticity level')).toBeTruthy();
+  });
+
+  it('splits privacy into who sees you and what you see', () => {
+    renderAt('/user/u1?edit=privacy');
+    const who = screen.getByRole('region', { name: 'Who sees you' });
+    expect(who).toHaveTextContent('Privacy editor');
+    expect(who).toHaveTextContent('Also shared');
+    expect(screen.getByRole('region', { name: 'What you see' })).toBeTruthy();
+  });
+
+  it('puts notifications in one table, with newsletters beside it', () => {
+    renderAt('/user/u1?edit=notifications');
+    expect(screen.getByRole('table', { name: 'Notifications by event and channel' })).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Newsletters and updates' })).toBeTruthy();
+  });
+
+  it('opens Dating with its status line', () => {
+    renderAt('/user/u1?edit=dating');
+    expect(screen.getByText('Dating status')).toBeTruthy();
   });
 
   it('maps the retired account section onto sign-in & security', () => {
