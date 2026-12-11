@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { MessageCircle, ChevronLeft, Search, X } from '@/components/icons';
 import { useAuth } from '@/hooks/useAuth';
+import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { useSearchParams } from 'react-router';
 import { VibeEditor } from '@/components/messaging/VibeEditor';
 import { useInboxFeed, type InboxFilter } from '@/hooks/useInboxFeed';
@@ -28,6 +29,7 @@ import { useInboxSelection } from '@/components/messaging/chat/useInboxSelection
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { Button } from '@/components/ui/button';
 import { mailboxSelection } from '@/lib/mailboxSelection';
+import { hasNotificationTarget } from '@/lib/notificationTarget';
 
 export interface MessagingInterfaceProps {
   /**
@@ -106,8 +108,17 @@ export const MessagingInterface = ({
     handleSelect: selectItem,
     handleBack: clearSelection,
   } = useInboxSelection(filter, items, searchParams, setSearchParams);
+  const navigate = useLocalizedNavigate();
   const handleSelect: typeof selectItem = (item) => {
     setComposing(null);
+    // A notification with somewhere to go opens it, like the header popover.
+    // The detail card only repeated the title above a button to the same page.
+    if (item.kind === 'notification' && hasNotificationTarget(item.open_target)) {
+      if (item.unread && item.id.startsWith('notif_'))
+        void railActions.markNotificationRead(item.id.slice('notif_'.length));
+      navigate(item.open_target);
+      return;
+    }
     selectItem(item);
     if (item.kind === 'chat' && item.unread)
       void railActions.markRead(item.id.replace('conv_', ''));
