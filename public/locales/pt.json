@@ -2238,6 +2238,7 @@
     "noBio": "{{name}} ainda não escreveu uma bio. Diga oi e pergunte.",
     "thisMember": "Este membro",
     "facts": "Sobre",
+    "flagsLabel": "Bandeiras: {{names}}",
     "contactNote": "Dizer oi abre uma mensagem privada agora. Adicionar amigo envia um pedido que a pessoa pode aceitar ou ignorar.",
     "qr": {
       "open": "Código QR do perfil",

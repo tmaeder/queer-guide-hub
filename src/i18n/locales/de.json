@@ -2421,6 +2421,7 @@
     "noBio": "{{name}} hat noch keine Bio geschrieben. Sag Hallo und frag nach.",
     "thisMember": "Dieses Mitglied",
     "facts": "Über",
+    "flagsLabel": "Flaggen: {{names}}",
     "contactNote": "„Hallo sagen“ öffnet jetzt eine private Nachricht. „Freund hinzufügen“ sendet eine Anfrage, die die Person annehmen oder ignorieren kann.",
     "qr": {
       "open": "Profil-QR-Code",
