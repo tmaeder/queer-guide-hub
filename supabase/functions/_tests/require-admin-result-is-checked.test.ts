@@ -25,18 +25,20 @@ async function* sources(dir: string): AsyncGenerator<string> {
   }
 }
 
+// requireInternalOrAdmin and requireAnyRole return a Response on failure too.
+const HELPERS = '(?:requireAdmin|requireInternalOrAdmin|requireAnyRole)'
 const BOOLEAN_SHAPES = [
-  /requireAdmin\([^)]*\)\s*\.catch\(/,
-  /!\s*await\s+requireAdmin\(/,
+  new RegExp(`${HELPERS}\\([^)]*\\)\\s*\\.catch\\(`),
+  new RegExp(`!\\s*await\\s+${HELPERS}\\(`),
 ]
 
-Deno.test('no function reads requireAdmin() as a boolean', async () => {
+Deno.test('no function reads an auth helper result as a boolean', async () => {
   const root = trimTrailingSlashes(new URL('..', import.meta.url).pathname)
   const offenders: string[] = []
   let callers = 0
   for await (const p of sources(root)) {
     const src = await Deno.readTextFile(p)
-    if (!src.includes('requireAdmin(')) continue
+    if (!new RegExp(`${HELPERS}\\(`).test(src)) continue
     callers++
     src.split('\n').forEach((line, i) => {
       if (BOOLEAN_SHAPES.some(re => re.test(line))) offenders.push(`${p.slice(root.length + 1)}:${i + 1}`)

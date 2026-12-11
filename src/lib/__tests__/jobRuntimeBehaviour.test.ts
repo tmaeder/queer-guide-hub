@@ -34,6 +34,7 @@ const MIG_M = resolve(
   ROOT,
   'supabase/migrations/99991797020639_job_runtime_enrichment_workers.sql',
 );
+const MIG_N = resolve(ROOT, 'supabase/migrations/99991797020874_job_runtime_ops_refreshes.sql');
 const STUBS = resolve(__dirname, 'fixtures/jobRuntimeStubs.sql');
 
 let db: PGlite;
@@ -268,6 +269,16 @@ beforeAll(async () => {
       'backfill-llm-enrich',
       `SELECT net.http_post(url := 'https://x.supabase.co/functions/v1/backfill-llm-enrich', body := jsonb_build_object('target', t, 'batch_size', 10), timeout_milliseconds := 120000) FROM unnest(ARRAY['venues','events']) AS t`,
     ],
+    // Ops refreshes (99991797020874).
+    [
+      'shared_mobility_refresh',
+      'shared-mobility-refresh',
+      commandWithBody(
+        'shared-mobility-refresh',
+        "jsonb_build_object('triggered_by', 'cron')",
+        50000,
+      ),
+    ],
     // Posts once per running scan row with a per-row body (99991797014286).
     [
       'prideplaces_scan_continue',
@@ -300,6 +311,7 @@ beforeAll(async () => {
   const k = readFileSync(MIG_K, 'utf8');
   const l = readFileSync(MIG_L, 'utf8');
   const m = readFileSync(MIG_M, 'utf8');
+  const n = readFileSync(MIG_N, 'utf8');
   await db.query(
     `update public.admin_automations set conditions = '{"voice":"compact"}' where slug = 'city_agentic_enrich'`,
   );
@@ -316,6 +328,7 @@ beforeAll(async () => {
   await db.exec(k);
   await db.exec(l);
   await db.exec(m);
+  await db.exec(n);
   // Applied twice on purpose: a migration must compose with itself.
   await db.exec(a);
   await db.exec(b);
@@ -330,6 +343,7 @@ beforeAll(async () => {
   await db.exec(k);
   await db.exec(l);
   await db.exec(m);
+  await db.exec(n);
 }, 60_000);
 
 afterAll(async () => {
@@ -604,6 +618,15 @@ describe('adoption', () => {
     );
     expect(r.out).toBe('skipped: body is not a literal jsonb');
     expect('job' in (await automation('classify_new_content')).action).toBe(false);
+  });
+
+  it('adopts an ops refresh', async () => {
+    expect((await automation('shared_mobility_refresh')).action.job).toEqual({
+      kind: 'invoke_function',
+      function: 'shared-mobility-refresh',
+      body: { triggered_by: 'cron' },
+      timeout_ms: 50000,
+    });
   });
 
   it('refuses a body_fn outside the job_body_ prefix', async () => {

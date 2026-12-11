@@ -177,6 +177,11 @@ Per-job failures only warn there, because auto-pause already acts on them.
     `personality_extract_from_bio`, `village_agentic_enrich`,
     `wf_enrich_country_stats`. `classify_new_content` stays on cron: it posts
     once per table, so it is four jobs, not one.
+  - internal ops and reference-data refreshes
+    (`99991797020874_job_runtime_ops_refreshes.sql`):
+    `github_notifications_poller_5min`, `shared_mobility_refresh`, the three
+    `feedback_*` sweeps, `sync_supabase_advisors_hourly`, `tgeu_tmm_import`,
+    `airport_service_refresh`.
 - Every target must accept the internal secret the runner sends.
   `_tests/job-runtime-targets-accept-internal-secret.test.ts` reads every
   function a job runtime migration names and fails if its source never
