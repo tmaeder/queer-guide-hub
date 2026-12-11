@@ -19,6 +19,7 @@ function fixture() {
   const deliver = (to: string, messageId = '<public-mail@example.com>') => worker.email({
     to, from: 'sender@example.com', raw: new Response([
       'From: Sender <sender@example.com>', 'To: unrelated-user@queer.guide',
+      'Reply-To: Person <person@example.org>',
       'Subject: Public contact routing test', ...(messageId ? [`Message-ID: ${messageId}`] : []),
       'Content-Type: text/plain; charset=utf-8', '', 'Private message for admins.',
     ].join('\r\n')).body!,
@@ -37,7 +38,7 @@ describe('published role mail', () => {
     expect(row).toMatchObject({
       to_address: `${local}@queer.guide`, from_address: 'sender@example.com',
       subject: 'Public contact routing test', body_text: 'Private message for admins.',
-      status: 'no_content', ai_extraction: { source: 'public_admin_email' },
+      status: 'no_content', ai_extraction: { source: 'public_admin_email', reply_to: 'person@example.org', message_id: '<public-mail@example.com>' },
     });
     expect(put).toHaveBeenCalledWith(`admin-inbound-email/${row.id}.eml`, expect.any(Uint8Array), expect.any(Object));
     expect(env.AI.run).not.toHaveBeenCalled();

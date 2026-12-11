@@ -99,11 +99,12 @@ interface SuggestedEvent {
 interface Props {
   places: TripPlace[];
   days: TripDay[];
+  primaryCityId?: string | null;
   startDate?: string;
   endDate?: string;
 }
 
-export function TripMap({ places, days, startDate, endDate }: Props) {
+export function TripMap({ places, days, primaryCityId, startDate, endDate }: Props) {
   const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -139,8 +140,13 @@ export function TripMap({ places, days, startDate, endDate }: Props) {
   );
 
   const cityIds = useMemo(
-    () => Array.from(new Set(places.map((p) => p.city_id).filter((id): id is string => !!id))),
-    [places],
+    () =>
+      Array.from(
+        new Set(
+          [primaryCityId, ...places.map((p) => p.city_id)].filter((id): id is string => !!id),
+        ),
+      ),
+    [places, primaryCityId],
   );
 
   const existingVenueIds = useMemo(

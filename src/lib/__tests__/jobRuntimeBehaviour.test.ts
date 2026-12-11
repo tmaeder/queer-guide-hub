@@ -28,6 +28,17 @@ const MIG_G = resolve(ROOT, 'supabase/migrations/99991797014289_job_runtime_imag
 const MIG_H = resolve(ROOT, 'supabase/migrations/99991797014290_job_runtime_news_processing.sql');
 const MIG_I = resolve(ROOT, 'supabase/migrations/99991797014291_job_runtime_link_checkers.sql');
 const MIG_J = resolve(ROOT, 'supabase/migrations/99991797014292_job_runtime_redirect_service.sql');
+const MIG_K = resolve(ROOT, 'supabase/migrations/99991797018532_job_runtime_content_repair.sql');
+const MIG_L = resolve(ROOT, 'supabase/migrations/99991797019455_job_runtime_stage_drains.sql');
+const MIG_M = resolve(
+  ROOT,
+  'supabase/migrations/99991797020639_job_runtime_enrichment_workers.sql',
+);
+const MIG_N = resolve(ROOT, 'supabase/migrations/99991797020874_job_runtime_ops_refreshes.sql');
+const MIG_O = resolve(ROOT, 'supabase/migrations/99991797021105_job_runtime_member_messaging.sql');
+const MIG_P = resolve(ROOT, 'supabase/migrations/99991797021687_job_runtime_repair_backfills.sql');
+const MIG_Q = resolve(ROOT, 'supabase/migrations/99991797021885_job_runtime_dag_engine.sql');
+const MIG_R = resolve(ROOT, 'supabase/migrations/99991797022327_job_runtime_fanout_split.sql');
 const STUBS = resolve(__dirname, 'fixtures/jobRuntimeStubs.sql');
 
 let db: PGlite;
@@ -60,6 +71,11 @@ function legacyCommand(fn: string, body: string, timeout: number) {
 /** A legacy command whose body is an arbitrary SQL expression. */
 function commandWithBody(fn: string, bodySql: string, timeout: number) {
   return `\n  SELECT net.http_post(\n    url := 'https://x.supabase.co/functions/v1/${fn}',\n    headers := jsonb_build_object('Content-Type','application/json'),\n    body := ${bodySql},\n    timeout_milliseconds := ${timeout}\n  );\n`;
+}
+
+/** A backstop drain: the post runs only while the gate allows it. */
+function gatedCommand(gate: string, fn: string, body: string, timeout: number) {
+  return `DO $backstop$ BEGIN IF ${gate} THEN EXECUTE ' SELECT net.http_post( url := ''https://x.supabase.co/functions/v1/${fn}'', headers := jsonb_build_object(''Content-Type'',''application/json''), body := ''${body}''::jsonb, timeout_milliseconds := ${timeout} ); '; END IF; END $backstop$;`;
 }
 
 beforeAll(async () => {
@@ -171,6 +187,152 @@ beforeAll(async () => {
       'redirect-webhooks-dispatch',
       legacyCommand('redirect-webhooks-dispatch', '{}', 60000),
     ],
+    // Content repair (99991797018532): bodies built from number and boolean
+    // literals, one command guarded by `where exists`, one already carrying
+    // its run-begin prefix in the registry.
+    [
+      'event_description_editorial',
+      'event-description-cleanup',
+      `select net.http_post(url:='https://x.supabase.co/functions/v1/event-description-cleanup', headers:=jsonb_build_object('Content-Type','application/json'), body:=jsonb_build_object('stage','editorial','batch_size',20,'source_repair',true),timeout_milliseconds:=60000) where exists(select 1 from public.admin_automations where slug='event_description_editorial' and enabled);`,
+    ],
+    [
+      'geo_address_drain',
+      'backfill-venue-cities',
+      "SELECT public.admin_automation_run_begin('geo_address_drain', 1); " +
+        commandWithBody(
+          'backfill-venue-cities',
+          "jsonb_build_object('mode', 'postal', 'batch_size', 5)",
+          120000,
+        ),
+    ],
+    // A function call in a value position: must still be refused.
+    [
+      'venue_geocode_reverse',
+      'backfill-venue-cities',
+      commandWithBody(
+        'backfill-venue-cities',
+        "jsonb_build_object('mode', 'reverse_city', 'batch_size', nullif(40, 0))",
+        55000,
+      ),
+    ],
+    // Stage drains (99991797019455): backstops whose post sits inside a gated
+    // DO block, with the body written in doubled quotes.
+    [
+      'news_drain_validate',
+      'pipeline-validate',
+      gatedCommand(
+        "public.ingestion_domain_backstop_allowed('news')",
+        'pipeline-validate',
+        '{"targetTable":"news_articles","batch_size":300}',
+        120000,
+      ),
+    ],
+    [
+      'mp_drain_relevance_backlog',
+      'marketplace-relevance',
+      gatedCommand(
+        "public.ingestion_domain_backstop_allowed('marketplace')",
+        'marketplace-relevance',
+        '{"order":"oldest","daily_cap":4000,"batch_size":40}',
+        150000,
+      ),
+    ],
+    // A drain listed as gated whose live command has no gate: must stay on cron.
+    [
+      'city_drain_dedup',
+      'pipeline-deduplicate',
+      legacyCommand('pipeline-deduplicate', '{"targetTable":"cities","batch_size":100}', 120000),
+    ],
+    [
+      'pipeline_dlq_consumer',
+      'pipeline-dlq-consumer',
+      legacyCommand('pipeline-dlq-consumer', '{"limit":50}', 55000),
+    ],
+    // Enrichment workers (99991797020639): two sweeps share one function.
+    [
+      'tag_enrichment_sweep',
+      'tag-enrichment-sweep',
+      commandWithBody(
+        'tag-enrichment-sweep',
+        "jsonb_build_object('batch_limit', 15, 'cat_limit', 20, 'triggered_by', 'cron')",
+        55000,
+      ),
+    ],
+    [
+      'tag_prose_pass',
+      'tag-enrichment-sweep',
+      commandWithBody(
+        'tag-enrichment-sweep',
+        "jsonb_build_object('mode', 'prose', 'batch_limit', 10, 'triggered_by', 'cron')",
+        55000,
+      ),
+    ],
+    // Posts once per table: four calls in one command. The adopt function
+    // refuses it; 99991797022327 splits it into one row per table.
+    [
+      'classify_new_content',
+      'backfill-llm-enrich',
+      `SELECT net.http_post(url := 'https://x.supabase.co/functions/v1/backfill-llm-enrich', body := jsonb_build_object('target', t, 'batch_size', 10), timeout_milliseconds := 120000) FROM unnest(ARRAY['venues','events','personalities','marketplace']) AS t`,
+    ],
+    // The same fan-out shape on a row no migration names: stays on cron.
+    [
+      'fanout_probe',
+      'backfill-llm-enrich',
+      `SELECT net.http_post(url := 'https://x.supabase.co/functions/v1/backfill-llm-enrich', body := jsonb_build_object('target', t, 'batch_size', 10), timeout_milliseconds := 120000) FROM unnest(ARRAY['venues','events']) AS t`,
+    ],
+    // Two functions in one statement; 99991797022327 splits it.
+    [
+      'news_orphan_reclaim',
+      'pipeline-enrich-news',
+      `SELECT public.automation_http_post(url := 'https://x.supabase.co/functions/v1/pipeline-enrich-news', body := '{"batch_size":20,"concurrency":4}'::jsonb, timeout_milliseconds := 60000), public.automation_http_post(url := 'https://x.supabase.co/functions/v1/pipeline-quality-enhance', body := '{"batch_size":24,"concurrency":6}'::jsonb, timeout_milliseconds := 170000);`,
+    ],
+    // Ops refreshes (99991797020874).
+    [
+      'shared_mobility_refresh',
+      'shared-mobility-refresh',
+      commandWithBody(
+        'shared-mobility-refresh',
+        "jsonb_build_object('triggered_by', 'cron')",
+        50000,
+      ),
+    ],
+    // Member messaging (99991797021105): two push jobs share one function.
+    [
+      'push_realtime',
+      'push-dispatcher',
+      legacyCommand('push-dispatcher', '{"kind":"realtime"}', 60000),
+    ],
+    [
+      'push_doc_expiry',
+      'push-dispatcher',
+      legacyCommand('push-dispatcher', '{"kind": "doc_expiry"}', 60000),
+    ],
+    // Repair and backfill (99991797021687): two outxout jobs share a function.
+    [
+      'outxout_official_dates_continue',
+      'outxout-official-dates',
+      legacyCommand('outxout-official-dates', '{"mode":"resume"}', 120000),
+    ],
+    [
+      'outxout_official_dates_weekly',
+      'outxout-official-dates',
+      legacyCommand('outxout-official-dates', '{"mode":"weekly"}', 120000),
+    ],
+    [
+      'logo_quality_repair',
+      'logo-quality-repair',
+      commandWithBody(
+        'logo-quality-repair',
+        "jsonb_build_object('table','all','batch_size',4,'source_repair',true)",
+        250000,
+      ),
+    ],
+    // DAG engine (99991797021885): the sole stepper for every pipeline.
+    [
+      'workflow_dispatcher_1min',
+      'workflow-dispatcher',
+      legacyCommand('workflow-dispatcher', '{"action":"dispatch"}', 55000),
+    ],
     // Posts once per running scan row with a per-row body (99991797014286).
     [
       'prideplaces_scan_continue',
@@ -200,6 +362,14 @@ beforeAll(async () => {
   const h = readFileSync(MIG_H, 'utf8');
   const i = readFileSync(MIG_I, 'utf8');
   const j = readFileSync(MIG_J, 'utf8');
+  const k = readFileSync(MIG_K, 'utf8');
+  const l = readFileSync(MIG_L, 'utf8');
+  const m = readFileSync(MIG_M, 'utf8');
+  const n = readFileSync(MIG_N, 'utf8');
+  const o = readFileSync(MIG_O, 'utf8');
+  const pp = readFileSync(MIG_P, 'utf8');
+  const q = readFileSync(MIG_Q, 'utf8');
+  const rr = readFileSync(MIG_R, 'utf8');
   await db.query(
     `update public.admin_automations set conditions = '{"voice":"compact"}' where slug = 'city_agentic_enrich'`,
   );
@@ -213,6 +383,14 @@ beforeAll(async () => {
   await db.exec(h);
   await db.exec(i);
   await db.exec(j);
+  await db.exec(k);
+  await db.exec(l);
+  await db.exec(m);
+  await db.exec(n);
+  await db.exec(o);
+  await db.exec(pp);
+  await db.exec(q);
+  await db.exec(rr);
   // Applied twice on purpose: a migration must compose with itself.
   await db.exec(a);
   await db.exec(b);
@@ -224,6 +402,14 @@ beforeAll(async () => {
   await db.exec(h);
   await db.exec(i);
   await db.exec(j);
+  await db.exec(k);
+  await db.exec(l);
+  await db.exec(m);
+  await db.exec(n);
+  await db.exec(o);
+  await db.exec(pp);
+  await db.exec(q);
+  await db.exec(rr);
 }, 60_000);
 
 afterAll(async () => {
@@ -403,6 +589,210 @@ describe('adoption', () => {
     expect(cron.command).toBe(a.action.command);
   });
 
+  it('keeps number and boolean literals typed in a content repair body', async () => {
+    const a = await automation('event_description_editorial');
+    expect(a.action.job).toEqual({
+      kind: 'invoke_function',
+      function: 'event-description-cleanup',
+      body: { stage: 'editorial', batch_size: 20, source_repair: true },
+      timeout_ms: 60000,
+    });
+    expect(a.action.legacy_command).toContain('where exists');
+    const geo = await automation('geo_address_drain');
+    expect(geo.action.job.body).toEqual({ mode: 'postal', batch_size: 5 });
+    expect(geo.action.command).toBe("select public.job_enqueue_automation('geo_address_drain')");
+  });
+
+  it('still refuses a function call in a value position', async () => {
+    const a = await automation('venue_geocode_reverse');
+    expect('job' in a.action).toBe(false);
+    expect(a.action.command).toContain('nullif(40, 0)');
+  });
+
+  it('adopts a backstop drain with its gate as the body_fn', async () => {
+    const a = await automation('news_drain_validate');
+    expect(a.action.job).toEqual({
+      kind: 'invoke_function',
+      function: 'pipeline-validate',
+      body: { targetTable: 'news_articles', batch_size: 300 },
+      body_fn: 'job_body_backstop_news',
+      timeout_ms: 120000,
+    });
+    expect(a.action.legacy_command).toContain('ingestion_domain_backstop_allowed');
+    const mp = await automation('mp_drain_relevance_backlog');
+    expect(mp.action.job.body_fn).toBe('job_body_backstop_marketplace');
+    expect(mp.action.job.timeout_ms).toBe(150000);
+  });
+
+  it('enqueues a backstop drain only while its gate is open', async () => {
+    const runs = async () =>
+      Number(
+        (
+          await one(
+            `select count(*) n from public.admin_automation_runs r join public.admin_automations a on a.id = r.automation_id where a.slug = 'news_drain_validate'`,
+          )
+        ).n,
+      );
+    const before = await runs();
+    await db.query(`insert into public.test_backstop_closed values ('news')`);
+    expect(await enqueue('news_drain_validate')).toBeNull();
+    expect(await runs()).toBe(before);
+    await db.query(`delete from public.test_backstop_closed where domain = 'news'`);
+    const id = await enqueue('news_drain_validate');
+    expect(id).not.toBeNull();
+    const job = await one(`select payload from public.runtime_jobs where id = $1`, [id]);
+    expect(job.payload.body).toEqual({ targetTable: 'news_articles', batch_size: 300 });
+    expect(await runs()).toBe(before + 1);
+    await db.query(`delete from public.runtime_jobs where id = $1`, [id]);
+  });
+
+  it('leaves a listed drain on cron when its live command has no gate', async () => {
+    const a = await automation('city_drain_dedup');
+    expect('job' in a.action).toBe(false);
+  });
+
+  it('adopts the dead-letter consumer through the generic path', async () => {
+    expect((await automation('pipeline_dlq_consumer')).action.job).toEqual({
+      kind: 'invoke_function',
+      function: 'pipeline-dlq-consumer',
+      body: { limit: 50 },
+      timeout_ms: 55000,
+    });
+  });
+
+  it('keeps the two tag sweeps apart on one function', async () => {
+    const fill = await automation('tag_enrichment_sweep');
+    const prose = await automation('tag_prose_pass');
+    expect(fill.action.job).toEqual({
+      kind: 'invoke_function',
+      function: 'tag-enrichment-sweep',
+      body: { batch_limit: 15, cat_limit: 20, triggered_by: 'cron' },
+      timeout_ms: 55000,
+    });
+    expect(prose.action.job.body).toEqual({ mode: 'prose', batch_limit: 10, triggered_by: 'cron' });
+    const a = await enqueue('tag_enrichment_sweep');
+    const b = await enqueue('tag_prose_pass');
+    expect(a).not.toBeNull();
+    expect(b).not.toBeNull();
+    expect(a).not.toBe(b);
+    await db.query(`delete from public.runtime_jobs where id in ($1, $2)`, [a, b]);
+  });
+
+  it('refuses a command that posts once per table', async () => {
+    const r = await one(
+      `select public.job_runtime_adopt_invoke_automation('fanout_probe', 'backfill-llm-enrich') out`,
+    );
+    expect(r.out).toBe('skipped: body is not a literal jsonb');
+    expect('job' in (await automation('fanout_probe')).action).toBe(false);
+  });
+
+  it('splits the per-table classify fan-out into one job per table', async () => {
+    const parent = await automation('classify_new_content');
+    expect(parent.action.job.body).toEqual({ target: 'venues', batch_size: 10 });
+    expect(parent.action.legacy_command).toContain('unnest(ARRAY');
+    for (const target of ['events', 'personalities', 'marketplace']) {
+      const part = await automation(`classify_new_content_${target}`);
+      expect(part.schedule).toBe(parent.schedule);
+      expect(part.action.job).toEqual({
+        kind: 'invoke_function',
+        function: 'backfill-llm-enrich',
+        body: { target, batch_size: 10 },
+        timeout_ms: 120000,
+      });
+      const cron = await one(`select command from cron.job where jobname = $1`, [
+        `classify-new-content-${target}`,
+      ]);
+      expect(cron.command).toBe(part.action.command);
+    }
+  });
+
+  it('splits the two-function news reclaim into two jobs', async () => {
+    const enrich = await automation('news_orphan_reclaim');
+    expect(enrich.action.job).toEqual({
+      kind: 'invoke_function',
+      function: 'pipeline-enrich-news',
+      body: { batch_size: 20, concurrency: 4 },
+      timeout_ms: 60000,
+    });
+    const quality = await automation('news_quality_reclaim');
+    expect(quality.schedule).toBe(enrich.schedule);
+    expect(quality.action.job).toEqual({
+      kind: 'invoke_function',
+      function: 'pipeline-quality-enhance',
+      body: { batch_size: 24, concurrency: 6 },
+      timeout_ms: 170000,
+    });
+  });
+
+  it('refuses a half-split: a parent on the runtime without its parts', async () => {
+    const mig = readFileSync(
+      resolve(ROOT, 'supabase/migrations/99991797022327_job_runtime_fanout_split.sql'),
+      'utf8',
+    );
+    const verify = mig.slice(mig.indexOf('do $verify$'));
+    await db.query(`delete from public.admin_automations where slug = 'news_quality_reclaim'`);
+    await expect(db.exec(verify)).rejects.toThrow(/P2 failed: news_orphan_reclaim/);
+    // Put it back by re-running the split: the parent is on the runtime, so the
+    // split refuses to redo it, and the row has to be restored by hand.
+    await db.query(
+      `insert into public.admin_automations (slug, name, enabled, schedule, action)
+       select 'news_quality_reclaim', 'news_quality_reclaim', true, schedule,
+         jsonb_build_object('type','cron','jobname','news_quality_reclaim',
+           'command','select public.job_enqueue_automation(''news_quality_reclaim'')',
+           'job', jsonb_build_object('kind','invoke_function','function','pipeline-quality-enhance',
+             'body','{"batch_size":24,"concurrency":6}'::jsonb,'timeout_ms',170000))
+       from public.admin_automations where slug = 'news_orphan_reclaim'`,
+    );
+    await db.exec(verify);
+  });
+
+  it('adopts an ops refresh', async () => {
+    expect((await automation('shared_mobility_refresh')).action.job).toEqual({
+      kind: 'invoke_function',
+      function: 'shared-mobility-refresh',
+      body: { triggered_by: 'cron' },
+      timeout_ms: 50000,
+    });
+  });
+
+  it('runs a messaging job at most once', async () => {
+    const rt = await automation('push_realtime');
+    expect(rt.action.job.body).toEqual({ kind: 'realtime' });
+    expect('max_attempts' in rt.action.job).toBe(false);
+    expect((await automation('push_doc_expiry')).action.job.body).toEqual({ kind: 'doc_expiry' });
+    const id = await enqueue('push_realtime');
+    const job = await one(`select max_attempts from public.runtime_jobs where id = $1`, [id]);
+    expect(Number(job.max_attempts)).toBe(1);
+    // A second firing while the first is open is skipped, never a second send.
+    expect(await enqueue('push_realtime')).toBeNull();
+    await db.query(`delete from public.runtime_jobs where id = $1`, [id]);
+  });
+
+  it('adopts the repair and backfill workers with their own bodies', async () => {
+    expect((await automation('outxout_official_dates_continue')).action.job.body).toEqual({
+      mode: 'resume',
+    });
+    expect((await automation('outxout_official_dates_weekly')).action.job.body).toEqual({
+      mode: 'weekly',
+    });
+    expect((await automation('logo_quality_repair')).action.job).toEqual({
+      kind: 'invoke_function',
+      function: 'logo-quality-repair',
+      body: { table: 'all', batch_size: 4, source_repair: true },
+      timeout_ms: 250000,
+    });
+  });
+
+  it('runs the DAG dispatcher ahead of the default priority', async () => {
+    expect((await automation('workflow_dispatcher_1min')).action.job).toEqual({
+      kind: 'invoke_function',
+      function: 'workflow-dispatcher',
+      body: { action: 'dispatch' },
+      timeout_ms: 55000,
+      priority: 10,
+    });
+  });
+
   it('refuses a body_fn outside the job_body_ prefix', async () => {
     await db.query(
       `update public.admin_automations set action = jsonb_set(action, '{job,body_fn}', '"pg_sleep"') where slug = 'prideplaces_scan_continue'`,
@@ -455,7 +845,9 @@ describe('a successful run', () => {
   it('records a second firing as a skip instead of running twice', async () => {
     expect(await enqueue('ev_fill_haz_ch')).toBeNull();
     const n = await one(
-      `select count(*)::int n from public.admin_automation_runs where summary->>'skipped' = 'previous_still_open'`,
+      `select count(*)::int n from public.admin_automation_runs r
+         join public.admin_automations a on a.id = r.automation_id
+        where a.slug = 'ev_fill_haz_ch' and r.summary->>'skipped' = 'previous_still_open'`,
     );
     expect(n.n).toBe(1);
   });
