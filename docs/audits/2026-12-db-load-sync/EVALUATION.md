@@ -250,3 +250,102 @@ triggers.
   (1.77 s × 3.6k/day), `kink_filter_terms_list` marked VOLATILE for static
   data, sitemaps at 1.78 s/page, 8 PostgREST backends idle in an aborted
   transaction.
+
+---
+
+## Phase 3: what was implemented (approved 2026-12-11)
+
+Approved: item C (value-scoped search triggers) and replication-slot
+monitoring. Hyperdrive and CDC were not implemented, per the recommendations
+above. **Nothing has been applied to production**: migrations in this repo
+apply on merge to `main`, and this PR has not been merged.
+
+| File | What it does |
+|---|---|
+| `supabase/migrations/99991796977639_search_trigger_value_scope_news_venues_personalities.sql` | Replaces the three unscoped triggers with `_ins` / `_del` (unconditional) and `_upd` (WHEN-only) on news_articles, venues and personalities |
+| `supabase/migrations/99991796977641_replication_slot_and_search_trigger_signals.sql` | `replication_slot_signals()` and `search_trigger_scope_signals()`, both service_role only |
+| `scripts/lib/db-load-signals.mjs` (+ `.d.mts`) | Pass/warn/fail rules for both sentinels |
+| `scripts/check-pipeline-health.mjs` | New section calling both, before the terminal exit |
+| `src/lib/__tests__/searchTriggerValueScope.test.ts` | Guard test (30 cases) |
+
+### One change from the plan
+
+The `_upd` triggers use a `WHEN` clause **without** an `UPDATE OF` column
+list, unlike the organizations/events precedent. `UPDATE OF` fires on columns
+named in the statement, and venues has BEFORE triggers that derive `city`,
+`country` and `safety_gated` from `city_id`/`country_id`. An update that sets
+only `city_id` would not have fired an `UPDATE OF (city, …)` trigger, and the
+search document would have kept the old city. The rehearsal below exercises
+exactly that case.
+
+### Rehearsal on prod (transactions forced to roll back)
+
+| Probe | Reindex rows queued |
+|---|---:|
+| news: `views_count = views_count` (no-op) | 0 |
+| news: `excerpt` changed | 1 |
+| venues: `updated_at = updated_at` (no-op) | 0 |
+| venues: only `city_id` changed (BEFORE trigger rewrote city Brighton → Hove) | 1 |
+| personalities: `updated_at = updated_at` (no-op) | 0 |
+| personalities: `profession` changed | 1 |
+
+All postconditions passed. The first run failed closed on a bug in the
+postcondition itself (`[a-z_]+` read `title_i18n` as `title_i`); fixed to
+`[a-z_][a-z0-9_]*`, and the guard test pins it. With both migrations applied
+in a rolled-back transaction, `search_trigger_scope_signals()` returned 6
+triggers checked, 0 gaps; without the trigger migration it reported the three
+unscoped tables as missing (positive control). `replication_slot_signals()`
+returned 2 active Realtime slots, 22,536 bytes retained. Rollback confirmed:
+prod still has the original three triggers.
+
+### Guard test
+
+30 cases; mutation-tested 12/12 (dropping a compared column on each table,
+adding `UPDATE OF`, short-circuiting the WHEN, a WHEN on an INSERT trigger,
+keeping the old trigger, neutering a postcondition, reverting the digit fix,
+granting a sentinel to `authenticated`, dropping a table from the sentinel,
+unwiring the health check), with a comment-only control that survives. The
+test caught one real bug in the helper on its first run: `Number(null)` is 0,
+so a slot with no `retained_bytes` read as healthy.
+
+### Health-check thresholds
+
+- Replication slots: warn at 1 GB retained per slot, fail at 2 GB (limit is
+  3 GB); fail on `wal_status` lost/unreserved; warn on an inactive slot.
+- Search triggers: fail if any of the six value-scoped triggers is missing or
+  disabled, or does not compare a column its live indexer reads.
+- HTTP 404 warns (migration not applied yet), any other non-200 fails.
+
+### Before / after measurement
+
+**Before** (prod, 2026-12-11):
+
+| Metric | Value |
+|---|---:|
+| `search_reindex_drain` DB-seconds, last 24 h (`cron.job_run_details`) | 8,194 (1,440 runs) |
+| Same, per day 12-09 / 12-10 | 8,021 / 8,274 |
+| `search_reindex_queue` inserts, 08:05–09:13 UTC (68 min) | 1,490 (≈ 31,500/day) |
+| `news_articles` updates in the same window | 593 (≈ 12,500/day) |
+| `venues` / `personalities` updates in the same window | 93 / 75 |
+| PostgREST connections | 51 of 160 |
+
+**After**: not measured, because measuring requires applying the migration to
+production. After merge, repeat for 48 h:
+
+```sql
+-- drain cost per day
+select date_trunc('day', d.start_time)::date as day,
+       round(sum(extract(epoch from d.end_time - d.start_time))) as drain_s
+  from cron.job_run_details d join cron.job j on j.jobid = d.jobid
+ where j.jobname = 'search_reindex_drain' and d.start_time > now() - interval '4 days'
+ group by 1 order by 1;
+
+-- queue inserts vs source updates: take two readings an hour apart and diff
+select now(), relname, n_tup_ins, n_tup_upd from pg_stat_user_tables
+ where relname in ('search_reindex_queue','news_articles','venues','personalities');
+```
+
+Expected: news enqueues fall to roughly a quarter of news updates, venue
+enqueues to about a sixth; drain DB-seconds per day down by an estimated
+40–50 %. Worker CPU time and Hyperdrive metrics do not apply to this change
+(no Worker code changed).

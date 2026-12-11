@@ -7,6 +7,11 @@
 
 import { classifyParkedQueue } from './lib/geo-address-queue.mjs'
 import { privacyRetentionProblems } from './lib/privacy-retention.mjs'
+import { replicationSlotProblems, searchTriggerScopeProblems } from './lib/db-load-signals.mjs'
+
+// The admin review refreshes run hourly (99991796979417). One missed tick plus
+// the ~60 s run is tolerated; two missed ticks fail.
+const ADMIN_REFRESH_MAX_AGE_S = 2 * 3600 + 600
 
 const BASE = process.env.SUPABASE_URL
 const KEY  = process.env.SUPABASE_SERVICE_ROLE_KEY
@@ -5816,12 +5821,12 @@ const DISOWNED_PROSE_CEILING = 380
         FAILED = true
       } else {
         // STALENESS IS THE DEFECT THAT LOOKS LIKE HEALTH, so it gates on AGE and
-        // not on a level. The cron is */2; one missed tick is noise, an hour is a
-        // dead refresher serving numbers nobody can tell are old.
+        // not on a level. The cron is hourly (99991796979417); one missed tick is
+        // noise, two are a dead refresher serving numbers nobody can tell are old.
         const age = Number(sig.oldest_age_seconds ?? 0)
-        if (age > 3600) {
+        if (age > ADMIN_REFRESH_MAX_AGE_S) {
           console.error(
-            `✗ the oldest cached review count is ${Math.round(age / 60)} minutes old against a */20 ` +
+            `✗ the oldest cached review count is ${Math.round(age / 60)} minutes old against an hourly ` +
               'cron. The page is serving stale totals and showing no sign of it; check ' +
               'cron.job_run_details for admin_review_counts_refresh.',
           )
@@ -6023,9 +6028,9 @@ const DISOWNED_PROSE_CEILING = 380
         // stale title -- what goes wrong is the ORDERING ages, and rows decided
         // since the refresh drop out, so page 1 quietly shrinks below 50.
         const age = Number(sig.age_seconds ?? 0)
-        if (age > 3600) {
+        if (age > ADMIN_REFRESH_MAX_AGE_S) {
           console.error(
-            `✗ the page-1 snapshot is ${Math.round(age / 60)} minutes old against a */2 cron. ` +
+            `✗ the page-1 snapshot is ${Math.round(age / 60)} minutes old against an hourly cron. ` +
               'Either the refresh is failing — check cron.job_run_details for ' +
               'admin_review_queue_top_refresh — or the union it builds no longer plans, which is ' +
               'the type mismatch this job exists to catch. Read the job output before assuming ' +
@@ -6534,6 +6539,36 @@ const DISOWNED_PROSE_CEILING = 380
     if (problems.length) FAILED = true;
     else console.log('✓ privacy retention: nothing kept past its rule');
   }
+}
+
+// ── Replication slots and search-trigger scope (99991796977641) ─────
+// Retained WAL per replication slot (max_slot_wal_keep_size is 3 GB; past it
+// the slot is invalidated) and, for every value-scoped search trigger, any
+// column the live indexer reads that the trigger does not compare. Rules in
+// scripts/lib/db-load-signals.mjs. A 404 means the migration is not applied
+// yet; it warns rather than fails because this runs from main against the
+// live database. Any other non-200 fails: a broken probe is not a clean one.
+for (const [rpc, check] of [
+  ['replication_slot_signals', replicationSlotProblems],
+  ['search_trigger_scope_signals', searchTriggerScopeProblems],
+]) {
+  const res = await fetch(`${BASE}/rest/v1/rpc/${rpc}`, {
+    method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: '{}',
+  });
+  if (res.status === 404) {
+    console.warn(`⚠ ${rpc} → HTTP 404 — sentinel not deployed (migration 99991796977641). This is absence of a check, not absence of problems.`);
+    continue;
+  }
+  if (!res.ok) {
+    console.error(`✗ ${rpc} → HTTP ${res.status} — the check could not run`);
+    FAILED = true;
+    continue;
+  }
+  const { errors, warnings } = check(await res.json());
+  for (const w of warnings) console.warn(`⚠ ${rpc}: ${w}`);
+  for (const e of errors) console.error(`✗ ${rpc}: ${e}`);
+  if (errors.length) FAILED = true;
+  else console.log(`✓ ${rpc}: ok`);
 }
 
 if (FAILED) {

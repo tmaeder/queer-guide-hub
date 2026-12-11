@@ -305,7 +305,7 @@ describe('the sentinel is wired, and gates on the things that rot', () => {
   it('hard-fails on an empty snapshot, a dead cron and a stale snapshot', () => {
     expect(block).toMatch(/rows <= 0[\s\S]{0,600}FAILED = true/);
     expect(block).toMatch(/refresh_cron_active[\s\S]{0,600}FAILED = true/);
-    expect(block).toMatch(/age > 3600[\s\S]{0,900}FAILED = true/);
+    expect(block).toMatch(/age > ADMIN_REFRESH_MAX_AGE_S[\s\S]{0,900}FAILED = true/);
   });
 
   it('only WARNS on a missing (scope,sort) combination', () => {
