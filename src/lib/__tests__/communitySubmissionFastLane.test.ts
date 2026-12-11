@@ -78,7 +78,7 @@ describe('community submissions fast lane', () => {
 
   it('is soft on a missing registry row (CI snapshots have none)', () => {
     const sched = statements.slice(statements.indexOf('do $sched$'));
-    expect(sched).toMatch(/if v_cmd is null then\s+raise notice[^;]+;\s+return;/);
+    expect(sched).toMatch(/if v_cmd is null then\s+raise notice '[^']*';\s+return;/);
     expect(sched.slice(0, sched.indexOf('$sched$;'))).not.toMatch(/raise exception/);
     expect(verify).toMatch(
       /if exists \(select 1 from public\.admin_automations\s+where slug = 'cm_fill_community'/,
