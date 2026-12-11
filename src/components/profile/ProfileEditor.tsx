@@ -43,7 +43,8 @@ import { TravelPreferencesEditor } from '@/components/profile/TravelPreferencesE
 import { StatusEditor } from '@/components/status/StatusEditor';
 import { AvatarChooser, type AvatarSaveData } from '@/components/profile/AvatarChooser';
 import { UsernamePanel } from '@/components/profile/UsernamePanel';
-import { VibesLanguagesEditor } from '@/components/profile/settings/VibesLanguagesEditor';
+import { VibesEditor } from '@/components/profile/settings/VibesEditor';
+import { cleanLanguageCodes } from '@/lib/spokenLanguages';
 import { ASSOCIATION_MEMBERSHIP_ENABLED } from '@/lib/featureFlags';
 import { useSettingsSectionTitles } from '@/components/profile/settingsNav';
 import { pronounDisplay } from '@/components/ui/pronoun-utils';
@@ -268,6 +269,11 @@ function ProfileSettingsContent({
     markDirty();
   };
 
+  const handleLanguagesChange = (codes: string[]) => {
+    setFormData((prev) => ({ ...prev, languages: cleanLanguageCodes(codes) }));
+    markDirty();
+  };
+
   const handleIdentityFlagsChange = (flags: string[]) => {
     setFormData((prev) => ({ ...prev, identity_flags: flags }));
     markDirty();
@@ -333,6 +339,7 @@ function ProfileSettingsContent({
           sexual_orientation: formData.sexual_orientation,
           occupation: formData.occupation,
           education: formData.education,
+          languages: cleanLanguageCodes(formData.languages),
           chosen_name: formData.chosen_name,
           name_pronunciation: formData.name_pronunciation,
           coming_out_status: { ...formData.coming_out_status },
@@ -475,6 +482,7 @@ function ProfileSettingsContent({
           user={user}
           onChange={handleInputChange}
           onPronounTagsChange={handlePronounTagsChange}
+          onLanguagesChange={handleLanguagesChange}
           onPrivacyChange={handlePrivacyChange}
         />
         <LinkPageSettings username={username} />
@@ -529,10 +537,7 @@ function ProfileSettingsContent({
     ) : section === 'travel' ? (
       <>
         <TravelPreferencesEditor />
-        <VibesLanguagesEditor
-          profile={profile}
-          onUpdate={(u) => updateProfile(u as Partial<Profile>)}
-        />
+        <VibesEditor profile={profile} onUpdate={(u) => updateProfile(u as Partial<Profile>)} />
         <TravelForwardingSettings username={username} />
       </>
     ) : section === 'security' ? (

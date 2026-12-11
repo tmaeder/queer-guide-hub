@@ -262,4 +262,24 @@ describe('PrivacyTab', () => {
     renderTab(formData, 'pronouns_visibility');
     expect(document.activeElement).toBe(screen.getByRole('combobox', { name: /about you/i }));
   });
+
+  it('friends: list, number only or hide; defaults to number only', async () => {
+    const onPrivacyChange = renderTab();
+    expect(screen.getByRole('combobox', { name: /show friends as/i })).toHaveTextContent(
+      'Number only',
+    );
+    const listbox = await openSelect(/show friends as/i);
+    expect(optionNames(listbox)).toEqual(['List', 'Number only', 'Hide']);
+    await userEvent.click(within(listbox).getByRole('option', { name: 'Hide' }));
+    expect(onPrivacyChange).toHaveBeenCalledWith('friends_display', 'hidden');
+  });
+
+  it('groups: list, number only or hide; defaults to list', async () => {
+    const onPrivacyChange = renderTab(withPrivacy({ profile_visibility: 'public' }));
+    expect(screen.getByRole('combobox', { name: /show groups as/i })).toHaveTextContent('List');
+    const listbox = await openSelect(/show groups as/i);
+    expect(optionNames(listbox)).toEqual(['List', 'Number only', 'Hide']);
+    await userEvent.click(within(listbox).getByRole('option', { name: 'Number only' }));
+    expect(onPrivacyChange).toHaveBeenCalledWith('groups_display', 'count');
+  });
 });

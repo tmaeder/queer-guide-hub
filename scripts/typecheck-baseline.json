@@ -1,6 +1,6 @@
 {
   "project": "tsconfig.app.json",
-  "total": 555,
+  "total": 550,
   "files": {
     "src/assets/intimate/pictograms.tsx": {
       "TS2503": 2
@@ -673,9 +673,6 @@
     "src/pages/GroupDetail.tsx": {
       "TS2322": 4,
       "TS2741": 1
-    },
-    "src/pages/Groups.tsx": {
-      "TS2322": 5
     },
     "src/pages/HotelDetail.tsx": {
       "TS2322": 2

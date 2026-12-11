@@ -730,7 +730,8 @@
     "saved": "Saved",
     "share": "Share",
     "showMore": "Show more",
-    "saving": "Saving"
+    "saving": "Saving",
+    "filters": "Filters"
   },
   "navigation": {
     "home": "Home",
@@ -1501,11 +1502,13 @@
       "travel": "Travel",
       "activity": "Activity",
       "dating": "Dating",
-      "groups": "Groups"
+      "groups": "Groups",
+      "friends": "Friends"
     },
     "share": "Share profile",
     "report": "Report profile",
     "joined": "Joined {{date}}",
+    "age": "{{age}} years",
     "editAvatar": "Change avatar",
     "lensHidden": "This profile isn’t visible in this view. Switch to You to continue editing.",
     "sections": "Profile sections",
@@ -1616,7 +1619,15 @@
       }
     },
     "moreActions": "More actions",
-    "shareShort": "Share"
+    "shareShort": "Share",
+    "friends": {
+      "hidden": "Friends hidden at this visibility.",
+      "countNone": "No friends yet.",
+      "countOne": "1 friend.",
+      "countMany": "{{count}} friends.",
+      "noneListed": "No friends to show.",
+      "previewNote": "Others only see friends who share their own friends with them."
+    }
   },
   "groups": {
     "title": "Groups",
@@ -1630,7 +1641,18 @@
     "rules": "Group Rules",
     "private": "Private",
     "public": "Public",
-    "invite": "Invite"
+    "invite": "Invite",
+    "invitationReview": {
+      "title": "Group invitations",
+      "description": "Review an invitation before choosing to join. Opening this list does not accept an invitation.",
+      "loading": "Loading invitations…",
+      "error": "Invitations could not load.",
+      "empty": "You have no pending group invitations.",
+      "reviewNamed": "Review invitation to {{name}}",
+      "review": "Review invitation",
+      "previous": "Previous invitations",
+      "next": "Next invitations"
+    }
   },
   "messaging": {
     "messages": "Messages",
@@ -3916,7 +3938,30 @@
       "mostPopular": "Most Popular Groups",
       "noPopular": "No popular groups available yet.",
       "opening": {
-        "signIn": "Sign in to join"
+        "signIn": "Sign in to join",
+        "subtitle": "Find a queer group, show up to a meetup, or start something of your own.",
+        "meetup": "Next group meetup",
+        "meetupError": "We couldn’t load group meetups.",
+        "retry": "Try again"
+      },
+      "searchPlaceholder": "Search groups",
+      "noMatchTitle": "No groups match your search",
+      "noMatchDescription": "Try a different keyword or clear your filters.",
+      "clearFilters": "Clear filters",
+      "forYou": "For you",
+      "forYouEmptyTitle": "No suggestions yet",
+      "forYouEmptyDescription": "Join a group or two and suggestions show up here.",
+      "featured": "Featured",
+      "allGroups": "All groups",
+      "mine": {
+        "signInTitle": "Sign in to see your groups",
+        "signInDescription": "Your groups, the ones you run and your open join requests are listed here once you sign in.",
+        "signIn": "Sign in",
+        "emptyTitle": "You have not joined a group yet.",
+        "emptyDescription": "Join a group to see its posts and meetups here, or start your own.",
+        "run": "Groups you run",
+        "member": "Member of",
+        "requested": "Waiting for approval"
       }
     },
     "groupDetail": {
@@ -3995,7 +4040,8 @@
       "signInToBrowse": "Sign in to browse",
       "filtersLabel": "Member filters",
       "signedOutEmptyTitle": "Sign in to see members",
-      "signedOutEmptyBody": "Member profiles are visible once you sign in."
+      "signedOutEmptyBody": "Member profiles are visible once you sign in.",
+      "ageFilterHint": "Only members who show their age on their profile match."
     },
     "friends": {
       "eyebrow": "Community",
@@ -4357,7 +4403,20 @@
         "change": "Change in Sign-in & security"
       },
       "groupWhoSees": "Who sees you",
-      "groupWhatYouSee": "What you see"
+      "groupWhatYouSee": "What you see",
+      "friendsDisplay": {
+        "label": "Show friends as",
+        "description": "Shown to whoever can see your Activity. A friend is only listed to people they let see their own friends."
+      },
+      "groupsDisplay": {
+        "label": "Show groups as",
+        "description": "Shown to whoever can see your Activity. Private groups are only listed to their members."
+      },
+      "display": {
+        "list": "List",
+        "count": "Number only",
+        "hidden": "Hide"
+      }
     },
     "identity": {
       "prideFlagsAria": "Pride flags",
@@ -4451,9 +4510,20 @@
       "detailsTitle": "Details",
       "locationPlaceholder": "City, country",
       "dateOfBirth": "Date of birth (18+)",
+      "showAge": "Show my age on my profile",
+      "showAgeHint": "Only your age is shown, never your date of birth.",
       "occupation": "Occupation",
       "occupationPlaceholder": "Pick one or type your own",
-      "education": "Education"
+      "education": "Education",
+      "languages": "Languages I speak",
+      "languagesPlaceholder": "Add languages",
+      "languagesSearch": "Search languages…",
+      "languagesCommon": "Common",
+      "languagesAll": "All languages",
+      "languagesSelected": "Selected languages",
+      "languagesRemove": "Remove {{name}}",
+      "languagesLimit": "Up to {{count}} languages.",
+      "languagesNoMatch": "No match."
     },
     "vibes": {
       "options": {
@@ -4472,10 +4542,8 @@
         "cozy": "cozy",
         "danceFloor": "dance floor"
       },
-      "title": "Vibes & languages",
       "description": "Used to rank places and events for you. Saved as you tap.",
-      "vibesHeading": "Vibes",
-      "languagesHeading": "Languages you speak"
+      "vibesHeading": "Vibes"
     },
     "contentConsent": {
       "title": "Cookies",
@@ -5036,6 +5104,8 @@
       "yes": "Yes",
       "no": "Not yet",
       "met": "(met)",
+      "progress": "{{current}} of {{required}}",
+      "atLeast": "{{current}} (min. {{required}})",
       "open": "(not met yet)",
       "level": {
         "0": "New",
@@ -9124,5 +9194,29 @@
   "meetPeople": {
     "datingLede": "Opted-in members, 18+.",
     "datingFilter": "Dating"
+  },
+  "groupCard": {
+    "role": {
+      "admin": "Admin",
+      "moderator": "Moderator"
+    },
+    "private": "Private group",
+    "member": "member",
+    "members": "members",
+    "pending": "Pending",
+    "manage": "Manage group settings",
+    "more": "more",
+    "open": "Open group",
+    "leave": "Leave",
+    "leaving": "Leaving…",
+    "leaveConfirmTitle": "Leave {{name}}?",
+    "leaveConfirmPrivate": "This group is private. To come back, you need to request to join again.",
+    "leaveConfirmPublic": "You stop getting its posts and meetups. You can join again anytime.",
+    "signInToJoin": "Sign in to join",
+    "requested": "Requested",
+    "requesting": "Requesting…",
+    "requestToJoin": "Request to join",
+    "join": "Join",
+    "joining": "Joining…"
   }
 }

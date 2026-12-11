@@ -58,9 +58,9 @@ export const GroupFilters = ({
           />
           <Input
             type="search"
-            aria-label="Search groups"
+            aria-label={t('pages.groups.searchPlaceholder', 'Search groups')}
             className="pl-10"
-            placeholder="Search groups"
+            placeholder={t('pages.groups.searchPlaceholder', 'Search groups')}
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
           />

@@ -13,6 +13,8 @@ vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'viewer-1' } }
 const state = vi.hoisted(() => ({
   results: [] as MockResult[],
   calls: [] as Array<{ table: string; chain: Array<{ method: string; args: unknown[] }> }>,
+  rpc: {} as Record<string, unknown>,
+  rpcCalls: [] as Array<{ fn: string; args: unknown }>,
 }));
 
 vi.mock('@/integrations/supabase/client', () => ({
@@ -39,7 +41,10 @@ vi.mock('@/integrations/supabase/client', () => ({
       );
       return builder;
     },
-    rpc: () => Promise.resolve({ data: [], error: null }),
+    rpc(fn: string, args: unknown) {
+      state.rpcCalls.push({ fn, args });
+      return Promise.resolve({ data: state.rpc[fn] ?? [], error: null });
+    },
   },
 }));
 
@@ -50,6 +55,7 @@ import {
   educationLevels,
   genderIdentities,
   commonInterests,
+  parseAgeRange,
 } from '../useUserDirectoryQuery';
 
 function withResults(...r: MockResult[]) {
@@ -64,6 +70,8 @@ function wrapper({ children }: { children: ReactNode }) {
 beforeEach(() => {
   state.results.length = 0;
   state.calls.length = 0;
+  state.rpc = {};
+  state.rpcCalls.length = 0;
 });
 
 describe('Static constants', () => {
@@ -176,4 +184,64 @@ describe('useUserDirectoryQuery', () => {
     await waitFor(() => expect(result.current.isError).toBe(true), { timeout: 8000 });
     expect((result.current.error as Error).message).toMatch(/Failed to load profiles/);
   }, 10000);
+
+  describe('useUserDirectoryQuery: ages', () => {
+    it('asks member_ages for the listed members and attaches only the ages it returns', async () => {
+      state.rpc.member_ages = [{ user_id: 'u1', age: 34 }];
+      withResults({
+        data: [
+          { user_id: 'u1', display_name: 'Alice' },
+          { user_id: 'u2', display_name: 'Bo' },
+        ],
+        error: null,
+      });
+      const { result } = renderHook(
+        () => useUserDirectoryQuery({ filters: { ...defaultUserFilters } }),
+        { wrapper },
+      );
+      await waitFor(() => expect(result.current.data).toBeDefined());
+      const call = state.rpcCalls.find((c) => c.fn === 'member_ages');
+      expect((call?.args as { p_user_ids: string[] }).p_user_ids).toEqual(
+        expect.arrayContaining(['u1', 'u2']),
+      );
+      const byId = Object.fromEntries(result.current.data!.map((p) => [p.user_id, p]));
+      expect(byId.u1.age).toBe(34);
+      expect(byId.u2).not.toHaveProperty('age');
+    });
+  });
+
+  describe('useUserDirectoryQuery: age filter', () => {
+    it('parses the age options', () => {
+      expect(parseAgeRange('26-35')).toEqual({ min: 26, max: 35 });
+      expect(parseAgeRange('65+')).toEqual({ min: 65, max: null });
+      expect(parseAgeRange('all')).toBeNull();
+      expect(parseAgeRange('nonsense')).toBeNull();
+    });
+
+    it('filters on the real age through member_ids_by_age, never on age_range', async () => {
+      state.rpc.member_ids_by_age = ['u1', 'u3'];
+      withResults({ data: [{ user_id: 'u1' }, { user_id: 'u3' }], error: null });
+      const { result } = renderHook(
+        () => useUserDirectoryQuery({ filters: { ...defaultUserFilters, ageRange: '26-35' } }),
+        { wrapper },
+      );
+      await waitFor(() => expect(result.current.data).toBeDefined());
+      const call = state.rpcCalls.find((c) => c.fn === 'member_ids_by_age');
+      expect(call?.args).toEqual({ p_min_age: 26, p_max_age: 35 });
+      const chain = state.calls[0].chain;
+      const inCall = chain.find((c) => c.method === 'in');
+      expect(inCall?.args).toEqual(['user_id', ['u1', 'u3']]);
+      expect(chain.some((c) => c.method === 'eq' && c.args[0] === 'age_range')).toBe(false);
+    });
+
+    it('returns nobody when no opted-in member is in the range', async () => {
+      state.rpc.member_ids_by_age = [];
+      const { result } = renderHook(
+        () => useUserDirectoryQuery({ filters: { ...defaultUserFilters, ageRange: '65+' } }),
+        { wrapper },
+      );
+      await waitFor(() => expect(result.current.data).toBeDefined());
+      expect(result.current.data).toEqual([]);
+    });
+  });
 });

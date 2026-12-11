@@ -462,7 +462,8 @@
     "saved": "保存済み",
     "share": "共有",
     "showMore": "もっと見る",
-    "saving": "保存中"
+    "saving": "保存中",
+    "filters": "フィルター"
   },
   "navigation": {
     "home": "ホーム",
@@ -2218,11 +2219,13 @@
       "travel": "旅行",
       "activity": "アクティビティ",
       "dating": "出会い",
-      "groups": "グループ"
+      "groups": "グループ",
+      "friends": "友達"
     },
     "share": "プロフィールを共有",
     "report": "プロフィールを報告",
     "joined": "{{date}}に参加",
+    "age": "{{age}}歳",
     "editAvatar": "アバターを変更",
     "lensHidden": "この表示ではプロフィールは見えません。「あなた」に切り替えて編集を続けてください。",
     "sections": "プロフィールのセクション",
@@ -2333,7 +2336,15 @@
       }
     },
     "moreActions": "その他の操作",
-    "shareShort": "共有"
+    "shareShort": "共有",
+    "friends": {
+      "hidden": "この公開範囲では友達は非表示です。",
+      "countNone": "まだ友達はいません。",
+      "countOne": "友達 1 人。",
+      "countMany": "友達 {{count}} 人。",
+      "noneListed": "表示できる友達はいません。",
+      "previewNote": "他の人には、その人に自分の友達を見せている友達だけが表示されます。"
+    }
   },
   "groups": {
     "title": "グループ",
@@ -2347,7 +2358,18 @@
     "rules": "グループルール",
     "private": "非公開",
     "public": "公開",
-    "invite": "招待"
+    "invite": "招待",
+    "invitationReview": {
+      "title": "グループへの招待",
+      "description": "参加する前に招待内容を確認してください。この一覧を開いても招待は承認されません。",
+      "loading": "招待を読み込み中…",
+      "error": "招待を読み込めませんでした。",
+      "empty": "保留中のグループ招待はありません。",
+      "reviewNamed": "{{name}}への招待を確認",
+      "review": "招待を確認",
+      "previous": "前の招待",
+      "next": "次の招待"
+    }
   },
   "messaging": {
     "messages": "メッセージ",
@@ -3665,7 +3687,30 @@
       "noPopular": "人気のグループはまだありません。",
       "eyebrow": "コミュニティ",
       "opening": {
-        "signIn": "サインインして参加"
+        "signIn": "サインインして参加",
+        "subtitle": "クィアのグループを見つけて、集まりに参加するか、自分で始めましょう。",
+        "meetup": "次のグループの集まり",
+        "meetupError": "グループの集まりを読み込めませんでした。",
+        "retry": "再試行"
+      },
+      "searchPlaceholder": "グループを検索",
+      "noMatchTitle": "検索に一致するグループはありません",
+      "noMatchDescription": "別のキーワードを試すか、フィルターを解除してください。",
+      "clearFilters": "フィルターを解除",
+      "forYou": "あなたへ",
+      "forYouEmptyTitle": "まだおすすめはありません",
+      "forYouEmptyDescription": "グループに参加すると、ここにおすすめが表示されます。",
+      "featured": "注目",
+      "allGroups": "すべてのグループ",
+      "mine": {
+        "signInTitle": "ログインして自分のグループを表示",
+        "signInDescription": "ログインすると、参加中のグループ、管理しているグループ、承認待ちの参加リクエストがここに表示されます。",
+        "signIn": "ログイン",
+        "emptyTitle": "まだどのグループにも参加していません。",
+        "emptyDescription": "グループに参加すると投稿や集まりがここに表示されます。自分で作ることもできます。",
+        "run": "管理しているグループ",
+        "member": "参加中",
+        "requested": "承認待ち"
       }
     },
     "groupDetail": {
@@ -3826,7 +3871,8 @@
       "signInToBrowse": "サインインして閲覧",
       "filtersLabel": "メンバーの絞り込み",
       "signedOutEmptyTitle": "ログインしてメンバーを見る",
-      "signedOutEmptyBody": "メンバーのプロフィールはログインすると表示されます。"
+      "signedOutEmptyBody": "メンバーのプロフィールはログインすると表示されます。",
+      "ageFilterHint": "プロフィールに年齢を表示しているメンバーのみが表示されます。"
     },
     "friends": {
       "eyebrow": "コミュニティ",
@@ -4106,7 +4152,20 @@
         "change": "サインインとセキュリティで変更"
       },
       "groupWhoSees": "あなたを見られる人",
-      "groupWhatYouSee": "あなたに表示されるもの"
+      "groupWhatYouSee": "あなたに表示されるもの",
+      "friendsDisplay": {
+        "label": "友達の表示",
+        "description": "アクティビティを見られる人に表示されます。友達は、その友達が自分の友達を見せている相手にだけ表示されます。"
+      },
+      "groupsDisplay": {
+        "label": "グループの表示",
+        "description": "アクティビティを見られる人に表示されます。非公開グループはそのメンバーにのみ表示されます。"
+      },
+      "display": {
+        "list": "一覧",
+        "count": "数のみ",
+        "hidden": "非表示"
+      }
     },
     "identity": {
       "prideFlagsAria": "プライドフラッグ",
@@ -4200,9 +4259,20 @@
       "detailsTitle": "詳細",
       "locationPlaceholder": "都市、国",
       "dateOfBirth": "生年月日（18歳以上）",
+      "showAge": "プロフィールに年齢を表示する",
+      "showAgeHint": "表示されるのは年齢だけで、生年月日は表示されません。",
       "occupation": "職業",
       "occupationPlaceholder": "選ぶか自分で入力",
-      "education": "学歴"
+      "education": "学歴",
+      "languages": "話せる言語",
+      "languagesPlaceholder": "言語を追加",
+      "languagesSearch": "言語を検索…",
+      "languagesCommon": "よく使われる言語",
+      "languagesAll": "すべての言語",
+      "languagesSelected": "選択した言語",
+      "languagesRemove": "{{name}}を削除",
+      "languagesLimit": "最大{{count}}言語まで。",
+      "languagesNoMatch": "該当なし。"
     },
     "vibes": {
       "options": {
@@ -4221,10 +4291,8 @@
         "cozy": "くつろげる",
         "danceFloor": "ダンスフロア"
       },
-      "title": "雰囲気と言語",
       "description": "場所やイベントの並び替えに使われます。タップするたびに保存されます。",
-      "vibesHeading": "雰囲気",
-      "languagesHeading": "話せる言語"
+      "vibesHeading": "雰囲気"
     },
     "contentConsent": {
       "title": "Cookie",
@@ -4785,6 +4853,8 @@
       "yes": "はい",
       "no": "まだ",
       "met": "（達成）",
+      "progress": "{{current}} / {{required}}",
+      "atLeast": "{{current}}（最低 {{required}}）",
       "open": "（未達成）",
       "level": {
         "0": "新規",
@@ -9158,5 +9228,29 @@
   "meetPeople": {
     "datingLede": "参加を選んだ18歳以上のメンバー。",
     "datingFilter": "デート"
+  },
+  "groupCard": {
+    "role": {
+      "admin": "管理者",
+      "moderator": "モデレーター"
+    },
+    "private": "非公開グループ",
+    "member": "メンバー",
+    "members": "メンバー",
+    "pending": "保留中",
+    "manage": "グループ設定を管理",
+    "more": "件",
+    "open": "グループを開く",
+    "leave": "退出",
+    "leaving": "退出中…",
+    "leaveConfirmTitle": "{{name}}から退出しますか？",
+    "leaveConfirmPrivate": "このグループは非公開です。戻るには再度参加をリクエストする必要があります。",
+    "leaveConfirmPublic": "投稿や集まりの通知が届かなくなります。いつでも再参加できます。",
+    "signInToJoin": "ログインして参加",
+    "requested": "リクエスト済み",
+    "requesting": "リクエスト中…",
+    "requestToJoin": "参加をリクエスト",
+    "join": "参加",
+    "joining": "参加中…"
   }
 }

@@ -89,7 +89,12 @@ describe('VerificationTab', () => {
     expect(screen.getByText(/Level 1 of 3/)).toBeInTheDocument();
     expect(screen.getByText('Next: level 2')).toBeInTheDocument();
     expect(screen.getByText('Members who vouch for you')).toBeInTheDocument();
-    expect(screen.getByText('0 / 2')).toBeInTheDocument();
+    // Unmet: progress toward the target. Met: the value with its floor, never
+    // "40 / 30", which reads like a fraction once the value passes the target.
+    expect(screen.getByText('0 of 2')).toBeInTheDocument();
+    expect(screen.getByText('20 of 50')).toBeInTheDocument();
+    expect(screen.getByText('40 (min. 30)')).toBeInTheDocument();
+    expect(screen.queryByText('40 / 30')).not.toBeInTheDocument();
     expect(screen.getByText(/not yet possible in the app/)).toBeInTheDocument();
     // Met and unmet checks are told apart by text, not by colour alone.
     expect(screen.getAllByText('(met)').length).toBeGreaterThan(0);
