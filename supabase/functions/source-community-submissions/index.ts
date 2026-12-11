@@ -18,6 +18,8 @@ const TARGET_TABLE: Record<string, string> = {
   personality: 'personalities',
 }
 const INGESTIBLE_CONTENT_TYPES = Object.keys(TARGET_TABLE)
+// Rows per staging INSERT; see the chunking note at the insert below.
+const STAGE_CHUNK = 10
 
 Deno.serve(withErrorReporting('source-community-submissions', async (req) => {
   if (req.method === 'OPTIONS') return corsResponse(req)
@@ -124,17 +126,36 @@ Deno.serve(withErrorReporting('source-community-submissions', async (req) => {
       stagedIds.push(row.id)
     }
 
-    if (!dryRun && stagingRows.length > 0) {
-      const { error: insErr } = await supabase.from('ingestion_staging').insert(stagingRows)
-      if (insErr && !insErr.message?.includes('duplicate key')) {
-        return errorResponse(`staging insert failed: ${insErr.message}`, 500, req)
+    // Insert in small chunks. Every staged row fires the ingestion-domain
+    // enqueue trigger, and one flyer scan yields dozens of rows: a single
+    // 38-row INSERT hit the 8s statement timeout on 2026-12-10 and, because
+    // the whole batch rolled back, three consecutive runs failed, the cron
+    // auto-paused, and every submission waited for the 6-hourly events DAG.
+    // A chunk that fails now costs only that chunk; the rest still stage and
+    // the failed rows stay 'pending' for the next run.
+    let succeeded = 0
+    const chunkErrors: string[] = []
+    if (!dryRun) {
+      for (let i = 0; i < stagingRows.length; i += STAGE_CHUNK) {
+        const rowsChunk = stagingRows.slice(i, i + STAGE_CHUNK)
+        const idsChunk = stagedIds.slice(i, i + STAGE_CHUNK)
+        const { error: insErr } = await supabase.from('ingestion_staging').insert(rowsChunk)
+        if (insErr && !insErr.message?.includes('duplicate key')) {
+          console.error('staging insert failed for chunk:', insErr.message)
+          chunkErrors.push(insErr.message)
+          continue
+        }
+        const { error: updErr } = await supabase
+          .from('community_submissions')
+          .update({ status: 'processing' })
+          .in('id', idsChunk)
+        if (updErr) console.error('failed to mark processing:', updErr.message)
+        succeeded += idsChunk.length
       }
-
-      const { error: updErr } = await supabase
-        .from('community_submissions')
-        .update({ status: 'processing' })
-        .in('id', stagedIds)
-      if (updErr) console.error('failed to mark processing:', updErr.message)
+      // Nothing staged at all is a real failure; a partial run is not.
+      if (succeeded === 0 && chunkErrors.length > 0) {
+        return errorResponse(`staging insert failed: ${chunkErrors[0]}`, 500, req)
+      }
     }
 
     return jsonResponse({
@@ -142,8 +163,9 @@ Deno.serve(withErrorReporting('source-community-submissions', async (req) => {
       items: stagingRows.length,
       items_total:     stagingRows.length,
       items_processed: stagingRows.length,
-      items_succeeded: dryRun ? 0 : stagingRows.length,
-      items_failed:    0,
+      items_succeeded: dryRun ? 0 : succeeded,
+      items_failed:    dryRun ? 0 : stagingRows.length - succeeded,
+      ...(chunkErrors.length ? { errors: chunkErrors.slice(0, 3) } : {}),
       dry_run: dryRun,
     }, 200, req)
   } catch (err) {
