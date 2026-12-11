@@ -5,8 +5,9 @@ compatibility_flags = ["nodejs_compat"]
 
 # Email Worker binding — the CATCH-ALL address on the apex `queer.guide` zone is
 # pointed at this worker in the Cloudflare dashboard under Email Routing → Email
-# Workers. The existing specific role-address rules (submit@, tip@, press@, bug@,
-# feedback@) keep their own routes and take priority, so they never reach here.
+# Workers. Published role addresses are delivered to admin Email Ingestions.
+# info@ also has an explicit rule targeting this worker; ingest@ retains its
+# separate extraction worker. Keep new public role addresses in PUBLIC_ADMIN_LOCAL_PARTS.
 
 [vars]
 INBOX_DOMAIN = "queer.guide"
