@@ -338,7 +338,11 @@ export const ChatView = ({ conversationId, onBack }: ChatViewProps) => {
   const presenceLabel = isGroup
     ? t('chat.groupMemberCount', {
         defaultValue: '{{count}} members',
-        count: conv?.participants_count ?? conv?.participants?.length ?? 0,
+        // The loaded participant rows are the truth (RLS lets a member see
+        // every participant of their own chat). participants_count is only a
+        // fallback for while they load: it used to be written once at insert
+        // and was 0 for every group chat created since July.
+        count: conv?.participants?.length || conv?.participants_count || 0,
       })
     : isOtherOnline
       ? t('chat.activeNow', { defaultValue: 'Active now' })
