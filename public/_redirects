@@ -26,6 +26,13 @@
 /p/privacy  /privacy  301
 /p/cookies  /cookies  301
 /p/dmca  /dmca  301
+/p/code-licence  /code-licence  301
+/p/data-licence  /data-licence  301
+/p/trademarks  /trademarks  301
+/p/code-of-conduct  /code-of-conduct  301
+/p/security-policy  /security-policy  301
+/p/governance  /governance  301
+/p/contributing  /contributing  301
 /p/accessibility  /accessibility  301
 
 # /rights folded into the Knowledge hub (2026-11-01). Not /tags/rights: that
