@@ -19,7 +19,8 @@ import type { UserStatus } from '@/hooks/useStatus';
 import { trackForUser, type Track } from '@/components/transit/routeBulletMap';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/useAuth';
-import { AvatarDecor } from '@/components/profile/AvatarDecor';
+import { HankyLine } from '@/components/profile/HankyLine';
+import { useAvatarDecor } from '@/hooks/useAvatarDecor';
 import { useFollows } from '@/hooks/useFollows';
 
 // Static strings so Tailwind keeps them.
@@ -112,16 +113,19 @@ export function ProfileHeader({
   const track = theme ?? trackForUser(String(profile.user_id ?? ''));
   const flagIds = (profile.identity_flags as string[] | undefined) ?? [];
   const hasFlags = knownFlags(flagIds).length > 0;
+  // Same gate as the avatar pin: empty unless the member decorates their
+  // avatar and this viewer may see their hanky code.
+  const { data: decor } = useAvatarDecor(profile.user_id as string | undefined);
+  const hanky = decor?.hanky ?? [];
   const avatar = (
-    // The flags are the banner here, so the avatar carries no flag ring.
-    <AvatarDecor userId={profile.user_id as string} size={104} ring={false}>
-      <AvatarDisplay
-        avatarUrl={profile.avatar_url as string | undefined}
-        avatarConfig={profile.avatar_config as AvatarConfig | undefined}
-        email={profile.user_id as string}
-        size="xl"
-      />
-    </AvatarDecor>
+    // No AvatarDecor here: the flags are the banner and the hanky pockets
+    // line up under it, so the avatar carries neither ring nor pin.
+    <AvatarDisplay
+      avatarUrl={profile.avatar_url as string | undefined}
+      avatarConfig={profile.avatar_config as AvatarConfig | undefined}
+      email={profile.user_id as string}
+      size="xl"
+    />
   );
 
   const meta = (
@@ -153,6 +157,10 @@ export function ProfileHeader({
       ) : (
         <div aria-hidden="true" data-track={track} className={cn('h-20 md:h-24', BAND[track])} />
       )}
+      {/* Hanky pockets hang in a line under the band, on the right; the left
+          padding keeps them clear of the avatar that overlaps this row.
+          z-10 keeps their tooltips above the overlapping avatar row. */}
+      <HankyLine hanky={hanky} className="relative z-10 pb-0 pl-40 pr-6 pt-2 md:pl-44 md:pr-8" />
       <div className="flex flex-col gap-4 px-6 pb-6 md:px-8 md:pb-8">
         <div className="-mt-14 flex flex-wrap items-end justify-between gap-4">
           <div className="relative shrink-0 rounded-full border-[3px] border-foreground bg-card">
