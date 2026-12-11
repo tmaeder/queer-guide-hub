@@ -4174,7 +4174,16 @@
       "dateOfBirth": "Data de nascimento (18+)",
       "occupation": "Profissão",
       "occupationPlaceholder": "Escolha uma ou digite a sua",
-      "education": "Formação"
+      "education": "Formação",
+      "languages": "Idiomas que falo",
+      "languagesPlaceholder": "Adicionar idiomas",
+      "languagesSearch": "Pesquisar idiomas…",
+      "languagesCommon": "Comuns",
+      "languagesAll": "Todos os idiomas",
+      "languagesSelected": "Idiomas selecionados",
+      "languagesRemove": "Remover {{name}}",
+      "languagesLimit": "Até {{count}} idiomas.",
+      "languagesNoMatch": "Nenhum resultado."
     },
     "vibes": {
       "options": {
@@ -4193,10 +4202,8 @@
         "cozy": "aconchegante",
         "danceFloor": "pista de dança"
       },
-      "title": "Vibes e idiomas",
       "description": "Usado para ordenar lugares e eventos para você. Salvo a cada toque.",
-      "vibesHeading": "Vibes",
-      "languagesHeading": "Idiomas que você fala"
+      "vibesHeading": "Vibes"
     },
     "contentConsent": {
       "title": "Cookies",

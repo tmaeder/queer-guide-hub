@@ -4214,7 +4214,16 @@
       "dateOfBirth": "Дата рождения (18+)",
       "occupation": "Род занятий",
       "occupationPlaceholder": "Выберите или введите свой вариант",
-      "education": "Образование"
+      "education": "Образование",
+      "languages": "Языки, на которых я говорю",
+      "languagesPlaceholder": "Добавить языки",
+      "languagesSearch": "Поиск языков…",
+      "languagesCommon": "Популярные",
+      "languagesAll": "Все языки",
+      "languagesSelected": "Выбранные языки",
+      "languagesRemove": "Удалить {{name}}",
+      "languagesLimit": "Не больше {{count}} языков.",
+      "languagesNoMatch": "Ничего не найдено."
     },
     "vibes": {
       "options": {
@@ -4233,10 +4242,8 @@
         "cozy": "уютная",
         "danceFloor": "танцпол"
       },
-      "title": "Атмосфера и языки",
       "description": "Используется для сортировки мест и событий. Сохраняется при нажатии.",
-      "vibesHeading": "Атмосфера",
-      "languagesHeading": "Языки, на которых вы говорите"
+      "vibesHeading": "Атмосфера"
     },
     "contentConsent": {
       "title": "Файлы cookie",

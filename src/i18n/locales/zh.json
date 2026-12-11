@@ -4174,7 +4174,16 @@
       "dateOfBirth": "出生日期（18岁以上）",
       "occupation": "职业",
       "occupationPlaceholder": "选择一个或自行输入",
-      "education": "教育背景"
+      "education": "教育背景",
+      "languages": "我会说的语言",
+      "languagesPlaceholder": "添加语言",
+      "languagesSearch": "搜索语言…",
+      "languagesCommon": "常用",
+      "languagesAll": "所有语言",
+      "languagesSelected": "已选语言",
+      "languagesRemove": "移除{{name}}",
+      "languagesLimit": "最多 {{count}} 种语言。",
+      "languagesNoMatch": "没有匹配项。"
     },
     "vibes": {
       "options": {
@@ -4193,10 +4202,8 @@
         "cozy": "温馨",
         "danceFloor": "舞池"
       },
-      "title": "氛围与语言",
       "description": "用于为你排序地点和活动。点击即保存。",
-      "vibesHeading": "氛围",
-      "languagesHeading": "你会说的语言"
+      "vibesHeading": "氛围"
     },
     "contentConsent": {
       "title": "Cookie",

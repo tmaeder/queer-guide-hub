@@ -4174,7 +4174,16 @@
       "dateOfBirth": "생년월일 (18세 이상)",
       "occupation": "직업",
       "occupationPlaceholder": "하나를 고르거나 직접 입력하세요",
-      "education": "학력"
+      "education": "학력",
+      "languages": "사용하는 언어",
+      "languagesPlaceholder": "언어 추가",
+      "languagesSearch": "언어 검색…",
+      "languagesCommon": "자주 쓰는 언어",
+      "languagesAll": "모든 언어",
+      "languagesSelected": "선택한 언어",
+      "languagesRemove": "{{name}} 삭제",
+      "languagesLimit": "최대 {{count}}개 언어까지.",
+      "languagesNoMatch": "결과 없음."
     },
     "vibes": {
       "options": {
@@ -4193,10 +4202,8 @@
         "cozy": "아늑한",
         "danceFloor": "댄스 플로어"
       },
-      "title": "분위기와 언어",
       "description": "장소와 이벤트 순위를 정하는 데 쓰여요. 누를 때마다 저장돼요.",
-      "vibesHeading": "분위기",
-      "languagesHeading": "사용하는 언어"
+      "vibesHeading": "분위기"
     },
     "contentConsent": {
       "title": "쿠키",

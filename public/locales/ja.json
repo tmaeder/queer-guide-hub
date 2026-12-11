@@ -4174,7 +4174,16 @@
       "dateOfBirth": "生年月日（18歳以上）",
       "occupation": "職業",
       "occupationPlaceholder": "選ぶか自分で入力",
-      "education": "学歴"
+      "education": "学歴",
+      "languages": "話せる言語",
+      "languagesPlaceholder": "言語を追加",
+      "languagesSearch": "言語を検索…",
+      "languagesCommon": "よく使われる言語",
+      "languagesAll": "すべての言語",
+      "languagesSelected": "選択した言語",
+      "languagesRemove": "{{name}}を削除",
+      "languagesLimit": "最大{{count}}言語まで。",
+      "languagesNoMatch": "該当なし。"
     },
     "vibes": {
       "options": {
@@ -4193,10 +4202,8 @@
         "cozy": "くつろげる",
         "danceFloor": "ダンスフロア"
       },
-      "title": "雰囲気と言語",
       "description": "場所やイベントの並び替えに使われます。タップするたびに保存されます。",
-      "vibesHeading": "雰囲気",
-      "languagesHeading": "話せる言語"
+      "vibesHeading": "雰囲気"
     },
     "contentConsent": {
       "title": "Cookie",

@@ -4,7 +4,17 @@ import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { useAdminRoles } from '@/hooks/useAdminRoles';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Briefcase, GraduationCap, Heart, Globe, Phone, Shield } from '@/components/icons';
+import { useTranslation } from 'react-i18next';
+import {
+  Briefcase,
+  GraduationCap,
+  Heart,
+  Globe,
+  Languages,
+  Phone,
+  Shield,
+} from '@/components/icons';
+import { cleanLanguageCodes, languageName } from '@/lib/spokenLanguages';
 
 interface SecureProfileViewerProps {
   profile: Record<string, unknown>;
@@ -18,12 +28,9 @@ interface SecureProfileViewerProps {
 // visibility, friends checks). Presence of a value IS the authorization — the
 // old client-side PrivacyGuard re-check ran against privacy_settings the RPC
 // never returned, so permitted fields were never rendered for other viewers.
-export function SecureProfileViewer({
-  profile,
-  isOwnProfile,
-  onEdit,
-}: SecureProfileViewerProps) {
+export function SecureProfileViewer({ profile, isOwnProfile, onEdit }: SecureProfileViewerProps) {
   const { isAdmin } = useAdminRoles();
+  const { i18n } = useTranslation();
 
   if (!profile) return null;
 
@@ -44,7 +51,10 @@ export function SecureProfileViewer({
       ? (profile.interests as string[])
       : null;
 
-  const hasAbout = occupation || education || interests;
+  const languages = cleanLanguageCodes(profile.languages);
+  const locale = i18n.resolvedLanguage ?? 'en';
+
+  const hasAbout = occupation || education || interests || languages.length > 0;
   const hasSensitive = genderIdentity || sexualOrientation || relationshipStatus;
 
   // Empty sections are noise: the owner gets one prompt, visitors get nothing.
@@ -111,6 +121,18 @@ export function SecureProfileViewer({
                     <div>
                       <p className="text-sm font-medium">Education</p>
                       <p className="text-sm text-muted-foreground">{education}</p>
+                    </div>
+                  </div>
+                )}
+
+                {languages.length > 0 && (
+                  <div className="flex items-center gap-4 md:col-span-2">
+                    <Languages className="h-5 w-5 text-muted-foreground" />
+                    <div>
+                      <p className="text-sm font-medium">Languages</p>
+                      <p className="text-sm text-muted-foreground">
+                        {languages.map((code) => languageName(code, locale)).join(', ')}
+                      </p>
                     </div>
                   </div>
                 )}

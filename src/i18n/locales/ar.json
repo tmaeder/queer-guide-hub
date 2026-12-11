@@ -4192,7 +4192,16 @@
       "dateOfBirth": "تاريخ الميلاد (18+)",
       "occupation": "المهنة",
       "occupationPlaceholder": "اختر واحدة أو اكتب مهنتك",
-      "education": "التعليم"
+      "education": "التعليم",
+      "languages": "اللغات التي أتحدثها",
+      "languagesPlaceholder": "إضافة لغات",
+      "languagesSearch": "ابحث عن لغة…",
+      "languagesCommon": "شائعة",
+      "languagesAll": "كل اللغات",
+      "languagesSelected": "اللغات المختارة",
+      "languagesRemove": "إزالة {{name}}",
+      "languagesLimit": "حتى {{count}} لغة.",
+      "languagesNoMatch": "لا توجد نتائج."
     },
     "vibes": {
       "options": {
@@ -4211,10 +4220,8 @@
         "cozy": "دافئ",
         "danceFloor": "حلبة رقص"
       },
-      "title": "الأجواء واللغات",
       "description": "يُستخدم لترتيب الأماكن والفعاليات لك. يُحفظ عند كل نقرة.",
-      "vibesHeading": "الأجواء",
-      "languagesHeading": "اللغات التي تتحدثها"
+      "vibesHeading": "الأجواء"
     },
     "contentConsent": {
       "title": "ملفات تعريف الارتباط",

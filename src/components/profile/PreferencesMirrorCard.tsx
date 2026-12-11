@@ -21,8 +21,8 @@ interface PreferencesMirrorCardProps {
 
 /**
  * Read-only summary of the preferences that power search, trips and recs. Edit
- * travel prefs in the Travel preferences section above; vibes in Vibes &
- * languages. Each row can also be cleared (X) from here.
+ * travel prefs in the Travel preferences section above; vibes in Vibes;
+ * spoken languages in the profile Details card. Each row can also be cleared (X) from here.
  */
 export function PreferencesMirrorCard({ profile, onUpdate }: PreferencesMirrorCardProps) {
   const { t } = useTranslation();

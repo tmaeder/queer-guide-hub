@@ -4178,7 +4178,16 @@
       "dateOfBirth": "Date de naissance (18+)",
       "occupation": "Profession",
       "occupationPlaceholder": "Choisis-en une ou saisis la tienne",
-      "education": "Formation"
+      "education": "Formation",
+      "languages": "Langues que je parle",
+      "languagesPlaceholder": "Ajouter des langues",
+      "languagesSearch": "Rechercher une langue…",
+      "languagesCommon": "Courantes",
+      "languagesAll": "Toutes les langues",
+      "languagesSelected": "Langues sélectionnées",
+      "languagesRemove": "Retirer {{name}}",
+      "languagesLimit": "Jusqu’à {{count}} langues.",
+      "languagesNoMatch": "Aucun résultat."
     },
     "vibes": {
       "options": {
@@ -4197,10 +4206,8 @@
         "cozy": "cosy",
         "danceFloor": "dancefloor"
       },
-      "title": "Ambiances et langues",
       "description": "Sert à classer les lieux et événements pour toi. Enregistré à chaque appui.",
-      "vibesHeading": "Ambiances",
-      "languagesHeading": "Langues que tu parles"
+      "vibesHeading": "Ambiances"
     },
     "contentConsent": {
       "title": "Cookies",
