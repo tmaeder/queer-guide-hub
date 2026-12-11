@@ -9138,11 +9138,7 @@
     "includeContext": "تضمين الرسائل الـ {{count}} السابقة"
   },
   "meetPeople": {
-    "views": {
-      "label": "عرض الأشخاص",
-      "everyone": "الجميع",
-      "dating": "المواعدة"
-    },
-    "datingLede": "أعضاء اختاروا المشاركة، +18."
+    "datingLede": "أعضاء اختاروا المشاركة، +18.",
+    "datingFilter": "المواعدة"
   }
 }

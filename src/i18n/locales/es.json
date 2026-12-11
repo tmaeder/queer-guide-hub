@@ -9120,11 +9120,7 @@
     "includeContext": "Incluir los {{count}} mensajes anteriores"
   },
   "meetPeople": {
-    "views": {
-      "label": "Vista de personas",
-      "everyone": "Todos",
-      "dating": "Citas"
-    },
-    "datingLede": "Miembros que lo activaron, mayores de 18."
+    "datingLede": "Miembros que lo activaron, mayores de 18.",
+    "datingFilter": "Citas"
   }
 }

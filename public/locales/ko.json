@@ -9120,11 +9120,7 @@
     "includeContext": "이전 메시지 {{count}}개 포함"
   },
   "meetPeople": {
-    "views": {
-      "label": "사람 보기",
-      "everyone": "모두",
-      "dating": "데이트"
-    },
-    "datingLede": "참여를 선택한 18세 이상 회원."
+    "datingLede": "참여를 선택한 18세 이상 회원.",
+    "datingFilter": "데이트"
   }
 }

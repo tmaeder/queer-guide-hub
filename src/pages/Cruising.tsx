@@ -1,7 +1,6 @@
 import { Navigate, useSearchParams } from 'react-router';
-import { MapPin, ShieldCheck } from '@/components/icons';
+import { ShieldCheck } from '@/components/icons';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { PageLoadingState } from '@/components/layout/PageLoadingState';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
@@ -9,12 +8,13 @@ import { useAuth } from '@/hooks/useAuth';
 import { useMeta } from '@/hooks/useMeta';
 import IntimateDiscovery from '@/pages/intimate/IntimateDiscovery';
 import { PeopleLocationError } from '@/components/people/PeopleDiscoveryState';
-import { readPeopleContext, peopleContextHref } from '@/lib/peopleContext';
+import { readPeopleContext } from '@/lib/peopleContext';
 import { useIntentLocation } from '@/hooks/useIntentLocation';
 import { MeetPageLayout } from '@/components/meet/MeetPageLayout';
 import { MeetNavBar } from '@/components/meet/MeetNav';
 import { MeetSignInPrompt } from '@/components/meet/MeetSignInPrompt';
-import { PeopleViewSwitch } from '@/components/meet/PeopleViewSwitch';
+import { DatingToggle } from '@/components/people/DatingToggle';
+import { PeopleHeaderActions } from '@/components/people/PeopleHeaderActions';
 
 /** The map moved to /meet/nearby; old map links keep their layers. */
 function movedMapTarget(params: URLSearchParams): string | null {
@@ -29,9 +29,10 @@ function movedMapTarget(params: URLSearchParams): string | null {
 }
 
 /**
- * /meet/dating — the Dating view of People: opted-in dating profiles, 18+.
- * It shares the People frame and switch with /meet/members but never its
- * data (docs/plans/2026-12-11-meet-people-dating-merge-design.md). The live map (people, dating
+ * /meet/dating — People with the Dating filter on: opted-in dating profiles,
+ * 18+. Same page frame as /meet/members, and the Dating toggle in the filter
+ * row moves between them; it never shares the directory's data
+ * (docs/plans/2026-12-11-meet-people-dating-merge-design.md). The live map (people, dating
  * areas, cruising spots) lives on /meet/nearby; a dating area there links
  * back here filtered to its city (`?city=<id>&in=<name>`).
  */
@@ -82,16 +83,8 @@ export default function Cruising() {
   return (
     <MeetPageLayout
       title={t('header.nav.people', 'People')}
-      switcher={<PeopleViewSwitch view="dating" />}
       description={t('meetPeople.datingLede', 'Opted-in members, 18+.')}
-      actions={
-        <Button variant="outline" size="sm" asChild>
-          <LocalizedLink to={peopleContextHref('/meet/nearby', context)}>
-            <MapPin size={16} aria-hidden />
-            {t('cruising.openMap', 'Live map')}
-          </LocalizedLink>
-        </Button>
-      }
+      actions={<PeopleHeaderActions />}
     >
       {/* One line of safety, with both guides one tap away. The full advice
           lives in the guides; repeating it here pushed the first profile
@@ -131,7 +124,11 @@ export default function Cruising() {
         ) : place.error ? (
           <PeopleLocationError retry={place.retry} />
         ) : (
-          <IntimateDiscovery embedded cityIdOverride={cityId ?? undefined} />
+          <IntimateDiscovery
+            embedded
+            cityIdOverride={cityId ?? undefined}
+            leading={<DatingToggle on />}
+          />
         )}
       </div>
     </MeetPageLayout>

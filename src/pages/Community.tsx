@@ -1,10 +1,7 @@
 import { Suspense } from 'react';
 import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { LocalizedLink } from '@/components/routing/LocalizedLink';
-import { useAuth } from '@/hooks/useAuth';
-import { peopleContextHref, readPeopleContext } from '@/lib/peopleContext';
+import { readPeopleContext } from '@/lib/peopleContext';
 import { useIntentLocation } from '@/hooks/useIntentLocation';
 import { PeopleLocationError } from '@/components/people/PeopleDiscoveryState';
 import { MeetPageLayout } from '@/components/meet/MeetPageLayout';
@@ -13,7 +10,8 @@ import { lazyRetry } from '@/utils/lazyRetry';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { HubNavBar } from '@/components/hub/HubNavBar';
 import { MeetNavBar } from '@/components/meet/MeetNav';
-import { PeopleViewSwitch } from '@/components/meet/PeopleViewSwitch';
+import { DatingToggle } from '@/components/people/DatingToggle';
+import { PeopleHeaderActions } from '@/components/people/PeopleHeaderActions';
 import { useMeta } from '@/hooks/useMeta';
 
 // Each route renders one existing standalone surface. Suspense mounts only the
@@ -32,7 +30,6 @@ type CommunityTab = (typeof TABS)[number];
  */
 export default function Community({ tab }: { tab?: CommunityTab }) {
   const { t } = useTranslation();
-  const { user } = useAuth();
   const [params] = useSearchParams();
   const context = readPeopleContext(params);
   const place = useIntentLocation(context.city, { cityId: context.cityId });
@@ -66,24 +63,7 @@ export default function Community({ tab }: { tab?: CommunityTab }) {
     return (
       <MeetPageLayout
         title={t('header.nav.people', 'People')}
-        switcher={<PeopleViewSwitch view="everyone" />}
-        actions={
-          <>
-            <Button asChild variant="outline" size="sm">
-              <LocalizedLink to={peopleContextHref('/meet/nearby', context)}>
-                {t('meetCompany.map', 'Live map')}
-              </LocalizedLink>
-            </Button>
-            {user && (
-              <LocalizedLink
-                to="/hub/friends"
-                className="px-4 text-sm underline underline-offset-4"
-              >
-                {t('meetConsolidation.nav.connections', 'Connections')}
-              </LocalizedLink>
-            )}
-          </>
-        }
+        actions={<PeopleHeaderActions />}
         description={t(
           'meetCompany.peopleLede',
           'Find people through shared interests and places.',
@@ -99,6 +79,7 @@ export default function Community({ tab }: { tab?: CommunityTab }) {
               key={hasCity ? place.cityId : 'global'}
               embedded
               initialLocation={hasCity ? (place.cityName ?? undefined) : undefined}
+              leading={<DatingToggle on={false} />}
             />
           )}
         </Suspense>

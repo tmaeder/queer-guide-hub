@@ -9120,11 +9120,7 @@
     "includeContext": "Includi i {{count}} messaggi precedenti"
   },
   "meetPeople": {
-    "views": {
-      "label": "Vista persone",
-      "everyone": "Tutti",
-      "dating": "Incontri"
-    },
-    "datingLede": "Membri che hanno aderito, 18+."
+    "datingLede": "Membri che hanno aderito, 18+.",
+    "datingFilter": "Incontri"
   }
 }

@@ -9120,11 +9120,7 @@
     "includeContext": "包含之前的 {{count}} 条消息"
   },
   "meetPeople": {
-    "views": {
-      "label": "人员视图",
-      "everyone": "所有人",
-      "dating": "约会"
-    },
-    "datingLede": "已选择加入的成员，18岁以上。"
+    "datingLede": "已选择加入的成员，18岁以上。",
+    "datingFilter": "约会"
   }
 }

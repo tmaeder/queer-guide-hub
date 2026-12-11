@@ -1,8 +1,6 @@
 import React from 'react';
-import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import {
   Select,
   SelectContent,
@@ -10,40 +8,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import {
-  MapPin,
-  Users,
-  X,
-  Check,
-  Briefcase,
-  GraduationCap,
-  Heart,
-  ExternalLink,
-  UserRound,
-} from '@/components/icons';
+import { MapPin, X, Check, Briefcase, Heart } from '@/components/icons';
 import { StartConversationButton } from '@/components/messaging/StartConversationButton';
-import { USER_MODE_LABELS } from '@/lib/userMode';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import type { Profile, UserFilters } from '@/hooks/useUserDirectoryQuery';
 import { useDatingMarks } from '@/hooks/useIntimateProfile';
-import { AvatarDecor } from '@/components/profile/AvatarDecor';
-import { PersonTile } from '@/components/people/PersonTile';
+import { PersonPhoto, PersonTile } from '@/components/people/PersonTile';
 
-/** A small sentence-case tag: Dating profile, Business, what they are here for. */
+/** A small sentence-case tag on the tile: Dating (a link), Business. */
 const TAG =
-  'inline-flex min-h-6 items-center gap-1 rounded-badge px-2 py-0.5 text-xs font-semibold text-foreground';
-
-/** Only http(s) links, shown by host ("example.com"), never as a bare "Website". */
-function websiteLink(raw: string | null | undefined) {
-  if (!raw) return null;
-  try {
-    const url = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
-    if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
-    return { href: url.href, label: url.hostname.replace(/^www\./, '') };
-  } catch {
-    return null;
-  }
-}
+  'inline-flex min-h-6 items-center gap-1 rounded-badge px-1.5 text-2xs font-semibold text-foreground';
 
 interface UserDirectoryGridProps {
   profiles: Profile[] | undefined;
@@ -70,18 +44,14 @@ export const UserDirectoryGrid = ({
   return (
     <div className="flex flex-col gap-6">
       {hasProfiles && (
-        <div className="flex items-center justify-between p-4 bg-muted rounded-element">
-          <div className="flex items-center gap-2">
-            <Users size={18} />
-            <span className="font-medium">
-              {profiles.length} {profiles.length === 1 ? 'member' : 'members'}
+        // Same results bar as the Dating list: the count, then its controls.
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <p className="m-0 text-sm" aria-live="polite">
+            <span className="font-semibold">
+              {profiles.length} {profiles.length === 1 ? 'person' : 'people'}
             </span>
-            {activeFiltersCount > 0 && (
-              <Badge variant="outline" className="text-xs">
-                Filtered
-              </Badge>
-            )}
-          </div>
+            {activeFiltersCount > 0 && <span className="text-muted-foreground"> · filtered</span>}
+          </p>
           <Select
             value={filters.sortBy}
             onValueChange={(value) =>
@@ -110,99 +80,66 @@ export const UserDirectoryGrid = ({
       )}
 
       {hasProfiles && (
-        <ul className="m-0 grid list-none grid-cols-1 gap-4 p-0 md:grid-cols-2 xl:grid-cols-3">
+        // The same tile and grid as the Dating list, so turning the Dating
+        // filter on or off keeps the page's shape. Details beyond name,
+        // pronouns, age and place are on the profile, one tap away.
+        <ul className="m-0 grid list-none grid-cols-3 gap-2 p-0 sm:grid-cols-4 lg:grid-cols-6">
           {profiles.map((profile) => {
-            const joined = profile.created_at ? new Date(profile.created_at) : null;
-            const joinedLabel =
-              joined && !Number.isNaN(joined.getTime())
-                ? `Joined ${joined.toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}`
-                : null;
-            const mode = typeof profile.user_mode === 'string' ? profile.user_mode : null;
-            const modeLabel = mode ? (USER_MODE_LABELS[mode] ?? null) : null;
             const dating = !!datingIds?.has(profile.user_id);
-            const website = websiteLink(profile.website);
-
             const name = profile.display_name || 'Anonymous member';
-            // Short line under the name: how to address them, then age. Kept
-            // short so it does not truncate on a phone.
             const meta = isAuthed
               ? [profile.pronouns, profile.age_range].filter(Boolean).join(' · ')
               : '';
-            const facts = isAuthed
-              ? ([
-                  profile.location && { icon: MapPin, label: profile.location },
-                  profile.occupation && { icon: Briefcase, label: profile.occupation },
-                  profile.education && { icon: GraduationCap, label: profile.education },
-                  profile.gender_identity && { icon: UserRound, label: profile.gender_identity },
-                ].filter(Boolean) as { icon: typeof MapPin; label: string }[])
-              : [];
-            const hasTags = dating || profile.is_business || !!modeLabel;
 
             return (
               <PersonTile
                 key={profile.user_id}
-                layout="row"
+                layout="photo"
                 name={name}
                 href={`/user/${profile.user_id}`}
                 meta={meta || null}
                 media={
-                  <>
-                    <AvatarDecor userId={profile.user_id} size={56}>
-                      <Avatar className="h-14 w-14">
-                        <AvatarImage src={profile.avatar_url || undefined} alt="" />
-                        <AvatarFallback className="bg-surface-container text-lg font-semibold text-muted-foreground">
-                          {name.charAt(0).toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
-                    </AvatarDecor>
-                    {profile.verified_identity && (
-                      <span
-                        aria-label="Verified"
-                        title="Verified"
-                        className="absolute -bottom-0.5 -right-0.5 inline-flex h-5 w-5 items-center justify-center rounded-full border-2 border-card bg-foreground text-background"
-                      >
-                        <Check size={10} />
-                      </span>
-                    )}
-                  </>
+                  <PersonPhoto
+                    name={name}
+                    src={profile.avatar_url}
+                    decorUserId={profile.user_id}
+                    mark={
+                      profile.verified_identity ? (
+                        <span
+                          role="img"
+                          aria-label="Verified"
+                          title="Verified"
+                          className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-foreground text-background shadow-soft"
+                        >
+                          <Check size={10} aria-hidden />
+                        </span>
+                      ) : undefined
+                    }
+                  />
                 }
                 corner={
                   isAuthed ? (
                     <StartConversationButton
                       userId={profile.user_id}
                       userName={name}
-                      variant="soft"
                       iconOnly
+                      disc
                     />
                   ) : undefined
                 }
               >
-                {isAuthed && profile.bio && (
-                  <p className="m-0 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
-                    {profile.bio}
-                  </p>
+                {isAuthed && profile.location && (
+                  <span className="flex min-w-0 items-center gap-1 text-xs leading-4 text-muted-foreground">
+                    <MapPin size={12} className="shrink-0" aria-hidden />
+                    <span className="truncate">{profile.location}</span>
+                  </span>
                 )}
-
-                {facts.length > 0 && (
-                  <ul className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-13 text-muted-foreground">
-                    {facts.map(({ icon: Icon, label }) => (
-                      <li
-                        key={label}
-                        className="inline-flex min-w-0 max-w-full items-center gap-1.5"
-                      >
-                        <Icon size={14} className="shrink-0" aria-hidden />
-                        <span className="truncate">{label}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-
-                {hasTags && (
-                  <div className="flex flex-wrap items-center gap-2">
+                {(dating || profile.is_business) && (
+                  <div className="flex flex-wrap items-center gap-1">
                     {dating && (
                       // The one tag that is a link. `rounded-badge` gives it the
                       // 24px inline-tag target (index.css) instead of the 44px
-                      // control floor, so it sits level with the other tags.
+                      // control floor, so it sits level with the other tag.
                       <LocalizedLink
                         to={`/user/${profile.user_id}/dating`}
                         className={cn(
@@ -210,36 +147,15 @@ export const UserDirectoryGrid = ({
                           'relative z-10 bg-foreground text-background no-underline hover:bg-foreground/90',
                         )}
                       >
-                        <Heart size={12} aria-hidden />
-                        Dating profile
+                        <Heart size={10} aria-hidden />
+                        Dating
                       </LocalizedLink>
                     )}
                     {profile.is_business && (
                       <span className={cn(TAG, 'bg-surface-container')}>
-                        <Briefcase size={12} aria-hidden />
+                        <Briefcase size={10} aria-hidden />
                         Business
                       </span>
-                    )}
-                    {modeLabel && (
-                      <span className={cn(TAG, 'bg-surface-container')}>{modeLabel}</span>
-                    )}
-                  </div>
-                )}
-
-                {(joinedLabel || website) && (
-                  <div className="mt-auto flex items-center justify-between gap-4 pt-2 text-xs text-muted-foreground">
-                    <span>{joinedLabel}</span>
-                    {website && (
-                      <a
-                        href={website.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="relative z-10 inline-flex min-w-0 items-center gap-1 rounded-badge font-medium text-foreground no-underline hover:underline"
-                      >
-                        <span className="truncate">{website.label}</span>
-                        <ExternalLink size={12} className="shrink-0" aria-hidden />
-                        <span className="sr-only">(opens in a new tab)</span>
-                      </a>
                     )}
                   </div>
                 )}
