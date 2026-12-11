@@ -159,6 +159,22 @@ export function canEditTrip(
   );
 }
 
+/** Only the owner may delete a trip (RLS `trips_delete` checks `owner_id`). */
+export function canDeleteTrip(
+  trip: Pick<Trip, 'owner_id'>,
+  userId: string | null | undefined,
+): boolean {
+  return Boolean(userId) && trip.owner_id === userId;
+}
+
+/** Thrown when a trip delete removed no row (not the owner, or already gone). */
+export class TripNotDeletedError extends Error {
+  constructor() {
+    super('Trip was not deleted');
+    this.name = 'TripNotDeletedError';
+  }
+}
+
 /**
  * Shape accepted by `addPlacesBulk`. `trip_id`/`created_by` are filled by the
  * mutation; `booking_status`/`reservation_id` fall back to their column
@@ -438,8 +454,12 @@ export function useTripMutations() {
 
   const deleteTrip = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from('trips').delete().eq('id', id);
+      // RLS lets only the owner delete. A blocked delete is not an error in
+      // Postgres — it removes 0 rows — so ask for the deleted ids and fail
+      // when there are none, or the UI reports a deletion that never happened.
+      const { data, error } = await supabase.from('trips').delete().eq('id', id).select('id');
       if (error) throw error;
+      if (!data || data.length === 0) throw new TripNotDeletedError();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: qk.trip.lists() });
