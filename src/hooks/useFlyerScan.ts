@@ -1210,6 +1210,13 @@ export function buildSubmissionRow(item: FlyerScanItem, opts: BuildRowOpts = {})
   if (!selectedVenueId) {
     if (matches.city?.id) data.city_id = matches.city.id;
     if (matches.country?.id) data.country_id = matches.country.id;
+    // pipeline-validate reads the city TEXT, not city_id: an event whose city
+    // was matched but never extracted as text (a hint_city scan) was rejected
+    // as having no location. Write the matched name when nothing else did.
+    const typed = typeof data.city === 'string' ? data.city.trim() : '';
+    if (!typed && matches.city?.name && (type === 'event' || isVenueLike)) {
+      data.city = matches.city.name;
+    }
   }
 
   // Tags: explicit selection, else the preselected suggestions.
