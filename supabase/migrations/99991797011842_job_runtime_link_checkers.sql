@@ -12,9 +12,8 @@
 -- marketplace_link_checker also returned HTTP 500 on 14 of its 90 runs since
 -- 12-08; those are real failures, already counted, and still will be.
 --
--- Auth: four of the five gate on requireInternalOrAdmin. refresh-watched-urls
--- has no gate at all (verify_jwt = false), so it accepts the runner as it
--- accepts anyone; that exposure is unchanged here and tracked separately.
+-- Auth: all five gate on requireInternalOrAdmin (refresh-watched-urls since
+-- #6487), which accepts the internal secret job-runner sends.
 -- Every body is a jsonb literal and every timeout (55 s to 150 s) is inside
 -- the runner's wait budget.
 --
