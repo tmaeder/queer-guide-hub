@@ -106,7 +106,7 @@ export function pickCorroboratedVenue(
 
 /** The location fields written onto the submission data, mirroring a manual venue pick. */
 export function venueLocationFields(v: VenueRow): Record<string, unknown> {
-  const out: Record<string, unknown> = { venue_name: v.name }
+  const out: Record<string, unknown> = { venue_id: v.id, venue_name: v.name }
   if (v.address) out.address = v.address
   if (v.postal_code) out.postal_code = v.postal_code
   if (v.city) out.city = v.city

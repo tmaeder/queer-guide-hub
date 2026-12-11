@@ -89,6 +89,7 @@ Deno.test('no candidates', () => {
 
 Deno.test('venueLocationFields writes the manual-pick shape', () => {
   assertEquals(venueLocationFields(lab), {
+    venue_id: '9e1c6092-e86d-4f91-b5ec-bf557d27240c',
     venue_name: 'Lab.Oratory',
     address: 'Am Wriezener Bahnhof',
     postal_code: '10243',
