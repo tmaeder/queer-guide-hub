@@ -987,6 +987,13 @@ export const AppRoutes = () => {
           <Route path="privacy" element={<CMSRoutePage slug="privacy" />} />
           <Route path="cookies" element={<CMSRoutePage slug="cookies" />} />
           <Route path="dmca" element={<CMSRoutePage slug="dmca" />} />
+          <Route path="code-licence" element={<CMSRoutePage slug="code-licence" />} />
+          <Route path="data-licence" element={<CMSRoutePage slug="data-licence" />} />
+          <Route path="trademarks" element={<CMSRoutePage slug="trademarks" />} />
+          <Route path="code-of-conduct" element={<CMSRoutePage slug="code-of-conduct" />} />
+          <Route path="security-policy" element={<CMSRoutePage slug="security-policy" />} />
+          <Route path="governance" element={<CMSRoutePage slug="governance" />} />
+          <Route path="contributing" element={<CMSRoutePage slug="contributing" />} />
           <Route path="news" element={<News />} />
           {/* Shows and episodes. An EPISODE keeps its /news/:slug
               page — 8,000+ of those URLs are already indexed, so a
