@@ -3889,7 +3889,7 @@
   },
   "settings": {
     "push": {
-      "title": "Rappels de voyage",
+      "title": "Notifications push sur cet appareil",
       "body": "Recevez une notification 30 minutes avant chaque réservation, et à l’approche de l’expiration du passeport ou du visa.",
       "turnOn": "Activer",
       "turnOff": "Désactiver",
@@ -3930,7 +3930,7 @@
       },
       "security": {
         "title": "Connexion et sécurité",
-        "description": "Ton identifiant, ta clé d’accès et ton mot de passe."
+        "description": "Ton identifiant, ta façon de te connecter, les appareils connectés et les options de sécurité."
       },
       "notifications": {
         "title": "Notifications",
@@ -4426,7 +4426,8 @@
       },
       "saving": "Enregistrement…",
       "hide": "Masquer (garder les données)",
-      "show": "Afficher le profil"
+      "show": "Afficher le profil",
+      "unsavedLabel": "Profil intime"
     },
     "body": {
       "loading": "Chargement du profil corporel",
@@ -4687,7 +4688,7 @@
       "vibeTitle": "Ton vibe et ce que tu cherches ici",
       "descriptions": {
         "dating": "Choisis qui tu veux rencontrer. Tes détails intimes facultatifs ne sont visibles que par les adultes qui l’ont activé.",
-        "body": "Ta silhouette, ta tranche d’âge, ta taille et quelques lignes sur toi. Fait partie du profil intime 18+."
+        "body": "Ta silhouette, ta taille, ton poids, tes mensurations et tes tailles de vêtements. Privé sauf si tu l’affiches sur ton profil. La boutique utilise tes tailles pour filtrer les articles."
       }
     },
     "moderation": {
@@ -4831,6 +4832,12 @@
       "title": "Notifications de publications",
       "description": "Ce qui apparaît dans ta boîte de réception. Les e-mails se règlent plus bas.",
       "error": "Cette modification n’a pas été enregistrée. Réessaie."
+    },
+    "leave": {
+      "title": "Quitter sans enregistrer ?",
+      "body": "Tu as des modifications non enregistrées dans : {{sections}}.",
+      "stay": "Continuer à modifier",
+      "discard": "Quitter sans enregistrer"
     }
   },
   "map": {

@@ -48,7 +48,18 @@ vi.mock('@/components/security/BackupKeySettings', () => ({
   BackupKeySettings: () => <div>Backup key</div>,
 }));
 vi.mock('@/components/profile/settings/SecurityOverview', () => ({
-  SecurityOverview: () => <div>Your protections</div>,
+  SecurityOverview: ({
+    onPrivacyChange,
+  }: {
+    onPrivacyChange: (field: string, value: boolean) => void;
+  }) => (
+    <div>
+      Your protections
+      <button type="button" onClick={() => onPrivacyChange('quick_exit', true)}>
+        Quick exit button
+      </button>
+    </div>
+  ),
 }));
 vi.mock('@/components/profile/settings/SignedInSessions', () => ({
   SignedInSessions: () => <div>Signed-in sessions</div>,
@@ -180,6 +191,28 @@ describe('Settings workspace', () => {
     expect(state.updateProfile).toHaveBeenCalledTimes(1);
     expect(state.updateProfile).toHaveBeenCalledWith(
       expect.objectContaining({ bio: 'My updated bio' }),
+    );
+    // No control edits these; writing the values loaded with the page would
+    // overwrite a change made elsewhere since.
+    const payload = state.updateProfile.mock.calls[0][0];
+    expect(payload).not.toHaveProperty('phone');
+    expect(payload).not.toHaveProperty('website');
+    expect(payload).not.toHaveProperty('age_range');
+    expect(screen.getByRole('status')).toHaveTextContent('Profile changes saved');
+  });
+
+  it('shows that a security switch was saved', async () => {
+    vi.useFakeTimers();
+    renderAt('/user/u1?edit=security');
+    fireEvent.click(screen.getByRole('button', { name: 'Quick exit button' }));
+    expect(screen.getByRole('status')).toHaveTextContent('Unsaved changes');
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3000);
+    });
+    expect(state.updateProfile).toHaveBeenCalledWith(
+      expect.objectContaining({
+        privacy_settings: expect.objectContaining({ quick_exit: true }),
+      }),
     );
     expect(screen.getByRole('status')).toHaveTextContent('Profile changes saved');
   });

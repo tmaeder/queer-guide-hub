@@ -4127,7 +4127,7 @@
   },
   "settings": {
     "push": {
-      "title": "Travel reminders",
+      "title": "Push notifications on this device",
       "body": "Get a browser notification 30 minutes before each reservation, and again when passport or visa dates get close.",
       "turnOn": "Turn on",
       "turnOff": "Turn off",
@@ -4168,7 +4168,7 @@
       },
       "security": {
         "title": "Sign-in & security",
-        "description": "Your handle, passkey and password."
+        "description": "Your handle, how you sign in, where you are signed in, and safety switches."
       },
       "notifications": {
         "title": "Notifications",
@@ -4664,7 +4664,8 @@
       },
       "saving": "Saving…",
       "hide": "Hide (keep data)",
-      "show": "Show profile"
+      "show": "Show profile",
+      "unsavedLabel": "Intimate profile"
     },
     "body": {
       "loading": "Loading body profile",
@@ -4925,7 +4926,7 @@
       "vibeTitle": "Your vibe & what you’re here for",
       "descriptions": {
         "dating": "Choose who you want to meet. Your optional intimate details are shown only to opted-in adults.",
-        "body": "Your build, age band, height and a few lines about you. Part of the 18+ intimate profile."
+        "body": "Your build, height, weight, measurements and clothing sizes. Private unless you show them on your profile. The shop uses your sizes to filter listings."
       }
     },
     "moderation": {
@@ -5069,6 +5070,12 @@
       "title": "Post notifications",
       "description": "What shows up in your inbox. Email is set below.",
       "error": "That change did not save. Try again."
+    },
+    "leave": {
+      "title": "Leave without saving?",
+      "body": "You have unsaved changes in: {{sections}}.",
+      "stay": "Keep editing",
+      "discard": "Leave without saving"
     }
   },
   "map": {

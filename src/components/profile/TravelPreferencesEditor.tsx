@@ -1,3 +1,4 @@
+import { useUnsavedChanges } from '@/lib/unsavedChanges';
 import { useState, useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -309,6 +310,14 @@ export function TravelPreferencesEditor() {
   const [loaded, setLoaded] = useState(false);
   const [preferredTransport, setPreferredTransport] = useState<TransportMode[]>([]);
   const [homeCity, setHomeCity] = useState<GeoSelection | null>(null);
+  // Set by the member's own edits only: the home city pre-filled from the
+  // profile address is a suggestion, not an unsaved change.
+  const [touched, setTouched] = useState(false);
+  useUnsavedChanges(
+    'travel-preferences',
+    t('settings.sections.travel.title', { defaultValue: 'Travel' }),
+    touched,
+  );
 
   const { data: travelPrefs } = useUserTravelPreferences();
   const updateTravelPrefs = useUpdateUserTravelPreferences();
@@ -357,6 +366,7 @@ export function TravelPreferencesEditor() {
   }, [user, travelPrefs, homeCity]);
 
   const toggleTransport = (mode: TransportMode) => {
+    setTouched(true);
     setPreferredTransport((prev) =>
       prev.includes(mode) ? prev.filter((m) => m !== mode) : [...prev, mode],
     );
@@ -376,6 +386,7 @@ export function TravelPreferencesEditor() {
       });
 
       qc.invalidateQueries({ queryKey: qk.trip.details() });
+      setTouched(false);
       toast({
         title: t('settings.travelPrefs.toast.saved', { defaultValue: 'Travel preferences saved' }),
       });
@@ -394,6 +405,7 @@ export function TravelPreferencesEditor() {
     key: 'interests' | 'preferred_accommodation' | 'accessibility_needs' | 'travel_style',
     value: string,
   ) => {
+    setTouched(true);
     setPrefs((prev) => ({
       ...prev,
       [key]: prev[key].includes(value)
@@ -419,7 +431,10 @@ export function TravelPreferencesEditor() {
         <CardContent>
           <Select
             value={prefs.budget_level}
-            onValueChange={(v) => setPrefs((p) => ({ ...p, budget_level: v }))}
+            onValueChange={(v) => {
+              setTouched(true);
+              setPrefs((p) => ({ ...p, budget_level: v }));
+            }}
           >
             <SelectTrigger>
               <SelectValue />
@@ -454,7 +469,10 @@ export function TravelPreferencesEditor() {
           </p>
           <Slider
             value={[prefs.safety_threshold]}
-            onValueChange={([v]) => setPrefs((p) => ({ ...p, safety_threshold: v }))}
+            onValueChange={([v]) => {
+              setTouched(true);
+              setPrefs((p) => ({ ...p, safety_threshold: v }));
+            }}
             min={0}
             max={100}
             step={5}
@@ -601,7 +619,10 @@ export function TravelPreferencesEditor() {
         <CardContent>
           <CityCountryAutocomplete
             value={homeCity}
-            onChange={setHomeCity}
+            onChange={(city) => {
+              setTouched(true);
+              setHomeCity(city);
+            }}
             label={t('settings.travelPrefs.homeCity.label', { defaultValue: 'Home city' })}
             id="travel-prefs-home-city"
           />
