@@ -6,6 +6,7 @@
  */
 
 import { classifyParkedQueue } from './lib/geo-address-queue.mjs'
+import { privacyRetentionProblems } from './lib/privacy-retention.mjs'
 
 const BASE = process.env.SUPABASE_URL
 const KEY  = process.env.SUPABASE_SERVICE_ROLE_KEY
@@ -6514,6 +6515,24 @@ const DISOWNED_PROSE_CEILING = 380
       if (s.paused.length) console.warn(`⚠ paused rules: ${s.paused.join(', ')}`);
       console.log(`✓ rule accuracy: ${s.rules} rules, ${s.pending_person} spot-checks waiting`);
     }
+  }
+}
+
+// ── Privacy retention (nightly purge, 99991796691347) ───────────────
+// run_privacy_retention_purge() runs at 04:20 as ONE transaction, so a single
+// failing step rolls back every deletion that night while the cron still
+// reads as "ran". What proves it worked is the oldest row still held per rule
+// (scripts/lib/privacy-retention.mjs).
+{
+  const res = await fetch(`${BASE}/rest/v1/rpc/privacy_retention_signals`, {
+    method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: '{}',
+  });
+  if (!res.ok) { console.error(`✗ privacy_retention_signals HTTP ${res.status} — the retention check could not run`); FAILED = true; }
+  else {
+    const problems = privacyRetentionProblems(await res.json());
+    for (const p of problems) console.error(`✗ privacy retention: ${p} — the nightly purge is not working`);
+    if (problems.length) FAILED = true;
+    else console.log('✓ privacy retention: nothing kept past its rule');
   }
 }
 
