@@ -1,6 +1,7 @@
-/* eslint-disable no-restricted-syntax -- a printed flyer is a standalone artifact; its paper,
-   ink and track colours are fixed print colours, independent of the admin theme. */
 import { type CampaignFields } from './linkTools';
+// A printed flyer is a standalone artifact: its paper, ink and track colours
+// are fixed print colours, independent of the admin theme (src/theme/printPalette.ts).
+import { PRINT } from '@/theme/printPalette';
 
 export const FLYER_DESIGNS = ['main', 'events', 'venues', 'help'] as const;
 export type FlyerDesign = (typeof FLYER_DESIGNS)[number];
@@ -8,10 +9,10 @@ export type FlyerLang = 'de' | 'en';
 export type FlyerFormat = 'a4' | 'a6';
 
 const TRACK: Record<FlyerDesign, string> = {
-  main: '#FF1F8F',
-  events: '#00B4E6',
-  venues: '#2BE05A',
-  help: '#FFD500',
+  main: PRINT.track.pink,
+  events: PRINT.track.blue,
+  venues: PRINT.track.green,
+  help: PRINT.track.yellow,
 };
 
 export const FLYER_TARGETS: Record<FlyerDesign, string> = {
@@ -120,7 +121,7 @@ function flyerSection(design: FlyerDesign, lang: FlyerLang, qrSvg: string, shown
   const copy = FLYER_COPY[lang][design];
   const color = TRACK[design];
   return `<section class="flyer">
-<svg class="track" viewBox="0 0 105 60" preserveAspectRatio="none" aria-hidden="true"><path d="M-5 30 C 35 30, 48 28, 64 15 S 92 5, 110 5" fill="none" stroke="${color}" stroke-width="5" stroke-linecap="round"/><circle cx="64" cy="15" r="4.2" fill="#FAFAF5" stroke="#111" stroke-width="1.6"/></svg>
+<svg class="track" viewBox="0 0 105 60" preserveAspectRatio="none" aria-hidden="true"><path d="M-5 30 C 35 30, 48 28, 64 15 S 92 5, 110 5" fill="none" stroke="${color}" stroke-width="5" stroke-linecap="round"/><circle cx="64" cy="15" r="4.2" fill="${PRINT.paper}" stroke="${PRINT.ink}" stroke-width="1.6"/></svg>
 <div class="wordmark">queer.guide</div>
 <div class="kicker">${escape(copy.kicker)}</div>
 <h1>${escape(copy.head)}</h1>
@@ -158,20 +159,20 @@ export function buildFlyerDocument(opts: {
 @font-face{font-family:SG;font-weight:300 700;src:url(${fonts}/space-grotesk/space-grotesk-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-024F}
 @page{size:${opts.format === 'a4' ? '210mm 297mm' : '111mm 154mm'};margin:0}
 *{box-sizing:border-box;margin:0}
-body{font-family:SG,sans-serif;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:SG,sans-serif;color:${PRINT.ink};-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .sheet{width:210mm;height:297mm;display:grid;grid-template-columns:105mm 105mm;grid-template-rows:148.5mm 148.5mm;position:relative}
-.sheet::before,.sheet::after{content:"";position:absolute;border:0 dashed #bbb}
+.sheet::before,.sheet::after{content:"";position:absolute;border:0 dashed ${PRINT.cutLine}}
 .sheet::before{left:105mm;top:0;bottom:0;border-left-width:.2mm}
 .sheet::after{top:148.5mm;left:0;right:0;border-top-width:.2mm}
-.single{width:111mm;height:154mm;padding:3mm;background:#FAFAF5}
-.flyer{position:relative;width:105mm;height:148.5mm;background:#FAFAF5;padding:9mm 9mm 8mm;display:flex;flex-direction:column;overflow:hidden}
+.single{width:111mm;height:154mm;padding:3mm;background:${PRINT.paper}}
+.flyer{position:relative;width:105mm;height:148.5mm;background:${PRINT.paper};padding:9mm 9mm 8mm;display:flex;flex-direction:column;overflow:hidden}
 .track{position:absolute;left:0;top:0;width:105mm;height:60mm}
 .wordmark{position:relative;font-family:Anton;font-size:20pt;line-height:1}
 .kicker{margin-top:22mm;font-size:8pt;font-weight:700;text-transform:uppercase;letter-spacing:.12em}
 h1{font-family:Anton;font-weight:400;font-size:44pt;line-height:.92;margin-top:2mm}
 p{font-size:11.5pt;line-height:1.35;margin-top:5mm;max-width:84mm}
 .qrrow{margin-top:auto;display:flex;align-items:flex-end;gap:5mm}
-.qr{flex:none;width:38mm;height:38mm;padding:2mm;background:#fff;border:1.5mm solid;border-radius:3mm}
+.qr{flex:none;width:38mm;height:38mm;padding:2mm;background:${PRINT.qrPlate};border:1.5mm solid;border-radius:3mm}
 .qr svg{display:block;width:100%;height:100%}
 .cta{min-width:0;display:flex;flex-direction:column;gap:1mm;padding-bottom:1mm}
 .scan{font-size:8pt;font-weight:700;text-transform:uppercase;letter-spacing:.12em}
