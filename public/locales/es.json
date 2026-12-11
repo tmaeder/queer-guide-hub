@@ -2238,7 +2238,6 @@
     "noBio": "{{name}} aún no ha escrito una bio. Saluda y pregunta.",
     "thisMember": "Este miembro",
     "facts": "Sobre",
-    "flagsLabel": "Banderas: {{names}}",
     "contactNote": "Saludar abre un mensaje privado al instante. Añadir amistad envía una solicitud que la otra persona puede aceptar o ignorar.",
     "qr": {
       "open": "Código QR del perfil",
@@ -2303,6 +2302,12 @@
       "signInFull": "Inicia sesión para ver el perfil completo",
       "saveContact": "Guardar contacto",
       "aliasPlaceholder": "@usuario"
+    },
+    "flagInfo": {
+      "more": "Más sobre esta bandera"
+    },
+    "hankyInfo": {
+      "more": "Más sobre el código del pañuelo"
     }
   },
   "groups": {

@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 
 vi.mock('@/components/profile/TrustTierBadge', () => ({ TrustTierBadge: () => null }));
@@ -68,11 +68,27 @@ describe('ProfileHeader', () => {
       </MemoryRouter>,
     );
     expect(container.querySelector('[data-track]')).toBeNull();
-    const banner = screen.getByRole('img', { name: /^Flags: / });
+    const banner = screen.getByRole('group', { name: 'Flags' });
     expect(banner).toHaveAttribute('data-flag-banner');
-    expect(banner.children).toHaveLength(2);
+    expect(banner.querySelectorAll('button')).toHaveLength(2);
     // Banner only: no separate chip row repeating the names.
     expect(screen.queryByText('Rainbow Pride Flag')).toBeNull();
+  });
+
+  it('explains a flag when it is tapped', () => {
+    render(
+      <MemoryRouter>
+        <ProfileHeader
+          profile={{ ...profile, identity_flags: ['rainbow-pride'] }}
+          isOwnProfile={false}
+        />
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Rainbow Pride Flag' }));
+    expect(screen.getByText('Rainbow Pride Flag')).toBeTruthy();
+    const stripes = screen.getByRole('list', { name: 'What the stripes mean' });
+    expect(stripes.textContent).toContain('Life');
+    expect(stripes.textContent).toContain('Spirit');
   });
 
   it('keeps the colour band when no known flag is shown', () => {
@@ -107,8 +123,14 @@ describe('ProfileHeader', () => {
     decor.data = { flagIds: [], hanky: [] };
     const line = screen.getByRole('list', { name: 'Hanky code' });
     expect(line.querySelectorAll('li')).toHaveLength(2);
-    expect(line.textContent).toContain('Black');
-    expect(line.textContent).toContain('Left');
+    const black = screen.getByRole('button', { name: /^Black \(Heavy S&M\), Left/ });
+    // Tapping a pocket says what the colour means and where it is worn.
+    fireEvent.click(black);
+    expect(screen.getByText('Heavy S&M')).toBeTruthy();
+    expect(screen.getByText('Left · top / giving')).toBeTruthy();
+    expect(
+      screen.getByRole('link', { name: 'More about the hanky code' }).getAttribute('href'),
+    ).toContain('/tags/handkerchief-code');
     // The line follows the banner and comes before the avatar row.
     const banner = container.querySelector('[data-flag-banner]')!;
     expect(banner.compareDocumentPosition(line) & 4).toBeTruthy();

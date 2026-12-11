@@ -15,7 +15,7 @@ import { useReferenceTaxonomy } from '@/hooks/useReferenceTaxonomy';
 import { useTranslation } from 'react-i18next';
 import { Eyebrow } from '@/components/ui/Eyebrow';
 import { FlagSwatch } from '@/components/tags/FlagSwatch';
-import { flagByTagSlug } from '@/lib/flags';
+import { flagByTagSlug, stripeMeanings } from '@/lib/flags';
 
 export function TagFlagBand({ tagSlug }: { tagSlug: string }) {
   useReferenceTaxonomy('pride_flag');
@@ -24,16 +24,7 @@ export function TagFlagBand({ tagSlug }: { tagSlug: string }) {
   const flag = flagByTagSlug.get(tagSlug);
   if (!flag) return null;
 
-  const meaningStripes = flag.stripes.filter((s) => s.meaningEn);
-  // Repeated stripes (trans blue/pink, agender mirror) would repeat their
-  // meaning row; collapse to first occurrence, preserving order.
-  const seen = new Set<string>();
-  const meanings = meaningStripes.filter((s) => {
-    const key = `${s.hex}:${s.meaningEn}`;
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
+  const meanings = stripeMeanings(flag);
 
   return (
     <section
