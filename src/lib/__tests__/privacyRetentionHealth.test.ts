@@ -12,6 +12,7 @@ const healthy = {
   oldest_cms_audit: null, // empty table
   oldest_import_audit: daysAgo(180.5),
   oldest_signup_funnel_event: daysAgo(90.5),
+  oldest_search_query: daysAgo(80),
   checkins_with_old_coordinates: 0,
 };
 
@@ -39,7 +40,7 @@ describe('privacy retention health check', () => {
   it('fails on a missing signal or an unreadable date instead of reading clean', () => {
     const { oldest_access_log: _dropped, ...partial } = healthy;
     expect(privacyRetentionProblems(partial, NOW)).toEqual(['signal oldest_access_log missing']);
-    expect(privacyRetentionProblems(null, NOW)).toHaveLength(7);
+    expect(privacyRetentionProblems(null, NOW)).toHaveLength(8);
     expect(
       privacyRetentionProblems({ ...healthy, oldest_access_log: 'not a date' }, NOW),
     ).toHaveLength(1);
