@@ -17,10 +17,18 @@ import { join } from 'node:path';
 const DIR = join(process.cwd(), 'supabase', 'migrations');
 const FILE = '99991797009649_tag_search_anon_gate.sql';
 
+/** Strip `--` line comments, ignoring `--` inside single-quoted strings. */
 const strip = (s: string) =>
   s
     .split('\n')
-    .map((l) => l.replace(/--.*$/, ''))
+    .map((l) => {
+      let inStr = false;
+      for (let i = 0; i < l.length; i++) {
+        if (l[i] === "'") inStr = !inStr;
+        else if (!inStr && l[i] === '-' && l[i + 1] === '-') return l.slice(0, i);
+      }
+      return l;
+    })
     .join('\n');
 
 const raw = readFileSync(join(DIR, FILE), 'utf8');
@@ -48,7 +56,12 @@ describe('99991797009649 tag search anon gate', () => {
     expect(patch).toMatch(/from public\.unified_tags where id = new\.entity_id\), false\)/);
     // The replacement must keep the fallback, or every other entity type breaks.
     expect(patch).toMatch(/replace\(d, 'else false',[\s\S]*else false'\)/);
-    expect(patch).toMatch(/execute replace/);
+    // The idempotency check reads the comment-stripped copy; the rewrite must change something.
+    expect(patch).toMatch(
+      /select regexp_replace\(pg_get_functiondef[\s\S]*?into c;\s+if position\('when ''tag''' in c\) = 0/,
+    );
+    expect(patch).toMatch(/if v_new = d then\s+raise exception/);
+    expect(patch).toMatch(/execute v_new/);
   });
 
   it('makes a change to either gate column reindex the term', () => {
@@ -61,6 +74,11 @@ describe('99991797009649 tag search anon gate', () => {
   it('gates at once in search_documents_sync, without waiting for the drain', () => {
     const s = block('sync');
     expect(s).toMatch(/pg_get_functiondef\('public\.search_documents_sync\(\)'/);
+    expect(s).toMatch(
+      /select regexp_replace\(pg_get_functiondef[\s\S]*?into c;\s+if position\('tag_is_anon_gated' in c\) = 0/,
+    );
+    expect(s).toMatch(/if v_new = d then\s+raise exception/);
+    expect(s).toMatch(/execute v_new/);
     // Inserted before the enqueue, which must survive the replace.
     expect(s).toMatch(
       /replace\(d, E' {2}begin\\n {4}insert into public\.search_reindex_queue',[\s\S]*E' {2}begin\\n {4}insert into public\.search_reindex_queue'\)/,

@@ -28,18 +28,23 @@
 select pg_advisory_xact_lock(hashtext('search_reindex_drain'));
 
 -- 1. The safety mirror learns about tags.
+-- Searches run on a comment-stripped copy (scripts/check-functiondef-asserts.mjs);
+-- the rewrite runs on the real body, and fails if the anchor was not found.
 do $patch$
-declare d text;
+declare c text; d text; v_new text;
 begin
-  select pg_get_functiondef('public.set_search_document_safety_gated()'::regprocedure) into d;
-  if position('when ''tag''' in d) = 0 then
-    if position('else false' in d) = 0 then
-      raise exception 'tag_search_anon_gate: unexpected set_search_document_safety_gated body';
-    end if;
-    execute replace(d, 'else false',
+  select regexp_replace(pg_get_functiondef('public.set_search_document_safety_gated()'::regprocedure),
+         '--[^' || chr(10) || ']*', '', 'g') into c;
+  if position('when ''tag''' in c) = 0 then
+    select pg_get_functiondef('public.set_search_document_safety_gated()'::regprocedure) into d;
+    v_new := replace(d, 'else false',
       'when ''tag'' then coalesce((select public.tag_is_anon_gated(is_sensitive, verification_status)
                                      from public.unified_tags where id = new.entity_id), false)
       else false');
+    if v_new = d then
+      raise exception 'tag_search_anon_gate: unexpected set_search_document_safety_gated body';
+    end if;
+    execute v_new;
   end if;
 end $patch$;
 
@@ -74,14 +79,13 @@ end $trigger$;
 -- marketplace block: when the gate flips, rewrite the flag on the spot. The
 -- BEFORE trigger re-derives it from unified_tags, which already shows NEW.
 do $sync$
-declare d text;
+declare c text; d text; v_new text;
 begin
-  select pg_get_functiondef('public.search_documents_sync()'::regprocedure) into d;
-  if position('tag_is_anon_gated' in d) = 0 then
-    if position(E'  begin\n    insert into public.search_reindex_queue' in d) = 0 then
-      raise exception 'tag_search_anon_gate: unexpected search_documents_sync body';
-    end if;
-    execute replace(d, E'  begin\n    insert into public.search_reindex_queue',
+  select regexp_replace(pg_get_functiondef('public.search_documents_sync()'::regprocedure),
+         '--[^' || chr(10) || ']*', '', 'g') into c;
+  if position('tag_is_anon_gated' in c) = 0 then
+    select pg_get_functiondef('public.search_documents_sync()'::regprocedure) into d;
+    v_new := replace(d, E'  begin\n    insert into public.search_reindex_queue',
          E'  if tg_argv[0]=''tag'' and tg_op=''UPDATE'' then\n'
       || E'    if public.tag_is_anon_gated(new.is_sensitive, new.verification_status)\n'
       || E'       is distinct from public.tag_is_anon_gated(old.is_sensitive, old.verification_status) then\n'
@@ -90,6 +94,10 @@ begin
       || E'       where entity_type=''tag'' and entity_id=new.id;\n'
       || E'    end if;\n  end if;\n'
       || E'  begin\n    insert into public.search_reindex_queue');
+    if v_new = d then
+      raise exception 'tag_search_anon_gate: unexpected search_documents_sync body';
+    end if;
+    execute v_new;
   end if;
 end $sync$;
 
@@ -123,7 +131,8 @@ end $backfill$;
 do $verify$
 declare d text; v_bad bigint; v_over bigint; v_gated bigint; v_tags bigint;
 begin
-  select pg_get_functiondef('public.set_search_document_safety_gated()'::regprocedure) into d;
+  select regexp_replace(pg_get_functiondef('public.set_search_document_safety_gated()'::regprocedure),
+         '--[^' || chr(10) || ']*', '', 'g') into d;
   if position('tag_is_anon_gated' in d) = 0 then
     raise exception 'tag_search_anon_gate P1: safety mirror has no tag branch';
   end if;
@@ -134,7 +143,8 @@ begin
     raise exception 'tag_search_anon_gate P2: tag search trigger does not fire on the gate columns: %', d;
   end if;
 
-  select pg_get_functiondef('public.search_documents_sync()'::regprocedure) into d;
+  select regexp_replace(pg_get_functiondef('public.search_documents_sync()'::regprocedure),
+         '--[^' || chr(10) || ']*', '', 'g') into d;
   if position('tag_is_anon_gated(new.is_sensitive' in d) = 0
      or position('insert into public.search_reindex_queue' in d) = 0 then
     raise exception 'tag_search_anon_gate P2b: search_documents_sync does not gate tags immediately';
