@@ -103,6 +103,44 @@ const COMMON_REQUESTS: { label: string; to: string }[] = [
   { label: 'What happens to a suspended account', to: '/terms#account-termination' },
 ];
 
+/** The licence and governance documents. Each is a CMS page under /legal,
+ *  converted from the file of the same name in the public repository. They
+ *  get their own section on the hub instead of a card among the policies. */
+const REPO_DOCS: { label: string; detail: string; slug: string }[] = [
+  {
+    label: 'Code licence',
+    detail: 'The source code is free software under the GNU AGPL-3.0.',
+    slug: 'code-licence',
+  },
+  {
+    label: 'Data and content licence',
+    detail: 'What you may reuse, and under which licence.',
+    slug: 'data-licence',
+  },
+  {
+    label: 'Trademark policy',
+    detail: 'When you may use the Queer Guide name and logo.',
+    slug: 'trademarks',
+  },
+  {
+    label: 'Code of Conduct',
+    detail: 'How we treat each other, and how to report a violation.',
+    slug: 'code-of-conduct',
+  },
+  {
+    label: 'Security policy',
+    detail: 'How to report a vulnerability privately.',
+    slug: 'security-policy',
+  },
+  { label: 'Governance', detail: 'Who decides what, and how.', slug: 'governance' },
+  {
+    label: 'Contributing',
+    detail: 'How to contribute code, data and translations.',
+    slug: 'contributing',
+  },
+];
+const REPO_DOC_SLUGS = new Set(REPO_DOCS.map((d) => d.slug));
+
 // ── Main component ──────────────────────────────────────────────────────────
 export default function CMSRoutePage({ slug }: CMSRoutePageProps) {
   const { t } = useTranslation();
@@ -176,6 +214,7 @@ export default function CMSRoutePage({ slug }: CMSRoutePageProps) {
               Cookies and Copyright ahead of Terms — the document you accept
               first should be the one you meet first. */}
           {[...childPages]
+            .filter((child) => !REPO_DOC_SLUGS.has(child.slug))
             .sort((a, b) => legalOrder(a.slug) - legalOrder(b.slug))
             .map((child) => (
               <PageIndexCard key={child.slug} page={child} />
@@ -223,9 +262,48 @@ export default function CMSRoutePage({ slug }: CMSRoutePageProps) {
           </ul>
         </section>
 
+        <section
+          className="mt-8 rounded-panel bg-card p-6 shadow-soft md:p-8"
+          aria-labelledby="repo-docs"
+        >
+          <p className="text-2xs font-bold uppercase tracking-label text-muted-foreground">
+            The project
+          </p>
+          <h2 id="repo-docs" className="mt-1 font-display text-headline leading-tight">
+            Licences and governance
+          </h2>
+          <ul className="mt-6 grid grid-cols-1 gap-2 md:grid-cols-2">
+            {REPO_DOCS.map((d) => (
+              <li key={d.slug}>
+                <LocalizedLink
+                  to={`/${d.slug}`}
+                  className="group flex min-h-14 items-center justify-between gap-4 rounded-element bg-muted px-4 py-2 text-inherit no-underline transition-colors hover:bg-foreground hover:text-background"
+                >
+                  <span className="min-w-0">
+                    <span className="block text-15 font-bold">{d.label}</span>
+                    <span className="block text-13 opacity-80">{d.detail}</span>
+                  </span>
+                  <ArrowRight
+                    size={16}
+                    aria-hidden
+                    className="shrink-0 transition-transform group-hover:translate-x-0.5 rtl:rotate-180"
+                  />
+                </LocalizedLink>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         <section className="mt-8 overflow-hidden rounded-container bg-foreground p-6 text-background">
           <p className="text-2xs font-bold uppercase tracking-label text-background/70">
             End of line
+          </p>
+          <p className="mt-2 text-13 leading-relaxed text-background/80">
+            Queer Guide is operated by{' '}
+            <LocalizedLink to="/verein" className="font-bold text-background">
+              Verein Querverbindung
+            </LocalizedLink>
+            , an association under Swiss law with its seat in Zurich.
           </p>
           <p className="mt-2 text-13 leading-relaxed text-background/80">
             Questions? We're real humans at{' '}
