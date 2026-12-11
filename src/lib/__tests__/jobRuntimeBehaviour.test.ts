@@ -28,16 +28,16 @@ const MIG_G = resolve(ROOT, 'supabase/migrations/99991797014289_job_runtime_imag
 const MIG_H = resolve(ROOT, 'supabase/migrations/99991797014290_job_runtime_news_processing.sql');
 const MIG_I = resolve(ROOT, 'supabase/migrations/99991797014291_job_runtime_link_checkers.sql');
 const MIG_J = resolve(ROOT, 'supabase/migrations/99991797014292_job_runtime_redirect_service.sql');
-const MIG_K = resolve(ROOT, 'supabase/migrations/99991797018532_job_runtime_content_repair.sql');
-const MIG_L = resolve(ROOT, 'supabase/migrations/99991797019455_job_runtime_stage_drains.sql');
+const MIG_K = resolve(ROOT, 'supabase/migrations/99991797023709_job_runtime_content_repair.sql');
+const MIG_L = resolve(ROOT, 'supabase/migrations/99991797023711_job_runtime_stage_drains.sql');
 const MIG_M = resolve(
   ROOT,
-  'supabase/migrations/99991797020639_job_runtime_enrichment_workers.sql',
+  'supabase/migrations/99991797023712_job_runtime_enrichment_workers.sql',
 );
-const MIG_N = resolve(ROOT, 'supabase/migrations/99991797020874_job_runtime_ops_refreshes.sql');
-const MIG_O = resolve(ROOT, 'supabase/migrations/99991797021105_job_runtime_member_messaging.sql');
-const MIG_P = resolve(ROOT, 'supabase/migrations/99991797021687_job_runtime_repair_backfills.sql');
-const MIG_Q = resolve(ROOT, 'supabase/migrations/99991797021885_job_runtime_dag_engine.sql');
+const MIG_N = resolve(ROOT, 'supabase/migrations/99991797023713_job_runtime_ops_refreshes.sql');
+const MIG_O = resolve(ROOT, 'supabase/migrations/99991797023715_job_runtime_member_messaging.sql');
+const MIG_P = resolve(ROOT, 'supabase/migrations/99991797023716_job_runtime_repair_backfills.sql');
+const MIG_Q = resolve(ROOT, 'supabase/migrations/99991797023718_job_runtime_dag_engine.sql');
 const MIG_R = resolve(ROOT, 'supabase/migrations/99991797022327_job_runtime_fanout_split.sql');
 const MIG_S = resolve(ROOT, 'supabase/migrations/99991797022651_job_runtime_review_jev.sql');
 const STUBS = resolve(__dirname, 'fixtures/jobRuntimeStubs.sql');
@@ -188,7 +188,7 @@ beforeAll(async () => {
       'redirect-webhooks-dispatch',
       legacyCommand('redirect-webhooks-dispatch', '{}', 60000),
     ],
-    // Content repair (99991797018532): bodies built from number and boolean
+    // Content repair (99991797023709): bodies built from number and boolean
     // literals, one command guarded by `where exists`, one already carrying
     // its run-begin prefix in the registry.
     [
@@ -216,7 +216,7 @@ beforeAll(async () => {
         55000,
       ),
     ],
-    // Stage drains (99991797019455): backstops whose post sits inside a gated
+    // Stage drains (99991797023711): backstops whose post sits inside a gated
     // DO block, with the body written in doubled quotes.
     [
       'news_drain_validate',
@@ -249,7 +249,7 @@ beforeAll(async () => {
       'pipeline-dlq-consumer',
       legacyCommand('pipeline-dlq-consumer', '{"limit":50}', 55000),
     ],
-    // Enrichment workers (99991797020639): two sweeps share one function.
+    // Enrichment workers (99991797023712): two sweeps share one function.
     [
       'tag_enrichment_sweep',
       'tag-enrichment-sweep',
@@ -287,7 +287,7 @@ beforeAll(async () => {
       'pipeline-enrich-news',
       `SELECT public.automation_http_post(url := 'https://x.supabase.co/functions/v1/pipeline-enrich-news', body := '{"batch_size":20,"concurrency":4}'::jsonb, timeout_milliseconds := 60000), public.automation_http_post(url := 'https://x.supabase.co/functions/v1/pipeline-quality-enhance', body := '{"batch_size":24,"concurrency":6}'::jsonb, timeout_milliseconds := 170000);`,
     ],
-    // Ops refreshes (99991797020874).
+    // Ops refreshes (99991797023713).
     [
       'shared_mobility_refresh',
       'shared-mobility-refresh',
@@ -297,7 +297,7 @@ beforeAll(async () => {
         50000,
       ),
     ],
-    // Member messaging (99991797021105): two push jobs share one function.
+    // Member messaging (99991797023715): two push jobs share one function.
     [
       'push_realtime',
       'push-dispatcher',
@@ -308,7 +308,7 @@ beforeAll(async () => {
       'push-dispatcher',
       legacyCommand('push-dispatcher', '{"kind": "doc_expiry"}', 60000),
     ],
-    // Repair and backfill (99991797021687): two outxout jobs share a function.
+    // Repair and backfill (99991797023716): two outxout jobs share a function.
     [
       'outxout_official_dates_continue',
       'outxout-official-dates',
@@ -328,7 +328,7 @@ beforeAll(async () => {
         250000,
       ),
     ],
-    // DAG engine (99991797021885): the sole stepper for every pipeline.
+    // DAG engine (99991797023718): the sole stepper for every pipeline.
     [
       'workflow_dispatcher_1min',
       'workflow-dispatcher',
