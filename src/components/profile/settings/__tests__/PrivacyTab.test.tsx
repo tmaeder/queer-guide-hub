@@ -4,6 +4,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router';
 
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'u1' } }) }));
 
@@ -25,12 +26,9 @@ function withPrivacy(privacy_settings: Record<string, unknown>) {
 function renderTab(fd: never = formData, focusField?: string) {
   const onPrivacyChange = vi.fn();
   render(
-    <PrivacyTab
-      formData={fd}
-      hasPasskey={false}
-      onPrivacyChange={onPrivacyChange}
-      focusField={focusField}
-    />,
+    <MemoryRouter>
+      <PrivacyTab formData={fd} onPrivacyChange={onPrivacyChange} focusField={focusField} />
+    </MemoryRouter>,
   );
   return onPrivacyChange;
 }
@@ -55,6 +53,7 @@ describe('PrivacyTab', () => {
     expect(screen.queryByRole('switch', { name: /hanky/i })).toBeNull();
   });
 
+  // The switch lives in Security only; Privacy says its state and links there.
   it('similar members: implied (locked on) while the profile is visible to members', () => {
     renderTab();
     const sw = screen.getByRole('switch', { name: /members with things in common/i });
@@ -70,20 +69,19 @@ describe('PrivacyTab', () => {
     expect(onPrivacyChange).toHaveBeenCalledWith('show_in_similar', true);
   });
 
-  it('discreet notifications: off when absent, writes a boolean', async () => {
-    const onPrivacyChange = renderTab();
-    const sw = screen.getByRole('switch', { name: /discreet notifications/i });
-    expect(sw).toHaveAttribute('aria-checked', 'false');
-    await userEvent.click(sw);
-    expect(onPrivacyChange).toHaveBeenCalledWith('discreet_notifications', true);
+  it('discreet notifications: states off when absent and links to Security, with no switch', () => {
+    renderTab();
+    expect(screen.getByText(/Discreet notifications are off\./)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Change in Sign-in & security' })).toHaveAttribute(
+      'href',
+      '/settings/security',
+    );
+    expect(screen.queryByRole('switch', { name: /discreet notifications/i })).toBeNull();
   });
 
-  it('discreet notifications: shows on when stored true', () => {
+  it('discreet notifications: states on when stored true', () => {
     renderTab(withPrivacy({ profile_visibility: 'public', discreet_notifications: true }));
-    expect(screen.getByRole('switch', { name: /discreet notifications/i })).toHaveAttribute(
-      'aria-checked',
-      'true',
-    );
+    expect(screen.getByText(/Discreet notifications are on\./)).toBeInTheDocument();
   });
 
   it('the main question offers four levels and writes profile_visibility', async () => {

@@ -103,8 +103,8 @@ describe('IntimateDiscovery', () => {
     expect(screen.getByText('3 people')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Sam' }).getAttribute('href')).toBe('/user/a/dating');
     expect(screen.queryByText('42%')).not.toBeInTheDocument();
-    // Said once above the grid, not repeated on every tile.
-    expect(screen.getAllByText(/meets mutual requirements/i)).toHaveLength(1);
+    // Said once, on the count line, not repeated on every tile.
+    expect(screen.getAllByText(/meet mutual requirements/i)).toHaveLength(1);
     expect(screen.getByRole('button', { name: 'Like Sam' })).toHaveAttribute(
       'aria-pressed',
       'false',

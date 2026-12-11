@@ -1,3 +1,4 @@
+import { useUnsavedChanges } from '@/lib/unsavedChanges';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowUpDown, Dumbbell, Eye, Shirt } from '@/components/icons';
@@ -59,6 +60,12 @@ export function BodyProfileEditor() {
   const save = useSaveBodyProfile();
   const upsertIntimate = useUpsertIntimateProfile();
   const [draft, setDraft] = useState<BodyProfilePatch>({});
+  const dirty = Object.keys(draft).length > 0;
+  useUnsavedChanges(
+    'body-profile',
+    t('settings.sections.body.title', { defaultValue: 'Body & about' }),
+    dirty,
+  );
 
   if (isLoading) {
     return (
@@ -96,7 +103,6 @@ export function BodyProfileEditor() {
     } else set(patch);
   };
   const num = (v: string) => (v === '' ? null : Number(v));
-  const dirty = Object.keys(draft).length > 0;
   const checks = bodyChecks(merged);
   const blocked = checks.some((c) => c.level === 'error');
   const busy = save.isPending || upsertIntimate.isPending;

@@ -1,3 +1,4 @@
+import { useUnsavedChanges } from '@/lib/unsavedChanges';
 import { useState, type ComponentType, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -253,6 +254,12 @@ export function DatingMatchingEditor() {
   const [hankyDraft, setHankyDraft] = useState<Record<string, HankySide> | null>(null);
   const [feedback, setFeedback] = useState('');
   const settings = draft ?? data;
+  const dirty = draft !== null || hankyDraft !== null;
+  useUnsavedChanges(
+    'dating-matching',
+    t('settings.dating.legend', { defaultValue: 'Matching preferences' }),
+    dirty,
+  );
 
   const groupTitles: Record<(typeof GROUPS)[number]['id'], string> = {
     basics: t('settings.dating.groups.basics', { defaultValue: 'Basics' }),
@@ -371,7 +378,6 @@ export function DatingMatchingEditor() {
     setHankyDraft(next);
     setFeedback('');
   };
-  const dirty = draft !== null || hankyDraft !== null;
   const change = (patch: Partial<DatingMatchingSettings>) => {
     setDraft({ ...settings, ...patch });
     setFeedback('');

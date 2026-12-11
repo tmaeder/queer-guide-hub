@@ -10,22 +10,18 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { SwitchField } from './fields';
-import { PasskeyButton } from '@/components/auth/PasskeyButton';
-import { RemovePasskeyButton } from './RemovePasskeyButton';
+import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import type { ProfileFormData } from '@/types/profileForm';
 import {
   BellOff,
   Cake,
-  Mail,
   Eye,
   Fingerprint,
   Flag,
   History,
-  KeyRound,
   Link,
   PenLine,
   Rss,
-  Shield,
   User,
   Users,
   type LucideIcon,
@@ -91,10 +87,7 @@ const GROUPS: {
 
 interface PrivacyTabProps {
   formData: ProfileFormData;
-  hasPasskey: boolean;
   onPrivacyChange: (field: string, value: string | boolean) => void;
-  showVisibility?: boolean;
-  showSecurity?: boolean;
   focusField?: string;
 }
 
@@ -162,14 +155,7 @@ function LevelSelect({
   );
 }
 
-export function PrivacyTab({
-  formData,
-  hasPasskey,
-  onPrivacyChange,
-  showVisibility = true,
-  showSecurity = true,
-  focusField,
-}: PrivacyTabProps) {
+export function PrivacyTab({ formData, onPrivacyChange, focusField }: PrivacyTabProps) {
   const { t } = useTranslation();
   const groupText: Record<string, { label: string; description: string }> = {
     about_visibility: {
@@ -247,229 +233,178 @@ export function PrivacyTab({
 
   return (
     <div className="flex flex-col gap-6">
-      {showVisibility && (
-        <Card>
-          <CardHeader>
-            <CardTitle icon={Eye}>
-              {t('settings.privacy.title', { defaultValue: 'Who can see your profile' })}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="flex flex-col gap-4">
-              <div className="flex flex-col gap-1">
-                <LevelSelect
-                  id="profile_visibility"
-                  icon={User}
-                  label={t('settings.privacy.yourProfile', { defaultValue: 'Your profile' })}
-                  value={main}
-                  max="public"
-                  onChange={(v) => onPrivacyChange('profile_visibility', v)}
-                  describedBy={
-                    [onlyMe && 'profile_visibility-only-me', keptAbove && 'profile_visibility-kept']
-                      .filter(Boolean)
-                      .join(' ') || undefined
-                  }
-                />
-                {onlyMe && (
-                  <p id="profile_visibility-only-me" className="text-xs text-muted-foreground">
-                    {t('settings.privacy.onlyMeNote', {
-                      defaultValue: 'Members still see your username, avatar and join date.',
-                    })}
-                  </p>
-                )}
-                {keptAbove && (
-                  <p id="profile_visibility-kept" className="text-xs text-muted-foreground">
-                    {t('settings.privacy.keptNote', {
-                      defaultValue:
-                        'Fine-tune choices above this level are kept and apply again if you widen it.',
-                    })}
-                  </p>
-                )}
-              </div>
-
-              {!onlyMe && (
-                <section aria-labelledby="privacy-fine-tune" className="flex flex-col gap-4">
-                  <h4 id="privacy-fine-tune" className="text-sm font-medium">
-                    {t('settings.privacy.fineTune', { defaultValue: 'Fine-tune' })}
-                  </h4>
-                  {GROUPS.map((g) => (
-                    <LevelSelect
-                      key={g.id}
-                      id={g.id}
-                      icon={g.icon}
-                      label={groupText[g.id].label}
-                      description={groupText[g.id].description}
-                      value={groupValue(g.keys)}
-                      max={main}
-                      onChange={(v) => g.keys.forEach((k) => onPrivacyChange(k.key, v))}
-                    />
-                  ))}
-                </section>
-              )}
-
-              <p className="text-xs text-muted-foreground">
-                {t('settings.privacy.contactNever', {
-                  defaultValue:
-                    'Your email and phone number are never shown on your public profile.',
-                })}
-              </p>
-              {/* A switch that cannot apply is disabled only while off, so a stale "on" can still be turned off. */}
-              <SwitchField
-                id="activity_visibility"
-                icon={History}
-                label={t('settings.privacy.activity.label', {
-                  defaultValue: 'Show my recent activity',
-                })}
-                description={t('settings.privacy.activity.description', {
-                  defaultValue:
-                    'Check-ins, event RSVPs, groups you join, trips you start and similar updates, as a feed on your profile. Off by default.',
-                })}
-                checked={activityOn}
-                disabled={onlyMe && !activityOn}
-                note={activityNote}
-                onChange={(v) => onPrivacyChange('activity_visibility', v ? 'friends' : 'private')}
-              />
-              <SwitchField
-                id="decorate_avatar"
-                icon={Flag}
-                label={t('settings.privacy.decorate.label', { defaultValue: 'Decorate my avatar' })}
-                description={t('settings.privacy.decorate.description', {
-                  defaultValue:
-                    'Your flags as a ring around your avatar, wherever it shows, to whoever can see your flags. If you wear a hanky code, a pocket on your avatar too. Only other opted-in 18+ members see that.',
-                })}
-                checked={decorateOn}
-                disabled={onlyMe && !decorateOn}
-                note={
-                  onlyMe && !decorateOn
-                    ? t('settings.privacy.decorate.onlyYou', {
-                        defaultValue: 'Only you would see it.',
-                      })
-                    : undefined
+      <Card>
+        <CardHeader>
+          <CardTitle icon={Eye}>
+            {t('settings.privacy.title', { defaultValue: 'Who can see your profile' })}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1">
+              <LevelSelect
+                id="profile_visibility"
+                icon={User}
+                label={t('settings.privacy.yourProfile', { defaultValue: 'Your profile' })}
+                value={main}
+                max="public"
+                onChange={(v) => onPrivacyChange('profile_visibility', v)}
+                describedBy={
+                  [onlyMe && 'profile_visibility-only-me', keptAbove && 'profile_visibility-kept']
+                    .filter(Boolean)
+                    .join(' ') || undefined
                 }
-                onChange={(v) => onPrivacyChange('decorate_avatar', v)}
               />
-              <SwitchField
-                id="open_web"
-                icon={Rss}
-                label={t('settings.privacy.openWeb.label', { defaultValue: 'Open web' })}
-                description={t('settings.privacy.openWeb.description', {
-                  defaultValue:
-                    'Publish your public posts as an Atom feed and let fediverse apps find you as @handle@queer.guide. Posts with content warnings are never included.',
-                })}
-                checked={openWebOn}
-                disabled={main !== 'public' && !openWebOn}
-                note={
-                  main !== 'public' && !openWebOn
-                    ? t('settings.privacy.openWeb.needsEveryone', {
-                        defaultValue: 'Needs your profile set to Everyone.',
-                      })
-                    : undefined
-                }
-                onChange={(v) => onPrivacyChange('open_web', v)}
-              />
-              <SwitchField
-                id="show_in_similar"
-                icon={Users}
-                label={t('settings.privacy.similar.label', {
-                  defaultValue: 'Show me to members with things in common',
-                })}
-                description={t('settings.privacy.similar.description', {
-                  defaultValue:
-                    'Signed-in members who share vibes, languages, hobbies, a home city, groups or events with you see your name, avatar and what you share. Places, events and trips only ever show as a number. Off by default.',
-                })}
-                checked={similarOn}
-                disabled={similarImplied}
-                note={
-                  similarImplied
-                    ? t('settings.privacy.similar.implied', {
-                        defaultValue: 'On while members can see your profile.',
-                      })
-                    : undefined
-                }
-                onChange={(v) => onPrivacyChange('show_in_similar', v)}
-              />
-              <SwitchField
-                id="birthday_visibility"
-                icon={Cake}
-                label={t('settings.privacy.birthday.label', {
-                  defaultValue: 'Share birthday with friends',
-                })}
-                description={t('settings.privacy.birthday.description', {
-                  defaultValue:
-                    'Friends see the month and day on their hub calendar. Your birth year and age are never shown.',
-                })}
-                checked={ps.birthday_visibility === 'friends'}
-                onChange={(v) => onPrivacyChange('birthday_visibility', v ? 'friends' : 'private')}
-              />
-              <SwitchField
-                id="discreet_notifications"
-                icon={BellOff}
-                label={t('settings.privacy.discreet.label', {
-                  defaultValue: 'Discreet notifications',
-                })}
-                description={t('settings.privacy.discreet.description', {
-                  defaultValue:
-                    'Lock-screen notifications and emails say only “New notification”: no names, no message text, and emails come from a neutral sender. Open the app to see what it is.',
-                })}
-                checked={ps.discreet_notifications === true}
-                onChange={(v) => onPrivacyChange('discreet_notifications', v)}
-              />
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Security */}
-      {showSecurity && (
-        <Card>
-          <CardHeader>
-            <CardTitle icon={Shield}>
-              {t('settings.privacy.security.title', { defaultValue: 'Signing in' })}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-              <div>
-                <Label className="flex items-center gap-2.5">
-                  <KeyRound size={18} aria-hidden className="shrink-0 text-muted-foreground" />
-                  <span className="text-sm font-medium">
-                    {t('settings.privacy.passkey.label', {
-                      defaultValue: 'Passkey',
-                    })}
-                  </span>
-                </Label>
-                <p className="text-xs text-muted-foreground">
-                  {hasPasskey
-                    ? t('settings.privacy.passkey.on', {
-                        defaultValue: 'You can sign in with your face, fingerprint or device PIN.',
-                      })
-                    : t('settings.privacy.passkey.off', {
-                        defaultValue:
-                          'Add one to sign in with your face, fingerprint or device PIN instead of a password.',
-                      })}
+              {onlyMe && (
+                <p id="profile_visibility-only-me" className="text-xs text-muted-foreground">
+                  {t('settings.privacy.onlyMeNote', {
+                    defaultValue: 'Members still see your username, avatar and join date.',
+                  })}
                 </p>
-              </div>
-              <PasskeyButton mode="enroll" />
-              <RemovePasskeyButton />
+              )}
+              {keptAbove && (
+                <p id="profile_visibility-kept" className="text-xs text-muted-foreground">
+                  {t('settings.privacy.keptNote', {
+                    defaultValue:
+                      'Fine-tune choices above this level are kept and apply again if you widen it.',
+                  })}
+                </p>
+              )}
             </div>
-            <div className="mt-4">
-              <SwitchField
-                id="login_alerts"
-                icon={Mail}
-                label={t('settings.privacy.loginAlerts.label', {
-                  defaultValue: 'Email me about new sign-ins',
-                })}
-                description={t('settings.privacy.loginAlerts.description', {
-                  defaultValue:
-                    'When your account is signed in to from a device you have not used in 90 days. With discreet notifications on, the email says only “New notification”.',
-                })}
-                checked={ps.login_alerts !== false}
-                onChange={(v) => onPrivacyChange('login_alerts', v)}
-              />
-            </div>
-          </CardContent>
-        </Card>
-      )}
+
+            {!onlyMe && (
+              <section aria-labelledby="privacy-fine-tune" className="flex flex-col gap-4">
+                <h4 id="privacy-fine-tune" className="text-sm font-medium">
+                  {t('settings.privacy.fineTune', { defaultValue: 'Fine-tune' })}
+                </h4>
+                {GROUPS.map((g) => (
+                  <LevelSelect
+                    key={g.id}
+                    id={g.id}
+                    icon={g.icon}
+                    label={groupText[g.id].label}
+                    description={groupText[g.id].description}
+                    value={groupValue(g.keys)}
+                    max={main}
+                    onChange={(v) => g.keys.forEach((k) => onPrivacyChange(k.key, v))}
+                  />
+                ))}
+              </section>
+            )}
+
+            <p className="text-xs text-muted-foreground">
+              {t('settings.privacy.contactNever', {
+                defaultValue: 'Your email and phone number are never shown on your public profile.',
+              })}
+            </p>
+            {/* A switch that cannot apply is disabled only while off, so a stale "on" can still be turned off. */}
+            <SwitchField
+              id="activity_visibility"
+              icon={History}
+              label={t('settings.privacy.activity.label', {
+                defaultValue: 'Show my recent activity',
+              })}
+              description={t('settings.privacy.activity.description', {
+                defaultValue:
+                  'Check-ins, event RSVPs, groups you join, trips you start and similar updates, as a feed on your profile. Off by default.',
+              })}
+              checked={activityOn}
+              disabled={onlyMe && !activityOn}
+              note={activityNote}
+              onChange={(v) => onPrivacyChange('activity_visibility', v ? 'friends' : 'private')}
+            />
+            <SwitchField
+              id="decorate_avatar"
+              icon={Flag}
+              label={t('settings.privacy.decorate.label', { defaultValue: 'Decorate my avatar' })}
+              description={t('settings.privacy.decorate.description', {
+                defaultValue:
+                  'Your flags as a ring around your avatar, wherever it shows, to whoever can see your flags. If you wear a hanky code, a pocket on your avatar too. Only other opted-in 18+ members see that.',
+              })}
+              checked={decorateOn}
+              disabled={onlyMe && !decorateOn}
+              note={
+                onlyMe && !decorateOn
+                  ? t('settings.privacy.decorate.onlyYou', {
+                      defaultValue: 'Only you would see it.',
+                    })
+                  : undefined
+              }
+              onChange={(v) => onPrivacyChange('decorate_avatar', v)}
+            />
+            <SwitchField
+              id="open_web"
+              icon={Rss}
+              label={t('settings.privacy.openWeb.label', { defaultValue: 'Open web' })}
+              description={t('settings.privacy.openWeb.description', {
+                defaultValue:
+                  'Publish your public posts as an Atom feed and let fediverse apps find you as @handle@queer.guide. Posts with content warnings are never included.',
+              })}
+              checked={openWebOn}
+              disabled={main !== 'public' && !openWebOn}
+              note={
+                main !== 'public' && !openWebOn
+                  ? t('settings.privacy.openWeb.needsEveryone', {
+                      defaultValue: 'Needs your profile set to Everyone.',
+                    })
+                  : undefined
+              }
+              onChange={(v) => onPrivacyChange('open_web', v)}
+            />
+            <SwitchField
+              id="show_in_similar"
+              icon={Users}
+              label={t('settings.privacy.similar.label', {
+                defaultValue: 'Show me to members with things in common',
+              })}
+              description={t('settings.privacy.similar.description', {
+                defaultValue:
+                  'Signed-in members who share vibes, languages, hobbies, a home city, groups or events with you see your name, avatar and what you share. Places, events and trips only ever show as a number. Off by default.',
+              })}
+              checked={similarOn}
+              disabled={similarImplied}
+              note={
+                similarImplied
+                  ? t('settings.privacy.similar.implied', {
+                      defaultValue: 'On while members can see your profile.',
+                    })
+                  : undefined
+              }
+              onChange={(v) => onPrivacyChange('show_in_similar', v)}
+            />
+            <SwitchField
+              id="birthday_visibility"
+              icon={Cake}
+              label={t('settings.privacy.birthday.label', {
+                defaultValue: 'Share birthday with friends',
+              })}
+              description={t('settings.privacy.birthday.description', {
+                defaultValue:
+                  'Friends see the month and day on their hub calendar. Your birth year and age are never shown.',
+              })}
+              checked={ps.birthday_visibility === 'friends'}
+              onChange={(v) => onPrivacyChange('birthday_visibility', v ? 'friends' : 'private')}
+            />
+            <p className="flex items-start gap-2.5 text-sm">
+              <BellOff size={18} aria-hidden className="mt-0.5 shrink-0 text-muted-foreground" />
+              <span>
+                {ps.discreet_notifications === true
+                  ? t('settings.privacy.discreetStatus.on', {
+                      defaultValue: 'Discreet notifications are on.',
+                    })
+                  : t('settings.privacy.discreetStatus.off', {
+                      defaultValue: 'Discreet notifications are off.',
+                    })}{' '}
+                <LocalizedLink to="/settings/security" className="underline underline-offset-4">
+                  {t('settings.privacy.discreetStatus.change', {
+                    defaultValue: 'Change in Sign-in & security',
+                  })}
+                </LocalizedLink>
+              </span>
+            </p>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

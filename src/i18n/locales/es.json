@@ -2308,6 +2308,28 @@
     },
     "hankyInfo": {
       "more": "Más sobre el código del pañuelo"
+    },
+    "submissions": {
+      "empty": "Todavía no hay envíos.",
+      "notPublished": "No publicado:",
+      "status": {
+        "published": "publicado",
+        "approved": "aceptado",
+        "processing": "en proceso",
+        "pending": "pendiente",
+        "reviewing": "en revisión",
+        "needs_info": "faltan datos",
+        "rejected": "rechazado",
+        "duplicate": "duplicado",
+        "spam": "correo basura"
+      },
+      "reasons": {
+        "E_NO_LOCATION": "No se indicó ningún lugar. Añade un local, una dirección o una ciudad.",
+        "E_MISSING_START_DATE": "No se indicó ninguna fecha de inicio.",
+        "E_TITLE_TOO_SHORT": "El título es demasiado corto.",
+        "E_ENTITY_TYPE_MISMATCH": "No parece del tipo con el que lo enviaste.",
+        "generic": "No superó una comprobación automática."
+      }
     }
   },
   "groups": {
@@ -3798,7 +3820,8 @@
       "visible": "visibles",
       "upsellTitle": "Ver toda la comunidad",
       "upsellBody": "Aquí se muestran los perfiles públicos. Inicia sesión para ver biografías, ubicaciones, intereses y empezar una conversación.",
-      "signInToBrowse": "Inicia sesión para explorar"
+      "signInToBrowse": "Inicia sesión para explorar",
+      "filtersLabel": "Filtros de miembros"
     },
     "friends": {
       "eyebrow": "Comunidad",
@@ -3885,7 +3908,7 @@
   },
   "settings": {
     "push": {
-      "title": "Recordatorios de viaje",
+      "title": "Notificaciones push en este dispositivo",
       "body": "Recibe una notificación 30 minutos antes de cada reserva y cuando el pasaporte o visado esté por vencer.",
       "turnOn": "Activar",
       "turnOff": "Desactivar",
@@ -3905,13 +3928,10 @@
     "viewProfile": "Ver tu perfil",
     "sectionsLabel": "Secciones de configuración",
     "allSettings": "Toda la configuración",
-    "travel": {
-      "reviewSearch": "Revisar preferencias de búsqueda"
-    },
     "sections": {
       "profile": {
         "title": "Perfil",
-        "description": "Tu vibe, nombre, pronombres, bio y enlaces. Los datos se guardan automáticamente."
+        "description": "Tu vibe, nombre de usuario, nombre, pronombres, bio y enlaces. Los datos se guardan solos."
       },
       "identity": {
         "title": "Identidad",
@@ -3926,7 +3946,7 @@
       },
       "security": {
         "title": "Inicio de sesión y seguridad",
-        "description": "Tu usuario, passkey y contraseña."
+        "description": "Tu usuario, cómo inicias sesión, dónde tienes la sesión iniciada e interruptores de seguridad."
       },
       "notifications": {
         "title": "Notificaciones",
@@ -3937,8 +3957,8 @@
         "description": "Preferencias que ordenan lugares y viajes para ti, y tu buzón de reservas."
       },
       "data": {
-        "title": "Tus datos",
-        "description": "Descarga todo lo que guardamos sobre ti o elimina tu cuenta."
+        "title": "Tu cuenta",
+        "description": "Tu nivel de autenticidad, una descarga de todo lo que guardamos sobre ti y la eliminación de tu cuenta."
       },
       "avatar": {
         "title": "Tu avatar",
@@ -3950,10 +3970,6 @@
       "display": {
         "title": "Idioma y pantalla",
         "description": "Idioma, moneda, tema y accesibilidad."
-      },
-      "verification": {
-        "title": "Verificación",
-        "description": "Tu nivel de autenticidad y en qué se basa."
       }
     },
     "groups": {
@@ -3999,7 +4015,7 @@
       "setUp": "Configurar una app de autenticación"
     },
     "sessions": {
-      "title": "Dónde has iniciado sesión",
+      "title": "Inicios de sesión",
       "body": "Cierra la sesión de un dispositivo que ya no usas o que no reconoces. Puede seguir conectado hasta una hora.",
       "loading": "Cargando inicios de sesión",
       "error": "No se pudieron cargar tus inicios de sesión.",
@@ -4067,9 +4083,6 @@
         "label": "Notificaciones discretas",
         "description": "Las notificaciones en la pantalla de bloqueo y los correos solo dicen «New notification»: sin nombres, sin texto de mensajes, y los correos llegan desde un remitente neutral. Abre la app para ver de qué se trata."
       },
-      "security": {
-        "title": "Inicio de sesión"
-      },
       "passkey": {
         "label": "Llave de acceso",
         "on": "Puedes iniciar sesión con tu cara, tu huella o el PIN de tu dispositivo.",
@@ -4085,6 +4098,11 @@
       "loginAlerts": {
         "label": "Avisarme por correo de nuevos inicios de sesión",
         "description": "Cuando alguien inicia sesión en tu cuenta desde un dispositivo que no has usado en 90 días. Con las notificaciones discretas activadas, el correo solo dice «New notification»."
+      },
+      "discreetStatus": {
+        "on": "Las notificaciones discretas están activadas.",
+        "off": "Las notificaciones discretas están desactivadas.",
+        "change": "Cambiar en Inicio de sesión y seguridad"
       }
     },
     "identity": {
@@ -4422,7 +4440,8 @@
       },
       "saving": "Guardando…",
       "hide": "Ocultar (conservar datos)",
-      "show": "Mostrar perfil"
+      "show": "Mostrar perfil",
+      "unsavedLabel": "Perfil íntimo"
     },
     "body": {
       "loading": "Cargando perfil corporal",
@@ -4683,7 +4702,7 @@
       "vibeTitle": "Tu vibe y lo que buscas aquí",
       "descriptions": {
         "dating": "Elige a quién quieres conocer. Tus detalles íntimos opcionales solo se muestran a personas adultas que lo hayan activado.",
-        "body": "Tu complexión, tu rango de edad, tu estatura y unas líneas sobre ti. Forma parte del perfil íntimo 18+."
+        "body": "Tu complexión, tu estatura, tu peso, tus medidas y tus tallas de ropa. Privado salvo que lo muestres en tu perfil. La tienda usa tus tallas para filtrar productos."
       }
     },
     "moderation": {
@@ -4751,18 +4770,6 @@
       "confirm": "Confirma la nueva contraseña",
       "submit": "Actualizar contraseña"
     },
-    "mirror": {
-      "title": "Tus preferencias",
-      "description": "Lo que usamos para ordenar lugares, alojamientos y viajes para ti. Edita tus preferencias de viaje en Preferencias de viaje arriba; aquí puedes quitar cualquier cosa.",
-      "empty": "Aún no hay preferencias. Se van creando cuando <search>buscas</search> o planificas <trips>viajes</trips>.",
-      "budget": "Presupuesto",
-      "forgetBudget": "Olvidar la preferencia de presupuesto",
-      "accessibility": "Necesidades de accesibilidad",
-      "forgetNeed": "Olvidar {{need}}",
-      "accessibilityHint": "Solo tú las ves. Las usamos para ordenar y marcar lugares para ti, nunca en tu perfil.",
-      "travelPrefs": "Preferencias de viaje",
-      "edit": "Editar en Preferencias de viaje"
-    },
     "email": {
       "topics": {
         "newsletter": "Boletín",
@@ -4827,6 +4834,24 @@
       "title": "Notificaciones de publicaciones",
       "description": "Lo que aparece en tu bandeja. El correo se configura más abajo.",
       "error": "Ese cambio no se guardó. Inténtalo de nuevo."
+    },
+    "leave": {
+      "title": "¿Salir sin guardar?",
+      "body": "Tienes cambios sin guardar en: {{sections}}.",
+      "stay": "Seguir editando",
+      "discard": "Salir sin guardar"
+    },
+    "security": {
+      "overview": {
+        "title": "Mantenerte a salvo"
+      },
+      "methods": {
+        "title": "Métodos de inicio de sesión",
+        "password": "Contraseña"
+      },
+      "where": {
+        "title": "Dónde tienes la sesión iniciada"
+      }
     }
   },
   "map": {
@@ -7628,7 +7653,6 @@
       "profiles": "Perfiles",
       "map": "Mapa",
       "allCities": "Mostrar todas las ciudades",
-      "profilesIntro": "Miembros que participan, 18+. Toca un perfil para ver más.",
       "mapIntro": "Lugares de cruising y zonas aproximadas donde hay miembros en vivo."
     },
     "layers": {
@@ -7646,10 +7670,9 @@
     },
     "title": "Mapa queer de cruising",
     "safety": {
-      "health": "guía de salud sexual",
-      "body": "Se requiere consentimiento mutuo. Los lugares compartidos siguen perteneciendo a los no participantes. Consulte las leyes locales, proteja su privacidad y mantenga un plan de salida.",
-      "healthLead": "o revisar el",
-      "guide": "Lea la guía cruising"
+      "short": "Queda con consentimiento, revisa la ley local y ten un plan de salida.",
+      "guideShort": "Guía de cruising",
+      "healthShort": "Salud sexual"
     },
     "search": {
       "placeholder": "Buscar lugares, ciudades o países",
@@ -9069,5 +9092,13 @@
   "report": {
     "messageShareContext": "Esta conversación tiene cifrado de extremo a extremo. Tu denuncia comparte este mensaje y los {{count}} anteriores con nuestro equipo de moderación, nada más.",
     "includeContext": "Incluir los {{count}} mensajes anteriores"
+  },
+  "meetPeople": {
+    "views": {
+      "label": "Vista de personas",
+      "everyone": "Todos",
+      "dating": "Citas"
+    },
+    "datingLede": "Miembros que lo activaron, mayores de 18."
   }
 }

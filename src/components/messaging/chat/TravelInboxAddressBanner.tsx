@@ -49,7 +49,7 @@ export function TravelInboxAddressBanner() {
           {t('chat.itinerary.claimFirst', {
             defaultValue: 'Claim a username to get your forwarding address.',
           })}{' '}
-          <LocalizedLink to="/settings/security" className="underline">
+          <LocalizedLink to="/settings/profile?field=settings-username" className="underline">
             {t('chat.itinerary.claimLink', { defaultValue: 'Choose a username' })}
           </LocalizedLink>
         </p>

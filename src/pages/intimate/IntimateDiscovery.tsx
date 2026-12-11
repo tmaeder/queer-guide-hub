@@ -13,7 +13,6 @@ import {
   useIncomingLikeListener,
 } from '@/hooks/useIntimateMatches';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Heart, Layers, LayoutGrid, MapPin, Pencil } from '@/components/icons';
 import { LivePresenceControl } from '@/components/people/LivePresenceControl';
@@ -28,6 +27,7 @@ import { useToast } from '@/hooks/use-toast';
 import { JoyBurst } from '@/components/messaging/JoyBurst';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { PageLoadingState } from '@/components/layout/PageLoadingState';
+import { PersonPhoto, PersonTile } from '@/components/people/PersonTile';
 import { useKinkTaxonomy } from '@/hooks/useKinkTaxonomy';
 import { IntimateDiscoveryFilters } from '@/components/intimate/IntimateDiscoveryFilters';
 import { buildInterestOptions } from '@/lib/intimate/discoveryFilters';
@@ -196,17 +196,40 @@ export default function IntimateDiscovery({
     <DiscoveryShell embedded={embedded} className="relative">
       {matchJoy && <JoyBurst onDone={() => setMatchJoy(false)} />}
       <header className="mb-6 flex flex-col gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          {embedded ? (
-            <p className="text-sm font-semibold" aria-live="polite">
-              {loadingDisc
-                ? 'Finding people…'
-                : `${rankedCards.length} ${rankedCards.length === 1 ? 'person' : 'people'}`}
-            </p>
-          ) : (
-            <h1 className="text-2xl">Dating</h1>
-          )}
-          <div className="flex flex-wrap items-center gap-2">
+        {!embedded && <h1 className="text-2xl">Dating</h1>}
+        <IntimateDiscoveryFilters
+          roles={roles}
+          onRolesChange={setRoles}
+          interestOptions={interestOptions}
+          interestsLoading={kinkTaxonomyLoading}
+          interests={into}
+          onInterestsChange={setInto}
+          ages={ages}
+          onAgesChange={setAges}
+          bodies={bodies}
+          onBodiesChange={setBodies}
+          hanky={hanky}
+          onHankyChange={setHanky}
+        />
+        {/* One results bar under the filters: how many, then the view and
+            profile controls. On phones the secondary controls drop their text
+            (it stays as the accessible name) so the bar fits one line. */}
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <p className="m-0 text-sm" aria-live="polite">
+            {loadingDisc ? (
+              'Finding people…'
+            ) : (
+              <>
+                <span className="font-semibold">
+                  {`${rankedCards.length} ${rankedCards.length === 1 ? 'person' : 'people'}`}
+                </span>
+                {rankedCards.length > 0 && (
+                  <span className="text-muted-foreground"> · all meet mutual requirements</span>
+                )}
+              </>
+            )}
+          </p>
+          <div className="flex items-center gap-2">
             {matches.length > 0 && (
               <Button variant="soft" size="sm" asChild>
                 <LocalizedLink to="/messages?filter=matches">
@@ -226,8 +249,9 @@ export default function IntimateDiscovery({
                   role="tab"
                   aria-selected={viewMode === m}
                   onClick={() => setViewMode(m)}
+                  title={m === 'grid' ? 'Grid' : 'Deck'}
                   className={cn(
-                    'inline-flex min-h-9 items-center gap-2 rounded-badge px-4 text-13 font-semibold capitalize',
+                    'inline-flex min-h-9 items-center gap-2 rounded-badge px-2.5 text-13 font-semibold capitalize sm:px-4',
                     viewMode === m && 'bg-background',
                   )}
                 >
@@ -236,33 +260,19 @@ export default function IntimateDiscovery({
                   ) : (
                     <Layers size={14} aria-hidden />
                   )}
-                  {m}
+                  <span className="sr-only sm:not-sr-only">{m}</span>
                 </button>
               ))}
             </div>
             <Button variant="outline" size="sm" asChild>
-              <LocalizedLink to="/settings/dating" className="gap-2">
+              <LocalizedLink to="/settings/dating" className="gap-2" title="Edit dating profile">
                 <Pencil size={14} aria-hidden />
-                Edit profile
+                <span className="sr-only sm:not-sr-only">Edit profile</span>
               </LocalizedLink>
             </Button>
             <LiveButton />
           </div>
         </div>
-        <IntimateDiscoveryFilters
-          roles={roles}
-          onRolesChange={setRoles}
-          interestOptions={interestOptions}
-          interestsLoading={kinkTaxonomyLoading}
-          interests={into}
-          onInterestsChange={setInto}
-          ages={ages}
-          onAgesChange={setAges}
-          bodies={bodies}
-          onBodiesChange={setBodies}
-          hanky={hanky}
-          onHankyChange={setHanky}
-        />
         {usingSeeking && (
           <p className="flex flex-wrap items-center gap-x-2 text-13 text-muted-foreground">
             Filtered by who you're looking for.
@@ -325,25 +335,20 @@ export default function IntimateDiscovery({
           onPass={(id) => passMutation.mutate(id)}
         />
       ) : (
-        <>
-          <p className="mb-4 text-13 text-muted-foreground">
-            Everyone here meets mutual requirements.
-          </p>
-          <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
-            {rankedCards.map((c) => (
-              <DatingTile
-                key={c.user_id}
-                card={c}
-                hankyMatch={(hankyMatchById.get(c.user_id)?.size ?? 0) > 0}
-                liked={likedSet.has(c.user_id)}
-                matched={matchedSet.has(c.user_id)}
-                pending={likeMutation.isPending}
-                onLike={() => likeMutation.mutate(c.user_id)}
-                now={now}
-              />
-            ))}
-          </ul>
-        </>
+        <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
+          {rankedCards.map((c) => (
+            <DatingTile
+              key={c.user_id}
+              card={c}
+              hankyMatch={(hankyMatchById.get(c.user_id)?.size ?? 0) > 0}
+              liked={likedSet.has(c.user_id)}
+              matched={matchedSet.has(c.user_id)}
+              pending={likeMutation.isPending}
+              onLike={() => likeMutation.mutate(c.user_id)}
+              now={now}
+            />
+          ))}
+        </ul>
       )}
     </DiscoveryShell>
   );
@@ -371,78 +376,46 @@ function DatingTile({
 }) {
   const name = card.display_name ?? 'Member';
   const active = !!card.last_active_at && now - new Date(card.last_active_at).getTime() < ACTIVE_MS;
-  const meta = tileMeta(card);
   return (
-    <li className="group relative">
-      <Card className="flex h-full flex-col overflow-hidden p-0 transition-colors group-hover:bg-muted/40">
-        <div className="relative aspect-square bg-surface-container">
-          {card.avatar_url ? (
-            <img
-              src={card.avatar_url}
-              alt=""
-              loading="lazy"
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <div
-              className="flex h-full w-full items-center justify-center text-headline font-bold text-muted-foreground"
-              aria-hidden
-            >
-              {name.charAt(0).toUpperCase()}
-            </div>
-          )}
-          {hankyMatch && (
-            <span className="absolute bottom-1.5 left-1.5 rounded-badge bg-card/90 px-1.5 py-0.5 text-2xs font-bold uppercase tracking-wide shadow-soft">
-              Hanky match
+    <PersonTile
+      layout="photo"
+      name={name}
+      href={`/user/${card.user_id}/dating`}
+      meta={tileMeta(card)}
+      active={active}
+      media={
+        <PersonPhoto
+          name={name}
+          src={card.avatar_url}
+          badge={hankyMatch ? 'Hanky match' : undefined}
+        />
+      }
+      corner={
+        matched ? (
+          <span className="mr-1.5 mt-1.5 inline-block rounded-badge bg-foreground px-1.5 py-0.5 text-2xs font-bold uppercase text-background">
+            Match
+          </span>
+        ) : (
+          <Button
+            type="button"
+            size="icon"
+            variant="ghost"
+            onClick={onLike}
+            disabled={liked || pending}
+            aria-pressed={liked}
+            aria-label={liked ? `Liked ${name}` : `Like ${name}`}
+            // 44px hit area, 32px visible disc: a full-size disc covers half a
+            // three-column phone tile. A liked heart stays at full strength
+            // instead of the dimmed disabled look.
+            className="rounded-full hover:bg-transparent disabled:opacity-100"
+          >
+            <span className="flex size-8 items-center justify-center rounded-full bg-card/90 shadow-soft">
+              <Heart size={16} className={liked ? 'fill-track-pink' : undefined} aria-hidden />
             </span>
-          )}
-        </div>
-        {/* Always two lines (name, meta) so every tile in a row ends level. */}
-        <div className="flex min-w-0 flex-col gap-0.5 px-2 pb-2 pt-1.5">
-          <span className="flex min-w-0 items-center gap-1.5 text-13 font-bold leading-5">
-            {active && (
-              <span
-                className="h-2 w-2 shrink-0 rounded-full bg-foreground"
-                title="Active now"
-                aria-hidden
-              />
-            )}
-            <span className="truncate">{name}</span>
-          </span>
-          {active && <span className="sr-only">Active now</span>}
-          <span className="min-h-4 truncate text-xs leading-4 text-muted-foreground">{meta}</span>
-        </div>
-      </Card>
-      {/* Card-wide link: overlay sibling, never a wrapper (nested-interactive). */}
-      <LocalizedLink
-        to={`/user/${card.user_id}/dating`}
-        aria-label={name}
-        className="absolute inset-0 rounded-container no-underline focus-visible:ring-2 focus-visible:ring-ring"
-      />
-      {matched ? (
-        <span className="absolute right-1.5 top-1.5 z-10 rounded-badge bg-foreground px-1.5 py-0.5 text-2xs font-bold uppercase text-background">
-          Match
-        </span>
-      ) : (
-        <Button
-          type="button"
-          size="icon"
-          variant="ghost"
-          onClick={onLike}
-          disabled={liked || pending}
-          aria-pressed={liked}
-          aria-label={liked ? `Liked ${name}` : `Like ${name}`}
-          // 44px hit area, 32px visible disc: a full-size disc covers half a
-          // three-column phone tile. A liked heart stays at full strength
-          // instead of the dimmed disabled look.
-          className="absolute right-0 top-0 z-10 rounded-full hover:bg-transparent disabled:opacity-100"
-        >
-          <span className="flex size-8 items-center justify-center rounded-full bg-card/90 shadow-soft">
-            <Heart size={16} className={liked ? 'fill-track-pink' : undefined} aria-hidden />
-          </span>
-        </Button>
-      )}
-    </li>
+          </Button>
+        )
+      }
+    />
   );
 }
 

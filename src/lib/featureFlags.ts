@@ -41,7 +41,7 @@ export const VENUES_V2_ENABLED = (() => {
 // any environment that still sets them.
 
 // ASSOCIATION_MEMBERSHIP_ENABLED — online membership of Verein Querverbindung, the association behind Queer Guide
-// (/verein, /settings/membership, /admin/verein). OFF by default: membership fees
+// (/verein, the membership card in /settings/data, /admin/verein). OFF by default: membership fees
 // must go to the association's own Stripe account, which does not exist yet.
 // Set VITE_ASSOCIATION_MEMBERSHIP=true together with the edge-function env
 // ASSOCIATION_MEMBERSHIP_ENABLED=true and STRIPE_ASSOCIATION_* secrets.

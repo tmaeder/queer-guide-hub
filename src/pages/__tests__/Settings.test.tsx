@@ -6,16 +6,23 @@ import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-rou
 const state = vi.hoisted(() => ({
   user: { id: 'u1' } as { id: string } | null,
   savePending: vi.fn(),
+  dirty: false,
 }));
 
 vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (_key: string, fallback?: string) => fallback ?? _key }),
+  useTranslation: () => ({
+    t: (key: string, fallback?: string | { defaultValue?: string; sections?: string }) =>
+      typeof fallback === 'object'
+        ? (fallback.defaultValue ?? key).replace('{{sections}}', fallback.sections ?? '')
+        : (fallback ?? key),
+  }),
 }));
 vi.mock('@/hooks/useMeta', () => ({ useMeta: () => {} }));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: state.user, loading: false }) }));
 vi.mock('@/hooks/useLocalizedNavigate', () => ({ useLocalizedNavigate: () => useNavigate() }));
 vi.mock('@/components/profile/ProfileEditor', async () => {
   const { useImperativeHandle } = await import('react');
+  const { useUnsavedChanges } = await import('@/lib/unsavedChanges');
   return {
     default: function FakeEditor({
       section,
@@ -25,6 +32,8 @@ vi.mock('@/components/profile/ProfileEditor', async () => {
       editorRef: React.Ref<unknown>;
     }) {
       useImperativeHandle(editorRef, () => ({ savePending: state.savePending }));
+      // Stands in for a card with its own Save button (dating, body, travel…).
+      useUnsavedChanges('fake-card', 'Matching preferences', state.dirty);
       return <div data-testid="editor">{section}</div>;
     },
   };
@@ -61,6 +70,7 @@ describe('settings page', () => {
   beforeEach(() => {
     state.user = { id: 'u1' };
     state.savePending.mockReset().mockResolvedValue(true);
+    state.dirty = false;
   });
 
   it('lists every section and opens the requested one', async () => {
@@ -106,10 +116,42 @@ describe('settings page', () => {
     expect(screen.getByTestId('location').textContent).toBe('/settings/profile');
   });
 
+  it('asks before discarding a card that has unsaved changes', async () => {
+    state.dirty = true;
+    renderAt('/settings/dating');
+    await screen.findByTestId('editor');
+    fireEvent.click(screen.getByRole('link', { name: /Travel/ }));
+    const dialog = await screen.findByRole('alertdialog');
+    expect(dialog).toHaveTextContent('You have unsaved changes in: Matching preferences.');
+    expect(screen.getByTestId('location').textContent).toBe('/settings/dating');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Keep editing' }));
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+    expect(screen.getByTestId('location').textContent).toBe('/settings/dating');
+
+    fireEvent.click(screen.getByRole('link', { name: /Travel/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Leave without saving' }));
+    await waitFor(() =>
+      expect(screen.getByTestId('location').textContent).toBe('/settings/travel'),
+    );
+  });
+
+  it('asks before the mobile back link drops unsaved changes too', async () => {
+    state.dirty = true;
+    renderAt('/settings/dating');
+    await screen.findByTestId('editor');
+    fireEvent.click(screen.getByRole('link', { name: 'All settings' }));
+    expect(await screen.findByRole('alertdialog')).toBeTruthy();
+    expect(screen.getByTestId('location').textContent).toBe('/settings/dating');
+  });
+
   it.each([
     ['/settings?section=account', '/settings/security'],
     ['/settings?tab=dating', '/settings/dating'],
     ['/settings/account', '/settings/security'],
+    ['/settings/verification', '/settings/data'],
+    ['/settings?section=membership', '/settings/data'],
+    ['/settings?section=username', '/settings/profile'],
   ])('maps the legacy %s link to %s', async (source, target) => {
     renderAt(source);
     await waitFor(() => expect(screen.getByTestId('location').textContent).toBe(target));

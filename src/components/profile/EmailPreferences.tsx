@@ -1,3 +1,4 @@
+import { useUnsavedChanges } from '@/lib/unsavedChanges';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/integrations/supabase/client';
@@ -128,6 +129,13 @@ export function EmailPreferences() {
   const [subscription, setSubscription] = useState<Subscription | null>(null),
     [selected, setSelected] = useState<string[]>([]);
   const [delivery, setDelivery] = useState<DeliveryPreferences>(defaultDelivery);
+  // Last values the server confirmed. A difference is an unsaved change.
+  const [savedDelivery, setSavedDelivery] = useState<DeliveryPreferences>(defaultDelivery);
+  const [savedTopics, setSavedTopics] = useState<string[]>([]);
+  const dirty =
+    JSON.stringify(delivery) !== JSON.stringify(savedDelivery) ||
+    [...selected].sort().join() !== [...savedTopics].sort().join();
+  useUnsavedChanges('email-preferences', t('emailPreferences.title', 'Email updates'), dirty);
   const [deliveryConflict, setDeliveryConflict] = useState(false);
   const [loading, setLoading] = useState(true),
     [error, setError] = useState(false),
@@ -139,10 +147,13 @@ export function EmailPreferences() {
       if (r.error) throw r.error;
       setSubscription(r.data.subscription);
       if (!preserveActivity) {
-        setDelivery({ ...defaultDelivery, ...r.data.delivery_preferences });
+        const loaded = { ...defaultDelivery, ...r.data.delivery_preferences };
+        setDelivery(loaded);
+        setSavedDelivery(loaded);
         setDeliveryConflict(false);
       }
       setSelected(r.data.subscription?.topics ?? []);
+      setSavedTopics(r.data.subscription?.topics ?? []);
       setError(false);
     } catch {
       setError(true);
@@ -189,7 +200,9 @@ export function EmailPreferences() {
         if (r.error.context?.status === 409) setDeliveryConflict(true);
         throw r.error;
       }
-      setDelivery({ ...defaultDelivery, ...r.data.delivery_preferences });
+      const saved = { ...defaultDelivery, ...r.data.delivery_preferences };
+      setDelivery(saved);
+      setSavedDelivery(saved);
       toast.success(t('emailPreferences.saved', 'Email preferences saved'));
     } catch {
       toast.error(

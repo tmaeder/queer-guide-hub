@@ -33,7 +33,6 @@ The 12 sections are not the main problem. The problems are below.
 | Two-factor on/off | Security overview **and** the 2FA card | `SecurityOverview.tsx`, `TwoFactorSettings.tsx` |
 | Other sign-ins / devices | overview count line **and** the sessions card **and** the devices card | `SecurityOverview.tsx`, `SignedInSessions.tsx`, `MessageDevicesSettings.tsx` |
 | Budget, accessibility needs | the travel editor **and** `PreferencesMirrorCard` on the same page, whose links say "Edit in Travel preferences" and point at the page you are on | `TravelPreferencesEditor.tsx`, `PreferencesMirrorCard.tsx` |
-| Age | date of birth (Profile) **and** "Your age" step (Dating), already derived from the date of birth | `BasicInfoTab.tsx`, `IntimateTab.tsx:64` |
 | "I am 18 or older" | three separate confirmations: dating discovery, intimate profile, "Show adult content" | `DatingMatchingEditor.tsx:446`, `IntimateTab.tsx` (`consent_18plus_at`), `ModerationSettings.tsx:77` |
 | Where you live | "City, country" free text (Profile) **and** "Home city" picker (Travel), which pre-fills from the first | `BasicInfoTab.tsx`, `TravelPreferencesEditor.tsx` |
 
@@ -111,7 +110,8 @@ data; Privacy shows its state (see Privacy).
 **Dating & 18+** — one page, one save model:
 1. Status line: "Dating discovery: on/off · Intimate profile: visible/hidden".
 2. Who you want to meet (matching rules).
-3. Your intimate profile. The "Your age" step disappears when a date of birth is known (it is derived).
+3. Your intimate profile. (Its "Your age" step already shows the band read-only when a date of birth
+   is known; an earlier draft of this plan listed it as a duplicate question, which it is not.)
 4. One Save bar for the page, not two.
 
 ### Preferences
@@ -177,6 +177,10 @@ tier progress), membership (when the flag is on), download your data, delete acc
 
 ## Phases
 
+Status: P0 shipped in #6457. P1 in progress. The Account section keeps the `/settings/data` slug:
+`/settings/account` already redirects to Security for old username/password links, so reusing that
+name would send those links to the wrong place.
+
 **P0 — bugs, no visual change** (small, ship first)
 - A: show the save status line on Security, or switch its toggles to save-on-change.
 - B: a shared "unsaved changes" registry that `Settings.tsx` flushes or confirms before switching
@@ -188,7 +192,6 @@ tier progress), membership (when the flag is on), download your data, delete acc
 - Delete `PreferencesMirrorCard`; move vibes & languages into the travel editor.
 - Security 8 → 4 cards; discreet notifications in one place, linked from Privacy and Notifications.
 - Username to Profile.
-- Hide "Your age" when a date of birth is known.
 - Merge Verification, Your data, Association into Account (with redirects).
 
 **P2 — consistent saving and the overviews**
