@@ -2308,6 +2308,28 @@
     },
     "hankyInfo": {
       "more": "ハンキーコードについて詳しく"
+    },
+    "submissions": {
+      "empty": "まだ投稿はありません。",
+      "notPublished": "公開されていません：",
+      "status": {
+        "published": "公開済み",
+        "approved": "承認済み",
+        "processing": "処理中",
+        "pending": "保留中",
+        "reviewing": "審査中",
+        "needs_info": "情報不足",
+        "rejected": "却下",
+        "duplicate": "重複",
+        "spam": "スパム"
+      },
+      "reasons": {
+        "E_NO_LOCATION": "場所が指定されていません。会場、住所、または都市を追加してください。",
+        "E_MISSING_START_DATE": "開始日が指定されていません。",
+        "E_TITLE_TOO_SHORT": "タイトルが短すぎます。",
+        "E_ENTITY_TYPE_MISMATCH": "投稿時に選んだ種類と一致していないようです。",
+        "generic": "自動チェックに通りませんでした。"
+      }
     }
   },
   "groups": {

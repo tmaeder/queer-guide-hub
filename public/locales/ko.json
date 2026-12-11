@@ -2308,6 +2308,28 @@
     },
     "hankyInfo": {
       "more": "행키 코드에 대해 더 알아보기"
+    },
+    "submissions": {
+      "empty": "아직 제출한 항목이 없습니다.",
+      "notPublished": "게시되지 않음:",
+      "status": {
+        "published": "게시됨",
+        "approved": "승인됨",
+        "processing": "처리 중",
+        "pending": "대기 중",
+        "reviewing": "검토 중",
+        "needs_info": "정보 부족",
+        "rejected": "거절됨",
+        "duplicate": "중복",
+        "spam": "스팸"
+      },
+      "reasons": {
+        "E_NO_LOCATION": "장소가 입력되지 않았습니다. 장소, 주소 또는 도시를 추가하세요.",
+        "E_MISSING_START_DATE": "시작 날짜가 입력되지 않았습니다.",
+        "E_TITLE_TOO_SHORT": "제목이 너무 짧습니다.",
+        "E_ENTITY_TYPE_MISMATCH": "제출할 때 선택한 유형과 맞지 않는 것 같습니다.",
+        "generic": "자동 검사를 통과하지 못했습니다."
+      }
     }
   },
   "groups": {

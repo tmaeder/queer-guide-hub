@@ -2340,6 +2340,28 @@
     },
     "hankyInfo": {
       "more": "Подробнее о коде платков"
+    },
+    "submissions": {
+      "empty": "Пока нет заявок.",
+      "notPublished": "Не опубликовано:",
+      "status": {
+        "published": "опубликовано",
+        "approved": "принято",
+        "processing": "в обработке",
+        "pending": "ожидает",
+        "reviewing": "на проверке",
+        "needs_info": "нужны данные",
+        "rejected": "отклонено",
+        "duplicate": "дубликат",
+        "spam": "спам"
+      },
+      "reasons": {
+        "E_NO_LOCATION": "Место не указано. Добавьте заведение, адрес или город.",
+        "E_MISSING_START_DATE": "Дата начала не указана.",
+        "E_TITLE_TOO_SHORT": "Название слишком короткое.",
+        "E_ENTITY_TYPE_MISMATCH": "Это не похоже на выбранный вами тип.",
+        "generic": "Не прошло автоматическую проверку."
+      }
     }
   },
   "groups": {

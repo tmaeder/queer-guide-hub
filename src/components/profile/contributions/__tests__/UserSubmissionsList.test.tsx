@@ -1,5 +1,9 @@
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { cleanup, render, screen } from '@testing-library/react';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { createInstance } from 'i18next';
+import { I18nextProvider } from 'react-i18next';
+import en from '@/i18n/locales/en.json';
+import de from '@/i18n/locales/de.json';
 import { describeRejection } from '@/lib/submissionRejectionReasons';
 
 const submissions = [
@@ -48,32 +52,68 @@ vi.mock('@/hooks/useSubmissionRejectionReasons', () => ({
 
 import { UserSubmissionsList } from '../UserSubmissionsList';
 
+const i18n = createInstance();
+beforeAll(async () => {
+  await i18n.init({
+    lng: 'en',
+    fallbackLng: 'en',
+    resources: { en: { translation: en }, de: { translation: de } },
+    interpolation: { escapeValue: false },
+  });
+});
+afterEach(async () => {
+  cleanup();
+  await i18n.changeLanguage('en');
+});
+
+const renderList = () =>
+  render(
+    <I18nextProvider i18n={i18n}>
+      <UserSubmissionsList />
+    </I18nextProvider>,
+  );
+
 describe('UserSubmissionsList rejection reasons', () => {
   it('shows the failed check when no reviewer note exists', () => {
-    render(<UserSubmissionsList />);
+    renderList();
     expect(screen.getByText('Not published:')).toBeInTheDocument();
     expect(screen.getAllByText(/No location was given/)).toHaveLength(1);
   });
 
   it('prefers the reviewer note over the automatic check', () => {
-    render(<UserSubmissionsList />);
+    renderList();
     expect(screen.getByText('Already listed.')).toBeInTheDocument();
+  });
+
+  it('renders the reason, status and type in German', async () => {
+    await i18n.changeLanguage('de');
+    renderList();
+    expect(screen.getByText('Nicht veröffentlicht:')).toBeInTheDocument();
+    expect(screen.getByText(/Es wurde kein Ort angegeben/)).toBeInTheDocument();
+    expect(screen.getAllByText('abgelehnt')).toHaveLength(2);
+    expect(screen.getByText('veröffentlicht')).toBeInTheDocument();
+    expect(screen.getAllByText(/Veranstaltung/).length).toBeGreaterThan(0);
   });
 });
 
 describe('describeRejection', () => {
-  it('maps known codes, falls back to the registry title, then to a generic line', () => {
-    expect(
-      describeRejection([
-        { code: 'E_MISSING_START_DATE', title: 'x' },
-        { code: 'E_UNKNOWN', title: 'Some registry title' },
-        { code: 'E_NOTHING', title: null },
-        { code: 'E_MISSING_START_DATE', title: 'x' },
-      ]),
-    ).toEqual([
+  const rows = [
+    { code: 'E_MISSING_START_DATE', title: 'x' },
+    { code: 'E_UNKNOWN', title: 'Some registry title' },
+    { code: 'E_NOTHING', title: null },
+    { code: 'E_MISSING_START_DATE', title: 'x' },
+  ];
+
+  it('uses the registry title for an unlisted code only in English', async () => {
+    expect(describeRejection(rows, i18n.t, 'en')).toEqual([
       'No start date was given.',
       'Some registry title.',
       'It failed an automatic check.',
+    ]);
+    await i18n.changeLanguage('de');
+    expect(describeRejection(rows, i18n.t, 'de')).toEqual([
+      'Es wurde kein Startdatum angegeben.',
+      'Es hat eine automatische Prüfung nicht bestanden.',
     ]);
   });
 });

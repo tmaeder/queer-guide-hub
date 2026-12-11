@@ -2308,6 +2308,28 @@
     },
     "hankyInfo": {
       "more": "Mais sobre o código do lenço"
+    },
+    "submissions": {
+      "empty": "Ainda não há envios.",
+      "notPublished": "Não publicado:",
+      "status": {
+        "published": "publicado",
+        "approved": "aceite",
+        "processing": "em processamento",
+        "pending": "pendente",
+        "reviewing": "em análise",
+        "needs_info": "faltam dados",
+        "rejected": "rejeitado",
+        "duplicate": "duplicado",
+        "spam": "indesejado"
+      },
+      "reasons": {
+        "E_NO_LOCATION": "Não foi indicado nenhum local. Adiciona um espaço, uma morada ou uma cidade.",
+        "E_MISSING_START_DATE": "Não foi indicada nenhuma data de início.",
+        "E_TITLE_TOO_SHORT": "O título é demasiado curto.",
+        "E_ENTITY_TYPE_MISMATCH": "Não parece ser do tipo com que o enviaste.",
+        "generic": "Não passou numa verificação automática."
+      }
     }
   },
   "groups": {

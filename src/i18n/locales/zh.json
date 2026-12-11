@@ -2308,6 +2308,28 @@
     },
     "hankyInfo": {
       "more": "了解手帕暗号"
+    },
+    "submissions": {
+      "empty": "还没有提交内容。",
+      "notPublished": "未发布：",
+      "status": {
+        "published": "已发布",
+        "approved": "已接受",
+        "processing": "处理中",
+        "pending": "待处理",
+        "reviewing": "审核中",
+        "needs_info": "缺少信息",
+        "rejected": "已拒绝",
+        "duplicate": "重复",
+        "spam": "垃圾信息"
+      },
+      "reasons": {
+        "E_NO_LOCATION": "未提供地点。请添加场所、地址或城市。",
+        "E_MISSING_START_DATE": "未提供开始日期。",
+        "E_TITLE_TOO_SHORT": "标题太短。",
+        "E_ENTITY_TYPE_MISMATCH": "这似乎与你提交时选择的类型不符。",
+        "generic": "未通过自动检查。"
+      }
     }
   },
   "groups": {

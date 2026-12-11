@@ -2314,6 +2314,28 @@
     },
     "hankyInfo": {
       "more": "المزيد عن رمز المناديل"
+    },
+    "submissions": {
+      "empty": "لا توجد مساهمات بعد.",
+      "notPublished": "لم يُنشر:",
+      "status": {
+        "published": "منشور",
+        "approved": "مقبول",
+        "processing": "قيد المعالجة",
+        "pending": "قيد الانتظار",
+        "reviewing": "قيد المراجعة",
+        "needs_info": "معلومات ناقصة",
+        "rejected": "مرفوض",
+        "duplicate": "مكرر",
+        "spam": "رسالة مزعجة"
+      },
+      "reasons": {
+        "E_NO_LOCATION": "لم يُذكر أي موقع. أضف مكانًا أو عنوانًا أو مدينة.",
+        "E_MISSING_START_DATE": "لم يُذكر تاريخ البدء.",
+        "E_TITLE_TOO_SHORT": "العنوان قصير جدًا.",
+        "E_ENTITY_TYPE_MISMATCH": "لا يبدو أنه من النوع الذي أرسلته به.",
+        "generic": "لم يجتز فحصًا تلقائيًا."
+      }
     }
   },
   "groups": {

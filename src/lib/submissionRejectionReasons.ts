@@ -1,25 +1,31 @@
+import type { TFunction } from 'i18next';
+
 /**
  * Submitter-facing wording for the validator codes that reject a community
- * submission. The admin registry (`pipeline_explanations`) is written for
- * operators, so its title is only the fallback for a code not listed here.
+ * submission, from `profile.submissions.reasons.<CODE>` in the locale files.
+ * The admin registry title (`pipeline_explanations`) is English operator text,
+ * so it is only used for an unlisted code in English; every other language
+ * gets the generic line.
  */
-const REASONS: Record<string, string> = {
-  E_NO_LOCATION: 'No location was given. Add a venue, an address or a city.',
-  E_MISSING_START_DATE: 'No start date was given.',
-  E_TITLE_TOO_SHORT: 'The title is too short.',
-  E_ENTITY_TYPE_MISMATCH: 'This does not look like the type you submitted it as.',
-};
-
 export interface RejectionReasonRow {
   code: string;
   title: string | null;
 }
 
 /** One line per failed check, in the order the validator reported them. */
-export function describeRejection(rows: RejectionReasonRow[]): string[] {
+export function describeRejection(
+  rows: RejectionReasonRow[],
+  t: TFunction,
+  language: string,
+): string[] {
   const out: string[] = [];
   for (const r of rows) {
-    const line = REASONS[r.code] ?? (r.title ? `${r.title}.` : 'It failed an automatic check.');
+    const known = t(`profile.submissions.reasons.${r.code}`, { defaultValue: '' });
+    const line =
+      known ||
+      (language.startsWith('en') && r.title
+        ? `${r.title}.`
+        : t('profile.submissions.reasons.generic'));
     if (!out.includes(line)) out.push(line);
   }
   return out;

@@ -2308,6 +2308,28 @@
     },
     "hankyInfo": {
       "more": "Más sobre el código del pañuelo"
+    },
+    "submissions": {
+      "empty": "Todavía no hay envíos.",
+      "notPublished": "No publicado:",
+      "status": {
+        "published": "publicado",
+        "approved": "aceptado",
+        "processing": "en proceso",
+        "pending": "pendiente",
+        "reviewing": "en revisión",
+        "needs_info": "faltan datos",
+        "rejected": "rechazado",
+        "duplicate": "duplicado",
+        "spam": "correo basura"
+      },
+      "reasons": {
+        "E_NO_LOCATION": "No se indicó ningún lugar. Añade un local, una dirección o una ciudad.",
+        "E_MISSING_START_DATE": "No se indicó ninguna fecha de inicio.",
+        "E_TITLE_TOO_SHORT": "El título es demasiado corto.",
+        "E_ENTITY_TYPE_MISMATCH": "No parece del tipo con el que lo enviaste.",
+        "generic": "No superó una comprobación automática."
+      }
     }
   },
   "groups": {
