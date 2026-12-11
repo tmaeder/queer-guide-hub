@@ -7636,7 +7636,6 @@
       "profiles": "Perfis",
       "map": "Mapa",
       "allCities": "Mostrar todas as cidades",
-      "profilesIntro": "Membros participantes, 18+. Toque num perfil para ver mais.",
       "mapIntro": "Locais de cruising e áreas aproximadas onde há membros ao vivo."
     },
     "layers": {
@@ -7659,10 +7658,9 @@
       "label": "Resultados cruising"
     },
     "safety": {
-      "healthLead": "ou revise o",
-      "health": "guia de saúde sexual",
-      "guide": "Leia o guia cruising",
-      "body": "É necessário consentimento mútuo. Os lugares partilhados continuam a pertencer a não participantes. Verifique a legislação local, proteja sua privacidade e mantenha um plano de saída."
+      "short": "Encontre-se com consentimento, verifique a lei local e tenha um plano de saída.",
+      "guideShort": "Guia de cruising",
+      "healthShort": "Saúde sexual"
     },
     "selectedArea_one": "Mostrando perfis de namoro em torno de {{city}}. A bolha representa a pessoa ativa {{count}} sem revelar as posições exatas.",
     "search": {
@@ -9083,6 +9081,7 @@
       "label": "Vista de pessoas",
       "everyone": "Todos",
       "dating": "Encontros"
-    }
+    },
+    "datingLede": "Membros que aderiram, maiores de 18."
   }
 }

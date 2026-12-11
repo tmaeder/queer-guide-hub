@@ -196,17 +196,40 @@ export default function IntimateDiscovery({
     <DiscoveryShell embedded={embedded} className="relative">
       {matchJoy && <JoyBurst onDone={() => setMatchJoy(false)} />}
       <header className="mb-6 flex flex-col gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          {embedded ? (
-            <p className="text-sm font-semibold" aria-live="polite">
-              {loadingDisc
-                ? 'Finding people…'
-                : `${rankedCards.length} ${rankedCards.length === 1 ? 'person' : 'people'}`}
-            </p>
-          ) : (
-            <h1 className="text-2xl">Dating</h1>
-          )}
-          <div className="flex flex-wrap items-center gap-2">
+        {!embedded && <h1 className="text-2xl">Dating</h1>}
+        <IntimateDiscoveryFilters
+          roles={roles}
+          onRolesChange={setRoles}
+          interestOptions={interestOptions}
+          interestsLoading={kinkTaxonomyLoading}
+          interests={into}
+          onInterestsChange={setInto}
+          ages={ages}
+          onAgesChange={setAges}
+          bodies={bodies}
+          onBodiesChange={setBodies}
+          hanky={hanky}
+          onHankyChange={setHanky}
+        />
+        {/* One results bar under the filters: how many, then the view and
+            profile controls. On phones the secondary controls drop their text
+            (it stays as the accessible name) so the bar fits one line. */}
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <p className="m-0 text-sm" aria-live="polite">
+            {loadingDisc ? (
+              'Finding people…'
+            ) : (
+              <>
+                <span className="font-semibold">
+                  {`${rankedCards.length} ${rankedCards.length === 1 ? 'person' : 'people'}`}
+                </span>
+                {rankedCards.length > 0 && (
+                  <span className="text-muted-foreground"> · all meet mutual requirements</span>
+                )}
+              </>
+            )}
+          </p>
+          <div className="flex items-center gap-2">
             {matches.length > 0 && (
               <Button variant="soft" size="sm" asChild>
                 <LocalizedLink to="/messages?filter=matches">
@@ -226,8 +249,9 @@ export default function IntimateDiscovery({
                   role="tab"
                   aria-selected={viewMode === m}
                   onClick={() => setViewMode(m)}
+                  title={m === 'grid' ? 'Grid' : 'Deck'}
                   className={cn(
-                    'inline-flex min-h-9 items-center gap-2 rounded-badge px-4 text-13 font-semibold capitalize',
+                    'inline-flex min-h-9 items-center gap-2 rounded-badge px-2.5 text-13 font-semibold capitalize sm:px-4',
                     viewMode === m && 'bg-background',
                   )}
                 >
@@ -236,33 +260,19 @@ export default function IntimateDiscovery({
                   ) : (
                     <Layers size={14} aria-hidden />
                   )}
-                  {m}
+                  <span className="sr-only sm:not-sr-only">{m}</span>
                 </button>
               ))}
             </div>
             <Button variant="outline" size="sm" asChild>
-              <LocalizedLink to="/settings/dating" className="gap-2">
+              <LocalizedLink to="/settings/dating" className="gap-2" title="Edit dating profile">
                 <Pencil size={14} aria-hidden />
-                Edit profile
+                <span className="sr-only sm:not-sr-only">Edit profile</span>
               </LocalizedLink>
             </Button>
             <LiveButton />
           </div>
         </div>
-        <IntimateDiscoveryFilters
-          roles={roles}
-          onRolesChange={setRoles}
-          interestOptions={interestOptions}
-          interestsLoading={kinkTaxonomyLoading}
-          interests={into}
-          onInterestsChange={setInto}
-          ages={ages}
-          onAgesChange={setAges}
-          bodies={bodies}
-          onBodiesChange={setBodies}
-          hanky={hanky}
-          onHankyChange={setHanky}
-        />
         {usingSeeking && (
           <p className="flex flex-wrap items-center gap-x-2 text-13 text-muted-foreground">
             Filtered by who you're looking for.
@@ -325,25 +335,20 @@ export default function IntimateDiscovery({
           onPass={(id) => passMutation.mutate(id)}
         />
       ) : (
-        <>
-          <p className="mb-4 text-13 text-muted-foreground">
-            Everyone here meets mutual requirements.
-          </p>
-          <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
-            {rankedCards.map((c) => (
-              <DatingTile
-                key={c.user_id}
-                card={c}
-                hankyMatch={(hankyMatchById.get(c.user_id)?.size ?? 0) > 0}
-                liked={likedSet.has(c.user_id)}
-                matched={matchedSet.has(c.user_id)}
-                pending={likeMutation.isPending}
-                onLike={() => likeMutation.mutate(c.user_id)}
-                now={now}
-              />
-            ))}
-          </ul>
-        </>
+        <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
+          {rankedCards.map((c) => (
+            <DatingTile
+              key={c.user_id}
+              card={c}
+              hankyMatch={(hankyMatchById.get(c.user_id)?.size ?? 0) > 0}
+              liked={likedSet.has(c.user_id)}
+              matched={matchedSet.has(c.user_id)}
+              pending={likeMutation.isPending}
+              onLike={() => likeMutation.mutate(c.user_id)}
+              now={now}
+            />
+          ))}
+        </ul>
       )}
     </DiscoveryShell>
   );

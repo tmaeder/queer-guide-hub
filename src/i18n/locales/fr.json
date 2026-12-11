@@ -7640,7 +7640,6 @@
       "profiles": "Profils",
       "map": "Carte",
       "allCities": "Afficher toutes les villes",
-      "profilesIntro": "Membres participants, 18+. Touchez un profil pour en voir plus.",
       "mapIntro": "Lieux de drague répertoriés et zones approximatives où des membres sont en direct."
     },
     "layers": {
@@ -7656,10 +7655,9 @@
     "title": "Carte du cruising queer",
     "loading": "Ouverture du guide privé cruising",
     "safety": {
-      "guide": "Lire le guide cruising",
-      "health": "guide de santé sexuelle",
-      "healthLead": "ou consulter le",
-      "body": "Un consentement mutuel est requis. Les places partagées appartiennent toujours aux non-participants. Vérifiez la législation locale, protégez votre vie privée et conservez un plan de sortie."
+      "short": "Rencontrez-vous avec consentement, vérifiez la loi locale et prévoyez une porte de sortie.",
+      "guideShort": "Guide du cruising",
+      "healthShort": "Santé sexuelle"
     },
     "intro": "Trouvez tous les lieux cruising répertoriés et les profils de rencontres activés dans une seule vue. Les gens n'apparaissent que sous forme de zones urbaines approximatives ; les spots utilisent leurs coordonnées répertoriées.",
     "eyebrow": "Privé · adultes connectés",
@@ -9087,6 +9085,7 @@
       "label": "Vue des personnes",
       "everyone": "Tout le monde",
       "dating": "Rencontres"
-    }
+    },
+    "datingLede": "Membres inscrits, 18 ans et plus."
   }
 }
