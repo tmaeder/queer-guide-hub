@@ -5967,7 +5967,19 @@
       "placeholder": "Search messages…",
       "empty": "No matches."
     },
-    "emptyThread": "No messages yet. Start the conversation!"
+    "emptyThread": "No messages yet. Start the conversation!",
+    "delete": {
+      "forMe": "Delete for me",
+      "forMeTitle": "Delete this message for you?",
+      "forMeBody": "It disappears from your view. Everyone else in the chat still sees it.",
+      "forEveryone": "Delete for everyone",
+      "forEveryoneTitle": "Delete this message for everyone?",
+      "forEveryoneBody": "Everyone in the chat sees \"Message deleted\" instead. This cannot be undone.",
+      "conversation": "Delete conversation",
+      "conversationTitle": "Delete this conversation?",
+      "conversationBody": "The history is deleted for you only. The other people keep it. If a new message arrives, the conversation shows up again with only that message.",
+      "conversationBodyNamed": "The history is deleted for you only. {{name}} keeps it. If a new message arrives, the conversation shows up again with only that message."
+    }
   },
   "newsDetail": {
     "notFound": "Article Not Found",

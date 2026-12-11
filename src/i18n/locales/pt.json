@@ -5899,7 +5899,19 @@
       "placeholder": "Buscar mensagens…",
       "empty": "Nenhum resultado."
     },
-    "emptyThread": "Ainda não há mensagens. Comece a conversa!"
+    "emptyThread": "Ainda não há mensagens. Comece a conversa!",
+    "delete": {
+      "forMe": "Apagar para mim",
+      "forMeTitle": "Apagar esta mensagem para você?",
+      "forMeBody": "Ela some da sua visualização. As outras pessoas do chat continuam vendo.",
+      "forEveryone": "Apagar para todos",
+      "forEveryoneTitle": "Apagar esta mensagem para todos?",
+      "forEveryoneBody": "Todos no chat verão \"Mensagem apagada\" no lugar. Isso não pode ser desfeito.",
+      "conversation": "Apagar conversa",
+      "conversationTitle": "Apagar esta conversa?",
+      "conversationBody": "O histórico é apagado só para você. As outras pessoas mantêm. Se chegar uma nova mensagem, a conversa aparece de novo só com essa mensagem.",
+      "conversationBodyNamed": "O histórico é apagado só para você. {{name}} mantém. Se chegar uma nova mensagem, a conversa aparece de novo só com essa mensagem."
+    }
   },
   "newsDetail": {
     "notFound": "Artigo não encontrado",

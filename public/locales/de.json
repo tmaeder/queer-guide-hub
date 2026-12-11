@@ -5899,7 +5899,19 @@
       "placeholder": "Nachrichten suchen…",
       "empty": "Keine Treffer."
     },
-    "emptyThread": "Noch keine Nachrichten. Schreib die erste!"
+    "emptyThread": "Noch keine Nachrichten. Schreib die erste!",
+    "delete": {
+      "forMe": "Für mich löschen",
+      "forMeTitle": "Diese Nachricht für dich löschen?",
+      "forMeBody": "Sie verschwindet bei dir. Alle anderen im Chat sehen sie weiterhin.",
+      "forEveryone": "Für alle löschen",
+      "forEveryoneTitle": "Diese Nachricht für alle löschen?",
+      "forEveryoneBody": "Alle im Chat sehen stattdessen „Nachricht gelöscht“. Das lässt sich nicht rückgängig machen.",
+      "conversation": "Unterhaltung löschen",
+      "conversationTitle": "Diese Unterhaltung löschen?",
+      "conversationBody": "Der Verlauf wird nur für dich gelöscht. Die anderen behalten ihn. Kommt eine neue Nachricht, erscheint die Unterhaltung wieder, nur mit dieser Nachricht.",
+      "conversationBodyNamed": "Der Verlauf wird nur für dich gelöscht. {{name}} behält ihn. Kommt eine neue Nachricht, erscheint die Unterhaltung wieder, nur mit dieser Nachricht."
+    }
   },
   "newsDetail": {
     "notFound": "Artikel nicht gefunden",

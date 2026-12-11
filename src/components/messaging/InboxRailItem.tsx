@@ -84,6 +84,7 @@ export function InboxRailItem({
   online,
   actions,
   onDeleteAlert,
+  onDeleteConversation,
 }: {
   item: InboxItem;
   active: boolean;
@@ -92,6 +93,8 @@ export function InboxRailItem({
   actions?: RailActions;
   /** Delete a read alert. Only offered where `canDeleteAlert` holds. */
   onDeleteAlert?: (item: InboxItem) => void;
+  /** Ask to delete a conversation for the current member only. */
+  onDeleteConversation?: (item: InboxItem) => void;
 }) {
   const { t, i18n } = useTranslation();
   const date = new Date(item.ts);
@@ -256,6 +259,15 @@ export function InboxRailItem({
               <Archive className="mr-2 h-4 w-4" />
               {t('inbox.action.archive', { defaultValue: 'Archive' })}
             </DropdownMenuItem>
+            {onDeleteConversation && (
+              <DropdownMenuItem
+                onClick={() => onDeleteConversation(item)}
+                className="text-destructive focus:text-destructive"
+              >
+                <Trash2 className="mr-2 h-4 w-4" />
+                {t('chat.delete.conversation', { defaultValue: 'Delete conversation' })}
+              </DropdownMenuItem>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
       )}

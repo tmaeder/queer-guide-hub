@@ -5899,7 +5899,19 @@
       "placeholder": "Cerca messaggi…",
       "empty": "Nessun risultato."
     },
-    "emptyThread": "Ancora nessun messaggio. Inizia la conversazione!"
+    "emptyThread": "Ancora nessun messaggio. Inizia la conversazione!",
+    "delete": {
+      "forMe": "Elimina per me",
+      "forMeTitle": "Eliminare questo messaggio per te?",
+      "forMeBody": "Scompare dalla tua vista. Le altre persone nella chat continuano a vederlo.",
+      "forEveryone": "Elimina per tutti",
+      "forEveryoneTitle": "Eliminare questo messaggio per tutti?",
+      "forEveryoneBody": "Tutti nella chat vedranno «Messaggio eliminato». L’operazione non può essere annullata.",
+      "conversation": "Elimina conversazione",
+      "conversationTitle": "Eliminare questa conversazione?",
+      "conversationBody": "La cronologia viene eliminata solo per te. Le altre persone la conservano. Se arriva un nuovo messaggio, la conversazione riappare solo con quel messaggio.",
+      "conversationBodyNamed": "La cronologia viene eliminata solo per te. {{name}} la conserva. Se arriva un nuovo messaggio, la conversazione riappare solo con quel messaggio."
+    }
   },
   "newsDetail": {
     "notFound": "Articolo non trovato",

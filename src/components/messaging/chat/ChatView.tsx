@@ -6,7 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { MessageCircle, Search, X, CalendarClock, Users, Lock } from '@/components/icons';
+import { MessageCircle, Search, X, CalendarClock, Users, Lock, Trash2 } from '@/components/icons';
 import { supabase } from '@/integrations/supabase/client';
 import { useMessaging, type Message } from '@/hooks/useMessaging';
 import { useChatImageUpload, type ChatImage } from '@/hooks/useChatImageUpload';
@@ -24,6 +24,7 @@ import { useConversationPresence } from '@/hooks/useConversationPresence';
 import { useConversationAvailability } from '@/hooks/useConversationAvailability';
 import { usePublicStatus } from '@/hooks/usePublicStatus';
 import { MessageItem } from './MessageItem';
+import { ConfirmDeleteDialog } from './ConfirmDeleteDialog';
 import { TravelInboxAddressBanner } from './TravelInboxAddressBanner';
 import { MessageInput } from './MessageInput';
 import { InChatSubmitSheet } from './InChatSubmitSheet';
@@ -77,6 +78,8 @@ export const ChatView = ({ conversationId, onBack }: ChatViewProps) => {
     addReaction,
     editMessage,
     deleteMessage,
+    hideMessageForMe,
+    clearConversation,
     markAsRead,
     sendTypingIndicator,
     stopTypingIndicator,
@@ -88,6 +91,7 @@ export const ChatView = ({ conversationId, onBack }: ChatViewProps) => {
   const [composerKey, setComposerKey] = useState(0);
   const [submitSheetOpen, setSubmitSheetOpen] = useState(false);
   const [pendingImage, setPendingImage] = useState<ChatImage | null>(null);
+  const [confirmClear, setConfirmClear] = useState(false);
 
   const { upload, uploading: uploadingImage } = useChatImageUpload(conversationId);
 
@@ -496,8 +500,33 @@ export const ChatView = ({ conversationId, onBack }: ChatViewProps) => {
                 </span>
               </Button>
             )}
+            <Button
+              variant="ghost"
+              size="sm"
+              className="rounded-element p-0"
+              style={{ height: 36, width: 36 }}
+              onClick={() => setConfirmClear(true)}
+              aria-label={t('chat.delete.conversation', { defaultValue: 'Delete conversation' })}
+              title={t('chat.delete.conversation', { defaultValue: 'Delete conversation' })}
+            >
+              <Trash2 size={16} />
+            </Button>
           </div>
         </div>
+        <ConfirmDeleteDialog
+          target={confirmClear ? 'conversation' : null}
+          otherName={isGroup ? null : otherParticipant?.profile?.display_name}
+          onCancel={() => setConfirmClear(false)}
+          onConfirm={() => {
+            setConfirmClear(false);
+            void clearConversation(conversationId).then((ok) => {
+              if (!ok || !user) return;
+              void queryClient.invalidateQueries({ queryKey: ['inbox-feed', user.id] });
+              void queryClient.invalidateQueries({ queryKey: ['inbox-unread', user.id] });
+              onBack();
+            });
+          }}
+        />
 
         {/* In-thread search panel */}
         {searchOpen && (
@@ -686,6 +715,7 @@ export const ChatView = ({ conversationId, onBack }: ChatViewProps) => {
                       onReply={handleReply}
                       onEdit={handleEdit}
                       onDelete={deleteMessage}
+                      onDeleteForMe={(m) => void hideMessageForMe(m)}
                       onScrollToMessage={scrollToMessage}
                       unverifiedSender={
                         isGroup && !isOwn && message.e2ee === 'ok' && message.signed === false

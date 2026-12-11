@@ -5899,7 +5899,19 @@
       "placeholder": "메시지 검색…",
       "empty": "일치하는 항목이 없습니다."
     },
-    "emptyThread": "아직 메시지가 없습니다. 대화를 시작하세요!"
+    "emptyThread": "아직 메시지가 없습니다. 대화를 시작하세요!",
+    "delete": {
+      "forMe": "나에게서 삭제",
+      "forMeTitle": "이 메시지를 나에게서 삭제할까요?",
+      "forMeBody": "내 화면에서 사라집니다. 채팅의 다른 사람들에게는 계속 보입니다.",
+      "forEveryone": "모두에게서 삭제",
+      "forEveryoneTitle": "이 메시지를 모두에게서 삭제할까요?",
+      "forEveryoneBody": "채팅의 모든 사람에게 \"삭제된 메시지\"로 표시됩니다. 되돌릴 수 없습니다.",
+      "conversation": "대화 삭제",
+      "conversationTitle": "이 대화를 삭제할까요?",
+      "conversationBody": "기록은 나에게서만 삭제됩니다. 다른 사람들은 그대로 가지고 있습니다. 새 메시지가 오면 그 메시지만 있는 상태로 대화가 다시 나타납니다.",
+      "conversationBodyNamed": "기록은 나에게서만 삭제됩니다. {{name}}님은 그대로 가지고 있습니다. 새 메시지가 오면 그 메시지만 있는 상태로 대화가 다시 나타납니다."
+    }
   },
   "newsDetail": {
     "notFound": "기사를 찾을 수 없어요",
