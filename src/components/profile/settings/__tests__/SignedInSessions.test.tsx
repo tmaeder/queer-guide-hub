@@ -44,7 +44,7 @@ describe('SignedInSessions', () => {
     expect(container.textContent).not.toMatch(/\b\d{1,3}(\.\d{1,3}){3}\b/);
   });
 
-  it('signs out one session; Sign out everywhere else lives in SecurityOverview', async () => {
+  it('signs out one session; Sign out everywhere else lives in WhereSignedIn', async () => {
     render(<SignedInSessions />);
     fireEvent.click(screen.getByRole('button', { name: /^sign out$/i }));
     await waitFor(() => expect(signOutOne).toHaveBeenCalledWith('s2'));

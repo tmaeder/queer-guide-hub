@@ -3928,13 +3928,10 @@
     "viewProfile": "Ver o teu perfil",
     "sectionsLabel": "Secções das configurações",
     "allSettings": "Todas as configurações",
-    "travel": {
-      "reviewSearch": "Rever preferências de pesquisa"
-    },
     "sections": {
       "profile": {
         "title": "Perfil",
-        "description": "O teu vibe, nome, pronomes, bio e links. Os dados guardam-se automaticamente."
+        "description": "Seu vibe, nome de usuário, nome, pronomes, bio e links. Os dados são salvos automaticamente."
       },
       "identity": {
         "title": "Identidade",
@@ -3960,8 +3957,8 @@
         "description": "Preferências que ordenam locais e viagens para ti, e a tua caixa de reservas."
       },
       "data": {
-        "title": "Os teus dados",
-        "description": "Descarrega tudo o que guardamos sobre ti ou elimina a tua conta."
+        "title": "Sua conta",
+        "description": "Seu nível de autenticidade, o download de tudo o que guardamos sobre você e a exclusão da sua conta."
       },
       "avatar": {
         "title": "O teu avatar",
@@ -3973,10 +3970,6 @@
       "display": {
         "title": "Idioma e exibição",
         "description": "Idioma, moeda, tema e acessibilidade."
-      },
-      "verification": {
-        "title": "Verificação",
-        "description": "Seu nível de autenticidade e no que ele se baseia."
       }
     },
     "groups": {
@@ -4022,7 +4015,7 @@
       "setUp": "Configurar um app autenticador"
     },
     "sessions": {
-      "title": "Onde você está conectado",
+      "title": "Sessões",
       "body": "Desconecte um dispositivo que você não usa mais ou não reconhece. Ele pode continuar conectado por até uma hora.",
       "loading": "Carregando acessos",
       "error": "Não foi possível carregar seus acessos.",
@@ -4090,9 +4083,6 @@
         "label": "Notificações discretas",
         "description": "As notificações na tela de bloqueio e os e-mails dizem apenas “New notification”: sem nomes, sem texto de mensagens, e os e-mails vêm de um remetente neutro. Abra o app para ver do que se trata."
       },
-      "security": {
-        "title": "Login"
-      },
       "passkey": {
         "label": "Chave de acesso",
         "on": "Você pode entrar com seu rosto, sua digital ou o PIN do seu dispositivo.",
@@ -4108,6 +4098,11 @@
       "loginAlerts": {
         "label": "Me avisar por e-mail sobre novos logins",
         "description": "Quando alguém entra na sua conta de um dispositivo que você não usa há 90 dias. Com as notificações discretas ativadas, o e-mail diz apenas “New notification”."
+      },
+      "discreetStatus": {
+        "on": "As notificações discretas estão ativadas.",
+        "off": "As notificações discretas estão desativadas.",
+        "change": "Alterar em Login e segurança"
       }
     },
     "identity": {
@@ -4775,18 +4770,6 @@
       "confirm": "Confirme a nova senha",
       "submit": "Atualizar senha"
     },
-    "mirror": {
-      "title": "Suas preferências",
-      "description": "O que usamos para ordenar lugares, hospedagens e viagens para você. Edite as preferências de viagem em Preferências de viagem acima; remova o que quiser aqui.",
-      "empty": "Nenhuma preferência ainda. Elas se formam conforme você <search>pesquisa</search> ou planeja <trips>viagens</trips>.",
-      "budget": "Orçamento",
-      "forgetBudget": "Esquecer preferência de orçamento",
-      "accessibility": "Necessidades de acessibilidade",
-      "forgetNeed": "Esquecer {{need}}",
-      "accessibilityHint": "Só você vê isso. Usamos essas informações para ordenar e sinalizar lugares para você, nunca no seu perfil.",
-      "travelPrefs": "Preferências de viagem",
-      "edit": "Editar em Preferências de viagem"
-    },
     "email": {
       "topics": {
         "newsletter": "Newsletter",
@@ -4857,6 +4840,18 @@
       "body": "Você tem alterações não salvas em: {{sections}}.",
       "stay": "Continuar editando",
       "discard": "Sair sem salvar"
+    },
+    "security": {
+      "overview": {
+        "title": "Ficar em segurança"
+      },
+      "methods": {
+        "title": "Formas de entrar",
+        "password": "Senha"
+      },
+      "where": {
+        "title": "Onde você está conectado"
+      }
     }
   },
   "map": {

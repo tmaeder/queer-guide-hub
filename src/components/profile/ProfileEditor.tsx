@@ -6,8 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { LinkPageSettings } from '@/components/profile/settings/LinkPageSettings';
-import { Camera, Check, ChevronDown, Hash, Sparkles } from '@/components/icons';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Camera, Check, Hash, Sparkles, Users } from '@/components/icons';
 import { useAuth } from '@/hooks/useAuth';
 import { useProfile } from '@/hooks/useProfile';
 import { useToast } from '@/hooks/use-toast';
@@ -29,9 +28,8 @@ import { KinkVisibilitySettings } from '@/components/kinks/KinkVisibilitySetting
 import { PhotoGallery } from '@/components/profile/PhotoGallery';
 import { DisplaySettings } from '@/components/profile/settings/DisplaySettings';
 import { BlockedUsersSettings } from '@/components/profile/settings/BlockedUsersSettings';
-import { MessageDevicesSettings } from '@/components/profile/settings/MessageDevicesSettings';
-import { TwoFactorSettings } from '@/components/profile/settings/TwoFactorSettings';
-import { SignedInSessions } from '@/components/profile/settings/SignedInSessions';
+import { SignInMethods } from '@/components/profile/settings/SignInMethods';
+import { WhereSignedIn } from '@/components/profile/settings/WhereSignedIn';
 import { SecurityOverview } from '@/components/profile/settings/SecurityOverview';
 import { BackupKeySettings } from '@/components/security/BackupKeySettings';
 import { ContentConsentSettings } from '@/components/profile/settings/ContentConsentSettings';
@@ -42,9 +40,8 @@ import { TravelPreferencesEditor } from '@/components/profile/TravelPreferencesE
 import { StatusEditor } from '@/components/status/StatusEditor';
 import { AvatarChooser, type AvatarSaveData } from '@/components/profile/AvatarChooser';
 import { UsernamePanel } from '@/components/profile/UsernamePanel';
-import { ChangePasswordPanel } from '@/components/profile/ChangePasswordPanel';
 import { VibesLanguagesEditor } from '@/components/profile/settings/VibesLanguagesEditor';
-import { PreferencesMirrorCard } from '@/components/profile/PreferencesMirrorCard';
+import { ASSOCIATION_MEMBERSHIP_ENABLED } from '@/lib/featureFlags';
 import { useSettingsSectionTitles } from '@/components/profile/settingsNav';
 import { pronounDisplay } from '@/components/ui/pronoun-utils';
 import { initFormData } from '@/types/profileForm';
@@ -189,7 +186,7 @@ function ProfileSettingsContent({
   const subtitles: Record<ProfileEditorSection, string> = {
     profile: t(
       'settings.sections.profile.description',
-      'Your vibe, name, pronouns, bio and links. Details save automatically.',
+      'Your vibe, username, name, pronouns, bio and links. Details save automatically.',
     ),
     identity: t(
       'settings.sections.identity.description',
@@ -223,17 +220,9 @@ function ProfileSettingsContent({
       'settings.sections.display.description',
       'Language, currency, theme and accessibility.',
     ),
-    verification: t(
-      'settings.sections.verification.description',
-      'Your authenticity level and what it is based on.',
-    ),
     data: t(
       'settings.sections.data.description',
-      'Download everything we hold about you, or delete your account.',
-    ),
-    membership: t(
-      'settings.sections.membership.description',
-      'Your membership of Verein Querverbindung: status, invoices, resignation.',
+      'Your authenticity level, a download of everything we hold about you, and deleting your account.',
     ),
     avatar: t('settings.sections.avatar.description', 'Choose how your profile appears.'),
   };
@@ -449,6 +438,34 @@ function ProfileSettingsContent({
             <StatusEditor />
           </CardContent>
         </Card>
+        <Card>
+          <CardContent className="pt-6">
+            <section
+              id="settings-username"
+              tabIndex={-1}
+              aria-labelledby="settings-username-title"
+              className="flex flex-col gap-4 outline-none"
+            >
+              <div>
+                <h3
+                  id="settings-username-title"
+                  className="flex items-center gap-2.5 font-semibold"
+                >
+                  <Hash size={18} aria-hidden className="shrink-0 text-muted-foreground" />
+                  {t('profile.account.username', 'Username')}
+                </h3>
+                <p className="text-13 text-muted-foreground">
+                  {t('profile.account.handle', 'Your unique queer.guide handle.')}
+                </p>
+              </div>
+              <UsernamePanel
+                username={username}
+                autoAssigned={px?.username_auto_assigned ?? false}
+                onChanged={() => void refetchProfile()}
+              />
+            </section>
+          </CardContent>
+        </Card>
         <BasicInfoTab
           formData={formData}
           profile={profile}
@@ -479,10 +496,8 @@ function ProfileSettingsContent({
       <>
         <PrivacyTab
           formData={formData}
-          hasPasskey={hasPasskey}
           onPrivacyChange={handlePrivacyChange}
           focusField={focusField}
-          showSecurity={false}
         />
         <KinkVisibilitySettings />
         <ContentConsentSettings />
@@ -502,87 +517,22 @@ function ProfileSettingsContent({
     ) : section === 'travel' ? (
       <>
         <TravelPreferencesEditor />
+        <VibesLanguagesEditor
+          profile={profile}
+          onUpdate={(u) => updateProfile(u as Partial<Profile>)}
+        />
         <TravelForwardingSettings username={username} />
-        <Collapsible>
-          <CollapsibleTrigger asChild>
-            <Button variant="ghost" className="group justify-between">
-              {t('settings.travel.reviewSearch', 'Review search preferences')}
-              <ChevronDown className="ml-2 size-4 group-data-[state=open]:rotate-180" aria-hidden />
-            </Button>
-          </CollapsibleTrigger>
-          <CollapsibleContent className="mt-4">
-            <VibesLanguagesEditor
-              profile={profile}
-              onUpdate={(u) => updateProfile(u as Partial<Profile>)}
-            />
-            <PreferencesMirrorCard
-              profile={profile}
-              onUpdate={(u) => updateProfile(u as Partial<Profile>)}
-            />
-          </CollapsibleContent>
-        </Collapsible>
       </>
     ) : section === 'security' ? (
       <>
         <SecurityOverview
           privacy={formData.privacy_settings ?? {}}
-          hasPasskey={hasPasskey}
           onPrivacyChange={handlePrivacyChange}
         />
-        <Card>
-          <CardContent className="flex flex-col gap-4 pt-6">
-            <div>
-              <h3 className="flex items-center gap-2.5 font-semibold">
-                <Hash size={18} aria-hidden className="shrink-0 text-muted-foreground" />
-                {t('profile.account.username', 'Username')}
-              </h3>
-              <p className="text-13 text-muted-foreground">
-                {t('profile.account.handle', 'Your unique queer.guide handle.')}
-              </p>
-            </div>
-            <UsernamePanel
-              username={username}
-              autoAssigned={px?.username_auto_assigned ?? false}
-              onChanged={() => void refetchProfile()}
-            />
-          </CardContent>
-        </Card>
-        <PrivacyTab
-          formData={formData}
-          hasPasskey={hasPasskey}
-          onPrivacyChange={handlePrivacyChange}
-          showVisibility={false}
-        />
-        <Card>
-          <CardContent className="pt-6">
-            <Collapsible>
-              <CollapsibleTrigger asChild>
-                <Button
-                  variant="ghost"
-                  className="group -mx-4 w-[calc(100%+2rem)] justify-between whitespace-normal text-start"
-                >
-                  {t('profile.account.changePassword', 'Change password')}
-                  <ChevronDown
-                    className="size-4 shrink-0 group-data-[state=open]:rotate-180"
-                    aria-hidden="true"
-                  />
-                </Button>
-              </CollapsibleTrigger>
-              <CollapsibleContent forceMount className="mt-4 data-[state=closed]:hidden">
-                <ChangePasswordPanel />
-              </CollapsibleContent>
-            </Collapsible>
-          </CardContent>
-        </Card>
-        <TwoFactorSettings />
-        <SignedInSessions />
-        <MessageDevicesSettings />
+        <SignInMethods hasPasskey={hasPasskey} />
+        <WhereSignedIn />
         <BackupKeySettings />
       </>
-    ) : section === 'verification' ? (
-      <VerificationTab socialAccounts={px?.social_accounts} />
-    ) : section === 'membership' ? (
-      <MembershipSettings />
     ) : section === 'notifications' ? (
       <>
         <InboxPostSettings />
@@ -590,7 +540,22 @@ function ProfileSettingsContent({
         <EmailPreferences />
       </>
     ) : (
-      <DangerZone username={username} />
+      <>
+        <VerificationTab socialAccounts={px?.social_accounts} />
+        {ASSOCIATION_MEMBERSHIP_ENABLED && (
+          <Card>
+            <CardHeader>
+              <CardTitle icon={Users}>
+                {t('settings.sections.membership.title', 'Association')}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <MembershipSettings />
+            </CardContent>
+          </Card>
+        )}
+        <DangerZone username={username} />
+      </>
     );
   return (
     <section

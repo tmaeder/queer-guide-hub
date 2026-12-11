@@ -578,7 +578,7 @@ function JoinSection({
         <div className="flex flex-col items-start gap-4 rounded-container bg-card p-6 md:p-10">
           <p className="text-body-lg">{t('verein.already', 'You already have a membership.')}</p>
           <Button asChild variant="outline">
-            <LocalizedLink to="/settings/membership">
+            <LocalizedLink to="/settings/data">
               {t('verein.manage', 'Manage it in your settings')}
             </LocalizedLink>
           </Button>

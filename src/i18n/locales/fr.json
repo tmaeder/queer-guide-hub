@@ -3932,13 +3932,10 @@
     "viewProfile": "Voir ton profil",
     "sectionsLabel": "Sections des paramètres",
     "allSettings": "Tous les paramètres",
-    "travel": {
-      "reviewSearch": "Revoir les préférences de recherche"
-    },
     "sections": {
       "profile": {
         "title": "Profil",
-        "description": "Ton vibe, ton nom, tes pronoms, ta bio et tes liens. Enregistrement automatique."
+        "description": "Ton vibe, ton nom d’utilisateur, ton nom, tes pronoms, ta bio et tes liens. Enregistrement automatique."
       },
       "identity": {
         "title": "Identité",
@@ -3964,8 +3961,8 @@
         "description": "Préférences qui classent lieux et voyages pour toi, et ta boîte de réservations."
       },
       "data": {
-        "title": "Tes données",
-        "description": "Télécharge tout ce que nous avons sur toi, ou supprime ton compte."
+        "title": "Ton compte",
+        "description": "Ton niveau d’authenticité, le téléchargement de tout ce que nous conservons sur toi et la suppression de ton compte."
       },
       "avatar": {
         "title": "Ton avatar",
@@ -3977,10 +3974,6 @@
       "display": {
         "title": "Langue et affichage",
         "description": "Langue, devise, thème et accessibilité."
-      },
-      "verification": {
-        "title": "Vérification",
-        "description": "Ton niveau d’authenticité et ce sur quoi il repose."
       }
     },
     "groups": {
@@ -4026,7 +4019,7 @@
       "setUp": "Configurer une application d’authentification"
     },
     "sessions": {
-      "title": "Où tu es connecté·e",
+      "title": "Connexions",
       "body": "Déconnecte un appareil que tu n’utilises plus ou que tu ne reconnais pas. Il peut rester connecté jusqu’à une heure.",
       "loading": "Chargement des connexions",
       "error": "Impossible de charger tes connexions.",
@@ -4094,9 +4087,6 @@
         "label": "Notifications discrètes",
         "description": "Les notifications sur l’écran verrouillé et les e-mails disent seulement « New notification » : pas de noms, pas de texte de message, et les e-mails viennent d’un expéditeur neutre. Ouvre l’application pour voir de quoi il s’agit."
       },
-      "security": {
-        "title": "Connexion"
-      },
       "passkey": {
         "label": "Clé d’accès",
         "on": "Tu peux te connecter avec ton visage, ton empreinte digitale ou le code PIN de ton appareil.",
@@ -4112,6 +4102,11 @@
       "loginAlerts": {
         "label": "M’envoyer un e-mail lors des nouvelles connexions",
         "description": "Quand ton compte est utilisé depuis un appareil que tu n’as pas utilisé depuis 90 jours. Avec les notifications discrètes, l’e-mail dit seulement « New notification »."
+      },
+      "discreetStatus": {
+        "on": "Les notifications discrètes sont activées.",
+        "off": "Les notifications discrètes sont désactivées.",
+        "change": "Modifier dans Connexion et sécurité"
       }
     },
     "identity": {
@@ -4779,18 +4774,6 @@
       "confirm": "Confirme le nouveau mot de passe",
       "submit": "Mettre à jour le mot de passe"
     },
-    "mirror": {
-      "title": "Tes préférences",
-      "description": "Ce que nous utilisons pour classer les lieux, hébergements et voyages pour toi. Modifie tes préférences de voyage dans Préférences de voyage ci-dessus ; supprime ce que tu veux ici.",
-      "empty": "Aucune préférence pour l’instant. Elles se construisent quand tu <search>cherches</search> ou planifies des <trips>voyages</trips>.",
-      "budget": "Budget",
-      "forgetBudget": "Oublier la préférence de budget",
-      "accessibility": "Besoins d’accessibilité",
-      "forgetNeed": "Oublier {{need}}",
-      "accessibilityHint": "Toi seul·e les vois. Nous les utilisons pour classer et signaler des lieux pour toi, jamais sur ton profil.",
-      "travelPrefs": "Préférences de voyage",
-      "edit": "Modifier dans Préférences de voyage"
-    },
     "email": {
       "topics": {
         "newsletter": "Newsletter",
@@ -4861,6 +4844,18 @@
       "body": "Tu as des modifications non enregistrées dans : {{sections}}.",
       "stay": "Continuer à modifier",
       "discard": "Quitter sans enregistrer"
+    },
+    "security": {
+      "overview": {
+        "title": "Rester en sécurité"
+      },
+      "methods": {
+        "title": "Méthodes de connexion",
+        "password": "Mot de passe"
+      },
+      "where": {
+        "title": "Où tu es connecté·e"
+      }
     }
   },
   "map": {
