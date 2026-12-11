@@ -141,8 +141,8 @@ import { readGateSnapshot } from './lib/gate-rpc.mjs'
 const BASE = process.env.SUPABASE_URL
 const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY
 
-// Two missed hourly refreshes. Deliberately not the 30 min SNAPSHOT_MAX_AGE_MIN
-// default, which this job's cadence could never satisfy.
+// Two missed hourly refreshes. Deliberately not the 90 min SNAPSHOT_MAX_AGE_MIN
+// default, which tolerates only one.
 const PARITY_SNAPSHOT_MAX_AGE_MIN = 180
 
 if (!BASE || !KEY) {

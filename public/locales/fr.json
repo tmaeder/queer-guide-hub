@@ -2242,6 +2242,7 @@
     "noBio": "{{name}} n’a pas encore écrit de bio. Dis bonjour et demande.",
     "thisMember": "Ce membre",
     "facts": "À propos",
+    "flagsLabel": "Drapeaux : {{names}}",
     "contactNote": "« Dire bonjour » ouvre maintenant un message privé. « Ajouter en ami » envoie une demande que la personne peut accepter ou ignorer.",
     "qr": {
       "open": "QR code du profil",
