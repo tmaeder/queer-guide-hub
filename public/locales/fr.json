@@ -3915,11 +3915,7 @@
       "title": "Notifications push sur cet appareil",
       "body": "Recevez une notification 30 minutes avant chaque réservation, et à l’approche de l’expiration du passeport ou du visa.",
       "turnOn": "Activer",
-      "turnOff": "Désactiver",
-      "dm": {
-        "title": "Messages directs",
-        "body": "Me prévenir quand quelqu’un m’envoie un message."
-      }
+      "turnOff": "Désactiver"
     },
     "forwarding": {
       "title": "[FR] Your queer.guide email",
@@ -3954,7 +3950,7 @@
       },
       "notifications": {
         "title": "Notifications",
-        "description": "Ce que nous envoyons sur ton appareil et dans ta boîte mail."
+        "description": "Ce qui arrive dans ta boîte de réception, sur cet appareil et par e-mail."
       },
       "travel": {
         "title": "Voyages",
@@ -4826,19 +4822,14 @@
     },
     "inbox": {
       "likes": {
-        "title": "J’aime sur mes publications",
-        "body": "Afficher dans ma boîte de réception quand quelqu’un aime une de mes publications."
+        "title": "J’aime sur mes publications"
       },
       "comments": {
-        "title": "Commentaires sur mes publications",
-        "body": "Afficher dans ma boîte de réception quand quelqu’un commente une de mes publications."
+        "title": "Commentaires sur mes publications"
       },
       "mentions": {
-        "title": "Mentions et réponses",
-        "body": "Afficher dans ma boîte de réception quand quelqu’un me mentionne dans une publication ou un commentaire, ou répond à mon commentaire."
+        "title": "Mentions et réponses"
       },
-      "title": "Notifications de publications",
-      "description": "Ce qui apparaît dans ta boîte de réception. Les e-mails se règlent plus bas.",
       "error": "Cette modification n’a pas été enregistrée. Réessaie."
     },
     "leave": {
@@ -4882,6 +4873,42 @@
       "intimateNone": "Profil intime : non configuré.",
       "intimateOn": "Profil intime : visible par les membres 18+ participants.",
       "intimateOff": "Profil intime : masqué."
+    },
+    "notifications": {
+      "caption": "Notifications par événement et par canal",
+      "cellLabel": "{{event}} : {{channel}}",
+      "channels": {
+        "inbox": "Boîte de réception",
+        "push": "Cet appareil",
+        "email": "E-mail"
+      },
+      "groups": {
+        "posts": "Tes publications"
+      },
+      "rows": {
+        "messages": "Nouveaux messages",
+        "messagesHint": "Par e-mail, un récapitulatif quotidien des messages non lus.",
+        "reminders": "Rappels de réservations et de documents",
+        "tripInvites": "Invitations à des voyages",
+        "tripUpdates": "Changements de mes voyages",
+        "eventUpdates": "Changements des événements que j’ai rejoints",
+        "groupMentions": "Mentionné·e dans une publication de groupe",
+        "groupComments": "Réponses dans mes groupes",
+        "communityComments": "Réponses dans la communauté",
+        "groupInvitations": "Invitations à des groupes",
+        "groupRequests": "Réponses à mes demandes d’adhésion",
+        "business": "Entreprises que je représente",
+        "contributions": "Décisions sur mes contributions",
+        "payments": "Confirmations de paiement"
+      },
+      "push": {
+        "on": "Activé. Choisis ci-dessus ce qui arrive.",
+        "off": "Désactivé. Active-le pour utiliser la colonne Cet appareil."
+      },
+      "quietInvalid": "Les heures calmes doivent avoir un début et une fin différents. Pas encore enregistré.",
+      "emailLoadError": "Les réglages e-mail n’ont pas pu être chargés ; la colonne E-mail est désactivée pour l’instant.",
+      "conflict": "Tes réglages e-mail ont changé dans une autre session. Ils sont rechargés ; refais ta modification.",
+      "saved": "Enregistré."
     }
   },
   "map": {
@@ -8089,11 +8116,8 @@
     },
     "saved": "Préférences e-mail enregistrées",
     "saveError": "Impossible d’enregistrer les préférences e-mail. Réessaie.",
-    "title": "Mises à jour par e-mail",
-    "description": "Choisis tes e-mails d’activité et tes mises à jour. Les e-mails essentiels liés au compte et au service restent disponibles.",
     "loading": "Chargement des préférences e-mail…",
     "loadError": "Les préférences e-mail n’ont pas pu être chargées.",
-    "activity": "E-mails d’activité",
     "dmDigest": "M’envoyer chaque jour un récapitulatif des messages non lus",
     "tripInvites": "M’envoyer un e-mail quand je reçois une invitation à un voyage",
     "groupMentions": "M’envoyer un e-mail quand on me mentionne dans une publication de groupe",
@@ -8103,9 +8127,6 @@
     "quietEnd": "Fin des heures calmes",
     "activityBudget": "Tous les e-mails d’activité facultatifs partagent une limite d’un e-mail par jour UTC. Les e-mails essentiels liés au compte restent disponibles.",
     "dmPrivacy": "Les notifications push se règlent séparément. Le texte des messages, les noms de groupes et les détails des voyages restent dans l’application.",
-    "saveDelivery": "Enregistrer les réglages des e-mails d’activité",
-    "conflict": "Ces réglages ont été modifiés dans une autre session. Recharge avant d’enregistrer.",
-    "reload": "Recharger les réglages e-mail",
     "topics": "Newsletters et mises à jour",
     "availability": "L’envoi des newsletters n’est pas encore disponible. Tu peux confirmer ton abonnement et enregistrer tes choix dès maintenant.",
     "confirm": "Consulte ta boîte mail et confirme ton abonnement. Les abonnements non confirmés ne reçoivent pas de newsletter.",
