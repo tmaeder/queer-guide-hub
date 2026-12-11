@@ -160,6 +160,17 @@ Per-job failures only warn there, because auto-pause already acts on them.
     `organisation_description_*` stay on cron: production runs an
     `organisation-description-cleanup` function with no source in the repo,
     so its auth cannot be checked.
+  - the ingestion stage drains (`99991797019455_job_runtime_stage_drains.sql`):
+    `news_drain_validate`, `news_drain_dedup`, `city_drain_normalize`,
+    `city_drain_validate`, `city_drain_dedup`, `mp_drain_quality`,
+    `mp_drain_relevance_backlog`, `mp_drain_relevance_fresh`,
+    `pipeline_dlq_consumer`, `pipeline_geo_validate`. The first eight are
+    backstops: their old command posted only while
+    `ingestion_domain_backstop_allowed('<domain>')` or
+    `city_ingestion_backstop_allowed()` held. The gate moves into a `body_fn`
+    per domain (`job_body_backstop_news`, `_marketplace`, `_city`) that
+    returns `{}` while the backstop is open and NULL while it is closed, so a
+    closed backstop enqueues nothing, as before.
 - **Next:** adopt the rest of the HTTP-dispatching automations, family by
   family, comparing each family's partial rate and duration before and after.
 - **Later:**

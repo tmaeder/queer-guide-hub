@@ -29,6 +29,7 @@ const MIG_H = resolve(ROOT, 'supabase/migrations/99991797014290_job_runtime_news
 const MIG_I = resolve(ROOT, 'supabase/migrations/99991797014291_job_runtime_link_checkers.sql');
 const MIG_J = resolve(ROOT, 'supabase/migrations/99991797014292_job_runtime_redirect_service.sql');
 const MIG_K = resolve(ROOT, 'supabase/migrations/99991797018532_job_runtime_content_repair.sql');
+const MIG_L = resolve(ROOT, 'supabase/migrations/99991797019455_job_runtime_stage_drains.sql');
 const STUBS = resolve(__dirname, 'fixtures/jobRuntimeStubs.sql');
 
 let db: PGlite;
@@ -61,6 +62,11 @@ function legacyCommand(fn: string, body: string, timeout: number) {
 /** A legacy command whose body is an arbitrary SQL expression. */
 function commandWithBody(fn: string, bodySql: string, timeout: number) {
   return `\n  SELECT net.http_post(\n    url := 'https://x.supabase.co/functions/v1/${fn}',\n    headers := jsonb_build_object('Content-Type','application/json'),\n    body := ${bodySql},\n    timeout_milliseconds := ${timeout}\n  );\n`;
+}
+
+/** A backstop drain: the post runs only while the gate allows it. */
+function gatedCommand(gate: string, fn: string, body: string, timeout: number) {
+  return `DO $backstop$ BEGIN IF ${gate} THEN EXECUTE ' SELECT net.http_post( url := ''https://x.supabase.co/functions/v1/${fn}'', headers := jsonb_build_object(''Content-Type'',''application/json''), body := ''${body}''::jsonb, timeout_milliseconds := ${timeout} ); '; END IF; END $backstop$;`;
 }
 
 beforeAll(async () => {
@@ -200,6 +206,39 @@ beforeAll(async () => {
         55000,
       ),
     ],
+    // Stage drains (99991797019455): backstops whose post sits inside a gated
+    // DO block, with the body written in doubled quotes.
+    [
+      'news_drain_validate',
+      'pipeline-validate',
+      gatedCommand(
+        "public.ingestion_domain_backstop_allowed('news')",
+        'pipeline-validate',
+        '{"targetTable":"news_articles","batch_size":300}',
+        120000,
+      ),
+    ],
+    [
+      'mp_drain_relevance_backlog',
+      'marketplace-relevance',
+      gatedCommand(
+        "public.ingestion_domain_backstop_allowed('marketplace')",
+        'marketplace-relevance',
+        '{"order":"oldest","daily_cap":4000,"batch_size":40}',
+        150000,
+      ),
+    ],
+    // A drain listed as gated whose live command has no gate: must stay on cron.
+    [
+      'city_drain_dedup',
+      'pipeline-deduplicate',
+      legacyCommand('pipeline-deduplicate', '{"targetTable":"cities","batch_size":100}', 120000),
+    ],
+    [
+      'pipeline_dlq_consumer',
+      'pipeline-dlq-consumer',
+      legacyCommand('pipeline-dlq-consumer', '{"limit":50}', 55000),
+    ],
     // Posts once per running scan row with a per-row body (99991797014286).
     [
       'prideplaces_scan_continue',
@@ -230,6 +269,7 @@ beforeAll(async () => {
   const i = readFileSync(MIG_I, 'utf8');
   const j = readFileSync(MIG_J, 'utf8');
   const k = readFileSync(MIG_K, 'utf8');
+  const l = readFileSync(MIG_L, 'utf8');
   await db.query(
     `update public.admin_automations set conditions = '{"voice":"compact"}' where slug = 'city_agentic_enrich'`,
   );
@@ -244,6 +284,7 @@ beforeAll(async () => {
   await db.exec(i);
   await db.exec(j);
   await db.exec(k);
+  await db.exec(l);
   // Applied twice on purpose: a migration must compose with itself.
   await db.exec(a);
   await db.exec(b);
@@ -256,6 +297,7 @@ beforeAll(async () => {
   await db.exec(i);
   await db.exec(j);
   await db.exec(k);
+  await db.exec(l);
 }, 60_000);
 
 afterAll(async () => {
@@ -453,6 +495,57 @@ describe('adoption', () => {
     const a = await automation('venue_geocode_reverse');
     expect('job' in a.action).toBe(false);
     expect(a.action.command).toContain('nullif(40, 0)');
+  });
+
+  it('adopts a backstop drain with its gate as the body_fn', async () => {
+    const a = await automation('news_drain_validate');
+    expect(a.action.job).toEqual({
+      kind: 'invoke_function',
+      function: 'pipeline-validate',
+      body: { targetTable: 'news_articles', batch_size: 300 },
+      body_fn: 'job_body_backstop_news',
+      timeout_ms: 120000,
+    });
+    expect(a.action.legacy_command).toContain('ingestion_domain_backstop_allowed');
+    const mp = await automation('mp_drain_relevance_backlog');
+    expect(mp.action.job.body_fn).toBe('job_body_backstop_marketplace');
+    expect(mp.action.job.timeout_ms).toBe(150000);
+  });
+
+  it('enqueues a backstop drain only while its gate is open', async () => {
+    const runs = async () =>
+      Number(
+        (
+          await one(
+            `select count(*) n from public.admin_automation_runs r join public.admin_automations a on a.id = r.automation_id where a.slug = 'news_drain_validate'`,
+          )
+        ).n,
+      );
+    const before = await runs();
+    await db.query(`insert into public.test_backstop_closed values ('news')`);
+    expect(await enqueue('news_drain_validate')).toBeNull();
+    expect(await runs()).toBe(before);
+    await db.query(`delete from public.test_backstop_closed where domain = 'news'`);
+    const id = await enqueue('news_drain_validate');
+    expect(id).not.toBeNull();
+    const job = await one(`select payload from public.runtime_jobs where id = $1`, [id]);
+    expect(job.payload.body).toEqual({ targetTable: 'news_articles', batch_size: 300 });
+    expect(await runs()).toBe(before + 1);
+    await db.query(`delete from public.runtime_jobs where id = $1`, [id]);
+  });
+
+  it('leaves a listed drain on cron when its live command has no gate', async () => {
+    const a = await automation('city_drain_dedup');
+    expect('job' in a.action).toBe(false);
+  });
+
+  it('adopts the dead-letter consumer through the generic path', async () => {
+    expect((await automation('pipeline_dlq_consumer')).action.job).toEqual({
+      kind: 'invoke_function',
+      function: 'pipeline-dlq-consumer',
+      body: { limit: 50 },
+      timeout_ms: 55000,
+    });
   });
 
   it('refuses a body_fn outside the job_body_ prefix', async () => {
