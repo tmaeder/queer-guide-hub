@@ -2242,7 +2242,6 @@
     "noBio": "{{name}} n’a pas encore écrit de bio. Dis bonjour et demande.",
     "thisMember": "Ce membre",
     "facts": "À propos",
-    "flagsLabel": "Drapeaux : {{names}}",
     "contactNote": "« Dire bonjour » ouvre maintenant un message privé. « Ajouter en ami » envoie une demande que la personne peut accepter ou ignorer.",
     "qr": {
       "open": "QR code du profil",
@@ -2307,6 +2306,12 @@
       "signInFull": "Connecte-toi pour voir le profil complet",
       "saveContact": "Enregistrer le contact",
       "aliasPlaceholder": "@identifiant"
+    },
+    "flagInfo": {
+      "more": "En savoir plus sur ce drapeau"
+    },
+    "hankyInfo": {
+      "more": "En savoir plus sur le hanky code"
     }
   },
   "groups": {
