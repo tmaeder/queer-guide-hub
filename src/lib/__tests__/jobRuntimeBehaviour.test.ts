@@ -26,6 +26,7 @@ const MIG_E = resolve(
 const MIG_F = resolve(ROOT, 'supabase/migrations/99991797009704_job_runtime_truth_engines.sql');
 const MIG_G = resolve(ROOT, 'supabase/migrations/99991797009877_job_runtime_images_logos.sql');
 const MIG_H = resolve(ROOT, 'supabase/migrations/99991797010708_job_runtime_news_processing.sql');
+const MIG_I = resolve(ROOT, 'supabase/migrations/99991797011842_job_runtime_link_checkers.sql');
 const STUBS = resolve(__dirname, 'fixtures/jobRuntimeStubs.sql');
 
 let db: PGlite;
@@ -157,6 +158,12 @@ beforeAll(async () => {
         60000,
       ),
     ],
+    // Link and source checkers (99991797011842): one posts an empty body.
+    [
+      'refresh_watched_urls',
+      'refresh-watched-urls',
+      legacyCommand('refresh-watched-urls', '{}', 55000),
+    ],
     // Posts once per running scan row with a per-row body (99991797009132).
     [
       'prideplaces_scan_continue',
@@ -184,6 +191,7 @@ beforeAll(async () => {
   const f = readFileSync(MIG_F, 'utf8');
   const g = readFileSync(MIG_G, 'utf8');
   const h = readFileSync(MIG_H, 'utf8');
+  const i = readFileSync(MIG_I, 'utf8');
   await db.query(
     `update public.admin_automations set conditions = '{"voice":"compact"}' where slug = 'city_agentic_enrich'`,
   );
@@ -195,6 +203,7 @@ beforeAll(async () => {
   await db.exec(f);
   await db.exec(g);
   await db.exec(h);
+  await db.exec(i);
   // Applied twice on purpose: a migration must compose with itself.
   await db.exec(a);
   await db.exec(b);
@@ -204,6 +213,7 @@ beforeAll(async () => {
   await db.exec(f);
   await db.exec(g);
   await db.exec(h);
+  await db.exec(i);
 }, 60_000);
 
 afterAll(async () => {
@@ -357,6 +367,15 @@ describe('adoption', () => {
       function: 'geo-link-content',
       body: { content_type: 'news_articles', batch: true, batch_limit: 300 },
       timeout_ms: 60000,
+    });
+  });
+
+  it('adopts a checker whose body is an empty object', async () => {
+    expect((await automation('refresh_watched_urls')).action.job).toEqual({
+      kind: 'invoke_function',
+      function: 'refresh-watched-urls',
+      body: {},
+      timeout_ms: 55000,
     });
   });
 

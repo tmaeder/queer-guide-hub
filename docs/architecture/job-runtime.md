@@ -142,6 +142,9 @@ Per-job failures only warn there, because auto-pause already acts on them.
   - news post-processing (`99991797010708_job_runtime_news_processing.sql`):
     `news_podcast_text`, `news_fulltext_backfill`, `news_geo_link_sweep`,
     `news_link_checker`.
+  - link and source checkers (`99991797011842_job_runtime_link_checkers.sql`):
+    `venue_url_checker`, `marketplace_link_checker`, `refresh_watched_urls`,
+    `personality_refresh`, `personality_source_verify`.
 - **Next:** adopt the rest of the HTTP-dispatching automations, family by
   family, comparing each family's partial rate and duration before and after.
 - **Later:**
