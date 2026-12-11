@@ -34,10 +34,13 @@ end
 $patch$;
 
 -- Postcondition: the live function returns languages inside the same
--- visibility block as education.
+-- visibility block as education. Comments are stripped first so prose in the
+-- body cannot satisfy (or confuse) the position checks.
 do $verify$
 declare
-  v_src text := pg_get_functiondef('api_private.get_public_profile_safe(uuid)'::regprocedure);
+  v_src text := regexp_replace(
+    pg_get_functiondef('api_private.get_public_profile_safe(uuid)'::regprocedure),
+    '--[^' || chr(10) || ']*', '', 'g');
   v_block int := position('interests_visibility' in v_src);
   v_lang  int := position('''languages'', profile_record.languages' in v_src);
   v_ident int := position('identity_visibility' in v_src);
