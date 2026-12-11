@@ -3911,11 +3911,7 @@
       "title": "Notificaciones push en este dispositivo",
       "body": "Recibe una notificación 30 minutos antes de cada reserva y cuando el pasaporte o visado esté por vencer.",
       "turnOn": "Activar",
-      "turnOff": "Desactivar",
-      "dm": {
-        "title": "Mensajes directos",
-        "body": "Avísame cuando alguien me envíe un mensaje."
-      }
+      "turnOff": "Desactivar"
     },
     "forwarding": {
       "title": "[ES] Your queer.guide email",
@@ -3950,7 +3946,7 @@
       },
       "notifications": {
         "title": "Notificaciones",
-        "description": "Lo que enviamos a tu dispositivo y a tu correo."
+        "description": "Lo que llega a tu bandeja, a este dispositivo y a tu correo."
       },
       "travel": {
         "title": "Viajes",
@@ -4822,19 +4818,14 @@
     },
     "inbox": {
       "likes": {
-        "title": "Me gusta en mis publicaciones",
-        "body": "Mostrar en mi bandeja cuando a alguien le guste una publicación mía."
+        "title": "Me gusta en mis publicaciones"
       },
       "comments": {
-        "title": "Comentarios en mis publicaciones",
-        "body": "Mostrar en mi bandeja cuando alguien comente una publicación mía."
+        "title": "Comentarios en mis publicaciones"
       },
       "mentions": {
-        "title": "Menciones y respuestas",
-        "body": "Mostrar en mi bandeja cuando alguien me mencione en una publicación o un comentario, o responda a mi comentario."
+        "title": "Menciones y respuestas"
       },
-      "title": "Notificaciones de publicaciones",
-      "description": "Lo que aparece en tu bandeja. El correo se configura más abajo.",
       "error": "Ese cambio no se guardó. Inténtalo de nuevo."
     },
     "leave": {
@@ -4878,6 +4869,42 @@
       "intimateNone": "Perfil íntimo: sin configurar.",
       "intimateOn": "Perfil íntimo: visible para miembros 18+ que participan.",
       "intimateOff": "Perfil íntimo: oculto."
+    },
+    "notifications": {
+      "caption": "Notificaciones por evento y canal",
+      "cellLabel": "{{event}}: {{channel}}",
+      "channels": {
+        "inbox": "Bandeja",
+        "push": "Este dispositivo",
+        "email": "Correo"
+      },
+      "groups": {
+        "posts": "Tus publicaciones"
+      },
+      "rows": {
+        "messages": "Mensajes nuevos",
+        "messagesHint": "Por correo llega un resumen diario de mensajes sin leer.",
+        "reminders": "Recordatorios de reservas y documentos",
+        "tripInvites": "Invitaciones a viajes",
+        "tripUpdates": "Cambios en mis viajes",
+        "eventUpdates": "Cambios en eventos a los que me uní",
+        "groupMentions": "Mención en una publicación de grupo",
+        "groupComments": "Respuestas en mis grupos",
+        "communityComments": "Respuestas en la comunidad",
+        "groupInvitations": "Invitaciones a grupos",
+        "groupRequests": "Respuestas a mis solicitudes de ingreso",
+        "business": "Negocios que represento",
+        "contributions": "Decisiones sobre mis aportaciones",
+        "payments": "Confirmaciones de pago"
+      },
+      "push": {
+        "on": "Activado. Elige arriba qué llega.",
+        "off": "Desactivado. Actívalo para usar la columna Este dispositivo."
+      },
+      "quietInvalid": "Las horas de silencio necesitan una hora de inicio y de fin distintas. Aún no se ha guardado.",
+      "emailLoadError": "No se pudieron cargar los ajustes de correo, así que la columna Correo está desactivada por ahora.",
+      "conflict": "Tus ajustes de correo cambiaron en otra sesión. Se han recargado; vuelve a hacer el cambio.",
+      "saved": "Guardado."
     }
   },
   "map": {
@@ -8085,11 +8112,8 @@
     },
     "saved": "Preferencias de correo guardadas",
     "saveError": "No se pudieron guardar las preferencias de correo. Inténtalo de nuevo.",
-    "title": "Novedades por correo",
-    "description": "Elige tus correos de actividad y novedades. Los correos esenciales de la cuenta y del servicio siguen disponibles.",
     "loading": "Cargando preferencias de correo…",
     "loadError": "No se pudieron cargar las preferencias de correo.",
-    "activity": "Correos de actividad",
     "dmDigest": "Enviarme un resumen diario de mensajes sin leer",
     "tripInvites": "Enviarme un correo cuando reciba una invitación a un viaje",
     "groupMentions": "Enviarme un correo cuando me mencionen en una publicación de grupo",
@@ -8099,9 +8123,6 @@
     "quietEnd": "Fin de las horas de silencio",
     "activityBudget": "Todos los correos de actividad opcionales comparten un límite de un correo por día UTC. Los correos esenciales de la cuenta siguen disponibles.",
     "dmPrivacy": "Las notificaciones push se gestionan por separado. El texto de los mensajes, los nombres de grupos y los detalles de los viajes se quedan en la app.",
-    "saveDelivery": "Guardar ajustes de correos de actividad",
-    "conflict": "Estos ajustes cambiaron en otra sesión. Recarga antes de guardar.",
-    "reload": "Recargar ajustes de correo",
     "topics": "Boletines y novedades",
     "availability": "El envío de boletines todavía no está disponible. Ya puedes confirmar tu suscripción y guardar tus opciones.",
     "confirm": "Revisa tu bandeja de entrada y confirma tu suscripción. Las suscripciones sin confirmar no reciben boletines.",
