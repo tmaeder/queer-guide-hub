@@ -190,6 +190,11 @@ Per-job failures only warn there, because auto-pause already acts on them.
     lease nor a failure is ever requeued, so a lost run closes `partial` and
     is never sent again. A postcondition fails if one of them is given
     retries.
+  - repair and backfill workers
+    (`99991797021687_job_runtime_repair_backfills.sql`): `logo_quality_repair`,
+    `marketplace_variant_backfill`, `outxout_official_dates_continue`,
+    `outxout_official_dates_weekly`. `review_jev` stays on cron: its body
+    carries the cron run's own `run_id`, so it is not a literal body.
 - Every target must accept the internal secret the runner sends.
   `_tests/job-runtime-targets-accept-internal-secret.test.ts` reads every
   function a job runtime migration names and fails if its source never

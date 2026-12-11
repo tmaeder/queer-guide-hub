@@ -36,6 +36,7 @@ const MIG_M = resolve(
 );
 const MIG_N = resolve(ROOT, 'supabase/migrations/99991797020874_job_runtime_ops_refreshes.sql');
 const MIG_O = resolve(ROOT, 'supabase/migrations/99991797021105_job_runtime_member_messaging.sql');
+const MIG_P = resolve(ROOT, 'supabase/migrations/99991797021687_job_runtime_repair_backfills.sql');
 const STUBS = resolve(__dirname, 'fixtures/jobRuntimeStubs.sql');
 
 let db: PGlite;
@@ -291,6 +292,26 @@ beforeAll(async () => {
       'push-dispatcher',
       legacyCommand('push-dispatcher', '{"kind": "doc_expiry"}', 60000),
     ],
+    // Repair and backfill (99991797021687): two outxout jobs share a function.
+    [
+      'outxout_official_dates_continue',
+      'outxout-official-dates',
+      legacyCommand('outxout-official-dates', '{"mode":"resume"}', 120000),
+    ],
+    [
+      'outxout_official_dates_weekly',
+      'outxout-official-dates',
+      legacyCommand('outxout-official-dates', '{"mode":"weekly"}', 120000),
+    ],
+    [
+      'logo_quality_repair',
+      'logo-quality-repair',
+      commandWithBody(
+        'logo-quality-repair',
+        "jsonb_build_object('table','all','batch_size',4,'source_repair',true)",
+        250000,
+      ),
+    ],
     // Posts once per running scan row with a per-row body (99991797014286).
     [
       'prideplaces_scan_continue',
@@ -325,6 +346,7 @@ beforeAll(async () => {
   const m = readFileSync(MIG_M, 'utf8');
   const n = readFileSync(MIG_N, 'utf8');
   const o = readFileSync(MIG_O, 'utf8');
+  const pp = readFileSync(MIG_P, 'utf8');
   await db.query(
     `update public.admin_automations set conditions = '{"voice":"compact"}' where slug = 'city_agentic_enrich'`,
   );
@@ -343,6 +365,7 @@ beforeAll(async () => {
   await db.exec(m);
   await db.exec(n);
   await db.exec(o);
+  await db.exec(pp);
   // Applied twice on purpose: a migration must compose with itself.
   await db.exec(a);
   await db.exec(b);
@@ -359,6 +382,7 @@ beforeAll(async () => {
   await db.exec(m);
   await db.exec(n);
   await db.exec(o);
+  await db.exec(pp);
 }, 60_000);
 
 afterAll(async () => {
@@ -655,6 +679,21 @@ describe('adoption', () => {
     // A second firing while the first is open is skipped, never a second send.
     expect(await enqueue('push_realtime')).toBeNull();
     await db.query(`delete from public.runtime_jobs where id = $1`, [id]);
+  });
+
+  it('adopts the repair and backfill workers with their own bodies', async () => {
+    expect((await automation('outxout_official_dates_continue')).action.job.body).toEqual({
+      mode: 'resume',
+    });
+    expect((await automation('outxout_official_dates_weekly')).action.job.body).toEqual({
+      mode: 'weekly',
+    });
+    expect((await automation('logo_quality_repair')).action.job).toEqual({
+      kind: 'invoke_function',
+      function: 'logo-quality-repair',
+      body: { table: 'all', batch_size: 4, source_repair: true },
+      timeout_ms: 250000,
+    });
   });
 
   it('refuses a body_fn outside the job_body_ prefix', async () => {
