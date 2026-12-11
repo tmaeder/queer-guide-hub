@@ -251,6 +251,8 @@ export default {
           body_html: mime.html?.replace(/\0/g, '') || null,
           ai_extraction: {
             source: 'public_admin_email',
+            reply_to: mime.replyTo?.find((entry) => entry.address)?.address || mime.from?.address || envelopeFrom,
+            message_id: mime.messageId || null,
             envelope_to: message.to,
             raw_storage_path: rawPath,
             attachments: mime.attachments.map((attachment) => ({

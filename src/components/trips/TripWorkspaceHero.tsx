@@ -1,6 +1,18 @@
-import { CalendarDays, MapPin, Route, Users } from '@/components/icons';
+import { useState } from 'react';
+import { CalendarDays, MapPin, MoreVertical, Route, Users } from '@/components/icons';
 import { useTranslation } from 'react-i18next';
 import type { TripWithDetails } from '@/hooks/useTrips';
+import { canDeleteTrip } from '@/hooks/useTrips';
+import { useAuth } from '@/hooks/useAuth';
+import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
+import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { TripDeleteDialog } from './TripDeleteDialog';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { resolveTripTitle } from './tripTitle';
@@ -24,6 +36,10 @@ function firstTripImage(trip: TripWithDetails): string | null {
 
 export function TripWorkspaceHero({ trip, dateRange, statusLabel }: Props) {
   const { t } = useTranslation();
+  const { user } = useAuth();
+  const navigate = useLocalizedNavigate();
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const canDelete = canDeleteTrip(trip, user?.id);
   const title = resolveTripTitle(trip, t);
   const image = firstTripImage(trip);
   const visibleMembers = trip.trip_members.slice(0, 4);
@@ -145,8 +161,35 @@ export function TripWorkspaceHero({ trip, dateRange, statusLabel }: Props) {
           >
             {nextLabel} →
           </LocalizedLink>
+          {canDelete ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  aria-label={t('trips.workspace.actionsAria', 'Trip actions')}
+                  className="size-11 rounded-full border border-white/40 bg-black/30 p-0 text-white backdrop-blur-sm hover:bg-black/50 hover:text-white"
+                >
+                  <MoreVertical size={18} aria-hidden />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={() => setDeleteOpen(true)} className="text-destructive">
+                  {t('trips.card.delete')}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : null}
         </div>
       </div>
+      {canDelete ? (
+        <TripDeleteDialog
+          tripId={trip.id}
+          title={title}
+          open={deleteOpen}
+          onOpenChange={setDeleteOpen}
+          onDeleted={() => navigate('/hub/plans')}
+        />
+      ) : null}
     </header>
   );
 }

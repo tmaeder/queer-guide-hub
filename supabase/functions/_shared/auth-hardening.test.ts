@@ -77,12 +77,24 @@ const code = async (f: string) =>
 
 Deno.test('service-role batch functions require internal/admin auth', async () => {
   for (const f of ['marketplace-categorize', 'marketplace-relevance-rescore', 'marketplace-translate',
-                   'marketplace-enrich', 'personality-refresh', 'recommendation-engine']) {
+                   'marketplace-enrich', 'personality-refresh', 'recommendation-engine',
+                   'organisation-description-cleanup']) {
     const s = await code(`${f}/index.ts`)
     const gate = s.indexOf('requireInternalOrAdmin(req')
     assert(gate > 0, `${f}: no requireInternalOrAdmin gate`)
     assert(gate < s.indexOf('req.json()'), `${f}: body read before the auth gate`)
   }
+})
+
+// The gate returns a Response on failure, which is truthy: reading it as a
+// boolean admits every caller. The result must be checked and returned.
+Deno.test('organisation-description-cleanup returns the auth failure', async () => {
+  const s = await code('organisation-description-cleanup/index.ts')
+  const gate = s.search(/const (\w+) = await requireInternalOrAdmin\(req, db\);/)
+  assert(gate > 0, 'no assigned requireInternalOrAdmin gate')
+  const name = s.slice(gate).match(/const (\w+) =/)![1]
+  const check = s.indexOf(`if (${name} instanceof Response) return ${name};`)
+  assert(check > gate && check < s.indexOf('req.json()'), 'auth result not returned before the body is read')
 })
 
 Deno.test('intimate-moderation never trusts body user_id from a user caller', async () => {

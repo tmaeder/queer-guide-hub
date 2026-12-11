@@ -126,3 +126,19 @@ feedback form. All categories and historical submissions are included. These
 records remain in their existing tables and review workflows; displaying them
 requires no notification email or copied rows. All three intake queries are
 admin-only and refresh every 30 seconds.
+
+### Replies from Staff messages
+
+The Reply control sends through `reply-to-staff-message`. The handler verifies
+the user JWT and admin role; clients submit only source type, source ID, reply
+body and a stable request UUID. `staff_reply_prepare` resolves the recipient
+from the stored email/contact/report, chooses the original public mailbox as
+sender for emails (support@ for forms), and atomically records the reply with
+the durable email outbox. A repeated UUID cannot change content or enqueue a
+second delivery. New inbound emails retain Reply-To and Message-ID metadata.
+
+Replies appear below the original message and in Sent, with the outbox's actual
+delivery status. Queued/uncertain delivery is shown as pending, never as sent.
+Authenticated reports can use the submitter's verified account email. Anonymous
+reports without an email explicitly show no reply address. Internal staff
+replies use the existing admin_messages thread and recipient checks.
