@@ -3798,7 +3798,8 @@
       "visible": "sichtbar",
       "upsellTitle": "Die ganze Community sehen",
       "upsellBody": "Hier sind öffentliche Profile gelistet. Melde dich an, um Bios, Orte und Interessen zu sehen und ein Gespräch zu beginnen.",
-      "signInToBrowse": "Zum Stöbern anmelden"
+      "signInToBrowse": "Zum Stöbern anmelden",
+      "filtersLabel": "Mitgliederfilter"
     },
     "friends": {
       "eyebrow": "Community",

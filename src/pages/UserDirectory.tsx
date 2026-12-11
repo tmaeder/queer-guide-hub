@@ -32,8 +32,6 @@ const UserDirectory = ({
     ...defaultUserFilters,
     location: initialLocation ?? '',
   });
-  const [showFilters, setShowFilters] = useState(false);
-  const [interestsOpen, setInterestsOpen] = useState(false);
 
   const activeFiltersCount = useMemo(() => {
     let count = 0;
@@ -59,15 +57,6 @@ const UserDirectory = ({
 
   const clearAllFilters = () => {
     setFilters(defaultUserFilters);
-  };
-
-  const handleInterestToggle = (interest: string) => {
-    setFilters((prev) => ({
-      ...prev,
-      interests: prev.interests.includes(interest)
-        ? prev.interests.filter((i) => i !== interest)
-        : [...prev.interests, interest],
-    }));
   };
 
   const memberCount = profiles?.length ?? 0;
@@ -121,13 +110,8 @@ const UserDirectory = ({
       <UserDirectoryFilters
         filters={filters}
         setFilters={setFilters}
-        showFilters={showFilters}
-        setShowFilters={setShowFilters}
-        interestsOpen={interestsOpen}
-        setInterestsOpen={setInterestsOpen}
         activeFiltersCount={activeFiltersCount}
         clearAllFilters={clearAllFilters}
-        handleInterestToggle={handleInterestToggle}
         isAuthed={!!user}
       />
 
