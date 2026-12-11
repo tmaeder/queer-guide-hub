@@ -338,6 +338,6 @@ describe('the sentinel is wired into the health script before its terminal exit'
   it('gates staleness on AGE and not on a level', () => {
     const section = health.slice(health.indexOf('/rest/v1/rpc/admin_review_counts_signals'));
     expect(section).toContain('oldest_age_seconds');
-    expect(section).toMatch(/age > 3600/);
+    expect(section).toMatch(/age > ADMIN_REFRESH_MAX_AGE_S/);
   });
 });

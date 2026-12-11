@@ -99,7 +99,7 @@ describe('actual trust gate process uses evaluated current provenance policy', (
     expect(result.stderr).toContain('CRITICAL gate(s) breached');
   });
   it.each([
-    { computed_at: new Date(Date.now() - 60 * 60_000).toISOString(), last_error: null },
+    { computed_at: new Date(Date.now() - 120 * 60_000).toISOString(), last_error: null },
     { computed_at: new Date().toISOString(), last_error: '57014: fixture timeout' },
     { computed_at: new Date(Date.now() + 60_000).toISOString(), last_error: null },
   ])(
