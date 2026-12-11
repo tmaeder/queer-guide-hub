@@ -182,6 +182,14 @@ Per-job failures only warn there, because auto-pause already acts on them.
     `github_notifications_poller_5min`, `shared_mobility_refresh`, the three
     `feedback_*` sweeps, `sync_supabase_advisors_hourly`, `tgeu_tmm_import`,
     `airport_service_refresh`.
+  - member messaging and social posting
+    (`99991797021105_job_runtime_member_messaging.sql`): `push_realtime`,
+    `push_doc_expiry`, `dm_digest`, `trip_nudges_daily`, `bluesky_bot_post`,
+    `bluesky_mentions`. These run at most once: a claim increments
+    `attempts`, and with the default `max_attempts = 1` neither an expired
+    lease nor a failure is ever requeued, so a lost run closes `partial` and
+    is never sent again. A postcondition fails if one of them is given
+    retries.
 - Every target must accept the internal secret the runner sends.
   `_tests/job-runtime-targets-accept-internal-secret.test.ts` reads every
   function a job runtime migration names and fails if its source never

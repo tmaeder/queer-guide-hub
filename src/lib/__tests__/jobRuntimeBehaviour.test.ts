@@ -35,6 +35,7 @@ const MIG_M = resolve(
   'supabase/migrations/99991797020639_job_runtime_enrichment_workers.sql',
 );
 const MIG_N = resolve(ROOT, 'supabase/migrations/99991797020874_job_runtime_ops_refreshes.sql');
+const MIG_O = resolve(ROOT, 'supabase/migrations/99991797021105_job_runtime_member_messaging.sql');
 const STUBS = resolve(__dirname, 'fixtures/jobRuntimeStubs.sql');
 
 let db: PGlite;
@@ -279,6 +280,17 @@ beforeAll(async () => {
         50000,
       ),
     ],
+    // Member messaging (99991797021105): two push jobs share one function.
+    [
+      'push_realtime',
+      'push-dispatcher',
+      legacyCommand('push-dispatcher', '{"kind":"realtime"}', 60000),
+    ],
+    [
+      'push_doc_expiry',
+      'push-dispatcher',
+      legacyCommand('push-dispatcher', '{"kind": "doc_expiry"}', 60000),
+    ],
     // Posts once per running scan row with a per-row body (99991797014286).
     [
       'prideplaces_scan_continue',
@@ -312,6 +324,7 @@ beforeAll(async () => {
   const l = readFileSync(MIG_L, 'utf8');
   const m = readFileSync(MIG_M, 'utf8');
   const n = readFileSync(MIG_N, 'utf8');
+  const o = readFileSync(MIG_O, 'utf8');
   await db.query(
     `update public.admin_automations set conditions = '{"voice":"compact"}' where slug = 'city_agentic_enrich'`,
   );
@@ -329,6 +342,7 @@ beforeAll(async () => {
   await db.exec(l);
   await db.exec(m);
   await db.exec(n);
+  await db.exec(o);
   // Applied twice on purpose: a migration must compose with itself.
   await db.exec(a);
   await db.exec(b);
@@ -344,6 +358,7 @@ beforeAll(async () => {
   await db.exec(l);
   await db.exec(m);
   await db.exec(n);
+  await db.exec(o);
 }, 60_000);
 
 afterAll(async () => {
@@ -629,6 +644,19 @@ describe('adoption', () => {
     });
   });
 
+  it('runs a messaging job at most once', async () => {
+    const rt = await automation('push_realtime');
+    expect(rt.action.job.body).toEqual({ kind: 'realtime' });
+    expect('max_attempts' in rt.action.job).toBe(false);
+    expect((await automation('push_doc_expiry')).action.job.body).toEqual({ kind: 'doc_expiry' });
+    const id = await enqueue('push_realtime');
+    const job = await one(`select max_attempts from public.runtime_jobs where id = $1`, [id]);
+    expect(Number(job.max_attempts)).toBe(1);
+    // A second firing while the first is open is skipped, never a second send.
+    expect(await enqueue('push_realtime')).toBeNull();
+    await db.query(`delete from public.runtime_jobs where id = $1`, [id]);
+  });
+
   it('refuses a body_fn outside the job_body_ prefix', async () => {
     await db.query(
       `update public.admin_automations set action = jsonb_set(action, '{job,body_fn}', '"pg_sleep"') where slug = 'prideplaces_scan_continue'`,
@@ -681,7 +709,9 @@ describe('a successful run', () => {
   it('records a second firing as a skip instead of running twice', async () => {
     expect(await enqueue('ev_fill_haz_ch')).toBeNull();
     const n = await one(
-      `select count(*)::int n from public.admin_automation_runs where summary->>'skipped' = 'previous_still_open'`,
+      `select count(*)::int n from public.admin_automation_runs r
+         join public.admin_automations a on a.id = r.automation_id
+        where a.slug = 'ev_fill_haz_ch' and r.summary->>'skipped' = 'previous_still_open'`,
     );
     expect(n.n).toBe(1);
   });
