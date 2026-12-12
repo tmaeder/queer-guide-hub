@@ -6327,7 +6327,19 @@
       "placeholder": "Rechercher des messages…",
       "empty": "Aucun résultat."
     },
-    "emptyThread": "Aucun message pour l’instant. Lance la conversation !"
+    "emptyThread": "Aucun message pour l’instant. Lance la conversation !",
+    "delete": {
+      "forMe": "Supprimer pour moi",
+      "forMeTitle": "Supprimer ce message pour vous ?",
+      "forMeBody": "Il disparaît de votre vue. Les autres personnes du chat le voient toujours.",
+      "forEveryone": "Supprimer pour tout le monde",
+      "forEveryoneTitle": "Supprimer ce message pour tout le monde ?",
+      "forEveryoneBody": "Tout le monde dans le chat verra « Message supprimé » à la place. Cette action est irréversible.",
+      "conversation": "Supprimer la conversation",
+      "conversationTitle": "Supprimer cette conversation ?",
+      "conversationBody": "L’historique est supprimé pour vous uniquement. Les autres le conservent. Si un nouveau message arrive, la conversation réapparaît avec ce seul message.",
+      "conversationBodyNamed": "L’historique est supprimé pour vous uniquement. {{name}} le conserve. Si un nouveau message arrive, la conversation réapparaît avec ce seul message."
+    }
   },
   "newsDetail": {
     "notFound": "Article introuvable",

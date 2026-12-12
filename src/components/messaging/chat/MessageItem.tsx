@@ -38,6 +38,7 @@ import { imageAttachment } from '@/components/messaging/chat/chatImage';
 import { ItineraryChatCard } from '@/components/messaging/chat/ItineraryChatCard';
 import { isItineraryMeta } from '@/components/messaging/chat/itineraryShare';
 import { AvatarDecor } from '@/components/profile/AvatarDecor';
+import { ConfirmDeleteDialog, type DeleteTarget } from './ConfirmDeleteDialog';
 
 interface MessageItemProps {
   message: Message;
@@ -48,7 +49,10 @@ interface MessageItemProps {
   onReaction: (messageId: string, emoji: string) => void;
   onReply: (message: Message) => void;
   onEdit: (message: Message) => void;
+  /** Delete the member's own message for everyone (soft delete). */
   onDelete: (messageId: string) => void;
+  /** Delete any message for the current member only. */
+  onDeleteForMe: (message: Message) => void;
   onScrollToMessage: (messageId: string) => void;
   /** Group message with no device signature: anyone in the group could have written it. */
   unverifiedSender?: boolean;
@@ -111,6 +115,7 @@ export const MessageItem = ({
   onReply,
   onEdit,
   onDelete,
+  onDeleteForMe,
   onScrollToMessage,
   unverifiedSender,
   reportContext,
@@ -121,7 +126,10 @@ export const MessageItem = ({
   const [burst, setBurst] = useState<string | null>(null);
   const [reporting, setReporting] = useState(false);
   const [contextMessages, setContextMessages] = useState<ReportContextMessage[]>([]);
+  const [confirmDelete, setConfirmDelete] = useState<DeleteTarget | null>(null);
   const isDeleted = !!message.deleted_at;
+  // Optimistic message not yet stored: nothing to delete server-side.
+  const isPending = message.id.startsWith('temp-');
   // Encrypted message this device cannot open (yet)
   const locked = !isDeleted && (message.e2ee === 'pending' || message.e2ee === 'failed');
   const jumbo =
@@ -203,7 +211,7 @@ export const MessageItem = ({
               >
                 <Reply size={13} />
               </Button>
-              {isOwn && (
+              {!isPending && (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button
@@ -216,17 +224,25 @@ export const MessageItem = ({
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
-                    <DropdownMenuItem onClick={() => onEdit(message)}>
-                      <Pencil size={14} className="mr-2" />
-                      {t('common.edit', { defaultValue: 'Edit' })}
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() => onDelete(message.id)}
-                      className="text-destructive focus:text-destructive"
-                    >
+                    {isOwn && (
+                      <DropdownMenuItem onClick={() => onEdit(message)}>
+                        <Pencil size={14} className="mr-2" />
+                        {t('common.edit', { defaultValue: 'Edit' })}
+                      </DropdownMenuItem>
+                    )}
+                    <DropdownMenuItem onClick={() => setConfirmDelete('message-for-me')}>
                       <Trash2 size={14} className="mr-2" />
-                      {t('common.delete', { defaultValue: 'Delete' })}
+                      {t('chat.delete.forMe', { defaultValue: 'Delete for me' })}
                     </DropdownMenuItem>
+                    {isOwn && (
+                      <DropdownMenuItem
+                        onClick={() => setConfirmDelete('message-for-everyone')}
+                        className="text-destructive focus:text-destructive"
+                      >
+                        <Trash2 size={14} className="mr-2" />
+                        {t('chat.delete.forEveryone', { defaultValue: 'Delete for everyone' })}
+                      </DropdownMenuItem>
+                    )}
                   </DropdownMenuContent>
                 </DropdownMenu>
               )}
@@ -411,6 +427,15 @@ export const MessageItem = ({
           }
         />
       )}
+      <ConfirmDeleteDialog
+        target={confirmDelete}
+        onCancel={() => setConfirmDelete(null)}
+        onConfirm={(target) => {
+          setConfirmDelete(null);
+          if (target === 'message-for-everyone') onDelete(message.id);
+          else onDeleteForMe(message);
+        }}
+      />
     </div>
   );
 };

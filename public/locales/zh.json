@@ -6323,7 +6323,19 @@
       "placeholder": "搜索消息…",
       "empty": "没有匹配结果。"
     },
-    "emptyThread": "还没有消息。开始对话吧！"
+    "emptyThread": "还没有消息。开始对话吧！",
+    "delete": {
+      "forMe": "仅为我删除",
+      "forMeTitle": "为你删除这条消息？",
+      "forMeBody": "它会从你的视图中消失。聊天中的其他人仍可看到。",
+      "forEveryone": "为所有人删除",
+      "forEveryoneTitle": "为所有人删除这条消息？",
+      "forEveryoneBody": "聊天中的所有人将看到“消息已删除”。此操作无法撤销。",
+      "conversation": "删除对话",
+      "conversationTitle": "删除此对话？",
+      "conversationBody": "记录仅为你删除。其他人仍会保留。如有新消息，对话会重新出现，只包含那条新消息。",
+      "conversationBodyNamed": "记录仅为你删除。{{name}} 仍会保留。如有新消息，对话会重新出现，只包含那条新消息。"
+    }
   },
   "newsDetail": {
     "notFound": "未找到文章",

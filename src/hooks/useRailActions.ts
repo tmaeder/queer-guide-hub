@@ -45,6 +45,11 @@ export function useRailActions() {
       update(conversationId, { is_archived: next }),
     markRead: (conversationId: string) =>
       update(conversationId, { last_read_at: new Date().toISOString() }),
+    /** Delete the conversation for this member only: hide everything up to now. */
+    clearConversation: (conversationId: string) => {
+      const now = new Date().toISOString();
+      return update(conversationId, { cleared_at: now, last_read_at: now, is_archived: false });
+    },
     /** Mark one notification read (`notifications` self-update RLS). */
     markNotificationRead: async (notificationId: string) => {
       if (!user) return;

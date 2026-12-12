@@ -6323,7 +6323,19 @@
       "placeholder": "Buscar mensajes…",
       "empty": "Sin resultados."
     },
-    "emptyThread": "Aún no hay mensajes. ¡Empieza la conversación!"
+    "emptyThread": "Aún no hay mensajes. ¡Empieza la conversación!",
+    "delete": {
+      "forMe": "Eliminar para mí",
+      "forMeTitle": "¿Eliminar este mensaje para ti?",
+      "forMeBody": "Desaparece de tu vista. Las demás personas del chat lo siguen viendo.",
+      "forEveryone": "Eliminar para todos",
+      "forEveryoneTitle": "¿Eliminar este mensaje para todos?",
+      "forEveryoneBody": "Todos en el chat verán «Mensaje eliminado» en su lugar. No se puede deshacer.",
+      "conversation": "Eliminar conversación",
+      "conversationTitle": "¿Eliminar esta conversación?",
+      "conversationBody": "El historial se elimina solo para ti. Las demás personas lo conservan. Si llega un mensaje nuevo, la conversación vuelve a aparecer solo con ese mensaje.",
+      "conversationBodyNamed": "El historial se elimina solo para ti. {{name}} lo conserva. Si llega un mensaje nuevo, la conversación vuelve a aparecer solo con ese mensaje."
+    }
   },
   "newsDetail": {
     "notFound": "Artículo no encontrado",
