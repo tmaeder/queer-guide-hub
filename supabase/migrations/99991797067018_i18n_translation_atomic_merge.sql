@@ -171,6 +171,69 @@ revoke all on function public.merge_listing_i18n(uuid, text, jsonb, text, boolea
 grant execute on function public.merge_listing_i18n(uuid, text, jsonb, text, boolean)
   to service_role;
 
+-- SENTINEL. i18n_write_signals() reads the last 6 hours of machine (actor_kind = 'system')
+-- content_revisions for *_i18n columns and counts writes that ADDED a key and DROPPED another
+-- in the same write -- the lost-update signature. A deliberate purge only drops, a fill only
+-- adds, so neither is counted. Measured 2026-12-12 before this fix: 635 of 3,531 i18n writes in
+-- 6h (events.title_i18n 260, cities.name_i18n 211, events.description_i18n 71,
+-- venues.description_i18n 70, personalities.description_i18n 23). After it, 0 is the only
+-- correct reading. check-pipeline-health.mjs fails on it.
+--
+-- 6 hours, not 24: the read uses content_revisions_prune_idx (created_at, actor_kind='system');
+-- 24h took 7.3s against PostgREST's 8s statement_timeout, the whole table without the
+-- actor_kind filter 35.6s.
+
+create or replace function public.i18n_write_signals()
+returns jsonb
+language sql
+stable
+security invoker
+set search_path = public
+as $fn$
+  with w as (
+    select r.source_table || '.' || f.col as col,
+           r.source_id,
+           exists (select 1 from jsonb_object_keys(r.after -> f.col) k
+                    where not ((r.before -> f.col) ? k)) as added,
+           exists (select 1 from jsonb_object_keys(r.before -> f.col) k
+                    where not ((r.after -> f.col) ? k)) as dropped
+      from public.content_revisions r
+      cross join lateral unnest(r.changed_fields) as f(col)
+     where r.actor_kind = 'system'
+       and r.created_at > now() - interval '6 hours'
+       and f.col like '%\_i18n'
+       and jsonb_typeof(r.before -> f.col) = 'object'
+       and jsonb_typeof(r.after -> f.col) = 'object'
+  ),
+  t as (
+    select col,
+           count(*) as writes,
+           count(distinct source_id) as rows_written,
+           count(*) filter (where added and dropped) as add_and_drop
+      from w
+     group by col
+  )
+  select jsonb_build_object(
+    'probe_ok', true,
+    'window_hours', 6,
+    'writes', coalesce(sum(t.writes), 0),
+    'rows_written', coalesce(sum(t.rows_written), 0),
+    'add_and_drop', coalesce(sum(t.add_and_drop), 0),
+    'by_column', coalesce(
+      jsonb_agg(jsonb_build_object('column', t.col, 'writes', t.writes,
+                                   'rows_written', t.rows_written, 'add_and_drop', t.add_and_drop)
+                order by t.writes desc),
+      '[]'::jsonb))
+  from t;
+$fn$;
+
+comment on function public.i18n_write_signals() is
+  'Last 6h of machine *_i18n writes; add_and_drop counts writes that added one key and dropped '
+  'another (the lost-update signature fixed by 99991797067018). Read by check-pipeline-health.';
+
+revoke all on function public.i18n_write_signals() from public, anon, authenticated;
+grant execute on function public.i18n_write_signals() to service_role;
+
 do $verify$
 begin
   if has_function_privilege('anon', 'public.merge_i18n_translation(text, uuid, text, text, text)', 'execute')
@@ -186,6 +249,13 @@ begin
   end if;
   if not has_function_privilege('service_role', 'public.merge_listing_i18n(uuid, text, jsonb, text, boolean)', 'execute') then
     raise exception 'merge_listing_i18n is not executable by service_role';
+  end if;
+  if has_function_privilege('anon', 'public.i18n_write_signals()', 'execute')
+     or has_function_privilege('authenticated', 'public.i18n_write_signals()', 'execute') then
+    raise exception 'i18n_write_signals is executable by anon/authenticated';
+  end if;
+  if (public.i18n_write_signals() ->> 'probe_ok')::boolean is not true then
+    raise exception 'i18n_write_signals did not return probe_ok';
   end if;
 end
 $verify$;

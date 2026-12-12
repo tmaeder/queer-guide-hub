@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { i18nWriteProblems } from '../../../scripts/lib/i18n-write-signals.mjs';
 
 // Guards `99991797067018`: machine translations are merged into <table>.<field>_i18n by ONE SQL
 // statement. applySuggestion used to read the object, set a locale in JS and write the whole
@@ -112,5 +113,63 @@ describe('marketplace i18n writers', () => {
       src.indexOf('continue', src.indexOf('recoveryMisses++')),
     );
     expect(miss).not.toContain('touch: true');
+  });
+});
+
+describe('i18n_write_signals sentinel', () => {
+  const fn = sql.slice(
+    sql.indexOf('create or replace function public.i18n_write_signals'),
+    sql.indexOf('do $verify$'),
+  );
+
+  it('counts only writes that add one key AND drop another', () => {
+    expect(fn).toContain('count(*) filter (where added and dropped) as add_and_drop');
+    expect(fn).toContain("r.actor_kind = 'system'");
+    expect(fn).toContain("r.created_at > now() - interval '6 hours'");
+    expect(fn).toContain(
+      'revoke all on function public.i18n_write_signals() from public, anon, authenticated;',
+    );
+  });
+
+  it('fails on any lost update and names the columns', () => {
+    const r = i18nWriteProblems({
+      probe_ok: true,
+      window_hours: 6,
+      writes: 10,
+      add_and_drop: 2,
+      by_column: [
+        { column: 'cities.name_i18n', writes: 6, add_and_drop: 2 },
+        { column: 'events.title_i18n', writes: 4, add_and_drop: 0 },
+      ],
+    });
+    expect(r.errors).toHaveLength(1);
+    expect(r.errors[0]).toContain('cities.name_i18n 2/6');
+    expect(r.errors[0]).not.toContain('events.title_i18n');
+  });
+
+  it('passes a clean window, and warns rather than passes when it measured nothing', () => {
+    expect(
+      i18nWriteProblems({ probe_ok: true, writes: 50, add_and_drop: 0, by_column: [] }),
+    ).toEqual({
+      errors: [],
+      warnings: [],
+    });
+    const empty = i18nWriteProblems({ probe_ok: true, writes: 0, add_and_drop: 0 });
+    expect(empty.errors).toEqual([]);
+    expect(empty.warnings[0]).toContain('measured nothing');
+  });
+
+  it('treats a broken probe as an error, not a pass', () => {
+    expect(i18nWriteProblems(null).errors).toHaveLength(1);
+    expect(i18nWriteProblems({ writes: 0 }).errors).toHaveLength(1);
+  });
+
+  it('is wired into check-pipeline-health before the terminal exit', () => {
+    const health = readFileSync(join(process.cwd(), 'scripts/check-pipeline-health.mjs'), 'utf8');
+    const call = health.indexOf('/rest/v1/rpc/i18n_write_signals');
+    expect(call).toBeGreaterThan(-1);
+    expect(call).toBeLessThan(health.lastIndexOf('process.exit(1)'));
+    const section = health.slice(call, health.lastIndexOf('process.exit(1)'));
+    expect(section).toContain('if (errors.length) FAILED = true');
   });
 });
