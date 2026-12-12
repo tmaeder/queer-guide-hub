@@ -2,26 +2,32 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { Wordmark } from '@/components/brand/Wordmark';
 
-/**
- * The MasterSymbol cases that used to live here went with the component on
- * 2026-08-19: the design project's brand rules retire the "Cupid's transit"
- * mark, so the wordmark is the whole of the logo. What the mark's renditions
- * still need pinning for is covered by brandAssetSync.test.ts.
- */
 describe('brand', () => {
   it('Wordmark reads queer.guide', () => {
+    // The text is split around the ring, so match the whole element's text.
     render(<Wordmark />);
-    expect(screen.getByText('queer.guide')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        (_, el) => el?.textContent === 'queer.guide' && el.tagName === 'SPAN' && !!el.className,
+      ),
+    ).toBeInTheDocument();
   });
 
-  it('Wordmark is lowercase, with the dot, and takes no colour', () => {
+  it('Wordmark is lowercase, with the dot, and the type takes no colour', () => {
     // Brand Guidelines §03, "One case": always lowercase, always with the dot.
-    // Never "queer guide", never "Queer.Guide", never all caps. And the mark
-    // carries no colour of its own — it inherits ink or paper from its context.
+    // The dot is drawn as a station ring, so the text keeps a hidden "." and
+    // still reads "queer.guide" to copy, search and screen readers.
     const { container } = render(<Wordmark />);
     const el = container.firstElementChild!;
     expect(el.textContent).toBe('queer.guide');
     expect(el.className).toContain('lowercase');
     expect(el.className).not.toMatch(/text-track-|text-\[#/);
+  });
+
+  it('the mark and the ring are decorative', () => {
+    const { container } = render(<Wordmark />);
+    const svgs = container.querySelectorAll('svg');
+    expect(svgs).toHaveLength(2);
+    svgs.forEach((svg) => expect(svg.getAttribute('aria-hidden')).toBe('true'));
   });
 });

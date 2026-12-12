@@ -320,6 +320,14 @@ Per-job failures only warn there, because auto-pause already acts on them.
     workers beside the leases, since a queued wake holds no lease yet. The
     worker records its outcome on the domain's parent automation itself. Its
     source was added in the same change, transcribed from deployed version 11.
+  - venue and event geocoding (`99991797103310_job_runtime_geocode_triggers.sql`):
+    `trg_venue_geocode` and `trg_event_geocode` call
+    `job_enqueue_geocode(kind, id)` instead of posting to
+    `backfill-venue-cities` once per row (key `geocode:<kind>:<id>`, priority
+    200, 60s, one attempt). A bulk import used to fire one simultaneous call
+    per row at a geocoder that allows about one request a second; the
+    runtime's running cap now spreads it out. The `venue_geocode_reverse`
+    and `venue_geocode_forward` sweeps still cover any row this path misses.
   - feedback triggers (`99991797099397_job_runtime_feedback_triggers.sql`):
     the three `community_submissions` triggers call
     `job_enqueue_feedback(kind, ...)` instead of posting: triage (key
