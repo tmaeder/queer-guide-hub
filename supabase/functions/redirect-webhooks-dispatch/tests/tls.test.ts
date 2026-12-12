@@ -24,6 +24,7 @@ async function loadFixtures(): Promise<{ cert: string; key: string; ca: string }
       throw new Error(
         'TLS fixtures missing in tmp/webhook-tls/. Generate them from the repo root with ' +
           '`node scripts/test-redirect-webhooks.mjs --prepare-only` (npm run test:functions does this).',
+        { cause: error },
       );
     }
     throw error;
