@@ -182,10 +182,9 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
   const itemCount = (item: AdminNavItem) => {
     if (item.id === 'overview')
       return {
-        // decisions_total, not all_total: the latter also counts machine detector findings
-        // ("this field is empty"), which would badge the nav with 335k instead of 54k.
+        // overdue_total includes automation findings outside this human review count.
         count: review.data?.human_total ?? review.data?.ready_total ?? review.data?.decisions_total,
-        overdue: review.data?.overdue_total ?? 0,
+        overdue: 0,
         unit: 'pending reviews',
         approximate: false,
       };

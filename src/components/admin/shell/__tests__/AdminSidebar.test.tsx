@@ -13,8 +13,11 @@ vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { email: 'a@b' } }) 
 vi.mock('@/hooks/useGranularRoles', () => ({
   useGranularRoles: () => ({ effectiveRole: 'admin' }),
 }));
+const reviewSummary = vi.hoisted(() => ({
+  data: { decisions_total: 12, overdue_total: 2, human_total: undefined as number | undefined },
+}));
 vi.mock('@/hooks/useAdminReview', () => ({
-  useAdminReviewSummary: () => ({ data: { decisions_total: 12, overdue_total: 2 } }),
+  useAdminReviewSummary: () => ({ data: reviewSummary.data }),
 }));
 const navigationCounts = vi.hoisted(() => ({
   data: {} as Record<string, { count: number; unit: string; approximate?: boolean; asOf?: string }>,
@@ -56,6 +59,7 @@ vi.mock('@/config/adminNavigation', () => ({
 }));
 
 import { AdminSidebar } from '../AdminSidebar';
+import { adminNavSections } from '@/config/adminNavigation';
 
 const at = (path: string) => {
   const result = render(
@@ -69,6 +73,24 @@ const at = (path: string) => {
 };
 
 describe('AdminSidebar', () => {
+  it('does not label human reviews with unscoped automation overdue totals', () => {
+    const items = adminNavSections[0].items;
+    items.push({ id: 'overview', label: 'Review queue', route: '/admin', icon: Box });
+    reviewSummary.data.human_total = 230;
+    reviewSummary.data.overdue_total = 50341;
+    try {
+      at('/admin');
+      expect(screen.getByRole('link', { name: 'Review queue' })).toHaveAccessibleDescription(
+        '230 pending reviews',
+      );
+      expect(screen.queryByText(/50341/)).not.toBeInTheDocument();
+    } finally {
+      items.pop();
+      reviewSummary.data.human_total = undefined;
+      reviewSummary.data.overdue_total = 2;
+    }
+  });
+
   it('shows real zero counts and explains estimates without hiding unconfigured items', () => {
     navigationCounts.data = {
       i1: { count: 0, unit: 'records' },
