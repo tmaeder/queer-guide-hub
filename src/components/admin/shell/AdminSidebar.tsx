@@ -60,12 +60,14 @@ function CountBadge({
   overdue,
   unit,
   approximate,
+  active,
   id,
 }: {
   count: number | undefined;
   overdue?: number;
   unit: string;
   approximate?: boolean;
+  active?: boolean;
   id: string;
 }) {
   const description =
@@ -84,7 +86,10 @@ function CountBadge({
           <TooltipTrigger asChild>
             <span
               aria-label={`${overdue} overdue`}
-              className="inline-block w-1.5 h-1.5 rounded-full bg-destructive"
+              className={cn(
+                'inline-block w-1.5 h-1.5 rounded-full bg-destructive',
+                active && 'ring-1 ring-background',
+              )}
             />
           </TooltipTrigger>
           <TooltipContent>{overdue} overdue</TooltipContent>
@@ -92,7 +97,10 @@ function CountBadge({
       )}
       <span
         aria-hidden="true"
-        className={badgeVariants({ variant: hasOverdue ? 'count-alert' : 'count' })}
+        className={cn(
+          badgeVariants({ variant: hasOverdue ? 'count-alert' : 'count' }),
+          active && 'bg-background text-foreground',
+        )}
       >
         {count === undefined
           ? '—'
@@ -294,6 +302,7 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
                 overdue={overdue}
                 unit={unit}
                 approximate={approximate}
+                active={active}
                 id={countId}
               />
             )}
