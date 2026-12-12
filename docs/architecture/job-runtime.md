@@ -160,7 +160,7 @@ Per-job failures only warn there, because auto-pause already acts on them.
     `organisation_description_*` were left out here because production ran
     an `organisation-description-cleanup` function with no source in the
     repo; see below. The `entity_location_jobs` wake triggers
-    (`99991797099708_job_runtime_location_wake.sql`) used to post to
+    (`99991797107773_job_runtime_location_wake.sql`) used to post to
     `complete-entity-location` around this automation, so disabling its
     registry row did not stop them; they now call
     `job_enqueue_automation('entity_location_completion')` and share its
