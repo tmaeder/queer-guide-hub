@@ -200,17 +200,17 @@ declare
   v_src text;
 begin
   -- P1: outxout_tick still posts (it is the rollback), through outxout_due_run.
-  v_src := pg_get_functiondef('public.outxout_tick(boolean)'::regprocedure);
+  v_src := regexp_replace(pg_get_functiondef('public.outxout_tick(boolean)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g');
   if position('outxout_due_run(p_start)' in v_src) = 0
      or position('/functions/v1/source-outxout' in v_src) = 0 then
     raise exception 'P1 failed: outxout_tick does not post the run from outxout_due_run';
   end if;
-  if position('net.http_post' in pg_get_functiondef('public.outxout_due_run(boolean)'::regprocedure)) > 0 then
+  if position('net.http_post' in regexp_replace(pg_get_functiondef('public.outxout_due_run(boolean)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) > 0 then
     raise exception 'P1 failed: outxout_due_run posts';
   end if;
 
   -- P1b: the release chains through the runtime when adopted.
-  v_src := pg_get_functiondef('public.outxout_release(uuid,uuid)'::regprocedure);
+  v_src := regexp_replace(pg_get_functiondef('public.outxout_release(uuid,uuid)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g');
   if position('''outxout_chain:''||p_token' in v_src) = 0
      or position('perform outxout_tick(false);' in v_src) = 0 then
     raise exception 'P1b failed: outxout_release does not chain through the runtime with a tick fallback';
