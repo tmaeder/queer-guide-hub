@@ -44,8 +44,8 @@ const MIG_T = resolve(
   ROOT,
   'supabase/migrations/99991797062837_job_runtime_organisation_description.sql',
 );
-const MIG_U = resolve(ROOT, 'supabase/migrations/99991797060840_job_runtime_direct_http.sql');
-const MIG_V = resolve(ROOT, 'supabase/migrations/99991797061218_job_runtime_review_research.sql');
+const MIG_U = resolve(ROOT, 'supabase/migrations/99991797064091_job_runtime_direct_http.sql');
+const MIG_V = resolve(ROOT, 'supabase/migrations/99991797064094_job_runtime_review_research.sql');
 const STUBS = resolve(__dirname, 'fixtures/jobRuntimeStubs.sql');
 
 let db: PGlite;
@@ -378,7 +378,7 @@ beforeAll(async () => {
       [jobname, slug, cmd],
     );
   }
-  // Edge rows (99991797060840): action.type 'edge', no action.command, and an
+  // Edge rows (99991797064091): action.type 'edge', no action.command, and an
   // unwrapped raw post in cron.job, as production stores them.
   const edgeSeeds: [string, string, string][] = [
     [
@@ -420,7 +420,7 @@ beforeAll(async () => {
     );
     await db.query(`select cron.schedule($1, '8 */3 * * *', $2)`, [slug, cmd]);
   }
-  // Review workers (99991797061218): type 'cron' rows with no action.command,
+  // Review workers (99991797064094): type 'cron' rows with no action.command,
   // the DO-block dispatch living only in cron.job.
   const reviewSeeds: [string, string][] = [
     [
