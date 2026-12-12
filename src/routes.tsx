@@ -149,6 +149,7 @@ const AdminAutomation = lazyRetry(() => import('./pages/admin/AdminAutomation'))
 const AdminFeedback = lazyRetry(() => import('./pages/admin/feedback'));
 const AdminNotFound = lazyRetry(() => import('./pages/admin/AdminNotFound'));
 const AdminAffiliate = lazyRetry(() => import('./pages/admin/AdminAffiliate'));
+const AdminMarketing = lazyRetry(() => import('./pages/admin/AdminMarketing'));
 const AdminBusiness = lazyRetry(() => import('./pages/admin/AdminBusiness'));
 const AdminVerein = lazyRetry(() => import('./pages/admin/AdminVerein'));
 const OrganisationsWorkspace = lazyRetry(() => import('./pages/admin/OrganisationsWorkspace'));
@@ -439,6 +440,7 @@ export const AppRoutes = () => {
           <Route index element={<AdminDashboard />} />
           <Route path="analytics" element={<AdminAnalytics />} />
           <Route path="affiliate" element={<AdminAffiliate />} />
+          <Route path="marketing" element={<AdminMarketing />} />
           {/* Vendors and brands were absorbed by the Business console. */}
           <Route
             path="vendors"

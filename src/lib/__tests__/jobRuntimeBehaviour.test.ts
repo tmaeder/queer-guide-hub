@@ -44,6 +44,8 @@ const MIG_T = resolve(
   ROOT,
   'supabase/migrations/99991797063165_job_runtime_organisation_description.sql',
 );
+const MIG_U = resolve(ROOT, 'supabase/migrations/99991797067400_job_runtime_direct_http.sql');
+const MIG_V = resolve(ROOT, 'supabase/migrations/99991797067402_job_runtime_review_research.sql');
 const STUBS = resolve(__dirname, 'fixtures/jobRuntimeStubs.sql');
 
 let db: PGlite;
@@ -376,6 +378,68 @@ beforeAll(async () => {
       [jobname, slug, cmd],
     );
   }
+  // Edge rows (99991797067400): action.type 'edge', no action.command, and an
+  // unwrapped raw post in cron.job, as production stores them.
+  const edgeSeeds: [string, string, string][] = [
+    [
+      'amenity_truth_backfill',
+      'amenity-truth-backfill',
+      legacyCommand(
+        'amenity-truth-backfill',
+        '{"sources":["extract","llm"],"batch_limit":30,"daily_cap":200,"only_fillable":true}',
+        110000,
+      ),
+    ],
+    [
+      'feedback_auto_dispatch',
+      'feedback-auto-dispatch',
+      commandWithBody('feedback-auto-dispatch', "jsonb_build_object('limit', 5)", 30000),
+    ],
+    // A body the adopt function refuses: the copied command must be removed.
+    [
+      'worldbank_population_refresh',
+      'enrich-worldbank-population',
+      commandWithBody(
+        'enrich-worldbank-population',
+        "jsonb_build_object('since', now()::text)",
+        120000,
+      ),
+    ],
+    // Deliberately left on cron: must stay untouched.
+    [
+      'marketplace_translate_titles',
+      'marketplace-translate',
+      commandWithBody('marketplace-translate', "jsonb_build_object('limit',250)", 60000),
+    ],
+  ];
+  for (const [slug, fn, cmd] of edgeSeeds) {
+    await db.query(
+      `insert into public.admin_automations (slug, name, enabled, schedule, action)
+       values ($1, $1, true, '8 */3 * * *', jsonb_build_object('type','edge','fn',$2::text,'jobname',$1::text))`,
+      [slug, fn],
+    );
+    await db.query(`select cron.schedule($1, '8 */3 * * *', $2)`, [slug, cmd]);
+  }
+  // Review workers (99991797067402): type 'cron' rows with no action.command,
+  // the DO-block dispatch living only in cron.job.
+  const reviewSeeds: [string, string][] = [
+    [
+      'review_research',
+      `do $dispatch$ declare v_run_id bigint; begin v_run_id:=public.admin_automation_run_begin('review_research',1); perform public.automation_http_post(url:='https://x.supabase.co/functions/v1/review-research',headers:=jsonb_build_object('Content-Type','application/json'),body:=jsonb_build_object('batch',4,'run_id',v_run_id),timeout_milliseconds:=240000); end $dispatch$;`,
+    ],
+    [
+      'review_city_identity',
+      `do $dispatch$ declare v_run_id bigint; begin v_run_id:=public.admin_automation_run_begin('review_city_identity',1); perform public.automation_http_post(url:='https://x.supabase.co/functions/v1/review-city-identity',headers:=jsonb_build_object('Content-Type','application/json'),body:=jsonb_build_object('batch',12,'resolve',3),timeout_milliseconds:=240000); end $dispatch$;`,
+    ],
+  ];
+  for (const [slug, cmd] of reviewSeeds) {
+    await db.query(
+      `insert into public.admin_automations (slug, name, enabled, schedule, action)
+       values ($1, $1, true, '2-59/5 * * * *', jsonb_build_object('type','cron','jobname',$1::text))`,
+      [slug],
+    );
+    await db.query(`select cron.schedule($1, '2-59/5 * * * *', $2)`, [slug, cmd]);
+  }
   const a = readFileSync(MIG_A, 'utf8');
   const b = readFileSync(MIG_B, 'utf8');
   const c = readFileSync(MIG_C, 'utf8');
@@ -396,6 +460,8 @@ beforeAll(async () => {
   const rr = readFileSync(MIG_R, 'utf8');
   const ss = readFileSync(MIG_S, 'utf8');
   const tt = readFileSync(MIG_T, 'utf8');
+  const uu = readFileSync(MIG_U, 'utf8');
+  const vv = readFileSync(MIG_V, 'utf8');
   await db.query(
     `update public.admin_automations set conditions = '{"voice":"compact"}' where slug = 'city_agentic_enrich'`,
   );
@@ -419,6 +485,8 @@ beforeAll(async () => {
   await db.exec(rr);
   await db.exec(ss);
   await db.exec(tt);
+  await db.exec(uu);
+  await db.exec(vv);
   // Applied twice on purpose: a migration must compose with itself.
   await db.exec(a);
   await db.exec(b);
@@ -440,6 +508,8 @@ beforeAll(async () => {
   await db.exec(rr);
   await db.exec(ss);
   await db.exec(tt);
+  await db.exec(uu);
+  await db.exec(vv);
 }, 60_000);
 
 afterAll(async () => {
@@ -649,6 +719,57 @@ describe('adoption', () => {
         `select public.job_enqueue_automation('organisation_description_${stage}')`,
       );
       expect(a.action.legacy_command).toContain('where exists');
+    }
+  });
+
+  it('adopts an edge row whose call lived only in cron.job', async () => {
+    const a = await automation('amenity_truth_backfill');
+    expect(a.action.type).toBe('edge');
+    expect(a.action.job).toEqual({
+      kind: 'invoke_function',
+      function: 'amenity-truth-backfill',
+      body: { sources: ['extract', 'llm'], batch_limit: 30, daily_cap: 200, only_fillable: true },
+      timeout_ms: 110000,
+    });
+    expect(a.action.legacy_command).toContain('/functions/v1/amenity-truth-backfill');
+    expect(a.action.command).toBe("select public.job_enqueue_automation('amenity_truth_backfill')");
+    const cron = await one(`select command from cron.job where jobname = 'amenity_truth_backfill'`);
+    expect(cron.command).toBe(a.action.command);
+    const f = await automation('feedback_auto_dispatch');
+    expect(f.action.job.body).toEqual({ limit: 5 });
+  });
+
+  it('leaves a skipped edge row exactly as it was', async () => {
+    const w = await automation('worldbank_population_refresh');
+    expect(w.action).toEqual({
+      type: 'edge',
+      fn: 'enrich-worldbank-population',
+      jobname: 'worldbank_population_refresh',
+    });
+    const t = await automation('marketplace_translate_titles');
+    expect('command' in t.action || 'job' in t.action).toBe(false);
+    const cron = await one(
+      `select command from cron.job where jobname = 'marketplace_translate_titles'`,
+    );
+    expect(cron.command).toContain('net.http_post');
+  });
+
+  it('adopts the review workers without a run_id in the body', async () => {
+    for (const [slug, fn, body] of [
+      ['review_research', 'review-research', { batch: 4 }],
+      ['review_city_identity', 'review-city-identity', { batch: 12, resolve: 3 }],
+    ] as const) {
+      const a = await automation(slug);
+      expect(a.action.job).toEqual({
+        kind: 'invoke_function',
+        function: fn,
+        body,
+        timeout_ms: 240000,
+      });
+      expect(a.action.legacy_command).toContain(`/functions/v1/${fn}'`);
+      expect(a.action.command).toBe(`select public.job_enqueue_automation('${slug}')`);
+      const cron = await one(`select command from cron.job where jobname = $1`, [slug]);
+      expect(cron.command).toBe(a.action.command);
     }
   });
 
