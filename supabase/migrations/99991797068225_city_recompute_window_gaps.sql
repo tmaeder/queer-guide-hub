@@ -35,6 +35,12 @@
 -- city_recompute_visits is left alone. It requires 99991797065203 to have run (window_hi in the
 -- body), which the version order guarantees.
 --
+-- functiondef-assert-ok: both patch blocks read the LIVE body and re-execute it, so its
+-- comments must survive; stripping them would drop them from the new definition and could
+-- break the anchors. The two guards are code, not comments, in the live bodies: neither
+-- function mentions city_recompute_visits anywhere, and window_hi is present with comments
+-- stripped (checked on prod 2026-12-12).
+--
 -- `examined` keeps its meaning (scope still open after the run, now read through eff) and is the
 -- number that should fall run over run; `batch` is the rows a run examined, `armed` how many of
 -- them came from the self-closing arms outside the window.
