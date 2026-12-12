@@ -277,3 +277,20 @@ export function cleanLanguageCodes(value: unknown): string[] {
   }
   return out;
 }
+
+export interface SpokenLanguageEntry {
+  code: string;
+  /** The viewer speaks this language too. */
+  shared: boolean;
+}
+
+/**
+ * A member's languages as the viewer should read them: languages the viewer
+ * also speaks come first, the rest keep the member's own order. Both lists go
+ * through cleanLanguageCodes, so unknown codes and duplicates drop out.
+ */
+export function orderBySharedLanguages(theirs: unknown, mine: unknown): SpokenLanguageEntry[] {
+  const viewer = new Set(cleanLanguageCodes(mine));
+  const entries = cleanLanguageCodes(theirs).map((code) => ({ code, shared: viewer.has(code) }));
+  return [...entries.filter((e) => e.shared), ...entries.filter((e) => !e.shared)];
+}
