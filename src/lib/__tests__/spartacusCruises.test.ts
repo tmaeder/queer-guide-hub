@@ -93,6 +93,14 @@ describe('Spartacus Cruise sailings', () => {
     expect(statements).toMatch(/raise exception 'spartacus cruises: city % \(%\) not resolved/);
   });
 
+  it('skips the whole load, never half of it, where the port cities are absent', () => {
+    expect(statements).toMatch(/select \(select count\(\*\) from _sc_city\) = 24 as ok/);
+    // The notice, the resolver, the organization and the three inserts all read one flag.
+    expect(statements.match(/\(select ok from _sc_ready\)/g)).toHaveLength(6);
+    expect(verify).toMatch(/^\s*if not \(select ok from _sc_ready\) then\s+return;/m);
+    expect(statements).not.toContain('5761c6c4-3ed6-4429-832b-025e508db544');
+  });
+
   it('writes the tables directly, not through the admin-JWT RPC', () => {
     expect(statements).not.toContain('admin_save_cruise');
   });

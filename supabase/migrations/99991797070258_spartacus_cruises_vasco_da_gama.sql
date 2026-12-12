@@ -53,8 +53,10 @@
 -- Writes go directly to cruise_sailings/cruise_ports: admin_save_cruise needs
 -- an admin JWT, which a migration does not carry.
 --
--- Preconditions are soft (an existing row is reused, never duplicated).
--- Postconditions are hard.
+-- Preconditions are soft: an existing row is reused, never duplicated, and
+-- a database that does not hold every pinned port city (the CI snapshot is a
+-- subset of production) skips the whole load with a NOTICE instead of
+-- failing. Postconditions are hard wherever the load ran.
 
 begin;
 
@@ -97,6 +99,18 @@ from (values
 ) v(k, id)
 join public.cities c on c.id = v.id;
 
+create temporary table _sc_ready on commit drop as
+select (select count(*) from _sc_city) = 24 as ok;
+
+do $ready$
+begin
+  if not (select ok from _sc_ready) then
+    raise notice 'spartacus cruises: % of 24 port cities present, load skipped (not production data)',
+      (select count(*) from _sc_city);
+  end if;
+end
+$ready$;
+
 -- Missing port towns, through the resolver.
 do $cities$
 declare
@@ -105,6 +119,10 @@ declare
   v_act  text;
   v_why  text;
 begin
+  if not (select ok from _sc_ready) then
+    return;
+  end if;
+
   for r in
     select * from (values
       ('portoferraio', 'Portoferraio', 'IT', 42.8131::numeric, 10.3155::numeric),
@@ -148,6 +166,10 @@ do $org$
 declare
   v_id uuid;
 begin
+  if not (select ok from _sc_ready) then
+    return;
+  end if;
+
   select id into v_id from public.organizations
    where website_domain = 'spartacus.cruises' and duplicate_of_id is null
    order by created_at limit 1;
@@ -156,7 +178,7 @@ begin
     v_id := public.org_mint(
       'Spartacus Cruise',
       'https://www.spartacus.cruises',
-      (select coalesce(duplicate_of_id, id) from public.cities where id = '5761c6c4-3ed6-4429-832b-025e508db544'),
+      null,
       (select id from public.countries where code = 'DE'),
       null,
       'organizer',
@@ -221,6 +243,7 @@ select s.slug, s.title, s.description, 'cruise', s.start_date, s.end_date, 'Vasc
        'Spartacus Cruise', array['gay'], s.status, s.liveness, 'editorial', true
 from _sc_sailing s
 join _sc_city c on c.key = s.dep_key
+where (select ok from _sc_ready)
 on conflict (slug) do nothing;
 
 insert into public.cruise_sailings (
@@ -231,6 +254,7 @@ select e.id, (select id from _sc_org), 'Vasco da Gama', 'nicko cruises', 'full_c
 from _sc_sailing s
 join public.events e on e.slug = s.slug
 left join _sc_city rc on rc.key = s.return_key
+where (select ok from _sc_ready)
 on conflict (event_id) do nothing;
 
 -- ---------------------------------------------------------------------------
@@ -292,7 +316,8 @@ select e.id, p.seq, p.day_number, p.port_date, p.city_key is null, c.city_id,
 from _sc_port p
 join public.events e on e.slug = p.slug
 left join _sc_city c on c.key = p.city_key
-where not exists (select 1 from public.cruise_ports x where x.event_id = e.id)
+where (select ok from _sc_ready)
+  and not exists (select 1 from public.cruise_ports x where x.event_id = e.id)
 on conflict (event_id, seq) do nothing;
 
 -- ---------------------------------------------------------------------------
@@ -302,6 +327,10 @@ do $verify$
 declare
   v_bad int;
 begin
+  if not (select ok from _sc_ready) then
+    return;
+  end if;
+
   -- Every port key resolved to a city.
   select count(*) into v_bad
   from _sc_port p left join _sc_city c on c.key = p.city_key
