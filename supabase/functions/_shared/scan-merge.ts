@@ -3,7 +3,7 @@ import { fillDataGaps, isDataGap } from './gap-fill.ts'
 // scan-merge — merge extracted items coming from parallel content chunks into a
 // deduped list. Pure (no Deno/network) so it's unit-testable.
 
-type MergeDetectedType = 'event' | 'venue' | 'hotel' | 'news' | 'marketplace'
+type MergeDetectedType = 'event' | 'venue' | 'hotel' | 'organization' | 'news' | 'marketplace'
 
 export interface MergeItem {
   detected_type: MergeDetectedType
@@ -19,6 +19,7 @@ export function itemKey(item: MergeItem): string {
   }
   const t = item.detected_type
   if (t === 'venue' || t === 'hotel') return `venue|${v('name')}`
+  if (t === 'organization') return `organization|${v('name')}`
   if (t === 'event') return `event|${v('title')}|${v('start_date').slice(0, 10)}`
   return `${t}|${v('title')}`
 }

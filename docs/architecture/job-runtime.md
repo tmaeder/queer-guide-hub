@@ -190,6 +190,13 @@ Per-job failures only warn there, because auto-pause already acts on them.
     lease nor a failure is ever requeued, so a lost run closes `partial` and
     is never sent again. A postcondition fails if one of them is given
     retries.
+  - welcome emails (`99991797094289_job_runtime_welcome_email.sql`):
+    `welcome_email_dispatch`. The cron's SQL helper posted once per due user,
+    so the loop moved into `send-welcome-email`'s batch mode
+    (`{"batch":20}`), which reads the same selection from
+    `welcome_email_due()`. `job_body_welcome_email()` returns NULL while
+    nobody is due, so a quiet firing enqueues nothing. It also runs at most
+    once; the next firing picks up anyone still due.
   - repair and backfill workers
     (`99991797023716_job_runtime_repair_backfills.sql`): `logo_quality_repair`,
     `marketplace_variant_backfill`, `outxout_official_dates_continue`,
@@ -268,12 +275,31 @@ Per-job failures only warn there, because auto-pause already acts on them.
     timed out, and tagging had not advanced since 2026-12-04.
     `social-card-refresh` had answered its cron with 401 (no Authorization
     header), so this restarts social card refreshes.
+  - Out x Out catalogue sync (`99991797094478_job_runtime_outxout_sync.sql`):
+    `outxout_sync_continue` and `outxout_weekly_sync`. The run decision moved
+    from `outxout_tick` into `outxout_due_run()`; `job_body_outxout_sync()`
+    returns the run id, or NULL while any Out x Out job is queued or running.
+    `outxout_release` queues the next batch as an `outxout_chain:<lease token>`
+    job while the continue row is on the runtime, and posts through
+    `outxout_tick` when it is reverted.
   - Helpers that stay on cron because they do not make one call per firing:
-    `welcome_email_dispatch` (one post per user), `ingestion_queue_dispatch`
-    (its own wake loop and reaper) and `outxout_tick` (state changes every
-    tick). `i18n_translation_dispatch` stays on cron but enqueues direct jobs
+    `ingestion_queue_dispatch` stays on cron but enqueues direct jobs
+    (below). `i18n_translation_dispatch` stays on cron but enqueues direct jobs
     (below). `username_claim_reminders` is retired
     (`99991797087662`).
+  - five automations that had not been running
+    (`99991797088161_job_runtime_revive_dormant.sql`): `venue_relevance_backfill`,
+    `milestone_discovery` and the three marketplace weekly/rescore jobs, whose
+    crons were answered 401 or never reached their functions. Moving them
+    restarts their work, including paid LLM calls.
+  - the 22 `enqueue_workflow()` starts
+    (`99991797088162_job_runtime_workflow_starts.sql`).
+    `job_workflow_start()` checks the workflow's concurrency and creates its
+    `workflow_runs` row only once the job is accepted; at the limit the job is
+    dropped. `trg_runtime_jobs_close_workflow_run` closes the row from the job
+    outcome; a partial job leaves it to the time-based reaper.
+    `99991797088163` does the same for `enqueue_workflow()` itself, which the
+    pipeline builder's run button calls.
 - **Direct jobs.** Some work is not one automation firing but a SQL
   dispatcher or trigger that decides what to call. Those insert their own
   `runtime_jobs` rows with their own dedupe keys and no automation, and
@@ -286,6 +312,14 @@ Per-job failures only warn there, because auto-pause already acts on them.
     pg_net's 30s request timeout had been marking slow targets partial,
     and `translate-i18n-batch` now bisects a batch the model cannot answer
     as JSON, which can take longer than that.
+  - ingestion worker wakes (`99991797098173_job_runtime_ingestion_wakes.sql`):
+    `dispatch_ingestion_domain_queue` keeps its capacity decision and
+    enqueues one `ingestion-domain-worker` job per free wake slot (key
+    `ingestion_wake:<n>` for n up to `max_active_workers`, priority 50,
+    120s, one attempt) instead of posting. Open wake jobs count as active
+    workers beside the leases, since a queued wake holds no lease yet. The
+    worker records its outcome on the domain's parent automation itself. Its
+    source was added in the same change, transcribed from deployed version 11.
 - Every target must accept the internal secret the runner sends.
   `_tests/job-runtime-targets-accept-internal-secret.test.ts` reads every
   function a job runtime migration names and fails if its source never

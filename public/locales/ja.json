@@ -1865,7 +1865,12 @@
         "anyType": "すべての種類",
         "anyCrowd": "すべての対象",
         "anyLength": "すべての長さ",
-        "hideSoldOut": "満室を非表示"
+        "hideSoldOut": "満室を非表示",
+        "when": "表示するクルーズ",
+        "upcoming": "今後",
+        "past": "過去",
+        "search": "クルーズを検索",
+        "searchPlaceholder": "船、運営会社、寄港地"
       },
       "length": {
         "short": "5泊まで",
@@ -1899,8 +1904,12 @@
         "emptyHint": "主催者が発表すると航海が追加されます。",
         "emptyFiltered": "この条件に合う航海はありません。",
         "clearFilters": "フィルターを解除",
-        "count": "航海: {{n}}"
-      }
+        "count": "航海: {{n}}",
+        "emptyPast": "過去のクルーズはまだありません。",
+        "emptyPastHint": "終了したクルーズはここに表示されます。",
+        "countPast": "過去のクルーズ: {{n}}"
+      },
+      "sailed": "終了"
     }
   },
   "venues": {
@@ -2317,6 +2326,7 @@
     "submissions": {
       "empty": "まだ投稿はありません。",
       "notPublished": "公開されていません：",
+      "opensInNewTab": "（新しいタブで開きます）",
       "status": {
         "published": "公開済み",
         "approved": "承認済み",

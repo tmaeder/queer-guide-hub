@@ -1865,7 +1865,12 @@
         "anyType": "Cualquier tipo",
         "anyCrowd": "Cualquier público",
         "anyLength": "Cualquier duración",
-        "hideSoldOut": "Ocultar agotados"
+        "hideSoldOut": "Ocultar agotados",
+        "when": "Qué cruceros",
+        "upcoming": "Próximos",
+        "past": "Pasados",
+        "search": "Buscar cruceros",
+        "searchPlaceholder": "Barco, operador o puerto"
       },
       "length": {
         "short": "Hasta 5 noches",
@@ -1899,8 +1904,12 @@
         "emptyHint": "Las salidas se añaden cuando los organizadores las anuncian.",
         "emptyFiltered": "Ninguna salida coincide con estos filtros.",
         "clearFilters": "Borrar filtros",
-        "count": "Salidas: {{n}}"
-      }
+        "count": "Salidas: {{n}}",
+        "emptyPast": "Aún no hay cruceros pasados.",
+        "emptyPastHint": "Los cruceros aparecen aquí cuando terminan.",
+        "countPast": "Cruceros pasados: {{n}}"
+      },
+      "sailed": "Realizado"
     }
   },
   "venues": {
@@ -2317,6 +2326,7 @@
     "submissions": {
       "empty": "Todavía no hay envíos.",
       "notPublished": "No publicado:",
+      "opensInNewTab": "(se abre en una pestaña nueva)",
       "status": {
         "published": "publicado",
         "approved": "aceptado",
