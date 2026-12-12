@@ -50,7 +50,35 @@ with tempfile.TemporaryDirectory(prefix='qg-ownership-') as directory:
     try:
         migration = next((ROOT / 'supabase/migrations').glob('*_verified_listing_owners.sql')).read_text()
         checks = (ROOT / 'supabase/tests/listing_owner_management.sql').read_text()
-        subprocess.run([str(PG / 'psql'), '-X', '-q', '-h', directory, '-p', '55439', '-U', 'postgres', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1'], input=SCHEMA + migration + checks, text=True, check=True)
+        native_checks = """
+begin;
+insert into public.events(id,title,slug,start_date,group_id,created_by) values
+ ('20000000-0000-0000-0000-000000000001','Native group event','native-group',now(),'30000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000001');
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+do $$declare n integer;begin
+ update public.events set description='Creator edit' where slug='native-group';get diagnostics n=row_count;
+ if n<>1 then raise exception 'Native group creator lost event editing';end if;
+end$$;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',true);
+do $$declare n integer;begin
+ update public.events set description='Unrelated edit' where slug='native-group';get diagnostics n=row_count;
+ if n<>0 then raise exception 'Unrelated member can edit native group event';end if;
+ delete from public.events where slug='native-group';get diagnostics n=row_count;
+ if n<>0 then raise exception 'Unrelated member can delete native group event';end if;
+end$$;
+reset role;
+insert into public.group_memberships values('30000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000002','admin');
+set local role authenticated;
+do $$declare n integer;begin
+ update public.events set description='Group admin edit' where slug='native-group';get diagnostics n=row_count;
+ if n<>1 then raise exception 'Group admin lost event editing';end if;
+ delete from public.events where slug='native-group';get diagnostics n=row_count;
+ if n<>1 then raise exception 'Group admin lost event deletion';end if;
+end$$;
+rollback;
+"""
+        subprocess.run([str(PG / 'psql'), '-X', '-q', '-h', directory, '-p', '55439', '-U', 'postgres', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1'], input=SCHEMA + migration + checks + native_checks, text=True, check=True)
     finally:
         subprocess.run([str(PG / 'pg_ctl'), '-D', data, '-m', 'fast', '-w', 'stop'], check=True, stdout=subprocess.DEVNULL)
 print('PASS: verified listing ownership permissions and lifecycle across all supported types')
