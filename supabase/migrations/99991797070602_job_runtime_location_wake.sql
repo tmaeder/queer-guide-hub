@@ -56,7 +56,7 @@ end $function$;
 
 DO $verify$
 BEGIN
-  IF position('net.http_post' IN pg_get_functiondef('public.wake_entity_location_worker()'::regprocedure)) > 0 THEN
+  IF position('net.http_post' IN regexp_replace(pg_get_functiondef('public.wake_entity_location_worker()'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) > 0 THEN
     RAISE EXCEPTION 'wake_entity_location_worker still posts through pg_net';
   END IF;
   IF (SELECT count(*) FROM pg_trigger
