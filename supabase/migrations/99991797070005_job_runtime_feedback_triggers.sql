@@ -177,7 +177,7 @@ DECLARE
   v_fn text;
 BEGIN
   FOREACH v_fn IN ARRAY ARRAY['notify_feedback_autotriage', 'notify_feedback_embed', 'tg_auto_story_on_insert'] LOOP
-    IF position('net.http_post' IN pg_get_functiondef(('public.' || v_fn || '()')::regprocedure)) > 0 THEN
+    IF position('net.http_post' IN regexp_replace(pg_get_functiondef(('public.' || v_fn || '()')::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) > 0 THEN
       RAISE EXCEPTION '% still posts through pg_net', v_fn;
     END IF;
   END LOOP;
