@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { replyMacros } from '@/lib/contactCenter';
 import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
@@ -111,6 +112,35 @@ export function StaffReplyDialog({
             Re: {target.subject || 'your message'}
           </DialogDescription>
         </DialogHeader>
+        <label className="text-13">
+          Reply template
+          <select
+            aria-label="Reply template"
+            className="mt-1 h-10 w-full rounded-element border border-input bg-background px-2 text-13"
+            defaultValue=""
+            disabled={attempted}
+            onChange={(event) => {
+              const template = replyMacros.find((item) => item.id === event.target.value);
+              if (template) {
+                const expanded = body ? `${body}\n\n${template.body}` : template.body;
+                if (expanded.length <= 5000) setBody(expanded);
+                else toast.error('Shorten the reply before adding another template.');
+              }
+              event.target.value = '';
+            }}
+          >
+            <option value="">Insert template…</option>
+            {replyMacros.map((template) => (
+              <option
+                key={template.id}
+                value={template.id}
+                disabled={body.length + template.body.length + (body ? 2 : 0) > 5000}
+              >
+                {template.label}
+              </option>
+            ))}
+          </select>
+        </label>
         <Textarea
           aria-label="Reply message"
           value={body}
