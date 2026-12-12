@@ -26,11 +26,13 @@ describe('news title translation index', () => {
     expect(m).not.toBeNull();
     const locales = [...m![1].matchAll(/'([a-z]{2})'/g)].map((x) => x[1]).sort();
     expect(locales).toEqual([...TRANSLATION_LOCALES].sort());
-    expect(sql).toContain("on ((title_i18n ->> %L)) from public.news_articles");
+    expect(sql).toContain('on ((title_i18n ->> %L)) from public.news_articles');
   });
 
   it('asserts the index and all ten statistics after creating them', () => {
-    expect(sql).toMatch(/if to_regclass\('public\.news_articles_updated_at_idx'\) is null then\s+raise exception/);
+    expect(sql).toMatch(
+      /if to_regclass\('public\.news_articles_updated_at_idx'\) is null then\s+raise exception/,
+    );
     expect(sql).toMatch(/if v_stx <> 10 then\s+raise exception/);
   });
 });
