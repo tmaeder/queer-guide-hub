@@ -22,7 +22,9 @@ create table public.organizations(id uuid primary key, name text, description te
 create table public.venues(like public.organizations including all);
 alter table public.venues drop column status;
 create table public.hotels(like public.venues including all);
-create table public.events(id uuid primary key, title text, description text, website text, ticket_url text, start_date timestamptz, end_date timestamptz, slug text, status text default 'published',duplicate_of_id uuid,updated_at timestamptz default now());
+create table public.group_memberships(group_id uuid,user_id uuid,role text);
+grant select on public.group_memberships to authenticated;
+create table public.events(id uuid primary key, group_id uuid,created_by uuid,title text, description text, website text, ticket_url text, start_date timestamptz, end_date timestamptz, slug text, status text default 'published',duplicate_of_id uuid,updated_at timestamptz default now());
 create table public.marketplace_listings(id uuid primary key, title text, description text, website text, external_url text, price numeric, currency text, slug text,status text default 'active',duplicate_of_id uuid,updated_at timestamptz default now());
 insert into auth.users(id,email_confirmed_at) values ('00000000-0000-0000-0000-000000000001',now()),('00000000-0000-0000-0000-000000000002',now()),('00000000-0000-0000-0000-000000000003',now()),('00000000-0000-0000-0000-000000000004',null);
 update auth.users set email=id::text||'@example.org';

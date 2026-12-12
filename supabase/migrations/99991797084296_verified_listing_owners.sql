@@ -48,14 +48,21 @@ create policy listing_owner_audit_read on public.listing_owner_audit for select 
 -- Legacy creator/business-profile policies must not bypass verified ownership
 -- or the RPC field allowlist. Restrictive policies intersect existing staff RLS.
 do $$
-declare v_table text;
+declare v_table text; v_native_group text;
 begin
   foreach v_table in array array['organizations','venues','events','marketplace_listings','hotels'] loop
+    -- Native group events retain their existing creator/group administration.
+    v_native_group := 'false';
+    if v_table='events' then
+      v_native_group := '(group_id is not null and (created_by=(select auth.uid()) or exists (
+        select 1 from public.group_memberships gm where gm.group_id=events.group_id
+          and gm.user_id=(select auth.uid()) and gm.role in (''admin'',''moderator''))))';
+    end if;
     execute format('create policy listing_owner_rpc_updates_only on public.%I as restrictive for update to authenticated
-      using ((select public.is_admin(auth.uid())) or (select public.has_role(auth.uid(),''moderator''::public.app_role)) or (select public.has_role(auth.uid(),''editor''::public.app_role)))
-      with check ((select public.is_admin(auth.uid())) or (select public.has_role(auth.uid(),''moderator''::public.app_role)) or (select public.has_role(auth.uid(),''editor''::public.app_role)))',v_table);
+      using ((select public.is_admin(auth.uid())) or (select public.has_role(auth.uid(),''moderator''::public.app_role)) or (select public.has_role(auth.uid(),''editor''::public.app_role)) or %s)
+      with check ((select public.is_admin(auth.uid())) or (select public.has_role(auth.uid(),''moderator''::public.app_role)) or (select public.has_role(auth.uid(),''editor''::public.app_role)) or %s)',v_table,v_native_group,v_native_group);
     execute format('create policy listing_owner_staff_delete_only on public.%I as restrictive for delete to authenticated
-      using ((select public.is_admin(auth.uid())) or (select public.has_role(auth.uid(),''moderator''::public.app_role)))',v_table);
+      using ((select public.is_admin(auth.uid())) or (select public.has_role(auth.uid(),''moderator''::public.app_role)) or %s)',v_table,v_native_group);
   end loop;
 end;
 $$;
