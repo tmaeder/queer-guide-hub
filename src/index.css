@@ -611,6 +611,11 @@
   --surface-dim: 0 0% 85%;
   --inverse-surface: 0 0% 6.7%;
 
+  /* Floating cards pinned to the bottom of the page (cookie consent, app
+     install). Above the bottom nav (40), the quick-exit button (45) and the
+     audio bar (30), and below every dialog, sheet and popover (50 and up),
+     so a card shown on a first visit never covers an open dialog. */
+  --z-floating-card: 48;
   --z-dropdown: 50;
   --z-sticky: 100;
   --z-toast: 1100;

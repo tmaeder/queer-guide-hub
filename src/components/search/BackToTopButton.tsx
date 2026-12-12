@@ -19,7 +19,7 @@ const SHOW_AFTER_PX = 600;
  * opened the feedback dialog instead. e2e caught it only intermittently
  * because the FAB is lazy-mounted: the test passed whenever it clicked first.
  */
-// `--consent-bar-clearance`: the consent bar is z-100 and bottom-0, so it
+// `--consent-bar-clearance`: the consent bar sits above this FAB at the bottom, so it
 // covers this FAB too until a choice is stored. Published by CookieConsentBanner.
 const FAB_BOTTOM_DESKTOP =
   'calc(1.5rem + var(--audio-bar-clearance, 0rem) + var(--consent-bar-clearance, 0px))';
