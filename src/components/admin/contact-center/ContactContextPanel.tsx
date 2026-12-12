@@ -30,7 +30,7 @@ export default function ContactContextPanel({
   onInsert: (text: string) => void;
 }) {
   const [search, setSearch] = useState(
-    ticket.source_type === 'contact' ? ticket.sender.replace(/<.*>/, '').trim() : '',
+    ticket.source_type === 'contact' ? ticket.sender.split('<')[0].trim() : '',
   );
   const [showAccount, setShowAccount] = useState(false);
   const { context, content, link } = useContactContext(ticket.id, useDebounce(search, 300));
