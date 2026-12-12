@@ -17,9 +17,6 @@ vi.mock('@/components/admin/users/UserDetailSheet', () => ({
   UserDetailSheet: ({ user, open }: { user: { user_id: string }; open: boolean }) =>
     open ? <div role="dialog">Account {user.user_id}</div> : null,
 }));
-vi.mock('@/lib/cmsLinks', () => ({
-  cmsEditPath: (key: string, id: string) => `/admin/content/${key}?edit=${id}`,
-}));
 const ticket = { id: 'ticket-1', sender: 'Mina', source_type: 'contact' } as ContactTicket;
 function mount() {
   return render(
@@ -91,6 +88,18 @@ describe('Customer and content integration', () => {
     expect(mocks.link).toHaveBeenCalledWith({ doc: 'venue-1', remove: false });
     fireEvent.click(screen.getByRole('button', { name: 'Insert link in reply' }));
     expect(mocks.insert).toHaveBeenCalledWith('Blue House: https://queer.guide/venues/blue-house');
+  });
+  it.each([
+    ['news', 'news_articles'],
+    ['marketplace', 'marketplace_listings'],
+  ])('opens %s through registered CMS route', (entityType, registryKey) => {
+    const context = mocks.context();
+    context.content.data[0].entity_type = entityType;
+    mount();
+    expect(screen.getByRole('link', { name: 'Edit content' })).toHaveAttribute(
+      'href',
+      `/admin/content/${registryKey}?edit=venue-id`,
+    );
   });
   it('opens the exact account through existing guarded admin-user API', async () => {
     mount();

@@ -17,9 +17,9 @@ const registryKeys: Record<string, string> = {
   city: 'cities',
   country: 'countries',
   organization: 'organizations',
-  news: 'news',
+  news: 'news_articles',
   personality: 'personalities',
-  marketplace: 'marketplace',
+  marketplace: 'marketplace_listings',
   guide: 'guides',
 };
 export default function ContactContextPanel({
