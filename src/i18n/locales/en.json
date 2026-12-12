@@ -4445,6 +4445,10 @@
         "list": "List",
         "count": "Number only",
         "hidden": "Hide"
+      },
+      "readReceipts": {
+        "label": "Read receipts",
+        "description": "In direct messages, people see when you have read their messages. If you turn this off, you also won’t see when they have read yours."
       }
     },
     "identity": {
