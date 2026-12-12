@@ -2323,6 +2323,7 @@
     "submissions": {
       "empty": "لا توجد مساهمات بعد.",
       "notPublished": "لم يُنشر:",
+      "opensInNewTab": "(يُفتح في علامة تبويب جديدة)",
       "status": {
         "published": "منشور",
         "approved": "مقبول",

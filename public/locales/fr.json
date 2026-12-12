@@ -2321,6 +2321,7 @@
     "submissions": {
       "empty": "Aucune proposition pour l’instant.",
       "notPublished": "Non publié :",
+      "opensInNewTab": "(s’ouvre dans un nouvel onglet)",
       "status": {
         "published": "publié",
         "approved": "accepté",
