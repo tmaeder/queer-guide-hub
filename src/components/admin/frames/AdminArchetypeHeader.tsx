@@ -59,7 +59,7 @@ export function AdminArchetypeHeader({
                       to={crumb.route}
                       aria-label={index === 0 ? 'Admin home' : undefined}
                       title={index === 0 ? 'Admin home' : undefined}
-                      className="rounded-element no-underline transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="inline-flex min-h-6 min-w-6 items-center justify-center rounded-element no-underline transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       {index === 0 ? <Home size={14} aria-hidden="true" /> : crumb.label}
                     </Link>

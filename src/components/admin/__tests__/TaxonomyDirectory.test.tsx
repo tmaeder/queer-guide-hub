@@ -21,6 +21,14 @@ function renderDirectory() {
 }
 
 describe('TaxonomyDirectory exports', () => {
+  it('keeps bulk export options behind one labelled control', () => {
+    renderDirectory();
+    expect(screen.getByRole('button', { name: 'Export taxonomies' })).toBeVisible();
+    expect(
+      screen.queryByRole('button', { name: /Export all|Export without/ }),
+    ).not.toBeInTheDocument();
+  });
+
   it.each([
     ['Export all taxonomies (Excel)', 'Excel', undefined],
     ['Export all taxonomies (CSV)', 'CSV', undefined],
@@ -29,6 +37,7 @@ describe('TaxonomyDirectory exports', () => {
   ] as const)('"%s" exports %s with %o', async (name, format, options) => {
     vi.mocked(exportAllTaxonomies).mockClear();
     renderDirectory();
+    fireEvent.click(screen.getByRole('button', { name: 'Export taxonomies' }));
     fireEvent.click(screen.getByRole('button', { name }));
     await waitFor(() => expect(exportAllTaxonomies).toHaveBeenCalledTimes(1));
     const args = vi.mocked(exportAllTaxonomies).mock.calls[0];
