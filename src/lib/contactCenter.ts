@@ -11,6 +11,7 @@ export interface ContactTicket {
   to_address: string;
   body: string;
   can_reply: boolean;
+  matched_history?: boolean;
   issue_url: string;
   status: TicketStatus;
   priority: TicketPriority;
@@ -77,3 +78,24 @@ export const replyMacros = [
     body: 'Thanks for helping keep queer.guide accurate. Please send the listing URL and the details that need updating, together with an official source we can check.',
   },
 ];
+
+export interface ContactContent {
+  doc_id: string;
+  entity_type: string;
+  entity_id: string;
+  title: string;
+  slug: string;
+  description: string | null;
+  linked?: boolean;
+}
+export interface ContactContext {
+  account: {
+    user_id: string;
+    display_name: string | null;
+    username: string | null;
+    created_at: string;
+    provenance: 'authenticated_submitter' | 'email_match_unverified';
+  } | null;
+  related_tickets: Pick<ContactTicket, 'id' | 'number' | 'status' | 'subject' | 'received_at'>[];
+  content: ContactContent[];
+}
