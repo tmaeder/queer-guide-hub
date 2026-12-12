@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-// 99991797071407 rewrites four checks in tag_prose_standard_signals() for speed
+// 99991797076859 rewrites four checks in tag_prose_standard_signals() for speed
 // and claims the counts are unchanged. This runs the previous definition
 // (99991789858199) and the patched one side by side in PGlite, one fixture row
 // at a time, and requires identical output for every row. The fixtures sit on
@@ -17,7 +17,7 @@ const previous = readFileSync(
   'utf8',
 );
 const migration = readFileSync(
-  resolve(migrationsDir, '99991797071407_tag_prose_standard_signals_fast_regex.sql'),
+  resolve(migrationsDir, '99991797076859_tag_prose_standard_signals_fast_regex.sql'),
   'utf8',
 );
 

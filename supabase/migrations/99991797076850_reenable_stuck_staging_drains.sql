@@ -6,7 +6,7 @@
 -- "load: canceling statement due to statement timeout", auto-paused, and were
 -- then unscheduled by the nightly sync. Their pipeline stages have not run
 -- since. The cause, the stage's own work-list SELECT, is indexed by the three
--- migrations before this one (99991797067435 / 36 / 37).
+-- migrations before this one (99991797076843 / 36 / 37).
 --
 -- Registry first: enabled = true and consecutive_failures = 0. Then the cron
 -- job is recreated from the registry command through
@@ -27,7 +27,7 @@ declare
   v_cmd text;
 begin
   perform set_config('app.automation_state_reason',
-    'work-list indexes added (99991797067435-37); re-enabled after load timeouts', true);
+    'work-list indexes added (99991797076843-37); re-enabled after load timeouts', true);
 
   for r in
     select a.slug, a.schedule,

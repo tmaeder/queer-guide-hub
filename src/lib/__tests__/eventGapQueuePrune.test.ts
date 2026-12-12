@@ -1,5 +1,5 @@
 /**
- * Guard for 99991797068923: the throttled enrollment branch of
+ * Guard for 99991797076856: the throttled enrollment branch of
  * claim_event_gaps() prunes up to 2,000 unleased queue rows the candidate
  * scan can never pick, using the scan's own predicate extracted from the live
  * body, and the migration clears the existing backlog once. Measured on prod:
@@ -13,7 +13,7 @@ import { describe, expect, it } from 'vitest';
 const sql = readFileSync(
   resolve(
     __dirname,
-    '../../../supabase/migrations/99991797068923_event_gap_queue_prune_ineligible.sql',
+    '../../../supabase/migrations/99991797076856_event_gap_queue_prune_ineligible.sql',
   ),
   'utf8',
 )

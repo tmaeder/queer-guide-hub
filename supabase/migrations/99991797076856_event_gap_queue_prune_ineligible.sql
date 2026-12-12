@@ -1,6 +1,6 @@
 -- Prune event_gap_queue rows the candidate scan can never pick.
 --
--- After 99991797068558 the remaining cost of claim_event_gaps() is the
+-- After 99991797076854 the remaining cost of claim_event_gaps() is the
 -- candidate scan: every claim joins all due queue rows of the lane to events,
 -- re-checks eligibility and sorts them, to return 4-8. Measured on prod
 -- 2026-12-12, most due rows can never pass that check:
@@ -38,7 +38,7 @@
 -- claim_event_gaps contains, and the extracted candidate predicate spans a
 -- region with no comments (checked against the live definition, 2026-12-12).
 --
--- Undo: restore the function body from 99991797068558.
+-- Undo: restore the function body from 99991797076854.
 
 do $patch$
 declare
@@ -77,7 +77,7 @@ begin
   -- Bounded to 2,000 rows per pass, so a lane that accumulates a large
   -- backlog of dead rows can never push a claim past its timeout.
   v_prune :=
-       E'   -- Prune (99991797068923): drop unleased rows the candidate scan can never\n'
+       E'   -- Prune (99991797076856): drop unleased rows the candidate scan can never\n'
     || E'   -- pick; enrollment re-adds them if the event becomes eligible again.\n'
     || E'   delete from public.event_gap_queue dq\n'
     || E'    where dq.lane=p_lane and p_event_ids is null\n'
@@ -90,7 +90,7 @@ begin
 
   v_anchor := E' if not p_dry_run and v_enroll then\n   insert into public.event_gap_queue as q(event_id,lane,input_hash)';
   if (length(v_def) - length(replace(v_def, v_anchor, ''))) / length(v_anchor) <> 1 then
-    raise exception 'claim_event_gaps: enrollment anchor does not occur exactly once (is 99991797068558 applied?)';
+    raise exception 'claim_event_gaps: enrollment anchor does not occur exactly once (is 99991797076854 applied?)';
   end if;
   v_def := replace(v_def, v_anchor,
     E' if not p_dry_run and v_enroll then\n' || v_prune

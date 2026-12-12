@@ -1,5 +1,5 @@
 /**
- * Guard for 99991797068558: claim_event_gaps() runs its enrollment scan at
+ * Guard for 99991797076854: claim_event_gaps() runs its enrollment scan at
  * most every 30 minutes per lane (always for explicit p_event_ids), and then
  * enrolls up to 200. Measured on prod: a throttled claim 3.9 s against
  * 13-23 s with the scan. Comment lines are stripped from the migration so its
@@ -12,7 +12,7 @@ import { describe, expect, it } from 'vitest';
 const sql = readFileSync(
   resolve(
     __dirname,
-    '../../../supabase/migrations/99991797068558_event_gap_enrollment_throttle.sql',
+    '../../../supabase/migrations/99991797076854_event_gap_enrollment_throttle.sql',
   ),
   'utf8',
 )

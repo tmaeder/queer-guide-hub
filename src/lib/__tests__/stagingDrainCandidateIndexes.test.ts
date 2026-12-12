@@ -1,6 +1,6 @@
 /**
- * Guard for 99991797067435-37: three partial indexes on ingestion_staging, one
- * per staging-drain work list, and 99991797067439, which re-enables the seven
+ * Guard for 99991797076843-37: three partial indexes on ingestion_staging, one
+ * per staging-drain work list, and 99991797076850, which re-enables the seven
  * drains that auto-paused when those work lists timed out.
  *
  * A partial index only helps while its predicate is implied by the query's
@@ -21,10 +21,10 @@ const read = (p: string) =>
     .join('\n');
 
 const mig = (v: string) => read(`supabase/migrations/${v}`);
-const VALIDATE = mig('99991797067435_staging_validate_candidates_index.sql');
-const DEDUP = mig('99991797067436_staging_dedup_candidates_index.sql');
-const REVIEW = mig('99991797067437_staging_review_candidates_index.sql');
-const REENABLE = mig('99991797067439_reenable_stuck_staging_drains.sql');
+const VALIDATE = mig('99991797076843_staging_validate_candidates_index.sql');
+const DEDUP = mig('99991797076845_staging_dedup_candidates_index.sql');
+const REVIEW = mig('99991797076847_staging_review_candidates_index.sql');
+const REENABLE = mig('99991797076850_reenable_stuck_staging_drains.sql');
 
 const indexWhere = (sql: string) => {
   const m = sql.match(

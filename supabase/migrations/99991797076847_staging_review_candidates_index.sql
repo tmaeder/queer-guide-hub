@@ -1,6 +1,6 @@
 -- Index the work list pipeline-review-gate reads (3 of 3 staging drain indexes).
 --
--- See 99991797067435 for the incident: seven staging drains auto-paused on
+-- See 99991797076843 for the incident: seven staging drains auto-paused on
 -- "load: canceling statement due to statement timeout".
 --
 -- pipeline-review-gate reads pipeline_review_gate_candidates(), whose base

@@ -60,7 +60,7 @@ declare
        E'  ), a as (\n'
     || E'    -- Leftmost match position of each lead pattern, computed only where the\n'
     || E'    -- lowercased text holds a literal every match must contain\n'
-    || E'    -- (99991797071407). 0 = no match.\n'
+    || E'    -- (99991797076859). 0 = no match.\n'
     || E'    select d, l,\n'
     || $s$      case when strpos(l, 'refer to') > 0$s$ || E'\n'
     || $s$        then regexp_instr(d, '(may|could) refer to\s*:', 1, 1, 0, 'i') else 0 end as p_disamb,$s$ || E'\n'

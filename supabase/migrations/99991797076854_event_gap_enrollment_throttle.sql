@@ -5,7 +5,7 @@
 -- the queue. Measured on prod 2026-12-12 for the image lane: the enrollment
 -- SELECT took 9.4 s (it reads ~17k-92k event rows plus subplans to keep 4),
 -- the queue scan 4.1 s, and the whole claim 13-20 s against a 20 s limit,
--- which is why event_image_backfill kept auto-pausing (see 99991797068181).
+-- which is why event_image_backfill kept auto-pausing (see 99991797076852).
 --
 -- Re-scanning on every claim buys nothing: the queue already holds far more
 -- due work than the workers drain. At the time of measurement:
@@ -46,7 +46,7 @@ alter table public.event_gap_enrollment_state enable row level security;
 revoke all on public.event_gap_enrollment_state from public, anon, authenticated;
 
 comment on table public.event_gap_enrollment_state is
-  'Last time claim_event_gaps() ran its enrollment scan per lane; throttles the scan to once per 30 minutes (99991797068558).';
+  'Last time claim_event_gaps() ran its enrollment scan per lane; throttles the scan to once per 30 minutes (99991797076854).';
 
 do $patch$
 declare
@@ -73,7 +73,7 @@ begin
     -- 2. decide, then gate the enrollment block on it
     array[
       E' if not p_dry_run then\n   insert into public.event_gap_queue as q(event_id,lane,input_hash)',
-      E' -- Enrollment throttle (99991797068558): scan at most every 30 minutes per\n'
+      E' -- Enrollment throttle (99991797076854): scan at most every 30 minutes per\n'
       || E' -- lane, always for explicit p_event_ids.\n'
       || E' v_enroll := p_event_ids is not null;\n'
       || E' if not p_dry_run and not v_enroll then\n'

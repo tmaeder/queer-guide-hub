@@ -1,5 +1,5 @@
 /**
- * Guard for 99991797068181: claim_event_gaps() gets a 45 s statement timeout
+ * Guard for 99991797076852: claim_event_gaps() gets a 45 s statement timeout
  * (its measured real-path cost is 13-20 s, against the old 20 s limit), and
  * event_image_backfill is re-enabled with its cron recreated. Comment lines
  * are stripped so the header cannot satisfy the assertions.
@@ -11,7 +11,7 @@ import { describe, expect, it } from 'vitest';
 const sql = readFileSync(
   resolve(
     __dirname,
-    '../../../supabase/migrations/99991797068181_event_image_backfill_reenable.sql',
+    '../../../supabase/migrations/99991797076852_event_image_backfill_reenable.sql',
   ),
   'utf8',
 )

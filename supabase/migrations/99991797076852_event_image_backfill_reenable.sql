@@ -24,7 +24,7 @@
 -- same headroom.
 --
 -- The job is re-enabled and its cron recreated from the registry command, as
--- for the staging drains in 99991797067439. Undo: alter the function back to
+-- for the staging drains in 99991797076850. Undo: alter the function back to
 -- '20s' and set enabled = false.
 
 alter function public.claim_event_gaps(text, uuid, integer, uuid[], boolean)
@@ -39,7 +39,7 @@ declare
   v_cmd text;
 begin
   perform set_config('app.automation_state_reason',
-    'claim_event_gaps timeout raised to 45s (99991797068181); re-enabled after recurring claim timeouts', true);
+    'claim_event_gaps timeout raised to 45s (99991797076852); re-enabled after recurring claim timeouts', true);
 
   select a.slug, a.schedule,
          coalesce(a.action->>'jobname', a.slug) as jobname,
