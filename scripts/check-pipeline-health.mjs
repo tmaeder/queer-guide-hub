@@ -6597,7 +6597,7 @@ for (const [rpc, check] of [
   }
 }
 
-// ── City recomputes (99991797065203 window, 99991797076837 gaps) ─────────────────
+// ── City recomputes (99991797065203 window, 99991797083452 gaps) ─────────────────
 // city_completeness_recompute / city_trust_recompute run every 2h over a moving window. Both
 // failed every night 2026-12-05..12 and trust auto-paused, unseen. This checks they are
 // enabled and recent, that their bodies keep the visit stamp and the always-on self-closing
@@ -6610,7 +6610,7 @@ for (const [rpc, check] of [
     method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: '{}',
   })
   if (res.status === 404) {
-    console.warn('⚠ city_recompute_signals → HTTP 404 — sentinel not deployed (migration 99991797076837). This is absence of a check, not absence of problems.')
+    console.warn('⚠ city_recompute_signals → HTTP 404 — sentinel not deployed (migration 99991797083452). This is absence of a check, not absence of problems.')
   } else if (!res.ok) {
     console.error(`✗ city_recompute_signals → HTTP ${res.status} — the check could not run`)
     FAILED = true

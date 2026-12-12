@@ -1,9 +1,9 @@
-// Rules for city_recompute_signals() (migration 99991797076837_city_recompute_window_gaps).
+// Rules for city_recompute_signals() (migration 99991797083452_city_recompute_window_gaps).
 //
 // city_completeness_recompute and city_trust_recompute run every two hours over a moving window
 // of cities (99991797065203). They failed every night 2026-12-05..12 on timeouts and trust
 // auto-paused, so the first thing checked is that both are enabled and have succeeded recently.
-// 99991797076837 then added a per-job visit stamp (so `examined` falls) and made the
+// 99991797083452 then added a per-job visit stamp (so `examined` falls) and made the
 // self-closing trust arms run outside the window; a later CREATE OR REPLACE could silently drop
 // either, so the bodies are checked for their markers.
 
@@ -31,10 +31,10 @@ export function cityRecomputeProblems(s, now = Date.now()) {
       errors.push(`${slug} is disabled (auto-paused?) — re-enable it and recreate its cron (rpc automations are not recreated by sync_automations_to_cron)`);
     }
     if (j.has_visit_stamp !== true) {
-      errors.push(`${slug} no longer writes city_recompute_visits — a CREATE OR REPLACE reverted 99991797076837, so its scope cannot drain`);
+      errors.push(`${slug} no longer writes city_recompute_visits — a CREATE OR REPLACE reverted 99991797083452, so its scope cannot drain`);
     }
     if (slug === 'city_trust_recompute' && j.has_armed !== true) {
-      errors.push(`${slug} no longer takes the self-closing arms outside its window — a CREATE OR REPLACE reverted 99991797076837`);
+      errors.push(`${slug} no longer takes the self-closing arms outside its window — a CREATE OR REPLACE reverted 99991797083452`);
     }
     const last = j.last_success_at ? Date.parse(j.last_success_at) : NaN;
     if (!Number.isFinite(last)) {
