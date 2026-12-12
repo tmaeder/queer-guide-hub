@@ -42,7 +42,7 @@ const MIG_R = resolve(ROOT, 'supabase/migrations/99991797022327_job_runtime_fano
 const MIG_S = resolve(ROOT, 'supabase/migrations/99991797022651_job_runtime_review_jev.sql');
 const MIG_T = resolve(
   ROOT,
-  'supabase/migrations/99991797060294_job_runtime_organisation_description.sql',
+  'supabase/migrations/99991797063165_job_runtime_organisation_description.sql',
 );
 const STUBS = resolve(__dirname, 'fixtures/jobRuntimeStubs.sql');
 
@@ -210,7 +210,7 @@ beforeAll(async () => {
           120000,
         ),
     ],
-    // Organisation description cleanup (99991797060294): production's own
+    // Organisation description cleanup (99991797063165): production's own
     // command shape, multi-line with a `where exists` guard.
     ...(['pending', 'editorial'] as const).map((stage): [string, string, string] => [
       `organisation_description_${stage}`,
