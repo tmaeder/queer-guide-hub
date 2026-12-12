@@ -761,36 +761,32 @@ to report, so after a jump to section 11 the rail stayed pinned to section 1.
 
 ## Brand (`src/components/brand/`)
 
-- **The logo is the `Wordmark`, alone.** Lowercase Anton "queer.guide", ink
-  only. The design project's brand rules: _"It never takes color, gradients, a
-  symbol or a container."_ §03 adds the two rules that bite in code — **clear
-  space** ("half the cap height on every side. Nothing sits inside it, no line,
-  no station dot, no badge") and **one case** (always lowercase, always with the
-  dot; never "Queer Guide"). The wordmark once nested a pink heart at the g's
-  descender; that is **removed on purpose, do not re-add it**, and it also
-  dropped a hand-measured `right-[2.02em]` that held only for that string, face
-  and tracking.
-- **`MasterSymbol` is GONE (2026-08-19).** "Cupid's transit" is retired — it
-  "survives only on the Logo Options sheet as history". It used to sit beside
-  the wordmark in the header and footer, and three more lockups in the auth
-  flow paired a lucide heart with "Queer Guide" in Space Grotesk (one of them
-  with `gradient-text` and `animate-pulse`). All are the wordmark now. The
-  header can no longer drop the wordmark below `sm` — it steps down to 17px,
-  inside §03's 16px floor.
-- **The app icon is the Icon System's "Rainbow" glyph**, reused verbatim from
-  `TRANSIT_ICON_PATHS` so there is no second copy to drift. A wordmark cannot be
-  a favicon (Anton at 16px is illegible), and the obvious candidate does not
-  work: **"Route" was measured and rejected** — its station rings are radius 7
-  against a stroke of 9–11, so the 1.5–3.5 unit hole fills in at every weight
-  and the glyph reads as a dumbbell, breaking the set's own "open circles, never
-  a filled dot" rule. It is legible in a row of icons, where neighbours give it
-  context; a browser tab gives none. Rainbow's arcs are 16 units apart against a
-  9 stroke.
-- Two renditions must not drift: `public/favicon.svg` (the source every icon
-  PNG and the .ico are rasterised from) and the OG composition in
-  `scripts/generate-brand-assets.mjs` (the wordmark alone, no `<path>` at all).
-  `__tests__/brandAssetSync.test.ts` pins both, asserts the icon bends, and
-  fails if any hue reappears in either.
+- **The logo is "Never straight" + the wordmark (2026-12-12).** The mark is four
+  track lines (pink, yellow, green, blue) running in parallel through one 45°
+  bend: queer = never straight, drawn in the subway system's own language
+  (octilinear, concentric bends, the four track colours). The wordmark is
+  lowercase Anton "queer.guide" with the period drawn as an **open station
+  ring**. Both render from one component, `Wordmark` (the lockup), so every
+  header, footer and auth surface picked it up; `BrandMark` is the mark alone.
+  Text stays live; the ring is decorative and a hidden "." keeps the text
+  "queer.guide". This replaces the wordmark-alone rule ("no symbol, no colour")
+  and the Rainbow app icon.
+- **Masters are `docs/brand/logo/`** — `never-straight.svg` (full mark: bands 22
+  wide, gaps 6, bend radius 60, point-symmetric), `never-straight-small.svg`
+  (16–32px cut: no gaps, wider bands, so all four colours survive at 16px),
+  `-mono` (ink only, gaps 8) and three outlined lockups (paper, reversed with
+  gaps opened to 8 because light bands spread on ink, mono). **The track
+  colours do not flip in dark mode**: they are identity, and the type takes
+  ink or paper from its context. One-colour use is ink or paper only.
+- **Rules that bite in code:** colour order is fixed (darker hues on the outer
+  edges); never use the full mark below ~24px (use the small cut); never draw
+  the bands straight or add an outline; keep one band width of clear space
+  around the lockup; always lowercase, always with the dot.
+- Three renditions must not drift: `Wordmark.tsx` (inlines the master's paths),
+  `public/favicon.svg` (the small cut, transparent) and the generator, which
+  only rasterises the masters. `__tests__/brandAssetSync.test.ts` pins all three
+  to `docs/brand/logo/`, the track order, square boxes, and that every band
+  bends.
 - Icons / maskables / favicon.ico / OG regenerate via
   `node scripts/generate-brand-assets.mjs` — playwright, no `sharp` (which was
   never installed, so the script could not run and the icons drifted).
