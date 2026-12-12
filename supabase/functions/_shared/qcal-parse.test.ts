@@ -96,7 +96,7 @@ Deno.test('qcal: an unpublished row is dropped', () => {
 })
 
 Deno.test('qcal: an end before its start is dropped, the event is kept', () => {
-  // E_DATE_ORDER_INVALID would otherwise stage a row carrying a known defect.
+  // E_END_BEFORE_START would otherwise stage a row carrying a known defect.
   const e = normalizeQcalEvent({ ...TICK, nextEnd: '2026-09-27T00:00:00.000Z' })!
   assertEquals(e.start, '2026-09-28T02:00:00.000Z')
   assertEquals(e.end, null)
