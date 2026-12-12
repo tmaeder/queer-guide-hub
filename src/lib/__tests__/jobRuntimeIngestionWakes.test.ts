@@ -1,5 +1,5 @@
 /**
- * Ingestion worker wakes on the job runtime (99991797068404), run against
+ * Ingestion worker wakes on the job runtime (99991797098173), run against
  * PGlite: the runtime (99991797004762), then the live dispatcher definition
  * from 99991796026953, then the patch.
  *
@@ -21,7 +21,7 @@ const DISPATCHER = resolve(
 );
 const MIGRATION = resolve(
   ROOT,
-  'supabase/migrations/99991797068404_job_runtime_ingestion_wakes.sql',
+  'supabase/migrations/99991797098173_job_runtime_ingestion_wakes.sql',
 );
 
 let db: PGlite;
