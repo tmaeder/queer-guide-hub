@@ -2447,7 +2447,8 @@
       "editIdentity": "정체성 편집",
       "whoCanSee": "공개 범위",
       "adminAccess": "관리자 접근",
-      "adminNotice": "관리자 접근: 이 민감한 정보는 보안 준수를 위해 기록 및 모니터링됩니다."
+      "adminNotice": "관리자 접근: 이 민감한 정보는 보안 준수를 위해 기록 및 모니터링됩니다.",
+      "sharedLanguages": "두 분 모두 {{languages}}을(를) 사용합니다"
     },
     "activity": {
       "empty": "아직 활동이 없습니다.",
