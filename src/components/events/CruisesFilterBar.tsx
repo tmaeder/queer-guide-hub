@@ -59,11 +59,13 @@ export function CruisesFilterBar({
   }
   const debounced = useDebounce(text, 300);
   useEffect(() => {
+    // Write only once typing has settled. While the debounce lags behind the
+    // box (e.g. just after Clear filters reset it), writing would put the old
+    // query back into the URL.
+    if (debounced !== text) return;
     const next = debounced.trim() || null;
     if (next !== filters.q) onChange({ ...filters, q: next });
-    // Only the debounced text should trigger a write.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debounced]);
+  }, [debounced, text, filters, onChange]);
 
   const setWhen = (when: CruiseWhen) => {
     if (when === filters.when) return;
