@@ -274,6 +274,19 @@ Per-job failures only warn there, because auto-pause already acts on them.
     tick). `i18n_translation_dispatch` stays on cron but enqueues direct jobs
     (below). `username_claim_reminders` is retired
     (`99991797087662`).
+  - five automations that had not been running
+    (`99991797088161_job_runtime_revive_dormant.sql`): `venue_relevance_backfill`,
+    `milestone_discovery` and the three marketplace weekly/rescore jobs, whose
+    crons were answered 401 or never reached their functions. Moving them
+    restarts their work, including paid LLM calls.
+  - the 22 `enqueue_workflow()` starts
+    (`99991797088162_job_runtime_workflow_starts.sql`).
+    `job_workflow_start()` checks the workflow's concurrency and creates its
+    `workflow_runs` row only once the job is accepted; at the limit the job is
+    dropped. `trg_runtime_jobs_close_workflow_run` closes the row from the job
+    outcome; a partial job leaves it to the time-based reaper.
+    `99991797088163` does the same for `enqueue_workflow()` itself, which the
+    pipeline builder's run button calls.
 - **Direct jobs.** Some work is not one automation firing but a SQL
   dispatcher or trigger that decides what to call. Those insert their own
   `runtime_jobs` rows with their own dedupe keys and no automation, and
