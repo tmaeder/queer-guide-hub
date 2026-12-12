@@ -1,7 +1,7 @@
 begin;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
 do $$
-declare c uuid:=gen_random_uuid(); e uuid:=gen_random_uuid(); t public.contact_center_tickets; doc text:='qa-blue-house'; actor uuid:=auth.uid(); req uuid:=gen_random_uuid(); data jsonb;
+declare c uuid:=gen_random_uuid(); e uuid:=gen_random_uuid(); t public.contact_center_tickets; doc text:='qa-blue-house'; actor uuid:=auth.uid(); req uuid:=gen_random_uuid(); outbound uuid:=gen_random_uuid(); data jsonb;
 begin
  insert into public.contact_submissions(id,name,email,category,message) values(c,'Mina Zürich','mina@example.invalid','general','Blue House details 50%_off');
  select * into t from public.contact_center_tickets where source_id=c;
@@ -33,8 +33,22 @@ begin
  begin perform public.contact_center_draft_save(t.id,req,'Changed text'); raise exception 'Locked draft was edited'; exception when raise_exception then assert sqlerrm='Draft changed or reply already attempted. Reload before editing.'; end;
  perform public.contact_center_draft_reset(t.id,req,gen_random_uuid());
  assert not (public.contact_center_draft_get(t.id)->>'locked')::boolean,'An attempt with no saved outbound record can be safely edited';
+ req:=(public.contact_center_draft_get(t.id)->>'request_id')::uuid;
+ perform public.contact_center_draft_save(t.id,req,'Saved draft',true);
+ insert into public.email_outbox(id,status) values(outbound,'queued');
+ insert into public.staff_message_replies(id,source_type,source_id,sender_id,outbox_id,body) values(req,'contact',c,actor,outbound,'Reply history sapphire');
+ assert (public.contact_center_list('sapphire','all')->>'total')::int=1,'Saved replies are searchable';
+ begin perform public.contact_center_draft_reset(t.id,req,gen_random_uuid()); raise exception 'Pending reply was reset'; exception when raise_exception then assert sqlerrm='Saved reply may still be delivered. Check delivery history before creating another reply.'; end;
+ update public.email_outbox set status='failed' where id=outbound;
+ perform public.contact_center_draft_reset(t.id,req,gen_random_uuid());
+
  insert into auth.users(id,email) values('00000000-0000-0000-0000-000000000002','mina@example.invalid');
  insert into public.profiles(user_id,display_name,username) values('00000000-0000-0000-0000-000000000002','Mina','mina');
+ insert into public.user_roles(user_id,role) values('00000000-0000-0000-0000-000000000002','admin');
+ perform set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',true);
+ assert public.contact_center_draft_get(t.id) is null,'Other admins cannot read personal drafts';
+ perform set_config('request.jwt.claim.sub',actor::text,true);
+
  assert public.contact_center_context_get(t.id)->'account'->>'provenance'='email_match_unverified','Email match never proves sender identity';
  update public.contact_submissions set user_id='00000000-0000-0000-0000-000000000002' where id=c;
  assert public.contact_center_context_get(t.id)->'account'->>'provenance'='authenticated_submitter','Keep authenticated submitter provenance';
