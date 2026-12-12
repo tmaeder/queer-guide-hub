@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-// @ts-expect-error — plain .mjs helper shared with the CI scripts, no types.
 import {
   findAppliedNameMismatches,
   normalizeMigrationName,
+  // @ts-expect-error — plain .mjs helper shared with the CI scripts, no types.
 } from '../../../scripts/lib/remote-migrations.mjs';
 
 /**
