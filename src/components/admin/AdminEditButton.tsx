@@ -3,6 +3,10 @@ import { ErrorBoundary } from '@/components/error/ErrorBoundary';
 import { usePageEntity } from '@/contexts/PageEntityContext';
 import { useAdminRoles } from '@/hooks/useAdminRoles';
 import { useAuth } from '@/hooks/useAuth';
+import { useTranslation } from 'react-i18next';
+import { LocalizedLink } from '@/components/routing/LocalizedLink';
+import { Button } from '@/components/ui/button';
+import { isOwnerListingType, listingOwnershipPath } from '@/lib/listingOwnership';
 import type { AdminEditButtonProps } from './AdminEditButton.impl';
 
 // Type-only: erased at build time, so it pulls nothing into the caller's chunk.
@@ -20,9 +24,9 @@ export type { AdminEditButtonProps } from './AdminEditButton.impl';
  * 149 KB + 80 KB of unused JS from those two alone on each of those pages, and
  * the control rendered null for all of those visitors.
  *
- * Now a non-staff visitor gets `null` with nothing loaded. Staff and the
- * content's owner load the real control on demand. A failed chunk drops the
- * control, never the page.
+ * Non-staff visitors get the lightweight ownership link for supported listings.
+ * Staff and native group owners load the CMS control on demand. A failed chunk
+ * drops the control, never the page.
  */
 const AdminEditButtonImpl = lazy(() => import('./AdminEditButton.impl'));
 
@@ -34,15 +38,29 @@ export function AdminEditButton(props: AdminEditButtonProps) {
   usePageEntity({ contentType, contentId, contentName });
   const { canManageContent, loading } = useAdminRoles();
   const { user } = useAuth();
+  const { t } = useTranslation();
 
-  const isOwner = Boolean(ownerUserId && user?.id && ownerUserId === user.id);
-  if (loading || (!canManageContent() && !isOwner)) return null;
+  const claimable = isOwnerListingType(contentType);
+  const isOwner = !claimable && Boolean(ownerUserId && user?.id && ownerUserId === user.id);
+  const showStaffControl = !loading && (canManageContent() || isOwner);
+  if (!claimable && !showStaffControl) return null;
 
   return (
-    <ErrorBoundary section="admin-edit-button" fallback={null}>
-      <Suspense fallback={null}>
-        <AdminEditButtonImpl {...props} />
-      </Suspense>
-    </ErrorBoundary>
+    <>
+      {claimable && (
+        <Button variant="outline" size="sm" asChild>
+          <LocalizedLink to={listingOwnershipPath(contentType, contentId, contentName)}>
+            {t('ownership.entry', 'Claim or manage listing')}
+          </LocalizedLink>
+        </Button>
+      )}
+      {showStaffControl && (
+        <ErrorBoundary section="admin-edit-button" fallback={null}>
+          <Suspense fallback={null}>
+            <AdminEditButtonImpl {...props} />
+          </Suspense>
+        </ErrorBoundary>
+      )}
+    </>
   );
 }

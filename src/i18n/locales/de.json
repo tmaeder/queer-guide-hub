@@ -9685,5 +9685,70 @@
     "requestToJoin": "Beitritt anfragen",
     "join": "Beitreten",
     "joining": "Wird beigetreten…"
+  },
+  "ownership": {
+    "title": "Meine Einträge",
+    "entry": "Eintrag beanspruchen oder verwalten",
+    "claim": "Eintrag beanspruchen",
+    "intro": "Verwalte Einträge nach bestätigter Inhaberschaft. Öffne einen Eintrag und wähle „Eintrag beanspruchen oder verwalten“, um Zugriff anzufordern.",
+    "evidenceHelp": "Verlinke eine offizielle Quelle, die deine Verbindung zu diesem Eintrag belegt. Die Administration prüft deinen Nachweis, bevor du bearbeiten kannst. Keine Passwörter oder Ausweisdokumente angeben.",
+    "evidenceUrl": "Offizielle Nachweis-URL",
+    "evidenceNotes": "Deine Rolle und wie wir sie überprüfen können",
+    "submit": "Bestätigung anfordern",
+    "done": "Erfolgreich gespeichert.",
+    "save": "Änderungen speichern",
+    "view": "Eintrag ansehen",
+    "edit": "Eintrag bearbeiten",
+    "loading": "Einträge werden geladen…",
+    "reload": "Neueste Version laden",
+    "editHelp": "Änderungen werden sofort veröffentlicht und protokolliert. Die Inhaberschaft erlaubt keinen Zugriff auf andere Einträge oder Verwaltungswerkzeuge.",
+    "withdraw": "Antrag zurückziehen",
+    "withdrawConfirm": "Antrag zurückziehen und deinen Bearbeitungszugriff entfernen?",
+    "confirmWithdraw": "Rückzug bestätigen",
+    "claimant": "Antragstellende Person",
+    "evidence": "Offiziellen Nachweis prüfen",
+    "reviewNotes": "Prüfergebnis / Begründung",
+    "reviewHelp": "Prüfe unabhängig anhand offizieller Kontaktdaten, ob die Person den Eintrag tatsächlich kontrolliert. Dokumentiere deine Prüfung. Eigene Anträge dürfen nicht bestätigt werden.",
+    "reviewTitle": "Inhaberschaft prüfen",
+    "reviewEmpty": "Keine offenen Anträge oder bestätigten Inhaberschaften.",
+    "empty": "Noch keine Inhaberschaft beantragt.",
+    "selected": "Ausgewählter Eintrag",
+    "invalidTarget": "Ungültiger Link. Öffne den Eintrag und versuche es erneut.",
+    "status": {
+      "pending": "Bestätigung ausstehend",
+      "verified": "Bestätigte Inhaberschaft",
+      "rejected": "Bestätigung abgelehnt",
+      "revoked": "Zugriff entzogen",
+      "withdrawn": "Antrag zurückgezogen"
+    },
+    "decisions": {
+      "verified": "Inhaberschaft bestätigen",
+      "rejected": "Antrag ablehnen",
+      "revoked": "Zugriff entziehen"
+    },
+    "types": {
+      "organizations": "Organisation",
+      "venues": "Ort",
+      "events": "Veranstaltung",
+      "marketplace_listings": "Produkt",
+      "hotels": "Hotel"
+    },
+    "fields": {
+      "name": "Name",
+      "title": "Titel",
+      "description": "Beschreibung",
+      "website": "Website",
+      "phone": "Telefon",
+      "email": "E-Mail",
+      "address": "Adresse",
+      "ticket_url": "Ticket-URL",
+      "start_date": "Beginn (ISO-Datum mit Zeitzone)",
+      "end_date": "Ende (ISO-Datum mit Zeitzone)",
+      "external_url": "Produkt-URL",
+      "price": "Preis",
+      "currency": "Währung"
+    },
+    "accountEmail": "Bestätigte Konto-E-Mail",
+    "pages": "Eintragsseiten"
   }
 }
