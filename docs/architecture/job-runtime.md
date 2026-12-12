@@ -221,6 +221,33 @@ Per-job failures only warn there, because auto-pause already acts on them.
     `organisation_description_pending` (batch 100) and
     `organisation_description_editorial` (batch 20). The function's source is
     now in the repo and gates on `requireInternalOrAdmin`.
+  - edge rows that posted straight from cron
+    (`99991797067400_job_runtime_direct_http.sql`):
+    `affiliate_conversions_sync`, `amenity_truth_backfill`,
+    `feedback_auto_dispatch`, `news_resanitize`,
+    `queer_image_backfill_country`, `staging_review_sweep`,
+    `venue_description_backfill`, `worldbank_population_refresh`. These rows
+    are `action.type` `edge`/`edge_function` with no `action.command`; the
+    call lived only in `cron.job`, and the reconciler only manages `cron`
+    rows, so run tracking never wrapped them and their run rows were pg_cron's
+    "queued" successes. The migration copies the cron command into
+    `action.command` and runs the adopt function; a row it skips gets the
+    copied command removed. Nine rows of this shape were left on cron because
+    adopting them changes what runs: two whose functions time out on their own
+    query (they would auto-pause), two whose cron calls are rejected with a 401
+    and three whose requests never reach the function (adopting any of these
+    five restarts work that has not been running), and the two news keyword
+    alert stubs.
+  - the other two review workers
+    (`99991797067402_job_runtime_review_research.sql`): `review_research`
+    (`{"batch":4}`) and `review_city_identity` (`{"batch":12,"resolve":3}`).
+    Both crons were DO blocks that opened a run row and posted once, with the
+    call only in `cron.job`. `review-research` closes its own run row through
+    `record_admin_review_research_run`, which inserts a second row when it
+    gets no run id, so it now reads the id from the `X-Automation-Run-Id`
+    header through `review-automation/run-id.ts`, like `review_jev`.
+    `review_city_identity` closed 533 of 2,016 runs partial in the week
+    before, its outcome left to the pg_net reaper.
 - Every target must accept the internal secret the runner sends.
   `_tests/job-runtime-targets-accept-internal-secret.test.ts` reads every
   function a job runtime migration names and fails if its source never
@@ -228,16 +255,12 @@ Per-job failures only warn there, because auto-pause already acts on them.
   if it has no source in the repository. It reads the function's files and,
   one level deep, the `_shared` modules they import, since some functions
   authenticate through a shared server (`serveEnrichment`).
-- **Next:** about 40 enabled automations still dispatch from cron
-  (measured 2026-12-12). Three shapes:
-  - a raw `net.http_post` that run tracking never wrapped (marketplace
-    weekly jobs, news keyword alerts, `news_resanitize`, queer image
-    backfills, `staging_review_sweep`, venue description and relevance
-    backfills, and others);
+- **Next:** 31 enabled automations still dispatch from cron
+  (measured 2026-12-12). Two shapes:
+  - a raw `net.http_post` that run tracking never wrapped: the nine left out
+    of `99991797067400` above, each with its reason;
   - `enqueue_workflow()` (the `wf_*` and `pipeline_*_ingestion` rows), which
     posts the DAG start leg from inside SQL;
-  - `do $dispatch$` blocks that pass their own run id (`review_city_identity`,
-    `review_research`), the `review_jev` shape.
   List them with a query over `admin_automations` rows without `action.job`
   whose command or cron command posts, rather than trusting this list.
   Compare each family's partial rate per day before and after adoption.
