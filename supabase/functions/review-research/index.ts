@@ -2,6 +2,7 @@
 import { corsResponse, errorResponse, getServiceClient, jsonResponse, requireInternalOrAdmin } from '../_shared/supabase-client.ts'
 import { coordinateEvidence, ids, matchesName, values, type WikiEntity } from '../geography-verify/evidence.ts'
 import { canResearchCity, readEventSource } from './source-evidence.ts'
+import { automationRunId } from '../review-automation/run-id.ts'
 
 type Job = { case_id: string; lease_token: string; family: string; item: { entity_id: string; title: string } }
 type Outcome = Record<string, unknown>
@@ -29,7 +30,10 @@ Deno.serve(async req => {
   }
   try {
     const body = await req.json().catch(() => ({}))
-    runId = typeof body.run_id === 'number' && Number.isSafeInteger(body.run_id) ? body.run_id : null
+    // On the job runtime the run id comes from job-runner's X-Automation-Run-Id
+    // header. Without it, record_admin_review_research_run inserts a second run
+    // row beside the one job_finish closes.
+    runId = automationRunId(body, req)
     const batch = Math.min(8, Math.max(1, Number(body.batch) || 4))
     const jobs = await rpc<Job[]>('claim_admin_review_research_jobs', { p_batch: batch })
     for (const job of jobs) {
