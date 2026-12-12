@@ -6,6 +6,7 @@ import {
   isKnownLanguageCode,
   languageName,
   languageOptions,
+  orderBySharedLanguages,
 } from '@/lib/spokenLanguages';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -75,5 +76,28 @@ describe('public profile languages', () => {
     expect(sql).toContain("'languages', profile_record.languages");
     expect(sql).not.toMatch(/create\s+or\s+replace\s+function/i);
     expect(sql).toMatch(/raise exception 'expected exactly one/);
+  });
+
+  describe('orderBySharedLanguages', () => {
+    it('puts languages the viewer speaks first and keeps the rest in order', () => {
+      expect(orderBySharedLanguages(['sv', 'en', 'de', 'fr'], ['de', 'fr'])).toEqual([
+        { code: 'de', shared: true },
+        { code: 'fr', shared: true },
+        { code: 'sv', shared: false },
+        { code: 'en', shared: false },
+      ]);
+    });
+
+    it('marks nothing shared when the viewer has no languages', () => {
+      expect(orderBySharedLanguages(['de'], null)).toEqual([{ code: 'de', shared: false }]);
+      expect(orderBySharedLanguages(['de'], [])).toEqual([{ code: 'de', shared: false }]);
+    });
+
+    it('drops unknown codes and duplicates on both sides', () => {
+      expect(orderBySharedLanguages(['DE', 'de', 'xx'], ['xx', ' de '])).toEqual([
+        { code: 'de', shared: true },
+      ]);
+      expect(orderBySharedLanguages(null, ['de'])).toEqual([]);
+    });
   });
 });
