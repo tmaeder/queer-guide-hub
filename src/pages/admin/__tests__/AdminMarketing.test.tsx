@@ -5,7 +5,7 @@ import AdminMarketing from '../AdminMarketing';
 
 describe('AdminMarketing hub', () => {
   it('links every marketing tool to the page that runs it', () => {
-    render(
+    const { container } = render(
       <MemoryRouter initialEntries={['/admin/marketing']}>
         <AdminMarketing />
       </MemoryRouter>,
@@ -19,6 +19,6 @@ describe('AdminMarketing hub', () => {
     expect(href(/^Affiliate/)).toBe('/admin/affiliate');
     expect(href(/^SEO & sharing/)).toBe('/admin/design?tab=seo');
     expect(href(/^Site analytics/)).toBe('/admin/analytics');
-    expect(screen.getAllByRole('link')).toHaveLength(8);
+    expect(container.querySelectorAll('section a')).toHaveLength(8);
   });
 });

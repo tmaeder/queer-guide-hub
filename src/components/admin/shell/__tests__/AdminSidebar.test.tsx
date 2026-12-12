@@ -16,9 +16,11 @@ vi.mock('@/hooks/useGranularRoles', () => ({
 vi.mock('@/hooks/useAdminReview', () => ({
   useAdminReviewSummary: () => ({ data: { decisions_total: 12, overdue_total: 2 } }),
 }));
-vi.mock('@/hooks/useAdminCounts', () => ({
-  useAdminCounts: () => ({ data: {}, isLoading: false }),
-  readCount: () => ({ count: undefined, overdue: 0 }),
+const navigationCounts = vi.hoisted(() => ({
+  data: {} as Record<string, { count: number; unit: string; approximate?: boolean }>,
+}));
+vi.mock('@/hooks/useAdminNavigationCounts', () => ({
+  useAdminNavigationCounts: () => ({ data: navigationCounts.data, isLoading: false }),
 }));
 vi.mock('@/hooks/useAdminNavPins', () => ({
   useAdminNavPins: () => ({ pins: [], togglePin: vi.fn(), isPinned: () => false }),
@@ -67,6 +69,23 @@ const at = (path: string) => {
 };
 
 describe('AdminSidebar', () => {
+  it('shows real zero counts and explains estimates without hiding unconfigured items', () => {
+    navigationCounts.data = {
+      i1: { count: 0, unit: 'records' },
+      i2: { count: 24500, unit: 'records', approximate: true },
+    };
+    at('/admin/x/deep');
+    expect(screen.getByTitle('0 records')).toHaveTextContent('0');
+    expect(screen.getByTitle('About 24,500 records')).toHaveTextContent('24.5K');
+    expect(screen.getByRole('link', { name: 'Deep' })).toHaveAccessibleDescription(
+      'About 24,500 records',
+    );
+    expect(screen.getByRole('link', { name: 'Trash' })).toHaveAccessibleDescription(
+      'Count unavailable',
+    );
+    navigationCounts.data = {};
+  });
+
   it('opens a labelled section from the compact navigation rail', () => {
     at('/admin/x/deep');
     fireEvent.click(screen.getByRole('button', { name: 'Collapse sidebar' }));

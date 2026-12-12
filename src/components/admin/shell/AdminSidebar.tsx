@@ -5,7 +5,7 @@ import { useAdminReviewSummary } from '@/hooks/useAdminReview';
  * (shared useAdminCounts), berry active indicator, and a collapse-to-icon-rail.
  */
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useLocation, Link } from 'react-router';
 import {
   ChevronDown,
@@ -33,7 +33,7 @@ import { useTheme } from '@/components/theme/ThemeProvider';
 import { useAuth } from '@/hooks/useAuth';
 import { useGranularRoles } from '@/hooks/useGranularRoles';
 import { roleAtLeast } from '@/config/adminRoles';
-import { useAdminCounts, readCount } from '@/hooks/useAdminCounts';
+import { useAdminNavigationCounts } from '@/hooks/useAdminNavigationCounts';
 import { useAdminNavPins } from '@/hooks/useAdminNavPins';
 import { cn } from '@/lib/utils';
 import { badgeVariants } from '@/components/ui/badge';
@@ -55,11 +55,30 @@ function IconBadge({
   );
 }
 
-function CountBadge({ count, overdue }: { count: number | undefined; overdue?: number }) {
-  if (count === undefined) return null;
+function CountBadge({
+  count,
+  overdue,
+  unit,
+  approximate,
+  id,
+}: {
+  count: number | undefined;
+  overdue?: number;
+  unit: string;
+  approximate?: boolean;
+  id: string;
+}) {
+  const description =
+    count === undefined
+      ? 'Count unavailable'
+      : `${approximate ? 'About ' : ''}${count.toLocaleString('en')} ${unit}${overdue ? `, ${overdue} overdue` : ''}`;
+
   const hasOverdue = (overdue ?? 0) > 0;
   return (
-    <span className="inline-flex items-center gap-1">
+    <span title={description} className="inline-flex shrink-0 items-center gap-1 tabular-nums">
+      <span id={id} className="sr-only">
+        {description}
+      </span>
       {hasOverdue && (
         <Tooltip>
           <TooltipTrigger asChild>
@@ -71,8 +90,15 @@ function CountBadge({ count, overdue }: { count: number | undefined; overdue?: n
           <TooltipContent>{overdue} overdue</TooltipContent>
         </Tooltip>
       )}
-      <span className={badgeVariants({ variant: hasOverdue ? 'count-alert' : 'count' })}>
-        {count >= 1000 ? `${(count / 1000).toFixed(1)}k` : count}
+      <span
+        aria-hidden="true"
+        className={badgeVariants({ variant: hasOverdue ? 'count-alert' : 'count' })}
+      >
+        {count === undefined
+          ? '—'
+          : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(
+              count,
+            )}
       </span>
     </span>
   );
@@ -92,7 +118,7 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
   const { effectiveRole } = useGranularRoles();
   const isAdmin = effectiveRole === 'admin';
 
-  const { data: counts, isLoading: countsLoading } = useAdminCounts();
+  const { data: counts, isLoading: countsLoading } = useAdminNavigationCounts();
   // The queue workspace supplies these exact totals through its own request.
   const review = useAdminReviewSummary(
     !['/admin', '/admin/governance', '/admin/inbox', '/admin/review'].includes(
@@ -148,11 +174,16 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
         // ("this field is empty"), which would badge the nav with 335k instead of 54k.
         count: review.data?.human_total ?? review.data?.ready_total ?? review.data?.decisions_total,
         overdue: review.data?.overdue_total ?? 0,
-        hasCount: true,
+        unit: 'pending reviews',
+        approximate: false,
       };
-    const key = item.countTable ?? item.reviewCountKey;
-    const { count, overdue } = readCount(counts, key);
-    return { count, overdue, hasCount: Boolean(item.reviewCountKey) };
+    const metadata = counts[item.id];
+    return {
+      count: metadata?.count,
+      overdue: 0,
+      unit: metadata?.unit ?? item.label.toLowerCase(),
+      approximate: metadata?.approximate,
+    };
   };
 
   const isItemActive = (item: AdminNavItem) => {
@@ -224,12 +255,15 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
   // navigate() did.
   function NavRow({ item }: { item: AdminNavItem }) {
     const active = item.route === currentRoute;
-    const { count, overdue, hasCount } = itemCount(item);
+    const { count, overdue, unit, approximate } = itemCount(item);
+    const countId = useId();
     const pinned = isPinned(item.id);
 
     const link = (
       <Link
         to={item.route}
+        aria-label={item.label}
+        aria-describedby={!collapsed ? countId : undefined}
         // Screen readers announce the current page from `aria-current`, where
         // sighted users read the fill. Keyed on `currentRoute`, NOT on
         // `active` — see the comment there; `active` is true for every
@@ -248,12 +282,21 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
         {!collapsed && (
           <>
             <span className="flex-1 text-left text-sm truncate">{item.label}</span>
-            {hasCount &&
-              (countsLoading ? (
-                <Skeleton className="w-7 h-[18px] rounded-full" />
-              ) : (
-                <CountBadge count={count} overdue={overdue} />
-              ))}
+            {countsLoading && count === undefined ? (
+              <Skeleton
+                id={countId}
+                aria-label="Loading count"
+                className="w-7 h-[18px] rounded-full"
+              />
+            ) : (
+              <CountBadge
+                count={count}
+                overdue={overdue}
+                unit={unit}
+                approximate={approximate}
+                id={countId}
+              />
+            )}
           </>
         )}
       </Link>
