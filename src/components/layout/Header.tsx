@@ -65,7 +65,10 @@ export function Header() {
   const brand = (
     <Link
       to="/"
-      aria-label={siteName}
+      // Only the custom-logo branch needs a label (its text is hidden below md).
+      // The Wordmark's live text "queer.guide" IS the name: an aria-label of
+      // "Queer Guide" over it fails axe label-content-name-mismatch (WCAG 2.5.3).
+      aria-label={branding.logoUrl ? siteName : undefined}
       className="flex min-h-11 items-center gap-2.5 shrink-0 no-underline"
     >
       {branding.logoUrl ? (
