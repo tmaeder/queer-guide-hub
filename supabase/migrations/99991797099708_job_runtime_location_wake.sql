@@ -21,6 +21,12 @@
 -- does nothing, rather than letting job_enqueue_automation record a skipped
 -- run on every wake. The lease gating is unchanged.
 --
+-- The wake enqueues only while the registry row carries action.job:
+-- job_enqueue_automation raises otherwise, and the wake runs inside a
+-- trigger, so after job_runtime_revert_automation (or on a database with no
+-- registry rows) it must skip instead of failing the entity_location_jobs
+-- write. The scheduled cron still runs in that case.
+--
 -- complete-entity-location already accepts the internal secret job-runner
 -- sends (it is a runtime target). The function stays SECURITY DEFINER:
 -- whatever writes entity_location_jobs has no access to runtime_jobs.
@@ -44,7 +50,12 @@ begin
  )
  update public.entity_location_worker_lease l set dispatched_at=now()
  from ready r where l.id=r.id;
- if found and not exists (
+ -- job_enqueue_automation raises for a slug with no row or no action.job;
+ -- this runs inside a trigger, so check first rather than fail the write.
+ if found and exists (
+   select 1 from public.admin_automations
+   where slug = 'entity_location_completion' and jsonb_typeof(action -> 'job') = 'object'
+ ) and not exists (
    select 1 from public.runtime_jobs
    where dedupe_key = 'automation:entity_location_completion'
      and status in ('queued', 'running')
@@ -65,7 +76,11 @@ BEGIN
          AND tgenabled <> 'D') <> 2 THEN
     RAISE EXCEPTION 'a location worker wake trigger is missing or disabled';
   END IF;
-  IF NOT EXISTS (
+  -- A database built from migrations alone has no registry rows; production
+  -- does. Only a row that exists and is not on the runtime is an error.
+  IF NOT EXISTS (SELECT 1 FROM public.admin_automations WHERE slug = 'entity_location_completion') THEN
+    RAISE NOTICE 'entity_location_completion: no registry row';
+  ELSIF NOT EXISTS (
     SELECT 1 FROM public.admin_automations
      WHERE slug = 'entity_location_completion'
        AND action -> 'job' ->> 'function' = 'complete-entity-location'

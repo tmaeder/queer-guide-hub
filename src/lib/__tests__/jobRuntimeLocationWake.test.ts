@@ -131,6 +131,25 @@ describe('entity-location worker wake on the job runtime', () => {
     );
   });
 
+  it('a reverted row (no action.job) skips the wake instead of failing the write', async () => {
+    await closeJobs();
+    await freeLease();
+    const before = (await jobs()).length;
+    await db.query(
+      `update public.admin_automations set action = action - 'job' where slug = 'entity_location_completion'`,
+    );
+    await insertJob();
+    expect(await jobs()).toHaveLength(before);
+  });
+
+  it('a database with no registry row still accepts location jobs', async () => {
+    await freeLease();
+    const before = (await jobs()).length;
+    await db.query(`delete from public.admin_automations where slug = 'entity_location_completion'`);
+    await insertJob();
+    expect(await jobs()).toHaveLength(before);
+  });
+
   it('no longer posts through pg_net', async () => {
     const d = await one(
       `select pg_get_functiondef('public.wake_entity_location_worker()'::regprocedure) d`,
