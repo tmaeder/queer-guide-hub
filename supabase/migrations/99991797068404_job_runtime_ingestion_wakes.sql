@@ -80,7 +80,7 @@ $patch$;
 
 DO $verify$
 DECLARE
-  v_src text := pg_get_functiondef('public.dispatch_ingestion_domain_queue()'::regprocedure);
+  v_src text := regexp_replace(pg_get_functiondef('public.dispatch_ingestion_domain_queue()'::regprocedure), '--[^' || chr(10) || ']*', '', 'g');
 BEGIN
   IF position('net.http_post' IN v_src) > 0 THEN
     RAISE EXCEPTION 'dispatch_ingestion_domain_queue still posts through pg_net';
