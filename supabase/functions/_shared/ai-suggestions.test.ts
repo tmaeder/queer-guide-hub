@@ -409,3 +409,114 @@ Deno.test('applySuggestion: category — propagates DB error', async () => {
     'kaboom',
   )
 })
+
+// ── translation suggestions ─────────────────────────────────────────────────
+// The merge into <field>_i18n is done by the apply_i18n_translation RPC in ONE
+// UPDATE (99991797066841). A read-merge-write here let concurrent locales for
+// the same row drop each other's key, so the helper must never touch the table
+// directly: any .from() call on this path is the old race coming back.
+
+function makeRpcClient(
+  opts: { error?: { message: string }; store?: Map<string, Record<string, string>> } = {},
+) {
+  const rpcCalls: { fn: string; args: Record<string, unknown> }[] = []
+  const fromCalls: string[] = []
+  const store = opts.store
+  // deno-lint-ignore no-explicit-any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const client: any = {
+    from(table: string) {
+      fromCalls.push(table)
+      throw new Error(`translation path must not touch ${table} directly`)
+    },
+    async rpc(fn: string, args: Record<string, unknown>) {
+      rpcCalls.push({ fn, args })
+      // Yield so concurrent callers interleave, the way two edge-function
+      // invocations would.
+      await new Promise((r) => setTimeout(r, 0))
+      if (opts.error) return { data: null, error: opts.error }
+      if (store) {
+        // Same semantics as the SQL: merge ONE key into the stored object.
+        const key = `${args.p_table}:${args.p_id}:${args.p_field}`
+        store.set(key, { ...(store.get(key) ?? {}), [String(args.p_locale)]: String(args.p_value) })
+      }
+      return { data: true, error: null }
+    },
+    _rpcCalls: rpcCalls,
+    _fromCalls: fromCalls,
+  }
+  return client
+}
+
+const CITY_ID = '021fdfde-59ab-4c80-842e-931c3671057f'
+
+Deno.test('applySuggestion: translation — merges via the atomic RPC, never read-merge-write', async () => {
+  const client = makeRpcClient()
+  const ok = await applySuggestion(client, {
+    suggestion_type: 'translation',
+    entity_type: 'cities',
+    entity_id: CITY_ID,
+    locale: 'it',
+    proposed_value: { field: 'name', value: 'Citt&#224; &amp; Co' },
+  })
+  assertEquals(ok, true)
+  assertEquals(client._fromCalls.length, 0)
+  assertEquals(client._rpcCalls, [
+    {
+      fn: 'apply_i18n_translation',
+      args: {
+        p_table: 'cities',
+        p_id: CITY_ID,
+        p_field: 'name',
+        p_locale: 'it',
+        p_value: 'Città & Co',
+      },
+    },
+  ])
+  // updated_at is not part of the call: a translation is not a content change.
+  assertEquals('updated_at' in client._rpcCalls[0].args, false)
+})
+
+Deno.test('applySuggestion: translation — two concurrent locales for one row both survive', async () => {
+  const store = new Map<string, Record<string, string>>()
+  const client = makeRpcClient({ store })
+  const base = { suggestion_type: 'translation', entity_type: 'cities', entity_id: CITY_ID }
+  await Promise.all([
+    applySuggestion(client, { ...base, locale: 'it', proposed_value: { field: 'name', value: 'Roma' } }),
+    applySuggestion(client, { ...base, locale: 'ar', proposed_value: { field: 'name', value: 'روما' } }),
+  ])
+  assertEquals(store.get(`cities:${CITY_ID}:name`), { it: 'Roma', ar: 'روما' })
+  assertEquals(client._fromCalls.length, 0)
+})
+
+Deno.test('applySuggestion: translation — propagates the RPC error', async () => {
+  await assertRejects(
+    () =>
+      applySuggestion(makeRpcClient({ error: { message: 'no cities row' } }), {
+        suggestion_type: 'translation',
+        entity_type: 'cities',
+        entity_id: CITY_ID,
+        locale: 'it',
+        proposed_value: { field: 'name', value: 'Roma' },
+      }),
+    Error,
+    'translation write failed: no cities row',
+  )
+})
+
+Deno.test('applySuggestion: translation — refuses an unsupported field before calling the RPC', async () => {
+  const client = makeRpcClient()
+  await assertRejects(
+    () =>
+      applySuggestion(client, {
+        suggestion_type: 'translation',
+        entity_type: 'news_articles',
+        entity_id: 'n-1',
+        locale: 'it',
+        proposed_value: { field: 'description', value: 'x' },
+      }),
+    Error,
+    "news_articles does not support i18n field 'description'",
+  )
+  assertEquals(client._rpcCalls.length, 0)
+})
