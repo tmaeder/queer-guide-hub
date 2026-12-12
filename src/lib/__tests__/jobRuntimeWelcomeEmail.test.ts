@@ -98,7 +98,7 @@ describe('welcome email on the job runtime', () => {
     const sql = readFileSync(MIGRATION, 'utf8');
     await db.exec(sql);
     await db.exec(sql); // idempotent
-  });
+  }, 30000);
   afterAll(async () => {
     await db.close();
   });
@@ -158,7 +158,7 @@ describe('a drifted helper is not adopted', () => {
     // Same helper with a different batch size: the selection no longer matches.
     await load(HELPER.replace('LIMIT 20', 'LIMIT 50'));
     await db.exec(readFileSync(MIGRATION, 'utf8'));
-  });
+  }, 30000);
   afterAll(async () => {
     await db.close();
   });

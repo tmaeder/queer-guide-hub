@@ -80,6 +80,8 @@ CREATE OR REPLACE FUNCTION public.job_body_outxout_sync(p_start boolean)
 AS $function$
 declare rid uuid;
 begin
+  -- Serialize both cron enqueues before checking for an open job.
+  perform pg_advisory_xact_lock(hashtext('outxout-sync-tick'));
   if exists (
     select 1 from public.runtime_jobs
     where (dedupe_key in ('automation:outxout_sync_continue', 'automation:outxout_weekly_sync')

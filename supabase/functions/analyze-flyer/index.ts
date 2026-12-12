@@ -498,8 +498,10 @@ function pickVenueFieldsForEvent(venueFields: Record<string, unknown> | undefine
   // Only use venue_fields to fill gaps — don't override event_fields
   for (const key of ['venue_name', 'address', 'city', 'country', 'postal_code']) {
     const venueKey = key === 'venue_name' ? 'name' : key
-    if (venueFields[venueKey]?.value && venueFields[venueKey].confidence > 0) {
-      extras[key] = { ...venueFields[venueKey], source: 'vision+refinement(venue)' }
+    const field = venueFields[venueKey]
+    if (field && typeof field === 'object' && 'value' in field && field.value &&
+        'confidence' in field && typeof field.confidence === 'number' && field.confidence > 0) {
+      extras[key] = { ...field, source: 'vision+refinement(venue)' }
     }
   }
   return extras
@@ -556,7 +558,8 @@ async function resolveCity(
     .limit(1)
     .single()
 
-  if (alias?.cities) return { id: alias.cities.id, name: alias.cities.name }
+  const city = Array.isArray(alias?.cities) ? alias.cities[0] : alias?.cities
+  if (city) return { id: city.id, name: city.name }
 
   // Direct city name match — never resolve to a merged duplicate, whose name
   // survives the merge and would re-attach content the merge consolidated.

@@ -38,7 +38,8 @@
 -- The finder is patched from its live definition (pg_get_functiondef) with
 -- exactly-once anchors, so no other part of it can be reverted by this file.
 
-set local statement_timeout = '10min';
+-- db push does not provide a transaction for top-level SET LOCAL.
+set statement_timeout = '10min';
 
 do $idx$
 declare
@@ -143,3 +144,5 @@ begin
   end if;
 end
 $verify$;
+
+reset statement_timeout;
