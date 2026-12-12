@@ -385,7 +385,12 @@ export default function EventDetail() {
         {
           id: 'itinerary',
           title: t('events.detail.section.itinerary', 'Itinerary'),
-          content: cruiseSailing ? <EventCruiseItinerary sailing={cruiseSailing} /> : null,
+          content: cruiseSailing ? (
+            <EventCruiseItinerary
+              sailing={cruiseSailing}
+              bookingOpen={!isPast && !/cancel/i.test(event.liveness_status || event.status || '')}
+            />
+          ) : null,
         },
         {
           id: 'where',
