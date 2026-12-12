@@ -15,7 +15,9 @@ export function useFlyerCampaigns() {
           'id,slug,target,click_count,created_at,is_enabled,domain_id,domain_hostname,is_domain_root',
         )
         .eq('type', 'SHORT')
-        .like('slug', 'flyer-%')
+        // Flyers are recognised by their campaign tag, not their slug: since
+        // 2026-12-12 slugs are short (`zurich-events`) and carry no prefix.
+        .ilike('target', '%utm_campaign=flyer-%')
         .order('created_at', { ascending: false })
         .limit(500);
       if (error) throw new Error(error.message);
