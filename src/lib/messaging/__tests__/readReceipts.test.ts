@@ -65,3 +65,66 @@ describe('client reads only the shared column', () => {
     expect(m![1]).toContain('receipt_read_at');
   });
 });
+
+describe('phase 2: last_read_at is not readable by other participants', () => {
+  const dir = path.resolve(__dirname, '../../../../supabase/migrations');
+  const file = readdirSync(dir).find((f) => f.endsWith('_read_receipts_revoke_last_read_at.sql'));
+  const sql = (file ? readFileSync(path.join(dir, file), 'utf8') : '')
+    .split('\n')
+    .filter((l) => !l.trim().startsWith('--'))
+    .join('\n');
+
+  it('exists and sorts after phase 1', () => {
+    const phase1 = readdirSync(dir).find((f) => f.endsWith('_read_receipts_opt_out.sql'));
+    expect(file).toBeTruthy();
+    expect(phase1).toBeTruthy();
+    expect(file! > phase1!).toBe(true);
+  });
+
+  it('revokes the table-wide SELECT, otherwise the column revoke does nothing', () => {
+    expect(sql).toMatch(
+      /revoke select on table public\.conversation_participants from authenticated;/,
+    );
+  });
+
+  it('grants back every column except last_read_at', () => {
+    expect(sql).toMatch(/a\.attname <> 'last_read_at'/);
+    expect(sql).toMatch(
+      /grant select \(%s\) on public\.conversation_participants to authenticated/,
+    );
+  });
+
+  it('asserts the result rather than trusting the statements', () => {
+    expect(sql).toMatch(
+      /if has_column_privilege\('authenticated', 'public\.conversation_participants', 'last_read_at', 'SELECT'\) then\s+raise exception/,
+    );
+    expect(sql).toMatch(
+      /if not has_column_privilege\('authenticated', 'public\.conversation_participants', 'receipt_read_at', 'SELECT'\) then\s+raise exception/,
+    );
+    expect(sql).toMatch(
+      /if not has_column_privilege\('authenticated', 'public\.conversation_participants', 'last_read_at', 'UPDATE'\) then\s+raise exception/,
+    );
+    expect(sql).toMatch(/if v_missing is not null then\s+raise exception/);
+  });
+});
+
+describe('no client code reads last_read_at from conversation_participants', () => {
+  const root = path.resolve(__dirname, '../../../..');
+  const files = [
+    'src/hooks/useMessaging.tsx',
+    'src/hooks/useRailActions.ts',
+    'src/hooks/useConversationOther.ts',
+  ];
+
+  it.each(files)('%s selects no * and no last_read_at from participants', (rel) => {
+    const src = readFileSync(path.join(root, rel), 'utf8');
+    // Case-insensitive so untypedFrom('conversation_participants') is covered too.
+    const selects = [
+      ...src.matchAll(/from\('conversation_participants'\)\s*\.select\(([^)]*)\)/gi),
+    ];
+    if (rel === 'src/hooks/useMessaging.tsx') expect(selects.length).toBeGreaterThan(0);
+    for (const m of selects) {
+      expect(m[1]).not.toMatch(/\*|last_read_at/);
+    }
+  });
+});
