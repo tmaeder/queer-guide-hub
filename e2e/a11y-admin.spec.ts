@@ -97,8 +97,49 @@ const KNOWN_VIOLATIONS: Record<string, readonly string[]> = {
   '/admin/feedback': ['color-contrast', 'aria-valid-attr-value'],
 };
 
+/**
+ * The admin sidebar's review badge reads `get_admin_review_work_summary`, which
+ * costs ~1.7 s of database time per call. On a PR this suite runs a local build
+ * against the PRODUCTION database, signed in as the admin test user, and every
+ * route below is a fresh page, so each one paid for that call. On 2026-12-12 it
+ * was about 5,800 calls a day, against about 150 from real admins: the third
+ * largest consumer on a CPU-starved instance. The badge's numbers do not affect
+ * what axe measures, so the call is answered here with a fixed summary. Non-zero
+ * totals keep the badge rendered, so it is still scanned.
+ */
+const REVIEW_SUMMARY_STUB = {
+  all_total: 12,
+  decisions_total: 7,
+  findings_total: 5,
+  overdue_total: 2,
+  safety_total: 1,
+  sources: [],
+  updated_at: '2026-12-12T00:00:00Z',
+  ready_total: 4,
+  research_total: 1,
+  blocked_total: 1,
+  case_total: 6,
+  grouped_rows: 6,
+  worklist_available: true,
+  worklist_as_of: '2026-12-12T00:00:00Z',
+  research_enabled: false,
+  human_total: 3,
+  machine_decided_24h: 0,
+  machine_recent: [],
+};
+
 test.describe('Admin shell — automated a11y', () => {
   test.setTimeout(180_000);
+
+  test.beforeEach(async ({ page }) => {
+    await page.route('**/rest/v1/rpc/get_admin_review_work_summary', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(REVIEW_SUMMARY_STUB),
+      }),
+    );
+  });
 
   test('covers the whole registry, not a hand-picked subset', () => {
     // A derivation that silently returned 2 routes would make every assertion
