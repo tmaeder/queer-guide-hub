@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { cityRecomputeProblems } from '../../../scripts/lib/city-recompute-signals.mjs';
 import { findUnstrippedAsserts } from '../../../scripts/check-functiondef-asserts.mjs';
 
-// Guards `99991797083452`, the follow-up to the windowed city recomputes (99991797065203):
+// Guards `99991797085474`, the follow-up to the windowed city recomputes (99991797065203):
 //   1. a per-job visit stamp in city_recompute_visits, so a row examined and found unchanged
 //      leaves scope and `examined` can fall;
 //   2. the self-closing trust arms (fillable-gap, thin-page, ghost-regained) apply on every run,
@@ -12,7 +12,7 @@ import { findUnstrippedAsserts } from '../../../scripts/check-functiondef-assert
 //
 // Assertions run over SQL with LINE-LEADING comments stripped: the header quotes the anchors and
 // the arm names, so an unstripped `toContain` passes against a file whose statement was deleted.
-const MIGRATION = '99991797083452_city_recompute_window_gaps.sql';
+const MIGRATION = '99991797085474_city_recompute_window_gaps.sql';
 const raw = readFileSync(join(process.cwd(), 'supabase/migrations', MIGRATION), 'utf8');
 const sql = raw
   .split('\n')
