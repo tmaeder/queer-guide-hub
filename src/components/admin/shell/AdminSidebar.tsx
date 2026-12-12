@@ -340,7 +340,7 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
           className={cn(
             'absolute right-3 top-1/2 -translate-y-1/2 h-6 w-6 flex items-center justify-center rounded-element focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
             active
-              ? 'text-background/70 hover:text-background'
+              ? 'text-background/70 hover:text-background focus-visible:ring-background'
               : 'text-muted-foreground hover:text-foreground',
             // `focus-visible:` is load-bearing, not polish. The pin is
             // opacity-0 until the row is hovered, but it has always been
