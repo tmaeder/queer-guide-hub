@@ -6,7 +6,7 @@ import { join } from 'node:path';
  * release_gate_checks() backs the REQUIRED "Critical data-quality gates" check
  * (via the hourly gate_snapshots row, falling back to a live 8s call). Its
  * dup_integrity arm lives in release_gate_checks_raw() and probed venues_pkey
- * once per CHILD row: 15,597 probes, 62,394 blocks. 99991797070017 groups the
+ * once per CHILD row: 15,597 probes, 62,394 blocks. 99991797076829 groups the
  * pointers by parent and probes each distinct parent once (9,676 probes).
  *
  * Unlike trust_safety_gate_status() (99991797011897) this function must NOT get
@@ -19,7 +19,7 @@ import { join } from 'node:path';
  */
 
 const DIR = join(process.cwd(), 'supabase/migrations');
-const FIX = '99991797070017_release_gate_dup_integrity_grouped.sql';
+const FIX = '99991797076829_release_gate_dup_integrity_grouped.sql';
 const FIX_VERSION = FIX.slice(0, 14);
 
 const stripComments = (s: string) =>
