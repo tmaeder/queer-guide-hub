@@ -433,8 +433,10 @@ begin
   if has_function_privilege('anon', 'public.cruise_submission_candidates(uuid)', 'EXECUTE') then
     raise exception 'P3 failed: anon can execute cruise_submission_candidates';
   end if;
-  if position('has_role_jwt(''admin'')' in pg_get_functiondef(
-       'public.accept_cruise_submission(uuid,uuid,jsonb)'::regprocedure)) = 0 then
+  -- Searched in the code only: a comment naming the gate must not satisfy it.
+  if position('has_role_jwt(''admin'')' in regexp_replace(pg_get_functiondef(
+       'public.accept_cruise_submission(uuid,uuid,jsonb)'::regprocedure),
+       '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     raise exception 'P4 failed: accept_cruise_submission lost its admin gate';
   end if;
 end;
