@@ -67,7 +67,7 @@ interface ExtractedField {
   source: string
 }
 
-type DetectedType = 'event' | 'venue' | 'hotel' | 'news' | 'marketplace'
+type DetectedType = 'event' | 'venue' | 'hotel' | 'organization' | 'news' | 'marketplace'
 
 interface ExtractedItem {
   detected_type: DetectedType
@@ -217,15 +217,16 @@ const STRUCTURING_PROMPT = `You are a data extraction assistant for queer.guide,
 Given content from a flyer, poster, page, or document, extract ALL distinct entities as structured JSON.
 
 detected_type is one of: "event" (a dated happening), "venue" (a bar/club/shop/cafe/etc.),
-"hotel" (any accommodation — hotel/hostel/B&B/resort/guesthouse), "news" (a news article/blog post),
-"marketplace" (a product or service for sale). Fill ONLY the *_fields block matching detected_type
+"hotel" (any accommodation — hotel/hostel/B&B/resort/guesthouse), "organization" (a group, association,
+collective, NGO, community/support group, party collective or tour/travel operator with no public location of its own),
+"news" (a news article/blog post), "marketplace" (a product or service for sale). Fill ONLY the *_fields block matching detected_type
 (hotel uses venue_fields plus the hotel-only keys; event flyers may also carry venue data).
 
 Return ONLY valid JSON with this exact structure:
 {
   "items": [
     {
-      "detected_type": "event"|"venue"|"hotel"|"news"|"marketplace",
+      "detected_type": "event"|"venue"|"hotel"|"organization"|"news"|"marketplace",
       "tags": ["short topical keyword", "..."],
       "event_fields": {
         "title": {"value": string|null, "confidence": 0.0-1.0},
@@ -264,6 +265,16 @@ Return ONLY valid JSON with this exact structure:
         "amenities": {"value": string|null, "confidence": 0.0-1.0},
         "booking_url": {"value": string|null, "confidence": 0.0-1.0}
       },
+      "organization_fields": {
+        "name": {"value": string|null, "confidence": 0.0-1.0},
+        "description": {"value": string|null, "confidence": 0.0-1.0},
+        "website": {"value": string|null, "confidence": 0.0-1.0},
+        "email": {"value": string|null, "confidence": 0.0-1.0},
+        "phone": {"value": string|null, "confidence": 0.0-1.0},
+        "instagram": {"value": string|null, "confidence": 0.0-1.0},
+        "city": {"value": string|null, "confidence": 0.0-1.0},
+        "country": {"value": string|null, "confidence": 0.0-1.0}
+      },
       "news_fields": {
         "title": {"value": string|null, "confidence": 0.0-1.0},
         "summary": {"value": string|null, "confidence": 0.0-1.0},
@@ -299,7 +310,7 @@ Rules:
 - When in doubt between "range" and "separate events": always prefer separate items.
 - Each item should be self-contained with its own location, dates, etc.
 - Omit fields you cannot determine (see COMPACTNESS) rather than emitting null
-- For detected_type: "event" if there's a specific date/time; "hotel" for any accommodation; "news" for an article/blog post; "marketplace" for a product/service for sale; "venue" for any other business listing/card
+- For detected_type: "event" if there's a specific date/time; "hotel" for any accommodation; "news" for an article/blog post; "marketplace" for a product/service for sale; "organization" for a group/association/collective/operator that is not a physical place you visit; "venue" for any other business listing/card
 - tags: 2-6 SHORT lowercase topical keywords per item (themes, audience, vibe, category — e.g. "drag", "techno", "lesbian", "leather", "brunch"). Omit generic words like "event"/"venue"/"lgbtq". Omit the tags array entirely if none apply.
 - Parse dates to ISO 8601 when possible (use current year if year not specified)
 - Extract ALL visible text into raw_text
@@ -414,11 +425,12 @@ async function structureExtraction(
   return { items: merged.length > 0 ? merged : [EMPTY_ITEM], raw_text, language }
 }
 
-const VALID_TYPES: DetectedType[] = ['event', 'venue', 'hotel', 'news', 'marketplace']
+const VALID_TYPES: DetectedType[] = ['event', 'venue', 'hotel', 'organization', 'news', 'marketplace']
 const FIELD_BLOCK: Record<DetectedType, string> = {
   event: 'event_fields',
   venue: 'venue_fields',
   hotel: 'venue_fields', // hotel is a venue with accommodation fields
+  organization: 'organization_fields',
   news: 'news_fields',
   marketplace: 'marketplace_fields',
 }
@@ -486,8 +498,10 @@ function pickVenueFieldsForEvent(venueFields: Record<string, unknown> | undefine
   // Only use venue_fields to fill gaps — don't override event_fields
   for (const key of ['venue_name', 'address', 'city', 'country', 'postal_code']) {
     const venueKey = key === 'venue_name' ? 'name' : key
-    if (venueFields[venueKey]?.value && venueFields[venueKey].confidence > 0) {
-      extras[key] = { ...venueFields[venueKey], source: 'vision+refinement(venue)' }
+    const field = venueFields[venueKey]
+    if (field && typeof field === 'object' && 'value' in field && field.value &&
+        'confidence' in field && typeof field.confidence === 'number' && field.confidence > 0) {
+      extras[key] = { ...field, source: 'vision+refinement(venue)' }
     }
   }
   return extras
@@ -544,7 +558,8 @@ async function resolveCity(
     .limit(1)
     .single()
 
-  if (alias?.cities) return { id: alias.cities.id, name: alias.cities.name }
+  const city = Array.isArray(alias?.cities) ? alias.cities[0] : alias?.cities
+  if (city) return { id: city.id, name: city.name }
 
   // Direct city name match — never resolve to a merged duplicate, whose name
   // survives the merge and would re-attach content the merge consolidated.
@@ -715,7 +730,7 @@ async function checkVenueDuplicates(
 
 /** News / marketplace dedup via the shared find_duplicates RPC (trigram + vector). */
 async function checkSimpleDuplicates(
-  contentType: 'news' | 'marketplace',
+  contentType: 'news' | 'marketplace' | 'organization',
   type: DetectedType,
   title: string | null | undefined,
   supabase: SupabaseClient,
@@ -1055,7 +1070,7 @@ Deno.serve(async (req) => {
       extraction.items.map(async (item) => {
         const type = item.detected_type
         const isVenueLike = type === 'venue' || type === 'hotel'
-        const title = (type === 'venue' || type === 'hotel'
+        const title = (type === 'venue' || type === 'hotel' || type === 'organization'
           ? item.fields.name?.value
           : item.fields.title?.value) as string | undefined
         const description = (item.fields.description?.value ?? item.fields.summary?.value) as string | undefined
@@ -1079,7 +1094,9 @@ Deno.serve(async (req) => {
             ? checkSimpleDuplicates('news', 'news', title, supabase)
             : type === 'marketplace'
               ? checkSimpleDuplicates('marketplace', 'marketplace', title, supabase)
-              : Promise.resolve([] as DuplicateMatch[]),
+              : type === 'organization'
+                ? checkSimpleDuplicates('organization', 'organization', title, supabase)
+                : Promise.resolve([] as DuplicateMatch[]),
           buildTagSuggestions(supabase, item.raw_tags, title, description),
         ])
 

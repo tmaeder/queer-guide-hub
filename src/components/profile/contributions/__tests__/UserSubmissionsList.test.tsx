@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createInstance } from 'i18next';
@@ -61,8 +61,14 @@ vi.mock('@/hooks/usePublishedSubmissionLinks', () => ({
   usePublishedSubmissionLinks: () => ({ data: { ev1: '/events/live-party' } }),
 }));
 vi.mock('@/components/routing/LocalizedLink', () => ({
-  LocalizedLink: ({ to, children }: { to: string; children: ReactNode }) => (
-    <a href={to}>{children}</a>
+  LocalizedLink: ({
+    to,
+    children,
+    ...rest
+  }: { to: string; children: ReactNode } & AnchorHTMLAttributes<HTMLAnchorElement>) => (
+    <a href={to} {...rest}>
+      {children}
+    </a>
   ),
 }));
 
@@ -98,10 +104,10 @@ describe('UserSubmissionsList rejection reasons', () => {
 
   it('links a published submission to its live page and leaves the rest unlinked', () => {
     renderList();
-    expect(screen.getByRole('link', { name: 'Live' })).toHaveAttribute(
-      'href',
-      '/events/live-party',
-    );
+    const link = screen.getByRole('link', { name: 'Live (opens in a new tab)' });
+    expect(link).toHaveAttribute('href', '/events/live-party');
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
     expect(screen.queryByRole('link', { name: 'Auto rejected' })).toBeNull();
   });
 

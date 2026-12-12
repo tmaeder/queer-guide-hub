@@ -1155,7 +1155,12 @@
         "anyType": "Any type",
         "anyCrowd": "Any crowd",
         "anyLength": "Any length",
-        "hideSoldOut": "Hide sold out"
+        "hideSoldOut": "Hide sold out",
+        "when": "Which sailings",
+        "upcoming": "Upcoming",
+        "past": "Past",
+        "search": "Search cruises",
+        "searchPlaceholder": "Ship, operator or port"
       },
       "length": {
         "short": "Up to 5 nights",
@@ -1189,8 +1194,12 @@
         "emptyHint": "Sailings are added as operators announce them.",
         "emptyFiltered": "No sailing matches these filters.",
         "clearFilters": "Clear filters",
-        "count": "Sailings: {{n}}"
-      }
+        "count": "Sailings: {{n}}",
+        "emptyPast": "No past cruises yet.",
+        "emptyPastHint": "Sailings move here once they have ended.",
+        "countPast": "Past sailings: {{n}}"
+      },
+      "sailed": "Sailed"
     }
   },
   "venues": {
@@ -1600,6 +1609,7 @@
     "submissions": {
       "empty": "No submissions yet.",
       "notPublished": "Not published:",
+      "opensInNewTab": "(opens in a new tab)",
       "status": {
         "published": "published",
         "approved": "approved",

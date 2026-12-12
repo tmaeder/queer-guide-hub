@@ -37,6 +37,20 @@ describe('news title translation index', () => {
     expect(sql).toMatch(/if v_stx <> 10 then\s+raise exception/);
   });
 
+  it('uses session SETs at top level, because db push runs outside a transaction block', () => {
+    // A top-level SET LOCAL is a no-op under `supabase db push` (25P01), which
+    // let the ANALYZE run at the full statistics target and hit the 2-minute
+    // statement_timeout on prod. SET LOCAL inside a DO block is fine.
+    expect(sql).not.toMatch(/^set local /m);
+    const analyze = sql.indexOf('analyze public.news_articles');
+    expect(sql.lastIndexOf('set statement_timeout', analyze)).toBeGreaterThan(-1);
+    expect(sql.lastIndexOf('set default_statistics_target = 25;', analyze)).toBeGreaterThan(-1);
+    const after = sql.slice(analyze);
+    for (const guc of ['default_statistics_target', 'statement_timeout', 'lock_timeout']) {
+      expect(after).toContain(`reset ${guc};`);
+    }
+  });
+
   it('collects every locale statistic without analyzing unrelated content', async () => {
     const db = new PGlite();
     try {

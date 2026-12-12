@@ -21,6 +21,8 @@ import {
 
 /**
  * /events/cruises: every queer cruise sailing with a cruise_sailings row.
+ * `?when=past` shows the archive (sailings that have ended, newest first);
+ * `?q=` searches title, ship, cruise line, operator and ports.
  * Keyed on that row, not on event_type, because the 'cruise' type still holds
  * boat parties and mislabelled bar nights. Each sailing is also an event, so
  * it appears in the normal events feed and its departure city as well.
@@ -31,8 +33,11 @@ const Cruises = () => {
   const filters = parseCruiseFilters(searchParams);
   const { data, isLoading, isError, refetch } = useCruiseList(filters);
   const items = data?.items ?? [];
+  const past = filters.when === 'past';
+  // `when` is a view, not a filter: an empty archive is "no past cruises",
+  // not "nothing matches".
   const filtered = Object.entries(filters).some(([k, v]) =>
-    k === 'hideSoldOut' ? v === true : v !== null,
+    k === 'when' ? false : k === 'hideSoldOut' ? v === true : v !== null,
   );
 
   useMeta({
@@ -101,28 +106,45 @@ const Cruises = () => {
         ) : items.length === 0 ? (
           <EmptyState
             icon={Ship}
-            title={t('events.cruise.page.empty', 'No cruises yet.')}
+            title={
+              past
+                ? t('events.cruise.page.emptyPast', 'No past cruises yet.')
+                : t('events.cruise.page.empty', 'No cruises yet.')
+            }
             description={
               filtered
                 ? t('events.cruise.page.emptyFiltered', 'No sailing matches these filters.')
-                : t(
-                    'events.cruise.page.emptyHint',
-                    'Sailings are added as operators announce them.',
-                  )
+                : past
+                  ? t(
+                      'events.cruise.page.emptyPastHint',
+                      'Sailings move here once they have ended.',
+                    )
+                  : t(
+                      'events.cruise.page.emptyHint',
+                      'Sailings are added as operators announce them.',
+                    )
             }
             variant={filtered ? 'filtered' : 'empty'}
-            onResetFilters={filtered ? () => setFilters(EMPTY_CRUISE_FILTERS) : undefined}
+            onResetFilters={
+              filtered
+                ? () => setFilters({ ...EMPTY_CRUISE_FILTERS, when: filters.when })
+                : undefined
+            }
             resetFiltersLabel={t('events.cruise.page.clearFilters', 'Clear filters')}
           />
         ) : (
           <>
             <p className="mb-4 text-13 text-muted-foreground" aria-live="polite">
-              {t('events.cruise.page.count', 'Sailings: {{n}}', { n: data?.total ?? 0 })}
+              {past
+                ? t('events.cruise.page.countPast', 'Past sailings: {{n}}', {
+                    n: data?.total ?? 0,
+                  })
+                : t('events.cruise.page.count', 'Sailings: {{n}}', { n: data?.total ?? 0 })}
             </p>
             <ul className="grid grid-cols-12 gap-6">
               {items.map((c) => (
                 <li key={c.event_id} className="col-span-12 md:col-span-6 lg:col-span-4">
-                  <CruiseCard cruise={c} />
+                  <CruiseCard cruise={c} past={past} />
                 </li>
               ))}
             </ul>

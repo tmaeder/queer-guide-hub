@@ -45,3 +45,13 @@ Deno.test('venue and hotel share a key namespace; caps at maxItems', () => {
   const many = Array.from({ length: 80 }, (_, i) => ev(`E${i}`, '2026-07-01'))
   assertEquals(mergeExtractedItems(many, 60).length, 60)
 })
+
+Deno.test('merges organization names without merging a venue with the same name', () => {
+  const out = mergeExtractedItems([
+    { detected_type: 'organization', fields: { name: f('Group A') }, raw_tags: [] },
+    { detected_type: 'organization', fields: { name: f('Group A'), website: f('https://example.org') }, raw_tags: [] },
+    { detected_type: 'venue', fields: { name: f('Group A') }, raw_tags: [] },
+  ])
+  assertEquals(out.length, 2)
+  assertEquals(out[0].fields.website, f('https://example.org'))
+})
