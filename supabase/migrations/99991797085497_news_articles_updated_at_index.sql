@@ -61,7 +61,12 @@ begin
 end
 $stx$;
 
-analyze public.news_articles;
+-- Full-table ANALYZE timed out on unrelated large content/translation columns,
+-- rolling back the index and blocking every following migration. Collect only
+-- the batch query's columns; title_i18n also covers all expression statistics.
+-- Bound the initial sample; the normal target returns after this transaction.
+set local default_statistics_target = 25;
+analyze public.news_articles (updated_at, title_i18n, title);
 
 do $verify$
 declare
