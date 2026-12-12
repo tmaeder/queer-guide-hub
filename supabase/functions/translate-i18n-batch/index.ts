@@ -37,6 +37,12 @@ import { applySuggestion, insertSuggestion } from '../_shared/ai-suggestions.ts'
 import { decodeHtmlEntities } from '../_shared/news-quality/sanitize.ts'
 import { isSenseCategory } from '../_shared/tag-style.ts'
 import { TRANSLATION_LOCALES } from '../_shared/locales.ts'
+import { buildUserMessage, translateIsolating } from './batch.ts'
+
+/** How long a string the model could not translate on its own is skipped. */
+const UNTRANSLATABLE_RETRY_DAYS = 30
+/** Splitting a failed batch stops here; what is left waits for the next run. */
+const SPLIT_BUDGET_MS = 90_000
 
 interface BatchInput {
   table: string
@@ -121,8 +127,9 @@ const SYSTEM_PROMPT = `You translate UI strings for queer.guide, an LGBTQ+ trave
 - Match the source register: tag names are short, headlines are punchy, descriptions are neutral-informative.
 - Output ONLY the JSON object specified. No commentary.
 
-Output format:
-{ "<source_string>": "<translated_string>", ... }
+The input is a JSON object mapping numbers to English strings. Output format:
+{ "1": "<translation of string 1>", "2": "<translation of string 2>", ... }
+Use exactly the numbers from the input.
 
 If a source string can't be translated meaningfully (e.g. it is already in the target locale, or is a proper noun that should not change), return the source unchanged.`
 
@@ -241,24 +248,30 @@ Deno.serve(async (req) => {
       const ids = candidates.map((r: Row) => r[cfg.id_field] as string)
       const { data: existing } = await supabase
         .from('ai_suggestions')
-        .select('entity_id, status, current_value')
+        .select('entity_id, status, current_value, expires_at')
         .eq('suggestion_type', 'translation')
         .eq('entity_type', body.table)
         .eq('locale', body.locale)
         .eq('proposed_value->>field', field)
         .in('entity_id', ids)
-        .in('status', ['pending', 'approved', 'rejected'])
+        .in('status', ['pending', 'approved', 'rejected', 'expired'])
       // A reviewer's rejection holds for the source text it was made against:
       // the same English is not re-translated and re-queued forever, but an
-      // edited source gets a fresh translation.
+      // edited source gets a fresh translation. An 'expired' row is a string
+      // the model could not translate on its own (written below); it holds for
+      // the same text until its expires_at, then the string is tried again.
       const sourceOf = new Map(candidates.map((r: Row) => [r[cfg.id_field] as string, String(r[field])]))
+      const nowIso = new Date().toISOString()
       const skipIds = new Set(
         (existing ?? [])
-          .filter((e) =>
-            e.status !== 'rejected' ||
-            (e.current_value as { value?: string } | null)?.value ===
-              decodeHtmlEntities(sourceOf.get(e.entity_id as string) ?? ''),
-          )
+          .filter((e) => {
+            if (e.status === 'pending' || e.status === 'approved') return true
+            const sameSource =
+              (e.current_value as { value?: string } | null)?.value ===
+                decodeHtmlEntities(sourceOf.get(e.entity_id as string) ?? '')
+            if (e.status === 'rejected') return sameSource
+            return sameSource && (e.expires_at === null || (e.expires_at as string) > nowIso)
+          })
           .map((e) => e.entity_id),
       )
       pending = candidates.filter((r: Row) => !skipIds.has(r[cfg.id_field] as string)).slice(0, batchLimit)
@@ -272,39 +285,68 @@ Deno.serve(async (req) => {
       )
     }
 
-    // Build the JSON-array prompt. Decode HTML entities in the source first so the
+    // Decode HTML entities in the source first so the
     // LLM never sees (and never echoes) raw `&#038;`/`&#8217;` into translations.
     const sources = pending.map((r: Row) => decodeHtmlEntities(String(r[field])))
     const noun = field === 'description' ? 'descriptions' : field === 'title' ? 'titles' : 'names'
-    const userMsg = `Locale target: ${body.locale}\n\nTranslate each of the following ${noun} (deduplicated):\n\n${JSON.stringify(sources)}`
 
-    let translated: Record<string, string> = {}
-    let llmError: string | null = null
+    // Translation per pending row, by position. A failed batch is split until
+    // the string that breaks it stands alone (see batch.ts).
+    const translatedAt = new Map<number, string>()
+    let untranslatable: number[] = []
+    let deferred: number[] = []
+    let modelCalls = 0
     if (!dryRun) {
-      try {
-        const resp = await anthropicMessages({
-          callerFn: 'translate-i18n-batch',
-          model: 'claude-sonnet-4-6',
-          max_tokens: 4000,
-          system: SYSTEM_PROMPT,
-          messages: [{ role: 'user', content: userMsg }],
-          temperature: 0.2,
-          timeoutMs: 30000,
-        })
-        const text = resp.content?.[0]?.text ?? ''
-        const json = extractJson(text)
-        if (json && typeof json === 'object') {
-          translated = json as Record<string, string>
-        } else {
-          llmError = 'LLM returned non-JSON output'
-        }
-      } catch (e) {
-        llmError = e instanceof Error ? e.message : 'LLM error'
+      const res = await translateIsolating(
+        sources,
+        (subset) => buildUserMessage(body.locale, noun, subset),
+        async (userMsg) => {
+          const resp = await anthropicMessages({
+            callerFn: 'translate-i18n-batch',
+            model: 'claude-sonnet-4-6',
+            max_tokens: 4000,
+            system: SYSTEM_PROMPT,
+            messages: [{ role: 'user', content: userMsg }],
+            temperature: 0.2,
+            timeoutMs: 30000,
+          })
+          return resp.content?.[0]?.text ?? ''
+        },
+        { deadline: Date.now() + SPLIT_BUDGET_MS },
+      )
+      modelCalls = res.calls
+      deferred = res.deferred
+      untranslatable = res.untranslatable
+      for (const [i, t] of res.translations) translatedAt.set(i, t)
+      // A thrown call says nothing about the strings. Fail as before unless
+      // the run already made progress (a translation or an isolated string).
+      if (res.error && translatedAt.size === 0 && untranslatable.length === 0) {
+        return errorResponse(`translate failed: ${res.error}`, 502, req)
       }
     }
 
-    if (llmError) {
-      return errorResponse(`translate failed: ${llmError}`, 502, req)
+    // Record each string the model could not translate on its own, so the next
+    // run moves past it instead of selecting it again. Not a review item: the
+    // status is 'expired' and it lapses after UNTRANSLATABLE_RETRY_DAYS.
+    let recordedUntranslatable = 0
+    if (untranslatable.length > 0) {
+      const expiresAt = new Date(Date.now() + UNTRANSLATABLE_RETRY_DAYS * 86_400_000).toISOString()
+      const { error: recErr } = await supabase.from('ai_suggestions').insert(
+        untranslatable.map((i) => ({
+          suggestion_type: 'translation',
+          entity_type: body.table,
+          entity_id: pending[i][cfg.id_field] as string,
+          locale: body.locale,
+          proposed_value: { field, value: null },
+          current_value: { value: sources[i] },
+          source: 'workers-ai',
+          status: 'expired',
+          expires_at: expiresAt,
+          review_notes: 'untranslatable: the model returned no parsable answer for this string alone',
+        })),
+      )
+      if (recErr) console.error('translate-i18n-batch: recording untranslatable failed', recErr.message)
+      else recordedUntranslatable = untranslatable.length
     }
 
     // Resolve the risk gate per row: location_is_high_risk is the one
@@ -326,13 +368,15 @@ Deno.serve(async (req) => {
     let held = 0
     const errors: Array<{ id: string; error: string }> = []
     const sourceRunId = crypto.randomUUID()
-    for (const row of pending as Row[]) {
+    for (const [index, row] of (pending as Row[]).entries()) {
       const id = row[cfg.id_field] as string
-      // Match the decoded key used when building the prompt.
-      const source = decodeHtmlEntities(String(row[field]))
-      const t = translated[source]
+      const source = sources[index]
+      const t = translatedAt.get(index)
       if (!t) {
-        errors.push({ id, error: 'no translation in LLM response' })
+        // Untranslatable and deferred rows are reported in their own counts.
+        if (!dryRun && !untranslatable.includes(index) && !deferred.includes(index)) {
+          errors.push({ id, error: 'no translation in LLM response' })
+        }
         continue
       }
       if (dryRun) {
@@ -404,13 +448,16 @@ Deno.serve(async (req) => {
         field,
         translated: written,
         held_for_review: held,
+        untranslatable: recordedUntranslatable,
+        deferred: deferred.length,
+        model_calls: modelCalls,
         skipped: pending.length - written - held,
         errors,
         dry_run: dryRun,
         sample: dryRun ? pending.slice(0, 3).map((r: Row) => ({
           id: r[cfg.id_field],
           source: r[field],
-          translation: translated[String(r[field])] ?? null,
+          translation: null,
         })) : undefined,
       },
       200,
@@ -421,37 +468,3 @@ Deno.serve(async (req) => {
     return errorResponse((err as Error).message, 500, req)
   }
 })
-
-/**
- * Extract a JSON object from LLM text. Tolerates surrounding prose / code
- * fences. Returns null if nothing parsable.
- */
-function extractJson(text: string): unknown | null {
-  if (!text) return null
-  // Try direct parse first.
-  try {
-    return JSON.parse(text)
-  } catch {
-    // fall through
-  }
-  // Find first '{' and matching '}' via brace counting.
-  const start = text.indexOf('{')
-  if (start < 0) return null
-  let depth = 0
-  for (let i = start; i < text.length; i++) {
-    const c = text[i]
-    if (c === '{') depth++
-    else if (c === '}') {
-      depth--
-      if (depth === 0) {
-        const slice = text.slice(start, i + 1)
-        try {
-          return JSON.parse(slice)
-        } catch {
-          return null
-        }
-      }
-    }
-  }
-  return null
-}

@@ -248,6 +248,18 @@ Per-job failures only warn there, because auto-pause already acts on them.
     header through `review-automation/run-id.ts`, like `review_jev`.
     `review_city_identity` closed 533 of 2,016 runs partial in the week
     before, its outcome left to the pg_net reaper.
+- **Direct jobs.** Some work is not one automation firing but a SQL
+  dispatcher or trigger that decides what to call. Those insert their own
+  `runtime_jobs` rows with their own dedupe keys and no automation, and
+  record outcomes themselves where they need them:
+  - translation targets (`99991797085499_job_runtime_i18n_targets.sql`):
+    `run_i18n_translation_dispatch` enqueues one job per due
+    `i18n_translation_targets` row (key `i18n_target:<id>`, priority 150,
+    150s). Trigger `trg_runtime_jobs_close_i18n_target` writes the outcome
+    back to the target row; a partial is not counted as a failure.
+    pg_net's 30s request timeout had been marking slow targets partial,
+    and `translate-i18n-batch` now bisects a batch the model cannot answer
+    as JSON, which can take longer than that.
 - Every target must accept the internal secret the runner sends.
   `_tests/job-runtime-targets-accept-internal-secret.test.ts` reads every
   function a job runtime migration names and fails if its source never
