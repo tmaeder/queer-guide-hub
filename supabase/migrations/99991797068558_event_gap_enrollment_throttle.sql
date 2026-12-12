@@ -28,6 +28,12 @@
 -- restated, so nothing else in it can be reverted by this file; it keeps its
 -- SET clauses (search_path, force_custom_plan, statement_timeout).
 --
+-- functiondef-assert-ok: the patch block reads the LIVE body and re-executes it, so
+-- its comments must survive; stripping them would drop them from the new
+-- definition and could break the anchors. The 'already throttled' test reads
+-- event_gap_enrollment_state, which no comment in claim_event_gaps mentions
+-- (0 occurrences in the live definition, 2026-12-12).
+--
 -- Undo: restore the function from 99991792964383 / its successors and drop
 -- event_gap_enrollment_state.
 
