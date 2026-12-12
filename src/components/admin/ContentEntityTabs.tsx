@@ -6,6 +6,7 @@
  */
 
 import { Link, useLocation } from 'react-router';
+import { List, ShieldCheck, Copy, Users } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import { getContentType } from '@/config/contentTypeRegistry';
 
@@ -26,7 +27,8 @@ function entityTabsFor(type: string | undefined): EntityTab[] | null {
   if (companion.qualityRoute) tabs.push({ label: 'Quality', route: companion.qualityRoute });
   if (companion.duplicatesRoute)
     tabs.push({ label: 'Duplicates', route: companion.duplicatesRoute });
-  if (companion.requestsRoute) tabs.push({ label: 'Join requests', route: companion.requestsRoute });
+  if (companion.requestsRoute)
+    tabs.push({ label: 'Join requests', route: companion.requestsRoute });
   return tabs;
 }
 
@@ -36,26 +38,37 @@ export function ContentEntityTabs({ type }: { type: string | undefined }) {
   if (!tabs) return null;
 
   return (
-    <div className="mb-4 flex items-center gap-1 border-b border-border" role="tablist">
+    <nav
+      aria-label="Content sections"
+      className="mb-4 flex items-center gap-1 overflow-x-auto border-b border-border"
+    >
       {tabs.map((tab) => {
         const active = location.pathname === tab.route;
+        const Icon =
+          tab.label === 'List'
+            ? List
+            : tab.label === 'Quality'
+              ? ShieldCheck
+              : tab.label === 'Duplicates'
+                ? Copy
+                : Users;
         return (
           <Link
             key={tab.route}
             to={tab.route}
-            role="tab"
-            aria-selected={active}
+            aria-current={active ? 'page' : undefined}
             className={cn(
-              '-mb-px border-b px-2 py-1.5 text-sm font-medium no-underline transition-colors',
+              '-mb-px inline-flex shrink-0 items-center gap-2 border-b-2 px-4 py-2 text-sm font-medium no-underline transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
               active
-                ? 'border border-border-hairline text-foreground'
+                ? 'border-foreground text-foreground'
                 : 'border-transparent text-muted-foreground hover:text-foreground',
             )}
           >
+            <Icon size={15} aria-hidden="true" />
             {tab.label}
           </Link>
         );
       })}
-    </div>
+    </nav>
   );
 }
