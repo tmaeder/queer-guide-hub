@@ -33,8 +33,15 @@ export function UserSubmissionsList() {
             <div className="min-w-0">
               <p className="text-sm font-medium truncate">
                 {s.promoted_to_id && liveLinks[s.promoted_to_id] ? (
-                  <LocalizedLink to={liveLinks[s.promoted_to_id]}>
-                    {s.name ?? s.content_type}
+                  <LocalizedLink
+                    to={liveLinks[s.promoted_to_id]}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {s.name ?? s.content_type}{' '}
+                    <span className="sr-only">
+                      {t('profile.submissions.opensInNewTab', '(opens in a new tab)')}
+                    </span>
                   </LocalizedLink>
                 ) : (
                   (s.name ?? s.content_type)

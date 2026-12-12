@@ -2349,6 +2349,7 @@
     "submissions": {
       "empty": "Пока нет заявок.",
       "notPublished": "Не опубликовано:",
+      "opensInNewTab": "(откроется в новой вкладке)",
       "status": {
         "published": "опубликовано",
         "approved": "принято",

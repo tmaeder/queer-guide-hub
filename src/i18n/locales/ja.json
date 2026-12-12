@@ -2317,6 +2317,7 @@
     "submissions": {
       "empty": "まだ投稿はありません。",
       "notPublished": "公開されていません：",
+      "opensInNewTab": "（新しいタブで開きます）",
       "status": {
         "published": "公開済み",
         "approved": "承認済み",

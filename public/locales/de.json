@@ -2500,6 +2500,7 @@
     "submissions": {
       "empty": "Noch keine Einreichungen.",
       "notPublished": "Nicht veröffentlicht:",
+      "opensInNewTab": "(öffnet in einem neuen Tab)",
       "status": {
         "published": "veröffentlicht",
         "approved": "angenommen",

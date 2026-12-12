@@ -2317,6 +2317,7 @@
     "submissions": {
       "empty": "Ancora nessuna segnalazione.",
       "notPublished": "Non pubblicato:",
+      "opensInNewTab": "(si apre in una nuova scheda)",
       "status": {
         "published": "pubblicato",
         "approved": "accettato",

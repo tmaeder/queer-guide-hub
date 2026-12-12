@@ -1600,6 +1600,7 @@
     "submissions": {
       "empty": "No submissions yet.",
       "notPublished": "Not published:",
+      "opensInNewTab": "(opens in a new tab)",
       "status": {
         "published": "published",
         "approved": "approved",
