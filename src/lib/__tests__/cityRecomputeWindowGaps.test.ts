@@ -1,0 +1,143 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+// Guards `99991797068225`, the follow-up to the windowed city recomputes (99991797065203):
+//   1. a per-job visit stamp in city_recompute_visits, so a row examined and found unchanged
+//      leaves scope and `examined` can fall;
+//   2. the self-closing trust arms (fillable-gap, thin-page, ghost-regained) apply on every run,
+//      not only to cities inside the current window.
+//
+// Assertions run over SQL with LINE-LEADING comments stripped: the header quotes the anchors and
+// the arm names, so an unstripped `toContain` passes against a file whose statement was deleted.
+const MIGRATION = '99991797068225_city_recompute_window_gaps.sql';
+const raw = readFileSync(join(process.cwd(), 'supabase/migrations', MIGRATION), 'utf8');
+const sql = raw
+  .split('\n')
+  .filter((line) => !/^\s*--/.test(line))
+  .join('\n');
+
+const region = (from: string, to?: string) => {
+  const start = sql.indexOf(from);
+  expect(start, `region anchor ${from} not found`).toBeGreaterThan(-1);
+  const end = to ? sql.indexOf(to, start) : sql.length;
+  expect(end, `region end ${to} not found after ${from}`).toBeGreaterThan(start);
+  return sql.slice(start, end);
+};
+
+const PATCH = region('do $patch$', 'end $patch$;');
+const COMPLETENESS = region(
+  "pg_get_functiondef('public.run_city_completeness_recompute(boolean)'",
+  "pg_get_functiondef('public.run_city_trust_recompute(boolean)'",
+);
+const TRUST = region(
+  "pg_get_functiondef('public.run_city_trust_recompute(boolean)'",
+  'end $patch$;',
+);
+const VERIFY = region('do $verify$');
+
+describe('both recomputes are patched from the live windowed body', () => {
+  it('never restates either function', () => {
+    expect(sql).not.toMatch(
+      /create\s+or\s+replace\s+function\s+public\.run_city_(trust|completeness)_recompute/i,
+    );
+    expect(PATCH.match(/execute v_out;/g)?.length).toBe(2);
+  });
+
+  it('refuses a missing or repeated anchor, a no-op patch, and an unwindowed body', () => {
+    const helper = region('create or replace function pg_temp.patch_once', '$f$;');
+    expect(helper).toContain('if v_n is distinct from 1 then');
+    expect(PATCH.match(/if v_out = v_src then/g)?.length).toBe(2);
+    expect(PATCH.match(/position\('city_recompute_visits' in v_src\) > 0/g)?.length).toBe(2);
+    expect(PATCH.match(/position\('window_hi' in v_src\) = 0/g)?.length).toBe(2);
+  });
+
+  it('keeps the window: the window line is required and stays in the batch WHERE', () => {
+    expect(PATCH).toContain(
+      "v_window constant text := E'      AND (v_lo IS NULL OR c.id > v_lo) AND c.id <= v_hi\\n';",
+    );
+    expect(COMPLETENESS).toContain(
+      "perform pg_temp.patch_once(v_where, v_window, v_window, 'completeness window line');",
+    );
+    expect(VERIFY).toContain("position('c.id <= v_hi' in v_def) = 0");
+  });
+});
+
+describe('gap 1: visit stamps', () => {
+  it('rewrites exactly the three base arms to the effective visit stamp', () => {
+    const helper = region('create or replace function pg_temp.eff_arms', '$f$;');
+    expect(helper).toContain('if v_n <> 3 then');
+    expect(COMPLETENESS).toContain(
+      "v_eff := 'greatest(c.last_verified_at, rv.completeness_visited_at)';",
+    );
+    expect(TRUST).toContain("v_eff := 'greatest(c.last_verified_at, rv.trust_visited_at)';");
+  });
+
+  it('stamps every examined row in the side table and never writes cities', () => {
+    expect(COMPLETENESS).toContain('FROM unnest(v_ids) AS u(id)');
+    expect(TRUST).toContain(
+      'INSERT INTO public.city_recompute_visits AS rv (city_id, trust_visited_at)',
+    );
+    expect(sql).not.toMatch(/update\s+public\.cities/i);
+  });
+
+  it('reports the backlog through the same stamp, so `examined` can fall', () => {
+    for (const body of [COMPLETENESS, TRUST]) {
+      expect(body).toContain("'SELECT count(*) INTO v_examined'");
+      expect(body).toContain(
+        "E'FROM public.cities c\\n  LEFT JOIN public.city_recompute_visits rv ON rv.city_id = c.id\\n'",
+      );
+    }
+  });
+
+  it('re-opens a row for trust when its completeness changed after trust last visited it', () => {
+    expect(COMPLETENESS).toContain('CASE WHEN u.id = ANY(v_changed_ids) THEN v_started_at END');
+    expect(PATCH).toContain(
+      'OR rv.completeness_changed_at > coalesce(greatest(c.last_verified_at, rv.trust_visited_at)',
+    );
+  });
+});
+
+describe('gap 2: the self-closing trust arms ignore the window', () => {
+  it('refuses to patch unless all three arms are present', () => {
+    expect(TRUST).toContain("position('FILLABLE-GAP ARM' in v_where) = 0");
+    expect(TRUST).toContain("position('THIN-PAGE ARM' in v_where) = 0");
+    expect(TRUST).toContain("position('GHOST-REGAINED ARM' in v_where) = 0");
+  });
+
+  it('derives the armed set from the live WHERE without the window and without the base arms', () => {
+    expect(TRUST).toContain("pg_temp.patch_once(v_where, v_window, '', 'armed window line')");
+    expect(TRUST).toContain("'AND (p_force', 'AND (false'");
+    expect(TRUST).toContain("'OR c.last_verified_at IS NULL', 'OR false'");
+    expect(TRUST).toContain("'OR c.updated_at > c.last_verified_at', 'OR false'");
+    expect(TRUST).toContain("position('v_hi' in v_armed) > 0");
+  });
+
+  it('selects the armed rows before the window rows', () => {
+    const armed = TRUST.indexOf('v_armed_n := cardinality(v_ids);');
+    const window = TRUST.indexOf('SELECT v_ids || coalesce(array_agg(c.id)');
+    expect(armed).toBeGreaterThan(-1);
+    expect(window).toBeGreaterThan(armed);
+    expect(TRUST).toContain("E'      AND c.id <> ALL(v_ids);\\n'");
+    expect(TRUST).toContain("'batch',v_batch,'armed',v_armed_n) WHERE id=v_run_id;");
+  });
+});
+
+describe('end state', () => {
+  it('the visit table is not readable by anon or authenticated', () => {
+    expect(sql).toContain(
+      'revoke all on table public.city_recompute_visits from public, anon, authenticated;',
+    );
+    expect(VERIFY).toContain(
+      "has_table_privilege('anon', 'public.city_recompute_visits', 'select')",
+    );
+  });
+
+  it('asserts the arms survived and raises when they did not', () => {
+    expect(VERIFY).toContain(
+      "raise exception 'run_city_trust_recompute lost a scope arm in the window-gap patch';",
+    );
+    expect(VERIFY).toContain("v_def not ilike '%v_armed_n := cardinality(v_ids)%'");
+    expect(VERIFY).not.toMatch(/where false|if \(?false\)? then/i);
+  });
+});
