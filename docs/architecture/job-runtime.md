@@ -222,7 +222,7 @@ Per-job failures only warn there, because auto-pause already acts on them.
     `organisation_description_editorial` (batch 20). The function's source is
     now in the repo and gates on `requireInternalOrAdmin`.
   - edge rows that posted straight from cron
-    (`99991797064091_job_runtime_direct_http.sql`):
+    (`99991797067400_job_runtime_direct_http.sql`):
     `affiliate_conversions_sync`, `amenity_truth_backfill`,
     `feedback_auto_dispatch`, `news_resanitize`,
     `queer_image_backfill_country`, `staging_review_sweep`,
@@ -239,7 +239,7 @@ Per-job failures only warn there, because auto-pause already acts on them.
     five restarts work that has not been running), and the two news keyword
     alert stubs.
   - the other two review workers
-    (`99991797064094_job_runtime_review_research.sql`): `review_research`
+    (`99991797067402_job_runtime_review_research.sql`): `review_research`
     (`{"batch":4}`) and `review_city_identity` (`{"batch":12,"resolve":3}`).
     Both crons were DO blocks that opened a run row and posted once, with the
     call only in `cron.job`. `review-research` closes its own run row through
@@ -258,7 +258,7 @@ Per-job failures only warn there, because auto-pause already acts on them.
 - **Next:** 31 enabled automations still dispatch from cron
   (measured 2026-12-12). Two shapes:
   - a raw `net.http_post` that run tracking never wrapped: the nine left out
-    of `99991797064091` above, each with its reason;
+    of `99991797067400` above, each with its reason;
   - `enqueue_workflow()` (the `wf_*` and `pipeline_*_ingestion` rows), which
     posts the DAG start leg from inside SQL;
   List them with a query over `admin_automations` rows without `action.job`
