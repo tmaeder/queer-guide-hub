@@ -28,7 +28,29 @@ export interface RunnerDeps {
   bearer: string
   internalSecret: string | null
   now?: () => number
+  /** Wait between job_finish attempts. Defaults to setTimeout. */
+  sleep?: (ms: number) => Promise<void>
 }
+
+/**
+ * Waits before each retry of job_finish. A failed job_finish leaves the job
+ * running until its lease expires and it closes 'partial', losing the outcome.
+ * Measured 2026-12-12: eight job_finish calls hit the 8s statement timeout in
+ * one ten-minute slow period and all eight outcomes were lost that way. A
+ * retry is safe: a cancelled statement rolls back, and if an earlier attempt
+ * did commit, job_finish sees the job is no longer running and keeps the
+ * outcome already recorded.
+ */
+export const FINISH_RETRY_DELAYS_MS = [2_000, 8_000]
+
+/**
+ * A retry is skipped when it could not finish inside the edge wall clock
+ * (400s): jobs start when the invocation does, so the time since the job
+ * started, plus the delay and one more statement timeout (8s), must stay
+ * under this.
+ */
+export const FINISH_RETRY_DEADLINE_MS = 392_000
+const STATEMENT_TIMEOUT_MS = 8_000
 
 export interface JobReport {
   id: number
@@ -88,22 +110,34 @@ export async function runJob(job: RuntimeJob, worker: string, deps: RunnerDeps):
     outcome = classifyThrown(err, false)
   }
   const duration = Math.max(0, Math.round(now() - started))
-  try {
-    await deps.rpc('job_finish', {
-      p_id: job.id,
-      p_worker: worker,
-      p_status: outcome.status,
-      p_result: outcome.result,
-      p_error: outcome.error,
-      p_examined: outcome.examined,
-      p_changed: outcome.changed,
-      p_duration_ms: duration,
-      p_retry: outcome.retryable,
-    })
-  } catch (err) {
-    // The lease will expire and the job closes 'partial'. Say so loudly: this
-    // is the one place an outcome can still be lost.
-    console.error(`[job-runtime] job_finish failed for job ${job.id}:`, err)
+  const sleep = deps.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)))
+  const args = {
+    p_id: job.id,
+    p_worker: worker,
+    p_status: outcome.status,
+    p_result: outcome.result,
+    p_error: outcome.error,
+    p_examined: outcome.examined,
+    p_changed: outcome.changed,
+    p_duration_ms: duration,
+    p_retry: outcome.retryable,
+  }
+  for (let attempt = 0; ; attempt++) {
+    try {
+      await deps.rpc('job_finish', args)
+      break
+    } catch (err) {
+      const delay = FINISH_RETRY_DELAYS_MS[attempt]
+      if (delay !== undefined && now() - started + delay + STATEMENT_TIMEOUT_MS < FINISH_RETRY_DEADLINE_MS) {
+        console.warn(`[job-runtime] job_finish attempt ${attempt + 1} failed for job ${job.id}, retrying:`, err)
+        await sleep(delay)
+        continue
+      }
+      // The lease will expire and the job closes 'partial'. Say so loudly: this
+      // is the one place an outcome can still be lost.
+      console.error(`[job-runtime] job_finish failed for job ${job.id}:`, err)
+      break
+    }
   }
   return { id: job.id, status: outcome.status, duration_ms: duration, error: outcome.error }
 }

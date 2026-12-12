@@ -1,5 +1,5 @@
 import { assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts'
-import { claimAndRun, runJob, type RunnerDeps, type RuntimeJob } from './runner.ts'
+import { claimAndRun, FINISH_RETRY_DEADLINE_MS, FINISH_RETRY_DELAYS_MS, runJob, type RunnerDeps, type RuntimeJob } from './runner.ts'
 
 function job(over: Partial<RuntimeJob> = {}): RuntimeJob {
   return {
@@ -73,9 +73,45 @@ Deno.test('a transport error still reaches job_finish', async () => {
 
 Deno.test('a failing job_finish does not throw out of runJob', async () => {
   const { d } = deps()
-  d.rpc = async () => { throw new Error('db down') }
+  const slept: number[] = []
+  let finishCalls = 0
+  d.sleep = async (ms) => { slept.push(ms) }
+  d.rpc = async () => { finishCalls++; throw new Error('db down') }
   const r = await runJob(job(), 'w1', d)
   assertEquals(r.status, 'succeeded')
+  // Tried once and retried after each delay, then gave up.
+  assertEquals(finishCalls, FINISH_RETRY_DELAYS_MS.length + 1)
+  assertEquals(slept, FINISH_RETRY_DELAYS_MS)
+})
+
+Deno.test('job_finish is retried after a statement timeout and the outcome is kept', async () => {
+  const { d, calls } = deps()
+  const slept: number[] = []
+  d.sleep = async (ms) => { slept.push(ms) }
+  const rpc = d.rpc
+  let failures = 1
+  d.rpc = async <T>(fn: string, args: Record<string, unknown>) => {
+    if (fn === 'job_finish' && failures-- > 0) {
+      calls.push({ fn, args })
+      throw new Error('job_finish: 500: {"code":"57014","message":"canceling statement due to statement timeout"}')
+    }
+    return rpc<T>(fn, args)
+  }
+  await runJob(job(), 'w1', d)
+  const fins = calls.filter((c) => c.fn === 'job_finish')
+  assertEquals(fins.length, 2)
+  assertEquals(fins[1].args, fins[0].args)
+  assertEquals(fins[1].args.p_status, 'succeeded')
+  assertEquals(slept, [FINISH_RETRY_DELAYS_MS[0]])
+})
+
+Deno.test('a job_finish that succeeds first time is not retried', async () => {
+  const { d, calls } = deps()
+  const slept: number[] = []
+  d.sleep = async (ms) => { slept.push(ms) }
+  await runJob(job(), 'w1', d)
+  assertEquals(calls.filter((c) => c.fn === 'job_finish').length, 1)
+  assertEquals(slept, [])
 })
 
 Deno.test('claimAndRun claims through job_claim and runs every claimed job', async () => {
@@ -92,4 +128,18 @@ Deno.test('an unknown kind fails without a request', async () => {
   const r = await runJob(job({ kind: 'nope' }), 'w1', d)
   assertEquals(r.status, 'failed')
   assertEquals(requests.length, 0)
+})
+
+Deno.test('job_finish is not retried when the retry would outlast the wall clock', async () => {
+  const { d } = deps()
+  const slept: number[] = []
+  let finishCalls = 0
+  let t = 0
+  // The call itself took almost the whole budget.
+  d.now = () => (t += FINISH_RETRY_DEADLINE_MS - 5_000)
+  d.sleep = async (ms) => { slept.push(ms) }
+  d.rpc = async () => { finishCalls++; throw new Error('db slow') }
+  await runJob(job(), 'w1', d)
+  assertEquals(finishCalls, 1)
+  assertEquals(slept, [])
 })
