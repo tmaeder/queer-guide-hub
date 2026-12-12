@@ -1,5 +1,6 @@
 import { profileEditPath, profileEditorSection } from '@/lib/profileEditing';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AtSign, Sparkles, Luggage } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
@@ -14,6 +15,7 @@ interface GapPromptCardProps {
  * settings hub to the profile Overview where the owner actually looks.
  */
 export function GapPromptCard({ profile }: GapPromptCardProps) {
+  const { t } = useTranslation();
   const navigate = useLocalizedNavigate();
   const [tick, setTick] = useState(0);
   void tick;
@@ -39,13 +41,17 @@ export function GapPromptCard({ profile }: GapPromptCardProps) {
         )}
       </div>
       <div className="min-w-0 flex-1 basis-48">
-        <p className="font-bold">{prompt.title}</p>
-        <p className="text-13 text-muted-foreground">{prompt.body}</p>
+        <p className="font-bold">
+          {t(`profile.gaps.${prompt.kind}.title`, { defaultValue: prompt.title })}
+        </p>
+        <p className="text-13 text-muted-foreground">
+          {t(`profile.gaps.${prompt.kind}.body`, { defaultValue: prompt.body })}
+        </p>
       </div>
       <div className="ms-auto flex gap-2">
         {prompt.kind !== 'username' && (
           <Button variant="ghost" size="sm" onClick={() => dismiss(prompt.kind)}>
-            Later
+            {t('profile.gaps.later', { defaultValue: 'Later' })}
           </Button>
         )}
         <Button
@@ -59,7 +65,7 @@ export function GapPromptCard({ profile }: GapPromptCardProps) {
             )
           }
         >
-          {prompt.cta}
+          {t(`profile.gaps.${prompt.kind}.cta`, { defaultValue: prompt.cta })}
         </Button>
       </div>
     </div>

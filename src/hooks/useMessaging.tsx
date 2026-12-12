@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useId, useMemo, useRef } from 'react';
 import { isMessagingBlockedError, BLOCKED_MESSAGE } from '@/lib/messagingBlocked';
 import { supabase } from '@/integrations/supabase/client';
+import { untypedFrom } from '@/integrations/supabase/untyped';
 import type { Json } from '@/integrations/supabase/types';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
@@ -51,6 +52,25 @@ export interface Message {
   sender?: MessageProfile;
   reactions?: MessageReaction[];
   status?: 'sending' | 'sent' | 'delivered' | 'read';
+}
+
+/** What this member deleted for themselves in one conversation. */
+export interface MessageVisibility {
+  /** "Delete conversation" watermark: messages at or before it are hidden. */
+  clearedAt: string | null;
+  /** Messages deleted one by one with "Delete for me". */
+  hidden: Set<string>;
+}
+
+/** Drop messages this member deleted for themselves. */
+export function visibleOnly<T extends Pick<Message, 'id' | 'created_at'>>(
+  rows: T[],
+  visibility: MessageVisibility,
+): T[] {
+  const { clearedAt, hidden } = visibility;
+  return rows.filter(
+    (m) => !hidden.has(m.id) && (!clearedAt || Date.parse(m.created_at) > Date.parse(clearedAt)),
+  );
 }
 
 export interface MessageReaction {
@@ -290,6 +310,44 @@ export const useMessaging = () => {
     [user?.id],
   );
 
+  // Per-member "delete for me" state: the conversation's cleared_at watermark
+  // and the ids of messages hidden one by one. Loaded once per conversation
+  // and kept in a ref so paging and context jumps apply the same filter.
+  const visibilityRef = useRef<Record<string, MessageVisibility>>({});
+
+  const loadVisibility = useCallback(
+    async (conversationId: string): Promise<MessageVisibility> => {
+      if (!user) return { clearedAt: null, hidden: new Set() };
+      const [participant, hidden] = await Promise.all([
+        untypedFrom('conversation_participants')
+          .select('cleared_at')
+          .eq('conversation_id', conversationId)
+          .eq('user_id', user.id)
+          .maybeSingle(),
+        untypedFrom('message_hidden')
+          .select('message_id')
+          .eq('conversation_id', conversationId)
+          .eq('user_id', user.id),
+      ]);
+      // A failed read must not hide the thread: fall back to showing everything.
+      const visibility: MessageVisibility = {
+        clearedAt: (participant.data as { cleared_at: string | null } | null)?.cleared_at ?? null,
+        hidden: new Set(
+          ((hidden.data as { message_id: string }[] | null) ?? []).map((r) => r.message_id),
+        ),
+      };
+      visibilityRef.current[conversationId] = visibility;
+      return visibility;
+    },
+    [user],
+  );
+
+  const visibilityFor = useCallback(
+    async (conversationId: string) =>
+      visibilityRef.current[conversationId] ?? loadVisibility(conversationId),
+    [loadVisibility],
+  );
+
   const decryptAll = useCallback(
     (rows: Message[]): Promise<Message[]> =>
       user ? Promise.all(rows.map((r) => decryptRow(user.id, r))) : Promise.resolve(rows),
@@ -306,10 +364,13 @@ export const useMessaging = () => {
         ? heal(user.id, conversationId).catch((e) => console.error('E2EE key sync failed:', e))
         : null;
       try {
-        const { data, error } = await supabase
+        const visibility = await loadVisibility(conversationId);
+        let query = supabase
           .from('messages')
           .select(MESSAGE_SELECT)
-          .eq('conversation_id', conversationId)
+          .eq('conversation_id', conversationId);
+        if (visibility.clearedAt) query = query.gt('created_at', visibility.clearedAt);
+        const { data, error } = await query
           .order('created_at', { ascending: false })
           .limit(MESSAGE_PAGE_SIZE);
 
@@ -318,7 +379,9 @@ export const useMessaging = () => {
         const page = (data as Message[]) ?? [];
         await healing;
         // Query is newest-first for the LIMIT window; reverse to chronological.
-        const messagesWithStatus = await decryptAll(withStatus([...page].reverse()));
+        const messagesWithStatus = await decryptAll(
+          withStatus(visibleOnly([...page].reverse(), visibility)),
+        );
 
         // Key sync + decryption take a moment: keep anything that arrived or
         // was sent while this page was in flight instead of overwriting it.
@@ -343,7 +406,7 @@ export const useMessaging = () => {
         return [];
       }
     },
-    [toast, withStatus, decryptAll, user],
+    [toast, withStatus, decryptAll, user, loadVisibility],
   );
 
   // Load the previous page of messages (older than the oldest in memory) and
@@ -367,7 +430,8 @@ export const useMessaging = () => {
         if (error) throw error;
 
         const page = (data as Message[]) ?? [];
-        const older = await decryptAll(withStatus([...page].reverse()));
+        const visibility = await visibilityFor(conversationId);
+        const older = await decryptAll(withStatus(visibleOnly([...page].reverse(), visibility)));
 
         setMessages((prev) => {
           const existing = prev[conversationId] ?? [];
@@ -382,7 +446,7 @@ export const useMessaging = () => {
         setLoadingOlder((prev) => ({ ...prev, [conversationId]: false }));
       }
     },
-    [messages, loadingOlder, hasMore, withStatus, decryptAll],
+    [messages, loadingOlder, hasMore, withStatus, decryptAll, visibilityFor],
   );
 
   // Load a contiguous window from `sinceIso` forward to the newest message —
@@ -399,7 +463,10 @@ export const useMessaging = () => {
           .order('created_at', { ascending: true })
           .limit(200);
         if (error) throw error;
-        const rows = await decryptAll(withStatus((data as Message[]) ?? []));
+        const visibility = await visibilityFor(conversationId);
+        const rows = await decryptAll(
+          withStatus(visibleOnly((data as Message[]) ?? [], visibility)),
+        );
         setMessages((prev) => ({ ...prev, [conversationId]: rows }));
         setHasMore((prev) => ({ ...prev, [conversationId]: true }));
         return rows;
@@ -408,7 +475,7 @@ export const useMessaging = () => {
         return [];
       }
     },
-    [withStatus, decryptAll],
+    [withStatus, decryptAll, visibilityFor],
   );
 
   // Send a message
@@ -699,6 +766,65 @@ export const useMessaging = () => {
       }
     },
     [user, toast],
+  );
+
+  const dropFromView = useCallback((conversationId: string, keep: (m: Message) => boolean) => {
+    setMessages((prev) =>
+      prev[conversationId]
+        ? { ...prev, [conversationId]: prev[conversationId].filter(keep) }
+        : prev,
+    );
+  }, []);
+
+  // Delete one message for this member only. The other participants keep it.
+  const hideMessageForMe = useCallback(
+    async (message: Pick<Message, 'id' | 'conversation_id'>) => {
+      if (!user) return false;
+      const { error } = await untypedFrom('message_hidden').upsert(
+        { user_id: user.id, message_id: message.id, conversation_id: message.conversation_id },
+        { onConflict: 'user_id,message_id', ignoreDuplicates: true },
+      );
+      if (error) {
+        console.error('Error hiding message:', error);
+        toast({ title: 'Error', description: 'Failed to delete message', variant: 'destructive' });
+        return false;
+      }
+      visibilityRef.current[message.conversation_id]?.hidden.add(message.id);
+      dropFromView(message.conversation_id, (m) => m.id !== message.id);
+      return true;
+    },
+    [user, toast, dropFromView],
+  );
+
+  // Delete a whole conversation for this member only. It leaves their inbox
+  // until a newer message arrives; the other participants keep the history.
+  const clearConversation = useCallback(
+    async (conversationId: string) => {
+      if (!user) return false;
+      const now = new Date().toISOString();
+      const { error } = await untypedFrom('conversation_participants')
+        .update({ cleared_at: now, last_read_at: now, is_archived: false })
+        .eq('conversation_id', conversationId)
+        .eq('user_id', user.id);
+      if (error) {
+        console.error('Error deleting conversation:', error);
+        toast({
+          title: 'Error',
+          description: 'Failed to delete conversation',
+          variant: 'destructive',
+        });
+        return false;
+      }
+      const visibility = visibilityRef.current[conversationId];
+      visibilityRef.current[conversationId] = {
+        clearedAt: now,
+        hidden: visibility?.hidden ?? new Set(),
+      };
+      dropFromView(conversationId, () => false);
+      setHasMore((prev) => ({ ...prev, [conversationId]: false }));
+      return true;
+    },
+    [user, toast, dropFromView],
   );
 
   // Mark conversation as read
@@ -995,6 +1121,8 @@ export const useMessaging = () => {
     addReaction,
     editMessage,
     deleteMessage,
+    hideMessageForMe,
+    clearConversation,
     markAsRead,
     sendTypingIndicator,
     stopTypingIndicator,

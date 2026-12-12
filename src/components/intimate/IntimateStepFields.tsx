@@ -1,4 +1,5 @@
 import type { ComponentType, ReactElement, SVGProps } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/input';
 import { ToggleChip } from '@/components/ui/ToggleChip';
 import { Textarea } from '@/components/ui/textarea';
@@ -152,6 +153,8 @@ export function IntimateStepFields({
   setLookingText,
   textParts = 'both',
 }: IntimateStepFieldsProps) {
+  const { t } = useTranslation();
+  const notSet = t('settings.intimate.fields.notSet', { defaultValue: 'Not set' });
   const ageIndex = Math.max(
     0,
     AGE_BANDS.indexOf((merged.age_band ?? '') as (typeof AGE_BANDS)[number]),
@@ -168,7 +171,7 @@ export function IntimateStepFields({
                 onPressedChange={() => update({ genitalia: o.value as Genitalia })}
                 icon={GENITALIA_ICONS[o.value]}
               >
-                {o.label}
+                {t(`settings.intimate.options.${o.value}`, { defaultValue: o.label })}
               </ToggleChip>
             ))}
           </div>
@@ -185,7 +188,7 @@ export function IntimateStepFields({
 
       {step === 'size' && (
         <NumberPicker
-          label="Size (cm)"
+          label={t('settings.intimate.fields.sizeCm', { defaultValue: 'Size (cm)' })}
           options={SIZE_CM_OPTIONS}
           value={merged.size_cm ?? null}
           onSelect={(v) => update({ size_cm: v })}
@@ -204,7 +207,10 @@ export function IntimateStepFields({
                 className={`p-4 flex flex-col items-center gap-2 transition-colors ${
                   selected ? 'bg-foreground/5' : 'hover:bg-muted/40'
                 }`}
-                aria-label={`Angle ${label}`}
+                aria-label={t('settings.intimate.fields.angle', {
+                  defaultValue: 'Angle {{label}}',
+                  label,
+                })}
                 aria-pressed={selected}
               >
                 <Picto width={56} height={56} />
@@ -236,7 +242,7 @@ export function IntimateStepFields({
       {step === 'age' && (
         <div className="flex max-w-md flex-col gap-2">
           <span className="text-sm font-bold tabular-nums" aria-live="polite">
-            {merged.age_band ?? 'Not set'}
+            {merged.age_band ?? notSet}
           </span>
           <Slider
             min={0}
@@ -244,8 +250,8 @@ export function IntimateStepFields({
             step={1}
             value={[ageIndex]}
             onValueChange={([i]) => update({ age_band: AGE_BANDS[i] })}
-            aria-label="Age band"
-            aria-valuetext={merged.age_band ?? 'Not set'}
+            aria-label={t('settings.intimate.fields.ageBand', { defaultValue: 'Age band' })}
+            aria-valuetext={merged.age_band ?? notSet}
           />
           <div className="flex justify-between text-2xs text-muted-foreground">
             <span>{AGE_BANDS[0]}</span>
@@ -255,7 +261,10 @@ export function IntimateStepFields({
       )}
 
       {step === 'height' && (
-        <FlatField label="Height (cm)" htmlFor="h">
+        <FlatField
+          label={t('settings.intimate.fields.heightCm', { defaultValue: 'Height (cm)' })}
+          htmlFor="h"
+        >
           <Input
             id="h"
             type="number"
@@ -302,11 +311,16 @@ export function IntimateStepFields({
       {step === 'text' && (
         <>
           {textParts !== 'looking' && (
-            <FlatField label="About me (optional)" htmlFor="about">
+            <FlatField
+              label={t('settings.intimate.fields.aboutMe', { defaultValue: 'About me (optional)' })}
+              htmlFor="about"
+            >
               <Textarea
                 id="about"
                 maxLength={1000}
-                placeholder="A few lines about you."
+                placeholder={t('settings.intimate.fields.aboutMePlaceholder', {
+                  defaultValue: 'A few lines about you.',
+                })}
                 value={aboutText}
                 onChange={(e) => setAboutText(e.target.value)}
                 className="rounded-element"
@@ -314,11 +328,18 @@ export function IntimateStepFields({
             </FlatField>
           )}
           {textParts !== 'about' && (
-            <FlatField label="Looking for (optional)" htmlFor="looking">
+            <FlatField
+              label={t('settings.intimate.fields.lookingFor', {
+                defaultValue: 'Looking for (optional)',
+              })}
+              htmlFor="looking"
+            >
               <Textarea
                 id="looking"
                 maxLength={500}
-                placeholder="What are you into right now?"
+                placeholder={t('settings.intimate.fields.lookingForPlaceholder', {
+                  defaultValue: 'What are you into right now?',
+                })}
                 value={lookingText}
                 onChange={(e) => setLookingText(e.target.value)}
                 className="rounded-element"
@@ -404,6 +425,7 @@ function ChipPicker({
   single?: boolean;
   icons?: Partial<Record<string, IconType>>;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="flex flex-wrap gap-1.5">
       {options.map((o) => {
@@ -416,11 +438,15 @@ function ChipPicker({
             onPressedChange={() => onToggle(o)}
             icon={Icon ? <Icon size={14} aria-hidden="true" /> : undefined}
           >
-            {o.replace(/_/g, ' ')}
+            {t(`settings.intimate.options.${o}`, { defaultValue: o.replace(/_/g, ' ') })}
           </ToggleChip>
         );
       })}
-      {single && <span className="sr-only">Select one</span>}
+      {single && (
+        <span className="sr-only">
+          {t('settings.intimate.fields.selectOne', { defaultValue: 'Select one' })}
+        </span>
+      )}
     </div>
   );
 }

@@ -33,6 +33,7 @@ import { useDeleteAlert, useMarkAlertRead, canDeleteAlert } from '@/hooks/useInb
 import { DeleteReadAlertsButton } from '@/components/notifications/DeleteReadAlertsButton';
 import { useToast } from '@/hooks/use-toast';
 import { hasNotificationTarget } from '@/lib/notificationTarget';
+import { ConfirmDeleteDialog } from '@/components/messaging/chat/ConfirmDeleteDialog';
 
 export interface MessagingInterfaceProps {
   /**
@@ -138,6 +139,14 @@ export const MessagingInterface = ({
           variant: 'destructive',
         }),
     });
+  };
+  const [pendingClear, setPendingClear] = useState<(typeof items)[number] | null>(null);
+  const confirmClearConversation = () => {
+    const item = pendingClear;
+    setPendingClear(null);
+    if (!item) return;
+    if (selected?.id === item.id) clearSelection();
+    void railActions.clearConversation(item.id.replace('conv_', ''));
   };
   const handleBack = () => {
     setComposing(null);
@@ -401,6 +410,7 @@ export const MessagingInterface = ({
                   online={item.other_user_id ? onlineUsers.has(item.other_user_id) : false}
                   actions={railActions}
                   onDeleteAlert={handleDeleteAlert}
+                  onDeleteConversation={setPendingClear}
                 />
               ))}
             </div>
@@ -519,6 +529,12 @@ export const MessagingInterface = ({
     <>
       <div ref={mountRef} className="contents" />
       {createPortal(workspace, workspaceHost)}
+      <ConfirmDeleteDialog
+        target={pendingClear ? 'conversation' : null}
+        otherName={pendingClear?.subtype === 'group' ? null : pendingClear?.title}
+        onCancel={() => setPendingClear(null)}
+        onConfirm={confirmClearConversation}
+      />
     </>
   );
 };

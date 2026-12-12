@@ -83,7 +83,7 @@ const MOVED_ELSEWHERE: Record<string, string> = {
  * preference lives on /settings, progress on /hub/progress.
  */
 export default function ProfilePage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const params = useParams<{ userId: string; tab?: string; locale?: string }>();
   const navigate = useLocalizedNavigate();
   const { user, loading: authLoading } = useAuth();
@@ -91,7 +91,7 @@ export default function ProfilePage() {
   const { toast } = useToast();
   const targetUserId = params.userId;
 
-  useMeta({ title: 'Profile', noIndex: true });
+  useMeta({ title: t('profile.page.metaTitle', { defaultValue: 'Profile' }), noIndex: true });
 
   const isOwnProfile = !!user && user.id === targetUserId;
   const {
@@ -194,9 +194,17 @@ export default function ProfilePage() {
   const handleShare = async () => {
     const url = window.location.href;
     const shareName = publicDisplayName(profile?.display_name as string | undefined);
-    const title = shareName ? `${shareName}'s profile` : 'A queer.guide profile';
+    const title = shareName
+      ? t('profile.page.shareTitle', { name: shareName, defaultValue: `${shareName}'s profile` })
+      : t('profile.page.shareTitleAnon', { defaultValue: 'A queer.guide profile' });
     const text =
-      profile?.bio || (shareName ? `${shareName} on queer.guide` : 'A profile on queer.guide');
+      profile?.bio ||
+      (shareName
+        ? t('profile.page.shareText', {
+            name: shareName,
+            defaultValue: `${shareName} on queer.guide`,
+          })
+        : t('profile.page.shareTextAnon', { defaultValue: 'A profile on queer.guide' }));
     if (navigator.share && navigator.canShare && navigator.canShare({ title, text, url })) {
       try {
         await navigator.share({ title, text, url });
@@ -207,9 +215,18 @@ export default function ProfilePage() {
     }
     try {
       await navigator.clipboard.writeText(url);
-      toast({ title: 'Link copied', description: 'Profile link copied to clipboard' });
+      toast({
+        title: t('profile.page.linkCopied', { defaultValue: 'Link copied' }),
+        description: t('profile.page.linkCopiedBody', {
+          defaultValue: 'Profile link copied to clipboard',
+        }),
+      });
     } catch {
-      toast({ title: 'Share this profile', description: url, duration: 5000 });
+      toast({
+        title: t('profile.page.shareThis', { defaultValue: 'Share this profile' }),
+        description: url,
+        duration: 5000,
+      });
     }
   };
 
@@ -259,13 +276,17 @@ export default function ProfilePage() {
       <PageContainer>
         <div className="text-center py-12">
           <User size={48} style={{ margin: '0 auto 16px' }} className="text-muted-foreground" />
-          <p className="text-base font-medium mb-2">Profile not found</p>
+          <p className="text-base font-medium mb-2">
+            {t('profile.page.notFound', { defaultValue: 'Profile not found' })}
+          </p>
           <p className="text-muted-foreground mb-4">
-            This user profile doesn't exist or has been removed.
+            {t('profile.page.notFoundBody', {
+              defaultValue: "This user profile doesn't exist or has been removed.",
+            })}
           </p>
           <Button onClick={() => navigate('/meet/members')}>
             <ArrowLeft size={16} className="mr-2" />
-            Back to directory
+            {t('profile.page.backToDirectory', { defaultValue: 'Back to directory' })}
           </Button>
         </div>
       </PageContainer>
@@ -281,7 +302,8 @@ export default function ProfilePage() {
           <AvatarDisplay avatarUrl={profile.avatar_url ?? undefined} size="xl" />
           <div>
             <h1 className="text-headline">
-              {publicDisplayName(profile.display_name as string | undefined) || 'Member'}
+              {publicDisplayName(profile.display_name as string | undefined) ||
+                t('profile.page.memberFallback', { defaultValue: 'Member' })}
             </h1>
             {profile.username && (
               <p className="text-sm text-muted-foreground">@{profile.username}</p>
@@ -291,7 +313,13 @@ export default function ProfilePage() {
             {[
               USER_MODE_LABELS[(profile as Record<string, unknown>).user_mode as string],
               profile.created_at &&
-                `Joined ${new Date(profile.created_at).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}`,
+                t('profile.page.joined', {
+                  date: new Date(profile.created_at).toLocaleDateString(i18n.language, {
+                    month: 'long',
+                    year: 'numeric',
+                  }),
+                  defaultValue: `Joined ${new Date(profile.created_at).toLocaleDateString(i18n.language, { month: 'long', year: 'numeric' })}`,
+                }),
             ]
               .filter(Boolean)
               .join(' · ')}
@@ -299,8 +327,12 @@ export default function ProfilePage() {
           <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
             <Lock size={14} aria-hidden />
             {(profile as Record<string, unknown>).profile_visibility === 'friends'
-              ? 'The rest of this profile is visible to friends only.'
-              : 'The rest of this profile is private.'}
+              ? t('profile.page.lockedFriends', {
+                  defaultValue: 'The rest of this profile is visible to friends only.',
+                })
+              : t('profile.page.lockedPrivate', {
+                  defaultValue: 'The rest of this profile is private.',
+                })}
           </p>
           <UserRelationshipActions targetUserId={profile.user_id} />
         </div>
@@ -316,11 +348,17 @@ export default function ProfilePage() {
       <PageContainer>
         <div className="text-center py-12">
           <Shield size={48} style={{ margin: '0 auto 16px' }} className="text-muted-foreground" />
-          <p className="text-base font-medium mb-2">Private profile</p>
-          <p className="text-muted-foreground mb-4">This user has set their profile to private.</p>
+          <p className="text-base font-medium mb-2">
+            {t('profile.page.private', { defaultValue: 'Private profile' })}
+          </p>
+          <p className="text-muted-foreground mb-4">
+            {t('profile.page.privateBody', {
+              defaultValue: 'This user has set their profile to private.',
+            })}
+          </p>
           <Button onClick={() => navigate('/meet/members')}>
             <ArrowLeft size={16} className="mr-2" />
-            Back to directory
+            {t('profile.page.backToDirectory', { defaultValue: 'Back to directory' })}
           </Button>
         </div>
       </PageContainer>

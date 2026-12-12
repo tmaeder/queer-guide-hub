@@ -1,4 +1,5 @@
 import { useMemo, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -45,6 +46,7 @@ export function TravelTab({ userId, isOwnProfile, preferences }: TravelTabProps)
 /* ---------- public lens: footprint_public_stats honoring per-stat share flags ---------- */
 
 function PublicTravel({ userId }: { userId: string }) {
+  const { t } = useTranslation();
   const { row, shared: anyShared, isLoading: loading } = usePublicFootprint(userId);
 
   if (loading) {
@@ -56,7 +58,11 @@ function PublicTravel({ userId }: { userId: string }) {
   }
 
   if (!row || !anyShared) {
-    return <p className="py-8 text-center text-muted-foreground">This footprint is private.</p>;
+    return (
+      <p className="py-8 text-center text-muted-foreground">
+        {t('profile.travel.private', { defaultValue: 'This footprint is private.' })}
+      </p>
+    );
   }
 
   return (
@@ -78,6 +84,7 @@ function PublicTravel({ userId }: { userId: string }) {
 /* ---------- own lens: full footprint + trips/favorites summaries ---------- */
 
 function OwnTravel({ preferences }: { preferences?: ReactNode }) {
+  const { t } = useTranslation();
   const { data: marks = [], isLoading } = useMyPlaceMarks();
   const { data: stats } = useFootprintStats();
   const { data: nudge } = useFootprintReturnNudge();
@@ -117,6 +124,7 @@ function OwnTravel({ preferences }: { preferences?: ReactNode }) {
     return m;
   }, [entityRows]);
 
+  const unknownCity = t('profile.travel.unknownCity', { defaultValue: 'Unknown city' });
   const cityRows: CityCompletionRow[] = useMemo(() => {
     const byCity = new Map<string, CityCompletionRow>();
     marks
@@ -126,7 +134,7 @@ function OwnTravel({ preferences }: { preferences?: ReactNode }) {
         const meta = cityNameById.get(cid);
         const row = byCity.get(cid) ?? {
           city_id: cid,
-          city_name: meta?.name ?? 'Unknown city',
+          city_name: meta?.name ?? unknownCity,
           city_slug: meta?.slug ?? null,
           visited: 0,
           total_venues: cityTotals?.[cid] ?? 0,
@@ -135,7 +143,7 @@ function OwnTravel({ preferences }: { preferences?: ReactNode }) {
         byCity.set(cid, row);
       });
     return Array.from(byCity.values()).sort((a, b) => b.visited - a.visited);
-  }, [marks, cityNameById, cityTotals]);
+  }, [marks, cityNameById, cityTotals, unknownCity]);
 
   const mapMarkers: EntityMapMarker[] = useMemo(() => {
     if (!entityRows) return [];
@@ -262,14 +270,16 @@ function OwnTravel({ preferences }: { preferences?: ReactNode }) {
         <Card>
           <CardContent className="flex flex-col gap-4 py-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm">
-              You've saved {savedCount} {savedCount === 1 ? 'place' : 'places'}. Turn them into a
-              trip.
+              {t('profile.travel.saveNudge', {
+                count: savedCount,
+                defaultValue: `You've saved ${savedCount} ${savedCount === 1 ? 'place' : 'places'}. Turn them into a trip.`,
+              })}
             </p>
             <LocalizedLink
               to="/me/trips"
               className="inline-flex shrink-0 items-center justify-center rounded-element bg-foreground px-4 py-2 text-sm font-medium text-background no-underline"
             >
-              Plan a trip
+              {t('profile.travel.planTrip', { defaultValue: 'Plan a trip' })}
             </LocalizedLink>
           </CardContent>
         </Card>
@@ -281,7 +291,9 @@ function OwnTravel({ preferences }: { preferences?: ReactNode }) {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Atlas</CardTitle>
+          <CardTitle className="text-base">
+            {t('profile.travel.atlas', { defaultValue: 'Atlas' })}
+          </CardTitle>
         </CardHeader>
         <CardContent>
           <AtlasMap />
@@ -291,7 +303,9 @@ function OwnTravel({ preferences }: { preferences?: ReactNode }) {
       {badges.length > 0 && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Badges</CardTitle>
+            <CardTitle className="text-base">
+              {t('profile.travel.badges', { defaultValue: 'Badges' })}
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <BadgeRow badges={badges} />
@@ -305,7 +319,9 @@ function OwnTravel({ preferences }: { preferences?: ReactNode }) {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Year heatmap</CardTitle>
+          <CardTitle className="text-base">
+            {t('profile.travel.heatmap', { defaultValue: 'Year heatmap' })}
+          </CardTitle>
         </CardHeader>
         <CardContent>
           <YearHeatmap marks={marks} />
@@ -325,13 +341,15 @@ function OwnTravel({ preferences }: { preferences?: ReactNode }) {
       )}
 
       {(() => {
-        const tripById = new Map(trips.map((t) => [t.id, t]));
+        const tripById = new Map(trips.map((tp) => [tp.id, tp]));
         const recent = marks.filter((m) => m.trip_id && tripById.has(m.trip_id!)).slice(0, 8);
         if (recent.length === 0) return null;
         return (
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">From your trips</CardTitle>
+              <CardTitle className="text-base">
+                {t('profile.travel.fromTrips', { defaultValue: 'From your trips' })}
+              </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
               {recent.map((m) => {
@@ -345,7 +363,11 @@ function OwnTravel({ preferences }: { preferences?: ReactNode }) {
                       to={`/trips/${m.trip_id}`}
                       className="text-xs text-muted-foreground underline truncate"
                     >
-                      from trip: {trip?.title ?? 'Trip'}
+                      {t('profile.travel.fromTrip', {
+                        title:
+                          trip?.title ?? t('profile.travel.tripFallback', { defaultValue: 'Trip' }),
+                        defaultValue: `from trip: ${trip?.title ?? 'Trip'}`,
+                      })}
                     </LocalizedLink>
                   </div>
                 );
@@ -358,7 +380,9 @@ function OwnTravel({ preferences }: { preferences?: ReactNode }) {
       {cityRows.length > 0 && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">City completion</CardTitle>
+            <CardTitle className="text-base">
+              {t('profile.travel.cityCompletion', { defaultValue: 'City completion' })}
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <CityCompletionList rows={cityRows} />
@@ -369,7 +393,9 @@ function OwnTravel({ preferences }: { preferences?: ReactNode }) {
       {prefs && <ShareControls prefs={prefs} />}
 
       <p className="text-13 text-muted-foreground">
-        Only the stats you share in the controls above are visible to others.
+        {t('profile.travel.shareNote', {
+          defaultValue: 'Only the stats you share in the controls above are visible to others.',
+        })}
       </p>
     </div>
   );

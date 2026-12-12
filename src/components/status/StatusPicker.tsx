@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { X } from '@/components/icons';
 import {
@@ -32,25 +33,28 @@ interface StatusPickerProps {
   onOpenChange: (open: boolean) => void;
 }
 
-const EXPIRY_CHOICES: { value: Duration; label: string }[] = [
-  { value: '1h', label: '1 hour' },
-  { value: '4h', label: '4 hours' },
-  { value: 'day', label: 'Today' },
-  { value: 'never', label: "Don't clear" },
+type Choice = { value: Duration; key: string; label: string };
+
+const EXPIRY_CHOICES: Choice[] = [
+  { value: '1h', key: 'oneHour', label: '1 hour' },
+  { value: '4h', key: 'fourHours', label: '4 hours' },
+  { value: 'day', key: 'today', label: 'Today' },
+  { value: 'never', key: 'dontClear', label: "Don't clear" },
 ];
 
-const DND_CHOICES: { value: Duration; label: string }[] = [
-  { value: '1h', label: '1 hour' },
-  { value: '4h', label: '4 hours' },
-  { value: 'tomorrow', label: 'Until tomorrow' },
+const DND_CHOICES: Choice[] = [
+  { value: '1h', key: 'oneHour', label: '1 hour' },
+  { value: '4h', key: 'fourHours', label: '4 hours' },
+  { value: 'tomorrow', key: 'untilTomorrow', label: 'Until tomorrow' },
 ];
 
 /** Who can see the status. Order = most private first. */
+/** label/hint are English defaults; the translation keys are status.picker.audience.<key>.* */
 const AUDIENCES: { key: keyof PresenceVisibility; label: string; hint?: string }[] = [
   { key: 'to_friends', label: 'Friends', hint: 'While you are online' },
   { key: 'in_groups', label: 'People in my groups' },
   { key: 'in_directory', label: 'My profile and the member directory' },
-  { key: 'in_discovery', label: 'Discovery', hint: 'Only if you use it' },
+  { key: 'in_discovery', label: 'Meet people', hint: 'Only if you use it' },
   { key: 'global_dot', label: 'Online dot on my avatar', hint: 'Seen by every signed-in member' },
 ];
 
@@ -99,10 +103,11 @@ function ChoiceChips({
   onChange,
 }: {
   label: string;
-  options: { value: Duration; label: string }[];
+  options: Choice[];
   value: Duration;
   onChange: (v: Duration) => void;
 }) {
+  const { t } = useTranslation();
   return (
     <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-2">
       {options.map((o) => (
@@ -119,7 +124,7 @@ function ChoiceChips({
               : 'bg-muted text-foreground hover:bg-surface-container-high',
           )}
         >
-          {o.label}
+          {t(`status.picker.duration.${o.key}`, { defaultValue: o.label })}
         </button>
       ))}
     </div>
@@ -160,6 +165,7 @@ function SwitchRow({
 }
 
 export function StatusPicker({ open, onOpenChange }: StatusPickerProps) {
+  const { t: tr } = useTranslation();
   const { status, setStatus } = useStatus();
   const [form, setForm] = useState<FormState>(toForm(status));
   const [saving, setSaving] = useState(false);
@@ -200,7 +206,10 @@ export function StatusPicker({ open, onOpenChange }: StatusPickerProps) {
     setError(null);
     const res = await setStatus(patch);
     setSaving(false);
-    if (res.error) setError('Could not save your status. Try again.');
+    if (res.error)
+      setError(
+        tr('status.picker.saveFailed', { defaultValue: 'Could not save your status. Try again.' }),
+      );
     else onOpenChange(false);
   };
 
@@ -231,8 +240,14 @@ export function StatusPicker({ open, onOpenChange }: StatusPickerProps) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex max-h-[90dvh] flex-col gap-0 overflow-hidden p-0">
         <DialogHeader className="px-6 pb-4 pt-6 pr-12 text-left">
-          <DialogTitle>Set your status</DialogTitle>
-          <DialogDescription>Only you see it until you choose who can, below.</DialogDescription>
+          <DialogTitle>
+            {tr('status.picker.title', { defaultValue: 'Set your status' })}
+          </DialogTitle>
+          <DialogDescription>
+            {tr('status.picker.description', {
+              defaultValue: 'Only you see it until you choose who can, below.',
+            })}
+          </DialogDescription>
         </DialogHeader>
 
         <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-6 pb-6">
@@ -246,7 +261,14 @@ export function StatusPicker({ open, onOpenChange }: StatusPickerProps) {
                 trigger={
                   <button
                     type="button"
-                    aria-label={form.emoji ? `Emoji: ${form.emoji}. Change` : 'Pick an emoji'}
+                    aria-label={
+                      form.emoji
+                        ? tr('status.picker.changeEmoji', {
+                            emoji: form.emoji,
+                            defaultValue: `Emoji: ${form.emoji}. Change`,
+                          })
+                        : tr('status.picker.pickEmoji', { defaultValue: 'Pick an emoji' })
+                    }
                     className="flex size-11 shrink-0 items-center justify-center rounded-element border border-input bg-background text-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     {form.emoji || <span aria-hidden>🙂</span>}
@@ -255,17 +277,21 @@ export function StatusPicker({ open, onOpenChange }: StatusPickerProps) {
               />
               <div className="relative flex-1">
                 <Input
-                  aria-label="Status text"
+                  aria-label={tr('status.picker.text', { defaultValue: 'Status text' })}
                   value={form.text}
                   onChange={(e) => update({ text: e.target.value.slice(0, 60) })}
                   maxLength={60}
-                  placeholder="What are you up to?"
+                  placeholder={tr('status.picker.textPlaceholder', {
+                    defaultValue: 'What are you up to?',
+                  })}
                   className={cn(hasMessage && 'pr-10')}
                 />
                 {hasMessage && (
                   <button
                     type="button"
-                    aria-label="Remove status text and emoji"
+                    aria-label={tr('status.picker.removeText', {
+                      defaultValue: 'Remove status text and emoji',
+                    })}
                     onClick={() => update({ emoji: '', text: '' })}
                     className="absolute right-1 top-1/2 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
@@ -276,16 +302,23 @@ export function StatusPicker({ open, onOpenChange }: StatusPickerProps) {
             </div>
             {hasMessage && (
               <div className="flex flex-wrap items-center gap-2 ">
-                <span className="text-xs text-muted-foreground">Clear after</span>
+                <span className="text-xs text-muted-foreground">
+                  {tr('status.picker.clearAfter', { defaultValue: 'Clear after' })}
+                </span>
                 <ChoiceChips
-                  label="Clear status after"
+                  label={tr('status.picker.clearAfterLabel', {
+                    defaultValue: 'Clear status after',
+                  })}
                   options={EXPIRY_CHOICES}
                   value={form.expiry}
                   onChange={(expiry) => update({ expiry })}
                 />
                 {form.expiry === 'keep' && status?.expiresAt && (
                   <span className="text-xs text-muted-foreground">
-                    Clears {formatUntil(status.expiresAt)}
+                    {tr('status.picker.clearsAt', {
+                      time: formatUntil(status.expiresAt),
+                      defaultValue: `Clears ${formatUntil(status.expiresAt)}`,
+                    })}
                   </span>
                 )}
               </div>
@@ -293,30 +326,39 @@ export function StatusPicker({ open, onOpenChange }: StatusPickerProps) {
           </section>
 
           {/* 2 — what you're open to */}
-          <Section title="Open to">
+          <Section title={tr('status.picker.openTo', { defaultValue: 'Open to' })}>
             <div className="flex flex-wrap gap-2">
               {AVAILABILITY_TAGS.map((t) => (
                 <ToggleChip key={t} pressed={form.tags.has(t)} onPressedChange={() => toggleTag(t)}>
-                  {AVAILABILITY_TAG_LABELS[t]}
+                  {tr(`status.availability.${t}`, { defaultValue: AVAILABILITY_TAG_LABELS[t] })}
                 </ToggleChip>
               ))}
             </div>
           </Section>
 
           {/* 3 — who sees it */}
-          <Section title="Who can see this">
+          <Section title={tr('status.picker.whoCanSee', { defaultValue: 'Who can see this' })}>
             <p className="text-xs text-muted-foreground">
               {audienceCount === 0
-                ? 'Nobody yet. Turn on at least one to share your status.'
-                : `Shown in ${audienceCount} ${audienceCount === 1 ? 'place' : 'places'}.`}
+                ? tr('status.picker.nobody', {
+                    defaultValue: 'Nobody yet. Turn on at least one to share your status.',
+                  })
+                : tr('status.picker.shownIn', {
+                    count: audienceCount,
+                    defaultValue: `Shown in ${audienceCount} ${audienceCount === 1 ? 'place' : 'places'}.`,
+                  })}
             </p>
             <div className="divide-y divide-border">
               {AUDIENCES.map((a) => (
                 <SwitchRow
                   key={a.key}
                   id={`vis-${a.key}`}
-                  label={a.label}
-                  hint={a.hint}
+                  label={tr(`status.picker.audience.${a.key}.label`, { defaultValue: a.label })}
+                  hint={
+                    a.hint
+                      ? tr(`status.picker.audience.${a.key}.hint`, { defaultValue: a.hint })
+                      : undefined
+                  }
                   checked={Boolean(form.visibility[a.key])}
                   onCheckedChange={(checked) =>
                     update({ visibility: { ...form.visibility, [a.key]: checked } })
@@ -327,27 +369,30 @@ export function StatusPicker({ open, onOpenChange }: StatusPickerProps) {
           </Section>
 
           {/* 4 — modes */}
-          <Section title="Modes">
+          <Section title={tr('status.picker.modes', { defaultValue: 'Modes' })}>
             <div className="divide-y divide-border">
               <div className="space-y-2 pb-2">
                 <SwitchRow
                   id="dnd-switch"
-                  label="Do not disturb"
-                  hint="Pauses notifications"
+                  label={tr('status.picker.dnd', { defaultValue: 'Do not disturb' })}
+                  hint={tr('status.picker.dndHint', { defaultValue: 'Pauses notifications' })}
                   checked={form.dnd !== 'off'}
                   onCheckedChange={(checked) => update({ dnd: checked ? '4h' : 'off' })}
                 />
                 {form.dnd !== 'off' && (
                   <div className="flex flex-wrap items-center gap-2">
                     <ChoiceChips
-                      label="Do not disturb for"
+                      label={tr('status.picker.dndFor', { defaultValue: 'Do not disturb for' })}
                       options={DND_CHOICES}
                       value={form.dnd}
                       onChange={(dnd) => update({ dnd })}
                     />
                     {form.dnd === 'keep' && status?.dndUntil && (
                       <span className="text-xs text-muted-foreground">
-                        On until {formatUntil(status.dndUntil)}
+                        {tr('status.picker.dndUntil', {
+                          time: formatUntil(status.dndUntil),
+                          defaultValue: `On until ${formatUntil(status.dndUntil)}`,
+                        })}
                       </span>
                     )}
                   </div>
@@ -357,8 +402,10 @@ export function StatusPicker({ open, onOpenChange }: StatusPickerProps) {
               <div className="space-y-2 pt-2">
                 <SwitchRow
                   id="travel-switch"
-                  label="Travelling"
-                  hint="Show the city you are visiting"
+                  label={tr('status.picker.travelling', { defaultValue: 'Travelling' })}
+                  hint={tr('status.picker.travellingHint', {
+                    defaultValue: 'Show the city you are visiting',
+                  })}
                   checked={form.travelling}
                   onCheckedChange={(travelling) => update({ travelling })}
                 />
@@ -366,7 +413,7 @@ export function StatusPicker({ open, onOpenChange }: StatusPickerProps) {
                   <div className="grid gap-2 sm:grid-cols-2">
                     <div className="space-y-1.5">
                       <Label htmlFor="travel-city" className="text-xs text-muted-foreground">
-                        City
+                        {tr('status.picker.city', { defaultValue: 'City' })}
                       </Label>
                       <Input
                         id="travel-city"
@@ -376,12 +423,14 @@ export function StatusPicker({ open, onOpenChange }: StatusPickerProps) {
                             travel: { ...form.travel, city_name: e.target.value || undefined },
                           })
                         }
-                        placeholder="e.g. Berlin"
+                        placeholder={tr('status.picker.cityPlaceholder', {
+                          defaultValue: 'e.g. Berlin',
+                        })}
                       />
                     </div>
                     <div className="min-w-0 space-y-1.5">
                       <Label htmlFor="travel-until" className="text-xs text-muted-foreground">
-                        Until (optional)
+                        {tr('status.picker.until', { defaultValue: 'Until (optional)' })}
                       </Label>
                       <Input
                         id="travel-until"
@@ -416,14 +465,14 @@ export function StatusPicker({ open, onOpenChange }: StatusPickerProps) {
           <div className="flex items-center justify-between gap-2">
             {hasSavedStatus ? (
               <Button type="button" variant="ghost" onClick={onClear} disabled={saving}>
-                Clear status
+                {tr('status.picker.clear', { defaultValue: 'Clear status' })}
               </Button>
             ) : (
               <span />
             )}
             <Button type="button" onClick={onSave} disabled={saving}>
               {saving && <TrackLoader size={16} />}
-              Save
+              {tr('status.picker.save', { defaultValue: 'Save' })}
             </Button>
           </div>
         </div>

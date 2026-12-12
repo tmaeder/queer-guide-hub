@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Star } from '@/components/icons';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { useUserReviews } from '@/hooks/useUserReviews';
@@ -7,8 +8,15 @@ interface UserReviewsListProps {
 }
 
 function Stars({ rating }: { rating: number }) {
+  const { t } = useTranslation();
   return (
-    <span className="inline-flex items-center gap-0.5" aria-label={`${rating} of 5 stars`}>
+    <span
+      className="inline-flex items-center gap-0.5"
+      aria-label={t('profile.contributions.stars', {
+        rating,
+        defaultValue: `${rating} of 5 stars`,
+      })}
+    >
       {Array.from({ length: 5 }).map((_, i) => (
         <Star
           key={i}
@@ -23,13 +31,18 @@ function Stars({ rating }: { rating: number }) {
 
 /** Reviews this user wrote across venues + marketplace. */
 export function UserReviewsList({ userId }: UserReviewsListProps) {
+  const { t, i18n } = useTranslation();
   const { data: reviews = [], isLoading } = useUserReviews(userId);
 
   if (isLoading) {
     return <div className="h-20 rounded-container bg-card" />;
   }
   if (reviews.length === 0) {
-    return <p className="text-sm text-muted-foreground">No reviews yet.</p>;
+    return (
+      <p className="text-sm text-muted-foreground">
+        {t('profile.contributions.noReviews', { defaultValue: 'No reviews yet.' })}
+      </p>
+    );
   }
 
   return (
@@ -49,8 +62,10 @@ export function UserReviewsList({ userId }: UserReviewsListProps) {
           {r.title && <p className="text-sm font-medium">{r.title}</p>}
           {r.content && <p className="text-sm text-muted-foreground line-clamp-3">{r.content}</p>}
           <p className="text-2xs uppercase tracking-wider text-muted-foreground mt-2">
-            {r.kind === 'venue' ? 'Venue' : 'Marketplace'} ·{' '}
-            {new Date(r.created_at).toLocaleDateString()}
+            {r.kind === 'venue'
+              ? t('profile.contributions.kindVenue', { defaultValue: 'Venue' })
+              : t('profile.contributions.kindMarketplace', { defaultValue: 'Marketplace' })}{' '}
+            · {new Date(r.created_at).toLocaleDateString(i18n.language)}
           </p>
         </li>
       ))}

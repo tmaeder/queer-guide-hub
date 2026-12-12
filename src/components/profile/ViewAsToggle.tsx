@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import type { ProfileLens } from '@/lib/profileLens';
 import { cn } from '@/lib/utils';
 
@@ -18,14 +19,15 @@ interface ViewAsToggleProps {
  * as a community member or signed-out visitor would see it.
  */
 export function ViewAsToggle({ lens, onChange, className }: ViewAsToggleProps) {
+  const { t } = useTranslation();
   return (
     <div
       role="group"
-      aria-label="View profile as"
+      aria-label={t('profile.viewAs.groupLabel', { defaultValue: 'View profile as' })}
       className={cn('inline-flex items-center gap-0.5 rounded-badge bg-muted p-0.5', className)}
     >
       <span className="hidden px-2 text-2xs font-bold uppercase tracking-wide text-muted-foreground sm:inline">
-        View as
+        {t('profile.viewAs.label', { defaultValue: 'View as' })}
       </span>
       {LENSES.map(({ value, label }) => (
         <button
@@ -40,7 +42,7 @@ export function ViewAsToggle({ lens, onChange, className }: ViewAsToggleProps) {
               : 'text-muted-foreground hover:text-foreground',
           )}
         >
-          {label}
+          {t(`profile.viewAs.lens.${value}`, { defaultValue: label })}
         </button>
       ))}
     </div>
