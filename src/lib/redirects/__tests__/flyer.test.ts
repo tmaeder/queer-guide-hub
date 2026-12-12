@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  buildFlyerDocument,
-  flyerCampaign,
-  flyerSlug,
-  FLYER_TARGETS,
-  parseFlyerLink,
-} from '../flyer';
+import { flyerCampaign, flyerSlug, FLYER_TARGETS, parseFlyerLink } from '../flyer';
 import { buildCampaignDestination } from '../linkTools';
 import { validateSlug } from '../validation';
 
@@ -15,6 +9,11 @@ describe('flyer tracking', () => {
     expect(flyerSlug('events', 'de', 'Zürich')).toBe('zurich-events');
     expect(flyerSlug('main', 'en', 'Zürich')).toBe('zurich-en');
     expect(flyerSlug('help', 'en', 'Köln', 'CSD Straße')).toBe('koln-csd-strasse-help-en');
+    expect(flyerSlug('main', 'de', 'Zürich', '', 'sticker-round')).toBe('zurich-sticker');
+    expect(flyerSlug('pride', 'en', 'Zürich', '', 'poster')).toBe('zurich-pride-poster-en');
+    expect(flyerSlug('main', 'de', 'Zürich', '', 'sticker-square')).not.toBe(
+      flyerSlug('main', 'de', 'Zürich', '', 'sticker-round'),
+    );
     const long = flyerSlug('venues', 'en', 'x'.repeat(80), 'y'.repeat(80));
     expect(validateSlug(long).valid).toBe(true);
     expect(long).toHaveLength(64);
@@ -38,38 +37,6 @@ describe('flyer tracking', () => {
       utm_term: 'parada',
     });
     expect(flyerCampaign('main', 'en', 'Berlin')).not.toHaveProperty('utm_term');
-  });
-});
-
-describe('flyer document', () => {
-  const doc = (format: 'a4' | 'a6', nonce?: string) =>
-    buildFlyerDocument({
-      design: 'help',
-      lang: 'en',
-      format,
-      qrSvg: '<svg id="qr"></svg>',
-      shortUrl: 'https://queer.guide/go/flyer-help-zurich-en?qg_qr=1',
-      origin: 'https://queer.guide',
-      nonce,
-    });
-
-  it('prints four flyers per A4 sheet and one per A6 page', () => {
-    expect(doc('a4').match(/id="qr"/g)).toHaveLength(4);
-    expect(doc('a6').match(/id="qr"/g)).toHaveLength(1);
-    expect(doc('a4')).toContain('size:210mm 297mm');
-    expect(doc('a6')).toContain('size:111mm 154mm');
-  });
-
-  it('shows the short link without scheme or query, in the chosen language', () => {
-    const html = doc('a6');
-    expect(html).toContain('queer.guide/go/flyer-help-zurich-en</span>');
-    expect(html).toContain('You&#39;re not alone.');
-    expect(html).toContain('<html lang="en">');
-  });
-
-  it('stamps the CSP nonce on the style block when one exists', () => {
-    expect(doc('a6', 'abc')).toContain('<style nonce="abc">');
-    expect(doc('a6')).toContain('<style>');
   });
 });
 
@@ -108,6 +75,20 @@ describe('parseFlyerLink', () => {
     expect(parseFlyerLink(row({ domain_hostname: 'go.example.org' }))?.shortUrl).toBe(
       'https://queer.guide/go/flyer-events-zurich-heaven-en',
     );
+  });
+
+  it('reads the printed format from utm_medium; plain print is the A6 flyer', () => {
+    expect(parseFlyerLink(row())?.kind).toBe('flyer-a6');
+    const poster = row({
+      target:
+        '/pride?utm_source=flyer&utm_medium=print-poster&utm_campaign=flyer-pride-de&utm_content=zurich',
+    });
+    expect(parseFlyerLink(poster)).toMatchObject({ design: 'pride', kind: 'poster' });
+    expect(
+      parseFlyerLink(
+        row({ target: '/events?utm_medium=print-banner&utm_campaign=flyer-events-de' }),
+      )?.kind,
+    ).toBe('flyer-a6');
   });
 
   it('rejects links that are not flyers', () => {

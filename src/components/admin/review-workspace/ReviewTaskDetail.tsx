@@ -19,7 +19,20 @@ import {
   type ReviewDecision,
 } from '@/hooks/useAdminReview';
 import { VenueMatchPanel, type VenueMatchSelection } from './VenueMatchPanel';
-import { isVenueMatchReview, reviewContract } from './reviewContracts';
+import {
+  cruiseSubmissionId,
+  isCruiseSubmissionReview,
+  isVenueMatchReview,
+  reviewContract,
+} from './reviewContracts';
+import { CruiseSubmissionPanel } from './CruiseSubmissionPanel';
+import { useCruiseSubmission } from '@/hooks/useCruiseSubmission';
+import {
+  EMPTY_CRUISE_REVIEW_CHOICE,
+  applyCruiseReviewChoice,
+  cruiseReviewReady,
+  type CruiseSubmissionData,
+} from '@/lib/cruiseSubmission';
 import type { ReviewFlag } from './RecordPreview';
 import { ReviewEvidencePanel } from './ReviewEvidencePanel';
 import { PublicationReview } from './PublicationReview';
@@ -99,6 +112,16 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
   const meta = item.meta ?? {};
   const venueMatch = isVenueMatchReview(item);
   const [venueSelection, setVenueSelection] = useState<VenueMatchSelection | null>(null);
+  const cruise = isCruiseSubmissionReview(item);
+  const cruiseRow = useCruiseSubmission(cruise ? cruiseSubmissionId(item) : null);
+  const [cruiseChoice, setCruiseChoice] = useState(EMPTY_CRUISE_REVIEW_CHOICE);
+  const cruiseData =
+    cruiseRow.data?.data &&
+    typeof cruiseRow.data.data === 'object' &&
+    'cruise' in cruiseRow.data.data
+      ? (cruiseRow.data.data as CruiseSubmissionData)
+      : null;
+  const cruiseReady = !!cruiseData && cruiseReviewReady(cruiseData, cruiseChoice);
   const [notes, setNotes] = useState('');
   const [description, setDescription] = useState(String(meta.draft_long ?? meta.description ?? ''));
   const [draftHook, setDraftHook] = useState(String(meta.draft_hook ?? ''));
@@ -239,6 +262,8 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
       problem = 'Write a reviewed hook before publishing this draft.';
     if (action === 'approve' && venueMatch && !venueSelection)
       problem = 'Compare and select a current catalogue venue before linking.';
+    if (action === 'approve' && cruise && !cruiseReady)
+      problem = 'Pick a city for every port the submitter could not find.';
     setValidation(problem);
     if (problem) return;
     onDecision({
@@ -251,6 +276,12 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
         (action === 'approve' || Boolean(item.risk_flags?.confirm_rejection)) && requiresConfirm,
       payload: {
         ...(venueMatch ? venueSelection : {}),
+        ...(cruise && cruiseData
+          ? {
+              cruise_event_id: cruiseChoice.eventId,
+              cruise_data: applyCruiseReviewChoice(cruiseData, cruiseChoice),
+            }
+          : {}),
         city_id: cityId || null,
         country_id: countryId || null,
         organization_id: adoptionChoice === 'existing' ? orgId : null,
@@ -273,6 +304,16 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
     >
       {/* Title, source, overdue, Edit and the mobile back button live in ReviewDecisionHeader. */}
       <div className="flex-1 px-4 py-2 text-sm md:min-h-0 md:overflow-y-auto md:px-6">
+        {cruise && (
+          <CruiseSubmissionPanel
+            submissionId={cruiseSubmissionId(item)}
+            row={cruiseRow.data}
+            loading={cruiseRow.isLoading}
+            error={cruiseRow.error}
+            choice={cruiseChoice}
+            onChange={setCruiseChoice}
+          />
+        )}
         {venueMatch && (
           <VenueMatchPanel
             item={item}
@@ -556,7 +597,8 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
               busy ||
               contract.approveDisabled ||
               publicationBlocked ||
-              (venueMatch && !venueSelection)
+              (venueMatch && !venueSelection) ||
+              (cruise && !cruiseReady)
             }
             className="min-h-10 min-w-0 px-2"
           >

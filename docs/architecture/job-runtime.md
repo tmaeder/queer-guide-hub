@@ -159,7 +159,13 @@ Per-job failures only warn there, because auto-pause already acts on them.
     call, a cast, a concatenation, a subselect) still fails the match.
     `organisation_description_*` were left out here because production ran
     an `organisation-description-cleanup` function with no source in the
-    repo; see below.
+    repo; see below. The `entity_location_jobs` wake triggers
+    (`99991797107105_job_runtime_location_wake.sql`) used to post to
+    `complete-entity-location` around this automation, so disabling its
+    registry row did not stop them; they now call
+    `job_enqueue_automation('entity_location_completion')` and share its
+    dedupe key, so a wake is an ordinary run and never starts a second
+    worker.
   - the ingestion stage drains (`99991797023711_job_runtime_stage_drains.sql`):
     `news_drain_validate`, `news_drain_dedup`, `city_drain_normalize`,
     `city_drain_validate`, `city_drain_dedup`, `mp_drain_quality`,
@@ -340,6 +346,16 @@ Per-job failures only warn there, because auto-pause already acts on them.
     compares the fields `feedback-embed` embeds (`feedback_embed_text`) and
     skips an update that leaves them unchanged. The nightly sweeps still
     cover anything this path misses.
+  - the email dispatchers (`99991797107108_job_runtime_email_ticks.sql`):
+    `email_dispatch_tick` (every minute) enqueues one job per enabled
+    dispatcher (group mentions, journeys, operations, outbox, trip
+    invitations; key `email_tick:<slug>`, priority 20, 60s, one attempt)
+    instead of calling each `run_email_*()` post. Run rows stay sampled:
+    trigger `trg_runtime_jobs_email_tick_failed` writes an `error` run for a
+    failed job, and the tick writes a `success` run only when that
+    dispatcher's newest job succeeded in the last 10 minutes, so a stalled
+    runner stops the successes. The tick deletes its own succeeded jobs
+    after a day. The `run_email_*()` functions stay as the manual path.
 - Every target must accept the internal secret the runner sends.
   `_tests/job-runtime-targets-accept-internal-secret.test.ts` reads every
   function a job runtime migration names and fails if its source never

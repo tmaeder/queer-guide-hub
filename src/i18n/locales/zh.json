@@ -1735,6 +1735,8 @@
     "peopleYouMayKnow": "[ZH] People you may know",
     "detail": {
       "timePending": "时间待定",
+      "embarkation": "登船",
+      "ship": "船舶",
       "eyebrow": "[ZH] Event",
       "sections": "[ZH] Sections",
       "section": {
@@ -1907,7 +1909,8 @@
         "count": "航次：{{n}}",
         "emptyPast": "暂无已结束的邮轮。",
         "emptyPastHint": "航次结束后会显示在这里。",
-        "countPast": "已结束的航次：{{n}}"
+        "countPast": "已结束的航次：{{n}}",
+        "submit": "添加邮轮"
       },
       "sailed": "已航行"
     }
@@ -8405,7 +8408,94 @@
       "contact": "联系方式",
       "when-where": "时间与地点",
       "details": "详细信息",
-      "suggest": "建议"
+      "suggest": "建议",
+      "cruise-sailing": "航程",
+      "cruise-route": "航线",
+      "cruise-booking": "价格与预订",
+      "cruise-contact": "联系方式"
+    },
+    "cruise": {
+      "progress": "进度",
+      "basicsHint": "接下来填写主办方、船只和逐港航线。",
+      "choose": "选择",
+      "change": "更改",
+      "organizer": "主办方",
+      "organizerHint": "输入名称。若出现在列表中请选择。",
+      "organizerMatches": "已知主办方",
+      "organizerWebsite": "主办方网站",
+      "ship": "船只",
+      "cruiseLine": "邮轮公司",
+      "sailingType": "航程类型",
+      "crowd": "人群",
+      "region": "地区",
+      "startDate": "出发日期",
+      "endDate": "返回日期",
+      "nightsCount": "晚数：{{count}}",
+      "itinerary": "行程",
+      "itineraryHint": "每个港口或海上航行日一行，按航行顺序。从出发港开始。",
+      "day": "第几天",
+      "date": "日期",
+      "seaDay": "海上航行日",
+      "moveUp": "将第 {{n}} 行上移",
+      "moveDown": "将第 {{n}} 行下移",
+      "removeRow": "删除第 {{n}} 行",
+      "portCity": "港口城市",
+      "portUnknownHint": "发布前我们会核对此港口。",
+      "portCityName": "港口名称",
+      "portCountry": "国家",
+      "portSearchAgain": "重新在列表中搜索",
+      "arrives": "抵达",
+      "departs": "离港",
+      "overnight": "在港过夜",
+      "portStatus": "港口状态",
+      "portNote": "备注",
+      "addPort": "添加港口",
+      "addSeaDay": "添加海上航行日",
+      "ticketUrl": "预订链接",
+      "bookingStatus": "预订状态",
+      "priceFrom": "起价（每人）",
+      "priceHint": "每人最低价格，仅数字。",
+      "currency": "货币",
+      "priceIncludes": "价格包含",
+      "worksForOperator": "我在主办方工作",
+      "contactEmail": "联系邮箱",
+      "contactEmailHint": "仅用于有关此航程的问题，不会公开显示。",
+      "reviewNote": "每个邮轮发布前我们都会审核，包括每个港口的法律状况。",
+      "submitFailed": "未提交：{{message}}",
+      "portStatuses": {
+        "scheduled": "计划中",
+        "cancelled": "已取消",
+        "substituted": "已替换"
+      },
+      "includes": {
+        "taxes": "税费",
+        "port_fees": "港口费",
+        "gratuities": "小费",
+        "drinks": "饮品",
+        "wifi": "Wi-Fi"
+      },
+      "errors": {
+        "organizerRequired": "请填写主办方。",
+        "url": "请输入以 https:// 开头的完整链接。",
+        "shipRequired": "请填写船只。",
+        "choose": "请选择一项。",
+        "dateRequired": "请填写日期。",
+        "endBeforeStart": "返回日期早于出发日期。",
+        "tooLong": "航程最长 120 晚。",
+        "portsRequired": "请至少添加一个港口。",
+        "startsInPort": "第一行必须是出发港，而不是海上航行日。",
+        "dayNumber": "请用从 1 开始的整数填写第几天。",
+        "dayOrder": "天数不能倒退。",
+        "dateFormat": "请填写有效日期。",
+        "outsideSailing": "此日期不在航程日期内。",
+        "portCity": "请选择港口城市，或将此行标记为海上航行日。",
+        "timeFormat": "请按 HH:MM 填写时间。",
+        "noteLength": "备注请少于 500 个字符。",
+        "price": "请以数字填写价格，例如 1899。",
+        "currency": "请选择货币。",
+        "email": "请填写有效的邮箱地址。",
+        "emailForOperator": "请填写邮箱以便我们联系您。"
+      }
     }
   },
   "contribute": {
@@ -9760,5 +9850,14 @@
       "price": "价格",
       "currency": "货币"
     }
+  },
+  "provenance": {
+    "title": "来源",
+    "added": "添加于 {{date}}",
+    "addedBy": "由 {{who}} 添加",
+    "addedByOn": "由 {{who}} 于 {{date}} 添加",
+    "lastChecked": "最后核实于 {{date}}",
+    "notChecked": "尚未经过独立核实。",
+    "correct": "更正此页面"
   }
 }
