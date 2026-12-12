@@ -40,6 +40,10 @@ const MIG_P = resolve(ROOT, 'supabase/migrations/99991797023716_job_runtime_repa
 const MIG_Q = resolve(ROOT, 'supabase/migrations/99991797023718_job_runtime_dag_engine.sql');
 const MIG_R = resolve(ROOT, 'supabase/migrations/99991797022327_job_runtime_fanout_split.sql');
 const MIG_S = resolve(ROOT, 'supabase/migrations/99991797022651_job_runtime_review_jev.sql');
+const MIG_T = resolve(
+  ROOT,
+  'supabase/migrations/99991797060294_job_runtime_organisation_description.sql',
+);
 const STUBS = resolve(__dirname, 'fixtures/jobRuntimeStubs.sql');
 
 let db: PGlite;
@@ -206,6 +210,19 @@ beforeAll(async () => {
           120000,
         ),
     ],
+    // Organisation description cleanup (99991797060294): production's own
+    // command shape, multi-line with a `where exists` guard.
+    ...(['pending', 'editorial'] as const).map((stage): [string, string, string] => [
+      `organisation_description_${stage}`,
+      'organisation-description-cleanup',
+      `
+      select net.http_post(
+        url:='https://x.supabase.co/functions/v1/organisation-description-cleanup',
+        headers:=jsonb_build_object('Content-Type','application/json'),
+        body:=jsonb_build_object('stage','${stage}','batch_size',${stage === 'pending' ? 100 : 20}),timeout_milliseconds:=60000
+      ) where exists(select 1 from public.admin_automations where slug='organisation_description_${stage}' and enabled);
+    `,
+    ]),
     // A function call in a value position: must still be refused.
     [
       'venue_geocode_reverse',
@@ -378,6 +395,7 @@ beforeAll(async () => {
   const q = readFileSync(MIG_Q, 'utf8');
   const rr = readFileSync(MIG_R, 'utf8');
   const ss = readFileSync(MIG_S, 'utf8');
+  const tt = readFileSync(MIG_T, 'utf8');
   await db.query(
     `update public.admin_automations set conditions = '{"voice":"compact"}' where slug = 'city_agentic_enrich'`,
   );
@@ -400,6 +418,7 @@ beforeAll(async () => {
   await db.exec(q);
   await db.exec(rr);
   await db.exec(ss);
+  await db.exec(tt);
   // Applied twice on purpose: a migration must compose with itself.
   await db.exec(a);
   await db.exec(b);
@@ -420,6 +439,7 @@ beforeAll(async () => {
   await db.exec(q);
   await db.exec(rr);
   await db.exec(ss);
+  await db.exec(tt);
 }, 60_000);
 
 afterAll(async () => {
@@ -611,6 +631,25 @@ describe('adoption', () => {
     const geo = await automation('geo_address_drain');
     expect(geo.action.job.body).toEqual({ mode: 'postal', batch_size: 5 });
     expect(geo.action.command).toBe("select public.job_enqueue_automation('geo_address_drain')");
+  });
+
+  it('adopts both organisation description stages with their own bodies', async () => {
+    for (const [stage, batch] of [
+      ['pending', 100],
+      ['editorial', 20],
+    ] as const) {
+      const a = await automation(`organisation_description_${stage}`);
+      expect(a.action.job).toEqual({
+        kind: 'invoke_function',
+        function: 'organisation-description-cleanup',
+        body: { stage, batch_size: batch },
+        timeout_ms: 60000,
+      });
+      expect(a.action.command).toBe(
+        `select public.job_enqueue_automation('organisation_description_${stage}')`,
+      );
+      expect(a.action.legacy_command).toContain('where exists');
+    }
   });
 
   it('still refuses a function call in a value position', async () => {

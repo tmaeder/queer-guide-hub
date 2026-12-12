@@ -157,9 +157,9 @@ Per-job failures only warn there, because auto-pause already acts on them.
     adopt function's expression arm now accepts number, boolean and null
     literals beside quoted strings. A value that is anything else (a function
     call, a cast, a concatenation, a subselect) still fails the match.
-    `organisation_description_*` stay on cron: production runs an
-    `organisation-description-cleanup` function with no source in the repo,
-    so its auth cannot be checked.
+    `organisation_description_*` were left out here because production ran
+    an `organisation-description-cleanup` function with no source in the
+    repo; see below.
   - the ingestion stage drains (`99991797023711_job_runtime_stage_drains.sql`):
     `news_drain_validate`, `news_drain_dedup`, `city_drain_normalize`,
     `city_drain_validate`, `city_drain_dedup`, `mp_drain_quality`,
@@ -216,6 +216,11 @@ Per-job failures only warn there, because auto-pause already acts on them.
     (`review-automation/run-id.ts`). `job_finish` closes a run row only while
     `finished_at` is null, so the function's outcome is kept and `job_finish`
     fills in only when the function never reached its own update.
+  - organisation description cleanup
+    (`99991797060294_job_runtime_organisation_description.sql`):
+    `organisation_description_pending` (batch 100) and
+    `organisation_description_editorial` (batch 20). The function's source is
+    now in the repo and gates on `requireInternalOrAdmin`.
 - Every target must accept the internal secret the runner sends.
   `_tests/job-runtime-targets-accept-internal-secret.test.ts` reads every
   function a job runtime migration names and fails if its source never
@@ -223,8 +228,19 @@ Per-job failures only warn there, because auto-pause already acts on them.
   if it has no source in the repository. It reads the function's files and,
   one level deep, the `_shared` modules they import, since some functions
   authenticate through a shared server (`serveEnrichment`).
-- **Next:** adopt the rest of the HTTP-dispatching automations, family by
-  family, comparing each family's partial rate and duration before and after.
+- **Next:** about 40 enabled automations still dispatch from cron
+  (measured 2026-12-12). Three shapes:
+  - a raw `net.http_post` that run tracking never wrapped (marketplace
+    weekly jobs, news keyword alerts, `news_resanitize`, queer image
+    backfills, `staging_review_sweep`, venue description and relevance
+    backfills, and others);
+  - `enqueue_workflow()` (the `wf_*` and `pipeline_*_ingestion` rows), which
+    posts the DAG start leg from inside SQL;
+  - `do $dispatch$` blocks that pass their own run id (`review_city_identity`,
+    `review_research`), the `review_jev` shape.
+  List them with a query over `admin_automations` rows without `action.job`
+  whose command or cron command posts, rather than trusting this list.
+  Compare each family's partial rate per day before and after adoption.
 - **Later:**
   - Run `_shared/job-runtime/runner.ts` in a long-lived process. Nothing in
     it depends on the edge runtime, which would remove the 400s wall clock.
