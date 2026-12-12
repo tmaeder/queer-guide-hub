@@ -616,6 +616,9 @@
      audio bar (30), and below every dialog, sheet and popover (50 and up),
      so a card shown on a first visit never covers an open dialog. */
   --z-floating-card: 48;
+  /* Bars pinned to the page (the active-trip bar): above the bottom nav and
+     the quick-exit button, under the floating cards and every overlay. */
+  --z-floating-bar: 47;
   --z-dropdown: 50;
   --z-sticky: 100;
   --z-toast: 1100;

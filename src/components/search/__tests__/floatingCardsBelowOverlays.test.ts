@@ -22,7 +22,10 @@ const token = (name: string) => {
 
 /** Numeric z-index of every z-* class in a file (`z-50`, `z-[45]`, `z-[var(--z-x)]`). */
 function layers(path: string): number[] {
-  const src = read(path);
+  // Comments are stripped: they mention old values ("not 1099", "z-50").
+  const src = read(path)
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/^\s*\/\/.*$/gm, '');
   return [...src.matchAll(/\bz-(\d+|\[(\d+)\]|\[var\(--([a-z-]+)\)\])/g)].map((m) =>
     m[3] ? token(m[3]) : Number(m[2] ?? m[1]),
   );
@@ -69,6 +72,15 @@ describe('bottom floating cards sit below every dialog, sheet and popover', () =
     const zs = layers(path);
     expect(zs.length, `${path} declares no z-index`).toBeGreaterThan(0);
     for (const z of zs) expect(z).toBeLessThan(card);
+  });
+
+  it('the active-trip bar sits under the cards and overlays, above the bottom controls', () => {
+    const bar = layers('src/components/trips/TripContextBar.tsx');
+    expect(bar).toEqual([token('z-floating-bar')]);
+    expect(bar[0]).toBeLessThan(card);
+    for (const path of BELOW_CARDS) {
+      for (const z of layers(path)) expect(bar[0]).toBeGreaterThan(z);
+    }
   });
 
   it('the search dialog uses the modal layer for its scrim and plate', () => {
