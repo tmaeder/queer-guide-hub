@@ -2447,7 +2447,8 @@
       "editIdentity": "Editar identidade",
       "whoCanSee": "Quem pode ver isto",
       "adminAccess": "Acesso de admin",
-      "adminNotice": "Acesso de admin: estas informações sensíveis são registradas e monitoradas por motivos de segurança."
+      "adminNotice": "Acesso de admin: estas informações sensíveis são registradas e monitoradas por motivos de segurança.",
+      "sharedLanguages": "Vocês dois falam {{languages}}"
     },
     "activity": {
       "empty": "Nenhuma atividade ainda.",

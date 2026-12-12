@@ -3,6 +3,7 @@ import type { ProfileEditorSection } from '@/lib/profileEditing';
 import { Button } from '@/components/ui/button';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { useAdminRoles } from '@/hooks/useAdminRoles';
+import { useProfile } from '@/hooks/useProfile';
 import { useTranslation } from 'react-i18next';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -16,12 +17,20 @@ import {
   Sparkles,
   UserRound,
 } from '@/components/icons';
-import { cleanLanguageCodes, languageName } from '@/lib/spokenLanguages';
+import { languageName, orderBySharedLanguages } from '@/lib/spokenLanguages';
 
 interface SecureProfileViewerProps {
   profile: Record<string, unknown>;
   isOwnProfile: boolean;
   onEdit?: (section: ProfileEditorSection, privacyField?: string) => void;
+}
+
+function listFormat(items: string[], locale: string): string {
+  try {
+    return new Intl.ListFormat(locale, { type: 'conjunction' }).format(items);
+  } catch {
+    return items.join(', ');
+  }
 }
 
 type IconType = ComponentType<{ size?: number; className?: string; 'aria-hidden'?: boolean }>;
@@ -54,6 +63,9 @@ function Row({
 export function SecureProfileViewer({ profile, isOwnProfile, onEdit }: SecureProfileViewerProps) {
   const { isAdmin } = useAdminRoles();
   const { t, i18n } = useTranslation();
+  // The viewer's own languages, to show which of this member's they share.
+  // Read from the viewer's own row, never from the profile being looked at.
+  const { profile: viewer } = useProfile();
 
   if (!profile) return null;
 
@@ -75,8 +87,16 @@ export function SecureProfileViewer({ profile, isOwnProfile, onEdit }: SecurePro
       : null;
 
   const hasSensitive = genderIdentity || sexualOrientation || relationshipStatus;
-  const languages = cleanLanguageCodes(profile.languages);
   const locale = i18n.resolvedLanguage ?? 'en';
+  // Compared by user id, not isOwnProfile: an owner previewing their profile
+  // through the Community lens is not "another member who speaks German too".
+  const viewerIsOther =
+    !!viewer?.user_id && !!profile.user_id && viewer.user_id !== profile.user_id;
+  const languages = orderBySharedLanguages(
+    profile.languages,
+    viewerIsOther ? viewer?.languages : null,
+  );
+  const sharedNames = languages.filter((l) => l.shared).map((l) => languageName(l.code, locale));
   const hasFacts =
     occupation || education || languages.length > 0 || website || phone || hasSensitive;
 
@@ -127,7 +147,23 @@ export function SecureProfileViewer({ profile, isOwnProfile, onEdit }: SecurePro
           )}
           {languages.length > 0 && (
             <Row icon={Languages} label={t('profile.about.speaks', { defaultValue: 'Speaks' })}>
-              {languages.map((code) => languageName(code, locale)).join(', ')}
+              {languages.map((l, i) => (
+                <span
+                  key={l.code}
+                  className={sharedNames.length > 0 && !l.shared ? 'font-normal' : undefined}
+                >
+                  {i > 0 && ', '}
+                  {languageName(l.code, locale)}
+                </span>
+              ))}
+              {sharedNames.length > 0 && (
+                <span className="mt-0.5 block text-13 font-normal text-muted-foreground">
+                  {t('profile.about.sharedLanguages', {
+                    defaultValue: 'You both speak {{languages}}',
+                    languages: listFormat(sharedNames, locale),
+                  })}
+                </span>
+              )}
             </Row>
           )}
           {/* Identity & relationship details — the server only returns these

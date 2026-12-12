@@ -2451,7 +2451,8 @@
       "editIdentity": "Modifier l’identité",
       "whoCanSee": "Qui peut voir ceci",
       "adminAccess": "Accès admin",
-      "adminNotice": "Accès admin : ces informations sensibles sont journalisées et surveillées pour des raisons de sécurité."
+      "adminNotice": "Accès admin : ces informations sensibles sont journalisées et surveillées pour des raisons de sécurité.",
+      "sharedLanguages": "Vous parlez tous les deux {{languages}}"
     },
     "activity": {
       "empty": "Aucune activité pour l’instant.",

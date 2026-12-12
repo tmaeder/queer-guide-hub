@@ -1730,7 +1730,8 @@
       "editIdentity": "Edit identity",
       "whoCanSee": "Who can see this",
       "adminAccess": "Admin access",
-      "adminNotice": "Admin access: this sensitive information is logged and monitored for security compliance."
+      "adminNotice": "Admin access: this sensitive information is logged and monitored for security compliance.",
+      "sharedLanguages": "You both speak {{languages}}"
     },
     "activity": {
       "empty": "No activity yet.",
