@@ -286,6 +286,16 @@ Per-job failures only warn there, because auto-pause already acts on them.
     pg_net's 30s request timeout had been marking slow targets partial,
     and `translate-i18n-batch` now bisects a batch the model cannot answer
     as JSON, which can take longer than that.
+  - the email dispatchers (`99991797099863_job_runtime_email_ticks.sql`):
+    `email_dispatch_tick` (every minute) enqueues one job per enabled
+    dispatcher (group mentions, journeys, operations, outbox, trip
+    invitations; key `email_tick:<slug>`, priority 20, 60s, one attempt)
+    instead of calling each `run_email_*()` post. Run rows stay sampled:
+    trigger `trg_runtime_jobs_email_tick_failed` writes an `error` run for a
+    failed job, and the tick writes a `success` run only when that
+    dispatcher's newest job succeeded in the last 10 minutes, so a stalled
+    runner stops the successes. The tick deletes its own succeeded jobs
+    after a day. The `run_email_*()` functions stay as the manual path.
 - Every target must accept the internal secret the runner sends.
   `_tests/job-runtime-targets-accept-internal-secret.test.ts` reads every
   function a job runtime migration names and fails if its source never
