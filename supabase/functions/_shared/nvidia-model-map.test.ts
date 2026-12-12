@@ -12,6 +12,7 @@ import {
   mapToNvidiaModel,
   NVIDIA_MODEL_DEFAULT,
   NVIDIA_MODEL_STRONG,
+  RETIRED_NVIDIA_MODELS,
 } from './nvidia-model-map.ts'
 
 const ENV_KEYS = ['NVIDIA_MODEL', 'NVIDIA_MODEL_STRONG', 'CF_AI_MODEL_STRONG']
@@ -117,4 +118,31 @@ Deno.test('a CF_AI_MODEL_STRONG override is recognised as strong tier', () => {
     Deno.env.set('CF_AI_MODEL_STRONG', '@cf/some/other-big-model')
     assertEquals(mapToNvidiaModel('@cf/some/other-big-model'), NVIDIA_MODEL_STRONG)
   })
+})
+
+Deno.test('a retired model in NVIDIA_MODEL_STRONG falls back to the built-in strong model', () => {
+  withCleanEnv(() => {
+    Deno.env.set('NVIDIA_MODEL_STRONG', 'nvidia/nemotron-3-super-120b-a12b')
+    assertEquals(mapToNvidiaModel('claude-sonnet-4-6'), NVIDIA_MODEL_STRONG)
+    assertEquals(mapToNvidiaModel('@cf/meta/llama-3.3-70b-instruct-fp8-fast'), NVIDIA_MODEL_STRONG)
+  })
+})
+
+Deno.test('a retired model in NVIDIA_MODEL falls back to the built-in default', () => {
+  withCleanEnv(() => {
+    Deno.env.set('NVIDIA_MODEL', 'nvidia/nemotron-nano-3-30b-a3b')
+    assertEquals(mapToNvidiaModel('claude-haiku-4-5-20251001'), NVIDIA_MODEL_DEFAULT)
+  })
+})
+
+Deno.test('a live override is still honoured', () => {
+  withCleanEnv(() => {
+    Deno.env.set('NVIDIA_MODEL_STRONG', 'nvidia/nemotron-3-ultra-550b-a55b')
+    assertEquals(mapToNvidiaModel('claude-sonnet-4-6'), 'nvidia/nemotron-3-ultra-550b-a55b')
+  })
+})
+
+Deno.test('the built-in defaults are never themselves retired', () => {
+  assertEquals(RETIRED_NVIDIA_MODELS.has(NVIDIA_MODEL_STRONG), false)
+  assertEquals(RETIRED_NVIDIA_MODELS.has(NVIDIA_MODEL_DEFAULT), false)
 })
