@@ -2447,7 +2447,8 @@
       "editIdentity": "编辑身份认同",
       "whoCanSee": "谁可以看到",
       "adminAccess": "管理员访问",
-      "adminNotice": "管理员访问：为符合安全要求，对这些敏感信息的访问会被记录和监控。"
+      "adminNotice": "管理员访问：为符合安全要求，对这些敏感信息的访问会被记录和监控。",
+      "sharedLanguages": "你们都会说{{languages}}"
     },
     "activity": {
       "empty": "暂无动态。",
