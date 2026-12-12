@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { MoreHorizontal, Plus, Star } from '@/components/icons';
+import { Save, MoreHorizontal, Star } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -141,12 +141,12 @@ export function ViewBar({
       <Button
         variant="ghost"
         size="sm"
-        className={compact ? 'h-11 gap-2' : 'h-11 w-11 p-0 shrink-0'}
+        className="h-11 w-11 shrink-0 p-0"
+        title={compact ? 'Save view' : 'New view'}
         aria-label={compact ? 'Save view' : 'New view'}
         onClick={() => open('create')}
       >
-        <Plus size={14} aria-hidden="true" />
-        {compact && 'Save view'}
+        <Save size={16} aria-hidden="true" />
       </Button>
 
       {dirty && (
