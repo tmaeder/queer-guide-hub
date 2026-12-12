@@ -67,7 +67,12 @@ export interface ConversationParticipant {
   conversation_id: string;
   user_id: string;
   joined_at: string;
-  last_read_at: string | null;
+  /**
+   * What this participant shares of their read position. Follows their
+   * last_read_at only while privacy_settings.read_receipts is not false
+   * (set server-side by trg_conversation_participants_receipt).
+   */
+  receipt_read_at: string | null;
   is_admin: boolean;
   is_muted: boolean;
   profile?: MessageProfile & { user_id: string };
@@ -235,7 +240,17 @@ export const useMessaging = () => {
           `
           *,
           participants:conversation_participants(
-            *,
+            id,
+            conversation_id,
+            user_id,
+            joined_at,
+            receipt_read_at,
+            is_admin,
+            is_muted,
+            is_pinned,
+            is_archived,
+            nickname,
+            custom_emoji,
             profile:profiles!conversation_participants_user_id_profiles_user_id_fkey(
               display_name,
               avatar_url,
@@ -849,7 +864,7 @@ export const useMessaging = () => {
                         p.user_id === row.user_id
                           ? {
                               ...p,
-                              last_read_at: row.last_read_at,
+                              receipt_read_at: row.receipt_read_at,
                               is_admin: row.is_admin,
                               is_muted: row.is_muted,
                             }

@@ -12,6 +12,7 @@ import {
 import { SwitchField } from './fields';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import type { ProfileFormData } from '@/types/profileForm';
+import { readReceiptsEnabled } from '@/lib/messaging/readReceipts';
 import {
   FRIENDS_DISPLAYS,
   GROUPS_DISPLAYS,
@@ -21,6 +22,7 @@ import {
 import {
   BellOff,
   Cake,
+  CheckCheck,
   Eye,
   Fingerprint,
   Flag,
@@ -469,6 +471,19 @@ export function PrivacyTab({ formData, onPrivacyChange, focusField }: PrivacyTab
               })}
               checked={ps.birthday_visibility === 'friends'}
               onChange={(v) => onPrivacyChange('birthday_visibility', v ? 'friends' : 'private')}
+            />
+            <SwitchField
+              id="read_receipts"
+              icon={CheckCheck}
+              label={t('settings.privacy.readReceipts.label', {
+                defaultValue: 'Read receipts',
+              })}
+              description={t('settings.privacy.readReceipts.description', {
+                defaultValue:
+                  'In direct messages, people see when you have read their messages. If you turn this off, you also won’t see when they have read yours.',
+              })}
+              checked={readReceiptsEnabled(ps)}
+              onChange={(v) => onPrivacyChange('read_receipts', v)}
             />
             <p className="flex items-start gap-2.5 text-sm">
               <BellOff size={18} aria-hidden className="mt-0.5 shrink-0 text-muted-foreground" />
