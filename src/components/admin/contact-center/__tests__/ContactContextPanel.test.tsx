@@ -18,13 +18,13 @@ vi.mock('@/components/admin/users/UserDetailSheet', () => ({
     open ? <div role="dialog">Account {user.user_id}</div> : null,
 }));
 const ticket = { id: 'ticket-1', sender: 'Mina', source_type: 'contact' } as ContactTicket;
-function mount() {
+function mount(target = ticket) {
   return render(
     <MemoryRouter>
       <QueryClientProvider
         client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
       >
-        <ContactContextPanel ticket={ticket} onInsert={mocks.insert} />
+        <ContactContextPanel ticket={target} onInsert={mocks.insert} />
       </QueryClientProvider>
     </MemoryRouter>,
   );
@@ -66,6 +66,12 @@ beforeEach(() => {
   });
 });
 describe('Customer and content integration', () => {
+  it('uses the sender display name before an angle-bracket address for content search', () => {
+    mount({ ...ticket, sender: '  Mina <mina@example.invalid> ' });
+    expect(screen.getByRole('textbox', { name: 'Search related content' })).toHaveValue('Mina');
+    expect(mocks.context).toHaveBeenLastCalledWith(ticket.id, 'Mina');
+  });
+
   it('labels email-only matches as unverified and links previous requests', () => {
     mount();
     expect(screen.getByText(/sender identity unverified/)).toBeVisible();

@@ -139,9 +139,10 @@ Deno.test("AI uses linked public facts and never receives private account or not
     args: { p_ticket: ticket, p_actor: actor },
   });
   assertEquals(f.input().includes("never include"), false);
+  const context = JSON.parse(JSON.parse(f.input())[1].content);
   assertEquals(
-    f.input().includes("https://queer.guide/venues/blue-house"),
-    true,
+    context.public_records[0].url,
+    "https://queer.guide/venues/blue-house",
   );
   assertEquals(
     f.calls.some((c) => /reply|email|draft_save/.test(c.name)),
