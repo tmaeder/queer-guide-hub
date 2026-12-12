@@ -252,7 +252,7 @@ Per-job failures only warn there, because auto-pause already acts on them.
   dispatcher or trigger that decides what to call. Those insert their own
   `runtime_jobs` rows with their own dedupe keys and no automation, and
   record outcomes themselves where they need them:
-  - translation targets (`99991797071165_job_runtime_i18n_targets.sql`):
+  - translation targets (`99991797078850_job_runtime_i18n_targets.sql`):
     `run_i18n_translation_dispatch` enqueues one job per due
     `i18n_translation_targets` row (key `i18n_target:<id>`, priority 150,
     150s). Trigger `trg_runtime_jobs_close_i18n_target` writes the outcome
