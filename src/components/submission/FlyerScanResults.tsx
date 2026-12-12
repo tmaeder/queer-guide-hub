@@ -1,6 +1,6 @@
 /**
  * FlyerScanResults — batch review of AI scan results.
- * Every detected item (event/venue/hotel/news/marketplace) is listed with a
+ * Every detected item (event/venue/hotel/organization/news/marketplace) is listed with a
  * checkbox, type selector, inline-editable key fields, tag chips, and a
  * duplicate-resolution card (link & enrich an existing entity, or keep as new).
  * The whole selection is submitted in one action.
@@ -22,6 +22,7 @@ import {
 } from '@/lib/scanSubmissionChecks';
 import {
   buildSubmissionRow,
+  scanField,
   TABLE_BY_DETECTED,
   type BuiltSubmission,
   type DetectedType,
@@ -37,11 +38,12 @@ interface FlyerScanResultsProps {
   onDismiss: () => void;
 }
 
-const TYPES: DetectedType[] = ['event', 'venue', 'hotel', 'news', 'marketplace'];
+const TYPES: DetectedType[] = ['event', 'venue', 'hotel', 'organization', 'news', 'marketplace'];
 const TYPE_LABEL: Record<DetectedType, string> = {
   event: 'Event',
   venue: 'Venue',
   hotel: 'Hotel',
+  organization: 'Organization',
   news: 'News',
   marketplace: 'Product',
 };
@@ -61,6 +63,11 @@ const EDITABLE: Record<DetectedType, Array<{ key: string; label: string }>> = {
   ],
   hotel: [
     { key: 'name', label: 'Name' },
+    { key: 'city', label: 'City' },
+  ],
+  organization: [
+    { key: 'name', label: 'Name' },
+    { key: 'website', label: 'Website' },
     { key: 'city', label: 'City' },
   ],
   news: [
@@ -90,14 +97,14 @@ interface ItemDraft {
   edits: Record<string, string>;
 }
 
-function fieldString(item: FlyerScanItem, key: string): string {
-  const v = item.fields[key]?.value;
+function fieldString(item: FlyerScanItem, key: string, type?: DetectedType): string {
+  const v = scanField(item, key, !!type && type !== item.detected_type)?.value;
   return v === undefined || v === null ? '' : String(v);
 }
 
 function primaryTitle(item: FlyerScanItem, type: DetectedType): string {
-  const key = type === 'venue' || type === 'hotel' ? 'name' : 'title';
-  return fieldString(item, key) || 'Untitled';
+  const key = type === 'venue' || type === 'hotel' || type === 'organization' ? 'name' : 'title';
+  return fieldString(item, key, type) || 'Untitled';
 }
 
 function itemDuplicates(item: FlyerScanItem): DuplicateMatch[] {
@@ -317,7 +324,7 @@ function ItemRow({
                   {label}
                 </span>
                 <Input
-                  value={draft.edits[key] ?? fieldString(item, key)}
+                  value={draft.edits[key] ?? fieldString(item, key, draft.type)}
                   onChange={(e) => update({ edits: { ...draft.edits, [key]: e.target.value } })}
                   className="h-8 text-sm"
                 />
