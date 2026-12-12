@@ -286,6 +286,14 @@ Per-job failures only warn there, because auto-pause already acts on them.
     pg_net's 30s request timeout had been marking slow targets partial,
     and `translate-i18n-batch` now bisects a batch the model cannot answer
     as JSON, which can take longer than that.
+  - venue and event geocoding (`99991797099301_job_runtime_geocode_triggers.sql`):
+    `trg_venue_geocode` and `trg_event_geocode` call
+    `job_enqueue_geocode(kind, id)` instead of posting to
+    `backfill-venue-cities` once per row (key `geocode:<kind>:<id>`, priority
+    200, 60s, one attempt). A bulk import used to fire one simultaneous call
+    per row at a geocoder that allows about one request a second; the
+    runtime's running cap now spreads it out. The `venue_geocode_reverse`
+    and `venue_geocode_forward` sweeps still cover any row this path misses.
 - Every target must accept the internal secret the runner sends.
   `_tests/job-runtime-targets-accept-internal-secret.test.ts` reads every
   function a job runtime migration names and fails if its source never

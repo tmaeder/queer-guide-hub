@@ -1,5 +1,5 @@
 /**
- * Venue and event geocoding triggers on the job runtime (99991797069129), run
+ * Venue and event geocoding triggers on the job runtime (99991797099301), run
  * against PGlite on top of the runtime (99991797004762), with the production
  * trigger definitions on stub tables.
  */
@@ -13,7 +13,7 @@ const STUBS = resolve(__dirname, 'fixtures/jobRuntimeStubs.sql');
 const RUNTIME = resolve(ROOT, 'supabase/migrations/99991797004762_job_runtime.sql');
 const MIGRATION = resolve(
   ROOT,
-  'supabase/migrations/99991797069129_job_runtime_geocode_triggers.sql',
+  'supabase/migrations/99991797099301_job_runtime_geocode_triggers.sql',
 );
 
 let db: PGlite;
