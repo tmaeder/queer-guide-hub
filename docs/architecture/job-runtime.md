@@ -160,7 +160,7 @@ Per-job failures only warn there, because auto-pause already acts on them.
     `organisation_description_*` were left out here because production ran
     an `organisation-description-cleanup` function with no source in the
     repo; see below. The `entity_location_jobs` wake triggers
-    (`99991797099708_job_runtime_location_wake.sql`) used to post to
+    (`99991797107105_job_runtime_location_wake.sql`) used to post to
     `complete-entity-location` around this automation, so disabling its
     registry row did not stop them; they now call
     `job_enqueue_automation('entity_location_completion')` and share its
@@ -346,7 +346,7 @@ Per-job failures only warn there, because auto-pause already acts on them.
     compares the fields `feedback-embed` embeds (`feedback_embed_text`) and
     skips an update that leaves them unchanged. The nightly sweeps still
     cover anything this path misses.
-  - the email dispatchers (`99991797099863_job_runtime_email_ticks.sql`):
+  - the email dispatchers (`99991797107108_job_runtime_email_ticks.sql`):
     `email_dispatch_tick` (every minute) enqueues one job per enabled
     dispatcher (group mentions, journeys, operations, outbox, trip
     invitations; key `email_tick:<slug>`, priority 20, 60s, one attempt)

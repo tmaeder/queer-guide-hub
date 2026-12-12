@@ -113,6 +113,7 @@ begin
          ], null) as reasons
   from cand c
   where c.event_type = 'cruise'
+     or c.city_id = any(v_cities)
      or (v_ship is not null and (
            lower(coalesce(c.ship_name, '')) = v_ship
            or position(v_ship in lower(coalesce(c.title, ''))) > 0

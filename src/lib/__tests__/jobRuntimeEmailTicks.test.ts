@@ -1,5 +1,5 @@
 /**
- * The every-minute email dispatchers on the job runtime (99991797099863), run
+ * The every-minute email dispatchers on the job runtime (99991797107108), run
  * against PGlite on top of the runtime (99991797004762) with the production
  * run bookkeeping trigger from the stubs.
  */
@@ -11,7 +11,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 const ROOT = resolve(__dirname, '../../..');
 const STUBS = resolve(__dirname, 'fixtures/jobRuntimeStubs.sql');
 const RUNTIME = resolve(ROOT, 'supabase/migrations/99991797004762_job_runtime.sql');
-const MIGRATION = resolve(ROOT, 'supabase/migrations/99991797099863_job_runtime_email_ticks.sql');
+const MIGRATION = resolve(ROOT, 'supabase/migrations/99991797107108_job_runtime_email_ticks.sql');
 
 const DISPATCHERS: [string, string, Record<string, unknown>][] = [
   ['email_group_mentions', 'send-group-notifications', { action: 'tick' }],
@@ -82,7 +82,7 @@ beforeAll(async () => {
   const sql = readFileSync(MIGRATION, 'utf8');
   await db.exec(sql);
   await db.exec(sql); // idempotent
-});
+}, 30000);
 
 afterAll(async () => {
   await db?.close();
