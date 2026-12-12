@@ -2,58 +2,59 @@
 // Usage: node scripts/generate-brand-assets.mjs
 //
 // Rasterises with playwright (already a devDependency for e2e) rather than
-// sharp, which was never installed here — so the previous version of this
-// script could not run at all, which is how the icons drifted from the mark.
+// sharp, which was never installed here.
 //
-// The OG wordmark mirrors src/components/brand/Wordmark.tsx (which cannot be
-// imported here — it is TSX). src/components/brand/__tests__/
-// brandAssetSync.test.ts pins the copy to its component, including that it
-// carries no colour.
-//
-// The OG image is the WORDMARK ALONE. It used to stack the "Cupid's transit"
-// master symbol above it; the design project's brand rules retire that mark and
-// state the logo "carries no symbol, no container and no colour", so at
-// 1200x630 the wordmark simply sits on its own with room to spare.
+// Sources (docs/brand/logo/ holds the masters; brandAssetSync.test.ts pins them):
+//   - public/favicon.svg          small-size cut, used for the 48 and 72 px icons
+//                                 and favicon.ico (no gaps, wider bands)
+//   - never-straight.svg          the full mark, used for 96 px and up
+//   - lockup.svg                  mark + wordmark, outlined, for the OG image
 import { readFile, writeFile, rm } from 'node:fs/promises';
 import { chromium } from 'playwright';
 
-const CWD = process.cwd();
 const PAPER = '#FAFAF5';
 
-
-const browser = await chromium.launch();
+// Fall back to the installed Chrome when Playwright's own browser is not downloaded.
+const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'chrome' }));
 
 /** Rasterise `html` at exactly width×height and write it to `out`. */
 async function shoot(html, width, height, out) {
   const page = await browser.newPage({ viewport: { width, height } });
-  await page.setContent(
-    `<style>html,body{margin:0;padding:0;background:${PAPER}}</style>${html}`,
-  );
+  await page.setContent(`<style>html,body{margin:0;padding:0;background:${PAPER}}</style>${html}`);
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: out });
   await page.close();
 }
 
 // ---- app icons -------------------------------------------------------------
-// favicon.svg is the square crop of the mark and stays the single source for
-// every raster icon; `pad` widens its viewBox for the maskable variants, whose
-// ink must survive a platform mask cropping to the central 80%.
-const faviconSvg = await readFile('public/favicon.svg', 'utf8');
-const [vx, vy, vw, vh] = faviconSvg.match(/viewBox="([^"]+)"/)[1].split(/\s+/).map(Number);
+// `pad` widens the viewBox; the maskable variants need the whole mark inside the
+// platform's safe circle (diameter 80% of the tile): pad 0.4 puts the mark's
+// diagonal at ~76%.
+const smallSvg = await readFile('public/favicon.svg', 'utf8');
+const fullSvg = await readFile('docs/brand/logo/never-straight.svg', 'utf8');
 
 function icon(size, pad = 0) {
+  const src = size < 96 ? smallSvg : fullSvg;
+  const [vx, vy, vw, vh] = src
+    .match(/viewBox="([^"]+)"/)[1]
+    .split(/\s+/)
+    .map(Number);
   const box = `${vx - (vw * pad) / 2} ${vy - (vh * pad) / 2} ${vw * (1 + pad)} ${vh * (1 + pad)}`;
-  return faviconSvg
-    .replace(/viewBox="[^"]+"/, `viewBox="${box}" width="${size}" height="${size}"`)
-    .replace(/<rect[^>]*\/>/, `<rect x="-9999" y="-9999" width="99999" height="99999" fill="${PAPER}"/>`);
+  // Small cut runs edge to edge; give it a little air so it does not touch the tile.
+  const p = size < 96 ? 0.08 : 0;
+  const b2 = pad
+    ? box
+    : `${vx - (vw * p) / 2} ${vy - (vh * p) / 2} ${vw * (1 + p)} ${vh * (1 + p)}`;
+  return src
+    .replace(/<!--[\s\S]*?-->\s*/, '')
+    .replace(/viewBox="[^"]+"/, `viewBox="${b2}" width="${size}" height="${size}"`);
 }
 
 for (const size of [48, 72, 96, 128, 144, 152, 180, 192, 384, 512]) {
   await shoot(icon(size), size, size, `public/icons/icon-${size}.png`);
 }
-// 25% extra box ⇒ the mark occupies 80% of the icon, inside the maskable safe zone.
 for (const size of [192, 384, 512]) {
-  await shoot(icon(size, 0.25), size, size, `public/icons/maskable-${size}.png`);
+  await shoot(icon(size, 0.4), size, size, `public/icons/maskable-${size}.png`);
 }
 
 // ---- favicon.ico -----------------------------------------------------------
@@ -76,25 +77,17 @@ await writeFile('public/favicon.ico', Buffer.concat([header, png]));
 await rm('scripts/.ico-tmp.png');
 
 // ---- OG image --------------------------------------------------------------
-const og = `<style>
-@font-face { font-family: Anton; src: url('file://${CWD}/public/fonts/anton/anton-latin-wght-normal.woff2') format('woff2'); }
-body { width:1200px; height:630px; color:#111;
-  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:24px; }
-.wm { font-family:Anton, sans-serif; font-size:110px; letter-spacing:-0.02em; line-height:1; }
-</style>
-<div class="wm">queer.guide</div>`;
-// Served from a real file:// document, not setContent: an about:blank page
-// cannot load the self-hosted Anton woff2 and would silently fall back.
-await writeFile(
-  'scripts/.og-tmp.html',
-  `<!doctype html><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:${PAPER}}</style>${og}`,
+// The lockup is outlined (no font needed), centred on paper.
+const lockupSvg = (await readFile('docs/brand/logo/lockup.svg', 'utf8')).replace(
+  /<svg /,
+  '<svg width="900" ',
 );
-const ogPage = await browser.newPage({ viewport: { width: 1200, height: 630 } });
-await ogPage.goto(`file://${CWD}/scripts/.og-tmp.html`);
-await ogPage.evaluate(() => document.fonts.ready);
-await ogPage.screenshot({ path: 'public/images/og-image.png' });
-await ogPage.close();
-await rm('scripts/.og-tmp.html');
+await shoot(
+  `<div style="width:1200px;height:630px;display:flex;align-items:center;justify-content:center">${lockupSvg}</div>`,
+  1200,
+  630,
+  'public/images/og-image.png',
+);
 
 await browser.close();
 console.log('done');

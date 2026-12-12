@@ -95,17 +95,11 @@ export function Header() {
           </span>
         </>
       ) : (
-        // The wordmark IS the logo: "It carries no symbol, no container and no
-        // colour" (Brand Guidelines §03). The "Cupid's transit" mark that used
-        // to sit beside it here is retired — it survives only on the design
-        // project's Logo Options sheet as history.
-        //
-        // So the wordmark can no longer be dropped below `sm`, which is what it
-        // did while the mark was there to carry the brand at 320px. It steps
-        // down instead, and the bottom step is 17px rather than the 32px of
-        // --text-headline (which measures 142px and left the search field
-        // unusable at 320px, plus 94 axe `target-size` violations). §03 puts the
-        // floor at 16px on screen, so 17px is inside the rule with a little air.
+        // The lockup: "Never straight" mark + wordmark (docs/brand/logo/).
+        // It steps down rather than dropping below `sm`; the bottom step is 17px
+        // rather than the 32px of --text-headline (which left the search field
+        // unusable at 320px, plus 94 axe `target-size` violations). Measured
+        // with the mark added: no horizontal overflow at 320px.
         <Wordmark className="text-body-lg text-foreground sm:text-title md:text-headline" />
       )}
     </Link>
