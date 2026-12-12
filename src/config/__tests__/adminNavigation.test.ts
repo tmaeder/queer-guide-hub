@@ -13,8 +13,27 @@ import { ADMIN_QUEUES } from '../adminQueues';
 import { contentTypeRegistry } from '../contentTypes';
 
 describe('adminNavSections shape', () => {
-  it('has cockpit, content, data, system sections', () => {
-    expect(adminNavSections.map((s) => s.id)).toEqual(['cockpit', 'content', 'data', 'system']);
+  it('has cockpit, content, marketing, data, system sections', () => {
+    expect(adminNavSections.map((s) => s.id)).toEqual([
+      'cockpit',
+      'content',
+      'marketing',
+      'data',
+      'system',
+    ]);
+  });
+
+  it('gathers the marketing tools in Marketing without loosening their admin tier', () => {
+    const marketing = adminNavSections.find((s) => s.id === 'marketing')!;
+    expect(marketing.items.map((i) => i.route)).toEqual([
+      '/admin/marketing',
+      '/admin/content/redirects',
+      '/admin/email',
+      '/admin/affiliate',
+    ]);
+    for (const route of marketing.items.map((i) => i.route)) {
+      expect(getRouteMinRole(route), route).toBe('admin');
+    }
   });
 
   it('retires settings navigation while preserving vocabulary role floors', () => {
