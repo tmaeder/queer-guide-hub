@@ -179,23 +179,51 @@ async function clearSavedLocale(
   if (!token || !userId) throw new Error('Admin session has no access token or user id.');
   const headers = { apikey: key, Authorization: `Bearer ${token}` };
 
-  const read = await request.post(`${url}/rest/v1/rpc/get_my_profile`, {
-    headers: { ...headers, 'Content-Type': 'application/json' },
-    data: {},
-    timeout: 20_000,
-  });
+  const read = await withRestRetry(() =>
+    request.post(`${url}/rest/v1/rpc/get_my_profile`, {
+      headers: { ...headers, 'Content-Type': 'application/json' },
+      data: {},
+      timeout: 20_000,
+    }),
+  );
   if (!read.ok()) throw new Error(`Reading the admin profile failed: HTTP ${read.status()}.`);
   const rows = (await read.json()) as Array<{ preferences?: Record<string, unknown> | null }>;
   const prefs = rows[0]?.preferences ?? null;
   if (!prefs || !('locale' in prefs)) return;
 
   const { locale: _locale, ...rest } = prefs;
-  const write = await request.patch(`${url}/rest/v1/profiles?user_id=eq.${userId}`, {
-    headers: { ...headers, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-    data: { preferences: rest },
-    timeout: 20_000,
-  });
+  // Idempotent (same value every time), so a retry cannot double-apply.
+  const write = await withRestRetry(() =>
+    request.patch(`${url}/rest/v1/profiles?user_id=eq.${userId}`, {
+      headers: { ...headers, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      data: { preferences: rest },
+      timeout: 20_000,
+    }),
+  );
   if (!write.ok()) {
     throw new Error(`Clearing the saved language failed: HTTP ${write.status()}.`);
+  }
+}
+
+/**
+ * Retry a PostgREST call that the server could not answer yet. A deploy that
+ * pushes migrations makes PostgREST reload its schema cache, and it answers
+ * 503 meanwhile; the production smoke runs at the same moment, so one 503
+ * failed a deploy (2026-12-11, during a 15-migration push). Only "could not
+ * answer" is retried: 502/503/504 and no response. Any other status is an
+ * answer and is returned at once.
+ */
+async function withRestRetry(
+  send: () => Promise<import('@playwright/test').APIResponse>,
+): Promise<import('@playwright/test').APIResponse> {
+  const ATTEMPTS = 3;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const res = await send();
+      if (![502, 503, 504].includes(res.status()) || attempt === ATTEMPTS) return res;
+    } catch (err) {
+      if (attempt === ATTEMPTS) throw err;
+    }
+    await new Promise((r) => setTimeout(r, 5_000 * attempt));
   }
 }
