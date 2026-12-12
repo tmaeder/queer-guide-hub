@@ -236,13 +236,14 @@ select * from (values
 
 insert into public.events (
   slug, title, description, event_type, start_date, end_date, venue_name,
-  city_id, timezone, country, website, ticket_url, price_min, is_free,
+  city_id, city, timezone, country, website, ticket_url, price_min, is_free,
   organizer_name, target_groups, status, liveness_status, data_source, is_public)
 select s.slug, s.title, s.description, 'cruise', s.start_date, s.end_date, 'Vasco da Gama',
-       c.city_id, s.tz, s.cc, s.website, s.ticket_url, s.price_min, false,
-       'Spartacus Cruise', array['gay'], s.status, s.liveness, 'editorial', true
+       c.city_id, ci.name, s.tz, s.cc, s.website, s.ticket_url, s.price_min, false,
+       'Spartacus Cruise', array['gay'], s.status, coalesce(s.liveness, 'unknown'), 'editorial', true
 from _sc_sailing s
 join _sc_city c on c.key = s.dep_key
+join public.cities ci on ci.id = c.city_id
 where (select ok from _sc_ready)
 on conflict (slug) do nothing;
 

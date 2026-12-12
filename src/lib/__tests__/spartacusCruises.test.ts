@@ -101,6 +101,14 @@ describe('Spartacus Cruise sailings', () => {
     expect(statements).not.toContain('5761c6c4-3ed6-4429-832b-025e508db544');
   });
 
+  it('never writes NULL into the NOT NULL event columns it names', () => {
+    // events.liveness_status is NOT NULL DEFAULT 'unknown'; naming the column
+    // in the INSERT with a NULL value bypasses the default (prod deploy failed
+    // on exactly this). events.city is NOT NULL too and is set from the city.
+    expect(statements).toContain("coalesce(s.liveness, 'unknown')");
+    expect(statements).toMatch(/c\.city_id, ci\.name, s\.tz/);
+  });
+
   it('writes the tables directly, not through the admin-JWT RPC', () => {
     expect(statements).not.toContain('admin_save_cruise');
   });
