@@ -21,7 +21,7 @@ describe('CruisesFilterBar search', () => {
     const onChange = vi.fn();
     const filters = { ...EMPTY_CRUISE_FILTERS };
     const { rerender } = render(<CruisesFilterBar filters={filters} onChange={onChange} />);
-    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Atlantis' } });
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: ' Atlantis ' } });
     act(() => vi.advanceTimersByTime(299));
     expect(onChange).not.toHaveBeenCalled();
     const past: CruiseListFilters = { ...filters, when: 'past' };
@@ -42,5 +42,22 @@ describe('CruisesFilterBar search', () => {
     expect(screen.getByRole('searchbox')).toHaveValue('');
     act(() => vi.advanceTimersByTime(300));
     expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('clears the month and sold-out filter when switching to Past', () => {
+    const onChange = vi.fn();
+    render(
+      <CruisesFilterBar
+        filters={{ ...EMPTY_CRUISE_FILTERS, month: '2027-02', hideSoldOut: true }}
+        onChange={onChange}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Past' }));
+    expect(onChange).toHaveBeenCalledExactlyOnceWith({
+      ...EMPTY_CRUISE_FILTERS,
+      when: 'past',
+      month: null,
+      hideSoldOut: false,
+    });
   });
 });
