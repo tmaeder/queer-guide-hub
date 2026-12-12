@@ -45,8 +45,10 @@ function icon(size, pad = 0) {
   const b2 = pad
     ? box
     : `${vx - (vw * p) / 2} ${vy - (vh * p) / 2} ${vw * (1 + p)} ${vh * (1 + p)}`;
+  // Keep only the <svg> element: slicing drops the favicon's leading comment
+  // without a regex "sanitiser" (the input is our own file, not user HTML).
   return src
-    .replace(/<!--[\s\S]*?-->\s*/, '')
+    .slice(src.indexOf('<svg'))
     .replace(/viewBox="[^"]+"/, `viewBox="${b2}" width="${size}" height="${size}"`);
 }
 
