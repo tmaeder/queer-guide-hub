@@ -129,6 +129,39 @@ describe('useUserRelationships writes', () => {
     await act(() => a.result.current.removeRelationship('x'));
     await waitFor(() => expect(b.result.current.getFriends()).toHaveLength(1));
   });
+  it('lists each friend once when accepted rows exist in both directions', async () => {
+    rows = [
+      {
+        id: 'outgoing',
+        user_id: 'me',
+        target_user_id: 'them',
+        relationship_type: 'friend',
+        status: 'accepted',
+      },
+      {
+        id: 'incoming',
+        user_id: 'them',
+        target_user_id: 'me',
+        relationship_type: 'friend',
+        status: 'accepted',
+      },
+      {
+        id: 'other',
+        user_id: 'other',
+        target_user_id: 'me',
+        relationship_type: 'friend',
+        status: 'accepted',
+      },
+    ];
+    const { result } = renderHook(() => useUserRelationships(), { wrapper: makeWrapper() });
+    await waitFor(() => expect(result.current.hasLoaded).toBe(true));
+    const friends = result.current.getFriends();
+    expect(friends).toHaveLength(2);
+    expect(
+      new Set(friends.map((row) => (row.user_id === 'me' ? row.target_user_id : row.user_id))),
+    ).toEqual(new Set(['them', 'other']));
+  });
+
   it('keeps actions busy in every consumer until a write finishes', async () => {
     rows = [];
     let release!: () => void;

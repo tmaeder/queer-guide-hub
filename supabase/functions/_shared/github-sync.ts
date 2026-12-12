@@ -97,7 +97,7 @@ export async function applyIssueAction(
   submission: { id: string; data: Record<string, unknown>; resolved_at: string | null },
 ): Promise<SyncResult> {
   const now = new Date().toISOString();
-  const data = { ...submission.data, _last_source: 'github' };
+  const data: Record<string, unknown> = { ...submission.data, _last_source: 'github' };
 
   if (action === 'closed') {
     const stateReason = issue.state_reason;

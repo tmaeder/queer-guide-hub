@@ -29,7 +29,8 @@ vi.mock('@/components/admin/frames/AdminArchetypeHeader', () => ({
     </header>
   ),
 }));
-vi.mock('@/integrations/supabase/cloudflare', () => ({
+vi.mock('@/integrations/supabase/cloudflare', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/integrations/supabase/cloudflare')>()),
   cloudflareAPI: {
     getAnalytics: vi.fn(),
     getZoneInfo: vi.fn(),

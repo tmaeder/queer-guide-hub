@@ -205,7 +205,15 @@ export function useUserRelationships() {
   const friendRows = (pred: (r: UserRelationship) => boolean) =>
     user ? relationships.filter((r) => r.relationship_type === 'friend' && pred(r)) : [];
 
-  const getFriends = () => friendRows((r) => r.status === 'accepted');
+  const getFriends = () => {
+    const friendsByUser = new Map<string, UserRelationship>();
+    for (const relationship of friendRows((r) => r.status === 'accepted')) {
+      const friendId =
+        relationship.user_id === user?.id ? relationship.target_user_id : relationship.user_id;
+      friendsByUser.set(friendId, relationship);
+    }
+    return [...friendsByUser.values()];
+  };
   const getPendingRequests = () =>
     friendRows((r) => r.status === 'pending' && r.target_user_id === user!.id);
   // Rejected stays listed as sent: same rule as getRelationshipStatus.

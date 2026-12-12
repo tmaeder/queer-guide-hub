@@ -1,0 +1,21 @@
+# Contact center
+
+`/admin/postfach` unifies public role email, contact submissions and feedback/corrections as support tickets. Internal staff messages remain available through the Staff messages action; their existing sender/recipient privacy and compose flow remain intact.
+
+Each intake creates one ticket referencing its original source, plus an automation event. Routing checks category, recipient mailbox and subject in order: safety, legal/privacy, technical, partnerships, general. Rules configure priority and first-response hours for future tickets; disabled queues fall back to general. Targets start at receipt, not import time. Backfill preserves completed reports and archived contacts. Source records are not rewritten during import.
+
+Agents can assign tickets to admins, change queue/priority, mark open/waiting/resolved, leave private notes, use reply templates, and inspect delivery history. Resolving/restoring also updates the existing archive. Legacy archive/report decisions synchronize back into tickets. Accepted outbound delivery fulfills the first-response target and moves open tickets to waiting; queued/failed replies do not. The existing idempotent reply/outbox pipeline continues to determine recipient and sender server-side. No messages are sent by intake automation.
+
+Views, search, channel, queue, page and ticket links live in URL parameters. Filtering and pagination happen on the server; counts describe the complete source population. Selected ticket links load independently so resolved tickets remain readable outside active views. Replies are queried by ticket rather than a global recent-history cap.
+
+Tickets, rules, activity and RPCs require a current admin role from `user_roles`. Direct writes and trigger entry points are not exposed to authenticated clients. Ticket changes carry a version to reject stale writes. Source erasure cascades into its ticket and notes. Original customer bodies remain in source tables and render as literal text.
+
+Migration was applied with Supabase MCP and recorded by the platform as `20261212122326_contact_center`; the committed filename matches that recorded version. The initial local allocation was replaced with this platform-assigned version before commit.
+
+Verification:
+
+- `python3 supabase/tests/isolated/run_contact_center.py`: PostgreSQL fixture applying the exact migration; routing, replay, targets, assignment, stale edits, archive/restore, notes, search, rule fallback, source erasure, authorization, RLS and delivery transitions. Also included in CI.
+- Contact center, existing staff mailbox, priority helpers and navigation unit tests.
+- ESLint, frontend typecheck ratchet and production build.
+
+This release implements the support workspace and intake rules. Additional channels such as WhatsApp or telephony require separate provider integration; intake automation does not send customer replies or claim AI-generated answers.
