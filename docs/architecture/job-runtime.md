@@ -275,9 +275,15 @@ Per-job failures only warn there, because auto-pause already acts on them.
     timed out, and tagging had not advanced since 2026-12-04.
     `social-card-refresh` had answered its cron with 401 (no Authorization
     header), so this restarts social card refreshes.
+  - Out x Out catalogue sync (`99991797094478_job_runtime_outxout_sync.sql`):
+    `outxout_sync_continue` and `outxout_weekly_sync`. The run decision moved
+    from `outxout_tick` into `outxout_due_run()`; `job_body_outxout_sync()`
+    returns the run id, or NULL while any Out x Out job is queued or running.
+    `outxout_release` queues the next batch as an `outxout_chain:<lease token>`
+    job while the continue row is on the runtime, and posts through
+    `outxout_tick` when it is reverted.
   - Helpers that stay on cron because they do not make one call per firing:
-    `ingestion_queue_dispatch` (its own wake loop and reaper) and
-    `outxout_tick` (state changes every tick). `i18n_translation_dispatch` stays on cron but enqueues direct jobs
+    `ingestion_queue_dispatch` (its own wake loop and reaper). `i18n_translation_dispatch` stays on cron but enqueues direct jobs
     (below). `username_claim_reminders` is retired
     (`99991797087662`).
   - five automations that had not been running

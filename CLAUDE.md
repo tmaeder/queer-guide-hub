@@ -947,3 +947,5 @@ LGBTQ+ travelers, locals, activists, researchers, allies. Safety-first, inclusiv
 - Enforcement: `eslint.config.js` (hex/rgb/hsl + chromatic classes + shadows + gradients: ERROR in both trees since 2026-07-11 — the public block had silently dropped the hex selector via flat-config wholesale replace, repaired in #2049; semantic radius + spacing error in the same blocks; admin motion ban error). Flat-config gotcha: the LAST matching `no-restricted-syntax` block replaces ALL earlier selectors for a file — every public selector must live in the final public block.
 
 Welcome email dispatch runs on the job runtime after `99991797094289`, using a service-only due list and a batch of 20. The existing per-user delivery idempotency remains in place.
+
+Out x Out catalogue sync runs on the job runtime after `99991797094478`, including chained batches. Reverting either automation retains its pg_net fallback.
