@@ -15,7 +15,6 @@ import {
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { OPEN_COOKIE_PREFERENCES_EVENT } from '@/lib/analyticsConsent';
 import { Wordmark } from '@/components/brand/Wordmark';
-import { useSiteBranding } from '@/hooks/useSiteBranding';
 import { DeferredSection } from '@/components/home/DeferredSection';
 import { PAGE_GUTTER } from '@/components/layout/PageContainer';
 import './Footer.css';
@@ -45,8 +44,6 @@ export function Footer({ variant = 'full' }: FooterProps = {}) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const currentYear = new Date().getFullYear();
-  const branding = useSiteBranding();
-  const siteName = branding.siteName ?? 'Queer Guide';
   const localePath = pathname.replace(/^\/(?:[a-z]{2}\/)?/, '/');
 
   if (variant === 'compact') {
@@ -54,7 +51,7 @@ export function Footer({ variant = 'full' }: FooterProps = {}) {
       <footer data-site-footer className="mt-auto py-4 md:py-8">
         <div className={cn('island-capped rounded-panel bg-card py-4', PAGE_GUTTER)}>
           <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-0 md:gap-y-2">
-            <LocalizedLink to="/" className={footerLink} aria-label={siteName}>
+            <LocalizedLink to="/" className={footerLink}>
               <Wordmark className="text-title text-foreground" />
             </LocalizedLink>
             <nav
@@ -186,11 +183,7 @@ export function Footer({ variant = 'full' }: FooterProps = {}) {
               <ThemeToggle />
               <AdultContentToggle />
             </div>
-            <LocalizedLink
-              to="/"
-              className={cn(footerLink, 'text-background hover:no-underline')}
-              aria-label={siteName}
-            >
+            <LocalizedLink to="/" className={cn(footerLink, 'text-background hover:no-underline')}>
               <Wordmark className="text-title text-background" />
             </LocalizedLink>
           </div>
