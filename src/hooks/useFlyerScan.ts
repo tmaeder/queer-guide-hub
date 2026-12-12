@@ -87,7 +87,7 @@ export interface VenueCandidate {
   longitude: number | null;
 }
 
-export type DetectedType = 'event' | 'venue' | 'hotel' | 'news' | 'marketplace';
+export type DetectedType = 'event' | 'venue' | 'hotel' | 'organization' | 'news' | 'marketplace';
 
 export interface TagSuggestion {
   slug: string;
@@ -125,6 +125,7 @@ export const CONTENT_TYPE_BY_DETECTED: Record<DetectedType, string> = {
   event: 'event',
   venue: 'venue',
   hotel: 'hotel',
+  organization: 'organization',
   news: 'news',
   marketplace: 'product',
 };
@@ -134,6 +135,7 @@ export const TABLE_BY_DETECTED: Record<DetectedType, string> = {
   event: 'events',
   venue: 'venues',
   hotel: 'venues',
+  organization: 'organizations',
   news: 'news_articles',
   marketplace: 'marketplace_listings',
 };
@@ -1089,6 +1091,37 @@ export interface BuildRowOpts {
   typeOverride?: DetectedType;
 }
 
+/**
+ * When a user re-classifies an item, the model filled the other type's field
+ * block: a "product" carries `title`/`brand`/`url`, a venue or organization
+ * reads `name`/`website`. These are the keys tried, in order, for a field the
+ * chosen type reads but the scanned item does not have.
+ */
+const RETYPE_FIELD_ALIASES: Record<string, string[]> = {
+  name: ['brand', 'title', 'venue_name', 'organizer_name', 'source_name'],
+  title: ['name'],
+  website: ['url', 'booking_url', 'ticket_url'],
+  url: ['website'],
+  description: ['summary'],
+  summary: ['description'],
+};
+
+/** A field's extracted entry, following RETYPE_FIELD_ALIASES when `retyped`. */
+export function scanField(
+  item: FlyerScanItem,
+  key: string,
+  retyped: boolean,
+): ExtractedField | undefined {
+  const own = item.fields[key];
+  if (own && own.value !== null && own.value !== undefined && own.value !== '') return own;
+  if (!retyped) return own;
+  for (const alias of RETYPE_FIELD_ALIASES[key] ?? []) {
+    const f = item.fields[alias];
+    if (f && f.value !== null && f.value !== undefined && f.value !== '') return f;
+  }
+  return own;
+}
+
 const toNum = (v: unknown) =>
   typeof v === 'number' ? v : parseFloat(String(v ?? '').replace(',', '.'));
 
@@ -1098,11 +1131,12 @@ const toNum = (v: unknown) =>
  * both paths identically.
  */
 export function buildSubmissionRow(item: FlyerScanItem, opts: BuildRowOpts = {}): BuiltSubmission {
-  const { fields, matches } = item;
+  const { matches } = item;
   const { selectedVenueId, imageUrl, enrich, edits } = opts;
   const type = opts.typeOverride ?? item.detected_type;
+  const retyped = type !== item.detected_type;
   const getVal = (key: string, minConfidence = 0.1) => {
-    const f = fields[key];
+    const f = scanField(item, key, retyped);
     return f && f.confidence >= minConfidence ? f.value : undefined;
   };
   const data: Record<string, unknown> = {};
@@ -1189,6 +1223,16 @@ export function buildSubmissionRow(item: FlyerScanItem, opts: BuildRowOpts = {})
       if (getVal('amenities')) data.amenities = getVal('amenities');
       if (getVal('star_rating') !== undefined) data.star_rating = getVal('star_rating');
     }
+  } else if (type === 'organization') {
+    if (getVal('name')) data.name = getVal('name');
+    if (getVal('description')) data.description = getVal('description');
+    if (getVal('city')) data.city = getVal('city');
+    if (getVal('country')) data.country = getVal('country');
+    if (getVal('email')) data.email = getVal('email');
+    if (getVal('phone')) data.phone = getVal('phone');
+    if (getVal('instagram')) data.instagram = getVal('instagram');
+    const site = safeScannedUrl(getVal('website'));
+    if (site) data.website = site;
   } else if (type === 'news') {
     if (getVal('title')) data.title = getVal('title');
     if (getVal('summary')) data.summary = getVal('summary');

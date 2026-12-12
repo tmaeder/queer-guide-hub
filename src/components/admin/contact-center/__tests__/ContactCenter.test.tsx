@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ContactCenter from '../ContactCenter';
 import type { ContactTicket } from '@/lib/contactCenter';
 const mocks = vi.hoisted(() => ({
@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
   refresh: vi.fn(),
   reply: vi.fn(),
 }));
+vi.mock('../ContactContextPanel', () => ({ default: () => null }));
 vi.mock('@/hooks/useContactCenter', () => ({
   useContactCenter: mocks.center,
   useContactConversation: mocks.conversation,
@@ -94,7 +95,40 @@ beforeEach(() => {
     note: { mutate: mocks.note },
   });
 });
+afterEach(() => vi.useRealTimers());
 describe('Contact center', () => {
+  it('debounces search and includes resolved tickets by default', () => {
+    vi.useFakeTimers();
+    mount();
+    fireEvent.change(screen.getByLabelText('Search tickets'), {
+      target: { value: '  Mina Zürich  ' },
+    });
+    expect(mocks.center).toHaveBeenLastCalledWith(
+      expect.objectContaining({ search: '', view: 'active' }),
+      null,
+    );
+    act(() => vi.advanceTimersByTime(300));
+    expect(mocks.center).toHaveBeenLastCalledWith(
+      expect.objectContaining({ search: 'Mina Zürich', view: 'all' }),
+      null,
+    );
+    expect(screen.getByText(/Searching all tickets, including resolved/)).toBeVisible();
+    fireEvent.keyDown(screen.getByLabelText('Search tickets'), { key: 'Escape' });
+    expect(screen.getByLabelText('Search tickets')).toHaveValue('');
+  });
+  it('keeps explicit views while searching and resets pagination and selection', () => {
+    vi.useFakeTimers();
+    mount('/admin/postfach?view=resolved&page=3&ticket=ticket-1');
+    fireEvent.change(screen.getByLabelText('Search tickets'), { target: { value: 'mina' } });
+    act(() => vi.advanceTimersByTime(300));
+    expect(mocks.center).toHaveBeenLastCalledWith(
+      expect.objectContaining({ search: 'mina', view: 'resolved', page: 0 }),
+      null,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Clear ticket search' }));
+    expect(screen.getByLabelText('Search tickets')).toHaveValue('');
+  });
+
   it('loads resolved deep links independently from the current queue', () => {
     const center = mocks.center();
     mocks.center.mockReturnValue({
