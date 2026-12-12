@@ -16,9 +16,11 @@ vi.mock('@/hooks/useGranularRoles', () => ({
 vi.mock('@/hooks/useAdminReview', () => ({
   useAdminReviewSummary: () => ({ data: { decisions_total: 12, overdue_total: 2 } }),
 }));
-vi.mock('@/hooks/useAdminCounts', () => ({
-  useAdminCounts: () => ({ data: {}, isLoading: false }),
-  readCount: () => ({ count: undefined, overdue: 0 }),
+const navigationCounts = vi.hoisted(() => ({
+  data: {} as Record<string, { count: number; unit: string; approximate?: boolean; asOf?: string }>,
+}));
+vi.mock('@/hooks/useAdminNavigationCounts', () => ({
+  useAdminNavigationCounts: () => ({ data: navigationCounts.data, isLoading: false }),
 }));
 vi.mock('@/hooks/useAdminNavPins', () => ({
   useAdminNavPins: () => ({ pins: [], togglePin: vi.fn(), isPinned: () => false }),
@@ -46,6 +48,7 @@ vi.mock('@/config/adminNavigation', () => ({
           keywords: ['countries'],
         },
         { id: 'i3', label: 'Trash', route: '/admin/trash', icon: Box },
+        { id: 'feedback', label: 'Feedback', route: '/admin/x?queue=feedback', icon: Box },
       ],
     },
   ],
@@ -60,12 +63,39 @@ const at = (path: string) => {
       <AdminSidebar />
     </MemoryRouter>,
   );
-  const section = screen.getAllByRole('button', { name: /SECTION/ }).at(-1)!;
+  const section = screen.getAllByRole('button', { name: /Section/ }).at(-1)!;
   if (section.getAttribute('aria-expanded') === 'false') fireEvent.click(section);
   return result;
 };
 
 describe('AdminSidebar', () => {
+  it('shows real zero counts and explains estimates without hiding unconfigured items', () => {
+    navigationCounts.data = {
+      i1: { count: 0, unit: 'records' },
+      i2: { count: 24500, unit: 'records', approximate: true },
+    };
+    at('/admin/x/deep');
+    expect(screen.getByTitle('0 records')).toHaveTextContent('0');
+    expect(screen.getByTitle('About 24,500 records')).toHaveTextContent('24.5K');
+    expect(screen.getByRole('link', { name: 'Deep' })).toHaveAccessibleDescription(
+      'About 24,500 records',
+    );
+    expect(screen.getByRole('link', { name: 'Trash' })).toHaveAccessibleDescription(
+      'Count unavailable',
+    );
+    navigationCounts.data = {};
+  });
+
+  it('exposes snapshot freshness without extra row text', () => {
+    const asOf = '2026-12-12T12:00:00Z';
+    navigationCounts.data = { i1: { count: 7, unit: 'records', asOf } };
+    at('/admin/x');
+    expect(screen.getByRole('link', { name: 'Item' })).toHaveAccessibleDescription(
+      `7 records · Updated ${new Date(asOf).toLocaleString('en')}`,
+    );
+    navigationCounts.data = {};
+  });
+
   it('opens a labelled section from the compact navigation rail', () => {
     at('/admin/x/deep');
     fireEvent.click(screen.getByRole('button', { name: 'Collapse sidebar' }));
@@ -76,7 +106,7 @@ describe('AdminSidebar', () => {
 
   it('keeps the current destination reachable when its section is collapsed', () => {
     const { container } = at('/admin/x/deep');
-    fireEvent.click(screen.getByRole('button', { name: /SECTION/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Section/ }));
     expect(container.querySelector('a[href="/admin/x/deep"]')).not.toBeNull();
     expect(container.querySelector('a[href="/admin/x"]')).toBeNull();
   });
@@ -98,7 +128,22 @@ describe('AdminSidebar', () => {
     const routes = [...container.querySelectorAll('a[href^="/admin"]')].map((link) =>
       link.getAttribute('href'),
     );
-    expect(routes).toEqual(['/admin/x', '/admin/x/deep', '/admin/trash']);
+    expect(routes).toEqual([
+      '/admin/x',
+      '/admin/x/deep',
+      '/admin/trash',
+      '/admin/x?queue=feedback',
+    ]);
+  });
+
+  it('updates the current destination when only the workspace query changes', () => {
+    const { container } = at('/admin/x?queue=feedback&view=all');
+    expect(screen.getByRole('link', { name: 'Feedback' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Item' })).not.toHaveAttribute('aria-current');
+    fireEvent.click(screen.getByRole('link', { name: 'Item' }));
+    expect(screen.getByRole('link', { name: 'Item' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Feedback' })).not.toHaveAttribute('aria-current');
+    expect(container.querySelectorAll('[aria-current="page"]')).toHaveLength(1);
   });
 
   it('does not mark a partial path segment as current', () => {

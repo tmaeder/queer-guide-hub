@@ -184,7 +184,7 @@ export function SortBuilder({ fields, sorts, onChange }: Props) {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button size="sm" variant="outline" className="h-8">
+        <Button size="sm" variant="ghost" className="h-10 gap-2" title="Sort records">
           <ArrowDownUp size={14} className="mr-1" />
           Sort
           {sorts.length > 0 && (
@@ -194,7 +194,10 @@ export function SortBuilder({ fields, sorts, onChange }: Props) {
           )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[460px] p-4" align="start">
+      <PopoverContent
+        className="w-[460px] max-w-[calc(100vw-2rem)] overflow-x-auto p-4"
+        align="start"
+      >
         <h6 className="text-2xs uppercase tracking-wide text-muted-foreground font-semibold mb-2">
           Sort
         </h6>
