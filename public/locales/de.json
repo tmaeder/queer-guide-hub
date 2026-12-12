@@ -2048,7 +2048,12 @@
         "anyType": "Jede Art",
         "anyCrowd": "Jedes Publikum",
         "anyLength": "Jede Länge",
-        "hideSoldOut": "Ausgebuchte ausblenden"
+        "hideSoldOut": "Ausgebuchte ausblenden",
+        "when": "Welche Fahrten",
+        "upcoming": "Kommend",
+        "past": "Vergangen",
+        "search": "Kreuzfahrten durchsuchen",
+        "searchPlaceholder": "Schiff, Veranstalter oder Hafen"
       },
       "length": {
         "short": "Bis 5 Nächte",
@@ -2082,8 +2087,12 @@
         "emptyHint": "Abfahrten kommen dazu, sobald Veranstalter sie ankündigen.",
         "emptyFiltered": "Keine Abfahrt passt zu diesen Filtern.",
         "clearFilters": "Filter zurücksetzen",
-        "count": "Abfahrten: {{n}}"
-      }
+        "count": "Abfahrten: {{n}}",
+        "emptyPast": "Noch keine vergangenen Kreuzfahrten.",
+        "emptyPastHint": "Fahrten erscheinen hier, sobald sie beendet sind.",
+        "countPast": "Vergangene Fahrten: {{n}}"
+      },
+      "sailed": "Gefahren"
     }
   },
   "venues": {

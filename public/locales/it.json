@@ -1865,7 +1865,12 @@
         "anyType": "Qualsiasi tipo",
         "anyCrowd": "Qualsiasi pubblico",
         "anyLength": "Qualsiasi durata",
-        "hideSoldOut": "Nascondi esaurite"
+        "hideSoldOut": "Nascondi esaurite",
+        "when": "Quali crociere",
+        "upcoming": "In arrivo",
+        "past": "Passate",
+        "search": "Cerca crociere",
+        "searchPlaceholder": "Nave, operatore o porto"
       },
       "length": {
         "short": "Fino a 5 notti",
@@ -1899,8 +1904,12 @@
         "emptyHint": "Le partenze vengono aggiunte quando gli organizzatori le annunciano.",
         "emptyFiltered": "Nessuna partenza corrisponde a questi filtri.",
         "clearFilters": "Azzera i filtri",
-        "count": "Partenze: {{n}}"
-      }
+        "count": "Partenze: {{n}}",
+        "emptyPast": "Ancora nessuna crociera passata.",
+        "emptyPastHint": "Le crociere compaiono qui una volta concluse.",
+        "countPast": "Crociere passate: {{n}}"
+      },
+      "sailed": "Conclusa"
     }
   },
   "venues": {

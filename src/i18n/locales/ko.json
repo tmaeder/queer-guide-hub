@@ -1865,7 +1865,12 @@
         "anyType": "모든 유형",
         "anyCrowd": "모든 대상",
         "anyLength": "모든 기간",
-        "hideSoldOut": "매진 숨기기"
+        "hideSoldOut": "매진 숨기기",
+        "when": "표시할 크루즈",
+        "upcoming": "예정",
+        "past": "지난",
+        "search": "크루즈 검색",
+        "searchPlaceholder": "선박, 운영사 또는 항구"
       },
       "length": {
         "short": "5박 이하",
@@ -1899,8 +1904,12 @@
         "emptyHint": "주최 측이 발표하면 항해가 추가됩니다.",
         "emptyFiltered": "이 필터에 맞는 항해가 없습니다.",
         "clearFilters": "필터 지우기",
-        "count": "항해: {{n}}"
-      }
+        "count": "항해: {{n}}",
+        "emptyPast": "아직 지난 크루즈가 없습니다.",
+        "emptyPastHint": "종료된 크루즈가 여기에 표시됩니다.",
+        "countPast": "지난 크루즈: {{n}}"
+      },
+      "sailed": "운항 완료"
     }
   },
   "venues": {
