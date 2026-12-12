@@ -42,7 +42,7 @@ const MIG_R = resolve(ROOT, 'supabase/migrations/99991797022327_job_runtime_fano
 const MIG_S = resolve(ROOT, 'supabase/migrations/99991797022651_job_runtime_review_jev.sql');
 const MIG_T = resolve(
   ROOT,
-  'supabase/migrations/99991797062837_job_runtime_organisation_description.sql',
+  'supabase/migrations/99991797063165_job_runtime_organisation_description.sql',
 );
 const MIG_U = resolve(ROOT, 'supabase/migrations/99991797064091_job_runtime_direct_http.sql');
 const MIG_V = resolve(ROOT, 'supabase/migrations/99991797064094_job_runtime_review_research.sql');
@@ -212,7 +212,7 @@ beforeAll(async () => {
           120000,
         ),
     ],
-    // Organisation description cleanup (99991797062837): production's own
+    // Organisation description cleanup (99991797063165): production's own
     // command shape, multi-line with a `where exists` guard.
     ...(['pending', 'editorial'] as const).map((stage): [string, string, string] => [
       `organisation_description_${stage}`,
