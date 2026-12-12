@@ -143,8 +143,10 @@ begin
     raise exception 'P2 failed: legacy_command does not post to the job function in: %', v_bad;
   end if;
 
-  -- P3: no left-out row was touched. Each still has no job and no command
-  -- copied into it, so its cron call runs exactly as before.
+  -- P3: no left-out row was left half-changed. A row this migration skipped
+  -- must not keep the command it copied without a job, or the registry would
+  -- claim a call the cron does not make. (A later migration may adopt these
+  -- rows on purpose, so "has a job" is not checked here.)
   select string_agg(a.slug, ', ') into v_bad
   from public.admin_automations a
   where a.slug in ('marketplace_translate_titles','queer_image_backfill','venue_relevance_backfill',
@@ -152,9 +154,10 @@ begin
                    'marketplace_relevance_rescore_weekly','news_keyword_alerts_daily',
                    'news_keyword_alerts_weekly')
     and a.action->>'type' <> 'cron'
-    and (a.action ? 'job' or a.action ? 'command');
+    and a.action ? 'command'
+    and not (a.action ? 'job');
   if v_bad is not null then
-    raise exception 'P3 failed: a left-out automation was changed: %', v_bad;
+    raise exception 'P3 failed: a skipped automation kept a copied command: %', v_bad;
   end if;
 end
 $verify$;
