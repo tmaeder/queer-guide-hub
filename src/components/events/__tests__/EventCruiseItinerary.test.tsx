@@ -120,6 +120,19 @@ describe('EventCruiseItinerary', () => {
     expect(screen.getByText(/as of/)).toBeTruthy();
   });
 
+  it('leaves out the booking status once the sailing is over or cancelled', () => {
+    renderWithProviders(
+      <EventCruiseItinerary
+        sailing={sailing}
+        bookingOpen={false}
+        now={new Date('2027-01-25T00:00:00Z')}
+      />,
+    );
+    expect(screen.getByText('Celebrity Beyond')).toBeTruthy();
+    expect(screen.queryByText('Booking')).toBeNull();
+    expect(screen.queryByText(/as of/)).toBeNull();
+  });
+
   it('lists every day, sea days included, and labels a cancelled call in text', () => {
     renderWithProviders(<EventCruiseItinerary sailing={sailing} />);
     const items = within(screen.getByRole('list', { name: 'Itinerary' })).getAllByRole('listitem');
