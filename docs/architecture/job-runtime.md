@@ -286,6 +286,18 @@ Per-job failures only warn there, because auto-pause already acts on them.
     pg_net's 30s request timeout had been marking slow targets partial,
     and `translate-i18n-batch` now bisects a batch the model cannot answer
     as JSON, which can take longer than that.
+  - feedback triggers (`99991797099397_job_runtime_feedback_triggers.sql`):
+    the three `community_submissions` triggers call
+    `job_enqueue_feedback(kind, ...)` instead of posting: triage (key
+    `feedback_triage:<id>`, one attempt, 120s), embedding (key
+    `feedback_embed:<id>:<md5 of the embedded text>`, three attempts, 60s)
+    and story narration (key `story_narrate:<story>:<id>`, one attempt,
+    90s). `feedback-embed` had answered 401 to every trigger call, since the
+    trigger sent only the anon key; about 1,000 calls a day came from
+    `UPDATE OF data` on recurring `api_error` rows. The embed trigger now
+    compares the fields `feedback-embed` embeds (`feedback_embed_text`) and
+    skips an update that leaves them unchanged. The nightly sweeps still
+    cover anything this path misses.
 - Every target must accept the internal secret the runner sends.
   `_tests/job-runtime-targets-accept-internal-secret.test.ts` reads every
   function a job runtime migration names and fails if its source never
