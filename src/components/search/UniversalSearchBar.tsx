@@ -1098,10 +1098,14 @@ export const UniversalSearchBar = ({
         <DialogPrimitive.Portal>
           {/* The mock's scrim is #111111cc — ink, not black, and unblurred:
               a blur behind a hard-edged plate reads as a soft shadow, which
-              is the one depth cue this system does not use. */}
-          <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-foreground/80 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
+              is the one depth cue this system does not use.
+              Layered at --z-modal, not z-50: the cookie consent bar sits at
+              --z-sticky (100) on first visits, and at z-50 it covered the
+              bottom of this plate on phones, where "Browse everything" sits,
+              so taps landed on the bar instead. */}
+          <DialogPrimitive.Overlay className="fixed inset-0 z-[var(--z-modal)] bg-foreground/80 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
           <DialogPrimitive.Content
-            className="fixed inset-x-0 top-[8vh] z-50 mx-auto flex max-h-[84vh] w-[calc(100%-3rem)] max-w-[680px] flex-col overflow-hidden bg-card shadow-soft-lg duration-fast data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 rounded-container"
+            className="fixed inset-x-0 top-[8vh] z-[var(--z-modal)] mx-auto flex max-h-[84vh] w-[calc(100%-3rem)] max-w-[680px] flex-col overflow-hidden bg-card shadow-soft-lg duration-fast data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 rounded-container"
             onOpenAutoFocus={(e) => {
               e.preventDefault();
               focusInput();
