@@ -31,16 +31,14 @@ begin
  assert public.contact_center_draft_get(t.id)->>'body'='Saved draft','Draft persists across composer lifetimes';
  perform public.contact_center_draft_save(t.id,req,'Saved draft',true);
  begin perform public.contact_center_draft_save(t.id,req,'Changed text'); raise exception 'Locked draft was edited'; exception when raise_exception then assert sqlerrm='Draft changed or reply already attempted. Reload before editing.'; end;
- perform public.contact_center_draft_reset(t.id,req,gen_random_uuid());
- assert not (public.contact_center_draft_get(t.id)->>'locked')::boolean,'An attempt with no saved outbound record can be safely edited';
- req:=(public.contact_center_draft_get(t.id)->>'request_id')::uuid;
- perform public.contact_center_draft_save(t.id,req,'Saved draft',true);
+ begin perform public.contact_center_draft_reset(t.id,req,gen_random_uuid()); raise exception 'Unknown attempt was reset'; exception when raise_exception then assert sqlerrm='Saved reply may still be delivered. Check delivery history before creating another reply.'; end;
  insert into public.email_outbox(id,status) values(outbound,'queued');
  insert into public.staff_message_replies(id,source_type,source_id,sender_id,outbox_id,body) values(req,'contact',c,actor,outbound,'Reply history sapphire');
  assert (public.contact_center_list('sapphire','all')->>'total')::int=1,'Saved replies are searchable';
  begin perform public.contact_center_draft_reset(t.id,req,gen_random_uuid()); raise exception 'Pending reply was reset'; exception when raise_exception then assert sqlerrm='Saved reply may still be delivered. Check delivery history before creating another reply.'; end;
  update public.email_outbox set status='failed' where id=outbound;
  perform public.contact_center_draft_reset(t.id,req,gen_random_uuid());
+ assert not (public.contact_center_draft_get(t.id)->>'locked')::boolean,'Confirmed terminal failure permits editing';
 
  insert into auth.users(id,email) values('00000000-0000-0000-0000-000000000002','mina@example.invalid');
  insert into public.profiles(user_id,display_name,username) values('00000000-0000-0000-0000-000000000002','Mina','mina');
