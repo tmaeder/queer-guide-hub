@@ -17,7 +17,7 @@ vi.mock('@/hooks/useAdminReview', () => ({
   useAdminReviewSummary: () => ({ data: { decisions_total: 12, overdue_total: 2 } }),
 }));
 const navigationCounts = vi.hoisted(() => ({
-  data: {} as Record<string, { count: number; unit: string; approximate?: boolean }>,
+  data: {} as Record<string, { count: number; unit: string; approximate?: boolean; asOf?: string }>,
 }));
 vi.mock('@/hooks/useAdminNavigationCounts', () => ({
   useAdminNavigationCounts: () => ({ data: navigationCounts.data, isLoading: false }),
@@ -82,6 +82,16 @@ describe('AdminSidebar', () => {
     );
     expect(screen.getByRole('link', { name: 'Trash' })).toHaveAccessibleDescription(
       'Count unavailable',
+    );
+    navigationCounts.data = {};
+  });
+
+  it('exposes snapshot freshness without extra row text', () => {
+    const asOf = '2026-12-12T12:00:00Z';
+    navigationCounts.data = { i1: { count: 7, unit: 'records', asOf } };
+    at('/admin/x');
+    expect(screen.getByRole('link', { name: 'Item' })).toHaveAccessibleDescription(
+      `7 records · Updated ${new Date(asOf).toLocaleString('en')}`,
     );
     navigationCounts.data = {};
   });

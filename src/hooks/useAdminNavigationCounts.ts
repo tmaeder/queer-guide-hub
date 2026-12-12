@@ -9,6 +9,7 @@ export interface AdminNavigationCount {
   count: number;
   unit: string;
   approximate?: boolean;
+  asOf?: string;
 }
 export type AdminNavigationCounts = Record<string, AdminNavigationCount>;
 

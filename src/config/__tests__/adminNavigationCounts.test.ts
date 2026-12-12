@@ -11,6 +11,7 @@ const migration = readFileSync(
 );
 const sourceRows = [...migration.matchAll(/\('([^']+)', '([^']+)', '[^']+', ([123])\)/g)];
 const backendIds = new Set([
+  'all-content',
   ...sourceRows.map((match) => match[1]),
   ...[...migration.matchAll(/jsonb_build_object\('([^']+)'/g)].map((match) => match[1]),
 ]);
@@ -43,9 +44,9 @@ describe('Admin navigation counts', () => {
   it('keeps aggregate content totals within the same route permission floors', () => {
     const floors = new Map<string, number>();
     for (const match of migration.matchAll(
-      /if v_rank < ([23]) and v_table = any\(array\[([^\]]+)\]\)/g,
+      /if v_table = any\(array\[([^\]]+)\]\) then\s+v_floor := ([23]);/g,
     )) {
-      for (const table of match[2].matchAll(/'([^']+)'/g)) floors.set(table[1], Number(match[1]));
+      for (const table of match[1].matchAll(/'([^']+)'/g)) floors.set(table[1], Number(match[2]));
     }
     const rank = { editor: 1, moderator: 2, admin: 3, viewer: 0 };
     for (const id of getContentTypeIds()) {

@@ -60,6 +60,7 @@ function CountBadge({
   overdue,
   unit,
   approximate,
+  asOf,
   active,
   id,
 }: {
@@ -67,13 +68,14 @@ function CountBadge({
   overdue?: number;
   unit: string;
   approximate?: boolean;
+  asOf?: string;
   active?: boolean;
   id: string;
 }) {
   const description =
     count === undefined
       ? 'Count unavailable'
-      : `${approximate ? 'About ' : ''}${count.toLocaleString('en')} ${unit}${overdue ? `, ${overdue} overdue` : ''}`;
+      : `${approximate ? 'About ' : ''}${count.toLocaleString('en')} ${unit}${overdue ? `, ${overdue} overdue` : ''}${asOf ? ` · Updated ${new Date(asOf).toLocaleString('en')}` : ''}`;
 
   const hasOverdue = (overdue ?? 0) > 0;
   return (
@@ -191,6 +193,7 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
       overdue: 0,
       unit: metadata?.unit ?? item.label.toLowerCase(),
       approximate: metadata?.approximate,
+      asOf: metadata?.asOf,
     };
   };
 
@@ -263,7 +266,7 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
   // navigate() did.
   function NavRow({ item }: { item: AdminNavItem }) {
     const active = item.route === currentRoute;
-    const { count, overdue, unit, approximate } = itemCount(item);
+    const { count, overdue, unit, approximate, asOf } = itemCount(item);
     const countId = useId();
     const pinned = isPinned(item.id);
 
@@ -302,6 +305,7 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
                 overdue={overdue}
                 unit={unit}
                 approximate={approximate}
+                asOf={asOf}
                 active={active}
                 id={countId}
               />

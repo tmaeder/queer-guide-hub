@@ -19,6 +19,7 @@ tables = set(sources + redirect_tables + re.findall(r"'([^']+)'", content_tables
     'content_graph_stats', 'styleguide_rules', 'styleguide_terms', 'styleguide_examples',
 ])
 special = {
+    'admin_automations': 'id integer, name text, slug text unique, description text, action jsonb, trigger jsonb, schedule text, enabled boolean, managed_by text, can_run_now boolean, can_dry_run boolean',
     'redirects': 'id integer, type text, slug text',
     'news_articles': 'id integer, author text',
     'image_assets': 'id integer, status text',
@@ -29,7 +30,12 @@ special = {
 }
 schema = """
 create role anon; create role authenticated; create role service_role;
-create schema api_private; create schema auth;
+create schema api_private; create schema auth; create schema cron;
+create table cron.job (jobname text primary key, schedule text, command text);
+create function cron.unschedule(text) returns boolean language sql as $$
+ delete from cron.job where jobname=$1 returning true $$;
+create function cron.schedule(text,text,text) returns bigint language plpgsql as $$
+ begin insert into cron.job values ($1,$2,$3); return 1; end $$;
 create type public.app_role as enum ('admin','moderator','editor','viewer');
 create function auth.uid() returns uuid language sql stable as $$
  select nullif(current_setting('request.uid', true), '')::uuid $$;
@@ -101,6 +107,7 @@ set request.staff_role='admin';
 do $$declare c jsonb := public.get_admin_navigation_counts(); begin
  if (c#>>'{all-content,count}')::bigint <> 25018 then raise exception 'Admin aggregate is incomplete'; end if;
  if (c#>>'{postfach,count}')::bigint <> 3 or c#>>'{postfach,unit}' <> 'contact center tickets' then raise exception 'Contact center totals are incorrect'; end if;
+ if c#>>'{events,asOf}' is null or c#>>'{events,minRank}' is not null then raise exception 'Snapshot metadata incorrect'; end if;
  if (c#>>'{users,count}')::bigint <> 2 then raise exception 'User total is incorrect'; end if;
  if (c#>>'{content-graph,count}')::bigint <> 20 then raise exception 'Graph snapshot total is incorrect'; end if;
  if (c#>>'{marketing-overview,count}')::bigint <> 1 then raise exception 'Flyer short-link count is incorrect'; end if;
@@ -114,12 +121,35 @@ do $$begin
 end$$;
 reset role;
 do $$begin
+ if has_function_privilege('authenticated','api_private.compute_admin_navigation_counts()','execute')
+ or has_function_privilege('authenticated','api_private.refresh_admin_navigation_counts()','execute') then
+  raise exception 'Staff can trigger heavy computation'; end if;
  if has_function_privilege('anon','public.get_admin_navigation_counts()','execute')
  or has_function_privilege('anon','api_private.get_admin_navigation_counts()','execute') then
   raise exception 'Anonymous execution is enabled'; end if;
  if (select prosecdef from pg_proc where oid='public.get_admin_navigation_counts()'::regprocedure) then
   raise exception 'Public facade bypasses RLS'; end if;
 end$$;
+reset role;
+update news_articles set author='One';
+alter table image_assets rename to unavailable_image_assets;
+set role authenticated;
+set request.staff_role='moderator';
+do $$begin
+ if (public.get_admin_navigation_counts()#>>'{news-authors,count}')::bigint <> 2 then
+  raise exception 'Read bypassed shared snapshot'; end if;
+end$$;
+reset role;
+alter table unavailable_image_assets rename to image_assets;
+select api_private.refresh_admin_navigation_counts();
+set role authenticated;
+do $$begin
+ if (public.get_admin_navigation_counts()#>>'{news-authors,count}')::bigint <> 1 then
+  raise exception 'Refresh failed to replace snapshot'; end if;
+end$$;
+reset role;
+update news_articles set author=case id when 1 then 'Alex' when 2 then 'Alex' when 3 then 'Bo' when 4 then '' when 5 then '  ' else null end;
+select api_private.refresh_admin_navigation_counts();
 """
 with tempfile.TemporaryDirectory(prefix='qg-navigation-counts-') as tmp:
     data = str(Path(tmp) / 'data')
