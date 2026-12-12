@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { cityRecomputeProblems } from '../../../scripts/lib/city-recompute-signals.mjs';
+import { findUnstrippedAsserts } from '../../../scripts/check-functiondef-asserts.mjs';
 
 // Guards `99991797068225`, the follow-up to the windowed city recomputes (99991797065203):
 //   1. a per-job visit stamp in city_recompute_visits, so a row examined and found unchanged
@@ -49,8 +50,20 @@ describe('both recomputes are patched from the live windowed body', () => {
     const helper = region('create or replace function pg_temp.patch_once', '$f$;');
     expect(helper).toContain('if v_n is distinct from 1 then');
     expect(PATCH.match(/if v_out = v_src then/g)?.length).toBe(2);
-    expect(PATCH.match(/position\('city_recompute_visits' in v_src\) > 0/g)?.length).toBe(2);
-    expect(PATCH.match(/position\('window_hi' in v_src\) = 0/g)?.length).toBe(2);
+    // The marker checks read the COMMENT-STRIPPED body (v_code), never v_src: pg_get_functiondef()
+    // returns comments too, so a marker named only in a comment would read as present.
+    expect(PATCH.match(/position\('city_recompute_visits' in v_code\) > 0/g)?.length).toBe(2);
+    expect(PATCH.match(/position\('window_hi' in v_code\) = 0/g)?.length).toBe(2);
+    expect(PATCH).not.toMatch(/position\('(city_recompute_visits|window_hi)' in v_src\)/);
+    expect(
+      PATCH.match(
+        /regexp_replace\(pg_get_functiondef\('public\.run_city_\w+_recompute\(boolean\)'::regprocedure\),\s*'--\[\^' \|\| chr\(10\) \|\| '\]\*', '', 'g'\)\s*into v_src, v_code;/g,
+      )?.length,
+    ).toBe(2);
+  });
+
+  it('passes the repo guard on pg_get_functiondef() assertions', () => {
+    expect(findUnstrippedAsserts(raw)).toEqual([]);
   });
 
   it('keeps the window: the window line is required and stays in the batch WHERE', () => {
@@ -167,8 +180,12 @@ describe('city_recompute_signals sentinel', () => {
       sql.indexOf('create or replace function public.city_recompute_signals'),
       sql.indexOf('do $verify$'),
     );
-    expect(fn).toContain("position('city_recompute_visits' in p.prosrc) > 0");
-    expect(fn).toContain("position('v_armed_n' in p.prosrc) > 0");
+    expect(fn).toContain(
+      "position('city_recompute_visits' in regexp_replace(p.prosrc, '--[^' || chr(10) || ']*', '', 'g')) > 0",
+    );
+    expect(fn).toContain(
+      "position('v_armed_n' in regexp_replace(p.prosrc, '--[^' || chr(10) || ']*', '', 'g')) > 0",
+    );
     expect(fn).toContain("interval '24 hours'");
     expect(fn).toContain("c.shell_status = 'ghost'");
     expect(fn).toContain('v.updated_at < t.at');

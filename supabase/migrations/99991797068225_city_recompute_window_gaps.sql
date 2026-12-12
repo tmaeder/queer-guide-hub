@@ -117,6 +117,7 @@ end $f$;
 do $patch$
 declare
   v_src    text;
+  v_code   text;   -- v_src with -- comments stripped: the marker checks read this
   v_out    text;
   v_where  text;
   v_armed  text;
@@ -129,12 +130,14 @@ begin
   ---------------------------------------------------------------------------------------------
   -- run_city_completeness_recompute
   ---------------------------------------------------------------------------------------------
-  select pg_get_functiondef('public.run_city_completeness_recompute(boolean)'::regprocedure)
-    into v_src;
-  if position('city_recompute_visits' in v_src) > 0 then
+  select pg_get_functiondef('public.run_city_completeness_recompute(boolean)'::regprocedure),
+         regexp_replace(pg_get_functiondef('public.run_city_completeness_recompute(boolean)'::regprocedure),
+                        '--[^' || chr(10) || ']*', '', 'g')
+    into v_src, v_code;
+  if position('city_recompute_visits' in v_code) > 0 then
     raise notice 'run_city_completeness_recompute already carries visit stamps; left alone';
   else
-    if position('window_hi' in v_src) = 0 then
+    if position('window_hi' in v_code) = 0 then
       raise exception 'run_city_completeness_recompute is not windowed; 99991797065203 must run first';
     end if;
     v_out := v_src;
@@ -201,12 +204,14 @@ begin
   ---------------------------------------------------------------------------------------------
   -- run_city_trust_recompute
   ---------------------------------------------------------------------------------------------
-  select pg_get_functiondef('public.run_city_trust_recompute(boolean)'::regprocedure)
-    into v_src;
-  if position('city_recompute_visits' in v_src) > 0 then
+  select pg_get_functiondef('public.run_city_trust_recompute(boolean)'::regprocedure),
+         regexp_replace(pg_get_functiondef('public.run_city_trust_recompute(boolean)'::regprocedure),
+                        '--[^' || chr(10) || ']*', '', 'g')
+    into v_src, v_code;
+  if position('city_recompute_visits' in v_code) > 0 then
     raise notice 'run_city_trust_recompute already carries visit stamps; left alone';
   else
-    if position('window_hi' in v_src) = 0 then
+    if position('window_hi' in v_code) = 0 then
       raise exception 'run_city_trust_recompute is not windowed; 99991797065203 must run first';
     end if;
     v_out := v_src;
@@ -327,9 +332,9 @@ as $fn$
   per_job as (
     select j.slug,
            j.enabled,
-           (select position('city_recompute_visits' in p.prosrc) > 0
+           (select position('city_recompute_visits' in regexp_replace(p.prosrc, '--[^' || chr(10) || ']*', '', 'g')) > 0
               from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = j.fn) as has_visit_stamp,
-           (select position('v_armed_n' in p.prosrc) > 0
+           (select position('v_armed_n' in regexp_replace(p.prosrc, '--[^' || chr(10) || ']*', '', 'g')) > 0
               from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = j.fn) as has_armed,
            last_ok.started_at as last_success_at,
            (last_ok.summary ->> 'examined')::int as examined_now,
