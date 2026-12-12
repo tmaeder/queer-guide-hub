@@ -176,29 +176,25 @@ export async function applySuggestion(
       if (!TRANSLATION_FIELDS[s.entity_type]?.has(field)) {
         throw new Error(`translation: ${s.entity_type} does not support i18n field '${field}'`)
       }
-      const i18nCol = `${field}_i18n`
       // Decode any HTML entities the source carried into the translation (e.g.
       // `&#038;`/`&#8217;` from WordPress feeds) so localized text never renders
       // raw entities. Pure decode — preserves the translated wording + newlines.
       const cleanValue = decodeHtmlEntities(value)
-      // Read-merge-write the JSONB column. The merge preserves locales the
-      // producer didn't touch — we only set the target locale's slot.
-      const { data: row, error: readErr } = await client
-        .from(s.entity_type)
-        .select(i18nCol)
-        .eq('id', s.entity_id)
-        .single()
-      if (readErr) throw new Error(`translation read failed: ${readErr.message}`)
-      // Cast via `unknown`: PostgREST types `row` as a union that includes
-      // `GenericStringError`, which does not overlap `Record<string, unknown>`
-      // directly. Type-only change — the runtime read is unchanged.
-      const current = ((row as unknown as Record<string, unknown>)[i18nCol] as Record<string, unknown> | null) ?? {}
-      const next = { ...current, [s.locale]: cleanValue }
-      const { error: writeErr } = await client
-        .from(s.entity_type)
-        .update({ [i18nCol]: next, updated_at: new Date().toISOString() })
-        .eq('id', s.entity_id)
+      // Merge in ONE SQL statement (99991797071187). A read here and a write of
+      // the whole object back lost locales: translate-i18n-batch runs several
+      // locales at once on the same rows, and the later write erased the earlier
+      // locale (22% of cities.name_i18n writes on 2026-12-12).
+      const { data, error: writeErr } = await client.rpc('merge_i18n_translation', {
+        p_table: s.entity_type,
+        p_id: s.entity_id,
+        p_field: field,
+        p_locale: s.locale,
+        p_value: cleanValue,
+      })
       if (writeErr) throw new Error(`translation write failed: ${writeErr.message}`)
+      if (data === 'not_found') {
+        throw new Error(`translation target not found: ${s.entity_type}/${s.entity_id}`)
+      }
       return true
     }
     case 'description': {
