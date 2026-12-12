@@ -61,6 +61,7 @@ import {
   Trash2,
   Database,
   Megaphone,
+  KeyRound,
 } from '@/components/icons';
 import type { LucideIcon } from '@/components/icons';
 import { ROLE_RANK, type AdminRole } from '@/config/adminRoles';
@@ -144,6 +145,14 @@ export const adminNavSections: AdminNavSection[] = [
         icon: MessageSquarePlus,
         route: '/admin?queue=feedback',
         alsoMatches: ['/admin/feedback'],
+      },
+      {
+        id: 'ownership',
+        label: 'Ownership claims',
+        icon: KeyRound,
+        route: '/admin/ownership',
+        adminOnly: true,
+        keywords: ['claims', 'verified owners', 'listings'],
       },
       {
         id: 'postfach',

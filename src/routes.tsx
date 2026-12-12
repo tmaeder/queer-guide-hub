@@ -204,6 +204,11 @@ const TravelMeet = lazyRetry(() => import('./pages/people/TravelMeet'));
 const Community = lazyRetry(() => import('./pages/Community'));
 
 const HubPage = lazyRetry(() => import('./pages/hub/HubPage'));
+const OwnershipReview = lazyRetry(() =>
+  import('./components/hub/modules/ListingsModule').then((module) => ({
+    default: module.ListingsModule,
+  })),
+);
 const Messages = lazyRetry(() => import('./pages/Messages'));
 const GroupDetail = lazyRetry(() => import('./pages/GroupDetail'));
 const GroupInviteAccept = lazyRetry(() => import('./pages/GroupInviteAccept'));
@@ -438,6 +443,7 @@ export const AppRoutes = () => {
         >
           {/* Dashboard section */}
           <Route index element={<AdminDashboard />} />
+          <Route path="ownership" element={<OwnershipReview review />} />
           <Route path="analytics" element={<AdminAnalytics />} />
           <Route path="affiliate" element={<AdminAffiliate />} />
           <Route path="marketing" element={<AdminMarketing />} />
@@ -1086,6 +1092,7 @@ export const AppRoutes = () => {
           <Route path="meet/nearby" element={<PeopleMode tab="nearby" />} />
           <Route path="hub/messages" element={<LocalizedRedirect to="/messages" />} />
           <Route path="hub/plans" element={<HubPage module="plans" />} />
+          <Route path="hub/listings" element={<HubPage module="listings" />} />
           <Route path="hub/saved" element={<HubPage module="saved" />} />
           <Route path="hub/progress" element={<HubPage module="progress" />} />
           <Route path="hub/settings" element={<SettingsRedirect />} />

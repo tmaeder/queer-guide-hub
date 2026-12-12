@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""Exercise ownership RPCs and RLS against PostgreSQL, with no production writes."""
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[3]
+PG = Path(os.environ.get('PG_BINDIR', '/opt/homebrew/opt/postgresql@17/bin'))
+SCHEMA = r"""
+create role anon;
+create role authenticated;
+create schema auth;
+create table auth.users(id uuid primary key, email_confirmed_at timestamptz, email text);
+create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
+grant usage on schema auth to authenticated,anon;
+grant execute on function auth.uid() to authenticated,anon;
+create function public.is_admin(user_id uuid) returns boolean language sql stable as $$ select user_id='00000000-0000-0000-0000-000000000003'::uuid $$;
+create type public.app_role as enum ('admin','moderator','editor');
+create function public.has_role(_user_id uuid,_role public.app_role) returns boolean language sql stable as $$ select _role='admin' and public.is_admin(_user_id) $$;
+create table public.organizations(id uuid primary key, name text, description text, website text, phone text, email text, address text, slug text, status text default 'active', duplicate_of_id uuid, updated_at timestamptz default now());
+create table public.venues(like public.organizations including all);
+alter table public.venues drop column status;
+create table public.hotels(like public.venues including all);
+create table public.events(id uuid primary key, title text, description text, website text, ticket_url text, start_date timestamptz, end_date timestamptz, slug text, status text default 'published',duplicate_of_id uuid,updated_at timestamptz default now());
+create table public.marketplace_listings(id uuid primary key, title text, description text, website text, external_url text, price numeric, currency text, slug text,status text default 'active',duplicate_of_id uuid,updated_at timestamptz default now());
+insert into auth.users(id,email_confirmed_at) values ('00000000-0000-0000-0000-000000000001',now()),('00000000-0000-0000-0000-000000000002',now()),('00000000-0000-0000-0000-000000000003',now()),('00000000-0000-0000-0000-000000000004',null);
+update auth.users set email=id::text||'@example.org';
+do $$declare t text;begin
+ foreach t in array array['organizations','venues','events','marketplace_listings','hotels'] loop
+  execute format('alter table public.%I enable row level security',t);
+  execute format('grant select,update,delete on public.%I to authenticated',t);
+  execute format('create policy legacy_allow on public.%I for all to authenticated using(true) with check(true)',t);
+ end loop;
+end$$;
+
+insert into public.organizations(id,name,slug) values('10000000-0000-0000-0000-000000000001','Test org','test-org');
+insert into public.venues(id,name,slug) values('10000000-0000-0000-0000-000000000001','Test venue','test-venue');
+insert into public.hotels(id,name,slug) values('10000000-0000-0000-0000-000000000001','Test hotel','test-hotel');
+insert into public.events(id,title,slug,start_date,end_date) values('10000000-0000-0000-0000-000000000001','Test event','test-event','2026-12-20T12:00:00Z','2026-12-20T13:00:00Z');
+insert into public.marketplace_listings(id,title,slug,price,currency) values('10000000-0000-0000-0000-000000000001','Test product','test-product',12,'CHF');
+"""
+
+with tempfile.TemporaryDirectory(prefix='qg-ownership-') as directory:
+    data = str(Path(directory) / 'data')
+    subprocess.run([str(PG / 'initdb'), '-D', data, '-A', 'trust', '-U', 'postgres', '--no-locale', '--encoding=UTF8'], check=True, stdout=subprocess.DEVNULL)
+    subprocess.run([str(PG / 'pg_ctl'), '-D', data, '-l', str(Path(directory) / 'postgres.log'), '-o', f'-k {directory} -p 55439 -c listen_addresses=', '-w', 'start'], check=True, stdout=subprocess.DEVNULL)
+    try:
+        migration = next((ROOT / 'supabase/migrations').glob('*_verified_listing_owners.sql')).read_text()
+        checks = (ROOT / 'supabase/tests/listing_owner_management.sql').read_text()
+        subprocess.run([str(PG / 'psql'), '-X', '-q', '-h', directory, '-p', '55439', '-U', 'postgres', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1'], input=SCHEMA + migration + checks, text=True, check=True)
+    finally:
+        subprocess.run([str(PG / 'pg_ctl'), '-D', data, '-m', 'fast', '-w', 'stop'], check=True, stdout=subprocess.DEVNULL)
+print('PASS: verified listing ownership permissions and lifecycle across all supported types')
