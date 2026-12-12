@@ -147,4 +147,43 @@ describe('buildSubmissionRow', () => {
     expect(row.data.city).toBe('Madrid');
     expect(row.data.city_id).toBe('c1');
   });
+
+  it('maps an organization to the organizations pipeline', () => {
+    const row = buildSubmissionRow(
+      item({
+        detected_type: 'organization',
+        fields: {
+          name: f('Queer Hiking Club'),
+          description: f('Monthly hikes'),
+          website: f('https://hiking.example'),
+          email: f('hi@hiking.example'),
+          city: f('Zurich'),
+        },
+      }),
+    );
+    expect(row.content_type).toBe('organization');
+    expect(row.data.name).toBe('Queer Hiking Club');
+    expect(row.data.website).toMatch(/hiking\.example/);
+    expect(row.data.email).toBe('hi@hiking.example');
+    expect(row.data.city).toBe('Zurich');
+  });
+
+  it('carries a product\'s brand and url over when re-typed as an organization', () => {
+    const product = item({
+      detected_type: 'marketplace',
+      fields: {
+        title: f('Saltyboys worldwide gay & nude sailing cruises'),
+        brand: f('Saltyboys'),
+        url: f('https://saltyboys.com'),
+      },
+    });
+    const row = buildSubmissionRow(product, { typeOverride: 'organization' });
+    expect(row.content_type).toBe('organization');
+    expect(row.data.name).toBe('Saltyboys');
+    expect(row.data.website).toMatch(/saltyboys\.com/);
+    // Not re-typed: the product keeps its own fields and gains no name.
+    const asProduct = buildSubmissionRow(product);
+    expect(asProduct.data.name).toBeUndefined();
+    expect(asProduct.data.title).toBe('Saltyboys worldwide gay & nude sailing cruises');
+  });
 });
