@@ -1,3 +1,17 @@
+-- ── History repair (2026-12-12) ─────────────────────────────────────────────
+-- Prod's schema_migrations records version 20260530130000 as "20260530183000_personality_tag_cron", not as this
+-- file's original name (news_feedback_events_spine). db push matches by version, so the SQL that
+-- was in this file never ran AT THIS VERSION, and the SQL prod recorded here
+-- was in no repo file at this version.
+--
+-- The objects the original SQL creates already exist on prod (applied by other
+-- means, and superseded since), so this file is NOT renumbered: a new version
+-- would make db push run months-old definitions over the current ones.
+-- Instead it keeps the original SQL (a from-scratch rebuild still needs it) and
+-- appends, verbatim, the statement prod recorded at this version. db push skips
+-- the version as already applied, so nothing runs on prod.
+-- ─────────────────────────────────────────────────────────────────────────────
+
 -- P1 — Learning spine v1: capture editor feedback + nightly source-reliability tuner.
 --
 -- Editors approve/reject/edit/revert news articles directly via the admin UI
@@ -228,5 +242,13 @@ DO $$ BEGIN
   PERFORM cron.unschedule(jobid) FROM cron.job WHERE jobname = 'tune-news-source-reliability';
   PERFORM cron.schedule('tune-news-source-reliability', '22 4 * * *', $f$
     SELECT public.tune_news_source_reliability();
+  $f$);
+END $$;
+
+-- ── Recorded on prod at this version as "20260530183000_personality_tag_cron" (verbatim from schema_migrations.statements) ──
+DO $$ BEGIN
+  PERFORM cron.unschedule(jobid) FROM cron.job WHERE jobname = 'personality-auto-tag';
+  PERFORM cron.schedule('personality-auto-tag', '50 4 * * *', $f$
+    SELECT public.assign_personality_profession_tags(2000, false);
   $f$);
 END $$;
