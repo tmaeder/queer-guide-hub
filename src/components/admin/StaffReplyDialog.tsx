@@ -121,16 +121,21 @@ export function StaffReplyDialog({
             disabled={attempted}
             onChange={(event) => {
               const template = replyMacros.find((item) => item.id === event.target.value);
-              if (template)
-                setBody((previous) =>
-                  previous ? `${previous}\n\n${template.body}` : template.body,
-                );
+              if (template) {
+                const expanded = body ? `${body}\n\n${template.body}` : template.body;
+                if (expanded.length <= 5000) setBody(expanded);
+                else toast.error('Shorten the reply before adding another template.');
+              }
               event.target.value = '';
             }}
           >
             <option value="">Insert template…</option>
             {replyMacros.map((template) => (
-              <option key={template.id} value={template.id}>
+              <option
+                key={template.id}
+                value={template.id}
+                disabled={body.length + template.body.length + (body ? 2 : 0) > 5000}
+              >
                 {template.label}
               </option>
             ))}
