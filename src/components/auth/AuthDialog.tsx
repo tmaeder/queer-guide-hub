@@ -107,10 +107,8 @@ export function AuthDialog({ open, onOpenChange, defaultMode = 'signin' }: AuthD
         <div aria-hidden className="intersection-gradient h-1.5 w-full" />
         <div className="flex flex-col gap-6 p-6 sm:p-8">
           <DialogHeader>
-            {/* Wordmark alone — see Auth.tsx. This one broke §03 three ways:
-              the heart, `gradient-text` (the wordmark "carries no colour", and
-              gradients are banned outright), and `animate-pulse` on the mark of
-              a sign-in surface. */}
+            {/* The brand lockup — see Auth.tsx. No `gradient-text` and no
+              `animate-pulse` on the mark of a sign-in surface. */}
             <div className="mb-6 flex items-center justify-center">
               <Wordmark className="text-title text-foreground" />
             </div>
