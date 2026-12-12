@@ -1,4 +1,5 @@
-import { useEffect, useState, useDeferredValue } from 'react';
+import { useEffect, useState } from 'react';
+import { useDebounce } from '@/hooks/useDebounce';
 import { useSearchParams } from 'react-router';
 import {
   Inbox,
@@ -27,6 +28,7 @@ import {
 import { AdminArchetypeHeader } from '@/components/admin/frames/AdminArchetypeHeader';
 import { AdminEmpty } from '@/components/admin/primitives/AdminEmpty';
 import { AdminInlineSpinner, AdminTextSkeleton } from '@/components/admin/primitives/AdminLoading';
+import ContactContextPanel from './ContactContextPanel';
 import { StaffReplyDialog, StaffReplyHistory } from '@/components/admin/StaffReplyDialog';
 import { useContactCenter, useContactConversation } from '@/hooks/useContactCenter';
 import { untypedRpc } from '@/integrations/supabase/untyped';
@@ -50,8 +52,8 @@ export default function ContactCenter({ onStaff }: { onStaff: () => void }) {
   const [params, setParams] = useSearchParams();
   const search = params.get('search') ?? '';
   const setSearch = (value: string) => setFilter('search', value);
-  const deferredSearch = useDeferredValue(search);
-  const view = params.get('view') ?? 'active';
+  const deferredSearch = useDebounce(search.trim(), 300);
+  const view = params.get('view') ?? (deferredSearch ? 'all' : 'active');
   const queue = params.get('queue') ?? 'all';
   const source = params.get('source') ?? 'all';
   const page = Math.max(0, Math.floor(Number(params.get('page')) || 0));
@@ -73,13 +75,17 @@ export default function ContactCenter({ onStaff }: { onStaff: () => void }) {
     ? (tickets.find((t) => t.id === selectedId) ?? selectedTicket?.data)
     : tickets[0];
   const setFilter = (key: string, value: string) => {
-    setParams((previous) => {
-      const next = new URLSearchParams(previous);
-      next.set(key, value);
-      next.delete('page');
-      next.delete('ticket');
-      return next;
-    });
+    setParams(
+      (previous) => {
+        const next = new URLSearchParams(previous);
+        if (value) next.set(key, value);
+        else next.delete(key);
+        next.delete('page');
+        next.delete('ticket');
+        return next;
+      },
+      { replace: key === 'search' },
+    );
     setMobileDetail(false);
   };
   useEffect(() => {
@@ -157,12 +163,31 @@ export default function ContactCenter({ onStaff }: { onStaff: () => void }) {
         className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,12rem)_minmax(0,12rem)]"
         aria-label="Ticket filters"
       >
-        <Input
-          aria-label="Search tickets"
-          placeholder="Search tickets, contacts or #number…"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
+        <div className="relative">
+          <Input
+            aria-label="Search tickets"
+            aria-describedby="ticket-search-help"
+            maxLength={200}
+            className="pr-16"
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') setSearch('');
+            }}
+            placeholder="Search tickets, contacts or #number…"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+          {search && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="absolute right-1 top-1 h-8"
+              aria-label="Clear ticket search"
+              onClick={() => setSearch('')}
+            >
+              Clear
+            </Button>
+          )}
+        </div>
         <select
           aria-label="Queue"
           className={selectClass}
@@ -190,6 +215,16 @@ export default function ContactCenter({ onStaff }: { onStaff: () => void }) {
           ))}
         </select>
       </div>
+      <p id="ticket-search-help" className="text-xs text-muted-foreground">
+        {search.trim()
+          ? `Searching ${view === 'all' ? 'all tickets, including resolved' : (ticketViews.find(([id]) => id === view)?.[1] ?? view)}. Best matches first. Includes messages, notes and replies.`
+          : 'Search by #ticket, name, email or words in any order. Search includes resolved tickets unless a view is selected.'}
+      </p>
+      {(search.trim() !== deferredSearch || (list.isFetching && !list.isPending)) && (
+        <p role="status" className="text-xs text-muted-foreground">
+          Updating results…
+        </p>
+      )}
       {list.isError ? (
         <div role="alert" className="rounded-element bg-muted p-6">
           <p>Could not load tickets. Your requests remain saved.</p>
@@ -210,7 +245,7 @@ export default function ContactCenter({ onStaff }: { onStaff: () => void }) {
           >
             <div className="flex items-center justify-between gap-2 p-4 text-13 text-muted-foreground">
               <span role="status">{list.data?.total ?? 0} tickets</span>
-              <span>Priority · oldest first</span>
+              <span>{search.trim() ? 'Best matches first' : 'Priority · oldest first'}</span>
             </div>
             {tickets.length ? (
               <ul className="max-h-[60dvh] divide-y divide-border-hairline overflow-y-auto">
@@ -249,6 +284,11 @@ export default function ContactCenter({ onStaff }: { onStaff: () => void }) {
                       <span className="mt-1 block truncate text-13 text-muted-foreground">
                         {ticket.sender}
                       </span>
+                      {ticket.matched_history && (
+                        <span className="mt-1 block text-xs text-muted-foreground">
+                          Matched notes or replies
+                        </span>
+                      )}
                       <span className="mt-2 block truncate text-13 text-muted-foreground">
                         {ticket.body}
                       </span>
@@ -416,6 +456,7 @@ function TicketDetail({
   const { events, replies, note } = useContactConversation(ticket);
   const [noteBody, setNoteBody] = useState('');
   const [replyOpen, setReplyOpen] = useState(false);
+  const [replyInitialText, setReplyInitialText] = useState('');
   return (
     <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1fr)_13rem]">
       <article
@@ -548,6 +589,8 @@ function TicketDetail({
         </section>
         {replyOpen && (
           <StaffReplyDialog
+            ticketId={ticket.id}
+            initialBody={replyInitialText}
             target={{
               source_type: ticket.source_type,
               source_id: ticket.source_id,
@@ -654,6 +697,13 @@ function TicketDetail({
             </p>
           </div>
         </div>
+        <ContactContextPanel
+          ticket={ticket}
+          onInsert={(text) => {
+            setReplyInitialText(text);
+            setReplyOpen(true);
+          }}
+        />
       </aside>
     </div>
   );
