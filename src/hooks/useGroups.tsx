@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './useAuth';
 import { useToast } from '@/hooks/use-toast';
+import { invalidateGroupQueries } from '@/lib/socialInteractionCache';
 
 export interface Group {
   id: string;
@@ -164,9 +165,8 @@ export const useGroups = () => {
 
       return data;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['groups'] });
-      queryClient.invalidateQueries({ queryKey: ['user-groups'] });
+    onSuccess: async () => {
+      await invalidateGroupQueries(queryClient);
       toast({ title: 'Success', description: 'Group created successfully!' });
     },
     onError: (error) => {
@@ -185,9 +185,8 @@ export const useGroups = () => {
 
       if (error) throw error;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['groups'] });
-      queryClient.invalidateQueries({ queryKey: ['user-groups'] });
+    onSuccess: async () => {
+      await invalidateGroupQueries(queryClient);
       toast({ title: 'Success', description: 'Joined group successfully!' });
     },
     onError: (error) => {
@@ -206,9 +205,8 @@ export const useGroups = () => {
 
       if (error) throw error;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['groups'] });
-      queryClient.invalidateQueries({ queryKey: ['group-join-requests'] });
+    onSuccess: async () => {
+      await invalidateGroupQueries(queryClient);
       toast({ title: 'Request sent', description: 'A group admin will review your request.' });
     },
     onError: (error) => {
@@ -229,9 +227,8 @@ export const useGroups = () => {
 
       if (error) throw error;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['groups'] });
-      queryClient.invalidateQueries({ queryKey: ['group-join-requests'] });
+    onSuccess: async () => {
+      await invalidateGroupQueries(queryClient);
       toast({ title: 'Request cancelled' });
     },
     onError: (error) => {
@@ -251,9 +248,8 @@ export const useGroups = () => {
 
       if (error) throw error;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['groups'] });
-      queryClient.invalidateQueries({ queryKey: ['user-groups'] });
+    onSuccess: async () => {
+      await invalidateGroupQueries(queryClient);
       toast({ title: 'Success', description: 'Left group successfully!' });
     },
     onError: (error) => {
@@ -275,9 +271,8 @@ export const useGroups = () => {
 
       if (error) throw error;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['groups'] });
-      queryClient.invalidateQueries({ queryKey: ['user-groups'] });
+    onSuccess: async () => {
+      await invalidateGroupQueries(queryClient);
       toast({ title: 'Success', description: 'Group updated successfully!' });
     },
     onError: (error) => {
