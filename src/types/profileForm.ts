@@ -39,6 +39,12 @@ export interface PrivacySettings {
    * plus a hanky pocket pin for eligible intimate members when one is worn.
    */
   decorate_avatar?: boolean;
+  /**
+   * Share read receipts in direct messages (default on; only an explicit false
+   * turns them off). Reciprocal: off also hides other people's receipts.
+   * Read by public.read_receipts_enabled().
+   */
+  read_receipts?: boolean;
   /** Who sees location (default public). */
   location_visibility?: string;
   /**

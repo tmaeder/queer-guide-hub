@@ -4454,6 +4454,10 @@
         "list": "Liste",
         "count": "Nur Anzahl",
         "hidden": "Ausblenden"
+      },
+      "readReceipts": {
+        "label": "Lesebestätigungen",
+        "description": "In Direktnachrichten sehen andere, wann du ihre Nachrichten gelesen hast. Schaltest du das aus, siehst du auch nicht mehr, wann sie deine gelesen haben."
       }
     },
     "identity": {

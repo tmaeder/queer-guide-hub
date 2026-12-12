@@ -24,8 +24,8 @@ const CONVS = [
     id: 'c1',
     updated_at: '2026-12-07T10:00:00Z',
     participants: [
-      { user_id: 'u1', last_read_at: null },
-      { user_id: 'u2', last_read_at: null },
+      { user_id: 'u1', receipt_read_at: null },
+      { user_id: 'u2', receipt_read_at: null },
     ],
   },
   { id: 'c2', updated_at: '2026-12-07T09:00:00Z', participants: [] },
@@ -113,11 +113,12 @@ describe('useMessaging realtime', () => {
     )!;
     act(() => {
       receipt.handler({
-        new: { conversation_id: 'c1', user_id: 'u2', last_read_at: '2026-12-07T11:00:00Z' },
+        new: { conversation_id: 'c1', user_id: 'u2', receipt_read_at: '2026-12-07T11:00:00Z' },
       });
     });
     expect(
-      result.current.conversations[0].participants?.find((p) => p.user_id === 'u2')?.last_read_at,
+      result.current.conversations[0].participants?.find((p) => p.user_id === 'u2')
+        ?.receipt_read_at,
     ).toBe('2026-12-07T11:00:00Z');
     expect(h.fetches).toBe(before);
   });

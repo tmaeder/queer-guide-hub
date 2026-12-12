@@ -4458,6 +4458,10 @@
         "list": "Liste",
         "count": "Nombre seulement",
         "hidden": "Masquer"
+      },
+      "readReceipts": {
+        "label": "Accusés de lecture",
+        "description": "Dans les messages privés, les autres voient quand tu as lu leurs messages. Si tu désactives cette option, tu ne verras pas non plus quand ils ont lu les tiens."
       }
     },
     "identity": {
