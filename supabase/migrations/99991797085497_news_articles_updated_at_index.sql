@@ -43,25 +43,65 @@ begin
 end
 $idx$;
 
--- The 2s limit above is for the index build only. CREATE STATISTICS and
--- ANALYZE take a lock that writers do not wait on but autovacuum holds.
-set local lock_timeout = '120s';
+-- CREATE STATISTICS and ANALYZE both take SHARE UPDATE EXCLUSIVE, which
+-- autovacuum also holds, and news_articles is vacuumed often. The first deploy
+-- (2026-12-12) set a 120s lock_timeout with a top-level SET LOCAL, which does
+-- nothing outside a transaction block, so ANALYZE waited on autovacuum until
+-- the session's statement timeout and the deploy stopped every migration
+-- queued behind this one. Both now retry under a short lock_timeout, set
+-- inside the block where it applies.
 
 do $stx$
 declare
-  v_locale text;
+  v_locale  text;
+  v_attempt int := 0;
 begin
-  foreach v_locale in array array['es','fr','de','pt','it','ru','zh','ja','ko','ar'] loop
-    execute format(
-      'create statistics if not exists public.%I on ((title_i18n ->> %L)) from public.news_articles',
-      'news_articles_title_i18n_' || v_locale || '_stx',
-      v_locale
-    );
+  loop
+    v_attempt := v_attempt + 1;
+    begin
+      set local lock_timeout = '2s';
+      foreach v_locale in array array['es','fr','de','pt','it','ru','zh','ja','ko','ar'] loop
+        execute format(
+          'create statistics if not exists public.%I on ((title_i18n ->> %L)) from public.news_articles',
+          'news_articles_title_i18n_' || v_locale || '_stx',
+          v_locale
+        );
+      end loop;
+      exit;
+    exception when lock_not_available then
+      if v_attempt >= 10 then
+        raise exception 'could not lock news_articles to create its title_i18n statistics in 10 attempts; re-run the deploy';
+      end if;
+      perform pg_sleep(2);
+    end;
   end loop;
 end
 $stx$;
 
-analyze public.news_articles;
+-- Only the columns the batch query reads, which is enough to build the
+-- expression statistics above. If autovacuum keeps the table locked, skip:
+-- the next autoanalyze builds the same statistics, and failing here would
+-- stop every migration queued behind this one.
+do $an$
+declare
+  v_attempt int := 0;
+begin
+  loop
+    v_attempt := v_attempt + 1;
+    begin
+      set local lock_timeout = '2s';
+      analyze public.news_articles (title, title_i18n, updated_at);
+      exit;
+    exception when lock_not_available then
+      if v_attempt >= 10 then
+        raise notice 'news_articles analyze skipped: table stayed locked; autoanalyze will build the statistics';
+        exit;
+      end if;
+      perform pg_sleep(2);
+    end;
+  end loop;
+end
+$an$;
 
 do $verify$
 declare
