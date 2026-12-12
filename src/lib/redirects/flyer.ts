@@ -3,16 +3,56 @@ import { type CampaignFields } from './linkTools';
 // are fixed print colours, independent of the admin theme (src/theme/printPalette.ts).
 import { PRINT } from '@/theme/printPalette';
 
-export const FLYER_DESIGNS = ['main', 'events', 'venues', 'help'] as const;
+export const FLYER_DESIGNS = [
+  'main',
+  'events',
+  'venues',
+  'help',
+  'pride',
+  'rights',
+  'travel',
+  'shop',
+] as const;
 export type FlyerDesign = (typeof FLYER_DESIGNS)[number];
 export type FlyerLang = 'de' | 'en';
-export type FlyerFormat = 'a4' | 'a6';
 
-const TRACK: Record<FlyerDesign, string> = {
+/** The printed object. Each kind gets its own link, so stickers and posters are tracked apart. */
+export const FLYER_KINDS = [
+  'flyer-a6',
+  'flyer-dl',
+  'sticker-round',
+  'sticker-square',
+  'poster',
+] as const;
+export type FlyerKind = (typeof FLYER_KINDS)[number];
+
+export const FLYER_KIND_LABEL: Record<FlyerKind, string> = {
+  'flyer-a6': 'Flyer A6',
+  'flyer-dl': 'Flyer DL',
+  'sticker-round': 'Round sticker',
+  'sticker-square': 'Square sticker',
+  poster: 'Poster',
+};
+
+// Slug suffix per kind; the A6 flyer is the default and adds nothing.
+const KIND_SLUG: Record<FlyerKind, string> = {
+  'flyer-a6': '',
+  'flyer-dl': 'dl',
+  'sticker-round': 'sticker',
+  'sticker-square': 'square',
+  poster: 'poster',
+};
+
+/** One track colour per design; Pride uses all four as a bundle in print. */
+export const FLYER_TRACK: Record<FlyerDesign, string> = {
   main: PRINT.track.pink,
   events: PRINT.track.blue,
   venues: PRINT.track.green,
   help: PRINT.track.yellow,
+  pride: PRINT.track.pink,
+  rights: PRINT.track.yellow,
+  travel: PRINT.track.blue,
+  shop: PRINT.track.green,
 };
 
 export const FLYER_TARGETS: Record<FlyerDesign, string> = {
@@ -20,6 +60,10 @@ export const FLYER_TARGETS: Record<FlyerDesign, string> = {
   events: '/events',
   venues: '/venues',
   help: '/help',
+  pride: '/pride',
+  rights: '/tags/rights-by-country',
+  travel: '/travel',
+  shop: '/marketplace',
 };
 
 interface Copy {
@@ -50,6 +94,26 @@ export const FLYER_COPY: Record<FlyerLang, Record<FlyerDesign, Copy> & { scan: s
       head: 'Du bist nicht allein.',
       body: 'Hotlines und Beratungsstellen für LGBTQ+, nach Land. Kostenlos, ohne Login.',
     },
+    pride: {
+      kicker: 'Pride weltweit',
+      head: 'Wann ist Pride?',
+      body: 'Paraden, Partys und Pride-Events auf der ganzen Welt. Mit Datum, Ort und Programm.',
+    },
+    rights: {
+      kicker: 'Rechte & Sicherheit',
+      head: 'Ist es hier sicher?',
+      body: 'Die rechtliche Lage für LGBTQ+ in jedem Land: Ehe, Schutz vor Diskriminierung, Strafbarkeit.',
+    },
+    travel: {
+      kicker: 'Reisen',
+      head: 'Wohin geht’s?',
+      body: 'Queere Orte, Events und die Rechtslage für deine nächste Reise. Stadt für Stadt.',
+    },
+    shop: {
+      kicker: 'Marktplatz',
+      head: 'Queer einkaufen.',
+      body: 'Mode, Bücher, Kunst und mehr für die Community, an einem Ort.',
+    },
   },
   en: {
     scan: 'Scan',
@@ -73,6 +137,26 @@ export const FLYER_COPY: Record<FlyerLang, Record<FlyerDesign, Copy> & { scan: s
       head: "You're not alone.",
       body: 'LGBTQ+ hotlines and support services, by country. Free, no login.',
     },
+    pride: {
+      kicker: 'Pride worldwide',
+      head: 'When is Pride?',
+      body: 'Parades, parties and Pride events around the world, with dates, places and programmes.',
+    },
+    rights: {
+      kicker: 'Rights & safety',
+      head: 'Is it safe here?',
+      body: 'The legal situation for LGBTQ+ people in every country: marriage, anti-discrimination, criminalisation.',
+    },
+    travel: {
+      kicker: 'Travel',
+      head: 'Going somewhere?',
+      body: 'Queer places, events and the legal situation for your next trip, city by city.',
+    },
+    shop: {
+      kicker: 'Marketplace',
+      head: 'Shop queer.',
+      body: 'Fashion, books, art and more for the community, in one place.',
+    },
   },
 };
 
@@ -86,13 +170,22 @@ export function slugPart(value: string) {
     .replace(/^-|-$/g, '');
 }
 
-/** One link per design, language, city and spot, so each print run gets its own scan report. */
-export function flyerSlug(design: FlyerDesign, lang: FlyerLang, city: string, spot = '') {
+/** One link per design, kind, language, city and spot, so each print run gets its own scan report. */
+export function flyerSlug(
+  design: FlyerDesign,
+  lang: FlyerLang,
+  city: string,
+  spot = '',
+  kind: FlyerKind = 'flyer-a6',
+) {
   // Short and readable on paper: the place first, then only what tells two
-  // flyers for the same place apart. The start-page design and German are the
-  // defaults and add nothing; tracking does not depend on the slug, because
-  // design, language, city and spot also travel as campaign tags.
-  const tail = (design === 'main' ? '' : `-${design}`) + (lang === 'en' ? '-en' : '');
+  // pieces for the same place apart. The start-page design, the A6 flyer and
+  // German are the defaults and add nothing; tracking does not depend on the
+  // slug, because all of it also travels as campaign tags.
+  const tail =
+    (design === 'main' ? '' : `-${design}`) +
+    (KIND_SLUG[kind] ? `-${KIND_SLUG[kind]}` : '') +
+    (lang === 'en' ? '-en' : '');
   // Shorten the place, never the suffix, so two designs or languages never collide.
   const place = [slugPart(city), slugPart(spot)].filter(Boolean).join('-');
   return place.slice(0, 64 - tail.length).replace(/-+$/, '') + tail;
@@ -104,110 +197,16 @@ export function flyerCampaign(
   lang: FlyerLang,
   city: string,
   spot = '',
+  kind: FlyerKind = 'flyer-a6',
 ): CampaignFields {
   return {
     utm_source: 'flyer',
-    utm_medium: 'print',
+    // `print` alone is the A6 flyer, as before kinds existed; others name themselves.
+    utm_medium: kind === 'flyer-a6' ? 'print' : `print-${kind}`,
     utm_campaign: `flyer-${design}-${lang}`,
     utm_content: slugPart(city),
     ...(slugPart(spot) ? { utm_term: slugPart(spot) } : {}),
   };
-}
-
-const escape = (value: string) =>
-  value.replace(
-    /[&<>"']/g,
-    (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!,
-  );
-
-function flyerSection(design: FlyerDesign, lang: FlyerLang, qrSvg: string, shownUrl: string) {
-  const copy = FLYER_COPY[lang][design];
-  const color = TRACK[design];
-  return `<section class="flyer">
-<svg class="track" viewBox="0 0 105 60" preserveAspectRatio="none" aria-hidden="true"><path d="M-5 30 C 35 30, 48 28, 64 15 S 92 5, 110 5" fill="none" stroke="${color}" stroke-width="5" stroke-linecap="round"/><circle cx="64" cy="15" r="4.2" fill="${PRINT.paper}" stroke="${PRINT.ink}" stroke-width="1.6"/></svg>
-<div class="wordmark">queer.guide</div>
-<div class="kicker">${escape(copy.kicker)}</div>
-<h1>${escape(copy.head)}</h1>
-<p>${escape(copy.body)}</p>
-<div class="qrrow"><div class="qr" style="border-color:${color}">${qrSvg}</div>
-<div class="cta"><span class="scan">${FLYER_COPY[lang].scan}</span><span class="link">${escape(shownUrl)}</span></div></div>
-</section>`;
-}
-
-/**
- * A complete print document. A4 holds four identical flyers with cut lines (print at home);
- * A6 is one flyer per page with 3 mm bleed (print shop). `nonce` is required in production,
- * where the page CSP only admits nonced style blocks, and the iframe inherits that policy.
- */
-export function buildFlyerDocument(opts: {
-  design: FlyerDesign;
-  lang: FlyerLang;
-  format: FlyerFormat;
-  qrSvg: string;
-  shortUrl: string;
-  origin: string;
-  nonce?: string;
-}) {
-  const fonts = `${opts.origin}/fonts`;
-  const shown = opts.shortUrl.replace(/^https?:\/\//, '').replace(/\?.*$/, '');
-  const flyer = flyerSection(opts.design, opts.lang, opts.qrSvg, shown);
-  const body =
-    opts.format === 'a4'
-      ? `<div class="sheet">${flyer.repeat(4)}</div>`
-      : `<div class="single">${flyer}</div>`;
-  const css = `
-@font-face{font-family:Anton;src:url(${fonts}/anton/anton-latin-wght-normal.woff2) format('woff2')}
-@font-face{font-family:Anton;src:url(${fonts}/anton/anton-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-024F}
-@font-face{font-family:SG;font-weight:300 700;src:url(${fonts}/space-grotesk/space-grotesk-latin-wght-normal.woff2) format('woff2')}
-@font-face{font-family:SG;font-weight:300 700;src:url(${fonts}/space-grotesk/space-grotesk-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-024F}
-@page{size:${opts.format === 'a4' ? '210mm 297mm' : '111mm 154mm'};margin:0}
-*{box-sizing:border-box;margin:0}
-body{font-family:SG,sans-serif;color:${PRINT.ink};-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.sheet{width:210mm;height:297mm;display:grid;grid-template-columns:105mm 105mm;grid-template-rows:148.5mm 148.5mm;position:relative}
-.sheet::before,.sheet::after{content:"";position:absolute;z-index:1;border:0 dashed ${PRINT.cutLine}}
-.sheet::before{left:105mm;top:0;bottom:0;border-left-width:.2mm}
-.sheet::after{top:148.5mm;left:0;right:0;border-top-width:.2mm}
-.single{width:111mm;height:154mm;padding:3mm;background:${PRINT.paper}}
-.flyer{position:relative;width:105mm;height:148.5mm;background:${PRINT.paper};padding:9mm 9mm 8mm;display:flex;flex-direction:column;overflow:hidden}
-.track{position:absolute;left:0;top:0;width:105mm;height:60mm}
-.wordmark{position:relative;font-family:Anton;font-size:20pt;line-height:1}
-.kicker{margin-top:22mm;font-size:8pt;font-weight:700;text-transform:uppercase;letter-spacing:.12em}
-h1{font-family:Anton;font-weight:400;font-size:44pt;line-height:.92;margin-top:2mm}
-p{font-size:11.5pt;line-height:1.35;margin-top:5mm;max-width:84mm}
-.qrrow{margin-top:auto;display:flex;align-items:flex-end;gap:5mm}
-.qr{flex:none;width:38mm;height:38mm;padding:2mm;background:${PRINT.qrPlate};border:1.5mm solid;border-radius:3mm}
-.qr svg{display:block;width:100%;height:100%}
-.cta{min-width:0;display:flex;flex-direction:column;gap:1mm;padding-bottom:1mm}
-.scan{font-size:8pt;font-weight:700;text-transform:uppercase;letter-spacing:.12em}
-.link{font-family:Anton;font-size:12pt;line-height:1.1;overflow-wrap:anywhere}`;
-  const nonce = opts.nonce ? ` nonce="${escape(opts.nonce)}"` : '';
-  return `<!doctype html><html lang="${opts.lang}"><head><meta charset="utf-8"><title>queer.guide flyer</title><style${nonce}>${css}</style></head><body>${body}</body></html>`;
-}
-
-/** Print through a hidden same-origin iframe: no popup, and the user saves it as PDF. */
-export async function printFlyerDocument(html: string) {
-  const frame = document.createElement('iframe');
-  frame.setAttribute('aria-hidden', 'true');
-  frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
-  document.body.appendChild(frame);
-  try {
-    await new Promise<void>((resolve) => {
-      frame.onload = () => resolve();
-      frame.srcdoc = html;
-    });
-    const win = frame.contentWindow;
-    if (!win) throw new Error('Printing is unavailable in this browser.');
-    // Webfonts load lazily; ask for both faces so print never falls back.
-    await Promise.all([
-      win.document.fonts.load('44pt Anton'),
-      win.document.fonts.load('700 11pt SG'),
-    ]);
-    win.focus();
-    win.print();
-  } finally {
-    // Some browsers return from print() before the dialog closes; give them time.
-    setTimeout(() => frame.remove(), 60_000);
-  }
 }
 
 export interface FlyerCampaign {
@@ -215,6 +214,7 @@ export interface FlyerCampaign {
   slug: string;
   shortUrl: string;
   design: FlyerDesign;
+  kind: FlyerKind;
   lang: FlyerLang;
   city: string;
   spot: string;
@@ -255,6 +255,10 @@ export function parseFlyerLink(row: {
   const match = /^flyer-([a-z]+)-(de|en)$/.exec(params.get('utm_campaign') ?? '');
   const design = match?.[1] as FlyerDesign | undefined;
   if (!match || !design || !FLYER_DESIGNS.includes(design)) return null;
+  const medium = params.get('utm_medium') ?? 'print';
+  const kind = (FLYER_KINDS as readonly string[]).includes(medium.replace(/^print-/, ''))
+    ? (medium.replace(/^print-/, '') as FlyerKind)
+    : 'flyer-a6';
   // The same rule as redirect_management_link(), so a reprint encodes the
   // exact URL the original flyer did.
   const shortUrl =
@@ -266,6 +270,7 @@ export function parseFlyerLink(row: {
     slug: row.slug,
     shortUrl,
     design,
+    kind,
     lang: match[2] as FlyerLang,
     city: unslug(params.get('utm_content') ?? ''),
     spot: unslug(params.get('utm_term') ?? ''),

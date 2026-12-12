@@ -44,7 +44,9 @@ import {
   eventVenueText,
   type EventWithRelations,
   resolveEventCountry,
+  cruiseEmbarkationPort,
 } from '../EventDetail.parts';
+import type { CruiseSailing } from '@/lib/cruise';
 
 const event = {
   id: 'e1',
@@ -461,5 +463,71 @@ describe('pending start time', () => {
     expect(screen.getByText('Time to be announced')).toBeInTheDocument();
     expect(screen.queryByText('All Day')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Show my time/ })).not.toBeInTheDocument();
+  });
+});
+
+describe('Cruise: Getting there shows the port, not the ship', () => {
+  const sailing = {
+    event_id: 'e1',
+    ship_name: 'Vasco da Gama',
+    cruise_line: 'nicko cruises',
+    ports: [
+      {
+        seq: 2,
+        day_number: 2,
+        port_date: '2027-10-16',
+        is_sea_day: true,
+        arrive_time: null,
+        depart_time: null,
+        city: null,
+        country: null,
+      },
+      {
+        seq: 1,
+        day_number: 1,
+        port_date: '2027-10-15',
+        is_sea_day: false,
+        arrive_time: null,
+        depart_time: '23:00:00',
+        city: { id: 'pm', name: 'Palma', slug: 'palma', latitude: 39.57, longitude: 2.65 },
+        country: { id: 'es', name: 'Spain', code: 'ES', slug: 'spain' },
+      },
+    ],
+  } as unknown as CruiseSailing;
+  const cruise = {
+    ...event,
+    event_type: 'cruise',
+    venue_name: 'Vasco da Gama',
+    cities: { id: 'pm', slug: 'palma', name: 'Palma' },
+  } as unknown as EventWithRelations;
+
+  it('picks the first called port as embarkation', () => {
+    expect(cruiseEmbarkationPort(sailing)?.city?.name).toBe('Palma');
+    expect(cruiseEmbarkationPort(null)).toBeNull();
+  });
+
+  it('drops a venue_name that is the ship', () => {
+    expect(eventVenueText(cruise, 'Palma', 'Vasco da Gama')).toBeNull();
+    expect(eventVenueText(cruise, 'Palma')).toBe('Vasco da Gama');
+  });
+
+  it('renders embarkation with a pin and the ship as the ship', () => {
+    renderWithProviders(
+      <EventWhere
+        event={cruise}
+        sailing={sailing}
+        venueRef={{ current: null }}
+        onOrganizerClick={() => {}}
+      />,
+    );
+    const embark = screen.getByTestId('cruise-embarkation');
+    expect(embark).toHaveTextContent('Palma');
+    expect(embark).toHaveTextContent('Departs 23:00');
+    expect(embark).not.toHaveTextContent('Vasco da Gama');
+    expect(screen.getByTestId('cruise-ship')).toHaveTextContent('Vasco da Gama');
+    expect(screen.getByRole('link', { name: /Directions/ })).toHaveAttribute(
+      'href',
+      expect.stringContaining(encodeURIComponent('Palma, Spain')),
+    );
   });
 });

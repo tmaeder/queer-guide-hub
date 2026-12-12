@@ -395,9 +395,10 @@ export default function EventDetail() {
         {
           id: 'where',
           title: t('events.detail.section.where', 'Getting there'),
-          content: hasEventWhereContent(event) ? (
+          content: hasEventWhereContent(event, cruiseSailing) ? (
             <EventWhere
               event={event}
+              sailing={cruiseSailing}
               venueRef={venueRef}
               onOrganizerClick={(organizer) =>
                 // `org=` filters by organizer id; this is a free-text name, so it goes

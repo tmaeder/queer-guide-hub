@@ -65,7 +65,10 @@ export function Header() {
   const brand = (
     <Link
       to="/"
-      aria-label={siteName}
+      // Only the custom-logo branch needs a label (its text is hidden below md).
+      // The Wordmark's live text "queer.guide" IS the name: an aria-label of
+      // "Queer Guide" over it fails axe label-content-name-mismatch (WCAG 2.5.3).
+      aria-label={branding.logoUrl ? siteName : undefined}
       className="flex min-h-11 items-center gap-2.5 shrink-0 no-underline"
     >
       {branding.logoUrl ? (
@@ -318,7 +321,7 @@ export function Header() {
               44px box. Measured on prod at 1440: 12px above the mark, 27px
               below it, in a bar whose every other item is centred. Making the
               link a flex row centres the span box itself — 20/19. */}
-          <Link to="/" className="flex shrink-0 items-center no-underline" aria-label={siteName}>
+          <Link to="/" className="flex shrink-0 items-center no-underline">
             <Wordmark className="text-title text-background" />
           </Link>
           {/* The real tab row, not a chip standing in for it. See the override

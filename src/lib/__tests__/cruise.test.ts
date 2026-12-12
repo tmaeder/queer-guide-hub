@@ -9,6 +9,7 @@ import {
   routeCoordinates,
   upcomingMonths,
   formatPortTime,
+  localizedPortNote,
   isStatusStale,
   portCountryWarnings,
   portRiskKind,
@@ -233,5 +234,24 @@ describe('routeCoordinates', () => {
       [-80, 26],
       [-86, 20],
     ]);
+  });
+});
+
+describe('localizedPortNote', () => {
+  const port = {
+    note: 'Subject to port approvals',
+    note_i18n: { de: 'Vorbehaltlich der Hafengenehmigungen' },
+  };
+  it('uses the translation for the page language, region ignored', () => {
+    expect(localizedPortNote(port, 'de')).toBe('Vorbehaltlich der Hafengenehmigungen');
+    expect(localizedPortNote(port, 'de-CH')).toBe('Vorbehaltlich der Hafengenehmigungen');
+  });
+  it('falls back to the English note', () => {
+    expect(localizedPortNote(port, 'fr')).toBe('Subject to port approvals');
+    expect(localizedPortNote(port, 'en')).toBe('Subject to port approvals');
+    expect(localizedPortNote({ note: 'Elba', note_i18n: null }, 'de')).toBe('Elba');
+  });
+  it('returns null without a note', () => {
+    expect(localizedPortNote({ note: null, note_i18n: { de: 'x' } }, 'de')).toBeNull();
   });
 });

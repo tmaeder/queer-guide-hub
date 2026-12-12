@@ -32,6 +32,7 @@ const campaign = (over: Partial<FlyerCampaign> = {}): FlyerCampaign => ({
   slug: 'flyer-events-zurich',
   shortUrl: 'https://queer.guide/go/flyer-events-zurich',
   design: 'events',
+  kind: 'flyer-a6',
   lang: 'de',
   city: 'Zurich',
   spot: '',
@@ -97,7 +98,7 @@ describe('AdminMarketing hub', () => {
     const section = screen.getByRole('heading', { name: 'Flyer campaigns' }).closest('section')!;
     const rows = within(section).getAllByRole('listitem');
     expect(rows).toHaveLength(2);
-    expect(rows[0]).toHaveTextContent(/Zurich.*Events flyer · Deutsch.*12.*scans/);
+    expect(rows[0]).toHaveTextContent(/Zurich.*Events · Flyer A6 · Deutsch.*12.*scans/);
     expect(
       screen.getByText(/2 links in 2 cities · 9 QR scans in the last 30 days/),
     ).toBeInTheDocument();
@@ -105,12 +106,12 @@ describe('AdminMarketing hub', () => {
 
   it('reprints an existing flyer from its own link instead of creating a new one', () => {
     show();
-    fireEvent.click(screen.getByRole('button', { name: 'Reprint the Help flyer for Berlin' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Reprint the Help flyer a6 for Berlin' }));
     expect(screen.getByRole('dialog', { name: 'Flyer builder' })).toHaveTextContent(
       'https://queer.guide/go/flyer-help-berlin-en',
     );
     expect(mocks.flyerProps.at(-1)).toMatchObject({
-      reprint: { design: 'help', lang: 'en' },
+      reprint: { design: 'help', kind: 'flyer-a6', lang: 'en' },
     });
   });
 

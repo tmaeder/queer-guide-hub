@@ -5,7 +5,7 @@
 
 import { useParams, useLocation } from 'react-router';
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
-import { useMemo, useEffect, useRef, useCallback, type ReactNode } from 'react';
+import { useMemo, useEffect, useRef, useCallback, useState, type ReactNode } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -22,6 +22,7 @@ import { useDuplicateCheck } from '@/hooks/submission/useDuplicateCheck';
 import { SeriesCarryover } from '@/components/submission/SeriesCarryover';
 import { useEventSeries, cloneFieldsFromEdition } from '@/hooks/submission/useEventSeries';
 import { EventSeriesFields } from '@/components/submission/EventSeriesFields';
+import { CruiseSubmissionSteps } from '@/components/submission/CruiseSubmissionSteps';
 import { ArrowLeft, ArrowRight, CheckCircle, Send } from '@/components/icons';
 import { useEventTypeOptions } from '@/lib/eventTypes';
 import { PageContainer } from '@/components/layout/PageContainer';
@@ -52,7 +53,17 @@ const SubmitForm = ({
   const contentType =
     contentTypeProp ?? paramContentType ?? location.pathname.split('/').filter(Boolean).pop();
 
-  const config = contentType ? submissionRegistry[contentType] : undefined;
+  const baseConfig = contentType ? submissionRegistry[contentType] : undefined;
+  // `?event_type=cruise` (the "Add a cruise" link on /events/cruises) preselects
+  // the type, so the form opens on the cruise steps after Basics.
+  const presetType = new URLSearchParams(location.search).get('event_type');
+  const config = useMemo(
+    () =>
+      baseConfig && baseConfig.id === 'event' && presetType === 'cruise'
+        ? { ...baseConfig, defaults: { ...baseConfig.defaults, event_type: 'cruise' } }
+        : baseConfig,
+    [baseConfig, presetType],
+  );
 
   // Unknown type fallback
   if (!config) {
@@ -115,6 +126,9 @@ interface SubmitFormInnerProps {
 function SubmitFormInner({ config, embedded, onBack }: SubmitFormInnerProps) {
   const navigate = useLocalizedNavigate();
   const { t } = useTranslation();
+  const { user } = useAuth();
+  // A cruise is stored by CruiseSubmissionSteps, not by useSubmission.
+  const [cruiseSubmitted, setCruiseSubmitted] = useState(false);
   const contentConfig =
     contentTypeRegistry[config.contentType] ??
     (config.id === 'place' ? placeSubmissionContentType : undefined);
@@ -174,6 +188,10 @@ function SubmitFormInner({ config, embedded, onBack }: SubmitFormInnerProps) {
 
   const currentStepConfig = config.steps[currentStep];
   const isLastStep = currentStep === totalSteps - 1;
+  // Cruises share the Basics step with every event, then branch into their own
+  // steps (sailing, route, booking, contact) instead of When & Where / Details.
+  const isCruise = config.id === 'event' && data.event_type === 'cruise';
+  const showCruiseSteps = isCruise && currentStep >= 1;
 
   // Non-blocking "already exists?" lookup on the typed title/name.
   const { matches: duplicateMatches } = useDuplicateCheck(config.id, titleValue);
@@ -216,7 +234,7 @@ function SubmitFormInner({ config, embedded, onBack }: SubmitFormInnerProps) {
 
   // ── Success screen ─────────────────────────────────────────────
 
-  if (isSubmitted) {
+  if (isSubmitted || cruiseSubmitted) {
     const typeLabel = t(`contributeForm.types.${config.id}`, config.label);
     return (
       <SubmitFormLayout embedded={embedded}>
@@ -237,7 +255,13 @@ function SubmitFormInner({ config, embedded, onBack }: SubmitFormInnerProps) {
               <Button onClick={onBack ?? (() => navigate('/submit'))}>
                 {t('contributeForm.submitMore', 'Submit more')}
               </Button>
-              <Button variant="outline" onClick={reset}>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setCruiseSubmitted(false);
+                  reset();
+                }}
+              >
                 {t('contributeForm.submitAnother', 'Submit another {{type}}', {
                   type: typeLabel,
                 })}
@@ -288,8 +312,21 @@ function SubmitFormInner({ config, embedded, onBack }: SubmitFormInnerProps) {
         </>
       )}
 
+      {showCruiseSteps && user && (
+        <CruiseSubmissionSteps
+          basics={{
+            title: String(data.title ?? ''),
+            description: String(data.description ?? ''),
+            edition: String(data.edition ?? ''),
+          }}
+          userId={user.id}
+          onBackToBasics={() => goToStep(0)}
+          onSubmitted={() => setCruiseSubmitted(true)}
+        />
+      )}
+
       {/* Step indicator */}
-      {totalSteps > 1 && (
+      {!showCruiseSteps && totalSteps > 1 && (
         <div className="flex items-center gap-2 mb-6">
           {config.steps.map((step, i) => (
             <div
@@ -374,154 +411,162 @@ function SubmitFormInner({ config, embedded, onBack }: SubmitFormInnerProps) {
         {stepAnnouncement}
       </div>
 
-      <Card>
-        <CardContent>
-          <form
-            noValidate
-            onSubmit={async (e) => {
-              e.preventDefault();
-              if (isLastStep) {
-                submit();
-                return;
-              }
-              const result = await nextStep();
-              if (!result.ok && result.firstInvalid) {
-                requestAnimationFrame(() => {
-                  const el = document.getElementById(result.firstInvalid as string);
-                  if (el) {
-                    (el as HTMLElement).focus();
-                    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
-                  }
-                });
-              }
-            }}
-          >
-            {/* Honeypot — hidden from real users */}
-            <div className="absolute -left-[9999px] opacity-0 h-0 overflow-hidden">
-              <Input
-                tabIndex={-1}
-                autoComplete="off"
-                value={honeypot}
-                onChange={(e) => setHoneypot(e.target.value)}
-              />
-            </div>
-
-            {/* Step label */}
-            {totalSteps > 1 && (
-              <p className="text-sm font-semibold mb-4 text-foreground">
-                {t('contributeForm.step', 'Step {{step}}: {{label}}', {
-                  step: currentStep + 1,
-                  label: currentStepConfig
-                    ? t(`contributeForm.steps.${currentStepConfig.id}`, currentStepConfig.label)
-                    : '',
-                })}
-              </p>
-            )}
-
-            {/* Error summary — lists fields that need fixing on this step */}
-            {(() => {
-              const stepErrors = stepFields
-                .map((f) => ({ name: f.name, label: f.label, message: errors[f.name] }))
-                .filter((e) => !!e.message);
-              if (stepErrors.length === 0) return null;
-              return (
-                <div
-                  role="alert"
-                  aria-live="polite"
-                  className="mb-4 rounded-container p-4 shadow-soft"
-                  style={{
-                    backgroundColor: 'hsl(var(--destructive) / 0.08)',
-                  }}
-                >
-                  <p className="text-sm font-semibold mb-1 text-destructive">
-                    {t('contributeForm.fixErrors', 'Please fix the following to continue:')}
-                  </p>
-                  <ul className="m-0 pl-4">
-                    {stepErrors.map((e) => (
-                      <li key={e.name}>
-                        <a
-                          href={`#${e.name}`}
-                          onClick={(ev: React.MouseEvent) => {
-                            ev.preventDefault();
-                            const el = document.getElementById(e.name);
-                            if (el) {
-                              (el as HTMLElement).focus();
-                              el.scrollIntoView({ block: 'center', behavior: 'smooth' });
-                            }
-                          }}
-                          className="text-destructive underline cursor-pointer"
-                        >
-                          {e.label}: {e.message}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              );
-            })()}
-
-            {/* Live region for step announcements (a11y) */}
-            <div role="status" aria-live="polite" className="sr-only">
-              {stepAnnouncement}
-            </div>
-
-            {/* Fields */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              {stepFields.map((fieldConfig) => (
-                <div
-                  key={fieldConfig.name}
-                  style={{ gridColumn: fieldConfig.colSpan === 2 ? '1 / -1' : undefined }}
-                >
-                  <FieldRenderer
-                    field={fieldConfig}
-                    value={data[fieldConfig.name] ?? ''}
-                    onChange={(val) => setField(fieldConfig.name, val)}
-                    error={errors[fieldConfig.name]}
-                    setFields={setFields}
-                    allValues={data}
-                  />
-                </div>
-              ))}
-            </div>
-
-            {/* Event recurrence + festival grouping (on the When & Where step) */}
-            {config.id === 'event' && currentStepConfig?.id === 'when-where' && (
-              <div className="mt-8 pt-6">
-                <EventSeriesFields data={data} setFields={setFields} />
+      {!showCruiseSteps && (
+        <Card>
+          <CardContent>
+            <form
+              noValidate
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (isLastStep) {
+                  submit();
+                  return;
+                }
+                const result = await nextStep();
+                if (!result.ok && result.firstInvalid) {
+                  requestAnimationFrame(() => {
+                    const el = document.getElementById(result.firstInvalid as string);
+                    if (el) {
+                      (el as HTMLElement).focus();
+                      el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+                    }
+                  });
+                }
+              }}
+            >
+              {/* Honeypot — hidden from real users */}
+              <div className="absolute -left-[9999px] opacity-0 h-0 overflow-hidden">
+                <Input
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={honeypot}
+                  onChange={(e) => setHoneypot(e.target.value)}
+                />
               </div>
-            )}
 
-            {/* Navigation buttons */}
-            <div className="flex justify-between mt-6 gap-4">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={currentStep === 0 ? (onBack ?? (() => navigate('/submit'))) : prevStep}
-                className="flex items-center gap-1.5"
-              >
-                <ArrowLeft className="w-4 h-4" />
-                {currentStep === 0
-                  ? t('contributeForm.cancel', 'Cancel')
-                  : t('contribute.common.back', 'Back')}
-              </Button>
+              {/* Step label */}
+              {totalSteps > 1 && (
+                <p className="text-sm font-semibold mb-4 text-foreground">
+                  {t('contributeForm.step', 'Step {{step}}: {{label}}', {
+                    step: currentStep + 1,
+                    label: currentStepConfig
+                      ? t(`contributeForm.steps.${currentStepConfig.id}`, currentStepConfig.label)
+                      : '',
+                  })}
+                </p>
+              )}
 
-              <Button type="submit" disabled={isSubmitting} className="flex items-center gap-1.5">
-                {isSubmitting ? (
-                  t('contribute.common.submitting', 'Submitting…')
-                ) : isLastStep ? (
-                  <>
-                    {t('contribute.common.submit', 'Submit')} <Send className="w-3.5 h-3.5" />
-                  </>
-                ) : (
-                  <>
-                    {t('contributeForm.next', 'Next')} <ArrowRight className="w-3.5 h-3.5" />
-                  </>
-                )}
-              </Button>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
+              {/* Error summary — lists fields that need fixing on this step */}
+              {(() => {
+                const stepErrors = stepFields
+                  .map((f) => ({ name: f.name, label: f.label, message: errors[f.name] }))
+                  .filter((e) => !!e.message);
+                if (stepErrors.length === 0) return null;
+                return (
+                  <div
+                    role="alert"
+                    aria-live="polite"
+                    className="mb-4 rounded-container p-4 shadow-soft"
+                    style={{
+                      backgroundColor: 'hsl(var(--destructive) / 0.08)',
+                    }}
+                  >
+                    <p className="text-sm font-semibold mb-1 text-destructive">
+                      {t('contributeForm.fixErrors', 'Please fix the following to continue:')}
+                    </p>
+                    <ul className="m-0 pl-4">
+                      {stepErrors.map((e) => (
+                        <li key={e.name}>
+                          <a
+                            href={`#${e.name}`}
+                            onClick={(ev: React.MouseEvent) => {
+                              ev.preventDefault();
+                              const el = document.getElementById(e.name);
+                              if (el) {
+                                (el as HTMLElement).focus();
+                                el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+                              }
+                            }}
+                            className="text-destructive underline cursor-pointer"
+                          >
+                            {e.label}: {e.message}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })()}
+
+              {/* Live region for step announcements (a11y) */}
+              <div role="status" aria-live="polite" className="sr-only">
+                {stepAnnouncement}
+              </div>
+
+              {/* Fields */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                {stepFields.map((fieldConfig) => (
+                  <div
+                    key={fieldConfig.name}
+                    style={{ gridColumn: fieldConfig.colSpan === 2 ? '1 / -1' : undefined }}
+                  >
+                    <FieldRenderer
+                      field={fieldConfig}
+                      value={data[fieldConfig.name] ?? ''}
+                      onChange={(val) => setField(fieldConfig.name, val)}
+                      error={errors[fieldConfig.name]}
+                      setFields={setFields}
+                      allValues={data}
+                    />
+                  </div>
+                ))}
+              </div>
+
+              {isCruise && currentStep === 0 && (
+                <p className="mt-6 text-13 text-muted-foreground">
+                  {t('contributeForm.cruise.basicsHint')}
+                </p>
+              )}
+
+              {/* Event recurrence + festival grouping (on the When & Where step) */}
+              {config.id === 'event' && currentStepConfig?.id === 'when-where' && (
+                <div className="mt-8 pt-6">
+                  <EventSeriesFields data={data} setFields={setFields} />
+                </div>
+              )}
+
+              {/* Navigation buttons */}
+              <div className="flex justify-between mt-6 gap-4">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={currentStep === 0 ? (onBack ?? (() => navigate('/submit'))) : prevStep}
+                  className="flex items-center gap-1.5"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  {currentStep === 0
+                    ? t('contributeForm.cancel', 'Cancel')
+                    : t('contribute.common.back', 'Back')}
+                </Button>
+
+                <Button type="submit" disabled={isSubmitting} className="flex items-center gap-1.5">
+                  {isSubmitting ? (
+                    t('contribute.common.submitting', 'Submitting…')
+                  ) : isLastStep ? (
+                    <>
+                      {t('contribute.common.submit', 'Submit')} <Send className="w-3.5 h-3.5" />
+                    </>
+                  ) : (
+                    <>
+                      {t('contributeForm.next', 'Next')} <ArrowRight className="w-3.5 h-3.5" />
+                    </>
+                  )}
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+      )}
     </SubmitFormLayout>
   );
 }
