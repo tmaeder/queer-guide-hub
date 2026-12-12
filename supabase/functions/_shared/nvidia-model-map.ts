@@ -86,6 +86,39 @@ function isUnsupportedByNvidia(model: string): boolean {
 }
 
 /**
+ * NVIDIA ids that no longer serve on this account. An env override naming one
+ * is ignored in favour of the built-in default.
+ *
+ * Why this exists: the constant above was moved off the retired super model on
+ * 2026-12-11, yet every strong-tier call kept going to
+ * `nvidia/nemotron-3-super-120b-a12b` and getting HTTP 410. The deployed bundle
+ * carried the new constant, so the old id came from the `NVIDIA_MODEL_STRONG`
+ * secret, which a code change cannot see. Measured over 24h on 2026-12-12: 0
+ * strong-tier calls served by NVIDIA, 2,456 by the Cloudflare 70B fallback.
+ * The router reads a 410 as model_unavailable, so nothing failed and nothing
+ * tripped the breaker; the tier was simply never used.
+ */
+export const RETIRED_NVIDIA_MODELS: ReadonlySet<string> = new Set([
+  'nvidia/nemotron-3-super-120b-a12b', // end of life 2026-10-03, HTTP 410
+  'nvidia/nemotron-nano-3-30b-a3b', // no free endpoint on this account, HTTP 404
+])
+
+const warnedRetired = new Set<string>()
+
+function envModel(key: string, fallback: string): string {
+  const v = Deno.env.get(key)?.trim()
+  if (!v) return fallback
+  if (RETIRED_NVIDIA_MODELS.has(v)) {
+    if (!warnedRetired.has(key)) {
+      warnedRetired.add(key)
+      console.warn(`[nvidia-model-map] ${key}=${v} is retired; using ${fallback}. Clear or update the secret.`)
+    }
+    return fallback
+  }
+  return v
+}
+
+/**
  * Map a caller-supplied model name to an NVIDIA NIM id, or null when NVIDIA
  * must not serve this request.
  *
@@ -95,8 +128,8 @@ function isUnsupportedByNvidia(model: string): boolean {
 export function mapToNvidiaModel(model: string): string | null {
   if (isUnsupportedByNvidia(model)) return null
 
-  const strong = Deno.env.get('NVIDIA_MODEL_STRONG') || NVIDIA_MODEL_STRONG
-  const dflt = Deno.env.get('NVIDIA_MODEL') || NVIDIA_MODEL_DEFAULT
+  const strong = envModel('NVIDIA_MODEL_STRONG', NVIDIA_MODEL_STRONG)
+  const dflt = envModel('NVIDIA_MODEL', NVIDIA_MODEL_DEFAULT)
 
   // An explicit Cloudflare strong-tier id, or the configured CF strong model.
   if (CF_STRONG_IDS.has(model)) return strong
