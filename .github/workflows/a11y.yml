@@ -76,7 +76,7 @@ jobs:
           files=$(gh api "repos/${{ github.repository }}/pulls/${{ github.event.number }}/files" \
             --paginate --jq '.[].filename')
           echo "Changed files:"; echo "$files" | sed 's/^/  /'
-          if echo "$files" | grep -qE '^(src/|e2e/a11y-.*\.spec\.ts$|e2e/focus-visible\.spec\.ts$|eslint\.config\.js$|playwright\.config\.ts$|scripts/a11y-axe-scan\.mjs$|scripts/a11y-routes\.mjs$|\.github/workflows/a11y\.yml$|\.github/actions/setup-playwright/)'; then
+          if echo "$files" | grep -qE '^(src/|e2e/a11y-.*\.spec\.ts$|e2e/focus-visible\.spec\.ts$|eslint\.config\.js$|playwright\.config\.ts$|scripts/a11y-axe-scan\.mjs$|scripts/a11y-routes\.mjs$|\.github/workflows/a11y\.yml$|\.github/actions/setup-playwright/|\.github/actions/local-snapshot-db/|scripts/ci/prepare-local-db\.sh$|scripts/ci/snapshot-fixtures\.mjs$)'; then
             echo "relevant=true" >> "$GITHUB_OUTPUT"
             echo "::notice::Relevant paths changed - running the a11y gate."
           else
@@ -129,7 +129,7 @@ jobs:
           # Pinned to match ci.yml's lint job: on newer node 22.x the eslint
           # flat-config loader crashes with ERR_INTERNAL_ASSERTION while
           # importing the CJS eslint.config.js (nightly reds 2026-07-19..21).
-          node-version: "22.22.2"
+          node-version: '22.22.2'
           cache: npm
           cache-dependency-path: package-lock.json
       - run: npm ci --prefer-offline --no-audit
@@ -146,11 +146,15 @@ jobs:
     needs: [changes, build]
     if: always() && (needs.build.result == 'success' || needs.build.result == 'skipped')
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # 20 -> 30: the local database adds about 3 minutes (start, load, build).
+    timeout-minutes: 30
     env:
       E2E_BASE_URL: ${{ inputs.base_url != '' && inputs.base_url || (github.event_name == 'schedule' && 'https://queer.guide') || 'http://localhost:4173' }}
-      E2E_ADMIN_EMAIL: ${{ secrets.E2E_ADMIN_EMAIL }}
-      E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
+      # The production admin login is only used when the scan runs against
+      # production. Against the local database, the preparation step exports a
+      # local admin as E2E_ADMIN_EMAIL / E2E_ADMIN_PASSWORD instead.
+      PROD_ADMIN_EMAIL: ${{ secrets.E2E_ADMIN_EMAIL }}
+      PROD_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
     steps:
       - name: Skip notice
         if: needs.changes.outputs.relevant != 'true'
@@ -169,14 +173,33 @@ jobs:
           HUSKY: '0'
       - uses: ./.github/actions/setup-playwright
         if: needs.changes.outputs.relevant == 'true'
+      # PRs, the merge queue and pushes test a local build of this commit. That
+      # build now talks to a local Supabase loaded from the nightly production
+      # snapshot instead of to production (as e2e-pr.yml has since 2026-10-23).
+      # Measured 2026-12-12: this workflow's two browser jobs sent about 455,000
+      # requests a day to the production API, roughly 190,000 seconds of
+      # database time, on an instance that was out of CPU. The schedule and a
+      # workflow_dispatch with a base_url still scan the live site.
+      - name: Local snapshot database
+        id: localdb
+        if: needs.changes.outputs.relevant == 'true' && github.event_name != 'schedule' && !inputs.base_url
+        uses: ./.github/actions/local-snapshot-db
+        with:
+          snapshot-key: ${{ secrets.DB_SNAPSHOT_KEY }}
+      - name: Build against the local database
+        if: steps.localdb.outputs.mode == 'local'
+        run: npm run build
+        env:
+          NODE_OPTIONS: --max-old-space-size=8192
+          VITE_BASEMAP_ASSETS_URL: 'https://protomaps-tiles.maeder-tobiassimon.workers.dev/basemaps-assets'
       - name: Download dist
-        if: needs.changes.outputs.relevant == 'true' && needs.build.result == 'success'
+        if: needs.changes.outputs.relevant == 'true' && needs.build.result == 'success' && steps.localdb.outputs.mode != 'local'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: dist
           path: dist/
       - name: Serve dist on :4173
-        if: needs.changes.outputs.relevant == 'true' && needs.build.result == 'success'
+        if: needs.changes.outputs.relevant == 'true' && (needs.build.result == 'success' || steps.localdb.outputs.mode == 'local')
         run: |
           # `vite preview` from the local install (`npm install` above), not a
           # registry fetch at job runtime: a fetch inside the 30s readiness
@@ -192,8 +215,16 @@ jobs:
             sleep 1
           done
           echo "::error::serve did not become ready"; cat serve.log; exit 1
-      - run: npx playwright test e2e/a11y-admin.spec.ts e2e/a11y-events.spec.ts e2e/a11y-header.spec.ts e2e/a11y-dialogs.spec.ts e2e/focus-visible.spec.ts --workers=1
+      - name: Run the a11y specs
         if: needs.changes.outputs.relevant == 'true'
+        env:
+          MODE: ${{ steps.localdb.outputs.mode }}
+        run: |
+          if [ "$MODE" != local ]; then
+            export E2E_ADMIN_EMAIL="$PROD_ADMIN_EMAIL" E2E_ADMIN_PASSWORD="$PROD_ADMIN_PASSWORD"
+          fi
+          echo "backend: ${MODE:-prod}"
+          npx playwright test e2e/a11y-admin.spec.ts e2e/a11y-events.spec.ts e2e/a11y-header.spec.ts e2e/a11y-dialogs.spec.ts e2e/focus-visible.spec.ts --workers=1
       - if: always() && needs.changes.outputs.relevant == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         # Non-blocking: a failure to STORE the report must not fail a job whose
@@ -226,7 +257,8 @@ jobs:
     # was killed at scan 130 on EVERY run, so it never wrote a report and never
     # reached the gate step below. SCAN_CONCURRENCY brings it to roughly a third
     # of that; the cap keeps headroom rather than tracking the new runtime.
-    timeout-minutes: 30
+    # 30 -> 40: the local database adds about 3 minutes (start, load, build).
+    timeout-minutes: 40
     env:
       BASE_URL: ${{ inputs.base_url != '' && inputs.base_url || (github.event_name == 'schedule' && 'https://queer.guide') || 'http://localhost:4173' }}
       # Whole public manifest × desktop+mobile, with the 320px reflow gate
@@ -260,14 +292,33 @@ jobs:
         env:
           HUSKY: '0'
       - uses: ./.github/actions/setup-playwright
+      # PRs, the merge queue and pushes test a local build of this commit. That
+      # build now talks to a local Supabase loaded from the nightly production
+      # snapshot instead of to production (as e2e-pr.yml has since 2026-10-23).
+      # Measured 2026-12-12: this workflow's two browser jobs sent about 455,000
+      # requests a day to the production API, roughly 190,000 seconds of
+      # database time, on an instance that was out of CPU. The schedule and a
+      # workflow_dispatch with a base_url still scan the live site.
+      - name: Local snapshot database
+        id: localdb
+        if: github.event_name != 'schedule' && !inputs.base_url
+        uses: ./.github/actions/local-snapshot-db
+        with:
+          snapshot-key: ${{ secrets.DB_SNAPSHOT_KEY }}
+      - name: Build against the local database
+        if: steps.localdb.outputs.mode == 'local'
+        run: npm run build
+        env:
+          NODE_OPTIONS: --max-old-space-size=8192
+          VITE_BASEMAP_ASSETS_URL: 'https://protomaps-tiles.maeder-tobiassimon.workers.dev/basemaps-assets'
       - name: Download dist
-        if: needs.build.result == 'success'
+        if: needs.build.result == 'success' && steps.localdb.outputs.mode != 'local'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: dist
           path: dist/
       - name: Serve dist on :4173
-        if: needs.build.result == 'success'
+        if: needs.build.result == 'success' || steps.localdb.outputs.mode == 'local'
         run: |
           # `vite preview` from the local install (`npm install` above), not a
           # registry fetch at job runtime: a fetch inside the 30s readiness
@@ -363,7 +414,22 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        route: ['/', '/events', '/venues', '/places', '/news', '/marketplace', '/trips/discover', '/submit', '/cities', '/hotels', '/personalities', '/help', '/pride']
+        route:
+          [
+            '/',
+            '/events',
+            '/venues',
+            '/places',
+            '/news',
+            '/marketplace',
+            '/trips/discover',
+            '/submit',
+            '/cities',
+            '/hotels',
+            '/personalities',
+            '/help',
+            '/pride',
+          ]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7

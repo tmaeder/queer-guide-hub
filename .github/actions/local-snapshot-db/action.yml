@@ -1,0 +1,51 @@
+name: Local snapshot database
+description: >-
+  Start a local Supabase loaded from the nightly production snapshot
+  (db-snapshot.yml), apply this PR's new migrations, and export the local API
+  URL, anon key and a local admin login to the job's environment. The same
+  preparation e2e-pr.yml runs, via scripts/ci/prepare-local-db.sh. Without a
+  snapshot key (forks, Dependabot) it reports mode=prod and changes nothing.
+inputs:
+  snapshot-key:
+    description: secrets.DB_SNAPSHOT_KEY
+    required: true
+  prod-db-url:
+    description: secrets.SUPABASE_DB_URL (only used when rebuild is true)
+    required: false
+    default: ''
+  rebuild:
+    description: '"true" to dump a fresh snapshot instead of restoring last night''s'
+    required: false
+    default: 'false'
+outputs:
+  mode:
+    description: '"local" when the local database is ready, "prod" when it was skipped'
+    value: ${{ steps.db.outputs.mode }}
+runs:
+  using: composite
+  steps:
+    - name: Snapshot cache key
+      id: key
+      shell: bash
+      run: echo "cache_key=$(node scripts/ci/snapshot-fixtures.mjs cache-key)" >> "$GITHUB_OUTPUT"
+    - name: Restore DB snapshot
+      id: snap
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: db-snapshot.tgz.enc
+        key: ${{ steps.key.outputs.cache_key }}
+        restore-keys: |
+          ${{ steps.key.outputs.cache_key }}-
+          db-snapshot-v2-
+    - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3
+      with:
+        version: 2.98.2
+    - name: Prepare the database
+      id: db
+      shell: bash
+      env:
+        KEY: ${{ inputs.snapshot-key }}
+        PROD_DB_URL: ${{ inputs.prod-db-url }}
+        HIT: ${{ steps.snap.outputs.cache-matched-key }}
+        REBUILD: ${{ inputs.rebuild }}
+      run: scripts/ci/prepare-local-db.sh
