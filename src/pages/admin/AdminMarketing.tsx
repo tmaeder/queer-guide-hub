@@ -12,7 +12,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { BarChart3, Handshake, Link2, QrCode, Search, Send, StickyNote } from '@/components/icons';
 import type { LucideIcon } from '@/components/icons';
 import { useFlyerCampaigns, useFlyerScanReport } from '@/hooks/useFlyerCampaigns';
-import type { FlyerCampaign, FlyerDesign } from '@/lib/redirects/flyer';
+import { FLYER_KIND_LABEL, type FlyerCampaign, type FlyerDesign } from '@/lib/redirects/flyer';
 import { cn } from '@/lib/utils';
 
 const DESIGN: Record<FlyerDesign, { label: string; dot: string }> = {
@@ -20,6 +20,10 @@ const DESIGN: Record<FlyerDesign, { label: string; dot: string }> = {
   events: { label: 'Events', dot: 'bg-track-blue' },
   venues: { label: 'Venues', dot: 'bg-track-green' },
   help: { label: 'Help', dot: 'bg-track-yellow' },
+  pride: { label: 'Pride', dot: 'intersection-gradient' },
+  rights: { label: 'Rights', dot: 'bg-track-yellow' },
+  travel: { label: 'Travel', dot: 'bg-track-blue' },
+  shop: { label: 'Shop', dot: 'bg-track-green' },
 };
 
 const MORE_TOOLS: Array<{ label: string; description: string; to: string; icon: LucideIcon }> = [
@@ -143,7 +147,12 @@ export default function AdminMarketing() {
                   row={row}
                   onReprint={() =>
                     setFlyer({
-                      reprint: { shortUrl: row.shortUrl, design: row.design, lang: row.lang },
+                      reprint: {
+                        shortUrl: row.shortUrl,
+                        design: row.design,
+                        kind: row.kind,
+                        lang: row.lang,
+                      },
                     })
                   }
                 />
@@ -241,7 +250,8 @@ function CampaignRow({ row, onReprint }: { row: FlyerCampaign; onReprint: () => 
             {row.spot && <span className="font-normal text-muted-foreground"> · {row.spot}</span>}
           </span>
           <span className="block text-sm text-muted-foreground">
-            {design.label} flyer · {row.lang === 'en' ? 'English' : 'Deutsch'}
+            {design.label} · {FLYER_KIND_LABEL[row.kind]} ·{' '}
+            {row.lang === 'en' ? 'English' : 'Deutsch'}
             {!row.enabled && ' · disabled'}
             <span className="hidden sm:inline">
               {' '}
@@ -260,7 +270,7 @@ function CampaignRow({ row, onReprint }: { row: FlyerCampaign; onReprint: () => 
         variant="outline"
         size="sm"
         onClick={onReprint}
-        aria-label={`Reprint the ${design.label} flyer for ${row.city || row.slug}`}
+        aria-label={`Reprint the ${design.label} ${FLYER_KIND_LABEL[row.kind].toLowerCase()} for ${row.city || row.slug}`}
       >
         Reprint
       </Button>
