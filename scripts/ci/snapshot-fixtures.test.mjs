@@ -29,6 +29,23 @@ test('actual positive browser routes are prioritized, including regex redirects'
   }
 });
 
+test('the a11y route sweep detail pages are in the snapshot too', () => {
+  const slugs = collectFixtureSlugs();
+  for (const slug of [
+    'le-mistral',
+    'kaohsiung-pride-2027',
+    'hankey-s-toys-big-pop-4-sizes-2ab51478',
+    '12807-203758186',
+    'lgl-office',
+    'adams-point',
+    's-o-paulo',
+    'derek-jacobi',
+    'community-resource',
+  ]) {
+    assert(slugs.includes(slug), slug);
+  }
+});
+
 test('fixture discovery reads source without executing it', () => {
   const dir = mkdtempSync(join(tmpdir(), 'snapshot-fixtures-'));
   try {

@@ -13,25 +13,35 @@ const configurationTables = [
 ];
 const literal = (value) => "'" + String(value).replaceAll("'", "''") + "'";
 
+const E2E_DIR = join(repository, 'e2e');
+// The a11y route sweep (a11y.yml) scans these detail pages against the local
+// snapshot database, so their records must be in the snapshot too.
+const A11Y_ROUTES = join(repository, 'scripts', 'a11y-routes.mjs');
+const ROUTE_SLUG =
+  /\/(?:city|country|villages|venues|organizations|events|hotels|tags|news|guides|people|personalities|marketplace\/brands|marketplace)\/([a-z0-9][a-z0-9-]*)/gi;
+
 // Static paths are data, never evaluated JavaScript. Include regex URL fixtures
 // too, e.g. waitForURL(/\/organizations\/supergayunderwear/).
-export function collectFixtureSlugs(directory = join(repository, 'e2e')) {
+export function collectFixtureSlugs(
+  directory = E2E_DIR,
+  extraFiles = directory === E2E_DIR ? [A11Y_ROUTES] : [],
+) {
   const slugs = new Set();
+  function scan(path) {
+    const text = readFileSync(path, 'utf8').replaceAll('\\/', '/');
+    for (const match of text.matchAll(ROUTE_SLUG)) {
+      slugs.add(match[1].toLowerCase());
+    }
+  }
   function visit(dir) {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       const path = join(dir, entry.name);
       if (entry.isDirectory()) visit(path);
-      else if (/\.[cm]?[jt]sx?$/.test(entry.name)) {
-        const text = readFileSync(path, 'utf8').replaceAll('\\/', '/');
-        for (const match of text.matchAll(
-          /\/(?:city|country|villages|venues|organizations|events|hotels|tags|news|guides|people|personalities)\/([a-z0-9][a-z0-9-]*)/gi,
-        )) {
-          slugs.add(match[1].toLowerCase());
-        }
-      }
+      else if (/\.[cm]?[jt]sx?$/.test(entry.name)) scan(path);
     }
   }
   visit(directory);
+  for (const file of extraFiles) scan(file);
   return [...slugs].sort();
 }
 
@@ -155,7 +165,7 @@ export function adminSeedSql() {
     // feedback. /feedback's surface test waits for a vote button on a card.
     'insert into public.community_submissions(id,content_type,data)',
     "values ('00000000-0000-4000-a000-000000004580','feedback',",
-    "'{\"title\":\"CI synthetic feedback\",\"description\":\"Synthetic CI board item.\",\"category\":\"idea\"}')",
+    '\'{"title":"CI synthetic feedback","description":"Synthetic CI board item.","category":"idea"}\')',
     'on conflict(id) do nothing;',
     'insert into public.review_queue(id,entity_type,entity_id,review_type,details,status,created_at)',
     "values ('00000000-0000-4000-a000-000000004576','venue','00000000-0000-4000-a000-000000004575',",

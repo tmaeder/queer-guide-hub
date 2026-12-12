@@ -10,6 +10,7 @@ import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { Button } from '@/components/ui/button';
 import { Lock } from '@/components/icons';
 import { useAuth } from '@/hooks/useAuth';
+import { useLocation } from 'react-router';
 
 interface AuthGateProps {
   title: string;
@@ -23,6 +24,7 @@ export const AuthGate = ({
   children,
 }: AuthGateProps) => {
   const { user } = useAuth();
+  const location = useLocation();
 
   if (!user) {
     return (
@@ -32,7 +34,9 @@ export const AuthGate = ({
           <h4 className="text-3xl font-bold mb-2">{title}</h4>
           <p className="text-muted-foreground mb-6 max-w-md mx-auto">{description}</p>
           <Button asChild>
-            <LocalizedLink to="/auth">Sign In</LocalizedLink>
+            <LocalizedLink to="/auth" state={{ from: `${location.pathname}${location.search}` }}>
+              Sign In
+            </LocalizedLink>
           </Button>
         </div>
       </div>

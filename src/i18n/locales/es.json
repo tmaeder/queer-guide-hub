@@ -9685,5 +9685,70 @@
     "requestToJoin": "Solicitar unirse",
     "join": "Unirse",
     "joining": "Uniéndote…"
+  },
+  "ownership": {
+    "title": "Mis anuncios",
+    "entry": "Reclamar o gestionar anuncio",
+    "claim": "Reclamar anuncio",
+    "intro": "Gestiona tus anuncios tras verificar la propiedad. Abre un anuncio y elige «Reclamar o gestionar anuncio» para solicitar acceso.",
+    "evidenceHelp": "Aporta una fuente oficial que demuestre tu relación con este anuncio. La administración revisará las pruebas antes de permitir cambios. No incluyas contraseñas ni documentos de identidad.",
+    "evidenceUrl": "URL oficial de prueba",
+    "evidenceNotes": "Tu función y cómo podemos verificarla",
+    "submit": "Solicitar verificación",
+    "done": "Guardado correctamente.",
+    "save": "Guardar cambios",
+    "view": "Ver anuncio",
+    "edit": "Editar anuncio",
+    "loading": "Cargando anuncios…",
+    "reload": "Cargar última versión",
+    "editHelp": "Los cambios se publican inmediatamente y quedan registrados. La propiedad no da acceso a otros anuncios ni a herramientas del personal.",
+    "withdraw": "Retirar solicitud",
+    "withdrawConfirm": "¿Retirar la solicitud y eliminar tu acceso de edición?",
+    "confirmWithdraw": "Confirmar retirada",
+    "claimant": "Solicitante",
+    "evidence": "Revisar prueba oficial",
+    "reviewNotes": "Resultado de verificación / motivo",
+    "reviewHelp": "Confirma de forma independiente que la persona controla el anuncio usando sus datos de contacto oficiales. Registra lo verificado. Nunca apruebes tu propia solicitud.",
+    "reviewTitle": "Revisión de propiedad",
+    "reviewEmpty": "No hay solicitudes pendientes ni propietarios verificados.",
+    "empty": "Todavía no has solicitado la propiedad.",
+    "selected": "Anuncio seleccionado",
+    "invalidTarget": "Enlace de anuncio no válido. Abre el anuncio e inténtalo de nuevo.",
+    "accountEmail": "Correo de cuenta verificado",
+    "pages": "Páginas de anuncios",
+    "status": {
+      "pending": "Pendiente de verificación",
+      "verified": "Propietario verificado",
+      "rejected": "Verificación rechazada",
+      "revoked": "Acceso revocado",
+      "withdrawn": "Solicitud retirada"
+    },
+    "decisions": {
+      "verified": "Verificar propietario",
+      "rejected": "Rechazar solicitud",
+      "revoked": "Revocar acceso"
+    },
+    "types": {
+      "organizations": "Organización",
+      "venues": "Local",
+      "events": "Evento",
+      "marketplace_listings": "Producto",
+      "hotels": "Hotel"
+    },
+    "fields": {
+      "name": "Nombre",
+      "title": "Título",
+      "description": "Descripción",
+      "website": "Sitio web",
+      "phone": "Teléfono",
+      "email": "Correo electrónico",
+      "address": "Dirección",
+      "ticket_url": "URL de entradas",
+      "start_date": "Inicio (fecha ISO con zona horaria)",
+      "end_date": "Fin (fecha ISO con zona horaria)",
+      "external_url": "URL del producto",
+      "price": "Precio",
+      "currency": "Moneda"
+    }
   }
 }
