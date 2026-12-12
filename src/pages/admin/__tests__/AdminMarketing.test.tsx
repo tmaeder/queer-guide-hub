@@ -94,10 +94,10 @@ describe('AdminMarketing hub', () => {
 
   it('lists every flyer campaign with where it was handed out and its scans', () => {
     show();
-    const table = screen.getByRole('table');
-    const rows = within(table).getAllByRole('row').slice(1);
+    const section = screen.getByRole('heading', { name: 'Flyer campaigns' }).closest('section')!;
+    const rows = within(section).getAllByRole('listitem');
     expect(rows).toHaveLength(2);
-    expect(rows[0]).toHaveTextContent(/Events.*de.*Zurich.*12/);
+    expect(rows[0]).toHaveTextContent(/Zurich.*Events flyer · Deutsch.*12.*scans/);
     expect(
       screen.getByText(/2 links in 2 cities · 9 QR scans in the last 30 days/),
     ).toBeInTheDocument();
