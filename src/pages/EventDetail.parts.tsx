@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { format } from 'date-fns';
 import { programmeDayOf } from '@/utils/eventProgrammeView';
+import type { CruisePort, CruiseSailing } from '@/lib/cruise';
 import {
   Calendar,
   ArrowLeftRight,
@@ -27,6 +28,7 @@ import {
   ShieldCheck,
   CircleCheck,
   Sparkles,
+  Ship,
 } from '@/components/icons';
 import { EntitySocialLinks } from '@/components/entity/EntitySocialLinks';
 import { buildProfileUrl } from '@/lib/social/registry';
@@ -514,14 +516,30 @@ export function eventStatusLabel(event: EventWithRelations): string | undefined 
 export function eventVenueText(
   event: EventWithRelations,
   cityName: string | null | undefined,
+  shipName?: string | null,
 ): string | null {
   const name = event.venue_name?.trim();
   if (!name) return null;
   const norm = (v: string) => v.trim().toLocaleLowerCase();
+  // A cruise import may put the SHIP in venue_name. A ship is not a place
+  // to travel to, so it is shown as the ship, not beside a map pin.
+  if (shipName?.trim() && norm(shipName) === norm(name)) return null;
   const cities = [cityName, event.cities?.name, event.city].filter((c): c is string =>
     Boolean(c && c.trim()),
   );
   return cities.some((c) => norm(c) === norm(name)) ? null : name;
+}
+
+/**
+ * The port a cruise sails from: the first called port with a city. For a
+ * cruise this, not the ship, is the answer to "how do I get there".
+ */
+export function cruiseEmbarkationPort(
+  sailing: CruiseSailing | null | undefined,
+): CruisePort | null {
+  if (!sailing?.ports?.length) return null;
+  const ordered = [...sailing.ports].sort((a, b) => a.seq - b.seq);
+  return ordered.find((p) => !p.is_sea_day && p.city) ?? null;
 }
 
 export function EventMasthead({
@@ -1192,8 +1210,13 @@ export function hasWhoIsGoingContent(
 /* Where — map, venue contact, organizer, safety                       */
 /* ------------------------------------------------------------------ */
 
-export function hasEventWhereContent(event: EventWithRelations): boolean {
+export function hasEventWhereContent(
+  event: EventWithRelations,
+  sailing?: CruiseSailing | null,
+): boolean {
   return Boolean(
+    cruiseEmbarkationPort(sailing) ||
+    sailing?.ship_name ||
     event.venues?.name ||
     event.venue_name ||
     event.address?.trim() ||
@@ -1209,24 +1232,42 @@ interface WhereProps {
    *  without it this prop was the single baselined TS2322 on the event page. */
   venueRef: RefObject<HTMLDivElement | null>;
   onOrganizerClick: (organizer: string) => void;
+  /** The cruise sailing, when the event is a cruise with one. */
+  sailing?: CruiseSailing | null;
 }
 
-export function EventWhere({ event, venueRef, onOrganizerClick }: WhereProps) {
+export function EventWhere({ event, venueRef, onOrganizerClick, sailing }: WhereProps) {
   const visitedLookup = useVisitedPlaceLookup();
   const lat = event.latitude ?? event.venues?.latitude;
   const lng = event.longitude ?? event.venues?.longitude;
   const { t } = useTranslation();
   const address = event.venues?.address?.trim() || event.address?.trim() || null;
-  const hasNamedVenue = Boolean(event.venues?.name || event.venue_name);
+  const embark = cruiseEmbarkationPort(sailing);
+  const shipName = sailing?.ship_name?.trim() || null;
+  const venueText = eventVenueText(event, event.cities?.name ?? event.city ?? null, shipName);
+  const hasNamedVenue = Boolean(event.venues?.name || venueText);
   const hasMap =
-    (hasNamedVenue || Boolean(address)) && typeof lat === 'number' && typeof lng === 'number';
-  const destination = hasMap
-    ? `${lat},${lng}`
-    : address
-      ? [address, event.cities?.name || event.city, event.countries?.name || event.country]
-          .filter(Boolean)
-          .join(', ')
-      : null;
+    !embark &&
+    (hasNamedVenue || Boolean(address)) &&
+    typeof lat === 'number' &&
+    typeof lng === 'number';
+  const destination = embark?.city
+    ? [embark.city.name, embark.country?.name].filter(Boolean).join(', ')
+    : hasMap
+      ? `${lat},${lng}`
+      : address
+        ? [address, event.cities?.name || event.city, event.countries?.name || event.country]
+            .filter(Boolean)
+            .join(', ')
+        : null;
+  const embarkTime = embark?.depart_time ? embark.depart_time.slice(0, 5) : null;
+  const embarkDate = embark?.port_date ? new Date(`${embark.port_date}T00:00:00`) : null;
+  const embarkWhen = [
+    embarkDate && !Number.isNaN(embarkDate.getTime()) ? format(embarkDate, 'd MMM yyyy') : null,
+    embarkTime,
+  ]
+    .filter(Boolean)
+    .join(', ');
   const org = event.organizer;
   const handles = org?.organizer_handles ?? {};
 
@@ -1309,15 +1350,43 @@ export function EventWhere({ event, venueRef, onOrganizerClick }: WhereProps) {
             href={`/venues/${event.venues.slug ?? event.venues.id}`}
             actionLabel="Open venue"
           />
+        ) : embark?.city ? (
+          <div className="flex items-start gap-2" data-testid="cruise-embarkation">
+            <MapPin size={16} className="mt-0.5 shrink-0 text-muted-foreground" />
+            <p className="text-sm">
+              <span className="text-muted-foreground">
+                {t('events.detail.embarkation', 'Embarkation')}:{' '}
+              </span>
+              {embark.city.slug ? (
+                <LocalizedLink to={`/city/${embark.city.slug}`} className="font-medium">
+                  {embark.city.name}
+                </LocalizedLink>
+              ) : (
+                <span className="font-medium">{embark.city.name}</span>
+              )}
+              {embark.country?.name ? `, ${embark.country.name}` : ''}
+              {embarkWhen ? <span className="text-muted-foreground"> · {embarkWhen}</span> : null}
+            </p>
+          </div>
         ) : (
-          eventVenueText(event, event.cities?.name ?? event.city ?? null) && (
+          venueText && (
             <div className="flex items-start gap-2">
               <MapPin size={16} className="mt-0.5 shrink-0 text-muted-foreground" />
-              <p className="text-sm font-medium">
-                {eventVenueText(event, event.cities?.name ?? event.city ?? null)}
-              </p>
+              <p className="text-sm font-medium">{venueText}</p>
             </div>
           )
+        )}
+        {shipName && (
+          <div className="flex items-start gap-2" data-testid="cruise-ship">
+            <Ship size={16} className="mt-0.5 shrink-0 text-muted-foreground" />
+            <p className="text-sm">
+              <span className="text-muted-foreground">{t('events.detail.ship', 'Ship')}: </span>
+              <span className="font-medium">{shipName}</span>
+              {sailing?.cruise_line ? (
+                <span className="text-muted-foreground"> · {sailing.cruise_line}</span>
+              ) : null}
+            </p>
+          </div>
         )}
         {!event.venues && address && <p className="text-13 text-muted-foreground">{address}</p>}
         <div className="flex flex-wrap gap-2">

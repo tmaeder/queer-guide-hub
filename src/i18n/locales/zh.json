@@ -1735,6 +1735,8 @@
     "peopleYouMayKnow": "[ZH] People you may know",
     "detail": {
       "timePending": "时间待定",
+      "embarkation": "登船",
+      "ship": "船舶",
       "eyebrow": "[ZH] Event",
       "sections": "[ZH] Sections",
       "section": {

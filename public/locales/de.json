@@ -1918,6 +1918,8 @@
     "peopleYouMayKnow": "[DE] People you may know",
     "detail": {
       "timePending": "Uhrzeit folgt",
+      "embarkation": "Einschiffung",
+      "ship": "Schiff",
       "eyebrow": "[DE] Event",
       "sections": "[DE] Sections",
       "section": {

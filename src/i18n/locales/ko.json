@@ -1735,6 +1735,8 @@
     "peopleYouMayKnow": "알아둘 만한 사람들",
     "detail": {
       "timePending": "시간은 추후 안내",
+      "embarkation": "승선",
+      "ship": "선박",
       "eyebrow": "이벤트",
       "sections": "섹션",
       "section": {

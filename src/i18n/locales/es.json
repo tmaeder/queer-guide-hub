@@ -1735,6 +1735,8 @@
     "peopleYouMayKnow": "[ES] People you may know",
     "detail": {
       "timePending": "Horario por anunciar",
+      "embarkation": "Embarque",
+      "ship": "Barco",
       "eyebrow": "[ES] Event",
       "sections": "[ES] Sections",
       "section": {

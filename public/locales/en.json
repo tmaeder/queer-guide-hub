@@ -1025,6 +1025,8 @@
     "peopleYouMayKnow": "People you may know",
     "detail": {
       "timePending": "Time to be announced",
+      "embarkation": "Embarkation",
+      "ship": "Ship",
       "eyebrow": "Event",
       "sections": "Sections",
       "section": {
