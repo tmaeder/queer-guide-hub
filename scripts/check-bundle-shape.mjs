@@ -167,12 +167,19 @@ if (closureKb > ENTRY_CLOSURE_LIMIT_KB) {
 
 // Measured after moving homepage geometry and closed menus off common startup:
 // ~739KB raw / 198KB Brotli. Guard transfer cost as well as parsed code size.
+// Raw raised 800 -> 840KB on 2026-12-12: the chunk inlines src/i18n/locales/en.json
+// by design (English never waits on a locale fetch), so translating hardcoded
+// UI strings grows it (809KB / 216KB Brotli after the profile pages moved onto
+// t()). That is string data, not code; the Brotli budget, which is what the
+// visitor downloads, is unchanged.
+const STARTUP_RAW_KB = 840;
+const STARTUP_BROTLI_KB = 230;
 for (const file of files.filter((name) => /^app-startup-.*\.js$/.test(name))) {
   const source = readFileSync(join(dist, file));
   const compressed = brotliCompressSync(source).length;
-  if (source.length > 800 * 1024 || compressed > 230 * 1024) {
+  if (source.length > STARTUP_RAW_KB * 1024 || compressed > STARTUP_BROTLI_KB * 1024) {
     console.error(
-      `::error::Startup ${file} exceeds 800KB raw / 230KB Brotli (${Math.round(source.length / 1024)}KB / ${Math.round(compressed / 1024)}KB)`,
+      `::error::Startup ${file} exceeds ${STARTUP_RAW_KB}KB raw / ${STARTUP_BROTLI_KB}KB Brotli (${Math.round(source.length / 1024)}KB / ${Math.round(compressed / 1024)}KB)`,
     );
     failed = true;
   }

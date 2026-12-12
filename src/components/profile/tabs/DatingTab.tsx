@@ -1,5 +1,7 @@
 import { useDatingProfile } from '@/hooks/useDatingMatching';
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { useIntimateProfile, useMyIntimateProfile } from '@/hooks/useIntimateProfile';
 import {
   useIntimateMatches,
@@ -21,7 +23,11 @@ import { useKinkVisibleList } from '@/hooks/useKinkVisibleList';
 import { hankyMatches } from '@/lib/intimate/hankyChecks';
 
 /** Stored values are slugs ("vers-top"); show them as words ("Vers top"). */
-const word = (s: string) => (s.charAt(0).toUpperCase() + s.slice(1)).replace(/-/g, ' ');
+const word = (s: string) => (s.charAt(0).toUpperCase() + s.slice(1)).replace(/[-_]/g, ' ');
+
+/** A vocabulary slug in the page language, shared with the intimate settings chips. */
+const optionWord = (t: TFunction, s: string) =>
+  t(`settings.intimate.options.${s}`, { defaultValue: word(s) });
 
 function Panel({
   title,
@@ -47,6 +53,7 @@ function Panel({
 }
 
 function Chips({ label, values }: { label: string; values: string[] }) {
+  const { t } = useTranslation();
   return (
     <div className="flex flex-col gap-2">
       <p className="text-2xs uppercase tracking-wide text-muted-foreground">{label}</p>
@@ -54,7 +61,7 @@ function Chips({ label, values }: { label: string; values: string[] }) {
         {values.map((v) => (
           <li key={v}>
             <Badge variant="secondary" className="rounded-badge">
-              {word(v)}
+              {optionWord(t, v)}
             </Badge>
           </li>
         ))}
@@ -78,6 +85,7 @@ export function DatingTab({
   isOwnProfile: boolean;
   displayName?: string | null;
 }) {
+  const { t } = useTranslation();
   const { data: datingProfile } = useDatingProfile(userId);
   const { data: profile } = useIntimateProfile(
     isOwnProfile || datingProfile?.intimate_visible ? userId : undefined,
@@ -96,8 +104,14 @@ export function DatingTab({
     if (!datingProfile || isOwnProfile) return null;
     return (
       <Panel
-        title={`Interested in ${displayName || 'this member'}?`}
-        description="Meets mutual requirements. A match is an invitation to talk, never consent to an activity."
+        title={t('profile.dating.interested', {
+          name: displayName || t('profile.dating.thisMember', { defaultValue: 'this member' }),
+          defaultValue: `Interested in ${displayName || 'this member'}?`,
+        })}
+        description={t('profile.dating.meetsRequirements', {
+          defaultValue:
+            'Meets mutual requirements. A match is an invitation to talk, never consent to an activity.',
+        })}
       >
         <LikePassActions
           onLike={() => like.mutate(userId)}
@@ -112,7 +126,7 @@ export function DatingTab({
   }
 
   const matched = matches.some((m) => m.other_id === userId);
-  const name = displayName || 'this member';
+  const name = displayName || t('profile.dating.thisMember', { defaultValue: 'this member' });
 
   const GPicto = profile.genital_pictogram_key
     ? getGenitalPictogramSet(profile.genitalia)[profile.genital_pictogram_key]
@@ -126,12 +140,21 @@ export function DatingTab({
 
   const facts = (
     [
-      ['Age', profile.age_band],
-      ['Build', profile.body_type ? word(profile.body_type) : null],
-      ['Height', profile.height_cm ? `${profile.height_cm} cm` : null],
-      ['Role', profile.role?.length ? profile.role.map(word).join(', ') : null],
+      [t('profile.dating.age', { defaultValue: 'Age' }), profile.age_band],
       [
-        'Size',
+        t('profile.dating.build', { defaultValue: 'Build' }),
+        profile.body_type ? optionWord(t, profile.body_type) : null,
+      ],
+      [
+        t('profile.dating.height', { defaultValue: 'Height' }),
+        profile.height_cm ? `${profile.height_cm} cm` : null,
+      ],
+      [
+        t('profile.dating.role', { defaultValue: 'Role' }),
+        profile.role?.length ? profile.role.map((r) => optionWord(t, r)).join(', ') : null,
+      ],
+      [
+        t('profile.dating.size', { defaultValue: 'Size' }),
         profile.size_cm
           ? `${profile.size_cm} cm${profile.erection_angle_deg !== null ? ` · ${profile.erection_angle_deg}°` : ''}`
           : null,
@@ -150,16 +173,20 @@ export function DatingTab({
       {isOwnProfile && (
         <div className="flex flex-wrap items-center justify-between gap-4">
           <p className="text-muted-foreground">
-            This is how other members see your dating profile.
+            {t('profile.dating.ownHint', {
+              defaultValue: 'This is how other members see your dating profile.',
+            })}
           </p>
           <Button variant="outline" size="sm" asChild>
-            <LocalizedLink to="/settings/dating">Edit dating profile</LocalizedLink>
+            <LocalizedLink to="/settings/dating">
+              {t('profile.dating.edit', { defaultValue: 'Edit dating profile' })}
+            </LocalizedLink>
           </Button>
         </div>
       )}
 
       {hasGlance ? (
-        <Panel title="At a glance">
+        <Panel title={t('profile.dating.atAGlance', { defaultValue: 'At a glance' })}>
           <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
             {pictos.length > 0 && (
               <div aria-hidden="true" className="flex shrink-0 gap-2">
@@ -181,17 +208,29 @@ export function DatingTab({
               </dl>
             )}
           </div>
-          {into.length > 0 && <Chips label="Into" values={into} />}
-          {safer.length > 0 && <Chips label="Safer sex" values={safer} />}
+          {into.length > 0 && (
+            <Chips label={t('profile.dating.into', { defaultValue: 'Into' })} values={into} />
+          )}
+          {safer.length > 0 && (
+            <Chips
+              label={t('profile.dating.saferSex', { defaultValue: 'Safer sex' })}
+              values={safer}
+            />
+          )}
         </Panel>
       ) : (
         !isOwnProfile && (
-          <p className="text-muted-foreground">{name} hasn’t filled in a dating profile yet.</p>
+          <p className="text-muted-foreground">
+            {t('profile.dating.notFilled', {
+              name,
+              defaultValue: `${name} hasn’t filled in a dating profile yet.`,
+            })}
+          </p>
         )
       )}
 
       {hasHanky && (
-        <Panel title="Hanky code">
+        <Panel title={t('profile.dating.hanky', { defaultValue: 'Hanky code' })}>
           <HankyWorn
             signals={hanky}
             matching={
@@ -207,17 +246,28 @@ export function DatingTab({
           no dating details gets the message above, not a commitment prompt. */}
       {!isOwnProfile && (matched || hasGlance || hasHanky) && (
         <Panel
-          title={matched ? `You and ${name} matched` : `Interested in ${name}?`}
+          title={
+            matched
+              ? t('profile.dating.matched', { name, defaultValue: `You and ${name} matched` })
+              : t('profile.dating.interested', { name, defaultValue: `Interested in ${name}?` })
+          }
           description={
             matched
-              ? 'You both liked each other. Say hello.'
-              : 'Like them. If they like you back, it’s a match and you both see it in your matches.'
+              ? t('profile.dating.matchedHint', {
+                  defaultValue: 'You both liked each other. Say hello.',
+                })
+              : t('profile.dating.likeHint', {
+                  defaultValue:
+                    'Like them. If they like you back, it’s a match and you both see it in your matches.',
+                })
           }
         >
           <div className="flex flex-wrap items-center gap-2">
             {matched ? (
               <Button asChild>
-                <LocalizedLink to="/messages?filter=matches">Message</LocalizedLink>
+                <LocalizedLink to="/messages?filter=matches">
+                  {t('profile.dating.message', { defaultValue: 'Message' })}
+                </LocalizedLink>
               </Button>
             ) : (
               <LikePassActions
@@ -234,19 +284,29 @@ export function DatingTab({
       )}
 
       <Panel
-        title="Kink list"
+        title={t('profile.dating.kinkList', { defaultValue: 'Kink list' })}
         description={
           isOwnProfile
-            ? 'Each category shows to the people you chose in your checklist.'
+            ? t('profile.dating.kinkOwn', {
+                defaultValue: 'Each category shows to the people you chose in your checklist.',
+              })
             : hasKinks
-              ? `What ${name} shares with you.`
-              : `${name} hasn’t shared their kink list with you. Share yours, or ask to compare: compare shows only what you both like.`
+              ? t('profile.dating.kinkShared', {
+                  name,
+                  defaultValue: `What ${name} shares with you.`,
+                })
+              : t('profile.dating.kinkNotShared', {
+                  name,
+                  defaultValue: `${name} hasn’t shared their kink list with you. Share yours, or ask to compare: compare shows only what you both like.`,
+                })
         }
       >
         <KinkVisibleList ownerId={userId} />
         {isOwnProfile && !hasKinks && (
           <Button variant="outline" size="sm" className="self-start" asChild>
-            <LocalizedLink to="/tools/checklist">Fill in your checklist</LocalizedLink>
+            <LocalizedLink to="/tools/checklist">
+              {t('profile.dating.fillChecklist', { defaultValue: 'Fill in your checklist' })}
+            </LocalizedLink>
           </Button>
         )}
         {!isOwnProfile && <KinkPeerActions otherId={userId} otherName={displayName} />}

@@ -2220,7 +2220,8 @@
       "activity": "활동",
       "dating": "데이팅",
       "groups": "그룹",
-      "friends": "친구"
+      "friends": "친구",
+      "posts": "게시물"
     },
     "share": "프로필 공유",
     "report": "프로필 신고",
@@ -2344,6 +2345,265 @@
       "countMany": "친구 {{count}}명.",
       "noneListed": "표시할 친구가 없습니다.",
       "previewNote": "다른 사람에게는 자기 친구를 보여주는 친구만 표시됩니다."
+    },
+    "social": {
+      "friends_one": "친구",
+      "friends_other": "친구",
+      "groups_one": "그룹",
+      "groups_other": "그룹",
+      "posts_one": "게시물",
+      "posts_other": "게시물",
+      "mutual": "공통 {{count}}명",
+      "summary": "커뮤니티 요약"
+    },
+    "trustTier": {
+      "aria": "신뢰 등급: {{label}}. {{description}}",
+      "visitor": {
+        "label": "방문자",
+        "description": "로그인한 회원. 등급은 기여도를 반영하며 신원 확인이 아닙니다."
+      },
+      "local": {
+        "label": "로컬",
+        "description": "승인된 제출이나 안전 신호를 기여했습니다."
+      },
+      "scout": {
+        "label": "스카우트",
+        "description": "신뢰할 수 있는 기여자. 직접 방문한 장소를 표시할 수 있습니다."
+      },
+      "steward": {
+        "label": "스튜어드",
+        "description": "검토된 기여는 모더레이션을 빠르게 통과합니다."
+      },
+      "guardian": {
+        "label": "가디언",
+        "description": "운영진이 부여. 새 기능을 먼저 이용할 수 있습니다."
+      }
+    },
+    "page": {
+      "metaTitle": "프로필",
+      "shareTitle": "{{name}} 님의 프로필",
+      "shareTitleAnon": "queer.guide 프로필",
+      "shareText": "queer.guide의 {{name}} 님",
+      "shareTextAnon": "queer.guide의 프로필",
+      "linkCopied": "링크를 복사했습니다",
+      "linkCopiedBody": "프로필 링크를 클립보드에 복사했습니다",
+      "shareThis": "이 프로필 공유",
+      "notFound": "프로필을 찾을 수 없습니다",
+      "notFoundBody": "이 사용자 프로필은 존재하지 않거나 삭제되었습니다.",
+      "memberFallback": "회원",
+      "joined": "{{date}} 가입",
+      "lockedFriends": "이 프로필의 나머지는 친구에게만 표시됩니다.",
+      "lockedPrivate": "이 프로필의 나머지는 비공개입니다.",
+      "private": "비공개 프로필",
+      "privateBody": "이 사용자는 프로필을 비공개로 설정했습니다.",
+      "backToDirectory": "목록으로 돌아가기",
+      "anonymous": "익명 사용자"
+    },
+    "relationship": {
+      "unblock": "차단 해제",
+      "cancelRequest": "요청 취소",
+      "accept": "수락",
+      "reject": "거절",
+      "friends": "친구",
+      "unfriend": "친구 끊기",
+      "block": "차단",
+      "addFriend": "친구 추가",
+      "sendRequest": "친구 요청 보내기",
+      "blockUser": "사용자 차단"
+    },
+    "viewAs": {
+      "groupLabel": "프로필 보기 기준",
+      "label": "보기 기준",
+      "lens": {
+        "you": "나",
+        "community": "커뮤니티",
+        "public": "전체 공개"
+      }
+    },
+    "avatarAlt": "사용자 아바타",
+    "links": {
+      "onPlatform": "{{platform}}의 {{name}} 님",
+      "sensitive": "민감한 콘텐츠, 18세 이상",
+      "verified": "인증된 계정",
+      "selfLinked": "본인이 연결한 계정",
+      "label": "링크"
+    },
+    "about": {
+      "empty": "아직 소개가 없습니다.",
+      "addDetails": "정보 추가",
+      "or": "또는",
+      "identity": "정체성",
+      "title": "소개",
+      "edit": "편집",
+      "work": "직업",
+      "studied": "학력",
+      "speaks": "사용 언어",
+      "gender": "젠더",
+      "orientation": "성적 지향",
+      "relationship": "연애 상태",
+      "website": "웹사이트",
+      "phone": "전화",
+      "into": "관심사",
+      "editIdentity": "정체성 편집",
+      "whoCanSee": "공개 범위",
+      "adminAccess": "관리자 접근",
+      "adminNotice": "관리자 접근: 이 민감한 정보는 보안 준수를 위해 기록 및 모니터링됩니다."
+    },
+    "activity": {
+      "empty": "아직 활동이 없습니다.",
+      "title": "최근 활동",
+      "points": "+{{count}}점",
+      "justNow": "방금",
+      "events": {
+        "venue_checkin": "장소에 체크인",
+        "venue_first_visit_bonus": "새 장소 발견",
+        "marketplace_favorite_added": "마켓플레이스 상품 저장",
+        "marketplace_review_posted": "마켓플레이스 리뷰 작성",
+        "marketplace_guide_completed": "마켓플레이스 가이드 완료",
+        "profile_completion_milestone": "프로필 마일스톤",
+        "profile_field_filled": "프로필 항목 작성",
+        "contribution_submission_accepted": "제출이 승인됨",
+        "contribution_endorsement_received": "추천을 받음",
+        "group_joined": "그룹 가입",
+        "group_post_created": "그룹에 게시",
+        "social_friend_accepted": "새 친구 연결",
+        "event_rsvp": "이벤트 참석 응답",
+        "trip_created": "여행 시작"
+      }
+    },
+    "gaps": {
+      "later": "나중에",
+      "username": {
+        "title": "@사용자 이름 정하기",
+        "body": "멘션과 프로필 링크에 쓰이는 고정 핸들입니다.",
+        "cta": "지금 정하기"
+      },
+      "avatar": {
+        "title": "나만의 아바타 만들기",
+        "body": "기본 아바타가 설정되어 있습니다. 사진을 업로드하거나 가져오거나 직접 만들 수 있습니다.",
+        "cta": "아바타 선택"
+      },
+      "pronouns": {
+        "title": "대명사 추가",
+        "body": "선택 사항이며 30초면 됩니다. 누구에게 보일지 직접 정할 수 있습니다.",
+        "cta": "대명사 추가"
+      },
+      "travel": {
+        "title": "여행 맞춤 설정",
+        "body": "예산, 안전, 관심사를 설정하면 여행과 장소가 나에게 맞게 정렬됩니다.",
+        "cta": "설정하기"
+      }
+    },
+    "bodyCard": {
+      "build": "체형",
+      "height": "키",
+      "weight": "체중",
+      "top": "상의",
+      "trousers": "바지",
+      "shoes": "신발",
+      "underwear": "속옷",
+      "title": "체형 및 사이즈"
+    },
+    "contributions": {
+      "hidden": "이 공개 범위에서는 기여가 숨겨집니다.",
+      "privacySettings": "개인정보 설정",
+      "onlyYou": "나에게만 표시됩니다.",
+      "watchesHint": "새 콘텐츠를 가져오기 위해 다시 확인하는 사이트입니다. 나에게만 표시됩니다.",
+      "stars": "별 5개 중 {{rating}}개",
+      "noReviews": "아직 리뷰가 없습니다.",
+      "kindVenue": "장소",
+      "kindMarketplace": "마켓플레이스",
+      "reviews": "리뷰",
+      "submissions": "제출",
+      "watches": "모니터링 중인 사이트"
+    },
+    "watches": {
+      "everyWeeks": "{{count}}주마다",
+      "everyDays": "{{count}}일마다",
+      "everyHours": "{{count}}시간마다",
+      "everyMinutes": "{{count}}분마다",
+      "loading": "모니터링 중인 사이트 불러오는 중",
+      "empty": "아직 모니터링 중인 사이트가 없습니다. 제출 페이지에서 링크를 스캔한 뒤 “이 사이트 모니터링”을 선택하면 새 콘텐츠를 자동으로 가져옵니다.",
+      "checked": "{{date}} 확인",
+      "notChecked": "아직 확인 안 됨",
+      "imported": "{{count}}개 가져옴",
+      "pause": "모니터링 일시 중지",
+      "resume": "모니터링 재개",
+      "remove": "모니터링 삭제",
+      "removeFailed": "모니터링을 삭제하지 못했습니다"
+    },
+    "travel": {
+      "private": "이 여행 기록은 비공개입니다.",
+      "unknownCity": "알 수 없는 도시",
+      "planTrip": "여행 계획하기",
+      "atlas": "아틀라스",
+      "badges": "배지",
+      "heatmap": "연간 히트맵",
+      "fromTrips": "내 여행에서",
+      "tripFallback": "여행",
+      "fromTrip": "여행: {{title}}",
+      "cityCompletion": "도시 달성도",
+      "shareNote": "다른 사람에게는 위 설정에서 공유한 통계만 표시됩니다.",
+      "saveNudge_one": "{{count}}곳을 저장했습니다. 여행으로 만들어 보세요.",
+      "saveNudge_other": "{{count}}곳을 저장했습니다. 여행으로 만들어 보세요.",
+      "saved": "저장됨",
+      "allSaved": "저장한 항목 전체",
+      "nothingSaved": "아직 저장한 항목이 없습니다.",
+      "savedKind": {
+        "venues": "장소",
+        "events": "이벤트",
+        "cities": "도시",
+        "shop": "쇼핑",
+        "news": "뉴스"
+      },
+      "preferences": "여행 선호 설정",
+      "visibility": "여행 공개 범위"
+    },
+    "dating": {
+      "thisMember": "이 회원",
+      "interested": "{{name}} 님에게 관심이 있나요?",
+      "meetsRequirements": "서로의 조건을 충족합니다. 매치는 대화를 위한 초대일 뿐, 어떤 행위에 대한 동의가 아닙니다.",
+      "age": "나이",
+      "build": "체형",
+      "height": "키",
+      "role": "포지션",
+      "size": "사이즈",
+      "ownHint": "다른 회원에게는 내 데이팅 프로필이 이렇게 보입니다.",
+      "edit": "데이팅 프로필 편집",
+      "atAGlance": "한눈에 보기",
+      "into": "좋아하는 것",
+      "saferSex": "안전한 섹스",
+      "notFilled": "{{name}} 님은 아직 데이팅 프로필을 작성하지 않았습니다.",
+      "hanky": "행키 코드",
+      "matched": "{{name}} 님과 매치되었습니다",
+      "matchedHint": "서로 좋아요를 눌렀습니다. 인사해 보세요.",
+      "likeHint": "좋아요를 눌러 보세요. 상대도 좋아요를 누르면 매치가 되어 둘 다 매치 목록에서 볼 수 있습니다.",
+      "message": "메시지",
+      "kinkList": "킨크 리스트",
+      "kinkOwn": "각 카테고리는 체크리스트에서 선택한 사람에게만 표시됩니다.",
+      "kinkShared": "{{name}} 님이 나와 공유한 내용입니다.",
+      "kinkNotShared": "{{name}} 님은 킨크 리스트를 나와 공유하지 않았습니다. 내 리스트를 공유하거나 비교를 요청해 보세요. 비교에서는 둘 다 좋아하는 것만 표시됩니다.",
+      "fillChecklist": "체크리스트 작성하기"
+    },
+    "groups": {
+      "hidden": "이 공개 범위에서는 그룹이 숨겨집니다.",
+      "countNone": "공개 그룹에 가입하지 않았습니다.",
+      "countOne": "1개 그룹의 회원입니다.",
+      "countMany": "{{count}}개 그룹의 회원입니다.",
+      "ownEmptyTitle": "아직 가입한 그룹이 없습니다",
+      "emptyTitle": "아직 그룹이 없습니다",
+      "ownEmptyDescription": "나에게 맞는 커뮤니티를 찾아보세요.",
+      "emptyDescription": "이 회원은 공개 그룹에 가입하지 않았습니다.",
+      "find": "그룹 찾기",
+      "manage": "내 그룹 관리"
+    },
+    "privacySettings": "개인정보 설정",
+    "posts": {
+      "latest": "최신 게시물",
+      "all": "전체 게시물",
+      "hidden": "이 공개 범위에서는 게시물이 숨겨집니다.",
+      "privacy": "개인정보 설정",
+      "openFeed": "커뮤니티 피드 열기"
     }
   },
   "groups": {
@@ -4539,7 +4799,68 @@
       "hide": "숨기기(데이터 유지)",
       "show": "프로필 표시",
       "unsavedLabel": "친밀 프로필",
-      "saveFailed": "친밀한 프로필을 저장하지 못했습니다: {{reason}}"
+      "saveFailed": "친밀한 프로필을 저장하지 못했습니다: {{reason}}",
+      "fields": {
+        "aboutMe": "자기소개 (선택)",
+        "aboutMePlaceholder": "자신에 대해 몇 줄 적어 주세요.",
+        "lookingFor": "찾는 것 (선택)",
+        "lookingForPlaceholder": "지금 무엇에 끌리나요?",
+        "sizeCm": "크기 (cm)",
+        "heightCm": "키 (cm)",
+        "notSet": "설정 안 함",
+        "ageBand": "연령대",
+        "angle": "각도 {{label}}",
+        "selectOne": "하나 선택"
+      },
+      "options": {
+        "penis": "페니스",
+        "vagina": "질",
+        "intersex": "인터섹스",
+        "prefer_not_to_say": "밝히고 싶지 않음",
+        "slim": "마른",
+        "average": "보통",
+        "athletic": "운동형",
+        "muscular": "근육형",
+        "bear": "곰",
+        "chub": "통통",
+        "twink": "트윙크",
+        "otter": "오터",
+        "top": "Top",
+        "bottom": "Bottom",
+        "vers": "Vers",
+        "vers-top": "Vers-top",
+        "vers-bottom": "Vers-bottom",
+        "side": "Side",
+        "switch": "Switch",
+        "dom": "Dom",
+        "sub": "Sub",
+        "oral": "Oral",
+        "anal": "Anal",
+        "kissing": "키스",
+        "fisting": "Fisting",
+        "rimming": "Rimming",
+        "toys": "토이",
+        "roleplay": "롤플레이",
+        "public": "야외",
+        "group": "그룹",
+        "cuddling": "포옹",
+        "massage": "마사지",
+        "sensual": "관능적",
+        "rough": "거친",
+        "bondage": "Bondage",
+        "spanking": "Spanking",
+        "leather": "가죽",
+        "rubber": "러버",
+        "edging": "Edging",
+        "tantra": "Tantra",
+        "tickling": "간지럼",
+        "condoms_always": "항상 콘돔",
+        "condoms_sometimes": "가끔 콘돔",
+        "prep": "PrEP",
+        "doxypep": "DoxyPEP",
+        "undetectable": "미검출",
+        "tested_recently": "최근 검사"
+      }
     },
     "body": {
       "loading": "신체 프로필을 불러오는 중",
@@ -6093,7 +6414,73 @@
   },
   "status": {
     "lookingFor": "찾고 있는 것",
-    "lookingForHint": "추천 순위에 반영돼요. 프로필에는 표시되지 않아요."
+    "lookingForHint": "추천 순위에 반영돼요. 프로필에는 표시되지 않아요.",
+    "availability": {
+      "chat": "채팅 가능",
+      "coffee": "커피",
+      "meet": "만남",
+      "advice": "조언 필요",
+      "venue-buddy": "장소 동행",
+      "event-buddy": "이벤트 동행",
+      "open-to-msg": "메시지 환영"
+    },
+    "picker": {
+      "title": "상태 설정",
+      "description": "아래에서 공개 대상을 고르기 전까지는 나만 볼 수 있어요.",
+      "pickEmoji": "이모지 선택",
+      "changeEmoji": "이모지: {{emoji}}. 변경",
+      "text": "상태 텍스트",
+      "textPlaceholder": "지금 뭐 하고 있나요?",
+      "removeText": "상태 텍스트와 이모지 지우기",
+      "clearAfter": "지우기 시점",
+      "clearAfterLabel": "상태 지우기 시점",
+      "clearsAt": "{{time}}에 지워짐",
+      "openTo": "가능한 것",
+      "whoCanSee": "공개 대상",
+      "nobody": "아직 아무도 볼 수 없어요. 상태를 공유하려면 하나 이상 켜 주세요.",
+      "shownIn_one": "{{count}}곳에 표시됨.",
+      "shownIn_other": "{{count}}곳에 표시됨.",
+      "modes": "모드",
+      "dnd": "방해 금지",
+      "dndHint": "알림을 일시 중지해요",
+      "dndFor": "방해 금지 시간",
+      "dndUntil": "{{time}}까지 켜짐",
+      "travelling": "여행 중",
+      "travellingHint": "방문 중인 도시를 보여 줘요",
+      "city": "도시",
+      "cityPlaceholder": "예: 베를린",
+      "until": "종료일 (선택)",
+      "clear": "상태 지우기",
+      "save": "저장",
+      "saveFailed": "상태를 저장하지 못했어요. 다시 시도해 주세요.",
+      "duration": {
+        "oneHour": "1시간",
+        "fourHours": "4시간",
+        "today": "오늘",
+        "dontClear": "지우지 않음",
+        "untilTomorrow": "내일까지"
+      },
+      "audience": {
+        "to_friends": {
+          "label": "친구",
+          "hint": "온라인일 때"
+        },
+        "in_groups": {
+          "label": "내 그룹 멤버"
+        },
+        "in_directory": {
+          "label": "내 프로필과 회원 목록"
+        },
+        "in_discovery": {
+          "label": "디스커버리",
+          "hint": "사용하는 경우에만"
+        },
+        "global_dot": {
+          "label": "아바타의 온라인 표시",
+          "hint": "로그인한 모든 회원에게 보임"
+        }
+      }
+    }
   },
   "people": {
     "intent": {

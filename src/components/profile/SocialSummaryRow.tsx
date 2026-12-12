@@ -1,4 +1,5 @@
 import { Fragment } from 'react';
+import { useTranslation } from 'react-i18next';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { useSocialSummary } from '@/hooks/useSocialSummary';
 import { cn } from '@/lib/utils';
@@ -28,25 +29,37 @@ export function SocialSummaryRow({
   hideGroups = false,
   className,
 }: SocialSummaryRowProps) {
+  const { t } = useTranslation();
   const { data } = useSocialSummary(userId);
 
   const items = [
     {
       key: 'friends',
-      label: data?.friends === 1 ? 'friend' : 'friends',
+      label: t('profile.social.friends', {
+        count: data?.friends ?? 0,
+        defaultValue: data?.friends === 1 ? 'friend' : 'friends',
+      }),
       count: hideFriends ? 0 : (data?.friends ?? 0),
-      note: data?.mutual ? `${data.mutual} mutual` : undefined,
+      note: data?.mutual
+        ? t('profile.social.mutual', { count: data.mutual, defaultValue: `${data.mutual} mutual` })
+        : undefined,
       to: isOwnProfile ? '/hub/friends' : undefined,
     },
     {
       key: 'groups',
-      label: data?.groups === 1 ? 'group' : 'groups',
+      label: t('profile.social.groups', {
+        count: data?.groups ?? 0,
+        defaultValue: data?.groups === 1 ? 'group' : 'groups',
+      }),
       count: hideGroups ? 0 : (data?.groups ?? 0),
       to: isOwnProfile ? '/meet/groups?tab=mine' : undefined,
     },
     {
       key: 'posts',
-      label: data?.posts === 1 ? 'post' : 'posts',
+      label: t('profile.social.posts', {
+        count: data?.posts ?? 0,
+        defaultValue: data?.posts === 1 ? 'post' : 'posts',
+      }),
       count: data?.posts ?? 0,
       onClick: onPostsClick,
     },
@@ -60,7 +73,7 @@ export function SocialSummaryRow({
 
   return (
     <p
-      aria-label="Community summary"
+      aria-label={t('profile.social.summary', { defaultValue: 'Community summary' })}
       className={cn('flex flex-wrap items-baseline gap-x-2 gap-y-1', className)}
     >
       {items.map(({ key, label, count, note, to, onClick }, i) => {

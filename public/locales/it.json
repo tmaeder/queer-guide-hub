@@ -2220,7 +2220,8 @@
       "activity": "Attività",
       "dating": "Incontri",
       "groups": "Gruppi",
-      "friends": "Amicizie"
+      "friends": "Amicizie",
+      "posts": "Post"
     },
     "share": "Condividi profilo",
     "report": "Segnala profilo",
@@ -2344,6 +2345,265 @@
       "countMany": "{{count}} amicizie.",
       "noneListed": "Nessuna amicizia da mostrare.",
       "previewNote": "Gli altri vedono solo le amicizie che mostrano loro le proprie amicizie."
+    },
+    "social": {
+      "friends_one": "amicizia",
+      "friends_other": "amicizie",
+      "groups_one": "gruppo",
+      "groups_other": "gruppi",
+      "posts_one": "post",
+      "posts_other": "post",
+      "mutual": "{{count}} in comune",
+      "summary": "Riepilogo community"
+    },
+    "trustTier": {
+      "aria": "Livello di fiducia: {{label}}. {{description}}",
+      "visitor": {
+        "label": "Visitatore",
+        "description": "Membro registrato. I livelli riflettono i contributi, non una verifica d’identità."
+      },
+      "local": {
+        "label": "Locale",
+        "description": "Ha contribuito con segnalazioni accettate o segnali di sicurezza."
+      },
+      "scout": {
+        "label": "Esploratore",
+        "description": "Collaboratore affidabile. Può segnare i luoghi come visitati di persona."
+      },
+      "steward": {
+        "label": "Custode",
+        "description": "I contributi revisionati passano più velocemente in moderazione."
+      },
+      "guardian": {
+        "label": "Guardiano",
+        "description": "Assegnato dallo staff. Accesso anticipato alle nuove funzioni."
+      }
+    },
+    "page": {
+      "metaTitle": "Profilo",
+      "shareTitle": "Profilo di {{name}}",
+      "shareTitleAnon": "Un profilo su queer.guide",
+      "shareText": "{{name}} su queer.guide",
+      "shareTextAnon": "Un profilo su queer.guide",
+      "linkCopied": "Link copiato",
+      "linkCopiedBody": "Link del profilo copiato negli appunti",
+      "shareThis": "Condividi questo profilo",
+      "notFound": "Profilo non trovato",
+      "notFoundBody": "Questo profilo non esiste o è stato rimosso.",
+      "memberFallback": "Membro",
+      "joined": "Iscrizione: {{date}}",
+      "lockedFriends": "Il resto di questo profilo è visibile solo alle amicizie.",
+      "lockedPrivate": "Il resto di questo profilo è privato.",
+      "private": "Profilo privato",
+      "privateBody": "Questa persona ha reso privato il suo profilo.",
+      "backToDirectory": "Torna alla directory",
+      "anonymous": "Persona anonima"
+    },
+    "relationship": {
+      "unblock": "Sblocca",
+      "cancelRequest": "Annulla richiesta",
+      "accept": "Accetta",
+      "reject": "Rifiuta",
+      "friends": "Amicizie",
+      "unfriend": "Rimuovi dalle amicizie",
+      "block": "Blocca",
+      "addFriend": "Aggiungi amicizia",
+      "sendRequest": "Invia richiesta di amicizia",
+      "blockUser": "Blocca questa persona"
+    },
+    "viewAs": {
+      "groupLabel": "Visualizza il profilo come",
+      "label": "Visualizza come",
+      "lens": {
+        "you": "Tu",
+        "community": "Community",
+        "public": "Pubblico"
+      }
+    },
+    "avatarAlt": "Avatar del profilo",
+    "links": {
+      "onPlatform": "{{name}} su {{platform}}",
+      "sensitive": "Sensibile, 18+",
+      "verified": "Account verificato",
+      "selfLinked": "Account collegato dalla persona",
+      "label": "Link"
+    },
+    "about": {
+      "empty": "Qui non c’è ancora niente su di te.",
+      "addDetails": "Aggiungi dettagli",
+      "or": "o",
+      "identity": "identità",
+      "title": "Info",
+      "edit": "Modifica",
+      "work": "Lavoro",
+      "studied": "Studi",
+      "speaks": "Lingue",
+      "gender": "Genere",
+      "orientation": "Orientamento",
+      "relationship": "Relazione",
+      "website": "Sito web",
+      "phone": "Telefono",
+      "into": "Interessi",
+      "editIdentity": "Modifica identità",
+      "whoCanSee": "Chi può vederlo",
+      "adminAccess": "Accesso admin",
+      "adminNotice": "Accesso admin: queste informazioni sensibili vengono registrate e monitorate per motivi di sicurezza."
+    },
+    "activity": {
+      "empty": "Ancora nessuna attività.",
+      "title": "Attività recente",
+      "points": "+{{count}} pt",
+      "justNow": "proprio ora",
+      "events": {
+        "venue_checkin": "Check-in in un locale",
+        "venue_first_visit_bonus": "Ha scoperto un nuovo locale",
+        "marketplace_favorite_added": "Ha salvato un articolo dello shop",
+        "marketplace_review_posted": "Ha scritto una recensione nello shop",
+        "marketplace_guide_completed": "Ha completato una guida dello shop",
+        "profile_completion_milestone": "Traguardo del profilo",
+        "profile_field_filled": "Ha compilato un campo del profilo",
+        "contribution_submission_accepted": "Segnalazione accettata",
+        "contribution_endorsement_received": "Ha ricevuto una raccomandazione",
+        "group_joined": "Ha aderito a un gruppo",
+        "group_post_created": "Ha pubblicato in un gruppo",
+        "social_friend_accepted": "Nuova amicizia",
+        "event_rsvp": "Ha risposto a un evento",
+        "trip_created": "Ha iniziato un viaggio"
+      }
+    },
+    "gaps": {
+      "later": "Più tardi",
+      "username": {
+        "title": "Prenota il tuo @nomeutente",
+        "body": "Il tuo nome permanente per le menzioni e per il link del profilo.",
+        "cta": "Prenota ora"
+      },
+      "avatar": {
+        "title": "Rendi tuo il tuo avatar",
+        "body": "Ti abbiamo dato un look iniziale. Carica una foto, importane una o crea il tuo.",
+        "cta": "Scegli avatar"
+      },
+      "pronouns": {
+        "title": "Aggiungi i tuoi pronomi",
+        "body": "Facoltativo, bastano 30 secondi. Decidi tu chi li vede.",
+        "cta": "Aggiungi pronomi"
+      },
+      "travel": {
+        "title": "Personalizza i tuoi viaggi",
+        "body": "Imposta budget, sicurezza e interessi per ordinare viaggi e luoghi in base a te.",
+        "cta": "Imposta preferenze"
+      }
+    },
+    "bodyCard": {
+      "build": "Corporatura",
+      "height": "Altezza",
+      "weight": "Peso",
+      "top": "Parte superiore",
+      "trousers": "Pantaloni",
+      "shoes": "Scarpe",
+      "underwear": "Intimo",
+      "title": "Corpo e taglie"
+    },
+    "contributions": {
+      "hidden": "Contributi nascosti con questa visibilità.",
+      "privacySettings": "Impostazioni privacy",
+      "onlyYou": "Visibile solo a te.",
+      "watchesHint": "Siti che ricontrolliamo per importare nuovi contenuti. Visibile solo a te.",
+      "stars": "{{rating}} stelle su 5",
+      "noReviews": "Ancora nessuna recensione.",
+      "kindVenue": "Locale",
+      "kindMarketplace": "Shop",
+      "reviews": "Recensioni",
+      "submissions": "Segnalazioni",
+      "watches": "Siti monitorati"
+    },
+    "watches": {
+      "everyWeeks": "ogni {{count}} sett.",
+      "everyDays": "ogni {{count}} g",
+      "everyHours": "ogni {{count}} h",
+      "everyMinutes": "ogni {{count}} min",
+      "loading": "Caricamento siti monitorati",
+      "empty": "Ancora nessun sito monitorato. Scansiona un link nella pagina Invia, poi scegli “Monitora questo sito” per importare automaticamente i nuovi contenuti.",
+      "checked": "controllato il {{date}}",
+      "notChecked": "non ancora controllato",
+      "imported": "{{count}} importati",
+      "pause": "Sospendi monitoraggio",
+      "resume": "Riprendi monitoraggio",
+      "remove": "Rimuovi monitoraggio",
+      "removeFailed": "Impossibile rimuovere il monitoraggio"
+    },
+    "travel": {
+      "private": "Questa impronta di viaggio è privata.",
+      "unknownCity": "Città sconosciuta",
+      "planTrip": "Pianifica un viaggio",
+      "atlas": "Atlante",
+      "badges": "Badge",
+      "heatmap": "Heatmap annuale",
+      "fromTrips": "Dai tuoi viaggi",
+      "tripFallback": "Viaggio",
+      "fromTrip": "dal viaggio: {{title}}",
+      "cityCompletion": "Città completate",
+      "shareNote": "Gli altri vedono solo le statistiche che condividi con i controlli qui sopra.",
+      "saveNudge_one": "Hai salvato {{count}} luogo. Trasformalo in un viaggio.",
+      "saveNudge_other": "Hai salvato {{count}} luoghi. Trasformali in un viaggio.",
+      "saved": "Salvati",
+      "allSaved": "Tutti i salvati",
+      "nothingSaved": "Ancora niente di salvato.",
+      "savedKind": {
+        "venues": "locali",
+        "events": "eventi",
+        "cities": "città",
+        "shop": "articoli dello shop",
+        "news": "notizie"
+      },
+      "preferences": "Preferenze di viaggio",
+      "visibility": "Visibilità dei viaggi"
+    },
+    "dating": {
+      "thisMember": "questa persona",
+      "interested": "Ti interessa {{name}}?",
+      "meetsRequirements": "Soddisfa i requisiti reciproci. Un match è un invito a parlare, mai un consenso a un’attività.",
+      "age": "Età",
+      "build": "Corporatura",
+      "height": "Altezza",
+      "role": "Ruolo",
+      "size": "Dimensioni",
+      "ownHint": "Ecco come gli altri membri vedono il tuo profilo dating.",
+      "edit": "Modifica profilo dating",
+      "atAGlance": "In breve",
+      "into": "Interessi",
+      "saferSex": "Sesso più sicuro",
+      "notFilled": "{{name}} non ha ancora compilato un profilo dating.",
+      "hanky": "Hanky code",
+      "matched": "Tu e {{name}} avete fatto match",
+      "matchedHint": "Vi piacete a vicenda. Saluta.",
+      "likeHint": "Metti like. Se ricambia, è un match e lo vedete entrambi tra i vostri match.",
+      "message": "Messaggio",
+      "kinkList": "Lista kink",
+      "kinkOwn": "Ogni categoria è visibile alle persone che hai scelto nella tua checklist.",
+      "kinkShared": "Cosa {{name}} condivide con te.",
+      "kinkNotShared": "{{name}} non ha condiviso la sua lista kink con te. Condividi la tua o chiedi di confrontarle: il confronto mostra solo ciò che piace a entrambi.",
+      "fillChecklist": "Compila la tua checklist"
+    },
+    "groups": {
+      "hidden": "Gruppi nascosti con questa visibilità.",
+      "countNone": "In nessun gruppo pubblico.",
+      "countOne": "Membro di 1 gruppo.",
+      "countMany": "Membro di {{count}} gruppi.",
+      "ownEmptyTitle": "Non sei ancora in nessun gruppo",
+      "emptyTitle": "Ancora nessun gruppo",
+      "ownEmptyDescription": "Trova una community adatta a te.",
+      "emptyDescription": "Questa persona non fa parte di nessun gruppo pubblico.",
+      "find": "Trova gruppi",
+      "manage": "Gestisci i miei gruppi"
+    },
+    "privacySettings": "Impostazioni privacy",
+    "posts": {
+      "latest": "Ultimi post",
+      "all": "Tutti i post",
+      "hidden": "Post nascosti con questa visibilità.",
+      "privacy": "Impostazioni privacy",
+      "openFeed": "Apri il feed della community"
     }
   },
   "groups": {
@@ -4539,7 +4799,68 @@
       "hide": "Nascondi (mantieni i dati)",
       "show": "Mostra profilo",
       "unsavedLabel": "Profilo intimo",
-      "saveFailed": "Il profilo intimo non è stato salvato: {{reason}}"
+      "saveFailed": "Il profilo intimo non è stato salvato: {{reason}}",
+      "fields": {
+        "aboutMe": "Su di me (facoltativo)",
+        "aboutMePlaceholder": "Qualche riga su di te.",
+        "lookingFor": "Cosa cerco (facoltativo)",
+        "lookingForPlaceholder": "Cosa ti va in questo momento?",
+        "sizeCm": "Misura (cm)",
+        "heightCm": "Altezza (cm)",
+        "notSet": "Non impostato",
+        "ageBand": "Fascia d’età",
+        "angle": "Angolo {{label}}",
+        "selectOne": "Scegli un’opzione"
+      },
+      "options": {
+        "penis": "Penis",
+        "vagina": "Vagina",
+        "intersex": "Intersex",
+        "prefer_not_to_say": "Preferisco non dirlo",
+        "slim": "Magro",
+        "average": "Nella media",
+        "athletic": "Atletico",
+        "muscular": "Muscoloso",
+        "bear": "Orso",
+        "chub": "Chub",
+        "twink": "Twink",
+        "otter": "Lontra",
+        "top": "Top",
+        "bottom": "Bottom",
+        "vers": "Vers",
+        "vers-top": "Vers-top",
+        "vers-bottom": "Vers-bottom",
+        "side": "Side",
+        "switch": "Switch",
+        "dom": "Dom",
+        "sub": "Sub",
+        "oral": "Oral",
+        "anal": "Anal",
+        "kissing": "Baci",
+        "fisting": "Fisting",
+        "rimming": "Rimming",
+        "toys": "Giocattoli",
+        "roleplay": "Gioco di ruolo",
+        "public": "In pubblico",
+        "group": "Di gruppo",
+        "cuddling": "Coccole",
+        "massage": "Massaggio",
+        "sensual": "Sensuale",
+        "rough": "Duro",
+        "bondage": "Bondage",
+        "spanking": "Spanking",
+        "leather": "Pelle",
+        "rubber": "Lattice",
+        "edging": "Edging",
+        "tantra": "Tantra",
+        "tickling": "Solletico",
+        "condoms_always": "Sempre preservativo",
+        "condoms_sometimes": "A volte preservativo",
+        "prep": "PrEP",
+        "doxypep": "DoxyPEP",
+        "undetectable": "Non rilevabile",
+        "tested_recently": "Test recente"
+      }
     },
     "body": {
       "loading": "Caricamento del profilo fisico",
@@ -6093,7 +6414,73 @@
   },
   "status": {
     "lookingFor": "In cerca di",
-    "lookingForHint": "Aiuta a ordinare le persone per te. Non visibile sul tuo profilo."
+    "lookingForHint": "Aiuta a ordinare le persone per te. Non visibile sul tuo profilo.",
+    "availability": {
+      "chat": "Disponibile per due chiacchiere",
+      "coffee": "Caffè",
+      "meet": "Incontrarsi",
+      "advice": "Mi serve un consiglio",
+      "venue-buddy": "Compagnia per un locale",
+      "event-buddy": "Compagnia per un evento",
+      "open-to-msg": "Aperto ai messaggi"
+    },
+    "picker": {
+      "title": "Imposta il tuo stato",
+      "description": "Lo vedi solo tu finché non scegli chi può vederlo, qui sotto.",
+      "pickEmoji": "Scegli un’emoji",
+      "changeEmoji": "Emoji: {{emoji}}. Cambia",
+      "text": "Testo dello stato",
+      "textPlaceholder": "Cosa stai facendo?",
+      "removeText": "Rimuovi testo ed emoji",
+      "clearAfter": "Cancella dopo",
+      "clearAfterLabel": "Cancella lo stato dopo",
+      "clearsAt": "Si cancella {{time}}",
+      "openTo": "Disponibile per",
+      "whoCanSee": "Chi può vederlo",
+      "nobody": "Ancora nessuno. Attiva almeno un’opzione per condividere il tuo stato.",
+      "shownIn_one": "Visibile in {{count}} posto.",
+      "shownIn_other": "Visibile in {{count}} posti.",
+      "modes": "Modalità",
+      "dnd": "Non disturbare",
+      "dndHint": "Mette in pausa le notifiche",
+      "dndFor": "Non disturbare per",
+      "dndUntil": "Attivo fino a {{time}}",
+      "travelling": "In viaggio",
+      "travellingHint": "Mostra la città che stai visitando",
+      "city": "Città",
+      "cityPlaceholder": "es. Berlino",
+      "until": "Fino al (facoltativo)",
+      "clear": "Cancella stato",
+      "save": "Salva",
+      "saveFailed": "Impossibile salvare il tuo stato. Riprova.",
+      "duration": {
+        "oneHour": "1 ora",
+        "fourHours": "4 ore",
+        "today": "Oggi",
+        "dontClear": "Non cancellare",
+        "untilTomorrow": "Fino a domani"
+      },
+      "audience": {
+        "to_friends": {
+          "label": "Amicizie",
+          "hint": "Mentre sei online"
+        },
+        "in_groups": {
+          "label": "Persone nei miei gruppi"
+        },
+        "in_directory": {
+          "label": "Il mio profilo e l’elenco dei membri"
+        },
+        "in_discovery": {
+          "label": "Scopri",
+          "hint": "Solo se lo usi"
+        },
+        "global_dot": {
+          "label": "Puntino online sul mio avatar",
+          "hint": "Visibile a tutti i membri registrati"
+        }
+      }
+    }
   },
   "people": {
     "intent": {

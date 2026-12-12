@@ -105,7 +105,8 @@ export function ProfileHeader({
   // publicDisplayName stays as an email-strip guard for any un-mirrored legacy row.
   const displayName = username
     ? `@${username}`
-    : publicDisplayName(profile.display_name as string) || 'Anonymous User';
+    : publicDisplayName(profile.display_name as string) ||
+      t('profile.page.anonymous', { defaultValue: 'Anonymous User' });
   const socialLinks = profile.social_links as Record<string, unknown> | undefined;
   const socialAccounts = readAccounts(profile.social_accounts, socialLinks);
   const hasStatus =

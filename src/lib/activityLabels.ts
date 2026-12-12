@@ -4,7 +4,7 @@
 
 export const EVENT_LABELS: Record<string, string> = {
   'venue.checkin': 'Checked in at a venue',
-  'venue.first_visit_bonus': 'Discovered a new venue',
+  'venue.first_visit_bonus': 'Visited a new venue',
   'marketplace.favorite_added': 'Saved a marketplace listing',
   'marketplace.review_posted': 'Wrote a marketplace review',
   'marketplace.guide_completed': 'Finished a marketplace guide',

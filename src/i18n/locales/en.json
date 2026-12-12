@@ -1503,7 +1503,8 @@
       "activity": "Activity",
       "dating": "Dating",
       "groups": "Groups",
-      "friends": "Friends"
+      "friends": "Friends",
+      "posts": "Posts"
     },
     "share": "Share profile",
     "report": "Report profile",
@@ -1627,6 +1628,265 @@
       "countMany": "{{count}} friends.",
       "noneListed": "No friends to show.",
       "previewNote": "Others only see friends who share their own friends with them."
+    },
+    "social": {
+      "friends_one": "friend",
+      "friends_other": "friends",
+      "groups_one": "group",
+      "groups_other": "groups",
+      "posts_one": "post",
+      "posts_other": "posts",
+      "mutual": "{{count}} mutual",
+      "summary": "Community summary"
+    },
+    "trustTier": {
+      "aria": "Trust tier: {{label}}. {{description}}",
+      "visitor": {
+        "label": "Visitor",
+        "description": "Signed-in member. Tiers reflect contributions, not an identity check."
+      },
+      "local": {
+        "label": "Local",
+        "description": "Has contributed accepted submissions or safety signals."
+      },
+      "scout": {
+        "label": "Scout",
+        "description": "Trusted contributor. Can mark venues personally visited."
+      },
+      "steward": {
+        "label": "Steward",
+        "description": "Reviewed contributions fast-track through moderation."
+      },
+      "guardian": {
+        "label": "Guardian",
+        "description": "Granted by staff. Early access to new features."
+      }
+    },
+    "page": {
+      "metaTitle": "Profile",
+      "shareTitle": "{{name}}'s profile",
+      "shareTitleAnon": "A queer.guide profile",
+      "shareText": "{{name}} on queer.guide",
+      "shareTextAnon": "A profile on queer.guide",
+      "linkCopied": "Link copied",
+      "linkCopiedBody": "Profile link copied to clipboard",
+      "shareThis": "Share this profile",
+      "notFound": "Profile not found",
+      "notFoundBody": "This user profile doesn't exist or has been removed.",
+      "memberFallback": "Member",
+      "joined": "Joined {{date}}",
+      "lockedFriends": "The rest of this profile is visible to friends only.",
+      "lockedPrivate": "The rest of this profile is private.",
+      "private": "Private profile",
+      "privateBody": "This user has set their profile to private.",
+      "backToDirectory": "Back to directory",
+      "anonymous": "Anonymous User"
+    },
+    "relationship": {
+      "unblock": "Unblock",
+      "cancelRequest": "Cancel request",
+      "accept": "Accept",
+      "reject": "Reject",
+      "friends": "Friends",
+      "unfriend": "Unfriend",
+      "block": "Block",
+      "addFriend": "Add friend",
+      "sendRequest": "Send friend request",
+      "blockUser": "Block user"
+    },
+    "viewAs": {
+      "groupLabel": "View profile as",
+      "label": "View as",
+      "lens": {
+        "you": "You",
+        "community": "Community",
+        "public": "Public"
+      }
+    },
+    "avatarAlt": "User avatar",
+    "links": {
+      "onPlatform": "{{name}} on {{platform}}",
+      "sensitive": "Sensitive, 18+",
+      "verified": "Verified account",
+      "selfLinked": "Self-linked account",
+      "label": "Links"
+    },
+    "about": {
+      "empty": "Nothing about you here yet.",
+      "addDetails": "Add details",
+      "or": "or",
+      "identity": "identity",
+      "title": "About",
+      "edit": "Edit",
+      "work": "Work",
+      "studied": "Studied",
+      "speaks": "Speaks",
+      "gender": "Gender",
+      "orientation": "Orientation",
+      "relationship": "Relationship",
+      "website": "Website",
+      "phone": "Phone",
+      "into": "Into",
+      "editIdentity": "Edit identity",
+      "whoCanSee": "Who can see this",
+      "adminAccess": "Admin access",
+      "adminNotice": "Admin access: this sensitive information is logged and monitored for security compliance."
+    },
+    "activity": {
+      "empty": "No activity yet.",
+      "title": "Recent activity",
+      "points": "+{{count}} pts",
+      "justNow": "just now",
+      "events": {
+        "venue_checkin": "Checked in at a venue",
+        "venue_first_visit_bonus": "Visited a new venue",
+        "marketplace_favorite_added": "Saved a marketplace listing",
+        "marketplace_review_posted": "Wrote a marketplace review",
+        "marketplace_guide_completed": "Finished a marketplace guide",
+        "profile_completion_milestone": "Profile milestone",
+        "profile_field_filled": "Filled a profile field",
+        "contribution_submission_accepted": "Submission accepted",
+        "contribution_endorsement_received": "Received an endorsement",
+        "group_joined": "Joined a group",
+        "group_post_created": "Posted in a group",
+        "social_friend_accepted": "New friend connection",
+        "event_rsvp": "RSVPd to an event",
+        "trip_created": "Started a trip"
+      }
+    },
+    "gaps": {
+      "later": "Later",
+      "username": {
+        "title": "Claim your @username",
+        "body": "Your permanent handle for mentions and your profile link.",
+        "cta": "Claim now"
+      },
+      "avatar": {
+        "title": "Make your avatar yours",
+        "body": "We gave you a starter look. Upload a photo, import one, or build your own.",
+        "cta": "Choose avatar"
+      },
+      "pronouns": {
+        "title": "Add your pronouns",
+        "body": "Optional, takes 30 seconds. You decide who sees them.",
+        "cta": "Add pronouns"
+      },
+      "travel": {
+        "title": "Personalize your travel",
+        "body": "Set budget, safety and interests so trips and places rank for you.",
+        "cta": "Set preferences"
+      }
+    },
+    "bodyCard": {
+      "build": "Build",
+      "height": "Height",
+      "weight": "Weight",
+      "top": "Top",
+      "trousers": "Trousers",
+      "shoes": "Shoes",
+      "underwear": "Underwear",
+      "title": "Body & sizes"
+    },
+    "contributions": {
+      "hidden": "Contributions hidden at this visibility.",
+      "privacySettings": "Privacy settings",
+      "onlyYou": "Visible only to you.",
+      "watchesHint": "Sites we re-check for new content to import. Visible only to you.",
+      "stars": "{{rating}} of 5 stars",
+      "noReviews": "No reviews yet.",
+      "kindVenue": "Venue",
+      "kindMarketplace": "Marketplace",
+      "reviews": "Reviews",
+      "submissions": "Submissions",
+      "watches": "Watched sites"
+    },
+    "watches": {
+      "everyWeeks": "every {{count}}w",
+      "everyDays": "every {{count}}d",
+      "everyHours": "every {{count}}h",
+      "everyMinutes": "every {{count}}m",
+      "loading": "Loading watched sites",
+      "empty": "No watched sites yet. Scan a link on the Submit page, then choose “Watch this site” to auto-import new content.",
+      "checked": "checked {{date}}",
+      "notChecked": "not checked yet",
+      "imported": "{{count}} imported",
+      "pause": "Pause watching",
+      "resume": "Resume watching",
+      "remove": "Remove watch",
+      "removeFailed": "Could not remove watch"
+    },
+    "travel": {
+      "private": "This footprint is private.",
+      "unknownCity": "Unknown city",
+      "planTrip": "Plan a trip",
+      "atlas": "Atlas",
+      "badges": "Badges",
+      "heatmap": "Year heatmap",
+      "fromTrips": "From your trips",
+      "tripFallback": "Trip",
+      "fromTrip": "from trip: {{title}}",
+      "cityCompletion": "City completion",
+      "shareNote": "Only the stats you share in the controls above are visible to others.",
+      "saveNudge_one": "You've saved {{count}} place. Turn it into a trip.",
+      "saveNudge_other": "You've saved {{count}} places. Turn them into a trip.",
+      "saved": "Saved",
+      "allSaved": "All saved",
+      "nothingSaved": "Nothing saved yet.",
+      "savedKind": {
+        "venues": "venues",
+        "events": "events",
+        "cities": "cities",
+        "shop": "shop",
+        "news": "news"
+      },
+      "preferences": "Travel preferences",
+      "visibility": "Travel visibility"
+    },
+    "dating": {
+      "thisMember": "this member",
+      "interested": "Interested in {{name}}?",
+      "meetsRequirements": "Meets mutual requirements. A match is an invitation to talk, never consent to an activity.",
+      "age": "Age",
+      "build": "Build",
+      "height": "Height",
+      "role": "Role",
+      "size": "Size",
+      "ownHint": "This is how other members see your dating profile.",
+      "edit": "Edit dating profile",
+      "atAGlance": "At a glance",
+      "into": "Into",
+      "saferSex": "Safer sex",
+      "notFilled": "{{name}} hasn’t filled in a dating profile yet.",
+      "hanky": "Hanky code",
+      "matched": "You and {{name}} matched",
+      "matchedHint": "You both liked each other. Say hello.",
+      "likeHint": "Like them. If they like you back, it’s a match and you both see it in your matches.",
+      "message": "Message",
+      "kinkList": "Kink list",
+      "kinkOwn": "Each category shows to the people you chose in your checklist.",
+      "kinkShared": "What {{name}} shares with you.",
+      "kinkNotShared": "{{name}} hasn’t shared their kink list with you. Share yours, or ask to compare: compare shows only what you both like.",
+      "fillChecklist": "Fill in your checklist"
+    },
+    "groups": {
+      "hidden": "Groups hidden at this visibility.",
+      "countNone": "Not in any public groups.",
+      "countOne": "Member of 1 group.",
+      "countMany": "Member of {{count}} groups.",
+      "ownEmptyTitle": "You haven't joined any groups yet",
+      "emptyTitle": "No groups yet",
+      "ownEmptyDescription": "Find a community that fits you.",
+      "emptyDescription": "This member has not joined any public groups.",
+      "find": "Find groups",
+      "manage": "Manage my groups"
+    },
+    "privacySettings": "Privacy settings",
+    "posts": {
+      "latest": "Latest posts",
+      "all": "All posts",
+      "hidden": "Posts hidden at this visibility.",
+      "privacy": "Privacy settings",
+      "openFeed": "Open community feed"
     }
   },
   "groups": {
@@ -4790,7 +5050,68 @@
       "hide": "Hide (keep data)",
       "show": "Show profile",
       "unsavedLabel": "Intimate profile",
-      "saveFailed": "Intimate profile did not save: {{reason}}"
+      "saveFailed": "Intimate profile did not save: {{reason}}",
+      "fields": {
+        "aboutMe": "About me (optional)",
+        "aboutMePlaceholder": "A few lines about you.",
+        "lookingFor": "Looking for (optional)",
+        "lookingForPlaceholder": "What are you into right now?",
+        "sizeCm": "Size (cm)",
+        "heightCm": "Height (cm)",
+        "notSet": "Not set",
+        "ageBand": "Age band",
+        "angle": "Angle {{label}}",
+        "selectOne": "Select one"
+      },
+      "options": {
+        "penis": "Penis",
+        "vagina": "Vagina",
+        "intersex": "Intersex",
+        "prefer_not_to_say": "Prefer not to say",
+        "slim": "Slim",
+        "average": "Average",
+        "athletic": "Athletic",
+        "muscular": "Muscular",
+        "bear": "Bear",
+        "chub": "Chub",
+        "twink": "Twink",
+        "otter": "Otter",
+        "top": "Top",
+        "bottom": "Bottom",
+        "vers": "Vers",
+        "vers-top": "Vers top",
+        "vers-bottom": "Vers bottom",
+        "side": "Side",
+        "switch": "Switch",
+        "dom": "Dom",
+        "sub": "Sub",
+        "oral": "Oral",
+        "anal": "Anal",
+        "kissing": "Kissing",
+        "fisting": "Fisting",
+        "rimming": "Rimming",
+        "toys": "Toys",
+        "roleplay": "Roleplay",
+        "public": "Public",
+        "group": "Group",
+        "cuddling": "Cuddling",
+        "massage": "Massage",
+        "sensual": "Sensual",
+        "rough": "Rough",
+        "bondage": "Bondage",
+        "spanking": "Spanking",
+        "leather": "Leather",
+        "rubber": "Rubber",
+        "edging": "Edging",
+        "tantra": "Tantra",
+        "tickling": "Tickling",
+        "condoms_always": "Condoms always",
+        "condoms_sometimes": "Condoms sometimes",
+        "prep": "PrEP",
+        "doxypep": "DoxyPEP",
+        "undetectable": "Undetectable",
+        "tested_recently": "Tested recently"
+      }
     },
     "body": {
       "loading": "Loading body profile",
@@ -6161,7 +6482,73 @@
   },
   "status": {
     "lookingFor": "Looking for",
-    "lookingForHint": "Helps rank people for you. Not shown on your profile."
+    "lookingForHint": "Helps rank people for you. Not shown on your profile.",
+    "availability": {
+      "chat": "Up for a chat",
+      "coffee": "Coffee",
+      "meet": "Meet up",
+      "advice": "Need advice",
+      "venue-buddy": "Venue buddy",
+      "event-buddy": "Event buddy",
+      "open-to-msg": "Open to messages"
+    },
+    "picker": {
+      "title": "Set your status",
+      "description": "Only you see it until you choose who can, below.",
+      "pickEmoji": "Pick an emoji",
+      "changeEmoji": "Emoji: {{emoji}}. Change",
+      "text": "Status text",
+      "textPlaceholder": "What are you up to?",
+      "removeText": "Remove status text and emoji",
+      "clearAfter": "Clear after",
+      "clearAfterLabel": "Clear status after",
+      "clearsAt": "Clears {{time}}",
+      "openTo": "Open to",
+      "whoCanSee": "Who can see this",
+      "nobody": "Nobody yet. Turn on at least one to share your status.",
+      "shownIn_one": "Shown in {{count}} place.",
+      "shownIn_other": "Shown in {{count}} places.",
+      "modes": "Modes",
+      "dnd": "Do not disturb",
+      "dndHint": "Pauses notifications",
+      "dndFor": "Do not disturb for",
+      "dndUntil": "On until {{time}}",
+      "travelling": "Travelling",
+      "travellingHint": "Show the city you are visiting",
+      "city": "City",
+      "cityPlaceholder": "e.g. Berlin",
+      "until": "Until (optional)",
+      "clear": "Clear status",
+      "save": "Save",
+      "saveFailed": "Could not save your status. Try again.",
+      "duration": {
+        "oneHour": "1 hour",
+        "fourHours": "4 hours",
+        "today": "Today",
+        "dontClear": "Don't clear",
+        "untilTomorrow": "Until tomorrow"
+      },
+      "audience": {
+        "to_friends": {
+          "label": "Friends",
+          "hint": "While you are online"
+        },
+        "in_groups": {
+          "label": "People in my groups"
+        },
+        "in_directory": {
+          "label": "My profile and the member directory"
+        },
+        "in_discovery": {
+          "label": "Meet people",
+          "hint": "Only if you use it"
+        },
+        "global_dot": {
+          "label": "Online dot on my avatar",
+          "hint": "Seen by every signed-in member"
+        }
+      }
+    }
   },
   "people": {
     "intent": {

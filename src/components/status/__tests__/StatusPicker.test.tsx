@@ -17,7 +17,10 @@ vi.mock('@/components/messaging/EmojiPicker', () => ({
   EmojiPicker: ({ trigger }: { trigger: React.ReactNode }) => <>{trigger}</>,
 }));
 vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (k: string, d?: string) => d ?? k }),
+  useTranslation: () => ({
+    t: (k: string, d?: string | { defaultValue?: string }) =>
+      (typeof d === 'string' ? d : d?.defaultValue) ?? k,
+  }),
 }));
 
 import { StatusPicker } from '../StatusPicker';

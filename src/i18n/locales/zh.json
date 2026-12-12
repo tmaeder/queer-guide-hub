@@ -2220,7 +2220,8 @@
       "activity": "动态",
       "dating": "约会",
       "groups": "群组",
-      "friends": "好友"
+      "friends": "好友",
+      "posts": "帖子"
     },
     "share": "分享个人资料",
     "report": "举报个人资料",
@@ -2344,6 +2345,265 @@
       "countMany": "{{count}} 位好友。",
       "noneListed": "没有可显示的好友。",
       "previewNote": "其他人只能看到愿意向他们展示自己好友的好友。"
+    },
+    "social": {
+      "friends_one": "好友",
+      "friends_other": "好友",
+      "groups_one": "群组",
+      "groups_other": "群组",
+      "posts_one": "帖子",
+      "posts_other": "帖子",
+      "mutual": "{{count}} 位共同好友",
+      "summary": "社区概览"
+    },
+    "trustTier": {
+      "aria": "信任等级：{{label}}。{{description}}",
+      "visitor": {
+        "label": "访客",
+        "description": "已登录成员。等级反映贡献，并非身份验证。"
+      },
+      "local": {
+        "label": "本地",
+        "description": "贡献过被采纳的提交或安全提示。"
+      },
+      "scout": {
+        "label": "侦察员",
+        "description": "可信贡献者。可将场所标记为亲自去过。"
+      },
+      "steward": {
+        "label": "管理员",
+        "description": "经审核的贡献可快速通过审核。"
+      },
+      "guardian": {
+        "label": "守护者",
+        "description": "由团队授予。可抢先体验新功能。"
+      }
+    },
+    "page": {
+      "metaTitle": "个人资料",
+      "shareTitle": "{{name}} 的个人资料",
+      "shareTitleAnon": "queer.guide 个人资料",
+      "shareText": "{{name}} 在 queer.guide",
+      "shareTextAnon": "queer.guide 上的个人资料",
+      "linkCopied": "链接已复制",
+      "linkCopiedBody": "个人资料链接已复制到剪贴板",
+      "shareThis": "分享此个人资料",
+      "notFound": "找不到个人资料",
+      "notFoundBody": "此用户的个人资料不存在或已被删除。",
+      "memberFallback": "成员",
+      "joined": "{{date}} 加入",
+      "lockedFriends": "此个人资料的其余部分仅对好友可见。",
+      "lockedPrivate": "此个人资料的其余部分不公开。",
+      "private": "非公开个人资料",
+      "privateBody": "该用户已将个人资料设为不公开。",
+      "backToDirectory": "返回目录",
+      "anonymous": "匿名用户"
+    },
+    "relationship": {
+      "unblock": "取消屏蔽",
+      "cancelRequest": "取消请求",
+      "accept": "接受",
+      "reject": "拒绝",
+      "friends": "好友",
+      "unfriend": "删除好友",
+      "block": "屏蔽",
+      "addFriend": "添加好友",
+      "sendRequest": "发送好友请求",
+      "blockUser": "屏蔽用户"
+    },
+    "viewAs": {
+      "groupLabel": "查看个人资料的视角",
+      "label": "查看视角",
+      "lens": {
+        "you": "自己",
+        "community": "社区",
+        "public": "公开"
+      }
+    },
+    "avatarAlt": "用户头像",
+    "links": {
+      "onPlatform": "{{name}} 在 {{platform}}",
+      "sensitive": "敏感内容，18+",
+      "verified": "已验证账号",
+      "selfLinked": "本人关联的账号",
+      "label": "链接"
+    },
+    "about": {
+      "empty": "这里还没有关于你的信息。",
+      "addDetails": "添加信息",
+      "or": "或",
+      "identity": "身份认同",
+      "title": "简介",
+      "edit": "编辑",
+      "work": "工作",
+      "studied": "教育",
+      "speaks": "使用语言",
+      "gender": "性别",
+      "orientation": "性取向",
+      "relationship": "感情状况",
+      "website": "网站",
+      "phone": "电话",
+      "into": "喜欢",
+      "editIdentity": "编辑身份认同",
+      "whoCanSee": "谁可以看到",
+      "adminAccess": "管理员访问",
+      "adminNotice": "管理员访问：为符合安全要求，对这些敏感信息的访问会被记录和监控。"
+    },
+    "activity": {
+      "empty": "暂无动态。",
+      "title": "最近动态",
+      "points": "+{{count}} 积分",
+      "justNow": "刚刚",
+      "events": {
+        "venue_checkin": "在场所签到",
+        "venue_first_visit_bonus": "发现新场所",
+        "marketplace_favorite_added": "收藏了一件市集商品",
+        "marketplace_review_posted": "发布了市集评价",
+        "marketplace_guide_completed": "读完了一篇市集指南",
+        "profile_completion_milestone": "个人资料里程碑",
+        "profile_field_filled": "填写了个人资料项",
+        "contribution_submission_accepted": "投稿已通过",
+        "contribution_endorsement_received": "获得推荐",
+        "group_joined": "加入了群组",
+        "group_post_created": "在群组中发帖",
+        "social_friend_accepted": "新的好友关系",
+        "event_rsvp": "报名了活动",
+        "trip_created": "开始了一次旅行"
+      }
+    },
+    "gaps": {
+      "later": "以后再说",
+      "username": {
+        "title": "设置你的 @用户名",
+        "body": "用于提及和个人资料链接的固定用户名。",
+        "cta": "立即设置"
+      },
+      "avatar": {
+        "title": "打造你的头像",
+        "body": "我们为你设置了默认头像。你可以上传照片、导入照片或自己制作。",
+        "cta": "选择头像"
+      },
+      "pronouns": {
+        "title": "添加代词",
+        "body": "可选，只需 30 秒。由你决定谁能看到。",
+        "cta": "添加代词"
+      },
+      "travel": {
+        "title": "个性化你的旅行",
+        "body": "设置预算、安全和兴趣，让旅行和地点按你的需求排序。",
+        "cta": "设置偏好"
+      }
+    },
+    "bodyCard": {
+      "build": "体型",
+      "height": "身高",
+      "weight": "体重",
+      "top": "上装",
+      "trousers": "裤子",
+      "shoes": "鞋",
+      "underwear": "内衣",
+      "title": "体型与尺码"
+    },
+    "contributions": {
+      "hidden": "在此可见范围下贡献已隐藏。",
+      "privacySettings": "隐私设置",
+      "onlyYou": "仅你可见。",
+      "watchesHint": "我们会定期重新检查这些网站以导入新内容。仅你可见。",
+      "stars": "{{rating}} / 5 星",
+      "noReviews": "暂无评价。",
+      "kindVenue": "场所",
+      "kindMarketplace": "市集",
+      "reviews": "评价",
+      "submissions": "投稿",
+      "watches": "关注的网站"
+    },
+    "watches": {
+      "everyWeeks": "每 {{count}} 周",
+      "everyDays": "每 {{count}} 天",
+      "everyHours": "每 {{count}} 小时",
+      "everyMinutes": "每 {{count}} 分钟",
+      "loading": "正在加载关注的网站",
+      "empty": "暂无关注的网站。在提交页面扫描链接，然后选择“关注此网站”即可自动导入新内容。",
+      "checked": "{{date}} 已检查",
+      "notChecked": "尚未检查",
+      "imported": "已导入 {{count}} 条",
+      "pause": "暂停关注",
+      "resume": "恢复关注",
+      "remove": "移除关注",
+      "removeFailed": "无法移除关注"
+    },
+    "travel": {
+      "private": "此足迹不公开。",
+      "unknownCity": "未知城市",
+      "planTrip": "规划旅行",
+      "atlas": "地图集",
+      "badges": "徽章",
+      "heatmap": "年度热力图",
+      "fromTrips": "来自你的旅行",
+      "tripFallback": "旅行",
+      "fromTrip": "来自旅行：{{title}}",
+      "cityCompletion": "城市完成度",
+      "shareNote": "其他人只能看到你在上方设置中共享的统计。",
+      "saveNudge_one": "你已收藏 {{count}} 个地点。把它变成一次旅行吧。",
+      "saveNudge_other": "你已收藏 {{count}} 个地点。把它们变成一次旅行吧。",
+      "saved": "已收藏",
+      "allSaved": "全部收藏",
+      "nothingSaved": "还没有收藏。",
+      "savedKind": {
+        "venues": "个场所",
+        "events": "个活动",
+        "cities": "个城市",
+        "shop": "件商品",
+        "news": "条新闻"
+      },
+      "preferences": "旅行偏好",
+      "visibility": "旅行可见范围"
+    },
+    "dating": {
+      "thisMember": "这位成员",
+      "interested": "对 {{name}} 感兴趣？",
+      "meetsRequirements": "符合双方要求。匹配只是聊天的邀请，绝不代表同意任何行为。",
+      "age": "年龄",
+      "build": "体型",
+      "height": "身高",
+      "role": "角色",
+      "size": "尺寸",
+      "ownHint": "其他成员看到的你的约会资料是这样的。",
+      "edit": "编辑约会资料",
+      "atAGlance": "概览",
+      "into": "喜欢",
+      "saferSex": "安全性行为",
+      "notFilled": "{{name}} 还没有填写约会资料。",
+      "hanky": "手帕暗号",
+      "matched": "你和 {{name}} 匹配成功",
+      "matchedHint": "你们互相喜欢。打个招呼吧。",
+      "likeHint": "点个喜欢。如果对方也喜欢你，就会匹配成功，你们都会在匹配列表中看到。",
+      "message": "发消息",
+      "kinkList": "癖好清单",
+      "kinkOwn": "每个类别仅对你在清单中选择的人显示。",
+      "kinkShared": "{{name}} 与你分享的内容。",
+      "kinkNotShared": "{{name}} 尚未与你分享癖好清单。你可以分享自己的清单，或请求对比：对比只显示你们都喜欢的内容。",
+      "fillChecklist": "填写你的清单"
+    },
+    "groups": {
+      "hidden": "在此可见范围下群组已隐藏。",
+      "countNone": "未加入任何公开群组。",
+      "countOne": "已加入 1 个群组。",
+      "countMany": "已加入 {{count}} 个群组。",
+      "ownEmptyTitle": "你还没有加入任何群组",
+      "emptyTitle": "暂无群组",
+      "ownEmptyDescription": "找到适合你的社区。",
+      "emptyDescription": "这位成员未加入任何公开群组。",
+      "find": "查找群组",
+      "manage": "管理我的群组"
+    },
+    "privacySettings": "隐私设置",
+    "posts": {
+      "latest": "最新帖子",
+      "all": "全部帖子",
+      "hidden": "在此可见范围下帖子已隐藏。",
+      "privacy": "隐私设置",
+      "openFeed": "打开社区动态"
     }
   },
   "groups": {
@@ -4539,7 +4799,68 @@
       "hide": "隐藏（保留数据）",
       "show": "显示资料",
       "unsavedLabel": "私密资料",
-      "saveFailed": "私密资料未保存：{{reason}}"
+      "saveFailed": "私密资料未保存：{{reason}}",
+      "fields": {
+        "aboutMe": "关于我（选填）",
+        "aboutMePlaceholder": "用几句话介绍一下你自己。",
+        "lookingFor": "我在寻找（选填）",
+        "lookingForPlaceholder": "你现在想要什么？",
+        "sizeCm": "尺寸（厘米）",
+        "heightCm": "身高（厘米）",
+        "notSet": "未设置",
+        "ageBand": "年龄段",
+        "angle": "角度 {{label}}",
+        "selectOne": "选择一项"
+      },
+      "options": {
+        "penis": "阴茎",
+        "vagina": "阴道",
+        "intersex": "间性",
+        "prefer_not_to_say": "不愿透露",
+        "slim": "偏瘦",
+        "average": "普通",
+        "athletic": "运动型",
+        "muscular": "肌肉型",
+        "bear": "熊",
+        "chub": "胖",
+        "twink": "小鲜肉",
+        "otter": "水獭",
+        "top": "Top",
+        "bottom": "Bottom",
+        "vers": "Vers",
+        "vers-top": "Vers-top",
+        "vers-bottom": "Vers-bottom",
+        "side": "Side",
+        "switch": "Switch",
+        "dom": "Dom",
+        "sub": "Sub",
+        "oral": "Oral",
+        "anal": "Anal",
+        "kissing": "接吻",
+        "fisting": "Fisting",
+        "rimming": "Rimming",
+        "toys": "玩具",
+        "roleplay": "角色扮演",
+        "public": "户外",
+        "group": "多人",
+        "cuddling": "拥抱",
+        "massage": "按摩",
+        "sensual": "感官",
+        "rough": "粗暴",
+        "bondage": "Bondage",
+        "spanking": "Spanking",
+        "leather": "皮革",
+        "rubber": "橡胶",
+        "edging": "Edging",
+        "tantra": "Tantra",
+        "tickling": "挠痒",
+        "condoms_always": "总是用套",
+        "condoms_sometimes": "有时用套",
+        "prep": "PrEP",
+        "doxypep": "DoxyPEP",
+        "undetectable": "检测不到",
+        "tested_recently": "近期检测"
+      }
     },
     "body": {
       "loading": "正在加载身体资料",
@@ -6093,7 +6414,73 @@
   },
   "status": {
     "lookingFor": "想找",
-    "lookingForHint": "用于为你排序推荐的人。不会显示在你的个人资料中。"
+    "lookingForHint": "用于为你排序推荐的人。不会显示在你的个人资料中。",
+    "availability": {
+      "chat": "想聊天",
+      "coffee": "喝咖啡",
+      "meet": "见面",
+      "advice": "需要建议",
+      "venue-buddy": "场所同伴",
+      "event-buddy": "活动同伴",
+      "open-to-msg": "欢迎私信"
+    },
+    "picker": {
+      "title": "设置状态",
+      "description": "在下方选择可见范围之前，只有你能看到。",
+      "pickEmoji": "选择表情",
+      "changeEmoji": "表情：{{emoji}}。更改",
+      "text": "状态文字",
+      "textPlaceholder": "你在做什么？",
+      "removeText": "删除状态文字和表情",
+      "clearAfter": "清除时间",
+      "clearAfterLabel": "状态清除时间",
+      "clearsAt": "将于 {{time}} 清除",
+      "openTo": "可以",
+      "whoCanSee": "谁能看到",
+      "nobody": "目前没人能看到。至少开启一项才能分享你的状态。",
+      "shownIn_one": "在 {{count}} 处显示。",
+      "shownIn_other": "在 {{count}} 处显示。",
+      "modes": "模式",
+      "dnd": "勿扰",
+      "dndHint": "暂停通知",
+      "dndFor": "勿扰时长",
+      "dndUntil": "开启至 {{time}}",
+      "travelling": "旅行中",
+      "travellingHint": "显示你正在访问的城市",
+      "city": "城市",
+      "cityPlaceholder": "例如 柏林",
+      "until": "截止日期（选填）",
+      "clear": "清除状态",
+      "save": "保存",
+      "saveFailed": "无法保存你的状态。请重试。",
+      "duration": {
+        "oneHour": "1 小时",
+        "fourHours": "4 小时",
+        "today": "今天",
+        "dontClear": "不清除",
+        "untilTomorrow": "明天之前"
+      },
+      "audience": {
+        "to_friends": {
+          "label": "好友",
+          "hint": "在线时"
+        },
+        "in_groups": {
+          "label": "我所在群组的成员"
+        },
+        "in_directory": {
+          "label": "我的个人资料和成员目录"
+        },
+        "in_discovery": {
+          "label": "发现",
+          "hint": "仅在你使用时"
+        },
+        "global_dot": {
+          "label": "头像上的在线圆点",
+          "hint": "所有已登录成员可见"
+        }
+      }
+    }
   },
   "people": {
     "intent": {
