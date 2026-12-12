@@ -14,7 +14,9 @@ begin
   perform set_config('test.admin',v_admin::text,true);
   foreach v_type in array array['organizations','venues','events','marketplace_listings','hotels'] loop
     execute format('select t.id from public.%I t where to_jsonb(t)->>''duplicate_of_id'' is null
-      and coalesce(to_jsonb(t)->>''status'',''active'') in (''active'',''published'',''approved'')
+      and to_jsonb(t)->>''archived_at'' is null
+      and coalesce(to_jsonb(t)->>''status'',''active'') in (''active'',''published'')
+      and ($1 not in (''organizations'',''marketplace_listings'') or coalesce(to_jsonb(t)->>''status'',''active'')=''active'')
       and not exists(select 1 from public.listing_owner_claims c where c.entity_type=$1 and c.entity_id=t.id) limit 1',v_type)
       into v_id using v_type;
     if v_id is null then raise exception 'Need a canonical % fixture',v_type; end if;
