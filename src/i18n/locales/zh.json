@@ -9685,5 +9685,70 @@
     "requestToJoin": "申请加入",
     "join": "加入",
     "joining": "正在加入…"
+  },
+  "ownership": {
+    "title": "我的条目",
+    "entry": "认领或管理条目",
+    "claim": "认领条目",
+    "intro": "通过所有权验证后即可管理条目。打开条目并选择“认领或管理条目”来申请访问权限。",
+    "evidenceHelp": "请提供能证明你与此条目关系的官方来源。管理员核实证据后才会开放编辑权限。请勿提供密码或身份证件。",
+    "evidenceUrl": "官方证明网址",
+    "evidenceNotes": "你的职务及核实方式",
+    "submit": "申请验证",
+    "done": "保存成功。",
+    "save": "保存更改",
+    "view": "查看条目",
+    "edit": "编辑条目",
+    "loading": "正在加载条目…",
+    "reload": "加载最新版本",
+    "editHelp": "更改将立即发布并记录。所有权不会授予其他条目或员工工具的访问权限。",
+    "withdraw": "撤回申请",
+    "withdrawConfirm": "撤回申请并移除你的编辑权限？",
+    "confirmWithdraw": "确认撤回",
+    "claimant": "申请人",
+    "evidence": "查看官方证据",
+    "reviewNotes": "验证结果／原因",
+    "reviewHelp": "请通过官方联系方式独立确认申请人确实管理此条目，并记录核实内容。不得批准自己的申请。",
+    "reviewTitle": "所有权审核",
+    "reviewEmpty": "暂无待审核申请或已验证的所有权。",
+    "empty": "尚无所有权申请。",
+    "selected": "所选条目",
+    "invalidTarget": "条目链接无效。请打开条目后重试。",
+    "accountEmail": "已验证的账户邮箱",
+    "pages": "条目分页",
+    "status": {
+      "pending": "等待验证",
+      "verified": "已验证所有者",
+      "rejected": "验证被拒绝",
+      "revoked": "权限已撤销",
+      "withdrawn": "申请已撤回"
+    },
+    "decisions": {
+      "verified": "验证所有者",
+      "rejected": "拒绝申请",
+      "revoked": "撤销权限"
+    },
+    "types": {
+      "organizations": "组织",
+      "venues": "场所",
+      "events": "活动",
+      "marketplace_listings": "产品",
+      "hotels": "酒店"
+    },
+    "fields": {
+      "name": "名称",
+      "title": "标题",
+      "description": "描述",
+      "website": "网站",
+      "phone": "电话",
+      "email": "电子邮箱",
+      "address": "地址",
+      "ticket_url": "购票网址",
+      "start_date": "开始（含时区的 ISO 日期）",
+      "end_date": "结束（含时区的 ISO 日期）",
+      "external_url": "产品网址",
+      "price": "价格",
+      "currency": "货币"
+    }
   }
 }

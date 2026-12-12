@@ -62,7 +62,15 @@ describe('HubPage', () => {
     expect(screen.getByTestId('module-overview')).toBeTruthy();
     const nav = screen.getByRole('navigation', { name: 'Hub sections' });
     const names = [...nav.querySelectorAll('a')].map((a) => a.textContent?.trim());
-    expect(names).toEqual(['Today', 'Plans', 'Saved', 'Friends', 'Feed', 'Progress']);
+    expect(names).toEqual([
+      'Today',
+      'Plans',
+      'Saved',
+      'Friends',
+      'Feed',
+      'Progress',
+      'My listings',
+    ]);
     expect(nav.querySelectorAll('ul')).toHaveLength(1);
     const active = [...nav.querySelectorAll('a[aria-current="page"]')];
     expect(active.map((a) => a.textContent?.trim())).toEqual(['Today']);

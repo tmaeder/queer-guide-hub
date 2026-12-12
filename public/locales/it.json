@@ -9685,5 +9685,70 @@
     "requestToJoin": "Chiedi di unirti",
     "join": "Unisciti",
     "joining": "Iscrizione…"
+  },
+  "ownership": {
+    "title": "Le mie schede",
+    "entry": "Rivendica o gestisci scheda",
+    "claim": "Rivendica scheda",
+    "intro": "Gestisci le schede dopo la verifica della proprietà. Apri una scheda e scegli «Rivendica o gestisci scheda» per richiedere l’accesso.",
+    "evidenceHelp": "Fornisci una fonte ufficiale che dimostri il tuo legame con questa scheda. L’amministrazione verificherà le prove prima di consentire modifiche. Non includere password o documenti d’identità.",
+    "evidenceUrl": "URL ufficiale della prova",
+    "evidenceNotes": "Il tuo ruolo e come possiamo verificarlo",
+    "submit": "Richiedi verifica",
+    "done": "Salvataggio riuscito.",
+    "save": "Salva modifiche",
+    "view": "Visualizza scheda",
+    "edit": "Modifica scheda",
+    "loading": "Caricamento schede…",
+    "reload": "Carica ultima versione",
+    "editHelp": "Le modifiche vengono pubblicate subito e registrate. La proprietà non dà accesso ad altre schede o agli strumenti del personale.",
+    "withdraw": "Ritira richiesta",
+    "withdrawConfirm": "Ritirare la richiesta e rimuovere il tuo accesso alle modifiche?",
+    "confirmWithdraw": "Conferma ritiro",
+    "claimant": "Richiedente",
+    "evidence": "Esamina prova ufficiale",
+    "reviewNotes": "Esito della verifica / motivo",
+    "reviewHelp": "Conferma in modo indipendente che la persona controlli la scheda usando i contatti ufficiali. Registra ciò che hai verificato. Non approvare mai una tua richiesta.",
+    "reviewTitle": "Verifica della proprietà",
+    "reviewEmpty": "Nessuna richiesta in attesa o proprietà verificata.",
+    "empty": "Nessuna richiesta di proprietà ancora.",
+    "selected": "Scheda selezionata",
+    "invalidTarget": "Link della scheda non valido. Apri la scheda e riprova.",
+    "accountEmail": "Email dell’account verificata",
+    "pages": "Pagine delle schede",
+    "status": {
+      "pending": "In attesa di verifica",
+      "verified": "Proprietario verificato",
+      "rejected": "Verifica rifiutata",
+      "revoked": "Accesso revocato",
+      "withdrawn": "Richiesta ritirata"
+    },
+    "decisions": {
+      "verified": "Verifica proprietario",
+      "rejected": "Rifiuta richiesta",
+      "revoked": "Revoca accesso"
+    },
+    "types": {
+      "organizations": "Organizzazione",
+      "venues": "Locale",
+      "events": "Evento",
+      "marketplace_listings": "Prodotto",
+      "hotels": "Albergo"
+    },
+    "fields": {
+      "name": "Nome",
+      "title": "Titolo",
+      "description": "Descrizione",
+      "website": "Sito web",
+      "phone": "Telefono",
+      "email": "Email",
+      "address": "Indirizzo",
+      "ticket_url": "URL dei biglietti",
+      "start_date": "Inizio (data ISO con fuso orario)",
+      "end_date": "Fine (data ISO con fuso orario)",
+      "external_url": "URL del prodotto",
+      "price": "Prezzo",
+      "currency": "Valuta"
+    }
   }
 }

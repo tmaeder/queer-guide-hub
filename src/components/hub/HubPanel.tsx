@@ -8,6 +8,7 @@ import { usePlansBadge } from '@/hooks/usePlansBadge';
 import { Bell, MessageCircle, MessageSquarePlus, type LucideIcon } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import { ContributePanel } from './ContributePanel';
+import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { FeedPeek, FriendsPeek, NextMissionRow, PlansPeek, SavedPeek } from './HubPeeks';
 
 /** Today is not a tab (it is the /hub page itself) and neither is Progress
@@ -28,7 +29,25 @@ const SECTION_PEEK: Record<
   saved: SavedPeek,
   friends: FriendsPeek,
   feed: FeedPeek,
+  listings: ListingsPeek,
 };
+
+function ListingsPeek({ onNavigate, openLabel }: { onNavigate: () => void; openLabel: string }) {
+  const { t } = useTranslation();
+  return (
+    <div className="grid gap-4 p-4">
+      <p>
+        {t(
+          'ownership.intro',
+          'Manage listings after ownership verification. Open a listing and choose “Claim or manage listing” to request access.',
+        )}
+      </p>
+      <LocalizedLink className="font-semibold underline" to="/hub/listings" onClick={onNavigate}>
+        {openLabel}
+      </LocalizedLink>
+    </div>
+  );
+}
 
 /**
  * The Hub menu's tabs: Messages, Alerts, then the Hub sections (Today excepted), each showing
@@ -119,7 +138,7 @@ export function HubPanel({
         <div
           role="tablist"
           aria-label={t('header.mobileNav.hub', 'Hub')}
-          className="@container grid grid-cols-7 p-1.5"
+          className="@container grid grid-cols-4 p-1.5 sm:grid-cols-8"
         >
           {tabs.map(({ id, label, icon: Icon, count }) => (
             <button

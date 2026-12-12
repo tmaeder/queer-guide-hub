@@ -22,7 +22,8 @@ import { trimTrailingSlashes } from '@/lib/trimTrailingSlashes';
  * (docs/plans/2026-11-22-hub-meet-ia-design.md). Order is the tab order.
  */
 
-export type HubModuleId = 'overview' | 'plans' | 'saved' | 'friends' | 'feed' | 'progress';
+export type HubModuleId =
+  'overview' | 'plans' | 'saved' | 'friends' | 'feed' | 'progress' | 'listings';
 
 export interface HubModule {
   id: HubModuleId;
@@ -76,6 +77,13 @@ export const HUB_MODULES: HubModule[] = [
     icon: Award,
     labelKey: 'hub.modules.progress',
     defaultLabel: 'Progress',
+  },
+  {
+    id: 'listings',
+    path: '/hub/listings',
+    icon: Bookmark,
+    labelKey: 'ownership.title',
+    defaultLabel: 'My listings',
   },
 ];
 

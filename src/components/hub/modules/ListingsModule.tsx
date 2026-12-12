@@ -1,0 +1,461 @@
+import { useState, type FormEvent } from 'react';
+import { useSearchParams } from 'react-router';
+import { useTranslation } from 'react-i18next';
+import { LocalizedLink } from '@/components/routing/LocalizedLink';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { useAdminRoles } from '@/hooks/useAdminRoles';
+import { useAuth } from '@/hooks/useAuth';
+import {
+  useListingOwnership,
+  useListingOwnershipAction,
+  useOwnedListing,
+} from '@/hooks/useListingOwnership';
+import {
+  isOwnerListingType,
+  listingPublicPath,
+  type ListingOwnerClaim,
+  type OwnedListing,
+  type OwnerListingType,
+} from '@/lib/listingOwnership';
+
+function ActionFeedback({ action }: { action: ReturnType<typeof useListingOwnershipAction> }) {
+  const { t } = useTranslation();
+  return (
+    <>
+      {action.error && (
+        <p role="alert" className="text-destructive">
+          {action.error.message}
+        </p>
+      )}
+      {action.isSuccess && <p role="status">{t('ownership.done', 'Saved successfully.')}</p>}
+    </>
+  );
+}
+
+function ClaimForm({
+  type,
+  id,
+  name,
+  onCancel,
+}: {
+  type: OwnerListingType;
+  id: string;
+  name: string;
+  onCancel: () => void;
+}) {
+  const { t } = useTranslation();
+  const action = useListingOwnershipAction();
+  const [evidenceUrl, setEvidenceUrl] = useState('');
+  const [notes, setNotes] = useState('');
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    action.mutate({ kind: 'request', type, id, evidenceUrl, notes });
+  }
+  return (
+    <form onSubmit={submit} className="grid gap-4 rounded-container border p-6">
+      <h2 className="text-xl font-semibold">
+        {t('ownership.claim', 'Claim listing')}: {name}
+      </h2>
+      <p>
+        {t(
+          'ownership.evidenceHelp',
+          'Provide an official source that shows your connection to this listing. An admin will verify your evidence before you can edit. Do not include passwords or identity documents.',
+        )}
+      </p>
+      <label className="grid gap-2">
+        {t('ownership.evidenceUrl', 'Official evidence URL')}
+        <Input
+          type="url"
+          pattern="https://.*"
+          maxLength={2000}
+          required
+          value={evidenceUrl}
+          onChange={(event) => setEvidenceUrl(event.target.value)}
+        />
+      </label>
+      <label className="grid gap-2">
+        {t('ownership.evidenceNotes', 'Your role and how we can verify it')}
+        <Textarea
+          required
+          minLength={20}
+          maxLength={4000}
+          value={notes}
+          onChange={(event) => setNotes(event.target.value)}
+        />
+      </label>
+      <ActionFeedback action={action} />
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" disabled={action.isPending || action.isSuccess}>
+          {t('ownership.submit', 'Request verification')}
+        </Button>
+        <Button type="button" variant="outline" onClick={onCancel}>
+          {t('common.close', 'Close')}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+function ListingForm({
+  claim,
+  listing,
+  onClose,
+}: {
+  claim: ListingOwnerClaim;
+  listing: OwnedListing;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const action = useListingOwnershipAction();
+  const [values, setValues] = useState<Record<string, string>>(() =>
+    Object.fromEntries(
+      Object.entries(listing.values).map(([key, value]) => [
+        key,
+        value == null ? '' : String(value),
+      ]),
+    ),
+  );
+  const [baseline, setBaseline] = useState(listing);
+  const labels: Record<string, string> = {
+    name: t('ownership.fields.name', 'Name'),
+    title: t('ownership.fields.title', 'Title'),
+    description: t('ownership.fields.description', 'Description'),
+    website: t('ownership.fields.website', 'Website'),
+    phone: t('ownership.fields.phone', 'Phone'),
+    email: t('ownership.fields.email', 'Email'),
+    address: t('ownership.fields.address', 'Address'),
+    ticket_url: t('ownership.fields.ticket_url', 'Ticket URL'),
+    start_date: t('ownership.fields.start_date', 'Start (ISO date with timezone)'),
+    end_date: t('ownership.fields.end_date', 'End (ISO date with timezone)'),
+    external_url: t('ownership.fields.external_url', 'Product URL'),
+    price: t('ownership.fields.price', 'Price'),
+    currency: t('ownership.fields.currency', 'Currency'),
+  };
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    const changes = Object.fromEntries(
+      Object.entries(values)
+        .filter(([key, value]) => value !== String(baseline.values[key] ?? ''))
+        .map(([key, value]) => [key, value.trim() || null]),
+    );
+    if (!Object.keys(changes).length) return;
+    action.mutate(
+      { kind: 'update', claimId: claim.id, changes, updatedAt: baseline.updated_at },
+      {
+        onSuccess: (data) => {
+          const saved = data as OwnedListing;
+          setBaseline(saved);
+          setValues(
+            Object.fromEntries(
+              Object.entries(saved.values).map(([key, value]) => [
+                key,
+                value == null ? '' : String(value),
+              ]),
+            ),
+          );
+        },
+      },
+    );
+  }
+  const dirty = Object.entries(values).some(
+    ([key, value]) => value !== String(baseline.values[key] ?? ''),
+  );
+  return (
+    <form onSubmit={submit} className="mt-4 grid gap-4">
+      {Object.entries(values).map(([key, value]) => (
+        <label key={key} className="grid gap-2">
+          {labels[key] ?? key}
+          {key === 'description' ? (
+            <Textarea
+              maxLength={20000}
+              value={value}
+              onChange={(event) => setValues({ ...values, [key]: event.target.value })}
+            />
+          ) : (
+            <Input
+              type={
+                key === 'email'
+                  ? 'email'
+                  : ['website', 'ticket_url', 'external_url'].includes(key)
+                    ? 'url'
+                    : key === 'price'
+                      ? 'number'
+                      : 'text'
+              }
+              min={key === 'price' ? 0 : undefined}
+              step={key === 'price' ? '0.01' : undefined}
+              required={
+                ['name', 'title', 'start_date'].includes(key) ||
+                (key === 'address' && claim.entity_type === 'venues')
+              }
+              maxLength={2000}
+              value={value}
+              onChange={(event) => setValues({ ...values, [key]: event.target.value })}
+            />
+          )}
+        </label>
+      ))}
+      <p className="text-sm text-muted-foreground">
+        {t(
+          'ownership.editHelp',
+          'Changes publish immediately and are recorded. Ownership does not grant access to other listings or staff tools.',
+        )}
+      </p>
+      <ActionFeedback action={action} />
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" disabled={action.isPending || !dirty}>
+          {t('ownership.save', 'Save changes')}
+        </Button>
+        <Button type="button" variant="outline" onClick={onClose}>
+          {t('common.close', 'Close')}
+        </Button>
+        <Button variant="outline" asChild>
+          <LocalizedLink to={listingPublicPath(claim.entity_type, baseline.slug)}>
+            {t('ownership.view', 'View listing')}
+          </LocalizedLink>
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+function OwnedListingEditor({ claim, onClose }: { claim: ListingOwnerClaim; onClose: () => void }) {
+  const { t } = useTranslation();
+  const query = useOwnedListing(claim.id);
+  if (query.isPending) return <p role="status">{t('ownership.loading', 'Loading listings…')}</p>;
+  if (query.error)
+    return (
+      <div role="alert">
+        {query.error.message}{' '}
+        <Button variant="outline" onClick={() => query.refetch()}>
+          {t('ownership.reload', 'Reload')}
+        </Button>
+      </div>
+    );
+  return (
+    <>
+      <Button variant="outline" onClick={() => query.refetch()}>
+        {t('ownership.reload', 'Reload latest version')}
+      </Button>
+      <ListingForm
+        key={query.data.updated_at}
+        claim={claim}
+        listing={query.data}
+        onClose={onClose}
+      />
+    </>
+  );
+}
+
+function ClaimCard({ claim, review = false }: { claim: ListingOwnerClaim; review?: boolean }) {
+  const { t } = useTranslation();
+  const { user } = useAuth();
+  const [editing, setEditing] = useState(false);
+  const [notes, setNotes] = useState('');
+  const [confirmWithdraw, setConfirmWithdraw] = useState(false);
+  const action = useListingOwnershipAction();
+  return (
+    <article className="grid gap-4 rounded-container border p-6">
+      <h3 className="text-lg font-semibold">{claim.listing_name}</h3>
+      <p className="text-sm">
+        {t(`ownership.types.${claim.entity_type}`, claim.entity_type)} ·{' '}
+        {t(`ownership.status.${claim.status}`, claim.status)}
+      </p>
+      {claim.review_notes && <p>{claim.review_notes}</p>}
+      {review ? (
+        <>
+          <LocalizedLink
+            className="underline"
+            to={listingPublicPath(claim.entity_type, claim.entity_id)}
+          >
+            {t('ownership.view', 'View listing')}
+          </LocalizedLink>
+          <p className="break-all text-sm">
+            {t('ownership.claimant', 'Claimant')}: {claim.user_id}
+          </p>
+          <p className="break-all text-sm">
+            {t('ownership.accountEmail', 'Verified account email')}: {claim.contact_email}
+          </p>
+          <a
+            className="underline break-all"
+            href={claim.evidence_url}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {t('ownership.evidence', 'Review official evidence')}
+          </a>
+          <p className="whitespace-pre-wrap break-words">{claim.evidence_notes}</p>
+          <label className="grid gap-2">
+            {t('ownership.reviewNotes', 'Verification findings / reason')}
+            <Textarea
+              minLength={10}
+              maxLength={4000}
+              value={notes}
+              onChange={(event) => setNotes(event.target.value)}
+            />
+          </label>
+          <p className="text-sm text-muted-foreground">
+            {t(
+              'ownership.reviewHelp',
+              'Independently confirm the claimant controls the listing using its official contact details. Record what you verified. Never approve your own claim.',
+            )}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {(claim.status === 'pending'
+              ? (['verified', 'rejected'] as const)
+              : (['revoked'] as const)
+            ).map((decision) => (
+              <Button
+                key={decision}
+                variant={decision === 'verified' ? 'default' : 'outline'}
+                disabled={
+                  action.isPending || notes.trim().length < 10 || claim.user_id === user?.id
+                }
+                onClick={() =>
+                  action.mutate({ kind: 'review', claimId: claim.id, decision, notes })
+                }
+              >
+                {t(
+                  `ownership.decisions.${decision}`,
+                  { verified: 'Verify owner', rejected: 'Decline claim', revoked: 'Revoke access' }[
+                    decision
+                  ],
+                )}
+              </Button>
+            ))}
+          </div>
+        </>
+      ) : (
+        <>
+          {claim.status === 'verified' && (
+            <Button variant="outline" onClick={() => setEditing(!editing)}>
+              {t('ownership.edit', 'Edit listing')}
+            </Button>
+          )}
+          {editing && claim.status === 'verified' && (
+            <OwnedListingEditor claim={claim} onClose={() => setEditing(false)} />
+          )}
+          {['pending', 'verified'].includes(claim.status) && (
+            <div className="flex flex-wrap items-center gap-2">
+              {confirmWithdraw ? (
+                <>
+                  <span>
+                    {t('ownership.withdrawConfirm', 'Withdraw claim and remove your edit access?')}
+                  </span>
+                  <Button
+                    variant="outline"
+                    disabled={action.isPending}
+                    onClick={() => action.mutate({ kind: 'withdraw', claimId: claim.id })}
+                  >
+                    {t('ownership.confirmWithdraw', 'Confirm withdrawal')}
+                  </Button>
+                  <Button variant="ghost" onClick={() => setConfirmWithdraw(false)}>
+                    {t('common.cancel', 'Cancel')}
+                  </Button>
+                </>
+              ) : (
+                <Button variant="ghost" onClick={() => setConfirmWithdraw(true)}>
+                  {t('ownership.withdraw', 'Withdraw claim')}
+                </Button>
+              )}
+            </div>
+          )}
+        </>
+      )}
+      <ActionFeedback action={action} />
+    </article>
+  );
+}
+
+export function ListingsModule({ review = false }: { review?: boolean }) {
+  const { t } = useTranslation();
+  const [params, setParams] = useSearchParams();
+  const { isAdmin, loading: rolesLoading } = useAdminRoles();
+  const [page, setPage] = useState(0);
+  const query = useListingOwnership(review && isAdmin, page);
+  const type = params.get('type');
+  const id = params.get('id');
+  const name = params.get('name') ?? t('ownership.selected', 'Selected listing');
+  const target =
+    isOwnerListingType(type) &&
+    id &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
+      ? { type, id }
+      : null;
+  const targetClaim = query.data?.find(
+    (claim) => claim.entity_type === type && claim.entity_id === id,
+  );
+  return (
+    <section className="grid gap-6 py-6">
+      <header className="grid gap-2">
+        <h1 className="font-display text-2xl font-semibold">
+          {review
+            ? t('ownership.reviewTitle', 'Ownership review')
+            : t('ownership.title', 'My listings')}
+        </h1>
+        <p className="text-muted-foreground">
+          {t(
+            'ownership.intro',
+            'Manage listings after ownership verification. Open a listing and choose “Claim or manage listing” to request access.',
+          )}
+        </p>
+      </header>
+      {!review && isAdmin && (
+        <LocalizedLink className="underline" to="/admin/ownership">
+          {t('ownership.reviewTitle', 'Ownership review')}
+        </LocalizedLink>
+      )}
+      {query.isPending && <p role="status">{t('ownership.loading', 'Loading listings…')}</p>}
+      {query.error && (
+        <div role="alert">
+          {query.error.message}{' '}
+          <Button onClick={() => query.refetch()}>{t('ownership.reload', 'Reload')}</Button>
+        </div>
+      )}
+      {!review &&
+        !query.isPending &&
+        !query.error &&
+        target &&
+        (!targetClaim || ['rejected', 'withdrawn'].includes(targetClaim.status)) && (
+          <ClaimForm key={`${type}:${id}`} {...target} name={name} onCancel={() => setParams({})} />
+        )}
+      {!review && params.has('type') && !target && (
+        <p role="alert">
+          {t('ownership.invalidTarget', 'Invalid listing link. Open the listing and try again.')}
+        </p>
+      )}
+      {query.data?.length === 0 && (
+        <p>
+          {t(
+            review ? 'ownership.reviewEmpty' : 'ownership.empty',
+            review
+              ? 'No claims awaiting review or currently verified.'
+              : 'No ownership claims yet.',
+          )}
+        </p>
+      )}
+      {(!review || (!rolesLoading && isAdmin)) &&
+        query.data?.map((claim) => <ClaimCard key={claim.id} claim={claim} review={review} />)}
+      {(page > 0 || query.data?.length === 50) && (
+        <nav aria-label={t('ownership.pages', 'Listing pages')} className="flex gap-2">
+          <Button
+            variant="outline"
+            disabled={page === 0 || query.isPending}
+            onClick={() => setPage(page - 1)}
+          >
+            {t('common.previous', 'Previous')}
+          </Button>
+          <Button
+            variant="outline"
+            disabled={query.isPending || (query.data?.length ?? 0) < 50}
+            onClick={() => setPage(page + 1)}
+          >
+            {t('common.next', 'Next')}
+          </Button>
+        </nav>
+      )}
+    </section>
+  );
+}
