@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 // PostgREST ceiling) and venue_geocode_forward starts failing again.
 
 const root = join(__dirname, '..', '..', '..');
-const MIGRATION = '99991797063136_venues_forward_geocode_pending_index.sql';
+const MIGRATION = '99991797065151_venues_forward_geocode_pending_index.sql';
 const sql = readFileSync(join(root, 'supabase/migrations', MIGRATION), 'utf8');
 const fn = readFileSync(join(root, 'supabase/functions/backfill-venue-cities/index.ts'), 'utf8');
 
