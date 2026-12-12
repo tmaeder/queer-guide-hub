@@ -72,17 +72,18 @@ const remoteNames = new Map()
 // takes the disagreements from 23 to 6, with no allowlist doing the work.
 const stripShimPrefix = (s) => s.replace(/^\d{14}_/, '')
 
-// The 6 that survive normalization, recorded 2026-09-02. This list may only
-// SHRINK: if a version here stops mismatching, the check fails and tells you to
-// delete the entry, so it cannot rot into an allowlist nobody re-reads.
-// Three look like genuinely different migrations and are worth a human look —
-// the repo file at that version may never have run.
-const KNOWN_NAME_MISMATCHES = new Set([
-  '20260530130000', // remote personality_tag_cron vs file news_feedback_events_spine — investigate
-  '20260601072108', // …_admincheck_fix vs … — same work, renamed
-  '20260619180000', // remote extract_worker_circuit_breakers vs file search_documents_… — investigate
-  '20260704102951', // …_and_facets vs …_functions — same work, renamed
-])
+// Versions allowed to keep mismatching. This list may only SHRINK: if a version
+// here stops mismatching, the check fails and tells you to delete the entry, so
+// it cannot rot into an allowlist nobody re-reads.
+//
+// EMPTY since 2026-12-12. The last four (20260530130000, 20260601072108,
+// 20260619180000, 20260704102951) were repaired by renaming each file to the
+// name prod recorded and appending the SQL prod recorded at that version. They
+// were NOT renumbered: every object their original SQL creates already existed
+// on prod, so a new version would have made db push re-run months-old
+// definitions (the venue file would have brought back the dropped one-argument
+// unmerge_venues and re-granted merge_venues to authenticated).
+const KNOWN_NAME_MISMATCHES = new Set([])
 
 /** Token from the environment, else from an uncommitted .env file. */
 function resolveToken() {
@@ -269,7 +270,11 @@ if (!degraded && remoteNames.size > 0) {
     console.error('  the tree at that version NEVER RAN. Usually a merge-time version')
     console.error('  collision: two PRs chose one version, the loser was skipped.')
     console.error('  Fix: rename the file that never ran to a version above the current max')
-    console.error('  (safe precisely because it never applied), then let it deploy.\n')
+    console.error('  (safe precisely because it never applied), then let it deploy.')
+    console.error('  FIRST check prod for the objects that file creates. If they already')
+    console.error('  exist (applied some other way), a new version RE-RUNS old definitions')
+    console.error('  over current ones: rename the file to the recorded name instead and')
+    console.error('  append the recorded statements (see 20260601072108).\n')
     for (const line of mismatched) console.error(`    - ${line}`)
     process.exit(1)
   }
