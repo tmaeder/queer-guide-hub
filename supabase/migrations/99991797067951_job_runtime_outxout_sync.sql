@@ -22,6 +22,17 @@
 -- outxout_tick keeps posting through pg_net and is what
 -- job_runtime_revert_automation restores, so it now calls outxout_due_run too.
 --
+-- source-outxout chains its own batches: at the end of each one it calls
+-- outxout_release, which called outxout_tick(false) and so posted the next
+-- batch through pg_net at once. Left alone, that chain would keep the sync on
+-- pg_net and the runtime would only start it. While outxout_sync_continue is
+-- on the runtime, outxout_release now enqueues the next batch as a runtime
+-- job instead, keyed 'outxout_chain:<finished batch lease token>' (the chain
+-- job calling it is still running, so a per-run key would collide with
+-- itself). The body functions above count open chain jobs too. A chain job
+-- has no automation run row; its outcome is on runtime_jobs. Reverted, the
+-- release falls back to outxout_tick.
+--
 -- Timeout 90s: source-outxout stops claiming new work after 32s and then
 -- finishes its batch. It gates on requireInternalOrAdmin.
 --
@@ -71,7 +82,8 @@ declare rid uuid;
 begin
   if exists (
     select 1 from public.runtime_jobs
-    where dedupe_key in ('automation:outxout_sync_continue', 'automation:outxout_weekly_sync')
+    where (dedupe_key in ('automation:outxout_sync_continue', 'automation:outxout_weekly_sync')
+           or dedupe_key like 'outxout\_chain:%')
       and status in ('queued', 'running')
   ) then
     return null;
@@ -98,9 +110,37 @@ CREATE OR REPLACE FUNCTION public.job_body_outxout_weekly()
 AS $function$ select public.job_body_outxout_sync(true) $function$;
 
 REVOKE ALL ON FUNCTION public.outxout_due_run(boolean) FROM PUBLIC, anon, authenticated;
+-- outxout_release runs as the caller (source-outxout's service role) and calls it.
+GRANT EXECUTE ON FUNCTION public.outxout_due_run(boolean) TO service_role;
 REVOKE ALL ON FUNCTION public.job_body_outxout_sync(boolean) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.job_body_outxout_continue() FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.job_body_outxout_weekly() FROM PUBLIC, anon, authenticated;
+
+DO $release$
+DECLARE
+  v_src  text := pg_get_functiondef('public.outxout_release(uuid,uuid)'::regprocedure);
+  v_from text := '  perform outxout_tick(false);';
+  v_to   text := $t$  if exists(select 1 from admin_automations where slug='outxout_sync_continue' and enabled and action ? 'job') then
+   -- On the job runtime: queue the next batch instead of posting it.
+   if outxout_due_run(false) is not null then
+    insert into runtime_jobs(kind,dedupe_key,payload,max_attempts,lease_seconds,priority)
+    values('invoke_function','outxout_chain:'||p_token,
+     jsonb_build_object('function','source-outxout','body',jsonb_build_object('run_id',p_run),'timeout_ms',90000),1,210,100)
+    on conflict(dedupe_key) where status in('queued','running') and dedupe_key is not null do nothing;
+   end if;
+  else
+   perform outxout_tick(false);
+  end if;$t$;
+BEGIN
+  IF position('outxout_chain:' IN v_src) > 0 THEN
+    RETURN;  -- already patched
+  END IF;
+  IF (length(v_src) - length(replace(v_src, v_from, ''))) / length(v_from) <> 1 THEN
+    RAISE EXCEPTION 'outxout_release: expected exactly one "perform outxout_tick(false);" to patch';
+  END IF;
+  EXECUTE replace(v_src, v_from, v_to);
+END
+$release$;
 
 do $adopt$
 declare
@@ -167,6 +207,13 @@ begin
   end if;
   if position('net.http_post' in pg_get_functiondef('public.outxout_due_run(boolean)'::regprocedure)) > 0 then
     raise exception 'P1 failed: outxout_due_run posts';
+  end if;
+
+  -- P1b: the release chains through the runtime when adopted.
+  v_src := pg_get_functiondef('public.outxout_release(uuid,uuid)'::regprocedure);
+  if position('''outxout_chain:''||p_token' in v_src) = 0
+     or position('perform outxout_tick(false);' in v_src) = 0 then
+    raise exception 'P1b failed: outxout_release does not chain through the runtime with a tick fallback';
   end if;
 
   -- P2: adopted rows carry the runtime spec, and an enabled row's cron enqueues.

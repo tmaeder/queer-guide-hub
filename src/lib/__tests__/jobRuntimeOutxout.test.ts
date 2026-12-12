@@ -46,6 +46,21 @@ beforeAll(async () => {
       id uuid primary key, phase text not null, scope text not null default 'catalogue',
       error text, lease_until timestamptz, created_at timestamptz not null default now());
     create table public.opened_runs (id uuid);
+    create table public.outxout_sync_work (run_id uuid, status text, retry_at timestamptz default now());
+    alter table public.outxout_sync_runs add column lease_token uuid, add column heartbeat_at timestamptz;
+    -- outxout_release as it is live (it calls outxout_tick, i.e. pg_net).
+    CREATE OR REPLACE FUNCTION public.outxout_release(p_run uuid, p_token uuid)
+     RETURNS void LANGUAGE plpgsql SET search_path TO 'public'
+    AS $function$
+    begin
+     update outxout_sync_runs set lease_until=null,heartbeat_at=now() where id=p_run and lease_token=p_token;
+     if found and exists(select 1 from outxout_sync_runs r where r.id=p_run and r.phase in('collect','process'))
+     and (exists(select 1 from outxout_sync_work where run_id=p_run and status='pending' and retry_at<=now())
+          or not exists(select 1 from outxout_sync_work where run_id=p_run and status='pending')) then
+      perform outxout_tick(false);
+     end if;
+    end;
+    $function$;
     create function public.outxout_open_run(p_source text, p_run uuid default null, p_scope text default 'catalogue')
       returns uuid language plpgsql as $$
       declare v uuid := gen_random_uuid();
@@ -143,6 +158,87 @@ describe('Out x Out sync on the job runtime', () => {
     const id = await enqueue('outxout_weekly_sync');
     expect(id !== null).toBe(due);
     expect(Number((await one(`select count(*) n from public.opened_runs`)).n)).toBe(due ? 1 : 0);
+  });
+
+  it('chains the next batch through the runtime when a batch is released', async () => {
+    await closeOpenJobs();
+    const run = '22222222-2222-2222-2222-222222222222';
+    const token = '33333333-3333-3333-3333-333333333333';
+    await db.exec(`delete from public.outxout_sync_runs; delete from public.pipeline_runs;`);
+    await db.query(`insert into public.pipeline_runs values ($1, 'running')`, [run]);
+    await db.query(
+      `insert into public.outxout_sync_runs (id, phase, lease_until, lease_token) values ($1, 'collect', now() + interval '1 minute', $2)`,
+      [run, token],
+    );
+    await db.query(`select public.outxout_release($1, $2)`, [run, token]);
+    const chain = await one(
+      `select status, payload from public.runtime_jobs where dedupe_key = $1`,
+      [`outxout_chain:${token}`],
+    );
+    expect(chain.status).toBe('queued');
+    expect((chain.payload as Record<string, Record<string, unknown>>).body.run_id).toBe(run);
+    // The cron stands down while the chain carries the run.
+    expect(await enqueue('outxout_sync_continue')).toBeNull();
+  });
+
+  it('lets a running chain job queue its successor', async () => {
+    const run = '22222222-2222-2222-2222-222222222222';
+    const next = '44444444-4444-4444-4444-444444444444';
+    await db.query(
+      `update public.runtime_jobs set status = 'running' where dedupe_key like 'outxout\\_chain:%'`,
+    );
+    await db.query(
+      `update public.outxout_sync_runs set lease_until = now() + interval '1 minute', lease_token = $1`,
+      [next],
+    );
+    await db.query(`select public.outxout_release($1, $2)`, [run, next]);
+    expect(
+      Number(
+        (
+          await one(
+            `select count(*) n from public.runtime_jobs where dedupe_key like 'outxout\\_chain:%'`,
+          )
+        ).n,
+      ),
+    ).toBe(2);
+  });
+
+  it('a release by a stale token chains nothing', async () => {
+    await db.query(`select public.outxout_release($1, $2)`, [
+      '22222222-2222-2222-2222-222222222222',
+      '55555555-5555-5555-5555-555555555555',
+    ]);
+    expect(
+      Number(
+        (
+          await one(
+            `select count(*) n from public.runtime_jobs where dedupe_key like 'outxout\\_chain:%'`,
+          )
+        ).n,
+      ),
+    ).toBe(2);
+  });
+
+  it('chains nothing for a run whose pipeline run was cancelled', async () => {
+    const token = '66666666-6666-6666-6666-666666666666';
+    await db.query(`update public.pipeline_runs set status = 'cancelled'`);
+    await db.query(
+      `update public.outxout_sync_runs set lease_until = now() + interval '1 minute', lease_token = $1`,
+      [token],
+    );
+    await db.query(`select public.outxout_release($1, $2)`, [
+      '22222222-2222-2222-2222-222222222222',
+      token,
+    ]);
+    expect(
+      Number(
+        (
+          await one(`select count(*) n from public.runtime_jobs where dedupe_key = $1`, [
+            `outxout_chain:${token}`,
+          ])
+        ).n,
+      ),
+    ).toBe(0);
   });
 
   it('reverts to the pg_net tick', async () => {
