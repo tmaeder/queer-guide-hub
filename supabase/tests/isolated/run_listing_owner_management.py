@@ -52,6 +52,7 @@ with tempfile.TemporaryDirectory(prefix='qg-ownership-') as directory:
         checks = (ROOT / 'supabase/tests/listing_owner_management.sql').read_text()
         native_checks = """
 begin;
+insert into public.organizations(id,name,slug,status) values('20000000-0000-0000-0000-000000000003','Unlisted org','unlisted-org','published');
 insert into public.hotels(id,name,slug,archived_at) values('20000000-0000-0000-0000-000000000002','Archived hotel','archived-hotel',now());
 insert into public.events(id,title,slug,start_date,group_id,created_by) values
  ('20000000-0000-0000-0000-000000000001','Native group event','native-group',now(),'30000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000001');
@@ -61,6 +62,10 @@ do $$begin
  begin
   perform public.request_listing_ownership('hotels','20000000-0000-0000-0000-000000000002','https://example.org/team','Archived records must stay unavailable.');
   raise exception 'Archived listing was exposed through ownership request';
+ exception when no_data_found then null;end;
+ begin
+  perform public.request_listing_ownership('organizations','20000000-0000-0000-0000-000000000003','https://example.org/team','Non-public records must stay unavailable.');
+  raise exception 'Non-public listing was exposed through ownership request';
  exception when no_data_found then null;end;
 end$$;
 do $$declare n integer;begin
