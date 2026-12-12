@@ -46,6 +46,8 @@ const MIG_T = resolve(
 );
 const MIG_U = resolve(ROOT, 'supabase/migrations/99991797067400_job_runtime_direct_http.sql');
 const MIG_V = resolve(ROOT, 'supabase/migrations/99991797067402_job_runtime_review_research.sql');
+const MIG_W = resolve(ROOT, 'supabase/migrations/99991797088161_job_runtime_revive_dormant.sql');
+const MIG_X = resolve(ROOT, 'supabase/migrations/99991797088162_job_runtime_workflow_starts.sql');
 const MIG_Y = resolve(ROOT, 'supabase/migrations/99991797087843_job_runtime_last_edge_jobs.sql');
 const MIG_Z = resolve(
   ROOT,
@@ -484,6 +486,50 @@ beforeAll(async () => {
     );
     await db.query(`select cron.schedule($1, '*/2 * * * *', $2)`, [jobname, cmd]);
   }
+  // Revived dormant jobs (99991797088161): edge rows, raw cron posts.
+  for (const [slug, cmd] of [
+    [
+      'venue_relevance_backfill',
+      `select net.http_post( url := 'https://x.supabase.co/functions/v1/classify-relevance-backfill', headers := jsonb_build_object('Content-Type','application/json'), body := '{"entity_type":"venue","batch_size":50}'::jsonb, timeout_milliseconds := 120000);`,
+    ],
+    [
+      'marketplace_relevance_rescore_weekly',
+      `SELECT net.http_post(url := 'https://x.supabase.co/functions/v1/marketplace-relevance-rescore', headers := jsonb_build_object('Content-Type','application/json'), body := jsonb_build_object('limit',150,'rescore_before',(now()-interval '30 days')::text));`,
+    ],
+  ] as const) {
+    await db.query(
+      `insert into public.admin_automations (slug, name, enabled, schedule, action)
+       values ($1, $1, true, '20 2 * * *', jsonb_build_object('type','edge','jobname',$1::text))`,
+      [slug],
+    );
+    await db.query(`select cron.schedule($1, '20 2 * * *', $2)`, [slug, cmd]);
+  }
+  // Workflow starts (99991797088162): type 'cron' rows whose cron calls
+  // enqueue_workflow, and the workflow registry they name.
+  await db.query(
+    `insert into public.workflow_definitions (name, edge_function, default_payload, max_concurrency, timeout_seconds) values
+       ('news-pipeline', 'pipeline-executor', '{"action":"start","automated":true,"pipeline_name":"news-ingestion"}', 2, 300),
+       ('marketplace-fx-sync', 'marketplace-fx-sync', '{}', 1, 120),
+       ('geo-link-content', 'renamed-function', '{}', 3, 120)`,
+  );
+  for (const [slug, jobname, wf, payload] of [
+    ['wf_news_pipeline', 'wf-news-pipeline', 'news-pipeline', `'{"automated": true}'::jsonb`],
+    ['wf_marketplace_fx_sync', 'wf-marketplace-fx-sync', 'marketplace-fx-sync', `'{}'::jsonb`],
+    [
+      'wf_geo_link_content',
+      'wf-geo-link-content',
+      'geo-link-content',
+      `'{"batch_all": true, "batch_limit": 200}'::jsonb`,
+    ],
+  ] as const) {
+    const cmd = `SELECT public.admin_automation_run_begin('${slug}', 1); SELECT public.enqueue_workflow('${wf}', ${payload});`;
+    await db.query(
+      `insert into public.admin_automations (slug, name, enabled, schedule, action)
+       values ($1, $1, true, '0 * * * *', jsonb_build_object('type','cron','jobname',$2::text))`,
+      [slug, jobname],
+    );
+    await db.query(`select cron.schedule($1, '0 * * * *', $2)`, [jobname, cmd]);
+  }
   const a = readFileSync(MIG_A, 'utf8');
   const b = readFileSync(MIG_B, 'utf8');
   const c = readFileSync(MIG_C, 'utf8');
@@ -506,6 +552,8 @@ beforeAll(async () => {
   const tt = readFileSync(MIG_T, 'utf8');
   const uu = readFileSync(MIG_U, 'utf8');
   const vv = readFileSync(MIG_V, 'utf8');
+  const ww = readFileSync(MIG_W, 'utf8');
+  const xx = readFileSync(MIG_X, 'utf8');
   const yy = readFileSync(MIG_Y, 'utf8');
   const zz = readFileSync(MIG_Z, 'utf8');
   await db.query(
@@ -535,6 +583,8 @@ beforeAll(async () => {
   await db.exec(vv);
   await db.exec(yy);
   await db.exec(zz);
+  await db.exec(ww);
+  await db.exec(xx);
   // Applied twice on purpose: a migration must compose with itself.
   await db.exec(a);
   await db.exec(b);
@@ -560,6 +610,8 @@ beforeAll(async () => {
   await db.exec(vv);
   await db.exec(yy);
   await db.exec(zz);
+  await db.exec(ww);
+  await db.exec(xx);
 }, 60_000);
 
 afterAll(async () => {
@@ -870,6 +922,43 @@ describe('adoption', () => {
     // expected dispatch and stays on cron.
     const t = await automation('marketplace_translate_titles');
     expect('job' in t.action).toBe(false);
+  });
+
+  it('revives a dormant job with a per-enqueue body', async () => {
+    const v = await automation('venue_relevance_backfill');
+    expect(v.action.job).toEqual({
+      kind: 'invoke_function',
+      function: 'classify-relevance-backfill',
+      body: { entity_type: 'venue', batch_size: 50 },
+      timeout_ms: 240000,
+    });
+    const r = await automation('marketplace_relevance_rescore_weekly');
+    expect(r.action.job.body).toEqual({ limit: 150 });
+    expect(r.action.job.body_fn).toBe('job_body_marketplace_rescore_before');
+    const jobId = await enqueue('marketplace_relevance_rescore_weekly');
+    const job = await one(`select payload from public.runtime_jobs where id = $1`, [jobId]);
+    expect(job.payload.body.limit).toBe(150);
+    const before = Date.parse(job.payload.body.rescore_before);
+    expect(Date.now() - before).toBeGreaterThan(29 * 86400000);
+    expect(Date.now() - before).toBeLessThan(31 * 86400000);
+    await db.query(`delete from public.runtime_jobs where id = $1`, [jobId]);
+  });
+
+  it('adopts a workflow start with its workflow and current function', async () => {
+    const a = await automation('wf_news_pipeline');
+    expect(a.action.job).toEqual({
+      kind: 'invoke_function',
+      function: 'pipeline-executor',
+      workflow: 'news-pipeline',
+      body: { automated: true },
+      timeout_ms: 300000,
+    });
+    expect(a.action.legacy_command).toContain("enqueue_workflow('news-pipeline'");
+    const cron = await one(`select command from cron.job where jobname = 'wf-news-pipeline'`);
+    expect(cron.command).toBe("select public.job_enqueue_automation('wf_news_pipeline')");
+    // The workflow now calls another function: refused, left on cron.
+    const g = await automation('wf_geo_link_content');
+    expect('job' in g.action).toBe(false);
   });
 
   it('still refuses a function call in a value position', async () => {
@@ -1284,5 +1373,95 @@ describe('signals and rollback', () => {
         "SELECT public.admin_automation_run_begin('ev_fill_qcal', 1);",
       ),
     ).toBe(true);
+  });
+});
+
+describe('workflow starts', () => {
+  // Earlier tests leave jobs queued; job_claim hands out the oldest first.
+  beforeAll(async () => {
+    await db.query(
+      `update public.runtime_jobs set status = 'succeeded', finished_at = now(), lease_until = null
+       where status in ('queued', 'running')`,
+    );
+  });
+  const runsOf = (wf: string) =>
+    all(`select * from public.workflow_runs where workflow_name = $1 order by created_at`, [wf]);
+  const claimJob = async (jobId: unknown) => {
+    const claimed = await claim('wf-worker', 200);
+    expect(claimed.map((c) => c.id)).toContain(jobId);
+  };
+
+  it('creates the workflow run only once the job is accepted', async () => {
+    const jobId = await enqueue('wf_news_pipeline');
+    expect(jobId).not.toBeNull();
+    const job = await one(`select payload from public.runtime_jobs where id = $1`, [jobId]);
+    const runs = await runsOf('news-pipeline');
+    expect(runs).toHaveLength(1);
+    expect(runs[0].status).toBe('running');
+    expect(runs[0].triggered_by).toBe('cron');
+    expect(runs[0].invoke_request_id).toBeNull();
+    expect(job.payload.function).toBe('pipeline-executor');
+    expect(job.payload.workflow_run_id).toBe(runs[0].id);
+    expect(job.payload.body).toEqual({
+      action: 'start',
+      automated: true,
+      pipeline_name: 'news-ingestion',
+      workflow: 'news-pipeline',
+      triggered_by: 'cron',
+      workflow_run_id: runs[0].id,
+    });
+
+    // A second firing while the first is open: skipped, and no second run.
+    expect(await enqueue('wf_news_pipeline')).toBeNull();
+    expect(await runsOf('news-pipeline')).toHaveLength(1);
+
+    await claimJob(jobId);
+    await one(
+      `select public.job_finish($1, 'wf-worker', 'succeeded', '{"run_id":"abc"}'::jsonb, null, 1, 1, 900)`,
+      [jobId],
+    );
+    const done = (await runsOf('news-pipeline'))[0];
+    expect(done.status).toBe('completed');
+    expect(done.output_result).toEqual({ run_id: 'abc' });
+    expect(done.completed_at).not.toBeNull();
+  });
+
+  it('marks the workflow run failed when the call fails', async () => {
+    const jobId = await enqueue('wf_news_pipeline');
+    await claimJob(jobId);
+    await one(`select public.job_finish($1, 'wf-worker', 'failed', null, 'HTTP 500 boom')`, [
+      jobId,
+    ]);
+    const runs = await runsOf('news-pipeline');
+    const last = runs[runs.length - 1];
+    expect(last.status).toBe('failed');
+    expect(last.error_message).toBe('HTTP 500 boom');
+  });
+
+  it('leaves the workflow run to the reaper when the outcome is unknown', async () => {
+    const jobId = await enqueue('wf_news_pipeline');
+    await claimJob(jobId);
+    await one(`select public.job_finish($1, 'wf-worker', 'partial', null, 'timed out')`, [jobId]);
+    const runs = await runsOf('news-pipeline');
+    expect(runs[runs.length - 1].status).toBe('running');
+    await db.query(`update public.workflow_runs set status = 'failed' where status = 'running'`);
+  });
+
+  it('drops the job when the workflow is at its concurrency limit', async () => {
+    await db.query(
+      `insert into public.workflow_runs (workflow_name, queue_name, status, started_at, triggered_by)
+       values ('marketplace-fx-sync', 'direct', 'running', now(), 'cron')`,
+    );
+    const before = await one(
+      `select (select count(*) from public.runtime_jobs) jobs,
+              (select count(*) from public.admin_automation_runs where automation_slug = 'wf_marketplace_fx_sync') runs`,
+    );
+    expect(await enqueue('wf_marketplace_fx_sync')).toBeNull();
+    const after = await one(
+      `select (select count(*) from public.runtime_jobs) jobs,
+              (select count(*) from public.admin_automation_runs where automation_slug = 'wf_marketplace_fx_sync') runs`,
+    );
+    expect(after).toEqual(before);
+    expect(await runsOf('marketplace-fx-sync')).toHaveLength(1);
   });
 });
