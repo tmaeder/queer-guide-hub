@@ -128,6 +128,11 @@ begin
     jsonb_build_object('count', v_count, 'unit', 'staff messages'));
 
   if v_rank = 3 then
+    select count(*) into v_count from public.redirects
+      where type = 'SHORT' and slug like 'flyer-%';
+    v_result := v_result || jsonb_build_object('marketing-overview',
+      jsonb_build_object('count', v_count, 'unit', 'flyer short links'));
+
     v_total := 0;
     v_total_approximate := false;
     foreach v_table in array array[

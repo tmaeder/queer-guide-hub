@@ -19,6 +19,7 @@ tables = set(sources + redirect_tables + re.findall(r"'([^']+)'", content_tables
     'content_graph_stats', 'styleguide_rules', 'styleguide_terms', 'styleguide_examples',
 ])
 special = {
+    'redirects': 'id integer, type text, slug text',
     'news_articles': 'id integer, author text',
     'image_assets': 'id integer, status text',
     'admin_lifecycle_audit': 'action text, restored_at timestamptz, row_snapshot jsonb',
@@ -41,6 +42,7 @@ grant usage on schema public, api_private, auth to anon, authenticated, service_
 schema += '\n'.join(f'create table public.{table} ({special.get(table, "id integer")});' for table in sorted(tables))
 schema += """
 insert into profiles values (1),(2);
+insert into redirects values (1,'SHORT','flyer-events-zurich'),(2,'SHORT','other'),(3,'EXACT','flyer-help-basel');
 insert into news_articles values (1,'Alex'),(2,'Alex'),(3,'Bo'),(4,''),(5,'  '),(6,null);
 insert into image_assets values (1,'active'),(2,'active'),(3,'deleted');
 insert into cms_media values (1);
@@ -88,7 +90,8 @@ set request.staff_role='admin';
 do $$declare c jsonb := public.get_admin_navigation_counts(); begin
  if (c#>>'{users,count}')::bigint <> 2 then raise exception 'User total is incorrect'; end if;
  if (c#>>'{content-graph,count}')::bigint <> 20 then raise exception 'Graph snapshot total is incorrect'; end if;
- if (select count(*) from jsonb_object_keys(c)) <> 32 then raise exception 'Missing backend navigation counts: %',c; end if;
+ if (c#>>'{marketing-overview,count}')::bigint <> 1 then raise exception 'Flyer short-link count is incorrect'; end if;
+ if (select count(*) from jsonb_object_keys(c)) <> 33 then raise exception 'Missing backend navigation counts: %',c; end if;
 end$$;
 set request.uid='00000000-0000-0000-0000-000000000009';
 do $$begin

@@ -1,24 +1,156 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import AdminMarketing from '../AdminMarketing';
+import type { FlyerCampaign } from '@/lib/redirects/flyer';
+
+const mocks = vi.hoisted(() => ({
+  campaigns: {} as Record<string, unknown>,
+  report: {} as Record<string, unknown>,
+  flyerProps: [] as unknown[],
+}));
+vi.mock('@/hooks/useFlyerCampaigns', () => ({
+  useFlyerCampaigns: () => mocks.campaigns,
+  useFlyerScanReport: () => mocks.report,
+}));
+vi.mock('@/components/admin/redirects/RedirectFlyerBuilder', () => ({
+  RedirectFlyerBuilder: (props: { reprint?: { shortUrl: string } }) => {
+    mocks.flyerProps.push(props);
+    return (
+      <div role="dialog" aria-label="Flyer builder">
+        {props.reprint?.shortUrl ?? 'new'}
+      </div>
+    );
+  },
+}));
+vi.mock('@/components/admin/redirects/RedirectLinkBuilder', () => ({
+  RedirectLinkBuilder: () => <div role="dialog" aria-label="Link builder" />,
+}));
+
+const campaign = (over: Partial<FlyerCampaign> = {}): FlyerCampaign => ({
+  id: 'r1',
+  slug: 'flyer-events-zurich',
+  shortUrl: 'https://queer.guide/go/flyer-events-zurich',
+  design: 'events',
+  lang: 'de',
+  city: 'Zurich',
+  spot: '',
+  scans: 12,
+  createdAt: '2026-12-11T20:00:00Z',
+  enabled: true,
+  ...over,
+});
+
+function show() {
+  return render(
+    <MemoryRouter initialEntries={['/admin/marketing']}>
+      <AdminMarketing />
+    </MemoryRouter>,
+  );
+}
+
+beforeEach(() => {
+  mocks.flyerProps = [];
+  mocks.campaigns = {
+    isPending: false,
+    isError: false,
+    data: [
+      campaign(),
+      campaign({
+        id: 'r2',
+        slug: 'flyer-help-berlin-en',
+        shortUrl: 'https://queer.guide/go/flyer-help-berlin-en',
+        city: 'Berlin',
+        design: 'help',
+        lang: 'en',
+        scans: 3,
+      }),
+    ],
+  };
+  mocks.report = {
+    isPending: false,
+    isError: false,
+    data: {
+      totals: { clicks: 9 },
+      breakdowns: {
+        city: [
+          { label: 'Zürich', count: 6 },
+          { label: '', count: 2 },
+          { label: 'Berlin', count: 1 },
+        ],
+      },
+    },
+  };
+});
 
 describe('AdminMarketing hub', () => {
-  it('links every marketing tool to the page that runs it', () => {
-    const { container } = render(
-      <MemoryRouter initialEntries={['/admin/marketing']}>
-        <AdminMarketing />
-      </MemoryRouter>,
+  it('opens the flyer and link builders right on the hub', () => {
+    show();
+    fireEvent.click(screen.getByRole('button', { name: 'Print flyers' }));
+    expect(screen.getByRole('dialog', { name: 'Flyer builder' })).toHaveTextContent('new');
+    fireEvent.click(screen.getByRole('button', { name: 'New tracked link' }));
+    expect(screen.getByRole('dialog', { name: 'Link builder' })).toBeInTheDocument();
+  });
+
+  it('lists every flyer campaign with where it was handed out and its scans', () => {
+    show();
+    const table = screen.getByRole('table');
+    const rows = within(table).getAllByRole('row').slice(1);
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toHaveTextContent(/Events.*de.*Zurich.*12/);
+    expect(
+      screen.getByText(/2 links in 2 cities · 9 QR scans in the last 30 days/),
+    ).toBeInTheDocument();
+  });
+
+  it('reprints an existing flyer from its own link instead of creating a new one', () => {
+    show();
+    fireEvent.click(screen.getByRole('button', { name: 'Reprint the Help flyer for Berlin' }));
+    expect(screen.getByRole('dialog', { name: 'Flyer builder' })).toHaveTextContent(
+      'https://queer.guide/go/flyer-help-berlin-en',
     );
-    const href = (name: RegExp) => screen.getByRole('link', { name }).getAttribute('href');
-    expect(href(/^Print flyers/)).toBe('/admin/content/redirects?open=flyer');
-    expect(href(/^Tracked link/)).toBe('/admin/content/redirects?open=link');
-    expect(href(/^Link analytics/)).toBe('/admin/content/redirects?open=analytics');
-    expect(href(/^QR codes/)).toBe('/admin/content/redirects');
-    expect(href(/^Email/)).toBe('/admin/email');
-    expect(href(/^Affiliate/)).toBe('/admin/affiliate');
-    expect(href(/^SEO & sharing/)).toBe('/admin/design?tab=seo');
-    expect(href(/^Site analytics/)).toBe('/admin/analytics');
-    expect(container.querySelectorAll('section a')).toHaveLength(8);
+    expect(mocks.flyerProps.at(-1)).toMatchObject({
+      reprint: { design: 'help', lang: 'en' },
+    });
+  });
+
+  it('ranks scanner cities and skips the unknown bucket', () => {
+    show();
+    const ranked = within(screen.getByRole('heading', { name: 'Where people scan' }).parentElement!)
+      .getAllByRole('listitem')
+      .map((li) => li.textContent);
+    expect(ranked).toEqual(['Zürich6', 'Berlin1']);
+  });
+
+  it('shows a purposeful empty state with the primary action', () => {
+    mocks.campaigns = { isPending: false, isError: false, data: [] };
+    show();
+    expect(screen.getByText('No flyers yet.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Print your first flyer' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Where people scan' })).toBeNull();
+  });
+
+  it('reports a load failure with a retry instead of an empty list', () => {
+    const refetch = vi.fn();
+    mocks.campaigns = { isPending: false, isError: true, error: new Error('boom'), refetch };
+    show();
+    expect(screen.getByRole('alert')).toHaveTextContent('Flyer campaigns could not be loaded.');
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(refetch).toHaveBeenCalled();
+  });
+
+  it('keeps the remaining tools one click away', () => {
+    show();
+    const nav = screen.getByRole('navigation', { name: 'More tools' });
+    const hrefs = within(nav)
+      .getAllByRole('link')
+      .map((a) => a.getAttribute('href'));
+    expect(hrefs).toEqual([
+      '/admin/content/redirects',
+      '/admin/email',
+      '/admin/affiliate',
+      '/admin/design?tab=seo',
+      '/admin/analytics',
+    ]);
   });
 });
