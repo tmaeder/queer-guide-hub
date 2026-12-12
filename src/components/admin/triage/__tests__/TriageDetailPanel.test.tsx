@@ -32,6 +32,9 @@ vi.mock('../FieldDiffView', () => ({
   FieldDiffView: () => <div data-testid="diff" />,
   computeFieldDiffs: () => [],
 }));
+vi.mock('../DedupFieldMerge', () => ({
+  DedupFieldMerge: () => <div data-testid="merge-fields" />,
+}));
 vi.mock('../ActionBar', () => ({
   ActionBar: () => <div data-testid="actions" />,
 }));

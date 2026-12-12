@@ -175,7 +175,17 @@ const LENGTH_NIGHTS: Record<CruiseLength, [number | null, number | null]> = {
   long: [11, null],
 };
 
+export const CRUISE_WHEN = ['upcoming', 'past'] as const;
+export type CruiseWhen = (typeof CRUISE_WHEN)[number];
+
+/** Longest free-text query sent to list_cruises (the RPC caps it too). */
+export const CRUISE_QUERY_MAX = 100;
+
 export interface CruiseListFilters {
+  /** Upcoming sailings, or the archive of sailings that have ended. */
+  when: CruiseWhen;
+  /** Free text: title, ship, cruise line, operator or port. */
+  q: string | null;
   /** 'YYYY-MM': sailings that start in that month. */
   month: string | null;
   region: CruiseRegion | null;
@@ -186,6 +196,8 @@ export interface CruiseListFilters {
 }
 
 export const EMPTY_CRUISE_FILTERS: CruiseListFilters = {
+  when: 'upcoming',
+  q: null,
   month: null,
   region: null,
   type: null,
@@ -200,39 +212,51 @@ const pick = <T extends string>(allowed: readonly T[], v: string | null): T | nu
 /** Read filters from the URL, dropping anything off-vocabulary. */
 export function parseCruiseFilters(params: URLSearchParams): CruiseListFilters {
   const month = params.get('month');
+  const q = (params.get('q') ?? '').trim().slice(0, CRUISE_QUERY_MAX);
   return {
+    when: params.get('when') === 'past' ? 'past' : 'upcoming',
+    q: q || null,
     month: month && /^\d{4}-(0[1-9]|1[0-2])$/.test(month) ? month : null,
     region: pick(CRUISE_REGIONS, params.get('region')),
     type: pick(CRUISE_SAILING_TYPES, params.get('type')),
     crowd: pick(CRUISE_CROWDS, params.get('crowd')),
     length: pick(CRUISE_LENGTHS, params.get('length')),
-    hideSoldOut: params.get('available') === '1',
+    // Booking status means nothing for a sailing that has ended.
+    hideSoldOut: params.get('when') !== 'past' && params.get('available') === '1',
   };
 }
 
 export function cruiseFiltersToParams(f: CruiseListFilters): URLSearchParams {
   const p = new URLSearchParams();
+  if (f.when === 'past') p.set('when', 'past');
+  if (f.q) p.set('q', f.q);
   if (f.month) p.set('month', f.month);
   if (f.region) p.set('region', f.region);
   if (f.type) p.set('type', f.type);
   if (f.crowd) p.set('crowd', f.crowd);
   if (f.length) p.set('length', f.length);
-  if (f.hideSoldOut) p.set('available', '1');
+  if (f.hideSoldOut && f.when !== 'past') p.set('available', '1');
   return p;
 }
 
-/** Arguments for the list_cruises RPC. `today` is 'YYYY-MM-DD'. */
+/**
+ * Arguments for the list_cruises RPC. `today` is 'YYYY-MM-DD'.
+ * Upcoming: sailings that have not ended, oldest first. Past: sailings that
+ * ended before today, newest first (the RPC sorts on p_past).
+ */
 export function cruiseListArgs(f: CruiseListFilters, today: string, limit = 60) {
-  let from = today;
+  const past = f.when === 'past';
+  let from: string | null = past ? null : today;
   let to: string | null = null;
   if (f.month) {
     const [y, m] = f.month.split('-').map(Number);
     const first = `${f.month}-01`;
     const last = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
-    from = first > today ? first : today;
+    from = past ? first : first > today ? first : today;
     to = last;
   }
   const [minN, maxN] = f.length ? LENGTH_NIGHTS[f.length] : [null, null];
+  const q = f.q?.trim().slice(0, CRUISE_QUERY_MAX) || null;
   return {
     p_from: from,
     p_to: to,
@@ -241,9 +265,14 @@ export function cruiseListArgs(f: CruiseListFilters, today: string, limit = 60) 
     p_crowd: f.crowd,
     p_min_nights: minN,
     p_max_nights: maxN,
-    p_hide_sold_out: f.hideSoldOut,
+    p_hide_sold_out: past ? false : f.hideSoldOut,
     p_limit: limit,
     p_offset: 0,
+    // Sent only when used: PostgREST rejects a named argument the deployed
+    // function does not have, so the plain upcoming list keeps working even
+    // if this bundle reaches users before the migration that adds them.
+    ...(past ? { p_past: true } : {}),
+    ...(q ? { p_q: q } : {}),
   };
 }
 
@@ -255,6 +284,24 @@ export function upcomingMonths(now: Date, count = 18): string[] {
     out.push(d.toISOString().slice(0, 7));
   }
   return out;
+}
+
+/** The last `count` months as 'YYYY-MM', newest first, ending with the month of `now`. */
+export function pastMonths(now: Date, count = 36): string[] {
+  const out: string[] = [];
+  for (let i = 0; i < count; i++) {
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1));
+    out.push(d.toISOString().slice(0, 7));
+  }
+  return out;
+}
+
+/** True when a sailing ended before `today` ('YYYY-MM-DD'). */
+export function isSailingPast(
+  s: { start_date: string; end_date: string | null },
+  today: string,
+): boolean {
+  return (s.end_date ?? s.start_date).slice(0, 10) < today;
 }
 
 export interface CruiseListItem {

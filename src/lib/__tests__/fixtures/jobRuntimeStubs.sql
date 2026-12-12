@@ -137,6 +137,24 @@ language sql as $$ select not exists (select 1 from public.test_backstop_closed 
 create function public.city_ingestion_backstop_allowed() returns boolean
 language sql as $$ select not exists (select 1 from public.test_backstop_closed where domain = 'city') $$;
 
+-- Workflow registry and runs (99991797088162), production columns as of
+-- 2026-12-12, reduced to what enqueue_workflow and its reaper touch.
+create table public.workflow_definitions (
+  id uuid primary key default gen_random_uuid(), name text unique not null,
+  edge_function text not null, queue_name text not null default 'direct',
+  default_payload jsonb, max_concurrency integer, timeout_seconds integer,
+  is_enabled boolean default true);
+create table public.workflow_runs (
+  id uuid primary key default gen_random_uuid(), definition_id uuid,
+  workflow_name text not null, queue_name text not null, status text not null
+    check (status in ('queued','running','completed','failed','dead_letter','cancelled')),
+  attempt integer, max_attempts integer, input_payload jsonb, output_result jsonb,
+  error_message text, queued_at timestamptz, started_at timestamptz,
+  completed_at timestamptz, duration_ms integer,
+  triggered_by text check (triggered_by in ('cron','webhook','admin','api','system','db_trigger')),
+  idempotency_key text, created_at timestamptz default now(), updated_at timestamptz,
+  invoke_request_id bigint);
+
 -- SQL helper dispatchers (99991797087845): the image tables the optimiser gate
 -- reads, and two helpers shaped like production's (one post each).
 create table public.image_assets (id uuid primary key default gen_random_uuid(),
