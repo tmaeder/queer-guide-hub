@@ -1,3 +1,4 @@
+import { hasInternalSecret } from "../_shared/supabase-client.ts";
 import { hasValidWebhookSecret } from "../_shared/webhook-auth.ts";
 
 /** Recurring saved-search digests are newsletter content. Do not read private
@@ -5,7 +6,9 @@ import { hasValidWebhookSecret } from "../_shared/webhook-auth.ts";
  * prohibits this purpose. Alert preferences remain saved for future support. */
 export function handleNewsKeywordAlerts(req: Request): Response {
   const secret = Deno.env.get("NEWS_ALERTS_WEBHOOK_SECRET");
-  const authorized = hasValidWebhookSecret(req, "NEWS_ALERTS_WEBHOOK_SECRET") ||
+  // The job runtime sends the internal secret, never this function's own.
+  const authorized = hasInternalSecret(req) ||
+    hasValidWebhookSecret(req, "NEWS_ALERTS_WEBHOOK_SECRET") ||
     (Boolean(secret) &&
       req.headers.get("authorization") === `Bearer ${secret}`);
   const headers = {

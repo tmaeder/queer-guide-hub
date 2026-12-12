@@ -248,6 +248,32 @@ Per-job failures only warn there, because auto-pause already acts on them.
     header through `review-automation/run-id.ts`, like `review_jev`.
     `review_city_identity` closed 533 of 2,016 runs partial in the week
     before, its outcome left to the pg_net reaper.
+  - the last four edge jobs (`99991797087843_job_runtime_last_edge_jobs.sql`):
+    `marketplace_translate_titles` and the city `queer_image_backfill`, after
+    `99991797087842` removed the statement timeouts that would otherwise have
+    auto-paused them (a partial index for the translate load, a per-city
+    probe in `entities_due_for_queer_image`), and the two
+    `news_keyword_alerts_*` stubs, whose function now also accepts the
+    internal secret.
+  - four crons that call a SQL helper which posts once
+    (`99991797087845_job_runtime_sql_helper_dispatchers.sql`):
+    `marketplace_tag_backfill`, `marketplace_tag_llm`, `social_card_refresh`
+    and `marketplace_image_optimize`. A search for `net.http_post` in cron
+    commands misses these. The migration checks the helper's own definition
+    (one post, expected function, expected body) before moving the job. The
+    optimiser's "images are waiting" check becomes
+    `job_body_marketplace_image_optimize()`. Marketplace tagging moves with
+    `99991797087844`, which rewrites `marketplace_due_for_tagging` as four
+    bounded tier reads; the old single sort read every active listing and
+    timed out, and tagging had not advanced since 2026-12-04.
+    `social-card-refresh` had answered its cron with 401 (no Authorization
+    header), so this restarts social card refreshes.
+  - Helpers that stay on cron because they do not make one call per firing:
+    `welcome_email_dispatch` (one post per user), `ingestion_queue_dispatch`
+    (its own wake loop and reaper) and `outxout_tick` (state changes every
+    tick). `i18n_translation_dispatch` stays on cron but enqueues direct jobs
+    (below). `username_claim_reminders` is retired
+    (`99991797087662`).
 - **Direct jobs.** Some work is not one automation firing but a SQL
   dispatcher or trigger that decides what to call. Those insert their own
   `runtime_jobs` rows with their own dedupe keys and no automation, and

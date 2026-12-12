@@ -50,3 +50,28 @@ Deno.test("saved alert endpoint fails closed without a configured webhook secret
     if (prior !== undefined) Deno.env.set("NEWS_ALERTS_WEBHOOK_SECRET", prior);
   }
 });
+
+Deno.test("saved alert endpoint accepts the job runtime's internal secret", async () => {
+  const prior = Deno.env.get("INTERNAL_INVOKE_SECRET");
+  try {
+    Deno.env.set("INTERNAL_INVOKE_SECRET", "internal-fixture");
+    const ok = handleNewsKeywordAlerts(
+      new Request("https://fixture.invalid", {
+        method: "POST",
+        headers: { "x-internal-secret": "internal-fixture" },
+      }),
+    );
+    assertEquals(ok.status, 200);
+    assertEquals((await ok.json()).processed, 0);
+    const wrong = handleNewsKeywordAlerts(
+      new Request("https://fixture.invalid", {
+        method: "POST",
+        headers: { "x-internal-secret": "wrong" },
+      }),
+    );
+    assertEquals(wrong.status, 401);
+  } finally {
+    if (prior === undefined) Deno.env.delete("INTERNAL_INVOKE_SECRET");
+    else Deno.env.set("INTERNAL_INVOKE_SECRET", prior);
+  }
+});
