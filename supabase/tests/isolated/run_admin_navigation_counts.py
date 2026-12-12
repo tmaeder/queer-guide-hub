@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 PG = Path(os.environ.get('PG_BINDIR', '/opt/homebrew/opt/postgresql@17/bin'))
-MIGRATION = ROOT / 'supabase/migrations/99991797075282_admin_navigation_counts.sql'
+MIGRATION = ROOT / 'supabase/migrations/99991797083462_admin_navigation_counts.sql'
 patch = MIGRATION.read_text()
 sources = re.findall(r"\('[^']+', '([^']+)', '[^']+', [123]\)", patch)
 content_tables = re.search(r'foreach v_table in array array\[([^]]+)\]', patch).group(1)
