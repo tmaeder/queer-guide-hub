@@ -80,14 +80,16 @@ function CountBadge({
   const hasOverdue = (overdue ?? 0) > 0;
   return (
     <span title={description} className="inline-flex shrink-0 items-center gap-1 tabular-nums">
-      <span id={id} className="sr-only">
+      {/* Hidden from the link's NAME, still read through the link's
+          aria-describedby: a description reference resolves hidden nodes. */}
+      <span id={id} className="sr-only" aria-hidden="true">
         {description}
       </span>
       {hasOverdue && (
         <Tooltip>
           <TooltipTrigger asChild>
             <span
-              aria-label={`${overdue} overdue`}
+              aria-hidden="true"
               className={cn(
                 'inline-block w-1.5 h-1.5 rounded-full bg-destructive',
                 active && 'ring-1 ring-background',
@@ -273,7 +275,10 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
     const link = (
       <Link
         to={item.route}
-        aria-label={item.label}
+        // Expanded, the visible label IS the name; an aria-label here made the
+        // name drop the visible count (axe label-content-name-mismatch, WCAG
+        // 2.5.3). Collapsed, the row shows only an icon, so it needs one.
+        aria-label={collapsed ? item.label : undefined}
         aria-describedby={!collapsed ? countId : undefined}
         // Screen readers announce the current page from `aria-current`, where
         // sighted users read the fill. Keyed on `currentRoute`, NOT on
