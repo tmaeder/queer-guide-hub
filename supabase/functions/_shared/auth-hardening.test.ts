@@ -2,6 +2,7 @@ import { assert, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.t
 import { timingSafeEqual, signHmac, verifyHmac } from './hmac.ts'
 import { boundedInt, corsResponse, errorResponse, hasInternalSecret, jsonResponse, pgrstValue, requireAnyRole, STAFF_ROLES } from './supabase-client.ts'
 import { hasValidWebhookSecret } from './webhook-auth.ts'
+import { isEmailEventsAuthorized } from './email-events.ts'
 
 Deno.test('timingSafeEqual', () => {
   assert(timingSafeEqual('abc', 'abc'))
@@ -126,11 +127,42 @@ Deno.test('ingest-api-error compares its secret in constant time', async () => {
   assert(!/!==\s*secret/.test(s))
 })
 
-Deno.test('cloudflare-email-events compares its secret in constant time', async () => {
+Deno.test('isEmailEventsAuthorized accepts only the exact bearer secret', () => {
+  const secret = 'evt_secret_0123456789'
+  assert(isEmailEventsAuthorized(`Bearer ${secret}`, secret))
+  // Same length, one character off: the case a timing leak would help an attacker reach.
+  assert(!isEmailEventsAuthorized(`Bearer ${secret.slice(0, -1)}X`, secret))
+  assert(!isEmailEventsAuthorized(`Bearer ${secret.slice(0, -1)}`, secret), 'prefix')
+  assert(!isEmailEventsAuthorized(`Bearer ${secret}x`, secret), 'extension')
+  assert(!isEmailEventsAuthorized(secret, secret), 'missing Bearer prefix')
+  assert(!isEmailEventsAuthorized(`bearer ${secret}`, secret), 'scheme is case-sensitive here')
+  assert(!isEmailEventsAuthorized(null, secret), 'no header')
+  // An unset or empty secret must refuse every caller, including one that
+  // sends exactly what `Bearer ${secret}` would expand to.
+  assert(!isEmailEventsAuthorized('Bearer ', ''))
+  assert(!isEmailEventsAuthorized('Bearer undefined', undefined))
+  assert(!isEmailEventsAuthorized(null, undefined))
+})
+
+Deno.test('isEmailEventsAuthorized compares through the shared constant-time helper', async () => {
+  const s = await code('_shared/email-events.ts')
+  const body = s.slice(s.indexOf('function isEmailEventsAuthorized'), s.indexOf('function parseCloudflareEmailEvent'))
+  assert(body.length > 0, 'helper not found')
+  assert(/timingSafeEqual\(/.test(body))
+  assert(!/[!=]==?/.test(body.replace(/=>/g, '')), 'no plain comparison of the secret')
+})
+
+Deno.test('cloudflare-email-events gates on isEmailEventsAuthorized before reading the body', async () => {
   const s = await code('cloudflare-email-events/index.ts')
-  assert(/!timingSafeEqual\(\s*req\.headers\.get\("Authorization"\),\s*`Bearer \$\{secret\}`,?\s*\)/.test(s))
-  assert(/!secret \|\|/.test(s), 'an unset secret must still refuse every caller')
-  assert(!/!==\s*`Bearer/.test(s))
+  const gate = s.indexOf('!isEmailEventsAuthorized(')
+  assert(gate > 0, 'handler must call the gate')
+  assert(gate < s.indexOf('req.text()'), 'gate must run before the body is read')
+  // The whole condition, so `false && !isEmailEventsAuthorized(...)` or a
+  // different header/env name cannot pass. Quote style is not pinned.
+  assert(
+    /if \(\s*!isEmailEventsAuthorized\(\s*req\.headers\.get\(["']Authorization["']\),\s*Deno\.env\.get\(["']EMAIL_EVENTS_SECRET["']\),?\s*\)\s*\)\s*\{\s*return jsonResponse\(\{ error: ["']Unauthorized["'] \}, 401/.test(s),
+    'the 401 branch must be guarded by exactly the gate',
+  )
 })
 
 Deno.test('webhook receivers use the shared constant-time compare, not a local copy', async () => {
