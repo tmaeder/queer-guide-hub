@@ -43,7 +43,7 @@ export function FilterBuilder({ fields, filters, optionsFor, onChange }: Props) 
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button size="sm" variant="outline" className="h-8">
+        <Button size="sm" variant={active > 0 ? 'default' : 'ghost'} className="h-10 gap-2">
           <FilterIcon size={14} className="mr-1" />
           Filter
           {active > 0 && (
@@ -53,7 +53,10 @@ export function FilterBuilder({ fields, filters, optionsFor, onChange }: Props) 
           )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[620px] p-4" align="start">
+      <PopoverContent
+        className="w-[620px] max-w-[calc(100vw-2rem)] overflow-x-auto p-4"
+        align="start"
+      >
         <div className="flex items-center justify-between mb-2">
           <h6 className="text-2xs uppercase tracking-wide text-muted-foreground font-semibold">
             Filters

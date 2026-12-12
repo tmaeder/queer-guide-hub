@@ -36,7 +36,7 @@
     "test:merge-policy": "tsx scripts/test-merge-gap-policy.mjs",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "test:functions": "cd supabase/functions && deno test --allow-net --allow-env --allow-read --node-modules-dir=none",
+    "test:functions": "node scripts/test-redirect-webhooks.mjs --prepare-only && cd supabase/functions && deno test --allow-net --allow-env --allow-read --node-modules-dir=none",
     "test:e2e": "playwright test",
     "test:e2e:dedup": "node scripts/test-duplicate-prevention-e2e.mjs",
     "test:e2e:trip-planner": "playwright test --config playwright.trip-planner.config.ts",
