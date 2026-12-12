@@ -40,7 +40,7 @@ BEGIN
   automatic := left_values || public.merge_gap_patch(q.entity_type,a,b);
   -- Coordinates are one choice: a latitude from one record must never be spliced
   -- onto a longitude from the other, including when one side is incomplete.
-  IF a ? 'latitude' AND a ? 'longitude' THEN
+  IF 'latitude'=ANY(fields) AND 'longitude'=ANY(fields) AND a ? 'latitude' AND a ? 'longitude' THEN
     left_values := (left_values-'latitude'-'longitude') || jsonb_build_object('coordinates',jsonb_build_object('latitude',a->'latitude','longitude',a->'longitude'));
     right_values := (right_values-'latitude'-'longitude') || jsonb_build_object('coordinates',jsonb_build_object('latitude',b->'latitude','longitude',b->'longitude'));
     automatic := (automatic-'latitude'-'longitude') || jsonb_build_object('coordinates',jsonb_build_object('latitude',automatic->'latitude','longitude',automatic->'longitude'));
