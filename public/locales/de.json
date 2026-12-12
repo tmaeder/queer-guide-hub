@@ -2812,6 +2812,35 @@
       "review": "Einladung ansehen",
       "previous": "Vorherige Einladungen",
       "next": "Nächste Einladungen"
+    },
+    "inviteFriends": {
+      "cta": "Freunde einladen",
+      "title": "Freunde einladen",
+      "subtitle": "Wähle Freunde zum Einladen aus oder teile einen Link.",
+      "search": "Freunde suchen …",
+      "noFriends": "Noch keine Freunde zum Einladen.",
+      "noMatch": "Keine Freunde gefunden.",
+      "sending": "Wird gesendet …",
+      "send": "{{count}} Einladungen senden",
+      "shareLink": "Einladungslink teilen",
+      "createLink": "Einladungslink erstellen",
+      "linkError": "Einladungslink konnte nicht erstellt werden"
+    },
+    "collections": {
+      "title": "Sammlungen",
+      "ariaLabel": "Sammlungen der Gruppe",
+      "loading": "Sammlungen werden geladen",
+      "empty": "Noch keine Sammlungen.",
+      "emptyMemberHint": "Erstelle eine, um gemeinsam Orte, Veranstaltungen, Angebote und Reisen zu sammeln.",
+      "new": "Neue Sammlung",
+      "dialogDescription": "Ein gemeinsamer Ort für Orte, Veranstaltungen, Angebote und Reisen, die dieser Gruppe wichtig sind.",
+      "nameLabel": "Name",
+      "namePlaceholder": "Lieblingsorte fürs Wochenende",
+      "descriptionLabel": "Beschreibung (optional)",
+      "loadingItems": "Einträge werden geladen",
+      "itemsEmpty": "Noch keine Einträge.",
+      "itemsEmptyMemberHint": "Nutze bei einem Ort, einer Veranstaltung, einem Angebot oder einer Reise die Aktion „Zur Gruppensammlung hinzufügen“.",
+      "remove": "Entfernen"
     }
   },
   "messaging": {

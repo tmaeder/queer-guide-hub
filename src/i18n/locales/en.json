@@ -1912,6 +1912,35 @@
       "review": "Review invitation",
       "previous": "Previous invitations",
       "next": "Next invitations"
+    },
+    "inviteFriends": {
+      "cta": "Invite friends",
+      "title": "Invite friends",
+      "subtitle": "Pick friends to invite or share a link.",
+      "search": "Search friends...",
+      "noFriends": "No friends to invite yet.",
+      "noMatch": "No friends found.",
+      "sending": "Sending...",
+      "send": "Send {{count}} invites",
+      "shareLink": "Share an invite link",
+      "createLink": "Create invite link",
+      "linkError": "Could not create invite link"
+    },
+    "collections": {
+      "title": "Collections",
+      "ariaLabel": "Group collections",
+      "loading": "Loading collections",
+      "empty": "No collections yet.",
+      "emptyMemberHint": "Create one to start saving venues, events, listings, and trips together.",
+      "new": "New collection",
+      "dialogDescription": "A shared bucket for venues, events, listings, and trips this group cares about.",
+      "nameLabel": "Name",
+      "namePlaceholder": "Weekend favorites",
+      "descriptionLabel": "Description (optional)",
+      "loadingItems": "Loading collection items",
+      "itemsEmpty": "No items yet.",
+      "itemsEmptyMemberHint": "Use the \"Add to group collection\" action on any venue, event, listing or trip.",
+      "remove": "Remove"
     }
   },
   "messaging": {

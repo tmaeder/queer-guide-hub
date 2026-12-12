@@ -2629,6 +2629,35 @@
       "review": "Revisar invitación",
       "previous": "Invitaciones anteriores",
       "next": "Siguientes invitaciones"
+    },
+    "inviteFriends": {
+      "cta": "Invitar amigos",
+      "title": "Invitar amigos",
+      "subtitle": "Elige amigos para invitar o comparte un enlace.",
+      "search": "Buscar amigos…",
+      "noFriends": "Aún no hay amigos para invitar.",
+      "noMatch": "No se encontraron amigos.",
+      "sending": "Enviando…",
+      "send": "Enviar {{count}} invitaciones",
+      "shareLink": "Compartir un enlace de invitación",
+      "createLink": "Crear enlace de invitación",
+      "linkError": "No se pudo crear el enlace de invitación"
+    },
+    "collections": {
+      "title": "Colecciones",
+      "ariaLabel": "Colecciones del grupo",
+      "loading": "Cargando colecciones",
+      "empty": "Aún no hay colecciones.",
+      "emptyMemberHint": "Crea una para guardar juntos lugares, eventos, anuncios y viajes.",
+      "new": "Nueva colección",
+      "dialogDescription": "Un espacio compartido para los lugares, eventos, anuncios y viajes que le importan a este grupo.",
+      "nameLabel": "Nombre",
+      "namePlaceholder": "Favoritos del fin de semana",
+      "descriptionLabel": "Descripción (opcional)",
+      "loadingItems": "Cargando elementos",
+      "itemsEmpty": "Aún no hay elementos.",
+      "itemsEmptyMemberHint": "Usa la acción «Añadir a la colección del grupo» en cualquier lugar, evento, anuncio o viaje.",
+      "remove": "Quitar"
     }
   },
   "messaging": {

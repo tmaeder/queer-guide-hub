@@ -2629,6 +2629,35 @@
       "review": "招待を確認",
       "previous": "前の招待",
       "next": "次の招待"
+    },
+    "inviteFriends": {
+      "cta": "友達を招待",
+      "title": "友達を招待",
+      "subtitle": "招待する友達を選ぶか、リンクを共有してください。",
+      "search": "友達を検索…",
+      "noFriends": "招待できる友達はまだいません。",
+      "noMatch": "友達が見つかりません。",
+      "sending": "送信中…",
+      "send": "{{count}} 件の招待を送信",
+      "shareLink": "招待リンクを共有",
+      "createLink": "招待リンクを作成",
+      "linkError": "招待リンクを作成できませんでした"
+    },
+    "collections": {
+      "title": "コレクション",
+      "ariaLabel": "グループのコレクション",
+      "loading": "コレクションを読み込み中",
+      "empty": "コレクションはまだありません。",
+      "emptyMemberHint": "作成すると、スポット・イベント・出品・旅行を一緒に保存できます。",
+      "new": "新しいコレクション",
+      "dialogDescription": "このグループが大切にしているスポット、イベント、出品、旅行の共有スペースです。",
+      "nameLabel": "名前",
+      "namePlaceholder": "週末のお気に入り",
+      "descriptionLabel": "説明（任意）",
+      "loadingItems": "アイテムを読み込み中",
+      "itemsEmpty": "アイテムはまだありません。",
+      "itemsEmptyMemberHint": "スポット、イベント、出品、旅行の「グループのコレクションに追加」を使ってください。",
+      "remove": "削除"
     }
   },
   "messaging": {

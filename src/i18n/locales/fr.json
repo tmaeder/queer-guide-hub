@@ -2633,6 +2633,35 @@
       "review": "Voir l’invitation",
       "previous": "Invitations précédentes",
       "next": "Invitations suivantes"
+    },
+    "inviteFriends": {
+      "cta": "Inviter des amis",
+      "title": "Inviter des amis",
+      "subtitle": "Choisis des amis à inviter ou partage un lien.",
+      "search": "Rechercher des amis…",
+      "noFriends": "Aucun ami à inviter pour l’instant.",
+      "noMatch": "Aucun ami trouvé.",
+      "sending": "Envoi…",
+      "send": "Envoyer {{count}} invitations",
+      "shareLink": "Partager un lien d’invitation",
+      "createLink": "Créer un lien d’invitation",
+      "linkError": "Impossible de créer le lien d’invitation"
+    },
+    "collections": {
+      "title": "Collections",
+      "ariaLabel": "Collections du groupe",
+      "loading": "Chargement des collections",
+      "empty": "Aucune collection pour l’instant.",
+      "emptyMemberHint": "Crée-en une pour rassembler ensemble lieux, événements, annonces et voyages.",
+      "new": "Nouvelle collection",
+      "dialogDescription": "Un espace partagé pour les lieux, événements, annonces et voyages qui comptent pour ce groupe.",
+      "nameLabel": "Nom",
+      "namePlaceholder": "Favoris du week-end",
+      "descriptionLabel": "Description (facultatif)",
+      "loadingItems": "Chargement des éléments",
+      "itemsEmpty": "Aucun élément pour l’instant.",
+      "itemsEmptyMemberHint": "Utilise l’action « Ajouter à la collection du groupe » sur un lieu, un événement, une annonce ou un voyage.",
+      "remove": "Retirer"
     }
   },
   "messaging": {

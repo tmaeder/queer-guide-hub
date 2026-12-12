@@ -67,7 +67,7 @@ export function InviteFriendsDialog({ groupId }: { groupId: string }) {
       setLink(url);
     } catch (e) {
       toast({
-        title: t('groups.invite.linkError', 'Could not create invite link'),
+        title: t('groups.inviteFriends.linkError', 'Could not create invite link'),
         description: e instanceof Error ? e.message : String(e),
         variant: 'destructive',
       });
@@ -86,24 +86,24 @@ export function InviteFriendsDialog({ groupId }: { groupId: string }) {
       <DialogTrigger asChild>
         <Button variant="soft">
           <UserPlus size={16} className="mr-2" />
-          {t('groups.invite.cta', 'Invite friends')}
+          {t('groups.inviteFriends.cta', 'Invite friends')}
         </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{t('groups.invite.title', 'Invite friends')}</DialogTitle>
+          <DialogTitle>{t('groups.inviteFriends.title', 'Invite friends')}</DialogTitle>
           <DialogDescription>
-            {t('groups.invite.subtitle', 'Pick friends to invite or share a link.')}
+            {t('groups.inviteFriends.subtitle', 'Pick friends to invite or share a link.')}
           </DialogDescription>
         </DialogHeader>
 
         <Command shouldFilter>
-          <CommandInput placeholder={t('groups.invite.search', 'Search friends...')} />
+          <CommandInput placeholder={t('groups.inviteFriends.search', 'Search friends...')} />
           <CommandList>
             <CommandEmpty>
               {friendIds.length === 0
-                ? t('groups.invite.noFriends', 'No friends to invite yet.')
-                : t('groups.invite.noMatch', 'No friends found.')}
+                ? t('groups.inviteFriends.noFriends', 'No friends to invite yet.')
+                : t('groups.inviteFriends.noMatch', 'No friends found.')}
             </CommandEmpty>
             <CommandGroup>
               {friends.map((f) => (
@@ -127,14 +127,14 @@ export function InviteFriendsDialog({ groupId }: { groupId: string }) {
 
         <Button onClick={handleSend} disabled={selected.size === 0 || isInviting}>
           {isInviting
-            ? t('groups.invite.sending', 'Sending...')
-            : t('groups.invite.send', 'Send {{count}} invites', { count: selected.size })}
+            ? t('groups.inviteFriends.sending', 'Sending...')
+            : t('groups.inviteFriends.send', 'Send {{count}} invites', { count: selected.size })}
         </Button>
 
         <div className="flex flex-col gap-2 pt-4">
           <span className="text-sm font-medium flex items-center gap-2">
             <LinkIcon size={16} />
-            {t('groups.invite.shareLink', 'Share an invite link')}
+            {t('groups.inviteFriends.shareLink', 'Share an invite link')}
           </span>
           {link ? (
             <div className="flex gap-2">
@@ -145,7 +145,7 @@ export function InviteFriendsDialog({ groupId }: { groupId: string }) {
             </div>
           ) : (
             <Button variant="soft" onClick={handleCreateLink}>
-              {t('groups.invite.createLink', 'Create invite link')}
+              {t('groups.inviteFriends.createLink', 'Create invite link')}
             </Button>
           )}
         </div>

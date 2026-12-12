@@ -2629,6 +2629,35 @@
       "review": "초대 확인",
       "previous": "이전 초대",
       "next": "다음 초대"
+    },
+    "inviteFriends": {
+      "cta": "친구 초대",
+      "title": "친구 초대",
+      "subtitle": "초대할 친구를 선택하거나 링크를 공유하세요.",
+      "search": "친구 검색…",
+      "noFriends": "아직 초대할 친구가 없습니다.",
+      "noMatch": "친구를 찾을 수 없습니다.",
+      "sending": "보내는 중…",
+      "send": "초대 {{count}}건 보내기",
+      "shareLink": "초대 링크 공유",
+      "createLink": "초대 링크 만들기",
+      "linkError": "초대 링크를 만들 수 없습니다"
+    },
+    "collections": {
+      "title": "컬렉션",
+      "ariaLabel": "그룹 컬렉션",
+      "loading": "컬렉션 불러오는 중",
+      "empty": "아직 컬렉션이 없습니다.",
+      "emptyMemberHint": "컬렉션을 만들어 장소, 이벤트, 상품, 여행을 함께 저장하세요.",
+      "new": "새 컬렉션",
+      "dialogDescription": "이 그룹이 아끼는 장소, 이벤트, 상품, 여행을 위한 공유 공간입니다.",
+      "nameLabel": "이름",
+      "namePlaceholder": "주말 즐겨찾기",
+      "descriptionLabel": "설명 (선택)",
+      "loadingItems": "항목 불러오는 중",
+      "itemsEmpty": "아직 항목이 없습니다.",
+      "itemsEmptyMemberHint": "장소, 이벤트, 상품, 여행에서 '그룹 컬렉션에 추가'를 사용하세요.",
+      "remove": "삭제"
     }
   },
   "messaging": {
