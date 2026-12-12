@@ -32,6 +32,8 @@
 -- E_MISSING_START_DATE has user-facing translations in src/i18n/locales
 -- (profile.submissions.reasons).
 
+begin;
+
 set local statement_timeout = '10min';
 
 create temporary table _date_code_map (old_code text primary key, new_code text not null) on commit drop;
@@ -135,3 +137,5 @@ begin
   end if;
 end
 $verify$;
+
+commit;
