@@ -10,9 +10,8 @@ import { useFriendProfiles, type FriendProfile } from '@/hooks/useFriendProfiles
  * the other side of each row is the friend. RLS only exposes rows the caller
  * is part of, which is why this hook is for the caller's OWN friends only.
  *
- * Deliberately not `useUserRelationships`: that hook is uncached local state
- * and loads blocks and pending requests too, and this one is mounted in the
- * header on every page.
+ * Fetches only accepted friendships for the header. Relationship writes
+ * invalidate this cache alongside the full relationships list.
  */
 export function useFriendIds(userId: string | null | undefined) {
   return useQuery({
