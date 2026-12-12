@@ -1865,7 +1865,12 @@
         "anyType": "Qualquer tipo",
         "anyCrowd": "Qualquer público",
         "anyLength": "Qualquer duração",
-        "hideSoldOut": "Ocultar esgotados"
+        "hideSoldOut": "Ocultar esgotados",
+        "when": "Quais cruzeiros",
+        "upcoming": "Próximos",
+        "past": "Anteriores",
+        "search": "Pesquisar cruzeiros",
+        "searchPlaceholder": "Navio, operador ou porto"
       },
       "length": {
         "short": "Até 5 noites",
@@ -1899,8 +1904,12 @@
         "emptyHint": "As partidas são adicionadas quando os organizadores as anunciam.",
         "emptyFiltered": "Nenhuma partida corresponde a estes filtros.",
         "clearFilters": "Limpar filtros",
-        "count": "Partidas: {{n}}"
-      }
+        "count": "Partidas: {{n}}",
+        "emptyPast": "Ainda não há cruzeiros anteriores.",
+        "emptyPastHint": "Os cruzeiros aparecem aqui depois de terminarem.",
+        "countPast": "Cruzeiros anteriores: {{n}}"
+      },
+      "sailed": "Realizado"
     }
   },
   "venues": {

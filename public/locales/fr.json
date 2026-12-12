@@ -1869,7 +1869,12 @@
         "anyType": "Tous les types",
         "anyCrowd": "Tous les publics",
         "anyLength": "Toutes les durées",
-        "hideSoldOut": "Masquer les complets"
+        "hideSoldOut": "Masquer les complets",
+        "when": "Quelles croisières",
+        "upcoming": "À venir",
+        "past": "Passées",
+        "search": "Rechercher des croisières",
+        "searchPlaceholder": "Navire, organisateur ou port"
       },
       "length": {
         "short": "Jusqu’à 5 nuits",
@@ -1903,8 +1908,12 @@
         "emptyHint": "Les départs sont ajoutés dès que les organisateurs les annoncent.",
         "emptyFiltered": "Aucun départ ne correspond à ces filtres.",
         "clearFilters": "Effacer les filtres",
-        "count": "Départs : {{n}}"
-      }
+        "count": "Départs : {{n}}",
+        "emptyPast": "Aucune croisière passée pour le moment.",
+        "emptyPastHint": "Les croisières apparaissent ici une fois terminées.",
+        "countPast": "Croisières passées : {{n}}"
+      },
+      "sailed": "Terminée"
     }
   },
   "venues": {
