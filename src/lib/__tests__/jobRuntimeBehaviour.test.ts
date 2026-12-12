@@ -938,7 +938,7 @@ describe('adoption', () => {
     const jobId = await enqueue('marketplace_relevance_rescore_weekly');
     const job = await one(`select payload from public.runtime_jobs where id = $1`, [jobId]);
     expect(job.payload.body.limit).toBe(150);
-    const before = Date.parse(job.payload.body.rescore_before);
+    const before = Date.parse(String(job.payload.body.rescore_before));
     expect(Date.now() - before).toBeGreaterThan(29 * 86400000);
     expect(Date.now() - before).toBeLessThan(31 * 86400000);
     await db.query(`delete from public.runtime_jobs where id = $1`, [jobId]);
