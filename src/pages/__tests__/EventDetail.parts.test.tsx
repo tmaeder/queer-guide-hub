@@ -488,7 +488,7 @@ describe('Cruise: Getting there shows the port, not the ship', () => {
         port_date: '2027-10-15',
         is_sea_day: false,
         arrive_time: null,
-        depart_time: '15:00:00',
+        depart_time: '23:00:00',
         city: { id: 'pm', name: 'Palma', slug: 'palma', latitude: 39.57, longitude: 2.65 },
         country: { id: 'es', name: 'Spain', code: 'ES', slug: 'spain' },
       },
@@ -522,7 +522,7 @@ describe('Cruise: Getting there shows the port, not the ship', () => {
     );
     const embark = screen.getByTestId('cruise-embarkation');
     expect(embark).toHaveTextContent('Palma');
-    expect(embark).toHaveTextContent('15:00');
+    expect(embark).toHaveTextContent('Departs 23:00');
     expect(embark).not.toHaveTextContent('Vasco da Gama');
     expect(screen.getByTestId('cruise-ship')).toHaveTextContent('Vasco da Gama');
     expect(screen.getByRole('link', { name: /Directions/ })).toHaveAttribute(

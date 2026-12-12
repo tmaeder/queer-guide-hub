@@ -10,7 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { format } from 'date-fns';
 import { programmeDayOf } from '@/utils/eventProgrammeView';
-import type { CruisePort, CruiseSailing } from '@/lib/cruise';
+import { formatPortTime, type CruisePort, type CruiseSailing } from '@/lib/cruise';
 import {
   Calendar,
   ArrowLeftRight,
@@ -1240,7 +1240,7 @@ export function EventWhere({ event, venueRef, onOrganizerClick, sailing }: Where
   const visitedLookup = useVisitedPlaceLookup();
   const lat = event.latitude ?? event.venues?.latitude;
   const lng = event.longitude ?? event.venues?.longitude;
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const address = event.venues?.address?.trim() || event.address?.trim() || null;
   const embark = cruiseEmbarkationPort(sailing);
   const shipName = sailing?.ship_name?.trim() || null;
@@ -1260,14 +1260,23 @@ export function EventWhere({ event, venueRef, onOrganizerClick, sailing }: Where
             .filter(Boolean)
             .join(', ')
         : null;
-  const embarkTime = embark?.depart_time ? embark.depart_time.slice(0, 5) : null;
-  const embarkDate = embark?.port_date ? new Date(`${embark.port_date}T00:00:00`) : null;
+  // The port's own wall-clock date and time, as the itinerary prints them:
+  // port_date is a plain date, so it is formatted in UTC to stay on that day.
+  const embarkDate = embark?.port_date ? new Date(`${embark.port_date}T00:00:00Z`) : null;
+  const embarkDepart = formatPortTime(embark?.depart_time ?? null);
   const embarkWhen = [
-    embarkDate && !Number.isNaN(embarkDate.getTime()) ? format(embarkDate, 'd MMM yyyy') : null,
-    embarkTime,
+    embarkDate && !Number.isNaN(embarkDate.getTime())
+      ? new Intl.DateTimeFormat(i18n.language || 'en', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+          timeZone: 'UTC',
+        }).format(embarkDate)
+      : null,
+    embarkDepart ? t('events.cruise.departs', 'Departs {{time}}', { time: embarkDepart }) : null,
   ]
     .filter(Boolean)
-    .join(', ');
+    .join(' · ');
   const org = event.organizer;
   const handles = org?.organizer_handles ?? {};
 
