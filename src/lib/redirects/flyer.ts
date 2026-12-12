@@ -206,3 +206,68 @@ export async function printFlyerDocument(html: string) {
     setTimeout(() => frame.remove(), 60_000);
   }
 }
+
+export interface FlyerCampaign {
+  id: string;
+  slug: string;
+  shortUrl: string;
+  design: FlyerDesign;
+  lang: FlyerLang;
+  city: string;
+  spot: string;
+  scans: number;
+  createdAt: string;
+  enabled: boolean;
+}
+
+const unslug = (value: string) =>
+  value
+    .split('-')
+    .filter(Boolean)
+    .map((word) => word[0].toUpperCase() + word.slice(1))
+    .join(' ');
+
+/**
+ * Read a flyer link back from the campaign tags flyerCampaign() wrote into its
+ * target. Returns null for a link that is not a flyer (wrong campaign shape).
+ */
+export function parseFlyerLink(row: {
+  id: string;
+  slug: string | null;
+  target: string | null;
+  click_count: number | null;
+  created_at: string;
+  is_enabled: boolean | null;
+  domain_id: string | null;
+  domain_hostname: string | null;
+  is_domain_root: boolean | null;
+}): FlyerCampaign | null {
+  if (!row.slug || !row.target) return null;
+  let params: URLSearchParams;
+  try {
+    params = new URL(row.target, 'https://queer.guide').searchParams;
+  } catch {
+    return null;
+  }
+  const match = /^flyer-([a-z]+)-(de|en)$/.exec(params.get('utm_campaign') ?? '');
+  const design = match?.[1] as FlyerDesign | undefined;
+  if (!match || !design || !FLYER_DESIGNS.includes(design)) return null;
+  // The same rule as redirect_management_link(), so a reprint encodes the
+  // exact URL the original flyer did.
+  const shortUrl =
+    row.domain_id && row.domain_hostname
+      ? `https://${row.domain_hostname}/${row.is_domain_root ? '' : row.slug}`
+      : `https://queer.guide/go/${row.slug}`;
+  return {
+    id: row.id,
+    slug: row.slug,
+    shortUrl,
+    design,
+    lang: match[2] as FlyerLang,
+    city: unslug(params.get('utm_content') ?? ''),
+    spot: unslug(params.get('utm_term') ?? ''),
+    scans: row.click_count ?? 0,
+    createdAt: row.created_at,
+    enabled: row.is_enabled !== false,
+  };
+}
