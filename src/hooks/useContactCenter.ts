@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { untypedFrom, untypedRpc } from '@/integrations/supabase/untyped';
+import { untypedFrom, untypedRpc, untypedSupabase } from '@/integrations/supabase/untyped';
 import { useAuth } from '@/hooks/useAuth';
 import type { ContactTicket, ContactRule, ContactEvent } from '@/lib/contactCenter';
 import type { StaffReply } from '@/components/admin/StaffReplyDialog';
@@ -22,21 +22,19 @@ export function useContactCenter(
     queryKey: [...key, 'tickets', filters],
     enabled: !!user,
     refetchInterval: 30_000,
-    queryFn: async () => {
-      const { data, error } = await untypedRpc<{
-        tickets: ContactTicket[];
-        total: number;
-        counts: Record<string, number>;
-      }>('contact_center_list', {
-        p_search: filters.search,
-        p_view: filters.view,
-        p_queue: filters.queue,
-        p_source: filters.source,
-        p_page: filters.page,
-      });
+    queryFn: async ({ signal }) => {
+      const { data, error } = await untypedSupabase
+        .rpc('contact_center_list', {
+          p_search: filters.search,
+          p_view: filters.view,
+          p_queue: filters.queue,
+          p_source: filters.source,
+          p_page: filters.page,
+        })
+        .abortSignal(signal);
       if (error) throw new Error(error.message);
       if (!data) throw new Error('Could not load tickets.');
-      return data;
+      return data as { tickets: ContactTicket[]; total: number; counts: Record<string, number> };
     },
   });
   const selectedTicket = useQuery({
@@ -145,4 +143,45 @@ export function useContactConversation(ticket: ContactTicket) {
     onSuccess: () => client.invalidateQueries({ queryKey: key }),
   });
   return { events, replies, note };
+}
+
+export function useContactContext(ticketId: string, search: string) {
+  const { user } = useAuth();
+  const client = useQueryClient();
+  const key = ['contact-center', user?.id];
+  const context = useQuery({
+    queryKey: [...key, 'context', ticketId],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data, error } = await untypedRpc<import('@/lib/contactCenter').ContactContext>(
+        'contact_center_context_get',
+        { p_ticket: ticketId },
+      );
+      if (error) throw new Error(error.message);
+      return data;
+    },
+  });
+  const content = useQuery({
+    queryKey: [...key, 'content', ticketId, search],
+    enabled: !!user,
+    queryFn: async ({ signal }) => {
+      const { data, error } = await untypedSupabase
+        .rpc('contact_center_content', { p_ticket: ticketId, p_query: search })
+        .abortSignal(signal);
+      if (error) throw new Error(error.message);
+      return data as import('@/lib/contactCenter').ContactContent[];
+    },
+  });
+  const link = useMutation({
+    mutationFn: async ({ doc, remove }: { doc: string; remove: boolean }) => {
+      const { error } = await untypedRpc('contact_center_link', {
+        p_ticket: ticketId,
+        p_doc: doc,
+        p_remove: remove,
+      });
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: () => client.invalidateQueries({ queryKey: key }),
+  });
+  return { context, content, link };
 }
