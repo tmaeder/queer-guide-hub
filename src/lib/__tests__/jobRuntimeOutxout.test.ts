@@ -1,5 +1,5 @@
 /**
- * Out x Out catalogue sync on the job runtime (99991797067951), run verbatim
+ * Out x Out catalogue sync on the job runtime (99991797094478), run verbatim
  * against PGlite on top of the runtime itself (99991797004762).
  *
  * outxout_tick decided whether a sync run was due and posted it through
@@ -21,7 +21,7 @@ const BODY_FN = resolve(
   ROOT,
   'supabase/migrations/99991797014286_job_runtime_prideplaces_continue.sql',
 );
-const MIGRATION = resolve(ROOT, 'supabase/migrations/99991797067951_job_runtime_outxout_sync.sql');
+const MIGRATION = resolve(ROOT, 'supabase/migrations/99991797094478_job_runtime_outxout_sync.sql');
 
 let db: PGlite;
 type Row = Record<string, unknown>;
