@@ -2,6 +2,7 @@ import * as React from 'react';
 import { Link, useLocation } from 'react-router';
 import { ChevronRight, Home } from '@/components/icons';
 import { getBreadcrumbsForRoute } from '@/config/adminNavigation';
+import { hasAdoptedFrame } from '@/config/adminArchetypes';
 import { cn } from '@/lib/utils';
 
 interface AdminArchetypeHeaderProps {
@@ -35,7 +36,9 @@ export function AdminArchetypeHeader({
   className,
 }: AdminArchetypeHeaderProps) {
   const location = useLocation();
-  const breadcrumbs = getBreadcrumbsForRoute(location.pathname).slice(0, -1);
+  const breadcrumbs = hasAdoptedFrame(location.pathname)
+    ? getBreadcrumbsForRoute(location.pathname).slice(0, -1)
+    : [];
 
   return (
     <header

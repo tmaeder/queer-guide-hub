@@ -24,6 +24,7 @@ describe('AdminArchetypeHeader', () => {
     // Better a missing locator than a confidently wrong one.
     const { container } = at('/admin/design', <AdminArchetypeHeader title="Design" />);
     expect(container.textContent).not.toMatch(/·\s+[A-Z ]+—/);
+    expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).not.toBeInTheDocument();
   });
 
   it('renders the four parts of the grammar in one block', () => {
@@ -44,6 +45,12 @@ describe('AdminArchetypeHeader', () => {
     expect(header.querySelector('button')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Open now' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Add venue' })).toBeInTheDocument();
+  });
+
+  it('leaves legacy route orientation to the shell', () => {
+    at('/admin/marketing', <AdminArchetypeHeader title="Marketing" />);
+    expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Marketing' })).toBeVisible();
   });
 
   it('gives the page exactly one h1', () => {
