@@ -54,7 +54,7 @@ create table if not exists public.city_recompute_visits (
 
 comment on table public.city_recompute_visits is
   'Per-city visit stamps for run_city_completeness_recompute / run_city_trust_recompute '
-  '(99991797068225). Stamped for every row a run examines, changed or not, so the scope drains '
+  '(99991797076837). Stamped for every row a run examines, changed or not, so the scope drains '
   'without writing cities (which fans out through trg_sync_geo_spine). Written only by the two '
   'SECURITY DEFINER recomputes.';
 
@@ -157,7 +157,7 @@ begin
     v_out := pg_temp.patch_once(v_out, v_where, '    WHERE c.id = ANY(v_ids)', 'completeness scope where');
 
     v_out := pg_temp.patch_once(v_out, E'  WITH scope AS (',
-      format(E'  -- VISIT CURSOR (99991797068225): the window''s scope rows, read through the visit\n'
+      format(E'  -- VISIT CURSOR (99991797076837): the window''s scope rows, read through the visit\n'
           || E'  -- stamp, so a row examined and found unchanged is not examined again until it is\n'
           || E'  -- updated or 30 days pass.\n'
           || E'  SELECT coalesce(array_agg(c.id), ''{}''::uuid[]), count(*)::int INTO v_ids, v_batch\n'
@@ -171,7 +171,7 @@ begin
     v_out := pg_temp.patch_once(v_out,
       E'  SELECT count(*) INTO v_changed FROM upd;',
       E'  SELECT count(*), coalesce(array_agg(id), ''{}''::uuid[]) INTO v_changed, v_changed_ids FROM upd;\n\n'
-      || E'  -- VISIT STAMP (99991797068225): every examined row, changed or not. No trigger on this\n'
+      || E'  -- VISIT STAMP (99991797076837): every examined row, changed or not. No trigger on this\n'
       || E'  -- table, so nothing fans out. completeness_changed_at re-opens the row for trust.\n'
       || E'  INSERT INTO public.city_recompute_visits AS rv\n'
       || E'    (city_id, completeness_visited_at, completeness_changed_at)\n'
@@ -247,7 +247,7 @@ begin
 
     v_out := pg_temp.patch_once(v_out, E'  WITH scope AS (',
       format(E'  -- 1. Rows a self-closing arm (fillable-gap, thin-page, ghost-regained) selects,\n'
-          || E'  --    anywhere in the table (99991797068225): these decide seo_indexable and\n'
+          || E'  --    anywhere in the table (99991797076837): these decide seo_indexable and\n'
           || E'  --    shell_status and must not wait for the window.\n'
           || E'  SELECT coalesce(array_agg(c.id), ''{}''::uuid[]) INTO v_ids\n'
           || E'    FROM public.cities c\n'
@@ -275,7 +275,7 @@ begin
     v_out := pg_temp.patch_once(v_out,
       E'  GET DIAGNOSTICS v_changed = ROW_COUNT;',
       E'  GET DIAGNOSTICS v_changed = ROW_COUNT;\n\n'
-      || E'  -- VISIT STAMP (99991797068225): every examined row, changed or not.\n'
+      || E'  -- VISIT STAMP (99991797076837): every examined row, changed or not.\n'
       || E'  INSERT INTO public.city_recompute_visits AS rv (city_id, trust_visited_at)\n'
       || E'  SELECT u.id, v_started_at FROM unnest(v_ids) AS u(id)\n'
       || E'  ON CONFLICT (city_id) DO UPDATE SET trust_visited_at = excluded.trust_visited_at;',
@@ -376,7 +376,7 @@ as $fn$
 $fn$;
 
 comment on function public.city_recompute_signals() is
-  'Health of the windowed city recomputes (99991797068225): per-job cadence, errors, examined '
+  'Health of the windowed city recomputes (99991797076837): per-job cadence, errors, examined '
   'trend and patch markers, plus ghost cities a trust run should already have republished.';
 
 revoke all on function public.city_recompute_signals() from public, anon, authenticated;
