@@ -2317,6 +2317,7 @@
     "submissions": {
       "empty": "Ainda não há envios.",
       "notPublished": "Não publicado:",
+      "opensInNewTab": "(abre em uma nova aba)",
       "status": {
         "published": "publicado",
         "approved": "aceite",
