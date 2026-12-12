@@ -77,7 +77,12 @@ export default function AdminRedirects() {
   const [state, setState] = useState('');
   const [sort, setSort] = useState('updated');
   const [page, setPage] = useState(0);
-  const [linkSeed, setLinkSeed] = useState<{ row: InventoryRedirect | null } | null>(null);
+  // Deep links from /admin/marketing: ?open=flyer|link|analytics opens that tool
+  // on arrival (read once here; the effect below then removes the parameter).
+  const [openParam] = useState(() => searchParams.get('open'));
+  const [linkSeed, setLinkSeed] = useState<{ row: InventoryRedirect | null } | null>(() =>
+    openParam === 'link' ? { row: null } : null,
+  );
   const [qrUrl, setQrUrl] = useState<{
     url: string;
     managedShortLink: boolean;
@@ -85,10 +90,10 @@ export default function AdminRedirects() {
   } | null>(null);
   const [tracking, setTracking] = useState<InventoryRedirect | null>(null);
   const [analyticsLink, setAnalyticsLink] = useState<string | undefined>();
-  const [analyticsOpen, setAnalyticsOpen] = useState(false);
+  const [analyticsOpen, setAnalyticsOpen] = useState(openParam === 'analytics');
   const [conversionOpen, setConversionOpen] = useState(false);
   const [workspaceOpen, setWorkspaceOpen] = useState(false);
-  const [flyerOpen, setFlyerOpen] = useState(false);
+  const [flyerOpen, setFlyerOpen] = useState(openParam === 'flyer');
   const [organization, setOrganization] = useState<InventoryRedirect | null>(null);
   const [policyLink, setPolicyLink] = useState<InventoryRedirect | null>(null);
   const domainFilter = canonicalInventoryDomain(searchParams.get('domain') ?? '');
@@ -123,6 +128,17 @@ export default function AdminRedirects() {
       { replace: true },
     );
   }, [searchParams, setSearchParams, openEditor]);
+
+  useEffect(() => {
+    if (!searchParams.has('open')) return;
+    setSearchParams(
+      (params) => {
+        params.delete('open');
+        return params;
+      },
+      { replace: true },
+    );
+  }, [searchParams, setSearchParams]);
 
   const rows = inventory.data?.rows;
   const domains = useMemo(() => inventoryDomainFacets(rows ?? []), [rows]);
