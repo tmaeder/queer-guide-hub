@@ -4,7 +4,11 @@ import { useEffect } from 'react';
 import { untypedFrom, untypedRpc, untypedSupabase } from '@/integrations/supabase/untyped';
 import type { TriageItem } from '@/hooks/useUnifiedTriageQueue';
 import { callSearchIntelligence, createTagFromProposal } from '@/hooks/useSearchIntelligence';
-import { isVenueMatchReview } from '@/components/admin/review-workspace/reviewContracts';
+import {
+  cruiseSubmissionId,
+  isCruiseSubmissionReview,
+  isVenueMatchReview,
+} from '@/components/admin/review-workspace/reviewContracts';
 import { parseTagProposal } from '@/components/admin/search-intelligence/tagProposal';
 
 export interface ReviewItem extends TriageItem {
@@ -171,6 +175,24 @@ export interface ReviewDecision {
   payload?: Record<string, unknown>;
 }
 export async function decideReview({ item, action, notes, confirm, payload }: ReviewDecision) {
+  if (action === 'approve' && isCruiseSubmissionReview(item)) {
+    // A cruise is taken over, not merely approved: one transaction creates or
+    // completes the event and saves its itinerary (accept_cruise_submission).
+    if (!payload?.cruise_data)
+      throw new Error('Choose the target event and resolve every port before taking over.');
+    const submissionId = cruiseSubmissionId(item);
+    const { error } = await untypedRpc('accept_cruise_submission', {
+      p_submission_id: submissionId,
+      p_event_id: (payload.cruise_event_id as string | null) ?? null,
+      p_data: payload.cruise_data,
+    });
+    if (error) throw new Error(error.message);
+    await untypedRpc('reconcile_admin_review_cases', {
+      p_queue_type: 'submissions',
+      p_item_ids: [submissionId],
+    }).catch(() => undefined);
+    return;
+  }
   const caseInfo = item.meta?.review_case as { id?: string; fingerprint?: string } | undefined;
   if (caseInfo?.id && !['ai-suggestions', 'tag-enrichment'].includes(item.queue_type)) {
     const { data, error } = await untypedRpc<{ ok?: boolean; error?: string }>(
@@ -269,6 +291,8 @@ export function useReviewDecision() {
       void qc.invalidateQueries({ queryKey: ['admin-counts'] });
       void qc.invalidateQueries({ queryKey: ['triage-queue'] });
       void qc.invalidateQueries({ queryKey: ['admin-feedback-board'] });
+      void qc.invalidateQueries({ queryKey: ['cruise-submission'] });
+      void qc.invalidateQueries({ queryKey: ['cruise-list'] });
     },
   });
 }

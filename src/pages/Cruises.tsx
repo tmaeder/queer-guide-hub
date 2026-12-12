@@ -1,6 +1,8 @@
 import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Ship } from '@/components/icons';
+import { Button } from '@/components/ui/button';
+import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { useMeta } from '@/hooks/useMeta';
 import { useCruiseList } from '@/hooks/useCruises';
 import { EmptyState, ErrorState } from '@/components/ui/EmptyState';
@@ -74,6 +76,11 @@ const Cruises = () => {
                 'Full-ship charters and hosted groups for gay, lesbian and LGBTQ+ travellers. Each sailing lists its ship, route and the legal situation at every port.',
               )}
             </p>
+            <Button asChild variant="outline" size="sm" className="mt-4">
+              <LocalizedLink to="/submit/event?event_type=cruise">
+                {t('events.cruise.page.submit', 'Add a cruise')}
+              </LocalizedLink>
+            </Button>
           </div>
         </header>
 

@@ -32,6 +32,38 @@ describe('review decision adapters', () => {
       }),
     );
   });
+  it('takes a cruise submission over through accept_cruise_submission, even inside a review case', async () => {
+    mocks.rpc.mockResolvedValue({ data: { event_id: 'ev' }, error: null });
+    const data = { title: 'Atlantis', cruise: { ports: [] } };
+    await decideReview({
+      item: {
+        ...item('submissions', {
+          review_case: { id: 'case-1', fingerprint: 'f' },
+          original_queue_type: 'submissions',
+          original_item_id: 'sub-1',
+        }),
+        content_type: 'cruise',
+      },
+      action: 'approve',
+      payload: { cruise_event_id: null, cruise_data: data },
+    });
+    expect(mocks.rpc).toHaveBeenCalledWith('accept_cruise_submission', {
+      p_submission_id: 'sub-1',
+      p_event_id: null,
+      p_data: data,
+    });
+    expect(mocks.rpc).not.toHaveBeenCalledWith('decide_admin_review_case', expect.anything());
+  });
+  it('refuses to take a cruise over without the reviewed payload', async () => {
+    await expect(
+      decideReview({
+        item: { ...item('submissions'), content_type: 'cruise' },
+        action: 'approve',
+        payload: {},
+      }),
+    ).rejects.toThrow(/resolve every port/);
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  });
   it('routes selected venue matches to the transactional link applier', async () => {
     mocks.rpc.mockResolvedValue({ data: { ok: true }, error: null });
     await decideReview({
