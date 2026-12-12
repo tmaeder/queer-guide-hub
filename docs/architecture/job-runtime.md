@@ -190,6 +190,13 @@ Per-job failures only warn there, because auto-pause already acts on them.
     lease nor a failure is ever requeued, so a lost run closes `partial` and
     is never sent again. A postcondition fails if one of them is given
     retries.
+  - welcome emails (`99991797094289_job_runtime_welcome_email.sql`):
+    `welcome_email_dispatch`. The cron's SQL helper posted once per due user,
+    so the loop moved into `send-welcome-email`'s batch mode
+    (`{"batch":20}`), which reads the same selection from
+    `welcome_email_due()`. `job_body_welcome_email()` returns NULL while
+    nobody is due, so a quiet firing enqueues nothing. It also runs at most
+    once; the next firing picks up anyone still due.
   - repair and backfill workers
     (`99991797023716_job_runtime_repair_backfills.sql`): `logo_quality_repair`,
     `marketplace_variant_backfill`, `outxout_official_dates_continue`,
@@ -269,9 +276,8 @@ Per-job failures only warn there, because auto-pause already acts on them.
     `social-card-refresh` had answered its cron with 401 (no Authorization
     header), so this restarts social card refreshes.
   - Helpers that stay on cron because they do not make one call per firing:
-    `welcome_email_dispatch` (one post per user), `ingestion_queue_dispatch`
-    (its own wake loop and reaper) and `outxout_tick` (state changes every
-    tick). `i18n_translation_dispatch` stays on cron but enqueues direct jobs
+    `ingestion_queue_dispatch` (its own wake loop and reaper) and
+    `outxout_tick` (state changes every tick). `i18n_translation_dispatch` stays on cron but enqueues direct jobs
     (below). `username_claim_reminders` is retired
     (`99991797087662`).
   - five automations that had not been running
