@@ -139,9 +139,16 @@ Deno.test("AI uses linked public facts and never receives private account or not
     args: { p_ticket: ticket, p_actor: actor },
   });
   assertEquals(f.input().includes("never include"), false);
-  // Compare whole URLs, not a substring, so another host cannot satisfy it.
-  const urls: string[] = f.input().match(/https:\/\/[^\s"\\]+/g) ?? [];
-  assertEquals(urls.includes("https://queer.guide/venues/blue-house"), true);
+  // Parse each URL and compare host and path, so another host cannot satisfy it.
+  const urls: URL[] = (f.input().match(/https:\/\/[^\s"\\]+/g) ?? []).map(
+    (u) => new URL(u),
+  );
+  assertEquals(
+    urls.some((u) =>
+      u.host === "queer.guide" && u.pathname === "/venues/blue-house"
+    ),
+    true,
+  );
   assertEquals(
     f.calls.some((c) => /reply|email|draft_save/.test(c.name)),
     false,
