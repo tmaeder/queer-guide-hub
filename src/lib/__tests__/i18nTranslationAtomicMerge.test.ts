@@ -74,3 +74,43 @@ describe('applySuggestion translation path', () => {
     expect(branch).toContain("if (data === 'not_found')");
   });
 });
+
+describe('marketplace i18n writers', () => {
+  const read = (p: string) => readFileSync(join(process.cwd(), p), 'utf8');
+  const fn = sql.slice(sql.indexOf('create or replace function public.merge_listing_i18n'));
+
+  it('merge_listing_i18n merges a patch and sets text and updated_at in one statement', () => {
+    expect(fn).toContain(
+      "then title_i18n else '{}'::jsonb end\n                        || p_patch",
+    );
+    expect(fn).toContain('title = coalesce(p_text, title)');
+    expect(fn).toContain('description = coalesce(p_text, description)');
+    expect(fn).toContain('updated_at = case when p_touch then now() else updated_at end');
+    expect(fn).toContain("raise exception 'merge_listing_i18n: unsupported field %'");
+    expect(fn).toContain('from public, anon, authenticated;');
+  });
+
+  it('neither function writes an *_i18n object back from a stale read', () => {
+    for (const p of [
+      'supabase/functions/marketplace-translate/index.ts',
+      'supabase/functions/marketplace-description-enhance/index.ts',
+    ]) {
+      const src = read(p);
+      expect(src, p).toContain('mergeListingI18n(supabase');
+      expect(src, p).not.toMatch(/\.update\(\{[^}]*_i18n/);
+      expect(src, p).not.toMatch(
+        /\.\.\.\(\(row\.description_i18n|\.\.\.\(\(chunk\[idx\]\.title_i18n/,
+      );
+    }
+  });
+
+  it('the description writer touches updated_at only where it changes the text', () => {
+    const src = read('supabase/functions/marketplace-description-enhance/index.ts');
+    expect(src.match(/touch: true/g)?.length).toBe(2);
+    const miss = src.slice(
+      src.indexOf('recoveryMisses++'),
+      src.indexOf('continue', src.indexOf('recoveryMisses++')),
+    );
+    expect(miss).not.toContain('touch: true');
+  });
+});

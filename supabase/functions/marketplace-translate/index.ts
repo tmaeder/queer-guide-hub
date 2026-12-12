@@ -1,6 +1,7 @@
 import { getServiceClient, jsonResponse, errorResponse, corsResponse, requireInternalOrAdmin, boundedInt } from '../_shared/supabase-client.ts'
 import { logPipelineError } from '../_shared/pipeline-error-log.ts'
 import { llmChatCompletion } from '../_shared/llm-client.ts'
+import { mergeListingI18n } from '../_shared/listing-i18n.ts'
 import {
   MARKETPLACE_TRANSLATE_SYSTEM,
   buildMarketplaceTranslateUserPrompt,
@@ -41,7 +42,7 @@ Deno.serve(async (req) => {
     // filter on the marker directly — guarantees forward progress + termination.
     let q = supabase
       .from('marketplace_listings')
-      .select('id, title, title_i18n')
+      .select('id, title')
       .eq('status', 'active')
       .filter('title_i18n->>de', 'is', null)
       .order('id', { ascending: true })
@@ -85,12 +86,23 @@ Deno.serve(async (req) => {
         const en = map.get(idx)
         if (!en) { failed++; continue }
         const orig = chunk[idx].title as string
-        const i18n = { ...((chunk[idx].title_i18n as Record<string, unknown> | null) ?? {}), de: orig }
         if (!dryRun) {
-          // English to primary title; preserve German in title_i18n.de.
-          await supabase.from('marketplace_listings')
-            .update({ title: en, title_i18n: i18n })
-            .eq('id', chunk[idx].id)
+          // English to primary title; preserve German in title_i18n.de. One statement merges
+          // only the `de` key, so a locale translate-i18n-batch wrote during the LLM call
+          // above is kept (99991797067018).
+          try {
+            const found = await mergeListingI18n(supabase, {
+              id: chunk[idx].id as string,
+              field: 'title',
+              patch: { de: orig },
+              text: en,
+            })
+            if (!found) { failed++; continue }
+          } catch (e) {
+            failed++
+            await logPipelineError(supabase, 'marketplace-translate', e, { severity: 'warn' })
+            continue
+          }
         }
         translated++
       }

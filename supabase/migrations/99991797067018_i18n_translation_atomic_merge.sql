@@ -105,6 +105,72 @@ revoke all on function public.merge_i18n_translation(text, uuid, text, text, tex
 grant execute on function public.merge_i18n_translation(text, uuid, text, text, text)
   to service_role;
 
+-- THE MARKETPLACE WRITERS. marketplace-translate (title -> English, original kept at
+-- title_i18n.de) and marketplace-description-enhance (cleaned description, original and markers
+-- kept under description_i18n) read the listing, spend up to 45s in an LLM call, then write the
+-- whole *_i18n object back. translate-i18n-batch also writes locales into those two columns, so a
+-- locale written during the LLM call would be erased. Measured 0 lost keys in the 24h to
+-- 2026-12-12 (453 title_i18n writes), so this closes a window rather than repairing damage.
+--
+-- merge_listing_i18n merges a jsonb patch into title_i18n or description_i18n and, in the SAME
+-- statement, optionally sets the plain column and updated_at. One statement also removes a
+-- partial state the two separate writes could leave (i18n marker set, text not, or the reverse).
+-- updated_at is bumped only when the caller asks, which is what each caller did before:
+-- marketplace-translate never bumped it, description-enhance bumps it when it changes the text.
+
+create or replace function public.merge_listing_i18n(
+  p_id    uuid,
+  p_field text,
+  p_patch jsonb,
+  p_text  text default null,
+  p_touch boolean default false
+)
+returns text
+language plpgsql
+security invoker
+set search_path = public
+as $fn$
+declare
+  v_n int;
+begin
+  if p_id is null or p_patch is null or jsonb_typeof(p_patch) <> 'object' then
+    raise exception 'merge_listing_i18n: id and an object patch are required' using errcode = '22023';
+  end if;
+
+  if p_field = 'title' then
+    update public.marketplace_listings
+       set title_i18n = case when jsonb_typeof(title_i18n) = 'object' then title_i18n else '{}'::jsonb end
+                        || p_patch,
+           title = coalesce(p_text, title),
+           updated_at = case when p_touch then now() else updated_at end
+     where id = p_id;
+  elsif p_field = 'description' then
+    update public.marketplace_listings
+       set description_i18n = case when jsonb_typeof(description_i18n) = 'object' then description_i18n else '{}'::jsonb end
+                              || p_patch,
+           description = coalesce(p_text, description),
+           updated_at = case when p_touch then now() else updated_at end
+     where id = p_id;
+  else
+    raise exception 'merge_listing_i18n: unsupported field %', coalesce(p_field, '<null>')
+      using errcode = '22023';
+  end if;
+
+  get diagnostics v_n = row_count;
+  return case when v_n = 1 then 'applied' else 'not_found' end;
+end
+$fn$;
+
+comment on function public.merge_listing_i18n(uuid, text, jsonb, text, boolean) is
+  'Merges a jsonb patch into marketplace_listings.title_i18n or description_i18n, optionally '
+  'setting the plain column and updated_at in the same statement (99991797067018). Used by '
+  'marketplace-translate and marketplace-description-enhance.';
+
+revoke all on function public.merge_listing_i18n(uuid, text, jsonb, text, boolean)
+  from public, anon, authenticated;
+grant execute on function public.merge_listing_i18n(uuid, text, jsonb, text, boolean)
+  to service_role;
+
 do $verify$
 begin
   if has_function_privilege('anon', 'public.merge_i18n_translation(text, uuid, text, text, text)', 'execute')
@@ -113,6 +179,13 @@ begin
   end if;
   if not has_function_privilege('service_role', 'public.merge_i18n_translation(text, uuid, text, text, text)', 'execute') then
     raise exception 'merge_i18n_translation is not executable by service_role';
+  end if;
+  if has_function_privilege('anon', 'public.merge_listing_i18n(uuid, text, jsonb, text, boolean)', 'execute')
+     or has_function_privilege('authenticated', 'public.merge_listing_i18n(uuid, text, jsonb, text, boolean)', 'execute') then
+    raise exception 'merge_listing_i18n is executable by anon/authenticated';
+  end if;
+  if not has_function_privilege('service_role', 'public.merge_listing_i18n(uuid, text, jsonb, text, boolean)', 'execute') then
+    raise exception 'merge_listing_i18n is not executable by service_role';
   end if;
 end
 $verify$;
