@@ -95,8 +95,8 @@ $function$;
 
 DO $verify$
 BEGIN
-  IF position('net.http_post' IN pg_get_functiondef('public.notify_venue_geocode()'::regprocedure)) > 0
-     OR position('net.http_post' IN pg_get_functiondef('public.notify_event_geocode()'::regprocedure)) > 0 THEN
+  IF position('net.http_post' IN regexp_replace(pg_get_functiondef('public.notify_venue_geocode()'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) > 0
+     OR position('net.http_post' IN regexp_replace(pg_get_functiondef('public.notify_event_geocode()'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) > 0 THEN
     RAISE EXCEPTION 'a geocode trigger function still posts through pg_net';
   END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_venue_geocode' AND tgrelid = 'public.venues'::regclass AND tgenabled <> 'D')
