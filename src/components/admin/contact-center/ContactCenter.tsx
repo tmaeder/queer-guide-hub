@@ -200,7 +200,7 @@ export default function ContactCenter({ onStaff }: { onStaff: () => void }) {
           <section
             aria-label="Ticket list"
             className={cn(
-              'min-w-0 rounded-panel bg-card shadow-soft',
+              'min-w-0 self-start rounded-panel bg-card shadow-soft lg:sticky lg:top-4',
               mobileDetail && 'hidden lg:block',
             )}
           >
@@ -209,7 +209,7 @@ export default function ContactCenter({ onStaff }: { onStaff: () => void }) {
               <span>Priority · oldest first</span>
             </div>
             {tickets.length ? (
-              <ul className="divide-y divide-border-hairline">
+              <ul className="max-h-[60dvh] divide-y divide-border-hairline overflow-y-auto">
                 {tickets.map((ticket) => (
                   <li key={ticket.id}>
                     <button
