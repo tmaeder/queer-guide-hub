@@ -8,6 +8,10 @@ on:
     - cron: '17 */12 * * *'
 permissions:
   contents: read
+# A newer push to the same PR replaces the run still in progress.
+concurrency:
+  group: personality-editorial-batch-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   contract:
     name: Editorial batch contract
@@ -58,7 +62,44 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || '' }}
         run: node --import tsx scripts/data-quality/check-personality-editorial-baseline.mjs
+      # The audit reads the LIVE public catalog: 484 personality_public_editorial
+      # calls per run (every public profile, in chunks of 50, in 11 languages).
+      # A PR cannot change that catalog before it merges, so on a PR the result
+      # only depends on the audit's own code and baseline. Running it on every
+      # push was the largest load on that RPC: 37 runs in one hour on
+      # 2026-12-12, about 13,000 calls, against ~70 from real visitors. The
+      # twice-daily schedule still audits production; PRs run it only when
+      # they change the audit, its inputs or this workflow.
+      - name: Decide whether to audit the live catalog
+        id: live_audit
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || '' }}
+        run: |
+          if [ "${{ github.event_name }}" != pull_request ] && [ "${{ github.event_name }}" != merge_group ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          base=HEAD^
+          if [ -n "$BASE_SHA" ]; then
+            git fetch origin "$BASE_SHA" --depth=1
+            base="$BASE_SHA"
+          fi
+          changed=$(git diff --name-only "$base" HEAD -- \
+            .github/workflows/personality-editorial-batch.yml \
+            'scripts/data-quality/audit-personality-editorial.ts' \
+            'scripts/data-quality/personality-editorial-*' \
+            'scripts/data-quality/check-personality-editorial-baseline.mjs' \
+            'src/lib/personalityLanguage*' \
+            'docs/editorial/**')
+          if [ -n "$changed" ]; then
+            echo "Audit inputs changed:"; echo "$changed"
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No audit inputs changed; the scheduled run covers the live catalog."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: Audit the public catalog and all published languages
+        if: steps.live_audit.outputs.run == 'true'
         run: node --import tsx scripts/data-quality/audit-personality-editorial.ts --baseline docs/editorial/personality-editorial-baseline.json --out personality-editorial-audit.json
       - name: Preserve the public audit report
         if: always()
