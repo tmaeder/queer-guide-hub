@@ -1,7 +1,21 @@
+import { timingSafeEqual } from "./timing-safe.ts";
 const record = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === "object" && !Array.isArray(value);
 const boundedString = (value: unknown): value is string =>
   typeof value === "string" && value.length > 0 && value.length <= 254;
+/**
+ * True when the Authorization header is exactly `Bearer <secret>`. Compared in
+ * constant time: `!==` returns at the first differing character, so response
+ * timing would leak how much of a guessed secret was right. An unset or empty
+ * secret authorizes nobody, whatever the header says.
+ */
+export function isEmailEventsAuthorized(
+  authorization: string | null,
+  secret: string | undefined,
+): boolean {
+  if (!secret) return false;
+  return timingSafeEqual(authorization, `Bearer ${secret}`);
+}
 export function parseCloudflareEmailEvent(raw: unknown) {
   if (
     !record(raw) || !record(raw.source) || !record(raw.payload) ||
