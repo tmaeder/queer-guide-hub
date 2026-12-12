@@ -17,6 +17,8 @@ import { ttlLabelKey } from '@/lib/messaging/disappearing';
 import type { ReportContextMessage } from './MessageItem';
 import { sameRun } from '@/lib/messageRuns';
 import { useAuth } from '@/hooks/useAuth';
+import { useProfile } from '@/hooks/useProfile';
+import { readReceiptsEnabled } from '@/lib/messaging/readReceipts';
 import { IntimateMatchThread } from '@/components/messaging/IntimateMatchThread';
 import { JoyBurst } from '@/components/messaging/JoyBurst';
 import { TypingIndicatorRow } from '@/components/messaging/TypingIndicatorRow';
@@ -314,6 +316,11 @@ export const ChatView = ({ conversationId, onBack }: ChatViewProps) => {
   const otherParticipant = isGroup
     ? undefined
     : conv?.participants?.find((p) => p.user_id !== user?.id);
+  // Reciprocal, like the setting says: a member who shares no read receipts
+  // sees none either.
+  const { profile: ownProfile } = useProfile();
+  const showReceipts = readReceiptsEnabled(ownProfile?.privacy_settings);
+  const otherReadAt = showReceipts ? (otherParticipant?.receipt_read_at ?? null) : null;
   const onlineInThread = useConversationPresence(conversationId);
   const { status: otherStatus } = usePublicStatus(otherParticipant?.user_id);
   const isOtherOnline = otherParticipant ? onlineInThread.has(otherParticipant.user_id) : false;
@@ -663,10 +670,8 @@ export const ChatView = ({ conversationId, onBack }: ChatViewProps) => {
                     );
                   }
                   // Derive read receipt: own message is "read" once the other
-                  // participant's last_read_at is at/after it.
-                  const otherRead = otherParticipant?.last_read_at
-                    ? new Date(otherParticipant.last_read_at).getTime()
-                    : 0;
+                  // participant's shared read position is at/after it.
+                  const otherRead = otherReadAt ? new Date(otherReadAt).getTime() : 0;
                   const message =
                     isOwn &&
                     otherRead &&
