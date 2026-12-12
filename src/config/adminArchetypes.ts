@@ -271,6 +271,14 @@ export const ADMIN_ARCHETYPES: AdminArchetypeEntry[] = [
   // e2e/admin-route-baseline.spec.ts derive their route lists from this
   // registry — dropping them here silently drops their coverage.
   { path: 'inbox', archetype: 'F', title: 'Inbox' },
+  {
+    path: 'ownership',
+    archetype: 'F',
+    title: 'Ownership review',
+    caveat:
+      'Each ownership claim is a card that ends in approve or reject with verification notes. ' +
+      'It has no thread pane: the claim card already shows the evidence the decision needs.',
+  },
   { path: 'postfach', archetype: 'F', title: 'Contact center', adopted: true },
   { path: 'places-editorial', archetype: 'F', title: 'Places editorial', adopted: true },
   {
