@@ -1,5 +1,5 @@
 /**
- * The entity-location worker wake on the job runtime (99991797070602), run
+ * The entity-location worker wake on the job runtime (99991797099708), run
  * against PGlite on top of the runtime (99991797004762) with the production
  * trigger definitions on stub tables.
  */
@@ -11,7 +11,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 const ROOT = resolve(__dirname, '../../..');
 const STUBS = resolve(__dirname, 'fixtures/jobRuntimeStubs.sql');
 const RUNTIME = resolve(ROOT, 'supabase/migrations/99991797004762_job_runtime.sql');
-const MIGRATION = resolve(ROOT, 'supabase/migrations/99991797070602_job_runtime_location_wake.sql');
+const MIGRATION = resolve(ROOT, 'supabase/migrations/99991797099708_job_runtime_location_wake.sql');
 
 let db: PGlite;
 type Row = Record<string, unknown>;
