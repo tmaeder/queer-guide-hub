@@ -155,10 +155,17 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
     return { count, overdue, hasCount: Boolean(item.reviewCountKey) };
   };
 
-  const isItemActive = (item: AdminNavItem) =>
-    item.route === '/admin'
-      ? location.pathname === '/admin'
-      : location.pathname === item.route || location.pathname.startsWith(item.route + '/');
+  const isItemActive = (item: AdminNavItem) => {
+    const [pathname, search] = item.route.split('?');
+    const pathMatches =
+      location.pathname === pathname ||
+      (pathname !== '/admin' && location.pathname.startsWith(pathname + '/'));
+    if (!pathMatches) return false;
+    const currentParams = new URLSearchParams(location.search);
+    return [...new URLSearchParams(search)].every(
+      ([key, value]) => currentParams.get(key) === value,
+    );
+  };
 
   /**
    * The ONE row that may announce itself as the current page.
@@ -178,9 +185,9 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
       if (isItemActive(item) && item.route.length > best.length) best = item.route;
     }
     return best;
-    // isItemActive closes over location.pathname, which is the real dependency.
+    // Query-based destinations share a pathname but select different workspace views.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visibleItems, location.pathname]);
+  }, [visibleItems, location.pathname, location.search]);
 
   // Keep the current destination in view without moving the page itself.
   useEffect(() => {

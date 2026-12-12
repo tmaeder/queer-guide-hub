@@ -46,6 +46,7 @@ vi.mock('@/config/adminNavigation', () => ({
           keywords: ['countries'],
         },
         { id: 'i3', label: 'Trash', route: '/admin/trash', icon: Box },
+        { id: 'feedback', label: 'Feedback', route: '/admin/x?queue=feedback', icon: Box },
       ],
     },
   ],
@@ -98,7 +99,22 @@ describe('AdminSidebar', () => {
     const routes = [...container.querySelectorAll('a[href^="/admin"]')].map((link) =>
       link.getAttribute('href'),
     );
-    expect(routes).toEqual(['/admin/x', '/admin/x/deep', '/admin/trash']);
+    expect(routes).toEqual([
+      '/admin/x',
+      '/admin/x/deep',
+      '/admin/trash',
+      '/admin/x?queue=feedback',
+    ]);
+  });
+
+  it('updates the current destination when only the workspace query changes', () => {
+    const { container } = at('/admin/x?queue=feedback&view=all');
+    expect(screen.getByRole('link', { name: 'Feedback' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Item' })).not.toHaveAttribute('aria-current');
+    fireEvent.click(screen.getByRole('link', { name: 'Item' }));
+    expect(screen.getByRole('link', { name: 'Item' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Feedback' })).not.toHaveAttribute('aria-current');
+    expect(container.querySelectorAll('[aria-current="page"]')).toHaveLength(1);
   });
 
   it('does not mark a partial path segment as current', () => {
