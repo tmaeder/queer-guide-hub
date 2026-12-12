@@ -1,8 +1,15 @@
 import { getServiceClient, jsonResponse } from "../_shared/supabase-client.ts";
-import { parseCloudflareEmailEvent } from "../_shared/email-events.ts";
+import {
+  isEmailEventsAuthorized,
+  parseCloudflareEmailEvent,
+} from "../_shared/email-events.ts";
 Deno.serve(async (req: Request) => {
-  const secret = Deno.env.get("EMAIL_EVENTS_SECRET");
-  if (!secret || req.headers.get("Authorization") !== `Bearer ${secret}`) {
+  if (
+    !isEmailEventsAuthorized(
+      req.headers.get("Authorization"),
+      Deno.env.get("EMAIL_EVENTS_SECRET"),
+    )
+  ) {
     return jsonResponse({ error: "Unauthorized" }, 401, req);
   }
   if (req.method !== "POST") {
