@@ -167,6 +167,11 @@ describe('the visit table and the schedule', () => {
     );
     expect(VERIFY).toContain("raise exception 'city_trust_recompute cron missing';");
     expect(VERIFY).toContain("raise exception 'city_trust_recompute not re-enabled';");
+    // Soft on a missing registry row: the CI replay's schema snapshot has none, and a hard check
+    // there aborts the replay for every later migration.
+    expect(VERIFY).toContain(
+      "if exists (select 1 from public.admin_automations where slug = 'city_trust_recompute')",
+    );
     expect(VERIFY).not.toMatch(/where false|if \(?false\)? then/i);
   });
 });

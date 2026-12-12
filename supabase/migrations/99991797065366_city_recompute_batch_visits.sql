@@ -425,8 +425,11 @@ begin
                    and schedule = '30 3,15 * * *') then
     raise exception 'city_completeness_recompute cron missing';
   end if;
-  if not exists (select 1 from public.admin_automations
-                  where slug = 'city_trust_recompute' and enabled and consecutive_failures = 0) then
+  -- Only where the registry row exists: the CI replay builds from a schema snapshot with no
+  -- admin_automations rows, and the UPDATE above is then correctly a no-op.
+  if exists (select 1 from public.admin_automations where slug = 'city_trust_recompute')
+     and not exists (select 1 from public.admin_automations
+                      where slug = 'city_trust_recompute' and enabled and consecutive_failures = 0) then
     raise exception 'city_trust_recompute not re-enabled';
   end if;
 end $verify$;
