@@ -1,0 +1,191 @@
+// @vitest-environment jsdom
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import ContactCenter from '../ContactCenter';
+import type { ContactTicket } from '@/lib/contactCenter';
+const mocks = vi.hoisted(() => ({
+  center: vi.fn(),
+  conversation: vi.fn(),
+  update: vi.fn(),
+  note: vi.fn(),
+  refresh: vi.fn(),
+  reply: vi.fn(),
+}));
+vi.mock('@/hooks/useContactCenter', () => ({
+  useContactCenter: mocks.center,
+  useContactConversation: mocks.conversation,
+}));
+vi.mock('@/components/admin/StaffReplyDialog', () => ({
+  StaffReplyHistory: () => null,
+  StaffReplyDialog: ({ target }: { target: { reply_address: string } }) => (
+    <div role="dialog">Reply to {target.reply_address}</div>
+  ),
+}));
+const ticket: ContactTicket = {
+  id: 'ticket-1',
+  number: 14,
+  source_type: 'contact',
+  source_id: 'contact-1',
+  subject: 'Venue correction',
+  sender: 'Mina',
+  reply_address: 'mina@example.com',
+  to_address: '',
+  body: '<script>literal content</script>',
+  can_reply: true,
+  issue_url: 'javascript:alert(1)',
+  status: 'open',
+  priority: 'normal',
+  queue: 'general',
+  assignee_id: null,
+  assignee_name: 'Unassigned',
+  received_at: '2026-12-01T12:00:00Z',
+  response_due_at: '2026-12-03T12:00:00Z',
+  first_response_at: null,
+  version: 2,
+};
+function mount(path = '/admin/postfach') {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <QueryClientProvider client={new QueryClient()}>
+        <ContactCenter onStaff={mocks.reply} />
+      </QueryClientProvider>
+    </MemoryRouter>,
+  );
+}
+beforeEach(() => {
+  vi.clearAllMocks();
+  mocks.center.mockReturnValue({
+    user: { id: 'admin-1' },
+    list: {
+      data: { tickets: [ticket], total: 1, counts: { active: 1, unassigned: 1, overdue: 1 } },
+      isPending: false,
+      isFetching: false,
+    },
+    rules: {
+      data: [
+        {
+          queue: 'general',
+          label: 'General support',
+          priority: 'normal',
+          response_hours: 48,
+          enabled: true,
+        },
+      ],
+    },
+    staff: { data: [{ id: 'admin-1', name: 'Staff person' }] },
+    update: { mutate: mocks.update, isPending: false },
+    refresh: mocks.refresh,
+  });
+  mocks.conversation.mockReturnValue({
+    events: {
+      data: [
+        {
+          id: 'event-1',
+          actor_id: null,
+          kind: 'intake',
+          body: 'Automatically routed to General support',
+          created_at: '2026-12-01T12:00:00Z',
+        },
+      ],
+    },
+    replies: { data: [], isPending: false, isError: false },
+    note: { mutate: mocks.note },
+  });
+});
+describe('Contact center', () => {
+  it('loads resolved deep links independently from the current queue', () => {
+    const center = mocks.center();
+    mocks.center.mockReturnValue({
+      ...center,
+      selectedTicket: {
+        data: {
+          ...ticket,
+          id: 'resolved-ticket',
+          number: 99,
+          subject: 'Resolved request',
+          status: 'resolved',
+        },
+      },
+    });
+    mount('/admin/postfach?ticket=resolved-ticket');
+    expect(screen.getByRole('heading', { name: 'Resolved request' })).toBeVisible();
+    expect(screen.getByRole('article', { name: 'Ticket #99' })).toBeVisible();
+  });
+  it('does not silently substitute another ticket for an unavailable deep link', () => {
+    const center = mocks.center();
+    mocks.center.mockReturnValue({ ...center, selectedTicket: { isError: true } });
+    mount('/admin/postfach?ticket=deleted-ticket');
+    expect(screen.getByRole('alert')).toHaveTextContent('Selected ticket could not be loaded');
+    expect(screen.queryByRole('article')).toBeNull();
+  });
+
+  it('renders source content as text, keeps activity separate and blocks unsafe issue links', () => {
+    mount();
+    expect(screen.getByRole('heading', { name: 'Contact center' })).toBeVisible();
+    expect(screen.getAllByText('<script>literal content</script>').length).toBeGreaterThan(0);
+    expect(document.querySelector('script')).toBeNull();
+    expect(screen.queryByRole('link', { name: /Linked engineering/ })).toBeNull();
+    expect(screen.getByText('Automatically routed to General support')).toBeVisible();
+  });
+  it('passes current ticket version with assignment and status changes', () => {
+    mount();
+    fireEvent.click(screen.getByRole('button', { name: 'Assign to me' }));
+    expect(mocks.update).toHaveBeenCalledWith({ ticket, patch: { assignee_id: 'admin-1' } });
+    fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'resolved' } });
+    expect(mocks.update).toHaveBeenCalledWith({ ticket, patch: { status: 'resolved' } });
+  });
+  it('URL-backed views and channel filters update query independently', () => {
+    mount();
+    fireEvent.click(screen.getByRole('button', { name: /^Assigned to me/ }));
+    expect(mocks.center).toHaveBeenLastCalledWith(expect.objectContaining({ view: 'mine' }), null);
+    fireEvent.change(screen.getByLabelText('Channel'), { target: { value: 'report' } });
+    expect(mocks.center).toHaveBeenLastCalledWith(
+      expect.objectContaining({ view: 'mine', source: 'report' }),
+      null,
+    );
+  });
+  it('retains a private note on failure and sends it only through note mutation', () => {
+    mount();
+    fireEvent.change(screen.getByLabelText(/Private note/), {
+      target: { value: 'Verify official address' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Add note' }));
+    expect(mocks.note).toHaveBeenCalledWith('Verify official address', expect.any(Object));
+    expect(screen.getByLabelText(/Private note/)).toHaveValue('Verify official address');
+  });
+  it('blocks replying when history cannot load or no address exists', () => {
+    mocks.conversation.mockReturnValue({
+      events: { data: [] },
+      replies: { isError: true },
+      note: {},
+    });
+    mount();
+    expect(screen.getByRole('button', { name: 'Reply to customer' })).toBeDisabled();
+    expect(screen.getByRole('alert')).toHaveTextContent('Could not load reply history');
+  });
+  it('opens existing idempotent reply pipeline with source identity', () => {
+    mount();
+    fireEvent.click(screen.getByRole('button', { name: 'Reply to customer' }));
+    expect(screen.getByRole('dialog')).toHaveTextContent('Reply to mina@example.com');
+  });
+  it('shows recoverable error instead of an empty queue when load fails', () => {
+    const center = mocks.center();
+    mocks.center.mockReturnValue({ ...center, list: { isError: true } });
+    mount();
+    expect(screen.getByRole('alert')).toHaveTextContent('Could not load tickets');
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(mocks.refresh).toHaveBeenCalled();
+  });
+  it('automation settings expose actual routing rules and fallback restriction', () => {
+    mount();
+    fireEvent.click(screen.getByRole('button', { name: 'Automation' }));
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByRole('heading', { name: 'Intake automation' })).toBeVisible();
+    expect(within(dialog).getByRole('checkbox', { name: 'Enabled' })).toBeDisabled();
+    expect(within(dialog).getByRole('spinbutton', { name: 'Response target (hours)' })).toHaveValue(
+      48,
+    );
+  });
+});
