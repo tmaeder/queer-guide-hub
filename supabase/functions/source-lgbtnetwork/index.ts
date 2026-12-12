@@ -38,9 +38,14 @@ import { parseEvent, type LnEvent } from '../_shared/lgbtnetwork-parse.ts'
 // ============================================================
 
 const BASE = 'https://lgbtnetwork.org'
-// A plain browser UA. The 403s are rate-based, not UA-based: the WP REST list
-// answers this UA fine, and detail pages recover once the pace drops.
-const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36'
+// An honest bot UA, NOT a browser one. Since about 2026-12-10 the host resets
+// the connection (HTTP/2 PROTOCOL_ERROR, no status at all) for any request that
+// claims to be Chrome, on both the WP REST list and the detail pages, while the
+// same URLs answer 200 to a bot UA, a Deno UA or no UA. A Chrome UA from a
+// non-Chrome TLS client is what bot filters look for. Three nightly runs failed
+// with "listing requests failed" and the job auto-paused. The 403s described
+// below are still rate-based and still handled by DELAY_MS.
+const UA = 'QueerGuideBot/1.0 (+https://queer.guide)'
 const DELAY_MS = 700
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
