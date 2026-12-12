@@ -296,6 +296,81 @@ begin
   end if;
 end $patch$;
 
+-- SENTINEL. city_recompute_signals() is read by check-pipeline-health.mjs. Per job: whether the
+-- body still carries the visit stamp (and, for trust, the always-on self-closing arms), the last
+-- successful run, error runs in 24h, and `examined` now against the newest successful run at
+-- least 24h older -- the drain trend. Plus ghost_with_content: ghost cities that already had a
+-- live venue or event when the last successful trust run started, i.e. the ghost-regained arm
+-- should have republished them. The fillable-gap side (published but empty) is already watched by
+-- city_publication_signals.empty_published_stale. Measured 2026-12-12 before this change: 7.
+
+create or replace function public.city_recompute_signals()
+returns jsonb
+language sql
+stable
+security invoker
+set search_path = public
+as $fn$
+  with jobs as (
+    select a.slug, a.id, a.enabled,
+           case a.slug when 'city_completeness_recompute' then 'run_city_completeness_recompute'
+                       else 'run_city_trust_recompute' end as fn
+      from public.admin_automations a
+     where a.slug in ('city_completeness_recompute', 'city_trust_recompute')
+  ),
+  per_job as (
+    select j.slug,
+           j.enabled,
+           (select position('city_recompute_visits' in p.prosrc) > 0
+              from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = j.fn) as has_visit_stamp,
+           (select position('v_armed_n' in p.prosrc) > 0
+              from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = j.fn) as has_armed,
+           last_ok.started_at as last_success_at,
+           (last_ok.summary ->> 'examined')::int as examined_now,
+           (last_ok.summary ->> 'batch')::int as last_batch,
+           (last_ok.summary ->> 'armed')::int as last_armed,
+           (select (r.summary ->> 'examined')::int
+              from public.admin_automation_runs r
+             where r.automation_id = j.id and r.status = 'success' and r.summary ? 'examined'
+               and r.started_at <= coalesce(last_ok.started_at, now()) - interval '24 hours'
+             order by r.started_at desc limit 1) as examined_24h_before,
+           (select count(*) from public.admin_automation_runs r
+             where r.automation_id = j.id and r.status = 'error'
+               and r.started_at > now() - interval '24 hours') as errors_24h
+      from jobs j
+      left join lateral (
+        select r.started_at, r.summary
+          from public.admin_automation_runs r
+         where r.automation_id = j.id and r.status = 'success' and r.summary ? 'examined'
+         order by r.started_at desc limit 1
+      ) last_ok on true
+  ),
+  trust_ref as (
+    select last_success_at as at from per_job where slug = 'city_trust_recompute'
+  )
+  select jsonb_build_object(
+    'probe_ok', true,
+    'jobs', coalesce((select jsonb_object_agg(slug, to_jsonb(per_job) - 'slug') from per_job), '{}'::jsonb),
+    'ghost_with_content',
+      (select count(*) from public.cities c, trust_ref t
+        where t.at is not null
+          and c.duplicate_of_id is null and c.shell_status = 'ghost'
+          and coalesce(c.enrichment_status -> 'disposition' ->> 'state', '') <> 'not_a_city'
+          and (exists (select 1 from public.venues v
+                        where v.city_id = c.id and v.duplicate_of_id is null and v.updated_at < t.at)
+            or exists (select 1 from public.events e
+                        where e.city_id = c.id and e.duplicate_of_id is null and e.updated_at < t.at))),
+    'ghost_reference_at', (select at from trust_ref)
+  );
+$fn$;
+
+comment on function public.city_recompute_signals() is
+  'Health of the windowed city recomputes (99991797068225): per-job cadence, errors, examined '
+  'trend and patch markers, plus ghost cities a trust run should already have republished.';
+
+revoke all on function public.city_recompute_signals() from public, anon, authenticated;
+grant execute on function public.city_recompute_signals() to service_role;
+
 -- Postconditions on the END STATE.
 do $verify$
 declare
@@ -328,5 +403,12 @@ begin
   if has_table_privilege('anon', 'public.city_recompute_visits', 'select')
      or has_table_privilege('authenticated', 'public.city_recompute_visits', 'select') then
     raise exception 'city_recompute_visits is readable by anon/authenticated';
+  end if;
+  if has_function_privilege('anon', 'public.city_recompute_signals()', 'execute')
+     or has_function_privilege('authenticated', 'public.city_recompute_signals()', 'execute') then
+    raise exception 'city_recompute_signals is executable by anon/authenticated';
+  end if;
+  if (public.city_recompute_signals() ->> 'probe_ok')::boolean is not true then
+    raise exception 'city_recompute_signals did not return probe_ok';
   end if;
 end $verify$;

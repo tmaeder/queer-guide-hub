@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { cityRecomputeProblems } from '../../../scripts/lib/city-recompute-signals.mjs';
 
 // Guards `99991797068225`, the follow-up to the windowed city recomputes (99991797065203):
 //   1. a per-job visit stamp in city_recompute_visits, so a row examined and found unchanged
@@ -139,5 +140,106 @@ describe('end state', () => {
     );
     expect(VERIFY).toContain("v_def not ilike '%v_armed_n := cardinality(v_ids)%'");
     expect(VERIFY).not.toMatch(/where false|if \(?false\)? then/i);
+  });
+});
+
+describe('city_recompute_signals sentinel', () => {
+  const NOW = Date.parse('2026-12-13T12:00:00Z');
+  const job = (over: Record<string, unknown> = {}) => ({
+    enabled: true,
+    has_visit_stamp: true,
+    has_armed: true,
+    last_success_at: '2026-12-13T11:00:00Z',
+    errors_24h: 0,
+    examined_now: 900,
+    examined_24h_before: 4000,
+    ...over,
+  });
+  const healthy = (over: Record<string, unknown> = {}) => ({
+    probe_ok: true,
+    ghost_with_content: 0,
+    jobs: { city_completeness_recompute: job(), city_trust_recompute: job() },
+    ...over,
+  });
+
+  it('the function reads the run summaries and the ghost-regained condition', () => {
+    const fn = sql.slice(
+      sql.indexOf('create or replace function public.city_recompute_signals'),
+      sql.indexOf('do $verify$'),
+    );
+    expect(fn).toContain("position('city_recompute_visits' in p.prosrc) > 0");
+    expect(fn).toContain("position('v_armed_n' in p.prosrc) > 0");
+    expect(fn).toContain("interval '24 hours'");
+    expect(fn).toContain("c.shell_status = 'ghost'");
+    expect(fn).toContain('v.updated_at < t.at');
+    expect(fn).toContain(
+      'revoke all on function public.city_recompute_signals() from public, anon, authenticated;',
+    );
+  });
+
+  it('passes a healthy, draining state', () => {
+    expect(cityRecomputeProblems(healthy(), NOW)).toEqual({ errors: [], warnings: [] });
+  });
+
+  it('fails a disabled job, a stale job and a job with no success', () => {
+    const r = cityRecomputeProblems(
+      healthy({
+        jobs: {
+          city_completeness_recompute: job({ last_success_at: '2026-12-13T04:00:00Z' }),
+          city_trust_recompute: job({ enabled: false, last_success_at: null }),
+        },
+      }),
+      NOW,
+    );
+    expect(r.errors.join('\n')).toContain('city_trust_recompute is disabled');
+    expect(r.errors.join('\n')).toContain('city_trust_recompute has no successful run');
+    expect(r.errors.join('\n')).toContain('city_completeness_recompute last succeeded 8.0h ago');
+  });
+
+  it('fails when a body loses the visit stamp or the always-on arms', () => {
+    const r = cityRecomputeProblems(
+      healthy({
+        jobs: {
+          city_completeness_recompute: job({ has_visit_stamp: false }),
+          city_trust_recompute: job({ has_armed: false }),
+        },
+      }),
+      NOW,
+    );
+    expect(r.errors).toHaveLength(2);
+  });
+
+  it('fails on a ghost city left waiting, and only warns on a scope that is not draining', () => {
+    const ghost = cityRecomputeProblems(healthy({ ghost_with_content: 3 }), NOW);
+    expect(ghost.errors[0]).toContain('3 ghost');
+    const stuck = cityRecomputeProblems(
+      healthy({
+        jobs: {
+          city_completeness_recompute: job({ examined_now: 16000, examined_24h_before: 15000 }),
+          city_trust_recompute: job({ examined_now: 1500, examined_24h_before: 1400 }),
+        },
+      }),
+      NOW,
+    );
+    expect(stuck.errors).toEqual([]);
+    expect(stuck.warnings).toHaveLength(1);
+    expect(stuck.warnings[0]).toContain('city_completeness_recompute: scope is not draining');
+  });
+
+  it('treats a broken probe as an error, not a pass', () => {
+    expect(cityRecomputeProblems(null, NOW).errors).toHaveLength(1);
+    expect(cityRecomputeProblems({ jobs: {} }, NOW).errors).toHaveLength(1);
+  });
+
+  it('is wired into check-pipeline-health before the terminal exit', () => {
+    const health = readFileSync(join(process.cwd(), 'scripts/check-pipeline-health.mjs'), 'utf8');
+    const call = health.indexOf('/rest/v1/rpc/city_recompute_signals');
+    const exit = health.lastIndexOf('process.exit(1)');
+    expect(call).toBeGreaterThan(-1);
+    expect(call).toBeLessThan(exit);
+    expect(health.slice(call, exit)).toContain(
+      'const { errors, warnings } = cityRecomputeProblems(sig)',
+    );
+    expect(health.slice(call, exit)).toContain('if (errors.length) FAILED = true');
   });
 });

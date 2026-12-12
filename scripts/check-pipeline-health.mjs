@@ -9,6 +9,7 @@ import { classifyParkedQueue } from './lib/geo-address-queue.mjs'
 import { privacyRetentionProblems } from './lib/privacy-retention.mjs'
 import { replicationSlotProblems, searchTriggerScopeProblems } from './lib/db-load-signals.mjs'
 import { jobRuntimeProblems } from './lib/job-runtime-signals.mjs'
+import { cityRecomputeProblems } from './lib/city-recompute-signals.mjs'
 
 // The admin review refreshes run hourly (99991796979417). One missed tick plus
 // the ~60 s run is tolerated; two missed ticks fail.
@@ -6592,6 +6593,40 @@ for (const [rpc, check] of [
     for (const e of errors) console.error(`✗ job runtime: ${e}`);
     if (errors.length) FAILED = true;
     else console.log('✓ job runtime: draining');
+  }
+}
+
+// ── City recomputes (99991797065203 window, 99991797068225 gaps) ─────────────────
+// city_completeness_recompute / city_trust_recompute run every 2h over a moving window. Both
+// failed every night 2026-12-05..12 and trust auto-paused, unseen. This checks they are
+// enabled and recent, that their bodies keep the visit stamp and the always-on self-closing
+// trust arms, that the scope drains, and that no ghost city with content is left waiting.
+// 404 = migration not applied yet (this runs from main against the live database).
+{
+  console.log('')
+  console.log('City recomputes')
+  const res = await fetch(`${BASE}/rest/v1/rpc/city_recompute_signals`, {
+    method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: '{}',
+  })
+  if (res.status === 404) {
+    console.warn('⚠ city_recompute_signals → HTTP 404 — sentinel not deployed (migration 99991797068225). This is absence of a check, not absence of problems.')
+  } else if (!res.ok) {
+    console.error(`✗ city_recompute_signals → HTTP ${res.status} — the check could not run`)
+    FAILED = true
+  } else {
+    const sig = await res.json()
+    for (const [slug, j] of Object.entries(sig?.jobs ?? {})) {
+      console.log(
+        `  ${slug}: last success ${j.last_success_at ?? 'never'}, examined ${j.examined_now ?? '?'}` +
+          ` (24h earlier ${j.examined_24h_before ?? 'n/a'}), batch ${j.last_batch ?? '?'}` +
+          (j.last_armed != null ? `, armed ${j.last_armed}` : ''),
+      )
+    }
+    const { errors, warnings } = cityRecomputeProblems(sig)
+    for (const w of warnings) console.warn(`⚠ city recomputes: ${w}`)
+    for (const e of errors) console.error(`✗ city recomputes: ${e}`)
+    if (errors.length) FAILED = true
+    else console.log('✓ city recomputes: running, draining, no ghost city left waiting')
   }
 }
 
