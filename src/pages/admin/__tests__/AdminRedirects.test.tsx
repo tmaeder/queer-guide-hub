@@ -35,6 +35,9 @@ vi.mock('@/components/admin/shell/AdminShell', () => ({
 vi.mock('@/components/admin/redirects/RedirectToolbarActions', () => ({
   RedirectToolbarActions: () => null,
 }));
+vi.mock('@/components/admin/redirects/RedirectFlyerBuilder', () => ({
+  RedirectFlyerBuilder: () => <div role="dialog" aria-label="Flyer builder fixture" />,
+}));
 
 const row = (index: number): InventoryRedirect => ({
   id: `event:${index}`,
@@ -203,5 +206,19 @@ describe('unified redirects index', () => {
     expect(mocks.openEditor).toHaveBeenCalledWith('redirects', 'manual');
     fireEvent.click(screen.getByRole('button', { name: 'New Redirect' }));
     expect(mocks.openEditor).toHaveBeenCalledWith('redirects', null);
+  });
+});
+
+describe('deep links from /admin/marketing', () => {
+  it('opens the flyer builder from ?open=flyer', () => {
+    show('/admin/content/redirects?open=flyer');
+    expect(screen.getByRole('dialog', { name: 'Flyer builder fixture' })).toBeInTheDocument();
+  });
+
+  it('opens nothing without the parameter or for an unknown tool', () => {
+    show('/admin/content/redirects');
+    expect(screen.queryByRole('dialog', { name: 'Flyer builder fixture' })).toBeNull();
+    show('/admin/content/redirects?open=nope');
+    expect(screen.queryByRole('dialog', { name: 'Flyer builder fixture' })).toBeNull();
   });
 });

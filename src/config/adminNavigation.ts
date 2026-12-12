@@ -60,6 +60,7 @@ import {
   Network,
   Trash2,
   Database,
+  Megaphone,
 } from '@/components/icons';
 import type { LucideIcon } from '@/components/icons';
 import { ROLE_RANK, type AdminRole } from '@/config/adminRoles';
@@ -263,15 +264,6 @@ export const adminNavSections: AdminNavSection[] = [
         icon: ShoppingBag,
         route: '/admin/content/marketplace_listings',
         countTable: 'marketplace_listings',
-        group: 'Commerce',
-      },
-      {
-        id: 'affiliate',
-        label: 'Affiliate',
-        icon: Handshake,
-        route: '/admin/affiliate',
-        adminOnly: true,
-        group: 'Commerce',
       },
       {
         id: 'tags',
@@ -312,6 +304,53 @@ export const adminNavSections: AdminNavSection[] = [
   },
 
   // ── Data — source ingestion lives in Pipelines; automations retain their moderator access. ──
+  {
+    // Every promotion tool in one place (2026-12-12). The tools keep their
+    // own pages and URLs; Redirects, Email and Affiliate moved here from
+    // System and Content, at the same admin-only tier they had there.
+    id: 'marketing',
+    label: 'Marketing',
+    icon: Megaphone,
+    defaultExpanded: false,
+    minRole: 'admin',
+    items: [
+      {
+        id: 'marketing-overview',
+        label: 'Overview',
+        icon: Megaphone,
+        route: '/admin/marketing',
+        keywords: ['flyers', 'campaigns', 'promotion', 'qr', 'utm'],
+      },
+      {
+        id: 'redirects',
+        label: 'Short links & QR',
+        icon: RouteIcon,
+        route: '/admin/content/redirects',
+        countTable: 'redirects',
+        keywords: ['redirects', 'qr codes', 'flyers', 'utm', 'tracked links', 'link analytics'],
+      },
+      {
+        id: 'email',
+        label: 'Email',
+        icon: Send,
+        route: '/admin/email',
+        keywords: [
+          'newsletter',
+          'campaigns',
+          'subscribers',
+          'transactional',
+          'templates',
+          'designer',
+        ],
+      },
+      {
+        id: 'affiliate',
+        label: 'Affiliate',
+        icon: Handshake,
+        route: '/admin/affiliate',
+      },
+    ],
+  },
   {
     id: 'data',
     label: 'Data & automation',
@@ -433,30 +472,6 @@ export const adminNavSections: AdminNavSection[] = [
         route: '/admin/styleguide',
         group: 'Configuration',
         keywords: ['styleguide', 'voice', 'terminology'],
-      },
-      {
-        id: 'email',
-        label: 'Email',
-        icon: Send,
-        route: '/admin/email',
-        minRole: 'admin',
-        group: 'Configuration',
-        keywords: [
-          'newsletter',
-          'campaigns',
-          'subscribers',
-          'transactional',
-          'templates',
-          'designer',
-        ],
-      },
-      {
-        id: 'redirects',
-        label: 'Redirects',
-        icon: RouteIcon,
-        route: '/admin/content/redirects',
-        countTable: 'redirects',
-        group: 'Configuration',
       },
     ],
   },
