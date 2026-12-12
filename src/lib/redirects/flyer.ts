@@ -88,11 +88,14 @@ export function slugPart(value: string) {
 
 /** One link per design, language, city and spot, so each print run gets its own scan report. */
 export function flyerSlug(design: FlyerDesign, lang: FlyerLang, city: string, spot = '') {
-  const head = `flyer-${design}-`;
-  const tail = lang === 'en' ? '-en' : '';
-  // Shorten the place, never the language suffix, so de/en never collide.
+  // Short and readable on paper: the place first, then only what tells two
+  // flyers for the same place apart. The start-page design and German are the
+  // defaults and add nothing; tracking does not depend on the slug, because
+  // design, language, city and spot also travel as campaign tags.
+  const tail = (design === 'main' ? '' : `-${design}`) + (lang === 'en' ? '-en' : '');
+  // Shorten the place, never the suffix, so two designs or languages never collide.
   const place = [slugPart(city), slugPart(spot)].filter(Boolean).join('-');
-  return head + place.slice(0, 64 - head.length - tail.length).replace(/-+$/, '') + tail;
+  return place.slice(0, 64 - tail.length).replace(/-+$/, '') + tail;
 }
 
 /** Where the flyer was distributed travels as campaign tags into site analytics. */
