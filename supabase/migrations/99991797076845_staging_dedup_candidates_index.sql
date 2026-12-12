@@ -1,0 +1,58 @@
+-- Index the work list pipeline-deduplicate reads (2 of 3 staging drain indexes).
+--
+-- See 99991797076843 for the incident: seven staging drains auto-paused on
+-- "load: canceling statement due to statement timeout".
+--
+-- pipeline-deduplicate loads
+--   ai_validation_status = 'approved' AND dedup_status = 'pending'
+--   AND disposition = 'pending' [AND entity_type = $1]
+--   ORDER BY created_at LIMIT n
+-- Measured on prod 2026-12-12 for entity_type='marketplace', warm cache:
+-- 4,555 ms without this index (cold and under load it exceeds 8 s), 41 ms
+-- with it. 198 rows match the predicate.
+--
+-- The predicate must stay in step with the .eq chain in
+-- pipeline-deduplicate/index.ts; guarded by
+-- src/lib/__tests__/stagingDrainCandidateIndexes.test.ts.
+
+-- Built under a 2 s lock_timeout with retries. The SHARE lock blocks staging
+-- writes for the build (measured 7-8 s on prod, 287k rows / 510 MB heap), so
+-- each of the three indexes is its own migration and its own transaction: no
+-- writer waits longer than one build. Applied in one file, the three builds
+-- would hold the lock for about 23 s.
+
+do $mig$
+declare
+  v_attempt int := 0;
+begin
+  loop
+    v_attempt := v_attempt + 1;
+    begin
+      set local lock_timeout = '2s';
+      create index if not exists ingestion_staging_dedup_candidates_idx
+        on public.ingestion_staging (entity_type, created_at)
+        where ai_validation_status = 'approved'
+          and dedup_status = 'pending'
+          and disposition = 'pending';
+      exit;
+    exception when lock_not_available then
+      if v_attempt >= 20 then
+        raise;
+      end if;
+      perform pg_sleep(2);
+    end;
+  end loop;
+end
+$mig$;
+
+do $verify$
+begin
+  if not exists (
+    select 1 from pg_indexes
+    where schemaname = 'public' and tablename = 'ingestion_staging'
+      and indexname = 'ingestion_staging_dedup_candidates_idx'
+  ) then
+    raise exception 'ingestion_staging_dedup_candidates_idx was not created';
+  end if;
+end
+$verify$;

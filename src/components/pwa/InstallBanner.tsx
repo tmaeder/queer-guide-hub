@@ -110,7 +110,7 @@ export function InstallBanner() {
     <div
       role="region"
       aria-label={t('pwa.install.ariaLabel')}
-      className="animate-in fade-in-0 slide-in-from-bottom-4 duration-normal motion-reduce:animate-none fixed inset-x-[var(--island-inset)] bottom-[calc(var(--island-inset)+env(safe-area-inset-bottom,0px)+5.5rem+var(--audio-bar-clearance,0rem))] z-[var(--z-sticky)] rounded-container bg-card p-4 shadow-soft-lg md:bottom-[calc(var(--island-inset)+var(--audio-bar-clearance,0rem))] md:left-auto md:w-sm"
+      className="animate-in fade-in-0 slide-in-from-bottom-4 duration-normal motion-reduce:animate-none fixed inset-x-[var(--island-inset)] bottom-[calc(var(--island-inset)+env(safe-area-inset-bottom,0px)+5.5rem+var(--audio-bar-clearance,0rem))] z-[var(--z-floating-card)] rounded-container bg-card p-4 shadow-soft-lg md:bottom-[calc(var(--island-inset)+var(--audio-bar-clearance,0rem))] md:left-auto md:w-sm"
     >
       <div className="flex items-center gap-4">
         <img
