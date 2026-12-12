@@ -102,7 +102,10 @@ comment on function public.apply_i18n_translation(text, uuid, text, text, text) 
 
 do $verify$
 declare
-  v_def text := pg_get_functiondef('public.apply_i18n_translation(text, uuid, text, text, text)'::regprocedure);
+  -- Comments stripped first: pg_get_functiondef() returns them too.
+  v_def text := regexp_replace(
+    pg_get_functiondef('public.apply_i18n_translation(text, uuid, text, text, text)'::regprocedure),
+    '--[^' || chr(10) || ']*', '', 'g');
 begin
   if position('updated_at' in substring(v_def from position('execute format' in v_def))) > 0 then
     raise exception 'apply_i18n_translation must not set updated_at';
