@@ -96,7 +96,7 @@ end
 $fn$;
 
 comment on function public.merge_i18n_translation(text, uuid, text, text, text) is
-  'Atomically sets one locale in <table>.<field>_i18n (99991797067018). Returns applied, '
+  'Atomically sets one locale in <table>.<field>_i18n (99991797071187). Returns applied, '
   'unchanged or not_found. Replaces the read-merge-write in applySuggestion, which lost '
   'locales when two translations of one row landed together.';
 
@@ -163,7 +163,7 @@ $fn$;
 
 comment on function public.merge_listing_i18n(uuid, text, jsonb, text, boolean) is
   'Merges a jsonb patch into marketplace_listings.title_i18n or description_i18n, optionally '
-  'setting the plain column and updated_at in the same statement (99991797067018). Used by '
+  'setting the plain column and updated_at in the same statement (99991797071187). Used by '
   'marketplace-translate and marketplace-description-enhance.';
 
 revoke all on function public.merge_listing_i18n(uuid, text, jsonb, text, boolean)
@@ -229,7 +229,7 @@ $fn$;
 
 comment on function public.i18n_write_signals() is
   'Last 6h of machine *_i18n writes; add_and_drop counts writes that added one key and dropped '
-  'another (the lost-update signature fixed by 99991797067018). Read by check-pipeline-health.';
+  'another (the lost-update signature fixed by 99991797071187). Read by check-pipeline-health.';
 
 revoke all on function public.i18n_write_signals() from public, anon, authenticated;
 grant execute on function public.i18n_write_signals() to service_role;

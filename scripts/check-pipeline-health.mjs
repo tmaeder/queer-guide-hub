@@ -6596,7 +6596,7 @@ for (const [rpc, check] of [
   }
 }
 
-// ── i18n lost updates (99991797067018) ───────────────────────────────
+// ── i18n lost updates (99991797071187) ───────────────────────────────
 // Machine translations are merged into *_i18n in one SQL statement. A write that
 // adds one key and drops another means a writer went back to read-modify-write and
 // is erasing other locales. Zero-invariant; the rate itself is printed, not gated.
@@ -6608,7 +6608,7 @@ for (const [rpc, check] of [
     method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: '{}',
   })
   if (res.status === 404) {
-    console.warn('⚠ i18n_write_signals → HTTP 404 — sentinel not deployed (migration 99991797067018). This is absence of a check, not absence of problems.')
+    console.warn('⚠ i18n_write_signals → HTTP 404 — sentinel not deployed (migration 99991797071187). This is absence of a check, not absence of problems.')
   } else if (!res.ok) {
     console.error(`✗ i18n_write_signals → HTTP ${res.status} — the check could not run`)
     FAILED = true

@@ -180,7 +180,7 @@ export async function applySuggestion(
       // `&#038;`/`&#8217;` from WordPress feeds) so localized text never renders
       // raw entities. Pure decode — preserves the translated wording + newlines.
       const cleanValue = decodeHtmlEntities(value)
-      // Merge in ONE SQL statement (99991797067018). A read here and a write of
+      // Merge in ONE SQL statement (99991797071187). A read here and a write of
       // the whole object back lost locales: translate-i18n-batch runs several
       // locales at once on the same rows, and the later write erased the earlier
       // locale (22% of cities.name_i18n writes on 2026-12-12).

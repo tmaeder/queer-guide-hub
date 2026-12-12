@@ -3,11 +3,11 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { i18nWriteProblems } from '../../../scripts/lib/i18n-write-signals.mjs';
 
-// Guards `99991797067018`: machine translations are merged into <table>.<field>_i18n by ONE SQL
+// Guards `99991797071187`: machine translations are merged into <table>.<field>_i18n by ONE SQL
 // statement. applySuggestion used to read the object, set a locale in JS and write the whole
 // object back, so two locales landing together erased one another (22% of cities.name_i18n
 // writes on 2026-12-12).
-const MIGRATION = '99991797067018_i18n_translation_atomic_merge.sql';
+const MIGRATION = '99991797071187_i18n_translation_atomic_merge.sql';
 const raw = readFileSync(join(process.cwd(), 'supabase/migrations', MIGRATION), 'utf8');
 const sql = raw
   .split('\n')

@@ -89,7 +89,7 @@ Deno.serve(async (req) => {
         if (!dryRun) {
           // English to primary title; preserve German in title_i18n.de. One statement merges
           // only the `de` key, so a locale translate-i18n-batch wrote during the LLM call
-          // above is kept (99991797067018).
+          // above is kept (99991797071187).
           try {
             const found = await mergeListingI18n(supabase, {
               id: chunk[idx].id as string,

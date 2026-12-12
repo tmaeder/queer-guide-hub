@@ -412,7 +412,7 @@ Deno.test('applySuggestion: category — propagates DB error', async () => {
 
 // ── translation (atomic merge via merge_i18n_translation) ────────────────────
 // The old path read <field>_i18n, set one locale in JS and wrote the whole object
-// back, so two locales landing together erased one another (99991797067018).
+// back, so two locales landing together erased one another (99991797071187).
 // These tests pin that the write is ONE rpc and never a read or a table update.
 
 function makeRpcClient(result: { data?: unknown; error?: { message: string } | null } = {}) {

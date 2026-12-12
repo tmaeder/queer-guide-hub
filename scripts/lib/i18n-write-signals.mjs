@@ -1,4 +1,4 @@
-// Rules for i18n_write_signals() (migration 99991797067018_i18n_translation_atomic_merge).
+// Rules for i18n_write_signals() (migration 99991797071187_i18n_translation_atomic_merge).
 //
 // Machine translations used to be written by reading <field>_i18n, setting one locale in JS
 // and writing the whole object back. Two locales landing together erased one another: a write

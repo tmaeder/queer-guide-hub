@@ -138,7 +138,7 @@ Deno.serve(async (req) => {
           recoveryMisses++
           if (!dryRun) {
             // Merge only these keys, in one statement: a locale translate-i18n-batch wrote
-            // since the read above is kept (99991797067018).
+            // since the read above is kept (99991797071187).
             await mergeListingI18n(supabase, {
               id: row.id,
               field: 'description',
@@ -189,7 +189,7 @@ Deno.serve(async (req) => {
         const patch: Record<string, unknown> = { _original: original, _original_lang: lang, _enhanced_at: new Date().toISOString() }
         if (lang !== 'en') patch[lang] = original
         // One statement: the cleaned text, the preserved original and the markers land together,
-        // and a locale written during the LLM call above is kept (99991797067018).
+        // and a locale written during the LLM call above is kept (99991797071187).
         const found = await mergeListingI18n(supabase, { id: row.id, field: 'description', patch, text: r.description.slice(0, 600), touch: true })
         if (!found) throw new Error(`listing ${row.id} no longer exists`)
         done++
