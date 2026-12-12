@@ -1,8 +1,9 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
+import { invalidateRelationshipQueries } from '@/lib/socialInteractionCache';
 
 export type RelationshipType = 'friend' | 'block';
 export type RelationshipStatus = 'pending' | 'accepted' | 'rejected';
@@ -73,41 +74,63 @@ export function useUserRelationships() {
   });
   const relationships = query.data ?? [];
 
+  const mutationKey = ['relationship-write', user?.id];
+  const pendingWrites = useIsMutating({ mutationKey });
+
   /** Run one write, toast the outcome, refresh the shared list. */
-  const run = async (
+  const mutation = useMutation({
+    mutationKey,
+    mutationFn: async ({
+      write,
+      ok,
+      fail,
+      showDetail,
+    }: {
+      write: () => PromiseLike<{ error: unknown }>;
+      ok: string;
+      fail: string;
+      showDetail: boolean;
+    }) => {
+      if (!user) return { error: 'Not authenticated' };
+      try {
+        const { error } = await write();
+        if (error) throw error;
+      } catch (error) {
+        const message =
+          error instanceof Error
+            ? error.message
+            : String((error as { message?: string } | null)?.message ?? error);
+        toast({
+          title: t('common.error', 'Error'),
+          description: showDetail ? message : fail,
+          variant: 'destructive',
+        });
+        return { error: message };
+      }
+      await invalidateRelationshipQueries(queryClient, user.id);
+      toast({ title: ok });
+      return { error: null };
+    },
+  });
+  const run = (
     write: () => PromiseLike<{ error: unknown }>,
     ok: string,
     fail: string,
     showDetail = true,
-  ) => {
-    if (!user) return { error: 'Not authenticated' };
-    const { error } = await write();
-    if (error) {
-      const message =
-        error instanceof Error ? error.message : (error as { message?: string }).message ?? String(error);
-      console.error(fail, error);
-      toast({
-        title: t('common.error', 'Error'),
-        description: showDetail && message ? message : fail,
-        variant: 'destructive',
-      });
-      return { error: message };
-    }
-    toast({ title: ok });
-    await queryClient.invalidateQueries({ queryKey });
-    return { error: null };
-  };
+  ) => mutation.mutateAsync({ write, ok, fail, showDetail });
 
   const acceptFriendRequest = (relationshipId: string) =>
     run(
-      () => supabase.from('user_relationships').update({ status: 'accepted' }).eq('id', relationshipId),
+      () =>
+        supabase.from('user_relationships').update({ status: 'accepted' }).eq('id', relationshipId),
       t('friends.toast.accepted', 'Friend request accepted.'),
       t('friends.toast.acceptFailed', 'Could not accept the friend request.'),
     );
 
   const rejectFriendRequest = (relationshipId: string) =>
     run(
-      () => supabase.from('user_relationships').update({ status: 'rejected' }).eq('id', relationshipId),
+      () =>
+        supabase.from('user_relationships').update({ status: 'rejected' }).eq('id', relationshipId),
       t('friends.toast.declined', 'Friend request declined.'),
       t('friends.toast.declineFailed', 'Could not decline the friend request.'),
     );
@@ -153,7 +176,9 @@ export function useUserRelationships() {
 
   const getRelationshipStatus = (targetUserId: string) => {
     if (!user) return null;
-    const sent = relationships.find((r) => r.user_id === user.id && r.target_user_id === targetUserId);
+    const sent = relationships.find(
+      (r) => r.user_id === user.id && r.target_user_id === targetUserId,
+    );
     if (sent) {
       return {
         type: sent.relationship_type,
@@ -163,7 +188,9 @@ export function useUserRelationships() {
         relationship: sent,
       };
     }
-    const received = relationships.find((r) => r.user_id === targetUserId && r.target_user_id === user.id);
+    const received = relationships.find(
+      (r) => r.user_id === targetUserId && r.target_user_id === user.id,
+    );
     if (received) {
       return {
         type: received.relationship_type,
@@ -187,7 +214,7 @@ export function useUserRelationships() {
 
   return {
     relationships,
-    loading: query.isFetching,
+    loading: query.isFetching || pendingWrites > 0,
     hasLoaded: query.isSuccess,
     error: query.error ? String((query.error as Error).message ?? query.error) : null,
     addFriend,

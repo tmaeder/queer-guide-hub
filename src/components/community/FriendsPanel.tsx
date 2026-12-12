@@ -81,36 +81,19 @@ export function FriendsPanel() {
     : [];
   const { sendSOS, canSend, loading: sosLoading, cooldownSeconds, friendCount } = useSOS(friendIds);
 
-  const { data: friendProfiles } = useQuery({
-    queryKey: [
-      'friend-profiles',
-      friends.map((f) => (f.user_id === user?.id ? f.target_user_id : f.user_id)),
-    ],
-    queryFn: async () => {
-      if (!user || friends.length === 0) return [];
-      const ids = friends.map((f) => (f.user_id === user.id ? f.target_user_id : f.user_id));
-      return fetchProfilesByUserIds<FriendProfile>(ids);
-    },
-    enabled: !!user && friends.length > 0,
+  const profileIds = [
+    ...new Set([
+      ...friendIds,
+      ...pendingRequests.map((request) => request.user_id),
+      ...sentRequests.map((request) => request.target_user_id),
+    ]),
+  ].sort();
+  const { data: profiles = [] } = useQuery({
+    queryKey: ['friend-profiles', user?.id, profileIds],
+    queryFn: () => fetchProfilesByUserIds<FriendProfile>(profileIds),
+    enabled: !!user && profileIds.length > 0,
   });
-
-  const { data: requestProfiles } = useQuery({
-    queryKey: ['request-profiles', pendingRequests.map((r) => r.user_id)],
-    queryFn: async () => {
-      if (!user || pendingRequests.length === 0) return [];
-      return fetchProfilesByUserIds<FriendProfile>(pendingRequests.map((r) => r.user_id));
-    },
-    enabled: !!user && pendingRequests.length > 0,
-  });
-
-  const { data: sentProfiles } = useQuery({
-    queryKey: ['sent-request-profiles', sentRequests.map((r) => r.target_user_id)],
-    queryFn: async () => {
-      if (!user || sentRequests.length === 0) return [];
-      return fetchProfilesByUserIds<FriendProfile>(sentRequests.map((r) => r.target_user_id));
-    },
-    enabled: !!user && sentRequests.length > 0,
-  });
+  const profilesById = new Map(profiles.map((profile) => [profile.user_id, profile]));
 
   // Before the first fetch settles, and after a failed one, the lists are
   // empty for reasons that have nothing to do with the user's circle — so
@@ -230,7 +213,7 @@ export function FriendsPanel() {
                       friendship.user_id === user!.id
                         ? friendship.target_user_id
                         : friendship.user_id;
-                    const profile = friendProfiles?.find((p) => p.user_id === friendId);
+                    const profile = profilesById.get(friendId);
                     const isOnline = onlineIds.has(friendId);
                     return (
                       <Card key={friendship.id}>
@@ -340,7 +323,7 @@ export function FriendsPanel() {
                   </h3>
                 )}
                 {pendingRequests.map((request) => {
-                  const profile = requestProfiles?.find((p) => p.user_id === request.user_id);
+                  const profile = profilesById.get(request.user_id);
                   return (
                     <Card key={request.id}>
                       <CardContent>
@@ -405,7 +388,7 @@ export function FriendsPanel() {
                   </h3>
                 )}
                 {sentRequests.map((request) => {
-                  const profile = sentProfiles?.find((p) => p.user_id === request.target_user_id);
+                  const profile = profilesById.get(request.target_user_id);
                   return (
                     <Card key={request.id}>
                       <CardContent>
