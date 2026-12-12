@@ -1865,7 +1865,12 @@
         "anyType": "任意类型",
         "anyCrowd": "任意人群",
         "anyLength": "任意时长",
-        "hideSoldOut": "隐藏已售罄"
+        "hideSoldOut": "隐藏已售罄",
+        "when": "显示哪些航次",
+        "upcoming": "即将出发",
+        "past": "已结束",
+        "search": "搜索邮轮",
+        "searchPlaceholder": "船名、运营方或港口"
       },
       "length": {
         "short": "5 晚以内",
@@ -1899,8 +1904,12 @@
         "emptyHint": "主办方公布后会添加航次。",
         "emptyFiltered": "没有符合这些筛选条件的航次。",
         "clearFilters": "清除筛选",
-        "count": "航次：{{n}}"
-      }
+        "count": "航次：{{n}}",
+        "emptyPast": "暂无已结束的邮轮。",
+        "emptyPastHint": "航次结束后会显示在这里。",
+        "countPast": "已结束的航次：{{n}}"
+      },
+      "sailed": "已航行"
     }
   },
   "venues": {
