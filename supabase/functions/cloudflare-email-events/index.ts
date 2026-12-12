@@ -1,8 +1,14 @@
 import { getServiceClient, jsonResponse } from "../_shared/supabase-client.ts";
 import { parseCloudflareEmailEvent } from "../_shared/email-events.ts";
+import { timingSafeEqual } from "../_shared/timing-safe.ts";
 Deno.serve(async (req: Request) => {
   const secret = Deno.env.get("EMAIL_EVENTS_SECRET");
-  if (!secret || req.headers.get("Authorization") !== `Bearer ${secret}`) {
+  // Constant-time compare: `!==` returns at the first differing character,
+  // so response timing would leak how much of a guessed secret was right.
+  if (
+    !secret ||
+    !timingSafeEqual(req.headers.get("Authorization"), `Bearer ${secret}`)
+  ) {
     return jsonResponse({ error: "Unauthorized" }, 401, req);
   }
   if (req.method !== "POST") {

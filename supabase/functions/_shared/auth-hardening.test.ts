@@ -126,6 +126,13 @@ Deno.test('ingest-api-error compares its secret in constant time', async () => {
   assert(!/!==\s*secret/.test(s))
 })
 
+Deno.test('cloudflare-email-events compares its secret in constant time', async () => {
+  const s = await code('cloudflare-email-events/index.ts')
+  assert(/!timingSafeEqual\(\s*req\.headers\.get\("Authorization"\),\s*`Bearer \$\{secret\}`,?\s*\)/.test(s))
+  assert(/!secret \|\|/.test(s), 'an unset secret must still refuse every caller')
+  assert(!/!==\s*`Bearer/.test(s))
+})
+
 Deno.test('jsonResponse sanitises a free-text error on 500 only', async () => {
   const req = new Request('https://example.test')
   const err = console.error
