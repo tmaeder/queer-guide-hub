@@ -22,9 +22,16 @@ import {
 export function EventCruiseItinerary({
   sailing,
   now = new Date(),
+  bookingOpen = true,
 }: {
   sailing: CruiseSailing;
   now?: Date;
+  /**
+   * False for a sailing that has ended or was cancelled: its booking status
+   * describes nothing a reader can act on, so the fact is left out rather
+   * than showing "On sale" for a voyage that sailed years ago.
+   */
+  bookingOpen?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const dateFmt = new Intl.DateTimeFormat(i18n.language || 'en', {
@@ -62,25 +69,26 @@ export function EventCruiseItinerary({
 
   const stale = isStatusStale(sailing.status_checked_at, now);
   const statusLabel = t(`events.cruise.status.${sailing.booking_status}`);
-  facts.push([
-    t('events.cruise.fact.booking', 'Booking'),
-    sailing.status_checked_at ? (
-      <>
-        {statusLabel}{' '}
-        <span className="text-muted-foreground">
-          {stale
-            ? t('events.cruise.statusStale', '(last checked {{date}}, ask the operator)', {
-                date: checkedFmt.format(new Date(sailing.status_checked_at)),
-              })
-            : t('events.cruise.statusAsOf', '(as of {{date}})', {
-                date: checkedFmt.format(new Date(sailing.status_checked_at)),
-              })}
-        </span>
-      </>
-    ) : (
-      statusLabel
-    ),
-  ]);
+  if (bookingOpen)
+    facts.push([
+      t('events.cruise.fact.booking', 'Booking'),
+      sailing.status_checked_at ? (
+        <>
+          {statusLabel}{' '}
+          <span className="text-muted-foreground">
+            {stale
+              ? t('events.cruise.statusStale', '(last checked {{date}}, ask the operator)', {
+                  date: checkedFmt.format(new Date(sailing.status_checked_at)),
+                })
+              : t('events.cruise.statusAsOf', '(as of {{date}})', {
+                  date: checkedFmt.format(new Date(sailing.status_checked_at)),
+                })}
+          </span>
+        </>
+      ) : (
+        statusLabel
+      ),
+    ]);
 
   // One pin per port, in calling order; a port visited twice (round trip)
   // gets one pin. Cancelled calls and sea days have no pin.
