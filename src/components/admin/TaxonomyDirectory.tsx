@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { getTaxonomyDestinations } from '@/config/taxonomyCatalog';
+import { Button } from '@/components/ui/button';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { AdminArchetypeHeader } from '@/components/admin/frames/AdminArchetypeHeader';
 import { ExportExcelButton } from '@/components/admin/ExportExcelButton';
-import { ChevronRight } from '@/components/icons';
+import { ChevronRight, Download } from '@/components/icons';
 import { exportAllTaxonomies } from '@/lib/taxonomyExport';
 
 export function TaxonomyDirectory() {
@@ -16,14 +18,13 @@ export function TaxonomyDirectory() {
   const groups = new Map<string, typeof terms>();
   for (const term of terms) groups.set(term.group, [...(groups.get(term.group) ?? []), term]);
   return (
-    <div className="flex flex-col gap-6">
-      <AdminArchetypeHeader title="Taxonomies" />
+    <div className="flex flex-col gap-4">
+      <AdminArchetypeHeader title="Taxonomies" className="pb-0" />
       <p className="max-w-prose text-15 text-muted-foreground">
-        Manage categories, tags, amenities, services, and the choices used across content and
-        profiles. Deactivate used terms to preserve their existing references.
+        Shared categories, tags and choices. Deactivate used terms to preserve existing references.
       </p>
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex w-full max-w-md flex-col gap-2">
+        <div className="flex min-w-0 flex-1 max-w-md flex-col gap-2">
           <Label htmlFor="taxonomy-search">Find a taxonomy</Label>
           <Input
             id="taxonomy-search"
@@ -33,32 +34,48 @@ export function TaxonomyDirectory() {
             placeholder="Search by name or area"
           />
         </div>
-        {/* Bulk spreadsheet export is a desktop task; four stacked buttons on a phone. */}
-        <div className="hidden flex-wrap items-center gap-2 sm:flex">
-          <ExportExcelButton
-            size="sm"
-            label="Export all taxonomies (Excel)"
-            onExport={() => exportAllTaxonomies('Excel')}
-          />
-          <ExportExcelButton
-            size="sm"
-            format="CSV"
-            label="Export all taxonomies (CSV)"
-            onExport={() => exportAllTaxonomies('CSV')}
-          />
-          {/* Tags are ~10k rows; these skip them for a quick vocabulary-only file. */}
-          <ExportExcelButton
-            size="sm"
-            label="Export without tags (Excel)"
-            onExport={() => exportAllTaxonomies('Excel', { includeTags: false })}
-          />
-          <ExportExcelButton
-            size="sm"
-            format="CSV"
-            label="Export without tags (CSV)"
-            onExport={() => exportAllTaxonomies('CSV', { includeTags: false })}
-          />
-        </div>
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-11 w-11 shrink-0"
+              aria-label="Export taxonomies"
+              title="Export taxonomies"
+            >
+              <Download size={18} aria-hidden="true" />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent
+            align="end"
+            className="flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2"
+            aria-label="Taxonomy exports"
+          >
+            <h2 className="mb-1 text-sm font-semibold">Export taxonomies</h2>
+            <ExportExcelButton
+              size="sm"
+              label="Export all taxonomies (Excel)"
+              onExport={() => exportAllTaxonomies('Excel')}
+            />
+            <ExportExcelButton
+              size="sm"
+              format="CSV"
+              label="Export all taxonomies (CSV)"
+              onExport={() => exportAllTaxonomies('CSV')}
+            />
+            <ExportExcelButton
+              size="sm"
+              label="Export without tags (Excel)"
+              onExport={() => exportAllTaxonomies('Excel', { includeTags: false })}
+            />
+            <ExportExcelButton
+              size="sm"
+              format="CSV"
+              label="Export without tags (CSV)"
+              onExport={() => exportAllTaxonomies('CSV', { includeTags: false })}
+            />
+          </PopoverContent>
+        </Popover>
       </div>
       {terms.length === 0 && (
         <p role="status" className="text-sm text-muted-foreground">
