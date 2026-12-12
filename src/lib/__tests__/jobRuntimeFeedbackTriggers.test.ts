@@ -1,6 +1,6 @@
 /**
  * The community_submissions feedback triggers on the job runtime
- * (99991797099397), run against PGlite on top of the runtime (99991797004762)
+ * (99991797104368), run against PGlite on top of the runtime (99991797004762)
  * with the production trigger definitions on a stub table.
  */
 import { readFileSync } from 'node:fs';
@@ -13,7 +13,7 @@ const STUBS = resolve(__dirname, 'fixtures/jobRuntimeStubs.sql');
 const RUNTIME = resolve(ROOT, 'supabase/migrations/99991797004762_job_runtime.sql');
 const MIGRATION = resolve(
   ROOT,
-  'supabase/migrations/99991797099397_job_runtime_feedback_triggers.sql',
+  'supabase/migrations/99991797104368_job_runtime_feedback_triggers.sql',
 );
 
 let db: PGlite;

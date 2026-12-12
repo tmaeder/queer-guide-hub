@@ -328,7 +328,7 @@ Per-job failures only warn there, because auto-pause already acts on them.
     per row at a geocoder that allows about one request a second; the
     runtime's running cap now spreads it out. The `venue_geocode_reverse`
     and `venue_geocode_forward` sweeps still cover any row this path misses.
-  - feedback triggers (`99991797099397_job_runtime_feedback_triggers.sql`):
+  - feedback triggers (`99991797104368_job_runtime_feedback_triggers.sql`):
     the three `community_submissions` triggers call
     `job_enqueue_feedback(kind, ...)` instead of posting: triage (key
     `feedback_triage:<id>`, one attempt, 120s), embedding (key
