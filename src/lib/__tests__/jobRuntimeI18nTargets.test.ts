@@ -1,5 +1,5 @@
 /**
- * Translation targets on the job runtime (99991797067649), run verbatim
+ * Translation targets on the job runtime (99991797071165), run verbatim
  * against PGlite on top of the runtime itself (99991797004762).
  *
  * The dispatcher used to fire one pg_net request per target with a 30s
@@ -16,7 +16,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 const ROOT = resolve(__dirname, '../../..');
 const STUBS = resolve(__dirname, 'fixtures/jobRuntimeStubs.sql');
 const RUNTIME = resolve(ROOT, 'supabase/migrations/99991797004762_job_runtime.sql');
-const MIGRATION = resolve(ROOT, 'supabase/migrations/99991797067649_job_runtime_i18n_targets.sql');
+const MIGRATION = resolve(ROOT, 'supabase/migrations/99991797071165_job_runtime_i18n_targets.sql');
 
 let db: PGlite;
 type Row = Record<string, unknown>;
