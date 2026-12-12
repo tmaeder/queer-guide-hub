@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { PGlite } from '@electric-sql/pglite';
 import { TRANSLATION_LOCALES } from '../../../supabase/functions/_shared/locales';
 
 // The news title batch query timed out on a full-table scan (43s against the
@@ -35,4 +36,30 @@ describe('news title translation index', () => {
     );
     expect(sql).toMatch(/if v_stx <> 10 then\s+raise exception/);
   });
+
+  it('collects every locale statistic without analyzing unrelated content', async () => {
+    const db = new PGlite();
+    try {
+      const originalTarget = await db.query('show default_statistics_target');
+      await db.exec(`create table public.news_articles (
+        id integer, title text, title_i18n jsonb, updated_at timestamptz, unrelated_content text
+      );
+      insert into public.news_articles
+        select n, 'Title ' || n, jsonb_build_object('fr', 'Titre ' || n),
+          now() - n * interval '1 minute', repeat('unrelated content ', 1000)
+        from generate_series(1, 1000) n;`);
+      await db.exec(`begin; ${sql} commit;`);
+      const expressions = await db.query<{ count: number }>(
+        'select count(*)::integer as count from pg_statistic_ext_data where stxdexpr is not null',
+      );
+      expect(expressions.rows[0].count).toBe(TRANSLATION_LOCALES.length);
+      const columns = await db.query<{ attname: string }>(
+        "select attname from pg_stats where schemaname='public' and tablename='news_articles' order by attname",
+      );
+      expect(columns.rows.map((row) => row.attname)).toEqual(['title', 'title_i18n', 'updated_at']);
+      expect((await db.query('show default_statistics_target')).rows).toEqual(originalTarget.rows);
+    } finally {
+      await db.close();
+    }
+  }, 30000);
 });
