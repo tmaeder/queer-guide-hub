@@ -271,7 +271,7 @@ export const ADMIN_ARCHETYPES: AdminArchetypeEntry[] = [
   // e2e/admin-route-baseline.spec.ts derive their route lists from this
   // registry — dropping them here silently drops their coverage.
   { path: 'inbox', archetype: 'F', title: 'Inbox' },
-  { path: 'postfach', archetype: 'F', title: 'Mailbox', adopted: true },
+  { path: 'postfach', archetype: 'F', title: 'Contact center', adopted: true },
   { path: 'places-editorial', archetype: 'F', title: 'Places editorial', adopted: true },
   {
     path: 'feedback',

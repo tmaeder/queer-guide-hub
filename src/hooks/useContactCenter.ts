@@ -1,0 +1,148 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
+import { untypedFrom, untypedRpc } from '@/integrations/supabase/untyped';
+import { useAuth } from '@/hooks/useAuth';
+import type { ContactTicket, ContactRule, ContactEvent } from '@/lib/contactCenter';
+import type { StaffReply } from '@/components/admin/StaffReplyDialog';
+
+export function useContactCenter(
+  filters: {
+    search: string;
+    view: string;
+    queue: string;
+    source: string;
+    page: number;
+  },
+  selectedId: string | null = null,
+) {
+  const { user } = useAuth();
+  const client = useQueryClient();
+  const key = ['contact-center', user?.id];
+  const list = useQuery({
+    queryKey: [...key, 'tickets', filters],
+    enabled: !!user,
+    refetchInterval: 30_000,
+    queryFn: async () => {
+      const { data, error } = await untypedRpc<{
+        tickets: ContactTicket[];
+        total: number;
+        counts: Record<string, number>;
+      }>('contact_center_list', {
+        p_search: filters.search,
+        p_view: filters.view,
+        p_queue: filters.queue,
+        p_source: filters.source,
+        p_page: filters.page,
+      });
+      if (error) throw new Error(error.message);
+      if (!data) throw new Error('Could not load tickets.');
+      return data;
+    },
+  });
+  const selectedTicket = useQuery({
+    queryKey: [...key, 'selected', selectedId],
+    enabled: !!user && !!selectedId,
+    refetchInterval: 30_000,
+    queryFn: async () => {
+      const { data, error } = await untypedRpc<{ tickets: ContactTicket[] }>(
+        'contact_center_list',
+        { p_view: 'all', p_ticket: selectedId },
+      );
+      if (error) throw new Error(error.message);
+      if (!data?.tickets[0]) throw new Error('Ticket no longer available.');
+      return data.tickets[0];
+    },
+  });
+  const rules = useQuery({
+    queryKey: [...key, 'rules'],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data, error } = await untypedFrom('contact_center_rules')
+        .select('*')
+        .order('response_hours');
+      if (error) throw error;
+      return data as unknown as ContactRule[];
+    },
+  });
+  const staff = useQuery({
+    queryKey: [...key, 'staff'],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data: roles, error } = await untypedFrom('user_roles')
+        .select('user_id')
+        .eq('role', 'admin');
+      if (error) throw error;
+      const ids = [...new Set((roles ?? []).map((r) => String(r.user_id)))];
+      if (!ids.length) return [];
+      const profiles = await untypedFrom('profiles')
+        .select('user_id,display_name,username')
+        .in('user_id', ids);
+      if (profiles.error) throw profiles.error;
+      return (profiles.data ?? []).map((p) => ({
+        id: String(p.user_id),
+        name: String(p.display_name || p.username || p.user_id),
+      }));
+    },
+  });
+  const refresh = () => client.invalidateQueries({ queryKey: key });
+  const update = useMutation({
+    mutationFn: async ({
+      ticket,
+      patch,
+    }: {
+      ticket: ContactTicket;
+      patch: Record<string, string | null>;
+    }) => {
+      const { error } = await untypedRpc('contact_center_update', {
+        p_id: ticket.id,
+        p_version: ticket.version,
+        p_patch: patch,
+      });
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: refresh,
+    onError: (error) => {
+      toast.error(error.message);
+      void refresh();
+    },
+  });
+  return { user, list, selectedTicket, rules, staff, update, refresh };
+}
+export function useContactConversation(ticket: ContactTicket) {
+  const client = useQueryClient();
+  const { user } = useAuth();
+  const key = ['contact-center', user?.id, 'conversation', ticket.id];
+  const events = useQuery({
+    queryKey: key,
+    refetchInterval: 15_000,
+    queryFn: async () => {
+      const { data, error } = await untypedFrom('contact_center_events')
+        .select('*')
+        .eq('ticket_id', ticket.id)
+        .order('created_at');
+      if (error) throw error;
+      return data as unknown as ContactEvent[];
+    },
+  });
+  const replies = useQuery({
+    queryKey: [...key, 'replies'],
+    refetchInterval: 15_000,
+    queryFn: async () => {
+      const { data, error } = await untypedRpc<StaffReply[]>('contact_center_replies', {
+        p_ticket: ticket.id,
+      });
+      if (error) throw new Error(error.message);
+      return (data ?? []).filter(
+        (r) => r.source_type === ticket.source_type && r.source_id === ticket.source_id,
+      );
+    },
+  });
+  const note = useMutation({
+    mutationFn: async (body: string) => {
+      const { error } = await untypedRpc('contact_center_note', { p_id: ticket.id, p_body: body });
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: () => client.invalidateQueries({ queryKey: key }),
+  });
+  return { events, replies, note };
+}
