@@ -2630,7 +2630,8 @@
       "editIdentity": "Identität bearbeiten",
       "whoCanSee": "Wer das sehen kann",
       "adminAccess": "Admin-Zugriff",
-      "adminNotice": "Admin-Zugriff: Der Zugriff auf diese sensiblen Angaben wird protokolliert und aus Sicherheitsgründen überwacht."
+      "adminNotice": "Admin-Zugriff: Der Zugriff auf diese sensiblen Angaben wird protokolliert und aus Sicherheitsgründen überwacht.",
+      "sharedLanguages": "Ihr sprecht beide {{languages}}"
     },
     "activity": {
       "empty": "Noch keine Aktivität.",
