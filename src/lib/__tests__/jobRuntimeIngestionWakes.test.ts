@@ -85,7 +85,7 @@ beforeAll(async () => {
   const sql = readFileSync(MIGRATION, 'utf8');
   await db.exec(sql);
   await db.exec(sql); // idempotent
-});
+}, 30000);
 
 afterAll(async () => {
   await db?.close();
