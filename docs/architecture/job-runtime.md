@@ -283,7 +283,8 @@ Per-job failures only warn there, because auto-pause already acts on them.
     job while the continue row is on the runtime, and posts through
     `outxout_tick` when it is reverted.
   - Helpers that stay on cron because they do not make one call per firing:
-    `ingestion_queue_dispatch` (its own wake loop and reaper). `i18n_translation_dispatch` stays on cron but enqueues direct jobs
+    `ingestion_queue_dispatch` stays on cron but enqueues direct jobs
+    (below). `i18n_translation_dispatch` stays on cron but enqueues direct jobs
     (below). `username_claim_reminders` is retired
     (`99991797087662`).
   - five automations that had not been running
@@ -311,6 +312,14 @@ Per-job failures only warn there, because auto-pause already acts on them.
     pg_net's 30s request timeout had been marking slow targets partial,
     and `translate-i18n-batch` now bisects a batch the model cannot answer
     as JSON, which can take longer than that.
+  - ingestion worker wakes (`99991797098173_job_runtime_ingestion_wakes.sql`):
+    `dispatch_ingestion_domain_queue` keeps its capacity decision and
+    enqueues one `ingestion-domain-worker` job per free wake slot (key
+    `ingestion_wake:<n>` for n up to `max_active_workers`, priority 50,
+    120s, one attempt) instead of posting. Open wake jobs count as active
+    workers beside the leases, since a queued wake holds no lease yet. The
+    worker records its outcome on the domain's parent automation itself. Its
+    source was added in the same change, transcribed from deployed version 11.
 - Every target must accept the internal secret the runner sends.
   `_tests/job-runtime-targets-accept-internal-secret.test.ts` reads every
   function a job runtime migration names and fails if its source never
