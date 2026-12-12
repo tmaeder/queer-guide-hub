@@ -14,7 +14,7 @@ export interface Group {
   created_by: string;
   created_at: string;
   updated_at: string;
-  tags?: string[];
+  tags?: string[] | null;
   featured?: boolean;
   city?: string | null;
   last_activity_at?: string | null;
@@ -63,10 +63,12 @@ export const useGroups = () => {
       const [{ data: rows, error }, { data: pending, error: pendingError }] = await Promise.all([
         supabase
           .from('community_groups')
-          .select(`
+          .select(
+            `
             *,
             group_memberships!left(role, user_id)
-          `)
+          `,
+          )
           .order('created_at', { ascending: false }),
         supabase
           .from('group_join_requests')
@@ -95,17 +97,19 @@ export const useGroups = () => {
   });
 
   // Fetch user's groups
-  const { data: userGroups = [] } = useQuery({
+  const { data: userGroups = [], isLoading: isLoadingUserGroups } = useQuery({
     queryKey: ['user-groups', user?.id],
     queryFn: async () => {
       if (!user?.id) return [];
 
       const { data, error } = await supabase
         .from('group_memberships')
-        .select(`
+        .select(
+          `
           *,
           community_groups(*)
-        `)
+        `,
+        )
         .eq('user_id', user.id);
 
       if (error) throw error;
@@ -119,7 +123,14 @@ export const useGroups = () => {
   });
 
   const createGroupMutation = useMutation({
-    mutationFn: async ({ name, description, isPrivate, imageUrl, rules, tags }: {
+    mutationFn: async ({
+      name,
+      description,
+      isPrivate,
+      imageUrl,
+      rules,
+      tags,
+    }: {
       name: string;
       description?: string;
       isPrivate?: boolean;
@@ -251,14 +262,16 @@ export const useGroups = () => {
   });
 
   const updateGroupMutation = useMutation({
-    mutationFn: async ({ groupId, updates }: {
+    mutationFn: async ({
+      groupId,
+      updates,
+    }: {
       groupId: string;
-      updates: Partial<Pick<Group, 'name' | 'description' | 'image_url' | 'is_private' | 'rules' | 'tags'>>;
+      updates: Partial<
+        Pick<Group, 'name' | 'description' | 'image_url' | 'is_private' | 'rules' | 'tags'>
+      >;
     }) => {
-      const { error } = await supabase
-        .from('community_groups')
-        .update(updates)
-        .eq('id', groupId);
+      const { error } = await supabase.from('community_groups').update(updates).eq('id', groupId);
 
       if (error) throw error;
     },
@@ -276,6 +289,7 @@ export const useGroups = () => {
     groups,
     userGroups,
     isLoading,
+    isLoadingUserGroups,
     createGroup: createGroupMutation.mutate,
     isCreating: createGroupMutation.isPending,
     joinGroup: joinGroupMutation.mutate,

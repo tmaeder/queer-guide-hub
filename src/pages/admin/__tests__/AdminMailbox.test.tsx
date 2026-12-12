@@ -307,6 +307,7 @@ describe('staff inbox triage controls', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Archive' }));
     const title = await screen.findByText('Resolved old bug');
+    expect(screen.queryByText('No messages.')).not.toBeInTheDocument();
     fireEvent.click(title);
     fireEvent.click(within(title.closest('li')!).getByRole('button', { name: 'Restore to inbox' }));
     await waitFor(() =>

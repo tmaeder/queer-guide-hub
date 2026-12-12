@@ -168,6 +168,11 @@ export const UserDirectoryFilters = ({
                 single
                 format={asIs}
               />
+              <p className="mt-2 text-13 text-muted-foreground">
+                {t('pages.members.ageFilterHint', {
+                  defaultValue: 'Only members who show their age on their profile match.',
+                })}
+              </p>
             </FilterPopover>
             <FilterPopover
               label="Gender"

@@ -33,6 +33,8 @@ import { DatingTab } from '@/components/profile/tabs/DatingTab';
 import { useDatingLayerVisible } from '@/hooks/useIntimateProfile';
 import { usePublicFootprint } from '@/hooks/useFootprintStats';
 import { useUserGroups } from '@/hooks/useUserGroups';
+import { useSocialSummary } from '@/hooks/useSocialSummary';
+import { friendsDisplay, groupsDisplay } from '@/lib/profileSocialDisplay';
 import { useUserReviews } from '@/hooks/useUserReviews';
 import { useUserPostCount } from '@/hooks/useCommunityPosts';
 import { ReportContentDialog } from '@/components/moderation/ReportContentDialog';
@@ -127,6 +129,8 @@ export default function ProfilePage() {
   const visitorId = isOwnProfile ? undefined : targetUserId;
   const footprint = usePublicFootprint(visitorId);
   const groups = useUserGroups(visitorId);
+  // Friends and groups the member shows (as a list or a number) also fill the tab.
+  const socialSummary = useSocialSummary(visitorId);
   const reviews = useUserReviews(visitorId);
   const posts = useUserPostCount(visitorId);
   const travelVisible = isOwnProfile || footprint.isLoading || footprint.shared;
@@ -135,7 +139,12 @@ export default function ProfilePage() {
     isOwnProfile ||
     groups.isLoading ||
     reviews.isLoading ||
-    groups.groups.length + (reviews.data?.length ?? 0) > 0;
+    socialSummary.isLoading ||
+    groups.groups.length +
+      (socialSummary.data?.groups ?? 0) +
+      (socialSummary.data?.friends ?? 0) +
+      (reviews.data?.length ?? 0) >
+      0;
   const editSection = ownView && searchParams.get('edit') === 'avatar' ? 'avatar' : null;
   const tab: ProfileTab =
     (TABS as readonly string[]).includes(params.tab ?? '') &&
@@ -359,6 +368,12 @@ export default function ProfilePage() {
                     userId={profile.user_id}
                     isOwnProfile={ownView}
                     onPostsClick={postsVisible ? () => void setTab('posts') : undefined}
+                    hideFriends={
+                      isOwnProfile && !ownView && friendsDisplay(privacySettings) === 'hidden'
+                    }
+                    hideGroups={
+                      isOwnProfile && !ownView && groupsDisplay(privacySettings) === 'hidden'
+                    }
                   />
                 )
               }

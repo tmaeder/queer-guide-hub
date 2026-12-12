@@ -1,0 +1,83 @@
+[
+  {
+    "kind": "venue",
+    "keepId": "ac8474ea-39e8-47f7-9151-062cefbe9ddd",
+    "dropId": "994f6ac3-77d0-4b77-8482-123adae5e3cd"
+  },
+  {
+    "kind": "venue",
+    "keepId": "078e98c6-942d-4754-ba35-8d253373cc90",
+    "dropId": "33923877-f7e4-4a1e-accb-85f0f47ff750"
+  },
+  {
+    "kind": "venue",
+    "keepId": "08f7489f-d18c-4c4d-bfbb-4da0d9b28e19",
+    "dropId": "80c41ac1-0e44-4e9a-9ea8-194b628403d1"
+  },
+  {
+    "kind": "venue",
+    "keepId": "680ee09e-858f-4d3f-90b9-b7117748a995",
+    "dropId": "2b72984d-4600-46ce-b131-c768bb1279bc"
+  },
+  {
+    "kind": "venue",
+    "keepId": "32045870-56e1-40ac-9b5c-53b13f84ac26",
+    "dropId": "0fea6ebc-cb21-4074-91f2-d0bee43c6cd2"
+  },
+  {
+    "kind": "venue",
+    "keepId": "07083304-d886-4de2-ade1-fe18c533ede9",
+    "dropId": "ccf82e58-ce41-4315-ae4f-b740fdd03e10"
+  },
+  {
+    "kind": "venue",
+    "keepId": "456eb5b3-3fa0-4546-9893-7c78608f6de4",
+    "dropId": "ff013ec5-3d3d-4814-aa90-614ebdc38c04"
+  },
+  {
+    "kind": "venue",
+    "keepId": "8eb9e711-5db6-4fa9-8268-f31f811081c6",
+    "dropId": "8c4ebea5-c2b8-4655-b76e-5ba9e68390da"
+  },
+  {
+    "kind": "venue",
+    "keepId": "f409bccb-f45d-4ad0-bafe-15d1176b5c01",
+    "dropId": "484b7541-afd4-44b1-b936-0541a748d5d7"
+  },
+  {
+    "kind": "venue",
+    "keepId": "1e3cbd89-1fc4-41fe-8765-2b8bccb61c5c",
+    "dropId": "870806a8-372f-46f6-83ca-1d633dfc1ae0",
+    "requiresSignIn": true
+  },
+  {
+    "kind": "venue",
+    "keepId": "bfcef699-19c6-4f44-b297-d4f82edd076b",
+    "dropId": "a6ab34df-1b1a-43cf-a3a2-682107384b41"
+  },
+  {
+    "kind": "venue",
+    "keepId": "76d6f72f-0a9e-4eb1-b736-b7393bf44e84",
+    "dropId": "197c8482-e0b1-4d57-8065-6732ca6685e8"
+  },
+  {
+    "kind": "venue",
+    "keepId": "16ea8139-7f78-4e5f-ae60-e367ab843b07",
+    "dropId": "18994206-5161-43c2-a36e-b7cff69289e7"
+  },
+  {
+    "kind": "venue",
+    "keepId": "2096827f-64ad-479d-9356-5292a3da4ea2",
+    "dropId": "04f87a69-5a9f-46c9-97a3-b2521d65e1b5"
+  },
+  {
+    "kind": "venue",
+    "keepId": "5c339970-9e7a-4f81-b385-3c3ed617db46",
+    "dropId": "84c2bab6-73a1-417d-afa9-427081138d4d"
+  },
+  {
+    "kind": "event",
+    "keepId": "68141f51-6357-5e56-ab1b-141e0c094b16",
+    "dropId": "af39b519-b1f9-4434-be55-d0749ad81ee9"
+  }
+]

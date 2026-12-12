@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { FolderPlus, Plus, Trash2 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -36,6 +37,7 @@ interface GroupCollectionsProps {
  * pairs with useAddCollectionItem.
  */
 export function GroupCollections({ groupId, isMember, className }: GroupCollectionsProps) {
+  const { t } = useTranslation();
   const { data: collections = [], isLoading } = useGroupCollections(groupId);
   const [activeId, setActiveId] = useState<string | null>(null);
 
@@ -49,7 +51,7 @@ export function GroupCollections({ groupId, isMember, className }: GroupCollecti
       <div
         className={cn('flex flex-col gap-4', className)}
         role="status"
-        aria-label="Loading collections"
+        aria-label={t('groups.collections.loading', 'Loading collections')}
       >
         <Skeleton className="h-6 w-32" />
         <Skeleton className="h-40 w-full rounded-container" />
@@ -58,16 +60,20 @@ export function GroupCollections({ groupId, isMember, className }: GroupCollecti
   }
 
   return (
-    <section className={cn('flex flex-col gap-4', className)} aria-label="Group collections">
+    <section
+      className={cn('flex flex-col gap-4', className)}
+      aria-label={t('groups.collections.ariaLabel', 'Group collections')}
+    >
       <div className="flex items-center justify-between gap-4">
-        <h3 className="text-lg font-semibold">Collections</h3>
+        <h3 className="text-lg font-semibold">{t('groups.collections.title', 'Collections')}</h3>
         {isMember && <NewCollectionDialog groupId={groupId} />}
       </div>
 
       {collections.length === 0 ? (
         <div className="rounded-container bg-surface-container p-6 text-center text-sm text-muted-foreground">
-          No collections yet.
-          {isMember && ' Create one to start saving venues, events, listings, and trips together.'}
+          {t('groups.collections.empty', 'No collections yet.')}
+          {isMember &&
+            ` ${t('groups.collections.emptyMemberHint', 'Create one to start saving venues, events, listings, and trips together.')}`}
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-[220px_1fr]">
@@ -100,6 +106,7 @@ export function GroupCollections({ groupId, isMember, className }: GroupCollecti
 }
 
 function NewCollectionDialog({ groupId }: { groupId: string }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -119,32 +126,37 @@ function NewCollectionDialog({ groupId }: { groupId: string }) {
       <DialogTrigger asChild>
         <Button type="button" size="sm" className="rounded-element">
           <FolderPlus className="h-4 w-4 mr-1" aria-hidden />
-          New collection
+          {t('groups.collections.new', 'New collection')}
         </Button>
       </DialogTrigger>
       <DialogContent>
         <form onSubmit={onSubmit}>
           <DialogHeader>
-            <DialogTitle>New collection</DialogTitle>
+            <DialogTitle>{t('groups.collections.new', 'New collection')}</DialogTitle>
             <DialogDescription>
-              A shared bucket for venues, events, listings, and trips this group cares about.
+              {t(
+                'groups.collections.dialogDescription',
+                'A shared bucket for venues, events, listings, and trips this group cares about.',
+              )}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-1">
-              <Label htmlFor="collection-name">Name</Label>
+              <Label htmlFor="collection-name">{t('groups.collections.nameLabel', 'Name')}</Label>
               <Input
                 id="collection-name"
                 value={name}
                 onChange={(e) => setName(e.target.value.slice(0, 80))}
                 maxLength={80}
-                placeholder="Weekend favorites"
+                placeholder={t('groups.collections.namePlaceholder', 'Weekend favorites')}
                 autoFocus
                 required
               />
             </div>
             <div className="space-y-1">
-              <Label htmlFor="collection-description">Description (optional)</Label>
+              <Label htmlFor="collection-description">
+                {t('groups.collections.descriptionLabel', 'Description (optional)')}
+              </Label>
               <Textarea
                 id="collection-description"
                 value={description}
@@ -156,10 +168,10 @@ function NewCollectionDialog({ groupId }: { groupId: string }) {
           </div>
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
-              Cancel
+              {t('common.cancel', 'Cancel')}
             </Button>
             <Button type="submit" loading={createMutation.isPending} disabled={!name.trim()}>
-              Create
+              {t('common.create', 'Create')}
             </Button>
           </DialogFooter>
         </form>
@@ -175,6 +187,7 @@ function CollectionItemsPanel({
   collection: GroupCollection;
   isMember: boolean;
 }) {
+  const { t } = useTranslation();
   const { data: items = [], isLoading } = useCollectionItems(collection.id);
   const removeMutation = useRemoveCollectionItem(collection.id);
 
@@ -188,15 +201,19 @@ function CollectionItemsPanel({
       </header>
 
       {isLoading ? (
-        <div className="flex flex-col gap-2" role="status" aria-label="Loading collection items">
+        <div
+          className="flex flex-col gap-2"
+          role="status"
+          aria-label={t('groups.collections.loadingItems', 'Loading collection items')}
+        >
           <Skeleton className="h-12 w-full rounded-element" />
           <Skeleton className="h-12 w-full rounded-element" />
         </div>
       ) : items.length === 0 ? (
         <p className="text-13 text-muted-foreground">
-          No items yet.
+          {t('groups.collections.itemsEmpty', 'No items yet.')}
           {isMember &&
-            ' Use the "Add to group collection" action on any venue, event, listing or trip.'}
+            ` ${t('groups.collections.itemsEmptyMemberHint', 'Use the "Add to group collection" action on any venue, event, listing or trip.')}`}
         </p>
       ) : (
         <ul className="flex flex-col gap-2">
@@ -219,7 +236,7 @@ function CollectionItemsPanel({
                   size="sm"
                   onClick={() => removeMutation.mutate(it.id)}
                   disabled={removeMutation.isPending}
-                  aria-label="Remove"
+                  aria-label={t('groups.collections.remove', 'Remove')}
                   className="rounded-element"
                 >
                   <Plus className="h-4 w-4 rotate-45" aria-hidden />
