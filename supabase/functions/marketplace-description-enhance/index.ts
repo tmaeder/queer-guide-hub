@@ -8,6 +8,7 @@ import { consumeLlmBudget } from '../_shared/llm-budget.ts'
 import { marketplaceDescriptionFromRaw } from '../_shared/marketplace-description.ts'
 import { boundedBatch, workBudget } from '../_shared/work-budget.ts'
 import { parseMarketplaceEnhancement, descriptionResponseFormat } from '../_shared/marketplace-enhancement.ts'
+import { mergeListingI18n } from '../_shared/listing-i18n.ts'
 
 // ============================================================
 // marketplace-description-enhance — translate + clean poor marketplace
@@ -133,30 +134,34 @@ Deno.serve(async (req) => {
       for (const row of missing) {
         const sources = byListing.get(row.id) ?? []
         const found = sources.map((source) => ({ source, text: marketplaceDescriptionFromRaw(source.raw) })).find((x) => x.text)
-        const i18n = { ...((row.description_i18n ?? {}) as Record<string, unknown>) }
         if (!found?.text) {
           recoveryMisses++
           if (!dryRun) {
-            i18n._recovery_checked_at = new Date().toISOString()
-            i18n._recovery_version = 'source-payload-v1'
-            const { error } = await supabase.from('marketplace_listings').update({ description_i18n: i18n }).eq('id', row.id)
-            if (error) throw error
+            // Merge only these keys, in one statement: a locale translate-i18n-batch wrote
+            // since the read above is kept (99991797071187).
+            await mergeListingI18n(supabase, {
+              id: row.id,
+              field: 'description',
+              patch: { _recovery_checked_at: new Date().toISOString(), _recovery_version: 'source-payload-v1' },
+            })
           }
           continue
         }
         recovered++
         recoveredIds.add(row.id)
         if (!dryRun) {
-          i18n._recovered_at = new Date().toISOString()
-          i18n._recovered_from = found.source.source_slug
-          i18n._recovery_version = 'source-payload-v1'
-          i18n._original = found.text
-          const { error } = await supabase.from('marketplace_listings').update({
-            description: found.text.slice(0, 1200),
-            description_i18n: i18n,
-            updated_at: new Date().toISOString(),
-          }).eq('id', row.id)
-          if (error) throw error
+          await mergeListingI18n(supabase, {
+            id: row.id,
+            field: 'description',
+            patch: {
+              _recovered_at: new Date().toISOString(),
+              _recovered_from: found.source.source_slug,
+              _recovery_version: 'source-payload-v1',
+              _original: found.text,
+            },
+            text: found.text.slice(0, 1200),
+            touch: true,
+          })
         }
       }
     }
@@ -180,12 +185,13 @@ Deno.serve(async (req) => {
         const r = await enhance(String(row.title || ''), original, modelOverride)
         if (!r.description || r.description.length < 25 || r.description.length > 900) { skipped++; continue }
         if (dryRun) { done++; continue }
-        const i18n = { ...((row.description_i18n ?? {}) as Record<string, unknown>) }
         const lang = ['de', 'fr', 'en', 'other'].includes(r.source_lang) ? r.source_lang : 'other'
-        if (lang !== 'en') i18n[lang] = original
-        i18n._original = original; i18n._original_lang = lang; i18n._enhanced_at = new Date().toISOString()
-        const { error: updateError } = await supabase.from('marketplace_listings').update({ description: r.description.slice(0, 600), description_i18n: i18n, updated_at: new Date().toISOString() }).eq('id', row.id)
-        if (updateError) throw updateError
+        const patch: Record<string, unknown> = { _original: original, _original_lang: lang, _enhanced_at: new Date().toISOString() }
+        if (lang !== 'en') patch[lang] = original
+        // One statement: the cleaned text, the preserved original and the markers land together,
+        // and a locale written during the LLM call above is kept (99991797071187).
+        const found = await mergeListingI18n(supabase, { id: row.id, field: 'description', patch, text: r.description.slice(0, 600), touch: true })
+        if (!found) throw new Error(`listing ${row.id} no longer exists`)
         done++
         await new Promise((res) => setTimeout(res, 150))
       } catch (err) { if (!firstErr) firstErr = (err as Error).message; failed++ }
