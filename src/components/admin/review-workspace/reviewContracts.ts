@@ -11,6 +11,21 @@ export function isVenueMatchReview(item: ReviewItem) {
       (item.queue_type === 'event-quality' && item.meta?.issue_code === 'NAMED_VENUE_UNLINKED'))
   );
 }
+/**
+ * A cruise submission (community_submissions.content_type 'cruise'). Approval
+ * is a take-over: accept_cruise_submission creates or completes the event and
+ * saves the itinerary, so the panel must have chosen a target and resolved
+ * every port first. A plain approve is refused by a trigger.
+ */
+export function isCruiseSubmissionReview(item: ReviewItem) {
+  const queue =
+    item.queue_type === 'submissions' || item.meta?.original_queue_type === 'submissions';
+  return queue && item.content_type === 'cruise';
+}
+export function cruiseSubmissionId(item: ReviewItem): string {
+  const original = item.meta?.original_item_id;
+  return typeof original === 'string' && original ? original : item.id;
+}
 export const reviewKey = (item: Pick<ReviewItem, 'queue_type' | 'id'>) =>
   `${item.queue_type}:${item.id}`;
 export const TAG_REVIEW_SOURCES = [
@@ -74,6 +89,13 @@ export function reviewContract(item: ReviewItem): ReviewContract {
       rejectDisabled: true,
       consequence:
         'Link this event to the selected catalogue venue and resolve both venue-link findings. Its source venue name is preserved. If there is no supported match, skip and investigate the record.',
+    };
+  if (isCruiseSubmissionReview(item))
+    return {
+      approve: 'Take over cruise',
+      reject: 'Reject submission',
+      consequence:
+        'Create the cruise event, or complete the existing event you selected, with its operator, ship and itinerary. Existing event fields are only filled where empty.',
     };
   switch (item.queue_type) {
     case 'editorial':
