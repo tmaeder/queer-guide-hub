@@ -42,8 +42,8 @@ export function CookieConsentBanner() {
   /**
    * Publish the bar's own height so the other bottom-fixed chrome can clear it.
    *
-   * THE BANNER IS THE TOPMOST BOTTOM-FIXED LAYER: z-[var(--z-sticky)] is 100,
-   * against the audio player's 30 and the FABs' 45, and it is anchored at
+   * THE BANNER IS THE TOPMOST BOTTOM-FIXED LAYER: z-[var(--z-floating-card)] is
+   * 48, against the audio player's 30 and the FABs' 45, and it is anchored at
    * above the viewport edge. So it does not merely sit beside them — without
    * the published clearance it can still paint over lower floating controls.
    * Measured on prod at 390x844 with an episode playing: the bar occupied
@@ -102,7 +102,7 @@ export function CookieConsentBanner() {
           hidden={showPreferences}
           aria-label={t('cookieBanner.ariaLabel', 'Cookie settings')}
           ref={setBarEl}
-          className="motion-surface fixed bottom-[calc(var(--island-inset)+var(--dock-clearance,0px))] left-[var(--island-inset)] right-[var(--island-inset)] z-[var(--z-sticky)] rounded-container bg-card p-4 shadow-soft-lg sm:right-auto sm:max-w-sm"
+          className="motion-surface fixed bottom-[calc(var(--island-inset)+var(--dock-clearance,0px))] left-[var(--island-inset)] right-[var(--island-inset)] z-[var(--z-floating-card)] rounded-container bg-card p-4 shadow-soft-lg sm:right-auto sm:max-w-sm"
         >
           <div className="flex items-center gap-4">
             <span
