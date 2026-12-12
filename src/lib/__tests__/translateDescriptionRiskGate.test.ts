@@ -84,8 +84,10 @@ describe('translate-i18n-batch description risk gate', () => {
   });
 
   it('does not re-translate a rejection unless the source changed', () => {
-    expect(src).toMatch(/\.in\('status', \['pending', 'approved', 'rejected'\]\)/);
-    expect(src).toMatch(/e\.status !== 'rejected' \|\|/);
+    expect(src).toMatch(/\.in\('status', \['pending', 'approved', 'rejected', 'expired'\]\)/);
+    // pending/approved always block; a rejection blocks only for the same source.
+    expect(src).toMatch(/if \(e\.status === 'pending' \|\| e\.status === 'approved'\) return true/);
+    expect(src).toMatch(/if \(e\.status === 'rejected'\) return sameSource/);
   });
 
   it('the review queue shows held translations with a comparison and a confirm step', () => {
