@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { CalendarDays, Columns, GanttChart, LayoutGrid, Settings2, Table2 } from '@/components/icons';
+import { CalendarDays, Columns, GanttChart, LayoutGrid, Table2 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import {
@@ -74,12 +74,11 @@ export function ViewSettings({
         <Button
           size="sm"
           variant="outline"
-          className="h-8"
+          className="h-11 w-11 p-0"
+          title={`View settings: ${currentLayout.label}`}
           aria-label={`View settings, current layout: ${currentLayout.label}`}
         >
-          <CurrentLayoutIcon size={14} className="mr-1" />
-          {currentLayout.label}
-          <Settings2 size={13} className="ml-1 opacity-50" />
+          <CurrentLayoutIcon size={16} aria-hidden="true" />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-[380px] max-w-[calc(100vw-2rem)] p-4" align="end">

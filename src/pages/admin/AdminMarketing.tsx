@@ -116,7 +116,8 @@ export default function AdminMarketing() {
           </div>
 
           {campaigns.isPending ? (
-            <div className="space-y-2" aria-busy="true" aria-label="Loading flyer campaigns">
+            <div className="space-y-2" aria-busy="true">
+              <span className="sr-only">Loading flyer campaigns</span>
               {[0, 1, 2].map((i) => (
                 <Skeleton key={i} className="h-12 w-full" />
               ))}
