@@ -1735,6 +1735,8 @@
     "peopleYouMayKnow": "[IT] People you may know",
     "detail": {
       "timePending": "Orario da definire",
+      "embarkation": "Imbarco",
+      "ship": "Nave",
       "eyebrow": "[IT] Event",
       "sections": "[IT] Sections",
       "section": {
@@ -9760,5 +9762,14 @@
       "price": "Prezzo",
       "currency": "Valuta"
     }
+  },
+  "provenance": {
+    "title": "Provenienza",
+    "added": "Aggiunto il {{date}}",
+    "addedBy": "Aggiunto da {{who}}",
+    "addedByOn": "Aggiunto da {{who}} il {{date}}",
+    "lastChecked": "Ultimo controllo il {{date}}",
+    "notChecked": "Non ancora verificato in modo indipendente.",
+    "correct": "Correggi questa pagina"
   }
 }

@@ -1735,6 +1735,8 @@
     "peopleYouMayKnow": "알아둘 만한 사람들",
     "detail": {
       "timePending": "시간은 추후 안내",
+      "embarkation": "승선",
+      "ship": "선박",
       "eyebrow": "이벤트",
       "sections": "섹션",
       "section": {
@@ -9760,5 +9762,14 @@
       "price": "가격",
       "currency": "통화"
     }
+  },
+  "provenance": {
+    "title": "출처",
+    "added": "{{date}}에 추가됨",
+    "addedBy": "{{who}}님이 추가함",
+    "addedByOn": "{{who}}님이 {{date}}에 추가함",
+    "lastChecked": "마지막 확인 {{date}}",
+    "notChecked": "아직 독립적으로 확인되지 않았습니다.",
+    "correct": "이 페이지 수정"
   }
 }

@@ -1918,6 +1918,8 @@
     "peopleYouMayKnow": "[DE] People you may know",
     "detail": {
       "timePending": "Uhrzeit folgt",
+      "embarkation": "Einschiffung",
+      "ship": "Schiff",
       "eyebrow": "[DE] Event",
       "sections": "[DE] Sections",
       "section": {
@@ -9760,5 +9762,14 @@
     },
     "accountEmail": "Bestätigte Konto-E-Mail",
     "pages": "Eintragsseiten"
+  },
+  "provenance": {
+    "title": "Herkunft",
+    "added": "Hinzugefügt am {{date}}",
+    "addedBy": "Hinzugefügt von {{who}}",
+    "addedByOn": "Hinzugefügt von {{who}} am {{date}}",
+    "lastChecked": "Zuletzt geprüft am {{date}}",
+    "notChecked": "Noch nicht unabhängig geprüft.",
+    "correct": "Seite korrigieren"
   }
 }

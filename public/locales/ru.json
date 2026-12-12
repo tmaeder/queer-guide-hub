@@ -1767,6 +1767,8 @@
     "peopleYouMayKnow": "[RU] People you may know",
     "detail": {
       "timePending": "Время будет объявлено позже",
+      "embarkation": "Посадка",
+      "ship": "Судно",
       "eyebrow": "[RU] Event",
       "sections": "[RU] Sections",
       "section": {
@@ -9822,5 +9824,14 @@
       "price": "Цена",
       "currency": "Валюта"
     }
+  },
+  "provenance": {
+    "title": "Источник",
+    "added": "Добавлено {{date}}",
+    "addedBy": "Добавил(а) {{who}}",
+    "addedByOn": "Добавил(а) {{who}} {{date}}",
+    "lastChecked": "Последняя проверка {{date}}",
+    "notChecked": "Ещё не проверено независимо.",
+    "correct": "Исправить страницу"
   }
 }

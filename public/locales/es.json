@@ -1735,6 +1735,8 @@
     "peopleYouMayKnow": "[ES] People you may know",
     "detail": {
       "timePending": "Horario por anunciar",
+      "embarkation": "Embarque",
+      "ship": "Barco",
       "eyebrow": "[ES] Event",
       "sections": "[ES] Sections",
       "section": {
@@ -9760,5 +9762,14 @@
       "price": "Precio",
       "currency": "Moneda"
     }
+  },
+  "provenance": {
+    "title": "Procedencia",
+    "added": "Añadido el {{date}}",
+    "addedBy": "Añadido por {{who}}",
+    "addedByOn": "Añadido por {{who}} el {{date}}",
+    "lastChecked": "Última comprobación: {{date}}",
+    "notChecked": "Aún no verificado de forma independiente.",
+    "correct": "Corregir esta página"
   }
 }

@@ -1735,6 +1735,8 @@
     "peopleYouMayKnow": "[ZH] People you may know",
     "detail": {
       "timePending": "时间待定",
+      "embarkation": "登船",
+      "ship": "船舶",
       "eyebrow": "[ZH] Event",
       "sections": "[ZH] Sections",
       "section": {
@@ -9760,5 +9762,14 @@
       "price": "价格",
       "currency": "货币"
     }
+  },
+  "provenance": {
+    "title": "来源",
+    "added": "添加于 {{date}}",
+    "addedBy": "由 {{who}} 添加",
+    "addedByOn": "由 {{who}} 于 {{date}} 添加",
+    "lastChecked": "最后核实于 {{date}}",
+    "notChecked": "尚未经过独立核实。",
+    "correct": "更正此页面"
   }
 }

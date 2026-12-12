@@ -1741,6 +1741,8 @@
     "peopleYouMayKnow": "[AR] People you may know",
     "detail": {
       "timePending": "سيُعلن الوقت لاحقًا",
+      "embarkation": "الصعود إلى السفينة",
+      "ship": "السفينة",
       "eyebrow": "[AR] Event",
       "sections": "[AR] Sections",
       "section": {
@@ -9778,5 +9780,14 @@
       "price": "السعر",
       "currency": "العملة"
     }
+  },
+  "provenance": {
+    "title": "المصدر",
+    "added": "أُضيف في {{date}}",
+    "addedBy": "أضافه {{who}}",
+    "addedByOn": "أضافه {{who}} في {{date}}",
+    "lastChecked": "آخر تحقق في {{date}}",
+    "notChecked": "لم يتم التحقق منه بشكل مستقل بعد.",
+    "correct": "صحّح هذه الصفحة"
   }
 }
