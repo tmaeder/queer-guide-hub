@@ -377,12 +377,14 @@ if (base !== null && !DUPLICATES_ONLY) {
 //    name carrying the intended version), and 17 such rows are correct
 //    recoveries, not defects.
 //
-//    Six PRE-EXISTING genuine mismatches remain on main (e.g. 20260619180000 is
-//    applied as `extract_worker_circuit_breakers` while the repo file is
-//    `search_documents_tags_facet_all_types`). They are warned about, not
-//    failed: the SQL already never ran and failing every unrelated PR would not
-//    change that. A NEW one is an error, because it is still recoverable by
-//    renaming before merge.
+//    A PRE-EXISTING mismatch (the file is already on the base branch) is
+//    warned about, not failed: its SQL already never ran and failing every
+//    unrelated PR would not change that. A NEW one is an error, because it is
+//    still recoverable by renaming before merge. None remain on main since
+//    2026-12-12; the last four were repaired by renaming each file to the name
+//    prod recorded and appending the recorded SQL, NOT by renumbering, because
+//    their objects already existed on prod and a new version would have re-run
+//    old definitions over current ones.
 for (const hit of findAppliedNameMismatches(files, remoteMap, isNew)) {
   const line =
     `version ${hit.version} is applied to prod as "${hit.remoteName}", but this repo's file at ` +
@@ -390,7 +392,10 @@ for (const hit of findAppliedNameMismatches(files, remoteMap, isNew)) {
     `    → \`db push\` matches by version, so THIS FILE'S SQL HAS NEVER RUN and never will. ` +
     `The deploy stays green and history looks normal.\n` +
     `    → Fix: node scripts/next-migration-version.mjs --renumber ${MIGRATIONS_DIR}/${hit.file}, ` +
-    `then re-run the deploy.`
+    `then re-run the deploy.\n` +
+    `    → FIRST check prod for the objects this file creates. If they already exist, a new ` +
+    `version re-runs old definitions over current ones: rename the file to "${hit.remoteName}" ` +
+    `and append the statements prod recorded at this version instead (see 20260601072108).`
   if (hit.isNew) errors.push(line)
   else warnings.push(`${line}\n    (pre-existing — clean up in a dedicated pass)`)
 }
