@@ -26,7 +26,7 @@ import {
 } from '@/components/ui/dialog';
 import { AdminArchetypeHeader } from '@/components/admin/frames/AdminArchetypeHeader';
 import { AdminEmpty } from '@/components/admin/primitives/AdminEmpty';
-import { AdminTextSkeleton } from '@/components/admin/primitives/AdminLoading';
+import { AdminInlineSpinner, AdminTextSkeleton } from '@/components/admin/primitives/AdminLoading';
 import { StaffReplyDialog, StaffReplyHistory } from '@/components/admin/StaffReplyDialog';
 import { useContactCenter, useContactConversation } from '@/hooks/useContactCenter';
 import { untypedRpc } from '@/integrations/supabase/untyped';
@@ -108,7 +108,11 @@ export default function ContactCenter({ onStaff }: { onStaff: () => void }) {
               disabled={list.isFetching}
               onClick={() => void refresh()}
             >
-              <RefreshCw className={cn('size-4', list.isFetching && 'animate-spin')} />
+              {list.isFetching ? (
+                <AdminInlineSpinner />
+              ) : (
+                <RefreshCw className="size-4" aria-hidden />
+              )}
             </Button>
           </>
         }
