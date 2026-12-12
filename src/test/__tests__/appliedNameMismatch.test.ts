@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error — plain .mjs helper shared with the CI scripts, no types.
-import { findAppliedNameMismatches, normalizeMigrationName } from '../../../scripts/lib/remote-migrations.mjs';
+import {
+  findAppliedNameMismatches,
+  normalizeMigrationName,
+} from '../../../scripts/lib/remote-migrations.mjs';
 
 /**
  * THE SILENT MIGRATION SKIP.
@@ -77,7 +80,10 @@ describe('findAppliedNameMismatches', () => {
     // case, which gives better advice. Reporting it here too would double up.
     expect(
       findAppliedNameMismatches(
-        ['20261012100000_sweep_skips_attribute_kind.sql', '20261012100000_news_vocab_dump_residue.sql'],
+        [
+          '20261012100000_sweep_skips_attribute_kind.sql',
+          '20261012100000_news_vocab_dump_residue.sql',
+        ],
         new Map([['20261012100000', 'sweep_skips_attribute_kind']]),
         isNew,
       ),
@@ -85,7 +91,7 @@ describe('findAppliedNameMismatches', () => {
   });
 
   it('marks a pre-existing mismatch as not-new so it warns instead of failing', () => {
-    // Real pre-existing row: 20260619180000 is applied as
+    // Was a real pre-existing row until 2026-12-12: 20260619180000 is applied as
     // `extract_worker_circuit_breakers` while the repo file is
     // `search_documents_tags_facet_all_types`. That SQL already never ran;
     // failing every unrelated PR would not change it.
