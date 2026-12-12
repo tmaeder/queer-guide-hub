@@ -53,6 +53,13 @@ Deno.test('event source contract requires timezone evidence for timed events', (
   deepStrictEqual(result.errors, ['E_START_TIMEZONE_MISSING', 'E_END_TIMEZONE_MISSING'])
 })
 
+Deno.test('event source contract reports a missing start with the validator code', () => {
+  // pipeline-validate emits E_MISSING_START_DATE for the same defect; one name
+  // means one code per row after the validator's dedupe.
+  const result = validateEventSourceContract(valid({ dates: { start: '' } }))
+  deepStrictEqual(result.errors, ['E_MISSING_START_DATE'])
+})
+
 Deno.test('event source contract rejects private-network fetch targets', () => {
   const result = validateEventSourceContract(valid({ urls: ['http://127.0.0.1/event'] }))
   deepStrictEqual(result.errors, ['E_URL_INVALID'])

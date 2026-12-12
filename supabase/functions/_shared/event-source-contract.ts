@@ -39,7 +39,10 @@ export function validateEventSourceContract(item: NormalizedItem): EventSourceCo
   const end = item.dates?.end?.trim()
   const startMs = start ? Date.parse(start) : Number.NaN
   const endMs = end ? Date.parse(end) : Number.NaN
-  if (!start) errors.push('E_START_DATE_MISSING')
+  // Same code pipeline-validate emits for this defect. This contract used to
+  // write its own `E_START_DATE_MISSING`, so every event without a start date
+  // was rejected with two codes for one problem and counted twice.
+  if (!start) errors.push('E_MISSING_START_DATE')
   else if (!Number.isFinite(startMs)) errors.push('E_START_DATE_INVALID')
   else if (!/^\d{4}-\d{2}-\d{2}$/.test(start) && !/(z|[+-]\d{2}:?\d{2})$/i.test(start)) {
     errors.push('E_START_TIMEZONE_MISSING')
