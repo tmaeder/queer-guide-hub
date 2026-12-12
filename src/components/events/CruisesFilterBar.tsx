@@ -59,11 +59,10 @@ export function CruisesFilterBar({
   }
   const debounced = useDebounce(text, 300);
   useEffect(() => {
+    if (text !== debounced) return;
     const next = debounced.trim() || null;
     if (next !== filters.q) onChange({ ...filters, q: next });
-    // Only the debounced text should trigger a write.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debounced]);
+  }, [debounced, text, filters, onChange]);
 
   const setWhen = (when: CruiseWhen) => {
     if (when === filters.when) return;
