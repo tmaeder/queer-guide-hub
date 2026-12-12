@@ -20,6 +20,7 @@ export function invalidateGroupQueries(queryClient: QueryClient) {
       'group-members',
       'group-join-requests',
       'group-invite',
+      'group-invitation-review',
       'social-summary',
       'inbox-feed',
       'inbox-unread',

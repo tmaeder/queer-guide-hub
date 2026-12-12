@@ -39,6 +39,10 @@ export const useGroups = () => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
+  const onError = (error: Error) => {
+    toast({ title: 'Error', description: error.message, variant: 'destructive' });
+  };
+
   // Fetch visible groups. Signed-out visitors get public groups only (read-only
   // discovery — community_groups is publicly readable via RLS); signed-in users
   // get public + private (via RLS) annotated with membership + pending-request.
@@ -169,9 +173,7 @@ export const useGroups = () => {
       await invalidateGroupQueries(queryClient);
       toast({ title: 'Success', description: 'Group created successfully!' });
     },
-    onError: (error) => {
-      toast({ title: 'Error', description: error.message, variant: 'destructive' });
-    },
+    onError,
   });
 
   // Direct join - used for public groups (or by request-approval flow internally).
@@ -189,9 +191,7 @@ export const useGroups = () => {
       await invalidateGroupQueries(queryClient);
       toast({ title: 'Success', description: 'Joined group successfully!' });
     },
-    onError: (error) => {
-      toast({ title: 'Error', description: error.message, variant: 'destructive' });
-    },
+    onError,
   });
 
   // Request to join - used for private groups.
@@ -209,9 +209,7 @@ export const useGroups = () => {
       await invalidateGroupQueries(queryClient);
       toast({ title: 'Request sent', description: 'A group admin will review your request.' });
     },
-    onError: (error) => {
-      toast({ title: 'Error', description: error.message, variant: 'destructive' });
-    },
+    onError,
   });
 
   const cancelJoinRequestMutation = useMutation({
@@ -231,9 +229,7 @@ export const useGroups = () => {
       await invalidateGroupQueries(queryClient);
       toast({ title: 'Request cancelled' });
     },
-    onError: (error) => {
-      toast({ title: 'Error', description: error.message, variant: 'destructive' });
-    },
+    onError,
   });
 
   const leaveGroupMutation = useMutation({
@@ -252,9 +248,7 @@ export const useGroups = () => {
       await invalidateGroupQueries(queryClient);
       toast({ title: 'Success', description: 'Left group successfully!' });
     },
-    onError: (error) => {
-      toast({ title: 'Error', description: error.message, variant: 'destructive' });
-    },
+    onError,
   });
 
   const updateGroupMutation = useMutation({
@@ -275,9 +269,7 @@ export const useGroups = () => {
       await invalidateGroupQueries(queryClient);
       toast({ title: 'Success', description: 'Group updated successfully!' });
     },
-    onError: (error) => {
-      toast({ title: 'Error', description: error.message, variant: 'destructive' });
-    },
+    onError,
   });
 
   return {

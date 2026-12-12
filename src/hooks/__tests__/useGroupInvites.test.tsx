@@ -51,6 +51,7 @@ describe('group invites', () => {
       'user-groups',
       'group-members',
       'group-invite',
+      'group-invitation-review',
       'inbox-feed',
       'inbox-unread',
     ]) {
