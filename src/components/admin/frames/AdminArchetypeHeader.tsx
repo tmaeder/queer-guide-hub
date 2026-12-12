@@ -1,13 +1,14 @@
 import * as React from 'react';
-import { useLocation } from 'react-router';
+import { Link, useLocation } from 'react-router';
+import { ChevronRight, Home } from '@/components/icons';
+import { getBreadcrumbsForRoute } from '@/config/adminNavigation';
 import { cn } from '@/lib/utils';
-import { getArchetypeRouteLine } from '@/config/adminArchetypes';
 
 interface AdminArchetypeHeaderProps {
   /** Anton title. The only required part of the grammar. */
   title: React.ReactNode;
   /**
-   * Overrides the derived `B · RECORD EDITOR — /admin/...` line. Pass a string
+   * Overrides the derived breadcrumb navigation. Pass a string
    * for a record whose identity is not in the URL; pass `null` to suppress it
    * on an exempt route.
    */
@@ -23,26 +24,8 @@ interface AdminArchetypeHeaderProps {
   className?: string;
 }
 
-/**
- * The fixed header grammar shared by all eight admin archetypes.
- *
- * `Admin Archetypes.dc.html`: *"one shell and eight content archetypes, each
- * with a fixed header grammar: route line, title, filter row, primary
- * action."* Every admin page emits exactly this block, so a reader who learns
- * one console has learned forty.
- *
- * **The route line is derived, not typed.** It reads the archetype registry,
- * so it cannot drift from the frame the page actually renders in, and an
- * unregistered route simply gets no line rather than a wrong one.
- *
- * Vertical padding only: AdminShell's <main> is documented as "the ONE owner
- * of admin page spacing" and already applies PAGE_GUTTER, so a frame that
- * added its own px would double-pad every admin page — the exact defect that
- * rule was written to end.
- *
- * py-4 (16), not the mock's 14: the 8pt-grid rule rejects py-3 and py-3.5
- * alike, and 2px is not worth a suppression in the one component every admin
- * page renders.
+/** Shared page hierarchy: parent navigation, title, filters and primary action.
+ * Horizontal spacing belongs to AdminShell.
  */
 export function AdminArchetypeHeader({
   title,
@@ -52,7 +35,7 @@ export function AdminArchetypeHeader({
   className,
 }: AdminArchetypeHeaderProps) {
   const location = useLocation();
-  const line = routeLine === undefined ? getArchetypeRouteLine(location.pathname) : routeLine;
+  const breadcrumbs = getBreadcrumbsForRoute(location.pathname).slice(0, -1);
 
   return (
     <header
@@ -62,14 +45,31 @@ export function AdminArchetypeHeader({
       )}
     >
       <div className="min-w-0 flex-1">
-        {line && (
-          // Not an <Eyebrow>: this is a machine-derived locator, not editorial
-          // copy, and it is deliberately the dimmest thing in the header.
-          <p className="m-0 hidden truncate text-xs2 font-bold uppercase tracking-label text-muted-foreground sm:block">
-            {line}
-          </p>
+        {routeLine === undefined && breadcrumbs.length > 0 && (
+          <nav aria-label="Breadcrumb" className="mb-2">
+            <ol className="m-0 flex list-none flex-wrap items-center gap-2 p-0 text-xs text-muted-foreground">
+              {breadcrumbs.map((crumb, index) => (
+                <li key={`${crumb.label}-${index}`} className="flex min-w-0 items-center gap-2">
+                  {index > 0 && <ChevronRight size={12} aria-hidden="true" />}
+                  {crumb.route ? (
+                    <Link
+                      to={crumb.route}
+                      aria-label={index === 0 ? 'Admin home' : undefined}
+                      title={index === 0 ? 'Admin home' : undefined}
+                      className="rounded-element no-underline transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      {index === 0 ? <Home size={14} aria-hidden="true" /> : crumb.label}
+                    </Link>
+                  ) : (
+                    <span>{crumb.label}</span>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </nav>
         )}
-        <h1 className="m-0 mt-1 font-display text-headline leading-tight">{title}</h1>
+        {routeLine && <p className="mb-2 text-xs text-muted-foreground">{routeLine}</p>}
+        <h1 className="m-0 font-display text-headline leading-tight">{title}</h1>
         {filters && <div className="mt-4 flex flex-wrap items-center gap-2">{filters}</div>}
       </div>
       {actions && <div className="flex min-w-0 flex-wrap items-center gap-2">{actions}</div>}

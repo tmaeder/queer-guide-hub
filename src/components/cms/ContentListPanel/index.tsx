@@ -316,7 +316,6 @@ function ContentListPanelBody(props: ContentListPanelProps) {
 
   return (
     <div>
-      {!props.workspace && <ContentEntityTabs type={type ?? props.contentTypeId} />}
       {/* Archetype A — the fixed header grammar. This route family is 24 of the
         40 admin routes, so it is the one the eight-frame claim actually rests
         on.
@@ -431,6 +430,8 @@ function ContentListPanelBody(props: ContentListPanelProps) {
         />
       )}
 
+      {!props.workspace && <ContentEntityTabs type={type ?? props.contentTypeId} />}
+
       {((config?.lifecycle?.archive && c.archivedView && c.archivedView !== 'live') ||
         (config?.merge && c.mergedView && c.mergedView !== 'unmerged')) && (
         <p role="status" className="mb-2 text-xs text-muted-foreground">
@@ -452,7 +453,7 @@ function ContentListPanelBody(props: ContentListPanelProps) {
 
       <section
         aria-label="Content workspace controls"
-        className="mb-4 rounded-container bg-card p-2 shadow-soft"
+        className="mb-4 border-y border-border-hairline py-2"
       >
         {v.views.length > 0 && viewBar}
 
@@ -474,7 +475,7 @@ function ContentListPanelBody(props: ContentListPanelProps) {
               }
               value={c.search}
               onChange={(e) => c.setSearch(e.target.value)}
-              className="h-10 bg-background pl-10 pr-10"
+              className="h-11 bg-background pl-10 pr-10 shadow-none"
             />
             {c.search && (
               <Button

@@ -60,7 +60,7 @@ const at = (path: string) => {
       <AdminSidebar />
     </MemoryRouter>,
   );
-  const section = screen.getAllByRole('button', { name: /SECTION/ }).at(-1)!;
+  const section = screen.getAllByRole('button', { name: /Section/ }).at(-1)!;
   if (section.getAttribute('aria-expanded') === 'false') fireEvent.click(section);
   return result;
 };
@@ -76,7 +76,7 @@ describe('AdminSidebar', () => {
 
   it('keeps the current destination reachable when its section is collapsed', () => {
     const { container } = at('/admin/x/deep');
-    fireEvent.click(screen.getByRole('button', { name: /SECTION/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Section/ }));
     expect(container.querySelector('a[href="/admin/x/deep"]')).not.toBeNull();
     expect(container.querySelector('a[href="/admin/x"]')).toBeNull();
   });

@@ -10,11 +10,14 @@ const at = (path: string, ui: React.ReactNode) =>
   render(<MemoryRouter initialEntries={[path]}>{ui}</MemoryRouter>);
 
 describe('AdminArchetypeHeader', () => {
-  it('derives the route line from the registry, not from a prop', () => {
-    // Typing the line by hand is how it drifts from the frame the page really
-    // renders in. Deriving it means the two cannot disagree.
+  it('provides parent navigation instead of technical route codes', () => {
     at('/admin/automation', <AdminArchetypeHeader title="Automations" />);
-    expect(screen.getByText('H · REGISTRY — /admin/automation')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Admin home' })).toHaveAttribute('href', '/admin');
+    expect(screen.getByRole('link', { name: 'Data & automation' })).toHaveAttribute(
+      'href',
+      '/admin/automation',
+    );
+    expect(screen.queryByText(/REGISTRY|\/admin\/automation/)).not.toBeInTheDocument();
   });
 
   it('emits no route line for an unregistered or exempt route', () => {
@@ -33,7 +36,7 @@ describe('AdminArchetypeHeader', () => {
       />,
     );
     const header = screen.getByRole('banner');
-    expect(header).toHaveTextContent('A · INDEX — /admin/content/venues');
+    expect(screen.getByRole('link', { name: 'Content' })).toHaveAttribute('href', '/admin/content');
     expect(header).toHaveTextContent('Venues');
     // The filter row belongs INSIDE the header, not beside it — the design
     // document lists it as part of the grammar, and every archetype that

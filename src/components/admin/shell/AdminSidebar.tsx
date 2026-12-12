@@ -11,7 +11,6 @@ import {
   ChevronDown,
   LogOut,
   Layers,
-  Shield,
   Search as SearchIcon,
   Star,
   PanelLeftClose,
@@ -50,7 +49,7 @@ function IconBadge({
   size?: number;
 }) {
   return (
-    <div className="w-7 h-7 flex items-center justify-center text-muted-foreground">
+    <div className="w-7 h-7 flex items-center justify-center text-current">
       <Icon size={size} />
     </div>
   );
@@ -153,7 +152,7 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
       };
     const key = item.countTable ?? item.reviewCountKey;
     const { count, overdue } = readCount(counts, key);
-    return { count, overdue, hasCount: Boolean(item.countTable || item.reviewCountKey) };
+    return { count, overdue, hasCount: Boolean(item.reviewCountKey) };
   };
 
   const isItemActive = (item: AdminNavItem) =>
@@ -230,13 +229,13 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
         // ancestor row and would claim the page three times over.
         aria-current={item.route === currentRoute ? 'page' : undefined}
         className={cn(
-          'rounded-element mx-1.5 mb-px py-1.5 inline-flex items-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring w-[calc(100%-12px)] no-underline text-foreground',
+          'rounded-element mx-2 mb-1 min-h-10 py-1.5 pr-8 inline-flex items-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring w-[calc(100%-16px)] no-underline',
           active
-            ? 'bg-muted font-semibold border-l border-border-hairline pl-4'
-            : 'pl-4.5 border-l border-transparent',
+            ? 'bg-foreground text-background font-semibold border-l-2 border-foreground pl-2'
+            : 'pl-2 border-l-2 border-transparent text-muted-foreground hover:bg-muted hover:text-foreground',
         )}
       >
-        <span className="min-w-9 flex">
+        <span className="flex shrink-0">
           <IconBadge icon={item.icon} />
         </span>
         {!collapsed && (
@@ -280,7 +279,10 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
             togglePin(item.id);
           }}
           className={cn(
-            'absolute right-8 top-1/2 -translate-y-1/2 p-0.5 text-muted-foreground hover:text-foreground',
+            'absolute right-3 top-1/2 -translate-y-1/2 h-6 w-6 flex items-center justify-center rounded-element focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            active
+              ? 'text-background/70 hover:text-background'
+              : 'text-muted-foreground hover:text-foreground',
             // `focus-visible:` is load-bearing, not polish. The pin is
             // opacity-0 until the row is hovered, but it has always been
             // TABBABLE — so a keyboard user could land on a control they
@@ -314,7 +316,7 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
         {items.map((item, index) => (
           <div key={item.id}>
             {!collapsed && item.group && item.group !== items[index - 1]?.group && (
-              <div className="mx-4 mt-2 mb-0.5 text-3xs font-semibold uppercase tracking-label text-muted-foreground">
+              <div className="mx-4 mt-2 mb-0.5 text-xs2 font-medium text-muted-foreground">
                 {item.group}
               </div>
             )}
@@ -364,11 +366,11 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
         <div
           className={cn(
             'border-b border-border',
-            collapsed ? 'px-2 py-4' : 'px-6 py-6',
+            collapsed ? 'px-2 py-4' : 'px-4 py-4',
             inDrawer && 'pe-16',
           )}
         >
-          <div className="flex items-center gap-4">
+          <div className={cn('flex items-center gap-2', collapsed && 'flex-col')}>
             {inDrawer ? (
               brandLink
             ) : (
@@ -380,17 +382,26 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
             {!collapsed && (
               <div className="min-w-0">
                 <p className="text-sm font-bold tracking-tight leading-tight">Admin Console</p>
-                <p className="text-xs2 text-muted-foreground">Editorial workspace</p>
               </div>
             )}
-            {!collapsed && isAdmin && (
+            {!inDrawer && (
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <div className="ml-auto flex items-center text-foreground">
-                    <Shield size={14} />
-                  </div>
+                  <button
+                    type="button"
+                    onClick={toggleCollapsed}
+                    aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                    className={cn(
+                      'flex h-8 w-8 shrink-0 items-center justify-center rounded-element text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                      !collapsed && 'ml-auto',
+                    )}
+                  >
+                    {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
+                  </button>
                 </TooltipTrigger>
-                <TooltipContent>Admin role</TooltipContent>
+                <TooltipContent side="right">
+                  {collapsed ? 'Expand navigation' : 'Collapse navigation'}
+                </TooltipContent>
               </Tooltip>
             )}
           </div>
@@ -409,7 +420,7 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Find a page…"
-                className="h-10 pl-8 text-13 rounded-element"
+                className="h-10 border-transparent bg-muted/50 pl-8 text-13 rounded-element shadow-none"
                 aria-label="Search navigation"
               />
             </div>
@@ -417,7 +428,11 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
         )}
 
         {/* Scrollable nav area */}
-        <div ref={navigationRef} className="min-h-0 flex-1 overflow-auto py-1">
+        <nav
+          ref={navigationRef}
+          aria-label="Admin navigation"
+          className="min-h-0 flex-1 overflow-auto py-2"
+        >
           {searching ? (
             <div className="flex flex-col">
               {searchResults.length === 0 ? (
@@ -434,7 +449,7 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
                   <div className="mx-1.5 mt-1 mb-px py-1 px-2 inline-flex items-center gap-2">
                     <Pin size={12} className="text-muted-foreground/70" aria-hidden />
                     <span className="text-2xs font-bold tracking-[0.08em] text-muted-foreground">
-                      PINNED
+                      Pinned
                     </span>
                   </div>
                   {pinnedItems.map(({ item }) => (
@@ -463,7 +478,7 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
                           }}
                           className={cn(
                             'mx-2 mb-2 flex h-12 w-12 items-center justify-center rounded-element hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                            isCurrentSection && 'bg-muted',
+                            isCurrentSection && 'bg-foreground text-background',
                           )}
                         >
                           <section.icon size={18} aria-hidden="true" />
@@ -487,8 +502,7 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
                         <button
                           type="button"
                           aria-expanded={isOpen}
-                          className="w-[calc(100%-12px)] rounded-element mx-1.5 mb-px py-1 px-2 inline-flex items-center gap-2 min-h-10 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                          style={{ marginTop: sectionIdx === 0 ? 4 : 0 }}
+                          className="w-[calc(100%-16px)] rounded-element mx-2 mb-1 py-1 px-2 inline-flex items-center gap-2 min-h-10 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                           <span
                             className={cn(
@@ -498,11 +512,8 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
                           >
                             <ChevronDown size={14} />
                           </span>
-                          <span className="flex-1 text-left text-2xs font-bold tracking-[0.08em] text-muted-foreground">
-                            {section.label.toUpperCase()}
-                          </span>
-                          <span className="text-2xs font-medium text-muted-foreground">
-                            {items.length}
+                          <span className="flex-1 text-left text-xs font-semibold text-muted-foreground">
+                            {section.label}
                           </span>
                         </button>
                       </CollapsibleTrigger>
@@ -520,27 +531,14 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
               })}
             </>
           )}
-        </div>
-
-        {/* Collapse toggle */}
-        {!inDrawer && (
-          <button
-            type="button"
-            onClick={toggleCollapsed}
-            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="border-t border-border px-4 py-2 inline-flex items-center gap-2 text-muted-foreground hover:text-muted-foreground hover:bg-muted/40"
-          >
-            {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
-            {!collapsed && <span className="text-2xs font-medium">Collapse</span>}
-          </button>
-        )}
+        </nav>
 
         {/* User info footer. Theme toggle and sign-out live OUTSIDE the
             !collapsed guard: with the public header gone they are the only
             copies in the app, and the collapsed state is persisted. */}
         <div
           className={cn(
-            'border-t border-border flex gap-4 bg-muted/40',
+            'border-t border-border flex gap-2',
             collapsed ? 'flex-col items-center px-2 py-4' : 'items-center px-4 py-4',
           )}
         >
@@ -567,8 +565,8 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
                 onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
                 aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
                 className={cn(
-                  'rounded-element text-muted-foreground hover:bg-muted hover:text-muted-foreground transition-colors flex items-center justify-center flex-shrink-0',
-                  inDrawer ? 'h-11 w-11' : 'p-1',
+                  'rounded-element text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors flex items-center justify-center flex-shrink-0',
+                  inDrawer ? 'h-11 w-11' : 'h-8 w-8',
                 )}
               >
                 {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
@@ -585,8 +583,8 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
                 onClick={() => supabase.auth.signOut()}
                 aria-label="Sign out"
                 className={cn(
-                  'rounded-element text-muted-foreground hover:bg-muted hover:text-muted-foreground transition-colors flex items-center justify-center flex-shrink-0',
-                  inDrawer ? 'h-11 w-11' : 'p-1',
+                  'rounded-element text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors flex items-center justify-center flex-shrink-0',
+                  inDrawer ? 'h-11 w-11' : 'h-8 w-8',
                 )}
               >
                 <LogOut size={14} />

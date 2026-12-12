@@ -14,11 +14,14 @@ export function AdminToolsPopover({
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="outline" size="sm" className="min-h-10 gap-2">
+        <Button
+          variant="ghost"
+          size="sm"
+          className="h-11 w-11 p-0"
+          aria-label={label}
+          title={label}
+        >
           <MoreHorizontal size={16} aria-hidden="true" />
-          {/* Icon-only on phones: "⋯" is the understood overflow glyph, and the
-              label pushed the primary action onto a second row. */}
-          <span className="sr-only sm:not-sr-only">{label}</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-72 max-w-[calc(100vw-2rem)] p-4">
