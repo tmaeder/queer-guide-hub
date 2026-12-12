@@ -19,3 +19,11 @@ Verification:
 - ESLint, frontend typecheck ratchet and production build.
 
 This release implements the support workspace and intake rules. Additional channels such as WhatsApp or telephony require separate provider integration; intake automation does not send customer replies or claim AI-generated answers.
+
+Search matches words in any order, ignores accents, includes private notes and reply history, and ranks exact ticket numbers, subjects and contacts first. Searching the default inbox includes resolved requests; explicitly selected views remain scoped.
+
+Requester context distinguishes authenticated submissions from unverified email matches. Staff can open existing account management, inspect previous tickets, find public content, link records and insert canonical URLs into replies. Linking does not publish or modify content. Gated content and user records are excluded from suggestions.
+
+Reply drafts persist per staff member and ticket. Sending locks text and request identity before calling the existing idempotent delivery pipeline; ambiguous attempts retain their identity across reloads. Resetting an attempt requires no potentially deliverable saved outbound record.
+
+AI suggestions support drafting, polishing, shortening and translation. The existing model gateway and a daily allocation govern generation. Only the original request, accepted replies, operator draft and linked public facts enter model context; private notes, related requests and account data stay out. Suggestions require explicit insertion and staff review before sending. The endpoint verifies current administrator access and never dispatches email.

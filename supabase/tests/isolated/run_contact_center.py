@@ -17,7 +17,9 @@ with tempfile.TemporaryDirectory(prefix='contact-center-pg-') as temporary:
         command = [str(PG / 'psql'), '-h', str(sock), '-p', '55439', '-d', 'postgres', '-X', '-v', 'ON_ERROR_STOP=1']
         sql = (ROOT / 'supabase/tests/isolated/contact_center_fixture.sql').read_text()
         sql += MIGRATION.read_text()
+        sql += (ROOT / 'supabase/migrations/20261212153614_contact_center_search_assistance.sql').read_text()
         sql += (ROOT / 'supabase/tests/contact_center.sql').read_text()
+        sql += (ROOT / 'supabase/tests/contact_center_search.sql').read_text()
         # Failed delivery must not fulfill the response target. Only accepted delivery does.
         sql += """
         do $$declare source uuid:=gen_random_uuid(); outbox uuid:=gen_random_uuid(); t public.contact_center_tickets;
