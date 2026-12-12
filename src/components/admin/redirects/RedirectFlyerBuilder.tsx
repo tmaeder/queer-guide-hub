@@ -34,15 +34,30 @@ import { RedirectDomainSelect } from './RedirectDomainSelect';
 
 const selectClass = 'w-full rounded-element border bg-background p-2 text-sm';
 
-export function RedirectFlyerBuilder({ onClose }: { onClose: () => void }) {
-  const [design, setDesign] = useState<FlyerDesign>('main');
-  const [lang, setLang] = useState<FlyerLang>('de');
+/** An existing flyer link: the builder opens on the print step and creates nothing. */
+export interface FlyerReprint {
+  shortUrl: string;
+  design: FlyerDesign;
+  lang: FlyerLang;
+}
+
+export function RedirectFlyerBuilder({
+  onClose,
+  reprint,
+}: {
+  onClose: () => void;
+  reprint?: FlyerReprint;
+}) {
+  const [design, setDesign] = useState<FlyerDesign>(reprint?.design ?? 'main');
+  const [lang, setLang] = useState<FlyerLang>(reprint?.lang ?? 'de');
   const [city, setCity] = useState('');
   const [spot, setSpot] = useState('');
   const [slugOverride, setSlugOverride] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [link, setLink] = useState<{ shortUrl: string; qrSvg?: string } | null>(null);
+  const [link, setLink] = useState<{ shortUrl: string; qrSvg?: string } | null>(
+    reprint ? { shortUrl: reprint.shortUrl } : null,
+  );
   const { user } = useAuth();
   const domain = useRedirectDomainChoices(user?.id);
   const client = useQueryClient();
@@ -84,6 +99,7 @@ export function RedirectFlyerBuilder({ onClose }: { onClose: () => void }) {
       setLink({ shortUrl });
       await client.invalidateQueries({ queryKey: ['redirect-link-workspace'] });
       await client.invalidateQueries({ queryKey: ['cms-content-list'] });
+      await client.invalidateQueries({ queryKey: ['flyer-campaigns'] });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not create the flyer link');
     } finally {
