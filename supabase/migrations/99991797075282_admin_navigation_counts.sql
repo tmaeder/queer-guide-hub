@@ -71,11 +71,11 @@ begin
 
   -- All-content registry tables. Kept in sync by the navigation-count contract test.
   foreach v_table in array array['tag_categories','news_categories','marketplace_categories','event_categories','amenities','kink_categories','kink_items','taxonomy_terms','competitions','events','personalities','news_articles','cities','countries','unified_tags','marketplace_listings','marketplace_brands','community_groups','cms_pages','hotels','queer_villages','organizations','venues','cms_landmarks','redirects','venue_services','event_types','event_amenities','event_services','accessibility_attributes','target_groups','professions'] loop
-    if v_rank < 3 and v_table = any(array['organizations','hotels','marketplace_brands']) then
+    if v_rank < 3 and v_table = any(array['organizations','hotels','marketplace_brands','redirects','venues']) then
       continue;
     end if;
     if v_rank < 2 and v_table = any(array[
-      'tag_categories','news_categories','marketplace_categories','event_categories',
+      'competitions','tag_categories','news_categories','marketplace_categories','event_categories',
       'amenities','kink_categories','kink_items','taxonomy_terms','venue_services',
       'event_types','event_amenities','event_services','accessibility_attributes',
       'target_groups','professions'

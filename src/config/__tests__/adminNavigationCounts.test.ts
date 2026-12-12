@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { adminNavSections, resolveItemMinRole } from '../adminNavigation';
+import { adminNavSections, getRouteMinRole, resolveItemMinRole } from '../adminNavigation';
 import { CONFIGURED_NAVIGATION_COUNTS } from '@/hooks/useAdminNavigationCounts';
 import { getContentTypeIds, getContentType } from '../contentTypes';
 import { SLUG_SOURCES } from '@/lib/redirects/inventory';
@@ -37,6 +37,23 @@ describe('Admin navigation counts', () => {
       )!;
       const item = section.items.find((item) => item.id === match[1])!;
       expect(Number(match[3]), item.label).toBe(rank[resolveItemMinRole(item, section)]);
+    }
+  });
+
+  it('keeps aggregate content totals within the same route permission floors', () => {
+    const floors = new Map<string, number>();
+    for (const match of migration.matchAll(
+      /if v_rank < ([23]) and v_table = any\(array\[([^\]]+)\]\)/g,
+    )) {
+      for (const table of match[2].matchAll(/'([^']+)'/g)) floors.set(table[1], Number(match[1]));
+    }
+    const rank = { editor: 1, moderator: 2, admin: 3, viewer: 0 };
+    for (const id of getContentTypeIds()) {
+      const config = getContentType(id);
+      if (!config || config.admin?.includeInAllContent === false) continue;
+      expect(floors.get(config.tableName) ?? 1, config.tableName).toBe(
+        rank[getRouteMinRole(`/admin/content/${id}`)],
+      );
     }
   });
 
