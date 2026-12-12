@@ -7,16 +7,33 @@ import {
 const assert = (ok: unknown) => {
   if (!ok) throw new Error('TLS assertion failed');
 };
+// The fixtures are disposable certificates generated into the gitignored
+// tmp/webhook-tls/ by scripts/test-redirect-webhooks.mjs. They are never
+// committed (a CA private key in the repo would trip secret scanning), so a
+// missing file means the prepare step did not run. Fail with that instruction
+// rather than a bare ENOENT, and never skip: a silently skipped suite is what
+// kept pipeline-health.yml's sentinel sweep from running for three days.
+const FIXTURE_DIR = new URL('../../../../tmp/webhook-tls/', import.meta.url);
+async function loadFixtures(): Promise<{ cert: string; key: string; ca: string }> {
+  try {
+    const read = (name: string) => Deno.readTextFile(new URL(name, FIXTURE_DIR));
+    const [cert, key, ca] = await Promise.all([read('cert.pem'), read('key.pem'), read('ca.pem')]);
+    return { cert, key, ca };
+  } catch (error) {
+    if (error instanceof Deno.errors.NotFound) {
+      throw new Error(
+        'TLS fixtures missing in tmp/webhook-tls/. Generate them from the repo root with ' +
+          '`node scripts/test-redirect-webhooks.mjs --prepare-only` (npm run test:functions does this).',
+        { cause: error },
+      );
+    }
+    throw error;
+  }
+}
 Deno.test(
   'native pinned TCP upgrade validates original TLS hostname with a trusted fixture CA',
   async () => {
-    const cert = await Deno.readTextFile(
-        new URL('../../../../tmp/webhook-tls/cert.pem', import.meta.url),
-      ),
-      key = await Deno.readTextFile(
-        new URL('../../../../tmp/webhook-tls/key.pem', import.meta.url),
-      ),
-      ca = await Deno.readTextFile(new URL('../../../../tmp/webhook-tls/ca.pem', import.meta.url));
+    const { cert, key, ca } = await loadFixtures();
     const server = Deno.listenTls({
       hostname: '127.0.0.1',
       port: 0,
@@ -76,11 +93,7 @@ Deno.test(
   },
 );
 Deno.test('native TLS rejects a trusted certificate for the wrong original hostname', async () => {
-  const cert = await Deno.readTextFile(
-      new URL('../../../../tmp/webhook-tls/cert.pem', import.meta.url),
-    ),
-    key = await Deno.readTextFile(new URL('../../../../tmp/webhook-tls/key.pem', import.meta.url)),
-    ca = await Deno.readTextFile(new URL('../../../../tmp/webhook-tls/ca.pem', import.meta.url));
+  const { cert, key, ca } = await loadFixtures();
   const server = Deno.listenTls({ hostname: '127.0.0.1', port: 0, cert, key });
   const port = (server.addr as Deno.NetAddr).port;
   const serving = (async () => {

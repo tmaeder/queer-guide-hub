@@ -1,9 +1,20 @@
 import { getCorsHeaders } from '../_shared/supabase-client.ts'
+import { checkIpRateLimit } from '../_shared/ip-rate-limit.ts'
 
 const REFUGE_API = 'https://www.refugerestrooms.org/api/v1/restrooms'
 
 // The Refuge Restrooms API rejects per_page > 100 with a 400. Clamp to its max.
 const MAX_PER_PAGE = 100
+
+// Public, unauthenticated relay to a free community API: every call is a
+// request from our egress to refugerestrooms.org, so an unthrottled caller
+// could get that egress blocked and break the restrooms layer for everyone.
+// The map fetches on pan/zoom (200 ms debounce, bbox-cached, one retry), so
+// the limit leaves room for fast panning; over it, the layer shows nothing
+// and the other map layers are unaffected (per-layer error isolation in
+// useViewportPoints). Fails open like every caller of checkIpRateLimit.
+const RATE_LIMIT_MAX = 60
+const RATE_LIMIT_WINDOW_SECONDS = 60
 
 Deno.serve(async (req) => {
   const corsHeaders = getCorsHeaders(req)
@@ -11,6 +22,17 @@ Deno.serve(async (req) => {
   // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders })
+  }
+
+  if (!(await checkIpRateLimit(req, 'get-refuge-restrooms', RATE_LIMIT_MAX, RATE_LIMIT_WINDOW_SECONDS))) {
+    return new Response(JSON.stringify({ error: 'Rate limit exceeded' }), {
+      status: 429,
+      headers: {
+        ...corsHeaders,
+        'Content-Type': 'application/json',
+        'Retry-After': String(RATE_LIMIT_WINDOW_SECONDS),
+      },
+    })
   }
 
   try {
