@@ -12,6 +12,7 @@
  */
 
 import { createClient, SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.50.5';
+import { timingSafeEqual } from '../_shared/timing-safe.ts';
 
 function getServiceClient(): SupabaseClient {
   return createClient(
@@ -45,13 +46,6 @@ async function hmacSha256Base64(secretB64: string, message: string): Promise<str
   );
   const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(message));
   return btoa(String.fromCharCode(...new Uint8Array(sig)));
-}
-
-function timingSafeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let out = 0;
-  for (let i = 0; i < a.length; i++) out |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return out === 0;
 }
 
 interface ResendEvent {

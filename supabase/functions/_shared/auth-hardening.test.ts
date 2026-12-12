@@ -133,6 +133,16 @@ Deno.test('cloudflare-email-events compares its secret in constant time', async 
   assert(!/!==\s*`Bearer/.test(s))
 })
 
+Deno.test('webhook receivers use the shared constant-time compare, not a local copy', async () => {
+  for (const fn of ['github-webhook', 'resend-webhook']) {
+    const s = await code(`${fn}/index.ts`)
+    assert(/import \{ timingSafeEqual \} from '\.\.\/_shared\/timing-safe\.ts'/.test(s), `${fn}: shared import`)
+    assert(!/function timingSafeEqual/.test(s), `${fn}: local copy`)
+  }
+  assert(/!timingSafeEqual\(computed, signatureHeader\)/.test(await code('github-webhook/index.ts')))
+  assert(/sig && timingSafeEqual\(sig, expected\)/.test(await code('resend-webhook/index.ts')))
+})
+
 Deno.test('jsonResponse sanitises a free-text error on 500 only', async () => {
   const req = new Request('https://example.test')
   const err = console.error
