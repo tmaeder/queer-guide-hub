@@ -1407,7 +1407,7 @@ export function EventWhere({ event, venueRef, onOrganizerClick, sailing }: Where
                 rel="noopener noreferrer"
               >
                 <Navigation2 size={14} className="mr-1.5" />
-                Directions
+                {t('venues.detail.directions', 'Directions')}
               </a>
             </Button>
           )}
@@ -1425,7 +1425,7 @@ export function EventWhere({ event, venueRef, onOrganizerClick, sailing }: Where
 
       {hasOrganizer && (
         <div className="flex flex-col gap-4">
-          <h3 className="text-body-lg font-bold">Organizer</h3>
+          <h3 className="text-body-lg font-bold">{t('events.organizer', 'Organizer')}</h3>
           <div>
             {org ? (
               <>
