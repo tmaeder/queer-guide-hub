@@ -409,3 +409,81 @@ Deno.test('applySuggestion: category — propagates DB error', async () => {
     'kaboom',
   )
 })
+
+// ── translation (atomic merge via merge_i18n_translation) ────────────────────
+// The old path read <field>_i18n, set one locale in JS and wrote the whole object
+// back, so two locales landing together erased one another (99991797067018).
+// These tests pin that the write is ONE rpc and never a read or a table update.
+
+function makeRpcClient(result: { data?: unknown; error?: { message: string } | null } = {}) {
+  const rpcCalls: { fn: string; args: Record<string, unknown> }[] = []
+  const tableCalls: string[] = []
+  // deno-lint-ignore no-explicit-any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const client: any = {
+    rpc(fn: string, args: Record<string, unknown>) {
+      rpcCalls.push({ fn, args })
+      return Promise.resolve({ data: result.data ?? 'applied', error: result.error ?? null })
+    },
+    from(table: string) {
+      tableCalls.push(table)
+      throw new Error(`unexpected .from(${table}) — the translation write must be one rpc`)
+    },
+    _rpc: rpcCalls,
+    _tables: tableCalls,
+  }
+  return client
+}
+
+const translation = (over: Record<string, unknown> = {}) => ({
+  suggestion_type: 'translation',
+  entity_type: 'cities',
+  entity_id: 'city-1',
+  locale: 'ar',
+  proposed_value: { field: 'name', value: 'Caf&#233; &amp; Bar' },
+  ...over,
+})
+
+Deno.test('applySuggestion: translation — one merge_i18n_translation rpc, no read-then-write', async () => {
+  const client = makeRpcClient()
+  const ok = await applySuggestion(client, translation())
+  assertEquals(ok, true)
+  assertEquals(client._tables.length, 0)
+  assertEquals(client._rpc, [
+    {
+      fn: 'merge_i18n_translation',
+      args: { p_table: 'cities', p_id: 'city-1', p_field: 'name', p_locale: 'ar', p_value: 'Café & Bar' },
+    },
+  ])
+})
+
+Deno.test('applySuggestion: translation — an unchanged value still counts as applied', async () => {
+  const ok = await applySuggestion(makeRpcClient({ data: 'unchanged' }), translation())
+  assertEquals(ok, true)
+})
+
+Deno.test('applySuggestion: translation — a missing target row throws', async () => {
+  await assertRejects(
+    () => applySuggestion(makeRpcClient({ data: 'not_found' }), translation()),
+    Error,
+    'translation target not found: cities/city-1',
+  )
+})
+
+Deno.test('applySuggestion: translation — an rpc error throws', async () => {
+  await assertRejects(
+    () => applySuggestion(makeRpcClient({ error: { message: 'boom' } }), translation()),
+    Error,
+    'translation write failed: boom',
+  )
+})
+
+Deno.test('applySuggestion: translation — an unsupported field is refused before any write', async () => {
+  const client = makeRpcClient()
+  await assertRejects(
+    () => applySuggestion(client, translation({ proposed_value: { field: 'slug', value: 'x' } })),
+    Error,
+    "translation: cities does not support i18n field 'slug'",
+  )
+  assertEquals(client._rpc.length, 0)
+})
