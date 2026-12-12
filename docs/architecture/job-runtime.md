@@ -217,7 +217,7 @@ Per-job failures only warn there, because auto-pause already acts on them.
     `finished_at` is null, so the function's outcome is kept and `job_finish`
     fills in only when the function never reached its own update.
   - organisation description cleanup
-    (`99991797062837_job_runtime_organisation_description.sql`):
+    (`99991797063165_job_runtime_organisation_description.sql`):
     `organisation_description_pending` (batch 100) and
     `organisation_description_editorial` (batch 20). The function's source is
     now in the repo and gates on `requireInternalOrAdmin`.
