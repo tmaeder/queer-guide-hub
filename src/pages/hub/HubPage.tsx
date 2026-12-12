@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { lazy, Suspense } from 'react';
 import { AuthGate } from '@/components/layout/AuthGate';
 import { HubShell } from '@/components/hub/HubShell';
 import { OverviewModule } from '@/components/hub/modules/OverviewModule';
@@ -9,7 +10,14 @@ import Feed from '@/pages/Feed';
 import { useMeta } from '@/hooks/useMeta';
 import type { HubModuleId } from '@/config/hubModules';
 
+const ListingsModule = lazy(() =>
+  import('@/components/hub/modules/ListingsModule').then((module) => ({
+    default: module.ListingsModule,
+  })),
+);
+
 const MODULE_TITLES: Record<HubModuleId, string> = {
+  listings: 'My listings',
   overview: 'Today',
   plans: 'Plans',
   saved: 'Saved',
@@ -28,7 +36,11 @@ export default function HubPage({ module = 'overview' }: { module?: HubModuleId 
   useMeta({ title: `${MODULE_TITLES[module]} · Hub`, noIndex: true });
 
   const body =
-    module === 'feed' ? (
+    module === 'listings' ? (
+      <Suspense fallback={null}>
+        <ListingsModule />
+      </Suspense>
+    ) : module === 'feed' ? (
       <Feed embedded />
     ) : module === 'plans' ? (
       <PlansModule />

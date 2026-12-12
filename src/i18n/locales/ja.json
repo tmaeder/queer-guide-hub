@@ -9685,5 +9685,70 @@
     "requestToJoin": "参加をリクエスト",
     "join": "参加",
     "joining": "参加中…"
+  },
+  "ownership": {
+    "title": "管理する掲載情報",
+    "entry": "掲載情報の管理権を申請・管理",
+    "claim": "管理権を申請",
+    "intro": "所有者の確認後に掲載情報を管理できます。掲載ページを開き、「掲載情報の管理権を申請・管理」からアクセスを申請してください。",
+    "evidenceHelp": "掲載情報との関係が確認できる公式情報を提示してください。管理者による確認後に編集できます。パスワードや本人確認書類は含めないでください。",
+    "evidenceUrl": "公式証明情報のURL",
+    "evidenceNotes": "あなたの役割と確認方法",
+    "submit": "確認を申請",
+    "done": "保存しました。",
+    "save": "変更を保存",
+    "view": "掲載情報を見る",
+    "edit": "掲載情報を編集",
+    "loading": "掲載情報を読み込み中…",
+    "reload": "最新版を読み込む",
+    "editHelp": "変更は直ちに公開され、記録されます。所有者の権限で他の掲載情報やスタッフ用ツールにはアクセスできません。",
+    "withdraw": "申請を取り下げる",
+    "withdrawConfirm": "申請を取り下げ、編集権限を削除しますか？",
+    "confirmWithdraw": "取り下げを確定",
+    "claimant": "申請者",
+    "evidence": "公式証明情報を確認",
+    "reviewNotes": "確認結果・理由",
+    "reviewHelp": "公式の連絡先を利用し、申請者が掲載情報を管理していることを独立して確認してください。確認内容を記録し、自分の申請は承認しないでください。",
+    "reviewTitle": "所有者の確認",
+    "reviewEmpty": "確認待ちの申請や確認済みの所有者はありません。",
+    "empty": "所有権の申請はまだありません。",
+    "selected": "選択した掲載情報",
+    "invalidTarget": "掲載情報のリンクが無効です。掲載ページを開いて再度お試しください。",
+    "accountEmail": "確認済みアカウントのメールアドレス",
+    "pages": "掲載情報のページ",
+    "status": {
+      "pending": "確認待ち",
+      "verified": "確認済み所有者",
+      "rejected": "確認を拒否",
+      "revoked": "アクセス取消済み",
+      "withdrawn": "申請取下げ済み"
+    },
+    "decisions": {
+      "verified": "所有者を確認",
+      "rejected": "申請を拒否",
+      "revoked": "アクセスを取り消す"
+    },
+    "types": {
+      "organizations": "団体",
+      "venues": "施設",
+      "events": "イベント",
+      "marketplace_listings": "商品",
+      "hotels": "ホテル"
+    },
+    "fields": {
+      "name": "名称",
+      "title": "タイトル",
+      "description": "説明",
+      "website": "ウェブサイト",
+      "phone": "電話番号",
+      "email": "メールアドレス",
+      "address": "住所",
+      "ticket_url": "チケットURL",
+      "start_date": "開始（タイムゾーン付きISO日時）",
+      "end_date": "終了（タイムゾーン付きISO日時）",
+      "external_url": "商品URL",
+      "price": "価格",
+      "currency": "通貨"
+    }
   }
 }

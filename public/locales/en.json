@@ -9651,5 +9651,70 @@
     "requestToJoin": "Request to join",
     "join": "Join",
     "joining": "Joining…"
+  },
+  "ownership": {
+    "title": "My listings",
+    "entry": "Claim or manage listing",
+    "claim": "Claim listing",
+    "intro": "Manage listings after ownership verification. Open a listing and choose “Claim or manage listing” to request access.",
+    "evidenceHelp": "Provide an official source that shows your connection to this listing. An admin will verify your evidence before you can edit. Do not include passwords or identity documents.",
+    "evidenceUrl": "Official evidence URL",
+    "evidenceNotes": "Your role and how we can verify it",
+    "submit": "Request verification",
+    "done": "Saved successfully.",
+    "save": "Save changes",
+    "view": "View listing",
+    "edit": "Edit listing",
+    "loading": "Loading listings…",
+    "reload": "Reload latest version",
+    "editHelp": "Changes publish immediately and are recorded. Ownership does not grant access to other listings or staff tools.",
+    "withdraw": "Withdraw claim",
+    "withdrawConfirm": "Withdraw claim and remove your edit access?",
+    "confirmWithdraw": "Confirm withdrawal",
+    "claimant": "Claimant",
+    "evidence": "Review official evidence",
+    "reviewNotes": "Verification findings / reason",
+    "reviewHelp": "Independently confirm the claimant controls the listing using its official contact details. Record what you verified. Never approve your own claim.",
+    "reviewTitle": "Ownership review",
+    "reviewEmpty": "No claims awaiting review or currently verified.",
+    "empty": "No ownership claims yet.",
+    "selected": "Selected listing",
+    "invalidTarget": "Invalid listing link. Open the listing and try again.",
+    "status": {
+      "pending": "Awaiting verification",
+      "verified": "Verified owner",
+      "rejected": "Verification declined",
+      "revoked": "Access revoked",
+      "withdrawn": "Claim withdrawn"
+    },
+    "decisions": {
+      "verified": "Verify owner",
+      "rejected": "Decline claim",
+      "revoked": "Revoke access"
+    },
+    "types": {
+      "organizations": "Organisation",
+      "venues": "Venue",
+      "events": "Event",
+      "marketplace_listings": "Product",
+      "hotels": "Hotel"
+    },
+    "fields": {
+      "name": "Name",
+      "title": "Title",
+      "description": "Description",
+      "website": "Website",
+      "phone": "Phone",
+      "email": "Email",
+      "address": "Address",
+      "ticket_url": "Ticket URL",
+      "start_date": "Start (ISO date with timezone)",
+      "end_date": "End (ISO date with timezone)",
+      "external_url": "Product URL",
+      "price": "Price",
+      "currency": "Currency"
+    },
+    "accountEmail": "Verified account email",
+    "pages": "Listing pages"
   }
 }

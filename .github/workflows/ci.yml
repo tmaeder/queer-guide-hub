@@ -114,6 +114,7 @@ jobs:
           python3 supabase/tests/isolated/run_review_quality_cache_locks.py
           python3 supabase/tests/isolated/run_contact_center.py
           python3 supabase/tests/isolated/run_weekly_source_sync.py
+          python3 supabase/tests/isolated/run_listing_owner_management.py
           python3 scripts/test-supabase-function-config-changes.py
           node --test scripts/lib/person-provenance-gate.test.mjs
 
