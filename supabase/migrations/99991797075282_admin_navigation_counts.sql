@@ -94,10 +94,9 @@ begin
     jsonb_build_object('count', v_total, 'unit', 'content records', 'approximate', v_total_approximate));
 
   select (select count(*) from public.countries) + (select count(*) from public.cities)
-    + (select count(*) from public.queer_villages) + (select count(*) from public.regions)
-    + (select count(*) from public.continents) into v_count;
+    + (select count(*) from public.queer_villages) into v_count;
   v_result := v_result || jsonb_build_object('geography',
-    jsonb_build_object('count', v_count, 'unit', 'geography records'));
+    jsonb_build_object('count', v_count, 'unit', 'countries, cities and villages'));
 
   if v_rank >= 2 then
     select count(distinct n.author) into v_count from public.news_articles n

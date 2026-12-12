@@ -42,6 +42,11 @@ grant usage on schema public, api_private, auth to anon, authenticated, service_
 schema += '\n'.join(f'create table public.{table} ({special.get(table, "id integer")});' for table in sorted(tables))
 schema += """
 insert into profiles values (1),(2);
+insert into countries values (1);
+insert into cities values (1),(2);
+insert into queer_villages values (1),(2),(3);
+insert into regions values (1);
+insert into continents values (1);
 insert into venues values (1),(2);
 insert into competitions values (1);
 insert into redirects values (1,'SHORT','flyer-events-zurich'),(2,'SHORT','other'),(3,'EXACT','flyer-help-basel');
@@ -73,12 +78,13 @@ do $$begin
 end$$;
 set request.staff_role='editor';
 do $$declare c jsonb := public.get_admin_navigation_counts(); begin
- if (c#>>'{all-content,count}')::bigint <> 25006 then raise exception 'Aggregate includes restricted records'; end if;
+ if (c#>>'{all-content,count}')::bigint <> 25012 then raise exception 'Aggregate includes restricted records'; end if;
  if c ?| array['users','security','automation','data-sources','organizations','news-authors'] then
   raise exception 'Editor received elevated counts'; end if;
  if (c#>>'{events,count}')::bigint <> 25000 or not (c#>>'{events,approximate}')::boolean then
   raise exception 'Large corpus estimate is missing or unlabelled'; end if;
  if (c#>>'{guides,count}')::bigint <> 0 then raise exception 'Empty registry is not zero'; end if;
+ if (c#>>'{geography,count}')::bigint <> 6 then raise exception 'Geography includes filter options'; end if;
  if (c#>>'{media-library,count}')::bigint <> 3 then raise exception 'Media scope is incorrect'; end if;
  if (c#>>'{trash,count}')::bigint <> 1 then raise exception 'Trash scope is incorrect'; end if;
  if (c#>>'{feedback,count}')::bigint <> 1 then raise exception 'Feedback scope is incorrect'; end if;
@@ -86,13 +92,13 @@ do $$declare c jsonb := public.get_admin_navigation_counts(); begin
 end$$;
 set request.staff_role='moderator';
 do $$declare c jsonb := public.get_admin_navigation_counts(); begin
- if (c#>>'{all-content,count}')::bigint <> 25007 then raise exception 'Moderator aggregate includes admin records'; end if;
+ if (c#>>'{all-content,count}')::bigint <> 25013 then raise exception 'Moderator aggregate includes admin records'; end if;
  if (c#>>'{news-authors,count}')::bigint <> 2 then raise exception 'Author total is incorrect'; end if;
  if not c ? 'automation' or c ? 'users' then raise exception 'Moderator role scope is incorrect'; end if;
 end$$;
 set request.staff_role='admin';
 do $$declare c jsonb := public.get_admin_navigation_counts(); begin
- if (c#>>'{all-content,count}')::bigint <> 25012 then raise exception 'Admin aggregate is incomplete'; end if;
+ if (c#>>'{all-content,count}')::bigint <> 25018 then raise exception 'Admin aggregate is incomplete'; end if;
  if (c#>>'{users,count}')::bigint <> 2 then raise exception 'User total is incorrect'; end if;
  if (c#>>'{content-graph,count}')::bigint <> 20 then raise exception 'Graph snapshot total is incorrect'; end if;
  if (c#>>'{marketing-overview,count}')::bigint <> 1 then raise exception 'Flyer short-link count is incorrect'; end if;
