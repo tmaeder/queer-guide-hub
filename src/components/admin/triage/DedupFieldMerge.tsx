@@ -1,0 +1,176 @@
+import { useQuery } from '@tanstack/react-query';
+import { untypedRpc } from '@/integrations/supabase/untyped';
+import { Button } from '@/components/ui/button';
+import { StructuredValue } from './StructuredDataView';
+import type { TriageAnswers } from './resolveDecision';
+
+export interface MergePreview {
+  keep_id: string;
+  drop_id: string;
+  revision: string;
+  keep: Record<string, unknown>;
+  drop: Record<string, unknown>;
+  automatic: Record<string, unknown>;
+}
+
+interface Props {
+  reviewId: string;
+  keepId: string | null;
+  answers: TriageAnswers;
+  onChange: (patch: Partial<TriageAnswers>) => void;
+  disabled?: boolean;
+}
+
+const empty = (value: unknown): boolean =>
+  value == null || value === '' || (typeof value === 'object' && Object.values(value).every(empty));
+
+export function DedupFieldMerge({ reviewId, keepId, answers, onChange, disabled }: Props) {
+  const preview = useQuery({
+    queryKey: ['dedup-merge-preview', reviewId, keepId],
+    queryFn: async () => {
+      const { data, error } = await untypedRpc('preview_dedup_review_merge', {
+        p_id: reviewId,
+        p_keep_id: keepId,
+      });
+      if (error) throw error;
+      return data as MergePreview;
+    },
+    staleTime: 0,
+  });
+
+  if (preview.isPending) {
+    return (
+      <p role="status" className="py-4 text-sm text-muted-foreground">
+        Loading merge fields…
+      </p>
+    );
+  }
+  if (preview.isError) {
+    return (
+      <div role="alert" className="space-y-2 py-4 text-sm">
+        <p>Could not load field choices.</p>
+        <Button variant="outline" size="sm" onClick={() => void preview.refetch()}>
+          Retry
+        </Button>
+      </div>
+    );
+  }
+
+  const data = preview.data;
+  const choices = answers.mergeRevision === data.revision ? (answers.mergeFields ?? {}) : {};
+  const priority = ['name', 'title', 'description', 'bio', 'address', 'website', 'phone', 'email'];
+  const fields = Object.keys(data.keep)
+    .filter((field) => !empty(data.keep[field]) || !empty(data.drop[field]))
+    .sort(
+      (a, b) =>
+        (priority.indexOf(a) < 0 ? priority.length : priority.indexOf(a)) -
+          (priority.indexOf(b) < 0 ? priority.length : priority.indexOf(b)) || a.localeCompare(b),
+    );
+
+  function choose(field: string, sourceId: string | null) {
+    const next = { ...choices };
+    if (sourceId) next[field] = sourceId;
+    else delete next[field];
+    onChange({ mergeFields: next, mergeRevision: data.revision });
+  }
+
+  return (
+    <section aria-labelledby="merge-fields-heading" className="pb-4">
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h3 id="merge-fields-heading" className="font-semibold">
+            Choose merged values
+          </h3>
+          <p className="mt-1 max-w-prose text-sm text-muted-foreground">
+            Pick either record for each field. Automatic keeps existing values and fills eligible
+            gaps. Final values appear below each choice. Changes apply when you approve the merge.
+          </p>
+        </div>
+        {Object.keys(choices).length > 0 && (
+          <Button
+            size="sm"
+            variant="ghost"
+            disabled={disabled}
+            onClick={() => onChange({ mergeFields: {}, mergeRevision: data.revision })}
+          >
+            Reset choices
+          </Button>
+        )}
+      </div>
+      {answers.mergeRevision && answers.mergeRevision !== data.revision && (
+        <p role="alert" className="mb-4 text-sm text-destructive">
+          Records changed. Review field choices again before merging.
+        </p>
+      )}
+      <div className="space-y-4">
+        {fields.map((field) => {
+          const label = field.replace(/_/g, ' ');
+          const selected = choices[field] ?? 'automatic';
+          const result =
+            selected === data.keep_id
+              ? data.keep[field]
+              : selected === data.drop_id
+                ? data.drop[field]
+                : data.automatic[field];
+          const same = JSON.stringify(data.keep[field]) === JSON.stringify(data.drop[field]);
+          return (
+            <fieldset
+              key={field}
+              disabled={disabled}
+              className="min-w-0 rounded-container bg-muted/40 p-4"
+            >
+              <legend className="px-1 text-sm font-semibold capitalize">{label}</legend>
+              {same ? (
+                <p className="text-xs text-muted-foreground">Same in both records</p>
+              ) : (
+                <div className="grid min-w-0 gap-2 sm:grid-cols-2">
+                  {(
+                    [
+                      [data.keep_id, 'Keeping record', data.keep[field]],
+                      [data.drop_id, 'Other record', data.drop[field]],
+                    ] as const
+                  ).map(([id, title, value]) => (
+                    <label
+                      key={id}
+                      className="flex min-w-0 cursor-pointer items-start gap-2 rounded-element bg-background p-4 text-sm has-[:checked]:ring-2 has-[:checked]:ring-foreground"
+                    >
+                      <input
+                        type="radio"
+                        name={`merge-${reviewId}-${field}`}
+                        value={id}
+                        checked={selected === id}
+                        onChange={() => choose(field, id)}
+                        className="mt-1 shrink-0 accent-foreground"
+                      />
+                      <span className="min-w-0 break-words">
+                        <span className="mb-1 block text-xs text-muted-foreground">{title}</span>
+                        <StructuredValue value={value} />
+                      </span>
+                    </label>
+                  ))}
+                  <label className="flex items-center gap-2 text-xs sm:col-span-2">
+                    <input
+                      type="radio"
+                      name={`merge-${reviewId}-${field}`}
+                      value="automatic"
+                      checked={selected === 'automatic'}
+                      onChange={() => choose(field, null)}
+                      className="accent-foreground"
+                    />
+                    Automatic
+                  </label>
+                </div>
+              )}
+              <div className="mt-4 min-w-0 break-words text-sm">
+                <span className="mb-1 block text-xs font-semibold text-muted-foreground">
+                  Final value
+                </span>
+                <StructuredValue value={result} />
+              </div>
+            </fieldset>
+          );
+        })}
+      </div>
+    </section>
+  );
+}

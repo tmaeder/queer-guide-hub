@@ -245,3 +245,32 @@ describe('make child of (event pairs)', () => {
     expect(r.ok && r.payload).toBeUndefined();
   });
 });
+
+describe('per-field merge payload', () => {
+  const pair = () => item({ queue_type: 'dedup-review', meta: { keep_id: 'keep' } });
+  const choices = {
+    keepId: 'drop',
+    mergeFields: { address: 'keep', name: 'drop' },
+    mergeRevision: 'v1',
+  };
+  it('combines field sources with a canonical flip', () => {
+    const result = resolveDecision(pair(), 'approve', choices);
+    expect(result.ok && result.payload).toEqual({
+      keep_id: 'drop',
+      field_choices: choices.mergeFields,
+      merge_revision: 'v1',
+    });
+  });
+  it('omits field choices for reject, skip, and unrelated queues', () => {
+    for (const action of ['reject', 'skip'] as const) {
+      const result = resolveDecision(pair(), action, choices);
+      expect(result.ok && result.payload).toBeUndefined();
+    }
+    const result = resolveDecision(item(), 'approve', choices);
+    expect(result.ok && result.payload).toBeUndefined();
+  });
+  it('does not send merge fields when making a programme child', () => {
+    const result = resolveDecision(pair(), 'approve', { ...choices, parentId: 'keep' });
+    expect(result.ok && result.payload).toEqual({ parent_id: 'keep' });
+  });
+});

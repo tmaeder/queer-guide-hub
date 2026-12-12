@@ -1,0 +1,136 @@
+/** @vitest-environment jsdom */
+import { useState } from 'react';
+import { MemoryRouter } from 'react-router';
+import { DedupPairCompare } from '../DedupPairCompare';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { DedupFieldMerge, type MergePreview } from '../DedupFieldMerge';
+import { resolveDecision, type TriageAnswers } from '../resolveDecision';
+import type { TriageItem } from '@/hooks/useUnifiedTriageQueue';
+
+const { rpc } = vi.hoisted(() => ({ rpc: vi.fn() }));
+vi.mock('@/integrations/supabase/untyped', () => ({ untypedRpc: rpc }));
+
+const preview: MergePreview = {
+  keep_id: 'keep',
+  drop_id: 'drop',
+  revision: 'revision-1',
+  keep: { name: 'Club A', address: 'Old address', description: null, phone: '123', tags: ['bar'] },
+  drop: {
+    name: 'Club B',
+    address: 'New address',
+    description: 'New summary',
+    phone: '123',
+    tags: ['club'],
+  },
+  automatic: {
+    name: 'Club A',
+    address: 'Old address',
+    description: 'New summary',
+    phone: '123',
+    tags: ['bar'],
+  },
+};
+const pair = {
+  id: 'pair',
+  queue_type: 'dedup-review',
+  meta: { keep_id: 'keep' },
+} as unknown as TriageItem;
+
+function mount(initial: TriageAnswers = {}) {
+  const action = vi.fn();
+  function Harness() {
+    const [answers, setAnswers] = useState(initial);
+    return (
+      <>
+        <DedupFieldMerge
+          reviewId="pair"
+          keepId="keep"
+          answers={answers}
+          onChange={(patch) => setAnswers((old) => ({ ...old, ...patch }))}
+        />
+        <button onClick={() => action(resolveDecision(pair, 'approve', answers))}>Merge</button>
+      </>
+    );
+  }
+  render(
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+    >
+      <Harness />
+    </QueryClientProvider>,
+  );
+  return action;
+}
+
+beforeEach(() => {
+  rpc.mockReset();
+  rpc.mockResolvedValue({ data: preview, error: null });
+});
+
+describe('per-field merge', () => {
+  it('previews automatic fills, preserves independent choices, and sends them through the shared decision path', async () => {
+    const action = mount();
+    const address = await screen.findByRole('group', { name: 'address' });
+    fireEvent.click(within(address).getByRole('radio', { name: /Other record/ }));
+    const description = screen.getByRole('group', { name: 'description' });
+    fireEvent.click(within(description).getByRole('radio', { name: /Keeping record/ }));
+    expect(within(address).getByRole('radio', { name: /Other record/ })).toBeChecked();
+    expect(within(description).getByRole('radio', { name: /Keeping record/ })).toBeChecked();
+    expect(screen.getByText('Same in both records')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Merge'));
+    expect(action).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        payload: {
+          field_choices: { address: 'drop', description: 'keep' },
+          merge_revision: 'revision-1',
+        },
+      }),
+    );
+    fireEvent.click(within(address).getByRole('radio', { name: 'Automatic' }));
+    fireEvent.click(screen.getByText('Merge'));
+    expect(action).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        payload: {
+          field_choices: { description: 'keep' },
+          merge_revision: 'revision-1',
+        },
+      }),
+    );
+    fireEvent.click(screen.getByText('Reset choices'));
+    fireEvent.click(screen.getByText('Merge'));
+    expect(action).toHaveBeenLastCalledWith(expect.objectContaining({ payload: undefined }));
+  });
+
+  it('does not apply choices from a stale revision', async () => {
+    mount({ mergeFields: { address: 'drop' }, mergeRevision: 'old-revision' });
+    const address = await screen.findByRole('group', { name: 'address' });
+    expect(within(address).getByRole('radio', { name: 'Automatic' })).toBeChecked();
+    expect(screen.getByRole('alert')).toHaveTextContent('Records changed');
+  });
+
+  it('offers retry when fields cannot load', async () => {
+    rpc.mockResolvedValueOnce({ data: null, error: new Error('offline') });
+    mount();
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not load field choices');
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(await screen.findByRole('group', { name: 'address' })).toBeInTheDocument();
+  });
+});
+
+describe('surviving record', () => {
+  it('moves the selected canonical into the keeping column', () => {
+    render(
+      <MemoryRouter>
+        <DedupPairCompare
+          entityType="venue"
+          meta={{ keep: { id: 'keep', title: 'Club A' }, drop: { id: 'drop', title: 'Club B' } }}
+          keepId="drop"
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText('Keeping').parentElement).toHaveTextContent('Club B');
+    expect(screen.getByText('Merging away').parentElement).toHaveTextContent('Club A');
+  });
+});

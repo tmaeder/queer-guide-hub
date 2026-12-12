@@ -82,6 +82,7 @@ export interface DedupPairCompareProps {
   /** Offer the canonical flip. Omitted when the caller cannot act on it. */
   onFlip?: (newKeepId: string) => void;
   flipped?: boolean;
+  fieldsEditable?: boolean;
 }
 
 export function DedupPairCompare({
@@ -90,9 +91,13 @@ export function DedupPairCompare({
   keepId,
   onFlip,
   flipped,
+  fieldsEditable,
 }: DedupPairCompareProps) {
-  const keep = (meta?.keep ?? null) as Side;
-  const drop = (meta?.drop ?? null) as Side;
+  const originalKeep = (meta?.keep ?? null) as Side;
+  const originalDrop = (meta?.drop ?? null) as Side;
+  const swapped = Boolean(keepId && originalDrop?.id === keepId);
+  const keep = swapped ? originalDrop : originalKeep;
+  const drop = swapped ? originalKeep : originalDrop;
 
   const rows = useMemo<CompareRow[]>(() => {
     const order = FIELD_ORDER[entityType] ?? [];
@@ -169,7 +174,15 @@ export function DedupPairCompare({
       routeLine={typeof meta?.reason === 'string' ? meta.reason : null}
       leftHeader={sideHeader(keep, 'Keeping', keepIdStr)}
       rightHeader={sideHeader(drop, 'Merging away', dropIdStr)}
-      rows={rows}
+      rows={
+        fieldsEditable
+          ? rows.filter((row) =>
+              ['city', 'country', 'wikidata qid', 'programme children', 'part of'].includes(
+                row.field,
+              ),
+            )
+          : rows
+      }
     />
   );
 }
