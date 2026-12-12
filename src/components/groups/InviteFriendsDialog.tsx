@@ -31,7 +31,7 @@ export function InviteFriendsDialog({ groupId }: { groupId: string }) {
   const { user } = useAuth();
   const { toast } = useToast();
   const { getFriends } = useUserRelationships();
-  const { inviteFriends, isInviting, createInviteLink } = useGroupInvites();
+  const { inviteFriends, isInviting, createInviteLink, isCreatingLink } = useGroupInvites();
 
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -54,14 +54,19 @@ export function InviteFriendsDialog({ groupId }: { groupId: string }) {
     });
   };
 
-  const handleSend = () => {
-    if (selected.size === 0) return;
-    inviteFriends({ groupId, userIds: Array.from(selected) });
-    setSelected(new Set());
-    setOpen(false);
+  const handleSend = async () => {
+    if (selected.size === 0 || isInviting) return;
+    try {
+      await inviteFriends({ groupId, userIds: Array.from(selected) });
+      setSelected(new Set());
+      setOpen(false);
+    } catch {
+      // Keep selection for retry; hook displays error.
+    }
   };
 
   const handleCreateLink = async () => {
+    if (isCreatingLink) return;
     try {
       const url = await createInviteLink(groupId);
       setLink(url);
@@ -144,7 +149,7 @@ export function InviteFriendsDialog({ groupId }: { groupId: string }) {
               </Button>
             </div>
           ) : (
-            <Button variant="soft" onClick={handleCreateLink}>
+            <Button variant="soft" onClick={handleCreateLink} disabled={isCreatingLink}>
               {t('groups.inviteFriends.createLink', 'Create invite link')}
             </Button>
           )}
