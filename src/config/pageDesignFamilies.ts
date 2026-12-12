@@ -184,6 +184,8 @@ export function pageDesignFamilyForModule(modulePath: string): PageDesignFamily 
   if (
     modulePath.startsWith('./pages/people/') ||
     modulePath.startsWith('./pages/hub/') ||
+    // Hub modules routed directly (e.g. /hub/listings) belong to the hub.
+    modulePath.startsWith('./components/hub/') ||
     // /@handle profile links and /posts/:id permalinks.
     modulePath.startsWith('./pages/social/')
   ) {
