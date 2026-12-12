@@ -12,7 +12,9 @@
 import { assert, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts'
 import { trimTrailingSlashes } from '../_shared/trim-trailing-slashes.ts'
 
-const ACCEPTS_INTERNAL = /\b(requireInternalOrAdmin|requireAdmin|hasInternalSecret)\(/
+// requireAnyRole accepts the internal secret before any role check
+// (_shared/supabase-client.ts); story-narrate authenticates through it.
+const ACCEPTS_INTERNAL = /\b(requireInternalOrAdmin|requireAdmin|requireAnyRole|hasInternalSecret)\(/
 
 Deno.test('every job runtime target accepts the internal secret', async () => {
   const fnRoot = trimTrailingSlashes(new URL('..', import.meta.url).pathname)
