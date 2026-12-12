@@ -151,7 +151,7 @@ export function normalizeQcalEvent(raw: QcalRaw): QcalEvent | null {
   const end = (raw.nextEnd ?? '').trim() || null
 
   // An end before its start is upstream noise, not a fact about the event.
-  // The contract raises E_DATE_ORDER_INVALID; dropping just the end keeps the
+  // The contract raises E_END_BEFORE_START; dropping just the end keeps the
   // event rather than staging it with a defect.
   const endOk = end && Date.parse(end) >= Date.parse(start) ? end : null
 

@@ -29,7 +29,7 @@ Deno.test('event source contract blocks deterministic date, geo, URL and placeho
       images: ['https://example.test/default_event.png'],
     }),
   )
-  deepStrictEqual(result.errors, ['E_DATE_ORDER_INVALID', 'E_GEO_NULL_ISLAND', 'E_URL_INVALID', 'E_IMAGE_PLACEHOLDER'])
+  deepStrictEqual(result.errors, ['E_END_BEFORE_START', 'E_GEO_NULL_ISLAND', 'E_URL_INVALID', 'E_IMAGE_PLACEHOLDER'])
   throws(() => assertEventSourceContract(valid({ location: { lat: 1 } })), /E_GEO_PARTIAL/)
 })
 
@@ -58,6 +58,19 @@ Deno.test('event source contract reports a missing start with the validator code
   // means one code per row after the validator's dedupe.
   const result = validateEventSourceContract(valid({ dates: { start: '' } }))
   deepStrictEqual(result.errors, ['E_MISSING_START_DATE'])
+})
+
+Deno.test('event source contract reports unreadable dates with the validator codes', () => {
+  // pipeline-validate emits E_INVALID_START_DATE / E_INVALID_END_DATE for the
+  // same defects; one name means one code per row after its dedupe.
+  deepStrictEqual(
+    validateEventSourceContract(valid({ dates: { start: 'not a date' } })).errors,
+    ['E_INVALID_START_DATE'],
+  )
+  deepStrictEqual(
+    validateEventSourceContract(valid({ dates: { start: '2026-10-01T18:00:00Z', end: 'not a date' } })).errors,
+    ['E_INVALID_END_DATE'],
+  )
 })
 
 Deno.test('event source contract rejects private-network fetch targets', () => {
