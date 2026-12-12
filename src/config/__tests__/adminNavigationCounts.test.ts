@@ -6,7 +6,7 @@ import { getContentTypeIds, getContentType } from '../contentTypes';
 import { SLUG_SOURCES } from '@/lib/redirects/inventory';
 
 const migration = readFileSync(
-  'supabase/migrations/99991797083462_admin_navigation_counts.sql',
+  'supabase/migrations/99991797087053_admin_navigation_counts.sql',
   'utf8',
 );
 const sourceRows = [...migration.matchAll(/\('([^']+)', '([^']+)', '[^']+', ([123])\)/g)];
