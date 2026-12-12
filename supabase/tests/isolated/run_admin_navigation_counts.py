@@ -10,7 +10,8 @@ ROOT = Path(__file__).resolve().parents[3]
 PG = Path(os.environ.get('PG_BINDIR', '/opt/homebrew/opt/postgresql@17/bin'))
 MIGRATION = ROOT / 'supabase/migrations/99991797087053_admin_navigation_counts.sql'
 patch = MIGRATION.read_text()
-sources = re.findall(r"\('[^']+', '([^']+)', '[^']+', [123]\)", patch)
+ownership_patch = next((ROOT / 'supabase/migrations').glob('*_admin_navigation_ownership_count.sql')).read_text()
+sources = re.findall(r"\('[^']+', '([^']+)', '[^']+', [123]\)", (patch + ownership_patch))
 content_tables = re.search(r'foreach v_table in array array\[([^]]+)\]', patch).group(1)
 redirect_tables = re.findall(r"'([^']+)'", re.findall(r'foreach v_table in array array\[([^]]+)\]', patch)[1])
 tables = set(sources + redirect_tables + re.findall(r"'([^']+)'", content_tables) + [
@@ -47,6 +48,7 @@ grant usage on schema public, api_private, auth to anon, authenticated, service_
 """
 schema += '\n'.join(f'create table public.{table} ({special.get(table, "id integer")});' for table in sorted(tables))
 schema += """
+insert into listing_owner_claims values (1),(2),(3);
 insert into profiles values (1),(2);
 insert into contact_center_tickets values (1),(2),(3);
 insert into countries values (1);
@@ -101,6 +103,7 @@ set request.staff_role='moderator';
 do $$declare c jsonb := public.get_admin_navigation_counts(); begin
  if (c#>>'{all-content,count}')::bigint <> 25013 then raise exception 'Moderator aggregate includes admin records'; end if;
  if (c#>>'{news-authors,count}')::bigint <> 2 then raise exception 'Author total is incorrect'; end if;
+ if c ? 'ownership' then raise exception 'Ownership claim totals leaked to moderator'; end if;
  if not c ? 'automation' or c ? 'users' then raise exception 'Moderator role scope is incorrect'; end if;
 end$$;
 set request.staff_role='admin';
@@ -108,10 +111,11 @@ do $$declare c jsonb := public.get_admin_navigation_counts(); begin
  if (c#>>'{all-content,count}')::bigint <> 25018 then raise exception 'Admin aggregate is incomplete'; end if;
  if (c#>>'{postfach,count}')::bigint <> 3 or c#>>'{postfach,unit}' <> 'contact center tickets' then raise exception 'Contact center totals are incorrect'; end if;
  if c#>>'{events,asOf}' is null or c#>>'{events,minRank}' is not null then raise exception 'Snapshot metadata incorrect'; end if;
+ if (c#>>'{ownership,count}')::bigint <> 3 then raise exception 'Ownership claim total is incorrect'; end if;
  if (c#>>'{users,count}')::bigint <> 2 then raise exception 'User total is incorrect'; end if;
  if (c#>>'{content-graph,count}')::bigint <> 20 then raise exception 'Graph snapshot total is incorrect'; end if;
  if (c#>>'{marketing-overview,count}')::bigint <> 1 then raise exception 'Flyer short-link count is incorrect'; end if;
- if (select count(*) from jsonb_object_keys(c)) <> 33 then raise exception 'Missing backend navigation counts: %',c; end if;
+ if (select count(*) from jsonb_object_keys(c)) <> 34 then raise exception 'Missing backend navigation counts: %',c; end if;
 end$$;
 set request.staff_role='editor';
 set request.uid='00000000-0000-0000-0000-000000000009';
@@ -156,7 +160,7 @@ with tempfile.TemporaryDirectory(prefix='qg-navigation-counts-') as tmp:
     subprocess.run([str(PG/'initdb'), '-D', data, '-A', 'trust', '--no-locale', '--encoding=UTF8'], check=True, stdout=subprocess.DEVNULL)
     subprocess.run([str(PG/'pg_ctl'), '-D', data, '-l', str(Path(tmp)/'postgres.log'), '-o', f'-k {tmp} -p 55493 -c listen_addresses=', '-w', 'start'], check=True, stdout=subprocess.DEVNULL)
     try:
-        result = subprocess.run([str(PG/'psql'), '-Xq', '-h', tmp, '-p', '55493', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1'], input=schema+patch+checks+patch+checks, text=True, capture_output=True)
+        result = subprocess.run([str(PG/'psql'), '-Xq', '-h', tmp, '-p', '55493', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1'], input=schema+patch+ownership_patch+checks+patch+ownership_patch+checks, text=True, capture_output=True)
         if result.returncode:
             raise RuntimeError(result.stderr)
         print('Navigation counts: role gates, mailbox isolation, zero/estimated totals, scopes and migration replay passed.')

@@ -5,10 +5,9 @@ import { CONFIGURED_NAVIGATION_COUNTS } from '@/hooks/useAdminNavigationCounts';
 import { getContentTypeIds, getContentType } from '../contentTypes';
 import { SLUG_SOURCES } from '@/lib/redirects/inventory';
 
-const migration = readFileSync(
-  'supabase/migrations/99991797087053_admin_navigation_counts.sql',
-  'utf8',
-);
+const migration =
+  readFileSync('supabase/migrations/99991797087053_admin_navigation_counts.sql', 'utf8') +
+  readFileSync('supabase/migrations/99991797087852_admin_navigation_ownership_count.sql', 'utf8');
 const sourceRows = [...migration.matchAll(/\('([^']+)', '([^']+)', '[^']+', ([123])\)/g)];
 const backendIds = new Set([
   'all-content',
