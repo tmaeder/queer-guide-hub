@@ -4,11 +4,11 @@ import { describe, expect, it } from 'vitest';
 import { TRANSLATION_LOCALES } from '../../../supabase/functions/_shared/locales';
 
 // The news title batch query timed out on a full-table scan (43s against the
-// 8s limit). 99991797078848 adds an updated_at index plus one expression
+// 8s limit). 99991797085497 adds an updated_at index plus one expression
 // statistic per translation locale, so the planner knows how many titles lack
 // each locale. A locale added later without a statistic falls back to the
 // planner's 0.5% guess, which is what kept the sequential scan.
-const MIGRATION = '99991797078848_news_articles_updated_at_index.sql';
+const MIGRATION = '99991797085497_news_articles_updated_at_index.sql';
 const sql = readFileSync(resolve(__dirname, '../../../supabase/migrations', MIGRATION), 'utf8')
   .split('\n')
   .filter((l) => !/^\s*--/.test(l))

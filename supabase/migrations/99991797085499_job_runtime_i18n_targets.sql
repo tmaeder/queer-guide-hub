@@ -8,7 +8,7 @@
 --
 -- That timeout no longer fits the function. When the model answers with
 -- unparseable text, translate-i18n-batch now splits the batch until the string
--- that breaks it stands alone (99991797078848 and translate-i18n-batch/batch.ts),
+-- that breaks it stands alone (99991797085497 and translate-i18n-batch/batch.ts),
 -- which can take up to about two minutes. pg_net gives up at 30s; the reaper
 -- records that as partial and never resets consecutive_failures, so a target
 -- that was repaired that way would keep reading as failing.
