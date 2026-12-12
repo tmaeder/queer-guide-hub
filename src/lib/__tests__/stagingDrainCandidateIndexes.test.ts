@@ -106,7 +106,9 @@ describe('re-enabling the stuck drains', () => {
   });
 
   it('resets the failure count and schedules the tracked command', () => {
-    expect(REENABLE).toContain('set enabled = true, consecutive_failures = 0');
+    expect(REENABLE).toContain(
+      'set enabled = true, consecutive_failures = 0, consecutive_partials = 0',
+    );
     expect(REENABLE).toContain('public.admin_automation_effective_command(r.slug, r.command)');
     expect(REENABLE).toContain('perform cron.schedule(r.jobname, r.schedule, v_cmd)');
     expect(REENABLE).not.toMatch(/sync_automations_to_cron\s*\(/);

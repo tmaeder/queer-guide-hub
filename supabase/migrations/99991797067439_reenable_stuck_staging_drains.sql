@@ -26,6 +26,9 @@ declare
   v_job bigint;
   v_cmd text;
 begin
+  perform set_config('app.automation_state_reason',
+    'work-list indexes added (99991797067435-37); re-enabled after load timeouts', true);
+
   for r in
     select a.slug, a.schedule,
            coalesce(a.action->>'jobname', a.slug) as jobname,
@@ -36,7 +39,7 @@ begin
                       'mp_drain_review', 'vn_drain_review', 'city_drain_review')
   loop
     update public.admin_automations
-       set enabled = true, consecutive_failures = 0
+       set enabled = true, consecutive_failures = 0, consecutive_partials = 0
      where slug = r.slug;
 
     v_cmd := public.admin_automation_effective_command(r.slug, r.command);
