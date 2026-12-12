@@ -1,0 +1,61 @@
+-- Run against a disposable database or inside this rollback-only transaction.
+begin;
+select set_config('request.jwt.claim.sub',(select user_id::text from public.user_roles where role='admin' limit 1),true);
+do $$
+declare source uuid:=gen_random_uuid(); t public.contact_center_tickets; before_count bigint; after_count bigint; payload jsonb;
+begin
+ if auth.uid() is null then raise exception 'Test needs an admin fixture'; end if;
+ insert into public.contact_submissions(id,name,email,category,message)
+ values(source,'Contact center test','test@example.invalid','safety','Plain text <script>not HTML</script>');
+ select * into strict t from public.contact_center_tickets where source_id=source and source_type='contact';
+ assert t.queue='safety' and t.priority='urgent','Safety must route first';
+ assert t.response_due_at=t.received_at+interval '1 hour','Safety target must be one hour';
+ assert (select count(*) from public.contact_center_events where ticket_id=t.id and kind='intake')=1,'One intake audit event';
+ perform public.contact_center_intake('contact_submissions',jsonb_build_object('id',source,'category','general','created_at',now()));
+ assert (select count(*) from public.contact_center_tickets where source_id=source)=1,'Replayed intake must not duplicate';
+ perform public.contact_center_update(t.id,t.version,jsonb_build_object('assignee_id',auth.uid()));
+ begin perform public.contact_center_update(t.id,t.version,'{"status":"resolved"}'); raise exception 'Stale update was accepted';
+ exception when serialization_failure then null; end;
+ select * into t from public.contact_center_tickets where id=t.id;
+ perform public.contact_center_update(t.id,t.version,'{"status":"resolved"}');
+ assert exists(select 1 from public.staff_message_archives where source_id=source),'Resolve must archive legacy source';
+ select * into t from public.contact_center_tickets where id=t.id;
+ perform public.contact_center_update(t.id,t.version,'{"status":"pending"}');
+ assert (select status from public.contact_center_tickets where id=t.id)='pending','Reopen must preserve pending state';
+ assert not exists(select 1 from public.staff_message_archives where source_id=source),'Reopen must restore source';
+ perform public.contact_center_note(t.id,'Private handover');
+ assert exists(select 1 from public.contact_center_events where ticket_id=t.id and kind='note' and body='Private handover'),'Private note persisted';
+ begin perform public.contact_center_note(t.id,'  '); raise exception 'Empty note accepted'; exception when check_violation then null; end;
+ payload:=public.contact_center_list('Contact center test','all','all','contact',0);
+ assert (payload->>'total')::integer=1,'Server search and source filter';
+ assert payload->'tickets'->0->>'body'='Plain text <script>not HTML</script>','Original body stays literal';
+ assert jsonb_array_length(public.contact_center_list('Contact center test','mine','all','contact',0)->'tickets')=1,'Mine filter';
+ perform public.contact_center_rule_update('technical','low',72,false);
+ insert into public.contact_submissions(name,email,category,message) values('Disabled rule','test@example.invalid','bug','Testing fallback');
+ assert exists(select 1 from public.contact_center_tickets tt join public.contact_submissions c on c.id=tt.source_id where c.name='Disabled rule' and tt.queue='general'),'Disabled rule falls back';
+ begin perform public.contact_center_rule_update('general','normal',48,false); raise exception 'Fallback disabled'; exception when raise_exception then assert sqlerrm='General support is the fallback queue.'; end;
+ delete from public.contact_submissions where id=source;
+ assert not exists(select 1 from public.contact_center_tickets where id=t.id),'Source erasure removes ticket';
+ assert not exists(select 1 from public.contact_center_events where ticket_id=t.id),'Source erasure removes notes';
+end $$;
+-- No signed-in actor: every public mutation/list RPC must reject the request.
+select set_config('request.jwt.claim.sub','',true);
+do $$
+begin
+ begin perform public.contact_center_list(); raise exception 'Unauthorized listing'; exception when insufficient_privilege then null; end;
+ begin perform public.contact_center_update(gen_random_uuid(),1,'{"status":"resolved"}'); raise exception 'Unauthorized update'; exception when insufficient_privilege then null; end;
+ begin perform public.contact_center_note(gen_random_uuid(),'test'); raise exception 'Unauthorized note'; exception when insufficient_privilege then null; end;
+ begin perform public.contact_center_rule_update('general','normal',48,true); raise exception 'Unauthorized rule update'; exception when insufficient_privilege then null; end;
+ begin perform public.contact_center_replies(gen_random_uuid()); raise exception 'Unauthorized replies'; exception when insufficient_privilege then null; end;
+ assert not has_function_privilege('anon','public.contact_center_list(text,text,text,text,integer,uuid)','execute'),'Anon has no listing grant';
+ assert not has_function_privilege('authenticated','public.contact_center_intake(text,jsonb)','execute'),'Authenticated cannot forge intake';
+ assert not has_table_privilege('authenticated','public.contact_center_tickets','update'),'No direct ticket updates';
+ assert not has_table_privilege('anon','public.contact_center_events','select'),'No anonymous notes access';
+end $$;
+set local role authenticated;
+do $$ begin
+ assert (select count(*) from public.contact_center_tickets)=0,'RLS hides tickets from non-admin';
+ assert (select count(*) from public.contact_center_events)=0,'RLS hides activity from non-admin';
+end $$;
+reset role;
+rollback;
