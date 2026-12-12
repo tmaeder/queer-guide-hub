@@ -16,7 +16,7 @@
 -- get_cruise_sailing gains 'note_i18n' per port: {locale: text} for the
 -- port's exact note, or null. English is the note itself and is not stored.
 -- The function is PATCHED (one exactly-once text replacement of its live
--- definition), not restated.
+-- definition, comments stripped first), not restated.
 
 create table if not exists public.cruise_note_translations (
   source     text not null,
@@ -131,7 +131,8 @@ on conflict (source, locale) do update set text = excluded.text, updated_at = no
 -- Patch get_cruise_sailing: add 'note_i18n' beside 'note'.
 do $patch$
 declare
-  v_def text := pg_get_functiondef('public.get_cruise_sailing(uuid)'::regprocedure);
+  v_def text := regexp_replace(pg_get_functiondef('public.get_cruise_sailing(uuid)'::regprocedure),
+    '--[^' || chr(10) || ']*', '', 'g');
   v_pat text := '''note'',\s*p\.note,';
   v_n   int;
 begin
@@ -151,7 +152,8 @@ $patch$;
 do $verify$
 declare
   v_missing int;
-  v_def text := pg_get_functiondef('public.get_cruise_sailing(uuid)'::regprocedure);
+  v_def text := regexp_replace(pg_get_functiondef('public.get_cruise_sailing(uuid)'::regprocedure),
+    '--[^' || chr(10) || ']*', '', 'g');
 begin
   if position('note_i18n' in v_def) = 0 then
     raise exception 'cruise_note_translations: get_cruise_sailing does not return note_i18n';
