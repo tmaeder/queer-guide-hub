@@ -9,6 +9,7 @@ import { classifyParkedQueue } from './lib/geo-address-queue.mjs'
 import { privacyRetentionProblems } from './lib/privacy-retention.mjs'
 import { replicationSlotProblems, searchTriggerScopeProblems } from './lib/db-load-signals.mjs'
 import { jobRuntimeProblems } from './lib/job-runtime-signals.mjs'
+import { i18nWriteProblems } from './lib/i18n-write-signals.mjs'
 
 // The admin review refreshes run hourly (99991796979417). One missed tick plus
 // the ~60 s run is tolerated; two missed ticks fail.
@@ -6592,6 +6593,35 @@ for (const [rpc, check] of [
     for (const e of errors) console.error(`✗ job runtime: ${e}`);
     if (errors.length) FAILED = true;
     else console.log('✓ job runtime: draining');
+  }
+}
+
+// ── i18n lost updates (99991797071187) ───────────────────────────────
+// Machine translations are merged into *_i18n in one SQL statement. A write that
+// adds one key and drops another means a writer went back to read-modify-write and
+// is erasing other locales. Zero-invariant; the rate itself is printed, not gated.
+// 404 = migration not applied yet (this runs from main against the live database).
+{
+  console.log('')
+  console.log('i18n writes')
+  const res = await fetch(`${BASE}/rest/v1/rpc/i18n_write_signals`, {
+    method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: '{}',
+  })
+  if (res.status === 404) {
+    console.warn('⚠ i18n_write_signals → HTTP 404 — sentinel not deployed (migration 99991797071187). This is absence of a check, not absence of problems.')
+  } else if (!res.ok) {
+    console.error(`✗ i18n_write_signals → HTTP ${res.status} — the check could not run`)
+    FAILED = true
+  } else {
+    const sig = await res.json()
+    for (const c of Array.isArray(sig?.by_column) ? sig.by_column : []) {
+      console.log(`  ${c.column}: ${c.writes} write(s) over ${c.rows_written} row(s), ${c.add_and_drop} lost-update(s)`)
+    }
+    const { errors, warnings } = i18nWriteProblems(sig)
+    for (const w of warnings) console.warn(`⚠ i18n writes: ${w}`)
+    for (const e of errors) console.error(`✗ i18n writes: ${e}`)
+    if (errors.length) FAILED = true
+    else console.log(`✓ i18n writes: ${Number(sig?.writes ?? 0)} in ${sig?.window_hours ?? 6}h, none lost another locale`)
   }
 }
 
