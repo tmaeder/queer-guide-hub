@@ -31,6 +31,13 @@
 -- exactly the predicate the scan applies and cannot drift from it in this
 -- file. The body is patched from pg_get_functiondef and keeps its SET clauses.
 --
+-- functiondef-assert-ok: the patch block reads the LIVE body and re-executes
+-- it, so its comments must survive; stripping them would drop them from the
+-- new definition. The 'already prunes' test looks for
+-- 'delete from public.event_gap_queue dq', which no comment in
+-- claim_event_gaps contains, and the extracted candidate predicate spans a
+-- region with no comments (checked against the live definition, 2026-12-12).
+--
 -- Undo: restore the function body from 99991797068558.
 
 do $patch$
