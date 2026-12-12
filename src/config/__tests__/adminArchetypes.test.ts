@@ -131,11 +131,12 @@ describe('admin archetype registry', () => {
     // (14 -> 15 caveated when /admin/trust landed: an H whose flags tab is an F list with no thread pane.)
     // (15 -> 16 caveated when /admin/verein landed: an A register with inline admission decisions.)
     // (4 -> 5 exempt when /admin/marketing landed: a launcher of links to other tools, no frame.)
+    // (16 -> 17 caveated when /admin/ownership landed: an F list of claim cards with no thread pane.)
     const clean = ADMIN_ARCHETYPES.filter((e) => e.archetype && !e.caveat).length;
     const caveated = ADMIN_ARCHETYPES.filter((e) => e.archetype && e.caveat).length;
     const exempt = ADMIN_ARCHETYPES.filter((e) => e.archetype === null).length;
     // The email workspace adds a standard inbox route. The taxonomy directory adds a standard index route. Organisation workspace has its own static route; Business remains a redirect.
-    expect({ clean, caveated, exempt }).toEqual({ clean: 28, caveated: 16, exempt: 5 });
+    expect({ clean, caveated, exempt }).toEqual({ clean: 28, caveated: 17, exempt: 5 });
     expect(clean + caveated + exempt).toBe(ADMIN_ARCHETYPES.length);
   });
 
