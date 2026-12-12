@@ -3,7 +3,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
-import { EmptyState } from '@/components/ui/EmptyState';
+import { EmptyState, ErrorState } from '@/components/ui/EmptyState';
 import { Users, UserPlus, Lock } from '@/components/icons';
 import { useAuth } from '@/hooks/useAuth';
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
@@ -17,7 +17,7 @@ export default function GroupInviteAccept() {
   const { token } = useParams<{ token: string }>();
   const { user } = useAuth();
   const navigate = useLocalizedNavigate();
-  const { data: invite, isLoading } = useResolveGroupInvite(token);
+  const { data: invite, isLoading, error, refetch } = useResolveGroupInvite(token);
   const { acceptInvite, isAccepting } = useGroupInvites();
 
   const handleAccept = async () => {
@@ -44,6 +44,19 @@ export default function GroupInviteAccept() {
                 <Skeleton className="h-10 w-32 rounded-element" />
               </CardContent>
             </Card>
+          ) : error ? (
+            <ErrorState onRetry={() => void refetch()} />
+          ) : invite?.alreadyMember ? (
+            <EmptyState
+              icon={Users}
+              title={t('groups.inviteAccept.alreadyTitle', "You're already in this group")}
+              description={invite.group.name}
+              mood="neutral"
+              primaryAction={{
+                label: t('groups.inviteAccept.openGroup', 'Open group'),
+                onClick: () => navigate(`/meet/groups/${invite.group.id}`),
+              }}
+            />
           ) : !invite || invite.status !== 'pending' ? (
             <EmptyState
               icon={Lock}
@@ -60,17 +73,6 @@ export default function GroupInviteAccept() {
               primaryAction={{
                 label: t('groups.inviteAccept.browse', 'Browse groups'),
                 onClick: () => navigate('/meet/groups'),
-              }}
-            />
-          ) : invite.alreadyMember ? (
-            <EmptyState
-              icon={Users}
-              title={t('groups.inviteAccept.alreadyTitle', "You're already in this group")}
-              description={invite.group.name}
-              mood="neutral"
-              primaryAction={{
-                label: t('groups.inviteAccept.openGroup', 'Open group'),
-                onClick: () => navigate(`/meet/groups/${invite.group.id}`),
               }}
             />
           ) : (
